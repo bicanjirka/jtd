@@ -15,41 +15,38 @@ import java.util.function.Predicate;
  */
 public final class InRangeTargetQuery implements TargetQuery {
 
-    private final int x;
-    private final int y;
+    private final double x;
+    private final double y;
     private final float range;
     private final Predicate<EnemyMob> isLegal;
 
-    private InRangeTargetQuery(int x, int y, float range, Predicate<EnemyMob> isLegal) {
+    private InRangeTargetQuery(double x, double y, float range, Predicate<EnemyMob> isLegal) {
         this.x = x;
         this.y = y;
         this.range = range;
         this.isLegal = isLegal;
     }
 
-    public static InRangeTargetQuery everyone(int x, int y, float range) {
+    public static InRangeTargetQuery everyone(double x, double y, float range) {
         return new InRangeTargetQuery(x, y, range, EnemyMob::validTarget);
     }
 
-    public static InRangeTargetQuery visible(int x, int y, float range) {
+    public static InRangeTargetQuery visible(double x, double y, float range) {
         return new InRangeTargetQuery(x, y, range, EnemyMob::canBeTargeted);
     }
 
-    /** {@link #everyone(int, int, float)} around {@code at}, cut to its whole pixel. */
     public static InRangeTargetQuery everyone(Vec2 at, float range) {
-        return everyone((int) at.x(), (int) at.y(), range);
+        return everyone(at.x(), at.y(), range);
     }
 
-    /** {@link #visible(int, int, float)} around {@code at}, cut to its whole pixel. */
     public static InRangeTargetQuery visible(Vec2 at, float range) {
-        return visible((int) at.x(), (int) at.y(), range);
+        return visible(at.x(), at.y(), range);
     }
 
     /** {@link #everyone(Vec2, float)} around where {@code center} stands, but {@code center} itself. */
     public static InRangeTargetQuery around(EnemyTarget center, float range) {
         Vec2 at = center.position();
-        return new InRangeTargetQuery((int) at.x(), (int) at.y(), range,
-                enemy -> enemy != center && enemy.validTarget());
+        return new InRangeTargetQuery(at.x(), at.y(), range, enemy -> enemy != center && enemy.validTarget());
     }
 
     @Override

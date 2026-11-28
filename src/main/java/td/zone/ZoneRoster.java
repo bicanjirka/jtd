@@ -110,16 +110,14 @@ public final class ZoneRoster {
 
     /** A mine is looked at every tick, so nothing walks across it between two pulses. */
     private void stepOn(Zone zone) {
-        List<EnemyMob> inside = InRangeTargetQuery.everyone((int) Math.round(zone.x()), (int) Math.round(zone.y()),
-                zone.radius()).matching(this.enemies);
+        List<EnemyMob> inside = InRangeTargetQuery.everyone(zone.x(), zone.y(), zone.radius()).matching(this.enemies);
         if (!inside.isEmpty()) {
             zone.detonate(inside.getFirst());
         }
     }
 
     private void pulse(Zone zone, Map<EnemyMob, Set<ZoneKind>> touched) {
-        List<EnemyMob> inside = InRangeTargetQuery.everyone((int) Math.round(zone.x()), (int) Math.round(zone.y()),
-                zone.radius()).matching(this.enemies);
+        List<EnemyMob> inside = InRangeTargetQuery.everyone(zone.x(), zone.y(), zone.radius()).matching(this.enemies);
         for (EnemyMob enemy : inside) {
             if (touched.computeIfAbsent(enemy, e -> EnumSet.noneOf(ZoneKind.class)).add(zone.kind())) {
                 zone.touch(enemy);

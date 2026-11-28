@@ -28,7 +28,7 @@ public final class MostNeighboursSelector implements TargetSelector {
         float radius2 = this.radius * this.radius;
         int neighbours = 0;
         for (EnemyMob other : candidates) {
-            if (other != enemy && WithinRange.of(other, (int) enemy.getX(), (int) enemy.getY(), radius2)) {
+            if (other != enemy && WithinRange.of(other, enemy.getX(), enemy.getY(), radius2)) {
                 neighbours++;
             }
         }

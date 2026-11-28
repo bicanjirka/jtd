@@ -22,6 +22,17 @@ class InRangeTargetQueryTest {
     }
 
     @Test
+    void aCentreBetweenPixelsMeasuresFromTheExactPoint() {
+        FakeEnemyMob justInside = FakeEnemyMob.at(10.5, 0);
+        FakeEnemyMob justOutside = FakeEnemyMob.at(-9.5, 0);
+
+        List<EnemyMob> matches = InRangeTargetQuery.everyone(0.6, 0, 10)
+                .matching(() -> new EnemyMob[]{justInside, justOutside});
+
+        assertThat(matches).containsExactly(justInside);
+    }
+
+    @Test
     void hiddenEnemiesAreExcludedWhenOnlyVisibleOnesAreWanted() {
         FakeEnemyMob normal = FakeEnemyMob.at(0, 0);
         FakeEnemyMob hidden = FakeEnemyMob.ghostAt(0, 0);

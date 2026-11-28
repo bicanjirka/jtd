@@ -29,7 +29,7 @@ public final class GroupAheadSelector implements TargetSelector {
         float radius2 = this.radius * this.radius;
         int group = 0;
         for (EnemyMob other : candidates) {
-            if (WithinRange.of(other, (int) enemy.getX(), (int) enemy.getY(), radius2)) {
+            if (WithinRange.of(other, enemy.getX(), enemy.getY(), radius2)) {
                 group++;
             }
         }

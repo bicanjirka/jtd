@@ -511,7 +511,7 @@ public final class MortarTower extends AbstractTower {
         int damage = kind.damage(stats.damage(), stats.value(TowerStat.NORMAL_DAMAGE),
                 stats.value(TowerStat.HEAVY_DAMAGE));
         float core2 = blast.core() * blast.core();
-        for (EnemyMob enemy : InRangeTargetQuery.everyone((int) Math.round(x), (int) Math.round(y), blast.edge())
+        for (EnemyMob enemy : InRangeTargetQuery.everyone(x, y, blast.edge())
                 .matching(this.context.enemies())) {
             double dx = enemy.getX() - x;
             double dy = enemy.getY() - y;

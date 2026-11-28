@@ -542,7 +542,7 @@ public final class SeekerTower extends AbstractTower {
         @Override
         public Optional<EnemyMob> retarget(double x, double y) {
             float radius = this.shot.stats().value(TowerStat.HUNT_RADIUS) * SeekerTower.this.cellPixels();
-            List<EnemyMob> near = InRangeTargetQuery.visible((int) Math.round(x), (int) Math.round(y), radius)
+            List<EnemyMob> near = InRangeTargetQuery.visible(x, y, radius)
                     .matching(SeekerTower.this.context.enemies()).stream()
                     .filter(enemy -> !enemy.hasEffect(EffectKind.FREEZE))
                     .toList();

@@ -253,17 +253,6 @@ fight changes resets there, so a field that misses it carries one wave into the 
   `endFight()` both build with `new`, so a new fight field is reset by being in it. Delete the
   `tower/CLAUDE.md` rule once every leaf has one.
 
-### A query around a point cuts the point in some places and rounds it in others
-
-`InRangeTargetQuery` is centred on a whole pixel. Most callers cut a `double` to it (`everyone(Vec2, range)`), but
-where a shell lands, where a missile retargets and where a zone stands round it, so an enemy at the very edge of a
-radius is in or out depending on which tower asks.
-
-- **Where:** `InRangeTargetQuery` (its `int` centre), `MortarTower.onImpact`, `SeekerTower.Guide.retarget`,
-  `ZoneRoster` (two queries).
-- **Approach:** centre the query on a `Vec2` and drop the `int` factories. Who stands at an edge changes, so it is a
-  behaviour change in its own commit: run the tests and the harness, and expect seeded balance runs to move a little.
-
 ### A cache kept until what it was worked out for changes is written six ways
 
 Each keeps the last answer with the key it was worked out for and works it out again when the key moves: by identity
