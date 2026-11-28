@@ -1,6 +1,6 @@
 # Feature Request: One look for upgrade nodes and tower tiles
 
-Status: **implemented** (2026-11-19: `07a4ecc0`). A tile and a node share `BuyTileLook`: a tile is drawn at the
+Status: **implemented** (2026-11-19: `25986a30`). A tile and a node share `BuyTileLook`: a tile is drawn at the
 tree's full scale (1.5×), so the two match while the tree has its room and a tile stays that size when a short
 window shrinks the tree. The tree's short-of-cash red became the HUD's.
 

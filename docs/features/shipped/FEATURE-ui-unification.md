@@ -1,7 +1,7 @@
 # Feature Request: One look across the game
 
-Status: **implemented** (2026-11-19: `b46385d4` type scale, `8c2bdb04` the Upgrades panel at 1x with 40 px tiles,
-`44ab4cb7` controls and rows in the body size, `ea1f86e8` one border, corner, selection and chip rule, `da523bd7`
+Status: **implemented** (2026-11-19: `46ab7282` type scale, `0e37c206` the Upgrades panel at 1x with 40 px tiles,
+`ba7e8c6b` controls and rows in the body size, `df8e6d7c` one border, corner, selection and chip rule, `cfcb30a7`
 24 px Info icons). Buttons, the Waves panel and the dev panel came up to 12 px too, so nothing read is smaller than
 the sheets; only panel titles and fine print stay at 11. Panels, popups and level cards are containers and keep
 square corners. Two findings were not built: the dev panel's rows don't line up in columns, and opening it makes the
@@ -144,7 +144,7 @@ softer than a whole-pixel line. The Info icons' frames look crisp by comparison.
   applies. The one look stays.
 - `shipped/FEATURE-key-hints-and-hud-unification.md` and `shipped/FEATURE-hud-identity.md` set today's controls,
   chips and tiles. This feature continues them.
-- The gate line and numeral-strip button (`e9ea8355`) brought in the strip's key chip states, which become the one
+- The gate line and numeral-strip button (`9800c4a7`) brought in the strip's key chip states, which become the one
   chip style.
 
 ## Constraints and open risks

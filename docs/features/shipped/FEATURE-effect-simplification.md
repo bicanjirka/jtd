@@ -49,7 +49,7 @@ the rest show when their base or current value is off the default (`StatRows.sho
 | Freeze resist | 0 | 0 to 100% | The same |
 | Stealth | 0 | 0 to 100% | At 100% towers can't aim at it |
 
-No hidden stat remains: healing received went in `391c995f`, and Resilience is the only enemy stat crits read.
+No hidden stat remains: healing received went in `0698b5c6`, and Resilience is the only enemy stat crits read.
 
 ### Crit
 
@@ -340,7 +340,7 @@ ground now denies shields. Crumble still ignores Spirit. Sicken now weakens a Re
   until then. That doc still says "visuals only" and rules tower abilities out of scope.
 - `FEATURE-enemy-stats.md` and `FEATURE-effect-interactions.md` (shipped) dropped Tenacity. This reverses that.
 - `FEATURE-effect-diminishing-returns.md` (shipped) is what the Freeze meter replaces.
-- `391c995f` and `d6316448` moved recovery to Spirit alone; Dead Zone, Fallout and the Rewind finish that.
+- `0698b5c6` and `6acd6041` moved recovery to Spirit alone; Dead Zone, Fallout and the Rewind finish that.
 - ADR 0015 says every rule between kinds is a row of `EffectInteractions`. That stands, with far fewer rows.
 - `TODO.md`'s two diminishing-returns entries close with this work. "Effect and specialization numbers" changes.
 
@@ -393,7 +393,7 @@ search per part.
   `ui/EnemyStatText`, `ui/StatLooks`, `seeker/FrostbiteMechanic`.
 
 Already stale, and fixed by the same review: `TODO.md` says Scorched and Sickened "never wear off" at -100 spirit, which reads
-as false since spirit stopped pacing timers in `391c995f`.
+as false since spirit stopped pacing timers in `0698b5c6`.
 
 ## Decisions made
 

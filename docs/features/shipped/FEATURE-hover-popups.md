@@ -1,6 +1,6 @@
 # Feature Request: Hover popups, click Info pane
 
-**Status: implemented** in `2268443` (a build selects its tower, Esc clears the pane) and the
+**Status: implemented** in `9494821` (a build selects its tower, Esc clears the pane) and the
 commit after it (the popups), as decided below.
 
 ## Summary
@@ -23,7 +23,7 @@ short form. The pane holds "what I picked", live, with its actions and its full 
   `PathWaveRow`). Both go through `TowerDefense.showHoveredSheet`. While one is showing, the pane
   hides Sell and Pin. When it ends, the selection's sheet comes back, and with nothing selected the
   hovered sheet stays (`PanelTowerInfo.showHoveredSheet` / `hoverEnded` / `isHovering`, added in
-  `4a26400`). A shop hover is ignored while placing.
+  `fb1383a`). A shop hover is ignored while placing.
 - **The board** shows nothing on hover. A click selects a tower or an enemy, and the pane shows
   its live sheet: the tower with Sell/Pin and the upgrade tree, or the enemy's health, fate,
   breakdowns, Buffs and Debuffs.
@@ -84,7 +84,7 @@ the welcome text. Any change to the content of the live tower or enemy sheet.
 
 ## Interconnections
 
-- Reverses the hover-lending rule recorded in `4a26400`. That rule's other half ("only a click
+- Reverses the hover-lending rule recorded in `fb1383a`. That rule's other half ("only a click
   changes the selection") stays and becomes the whole rule.
 - `FEATURE-effect-icons-and-terms.md` and `FEATURE-tower-info-rows.md` describe the shop sheet
   as "the toolbar hover" in the Info pane. This request moves that hover into a popup.

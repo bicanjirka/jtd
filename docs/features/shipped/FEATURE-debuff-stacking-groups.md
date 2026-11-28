@@ -1,6 +1,6 @@
 # Feature Request: Debuff stacking groups
 
-> **Status.** Implemented (78866e77, 585ca7f5, fa58edb4). The balance pass in
+> **Status.** Implemented (9742cece, dcef4ebf, d0c06fa2). The balance pass in
 > `FEATURE-balance-after-next-gen-towers.md` retunes the numbers this moved; nothing here is deferred.
 >
 > One rule was added in implementation: a tower's Effect duration stat no longer reaches a count, so every

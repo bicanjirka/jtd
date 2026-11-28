@@ -70,7 +70,7 @@ boundaries) in `mvn verify` · PIT mutation testing on demand.
 
 jTD began as a hobby project in my first year at university, when I was learning Java. Today it is how
 I learn agentic coding: [Claude Code](https://claude.com/claude-code) writes the code and commits every
-change, so nearly every commit is co-authored with it. I steer it and review its design decisions,
+change. I steer it and review its design decisions,
 aiming for clean code and a clean architecture. The `CLAUDE.md` files hold the constraints it works under.
 
 ## Documentation

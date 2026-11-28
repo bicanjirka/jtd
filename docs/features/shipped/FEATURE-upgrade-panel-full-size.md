@@ -1,7 +1,7 @@
 # Feature Request: The Upgrades panel at full size
 
-Status: **implemented** (2026-11-19: `0f0ab905` shared slots, `abf87d53` the 1.5× panel in a 462 px column on a
-1262 × 740 window, `a6dd13cd` two-column stats). The column came out at 462 px (300 units at 1.5× and the panel's
+Status: **implemented** (2026-11-19: `d4abbc1b` shared slots, `bc177da8` the 1.5× panel in a 462 px column on a
+1262 × 740 window, `64fc2ddd` two-column stats). The column came out at 462 px (300 units at 1.5× and the panel's
 border), so the window is 1262 wide rather than 1280; the board keeps today's size either way.
 
 ## Summary
@@ -26,7 +26,7 @@ without shrinking it.
 - The Burst is the one tower with two-row tiers (II and III), about 380 units tall. Each of those tiers holds the
   Stormcaller side's 4 nodes, the Hexer side's 4 and 2 neutral ones. Tier I holds the Stormcaller-or-Hexer cluster.
 - Until the upgrade panel retune, the Burst hid the side not picked and showed it while its fork node was hovered
-  (`280b65a1`, `57d37921`). The retune made the fork a cluster like any other and showed every node (`1637a5ee`).
+  (`280b65a1`, `2407abc5`). The retune made the fork a cluster like any other and showed every node (`c0c2bbb6`).
 - The Info panel lists a tower's stats in one column, one row each, with the Sell button at its bottom. With a
   tower selected it has empty room above Sell.
 - A 1600 × 1000 test window was clipped at about 1536 × 864 on the monitor this is played on, so 1280 × 740 fits it.

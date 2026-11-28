@@ -1,6 +1,6 @@
 # Feature Request: The Strider Mortar and the steep lob
 
-Status: **implemented** (2026-11-18: `46d65b50` the body, `119c1e76` the moments, `f82c243d` the lob). Aesthetic
+Status: **implemented** (2026-11-18: `76f9bf77` the body, `537f1404` the moments, `ff52b63e` the lob). Aesthetic
 only: no mechanic, number or balance change.
 
 As built, beside the art: the bore still smokes early in the reload and the loaded shell still glints when ready
@@ -32,7 +32,7 @@ All in `docs/features/shipped/mortar-art/`:
 | `mortar-arcs.gif` | the same arcs with shells flying at their real speed; not committed |
 
 The lab that drew them was in `docs/features/shipped/mortar-art/lab/`. It was deleted once the game drew all of it (the
-board look revamp; the last version is at commit `3d2105b5`). Motion is now recorded from the game itself with
+board look revamp; the last version is at commit `c446a6c9`). Motion is now recorded from the game itself with
 `PreviewBoard`'s `record` (run-jtd). What the lab held:
 
 - `strider-mortar-builder.java.txt`: the new body, written as extra members of `td.ui.TowerFoundations`, in the game's
@@ -43,7 +43,7 @@ board look revamp; the last version is at commit `3d2105b5`). Motion is now reco
 - `MortarLab.java.txt`: the renderer. `state(t, cd)` with `variant == 0` is the approved timeline, tick by tick.
   `lift(1, d, s, launch)` is the approved arc.
 - `run.sh` / `assemble.py`: render everything again (`bash docs/features/shipped/mortar-art/lab/run.sh` from the repo root,
-  after `mvn -q compile`). The lab's `TowerFoundations` is the one at commit `8b3a32b6` with the builder appended. It
+  after `mvn -q compile`). The lab's `TowerFoundations` is the one at commit `1db638f9` with the builder appended. It
   shadows the game's class on the classpath, so it only compiles against classes from before the builder moves in.
 
 ## Current state (what exists today)

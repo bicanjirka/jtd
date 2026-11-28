@@ -615,13 +615,13 @@ independent of the others and revertible on its own.
 - **Cost:** 1 file, 1 doc line.
 
 **F4. Delete the unused `ShieldListener` channel.**
-- **Evidence:** no main-code listener since `5091124`.
+- **Evidence:** no main-code listener since `dfa80d3`.
 - **Fix:** delete `ShieldListener`, `EnemyRoster`'s list and three methods, the call at `DefinedEnemyMob.java:694`, the test at `DefinedEnemyMobTest:160`, and the 2-line rule.
 - **Cost:** 3 main files, 1 test, 1 doc.
 
 **F5. Pin the kill-hook guard with a test.** Deleting `inKillHook` breaks 0 tests today and 1 after. Cost: 1 test.
 - **Dropped:** the finding was wrong. `SeekerTowerTest.aShatterThatKillsAFrozenNeighbourDoesNotShatterItInTurn`
-  (from `4335d96`) fails once the guard is disabled, so the guard was already pinned.
+  (from `5eb54e3`) fails once the guard is disabled, so the guard was already pinned.
 
 **T1. Remove `TowerLab.partnerDamage`'s `withSubject` flag** (true at every call site). Cost: 1 file.
 
@@ -652,7 +652,7 @@ independent of the others and revertible on its own.
 - **Benefit:** (a) an inspector field is 2 files, not 3; (c) the mob's surface shrinks from 75 to about 70, and `HitReceiver` loses what is display-only.
 - **Proof:** replay the last inspection change (`git log -1 -- src/main/java/td/enemy/EnemyInspection.java`): it touched the mob. After, it wouldn't.
 - **Cost:** `DefinedEnemyMob`, `EnemyInspection`, and whichever interface declares those methods, plus `FakeEnemyMob` if they are on `HitReceiver`.
-- **Done** (`5631fa0`): six forwards went and four queries became package-private. None of them was on `HitReceiver`, so it doesn't shrink; its `TODO.md` entry now follows `Tower`'s approach.
+- **Done** (`8de792f`): six forwards went and four queries became package-private. None of them was on `HitReceiver`, so it doesn't shrink; its `TODO.md` entry now follows `Tower`'s approach.
 
 **F18. `FakeEnemyMob` uses a real `ActiveEffects`.** Smell: duplicated logic in tests.
 - **Fix:** the fake keeps its applied-effect record for assertions but answers effect queries from a real `ActiveEffects`. `effect` doesn't depend on `enemy`, so that works.
@@ -664,7 +664,7 @@ independent of the others and revertible on its own.
 - **Fix:** `OptionalInt`, or a `Moment` value with `notYet()`.
 - **Benefit:** the "callers must handle it" rule goes.
 - **Cost:** `MobMoments`, 2 callers. Do it with F17.
-- **Done** (`21a3093`): `OptionalInt`, for `EffectTransitions` too, which had the same sentinel. The frame build's per-kind queries take their window, so allocation per frame didn't change.
+- **Done** (`155ce3a`): `OptionalInt`, for `EffectTransitions` too, which had the same sentinel. The frame build's per-kind queries take their window, so allocation per frame didn't change.
 
 **F15b. An attack works on a `Shot`, not on the live stats.** Book: a functional core.
 - **Fix:** `beginShot()` returns a `Shot` value (stats, number). The attack code of the 8 leaves takes it, and the live conveniences (`damageCurrent()`, `attackRate()`, `rangeReal()`) stop being reachable from attack paths. Mortar's landing-time reads stay deliberate (its spec), on a `Shot` stored with the shell.
@@ -673,14 +673,14 @@ independent of the others and revertible on its own.
 - **Cost:** 8 leaves. Do it at the next tower feature, one leaf per commit.
 
 **F9. The hover highlight is one `CellHighlight` snapshot published by `TowerPlacement`.** `Cell` goes from 14 methods to 8. Cost: 5 main files and 3 tests, plus one `run-jtd` pass.
-- **Done** (`ad5ab83`), with the live pass: the hover, its affordability, the selection outline, and its clearing on sell and Esc.
+- **Done** (`9ff0330`), with the live pass: the hover, its affordability, the selection outline, and its clearing on sell and Esc.
 
 **F10/F11. Wave-script suggestions ask the grammar; ranks become rows like `ShapeKeyword`.** Do at the next grammar change.
 
 **F14. The diminishing-returns ladder is `EffectRule` data, checked when the enum loads.** Do at the next hard-CC kind.
 
 **F6. `PathPlanner.gather` gets an in-progress set.** Do when upgrade requirements next change.
-- **Done differently** (`c31c6b9`): the tree rejects a prerequisite cycle when it is built. Three more walks would hang on one: the tree's path, lock-out and line lookups.
+- **Done differently** (`0dfcff8`): the tree rejects a prerequisite cycle when it is built. Three more walks would hang on one: the tree's path, lock-out and line lookups.
 
 ### Backlog (draft `TODO.md` entries)
 
@@ -723,7 +723,7 @@ states a constraint the code holds.
 | root | "`effect` belongs to neither… `stat` depends only on `damage`" | Prose for what D1 now checks | Keep the sentence: it is the reason, and Checkstyle names a violation |
 | root | "interfaces of 1-5 methods" | `Tower` 44, `HitReceiver` 23, `Cell` 14 break it, with nothing saying so | Add "the wide domain interfaces in `TODO.md` are the known exceptions" |
 | root | "Branch on domain type with a visitor (… `EnemyMobVisitor` …)" | There is one concrete mob, so the visitor is a cast | Drop `EnemyMobVisitor` from the example list once B-3 lands; until then, keep |
-| root | "Build wide records through their factory or `td.fixtures`" | The check behind it was dropped (`94275fa`); `ARCHITECTURE.md` §12 still says it is enforced | Keep the rule; fix §12 |
+| root | "Build wide records through their factory or `td.fixtures`" | The check behind it was dropped (`7d5c203`); `ARCHITECTURE.md` §12 still says it is enforced | Keep the rule; fix §12 |
 | root | Threading section | Two violations (F1, F9) | Keep; add the EDT-command line (decided) |
 | `enemy` | "Never branch on a mob's concrete type; use `EnemyMobVisitor`" | Contradicts "`DefinedEnemyMob` is the only concrete `EnemyMob`" | Rewrite with B-3 |
 | `enemy` | Built-in trait list ("Built-in traits are `EffectResistTrait`…") | A content inventory that drifts | Delete (−3) |
@@ -756,7 +756,7 @@ states a constraint the code holds.
 |---|---|---|
 | 3 | "`TowerThree` is the only subscriber": that class is gone, and the subscriber is `PulseTower`. "Four fields of its own: board, path, enemyCatalog, random": it is now the loaded level and the random source. "41 methods to 14": it is 24 today. | Fix the facts. Add the 2026-10 re-test (11 accessors for `tower`) and the conclusion that the domain packages form one cycle through `GameWorld` by design, with only the boundaries in `checkstyle-imports.xml` enforced. |
 | 10 | Sizes are stale ("packages 142 KB to 22 KB") | State the principle, no figures |
-| 12 | Says `scripts/VerifyRules.java` enforces `no-wide-value-literals-in-tests` (dropped in `94275fa`) and cites "`CLAUDE.md` §10" (no numbered sections now). Its last rejected alternative argues "a rule that only exists as prose can drift", which §10 now overrules. | Rewrite in the present tense: what holds today and why |
+| 12 | Says `scripts/VerifyRules.java` enforces `no-wide-value-literals-in-tests` (dropped in `7d5c203`) and cites "`CLAUDE.md` §10" (no numbered sections now). Its last rejected alternative argues "a rule that only exists as prose can drift", which §10 now overrules. | Rewrite in the present tense: what holds today and why |
 | 6 | History (`AbstractEnemyMob`, "until September 2026") | Fine as the *why*; keep |
 | all | Mixes history narrative with current rationale | A section states the decision, why, and the rejected alternatives in the present tense; history stays in git, cited by commit |
 | new §15 | — | Change scenarios (7.3 without counts), the Parnas criterion, the data-flow diagram |
@@ -903,7 +903,7 @@ Swing wiring, so it gets one `run-jtd` pass.
 | 1 | Debug round commands | A request the next tick applies | F1; the root Threading line |
 | 1 | Package moves | None; reword the projectile rule; do not enforce it | R-7; the root reword; B-2 and B-4 stay in the backlog |
 | 1 | Per-tower paragraphs | Sub-package `CLAUDE.md` files, constraints only | 7.5A |
-| 2 | Checkstyle | Keep D1 and invert the AWT/Swing ban | 7.4 Do now. The history check: earlier checks were dropped for policing docs (`94275fa`), for being too narrow to be honest (`32cc0cb`) or for needing cross-file analysis; these are none of those. |
+| 2 | Checkstyle | Keep D1 and invert the AWT/Swing ban | 7.4 Do now. The history check: earlier checks were dropped for policing docs (`7d5c203`), for being too narrow to be honest (`54c4a29`) or for needing cross-file analysis; these are none of those. |
 
 ## 7.9 Decisions (round 3, phase 2b)
 

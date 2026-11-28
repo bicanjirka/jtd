@@ -1,6 +1,6 @@
 # Feature Request: The final code review, once the next-gen towers are in code
 
-**Status:** implemented 2026-11-18 (498d2b9f..), second pass over the other six towers 2026-11-19 (11568ef1..). What
+**Status:** implemented 2026-11-18 (256f3b07..), second pass over the other six towers 2026-11-19 (66ad62ad..). What
 each finding became is under "Outcome".
 
 ## Summary

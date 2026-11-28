@@ -1,7 +1,7 @@
 # Feature Request: Upgrade Panel Retune
 
-Status: **implemented** (2026-11-18: `1637a5ee` the Burst's fork as a cluster, `66cc5f2b` the singles' keys,
-`69fba824` the hand-placed layout and new painter, `50a67a25` the README, then the review's fixes). See *Review*.
+Status: **implemented** (2026-11-18: `c0c2bbb6` the Burst's fork as a cluster, `a949616c` the singles' keys,
+`e2eac7ef` the hand-placed layout and new painter, `be99f166` the README, then the review's fixes). See *Review*.
 
 ## Summary
 
