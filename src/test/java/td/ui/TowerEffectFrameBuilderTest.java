@@ -1,9 +1,11 @@
 package td.ui;
 
 import org.junit.jupiter.api.Test;
+import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.stat.DisruptionAura;
-import td.tower.SniperTower;
+import td.tower.Tower;
+import td.tower.TowerFactory;
 import td.ui.render.Palette;
 import td.ui.render.RefundMarkDraw;
 import td.ui.render.TowerStatusDraw;
@@ -17,7 +19,7 @@ class TowerEffectFrameBuilderTest {
     @Test
     void aTowerNoWaveHasUsedWearsTheRefundMarkUntilOneHas() {
         GameWorld context = WorldFixtures.newWorld();
-        SniperTower tower = new SniperTower(context, 0, 0);
+        Tower tower = TowerFixtures.tower(TowerFactory.Type.SNIPER, context, 0, 0);
         TowerEffectFrameBuilder unused = new TowerEffectFrameBuilder(context, 0, 0.0, 0.0);
         unused.addStatus(tower);
 
@@ -32,8 +34,8 @@ class TowerEffectFrameBuilderTest {
     @Test
     void aDisruptedTowerWearsAMarkerInTheDisruptionColourAndAnUndisruptedOneNone() {
         GameWorld context = WorldFixtures.newWorld();
-        SniperTower jammed = new SniperTower(context, 0, 0);
-        SniperTower clear = new SniperTower(context, 10, 10);
+        Tower jammed = TowerFixtures.tower(TowerFactory.Type.SNIPER, context, 0, 0);
+        Tower clear = TowerFixtures.tower(TowerFactory.Type.SNIPER, context, 10, 10);
         context.disruptions().add(jammed.getX(), jammed.getY(), new DisruptionAura(20f, 0.3f, 0.2f));
         WorldFixtures.passAWave(context);
         jammed.beginTick(0);

@@ -4,7 +4,9 @@ import org.junit.jupiter.api.Test;
 import td.GameEngine;
 import td.cell.CellHighlight;
 import td.fixtures.LevelFixtures;
-import td.tower.SniperTower;
+import td.fixtures.TowerFixtures;
+import td.tower.Tower;
+import td.tower.TowerFactory;
 import td.ui.render.RenderFrame;
 import td.ui.render.SheetLine;
 import td.ui.render.TowerSheet;
@@ -35,7 +37,7 @@ class BoardRendererTest {
     void aSelectedTowersSheetIsBuiltWithTheFrame() {
         GameEngine engine = newEngine();
         GameWorld context = engine.getGameWorld();
-        SniperTower tower = new SniperTower(context, 1, 2);
+        Tower tower = TowerFixtures.tower(TowerFactory.Type.SNIPER, context, 1, 2);
         tower.setSelected(true);
         context.towers().add(tower);
 
@@ -51,7 +53,7 @@ class BoardRendererTest {
     void noTowerSheetWithoutASelection() {
         GameEngine engine = newEngine();
         GameWorld context = engine.getGameWorld();
-        context.towers().add(new SniperTower(context, 1, 1));
+        context.towers().add(TowerFixtures.tower(TowerFactory.Type.SNIPER, context, 1, 1));
 
         assertThat(rendererFor(context).buildFrame(0, 0.0, 0.0).towerSheet()).isEmpty();
     }
@@ -61,7 +63,7 @@ class BoardRendererTest {
         GameEngine engine = newEngine();
         GameWorld context = engine.getGameWorld();
         context.economy().startEconomy(0, 5);
-        context.towers().add(new SniperTower(context, 1, 1));
+        context.towers().add(TowerFixtures.tower(TowerFactory.Type.SNIPER, context, 1, 1));
 
         RenderFrame frame = rendererFor(context).buildFrame(0, 0.0, 0.0);
 
@@ -73,7 +75,7 @@ class BoardRendererTest {
         GameEngine engine = newEngine();
         GameWorld context = engine.getGameWorld();
         context.economy().startEconomy(1000, 5);
-        context.towers().add(new SniperTower(context, 1, 1));
+        context.towers().add(TowerFixtures.tower(TowerFactory.Type.SNIPER, context, 1, 1));
 
         RenderFrame frame = rendererFor(context).buildFrame(0, 0.0, 0.0);
 

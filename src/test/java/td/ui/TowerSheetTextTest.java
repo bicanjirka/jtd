@@ -15,7 +15,6 @@ import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.MortarTower;
 import td.tower.NodeProgress;
-import td.tower.SniperTower;
 import td.tower.Tower;
 import td.tower.TowerBuffState;
 import td.tower.TowerFactory;
@@ -99,7 +98,7 @@ class TowerSheetTextTest {
 
     @Test
     void aTowerThatFiresShowsItsDpsAndOneThatCritsShowsItsCritDamage() {
-        SniperTower sniper = TowerFixtures.buffed(new SniperTower(this.world, 0, 0), this.world,
+        Tower sniper = TowerFixtures.buffed(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.world, 0, 0), this.world,
                 TowerModifiers.critChance(0.1f));
 
         InfoSheet sheet = TowerSheetText.status(sniper.inspect());
