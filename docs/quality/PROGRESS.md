@@ -88,7 +88,7 @@ State: `-` not started, `running`, `integrated`, `partial` (see notes).
 | 15 | enemy 3-4 | O | running (base `278bfdba`) | | | told: wide names extend the narrow parts; no edits in `td.tower`/`td.balance` |
 | 16 | tower 4 | F | - | | | |
 | 17 | tower 5, 5b | F | - | | | |
-| 18 | engine 5-6 | O | running: follow-up sent (base `8d739bcc`) | worktree-agent-ad0172e86e1869833 | | First report: 5 commits (`LevelLifecycle`, `TransportControl`, `td.ui.DevPanelPlacement`, `LevelBuilder`; `GameEngine` fanOut and `TowerDefense` enum default paid) but `TowerDefense` still 881 lines / 76 types. Follow-up asks for: frame hand-off, board pointer routing, key-command runner, window builder if needed. Its `DevControls` hunk may conflict with 08's `DevHexCaster` work |
+| 18 | engine 5-6 | O | integrated (partial: one line left) | worktree-agent-ad0172e86e1869833 | 13 commits, last `c04ff896` | Debts −3 (`TowerDefense` length and enum default, `GameEngine` fanOut). **Left: `TowerDefense` fanOut, 48 types of 30** after the one follow-up: ~17 are the AWT key translation, which only this file may hold under the import map (needs an AWT-free key type both `td` and `td.ui` see; handed to package 24). New: `LevelLifecycle`, `TransportControl`, `LevelBuilder`, `LoopDriver<F>` (frame behind one nullable volatile, deliberate, no per-frame wrapper), `BoardPointer`, `KeyCommandRunner`, `AppVersion`, `td.dev.CellReadout`, `td.ui.GameScreen`, `LevelQuestions`, `DevPanelPlacement`. +9 tests. `TowerDefense` 991→538 lines, `GameEngine` 588→526. Dev requests stay on the engine (ADR 0019) |
 | 19 | enemy 5-6 | O | - | | | |
 | 20 | tests 2-3 | O | - | | | |
 | 21 | tests 4-5 | O | - | | | |
@@ -118,6 +118,16 @@ hold `aGuaranteedCritIsNeverDodged` and `periodicDamageNeverCrits...`. 06's eigh
 and expectations (asserted on values instead of text columns; two gained an assert). 13 only added tests.
 
 ## Open hand-offs
+
+- From 18, to ui (package 24): to pay `TowerDefense`'s `fanOut`, give `KeyInterpreter` a key type visible to both `td`
+  and `td.ui` (`GameKey` without AWT key codes, below both, with `Modifiers` and `Shortcut`), then a `td.ui` keyboard
+  router takes the AWT side. `GameBoard`, `PanelTowerSelector` still hold `TowerDefense` (ui 1.2).
+- Live pass (user), from 18's second part: board clicks (select, build, build short of cash, empty ground inspects an
+  enemy, no stale enemy text after deselecting); dev panel Clicked/Pointer readout; tooltips on header, console, dev
+  panel, shop; dev chips hide when the window loses focus with Alt held; window sizes on menu and game, title with
+  version; won/lost overlays; level voice colour on panel titles. **The live `Driver` reaches the window by
+  reflection and was repaired blind (`7bb03140`: `driver.gameTime`, `screen.dev()`, the level list): its first run
+  is its test.**
 
 - **Owed: a quiet harness run in three loadouts** (nothing else running) covering 07-10: every run since 19:00 was
   under load and only allocation could be read. Take it before 16 starts.
