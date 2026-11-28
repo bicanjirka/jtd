@@ -22,6 +22,12 @@
         <property name="id" value="testOnly"/>
         <property name="files" value="[\\/]src[\\/]main[\\/]"/>
     </module>
+    <!-- The fixtures build every test's towers, so a tower constructor change edits them alone. -->
+    <module name="SuppressionSingleFilter">
+        <property name="id" value="testOnly"/>
+        <property name="files" value="[\\/]src[\\/]test[\\/]java[\\/]td[\\/]fixtures[\\/]"/>
+        <property name="message" value="^A test builds its tower through TowerFixtures"/>
+    </module>
 
     <module name="SuppressionSingleFilter">
         <property name="id" value="sealedSwitchDefault"/>
@@ -130,6 +136,12 @@
             <property name="format" value="System\.(out|err)\b|\.printStackTrace\s*\("/>
             <property name="ignoreComments" value="true"/>
             <property name="message" value="A test prints nothing: what it proves is in its assertions."/>
+        </module>
+        <module name="RegexpSinglelineJava">
+            <property name="id" value="testOnly"/>
+            <property name="format" value="new (Sniper|Splash|Pulse|Mortar|Seeker|Cinder|Aura)Tower\s*\("/>
+            <property name="ignoreComments" value="true"/>
+            <property name="message" value="A test builds its tower through TowerFixtures, not with new."/>
         </module>
         <module name="RegexpSinglelineJava">
             <property name="id" value="nodeOwnership"/>
