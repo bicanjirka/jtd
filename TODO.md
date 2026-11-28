@@ -52,7 +52,7 @@ individually safe, but there are three of them, and the third is why `AbstractTo
 what the tower holds for a removed node to the tick thread (`AbstractTower.removedSinceTick`).
 
 The second route is now genuinely guaranteed rather than best-effort: `GameLoop.stop()` joins
-without bound and `TowerDefense.stopLoopThen` runs it off the EDT, so `loadLevel` provably has
+without bound and `LevelLifecycle.stopLoopThen` runs it off the EDT, so `loadLevel` provably has
 no tick in flight. The third is the one a queue would still replace.
 
 A single `ConcurrentLinkedQueue<Runnable>` drained at the top of `doTick` would replace all

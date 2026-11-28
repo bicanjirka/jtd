@@ -74,9 +74,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Properties;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -129,17 +126,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private final String statusMessage = welcomeText();
 
     private final GameLoop gameLoop = new GameLoop(this::doGameTick, this::buildAndPublishFrame);
-    /**
-     * Runs {@link GameLoop#stop()}, which must not block the EDT. Single-threaded so two level
-     * changes cannot interleave their teardowns.
-     */
-    private final ExecutorService lifecycleExecutor = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "game-lifecycle");
-        t.setDaemon(true);
-        return t;
-    });
-    /** Bumped on the EDT per level change, so a superseded install drops itself. */
-    private final AtomicInteger levelGeneration = new AtomicInteger();
+    private final LevelLifecycle lifecycle = new LevelLifecycle(this.gameLoop, SwingUtilities::invokeLater);
     // Reset on the EDT only while the loop is stopped, so there is one writer at a time.
     private volatile int gameTime;
     private volatile RenderFrame latestFrame;
@@ -149,8 +136,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private TickSpeed currentSpeed = TickSpeed.NORMAL;
     /** What pause resumes at: the last speed the game ran at, normal when a level starts. */
     private TickSpeed lastPlaySpeed = TickSpeed.NORMAL;
-    // Input and the loop can fire before a level exists and after one is torn down.
-    private volatile boolean levelLoaded = false;
 
     private TooltipLayer tooltips;
     private Optional<ConfirmPopup> openQuestion = Optional.empty();
@@ -322,26 +307,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
      * a fast double-click.
      */
     private void startSelectedLevel(LevelDefinition level) {
-        this.stopLoopThen(() -> this.installLevel(level));
-    }
-
-    /**
-     * Stops the loop off the EDT, then runs {@code installOnEdt} on the EDT. Because that is
-     * asynchronous, {@link #levelGeneration} is bumped here so an install for a superseded request
-     * drops itself.
-     */
-    private void stopLoopThen(Runnable installOnEdt) {
-        Threads.assertEventDispatchThread("Level lifecycle change");
-        int generation = this.levelGeneration.incrementAndGet();
-        this.levelLoaded = false;
-        this.lifecycleExecutor.execute(() -> {
-            this.gameLoop.stop();
-            SwingUtilities.invokeLater(() -> {
-                if (this.levelGeneration.get() == generation) {
-                    installOnEdt.run();
-                }
-            });
-        });
+        this.lifecycle.stopLoopThen(() -> this.installLevel(level));
     }
 
     private void installLevel(LevelDefinition level) {
@@ -365,9 +331,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.setLocationRelativeTo(null);
         this.setWavePreview();
         this.gameTime = 0;
-        this.levelLoaded = true;
         this.setSpeed(TickSpeed.NORMAL);
-        this.gameLoop.start();
+        this.lifecycle.start();
         this.requestFocusInWindow();
     }
 
@@ -381,7 +346,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
 
     /** The single route back to the menu. Confirms first while the level is still in progress. */
     private void requestReturnToMenu() {
-        if (!this.levelLoaded) {
+        if (!this.lifecycle.isLevelLoaded()) {
             return;
         }
         if (this.engine.outcome().isOver()) {
@@ -396,7 +361,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
      * load.
      */
     private void returnToMenu() {
-        this.stopLoopThen(this::showMenu);
+        this.lifecycle.stopLoopThen(this::showMenu);
     }
 
     private void showMenu() {
@@ -441,7 +406,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     /** Asks whether to put the last wave sent back as it was sent, if one was sent and nothing else is asking. */
     private void requestRestartWave() {
         OptionalInt wave = this.lastWaveSent();
-        if (this.levelLoaded && wave.isPresent() && this.openQuestion.filter(ConfirmPopup::isOpen).isEmpty()) {
+        if (this.lifecycle.isLevelLoaded() && wave.isPresent() && this.openQuestion.filter(ConfirmPopup::isOpen).isEmpty()) {
             this.ask(new InfoSheet(List.of(
                     new SheetLine.Title(SheetLine.Glyph.CHEVRON, Palette.TERM_STATUS_WAVE,
                             "Restart wave " + wave.getAsInt(), ""),
@@ -460,26 +425,27 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     }
 
     /**
-     * Tears the level down for {@code rebuild} to put a game back, with no tick running meanwhile, then shows the game
-     * it put back and hands {@code report} what of it is missing.
+     * Has {@code rebuild} put a game back with no tick running meanwhile, then shows the game it put back and hands
+     * {@code report} what of it is missing.
      */
     private void rebuildThen(Supplier<Optional<String>> rebuild, Consumer<Optional<String>> report) {
-        this.stopLoopThen(() -> {
-            Optional<String> problem = rebuild.get();
-            this.levelLoaded = true;
-            this.tooltips.closeAll();
-            if (!this.engine.outcome().isOver()) {
-                this.boardOverlays.reset();
-                this.gameConsole.setLevelEnded(false);
-            }
-            this.unSelectTower();
-            this.panelTowerSelector.stopPlacing();
-            this.gameLoop.start();
+        this.lifecycle.rebuildThen(rebuild, this::clearBoardUi, problem -> {
             this.setWavePreview();
             this.updateInfo();
             this.syncTransportButtons();
             report.accept(problem);
         });
+    }
+
+    /** What a rebuilt game starts with on screen: no tooltip, no selection, no placing, and no overlay unless over. */
+    private void clearBoardUi() {
+        this.tooltips.closeAll();
+        if (!this.engine.outcome().isOver()) {
+            this.boardOverlays.reset();
+            this.gameConsole.setLevelEnded(false);
+        }
+        this.unSelectTower();
+        this.panelTowerSelector.stopPlacing();
     }
 
     private Rectangle boardCentre() {
@@ -510,7 +476,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
 
     /** Opens or closes the dev panel. The cell grid shows only while the panel is open. */
     private void toggleDevPanel() {
-        if (!this.levelLoaded) {
+        if (!this.lifecycle.isLevelLoaded()) {
             return;
         }
         boolean show = !this.panelDev.isVisible();
@@ -679,8 +645,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     /** The speed buttons show the speed, and go dim once the level is won or lost. */
     private void syncTransportButtons() {
         this.header.showSpeed(this.currentSpeed);
-        this.header.setSpeedEnabled(!this.levelLoaded || !this.engine.outcome().isOver());
-        this.header.setRestartWave(this.levelLoaded ? this.lastWaveSent() : OptionalInt.empty());
+        this.header.setSpeedEnabled(!this.lifecycle.isLevelLoaded() || !this.engine.outcome().isOver());
+        this.header.setRestartWave(this.lifecycle.isLevelLoaded() ? this.lastWaveSent() : OptionalInt.empty());
     }
 
     /** Paints the last published frame; reads no simulation state. */
@@ -711,7 +677,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     }
 
     private void onBoardClicked(MouseEvent evt) {
-        if (!this.levelLoaded) {
+        if (!this.lifecycle.isLevelLoaded()) {
             return;
         }
         this.requestFocusInWindow();
@@ -754,7 +720,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     }
 
     private void onBoardMouseMoved(MouseEvent evt) {
-        if (!this.levelLoaded) {
+        if (!this.lifecycle.isLevelLoaded()) {
             return;
         }
         // Not away from a dev panel field: glancing at the board mid-typing must not eat the text.
@@ -778,7 +744,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     /** Where play stands, for what a key means. */
     private KeyContext keyContext() {
         KeyContext.Level level = KeyContext.Level.NONE;
-        if (this.levelLoaded) {
+        if (this.lifecycle.isLevelLoaded()) {
             level = this.engine.outcome().isOver() ? KeyContext.Level.OVER : KeyContext.Level.PLAYING;
         }
         return new KeyContext(this.panelLevelSelect.isShowing(), level,

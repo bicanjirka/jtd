@@ -103,11 +103,11 @@ frame build reads them.
   `clear()` + `addAll()` atomic.
 - An EDT command that changes game state is a request the next tick consumes
   (`requestNextWave`), never a write into engine state. A rebuild of the level (load, restart) is the
-  exception: it stops the loop through `TowerDefense.rebuildThen`, since it writes the cells (ADR 0022).
+  exception: it stops the loop through `LevelLifecycle.rebuildThen`, since it writes the cells (ADR 0022).
 - `Threads.assertEventDispatchThread()` / `assertNotEventDispatchThread()` at thread-sensitive
   entry points.
 - `GameLoop.stop()` joins without bound: never call it on the EDT. Level teardown goes through
-  `TowerDefense.stopLoopThen`.
+  `LevelLifecycle.stopLoopThen`.
 - `EconomyLedger` computes inside `synchronized (this)` and fires listeners outside it. `doPay`
   is the atomic check-and-charge; never `if (canPay(n)) doPay(n)`.
 - Listener and live-entity lists are `CopyOnWriteArrayList`, or one immutable list behind one `volatile`, replaced whole,
