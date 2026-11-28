@@ -123,8 +123,8 @@ final class EffectSentences {
     /** What every pool does with its fuel. */
     private static TermText pool() {
         return TermText.of("a pool of fuel that it deals in full, faster the more it holds: "
-                + TermNumbers.whole(ActiveEffects.REFERENCE_FUEL_POINTS) + " in "
-                + TermNumbers.seconds(ActiveEffects.REFERENCE_BURN_SECONDS)
+                + TermNumbers.whole(PoolBurner.REFERENCE_FUEL_POINTS) + " in "
+                + TermNumbers.seconds(PoolBurner.REFERENCE_BURN_SECONDS)
                 + ", four times that in twice the time; fuel adds up whoever gives it, with no cap, and ")
                 .plus(EnemyStat.TENACITY).plus(" shrinks it as it comes in");
     }

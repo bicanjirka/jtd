@@ -1,6 +1,5 @@
 package td.effect;
 
-import td.damage.AttackOrigin;
 import td.damage.Damage;
 import td.damage.DamageType;
 import td.damage.DamageUnits;
@@ -21,29 +20,11 @@ import java.util.OptionalInt;
 import java.util.Set;
 
 /**
- * The effects active on one enemy, at most one per {@link EffectKind}. Reapplying a kind keeps the
- * stronger one and the longer remaining duration, so a weak top-up never cuts short a strong
- * effect, and of two slows of one kind the stronger holds while it runs. The pools, the shared counts and the kinds in
- * shares combine differently: see {@link #applyPool}, {@link #applyCount} and {@link Effect#joinedBy}.
+ * The effects active on one enemy, at most one per {@link EffectKind}: a kind applied again joins the one there by its
+ * stacking ({@link StackingRules}), and every tick they deal what they deal, run down and expire.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class ActiveEffects {
-
-    /** A pool deals what it has burned in a pulse this often: four times a second. */
-    private static final int POOL_PULSE_TICKS = Math.round(TickRate.TICKS_PER_SECOND / 4f);
-    /** A pool of this much fuel, in points, burns out in {@link #REFERENCE_BURN_SECONDS}. */
-    static final float REFERENCE_FUEL_POINTS = 100f;
-    static final float REFERENCE_BURN_SECONDS = 4f;
-    /**
-     * A pool burns this times the square root of its fuel a tick, in damage units: the root falls by half of it every
-     * tick, so the pool empties in a time that grows with the root of what it held.
-     */
-    private static final float BURN_RATE = (float) (2 * Math.sqrt(DamageUnits.ofPoints(REFERENCE_FUEL_POINTS))
-            / (REFERENCE_BURN_SECONDS * TickRate.TICKS_PER_SECOND));
-    /** A pool that would burn longer than this reads as full. */
-    private static final float FULL_BURN_TICKS = 2 * REFERENCE_BURN_SECONDS * TickRate.TICKS_PER_SECOND;
-    /** Less fuel than this is burned at once, so a pool never ends on a crumb it would take ticks to burn. */
-    private static final float LAST_UNIT = 1f;
 
     /** Speed comes back over this last stretch of a slow's own time. */
     public static final int SLOW_FADE_TICKS = Math.round(TickRate.TICKS_PER_SECOND / 2f);
@@ -67,36 +48,6 @@ public final class ActiveEffects {
     private boolean held;
     private boolean heldBefore;
 
-    private static Effect strongerOf(Effect a, Effect b) {
-        Effect stronger = magnitude(a) >= magnitude(b) ? a : b;
-        return stronger.withRemainingTicks(Math.max(a.remainingTicks(), b.remainingTicks()));
-    }
-
-    /** Of two slows of one kind, the stronger with its own time, so a weak long one can't stretch it; of equals, the longer. */
-    private static Effect strongerSlowOf(Effect held, Effect incoming) {
-        if (held.slowStrength() != incoming.slowStrength()) {
-            return held.slowStrength() > incoming.slowStrength() ? held : incoming;
-        }
-        return held.remainingTicks() >= incoming.remainingTicks() ? held : incoming;
-    }
-
-    /** How hard an effect bites, in a unit specific to its family; only compared within one kind. */
-    private static float magnitude(Effect effect) {
-        return switch (effect.dynamics()) {
-            // On/off, not gradated - any reapplication is at least as strong as what's already active.
-            case EffectDynamics.Flag _, EffectDynamics.Encasing _ -> 1f;
-            case EffectDynamics.Stacks stacks -> stacks.stacks();
-            case EffectDynamics.StackShares shares -> shares.stacks();
-            case EffectDynamics.Slow slow -> slow.strength();
-            case EffectDynamics.FuelPool _ -> effect.fuelLevel();
-            case EffectDynamics.HealOverTime heal -> heal.perTick();
-            case EffectDynamics.ShieldPool shield -> shield.remaining();
-            case EffectDynamics.Distance distance -> distance.perCell().amount();
-            case EffectDynamics.GrowingSlow _ -> slowNow(effect);
-            case EffectDynamics.Dose dose -> dose.perTick();
-        };
-    }
-
     /**
      * Applies {@code effect} unless an active effect keeps its kind out (see {@link EffectInteractions}).
      */
@@ -110,19 +61,8 @@ public final class ActiveEffects {
             case COUNT -> this.applyCount(effect);
             case SHARES -> this.active.merge(effect.kind(), effect, Effect::joinedBy);
             case DOSE -> this.active.merge(effect.kind(), effect, Effect::dosedBy);
-            case TIMED -> this.active.merge(effect.kind(), effect, ActiveEffects::timedJoin);
+            case TIMED -> this.active.merge(effect.kind(), effect, StackingRules::timed);
         }
-    }
-
-    /**
-     * A timed kind applied again: one that is not renewed only takes the stronger ice, a slow keeps the stronger, and
-     * anything else the stronger and the longer time.
-     */
-    private static Effect timedJoin(Effect held, Effect incoming) {
-        if (incoming.kind().isNotRenewed()) {
-            return held.encasedAlsoBy(incoming);
-        }
-        return incoming.slowStrength() > 0f ? strongerSlowOf(held, incoming) : strongerOf(held, incoming);
     }
 
     /** The share of speed {@code effect} takes away now: its strength, fading over the end of its own time. */
@@ -145,15 +85,13 @@ public final class ActiveEffects {
     }
 
     /**
-     * A pool (burn, poison or Soulfire, each its own) takes all the fuel it is given, whoever gives it, with no cap.
-     * Fuel from a source already feeding it joins that source's share, so every source is credited for its own and a
-     * stream fed every tick stays one share. A pool that starts earns its first stack at once, unless another pool
-     * already holds that mark, and holds it while it lasts, building a stack every {@code STACK_INTERVAL_TICKS}.
-     * Feeding it earns none, and the fade step of the marks it holds is its last application's.
+     * A pool (burn, poison or Soulfire, each its own) takes all the fuel it is given ({@link StackingRules#fed}). A pool
+     * that starts earns its first stack at once, unless another pool already holds that mark, and holds it while it
+     * lasts, building a stack every {@code STACK_INTERVAL_TICKS}. Feeding it earns none.
      */
     private void applyPool(Effect incoming) {
         boolean starts = !this.has(incoming.kind());
-        this.active.merge(incoming.kind(), incoming, ActiveEffects::fedBy);
+        this.active.merge(incoming.kind(), incoming, StackingRules::fed);
         if (starts) {
             for (EffectKind debuff : EffectInteractions.earnedBy(incoming.kind())) {
                 if (!this.isHeldByAnotherPool(debuff, incoming.kind())) {
@@ -161,34 +99,6 @@ public final class ActiveEffects {
                 }
             }
         }
-    }
-
-    /** A pool fed {@code incoming}'s fuel: a source already feeding it adds to its own share, a new one joins. */
-    private static Effect fedBy(Effect pool, Effect incoming) {
-        List<FuelContribution> fuel = new ArrayList<>(pool.fuel());
-        for (FuelContribution more : incoming.fuel()) {
-            int own = more.origin() == AttackOrigin.none() ? -1 : indexOfOrigin(fuel, more.origin());
-            if (own >= 0) {
-                fuel.set(own, fuel.get(own).fedBy(more.fuel()));
-            } else {
-                fuel.add(more);
-            }
-        }
-        return pool.withFuel(fuel).withFuelFade(incoming.fadeTicks());
-    }
-
-    private static int indexOfOrigin(List<FuelContribution> fuel, AttackOrigin origin) {
-        for (int i = 0; i < fuel.size(); i++) {
-            if (fuel.get(i).origin().equals(origin)) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    /** The ticks a pool of {@code fuel} damage units takes to burn out, if nothing feeds it. */
-    public static float burnTicksOf(float fuel) {
-        return fuel <= 0f ? 0f : (float) (2 * Math.sqrt(fuel) / BURN_RATE);
     }
 
     private boolean isHeldByAnotherPool(EffectKind debuff, EffectKind pool) {
@@ -215,15 +125,12 @@ public final class ActiveEffects {
     }
 
     /**
-     * A shared count: an application adds its stacks up to the kind's cap, whichever tower applied them, and holds the
-     * count for its own time, never shortening a hold already running; the fade step is the last application's. A
-     * holder adds nothing: it raises the count to its own level, never past the cap, and holds it the same way.
+     * A shared count, whichever tower applied it, at the stacks {@link StackingRules#countedStacks} gives, held for the
+     * application's own time, never shortening a hold already running; the fade step is the last application's.
      */
     private void applyCount(Effect incoming) {
         EffectKind kind = incoming.kind();
-        int before = this.stacks(kind);
-        int stacks = incoming.isHolder() ? Math.max(before, Math.min(kind.maxStacks(), incoming.stacks()))
-                : Math.min(kind.maxStacks(), before + incoming.stacks());
+        int stacks = StackingRules.countedStacks(this.stacks(kind), incoming);
         if (stacks <= 0) {
             return;
         }
@@ -408,7 +315,7 @@ public final class ActiveEffects {
         }
         Effect effect = this.active.get(kind);
         return switch (kind.rule().stacking()) {
-            case POOL -> OptionalDouble.of(Math.min(1f, burnTicksOf(effect.fuelLevel()) / FULL_BURN_TICKS));
+            case POOL -> OptionalDouble.of(PoolBurner.fullnessOf(effect.fuelLevel()));
             case TIMED -> switch (effect.dynamics()) {
                 case EffectDynamics.Slow _, EffectDynamics.GrowingSlow _ -> OptionalDouble.of(slowNow(effect));
                 case EffectDynamics.Flag _, EffectDynamics.Encasing _, EffectDynamics.Stacks _, EffectDynamics.FuelPool _,
@@ -427,18 +334,7 @@ public final class ActiveEffects {
     /** The ticks the active pool {@code kind} takes to burn out if nothing feeds it; empty for every other kind. */
     public OptionalInt burnoutTicks(EffectKind kind) {
         return this.has(kind) && kind.isFuelPool()
-                ? OptionalInt.of(ticksToBurnOut(this.active.get(kind).fuelLevel())) : OptionalInt.empty();
-    }
-
-    /** The ticks {@link #tickPool} takes to burn {@code fuel} out, counted the way it burns, not by the smooth curve. */
-    private static int ticksToBurnOut(float fuel) {
-        float left = fuel;
-        int ticks = 0;
-        do {
-            left -= left < LAST_UNIT ? left : Math.min(left, BURN_RATE * (float) Math.sqrt(left));
-            ticks++;
-        } while (left >= LAST_UNIT);
-        return ticks;
+                ? OptionalInt.of(PoolBurner.ticksToBurnOut(this.active.get(kind).fuelLevel())) : OptionalInt.empty();
     }
 
     /**
@@ -567,7 +463,7 @@ public final class ActiveEffects {
                 case EffectDynamics.Stacks _ -> this.tickCount(effect);
                 case EffectDynamics.FuelPool pool -> {
                     listener.dealing(kind);
-                    yield this.tickPool(effect, pool);
+                    yield PoolBurner.burned(effect, pool);
                 }
                 case EffectDynamics.Distance distance -> {
                     listener.dealing(kind);
@@ -652,82 +548,5 @@ public final class ActiveEffects {
         }
         this.progress[slot] = gathered;
         return Optional.of(stacks == count.stacks() ? count : count.withStacks(stacks, 0));
-    }
-
-    /**
-     * Burns {@link #BURN_RATE} times the root of the pool's fuel, every share by the same part, and on a pulse tick,
-     * or once it is out, deals what has burned since the last, rounded and split by share; the part of a unit left
-     * over stays owed, so a pool deals exactly its fuel. Pulses ride the stack clock, which is a multiple of the pulse
-     * interval, so a pool always pulses on its first tick.
-     */
-    private Optional<Effect> tickPool(Effect effect, EffectDynamics.FuelPool pool) {
-        float total = effect.fuelLevel();
-        float burned = total < LAST_UNIT ? total : Math.min(total, BURN_RATE * (float) Math.sqrt(total));
-        float share = total > 0f ? burned / total : 0f;
-        List<FuelContribution> fuel = new ArrayList<>(effect.fuel().size());
-        float owed = 0f;
-        for (FuelContribution contribution : effect.fuel()) {
-            FuelContribution after = contribution.burned(share);
-            owed += after.owed();
-            fuel.add(after);
-        }
-        boolean out = total - burned < LAST_UNIT;
-        if (out || pool.stackClock() % POOL_PULSE_TICKS == 0) {
-            this.pay(fuel, owed, pool.type());
-        }
-        if (out) {
-            return Optional.empty();
-        }
-        // The clock always counts down by one, as pulses ride it.
-        int clock = pool.stackClock() - 1;
-        if (clock <= 0) {
-            clock = Effect.STACK_INTERVAL_TICKS;
-        }
-        return Optional.of(effect.withDynamics(pool.withFuel(fuel).withStackClock(clock)));
-    }
-
-    /** Deals {@code owed}, rounded, through the shares' sinks, each its part, and keeps each share's remainder owed. */
-    private void pay(List<FuelContribution> fuel, float owed, DamageType type) {
-        int damage = Math.round(owed);
-        if (damage <= 0) {
-            return;
-        }
-        int[] shares = apportionPoolDamage(fuel, owed, damage);
-        for (int i = 0; i < fuel.size(); i++) {
-            if (shares[i] > 0) {
-                fuel.get(i).sink().apply(new Damage(shares[i], type));
-                fuel.set(i, fuel.get(i).paid(shares[i]));
-            }
-        }
-    }
-
-    /**
-     * Splits {@code roundedTotal} by share using largest-remainder apportionment, so the parts sum
-     * exactly. Ties go to the earliest contribution, keeping runs reproducible.
-     */
-    private static int[] apportionPoolDamage(List<FuelContribution> contributions, float total, int roundedTotal) {
-        int n = contributions.size();
-        int[] shares = new int[n];
-        float[] remainders = new float[n];
-        int assigned = 0;
-        for (int i = 0; i < n; i++) {
-            float raw = Math.max(0f, contributions.get(i).owed()) / total * roundedTotal;
-            shares[i] = (int) Math.floor(raw);
-            remainders[i] = raw - shares[i];
-            assigned += shares[i];
-        }
-        int leftover = roundedTotal - assigned;
-        while (leftover > 0) {
-            int best = -1;
-            for (int i = 0; i < n; i++) {
-                if (remainders[i] >= 0 && (best == -1 || remainders[i] > remainders[best])) {
-                    best = i;
-                }
-            }
-            shares[best]++;
-            remainders[best] = -1f;
-            leftover--;
-        }
-        return shares;
     }
 }

@@ -306,7 +306,7 @@ class ActiveEffectsTest {
      * the root of what is left, the one whose pool would empty in its burn time.
      */
     private static float burnedIn(float fuel, int ticks) {
-        double rate = 2 * Math.sqrt(fuel) / ActiveEffects.burnTicksOf(fuel);
+        double rate = 2 * Math.sqrt(fuel) / PoolBurner.burnTicksOf(fuel);
         double left = fuel;
         for (int t = 0; t < ticks; t++) {
             left -= Math.min(left, rate * Math.sqrt(left));
@@ -907,7 +907,7 @@ class ActiveEffectsTest {
     /** Fuel, in damage units, that a pool burns through in about {@code ticks}. */
     private static int fuelBurningFor(int ticks) {
         float reference = 10_000f;
-        double rootPerTick = Math.sqrt(reference) / ActiveEffects.burnTicksOf(reference);
+        double rootPerTick = Math.sqrt(reference) / PoolBurner.burnTicksOf(reference);
         return (int) Math.round(Math.pow(ticks * rootPerTick, 2));
     }
 

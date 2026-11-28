@@ -8,7 +8,7 @@
 - Each `EffectKind` is one row holding its `EffectRule`: category, stacking
   (`EffectStacking`), stack cap, what each stack does to stats, how much of speed it takes away, and tags.
   Every classification method reads the rule. `ActiveEffects` keeps one live effect per kind and
-  combines applications by the rule's mode, and every kind is in one of five: timed (one timer, the stronger and the
+  combines applications by the rule's mode (`StackingRules`), and every kind is in one of five: timed (one timer, the stronger and the
   longer kept), count, shares, pool, or dose. A kind's mode follows from how its source applies it: what a tower keeps up by
   contact is shares, what separate events build is a count held by each application, what a source builds over time
   is a count held by that source, and what has no stacks is timed. `ActiveEffects` exposes queries only, never its map.
@@ -100,7 +100,7 @@ The per-tick order around `ActiveEffects.tick()` belongs to `DefinedEnemyMob.doT
 2. A named `Effect` factory if towers or abilities apply it, and a `StackingDebuff` row if it is a count a proc adds to.
 3. An `EffectTemplate` if abilities author it.
 4. The cases the compiler forces (`EnemyFrameBuilder.markerPaletteFor` and `dotFor`, `Java2DFrameRenderer.colorFor`,
-   `EffectSentences.of`, `ActiveEffects.magnitude`, `DevEffects.offer`).
+   `EffectSentences.of`, `StackingRules.magnitude`, `DevEffects.offer`).
 5. An `EffectPictograms` row (else it shows its monogram).
 
 A plain stat debuff needs no other code; a rule between kinds is a row in `EffectInteractions`.

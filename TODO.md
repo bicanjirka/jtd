@@ -462,7 +462,7 @@ either stat to its floor from any enemy. They hold while a pool is active, then 
 under two minutes.
 
 - Crack and Singe take a flat 5 points of plating or insulation a stack (their `EffectKind` rows), starting values.
-- **Where:** the named constants in `td.effect.ActiveEffects`, `AbstractTower` and each tower.
+- **Where:** the named constants in `td.effect.ActiveEffects`, `td.effect.PoolBurner`, `AbstractTower` and each tower.
 - **Approach:** tune through play or the balance pipeline with the other placeholder entries; decide
   whether a long burn's resilience loss (crit damage up to double at the floor) is too strong.
 

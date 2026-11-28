@@ -5,10 +5,10 @@ import td.damage.AttackOrigin;
 import td.damage.AttackProfile;
 import td.damage.Damage;
 import td.damage.DamageUnits;
-import td.effect.ActiveEffects;
 import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
+import td.effect.PoolBurner;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.LevelFixtures;
 import td.fixtures.WorldFixtures;
@@ -96,7 +96,7 @@ class DefinedEnemyMobEffectTest {
         enemy.doTick(1);
 
         // A pool burns at a rate that would empty it in its burn time, as its root falls evenly.
-        int firstTick = Math.round(2 * 2000 / ActiveEffects.burnTicksOf(2000));
+        int firstTick = Math.round(2 * 2000 / PoolBurner.burnTicksOf(2000));
         assertThat(enemy.getHealth()).isEqualTo(10_000 - firstTick);
     }
 
