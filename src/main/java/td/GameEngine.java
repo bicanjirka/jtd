@@ -198,7 +198,7 @@ public class GameEngine {
                             "Level '" + level.name() + "', path " + (pathIndex + 1) + ", wave " + (round + 1) + ": "
                                     + e.getMessage(), e);
                 }
-                pathWaves.add(new Wave(this.gameWorld, content, scatterSeed, pathIndex, speedMultiplier)
+                pathWaves.add(new Wave(this.gameWorld, content, scatterSeed).withPath(pathIndex, speedMultiplier)
                         .withClearBonus(wd.clearBonus()));
             }
             pathRuntimes.add(new PathRuntime(path, pathWaves, pathDefinition.color()));

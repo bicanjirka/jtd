@@ -35,8 +35,8 @@ class PowerBenchTest {
                     new ApplyEffectAction(new InvisibleTemplate(100_000), new SelfTarget()))));
     private static final EnemyDefinition JAMMER = EnemyFixtures.simpleDefinition("jam")
             .withDisruption(new DisruptionAura(1_000f, 0.5f, 0f));
-    private static final LevelDefinition CONTENT = LevelDefinition.unsmoothed("Bench Test", "", 3, 3,
-            List.of(new Point(-1, 1), new Point(3, 1)), List.of(new WaveDefinition("plain")), 100, 5)
+    private static final LevelDefinition CONTENT = LevelDefinition.of("Bench Test", 3, 3, List.of(PathDefinition.of(
+                    List.of(new Point(-1, 1), new Point(3, 1)), List.of(new WaveDefinition("plain")))))
             .withCustomEnemies(List.of(PLAIN, FIREPROOF, PLATED, HIDER, JAMMER));
 
     @Test

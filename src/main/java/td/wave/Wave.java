@@ -36,14 +36,9 @@ public class Wave {
     private final float speedMultiplier;
     private final int clearBonus;
 
-    /** On path 0 at normal speed. */
+    /** On path 0 at normal speed, with no clear bonus. */
     public Wave(GameWorld gameWorld, WaveContent content, long scatterSeed) {
-        this(gameWorld, content, scatterSeed, 0, 1f);
-    }
-
-    /** With no clear bonus. */
-    public Wave(GameWorld gameWorld, WaveContent content, long scatterSeed, int pathIndex, float speedMultiplier) {
-        this(gameWorld, content, scatterSeed, pathIndex, speedMultiplier, 0);
+        this(gameWorld, content, scatterSeed, 0, 1f, 0);
     }
 
     private Wave(GameWorld gameWorld, WaveContent content, long scatterSeed, int pathIndex, float speedMultiplier,
@@ -56,6 +51,11 @@ public class Wave {
         this.clearBonus = clearBonus;
     }
 
+    /** This wave on path {@code pathIndex}, its enemies' speed times {@code speedMultiplier}. */
+    public Wave withPath(int pathIndex, float speedMultiplier) {
+        return new Wave(this.gameWorld, this.content, this.scatterSeed, pathIndex, speedMultiplier, this.clearBonus);
+    }
+
     /** This wave paying {@code bonus} credits when its round clears with no enemy leaked. */
     public Wave withClearBonus(int bonus) {
         return new Wave(this.gameWorld, this.content, this.scatterSeed, this.pathIndex, this.speedMultiplier, bonus);
@@ -66,19 +66,17 @@ public class Wave {
      * they enter in, and any two neighbours enter the same distance apart whatever their speeds. A spacer is one
      * more slot that enemy walks.
      */
-    private static List<EnemyMob> spawnEnemies(GameWorld gameWorld, WaveContent content, long scatterSeed,
-                                                 int pathIndex, float speedMultiplier) {
+    private List<EnemyMob> spawnEnemies() {
         List<EnemyMob> enemies = new ArrayList<>();
-        float delayTicksPerSlot = content.delayTicksPerSlot() * gameWorld.playtestRules().spawnSpacingScale();
+        float delayTicksPerSlot = this.content.delayTicksPerSlot() * this.gameWorld.playtestRules().spawnSpacingScale();
         double startTicks = 0;
         float previousSpeed = 1f;
         int slotIndex = 0;
-        for (WaveSlot slot : content.spawnSequence()) {
+        for (WaveSlot slot : this.content.spawnSequence()) {
             previousSpeed = switch (slot) {
                 case EnemySlot enemySlot -> {
-                    float speed = walkingSpeed(enemySlot, speedMultiplier);
-                    enemies.addAll(spawnShaped(enemySlot, gameWorld, slotIndex, startTicks, delayTicksPerSlot / speed,
-                            scatterSeed, pathIndex, speedMultiplier));
+                    float speed = walkingSpeed(enemySlot, this.speedMultiplier);
+                    enemies.addAll(this.spawnShaped(enemySlot, slotIndex, startTicks, delayTicksPerSlot / speed));
                     yield speed;
                 }
                 case EmptySlot _ -> previousSpeed;
@@ -103,24 +101,22 @@ public class Wave {
      * Formation offsets draw from a random source seeded by the wave and slot, not the world's,
      * which tower targeting also uses - otherwise a formation would depend on firing order.
      */
-    private static List<EnemyMob> spawnShaped(EnemySlot enemySlot, GameWorld gameWorld, int slotIndex,
-                                                double startTicks, double ticksPerSlot, long scatterSeed,
-                                                int pathIndex, float speedMultiplier) {
+    private List<EnemyMob> spawnShaped(EnemySlot enemySlot, int slotIndex, double startTicks, double ticksPerSlot) {
         EnemyDefinition definition = enemySlot.definition();
         Rank rank = enemySlot.rank();
         SpawnShape shape = enemySlot.shape();
         int health = Math.max(1, Math.round(definition.baseHealth() * shape.healthMultiplier()));
         int[] bountyShares = shape.bountyShares(definition.bounty());
-        double maxRadius = gameWorld.getBoard().scale() * PathCoverage.PATH_WIDTH_CELLS / 2.0 * PATH_WIDTH_MARGIN_FRACTION;
-        RandomSource scatter = RandomSource.seeded(scatterSeed * 31 + slotIndex);
+        double maxRadius = this.gameWorld.getBoard().scale() * PathCoverage.PATH_WIDTH_CELLS / 2.0 * PATH_WIDTH_MARGIN_FRACTION;
+        RandomSource scatter = RandomSource.seeded(this.scatterSeed * 31 + slotIndex);
         List<EnemyMob> members = new ArrayList<>(shape.members());
         for (int i = 0; i < shape.members(); i++) {
             double delayTicks = startTicks + i * shape.delaySpacingSlots() * ticksPerSlot;
             Vec2 localOffset = shape.spread().offsetFor(i, shape.members(), maxRadius, scatter);
             SpawnParameters spawnParameters = SpawnParameters.afterTicks(delayTicks, health, bountyShares[i],
-                    shape.sizeMultiplier() * definition.sizeMultiplier(), shape.speedMultiplier() * speedMultiplier,
-                    localOffset, pathIndex);
-            members.add(new DefinedEnemyMob(definition, gameWorld, spawnParameters, rank));
+                    shape.sizeMultiplier() * definition.sizeMultiplier(), shape.speedMultiplier() * this.speedMultiplier,
+                    localOffset, this.pathIndex);
+            members.add(new DefinedEnemyMob(definition, this.gameWorld, spawnParameters, rank));
         }
         return List.copyOf(members);
     }
@@ -160,8 +156,7 @@ public class Wave {
      * starts: each call makes a fresh set.
      */
     public EnemyMob[] spawn() {
-        return spawnEnemies(this.gameWorld, this.content, this.scatterSeed, this.pathIndex, this.speedMultiplier)
-                .toArray(new EnemyMob[0]);
+        return this.spawnEnemies().toArray(new EnemyMob[0]);
     }
 
     public int getPathIndex() {

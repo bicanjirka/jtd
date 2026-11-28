@@ -23,15 +23,17 @@ public final class LevelFixtures {
 
     /** A level with no waves. */
     public static LevelDefinition level(String name, int width, int height) {
-        return LevelDefinition.unsmoothed(name, "", width, height, STRAIGHT_PATH, List.of(), 100, 5);
+        return LevelDefinition.of(name, width, height, List.of(PathDefinition.of(STRAIGHT_PATH, List.of())));
     }
 
     public static LevelDefinition levelWith(List<WaveDefinition> waves, int startingCredits) {
-        return LevelDefinition.unsmoothed("Test Level", "", 5, 5, STRAIGHT_PATH, waves, startingCredits, 5);
+        return LevelDefinition.of("Test Level", 5, 5, List.of(PathDefinition.of(STRAIGHT_PATH, waves)))
+                .withStartingCredits(startingCredits);
     }
 
     public static LevelDefinition biggerLevelWith(List<WaveDefinition> waves, int startingCredits) {
-        return LevelDefinition.unsmoothed("Bigger Level", "", 20, 15, STRAIGHT_PATH, waves, startingCredits, 5);
+        return LevelDefinition.of("Bigger Level", 20, 15, List.of(PathDefinition.of(STRAIGHT_PATH, waves)))
+                .withStartingCredits(startingCredits);
     }
 
     /**

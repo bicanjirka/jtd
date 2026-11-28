@@ -80,7 +80,7 @@ class WaveTest {
 
     @Test
     void gettersReturnConstructorArguments() {
-        Wave wave = new Wave(this.context, new WaveContent(List.of()), SEED, 2, 1.5f);
+        Wave wave = new Wave(this.context, new WaveContent(List.of()), SEED).withPath(2, 1.5f);
 
         assertThat(wave.getPathIndex()).isEqualTo(2);
     }

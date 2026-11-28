@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import td.fixtures.FakeGameHost;
 import td.fixtures.LevelFixtures;
 import td.level.LevelDefinition;
+import td.wave.PathDefinition;
 import td.wave.WaveDefinition;
 
 import java.util.List;
@@ -21,8 +22,8 @@ class EngineThreadingTest {
 
     // Carries a real wave, unlike the shared level fixture.
     private static LevelDefinition level(String name, int width, int height) {
-        return LevelDefinition.unsmoothed(name, "", width, height, LevelFixtures.STRAIGHT_PATH,
-                List.of(new WaveDefinition("3 walker")), 100, 5);
+        return LevelDefinition.of(name, width, height, List.of(
+                PathDefinition.of(LevelFixtures.STRAIGHT_PATH, List.of(new WaveDefinition("3 walker")))));
     }
 
     /** A level load replaces the state a running tick walks. */

@@ -66,16 +66,6 @@ class LevelDefinitionTest {
     }
 
     @Test
-    void unsmoothedBuildsASinglePathLevelWithNoSmoothing() {
-        LevelDefinition level = LevelDefinition.unsmoothed("Test", "", 5, 5,
-                List.of(new Point(0, 0), new Point(1, 0)), List.of(new WaveDefinition("walker")), 100, 5);
-
-        assertThat(level.paths()).hasSize(1);
-        assertThat(level.paths().getFirst().corners()).containsExactly(new Point(0, 0), new Point(1, 0));
-        assertThat(level.paths().getFirst().waves()).containsExactly(new WaveDefinition("walker"));
-    }
-
-    @Test
     void aLevelHasNoCustomEnemiesUnlessItAsksForSome() {
         LevelDefinition level = LevelDefinition.of("Test", 5, 5, List.of(pathWithRounds(1)));
 

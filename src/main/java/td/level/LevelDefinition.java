@@ -4,10 +4,7 @@ import td.board.BoardGround;
 import td.enemy.EnemyDefinition;
 import td.enemy.RankedEnemy;
 import td.path.PathColor;
-import td.path.Point;
-import td.path.smoothing.PathSmoothing;
 import td.wave.PathDefinition;
-import td.wave.WaveDefinition;
 
 import java.util.List;
 
@@ -99,36 +96,5 @@ public record LevelDefinition(
     public LevelDefinition withCardColor(PathColor cardColor) {
         return new LevelDefinition(this.name, this.description, this.width, this.height, this.paths,
                 this.customEnemies, this.customRankedEnemies, this.startingCredits, this.startingLives, this.ground, cardColor);
-    }
-
-    /** A level with one unsmoothed path. */
-    public static LevelDefinition unsmoothed(
-            String name,
-            String description,
-            int width,
-            int height,
-            List<Point> path,
-            List<WaveDefinition> waves,
-            int startingCredits,
-            int startingLives) {
-        return singlePath(name, description, width, height, path, waves, startingCredits, startingLives,
-                PathSmoothing.none());
-    }
-
-    /** A level with one path and the given smoothing. */
-    public static LevelDefinition singlePath(
-            String name,
-            String description,
-            int width,
-            int height,
-            List<Point> path,
-            List<WaveDefinition> waves,
-            int startingCredits,
-            int startingLives,
-            PathSmoothing smoothing) {
-        return of(name, width, height, List.of(PathDefinition.smoothed(path, waves, smoothing)))
-                .withDescription(description)
-                .withStartingCredits(startingCredits)
-                .withStartingLives(startingLives);
     }
 }

@@ -51,7 +51,6 @@ import td.path.PathCoverage;
 import td.path.Point;
 import td.path.Vec2;
 import td.path.smoothing.CornerSmoothing;
-import td.path.smoothing.PathSmoothing;
 import td.projectile.CannonballProjectile;
 import td.save.GameSave;
 import td.save.GameSaveText;
@@ -1152,8 +1151,8 @@ class GameEngineTest {
     @Test
     void aCurvedPathBlocksBuildingOnACellOnlyItsCurveCoversAndLeavesFarCellsBuildable() {
         List<Point> corners = List.of(new Point(0, 1), new Point(6, 1), new Point(6, 7), new Point(12, 7));
-        LevelDefinition level = LevelDefinition.singlePath("Curved", "", 14, 10, corners, List.of(), 100_000, 5,
-                CornerSmoothing.quadraticBezier(0.45, 12));
+        LevelDefinition level = LevelDefinition.of("Curved", 14, 10, List.of(PathDefinition.smoothed(corners, List.of(),
+                CornerSmoothing.quadraticBezier(0.45, 12)))).withStartingCredits(100_000);
         Point curveOnly = aCellOnlyTheSmoothedCurveCovers(level);
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(level);
@@ -1172,9 +1171,8 @@ class GameEngineTest {
     @Test
     void aWaveThatDoesNotParseNamesItsLevelPathAndWave() {
         List<Point> corners = List.of(new Point(0, 1), new Point(12, 1));
-        LevelDefinition level = LevelDefinition.singlePath("Broken", "", 14, 10, corners,
-                List.of(new WaveDefinition("walker"), new WaveDefinition("nonsense")), 100, 5,
-                PathSmoothing.none());
+        LevelDefinition level = LevelDefinition.of("Broken", 14, 10, List.of(PathDefinition.of(corners,
+                List.of(new WaveDefinition("walker"), new WaveDefinition("nonsense")))));
         GameEngine engine = FakeGameHost.newBoundEngine();
 
         assertThatThrownBy(() -> engine.loadLevel(level)).isInstanceOf(GameStartupException.class)
@@ -1690,7 +1688,9 @@ class GameEngineTest {
         engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
         engine.mouseClicked(BoardFixtures.cellCenter(0), BoardFixtures.cellCenter(0));
 
-        LevelDefinition next = LevelDefinition.unsmoothed("Next", "", 5, 5, LevelFixtures.STRAIGHT_PATH, List.of(), 75, 3);
+        LevelDefinition next = LevelDefinition.of("Next", 5, 5, List.of(PathDefinition.of(LevelFixtures.STRAIGHT_PATH, List.of())))
+                .withStartingCredits(75)
+                .withStartingLives(3);
         engine.loadLevel(next);
 
         assertThat(engine.getGameWorld().economy().getCredits()).isEqualTo(75);
