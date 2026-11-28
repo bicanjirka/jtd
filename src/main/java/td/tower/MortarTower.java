@@ -251,14 +251,10 @@ public final class MortarTower extends AbstractTower {
         }
     };
     private final List<BlastMark> blastMarks = new ArrayList<>();
-    private final List<Zone> flares = new ArrayList<>();
-    private final List<VolleyShell> volleyLeft = new ArrayList<>();
+    private MortarFight fight = MortarFight.ready();
     /** Build state, not fight state: a wave starts from the magazine the last one left, and the save keeps it. */
     private volatile Magazine magazine = Magazine.opener();
     private volatile int loading = 1;
-    private FireClock clock = new FireClock(COOLDOWN_MAX);
-    /** How many periods the reload under way takes: the volley's factor times the load time of what it loads. */
-    private double reloadPeriods = 1.0;
     /** The chances last worked out, and the draw they were worked out for. */
     private volatile Optional<ShellOdds> odds = Optional.empty();
     /** The kinds it can load, and the mechanics they were worked out for. */
@@ -266,7 +262,6 @@ public final class MortarTower extends AbstractTower {
     /** What each kind does, and the stats and mechanics it was worked out for. */
     private volatile Optional<ShellProfiles> profiles = Optional.empty();
     private OptionalInt firedAt = OptionalInt.empty();
-    private Optional<EnemyMob> target = Optional.empty();
 
     public MortarTower(GameWorld context, int x, int y) {
         super(TowerFactory.Type.MORTAR, new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
@@ -313,24 +308,20 @@ public final class MortarTower extends AbstractTower {
         this.magazine = this.magazine.keptTo(spec.magazine(), this.context.random());
         this.loading = spec.volley().shells();
         this.fireVolleyLeft(spec);
-        if (this.clock.isReady() && this.volleyLeft.isEmpty()) {
+        if (this.fight.clock.isReady() && this.fight.volleyLeft.isEmpty()) {
             this.findTarget(spec).ifPresent(target -> {
-                this.target = Optional.of(target);
+                this.fight.target = Optional.of(target);
                 this.load(target, spec);
-                this.clock.spend(this.reloadPeriods);
+                this.fight.clock.spend(this.fight.reloadPeriods);
             });
         }
-        this.clock.advance(this.attackRate());
-        this.turnTurret(this.turretAim, this.target);
+        this.fight.clock.advance(this.attackRate());
+        this.turnTurret(this.turretAim, this.fight.target);
     }
 
     @Override
     protected void endFight() {
-        this.clock = new FireClock(COOLDOWN_MAX);
-        this.reloadPeriods = 1.0;
-        this.volleyLeft.clear();
-        this.flares.clear();
-        this.target = Optional.empty();
+        this.fight = MortarFight.ready();
     }
 
     @Override
@@ -347,14 +338,14 @@ public final class MortarTower extends AbstractTower {
         List<HeldShell> held = this.magazine.held();
         List<HeldShell> front = held.subList(0, Math.min(volley.shells(), held.size()));
         this.magazine = this.magazine.fired(front.size(), spec.magazine(), this.context.random());
-        this.reloadPeriods = volley.reloadFactor()
+        this.fight.reloadPeriods = volley.reloadFactor()
                 * loadTime(front.getLast().kind(), this.magazine.front(volley.shells()), this.stats());
         List<HeldShell> loaded = volley.sequence(front).stream().map(shell -> asFired(shell.shell(), spec)).toList();
         List<Optional<Vec2>> laid = this.laidAlongThePath(target, volley, loaded.size());
         HeldShell first = loaded.getFirst();
         this.fireAt(first, laid.getFirst().orElseGet(() -> this.aimPoint(target, spec, first.kind())));
         for (int i = 1; i < loaded.size(); i++) {
-            this.volleyLeft.add(new VolleyShell(loaded.get(i), laid.get(i), this.tickNow() + i * volley.gapTicks()));
+            this.fight.volleyLeft.add(new VolleyShell(loaded.get(i), laid.get(i), this.tickNow() + i * volley.gapTicks()));
         }
     }
 
@@ -382,11 +373,11 @@ public final class MortarTower extends AbstractTower {
 
     /** Fires the volley's shells whose turn has come: a Barrage's at its target, a new one if that one died. */
     private void fireVolleyLeft(MortarSpec spec) {
-        while (!this.volleyLeft.isEmpty() && this.volleyLeft.getFirst().firesAt() <= this.tickNow()) {
-            VolleyShell next = this.volleyLeft.removeFirst();
+        while (!this.fight.volleyLeft.isEmpty() && this.fight.volleyLeft.getFirst().firesAt() <= this.tickNow()) {
+            VolleyShell next = this.fight.volleyLeft.removeFirst();
             next.laidAt().ifPresentOrElse(laid -> this.fireAt(next.shell(), laid), () -> {
-                this.target = this.target.filter(enemy -> !enemy.isDead()).or(() -> this.findTarget(spec));
-                this.target.ifPresent(enemy -> this.fireAt(next.shell(), this.aimPoint(enemy, spec, next.shell().kind())));
+                this.fight.target = this.fight.target.filter(enemy -> !enemy.isDead()).or(() -> this.findTarget(spec));
+                this.fight.target.ifPresent(enemy -> this.fireAt(next.shell(), this.aimPoint(enemy, spec, next.shell().kind())));
             });
         }
     }
@@ -610,10 +601,10 @@ public final class MortarTower extends AbstractTower {
     }
 
     private void keepNewestFlares(Zone flare) {
-        this.flares.removeIf(old -> !old.isBurning());
-        this.flares.add(flare);
-        while (this.flares.size() > FlareMechanic.FLARES_KEPT) {
-            this.flares.removeFirst().putOut();
+        this.fight.flares.removeIf(old -> !old.isBurning());
+        this.fight.flares.add(flare);
+        while (this.fight.flares.size() > FlareMechanic.FLARES_KEPT) {
+            this.fight.flares.removeFirst().putOut();
         }
     }
 
@@ -794,7 +785,7 @@ public final class MortarTower extends AbstractTower {
 
     /** How much of the reload under way is still to run, however long: 1 as a shell leaves, 0 once the next is ready. */
     public float getCoolDownFraction() {
-        return this.clock.remaining(this.reloadPeriods);
+        return this.fight.clock.remaining(this.fight.reloadPeriods);
     }
 
     /** The ticks since its last shell left, a volley's included, while they are within {@code window}. */
@@ -804,7 +795,7 @@ public final class MortarTower extends AbstractTower {
 
     /** How many ticks the reload under way takes at its rate now: the cooldown fraction falls by one over that many. */
     public double reloadTicks() {
-        return this.clock.period() * this.reloadPeriods / Math.max(MINIMUM_RATE, this.attackRate());
+        return this.fight.clock.period() * this.fight.reloadPeriods / Math.max(MINIMUM_RATE, this.attackRate());
     }
 
     public TurretAim getTurretAim() {
@@ -870,5 +861,24 @@ public final class MortarTower extends AbstractTower {
 
     public <R> R accept(TowerVisitor<R> visitor) {
         return visitor.visitMortarTower(this);
+    }
+
+    /** What a fight changes, ready for the next as {@link #ready()} builds it; a wave's end replaces it whole. */
+    @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
+    private static final class MortarFight {
+
+        private final List<Zone> flares = new ArrayList<>();
+        private final List<VolleyShell> volleyLeft = new ArrayList<>();
+        private final FireClock clock = new FireClock(COOLDOWN_MAX);
+        /** How many periods the reload under way takes: the volley's factor times the load time of what it loads. */
+        private double reloadPeriods = 1.0;
+        private Optional<EnemyMob> target = Optional.empty();
+
+        private MortarFight() {
+        }
+
+        static MortarFight ready() {
+            return new MortarFight();
+        }
     }
 }

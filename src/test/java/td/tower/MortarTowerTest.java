@@ -118,6 +118,19 @@ class MortarTowerTest {
     }
 
     @Test
+    void aWaveStartsWithTheMortarReadyToFireThoughItFiredTheTickBefore() {
+        MortarTower tower = this.towerAt(3, 3);
+        this.context.enemies().setEnemies(new EnemyMob[]{this.enemyAt(tower, OUT, 0)});
+        this.fire(tower);
+        int firedBefore = this.context.projectiles().getProjectiles().size();
+        tower.readyForWave();
+
+        tower.doTick(this.tick++);
+
+        assertThat(this.context.projectiles().getProjectiles()).hasSize(firedBefore + 1);
+    }
+
+    @Test
     void aShellLandsWithTheStatsItWasFiredWithThoughTheChargeItSpentIsGone() {
         MortarTower tower = this.loaded(List.of(ShellKind.NORMAL));
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
