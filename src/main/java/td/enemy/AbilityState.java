@@ -54,7 +54,8 @@ public final class AbilityState {
         this.momentDrawn = true;
         int window = switch (trigger) {
             case OnceTrigger once -> once.latestTicks() - once.delayTicks();
-            default -> 0;
+            case PeriodicTrigger _, HealthThresholdTrigger _, OnDeathTrigger _, TimeSinceLastHitTrigger _,
+                 OnCriticalHitTakenTrigger _, OnFirstDamageTakenTrigger _, OnDodgeTrigger _, KinFallenTrigger _ -> 0;
         };
         if (window > 0) {
             this.ticksRemaining += random.nextIndex(window + 1);
