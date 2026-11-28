@@ -1649,12 +1649,13 @@ class GameEngineTest {
     void aProjectileAdvancesOnATickBetweenEnemiesAndTowersMoving() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
-        engine.getGameWorld().projectiles().add(new CannonballProjectile(0, 0, 100, 0, 10f, (x, y, gameTime) -> {
-        }));
+        CannonballProjectile shell = new CannonballProjectile(0, 0, 100, 0, 10f, (x, y, gameTime) -> {
+        });
+        engine.getGameWorld().projectiles().add(shell);
 
         engine.doTick(1);
 
-        assertThat(engine.getGameWorld().projectiles().getProjectiles().getFirst().getX()).isEqualTo(10.0);
+        assertThat(shell.getX()).isEqualTo(10.0);
     }
 
     @Test

@@ -45,22 +45,19 @@ public abstract class AbstractProjectile implements Projectile {
         return this.finished;
     }
 
-    @Override
     public double getX() {
         return this.x;
     }
 
-    @Override
     public double getY() {
         return this.y;
     }
 
-    @Override
+    /** Position as of the previous tick, the interpolation source. */
     public double getPrevX() {
         return this.prevX;
     }
 
-    @Override
     public double getPrevY() {
         return this.prevY;
     }
