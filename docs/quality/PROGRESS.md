@@ -87,7 +87,7 @@ State: `-` not started, `running`, `integrated`, `partial` (see notes).
 | 11 | balance 3-4 | O | integrated, B ok (all sheets identical at `ad7fe561`) | worktree-agent-ac8e6c4ad2b00816b | 7 commits, last `4fe63994` | Debts −1 (`TowerBench` length, 902→138). Console exemption narrowed to `ReportPage.java`. 18 new classes (`BenchScenarios`, `BenchBuilds`, `BenchLane`, `CapacitySearch`, `CapacityMeter`, `BenchPage`, `EnemyMeter/Judge/Page`, `RoundMeter`, `DefencePricer`, `RoundJudge`, `WavePage`, `Contestant`, `ChainedPlay`, `PlayJudge`, `PlayPage`, `WalkerWeights`). 22 tests moved unchanged, +6. `RunRecorder` fanOut left (package 30 or nobody). tower phase 7's paid unlock is now in `BenchBuilds.candidates` |
 | 12 | content 3-4 | O | integrated | worktree-agent-adff90672443b3261 | `d6cb449a`, `8eba1dd9` | Phase 3 took the other branch: every mob takes the whole `GameWorld`, so no ban; one line in `td/wave/CLAUDE.md`. Phase 4: `LevelDefinition.unsmoothed`/`singlePath` deleted (test-only callers), `Wave` grows by `withPath`. One test deleted with its factory. Verify: only the load-flaky test below failed |
 | 13 | foundations 3, 4.1 | O | integrated | worktree-agent-a9ef646dd9010290e | 4 commits, last `8d739bcc` | New rule `enumSwitchDefault` with **+8 debts lines** (sanctioned by the doc; 10 arms in `MortarTower`, `SeekerTower`, `TowerDefense`, `EnemyFrameBuilder`, `GroundArt`, `Java2DFrameRenderer`, `TowerFoundations`, `AsciiBoardRenderer`). PIT: stat 36→26 survivors, damage 3→3, economy 4→2; +11 value tests; no defect found |
-| 14 | tower 3 | O | running (base `e73605f7`) | | | also asked: pay `MortarTower`/`SeekerTower` enum defaults |
+| 14 | tower 3 | O | integrated, follow-up running (from `5432552a` on its branch) | worktree-agent-a511fc9647166bbaa | `4a7cf96a`, `b41a378b` | Debts −2 (`MortarTower`, `SeekerTower` enum defaults). `AbstractTower` 1564→1255 lines. New: `TowerInspector` (+ the cache, unchanged), `LiveSheet`, `SheetRows`, `TowerStatParts`, `AttackRows`, `TowerSheetContent` (5 hooks: `attackRows`, `unlistedRows`, `heading`, `baseApplies`, `readout`), `SheetHeading`, `FightReadout`, `InspectedStats`/`InspectedUpgrades` views, `aura.BeaconSheet`. Fixed an EDT read of the tick thread's held-status list (now in the `StatusLayer` snapshot). **Frame alloc 489→499 KB**: follow-up sent to bring it back (readout built twice per frame) |
 | 15 | enemy 3-4 | O | integrated, follow-up running (from `a96559b5` on its branch) | worktree-agent-a0abf7764e2be2824 | 5 commits, last `bfc4d63c` | Debts −4 (`HitReceiver`, `AbilityContext`, `EnemyMob`, `EnemyTarget` width); `HitReceiver` limit deleted; TODO −1. Narrow interfaces: `HitTaker`, `EffectTaker`, `EffectStatus`, `HeldEffects`, `HealthReadout`, `EnemyPosition`, `PathProgress`, `TargetEligibility`, `SelfSupport`, `CasterMoments`, `CasterStanding`, `AbilityActions`; old wide names only extend. `moments()` handed out (`ticksSince(Moment, t)`). **Left: `DefinedEnemyMob` 995 lines / 52 types** → follow-up sent (pose, body-size table, breakdown, Backlash strikes, then views for motion/health). `EnemyWalk` width not in its steps. P ok, alloc 488/426 KB |
 | 16 | tower 4 | F | - | | | |
 | 17 | tower 5, 5b | F | - | | | |
@@ -192,6 +192,14 @@ and expectations (asserted on values instead of text columns; two gained an asse
   another game). Left as is.
 
 ## Decisions
+
+- **Read of 14 and 15 before 16 (my decision 2), 2026-11-28.** 14: the inspector's parts are 50-150 lines, each one
+  sentence; nothing forwards on the base except `inspect()` and the queries the UI already called. The private inner
+  `AbstractTower.Inspected` (two views, nine one-liners) and `focusPart` are stand-ins for the parts phase 4 extracts:
+  16 must replace the views with the real parts and delete it. Good enough to build on once the allocation is back.
+  15: the narrow interfaces are along consumers and the wide names only extend; `moments()` is handed out. The mob
+  still forwards motion and health queries because its interfaces ask them: its follow-up is working on that and it
+  does not block 16, which touches no enemy file.
 
 - **`RandomPlayInvariantTest.randomPlayKeepsTheRules[1]` is load-flaky, not broken.** It has a 5 s limit and took
   4.9 s at the starting commit under delegate load (3.8-9.5 s across runs, same spread on `main`). Measured side by
