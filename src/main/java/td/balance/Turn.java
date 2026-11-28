@@ -150,7 +150,7 @@ public final class Turn {
     /** The tower on {@code cell}, if any. */
     public Optional<Tower> towerAt(Point cell) {
         Cell at = this.engine.cells().at(cell.x(), cell.y());
-        return at.hasTower() ? Optional.of(at.getTower()) : Optional.empty();
+        return at.tower();
     }
 
     /** Offered nodes {@code tower} could buy right now, price aside. */
@@ -251,6 +251,6 @@ public final class Turn {
         }
         engine.startPlacing(type, 0f);
         engine.mouseClicked(cell.x() * scale + scale / 2, cell.y() * scale + scale / 2);
-        return at.hasTower() ? Optional.of(at.getTower()) : Optional.empty();
+        return at.tower();
     }
 }

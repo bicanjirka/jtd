@@ -18,7 +18,7 @@ class CellTest {
 
         assertThat(cell.buildable()).isTrue();
         assertThat(cell.hasTower()).isFalse();
-        assertThat(cell.getTower()).isNull();
+        assertThat(cell.tower()).isEmpty();
     }
 
     @Test
@@ -29,7 +29,7 @@ class CellTest {
         cell.setTower(tower);
 
         assertThat(cell.hasTower()).isTrue();
-        assertThat(cell.getTower()).isSameAs(tower);
+        assertThat(cell.tower()).containsSame(tower);
         assertThat(cell.buildable()).isFalse();
     }
 
@@ -42,7 +42,7 @@ class CellTest {
         cell.setTower(first);
         cell.setTower(second);
 
-        assertThat(cell.getTower()).isSameAs(first);
+        assertThat(cell.tower()).containsSame(first);
     }
 
     @Test
@@ -53,7 +53,7 @@ class CellTest {
         cell.unSetTower();
 
         assertThat(cell.hasTower()).isFalse();
-        assertThat(cell.getTower()).isNull();
+        assertThat(cell.tower()).isEmpty();
         assertThat(cell.buildable()).isTrue();
     }
 

@@ -583,9 +583,7 @@ public class GameEngine {
     }
 
     private static Optional<Tower> towerOn(CellGrid grid, Point cell) {
-        return grid.contains(cell.x(), cell.y()) && grid.at(cell.x(), cell.y()).hasTower()
-                ? Optional.of(grid.at(cell.x(), cell.y()).getTower())
-                : Optional.empty();
+        return grid.contains(cell.x(), cell.y()) ? grid.at(cell.x(), cell.y()).tower() : Optional.empty();
     }
 
     /** Builds {@code saved} again with its upgrades; returns what of it could not be. */
@@ -604,7 +602,7 @@ public class GameEngine {
         if (!cell.hasTower()) {
             return List.of(where + " (the cell takes no tower)");
         }
-        Tower tower = cell.getTower();
+        Tower tower = cell.tower().orElseThrow();
         List<String> missing = new ArrayList<>();
         for (String id : saved.nodes()) {
             Optional<UpgradeNode> node = tower.upgradeTree().node(id);

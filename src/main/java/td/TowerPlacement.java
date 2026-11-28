@@ -97,7 +97,7 @@ public class TowerPlacement {
         if (board.containsPixel(boardX, boardY)) {
             Cell cell = this.cellGrid.get().at(board.cellX(boardX), board.cellY(boardY));
             if (cell.hasTower()) {
-                selected = cell.getTower();
+                selected = cell.tower().orElseThrow();
                 this.highlight = CellHighlight.select(board.cellX(boardX), board.cellY(boardY));
             } else if (this.placing.isPresent()) {
                 TowerFactory.Type type = this.placing.orElseThrow().type();

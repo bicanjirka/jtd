@@ -561,7 +561,7 @@ class DevControlsTest {
     private Tower placeSniper(int cellX, int cellY) {
         this.engine.startPlacing(TowerFactory.Type.SNIPER, 0f);
         this.engine.mouseClicked(BoardFixtures.cellCenter(cellX), BoardFixtures.cellCenter(cellY));
-        return this.engine.cells().at(cellX, cellY).getTower();
+        return this.engine.cells().at(cellX, cellY).tower().orElseThrow();
     }
 
     private void tickUntilClear() {

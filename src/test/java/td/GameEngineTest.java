@@ -961,7 +961,7 @@ class GameEngineTest {
 
         Optional<Tower> selected = engine.mouseClicked(BoardFixtures.cellCenter(0), BoardFixtures.cellCenter(0));
 
-        assertThat(selected).containsSame(engine.cells().at(0, 0).getTower());
+        assertThat(selected).containsSame(engine.cells().at(0, 0).tower().orElseThrow());
         assertThat(engine.cellHighlight()).isEqualTo(CellHighlight.select(0, 0));
     }
 
@@ -1239,7 +1239,7 @@ class GameEngineTest {
         engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
         engine.mouseClicked(BoardFixtures.cellCenter(0), BoardFixtures.cellCenter(0));
         int creditsAfterBuild = engine.getGameWorld().economy().getCredits();
-        Tower placed = engine.cells().at(0, 0).getTower();
+        Tower placed = engine.cells().at(0, 0).tower().orElseThrow();
 
         engine.getGameWorld().towers().sell(placed);
 
@@ -1276,7 +1276,7 @@ class GameEngineTest {
         WorldFixtures.passAWave(engine.getGameWorld());
         int creditsAfterBuilds = engine.getGameWorld().economy().getCredits();
 
-        engine.getGameWorld().towers().sell(engine.cells().at(1, 0).getTower());
+        engine.getGameWorld().towers().sell(engine.cells().at(1, 0).tower().orElseThrow());
 
         assertThat(engine.getGameWorld().economy().getCredits()).isEqualTo(creditsAfterBuilds + Math.round(copyPrice(1) * 0.75f));
     }
@@ -1288,7 +1288,7 @@ class GameEngineTest {
         placeSniper(engine, 0, 0);
         placeSniper(engine, 1, 0);
         WorldFixtures.passAWave(engine.getGameWorld());
-        engine.getGameWorld().towers().sell(engine.cells().at(0, 0).getTower());
+        engine.getGameWorld().towers().sell(engine.cells().at(0, 0).tower().orElseThrow());
         int creditsAfterSale = engine.getGameWorld().economy().getCredits();
 
         placeSniper(engine, 0, 0);
@@ -1463,7 +1463,8 @@ class GameEngineTest {
         GameEngine engine = engineAfterAWave(7);
         GameSave beforeSending = engine.save().orElseThrow();
         List<String> first = playedWave(engine, 3001);
-        Tower bought = placeTower(engine, TowerFactory.Type.SNIPER, 0, 3);
+        engine.startPlacing(TowerFactory.Type.SNIPER, 0f);
+        Optional<Tower> bought = engine.mouseClicked(BoardFixtures.cellCenter(0), BoardFixtures.cellCenter(3));
 
         Optional<String> problem = engine.restartWave();
         GameSave restarted = engine.save().orElseThrow();
@@ -1471,7 +1472,7 @@ class GameEngineTest {
 
         assertThat(problem).isEmpty();
         assertThat(restarted).isEqualTo(beforeSending);
-        assertThat(engine.getTowers()).doesNotContain(bought);
+        bought.ifPresent(tower -> assertThat(engine.getTowers()).doesNotContain(tower));
         assertThat(again).containsExactlyElementsOf(first);
         assertThat(engine.checkpoint()).isPresent();
     }
@@ -1479,7 +1480,7 @@ class GameEngineTest {
     @Test
     void aTowerIsUsedOnceAWaveRunsWithItAndOneBoughtInTheBreakAfterIsNot() {
         GameEngine engine = engineAfterAWave(7);
-        Tower fought = engine.cells().at(0, 1).getTower();
+        Tower fought = engine.cells().at(0, 1).tower().orElseThrow();
 
         Tower bought = placeTower(engine, TowerFactory.Type.SNIPER, 0, 3);
         engine.requestNextWave();
@@ -2072,7 +2073,7 @@ class GameEngineTest {
     private static Tower placeTower(GameEngine engine, TowerFactory.Type type, int cellX, int cellY) {
         engine.startPlacing(type, 0f);
         engine.mouseClicked(BoardFixtures.cellCenter(cellX), BoardFixtures.cellCenter(cellY));
-        return engine.cells().at(cellX, cellY).getTower();
+        return engine.cells().at(cellX, cellY).tower().orElseThrow();
     }
 
     /** Ticks past the wave's last walk, killed or leaked, capped so a stuck wave fails fast. */
