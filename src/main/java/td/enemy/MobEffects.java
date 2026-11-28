@@ -155,6 +155,14 @@ final class MobEffects {
         }
     }
 
+    /** A live tick of every effect, for a mob walking {@code speed} pixels a tick on cells {@code cellSize} wide. */
+    void tick(float speed, int cellSize, MobObserver observer) {
+        this.live.tick(cellSize > 0 ? speed / cellSize : 0f, observer);
+        observer.dealt();
+        this.stats.invalidate();
+        observer.effectsNow(this.live, EffectDiff.TICK);
+    }
+
     /** A live tick of the freeze meter: it fills while frozen and drains while the mob moves. */
     void tickFreezeMeter() {
         this.freezeMeter.tick(this.live.has(EffectKind.FREEZE), !this.live.isStopped());

@@ -412,7 +412,7 @@ public final class DefinedEnemyMob implements EnemyMob {
     }
 
     public float critFactorFor(AttackProfile attacker) {
-        return HitResolution.critFactor(attacker, this.stats);
+        return this.landing.critFactor(attacker);
     }
 
     /** The active shield's pool, in points. */
@@ -577,7 +577,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         boolean healthChanged = this.recovery.regenerate(this.observer);
         this.effects.tickTurnedHeals();
         if (healthChanged || !this.activeEffects.isEmpty()) {
-            this.tickEffects(speed);
+            this.effects.tick(speed, this.gameWorld.getBoard().scale(), this.observer);
         }
         // After tick() so an expiry is seen the tick it happens; before the dead-return so a lethal
         // damage-over-time tick still records the loss.
@@ -626,14 +626,6 @@ public final class DefinedEnemyMob implements EnemyMob {
             this.entryOrdinal = this.gameWorld.enemies().recordEntry();
             this.doTick(gameTime);
         }
-    }
-
-    private void tickEffects(float speed) {
-        int cellSize = this.gameWorld.getBoard().scale();
-        this.activeEffects.tick(cellSize > 0 ? speed / cellSize : 0f, this.observer);
-        this.observer.dealt();
-        this.stats.invalidate();
-        this.observer.effectsNow(this.activeEffects, EffectDiff.TICK);
     }
 
     private void trackBoardPresence() {

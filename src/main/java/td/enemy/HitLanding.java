@@ -44,6 +44,11 @@ final class HitLanding {
         return HitResolution.dodges(attacker, this.stats, this.random);
     }
 
+    /** What a critical hit from {@code attacker} is multiplied by on it. */
+    float critFactor(AttackProfile attacker) {
+        return HitResolution.critFactor(attacker, this.stats);
+    }
+
     /**
      * @return what reached health, capped at what was left so overkill is not credited, what a shield absorbed, and the
      * overkill
