@@ -296,8 +296,8 @@ class SeekerTowerTest {
         this.landFreezes(tower, ReleaseMechanic.EVERY - 1);
 
         assertThat(tower.releaseReady()).isTrue();
-        assertThat(tower.conditions()).extracting(TowerBuffState::term).contains(TowerTerm.VOLLEY);
-        assertThat(tower.progress()).contains(new NodeProgress(UpgradePaths.named(tower, "Volley").id(),
+        assertThat(tower.liveReadout().conditions()).extracting(TowerBuffState::term).contains(TowerTerm.VOLLEY);
+        assertThat(tower.liveReadout().progress()).contains(new NodeProgress(UpgradePaths.named(tower, "Volley").id(),
                 ReleaseMechanic.EVERY - 1, ReleaseMechanic.EVERY));
     }
 

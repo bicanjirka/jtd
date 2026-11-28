@@ -4,16 +4,12 @@ import java.util.List;
 
 /**
  * What a tower's own fight holds now, as its sheet shows it: the buffs and debuffs of its rhythms and mechanics, and
- * how far its own counting nodes are toward their next go.
+ * how far its own counting nodes are toward their next go. A tower's whole readout holds every buff and debuff it
+ * carries and every counting node it owns the same way. It holds the lists it is handed, which no one changes after.
  */
 public record FightReadout(List<TowerBuffState> conditions, List<NodeProgress> progress) {
 
     private static final FightReadout NONE = new FightReadout(List.of(), List.of());
-
-    public FightReadout {
-        conditions = List.copyOf(conditions);
-        progress = List.copyOf(progress);
-    }
 
     /** A fight that holds nothing the sheet shows. */
     public static FightReadout none() {

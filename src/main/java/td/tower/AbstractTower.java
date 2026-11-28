@@ -1116,18 +1116,10 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
         return this.type;
     }
 
-    /**
-     * Every buff and debuff this tower carries now, buffs first. Game loop only: reads statuses and mechanic state.
-     */
+    /** Game loop only: reads statuses and mechanic state. */
     @Override
-    public final List<TowerBuffState> conditions() {
-        return this.liveSheet.conditions(this.statuses.states(this.currentTick), this.procs(), this.shotsBegun);
-    }
-
-    /** How far each counting node it owns is toward its next go. */
-    @Override
-    public final List<NodeProgress> progress() {
-        return this.liveSheet.progress(this.shotsBegun);
+    public final FightReadout liveReadout() {
+        return this.liveSheet.readout(this.statuses.states(this.currentTick), this.procs(), this.shotsBegun);
     }
 
     /**

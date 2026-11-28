@@ -476,7 +476,7 @@ class DevControlsTest {
 
         this.engine.doTick(1);
         boolean whileHeld = jammed.isDisrupted();
-        List<Term> shown = jammed.conditions().stream().map(TowerBuffState::term).toList();
+        List<Term> shown = jammed.liveReadout().conditions().stream().map(TowerBuffState::term).toList();
         for (int t = 2; t <= 20; t++) {
             this.engine.doTick(t);
         }
@@ -512,7 +512,7 @@ class DevControlsTest {
 
         assertThat(withoutSelection).isEqualTo("Select a tower first");
         assertThat(withSelection).startsWith("Granted " + TowerTerm.HASTE.title());
-        assertThat(tower.conditions()).extracting(TowerBuffState::term).contains(TowerTerm.HASTE);
+        assertThat(tower.liveReadout().conditions()).extracting(TowerBuffState::term).contains(TowerTerm.HASTE);
     }
 
     private EnemyMob spawnAndSelectOne() {

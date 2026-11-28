@@ -7,6 +7,7 @@ import td.enemy.EnemyMob;
 import td.projectile.Projectile;
 import td.stat.StatWording;
 import td.tower.AuraTower;
+import td.tower.FightReadout;
 import td.tower.MortarTower;
 import td.tower.Tower;
 import td.tower.TowerInspection;
@@ -180,7 +181,8 @@ public final class BoardRenderer {
 
     /** {@code tower} as it stands this frame: what it carries (and what its light carries), how far its nodes count, its bars, its magazine. */
     static TowerInspection liveInspection(Tower tower) {
-        TowerInspection found = tower.inspect().withConditions(tower.conditions()).withProgress(tower.progress())
+        FightReadout live = tower.liveReadout();
+        TowerInspection found = tower.inspect().withConditions(live.conditions()).withProgress(live.progress())
                 .withAbilities(tower.abilities()).withCarries(AuraTower.carriedBy(tower));
         return MortarTower.magazineViewOf(tower).map(found::withMagazine).orElse(found);
     }

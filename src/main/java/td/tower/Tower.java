@@ -167,18 +167,16 @@ public interface Tower {
     /** What of it has been used, and so what sells back in full. */
     TowerUse use();
 
-    /** Every buff and debuff this tower carries now, buffs first. Game loop only. */
-    default List<TowerBuffState> conditions() {
-        return List.of();
+    /**
+     * Every buff and debuff this tower carries now, buffs first, and how far each counting node it owns is toward its
+     * next go, worked out together. Game loop only.
+     */
+    default FightReadout liveReadout() {
+        return FightReadout.none();
     }
 
     /** Every effect this tower puts on enemies or gives towers, with what applies it. Game loop only. */
     default List<AppliedEffect> applies() {
-        return List.of();
-    }
-
-    /** How far each counting node it owns is toward its next go. Game loop only. */
-    default List<NodeProgress> progress() {
         return List.of();
     }
 

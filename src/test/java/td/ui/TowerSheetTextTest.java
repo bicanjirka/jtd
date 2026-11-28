@@ -76,7 +76,7 @@ class TowerSheetTextTest {
     }
 
     private static InfoSheet liveStatus(Tower tower) {
-        return TowerSheetText.status(tower.inspect().withConditions(tower.conditions()));
+        return TowerSheetText.status(tower.inspect().withConditions(tower.liveReadout().conditions()));
     }
 
     private static Row row(InfoSheet sheet, String label) {
@@ -202,8 +202,8 @@ class TowerSheetTextTest {
         tower.buyUpgrade(bolt);
         tower.earn(AbilityUnits.of(0.25f));
 
-        InfoSheet sheet = TowerSheetText.status(tower.inspect().withConditions(tower.conditions())
-                .withProgress(tower.progress()).withAbilities(tower.abilities()));
+        InfoSheet sheet = TowerSheetText.status(tower.inspect().withConditions(tower.liveReadout().conditions())
+                .withProgress(tower.liveReadout().progress()).withAbilities(tower.abilities()));
 
         SheetLine.AbilityRow ability = sheet.lines().stream().filter(SheetLine.AbilityRow.class::isInstance)
                 .map(SheetLine.AbilityRow.class::cast).findFirst().orElseThrow();

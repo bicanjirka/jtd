@@ -321,7 +321,7 @@ class AuraTowerTest {
         this.context.disruptions().add(jammed.getX(), jammed.getY(), new DisruptionAura(20f, 0.4f, 0.2f));
         jammed.beginTick(1);
 
-        assertThat(jammed.conditions()).extracting(TowerBuffState::term)
+        assertThat(jammed.liveReadout().conditions()).extracting(TowerBuffState::term)
                 .containsExactly(TowerTerm.LIT, TowerTerm.JAMMED);
     }
 

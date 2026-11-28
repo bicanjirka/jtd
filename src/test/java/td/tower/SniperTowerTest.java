@@ -199,7 +199,7 @@ class SniperTowerTest {
         FakeEnemyMob target = this.onlyTarget();
         this.fireShots(tower, target, 3);
 
-        TowerBuffState aim = tower.conditions().stream().filter(state -> state.term() == TowerTerm.STEADY_AIM)
+        TowerBuffState aim = tower.liveReadout().conditions().stream().filter(state -> state.term() == TowerTerm.STEADY_AIM)
                 .findFirst().orElseThrow();
 
         assertThat(aim.stacks()).isEqualTo(tower.steadyAimStacks());

@@ -33,10 +33,21 @@ final class LiveSheet {
     }
 
     /**
-     * Every buff and debuff it carries now, buffs first: {@code held}, the status a counted proc in {@code procs} grants
-     * on the attack after the {@code shotsBegun} begun, its fight's own, what lights it and the jam.
+     * What it carries now and how far its counting nodes are, {@code shotsBegun} attacks begun, with its fight's own
+     * read once.
      */
-    List<TowerBuffState> conditions(List<TowerBuffState> held, List<Proc> procs, int shotsBegun) {
+    FightReadout readout(List<TowerBuffState> held, List<Proc> procs, int shotsBegun) {
+        FightReadout own = this.content.readout(this.live);
+        return new FightReadout(this.conditions(held, procs, shotsBegun, own.conditions()),
+                this.progress(shotsBegun, own.progress()));
+    }
+
+    /**
+     * Every buff and debuff it carries now, buffs first: {@code held}, the status a counted proc in {@code procs} grants
+     * on the attack after the {@code shotsBegun} begun, its fight's {@code own}, what lights it and the jam.
+     */
+    private List<TowerBuffState> conditions(List<TowerBuffState> held, List<Proc> procs, int shotsBegun,
+                                            List<TowerBuffState> own) {
         List<TowerBuffState> all = new ArrayList<>(held);
         for (Proc proc : procs) {
             int every = proc.trigger().shotInterval();
@@ -45,7 +56,7 @@ final class LiveSheet {
                 all.add(TowerBuffState.of(granted.get().term(), granted.get().describe()));
             }
         }
-        all.addAll(this.content.readout(this.live).conditions());
+        all.addAll(own);
         this.receivedCondition().ifPresent(all::add);
         this.jammedCondition().ifPresent(all::add);
         List<TowerBuffState> sorted = new ArrayList<>(all.stream().filter(s -> s.side() == Side.BUFF).toList());
@@ -53,8 +64,8 @@ final class LiveSheet {
         return sorted;
     }
 
-    /** How far each counting node it holds is toward its next go, {@code shotsBegun} attacks begun. */
-    List<NodeProgress> progress(int shotsBegun) {
+    /** How far each counting node it holds is toward its next go, {@code shotsBegun} attacks begun, then its {@code own}. */
+    private List<NodeProgress> progress(int shotsBegun, List<NodeProgress> own) {
         List<NodeProgress> all = new ArrayList<>();
         for (UpgradeNode node : this.upgrades.heldNodes()) {
             for (Proc proc : node.effects().procs()) {
@@ -64,7 +75,7 @@ final class LiveSheet {
                 }
             }
         }
-        all.addAll(this.content.readout(this.live).progress());
+        all.addAll(own);
         return all;
     }
 

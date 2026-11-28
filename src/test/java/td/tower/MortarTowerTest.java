@@ -891,10 +891,10 @@ class MortarTowerTest {
         MortarTower heavy = this.loaded(List.of(ShellKind.HEAVY));
         MortarTower normal = this.loaded(List.of(ShellKind.NORMAL));
 
-        List<TowerBuffState> loadingHeavy = heavy.conditions();
+        List<TowerBuffState> loadingHeavy = heavy.liveReadout().conditions();
 
         assertThat(loadingHeavy).extracting(TowerBuffState::term).contains(TowerTerm.HEAVY_SHELL);
-        assertThat(normal.conditions()).extracting(TowerBuffState::term).doesNotContain(TowerTerm.HEAVY_SHELL);
+        assertThat(normal.liveReadout().conditions()).extracting(TowerBuffState::term).doesNotContain(TowerTerm.HEAVY_SHELL);
     }
 
     @Test

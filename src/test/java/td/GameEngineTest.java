@@ -509,13 +509,13 @@ class GameEngineTest {
         engine.mouseClicked(BoardFixtures.cellCenter(5), BoardFixtures.cellCenter(5));
         Tower sniper = towerOfType(engine, TowerFactory.Type.SNIPER);
         UpgradePaths.buy(towerOfType(engine, TowerFactory.Type.AURA), engine.getGameWorld(), "Lantern");
-        boolean litBefore = sniper.conditions().stream().anyMatch(state -> state.term() == TowerTerm.LIT);
+        boolean litBefore = sniper.liveReadout().conditions().stream().anyMatch(state -> state.term() == TowerTerm.LIT);
         engine.nextWave();
 
         engine.doTick(1);
 
         assertThat(litBefore).isTrue();
-        assertThat(sniper.conditions()).extracting(TowerBuffState::term).doesNotContain(TowerTerm.LIT);
+        assertThat(sniper.liveReadout().conditions()).extracting(TowerBuffState::term).doesNotContain(TowerTerm.LIT);
     }
 
     @Test
@@ -1564,12 +1564,12 @@ class GameEngineTest {
         engine.nextWave();
         sniper.receiveStatus(TowerStatus.timed(TowerTerm.HASTE, TowerModifiers.attackSpeed(1f), 1_000_000));
         engine.doTick(1);
-        boolean heldInTheWave = sniper.conditions().stream().anyMatch(state -> state.term() == TowerTerm.HASTE);
+        boolean heldInTheWave = sniper.liveReadout().conditions().stream().anyMatch(state -> state.term() == TowerTerm.HASTE);
 
         tickUntilWaveCleared(engine);
 
         assertThat(heldInTheWave).isTrue();
-        assertThat(sniper.conditions()).noneMatch(state -> state.term() == TowerTerm.HASTE);
+        assertThat(sniper.liveReadout().conditions()).noneMatch(state -> state.term() == TowerTerm.HASTE);
     }
 
     @Test
