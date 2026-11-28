@@ -295,123 +295,7 @@ built-in tower, node or enemy ability applies them; only the dev panel and tests
   or an ability) when their tower is next reworked, or delete the kind with its sentence, pictogram and tests; do not
   leave a kind half-wired once it has a source.
 
-## Balance tools
-
-### The balance-tools skill still documents the retired tools
-
-`jtd-balance-tools` describes the Python paper tools (`tree_calc.py`, `node_sim.py`, `area_sim.py`, `reference.json`)
-and the old harnesses (`BalanceReport`, `WaveCheckReport`, `PurchaseHarness`, `BuildHarness`), which the measured
-pipeline (`TowerBench`, `TowerReport`, `WavePowerReport`, `PlayCheck`) replaced. An agent that loads it tunes with the
-wrong yardstick; `tower-retune` tells it to ignore them meanwhile.
-
-- **Where:** `.claude/skills/jtd-balance-tools/`, the superseded classes in `td.balance` and `td`.
-- **Approach:** delete the Python tools and the harnesses nothing else uses, rewrite the skill around the pipeline
-  in `docs/BALANCE.md`, and drop the line in `tower-retune` that warns against them.
-
-### No test runs the whole lab
-
-`TowerLabTest` runs each measurement alone, because `TowerLab.of` on even a small level takes most of a test's limit, and
-more as content grows. So a mistake in how `of` puts the measurements together shows only when a balance tool runs.
-
-- **Where:** `TowerLab.of`.
-- **Approach:** a test of `of` needs the lab to cost far less on a small level: it takes every kind from the built-in
-  catalog, whatever the level sends. Measuring only what the level sends would also change the numbers the balance tools
-  compare, so judge that with them. A profile found `RunRecorder.afterTick` (16-20%) and `EnemyCatalog.builtIn` (about
-  6%) as savings, about a quarter at most, which isn't enough alone.
-
-### Keeping a hiding kind revealed lowers what the lab says a Sniper lands on it
-
-On a small test level a Sniper's factor against a kind that turns invisible when hit is 0.96, and 0.89 with every enemy
-kept revealed, so the lab rates a reveal as a loss for that partner. Perhaps a hit enemy that vanishes sends the next shot
-to a fresh one, where a revealed one takes shots it no longer needs. Not looked into, and not checked on a built-in level.
-
-- **Where:** `TowerLab.Duel.revealedFactor`, `TowerLab.revealedFactor` and what reads it in `CompetentPlayer`.
-- **Approach:** trace one duel of each with a debugger logpoint on the Sniper's shots. If it is overkill, decide whether
-  a duel at a health that low is the right measure of a reveal.
-
-### The lab can't read a line past about 3.33x, and upgrades look overpriced
-
-Measured 2026-11-05 on the slot tree, before upgrade tiers replaced it, and not acted on; the per-tier rows below
-name tiers that no longer exist, so re-measure on the tiers before using them. Upgrade prices are a guess, and the
-competent player spends little on upgrades early and buys few distinct nodes. Today's game on the three levels, 4 seeds:
-
-| Level | Holds | With no upgrades | Spent on upgrades (early / middle / late) | Nodes in every play |
-|---|---:|---:|---|---:|
-| The Amber Hive | 89 ±8% | 67 ±3% | 10% / 43% / 73% | 12 |
-| The Storm Ridge | 96 ±8% | 58 ±5% | 19% / 33% / 70% | 10 |
-| The Last Hour | 23 ±2% | 26 ±2% | 0% / 39% / 56% | 3 |
-
-**The ceiling.** `TowerLab.DUEL_SHARE` tunes the bare tower to land 0.3 of a duel wave, and a share can't pass 1, so a
-whole line reads at most about 3.33x. Once a line is there, the next node's factor reads about 1.00: Dragon's Breath
-takes its line from 47 to 86 lives saved on The Amber Hive (army of one of each tower), and the player sees no gain. `NODE_FACTOR_CAP` is a second,
-separate limit on what the player believes. Lines the lab read at 3x or more, ranked against lives saved: 0.73 and 0.33
-on the first two levels.
-
-**One-change tests**, The Amber Hive only, 3 seeds, so a lead and not a result:
-
-| Change | Holds | Spent on upgrades (early / middle / late) |
-|---|---:|---|
-| Today | 89 ±11% | 10% / 43% / 73% |
-| Every node at half price | 115 ±20% | 58% / 70% / 71% |
-| No XP requirements (purpose gates stayed) | 100 ±0% | 10% / 43% / 73% |
-| `DUEL_SHARE` 0.1 | 101 ±1% | 4% / 59% / 68% |
-
-**Fair prices**, from `td.PurchaseHarness` (`0,1,2 8 all 3`), in percent of the tower's list price. The harness closes
-with this table, but the levels disagree (Head II reads 74, 33 and 254), so the means give a direction, not prices. Awaken and
-Transcendent do nothing alone, so the lines they open have to pay for them. Only 10-19 lines of about 160 per level beat
-another tower, which saves 28, 5.2 and 3.6 lives per 100 credits on the three levels.
-
-| Tier | Now | Fair (mean) |
-|---|---:|---:|
-| Head I / II / III / IV | 100 / 150 / 250 / 400 | 70 / 120 / 44 / 117 |
-| Extra I / II / III / IV | 80 / 120 / 200 / 300 | 30 / 25 / 11 / 5 |
-| Special | 400 | 23 |
-| Range I / II / III | 60 / 120 / 200 | 33 / 23 / -12 |
-| Attune / Awaken / Transcendent | 80 / 100 / 400 | 22 / 0 / 0 |
-
-Its limits: a fixed army bought in advance with gates ignored, so it overwhelms (over 1,000 lives lost) and a copy
-probably looks better than it would late in a real game. Noise is up to a few lives (Attune and Awaken, which should
-read about nothing, spread by ±3.5 on The Amber Hive), so only 39%, 18% and 34% of lines stand clear of it.
-
-**Rejected: a fixed baseline for damage ratios** (one long straight path, a stacked crowd of plain enemies that never
-die). Against lives saved with an army of one of each tower, 6 seeds, on the first two levels, its ratios did no better
-than today's duels: rank within a tower 0.73 against 0.79, then 0.75 against 0.75, and a fair price from either is off
-by 2-3x. A damage ratio can't give a price: Absolute Zero is worth
-about 650 credits by lives saved and lists at 444, while its ratio of 223x implies about 7,000. It did rank the strongest
-lines better (0.85 and 0.82), which the ceiling explains, and it adds a second environment and hand-made Scorcher and
-Aura rules.
-
-- **Where:** `TowerLab.DUEL_SHARE`, the node prices in each tower's tree, `td.PurchaseHarness`, `td.FairPriceTable`.
-- **Approach:** compare four setups with today on all three levels through `BalanceReport --seeds 4 --levels 0,2,3`,
-  about 8 minutes each: `DUEL_SHARE` 0.1; every node at half price; the tiers below; the tiers below with `DUEL_SHARE`
-  0.1. Measured tiers, with small floors where the mean reads about nothing: Range 35 / 25 / 25, Attune 20, Awaken 20,
-  Transcendent 50, Head 70 / 120 / 50 / 115, Extra 30 / 25 / 15 / 15, Special 25. Try each setup through a temporary edit
-  that is never committed. Keep the ceiling fix if it holds on all three levels. Change prices only if the player then
-  upgrades earlier and holds more; the levels will need retuning, since they were tuned at today's prices. The Last Hour
-  holds far too little for prices to be its main problem, so judge it apart.
-
-### What the balance tools cannot see yet
-
-`docs/plans/shipped/balance-verification-review.md` ranks these; each is a gap in `td.balance`, not in the game.
-
-- **What a node denies an enemy that heals or shields:** the lab measures every node on plain mobs, so the players
-  never buy Dead Zone, Null Field, EMP or the Nullifier for what they deny a Mender. Measuring each node against the
-  sustaining kinds beside a partner Sniper was tried and dropped: it quadrupled the lab's time and mostly found
-  damage against those kinds, not denial.
-  - **Where:** `TowerLab.profileOf`, `CompetentPlayer.upgradeOptions`.
-  - **Approach:** only once some node denies enough to matter (see "No tower denies heals or shields along a whole
-    lane"); measure it then on that node alone.
-
 ## Levels
-
-### A sweep moves one number at a time
-
-`--sweep clear` and `--sweep bounty` each hold the other at the level's own value, so the pairing that pays a clean
-player what kills paid before has to be read across two tables rather than swept.
-
-- **Where:** `td.balance.LevelKnob`, `BalanceReport.printSweep`.
-- **Approach:** when the clear bonuses are tuned, try each table's income column first; add a two-knob grid only if
-  that cannot find the pairing.
 
 ### Only Iron Crossing is tuned on the measured towers
 
@@ -543,8 +427,8 @@ tower's own.
 - **Where:** `td.tower.cinder.DragonsBreathMechanic`, `CinderTower.halfWidthRadians` and its reach,
   `td.ui.TowerEffectFrameBuilder.streamTongues`.
 - **Approach:** a cone and reach factor on `CinderSpec` from the mechanic, read by the cone test and the stream's
-  look alike, so what is drawn is what pours; then weigh it again with `tree_calc.py`, since a narrower cone reaches
-  fewer enemies.
+  look alike, so what is drawn is what pours; then measure it again with `TowerBench --towers cinder`, since a narrower
+  cone reaches fewer enemies.
 
 ### Heatstroke's threshold is a hidden number
 
@@ -575,19 +459,20 @@ No wave needs anti-sustain yet. On The Amber Hive (8 seeds) the strong player br
 Nurse waves 11, 12 and 15 and does not leak heavily on them, and removing other roles matters far more on the wave
 where it does lose: denied anti-sustain it leaks heavily on wave 16 in 5 seeds of 8 against 4 with nothing denied,
 and denied single-target, area or anti-physical in all 8. Those leaks are mostly Drones and the Warden, not Nurses.
-This shows the waves can be beaten without it, not that denial is weak: the players never price denial (see "What a
-node denies" under Balance tools), and a free Dead Zone Obelisk could not show a gain on waves that already hold.
+This shows the waves can be beaten without it, not that denial is weak: those players never priced denial, and a free
+Dead Zone Obelisk could not show a gain on waves that already hold. Both measures were taken with the retired balance
+report.
 
 The earlier measure on the old Curly Path, before the restoration rework: Dead Zone was on an enemy for about 140
 enemy-ticks against 1,100 under heals, since it works only inside its field. The answers are either local (a field) or
 hit-by-hit (EMP, Nullifier), and raw damage beat a heal-heavy wave sooner than any of them.
 
 - **Where:** `PulseTower`'s Ward (`WardMechanic`, Silence in its field), the Hexer's Blight and
-  Backlash, `CauterizeMechanic`, `EmpPayload`, the Nullifier; `td.balance.Role.ANTI_SUSTAIN`.
+  Backlash, `CauterizeMechanic`, `EmpPayload`, the Nullifier.
 - **Approach:** decide first whether any wave should require it. If one should, a design pass: one answer that reaches
-  a stretch of path wide enough to matter, then prove it on that wave with
-  `td.balance.WaveCheckReport --checks W:sustain --parts strong,strip`. The wave has to pressure the strong player, or
-  the free Obelisk has nothing to improve. Iron Crossing and The Last Hour's Rewind are not measured.
+  a stretch of path wide enough to matter, then prove it on that wave with `PlayCheck` (`docs/BALANCE.md`). The wave
+  has to pressure the best player, or the answer has nothing to improve. Iron Crossing and The Last Hour's Rewind are
+  not measured.
 
 ### Upgrade-tree node numbers are unbalanced placeholders
 
@@ -597,27 +482,14 @@ first trees (an unquantified "+X" in the source doc became +25%, an unquantified
 unlock price (`UpgradeTier.standard()`) are a first guess, not checked against play.
 Feature 7's balance pass sets the final numbers.
 
-`td.PurchaseHarness` measures them: lives saved per 100 credits, on Twisted Hourglass with 12 seeds. The
-per-copy surcharge is the limit on copies, and the harness now measures it at a realistic price. The copy figures
-below were measured at +15% of the list price per copy; the surcharge now compounds at x1.25 per copy, so remeasure
-them before repricing. With an army of one
-of each tower a copy is the best buy for all but the Aura and the Hive (a Sniper copy saves 27 lives per 100 credits
-for $17; an upgrade node saves 0.02x to 0.6x of that). With an army of four of each (`-Dexec.args="2 12 sniper 4"`)
-a copy costs 1.6x and saves little: a Sniper copy 2.1 (nodes 0.1x to 4.9x of it), a Burst, Radar or Hive copy
-nothing within the noise of about one life, an Obelisk copy 3.5, a Mortar copy 5.4 (nodes 0.8x to 1.3x, the
-`FEATURE-aura-and-balance-pass.md` target of 0.7x to 1x). **The Scorcher was the exception** (its copy saved 17 and no node beat 0.6x of that); its tree got a balance pass, see
-the Cinder entry below. Reprice from
-the four-copy table, not the one-copy one; the cheapest nodes (Range at $9 to $18) top it by dividing by a tiny cost,
-so read their rows with the saved column.
-
 - **Where:** `UpgradeTier.standard()`, and the `private static final UpgradeNode` constants in every
   leaf under `td.tower` (`SniperTower`/`SplashTower`/`PulseTower`/`MortarTower`/`SeekerTower`/
   `CinderTower`/`AuraTower`).
 - **Approach:** play each of the built-in levels with every node bought at least once, and adjust price and stat-bonus
   values until each node feels like a meaningful, roughly-comparable-in-power choice rather than
   a strictly-better-or-worse one. No code or architecture change needed — every number here is already a named
-  constant, not embedded in logic. `td.balance.BalanceReport` (the lab's node factors, `--save` and `--compare`)
-  and the dev panel (`README.md`) make this cheap to actually do.
+  constant, not embedded in logic. `TowerBench` and `TowerReport` (each node's worth, fair price and verdict) and the
+  dev panel (`README.md`) make this cheap to actually do.
 
 ### The Mortar's, Scorcher's and zones' numbers are unbalanced placeholders
 
@@ -638,7 +510,7 @@ each set to what one application dealt under the old decaying rule.
 - **Where:** the `private static final` constants in `MortarTower`, `CinderTower`, `td.zone.Zone`,
   `td.zone.ZoneEffects`, `td.tower.mortar.ShellKind` and the mechanics under `td.tower.mortar` and
   `td.tower.cinder`.
-- **Approach:** tune through play or `td.balance.BalanceReport` with the other placeholder entries. The zone roster
+- **Approach:** tune through play or the balance pipeline with the other placeholder entries. The zone roster
   has no cap; `td.PerformanceHarness zones` (Mortars with Barrage, Napalm and Flare) peaks at
   95 zones and sits at about a fifth of the tick budget, so a cap is not needed yet. Re-run it after raising
   a zone's lifetime or radius.
@@ -656,7 +528,7 @@ under two minutes.
 
 - Crack and Singe take a flat 5 points of plating or insulation a stack (their `EffectKind` rows), starting values.
 - **Where:** the named constants in `td.effect.ActiveEffects`, `AbstractTower` and each tower.
-- **Approach:** tune through play or `td.balance.BalanceReport` with the other placeholder entries; decide
+- **Approach:** tune through play or the balance pipeline with the other placeholder entries; decide
   whether a long burn's resilience loss (crit damage up to double at the floor) is too strong.
 
 ### The Beacon's tick
@@ -697,7 +569,7 @@ tower-upgrade and new-tower-numbers entries above were in before their own balan
 - **Approach:** play The Amber Hive through to the Warden encounter (and the other two levels,
   once they get their own late-game content) repeatedly, adjusting values until the chain and
   the migrated traits feel meaningfully tuned rather than placeholder guesses - no code or
-  architecture change needed, every number here is already a named constant. `td.balance.BalanceReport`
+  architecture change needed, every number here is already a named constant. `EnemyPowerReport --kinds <it>`
   and the dev panel (`README.md`) make this cheap to actually do: its wave script box spawns the Warden chain's
   stages on demand without playing up to them first.
 
@@ -708,7 +580,7 @@ Regenerating, Shielded and Withered, Commanding's Resolve per rank and reach, Ve
 is a starting value, and the built-in waves that carry one were never rebalanced for it.
 
 - **Where:** `td.enemy.Affix` (its constants and per-rank switches).
-- **Approach:** tune the numbers and the affixed waves together with `td.balance.WaveCheckReport`.
+- **Approach:** tune the numbers and the affixed waves together with `EnemyPowerReport` and `WavePowerReport`.
 
 ### Critical-damage numbers are unbalanced placeholders
 
@@ -719,7 +591,7 @@ the feature request's paper values and were never measured in play. The Warden's
 
 - **Where:** `AttackProfile.DEFAULT_CRIT_MULTIPLIER`, the Sniper's constants and nodes in `SniperTower`, and
   `WardenEnemy`'s `OnCriticalHitTakenTrigger` ability.
-- **Approach:** in the bundle's final balancing, measure each Sniper build with `td.BuildHarness`; every number
+- **Approach:** in the bundle's final balancing, measure each Sniper build with `TowerBench --towers sniper`; every number
   here is a named constant.
 
 ### A Larva always pupates at the same moment

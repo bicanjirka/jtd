@@ -160,8 +160,7 @@ public class PreviewBoard {
     }
 
     // Places through the real input surface (startPlacing + mouseClicked at the cell's pixel
-    // centre), the same path HarnessBoard.place and TowerDefense's own mouse listener
-    // use - not by reaching into engine state directly - so affordability/buildability are the
+    // centre), the same path TowerDefense's own mouse listener uses - not by reaching into engine state directly - so affordability/buildability are the
     // real rules, not reimplemented here. Range 0f: only used for the placement-preview
     // highlight radius, never the built tower's own stats (see TowerPlacement.start).
     private static void placeTower(String args) {

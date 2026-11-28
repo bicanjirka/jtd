@@ -45,7 +45,7 @@ import java.util.function.DoubleFunction;
  */
 public final class EnemyPowerReport {
 
-    static final String BASELINE = TowerLab.PLAIN;
+    static final String BASELINE = LevelKinds.PLAIN;
     /** The Walker is the weakest enemy of every rank: nothing else may weigh less blind. */
     private static final double BLIND_FLOOR = 1.0;
     /**
@@ -85,7 +85,7 @@ public final class EnemyPowerReport {
         contents.addAll(new BuiltInLevelCatalog().levels());
         for (LevelDefinition content : contents) {
             EnemyCatalog catalog = catalogOf(content);
-            for (String kind : TowerLab.probedKinds(content)) {
+            for (String kind : LevelKinds.probedKinds(content)) {
                 if (!seen.add(kind) || !onlyKinds.isEmpty() && !onlyKinds.contains(kind)) {
                     continue;
                 }

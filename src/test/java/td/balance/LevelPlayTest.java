@@ -153,7 +153,7 @@ class LevelPlayTest {
         assertThat(towersMade).isNotEmpty()
                 .anySatisfy(kind -> assertThat(played.watch().effects().uptime(kind)).isStrictlyBetween(0.0, 1.0));
         assertThat(played.watch().casts())
-                .containsKey(PlayRecord.Watch.castKey(TowerLab.kindKey("ghost", Rank.VETERAN), EffectKind.INVISIBLE));
+                .containsKey(PlayRecord.Watch.castKey(LevelKinds.kindKey("ghost", Rank.VETERAN), EffectKind.INVISIBLE));
     }
 
     @Test

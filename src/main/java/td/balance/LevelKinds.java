@@ -1,0 +1,87 @@
+package td.balance;
+
+import td.GameEngine;
+import td.enemy.Ability;
+import td.enemy.ApplyEffectAction;
+import td.enemy.EnemyCatalog;
+import td.enemy.EnemyDefinition;
+import td.enemy.LeaveZoneAction;
+import td.enemy.Rank;
+import td.enemy.RewindAction;
+import td.enemy.ShoveAlliesAction;
+import td.enemy.SpawnEnemiesAction;
+import td.level.LevelDefinition;
+import td.util.GameHost;
+import td.util.LoadedLevel;
+import td.util.RandomSource;
+import td.wave.Wave;
+
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
+/** The enemy kinds a level can send, and the key a kind at a rank goes by in the balance sheets. */
+public final class LevelKinds {
+
+    /** The kind every other is compared with: the plain mob. */
+    public static final String PLAIN = "walker";
+    private static final String AT = "@";
+    private static final long SEED = 1L;
+
+    private LevelKinds() {
+    }
+
+    /** The key a kind at a rank goes by. */
+    public static String kindKey(String kind, Rank rank) {
+        return kind + AT + rank;
+    }
+
+    /**
+     * Every enemy a round can send: the catalog's kinds but those only ever spawned by another enemy (eggs,
+     * reinforcements, broods), unless a round of this level sends one itself.
+     */
+    static List<String> probedKinds(LevelDefinition level) {
+        EnemyCatalog catalog = catalogOf(level);
+        Set<String> spawned = new LinkedHashSet<>();
+        for (String id : catalog.ids()) {
+            for (Rank rank : Rank.values()) {
+                for (Ability ability : catalog.get(id, rank).abilities()) {
+                    switch (ability.action()) {
+                        case SpawnEnemiesAction spawn -> spawned.add(spawn.definitionId());
+                        case ApplyEffectAction _ -> {
+                        }
+                        case LeaveZoneAction _ -> {
+                        }
+                        case ShoveAlliesAction _ -> {
+                        }
+                        case RewindAction _ -> {
+                        }
+                    }
+                }
+            }
+        }
+        Set<String> sent = new LinkedHashSet<>(kindsIn(level));
+        return catalog.ids().stream().filter(id -> sent.contains(id) || !spawned.contains(id)).toList();
+    }
+
+    private static EnemyCatalog catalogOf(LevelDefinition level) {
+        EnemyCatalog catalog = EnemyCatalog.builtIn();
+        level.customEnemies().forEach(catalog::register);
+        level.customRankedEnemies().forEach(catalog::register);
+        return catalog;
+    }
+
+    /** The kinds the level's rounds send, in the order they first appear. */
+    private static List<String> kindsIn(LevelDefinition level) {
+        GameEngine engine = new GameEngine(GameHost.noOp(), RandomSource.seeded(SEED));
+        engine.loadLevel(level);
+        LoadedLevel loaded = engine.getGameWorld().level();
+        Set<String> kinds = new LinkedHashSet<>();
+        for (int round = 0; round < loaded.waveCount(); round++) {
+            for (Wave wave : loaded.wavesAt(round)) {
+                wave.enemySet().stream().map(EnemyDefinition::id).forEach(kinds::add);
+            }
+        }
+        return List.copyOf(kinds);
+    }
+}

@@ -171,23 +171,23 @@ Records: [0015](adr/0015-stats-drive-buffs-towers-stay-code.md),
 
 ```mermaid
 flowchart LR
-    lab[TowerLab<br/>probes and duels] --> comp
+    enemies[EnemyPowerReport<br/>probe rig, no tower] --> bench[TowerBench<br/>every build]
+    bench --> towers[TowerReport<br/>prices, verdicts]
+    bench --> waves[WavePowerReport<br/>every round]
+    waves --> check[PlayCheck]
+    check --> players
     subgraph players[players]
-        naive[NaivePlayer]
-        comp[CompetentPlayer]
-        strong[StrongPlayer<br/>rehearses each round]
+        search[SearchingPlayer<br/>tries before it buys]
         script[ScriptedPlayer<br/>plays back an action log]
     end
     players -->|actions by round and offset| play[LevelPlay<br/>real credits, unlimited lives]
     play --> engine[GameEngine<br/>GameHost.noOp]
     engine -.->|public state, after every tick| rec[RunRecorder]
-    rec --> report[BalanceReport<br/>seeds, margins, intervals]
-    report --> out["text, --compare, --html"]
 ```
 
-- **Balance.** `td.balance` plays the real game headless and reports margins over many seeds.
-- **Harnesses.** `td.PurchaseHarness` and `td.BuildHarness` compare purchases and builds.
-  `td.PerformanceHarness` times ticks and frame builds against the budget in root `CLAUDE.md`.
+- **Balance.** `td.balance` measures enemies, towers and waves headless, each stage reading what the one before
+  stored, and plays a level with players that try before they buy (`docs/BALANCE.md`).
+- **Harnesses.** `td.PerformanceHarness` times ticks and frame builds against the budget in root `CLAUDE.md`.
 - **The dev panel.** `td.DevControls` behind `PanelDev` queues every cheat for the game-loop
   thread.
 - **Saves.** `td.save` writes a game between waves as text, complete enough to replay the next

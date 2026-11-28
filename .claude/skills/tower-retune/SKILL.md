@@ -133,8 +133,7 @@ that pays best. Change one knob per bench run, so each delta has one cause.
   a node is for (enemies that dodge, before the `elusive` scenario) is a new bench scenario: tooling, commit 1, and a
   `MIX` weight.
 - For gates only, when the user asks: a full `WavePowerReport` run (two minutes). Never `PlayCheck` (twenty minutes,
-  unfinished waves), `BalanceReport`, the `jtd-balance-tools` skill or the old harnesses (PurchaseHarness,
-  BuildHarness): they are stale. Labyrinth is not a yardstick: there the towers are built during the wave.
+  unfinished waves). Labyrinth is not a yardstick: there the towers are built during the wave.
 - **Per-tier stats are new code.** The step that first sets them (the Sniper's, unless they already exist) builds
   the shared mechanic in its commit 1: the stats on the tier (beside `UpgradeTier`'s gate), applied when the tier
   opens, shown on the tier's band in the Upgrades panel (a figure the player decides on, so it gets a test), and
@@ -201,8 +200,7 @@ then suggest changes and wait. Judge from pictures, not path strings: `PreviewIc
 - two faces that read the same at 20 px (a cut-out bolt reads as a crack), or a face that reads as something else.
 
 A rename follows "A new, renamed or moved node" above, renames code with the IDE's `rename_refactoring`, and updates
-the tower's `StrategyBuilds` names and `docs/CONTENT.md`, never `jtd-balance-tools`' `trees/` model, which mirrors the
-shipped design doc and breaks on a name the doc lacks; then
+the tower's `StrategyBuilds` names and `docs/CONTENT.md`; then
 `TowerBench --towers <it>` and `TowerReport --tower <it>` re-store the tables under the new names. One commit.
 
 ## Commits

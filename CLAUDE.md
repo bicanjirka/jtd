@@ -20,8 +20,8 @@ violation. They are not restated here.
 - Multi-phase plan: commit after each phase. Its verification section lists live checks only for
   the end of the feature, each naming what no test can assert.
 - Verify with the cheapest thing that can prove it: a test (`GameEngineTest` for rules) →
-  `PreviewBoard`/`PreviewEnemy` render for how the board looks → `td.balance.BalanceReport` for
-  numbers → the live game (`run-jtd` Driver) only for Swing wiring: input routing, panel text
+  `PreviewBoard`/`PreviewEnemy` render for how the board looks → the balance pipeline (`docs/BALANCE.md`)
+  for numbers → the live game (`run-jtd` Driver) only for Swing wiring: input routing, panel text
   and layout. Never re-check live what a test already asserts. A check that proves a change is
   not a test to keep: keep it only if "Tests" below asks for it.
 - One live `run-jtd` pass per feature, after its last phase, in the same session.
@@ -52,7 +52,7 @@ violation. They are not restated here.
 
 ## Packages (`td.*`)
 
-`balance` (headless players, the tower lab, the balance report) · `board` (scale, cell↔pixel
+`balance` (the measured pipeline: enemies, towers, waves and a play check) · `board` (scale, cell↔pixel
 math, the ground a board is painted on) · `cell` (squares, buildability) · `damage` · `economy` ·
 `effect` (timed status effects) · `enemy` · `level` · `projectile` · `save` (a game between rounds, as
 text) · `stat` (enemy stat sheet) · `term` (the game's vocabulary: terms and the text that mentions them) ·
@@ -184,7 +184,7 @@ How a test is written:
   (`EnemyFixtures.liveMob`, `FakeTower`); never assert a built-in entry's stats, abilities,
   numbers or wording. A new test never names a built-in node, enemy or level.
 - Built-in content is tested only by rules every entry keeps (`BuiltInEnemiesTest`,
-  `TowerStatCatalogueTest`, `TermWordingTest`); `BalanceReport` judges its numbers. A content
+  `TowerStatCatalogueTest`, `TermWordingTest`); the balance pipeline judges its numbers. A content
   change adds no test. When one breaks a test, rewrite that test on a fixture or delete it; never
   edit its expected value. Before deleting a test, make sure the harm it guarded in passing (a
   stat a tower reads, a capability, a proc payload) has a test of its own: a stat a tower reads

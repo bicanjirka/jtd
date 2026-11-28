@@ -198,7 +198,7 @@ final class RunRecorder {
         Optional<AbilityCast> cast = mob.accept(DefinedEnemyMob::lastAbilityCast);
         if (cast.isPresent() && cast.get().tick() != this.lastCastTick.getOrDefault(mob, -1)) {
             this.lastCastTick.put(mob, cast.get().tick());
-            this.casts.merge(PlayRecord.Watch.castKey(TowerLab.kindKey(foe.kind(), foe.rank()), cast.get().kind()), 1,
+            this.casts.merge(PlayRecord.Watch.castKey(LevelKinds.kindKey(foe.kind(), foe.rank()), cast.get().kind()), 1,
                     Integer::sum);
         }
     }
