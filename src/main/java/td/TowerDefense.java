@@ -10,17 +10,16 @@ import td.level.LevelCatalog;
 import td.level.LevelDefinition;
 import td.level.LevelOutcome;
 import td.save.GameSave;
-import td.term.TermText;
 import td.tower.TowerFactory;
 import td.ui.BoardFitLayout;
 import td.ui.BoardOverlays;
 import td.ui.BoardRenderer;
-import td.ui.ConfirmPopup;
 import td.ui.DevPanelPlacement;
 import td.ui.GameBoard;
 import td.ui.GameKey;
 import td.ui.Hud;
 import td.ui.Java2DFrameRenderer;
+import td.ui.LevelQuestions;
 import td.ui.PanelDev;
 import td.ui.PanelGameConsole;
 import td.ui.PanelHeader;
@@ -31,9 +30,7 @@ import td.ui.TooltipDelays;
 import td.ui.TooltipLayer;
 import td.ui.render.AsciiBoardRenderer;
 import td.ui.render.InfoSheet;
-import td.ui.render.Palette;
 import td.ui.render.RenderFrame;
-import td.ui.render.SheetLine;
 import td.util.ThreadConfined;
 import td.util.Threads;
 import td.util.TickSpeed;
@@ -54,7 +51,6 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.KeyboardFocusManager;
 import java.awt.Point;
-import java.awt.Rectangle;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
@@ -66,10 +62,10 @@ import java.awt.event.WindowEvent;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Serial;
-import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Properties;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -124,10 +120,11 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private final LoopDriver<RenderFrame> driver;
     private final LevelLifecycle lifecycle;
     private final BoardPointer pointer;
+    private final LevelQuestions questions;
+    private final KeyCommandRunner keys;
     private boolean painting = false;
 
     private TooltipLayer tooltips;
-    private Optional<ConfirmPopup> openQuestion = Optional.empty();
     private CardLayout contentCardLayout;
     private JPanel gamePanel;
     private PanelLevelSelect panelLevelSelect;
@@ -171,6 +168,55 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.gameConsole.setTooltips(this.tooltips);
         this.header.setTooltips(this.tooltips);
         this.panelDev.setTooltips(this.tooltips);
+        this.questions = new LevelQuestions(this.getLayeredPane(), this.gameBoard, this.tooltips, this.transport::speed,
+                this.transport::setSpeed);
+        this.keys = new KeyCommandRunner(this.engine, this.lifecycle, this.transport, new KeyCommandRunner.LevelKeys() {
+            @Override
+            public boolean startLevel(char key) {
+                return TowerDefense.this.panelLevelSelect.startByKey(key);
+            }
+
+            @Override
+            public void returnToMenu() {
+                TowerDefense.this.requestReturnToMenu();
+            }
+
+            @Override
+            public void restartWave() {
+                TowerDefense.this.requestRestartWave();
+            }
+
+            @Override
+            public void toggleDevPanel() {
+                TowerDefense.this.toggleDevPanel();
+            }
+
+            @Override
+            public void revealDevChips(boolean revealed) {
+                TowerDefense.this.panelDev.revealChips(revealed);
+            }
+        }, new KeyCommandRunner.ShopKeys() {
+            @Override
+            public void buySingles(int tier) {
+                TowerDefense.this.gameConsole.buySingles(tier);
+            }
+
+            @Override
+            public void placeTower(TowerFactory.Type type) {
+                TowerDefense.this.panelTowerSelector.doPlace(type.ordinal());
+            }
+
+            @Override
+            public void placingCancelled() {
+                TowerDefense.this.panelTowerSelector.stopPlacing();
+                TowerDefense.this.unSelectTower();
+            }
+
+            @Override
+            public void sellSelected() {
+                TowerDefense.this.gameConsole.getTowerInfo().sellSelected();
+            }
+        });
         this.gameConsole.setGameWorld(this.gameWorld);
         this.header.onPause(this.transport::pausePressed);
         this.header.onPlay(() -> this.transport.playAt(TickSpeed.NORMAL));
@@ -316,8 +362,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         }
         if (this.engine.outcome().isOver()) {
             this.returnToMenu();
-        } else if (this.openQuestion.filter(ConfirmPopup::isOpen).isEmpty()) {
-            this.askToAbandonLevel();
+        } else if (!this.questions.isOpen()) {
+            this.questions.askToAbandonLevel(this::returnToMenu);
         }
     }
 
@@ -348,36 +394,11 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.setLocationRelativeTo(null);
     }
 
-    /** Pauses while the question is open, and restores the speed on Cancel. */
-    private void askToAbandonLevel() {
-        this.ask(new InfoSheet(List.of(
-                new SheetLine.Title(SheetLine.Glyph.CROSS, Palette.UPGRADE_GATE_UNMET, "Back to menu", ""),
-                new SheetLine.Prose(TermText.of("Abandon this level and return to the menu?")))),
-                "Abandon", speed -> this.returnToMenu());
-    }
-
-    /**
-     * Pauses while {@code question} is open over the board. Confirming runs {@code onConfirm} with the speed the game
-     * had; Cancel plays on at it.
-     */
-    private void ask(InfoSheet question, String confirm, Consumer<TickSpeed> onConfirm) {
-        TickSpeed previousSpeed = this.transport.speed();
-        this.transport.setSpeed(TickSpeed.PAUSED);
-        this.tooltips.closeAll();
-        this.openQuestion = Optional.of(ConfirmPopup.open(this.getLayeredPane(), this.boardCentre(), question, confirm,
-                ConfirmPopup.IRREVERSIBLE, () -> onConfirm.accept(previousSpeed),
-                () -> this.transport.setSpeed(previousSpeed)));
-    }
-
     /** Asks whether to put the last wave sent back as it was sent, if one was sent and nothing else is asking. */
     private void requestRestartWave() {
         OptionalInt sent = this.lastWaveSent();
-        if (this.lifecycle.isLevelLoaded() && this.openQuestion.filter(ConfirmPopup::isOpen).isEmpty()) {
-            sent.ifPresent(wave -> this.ask(new InfoSheet(List.of(
-                    new SheetLine.Title(SheetLine.Glyph.CHEVRON, Palette.TERM_STATUS_WAVE, "Restart wave " + wave, ""),
-                    new SheetLine.Prose(TermText.of("Put the game back as it was when wave " + wave
-                            + " was sent? What was bought since is refunded.")))),
-                    "Restart", this::restartWave));
+        if (this.lifecycle.isLevelLoaded() && !this.questions.isOpen()) {
+            sent.ifPresent(wave -> this.questions.askToRestartWave(wave, this::restartWave));
         }
     }
 
@@ -411,12 +432,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         }
         this.unSelectTower();
         this.panelTowerSelector.stopPlacing();
-    }
-
-    private Rectangle boardCentre() {
-        Rectangle board = SwingUtilities.convertRectangle(this.gameBoard.getParent(), this.gameBoard.getBounds(),
-                this.getLayeredPane());
-        return new Rectangle((int) board.getCenterX(), (int) board.getCenterY() - 60, 1, 1);
     }
 
     public void setInfoText(String s) {
@@ -468,7 +483,12 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         } else if (KeyStroke.getKeyStrokeForEvent(evt).equals(DEV_PANEL_KEY)) {
             key = KeyInterpreter.Shortcut.DEV_PANEL;
         }
-        return this.run(KeyInterpreter.shortcut(key, phaseOf(evt), this.isFocused(), this.panelDev.isShowing()), evt);
+        return this.keys.run(KeyInterpreter.shortcut(key, phaseOf(evt), this.isFocused(), this.panelDev.isShowing()),
+                this.offerToDevPanel(evt));
+    }
+
+    private BooleanSupplier offerToDevPanel(KeyEvent evt) {
+        return () -> this.panelDev.runShortcut(KeyStroke.getKeyStrokeForEvent(evt));
     }
 
     private static KeyInterpreter.Phase phaseOf(KeyEvent evt) {
@@ -613,62 +633,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
 
     /** Where play stands, for what a key means. */
     private KeyContext keyContext() {
-        KeyContext.Level level = KeyContext.Level.NONE;
-        if (this.lifecycle.isLevelLoaded()) {
-            level = this.engine.outcome().isOver() ? KeyContext.Level.OVER : KeyContext.Level.PLAYING;
-        }
-        return new KeyContext(this.panelLevelSelect.isShowing(), level,
-                this.openQuestion.filter(ConfirmPopup::isOpen).isPresent(), this.engine.isPlacingTower());
-    }
-
-    /**
-     * Runs what a key means.
-     *
-     * @return whether the key was used up
-     */
-    private boolean run(KeyCommand command, KeyEvent evt) {
-        return switch (command) {
-            case KeyCommand.Act act -> this.run(act, evt);
-            case KeyCommand.StartLevel(char key) -> this.panelLevelSelect.startByKey(key);
-            case KeyCommand.BuySingles(int tier) -> {
-                this.gameConsole.buySingles(tier);
-                yield true;
-            }
-            case KeyCommand.PlaceTower(TowerFactory.Type type) -> {
-                this.panelTowerSelector.doPlace(type.ordinal());
-                yield true;
-            }
-            case KeyCommand.Play(TickSpeed speed) -> {
-                this.transport.playAt(speed);
-                yield true;
-            }
-        };
-    }
-
-    private boolean run(KeyCommand.Act act, KeyEvent evt) {
-        switch (act) {
-            case PASS -> {
-                return false;
-            }
-            case OFFER_TO_DEV_PANEL -> {
-                return this.panelDev.runShortcut(KeyStroke.getKeyStrokeForEvent(evt));
-            }
-            case SWALLOW -> {
-            }
-            case RETURN_TO_MENU -> this.requestReturnToMenu();
-            case RESTART_WAVE -> this.requestRestartWave();
-            case CANCEL_PLACING -> {
-                this.engine.cancelPlacing();
-                this.panelTowerSelector.stopPlacing();
-                this.unSelectTower();
-            }
-            case PAUSE -> this.transport.pausePressed();
-            case SELL_SELECTED -> this.gameConsole.getTowerInfo().sellSelected();
-            case TOGGLE_DEV_PANEL -> this.toggleDevPanel();
-            case SHOW_DEV_CHIPS -> this.panelDev.revealChips(true);
-            case HIDE_DEV_CHIPS -> this.panelDev.revealChips(false);
-        }
-        return true;
+        return this.keys.context(this.panelLevelSelect.isShowing(), this.questions.isOpen());
     }
 
     private void initComponents() {
@@ -778,13 +743,16 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     }
 
     private void onFrameKeyTyped(KeyEvent evt) {
-        this.run(KeyInterpreter.typed(evt.getKeyChar(), modifiersOf(evt), this.keyContext()), evt);
+        this.keys.run(KeyInterpreter.typed(evt.getKeyChar(), modifiersOf(evt), this.keyContext()),
+                this.offerToDevPanel(evt));
     }
 
     /** Keys that type no character, such as Delete, arrive only as a press, so every {@link GameKey} is read here. */
     private void onFrameKeyPressed(KeyEvent evt) {
         GameKey.of(evt.getKeyCode())
-                .ifPresent(key -> this.run(KeyInterpreter.pressed(keyOf(key), modifiersOf(evt), this.keyContext()), evt));
+                .ifPresent(key -> this.keys.run(KeyInterpreter.pressed(keyOf(key), modifiersOf(evt), this.keyContext()),
+                        this.offerToDevPanel(evt)));
+
     }
 
     private static KeyInterpreter.Modifiers modifiersOf(KeyEvent evt) {
