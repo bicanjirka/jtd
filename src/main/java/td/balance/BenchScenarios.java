@@ -204,7 +204,7 @@ final class BenchScenarios {
                         Math.max(1, (int) Math.round(points * definition.healthDivisor())), 0)
                         .withBaseSpeed((float) (definition.baseSpeed() * this.speed))));
             }
-            return PowerBench.lane(EnemyPowerReport.NO_CONTENT.withCustomRankedEnemies(mobs), this.script(MOB));
+            return PowerBench.lane(EnemyMeter.NO_CONTENT.withCustomRankedEnemies(mobs), this.script(MOB));
         }
     }
 }

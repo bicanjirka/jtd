@@ -28,7 +28,7 @@ record WalkerWeights(double walker, Map<String, Double> toughness) {
 
     /** Read from the enemy stage's stored sheet, which must have been run. */
     static WalkerWeights stored() {
-        List<List<String>> sheet = ReportPage.load("enemy-power");
+        List<List<String>> sheet = ReportPage.load(EnemyPowerReport.SHEET);
         List<String> header = sheet.getFirst();
         int rank = header.indexOf("rank");
         int kind = header.indexOf("kind");

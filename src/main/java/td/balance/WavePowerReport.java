@@ -189,13 +189,13 @@ public final class WavePowerReport {
                  Map<String, Double> leans) {
 
         static Bench measured() {
-            EnemyPowerReport.Baseline walker = EnemyPowerReport.Baseline.of(Rank.GRUNT);
+            EnemyMeter.Baseline walker = EnemyMeter.Baseline.of(Rank.GRUNT);
             ProbeRig.Loadout mix = walker.mixAt().apply(1.0).holding(ProbeRig.Hold.NONE);
-            LevelDefinition lane = PowerBench.lane(EnemyPowerReport.NO_CONTENT,
-                    EnemyPowerReport.group(EnemyPowerReport.BASELINE, Rank.GRUNT));
+            LevelDefinition lane = PowerBench.lane(EnemyMeter.NO_CONTENT,
+                    EnemyMeter.group(EnemyMeter.BASELINE, Rank.GRUNT));
             double scale = PowerBench.threshold(lane, mix::scaledBy, 1, DamageMix.none());
             double work = walker.pure().get(PowerProbe.SHOT) * seconds(PowerBench.passage(lane));
-            return new Bench(mix, scale, walker.pure(), work / EnemyPowerReport.groupAt(Rank.GRUNT),
+            return new Bench(mix, scale, walker.pure(), work / EnemyMeter.groupAt(Rank.GRUNT),
                     leansOf(lane, mix::scaledBy, scale));
         }
 
@@ -328,7 +328,7 @@ public final class WavePowerReport {
 
         static Ground of(LevelDefinition level, Yardstick yardstick) {
             BoardSurvey survey = BoardSurvey.of(level);
-            BoardSurvey bench = BoardSurvey.of(PowerBench.lane(EnemyPowerReport.NO_CONTENT, "walker"));
+            BoardSurvey bench = BoardSurvey.of(PowerBench.lane(EnemyMeter.NO_CONTENT, "walker"));
             double cells = Arrays.stream(TowerFactory.Type.values())
                     .filter(type -> TowerSheet.isRival(type.name()))
                     .mapToDouble(type -> bench.reach(type) / bench.scale()).average().orElse(1);

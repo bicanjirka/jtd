@@ -77,7 +77,7 @@ final class BenchLane {
 
     /** The lane with no wave to send, for a tower that is only bought. */
     static GameEngine idleEngine() {
-        return engine(EnemyPowerReport.NO_CONTENT, CapacitySearch.FIRST_SEED);
+        return engine(EnemyMeter.NO_CONTENT, CapacitySearch.FIRST_SEED);
     }
 
     private static GameEngine engine(LevelDefinition level, long seed) {
