@@ -63,6 +63,10 @@
         <disallow pkg="td.cell"/>
         <disallow pkg="td.level"/>
         <disallow pkg="td.save"/>
+        <!-- An enemy id shares the wave script's words: the catalog refuses, at registration, one the script reads
+             as a keyword, a spacing or a count. -->
+        <allow class="td.wave.WaveScript"/>
+        <disallow pkg="td.wave"/>
     </subpackage>
     <subpackage name="projectile">
         <allow pkg="td.tower.targeting"/>
