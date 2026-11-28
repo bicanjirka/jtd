@@ -78,14 +78,14 @@ import java.util.function.Supplier;
 // Inspired by HexTD
 
 /**
- * The application window and the only class on both sides of the headless/Swing boundary: it owns
- * the {@link GameLoop}, turns input into engine calls, and is the engine's {@link GameHost}.
+ * The application window and the only class on both sides of the headless/Swing boundary: it builds
+ * the game loop's pulses, turns input into engine calls, and is the engine's {@link GameHost}.
  * <p>
  * A {@link CardLayout} switches between the level-select menu and the game.
  * {@link #startSelectedLevel} is re-enterable on the same engine and loop.
  * <p>
- * {@link #doTick} and {@link #economyChanged} run on the {@code game-loop} thread, so their Swing
- * work goes through {@code invokeLater}. New gameplay rules belong in the engine, not here.
+ * {@link #economyChanged} and the pulses' reactions come from the {@code game-loop} thread, so their
+ * Swing work goes through {@code invokeLater}. New gameplay rules belong in the engine, not here.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public class TowerDefense extends JFrame implements EconomyListener, GameHost {
@@ -118,17 +118,13 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private final GameBoard gameBoard;
     private final BoardRenderer boardRenderer;
     private final Java2DFrameRenderer frameRenderer = new Java2DFrameRenderer();
-    private final AsciiBoardRenderer asciiBoardRenderer = new AsciiBoardRenderer();
     private final PanelHeader header = new PanelHeader();
     private final PanelGameConsole gameConsole = new PanelGameConsole();
     private final BoardOverlays boardOverlays = new BoardOverlays();
     private final String statusMessage = welcomeText();
 
-    private final GameLoop gameLoop = new GameLoop(this::doGameTick, this::buildAndPublishFrame);
-    private final LevelLifecycle lifecycle = new LevelLifecycle(this.gameLoop, SwingUtilities::invokeLater);
-    // Reset on the EDT only while the loop is stopped, so there is one writer at a time.
-    private volatile int gameTime;
-    private volatile Optional<RenderFrame> latestFrame = Optional.empty();
+    private final LoopDriver<RenderFrame> driver;
+    private final LevelLifecycle lifecycle;
     private boolean painting = false;
     // Set by a board click that asked for an enemy; cleared with every deselection.
     private boolean inspectingEnemy = false;
@@ -156,10 +152,16 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.setFocusable(true);
         this.engine = new GameEngine(this);
         this.gameWorld = this.engine.getGameWorld();
-        this.transport = new TransportControl(this::showPace, this.gameLoop::requestStep, this.engine::isWaveReady,
-                this.engine::requestNextWave);
         this.devControls = new DevControls(this.gameWorld);
         this.boardRenderer = new BoardRenderer(this.gameWorld, this.engine::cellHighlight);
+        AsciiBoardRenderer asciiBoard = new AsciiBoardRenderer();
+        this.driver = new LoopDriver<>(this.engine, this.devControls::runPending, this.boardRenderer::buildFrame,
+                time -> asciiBoard.render(this.boardRenderer.buildFrame(time, 0.0, 0.0)), SwingUtilities::invokeLater,
+                new LoopDriver.Reactions(this::showNewWave, this::showRoundChange, this::showOutcome,
+                        this::repaintPublishedFrame));
+        this.lifecycle = new LevelLifecycle(this.driver.loop(), SwingUtilities::invokeLater);
+        this.transport = new TransportControl(this::showPace, this.driver.loop()::requestStep,
+                this.engine::isWaveReady, this.engine::requestNextWave);
         this.gameWorld.economy().addEconomyListener(this);
         this.gameWorld.playtestHooks().add(this.devControls::doTick);
         this.gameBoard = new GameBoard(this, this.gameWorld);
@@ -245,35 +247,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                 ctrl+shift+d - dev panel""";
     }
 
-    private void doGameTick() {
-        if (this.engine.outcome().isOver()) {
-            return;
-        }
-        int time = ++this.gameTime;
-        this.doTick(time);
-        // Alpha 0: a tick-boundary dump wants the tick's result, not an interpolation.
-        if (LOG.isDebugEnabled()) {
-            LOG.debug("Board state after tick {}:\n{}", time,
-                    this.asciiBoardRenderer.render(this.boardRenderer.buildFrame(time, 0.0, 0.0)));
-        }
-    }
-
-    /**
-     * The render pulse, on the {@code game-loop} thread: builds an immutable {@link RenderFrame},
-     * publishes it and asks the EDT to paint it, so the EDT never reads live simulation state.
-     * <p>
-     * Keeps running after the game ends, so the final board can still be inspected.
-     */
-    private void buildAndPublishFrame() {
-        this.devControls.runPending();
-        this.reportRoundChange(this.engine::applyRequests);
-        int time = this.gameTime;
-        this.latestFrame = Optional.of(this.boardRenderer.buildFrame(time,
-                this.gameLoop.tickInterpolationAlpha(), this.gameLoop.animationSeconds(),
-                this.engine.inspectSelectedEnemy()));
-        SwingUtilities.invokeLater(this::repaintPublishedFrame);
-    }
-
     /**
      * Repaints from the last published frame and refreshes the side panel's live tower stats,
      * skipping the repaint while one is still in flight.
@@ -282,12 +255,12 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.gameConsole.refreshSelected();
         this.updateInfo();
         this.header.pulse();
-        this.latestFrame.flatMap(RenderFrame::towerSheet).ifPresent(this.gameConsole.getTowerInfo()::showTowerSheet);
+        this.driver.frame().flatMap(RenderFrame::towerSheet).ifPresent(this.gameConsole.getTowerInfo()::showTowerSheet);
         this.showEnemyInspection();
         // Cosmetic animation runs on the EDT render cadence, never in tick code.
-        this.gameConsole.getWaveInfo().doTick(this.gameTime);
+        this.gameConsole.getWaveInfo().doTick(this.driver.time());
         if (this.panelDev.isVisible()) {
-            this.panelDev.doTick(this.gameTime);
+            this.panelDev.doTick(this.driver.time());
         }
         if (!this.painting) {
             // The container, not the board: repainting the board alone paints over the stacked
@@ -311,7 +284,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.boardOverlays.reset();
         this.unSelectTower();
         this.panelTowerSelector.stopPlacing();
-        this.latestFrame = Optional.empty();
+        this.driver.reset();
         this.header.reset();
         this.showVoiceOf(level);
         this.engine.loadLevel(level);
@@ -324,7 +297,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.devPanelPlacement.fit();
         this.setLocationRelativeTo(null);
         this.setWavePreview();
-        this.gameTime = 0;
         this.transport.setSpeed(TickSpeed.NORMAL);
         this.lifecycle.start();
         this.requestFocusInWindow();
@@ -553,37 +525,22 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         return this.engine.checkpoint().map(sent -> OptionalInt.of(sent.nextWave())).orElse(OptionalInt.empty());
     }
 
-    /** One logic tick, on the game-loop thread, a single step included. */
-    public void doTick(int time) {
-        this.reportRoundChange(() -> this.engine.doTick(time));
+    /** A new wave started, or one was skipped or jumped to. */
+    private void showNewWave() {
+        this.setWavePreview();
+        this.updateInfo();
+        this.syncTransportButtons();
     }
 
-    /** Runs {@code change} and has the EDT show what it did to the round. */
-    private void reportRoundChange(Runnable change) {
-        RoundState before = this.engine.round();
-        change.run();
-        RoundState after = this.engine.round();
-        if (after.wave() != before.wave()) {
-            SwingUtilities.invokeLater(() -> {
-                this.setWavePreview();
-                this.updateInfo();
-                this.syncTransportButtons();
-            });
-        } else if (!after.equals(before)) {
-            SwingUtilities.invokeLater(() -> {
-                this.setWavePreview();
-                this.syncTransportButtons();
-            });
-        }
-        LevelOutcome outcome = after.outcome();
-        if (outcome.isOver() && !before.outcome().isOver()) {
-            SwingUtilities.invokeLater(() -> this.showOutcome(outcome));
-        }
+    /** The round moved on within its wave. */
+    private void showRoundChange() {
+        this.setWavePreview();
+        this.syncTransportButtons();
     }
 
     /** Runs the loop at {@code speed}, keeping the speed buttons and the dev panel in step. */
     private void showPace(TickSpeed speed) {
-        this.gameLoop.setSpeed(speed);
+        this.driver.loop().setSpeed(speed);
         this.syncTransportButtons();
         this.panelDev.showTicksPerSecond(speed.ticksPerSecond());
     }
@@ -597,7 +554,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
 
     /** Paints the last published frame; reads no simulation state. */
     public void paintBoard(Graphics2D g2) {
-        this.latestFrame.ifPresent(frame -> {
+        this.driver.frame().ifPresent(frame -> {
             this.painting = true;
             this.frameRenderer.paint(g2, frame);
             this.painting = false;
@@ -659,7 +616,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         if (!this.inspectingEnemy || info.hasSelectedTower()) {
             return;
         }
-        this.latestFrame.flatMap(RenderFrame::enemyInspection).ifPresent(info::showSheet);
+        this.driver.frame().flatMap(RenderFrame::enemyInspection)
+.ifPresent(info::showSheet);
     }
 
     private void onBoardMouseMoved(MouseEvent evt) {
