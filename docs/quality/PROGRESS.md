@@ -93,7 +93,7 @@ State: `-` not started, `running`, `integrated`, `partial` (see notes).
 | 13 | foundations 3, 4.1 | O | integrated | worktree-agent-a9ef646dd9010290e | 4 commits, last `8d739bcc` | New rule `enumSwitchDefault` with **+8 debts lines** (sanctioned by the doc; 10 arms in `MortarTower`, `SeekerTower`, `TowerDefense`, `EnemyFrameBuilder`, `GroundArt`, `Java2DFrameRenderer`, `TowerFoundations`, `AsciiBoardRenderer`). PIT: stat 36→26 survivors, damage 3→3, economy 4→2; +11 value tests; no defect found |
 | 14 | tower 3 | O | integrated | worktree-agent-a511fc9647166bbaa | `4a7cf96a`, `b41a378b`, `4abce892` | Debts −2 (`MortarTower`, `SeekerTower` enum defaults). `AbstractTower` 1564→1255 lines. New: `TowerInspector` (+ the cache, unchanged), `LiveSheet`, `SheetRows`, `TowerStatParts`, `AttackRows`, `TowerSheetContent` (5 hooks: `attackRows`, `unlistedRows`, `heading`, `baseApplies`, `readout`), `SheetHeading`, `FightReadout`, `InspectedStats`/`InspectedUpgrades` views, `aura.BeaconSheet`. Fixed an EDT read of the tick thread's held-status list (now in the `StatusLayer` snapshot). Follow-up `4abce892`: `Tower.conditions()`/`progress()` became one `liveReadout()` (`Tower` limit 54→53); frame alloc back to 486 KB. H ok quiet, P ok |
 | 15 | enemy 3-4 | O | integrated (partial: two lines left) | worktree-agent-a0abf7764e2be2824 | 14 commits, last `9a74a61b` | Debts −4 (`HitReceiver`, `AbilityContext`, `EnemyMob`, `EnemyTarget` width); `HitReceiver` limit deleted; TODO −1. Narrow interfaces: `HitTaker`, `EffectTaker`, `EffectStatus`, `HeldEffects`, `HealthReadout`, `EnemyPosition`, `PathProgress`, `TargetEligibility`, `SelfSupport`, `CasterMoments`, `CasterStanding`, `AbilityActions`; old wide names only extend. `moments()` handed out (`ticksSince(Moment, t)`). Follow-up added parts `BodyPose`, `MobEffects`, `HitLanding`, `MobAbilities`, `MobRecovery`, body size on `BodyArchetype`, breakdown in `EnemyInspection`. **Left: `DefinedEnemyMob` `fileLength` (683 of 600) and `fanOut` (41 of 30)**: one concrete mob that composes 13 parts and answers its interfaces names about 35 types before anything optional; the rest is `doTick`, 26 interface methods and UI-only read forwarders. No second follow-up (rule 7). `EnemyWalk` width not in its steps. P ok, alloc 488/426 KB |
-| 16 | tower 4 | F | running (base `a7e63967`) | | | told: replace `Inspected` views with the real parts; alloc may be measured; no sheet may move |
+| 16 | tower 4 | F | running (base `a7e63967`) | worktree-agent-a24156e4eeb63e871 | | told: replace `Inspected` views with the real parts; alloc may be measured; no sheet may move |
 | 17 | tower 5, 5b | F | - | | | |
 | 18 | engine 5-6 | O | integrated (partial: one line left) | worktree-agent-ad0172e86e1869833 | 13 commits, last `c04ff896` | Debts −3 (`TowerDefense` length and enum default, `GameEngine` fanOut). **Left: `TowerDefense` fanOut, 48 types of 30** after the one follow-up: ~17 are the AWT key translation, which only this file may hold under the import map (needs an AWT-free key type both `td` and `td.ui` see; handed to package 24). New: `LevelLifecycle`, `TransportControl`, `LevelBuilder`, `LoopDriver<F>` (frame behind one nullable volatile, deliberate, no per-frame wrapper), `BoardPointer`, `KeyCommandRunner`, `AppVersion`, `td.dev.CellReadout`, `td.ui.GameScreen`, `LevelQuestions`, `DevPanelPlacement`. +9 tests. `TowerDefense` 991→538 lines, `GameEngine` 588→526. Dev requests stay on the engine (ADR 0019) |
 | 19 | enemy 5-6 | O | integrated, B ok and P ok (all sheets and pictures identical at `6ba4fd1f`) | worktree-agent-a01008788ab68e7cc | `b22cb2b3`→ main 2 commits, last `6ba4fd1f` | TODO −1 (radii in pixels). `Affix` 7 switches → 1, numbers per affix in its own constant, `RankValues` (25 lines). `RadiusTarget`/`SupportAura` hold cells; every built-in radius divides exactly at 32 px. No test value changed. **One shown figure changed:** the wave-preview strip's tooltip showed an ability's reach divided by the strip's own cell size (a wrong figure); it now shows the true cells, as the inspector does. Level call sites done here (strike `content.md`'s hand-off) |
@@ -111,6 +111,24 @@ State: `-` not started, `running`, `integrated`, `partial` (see notes).
 | 31 | rule files: tower, effect, enemy | O | - | | | |
 | 32 | rule files: ui, content, foundations, engine | O | - | | | |
 | 33 | close-out | me | - | | | |
+
+## How I integrate (recipe, after a context summary)
+
+Tools are in the session scratchpad `tools\` with copies in `C:/Users/juras/dev/jtd-quality-baseline/` (`check.sh`,
+`balance.sh`, `art.sh`, `resolve_deletions.py`). A delegate's branch is `worktree-agent-<agent id>`; its report arrives
+as a message, and a follow-up goes by SendMessage to that agent id (one follow-up per package, rule 7).
+
+1. `git status` clean, then cherry-pick each commit of `<base>..<branch>` in order. A conflict in
+   `checkstyle-debts.xml` is adjacent deletions: `python resolve_deletions.py checkstyle-debts.xml`, `git add`,
+   `git -c core.editor=true cherry-pick --continue`. Never run verify in a half-finished cherry-pick.
+2. `mvn -q verify`, then `mvn -q spotless:check checkstyle:check` if the tests failed on a timeout.
+3. `check.sh <before> HEAD` and read the removed assertion lines; compare moved tests by name and assert block.
+4. By mark: H = harness (three loadouts; allocation always, timings only when nothing else runs); B =
+   `balance.sh <baseline>/checkb` then `diff -rq <baseline>/balance <baseline>/checkb/balance`; P =
+   `art.sh <baseline>/check` then `cmp` every `art/*.png` and `scene.png` with the baseline's. `art.sh` also compiles
+   the run-jtd tools: fix their call sites myself when an API they call moved.
+5. Record the row here, commit. Every delegate prompt starts with `git reset --hard <main HEAD>`, carries the load
+   procedure for verify, and names what the other running delegates touch.
 
 ## Rule 6 checks (do them for every package, before recording it as integrated)
 
