@@ -124,7 +124,7 @@ final class NodePricer {
 
     /** The builds that weigh one node each of {@code tower}'s tree, in the order stored. */
     List<Held> lines(String tower) {
-        return this.sheet.buildsOf(tower).stream().filter(build -> build.role().equals(TowerBench.LINE)).toList();
+        return this.sheet.buildsOf(tower).stream().filter(build -> build.role().equals(BenchBuilds.LINE)).toList();
     }
 
     /** The price of the node {@code line} weighs, and whether it is right. */
@@ -157,7 +157,7 @@ final class NodePricer {
         List<Price> members = this.clusters(tower).stream()
                 .filter(cluster -> cluster.members().contains(line.node()))
                 .flatMap(cluster -> cluster.members().stream())
-                .flatMap(member -> this.weighing(tower, TowerBench.LINE, member).stream())
+                .flatMap(member -> this.weighing(tower, BenchBuilds.LINE, member).stream())
                 .map(member -> this.ownPrice(tower, member)).toList();
         int measured = members.stream().filter(price -> price.fair() > 0).mapToInt(Price::suggested).max().orElse(0);
         if (measured > 0) {
@@ -168,8 +168,8 @@ final class NodePricer {
 
     /** What the node {@code line} weighs adds, alone, to its tier and to the whole tree, and how the bench read it. */
     NodeWorth worth(String tower, Held line) {
-        List<Held> inTier = this.weighing(tower, TowerBench.WITHOUT, line.node());
-        List<Held> atTop = this.weighing(tower, TowerBench.WITHOUT_AT_TOP, line.node());
+        List<Held> inTier = this.weighing(tower, BenchBuilds.WITHOUT, line.node());
+        List<Held> atTop = this.weighing(tower, BenchBuilds.WITHOUT_AT_TOP, line.node());
         double rate = this.sheet.rate();
         double added = this.sheet.power(line) - this.sheet.power(this.versus(line));
         NodeWorth worth = NodeWorth.of(added / rate, inTier.stream().mapToDouble(less -> this.ownPower(less) / rate).average(),
@@ -236,7 +236,7 @@ final class NodePricer {
                 .orElse(this.sheet.bare(less.tower()));
         double step = this.sheet.power(first) - this.sheet.power(before);
         double sum = this.sheet.buildsOf(less.tower()).stream()
-                .filter(view -> view.role().equals(TowerBench.WITHOUT) && view.versus().equals(first.label()))
+                .filter(view -> view.role().equals(BenchBuilds.WITHOUT) && view.versus().equals(first.label()))
                 .mapToDouble(view -> Math.max(0, this.ownPower(view))).sum();
         return step > 0 && sum > 0 ? step / sum : 1;
     }
@@ -251,7 +251,7 @@ final class NodePricer {
                 .filter(build -> build.side().equals(whole.side()) && build.member().isEmpty()).findFirst().orElse(whole);
         double step = this.sheet.power(first) - this.sheet.power(this.sheet.bare(less.tower()));
         double sum = this.sheet.buildsOf(less.tower()).stream()
-                .filter(view -> view.role().equals(TowerBench.WITHOUT_AT_TOP) && view.versus().equals(first.label()))
+                .filter(view -> view.role().equals(BenchBuilds.WITHOUT_AT_TOP) && view.versus().equals(first.label()))
                 .mapToDouble(view -> Math.max(0, this.ownPower(view))).sum();
         return step > 0 && sum > 0 ? step / sum : 1;
     }
@@ -261,7 +261,7 @@ final class NodePricer {
      * it holds without it.
      */
     Map<String, Double> moves(String tower, String node) {
-        List<Held> views = this.weighing(tower, TowerBench.WITHOUT_AT_TOP, node);
+        List<Held> views = this.weighing(tower, BenchBuilds.WITHOUT_AT_TOP, node);
         if (views.isEmpty()) {
             return Map.of();
         }

@@ -304,7 +304,7 @@ final class TowerPage {
     }
 
     private static String stageName(int stage) {
-        return stage < 0 ? TowerBench.BARE : UpgradeTier.nameOf(stage);
+        return stage < 0 ? BenchBuilds.BARE : UpgradeTier.nameOf(stage);
     }
 
     private static String number(OptionalDouble value) {

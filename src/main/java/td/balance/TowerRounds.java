@@ -93,7 +93,7 @@ final class TowerRounds {
                 }
             }
             builds.put(tower, own);
-            List<UpgradeTier> tiers = TowerBench.treeOf(TowerFactory.Type.valueOf(tower)).tiers();
+            List<UpgradeTier> tiers = BenchLane.treeOf(TowerFactory.Type.valueOf(tower)).tiers();
             gates.put(tower, tiers.stream().skip(1).map(UpgradeTier::xp).toList());
         }
         return Optional.of(new TowerRounds(rounds, names, prices, builds, gates));

@@ -332,7 +332,7 @@ public final class WavePowerReport {
             double cells = Arrays.stream(TowerFactory.Type.values())
                     .filter(type -> TowerSheet.isRival(type.name()))
                     .mapToDouble(type -> bench.reach(type) / bench.scale()).average().orElse(1);
-            double onBench = bench.pathWithin(TowerBench.SUBJECT, cells * bench.scale(), 0) / bench.scale();
+            double onBench = bench.pathWithin(BenchLane.SUBJECT, cells * bench.scale(), 0) / bench.scale();
             List<double[]> reach = new ArrayList<>();
             for (Point cell : survey.buildable()) {
                 double[] shares = new double[survey.pathCount()];

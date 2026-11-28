@@ -308,7 +308,7 @@ final class TowerJudge {
         List<StrategyStanding> standings = new ArrayList<>();
         for (String tower : this.sheet.towers()) {
             List<Held> named = this.sheet.buildsOf(tower).stream()
-                    .filter(build -> build.role().equals(TowerBench.STRATEGY)).toList();
+                    .filter(build -> build.role().equals(BenchBuilds.STRATEGY)).toList();
             for (Held strategy : named) {
                 List<Held> others = named.stream().filter(other -> !other.label().equals(strategy.label())).toList();
                 List<String> leads = this.sheet.scenarios().stream()

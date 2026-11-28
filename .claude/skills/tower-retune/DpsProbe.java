@@ -23,7 +23,7 @@ public class DpsProbe {
     public static void main(String[] a) throws Exception {
         for (String t : a) {
             TowerFactory.Type type = TowerFactory.Type.valueOf(t);
-            UpgradeTree tree = TowerBench.treeOf(type);
+            UpgradeTree tree = BenchLane.treeOf(type);
             List<UpgradeCluster> groups = new ArrayList<>(tree.clusters());
             tree.fork().ifPresent(groups::add);
             List<Map<UpgradeCluster, String>> combos = new ArrayList<>();
@@ -39,7 +39,7 @@ public class DpsProbe {
                 for (int tier = 1; tier <= 3; tier++) tree.unlockOf(tier).map(UpgradeNode::id).ifPresent(ids::add);
                 for (UpgradeNode n : tree.nodes()) {
                     boolean picked = tree.clusterOf(n).map(c -> picks.get(c).equals(n.id())).orElse(true);
-                    if (picked && !TowerBench.STRATEGY_ONLY.contains(n.id())) ids.add(n.id());
+                    if (picked && !BenchBuilds.STRATEGY_ONLY.contains(n.id())) ids.add(n.id());
                 }
                 double dps = dps(type, ids);
                 results.add(new String[]{String.format(Locale.ROOT, "%.2f", dps), String.join(",", picks.values())});

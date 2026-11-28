@@ -41,7 +41,7 @@ public final class TowerPriceWriter {
         List<List<String>> prices = ReportPage.load(TowerReport.PRICE_SHEET);
         int changed = 0;
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
-            Path file = SOURCES.resolve(TowerBench.classOf(type).getName().replace('.', '/') + ".java");
+            Path file = SOURCES.resolve(BenchLane.classOf(type).getName().replace('.', '/') + ".java");
             String source = read(file);
             String written = source;
             for (List<String> row : prices.subList(1, prices.size())) {

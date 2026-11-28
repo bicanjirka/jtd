@@ -20,10 +20,10 @@ class WavePowerReportTest {
     @Test
     void theYardstickIsTheAverageOfTheTowersAtEachStage() {
         TowerSheet sheet = TowerSheetTest.sheet(List.of(
-                TowerSheetTest.build("A", TowerBench.BARE, TowerBench.BARE, 10, 4),
-                TowerSheetTest.build("A", "full:0", TowerBench.FULL, 30, 8, "a"),
-                TowerSheetTest.build("B", TowerBench.BARE, TowerBench.BARE, 20, 6),
-                TowerSheetTest.build("B", "full:0", TowerBench.FULL, 50, 12, "b")));
+                TowerSheetTest.build("A", BenchBuilds.BARE, BenchBuilds.BARE, 10, 4),
+                TowerSheetTest.build("A", "full:0", BenchBuilds.FULL, 30, 8, "a"),
+                TowerSheetTest.build("B", BenchBuilds.BARE, BenchBuilds.BARE, 20, 6),
+                TowerSheetTest.build("B", "full:0", BenchBuilds.FULL, 50, 12, "b")));
 
         WavePowerReport.Yardstick yardstick = WavePowerReport.Yardstick.of(sheet);
 

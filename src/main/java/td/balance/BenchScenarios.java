@@ -28,21 +28,21 @@ final class BenchScenarios {
     static final String BESIDE_MARK = "+";
     private static final String PLAIN = "walker";
     /** The towers a subject's help is measured on: the two cheapest, one that picks a target and one that hits an area. */
-    private static final List<TowerBench.Stand> PARTNERS = List.of(
-            new TowerBench.Stand(TowerFactory.Type.SNIPER, new Point(5, 0), List.of()),
-            new TowerBench.Stand(TowerFactory.Type.SPLASH, TowerBench.SECOND, List.of()));
+    private static final List<BenchLane.Stand> PARTNERS = List.of(
+            new BenchLane.Stand(TowerFactory.Type.SNIPER, new Point(5, 0), List.of()),
+            new BenchLane.Stand(TowerFactory.Type.SPLASH, BenchLane.SECOND, List.of()));
     /** The scenarios pairs of towers fight. */
     private static final List<String> PAIRED = List.of("stream", "group", "armored", "hidden");
     /** Five Snipers beside the subject: the focused fire a support's payout is measured on. */
-    private static final List<TowerBench.Stand> FOCUS = Stream.of(new Point(3, 0), new Point(4, 0), new Point(5, 0),
-            new Point(7, 0), new Point(8, 0)).map(cell -> new TowerBench.Stand(TowerFactory.Type.SNIPER, cell, List.of()))
+    private static final List<BenchLane.Stand> FOCUS = Stream.of(new Point(3, 0), new Point(4, 0), new Point(5, 0),
+            new Point(7, 0), new Point(8, 0)).map(cell -> new BenchLane.Stand(TowerFactory.Type.SNIPER, cell, List.of()))
             .toList();
     private static final double TANK_SPEED = 0.3;
     /** A Sniper beside towers that slow and freeze, as most boards have: what a hit is worth on enemies held in place. */
-    private static final List<TowerBench.Stand> CONTROL = List.of(
-            new TowerBench.Stand(TowerFactory.Type.PULSE, new Point(4, 0), List.of()),
-            new TowerBench.Stand(TowerFactory.Type.SNIPER, new Point(5, 0), List.of()),
-            new TowerBench.Stand(TowerFactory.Type.SEEKER, TowerBench.SECOND, List.of()));
+    private static final List<BenchLane.Stand> CONTROL = List.of(
+            new BenchLane.Stand(TowerFactory.Type.PULSE, new Point(4, 0), List.of()),
+            new BenchLane.Stand(TowerFactory.Type.SNIPER, new Point(5, 0), List.of()),
+            new BenchLane.Stand(TowerFactory.Type.SEEKER, BenchLane.SECOND, List.of()));
     private static final int GROUP = 12;
     private static final int GROUP_SPACING = 7;
     private static final List<Scenario> ALL = table();
@@ -102,7 +102,7 @@ final class BenchScenarios {
      * @param team    who stands beside the subject when {@code beside}, the two partners if empty
      */
     record Scenario(String name, String kind, Rank rank, int spacing, int count, boolean beside, String tests,
-                    Optional<Affix> affix, double speed, List<TowerBench.Stand> team) {
+                    Optional<Affix> affix, double speed, List<BenchLane.Stand> team) {
 
         private static final int STREAM = 8;
         private static final int STREAM_SPACING = 100;
@@ -149,13 +149,13 @@ final class BenchScenarios {
         }
 
         /** Fought beside {@code stands} instead of the two partners. */
-        Scenario besideTeam(List<TowerBench.Stand> stands) {
+        Scenario besideTeam(List<BenchLane.Stand> stands) {
             return new Scenario(this.name, this.kind, this.rank, this.spacing, this.count, this.beside, this.tests,
                     this.affix, this.speed, stands);
         }
 
         /** Who stands beside the subject here. */
-        List<TowerBench.Stand> partners() {
+        List<BenchLane.Stand> partners() {
             return this.team.isEmpty() ? PARTNERS : this.team;
         }
 

@@ -396,7 +396,7 @@ public final class PlayCheck {
         List<List<String>> rows = new ArrayList<>();
         bought.forEach((id, count) -> {
             TowerFactory.Type type = owner.get(id);
-            Optional<UpgradeNode> node = TowerBench.treeOf(type).nodes().stream()
+            Optional<UpgradeNode> node = BenchLane.treeOf(type).nodes().stream()
                     .filter(one -> one.id().equals(id)).findFirst();
             rows.add(List.of(type.displayName(), id, node.map(UpgradeNode::displayName).orElse(""),
                     node.map(one -> String.valueOf(one.tier())).orElse(""),

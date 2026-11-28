@@ -315,7 +315,7 @@ final class SearchingPlayer implements Player {
             if (!this.limits.types().contains(type)) {
                 continue;
             }
-            UpgradeTree tree = TREES.computeIfAbsent(type, TowerBench::treeOf);
+            UpgradeTree tree = TREES.computeIfAbsent(type, BenchLane::treeOf);
             bestCells(turn, type).stream().findFirst()
                     .ifPresent(cell -> options.addAll(builtWithANode(turn, type, tree, cell, credits)));
         }

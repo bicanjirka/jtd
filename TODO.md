@@ -214,7 +214,7 @@ text that describes them speak in cells, so every ability radius is divided by t
 0 still counts without tier I's free bonus in a round whose XP has opened tier I. Harmless while no tower sets a tier
 bonus; once one does, the Rounds tables read early cheap defences too low.
 
-- **Where:** `TowerRounds.best`, `TowerBench.buildsOf` (each build's `xp`).
+- **Where:** `TowerRounds.best`, `BenchBuilds.of` (each build's `xp`).
 - **Approach:** have the bench measure each stage's whole build at every higher tier's XP as well (one more row per
   stage and tier), and let `best` take the row at the round's open tier.
 

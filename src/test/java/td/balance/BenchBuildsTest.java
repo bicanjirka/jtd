@@ -1,0 +1,85 @@
+package td.balance;
+
+import org.junit.jupiter.api.Test;
+import td.fixtures.WorldFixtures;
+import td.tower.TowerFactory;
+import td.tower.upgrade.UpgradeNode;
+import td.tower.upgrade.UpgradeTree;
+
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** Which builds the bench reads off a tower's tree. */
+class BenchBuildsTest {
+
+    @Test
+    void everyNodeOfEveryTowerIsWeighedAloneInItsTierAndInTheWholeTree() {
+        for (TowerFactory.Type type : TowerFactory.Type.values()) {
+            List<BenchBuilds.Build> builds = BenchBuilds.of(type);
+
+            for (UpgradeNode node : TowerFactory.createTower(type, WorldFixtures.newWorld(), 0, 0).upgradeTree().nodes()) {
+                List<String> roles = BenchBuilds.STRATEGY_ONLY.contains(node.id()) ? List.of(BenchBuilds.LINE)
+                        : List.of(BenchBuilds.LINE, BenchBuilds.WITHOUT, BenchBuilds.WITHOUT_AT_TOP);
+                for (String role : roles) {
+                    assertThat(BenchBuilds.weighing(builds, role, node.id())).as(role + " " + node.id()).isNotEmpty();
+                }
+            }
+        }
+    }
+
+    @Test
+    void aBuildIsSetAgainstABuildOfTheSameTowerThatDiffersByTheNodeItWeighs() {
+        for (TowerFactory.Type type : TowerFactory.Type.values()) {
+            List<BenchBuilds.Build> builds = BenchBuilds.of(type);
+            Set<String> labels = builds.stream().map(BenchBuilds.Build::label).collect(Collectors.toSet());
+
+            for (BenchBuilds.Build build : builds) {
+                if (build.versus().isEmpty()) {
+                    continue;
+                }
+                BenchBuilds.Build against = builds.stream()
+                        .filter(other -> other.label().equals(build.versus())).findFirst().orElseThrow();
+                boolean owns = build.role().equals(BenchBuilds.LINE);
+                assertThat(labels).as(build.label()).contains(build.versus());
+                assertThat(build.owned().contains(build.node())).as(build.label()).isEqualTo(owns);
+                assertThat(against.owned().contains(build.node())).as(build.label()).isEqualTo(!owns);
+            }
+        }
+    }
+
+    @Test
+    void aBuildStandsAtTheXpOfItsTierAsDoesTheBuildItIsSetAgainst() {
+        for (TowerFactory.Type type : TowerFactory.Type.values()) {
+            List<BenchBuilds.Build> builds = BenchBuilds.of(type);
+            UpgradeTree tree = BenchLane.treeOf(type);
+
+            for (BenchBuilds.Build build : builds) {
+                if (build.versus().isEmpty() || build.role().equals(BenchBuilds.WITHOUT_AT_TOP)) {
+                    continue;
+                }
+                int tier = tree.node(build.node()).orElseThrow().tier();
+                BenchBuilds.Build against = builds.stream()
+                        .filter(other -> other.label().equals(build.versus())).findFirst().orElseThrow();
+                assertThat(build.xp()).as(build.label()).isEqualTo(tree.tiers().get(tier).xp());
+                assertThat(against.xp()).as(build.label()).isEqualTo(build.xp());
+            }
+        }
+    }
+
+    @Test
+    void everyNamedStrategyIsMeasuredAsABuildOwningEachOfItsNodes() {
+        for (TowerFactory.Type type : TowerFactory.Type.values()) {
+            List<BenchBuilds.Build> builds = BenchBuilds.of(type);
+
+            for (StrategyBuilds.Strategy strategy : StrategyBuilds.of(type)) {
+                BenchBuilds.Build build = builds.stream()
+                        .filter(each -> each.role().equals(BenchBuilds.STRATEGY) && each.label().endsWith(strategy.name()))
+                        .findFirst().orElseThrow();
+                assertThat(build.owned()).as(strategy.name()).containsAll(strategy.nodes());
+            }
+        }
+    }
+}

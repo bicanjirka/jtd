@@ -102,11 +102,11 @@ final class TowerSheet {
         }
 
         boolean isBare() {
-            return this.role.equals(TowerBench.BARE);
+            return this.role.equals(BenchBuilds.BARE);
         }
 
         boolean isFull() {
-            return this.role.equals(TowerBench.FULL);
+            return this.role.equals(BenchBuilds.FULL);
         }
 
         /** How far it is bought: the tier a full build ends with, and one below the first tier for the bare tower. */

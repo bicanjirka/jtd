@@ -91,7 +91,7 @@ public final class TowerReport {
     private static Map<String, List<Cluster>> clustersOf(TowerSheet sheet) {
         Map<String, List<Cluster>> clusters = new LinkedHashMap<>();
         for (String tower : sheet.towers()) {
-            UpgradeTree tree = TowerBench.treeOf(TowerFactory.Type.valueOf(tower));
+            UpgradeTree tree = BenchLane.treeOf(TowerFactory.Type.valueOf(tower));
             List<Cluster> found = new ArrayList<>();
             tree.fork().ifPresent(fork -> found.add(new Cluster(fork.name(), fork.memberIds(), true)));
             tree.clusters().forEach(cluster -> found.add(new Cluster(cluster.name(), cluster.memberIds(), false)));

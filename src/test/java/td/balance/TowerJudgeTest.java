@@ -28,9 +28,9 @@ class TowerJudgeTest {
 
     @Test
     void aTowerNearItsBareWorthKeepsItsPriceAndOneFarFromItIsPricedAtItsWorth() {
-        TowerJudge judge = judge(List.of(build("NEAR", TowerBench.BARE, TowerBench.BARE, 10, 3),
-                build("CHEAP", TowerBench.BARE, TowerBench.BARE, 10, 2),
-                build("DEAR", TowerBench.BARE, TowerBench.BARE, 10, 4)));
+        TowerJudge judge = judge(List.of(build("NEAR", BenchBuilds.BARE, BenchBuilds.BARE, 10, 3),
+                build("CHEAP", BenchBuilds.BARE, BenchBuilds.BARE, 10, 2),
+                build("DEAR", BenchBuilds.BARE, BenchBuilds.BARE, 10, 4)));
 
         TowerJudge.TowerPrice near = judge.price("NEAR");
         TowerJudge.TowerPrice cheap = judge.price("CHEAP");
@@ -46,8 +46,8 @@ class TowerJudgeTest {
 
     @Test
     void aTowerWithinTheBandOfItsBareWorthKeepsItsPriceThoughItsWorthRoundsToAnother() {
-        TowerJudge judge = judge(List.of(build("NEAR", TowerBench.BARE, TowerBench.BARE, 12, 2.8),
-                build("OTHER", TowerBench.BARE, TowerBench.BARE, 10, 3)));
+        TowerJudge judge = judge(List.of(build("NEAR", BenchBuilds.BARE, BenchBuilds.BARE, 12, 2.8),
+                build("OTHER", BenchBuilds.BARE, BenchBuilds.BARE, 10, 3)));
 
         TowerJudge.TowerPrice near = judge.price("NEAR");
 
@@ -58,8 +58,8 @@ class TowerJudgeTest {
 
     @Test
     void aSupportTowerKeepsItsPriceAndIsNeitherJudgedNorPartOfTheGoingRate() {
-        TowerJudge judge = judge(List.of(build(SUPPORT, TowerBench.BARE, TowerBench.BARE, 10, 30),
-                build("T", TowerBench.BARE, TowerBench.BARE, 10, 2)));
+        TowerJudge judge = judge(List.of(build(SUPPORT, BenchBuilds.BARE, BenchBuilds.BARE, 10, 30),
+                build("T", BenchBuilds.BARE, BenchBuilds.BARE, 10, 2)));
 
         TowerJudge.TowerPrice support = judge.price(SUPPORT);
         TowerJudge.TowerPrice alone = judge.price("T");
@@ -71,8 +71,8 @@ class TowerJudgeTest {
 
     @Test
     void aTowersOnlyStrategyHasNoSiblingToBeJudgedAgainst() {
-        TowerJudge judge = judge(List.of(build("T", TowerBench.BARE, TowerBench.BARE, 10, 4),
-                build("T", "strategy:alone", TowerBench.STRATEGY, 40, 12)));
+        TowerJudge judge = judge(List.of(build("T", BenchBuilds.BARE, BenchBuilds.BARE, 10, 4),
+                build("T", "strategy:alone", BenchBuilds.STRATEGY, 40, 12)));
 
         List<TowerJudge.StrategyStanding> standings = judge.strategies();
 
@@ -81,9 +81,9 @@ class TowerJudgeTest {
 
     @Test
     void aStrategyHoldingTheMostForACreditAloneLeadsAndOnePayingFarLessThanItIsWeak() {
-        TowerJudge judge = judge(List.of(build("T", TowerBench.BARE, TowerBench.BARE, 10, 4),
-                holdingAlone(build("T", "strategy:lead", TowerBench.STRATEGY, 10, 4), 8),
-                holdingAlone(build("T", "strategy:dear", TowerBench.STRATEGY, 20, 4), 2)));
+        TowerJudge judge = judge(List.of(build("T", BenchBuilds.BARE, BenchBuilds.BARE, 10, 4),
+                holdingAlone(build("T", "strategy:lead", BenchBuilds.STRATEGY, 10, 4), 8),
+                holdingAlone(build("T", "strategy:dear", BenchBuilds.STRATEGY, 20, 4), 2)));
 
         List<TowerJudge.StrategyStanding> standings = judge.strategies();
 

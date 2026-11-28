@@ -45,7 +45,7 @@ class TowerSheetTest {
 
     @Test
     void aBuildsPowerIsWhatItAddsToWhatThePartnersHoldWithoutIt() {
-        TowerSheet sheet = sheet(List.of(build("T", TowerBench.BARE, TowerBench.BARE, 10, 4)));
+        TowerSheet sheet = sheet(List.of(build("T", BenchBuilds.BARE, BenchBuilds.BARE, 10, 4)));
 
         double power = sheet.power(sheet.bare("T"));
 
@@ -54,7 +54,7 @@ class TowerSheetTest {
 
     @Test
     void aTeamThatHoldsLessThanThePartnersAloneAddsNothing() {
-        TowerSheet sheet = sheet(List.of(build("T", TowerBench.BARE, TowerBench.BARE, 10, -3)));
+        TowerSheet sheet = sheet(List.of(build("T", BenchBuilds.BARE, BenchBuilds.BARE, 10, -3)));
 
         double power = sheet.power(sheet.bare("T"));
 
@@ -63,9 +63,9 @@ class TowerSheetTest {
 
     @Test
     void aBuildIsWorthTheCreditsItsPowerCostsAsBareTowers() {
-        TowerSheet sheet = sheet(List.of(build("T", TowerBench.BARE, TowerBench.BARE, 10, 2),
-                build("U", TowerBench.BARE, TowerBench.BARE, 20, 8),
-                build("U", "full:0", TowerBench.FULL, 50, 12, "u.a")));
+        TowerSheet sheet = sheet(List.of(build("T", BenchBuilds.BARE, BenchBuilds.BARE, 10, 2),
+                build("U", BenchBuilds.BARE, BenchBuilds.BARE, 20, 8),
+                build("U", "full:0", BenchBuilds.FULL, 50, 12, "u.a")));
 
         double worth = sheet.worth(sheet.build("U", "full:0").orElseThrow());
 
@@ -76,9 +76,9 @@ class TowerSheetTest {
 
     @Test
     void aFullBuildsLabelNamesTheSideOfTheForkTheTierAndTheClusterMemberItTook() {
-        TowerSheet sheet = sheet(List.of(build("T", TowerBench.BARE, TowerBench.BARE, 10, 2),
-                build("T", "full:1", TowerBench.FULL, 30, 4, "t.a"),
-                build("T", "full:t.side:2:t.member", TowerBench.FULL, 60, 8, "t.a", "t.side", "t.member")));
+        TowerSheet sheet = sheet(List.of(build("T", BenchBuilds.BARE, BenchBuilds.BARE, 10, 2),
+                build("T", "full:1", BenchBuilds.FULL, 30, 4, "t.a"),
+                build("T", "full:t.side:2:t.member", BenchBuilds.FULL, 60, 8, "t.a", "t.side", "t.member")));
 
         TowerSheet.Held plain = sheet.build("T", "full:1").orElseThrow();
         TowerSheet.Held forked = sheet.build("T", "full:t.side:2:t.member").orElseThrow();
