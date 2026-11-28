@@ -76,8 +76,6 @@ final class EffectSentences {
                             + " of its base, whatever raises it, and it comes back over its last "
                             + seconds(ActiveEffects.SLOW_FADE_TICKS));
             case UNRAVELED -> stacked(kind, EnemyStat.MAGIC_RESIST).plus(counted(kind));
-            case BRITTLE -> changes(TermNumbers.signedPercent(perStack(kind, EnemyStat.PHYSICAL_DAMAGE_TAKEN)),
-                    EnemyStat.PHYSICAL_DAMAGE_TAKEN);
             case TOLL -> TermText.of("time spent in an Obelisk's field, a stack a second; each stack: ")
                     .plus(changes(TermNumbers.signedPercent(perStack(kind, EnemyStat.PHYSICAL_DAMAGE_TAKEN)),
                             EnemyStat.PHYSICAL_DAMAGE_TAKEN, EnemyStat.MAGIC_DAMAGE_TAKEN))

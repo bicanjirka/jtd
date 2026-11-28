@@ -446,7 +446,6 @@ public final class Java2DFrameRenderer {
             case STATUS_MARKER_SILENCED -> new Color(170, 120, 255);
             case STATUS_MARKER_ANCHORED -> new Color(150, 150, 170);
             case STATUS_MARKER_UNRAVELED -> new Color(220, 120, 255);
-            case STATUS_MARKER_BRITTLE -> new Color(200, 240, 255);
             case STATUS_MARKER_TOLL -> new Color(255, 170, 70);
             case STATUS_MARKER_DRAGGED -> new Color(110, 120, 200);
             case STATUS_MARKER_DEAD_ZONE -> new Color(130, 130, 130);

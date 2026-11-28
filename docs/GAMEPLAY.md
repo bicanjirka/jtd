@@ -180,7 +180,6 @@ that sets it up for another tower, or a buff. Selecting an enemy shows each effe
 | Silence | Control | Debuff | Its abilities don't fire; abilities on death and auras still do. |
 | Anchor | Control | Debuff | Holds Move speed to at most 75% of its base, whatever raises it, and it comes back over its last 0.5 s. |
 | Unravel | Weakness | Debuff | Each stack: Magic resist -5, up to 20 stacks; what adds stacks holds them 5 s, and what builds them over time holds them while it lasts; after that it loses a stack every 1 s. |
-| Brittle | Weakness | Debuff | Physical damage taken +30%. |
 | Toll | Weakness | Debuff | Time spent in an Obelisk's field, a stack a second; each stack: Physical damage taken and Magic damage taken +4%, up to 10 stacks; what adds stacks holds them 5 s, and what builds them over time holds them while it lasts; after that it loses a stack every 1 s. |
 | Drag | Control | Debuff | Slows by as much as the field gives, deeper with every stack of Toll; only the strongest slow counts, and speed comes back over its last 0.5 s. |
 | Wither | Weakness | Debuff | While it lasts its Regeneration can't rise above 0, so a Heal restores nothing. |

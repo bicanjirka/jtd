@@ -993,15 +993,6 @@ class ActiveEffectsTest {
     }
 
     @Test
-    void brittleCountsWithoutAFreeze() {
-        ActiveEffects effects = new ActiveEffects();
-
-        effects.apply(Effect.brittle(20, DamageSink.none()));
-
-        assertThat(resolved(effects, EnemyStat.PHYSICAL_DAMAGE_TAKEN)).isGreaterThan(EnemyStat.PHYSICAL_DAMAGE_TAKEN.defaultBase());
-    }
-
-    @Test
     void aDeadZoneTakesSpiritToItsLowestAndLeavesHealsAndShieldsOn() {
         ActiveEffects effects = new ActiveEffects();
         effects.apply(Effect.shield(0.3f, 100, DamageSink.none()));

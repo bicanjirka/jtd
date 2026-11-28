@@ -191,7 +191,6 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             case SILENCED -> Palette.STATUS_MARKER_SILENCED;
             case ANCHORED -> Palette.STATUS_MARKER_ANCHORED;
             case UNRAVELED -> Palette.STATUS_MARKER_UNRAVELED;
-            case BRITTLE -> Palette.STATUS_MARKER_BRITTLE;
             case TOLL -> Palette.STATUS_MARKER_TOLL;
             case DRAGGED -> Palette.STATUS_MARKER_DRAGGED;
             case DEAD_ZONE -> Palette.STATUS_MARKER_DEAD_ZONE;
@@ -639,7 +638,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     /** The dot an effect with no picture of its own earns, if it earns one; every kind is decided here. */
     static Optional<EnemyDotLook> dotFor(EffectKind kind) {
         return switch (kind) {
-            case VULNERABLE, SUNDERED, BRITTLE, CRACKED, SINGED, TARRED,
+            case VULNERABLE, SUNDERED, CRACKED, SINGED, TARRED,
                  UNRAVELED, IRRADIATED, WITHERED -> Optional.of(EnemyDotLook.DEBUFF);
             case MARKED, PRIORITY, CHARGED -> Optional.of(EnemyDotLook.SPOTTED);
             case SPRINTING, HASTENED, SPELLPROOF, UNYIELDING, RESOLVE -> Optional.of(EnemyDotLook.BUFF);

@@ -228,11 +228,6 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
         return counting(EffectKind.UNRAVELED, stacks);
     }
 
-    /** Extra physical damage taken while it lasts. */
-    public static Effect brittle(int durationTicks, DamageSink sink) {
-        return timed(EffectKind.BRITTLE, durationTicks, sink);
-    }
-
     /** {@code stacks} more Toll. */
     public static Effect toll(int stacks) {
         return counting(EffectKind.TOLL, stacks);

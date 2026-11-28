@@ -66,8 +66,6 @@ public enum EffectKind implements Term {
     /** Each stack lowers magic resist by five. */
     UNRAVELED("Unravel", EffectRule.of(EffectCategory.DEBUFF).countingUpTo(20)
             .perStack(EnemyStat.MAGIC_RESIST, -5f)),
-    /** Takes extra physical damage. */
-    BRITTLE("Brittle", EffectRule.of(EffectCategory.DEBUFF).perStack(EnemyStat.PHYSICAL_DAMAGE_TAKEN, 0.3f)),
     /**
      * Time spent in a field, held by the fields it stands in and lost a stack at a time outside every one; each stack
      * is Frailty, more damage taken from every source.

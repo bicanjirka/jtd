@@ -121,7 +121,6 @@ public final class DevEffects {
             case SILENCED -> timed(Effect::silenced);
             case WITHERED -> timed(Effect::withered);
             case ANCHORED -> timed(Effect::anchored);
-            case BRITTLE -> timed(Effect::brittle);
             case CRACKED -> stacking(kind, Effect::cracked);
             case SINGED -> timed(Effect::singed);
             case TARRED -> one(List.of(SECONDS, SLOW), in -> Effect.tarred(in.value(1) / 100f, in.ticks(0), in.sink()));
