@@ -257,6 +257,24 @@ class PulseTowerTest {
     }
 
     @Test
+    void aTurnOfTheShadowStartsAtTheSameHeadingThoughTheLastWaveEndedMidTurn() {
+        PulseTower tower = this.pulseWith("Sundial");
+        this.spawn(FakeEnemyMob.at(tower.getX() + cells(2.5f), tower.getY()));
+        tower.doTick(1);
+        double first = tower.shadowRadians(0);
+        run(2, SECOND / 3, List.of(tower));
+        boolean cutMidTurn = tower.isCastingShadow();
+
+        tower.endWave();
+        tower.readyForWave();
+        tower.doTick(SECOND);
+
+        assertThat(cutMidTurn).isTrue();
+        assertThat(tower.isCastingShadow()).isTrue();
+        assertThat(tower.shadowRadians(0)).isCloseTo(first, within(1e-9));
+    }
+
+    @Test
     void umbraDoublesTheShadowsHitOnAnEnemyInTheField() {
         PulseTower tower = this.pulseWith("Sundial", "Umbra");
         FakeEnemyMob inside = FakeEnemyMob.at(tower.getX() + cells(0.5f), tower.getY());

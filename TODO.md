@@ -264,16 +264,6 @@ radius is in or out depending on which tower asks.
 - **Approach:** centre the query on a `Vec2` and drop the `int` factories. Who stands at an edge changes, so it is a
   behaviour change in its own commit: run the tests and the harness, and expect seeded balance runs to move a little.
 
-### The Sundial's shadow keeps its heading from one wave to the next
-
-`PulseTower.shadow` is never reset: each turn starts where the last one stopped, the first of a wave included, and a
-save doesn't keep it, so a loaded game's first turn starts at heading 0 where a played-on one doesn't. Which enemy
-the first sweep reaches first depends on it.
-
-- **Where:** `PulseTower` (`shadow`, `endFight`, `takeRestPose`).
-- **Approach:** put the shadow at one heading as a wave starts (`takeRestPose`, at `restHeading()` like a turret),
-  with a test that two waves' first turns start alike.
-
 ### A cache kept until what it was worked out for changes is written six ways
 
 Each keeps the last answer with the key it was worked out for and works it out again when the key moves: by identity

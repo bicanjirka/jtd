@@ -72,6 +72,11 @@ public final class PulseTower extends AbstractTower {
     private static final int KNELL_EVERY_TICKS = Math.round(TickRate.TICKS_PER_SECOND);
     /** The shadow's rhythm is paid on a clock of periods this long, so attack speed quickens it. */
     private static final int SHADOW_PERIOD_TICKS = Math.round(TickRate.TICKS_PER_SECOND);
+    /**
+     * Every turn starts where the board's light, falling from the top left, casts a shadow, so no turn depends on the
+     * one before it and a loaded game turns as a played-on one does.
+     */
+    private static final double SHADOW_START_RADIANS = Math.PI / 4;
     private static final float HUM_POINTS = 5f;
 
     private static final UpgradeNode WIDE_FIELD = UpgradeNode.of(RangeNodes.RANGE_ID, "Wide Field", 30)
@@ -248,7 +253,7 @@ public final class PulseTower extends AbstractTower {
         if (this.shadowLeft == 0 && this.shadowClock.isReady() && !within.isEmpty()) {
             this.shadowClock.spend((double) sundial.periodTicks() / SHADOW_PERIOD_TICKS);
             this.shadow = SonarSweep.perRevolution((double) sundial.turnTicks() / TickRate.TICKS_PER_SECOND,
-                    TickRate.TICKS_PER_SECOND).startingAt(this.shadow.radiansAt(1.0));
+                    TickRate.TICKS_PER_SECOND).startingAt(SHADOW_START_RADIANS);
             this.shadowLeft = sundial.turnTicks();
         }
         this.shadowClock.advance(this.attackRate());
