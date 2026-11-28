@@ -67,7 +67,7 @@ State: `-` not started, `running`, `integrated`, `partial` (see notes).
 | 09 | enemy 1-2 | O | - | | | |
 | 10 | engine 3-4 | O | running (base `d1b3c985`) | | | told to repair the vacuous restart test first |
 | 11 | balance 3-4 | O | - | | | |
-| 12 | content 3-4 | O | running (base `5c210d58`) | | | |
+| 12 | content 3-4 | O | integrated | worktree-agent-adff90672443b3261 | `d6cb449a`, `8eba1dd9` | Phase 3 took the other branch: every mob takes the whole `GameWorld`, so no ban; one line in `td/wave/CLAUDE.md`. Phase 4: `LevelDefinition.unsmoothed`/`singlePath` deleted (test-only callers), `Wave` grows by `withPath`. One test deleted with its factory. Verify: only the load-flaky test below failed |
 | 13 | foundations 3, 4.1 | O | running (base `5c210d58`) | | | |
 | 14 | tower 3 | O | - | | | |
 | 15 | enemy 3-4 | O | - | | | |
@@ -92,6 +92,9 @@ State: `-` not started, `running`, `integrated`, `partial` (see notes).
 
 ## Open hand-offs
 
+- From 12, to content phase 5 (package 32): `td/level/CLAUDE.md` "Defaults are `LevelDefinition`'s constants" is false
+  (literals inside `of()`).
+
 - From 04, to the tower module (package 08): callers of `TurretAim.angleTo`/`normalizeRadians` (`AbstractTower`,
   `SonarSweep`) use `td.path.Bearing.between`/`normalized`; delete the two delegating statics.
 - From 04, to engine phase 6 (package 18): `GameEngine.markUnbuildableCells` local `HashSet<Point>` → `LinkedHashSet`.
@@ -113,6 +116,12 @@ State: `-` not started, `running`, `integrated`, `partial` (see notes).
   another game). Left as is.
 
 ## Decisions
+
+- **`RandomPlayInvariantTest.randomPlayKeepsTheRules[1]` is load-flaky, not broken.** It has a 5 s limit and took
+  4.9 s at the starting commit under delegate load (3.8-9.5 s across runs, same spread on `main`). Measured side by
+  side in a worktree of `62e19d5b` kept at `C:/Users/juras/dev/jtd-quality-baseline/wt-base` (remove it at
+  close-out: `git worktree remove`). A verify that fails only there while delegates run counts as green and is
+  confirmed at the next quiet moment. For the final report: the test sits at its limit.
 
 - **H checks while delegates run.** A delegate is always running, so the harness is run right after each
   integration and judged on allocation (stable) and budget; a time over budget or a fifth worse is rerun, and the
