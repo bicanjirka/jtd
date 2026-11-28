@@ -49,8 +49,6 @@
   directly (`Effect.scorched`, `Effect.sickened`).
 - Every timer counts down one tick per tick; nothing about the enemy paces it. Only tenacity and
   the freeze meter change how long an effect lasts, and only as it is applied.
-- `MARKED` is spent by a hit, never by periodic damage: the mob calls `consume(MARKED)`, and only
-  when its resilience is below 100.
 - A field effect (`SILENCED`, `ANCHORED`, `DRAGGED`, `DEAD_ZONE`) is an ordinary timed effect the tower that holds
   the field refreshes every tick, so it ends a while after the enemy leaves; of two fields the stronger holds.
   `TOLL` is a count held instead (`hold`): each tick a field holds it, it builds at that field's pace up to that field's

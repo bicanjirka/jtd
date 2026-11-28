@@ -35,8 +35,6 @@ final class EffectPictograms {
             Map.entry("effect.sundered", "F M10.6 2.9L3.8 5.6V11C3.8 15.6 6.6 19.3 10.6 21L9.2 15.4L11.2 11.4L9.6 7.3Z ; F M13.4 3.6L20.2 6.3V11.7C20.2 16.3 17.4 20 13.4 21.7L12.4 15.9L14.4 11.9L12.8 7.8Z"),
             // Expose
             Map.entry("effect.exposed", "S O10.4 13.6 7.2 ; K M17 0L19.2 4.8L24 7L19.2 9.2L17 14L14.8 9.2L10 7L14.8 4.8Z ; F M17 1.6L18.5 5.5L22.4 7L18.5 8.5L17 12.4L15.5 8.5L11.6 7L15.5 5.5Z"),
-            // Mark
-            Map.entry("effect.marked", "E M12 21.8C12 21.8 4.6 14.4 4.6 9.2A7.4 7.4 0 0 1 19.4 9.2C19.4 14.4 12 21.8 12 21.8Z O12 9.2 2.7"),
             // Priority
             Map.entry("effect.priority", "S O12 12 6.8 ; S M12 2.2V6.6 M12 17.4V21.8 M2.2 12H6.6 M17.4 12H21.8 ; F O12 12 2"),
             // Daze

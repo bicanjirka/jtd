@@ -56,12 +56,12 @@ class HitConditionTest {
 
     @Test
     void anEffectConditionHoldsWhenTheTargetCarriesAnyOfItsKinds() {
-        HitCondition marked = new HitCondition.TargetHasAnyOf(Set.of(EffectKind.MARKED, EffectKind.EXPOSED));
+        HitCondition spotted = new HitCondition.TargetHasAnyOf(Set.of(EffectKind.PRIORITY, EffectKind.EXPOSED));
         FakeEnemyMob exposed = FakeEnemyMob.at(0, 0);
         exposed.applyEffect(Effect.exposed(100, DamageSink.none()));
 
-        assertThat(marked.holds(hitOn(exposed))).isTrue();
-        assertThat(marked.holds(anyHit())).isFalse();
+        assertThat(spotted.holds(hitOn(exposed))).isTrue();
+        assertThat(spotted.holds(anyHit())).isFalse();
     }
 
     @Test

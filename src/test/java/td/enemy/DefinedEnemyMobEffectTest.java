@@ -188,20 +188,6 @@ class DefinedEnemyMobEffectTest {
     }
 
     @Test
-    void aHitOnAMarkedEnemyIsAGuaranteedCritAndSpendsTheMark() {
-        GameWorld context = WorldFixtures.newWorld(() -> 0.99);
-        EnemyMob enemy = EnemyFixtures.plainMob(context, 100000, 3);
-        enemy.applyEffect(Effect.marked(100, DamageSink.none()));
-
-        Damage first = enemy.doDamage(Damage.physical(1000), AttackProfile.none());
-        Damage second = enemy.doDamage(Damage.physical(1000), AttackProfile.none());
-
-        assertThat(first.critical()).isTrue();
-        assertThat(second.critical()).isFalse();
-        assertThat(enemy.activeEffectKinds()).doesNotContain(EffectKind.MARKED);
-    }
-
-    @Test
     void anotherAttackersHitDischargesAChargeForThirtyPercentThroughTheChargersSink() {
         GameWorld context = WorldFixtures.newWorld(() -> 0.99);
         EnemyMob enemy = EnemyFixtures.plainMob(context, 100000, 3);
@@ -228,33 +214,6 @@ class DefinedEnemyMobEffectTest {
         Damage crit = enemy.doDamage(Damage.physical(1000), AttackProfile.critChance(1f));
 
         assertThat(paid).containsExactly(Damage.magic(Math.round(crit.amount() * 0.6f)));
-    }
-
-    @Test
-    void periodicDamageNeitherCritsNorSpendsAMark() {
-        GameWorld context = WorldFixtures.newWorld(() -> 0.0);
-        EnemyMob enemy = EnemyFixtures.plainMob(context, 100000, 3);
-        enemy.applyEffect(Effect.marked(100, DamageSink.none()));
-
-        Damage landed = enemy.doDamage(Damage.physical(1000), AttackProfile.critChance(1f).asPeriodic());
-
-        assertThat(landed.critical()).isFalse();
-        assertThat(enemy.activeEffectKinds()).contains(EffectKind.MARKED);
-    }
-
-    @Test
-    void aMarkWaitsOnACritImmuneEnemyUntilItsResilienceDrops() {
-        GameWorld context = WorldFixtures.newWorld(() -> 0.99);
-        EnemyMob critImmune = EnemyFixtures.liveMob(context, EnemyFixtures.simpleDefinition("critImmune").withResilience(100f));
-        critImmune.applyEffect(Effect.marked(100, DamageSink.none()));
-
-        Damage blocked = critImmune.doDamage(Damage.physical(1000), AttackProfile.none());
-        critImmune.applyEffect(Effect.scorched(1));
-        Damage opened = critImmune.doDamage(Damage.physical(1000), AttackProfile.none());
-
-        assertThat(blocked.critical()).isFalse();
-        assertThat(opened.critical()).isTrue();
-        assertThat(critImmune.activeEffectKinds()).doesNotContain(EffectKind.MARKED);
     }
 
     @Test

@@ -84,11 +84,8 @@ public sealed interface MobEvent {
         GAINED, REFRESHED, STACKS, TOPPED_UP, WEAKENED, ENDED, UNCHANGED
     }
 
-    /**
-     * @param source   the effect a periodic hit came from, when one was named
-     * @param markSpent whether the hit spent a mark, which made it a guaranteed crit
-     */
-    record HitCause(String from, Optional<EffectKind> source, boolean markSpent) {
+    /** @param source the effect a periodic hit came from, when one was named */
+    record HitCause(String from, Optional<EffectKind> source) {
     }
 
     /** What happened after the formula: the shield, the cap at health, and health either side. */

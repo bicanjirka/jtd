@@ -271,11 +271,6 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
         return shares(EffectKind.EXPOSED, 1, durationTicks, sink);
     }
 
-    /** The next hit lands as a guaranteed crit and ends the mark; it ends by itself after {@code durationTicks}. */
-    public static Effect marked(int durationTicks, DamageSink sink) {
-        return timed(EffectKind.MARKED, durationTicks, sink);
-    }
-
     /** Extra damage from every tower, and the preferred target of towers that pick one. */
     public static Effect priority(int durationTicks, DamageSink sink) {
         return timed(EffectKind.PRIORITY, durationTicks, sink);

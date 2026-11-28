@@ -42,8 +42,6 @@ public enum EffectKind implements Term {
     /** Each stack, one per source, takes agility and resilience: it dodges less, and crits come more often and hit harder. */
     EXPOSED("Expose", EffectRule.of(EffectCategory.SPOTTED).inSharesUpTo(3)
             .perStack(EnemyStat.AGILITY, -25f).perStack(EnemyStat.RESILIENCE, -25f)),
-    /** The next hit lands as a guaranteed crit and spends the mark. */
-    MARKED("Mark", EffectRule.of(EffectCategory.SPOTTED)),
     /** Takes extra damage from every tower, and single-target towers aim at it. */
     PRIORITY("Priority", EffectRule.of(EffectCategory.SPOTTED)
             .perStack(EnemyStat.PHYSICAL_DAMAGE_TAKEN, 0.15f).perStack(EnemyStat.MAGIC_DAMAGE_TAKEN, 0.15f)),

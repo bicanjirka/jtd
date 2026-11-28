@@ -126,7 +126,6 @@ public final class DevEffects {
             case TARRED -> one(List.of(SECONDS, SLOW), in -> Effect.tarred(in.value(1) / 100f, in.ticks(0), in.sink()));
             case DEAD_ZONE -> timed(Effect::deadZone);
             case EXPOSED -> timed(Effect::exposed);
-            case MARKED -> timed(Effect::marked);
             case PRIORITY -> timed(Effect::priority);
             case CHARGED -> one(List.of(SECONDS), in -> Effect.charged(in.ticks(0), in.origin(), in.sink()));
             case VULNERABLE -> stacking(kind, Effect::vulnerable);

@@ -1098,10 +1098,10 @@ class ActiveEffectsTest {
     @Test
     void consumingAnEffectEndsItOnceAndTellsWhetherThereWasOne() {
         ActiveEffects effects = new ActiveEffects();
-        effects.apply(Effect.marked(100, DamageSink.none()));
+        effects.apply(Effect.priority(100, DamageSink.none()));
 
-        assertThat(effects.consume(EffectKind.MARKED)).isTrue();
-        assertThat(effects.consume(EffectKind.MARKED)).isFalse();
+        assertThat(effects.consume(EffectKind.PRIORITY)).isTrue();
+        assertThat(effects.consume(EffectKind.PRIORITY)).isFalse();
     }
 
     @Test

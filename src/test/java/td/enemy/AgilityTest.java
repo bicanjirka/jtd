@@ -94,17 +94,4 @@ class AgilityTest {
         assertThat(frozen.takeHit(Damage.physical(1000), AIMED).dodged()).isFalse();
         assertThat(dazed.takeHit(Damage.physical(1000), AIMED).dodged()).isFalse();
     }
-
-    @Test
-    void aMarkedEnemyCannotDodgeTheHitThatSpendsTheMark() {
-        DefinedEnemyMob enemy = nimble();
-        enemy.applyEffect(Effect.marked(100, DamageSink.none()));
-
-        HitResult marked = enemy.takeHit(Damage.physical(1000), AIMED);
-        HitResult next = enemy.takeHit(Damage.physical(1000), AIMED);
-
-        assertThat(marked.dodged()).isFalse();
-        assertThat(marked.critical()).isTrue();
-        assertThat(next.dodged()).isTrue();
-    }
 }

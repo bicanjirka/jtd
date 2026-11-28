@@ -51,10 +51,10 @@ class MobEventTextTest {
                 .then(HitStep.flatReduction(200f, 100f, 861.54f))
                 .then(HitStep.damageTaken(1f, 861.54f))
                 .resolvedTo(new Damage(862, DamageType.PHYSICAL, true));
-        MobEvent.Hit hit = new MobEvent.Hit(new MobEvent.HitCause("Sniper@7,4", Optional.empty(), true), steps,
+        MobEvent.Hit hit = new MobEvent.Hit(new MobEvent.HitCause("Sniper@7,4", Optional.empty()), steps,
                 new MobEvent.HitOutcome(250, Damage.physical(862), 40_000, 39_138));
 
-        assertThat(line(hit)).isEqualTo(PREFIX + "HIT from=Sniper@7,4 physical in=10 mark=spent crit=x1.50->15"
+        assertThat(line(hit)).isEqualTo(PREFIX + "HIT from=Sniper@7,4 physical in=10 crit=x1.50->15"
                 + " shield=-2.5->12.5 armor=40(pen->30)->9.62 plating=2(pen->1)->8.62 taken=x1.00->8.62 resolved=8.62"
                 + " landed=8.62 hp=400->391.38/500");
     }
@@ -67,7 +67,7 @@ class MobEventTextTest {
                 .then(HitStep.damageTaken(1f, 100f))
                 .then(HitStep.periodicTaken(1.5f, 150f))
                 .resolvedTo(Damage.magic(150));
-        MobEvent.Hit hit = new MobEvent.Hit(new MobEvent.HitCause("Cinder@3,4", Optional.of(EffectKind.BURN), false), steps,
+        MobEvent.Hit hit = new MobEvent.Hit(new MobEvent.HitCause("Cinder@3,4", Optional.of(EffectKind.BURN)), steps,
                 new MobEvent.HitOutcome(0, Damage.magic(150), 40_000, 39_850));
 
         assertThat(line(hit)).isEqualTo(PREFIX + "PERIODIC from=Cinder@3,4 effect=" + EffectKind.BURN.title()

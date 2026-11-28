@@ -132,7 +132,6 @@ public enum Palette {
     STATUS_MARKER_SICKENED,
     STATUS_MARKER_SUNDERED,
     STATUS_MARKER_EXPOSED,
-    STATUS_MARKER_MARKED,
     STATUS_MARKER_PRIORITY,
     /** Stands in for every effect past the visible marker cap. */
     /** Ice over a frozen enemy, whiter than the slow and freeze markers. */

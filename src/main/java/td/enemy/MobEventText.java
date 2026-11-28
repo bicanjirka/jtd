@@ -87,9 +87,6 @@ public final class MobEventText {
         text.append(" from=").append(hit.cause().from());
         hit.cause().source().ifPresent(source -> text.append(" effect=").append(source.title()));
         text.append(' ').append(arrived(steps.arrived()));
-        if (hit.cause().markSpent()) {
-            text.append(" mark=spent");
-        }
         if (steps.arrived().critical()) {
             text.append(" crit=arrived");
         }

@@ -796,21 +796,17 @@ public final class DefinedEnemyMob implements EnemyMob {
      */
     @Override
     public HitResult takeHit(Damage damage, AttackProfile attacker) {
-        AttackProfile attack = attacker;
-        if (this.validTarget()) {
-            attack = this.spendMark(attacker);
-            if (HitResolution.dodges(attack, this.stats, this.gameWorld.random())) {
-                this.dodges++;
-                this.moments.markPending(Moment.DODGE);
-                if (this.observer.isOn()) {
-                    this.observer.report(new MobEvent.Dodged(this.nameOf(attack.origin()), damage));
-                }
-                return HitResult.dodge();
+        if (this.validTarget() && HitResolution.dodges(attacker, this.stats, this.gameWorld.random())) {
+            this.dodges++;
+            this.moments.markPending(Moment.DODGE);
+            if (this.observer.isOn()) {
+                this.observer.report(new MobEvent.Dodged(this.nameOf(attacker.origin()), damage));
             }
+            return HitResult.dodge();
         }
         this.ticksSinceLastHit = 0;
-        HitResult result = this.land(damage, attack, attack != attacker);
-        this.discharge(attack, result.landed());
+        HitResult result = this.land(damage, attacker);
+        this.discharge(attacker, result.landed());
         // Health-dependent traits re-derive from the new health.
         this.stats.invalidate();
         return result;
@@ -820,7 +816,7 @@ public final class DefinedEnemyMob implements EnemyMob {
      * The crit first, then the shields, each worth what spirit makes it, then armor and the rest of the hit formula on
      * what got past them, then the cap at health. Damage over time goes past the shields.
      */
-    private HitResult land(Damage damage, AttackProfile attacker, boolean markSpent) {
+    private HitResult land(Damage damage, AttackProfile attacker) {
         if (this.isDead()) {
             return HitResult.none();
         }
@@ -843,7 +839,7 @@ public final class DefinedEnemyMob implements EnemyMob {
             Damage landed = this.health.lose(mitigated);
             result = new HitResult(landed, absorbed).withOverkill(mitigated.amount() - landed.amount());
             if (this.observer.isOn()) {
-                this.reportHit(damage, attacker, markSpent, raw,
+                this.reportHit(damage, attacker, raw,
                         new MobEvent.HitOutcome(absorbed, landed, healthBefore, this.health.current()));
             }
             this.gameWorld.damageTally().record(Damage.of(mitigated.type(), result.credited()));
@@ -864,12 +860,12 @@ public final class DefinedEnemyMob implements EnemyMob {
     }
 
     /** Called before the hit invalidates the stats, so its steps read what it was resolved against. */
-    private void reportHit(Damage arrived, AttackProfile attacker, boolean markSpent, Damage raw,
+    private void reportHit(Damage arrived, AttackProfile attacker, Damage raw,
                            MobEvent.HitOutcome outcome) {
         boolean rolledCrit = raw.critical() && !arrived.critical();
         Optional<EffectKind> source = attacker.delivery() == Delivery.PERIODIC ? this.observer.periodicSource()
                 : Optional.empty();
-        this.observer.report(new MobEvent.Hit(new MobEvent.HitCause(this.nameOf(attacker.origin()), source, markSpent),
+        this.observer.report(new MobEvent.Hit(new MobEvent.HitCause(this.nameOf(attacker.origin()), source),
                 HitResolution.steps(arrived, attacker, this.stats, rolledCrit, outcome.absorbed()), outcome));
         if (outcome.absorbed() > 0) {
             this.reportEffects(MobObserver.ABSORBED);
@@ -900,19 +896,6 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.reportEffects("discharged");
         float share = Effect.CHARGE_DISCHARGE_SHARE * (landed.critical() ? 2f : 1f);
         charge.get().sink().apply(Damage.magic(Math.round(landed.amount() * share)));
-    }
-
-    /**
-     * A hit on a marked enemy is a guaranteed crit and ends the mark. Periodic damage never spends it,
-     * nor does a hit on a crit-immune enemy: the mark waits.
-     */
-    private AttackProfile spendMark(AttackProfile attacker) {
-        boolean spent = attacker.delivery() == Delivery.HIT && this.stats.value(EnemyStat.RESILIENCE) < 100f
-                && this.activeEffects.consume(EffectKind.MARKED);
-        if (spent) {
-            this.reportEffects("spent-by-hit");
-        }
-        return spent ? attacker.withGuaranteedCrit() : attacker;
     }
 
     private TraitContext traitContext() {

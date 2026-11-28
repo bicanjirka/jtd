@@ -55,7 +55,6 @@ final class EffectSentences {
             case EXPOSED -> TermText.of("each stack: ")
                     .plus(changes(TermNumbers.signed(perStack(kind, EnemyStat.RESILIENCE)), EnemyStat.AGILITY, EnemyStat.RESILIENCE))
                     .plus(", more and stronger crits on it").plus(inShares(kind));
-            case MARKED -> TermText.of("the next hit on it is a crit, which spends this");
             case PRIORITY -> changes(TermNumbers.signedPercent(perStack(kind, EnemyStat.PHYSICAL_DAMAGE_TAKEN)),
                     EnemyStat.PHYSICAL_DAMAGE_TAKEN, EnemyStat.MAGIC_DAMAGE_TAKEN)
                     .plus(", and a tower that picks one target picks it");

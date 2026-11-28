@@ -181,7 +181,6 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             case SICKENED -> Palette.STATUS_MARKER_SICKENED;
             case SUNDERED -> Palette.STATUS_MARKER_SUNDERED;
             case EXPOSED -> Palette.STATUS_MARKER_EXPOSED;
-            case MARKED -> Palette.STATUS_MARKER_MARKED;
             case PRIORITY -> Palette.STATUS_MARKER_PRIORITY;
             case DAZED -> Palette.STATUS_MARKER_DAZED;
             case CHARGED -> Palette.STATUS_MARKER_CHARGED;
@@ -640,7 +639,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         return switch (kind) {
             case VULNERABLE, SUNDERED, CRACKED, SINGED, TARRED,
                  UNRAVELED, IRRADIATED, WITHERED -> Optional.of(EnemyDotLook.DEBUFF);
-            case MARKED, PRIORITY, CHARGED -> Optional.of(EnemyDotLook.SPOTTED);
+            case PRIORITY, CHARGED -> Optional.of(EnemyDotLook.SPOTTED);
             case SPRINTING, HASTENED, SPELLPROOF, UNYIELDING, RESOLVE -> Optional.of(EnemyDotLook.BUFF);
             // Drawn on the enemy.
             case BURN, SOULFIRE, POISON, BLEEDING, HEAL, SHIELD, CHILL, FREEZE, DAZED, INVISIBLE, TOLL,

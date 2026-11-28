@@ -469,7 +469,6 @@ public final class Java2DFrameRenderer {
             case STATUS_MARKER_SICKENED -> new Color(110, 140, 70);
             case STATUS_MARKER_SUNDERED -> new Color(190, 190, 200);
             case STATUS_MARKER_EXPOSED -> new Color(255, 215, 80);
-            case STATUS_MARKER_MARKED -> new Color(255, 80, 80);
             case STATUS_MARKER_PRIORITY -> new Color(255, 150, 60);
             case CRIT_SPARK -> Color.WHITE;
             case EXPOSED_GLINT -> new Color(255, 255, 255, 220);
