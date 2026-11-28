@@ -12,6 +12,9 @@ For one agent. Read [`README.md`](README.md) §6 (the contract) first; it applie
 - 2.1: no consumer read `Projectile`'s four position getters through the interface; they left it (three methods),
   and it was not split further, since the roster and the renderer call theirs on the same list.
 - 2.4 was done in 2.2 and 2.3: each commit deleted its base's debt lines and the rule it made false.
+- 3, `td.stat` (246 mutants): 45 not killed before, 34 after. What is left decides nothing: `EnemyStat.inline`'s
+  glosses and the other wording, `equals`/`hashCode`/`toString`, `StatBreakdown.changed` (whether a row shows its
+  sources), a point exactly on a field's edge, and `StatModifiers.scaledBy`, which nothing in `src/main` calls.
 
 **Scope:** ten small packages, 89 files, 4,400 lines:
 

@@ -3,6 +3,7 @@ package td.stat;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 class StatModifiersTest {
 
@@ -54,5 +55,22 @@ class StatModifiersTest {
         assertThat(thrice.get(EnemyStat.MOVE_SPEED)).isEqualTo(StatModifier.times(0.125f));
         assertThat(thrice.get(EnemyStat.STEALTH)).isEqualTo(StatModifier.setTo(0f));
         assertThat(bundle.times(0).isNone()).isTrue();
+    }
+
+    @Test
+    void timesAddsAPercentOnceForEveryRepeat() {
+        StatModifiers<EnemyStat> bundle = StatModifiers.of(EnemyStat.ARMOR, StatModifier.percent(0.1f));
+
+        StatModifiers<EnemyStat> fourTimes = bundle.times(4);
+
+        assertThat(fourTimes.get(EnemyStat.ARMOR).percentAdd()).isCloseTo(0.4f, within(1e-6f));
+    }
+
+    @Test
+    void timesOnceLeavesTheBundleAsItIs() {
+        StatModifiers<EnemyStat> bundle = StatModifiers.of(EnemyStat.ARMOR, StatModifier.flat(2f));
+
+        assertThat(bundle.times(1)).isEqualTo(bundle);
+        assertThat(StatModifiers.<EnemyStat>none().times(3).isNone()).isTrue();
     }
 }

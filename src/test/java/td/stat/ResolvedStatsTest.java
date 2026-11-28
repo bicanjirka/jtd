@@ -41,4 +41,18 @@ class ResolvedStatsTest {
 
         assertThat(resolved.value(EnemyStat.PHYSICAL_DAMAGE_TAKEN)).isEqualTo(1f);
     }
+
+    @Test
+    void twoResolutionsHaveTheSameValuesOnlyWhenEveryStatResolvedAlike() {
+        BaseStats<EnemyStat> base = BaseStats.defaults(EnemyStat.class);
+        StatModifiers<EnemyStat> bundle = StatModifiers.of(EnemyStat.ARMOR, StatModifier.flat(5f));
+
+        ResolvedStats<EnemyStat> first = ResolvedStats.resolve(base, bundle, EnemyStat.class);
+        ResolvedStats<EnemyStat> again = ResolvedStats.resolve(base, bundle, EnemyStat.class);
+        ResolvedStats<EnemyStat> other = ResolvedStats.resolve(base,
+                bundle.and(EnemyStat.SPIRIT, StatModifier.flat(1f)), EnemyStat.class);
+
+        assertThat(first.sameValuesAs(again)).isTrue();
+        assertThat(first.sameValuesAs(other)).isFalse();
+    }
 }

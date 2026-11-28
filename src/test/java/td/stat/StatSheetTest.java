@@ -39,4 +39,18 @@ class StatSheetTest {
         sheet.invalidate();
         assertThat(sheet.value(EnemyStat.ARMOR)).isEqualTo(30f);
     }
+
+    @Test
+    void aContributionThatEndsLeavesNothingBehindOnTheNextResolve() {
+        StatModifier[] armor = {StatModifier.flat(10f).plus(StatModifier.percent(0.5f)).plus(StatModifier.times(2f))
+                .plus(StatModifier.capAtShareOfBase(0.5f)).plus(StatModifier.setTo(3f))};
+        StatSheet sheet = new StatSheet(BaseStats.defaults(EnemyStat.class).with(EnemyStat.ARMOR, 20f),
+                accumulator -> accumulator.add(EnemyStat.ARMOR, armor[0]));
+        sheet.value(EnemyStat.ARMOR);
+
+        armor[0] = StatModifier.none();
+        sheet.invalidate();
+
+        assertThat(sheet.value(EnemyStat.ARMOR)).isEqualTo(20f);
+    }
 }
