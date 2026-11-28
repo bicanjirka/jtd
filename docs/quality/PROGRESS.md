@@ -87,8 +87,8 @@ State: `-` not started, `running`, `integrated`, `partial` (see notes).
 | 11 | balance 3-4 | O | integrated, B ok (all sheets identical at `ad7fe561`) | worktree-agent-ac8e6c4ad2b00816b | 7 commits, last `4fe63994` | Debts −1 (`TowerBench` length, 902→138). Console exemption narrowed to `ReportPage.java`. 18 new classes (`BenchScenarios`, `BenchBuilds`, `BenchLane`, `CapacitySearch`, `CapacityMeter`, `BenchPage`, `EnemyMeter/Judge/Page`, `RoundMeter`, `DefencePricer`, `RoundJudge`, `WavePage`, `Contestant`, `ChainedPlay`, `PlayJudge`, `PlayPage`, `WalkerWeights`). 22 tests moved unchanged, +6. `RunRecorder` fanOut left (package 30 or nobody). tower phase 7's paid unlock is now in `BenchBuilds.candidates` |
 | 12 | content 3-4 | O | integrated | worktree-agent-adff90672443b3261 | `d6cb449a`, `8eba1dd9` | Phase 3 took the other branch: every mob takes the whole `GameWorld`, so no ban; one line in `td/wave/CLAUDE.md`. Phase 4: `LevelDefinition.unsmoothed`/`singlePath` deleted (test-only callers), `Wave` grows by `withPath`. One test deleted with its factory. Verify: only the load-flaky test below failed |
 | 13 | foundations 3, 4.1 | O | integrated | worktree-agent-a9ef646dd9010290e | 4 commits, last `8d739bcc` | New rule `enumSwitchDefault` with **+8 debts lines** (sanctioned by the doc; 10 arms in `MortarTower`, `SeekerTower`, `TowerDefense`, `EnemyFrameBuilder`, `GroundArt`, `Java2DFrameRenderer`, `TowerFoundations`, `AsciiBoardRenderer`). PIT: stat 36→26 survivors, damage 3→3, economy 4→2; +11 value tests; no defect found |
-| 14 | tower 3 | O | - | | | |
-| 15 | enemy 3-4 | O | running (base `278bfdba`) | | | told: wide names extend the narrow parts; no edits in `td.tower`/`td.balance` |
+| 14 | tower 3 | O | running (base `e73605f7`) | | | also asked: pay `MortarTower`/`SeekerTower` enum defaults |
+| 15 | enemy 3-4 | O | integrated, follow-up running (from `a96559b5` on its branch) | worktree-agent-a0abf7764e2be2824 | 5 commits, last `bfc4d63c` | Debts −4 (`HitReceiver`, `AbilityContext`, `EnemyMob`, `EnemyTarget` width); `HitReceiver` limit deleted; TODO −1. Narrow interfaces: `HitTaker`, `EffectTaker`, `EffectStatus`, `HeldEffects`, `HealthReadout`, `EnemyPosition`, `PathProgress`, `TargetEligibility`, `SelfSupport`, `CasterMoments`, `CasterStanding`, `AbilityActions`; old wide names only extend. `moments()` handed out (`ticksSince(Moment, t)`). **Left: `DefinedEnemyMob` 995 lines / 52 types** → follow-up sent (pose, body-size table, breakdown, Backlash strikes, then views for motion/health). `EnemyWalk` width not in its steps. P ok, alloc 488/426 KB |
 | 16 | tower 4 | F | - | | | |
 | 17 | tower 5, 5b | F | - | | | |
 | 18 | engine 5-6 | O | integrated (partial: one line left) | worktree-agent-ad0172e86e1869833 | 13 commits, last `c04ff896` | Debts −3 (`TowerDefense` length and enum default, `GameEngine` fanOut). **Left: `TowerDefense` fanOut, 48 types of 30** after the one follow-up: ~17 are the AWT key translation, which only this file may hold under the import map (needs an AWT-free key type both `td` and `td.ui` see; handed to package 24). New: `LevelLifecycle`, `TransportControl`, `LevelBuilder`, `LoopDriver<F>` (frame behind one nullable volatile, deliberate, no per-frame wrapper), `BoardPointer`, `KeyCommandRunner`, `AppVersion`, `td.dev.CellReadout`, `td.ui.GameScreen`, `LevelQuestions`, `DevPanelPlacement`. +9 tests. `TowerDefense` 991→538 lines, `GameEngine` 588→526. Dev requests stay on the engine (ADR 0019) |
@@ -121,6 +121,17 @@ hold `aGuaranteedCritIsNeverDodged` and `periodicDamageNeverCrits...`. 06's eigh
 and expectations (asserted on values instead of text columns; two gained an assert). 13 only added tests.
 
 ## Open hand-offs
+
+- From 15, to the tower packages (16/17, give them the list in its report, kept in the transcript; in short): `HitTaker`
+  for `ProbeRig`, Cinder's meltdown, `AbstractTower.critFactorFor` reads; `EffectTaker` for `PulseTower.holdStacks`,
+  `ProcPayload` dispel/shield-break, `ZoneOwner.applyEffect`; `EffectStatus` for `HitCondition`, `ProcCondition`,
+  `HitScaling`, `WithEffectTargetQuery`, `PreferringSelector`, `FrozenLedger`, the hexes; `HeldEffects` for `HexKeeper`
+  and the `activeEffect` reads; `HealthReadout` for `ExecuteThreshold`, health selectors, `Spotlight`, `HexLedger`,
+  `TagLedger`; `EnemyPosition` for `NearestSelector`, `WithinRange`, `InWedgeTargetQuery`, `Bolt`, `PathLine`;
+  `PathProgress` for the path selectors; `TargetEligibility` for the range queries; `SelfSupport` for `BacklashHex`.
+  `TargetSelector.selectFrom(List<EnemyMob>)` pins selectors to `EnemyMob`.
+- From 15, to tests phase 2 (package 20): `FakeEnemyMob` overrides by interface (in its report); `EnemyWalk` splits into
+  settlement (`getBounty`, `getRank`, `fate`, `livesOnLeak`) and reach (`entryOrdinal`, `walkedWithin`).
 
 - From 18, to ui (package 24): to pay `TowerDefense`'s `fanOut`, give `KeyInterpreter` a key type visible to both `td`
   and `td.ui` (`GameKey` without AWT key codes, below both, with `Modifiers` and `Shortcut`), then a `td.ui` keyboard
