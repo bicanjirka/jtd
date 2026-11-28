@@ -1,9 +1,7 @@
 package td.zone;
 
 import td.damage.Damage;
-import td.effect.DamageSink;
 import td.effect.Effect;
-import td.effect.EffectKind;
 import td.enemy.EnemyMob;
 import td.util.TickRate;
 
@@ -36,14 +34,14 @@ public final class ZoneEffects {
         int strength = pulse.strength();
         if (strength > 0) {
             Damage magic = Damage.magic(strength);
-            kind.fuels().ifPresent(pool -> owner.applyEffect(enemy, sink -> fuel(pool, magic, sink)));
+            kind.pool().ifPresent(pool -> owner.applyEffect(enemy, sink -> pool.fedWith(magic, sink)));
             if (kind.hitsDirectly()) {
                 owner.dealPeriodicDamage(enemy, magic);
             }
         }
         ZonePulse.Slow slow = pulse.slow();
         if (slow.slows()) {
-            kind.slows().ifPresent(by -> owner.applyEffect(enemy, sink -> slowed(by, slow, sink)));
+            kind.slow().ifPresent(by -> owner.applyEffect(enemy, sink -> by.heldAt(slow, sink)));
         }
         switch (kind) {
             case BURNING_GROUND, TAR, FROST_GROUND -> {
@@ -58,21 +56,5 @@ public final class ZoneEffects {
             }
             case FLARE -> owner.applyEffect(enemy, sink -> Effect.revealed(FLARE_REVEAL_TICKS, sink));
         }
-    }
-
-    private static Effect fuel(EffectKind pool, Damage fuel, DamageSink sink) {
-        return switch (pool) {
-            case BURN -> Effect.burn(fuel, sink);
-            case POISON -> Effect.poison(fuel, sink);
-            default -> throw new IllegalArgumentException(pool + " is no pool a zone feeds");
-        };
-    }
-
-    private static Effect slowed(EffectKind by, ZonePulse.Slow slow, DamageSink sink) {
-        return switch (by) {
-            case TARRED -> Effect.tarred(slow.strength(), slow.holdTicks(), sink);
-            case CHILL -> Effect.chill(slow.strength(), slow.holdTicks(), sink);
-            default -> throw new IllegalArgumentException(by + " is no slow a zone holds");
-        };
     }
 }
