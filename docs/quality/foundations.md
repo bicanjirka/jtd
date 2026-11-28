@@ -2,6 +2,17 @@
 
 For one agent. Read [`README.md`](README.md) §6 (the contract) first; it applies to every phase here.
 
+**Found while doing phases 1 and 2:**
+
+- 1.1: `InWedgeTargetQuery` already took the heading as a number. What tied it to `td.tower` was the two static
+  angle helpers on `TurretAim`; they moved to `td.path.Bearing`, and `TurretAim`'s helpers now delegate to it.
+- 1.2: `CellFrameBuilder` never read a cell's tower, so it needed no change.
+- 1.5: `AttackProfile`'s booleans are facts (`guaranteedCrit`, `aimed`, a hit's `critical`), each set by its own
+  copy; none picks what a method does, so it was left as it is.
+- 2.1: no consumer read `Projectile`'s four position getters through the interface; they left it (three methods),
+  and it was not split further, since the roster and the renderer call theirs on the same list.
+- 2.4 was done in 2.2 and 2.3: each commit deleted its base's debt lines and the rule it made false.
+
 **Scope:** ten small packages, 89 files, 4,400 lines:
 
 | Layer | Package | Files | Lines | Tests |
@@ -140,7 +151,14 @@ before and after in the commit body. Do not chase a percentage.
 
 - `tower.md`: the `InWedgeTargetQuery` call sites pass a heading (phase 1.1).
 - `engine.md`: `TowerPlacement` and `GameEngine` read a cell's tower as a value (phase 1.2).
-- `ui.md`: `CellFrameBuilder` likewise.
+- `ui.md`: `CellFrameBuilder` likewise (it never read the tower: nothing to do).
+- `tower.md`: `TurretAim.angleTo` and `normalizeRadians` only delegate to `td.path.Bearing.between` and
+  `normalized`; inline them at their callers (`AbstractTower`, `SonarSweep`) and delete them.
+- `engine.md`: `GameEngine.markUnbuildableCells` unions the paths' coverage into a `HashSet` and iterates it;
+  make it a `LinkedHashSet` like `PathCoverage`'s result.
+- `tests.md`: `GameEngineTest.restartingAWavePutsBackTheGameAsItWasSentAndReplaysTheSameLuck` buys a Sniper after
+  the wave has taken every life, so the click is refused and its "the bought tower is gone" assertion holds
+  vacuously; give the level enough lives (or a weaker wave) that the tower is bought.
 
 ## Done
 
