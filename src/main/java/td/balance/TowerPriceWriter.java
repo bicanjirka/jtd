@@ -3,11 +3,11 @@ package td.balance;
 import td.tower.AuraTower;
 import td.tower.MortarTower;
 import td.tower.SeekerTower;
-import td.tower.SniperTower;
 import td.tower.SplashTower;
 import td.tower.TowerFactory;
 import td.tower.cinder.CinderUpgrades;
 import td.tower.pulse.PulseUpgrades;
+import td.tower.sniper.SniperUpgrades;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -58,7 +58,7 @@ public final class TowerPriceWriter {
     /** The class that lists the nodes of a tower of {@code type}, whose source their prices are written in. */
     private static Class<?> contentOf(TowerFactory.Type type) {
         return switch (type) {
-            case SNIPER -> SniperTower.class;
+            case SNIPER -> SniperUpgrades.class;
             case SPLASH -> SplashTower.class;
             case MORTAR -> MortarTower.class;
             case CINDER -> CinderUpgrades.class;
