@@ -88,7 +88,7 @@ class WavePowerReportTest {
 
     @Test
     void aRoundWellUnderItsLevelsLineIsAGateAndOneFarOffItIsFlagged() {
-        assertThat(WavePowerReport.verdict(1.0)).isEqualTo(TowerReport.OK);
+        assertThat(WavePowerReport.verdict(1.0)).isEqualTo(ReportPage.OK);
         assertThat(WavePowerReport.verdict(0.85)).isEqualTo("gate");
         assertThat(WavePowerReport.verdict(0.5)).startsWith("WARN");
         assertThat(WavePowerReport.verdict(1.5)).startsWith("WARN");

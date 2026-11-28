@@ -78,7 +78,7 @@ public final class TowerPriceWriter {
             return false;
         }
         int to = Integer.parseInt(suggested);
-        return Math.abs(Integer.parseInt(row.get(PRICE)) - to) > Math.max(NEAR_CREDITS, TowerReport.PRICE_BAND * to);
+        return Math.abs(Integer.parseInt(row.get(PRICE)) - to) > Math.max(NEAR_CREDITS, NodePricer.PRICE_BAND * to);
     }
 
     /** {@code source} with its tower's list price set to {@code price}. */

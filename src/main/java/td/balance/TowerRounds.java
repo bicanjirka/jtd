@@ -244,7 +244,7 @@ final class TowerRounds {
         if (!weak.isEmpty()) {
             parts.add((parts.isEmpty() ? "WARN " : "") + "weak rounds " + roundsText(weak));
         }
-        return parts.isEmpty() ? TowerReport.OK : String.join("; ", parts);
+        return parts.isEmpty() ? ReportPage.OK : String.join("; ", parts);
     }
 
     private static String roundsText(List<Integer> rounds) {

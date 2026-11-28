@@ -173,7 +173,7 @@ public final class WavePowerReport {
         if (even > BAND_HIGH) {
             return "WARN far over the line";
         }
-        return even <= GATE ? "gate" : TowerReport.OK;
+        return even <= GATE ? "gate" : ReportPage.OK;
     }
 
     /**

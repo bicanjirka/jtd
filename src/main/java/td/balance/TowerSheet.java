@@ -22,6 +22,8 @@ final class TowerSheet {
             Map.entry("regen", 1.0), Map.entry("tank", 2.0),
             Map.entry("controlled", 1.5));
     private static final double UNLISTED = 1.0;
+    /** Two readings closer than this are one reading: what a rerun of the bench moves a cell by. */
+    static final double NOISE = 0.05;
     /**
      * Towers that hold nothing alone: judged on what they add to the partners, but never a rival, in the going
      * rate or in a median, and their tower price is set by hand.

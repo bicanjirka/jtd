@@ -17,6 +17,8 @@ import java.util.Set;
 final class ReportPage {
 
     static final Path FOLDER = Path.of("target", "balance");
+    /** The verdict of a row that breaks nothing. */
+    static final String OK = "ok";
     /** Three times off the reference is as deep as a heat cell's colour goes. */
     private static final double HEAT_SPAN = Math.log(3);
 
@@ -138,6 +140,11 @@ final class ReportPage {
             return "-";
         }
         return Double.isInfinite(value) ? "immune" : String.format(Locale.ROOT, "%.2f", value);
+    }
+
+    /** A ratio as a verdict says it: {@code x1.50}, or where it is from when the base is nothing. */
+    static String times(double ratio) {
+        return Double.isFinite(ratio) ? String.format(Locale.ROOT, "x%.2f", ratio) : "from nothing";
     }
 
     static String escape(String text) {

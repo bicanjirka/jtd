@@ -29,17 +29,17 @@ class TowerReportTest {
         double worth = 41;
         int fair = 40;
 
-        TowerReport.Price right = TowerReport.priced(TowerReport.Reading.MEASURED, worth, fair);
-        TowerReport.Price off = TowerReport.priced(TowerReport.Reading.MEASURED, worth, fair * 2);
+        NodePricer.Price right = NodePricer.priced(NodePricer.Reading.MEASURED, worth, fair);
+        NodePricer.Price off = NodePricer.priced(NodePricer.Reading.MEASURED, worth, fair * 2);
 
         assertThat(right.suggested()).isEqualTo(fair);
-        assertThat(right.verdict()).isEqualTo(TowerReport.OK);
+        assertThat(right.verdict()).isEqualTo(ReportPage.OK);
         assertThat(off.verdict()).startsWith("WARN price").endsWith("-> " + fair);
     }
 
     @Test
     void aNodeWorthNextToNothingStillCostsFive() {
-        TowerReport.Price price = TowerReport.priced(TowerReport.Reading.MEASURED, 0.01, 1);
+        NodePricer.Price price = NodePricer.priced(NodePricer.Reading.MEASURED, 0.01, 1);
 
         assertThat(price.suggested()).isEqualTo(5);
     }
@@ -48,16 +48,16 @@ class TowerReportTest {
     void aSmallPriceOffByLessThanTheBenchMovesItIsRight() {
         int suggested = 5;
 
-        assertThat(TowerReport.priceVerdict(suggested + TowerReport.SMALL_CHANGE, suggested)).isEqualTo(TowerReport.OK);
-        assertThat(TowerReport.priceVerdict(suggested + TowerReport.SMALL_CHANGE + 1, suggested)).startsWith("WARN price");
+        assertThat(NodePricer.priceVerdict(suggested + NodePricer.SMALL_CHANGE, suggested)).isEqualTo(ReportPage.OK);
+        assertThat(NodePricer.priceVerdict(suggested + NodePricer.SMALL_CHANGE + 1, suggested)).startsWith("WARN price");
     }
 
     @Test
     void aNodeTheBenchDoesNotShowKeepsItsPriceAndOneThatLowersItsBuildsIsABreach() {
         int kept = 7;
 
-        TowerReport.Price quiet = TowerReport.priced(TowerReport.Reading.QUIET, 0, kept);
-        TowerReport.Price lowers = TowerReport.priced(TowerReport.Reading.LOWERS, -5, kept);
+        NodePricer.Price quiet = NodePricer.priced(NodePricer.Reading.QUIET, 0, kept);
+        NodePricer.Price lowers = NodePricer.priced(NodePricer.Reading.LOWERS, -5, kept);
 
         assertThat(quiet.verdict()).startsWith("UNMEASURED");
         assertThat(quiet.suggested()).isEqualTo(kept);
@@ -66,18 +66,18 @@ class TowerReportTest {
 
     @Test
     void aStrategyLeadingMostOfAMixedWaveIsTheGoToWhateverItPays() {
-        String verdict = TowerReport.strategyVerdict(1, 1, 0.9);
+        String verdict = TowerJudge.strategyVerdict(1, 1, 0.9);
 
         assertThat(verdict).startsWith("DOMINANT go-to");
     }
 
     @Test
     void aStrategyPayingWellUnderItsBestSiblingIsWeakAndOneNearItIsNot() {
-        String weak = TowerReport.strategyVerdict(0.5, 1, 0.2);
-        String near = TowerReport.strategyVerdict(0.9, 1, 0.2);
+        String weak = TowerJudge.strategyVerdict(0.5, 1, 0.2);
+        String near = TowerJudge.strategyVerdict(0.9, 1, 0.2);
 
         assertThat(weak).startsWith("WARN weak");
-        assertThat(near).isEqualTo(TowerReport.OK);
+        assertThat(near).isEqualTo(ReportPage.OK);
     }
 
     @Test
@@ -85,44 +85,44 @@ class TowerReportTest {
         List<List<String>> rows = new TowerReport(sheet(List.of(build("T", TowerBench.BARE, TowerBench.BARE, 10, 4),
                 build("T", "strategy:alone", TowerBench.STRATEGY, 40, 12))), Map.of(), NO_PAIRS).strategies().rows();
 
-        assertThat(rows).singleElement().satisfies(row -> assertThat(row.getLast()).isEqualTo(TowerReport.OK));
+        assertThat(rows).singleElement().satisfies(row -> assertThat(row.getLast()).isEqualTo(ReportPage.OK));
     }
 
     @Test
     void aCeilingIsBrokenOnlyByARivalClearlyAboveIt() {
         Map<String, Double> rivals = new LinkedHashMap<>();
-        rivals.put("level", 10 * (1 + TowerReport.NOISE / 2));
+        rivals.put("level", 10 * (1 + TowerSheet.NOISE / 2));
         rivals.put("above", 15.0);
 
-        String verdict = TowerReport.judged(TowerReport.Relation.CEILING, 10, rivals);
+        String verdict = TowerJudge.judged(TowerJudge.Relation.CEILING, 10, rivals);
 
         assertThat(verdict).startsWith("BREACH").contains("above x1.50").doesNotContain("level");
-        assertThat(TowerReport.judged(TowerReport.Relation.CEILING, 10, Map.of("level", 10.0))).isEqualTo(TowerReport.OK);
+        assertThat(TowerJudge.judged(TowerJudge.Relation.CEILING, 10, Map.of("level", 10.0))).isEqualTo(ReportPage.OK);
     }
 
     @Test
     void aFloorIsBrokenOnlyByARivalClearlyBelowIt() {
-        String verdict = TowerReport.judged(TowerReport.Relation.FLOOR, 10, Map.of("below", 5.0));
+        String verdict = TowerJudge.judged(TowerJudge.Relation.FLOOR, 10, Map.of("below", 5.0));
 
         assertThat(verdict).startsWith("BREACH").contains("below x0.50");
-        assertThat(TowerReport.judged(TowerReport.Relation.FLOOR, 10, Map.of("above", 30.0))).isEqualTo(TowerReport.OK);
+        assertThat(TowerJudge.judged(TowerJudge.Relation.FLOOR, 10, Map.of("above", 30.0))).isEqualTo(ReportPage.OK);
     }
 
     @Test
     void twoTowersMeantToBeLevelBreakTheRuleFarApartEitherWay() {
-        double near = 10 * (TowerReport.NEAR + 1) / 2;
+        double near = 10 * (TowerJudge.NEAR + 1) / 2;
 
-        assertThat(TowerReport.judged(TowerReport.Relation.EQUAL, 10, Map.of("near", near))).isEqualTo(TowerReport.OK);
-        assertThat(TowerReport.judged(TowerReport.Relation.EQUAL, 10, Map.of("weak", 10 * TowerReport.NEAR / 2))).startsWith("BREACH");
-        assertThat(TowerReport.judged(TowerReport.Relation.EQUAL, 10, Map.of("strong", 20 / TowerReport.NEAR))).startsWith("BREACH");
+        assertThat(TowerJudge.judged(TowerJudge.Relation.EQUAL, 10, Map.of("near", near))).isEqualTo(ReportPage.OK);
+        assertThat(TowerJudge.judged(TowerJudge.Relation.EQUAL, 10, Map.of("weak", 10 * TowerJudge.NEAR / 2))).startsWith("BREACH");
+        assertThat(TowerJudge.judged(TowerJudge.Relation.EQUAL, 10, Map.of("strong", 20 / TowerJudge.NEAR))).startsWith("BREACH");
     }
 
     @Test
     void aClusterMemberAheadOfTheOthersEverywhereIsDominantAndTheOthersAreWeakerPicks() {
-        TowerReport.Pick strong = new TowerReport.Pick("strong", 10, Map.of("stream", 10.0, "group", 10.0));
-        TowerReport.Pick weak = new TowerReport.Pick("weak", 5, Map.of("stream", 5.0, "group", 5.0));
+        TowerJudge.Pick strong = new TowerJudge.Pick("strong", 10, Map.of("stream", 10.0, "group", 10.0));
+        TowerJudge.Pick weak = new TowerJudge.Pick("weak", 5, Map.of("stream", 5.0, "group", 5.0));
 
-        List<String> verdicts = TowerReport.pickVerdicts(List.of(strong, weak));
+        List<String> verdicts = TowerJudge.pickVerdicts(List.of(strong, weak));
 
         assertThat(verdicts.get(0)).startsWith("DOMINANT");
         assertThat(verdicts.get(1)).startsWith("WARN weaker pick");
@@ -131,24 +131,24 @@ class TowerReportTest {
 
     @Test
     void clusterMembersEachAheadSomewhereAndNearInAllAreBalanced() {
-        TowerReport.Pick one = new TowerReport.Pick("one", 10, Map.of("stream", 14.0, "group", 6.0));
-        TowerReport.Pick other = new TowerReport.Pick("other", 10 * (TowerReport.PICK_BAND + 1) / 2, Map.of("stream", 5.0, "group", 13.0));
+        TowerJudge.Pick one = new TowerJudge.Pick("one", 10, Map.of("stream", 14.0, "group", 6.0));
+        TowerJudge.Pick other = new TowerJudge.Pick("other", 10 * (TowerJudge.PICK_BAND + 1) / 2, Map.of("stream", 5.0, "group", 13.0));
 
-        List<String> verdicts = TowerReport.pickVerdicts(List.of(one, other));
+        List<String> verdicts = TowerJudge.pickVerdicts(List.of(one, other));
 
-        assertThat(verdicts).containsExactly(TowerReport.OK, TowerReport.OK);
+        assertThat(verdicts).containsExactly(ReportPage.OK, ReportPage.OK);
         assertThat(one.aheadAt(List.of(one, other))).containsExactly("stream");
         assertThat(other.aheadAt(List.of(one, other))).containsExactly("group");
     }
 
     @Test
     void aMemberFarAheadInAllButBehindSomewhereIsNotDominant() {
-        TowerReport.Pick strong = new TowerReport.Pick("strong", 10, Map.of("stream", 18.0, "group", 2.0));
-        TowerReport.Pick weak = new TowerReport.Pick("weak", 5, Map.of("stream", 4.0, "group", 6.0));
+        TowerJudge.Pick strong = new TowerJudge.Pick("strong", 10, Map.of("stream", 18.0, "group", 2.0));
+        TowerJudge.Pick weak = new TowerJudge.Pick("weak", 5, Map.of("stream", 4.0, "group", 6.0));
 
-        List<String> verdicts = TowerReport.pickVerdicts(List.of(strong, weak));
+        List<String> verdicts = TowerJudge.pickVerdicts(List.of(strong, weak));
 
-        assertThat(verdicts.get(0)).isEqualTo(TowerReport.OK);
+        assertThat(verdicts.get(0)).isEqualTo(ReportPage.OK);
     }
 
     @Test
@@ -211,7 +211,7 @@ class TowerReportTest {
                 weighing(build("T", "without:strong", TowerBench.WITHOUT, 10, bare), "strong", "full:0"),
                 weighing(build("T", "without:weak", TowerBench.WITHOUT, 10, bare), "weak", "full:0:weak"));
         TowerReport report = new TowerReport(sheet(builds),
-                Map.of("T", List.of(new TowerReport.Cluster("pick one", List.of("strong", "weak"), false))), NO_PAIRS);
+                Map.of("T", List.of(new NodePricer.Cluster("pick one", List.of("strong", "weak"), false))), NO_PAIRS);
 
         List<List<String>> rows = report.nodes().rows();
 
