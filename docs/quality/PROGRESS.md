@@ -55,15 +55,15 @@ State: `-` not started, `running`, `integrated`, `partial` (see notes).
 | # | What | Model | State | Branch | Commits on `main` | Skipped / notes |
 |---|---|---|---|---|---|---|
 | 01 | tests 1 | O | integrated | worktree-agent-ae428218d980c773e | `a5bc0677`→`e5553fc4` (4) | none skipped. `TowerFixtures.tower(Type, world, x, y)` (50 sites) and seven typed factories (52 sites); Checkstyle `testOnly` rule rejects `new XTower(` outside `td.fixtures`. Package 29 renames the pattern and the factory names |
-| 02 | effect 1-3 | O | running | | | |
+| 02 | effect 1-3 | O | integrated | worktree-agent-a6d747cb933f56180 | `032cad33`→`d1b3c985` (6) | Debts −4 (`Effect` and `ActiveEffects` sealed defaults, `ActiveEffects` length, `SourceShare` width). `Effect.java` still 620 lines: its `fileLength` line stays (07 may bring it under). Doc deviation: phase 1.2 as written breaks the 5-method limit; instead `EffectDynamics.Shares` / `OneClock` sealed families. New: `StackingRules`, `PoolBurner`, `TimedShare`. H ok |
 | 03 | content 1-2 | O | integrated | worktree-agent-ab295829123a2355b | `c8d39f6d`→`3ea9df48` (3) | none skipped; no debts lines owed. Defect fixed (doc phase 2.4): a fact stated twice, words past a line's fields, `xp+=NaN` loaded as another game; now refused. `FORMAT` unchanged. +9 save tests |
-| 04 | foundations 1-2 | O | running (base `3ea9df48`) | | | |
+| 04 | foundations 1-2 | O | integrated | worktree-agent-a25cf3a2e78eb6e75 | `189738ea`→`2b9d9ce2` (9) | Debts −4 (`Projectile` width, two `baseClass`, one `protectedField`); import map −1 (`TurretAim`). Skipped: `AttackProfile` booleans (facts). One `unchecked` suppression stays in `StatModifiers.none()` with its reason. New: `td.path.Bearing`, `Cell.Occupancy`, `FedPool`, `HeldSlow`, `CornerSmoothing`+`CornerCurve`, `Flight`. H ok (alloc 489 KB) |
 | 05 | engine 1-2 | O | integrated | worktree-agent-ac1e9cfb64b9bb703 | `fdb2752f`, `e99720dd` | Phase 1.4 half: `DevHexCaster` still implements `HexCaster` (hand-off below). `DevSession` stays in `td`; `TickSpeed` to `td.util`; `BoardSurvey` stays in `td.balance` (harness counts buildable cells itself). Import map: `ui` allows `td.dev` + class `td.TowerDefense` only; harness lost `td.balance`. `FakeGameHost`, `CapturedLog` moved to `td.fixtures`. TODO "outside layer" shrunk, waits on ui phase 1.2 |
 | 06 | balance 1-2 | O | running (base `e99720dd`) | | | |
-| 07 | effect 4 | O | - | | | |
+| 07 | effect 4 | O | running (base `d1b3c985`) | | | |
 | 08 | tower 1-2 | O | - | | | |
 | 09 | enemy 1-2 | O | - | | | |
-| 10 | engine 3-4 | O | - | | | |
+| 10 | engine 3-4 | O | running (base `d1b3c985`) | | | told to repair the vacuous restart test first |
 | 11 | balance 3-4 | O | - | | | |
 | 12 | content 3-4 | O | - | | | |
 | 13 | foundations 3, 4.1 | O | - | | | |
@@ -90,6 +90,14 @@ State: `-` not started, `running`, `integrated`, `partial` (see notes).
 
 ## Open hand-offs
 
+- From 04, to the tower module (package 08): callers of `TurretAim.angleTo`/`normalizeRadians` (`AbstractTower`,
+  `SonarSweep`) use `td.path.Bearing.between`/`normalized`; delete the two delegating statics.
+- From 04, to engine phase 6 (package 18): `GameEngine.markUnbuildableCells` local `HashSet<Point>` → `LinkedHashSet`.
+- From 04: vacuous assertion in `GameEngineTest.restartingAWave...SameLuck` (given to package 10).
+- From 02, to enemy phase 2 (package 09): `DefinedEnemyMob` picks `isFuelPool() ? withFuelScaledBy : withDurationScaledBy`;
+  `withDurationScaledBy` now switches on the family, so admission can make one call.
+- From 02, to effect phase 5 (package 31): "Adding a kind" says a new dynamics family joins `Shares` or `OneClock`.
+
 - From 05, to the tower module (give to package 08 or 16): a public entry point in `td.tower.splash` for keeping
   hexes with no tower, so `td.dev.DevHexCaster` stops implementing `HexCaster` and using `HexKeeper`, `HexSpec`,
   `HexJump`. Suggested: a class built from `(EnemyRegistry, scale, AttackProfile shadowAttack)` with
@@ -104,7 +112,11 @@ State: `-` not started, `running`, `integrated`, `partial` (see notes).
 
 ## Decisions
 
-None yet.
+- **H checks while delegates run.** A delegate is always running, so the harness is run right after each
+  integration and judged on allocation (stable) and budget; a time over budget or a fifth worse is rerun, and the
+  full three-loadout timing is taken again at each stage end with nothing running.
+- **Accepted 02's deviation** (two sealed dynamics families instead of fifteen default methods): the interface
+  limit forced it, and a new variant still fails to compile at every question.
 
 ## For the user (goes to the top of the final report)
 
