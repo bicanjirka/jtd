@@ -1,9 +1,9 @@
 package td.balance;
 
-import td.tower.AuraTower;
 import td.tower.MortarTower;
 import td.tower.SplashTower;
 import td.tower.TowerFactory;
+import td.tower.aura.AuraUpgrades;
 import td.tower.cinder.CinderUpgrades;
 import td.tower.pulse.PulseUpgrades;
 import td.tower.seeker.SeekerUpgrades;
@@ -64,7 +64,7 @@ public final class TowerPriceWriter {
             case CINDER -> CinderUpgrades.class;
             case SEEKER -> SeekerUpgrades.class;
             case PULSE -> PulseUpgrades.class;
-            case AURA -> AuraTower.class;
+            case AURA -> AuraUpgrades.class;
         };
     }
 

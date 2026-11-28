@@ -10,33 +10,19 @@ import td.stat.StatModifiers;
 import td.stat.StatPart;
 import td.term.Term;
 import td.tower.aura.AuraMechanic;
+import td.tower.aura.AuraUpgrades;
 import td.tower.aura.BeaconSheet;
 import td.tower.aura.BreakthroughMechanic;
-import td.tower.aura.DaylightMechanic;
-import td.tower.aura.GlareMechanic;
-import td.tower.aura.HeadStartMechanic;
 import td.tower.aura.KinshipMechanic;
-import td.tower.aura.LanternMechanic;
-import td.tower.aura.LastLightMechanic;
 import td.tower.aura.LightSpec;
 import td.tower.aura.MentorMechanic;
 import td.tower.aura.PrismArc;
 import td.tower.aura.PrismMark;
-import td.tower.aura.PrismMechanic;
 import td.tower.aura.RevealedEnemy;
-import td.tower.aura.RingleaderMechanic;
-import td.tower.aura.SearchlightMechanic;
-import td.tower.aura.SelfLightMechanic;
 import td.tower.aura.Spotlight;
-import td.tower.aura.SteadyLightMechanic;
 import td.tower.targeting.InRangeTargetQuery;
-import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.OwnedMechanics;
-import td.tower.upgrade.UpgradeCluster;
-import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeState;
-import td.tower.upgrade.UpgradeTier;
-import td.tower.upgrade.UpgradeTree;
 import td.util.ThreadConfined;
 import td.util.TickRate;
 import td.world.GameWorld;
@@ -52,7 +38,6 @@ import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Function;
 
-import static td.tower.upgrade.MechanicCatalogue.entry;
 
 /**
  * The Beacon: a lantern that never attacks. Every other tower whose centre is in its light is Lit; the Lantern node
@@ -70,53 +55,8 @@ public final class AuraTower extends AbstractTower {
     public static final float RANGE = 2.5f;
 
     private static final int REVEAL_TICKS = Math.round(TickRate.TICKS_PER_SECOND);
-    private static final int AFTERGLOW_TICKS = Math.round(2f * TickRate.TICKS_PER_SECOND);
     /** How long what the light holds an enemy to lasts once it leaves: Priority, Glare's Expose, Prism's timed marks. */
     private static final int LINGER_TICKS = Math.round(TickRate.TICKS_PER_SECOND / 2f);
-
-    private static final UpgradeNode LANTERN = UpgradeNode.of("aura.lantern", "Lantern", 10);
-    private static final UpgradeNode AFTERGLOW = UpgradeNode.of("aura.afterglow", "Afterglow", 5)
-            .withModifiers(TowerModifiers.revealTime(AFTERGLOW_TICKS));
-
-    private static final UpgradeNode SEARCHLIGHT = UpgradeNode.of("aura.searchlight", "Searchlight", 5).inTier(1);
-    private static final UpgradeNode LAST_LIGHT = UpgradeNode.of("aura.last_light", "Last Light", 5).inTier(1);
-    private static final UpgradeNode RINGLEADER = UpgradeNode.of("aura.ringleader", "Ringleader", 5).inTier(1);
-    private static final UpgradeNode KINSHIP = UpgradeNode.of("aura.kinship", "Kinship", 5).inTier(1);
-    private static final UpgradeNode MENTOR = UpgradeNode.of("aura.mentor", "Mentor", 5).inTier(1);
-    private static final UpgradeNode BREAKTHROUGH = UpgradeNode.of("aura.breakthrough", "Breakthrough", 5).inTier(1);
-
-    private static final UpgradeNode DAYLIGHT = UpgradeNode.of("aura.daylight", "Daylight", 10).inTier(2);
-    private static final UpgradeNode GLARE = UpgradeNode.of("aura.glare", "Glare", 10).inTier(2);
-
-    private static final UpgradeNode SANCTUARY = UpgradeNode.of("aura.sanctuary", "Sanctuary", 15)
-            .withEmission(TowerModifiers.disruptionTaken(0f))
-            .inTier(3);
-    private static final UpgradeNode PRISM = UpgradeNode.of("aura.prism", "Prism", 20).inTier(3);
-
-    private static final UpgradeTree TREE = UpgradeTree.of(List.of(LANTERN, AFTERGLOW))
-            .with(SEARCHLIGHT, LAST_LIGHT, RINGLEADER, KINSHIP, MENTOR, BREAKTHROUGH,
-                    DAYLIGHT, GLARE,
-                    SANCTUARY, PRISM)
-            .withCluster(UpgradeCluster.of("Spotlight", SEARCHLIGHT, LAST_LIGHT, RINGLEADER))
-            .withCluster(UpgradeCluster.of("Lessons", KINSHIP, MENTOR, BREAKTHROUGH))
-            .withCluster(UpgradeCluster.of("Edge of light", DAYLIGHT, GLARE))
-            .withTiers(List.of(UpgradeTier.open(), UpgradeTier.gated(60, 0).withMechanics(),
-                    UpgradeTier.gated(120, 0).withMechanics(), UpgradeTier.gated(200, 0).withMechanics()));
-
-    private static final MechanicCatalogue<AuraMechanic> MECHANICS = MechanicCatalogue.of(
-            entry(LANTERN.id(), LanternMechanic::new),
-            entry(UpgradeTree.tierNodeId(1), SteadyLightMechanic::new),
-            entry(UpgradeTree.tierNodeId(2), SelfLightMechanic::new),
-            entry(UpgradeTree.tierNodeId(3), HeadStartMechanic::new),
-            entry(SEARCHLIGHT.id(), SearchlightMechanic::new),
-            entry(LAST_LIGHT.id(), LastLightMechanic::new),
-            entry(RINGLEADER.id(), RingleaderMechanic::new),
-            entry(KINSHIP.id(), KinshipMechanic::new),
-            entry(MENTOR.id(), MentorMechanic::new),
-            entry(BREAKTHROUGH.id(), BreakthroughMechanic::new),
-            entry(DAYLIGHT.id(), DaylightMechanic::new),
-            entry(GLARE.id(), GlareMechanic::new),
-            entry(PRISM.id(), PrismMechanic::new));
 
     /** The mark each kind of tower leaves, as Prism carries it; none for a tower that leaves none. */
     private static final TowerVisitor<Optional<PrismMark>> MARK_OF = new TowerVisitor<>() {
@@ -195,7 +135,7 @@ public final class AuraTower extends AbstractTower {
 
     private final TowerStatPublisher published = this.published();
     private final TowerHits hits = this.hits();
-    private final OwnedMechanics<AuraMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
+    private final OwnedMechanics<AuraMechanic> mechanics = new OwnedMechanics<>(AuraUpgrades.MECHANICS);
     // Both threads ask for the spec; the fold is cached per mechanic list, which a purchase replaces whole.
     private final KeptAnswer<List<AuraMechanic>, LightSpec> folded = KeptAnswer.byIdentity();
     /** The Lit towers with what they were derived from; the roster is compared by identity, since it publishes anew. */
@@ -211,7 +151,7 @@ public final class AuraTower extends AbstractTower {
     private LightSpec specBefore = LightSpec.bare();
 
     public AuraTower(GameWorld context, int x, int y, int paid) {
-        super(TowerFactory.Type.AURA, TREE, new TowerBaseStats(DAMAGE_POINTS, RANGE, 0)
+        super(TowerFactory.Type.AURA, AuraUpgrades.TREE, new TowerBaseStats(DAMAGE_POINTS, RANGE, 0)
                 .with(TowerStat.REVEAL_TIME, REVEAL_TICKS), context, x, y, paid);
     }
 
