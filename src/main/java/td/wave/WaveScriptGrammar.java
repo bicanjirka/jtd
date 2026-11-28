@@ -16,8 +16,8 @@ import java.util.Deque;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.OptionalInt;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -108,29 +108,24 @@ final class WaveScriptGrammar {
 
     /** What an item says before the token it spawns or the bracket it opens; it stops there or at the end. */
     private static Parsed<Words> words(Cursor at, Defaults defaults) throws ScriptFault {
-        Parsed<OptionalInt> repeat = count(at);
-        if (repeat.value().isPresent() && repeat.value().getAsInt() > WaveScript.MAX_REPEAT) {
-            throw at.fail("Repeat count " + repeat.value().getAsInt() + " is more than the most a slot may repeat, "
-                    + WaveScript.MAX_REPEAT);
-        }
+        Parsed<Optional<Integer>> repeat = count(at);
+        at.refuse(repeat.value().filter(times -> times > WaveScript.MAX_REPEAT)
+                .map(times -> "Repeat count " + times + " is more than the most a slot may repeat, "
+                        + WaveScript.MAX_REPEAT));
         Parsed<Optional<Rank>> rank = rank(repeat.rest());
-        if (rank.value().isPresent() && isRank(rank.rest())) {
-            throw rank.rest().fail("Rank token '" + rank.rest().peek()
-                    + "' follows another rank token with no id between them");
-        }
-        Parsed<Optional<ShapeKeyword>> shape = shape(rank.rest());
-        Parsed<OptionalInt> memberCount = shape.value().isPresent()
-                ? count(shape.rest())
-                : new Parsed<>(OptionalInt.empty(), shape.rest());
+        Cursor afterRank = rank.rest();
+        afterRank.refuse(rank.value().filter(_ -> isRank(afterRank))
+                .map(_ -> "Rank token '" + afterRank.peek() + "' follows another rank token with no id between them"));
+        Parsed<Optional<ShapeKeyword>> shape = shape(afterRank);
+        Parsed<Optional<Integer>> memberCount = shape.value().map(_ -> count(shape.rest()))
+                .orElseGet(() -> Parsed.nothing(shape.rest()));
         Cursor afterShape = memberCount.rest();
-        if (shape.value().isPresent() && isRank(afterShape)) {
-            throw afterShape.fail("Rank token '" + afterShape.peek() + "' follows spawn-type token '"
-                    + shape.value().get().token() + "' - a rank token must come before the spawn-type token it shapes, not after");
-        }
-        if (shape.value().isPresent() && isShape(afterShape)) {
-            throw afterShape.fail("Spawn-type token '" + afterShape.peek() + "' follows '" + shape.value().get().token()
-                    + "' with no enemy id between them");
-        }
+        afterShape.refuse(shape.value().filter(_ -> isRank(afterShape))
+                .map(keyword -> "Rank token '" + afterShape.peek() + "' follows spawn-type token '" + keyword.token()
+                        + "' - a rank token must come before the spawn-type token it shapes, not after"));
+        afterShape.refuse(shape.value().filter(_ -> isShape(afterShape))
+                .map(keyword -> "Spawn-type token '" + afterShape.peek() + "' follows '" + keyword.token()
+                        + "' with no enemy id between them"));
         Parsed<List<Affix>> affixes = affixes(afterShape, defaults.affixes());
         Cursor target = affixes.rest();
         if (!affixes.value().isEmpty() && (isRank(target) || isShape(target))) {
@@ -146,11 +141,10 @@ final class WaveScriptGrammar {
      * the result holds only the ones read here.
      */
     private static Parsed<List<Affix>> affixes(Cursor at, List<Affix> held) throws ScriptFault {
-        List<Affix> read = new ArrayList<>();
+        Parsed<List<Affix>> read = at.many(Affix::of);
+        List<Affix> carried = new ArrayList<>(held);
         Cursor here = at;
-        while (!here.atEnd() && Affix.of(here.peek()).isPresent()) {
-            Affix affix = Affix.of(here.peek()).orElseThrow();
-            List<Affix> carried = Stream.concat(held.stream(), read.stream()).toList();
+        for (Affix affix : read.value()) {
             if (carried.contains(affix)) {
                 throw here.fail("Affix '" + affix.word() + "' is on this slot already");
             }
@@ -162,10 +156,10 @@ final class WaveScriptGrammar {
                     throw here.fail("Affix '" + affix.word() + "' cannot go with '" + other.word() + "'");
                 }
             }
-            read.add(affix);
+            carried.add(affix);
             here = here.next();
         }
-        return new Parsed<>(List.copyOf(read), here);
+        return read;
     }
 
     /** The affixes {@link #affixes} would still accept on a slot that carries {@code carried}. */
@@ -181,10 +175,8 @@ final class WaveScriptGrammar {
     /** What {@code words} lead to: the group they open, or the slot they describe, added to the innermost group. */
     private Cursor item(Cursor at, Words words, OpenGroups groups) throws ScriptFault {
         if (!at.atEnd() && at.peek().equals(WaveScript.GROUP_START)) {
-            if (words.shape().isPresent()) {
-                throw at.fail("Spawn-type token '" + words.shape().get().keyword().token()
-                        + "' shapes one enemy, so it cannot go on brackets");
-            }
+            at.refuse(words.shape().map(shape -> "Spawn-type token '" + shape.keyword().token()
+                    + "' shapes one enemy, so it cannot go on brackets"));
             groups.open(words);
             return at.next();
         }
@@ -210,13 +202,9 @@ final class WaveScriptGrammar {
                     + " e.g. '2 elite swarm 4 walker'");
         }
         if (token.equals(WaveScript.EMPTY_TOKEN)) {
-            if (words.shape().isPresent()) {
-                throw at.fail("The spacer 'e' cannot follow spawn-type token '" + words.shape().get().keyword().token()
-                        + "'");
-            }
-            if (words.rank().isPresent()) {
-                throw at.fail("The spacer 'e' cannot follow rank token '" + words.rank().get() + "'");
-            }
+            at.refuse(words.shape().map(shape -> "The spacer 'e' cannot follow spawn-type token '"
+                    + shape.keyword().token() + "'"));
+            at.refuse(words.rank().map(rank -> "The spacer 'e' cannot follow rank token '" + rank + "'"));
             if (!words.affixes().isEmpty()) {
                 throw at.fail("The spacer 'e' cannot follow affix '" + words.affixes().getLast().word() + "'");
             }
@@ -235,19 +223,15 @@ final class WaveScriptGrammar {
         if (!words.affixes().isEmpty()) {
             return "affix '" + words.affixes().getLast().word() + "' and no enemy id";
         }
-        if (words.shape().isPresent()) {
-            return "spawn-type token '" + words.shape().get().keyword().token() + "' and no enemy id";
-        }
-        if (words.rank().isPresent()) {
-            return "rank token '" + words.rank().get() + "' and no enemy id";
-        }
-        return "count " + words.repeat().orElseThrow() + " and nothing for it to repeat";
+        return words.shape().map(shape -> "spawn-type token '" + shape.keyword().token() + "' and no enemy id")
+                .or(() -> words.rank().map(rank -> "rank token '" + rank + "' and no enemy id"))
+                .orElseGet(() -> "count " + words.repeat().orElseThrow() + " and nothing for it to repeat");
     }
 
     /** What may come next in an item after {@code words}, under {@code defaults}. */
     private NextWords nextInItem(Defaults defaults, Words words) {
         Optional<ShapeWords> shape = words.shape();
-        if (shape.isPresent() && shape.get().keyword().takesMemberCount() && shape.get().members().isEmpty()) {
+        if (shape.filter(ShapeWords::awaitsMembers).isPresent()) {
             return new NextWords(EnumSet.of(NextWords.Kind.MEMBER_COUNT), List.of());
         }
         List<Affix> carried = Stream.concat(defaults.affixes().stream(), words.affixes().stream()).toList();
@@ -273,9 +257,8 @@ final class WaveScriptGrammar {
 
     private WaveSlot enemySlot(Cursor at, Defaults defaults, Words words) throws ScriptFault {
         RankedEnemy enemy = this.catalog.ranked(at.peek());
-        if (enemy.isUnique() && words.rank().isPresent() && words.rank().get() != Rank.BOSS) {
-            throw at.fail("'" + at.peek() + "' is unique and comes only at Boss rank, not " + words.rank().get());
-        }
+        at.refuse(words.rank().filter(rank -> enemy.isUnique() && rank != Rank.BOSS)
+                .map(rank -> "'" + at.peek() + "' is unique and comes only at Boss rank, not " + rank));
         List<Affix> affixes = Stream.concat(defaults.affixes().stream(), words.affixes().stream()).toList();
         if (enemy.isUnique() && !affixes.isEmpty()) {
             throw at.fail("'" + at.peek() + "' is unique and takes no affix");
@@ -289,67 +272,46 @@ final class WaveScriptGrammar {
                 throw at.fail("Affix '" + affix.word() + "' works on the allies near it, so it cannot go on a swarm,"
                         + " whose every member would cast it");
             }
-            Optional<String> problem = affix.problemWith(definition);
-            if (problem.isPresent()) {
-                throw at.fail("Affix '" + affix.word() + "' cannot go on '" + at.peek() + "': " + problem.get());
-            }
+            at.refuse(affix.problemWith(definition)
+                    .map(problem -> "Affix '" + affix.word() + "' cannot go on '" + at.peek() + "': " + problem));
         }
-        SpawnShape spawnShape = words.shape().isPresent()
-                ? shapeFor(at, words.shape().get().keyword(), words.shape().get().members())
-                : SpawnShape.normal();
+        at.refuse(words.shape().flatMap(ShapeWords::countProblem));
+        SpawnShape spawnShape = words.shape().map(ShapeWords::shape).orElseGet(SpawnShape::normal);
         EnemyDefinition affixed = affixes.isEmpty() ? definition : definition.withAffixes(affixes,
                 new AffixContext(rank, spawnShape.healthMultiplier() / definition.healthDivisor()));
         return new EnemySlot(affixed, rank, spawnShape, enemy.isUnique());
     }
 
     private static Parsed<Optional<Rank>> rank(Cursor at) {
-        Optional<Rank> rank = at.atEnd() ? Optional.empty() : RankKeyword.of(at.peek()).map(RankKeyword::rank);
-        return new Parsed<>(rank, rank.isPresent() ? at.next() : at);
+        return at.optional(token -> RankKeyword.of(token).map(RankKeyword::rank));
     }
 
     private static Parsed<Optional<ShapeKeyword>> shape(Cursor at) {
-        Optional<ShapeKeyword> keyword = at.atEnd() ? Optional.empty() : ShapeKeyword.of(at.peek());
-        return new Parsed<>(keyword, keyword.isPresent() ? at.next() : at);
+        return at.optional(ShapeKeyword::of);
     }
 
-    private static Parsed<OptionalInt> count(Cursor at) {
-        OptionalInt count = at.atEnd() ? OptionalInt.empty() : asCount(at.peek());
-        return new Parsed<>(count, count.isPresent() ? at.next() : at);
+    private static Parsed<Optional<Integer>> count(Cursor at) {
+        return at.optional(WaveScriptGrammar::asCount);
     }
 
-    private static OptionalInt asCount(String token) {
+    private static Optional<Integer> asCount(String token) {
         if (!WaveScript.isCountToken(token)) {
-            return OptionalInt.empty();
+            return Optional.empty();
         }
         try {
-            return OptionalInt.of(Integer.parseInt(token));
+            return Optional.of(Integer.parseInt(token));
         } catch (NumberFormatException ex) {
             // Too many digits for an int: as a count it is over any limit.
-            return OptionalInt.of(Integer.MAX_VALUE);
+            return Optional.of(Integer.MAX_VALUE);
         }
     }
 
     private static boolean isRank(Cursor at) {
-        return !at.atEnd() && RankKeyword.of(at.peek()).isPresent();
+        return rank(at).value().isPresent();
     }
 
     private static boolean isShape(Cursor at) {
-        return !at.atEnd() && ShapeKeyword.of(at.peek()).isPresent();
-    }
-
-    private static SpawnShape shapeFor(Cursor at, ShapeKeyword keyword, OptionalInt memberCount) throws ScriptFault {
-        if (!keyword.takesMemberCount()) {
-            if (memberCount.isPresent()) {
-                throw at.fail("Spawn type '" + keyword.token() + "' has a fixed member count and cannot take one;"
-                        + " to repeat it, put the count before the keyword, e.g. '3 " + keyword.token() + " walker'");
-            }
-            return keyword.shape(1);
-        }
-        if (memberCount.isEmpty()) {
-            throw at.fail("Spawn type '" + keyword.token() + "' needs a member count, e.g. '" + keyword.token()
-                    + " 3 walker'");
-        }
-        return keyword.shape(memberCount.getAsInt());
+        return shape(at).value().isPresent();
     }
 
     /**
@@ -394,6 +356,11 @@ final class WaveScriptGrammar {
     }
 
     private record Parsed<T>(T value, Cursor rest) {
+
+        /** An optional production that is not there: nothing read, and the input untouched. */
+        static <T> Parsed<Optional<T>> nothing(Cursor at) {
+            return new Parsed<>(Optional.empty(), at);
+        }
     }
 
     /** What the brackets round an item give it: the rank it takes unless it names one, and affixes it carries. */
@@ -466,10 +433,11 @@ final class WaveScriptGrammar {
     }
 
     /** What an item says before the token it spawns or the bracket it opens. */
-    private record Words(OptionalInt repeat, Optional<Rank> rank, Optional<ShapeWords> shape, List<Affix> affixes) {
+    private record Words(Optional<Integer> repeat, Optional<Rank> rank, Optional<ShapeWords> shape,
+            List<Affix> affixes) {
 
         static Words none() {
-            return new Words(OptionalInt.empty(), Optional.empty(), Optional.empty(), List.of());
+            return new Words(Optional.empty(), Optional.empty(), Optional.empty(), List.of());
         }
 
         int repeatTimes() {
@@ -478,7 +446,28 @@ final class WaveScriptGrammar {
     }
 
     /** A spawn-type keyword and the member count written after it, if any. */
-    private record ShapeWords(ShapeKeyword keyword, OptionalInt members) {
+    private record ShapeWords(ShapeKeyword keyword, Optional<Integer> members) {
+
+        boolean awaitsMembers() {
+            return this.keyword.takesMemberCount() && this.members.isEmpty();
+        }
+
+        /** What is wrong with the member count written, or not written, after the keyword. */
+        Optional<String> countProblem() {
+            String token = this.keyword.token();
+            if (!this.keyword.takesMemberCount()) {
+                return this.members.map(_ -> "Spawn type '" + token + "' has a fixed member count and cannot take"
+                        + " one; to repeat it, put the count before the keyword, e.g. '3 " + token + " walker'");
+            }
+            return this.members.isEmpty()
+                    ? Optional.of("Spawn type '" + token + "' needs a member count, e.g. '" + token + " 3 walker'")
+                    : Optional.empty();
+        }
+
+        /** The shape, once {@link #countProblem} has found nothing; a fixed-count shape is built from one member. */
+        SpawnShape shape() {
+            return this.keyword.shape(this.members.orElse(1));
+        }
     }
 
     /** A position in the non-blank tokens, each bracket a token of its own; moving it makes a new one. */
@@ -501,6 +490,28 @@ final class WaveScriptGrammar {
 
         Cursor next() {
             return new Cursor(this.tokens, this.index + 1);
+        }
+
+        /** {@code read}'s production at this token, or nothing and this cursor unmoved. */
+        <T> Parsed<Optional<T>> optional(Function<String, Optional<T>> read) {
+            return this.atEnd() ? Parsed.nothing(this) : read.apply(this.peek())
+                    .map(value -> new Parsed<>(Optional.of(value), this.next()))
+                    .orElseGet(() -> Parsed.nothing(this));
+        }
+
+        /** {@code read}'s production, as many times in a row as it reads one from here. */
+        <T> Parsed<List<T>> many(Function<String, Optional<T>> read) {
+            List<T> values = this.tokens.subList(this.index, this.tokens.size()).stream().map(read)
+                    .takeWhile(Optional::isPresent).flatMap(Optional::stream).toList();
+            return new Parsed<>(values, new Cursor(this.tokens, this.index + values.size()));
+        }
+
+        /** Fails here for {@code reason}, if there is one. */
+        void refuse(Optional<String> reason) throws ScriptFault {
+            // A lambda cannot throw the checked fault, so the optional is walked as the zero or one reason it holds.
+            for (String why : reason.stream().toList()) {
+                throw this.fail(why);
+            }
         }
 
         /** Names this position and shows the script with it marked, so the fix is a look away. */
