@@ -168,6 +168,7 @@ public final class SeekerTower extends AbstractTower {
             entry(SHATTER.id(), ShatterMechanic::new));
 
     private final TowerStatPublisher published = this.published();
+    private final TowerHits hits = this.hits();
     private final OwnedMechanics<SeekerMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
     private SeekerFight fight = SeekerFight.ready();
     // Its quiet and its fight are measured across a wave's end, so they stay outside the fight state.
@@ -314,16 +315,16 @@ public final class SeekerTower extends AbstractTower {
         Optional<IceKind> iceBefore = iceOn(target);
         HitAdjustment adjustment = this.hitAdjustment(target, HitKind.MISSILE, 0f, stats);
         int amount = Math.round(kind.damageWith(stats) * adjustment.damageFactor());
-        HitResult hit = this.landHit(target, Damage.magic(amount), this.profileOf(shot, adjustment).asAimed());
+        HitResult hit = this.hits.land(target, Damage.magic(amount), this.profileOf(shot, adjustment).asAimed());
         if (hit.dodged()) {
             return;
         }
         boolean shieldTookAll = hit.absorbed() > 0 && hit.landed().amount() == 0;
         if (!shieldTookAll && !target.isDead()) {
             int ticks = Math.round(stats.value(TowerStat.FREEZE_DURATION));
-            this.applyEffect(target, sink -> Effect.freeze(ticks, kind.ice(), sink));
+            this.hits.apply(target, sink -> Effect.freeze(ticks, kind.ice(), sink));
             if (kind.withers()) {
-                this.applyEffect(target, sink -> Effect.withered(ticks, sink));
+                this.hits.apply(target, sink -> Effect.withered(ticks, sink));
             }
             Optional<IceKind> iceAfter = iceOn(target);
             if (iceBefore.isEmpty() && iceAfter.isPresent()) {
@@ -370,7 +371,7 @@ public final class SeekerTower extends AbstractTower {
             float radius = IceWakeMechanic.RADIUS_CELLS * this.cellPixels();
             for (EnemyMob held : this.fight.frozen.holding()) {
                 for (EnemyMob passing : InRangeTargetQuery.around(held, radius).matching(this.context.enemies())) {
-                    this.applyEffect(passing, sink -> Effect.chill(IceWakeMechanic.CHILL, IceWakeMechanic.CHILL_TICKS,
+                    this.hits.apply(passing, sink -> Effect.chill(IceWakeMechanic.CHILL, IceWakeMechanic.CHILL_TICKS,
                             sink));
                 }
             }
@@ -384,7 +385,7 @@ public final class SeekerTower extends AbstractTower {
         AttackProfile profile = this.profileOf(shot, HitAdjustment.none());
         float radius = ShatterMechanic.RADIUS_CELLS * this.cellPixels();
         InRangeTargetQuery.around(freeze.enemy(), radius).matching(this.context.enemies())
-                .forEach(enemy -> this.dealDamage(enemy, damage, profile));
+                .forEach(enemy -> this.hits.deal(enemy, damage, profile));
         this.fight.shatterMarks.add(new ShatterMark(freeze.enemy().position(), radius,
                 this.tickNow(), freeze.kind()));
     }

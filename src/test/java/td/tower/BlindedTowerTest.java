@@ -29,7 +29,7 @@ class BlindedTowerTest {
         }
         tower.beginTick(1);
         EnemyMob enemy = EnemyFixtures.plainMob(world, 1000, 3);
-        return tower.landHit(enemy, Damage.physical(100), AttackProfile.none());
+        return tower.hits().land(enemy, Damage.physical(100), AttackProfile.none());
     }
 
     @Test

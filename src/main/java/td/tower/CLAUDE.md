@@ -6,11 +6,11 @@
   and their constructor just calls `super(...)` (derived board fields are already `final`).
 - A tower's class name names the behaviour, not the shape. Its UI name is `TowerFactory.Type.displayName()`, chosen
   separately and display only: the constant, the class, the node ids and the hotkey keep the class's word.
-- Every hit goes through `AbstractTower.dealDamage`, never `enemy.doDamage`. It accumulates the
+- Every hit goes through the `TowerHits` a tower is handed (`hits.deal`, `hits.land`), never `enemy.doDamage`. It accumulates the
   damage that *landed* (what `doDamage` returns) and won't count a kill on an already-dead mob,
   and it stamps the tower's own `AttackOrigin` on the attack, so an effect can tell this tower's
   hits from another's.
-- After `doCleanup` (sell or teardown), `dealDamage` is a no-op, because a burn the tower applied
+- After `doCleanup` (sell or teardown), nothing lands through `TowerHits`, because a burn the tower applied
   keeps ticking. A tower that subscribes to anything unsubscribes in `doCleanup`.
 - A tower's turn is `act(gameTime)`; what its turn reaches reads the tick through `tickNow()`, never a tick field of
   its own. A projectile lands before the towers act, so its hook (`PointImpact`, `MissileGuide.land`) takes the tick
@@ -85,7 +85,7 @@
   to `[-0.75, 9]`. Every tower's cadence is its `FireClock` advanced by `attackRate()`.
 - Enemy disruption reaches a tower only through `GameWorld.disruptions()`, sampled at its centre in
   `beginTick`, and folds in as negative attack speed and range in cells, times `DISRUPTION_TAKEN`. Blinding fields
-  (`GameWorld.zones().disruptionAt`) add to it a miss chance: `AbstractTower.landHit` rolls it for every hit, and a miss
+  (`GameWorld.zones().disruptionAt`) add to it a miss chance: `TowerHits.land` rolls it for every hit, and a miss
   reads as a dodge.
 - A kill this tower makes runs `onKill(EnemyMob)` (the mob still carries the effects it died
   under); a kill made from inside the hook triggers nothing.
@@ -95,10 +95,10 @@
   Every attack starts with `beginShot()`, which spends shot charges and returns the stats for that
   attack; use them, not the published ones. A hit that lands ticks after its shot (a bullet, a shell)
   carries those stats to where it lands and never reads the live ones there.
-- How long a tower's timed buffs last is a stat (`BUFF_DURATION`). Every effect goes through `applyEffect`; nothing
+- How long a tower's timed buffs last is a stat (`BUFF_DURATION`). Every effect goes through `hits.apply`; nothing
   on the tower scales how long it lasts.
-- `dealDamage` sends the hit with `TowerStats.attack()`; a special shot passes a one-off profile.
-  Damage that ticks goes through `dealPeriodicDamage` and never crits. The hit that starts a pool
+- `hits.deal` sends the hit with `TowerStats.attack()`; a special shot passes a one-off profile.
+  Damage that ticks goes through `hits.dealPeriodic` and never crits. The hit that starts a pool
   scales it by `potencyOfHit`.
 
 ## Abilities
@@ -173,7 +173,7 @@
   or flips a capability is data on its node: `withProc`, `withHitBonus`, `withTargeting` (the first
   owned node that sets one decides), `withCapability`. Every attacking tower applies
   `hitAdjustment(...)` to each hit it computes and reports each landed attack with `report(...)` after
-  its mechanics settled it; hit bonuses add. A hit aimed at one enemy is `asAimed()` and lands through `landHit`;
+  its mechanics settled it; hit bonuses add. A hit aimed at one enemy is `asAimed()` and lands through `hits.land`;
   a dodge is never reported nor settled by mechanics that answer a landed hit.
 - Never check `owns(...)` in tower code; Checkstyle rejects it.
 - A node that adds a mechanic brings a `*Mechanic` class, in the tower's own package. A static `MechanicCatalogue`

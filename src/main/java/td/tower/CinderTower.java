@@ -126,6 +126,7 @@ public final class CinderTower extends AbstractTower {
             entry(THERMAL_SHOCK.id(), ThermalShockMechanic::new));
 
     private final TowerStatPublisher published = this.published();
+    private final TowerHits hits = this.hits();
     private final TurretAim turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, this.restHeading());
     private final OwnedMechanics<CinderMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
     private final TargetSelector nearest = PreferringSelector.priority(new NearestSelector(this.centerX, this.centerY));
@@ -205,10 +206,10 @@ public final class CinderTower extends AbstractTower {
             float fed = this.feed(enemy, perTick * spec.flameAt(off, halfWidth), spec);
             this.fight.caught.add(new Caught(enemy, DamageUnits.inPoints(fed) * TickRate.TICKS_PER_SECOND, inCore));
             if (spec.singe()) {
-                this.applyEffect(enemy, sink -> Effect.singed(SingeMechanic.LINGER_TICKS, sink));
+                this.hits.apply(enemy, sink -> Effect.singed(SingeMechanic.LINGER_TICKS, sink));
             }
             if (checksHeat && fuelOf(enemy, spec.fire()) >= hot) {
-                this.applyEffect(enemy, sink -> Effect.dazed(HeatstrokeMechanic.DAZE_TICKS, sink));
+                this.hits.apply(enemy, sink -> Effect.dazed(HeatstrokeMechanic.DAZE_TICKS, sink));
             }
         }
     }
@@ -222,9 +223,9 @@ public final class CinderTower extends AbstractTower {
             return 0f;
         }
         if (spec.soulfire()) {
-            this.applyEffect(enemy, sink -> Effect.soulfire(poured, sink), this.published.stats().attack().asPeriodic().asShadow());
+            this.hits.apply(enemy, sink -> Effect.soulfire(poured, sink), this.published.stats().attack().asPeriodic().asShadow());
         } else {
-            this.applyEffect(enemy, sink -> Effect.burn(poured, sink));
+            this.hits.apply(enemy, sink -> Effect.burn(poured, sink));
         }
         return poured.amount();
     }

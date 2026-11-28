@@ -1,18 +1,11 @@
 package td.tower;
 
 import td.damage.AttackOrigin;
-import td.damage.AttackProfile;
-import td.damage.Damage;
-import td.damage.Delivery;
-import td.economy.EconomyDelta;
 import td.economy.Refund;
-import td.effect.DamageSink;
-import td.effect.Effect;
 import td.effect.StackingDebuff;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyTarget;
 import td.enemy.EnemyWalk;
-import td.enemy.HitResult;
 import td.path.Bearing;
 import td.stat.DisruptionPenalty;
 import td.stat.StatModifiers;
@@ -48,7 +41,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
@@ -90,8 +82,8 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     private final NodeWording nodeWords;
     /** How many mobs had gone live when this tower was built; only later ones count for its XP. */
     private final long entriesBeforeBuilt;
-    private final TowerAccounting accounting = new TowerAccounting();
-    private volatile boolean removed = false;
+    private final TowerAccounting accounting;
+    private final TowerHits hits;
     private final ActiveTowerStatuses statuses = new ActiveTowerStatuses();
     private final ProcActions procActions = new TowerProcActions();
     private volatile TierRise tierRise = TierRise.none();
@@ -110,7 +102,6 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     private List<HitBonus> armedBonuses = List.of();
     private List<Proc> armedProcs = List.of();
     private float xpRemainder;
-    private boolean inKillHook;
 
     /**
      * Converts the cell coordinates to the pixel centre and range. A tower that hits every tick
@@ -132,6 +123,9 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
         this.centerY = this.boardY + scale / 2;
         Supplier<OwnedMechanics<? extends Mechanic>> mechanics = this::ownedMechanics;
         this.published = new TowerStatPublisher(this, base, this.experience, context.towers(), scale);
+        this.accounting = new TowerAccounting(context.waves(), this::tickNow);
+        this.hits = new TowerHits(this, this.published, this.accounting, context.towers(), context.economy(),
+                context.random(), this::onKill);
         this.purchases = new TowerPurchases(paid, context.economy(), context.waves());
         this.upgrades = new TowerUpgrades(this, context, this.published, this.purchases, this.experience, mechanics);
         SheetRows rows = new SheetRows(base, new AttackRows(base, this.published.authored(), this::cellPixels), this);
@@ -241,6 +235,11 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
         return this.baseStats;
     }
 
+    /** How its hits and effects land on an enemy. */
+    protected final TowerHits hits() {
+        return this.hits;
+    }
+
     /** Its stats and the nodes they were worked out for, as published. */
     protected final TowerStatPublisher published() {
         return this.published;
@@ -277,123 +276,6 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     @Override
     public void recalculateStats() {
         this.published.republish();
-    }
-
-    /**
-     * Every hit goes through here, so accounting is right whichever subclass fires. The hit carries
-     * this tower's current {@link AttackProfile}; the target rolls the crit.
-     * <p>
-     * Counts the damage that actually landed, and what a shield absorbed of it, not the damage fired. A kill adds the upgrades'
-     * bounty bonus in credits, not score. A hit on a mob already killed this tick is not a second
-     * kill. A no-op once the tower is sold, so a lingering burn stops crediting it.
-     *
-     * @return whether the hit landed as a critical hit
-     */
-    protected boolean dealDamage(EnemyMob enemy, Damage damage) {
-        return this.dealDamage(enemy, damage, this.published.stats().attack());
-    }
-
-    /** {@link #dealDamage(EnemyMob, Damage)} with a one-off attack profile, for a special shot. */
-    protected boolean dealDamage(EnemyMob enemy, Damage damage, AttackProfile attacker) {
-        return this.landHit(enemy, damage, attacker).critical();
-    }
-
-    /**
-     * {@link #dealDamage(EnemyMob, Damage, AttackProfile)} for a tower that needs the whole result: an aimed
-     * hit can be dodged, and a dodge is no hit at all, so it withers nothing and credits nothing.
-     */
-    protected HitResult landHit(EnemyMob enemy, Damage damage, AttackProfile attacker) {
-        if (this.removed) {
-            return HitResult.none();
-        }
-        if (attacker.delivery() == Delivery.HIT && this.isBlinded()) {
-            return HitResult.dodge();
-        }
-        boolean wasAlive = !enemy.isDead();
-        HitResult result = enemy.takeHit(damage, attacker.withOrigin(this.origin));
-        if (result.dodged()) {
-            return result;
-        }
-        if (wasAlive) {
-            boolean killed = enemy.isDead();
-            this.accounting.credit(result.credited(), killed, this.context.waves().started(), this.currentTick);
-            this.context.towers().reportHit(this, enemy, result);
-            if (killed) {
-                float bountyBonus = this.published.stats().bountyBonus();
-                if (bountyBonus != 0f) {
-                    this.context.economy().apply(EconomyDelta.credits(
-                            Math.round(enemy.getBounty() * bountyBonus)));
-                }
-                this.runKillHook(enemy);
-            }
-        }
-        return result;
-    }
-
-    /** Whether blinding fields over the tower make this hit miss; the random source is only drawn from when they do. */
-    private boolean isBlinded() {
-        float chance = this.published.stats().missChance();
-        return chance > 0f && this.context.random().nextDouble() < chance;
-    }
-
-    /**
-     * Runs {@link #onKill} for a kill this tower made. A kill made from inside the hook (an
-     * explosion's) triggers nothing, so hooks never chain.
-     */
-    private void runKillHook(EnemyMob killed) {
-        if (this.inKillHook) {
-            return;
-        }
-        this.inKillHook = true;
-        try {
-            this.onKill(killed);
-        } finally {
-            this.inKillHook = false;
-        }
-    }
-
-    /**
-     * Damage that ticks (a burn or poison pulse, a field's tick), credited like a hit but never a
-     * crit: the hit that starts it is the one that can crit.
-     *
-     * @return {@code false} always; periodic damage is never critical
-     */
-    protected boolean dealPeriodicDamage(EnemyMob enemy, Damage damage) {
-        return this.dealDamage(enemy, damage, this.published.stats().attack().asPeriodic());
-    }
-
-    /**
-     * How much stronger the damage over time a hit starts should be: this tower's crit factor
-     * against {@code target} if the hit was critical, otherwise {@code 1}.
-     */
-    protected float potencyOfHit(EnemyMob target, boolean critical) {
-        return critical ? target.critFactorFor(this.published.stats().attack()) : 1f;
-    }
-
-    /**
-     * Puts an effect on {@code target}. Whatever damage it deals is credited to this tower as
-     * periodic damage, so it never crits and never spends a mark.
-     */
-    protected void applyEffect(EnemyMob target, Function<DamageSink, Effect> effect) {
-        this.applyEffect(target, effect, this.published.stats().attack().asPeriodic());
-    }
-
-    /** As {@link #applyEffect(EnemyMob, Function)}, with the effect's damage dealt as {@code attack}. */
-    protected void applyEffect(EnemyMob target, Function<DamageSink, Effect> effect, AttackProfile attack) {
-        target.applyEffect(effect.apply(d -> this.dealDamage(target, d, attack)), this.origin);
-    }
-
-    /**
-     * Adds {@code stacks} to a shared count on {@code target}, held and faded by the count's own rule; the
-     * stacks belong to the enemy, not this tower.
-     */
-    protected void applyStacks(EnemyMob target, StackingDebuff debuff, int stacks) {
-        this.applyEffect(target, _ -> debuff.effect(stacks));
-    }
-
-    /** Makes {@code target} targetable by every tower for {@code durationTicks}, even if invisible. */
-    protected void reveal(EnemyMob target, int durationTicks) {
-        this.applyEffect(target, sink -> Effect.revealed(durationTicks, sink));
     }
 
     /**
@@ -843,7 +725,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
 
         @Override
         public void applyStacks(EnemyMob target, StackingDebuff debuff, int stacks) {
-            AbstractTower.this.applyStacks(target, debuff, stacks);
+            AbstractTower.this.hits.applyStacks(target, debuff, stacks);
         }
 
         @Override
@@ -854,6 +736,6 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
 
     /** Marks this tower gone, so effects it applied stop crediting it after the refund. */
     public void doCleanup() {
-        this.removed = true;
+        this.hits.retire();
     }
 }

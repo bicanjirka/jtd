@@ -150,6 +150,7 @@ public final class PulseTower extends AbstractTower {
             entry(SWIFT_SHADOW.id(), SwiftShadowMechanic::new));
 
     private final TowerStatPublisher published = this.published();
+    private final TowerHits hits = this.hits();
     private final OwnedMechanics<PulseMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
     private PulseFight fight = PulseFight.ready();
     // Built anew as each turn starts, so a wave's end leaves it where it stopped: the look draws it there.
@@ -223,7 +224,7 @@ public final class PulseTower extends AbstractTower {
                 adjustment = this.hitAdjustment(enemy, HitKind.FIELD, 0f, shot);
             }
             int perTick = Math.round(shot.damage() / TickRate.TICKS_PER_SECOND * adjustment.damageFactor());
-            this.dealDamage(enemy, Damage.magic(perTick), shot.attack().asPeriodic());
+            this.hits.deal(enemy, Damage.magic(perTick), shot.attack().asPeriodic());
         }
     }
 
@@ -234,13 +235,13 @@ public final class PulseTower extends AbstractTower {
     private void holdInside(EnemyMob enemy, PulseSpec spec, int ticksInside) {
         float drag = Math.min(spec.dragCap(),
                 BASE_DRAG + this.published.stats().value(TowerStat.DRAG_PER_TOLL) * enemy.effectStacks(EffectKind.TOLL));
-        this.applyEffect(enemy, sink -> Effect.dragged(drag, LINGER_TICKS, sink));
+        this.hits.apply(enemy, sink -> Effect.dragged(drag, LINGER_TICKS, sink));
         if (spec.silences()) {
-            this.applyEffect(enemy, sink -> Effect.silenced(LINGER_TICKS, sink));
+            this.hits.apply(enemy, sink -> Effect.silenced(LINGER_TICKS, sink));
         }
         GravitySpec gravity = spec.gravity();
         if (gravity.isActive() && ticksInside == gravity.afterTicks()) {
-            this.applyEffect(enemy, sink -> Effect.dazed(gravity.dazeTicks(), sink));
+            this.hits.apply(enemy, sink -> Effect.dazed(gravity.dazeTicks(), sink));
         }
     }
 
@@ -250,7 +251,7 @@ public final class PulseTower extends AbstractTower {
         Damage ring = Damage.magic(DamageUnits.ofPoints(spec.knell()));
         for (EnemyMob enemy : inside) {
             HitAdjustment adjustment = this.hitAdjustment(enemy, HitKind.FIELD, 0f, shot);
-            boolean critical = this.dealDamage(enemy, ring.scaledBy(adjustment.damageFactor()), shot.attack());
+            boolean critical = this.hits.deal(enemy, ring.scaledBy(adjustment.damageFactor()), shot.attack());
             this.report(enemy, HitKind.FIELD, critical, enemy.isDead());
         }
         this.fight.lastKnell = OptionalInt.of(gameTime);
@@ -291,12 +292,12 @@ public final class PulseTower extends AbstractTower {
             HitAdjustment adjustment = this.hitAdjustment(enemy, HitKind.BEAM, 0f, shot);
             Damage hit = Damage.magic(DamageUnits.ofPoints(sundial.damagePoints() * factor))
                     .scaledBy(adjustment.damageFactor());
-            HitResult result = this.landHit(enemy, hit, aimed);
+            HitResult result = this.hits.land(enemy, hit, aimed);
             if (result.dodged()) {
                 continue;
             }
             if (enemy.effectStacks(EffectKind.TOLL) < PulseSpec.TOLL_CAP) {
-                this.applyEffect(enemy, _ -> Effect.toll(1));
+                this.hits.apply(enemy, _ -> Effect.toll(1));
             }
             this.report(enemy, HitKind.BEAM, result.critical(), enemy.isDead());
         }

@@ -246,6 +246,7 @@ public final class SplashTower extends AbstractTower {
             entry(UpgradeTree.tierNodeId(2), SpellMarkMechanic::new));
 
     private final TowerStatPublisher published = this.published();
+    private final TowerHits hits = this.hits();
     private final OwnedMechanics<SplashMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
     private final TargetSelector randomAim;
     private final Hexing hexing = new Hexing();
@@ -364,7 +365,7 @@ public final class SplashTower extends AbstractTower {
             float share = dx * dx + dy * dy <= core2 ? 1f : EDGE_SHARE;
             HitAdjustment adjustment = this.hitAdjustment(enemy, HitKind.BLAST, 0f, stats);
             int amount = Math.round(stats.damage() * share * adjustment.damageFactor());
-            HitResult hit = this.landHit(enemy, Damage.physical(amount), adjustment.applyTo(stats.attack()));
+            HitResult hit = this.hits.land(enemy, Damage.physical(amount), adjustment.applyTo(stats.attack()));
             if (hit.dodged()) {
                 continue;
             }
@@ -423,7 +424,7 @@ public final class SplashTower extends AbstractTower {
         AttackProfile attack = adjustment.applyTo(stats.attack()).withCritChance(arc.critChance());
         attack = attack.withCritMultiplier(Math.max(attack.critMultiplier(), arc.critMultiplier()));
         Vec2 at = target.position();
-        HitResult hit = this.landHit(target, Damage.magic(amount), attack);
+        HitResult hit = this.hits.land(target, Damage.magic(amount), attack);
         run.spend(target);
         if (!hit.dodged()) {
             this.report(target, HitKind.ARC, hit.critical(), target.isDead());
@@ -452,7 +453,7 @@ public final class SplashTower extends AbstractTower {
 
     /** Static: this tower's stack discharges into the enemy alone, and a spark runs home with Sparks. */
     private void discharge(EnemyMob enemy) {
-        this.dealDamage(enemy, StaticMechanic.discharge(), this.published.stats().attack().withoutCrits());
+        this.hits.deal(enemy, StaticMechanic.discharge(), this.published.stats().attack().withoutCrits());
         this.sendHome(enemy, Passive.STATIC);
     }
 
@@ -461,7 +462,7 @@ public final class SplashTower extends AbstractTower {
         InRangeTargetQuery.around(dead, SoulbrandMechanic.BURST_CELLS * this.cellPixels())
                 .matching(this.context.enemies()).stream()
                 .filter(enemy -> !enemy.isDead())
-                .forEach(enemy -> this.dealDamage(enemy, SoulbrandMechanic.burst(), this.published.stats().attack().withoutCrits()));
+                .forEach(enemy -> this.hits.deal(enemy, SoulbrandMechanic.burst(), this.published.stats().attack().withoutCrits()));
         this.sendHome(dead, Passive.SOULBRAND);
     }
 
@@ -541,10 +542,10 @@ public final class SplashTower extends AbstractTower {
             this.fight.hexKeeper.record(target, hex.kind(), ticks);
         }
         if (pending.dose().marks()) {
-            this.applyEffect(target, sink -> Effect.vulnerable(1, ticks, sink));
+            this.hits.apply(target, sink -> Effect.vulnerable(1, ticks, sink));
         }
         if (hexes.choking()) {
-            this.applyEffect(target, sink -> Effect.silenced(ticks, sink));
+            this.hits.apply(target, sink -> Effect.silenced(ticks, sink));
         }
     }
 
@@ -697,7 +698,7 @@ public final class SplashTower extends AbstractTower {
                 this.marked(enemy, SplashTower.this.strike(enemy, above, DamageUnits.ofPoints(points), stats,
                         BoltKind.THUNDERSTRIKE));
                 if (!enemy.isDead()) {
-                    SplashTower.this.applyEffect(enemy,
+                    SplashTower.this.hits.apply(enemy,
                             sink -> Effect.dazed(Math.round(dazeSeconds * TICKS_PER_SECOND), sink));
                 }
                 return true;
@@ -725,7 +726,7 @@ public final class SplashTower extends AbstractTower {
 
     /** A cast's bolt: magic that never crits, and tags nothing. */
     private HitResult strike(EnemyMob enemy, Vec2 from, int amount, TowerStats stats, BoltKind kind) {
-        HitResult hit = this.landHit(enemy, Damage.magic(amount), stats.attack().withoutCrits());
+        HitResult hit = this.hits.land(enemy, Damage.magic(amount), stats.attack().withoutCrits());
         if (!hit.dodged()) {
             this.report(enemy, HitKind.ARC, false, enemy.isDead());
         }
@@ -736,7 +737,7 @@ public final class SplashTower extends AbstractTower {
 
     /** A spell's lightning leaves {@code enemy} Vulnerable for a while. */
     private void leaveJolted(EnemyMob enemy) {
-        this.applyEffect(enemy, sink -> Effect.vulnerable(1,
+        this.hits.apply(enemy, sink -> Effect.vulnerable(1,
                 Math.round(SpellMarkMechanic.JOLT_SECONDS * TICKS_PER_SECOND), sink));
     }
 
@@ -750,19 +751,19 @@ public final class SplashTower extends AbstractTower {
 
         @Override
         public void curse(EnemyMob target, EffectKind kind, int ticks) {
-            SplashTower.this.applyEffect(target, sink -> Effect.hex(kind, ticks, sink));
+            SplashTower.this.hits.apply(target, sink -> Effect.hex(kind, ticks, sink));
         }
 
         @Override
         public void blight(EnemyMob target, int ticks, float slowPerTick, float start) {
             float held = target.activeEffect(EffectKind.BLIGHT).map(Effect::grownSlow).orElse(0f);
-            SplashTower.this.applyEffect(target, sink -> Effect.blight(ticks, slowPerTick, start, held, sink));
+            SplashTower.this.hits.apply(target, sink -> Effect.blight(ticks, slowPerTick, start, held, sink));
         }
 
         @Override
         public void poison(EnemyMob target, float points) {
             Damage fuel = Damage.magic(DamageUnits.ofPoints(points));
-            SplashTower.this.applyEffect(target, sink -> Effect.poison(fuel, sink));
+            SplashTower.this.hits.apply(target, sink -> Effect.poison(fuel, sink));
         }
     }
 
@@ -771,7 +772,7 @@ public final class SplashTower extends AbstractTower {
 
         @Override
         public void dealShadowHit(EnemyMob target, Damage damage) {
-            SplashTower.this.landHit(target, damage, SplashTower.this.published.stats().attack().withoutCrits().asShadow());
+            SplashTower.this.hits.land(target, damage, SplashTower.this.published.stats().attack().withoutCrits().asShadow());
         }
 
         @Override

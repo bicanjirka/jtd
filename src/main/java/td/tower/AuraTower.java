@@ -194,6 +194,7 @@ public final class AuraTower extends AbstractTower {
     };
 
     private final TowerStatPublisher published = this.published();
+    private final TowerHits hits = this.hits();
     private final OwnedMechanics<AuraMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
     // Both threads ask for the spec; the fold is cached per mechanic list, which a purchase replaces whole.
     private final KeptAnswer<List<AuraMechanic>, LightSpec> folded = KeptAnswer.byIdentity();
@@ -440,10 +441,10 @@ public final class AuraTower extends AbstractTower {
                 if (entered && enemy.isHidden()) {
                     revealed.add(new RevealedEnemy(enemy, gameTime));
                 }
-                this.reveal(enemy, revealTicks);
+                this.hits.reveal(enemy, revealTicks);
             }
             if (spec.edge() == LightSpec.Edge.GLARE) {
-                this.applyEffect(enemy, sink -> Effect.exposed(LINGER_TICKS, sink));
+                this.hits.apply(enemy, sink -> Effect.exposed(LINGER_TICKS, sink));
             }
             marks.forEach(mark -> this.carry(mark, enemy, entered));
         }
@@ -483,7 +484,7 @@ public final class AuraTower extends AbstractTower {
         }
         Optional<EnemyMob> keep = this.fight.held.filter(enemy -> !enemy.isDead() && inside.contains(enemy));
         Optional<EnemyMob> next = keep.or(() -> spotlight.selector(this.cellPixels()).selectFrom(inside));
-        next.ifPresent(enemy -> this.applyEffect(enemy, sink -> Effect.priority(LINGER_TICKS, sink)));
+        next.ifPresent(enemy -> this.hits.apply(enemy, sink -> Effect.priority(LINGER_TICKS, sink)));
         this.fight.held = next;
     }
 
@@ -495,22 +496,22 @@ public final class AuraTower extends AbstractTower {
         switch (mark) {
             case SUNDER -> {
                 if (landsAgain(enemy, EffectKind.SUNDERED, entered)) {
-                    this.applyStacks(enemy, StackingDebuff.SUNDERED, mark.stacks());
+                    this.hits.applyStacks(enemy, StackingDebuff.SUNDERED, mark.stacks());
                 }
             }
             case UNRAVEL -> {
                 if (landsAgain(enemy, EffectKind.UNRAVELED, entered)) {
-                    this.applyStacks(enemy, StackingDebuff.UNRAVELED, mark.stacks());
+                    this.hits.applyStacks(enemy, StackingDebuff.UNRAVELED, mark.stacks());
                 }
             }
             case TOLL -> {
                 if (landsAgain(enemy, EffectKind.TOLL, entered)) {
-                    this.applyEffect(enemy, _ -> Effect.toll(mark.stacks()));
+                    this.hits.apply(enemy, _ -> Effect.toll(mark.stacks()));
                 }
             }
-            case CRACK -> this.applyEffect(enemy, sink -> Effect.cracked(mark.stacks(), MortarTower.CRACKED_TICKS, sink));
-            case SINGE -> this.applyEffect(enemy, sink -> Effect.singed(LINGER_TICKS, sink));
-            case VULNERABLE -> this.applyEffect(enemy, sink -> Effect.vulnerable(mark.stacks(), LINGER_TICKS, sink));
+            case CRACK -> this.hits.apply(enemy, sink -> Effect.cracked(mark.stacks(), MortarTower.CRACKED_TICKS, sink));
+            case SINGE -> this.hits.apply(enemy, sink -> Effect.singed(LINGER_TICKS, sink));
+            case VULNERABLE -> this.hits.apply(enemy, sink -> Effect.vulnerable(mark.stacks(), LINGER_TICKS, sink));
         }
     }
 

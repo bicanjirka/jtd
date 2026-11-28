@@ -255,7 +255,7 @@ the tower's `StrategyBuilds` names and `docs/CONTENT.md`; then
   (not the loop's far side) is needed to catch a stream. A shop icon check is a scratch class in `td.ui` painting
   `TowerIcons.paint` next to the neighbours.
 - **Mechanics reuse.** Shadow damage is `AttackProfile.asShadow()`; a tower's effect can deal it through
-  `AbstractTower.applyEffect(target, effect, attack)`. The pool rule (100 fuel in 4 s, time grows with the root of the
+  `TowerHits.apply(target, effect, attack)`. The pool rule (100 fuel in 4 s, time grows with the root of the
   fuel) is shared by every tower: a pace change goes in the final cross-tower pass, not in one tower's step.
 
 ## Lessons from the Beacon's retune

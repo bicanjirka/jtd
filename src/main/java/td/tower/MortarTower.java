@@ -244,17 +244,18 @@ public final class MortarTower extends AbstractTower {
     };
 
     private final TowerStatPublisher published = this.published();
+    private final TowerHits hits = this.hits();
     private final TurretAim turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, this.restHeading());
     private final OwnedMechanics<MortarMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
     private final ZoneOwner zoneOwner = new ZoneOwner() {
         @Override
         public void applyEffect(EnemyMob target, Function<DamageSink, Effect> effect) {
-            MortarTower.this.applyEffect(target, effect);
+            MortarTower.this.hits.apply(target, effect);
         }
 
         @Override
         public void dealPeriodicDamage(EnemyMob target, Damage damage) {
-            MortarTower.this.dealPeriodicDamage(target, damage);
+            MortarTower.this.hits.dealPeriodic(target, damage);
         }
     };
     private final List<BlastMark> blastMarks = new ArrayList<>();
@@ -517,7 +518,7 @@ public final class MortarTower extends AbstractTower {
             boolean inCore = dx * dx + dy * dy <= core2;
             HitAdjustment adjustment = this.hitAdjustment(enemy, HitKind.BLAST, 0f, stats);
             int amount = Math.round(damage * (inCore ? 1f : blast.edgeShare()) * adjustment.damageFactor());
-            HitResult hit = this.landHit(enemy, Damage.of(kind.damageType(), amount), adjustment.applyTo(stats.attack()));
+            HitResult hit = this.hits.land(enemy, Damage.of(kind.damageType(), amount), adjustment.applyTo(stats.attack()));
             if (hit.dodged()) {
                 continue;
             }
@@ -540,7 +541,7 @@ public final class MortarTower extends AbstractTower {
     private void irradiateTheBoard() {
         for (EnemyMob enemy : this.context.enemies().getEnemies()) {
             if (enemy.validTarget()) {
-                this.applyEffect(enemy, sink -> Effect.irradiated(ShellKind.RADIATION_POINTS_PER_SECOND,
+                this.hits.apply(enemy, sink -> Effect.irradiated(ShellKind.RADIATION_POINTS_PER_SECOND,
                         ShellKind.RADIATION_HALF_LIFE_TICKS, sink));
             }
         }
@@ -560,7 +561,7 @@ public final class MortarTower extends AbstractTower {
         if (spec.crackStacks() == 0) {
             return;
         }
-        this.applyEffect(enemy, sink -> Effect.cracked(spec.crackStacks(), CRACKED_TICKS, sink));
+        this.hits.apply(enemy, sink -> Effect.cracked(spec.crackStacks(), CRACKED_TICKS, sink));
     }
 
     /**
@@ -573,12 +574,12 @@ public final class MortarTower extends AbstractTower {
             }
             case CONCUSSION -> {
                 int ticks = inCore ? ConcussionMechanic.CORE_DAZE_TICKS : ConcussionMechanic.EDGE_DAZE_TICKS;
-                this.applyEffect(enemy, sink -> Effect.dazed(ticks, sink));
+                this.hits.apply(enemy, sink -> Effect.dazed(ticks, sink));
             }
             case SHRAPNEL -> {
                 AttackProfile bleed = stats.attack().pastArmorAndPlating().asPeriodic();
-                this.applyEffect(enemy, _ -> Effect.bleeding(ShrapnelMechanic.bleedPerCell(dealt), Effect.BLEED_TICKS,
-                        bled -> this.dealDamage(enemy, bled, bleed)));
+                this.hits.apply(enemy, _ -> Effect.bleeding(ShrapnelMechanic.bleedPerCell(dealt), Effect.BLEED_TICKS,
+                        bled -> this.hits.deal(enemy, bled, bleed)));
             }
         }
     }

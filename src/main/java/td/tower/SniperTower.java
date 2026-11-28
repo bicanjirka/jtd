@@ -182,6 +182,7 @@ public final class SniperTower extends AbstractTower {
             entry(HEADHUNTER.id(), HeadhunterMechanic::new));
 
     private final TowerStatPublisher published = this.published();
+    private final TowerHits hits = this.hits();
     private final TurretAim turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, this.restHeading());
     private final OwnedMechanics<SniperMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
     private SniperFight fight = SniperFight.ready();
@@ -346,7 +347,7 @@ public final class SniperTower extends AbstractTower {
     /** The bullet's hit on its target, with the stats it was fired with. */
     private HitResult strike(Bullet bullet) {
         SniperShot shot = bullet.shot().aimed();
-        return this.landHit(bullet.target(), Damage.of(shot.type(), shot.amountOn(bullet.stats().damage())),
+        return this.hits.land(bullet.target(), Damage.of(shot.type(), shot.amountOn(bullet.stats().damage())),
                 shot.attack());
     }
 
@@ -515,7 +516,7 @@ public final class SniperTower extends AbstractTower {
         @Override
         public boolean execute(EnemyMob target) {
             AttackProfile finisher = AttackProfile.none().pastArmorAndPlating().asPeriodic();
-            SniperTower.this.dealDamage(target, Damage.physical(EXECUTION_DAMAGE), finisher);
+            SniperTower.this.hits.deal(target, Damage.physical(EXECUTION_DAMAGE), finisher);
             if (target.isDead()) {
                 SniperTower.this.fight.lastExecution = Optional.of(new Execution(target.position(),
                         SniperTower.this.tickNow(), target));
@@ -527,13 +528,13 @@ public final class SniperTower extends AbstractTower {
         public void bleed(EnemyMob target, float sharePerCell, int ticks) {
             int perCell = Math.round(this.hit.credited() * sharePerCell);
             AttackProfile bleed = this.landed.stats().attack().pastArmorAndPlating().asPeriodic();
-            SniperTower.this.applyEffect(target, _ -> Effect.bleeding(perCell, ticks,
-                    bled -> SniperTower.this.dealDamage(target, bled, bleed)));
+            SniperTower.this.hits.apply(target, _ -> Effect.bleeding(perCell, ticks,
+                    bled -> SniperTower.this.hits.deal(target, bled, bleed)));
         }
 
         @Override
         public void expose(EnemyMob target, int ticks) {
-            SniperTower.this.applyEffect(target, sink -> Effect.exposed(ticks, sink));
+            SniperTower.this.hits.apply(target, sink -> Effect.exposed(ticks, sink));
         }
 
         @Override

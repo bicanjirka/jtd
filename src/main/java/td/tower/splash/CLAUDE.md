@@ -21,7 +21,7 @@ rules shared by every tower are in `td/tower/CLAUDE.md`.
   (`ArcSpec.spell`). A stone is never a spell.
 - A spell's damage (an Arc's jump, a cast's bolt, a hex's poison) is a flat number of points its mechanic holds,
   never a share of the tower's damage; only the hit's own adjustments move it.
-- A Hexer's hex is an enemy effect in `EffectCategory.HEX`, applied through `applyEffect` once its curse arrives, and
+- A Hexer's hex is an enemy effect in `EffectCategory.HEX`, applied through `hits.apply` once its curse arrives, and
   that effect is the hex's only timer. The Hexer's `HexKeeper` only watches it: what a hex pays out when it ends, and
   where it jumps when its carrier is killed, is settled at the start of the Hexer's tick, never by the enemy. The keeper
   reaches its caster only through `HexCaster`, so the dev panel's caster pays hexes out by the same rules. Each hex

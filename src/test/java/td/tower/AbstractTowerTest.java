@@ -175,7 +175,7 @@ class AbstractTowerTest {
         FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.none());
         EnemyMob enemy = EnemyFixtures.plainMob(this.context, 1000, 3);
 
-        tower.dealDamage(enemy, Damage.physical(4000));
+        tower.hits().deal(enemy, Damage.physical(4000));
 
         assertThat(tower.getDamageDealt()).isEqualTo(4000);
         assertThat(tower.getKillCount()).isZero();
@@ -193,11 +193,11 @@ class AbstractTowerTest {
         this.context.waves().announce(0);
 
         tower.beginTick(1);
-        tower.dealDamage(enemy, Damage.physical(4000));
+        tower.hits().deal(enemy, Damage.physical(4000));
         tower.beginTick(1 + second);
-        tower.dealDamage(enemy, Damage.physical(4000));
+        tower.hits().deal(enemy, Damage.physical(4000));
         tower.beginTick(1 + 2 * second);
-        tower.dealPeriodicDamage(enemy, Damage.physical(4000));
+        tower.hits().dealPeriodic(enemy, Damage.physical(4000));
 
         assertThat(waveDpsRows(tower)).singleElement().satisfies(row -> assertThat(row.current())
                 .isCloseTo(DamageUnits.inPoints(8000) / 2f, within(0.01f)));
@@ -215,7 +215,7 @@ class AbstractTowerTest {
         List<HitResult> heard = new ArrayList<>();
         this.context.towers().addHitListener((who, whom, result) -> heard.add(result));
 
-        tower.dealDamage(enemy, Damage.physical(4000));
+        tower.hits().deal(enemy, Damage.physical(4000));
 
         assertThat(heard).singleElement().satisfies(result -> {
             assertThat(result.credited()).isEqualTo(healthBefore);
@@ -229,7 +229,7 @@ class AbstractTowerTest {
         EnemyMob enemy = EnemyFixtures.plainMob(this.context, 10, 3);
         int healthBefore = enemy.getHealth();
 
-        tower.dealDamage(enemy, Damage.physical(4000));
+        tower.hits().deal(enemy, Damage.physical(4000));
 
         assertThat(enemy.isDead()).isTrue();
         assertThat(tower.getKillCount()).isEqualTo(1);
@@ -243,10 +243,10 @@ class AbstractTowerTest {
         SniperTower tower = TowerFixtures.sniper(this.context, 0, 0);
         EnemyMob enemy = EnemyFixtures.plainMob(this.context, 10, 3);
         int healthBefore = enemy.getHealth();
-        tower.dealDamage(enemy, Damage.physical(4000));
+        tower.hits().deal(enemy, Damage.physical(4000));
 
         // simulates a second tower's shot landing on the same tick, after this one already killed it
-        tower.dealDamage(enemy, Damage.physical(4000));
+        tower.hits().deal(enemy, Damage.physical(4000));
 
         assertThat(tower.getKillCount()).isEqualTo(1);
         assertThat(tower.getDamageDealt()).isEqualTo(healthBefore);
@@ -257,7 +257,7 @@ class AbstractTowerTest {
         SniperTower tower = TowerFixtures.sniper(this.context, 0, 0);
         EnemyMob enemy = EnemyFixtures.plainMob(this.context, 10, 3);
 
-        tower.dealDamage(enemy, Damage.physical(4000));
+        tower.hits().deal(enemy, Damage.physical(4000));
 
         assertThat(enemy.getHealth()).isZero();
     }
@@ -269,7 +269,7 @@ class AbstractTowerTest {
                 EnemyFixtures.simpleDefinition("armored").withHealthAndPrice(1000, 3).withArmor(50f));
         long healthBefore = armored.getHealth();
 
-        tower.dealDamage(armored, Damage.physical(4000));
+        tower.hits().deal(armored, Damage.physical(4000));
 
         long healthLost = healthBefore - armored.getHealth();
         assertThat(healthLost).isLessThan(4000);
@@ -281,8 +281,8 @@ class AbstractTowerTest {
         FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.none());
         EnemyMob enemy = EnemyFixtures.plainMob(this.context, 1000, 3);
 
-        tower.dealDamage(enemy, Damage.physical(1000));
-        tower.dealDamage(enemy, Damage.physical(500));
+        tower.hits().deal(enemy, Damage.physical(1000));
+        tower.hits().deal(enemy, Damage.physical(500));
 
         assertThat(tower.getDamageDealt()).isEqualTo(1500);
         assertThat(tower.getKillCount()).isZero();
@@ -479,7 +479,7 @@ class AbstractTowerTest {
         EnemyMob enemy = EnemyFixtures.plainMob(this.context, 10, 3);
 
         tower.doCleanup();
-        tower.dealDamage(enemy, Damage.physical(4000));
+        tower.hits().deal(enemy, Damage.physical(4000));
 
         assertThat(enemy.isDead()).isFalse();
         assertThat(tower.getDamageDealt()).isZero();
@@ -497,7 +497,7 @@ class AbstractTowerTest {
         int scoreBefore = this.context.economy().getScore();
         EnemyMob enemy = EnemyFixtures.plainMob(this.context, 1, 20);
 
-        tower.dealDamage(enemy, Damage.physical(4000));
+        tower.hits().deal(enemy, Damage.physical(4000));
 
         // base kill bounty (20 credits, 20 score) plus 50% bonus credits (10) - no extra score
         assertThat(this.context.economy().getCredits()).isEqualTo(creditsAfterBuying + 20 + 10);
@@ -514,7 +514,7 @@ class AbstractTowerTest {
         tower.buyUpgrade(node);
         EnemyMob enemy = EnemyFixtures.plainMob(alwaysCrits, 100000, 3);
 
-        tower.dealDamage(enemy, Damage.physical(1000));
+        tower.hits().deal(enemy, Damage.physical(1000));
 
         assertThat(tower.getDamageDealt()).isEqualTo(Math.round(1000 * AttackProfile.DEFAULT_CRIT_MULTIPLIER));
     }
@@ -529,7 +529,7 @@ class AbstractTowerTest {
         tower.buyUpgrade(node);
         EnemyMob enemy = EnemyFixtures.plainMob(neverCrits, 100000, 3);
 
-        tower.dealDamage(enemy, Damage.physical(1000));
+        tower.hits().deal(enemy, Damage.physical(1000));
 
         assertThat(tower.getDamageDealt()).isEqualTo(1000);
     }
@@ -540,7 +540,7 @@ class AbstractTowerTest {
         FakeTower tower = FakeTower.offering(alwaysCrits, 0, 0, UpgradeTree.none());
         EnemyMob enemy = EnemyFixtures.plainMob(alwaysCrits, 100000, 3);
 
-        tower.dealDamage(enemy, Damage.physical(1000));
+        tower.hits().deal(enemy, Damage.physical(1000));
 
         assertThat(tower.getDamageDealt()).isEqualTo(1000);
     }
@@ -557,7 +557,7 @@ class AbstractTowerTest {
         EnemyMob burning = EnemyFixtures.plainMob(world, 100000, 3);
         burning.applyEffect(Effect.burn(Damage.magic(1), DamageSink.none()));
 
-        tower.dealDamage(burning, Damage.physical(1000));
+        tower.hits().deal(burning, Damage.physical(1000));
 
         assertThat(tower.getDamageDealt()).isEqualTo(1000);
     }
@@ -572,7 +572,7 @@ class AbstractTowerTest {
         tower.buyUpgrade(node);
         EnemyMob enemy = EnemyFixtures.plainMob(alwaysCrits, 100000, 3);
 
-        boolean critical = tower.dealPeriodicDamage(enemy, Damage.magic(1000));
+        boolean critical = tower.hits().dealPeriodic(enemy, Damage.magic(1000));
 
         assertThat(critical).isFalse();
         assertThat(tower.getDamageDealt()).isEqualTo(1000);
@@ -588,8 +588,8 @@ class AbstractTowerTest {
         tower.buyUpgrade(node);
         EnemyMob enemy = EnemyFixtures.plainMob(world, 100000, 3);
 
-        assertThat(tower.potencyOfHit(enemy, true)).isEqualTo(AttackProfile.DEFAULT_CRIT_MULTIPLIER + 0.5f);
-        assertThat(tower.potencyOfHit(enemy, false)).isEqualTo(1f);
+        assertThat(tower.hits().potencyOfHit(enemy, true)).isEqualTo(AttackProfile.DEFAULT_CRIT_MULTIPLIER + 0.5f);
+        assertThat(tower.hits().potencyOfHit(enemy, false)).isEqualTo(1f);
     }
 
     @Test
@@ -786,7 +786,7 @@ class AbstractTowerTest {
     void inspectCountsKillsAndTheDamageThatLanded() {
         FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.none());
 
-        tower.dealDamage(EnemyFixtures.plainMob(this.context, 1, 1), Damage.physical(1_000_000));
+        tower.hits().deal(EnemyFixtures.plainMob(this.context, 1, 1), Damage.physical(1_000_000));
 
         assertThat(tower.inspect().kills()).isEqualTo(1);
         assertThat(tower.inspect().damageDealt()).isEqualTo(tower.getDamageDealt()).isPositive();
@@ -847,7 +847,7 @@ class AbstractTowerTest {
         crittingTower.buyUpgrade(node);
         EnemyMob crittingTarget = EnemyFixtures.plainMob(alwaysCrits, 100000, 3);
 
-        boolean wasCritical = crittingTower.dealDamage(crittingTarget, Damage.physical(1000));
+        boolean wasCritical = crittingTower.hits().deal(crittingTarget, Damage.physical(1000));
 
         assertThat(wasCritical).isTrue();
 
@@ -857,7 +857,7 @@ class AbstractTowerTest {
         nonCrittingTower.buyUpgrade(node);
         EnemyMob nonCrittingTarget = EnemyFixtures.plainMob(neverCrits, 100000, 3);
 
-        boolean wasNotCritical = nonCrittingTower.dealDamage(nonCrittingTarget, Damage.physical(1000));
+        boolean wasNotCritical = nonCrittingTower.hits().deal(nonCrittingTarget, Damage.physical(1000));
 
         assertThat(wasNotCritical).isFalse();
     }
@@ -869,7 +869,7 @@ class AbstractTowerTest {
         EnemyMob burning = EnemyFixtures.plainMob(alwaysCrits, 100000, 3);
         burning.applyEffect(Effect.burn(Damage.magic(1), DamageSink.none()));
 
-        tower.dealDamage(burning, Damage.physical(1000));
+        tower.hits().deal(burning, Damage.physical(1000));
 
         assertThat(tower.getDamageDealt()).isEqualTo(1000);
     }
@@ -880,9 +880,9 @@ class AbstractTowerTest {
         SniperTower second = TowerFixtures.sniper(this.context, 2, 2);
         FakeEnemyMob target = FakeEnemyMob.at(0, 0);
 
-        first.dealDamage(target, Damage.physical(1));
-        first.dealPeriodicDamage(target, Damage.physical(1));
-        second.dealDamage(target, Damage.physical(1));
+        first.hits().deal(target, Damage.physical(1));
+        first.hits().dealPeriodic(target, Damage.physical(1));
+        second.hits().deal(target, Damage.physical(1));
 
         List<AttackOrigin> origins = target.attackers().stream().map(AttackProfile::origin).toList();
         assertThat(origins.get(0)).isSameAs(origins.get(1)).isNotSameAs(AttackOrigin.none());
@@ -895,7 +895,7 @@ class AbstractTowerTest {
         EnemyMob enemy = EnemyFixtures.plainMob(this.context, 50, 3);
         enemy.applyEffect(Effect.shield(5000f, 100, DamageSink.none()));
 
-        tower.dealDamage(enemy, Damage.physical(3000), AttackProfile.none());
+        tower.hits().deal(enemy, Damage.physical(3000), AttackProfile.none());
 
         assertThat(tower.getDamageDealt()).isEqualTo(3000);
         assertThat(tower.getKillCount()).isZero();
