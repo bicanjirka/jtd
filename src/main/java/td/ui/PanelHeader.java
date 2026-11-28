@@ -1,6 +1,5 @@
 package td.ui;
 
-import td.TickSpeed;
 import td.economy.EconomyState;
 import td.economy.StatusTerm;
 import td.level.LevelOutcome;
@@ -11,6 +10,7 @@ import td.ui.render.SheetLine;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
 import td.util.ThreadConfined;
+import td.util.TickSpeed;
 import td.wave.WaveProgress;
 
 import javax.swing.BorderFactory;

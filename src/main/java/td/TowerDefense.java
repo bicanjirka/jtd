@@ -37,6 +37,7 @@ import td.ui.render.RenderFrame;
 import td.ui.render.SheetLine;
 import td.util.ThreadConfined;
 import td.util.Threads;
+import td.util.TickSpeed;
 import td.world.GameHost;
 import td.world.GameWorld;
 

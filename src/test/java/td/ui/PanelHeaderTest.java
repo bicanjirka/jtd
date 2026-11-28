@@ -2,11 +2,11 @@ package td.ui;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import td.TickSpeed;
 import td.economy.EconomyState;
 import td.economy.StatusTerm;
 import td.enemy.Rank;
 import td.level.LevelOutcome;
+import td.util.TickSpeed;
 import td.wave.RoundSummary;
 import td.wave.WaveProgress;
 

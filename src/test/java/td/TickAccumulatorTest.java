@@ -1,6 +1,7 @@
 package td;
 
 import org.junit.jupiter.api.Test;
+import td.util.TickSpeed;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

@@ -4,6 +4,7 @@ import ch.qos.logback.classic.Level;
 import org.junit.jupiter.api.Test;
 import td.fixtures.CapturedLog;
 import td.util.TickRate;
+import td.util.TickSpeed;
 
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;

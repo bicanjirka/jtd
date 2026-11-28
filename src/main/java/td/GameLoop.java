@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import td.util.ThreadConfined;
 import td.util.Threads;
 import td.util.TickRate;
+import td.util.TickSpeed;
 
 import java.util.concurrent.atomic.AtomicInteger;
 

@@ -165,7 +165,6 @@
         <allow pkg="td.ui"/>
         <allow pkg="td.dev"/>
         <allow class="td.TowerDefense"/>
-        <allow class="td.TickSpeed"/>
         <subpackage name="render">
             <disallow pkg="javax.swing"/>
             <disallow pkg="java.awt"/>
@@ -197,6 +196,5 @@
     </file>
     <file name="PerformanceHarness|ProfileRecording" regex="true">
         <allow pkg="td.ui"/>
-        <allow pkg="td.balance"/>
     </file>
 </import-control>

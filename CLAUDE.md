@@ -57,13 +57,13 @@ Checkstyle, not into a `CLAUDE.md` (`docs/DESIGN.md` §15).
 
 `balance` (the measured pipeline: enemies, towers, waves and a play check) · `board` (scale, cell↔pixel
 math, the ground a board is painted on) · `cell` (squares, buildability) · `damage` · `dev` (the dev panel's
-cheats) · `economy` · `effect` (timed status effects) · `enemy` · `level` · `path` (a path's pixel geometry, + `smoothing`) ·
-`projectile` · `save` (a game between rounds, as
+cheats) · `economy` · `effect` (timed status effects) · `enemy` · `level` ·
+`path` (a path's pixel geometry, + `smoothing`) · `projectile` · `save` (a game between rounds, as
 text) · `stat` (enemy stat sheet) · `term` (the game's vocabulary: terms and the text that mentions them) ·
 `tower` (+ `targeting`, `upgrade`, `proc`, `ability`, `aura`, `cinder`, `mortar`, `pulse`, `seeker`, `sniper`,
 `splash`) · `ui` (+ `render`) ·
-`util` (`Threads`, `TickRate`, `RandomSource`) · `wave` (wave scripts, rounds) · `world` (`GameWorld`, `GameHost`,
-the loaded level) · `zone` (ground
+`util` (`Threads`, `TickRate`, `TickSpeed`, `RandomSource`) · `wave` (wave scripts, rounds) · `world`
+(`GameWorld`, `GameHost`, the loaded level) · `zone` (ground
 zones that keep working after the shot that made them). `GameEngine`,
 `GameLoop`, `TowerDefense` and `Main` sit in `td`.
 

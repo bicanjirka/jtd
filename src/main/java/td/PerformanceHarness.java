@@ -1,6 +1,5 @@
 package td;
 
-import td.balance.BoardSurvey;
 import td.cell.CellGrid;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
@@ -101,7 +100,7 @@ public final class PerformanceHarness {
             System.setProperty("jtd.logTimestamp", "harness");
         }
         LevelDefinition level = new BuiltInLevelCatalog().levels().stream()
-                .max(Comparator.comparingInt(candidate -> BoardSurvey.of(candidate).buildable().size())).orElseThrow();
+                .max(Comparator.comparingInt(PerformanceHarness::buildableCells)).orElseThrow();
         if (!new PerformanceHarness(given.contains("zones"), given.contains("beacons"), observed, given.contains("--jfr")).run(level)) {
             System.exit(1);
         }
@@ -238,6 +237,22 @@ public final class PerformanceHarness {
                 tower.upgradeTree().pathTo(node).forEach(tower::buyUpgrade);
             }
         }
+    }
+
+    /** How many of {@code level}'s cells a tower may stand on before anything is built. */
+    private static int buildableCells(LevelDefinition level) {
+        GameEngine engine = new GameEngine(GameHost.noOp(), RandomSource.seeded(RANDOM_SEED));
+        engine.loadLevel(level);
+        CellGrid grid = engine.cells();
+        int buildable = 0;
+        for (int x = 0; x < grid.width(); x++) {
+            for (int y = 0; y < grid.height(); y++) {
+                if (grid.at(x, y).buildable()) {
+                    buildable++;
+                }
+            }
+        }
+        return buildable;
     }
 
     /** Places towers on every buildable cell, cycling through {@code types}. */

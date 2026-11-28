@@ -1,6 +1,4 @@
-package td;
-
-import td.util.TickRate;
+package td.util;
 
 /**
  * The tick-speed multiplier, with named presets. 1.0 is the baseline rate; any non-negative
