@@ -9,6 +9,8 @@ summary before doing anything else.
   changed it). All at medium effort, each in its own worktree (`isolation: worktree`).
 - At most three delegates at once. Integrate by `git cherry-pick <base>..<branch>`, one delegate at a time.
 - No push, no merge commits, no rewriting commits on `main`, no commit footer. Stage own files by name.
+- The user allowed up to **nine** delegates at once from 18:33 until 19:03 (2026-11-28); after that, three again.
+  Dependencies and "Excl." marks still hold; timing tests are re-run alone before a failure is believed.
 - Carry on through all seven stages; stop only for what `ORCHESTRATION.md` says needs the user.
 
 ## Baselines (taken on `main` at `62e19d5b`, alone)
@@ -65,8 +67,8 @@ State: `-` not started, `running`, `integrated`, `partial` (see notes).
 | 09 | enemy 1-2 | O | - | | | |
 | 10 | engine 3-4 | O | running (base `d1b3c985`) | | | told to repair the vacuous restart test first |
 | 11 | balance 3-4 | O | - | | | |
-| 12 | content 3-4 | O | - | | | |
-| 13 | foundations 3, 4.1 | O | - | | | |
+| 12 | content 3-4 | O | running (base `5c210d58`) | | | |
+| 13 | foundations 3, 4.1 | O | running (base `5c210d58`) | | | |
 | 14 | tower 3 | O | - | | | |
 | 15 | enemy 3-4 | O | - | | | |
 | 16 | tower 4 | F | - | | | |
