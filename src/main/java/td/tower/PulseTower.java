@@ -14,28 +14,15 @@ import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.proc.HitAdjustment;
 import td.tower.proc.HitKind;
-import td.tower.pulse.BurdenMechanic;
-import td.tower.pulse.DeepShadowMechanic;
-import td.tower.pulse.DeepTollMechanic;
-import td.tower.pulse.GravityMechanic;
 import td.tower.pulse.GravitySpec;
-import td.tower.pulse.KnellMechanic;
 import td.tower.pulse.PulseMechanic;
 import td.tower.pulse.PulseSpec;
+import td.tower.pulse.PulseUpgrades;
 import td.tower.pulse.SonarSweep;
 import td.tower.pulse.StoneLook;
-import td.tower.pulse.SundialMechanic;
 import td.tower.pulse.SundialSpec;
-import td.tower.pulse.SwiftShadowMechanic;
-import td.tower.pulse.UmbraMechanic;
-import td.tower.pulse.WardMechanic;
 import td.tower.targeting.InRangeTargetQuery;
-import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.OwnedMechanics;
-import td.tower.upgrade.RangeNodes;
-import td.tower.upgrade.UpgradeCluster;
-import td.tower.upgrade.UpgradeNode;
-import td.tower.upgrade.UpgradeTree;
 import td.util.ThreadConfined;
 import td.util.TickRate;
 import td.world.GameWorld;
@@ -48,7 +35,6 @@ import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Function;
 
-import static td.tower.upgrade.MechanicCatalogue.entry;
 
 /**
  * The Obelisk: a kill box. Every enemy in its field, hidden ones included, takes a little magic damage every tick and
@@ -84,81 +70,17 @@ public final class PulseTower extends AbstractTower {
      * one before it and a loaded game turns as a played-on one does.
      */
     private static final double SHADOW_START_RADIANS = Math.PI / 4;
-    private static final float HUM_POINTS = 5f;
-
-    private static final UpgradeNode WIDE_FIELD = UpgradeNode.of(RangeNodes.RANGE_ID, "Wide Field", 30)
-            .withModifiers(TowerModifiers.range(0.5f));
-    private static final UpgradeNode HUM = UpgradeNode.of("pulse.hum", "Hum", 15)
-            .withModifiers(TowerModifiers.damage(HUM_POINTS));
-
-    private static final UpgradeNode SUNDIAL = UpgradeNode.of("pulse.sundial", "Sundial", 40)
-            .inTier(1);
-    private static final UpgradeNode WARD = UpgradeNode.of("pulse.ward", "Ward", 5)
-            .inTier(1);
-    private static final UpgradeNode QUICK_TOLL = UpgradeNode.of("pulse.quick_toll", "Quick Toll", 5)
-            .withModifiers(TowerModifiers.tollPace(-Math.round(0.25f * TickRate.TICKS_PER_SECOND)))
-            .inTier(1);
-    private static final UpgradeNode DEEP_PULL = UpgradeNode.of("pulse.deep_pull", "Deep Pull", 25)
-            .withModifiers(TowerModifiers.dragPerToll(0.02f))
-            .inTier(1);
-
-    private static final UpgradeNode BURDEN = UpgradeNode.of("pulse.burden", "Burden", 45)
-            .withModifiers(TowerModifiers.dragPerToll(0.03f))
-            .inTier(2);
-    private static final UpgradeNode GRAVITY = UpgradeNode.of("pulse.gravity", "Gravity", 45)
-            .inTier(2);
-    private static final UpgradeNode UMBRA = UpgradeNode.of("pulse.umbra", "Umbra", 45)
-            .after(SUNDIAL)
-            .inTier(2);
-    private static final UpgradeNode HUM_2 = UpgradeNode.of("pulse.hum_2", "Hum II", 25)
-            .withModifiers(TowerModifiers.damage(HUM_POINTS))
-            .inTier(2);
-    private static final UpgradeNode DEEP_SHADOW = UpgradeNode.of("pulse.deep_shadow", "Deep Shadow", 5)
-            .after(SUNDIAL)
-            .inTier(2);
-    private static final UpgradeNode WIDE_FIELD_2 = UpgradeNode.of(RangeNodes.RANGE_2_ID, "Wide Field II", 40)
-            .withModifiers(TowerModifiers.range(0.5f))
-            .inTier(2);
-
-    private static final UpgradeNode KNELL = UpgradeNode.of("pulse.knell", "Knell", 100)
-            .inTier(3);
-    private static final UpgradeNode DEEP_TOLL = UpgradeNode.of("pulse.deep_toll", "Deep Toll", 100)
-            .inTier(3);
-    private static final UpgradeNode DEEP_PULL_2 = UpgradeNode.of("pulse.deep_pull_2", "Deep Pull II", 55)
-            .withModifiers(TowerModifiers.dragPerToll(0.02f))
-            .inTier(3);
-    private static final UpgradeNode SWIFT_SHADOW = UpgradeNode.of("pulse.swift_shadow", "Swift Shadow", 20)
-            .after(SUNDIAL)
-            .inTier(3);
-
-    private static final UpgradeTree TREE = UpgradeTree.of(List.of(WIDE_FIELD, HUM))
-            .with(SUNDIAL, WARD, QUICK_TOLL, DEEP_PULL,
-                    BURDEN, GRAVITY, UMBRA, HUM_2, DEEP_SHADOW, WIDE_FIELD_2,
-                    KNELL, DEEP_TOLL, DEEP_PULL_2, SWIFT_SHADOW)
-            .withCluster(UpgradeCluster.of("The stone", BURDEN, GRAVITY, UMBRA))
-            .withCluster(UpgradeCluster.of("Payoff", KNELL, DEEP_TOLL));
-
-    private static final MechanicCatalogue<PulseMechanic> MECHANICS = MechanicCatalogue.of(
-            entry(SUNDIAL.id(), SundialMechanic::new),
-            entry(WARD.id(), WardMechanic::new),
-            entry(BURDEN.id(), BurdenMechanic::new),
-            entry(GRAVITY.id(), GravityMechanic::new),
-            entry(UMBRA.id(), UmbraMechanic::new),
-            entry(DEEP_SHADOW.id(), DeepShadowMechanic::new),
-            entry(KNELL.id(), KnellMechanic::new),
-            entry(DEEP_TOLL.id(), DeepTollMechanic::new),
-            entry(SWIFT_SHADOW.id(), SwiftShadowMechanic::new));
 
     private final TowerStatPublisher published = this.published();
     private final ShotArming arming = this.arming();
     private final TowerHits hits = this.hits();
-    private final OwnedMechanics<PulseMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
+    private final OwnedMechanics<PulseMechanic> mechanics = new OwnedMechanics<>(PulseUpgrades.MECHANICS);
     private PulseFight fight = PulseFight.ready();
     // Built anew as each turn starts, so a wave's end leaves it where it stopped: the look draws it there.
     private SonarSweep shadow = SonarSweep.perRevolution(1, TickRate.TICKS_PER_SECOND);
 
     public PulseTower(GameWorld context, int x, int y, int paid) {
-        super(TowerFactory.Type.PULSE, TREE, new TowerBaseStats(DAMAGE_POINTS, RANGE, 0)
+        super(TowerFactory.Type.PULSE, PulseUpgrades.TREE, new TowerBaseStats(DAMAGE_POINTS, RANGE, 0)
                 .with(TowerStat.TOLL_PACE, TOLL_PACE_TICKS).with(TowerStat.DRAG_PER_TOLL, DRAG_PER_TOLL),
                 context, x, y, paid);
     }

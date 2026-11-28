@@ -51,7 +51,6 @@
     <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]AbstractTower\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]AuraTower\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]MortarTower\.java$"/>
-    <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]PulseTower\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]SeekerTower\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]SniperTower\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]SplashTower\.java$"/>
