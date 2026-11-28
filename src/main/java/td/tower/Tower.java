@@ -9,26 +9,7 @@ import java.util.List;
  * One tower on the board: everything a tower answers, for what holds whole towers. What uses one part of it takes
  * that part's interface. Concrete types are reached only through {@link TowerVisitor}.
  */
-public interface Tower extends TowerPosition, TowerIdentity, TowerReach, UpgradeHolder, UpgradeOffers, UpgradeBuyer, TowerRefunds, SheetSource, TowerAppearance {
-    void doTick(int gameTime);
-
-    /**
-     * Game loop, when the wave's last enemy is gone: ends everything the wave built up in this tower. Its turret
-     * keeps its pose and turns to rest over the next ticks.
-     */
-    void endWave();
-
-    /** Game loop, as a wave starts: {@link #endWave()}, with the turret at rest, so every wave starts alike. */
-    void readyForWave();
-
-    /**
-     * Start of the tower's turn: expires its timed statuses and re-reads its disruption, republishing stats only on a
-     * change.
-     *
-     * @return whether this tower republished its stats
-     */
-    boolean beginTick(int gameTime);
-
+public interface Tower extends TowerPosition, TowerIdentity, TowerReach, UpgradeHolder, UpgradeOffers, UpgradeBuyer, TowerRefunds, SheetSource, TowerAppearance, TowerLifecycle {
     /**
      * What this tower gives {@code other}, or {@link StatModifiers#none()}. Buffs are computed from
      * where towers stand, never stored.
@@ -48,12 +29,6 @@ public interface Tower extends TowerPosition, TowerIdentity, TowerReach, Upgrade
 
     /** Recomputes current stats from the towers on the board and this tower's upgrades. */
     void recalculateStats();
-
-    /**
-     * Detaches this tower on sell or level teardown. A tower that subscribes to anything must
-     * unsubscribe here, or it leaks into the next level.
-     */
-    void doCleanup();
 
     /** Total damage that actually landed. */
     long getDamageDealt();
