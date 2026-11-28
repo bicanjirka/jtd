@@ -2,10 +2,8 @@ package td.fixtures;
 
 import td.damage.AttackProfile;
 import td.damage.Damage;
-import td.damage.DamageType;
 import td.effect.ActiveEffects;
 import td.effect.Effect;
-import td.effect.EffectCategory;
 import td.effect.EffectKind;
 import td.enemy.EnemyInspection;
 import td.enemy.EnemyMob;
@@ -52,11 +50,8 @@ public final class FakeEnemyMob implements EnemyMob {
     private double distanceToExit = DISTANCE_TO_EXIT;
     private float pathShare;
     private boolean frozen;
-    private float spirit;
     private float armorAndPlating;
     private int dispels;
-    private int buffDispels;
-    private float physicalReduction;
     private double x;
     private double y;
     private double velocityX;
@@ -269,26 +264,6 @@ public final class FakeEnemyMob implements EnemyMob {
         return new HitResult(taken, 0);
     }
 
-    /**
-     * Reports {@code reduction} as its protection against physical hits, for towers that scale with
-     * it; the hits it records are still unreduced.
-     */
-    public void reportPhysicalReduction(float reduction) {
-        this.physicalReduction = reduction;
-    }
-
-    @Override
-    public void dispelBuffs() {
-        this.live.activeKinds().stream().filter(kind -> kind.category() == EffectCategory.BUFF)
-                .forEach(this.live::consume);
-        this.buffDispels++;
-    }
-
-    /** How many times its buffs were dispelled. */
-    public int buffDispels() {
-        return this.buffDispels;
-    }
-
     @Override
     public void holdStacks(EffectKind kind, int ticksPerStack, int cap) {
         this.live.hold(kind, ticksPerStack, cap, Effect.FADE_STEP_TICKS);
@@ -304,16 +279,6 @@ public final class FakeEnemyMob implements EnemyMob {
     /** How many times a dispel reached it. */
     public int dispels() {
         return this.dispels;
-    }
-
-    /** Reports {@code spirit} as its spirit, without any real sickness. */
-    public void reportSpirit(float spirit) {
-        this.spirit = spirit;
-    }
-
-    @Override
-    public float spirit() {
-        return this.spirit;
     }
 
     /** Reports {@code points} as its armor and plating together. */
@@ -362,18 +327,8 @@ public final class FakeEnemyMob implements EnemyMob {
     }
 
     @Override
-    public boolean rollsCrit(AttackProfile attacker) {
-        return this.hitsLandCritical;
-    }
-
-    @Override
     public float critFactorFor(AttackProfile attacker) {
         return attacker.critMultiplier();
-    }
-
-    @Override
-    public float reductionAgainst(DamageType type) {
-        return type == DamageType.PHYSICAL ? this.physicalReduction : 0f;
     }
 
     @Override

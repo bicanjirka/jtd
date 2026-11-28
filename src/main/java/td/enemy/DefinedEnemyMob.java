@@ -3,12 +3,10 @@ package td.enemy;
 import td.damage.AttackOrigin;
 import td.damage.AttackProfile;
 import td.damage.Damage;
-import td.damage.DamageType;
 import td.damage.DamageUnits;
 import td.damage.Delivery;
 import td.effect.ActiveEffects;
 import td.effect.Effect;
-import td.effect.EffectCategory;
 import td.effect.EffectKind;
 import td.effect.FreezeMeter;
 import td.effect.IceKind;
@@ -591,10 +589,6 @@ public final class DefinedEnemyMob implements EnemyMob {
         return this.freezeMeter.isRunning() ? OptionalDouble.of(this.freezeMeter.nextShare()) : OptionalDouble.empty();
     }
 
-    public float reductionAgainst(DamageType type) {
-        return HitResolution.reductionAgainst(type, this.stats);
-    }
-
     /** Ends every effect at once, a lasting mark included. */
     public void clearEffects() {
         this.activeEffects.activeKinds().forEach(this.activeEffects::consume);
@@ -624,25 +618,12 @@ public final class DefinedEnemyMob implements EnemyMob {
     }
 
     @Override
-    public void dispelBuffs() {
-        this.activeEffects.activeKinds().stream().filter(kind -> kind.category() == EffectCategory.BUFF)
-                .forEach(this.activeEffects::consume);
-        this.stats.invalidate();
-        this.reportEffects("dispelled");
-    }
-
-    @Override
     public void holdStacks(EffectKind kind, int ticksPerStack, int cap) {
         if (!this.admission.keepsOut(kind)) {
             // A holder's fade step is a length like any other: tenacity sets it on each tick it holds, never later.
             float tenacity = EffectAdmission.tenacityFactor(kind, this.stats);
             this.activeEffects.hold(kind, ticksPerStack, cap, Math.round(Effect.FADE_STEP_TICKS * tenacity));
         }
-    }
-
-    @Override
-    public float spirit() {
-        return this.stats.value(EnemyStat.SPIRIT);
     }
 
     @Override
@@ -658,11 +639,6 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     public boolean hasEffect(EffectKind kind) {
         return this.activeEffects.has(kind);
-    }
-
-    public boolean rollsCrit(AttackProfile attacker) {
-        return attacker.delivery() == Delivery.HIT
-                && HitResolution.rollsCrit(attacker, this.stats, this.gameWorld.random());
     }
 
     public float critFactorFor(AttackProfile attacker) {
