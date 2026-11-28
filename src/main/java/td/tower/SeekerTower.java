@@ -162,16 +162,8 @@ public final class SeekerTower extends AbstractTower {
             entry(SHATTER.id(), ShatterMechanic::new));
 
     private final OwnedMechanics<SeekerMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
-    private SeekerNest nest = new SeekerNest();
-    private final List<ShatterMark> shatterMarks = new ArrayList<>();
-    private FrozenLedger frozen = new FrozenLedger();
-    private FireClock clock = new FireClock(COOLDOWN_MAX);
-    /** The missiles it made this wave, which sets the kind of the next. */
-    private int made;
-    /** Freezes toward the next Release. */
-    private int freezes;
-    private boolean releaseDue;
-    private double ringRadians;
+    private SeekerFight fight = SeekerFight.ready();
+    // Its quiet and its fight are measured across a wave's end, so they stay outside the fight state.
     /** The tick its present quiet, or the quiet before its present fight, began; empty before its first tick. */
     private OptionalInt quietSince = OptionalInt.empty();
     /** The tick its present fight began; empty while it is quiet. */
@@ -209,32 +201,32 @@ public final class SeekerTower extends AbstractTower {
 
     @Override
     protected void act(int gameTime) {
-        this.shatterMarks.removeIf(mark -> MomentMemory.forgets(mark.startedAtTick(), gameTime));
+        this.fight.shatterMarks.removeIf(mark -> MomentMemory.forgets(mark.startedAtTick(), gameTime));
         SeekerSpec spec = this.spec();
         this.settleIce(spec);
-        this.nest.keepOnly(spec.brood()::owns);
+        this.fight.nest.keepOnly(spec.brood()::owns);
         List<EnemyMob> inReach = spec.reach().matching(this.context.enemies());
         this.noteFight(!inReach.isEmpty(), gameTime);
-        if (this.releaseDue) {
-            this.releaseDue = false;
+        if (this.fight.releaseDue) {
+            this.fight.releaseDue = false;
             this.release(spec, inReach);
         }
-        if (this.nest.hatchesNow(ReleaseMechanic.HATCH_GAP_TICKS)) {
-            this.nest.loadHatched(this.nextMissile(spec));
+        if (this.fight.nest.hatchesNow(ReleaseMechanic.HATCH_GAP_TICKS)) {
+            this.fight.nest.loadHatched(this.nextMissile(spec));
         }
-        if (this.clock.isReady() && this.nest.hasRoom(this.capacity())) {
-            this.nest.load(this.nextMissile(spec));
-            this.clock.spend();
+        if (this.fight.clock.isReady() && this.fight.nest.hasRoom(this.capacity())) {
+            this.fight.nest.load(this.nextMissile(spec));
+            this.fight.clock.spend();
         }
-        this.nest.tick();
+        this.fight.nest.tick();
         if (!inReach.isEmpty()) {
-            this.ringRadians += RING_RADIANS_PER_TICK;
-            if (this.nest.readyToLaunch()) {
+            this.fight.ringRadians += RING_RADIANS_PER_TICK;
+            if (this.fight.nest.readyToLaunch()) {
                 EnemyMob target = SOONEST_OUT.selectFrom(inReach).orElseThrow();
-                this.launch(this.nest.launch(LAUNCH_GAP_TICKS), target, this.ringRadians);
+                this.launch(this.fight.nest.launch(LAUNCH_GAP_TICKS), target, this.fight.ringRadians);
             }
         }
-        this.clock.advance(this.attackRate());
+        this.fight.clock.advance(this.attackRate());
     }
 
     /** A fight begins when an enemy comes into its reach and ends when none is left there. */
@@ -253,23 +245,16 @@ public final class SeekerTower extends AbstractTower {
     /** A nest that waited with nothing in reach is full, so every wave starts with it full and the count at none. */
     @Override
     protected void endFight() {
-        this.frozen = new FrozenLedger();
-        this.shatterMarks.clear();
-        this.clock = new FireClock(COOLDOWN_MAX);
-        this.freezes = 0;
-        this.releaseDue = false;
-        this.ringRadians = 0.0;
-        this.made = 0;
-        this.nest = new SeekerNest();
+        this.fight = SeekerFight.ready();
         SeekerSpec spec = this.spec();
-        while (this.nest.hasRoom(this.capacity())) {
-            this.nest.load(this.nextMissile(spec));
+        while (this.fight.nest.hasRoom(this.capacity())) {
+            this.fight.nest.load(this.nextMissile(spec));
         }
     }
 
     /** The kind of the next missile it makes, in the order its brood makes them. */
     private MissileKind nextMissile(SeekerSpec spec) {
-        return spec.brood().kindOf(++this.made);
+        return spec.brood().kindOf(++this.fight.made);
     }
 
     /**
@@ -289,10 +274,10 @@ public final class SeekerTower extends AbstractTower {
                     }
                     EnemyMob target = SOONEST_OUT.selectFrom(left).orElseThrow();
                     left.remove(target);
-                    this.launch(this.nextMissile(spec), target, this.ringRadians + 2 * Math.PI * i / missiles);
+                    this.launch(this.nextMissile(spec), target, this.fight.ringRadians + 2 * Math.PI * i / missiles);
                 }
             }
-            case HATCHING -> this.nest.hatch(missiles);
+            case HATCHING -> this.fight.nest.hatch(missiles);
         }
     }
 
@@ -335,11 +320,11 @@ public final class SeekerTower extends AbstractTower {
             }
             Optional<IceKind> iceAfter = iceOn(target);
             if (iceBefore.isEmpty() && iceAfter.isPresent()) {
-                this.frozen.record(target, kind, stats);
+                this.fight.frozen.record(target, kind, stats);
                 this.countFreeze();
             } else if (iceBefore.filter(before -> before != kind.ice()).isPresent()
                     && iceAfter.filter(kind.ice()::equals).isPresent()) {
-                this.frozen.retake(target, kind, stats);
+                this.fight.frozen.retake(target, kind, stats);
             }
         }
         this.report(target, HitKind.MISSILE, hit.critical(), target.isDead());
@@ -358,25 +343,25 @@ public final class SeekerTower extends AbstractTower {
     /** A freeze it landed: one more toward the next Release, and with Feeding a load that comes sooner. */
     private void countFreeze() {
         SeekerSpec spec = this.spec();
-        if (spec.release() != Release.NONE && ++this.freezes >= ReleaseMechanic.EVERY) {
-            this.freezes = 0;
-            this.releaseDue = true;
+        if (spec.release() != Release.NONE && ++this.fight.freezes >= ReleaseMechanic.EVERY) {
+            this.fight.freezes = 0;
+            this.fight.releaseDue = true;
         }
         if (spec.feeds()) {
-            this.clock.hasten(FeedingMechanic.feedFor(this.attackRate()));
+            this.fight.clock.hasten(FeedingMechanic.feedFor(this.attackRate()));
         }
     }
 
     /** The freezes that ended: a Shatter bursts; an Ice Wake chills round the rest. */
     private void settleIce(SeekerSpec spec) {
-        for (FrozenLedger.Freeze freeze : this.frozen.settle()) {
+        for (FrozenLedger.Freeze freeze : this.fight.frozen.settle()) {
             if (spec.ice() == IceRider.SHATTER) {
                 this.shatter(freeze);
             }
         }
         if (spec.ice() == IceRider.ICE_WAKE) {
             float radius = IceWakeMechanic.RADIUS_CELLS * this.cellPixels();
-            for (EnemyMob held : this.frozen.holding()) {
+            for (EnemyMob held : this.fight.frozen.holding()) {
                 for (EnemyMob passing : InRangeTargetQuery.around(held, radius).matching(this.context.enemies())) {
                     this.applyEffect(passing, sink -> Effect.chill(IceWakeMechanic.CHILL, IceWakeMechanic.CHILL_TICKS,
                             sink));
@@ -393,13 +378,13 @@ public final class SeekerTower extends AbstractTower {
         float radius = ShatterMechanic.RADIUS_CELLS * this.cellPixels();
         InRangeTargetQuery.around(freeze.enemy(), radius).matching(this.context.enemies())
                 .forEach(enemy -> this.dealDamage(enemy, damage, profile));
-        this.shatterMarks.add(new ShatterMark(freeze.enemy().position(), radius,
+        this.fight.shatterMarks.add(new ShatterMark(freeze.enemy().position(), radius,
                 this.tickNow(), freeze.kind()));
     }
 
     /** The missiles it holds ready, the next to leave first, each of its kind. */
     public List<MissileKind> nestMissiles() {
-        return this.nest.missiles();
+        return this.fight.nest.missiles();
     }
 
     /** Where every enemy it holds frozen stands while it has an Ice Wake; none without one. */
@@ -407,7 +392,7 @@ public final class SeekerTower extends AbstractTower {
         if (this.spec().ice() != IceRider.ICE_WAKE) {
             return List.of();
         }
-        return this.frozen.holding().stream().map(EnemyMob::position).toList();
+        return this.fight.frozen.holding().stream().map(EnemyMob::position).toList();
     }
 
     /** How far an Ice Wake reaches round the ice, in pixels. */
@@ -417,12 +402,12 @@ public final class SeekerTower extends AbstractTower {
 
     /** The ice that burst lately, for the shards the board draws. */
     public List<ShatterMark> shatterMarks() {
-        return List.copyOf(this.shatterMarks);
+        return List.copyOf(this.fight.shatterMarks);
     }
 
     /** Where the ring its nest sits on has turned to, in radians. */
     public double ringRadians() {
-        return this.ringRadians;
+        return this.fight.ringRadians;
     }
 
     /**
@@ -440,7 +425,7 @@ public final class SeekerTower extends AbstractTower {
 
     /** Whether the next freeze it lands sets off a Release. */
     public boolean releaseReady() {
-        return this.spec().release() != Release.NONE && this.freezes == ReleaseMechanic.EVERY - 1;
+        return this.spec().release() != Release.NONE && this.fight.freezes == ReleaseMechanic.EVERY - 1;
     }
 
     /** The second kind of missile its nest draws, its identity, once it took one. */
@@ -474,7 +459,7 @@ public final class SeekerTower extends AbstractTower {
     @Override
     protected List<TowerBuffState> ownConditions() {
         Map<MissileKind, Integer> held = new EnumMap<>(MissileKind.class);
-        this.nest.missiles().forEach(kind -> held.merge(kind, 1, Integer::sum));
+        this.fight.nest.missiles().forEach(kind -> held.merge(kind, 1, Integer::sum));
         List<TowerBuffState> states = new ArrayList<>();
         held.forEach((kind, count) -> states.add(TowerBuffState.of(kind.term(), TermText.of(count + " ready in the ")
                 .plus(TowerTerm.NEST)).withStacks(count).withStats(this.missileRows())));
@@ -490,7 +475,7 @@ public final class SeekerTower extends AbstractTower {
     @Override
     protected List<NodeProgress> ownProgress() {
         return List.of(VOLLEY, HATCHING).stream()
-                .flatMap(node -> this.countingNode(node.id(), this.freezes, ReleaseMechanic.EVERY).stream())
+                .flatMap(node -> this.countingNode(node.id(), this.fight.freezes, ReleaseMechanic.EVERY).stream())
                 .toList();
     }
 
@@ -562,9 +547,32 @@ public final class SeekerTower extends AbstractTower {
 
         @Override
         public void arriveHome() {
-            if (SeekerTower.this.nest.hasRoom(SeekerTower.this.capacity())) {
-                SeekerTower.this.nest.load(this.shot.kind());
+            if (SeekerTower.this.fight.nest.hasRoom(SeekerTower.this.capacity())) {
+                SeekerTower.this.fight.nest.load(this.shot.kind());
             }
+        }
+    }
+
+    /** What a fight changes, ready for the next as {@link #ready()} builds it; a wave's end replaces it whole. */
+    @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
+    private static final class SeekerFight {
+
+        private final SeekerNest nest = new SeekerNest();
+        private final List<ShatterMark> shatterMarks = new ArrayList<>();
+        private final FrozenLedger frozen = new FrozenLedger();
+        private final FireClock clock = new FireClock(COOLDOWN_MAX);
+        /** The missiles it made this wave, which sets the kind of the next. */
+        private int made;
+        /** Freezes toward the next Release. */
+        private int freezes;
+        private boolean releaseDue;
+        private double ringRadians;
+
+        private SeekerFight() {
+        }
+
+        static SeekerFight ready() {
+            return new SeekerFight();
         }
     }
 }
