@@ -259,7 +259,7 @@ public final class SplashTower extends AbstractTower {
     private SplashFight fight = SplashFight.ready(this.hexing);
 
     public SplashTower(GameWorld context, int x, int y, int paid) {
-        super(TowerFactory.Type.SPLASH, new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
+        super(TowerFactory.Type.SPLASH, TREE, new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
                 .with(TowerStat.AREA_RADIUS, CORE_CELLS).with(TowerStat.BLAST_EDGE, EDGE_CELLS)
                 .with(TowerStat.ARMOR_PENETRATION_FLAT, 0f), context, x, y, paid);
         this.randomAim = PreferringSelector.priority(new RandomSelector(context.random()));
@@ -268,11 +268,6 @@ public final class SplashTower extends AbstractTower {
     @Override
     protected OwnedMechanics<SplashMechanic> ownedMechanics() {
         return this.mechanics;
-    }
-
-    @Override
-    public UpgradeTree upgradeTree() {
-        return TREE;
     }
 
     /** What its fork, Arc and hexes are like, as the mechanics in {@code owned} make them. */

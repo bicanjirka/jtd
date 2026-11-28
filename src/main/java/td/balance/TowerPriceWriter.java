@@ -1,6 +1,13 @@
 package td.balance;
 
+import td.tower.AuraTower;
+import td.tower.MortarTower;
+import td.tower.PulseTower;
+import td.tower.SeekerTower;
+import td.tower.SniperTower;
+import td.tower.SplashTower;
 import td.tower.TowerFactory;
+import td.tower.cinder.CinderUpgrades;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -9,6 +16,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -41,26 +49,50 @@ public final class TowerPriceWriter {
         List<List<String>> prices = ReportPage.load(TowerReport.PRICE_SHEET);
         int changed = 0;
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
-            Path file = SOURCES.resolve(BenchLane.classOf(type).getName().replace('.', '/') + ".java");
-            String source = read(file);
-            String written = source;
-            for (List<String> row : prices.subList(1, prices.size())) {
-                if (!row.get(TOWER).equals(type.name()) || !isOff(row)) {
-                    continue;
-                }
-                int price = Integer.parseInt(row.get(SUGGESTED));
-                String next = row.get(NODE).isEmpty() ? towerPriced(written, price) : nodePriced(written, row.get(NAME), price);
-                boolean found = !next.equals(written);
-                ReportPage.say(String.format(Locale.ROOT, "%-9s %-22s %4s -> %4d%s", type.displayName(), row.get(NAME),
-                        row.get(PRICE), price, found ? "" : "   NOT FOUND in " + file.getFileName() + ": set it by hand"));
-                changed += found ? 1 : 0;
-                written = next;
-            }
-            if (!written.equals(source)) {
-                write(file, written);
-            }
+            changed += write(prices, type, sourceOf(BenchLane.classOf(type)), row -> row.get(NODE).isEmpty());
+            changed += write(prices, type, sourceOf(contentOf(type)), row -> !row.get(NODE).isEmpty());
         }
         ReportPage.say(changed + " prices written. Rerun TowerBench and TowerReport to see what they do.");
+    }
+
+    /** The class that lists the nodes of a tower of {@code type}, whose source their prices are written in. */
+    private static Class<?> contentOf(TowerFactory.Type type) {
+        return switch (type) {
+            case SNIPER -> SniperTower.class;
+            case SPLASH -> SplashTower.class;
+            case MORTAR -> MortarTower.class;
+            case CINDER -> CinderUpgrades.class;
+            case SEEKER -> SeekerTower.class;
+            case PULSE -> PulseTower.class;
+            case AURA -> AuraTower.class;
+        };
+    }
+
+    private static Path sourceOf(Class<?> written) {
+        return SOURCES.resolve(written.getName().replace('.', '/') + ".java");
+    }
+
+    /** Writes into {@code file} the prices of {@code type} among {@code rows} that are off; how many it wrote. */
+    private static int write(List<List<String>> prices, TowerFactory.Type type, Path file, Predicate<List<String>> rows) {
+        int changed = 0;
+        String source = read(file);
+        String written = source;
+        for (List<String> row : prices.subList(1, prices.size())) {
+            if (!row.get(TOWER).equals(type.name()) || !rows.test(row) || !isOff(row)) {
+                continue;
+            }
+            int price = Integer.parseInt(row.get(SUGGESTED));
+            String next = row.get(NODE).isEmpty() ? towerPriced(written, price) : nodePriced(written, row.get(NAME), price);
+            boolean found = !next.equals(written);
+            ReportPage.say(String.format(Locale.ROOT, "%-9s %-22s %4s -> %4d%s", type.displayName(), row.get(NAME),
+                    row.get(PRICE), price, found ? "" : "   NOT FOUND in " + file.getFileName() + ": set it by hand"));
+            changed += found ? 1 : 0;
+            written = next;
+        }
+        if (!written.equals(source)) {
+            write(file, written);
+        }
+        return changed;
     }
 
     /**

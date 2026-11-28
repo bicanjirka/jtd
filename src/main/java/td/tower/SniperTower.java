@@ -193,7 +193,7 @@ public final class SniperTower extends AbstractTower {
     private OptionalInt firedAt = OptionalInt.empty();
 
     public SniperTower(GameWorld context, int x, int y, int paid) {
-        super(TowerFactory.Type.SNIPER, new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
+        super(TowerFactory.Type.SNIPER, TREE, new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
                 .withCritChance(CRIT_CHANCE).withCritMultiplier(CRIT_MULTIPLIER)
                 .with(TowerStat.AIM_STACKS, 0f).with(TowerStat.AIM_STACKS_PER_SHOT, 0f), context, x, y, paid);
     }
@@ -214,11 +214,6 @@ public final class SniperTower extends AbstractTower {
     @Override
     protected OwnedMechanics<SniperMechanic> ownedMechanics() {
         return this.mechanics;
-    }
-
-    @Override
-    public UpgradeTree upgradeTree() {
-        return TREE;
     }
 
     /** Whom it may shoot and how it picks. */

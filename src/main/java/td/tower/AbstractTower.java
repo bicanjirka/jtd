@@ -52,6 +52,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     protected final int coolDownMax;
     private final TowerBaseStats baseStats;
     private final TowerFactory.Type type;
+    private final UpgradeTree tree;
     /** Where a turret faces while nothing is in reach, fixed by where the tower stands. */
     private final double restHeading;
     private final TowerExperience experience = new TowerExperience();
@@ -87,10 +88,11 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
      * passes {@code 0}; one whose cadence is not a cooldown also builds its own cadence row in
      * {@link #attackRows}.
      */
-    protected AbstractTower(TowerFactory.Type t, TowerBaseStats base, GameWorld context, int cellX, int cellY,
+    protected AbstractTower(TowerFactory.Type t, UpgradeTree tree, TowerBaseStats base, GameWorld context, int cellX, int cellY,
                             int paid) {
         this.entriesBeforeBuilt = context.enemies().entries();
         this.type = t;
+        this.tree = tree;
         this.rangeBase = base.range();
         this.coolDownMax = base.coolDownMax();
         this.baseStats = base;
@@ -431,9 +433,9 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
         this.context.towers().recalculateAllStats();
     }
 
-    /** No upgrades by default. */
-    public UpgradeTree upgradeTree() {
-        return UpgradeTree.none();
+    @Override
+    public final UpgradeTree upgradeTree() {
+        return this.tree;
     }
 
     public UpgradeState upgrades() {

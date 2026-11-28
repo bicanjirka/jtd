@@ -8,30 +8,19 @@ import td.enemy.EnemyMob;
 import td.stat.StatBreakdown;
 import td.stat.StatPart;
 import td.term.TermText;
-import td.tower.cinder.BlueFlameMechanic;
 import td.tower.cinder.Caught;
 import td.tower.cinder.CinderMechanic;
 import td.tower.cinder.CinderSpec;
-import td.tower.cinder.CoreMechanic;
-import td.tower.cinder.DragonsBreathMechanic;
+import td.tower.cinder.CinderUpgrades;
 import td.tower.cinder.HeatstrokeMechanic;
-import td.tower.cinder.MeltdownMechanic;
 import td.tower.cinder.SingeMechanic;
-import td.tower.cinder.SoulfireMechanic;
 import td.tower.cinder.StreamLook;
-import td.tower.cinder.ThermalShockMechanic;
 import td.tower.targeting.InRangeTargetQuery;
 import td.tower.targeting.InWedgeTargetQuery;
 import td.tower.targeting.NearestSelector;
 import td.tower.targeting.PreferringSelector;
 import td.tower.targeting.TargetSelector;
-import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.OwnedMechanics;
-import td.tower.upgrade.RangeNodes;
-import td.tower.upgrade.UpgradeCluster;
-import td.tower.upgrade.UpgradeNode;
-import td.tower.upgrade.UpgradeTier;
-import td.tower.upgrade.UpgradeTree;
 import td.util.ThreadConfined;
 import td.util.TickRate;
 import td.world.GameWorld;
@@ -43,7 +32,6 @@ import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Function;
 
-import static td.tower.upgrade.MechanicCatalogue.entry;
 
 /**
  * The Scorcher: a flamethrower that streams, then reloads. While it streams, every enemy in its cone takes Flame
@@ -71,65 +59,11 @@ public final class CinderTower extends AbstractTower {
     private static final int RELOAD_PERIOD_TICKS = Math.round(TickRate.TICKS_PER_SECOND);
     private static final double MAX_TURN_RADIANS_PER_TICK = 0.3;
 
-    private static final UpgradeNode HOT_FLAME = UpgradeNode.of("cinder.hot_flame", "Hot Flame", 10)
-            .withModifiers(TowerModifiers.damage(8f));
-    private static final UpgradeNode LONG_STREAM = UpgradeNode.of("cinder.long_stream", "Long Stream", 5)
-            .withModifiers(TowerModifiers.stream(Math.round(0.5f * TickRate.TICKS_PER_SECOND)));
-    private static final UpgradeNode WIDE_NOZZLE = UpgradeNode.of("cinder.wide_nozzle", "Wide Nozzle", 5)
-            .withModifiers(TowerModifiers.coneWidth(60f).plus(TowerModifiers.range(-0.25f)))
-            .inTier(1);
-    private static final UpgradeNode LONG_NOZZLE = UpgradeNode.of(RangeNodes.RANGE_ID, "Long Nozzle", 5)
-            .withModifiers(TowerModifiers.range(1f).plus(TowerModifiers.coneWidth(-20f)))
-            .inTier(1);
-
-    private static final UpgradeNode CORE = UpgradeNode.of("cinder.core", "Core", 10)
-            .inTier(1);
-
-    private static final UpgradeNode SOULFIRE = UpgradeNode.of("cinder.soulfire", "Soulfire", 15)
-            .withModifiers(TowerModifiers.damage(12f))
-            .inTier(2);
-    private static final UpgradeNode DRAGONS_BREATH = UpgradeNode.of("cinder.dragons_breath", "Dragon's Breath", 15)
-            .withModifiers(TowerModifiers.streamTimes(2f).plus(TowerModifiers.damageTimes(0.8f))
-                    .plus(TowerModifiers.reload(-Math.round(1.25f * TickRate.TICKS_PER_SECOND))))
-            .inTier(2);
-    private static final UpgradeNode BLUE_FLAME = UpgradeNode.of("cinder.blue_flame", "Blue Flame", 20)
-            .inTier(3);
-
-    private static final UpgradeNode HEATSTROKE = UpgradeNode.of("cinder.heatstroke", "Heatstroke", 5)
-            .inTier(3);
-    private static final UpgradeNode MELTDOWN = UpgradeNode.of("cinder.meltdown", "Meltdown", 5)
-            .inTier(3);
-    private static final UpgradeNode THERMAL_SHOCK = UpgradeNode.of("cinder.thermal_shock", "Thermal Shock", 5)
-            .inTier(3);
-    private static final UpgradeNode HOT_FLAME_2 = UpgradeNode.of("cinder.hot_flame_2", "Hot Flame II", 15)
-            .withModifiers(TowerModifiers.damage(15f))
-            .inTier(2);
-
-    private static final UpgradeTree TREE = UpgradeTree.of(List.of(HOT_FLAME, LONG_STREAM))
-            .with(WIDE_NOZZLE, LONG_NOZZLE, CORE,
-                    SOULFIRE, DRAGONS_BREATH, BLUE_FLAME,
-                    HEATSTROKE, MELTDOWN, THERMAL_SHOCK, HOT_FLAME_2)
-            .withCluster(UpgradeCluster.of("Nozzle", WIDE_NOZZLE, LONG_NOZZLE))
-            .withCluster(UpgradeCluster.of("Flame", SOULFIRE, DRAGONS_BREATH))
-            .withCluster(UpgradeCluster.of("Burning", HEATSTROKE, MELTDOWN, THERMAL_SHOCK))
-            .withTiers(List.of(UpgradeTier.open(), UpgradeTier.gated(60, 0).withMechanics(), UpgradeTier.gated(120, 0).withBonus(TowerModifiers.reload(-Math.round(0.5f * TickRate.TICKS_PER_SECOND))),
-                    UpgradeTier.gated(200, 0).withBonus(TowerModifiers.stream(Math.round(TickRate.TICKS_PER_SECOND)))));
-
-    private static final MechanicCatalogue<CinderMechanic> MECHANICS = MechanicCatalogue.of(
-            entry(CORE.id(), CoreMechanic::new),
-            entry(UpgradeTree.tierNodeId(1), SingeMechanic::new),
-            entry(SOULFIRE.id(), SoulfireMechanic::new),
-            entry(DRAGONS_BREATH.id(), DragonsBreathMechanic::new),
-            entry(BLUE_FLAME.id(), BlueFlameMechanic::new),
-            entry(HEATSTROKE.id(), HeatstrokeMechanic::new),
-            entry(MELTDOWN.id(), MeltdownMechanic::new),
-            entry(THERMAL_SHOCK.id(), ThermalShockMechanic::new));
-
     private final TowerStatPublisher published = this.published();
     private final ShotArming arming = this.arming();
     private final TowerHits hits = this.hits();
     private final TurretAim turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, this.restHeading());
-    private final OwnedMechanics<CinderMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
+    private final OwnedMechanics<CinderMechanic> mechanics = new OwnedMechanics<>(CinderUpgrades.MECHANICS);
     private final TargetSelector nearest = PreferringSelector.priority(new NearestSelector(this.centerX, this.centerY));
     private CinderFight fight = CinderFight.ready();
     // What the last stream was, kept past a wave's end: the reload bar and the look read it until the next stream.
@@ -137,7 +71,7 @@ public final class CinderTower extends AbstractTower {
     private OptionalInt streamEndedAt = OptionalInt.empty();
 
     public CinderTower(GameWorld context, int x, int y, int paid) {
-        super(TowerFactory.Type.CINDER, new TowerBaseStats(FLAME_POINTS, RANGE, 0)
+        super(TowerFactory.Type.CINDER, CinderUpgrades.TREE, new TowerBaseStats(FLAME_POINTS, RANGE, 0)
                 .with(TowerStat.CONE_WIDTH, (float) Math.toRadians(CONE_DEGREES))
                 .with(TowerStat.STREAM, STREAM_TICKS).with(TowerStat.RELOAD, RELOAD_TICKS), context, x, y, paid);
     }
@@ -145,11 +79,6 @@ public final class CinderTower extends AbstractTower {
     @Override
     protected OwnedMechanics<CinderMechanic> ownedMechanics() {
         return this.mechanics;
-    }
-
-    @Override
-    public UpgradeTree upgradeTree() {
-        return TREE;
     }
 
     /** Whom it aims at and what it pours, as the mechanics in {@code owned} make it. */

@@ -46,7 +46,6 @@ public final class FakeTower extends AbstractTower {
     private final GameWorld world;
     private final int cellX;
     private final int cellY;
-    private final UpgradeTree tree;
     private final Optional<UpgradeState> ownedUpgrades;
     private final OwnedMechanics<Mechanic> mechanics;
     private StatModifiers<TowerStat> given = StatModifiers.none();
@@ -55,12 +54,11 @@ public final class FakeTower extends AbstractTower {
 
     private FakeTower(GameWorld context, int x, int y, UpgradeTree tree, Optional<UpgradeState> ownedUpgrades,
                       MechanicCatalogue<Mechanic> mechanics) {
-        super(TowerFactory.Type.SNIPER, new TowerBaseStats(10, 3f, 20), context, x, y,
+        super(TowerFactory.Type.SNIPER, tree, new TowerBaseStats(10, 3f, 20), context, x, y,
                 context.towers().priceOf(TowerFactory.Type.SNIPER));
         this.world = context;
         this.cellX = x;
         this.cellY = y;
-        this.tree = tree;
         this.ownedUpgrades = ownedUpgrades;
         this.mechanics = new OwnedMechanics<>(mechanics);
     }
@@ -94,11 +92,6 @@ public final class FakeTower extends AbstractTower {
     /** Tries every ability whose cost is in, as its tick would; {@code cast} says whether one found a target. */
     public void castReady(Predicate<Mechanic> cast) {
         this.abilityBars().castReady(this.mechanics.all(), cast);
-    }
-
-    @Override
-    public UpgradeTree upgradeTree() {
-        return this.tree;
     }
 
     @Override

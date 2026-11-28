@@ -200,8 +200,9 @@
    `TowerFoundations` (a foundation per tier and pose, a head if it aims), the cases in
    `TowerSpriteFrameBuilder.lookFor` and `bodyPaletteFor`, and that tone's `Palette` constant, whose
    `colorFor` case reads the row.
-5. `upgradeTree()`: one static `UpgradeTree.of(tier 0 nodes)`, then `.with(...)` the later tiers' nodes and
-   `.withCluster`/`.withFork` its clusters. Anything the tower does beyond its basic attack is a tier 0 node, never
+5. Its tree, handed to `super(...)`: one static `UpgradeTree.of(tier 0 nodes)`, then `.with(...)` the later tiers'
+   nodes and `.withCluster`/`.withFork` its clusters, in a content class of the tower's package (`*Upgrades`) beside
+   the `MechanicCatalogue` of what its nodes bring. The tower reads the few nodes it needs from there by name. Anything the tower does beyond its basic attack is a tier 0 node, never
    built into the bare tower.
 6. Its `TowerSheetContent` answers, a "none" included: `attackRows`, `unlistedRows`, `baseApplies`, `readout`, and a
    `heading()` whose targeting says whom it aims at and whose description, for the shop only, what no row does.

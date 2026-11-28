@@ -158,7 +158,7 @@ public final class PulseTower extends AbstractTower {
     private SonarSweep shadow = SonarSweep.perRevolution(1, TickRate.TICKS_PER_SECOND);
 
     public PulseTower(GameWorld context, int x, int y, int paid) {
-        super(TowerFactory.Type.PULSE, new TowerBaseStats(DAMAGE_POINTS, RANGE, 0)
+        super(TowerFactory.Type.PULSE, TREE, new TowerBaseStats(DAMAGE_POINTS, RANGE, 0)
                 .with(TowerStat.TOLL_PACE, TOLL_PACE_TICKS).with(TowerStat.DRAG_PER_TOLL, DRAG_PER_TOLL),
                 context, x, y, paid);
     }
@@ -166,11 +166,6 @@ public final class PulseTower extends AbstractTower {
     @Override
     protected OwnedMechanics<PulseMechanic> ownedMechanics() {
         return this.mechanics;
-    }
-
-    @Override
-    public UpgradeTree upgradeTree() {
-        return TREE;
     }
 
     /** The field and the shadow, as the mechanics in {@code owned} make them. */

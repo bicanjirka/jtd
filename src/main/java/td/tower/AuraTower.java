@@ -211,18 +211,13 @@ public final class AuraTower extends AbstractTower {
     private LightSpec specBefore = LightSpec.bare();
 
     public AuraTower(GameWorld context, int x, int y, int paid) {
-        super(TowerFactory.Type.AURA, new TowerBaseStats(DAMAGE_POINTS, RANGE, 0)
+        super(TowerFactory.Type.AURA, TREE, new TowerBaseStats(DAMAGE_POINTS, RANGE, 0)
                 .with(TowerStat.REVEAL_TIME, REVEAL_TICKS), context, x, y, paid);
     }
 
     @Override
     protected OwnedMechanics<AuraMechanic> ownedMechanics() {
         return this.mechanics;
-    }
-
-    @Override
-    public UpgradeTree upgradeTree() {
-        return TREE;
     }
 
     /** What the owned mechanics make the light do, folded once per set of mechanics. */

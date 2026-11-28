@@ -274,7 +274,7 @@ public final class MortarTower extends AbstractTower {
     private OptionalInt firedAt = OptionalInt.empty();
 
     public MortarTower(GameWorld context, int x, int y, int paid) {
-        super(TowerFactory.Type.MORTAR, new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
+        super(TowerFactory.Type.MORTAR, TREE, new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
                 .with(TowerStat.AREA_RADIUS, CORE_CELLS).with(TowerStat.BLAST_EDGE, EDGE_CELLS)
                 .with(TowerStat.PROJECTILE_SPEED, SHELL_SPEED).with(TowerStat.PROJECTILE_SIZE, 1f)
                 .with(TowerStat.MINIMUM_RANGE, MINIMUM_RANGE_CELLS).with(TowerStat.HEAVY_DAMAGE, DamageUnits.ofPoints(HEAVY_POINTS))
@@ -287,11 +287,6 @@ public final class MortarTower extends AbstractTower {
     @Override
     protected OwnedMechanics<MortarMechanic> ownedMechanics() {
         return this.mechanics;
-    }
-
-    @Override
-    public UpgradeTree upgradeTree() {
-        return TREE;
     }
 
     /** Whom it may shell and how its shells are drawn, fly and land, as the mechanics in {@code owned} make it. */
