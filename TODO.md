@@ -246,7 +246,7 @@ upgrades. Not done with the play check because the enemies' higher ranks are to 
 every round's strength.
 
 - **Where:** `IronCrossingLevel` rounds 8 to 15; the room line in `docs/BALANCE.md` ("The targets");
-  `WavePowerReport` (the line the `even` column follows); `PlayCheck.slackVerdict` is the judge.
+  `WavePowerReport` (the line the `even` column follows); `PlayJudge.slackVerdict` is the judge.
 - **Approach:** after the enemy retune below, harder for the same pay: rank (Veteran to Elite) and affixes
   (warding, armored, steadfast, unstoppable) in place of counts, about 1.6 to 1.8 times the strength of rounds 8
   to 15 as they stand. Loop `WavePowerReport --levels iron`, then `PlayCheck --players best --verbose`, until the

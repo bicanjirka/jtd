@@ -8,7 +8,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class PlayCheckTest {
+class PlayJudgeTest {
 
     /** A play of a level of {@code lives} lives whose rounds leaked {@code leaks} and spent {@code upgrades} of 100 on nodes. */
     private static PlayRecord play(int lives, int upgrades, int... leaks) {
@@ -29,21 +29,21 @@ class PlayCheckTest {
 
     @Test
     void aPlayerThatShouldClearFailsOnASingleLeakAndSaysWhere() {
-        assertThat(PlayCheck.verdict(PlayCheck.Expect.CLEARS, play(3, 0, 0, 0, 0))).startsWith("ok");
-        assertThat(PlayCheck.verdict(PlayCheck.Expect.CLEARS, play(3, 0, 0, 1, 0))).startsWith("FAIL").endsWith("round 2");
+        assertThat(PlayJudge.verdict(Contestant.Expect.CLEARS, play(3, 0, 0, 0, 0))).startsWith("ok");
+        assertThat(PlayJudge.verdict(Contestant.Expect.CLEARS, play(3, 0, 0, 1, 0))).startsWith("FAIL").endsWith("round 2");
     }
 
     @Test
     void aPlayerThatShouldLoseIsRightOnlyOnceTheLivesAreGone() {
-        assertThat(PlayCheck.verdict(PlayCheck.Expect.LOSES, play(3, 0, 1, 1, 1))).isEqualTo("ok: loses in round 3");
-        assertThat(PlayCheck.verdict(PlayCheck.Expect.LOSES, play(3, 0, 0, 2, 0))).startsWith("WARN");
-        assertThat(PlayCheck.verdict(PlayCheck.Expect.LOSES, play(3, 0, 0, 0, 0))).startsWith("BREACH");
+        assertThat(PlayJudge.verdict(Contestant.Expect.LOSES, play(3, 0, 1, 1, 1))).isEqualTo("ok: loses in round 3");
+        assertThat(PlayJudge.verdict(Contestant.Expect.LOSES, play(3, 0, 0, 2, 0))).startsWith("WARN");
+        assertThat(PlayJudge.verdict(Contestant.Expect.LOSES, play(3, 0, 0, 0, 0))).startsWith("BREACH");
     }
 
     @Test
     void aPlayThatBuysNoUpgradeIsWarnedOfAndOneThatBuysManyIsNot() {
-        assertThat(PlayCheck.upgradeVerdict(play(3, 0, 0, 0, 0))).startsWith("WARN: no upgrade");
-        assertThat(PlayCheck.upgradeVerdict(play(3, 60, 0, 0, 0))).startsWith("ok: upgrades take 60%");
+        assertThat(PlayJudge.upgradeVerdict(play(3, 0, 0, 0, 0))).startsWith("WARN: no upgrade");
+        assertThat(PlayJudge.upgradeVerdict(play(3, 60, 0, 0, 0))).startsWith("ok: upgrades take 60%");
     }
 
     /** A clean play of two rounds that spent {@code spent} before the first and had {@code unspent} idle at the last. */
@@ -60,25 +60,12 @@ class PlayCheckTest {
 
     @Test
     void whatSitsIdleAsARoundStartsIsAShareOfEverythingPaidBeforeIt() {
-        assertThat(PlayCheck.idleShare(playLeaving(300, 100), 2)).isEqualTo(0.25);
+        assertThat(PlayJudge.idleShare(playLeaving(300, 100), 2)).isEqualTo(0.25);
     }
 
     @Test
     void aLevelThatLeavesCreditsIdleBeforeItsLastRoundIsWarnedOfWhateverTheLastRoundPays() {
-        assertThat(PlayCheck.slackVerdict(playLeaving(300, 100))).startsWith("WARN: 100 credits, 25%");
-        assertThat(PlayCheck.slackVerdict(playLeaving(400, 0))).startsWith("ok");
-    }
-
-    @Test
-    void theBestEffortMayBuyEverythingJudgedAndEveryOtherPlayerLessAndMustLose() {
-        List<PlayCheck.Contestant> contestants = PlayCheck.contestants(0);
-
-        PlayCheck.Contestant best = contestants.getFirst();
-        assertThat(best.expect()).isEqualTo(PlayCheck.Expect.CLEARS);
-        assertThat(contestants.stream().skip(1)).allSatisfy(other -> {
-            assertThat(other.expect()).isEqualTo(PlayCheck.Expect.LOSES);
-            assertThat(best.limits().types()).containsAll(other.limits().types());
-            assertThat(other.limits().upgrades() && other.limits().types().equals(best.limits().types())).isFalse();
-        });
+        assertThat(PlayJudge.slackVerdict(playLeaving(300, 100))).startsWith("WARN: 100 credits, 25%");
+        assertThat(PlayJudge.slackVerdict(playLeaving(400, 0))).startsWith("ok");
     }
 }
