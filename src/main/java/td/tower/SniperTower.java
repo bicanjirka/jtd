@@ -245,7 +245,7 @@ public final class SniperTower extends AbstractTower {
 
     /** The ticks since its last shot left, while they are within {@code window}. */
     public OptionalInt ticksSinceFired(int gameTime, int window) {
-        return within(this.firedAt, gameTime, window);
+        return MomentMemory.ticksSince(this.firedAt, gameTime, window);
     }
 
     /** The last enemy an execution killed, for drawing its moment; empty before the first. */

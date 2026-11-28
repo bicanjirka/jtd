@@ -234,7 +234,7 @@ public final class CinderTower extends AbstractTower {
 
     /** The ticks since its last stream ended, while they are within {@code window}. */
     public OptionalInt ticksSinceStreamEnded(int gameTime, int window) {
-        return within(this.streamEndedAt, gameTime, window);
+        return MomentMemory.ticksSince(this.streamEndedAt, gameTime, window);
     }
 
     /** How much of the reload is left, from 1 as a stream ends down to 0 once it may stream again. */

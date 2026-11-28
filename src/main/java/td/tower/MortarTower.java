@@ -687,7 +687,7 @@ public final class MortarTower extends AbstractTower {
 
     /** The ticks since its last shell left, a volley's included, while they are within {@code window}. */
     public OptionalInt ticksSinceFired(int gameTime, int window) {
-        return within(this.firedAt, gameTime, window);
+        return MomentMemory.ticksSince(this.firedAt, gameTime, window);
     }
 
     /** How many ticks the reload under way takes at its rate now: the cooldown fraction falls by one over that many. */

@@ -72,16 +72,8 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     private final TowerStatuses statuses;
     private final AbilityBars abilityBars;
     private final ShotArming arming;
-    private volatile TierRise tierRise = TierRise.none();
-    // The tick of this tower's first turn when it was placed in play; empty for one a save brought back.
-    private volatile OptionalInt placedAtTick = OptionalInt.empty();
-    private volatile boolean restored;
+    private final TowerGrowth growth;
     private int currentTick;
-    // The highest open tier at this tower's last turn; -1 before its first, so a tower built or loaded high has not risen.
-    private int seenTier = -1;
-    // The tiers earned when their own nodes' mechanics were last granted.
-    private int grantedTiers;
-    private float xpRemainder;
 
     /**
      * Converts the cell coordinates to the pixel centre and range. A tower that hits every tick
@@ -111,6 +103,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
                 context.random(), this::onKill);
         this.purchases = new TowerPurchases(paid, context.economy(), context.waves());
         this.upgrades = new TowerUpgrades(this, context, this.published, this.purchases, this.experience, mechanics);
+        this.growth = new TowerGrowth(this, context, this.experience, this.published, mechanics);
         this.arming = new ShotArming(this.upgrades, this.published, this.statuses, this.hits);
         SheetRows rows = new SheetRows(base, new AttackRows(base, this.published.authored(), this::cellPixels), this);
         TowerStatParts parts = new TowerStatParts(this.published, this.upgrades, context.towers());
@@ -320,8 +313,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     @Override
     public boolean beginTick(int gameTime) {
         this.currentTick = gameTime;
-        this.noteTier(gameTime);
-        this.grantEarnedTiers();
+        this.growth.beginTurn(gameTime);
         boolean republished = this.statuses.expire(gameTime);
         republished |= this.statuses.revokeGrantedBy(this.upgrades.takeRemoved());
         DisruptionPenalty sampled = this.context.disruptions().penaltyAt(this.centerX, this.centerY)
@@ -329,49 +321,14 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
         return this.published.jam(sampled) || republished;
     }
 
-    /**
-     * Holds what the own nodes of the tiers it has earned bring, whenever their count moved. XP opens a tier on the game
-     * loop and a paid unlock on the EDT; watching the count catches either.
-     */
-    private void grantEarnedTiers() {
-        UpgradeState owned = this.published.upgrades();
-        int xp = this.experience.xp();
-        int earned = this.upgradeTree().tiersEarned(xp, owned);
-        if (earned != this.grantedTiers) {
-            this.grantedTiers = earned;
-            this.ownedMechanics().grant(this.upgradeTree().earnedTierNodes(xp, owned));
-        }
-    }
-
-    // XP and a paid unlock both open a tier, on different threads; watching the result catches either.
-    private void noteTier(int gameTime) {
-        int open = this.upgradeTree().highestOpenTier(this, this.context);
-        if (this.seenTier >= 0 && open > this.seenTier) {
-            this.tierRise = new TierRise(this.seenTier, open, gameTime);
-        }
-        if (this.seenTier < 0 && !this.restored) {
-            this.placedAtTick = OptionalInt.of(gameTime);
-        }
-        this.seenTier = open;
-    }
-
     @Override
     public OptionalInt ticksSincePlaced(int gameTime, int window) {
-        return within(this.placedAtTick, gameTime, window);
-    }
-
-    /** The ticks from {@code at} to {@code gameTime}, while they are within {@code window}; empty if it never was. */
-    protected static OptionalInt within(OptionalInt at, int gameTime, int window) {
-        if (at.isEmpty()) {
-            return OptionalInt.empty();
-        }
-        int ticks = gameTime - at.getAsInt();
-        return ticks >= 0 && ticks <= window ? OptionalInt.of(ticks) : OptionalInt.empty();
+        return this.growth.ticksSincePlaced(gameTime, window);
     }
 
     @Override
     public TierRise tierRise() {
-        return this.tierRise;
+        return this.growth.tierRise();
     }
 
     public boolean isDisrupted() {
@@ -393,15 +350,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
 
     @Override
     public void earnXp(int bounty, float bonus) {
-        float exact = bounty * (1f + bonus) + this.xpRemainder;
-        int whole = (int) Math.floor(exact + 1e-4f);
-        this.xpRemainder = Math.max(0f, exact - whole);
-        int earnedBefore = this.upgrades.tiersEarned();
-        this.experience.earn(whole);
-        if (this.upgrades.tiersEarned() != earnedBefore) {
-            this.grantEarnedTiers();
-            this.context.towers().recalculateAllStats();
-        }
+        this.growth.earn(bounty, bonus);
     }
 
     public boolean reached(EnemyWalk walk) {
@@ -417,7 +366,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     public TowerRecord record() {
         TowerAccount account = this.accounting.now();
         TowerTally tally = TowerTally.of(this.experience.xp(), account.damageDealt(), account.kills())
-                .withXpCarried(this.xpRemainder);
+                .withXpCarried(this.growth.xpCarried());
         return new TowerRecord(tally, this.purchases.paid(), this.use());
     }
 
@@ -425,12 +374,8 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     public void restore(TowerRecord record) {
         TowerTally tally = record.tally();
         this.purchases.restore(record.use(), this.upgrades().owned());
-        this.experience.restore(tally.xp());
         this.accounting.restore(tally.damageDealt(), tally.kills());
-        this.xpRemainder = tally.xpCarried();
-        this.restored = true;
-        this.grantEarnedTiers();
-        this.context.towers().recalculateAllStats();
+        this.growth.restore(tally.xp(), tally.xpCarried());
     }
 
     @Override
