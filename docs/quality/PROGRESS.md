@@ -42,6 +42,10 @@ the baseline directory.
 
 Delegates' base for stage 1: `0403064b`.
 
+**Trap: the Agent tool's worktree starts from `origin/main` (`b003eadc`), not local `main`.** Every delegate prompt
+must begin with: `git reset --hard <current main HEAD>` and a check that `docs/quality/` exists. The first three
+were told by message.
+
 Debts at start: `grep -c "<suppress " checkstyle-debts.xml` = 69.
 
 ## Packages
