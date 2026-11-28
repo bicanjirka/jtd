@@ -13,8 +13,8 @@ import java.util.TreeMap;
  */
 public final class StatModifiers<S extends Enum<S> & StatKey> {
 
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    private static final StatModifiers NONE = new StatModifiers(List.of(), new StatModifier[0]);
+    /** Built with one key type and handed out as every one: {@link #none()} says why that is safe. */
+    private static final StatModifiers<?> NONE = new StatModifiers<EnemyStat>(List.of(), new StatModifier[0]);
 
     private final List<S> stats;
     private final StatModifier[] modifiers;
@@ -24,9 +24,10 @@ public final class StatModifiers<S extends Enum<S> & StatKey> {
         this.modifiers = modifiers;
     }
 
+    /** The one empty bundle for every key type: it holds no stat, so no read can see a key of the wrong type. */
     @SuppressWarnings("unchecked")
     public static <S extends Enum<S> & StatKey> StatModifiers<S> none() {
-        return NONE;
+        return (StatModifiers<S>) NONE;
     }
 
     public static <S extends Enum<S> & StatKey> StatModifiers<S> of(S stat, StatModifier modifier) {
