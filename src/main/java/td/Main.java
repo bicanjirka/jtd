@@ -33,7 +33,7 @@ public class Main {
 
         Logger log = LoggerFactory.getLogger(Main.class);
         undeleted.forEach(f -> log.warn("Could not delete old log file {}", f));
-        log.info("jTD {} starting, logging to logs/jTD-{}.log", TowerDefense.VERSION, System.getProperty("jtd.logTimestamp"));
+        log.info("jTD {} starting, logging to logs/jTD-{}.log", AppVersion.VERSION, System.getProperty("jtd.logTimestamp"));
         Runtime.getRuntime().addShutdownHook(new Thread(() -> log.info("jTD shutting down")));
 
         // invokeAndWait: Swing is built on the EDT, and a build failure is reported here rather

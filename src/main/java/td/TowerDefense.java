@@ -40,12 +40,9 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.io.IOException;
-import java.io.InputStream;
 import java.io.Serial;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.Properties;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -67,7 +64,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
 
     private static final Logger LOG = LoggerFactory.getLogger(TowerDefense.class);
 
-    static final String VERSION = loadVersion();
     @Serial
     private static final long serialVersionUID = 1L;
     private static final String NAME = "Tower Defense";
@@ -103,7 +99,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         Threads.assertEventDispatchThread("TowerDefense construction");
         this.setLayout(null);
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        this.setTitle(NAME + " v" + VERSION);
+        this.setTitle(NAME + " v" + AppVersion.VERSION);
         this.setFocusable(true);
         this.engine = new GameEngine(this);
         this.gameWorld = this.engine.getGameWorld();
@@ -178,21 +174,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.sizeForMenu();
         this.setLocationRelativeTo(null);
         this.setVisible(true);
-    }
-
-    /**
-     * Reads the version Maven filters into {@code version.properties}, so it always matches the
-     * pom.
-     */
-    private static String loadVersion() {
-        try (InputStream in = TowerDefense.class.getResourceAsStream("/version.properties")) {
-            Properties props = new Properties();
-            props.load(in);
-            return props.getProperty("version");
-        } catch (IOException e) {
-            LOG.error("Failed to load version.properties", e);
-            return "unknown";
-        }
     }
 
     /** The welcome text: only the keys no button shows on its chip. */
