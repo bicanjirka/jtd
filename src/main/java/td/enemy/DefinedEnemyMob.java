@@ -389,6 +389,17 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.motion.shove(pixels);
     }
 
+    /** @return whether a Backlash on it took {@code units} it would have restored, dealt to it as magic instead */
+    private boolean backlashTakes(int units) {
+        if (!this.activeEffects.has(EffectKind.BACKLASH)) {
+            return false;
+        }
+        this.observer.dealing(EffectKind.BACKLASH);
+        this.activeEffects.find(EffectKind.BACKLASH).ifPresent(backlash -> backlash.sink().apply(Damage.magic(units)));
+        this.observer.dealt();
+        return true;
+    }
+
     /**
      * Turns health back towards what it was {@code windowTicks} ago, if that was more: a heal, so worth what spirit
      * makes it, and under Backlash what it would give back is dealt to it as magic instead.
@@ -399,11 +410,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         if (gain <= 0 || this.isDead()) {
             return;
         }
-        Optional<Effect> backlash = this.activeEffects.find(EffectKind.BACKLASH);
-        if (backlash.isPresent()) {
-            this.observer.dealing(EffectKind.BACKLASH);
-            backlash.get().sink().apply(Damage.magic(gain));
-            this.observer.dealt();
+        if (this.backlashTakes(gain)) {
             return;
         }
         this.health.heal(gain);
@@ -1016,11 +1023,7 @@ public final class DefinedEnemyMob implements EnemyMob {
             return false;
         }
         int healthBefore = this.health.current();
-        Optional<Effect> backlash = this.activeEffects.find(EffectKind.BACKLASH);
-        if (backlash.isPresent()) {
-            this.observer.dealing(EffectKind.BACKLASH);
-            backlash.get().sink().apply(Damage.magic(units));
-            this.observer.dealt();
+        if (this.backlashTakes(units)) {
             return this.health.current() != healthBefore;
         }
         this.health.heal(units);

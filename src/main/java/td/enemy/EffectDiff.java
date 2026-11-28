@@ -26,14 +26,18 @@ final class EffectDiff {
                                                 String cause) {
         List<MobEvent.EffectChanged> changes = new ArrayList<>();
         for (EffectKind kind : EffectKind.values()) {
-            EffectState was = before.get(kind);
-            EffectState now = after.get(kind);
-            if (was == null && now != null) {
+            boolean had = before.containsKey(kind);
+            boolean has = after.containsKey(kind);
+            if (!had && has) {
+                EffectState now = after.get(kind);
                 changes.add(new MobEvent.EffectChanged(MobEvent.Change.GAINED, now, now, cause));
-            } else if (was != null && now == null) {
+            } else if (had && !has) {
+                EffectState was = before.get(kind);
                 changes.add(new MobEvent.EffectChanged(MobEvent.Change.ENDED, was, was,
                         cause.equals(TICK) ? "expired" : cause));
-            } else if (was != null) {
+            } else if (had) {
+                EffectState was = before.get(kind);
+                EffectState now = after.get(kind);
                 changeOf(was, now, cause).ifPresent(change -> changes.add(new MobEvent.EffectChanged(change, was, now, cause)));
             }
         }
@@ -58,10 +62,10 @@ final class EffectDiff {
     }
 
     private static boolean longer(OptionalInt now, OptionalInt was) {
-        return now.isPresent() && was.isPresent() && now.getAsInt() > was.getAsInt();
+        return now.stream().anyMatch(n -> was.stream().anyMatch(w -> n > w));
     }
 
     private static boolean higher(OptionalDouble a, OptionalDouble b) {
-        return a.isPresent() && b.isPresent() && a.getAsDouble() > b.getAsDouble();
+        return a.stream().anyMatch(x -> b.stream().anyMatch(y -> x > y));
     }
 }

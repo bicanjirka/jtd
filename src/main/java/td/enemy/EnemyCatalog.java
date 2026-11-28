@@ -99,11 +99,10 @@ public final class EnemyCatalog {
     }
 
     public RankedEnemy ranked(String id) {
-        RankedEnemy rankedEnemy = this.rankedEnemies.get(id);
-        if (rankedEnemy == null) {
+        if (!this.rankedEnemies.containsKey(id)) {
             throw new GameStartupException("No enemy definition registered for id '" + id + "'");
         }
-        return rankedEnemy;
+        return this.rankedEnemies.get(id);
     }
 
     /** {@code id}'s {@link Rank#GRUNT} definition. */
@@ -135,9 +134,8 @@ public final class EnemyCatalog {
         if (!visiting.add(id)) {
             throw new GameStartupException("Enemy definition '" + id + "' has a cyclical spawn chain");
         }
-        RankedEnemy rankedEnemy = this.rankedEnemies.get(id);
-        if (rankedEnemy != null) {
-            for (EnemyDefinition definition : rankedEnemy.authoredDefinitions()) {
+        if (this.rankedEnemies.containsKey(id)) {
+            for (EnemyDefinition definition : this.rankedEnemies.get(id).authoredDefinitions()) {
                 for (Ability ability : definition.abilities()) {
                     this.walkAction(ability.action(), visiting);
                 }

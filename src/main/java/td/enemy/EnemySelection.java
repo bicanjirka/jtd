@@ -22,7 +22,7 @@ public final class EnemySelection {
     private static final Request NONE = new Request.None();
 
     private final AtomicReference<Request> pending = new AtomicReference<>(NONE);
-    private EnemyMob selected;
+    private Optional<EnemyMob> selected = Optional.empty();
 
     /** From any thread: select the enemy nearest to this board pixel, or clear if none is near. */
     public void requestAt(int boardX, int boardY) {
@@ -43,29 +43,20 @@ public final class EnemySelection {
         switch (request) {
             case Request.None ignored -> {
             }
-            case Request.Clear ignored -> this.selected = null;
-            case Request.At at -> this.selectNearest(roster, at.x(), at.y());
+            case Request.Clear ignored -> this.selected = Optional.empty();
+            case Request.At at -> this.selected = nearest(roster, at.x(), at.y());
         }
-        if (this.selected == null) {
-            return Optional.empty();
-        }
-        if (this.selected.fate() == EnemyInspection.Fate.ALIVE && !contains(roster, this.selected)) {
-            this.selected = null;
-            return Optional.empty();
-        }
-        return Optional.of(this.selected.inspect());
+        this.selected = this.selected.filter(mob -> mob.fate() != EnemyInspection.Fate.ALIVE || contains(roster, mob));
+        return this.selected.map(EnemyMob::inspect);
     }
 
     /** The selected mob while it is still alive, for the selection ring. */
     public Optional<EnemyMob> selectedAlive() {
-        if (this.selected == null || this.selected.isDead() || this.selected.fate() != EnemyInspection.Fate.ALIVE) {
-            return Optional.empty();
-        }
-        return Optional.of(this.selected);
+        return this.selected.filter(mob -> !mob.isDead() && mob.fate() == EnemyInspection.Fate.ALIVE);
     }
 
-    private void selectNearest(EnemyMob[] roster, int x, int y) {
-        EnemyMob nearest = null;
+    private static Optional<EnemyMob> nearest(EnemyMob[] roster, int x, int y) {
+        Optional<EnemyMob> nearest = Optional.empty();
         double nearestDistance2 = Double.MAX_VALUE;
         for (EnemyMob mob : roster) {
             if (mob.isDead() || mob.isInactive()) {
@@ -76,11 +67,11 @@ public final class EnemySelection {
             double distance2 = dx * dx + dy * dy;
             float reach = Math.max(CLICK_RADIUS_FACTOR * mob.getBodyScale(), MIN_CLICK_RADIUS);
             if (distance2 <= reach * reach && distance2 < nearestDistance2) {
-                nearest = mob;
+                nearest = Optional.of(mob);
                 nearestDistance2 = distance2;
             }
         }
-        this.selected = nearest;
+        return nearest;
     }
 
     private static boolean contains(EnemyMob[] roster, EnemyMob mob) {
