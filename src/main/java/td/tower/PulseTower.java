@@ -8,6 +8,8 @@ import td.effect.Effect;
 import td.effect.EffectKind;
 import td.enemy.EnemyMob;
 import td.enemy.HitResult;
+import td.stat.StatBreakdown;
+import td.stat.StatPart;
 import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.proc.HitAdjustment;
@@ -42,6 +44,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
+import java.util.Set;
+import java.util.function.Function;
 
 import static td.tower.upgrade.MechanicCatalogue.entry;
 
@@ -63,6 +67,8 @@ public final class PulseTower extends AbstractTower {
     public static final float DAMAGE_POINTS = 10f;
     public static final float RANGE = 1.5f;
 
+    private static final SheetHeading HEADING = SheetHeading.of("Holds every enemy in its field: the longer one "
+            + "stays, the slower it goes and the harder every tower hits it.", "all in range");
     private static final float BASE_DRAG = 0.1f;
     private static final float DRAG_PER_TOLL = 0.04f;
     private static final int TOLL_PACE_TICKS = Math.round(TickRate.TICKS_PER_SECOND);
@@ -325,17 +331,27 @@ public final class PulseTower extends AbstractTower {
     }
 
     @Override
-    protected boolean dealsByField() {
-        return true;
+    public List<TowerStatLine> attackRows(AttackRows rows, TowerStats stats, Function<TowerStat, List<StatPart>> parts) {
+        return rows.byField(DamageType.MAGIC, stats, parts);
     }
 
     @Override
-    protected DamageType damageType() {
-        return DamageType.MAGIC;
+    public Set<TowerStat> unlistedRows() {
+        return Set.of();
     }
 
     @Override
-    protected List<AppliedEffect> baseApplies() {
+    public SheetHeading heading() {
+        return HEADING;
+    }
+
+    @Override
+    public FightReadout readout(Function<TowerStat, StatBreakdown> live) {
+        return FightReadout.none();
+    }
+
+    @Override
+    public List<AppliedEffect> baseApplies() {
         String drag = TermNumbers.percent(BASE_DRAG) + ", deeper with every stack of ";
         return List.of(new AppliedEffect(EffectKind.TOLL, List.of(new AppliedEffect.Source(this.displayName(),
                         TermText.of("enemies inside build a stack, up to " + PulseSpec.TOLL_CAP + ": ")
@@ -343,17 +359,6 @@ public final class PulseTower extends AbstractTower {
                 new AppliedEffect(EffectKind.DRAGGED, List.of(new AppliedEffect.Source(this.displayName(),
                         TermText.of("enemies inside gain ").plus(EffectKind.DRAGGED).plus(" of " + drag)
                                 .plus(EffectKind.TOLL)))));
-    }
-
-    @Override
-    protected String targetingLabel() {
-        return "all in range";
-    }
-
-    @Override
-    protected String description() {
-        return "Holds every enemy in its field: the longer one stays, the slower it goes and the harder every tower "
-                + "hits it.";
     }
 
     public <R> R accept(TowerVisitor<R> visitor) {

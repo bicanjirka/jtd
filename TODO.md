@@ -182,13 +182,13 @@ Javadoc says so; `TowerPlacement` keeps the order by hand.
 ### A cache kept until what it was worked out for changes is written six ways
 
 Each keeps the last answer with the key it was worked out for and works it out again when the key moves: by identity
-(`AbstractTower.offeredUpgrades`, `cachedForUpgrades`, `AuraTower.spec`) or by equality (`MortarTower.loadableKinds`,
+(`AbstractTower.offeredUpgrades`, `TowerInspector.cachedForUpgrades`, `AuraTower.spec`) or by equality (`MortarTower.loadableKinds`,
 `shellChances`), behind a `volatile`, some with `null` for "none yet".
 
 - **Where:** those five methods and their record holders (`OfferedUpgrades`, `InspectionCache`, `FoldedSpec`,
   `LoadableKinds`, `ShellOdds`).
 - **Approach:** one small holder (the key, the value, one `volatile`) with `get(key, compute)`, the key compared as
-  each site does now; `AbstractTower`'s `null` goes with it.
+  each site does now; `TowerInspector`'s `null` goes with it.
 
 ### Ability radii are in pixels, the rest of the engine in cells
 

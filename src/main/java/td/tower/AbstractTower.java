@@ -3,8 +3,6 @@ package td.tower;
 import td.damage.AttackOrigin;
 import td.damage.AttackProfile;
 import td.damage.Damage;
-import td.damage.DamageType;
-import td.damage.DamageUnits;
 import td.damage.Delivery;
 import td.economy.EconomyDelta;
 import td.economy.Refund;
@@ -17,16 +15,11 @@ import td.enemy.EnemyWalk;
 import td.enemy.HitResult;
 import td.path.Bearing;
 import td.stat.DisruptionPenalty;
-import td.stat.StatBreakdown;
 import td.stat.StatModifier;
 import td.stat.StatModifiers;
 import td.stat.StatPart;
 import td.stat.StatPreview;
-import td.stat.StatTerm;
 import td.stat.StatUnit;
-import td.term.Side;
-import td.term.Term;
-import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.ability.AbilityCharge;
 import td.tower.ability.AbilityState;
@@ -39,15 +32,12 @@ import td.tower.proc.HitContext;
 import td.tower.proc.HitKind;
 import td.tower.proc.Proc;
 import td.tower.proc.ProcActions;
-import td.tower.proc.ProcPayload;
 import td.tower.proc.ProcRunner;
 import td.tower.targeting.Viewpoint;
 import td.tower.upgrade.Mechanic;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.OwnedMechanics;
 import td.tower.upgrade.UpgradeBonus;
-import td.tower.upgrade.UpgradeDecision;
-import td.tower.upgrade.UpgradeLine;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradePath;
 import td.tower.upgrade.UpgradeRemoval;
@@ -63,9 +53,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
@@ -82,7 +70,7 @@ import java.util.function.Predicate;
  * compare squared distances ({@link #rangeReal2()}) to avoid a square root per scan.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public abstract class AbstractTower implements Tower {
+public abstract class AbstractTower implements Tower, TowerSheetContent {
 
     /** Ticks per second at normal speed, from the one place the tick rate is defined. */
     protected static final float TICKS_PER_SECOND = TickRate.TICKS_PER_SECOND;
@@ -105,6 +93,9 @@ public abstract class AbstractTower implements Tower {
     private final TowerExperience experience = new TowerExperience();
     /** Who this tower's hits come from, so an effect can tell them from another tower's. */
     private final AttackOrigin origin = AttackOrigin.fresh();
+    private final SheetRows sheetRows;
+    private final TowerInspector inspector;
+    private final LiveSheet liveSheet;
     /** How many mobs had gone live when this tower was built; only later ones count for its XP. */
     private final long entriesBeforeBuilt;
     // damageDealt is a long read on the EDT; a non-volatile long read may tear.
@@ -124,7 +115,6 @@ public abstract class AbstractTower implements Tower {
     private final AtomicReference<PurchaseStamps> purchases;
     // Downgraded on the EDT, forgotten by the tick thread at the start of the tower's next turn.
     private final AtomicReference<List<UpgradeNode>> removedSinceTick = new AtomicReference<>(List.of());
-    private volatile InspectionCache inspectionCache;
     // Asked for every tower on every frame build, so rebuilt only when the owned nodes change.
     private volatile Optional<OfferedUpgrades> lastOffered = Optional.empty();
     private final ProcActions procActions = new TowerProcActions();
@@ -152,7 +142,8 @@ public abstract class AbstractTower implements Tower {
 
     /**
      * Converts the cell coordinates to the pixel centre and range. A tower that hits every tick
-     * passes {@code 0}; one whose cadence is not a cooldown also overrides {@link #cadence()}.
+     * passes {@code 0}; one whose cadence is not a cooldown also builds its own cadence row in
+     * {@link #attackRows}.
      */
     protected AbstractTower(TowerFactory.Type t, TowerBaseStats base, GameWorld context, int cellX, int cellY) {
         // Built after its price is charged and before it joins the roster, so this is what was paid.
@@ -171,6 +162,12 @@ public abstract class AbstractTower implements Tower {
         this.stats = TowerStats.of(base, StatModifiers.none(), StatModifiers.none(), DisruptionPenalty.none(), scale,
                 Set.of());
         this.authored = this.stats;
+        Inspected inspected = new Inspected();
+        this.sheetRows = new SheetRows(base, new AttackRows(base, this.authored, this::cellPixels), this);
+        TowerStatParts parts = new TowerStatParts(inspected, inspected, context.towers());
+        this.inspector = new TowerInspector(t, inspected, inspected, this, this.sheetRows, parts, this.experience,
+                context.waves());
+        this.liveSheet = new LiveSheet(inspected, inspected, this, this.sheetRows, parts);
         this.restHeading = restHeadingOf(context, this.centerX, this.centerY);
         this.purchases = new AtomicReference<>(PurchaseStamps.built(this.currentBreak()));
     }
@@ -593,7 +590,8 @@ public abstract class AbstractTower implements Tower {
     }
 
     private void refreshStatusLayer() {
-        this.statusLayer = new StatusLayer(this.statuses.modifiers(), this.statuses.capabilities());
+        this.statusLayer = new StatusLayer(this.statuses.modifiers(), this.statuses.capabilities(),
+                this.statuses.held());
         this.publishStats(this.upgrades);
     }
 
@@ -949,8 +947,8 @@ public abstract class AbstractTower implements Tower {
         TowerStats now = this.lasting(List.of());
         TowerStats with = this.upgradeTree().switchFor(node, this, this.context)
                 .map(change -> this.lastingAt(change.kept())).orElseGet(() -> this.lasting(List.of(node)));
-        List<TowerStatLine> before = this.statRows(now, noParts);
-        List<TowerStatLine> after = this.statRows(with, noParts);
+        List<TowerStatLine> before = this.sheetRows.at(now, noParts);
+        List<TowerStatLine> after = this.sheetRows.at(with, noParts);
         return bonuses.stream().map(bonus -> {
             if (bonus.given()) {
                 return bonus;
@@ -1119,95 +1117,17 @@ public abstract class AbstractTower implements Tower {
     }
 
     /**
-     * How often the tower attacks at {@code stats}, its parts from {@code parts}. A tower whose cadence is not a
-     * cooldown overrides this.
-     */
-    protected TowerStatLine cadence(TowerStats stats, Function<TowerStat, List<StatPart>> parts) {
-        float perSecond = TICKS_PER_SECOND / (this.coolDownMax + 1);
-        return this.derivedRow(TowerStatRow.FIRE_RATE, TowerStat.ATTACK_SPEED, stats, parts,
-                at -> (float) (perSecond * at.attackRate()));
-    }
-
-    /** Whether it deals its damage every tick to whoever stands in its field, rather than hit by hit. */
-    protected boolean dealsByField() {
-        return false;
-    }
-
-    /** Physical by default. */
-    protected DamageType damageType() {
-        return DamageType.PHYSICAL;
-    }
-
-    /** Rows of this tower's own at {@code stats}, such as how its shots fly. */
-    protected List<TowerStatLine> ownStats(TowerStats stats) {
-        return List.of();
-    }
-
-    /** What it hands the towers around it; nothing by default. */
-    protected StatModifiers<TowerStat> gives() {
-        return StatModifiers.none();
-    }
-
-    /**
-     * A row worked out from {@code source} by {@code read}: its base read from the authored stats, its sum from the
-     * source's adding parts, its parts the source's.
-     */
-    protected final TowerStatLine derivedRow(StatTerm row, TowerStat source, TowerStats stats,
-                                             Function<TowerStat, List<StatPart>> parts,
-                                             Function<TowerStats, Float> read) {
-        List<StatPart> sourceParts = parts.apply(source);
-        float base = read.apply(this.authored);
-        if (sourceParts.isEmpty()) {
-            return new TowerStatLine(new StatBreakdown(row, base, List.of(), base, List.of(), read.apply(stats)),
-                    source);
-        }
-        StatModifier adding = sourceParts.stream().filter(StatPart::adds).map(part -> part.added().modifier())
-                .reduce(StatModifier.none(), StatModifier::plus);
-        TowerStats summed = TowerStats.of(this.baseStats, StatModifiers.of(source, adding), StatModifiers.none(),
-                DisruptionPenalty.none(), this.cellPixels(), Set.of());
-        return new TowerStatLine(StatBreakdown.of(row, base, sourceParts, read.apply(summed), read.apply(stats)),
-                source);
-    }
-    /** What no row says, for the shop; empty by default. */
-    protected String description() {
-        return "";
-    }
-
-    /**
      * Every buff and debuff this tower carries now, buffs first. Game loop only: reads statuses and mechanic state.
      */
     @Override
     public final List<TowerBuffState> conditions() {
-        List<TowerBuffState> all = new ArrayList<>(this.statuses.states(this.currentTick));
-        for (Proc proc : this.procs()) {
-            int every = proc.trigger().shotInterval();
-            Optional<TowerStatus> granted = proc.payload().grantedStatus();
-            if (every > 0 && granted.isPresent() && (this.shotsBegun + 1) % every == 0) {
-                all.add(TowerBuffState.of(granted.get().term(), granted.get().describe()));
-            }
-        }
-        all.addAll(this.ownConditions());
-        this.receivedCondition().ifPresent(all::add);
-        this.jammedCondition().ifPresent(all::add);
-        List<TowerBuffState> sorted = new ArrayList<>(all.stream().filter(s -> s.side() == Side.BUFF).toList());
-        sorted.addAll(all.stream().filter(s -> s.side() == Side.DEBUFF).toList());
-        return sorted;
+        return this.liveSheet.conditions(this.statuses.states(this.currentTick), this.procs(), this.shotsBegun);
     }
 
     /** How far each counting node it owns is toward its next go. */
     @Override
     public final List<NodeProgress> progress() {
-        List<NodeProgress> all = new ArrayList<>();
-        for (UpgradeNode node : this.heldNodes()) {
-            for (Proc proc : node.effects().procs()) {
-                int every = proc.trigger().shotInterval();
-                if (every > 0) {
-                    all.add(new NodeProgress(node.id(), this.shotsBegun % every, every));
-                }
-            }
-        }
-        all.addAll(this.ownProgress());
-        return all;
+        return this.liveSheet.progress(this.shotsBegun);
     }
 
     /**
@@ -1216,251 +1136,7 @@ public abstract class AbstractTower implements Tower {
      */
     @Override
     public final List<AppliedEffect> applies() {
-        Map<Term, List<AppliedEffect.Source>> byTerm = new LinkedHashMap<>();
-        for (AppliedEffect own : this.baseApplies()) {
-            byTerm.computeIfAbsent(own.term(), term -> new ArrayList<>()).addAll(own.sources());
-        }
-        for (UpgradeNode node : this.heldNodes()) {
-            for (Proc proc : node.effects().procs()) {
-                this.appliedBy(proc.payload()).ifPresent(term -> byTerm.computeIfAbsent(term, t -> new ArrayList<>())
-                        .add(new AppliedEffect.Source(node.displayName(),
-                                proc.describe())));
-            }
-            for (Mechanic mechanic : this.mechanicCatalogue().mechanicsOf(node)) {
-                for (Term term : mechanic.applies()) {
-                    byTerm.computeIfAbsent(term, t -> new ArrayList<>())
-                            .add(new AppliedEffect.Source(node.displayName(), mechanic.describe(this.stats())));
-                }
-            }
-        }
-        return byTerm.entrySet().stream().map(e -> new AppliedEffect(e.getKey(), e.getValue())).toList();
-    }
-
-    private Optional<Term> appliedBy(ProcPayload payload) {
-        return switch (payload) {
-            case ProcPayload.ApplyStacks stacks -> Optional.of(stacks.debuff().kind());
-            case ProcPayload.GrantStatus _, ProcPayload.Dispel _, ProcPayload.BreakShield _ -> Optional.empty();
-        };
-    }
-
-    /** What the tower applies on its own, before any upgrade. None by default. */
-    protected List<AppliedEffect> baseApplies() {
-        return List.of();
-    }
-
-    /** Whom it aims at, as its row words it; empty for a tower that aims at no one. */
-    protected String targetingLabel() {
-        return "";
-    }
-
-    /** Buffs and debuffs of the tower's own: its rhythms and its mechanics' states. None by default. */
-    protected List<TowerBuffState> ownConditions() {
-        return List.of();
-    }
-
-    /** Counting nodes of the tower's own, beyond every-Nth-shot procs. None by default. */
-    protected List<NodeProgress> ownProgress() {
-        return List.of();
-    }
-
-    /** The counting node {@code nodeId} toward its next go, when this tower owns it. */
-    protected final Optional<NodeProgress> countingNode(String nodeId, int count, int of) {
-        return this.upgrades().owned().stream().anyMatch(node -> node.id().equals(nodeId))
-                ? Optional.of(new NodeProgress(nodeId, count, of))
-                : Optional.empty();
-    }
-
-    private Optional<TowerBuffState> receivedCondition() {
-        long givers = this.context.towers().all().stream().filter(other -> !other.buffFor(this).isNone()).count();
-        if (givers == 0) {
-            return Optional.empty();
-        }
-        TowerBuffState state = TowerBuffState.of(TowerTerm.LIT, TowerTerm.LIT.describe())
-                .withChanges(this.stats.received());
-        return Optional.of(givers > 1 ? state.withStacks((int) givers) : state);
-    }
-
-    /** The jam as it reaches this tower: the enemy's penalty times what its disruption taken lets through. */
-    private Optional<TowerBuffState> jammedCondition() {
-        TowerStats now = this.stats;
-        if (now.disruption().isNone()) {
-            return Optional.empty();
-        }
-        StatModifiers<TowerStat> changes = jamChanges(now);
-        TermText blinded = now.missChance() > 0f
-                ? TermText.of(TermNumbers.percent(now.missChance()) + " of its hits miss")
-                : TowerTerm.JAMMED.describe();
-        return Optional.of(TowerBuffState.of(TowerTerm.JAMMED, blinded).withChanges(changes));
-    }
-
-    /** What each owned node says, with the nodes it was chosen over. */
-    private Map<String, NodeWords> wordsOfOwned() {
-        UpgradeState owned = this.upgrades();
-        Map<String, List<String>> passedOver = new LinkedHashMap<>();
-        for (UpgradeDecision decision : this.upgradeTree().decisions(owned)) {
-            passedOver.put(decision.chosen().id(), decision.passedOver().stream().map(UpgradeNode::displayName).toList());
-        }
-        Map<String, NodeWords> words = new LinkedHashMap<>();
-        for (UpgradeNode node : owned.owned()) {
-            words.put(node.id(), this.wordsOf(node).withChosenOver(passedOver.getOrDefault(node.id(), List.of())));
-        }
-        return words;
-    }
-
-    /**
-     * What changes only when an upgrade is bought or what its mechanics say at the stats now, rebuilt only then: stats
-     * move often, mostly in ways no mechanic's words quote.
-     */
-    private InspectionCache cachedForUpgrades() {
-        UpgradeState owned = this.upgrades();
-        TowerStats stats = this.stats();
-        InspectionCache last = this.inspectionCache;
-        if (last != null && last.basis().state() == owned && last.basis().stats().values().sameValuesAs(stats.values())) {
-            return last;
-        }
-        List<TermText> said = this.ownedMechanics().all().stream().map(mechanic -> mechanic.describe(stats)).toList();
-        InspectionBasis basis = new InspectionBasis(owned, stats, said);
-        InspectionCache fresh = last != null && last.basis().state() == owned && last.basis().said().equals(said)
-                ? new InspectionCache(basis, last.lines(), last.applies(), last.words())
-                : new InspectionCache(basis, this.upgradeTree().lines(owned), this.applies(), this.wordsOfOwned());
-        this.inspectionCache = fresh;
-        return fresh;
-    }
-
-    /** What a cached inspection was worked out from: the nodes owned, the stats, and what its mechanics said at them. */
-    private record InspectionBasis(UpgradeState state, TowerStats stats, List<TermText> said) {
-    }
-
-    private record InspectionCache(InspectionBasis basis, List<UpgradeLine> lines, List<AppliedEffect> applies,
-                                   Map<String, NodeWords> words) {
-    }
-
-    /** The sheet's rows at {@code stats}: range, how it deals damage, its own rows, then every stat whose row shows. */
-    private List<TowerStatLine> statRows(TowerStats stats, Function<TowerStat, List<StatPart>> parts) {
-        List<TowerStatLine> rows = new ArrayList<>();
-        rows.add(this.statRow(TowerStat.RANGE, stats, parts));
-        if (!this.isPassive()) {
-            rows.addAll(this.attackRows(stats, parts));
-        }
-        rows.addAll(this.ownStats(stats));
-        for (TowerStat stat : TowerStat.values()) {
-            if (this.showsRow(stat, stats)) {
-                rows.add(this.statRow(stat, stats, parts));
-            }
-        }
-        return rows;
-    }
-
-    /**
-     * Damage, then how often: a fire rate with the damage a second it comes to, or a field's damage a second, which its
-     * damage stat holds. A tower
-     * whose damage is no hit and no field overrides this.
-     */
-    protected List<TowerStatLine> attackRows(TowerStats stats, Function<TowerStat, List<StatPart>> parts) {
-        boolean magic = this.dealsMagic(stats);
-        if (this.dealsByField()) {
-            return List.of(this.derivedRow(TowerStatRow.damage(magic, true), TowerStat.DAMAGE, stats, parts,
-                    at -> DamageUnits.inPoints(at.damage()) * (float) at.attackRate()));
-        }
-        TowerStatLine damage = this.derivedRow(TowerStatRow.damage(magic, false), TowerStat.DAMAGE, stats, parts,
-                at -> (float) at.damage());
-        TowerStatLine cadence = this.cadence(stats, parts);
-        if (cadence.stat() != TowerStatRow.FIRE_RATE) {
-            return List.of(damage, cadence);
-        }
-        return List.of(damage, cadence, this.dpsRow(stats, cadence));
-    }
-
-    private boolean dealsMagic(TowerStats stats) {
-        return stats.has(TowerCapability.MAGIC_DAMAGE) || this.damageType() == DamageType.MAGIC;
-    }
-
-    /** What one target takes a second at {@code stats}: what a hit deals, as often as it fires. */
-    protected TowerStatLine dpsRow(TowerStats stats, TowerStatLine cadence) {
-        return dpsLine(TowerStatRow.dps(this.dealsMagic(stats)), DamageUnits.inPoints(this.authored.damage()) * cadence.base() * averageCrit(this.authored),
-                DamageUnits.inPoints(stats.damage()) * cadence.current() * averageCrit(stats));
-    }
-
-    /** A damage-a-second row, which no node changes by itself: it follows the stats it comes from. */
-    protected static TowerStatLine dpsLine(TowerStatRow row, float base, float now) {
-        return new TowerStatLine(new StatBreakdown(row, base, List.of(), base, List.of(), now), TowerStat.DAMAGE);
-    }
-
-    /** The stats as authored, resolved with nothing on them. */
-    protected final TowerStats authoredStats() {
-        return this.authored;
-    }
-
-    /** What a hit deals on average for its crits, as a share of a plain one. */
-    protected static float averageCrit(TowerStats stats) {
-        return 1f + stats.critChance() * (stats.value(TowerStat.CRIT_MULTIPLIER) - 1f);
-    }
-
-    private TowerStatLine statRow(TowerStat stat, TowerStats stats, Function<TowerStat, List<StatPart>> parts) {
-        return new TowerStatLine(StatBreakdown.resolved(stat, this.baseStats.stats().value(stat), parts.apply(stat),
-                stats.value(stat)), stat);
-    }
-
-    /** {@code stat} as its row would read now, with what changed it. Game loop only. */
-    protected final StatBreakdown liveBreakdown(TowerStat stat) {
-        TowerStats now = this.stats;
-        StatModifiers<TowerStat> jam = jamChanges(now);
-        return this.statRow(stat, now, changed -> this.partsOf(changed, jam)).breakdown();
-    }
-
-    /** Whether {@code stat} may be a row of this tower's sheet at all; a stat that belongs to what it fires leaves it. */
-    protected boolean listsRow(TowerStat stat) {
-        return true;
-    }
-
-    private boolean showsRow(TowerStat stat, TowerStats stats) {
-        if (!this.listsRow(stat)) {
-            return false;
-        }
-        // A stat whose range starts above its default resolves to that floor, which is still its default.
-        float unset = stat.clamp(stat.defaultBase());
-        boolean offDefault = stat.clamp(this.baseStats.stats().value(stat)) != unset || stats.value(stat) != unset;
-        return switch (stat.shows()) {
-            case IN_CORE_ROW -> false;
-            case OFF_DEFAULT -> offDefault;
-            case WHILE_IT_CRITS -> offDefault || stats.critChance() > 0f;
-        };
-    }
-
-    /**
-     * Each kind of source that changes {@code stat} now, once with how many of it there are: every owned node,
-     * every held status, what the towers around it give, and the jam. Game loop only.
-     */
-    private List<StatPart> partsOf(TowerStat stat, StatModifiers<TowerStat> jam) {
-        List<StatPart> parts = new ArrayList<>();
-        for (UpgradeNode node : this.upgradeTree().heldNodes(this.experience.xp(), this.upgrades())) {
-            StatModifier modifier = node.effects().modifiers().get(stat);
-            if (!modifier.equals(StatModifier.none())) {
-                parts.add(new StatPart(TermText.of(node.displayName()), 1, stat, modifier));
-            }
-        }
-        Map<Term, List<TowerStatus>> byTerm = new LinkedHashMap<>();
-        this.statuses.held().forEach(status -> byTerm.computeIfAbsent(status.term(), t -> new ArrayList<>())
-                .add(status));
-        byTerm.forEach((term, held) -> {
-            StatModifier modifier = held.stream().map(status -> status.modifiers().get(stat))
-                    .reduce(StatModifier.none(), StatModifier::plus);
-            if (!modifier.equals(StatModifier.none())) {
-                parts.add(new StatPart(TermText.of(term), held.size(), stat, modifier));
-            }
-        });
-        this.focusPart(stat).ifPresent(parts::add);
-        StatModifier received = this.stats.received().get(stat);
-        if (!received.equals(StatModifier.none())) {
-            int givers = (int) this.context.towers().all().stream()
-                    .filter(other -> !other.buffFor(this).get(stat).equals(StatModifier.none())).count();
-            parts.add(new StatPart(TermText.of(TowerTerm.LIT), Math.max(1, givers), stat, received));
-        }
-        StatModifier jammed = jam.get(stat);
-        if (!jammed.equals(StatModifier.none())) {
-            parts.add(new StatPart(TermText.of(TowerTerm.JAMMED), 1, stat, jammed));
-        }
-        return parts;
+        return this.inspector.applies();
     }
 
     /** What its focus adds to {@code stat} now, under the name of what it counts, once for every step of it. */
@@ -1474,20 +1150,6 @@ public abstract class AbstractTower implements Tower {
         return concatenated(this.baseHitBonuses(), upgrades.hitBonuses()).stream().filter(HitBonus::standing)
                 .flatMap(bonus -> bonus.scaling().focusCounter().stream()).findFirst()
                 .map(counter -> new StatPart(TermText.of(counter), now, stat, modifier));
-    }
-
-    /** The jam as it reaches this tower: the enemy's penalty times what its disruption taken lets through. */
-    private static StatModifiers<TowerStat> jamChanges(TowerStats stats) {
-        DisruptionPenalty jam = stats.disruption();
-        float taken = stats.value(TowerStat.DISRUPTION_TAKEN);
-        StatModifiers<TowerStat> changes = StatModifiers.none();
-        if (jam.attackSpeed() != 0f) {
-            changes = changes.plus(TowerModifiers.attackSpeed(-jam.attackSpeed() * taken));
-        }
-        if (jam.rangeCells() != 0f) {
-            changes = changes.plus(TowerModifiers.range(-jam.rangeCells() * taken));
-        }
-        return changes;
     }
 
     /** The stats that last: its base, its upgrades with {@code extra} and what it receives; no jam, no status. */
@@ -1506,29 +1168,8 @@ public abstract class AbstractTower implements Tower {
     }
 
     public TowerInspection inspect() {
-        InspectionCache cached = this.cachedForUpgrades();
-        TowerStats now = this.stats;
-        StatModifiers<TowerStat> jam = jamChanges(now);
-        List<TowerStatLine> lines = new ArrayList<>(
-                this.statRows(now, stat -> this.partsOf(stat, jam)));
-        this.waveDamage.pointsPerSecondIn(this.context.waves().started()).ifPresent(rate -> lines.add(
-                TowerStatLine.fixed(TowerStatRow.WAVE_DPS, TowerStat.DAMAGE, (float) rate)));
-        int auras = (int) this.context.towers().all().stream()
-                .filter(other -> !other.buffFor(this).isNone())
-                .count();
-        return TowerInspection.of(this.type, this.price, lines)
-                .withGives(this.gives())
-                .withName(this.displayName())
-                .withDescription(this.description())
-                .withRecord(this.killCount, this.damageDealt)
-                .withXp(this.experience.xp())
-                .withUpgrades(this.upgrades())
-                .withDisruption(now.disruption())
-                .withAuras(auras)
-                .withLines(cached.lines())
-                .withTargeting(this.targetingLabel())
-                .withApplies(cached.applies())
-                .withWords(cached.words());
+        return this.inspector.inspect(this.displayName(), this.price, this.killCount, this.damageDealt,
+                this.waveDamage);
     }
 
     /** Contributes nothing by default. */
@@ -1537,10 +1178,60 @@ public abstract class AbstractTower implements Tower {
         return StatModifiers.none();
     }
 
-    /** What the statuses held now add to the tower's own layer, as one published value. */
-    private record StatusLayer(StatModifiers<TowerStat> modifiers, Set<TowerCapability> capabilities) {
+    /** What the statuses held now add to the tower's own layer, and which they are, as one published value. */
+    private record StatusLayer(StatModifiers<TowerStat> modifiers, Set<TowerCapability> capabilities,
+                               List<TowerStatus> held) {
 
-        private static final StatusLayer NONE = new StatusLayer(StatModifiers.none(), Set.of());
+        private static final StatusLayer NONE = new StatusLayer(StatModifiers.none(), Set.of(), List.of());
+    }
+
+    /** What the sheet reads of this tower: what it publishes, never its tick-thread state. */
+    private final class Inspected implements InspectedStats, InspectedUpgrades {
+
+        @Override
+        public TowerStats stats() {
+            return AbstractTower.this.stats();
+        }
+
+        @Override
+        public List<TowerStatus> heldStatuses() {
+            return AbstractTower.this.statusLayer.held();
+        }
+
+        @Override
+        public Optional<StatPart> focusPart(TowerStat stat) {
+            return AbstractTower.this.focusPart(stat);
+        }
+
+        @Override
+        public StatModifiers<TowerStat> givenBy(Tower other) {
+            return other.buffFor(AbstractTower.this);
+        }
+
+        @Override
+        public UpgradeState upgrades() {
+            return AbstractTower.this.upgrades();
+        }
+
+        @Override
+        public UpgradeTree upgradeTree() {
+            return AbstractTower.this.upgradeTree();
+        }
+
+        @Override
+        public List<UpgradeNode> heldNodes() {
+            return AbstractTower.this.heldNodes();
+        }
+
+        @Override
+        public OwnedMechanics<? extends Mechanic> mechanics() {
+            return AbstractTower.this.ownedMechanics();
+        }
+
+        @Override
+        public NodeWords wordsOf(UpgradeNode node) {
+            return AbstractTower.this.wordsOf(node);
+        }
     }
 
     /** What a proc may make this tower do. */

@@ -1,15 +1,24 @@
 package td.fixtures;
 
+import td.damage.DamageType;
 import td.enemy.EnemyMob;
+import td.stat.StatBreakdown;
 import td.stat.StatModifiers;
+import td.stat.StatPart;
 import td.term.TermText;
 import td.tower.AbstractTower;
+import td.tower.AppliedEffect;
+import td.tower.AttackRows;
+import td.tower.FightReadout;
 import td.tower.NodeWords;
+import td.tower.SheetHeading;
 import td.tower.Tower;
 import td.tower.TowerBaseStats;
 import td.tower.TowerFactory;
 import td.tower.TowerRecord;
 import td.tower.TowerStat;
+import td.tower.TowerStatLine;
+import td.tower.TowerStats;
 import td.tower.TowerTally;
 import td.tower.TowerVisitor;
 import td.tower.ability.AbilityUnits;
@@ -27,6 +36,8 @@ import td.world.GameWorld;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /** A tower with test-supplied upgrades, for testing the upgrade mechanism apart from real content. */
@@ -171,6 +182,31 @@ public final class FakeTower extends AbstractTower {
 
     @Override
     protected void act(int gameTime) {
+    }
+
+    @Override
+    public List<TowerStatLine> attackRows(AttackRows rows, TowerStats stats, Function<TowerStat, List<StatPart>> parts) {
+        return rows.byHit(DamageType.PHYSICAL, stats, parts);
+    }
+
+    @Override
+    public Set<TowerStat> unlistedRows() {
+        return Set.of();
+    }
+
+    @Override
+    public SheetHeading heading() {
+        return SheetHeading.of("", "");
+    }
+
+    @Override
+    public List<AppliedEffect> baseApplies() {
+        return List.of();
+    }
+
+    @Override
+    public FightReadout readout(Function<TowerStat, StatBreakdown> live) {
+        return FightReadout.none();
     }
 
     /** Visited as a plain tower of the type it reports, standing in its cell. */

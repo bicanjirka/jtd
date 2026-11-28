@@ -7,8 +7,10 @@ import td.effect.Effect;
 import td.effect.StackingDebuff;
 import td.enemy.EnemyMob;
 import td.enemy.HitResult;
+import td.stat.StatBreakdown;
 import td.stat.StatModifier;
 import td.stat.StatModifiers;
+import td.stat.StatPart;
 import td.term.TermText;
 import td.tower.proc.HitAdjustment;
 import td.tower.proc.HitBonus;
@@ -54,6 +56,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.Set;
+import java.util.function.Function;
 
 import static td.tower.upgrade.MechanicCatalogue.entry;
 
@@ -445,7 +449,28 @@ public final class SniperTower extends AbstractTower {
     }
 
     @Override
-    protected List<TowerBuffState> ownConditions() {
+    public List<TowerStatLine> attackRows(AttackRows rows, TowerStats stats, Function<TowerStat, List<StatPart>> parts) {
+        return rows.byHit(DamageType.PHYSICAL, stats, parts);
+    }
+
+    @Override
+    public Set<TowerStat> unlistedRows() {
+        return Set.of();
+    }
+
+    @Override
+    public SheetHeading heading() {
+        return SheetHeading.of("Fires one tracer at a time; it lands a moment after it leaves, and a shot at an enemy "
+                + "that dies in flight is lost.", this.spec().aim().label());
+    }
+
+    @Override
+    public List<AppliedEffect> baseApplies() {
+        return List.of();
+    }
+
+    @Override
+    public FightReadout readout(Function<TowerStat, StatBreakdown> live) {
         List<TowerBuffState> states = new ArrayList<>();
         int stacks = this.steadyAimStacks();
         if (stacks > 0) {
@@ -458,17 +483,7 @@ public final class SniperTower extends AbstractTower {
                     .withClock(this.fight.focus.ticksUntilFade(), AimFocus.STACK_TICKS));
         }
         this.mechanics.all().forEach(mechanic -> mechanic.condition().ifPresent(states::add));
-        return states;
-    }
-
-    @Override
-    protected String description() {
-        return "Fires one tracer at a time; it lands a moment after it leaves, and a shot at an enemy that dies in flight is lost.";
-    }
-
-    @Override
-    protected String targetingLabel() {
-        return this.spec().aim().label();
+        return FightReadout.of(states);
     }
 
     public <R> R accept(TowerVisitor<R> visitor) {

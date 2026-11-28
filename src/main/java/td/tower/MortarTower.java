@@ -2,6 +2,7 @@ package td.tower;
 
 import td.damage.AttackProfile;
 import td.damage.Damage;
+import td.damage.DamageType;
 import td.damage.DamageUnits;
 import td.effect.DamageSink;
 import td.effect.Effect;
@@ -13,6 +14,7 @@ import td.path.Vec2;
 import td.projectile.CannonballProjectile;
 import td.projectile.ProjectileStats;
 import td.projectile.ShellLook;
+import td.stat.StatBreakdown;
 import td.stat.StatPart;
 import td.term.TermNumbers;
 import td.term.TermText;
@@ -107,6 +109,10 @@ public final class MortarTower extends AbstractTower {
     private static final double MINIMUM_RATE = 1e-3;
     /** A shot every 3.5 s. */
     private static final int COOLDOWN_MAX = 69;
+    private static final Set<TowerStat> SHELL_ROWS = Set.of(TowerStat.AREA_RADIUS, TowerStat.BLAST_EDGE, TowerStat.HEAVY_BLAST,
+            TowerStat.NORMAL_DAMAGE, TowerStat.HEAVY_DAMAGE, TowerStat.NORMAL_LOAD, TowerStat.CHAIN_LOAD,
+            TowerStat.PAYLOAD_LOAD, TowerStat.HEAVY_LOAD, TowerStat.NUKE_LOAD, TowerStat.PROJECTILE_SPEED,
+            TowerStat.PROJECTILE_SIZE);
     private static final double MAX_TURN_RADIANS_PER_TICK = 0.3;
     static final int CRACKED_TICKS = 100;
     /** Flight time depends on where the shell is going, so the aim is refined this many times. */
@@ -812,33 +818,35 @@ public final class MortarTower extends AbstractTower {
      * time to load, so the rate is over the whole cycle and every kind by its share of the shells.
      */
     @Override
-    protected TowerStatLine cadence(TowerStats stats, Function<TowerStat, List<StatPart>> parts) {
+    public List<TowerStatLine> attackRows(AttackRows rows, TowerStats stats, Function<TowerStat, List<StatPart>> parts) {
         VolleySpec volley = this.spec(this.mechanics.all()).volley();
         double loadTime = averageLoadTime(this.shellOdds(), stats);
-        return this.derivedRow(TowerStatRow.FIRE_RATE, TowerStat.ATTACK_SPEED, stats, parts,
-                at -> (float) (volley.fired() * TICKS_PER_SECOND * at.attackRate()
-                        / ((this.coolDownMax + 1) * volley.reloadFactor() * loadTime)));
+        return rows.byHit(DamageType.PHYSICAL, stats, parts, rows.derived(TowerStatRow.FIRE_RATE,
+                TowerStat.ATTACK_SPEED, stats, parts, at -> (float) (volley.fired() * TICKS_PER_SECOND
+                        * at.attackRate() / ((this.coolDownMax + 1) * volley.reloadFactor() * loadTime))));
     }
 
     /** What each shell does is on its sheet in the magazine, not on the tower's: its blast, its hit, its speed. */
     @Override
-    protected boolean listsRow(TowerStat stat) {
-        return switch (stat) {
-            case AREA_RADIUS, BLAST_EDGE, HEAVY_BLAST, NORMAL_DAMAGE, HEAVY_DAMAGE, NORMAL_LOAD, CHAIN_LOAD, PAYLOAD_LOAD,
-                 HEAVY_LOAD, NUKE_LOAD, PROJECTILE_SPEED, PROJECTILE_SIZE -> false;
-            default -> true;
-        };
+    public Set<TowerStat> unlistedRows() {
+        return SHELL_ROWS;
     }
 
     /** The shell loading, when it is any kind but a Normal. */
     @Override
-    protected List<TowerBuffState> ownConditions() {
-        return this.magazine.front().term().map(term -> List.of(TowerBuffState.of(term, term.describe())))
-                .orElse(List.of());
+    public FightReadout readout(Function<TowerStat, StatBreakdown> live) {
+        return this.magazine.front().term().map(term -> FightReadout.of(List.of(TowerBuffState.of(term,
+                term.describe())))).orElse(FightReadout.none());
     }
 
     @Override
-    protected List<AppliedEffect> baseApplies() {
+    public SheetHeading heading() {
+        return SheetHeading.of("Lobs a slow, unguided shell from its magazine, which draws each new shell by lot.",
+                this.upgrades().targeting().map(TargetPriority::label).orElse("first"));
+    }
+
+    @Override
+    public List<AppliedEffect> baseApplies() {
         int stacks = this.spec(this.mechanics.all()).crackStacks();
         if (stacks == 0) {
             return List.of();
@@ -847,16 +855,6 @@ public final class MortarTower extends AbstractTower {
                 TermText.of("every shell gives a share of " + (stacks == 1 ? "a stack" : stacks + " stacks") + " of ")
                         .plus(EffectKind.CRACKED)
                         .plus(" for " + TermNumbers.seconds(CRACKED_TICKS / TickRate.TICKS_PER_SECOND))))));
-    }
-
-    @Override
-    protected String targetingLabel() {
-        return this.upgrades().targeting().map(TargetPriority::label).orElse("first");
-    }
-
-    @Override
-    protected String description() {
-        return "Lobs a slow, unguided shell from its magazine, which draws each new shell by lot.";
     }
 
     public <R> R accept(TowerVisitor<R> visitor) {

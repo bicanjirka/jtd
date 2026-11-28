@@ -23,8 +23,8 @@
   spec's reach, `bearingTo` and `turnTurret` for a turret, `reachesPastItsBase()`. A leaf never reads
   `getBoard().scale()` or builds a `Viewpoint` of its own.
 - Range checks compare squared distances (`rangeReal2()`); no `Math.sqrt` in per-tick scans.
-- A tower that hits every tick passes `coolDownMax = 0`; one whose cadence is not a cooldown also overrides
-  `cadence()`.
+- A tower that hits every tick passes `coolDownMax = 0`; one whose cadence is not a cooldown also builds its own
+  cadence row in `attackRows`.
 - Every tower's cadence is its `FireClock` run at `attackRate()`, never a cooldown counted in whole
   ticks: the clock keeps the fraction a rate leaves over, so a buff is exact (a 10% faster Pulse hits 22
   times in 20 ticks, a second hit in the tick the remembered tenths reach a whole). A shot that waits
@@ -203,6 +203,7 @@
 5. `upgradeTree()`: one static `UpgradeTree.of(tier 0 nodes)`, then `.with(...)` the later tiers' nodes and
    `.withCluster`/`.withFork` its clusters. Anything the tower does beyond its basic attack is a tier 0 node, never
    built into the bare tower.
-6. `targetingLabel()` and `baseApplies()`, and, for the shop only, a `description()` saying what no row does.
+6. Its `TowerSheetContent` answers, a "none" included: `attackRows`, `unlistedRows`, `baseApplies`, `readout`, and a
+   `heading()` whose targeting says whom it aims at and whose description, for the shop only, what no row does.
 7. `docs/CONTENT.md`'s tower table.
 8. A `CLAUDE.md` in the tower's sub-package for its own constraints, and its name in this file's pointer.

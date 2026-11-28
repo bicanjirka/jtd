@@ -14,6 +14,7 @@ import td.projectile.MissileGuide;
 import td.projectile.MissileProjectile;
 import td.projectile.ProjectileStats;
 import td.stat.StatBreakdown;
+import td.stat.StatPart;
 import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.proc.HitAdjustment;
@@ -58,6 +59,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.function.Function;
 
 import static td.tower.upgrade.MechanicCatalogue.entry;
 
@@ -83,6 +85,10 @@ public final class SeekerTower extends AbstractTower {
 
     /** A load every 2 s. */
     private static final int COOLDOWN_MAX = 39;
+    private static final SheetHeading HEADING = SheetHeading.of("Loads homing missiles into a nest that is full at "
+            + "every wave start, and launches them at the enemy that would leave soonest.", "soonest out");
+    private static final Set<TowerStat> MISSILE_ROWS = Set.of(TowerStat.PROJECTILE_SPEED, TowerStat.PROJECTILE_SIZE,
+            TowerStat.HUNT_RADIUS);
     private static final float FREEZE_TICKS = 20f;
     private static final float NEST_SIZE = 3f;
     private static final int LAUNCH_GAP_TICKS = 4;
@@ -434,53 +440,48 @@ public final class SeekerTower extends AbstractTower {
     }
 
     @Override
-    protected DamageType damageType() {
-        return DamageType.MAGIC;
+    public List<TowerStatLine> attackRows(AttackRows rows, TowerStats stats, Function<TowerStat, List<StatPart>> parts) {
+        return rows.byHit(DamageType.MAGIC, stats, parts);
     }
 
     /** How a missile flies is on its own popup in the nest, not on the tower's sheet. */
     @Override
-    protected boolean listsRow(TowerStat stat) {
-        return switch (stat) {
-            case PROJECTILE_SPEED, PROJECTILE_SIZE, HUNT_RADIUS -> false;
-            default -> true;
-        };
+    public Set<TowerStat> unlistedRows() {
+        return MISSILE_ROWS;
     }
 
-    /** How its missiles fly now: their speed, size and how far round they look for a new enemy. */
-    private List<StatBreakdown> missileRows() {
+    /** How its missiles fly now, the hunt read through {@code live}: their speed, size and reach for a new enemy. */
+    private List<StatBreakdown> missileRows(Function<TowerStat, StatBreakdown> live) {
         TowerStats stats = this.stats();
         return List.of(StatBreakdown.unchanged(TowerStatRow.PROJECTILE_SPEED, stats.value(TowerStat.PROJECTILE_SPEED)),
                 StatBreakdown.unchanged(TowerStatRow.PROJECTILE_SIZE, this.missileStats(stats, MissileKind.FROST).size()),
-                this.liveBreakdown(TowerStat.HUNT_RADIUS));
+                live.apply(TowerStat.HUNT_RADIUS));
     }
 
-    /** Each kind of missile the nest holds, with how many, and the Release the next freeze sets off. */
+    /**
+     * Each kind of missile the nest holds, with how many, and the Release the next freeze sets off; and how far the
+     * freezes are toward the next Release.
+     */
     @Override
-    protected List<TowerBuffState> ownConditions() {
+    public FightReadout readout(Function<TowerStat, StatBreakdown> live) {
         Map<MissileKind, Integer> held = new EnumMap<>(MissileKind.class);
         this.fight.nest.missiles().forEach(kind -> held.merge(kind, 1, Integer::sum));
         List<TowerBuffState> states = new ArrayList<>();
         held.forEach((kind, count) -> states.add(TowerBuffState.of(kind.term(), TermText.of(count + " ready in the ")
-                .plus(TowerTerm.NEST)).withStacks(count).withStats(this.missileRows())));
+                .plus(TowerTerm.NEST)).withStacks(count).withStats(this.missileRows(live))));
         if (this.releaseReady()) {
             TowerTerm release = this.spec().release() == Release.VOLLEY ? TowerTerm.VOLLEY : TowerTerm.HATCHING;
             states.add(TowerBuffState.of(release, TermText.of("the next ").plus(EffectKind.FREEZE)
                     .plus(" sets it off")));
         }
-        return states;
-    }
-
-    /** How far the freezes are toward the next Release. */
-    @Override
-    protected List<NodeProgress> ownProgress() {
-        return List.of(VOLLEY, HATCHING).stream()
-                .flatMap(node -> this.countingNode(node.id(), this.fight.freezes, ReleaseMechanic.EVERY).stream())
-                .toList();
+        return FightReadout.of(states).withProgress(List.of(VOLLEY, HATCHING).stream()
+                .flatMap(node -> NodeProgress.ifOwned(this.upgrades(), node.id(), this.fight.freezes,
+                        ReleaseMechanic.EVERY).stream())
+                .toList());
     }
 
     @Override
-    protected List<AppliedEffect> baseApplies() {
+    public List<AppliedEffect> baseApplies() {
         float seconds = this.stats().value(TowerStat.FREEZE_DURATION) / TickRate.TICKS_PER_SECOND;
         return List.of(new AppliedEffect(EffectKind.FREEZE, List.of(new AppliedEffect.Source(this.displayName(),
                 TermText.of("every missile that hits applies ").plus(EffectKind.FREEZE)
@@ -489,13 +490,8 @@ public final class SeekerTower extends AbstractTower {
     }
 
     @Override
-    protected String targetingLabel() {
-        return "soonest out";
-    }
-
-    @Override
-    protected String description() {
-        return "Loads homing missiles into a nest that is full at every wave start, and launches them at the enemy that would leave soonest.";
+    public SheetHeading heading() {
+        return HEADING;
     }
 
     public <R> R accept(TowerVisitor<R> visitor) {

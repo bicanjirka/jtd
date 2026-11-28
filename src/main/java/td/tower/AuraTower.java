@@ -5,11 +5,12 @@ import td.effect.EffectKind;
 import td.effect.StackingDebuff;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyWalk;
+import td.stat.StatBreakdown;
 import td.stat.StatModifiers;
+import td.stat.StatPart;
 import td.term.Term;
-import td.term.TermNumbers;
-import td.term.TermText;
 import td.tower.aura.AuraMechanic;
+import td.tower.aura.BeaconSheet;
 import td.tower.aura.BreakthroughMechanic;
 import td.tower.aura.DaylightMechanic;
 import td.tower.aura.GlareMechanic;
@@ -49,6 +50,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.function.Function;
 
 import static td.tower.upgrade.MechanicCatalogue.entry;
 
@@ -247,8 +249,8 @@ public final class AuraTower extends AbstractTower {
     }
 
     @Override
-    protected StatModifiers<TowerStat> gives() {
-        return this.light();
+    public SheetHeading heading() {
+        return BeaconSheet.HEADING.withGives(this.light());
     }
 
     /** What a Lit tower takes from this light: the share of the jam and the blinding it lets through. */
@@ -542,25 +544,23 @@ public final class AuraTower extends AbstractTower {
     }
 
     @Override
-    protected List<AppliedEffect> baseApplies() {
-        LightSpec spec = this.spec();
-        List<AppliedEffect> applied = new ArrayList<>();
-        if (spec.reveals()) {
-            float seconds = this.stats().value(TowerStat.REVEAL_TIME) / TickRate.TICKS_PER_SECOND;
-            applied.add(new AppliedEffect(EffectKind.REVEALED, List.of(new AppliedEffect.Source(this.displayName(),
-                    TermText.of("every enemy in the ").plus(TowerTerm.LIGHT)
-                            .plus(", while inside and " + TermNumbers.seconds(seconds) + " after")))));
-        }
-        applied.add(new AppliedEffect(TowerTerm.LIT, List.of(new AppliedEffect.Source(this.displayName(),
-                    TermText.of("every other tower in the ").plus(TowerTerm.LIGHT).plus(": ")
-                            .plus(TowerStat.DISRUPTION_TAKEN.changeText(this.light().get(TowerStat.DISRUPTION_TAKEN)))))));
-        return applied;
+    public List<AppliedEffect> baseApplies() {
+        return BeaconSheet.applies(this.spec(), this.displayName(), this.stats(), this.light());
     }
 
     @Override
-    protected String description() {
-        return "Never attacks. Its light reaches the towers in it, but they gain nothing and the hidden stay hidden until its "
-                + "Lantern is bought, which shows the hidden and shields those towers from jam; a Beacon never lights another Beacon, and lights that overlap stack.";
+    public List<TowerStatLine> attackRows(AttackRows rows, TowerStats stats, Function<TowerStat, List<StatPart>> parts) {
+        return List.of();
+    }
+
+    @Override
+    public Set<TowerStat> unlistedRows() {
+        return Set.of();
+    }
+
+    @Override
+    public FightReadout readout(Function<TowerStat, StatBreakdown> live) {
+        return FightReadout.none();
     }
 
     public <R> R accept(TowerVisitor<R> visitor) {

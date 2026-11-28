@@ -1,11 +1,11 @@
 package td.tower;
 
 import td.damage.Damage;
-import td.damage.DamageType;
 import td.damage.DamageUnits;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.enemy.EnemyMob;
+import td.stat.StatBreakdown;
 import td.stat.StatPart;
 import td.term.TermText;
 import td.tower.cinder.BlueFlameMechanic;
@@ -40,6 +40,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.Set;
 import java.util.function.Function;
 
 import static td.tower.upgrade.MechanicCatalogue.entry;
@@ -61,6 +62,8 @@ public final class CinderTower extends AbstractTower {
     public static final float FLAME_POINTS = 21f;
     public static final float RANGE = 2.2f;
 
+    private static final SheetHeading HEADING = SheetHeading.of(
+            "Streams flame into everything in its cone, then reloads; what it pours goes on hurting.", "nearest");
     private static final float CONE_DEGREES = 60f;
     private static final int STREAM_TICKS = Math.round(TickRate.TICKS_PER_SECOND);
     private static final int RELOAD_TICKS = Math.round(2 * TickRate.TICKS_PER_SECOND);
@@ -247,10 +250,26 @@ public final class CinderTower extends AbstractTower {
 
     /** Flame, then what one stream gives an enemy; how long it streams and reloads are rows of their own. */
     @Override
-    protected List<TowerStatLine> attackRows(TowerStats stats, Function<TowerStat, List<StatPart>> parts) {
-        TowerStatLine flame = this.derivedRow(TowerStatRow.FLAME, TowerStat.DAMAGE, stats, parts,
+    public List<TowerStatLine> attackRows(AttackRows rows, TowerStats stats, Function<TowerStat, List<StatPart>> parts) {
+        TowerStatLine flame = rows.derived(TowerStatRow.FLAME, TowerStat.DAMAGE, stats, parts,
                 at -> DamageUnits.inPoints(at.damage()));
-        return List.of(flame, dpsLine(TowerStatRow.STREAM_FUEL, streamFuel(this.authoredStats()), streamFuel(stats)));
+        return List.of(flame,
+                AttackRows.dpsLine(TowerStatRow.STREAM_FUEL, streamFuel(rows.authored()), streamFuel(stats)));
+    }
+
+    @Override
+    public Set<TowerStat> unlistedRows() {
+        return Set.of();
+    }
+
+    @Override
+    public SheetHeading heading() {
+        return HEADING;
+    }
+
+    @Override
+    public FightReadout readout(Function<TowerStat, StatBreakdown> live) {
+        return FightReadout.none();
     }
 
     /** What a whole stream at {@code stats} gives one enemy outside its bands, in points. */
@@ -299,24 +318,9 @@ public final class CinderTower extends AbstractTower {
     }
 
     @Override
-    protected DamageType damageType() {
-        return DamageType.MAGIC;
-    }
-
-    @Override
-    protected List<AppliedEffect> baseApplies() {
+    public List<AppliedEffect> baseApplies() {
         return List.of(new AppliedEffect(EffectKind.BURN, List.of(new AppliedEffect.Source(this.displayName(),
                 TermText.of("its stream pours ").plus(TowerTerm.FLAME).plus(" into ").plus(EffectKind.BURN)))));
-    }
-
-    @Override
-    protected String targetingLabel() {
-        return "nearest";
-    }
-
-    @Override
-    protected String description() {
-        return "Streams flame into everything in its cone, then reloads; what it pours goes on hurting.";
     }
 
     public <R> R accept(TowerVisitor<R> visitor) {

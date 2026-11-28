@@ -1,0 +1,99 @@
+package td.tower;
+
+import td.stat.StatBreakdown;
+import td.stat.StatModifiers;
+import td.term.Side;
+import td.term.TermNumbers;
+import td.term.TermText;
+import td.tower.proc.Proc;
+import td.tower.upgrade.UpgradeNode;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
+
+/** The live part of a tower's sheet: every buff and debuff it carries now, and how far its counting nodes are. */
+final class LiveSheet {
+
+    private final InspectedStats stats;
+    private final InspectedUpgrades upgrades;
+    private final TowerSheetContent content;
+    private final SheetRows rows;
+    private final TowerStatParts parts;
+    private final Function<TowerStat, StatBreakdown> live = this::liveBreakdown;
+
+    LiveSheet(InspectedStats stats, InspectedUpgrades upgrades, TowerSheetContent content, SheetRows rows,
+              TowerStatParts parts) {
+        this.stats = stats;
+        this.upgrades = upgrades;
+        this.content = content;
+        this.rows = rows;
+        this.parts = parts;
+    }
+
+    /**
+     * Every buff and debuff it carries now, buffs first: {@code held}, the status a counted proc in {@code procs} grants
+     * on the attack after the {@code shotsBegun} begun, its fight's own, what lights it and the jam.
+     */
+    List<TowerBuffState> conditions(List<TowerBuffState> held, List<Proc> procs, int shotsBegun) {
+        List<TowerBuffState> all = new ArrayList<>(held);
+        for (Proc proc : procs) {
+            int every = proc.trigger().shotInterval();
+            Optional<TowerStatus> granted = proc.payload().grantedStatus();
+            if (every > 0 && granted.isPresent() && (shotsBegun + 1) % every == 0) {
+                all.add(TowerBuffState.of(granted.get().term(), granted.get().describe()));
+            }
+        }
+        all.addAll(this.content.readout(this.live).conditions());
+        this.receivedCondition().ifPresent(all::add);
+        this.jammedCondition().ifPresent(all::add);
+        List<TowerBuffState> sorted = new ArrayList<>(all.stream().filter(s -> s.side() == Side.BUFF).toList());
+        sorted.addAll(all.stream().filter(s -> s.side() == Side.DEBUFF).toList());
+        return sorted;
+    }
+
+    /** How far each counting node it holds is toward its next go, {@code shotsBegun} attacks begun. */
+    List<NodeProgress> progress(int shotsBegun) {
+        List<NodeProgress> all = new ArrayList<>();
+        for (UpgradeNode node : this.upgrades.heldNodes()) {
+            for (Proc proc : node.effects().procs()) {
+                int every = proc.trigger().shotInterval();
+                if (every > 0) {
+                    all.add(new NodeProgress(node.id(), shotsBegun % every, every));
+                }
+            }
+        }
+        all.addAll(this.content.readout(this.live).progress());
+        return all;
+    }
+
+    /** {@code stat} as its row would read now, with what changed it. */
+    private StatBreakdown liveBreakdown(TowerStat stat) {
+        TowerStats now = this.stats.stats();
+        StatModifiers<TowerStat> jam = TowerStatParts.jamOf(now);
+        return this.rows.row(stat, now, changed -> this.parts.of(changed, jam)).breakdown();
+    }
+
+    private Optional<TowerBuffState> receivedCondition() {
+        int givers = this.parts.givers();
+        if (givers == 0) {
+            return Optional.empty();
+        }
+        TowerBuffState state = TowerBuffState.of(TowerTerm.LIT, TowerTerm.LIT.describe())
+                .withChanges(this.stats.stats().received());
+        return Optional.of(givers > 1 ? state.withStacks(givers) : state);
+    }
+
+    /** The jam as it reaches the tower: the enemy's penalty times what its disruption taken lets through. */
+    private Optional<TowerBuffState> jammedCondition() {
+        TowerStats now = this.stats.stats();
+        if (now.disruption().isNone()) {
+            return Optional.empty();
+        }
+        TermText blinded = now.missChance() > 0f
+                ? TermText.of(TermNumbers.percent(now.missChance()) + " of its hits miss")
+                : TowerTerm.JAMMED.describe();
+        return Optional.of(TowerBuffState.of(TowerTerm.JAMMED, blinded).withChanges(TowerStatParts.jamOf(now)));
+    }
+}

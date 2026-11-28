@@ -2,6 +2,7 @@ package td.tower;
 
 import td.damage.AttackProfile;
 import td.damage.Damage;
+import td.damage.DamageType;
 import td.damage.DamageUnits;
 import td.effect.Effect;
 import td.effect.EffectKind;
@@ -9,7 +10,9 @@ import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
 import td.enemy.HitResult;
 import td.path.Vec2;
+import td.stat.StatBreakdown;
 import td.stat.StatModifiers;
+import td.stat.StatPart;
 import td.tower.ability.AbilityCharge;
 import td.tower.ability.AbilityUnits;
 import td.tower.proc.HitAdjustment;
@@ -78,6 +81,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 
 import static td.tower.upgrade.MechanicCatalogue.entry;
 
@@ -102,6 +106,8 @@ public final class SplashTower extends AbstractTower {
 
     /** A throw a second. */
     private static final int COOLDOWN_MAX = 19;
+    private static final SheetHeading HEADING = SheetHeading.of(
+            "A stone lands where its target stood when it was thrown, and bursts there.", "random");
     /** How far a stone flies over the ground in a tick, in cells: a walking enemy is still in the core when it lands. */
     private static final float STONE_CELLS_PER_TICK = 0.2f;
     private static final float WISP_CELLS_PER_TICK = 0.3f;
@@ -616,13 +622,28 @@ public final class SplashTower extends AbstractTower {
     }
 
     @Override
-    protected String targetingLabel() {
-        return "random";
+    public List<TowerStatLine> attackRows(AttackRows rows, TowerStats stats, Function<TowerStat, List<StatPart>> parts) {
+        return rows.byHit(DamageType.PHYSICAL, stats, parts);
     }
 
     @Override
-    protected String description() {
-        return "A stone lands where its target stood when it was thrown, and bursts there.";
+    public Set<TowerStat> unlistedRows() {
+        return Set.of();
+    }
+
+    @Override
+    public SheetHeading heading() {
+        return HEADING;
+    }
+
+    @Override
+    public List<AppliedEffect> baseApplies() {
+        return List.of();
+    }
+
+    @Override
+    public FightReadout readout(Function<TowerStat, StatBreakdown> live) {
+        return FightReadout.none();
     }
 
     public <R> R accept(TowerVisitor<R> visitor) {
