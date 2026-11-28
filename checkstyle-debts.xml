@@ -34,7 +34,6 @@
 
     <!-- An interface of more than five methods. -->
     <suppress id="wideInterface" files="[\\/]td[\\/]enemy[\\/]EnemyWalk\.java$"/>
-    <suppress id="wideInterface" files="[\\/]td[\\/]tower[\\/]Tower\.java$"/>
     <suppress id="wideInterface" files="[\\/]td[\\/]tower[\\/]TowerVisitor\.java$"/>
     <suppress id="wideInterface" files="[\\/]td[\\/]tower[\\/]splash[\\/]Hex\.java$"/>
     <suppress id="wideInterface" files="[\\/]td[\\/]tower[\\/]upgrade[\\/]UpgradeCondition\.java$"/>

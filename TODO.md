@@ -70,18 +70,6 @@ unnecessary, and every mutation lands on a deterministic tick boundary.
   the same way while the EDT mutates the world directly. If recorded human sessions become a goal,
   this stops being indirection and starts being the feature - do it then, and not before.
 
-### `Tower` is a wide interface
-
-`CLAUDE.md`'s code style asks for interfaces of one to five methods. `Tower` has 51 and grew by a dozen while
-this entry said "when a consumer is hurt": identity, position, rendering, economy, damage accounting,
-upgrade paths and buff contribution, all on one type. Checkstyle now stops it growing. It is what every consumer depends on, so every consumer depends
-on all of it — `PanelTowerInfo` wants the upgrade and accounting half, `BoardRenderer` wants
-position and the visitor, `AuraTower` wants position and type.
-
-- **Where:** `td.tower.Tower`, and its consumers in `td.ui` and `td.tower`.
-- **Approach:** `docs/quality/tower.md`, phase 3: split along the lines the consumers already use rather than
-  inventing a taxonomy, one consumer group per commit, lowering the limit in `checkstyle.xml` with each.
-
 ### The outside layer is one cycle: `td.ui` imports `td`
 
 `td.ui` is meant to observe the engine, yet two of its panels import the frame, which builds them. So `td` and
