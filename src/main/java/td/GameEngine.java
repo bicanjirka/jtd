@@ -17,15 +17,8 @@ import td.path.PathBuilder;
 import td.path.PathCoverage;
 import td.path.Point;
 import td.save.GameSave;
-import td.save.MagazineLoad;
-import td.save.RoundHistory;
-import td.save.TowerSave;
-import td.tower.MortarTower;
 import td.tower.Tower;
 import td.tower.TowerFactory;
-import td.tower.TowerRecord;
-import td.tower.mortar.Magazine;
-import td.tower.upgrade.UpgradeNode;
 import td.util.GameStartupException;
 import td.util.RandomSource;
 import td.util.ThreadConfined;
@@ -41,7 +34,6 @@ import td.world.GameHost;
 import td.world.GameWorld;
 import td.world.LoadedLevel;
 import td.world.PathRuntime;
-import td.world.PlaytestRules;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -63,11 +55,10 @@ import java.util.stream.IntStream;
 public class GameEngine {
 
     private static final Logger LOG = LoggerFactory.getLogger(GameEngine.class);
-    /** Enough for a saved game's towers and upgrades, whatever they cost; the saved credits replace it after. */
-    private static final int REBUILD_CREDITS = 1_000_000_000;
 
     private final GameWorld gameWorld;
     private final TowerPlacement placement;
+    private final GameRestorer restorer;
 
     // Debug round commands from the EDT, applied on the game-loop thread.
     private final Queue<Runnable> requests = new ConcurrentLinkedQueue<>();
@@ -95,6 +86,7 @@ public class GameEngine {
     private GameEngine(GameWorld gameWorld) {
         this.gameWorld = gameWorld;
         this.placement = new TowerPlacement(this.gameWorld, this.gameWorld::cells);
+        this.restorer = new GameRestorer(this.gameWorld, this.placement);
     }
 
     public GameWorld getGameWorld() {
@@ -476,32 +468,7 @@ public class GameEngine {
         if (!this.isWaveReady() || !this.gameWorld.level().isLoaded()) {
             return Optional.empty();
         }
-        BoardGeometry board = this.gameWorld.getBoard();
-        List<Tower> built = this.gameWorld.towers().all();
-        List<TowerSave> towers = built.stream()
-                .map(tower -> saveOf(board, tower))
-                .toList();
-        List<MagazineLoad> magazines = built.stream()
-                .flatMap(mortar -> MortarTower.magazineOf(mortar).stream()
-                        .map(magazine -> new MagazineLoad(cellOf(board, mortar), magazine.shells(), magazine.lastFired())))
-                .toList();
-        RoundState state = this.round;
-        return Optional.of(GameSave.of(this.levelName, state.wave() + 1, this.gameWorld.economy().state(), towers)
-                .withSeed(this.gameSeed)
-                .withHistory(new RoundHistory(state.leaked(), state.bonusesPaid()))
-                .withDamage(this.gameWorld.damageTally().mix())
-                .withMagazines(magazines));
-    }
-
-    private static TowerSave saveOf(BoardGeometry board, Tower tower) {
-        TowerRecord record = tower.record();
-        return TowerSave.of(tower.getType(), cellOf(board, tower),
-                tower.upgrades().owned().stream().map(UpgradeNode::id).toList(), record.tally())
-                .withPaid(record.paid()).withUse(record.use());
-    }
-
-    private static Point cellOf(BoardGeometry board, Tower tower) {
-        return new Point(board.cellX(tower.getX()), board.cellY(tower.getY()));
+        return Optional.of(this.restorer.save(this.levelName, this.round, this.gameSeed));
     }
 
     /**
@@ -520,12 +487,11 @@ public class GameEngine {
      */
     public Optional<String> restartWave() {
         Optional<GameSave> sent = this.checkpoint;
-        if (sent.isEmpty()) {
-            return Optional.of("No wave has been sent yet");
-        }
-        Optional<String> problem = this.restore(sent.get());
-        this.checkpoint = sent;
-        return problem;
+        return sent.map(save -> {
+            Optional<String> problem = this.restore(save);
+            this.checkpoint = sent;
+            return problem;
+        }).orElseGet(() -> Optional.of("No wave has been sent yet"));
     }
 
     /**
@@ -548,72 +514,16 @@ public class GameEngine {
         this.unloadCurrentLevel();
         this.round = RoundState.between(save.nextWave() - 1, save.history().leaked(), save.history().bonusesPaid());
         this.gameSeed = save.seed();
-        this.gameWorld.damageTally().restore(save.damage());
-        PlaytestRules rules = this.gameWorld.playtestRules();
-        boolean gatesIgnored = rules.upgradeGatesIgnored();
-        rules.setUpgradeGatesIgnored(true);
-        this.gameWorld.economy().startEconomy(REBUILD_CREDITS, save.economy().lives());
-        List<String> missing;
-        try {
-            missing = new ArrayList<>(save.towers().stream().flatMap(saved -> this.rebuild(saved).stream()).toList());
-        } finally {
-            rules.setUpgradeGatesIgnored(gatesIgnored);
-        }
-        save.magazines().forEach(magazine -> this.reload(magazine).ifPresent(missing::add));
-        this.gameWorld.economy().startEconomy(save.economy().credits(), save.economy().lives());
-        this.gameWorld.economy().apply(EconomyDelta.score(save.economy().score()));
+        List<RestoreProblem> missing = this.restorer.restore(save);
         this.clearBoard();
         LOG.info("Game loaded: {} before wave {}, {} towers", save.level(), save.nextWave(), save.towers().size());
         if (missing.isEmpty()) {
             return Optional.empty();
         }
         String problem = "Loaded before wave " + save.nextWave() + ", but " + missing.size() + " not rebuilt: "
-                + String.join("; ", missing);
+                + String.join("; ", missing.stream().map(RestoreProblem::text).toList());
         LOG.warn(problem);
         return Optional.of(problem);
-    }
-
-    /** Loads a rebuilt Mortar's magazine as it was saved; names the magazine if it could not be. */
-    private Optional<String> reload(MagazineLoad saved) {
-        boolean loaded = saved.shells().size() == Magazine.SIZE && towerOn(this.gameWorld.cells(), saved.mortar())
-                .filter(tower -> MortarTower.loadMagazine(tower, new Magazine(saved.shells(), saved.lastFired())))
-                .isPresent();
-        return loaded ? Optional.empty()
-                : Optional.of("Magazine of the Mortar at " + saved.mortar().x() + "," + saved.mortar().y());
-    }
-
-    private static Optional<Tower> towerOn(CellGrid grid, Point cell) {
-        return grid.contains(cell.x(), cell.y()) ? grid.at(cell.x(), cell.y()).tower() : Optional.empty();
-    }
-
-    /** Builds {@code saved} again with its upgrades; returns what of it could not be. */
-    private List<String> rebuild(TowerSave saved) {
-        int scale = this.gameWorld.getBoard().scale();
-        String where = saved.type().displayName() + " at " + saved.cell().x() + "," + saved.cell().y();
-        if (!this.gameWorld.cells().contains(saved.cell().x(), saved.cell().y())) {
-            return List.of(where + " (off the board)");
-        }
-        Cell cell = this.gameWorld.cells().at(saved.cell().x(), saved.cell().y());
-        if (cell.hasTower()) {
-            return List.of(where + " (another tower is on the cell)");
-        }
-        this.placement.start(saved.type(), 0f);
-        this.placement.mouseClicked(saved.cell().x() * scale + scale / 2, saved.cell().y() * scale + scale / 2);
-        if (!cell.hasTower()) {
-            return List.of(where + " (the cell takes no tower)");
-        }
-        Tower tower = cell.tower().orElseThrow();
-        List<String> missing = new ArrayList<>();
-        for (String id : saved.nodes()) {
-            Optional<UpgradeNode> node = tower.upgradeTree().node(id);
-            if (node.isEmpty()) {
-                missing.add(where + ": upgrade " + id + " (no such upgrade)");
-            } else if (!tower.buyUpgrade(node.get())) {
-                missing.add(where + ": upgrade " + id + " (not on offer)");
-            }
-        }
-        tower.restore(saved.record(tower.record().paid()));
-        return missing;
     }
 
     /**
