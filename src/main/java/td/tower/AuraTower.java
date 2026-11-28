@@ -33,6 +33,7 @@ import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.OwnedMechanics;
 import td.tower.upgrade.UpgradeCluster;
 import td.tower.upgrade.UpgradeNode;
+import td.tower.upgrade.UpgradeState;
 import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
 import td.util.GameWorld;
@@ -195,6 +196,8 @@ public final class AuraTower extends AbstractTower {
     private volatile FoldedSpec folded = new FoldedSpec(List.of(), LightSpec.bare());
     /** The Lit towers with what they were derived from; the roster is compared by identity, since it publishes anew. */
     private volatile LitTowers lit = new LitTowers(List.of(), 0f, false, List.of());
+    /** What the light gives, with the spec and upgrades it was made from: every tower asks for it when stats republish. */
+    private volatile Optional<GivenLight> given = Optional.empty();
     /** Prism's marks and arcs, as the Lit towers they were derived from give them; published whole. */
     private volatile PrismLight prismLight = new PrismLight(List.of(), List.of(), List.of());
     /** The enemy the Spotlight holds; seen by the frame build, so published. */
@@ -259,7 +262,15 @@ public final class AuraTower extends AbstractTower {
 
     /** What a Lit tower takes from this light: the share of the jam and the blinding it lets through. */
     public StatModifiers<TowerStat> light() {
-        return TowerModifiers.disruptionTaken(this.spec().jamTaken()).plus(this.upgrades().totalEmission());
+        LightSpec spec = this.spec();
+        UpgradeState upgrades = this.upgrades();
+        return this.given.filter(last -> last.spec() == spec && last.upgrades() == upgrades).map(GivenLight::light)
+                .orElseGet(() -> {
+                    StatModifiers<TowerStat> light = TowerModifiers.disruptionTaken(spec.jamTaken())
+                            .plus(upgrades.totalEmission());
+                    this.given = Optional.of(new GivenLight(spec, upgrades, light));
+                    return light;
+                });
     }
 
     /** Another tower whose centre is in the light, and itself once Self Light lets it. Never another Beacon. */
@@ -573,6 +584,9 @@ public final class AuraTower extends AbstractTower {
     }
 
     private record LitTowers(List<Tower> roster, float reach2, boolean litsSelf, List<Tower> towers) {
+    }
+
+    private record GivenLight(LightSpec spec, UpgradeState upgrades, StatModifiers<TowerStat> light) {
     }
 
     private record PrismLight(List<Tower> lit, List<PrismMark> marks, List<PrismArc> arcs) {

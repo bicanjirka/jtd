@@ -380,9 +380,14 @@ public abstract class AbstractTower implements Tower {
      * a kill made at the old damage.
      */
     private void publishStats(UpgradeState upgrades) {
-        StatModifiers<TowerStat> received = this.context.towers().all().stream()
-                .map(t -> t.buffFor(this))
-                .reduce(StatModifiers.none(), StatModifiers::plus);
+        // A loop over the emitters, the only towers that give: every tower folds this whenever any tower opens a
+        // tier, which makes a square of the roster.
+        StatModifiers<TowerStat> received = StatModifiers.none();
+        for (Tower t : this.context.towers().all()) {
+            if (t.emitsBuffs()) {
+                received = received.plus(t.buffFor(this));
+            }
+        }
         StatusLayer layer = this.statusLayer;
         StatModifiers<TowerStat> own = this.lastingModifiers(upgrades).plus(layer.modifiers())
                 .plus(this.focusModifiers(upgrades, this.focus));

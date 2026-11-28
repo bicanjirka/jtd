@@ -77,7 +77,8 @@
 - Layers: base, held nodes (`UpgradeTree.heldModifiers`: owned ones and earned tiers'), held statuses, standing hit
   bonuses at the focus held, then received
   emissions (`buffFor`), then disruption × `DISRUPTION_TAKEN`. An aura never receives an emission.
-- What a tower receives is **derived, never stored**: a fold of every tower's `buffFor(this)`.
+- What a tower receives is **derived, never stored**: a fold of `buffFor(this)` over every tower that
+  `emitsBuffs()`, so a tower that gives anything says so there.
   `recalculateStats()` runs on every tower whenever the roster or any upgrade changes, and in the
   towers phase whenever a tower that `emitsBuffs()` republished in `beginTick`.
 - Author bonuses with `TowerModifiers`. Attack speed is a fraction that adds: `rate = 1 + Σ`, held
