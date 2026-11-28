@@ -198,7 +198,7 @@ public class PreviewBoard {
     private static void spawnScript(String script) {
         GameWorld world = engine.getGameWorld();
         WaveContent content = WaveScript.parse(script, Rank.GRUNT, world.getEnemyCatalog());
-        for (EnemyMob mob : new Wave(world, content, 1, 0, 1f).spawn()) {
+        for (EnemyMob mob : new Wave(world, content, 1).withPath(0, 1f).spawn()) {
             world.enemies().add(mob);
         }
         System.out.println("OK script " + content.enemyCount() + " enemies");
@@ -249,7 +249,7 @@ public class PreviewBoard {
      */
     private static void upgradeTower(String args) {
         String[] parts = args.split("\s+", 3);
-        Tower tower = engine.cells().at(Integer.parseInt(parts[0]), Integer.parseInt(parts[1])).getTower();
+        Tower tower = engine.cells().at(Integer.parseInt(parts[0]), Integer.parseInt(parts[1])).tower().orElseThrow();
         String name = parts[2];
         UpgradeNode node = tower.upgradeTree().nodes().stream().filter(n -> n.displayName().equals(name))
                 .findFirst().orElseThrow(() -> new IllegalArgumentException("no node named " + name));

@@ -166,7 +166,7 @@ public final class PreviewUpgrades {
             next += 5;
             engine.startPlacing(type, 0f);
             engine.mouseClicked(cell[0] * scale + scale / 2, cell[1] * scale + scale / 2);
-            this.towers.put(type, engine.cells().at(cell[0], cell[1]).getTower());
+            this.towers.put(type, engine.cells().at(cell[0], cell[1]).tower().orElseThrow());
         }
     }
 

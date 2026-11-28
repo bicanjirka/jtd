@@ -869,7 +869,7 @@ public class Driver {
             System.out.println("ERROR script: " + e.getMessage());
             return;
         }
-        for (EnemyMob mob : new Wave(context, content, 1, 0, 1f).spawn()) {
+        for (EnemyMob mob : new Wave(context, content, 1).withPath(0, 1f).spawn()) {
             context.enemies().add(mob);
         }
         System.out.println("OK script " + content.enemyCount() + " enemies");
