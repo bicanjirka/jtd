@@ -103,7 +103,8 @@ frame build reads them.
   `TowerDefense.stopLoopThen`.
 - `EconomyLedger` computes inside `synchronized (this)` and fires listeners outside it. `doPay`
   is the atomic check-and-charge; never `if (canPay(n)) doPay(n)`.
-- Listener and live-entity lists are `CopyOnWriteArrayList`.
+- Listener and live-entity lists are `CopyOnWriteArrayList`, or one immutable list behind one `volatile`, replaced whole,
+  where readers take the whole list every tick (`TowerRoster.all`).
 - `GameEngine.doTick` order is fixed: enemies, projectiles, zones, playtest hooks, towers. Falling behind runs one
   tick and resyncs, never a burst. The tick rate exists only in `TickRate`.
 

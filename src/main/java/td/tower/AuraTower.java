@@ -193,6 +193,10 @@ public final class AuraTower extends AbstractTower {
     private final OwnedMechanics<AuraMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
     // Both threads ask for the spec; the fold is cached per mechanic list, which a purchase replaces whole.
     private volatile FoldedSpec folded = new FoldedSpec(List.of(), LightSpec.bare());
+    /** The Lit towers with what they were derived from; the roster is compared by identity, since it publishes anew. */
+    private volatile LitTowers lit = new LitTowers(List.of(), 0f, false, List.of());
+    /** Prism's marks and arcs, as the Lit towers they were derived from give them; published whole. */
+    private volatile PrismLight prismLight = new PrismLight(List.of(), List.of(), List.of());
     /** The enemy the Spotlight holds; seen by the frame build, so published. */
     private volatile Optional<EnemyMob> held = Optional.empty();
     /** The hidden enemies the light revealed in the last moment, for the reveal ray; published whole. */
@@ -276,9 +280,18 @@ public final class AuraTower extends AbstractTower {
         return this.lights(other) ? this.light() : StatModifiers.none();
     }
 
-    /** The towers in the light, in the order they were built, derived on each call rather than tracked. */
+    /** The towers in the light, in the order they were built, derived again only when the roster or the light changed. */
     public List<Tower> litTowers() {
-        return this.context.towers().all().stream().filter(this::lights).toList();
+        List<Tower> roster = this.context.towers().all();
+        float reach2 = this.rangeReal2();
+        boolean litsSelf = this.spec().litsSelf();
+        LitTowers last = this.lit;
+        if (last.roster() == roster && Float.compare(last.reach2(), reach2) == 0 && last.litsSelf() == litsSelf) {
+            return last.towers();
+        }
+        List<Tower> towers = roster.stream().filter(this::lights).toList();
+        this.lit = new LitTowers(roster, reach2, litsSelf, towers);
+        return towers;
     }
 
     /** The Beacon has no reach on the path: it earns through the towers it lights. */
@@ -352,6 +365,17 @@ public final class AuraTower extends AbstractTower {
         return this.arcs;
     }
 
+    /** What Prism would carry from {@code lit}, derived again only when the Lit towers changed. */
+    private PrismLight prismLightOf(List<Tower> lit) {
+        PrismLight last = this.prismLight;
+        if (last.lit() == lit) {
+            return last;
+        }
+        PrismLight derived = new PrismLight(lit, everyMarkOf(lit), this.arcsToward(lit));
+        this.prismLight = derived;
+        return derived;
+    }
+
     private List<PrismArc> arcsToward(List<Tower> lit) {
         List<PrismArc> toward = new ArrayList<>();
         for (Tower tower : lit) {
@@ -367,9 +391,10 @@ public final class AuraTower extends AbstractTower {
     }
 
     private List<PrismMark> marksOf(List<Tower> lit) {
-        if (!this.spec().prism()) {
-            return List.of();
-        }
+        return this.spec().prism() ? this.prismLightOf(lit).marks() : List.of();
+    }
+
+    private static List<PrismMark> everyMarkOf(List<Tower> lit) {
         Set<PrismMark> marks = EnumSet.noneOf(PrismMark.class);
         for (Tower tower : lit) {
             tower.accept(MARK_OF).ifPresent(marks::add);
@@ -426,7 +451,7 @@ public final class AuraTower extends AbstractTower {
         if (spec.lesson() == LightSpec.Lesson.BREAKTHROUGH) {
             this.teachBreakthroughs(gameTime, lit);
         }
-        this.arcs = spec.prism() ? this.arcsToward(lit) : List.of();
+        this.arcs = spec.prism() ? this.prismLightOf(lit).arcs() : List.of();
         if (spec.xpFloor() > 0) {
             this.liftToFloor(spec.xpFloor(), lit);
         }
@@ -545,5 +570,11 @@ public final class AuraTower extends AbstractTower {
     }
 
     private record FoldedSpec(List<AuraMechanic> mechanics, LightSpec spec) {
+    }
+
+    private record LitTowers(List<Tower> roster, float reach2, boolean litsSelf, List<Tower> towers) {
+    }
+
+    private record PrismLight(List<Tower> lit, List<PrismMark> marks, List<PrismArc> arcs) {
     }
 }

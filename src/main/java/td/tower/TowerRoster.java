@@ -24,11 +24,12 @@ public class TowerRoster {
 
     private static final Logger LOG = LoggerFactory.getLogger(TowerRoster.class);
 
-    private final List<Tower> towers = new CopyOnWriteArrayList<>();
     private final List<TowerHitListener> hitListeners = new CopyOnWriteArrayList<>();
     private final GameHost host;
     private final EconomyLedger economy;
     private final Supplier<BoardGeometry> board;
+    /** Replaced whole on every build and sale, so the game loop reads one list each tick without copying it. */
+    private volatile List<Tower> towers = List.of();
 
     public TowerRoster(GameHost host, EconomyLedger economy, Supplier<BoardGeometry> board) {
         this.host = host;
@@ -38,7 +39,7 @@ public class TowerRoster {
 
     /** A snapshot; later additions and removals don't show in it. */
     public List<Tower> all() {
-        return List.copyOf(this.towers);
+        return this.towers;
     }
 
     /** The tower whose hits and effects come from {@code origin}, as its name and cell: {@code Sniper@7,4}. */
@@ -71,8 +72,18 @@ public class TowerRoster {
     }
 
     public void add(Tower t) {
-        this.towers.add(t);
+        this.join(t);
         this.recalculateAllStats();
+    }
+
+    private synchronized void join(Tower t) {
+        List<Tower> grown = new ArrayList<>(this.towers);
+        grown.add(t);
+        this.towers = List.copyOf(grown);
+    }
+
+    private synchronized void leave(Tower t) {
+        this.towers = this.towers.stream().filter(other -> other != t).toList();
     }
 
     /**
@@ -95,7 +106,7 @@ public class TowerRoster {
     }
 
     public void clear() {
-        for (Tower t : new ArrayList<>(this.towers)) {
+        for (Tower t : this.towers) {
             this.takeOffBoard(t);
         }
     }
@@ -105,7 +116,7 @@ public class TowerRoster {
         BoardGeometry geometry = this.board.get();
         this.host.clearCell(geometry.cellX(t.getX()), geometry.cellY(t.getY()));
         t.doCleanup();
-        this.towers.remove(t);
+        this.leave(t);
         return geometry;
     }
 }
