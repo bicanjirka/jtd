@@ -7,7 +7,8 @@ the dev panel) into a
 `WaveContent` without needing `GameWorld`. `Wave.spawn()` builds the mobs when the wave starts,
 never in the constructor: that keeps a level load a single `LoadedLevel` publication. Each
 `spawn()` call builds a fresh set, so calling it twice puts two copies on the board. For
-counts, use `enemyCount()`/`enemySet()`, which need no spawn.
+counts, use `enemyCount()`/`enemySet()`, which need no spawn. Spawning is the one place `wave` takes the
+world: each mob it builds holds the whole `GameWorld`, so `Wave` holds it too, not a few of its collaborators.
 
 - `script := w<n>? item*`; an item is a slot or a **group**: items in brackets (`3 elite armored ( … )`). Brackets
   need no space beside them, and groups nest. Before a group stand only a count, a rank and affixes, in that order: the
