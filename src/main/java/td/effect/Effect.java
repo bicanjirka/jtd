@@ -26,10 +26,8 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
     /** An effect kept in shares always has its last share's time, so the two can never disagree. */
     public Effect {
         remainingTicks = switch (dynamics) {
-            case EffectDynamics.HealOverTime heal -> heal.remainingTicks();
-            case EffectDynamics.ShieldPool shield -> shield.remainingTicks();
-            case EffectDynamics.StackShares shares -> shares.remainingTicks();
-            default -> remainingTicks;
+            case EffectDynamics.Shares shares -> shares.remainingTicks();
+            case EffectDynamics.OneClock _ -> remainingTicks;
         };
     }
 
@@ -317,14 +315,8 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
 
     /** This effect as put on by {@code origin}: what tells one source's heal from another's. */
     public Effect from(AttackOrigin origin) {
-        EffectDynamics keyed = switch (this.dynamics) {
-            case EffectDynamics.HealOverTime heal -> heal.from(origin);
-            case EffectDynamics.ShieldPool shield -> shield.from(origin);
-            case EffectDynamics.FuelPool pool -> pool.from(origin);
-            case EffectDynamics.StackShares shares -> shares.from(origin);
-            default -> this.dynamics;
-        };
-        return new Effect(this.kind, this.remainingTicks, this.authoredDurationTicks, this.sink, origin, keyed);
+        return new Effect(this.kind, this.remainingTicks, this.authoredDurationTicks, this.sink, origin,
+                this.dynamics.from(origin));
     }
 
     /** With {@code incoming}, an effect in shares like this one, joined in: its shares refresh or add to these. */
@@ -363,11 +355,7 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
 
     /** The share of speed this slow takes away at full strength; {@code 0f} for a kind that doesn't slow. */
     public float slowStrength() {
-        return switch (this.dynamics) {
-            case EffectDynamics.Slow slow -> slow.strength();
-            case EffectDynamics.Stacks stacks -> this.kind.rule().slowPerStack() * stacks.stacks();
-            default -> this.kind.rule().slowPerStack();
-        };
+        return this.dynamics.slowStrength(this.kind.rule().slowPerStack());
     }
 
     /** The fuel a pool still holds, in damage units: what it will still deal. {@code 0f} for any other kind. */
@@ -553,10 +541,8 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
     /** The shares' clocks through {@code time}, for an effect kept in shares; any other family keeps its dynamics. */
     private EffectDynamics retimed(IntUnaryOperator time) {
         return switch (this.dynamics) {
-            case EffectDynamics.HealOverTime heal -> heal.retimed(time);
-            case EffectDynamics.ShieldPool shield -> shield.retimed(time);
-            case EffectDynamics.StackShares shares -> shares.retimed(time);
-            default -> this.dynamics;
+            case EffectDynamics.Shares shares -> shares.retimed(time);
+            case EffectDynamics.OneClock one -> one;
         };
     }
 

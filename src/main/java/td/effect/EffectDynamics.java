@@ -35,8 +35,20 @@ public sealed interface EffectDynamics {
         return 0;
     }
 
+    /** This as put on by {@code origin}: a family that keeps a part per source keys it to {@code origin}. */
+    EffectDynamics from(AttackOrigin origin);
+
+    /** The share of speed it takes away at full strength, where its kind takes {@code slowPerStack} for each stack. */
+    float slowStrength(float slowPerStack);
+
     /** A family kept in shares, one per source, each on its own clock: the effect's time is its last share's. */
     sealed interface Shares extends EffectDynamics {
+
+        /** The ticks until the last share runs out; {@link Effect#LASTING_TICKS} while one lasts until ended. */
+        int remainingTicks();
+
+        /** Every share's time through {@code time}, without the shares then gone. */
+        Shares retimed(IntUnaryOperator time);
 
         /** Its heal shares; none for a family that heals nothing. */
         default HealOverTime heals() {
@@ -85,10 +97,30 @@ public sealed interface EffectDynamics {
 
     /** On or off: freeze, invisibility, a mark, a hex, a field effect, ... */
     record Flag() implements OneClock {
+
+        @Override
+        public Flag from(AttackOrigin origin) {
+            return this;
+        }
+
+        @Override
+        public float slowStrength(float slowPerStack) {
+            return slowPerStack;
+        }
     }
 
     /** On or off like a flag: a freeze, and the ice it is made of. */
     record Encasing(IceKind ice) implements OneClock {
+
+        @Override
+        public Encasing from(AttackOrigin origin) {
+            return this;
+        }
+
+        @Override
+        public float slowStrength(float slowPerStack) {
+            return slowPerStack;
+        }
 
         @Override
         public Encasing encasedAlsoBy(IceKind ice) {
@@ -101,6 +133,16 @@ public sealed interface EffectDynamics {
      * a holder (an aura that holds it at its own level) rather than an application that adds.
      */
     record Stacks(int stacks, int fadeTicks, boolean held) implements OneClock {
+
+        @Override
+        public Stacks from(AttackOrigin origin) {
+            return this;
+        }
+
+        @Override
+        public float slowStrength(float slowPerStack) {
+            return slowPerStack * this.stacks;
+        }
 
         @Override
         public int stacks(int cap) {
@@ -121,6 +163,11 @@ public sealed interface EffectDynamics {
 
         public StackShares {
             shares = List.copyOf(shares);
+        }
+
+        @Override
+        public float slowStrength(float slowPerStack) {
+            return slowPerStack;
         }
 
         /** No share at all: what joining shares starts from. */
@@ -148,6 +195,7 @@ public sealed interface EffectDynamics {
         }
 
         /** The ticks until the last share runs out. */
+        @Override
         public int remainingTicks() {
             return SourceShares.lastEnd(this.shares);
         }
@@ -161,7 +209,8 @@ public sealed interface EffectDynamics {
             return this.shares.isEmpty() ? 0 : least;
         }
 
-        StackShares from(AttackOrigin source) {
+        @Override
+        public StackShares from(AttackOrigin source) {
             return new StackShares(SourceShares.keyedTo(this.shares, source));
         }
 
@@ -170,13 +219,24 @@ public sealed interface EffectDynamics {
         }
 
         /** Every share's time through {@code time}, without the shares then gone. */
-        StackShares retimed(IntUnaryOperator time) {
+        @Override
+        public StackShares retimed(IntUnaryOperator time) {
             return new StackShares(SourceShares.retimed(this.shares, time));
         }
     }
 
     /** A slow whose strength each application brings: the share of speed it takes away. */
     record Slow(float strength) implements OneClock {
+
+        @Override
+        public Slow from(AttackOrigin origin) {
+            return this;
+        }
+
+        @Override
+        public float slowStrength(float slowPerStack) {
+            return this.strength;
+        }
     }
 
     /**
@@ -187,6 +247,11 @@ public sealed interface EffectDynamics {
 
         public FuelPool {
             fuel = List.copyOf(fuel);
+        }
+
+        @Override
+        public float slowStrength(float slowPerStack) {
+            return slowPerStack;
         }
 
         /** A new pool of {@code fuel}, all of it fed through {@code sink}. */
@@ -208,7 +273,8 @@ public sealed interface EffectDynamics {
         }
 
         /** Every contribution put on by {@code origin}, so a source's later fuel joins its own. */
-        FuelPool from(AttackOrigin origin) {
+        @Override
+        public FuelPool from(AttackOrigin origin) {
             return this.withFuel(this.fuel.stream()
                     .map(each -> new FuelContribution(each.sink(), origin, each.fuel(), each.owed())).toList());
         }
@@ -226,6 +292,11 @@ public sealed interface EffectDynamics {
 
         public HealOverTime {
             shares = List.copyOf(shares);
+        }
+
+        @Override
+        public float slowStrength(float slowPerStack) {
+            return slowPerStack;
         }
 
         /** No heal at all: what joining heals starts from. */
@@ -248,11 +319,13 @@ public sealed interface EffectDynamics {
         }
 
         /** The ticks until the last share runs out. */
+        @Override
         public int remainingTicks() {
             return SourceShares.lastEnd(this.shares);
         }
 
-        HealOverTime from(AttackOrigin source) {
+        @Override
+        public HealOverTime from(AttackOrigin source) {
             return new HealOverTime(SourceShares.keyedTo(this.shares, source));
         }
 
@@ -261,7 +334,8 @@ public sealed interface EffectDynamics {
         }
 
         /** Every share's time through {@code time}, without the shares then gone. */
-        HealOverTime retimed(IntUnaryOperator time) {
+        @Override
+        public HealOverTime retimed(IntUnaryOperator time) {
             return new HealOverTime(SourceShares.retimed(this.shares, time));
         }
     }
@@ -271,6 +345,11 @@ public sealed interface EffectDynamics {
 
         public ShieldPool {
             shares = List.copyOf(shares);
+        }
+
+        @Override
+        public float slowStrength(float slowPerStack) {
+            return slowPerStack;
         }
 
         /** No shield at all: what joining shields starts from. */
@@ -302,11 +381,13 @@ public sealed interface EffectDynamics {
         }
 
         /** The ticks until the last share runs out; {@link Effect#LASTING_TICKS} while one lasts until broken. */
+        @Override
         public int remainingTicks() {
             return SourceShares.lastEnd(this.shares);
         }
 
-        ShieldPool from(AttackOrigin source) {
+        @Override
+        public ShieldPool from(AttackOrigin source) {
             return new ShieldPool(SourceShares.keyedTo(this.shares, source));
         }
 
@@ -319,7 +400,8 @@ public sealed interface EffectDynamics {
         }
 
         /** Every share's time through {@code time}, without the shares then gone. */
-        ShieldPool retimed(IntUnaryOperator time) {
+        @Override
+        public ShieldPool retimed(IntUnaryOperator time) {
             return new ShieldPool(SourceShares.retimed(this.shares, time));
         }
 
@@ -364,6 +446,16 @@ public sealed interface EffectDynamics {
 
     /** Damage for every cell walked: a bleed. */
     record Distance(Damage perCell) implements OneClock {
+
+        @Override
+        public Distance from(AttackOrigin origin) {
+            return this;
+        }
+
+        @Override
+        public float slowStrength(float slowPerStack) {
+            return slowPerStack;
+        }
     }
 
     /**
@@ -373,6 +465,16 @@ public sealed interface EffectDynamics {
      * @param perTick the damage units it deals this tick, the part of a unit left over carried to the next
      */
     record Dose(DamageType type, float perTick, int halfLifeTicks) implements OneClock {
+
+        @Override
+        public Dose from(AttackOrigin origin) {
+            return this;
+        }
+
+        @Override
+        public float slowStrength(float slowPerStack) {
+            return slowPerStack;
+        }
 
         /** Half a point a second: a dose that deals less is spent. */
         public static final float SPENT_PER_TICK = DamageUnits.ofPoints(0.5f) / TickRate.TICKS_PER_SECOND;
@@ -409,6 +511,16 @@ public sealed interface EffectDynamics {
      * @param floor   the share it never drops below, held from what it replaced
      */
     record GrowingSlow(float perTick, float start, float floor) implements OneClock {
+
+        @Override
+        public GrowingSlow from(AttackOrigin origin) {
+            return this;
+        }
+
+        @Override
+        public float slowStrength(float slowPerStack) {
+            return slowPerStack;
+        }
 
         @Override
         public float grownSlow(int elapsedTicks) {
