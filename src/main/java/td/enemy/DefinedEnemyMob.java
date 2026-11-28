@@ -46,7 +46,7 @@ public final class DefinedEnemyMob implements EnemyMob {
     private final int price;
     private final int pathIndex;
     private final float bodyScale;
-    private final List<AbilityState> abilityStates;
+    private final MobAbilities abilities;
     private final MobEffects effects;
     // The effects' own live set, read on every query and by the sheet.
     private final ActiveEffects activeEffects;
@@ -93,7 +93,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.landing = new HitLanding(this.health, this.activeEffects, this.moments, this.stats, gameWorld.random(),
                 gameWorld.damageTally());
         this.bodyScale = definition.archetype().radiusOn(gameWorld.getBoard().scale(), rank) * spawnParameters.sizeMultiplier();
-        this.abilityStates = definition.abilities().stream().map(a -> AbilityState.forTrigger(a.trigger())).toList();
+        this.abilities = new MobAbilities(definition.abilities());
         this.motion = new PathMotion(gameWorld.level().pathAt(this.pathIndex), spawnParameters.localOffset(), gameWorld::getBoard);
         this.pose = new BodyPose(definition.movement());
         this.delay = spawnParameters.delayTicks();
@@ -577,7 +577,7 @@ public final class DefinedEnemyMob implements EnemyMob {
             // Gated on the death capture, not on death: a tower can kill this mob after its own
             // doTick already ran this tick.
             if (this.moments.ticksSince(Moment.DEATH, gameTime).equals(OptionalInt.of(0))) {
-                this.evaluateAbilities(gameTime);
+                this.abilities.evaluate(this, this.gameWorld, gameTime);
                 this.endObservation(this.fate == EnemyInspection.Fate.LEAKED ? "leaked" : "killed");
             }
             return;
@@ -608,7 +608,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         }
         this.pose.turn();
         if (!this.isSilenced()) {
-            this.evaluateAbilities(gameTime);
+            this.abilities.evaluate(this, this.gameWorld, gameTime);
         }
     }
 
@@ -742,29 +742,6 @@ public final class DefinedEnemyMob implements EnemyMob {
     private void die() {
         this.stage = LifeStage.DEAD;
         this.moments.markPending(Moment.DEATH);
-    }
-
-    /** An effect its abilities put on others is named after it, while anything is observed. */
-    private void evaluateAbilities(int gameTime) {
-        EnemyObservation observation = this.gameWorld.enemyObservation();
-        if (observation.anyObserved() && !this.definition.abilities().isEmpty()) {
-            observation.during("#" + this.id, () -> this.evaluateEachAbility(gameTime));
-        } else {
-            this.evaluateEachAbility(gameTime);
-        }
-    }
-
-    private void evaluateEachAbility(int gameTime) {
-        List<Ability> abilities = this.definition.abilities();
-        for (int i = 0; i < abilities.size(); i++) {
-            Ability ability = abilities.get(i);
-            AbilityState state = this.abilityStates.get(i);
-            state.drawMoment(ability.trigger(), this.gameWorld.random());
-            MobAbilityContext context = new MobAbilityContext(this, this.gameWorld, gameTime, state.source());
-            if (AbilityEvaluator.shouldFire(ability.trigger(), state, context)) {
-                AbilityEvaluator.execute(ability.action(), context);
-            }
-        }
     }
 
     private enum LifeStage {
