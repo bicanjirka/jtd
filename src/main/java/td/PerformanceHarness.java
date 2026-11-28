@@ -31,7 +31,8 @@ import java.util.Set;
  * Headless performance run: fills every buildable cell of the built-in level with the most of them with towers,
  * plays it to the end several times, and reports tick time, frame-build time and allocation per
  * frame, and paints every tenth frame it builds at 1x on the event dispatch thread, as the live board would, to time
- * the paint. A tool run on demand, not a test. The argument {@code zones} fills the board with only the
+ * the paint. Each measured pass plays the same seeded game, so its passes differ only by what else the machine does:
+ * a figure is judged by the median of the passes' p99, printed with their spread. A tool run on demand, not a test. The argument {@code zones} fills the board with only the
  * towers that leave ground zones, each with the upgrades that make the most of them; {@code beacons} fills it with
  * Beacons among the towers they light, each Beacon with every node; {@code observe=one}
  * keeps one enemy observed and {@code observe=all} every enemy, each writing its trace to the log as the
@@ -65,8 +66,11 @@ public final class PerformanceHarness {
     private final long[] frameNanos = new long[TICKS_PER_PASS * MEASURED_PASSES];
     private final long[] frameBytes = new long[TICKS_PER_PASS * MEASURED_PASSES];
     private final long[] paintNanos = new long[TICKS_PER_PASS * MEASURED_PASSES / PAINT_EVERY];
+    private final int[] measuredEnds = new int[MEASURED_PASSES];
+    private final int[] paintedEnds = new int[MEASURED_PASSES];
     private int painted = 0;
     private int measured = 0;
+    private int passesMeasured = 0;
     private final boolean zonesOnly;
     private final boolean beacons;
     private final Observed observed;
@@ -117,17 +121,17 @@ public final class PerformanceHarness {
         System.out.println("Towers: " + this.towerCount + ", peak alive enemies: " + this.peakEnemies
                 + ", peak zones: " + this.peakZones + ", measured ticks: " + this.measured + ", observed: "
                 + this.observed.name().toLowerCase(Locale.ROOT));
-        boolean tickOk = printMillis("Tick", Arrays.copyOf(this.tickNanos, this.measured), TICK_P99_BUDGET_MILLIS);
-        boolean frameOk = printMillis("Frame build", Arrays.copyOf(this.frameNanos, this.measured),
-                FRAME_P99_BUDGET_MILLIS);
+        boolean tickOk = printMillis("Tick", this.tickNanos, this.measuredEnds, TICK_P99_BUDGET_MILLIS);
+        boolean frameOk = printMillis("Frame build", this.frameNanos, this.measuredEnds, FRAME_P99_BUDGET_MILLIS);
+        long[] passKb = Arrays.stream(passP99s(this.frameBytes, this.measuredEnds)).map(b -> b / BYTES_PER_KB).toArray();
         long[] bytes = Arrays.copyOf(this.frameBytes, this.measured);
         Arrays.sort(bytes);
-        long allocP99Kb = percentile(bytes, 0.99) / BYTES_PER_KB;
+        long allocP99Kb = median(passKb);
         boolean allocOk = allocP99Kb <= FRAME_ALLOC_P99_BUDGET_KB;
-        System.out.printf(Locale.ROOT, "%-13s p50 %6d KB  p99 %6d KB  max %6d KB  budget p99 %d KB %s%n", "Frame alloc",
-                percentile(bytes, 0.50) / BYTES_PER_KB, allocP99Kb, bytes[bytes.length - 1] / BYTES_PER_KB,
-                FRAME_ALLOC_P99_BUDGET_KB, verdict(allocOk));
-        boolean paintOk = printMillis("Paint (1x)", Arrays.copyOf(this.paintNanos, this.painted), PAINT_P99_BUDGET_MILLIS);
+        System.out.printf(Locale.ROOT, "%-13s p50 %6d KB  p99 %6d KB (passes %d-%d)  max %6d KB  budget p99 %d KB %s%n",
+                "Frame alloc", percentile(bytes, 0.50) / BYTES_PER_KB, allocP99Kb, passKb[0], passKb[passKb.length - 1],
+                bytes[bytes.length - 1] / BYTES_PER_KB, FRAME_ALLOC_P99_BUDGET_KB, verdict(allocOk));
+        boolean paintOk = printMillis("Paint (1x)", this.paintNanos, this.paintedEnds, PAINT_P99_BUDGET_MILLIS);
         recording.ifPresent(ProfileRecording::stopAndReport);
         return tickOk && frameOk && allocOk && paintOk;
     }
@@ -187,6 +191,11 @@ public final class PerformanceHarness {
                 this.peakEnemies = Math.max(this.peakEnemies, engine.getGameWorld().enemies().aliveCount());
                 this.peakZones = Math.max(this.peakZones, engine.getGameWorld().zones().zones().size());
             }
+        }
+        if (record) {
+            this.measuredEnds[this.passesMeasured] = this.measured;
+            this.paintedEnds[this.passesMeasured] = this.painted;
+            this.passesMeasured++;
         }
     }
 
@@ -251,14 +260,36 @@ public final class PerformanceHarness {
         return placed;
     }
 
-    private static boolean printMillis(String label, long[] nanos, double p99BudgetMillis) {
+    /** Prints the p50 and max of every measured sample, and the median of the passes' p99 with their spread. */
+    private static boolean printMillis(String label, long[] samples, int[] ends, double p99BudgetMillis) {
+        long[] passes = passP99s(samples, ends);
+        long[] nanos = Arrays.copyOf(samples, ends[ends.length - 1]);
         Arrays.sort(nanos);
-        double p99Millis = percentile(nanos, 0.99) / NANOS_PER_MILLI;
+        double p99Millis = median(passes) / NANOS_PER_MILLI;
         boolean ok = p99Millis <= p99BudgetMillis;
-        System.out.printf(Locale.ROOT, "%-13s p50 %6.3f ms  p99 %6.3f ms  max %6.3f ms  budget p99 %.1f ms %s%n", label,
-                percentile(nanos, 0.50) / NANOS_PER_MILLI, p99Millis, nanos[nanos.length - 1] / NANOS_PER_MILLI,
+        System.out.printf(Locale.ROOT, "%-13s p50 %6.3f ms  p99 %6.3f ms (passes %.3f-%.3f)  max %6.3f ms  budget p99 %.1f ms %s%n",
+                label, percentile(nanos, 0.50) / NANOS_PER_MILLI, p99Millis, passes[0] / NANOS_PER_MILLI,
+                passes[passes.length - 1] / NANOS_PER_MILLI, nanos[nanos.length - 1] / NANOS_PER_MILLI,
                 p99BudgetMillis, verdict(ok));
         return ok;
+    }
+
+    /** The p99 of each measured pass, lowest first; pass {@code i}'s samples end where {@code ends[i]} says. */
+    private static long[] passP99s(long[] samples, int[] ends) {
+        long[] p99s = new long[ends.length];
+        int start = 0;
+        for (int pass = 0; pass < ends.length; pass++) {
+            long[] one = Arrays.copyOfRange(samples, start, ends[pass]);
+            Arrays.sort(one);
+            p99s[pass] = percentile(one, 0.99);
+            start = ends[pass];
+        }
+        Arrays.sort(p99s);
+        return p99s;
+    }
+
+    private static long median(long[] sorted) {
+        return sorted[sorted.length / 2];
     }
 
     private static String verdict(boolean ok) {
