@@ -3,6 +3,7 @@ package td.ui;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import td.level.LevelDefinition;
+import td.level.LevelOutcome;
 import td.util.ThreadConfined;
 
 import javax.swing.JFrame;
@@ -19,12 +20,15 @@ import java.awt.Point;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.function.Consumer;
 
 /**
  * The game window's content, built once and laid out on two cards: the level select, and the game with its board,
- * header, console, shop and dev panel. The window wires the parts it hands out.
+ * header, console, shop and dev panel, and the tooltip layer over them. The window wires the parts it hands out.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class GameScreen {
@@ -51,6 +55,7 @@ public final class GameScreen {
     private final PanelDev dev;
     private final PanelLevelSelect levelSelect;
     private final DevPanelPlacement devPlacement;
+    private final TooltipLayer tooltips;
 
     /**
      * Sets the look-and-feel, then builds the panels on {@code window}'s content pane, the menu card showing.
@@ -155,6 +160,18 @@ public final class GameScreen {
         this.content.add(this.levelSelect, CARD_MENU);
         this.content.add(gamePanel, CARD_GAME);
         this.cards.show(this.content, CARD_MENU);
+
+        this.tooltips = new TooltipLayer(window.getLayeredPane(), TooltipDelays.standard());
+        this.console.setTooltips(this.tooltips);
+        this.header.setTooltips(this.tooltips);
+        this.dev.setTooltips(this.tooltips);
+        // Alt released in another window never arrives here.
+        window.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowDeactivated(WindowEvent evt) {
+                GameScreen.this.dev.revealChips(false);
+            }
+        });
     }
 
     /**
@@ -197,6 +214,27 @@ public final class GameScreen {
 
     public DevPanelPlacement devPlacement() {
         return this.devPlacement;
+    }
+
+    /** The one layer every tooltip of the window opens on. */
+    public TooltipLayer tooltips() {
+        return this.tooltips;
+    }
+
+    /** Shows a level's end, once, on the transition: the console's ended state and the won or lost overlay. */
+    public void showLevelEnded(LevelOutcome outcome, OptionalInt lastWaveSent) {
+        switch (outcome) {
+            case PLAYING -> {
+            }
+            case WON -> {
+                this.console.setLevelEnded(true);
+                this.overlays.showWon(lastWaveSent);
+            }
+            case LOST -> {
+                this.console.setLevelEnded(true);
+                this.overlays.showLost(lastWaveSent);
+            }
+        }
     }
 
     public void showGameCard() {

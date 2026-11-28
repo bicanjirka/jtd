@@ -17,8 +17,6 @@ import td.ui.GameScreen;
 import td.ui.Java2DFrameRenderer;
 import td.ui.LevelQuestions;
 import td.ui.PanelTowerInfo;
-import td.ui.TooltipDelays;
-import td.ui.TooltipLayer;
 import td.ui.render.AsciiBoardRenderer;
 import td.ui.render.InfoSheet;
 import td.ui.render.RenderFrame;
@@ -38,8 +36,6 @@ import java.awt.Point;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
 import java.io.Serial;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -88,7 +84,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private final KeyCommandRunner keys;
     private boolean painting = false;
 
-    private TooltipLayer tooltips;
     private Optional<LevelDefinition> currentLevel = Optional.empty();
 
     /**
@@ -123,12 +118,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                 this.screen.shop()::stopPlacing, this.screen.shop()::showPlacingSheet);
         this.devSession = new DevSession(this.engine, this.devControls, this.screen.dev(), this::unSelectTower,
                 this.screen.console()::selectTower, this::restoreGame);
-        this.tooltips = new TooltipLayer(this.getLayeredPane(), TooltipDelays.standard());
-        this.screen.console().setTooltips(this.tooltips);
-        this.screen.header().setTooltips(this.tooltips);
-        this.screen.dev().setTooltips(this.tooltips);
-        this.questions = new LevelQuestions(this.getLayeredPane(), this.gameBoard, this.tooltips, this.transport::speed,
-                this.transport::setSpeed);
+        this.questions = new LevelQuestions(this.getLayeredPane(), this.gameBoard, this.screen.tooltips(),
+                this.transport::speed, this.transport::setSpeed);
         this.keys = new KeyCommandRunner(this.engine, this.lifecycle, this.transport,
                 new KeyCommandRunner.LevelKeys(this.screen.levelSelect()::startByKey, this::requestReturnToMenu,
                         this::requestRestartWave),
@@ -146,7 +137,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.header().onRestart(this::requestRestartWave);
         this.screen.overlays().onPlayAgain(this::requestRestartWave);
         this.screen.shop().doInit(this.gameWorld, this);
-        this.screen.shop().setTooltips(this.tooltips);
+        this.screen.shop().setTooltips(this.screen.tooltips());
         this.screen.dev().setGameWorld(this.gameWorld, this.devControls);
         this.screen.dev().onSkipWave(this.devSession::skipWave);
         this.screen.dev().onJumpToWave(this.devSession::jumpToWave);
@@ -162,14 +153,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         // A dispatcher, not a key binding: the frame itself usually holds the focus, and a
         // Window runs no bindings. It also sees keys while a dev panel field has the focus.
         KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(this::dispatchShortcut);
-        // Alt released in another window never arrives here.
-        this.addWindowListener(new WindowAdapter() {
-            @Override
-            public void windowDeactivated(WindowEvent evt) {
-                TowerDefense.this.screen.dev().revealChips(false);
-            }
-        });
-
         this.screen.placeBoard(this.gameBoard);
         this.screen.sizeForMenu();
         this.setLocationRelativeTo(null);
@@ -216,7 +199,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     }
 
     private void installLevel(LevelDefinition level) {
-        this.tooltips.closeAll();
+        this.screen.tooltips().closeAll();
         this.currentLevel = Optional.of(level);
         this.screen.console().setLevelEnded(false);
         this.screen.overlays().reset();
@@ -262,7 +245,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private void showMenu() {
         // The loop is stopped, and the board left behind ends every trace on it.
         this.gameWorld.enemyObservation().endAll("level-ended");
-        this.tooltips.closeAll();
+        this.screen.tooltips().closeAll();
         this.transport.setSpeed(TickSpeed.PAUSED);
         this.screen.overlays().reset();
         this.unSelectTower();
@@ -308,7 +291,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
 
     /** What a rebuilt game starts with on screen: no tooltip, no selection, no placing, and no overlay unless over. */
     private void clearBoardUi() {
-        this.tooltips.closeAll();
+        this.screen.tooltips().closeAll();
         if (!this.engine.outcome().isOver()) {
             this.screen.overlays().reset();
             this.screen.console().setLevelEnded(false);
@@ -407,18 +390,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private void showOutcome(LevelOutcome outcome) {
         this.syncTransportButtons();
         this.setWavePreview();
-        switch (outcome) {
-            case PLAYING -> {
-            }
-            case WON -> {
-                this.screen.console().setLevelEnded(true);
-                this.screen.overlays().showWon(this.lastWaveSent());
-            }
-            case LOST -> {
-                this.screen.console().setLevelEnded(true);
-                this.screen.overlays().showLost(this.lastWaveSent());
-            }
-        }
+        this.screen.showLevelEnded(outcome, this.lastWaveSent());
     }
 
     /** The wave a restart puts back: the last one sent, if the checkpoint still holds it. */
