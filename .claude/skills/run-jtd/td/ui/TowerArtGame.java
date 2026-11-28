@@ -89,8 +89,10 @@ public final class TowerArtGame {
      */
     public static void paintStream(Graphics2D g, double range, double halfDegrees, boolean soulfire, boolean white,
                                    float coreHalfWidth, int flicker) {
-        FlameArt.paint(g, new td.ui.render.FlameDraw(List.of(new td.ui.render.FlameDraw.Stream(0f, 0f, 0f,
-                (float) range, (float) Math.toRadians(halfDegrees), white ? 1f : 0f, coreHalfWidth, soulfire,
+        float half = (float) Math.toRadians(halfDegrees);
+        float heat = white ? 1f : 0f;
+        FlameArt.paint(g, new td.ui.render.FlameDraw(List.of(new td.ui.render.FlameDraw.Stream(0f, 0f, 0f, 0f,
+                (float) range, half, heat, white ? half * 0.6f : 0f, coreHalfWidth, heat, soulfire, false,
                 flicker)), List.of(), 1f, 0f));
     }
 
