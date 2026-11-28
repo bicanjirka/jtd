@@ -120,7 +120,15 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         if (!tower.readsTowerTypes()) {
             return pose;
         }
-        return pose.withPanes(tower.litTowers().stream().map(TowerSpriteFrameBuilder::bodyLookOf).distinct().toList());
+        // A loop rather than a distinct stream, which builds a hash set for every Beacon in every frame.
+        List<TowerLook> panes = new ArrayList<>();
+        for (Tower lit : tower.litTowers()) {
+            TowerLook look = bodyLookOf(lit);
+            if (!panes.contains(look)) {
+                panes.add(look);
+            }
+        }
+        return pose.withPanes(panes);
     }
 
     /** The pose a Burst is in: its arm reloading, and charged while an ability is full and waits. */

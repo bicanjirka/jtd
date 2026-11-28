@@ -242,6 +242,9 @@ public final class SplashTower extends AbstractTower {
     private final OwnedMechanics<SplashMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
     private final TargetSelector randomAim;
     private final Hexing hexing = new Hexing();
+    // Both threads ask for the fork, and every frame does; it follows the mechanics alone, so it is cached per mechanic
+    // list, which a purchase replaces whole.
+    private volatile ForkedBy forked = new ForkedBy(List.of(), Fork.NONE);
     private FireClock clock = new FireClock(COOLDOWN_MAX);
     private TagLedger tags = new TagLedger();
     private HexKeeper hexKeeper = new HexKeeper(this.hexing);
@@ -556,11 +559,18 @@ public final class SplashTower extends AbstractTower {
 
     /** What the fork has made it: the Stormcaller on Static, the Hexer on Soulbrand. */
     public Fork fork() {
-        return switch (this.spec(this.mechanics.all()).passive()) {
+        List<SplashMechanic> owned = this.mechanics.all();
+        ForkedBy last = this.forked;
+        if (last.mechanics() == owned) {
+            return last.fork();
+        }
+        Fork fork = switch (this.spec(owned).passive()) {
             case NONE -> Fork.NONE;
             case STATIC -> Fork.STORMCALLER;
             case SOULBRAND -> Fork.HEXER;
         };
+        this.forked = new ForkedBy(owned, fork);
+        return fork;
     }
 
     /** The side of the fork {@code node} belongs to: none for a node either side may buy. */
@@ -612,7 +622,13 @@ public final class SplashTower extends AbstractTower {
 
     /** Whether an ability it owns is full and waits for a target. */
     public boolean holdsAFullAbility() {
-        return this.abilities().stream().anyMatch(state -> state.bar().isReady());
+        // Asked of every Burst in every frame, so it reads the bars in place rather than listing their states.
+        for (SplashMechanic mechanic : this.mechanics.all()) {
+            if (mechanic.ability().filter(AbilityCharge::isReady).isPresent()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -848,6 +864,9 @@ public final class SplashTower extends AbstractTower {
     }
 
     private record PendingWisp(Wisp wisp, AbilityUnits pays) {
+    }
+
+    private record ForkedBy(List<SplashMechanic> mechanics, Fork fork) {
     }
 
     /** What the fork has made the Burst. */

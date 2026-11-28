@@ -1,6 +1,5 @@
 package td.ui.render;
 
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
@@ -45,9 +44,11 @@ public record TowerPose(Set<TowerCue> cues, int stacks, int beat, List<LoadedShe
         if (this.cues.contains(cue)) {
             return this;
         }
-        EnumSet<TowerCue> more = EnumSet.of(cue);
-        more.addAll(this.cues);
-        return new TowerPose(more, this.stacks, this.beat, this.load, this.stock, this.panes, this.recoil, this.flash, this.reload);
+        // Set.of over an array, not an EnumSet, which the constructor's Set.copyOf would copy through a hash set: every
+        // tower's pose is built afresh in every frame.
+        TowerCue[] more = this.cues.toArray(new TowerCue[this.cues.size() + 1]);
+        more[this.cues.size()] = cue;
+        return new TowerPose(Set.of(more), this.stacks, this.beat, this.load, this.stock, this.panes, this.recoil, this.flash, this.reload);
     }
 
     /** As {@link #with(TowerCue)} when {@code held}, unchanged otherwise, so a builder chains without branching. */
