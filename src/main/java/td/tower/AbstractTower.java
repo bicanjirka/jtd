@@ -85,15 +85,13 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     private final TowerPurchases purchases;
     private final TowerUpgrades upgrades;
     private final TowerInspector inspector;
+    private final AppliedEffects applied;
     private final LiveSheet liveSheet;
     private final NodeWording nodeWords;
     /** How many mobs had gone live when this tower was built; only later ones count for its XP. */
     private final long entriesBeforeBuilt;
-    // damageDealt is a long read on the EDT; a non-volatile long read may tear.
+    private final TowerAccounting accounting = new TowerAccounting();
     private volatile boolean selected = false;
-    private volatile long damageDealt = 0;
-    private volatile WaveDamageTally waveDamage = WaveDamageTally.none();
-    private volatile int killCount = 0;
     private volatile boolean removed = false;
     private final ActiveTowerStatuses statuses = new ActiveTowerStatuses();
     private final ProcActions procActions = new TowerProcActions();
@@ -139,8 +137,9 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
         this.upgrades = new TowerUpgrades(this, context, this.published, this.purchases, this.experience, mechanics);
         SheetRows rows = new SheetRows(base, new AttackRows(base, this.published.authored(), this::cellPixels), this);
         TowerStatParts parts = new TowerStatParts(this.published, this.upgrades, context.towers());
-        this.inspector = new TowerInspector(t, this.published, this.upgrades, this, rows, parts, this.experience,
-                context.waves());
+        this.applied = new AppliedEffects(this.published, this.upgrades, this);
+        this.inspector = new TowerInspector(t, this.published, this.upgrades, this, this.applied, rows, parts,
+                this.experience, this.accounting, context.waves());
         this.liveSheet = new LiveSheet(this.published, this.upgrades, this, rows, parts);
         this.nodeWords = new NodeWording(this, context, this.published, rows, mechanics);
         this.restHeading = restHeadingOf(context, this.centerX, this.centerY);
@@ -317,14 +316,10 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
             return result;
         }
         if (wasAlive) {
-            this.damageDealt += result.credited();
-            if (result.credited() > 0) {
-                this.waveDamage = this.waveDamage.plus(result.credited(), this.context.waves().started(),
-                        this.currentTick);
-            }
+            boolean killed = enemy.isDead();
+            this.accounting.credit(result.credited(), killed, this.context.waves().started(), this.currentTick);
             this.context.towers().reportHit(this, enemy, result);
-            if (enemy.isDead()) {
-                this.killCount++;
+            if (killed) {
                 float bountyBonus = this.published.stats().bountyBonus();
                 if (bountyBonus != 0f) {
                     this.context.economy().apply(EconomyDelta.credits(
@@ -668,7 +663,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     }
 
     public long getDamageDealt() {
-        return this.damageDealt;
+        return this.accounting.now().damageDealt();
     }
 
     public TowerExperience experience() {
@@ -699,13 +694,14 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     }
 
     public int getKillCount() {
-        return this.killCount;
+        return this.accounting.now().kills();
     }
 
     @Override
     public TowerRecord record() {
-        TowerTally tally = TowerTally.of(this.experience.xp(), this.damageDealt,
-                this.killCount).withXpCarried(this.xpRemainder);
+        TowerAccount account = this.accounting.now();
+        TowerTally tally = TowerTally.of(this.experience.xp(), account.damageDealt(), account.kills())
+                .withXpCarried(this.xpRemainder);
         return new TowerRecord(tally, this.purchases.paid(), this.use());
     }
 
@@ -714,8 +710,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
         TowerTally tally = record.tally();
         this.purchases.restore(record.paid(), record.use(), this.upgrades().owned());
         this.experience.restore(tally.xp());
-        this.damageDealt = tally.damageDealt();
-        this.killCount = tally.kills();
+        this.accounting.restore(tally.damageDealt(), tally.kills());
         this.xpRemainder = tally.xpCarried();
         this.restored = true;
         this.grantEarnedTiers();
@@ -839,12 +834,11 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
      */
     @Override
     public final List<AppliedEffect> applies() {
-        return this.inspector.applies();
+        return this.applied.now();
     }
 
     public TowerInspection inspect() {
-        return this.inspector.inspect(this.displayName(), this.purchases.paid(), this.killCount, this.damageDealt,
-                this.waveDamage);
+        return this.inspector.inspect(this.displayName(), this.purchases.paid());
     }
 
     /** Contributes nothing by default. */

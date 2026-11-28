@@ -1,11 +1,7 @@
 package td.tower;
 
 import td.stat.StatModifiers;
-import td.term.Term;
 import td.term.TermText;
-import td.tower.proc.Proc;
-import td.tower.proc.ProcPayload;
-import td.tower.upgrade.Mechanic;
 import td.tower.upgrade.UpgradeDecision;
 import td.tower.upgrade.UpgradeLine;
 import td.tower.upgrade.UpgradeNode;
@@ -16,7 +12,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.Function;
 
 /**
@@ -29,9 +24,11 @@ final class TowerInspector {
     private final InspectedStats stats;
     private final InspectedUpgrades upgrades;
     private final TowerSheetContent content;
+    private final AppliedEffects applied;
     private final SheetRows rows;
     private final TowerStatParts parts;
     private final TowerExperience experience;
+    private final TowerAccounting accounting;
     private final WaveAnnouncer waves;
 
     private final KeptAnswer<UpgradeState, OwnedSheet> owned = KeptAnswer.byIdentity();
@@ -39,25 +36,28 @@ final class TowerInspector {
     private final Function<TowerStats, List<TermText>> sayAt = this::saidAt;
 
     TowerInspector(TowerFactory.Type type, InspectedStats stats, InspectedUpgrades upgrades,
-                   TowerSheetContent content, SheetRows rows, TowerStatParts parts, TowerExperience experience,
-                   WaveAnnouncer waves) {
+                   TowerSheetContent content, AppliedEffects applied, SheetRows rows, TowerStatParts parts, TowerExperience experience,
+                   TowerAccounting accounting, WaveAnnouncer waves) {
         this.type = type;
         this.stats = stats;
         this.upgrades = upgrades;
         this.content = content;
+        this.applied = applied;
         this.rows = rows;
         this.parts = parts;
         this.experience = experience;
+        this.accounting = accounting;
         this.waves = waves;
     }
 
-    /** The tower called {@code name}, bought for {@code price}, with its kills, damage landed and this wave's damage. */
-    TowerInspection inspect(String name, int price, int kills, long damageDealt, WaveDamageTally waveDamage) {
+    /** The tower called {@code name}, bought for {@code price}, with its account as the last hit left it. */
+    TowerInspection inspect(String name, int price) {
+        TowerAccount account = this.accounting.now();
         InspectionCache cached = this.cachedForUpgrades();
         TowerStats now = this.stats.stats();
         StatModifiers<TowerStat> jam = TowerStatParts.jamOf(now);
         List<TowerStatLine> lines = new ArrayList<>(this.rows.at(now, stat -> this.parts.of(stat, jam)));
-        waveDamage.pointsPerSecondIn(this.waves.started()).ifPresent(rate -> lines.add(
+        account.pointsPerSecondIn(this.waves.started()).ifPresent(rate -> lines.add(
                 TowerStatLine.fixed(TowerStatRow.WAVE_DPS, TowerStat.DAMAGE, (float) rate)));
         int auras = this.parts.givers();
         SheetHeading heading = this.content.heading();
@@ -65,7 +65,7 @@ final class TowerInspector {
                 .withGives(heading.gives())
                 .withName(name)
                 .withDescription(heading.description())
-                .withRecord(kills, damageDealt)
+                .withRecord(account.kills(), account.damageDealt())
                 .withXp(this.experience.xp())
                 .withUpgrades(this.upgrades.upgrades())
                 .withDisruption(now.disruption())
@@ -74,38 +74,6 @@ final class TowerInspector {
                 .withTargeting(heading.targeting())
                 .withApplies(cached.applies())
                 .withWords(cached.words());
-    }
-
-    /**
-     * Every effect the tower puts on enemies or gives towers, first its own, then each held node's procs and
-     * mechanics in purchase order.
-     */
-    List<AppliedEffect> applies() {
-        Map<Term, List<AppliedEffect.Source>> byTerm = new LinkedHashMap<>();
-        for (AppliedEffect own : this.content.baseApplies()) {
-            byTerm.computeIfAbsent(own.term(), term -> new ArrayList<>()).addAll(own.sources());
-        }
-        TowerStats now = this.stats.stats();
-        for (UpgradeNode node : this.upgrades.heldNodes()) {
-            for (Proc proc : node.effects().procs()) {
-                appliedBy(proc.payload()).ifPresent(term -> byTerm.computeIfAbsent(term, t -> new ArrayList<>())
-                        .add(new AppliedEffect.Source(node.displayName(), proc.describe())));
-            }
-            for (Mechanic mechanic : this.upgrades.mechanics().catalogue().mechanicsOf(node)) {
-                for (Term term : mechanic.applies()) {
-                    byTerm.computeIfAbsent(term, t -> new ArrayList<>())
-                            .add(new AppliedEffect.Source(node.displayName(), mechanic.describe(now)));
-                }
-            }
-        }
-        return byTerm.entrySet().stream().map(e -> new AppliedEffect(e.getKey(), e.getValue())).toList();
-    }
-
-    private static Optional<Term> appliedBy(ProcPayload payload) {
-        return switch (payload) {
-            case ProcPayload.ApplyStacks stacks -> Optional.of(stacks.debuff().kind());
-            case ProcPayload.GrantStatus _, ProcPayload.Dispel _, ProcPayload.BreakShield _ -> Optional.empty();
-        };
     }
 
     /**
@@ -150,7 +118,7 @@ final class TowerInspector {
 
         private OwnedSheet(UpgradeState state) {
             this.build = _ -> new InspectionCache(TowerInspector.this.upgrades.upgradeTree().lines(state),
-                    TowerInspector.this.applies(), TowerInspector.this.wordsOfOwned());
+                    TowerInspector.this.applied.now(), TowerInspector.this.wordsOfOwned());
         }
     }
 

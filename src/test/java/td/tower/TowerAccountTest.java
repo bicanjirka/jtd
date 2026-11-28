@@ -7,13 +7,13 @@ import td.util.TickRate;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
-class WaveDamageTallyTest {
+class TowerAccountTest {
 
     private static final int SECOND = Math.round(TickRate.TICKS_PER_SECOND);
 
     @Test
     void theRateIsWhatWasDealtOverTheSpanFromFirstToLastDamage() {
-        WaveDamageTally tally = WaveDamageTally.none().plus(1000, 1, 100).plus(1000, 1, 100 + 2 * SECOND);
+        TowerAccount tally = TowerAccount.none().hit(1000, false, 1, 100).hit(1000, false, 1, 100 + 2 * SECOND);
 
         double rate = tally.pointsPerSecondIn(1).orElseThrow();
 
@@ -23,11 +23,11 @@ class WaveDamageTallyTest {
     @Test
     void aSteadyBeatReadsWhatItDealsHoweverFewHitsHaveLanded() {
         int beat = 2 * SECOND;
-        WaveDamageTally tally = WaveDamageTally.none().plus(1000, 1, 100);
+        TowerAccount tally = TowerAccount.none().hit(1000, false, 1, 100);
         double truth = DamageUnits.inPoints(1000) / 2.0;
 
         for (int hit = 1; hit <= 9; hit++) {
-            tally = tally.plus(1000, 1, 100 + hit * beat);
+            tally = tally.hit(1000, false, 1, 100 + hit * beat);
 
             assertThat(tally.pointsPerSecondIn(1).orElseThrow()).isCloseTo(truth, within(0.01));
         }
@@ -35,31 +35,31 @@ class WaveDamageTallyTest {
 
     @Test
     void everyHitOfTheFirstVolleyOpensTheSpanAndEveryHitOfALaterOneCounts() {
-        WaveDamageTally firstVolley = WaveDamageTally.none().plus(1000, 1, 100).plus(1000, 1, 100).plus(1000, 1, 100);
+        TowerAccount firstVolley = TowerAccount.none().hit(1000, false, 1, 100).hit(1000, false, 1, 100).hit(1000, false, 1, 100);
 
-        WaveDamageTally tally = firstVolley.plus(1000, 1, 100 + SECOND).plus(1000, 1, 100 + SECOND).plus(1000, 1, 100 + SECOND);
+        TowerAccount tally = firstVolley.hit(1000, false, 1, 100 + SECOND).hit(1000, false, 1, 100 + SECOND).hit(1000, false, 1, 100 + SECOND);
 
         assertThat(tally.pointsPerSecondIn(1).orElseThrow()).isCloseTo(DamageUnits.inPoints(3000), within(0.01));
     }
 
     @Test
     void hitsCloserThanASecondGiveNoRate() {
-        WaveDamageTally tally = WaveDamageTally.none().plus(1000, 1, 100).plus(1000, 1, 100 + SECOND - 1);
+        TowerAccount tally = TowerAccount.none().hit(1000, false, 1, 100).hit(1000, false, 1, 100 + SECOND - 1);
 
         assertThat(tally.pointsPerSecondIn(1)).isEmpty();
     }
 
     @Test
     void aLaterWaveHidesTheRateOfTheOneBeforeUntilItHasItsOwn() {
-        WaveDamageTally last = WaveDamageTally.none().plus(1000, 1, 100).plus(1000, 1, 100 + SECOND);
+        TowerAccount last = TowerAccount.none().hit(1000, false, 1, 100).hit(1000, false, 1, 100 + SECOND);
 
         assertThat(last.pointsPerSecondIn(2)).isEmpty();
     }
 
     @Test
     void damageInALaterWaveStartsTheTallyOver() {
-        WaveDamageTally tally = WaveDamageTally.none().plus(9000, 1, 100).plus(9000, 1, 100 + SECOND)
-                .plus(1000, 2, 500).plus(1000, 2, 500 + SECOND);
+        TowerAccount tally = TowerAccount.none().hit(9000, false, 1, 100).hit(9000, false, 1, 100 + SECOND)
+                .hit(1000, false, 2, 500).hit(1000, false, 2, 500 + SECOND);
 
         double rate = tally.pointsPerSecondIn(2).orElseThrow();
 
