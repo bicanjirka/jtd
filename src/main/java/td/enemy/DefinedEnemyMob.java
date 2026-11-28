@@ -14,7 +14,6 @@ import td.path.Vec2;
 import td.stat.BaseStats;
 import td.stat.EnemyStat;
 import td.stat.StatAccumulator;
-import td.stat.StatCurves;
 import td.stat.StatSheet;
 import td.stat.StatView;
 import td.util.ThreadConfined;
@@ -55,6 +54,7 @@ public final class DefinedEnemyMob implements EnemyMob {
     private final MobMoments moments = new MobMoments();
     private final MobHealth health;
     private final HitLanding landing;
+    private final MobRecovery recovery;
     private final StatSheet stats;
     private final BaseStats<EnemyStat> base;
     private final long id;
@@ -92,6 +92,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.activeEffects = this.effects.live();
         this.landing = new HitLanding(this.health, this.activeEffects, this.moments, this.stats, gameWorld.random(),
                 gameWorld.damageTally());
+        this.recovery = new MobRecovery(this.health, this.effects, this.moments, this.stats, this::kill);
         this.bodyScale = definition.archetype().radiusOn(gameWorld.getBoard().scale(), rank) * spawnParameters.sizeMultiplier();
         this.abilities = new MobAbilities(definition.abilities());
         this.motion = new PathMotion(gameWorld.level().pathAt(this.pathIndex), spawnParameters.localOffset(), gameWorld::getBoard);
@@ -205,7 +206,7 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     @Override
     public boolean regenerates() {
-        return this.restoredPerTick() > 0f;
+        return this.recovery.restoredPerTick() > 0f;
     }
 
     public EnemyDefinition definition() {
@@ -282,23 +283,11 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.motion.shove(pixels);
     }
 
-    /**
-     * Turns health back towards what it was {@code windowTicks} ago, if that was more: a heal, so worth what spirit
-     * makes it, and under Backlash what it would give back is dealt to it as magic instead.
-     */
+    /** Turns health back towards what it was {@code windowTicks} ago, as {@link MobRecovery#rewind} says. */
     void rewind(int windowTicks) {
-        int before = this.health.current();
-        int gain = this.health.rewindGain(windowTicks, this.restoreFactor());
-        if (gain <= 0 || this.isDead()) {
-            return;
+        if (!this.isDead()) {
+            this.recovery.rewind(windowTicks, this.observer);
         }
-        if (this.effects.backlashTakes(gain, this.observer)) {
-            return;
-        }
-        this.health.heal(gain);
-        this.moments.markPending(Moment.REWIND);
-        this.stats.invalidate();
-        this.observer.healthChanged("rewind", before, this.health.current());
     }
 
     /** Passed on by an ability spawn so the new mob stays on its parent's path. */
@@ -585,7 +574,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         // Read before tick(): an effect in its last tick must still slow this tick's movement.
         float speed = this.stats.value(EnemyStat.MOVE_SPEED);
         this.effects.tickFreezeMeter();
-        boolean healthChanged = this.regenerate();
+        boolean healthChanged = this.recovery.regenerate(this.observer);
         this.effects.tickTurnedHeals();
         if (healthChanged || !this.activeEffects.isEmpty()) {
             this.tickEffects(speed);
@@ -613,58 +602,11 @@ public final class DefinedEnemyMob implements EnemyMob {
     }
 
     /**
-     * A tick of regeneration, worth what spirit makes it. Under Backlash it lands as magic damage over time instead,
-     * credited to whoever cast the hex.
-     *
-     * @return whether health changed
-     */
-    private boolean regenerate() {
-        float perTick = this.stats.value(EnemyStat.REGENERATION);
-        if (perTick < 0f) {
-            return this.crumble(perTick);
-        }
-        int units = this.health.regenerationDue(this.restoredPerTick());
-        if (units <= 0) {
-            return false;
-        }
-        int healthBefore = this.health.current();
-        if (this.effects.backlashTakes(units, this.observer)) {
-            return this.health.current() != healthBefore;
-        }
-        this.health.heal(units);
-        boolean changed = this.health.current() != healthBefore;
-        if (changed) {
-            this.observer.healthChanged("regen", healthBefore, this.health.current());
-        }
-        return changed;
-    }
-
-    /**
-     * Regeneration below zero: health lost with no hit behind it, spirit or no spirit. A crumble that takes the last of
-     * it is a kill like any other.
-     */
-    private boolean crumble(float perTick) {
-        int before = this.health.current();
-        if (!this.health.crumble(perTick)) {
-            return false;
-        }
-        this.observer.healthChanged("crumble", before, this.health.current());
-        if (this.health.depleted()) {
-            this.kill();
-        }
-        return true;
-    }
-
-    /**
-     * The share of its full health coming back each second, whatever the source. Steady between the whole units it
-     * lands in, and {@code 0} whenever nothing comes back: at full health, while it crumbles, at no worth, or under
-     * Backlash, where regeneration lands as damage.
+     * The share of its full health coming back each second, whatever the source; {@code 0} once dead, and whenever
+     * {@link MobRecovery#healingPerSecond} says nothing comes back.
      */
     public float healingPerSecond() {
-        if (this.isDead() || this.activeEffects.has(EffectKind.BACKLASH)) {
-            return 0f;
-        }
-        return this.health.restoredShare(this.restoredPerTick());
+        return this.isDead() ? 0f : this.recovery.healingPerSecond();
     }
 
     /** How full a fading level or pool is, from 0 to 1; empty for any other kind, or when it isn't active. */
@@ -672,14 +614,9 @@ public final class DefinedEnemyMob implements EnemyMob {
         return this.activeEffects.fullness(kind);
     }
 
-    /** What a tick of regeneration restores: the stat, worth what spirit makes it. */
-    private float restoredPerTick() {
-        return this.stats.value(EnemyStat.REGENERATION) * this.restoreFactor();
-    }
-
     /** What spirit makes its recovery worth: regeneration restores this many times itself, a shield holds as much. */
     float restoreFactor() {
-        return StatCurves.restoreFactor(this.stats.value(EnemyStat.SPIRIT));
+        return this.recovery.restoreFactor();
     }
 
     private void countDownSpawnDelay(int gameTime) {

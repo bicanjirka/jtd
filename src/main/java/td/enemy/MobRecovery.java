@@ -1,0 +1,112 @@
+package td.enemy;
+
+import td.effect.EffectKind;
+import td.enemy.MobMoments.Moment;
+import td.stat.EnemyStat;
+import td.stat.StatCurves;
+import td.stat.StatSheet;
+import td.util.ThreadConfined;
+
+/**
+ * What one live mob gets back on its own: a tick of regeneration, worth what spirit makes it, or a crumble when the
+ * stat is below zero, and a rewind towards health it had before. Under Backlash what it would restore is dealt to it
+ * as magic instead, credited to whoever cast the hex.
+ */
+@ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
+final class MobRecovery {
+
+    private final MobHealth health;
+    private final MobEffects effects;
+    private final MobMoments moments;
+    private final StatSheet stats;
+    private final Runnable crumbledAway;
+
+    /** @param crumbledAway how the mob dies when a crumble takes the last of its health */
+    MobRecovery(MobHealth health, MobEffects effects, MobMoments moments, StatSheet stats, Runnable crumbledAway) {
+        this.health = health;
+        this.effects = effects;
+        this.moments = moments;
+        this.stats = stats;
+        this.crumbledAway = crumbledAway;
+    }
+
+    /** What spirit makes its recovery worth: regeneration restores this many times itself, a shield holds as much. */
+    float restoreFactor() {
+        return StatCurves.restoreFactor(this.stats.value(EnemyStat.SPIRIT));
+    }
+
+    /** What a tick of regeneration restores: the stat, worth what spirit makes it. */
+    float restoredPerTick() {
+        return this.stats.value(EnemyStat.REGENERATION) * this.restoreFactor();
+    }
+
+    /**
+     * A tick of regeneration. Under Backlash it lands as magic damage over time instead.
+     *
+     * @return whether health changed
+     */
+    boolean regenerate(MobObserver observer) {
+        float perTick = this.stats.value(EnemyStat.REGENERATION);
+        if (perTick < 0f) {
+            return this.crumble(perTick, observer);
+        }
+        int units = this.health.regenerationDue(this.restoredPerTick());
+        if (units <= 0) {
+            return false;
+        }
+        int healthBefore = this.health.current();
+        if (this.effects.backlashTakes(units, observer)) {
+            return this.health.current() != healthBefore;
+        }
+        this.health.heal(units);
+        boolean changed = this.health.current() != healthBefore;
+        if (changed) {
+            observer.healthChanged("regen", healthBefore, this.health.current());
+        }
+        return changed;
+    }
+
+    /**
+     * Regeneration below zero: health lost with no hit behind it, spirit or no spirit. A crumble that takes the last of
+     * it is a kill like any other.
+     */
+    private boolean crumble(float perTick, MobObserver observer) {
+        int before = this.health.current();
+        if (!this.health.crumble(perTick)) {
+            return false;
+        }
+        observer.healthChanged("crumble", before, this.health.current());
+        if (this.health.depleted()) {
+            this.crumbledAway.run();
+        }
+        return true;
+    }
+
+    /**
+     * Turns health back towards what it was {@code windowTicks} ago, if that was more: a heal, so worth what spirit
+     * makes it, and turned by Backlash like one.
+     */
+    void rewind(int windowTicks, MobObserver observer) {
+        int before = this.health.current();
+        int gain = this.health.rewindGain(windowTicks, this.restoreFactor());
+        if (gain <= 0 || this.effects.backlashTakes(gain, observer)) {
+            return;
+        }
+        this.health.heal(gain);
+        this.moments.markPending(Moment.REWIND);
+        this.stats.invalidate();
+        observer.healthChanged("rewind", before, this.health.current());
+    }
+
+    /**
+     * The share of its full health coming back each second. Steady between the whole units it lands in, and {@code 0}
+     * whenever nothing comes back: at full health, while it crumbles, at no worth, or under Backlash, where
+     * regeneration lands as damage.
+     */
+    float healingPerSecond() {
+        if (this.effects.live().has(EffectKind.BACKLASH)) {
+            return 0f;
+        }
+        return this.health.restoredShare(this.restoredPerTick());
+    }
+}
