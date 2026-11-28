@@ -94,6 +94,25 @@ class PulseTowerTest {
     }
 
     @Test
+    void aChargeIsDealtByTheOneShotThatSpendsItThoughTwoShotsFallInOneTick() {
+        PulseTower tower = TowerFixtures.buffed(this.pulseWith(), this.board, TowerModifiers.attackSpeed(1f));
+        FakeEnemyMob enemy = FakeEnemyMob.at(tower.getX(), tower.getY());
+        this.spawn(enemy);
+        tower.doTick(1);
+        int plain = tower.published().stats().damage();
+        tower.grantStatus(TowerStatus.nextShots(TowerTerm.HASTE, 1, TowerModifiers.damageTimes(3f)));
+        int charged = tower.published().stats().damage();
+
+        tower.doTick(2);
+
+        assertThat(enemy.hits()).containsExactly(perTick(plain), perTick(charged), perTick(plain));
+    }
+
+    private static Damage perTick(int damageASecond) {
+        return Damage.magic(Math.round(damageASecond / TickRate.TICKS_PER_SECOND));
+    }
+
+    @Test
     void anEnemyInsideBuildsAStackOfTollEachPaceUpToTheFieldsCap() {
         PulseTower tower = this.pulseWith();
         FakeEnemyMob enemy = FakeEnemyMob.at(tower.getX(), tower.getY());

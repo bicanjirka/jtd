@@ -40,6 +40,7 @@ import td.util.ThreadConfined;
 import td.util.TickRate;
 import td.world.GameWorld;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -184,23 +185,23 @@ public final class PulseTower extends AbstractTower {
         PulseSpec spec = this.spec(this.mechanics.all());
         List<EnemyMob> inside = spec.reach().matching(this.context.enemies());
         this.fight.visits.keySet().retainAll(inside);
-        int shots = inside.isEmpty() ? 0 : this.fight.clock.shotsDue();
+        int due = inside.isEmpty() ? 0 : this.fight.clock.shotsDue();
         int pace = Math.max(1, Math.round(this.published.stats().value(TowerStat.TOLL_PACE)));
+        List<TowerStats> shots = this.fight.shots;
+        shots.clear();
+        for (int shot = 0; shot < due; shot++) {
+            shots.add(this.beginShot());
+        }
         boolean full = false;
         for (EnemyMob enemy : inside) {
             int ticksInside = this.fight.visits.merge(enemy, 1, Integer::sum);
             enemy.holdStacks(EffectKind.TOLL, pace, spec.tollCap());
             this.holdInside(enemy, spec, ticksInside);
             full |= enemy.effectStacks(EffectKind.TOLL) >= PulseSpec.TOLL_CAP;
-            HitAdjustment adjustment = this.hitAdjustment(enemy, HitKind.FIELD, 0f, this.published.stats());
-            int perTick = Math.round(this.published.stats().damage() / TickRate.TICKS_PER_SECOND * adjustment.damageFactor());
-            for (int hit = 0; hit < shots && !enemy.isDead(); hit++) {
-                this.dealPeriodicDamage(enemy, Damage.magic(perTick));
-            }
+            this.fieldHits(enemy, shots);
         }
         this.fight.fullTollInside = full;
-        for (int hit = 0; hit < shots; hit++) {
-            this.beginShot();
+        for (int hit = 0; hit < due; hit++) {
             this.fight.clock.spend();
         }
         this.fight.clock.advance(this.published.stats().attackRate());
@@ -208,6 +209,22 @@ public final class PulseTower extends AbstractTower {
             this.knell(spec, inside, gameTime);
         }
         this.castShadow(spec.sundial(), inside);
+    }
+
+    /**
+     * This tick's shots on {@code enemy}, each with the stats it began with: a charge one shot spent is not the next
+     * shot's. Shots that began alike fold their hit bonuses once, before the first of them lands.
+     */
+    private void fieldHits(EnemyMob enemy, List<TowerStats> shots) {
+        HitAdjustment adjustment = HitAdjustment.none();
+        for (int hit = 0; hit < shots.size() && !enemy.isDead(); hit++) {
+            TowerStats shot = shots.get(hit);
+            if (hit == 0 || shot != shots.get(hit - 1)) {
+                adjustment = this.hitAdjustment(enemy, HitKind.FIELD, 0f, shot);
+            }
+            int perTick = Math.round(shot.damage() / TickRate.TICKS_PER_SECOND * adjustment.damageFactor());
+            this.dealDamage(enemy, Damage.magic(perTick), shot.attack().asPeriodic());
+        }
     }
 
     /**
@@ -372,6 +389,8 @@ public final class PulseTower extends AbstractTower {
         /** How many ticks each enemy inside has stood in the field this visit, in the order they came in. */
         private final Map<EnemyMob, Integer> visits = new LinkedHashMap<>();
         private final FireClock clock = new FireClock(0);
+        /** The stats each of this tick's shots began with; refilled every tick, so a tick allocates nothing for it. */
+        private final List<TowerStats> shots = new ArrayList<>();
         private final FireClock shadowClock = new FireClock(SHADOW_PERIOD_TICKS - 1);
         private int shadowLeft;
         private boolean fullTollInside;

@@ -147,22 +147,6 @@ every look change edits the painter.
   When `Palette` holds only interface tones, update `ui/CLAUDE.md` (the colour rule and the exhaustive-switch
   list) and `effect/CLAUDE.md` ("Adding a kind", step 4) in the commit that makes their lines false.
 
-### An attack can read the stats its shot already spent
-
-**Trigger:** the next change to the Obelisk's field. (Design review F15b.)
-
-`AbstractTower.beginShot()` spends the tower's next-shot charges (a `TowerStatus` granted with
-`grantStatus`, such as a primed round), republishes the live stats without them, and returns the
-`TowerStats` the attack should use. The Sniper's bullet, the Mortar's shell, the Burst's stone and the Aerie's missile
-carry those stats to where they land, and the Scorcher keeps its stream's; the Obelisk's field
-still reads the live stats (`damageCurrent()`, `stats()`), which is right only while no charge was
-spent. Only the Sniper and the Burst grant themselves charges today, so nothing is lost in play yet.
-
-- **Where:** the caller of `AbstractTower.beginShot` in `PulseTower`.
-- **Approach:** as the Sniper's `Bullet` and the Mortar's `Shell` do: what the field deals keeps the
-  `TowerStats` its shot began with, with a test first on the model of
-  `MortarTowerTest.aShellLandsWithTheStatsItWasFiredWithThoughTheChargeItSpentIsGone`.
-
 ### The round tables undercount a cheap build once a higher tier's bonus is open
 
 `TowerRounds` picks a round's best defence from builds the bench measured at their own top tier, so a build of tier
