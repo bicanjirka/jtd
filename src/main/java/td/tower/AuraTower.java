@@ -200,20 +200,11 @@ public final class AuraTower extends AbstractTower {
     private volatile Optional<GivenLight> given = Optional.empty();
     /** Prism's marks and arcs, as the Lit towers they were derived from give them; published whole. */
     private volatile PrismLight prismLight = new PrismLight(List.of(), List.of(), List.of());
-    /** The enemy the Spotlight holds; seen by the frame build, so published. */
-    private volatile Optional<EnemyMob> held = Optional.empty();
-    /** The hidden enemies the light revealed in the last moment, for the reveal ray; published whole. */
-    private volatile List<RevealedEnemy> reveals = List.of();
-    /** The enemies in the light at the last tick, for the frame build to light; published whole. */
-    private volatile List<EnemyMob> inLight = List.of();
+    private volatile AuraFight fight = AuraFight.ready();
     /** The tick the light last stirred: it was built, or the towers it lights or what its nodes make it do changed. */
     private volatile OptionalInt stirredAt = OptionalInt.empty();
-    /** What Prism carries toward each Lit tower at the last tick, for the frame build; published whole. */
-    private volatile List<PrismArc> arcs = List.of();
     private List<Tower> litBefore = List.of();
     private LightSpec specBefore = LightSpec.bare();
-    /** The enemies inside at the last tick: one entering gets Prism's stacks. Membership only. */
-    private Set<EnemyMob> lastInside = Collections.newSetFromMap(new IdentityHashMap<>());
 
     public AuraTower(GameWorld context, int x, int y) {
         super(TowerFactory.Type.AURA, new TowerBaseStats(DAMAGE_POINTS, RANGE, 0)
@@ -353,17 +344,17 @@ public final class AuraTower extends AbstractTower {
 
     /** The enemy the Spotlight holds now, if any. */
     public Optional<EnemyMob> heldEnemy() {
-        return this.held;
+        return this.fight.held;
     }
 
     /** The hidden enemies the light revealed as they entered, over the last {@link MomentMemory#TICKS}. */
     public List<RevealedEnemy> reveals() {
-        return this.reveals;
+        return this.fight.reveals;
     }
 
     /** The enemies in the light as of the last tick; the frame build lights each. */
     public List<EnemyMob> enemiesInLight() {
-        return this.inLight;
+        return this.fight.inLight;
     }
 
     /** The tick the light last stirred, which the frame build shows as the edge of the light for a moment. */
@@ -373,7 +364,7 @@ public final class AuraTower extends AbstractTower {
 
     /** What Prism's light carried toward each Lit tower that leaves a mark at the last tick; none without Prism. */
     public List<PrismArc> prismArcs() {
-        return this.arcs;
+        return this.fight.arcs;
     }
 
     /** What Prism would carry from {@code lit}, derived again only when the Lit towers changed. */
@@ -434,7 +425,7 @@ public final class AuraTower extends AbstractTower {
                 .matching(this.context.enemies());
         int revealTicks = Math.round(this.stats().value(TowerStat.REVEAL_TIME));
         List<RevealedEnemy> revealed = new ArrayList<>();
-        for (RevealedEnemy earlier : this.reveals) {
+        for (RevealedEnemy earlier : this.fight.reveals) {
             if (!MomentMemory.forgets(earlier.atTick(), gameTime) && !earlier.enemy().isDead()) {
                 revealed.add(earlier);
             }
@@ -443,7 +434,7 @@ public final class AuraTower extends AbstractTower {
         Set<EnemyMob> nowInside = Collections.newSetFromMap(new IdentityHashMap<>());
         for (EnemyMob enemy : inside) {
             nowInside.add(enemy);
-            boolean entered = !this.lastInside.contains(enemy);
+            boolean entered = !this.fight.lastInside.contains(enemy);
             if (spec.reveals()) {
                 if (entered && enemy.isHidden()) {
                     revealed.add(new RevealedEnemy(enemy, gameTime));
@@ -455,14 +446,14 @@ public final class AuraTower extends AbstractTower {
             }
             marks.forEach(mark -> this.carry(mark, enemy, entered));
         }
-        this.lastInside = nowInside;
-        this.inLight = this.touchesEnemies(spec) ? List.copyOf(inside) : List.of();
-        this.reveals = List.copyOf(revealed);
+        this.fight.lastInside = nowInside;
+        this.fight.inLight = this.touchesEnemies(spec) ? List.copyOf(inside) : List.of();
+        this.fight.reveals = List.copyOf(revealed);
         this.hold(spec.spotlight(), inside);
         if (spec.lesson() == LightSpec.Lesson.BREAKTHROUGH) {
             this.teachBreakthroughs(gameTime, lit);
         }
-        this.arcs = spec.prism() ? this.prismLightOf(lit).arcs() : List.of();
+        this.fight.arcs = spec.prism() ? this.prismLightOf(lit).arcs() : List.of();
         if (spec.xpFloor() > 0) {
             this.liftToFloor(spec.xpFloor(), lit);
         }
@@ -486,13 +477,13 @@ public final class AuraTower extends AbstractTower {
     /** The beam keeps its enemy while it lives and stays in the light, then picks again. */
     private void hold(Spotlight spotlight, List<EnemyMob> inside) {
         if (!spotlight.isActive()) {
-            this.held = Optional.empty();
+            this.fight.held = Optional.empty();
             return;
         }
-        Optional<EnemyMob> keep = this.held.filter(enemy -> !enemy.isDead() && inside.contains(enemy));
+        Optional<EnemyMob> keep = this.fight.held.filter(enemy -> !enemy.isDead() && inside.contains(enemy));
         Optional<EnemyMob> next = keep.or(() -> spotlight.selector(this.cellPixels()).selectFrom(inside));
         next.ifPresent(enemy -> this.applyEffect(enemy, sink -> Effect.priority(LINGER_TICKS, sink)));
-        this.held = next;
+        this.fight.held = next;
     }
 
     /**
@@ -547,11 +538,7 @@ public final class AuraTower extends AbstractTower {
     /** The beam lets go and the light's tags are dropped; what an enemy carries is its own. */
     @Override
     protected void endFight() {
-        this.held = Optional.empty();
-        this.reveals = List.of();
-        this.inLight = List.of();
-        this.arcs = List.of();
-        this.lastInside = Collections.newSetFromMap(new IdentityHashMap<>());
+        this.fight = AuraFight.ready();
     }
 
     @Override
@@ -590,5 +577,24 @@ public final class AuraTower extends AbstractTower {
     }
 
     private record PrismLight(List<Tower> lit, List<PrismMark> marks, List<PrismArc> arcs) {
+    }
+
+    /** What a fight changes, as {@link #ready()} builds it; a wave's end replaces it whole, through a volatile field. */
+    @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
+    private static final class AuraFight {
+        /** The enemy the Spotlight holds; seen by the frame build, so published. */
+        private volatile Optional<EnemyMob> held = Optional.empty();
+        /** The hidden enemies the light revealed in the last moment, for the reveal ray; published whole. */
+        private volatile List<RevealedEnemy> reveals = List.of();
+        /** The enemies in the light at the last tick, for the frame build to light; published whole. */
+        private volatile List<EnemyMob> inLight = List.of();
+        /** What Prism carries toward each Lit tower at the last tick, for the frame build; published whole. */
+        private volatile List<PrismArc> arcs = List.of();
+        /** The enemies inside at the last tick: one entering gets Prism's stacks. Membership only. */
+        private Set<EnemyMob> lastInside = Collections.newSetFromMap(new IdentityHashMap<>());
+
+        static AuraFight ready() {
+            return new AuraFight();
+        }
     }
 }
