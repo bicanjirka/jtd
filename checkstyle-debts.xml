@@ -31,6 +31,16 @@
     <suppress id="sealedSwitchDefault" files="[\\/]td[\\/]tower[\\/]AbstractTower\.java$"/>
     <suppress id="sealedSwitchDefault" files="[\\/]td[\\/]ui[\\/]InfoSheetDocument\.java$"/>
 
+    <!-- A default arm in a switch over an enum: a new constant compiles without being decided. -->
+    <suppress id="enumSwitchDefault" files="[\\/]td[\\/]tower[\\/]MortarTower\.java$"/>
+    <suppress id="enumSwitchDefault" files="[\\/]td[\\/]tower[\\/]SeekerTower\.java$"/>
+    <suppress id="enumSwitchDefault" files="[\\/]td[\\/]TowerDefense\.java$"/>
+    <suppress id="enumSwitchDefault" files="[\\/]td[\\/]ui[\\/]EnemyFrameBuilder\.java$"/>
+    <suppress id="enumSwitchDefault" files="[\\/]td[\\/]ui[\\/]GroundArt\.java$"/>
+    <suppress id="enumSwitchDefault" files="[\\/]td[\\/]ui[\\/]Java2DFrameRenderer\.java$"/>
+    <suppress id="enumSwitchDefault" files="[\\/]td[\\/]ui[\\/]TowerFoundations\.java$"/>
+    <suppress id="enumSwitchDefault" files="[\\/]td[\\/]ui[\\/]render[\\/]AsciiBoardRenderer\.java$"/>
+
     <!-- An interface of more than five methods. -->
     <suppress id="wideInterface" files="[\\/]td[\\/]enemy[\\/]AbilityContext\.java$"/>
     <suppress id="wideInterface" files="[\\/]td[\\/]enemy[\\/]EnemyMob\.java$"/>

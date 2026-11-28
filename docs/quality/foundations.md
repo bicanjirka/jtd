@@ -21,6 +21,10 @@ For one agent. Read [`README.md`](README.md) §6 (the contract) first; it applie
 - 3, `td.economy` (70 mutants): 4 survived before, 2 after. Left: `freeBuild()` always on, read only by the header's
   free-build tag (looks; what free build decides is tested through `canPay`, `doPay` and `refundOf`), and a status
   term's title (wording).
+- 4.1: the rule (`enumSwitchDefault`) matches a `default` in a switch whose every label is a bare name. Over
+  `src/main` it finds 10 arms in 8 files, all enum switches, and none of the 15 other `default` arms (text, number,
+  char, a qualified int constant, patterns): no false positive. It misses `case E.A` and `case null, default`, and
+  would take a bare int constant for an enum; none exists. The 8 files are in `checkstyle-debts.xml`.
 
 **Scope:** ten small packages, 89 files, 4,400 lines:
 
@@ -89,7 +93,7 @@ ADR 0031: code is shared by a part the owner holds, never by a base class. Two s
 - `td.zone.ZoneEffects`: two switches handle the few `EffectKind`s a zone feeds or holds and end in
   `default -> throw`. That is the quick guide's row "switch over part of a wide enum: split the enum into one
   type per role" (`DESIGN.md` §14): the zone's pools and slows are a small closed set of their own, or a query
-  the kind's rule answers. The check written for sealed types does not see enum switches; see phase 4.
+  the kind's rule answers. The check written for sealed types does not see enum switches; phase 4.1 adds one that does.
 - `td.zone.ZoneRoster.pulse`: a lambda parameter the body does not read is `_` (root `CLAUDE.md`). Search the
   ten packages for the same.
 - `td.damage.AttackProfile`: 198 lines, three boolean parameters. Facts (`critical`) are fine; a boolean that

@@ -168,6 +168,18 @@
             <message key="matchxpath.match"
                      value="No default in a switch over a sealed type: list the cases, or make it a method the variants answer."/>
         </module>
+        <!-- Every case label a bare name: an enum switch. Text, number, char and pattern labels are never bare names;
+             an int constant used bare would read as one, so qualify it. -->
+        <module name="MatchXpath">
+            <property name="id" value="enumSwitchDefault"/>
+            <property name="query"
+                      value="//LITERAL_SWITCH[./*[self::SWITCH_RULE or self::CASE_GROUP]/LITERAL_CASE]
+                             [not(./*[self::SWITCH_RULE or self::CASE_GROUP]/LITERAL_CASE
+                                  /*[not(self::COMMA or self::COLON)][not(self::EXPR[count(*) = 1]/IDENT)])]
+                             /*[self::SWITCH_RULE or self::CASE_GROUP]/LITERAL_DEFAULT"/>
+            <message key="matchxpath.match"
+                     value="No default in a switch over an enum: list the constants, or split the enum into one type per role (docs/DESIGN.md §6)."/>
+        </module>
         <module name="MatchXpath">
             <property name="id" value="wideInterface"/>
             <property name="query"
