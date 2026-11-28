@@ -35,7 +35,6 @@
     <suppress id="sealedSwitchDefault" files="[\\/]td[\\/]ui[\\/]InfoSheetDocument\.java$"/>
 
     <!-- An interface of more than five methods. -->
-    <suppress id="wideInterface" files="[\\/]td[\\/]effect[\\/]SourceShare\.java$"/>
     <suppress id="wideInterface" files="[\\/]td[\\/]enemy[\\/]AbilityContext\.java$"/>
     <suppress id="wideInterface" files="[\\/]td[\\/]enemy[\\/]EnemyMob\.java$"/>
     <suppress id="wideInterface" files="[\\/]td[\\/]enemy[\\/]EnemyTarget\.java$"/>

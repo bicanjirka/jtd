@@ -9,7 +9,8 @@ import td.damage.AttackOrigin;
  * @param stacks         the stacks it is worth
  * @param remainingTicks the ticks it has left
  */
-public record StackShare(AttackOrigin source, int stacks, int remainingTicks) implements SourceShare<StackShare> {
+public record StackShare(AttackOrigin source, int stacks, int remainingTicks)
+        implements SourceShare<StackShare>, TimedShare<StackShare> {
 
     @Override
     public StackShare withSource(AttackOrigin source) {

@@ -16,7 +16,7 @@ import java.util.Optional;
  * @param remainingTicks the ticks it has left; {@link Effect#LASTING_TICKS} until broken
  */
 public record ShieldShare(AttackOrigin source, float remaining, float max, Optional<DamageType> restrictedTo,
-                          int remainingTicks) implements SourceShare<ShieldShare> {
+                          int remainingTicks) implements SourceShare<ShieldShare>, TimedShare<ShieldShare> {
 
     /** A shield of {@code units} for {@code durationTicks}, from no source in particular, that takes every type. */
     static ShieldShare cast(float units, int durationTicks) {

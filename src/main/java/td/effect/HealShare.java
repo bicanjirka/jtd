@@ -9,7 +9,8 @@ import td.damage.AttackOrigin;
  * @param perTick        the regeneration it adds, in damage units a tick
  * @param remainingTicks the ticks it has left
  */
-public record HealShare(AttackOrigin source, int perTick, int remainingTicks) implements SourceShare<HealShare> {
+public record HealShare(AttackOrigin source, int perTick, int remainingTicks)
+        implements SourceShare<HealShare>, TimedShare<HealShare> {
 
     @Override
     public HealShare withSource(AttackOrigin source) {

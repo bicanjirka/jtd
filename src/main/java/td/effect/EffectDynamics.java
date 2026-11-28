@@ -9,7 +9,6 @@ import td.util.TickRate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.IntUnaryOperator;
 import java.util.stream.IntStream;
 
@@ -405,9 +404,9 @@ public sealed interface EffectDynamics {
             return new ShieldPool(SourceShares.retimed(this.shares, time));
         }
 
-        /** Every share with {@code fraction} of what it has left taken away. */
-        Optional<ShieldPool> weakened(float fraction) {
-            return left(SourceShares.standing(this.shares.stream()
+        /** Every share with {@code fraction} of what it has left taken away, without the shares then gone. */
+        ShieldPool weakened(float fraction) {
+            return new ShieldPool(SourceShares.standing(this.shares.stream()
                     .map(share -> share.withRemaining(share.remaining() * (1f - fraction))).toList()));
         }
 
@@ -427,21 +426,17 @@ public sealed interface EffectDynamics {
                 after.set(i, share.withRemaining(worth <= 0f ? 0f : share.remaining() - holds / worth));
                 rawLeft -= holds;
             }
-            return new ShieldHit(left(SourceShares.standing(after)), Math.round(raw - rawLeft));
-        }
-
-        private static Optional<ShieldPool> left(List<ShieldShare> standing) {
-            return standing.isEmpty() ? Optional.empty() : Optional.of(new ShieldPool(standing));
+            return new ShieldHit(new ShieldPool(SourceShares.standing(after)), Math.round(raw - rawLeft));
         }
     }
 
     /**
      * What a hit left of the shields, and how many units of it they held.
      *
-     * @param left     the shares still standing; empty once every one broke
+     * @param left     the shares still standing; none once every one broke
      * @param absorbed the units of the hit the shields held, before anything else reduced it
      */
-    record ShieldHit(Optional<ShieldPool> left, int absorbed) {
+    record ShieldHit(ShieldPool left, int absorbed) {
     }
 
     /** Damage for every cell walked: a bleed. */

@@ -35,7 +35,7 @@ final class SourceShares {
      * Every share's time through {@code time}, a share that lasts until something ends it keeping its own, without
      * the shares that are then gone.
      */
-    static <S extends SourceShare<S>> List<S> retimed(List<S> shares, IntUnaryOperator time) {
+    static <S extends TimedShare<S>> List<S> retimed(List<S> shares, IntUnaryOperator time) {
         List<S> retimed = new ArrayList<>(shares.size());
         for (S share : shares) {
             S next = share.remainingTicks() == Effect.LASTING_TICKS ? share
@@ -48,7 +48,7 @@ final class SourceShares {
     }
 
     /** The shares that are not gone: {@code shares} itself while none is. */
-    static <S extends SourceShare<S>> List<S> standing(List<S> shares) {
+    static <S extends TimedShare<S>> List<S> standing(List<S> shares) {
         int gone = 0;
         for (S share : shares) {
             if (share.isGone()) {
@@ -68,9 +68,9 @@ final class SourceShares {
     }
 
     /** The ticks until the last share runs out; {@link Effect#LASTING_TICKS} while one lasts until ended. */
-    static int lastEnd(List<? extends SourceShare<?>> shares) {
+    static int lastEnd(List<? extends TimedShare<?>> shares) {
         int most = 0;
-        for (SourceShare<?> share : shares) {
+        for (TimedShare<?> share : shares) {
             most = Math.max(most, share.remainingTicks());
         }
         return most;

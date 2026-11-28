@@ -163,11 +163,12 @@ public final class ActiveEffects {
         return hit.absorbed();
     }
 
-    private void putShield(Effect shield, Optional<EffectDynamics.ShieldPool> left) {
-        if (left.isPresent()) {
-            this.active.put(EffectKind.SHIELD, shield.withDynamics(left.get()));
-        } else {
+    /** Holds the shares of {@code shield} still standing; with none standing, the shield is gone. */
+    private void putShield(Effect shield, EffectDynamics.ShieldPool left) {
+        if (left.shares().isEmpty()) {
             this.active.remove(EffectKind.SHIELD);
+        } else {
+            this.active.put(EffectKind.SHIELD, shield.withDynamics(left));
         }
     }
 
@@ -479,9 +480,9 @@ public final class ActiveEffects {
                 case EffectDynamics.Flag _, EffectDynamics.Encasing _, EffectDynamics.Slow _,
                      EffectDynamics.GrowingSlow _ -> countDown(effect);
             };
-            if (next.isPresent()) {
-                entry.setValue(next.get());
-            } else {
+            // What runs out keeps its last state until it is removed below.
+            entry.setValue(next.orElse(effect));
+            if (next.isEmpty()) {
                 expired.add(kind);
             }
         }

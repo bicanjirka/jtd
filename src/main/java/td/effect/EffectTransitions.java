@@ -52,16 +52,20 @@ public final class EffectTransitions {
 
     /** How long ago {@code kind} was last gained, if no more than {@code ticks} ago. */
     public OptionalInt gainedWithin(EffectKind kind, int gameTime, int ticks) {
-        return within(this.gainedTick.get(kind), gameTime, ticks);
+        return within(this.gainedTick, kind, gameTime, ticks);
     }
 
     /** How long ago {@code kind} was last lost, if no more than {@code ticks} ago. */
     public OptionalInt lostWithin(EffectKind kind, int gameTime, int ticks) {
-        return within(this.lostTick.get(kind), gameTime, ticks);
+        return within(this.lostTick, kind, gameTime, ticks);
     }
 
     /** Builds an answer only inside the window: the frame build asks every kind of every enemy each frame. */
-    private static OptionalInt within(Integer tick, int gameTime, int ticks) {
-        return tick == null || gameTime - tick > ticks ? OptionalInt.empty() : OptionalInt.of(gameTime - tick);
+    private static OptionalInt within(Map<EffectKind, Integer> at, EffectKind kind, int gameTime, int ticks) {
+        if (!at.containsKey(kind)) {
+            return OptionalInt.empty();
+        }
+        int since = gameTime - at.get(kind);
+        return since > ticks ? OptionalInt.empty() : OptionalInt.of(since);
     }
 }
