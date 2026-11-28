@@ -96,8 +96,6 @@ public enum TowerStat implements StatKey, StatTerm {
     /** Agility points an aimed hit ignores. */
     ACCURACY(0f, 0f, Float.MAX_VALUE, StatUnit.POINTS, "Accuracy", "Accuracy", StatDirection.HIGHER, StatGroup.CRIT,
             Shows.OFF_DEFAULT, true),
-    EFFECT_DURATION(1f, 0f, Float.MAX_VALUE, StatUnit.PERCENT, "Effect time", "Effect duration",
-            StatDirection.HIGHER, StatGroup.EFFECTS, Shows.WHILE_IT_APPLIES, true),
     BUFF_DURATION(1f, 0f, Float.MAX_VALUE, StatUnit.PERCENT, "Buff time", "Buff duration", StatDirection.HIGHER,
             StatGroup.EFFECTS, Shows.OFF_DEFAULT, true),
     FREEZE_DURATION(0f, 0f, Float.MAX_VALUE, StatUnit.TICKS, "Freeze time", "Freeze duration", StatDirection.HIGHER,
@@ -258,7 +256,6 @@ public enum TowerStat implements StatKey, StatTerm {
             case MAGIC_PENETRATION_FLAT -> TermText.of("points of magic resist its hits ignore, after the share");
             case FLAT_PENETRATION -> TermText.of("the share of plating and insulation its hits ignore");
             case ACCURACY -> TermText.of("points of agility its aimed hits ignore");
-            case EFFECT_DURATION -> TermText.of("how long its effects on enemies last, as a share of the usual");
             case BUFF_DURATION -> TermText.of("how long its own timed buffs last, as a share of the usual");
             case FREEZE_DURATION -> TermText.format("how long a {} it causes lasts", EffectKind.FREEZE);
             case TOLL_PACE -> TermText.format("how long an enemy inside takes to build a stack of {}", EffectKind.TOLL);
@@ -284,8 +281,6 @@ public enum TowerStat implements StatKey, StatTerm {
         /** When its base or current value is off its default. */
         OFF_DEFAULT,
         /** Also at its default while the tower can crit. */
-        WHILE_IT_CRITS,
-        /** Also at its default on a tower that applies any effect. */
-        WHILE_IT_APPLIES
+        WHILE_IT_CRITS
     }
 }

@@ -52,7 +52,7 @@ A tower's info pane shows Range, then how it deals damage: a hit tower its Physi
 rate (/s) and DPS (/target: damage times fire rate times the average crit, before the target's defences), the Scorcher its
 Flame (/s) and Stream fuel (what one stream pours into an enemy), the Obelisk its damage a second, a placed tower its Wave DPS (what it really
 dealt this wave, over the span from its first damage to its last, once that span reaches a second); then every other stat off its default
-(Crit damage whenever it can crit, Effect duration whenever it applies an effect), and what a Beacon gives.
+(Crit damage whenever it can crit), and what a Beacon gives.
 A changed value has an arrow for which way it moved, and is red only when that is worse; hovering a row says what
 the stat does and what made it. An upgrade's hover shows each change and what the row it moves would become
 (`Fire rate +25% 1.3 → 1.6 /s`).

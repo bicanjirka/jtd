@@ -441,21 +441,6 @@ tower's own.
   look alike, so what is drawn is what pours; then measure it again with `TowerBench --towers cinder`, since a narrower
   cone reaches fewer enemies.
 
-### Effect duration has no source and reaches only some effects
-
-Nothing gives a tower the `EFFECT_DURATION` stat: no node, emission, status or dev grant raises or lowers it from its
-base of 100%, and `TowerModifiers.effectDuration` has no caller. Yet `AbstractTower.applyEffect` scales every effect
-by it, so the first thing to grant it would quietly lengthen far more than intended. It stretches every timed effect
-and every share (Crack, Singe, Expose, Vulnerable, a heal, a shield). It never reaches a pool, which lasts as long as
-its fuel, nor a shared count (Sunder, Scorch, Toll and the rest), whose 5 s hold and fade step are the same for every
-source. The info pane still shows the row on a tower that applies only those.
-
-- **Where:** `AbstractTower.applyEffect`, `TowerStat.EFFECT_DURATION`, `TowerModifiers.effectDuration`,
-  `td.tower.TowerStatRow`'s Effect duration row.
-- **Approach:** decide what the stat is for before anything grants it: which modes it lengthens (timed and shares
-  only, or a pool's fuel too, through `withFuelScaledBy`), and hide the row on a tower whose effects it never
-  reaches. If nothing should grant it, delete the stat and its row.
-
 ### No tower denies heals or shields along a whole lane
 
 No wave needs anti-sustain yet. On The Amber Hive (8 seeds) the strong player brings no anti-sustain node to the Brood

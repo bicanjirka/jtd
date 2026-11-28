@@ -104,11 +104,6 @@ public record TowerStats(ResolvedStats<TowerStat> values, float rangeReal, float
         return this.value(TowerStat.BOUNTY);
     }
 
-    /** The factor on how long the effects it puts on enemies last. */
-    public float effectLength() {
-        return this.value(TowerStat.EFFECT_DURATION);
-    }
-
     /** The factor on how long the tower's own timed buffs last. */
     public float timedBuffLength() {
         return this.value(TowerStat.BUFF_DURATION);

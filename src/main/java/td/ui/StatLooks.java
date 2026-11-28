@@ -90,7 +90,6 @@ final class StatLooks {
             case MAGIC_PENETRATION, MAGIC_PENETRATION_FLAT -> StatLook.toned(Glyph.PIERCE, Palette.DAMAGE_MAGIC);
             case FLAT_PENETRATION -> StatLook.plain(Glyph.PIERCE);
             case ACCURACY -> StatLook.plain(Glyph.CROSSHAIR_FILLED);
-            case EFFECT_DURATION -> StatLook.plain(Glyph.FILLED_DIAMOND);
             case BUFF_DURATION -> StatLook.toned(Glyph.FILLED_DIAMOND, Palette.TERM_FRAME_TOWER_BUFF);
             case FREEZE_DURATION -> StatLook.face(TermLooks.faceOf(EffectKind.FREEZE));
             case TOLL_PACE -> StatLook.face(TermLooks.faceOf(EffectKind.TOLL));

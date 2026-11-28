@@ -540,16 +540,7 @@ public abstract class AbstractTower implements Tower {
 
     /** As {@link #applyEffect(EnemyMob, Function)}, with the effect's damage dealt as {@code attack}. */
     protected void applyEffect(EnemyMob target, Function<DamageSink, Effect> effect, AttackProfile attack) {
-        Effect applied = effect.apply(d -> this.dealDamage(target, d, attack));
-        float length = this.stats.effectLength();
-        // A shared count holds and fades the same whoever adds to it, so a tower's length never reaches it.
-        boolean scaled = length != 1f && !applied.kind().isCount();
-        target.applyEffect(scaled ? applied.withDurationScaledBy(length) : applied, this.origin);
-    }
-
-    /** {@code ticks} as long as the effects this tower makes last, for what a tower leaves on the ground. */
-    protected int lengthened(int ticks) {
-        return Math.round(ticks * this.stats.effectLength());
+        target.applyEffect(effect.apply(d -> this.dealDamage(target, d, attack)), this.origin);
     }
 
     /**
@@ -967,12 +958,11 @@ public abstract class AbstractTower implements Tower {
      */
     private List<UpgradeBonus> previewed(List<UpgradeBonus> bonuses, UpgradeNode node) {
         Function<TowerStat, List<StatPart>> noParts = stat -> List.of();
-        boolean applies = !this.applies().isEmpty();
         TowerStats now = this.lasting(List.of());
         TowerStats with = this.upgradeTree().switchFor(node, this, this.context)
                 .map(change -> this.lastingAt(change.kept())).orElseGet(() -> this.lasting(List.of(node)));
-        List<TowerStatLine> before = this.statRows(now, noParts, applies);
-        List<TowerStatLine> after = this.statRows(with, noParts, applies);
+        List<TowerStatLine> before = this.statRows(now, noParts);
+        List<TowerStatLine> after = this.statRows(with, noParts);
         return bonuses.stream().map(bonus -> {
             if (bonus.given()) {
                 return bonus;
@@ -1358,13 +1348,8 @@ public abstract class AbstractTower implements Tower {
                                    Map<String, NodeWords> words) {
     }
 
-    /**
-     * The sheet's rows at {@code stats}: range, how it deals damage, its own rows, then every stat whose row shows.
-     *
-     * @param applies whether it puts any effect on enemies or towers
-     */
-    private List<TowerStatLine> statRows(TowerStats stats, Function<TowerStat, List<StatPart>> parts,
-                                         boolean applies) {
+    /** The sheet's rows at {@code stats}: range, how it deals damage, its own rows, then every stat whose row shows. */
+    private List<TowerStatLine> statRows(TowerStats stats, Function<TowerStat, List<StatPart>> parts) {
         List<TowerStatLine> rows = new ArrayList<>();
         rows.add(this.statRow(TowerStat.RANGE, stats, parts));
         if (!this.isPassive()) {
@@ -1372,7 +1357,7 @@ public abstract class AbstractTower implements Tower {
         }
         rows.addAll(this.ownStats(stats));
         for (TowerStat stat : TowerStat.values()) {
-            if (this.showsRow(stat, stats, applies)) {
+            if (this.showsRow(stat, stats)) {
                 rows.add(this.statRow(stat, stats, parts));
             }
         }
@@ -1441,7 +1426,7 @@ public abstract class AbstractTower implements Tower {
         return true;
     }
 
-    private boolean showsRow(TowerStat stat, TowerStats stats, boolean applies) {
+    private boolean showsRow(TowerStat stat, TowerStats stats) {
         if (!this.listsRow(stat)) {
             return false;
         }
@@ -1452,7 +1437,6 @@ public abstract class AbstractTower implements Tower {
             case IN_CORE_ROW -> false;
             case OFF_DEFAULT -> offDefault;
             case WHILE_IT_CRITS -> offDefault || stats.critChance() > 0f;
-            case WHILE_IT_APPLIES -> offDefault || applies;
         };
     }
 
@@ -1539,7 +1523,7 @@ public abstract class AbstractTower implements Tower {
         TowerStats now = this.stats;
         StatModifiers<TowerStat> jam = jamChanges(now);
         List<TowerStatLine> lines = new ArrayList<>(
-                this.statRows(now, stat -> this.partsOf(stat, jam), !cached.applies().isEmpty()));
+                this.statRows(now, stat -> this.partsOf(stat, jam)));
         this.waveDamage.pointsPerSecondIn(this.context.waves().started()).ifPresent(rate -> lines.add(
                 TowerStatLine.fixed(TowerStatRow.WAVE_DPS, TowerStat.DAMAGE, (float) rate)));
         int auras = (int) this.context.towers().all().stream()

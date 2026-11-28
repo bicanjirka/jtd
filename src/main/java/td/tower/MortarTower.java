@@ -606,15 +606,7 @@ public final class MortarTower extends AbstractTower {
     /** How long the ground a {@code kind} leaves lasts: a payload's lengthened by its Payload spec. */
     private int groundLifetime(ShellKind kind, ShellKind.Ground ground, MortarSpec spec) {
         return ground.lastsTheWave() ? Zone.UNTIL_WAVE_END
-                : this.lengthened(ground.lifetimeTicks() + (kind.isPayload() ? spec.payload().extraTicks() : 0));
-    }
-
-    /** {@code pulse} as an enemy gets it from this Mortar: its slow and freeze last as long as its effects do. */
-    private ZonePulse lengthenedPulse(ZonePulse pulse) {
-        ZonePulse.Slow slow = pulse.slow();
-        ZonePulse.Freeze freeze = pulse.freeze();
-        return pulse.withSlow(new ZonePulse.Slow(slow.strength(), this.lengthened(slow.holdTicks())))
-                .withFreeze(new ZonePulse.Freeze(freeze.pulses(), this.lengthened(freeze.ticks())));
+                : ground.lifetimeTicks() + (kind.isPayload() ? spec.payload().extraTicks() : 0);
     }
 
     private void keepNewestFlares(Zone flare) {
@@ -760,11 +752,11 @@ public final class MortarTower extends AbstractTower {
                 this.shellStats(shell).speed() * TICKS_PER_SECOND / cell,
                 new ShellProfile.Blast(radii.core() / cell, radii.edge() / cell, radii.edgeShare(), List.copyOf(applies)));
         ShellProfile carrying = held.carried().flatMap(payload -> payload.ground().map(ground -> profile.withCarry(
-                new ShellProfile.Carry(payload, ground.kind(), this.lengthenedPulse(carriedShare(ground, spec))))))
+                new ShellProfile.Carry(payload, ground.kind(), carriedShare(ground, spec)))))
                 .orElse(profile);
         return kind.ground().map(ground -> carrying.withGround(new ShellProfile.Ground(ground.kind(),
                         this.groundRadius(kind, ground, radii, spec) / cell, this.groundLifetime(kind, ground, spec),
-                        this.lengthenedPulse(ground.pulse()))))
+                        ground.pulse())))
                 .orElse(carrying);
     }
 

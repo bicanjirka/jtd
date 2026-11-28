@@ -67,10 +67,6 @@ public final class TowerModifiers {
         return flat(TowerStat.BOUNTY, fraction);
     }
 
-    public static StatModifiers<TowerStat> effectDuration(float fraction) {
-        return flat(TowerStat.EFFECT_DURATION, fraction);
-    }
-
     public static StatModifiers<TowerStat> buffDuration(float fraction) {
         return flat(TowerStat.BUFF_DURATION, fraction);
     }
