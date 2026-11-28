@@ -50,7 +50,7 @@
   adding a query method (like `EffectTemplate.kind()`) over another switch on
   `AbilityAction`/`EffectTarget`.
 - A mob is built by one constructor and its birth fields are `final`. `DefinedEnemyMob` composes
-  its parts (`PathMotion`, `BodyPose`, `MobMoments`, `MobHealth`, `ActiveEffects`); don't reintroduce a base class.
+  its parts (`PathMotion`, `BodyPose`, `MobMoments`, `MobHealth`, `MobEffects`); don't reintroduce a base class.
 
 ## Traits and abilities
 
@@ -71,7 +71,7 @@
   `withTraits`/`withAbilities`, never by wrapping each in `anonymous(...)`.
 - Every enemy has a `FreezeMeter`, draining at its rank's `Rank.freezeDrain()`; there is no opt-in.
 - What a mob makes of an effect that arrives (kept out, struck under `BACKLASH`, or timed) is `EffectAdmission`'s
-  verdict, which `DefinedEnemyMob.applyEffect` applies; a new immunity or scaling is a rule there.
+  verdict, which the mob's `MobEffects.apply` applies; a new immunity or scaling is a rule there.
 - Regeneration is restored on the mob's own tick, worth `StatCurves.restoreFactor(spirit)` times the stat, with the
   part of a unit carried (`MobHealth.regenerationDue`). Under `BACKLASH` the same units are dealt to it as magic
   through the hex's sink instead, tick by tick. A heal only adds to the stat.

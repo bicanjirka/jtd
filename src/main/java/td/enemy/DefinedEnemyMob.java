@@ -8,10 +8,8 @@ import td.damage.Delivery;
 import td.effect.ActiveEffects;
 import td.effect.Effect;
 import td.effect.EffectKind;
-import td.effect.FreezeMeter;
 import td.effect.IceKind;
 import td.effect.ShieldGauge;
-import td.effect.TurnedHeals;
 import td.enemy.MobMoments.Moment;
 import td.path.Vec2;
 import td.stat.BaseStats;
@@ -44,20 +42,19 @@ public final class DefinedEnemyMob implements EnemyMob {
     private final GameWorld gameWorld;
     private final EnemyDefinition definition;
     private final List<Trait> traits;
-    private final EffectAdmission admission;
     private final boolean readsAllies;
     private final Rank rank;
     private final int price;
     private final int pathIndex;
     private final float bodyScale;
     private final List<AbilityState> abilityStates;
-    private final ActiveEffects activeEffects = new ActiveEffects();
-    private final TurnedHeals turnedHeals = new TurnedHeals();
+    private final MobEffects effects;
+    // The effects' own live set, read on every query and by the sheet.
+    private final ActiveEffects activeEffects;
     private final PathMotion motion;
     private final BodyPose pose;
     private final MobMoments moments = new MobMoments();
     private final MobHealth health;
-    private final FreezeMeter freezeMeter;
     private final StatSheet stats;
     private final BaseStats<EnemyStat> base;
     private final long id;
@@ -73,7 +70,6 @@ public final class DefinedEnemyMob implements EnemyMob {
     private int ticksSinceLastHit;
     private int dodges;
     private int alliesNearby;
-    private IceKind lastIce = IceKind.FROST;
     private MobObserver observer = MobObserver.off();
 
     public DefinedEnemyMob(EnemyDefinition definition, GameWorld gameWorld, SpawnParameters spawnParameters, Rank rank) {
@@ -81,10 +77,8 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.id = gameWorld.enemies().recordBirth();
         this.definition = definition;
         this.traits = definition.traitsFor(gameWorld.damageTally().mix());
-        this.admission = new EffectAdmission(this.traits);
         this.readsAllies = this.traits.stream().anyMatch(Trait::readsAllies);
         this.rank = rank;
-        this.freezeMeter = new FreezeMeter(rank.freezeDrain());
         this.price = Math.round(spawnParameters.price() * gameWorld.playtestRules().bountyScale());
         // Divided after the spawn shape's multiplier, which the wave already applied to the health.
         int healthPoints = Math.round(spawnParameters.health() / definition.healthDivisor()
@@ -94,6 +88,8 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.base = definition.baseStats()
                 .with(EnemyStat.MOVE_SPEED, definition.baseSpeed() * spawnParameters.speedMultiplier());
         this.stats = new StatSheet(this.base, this::contributeStats);
+        this.effects = new MobEffects(this.traits, rank, this.stats);
+        this.activeEffects = this.effects.live();
         this.bodyScale = definition.archetype().radiusOn(gameWorld.getBoard().scale(), rank) * spawnParameters.sizeMultiplier();
         this.abilityStates = definition.abilities().stream().map(a -> AbilityState.forTrigger(a.trigger())).toList();
         this.motion = new PathMotion(gameWorld.level().pathAt(this.pathIndex), spawnParameters.localOffset(), gameWorld::getBoard);
@@ -284,22 +280,6 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.motion.shove(pixels);
     }
 
-    /** @return whether a Backlash on it took {@code units} it would have restored, dealt to it as magic instead */
-    private boolean backlashTakes(int units) {
-        if (!this.activeEffects.has(EffectKind.BACKLASH)) {
-            return false;
-        }
-        this.activeEffects.find(EffectKind.BACKLASH).ifPresent(backlash -> this.dealBacklash(backlash, units));
-        return true;
-    }
-
-    /** {@code units} of magic dealt to it through {@code backlash}'s sink, which credits whoever cast the hex. */
-    private void dealBacklash(Effect backlash, int units) {
-        this.observer.dealing(EffectKind.BACKLASH);
-        backlash.sink().apply(Damage.magic(units));
-        this.observer.dealt();
-    }
-
     /**
      * Turns health back towards what it was {@code windowTicks} ago, if that was more: a heal, so worth what spirit
      * makes it, and under Backlash what it would give back is dealt to it as magic instead.
@@ -310,7 +290,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         if (gain <= 0 || this.isDead()) {
             return;
         }
-        if (this.backlashTakes(gain)) {
+        if (this.effects.backlashTakes(gain, this.observer)) {
             return;
         }
         this.health.heal(gain);
@@ -365,7 +345,7 @@ public final class DefinedEnemyMob implements EnemyMob {
     List<EffectKind> effectKindsByGain() {
         Set<EffectKind> kinds = EnumSet.noneOf(EffectKind.class);
         kinds.addAll(this.activeEffects.activeKinds());
-        if (this.freezeMeter.isRunning()) {
+        if (this.effects.freezeRunning()) {
             kinds.add(EffectKind.FREEZE);
         }
         return this.moments.inGainedOrder(kinds);
@@ -391,76 +371,17 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     @Override
     public void applyEffect(Effect effect, AttackOrigin from) {
-        this.observer.effectRequested(effect, from);
-        switch (this.admission.verdict(effect, this.activeEffects.has(EffectKind.BACKLASH))) {
-            case STRUCK_SHIELD -> this.strikeInsteadOfShielding(effect);
-            case STRUCK_HEAL -> this.activeEffects.find(EffectKind.BACKLASH).ifPresent(backlash ->
-                    this.strikeInsteadOfHealing(EffectAdmission.keyed(effect, from), backlash));
-            case NOTHING -> {
-            }
-            case IMMUNE -> this.observer.effectBlocked(effect.kind(), "immune");
-            case TIMED -> this.applyTimed(EffectAdmission.keyed(effect, from), from);
-        }
-    }
-
-    /** Puts the effect on at the length this mob gives it; Backlash landing turns a heal already on. */
-    private void applyTimed(Effect incoming, AttackOrigin from) {
-        this.applyRetimed(incoming);
-        if (incoming.kind() == EffectKind.BACKLASH) {
-            this.activeEffects.find(EffectKind.BACKLASH).ifPresent(landed ->
-                    this.activeEffects.find(EffectKind.HEAL).ifPresent(heal -> {
-                        this.activeEffects.consume(EffectKind.HEAL);
-                        this.stats.invalidate();
-                        this.strikeInsteadOfHealing(heal, landed);
-                        this.observer.effectsNow(this.activeEffects, from);
-                    }));
-        }
-    }
-
-    /** Strikes it through {@code backlash} for what {@code heal} adds to the heals turned before; the heal never goes on. */
-    private void strikeInsteadOfHealing(Effect heal, Effect backlash) {
-        int units = EffectAdmission.healStrike(this.turnedHeals.turn(heal), this.restoreFactor());
-        this.observer.effectTurned(EffectKind.HEAL, units);
-        if (units > 0) {
-            this.dealBacklash(backlash, units);
-        }
-    }
-
-    /** Strikes it through its Backlash for {@code shield}'s pool; the shield never goes on. */
-    private void strikeInsteadOfShielding(Effect shield) {
-        this.observer.effectTurned(EffectKind.SHIELD, shield.shieldRemaining());
-        this.activeEffects.find(EffectKind.BACKLASH).ifPresent(backlash ->
-                backlash.sink().apply(Damage.magic(EffectAdmission.shieldStrike(shield))));
-    }
-
-    private void applyRetimed(Effect effect) {
-        float factor = this.admission.factor(effect.kind(), this.stats, this.freezeMeter);
-        if (!EffectAdmission.lands(effect, factor)) {
-            this.observer.effectBlocked(effect.kind(), "would last under a tick");
-            return;
-        }
-        Effect scaled = EffectAdmission.retimed(effect, factor);
-        if (EffectAdmission.reportsRetiming(effect, factor)) {
-            this.observer.effectRetimed(effect.kind(), factor, scaled.remainingTicks());
-        }
-        this.activeEffects.apply(scaled);
-        if (effect.kind() == EffectKind.FREEZE) {
-            this.lastIce = this.activeEffects.find(EffectKind.FREEZE).map(Effect::ice).orElse(this.lastIce);
-        }
-        this.stats.invalidate();
-        this.observer.effectApplied(this.activeEffects, effect.kind());
+        this.effects.apply(effect, from, this.observer);
     }
 
     /** The share of its authored time the next freeze would last, while the time already spent frozen tells. */
     OptionalDouble nextFreezeShare() {
-        return this.freezeMeter.isRunning() ? OptionalDouble.of(this.freezeMeter.nextShare()) : OptionalDouble.empty();
+        return this.effects.nextFreezeShare();
     }
 
     /** Ends every effect at once, a lasting mark included. */
     public void clearEffects() {
-        this.activeEffects.activeKinds().forEach(this.activeEffects::consume);
-        this.stats.invalidate();
-        this.observer.effectsNow(this.activeEffects, this.gameWorld.enemyObservation().causeOr("cleared"));
+        this.effects.clear(this.gameWorld.enemyObservation().causeOr("cleared"), this.observer);
     }
 
     /** Back to full health at once. Nothing is credited, and a dead mob stays dead. */
@@ -478,19 +399,12 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     @Override
     public void dispelRestoratives() {
-        this.activeEffects.consume(EffectKind.SHIELD);
-        this.activeEffects.consume(EffectKind.HEAL);
-        this.stats.invalidate();
-        this.observer.effectsNow(this.activeEffects, "dispelled");
+        this.effects.dispelRestoratives(this.observer);
     }
 
     @Override
     public void holdStacks(EffectKind kind, int ticksPerStack, int cap) {
-        if (!this.admission.keepsOut(kind)) {
-            // A holder's fade step is a length like any other: tenacity sets it on each tick it holds, never later.
-            float tenacity = EffectAdmission.tenacityFactor(kind, this.stats);
-            this.activeEffects.hold(kind, ticksPerStack, cap, Math.round(Effect.FADE_STEP_TICKS * tenacity));
-        }
+        this.effects.holdStacks(kind, ticksPerStack, cap);
     }
 
     @Override
@@ -499,9 +413,7 @@ public final class DefinedEnemyMob implements EnemyMob {
     }
 
     public void breakShield(float fraction) {
-        this.activeEffects.weakenShield(fraction);
-        this.stats.invalidate();
-        this.observer.effectsNow(this.activeEffects, "shield-broken");
+        this.effects.breakShield(fraction, this.observer);
     }
 
     public boolean hasEffect(EffectKind kind) {
@@ -558,7 +470,7 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     /** What its freeze is made of, or the last one's once it thawed. */
     public IceKind lastIce() {
-        return this.lastIce;
+        return this.effects.lastIce();
     }
 
     /** Spawned, on the board and alive. */
@@ -699,9 +611,9 @@ public final class DefinedEnemyMob implements EnemyMob {
         }
         // Read before tick(): an effect in its last tick must still slow this tick's movement.
         float speed = this.stats.value(EnemyStat.MOVE_SPEED);
-        this.freezeMeter.tick(this.activeEffects.has(EffectKind.FREEZE), !this.activeEffects.isStopped());
+        this.effects.tickFreezeMeter();
         boolean healthChanged = this.regenerate();
-        this.turnedHeals.tick();
+        this.effects.tickTurnedHeals();
         if (healthChanged || !this.activeEffects.isEmpty()) {
             this.tickEffects(speed);
         }
@@ -743,7 +655,7 @@ public final class DefinedEnemyMob implements EnemyMob {
             return false;
         }
         int healthBefore = this.health.current();
-        if (this.backlashTakes(units)) {
+        if (this.effects.backlashTakes(units, this.observer)) {
             return this.health.current() != healthBefore;
         }
         this.health.heal(units);

@@ -1,0 +1,182 @@
+package td.enemy;
+
+import td.damage.AttackOrigin;
+import td.damage.Damage;
+import td.effect.ActiveEffects;
+import td.effect.Effect;
+import td.effect.EffectKind;
+import td.effect.FreezeMeter;
+import td.effect.IceKind;
+import td.effect.TurnedHeals;
+import td.stat.EnemyStat;
+import td.stat.StatCurves;
+import td.stat.StatSheet;
+import td.util.ThreadConfined;
+
+import java.util.List;
+import java.util.OptionalDouble;
+
+/**
+ * One mob's effects and how they change: what arrives is applied as {@link EffectAdmission} rules (kept out, struck
+ * under Backlash, or timed), what strips or holds them, and the meters that answer for them (the freeze meter, the heals
+ * Backlash already turned, the last ice). Every change marks the mob's stats stale and goes to the observer it is
+ * handed, which reports only while on.
+ */
+@ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
+final class MobEffects {
+
+    private final ActiveEffects live = new ActiveEffects();
+    private final TurnedHeals turnedHeals = new TurnedHeals();
+    private final EffectAdmission admission;
+    private final FreezeMeter freezeMeter;
+    private final StatSheet stats;
+
+    private IceKind lastIce = IceKind.FROST;
+
+    /** @param stats the mob's sheet, which reads these effects and is marked stale by each change */
+    MobEffects(List<Trait> traits, Rank rank, StatSheet stats) {
+        this.admission = new EffectAdmission(traits);
+        this.freezeMeter = new FreezeMeter(rank.freezeDrain());
+        this.stats = stats;
+    }
+
+    /** The effects on it now: the set the mob, its sheet and its inspection read. */
+    ActiveEffects live() {
+        return this.live;
+    }
+
+    /** Applies what {@link EffectAdmission} makes of the effect; a heal it had when Backlash lands strikes at once. */
+    void apply(Effect effect, AttackOrigin from, MobObserver observer) {
+        observer.effectRequested(effect, from);
+        switch (this.admission.verdict(effect, this.live.has(EffectKind.BACKLASH))) {
+            case STRUCK_SHIELD -> this.strikeInsteadOfShielding(effect, observer);
+            case STRUCK_HEAL -> this.live.find(EffectKind.BACKLASH).ifPresent(backlash ->
+                    this.strikeInsteadOfHealing(EffectAdmission.keyed(effect, from), backlash, observer));
+            case NOTHING -> {
+            }
+            case IMMUNE -> observer.effectBlocked(effect.kind(), "immune");
+            case TIMED -> this.applyTimed(EffectAdmission.keyed(effect, from), from, observer);
+        }
+    }
+
+    /** Puts the effect on at the length this mob gives it; Backlash landing turns a heal already on. */
+    private void applyTimed(Effect incoming, AttackOrigin from, MobObserver observer) {
+        this.applyRetimed(incoming, observer);
+        if (incoming.kind() == EffectKind.BACKLASH) {
+            this.live.find(EffectKind.BACKLASH).ifPresent(landed ->
+                    this.live.find(EffectKind.HEAL).ifPresent(heal -> {
+                        this.live.consume(EffectKind.HEAL);
+                        this.stats.invalidate();
+                        this.strikeInsteadOfHealing(heal, landed, observer);
+                        observer.effectsNow(this.live, from);
+                    }));
+        }
+    }
+
+    private void applyRetimed(Effect effect, MobObserver observer) {
+        float factor = this.admission.factor(effect.kind(), this.stats, this.freezeMeter);
+        if (!EffectAdmission.lands(effect, factor)) {
+            observer.effectBlocked(effect.kind(), "would last under a tick");
+            return;
+        }
+        Effect scaled = EffectAdmission.retimed(effect, factor);
+        if (EffectAdmission.reportsRetiming(effect, factor)) {
+            observer.effectRetimed(effect.kind(), factor, scaled.remainingTicks());
+        }
+        this.live.apply(scaled);
+        if (effect.kind() == EffectKind.FREEZE) {
+            this.lastIce = this.live.find(EffectKind.FREEZE).map(Effect::ice).orElse(this.lastIce);
+        }
+        this.stats.invalidate();
+        observer.effectApplied(this.live, effect.kind());
+    }
+
+    /** Strikes it through {@code backlash} for what {@code heal} adds to the heals turned before; the heal never goes on. */
+    private void strikeInsteadOfHealing(Effect heal, Effect backlash, MobObserver observer) {
+        float worth = StatCurves.restoreFactor(this.stats.value(EnemyStat.SPIRIT));
+        int units = EffectAdmission.healStrike(this.turnedHeals.turn(heal), worth);
+        observer.effectTurned(EffectKind.HEAL, units);
+        if (units > 0) {
+            dealBacklash(backlash, units, observer);
+        }
+    }
+
+    /** Strikes it through its Backlash for {@code shield}'s pool; the shield never goes on. */
+    private void strikeInsteadOfShielding(Effect shield, MobObserver observer) {
+        observer.effectTurned(EffectKind.SHIELD, shield.shieldRemaining());
+        this.live.find(EffectKind.BACKLASH).ifPresent(backlash ->
+                backlash.sink().apply(Damage.magic(EffectAdmission.shieldStrike(shield))));
+    }
+
+    /** @return whether a Backlash on it took {@code units} it would have restored, dealt to it as magic instead */
+    boolean backlashTakes(int units, MobObserver observer) {
+        if (!this.live.has(EffectKind.BACKLASH)) {
+            return false;
+        }
+        this.live.find(EffectKind.BACKLASH).ifPresent(backlash -> dealBacklash(backlash, units, observer));
+        return true;
+    }
+
+    /** {@code units} of magic dealt to it through {@code backlash}'s sink, which credits whoever cast the hex. */
+    private static void dealBacklash(Effect backlash, int units, MobObserver observer) {
+        observer.dealing(EffectKind.BACKLASH);
+        backlash.sink().apply(Damage.magic(units));
+        observer.dealt();
+    }
+
+    /** Ends every effect at once, a lasting mark included. */
+    void clear(String cause, MobObserver observer) {
+        this.live.activeKinds().forEach(this.live::consume);
+        this.stats.invalidate();
+        observer.effectsNow(this.live, cause);
+    }
+
+    /** Removes the shield and the heal it has, if any. */
+    void dispelRestoratives(MobObserver observer) {
+        this.live.consume(EffectKind.SHIELD);
+        this.live.consume(EffectKind.HEAL);
+        this.stats.invalidate();
+        observer.effectsNow(this.live, "dispelled");
+    }
+
+    /** Takes {@code fraction} of the shield it has now. */
+    void breakShield(float fraction, MobObserver observer) {
+        this.live.weakenShield(fraction);
+        this.stats.invalidate();
+        observer.effectsNow(this.live, "shield-broken");
+    }
+
+    /** Holds its stack debuff {@code kind} through its next tick, unless its traits keep the kind out. */
+    void holdStacks(EffectKind kind, int ticksPerStack, int cap) {
+        if (!this.admission.keepsOut(kind)) {
+            // A holder's fade step is a length like any other: tenacity sets it on each tick it holds, never later.
+            float tenacity = EffectAdmission.tenacityFactor(kind, this.stats);
+            this.live.hold(kind, ticksPerStack, cap, Math.round(Effect.FADE_STEP_TICKS * tenacity));
+        }
+    }
+
+    /** A live tick of the freeze meter: it fills while frozen and drains while the mob moves. */
+    void tickFreezeMeter() {
+        this.freezeMeter.tick(this.live.has(EffectKind.FREEZE), !this.live.isStopped());
+    }
+
+    /** A live tick of every heal Backlash turned, so a renewal strikes only what it adds. */
+    void tickTurnedHeals() {
+        this.turnedHeals.tick();
+    }
+
+    /** Whether the freeze meter still counts time spent frozen. */
+    boolean freezeRunning() {
+        return this.freezeMeter.isRunning();
+    }
+
+    /** The share of its authored time the next freeze would last, while the time already spent frozen tells. */
+    OptionalDouble nextFreezeShare() {
+        return this.freezeMeter.isRunning() ? OptionalDouble.of(this.freezeMeter.nextShare()) : OptionalDouble.empty();
+    }
+
+    /** What its freeze is made of, or the last one's once it thawed. */
+    IceKind lastIce() {
+        return this.lastIce;
+    }
+}
