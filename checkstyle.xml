@@ -191,7 +191,7 @@
         <!-- The widest interface may shrink, never grow. Lower the number with every method that leaves. -->
         <module name="MatchXpath">
             <property name="query"
-                      value="//INTERFACE_DEF[./IDENT[@text='Tower']][count(./OBJBLOCK/METHOD_DEF) > 26]"/>
+                      value="//INTERFACE_DEF[./IDENT[@text='Tower']][count(./OBJBLOCK/METHOD_DEF) > 18]"/>
             <message key="matchxpath.match"
                      value="This interface is at its limit: put the method on a narrower type its consumer takes (TODO.md)."/>
         </module>

@@ -2,16 +2,14 @@ package td.tower;
 
 import td.enemy.EnemyWalk;
 import td.stat.StatModifiers;
-import td.tower.ability.AbilityState;
 
 import java.util.List;
-import java.util.OptionalInt;
 
 /**
  * One tower on the board: everything a tower answers, for what holds whole towers. What uses one part of it takes
  * that part's interface. Concrete types are reached only through {@link TowerVisitor}.
  */
-public interface Tower extends TowerPosition, TowerIdentity, TowerReach, UpgradeHolder, UpgradeOffers, UpgradeBuyer, TowerRefunds {
+public interface Tower extends TowerPosition, TowerIdentity, TowerReach, UpgradeHolder, UpgradeOffers, UpgradeBuyer, TowerRefunds, SheetSource, TowerAppearance {
     void doTick(int gameTime);
 
     /**
@@ -30,14 +28,6 @@ public interface Tower extends TowerPosition, TowerIdentity, TowerReach, Upgrade
      * @return whether this tower republished its stats
      */
     boolean beginTick(int gameTime);
-
-    /** Whether an enemy's disruption weakens this tower right now. */
-    boolean isDisrupted();
-
-    <R> R accept(TowerVisitor<R> visitor);
-
-    /** What the info panel shows: stats as authored and now, behaviours, kills, damage and upgrades. */
-    TowerInspection inspect();
 
     /**
      * What this tower gives {@code other}, or {@link StatModifiers#none()}. Buffs are computed from
@@ -67,15 +57,6 @@ public interface Tower extends TowerPosition, TowerIdentity, TowerReach, Upgrade
 
     /** Total damage that actually landed. */
     long getDamageDealt();
-
-    /** The last rise of its highest open tier, stamped at the start of the tower's turn. */
-    TierRise tierRise();
-
-    /**
-     * Ticks since the tower's first turn after it was placed, if that was no more than {@code window} ticks before
-     * {@code gameTime}. Empty for a tower a save brought back: it was not placed now.
-     */
-    OptionalInt ticksSincePlaced(int gameTime, int window);
 
     /** Adds a finished walk's bounty to this tower's XP. */
     void earnXp(int bounty);
@@ -115,22 +96,4 @@ public interface Tower extends TowerPosition, TowerIdentity, TowerReach, Upgrade
      * is fixed when it is built, so a rebuilt tower is built at the saved price and the record's is not read here.
      */
     void restore(TowerRecord record);
-
-    /**
-     * Every buff and debuff this tower carries now, buffs first, and how far each counting node it owns is toward its
-     * next go, worked out together. Game loop only.
-     */
-    default FightReadout liveReadout() {
-        return FightReadout.none();
-    }
-
-    /** Every effect this tower puts on enemies or gives towers, with what applies it. Game loop only. */
-    default List<AppliedEffect> applies() {
-        return List.of();
-    }
-
-    /** Every ability it owns, in the order they were bought, each with its bar. Game loop only. */
-    default List<AbilityState> abilities() {
-        return List.of();
-    }
 }
