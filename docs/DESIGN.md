@@ -145,7 +145,7 @@ Coupling has rungs, from worst to best. Climb whenever a change touches a connec
 | **Content** (worst) | Reaching into another unit's internals | Never expose an internal array or live collection; offer queries or a fresh copy |
 | **Common** | Shared mutable state | No static mutable fields; shared state lives in one owner that publishes snapshots |
 | **Control** | A flag or mode argument that tells the callee which branch to take; a code returned that tells the caller what to do next | Split the callee into one method or type per mode; one behaviour per component |
-| **Stamp** | A whole structure passed where a part would do | Take the narrowest type (`EnemyRegistry`, `EnemyTarget`, `HitReceiver`); `GameWorld` only when most of it is used |
+| **Stamp** | A whole structure passed where a part would do | Take the narrowest type (`EnemyRegistry`, `EnemyTarget`, `HitTaker`); `GameWorld` only when most of it is used |
 | **Data** (best) | Only the values the callee needs | Pass the value |
 
 A `boolean` parameter is fine when it is a fact (`critical`, `killed`); it is control coupling when

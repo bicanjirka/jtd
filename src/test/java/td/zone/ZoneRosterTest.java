@@ -5,6 +5,7 @@ import td.damage.Damage;
 import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
+import td.enemy.EffectTaker;
 import td.enemy.EnemyMob;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.WorldFixtures;
@@ -217,7 +218,7 @@ class ZoneRosterTest {
     void aMineGoesOffTheTickTheFirstEnemyStepsWithinItAndIsThenSpent() {
         FakeEnemyMob first = FakeEnemyMob.at(100, 100);
         FakeEnemyMob second = FakeEnemyMob.at(105, 100);
-        List<EnemyMob> by = new ArrayList<>();
+        List<EffectTaker> by = new ArrayList<>();
         this.world.zones().add(Zone.wardMine(100, 100, 10, LIFETIME, this.owner, (mine, enemy) -> by.add(enemy)));
         this.world.enemies().setEnemies(new EnemyMob[]{FakeEnemyMob.at(500, 500)});
         int armed = Math.round(TickRate.TICKS_PER_SECOND) + 1;
@@ -233,7 +234,7 @@ class ZoneRosterTest {
 
     @Test
     void aWardMineNobodyCanSetOffUntilItHasLainASecond() {
-        List<EnemyMob> by = new ArrayList<>();
+        List<EffectTaker> by = new ArrayList<>();
         this.world.zones().add(Zone.wardMine(100, 100, 10, LIFETIME, this.owner, (mine, enemy) -> by.add(enemy)));
         this.world.enemies().setEnemies(new EnemyMob[]{FakeEnemyMob.at(100, 100)});
         int armingTicks = Math.round(TickRate.TICKS_PER_SECOND);

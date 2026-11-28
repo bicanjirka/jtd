@@ -40,7 +40,6 @@
     <suppress id="wideInterface" files="[\\/]td[\\/]enemy[\\/]EnemyMob\.java$"/>
     <suppress id="wideInterface" files="[\\/]td[\\/]enemy[\\/]EnemyTarget\.java$"/>
     <suppress id="wideInterface" files="[\\/]td[\\/]enemy[\\/]EnemyWalk\.java$"/>
-    <suppress id="wideInterface" files="[\\/]td[\\/]enemy[\\/]HitReceiver\.java$"/>
     <suppress id="wideInterface" files="[\\/]td[\\/]tower[\\/]Tower\.java$"/>
     <suppress id="wideInterface" files="[\\/]td[\\/]tower[\\/]TowerVisitor\.java$"/>
     <suppress id="wideInterface" files="[\\/]td[\\/]tower[\\/]splash[\\/]Hex\.java$"/>

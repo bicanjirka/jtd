@@ -2,6 +2,7 @@ package td.zone;
 
 import td.effect.Effect;
 import td.effect.EffectKind;
+import td.enemy.EffectTaker;
 import td.enemy.EnemyMob;
 import td.stat.DisruptionPenalty;
 import td.util.ThreadConfined;
@@ -167,7 +168,7 @@ public final class Zone {
     }
 
     /** A mine goes off for {@code by}, once, and is spent. */
-    void detonate(EnemyMob by) {
+    void detonate(EffectTaker by) {
         if (!this.triggered) {
             this.triggered = true;
             this.trigger.triggered(this, by);

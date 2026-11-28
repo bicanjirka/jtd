@@ -82,14 +82,6 @@ position and the visitor, `AuraTower` wants position and type.
 - **Approach:** `docs/quality/tower.md`, phase 3: split along the lines the consumers already use rather than
   inventing a taxonomy, one consumer group per commit, lowering the limit in `checkstyle.xml` with each.
 
-### `HitReceiver` is a wide interface too
-
-`HitReceiver` carries everything a hit, an effect or a tower's hit bonus asks of an enemy.
-
-- **Where:** `td.enemy.HitReceiver` (and `FakeEnemyMob`).
-- **Approach:** `docs/quality/enemy.md`, phase 3: as for `Tower`, split along the lines its consumers already
-  use (a hit, an effect, a query a bonus reads), lowering the limit in `checkstyle.xml` with each.
-
 ### The outside layer is one cycle: `td.ui` imports `td`
 
 `td.ui` is meant to observe the engine, yet two of its panels import the frame, which builds them. So `td` and
