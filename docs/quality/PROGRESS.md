@@ -96,7 +96,7 @@ State: `-` not started, `running`, `integrated`, `partial` (see notes).
 | 16 | tower 4 | F | running (base `a7e63967`) | | | told: replace `Inspected` views with the real parts; alloc may be measured; no sheet may move |
 | 17 | tower 5, 5b | F | - | | | |
 | 18 | engine 5-6 | O | integrated (partial: one line left) | worktree-agent-ad0172e86e1869833 | 13 commits, last `c04ff896` | Debts −3 (`TowerDefense` length and enum default, `GameEngine` fanOut). **Left: `TowerDefense` fanOut, 48 types of 30** after the one follow-up: ~17 are the AWT key translation, which only this file may hold under the import map (needs an AWT-free key type both `td` and `td.ui` see; handed to package 24). New: `LevelLifecycle`, `TransportControl`, `LevelBuilder`, `LoopDriver<F>` (frame behind one nullable volatile, deliberate, no per-frame wrapper), `BoardPointer`, `KeyCommandRunner`, `AppVersion`, `td.dev.CellReadout`, `td.ui.GameScreen`, `LevelQuestions`, `DevPanelPlacement`. +9 tests. `TowerDefense` 991→538 lines, `GameEngine` 588→526. Dev requests stay on the engine (ADR 0019) |
-| 19 | enemy 5-6 | O | running (base `a7e63967`) | | | runs `EnemyPowerReport` diffs itself |
+| 19 | enemy 5-6 | O | integrated (B and P checks running) | worktree-agent-a01008788ab68e7cc | `b22cb2b3`→ main 2 commits, last `6ba4fd1f` | TODO −1 (radii in pixels). `Affix` 7 switches → 1, numbers per affix in its own constant, `RankValues` (25 lines). `RadiusTarget`/`SupportAura` hold cells; every built-in radius divides exactly at 32 px. No test value changed. **One shown figure changed:** the wave-preview strip's tooltip showed an ability's reach divided by the strip's own cell size (a wrong figure); it now shows the true cells, as the inspector does. Level call sites done here (strike `content.md`'s hand-off) |
 | 20 | tests 2-3 | O | - | | | |
 | 21 | tests 4-5 | O | - | | | |
 | 22 | tower 7 | O | - | | | |
@@ -125,6 +125,10 @@ hold `aGuaranteedCritIsNeverDodged` and `periodicDamageNeverCrits...`. 06's eigh
 and expectations (asserted on values instead of text columns; two gained an assert). 13 only added tests.
 
 ## Open hand-offs
+
+- From 19: `DisruptionAura.radius` (td.stat; Jamming's ring, `AbilityText.jam`) is still pixels divided by the cell
+  size (foundations, package 32 or nobody). Several radii are not round cells (3.125, 4.6875: authored for 40 px
+  cells): content work, not ours.
 
 - **Not given to 16 (too large already): narrowing td.tower's parameter types to the enemy's narrow interfaces**
   (15's list above). Give it to 17 only if 17 passes through those files anyway; otherwise an extra small package
@@ -220,6 +224,14 @@ and expectations (asserted on values instead of text columns; two gained an asse
   limit forced it, and a new variant still fails to compile at every question.
 
 ## For the user (goes to the top of the final report)
+
+- Package 19 changed one figure a player sees: an enemy ability's reach in the wave-preview tooltip (it was divided
+  by the preview strip's cell size, so it disagreed with the inspector; now both show the same cells). Nothing in
+  play changes.
+- Package 03 fixed a save defect: a save text stating a fact twice, or with words past a line's fields, or
+  `xp+=NaN`, used to load silently as another game; it is now refused.
+- `RandomPlayInvariantTest.randomPlayKeepsTheRules[1]` sits at its 5 s limit (4.9 s on the starting commit under
+  load): it fails whenever the machine is busy.
 
 - One live `run-jtd` pass at the end: keys, the dev panel and its shortcuts, level start, restart and return
   to menu, the Upgrades panel.
