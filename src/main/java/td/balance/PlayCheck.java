@@ -91,7 +91,7 @@ public final class PlayCheck {
             long started = System.nanoTime();
             PlayRecord play = ChainedPlay.of(survey, contestant, options.seed());
             plays.put(contestant, play);
-            System.out.println(PlayPage.played(contestant, play, (System.nanoTime() - started) / 1e9));
+            ReportPage.say(PlayPage.played(contestant, play, (System.nanoTime() - started) / 1e9));
         }
 
         List<List<String>> verdicts = new ArrayList<>();
@@ -111,15 +111,15 @@ public final class PlayCheck {
         tables.add(PlayPage.rounds(rounds));
         tables.add(PlayPage.towers(towers));
 
-        System.out.println();
-        System.out.println(String.join("\t", PlayPage.HEADER));
-        verdicts.forEach(row -> System.out.println(String.join("\t", row)));
+        ReportPage.say("");
+        ReportPage.say(String.join("\t", PlayPage.HEADER));
+        verdicts.forEach(row -> ReportPage.say(String.join("\t", row)));
         best.ifPresent(contestant -> {
-            System.out.println();
-            System.out.println(PlayJudge.upgradeVerdict(plays.get(contestant)));
-            System.out.println(String.join("\t", PlayPage.ROUND_HEADER));
+            ReportPage.say("");
+            ReportPage.say(PlayJudge.upgradeVerdict(plays.get(contestant)));
+            ReportPage.say(String.join("\t", PlayPage.ROUND_HEADER));
             PlayPage.roundRows(contestant.name(), plays.get(contestant), rooms)
-                    .forEach(row -> System.out.println(String.join("\t", row)));
+                    .forEach(row -> ReportPage.say(String.join("\t", row)));
         });
         if (options.players().isEmpty()) {
             ReportPage.store(SHEET, ReportPage.Table.of("Verdicts", PlayPage.HEADER, verdicts));

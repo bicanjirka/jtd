@@ -84,16 +84,16 @@ public final class WavePowerReport {
                     .map(standing -> WavePage.row(level.name(), standing)).toList();
             stored.addAll(rows);
             tables.add(WavePage.level(level, yardstick, rows));
-            System.out.printf(Locale.ROOT, "%n%s%n", WavePage.heading(level));
-            System.out.println(String.join("\t", WavePage.HEADER.subList(1, WavePage.HEADER.size())));
-            rows.forEach(row -> System.out.println(String.join("\t", row.subList(1, row.size()))));
+            ReportPage.say(String.format(Locale.ROOT, "%n%s", WavePage.heading(level)));
+            ReportPage.say(String.join("\t", WavePage.HEADER.subList(1, WavePage.HEADER.size())));
+            rows.forEach(row -> ReportPage.say(String.join("\t", row.subList(1, row.size()))));
         }
         if (options.levels().isEmpty()) {
             ReportPage.store(SHEET, ReportPage.Table.of(WavePage.TITLE, WavePage.HEADER, stored));
             ReportPage.publish(PAGE, WavePage.TITLE, WavePage.intro(yardstick), tables);
-            System.out.println("\nStored in " + ReportPage.FOLDER + ": " + SHEET + ".tsv, " + PAGE + ".html");
+            ReportPage.say("\nStored in " + ReportPage.FOLDER + ": " + SHEET + ".tsv, " + PAGE + ".html");
         } else {
-            System.out.println("\nNothing stored: a run of some levels only prints.");
+            ReportPage.say("\nNothing stored: a run of some levels only prints.");
         }
     }
 }

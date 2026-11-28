@@ -11,8 +11,8 @@ import java.util.Set;
 
 /**
  * What a balance stage found, as tables: stored as tab-separated text for the next stage to read, and as one
- * self-contained HTML page for a person. Every stage of the pipeline writes through this, so the pages look alike
- * and each stored sheet is read the same way.
+ * self-contained HTML page for a person, and as lines on the console. Every stage of the pipeline writes through
+ * this, so the pages look alike, each stored sheet is read the same way and no tool prints by another way.
  */
 final class ReportPage {
 
@@ -58,6 +58,22 @@ final class ReportPage {
             this.rows.forEach(row -> text.append(String.join("\t", row)).append('\n'));
             return text.toString();
         }
+    }
+
+    /** Prints {@code line} on the console: the one way a balance tool's text gets there. */
+    static void say(String line) {
+        System.out.println(line);
+    }
+
+    /** Prints {@code table} on the console under its title, its cells parted by bars, and a blank line; nothing when it has no row. */
+    static void say(Table table) {
+        if (table.rows().isEmpty()) {
+            return;
+        }
+        say("== " + table.title());
+        say(String.join(" | ", table.header()));
+        table.rows().forEach(row -> say(String.join(" | ", row)));
+        say("");
     }
 
     /** Stores {@code table} as {@code target/balance/<name>.tsv}. */

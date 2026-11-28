@@ -70,7 +70,7 @@ public final class TowerReport {
         TowerPage report = new TowerPage(sheet, pricer, new TowerJudge(sheet, pricer), ReportPage.load(TowerBench.PAIR_SHEET));
         List<ReportPage.Table> tables = new ArrayList<>(report.tables());
         TowerRounds.stored(sheet).ifPresentOrElse(rounds -> tables.addAll(roundTables(rounds)),
-                () -> System.out.println("No " + TowerRounds.LEVEL + " rounds in " + WavePowerReport.SHEET
+                () -> ReportPage.say("No " + TowerRounds.LEVEL + " rounds in " + WavePowerReport.SHEET
                         + ".tsv: run WavePowerReport for the Rounds tables"));
         ReportPage.Table findings = TowerPage.findings(tables);
         ReportPage.store(PRICE_SHEET, report.prices());
@@ -82,8 +82,8 @@ public final class TowerReport {
                 two fixed partners; its <b>worth</b> is that power in credits at the going rate of %.3f Walkers a credit,
                 what the judged towers sell bare. Every table ends in a verdict; the first table gathers the ones that
                 break a rule. Click a column to sort.""", sheet.rate()), page);
-        System.out.printf(Locale.ROOT, "Going rate: %.3f Walkers of a mixed wave a credit%n%n", sheet.rate());
-        options.tower().ifPresentOrElse(tower -> page.forEach(table -> print(table.onlyOf(tower))),
+        ReportPage.say(String.format(Locale.ROOT, "Going rate: %.3f Walkers of a mixed wave a credit%n", sheet.rate()));
+        options.tower().ifPresentOrElse(tower -> page.forEach(table -> ReportPage.say(table.onlyOf(tower))),
                 () -> printWhole(tables, findings));
     }
 
@@ -109,25 +109,15 @@ public final class TowerReport {
 
     /** Prints the tables a retune reads first, the findings and a tally of every table's verdicts. */
     private static void printWhole(List<ReportPage.Table> tables, ReportPage.Table findings) {
-        print(tables.get(0));
-        print(tables.get(1));
-        print(findings);
+        ReportPage.say(tables.get(0));
+        ReportPage.say(tables.get(1));
+        ReportPage.say(findings);
         tables.stream().filter(table -> table.title().contains("Rounds") || table.title().contains("gates"))
-                .forEach(TowerReport::print);
+                .forEach(ReportPage::say);
         tables.stream().filter(table -> table.header().getLast().equals("verdict"))
-                .forEach(table -> System.out.printf(Locale.ROOT, "%-34s %s%n", table.title(), tally(table)));
-        System.out.println("Stored in " + ReportPage.FOLDER + ": " + PRICE_SHEET + ".tsv, " + STAGE_SHEET + ".tsv, "
+                .forEach(table -> ReportPage.say(String.format(Locale.ROOT, "%-34s %s", table.title(), tally(table))));
+        ReportPage.say("Stored in " + ReportPage.FOLDER + ": " + PRICE_SHEET + ".tsv, " + STAGE_SHEET + ".tsv, "
                 + PAGE + ".html");
-    }
-
-    private static void print(ReportPage.Table table) {
-        if (table.rows().isEmpty()) {
-            return;
-        }
-        System.out.println("== " + table.title());
-        System.out.println(String.join(" | ", table.header()));
-        table.rows().forEach(row -> System.out.println(String.join(" | ", row)));
-        System.out.println();
     }
 
     /** How many of {@code table}'s verdicts are of each kind. */

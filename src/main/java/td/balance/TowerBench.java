@@ -92,20 +92,20 @@ public final class TowerBench {
         List<List<String>> rows = new ArrayList<>();
         for (TowerFactory.Type type : options.towers()) {
             List<List<String>> measured = page.rows(type, meter.measured(type));
-            System.out.printf(Locale.ROOT, "%n== %s (%s), %d builds%n", type.displayName(), type, measured.size());
-            System.out.println(String.join(" ", BenchPage.printed(page.header())));
-            measured.forEach(row -> System.out.println(String.join(" ", BenchPage.printed(row))));
+            ReportPage.say(String.format(Locale.ROOT, "%n== %s (%s), %d builds", type.displayName(), type, measured.size()));
+            ReportPage.say(String.join(" ", BenchPage.printed(page.header())));
+            measured.forEach(row -> ReportPage.say(String.join(" ", BenchPage.printed(row))));
             rows.addAll(measured);
         }
         List<List<String>> pairs = BenchPage.pairRows(meter.paired(options.towers()));
-        System.out.printf(Locale.ROOT, "%n== Pairs%n%s%n", String.join(" ", page.pairHeader()));
-        pairs.forEach(row -> System.out.println(String.join(" ", row)));
+        ReportPage.say(String.format(Locale.ROOT, "%n== Pairs%n%s", String.join(" ", page.pairHeader())));
+        pairs.forEach(row -> ReportPage.say(String.join(" ", row)));
         List<List<String>> described = page.scenarioRows(meter.described());
-        System.out.printf(Locale.ROOT, "%n== Scenarios%n");
-        described.forEach(row -> System.out.println(String.join(" ", row)));
-        System.out.printf(Locale.ROOT, "%nMeasured in %d s%n", (System.nanoTime() - started) / 1_000_000_000L);
+        ReportPage.say(String.format(Locale.ROOT, "%n== Scenarios"));
+        described.forEach(row -> ReportPage.say(String.join(" ", row)));
+        ReportPage.say(String.format(Locale.ROOT, "%nMeasured in %d s", (System.nanoTime() - started) / 1_000_000_000L));
         if (!options.stores()) {
-            System.out.println("A partial or quick run stores nothing.");
+            ReportPage.say("A partial or quick run stores nothing.");
             return;
         }
         Set<String> replaced = options.towers().stream().map(Enum::name).collect(Collectors.toSet());
@@ -117,7 +117,7 @@ public final class TowerBench {
         ReportPage.store(PAIR_SHEET, pairTable);
         ReportPage.store(SCENARIO_SHEET, scenarioTable);
         ReportPage.publish(PAGE, BenchPage.TITLE, BenchPage.INTRO, List.of(scenarioTable, towers, pairTable));
-        System.out.println("Stored in " + ReportPage.FOLDER);
+        ReportPage.say("Stored in " + ReportPage.FOLDER);
     }
 
     /** The stored rows of {@code sheet} that are not {@code replaced}, then {@code fresh}; only {@code fresh} when the sheet's columns changed. */

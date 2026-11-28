@@ -51,8 +51,8 @@ public final class TowerPriceWriter {
                 int price = Integer.parseInt(row.get(SUGGESTED));
                 String next = row.get(NODE).isEmpty() ? towerPriced(written, price) : nodePriced(written, row.get(NAME), price);
                 boolean found = !next.equals(written);
-                System.out.printf(Locale.ROOT, "%-9s %-22s %4s -> %4d%s%n", type.displayName(), row.get(NAME),
-                        row.get(PRICE), price, found ? "" : "   NOT FOUND in " + file.getFileName() + ": set it by hand");
+                ReportPage.say(String.format(Locale.ROOT, "%-9s %-22s %4s -> %4d%s", type.displayName(), row.get(NAME),
+                        row.get(PRICE), price, found ? "" : "   NOT FOUND in " + file.getFileName() + ": set it by hand"));
                 changed += found ? 1 : 0;
                 written = next;
             }
@@ -60,7 +60,7 @@ public final class TowerPriceWriter {
                 write(file, written);
             }
         }
-        System.out.println(changed + " prices written. Rerun TowerBench and TowerReport to see what they do.");
+        ReportPage.say(changed + " prices written. Rerun TowerBench and TowerReport to see what they do.");
     }
 
     /**

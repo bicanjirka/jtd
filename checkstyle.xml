@@ -41,11 +41,12 @@
         <property name="id" value="fanOut"/>
         <property name="files" value="[\\/]src[\\/]test[\\/]"/>
     </module>
-    <!-- Only a command-line tool prints. Tests are held by the testOnly rule below. -->
+    <!-- Only a command-line tool prints; a balance tool prints through its page writer. Tests are held by the
+         testOnly rule below. -->
     <module name="SuppressionSingleFilter">
         <property name="id" value="consoleOutput"/>
         <property name="files"
-                  value="[\\/]src[\\/]test[\\/]|[\\/]td[\\/]balance[\\/]|[\\/]td[\\/](PerformanceHarness|ProfileRecording)\.java$"/>
+                  value="[\\/]src[\\/]test[\\/]|[\\/]td[\\/]balance[\\/]ReportPage\.java$|[\\/]td[\\/](PerformanceHarness|ProfileRecording)\.java$"/>
     </module>
     <!-- Every file that still owes a rule below, one line each. Paying a debt deletes its line. -->
     <module name="SuppressionFilter">

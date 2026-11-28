@@ -89,7 +89,7 @@ public final class EnemyPowerReport {
                             * EnemyMeter.weightGrowthAt(subject.rank()), baselines.get(subject.rank()))))
                     .toList()
                     .forEach(entry -> fitted.computeIfAbsent(entry.getKey(), kind -> new ArrayList<>()).add(entry.getValue()));
-            fitted.forEach((kind, healths) -> System.out.println(kind + ": " + String.join(", ", healths)));
+            fitted.forEach((kind, healths) -> ReportPage.say(kind + ": " + String.join(", ", healths)));
             return;
         }
         List<EnemyPower> powers = subjects.parallelStream()
@@ -101,13 +101,13 @@ public final class EnemyPowerReport {
         List<List<String>> walkers = new ArrayList<>();
         for (Rank rank : ranks) {
             Baseline baseline = baselines.get(rank);
-            System.out.printf(Locale.ROOT, "%n%s%n", EnemyPage.heading(rank, baseline));
-            System.out.println(String.join(" ", EnemyPage.HEADER));
+            ReportPage.say(String.format(Locale.ROOT, "%n%s", EnemyPage.heading(rank, baseline)));
+            ReportPage.say(String.join(" ", EnemyPage.HEADER));
             walkers.add(EnemyPage.unitRow(rank, baseline));
             for (EnemyPower power : powers) {
                 if (power.subject().rank() == rank) {
                     List<String> cells = page.cells(power);
-                    System.out.println(String.join(" ", cells));
+                    ReportPage.say(String.join(" ", cells));
                     rows.add(cells);
                 }
             }
