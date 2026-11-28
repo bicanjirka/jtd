@@ -2,7 +2,7 @@ package td.tower;
 
 import org.junit.jupiter.api.Test;
 import td.fixtures.WorldFixtures;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

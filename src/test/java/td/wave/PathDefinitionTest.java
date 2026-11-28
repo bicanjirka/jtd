@@ -1,6 +1,8 @@
 package td.wave;
 
 import org.junit.jupiter.api.Test;
+import td.path.PathColor;
+import td.path.Point;
 
 import java.util.ArrayList;
 import java.util.List;

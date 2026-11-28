@@ -1,7 +1,7 @@
 package td.save;
 
+import td.path.Point;
 import td.tower.mortar.ShellKind;
-import td.wave.Point;
 
 import java.util.List;
 import java.util.Optional;

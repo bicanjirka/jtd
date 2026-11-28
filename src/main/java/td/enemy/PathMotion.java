@@ -1,11 +1,11 @@
 package td.enemy;
 
 import td.board.BoardGeometry;
+import td.path.ArcLengthPath;
+import td.path.Path;
+import td.path.PathPose;
+import td.path.Vec2;
 import td.util.ThreadConfined;
-import td.wave.ArcLengthPath;
-import td.wave.Path;
-import td.wave.PathPose;
-import td.wave.Vec2;
 
 import java.util.List;
 import java.util.Optional;

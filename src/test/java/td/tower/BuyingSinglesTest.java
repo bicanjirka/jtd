@@ -6,7 +6,7 @@ import td.fixtures.WorldFixtures;
 import td.tower.upgrade.UpgradeCluster;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import java.util.List;
 

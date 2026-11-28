@@ -10,9 +10,9 @@ import td.effect.EffectKind;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.LevelFixtures;
 import td.fixtures.WorldFixtures;
-import td.util.GameWorld;
-import td.util.RecordingGameHost;
-import td.wave.Vec2;
+import td.path.Vec2;
+import td.world.GameWorld;
+import td.world.RecordingGameHost;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;

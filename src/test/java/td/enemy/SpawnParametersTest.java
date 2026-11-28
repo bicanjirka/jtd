@@ -1,7 +1,7 @@
 package td.enemy;
 
 import org.junit.jupiter.api.Test;
-import td.wave.Vec2;
+import td.path.Vec2;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

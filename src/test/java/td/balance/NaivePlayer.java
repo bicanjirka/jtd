@@ -1,8 +1,8 @@
 package td.balance;
 
+import td.path.Point;
 import td.tower.TowerFactory;
 import td.util.ThreadConfined;
-import td.wave.Point;
 
 import java.util.Arrays;
 import java.util.List;

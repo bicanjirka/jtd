@@ -1,6 +1,7 @@
 package td.ui;
 
 import td.board.BoardLight;
+import td.path.PathColor;
 import td.term.Term;
 import td.ui.render.AffixPipsDraw;
 import td.ui.render.BeamDraw;
@@ -80,7 +81,6 @@ import td.ui.render.ZoneDraw;
 import td.ui.render.ZoneGroundPieceDraw;
 import td.ui.render.ZonePatchDraw;
 import td.util.ThreadConfined;
-import td.wave.PathColor;
 
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;

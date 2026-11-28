@@ -1,7 +1,7 @@
 package td.enemy;
 
-import td.util.GameWorld;
-import td.wave.Vec2;
+import td.path.Vec2;
+import td.world.GameWorld;
 
 import java.util.List;
 import java.util.stream.IntStream;

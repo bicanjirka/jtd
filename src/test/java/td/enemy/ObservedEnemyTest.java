@@ -12,8 +12,8 @@ import td.effect.HealTemplate;
 import td.fixtures.BoardFixtures;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
-import td.util.GameWorld;
 import td.util.TickRate;
+import td.world.GameWorld;
 
 import java.util.Arrays;
 import java.util.List;

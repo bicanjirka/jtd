@@ -15,8 +15,8 @@ import td.ui.UpgradeTreePainter.Mark;
 import td.ui.render.InfoSheet;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
-import td.util.GameWorld;
 import td.util.ThreadConfined;
+import td.world.GameWorld;
 
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;

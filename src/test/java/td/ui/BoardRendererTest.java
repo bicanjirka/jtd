@@ -8,8 +8,8 @@ import td.tower.SniperTower;
 import td.ui.render.RenderFrame;
 import td.ui.render.SheetLine;
 import td.ui.render.TowerSheet;
-import td.util.GameWorld;
-import td.util.RecordingGameHost;
+import td.world.GameWorld;
+import td.world.RecordingGameHost;
 
 import java.util.List;
 

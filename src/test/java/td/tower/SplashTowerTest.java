@@ -20,7 +20,7 @@ import td.tower.splash.Curse;
 import td.tower.splash.HexSpec;
 import td.tower.splash.SoulbrandMechanic;
 import td.tower.splash.StaticMechanic;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.List;

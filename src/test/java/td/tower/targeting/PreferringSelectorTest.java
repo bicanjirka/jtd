@@ -5,7 +5,7 @@ import td.effect.DamageSink;
 import td.effect.Effect;
 import td.enemy.EnemyMob;
 import td.fixtures.FakeEnemyMob;
-import td.wave.FinishLine;
+import td.path.FinishLine;
 
 import java.util.List;
 import java.util.Optional;

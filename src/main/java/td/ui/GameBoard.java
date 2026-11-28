@@ -2,7 +2,7 @@ package td.ui;
 
 import td.TowerDefense;
 import td.board.BoardGeometry;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import javax.swing.GroupLayout;
 import javax.swing.JPanel;

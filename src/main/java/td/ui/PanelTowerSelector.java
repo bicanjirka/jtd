@@ -9,9 +9,9 @@ import td.tower.TowerInspection;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
 import td.ui.render.TowerLook;
-import td.util.GameHost;
-import td.util.GameWorld;
 import td.util.ThreadConfined;
+import td.world.GameHost;
+import td.world.GameWorld;
 
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;

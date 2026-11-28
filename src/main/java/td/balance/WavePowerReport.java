@@ -7,10 +7,10 @@ import td.damage.DamageMix;
 import td.enemy.Rank;
 import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
+import td.path.Point;
 import td.tower.TowerFactory;
 import td.tower.upgrade.UpgradeTier;
 import td.util.TickRate;
-import td.wave.Point;
 
 import java.util.ArrayList;
 import java.util.Arrays;

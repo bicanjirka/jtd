@@ -7,7 +7,7 @@ import td.effect.DamageSink;
 import td.effect.Effect;
 import td.fixtures.WorldFixtures;
 import td.stat.EnemyStat;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

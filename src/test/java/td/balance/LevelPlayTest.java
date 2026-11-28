@@ -4,11 +4,11 @@ import org.junit.jupiter.api.Test;
 import td.effect.EffectKind;
 import td.enemy.Rank;
 import td.level.LevelDefinition;
+import td.path.Point;
+import td.path.smoothing.ArcCornerSmoothing;
 import td.save.GameSave;
 import td.wave.PathDefinition;
-import td.wave.Point;
 import td.wave.WaveDefinition;
-import td.wave.smoothing.ArcCornerSmoothing;
 
 import java.util.List;
 import java.util.Optional;

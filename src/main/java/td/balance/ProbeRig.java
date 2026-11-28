@@ -7,11 +7,11 @@ import td.effect.DamageSink;
 import td.effect.Effect;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
+import td.path.Vec2;
 import td.stat.DisruptionPenalty;
-import td.util.GameWorld;
 import td.util.ThreadConfined;
 import td.util.TickRate;
-import td.wave.Vec2;
+import td.world.GameWorld;
 
 import java.util.Collections;
 import java.util.EnumMap;

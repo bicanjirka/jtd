@@ -7,8 +7,8 @@ import td.save.GameSave;
 import td.save.GameSaveText;
 import td.tower.Tower;
 import td.ui.PanelDev;
-import td.util.GameWorld;
 import td.util.ThreadConfined;
+import td.world.GameWorld;
 
 import java.io.IOException;
 import java.nio.file.Files;

@@ -7,11 +7,11 @@ import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyInspection;
 import td.enemy.EnemyMob;
 import td.level.LevelOutcome;
+import td.path.Point;
 import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.tower.upgrade.UpgradeNode;
 import td.util.ThreadConfined;
-import td.wave.Point;
 
 import java.util.ArrayList;
 import java.util.Collections;

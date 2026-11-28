@@ -7,8 +7,8 @@ import td.effect.EffectKind;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.stat.EnemyStat;
-import td.util.GameWorld;
 import td.util.TickRate;
+import td.world.GameWorld;
 
 import java.util.List;
 

@@ -17,8 +17,8 @@ import td.stat.StatBreakdown;
 import td.stat.StatModifier;
 import td.stat.StatModifiers;
 import td.term.TermText;
-import td.util.GameWorld;
 import td.util.TickRate;
+import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.List;

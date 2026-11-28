@@ -2,6 +2,7 @@ package td.ui;
 
 import td.enemy.DefinedEnemyMob;
 import td.enemy.Rank;
+import td.path.Path;
 import td.stat.StatWording;
 import td.term.Term;
 import td.ui.render.IconFace;
@@ -9,12 +10,11 @@ import td.ui.render.Palette;
 import td.ui.render.RankBadge;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
-import td.util.GameHost;
-import td.util.GameWorld;
 import td.util.ThreadConfined;
-import td.wave.Path;
 import td.wave.WaveScriptSuggestions.Candidate;
 import td.wave.WaveScriptSuggestions.Subject;
+import td.world.GameHost;
+import td.world.GameWorld;
 
 import java.awt.Color;
 import java.util.List;

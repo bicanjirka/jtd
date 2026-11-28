@@ -1,11 +1,11 @@
 package td.level;
 
 import org.junit.jupiter.api.Test;
-import td.wave.Path;
-import td.wave.PathBuilder;
+import td.path.Path;
+import td.path.PathBuilder;
+import td.path.Point;
+import td.path.Vec2;
 import td.wave.PathDefinition;
-import td.wave.Point;
-import td.wave.Vec2;
 
 import java.util.List;
 

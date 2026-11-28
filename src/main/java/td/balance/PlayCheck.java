@@ -5,10 +5,10 @@ import ch.qos.logback.classic.Logger;
 import org.slf4j.LoggerFactory;
 import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
+import td.path.Point;
 import td.save.GameSave;
 import td.tower.TowerFactory;
 import td.tower.upgrade.UpgradeNode;
-import td.wave.Point;
 
 import java.nio.file.Files;
 import java.util.ArrayList;

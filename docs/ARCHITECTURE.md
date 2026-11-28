@@ -107,11 +107,12 @@ collaborators it hands out:
 | `WaveAnnouncer` | `wave` | the wave-start hub (the Pulse's Event Horizon listens) |
 | `DisruptionField` | `stat` | the enemies' disruption, which towers sample |
 
-The actor packages and the world depend on each other: one cycle, accepted by design. The
-boundaries that do hold are in `checkstyle-imports.xml`.
+`GameWorld`, `GameHost` and `LoadedLevel` live in `td.world`; `td.util` holds only thread, tick and
+chance primitives. The actor packages and the world depend on each other: one cycle, accepted by
+design. Everything under and over it is layered, and `checkstyle-imports.xml` checks the whole map.
 
 Records: [0004](adr/0004-gameworld-hands-out-collaborators.md),
-[0017](adr/0017-package-cycle-accepted.md). Layers: [`DESIGN.md`](DESIGN.md) §2.
+[0030](adr/0030-the-layer-map-is-checked.md). Layers: [`DESIGN.md`](DESIGN.md) §2.
 
 ## 5. A frame
 
@@ -145,7 +146,7 @@ BoardRenderer.buildFrame(gameTime, interpolationAlpha, animationSeconds)   on ga
 - **Levels.** The game boots into level select (a `CardLayout`: menu card, game card). Levels come
   from a `LevelCatalog`; the built-in one holds one holder class per level. `GameEngine.loadLevel`
   tears down the previous level first, in a fixed order, so any entry point can call it.
-- **Paths.** A level authors paths in cells. `PathBuilder` turns them into pixel `Path`s through
+- **Paths.** A level authors paths in cells. `td.path`'s `PathBuilder` turns them into pixel `Path`s through
   the level's `PathSmoothing`. `ArcLengthPath` answers "where is distance *d*" for movement and
   markers alike, and buildable cells come from the final geometry (`PathCoverage`).
 - **Rounds.** Every path has the same wave count, and round *N* spawns every path's wave *N*.

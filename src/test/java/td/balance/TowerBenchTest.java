@@ -2,10 +2,10 @@ package td.balance;
 
 import org.junit.jupiter.api.Test;
 import td.fixtures.WorldFixtures;
+import td.path.Point;
 import td.tower.TowerFactory;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
-import td.wave.Point;
 
 import java.util.List;
 import java.util.Set;

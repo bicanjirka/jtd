@@ -1,6 +1,6 @@
 package td.enemy;
 
-import td.wave.Vec2;
+import td.path.Vec2;
 
 /**
  * A mob's birth parameters: spawn delay in ticks, health, bounty, size and speed multipliers,

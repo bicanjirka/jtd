@@ -3,7 +3,7 @@ package td.tower.targeting;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
 import td.enemy.EnemyTarget;
-import td.wave.Vec2;
+import td.path.Vec2;
 
 import java.util.ArrayList;
 import java.util.List;

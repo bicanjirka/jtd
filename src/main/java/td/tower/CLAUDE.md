@@ -60,7 +60,7 @@
   a tower picks per action, never per tower kind. `NearestSelector` is centred on any point
   (missiles retarget around themselves). `RandomSelector` takes a `RandomSource`. A tower that picks
   one target wraps its selector in `PreferringSelector.priority`, so an enemy under `PRIORITY` wins
-  while in range, then one past `td.wave.FinishLine`, then a taunter; the preference is enemy state, never a player
+  while in range, then one past `td.path.FinishLine`, then a taunter; the preference is enemy state, never a player
   choice. A `TargetPriority` picks from what the tower tells it in a `PickContext`.
 - A hit bonus that holds on every hit and scales by focus alone is standing (`HitBonus.standing`): it is part of the
   tower's stats at the focus the tower holds (`holdFocus`), never folded into a hit, so the Info pane shows it live.

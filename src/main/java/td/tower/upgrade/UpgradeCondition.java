@@ -1,7 +1,7 @@
 package td.tower.upgrade;
 
 import td.tower.Tower;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import java.util.Set;
 import java.util.function.Predicate;

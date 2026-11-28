@@ -10,7 +10,7 @@ import td.tower.upgrade.UpgradeRemoval;
 import td.tower.upgrade.UpgradeState;
 import td.tower.upgrade.UpgradeSwitch;
 import td.tower.upgrade.UpgradeTree;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import java.util.List;
 import java.util.OptionalInt;

@@ -10,8 +10,8 @@ import td.tower.upgrade.UpgradeNode;
 import td.ui.TermIconPainter;
 import td.ui.TermLooks;
 import td.ui.render.IconFace;
-import td.util.GameHost;
-import td.util.GameWorld;
+import td.world.GameHost;
+import td.world.GameWorld;
 
 import javax.imageio.ImageIO;
 import java.awt.Color;

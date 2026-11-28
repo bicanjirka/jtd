@@ -8,8 +8,8 @@ import td.effect.EffectKind;
 import td.enemy.EnemyMob;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.WorldFixtures;
-import td.util.GameWorld;
 import td.util.TickRate;
+import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -37,8 +37,8 @@ import td.ui.render.SheetLine;
 import td.ui.render.SheetLine.Glyph;
 import td.ui.render.SheetLine.Row;
 import td.ui.render.SheetLine.Trend;
-import td.util.GameHost;
-import td.util.GameWorld;
+import td.world.GameHost;
+import td.world.GameWorld;
 import td.zone.ZoneKind;
 import td.zone.ZonePulse;
 

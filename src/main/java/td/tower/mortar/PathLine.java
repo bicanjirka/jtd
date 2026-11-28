@@ -1,8 +1,8 @@
 package td.tower.mortar;
 
-import td.wave.ArcLengthPath;
-import td.wave.Path;
-import td.wave.Vec2;
+import td.path.ArcLengthPath;
+import td.path.Path;
+import td.path.Vec2;
 
 import java.util.Arrays;
 import java.util.Comparator;

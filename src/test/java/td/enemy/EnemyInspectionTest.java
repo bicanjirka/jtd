@@ -12,8 +12,8 @@ import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.stat.EnemyStat;
 import td.stat.StatBreakdown;
-import td.util.GameWorld;
 import td.util.TickRate;
+import td.world.GameWorld;
 
 import java.util.List;
 import java.util.Optional;

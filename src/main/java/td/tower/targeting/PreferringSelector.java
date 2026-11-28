@@ -2,7 +2,7 @@ package td.tower.targeting;
 
 import td.effect.EffectKind;
 import td.enemy.EnemyMob;
-import td.wave.FinishLine;
+import td.path.FinishLine;
 
 import java.util.List;
 import java.util.Optional;

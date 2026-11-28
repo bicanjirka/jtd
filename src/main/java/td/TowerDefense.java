@@ -34,10 +34,10 @@ import td.ui.render.InfoSheet;
 import td.ui.render.Palette;
 import td.ui.render.RenderFrame;
 import td.ui.render.SheetLine;
-import td.util.GameHost;
-import td.util.GameWorld;
 import td.util.ThreadConfined;
 import td.util.Threads;
+import td.world.GameHost;
+import td.world.GameWorld;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;

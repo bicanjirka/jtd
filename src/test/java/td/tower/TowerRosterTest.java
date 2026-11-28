@@ -6,8 +6,8 @@ import td.damage.AttackOrigin;
 import td.economy.EconomyLedger;
 import td.fixtures.BoardFixtures;
 import td.fixtures.WorldFixtures;
-import td.util.GameWorld;
-import td.util.RecordingGameHost;
+import td.world.GameWorld;
+import td.world.RecordingGameHost;
 
 import java.util.List;
 

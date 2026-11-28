@@ -8,7 +8,7 @@ import td.enemy.HitResult;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.stat.DisruptionPenalty;
-import td.util.GameWorld;
+import td.world.GameWorld;
 import td.zone.Zone;
 import td.zone.ZoneOwner;
 

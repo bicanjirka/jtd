@@ -6,7 +6,7 @@ import td.fixtures.TierTrees;
 import td.fixtures.WorldFixtures;
 import td.tower.Tower;
 import td.tower.TowerModifiers;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import java.util.List;
 

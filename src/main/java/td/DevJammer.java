@@ -2,8 +2,8 @@ package td;
 
 import td.stat.DisruptionAura;
 import td.tower.Tower;
-import td.util.GameWorld;
 import td.util.ThreadConfined;
+import td.world.GameWorld;
 
 import java.util.IdentityHashMap;
 import java.util.Map;

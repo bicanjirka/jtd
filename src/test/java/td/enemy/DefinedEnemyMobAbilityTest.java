@@ -14,10 +14,10 @@ import td.effect.SprintTemplate;
 import td.fixtures.BoardFixtures;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
-import td.util.GameWorld;
+import td.path.Path;
+import td.path.Vec2;
 import td.util.RandomSource;
-import td.wave.Path;
-import td.wave.Vec2;
+import td.world.GameWorld;
 
 import java.util.List;
 

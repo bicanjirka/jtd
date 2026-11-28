@@ -5,8 +5,10 @@ import td.enemy.EnemyDefinition;
 import td.enemy.EnemyMob;
 import td.enemy.Rank;
 import td.enemy.SpawnParameters;
-import td.util.GameWorld;
+import td.path.PathCoverage;
+import td.path.Vec2;
 import td.util.RandomSource;
+import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.List;

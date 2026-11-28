@@ -4,9 +4,9 @@ import td.GameEngine;
 import td.economy.EconomyState;
 import td.level.LevelDefinition;
 import td.save.GameSave;
-import td.util.GameHost;
 import td.util.RandomSource;
 import td.util.ThreadConfined;
+import td.world.GameHost;
 
 import java.util.List;
 import java.util.Optional;

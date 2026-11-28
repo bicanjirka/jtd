@@ -8,7 +8,7 @@ import td.effect.EffectKind;
 import td.effect.HealTemplate;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import java.util.List;
 

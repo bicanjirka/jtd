@@ -11,8 +11,8 @@ import td.fixtures.FakeTower;
 import td.fixtures.WorldFixtures;
 import td.tower.Tower;
 import td.tower.upgrade.UpgradeTree;
-import td.util.GameWorld;
 import td.util.TickRate;
+import td.world.GameWorld;
 
 import java.util.List;
 import java.util.Map;

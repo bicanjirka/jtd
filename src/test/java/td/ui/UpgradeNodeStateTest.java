@@ -5,7 +5,7 @@ import td.fixtures.FakeTower;
 import td.fixtures.WorldFixtures;
 import td.tower.upgrade.UpgradeTier;
 import td.ui.UpgradeNodeState.Look;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static td.fixtures.TierTrees.A1;

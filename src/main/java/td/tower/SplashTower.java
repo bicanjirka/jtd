@@ -8,6 +8,7 @@ import td.effect.EffectKind;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
 import td.enemy.HitResult;
+import td.path.Vec2;
 import td.stat.StatModifiers;
 import td.tower.ability.AbilityCharge;
 import td.tower.ability.AbilityUnits;
@@ -68,9 +69,8 @@ import td.tower.upgrade.UpgradeCondition;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
-import td.util.GameWorld;
 import td.util.ThreadConfined;
-import td.wave.Vec2;
+import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.Collections;

@@ -5,9 +5,9 @@ import td.board.BoardGround;
 import td.enemy.BodyArchetype;
 import td.enemy.EnemyDefinition;
 import td.enemy.RankedEnemy;
-import td.wave.PathColor;
+import td.path.PathColor;
+import td.path.Point;
 import td.wave.PathDefinition;
-import td.wave.Point;
 import td.wave.WaveDefinition;
 
 import java.util.ArrayList;

@@ -1,13 +1,13 @@
 package td.ui;
 
 import td.enemy.EnemyDefinition;
+import td.path.PathColor;
 import td.ui.render.PathMarkerBrightness;
 import td.ui.render.PathMarkerDraw;
 import td.ui.render.PathMarkerShape;
-import td.util.GameWorld;
 import td.util.ThreadConfined;
-import td.wave.PathColor;
 import td.wave.Wave;
+import td.world.GameWorld;
 
 import javax.swing.JPanel;
 

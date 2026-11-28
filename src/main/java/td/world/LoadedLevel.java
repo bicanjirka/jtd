@@ -1,0 +1,102 @@
+package td.world;
+
+import td.board.BoardGeometry;
+import td.board.BoardGround;
+import td.cell.CellGrid;
+import td.enemy.EnemyCatalog;
+import td.enemy.Rank;
+import td.path.Path;
+import td.path.PathColor;
+import td.wave.Wave;
+
+import java.util.Comparator;
+import java.util.List;
+
+/**
+ * Everything a level install replaces, as one immutable value published through
+ * {@link GameWorld#level()}. The parts are correlated: the board describes the grid, and the paths
+ * marked its unbuildable cells.
+ * <p>
+ * Every path has the same number of waves, so {@link #waveCount()} is one round count and
+ * {@link #wavesAt(int)} is everything round N starts. {@link #none()} means no level is loaded.
+ */
+public record LoadedLevel(CellGrid cells, BoardGeometry board, List<PathRuntime> paths, EnemyCatalog catalog,
+                          BoardGround ground) {
+
+    /** Copies the list, so the caller cannot change it after publication. */
+    public LoadedLevel {
+        paths = List.copyOf(paths);
+    }
+
+    /** On a plain ground. */
+    public LoadedLevel(CellGrid cells, BoardGeometry board, List<PathRuntime> paths, EnemyCatalog catalog) {
+        this(cells, board, paths, catalog, BoardGround.plain());
+    }
+
+    /** Fresh each call: a catalog takes registrations, so no two worlds may share one. */
+    public static LoadedLevel none() {
+        // One degenerate path rather than none, so pathAt(0) resolves before any level loads.
+        return new LoadedLevel(CellGrid.empty(), BoardGeometry.empty(),
+                List.of(new PathRuntime(new Path(List.of()), List.of(), PathColor.DEFAULT)), EnemyCatalog.builtIn());
+    }
+
+    public boolean isLoaded() {
+        return this.cells.isLoaded();
+    }
+
+    public int pathCount() {
+        return this.paths.size();
+    }
+
+    public Path pathAt(int pathIndex) {
+        return this.paths.get(pathIndex).path();
+    }
+
+    /** Rounds in this level; {@code 0} for {@link #none()}. */
+    public int waveCount() {
+        return this.paths.isEmpty() ? 0 : this.paths.getFirst().waves().size();
+    }
+
+    /**
+     * Every path's wave at {@code round}, in path order.
+     *
+     * @throws IndexOutOfBoundsException for a missing round
+     */
+    public List<Wave> wavesAt(int round) {
+        return this.paths.stream().map(pathRuntime -> pathRuntime.waves().get(round)).toList();
+    }
+
+    /** The highest rank round {@code round} sends down any path. */
+    public Rank highestRankAt(int round) {
+        return this.wavesAt(round).stream().map(Wave::highestRank).max(Comparator.naturalOrder()).orElse(Rank.GRUNT);
+    }
+
+    /** What round {@code round} pays when it clears with no enemy leaked: every path's wave adds its own. */
+    public int clearBonusAt(int round) {
+        return this.wavesAt(round).stream().mapToInt(Wave::clearBonus).sum();
+    }
+
+    /** What every enemy round {@code round} sends down any path pays when killed. */
+    public int bountyAt(int round) {
+        return this.wavesAt(round).stream().mapToInt(Wave::bounty).sum();
+    }
+
+    /** Whether round {@code round} sends a unique enemy down any path. */
+    public boolean uniqueAt(int round) {
+        return this.wavesAt(round).stream().anyMatch(Wave::hasUnique);
+    }
+
+    /** This level with one wave-less path replacing all others, for previews and tests. */
+    public LoadedLevel withSinglePath(Path path) {
+        return new LoadedLevel(this.cells, this.board, List.of(new PathRuntime(path, List.of(), PathColor.DEFAULT)),
+                this.catalog, this.ground);
+    }
+
+    public LoadedLevel withBoard(BoardGeometry board) {
+        return new LoadedLevel(this.cells, board, this.paths, this.catalog, this.ground);
+    }
+
+    public LoadedLevel withCatalog(EnemyCatalog catalog) {
+        return new LoadedLevel(this.cells, this.board, this.paths, catalog, this.ground);
+    }
+}

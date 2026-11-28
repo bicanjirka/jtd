@@ -8,7 +8,7 @@ import td.effect.Effect;
 import td.effect.EffectKind;
 import td.effect.EffectTemplate;
 import td.stat.DisruptionPenalty;
-import td.util.GameWorld;
+import td.world.GameWorld;
 import td.zone.Zone;
 import td.zone.ZoneOwner;
 

@@ -2,7 +2,7 @@ package td.balance;
 
 import org.assertj.core.data.Offset;
 import org.junit.jupiter.api.Test;
-import td.wave.Point;
+import td.path.Point;
 
 import java.util.List;
 import java.util.Map;

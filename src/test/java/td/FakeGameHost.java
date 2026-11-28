@@ -1,7 +1,7 @@
 package td;
 
-import td.util.GameHost;
 import td.util.RandomSource;
+import td.world.GameHost;
 
 /**
  * A {@link GameHost} that forwards to a real engine like the UI does, minus Swing, so tests see

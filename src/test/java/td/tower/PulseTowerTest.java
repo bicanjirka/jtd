@@ -13,8 +13,8 @@ import td.fixtures.TowerFixtures;
 import td.fixtures.UpgradePaths;
 import td.fixtures.WorldFixtures;
 import td.tower.pulse.PulseSpec;
-import td.util.GameWorld;
 import td.util.TickRate;
+import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.List;

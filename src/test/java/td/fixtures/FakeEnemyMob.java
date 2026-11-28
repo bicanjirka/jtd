@@ -12,7 +12,7 @@ import td.enemy.EnemyMob;
 import td.enemy.EnemyMobVisitor;
 import td.enemy.HitResult;
 import td.enemy.Rank;
-import td.wave.Vec2;
+import td.path.Vec2;
 
 import java.util.ArrayList;
 import java.util.EnumSet;

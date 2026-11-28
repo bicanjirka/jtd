@@ -10,8 +10,8 @@ import td.level.BuiltInLevelCatalog;
 import td.ui.BoardRenderer;
 import td.ui.Java2DFrameRenderer;
 import td.ui.render.RenderFrame;
-import td.util.GameHost;
-import td.util.GameWorld;
+import td.world.GameHost;
+import td.world.GameWorld;
 import td.util.TickRate;
 
 /** The board sheets: the art on a real level's ground, through the game's own renderer. Throwaway lab code. */

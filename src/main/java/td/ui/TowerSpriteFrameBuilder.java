@@ -22,7 +22,7 @@ import td.ui.render.TowerCue;
 import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
 import td.ui.render.TowerSpriteDraw;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.Comparator;

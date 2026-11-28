@@ -28,9 +28,9 @@ import td.ui.render.ZoneDetailDraw;
 import td.ui.render.ZoneDraw;
 import td.ui.render.ZoneGroundPieceDraw;
 import td.ui.render.ZonePatchDraw;
-import td.util.GameWorld;
-import td.util.LoadedLevel;
-import td.util.PathRuntime;
+import td.world.GameWorld;
+import td.world.LoadedLevel;
+import td.world.PathRuntime;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -3,7 +3,7 @@ package td.enemy;
 import org.junit.jupiter.api.Test;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import java.util.List;
 

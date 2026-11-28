@@ -16,8 +16,8 @@ import td.enemy.ShoveAlliesAction;
 import td.enemy.SpawnEnemiesAction;
 import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
+import td.path.Point;
 import td.wave.PathDefinition;
-import td.wave.Point;
 import td.wave.WaveDefinition;
 import td.wave.WaveScript;
 

@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 import td.enemy.EnemyDefinition;
 import td.fixtures.EnemyFixtures;
 import td.level.LevelDefinition;
-import td.wave.Point;
+import td.path.Point;
 import td.wave.WaveDefinition;
 
 import java.util.List;

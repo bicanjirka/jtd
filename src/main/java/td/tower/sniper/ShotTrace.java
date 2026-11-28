@@ -1,6 +1,6 @@
 package td.tower.sniper;
 
-import td.wave.Vec2;
+import td.path.Vec2;
 
 /**
  * Where a shot went and what it was.

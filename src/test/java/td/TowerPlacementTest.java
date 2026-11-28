@@ -9,7 +9,7 @@ import td.fixtures.WorldFixtures;
 import td.tower.SniperTower;
 import td.tower.Tower;
 import td.tower.TowerFactory;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import java.util.Optional;
 

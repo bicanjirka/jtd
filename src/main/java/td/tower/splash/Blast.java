@@ -1,6 +1,6 @@
 package td.tower.splash;
 
-import td.wave.Vec2;
+import td.path.Vec2;
 
 /**
  * A stone that burst.

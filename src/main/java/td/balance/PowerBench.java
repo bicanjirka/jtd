@@ -6,13 +6,13 @@ import td.damage.DamageMix;
 import td.enemy.EnemyMob;
 import td.level.LevelDefinition;
 import td.level.LevelOutcome;
-import td.util.GameHost;
+import td.path.ArcLengthPath;
+import td.path.Point;
+import td.path.Vec2;
 import td.util.RandomSource;
-import td.wave.ArcLengthPath;
 import td.wave.PathDefinition;
-import td.wave.Point;
-import td.wave.Vec2;
 import td.wave.WaveDefinition;
+import td.world.GameHost;
 
 import java.util.ArrayList;
 import java.util.Arrays;

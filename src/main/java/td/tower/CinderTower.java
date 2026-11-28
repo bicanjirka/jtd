@@ -32,9 +32,9 @@ import td.tower.upgrade.UpgradeCluster;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
-import td.util.GameWorld;
 import td.util.ThreadConfined;
 import td.util.TickRate;
+import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,6 +1,6 @@
 # 0017. The domain packages form one cycle through `GameWorld`; only boundaries that hold are enforced
 
-- Status: Accepted
+- Status: Superseded by 0030
 - Date: 2026-10-28
 
 ## Context

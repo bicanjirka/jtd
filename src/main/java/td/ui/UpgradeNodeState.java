@@ -4,7 +4,7 @@ import td.tower.Tower;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeState;
 import td.tower.upgrade.UpgradeTree;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 /**
  * How the Upgrades panel shows one node now, read once per refresh.

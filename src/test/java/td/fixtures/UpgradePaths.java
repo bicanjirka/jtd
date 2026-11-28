@@ -2,7 +2,7 @@ package td.fixtures;
 
 import td.tower.Tower;
 import td.tower.upgrade.UpgradeNode;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 /**
  * Finds and buys a tower's upgrade nodes by display name, so a test names the node it is about and

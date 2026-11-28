@@ -1,8 +1,8 @@
 package td.tower.splash;
 
+import td.path.Vec2;
 import td.tower.ShotFlight;
 import td.tower.TowerStats;
-import td.wave.Vec2;
 
 /**
  * A stone on its way: unguided, from the tower to where its target stood, with the stats it was thrown with.

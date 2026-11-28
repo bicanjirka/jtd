@@ -10,7 +10,10 @@ import td.enemy.EnemyMob;
 import td.enemy.Rank;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
-import td.util.GameWorld;
+import td.path.Path;
+import td.path.PathCoverage;
+import td.path.Vec2;
+import td.world.GameWorld;
 
 import java.util.Arrays;
 import java.util.List;

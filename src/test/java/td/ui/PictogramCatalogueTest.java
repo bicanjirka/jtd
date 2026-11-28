@@ -10,9 +10,9 @@ import td.term.Term;
 import td.tower.AbstractTower;
 import td.tower.TowerFactory;
 import td.tower.TowerTerm;
-import td.util.GameHost;
-import td.util.GameWorld;
 import td.wave.ShapeKeyword;
+import td.world.GameHost;
+import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.Arrays;

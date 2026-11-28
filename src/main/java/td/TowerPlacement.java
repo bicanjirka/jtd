@@ -8,8 +8,8 @@ import td.cell.CellGrid;
 import td.cell.CellHighlight;
 import td.tower.Tower;
 import td.tower.TowerFactory;
-import td.util.GameWorld;
 import td.util.ThreadConfined;
+import td.world.GameWorld;
 
 import java.util.Optional;
 import java.util.function.Supplier;

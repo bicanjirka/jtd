@@ -1,9 +1,9 @@
 package td.ui;
 
 import td.level.LevelDefinition;
-import td.wave.PathBuilder;
+import td.path.PathBuilder;
+import td.path.Vec2;
 import td.wave.PathDefinition;
-import td.wave.Vec2;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;

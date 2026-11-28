@@ -1,6 +1,6 @@
 package td.tower;
 
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 /**
  * Builds towers from their {@link Type}. The {@code createTower} switch has no {@code default}, so

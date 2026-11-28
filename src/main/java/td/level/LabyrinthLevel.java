@@ -24,11 +24,11 @@ import td.enemy.SelfTarget;
 import td.enemy.StrideMovement;
 import td.enemy.SwingCurve;
 import td.enemy.SwingMovement;
+import td.path.PathColor;
+import td.path.Point;
 import td.stat.DisruptionAura;
 import td.stat.EnemyStat;
-import td.wave.PathColor;
 import td.wave.PathDefinition;
-import td.wave.Point;
 import td.wave.WaveDefinition;
 
 import java.util.List;

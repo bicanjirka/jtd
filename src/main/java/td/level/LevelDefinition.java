@@ -3,11 +3,11 @@ package td.level;
 import td.board.BoardGround;
 import td.enemy.EnemyDefinition;
 import td.enemy.RankedEnemy;
-import td.wave.PathColor;
+import td.path.PathColor;
+import td.path.Point;
+import td.path.smoothing.PathSmoothing;
 import td.wave.PathDefinition;
-import td.wave.Point;
 import td.wave.WaveDefinition;
-import td.wave.smoothing.PathSmoothing;
 
 import java.util.List;
 

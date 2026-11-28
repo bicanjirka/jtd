@@ -12,8 +12,8 @@ import td.ui.render.SheetLine;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
 import td.ui.render.TowerSheet;
-import td.util.GameWorld;
 import td.util.ThreadConfined;
+import td.world.GameWorld;
 
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;

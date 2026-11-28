@@ -5,7 +5,7 @@ import td.term.TermText;
 import td.tower.AbstractTower;
 import td.tower.TowerStat;
 import td.tower.upgrade.UpgradeTree;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import java.util.List;
 

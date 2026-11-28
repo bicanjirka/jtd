@@ -1,6 +1,6 @@
 package td.enemy;
 
-import td.wave.Vec2;
+import td.path.Vec2;
 
 /**
  * An enemy as targeting and aiming see it: where it is, whether it may be affected, and whether it

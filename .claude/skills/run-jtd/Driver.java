@@ -9,7 +9,7 @@ import td.enemy.EnemyMob;
 import td.enemy.Rank;
 import td.level.LevelDefinition;
 import td.util.GameStartupException;
-import td.util.GameWorld;
+import td.world.GameWorld;
 import td.wave.Wave;
 import td.wave.WaveContent;
 import td.wave.WaveScript;

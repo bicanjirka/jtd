@@ -2,11 +2,11 @@ package td.fixtures;
 
 import td.board.BoardGeometry;
 import td.enemy.EnemyCatalog;
-import td.util.GameWorld;
+import td.path.Path;
+import td.path.Vec2;
 import td.util.RandomSource;
-import td.util.RecordingGameHost;
-import td.wave.Path;
-import td.wave.Vec2;
+import td.world.GameWorld;
+import td.world.RecordingGameHost;
 
 import java.util.List;
 

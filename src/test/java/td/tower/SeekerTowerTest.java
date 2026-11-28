@@ -13,12 +13,12 @@ import td.fixtures.FakeEnemyMob;
 import td.fixtures.TowerFixtures;
 import td.fixtures.UpgradePaths;
 import td.fixtures.WorldFixtures;
+import td.path.Vec2;
 import td.stat.DisruptionPenalty;
 import td.tower.seeker.FeedingMechanic;
 import td.tower.seeker.MissileKind;
 import td.tower.seeker.ReleaseMechanic;
-import td.util.GameWorld;
-import td.wave.Vec2;
+import td.world.GameWorld;
 import td.zone.Zone;
 import td.zone.ZoneOwner;
 

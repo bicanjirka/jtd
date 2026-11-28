@@ -1,10 +1,10 @@
 package td.fixtures;
 
 import td.level.LevelDefinition;
-import td.wave.Path;
+import td.path.Path;
+import td.path.Point;
+import td.path.Vec2;
 import td.wave.PathDefinition;
-import td.wave.Point;
-import td.wave.Vec2;
 import td.wave.WaveDefinition;
 
 import java.util.ArrayList;

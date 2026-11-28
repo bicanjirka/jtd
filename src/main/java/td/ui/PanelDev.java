@@ -9,9 +9,9 @@ import td.term.Side;
 import td.term.TermNumbers;
 import td.tower.TowerTerm;
 import td.ui.render.Palette;
-import td.util.GameWorld;
 import td.util.ThreadConfined;
 import td.wave.WaveScriptSuggestions.Result;
+import td.world.GameWorld;
 
 import javax.swing.AbstractAction;
 import javax.swing.JComponent;

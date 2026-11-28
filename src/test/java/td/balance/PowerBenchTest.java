@@ -14,9 +14,9 @@ import td.enemy.OnFirstDamageTakenTrigger;
 import td.enemy.SelfTarget;
 import td.fixtures.EnemyFixtures;
 import td.level.LevelDefinition;
+import td.path.Point;
 import td.stat.DisruptionAura;
 import td.wave.PathDefinition;
-import td.wave.Point;
 import td.wave.WaveDefinition;
 
 import java.util.List;

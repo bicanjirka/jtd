@@ -14,12 +14,12 @@ import td.enemy.Rank;
 import td.tower.Tower;
 import td.tower.TowerTerm;
 import td.util.GameStartupException;
-import td.util.GameWorld;
-import td.util.LoadedLevel;
 import td.wave.Wave;
 import td.wave.WaveContent;
 import td.wave.WaveScript;
 import td.wave.WaveScriptSuggestions;
+import td.world.GameWorld;
+import td.world.LoadedLevel;
 
 import java.util.List;
 import java.util.Optional;

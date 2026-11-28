@@ -9,8 +9,8 @@ import td.tower.splash.HexCaster;
 import td.tower.splash.HexJump;
 import td.tower.splash.HexKeeper;
 import td.tower.splash.HexSpec;
-import td.util.GameWorld;
 import td.util.ThreadConfined;
+import td.world.GameWorld;
 
 /**
  * The dev panel as a Hexer with no tower: the hexes it puts on are paid out by the Hexer's own rules, at a bare

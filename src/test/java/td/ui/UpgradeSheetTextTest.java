@@ -15,7 +15,7 @@ import td.ui.render.Palette;
 import td.ui.render.SheetLine;
 import td.ui.render.SheetLine.Glyph;
 import td.ui.render.SheetLine.Row;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import java.util.List;
 

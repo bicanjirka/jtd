@@ -7,7 +7,7 @@ import td.tower.SniperTower;
 import td.ui.render.Palette;
 import td.ui.render.RefundMarkDraw;
 import td.ui.render.TowerStatusDraw;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

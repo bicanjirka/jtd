@@ -3,11 +3,11 @@ package td.level;
 import td.board.BoardGround;
 import td.board.BoardLight;
 import td.board.GroundMotif;
-import td.wave.PathColor;
+import td.path.PathColor;
+import td.path.Point;
+import td.path.smoothing.ArcCornerSmoothing;
 import td.wave.PathDefinition;
-import td.wave.Point;
 import td.wave.WaveDefinition;
-import td.wave.smoothing.ArcCornerSmoothing;
 
 import java.util.List;
 

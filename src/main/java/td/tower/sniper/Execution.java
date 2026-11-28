@@ -1,7 +1,7 @@
 package td.tower.sniper;
 
 import td.enemy.EnemyMob;
-import td.wave.Vec2;
+import td.path.Vec2;
 
 /**
  * An enemy an execution killed.

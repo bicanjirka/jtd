@@ -6,7 +6,7 @@ import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeState;
 import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import java.util.List;
 

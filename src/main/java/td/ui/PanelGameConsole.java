@@ -1,8 +1,8 @@
 package td.ui;
 
 import td.tower.Tower;
-import td.util.GameWorld;
 import td.util.ThreadConfined;
+import td.world.GameWorld;
 
 import javax.swing.JPanel;
 

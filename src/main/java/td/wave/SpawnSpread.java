@@ -1,5 +1,6 @@
 package td.wave;
 
+import td.path.Vec2;
 import td.util.RandomSource;
 
 /**

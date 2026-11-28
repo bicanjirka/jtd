@@ -1,8 +1,8 @@
 package td.enemy;
 
 import td.util.GameStartupException;
-import td.util.GameWorld;
 import td.wave.WaveScript;
+import td.world.GameWorld;
 
 import java.util.HashSet;
 import java.util.LinkedHashMap;

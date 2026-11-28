@@ -13,11 +13,11 @@ import td.tower.upgrade.UpgradeNode;
 import td.ui.BoardRenderer;
 import td.ui.FramePaintTimer;
 import td.ui.render.RenderFrame;
-import td.util.GameHost;
-import td.util.GameWorld;
 import td.util.RandomSource;
 import td.util.ThreadConfined;
 import td.util.TickRate;
+import td.world.GameHost;
+import td.world.GameWorld;
 
 import java.lang.management.ManagementFactory;
 import java.util.Arrays;

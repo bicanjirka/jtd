@@ -2,7 +2,7 @@ package td.enemy;
 
 import td.economy.EconomyDelta;
 import td.economy.EconomyLedger;
-import td.util.PlaytestRules;
+import td.world.PlaytestRules;
 
 /**
  * Settles a finished walk with the economy: a kill pays its bounty and a score its rank weighs, a leak costs that

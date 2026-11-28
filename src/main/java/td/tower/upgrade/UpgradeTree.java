@@ -4,7 +4,7 @@ import td.stat.StatModifiers;
 import td.tower.Tower;
 import td.tower.TowerStat;
 import td.tower.proc.Proc;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.Arrays;

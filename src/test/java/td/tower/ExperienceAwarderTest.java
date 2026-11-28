@@ -9,7 +9,7 @@ import td.fixtures.UpgradePaths;
 import td.fixtures.WorldFixtures;
 import td.tower.aura.KinshipMechanic;
 import td.tower.aura.MentorMechanic;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

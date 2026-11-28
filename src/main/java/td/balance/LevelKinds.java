@@ -11,10 +11,10 @@ import td.enemy.RewindAction;
 import td.enemy.ShoveAlliesAction;
 import td.enemy.SpawnEnemiesAction;
 import td.level.LevelDefinition;
-import td.util.GameHost;
-import td.util.LoadedLevel;
 import td.util.RandomSource;
 import td.wave.Wave;
+import td.world.GameHost;
+import td.world.LoadedLevel;
 
 import java.util.LinkedHashSet;
 import java.util.List;

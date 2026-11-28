@@ -10,8 +10,8 @@ import td.tower.AppliedEffect;
 import td.tower.TowerFactory;
 import td.tower.TowerTerm;
 import td.tower.upgrade.UpgradeNode;
-import td.util.GameWorld;
 import td.wave.ShapeKeyword;
+import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.Arrays;

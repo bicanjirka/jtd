@@ -1,8 +1,8 @@
 package td.tower.upgrade;
 
 import td.tower.Tower;
-import td.util.GameWorld;
 import td.util.ThreadConfined;
+import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.List;

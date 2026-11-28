@@ -1,7 +1,7 @@
 package td.tower.splash;
 
 import td.enemy.EnemyMob;
-import td.wave.Vec2;
+import td.path.Vec2;
 
 import java.util.Optional;
 

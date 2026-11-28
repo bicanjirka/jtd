@@ -2,11 +2,11 @@ package td.balance;
 
 import org.junit.jupiter.api.Test;
 import td.level.LevelDefinition;
+import td.path.Point;
+import td.path.smoothing.ArcCornerSmoothing;
 import td.tower.TowerFactory;
 import td.wave.PathDefinition;
-import td.wave.Point;
 import td.wave.WaveDefinition;
-import td.wave.smoothing.ArcCornerSmoothing;
 
 import java.util.EnumSet;
 import java.util.List;

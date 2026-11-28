@@ -8,7 +8,7 @@ import td.economy.EconomyDelta;
 import td.economy.EconomyLedger;
 import td.enemy.EnemyMob;
 import td.enemy.HitResult;
-import td.util.GameHost;
+import td.world.GameHost;
 
 import java.util.ArrayList;
 import java.util.List;

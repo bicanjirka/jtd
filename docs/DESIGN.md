@@ -80,17 +80,18 @@ What each package hides today:
 | `tower` | how a tower attacks and grows; `tower.targeting`: whom an attack may pick; `tower.ability`: how an ability charges |
 | `projectile`, `zone` | what lives on after a shot |
 | `economy` | money and lives |
-| `wave` | where distance *d* along a path is, and the wave-script language |
+| `path` | where distance *d* along a path is |
+| `wave` | the wave-script language, and what a round sends |
 | `level` | each built-in level's content |
 | `save` | the save text |
 | `term` | the game's vocabulary and the text that mentions it |
 | `ui.render` | what a frame contains (AWT-free) |
 | `ui` | how it all looks and is operated |
-| `util` | thread and tick primitives, plus the world that hands out collaborators |
+| `util` | thread, tick and chance primitives |
+| `world` | which collaborators exist, and the level they are loaded with |
 | `balance` | how a headless player plays and how numbers are judged |
 
-`wave` and `util` hide two decisions each: known, accepted for now, and in `TODO.md`. A new package
-adds its row here in the same commit.
+A new package adds its row here, and its block in `checkstyle-imports.xml`, in the same commit.
 
 ### Where new code goes
 
@@ -110,24 +111,28 @@ Dependencies point down this list. A lower layer never imports a higher one.
 
 ```mermaid
 flowchart BT
-    leaves["leaves: damage, term, board, util primitives"]
-    values["values and rules: stat, economy, effect, path geometry"]
-    actors["actors: enemy, tower (+ targeting), projectile, zone, cell"]
-    content["content: wave scripts, level"]
-    world["world: GameWorld, LoadedLevel"]
-    outside["outside: td (engine, loop), save, ui, balance"]
+    leaves["leaves: util, term, damage, board, path"]
+    values["values and rules: stat, economy, effect, tower.ability"]
+    actors["actors and the world: enemy, tower, projectile, zone, cell, wave, world"]
+    content["content and saves: level, save"]
+    outside["outside: td (engine, loop), ui, balance"]
     values --> leaves
     actors --> values
     content --> actors
-    world --> actors
-    outside --> world
+    outside --> content
 ```
 
-The actor packages and the world form one dependency cycle by design: actors take `GameWorld`,
-which owns their rosters. Breaking it would take a narrow context interface per package, and
-decision record 0004 measured that each would be about as wide as `GameWorld` itself (0017). The
-boundaries that do hold are checked in `checkstyle-imports.xml`; a new boundary worth keeping goes
-there, not into prose.
+The map is checked: `checkstyle-imports.xml` lists what each package may import from `td`, and
+`mvn verify` rejects the rest (record 0030). The actor packages and the world form one dependency
+cycle by design: actors take `GameWorld`, which owns their rosters. Breaking it would take a narrow
+context interface per package, and decision record 0004 measured that each would be about as wide
+as `GameWorld` itself. Inside the cycle the map still keeps edges out: an enemy never imports a
+tower, targeting never imports the world, a tower's own parts never import another tower's.
+
+When the map rejects an import, the import is the question, not the map. Ask what the lower
+package needs to know: usually a value it can be handed (§3, stamp to data), a query on a type it
+already sees, or a fact the upper package should report instead (§3, facts go up). Widen the map
+only for a link the game's rules have, and say which in the commit body.
 
 ## 3. Coupling: how units talk
 

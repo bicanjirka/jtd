@@ -17,7 +17,7 @@ import td.enemy.TraitContext;
 import td.stat.BaseStats;
 import td.stat.EnemyStat;
 import td.stat.StatSheet;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import java.util.List;
 

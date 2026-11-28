@@ -30,11 +30,11 @@ import td.enemy.SelfTarget;
 import td.enemy.SpawnEnemiesAction;
 import td.enemy.SwingCurve;
 import td.enemy.SwingMovement;
-import td.wave.PathColor;
+import td.path.PathColor;
+import td.path.Point;
+import td.path.smoothing.QuadraticBezierSmoothing;
 import td.wave.PathDefinition;
-import td.wave.Point;
 import td.wave.WaveDefinition;
-import td.wave.smoothing.QuadraticBezierSmoothing;
 
 import java.util.List;
 

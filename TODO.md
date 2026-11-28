@@ -132,23 +132,28 @@ position and the visitor, `AuraTower` wants position and type.
 - **Approach:** as for `Tower`: split along the lines its consumers already use (a hit, an effect, a
   query a bonus reads) when one is actually hurt by the width.
 
-### `td.util` mixes leaves and the world
+### The outside layer is one cycle: `td.ui` imports `td`
 
-`td.util` holds small leaf helpers beside `GameWorld` and `GameHost`, so importing a helper looks the
-same as depending on the whole world.
+`td.ui` is meant to observe the engine, yet five of its files import the engine's package: two panels reach for
+the frame, and the dev panel and the header take types that sit beside `GameEngine`. So `td`, `td.ui` and
+`td.balance` are one cycle, and the layer map (ADR 0030) has to allow `td.ui` to import `td`.
 
-- **Where:** `td.util`.
-- **Approach:** split it into leaves and a `td.world` package. Almost every package imports it, so do it
-  only together with a full layer map of the packages, which has been decided against for now.
+- **Where:** `td.ui.GameBoard` and `PanelTowerSelector` (import `td.TowerDefense`); `PanelDev` and `DevFieldSlots`
+  (`td.DevControls`, `DevEffects`, `DevSelection`, `DevField`); `PanelHeader` (`td.TickSpeed`);
+  `td.PerformanceHarness` (`td.balance.BoardSurvey`).
+- **Approach:** `docs/quality/engine.md` and `docs/quality/ui.md`: the dev controls move to a `td.dev` package and
+  `TickSpeed` beside the loop's other values, the two panels talk upward through a setter as `ui/CLAUDE.md` asks,
+  and the map's `<allow pkg="td" exact-match="true"/>` under `ui` is deleted.
 
-### Path geometry lives in `td.wave`
+### The Sniper's Hemorrhage reads the Mortar's bleed length
 
-`Vec2`, `Point`, the `Path*` types, `ArcLengthPath` and the smoothing are geometry, not wave scripts,
-yet everything that moves along a path imports `td.wave` for them.
+How long a bleed lasts is one number two towers share, and it lives in the Mortar's `ShrapnelMechanic`, so
+`td.tower.sniper` imports `td.tower.mortar`: the one edge between two towers' packages, named in the layer map.
 
-- **Where:** `td.wave`.
-- **Approach:** move them into a geometry package. About 70 files import them, so do it only with the
-  same layer map.
+- **Where:** `td.tower.sniper.HemorrhageMechanic.BLEED_TICKS`, `td.tower.mortar.ShrapnelMechanic.BLEED_TICKS`,
+  `MortarTower`'s Heavy bleed.
+- **Approach:** the length belongs to the bleed: a constant beside `Effect.bleeding` (or on the kind's rule) that
+  both mechanics read. Then delete the `ShrapnelMechanic` line from `checkstyle-imports.xml`.
 
 ### `EnemyMob`/`Tower`/`Projectile` use Visitor, not a sealed type + switch
 

@@ -9,7 +9,7 @@ import td.tower.upgrade.UpgradeTree;
 import td.ui.render.InfoSheet;
 import td.ui.render.SheetLine;
 import td.ui.render.TowerSheet;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import java.util.Arrays;
 import java.util.List;

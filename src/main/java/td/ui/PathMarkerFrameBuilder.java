@@ -1,12 +1,12 @@
 package td.ui;
 
+import td.path.ArcLengthPath;
+import td.path.Path;
+import td.path.PathColor;
+import td.path.PathPose;
 import td.ui.render.PathMarkerBrightness;
 import td.ui.render.PathMarkerDraw;
 import td.ui.render.PathMarkerShape;
-import td.wave.ArcLengthPath;
-import td.wave.Path;
-import td.wave.PathColor;
-import td.wave.PathPose;
 
 import java.util.ArrayList;
 import java.util.List;

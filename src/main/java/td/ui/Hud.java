@@ -1,6 +1,6 @@
 package td.ui;
 
-import td.wave.PathColor;
+import td.path.PathColor;
 
 import javax.swing.AbstractButton;
 import javax.swing.BorderFactory;

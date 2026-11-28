@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 import td.fixtures.TierTrees;
 import td.fixtures.WorldFixtures;
 import td.tower.Tower;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static td.fixtures.TierTrees.A1;

@@ -1,6 +1,6 @@
 package td.ui.render;
 
-import td.wave.PathColor;
+import td.path.PathColor;
 
 /**
  * One path marker in the path's {@code color}, dimmed or brightened by {@code brightness}. Every

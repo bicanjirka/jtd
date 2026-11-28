@@ -2,13 +2,13 @@ package td.balance;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import td.path.Point;
 import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
 import td.util.RandomSource;
 import td.util.ThreadConfined;
-import td.wave.Point;
 
 import java.util.ArrayList;
 import java.util.Comparator;

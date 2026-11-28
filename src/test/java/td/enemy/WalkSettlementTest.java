@@ -3,7 +3,7 @@ package td.enemy;
 import org.junit.jupiter.api.Test;
 import td.economy.EconomyLedger;
 import td.economy.EconomyState;
-import td.util.PlaytestRules;
+import td.world.PlaytestRules;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

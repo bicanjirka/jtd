@@ -5,7 +5,7 @@ import td.fixtures.WorldFixtures;
 import td.ui.render.Palette;
 import td.ui.render.ZoneDraw;
 import td.ui.render.ZonePatchDraw;
-import td.util.GameWorld;
+import td.world.GameWorld;
 import td.zone.Zone;
 import td.zone.ZoneKind;
 import td.zone.ZoneOwner;

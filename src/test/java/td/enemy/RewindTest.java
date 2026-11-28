@@ -9,7 +9,7 @@ import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.stat.EnemyStat;
 import td.stat.StatCurves;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.List;

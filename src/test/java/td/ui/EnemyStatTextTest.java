@@ -20,7 +20,7 @@ import td.ui.render.SheetLine;
 import td.ui.render.SheetLine.Glyph;
 import td.ui.render.SheetLine.Row;
 import td.ui.render.SheetLine.Trend;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import java.util.List;
 import java.util.Optional;

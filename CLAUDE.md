@@ -54,11 +54,13 @@ violation. They are not restated here.
 
 `balance` (the measured pipeline: enemies, towers, waves and a play check) · `board` (scale, cell↔pixel
 math, the ground a board is painted on) · `cell` (squares, buildability) · `damage` · `economy` ·
-`effect` (timed status effects) · `enemy` · `level` · `projectile` · `save` (a game between rounds, as
+`effect` (timed status effects) · `enemy` · `level` · `path` (a path's pixel geometry, + `smoothing`) ·
+`projectile` · `save` (a game between rounds, as
 text) · `stat` (enemy stat sheet) · `term` (the game's vocabulary: terms and the text that mentions them) ·
 `tower` (+ `targeting`, `upgrade`, `proc`, `ability`, `aura`, `cinder`, `mortar`, `pulse`, `seeker`, `sniper`,
 `splash`) · `ui` (+ `render`) ·
-`util` (`GameWorld`, `GameHost`, `Threads`) · `wave` (path geometry, wave scripts) · `zone` (ground
+`util` (`Threads`, `TickRate`, `RandomSource`) · `wave` (wave scripts, rounds) · `world` (`GameWorld`, `GameHost`,
+the loaded level) · `zone` (ground
 zones that keep working after the shot that made them). `GameEngine`,
 `GameLoop`, `TowerDefense` and `Main` sit in `td`.
 
@@ -75,8 +77,10 @@ zones that keep working after the shot that made them). `GameEngine`,
   and their own previews; board content always goes through the pipeline.
 - **Depend on the narrowest thing.** `GameWorld` hands out collaborators
   (`world.economy().doPay(n)`, `world.towers().all()`); a consumer needing one takes that type,
-  one using most of the world takes `GameWorld`. `projectile` uses only `tower.targeting` from
-  `tower`; `effect` belongs to neither `tower` nor `enemy`; `stat` depends only on `damage` and `term`.
+  one using most of the world takes `GameWorld`.
+- **The layer map is `checkstyle-imports.xml`** (ADR 0030): what each package may import from `td`. An import it
+  rejects is a design question (`docs/DESIGN.md` §2), never a line to add to the map in passing. A new package gets
+  its block there in the commit that adds it.
 
 ## Threading
 

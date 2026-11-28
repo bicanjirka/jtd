@@ -15,7 +15,7 @@ import td.stat.StatWording;
 import td.ui.render.InfoSheet;
 import td.ui.render.SheetLine;
 import td.ui.render.SheetLine.Row;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import java.awt.Point;
 import java.awt.Rectangle;

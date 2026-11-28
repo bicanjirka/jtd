@@ -1,7 +1,7 @@
 package td.tower.sniper;
 
+import td.path.Vec2;
 import td.tower.TowerTerm;
-import td.wave.Vec2;
 
 import java.util.List;
 

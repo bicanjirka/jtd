@@ -1,6 +1,7 @@
 package td.ui;
 
 import td.enemy.EnemyMob;
+import td.path.Vec2;
 import td.projectile.ShellLook;
 import td.tower.AuraTower;
 import td.tower.CinderTower;
@@ -83,10 +84,9 @@ import td.ui.render.TracerDraw;
 import td.ui.render.TrailLook;
 import td.ui.render.WardOutlineDraw;
 import td.ui.render.ZoneDraw;
-import td.util.GameWorld;
 import td.util.ThreadConfined;
 import td.util.TickRate;
-import td.wave.Vec2;
+import td.world.GameWorld;
 
 import java.awt.geom.Point2D;
 import java.util.ArrayList;

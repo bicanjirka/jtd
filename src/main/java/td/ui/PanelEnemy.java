@@ -6,14 +6,14 @@ import td.enemy.EnemyDefinition;
 import td.enemy.EnemyMob;
 import td.enemy.Rank;
 import td.enemy.SpawnParameters;
+import td.path.Path;
+import td.path.Vec2;
 import td.stat.StatWording;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
-import td.util.GameHost;
-import td.util.GameWorld;
 import td.util.ThreadConfined;
-import td.wave.Path;
-import td.wave.Vec2;
+import td.world.GameHost;
+import td.world.GameWorld;
 
 import javax.swing.JPanel;
 

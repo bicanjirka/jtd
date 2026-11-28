@@ -3,12 +3,12 @@ package td.balance;
 import td.GameEngine;
 import td.cell.Cell;
 import td.economy.EconomyDelta;
+import td.path.Point;
 import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.tower.upgrade.UpgradeNode;
 import td.util.RandomSource;
 import td.util.ThreadConfined;
-import td.wave.Point;
 import td.wave.Wave;
 import td.wave.WaveProgress;
 

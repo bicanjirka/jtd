@@ -34,9 +34,9 @@ import td.tower.upgrade.RangeNodes;
 import td.tower.upgrade.UpgradeCluster;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
-import td.util.GameWorld;
 import td.util.ThreadConfined;
 import td.util.TickRate;
+import td.world.GameWorld;
 
 import java.util.LinkedHashMap;
 import java.util.List;

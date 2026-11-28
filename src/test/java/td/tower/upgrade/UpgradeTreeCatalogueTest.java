@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 import td.fixtures.WorldFixtures;
 import td.tower.Tower;
 import td.tower.TowerFactory;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import java.util.HashSet;
 import java.util.List;

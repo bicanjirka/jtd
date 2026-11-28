@@ -6,9 +6,9 @@ import td.enemy.EnemyMob;
 import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.tower.upgrade.*;
-import td.util.GameHost;
+import td.world.GameHost;
 import td.util.RandomSource;
-import td.wave.Point;
+import td.path.Point;
 import java.util.*;
 
 /**

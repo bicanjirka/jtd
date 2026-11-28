@@ -25,8 +25,8 @@ import td.tower.TowerTerm;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
-import td.util.GameWorld;
 import td.wave.WaveDefinition;
+import td.world.GameWorld;
 
 import java.util.Arrays;
 import java.util.List;

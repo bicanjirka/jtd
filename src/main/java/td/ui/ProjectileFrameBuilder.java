@@ -1,5 +1,6 @@
 package td.ui;
 
+import td.path.Vec2;
 import td.projectile.CannonballProjectile;
 import td.projectile.MissileLook;
 import td.projectile.MissileProjectile;
@@ -14,7 +15,6 @@ import td.ui.render.ProjectileDraw;
 import td.ui.render.ShellTrail;
 import td.ui.render.SmokeDraw;
 import td.ui.render.TrailLook;
-import td.wave.Vec2;
 
 import java.util.ArrayList;
 import java.util.List;

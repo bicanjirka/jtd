@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 import td.damage.Damage;
 import td.fixtures.WorldFixtures;
 import td.stat.EnemyStat;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import java.util.List;
 

@@ -5,7 +5,7 @@ import td.damage.Damage;
 import td.fixtures.WorldFixtures;
 import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.List;

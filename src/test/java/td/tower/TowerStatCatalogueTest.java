@@ -3,7 +3,7 @@ package td.tower;
 import org.junit.jupiter.api.Test;
 import td.fixtures.WorldFixtures;
 import td.tower.upgrade.UpgradeNode;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,6 +1,8 @@
 package td.wave;
 
-import td.wave.smoothing.PathSmoothing;
+import td.path.PathColor;
+import td.path.Point;
+import td.path.smoothing.PathSmoothing;
 
 import java.util.List;
 

@@ -7,10 +7,10 @@ import td.enemy.Rank;
 import td.enemy.SpawnParameters;
 import td.ui.EnemyFrameBuilder;
 import td.ui.Java2DFrameRenderer;
-import td.util.GameHost;
-import td.util.GameWorld;
-import td.wave.Path;
-import td.wave.Vec2;
+import td.world.GameHost;
+import td.world.GameWorld;
+import td.path.Path;
+import td.path.Vec2;
 
 import javax.imageio.ImageIO;
 import java.awt.Color;

@@ -1,7 +1,7 @@
 package td.tower.upgrade;
 
 import td.tower.Tower;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 /** The identity for {@link UpgradeCondition#and}: always satisfied. */
 final class AlwaysCondition implements UpgradeCondition {

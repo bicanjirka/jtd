@@ -10,7 +10,7 @@ import td.tower.upgrade.UpgradeTree;
 import td.ui.UpgradeTreeLayout.Link;
 import td.ui.UpgradeTreeLayout.Point;
 import td.ui.UpgradeTreeLayout.Spot;
-import td.util.GameWorld;
+import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.List;

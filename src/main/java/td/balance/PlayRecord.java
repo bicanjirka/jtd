@@ -3,9 +3,9 @@ package td.balance;
 import td.damage.DamageUnits;
 import td.effect.EffectKind;
 import td.enemy.Rank;
+import td.path.Point;
 import td.tower.TowerFactory;
 import td.util.TickRate;
-import td.wave.Point;
 
 import java.util.HashMap;
 import java.util.List;
