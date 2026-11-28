@@ -142,6 +142,105 @@ held. 07's two changed expected values are the deleted kinds' own (`charge 60` â
 hold `aGuaranteedCritIsNeverDodged` and `periodicDamageNeverCrits...`. 06's eighteen moved tests keep their names
 and expectations (asserted on values instead of text columns; two gained an assert). 13 only added tests.
 
+## What each coming package must be told (from the delegates' reports, reviewed 2026-11-28)
+
+Every delegate's full report is kept as `C:/Users/juras/dev/jtd-quality-baseline/reports/Package_<nn>.md` (taken from the
+session's subagent logs). Paste the relevant report section into a prompt rather than this short form. Package 16's
+report is not there yet: copy it when it arrives.
+
+**17 (tower 5, 5b)**
+- Tests (from 01): 52 sites use a typed `TowerFixtures` factory, mostly `AbstractTowerTest` and the leaf tests reading
+  the leaf's own queries, `dealDamage` and `stats()`; they are the ones the base class's removal moves. The 50
+  `tower(Type, ...)` sites follow `TowerFactory.createTower`. A constructor change edits only the seven typed
+  factories. `td.fixtures.FakeTower` extends `AbstractTower` and states the five `TowerSheetContent` answers itself.
+- Fight state (from 08): fields `endFight` never reset were left outside the `*Fight` holders on purpose, so play is
+  unchanged: Cinder `streamStats`, `streamEndedAt`; Pulse `shadow`; Sniper `lastShot`, `firedAt`; Seeker `quietSince`,
+  `fightingSince`; Aura `stirredAt`; Mortar `blastMarks`, `firedAt`. Seeker's `endFight` fills the nest after
+  `ready()`. The locks in `OwnedMechanics` and `TowerRoster` are documented and kept (a compare-and-set would build a
+  renewal's mechanics twice).
+- Sheet (from 14): `LiveSheet` takes the shot counters as values, a statuses-and-shots part can hand them over;
+  `isPassive()` is read only by `TowerStatCatalogueTest.aPassiveTowersNodesCarryNoProcsOrHitBonuses` and overridden by
+  `AuraTower`; a `SheetHeading` is built per `inspect()` for Aura, Mortar and Sniper.
+- Narrow enemy types, if its files pass by: the full list is section 6 of `Package_15.md`. Beyond the short form
+  below: `dealPeriodicDamage` can take `HitTaker`; `ProcPayload`'s dispel and shield-break also need
+  `HealthReadout.isDead`; `EffectStatus` also for `BlightHex`, `DoomHex`, `HexLedger`, `HexKeeper`; `HealthReadout` for
+  `HighestHealthSelector`, `LowestHealthSelector`; `PathProgress` for `SoonestOutSelector`,
+  `FurthestAlongPathSelector`, `GroupAheadSelector`; `TargetEligibility` for `InRangeTargetQuery`,
+  `BeyondRadiusTargetQuery`, `WithEffectTargetQuery`.
+
+**20 (tests 2-3)**
+- `FakeEnemyMob`'s overrides by interface (from 15): `HitTaker`: `takeHit`, `critFactorFor`, `armorAndPlating`.
+  `EffectTaker`: `applyEffect`, `holdStacks`, `breakShield`, `dispelRestoratives`. `EffectStatus`: `hasEffect`,
+  `effectStacks`. `HeldEffects`: `activeEffects`, `activeEffectKinds`. `HealthReadout`: `getHealth`,
+  `getMaxHealthPoints`, `getHealthFraction`, `damageTaken`, `isDead`. `EnemyPosition`: `getX`, `getY`, `positionAfter`,
+  `getBodyScale`. `PathProgress`: `getProgression`, `pathShare`, `distanceToExit`, `getSpeed`. `TargetEligibility`:
+  `validTarget`, `isHidden`, `taunts`, `leadsAllies`. `SelfSupport`: `appliesEffects`, `regenerates`. `EnemyWalk`:
+  `getRank`, `fate`, `livesOnLeak`, `getBounty`, `entryOrdinal`, `walkedWithin`. `EnemyMob`: `doTick`, `accept`,
+  `isInactive`, `inspect`. `FakeAbilityContext` also implements `AbilityActions`.
+- `TargetSelector.selectFrom(List<EnemyMob>)` pins every selector test to a whole mob until it changes.
+- `FakeGameHost` and `CapturedLog` are in `td.fixtures` (05). No fake implements `Projectile` (04).
+
+**21 (tests 4-5)**
+- No caller in `src/main` (checked on `main` at `f6381e0b`): `DamageMix.dominant()`, `StatModifiers.scaledBy(float)`,
+  `Effect.damagePerTick()` (only `EffectTest`), `PlayRecord`'s `topKinds` (only `TowerWorkTallyTest`),
+  `GameKey.singlesTierOf` (no caller at all; ui), `isPassive()` (see 17).
+- Known untested, each with the delegate's reason: `TowerJudge.roles/closest/profile/tier/stage/clusters` across
+  towers (06); `LevelLifecycle` (18: thread wiring, and the EDT test extension lives in `td.ui`); the Beacon's wave
+  reset (08: what decides something needs a built-in node); a heal-immune mob under Backlash (09: decides nothing).
+  PIT survivors left in `td.stat`, `td.damage`, `td.economy` have their reasons in 13's commit bodies.
+
+**22 (tower 7)**: the paid unlock is in `BenchBuilds.candidates`. `.claude/skills/tower-retune/DpsProbe.java` names
+`BenchLane.treeOf`, `BenchBuilds.STRATEGY_ONLY`, `BenchScenarios.Scenario` and is not compiled by `mvn verify`: the
+delegate keeps it compiling, and I compile it after integrating (also after 29 and 30).
+
+**23 (leaves into their packages)**: `TowerSheetContent`, `AttackRows`, `SheetHeading`, `FightReadout` are public
+already; `InspectedStats`/`InspectedUpgrades` were package-private (16 replaces them). `HexCaster`, `HexKeeper`,
+`HexSpec`, `HexJump` are public only because `SplashTower` sits in `td.tower`. In the import map `sniper` shares the
+leaves' regex block. The Checkstyle `testOnly` rule names the seven tower classes.
+
+**24 (ui 1-2)**, besides the hand-offs below
+- Paying ui 1.2 (`GameBoard`, `PanelTowerSelector` off `TowerDefense`) also deletes `<allow class="td.TowerDefense"/>`
+  under `ui` in the import map and closes `TODO.md`'s "The outside layer is one cycle".
+- What is left in `TowerDefense` for the key work: `dispatchShortcut`, `phaseOf`, `modifiersOf`, `keyOf`,
+  `onFrameKey*` (AWT to `KeyInterpreter` values). 10 kept `GameKey` in `td.ui` with its own `KeyInterpreter.Key` and
+  an exhaustive switch, because `GameKey` holds AWT key codes and the chips.
+- Per-frame lambdas the frame build makes today: one per hunting Sniper in `TowerEffectFrameBuilder.laser` (08), one
+  in `EnemySelection.resolve` (09).
+- `DefinedEnemyMob` keeps read-only forwarders only `td.ui` calls (`getPrevX/Y`, `getDrawScale`, `getFacingRadians`,
+  `lastIce`, `effectFullness`, `healingPerSecond`, `shieldGauge`, `archetype`, `inDaylight`); `cellSize()` is public
+  since 19. `PanelDev implements td.dev.CellReadout` (18).
+- `td/ui/CLAUDE.md`'s `requestRender` line is already fixed (18's follow-up); it names `LoopDriver`,
+  `GameScreen.showVoiceOf`, `GameScreen.repaintBoard`, `TowerDefense.paintBoard`, `TowerDefense.repaintPublishedFrame`.
+
+**25-27 (ui 3-5)**: `TowerTermPictograms`' Spark row holds its path literally since the Charge pictogram went (07);
+`Palette.STATUS_MARKER_CHARGED` stays because `TermLooks` uses it for two live terms. 07 dropped "marked" from the
+red hue row of `docs/UI.md` section 6, reading it as the Mark marker: 27 confirms that reading.
+
+**29 (rename)**: rename the Checkstyle `testOnly` pattern and the seven typed `TowerFixtures` factories with the
+classes (01). The save tests read `GameSaveText.FORMAT`, so the bump edits only the constant (03). The tower-retune
+skill names `TowerSheet.isRival`; its `DpsProbe.java` and the run-jtd tools must compile afterwards.
+
+**30 (balance 5-6)**: `RunRecorder` `fanOut` debt; 15 edited two call expressions in it (`moments()`); it can take
+`HeldEffects` (`activeEffectKinds`), and `ProbeRig` can take `HitTaker`. `SearchingPlayer.Limits` still carries a
+boolean (11 did not have the file). To delete `engine.debugGrantCredits`, `BoardSurvey`, the bench,
+`PerformanceHarness` and `GameEngineTest` would call `engine.getGameWorld().economy().apply(EconomyDelta.credits(n))`.
+
+**31 (rule files: tower, effect, enemy)**: `td/tower/pulse/CLAUDE.md` line 7 says `HitReceiver.holdStacks` (the narrow
+name is `EffectTaker`). Effect: "Adding a kind" names the two families; `Effect.ice()` is a plain forward. Enemy:
+15 already rewrote the parts list and the `BodyArchetype` step in `td/enemy/CLAUDE.md`.
+
+**32 (rule files: ui, content, foundations, engine)**: the `dev` block in the import map is narrower than
+`engine.md` asked (no allow of `td` exact; nothing in `td.dev` imports it). `RoundState`'s hash collections were left
+on purpose (temporaries copied into immutable sets that only answer membership; `GameSaveText` sorts). ADRs 0005,
+0022 and 0030 name moved things (`TowerDefense.stopLoopThen`, the `TurretAim` allow): dated records, left as they are.
+One `@SuppressWarnings("unchecked")` stays on `StatModifiers.none()` with its reason.
+
+**Nobody's yet**: `EnemyWalk`'s `wideInterface` debt line (splits into settlement and reach; production code in
+`td.enemy`, in no package's steps). Decide when 20 is planned: a small extra package, or left with its reason.
+
+**Close-out (33)**: delete the scratch directory `C:/Users/juras/AppData/Local/Temp/claude/wp11` (11's stage runs) and
+the `wt-base` worktree. Delegates' design answers for the final report are in section 7 of each report.
+
 ## Open hand-offs
 
 - From 19: `DisruptionAura.radius` (td.stat; Jamming's ring, `AbilityText.jam`) is still pixels divided by the cell
@@ -152,7 +251,7 @@ and expectations (asserted on values instead of text columns; two gained an asse
   (15's list above). Give it to 17 only if 17 passes through those files anyway; otherwise an extra small package
   after 17 and before 23 (td.tower must be free), or record it as left.
 
-- From 15, to the tower packages (16/17, give them the list in its report, kept in the transcript; in short): `HitTaker`
+- From 15, to the tower packages (16/17; the whole list is section 6 of `reports/Package_15.md`; in short): `HitTaker`
   for `ProbeRig`, Cinder's meltdown, `AbstractTower.critFactorFor` reads; `EffectTaker` for `PulseTower.holdStacks`,
   `ProcPayload` dispel/shield-break, `ZoneOwner.applyEffect`; `EffectStatus` for `HitCondition`, `ProcCondition`,
   `HitScaling`, `WithEffectTargetQuery`, `PreferringSelector`, `FrozenLedger`, the hexes; `HeldEffects` for `HexKeeper`
@@ -160,7 +259,7 @@ and expectations (asserted on values instead of text columns; two gained an asse
   `TagLedger`; `EnemyPosition` for `NearestSelector`, `WithinRange`, `InWedgeTargetQuery`, `Bolt`, `PathLine`;
   `PathProgress` for the path selectors; `TargetEligibility` for the range queries; `SelfSupport` for `BacklashHex`.
   `TargetSelector.selectFrom(List<EnemyMob>)` pins selectors to `EnemyMob`.
-- From 15, to tests phase 2 (package 20): `FakeEnemyMob` overrides by interface (in its report); `EnemyWalk` splits into
+- From 15, to tests phase 2 (package 20): `FakeEnemyMob` overrides by interface (listed above); `EnemyWalk` splits into
   settlement (`getBounty`, `getRank`, `fate`, `livesOnLeak`) and reach (`entryOrdinal`, `walkedWithin`).
 
 - From 18, to ui (package 24): to pay `TowerDefense`'s `fanOut`, give `KeyInterpreter` a key type visible to both `td`
@@ -179,8 +278,8 @@ and expectations (asserted on values instead of text columns; two gained an asse
 
 - From 09, to effect (package 31 or nobody): one retime method on `Effect` that scales a pool's fuel and any other
   kind's time would let admission make one call; `Effect.java` is at its 600-line limit.
-- From 18: `td/ui/CLAUDE.md` names `TowerDefense.requestRender` (ui phase 1.4, package 24); `Driver.java:804` comment
-  names `TowerDefense.stopLoopThen` (now `LevelLifecycle`); `engine.debugGrantCredits` is used by `td.balance`.
+- From 18: `engine.debugGrantCredits` is used by `td.balance` (see 30 above). The two stale names it reported
+  (`td/ui/CLAUDE.md`'s `requestRender`, the `Driver.java` comment) are already fixed on `main`.
 - Live pass (user), from 18: level start, fast double-click on two level cards, back to menu through the confirm and
   Cancel restoring speed, restart wave from button/key/overlay, every speed button and key, pause during and between
   waves, dev panel step and nudge, save and load from the dev panel, dev panel open/close growing the window and
