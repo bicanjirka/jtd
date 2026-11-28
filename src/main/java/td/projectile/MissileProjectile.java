@@ -18,7 +18,7 @@ import java.util.Optional;
  * smoke it draws.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class MissileProjectile extends AbstractProjectile {
+public final class MissileProjectile implements Projectile {
 
     private static final int MAX_LIFETIME_TICKS = 400;
     /** How many past positions a missile remembers. */
@@ -35,6 +35,7 @@ public final class MissileProjectile extends AbstractProjectile {
      */
     private static final double CLOSING_TURN = 2.5;
 
+    private final Flight flight;
     private final double homeX;
     private final double homeY;
     private final ProjectileStats stats;
@@ -48,7 +49,7 @@ public final class MissileProjectile extends AbstractProjectile {
     /** A missile leaving ({@code startX}, {@code startY}) on {@code headingRadians}, after {@code target}. */
     public MissileProjectile(double startX, double startY, double headingRadians, EnemyMob target,
                              ProjectileStats stats, MissileGuide guide) {
-        super(startX, startY);
+        this.flight = new Flight(startX, startY);
         this.homeX = startX;
         this.homeY = startY;
         this.heading = headingRadians;
@@ -59,30 +60,34 @@ public final class MissileProjectile extends AbstractProjectile {
     }
 
     @Override
-    protected void advance(int gameTime) {
+    public void doTick(int gameTime) {
+        if (this.flight.startTick()) {
+            this.advance(gameTime);
+        }
+    }
+
+    private void advance(int gameTime) {
         this.ticksAlive++;
         if (this.ticksAlive > MAX_LIFETIME_TICKS) {
-            this.finish();
+            this.flight.finish();
             return;
         }
         if (this.target.isEmpty() || !this.target.get().validTarget() || !this.guide.keeps(this.target.get())) {
-            this.target = this.guide.retarget(this.x, this.y);
+            this.target = this.guide.retarget(this.flight.x(), this.flight.y());
         }
         this.remember();
         this.speed = Math.min(this.stats.speed(), this.speed + this.stats.speed() * SPEED_GAIN_SHARE);
         double toX = this.target.map(EnemyMob::getX).orElse(this.homeX);
         double toY = this.target.map(EnemyMob::getY).orElse(this.homeY);
-        double distance = Math.hypot(toX - this.x, toY - this.y);
+        double distance = Math.hypot(toX - this.flight.x(), toY - this.flight.y());
         if (distance <= this.speed) {
-            this.x = toX;
-            this.y = toY;
+            this.flight.moveTo(toX, toY);
             this.target.ifPresentOrElse(enemy -> this.guide.land(enemy, gameTime), this.guide::arriveHome);
-            this.finish();
+            this.flight.finish();
             return;
         }
-        this.turnToward(Math.atan2(toY - this.y, toX - this.x), distance);
-        this.x += Math.cos(this.heading) * this.speed;
-        this.y += Math.sin(this.heading) * this.speed;
+        this.turnToward(Math.atan2(toY - this.flight.y(), toX - this.flight.x()), distance);
+        this.flight.moveBy(Math.cos(this.heading) * this.speed, Math.sin(this.heading) * this.speed);
     }
 
     /** Turns toward {@code wanted}, no further this tick than it can turn at {@code distance} from its target. */
@@ -96,7 +101,7 @@ public final class MissileProjectile extends AbstractProjectile {
         if (this.trail.size() == TRAIL_LENGTH) {
             this.trail.removeFirst();
         }
-        this.trail.addLast(new TrailPoint(this.x, this.y));
+        this.trail.addLast(new TrailPoint(this.flight.x(), this.flight.y()));
     }
 
     /** Where it left from, and where it flies home to: its tower's centre. */
@@ -130,6 +135,28 @@ public final class MissileProjectile extends AbstractProjectile {
     @Override
     public <R> R accept(ProjectileVisitor<R> visitor) {
         return visitor.visitMissile(this);
+    }
+
+    @Override
+    public boolean isFinished() {
+        return this.flight.finished();
+    }
+
+    public double getX() {
+        return this.flight.x();
+    }
+
+    public double getY() {
+        return this.flight.y();
+    }
+
+    /** Position as of the previous tick, the interpolation source. */
+    public double getPrevX() {
+        return this.flight.prevX();
+    }
+
+    public double getPrevY() {
+        return this.flight.prevY();
     }
 
     /** A position the missile passed through. */

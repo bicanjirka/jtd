@@ -81,9 +81,7 @@
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]UpgradeTreePainter\.java$"/>
 
     <!-- A base class that shares code by inheritance, and state its subclasses can reach. -->
-    <suppress id="baseClass" files="[\\/]td[\\/]projectile[\\/]AbstractProjectile\.java$"/>
     <suppress id="baseClass" files="[\\/]td[\\/]tower[\\/]AbstractTower\.java$"/>
-    <suppress id="protectedField" files="[\\/]td[\\/]projectile[\\/]AbstractProjectile\.java$"/>
     <suppress id="protectedField" files="[\\/]td[\\/]tower[\\/]AbstractTower\.java$"/>
 
     <!-- A frame builder that imports AWT: it runs on the game loop and describes, never paints. -->

@@ -7,8 +7,9 @@ import java.util.Optional;
  * Detonates there whether or not anything is left to hit. It is lobbed: its position is where it is
  * over the ground, which moves at one speed; how high it is drawn is the view's.
  */
-public final class CannonballProjectile extends AbstractProjectile {
+public final class CannonballProjectile implements Projectile {
 
+    private final Flight flight;
     private final double startX;
     private final double startY;
     private final double destinationX;
@@ -32,7 +33,7 @@ public final class CannonballProjectile extends AbstractProjectile {
     public CannonballProjectile(double startX, double startY, double destinationX, double destinationY,
                                 ProjectileStats stats, ShellLook look, Optional<ShellLook> carried,
                                 PointImpact impact) {
-        super(startX, startY);
+        this.flight = new Flight(startX, startY);
         this.startX = startX;
         this.startY = startY;
         this.destinationX = destinationX;
@@ -68,20 +69,46 @@ public final class CannonballProjectile extends AbstractProjectile {
     }
 
     @Override
-    protected void advance(int gameTime) {
-        double dx = this.destinationX - this.x;
-        double dy = this.destinationY - this.y;
+    public void doTick(int gameTime) {
+        if (this.flight.startTick()) {
+            this.advance(gameTime);
+        }
+    }
+
+    private void advance(int gameTime) {
+        double dx = this.destinationX - this.flight.x();
+        double dy = this.destinationY - this.flight.y();
         double distance = Math.hypot(dx, dy);
         float speed = this.stats.speed();
         if (distance <= speed) {
-            this.x = this.destinationX;
-            this.y = this.destinationY;
+            this.flight.moveTo(this.destinationX, this.destinationY);
             this.impact.onImpact(this.destinationX, this.destinationY, gameTime);
-            this.finish();
+            this.flight.finish();
         } else {
-            this.x += dx / distance * speed;
-            this.y += dy / distance * speed;
+            this.flight.moveBy(dx / distance * speed, dy / distance * speed);
         }
+    }
+
+    @Override
+    public boolean isFinished() {
+        return this.flight.finished();
+    }
+
+    public double getX() {
+        return this.flight.x();
+    }
+
+    public double getY() {
+        return this.flight.y();
+    }
+
+    /** Position as of the previous tick, the interpolation source. */
+    public double getPrevX() {
+        return this.flight.prevX();
+    }
+
+    public double getPrevY() {
+        return this.flight.prevY();
     }
 
     @Override
