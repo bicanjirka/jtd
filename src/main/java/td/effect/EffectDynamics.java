@@ -13,22 +13,99 @@ import java.util.Optional;
 import java.util.function.IntUnaryOperator;
 import java.util.stream.IntStream;
 
-/** The family-specific state of one live effect. */
+/**
+ * The family-specific state of one live effect. Every family is either kept in {@link Shares}, a clock per source, or
+ * runs on the effect's {@link OneClock}; a question only one family can answer otherwise is the identity of what it
+ * asks for, so a family that has nothing of it has not skipped a decision.
+ */
 public sealed interface EffectDynamics {
 
+    /** The ice it is made of: frost, which adds nothing to another ice, for any but a freeze. */
+    default IceKind ice() {
+        return IceKind.FROST;
+    }
+
+    /** The share of speed it takes away after {@code elapsedTicks}; none for a family whose slow does not grow. */
+    default float grownSlow(int elapsedTicks) {
+        return 0f;
+    }
+
+    /** Its stack count, held to the kind's {@code cap} where it adds shares up; none for a family without stacks. */
+    default int stacks(int cap) {
+        return 0;
+    }
+
+    /** A family kept in shares, one per source, each on its own clock: the effect's time is its last share's. */
+    sealed interface Shares extends EffectDynamics {
+
+        /** Its heal shares; none for a family that heals nothing. */
+        default HealOverTime heals() {
+            return HealOverTime.none();
+        }
+
+        /** Its shield shares; none for a family that shields nothing. */
+        default ShieldPool shields() {
+            return ShieldPool.none();
+        }
+
+        /** Its shares of a stat debuff; none for a family that takes no stat away. */
+        default StackShares stackShares() {
+            return StackShares.none();
+        }
+    }
+
+    /** A family on the effect's one clock. */
+    sealed interface OneClock extends EffectDynamics {
+
+        /** A pool's contributions, one per source; none for a family that burns nothing. */
+        default List<FuelContribution> fuel() {
+            return List.of();
+        }
+
+        /** The ticks each stack of the count it is or holds takes to fade; none for a family with no stacks to fade. */
+        default int fadeTicks() {
+            return 0;
+        }
+
+        /** Whether it came from a holder, which holds a count at its level rather than adding; no for any but a count. */
+        default boolean held() {
+            return false;
+        }
+
+        /** A bleed's damage a cell walked; none for a family that deals nothing as its carrier walks. */
+        default Damage perCell() {
+            return Damage.none();
+        }
+
+        /** This, made of the stronger of its ice and {@code ice} as that lands on it; as it is for any but a freeze. */
+        default OneClock encasedAlsoBy(IceKind ice) {
+            return this;
+        }
+    }
+
     /** On or off: freeze, invisibility, a mark, a hex, a field effect, ... */
-    record Flag() implements EffectDynamics {
+    record Flag() implements OneClock {
     }
 
     /** On or off like a flag: a freeze, and the ice it is made of. */
-    record Encasing(IceKind ice) implements EffectDynamics {
+    record Encasing(IceKind ice) implements OneClock {
+
+        @Override
+        public Encasing encasedAlsoBy(IceKind ice) {
+            return new Encasing(this.ice.strongerOf(ice));
+        }
     }
 
     /**
      * A shared count: its stacks, the ticks each stack takes to fade once nothing holds it, and whether it came from
      * a holder (an aura that holds it at its own level) rather than an application that adds.
      */
-    record Stacks(int stacks, int fadeTicks, boolean held) implements EffectDynamics {
+    record Stacks(int stacks, int fadeTicks, boolean held) implements OneClock {
+
+        @Override
+        public int stacks(int cap) {
+            return this.stacks;
+        }
 
         public Stacks withStacks(int stacks) {
             return new Stacks(stacks, this.fadeTicks, this.held);
@@ -40,10 +117,25 @@ public sealed interface EffectDynamics {
     }
 
     /** A stat debuff kept in shares: one share per source, each worth its own stacks on its own clock. */
-    record StackShares(List<StackShare> shares) implements EffectDynamics {
+    record StackShares(List<StackShare> shares) implements Shares {
 
         public StackShares {
             shares = List.copyOf(shares);
+        }
+
+        /** No share at all: what joining shares starts from. */
+        static StackShares none() {
+            return new StackShares(List.of());
+        }
+
+        @Override
+        public StackShares stackShares() {
+            return this;
+        }
+
+        @Override
+        public int stacks(int cap) {
+            return Math.min(cap, this.stacks());
         }
 
         /** What every share is worth together, before any cap. */
@@ -84,14 +176,14 @@ public sealed interface EffectDynamics {
     }
 
     /** A slow whose strength each application brings: the share of speed it takes away. */
-    record Slow(float strength) implements EffectDynamics {
+    record Slow(float strength) implements OneClock {
     }
 
     /**
      * A burn, poison or Soulfire pool: the type it deals, one contribution per source, the ticks to its next pulse,
      * and the fade step its last application set for the marks it holds.
      */
-    record FuelPool(DamageType type, List<FuelContribution> fuel, int stackClock, int fadeTicks) implements EffectDynamics {
+    record FuelPool(DamageType type, List<FuelContribution> fuel, int stackClock, int fadeTicks) implements OneClock {
 
         public FuelPool {
             fuel = List.copyOf(fuel);
@@ -130,10 +222,20 @@ public sealed interface EffectDynamics {
     }
 
     /** Regeneration added while it lasts: one share per source, which together add up. */
-    record HealOverTime(List<HealShare> shares) implements EffectDynamics {
+    record HealOverTime(List<HealShare> shares) implements Shares {
 
         public HealOverTime {
             shares = List.copyOf(shares);
+        }
+
+        /** No heal at all: what joining heals starts from. */
+        static HealOverTime none() {
+            return new HealOverTime(List.of());
+        }
+
+        @Override
+        public HealOverTime heals() {
+            return this;
         }
 
         /** What every share adds together, in damage units a tick. */
@@ -165,10 +267,20 @@ public sealed interface EffectDynamics {
     }
 
     /** Shields that stack: one share per source, which together absorb what each could. */
-    record ShieldPool(List<ShieldShare> shares) implements EffectDynamics {
+    record ShieldPool(List<ShieldShare> shares) implements Shares {
 
         public ShieldPool {
             shares = List.copyOf(shares);
+        }
+
+        /** No shield at all: what joining shields starts from. */
+        static ShieldPool none() {
+            return new ShieldPool(List.of());
+        }
+
+        @Override
+        public ShieldPool shields() {
+            return this;
         }
 
         /** What every share has left together, in damage units. */
@@ -251,7 +363,7 @@ public sealed interface EffectDynamics {
     }
 
     /** Damage for every cell walked: a bleed. */
-    record Distance(Damage perCell) implements EffectDynamics {
+    record Distance(Damage perCell) implements OneClock {
     }
 
     /**
@@ -260,7 +372,7 @@ public sealed interface EffectDynamics {
      *
      * @param perTick the damage units it deals this tick, the part of a unit left over carried to the next
      */
-    record Dose(DamageType type, float perTick, int halfLifeTicks) implements EffectDynamics {
+    record Dose(DamageType type, float perTick, int halfLifeTicks) implements OneClock {
 
         /** Half a point a second: a dose that deals less is spent. */
         public static final float SPENT_PER_TICK = DamageUnits.ofPoints(0.5f) / TickRate.TICKS_PER_SECOND;
@@ -296,10 +408,10 @@ public sealed interface EffectDynamics {
      * @param start   the share it starts from
      * @param floor   the share it never drops below, held from what it replaced
      */
-    record GrowingSlow(float perTick, float start, float floor) implements EffectDynamics {
+    record GrowingSlow(float perTick, float start, float floor) implements OneClock {
 
-        /** The share of speed it takes away after {@code elapsedTicks}. */
-        public float strengthAfter(int elapsedTicks) {
+        @Override
+        public float grownSlow(int elapsedTicks) {
             return Math.max(this.floor, this.start + this.perTick * elapsedTicks);
         }
     }

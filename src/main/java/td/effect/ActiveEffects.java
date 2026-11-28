@@ -553,9 +553,9 @@ public final class ActiveEffects {
             Effect effect = entry.getValue();
             Optional<Effect> next = switch (effect.dynamics()) {
                 case EffectDynamics.Stacks _ -> this.tickCount(effect);
-                case EffectDynamics.FuelPool _ -> {
+                case EffectDynamics.FuelPool pool -> {
                     listener.dealing(kind);
-                    yield this.tickPool(effect);
+                    yield this.tickPool(effect, pool);
                 }
                 case EffectDynamics.Distance distance -> {
                     listener.dealing(kind);
@@ -649,7 +649,7 @@ public final class ActiveEffects {
      * over stays owed, so a pool deals exactly its fuel. Pulses ride the stack clock, which is a multiple of the pulse
      * interval, so a pool always pulses on its first tick.
      */
-    private Optional<Effect> tickPool(Effect effect) {
+    private Optional<Effect> tickPool(Effect effect, EffectDynamics.FuelPool pool) {
         float total = effect.fuelLevel();
         float burned = total < LAST_UNIT ? total : Math.min(total, BURN_RATE * (float) Math.sqrt(total));
         float share = total > 0f ? burned / total : 0f;
@@ -661,14 +661,14 @@ public final class ActiveEffects {
             fuel.add(after);
         }
         boolean out = total - burned < LAST_UNIT;
-        if (out || effect.stackClock() % POOL_PULSE_TICKS == 0) {
+        if (out || pool.stackClock() % POOL_PULSE_TICKS == 0) {
             this.pay(fuel, owed, effect.poolType());
         }
         if (out) {
             return Optional.empty();
         }
         // The clock always counts down by one, as pulses ride it.
-        int clock = effect.stackClock() - 1;
+        int clock = pool.stackClock() - 1;
         if (clock <= 0) {
             clock = Effect.STACK_INTERVAL_TICKS;
         }

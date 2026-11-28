@@ -358,10 +358,7 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
 
     /** The share of speed a growing slow takes away now, from the time it has run; {@code 0f} for any other family. */
     public float grownSlow() {
-        return switch (this.dynamics) {
-            case EffectDynamics.GrowingSlow growing -> growing.strengthAfter(this.authoredDurationTicks - this.remainingTicks);
-            default -> 0f;
-        };
+        return this.dynamics.grownSlow(this.authoredDurationTicks - this.remainingTicks);
     }
 
     /** The share of speed this slow takes away at full strength; {@code 0f} for a kind that doesn't slow. */
@@ -385,16 +382,8 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
     /** A pool's contributions, one per source; empty for any other family. */
     List<FuelContribution> fuel() {
         return switch (this.dynamics) {
-            case EffectDynamics.FuelPool pool -> pool.fuel();
-            default -> List.of();
-        };
-    }
-
-    /** The ticks until a pool's stack clock comes round again, every {@link #STACK_INTERVAL_TICKS}. */
-    public int stackClock() {
-        return switch (this.dynamics) {
-            case EffectDynamics.FuelPool pool -> pool.stackClock();
-            default -> 0;
+            case EffectDynamics.OneClock one -> one.fuel();
+            case EffectDynamics.Shares _ -> List.of();
         };
     }
 
@@ -404,18 +393,14 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
      */
     Effect encasedAlsoBy(Effect incoming) {
         return switch (this.dynamics) {
-            case EffectDynamics.Encasing encasing -> this.withDynamics(new EffectDynamics.Encasing(
-                    encasing.ice().strongerOf(incoming.ice())));
-            default -> this;
+            case EffectDynamics.OneClock one -> this.withDynamics(one.encasedAlsoBy(incoming.ice()));
+            case EffectDynamics.Shares _ -> this;
         };
     }
 
     /** The ice a freeze is made of; {@link IceKind#FROST} for any other family. */
     public IceKind ice() {
-        return switch (this.dynamics) {
-            case EffectDynamics.Encasing encasing -> encasing.ice();
-            default -> IceKind.FROST;
-        };
+        return this.dynamics.ice();
     }
 
     /** Whether an enemy immune to {@code immunities} keeps this effect off: a ruby freeze still holds. */
@@ -425,90 +410,85 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
 
     /** A stacking kind's stack count: a count's own, or what its shares are worth together up to the cap. */
     public int stacks() {
-        return switch (this.dynamics) {
-            case EffectDynamics.Stacks stacks -> stacks.stacks();
-            case EffectDynamics.StackShares shares -> Math.min(this.kind.maxStacks(), shares.stacks());
-            default -> 0;
-        };
+        return this.dynamics.stacks(this.kind.maxStacks());
     }
 
     /** The ticks a shared count takes to lose each stack once nothing holds it; {@code 0} for any other family. */
     public int fadeTicks() {
         return switch (this.dynamics) {
-            case EffectDynamics.Stacks stacks -> stacks.fadeTicks();
-            case EffectDynamics.FuelPool pool -> pool.fadeTicks();
-            default -> 0;
+            case EffectDynamics.OneClock one -> one.fadeTicks();
+            case EffectDynamics.Shares _ -> 0;
         };
     }
 
     /** Whether a shared count came from a holder, which holds it at its level rather than adding. */
     public boolean isHolder() {
         return switch (this.dynamics) {
-            case EffectDynamics.Stacks stacks -> stacks.held();
-            default -> false;
+            case EffectDynamics.OneClock one -> one.held();
+            case EffectDynamics.Shares _ -> false;
         };
     }
 
     /** Each source's share of a stat debuff kept in shares; empty for any other family. */
     public List<StackShare> stackShares() {
-        return switch (this.dynamics) {
-            case EffectDynamics.StackShares shares -> shares.shares();
-            default -> List.of();
-        };
+        return this.shareOfStacks().shares();
     }
 
     /** The ticks until the first share of a stat debuff kept in shares ends; {@code 0} for any other family. */
     public int nextShareEnd() {
-        return switch (this.dynamics) {
-            case EffectDynamics.StackShares shares -> shares.nextEnd();
-            default -> 0;
-        };
+        return this.shareOfStacks().nextEnd();
     }
 
     /** What a shield's pool has left, in damage units. */
     public float shieldRemaining() {
-        return switch (this.dynamics) {
-            case EffectDynamics.ShieldPool shield -> shield.remaining();
-            default -> 0f;
-        };
+        return this.shields().remaining();
     }
 
     public float shieldMax() {
-        return switch (this.dynamics) {
-            case EffectDynamics.ShieldPool shield -> shield.max();
-            default -> 0f;
-        };
+        return this.shields().max();
     }
 
     /** Each source's heal; empty for any other family. */
     public List<HealShare> healShares() {
-        return switch (this.dynamics) {
-            case EffectDynamics.HealOverTime heal -> heal.shares();
-            default -> List.of();
-        };
+        return this.heals().shares();
     }
 
     /** Each source's shield; empty for any other family. */
     public List<ShieldShare> shieldShares() {
-        return switch (this.dynamics) {
-            case EffectDynamics.ShieldPool shield -> shield.shares();
-            default -> List.of();
-        };
+        return this.shields().shares();
     }
 
     /** What every source's heal adds to regeneration together, in damage units a tick. */
     public int healPerTick() {
-        return switch (this.dynamics) {
-            case EffectDynamics.HealOverTime heal -> heal.perTick();
-            default -> 0;
-        };
+        return this.heals().perTick();
     }
 
     /** A bleed's damage a cell; none for any other family. */
     public Damage damagePerTick() {
         return switch (this.dynamics) {
-            case EffectDynamics.Distance distance -> distance.perCell();
-            default -> Damage.none();
+            case EffectDynamics.OneClock one -> one.perCell();
+            case EffectDynamics.Shares _ -> Damage.none();
+        };
+    }
+
+    private EffectDynamics.StackShares shareOfStacks() {
+        return switch (this.dynamics) {
+            case EffectDynamics.Shares shares -> shares.stackShares();
+            case EffectDynamics.OneClock _ -> EffectDynamics.StackShares.none();
+        };
+    }
+
+    private EffectDynamics.HealOverTime heals() {
+        return switch (this.dynamics) {
+            case EffectDynamics.Shares shares -> shares.heals();
+            case EffectDynamics.OneClock _ -> EffectDynamics.HealOverTime.none();
+        };
+    }
+
+    private EffectDynamics.ShieldPool shields() {
+        return switch (this.dynamics) {
+            case EffectDynamics.Shares shares -> shares.shields();
+            case EffectDynamics.OneClock _ -> EffectDynamics.ShieldPool.none();
         };
     }
 
