@@ -10,7 +10,6 @@ import td.effect.ActiveEffects;
 import td.effect.Effect;
 import td.effect.EffectCategory;
 import td.effect.EffectKind;
-import td.effect.EffectStacking;
 import td.effect.EffectTransitions;
 import td.effect.FreezeMeter;
 import td.effect.IceKind;
@@ -28,23 +27,18 @@ import td.stat.StatPart;
 import td.stat.StatRecorder;
 import td.stat.StatSheet;
 import td.stat.StatView;
-import td.term.Side;
 import td.term.TermText;
 import td.util.ThreadConfined;
 import td.util.TickRate;
 import td.world.GameWorld;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * The one concrete {@link EnemyMob}: behaviour comes entirely from its {@link EnemyDefinition}'s
@@ -63,9 +57,7 @@ public final class DefinedEnemyMob implements EnemyMob {
     private final GameWorld gameWorld;
     private final EnemyDefinition definition;
     private final List<Trait> traits;
-    private final Set<EffectKind> immunities;
-    /** Only the kinds a trait shortens. */
-    private final Map<EffectKind, Float> durationShares;
+    private final EffectAdmission admission;
     private final boolean readsAllies;
     private final Rank rank;
     private final int price;
@@ -105,10 +97,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.id = gameWorld.enemies().recordBirth();
         this.definition = definition;
         this.traits = definition.traitsFor(gameWorld.damageTally().mix());
-        this.immunities = Arrays.stream(EffectKind.values())
-                .filter(kind -> this.traits.stream().anyMatch(trait -> trait.keepsOut(kind)))
-                .collect(Collectors.toCollection(() -> EnumSet.noneOf(EffectKind.class)));
-        this.durationShares = durationSharesOf(this.traits);
+        this.admission = new EffectAdmission(this.traits);
         this.readsAllies = this.traits.stream().anyMatch(Trait::readsAllies);
         this.rank = rank;
         this.freezeMeter = new FreezeMeter(rank.freezeDrain());
@@ -130,17 +119,6 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.stage = this.delay > 0 ? LifeStage.WAITING : LifeStage.LIVE;
         this.entryOrdinal = this.stage == LifeStage.LIVE ? gameWorld.enemies().recordEntry() : 0;
         this.onBoard = true;
-    }
-
-    private static Map<EffectKind, Float> durationSharesOf(List<Trait> traits) {
-        Map<EffectKind, Float> shares = new EnumMap<>(EffectKind.class);
-        for (EffectKind kind : EffectKind.values()) {
-            float share = traits.stream().map(trait -> trait.durationShare(kind)).reduce(1f, (a, b) -> a * b);
-            if (share != 1f) {
-                shares.put(kind, share);
-            }
-        }
-        return shares;
     }
 
     private static float bodyScaleFor(BodyArchetype archetype, int scale, Rank rank) {
@@ -514,11 +492,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.activeEffects.contributeTo(accumulator);
     }
 
-    /**
-     * Applies the effect unless this mob is immune to its kind, with its duration scaled by this mob's tenacity and,
-     * for a freeze, its meter. A freeze that would last under a tick doesn't land. Under
-     * Backlash a shield or a heal comes in as one hit, and a heal it already had when the hex landed strikes at once.
-     */
+    /** Applies what {@link EffectAdmission} makes of the effect; a heal it had when Backlash lands strikes at once. */
     public void applyEffect(Effect effect) {
         this.applyEffect(effect, AttackOrigin.none());
     }
@@ -529,25 +503,23 @@ public final class DefinedEnemyMob implements EnemyMob {
             AttackOrigin origin = from == AttackOrigin.none() ? effect.origin() : from;
             this.observer.report(new MobEvent.EffectRequested(effect.kind(), this.nameOf(origin), effect.remainingTicks()));
         }
-        Optional<Effect> backlash = this.activeEffects.find(EffectKind.BACKLASH);
-        if (backlash.isPresent() && effect.kind() == EffectKind.SHIELD) {
-            if (this.observer.isOn()) {
-                this.observer.report(new MobEvent.EffectTurned(EffectKind.SHIELD,
-                        "struck as " + MobEventText.number(DamageUnits.inPoints(effect.shieldRemaining())) + " magic"));
+        switch (this.admission.verdict(effect, this.activeEffects.has(EffectKind.BACKLASH))) {
+            case STRUCK_SHIELD -> this.strikeInsteadOfShielding(effect);
+            case STRUCK_HEAL -> this.activeEffects.find(EffectKind.BACKLASH).ifPresent(backlash ->
+                    this.strikeInsteadOfHealing(EffectAdmission.keyed(effect, from), backlash));
+            case NOTHING -> {
             }
-            this.strikeInsteadOfShielding(effect, backlash.get());
-            return;
-        }
-        // A pool and a kind in shares keep one share per source, so whoever renews it every tick stays one share.
-        boolean perSource = effect.kind().isFuelPool() || effect.kind().rule().stacking() == EffectStacking.SHARES;
-        boolean keyed = perSource && from != AttackOrigin.none() && effect.origin() == AttackOrigin.none();
-        Effect incoming = keyed ? effect.from(from) : effect;
-        if (backlash.isPresent() && incoming.kind() == EffectKind.HEAL) {
-            if (!incoming.isKeptOffBy(this.immunities)) {
-                this.strikeInsteadOfHealing(incoming, backlash.get());
+            case IMMUNE -> {
+                if (this.observer.isOn()) {
+                    this.observer.report(new MobEvent.EffectBlocked(effect.kind(), "immune"));
+                }
             }
-            return;
+            case TIMED -> this.applyTimed(EffectAdmission.keyed(effect, from), from);
         }
+    }
+
+    /** Puts the effect on at the length this mob gives it; Backlash landing turns a heal already on. */
+    private void applyTimed(Effect incoming, AttackOrigin from) {
         this.applyRetimed(incoming);
         if (incoming.kind() == EffectKind.BACKLASH) {
             this.activeEffects.find(EffectKind.BACKLASH).ifPresent(landed ->
@@ -581,37 +553,29 @@ public final class DefinedEnemyMob implements EnemyMob {
      * An enemy under Backlash takes a shield as one hit of its authored pool, credited to whoever cast the
      * hex; the shield itself never goes on.
      */
-    private void strikeInsteadOfShielding(Effect shield, Effect backlash) {
-        backlash.sink().apply(Damage.magic(Math.round(shield.shieldRemaining())));
+    private void strikeInsteadOfShielding(Effect shield) {
+        if (this.observer.isOn()) {
+            this.observer.report(new MobEvent.EffectTurned(EffectKind.SHIELD,
+                    "struck as " + MobEventText.number(DamageUnits.inPoints(shield.shieldRemaining())) + " magic"));
+        }
+        this.activeEffects.find(EffectKind.BACKLASH).ifPresent(backlash ->
+                backlash.sink().apply(Damage.magic(Math.round(shield.shieldRemaining()))));
     }
 
     private void applyRetimed(Effect effect) {
-        if (effect.isKeptOffBy(this.immunities)) {
-            if (this.observer.isOn()) {
-                this.observer.report(new MobEvent.EffectBlocked(effect.kind(), "immune"));
-            }
-            return;
-        }
-        float tenacity = effect.kind().side() == Side.DEBUFF
-                ? StatCurves.durationFactor(this.stats.value(EnemyStat.TENACITY)) : 1f;
-        boolean freeze = effect.kind() == EffectKind.FREEZE;
-        float factor = tenacity * (freeze ? this.freezeMeter.nextShare() : 1f)
-                * this.durationShares.getOrDefault(effect.kind(), 1f);
-        // No floor for a freeze: one-tick stops with one-tick gaps would hold any rank half the time.
-        if (freeze && effect.authoredDurationTicks() * factor < 1f) {
+        float factor = this.admission.factor(effect.kind(), this.stats, this.freezeMeter);
+        if (!EffectAdmission.lands(effect, factor)) {
             if (this.observer.isOn()) {
                 this.observer.report(new MobEvent.EffectBlocked(effect.kind(), "would last under a tick"));
             }
             return;
         }
-        Effect scaled = factor == 1f ? effect
-                : effect.kind().isFuelPool() ? effect.withFuelScaledBy(factor)
-                : effect.withDurationScaledBy(factor);
-        if (factor != 1f && !effect.kind().isFuelPool() && this.observer.isOn()) {
+        Effect scaled = EffectAdmission.retimed(effect, factor);
+        if (EffectAdmission.reportsRetiming(effect, factor) && this.observer.isOn()) {
             this.observer.report(new MobEvent.EffectRetimed(effect.kind(), factor, scaled.remainingTicks()));
         }
         this.activeEffects.apply(scaled);
-        if (freeze) {
+        if (effect.kind() == EffectKind.FREEZE) {
             this.lastIce = this.activeEffects.find(EffectKind.FREEZE).map(Effect::ice).orElse(this.lastIce);
         }
         this.stats.invalidate();
@@ -668,10 +632,9 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     @Override
     public void holdStacks(EffectKind kind, int ticksPerStack, int cap) {
-        if (!this.immunities.contains(kind)) {
+        if (!this.admission.keepsOut(kind)) {
             // A holder's fade step is a length like any other: tenacity sets it on each tick it holds, never later.
-            float tenacity = kind.side() == Side.DEBUFF
-                    ? StatCurves.durationFactor(this.stats.value(EnemyStat.TENACITY)) : 1f;
+            float tenacity = EffectAdmission.tenacityFactor(kind, this.stats);
             this.activeEffects.hold(kind, ticksPerStack, cap, Math.round(Effect.FADE_STEP_TICKS * tenacity));
         }
     }

@@ -68,11 +68,8 @@
   it (e.g. `"armor"`, which a later rank step replaces). A list whose entries are all anonymous is authored with
   `withTraits`/`withAbilities`, never by wrapping each in `anonymous(...)`.
 - Every enemy has a `FreezeMeter`, draining at its rank's `Rank.freezeDrain()`; there is no opt-in.
-- `DefinedEnemyMob.applyEffect` keeps out what a trait makes it immune to, and scales what doesn't help it
-  (`Side.DEBUFF`) by `StatCurves.durationFactor(tenacity)` (a pool's fuel, not its duration), and a freeze by its meter too, before `ActiveEffects` sees it.
-  Scaling never leaves less than a tick, but a freeze that would last under one doesn't land. The one exception is `BACKLASH`: it turns a shield or a heal into one hit, credited to its caster, before anything else,
-  and a heal already on when it lands. A heal is struck for all it has left to give, and `TurnedHeals` keeps what was
-  turned, so a source renewing its heal strikes only what the renewal adds.
+- What a mob makes of an effect that arrives (kept out, struck under `BACKLASH`, or timed) is `EffectAdmission`'s
+  verdict, which `DefinedEnemyMob.applyEffect` applies; a new immunity or scaling is a rule there.
 - Regeneration is restored on the mob's own tick, worth `StatCurves.restoreFactor(spirit)` times the stat, with the
   part of a unit carried (`MobHealth.regenerationDue`). Under `BACKLASH` the same units are dealt to it as magic
   through the hex's sink instead, tick by tick. A heal only adds to the stat.

@@ -1,0 +1,120 @@
+package td.enemy;
+
+import td.damage.AttackOrigin;
+import td.effect.Effect;
+import td.effect.EffectKind;
+import td.effect.EffectStacking;
+import td.effect.FreezeMeter;
+import td.stat.EnemyStat;
+import td.stat.StatCurves;
+import td.stat.StatView;
+import td.term.Side;
+
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * The rules by which one mob admits an effect: what its traits keep out, what Backlash turns into a hit, and how
+ * long what lands lasts. It decides from values and changes nothing; the mob applies its answer.
+ * <p>
+ * The order is fixed: under Backlash a shield or a heal is struck before anything else, then an immunity keeps out
+ * what it names, then what lands is timed. What does not help the enemy ({@link Side#DEBUFF}) lasts what tenacity
+ * makes it, a freeze also what the meter leaves, and every kind what a trait shortens it to; a pool's fuel is scaled
+ * in place of its time.
+ */
+final class EffectAdmission {
+
+    private final Set<EffectKind> immunities;
+    /** Only the kinds a trait shortens. */
+    private final Map<EffectKind, Float> durationShares;
+
+    EffectAdmission(List<Trait> traits) {
+        Set<EffectKind> keptOut = EnumSet.noneOf(EffectKind.class);
+        Map<EffectKind, Float> shares = new EnumMap<>(EffectKind.class);
+        for (EffectKind kind : EffectKind.values()) {
+            if (traits.stream().anyMatch(trait -> trait.keepsOut(kind))) {
+                keptOut.add(kind);
+            }
+            float share = traits.stream().map(trait -> trait.durationShare(kind)).reduce(1f, (a, b) -> a * b);
+            if (share != 1f) {
+                shares.put(kind, share);
+            }
+        }
+        this.immunities = keptOut;
+        this.durationShares = shares;
+    }
+
+    /** What becomes of an effect that arrives. */
+    enum Verdict {
+        /** It lands, once {@link #factor timed}. */
+        TIMED,
+        /** Under Backlash a shield comes in as one hit of its pool, and never goes on. */
+        STRUCK_SHIELD,
+        /** Under Backlash a heal comes in as one hit of what it has left to give, and never goes on. */
+        STRUCK_HEAL,
+        /** Under Backlash a heal its traits keep out does nothing at all. */
+        NOTHING,
+        /** Its traits keep it out. */
+        IMMUNE
+    }
+
+    Verdict verdict(Effect effect, boolean underBacklash) {
+        if (underBacklash && effect.kind() == EffectKind.SHIELD) {
+            return Verdict.STRUCK_SHIELD;
+        }
+        boolean keptOut = effect.isKeptOffBy(this.immunities);
+        if (underBacklash && effect.kind() == EffectKind.HEAL) {
+            return keptOut ? Verdict.NOTHING : Verdict.STRUCK_HEAL;
+        }
+        return keptOut ? Verdict.IMMUNE : Verdict.TIMED;
+    }
+
+    /**
+     * The effect as it is kept here. A pool and a kind in shares keep one share per source, so whoever renews it
+     * every tick stays one share: one that names no source of its own counts as coming {@code from} its sender.
+     */
+    static Effect keyed(Effect effect, AttackOrigin from) {
+        boolean perSource = effect.kind().isFuelPool() || effect.kind().rule().stacking() == EffectStacking.SHARES;
+        boolean keyed = perSource && from != AttackOrigin.none() && effect.origin() == AttackOrigin.none();
+        return keyed ? effect.from(from) : effect;
+    }
+
+    /** What the time (a pool's fuel) of {@code kind} is multiplied by on this mob; the meter is read only for a freeze. */
+    float factor(EffectKind kind, StatView stats, FreezeMeter freezeMeter) {
+        float freezeShare = kind == EffectKind.FREEZE ? freezeMeter.nextShare() : 1f;
+        return tenacityFactor(kind, stats) * freezeShare * this.durationShares.getOrDefault(kind, 1f);
+    }
+
+    /** What tenacity makes of a length of {@code kind}: only what does not help the enemy is scaled. */
+    static float tenacityFactor(EffectKind kind, StatView stats) {
+        return kind.side() == Side.DEBUFF ? StatCurves.durationFactor(stats.value(EnemyStat.TENACITY)) : 1f;
+    }
+
+    /**
+     * Whether it still lands at {@code factor}. Scaling never leaves less than a tick, so only a freeze can fall
+     * short: one-tick stops with one-tick gaps would hold any rank half the time.
+     */
+    static boolean lands(Effect effect, float factor) {
+        return effect.kind() != EffectKind.FREEZE || effect.authoredDurationTicks() * factor >= 1f;
+    }
+
+    /** The effect at {@code factor}: itself when that changes nothing. */
+    static Effect retimed(Effect effect, float factor) {
+        if (factor == 1f) {
+            return effect;
+        }
+        return effect.kind().isFuelPool() ? effect.withFuelScaledBy(factor) : effect.withDurationScaledBy(factor);
+    }
+
+    /** Whether a retiming is one the trace reports: a pool's fuel changes, not its time. */
+    static boolean reportsRetiming(Effect effect, float factor) {
+        return factor != 1f && !effect.kind().isFuelPool();
+    }
+
+    boolean keepsOut(EffectKind kind) {
+        return this.immunities.contains(kind);
+    }
+}
