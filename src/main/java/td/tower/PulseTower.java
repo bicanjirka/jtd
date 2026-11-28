@@ -143,14 +143,9 @@ public final class PulseTower extends AbstractTower {
             entry(SWIFT_SHADOW.id(), SwiftShadowMechanic::new));
 
     private final OwnedMechanics<PulseMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
-    /** How many ticks each enemy inside has stood in the field this visit, in the order they came in. */
-    private final Map<EnemyMob, Integer> visits = new LinkedHashMap<>();
-    private FireClock clock = new FireClock(0);
-    private FireClock shadowClock = new FireClock(SHADOW_PERIOD_TICKS - 1);
+    private PulseFight fight = PulseFight.ready();
+    // Built anew as each turn starts, so a wave's end leaves it where it stopped: the look draws it there.
     private SonarSweep shadow = SonarSweep.perRevolution(1, TickRate.TICKS_PER_SECOND);
-    private int shadowLeft;
-    private boolean fullTollInside;
-    private OptionalInt lastKnell = OptionalInt.empty();
 
     public PulseTower(GameWorld context, int x, int y) {
         super(TowerFactory.Type.PULSE, new TowerBaseStats(DAMAGE_POINTS, RANGE, 0)
@@ -181,12 +176,12 @@ public final class PulseTower extends AbstractTower {
     protected void act(int gameTime) {
         PulseSpec spec = this.spec(this.mechanics.all());
         List<EnemyMob> inside = spec.reach().matching(this.context.enemies());
-        this.visits.keySet().retainAll(inside);
-        int shots = inside.isEmpty() ? 0 : this.clock.shotsDue();
+        this.fight.visits.keySet().retainAll(inside);
+        int shots = inside.isEmpty() ? 0 : this.fight.clock.shotsDue();
         int pace = Math.max(1, Math.round(this.stats().value(TowerStat.TOLL_PACE)));
         boolean full = false;
         for (EnemyMob enemy : inside) {
-            int ticksInside = this.visits.merge(enemy, 1, Integer::sum);
+            int ticksInside = this.fight.visits.merge(enemy, 1, Integer::sum);
             enemy.holdStacks(EffectKind.TOLL, pace, spec.tollCap());
             this.holdInside(enemy, spec, ticksInside);
             full |= enemy.effectStacks(EffectKind.TOLL) >= PulseSpec.TOLL_CAP;
@@ -196,12 +191,12 @@ public final class PulseTower extends AbstractTower {
                 this.dealPeriodicDamage(enemy, Damage.magic(perTick));
             }
         }
-        this.fullTollInside = full;
+        this.fight.fullTollInside = full;
         for (int hit = 0; hit < shots; hit++) {
             this.beginShot();
-            this.clock.spend();
+            this.fight.clock.spend();
         }
-        this.clock.advance(this.attackRate());
+        this.fight.clock.advance(this.attackRate());
         if (full && spec.knell() > 0f && this.context.waves().tickOfWave(gameTime) % KNELL_EVERY_TICKS == 0) {
             this.knell(spec, inside, gameTime);
         }
@@ -234,7 +229,7 @@ public final class PulseTower extends AbstractTower {
             boolean critical = this.dealDamage(enemy, ring.scaledBy(adjustment.damageFactor()), shot.attack());
             this.report(enemy, HitKind.FIELD, critical, enemy.isDead());
         }
-        this.lastKnell = OptionalInt.of(gameTime);
+        this.fight.lastKnell = OptionalInt.of(gameTime);
     }
 
     /**
@@ -244,24 +239,24 @@ public final class PulseTower extends AbstractTower {
      */
     private void castShadow(SundialSpec sundial, List<EnemyMob> inside) {
         if (!sundial.isActive()) {
-            this.shadowLeft = 0;
+            this.fight.shadowLeft = 0;
             return;
         }
         float reach = sundial.reachCells() * this.cellPixels();
         List<EnemyMob> within = InRangeTargetQuery.visible(this.centerX, this.centerY, reach)
                 .matching(this.context.enemies());
-        if (this.shadowLeft == 0 && this.shadowClock.isReady() && !within.isEmpty()) {
-            this.shadowClock.spend((double) sundial.periodTicks() / SHADOW_PERIOD_TICKS);
+        if (this.fight.shadowLeft == 0 && this.fight.shadowClock.isReady() && !within.isEmpty()) {
+            this.fight.shadowClock.spend((double) sundial.periodTicks() / SHADOW_PERIOD_TICKS);
             this.shadow = SonarSweep.perRevolution((double) sundial.turnTicks() / TickRate.TICKS_PER_SECOND,
                     TickRate.TICKS_PER_SECOND).startingAt(SHADOW_START_RADIANS);
-            this.shadowLeft = sundial.turnTicks();
+            this.fight.shadowLeft = sundial.turnTicks();
         }
-        this.shadowClock.advance(this.attackRate());
-        if (this.shadowLeft == 0) {
+        this.fight.shadowClock.advance(this.attackRate());
+        if (this.fight.shadowLeft == 0) {
             return;
         }
         this.shadow.advance();
-        this.shadowLeft--;
+        this.fight.shadowLeft--;
         TowerStats shot = this.stats();
         AttackProfile aimed = sundial.shadow() ? shot.attack().asShadow().asAimed() : shot.attack().asAimed();
         for (EnemyMob enemy : within) {
@@ -285,27 +280,22 @@ public final class PulseTower extends AbstractTower {
 
     @Override
     protected void endFight() {
-        this.visits.clear();
-        this.clock = new FireClock(0);
-        this.shadowClock = new FireClock(SHADOW_PERIOD_TICKS - 1);
-        this.shadowLeft = 0;
-        this.fullTollInside = false;
-        this.lastKnell = OptionalInt.empty();
+        this.fight = PulseFight.ready();
     }
 
     /** Whether an enemy at full Toll stood in the field at the last tick. */
     public boolean holdsFullToll() {
-        return this.fullTollInside;
+        return this.fight.fullTollInside;
     }
 
     /** How many ticks ago the stone last rang; a large number before the first. */
     public int ticksSinceKnell(int gameTime) {
-        return this.lastKnell.stream().map(rang -> gameTime - rang).findFirst().orElse(Integer.MAX_VALUE);
+        return this.fight.lastKnell.stream().map(rang -> gameTime - rang).findFirst().orElse(Integer.MAX_VALUE);
     }
 
     /** Whether the shadow is turning now. */
     public boolean isCastingShadow() {
-        return this.shadowLeft > 0;
+        return this.fight.shadowLeft > 0;
     }
 
     /** The shadow's heading between the last two ticks, in radians. */
@@ -321,7 +311,7 @@ public final class PulseTower extends AbstractTower {
     /** What share of the shadow's turn is still to come; 0 while it is not turning. */
     public float shadowShareLeft() {
         int turn = this.spec(this.mechanics.all()).sundial().turnTicks();
-        return turn == 0 ? 0f : (float) this.shadowLeft / turn;
+        return turn == 0 ? 0f : (float) this.fight.shadowLeft / turn;
     }
 
     /** Whether its field Silences what stands inside. */
@@ -368,5 +358,25 @@ public final class PulseTower extends AbstractTower {
 
     public <R> R accept(TowerVisitor<R> visitor) {
         return visitor.visitPulseTower(this);
+    }
+
+    /** What a fight changes, ready for the next as {@link #ready()} builds it; a wave's end replaces it whole. */
+    @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
+    private static final class PulseFight {
+
+        /** How many ticks each enemy inside has stood in the field this visit, in the order they came in. */
+        private final Map<EnemyMob, Integer> visits = new LinkedHashMap<>();
+        private final FireClock clock = new FireClock(0);
+        private final FireClock shadowClock = new FireClock(SHADOW_PERIOD_TICKS - 1);
+        private int shadowLeft;
+        private boolean fullTollInside;
+        private OptionalInt lastKnell = OptionalInt.empty();
+
+        private PulseFight() {
+        }
+
+        static PulseFight ready() {
+            return new PulseFight();
+        }
     }
 }
