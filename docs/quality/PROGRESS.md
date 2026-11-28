@@ -58,8 +58,8 @@ State: `-` not started, `running`, `integrated`, `partial` (see notes).
 | 02 | effect 1-3 | O | running | | | |
 | 03 | content 1-2 | O | integrated | worktree-agent-ab295829123a2355b | `c8d39f6d`→`3ea9df48` (3) | none skipped; no debts lines owed. Defect fixed (doc phase 2.4): a fact stated twice, words past a line's fields, `xp+=NaN` loaded as another game; now refused. `FORMAT` unchanged. +9 save tests |
 | 04 | foundations 1-2 | O | running (base `3ea9df48`) | | | |
-| 05 | engine 1-2 | O | running (base `e5553fc4`) | | | |
-| 06 | balance 1-2 | O | - | | | |
+| 05 | engine 1-2 | O | integrated | worktree-agent-ac1e9cfb64b9bb703 | `fdb2752f`, `e99720dd` | Phase 1.4 half: `DevHexCaster` still implements `HexCaster` (hand-off below). `DevSession` stays in `td`; `TickSpeed` to `td.util`; `BoardSurvey` stays in `td.balance` (harness counts buildable cells itself). Import map: `ui` allows `td.dev` + class `td.TowerDefense` only; harness lost `td.balance`. `FakeGameHost`, `CapturedLog` moved to `td.fixtures`. TODO "outside layer" shrunk, waits on ui phase 1.2 |
+| 06 | balance 1-2 | O | running (base `e99720dd`) | | | |
 | 07 | effect 4 | O | - | | | |
 | 08 | tower 1-2 | O | - | | | |
 | 09 | enemy 1-2 | O | - | | | |
@@ -89,6 +89,13 @@ State: `-` not started, `running`, `integrated`, `partial` (see notes).
 | 33 | close-out | me | - | | | |
 
 ## Open hand-offs
+
+- From 05, to the tower module (give to package 08 or 16): a public entry point in `td.tower.splash` for keeping
+  hexes with no tower, so `td.dev.DevHexCaster` stops implementing `HexCaster` and using `HexKeeper`, `HexSpec`,
+  `HexJump`. Suggested: a class built from `(EnemyRegistry, scale, AttackProfile shadowAttack)` with
+  `record(EnemyMob, EffectKind)` and `doTick()`; caller `td.dev.DevControls`.
+- Live pass (user): dev panel selection row, effect/buff grant fields, spawn box, report line; header speed
+  buttons (`PanelDev` takes `td.dev.DevControls`, `PanelHeader.showSpeed` takes `td.util.TickSpeed`).
 
 - From 03, to the engine side (not scheduled; a design note): a save with two tower lines on one cell reads, and
   `GameEngine.restore` reports the second as not rebuilt. Refusing it in the text would be the engine's decision.
