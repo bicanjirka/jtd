@@ -39,31 +39,39 @@ public final class TowerReport {
     private TowerReport() {
     }
 
+    /**
+     * What the command line asks.
+     *
+     * @param tower the tower {@code --tower} names, by its type or its shop name in any case: the run then prints only
+     *              that tower's rows of every table, and still stores and publishes them whole
+     */
+    record Options(Optional<String> tower) {
+
+        static Options of(String[] args) {
+            List<String> given = List.of(args);
+            int at = given.indexOf("--tower");
+            if (at < 0 || at + 1 >= given.size()) {
+                return new Options(Optional.empty());
+            }
+            String named = given.get(at + 1).toLowerCase(Locale.ROOT);
+            return new Options(Stream.of(TowerFactory.Type.values())
+                    .filter(type -> type.name().toLowerCase(Locale.ROOT).equals(named)
+                            || type.displayName().toLowerCase(Locale.ROOT).equals(named))
+                    .map(TowerFactory.Type::name).findFirst());
+        }
+    }
+
     /** Judges the stored bench sheets, stores the prices and stages, and writes the page. */
     public static void main(String[] args) {
         ((Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME)).setLevel(Level.WARN);
-        Optional<String> only = towerNamed(args);
+        Options options = Options.of(args);
         TowerSheet sheet = TowerSheet.stored();
-        Map<String, List<Cluster>> clusters = new LinkedHashMap<>();
-        for (String tower : sheet.towers()) {
-            UpgradeTree tree = TowerBench.treeOf(TowerFactory.Type.valueOf(tower));
-            List<Cluster> found = new ArrayList<>();
-            tree.fork().ifPresent(fork -> found.add(new Cluster(fork.name(), fork.memberIds(), true)));
-            tree.clusters().forEach(cluster -> found.add(new Cluster(cluster.name(), cluster.memberIds(), false)));
-            clusters.put(tower, found);
-        }
-        NodePricer pricer = new NodePricer(sheet, clusters);
+        NodePricer pricer = new NodePricer(sheet, clustersOf(sheet));
         TowerPage report = new TowerPage(sheet, pricer, new TowerJudge(sheet, pricer), ReportPage.load(TowerBench.PAIR_SHEET));
         List<ReportPage.Table> tables = new ArrayList<>(report.tables());
-        Optional<TowerRounds> rounds = TowerRounds.stored(sheet);
-        rounds.ifPresentOrElse(byRound -> {
-            Map<String, List<Integer>> proposal = byRound.proposed();
-            tables.add(byRound.table());
-            tables.add(byRound.proposal(proposal));
-            tables.add(byRound.withGates(proposal));
-            ReportPage.store(TowerRounds.SHEET, byRound.table());
-        }, () -> System.out.println("No " + TowerRounds.LEVEL + " rounds in " + WavePowerReport.SHEET
-                + ".tsv: run WavePowerReport for the Rounds tables"));
+        TowerRounds.stored(sheet).ifPresentOrElse(rounds -> tables.addAll(roundTables(rounds)),
+                () -> System.out.println("No " + TowerRounds.LEVEL + " rounds in " + WavePowerReport.SHEET
+                        + ".tsv: run WavePowerReport for the Rounds tables"));
         ReportPage.Table findings = TowerPage.findings(tables);
         ReportPage.store(PRICE_SHEET, report.prices());
         ReportPage.store(STAGE_SHEET, tables.get(1));
@@ -75,7 +83,28 @@ public final class TowerReport {
                 what the judged towers sell bare. Every table ends in a verdict; the first table gathers the ones that
                 break a rule. Click a column to sort.""", sheet.rate()), page);
         System.out.printf(Locale.ROOT, "Going rate: %.3f Walkers of a mixed wave a credit%n%n", sheet.rate());
-        only.ifPresentOrElse(tower -> page.forEach(table -> print(table.onlyOf(tower))), () -> printWhole(tables, findings));
+        options.tower().ifPresentOrElse(tower -> page.forEach(table -> print(table.onlyOf(tower))),
+                () -> printWhole(tables, findings));
+    }
+
+    /** The clusters and the fork of each measured tower's tree, as the game has them now. */
+    private static Map<String, List<Cluster>> clustersOf(TowerSheet sheet) {
+        Map<String, List<Cluster>> clusters = new LinkedHashMap<>();
+        for (String tower : sheet.towers()) {
+            UpgradeTree tree = TowerBench.treeOf(TowerFactory.Type.valueOf(tower));
+            List<Cluster> found = new ArrayList<>();
+            tree.fork().ifPresent(fork -> found.add(new Cluster(fork.name(), fork.memberIds(), true)));
+            tree.clusters().forEach(cluster -> found.add(new Cluster(cluster.name(), cluster.memberIds(), false)));
+            clusters.put(tower, found);
+        }
+        return clusters;
+    }
+
+    /** The round tables of {@code rounds}; the measured one is stored for the stages after this. */
+    private static List<ReportPage.Table> roundTables(TowerRounds rounds) {
+        Map<String, List<Integer>> proposal = rounds.proposed();
+        ReportPage.store(TowerRounds.SHEET, rounds.table());
+        return List.of(rounds.table(), rounds.proposal(proposal), rounds.withGates(proposal));
     }
 
     /** Prints the tables a retune reads first, the findings and a tally of every table's verdicts. */
@@ -89,23 +118,6 @@ public final class TowerReport {
                 .forEach(table -> System.out.printf(Locale.ROOT, "%-34s %s%n", table.title(), tally(table)));
         System.out.println("Stored in " + ReportPage.FOLDER + ": " + PRICE_SHEET + ".tsv, " + STAGE_SHEET + ".tsv, "
                 + PAGE + ".html");
-    }
-
-    /**
-     * The tower {@code --tower} names, by its type or its shop name in any case: the run then prints only that tower's
-     * rows of every table, and still stores and publishes them whole.
-     */
-    private static Optional<String> towerNamed(String[] args) {
-        List<String> given = List.of(args);
-        int at = given.indexOf("--tower");
-        if (at < 0 || at + 1 >= given.size()) {
-            return Optional.empty();
-        }
-        String named = given.get(at + 1).toLowerCase(Locale.ROOT);
-        return Stream.of(TowerFactory.Type.values())
-                .filter(type -> type.name().toLowerCase(Locale.ROOT).equals(named)
-                        || type.displayName().toLowerCase(Locale.ROOT).equals(named))
-                .map(TowerFactory.Type::name).findFirst();
     }
 
     private static void print(ReportPage.Table table) {
