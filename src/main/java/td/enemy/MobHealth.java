@@ -2,6 +2,7 @@ package td.enemy;
 
 import td.damage.Damage;
 import td.util.ThreadConfined;
+import td.util.TickRate;
 
 /**
  * One mob's health in damage units: what it has left, its maximum, everything that has landed on
@@ -64,6 +65,37 @@ final class MobHealth {
         return whole;
     }
 
+    /**
+     * A tick of regeneration below zero: health lost with no hit behind it, the part of a unit carried like a heal's.
+     *
+     * @param perTick below zero
+     * @return whether it lost any
+     */
+    boolean crumble(float perTick) {
+        int units = -this.regenerationDue(perTick);
+        if (units <= 0) {
+            return false;
+        }
+        this.decay(units);
+        return true;
+    }
+
+    /**
+     * The share of its full health {@code perTick} brings back each second: steady between the whole units it lands
+     * in, and {@code 0} at full health or when nothing comes back.
+     */
+    float restoredShare(float perTick) {
+        if (perTick <= 0f || this.current >= this.max) {
+            return 0f;
+        }
+        return perTick * TickRate.TICKS_PER_SECOND / this.max;
+    }
+
+    /** What turning health back to what it was {@code windowTicks} ago gives, worth {@code worth} times the difference. */
+    int rewindGain(int windowTicks, float worth) {
+        return Math.round((this.ticksAgo(windowTicks) - this.current) * worth);
+    }
+
     /** Adds {@code units} to health, never above the maximum; what does not fit is lost. */
     void heal(int units) {
         this.current = Math.min(this.max, this.current + units);
@@ -76,7 +108,7 @@ final class MobHealth {
     }
 
     /** What health was about {@code ticks} ago, or the oldest written down if that is further back; now if nothing is. */
-    int ticksAgo(int ticks) {
+    private int ticksAgo(int ticks) {
         if (this.samples == 0) {
             return this.current;
         }
@@ -86,7 +118,7 @@ final class MobHealth {
     }
 
     /** Takes {@code units} off health with no hit behind it, never below nothing. */
-    void decay(int units) {
+    private void decay(int units) {
         this.current = Math.max(0, this.current - units);
     }
 

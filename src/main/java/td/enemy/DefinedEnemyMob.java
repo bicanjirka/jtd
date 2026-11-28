@@ -26,7 +26,6 @@ import td.stat.StatSheet;
 import td.stat.StatView;
 import td.term.TermText;
 import td.util.ThreadConfined;
-import td.util.TickRate;
 import td.world.GameWorld;
 
 import java.util.ArrayList;
@@ -178,54 +177,30 @@ public final class DefinedEnemyMob implements EnemyMob {
     }
 
     /** Its health, every stat, its traits and its effects, for its trace. */
-    MobSnapshot snapshot() {
-        List<MobSnapshot.StatReading> readings = new ArrayList<>();
-        for (EnemyStat stat : EnemyStat.values()) {
-            readings.add(new MobSnapshot.StatReading(stat, this.baseStat(stat), this.stats.value(stat)));
-        }
-        List<String> traitTitles = this.traits.stream().map(trait -> trait.entry().term().title()).toList();
-        return new MobSnapshot(this.health.current(), readings, traitTitles, this.effectStates());
-    }
-
-    private List<EffectState> effectStates() {
-        return List.copyOf(EffectStates.of(this.activeEffects).values());
+    private MobSnapshot snapshot() {
+        return MobSnapshot.of(this.health.current(), this.base, this.stats, this.traits, this.activeEffects);
     }
 
     /** Hands its events to {@code observer} from now on, starting with a full snapshot. */
     void startObservation(MobObserver observer, String via) {
         this.observer = observer;
-        observer.baseline(EffectStates.of(this.activeEffects));
-        observer.report(new MobEvent.Started(via, this.snapshot()));
+        observer.start(via, this.snapshot(), this.activeEffects);
     }
 
     /** The last line of its trace, then no more; nothing if it isn't observed. */
     void endObservation(String how) {
-        if (!this.observer.isOn()) {
-            return;
-        }
-        this.observer.report(new MobEvent.Ended(how, this.ticksSinceSpawn, this.observer.totals(), this.effectStates()));
-        this.observer = MobObserver.off();
+        this.observer = this.observer.end(how, this.ticksSinceSpawn, this.activeEffects);
     }
 
     void reportSnapshot() {
         if (this.observer.isOn()) {
-            this.observer.report(new MobEvent.Snapshot(this.snapshot()));
+            this.observer.snapshot(this.snapshot());
         }
     }
 
     /** Where what its abilities do is reported. */
     MobObserver observer() {
         return this.observer;
-    }
-
-    private void reportEffects(String cause) {
-        if (this.observer.isOn()) {
-            this.observer.effectsNow(EffectStates.of(this.activeEffects), cause);
-        }
-    }
-
-    private String nameOf(AttackOrigin origin) {
-        return this.gameWorld.enemyObservation().nameOf(origin);
     }
 
     public int getHealth() {
@@ -383,7 +358,7 @@ public final class DefinedEnemyMob implements EnemyMob {
      */
     void rewind(int windowTicks) {
         int before = this.health.current();
-        int gain = Math.round((this.health.ticksAgo(windowTicks) - before) * this.restoreFactor());
+        int gain = this.health.rewindGain(windowTicks, this.restoreFactor());
         if (gain <= 0 || this.isDead()) {
             return;
         }
@@ -393,9 +368,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.health.heal(gain);
         this.moments.markPending(Moment.REWIND);
         this.stats.invalidate();
-        if (this.observer.isOn()) {
-            this.observer.report(new MobEvent.HealthChanged("rewind", before, this.health.current()));
-        }
+        this.observer.healthChanged("rewind", before, this.health.current());
     }
 
     /** Passed on by an ability spawn so the new mob stays on its parent's path. */
@@ -498,21 +471,14 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     @Override
     public void applyEffect(Effect effect, AttackOrigin from) {
-        if (this.observer.isOn()) {
-            AttackOrigin origin = from == AttackOrigin.none() ? effect.origin() : from;
-            this.observer.report(new MobEvent.EffectRequested(effect.kind(), this.nameOf(origin), effect.remainingTicks()));
-        }
+        this.observer.effectRequested(effect, from);
         switch (this.admission.verdict(effect, this.activeEffects.has(EffectKind.BACKLASH))) {
             case STRUCK_SHIELD -> this.strikeInsteadOfShielding(effect);
             case STRUCK_HEAL -> this.activeEffects.find(EffectKind.BACKLASH).ifPresent(backlash ->
                     this.strikeInsteadOfHealing(EffectAdmission.keyed(effect, from), backlash));
             case NOTHING -> {
             }
-            case IMMUNE -> {
-                if (this.observer.isOn()) {
-                    this.observer.report(new MobEvent.EffectBlocked(effect.kind(), "immune"));
-                }
-            }
+            case IMMUNE -> this.observer.effectBlocked(effect.kind(), "immune");
             case TIMED -> this.applyTimed(EffectAdmission.keyed(effect, from), from);
         }
     }
@@ -526,7 +492,7 @@ public final class DefinedEnemyMob implements EnemyMob {
                         this.activeEffects.consume(EffectKind.HEAL);
                         this.stats.invalidate();
                         this.strikeInsteadOfHealing(heal, landed);
-                        this.reportEffects(this.nameOf(from));
+                        this.observer.effectsNow(this.activeEffects, from);
                     }));
         }
     }
@@ -537,10 +503,7 @@ public final class DefinedEnemyMob implements EnemyMob {
      */
     private void strikeInsteadOfHealing(Effect heal, Effect backlash) {
         int units = Math.round(this.turnedHeals.turn(heal) * this.restoreFactor());
-        if (this.observer.isOn()) {
-            this.observer.report(new MobEvent.EffectTurned(EffectKind.HEAL,
-                    "struck as " + MobEventText.number(DamageUnits.inPoints(units)) + " magic"));
-        }
+        this.observer.effectTurned(EffectKind.HEAL, units);
         if (units > 0) {
             this.observer.dealing(EffectKind.BACKLASH);
             backlash.sink().apply(Damage.magic(units));
@@ -553,10 +516,7 @@ public final class DefinedEnemyMob implements EnemyMob {
      * hex; the shield itself never goes on.
      */
     private void strikeInsteadOfShielding(Effect shield) {
-        if (this.observer.isOn()) {
-            this.observer.report(new MobEvent.EffectTurned(EffectKind.SHIELD,
-                    "struck as " + MobEventText.number(DamageUnits.inPoints(shield.shieldRemaining())) + " magic"));
-        }
+        this.observer.effectTurned(EffectKind.SHIELD, shield.shieldRemaining());
         this.activeEffects.find(EffectKind.BACKLASH).ifPresent(backlash ->
                 backlash.sink().apply(Damage.magic(Math.round(shield.shieldRemaining()))));
     }
@@ -564,24 +524,19 @@ public final class DefinedEnemyMob implements EnemyMob {
     private void applyRetimed(Effect effect) {
         float factor = this.admission.factor(effect.kind(), this.stats, this.freezeMeter);
         if (!EffectAdmission.lands(effect, factor)) {
-            if (this.observer.isOn()) {
-                this.observer.report(new MobEvent.EffectBlocked(effect.kind(), "would last under a tick"));
-            }
+            this.observer.effectBlocked(effect.kind(), "would last under a tick");
             return;
         }
         Effect scaled = EffectAdmission.retimed(effect, factor);
-        if (EffectAdmission.reportsRetiming(effect, factor) && this.observer.isOn()) {
-            this.observer.report(new MobEvent.EffectRetimed(effect.kind(), factor, scaled.remainingTicks()));
+        if (EffectAdmission.reportsRetiming(effect, factor)) {
+            this.observer.effectRetimed(effect.kind(), factor, scaled.remainingTicks());
         }
         this.activeEffects.apply(scaled);
         if (effect.kind() == EffectKind.FREEZE) {
             this.lastIce = this.activeEffects.find(EffectKind.FREEZE).map(Effect::ice).orElse(this.lastIce);
         }
         this.stats.invalidate();
-        if (this.observer.isOn()) {
-            this.observer.effectApplied(EffectStates.of(this.activeEffects), effect.kind(),
-                    this.activeEffects.keptOutBy(effect.kind()));
-        }
+        this.observer.effectApplied(this.activeEffects, effect.kind());
     }
 
     /** The share of its authored time the next freeze would last, while the time already spent frozen tells. */
@@ -593,7 +548,7 @@ public final class DefinedEnemyMob implements EnemyMob {
     public void clearEffects() {
         this.activeEffects.activeKinds().forEach(this.activeEffects::consume);
         this.stats.invalidate();
-        this.reportEffects(this.gameWorld.enemyObservation().causeOr("cleared"));
+        this.observer.effectsNow(this.activeEffects, this.gameWorld.enemyObservation().causeOr("cleared"));
     }
 
     /** Back to full health at once. Nothing is credited, and a dead mob stays dead. */
@@ -603,8 +558,8 @@ public final class DefinedEnemyMob implements EnemyMob {
             this.health.restore();
             this.stats.invalidate();
             if (this.observer.isOn()) {
-                this.observer.report(new MobEvent.HealthChanged(this.gameWorld.enemyObservation().causeOr("restored"),
-                        before, this.health.current()));
+                this.observer.healthChanged(this.gameWorld.enemyObservation().causeOr("restored"), before,
+                        this.health.current());
             }
         }
     }
@@ -614,7 +569,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.activeEffects.consume(EffectKind.SHIELD);
         this.activeEffects.consume(EffectKind.HEAL);
         this.stats.invalidate();
-        this.reportEffects("dispelled");
+        this.observer.effectsNow(this.activeEffects, "dispelled");
     }
 
     @Override
@@ -634,7 +589,7 @@ public final class DefinedEnemyMob implements EnemyMob {
     public void breakShield(float fraction) {
         this.activeEffects.weakenShield(fraction);
         this.stats.invalidate();
-        this.reportEffects("shield-broken");
+        this.observer.effectsNow(this.activeEffects, "shield-broken");
     }
 
     public boolean hasEffect(EffectKind kind) {
@@ -736,9 +691,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         if (this.validTarget() && HitResolution.dodges(attacker, this.stats, this.gameWorld.random())) {
             this.dodges++;
             this.moments.markPending(Moment.DODGE);
-            if (this.observer.isOn()) {
-                this.observer.report(new MobEvent.Dodged(this.nameOf(attacker.origin()), damage));
-            }
+            this.observer.dodged(attacker.origin(), damage);
             return HitResult.dodge();
         }
         this.ticksSinceLastHit = 0;
@@ -774,10 +727,7 @@ public final class DefinedEnemyMob implements EnemyMob {
                     attacker, this.stats);
             Damage landed = this.health.lose(mitigated);
             result = new HitResult(landed, absorbed).withOverkill(mitigated.amount() - landed.amount());
-            if (this.observer.isOn()) {
-                this.reportHit(damage, attacker, raw,
-                        new MobEvent.HitOutcome(absorbed, landed, healthBefore, this.health.current()));
-            }
+            this.observer.hit(damage, attacker, raw, this.stats, result, healthBefore, this.activeEffects);
             this.gameWorld.damageTally().record(Damage.of(mitigated.type(), result.credited()));
             if (result.credited() > 0) {
                 this.moments.markPending(Moment.DAMAGE_TAKEN);
@@ -787,25 +737,10 @@ public final class DefinedEnemyMob implements EnemyMob {
             }
         }
         if (this.health.depleted()) {
-            if (this.observer.isOn()) {
-                this.observer.report(new MobEvent.Killed(this.nameOf(attacker.origin()), result.overkill()));
-            }
+            this.observer.killed(attacker.origin(), result.overkill());
             this.kill();
         }
         return result;
-    }
-
-    /** Called before the hit invalidates the stats, so its steps read what it was resolved against. */
-    private void reportHit(Damage arrived, AttackProfile attacker, Damage raw,
-                           MobEvent.HitOutcome outcome) {
-        boolean rolledCrit = raw.critical() && !arrived.critical();
-        Optional<EffectKind> source = attacker.delivery() == Delivery.PERIODIC ? this.observer.periodicSource()
-                : Optional.empty();
-        this.observer.report(new MobEvent.Hit(new MobEvent.HitCause(this.nameOf(attacker.origin()), source),
-                HitResolution.steps(arrived, attacker, this.stats, rolledCrit, outcome.absorbed()), outcome));
-        if (outcome.absorbed() > 0) {
-            this.reportEffects(MobObserver.ABSORBED);
-        }
     }
 
     /** Pays the bounty and its score, then starts the fade. */
@@ -900,8 +835,8 @@ public final class DefinedEnemyMob implements EnemyMob {
         }
         this.health.heal(units);
         boolean changed = this.health.current() != healthBefore;
-        if (changed && this.observer.isOn()) {
-            this.observer.report(new MobEvent.HealthChanged("regen", healthBefore, this.health.current()));
+        if (changed) {
+            this.observer.healthChanged("regen", healthBefore, this.health.current());
         }
         return changed;
     }
@@ -911,15 +846,11 @@ public final class DefinedEnemyMob implements EnemyMob {
      * it is a kill like any other.
      */
     private boolean crumble(float perTick) {
-        int units = -this.health.regenerationDue(perTick);
-        if (units <= 0) {
+        int before = this.health.current();
+        if (!this.health.crumble(perTick)) {
             return false;
         }
-        int before = this.health.current();
-        this.health.decay(units);
-        if (this.observer.isOn()) {
-            this.observer.report(new MobEvent.HealthChanged("crumble", before, this.health.current()));
-        }
+        this.observer.healthChanged("crumble", before, this.health.current());
         if (this.health.depleted()) {
             this.kill();
         }
@@ -932,12 +863,10 @@ public final class DefinedEnemyMob implements EnemyMob {
      * Backlash, where regeneration lands as damage.
      */
     public float healingPerSecond() {
-        float perTick = this.restoredPerTick();
-        if (perTick <= 0f || this.isDead() || this.health.current() >= this.health.max()
-                || this.activeEffects.has(EffectKind.BACKLASH)) {
+        if (this.isDead() || this.activeEffects.has(EffectKind.BACKLASH)) {
             return 0f;
         }
-        return perTick * TickRate.TICKS_PER_SECOND / this.health.max();
+        return this.health.restoredShare(this.restoredPerTick());
     }
 
     /** How full a fading level or pool is, from 0 to 1; empty for any other kind, or when it isn't active. */
@@ -969,7 +898,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.activeEffects.tick(cellSize > 0 ? speed / cellSize : 0f, this.observer);
         this.observer.dealt();
         this.stats.invalidate();
-        this.reportEffects(EffectDiff.TICK);
+        this.observer.effectsNow(this.activeEffects, EffectDiff.TICK);
     }
 
     private void trackBoardPresence() {

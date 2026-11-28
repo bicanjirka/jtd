@@ -69,7 +69,7 @@ public final class EnemyObservation {
         if (mob.isObserved()) {
             return;
         }
-        mob.startObservation(MobObserver.reportingTo(sink), via);
+        mob.startObservation(MobObserver.reportingTo(sink, this::nameOf), via);
         this.observed.add(mob);
     }
 

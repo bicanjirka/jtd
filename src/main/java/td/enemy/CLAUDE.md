@@ -165,9 +165,9 @@
 
 - Only the dev panel starts observing an enemy (`EnemyObservation.observe`); what an observed enemy
   spawns or hatches into is observed too. A wave, a level or a save never does.
-- A mob builds a `MobEvent` only after `observer.isOn()`: an unobserved mob must cost nothing. A
-  change to its health, effects or hits that a trace should show reports through its `MobObserver`,
-  and an effect change through `reportEffects`, which diffs (`EffectDiff`) rather than naming one.
+- An unobserved mob must cost nothing. A change to its health, effects or hits that a trace should show is handed
+  to its `MobObserver` as values it already holds; the observer builds the `MobEvent` and names the cause only once
+  `isOn()`. An effect change goes through `effectsNow`, which diffs (`EffectDiff`) rather than naming one.
 - A cause is named by `EnemyObservation.nameOf`: the tower behind an origin, else what runs
   `during` (an enemy's `#id` while its abilities run, a dev panel `dev:<action>`), else `-`.
 - `HitResolution.steps` reuses `resolve`'s step functions with the crit already decided; never a

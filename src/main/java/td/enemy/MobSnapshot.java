@@ -1,7 +1,11 @@
 package td.enemy;
 
+import td.effect.ActiveEffects;
+import td.stat.BaseStats;
 import td.stat.EnemyStat;
+import td.stat.StatView;
 
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -17,6 +21,15 @@ public record MobSnapshot(int health, List<StatReading> stats, List<String> trai
         stats = List.copyOf(stats);
         traits = List.copyOf(traits);
         effects = List.copyOf(effects);
+    }
+
+    /** A mob as it is now: {@code base} is what it was born with, {@code stats} what it resolves to. */
+    static MobSnapshot of(int health, BaseStats<EnemyStat> base, StatView stats, List<Trait> traits,
+                          ActiveEffects effects) {
+        List<StatReading> readings = Arrays.stream(EnemyStat.values())
+                .map(stat -> new StatReading(stat, base.value(stat), stats.value(stat))).toList();
+        List<String> titles = traits.stream().map(trait -> trait.entry().term().title()).toList();
+        return new MobSnapshot(health, readings, titles, List.copyOf(EffectStates.of(effects).values()));
     }
 
     /** One stat: what the enemy is born with and what it resolves to now. */
