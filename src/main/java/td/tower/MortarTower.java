@@ -18,29 +18,19 @@ import td.stat.StatBreakdown;
 import td.stat.StatPart;
 import td.term.TermNumbers;
 import td.term.TermText;
-import td.tower.mortar.BarrageMechanic;
-import td.tower.mortar.BigBoreMechanic;
 import td.tower.mortar.BlastMark;
-import td.tower.mortar.CarpetBombingMechanic;
-import td.tower.mortar.CoatedShellsMechanic;
 import td.tower.mortar.ConcussionMechanic;
-import td.tower.mortar.CrackingShellsMechanic;
-import td.tower.mortar.DeepCrackMechanic;
 import td.tower.mortar.FlareMechanic;
-import td.tower.mortar.FusionMechanic;
 import td.tower.mortar.HeavyRider;
 import td.tower.mortar.HeldShell;
-import td.tower.mortar.LastingMixMechanic;
 import td.tower.mortar.LinedUpShell;
 import td.tower.mortar.Magazine;
 import td.tower.mortar.MagazineSpec;
 import td.tower.mortar.MagazineView;
 import td.tower.mortar.MortarMechanic;
 import td.tower.mortar.MortarSpec;
+import td.tower.mortar.MortarUpgrades;
 import td.tower.mortar.PathLine;
-import td.tower.mortar.PayloadMechanic;
-import td.tower.mortar.PredictiveFireMechanic;
-import td.tower.mortar.RichMixMechanic;
 import td.tower.mortar.ShellKind;
 import td.tower.mortar.ShellProfile;
 import td.tower.mortar.ShrapnelMechanic;
@@ -54,13 +44,9 @@ import td.tower.targeting.PreferringSelector;
 import td.tower.targeting.TargetPriority;
 import td.tower.targeting.TargetSelector;
 import td.tower.targeting.Viewpoint;
-import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.OwnedMechanics;
 import td.tower.upgrade.UpgradeCluster;
-import td.tower.upgrade.UpgradeCondition;
 import td.tower.upgrade.UpgradeNode;
-import td.tower.upgrade.UpgradeTier;
-import td.tower.upgrade.UpgradeTree;
 import td.util.ThreadConfined;
 import td.util.TickRate;
 import td.world.GameWorld;
@@ -118,94 +104,6 @@ public final class MortarTower extends AbstractTower {
     /** Flight time depends on where the shell is going, so the aim is refined this many times. */
     private static final int PREDICTION_PASSES = 3;
 
-    private static final UpgradeNode PACKED_CHARGE = UpgradeNode.of("mortar.packed_charge", "Packed Charge", 5)
-            .withModifiers(TowerModifiers.normalDamage(8f));
-    private static final UpgradeNode WIDE_CRATER = UpgradeNode.of("mortar.wide_crater", "Wide Crater", 5)
-            .withModifiers(TowerModifiers.heavyBlast(0.6f));
-    private static final UpgradeNode BIG_BORE = UpgradeNode.of("mortar.big_bore", "Big Bore", 5)
-            .withModifiers(TowerModifiers.heavyDamage(14f));
-    private static final UpgradeNode PREDICTIVE_FIRE = UpgradeNode.of("mortar.predictive_fire", "Predictive Fire", 5)
-            .withTargeting(TargetPriority.BIGGEST_GROUP_AHEAD);
-
-    private static final UpgradeNode CONCUSSION = UpgradeNode.of("mortar.concussion", "Concussion", 5)
-            .inTier(1);
-    private static final UpgradeNode SHRAPNEL = UpgradeNode.of("mortar.shrapnel", "Shrapnel", 5)
-            .inTier(1);
-    private static final UpgradeNode NAPALM = UpgradeNode.of("mortar.napalm", "Napalm", 10)
-            .inTier(1);
-    private static final UpgradeNode TAR_SHELL = UpgradeNode.of("mortar.tar_shell", "Tar Shell", 10)
-            .inTier(1);
-    private static final UpgradeNode CRYO = UpgradeNode.of("mortar.cryo", "Cryo", 10)
-            .inTier(1);
-    private static final UpgradeNode FLARE = UpgradeNode.of("mortar.flare", "Flare", 5)
-            .inTier(1);
-    private static final UpgradeCondition A_PAYLOAD = UpgradeCondition.owns(NAPALM.id())
-            .or(UpgradeCondition.owns(TAR_SHELL.id())).or(UpgradeCondition.owns(CRYO.id()));
-
-    private static final UpgradeNode BARRAGE = UpgradeNode.of("mortar.barrage", "Barrage", 25)
-            .inTier(3);
-    private static final UpgradeNode CARPET_BOMBING = UpgradeNode.of("mortar.carpet_bombing", "Carpet Bombing", 25)
-            .inTier(3);
-    private static final UpgradeNode QUICK_LOAD = UpgradeNode.of("mortar.quick_load", "Quick Load", 25)
-            .withModifiers(TowerModifiers.normalLoad(-0.5f))
-            .inTier(3);
-    private static final UpgradeNode OVERCHARGE = UpgradeNode.of("mortar.overcharge", "Overcharge", 10)
-            .withModifiers(TowerModifiers.heavyDamage(50f))
-            .inTier(2);
-    private static final UpgradeNode HARD_CASINGS = UpgradeNode.of("mortar.hard_casings", "Hard Casings", 10)
-            .withModifiers(TowerModifiers.normalDamage(18f))
-            .inTier(2);
-    private static final UpgradeNode HEAVY_RACK = UpgradeNode.of("mortar.heavy_rack", "Heavy Rack", 10)
-            .inTier(2);
-    private static final UpgradeNode COATED_SHELLS = UpgradeNode.of("mortar.coated_shells", "Coated Shells", 5)
-            .withRequires(A_PAYLOAD)
-            .inTier(2);
-
-    private static final UpgradeNode FUSION = UpgradeNode.of("mortar.fusion", "Fusion", 20)
-            .inTier(3);
-    private static final UpgradeNode RICH_MIX = UpgradeNode.of("mortar.rich_mix", "Rich Mix", 20)
-            .inTier(3);
-    private static final UpgradeNode LASTING_MIX = UpgradeNode.of("mortar.lasting_mix", "Lasting Mix", 10)
-            .after(COATED_SHELLS)
-            .withOwnArt()
-            .inTier(3);
-    private static final UpgradeNode DEEP_CRACK = UpgradeNode.of("mortar.deep_crack", "Deep Crack", 5)
-            .withOwnArt()
-            .inTier(2);
-
-    private static final UpgradeTree TREE = UpgradeTree.of(List.of(BIG_BORE, PREDICTIVE_FIRE,
-                    PACKED_CHARGE, WIDE_CRATER))
-            .with(CONCUSSION, SHRAPNEL, NAPALM, TAR_SHELL, CRYO, FLARE,
-                    BARRAGE, CARPET_BOMBING, QUICK_LOAD, OVERCHARGE, HARD_CASINGS, HEAVY_RACK, COATED_SHELLS,
-                    FUSION, RICH_MIX, LASTING_MIX, DEEP_CRACK)
-            .withCluster(UpgradeCluster.of("Shell charge", PACKED_CHARGE, WIDE_CRATER))
-            .withCluster(UpgradeCluster.of("Heavy shell", CONCUSSION, SHRAPNEL))
-            .withCluster(UpgradeCluster.of("Payload", NAPALM, TAR_SHELL, CRYO))
-            .withCluster(UpgradeCluster.of("Heavy or Normal", HEAVY_RACK, HARD_CASINGS))
-            .withCluster(UpgradeCluster.of("Loading", BARRAGE, CARPET_BOMBING, QUICK_LOAD))
-            .withCluster(UpgradeCluster.of("Order", FUSION, RICH_MIX))
-            .withTiers(List.of(UpgradeTier.open(), UpgradeTier.gated(60, 0).withMechanics(),
-                    UpgradeTier.gated(120, 0).withBonus(TowerModifiers.range(1.6f)), UpgradeTier.gated(200, 0).withBonus(TowerModifiers.attackSpeed(0.15f))));
-
-    private static final MechanicCatalogue<MortarMechanic> MECHANICS = MechanicCatalogue.of(
-            entry(BIG_BORE.id(), () -> new BigBoreMechanic(1)),
-            entry(PREDICTIVE_FIRE.id(), PredictiveFireMechanic::new),
-            entry(UpgradeTree.tierNodeId(1), CrackingShellsMechanic::new),
-            entry(CONCUSSION.id(), ConcussionMechanic::new),
-            entry(SHRAPNEL.id(), ShrapnelMechanic::new),
-            entry(NAPALM.id(), () -> new PayloadMechanic(ShellKind.NAPALM)),
-            entry(TAR_SHELL.id(), () -> new PayloadMechanic(ShellKind.TAR)),
-            entry(CRYO.id(), () -> new PayloadMechanic(ShellKind.CRYO)),
-            entry(FLARE.id(), FlareMechanic::new),
-            entry(BARRAGE.id(), BarrageMechanic::new),
-            entry(CARPET_BOMBING.id(), CarpetBombingMechanic::new),
-            entry(HEAVY_RACK.id(), () -> new BigBoreMechanic(2)),
-            entry(COATED_SHELLS.id(), CoatedShellsMechanic::new),
-            entry(FUSION.id(), FusionMechanic::new),
-            entry(RICH_MIX.id(), RichMixMechanic::new),
-            entry(LASTING_MIX.id(), LastingMixMechanic::new),
-            entry(DEEP_CRACK.id(), DeepCrackMechanic::new));
-
     private static final TowerVisitor<Optional<MortarTower>> AS_MORTAR = new TowerVisitor<>() {
         @Override
         public Optional<MortarTower> visitSniperTower(SniperTower tower) {
@@ -247,7 +145,7 @@ public final class MortarTower extends AbstractTower {
     private final ShotArming arming = this.arming();
     private final TowerHits hits = this.hits();
     private final TurretAim turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, this.restHeading());
-    private final OwnedMechanics<MortarMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
+    private final OwnedMechanics<MortarMechanic> mechanics = new OwnedMechanics<>(MortarUpgrades.MECHANICS);
     private final ZoneOwner zoneOwner = new ZoneOwner() {
         @Override
         public void applyEffect(EnemyMob target, Function<DamageSink, Effect> effect) {
@@ -274,7 +172,7 @@ public final class MortarTower extends AbstractTower {
     private OptionalInt firedAt = OptionalInt.empty();
 
     public MortarTower(GameWorld context, int x, int y, int paid) {
-        super(TowerFactory.Type.MORTAR, TREE, new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
+        super(TowerFactory.Type.MORTAR, MortarUpgrades.TREE, new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
                 .with(TowerStat.AREA_RADIUS, CORE_CELLS).with(TowerStat.BLAST_EDGE, EDGE_CELLS)
                 .with(TowerStat.PROJECTILE_SPEED, SHELL_SPEED).with(TowerStat.PROJECTILE_SIZE, 1f)
                 .with(TowerStat.MINIMUM_RANGE, MINIMUM_RANGE_CELLS).with(TowerStat.HEAVY_DAMAGE, DamageUnits.ofPoints(HEAVY_POINTS))
@@ -657,10 +555,10 @@ public final class MortarTower extends AbstractTower {
         List<MortarMechanic> after = new ArrayList<>();
         for (UpgradeNode kept : owned) {
             if (cluster.filter(replaced -> replaced.contains(kept.id())).isEmpty()) {
-                after.addAll(MECHANICS.mechanicsOf(kept));
+                after.addAll(MortarUpgrades.MECHANICS.mechanicsOf(kept));
             }
         }
-        after.addAll(MECHANICS.mechanicsOf(node));
+        after.addAll(MortarUpgrades.MECHANICS.mechanicsOf(node));
         return chanceChange(this.shellChances(), this.spec(after).magazine().chances()).map(change -> {
             List<TermText> sentences = new ArrayList<>(words.sentences());
             sentences.add(change);

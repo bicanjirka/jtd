@@ -1,10 +1,10 @@
 package td.balance;
 
-import td.tower.MortarTower;
 import td.tower.SplashTower;
 import td.tower.TowerFactory;
 import td.tower.aura.AuraUpgrades;
 import td.tower.cinder.CinderUpgrades;
+import td.tower.mortar.MortarUpgrades;
 import td.tower.pulse.PulseUpgrades;
 import td.tower.seeker.SeekerUpgrades;
 import td.tower.sniper.SniperUpgrades;
@@ -60,7 +60,7 @@ public final class TowerPriceWriter {
         return switch (type) {
             case SNIPER -> SniperUpgrades.class;
             case SPLASH -> SplashTower.class;
-            case MORTAR -> MortarTower.class;
+            case MORTAR -> MortarUpgrades.class;
             case CINDER -> CinderUpgrades.class;
             case SEEKER -> SeekerUpgrades.class;
             case PULSE -> PulseUpgrades.class;
