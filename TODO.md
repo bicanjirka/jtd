@@ -99,16 +99,6 @@ position and the visitor, `AuraTower` wants position and type.
 - **Approach:** `docs/quality/ui.md` phase 1: the two panels talk upward through a setter as `ui/CLAUDE.md` asks,
   and the single-class allow under `ui` is deleted.
 
-### The Sniper's Hemorrhage reads the Mortar's bleed length
-
-How long a bleed lasts is one number two towers share, and it lives in the Mortar's `ShrapnelMechanic`, so
-`td.tower.sniper` imports `td.tower.mortar`: the one edge between two towers' packages, named in the layer map.
-
-- **Where:** `td.tower.sniper.HemorrhageMechanic.BLEED_TICKS`, `td.tower.mortar.ShrapnelMechanic.BLEED_TICKS`,
-  `MortarTower`'s Heavy bleed.
-- **Approach:** the length belongs to the bleed: a constant beside `Effect.bleeding` (or on the kind's rule) that
-  both mechanics read. Then delete the `ShrapnelMechanic` line from `checkstyle-imports.xml`.
-
 ### `EnemyMob`/`Tower`/`Projectile` use Visitor, not a sealed type + switch
 
 Sealing would drop the `accept()` methods and the visitor interfaces, but `permits` cannot name

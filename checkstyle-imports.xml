@@ -128,13 +128,8 @@
             <disallow pkg="td\.tower\.(aura|cinder|mortar|pulse|seeker|sniper|splash)" regex="true"/>
         </subpackage>
         <!-- A tower's own parts are pure: no world, and no other tower's parts. -->
-        <subpackage name="aura|cinder|mortar|pulse|seeker|splash" regex="true">
+        <subpackage name="aura|cinder|mortar|pulse|seeker|sniper|splash" regex="true">
             <disallow pkg="td.world"/>
-            <disallow pkg="td\.tower\.(aura|cinder|mortar|pulse|seeker|sniper|splash)" regex="true"/>
-        </subpackage>
-        <subpackage name="sniper">
-            <disallow pkg="td.world"/>
-            <allow class="td.tower.mortar.ShrapnelMechanic"/>
             <disallow pkg="td\.tower\.(aura|cinder|mortar|pulse|seeker|sniper|splash)" regex="true"/>
         </subpackage>
     </subpackage>

@@ -1,6 +1,7 @@
 package td.tower.mortar;
 
 import td.damage.DamageUnits;
+import td.effect.Effect;
 import td.effect.EffectKind;
 import td.term.Term;
 import td.term.TermNumbers;
@@ -20,7 +21,6 @@ public final class ShrapnelMechanic implements MortarMechanic {
 
     /** What a Bleed costs a cell walked, a share of what the Heavy's blast dealt the enemy. */
     public static final float SHARE_PER_CELL = 0.20f;
-    public static final int BLEED_TICKS = Math.round(4 * TickRate.TICKS_PER_SECOND);
     private static final String SHARE = TermNumbers.percent(SHARE_PER_CELL) + " of the damage its blast deals it";
 
     /** What a Bleed costs a cell walked, in hundredths, for an enemy a blast dealt {@code blastDamage}. */
@@ -55,7 +55,7 @@ public final class ShrapnelMechanic implements MortarMechanic {
     private TermText bleeds(String perCell) {
         return TermText.of("a ").plus(TowerTerm.HEAVY_SHELL).plus(" shell applies ").plus(EffectKind.BLEEDING)
                 .plus(" to every enemy its blast reaches: " + perCell + ", for "
-                        + TermNumbers.seconds(BLEED_TICKS / TickRate.TICKS_PER_SECOND));
+                        + TermNumbers.seconds(Effect.BLEED_TICKS / TickRate.TICKS_PER_SECOND));
     }
 
     private static String points(int hundredths) {

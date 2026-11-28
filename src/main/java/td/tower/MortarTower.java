@@ -578,7 +578,7 @@ public final class MortarTower extends AbstractTower {
             }
             case SHRAPNEL -> {
                 AttackProfile bleed = stats.attack().pastArmorAndPlating().asPeriodic();
-                this.applyEffect(enemy, _ -> Effect.bleeding(ShrapnelMechanic.bleedPerCell(dealt), ShrapnelMechanic.BLEED_TICKS,
+                this.applyEffect(enemy, _ -> Effect.bleeding(ShrapnelMechanic.bleedPerCell(dealt), Effect.BLEED_TICKS,
                         bled -> this.dealDamage(enemy, bled, bleed)));
             }
         }

@@ -39,6 +39,7 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
     public static final int FADE_STEP_TICKS = Math.round(TickRate.TICKS_PER_SECOND);
     /** A duration that never runs out: the effect holds until it breaks, something removes it, or its carrier dies. */
     public static final int LASTING_TICKS = Integer.MAX_VALUE;
+    public static final int BLEED_TICKS = Math.round(4 * TickRate.TICKS_PER_SECOND);
     private static final EffectDynamics FLAG = new EffectDynamics.Flag();
 
     /** Takes {@code strength} of base speed away for {@code durationTicks} (0.5 is half speed). */
@@ -181,7 +182,6 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
                 List.of(new StackShare(AttackOrigin.none(), stacks, durationTicks))));
     }
 
-
     /** A hex of {@code kind} for {@code durationTicks}; what it pays out goes through {@code sink}. */
     public static Effect hex(EffectKind kind, int durationTicks, DamageSink sink) {
         if (kind.category() != EffectCategory.HEX) {
@@ -234,8 +234,8 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
     }
 
     /**
-     * Physical damage for every cell the enemy travels while it lasts, {@code damagePerCell} (in
-     * damage units) each. It is carried in {@code damagePerTick}, which a bleed never deals as such.
+     * Physical damage for every cell the enemy travels while it lasts ({@link #BLEED_TICKS}, whoever applies it),
+     * {@code damagePerCell} (in damage units) each, carried in {@code damagePerTick}, which a bleed never deals.
      */
     public static Effect bleeding(int damagePerCell, int durationTicks, DamageSink sink) {
         return of(EffectKind.BLEEDING, durationTicks, sink, new EffectDynamics.Distance(Damage.physical(damagePerCell)));
