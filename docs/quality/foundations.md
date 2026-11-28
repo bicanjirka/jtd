@@ -15,6 +15,9 @@ For one agent. Read [`README.md`](README.md) §6 (the contract) first; it applie
 - 3, `td.stat` (246 mutants): 45 not killed before, 34 after. What is left decides nothing: `EnemyStat.inline`'s
   glosses and the other wording, `equals`/`hashCode`/`toString`, `StatBreakdown.changed` (whether a row shows its
   sources), a point exactly on a field's edge, and `StatModifiers.scaledBy`, which nothing in `src/main` calls.
+- 3, `td.damage` (75 mutants): 3 survive, none harm, so no test was added: penetration of a mitigation at or below
+  zero returns it (armor and magic resist are clamped at zero, so 0 either way), recording a zero hit adds nothing
+  either way, and `DamageMix.dominant`'s tie, which nothing in `src/main` calls.
 
 **Scope:** ten small packages, 89 files, 4,400 lines:
 
