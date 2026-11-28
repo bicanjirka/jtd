@@ -3,6 +3,7 @@ package td.balance;
 import org.junit.jupiter.api.Test;
 import td.tower.TowerFactory;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -44,6 +45,18 @@ class TowerJudgeTest {
     }
 
     @Test
+    void aTowerWithinTheBandOfItsBareWorthKeepsItsPriceThoughItsWorthRoundsToAnother() {
+        TowerJudge judge = judge(List.of(build("NEAR", TowerBench.BARE, TowerBench.BARE, 12, 2.8),
+                build("OTHER", TowerBench.BARE, TowerBench.BARE, 10, 3)));
+
+        TowerJudge.TowerPrice near = judge.price("NEAR");
+
+        // The going rate is (2.8 / 12 + 3 / 10) / 2, so it is worth 10.5 credits: within a fifth of 12.
+        assertThat(near.suggested()).isEqualTo(12);
+        assertThat(near.verdict()).isEqualTo(ReportPage.OK);
+    }
+
+    @Test
     void aSupportTowerKeepsItsPriceAndIsNeitherJudgedNorPartOfTheGoingRate() {
         TowerJudge judge = judge(List.of(build(SUPPORT, TowerBench.BARE, TowerBench.BARE, 10, 30),
                 build("T", TowerBench.BARE, TowerBench.BARE, 10, 2)));
@@ -67,6 +80,27 @@ class TowerJudgeTest {
     }
 
     @Test
+    void aStrategyHoldingTheMostForACreditAloneLeadsAndOnePayingFarLessThanItIsWeak() {
+        TowerJudge judge = judge(List.of(build("T", TowerBench.BARE, TowerBench.BARE, 10, 4),
+                holdingAlone(build("T", "strategy:lead", TowerBench.STRATEGY, 10, 4), 8),
+                holdingAlone(build("T", "strategy:dear", TowerBench.STRATEGY, 20, 4), 2)));
+
+        List<TowerJudge.StrategyStanding> standings = judge.strategies();
+
+        assertThat(standings.get(0).leads()).containsExactly("stream");
+        assertThat(standings.get(0).verdict()).startsWith("DOMINANT go-to");
+        assertThat(standings.get(1).leads()).isEmpty();
+        assertThat(standings.get(1).verdict()).startsWith("WARN weak: pays x0.50");
+    }
+
+    /** {@code build} holding {@code walkers} of the sheet's scenario with no other tower on the lane. */
+    private static List<String> holdingAlone(List<String> build, double walkers) {
+        List<String> row = new ArrayList<>(build);
+        row.set(9, String.valueOf(walkers));
+        return row;
+    }
+
+    @Test
     void aStrategyLeadingMostOfAMixedWaveIsTheGoToWhateverItPays() {
         String verdict = TowerJudge.strategyVerdict(1, 1, 0.9);
 
@@ -75,8 +109,8 @@ class TowerJudgeTest {
 
     @Test
     void aStrategyPayingWellUnderItsBestSiblingIsWeakAndOneNearItIsNot() {
-        String weak = TowerJudge.strategyVerdict(0.5, 1, 0.2);
-        String near = TowerJudge.strategyVerdict(0.9, 1, 0.2);
+        String weak = TowerJudge.strategyVerdict(1.5, 2, 0.2);
+        String near = TowerJudge.strategyVerdict(1.8, 2, 0.2);
 
         assertThat(weak).startsWith("WARN weak");
         assertThat(near).isEqualTo(ReportPage.OK);
@@ -140,6 +174,8 @@ class TowerJudgeTest {
 
         assertThat(verdict).startsWith("BREACH").contains("below x0.50");
         assertThat(TowerJudge.judged(TowerJudge.Relation.FLOOR, 10, Map.of("above", 30.0))).isEqualTo(ReportPage.OK);
+        assertThat(TowerJudge.judged(TowerJudge.Relation.FLOOR, 10, Map.of("level", 10 * (1 - TowerSheet.NOISE / 2))))
+                .isEqualTo(ReportPage.OK);
     }
 
     @Test
@@ -173,6 +209,26 @@ class TowerJudgeTest {
         assertThat(verdicts).containsExactly(ReportPage.OK, ReportPage.OK);
         assertThat(one.aheadAt(List.of(one, other))).containsExactly("stream");
         assertThat(other.aheadAt(List.of(one, other))).containsExactly("group");
+    }
+
+    @Test
+    void aMemberAheadEverywhereButWithinTheBandOfItsSiblingIsNotDominant() {
+        TowerJudge.Pick ahead = new TowerJudge.Pick("ahead", 10, Map.of("stream", 10.0, "group", 10.0));
+        TowerJudge.Pick near = new TowerJudge.Pick("near", 10 * (TowerJudge.PICK_BAND + 1) / 2, Map.of("stream", 9.0, "group", 9.0));
+
+        List<String> verdicts = TowerJudge.pickVerdicts(List.of(ahead, near));
+
+        assertThat(verdicts).containsExactly(ReportPage.OK, ReportPage.OK);
+    }
+
+    @Test
+    void aMemberFarAheadInAllAndBehindOnlyWithinTheBenchsNoiseIsDominant() {
+        TowerJudge.Pick strong = new TowerJudge.Pick("strong", 10, Map.of("stream", 10.0, "group", 10.0));
+        TowerJudge.Pick weak = new TowerJudge.Pick("weak", 5, Map.of("stream", 10 * (1 + TowerSheet.NOISE / 2), "group", 2.0));
+
+        List<String> verdicts = TowerJudge.pickVerdicts(List.of(strong, weak));
+
+        assertThat(verdicts.get(0)).startsWith("DOMINANT");
     }
 
     @Test

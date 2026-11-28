@@ -51,6 +51,56 @@ class NodePricerTest {
     }
 
     @Test
+    void aPriceWithinAQuarterOfTheSuggestionIsRight() {
+        int suggested = 40;
+
+        String verdict = NodePricer.priceVerdict((int) (suggested * (1 + NodePricer.PRICE_BAND)), suggested);
+
+        assertThat(verdict).isEqualTo(ReportPage.OK);
+    }
+
+    @Test
+    void aNodeTheBenchDoesNotShowKeepsWhatItCostsOverTheBuildItIsWeighedAgainst() {
+        int bareCost = 10;
+        int lineCost = 17;
+        NodePricer pricer = pricer(List.of(
+                build("T", TowerBench.BARE, TowerBench.BARE, bareCost, 2),
+                weighing(build("T", "line:quiet", TowerBench.LINE, lineCost, 2, "quiet"), "quiet", TowerBench.BARE)));
+
+        NodePricer.NodePrice price = pricer.price("T", pricer.lines("T").getFirst());
+
+        assertThat(price.now()).isEqualTo(lineCost - bareCost);
+        assertThat(price.suggested()).isEqualTo(lineCost - bareCost);
+    }
+
+    @Test
+    void aNodeWeighedOnlyAgainstTheBuildBeforeItIsWorthWhatItAddsThere() {
+        double bare = 2;
+        double with = 5;
+        NodePricer pricer = pricer(List.of(
+                build("T", TowerBench.BARE, TowerBench.BARE, 10, bare),
+                weighing(build("T", "line:a", TowerBench.LINE, 15, with, "a"), "a", TowerBench.BARE)));
+
+        double worth = worthOf(pricer, 0);
+
+        assertThat(worth).isCloseTo((with - bare) / (bare / 10), within(1e-9));
+    }
+
+    @Test
+    void aNodeCarryingMostOfItsWholeTreesPowerIsDominant() {
+        double bare = 2;
+        NodePricer pricer = pricer(List.of(
+                build("T", TowerBench.BARE, TowerBench.BARE, 10, bare),
+                weighing(build("T", "line:a", TowerBench.LINE, 15, bare * 4, "a"), "a", TowerBench.BARE),
+                build("T", "full:0", TowerBench.FULL, 15, bare * 4, "a"),
+                weighing(build("T", "without-top:a", TowerBench.WITHOUT_AT_TOP, 10, bare), "a", "full:0")));
+
+        String verdict = pricer.price("T", pricer.lines("T").getFirst()).verdict();
+
+        assertThat(verdict).startsWith("DOMINANT node");
+    }
+
+    @Test
     void aNodeTheBenchDoesNotShowKeepsItsPriceAndOneThatLowersItsBuildsIsABreach() {
         int kept = 7;
 
@@ -120,7 +170,8 @@ class NodePricerTest {
                 build("T", "full:0", TowerBench.FULL, 15, bare * 4, "strong"),
                 weighing(build("T", "full:0:weak", TowerBench.FULL, 15, bare * 2, "weak"), "weak", ""),
                 weighing(build("T", "without:strong", TowerBench.WITHOUT, 10, bare), "strong", "full:0"),
-                weighing(build("T", "without:weak", TowerBench.WITHOUT, 10, bare), "weak", "full:0:weak")));
+                weighing(build("T", "without:weak", TowerBench.WITHOUT, 10, bare), "weak", "full:0:weak"),
+                weighing(build("T", "line:solo", TowerBench.LINE, 15, bare * 2, "solo"), "solo", TowerBench.BARE)));
         NodePricer clustered = new NodePricer(sheet,
                 Map.of("T", List.of(new NodePricer.Cluster("pick one", List.of("strong", "weak"), false))));
         NodePricer apart = new NodePricer(sheet, Map.of());
@@ -128,9 +179,29 @@ class NodePricerTest {
 
         int strong = clustered.price("T", lines.get(0)).suggested();
         int weak = clustered.price("T", lines.get(1)).suggested();
+        int solo = clustered.price("T", lines.get(2)).suggested();
 
         assertThat(weak).isEqualTo(strong);
         assertThat(weak).isGreaterThan(apart.price("T", lines.get(1)).suggested());
+        assertThat(solo).isEqualTo(apart.price("T", lines.get(2)).suggested()).isLessThan(strong);
+    }
+
+    @Test
+    void aClusterMemberTheBenchDoesNotShowDoesNotSetTheClustersPrice() {
+        double bare = 2;
+        TowerSheet sheet = sheet(List.of(
+                build("T", TowerBench.BARE, TowerBench.BARE, 10, bare),
+                weighing(build("T", "line:shown", TowerBench.LINE, 15, bare * 2, "shown"), "shown", TowerBench.BARE),
+                weighing(build("T", "line:quiet", TowerBench.LINE, 60, bare, "quiet"), "quiet", TowerBench.BARE)));
+        NodePricer clustered = new NodePricer(sheet,
+                Map.of("T", List.of(new NodePricer.Cluster("pick one", List.of("shown", "quiet"), false))));
+        NodePricer apart = new NodePricer(sheet, Map.of());
+        List<TowerSheet.Held> lines = clustered.lines("T");
+
+        int quiet = clustered.price("T", lines.get(1)).suggested();
+
+        assertThat(quiet).isEqualTo(apart.price("T", lines.get(0)).suggested())
+                .isLessThan(apart.price("T", lines.get(1)).suggested());
     }
 
     @Test
