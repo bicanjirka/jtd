@@ -572,16 +572,3 @@ the feature request's paper values and were never measured in play. The Warden's
   `WardenEnemy`'s `OnCriticalHitTakenTrigger` ability.
 - **Approach:** in the bundle's final balancing, measure each Sniper build with `TowerBench --towers sniper`; every number
   here is a named constant.
-
-## Interface
-
-### An open tooltip may not grow when its content changes
-
-Reported with the tower visual revamp: with the pointer still on an upgrade node after buying it, the open tooltip
-takes the next node's sheet (`TooltipLayer.refreshButtons` -> `TooltipPanel.show`), and a longer text was clipped to
-the old size. `TooltipPanel.layOut` sets a new size now, so the bug may be gone, or only its placement may be stale.
-
-- **Where:** `TooltipLayer.refreshButtons`, `TooltipPanel.show`/`layOut`, `TooltipPlacement`.
-- **Approach:** reproduce with the run-jtd Driver (hover a node with a short sheet whose next node's is longer, buy it
-  with the pointer still there, screenshot). If it still clips or runs off the window, place the panel again after
-  `show` changes its size, so it grows and stays inside the window. A live pane's tooltip follows the same path.
