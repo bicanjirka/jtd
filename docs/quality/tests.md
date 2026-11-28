@@ -70,8 +70,9 @@ And nothing reads mutation results, though `pom.xml` has PIT configured.
 3. As `enemy.md` splits `HitReceiver` and `EnemyTarget`, each of the first two groups gets a fake of the narrow
    interface it takes, beside its tests (root `CLAUDE.md`: one per role, in `td.fixtures` once a second package
    needs it).
-4. `FakeEnemyMob` shrinks to what is left, or goes. Same for `FakeTower` (177 lines) once `tower.md` phase 5
-   narrows `Tower`.
+4. `FakeEnemyMob` shrinks to what is left, or goes. `FakeTower` (177 lines) extends the base class; once
+   `tower.md` phase 5b composes a tower from parts (ADR 0031), a test builds a real tower with a fake of the
+   one part or behaviour it is about, and `FakeTower` goes.
 
 ### Phase 3. `GameEngineTest` proves wiring
 

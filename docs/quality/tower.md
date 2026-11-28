@@ -6,7 +6,7 @@ For one agent. Read [`README.md`](README.md) §6 (the contract) first; it applie
 `sniper`, `splash`: 263 files, 17,600 lines, 576 tests in 9,200 lines.
 **Starts after:** [`tests.md`](tests.md) phase 1 (towers in tests are built through `TowerFixtures`).
 **Read first:** `td/tower/CLAUDE.md`, the seven sub-package `CLAUDE.md` files, ADRs 0004, 0015, 0021, 0023, 0024,
-0028, and `docs/features/shipped/FEATURE-next-gen-final-code-review.md` (what was already tidied, and what it
+0028, 0031 (the decision this document carries out), and `docs/features/shipped/FEATURE-next-gen-final-code-review.md` (what was already tidied, and what it
 decided to keep: do not re-open "Kept" rows).
 **Harness:** every phase from 2 on touches per-tick code. Run `td.PerformanceHarness` and its `beacons` loadout
 before phase 1 and after each phase.
@@ -47,6 +47,23 @@ Also in it:
   `UpgradeState`". A reader that needs both needs one value.
 - One `default` in a switch over a sealed type (line 1251, `appliedBy`), listed in `checkstyle-debts.xml`.
 
+### The leaves reach all of it by inheritance (ADR 0031)
+
+`AbstractTower` has 81 `protected` members, 13 of them fields and 26 of them `final` services the leaves call
+(`dealDamage`, `landHit`, `applyEffect`, `grantStatus`, `beginShot`, `hitAdjustment`, `report`, `earnAbilities`,
+`viewpoint`, ...). A leaf overrides between 9 (`PulseTower`) and 26 (`AuraTower`) of its methods. So the
+interface between the base and a leaf is 81 members wide, nothing narrows it for any one leaf, and the order in
+which the base calls the overrides is a contract only `td/tower/CLAUDE.md` states. Inheritance is the strongest
+coupling the language has, and this is the one place the codebase uses it for behaviour. `td.enemy` solved the
+same problem by composition: one concrete mob that holds its parts.
+
+### A leaf is its content table and its behaviour
+
+Every leaf knows more than thirty other types (`PulseTower` 35 ... `SplashTower` 70, `MortarTower` 76; all seven
+are in `checkstyle-debts.xml`). Most of that is not the tower fighting: each leaf declares its `UpgradeNode`
+constants, its `upgradeTree()` and its `MechanicCatalogue` beside its turn, so it imports every mechanic class it
+lists. The tree is content (`DESIGN.md` §9); the turn is a mechanic. Two reasons to change, one class.
+
 ### `Tower` has 54 methods
 
 One interface for the renderer (position, type, visitor), the panels (inspection, upgrades, refunds), the
@@ -86,31 +103,37 @@ must remember (`DESIGN.md` §5).
 
 ```mermaid
 flowchart TB
-    subgraph tower[td.tower]
-        abstract[AbstractTower<br/>the tick, the hit path, the leaves' API]
-        stats[stat publication]
-        upg[TowerUpgrades<br/>buy, downgrade, switch, refund]
-        insp[TowerInspector<br/>the info pane's content]
-        acct[one accounting snapshot]
-    end
-    subgraph leaf[td.tower.sniper ... one package per tower]
-        cls[the leaf class]
+    subgraph kind["td.tower.sniper ... one package per tower"]
+        beh["the tower's behaviour:<br/>what it does on its turn"]
         fight[its fight state, one holder]
-        parts[its mechanics, spec, drawn records]
+        tree["its tree and catalogue: content"]
+        mech[its mechanics, spec, drawn records]
     end
-    abstract --> stats
-    abstract --> upg
-    abstract --> insp
-    abstract --> acct
-    cls --> abstract
-    cls --> fight
-    cls --> parts
+    subgraph parts["td.tower: the parts every tower is made of"]
+        stats[stat publication]
+        hits[the hit path]
+        status[statuses and shot charges]
+        upg[upgrades]
+        acct[accounting]
+        sheet[sheet content]
+    end
+    tower["one concrete tower:<br/>holds the parts and one behaviour"] --> parts
+    tower --> beh
+    beh -->|is handed the parts it uses| parts
+    beh --> fight
+    beh --> mech
 ```
 
-- `AbstractTower` under 800 lines: what a leaf needs to fight, and nothing a panel needs to read.
-- `Tower` replaced by interfaces of at most five methods, each named for what one consumer group does with it.
-- Each leaf class in its own package, beside its rules.
-- Every leaf's fight state in one holder that `endFight()` replaces whole.
+- **Delegation, not inheritance.** No class in the module extends another. A tower is one concrete class that
+  holds its parts, as `DefinedEnemyMob` does; what a kind brings is a behaviour object.
+- **Small classes.** Each part hides one decision, passes the one-sentence test and is tested on values. Expect
+  parts of one to three hundred lines; a part that needs more is two parts.
+- **Low coupling.** A behaviour names what it uses in its constructor, and no class knows more than thirty
+  types. `Tower` is replaced by interfaces of at most five methods, each named for what one consumer does.
+- **High cohesion.** A tower's content (its tree and catalogue) is apart from its behaviour; each leaf lives in
+  its own package beside its rules; fight state is one value that a wave's end replaces whole.
+- **Functional core.** A part computes a value and the tower applies it (`DESIGN.md` §7): what a hit will do,
+  which stats to publish, what a purchase changes, what a sheet says.
 
 ## Phases
 
@@ -180,8 +203,21 @@ In this order, each a collaborator `AbstractTower` constructs and delegates to, 
 6. **The Obelisk's shot stats** (`TODO.md`: "An attack can read the stats its shot already spent"), test first
    as the entry says.
 
-After each, check the file length. When `AbstractTower` is under 800 lines, delete its `fileLength` line. Do
-not split further for the number's sake: stop when each remaining block passes the one-sentence test.
+7. **The hit path** (`dealDamage`, `landHit`, `dealPeriodicDamage`, `applyEffect`, the kill hook and its guard),
+   then **statuses and shot charges** (`grantStatus`, `beginShot`), then **abilities**, then **arming** hit
+   bonuses and procs: one part each. These run per hit; harness after each.
+8. **The tree and the catalogue leave the leaf.** Each tower's `UpgradeNode` constants, `upgradeTree()` and
+   mechanic catalogue move to a class of their own in the tower's package: content, listed in one factory call
+   as root `CLAUDE.md` asks. The leaf reads the few nodes it needs by name. Delete each leaf's `fanOut` line as
+   it falls under thirty.
+
+In every step the leaf that used the job through a `protected` method now calls the part it is handed
+(`this.hits.land(...)`); do not leave a forwarding method on the base. A part gets its own small interface
+where a leaf or a test needs to stand in for it, and its own tests on values. That is what makes phase 5b a
+small step instead of a rewrite.
+
+After each step delete the debts lines the base no longer owes. The numbers are not the goal: stop extracting
+when what is left in `AbstractTower` is the order of a tick and the wiring of its parts.
 
 ### Phase 5. Narrow `Tower`
 
@@ -200,6 +236,27 @@ not split further for the number's sake: stop when each remaining block passes t
 5. `TowerVisitor` (7 methods, one per tower) and `UpgradeCondition` (a sealed family) are wide by their shape,
    not by accretion. Leave their debts lines and say so in the commit body; `tests.md` owns the question of
    visitor against sealed type.
+
+### Phase 5b. The base class goes (ADR 0031)
+
+After phases 3 to 5 the base holds identity, position, the tick's order, the wave reset and the wiring.
+
+1. List what is still `protected`. Each remaining member is either a part not yet extracted (go back to phase
+   4) or a hook the base calls (`act`, `endFight`, `takeRestPose`, `onKill`, the sheet hooks of phase 3).
+2. The hooks become one or two small interfaces: what a tower kind does on its turn and at a wave's end. Name
+   them by the one-sentence test.
+3. Introduce the one concrete tower: a `final` class that holds the parts and one behaviour, runs the tick in
+   the fixed order and answers the narrow interfaces of phase 5 by delegating. `TowerFactory` builds it with the
+   behaviour for its `Type`.
+4. One leaf per commit, smallest first: it stops extending the base and becomes a behaviour whose constructor
+   takes the parts it uses, and nothing else. Its tests keep their assertions; they build the tower through
+   `TowerFixtures`, which is why `tests.md` phase 1 comes first.
+5. `TowerVisitor` visits the behaviours, since the frame builders need each kind's own state.
+6. Delete `AbstractTower` with its four debts lines (`baseClass`, `protectedField`, `fileLength`, `fanOut`), set
+   ADR 0031's status to Accepted, and rewrite "Towers" and "Adding a tower" in `td/tower/CLAUDE.md`: most of
+   their sentences describe duties toward the base that no longer exist.
+7. Harness before and after, all three loadouts. If one delegation shows in the tick's p99, bend that one path
+   back and state the number beside it (`DESIGN.md` §13).
 
 ### Phase 6. Leaves into their packages, and their names (decision D1)
 
@@ -239,7 +296,7 @@ phases removed.
 
 ## Done
 
-`AbstractTower`, `SplashTower` and `MortarTower` gone from `checkstyle-debts.xml` (the two leaves usually fall
-under the limit once their fight state and sheet hooks move; if one does not, split it along its fork's two
-identities); `Tower`'s limit and line gone; six `TODO.md` entries deleted; harness within budget, with the
+No class in the module extends another; every tower line gone from `checkstyle-debts.xml` (`AbstractTower`'s
+four, the leaves' `fanOut` and `fileLength`, `UpgradeTree`'s; a leaf still over a limit after its tree and
+fight state moved is split along its fork's two identities); `Tower`'s limit and line gone; six `TODO.md` entries deleted; harness within budget, with the
 before and after numbers in the last commit.

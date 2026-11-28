@@ -59,6 +59,8 @@ A retune session that follows them greps for nothing.
 ### Smaller
 
 - 49 direct `System.out` calls across six tools, beside a `ReportPage` that exists to lay a page out.
+- `RunRecorder` knows 32 other types (debts file, `fanOut`): it records enemies, towers, casts and the economy
+  in one class. One recorder per subject, composed.
 - 8 hash collections, 5 of them in `RunRecorder`: a recorder's output order must not follow a hash. Check each
   that is iterated when the record is written.
 - 5 `isPresent`/`get` pairs; 8 boolean parameters, one per tool: each is probably a flag from the command line
@@ -136,6 +138,6 @@ in flight on the same sheets; say so at the top of this document.
 
 ## Done
 
-`TowerBench.java` and `TowerReport.java` gone from `checkstyle-debts.xml`; `target/balance/` identical to the
+`TowerBench.java`, `TowerReport.java` and `RunRecorder.java` gone from `checkstyle-debts.xml`; `target/balance/` identical to the
 starting worktree's for every stage except phase 6's; a rule file of at most ten lines; the docs and the skill
 name only what exists.

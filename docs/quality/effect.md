@@ -69,12 +69,21 @@ entry is half stale.
 1. List the 29 switches with the variants each names. Group them: questions with one natural "nothing" answer
    (`fuel()` is empty, `grownSlow()` is 0), questions where the fallback reads the effect's own fields
    (`remainingTicks`), and transitions that throw for a wrong family (`wrongFamily`).
-2. First group: a default method on `EffectDynamics` returning the nothing-value, overridden in the variant.
-   The switch in `Effect` becomes `this.dynamics.fuel()`.
-3. Second group: the method takes what it needs from the effect as an argument (`remainingTicks(int own)`).
-4. Third group: these are the real partial functions. Either the family is a narrower sealed type
-   (`EffectDynamics.Pool` for the three that hold shares) and the method lives there, or the switch lists every
-   variant with the throwing ones named. Choose per case by counting which adds fewer lines to the next variant.
+2. First group, and only where the fallback is the identity of the value's algebra (ADR 0008): the fuel of
+   dynamics that hold none is the empty list, as `Damage.none()` is no damage. A default method on
+   `EffectDynamics` returns that identity and the variant overrides it; the switch in `Effect` becomes
+   `this.dynamics.fuel()`. A new variant inheriting an identity has not skipped a decision.
+   **Test each case before putting it here:** if a new variant would probably need its own answer, the
+   fallback is a decision, not an identity, and a default method would hide it exactly as the `default` arm
+   does. Then it belongs to step 3 or 4.
+3. Second group: the fallback reads the effect's own fields, so the variants do decide. The method is
+   abstract on `EffectDynamics`, takes what it needs as an argument (`remainingTicks(int own)`), and every
+   variant answers, the plain ones in one line. Twelve one-liners that the compiler demands of a thirteenth
+   variant are the point of sealing the type.
+4. Third group: these are the real partial functions. The family is a narrower sealed type
+   (`EffectDynamics.Pool` for the three that hold shares) and the method lives there, so the wrong family cannot
+   be passed and nothing throws; or, where a family type does not fit, the switch lists every variant with the
+   throwing ones named.
 5. One commit per group. `ActiveEffectsTest` and `EffectTest` are the proof; no expected value changes.
 6. Delete the `sealedSwitchDefault` line for `Effect.java`. If `Effect` is now mostly forwarding, apply the
    one-sentence test to it: its job is "one timed effect of a kind, from a source"; factories and transitions
@@ -122,6 +131,7 @@ unnecessary (a kind with existing dynamics should need a row and nothing else).
 
 ## Done
 
-`Effect.java` and `ActiveEffects.java` gone from `checkstyle-debts.xml`; adding a throwaway thirteenth variant
-to `EffectDynamics` in a scratch edit fails to compile only where a decision is owed (try it, then revert);
+`Effect.java` and `ActiveEffects.java` gone from `checkstyle-debts.xml` (the sealed defaults and the length);
+adding a throwaway thirteenth variant to `EffectDynamics` in a scratch edit fails to compile at every question
+of steps 3 and 4, and inherits only identities (try it, then revert);
 harness tick and allocation numbers no worse, stated in the last commit.

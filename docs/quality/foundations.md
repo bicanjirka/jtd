@@ -52,9 +52,17 @@ in a comment why the cast is safe, or remove the need (a typed empty per key enu
 defect in it is harm on every enemy and every tower. Most of its coverage is indirect, through
 `DefinedEnemyMobTest` and the tower tests. Measure it rather than guess: phase 3.
 
-### `Projectile` has seven methods
+### `Projectile` has seven methods, and two small base classes share code
 
-In `checkstyle-debts.xml`. Check which consumers use which (the roster ticks, the frame builder visits).
+`Projectile` is in `checkstyle-debts.xml`. Check which consumers use which (the roster ticks, the frame builder
+visits).
+
+ADR 0031: code is shared by a part the owner holds, never by a base class. Two small bases remain here:
+
+- `AbstractProjectile` (68 lines, two `protected` fields; `CannonballProjectile` and `MissileProjectile` extend
+  it). What they share is a flight: a position, a speed, whether it is over.
+- `AbstractCornerSmoothing` (98 lines; `ArcCornerSmoothing` and `QuadraticBezierSmoothing` extend it and supply
+  "only one corner's curve", as `td/path/CLAUDE.md` says). The variation is one function.
 
 ### Smaller
 
@@ -86,10 +94,16 @@ In `checkstyle-debts.xml`. Check which consumers use which (the roster ticks, th
 4. `StatModifiers`: the two suppressions.
 5. Unused lambda parameters, `PathCoverage`'s order, `AttackProfile`'s booleans.
 
-### Phase 2. `Projectile`
+### Phase 2. `Projectile` and the two base classes
 
-Tabulate its seven methods by consumer. Split if two consumers use disjoint halves; if every consumer uses all
-seven, keep it and say so in the commit. Delete or keep its `wideInterface` line accordingly.
+1. Tabulate `Projectile`'s seven methods by consumer. Split if two consumers use disjoint halves; if every
+   consumer uses all seven, keep it and say so in the commit. Delete or keep its `wideInterface` line.
+2. `AbstractCornerSmoothing` becomes one `final` smoothing that is handed the corner's curve as a function (a
+   one-method interface, the two curves its two implementations, or two lambdas). The functional form of a
+   template method. `PathSmoothingTest` and its siblings are the proof.
+3. `AbstractProjectile` becomes a small flight part both projectiles hold; each is `final` and implements
+   `Projectile` by delegating.
+4. Delete the two `baseClass` lines and the `protectedField` line; fix the sentence in `td/path/CLAUDE.md`.
 
 ### Phase 3. Find out what the stat formula's tests miss
 
@@ -115,7 +129,7 @@ before and after in the commit body. Do not chase a percentage.
    plain `default` arms in 17 files, some over text or numbers, which are right. If the rule separates the two
    cleanly, add it with the violators in `checkstyle-debts.xml` as the existing rules are; if it cannot, drop
    the idea and say why in the commit.
-2. **Leaves stay small.** Nothing to add: the 800-line limit and the import map already hold them. Confirm each
+2. **Leaves stay small.** Nothing to add: the length and fan-out limits and the import map already hold them. Confirm each
    of the ten packages has its block in `checkstyle-imports.xml` and that the block says what the package's
    one-line description in root `CLAUDE.md` promises.
 3. **Rule files.** `damage` (9 lines), `term` (9), `economy` (18), `stat` (25), `path` (19), `zone` (30) are the
@@ -130,6 +144,6 @@ before and after in the commit body. Do not chase a percentage.
 
 ## Done
 
-Two single-class lines left in the import map (`Tower` in `cell`, `CellHighlight` in `ui.render`), both the
+No base class left in these packages; two single-class lines left in the import map (`Tower` in `cell`, `CellHighlight` in `ui.render`), both the
 model and not debts; no `null` for an empty cell; the mutation reports read once and the harm-class survivors
 tested; six rule files no longer than they are now.

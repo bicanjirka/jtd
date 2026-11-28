@@ -221,10 +221,10 @@ A switch over a closed set has no `default`, so the compiler names every place t
 that cannot be exhaustive, because it handles only part of a wide type, means the type is too wide:
 split it into one type per role.
 
-**Liskov substitution.** Inherit only for a closed set of variants: `final` leaves, `private` base
-state, and a base class that does what every leaf needs (`AbstractTower`). Anything that stands in
-for a type keeps its contract, fakes included: a fake that re-implements a production rule by hand
-drifts from it, so it should use the real value types inside (§12).
+**Liskov substitution.** Anything that stands in for a type keeps its contract, fakes included: a
+fake that re-implements a production rule by hand drifts from it, so it should use the real value
+types inside (§12). Inheritance is not how variants are made here: a closed set is a sealed type
+or a set of strategies.
 
 **Interface segregation.** Depend on the narrowest type that does the job. A consumer that only aims
 takes `EnemyTarget`; one that only reads the roster takes `EnemyRegistry`. Stop narrowing where every
@@ -252,8 +252,16 @@ pulling its data out and deciding outside it. When a caller only needs to read (
 inspector), hand it a snapshot or read-only view, not a chain of getters into live state.
 
 **Composition over inheritance.** A complex actor is assembled from parts that each own one concern
-(`DefinedEnemyMob` composes motion, moments, health and effects). Don't put a base class back in to
-share code.
+(`DefinedEnemyMob` composes motion, moments, health and effects), and it delegates to them. Code is
+shared by a part the owner holds, never by a base class: a base's `protected` members are an
+interface nothing narrows, and the order it calls its hooks in is a contract the code cannot show.
+Checkstyle rejects a new `abstract class` and a `protected` field; the bases that exist are debts
+(record 0031).
+
+**Small, and knowing little.** A class holds one decision (§2) and is handed the few collaborators
+that decision needs. Two numbers are checked because they are where that goes wrong first: how
+many other types a class knows, and how long its file is. Neither is the goal. When either trips,
+apply the one-sentence test and split along the "and"; never compress.
 
 ## 7. A functional core
 

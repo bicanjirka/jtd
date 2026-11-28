@@ -94,6 +94,8 @@ What this review adds to its result:
 | `7c120504` | `Tower` (54) and `HitReceiver` (24) capped | they shrink or stay, never grow |
 | `7c120504` | `checkstyle-debts.xml` | 33 lines, one per file that owes a rule; paying deletes the line |
 | both | root `CLAUDE.md`, `DESIGN.md` §2, `ARCHITECTURE.md` §4 and §6, `td/path/CLAUDE.md`, `TODO.md` | say what is now true; root lost the lines a tool states |
+| second pass (§9) | A class may know at most thirty other types; no new `abstract class`; no `protected` field; the length tripwire at 600; frame builders import no AWT | coupling and inheritance are checks, with today's violators listed |
+| second pass (§9) | ADR 0031, `DESIGN.md` §6 | actors are composed; a base class is not how code is shared |
 
 No behaviour changed: 2,018 tests pass, and the harness reads tick p99 0.69 ms of 1.0, frame build 0.51 ms of
 1.0, frame allocation 489 KB of 512, paint 7.0 ms of 10.
@@ -201,6 +203,10 @@ deliberate. It is a translation every reader makes on every search. Decision D1 
 6. **Stop treating "when touched" as a schedule.** A debt gets a phase in a document or it gets deleted from
    `TODO.md`.
 
+7. **Compose small parts.** The four things that work in this codebase are small classes, delegation to parts
+   an owner holds, few collaborators per class, and values computed before they are applied. Every phase in
+   every document moves toward them, and §9 says where the first draft of this plan did not.
+
 ### Order
 
 ```mermaid
@@ -257,10 +263,11 @@ Hand an agent its document and this section.
 |---|---|---|
 | D1 | Rename the five towers' classes, packages and constants to the names the game uses | needs your call |
 | D2 | Delete the effect kinds nothing applies (`BRITTLE`, `MARKED`, and `CHARGED` if no node reaches it) | needs your call |
-| D3 | Split `td.ui` into sub-packages along its three technologies | decided: yes, in `ui.md` |
+| D3 | Split `td.ui` into sub-packages by what they show (tower, enemy, upgrade, sheet, hud, board) | decided: yes, in `ui.md`; revised in §9 |
 | D4 | Move each leaf tower into its own package | decided: yes, in `tower.md` |
-| D5 | A file-length limit of 800 lines | decided: yes, as a tripwire |
+| D5 | Two tripwires: a file of 600 lines, a class that knows thirty other types | decided: yes; revised in §9 |
 | D6 | Run the performance harness in CI | decided: no |
+| D7 | Towers are composed from parts, as enemies are; `AbstractTower` goes (ADR 0031) | decided: yes, in `tower.md` phase 5b |
 
 **D1. Tower names.**
 - Option A, preferred: rename to `BurstTower`/`td.tower.burst`, `ObeliskTower`, `AerieTower`, `ScorcherTower`,
@@ -280,9 +287,15 @@ Hand an agent its document and this section.
 - Option B: keep them for towers to come. Then each stays a row every "adding a kind" step has to carry.
 - It is your call because they are game design, not structure. `effect.md` phase 4 is written for A.
 
-**D5.** `DESIGN.md` §4 says a large class with one job is fine, and that stays true. The limit is not a size
-rule; it is the moment the one-sentence test gets asked. Without it the test was never asked of a class that
-grew by forty lines a week.
+**D5.** `DESIGN.md` §4 says a large class with one job is fine, and that stays true. Neither limit is the goal;
+each is the moment the one-sentence test gets asked. Without one, the test was never asked of a class that grew
+by forty lines a week. The numbers sit far outside what the code normally is: the median class is 35 lines and
+95 in 100 are under 362; 19 files are over 600 and 23 classes know more than thirty types, and every one of
+them is named in a module document for a reason other than its size.
+
+**D7.** The largest change in the plan, and the one that follows most directly from what works here. It is
+staged so that every step stands alone: each part taken out of the base class is useful while the base still
+exists, and the base is deleted only when it holds nothing but the order of a tick.
 
 **D6.** Timing on a shared runner would fail for reasons the code does not have. The harness stays a local gate
 that the contract (§6, step 1) makes part of every phase that could move it.
@@ -295,10 +308,42 @@ Read from the repository, no script needed.
 |---|---|---|---|
 | Packages in the actor cycle | 21 | 17 | 17 (accepted, ADR 0004) |
 | Packages checked acyclic | 0 | 9 | 9, plus every new leaf |
-| Lines in `checkstyle-debts.xml` (`grep -c "<suppress " checkstyle-debts.xml`) | - | 33 | 0 |
+| Lines in `checkstyle-debts.xml` (`grep -c "<suppress " checkstyle-debts.xml`) | - | 69 | 0 |
+| Classes that know more than thirty types (`fanOut` lines) | 23 | 23 | 0 |
+| Base classes that share code (`baseClass` lines) | 3 | 3 | 0 |
 | `Tower` methods (the limit in `checkstyle.xml`) | 54 | 54 | 5 per interface |
 | `HitReceiver` methods | 24 | 24 | 5 per interface |
 | Single-class allows in `checkstyle-imports.xml` | - | 4 | 2 (`Tower` in `cell`, `CellHighlight` in `render`) |
 | Lines in package `CLAUDE.md` files (`wc -l`) | 1,087 | 1,089 | under 600 |
-| Files over 800 lines | 12 | 12 | 0 |
+| Files over 600 lines (`fileLength` lines) | 19 | 19 | 0 |
 | Structural entries in `TODO.md` that no document schedules | 14 | 0 | 0 |
+
+## 9. Second pass: the plan against small classes, delegation, low coupling, high cohesion
+
+The first draft of this plan was reviewed against the four things that work in this codebase: small classes,
+delegation over inheritance, low coupling and high cohesion, in the structured and functional style of
+`DESIGN.md`. Where it fell short, it was changed.
+
+| Proposal in the first draft | Verdict | Now |
+|---|---|---|
+| Shrink `AbstractTower` under a line limit by extracting collaborators | Too weak. It removes lines, not the coupling: the base keeps 81 `protected` members that seven leaves can all reach, and an override contract the code cannot show. | Towers are composed, as enemies are; the base class goes (ADR 0031, `tower.md` phase 5b). The same for the two small bases (`foundations.md` phase 2). |
+| Split `td.ui` into `frame`, `paint`, `sheet`, `hud` | Wrong axis. Building and painting are two steps of one decision; `DESIGN.md` §2 says to split along decisions, not steps. A new tower would have touched three packages. | Packages by what they show; the builder and the painter of one subject sit together and are coupled only by draw records. The AWT-free rule is kept by file name in the import map, and is checked today. |
+| Move the 29 switches in `Effect` onto `EffectDynamics` as default methods returning "nothing" | Half wrong. A default method hides a new variant's decision exactly as the `default` arm does. | A default only where the answer is the identity of an algebra; an abstract method or a narrower sealed family where a variant decides (`effect.md` phase 1). |
+| An 800-line file limit as the only size and shape check | Measures the wrong thing first. Coupling is what makes a change dear; length is its late symptom. | A fan-out limit (a class knows at most thirty types) beside a length tripwire of 600; no new base class; no `protected` field. |
+| Leaf towers keep their upgrade tree and mechanic catalogue | Low cohesion: content and behaviour in one class, which is why every leaf knows 35 to 76 types. | The tree and catalogue are a class of their own in the tower's package (`tower.md` phase 4.8). |
+| Extracted parts stay behind forwarding methods on the owner | A middle man (`DESIGN.md` §3). | The user of a part is handed the part (`tower.md` phase 4, `enemy.md` phase 3). |
+
+What held up unchanged: the layer map; interfaces split along their consumers; effect admission, verdict
+rules, key mapping and save restoring as pure units that compute a value the owner applies; one holder for a
+tower's fight state; leaves in their own packages; the triage of the rule files.
+
+What the four values look like when a document is done, in one line each:
+
+- **Small classes:** a part of one to three hundred lines that passes the one-sentence test; no file near a
+  limit.
+- **Delegation:** an owner that holds parts and calls them; no `extends` outside Swing and exceptions.
+- **Low coupling:** a constructor that names a handful of collaborators; data, not objects, between two steps;
+  an import map with no single-class exception.
+- **High cohesion:** what changes together is one package; content is apart from the code that reads it; a
+  package's one sentence in `DESIGN.md` §2 is still true.
+- **Functional core:** a rule is a function from values to a value, tested with no world and no fake.

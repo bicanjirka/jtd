@@ -93,7 +93,8 @@ flowchart TB
 
 - `td.ui` imports no class of `td`'s own package; the map says so.
 - The engine's package holds the engine, the loop, placement and the frame. Nothing in it knows a tower's parts.
-- `TowerDefense` under 800 lines by losing jobs, not by compressing them.
+- `TowerDefense` and `GameEngine` each lose jobs to small collaborators they hold and delegate to, until
+  neither is over the length limit or knows more than thirty types (67 and 38 today). Not by compressing.
 
 ## Phases
 
@@ -146,7 +147,7 @@ keep the round state and the loop's contract (ADR 0021, 0022). The Mortar's `Mag
 
 ### Phase 5. The rest of `TowerDefense`
 
-One commit each, stopping when the file is under 800 lines and what remains is building and wiring:
+One commit each, stopping when what remains is building and wiring:
 
 - level lifecycle (start, stop the loop, install, restart, back to menu) into a session object that owns the
   loop and the stop-then-rebuild order (`stopLoopThen`, `rebuildThen`): the two threading rules in root
@@ -155,7 +156,9 @@ One commit each, stopping when the file is under 800 lines and what remains is b
 - transport (speed, pause, the header's buttons);
 - dev panel placement, to the dev panel's side.
 
-Delete the `fileLength` line for `TowerDefense.java`.
+Delete the `fileLength` and `fanOut` lines for `TowerDefense.java`, and `GameEngine.java`'s two once phase 3
+has taken the restorer out (if it still knows more than thirty types, the next job to leave is the dev
+requests: `requestSkipWave`, `requestJumpToWave`, `debugGrantCredits`).
 
 ### Phase 6. Small ones and rule lines
 

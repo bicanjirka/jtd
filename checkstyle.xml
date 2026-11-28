@@ -31,6 +31,10 @@
         <property name="id" value="fileLength"/>
         <property name="files" value="[\\/]src[\\/]test[\\/]"/>
     </module>
+    <module name="SuppressionSingleFilter">
+        <property name="id" value="fanOut"/>
+        <property name="files" value="[\\/]src[\\/]test[\\/]"/>
+    </module>
     <!-- Only a command-line tool prints. Tests are held by the testOnly rule below. -->
     <module name="SuppressionSingleFilter">
         <property name="id" value="consoleOutput"/>
@@ -44,7 +48,7 @@
 
     <module name="FileLength">
         <property name="id" value="fileLength"/>
-        <property name="max" value="800"/>
+        <property name="max" value="600"/>
         <property name="fileExtensions" value="java"/>
         <message key="maxLen.file"
                  value="{0} lines: say the file''s one job in one sentence (docs/DESIGN.md §2) and split along the ''and''. Never add it to checkstyle-debts.xml."/>
@@ -166,6 +170,24 @@
                              | //INTERFACE_DEF[./IDENT[@text='HitReceiver']][count(./OBJBLOCK/METHOD_DEF) > 24]"/>
             <message key="matchxpath.match"
                      value="This interface is at its limit: put the method on a narrower type its consumer takes (TODO.md)."/>
+        </module>
+        <!-- Coupling: how many other types one class has to know. -->
+        <module name="ClassFanOutComplexity">
+            <property name="id" value="fanOut"/>
+            <property name="max" value="30"/>
+            <message key="classFanOutComplexity"
+                     value="This class knows {0} other types (limit {1}): give it fewer collaborators, or split it along the group each serves."/>
+        </module>
+        <module name="MatchXpath">
+            <property name="id" value="baseClass"/>
+            <property name="query" value="//CLASS_DEF[./MODIFIERS/ABSTRACT]"/>
+            <message key="matchxpath.match"
+                     value="No base class to share code: make it a part the owner holds and delegates to (docs/DESIGN.md §6)."/>
+        </module>
+        <module name="MatchXpath">
+            <property name="id" value="protectedField"/>
+            <property name="query" value="//CLASS_DEF/OBJBLOCK/VARIABLE_DEF[./MODIFIERS/LITERAL_PROTECTED]"/>
+            <message key="matchxpath.match" value="State is private: a subclass asks through a method."/>
         </module>
         <module name="RegexpSinglelineJava">
             <property name="id" value="orElseNull"/>

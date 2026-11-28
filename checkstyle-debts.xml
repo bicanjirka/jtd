@@ -21,6 +21,13 @@
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]PanelDev\.java$"/>
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]TowerEffectFrameBuilder\.java$"/>
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]TowerFoundations\.java$"/>
+    <suppress id="fileLength" files="[\\/]td[\\/]GameEngine\.java$"/>
+    <suppress id="fileLength" files="[\\/]td[\\/]effect[\\/]ActiveEffects\.java$"/>
+    <suppress id="fileLength" files="[\\/]td[\\/]effect[\\/]Effect\.java$"/>
+    <suppress id="fileLength" files="[\\/]td[\\/]tower[\\/]upgrade[\\/]UpgradeTree\.java$"/>
+    <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]EnemyFrameBuilder\.java$"/>
+    <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]InfoSheetDocument\.java$"/>
+    <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]TowerSprites\.java$"/>
 
     <!-- A default arm in a switch over a sealed type: a new variant compiles without being decided. -->
     <suppress id="sealedSwitchDefault" files="[\\/]td[\\/]effect[\\/]Effect\.java$"/>
@@ -48,4 +55,39 @@
     <suppress id="orElseNull" files="[\\/]td[\\/]ui[\\/]InfoSheetDocument\.java$"/>
     <suppress id="orElseNull" files="[\\/]td[\\/]ui[\\/]ChoiceButtonTest\.java$"/>
     <suppress id="orElseNull" files="[\\/]td[\\/]ui[\\/]UpgradeTreeLayoutTest\.java$"/>
+
+    <!-- Coupling: a class that knows more than thirty other types. -->
+    <suppress id="fanOut" files="[\\/]td[\\/]GameEngine\.java$"/>
+    <suppress id="fanOut" files="[\\/]td[\\/]TowerDefense\.java$"/>
+    <suppress id="fanOut" files="[\\/]td[\\/]balance[\\/]RunRecorder\.java$"/>
+    <suppress id="fanOut" files="[\\/]td[\\/]enemy[\\/]DefinedEnemyMob\.java$"/>
+    <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]AbstractTower\.java$"/>
+    <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]AuraTower\.java$"/>
+    <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]CinderTower\.java$"/>
+    <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]MortarTower\.java$"/>
+    <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]PulseTower\.java$"/>
+    <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]SeekerTower\.java$"/>
+    <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]SniperTower\.java$"/>
+    <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]SplashTower\.java$"/>
+    <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]BoardRenderer\.java$"/>
+    <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]DrawHeight\.java$"/>
+    <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]EnemyFrameBuilder\.java$"/>
+    <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]InfoSheetDocument\.java$"/>
+    <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]Java2DFrameRenderer\.java$"/>
+    <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]PanelDev\.java$"/>
+    <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]PanelUpgradeTree\.java$"/>
+    <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]TowerEffectFrameBuilder\.java$"/>
+    <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]TowerSheetText\.java$"/>
+    <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]TowerSprites\.java$"/>
+    <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]UpgradeTreePainter\.java$"/>
+
+    <!-- A base class that shares code by inheritance, and state its subclasses can reach. -->
+    <suppress id="baseClass" files="[\\/]td[\\/]path[\\/]smoothing[\\/]AbstractCornerSmoothing\.java$"/>
+    <suppress id="baseClass" files="[\\/]td[\\/]projectile[\\/]AbstractProjectile\.java$"/>
+    <suppress id="baseClass" files="[\\/]td[\\/]tower[\\/]AbstractTower\.java$"/>
+    <suppress id="protectedField" files="[\\/]td[\\/]projectile[\\/]AbstractProjectile\.java$"/>
+    <suppress id="protectedField" files="[\\/]td[\\/]tower[\\/]AbstractTower\.java$"/>
+
+    <!-- A frame builder that imports AWT: it runs on the game loop and describes, never paints. -->
+    <suppress checks="ImportControl" files="[\\/]td[\\/]ui[\\/]TowerEffectFrameBuilder\.java$"/>
 </suppressions>

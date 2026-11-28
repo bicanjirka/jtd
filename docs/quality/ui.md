@@ -79,24 +79,40 @@ removes the other `td` imports (`DevControls`, `TickSpeed`); these two are this 
 
 ```mermaid
 flowchart TB
-    hud["td.ui.hud<br/>Swing: panels, controls, tooltips"]
-    paint["td.ui.paint<br/>Java2D: the frame renderer, sprites, art, kept pictures"]
-    sheet["td.ui.sheet<br/>AWT-free: info sheets and their text"]
-    frame["td.ui.frame<br/>AWT-free: BoardRenderer, frame builders, draw order"]
-    render["td.ui.render<br/>AWT-free: draw records, roles"]
-    hud --> paint
+    hud["td.ui.hud<br/>how the game is operated: panels, controls, tooltips"]
+    upgrade["td.ui.upgrade<br/>how a tower's tree is shown and bought from"]
+    sheet["td.ui.sheet<br/>how an info sheet reads: text, rows, icons"]
+    board["td.ui.board<br/>how a frame is put together: scene order, ground, kept pictures"]
+    tower["td.ui.tower<br/>how a tower looks: builders, sprites, art, looks"]
+    enemy["td.ui.enemy<br/>how an enemy looks"]
+    render["td.ui.render<br/>what a frame contains: AWT-free records"]
+    hud --> upgrade
     hud --> sheet
-    hud --> frame
-    paint --> render
-    frame --> render
+    hud --> board
+    upgrade --> sheet
+    board --> tower
+    board --> enemy
+    tower --> render
+    enemy --> render
     sheet --> render
 ```
 
-- `td.ui.frame` and `td.ui.sheet` import no `java.awt` and no `javax.swing`; `checkstyle-imports.xml` says so.
-- `td.ui.paint` imports no `javax.swing` and no domain actor (`td.tower`, `td.enemy`, `td.projectile`,
-  `td.zone`): it paints draw records. Today eleven files import both AWT and a domain package; each is either a
-  painter that should take a record or a builder that should not touch AWT.
-- One file per tower for its art and one for its transient visuals, so a new tower adds files.
+**Packages by what they show, not by the step that shows it.** `DESIGN.md` §2: "Split along decisions likely to
+change, not along steps of processing." Building a frame and painting it are two steps of one decision, how a
+tower looks: a new tower visual changes its draw record, its builder and its painter together, and things that
+always change together are one unit (§4). An earlier version of this document split `td.ui` by technology
+(frame, paint, sheet, hud); under it a new tower would have touched three packages, under this one it touches
+one.
+
+The technology boundary is still real, and it is kept inside each package rather than between packages:
+
+- **Data coupling between the two steps.** A builder (AWT-free, on the game loop) and its painter (Java2D, on
+  the EDT) talk only through `td.ui.render` records. Neither calls the other.
+- **Checked by file name.** `checkstyle-imports.xml` already rejects `java.awt` and `javax.swing` in every
+  `*FrameBuilder`, `BoardRenderer` and `DrawHeight`, wherever they live. `*SheetText` and the layout classes join
+  that rule in phase 6.
+- **Small classes.** One class per tower for its art and one for its transient visuals, so a new tower adds
+  files; a painter per draw family; no class that knows more than thirty types.
 
 ## Phases
 
@@ -111,24 +127,24 @@ flowchart TB
 3. The `isPresent`/`get` pairs, file by file, to `map`/`or`/`ifPresent`/`OptionalInt.stream()`.
 4. Fix or delete the two stale names.
 
-### Phase 2. `td.ui.frame`: make frame building checkable
+### Phase 2. Frame building is AWT-free in fact
 
-1. List what the frame builders import from `td.ui`. Expect: `DrawHeight`, `MomentLength`, `PlacedDraw`,
-   `FlockPresence`, `ZoneOutlineTracer`, `Easing`, `LastBuiltMemo`, the looks they choose from
-   (`lookFor`, `bodyPaletteFor`), and painter helpers they should not need (`TowerSprites.muzzle`,
-   `TowerSprites.crown`).
-2. For each painter helper a builder calls: it is geometry of a look (where the muzzle is at a tier). Move the
-   geometry into an AWT-free table both sides read (`Vec2`, not `Point2D`), keyed by `TowerLook`.
-3. Move the builders and their AWT-free helpers to `td.ui.frame`, making public only what `td.ui` and
-   `TowerDefense` call. Add the block to `checkstyle-imports.xml`: no `java.awt`, no `javax.swing`.
+The rule is checked since this review; `TowerEffectFrameBuilder` is its one debt.
+
+1. List the painter helpers a frame builder calls. Expect `TowerSprites.muzzle` and `TowerSprites.crown`: the
+   geometry of a look (where the muzzle is at a tier), answered as a `Point2D`.
+2. Move that geometry into an AWT-free table both steps read, keyed by `TowerLook`, in `Vec2`. The builder no
+   longer calls the painter: the two are coupled by data only.
+3. Delete the `ImportControl` line for `TowerEffectFrameBuilder.java` in `checkstyle-debts.xml`.
 4. Replace the 32 coordinate casts with the `Vec2` the towers and enemies already answer.
-5. Update ADR 0003's consequence in `ARCHITECTURE.md` §5 (the table of builders names the package).
+5. Extend the file rule in `checkstyle-imports.xml` to `*SheetText`, `*Layout` and `StatRowText`, which are
+   AWT-free today (confirm with the build).
 
 ### Phase 3. Split the painter
 
 `Java2DFrameRenderer` keeps `paint(g2, frame)`, the scene loop and the dispatch over the sealed draw records.
-Each family moves to a painter of its own in `td.ui.paint`, constructed once and handed what it shares (the
-light, the kept-picture stores):
+Each family moves to a painter of its own, constructed once and handed what it shares (the light, the
+kept-picture stores); phase 6 puts each beside what it paints:
 
 | Painter | From lines | Paints |
 |---|---|---|
@@ -169,15 +185,24 @@ Delete each file's `fileLength` line as it falls under the limit. Update "Adding
 projectiles. After the last, `Palette` holds only interface tones, `colorFor` is a table lookup, and the
 `TODO.md` entry, the `ui/CLAUDE.md` colour rule and `effect/CLAUDE.md` "Adding a kind" step 4 are updated.
 
-### Phase 6. `td.ui.paint`, `td.ui.sheet`, `td.ui.hud`
+### Phase 6. Packages by subject
 
-Now that the big files are split, move the remaining files into their packages, one package per commit, in
-the order paint, sheet, hud. Make public only what crosses. Add each block to `checkstyle-imports.xml` as in
-"Target shape". The eleven files that import both AWT and a domain actor are the work: for each, either the
-painter takes a draw record or a look row, or the domain read moves to a builder.
+Now that the big files are split, move the files into the packages of "Target shape", one package per commit,
+in the order `enemy`, `tower`, `upgrade`, `sheet`, `hud`, and `board` for what remains (the scene, the ground,
+the kept pictures, the frame renderer's dispatch).
+
+- Make public only what crosses a package. Count it: a package that has to publish most of its types is drawn
+  in the wrong place; redraw it before moving on.
+- `checkstyle-imports.xml`, one block per package: `tower` and `enemy` import neither each other nor `hud`;
+  `sheet` imports no `hud`; nothing but `hud` imports `javax.swing`; the AWT-free file rule applies in every
+  one of them (a regex `subpackage` block carries it).
+- The eleven files that import both AWT and a domain actor are the real work. Each becomes two small classes
+  in the same package with a record between them: one reads the domain and describes, one paints.
+- A new tower's "Adding a tower" step then names one package.
 
 `PanelDev` splits here along its sections (speed, board, spawn, effects, towers), each a component the panel
-lays out; its `fileLength` line goes.
+lays out; its `fileLength` and `fanOut` lines go. It joins the dev controls' side if `engine.md` gave them a
+package.
 
 ### Phase 7. Rule file
 
@@ -196,7 +221,7 @@ EDT, one frame builder per domain type, exhaustive switches, the two clocks.
 
 ## Done
 
-All of `td.ui`'s lines gone from `checkstyle-debts.xml`; four sub-packages with their blocks in the import
-map; `Palette` only interface tones; the art sheets and one `PreviewBoard` scene byte-identical to before; the
+All of `td.ui`'s lines gone from `checkstyle-debts.xml` (length, fan-out, the sealed default, the frame
+builder's AWT import); six subject packages with their blocks in the import map; `Palette` only interface tones; the art sheets and one `PreviewBoard` scene byte-identical to before; the
 harness within budget in all three loadouts, numbers in the last commit; one live `run-jtd` pass at the end
 for the Swing wiring (the panels' setters, the dev panel's sections).

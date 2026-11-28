@@ -170,6 +170,11 @@
             <allow class="td.cell.CellHighlight"/>
             <disallow pkg="td"/>
         </subpackage>
+        <!-- A frame is described on the game loop and painted on the EDT: what builds one never touches AWT. -->
+        <file name=".*FrameBuilder|BoardRenderer|DrawHeight" regex="true">
+            <disallow pkg="javax.swing"/>
+            <disallow pkg="java.awt"/>
+        </file>
     </subpackage>
     <file name="Main">
         <allow pkg="javax.swing"/>

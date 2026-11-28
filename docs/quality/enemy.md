@@ -64,7 +64,7 @@ a table makes that an edit of rows.
 
 ## Target shape
 
-- `DefinedEnemyMob` under 800 lines: it owns the tick and the order of its parts, and hands out read-only views
+- `DefinedEnemyMob` owns the tick and the order of its parts and little else: it hands out read-only views
   (`moments()`, `motion()`) where a consumer reads many queries of one part.
 - Effect admission is one unit, testable on values: an incoming effect, the mob's traits, tenacity and freeze
   state in, the effect to apply (or none, or a strike) out.
@@ -116,8 +116,8 @@ order of scaling, the Backlash exception), keeping one line that says where the 
 - Observation (195-253) into the `MobObserver` side: the mob holds one observer and reports to it; the dev
   panel's queries go through `EnemyObservation`.
 - Regeneration, crumble and healing (1046-1118) into `MobHealth`, which already owns the carried fraction.
-- Stop when the file is under 800 lines and each remaining block passes the one-sentence test. Delete its
-  `fileLength` line.
+- Stop when each remaining block passes the one-sentence test. By then the file is under the length limit
+  and knows fewer than thirty types (it knows 70 today); delete its `fileLength` and `fanOut` lines.
 
 ### Phase 5. Affixes as rows
 
