@@ -313,7 +313,7 @@ each other, so the top tower of a role is the one a credit spent on holds the mo
   equal to the Obelisk there;
 - no tower is weaker on one target than the Burst before its fork.
 
-A tower whose tree is not final is measured and listed but **not judged** (`TowerSheet.NOT_JUDGED`): no rate,
+A tower whose tree is not final is measured and listed but **not judged** (`TowerSheet.SUPPORT`): no rate,
 median or rule counts it. Taking it off that list is all it needs to be judged.
 
 **Changing a number.** Change what a tower or a node does, run `TowerBench --towers <it>`, `TowerReport`, then
@@ -370,7 +370,7 @@ the level pays more than it asks.
  The page also lists every node the best effort bought, what share of its spending went to
 upgrades in each third of the level (`WARN` under 15%), each round's purchases and what leaked, and the towers
 left standing. A purchase is judged by what it does on this board against this round, so a new tower, tier or
-level needs no change to the tool, and a tower taken off `TowerSheet.NOT_JUDGED` gets its own player.
+level needs no change to the tool, and a tower taken off `TowerSheet.SUPPORT` gets its own player.
 
 Where Iron Crossing stands: the best effort clears with no leak on 16 towers, 71% of its spending in upgrades;
 bare towers lose in round 12; the Mortar alone loses in round 10 on three leaks; every other tower alone loses by
