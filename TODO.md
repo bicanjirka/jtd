@@ -441,14 +441,6 @@ tower's own.
   look alike, so what is drawn is what pours; then measure it again with `TowerBench --towers cinder`, since a narrower
   cone reaches fewer enemies.
 
-### Heatstroke's threshold is a hidden number
-
-Heatstroke dazes an enemy whose burn holds 80 fuel, a number picked on the bench (it leads single targets and bosses there) that the player can't read off the board.
-
-- **Where:** `td.tower.cinder.HeatstrokeMechanic.HOT_FUEL_POINTS` and its sentence.
-- **Approach:** mark the threshold on the burn bar the player already sees, or move it to a fuel the bar shows (a full bar is 400),
-  and re-measure Heatstroke on the bench.
-
 ### Effect duration has no source and reaches only some effects
 
 Nothing gives a tower the `EFFECT_DURATION` stat: no node, emission, status or dev grant raises or lowers it from its

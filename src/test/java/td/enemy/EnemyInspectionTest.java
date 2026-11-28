@@ -81,6 +81,22 @@ class EnemyInspectionTest {
     }
 
     @Test
+    void aPoolReportsTheFuelItHoldsAndBurnsOutWhenItsTimeLeftSays() {
+        DefinedEnemyMob mob = EnemyFixtures.plainMob(this.world, 1_000_000, 5);
+        float fuelPoints = 300f;
+        mob.applyEffect(Effect.poison(Damage.magic(DamageUnits.ofPoints(fuelPoints)), DamageSink.none()));
+
+        EffectState poison = stateOf(mob, EffectKind.POISON);
+        int tick = 0;
+        while (mob.activeEffect(EffectKind.POISON).isPresent() && tick < 10_000) {
+            mob.doTick(++tick);
+        }
+
+        assertThat(poison.fuel().orElseThrow()).isCloseTo(fuelPoints, within(0.01));
+        assertThat(poison.remainingTicks()).hasValue(tick);
+    }
+
+    @Test
     void aHealShareReportsWhatItRegeneratesEachSecondAndTheTicksItHasLeft() {
         DefinedEnemyMob mob = this.anEnemy();
         mob.applyEffect(Effect.heal(100, 40, DamageSink.none()));

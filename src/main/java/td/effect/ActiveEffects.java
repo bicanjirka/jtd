@@ -408,6 +408,31 @@ public final class ActiveEffects {
         };
     }
 
+    /** The fuel the active pool {@code kind} holds, in points; empty for every other kind and when inactive. */
+    public OptionalDouble fuelPointsLeft(EffectKind kind) {
+        Effect effect = this.active.get(kind);
+        return effect == null || !kind.isFuelPool() ? OptionalDouble.empty()
+                : OptionalDouble.of(DamageUnits.inPoints(effect.fuelLevel()));
+    }
+
+    /** The ticks the active pool {@code kind} takes to burn out if nothing feeds it; empty for every other kind. */
+    public OptionalInt burnoutTicks(EffectKind kind) {
+        Effect effect = this.active.get(kind);
+        return effect == null || !kind.isFuelPool() ? OptionalInt.empty()
+                : OptionalInt.of(ticksToBurnOut(effect.fuelLevel()));
+    }
+
+    /** The ticks {@link #tickPool} takes to burn {@code fuel} out, counted the way it burns, not by the smooth curve. */
+    private static int ticksToBurnOut(float fuel) {
+        float left = fuel;
+        int ticks = 0;
+        do {
+            left -= left < LAST_UNIT ? left : Math.min(left, BURN_RATE * (float) Math.sqrt(left));
+            ticks++;
+        } while (left >= LAST_UNIT);
+        return ticks;
+    }
+
     /**
      * The ticks the clock {@link #remainingTicks} reads started from: what it was authored for, or what is left if more,
      * and a fading count's step; empty for a kind with no clock.

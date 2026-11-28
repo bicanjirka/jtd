@@ -114,10 +114,12 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
     }
 
     private static EffectState activeState(ActiveEffects live, EffectKind kind) {
-        return EffectState.of(kind, live.remainingTicks(kind)).withStacks(live.stacks(kind))
+        OptionalInt remaining = kind.isFuelPool() ? live.burnoutTicks(kind) : live.remainingTicks(kind);
+        return EffectState.of(kind, remaining).withStacks(live.stacks(kind))
                 .withLevel(live.slowNow(kind))
                 .withClockTicks(live.clockTicks(kind))
                 .withFullness(live.fullness(kind))
+                .withFuel(live.fuelPointsLeft(kind))
                 .withShares(live.find(kind).map(EnemyInspection::sharesOf).orElse(List.of()))
                 .withPhase(phaseOf(live, kind))
                 .withSources(live.sources(kind));
@@ -174,16 +176,18 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
     /**
      * One active effect.
      *
-     * @param remainingTicks ticks left, or until it next loses a stack; empty for a fuel pool and a held count
+     * @param remainingTicks ticks left, or until it next loses a stack; a fuel pool's until it burns out if nothing
+     *                       feeds it; empty for a held count
      * @param stacks         a stacking kind's stack count; {@code 0} for other kinds
      * @param level          how much speed a chill takes away, from {@code 0} to {@code 1}; {@code 0} for other kinds
+     * @param fuel           the points a fuel pool has left to deal; empty for other kinds
      * @param shares         each source's heal or shield; empty for other kinds
      * @param phase          where a count stands: held by its source, holding after an application, or fading; empty
      *                       for every other kind
      * @param sources        how many towers keep a share of a kind in shares of stacks; {@code 0} for other kinds
      */
     public record EffectState(EffectKind kind, OptionalInt remainingTicks, int stacks, float level,
-                              OptionalInt clockTicks, OptionalDouble fullness, boolean faded,
+                              OptionalInt clockTicks, OptionalDouble fullness, OptionalDouble fuel, boolean faded,
                               OptionalDouble nextShare, List<ShareState> shares, Optional<CountPhase> phase,
                               int sources) {
 
@@ -193,55 +197,60 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
 
         /** An effect with no stacks, level or shares; add them with the {@code withX} copies. */
         public static EffectState of(EffectKind kind, OptionalInt remainingTicks) {
-            return new EffectState(kind, remainingTicks, 0, 0f, OptionalInt.empty(),
+            return new EffectState(kind, remainingTicks, 0, 0f, OptionalInt.empty(), OptionalDouble.empty(),
                     OptionalDouble.empty(), false, OptionalDouble.empty(), List.of(), Optional.empty(), 0);
         }
 
         /** A freeze that ended while its meter still runs. */
         public static EffectState faded(EffectKind kind) {
-            return new EffectState(kind, OptionalInt.empty(), 0, 0f, OptionalInt.empty(),
+            return new EffectState(kind, OptionalInt.empty(), 0, 0f, OptionalInt.empty(), OptionalDouble.empty(),
                     OptionalDouble.empty(), true, OptionalDouble.empty(), List.of(), Optional.empty(), 0);
         }
 
         public EffectState withStacks(int stacks) {
-            return new EffectState(this.kind, this.remainingTicks, stacks, this.level, this.clockTicks,
-                    this.fullness, this.faded, this.nextShare, this.shares, this.phase, this.sources);
+            return new EffectState(this.kind, this.remainingTicks, stacks, this.level, this.clockTicks, this.fullness,
+                    this.fuel, this.faded, this.nextShare, this.shares, this.phase, this.sources);
         }
 
         public EffectState withLevel(float level) {
-            return new EffectState(this.kind, this.remainingTicks, this.stacks, level, this.clockTicks,
-                    this.fullness, this.faded, this.nextShare, this.shares, this.phase, this.sources);
+            return new EffectState(this.kind, this.remainingTicks, this.stacks, level, this.clockTicks, this.fullness,
+                    this.fuel, this.faded, this.nextShare, this.shares, this.phase, this.sources);
         }
 
         public EffectState withClockTicks(OptionalInt clockTicks) {
-            return new EffectState(this.kind, this.remainingTicks, this.stacks, this.level, clockTicks,
-                    this.fullness, this.faded, this.nextShare, this.shares, this.phase, this.sources);
+            return new EffectState(this.kind, this.remainingTicks, this.stacks, this.level, clockTicks, this.fullness,
+                    this.fuel, this.faded, this.nextShare, this.shares, this.phase, this.sources);
         }
 
         public EffectState withFullness(OptionalDouble fullness) {
-            return new EffectState(this.kind, this.remainingTicks, this.stacks, this.level,
-                    this.clockTicks, fullness, this.faded, this.nextShare, this.shares, this.phase, this.sources);
+            return new EffectState(this.kind, this.remainingTicks, this.stacks, this.level, this.clockTicks, fullness,
+                    this.fuel, this.faded, this.nextShare, this.shares, this.phase, this.sources);
+        }
+
+        public EffectState withFuel(OptionalDouble fuel) {
+            return new EffectState(this.kind, this.remainingTicks, this.stacks, this.level, this.clockTicks,
+                    this.fullness, fuel, this.faded, this.nextShare, this.shares, this.phase, this.sources);
         }
 
         public EffectState withNextShare(float nextShare) {
-            return new EffectState(this.kind, this.remainingTicks, this.stacks, this.level,
-                    this.clockTicks, this.fullness, this.faded, OptionalDouble.of(nextShare), this.shares, this.phase,
+            return new EffectState(this.kind, this.remainingTicks, this.stacks, this.level, this.clockTicks,
+                    this.fullness, this.fuel, this.faded, OptionalDouble.of(nextShare), this.shares, this.phase,
                     this.sources);
         }
 
         public EffectState withShares(List<ShareState> shares) {
-            return new EffectState(this.kind, this.remainingTicks, this.stacks, this.level,
-                    this.clockTicks, this.fullness, this.faded, this.nextShare, shares, this.phase, this.sources);
+            return new EffectState(this.kind, this.remainingTicks, this.stacks, this.level, this.clockTicks,
+                    this.fullness, this.fuel, this.faded, this.nextShare, shares, this.phase, this.sources);
         }
 
         public EffectState withPhase(Optional<CountPhase> phase) {
-            return new EffectState(this.kind, this.remainingTicks, this.stacks, this.level,
-                    this.clockTicks, this.fullness, this.faded, this.nextShare, this.shares, phase, this.sources);
+            return new EffectState(this.kind, this.remainingTicks, this.stacks, this.level, this.clockTicks,
+                    this.fullness, this.fuel, this.faded, this.nextShare, this.shares, phase, this.sources);
         }
 
         public EffectState withSources(int sources) {
-            return new EffectState(this.kind, this.remainingTicks, this.stacks, this.level,
-                    this.clockTicks, this.fullness, this.faded, this.nextShare, this.shares, this.phase, sources);
+            return new EffectState(this.kind, this.remainingTicks, this.stacks, this.level, this.clockTicks,
+                    this.fullness, this.fuel, this.faded, this.nextShare, this.shares, this.phase, sources);
         }
     }
 
