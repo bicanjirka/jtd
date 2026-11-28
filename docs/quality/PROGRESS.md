@@ -56,8 +56,8 @@ State: `-` not started, `running`, `integrated`, `partial` (see notes).
 |---|---|---|---|---|---|---|
 | 01 | tests 1 | O | running | | | |
 | 02 | effect 1-3 | O | running | | | |
-| 03 | content 1-2 | O | running | | | |
-| 04 | foundations 1-2 | O | - | | | |
+| 03 | content 1-2 | O | integrated | worktree-agent-ab295829123a2355b | `c8d39f6d`→`3ea9df48` (3) | none skipped; no debts lines owed. Defect fixed (doc phase 2.4): a fact stated twice, words past a line's fields, `xp+=NaN` loaded as another game; now refused. `FORMAT` unchanged. +9 save tests |
+| 04 | foundations 1-2 | O | running (base `3ea9df48`) | | | |
 | 05 | engine 1-2 | O | - | | | |
 | 06 | balance 1-2 | O | - | | | |
 | 07 | effect 4 | O | - | | | |
@@ -90,7 +90,10 @@ State: `-` not started, `running`, `integrated`, `partial` (see notes).
 
 ## Open hand-offs
 
-None yet.
+- From 03, to the engine side (not scheduled; a design note): a save with two tower lines on one cell reads, and
+  `GameEngine.restore` reports the second as not rebuilt. Refusing it in the text would be the engine's decision.
+- From 03: a leaked or bonus round at or past `wave` is not refused by `GameSaveText.read` (does not load as
+  another game). Left as is.
 
 ## Decisions
 
