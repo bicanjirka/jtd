@@ -1,13 +1,8 @@
 package td.tower;
 
-import td.economy.Refund;
 import td.enemy.EnemyWalk;
 import td.stat.StatModifiers;
 import td.tower.ability.AbilityState;
-import td.tower.upgrade.UpgradeNode;
-import td.tower.upgrade.UpgradeRemoval;
-import td.tower.upgrade.UpgradeSwitch;
-import td.tower.upgrade.UpgradeTree;
 
 import java.util.List;
 import java.util.OptionalInt;
@@ -16,7 +11,7 @@ import java.util.OptionalInt;
  * One tower on the board: everything a tower answers, for what holds whole towers. What uses one part of it takes
  * that part's interface. Concrete types are reached only through {@link TowerVisitor}.
  */
-public interface Tower extends TowerPosition, TowerIdentity, TowerReach, UpgradeHolder, UpgradeOffers {
+public interface Tower extends TowerPosition, TowerIdentity, TowerReach, UpgradeHolder, UpgradeOffers, UpgradeBuyer, TowerRefunds {
     void doTick(int gameTime);
 
     /**
@@ -43,14 +38,6 @@ public interface Tower extends TowerPosition, TowerIdentity, TowerReach, Upgrade
 
     /** What the info panel shows: stats as authored and now, behaviours, kills, damage and upgrades. */
     TowerInspection inspect();
-
-    /** What selling it pays back now. */
-    Refund sellRefund();
-
-    /** What selling it pays back now, in all. */
-    default int getSellPrice() {
-        return this.sellRefund().total();
-    }
 
     /**
      * What this tower gives {@code other}, or {@link StatModifiers#none()}. Buffs are computed from
@@ -129,9 +116,6 @@ public interface Tower extends TowerPosition, TowerIdentity, TowerReach, Upgrade
      */
     void restore(TowerRecord record);
 
-    /** What of it has been used, and so what sells back in full. */
-    TowerUse use();
-
     /**
      * Every buff and debuff this tower carries now, buffs first, and how far each counting node it owns is toward its
      * next go, worked out together. Game loop only.
@@ -149,55 +133,4 @@ public interface Tower extends TowerPosition, TowerIdentity, TowerReach, Upgrade
     default List<AbilityState> abilities() {
         return List.of();
     }
-
-    /**
-     * Pays for {@code node}, an upgrade or a tier's unlock, and adds it to the owned nodes. Returns {@code false} with no
-     * effect if the tree does not offer it or it is unaffordable. It checks and charges in one call, so don't check
-     * affordability first.
-     */
-    boolean buyUpgrade(UpgradeNode node);
-
-    /**
-     * Buys {@code target} with every node it needs first ({@link UpgradeTree#planPath}), paying the total
-     * in one charge. Returns {@code false} with no effect if any step is blocked or the total is
-     * unaffordable.
-     */
-    boolean buyPath(UpgradeNode target);
-
-    /**
-     * Buys each of {@code nodes} in order that is on offer and affordable when its turn comes, one charge each, and
-     * passes over the rest; returns how many it bought.
-     */
-    default int buyEach(List<UpgradeNode> nodes) {
-        int bought = 0;
-        for (UpgradeNode node : nodes) {
-            if (this.buyUpgrade(node)) {
-                bought++;
-            }
-        }
-        return bought;
-    }
-
-    /**
-     * What a downgrade that takes {@code removal} away gives back: what selling would pay less, so that
-     * downgrading and then selling pays what selling would have.
-     */
-    Refund refundFor(UpgradeRemoval removal);
-
-    /**
-     * Removes {@code node} and every owned node that depends on it ({@link UpgradeTree#removalFor}), and
-     * refunds {@link #refundFor} them. Returns {@code false} with no effect for a node it doesn't own, and while a wave
-     * is out ({@link UpgradeTree#changesAllowed}).
-     */
-    boolean downgrade(UpgradeNode node);
-
-    /** What switching to {@code member} gives back: what selling the upgrades it sells would pay. */
-    Refund refundFor(UpgradeSwitch change);
-
-    /**
-     * Makes {@code member} its cluster's or fork's active one in place of the member owned now, for nothing, and sells
-     * what came after the old member ({@link UpgradeTree#switchFor}). Returns {@code false} with no effect unless
-     * another member is owned, and while a wave is out.
-     */
-    boolean switchTo(UpgradeNode member);
 }
