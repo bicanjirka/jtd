@@ -63,6 +63,7 @@ public final class DefinedEnemyMob implements EnemyMob {
     private final ActiveEffects activeEffects = new ActiveEffects();
     private final TurnedHeals turnedHeals = new TurnedHeals();
     private final PathMotion motion;
+    private final BodyPose pose;
     private final MobMoments moments = new MobMoments();
     private final MobHealth health;
     private final FreezeMeter freezeMeter;
@@ -76,7 +77,6 @@ public final class DefinedEnemyMob implements EnemyMob {
     private boolean onBoard;
     private int delay;
     private long entryOrdinal;
-    private double facingRadians;
     private int ticksSinceSpawn;
     // Counts from spawn, so a fresh mob does not trivially satisfy an idle threshold.
     private int ticksSinceLastHit;
@@ -106,6 +106,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.bodyScale = bodyScaleFor(definition.archetype(), gameWorld.getBoard().scale(), rank) * spawnParameters.sizeMultiplier();
         this.abilityStates = definition.abilities().stream().map(a -> AbilityState.forTrigger(a.trigger())).toList();
         this.motion = new PathMotion(gameWorld.level().pathAt(this.pathIndex), spawnParameters.localOffset(), gameWorld::getBoard);
+        this.pose = new BodyPose(definition.movement());
         this.delay = spawnParameters.delayTicks();
         // From the rounded tick count, not the slot position: a fractional delay can round to zero
         // ticks, and an inactive mob with no delay to count down would never activate.
@@ -300,21 +301,11 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     /** The size it is drawn at: its body scale, swollen if its movement pulses. */
     public float getDrawScale() {
-        return switch (this.definition.movement()) {
-            case PulseMovement pulse -> this.bodyScale * pulse.scaleAt(this.ticksSinceSpawn);
-            case SwingMovement _, FixedMovement _, PathDirectionalMovement _, RotorMovement _, StrideMovement _ -> this.bodyScale;
-        };
+        return this.pose.drawScale(this.bodyScale, this.ticksSinceSpawn);
     }
 
     public double getFacingRadians() {
-        return switch (this.definition.movement()) {
-            case FixedMovement ignored -> 0.0;
-            case PulseMovement ignored -> 0.0;
-            case SwingMovement swing -> swing.angleAt(this.ticksSinceSpawn);
-            case PathDirectionalMovement ignored -> this.motion.facingRadians();
-            case RotorMovement ignored -> this.facingRadians;
-            case StrideMovement stride -> this.motion.facingRadians() + stride.angleAt(this.ticksSinceSpawn);
-        };
+        return this.pose.facingRadians(this.ticksSinceSpawn, this.motion.facingRadians());
     }
 
     public int getProgression() {
@@ -808,7 +799,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         if (this.ticksSinceSpawn % MobHealth.SAMPLE_TICKS == 0) {
             this.health.record();
         }
-        this.turn();
+        this.pose.turn();
         if (!this.isSilenced()) {
             this.evaluateAbilities(gameTime);
         }
@@ -928,22 +919,6 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.ticksSinceSpawn++;
         if (this.ticksSinceLastHit < Integer.MAX_VALUE) {
             this.ticksSinceLastHit++;
-        }
-    }
-
-    private void turn() {
-        switch (this.definition.movement()) {
-            case RotorMovement rotor -> this.facingRadians += rotor.radiansPerTick();
-            case FixedMovement ignored -> {
-            }
-            case PathDirectionalMovement ignored -> {
-            }
-            case PulseMovement ignored -> {
-            }
-            case SwingMovement ignored -> {
-            }
-            case StrideMovement ignored -> {
-            }
         }
     }
 
