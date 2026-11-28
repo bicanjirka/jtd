@@ -72,8 +72,8 @@
 ## Stats and buffs
 
 - A tower's stats are `TowerStat` keys resolved by the shared `td.stat` formula into one immutable
-  `TowerStats` (correlated fields, read by the tick thread). Read them through `stats()` or the
-  conveniences (`damageCurrent()`, `rangeReal()`, `rangeReal2()`, `attackRate()`).
+  `TowerStats` (correlated fields, read by the tick thread). A tower reads them from the `TowerStatPublisher` it
+  is handed (`published.stats()`), which publishes them with the nodes they were worked out for as one value.
 - Layers: base, held nodes (`UpgradeTree.heldModifiers`: owned ones and earned tiers'), held statuses, standing hit
   bonuses at the focus held, then received
   emissions (`buffFor`), then disruption × `DISRUPTION_TAKEN`. An aura never receives an emission.
@@ -93,7 +93,7 @@
   with `receiveStatus`): the same `TowerTerm` restarts, different terms stack. A named buff, debuff or
   mechanic is a `TowerTerm` (title, side, sentence from effect mentions).
   Every attack starts with `beginShot()`, which spends shot charges and returns the stats for that
-  attack; use them, not `damageCurrent()`. A hit that lands ticks after its shot (a bullet, a shell)
+  attack; use them, not the published ones. A hit that lands ticks after its shot (a bullet, a shell)
   carries those stats to where it lands and never reads the live ones there.
 - How long a tower's timed buffs last is a stat (`BUFF_DURATION`). Every effect goes through `applyEffect`; nothing
   on the tower scales how long it lasts.
@@ -160,7 +160,7 @@
   rule it describes, never in the tower class.
 - `buyUpgrade` (one node) and `buyPath` (a node with every node it needs, one charge) are the only ways in,
   and `downgrade` the only way out; all three are check-and-act (they return `false` without effect).
-  Don't pre-check affordability. It publishes `TowerStats` before `UpgradeState`.
+  Don't pre-check affordability.
 - Saves store the ids a tower owns (`TowerSave.nodes`): keep a surviving node's id, and raise
   `GameSaveText.FORMAT` when a change moves, removes or re-gates nodes (ADR 0023).
 - A node is data: `withModifiers` (its own stats, flat, through `TowerModifiers`), `withEmission`

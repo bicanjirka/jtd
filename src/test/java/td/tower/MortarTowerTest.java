@@ -136,11 +136,11 @@ class MortarTowerTest {
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
         this.context.enemies().setEnemies(new EnemyMob[]{target});
         tower.grantStatus(TowerStatus.nextShots(TowerTerm.HASTE, 1, TowerModifiers.damageTimes(3f)));
-        int charged = tower.damageCurrent();
+        int charged = tower.published().stats().damage();
 
         this.landAShell(tower);
 
-        assertThat(tower.damageCurrent()).isLessThan(charged);
+        assertThat(tower.published().stats().damage()).isLessThan(charged);
         assertThat(target.onlyHitAmount()).isEqualTo(charged);
     }
 
@@ -189,7 +189,7 @@ class MortarTowerTest {
 
         this.landAShell(tower);
 
-        assertThat(target.onlyHitAmount()).isEqualTo(tower.damageCurrent());
+        assertThat(target.onlyHitAmount()).isEqualTo(tower.published().stats().damage());
         assertThat(target.hits().getFirst().type()).isEqualTo(DamageType.PHYSICAL);
         assertThat(target.activeEffectKinds()).containsExactly(EffectKind.CRACKED);
     }
@@ -209,8 +209,8 @@ class MortarTowerTest {
     @Test
     void theBlastsEdgeDealsLessThanItsCoreAndNothingReachesPastIt() {
         MortarTower tower = this.loaded(List.of(ShellKind.NORMAL), "Deep Crack");
-        float core = tower.stats().value(TowerStat.AREA_RADIUS) * SCALE;
-        float edge = tower.stats().value(TowerStat.BLAST_EDGE) * SCALE;
+        float core = tower.published().stats().value(TowerStat.AREA_RADIUS) * SCALE;
+        float edge = tower.published().stats().value(TowerStat.BLAST_EDGE) * SCALE;
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
         FakeEnemyMob atTheEdge = this.enemyAt(tower, OUT, (core + edge) / 2).hidden();
         FakeEnemyMob beyond = this.enemyAt(tower, OUT, edge + 2).hidden();
@@ -226,7 +226,7 @@ class MortarTowerTest {
     @Test
     void aWiderCoreDealsFullDamageWhereTheEdgeDealtLess() {
         MortarTower plain = this.loaded(List.of(ShellKind.NORMAL));
-        float core = plain.stats().value(TowerStat.AREA_RADIUS) * SCALE;
+        float core = plain.published().stats().value(TowerStat.AREA_RADIUS) * SCALE;
         FakeEnemyMob besidePlain = this.enemyAt(plain, OUT, core + 4).hidden();
         this.context.enemies().setEnemies(new EnemyMob[]{this.enemyAt(plain, OUT, 0), besidePlain});
         this.landAShell(plain);
@@ -237,8 +237,8 @@ class MortarTowerTest {
 
         this.landAShell(wide);
 
-        assertThat(besidePlain.onlyHitAmount()).isLessThan(plain.damageCurrent());
-        assertThat(besideWide.onlyHitAmount()).isEqualTo(wide.damageCurrent());
+        assertThat(besidePlain.onlyHitAmount()).isLessThan(plain.published().stats().damage());
+        assertThat(besideWide.onlyHitAmount()).isEqualTo(wide.published().stats().damage());
     }
 
     @Test
@@ -352,7 +352,7 @@ class MortarTowerTest {
 
         assertThat(speed).isLessThan(MortarTower.SHELL_SPEED * SCALE / TickRate.TICKS_PER_SECOND);
         assertThat(target.onlyHitAmount()).isEqualTo(
-                Math.round(tower.damageCurrent() + tower.stats().value(TowerStat.HEAVY_DAMAGE)));
+                Math.round(tower.published().stats().damage() + tower.published().stats().value(TowerStat.HEAVY_DAMAGE)));
     }
 
     @Test
@@ -386,17 +386,17 @@ class MortarTowerTest {
 
         this.landAShell(tower);
 
-        assertThat(normalTarget.onlyHitAmount()).isEqualTo(tower.damageCurrent() + DamageUnits.ofPoints(10f));
+        assertThat(normalTarget.onlyHitAmount()).isEqualTo(tower.published().stats().damage() + DamageUnits.ofPoints(10f));
         assertThat(flareTarget.onlyHitAmount()).isEqualTo(normalTarget.onlyHitAmount());
         assertThat(heavyTarget.onlyHitAmount()).isEqualTo(
-                Math.round(tower.damageCurrent() + tower.stats().value(TowerStat.HEAVY_DAMAGE)));
+                Math.round(tower.published().stats().damage() + tower.published().stats().value(TowerStat.HEAVY_DAMAGE)));
     }
 
     @Test
     void heavyBlastWidensAHeavyShellsBlastAndNotANormals() {
         MortarTower tower = TowerFixtures.buffed(this.loaded(List.of(ShellKind.HEAVY, ShellKind.NORMAL)), this.context,
                 TowerModifiers.heavyBlast(1f));
-        float justPastTheEdge = tower.stats().value(TowerStat.BLAST_EDGE) * SCALE + SCALE / 2f;
+        float justPastTheEdge = tower.published().stats().value(TowerStat.BLAST_EDGE) * SCALE + SCALE / 2f;
         FakeEnemyMob heavyCentre = this.enemyAt(tower, OUT, 0);
         FakeEnemyMob pastAHeavysEdge = this.enemyAt(tower, OUT, justPastTheEdge).hidden();
         this.context.enemies().setEnemies(new EnemyMob[]{heavyCentre, pastAHeavysEdge});
@@ -414,8 +414,8 @@ class MortarTowerTest {
     @Test
     void concussionDazesAHeavysCoreLongerThanItsEdgeAndANormalDazesNothing() {
         MortarTower tower = this.loaded(List.of(ShellKind.HEAVY, ShellKind.NORMAL), "Concussion");
-        float core = tower.stats().value(TowerStat.AREA_RADIUS) * SCALE;
-        float edge = tower.stats().value(TowerStat.BLAST_EDGE) * SCALE;
+        float core = tower.published().stats().value(TowerStat.AREA_RADIUS) * SCALE;
+        float edge = tower.published().stats().value(TowerStat.BLAST_EDGE) * SCALE;
         FakeEnemyMob centre = this.enemyAt(tower, OUT, 0);
         FakeEnemyMob atTheEdge = this.enemyAt(tower, OUT, (core + edge) / 2).hidden();
         this.context.enemies().setEnemies(new EnemyMob[]{centre, atTheEdge});
@@ -434,7 +434,7 @@ class MortarTowerTest {
     @Test
     void shrapnelMakesWhatAHeavysBlastReachesBleedAShareOfItsHitThereAndANormalBleedsNothing() {
         MortarTower tower = this.loaded(List.of(ShellKind.HEAVY, ShellKind.NORMAL), "Shrapnel");
-        float edge = tower.stats().value(TowerStat.BLAST_EDGE) * SCALE;
+        float edge = tower.published().stats().value(TowerStat.BLAST_EDGE) * SCALE;
         FakeEnemyMob centre = this.enemyAt(tower, OUT, 0);
         FakeEnemyMob nearTheEdge = this.enemyAt(tower, OUT, edge - 2).hidden();
         this.context.enemies().setEnemies(new EnemyMob[]{centre, nearTheEdge});
@@ -498,7 +498,7 @@ class MortarTowerTest {
 
         assertThat(target.hits().getFirst().type()).isEqualTo(DamageType.MAGIC);
         assertThat(target.hits().getFirst().amount())
-                .isEqualTo(Math.round(tower.damageCurrent() + DamageUnits.ofPoints(ShellKind.NAPALM.extraPoints())));
+                .isEqualTo(Math.round(tower.published().stats().damage() + DamageUnits.ofPoints(ShellKind.NAPALM.extraPoints())));
         assertThat(this.zoneKinds()).containsExactly(ZoneKind.BURNING_GROUND);
         assertThat(target.activeEffectKinds()).contains(EffectKind.BURN);
     }
@@ -562,7 +562,7 @@ class MortarTowerTest {
         MortarTower.loadMagazine(tower, MagazineFixtures.firedAfter(ShellKind.CRYO, ShellKind.NORMAL));
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
         this.context.enemies().setEnemies(new EnemyMob[]{target});
-        TowerStats stats = tower.stats();
+        TowerStats stats = tower.published().stats();
         ShellProfile.Carry carry = tower.shellProfiles().stream().flatMap(profile -> profile.carry().stream())
                 .findFirst().orElseThrow();
 
@@ -589,7 +589,7 @@ class MortarTowerTest {
     @Test
     void aNukeHitsAsItsShareOfTwoHeaviesOverAWiderCoreAndLeavesFalloutThatSickens() {
         MortarTower tower = this.loaded(List.of(ShellKind.NUKE), "Fusion");
-        float core = tower.stats().value(TowerStat.AREA_RADIUS) * SCALE;
+        float core = tower.published().stats().value(TowerStat.AREA_RADIUS) * SCALE;
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
         FakeEnemyMob pastANormalCore = this.enemyAt(tower, OUT, core + 4).hidden();
         this.context.enemies().setEnemies(new EnemyMob[]{target, pastANormalCore});
@@ -597,7 +597,7 @@ class MortarTowerTest {
         this.landAShell(tower);
         this.context.zones().doTick(1);
 
-        int twoHeavies = Math.round(ShellKind.NUKE_HEAVIES * (tower.damageCurrent() + tower.stats().value(TowerStat.HEAVY_DAMAGE)));
+        int twoHeavies = Math.round(ShellKind.NUKE_HEAVIES * (tower.published().stats().damage() + tower.published().stats().value(TowerStat.HEAVY_DAMAGE)));
         assertThat(target.hits().getFirst().amount()).isEqualTo(twoHeavies);
         assertThat(pastANormalCore.hits().getFirst().amount()).isEqualTo(twoHeavies);
         assertThat(this.zoneKinds()).containsExactly(ZoneKind.FALLOUT);
@@ -686,7 +686,7 @@ class MortarTowerTest {
     @Test
     void aShellsProfileIsTheHitItWouldLandWithAndWhatItsPickAdds() {
         MortarTower tower = this.towerWith("Concussion", "Deep Crack");
-        TowerStats stats = tower.stats();
+        TowerStats stats = tower.published().stats();
 
         Map<ShellKind, ShellProfile> profiles = tower.shellProfiles().stream()
                 .collect(Collectors.toMap(ShellProfile::kind, profile -> profile));

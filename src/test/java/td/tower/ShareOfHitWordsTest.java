@@ -34,7 +34,7 @@ class ShareOfHitWordsTest {
     void aCritsBleedFigureFollowsTheTowersDamageAndItsCritMultiplier() {
         FakeTower tower = this.towerWith(HemorrhageMechanic::new);
         float before = this.figures(tower).getFirst();
-        float multiplier = tower.stats().attack().critMultiplier();
+        float multiplier = tower.published().stats().attack().critMultiplier();
 
         TowerFixtures.buffed(tower, this.world, TowerModifiers.damageTimes(2f).plus(TowerModifiers.critMultiplier(1f)));
 

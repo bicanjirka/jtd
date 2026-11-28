@@ -87,7 +87,7 @@ class PulseTowerTest {
         tower.doTick(1);
         tower.doTick(2);
 
-        Damage tick = Damage.magic(Math.round(tower.damageCurrent() / TickRate.TICKS_PER_SECOND));
+        Damage tick = Damage.magic(Math.round(tower.published().stats().damage() / TickRate.TICKS_PER_SECOND));
         assertThat(visible.hits()).containsExactly(tick, tick);
         assertThat(hidden.hits()).containsExactly(tick, tick);
         assertThat(outside.hits()).isEmpty();
@@ -98,7 +98,7 @@ class PulseTowerTest {
         PulseTower tower = this.pulseWith();
         FakeEnemyMob enemy = FakeEnemyMob.at(tower.getX(), tower.getY());
         this.spawn(enemy);
-        int pace = Math.round(tower.stats().value(TowerStat.TOLL_PACE));
+        int pace = Math.round(tower.published().stats().value(TowerStat.TOLL_PACE));
 
         run(1, pace, List.of(tower), enemy);
         int afterOnePace = enemy.effectStacks(EffectKind.TOLL);
@@ -111,7 +111,7 @@ class PulseTowerTest {
     @Test
     void aQuickerTollPaceBuildsTheFirstStackSooner() {
         PulseTower plain = this.pulseWith();
-        int pace = Math.round(plain.stats().value(TowerStat.TOLL_PACE));
+        int pace = Math.round(plain.published().stats().value(TowerStat.TOLL_PACE));
         PulseTower quick = TowerFixtures.buffed(TowerFixtures.pulse(this.board, 12, 12), this.board,
                 TowerModifiers.tollPace(-pace / 2));
         FakeEnemyMob enemy = FakeEnemyMob.at(quick.getX(), quick.getY());
@@ -128,7 +128,7 @@ class PulseTowerTest {
         PulseTower second = TowerFixtures.pulse(this.board, 5, 5);
         FakeEnemyMob enemy = FakeEnemyMob.at(first.getX(), first.getY());
         this.spawn(enemy);
-        int pace = Math.round(first.stats().value(TowerStat.TOLL_PACE));
+        int pace = Math.round(first.published().stats().value(TowerStat.TOLL_PACE));
 
         run(1, pace, List.of(first, second), enemy);
 
@@ -140,7 +140,7 @@ class PulseTowerTest {
         PulseTower tower = this.pulseWith("Deep Toll");
         FakeEnemyMob enemy = FakeEnemyMob.at(tower.getX(), tower.getY());
         this.spawn(enemy);
-        int pace = Math.round(tower.stats().value(TowerStat.TOLL_PACE));
+        int pace = Math.round(tower.published().stats().value(TowerStat.TOLL_PACE));
 
         run(1, pace * (PulseSpec.deepestToll() + 2), List.of(tower), enemy);
 
@@ -158,7 +158,7 @@ class PulseTowerTest {
         tower.doTick(1);
 
         assertThat(dragOn(tolled) - dragOn(fresh))
-                .isCloseTo(3 * tower.stats().value(TowerStat.DRAG_PER_TOLL), within(0.0001f));
+                .isCloseTo(3 * tower.published().stats().value(TowerStat.DRAG_PER_TOLL), within(0.0001f));
         assertThat(dragOn(fresh)).isPositive();
     }
 

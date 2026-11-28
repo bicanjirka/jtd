@@ -181,6 +181,7 @@ public final class SniperTower extends AbstractTower {
             entry(EXECUTIONER.id(), ExecutionerMechanic::new),
             entry(HEADHUNTER.id(), HeadhunterMechanic::new));
 
+    private final TowerStatPublisher published = this.published();
     private final TurretAim turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, this.restHeading());
     private final OwnedMechanics<SniperMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
     private SniperFight fight = SniperFight.ready();
@@ -228,7 +229,7 @@ public final class SniperTower extends AbstractTower {
 
     /** The board's scale and what its next shot deals on a crit, before armor and hit bonuses. */
     private PickContext pickContext(Viewpoint view) {
-        return new PickContext(view.cellSize(), this.stats().critDamage());
+        return new PickContext(view.cellSize(), this.published.stats().critDamage());
     }
 
     private Optional<EnemyMob> findEnemy(SniperSpec spec) {
@@ -239,20 +240,20 @@ public final class SniperTower extends AbstractTower {
     @Override
     protected void act(int gameTime) {
         this.fight.focus.advance();
-        this.holdFocus(this.steadyAimStacks());
+        this.published.holdFocus(this.steadyAimStacks());
         this.landArrived();
         if (this.fight.clock.isReady()) {
             this.fight.target = this.findEnemy(this.spec());
             this.fight.target.ifPresent(enemy -> this.fire(enemy, this.mechanics.all()));
         }
-        this.fight.clock.advance(this.attackRate());
+        this.fight.clock.advance(this.published.stats().attackRate());
         this.turnTurret(this.turretAim, this.fight.target);
     }
 
     @Override
     protected void endFight() {
         this.fight = SniperFight.ready();
-        this.holdFocus(0);
+        this.published.holdFocus(0);
     }
 
     @Override
@@ -268,9 +269,9 @@ public final class SniperTower extends AbstractTower {
         List<TowerTerm> rounds = ROUNDS.stream().filter(this::primes).toList();
         TowerStats stats = this.beginShot();
         // After the charge the shot spent, under the stacks it is fired with.
-        double firedRate = this.attackRate();
+        double firedRate = this.published.stats().attackRate();
         AimLock lock = this.fight.focus.lock(target, this.aimStackCap(), this.aimStacksPerShot());
-        this.holdFocus(this.steadyAimStacks());
+        this.published.holdFocus(this.steadyAimStacks());
         float rangeShare = (float) (Math.hypot(target.getX() - this.centerX, target.getY() - this.centerY)
                 / stats.rangeReal());
         HitAdjustment adjustment = this.hitAdjustment(target, HitKind.DIRECT, rangeShare, stats, lock.stacks(),
@@ -287,7 +288,7 @@ public final class SniperTower extends AbstractTower {
         this.firedAt = OptionalInt.of(this.tickNow());
         // The wait after a shot is the period at the rate it was fired with, its own bonus added; the clock counts it
         // at the rate the stacks it built give, so it is paid as a share of the period at that rate.
-        this.fight.clock.spend(this.attackRate() / (firedRate + shot.attackSpeedBonus()));
+        this.fight.clock.spend(this.published.stats().attackRate() / (firedRate + shot.attackSpeedBonus()));
     }
 
     /** A flight from {@code x, y} to {@code target}, starting now. */
@@ -420,7 +421,7 @@ public final class SniperTower extends AbstractTower {
         HitAdjustment perStack = owned.hitBonuses().stream()
                 .filter(SniperTower::growsWithSteadyAim).map(HitBonus::adjustment)
                 .reduce(HitAdjustment.none(), HitAdjustment::plus);
-        int cap = Math.round(this.lasting(with).value(TowerStat.AIM_STACKS));
+        int cap = Math.round(this.published.lasting(with).value(TowerStat.AIM_STACKS));
         return words.withTotals(List.of(TermText.of(TowerTerm.STEADY_AIM).plus(" with it: ")
                 .plus(perStack.describe()).plus(" per stack, up to " + cap + " stacks")));
     }
@@ -433,11 +434,11 @@ public final class SniperTower extends AbstractTower {
     }
 
     private int aimStackCap() {
-        return Math.round(this.stats().value(TowerStat.AIM_STACKS));
+        return Math.round(this.published.stats().value(TowerStat.AIM_STACKS));
     }
 
     private int aimStacksPerShot() {
-        return Math.round(this.stats().value(TowerStat.AIM_STACKS_PER_SHOT));
+        return Math.round(this.published.stats().value(TowerStat.AIM_STACKS_PER_SHOT));
     }
 
     public TurretAim getTurretAim() {

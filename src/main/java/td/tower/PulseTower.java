@@ -148,6 +148,7 @@ public final class PulseTower extends AbstractTower {
             entry(DEEP_TOLL.id(), DeepTollMechanic::new),
             entry(SWIFT_SHADOW.id(), SwiftShadowMechanic::new));
 
+    private final TowerStatPublisher published = this.published();
     private final OwnedMechanics<PulseMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
     private PulseFight fight = PulseFight.ready();
     // Built anew as each turn starts, so a wave's end leaves it where it stopped: the look draws it there.
@@ -184,15 +185,15 @@ public final class PulseTower extends AbstractTower {
         List<EnemyMob> inside = spec.reach().matching(this.context.enemies());
         this.fight.visits.keySet().retainAll(inside);
         int shots = inside.isEmpty() ? 0 : this.fight.clock.shotsDue();
-        int pace = Math.max(1, Math.round(this.stats().value(TowerStat.TOLL_PACE)));
+        int pace = Math.max(1, Math.round(this.published.stats().value(TowerStat.TOLL_PACE)));
         boolean full = false;
         for (EnemyMob enemy : inside) {
             int ticksInside = this.fight.visits.merge(enemy, 1, Integer::sum);
             enemy.holdStacks(EffectKind.TOLL, pace, spec.tollCap());
             this.holdInside(enemy, spec, ticksInside);
             full |= enemy.effectStacks(EffectKind.TOLL) >= PulseSpec.TOLL_CAP;
-            HitAdjustment adjustment = this.hitAdjustment(enemy, HitKind.FIELD, 0f, this.stats());
-            int perTick = Math.round(this.damageCurrent() / TickRate.TICKS_PER_SECOND * adjustment.damageFactor());
+            HitAdjustment adjustment = this.hitAdjustment(enemy, HitKind.FIELD, 0f, this.published.stats());
+            int perTick = Math.round(this.published.stats().damage() / TickRate.TICKS_PER_SECOND * adjustment.damageFactor());
             for (int hit = 0; hit < shots && !enemy.isDead(); hit++) {
                 this.dealPeriodicDamage(enemy, Damage.magic(perTick));
             }
@@ -202,7 +203,7 @@ public final class PulseTower extends AbstractTower {
             this.beginShot();
             this.fight.clock.spend();
         }
-        this.fight.clock.advance(this.attackRate());
+        this.fight.clock.advance(this.published.stats().attackRate());
         if (full && spec.knell() > 0f && this.context.waves().tickOfWave(gameTime) % KNELL_EVERY_TICKS == 0) {
             this.knell(spec, inside, gameTime);
         }
@@ -215,7 +216,7 @@ public final class PulseTower extends AbstractTower {
      */
     private void holdInside(EnemyMob enemy, PulseSpec spec, int ticksInside) {
         float drag = Math.min(spec.dragCap(),
-                BASE_DRAG + this.stats().value(TowerStat.DRAG_PER_TOLL) * enemy.effectStacks(EffectKind.TOLL));
+                BASE_DRAG + this.published.stats().value(TowerStat.DRAG_PER_TOLL) * enemy.effectStacks(EffectKind.TOLL));
         this.applyEffect(enemy, sink -> Effect.dragged(drag, LINGER_TICKS, sink));
         if (spec.silences()) {
             this.applyEffect(enemy, sink -> Effect.silenced(LINGER_TICKS, sink));
@@ -228,7 +229,7 @@ public final class PulseTower extends AbstractTower {
 
     /** One ring of the stone: every enemy in the field takes its hit. */
     private void knell(PulseSpec spec, List<EnemyMob> inside, int gameTime) {
-        TowerStats shot = this.stats();
+        TowerStats shot = this.published.stats();
         Damage ring = Damage.magic(DamageUnits.ofPoints(spec.knell()));
         for (EnemyMob enemy : inside) {
             HitAdjustment adjustment = this.hitAdjustment(enemy, HitKind.FIELD, 0f, shot);
@@ -257,13 +258,13 @@ public final class PulseTower extends AbstractTower {
                     TickRate.TICKS_PER_SECOND).startingAt(SHADOW_START_RADIANS);
             this.fight.shadowLeft = sundial.turnTicks();
         }
-        this.fight.shadowClock.advance(this.attackRate());
+        this.fight.shadowClock.advance(this.published.stats().attackRate());
         if (this.fight.shadowLeft == 0) {
             return;
         }
         this.shadow.advance();
         this.fight.shadowLeft--;
-        TowerStats shot = this.stats();
+        TowerStats shot = this.published.stats();
         AttackProfile aimed = sundial.shadow() ? shot.attack().asShadow().asAimed() : shot.attack().asAimed();
         for (EnemyMob enemy : within) {
             if (!this.shadow.sweptThisTick(this.bearingTo(enemy))) {

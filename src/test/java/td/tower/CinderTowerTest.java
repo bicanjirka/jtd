@@ -45,7 +45,7 @@ class CinderTowerTest {
 
     /** The fuel one tick of its stream pours into an enemy outside the Core, in damage units. */
     private static float perTick(CinderTower tower) {
-        return tower.stats().damage() / TickRate.TICKS_PER_SECOND;
+        return tower.published().stats().damage() / TickRate.TICKS_PER_SECOND;
     }
 
     private static List<Effect> poured(FakeEnemyMob enemy, EffectKind fire) {
@@ -85,8 +85,8 @@ class CinderTowerTest {
         CinderTower tower = this.tower();
         FakeEnemyMob ahead = FakeEnemyMob.at(150, 112);
         this.enemies(ahead);
-        int stream = Math.round(tower.stats().value(TowerStat.STREAM));
-        int reload = Math.round(tower.stats().value(TowerStat.RELOAD));
+        int stream = Math.round(tower.published().stats().value(TowerStat.STREAM));
+        int reload = Math.round(tower.published().stats().value(TowerStat.RELOAD));
 
         tickThrough(tower, 1, stream + reload);
         int afterOneCycle = poured(ahead, EffectKind.BURN).size();
@@ -101,8 +101,8 @@ class CinderTowerTest {
         CinderTower tower = TowerFixtures.buffed(this.tower(), this.context, TowerModifiers.attackSpeed(1f));
         FakeEnemyMob ahead = FakeEnemyMob.at(150, 112);
         this.enemies(ahead);
-        int stream = Math.round(tower.stats().value(TowerStat.STREAM));
-        int reload = Math.round(tower.stats().value(TowerStat.RELOAD));
+        int stream = Math.round(tower.published().stats().value(TowerStat.STREAM));
+        int reload = Math.round(tower.published().stats().value(TowerStat.RELOAD));
 
         tickThrough(tower, 1, stream + reload / 2 + 1);
 
@@ -113,8 +113,8 @@ class CinderTowerTest {
     void itsReloadRunsFromWhollyLeftAsAStreamEndsToNoneOnceItMayStreamAgain() {
         CinderTower tower = this.tower();
         this.enemies(FakeEnemyMob.at(150, 112));
-        int stream = Math.round(tower.stats().value(TowerStat.STREAM));
-        int reload = Math.round(tower.stats().value(TowerStat.RELOAD));
+        int stream = Math.round(tower.published().stats().value(TowerStat.STREAM));
+        int reload = Math.round(tower.published().stats().value(TowerStat.RELOAD));
 
         tickThrough(tower, 1, stream);
         float justEnded = tower.reloadLeft();
@@ -131,7 +131,7 @@ class CinderTowerTest {
     void aWaveStartsWithTheStreamReadyThoughTheLastWaveEndedInItsReload() {
         CinderTower tower = this.tower();
         this.enemies(FakeEnemyMob.at(150, 112));
-        int stream = Math.round(tower.stats().value(TowerStat.STREAM));
+        int stream = Math.round(tower.published().stats().value(TowerStat.STREAM));
         tickThrough(tower, 1, stream + 1);
         FakeEnemyMob next = FakeEnemyMob.at(150, 112);
         tower.readyForWave();
@@ -183,7 +183,7 @@ class CinderTowerTest {
         CinderTower tower = this.tower();
         FakeEnemyMob ahead = FakeEnemyMob.at(150, 112);
         this.enemies(ahead);
-        int stream = Math.round(tower.stats().value(TowerStat.STREAM));
+        int stream = Math.round(tower.published().stats().value(TowerStat.STREAM));
         tickThrough(tower, 1, 2);
 
         this.enemies();
@@ -291,8 +291,8 @@ class CinderTowerTest {
     @Test
     void itsSheetShowsItsFlameAndWhatAWholeStreamGivesAnEnemy() {
         CinderTower tower = this.tower();
-        float flame = DamageUnits.inPoints(tower.stats().damage());
-        float seconds = tower.stats().value(TowerStat.STREAM) / TickRate.TICKS_PER_SECOND;
+        float flame = DamageUnits.inPoints(tower.published().stats().damage());
+        float seconds = tower.published().stats().value(TowerStat.STREAM) / TickRate.TICKS_PER_SECOND;
 
         assertThat(rowValue(tower, TowerStatRow.FLAME)).isCloseTo(flame, within(1e-3f));
         assertThat(rowValue(tower, TowerStatRow.STREAM_FUEL)).isCloseTo(flame * seconds, within(1e-3f));

@@ -136,13 +136,13 @@ class UpgradeOwnershipTest {
     void aStatusARemovedNodeGrantedEndsAtTheTowersNextTurn() {
         FakeTower tower = this.towerOwning(HASTY);
         tower.beginShot();
-        double hasted = tower.attackRate();
+        double hasted = tower.published().stats().attackRate();
 
         tower.downgrade(HASTY);
         tower.beginTick(1);
 
         assertThat(hasted).isGreaterThan(1.0);
-        assertThat(tower.attackRate()).isEqualTo(1.0);
+        assertThat(tower.published().stats().attackRate()).isEqualTo(1.0);
     }
 
     /** A tower that bought {@code targets} and their paths, gates waived. */

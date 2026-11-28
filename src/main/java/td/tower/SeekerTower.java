@@ -167,6 +167,7 @@ public final class SeekerTower extends AbstractTower {
             entry(ICE_WAKE.id(), IceWakeMechanic::new),
             entry(SHATTER.id(), ShatterMechanic::new));
 
+    private final TowerStatPublisher published = this.published();
     private final OwnedMechanics<SeekerMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
     private SeekerFight fight = SeekerFight.ready();
     // Its quiet and its fight are measured across a wave's end, so they stay outside the fight state.
@@ -202,7 +203,7 @@ public final class SeekerTower extends AbstractTower {
     }
 
     private int capacity() {
-        return Math.round(this.stats().value(TowerStat.NEST_CAPACITY));
+        return Math.round(this.published.stats().value(TowerStat.NEST_CAPACITY));
     }
 
     @Override
@@ -232,7 +233,7 @@ public final class SeekerTower extends AbstractTower {
                 this.launch(this.fight.nest.launch(LAUNCH_GAP_TICKS), target, this.fight.ringRadians);
             }
         }
-        this.fight.clock.advance(this.attackRate());
+        this.fight.clock.advance(this.published.stats().attackRate());
     }
 
     /** A fight begins when an enemy comes into its reach and ends when none is left there. */
@@ -354,7 +355,7 @@ public final class SeekerTower extends AbstractTower {
             this.fight.releaseDue = true;
         }
         if (spec.feeds()) {
-            this.fight.clock.hasten(FeedingMechanic.feedFor(this.attackRate()));
+            this.fight.clock.hasten(FeedingMechanic.feedFor(this.published.stats().attackRate()));
         }
     }
 
@@ -452,7 +453,7 @@ public final class SeekerTower extends AbstractTower {
 
     /** How its missiles fly now, the hunt read through {@code live}: their speed, size and reach for a new enemy. */
     private List<StatBreakdown> missileRows(Function<TowerStat, StatBreakdown> live) {
-        TowerStats stats = this.stats();
+        TowerStats stats = this.published.stats();
         return List.of(StatBreakdown.unchanged(TowerStatRow.PROJECTILE_SPEED, stats.value(TowerStat.PROJECTILE_SPEED)),
                 StatBreakdown.unchanged(TowerStatRow.PROJECTILE_SIZE, this.missileStats(stats, MissileKind.FROST).size()),
                 live.apply(TowerStat.HUNT_RADIUS));
@@ -482,7 +483,7 @@ public final class SeekerTower extends AbstractTower {
 
     @Override
     public List<AppliedEffect> baseApplies() {
-        float seconds = this.stats().value(TowerStat.FREEZE_DURATION) / TickRate.TICKS_PER_SECOND;
+        float seconds = this.published.stats().value(TowerStat.FREEZE_DURATION) / TickRate.TICKS_PER_SECOND;
         return List.of(new AppliedEffect(EffectKind.FREEZE, List.of(new AppliedEffect.Source(this.displayName(),
                 TermText.of("every missile that hits applies ").plus(EffectKind.FREEZE)
                         .plus(" for " + TermNumbers.seconds(seconds) + ", unless a ").plus(EffectKind.SHIELD)

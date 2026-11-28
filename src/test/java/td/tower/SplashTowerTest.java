@@ -167,7 +167,7 @@ class SplashTowerTest {
     @Test
     void theCoreTakesFullDamageTheEdgeItsShareAndBeyondTheEdgeNothing() {
         SplashTower tower = this.tower();
-        int full = tower.damageCurrent();
+        int full = tower.published().stats().damage();
         FakeEnemyMob target = near(tower, 1, 0);
         FakeEnemyMob inEdge = ghostBeside(target, (SplashTower.CORE_CELLS + SplashTower.EDGE_CELLS) / 2);
         FakeEnemyMob beyond = ghostBeside(target, SplashTower.EDGE_CELLS * 1.2f);
@@ -183,7 +183,7 @@ class SplashTowerTest {
     @Test
     void aStoneDealsWhatTheTowerHadWhenItWasThrown() {
         SplashTower tower = this.tower();
-        int full = tower.damageCurrent();
+        int full = tower.published().stats().damage();
         FakeEnemyMob target = near(tower, 2, 0);
         this.enemies(target);
 

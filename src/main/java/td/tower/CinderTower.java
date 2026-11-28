@@ -125,12 +125,13 @@ public final class CinderTower extends AbstractTower {
             entry(MELTDOWN.id(), MeltdownMechanic::new),
             entry(THERMAL_SHOCK.id(), ThermalShockMechanic::new));
 
+    private final TowerStatPublisher published = this.published();
     private final TurretAim turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, this.restHeading());
     private final OwnedMechanics<CinderMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
     private final TargetSelector nearest = PreferringSelector.priority(new NearestSelector(this.centerX, this.centerY));
     private CinderFight fight = CinderFight.ready();
     // What the last stream was, kept past a wave's end: the reload bar and the look read it until the next stream.
-    private TowerStats streamStats = this.stats();
+    private TowerStats streamStats = this.published.stats();
     private OptionalInt streamEndedAt = OptionalInt.empty();
 
     public CinderTower(GameWorld context, int x, int y) {
@@ -181,7 +182,7 @@ public final class CinderTower extends AbstractTower {
                 this.fight.target = Optional.empty();
             }
         } else {
-            this.fight.clock.advance(this.attackRate());
+            this.fight.clock.advance(this.published.stats().attackRate());
         }
     }
 
@@ -197,7 +198,7 @@ public final class CinderTower extends AbstractTower {
         int elapsed = Math.round(this.streamStats.value(TowerStat.STREAM)) - this.fight.streamLeft;
         boolean checksHeat = spec.heatstroke() && elapsed % Math.round(TickRate.TICKS_PER_SECOND) == 0;
         for (EnemyMob enemy : new InWedgeTargetQuery(this.centerX, this.centerY, heading, halfWidth)
-                .and(InRangeTargetQuery.everyone(this.centerX, this.centerY, this.rangeReal()))
+                .and(InRangeTargetQuery.everyone(this.centerX, this.centerY, this.published.stats().rangeReal()))
                 .matching(this.context.enemies())) {
             double off = this.offAxis(enemy, heading);
             boolean inCore = spec.core().moreAt(off, halfWidth) > 0f;
@@ -221,7 +222,7 @@ public final class CinderTower extends AbstractTower {
             return 0f;
         }
         if (spec.soulfire()) {
-            this.applyEffect(enemy, sink -> Effect.soulfire(poured, sink), this.stats().attack().asPeriodic().asShadow());
+            this.applyEffect(enemy, sink -> Effect.soulfire(poured, sink), this.published.stats().attack().asPeriodic().asShadow());
         } else {
             this.applyEffect(enemy, sink -> Effect.burn(poured, sink));
         }
@@ -282,7 +283,7 @@ public final class CinderTower extends AbstractTower {
     }
 
     public double halfWidthRadians() {
-        return this.stats().value(TowerStat.CONE_WIDTH) / 2;
+        return this.published.stats().value(TowerStat.CONE_WIDTH) / 2;
     }
 
     /** Whether it is streaming now. */

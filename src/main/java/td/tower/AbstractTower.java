@@ -15,12 +15,7 @@ import td.enemy.EnemyWalk;
 import td.enemy.HitResult;
 import td.path.Bearing;
 import td.stat.DisruptionPenalty;
-import td.stat.StatModifier;
 import td.stat.StatModifiers;
-import td.stat.StatPart;
-import td.stat.StatPreview;
-import td.stat.StatUnit;
-import td.term.TermText;
 import td.tower.ability.AbilityCharge;
 import td.tower.ability.AbilityState;
 import td.tower.ability.AbilityUnits;
@@ -37,30 +32,25 @@ import td.tower.targeting.Viewpoint;
 import td.tower.upgrade.Mechanic;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.OwnedMechanics;
-import td.tower.upgrade.UpgradeBonus;
 import td.tower.upgrade.UpgradeNode;
-import td.tower.upgrade.UpgradePath;
 import td.tower.upgrade.UpgradeRemoval;
 import td.tower.upgrade.UpgradeState;
 import td.tower.upgrade.UpgradeSwitch;
 import td.tower.upgrade.UpgradeTree;
 import td.util.ThreadConfined;
 import td.util.TickRate;
-import td.wave.WaveClock;
 import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.OptionalLong;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /**
  * What every tower shares: position, price, current stats, upgrades, and damage and kill
@@ -85,17 +75,18 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     private final float rangeBase;
     protected final int coolDownMax;
     private final TowerBaseStats baseStats;
-    /** The authored stats resolved with nothing on them: what every row's base reads from. */
-    private final TowerStats authored;
     private final TowerFactory.Type type;
     /** Where a turret faces while nothing is in reach, fixed by where the tower stands. */
     private final double restHeading;
     private final TowerExperience experience = new TowerExperience();
     /** Who this tower's hits come from, so an effect can tell them from another tower's. */
     private final AttackOrigin origin = AttackOrigin.fresh();
-    private final SheetRows sheetRows;
+    private final TowerStatPublisher published;
+    private final TowerPurchases purchases;
+    private final TowerUpgrades upgrades;
     private final TowerInspector inspector;
     private final LiveSheet liveSheet;
+    private final NodeWording nodeWords;
     /** How many mobs had gone live when this tower was built; only later ones count for its XP. */
     private final long entriesBeforeBuilt;
     // damageDealt is a long read on the EDT; a non-volatile long read may tear.
@@ -103,26 +94,9 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     private volatile long damageDealt = 0;
     private volatile WaveDamageTally waveDamage = WaveDamageTally.none();
     private volatile int killCount = 0;
-    private volatile UpgradeState upgrades = UpgradeState.none();
-    private volatile TowerStats stats;
     private volatile boolean removed = false;
-    // Read on the EDT for the sell price; a load sets it to what the saved game paid.
-    private volatile int price;
-    // Sampled by the tick thread; also read when the EDT republishes stats after a purchase.
-    private volatile DisruptionPenalty disruption = DisruptionPenalty.none();
     private final ActiveTowerStatuses statuses = new ActiveTowerStatuses();
-    // Bought and downgraded on the EDT, read wherever a refund is worked out.
-    private final AtomicReference<PurchaseStamps> purchases;
-    // Downgraded on the EDT, forgotten by the tick thread at the start of the tower's next turn.
-    private final AtomicReference<List<UpgradeNode>> removedSinceTick = new AtomicReference<>(List.of());
-    // Asked for every tower on every frame build, so rebuilt only when the owned nodes change.
-    private final KeptAnswer<UpgradeState, List<UpgradeNode>> offered = KeptAnswer.byIdentity();
-    private final Function<UpgradeState, List<UpgradeNode>> offering;
     private final ProcActions procActions = new TowerProcActions();
-    // What the statuses add, published for the EDT's republish; the live list stays on the tick thread.
-    private volatile StatusLayer statusLayer = StatusLayer.NONE;
-    // The focus its standing hit bonuses are part of its stats at; set on the tick thread, read by every republish.
-    private volatile int focus;
     private volatile TierRise tierRise = TierRise.none();
     // The tick of this tower's first turn when it was placed in play; empty for one a save brought back.
     private volatile OptionalInt placedAtTick = OptionalInt.empty();
@@ -147,31 +121,29 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
      * {@link #attackRows}.
      */
     protected AbstractTower(TowerFactory.Type t, TowerBaseStats base, GameWorld context, int cellX, int cellY) {
-        // Built after its price is charged and before it joins the roster, so this is what was paid.
-        this.price = context.towers().priceOf(t);
         this.entriesBeforeBuilt = context.enemies().entries();
         this.type = t;
         this.rangeBase = base.range();
         this.coolDownMax = base.coolDownMax();
         this.baseStats = base;
         this.context = context;
-        this.offering = _ -> List.copyOf(this.upgradeTree().offered(this, context));
         int scale = context.getBoard().scale();
         this.boardX = cellX * scale;
         this.boardY = cellY * scale;
         this.centerX = this.boardX + scale / 2;
         this.centerY = this.boardY + scale / 2;
-        this.stats = TowerStats.of(base, StatModifiers.none(), StatModifiers.none(), DisruptionPenalty.none(), scale,
-                Set.of());
-        this.authored = this.stats;
-        Inspected inspected = new Inspected();
-        this.sheetRows = new SheetRows(base, new AttackRows(base, this.authored, this::cellPixels), this);
-        TowerStatParts parts = new TowerStatParts(inspected, inspected, context.towers());
-        this.inspector = new TowerInspector(t, inspected, inspected, this, this.sheetRows, parts, this.experience,
+        Supplier<OwnedMechanics<? extends Mechanic>> mechanics = this::ownedMechanics;
+        this.published = new TowerStatPublisher(this, base, this.experience, context.towers(), scale);
+        // Built after its price is charged and before it joins the roster, so this is what was paid.
+        this.purchases = new TowerPurchases(context.towers().priceOf(t), context.economy(), context.waves());
+        this.upgrades = new TowerUpgrades(this, context, this.published, this.purchases, this.experience, mechanics);
+        SheetRows rows = new SheetRows(base, new AttackRows(base, this.published.authored(), this::cellPixels), this);
+        TowerStatParts parts = new TowerStatParts(this.published, this.upgrades, context.towers());
+        this.inspector = new TowerInspector(t, this.published, this.upgrades, this, rows, parts, this.experience,
                 context.waves());
-        this.liveSheet = new LiveSheet(inspected, inspected, this, this.sheetRows, parts);
+        this.liveSheet = new LiveSheet(this.published, this.upgrades, this, rows, parts);
+        this.nodeWords = new NodeWording(this, context, this.published, rows, mechanics);
         this.restHeading = restHeadingOf(context, this.centerX, this.centerY);
-        this.purchases = new AtomicReference<>(PurchaseStamps.built(this.currentBreak()));
     }
 
     /** Toward the nearest point of any path, so a turret at rest loses little time turning to its first target. */
@@ -200,7 +172,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     public final void endWave() {
         this.shotsBegun = 0;
         this.statuses.clear();
-        this.disruption = DisruptionPenalty.none();
+        this.published.forgetJam();
         this.ownedMechanics().renew();
         this.endFight();
         this.refreshStatusLayer();
@@ -238,18 +210,18 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
 
     /** Whether a range upgrade carries it past its base range, which a longer barrel shows. */
     public final boolean reachesPastItsBase() {
-        return this.stats().reachReal() > this.rangeBase * this.cellPixels();
+        return this.published.stats().reachReal() > this.rangeBase * this.cellPixels();
     }
 
     /** Where it stands and how far it reaches now: what its reach is measured from. */
     protected final Viewpoint viewpoint() {
-        return new Viewpoint(this.centerX, this.centerY, this.rangeReal(), this.cellPixels());
+        return new Viewpoint(this.centerX, this.centerY, this.published.stats().rangeReal(), this.cellPixels());
     }
 
     /** Where it stands, and how far an attack reaches whose hit bonuses add {@code extraCells} of range. */
     protected final Viewpoint viewpoint(float extraCells) {
-        return new Viewpoint(this.centerX, this.centerY, this.rangeReal() + extraCells * this.cellPixels(),
-                this.cellPixels());
+        return new Viewpoint(this.centerX, this.centerY,
+                this.published.stats().rangeReal() + extraCells * this.cellPixels(), this.cellPixels());
     }
 
     /** The bearing from its centre to {@code enemy}, in radians. */
@@ -271,34 +243,9 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
         return this.baseStats;
     }
 
-    /** Current stats as one snapshot. Never null. */
-    protected TowerStats stats() {
-        return this.stats;
-    }
-
-    /** Damage per hit, in hundredths. */
-    protected int damageCurrent() {
-        return this.stats.damage();
-    }
-
-    /** How many times its base rate the tower attacks now; {@code 1} is the base. */
-    protected double attackRate() {
-        return this.stats.attackRate();
-    }
-
-    /** Range in pixels. */
-    protected float rangeReal() {
-        return this.stats.rangeReal();
-    }
-
-    /** Range in pixels, squared. */
-    protected float rangeReal2() {
-        return this.stats.rangeReal2();
-    }
-
-    /** Chance in {@code [0, 1]} that the next hit is critical. */
-    protected float critChance() {
-        return this.stats.critChance();
+    /** Its stats and the nodes they were worked out for, as published. */
+    protected final TowerStatPublisher published() {
+        return this.published;
     }
 
     /** Whether this tower never attacks and only buffs its neighbours. */
@@ -311,123 +258,27 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     }
 
     public float getRangeReal() {
-        return this.stats.rangeReal();
+        return this.published.stats().rangeReal();
     }
 
     @Override
     public float getMinimumRangeReal() {
-        return this.stats.value(TowerStat.MINIMUM_RANGE) * this.cellPixels();
+        return this.published.stats().value(TowerStat.MINIMUM_RANGE) * this.cellPixels();
     }
 
-    /**
-     * What selling it pays back of everything paid: the tower at the price it was bought for, and
-     * every upgrade bought for it. Nothing during free build.
-     */
     @Override
     public Refund sellRefund() {
-        return this.context.economy().refundOf(this.shareOf(this.upgrades().owned()));
-    }
-
-    /**
-     * What selling the tower with {@code owned} gives back of what was paid: the share of what has been used, and all
-     * of what has not.
-     */
-    private Refund shareOf(List<UpgradeNode> owned) {
-        TowerUse now = this.use();
-        int usedPaid = now.towerUsed() ? this.price : 0;
-        int unusedPaid = now.towerUsed() ? 0 : this.price;
-        for (UpgradeNode node : owned) {
-            if (now.isUnused(node)) {
-                unusedPaid += node.price();
-            } else {
-                usedPaid += node.price();
-            }
-        }
-        return Refund.of(unusedPaid, usedPaid);
+        return this.upgrades.sellRefund();
     }
 
     @Override
     public TowerUse use() {
-        return this.purchases.get().useAfter(this.context.waves().started());
+        return this.purchases.use();
     }
 
-    /** The break between waves now running, counted by the waves started; none while a wave is out. */
-    private OptionalLong currentBreak() {
-        WaveClock clock = this.context.waves().clock();
-        return clock.out() ? OptionalLong.empty() : OptionalLong.of(clock.started());
-    }
-
-    /**
-     * Recomputes stats from the buffs other towers contribute and this tower's own upgrades, and
-     * publishes them as one {@link TowerStats} snapshot.
-     * <p>
-     * Buffs are asked of every tower on each call instead of being tracked, so there is no index
-     * that can drift out of sync. Called on every tower whenever the tower set or any tower's
-     * upgrades change.
-     */
+    @Override
     public void recalculateStats() {
-        this.publishStats(this.upgrades);
-    }
-
-    /**
-     * Publishes stats for {@code upgrades}. Separate so that buying publishes the new stats before
-     * the new upgrade state: a tick between the two writes then never pays a node's bounty bonus on
-     * a kill made at the old damage.
-     */
-    private void publishStats(UpgradeState upgrades) {
-        // A loop over the emitters, the only towers that give: every tower folds this whenever any tower opens a
-        // tier, which makes a square of the roster.
-        StatModifiers<TowerStat> received = StatModifiers.none();
-        for (Tower t : this.context.towers().all()) {
-            if (t.emitsBuffs()) {
-                received = received.plus(t.buffFor(this));
-            }
-        }
-        StatusLayer layer = this.statusLayer;
-        StatModifiers<TowerStat> own = this.lastingModifiers(upgrades).plus(layer.modifiers())
-                .plus(this.focusModifiers(upgrades, this.focus));
-        Set<TowerCapability> capabilities = EnumSet.noneOf(TowerCapability.class);
-        capabilities.addAll(upgrades.capabilities());
-        capabilities.addAll(layer.capabilities());
-        this.stats = TowerStats.of(this.baseStats, own, received, this.disruption, this.cellPixels(),
-                capabilities);
-    }
-
-    /** What the standing hit bonuses of the tower with {@code upgrades} add at {@code focus}. */
-    private StatModifiers<TowerStat> focusModifiers(UpgradeState upgrades, int focus) {
-        if (focus == 0) {
-            return StatModifiers.none();
-        }
-        return concatenated(this.baseHitBonuses(), upgrades.hitBonuses()).stream().filter(HitBonus::standing)
-                .map(bonus -> bonus.standingAt(focus)).reduce(StatModifiers.none(), StatModifiers::plus);
-    }
-
-    /**
-     * Its focus now stands at {@code focus}: the hit bonuses that grow with it alone are part of its stats, which
-     * follow it as it builds and fades. Tick thread only.
-     */
-    protected final void holdFocus(int focus) {
-        if (focus != this.focus) {
-            this.focus = focus;
-            this.publishStats(this.upgrades);
-        }
-    }
-
-    /** What {@code upgrades} add, with the own node of every tier its XP has opened. */
-    private StatModifiers<TowerStat> lastingModifiers(UpgradeState upgrades) {
-        return this.upgradeTree().heldModifiers(this.experience.xp(), upgrades);
-    }
-
-    /** The tiers its XP has opened now, whose bonuses it holds. */
-    private int tiersEarned() {
-        return this.upgradeTree().tiersEarned(this.experience.xp(), this.upgrades);
-    }
-
-    /** Every tower recomputes: what this one gives its neighbours may follow its own stats. */
-    private void recalculateEveryTower() {
-        for (Tower t : this.context.towers().all()) {
-            t.recalculateStats();
-        }
+        this.published.republish();
     }
 
     /**
@@ -441,7 +292,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
      * @return whether the hit landed as a critical hit
      */
     protected boolean dealDamage(EnemyMob enemy, Damage damage) {
-        return this.dealDamage(enemy, damage, this.stats.attack());
+        return this.dealDamage(enemy, damage, this.published.stats().attack());
     }
 
     /** {@link #dealDamage(EnemyMob, Damage)} with a one-off attack profile, for a special shot. */
@@ -474,7 +325,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
             this.context.towers().reportHit(this, enemy, result);
             if (enemy.isDead()) {
                 this.killCount++;
-                float bountyBonus = this.stats.bountyBonus();
+                float bountyBonus = this.published.stats().bountyBonus();
                 if (bountyBonus != 0f) {
                     this.context.economy().apply(EconomyDelta.credits(
                             Math.round(enemy.getBounty() * bountyBonus)));
@@ -487,7 +338,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
 
     /** Whether blinding fields over the tower make this hit miss; the random source is only drawn from when they do. */
     private boolean isBlinded() {
-        float chance = this.stats.missChance();
+        float chance = this.published.stats().missChance();
         return chance > 0f && this.context.random().nextDouble() < chance;
     }
 
@@ -514,7 +365,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
      * @return {@code false} always; periodic damage is never critical
      */
     protected boolean dealPeriodicDamage(EnemyMob enemy, Damage damage) {
-        return this.dealDamage(enemy, damage, this.stats.attack().asPeriodic());
+        return this.dealDamage(enemy, damage, this.published.stats().attack().asPeriodic());
     }
 
     /**
@@ -522,7 +373,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
      * against {@code target} if the hit was critical, otherwise {@code 1}.
      */
     protected float potencyOfHit(EnemyMob target, boolean critical) {
-        return critical ? target.critFactorFor(this.stats.attack()) : 1f;
+        return critical ? target.critFactorFor(this.published.stats().attack()) : 1f;
     }
 
     /**
@@ -530,7 +381,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
      * periodic damage, so it never crits and never spends a mark.
      */
     protected void applyEffect(EnemyMob target, Function<DamageSink, Effect> effect) {
-        this.applyEffect(target, effect, this.stats.attack().asPeriodic());
+        this.applyEffect(target, effect, this.published.stats().attack().asPeriodic());
     }
 
     /** As {@link #applyEffect(EnemyMob, Function)}, with the effect's damage dealt as {@code attack}. */
@@ -569,7 +420,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
      * stack. A timed status, and a shot status that says so, lasts longer with the buff duration.
      */
     protected final void grantStatus(TowerStatus status) {
-        this.statuses.grant(status, this.currentTick, this.stats.timedBuffLength());
+        this.statuses.grant(status, this.currentTick, this.published.stats().timedBuffLength());
         this.refreshStatusLayer();
     }
 
@@ -584,7 +435,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
         if (!procs.isEmpty()) {
             ProcRunner.onShot(procs, this.shotsBegun, this.procActions);
         }
-        TowerStats shot = this.stats;
+        TowerStats shot = this.published.stats();
         if (this.statuses.spendShot()) {
             this.refreshStatusLayer();
         }
@@ -592,9 +443,8 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     }
 
     private void refreshStatusLayer() {
-        this.statusLayer = new StatusLayer(this.statuses.modifiers(), this.statuses.capabilities(),
-                this.statuses.held());
-        this.publishStats(this.upgrades);
+        this.published.hold(new StatusLayer(this.statuses.modifiers(), this.statuses.capabilities(),
+                this.statuses.held()));
     }
 
     /** Whether it holds a status of {@code term} now. */
@@ -651,11 +501,6 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
         return this.shotsBegun;
     }
 
-    /** Hit bonuses the tower has without any node; none by default. */
-    protected List<HitBonus> baseHitBonuses() {
-        return List.of();
-    }
-
     /** Procs the tower has without any node; none by default. */
     protected List<Proc> baseProcs() {
         return List.of();
@@ -699,22 +544,16 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     }
 
     private void arm() {
-        UpgradeState upgrades = this.upgrades;
+        UpgradeState upgrades = this.published.upgrades();
         int tiers = this.upgradeTree().tiersEarned(this.experience.xp(), upgrades);
         if (upgrades == this.armedFrom && tiers == this.armedTiers) {
             return;
         }
         // A standing bonus is in the stats already.
-        this.armedBonuses = concatenated(this.baseHitBonuses(), upgrades.hitBonuses()).stream()
-                .filter(bonus -> !bonus.standing()).toList();
-        this.armedProcs = concatenated(this.baseProcs(), procsOf(this.heldNodes()));
+        this.armedBonuses = upgrades.hitBonuses().stream().filter(bonus -> !bonus.standing()).toList();
+        this.armedProcs = concatenated(this.baseProcs(), procsOf(this.upgrades.heldNodes()));
         this.armedFrom = upgrades;
         this.armedTiers = tiers;
-    }
-
-    /** Every node whose effects it holds: its earned tiers' own nodes, then what it owns, in purchase order. */
-    private List<UpgradeNode> heldNodes() {
-        return this.upgradeTree().heldNodes(this.experience.xp(), this.upgrades());
     }
 
     private static List<Proc> procsOf(List<UpgradeNode> nodes) {
@@ -757,9 +596,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
 
     /**
      * Start of this tower's turn: ends the timed statuses that have run out, and re-reads the disruption at
-     * its centre. Stats are republished only when one of them changed; compared against the
-     * published stats rather than the last sample, so a republish from the EDT racing this one is
-     * corrected on the next tick.
+     * its centre. Stats are republished only when one of them changed.
      */
     @Override
     public boolean beginTick(int gameTime) {
@@ -771,22 +608,14 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
             this.refreshStatusLayer();
             republished = true;
         }
-        List<UpgradeNode> removed = this.removedSinceTick.getAndSet(List.of());
-        if (!removed.isEmpty()) {
-            if (this.statuses.revoke(grantedBy(removed))) {
-                this.refreshStatusLayer();
-                republished = true;
-            }
-            this.forgetRemovedUpgrades(removed);
+        List<UpgradeNode> removed = this.upgrades.takeRemoved();
+        if (!removed.isEmpty() && this.statuses.revoke(grantedBy(removed))) {
+            this.refreshStatusLayer();
+            republished = true;
         }
         DisruptionPenalty sampled = this.context.disruptions().penaltyAt(this.centerX, this.centerY)
                 .plus(this.context.zones().disruptionAt(this.centerX, this.centerY));
-        this.disruption = sampled;
-        if (!sampled.equals(this.stats.disruption())) {
-            this.publishStats(this.upgrades);
-            republished = true;
-        }
-        return republished;
+        return this.published.jam(sampled) || republished;
     }
 
     /**
@@ -794,7 +623,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
      * loop and a paid unlock on the EDT; watching the count catches either.
      */
     private void grantEarnedTiers() {
-        UpgradeState owned = this.upgrades;
+        UpgradeState owned = this.published.upgrades();
         int xp = this.experience.xp();
         int earned = this.upgradeTree().tiersEarned(xp, owned);
         if (earned != this.grantedTiers) {
@@ -835,7 +664,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     }
 
     public boolean isDisrupted() {
-        return !this.stats.disruption().isNone();
+        return !this.published.stats().disruption().isNone();
     }
 
     public long getDamageDealt() {
@@ -856,17 +685,17 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
         float exact = bounty * (1f + bonus) + this.xpRemainder;
         int whole = (int) Math.floor(exact + 1e-4f);
         this.xpRemainder = Math.max(0f, exact - whole);
-        int earnedBefore = this.tiersEarned();
+        int earnedBefore = this.upgrades.tiersEarned();
         this.experience.earn(whole);
-        if (this.tiersEarned() != earnedBefore) {
+        if (this.upgrades.tiersEarned() != earnedBefore) {
             this.grantEarnedTiers();
-            this.recalculateEveryTower();
+            this.context.towers().recalculateAllStats();
         }
     }
 
     public boolean reached(EnemyWalk walk) {
         return walk.entryOrdinal() > this.entriesBeforeBuilt
-                && walk.walkedWithin(this.centerX, this.centerY, this.stats.reachReal());
+                && walk.walkedWithin(this.centerX, this.centerY, this.published.stats().reachReal());
     }
 
     public int getKillCount() {
@@ -877,21 +706,20 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     public TowerRecord record() {
         TowerTally tally = TowerTally.of(this.experience.xp(), this.damageDealt,
                 this.killCount).withXpCarried(this.xpRemainder);
-        return new TowerRecord(tally, this.price, this.use());
+        return new TowerRecord(tally, this.purchases.paid(), this.use());
     }
 
     @Override
     public void restore(TowerRecord record) {
         TowerTally tally = record.tally();
-        this.purchases.set(PurchaseStamps.of(record.use(), this.upgrades().owned(), this.context.waves().started()));
+        this.purchases.restore(record.paid(), record.use(), this.upgrades().owned());
         this.experience.restore(tally.xp());
         this.damageDealt = tally.damageDealt();
         this.killCount = tally.kills();
         this.xpRemainder = tally.xpCarried();
-        this.price = record.paid();
         this.restored = true;
         this.grantEarnedTiers();
-        this.recalculateEveryTower();
+        this.context.towers().recalculateAllStats();
     }
 
     /** No upgrades by default. */
@@ -900,13 +728,12 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     }
 
     public UpgradeState upgrades() {
-        return this.upgrades;
+        return this.published.upgrades();
     }
 
-    /** What is offered reads only the owned nodes (a gate is what reads the board), so it is kept until they change. */
     @Override
     public List<UpgradeNode> offeredUpgrades(GameWorld context) {
-        return this.offered.get(this.upgrades(), this.offering);
+        return this.upgrades.offered();
     }
 
     /**
@@ -924,144 +751,36 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
 
     @Override
     public NodeWords wordsOf(UpgradeNode node) {
-        List<TermText> sentences = new ArrayList<>(node.effects().sentences());
-        sentences.addAll(this.mechanicCatalogue().describe(node, this.stats()));
-        return NodeWords.of(node.displayName(), this.previewed(node.effects().statRows(), node), sentences);
-    }
-
-    /**
-     * Each of the tower's own bonuses with the row it moves, as its lasting stats have it now and would with
-     * {@code node}, in place of the pick it switches from: the first row whose source is the bonus's stat. A node already owned moves nothing, so its
-     * bonuses carry no preview, except on a stat read as a multiple, whose bonus always says the total it comes to.
-     */
-    private List<UpgradeBonus> previewed(List<UpgradeBonus> bonuses, UpgradeNode node) {
-        Function<TowerStat, List<StatPart>> noParts = stat -> List.of();
-        TowerStats now = this.lasting(List.of());
-        TowerStats with = this.upgradeTree().switchFor(node, this, this.context)
-                .map(change -> this.lastingAt(change.kept())).orElseGet(() -> this.lasting(List.of(node)));
-        List<TowerStatLine> before = this.sheetRows.at(now, noParts);
-        List<TowerStatLine> after = this.sheetRows.at(with, noParts);
-        return bonuses.stream().map(bonus -> {
-            if (bonus.given()) {
-                return bonus;
-            }
-            if (bonus.stat().unit() == StatUnit.MULTIPLE) {
-                // Its row may not show yet: a crit multiple waits on a crit chance.
-                return bonus.withPreview(new StatPreview(bonus.stat(), now.value(bonus.stat()),
-                        with.value(bonus.stat())));
-            }
-            Optional<TowerStatLine> was = before.stream().filter(row -> row.source() == bonus.stat()).findFirst();
-            Optional<TowerStatLine> will = after.stream().filter(row -> row.source() == bonus.stat()).findFirst();
-            return was.isPresent() && will.isPresent() && was.get().stat() == will.get().stat()
-                    && was.get().current() != will.get().current()
-                    ? bonus.withPreview(new StatPreview(was.get().stat(), was.get().current(), will.get().current()))
-                    : bonus;
-        }).toList();
+        return this.nodeWords.of(node);
     }
 
     public boolean buyUpgrade(UpgradeNode node) {
-        if (!this.upgradeTree().offers(node, this, this.context)) {
-            return false;
-        }
-        if (!this.context.economy().doPay(node.price())) {
-            return false;
-        }
-        this.own(List.of(node));
-        return true;
+        return this.upgrades.buy(node);
     }
 
     @Override
     public boolean buyPath(UpgradeNode target) {
-        UpgradePath path = this.upgradeTree().planPath(target, this, this.context);
-        if (!path.isOpen() || !this.context.economy().doPay(path.total())) {
-            return false;
-        }
-        this.own(path.steps());
-        return true;
+        return this.upgrades.buyPath(target);
     }
-
-    /** Adds {@code bought}, paid for, in order. */
-    private void own(List<UpgradeNode> bought) {
-        UpgradeState nextState = this.upgrades;
-        for (UpgradeNode node : bought) {
-            // A tier's unlock brings its mechanics once the tier is earned, with the free tiers' own.
-            if (!this.upgradeTree().isUnlock(node)) {
-                this.ownedMechanics().add(node);
-            }
-            nextState = nextState.with(node);
-            OptionalLong inBreak = this.currentBreak();
-            this.purchases.updateAndGet(now -> now.withBought(node, inBreak));
-        }
-        this.publishStats(nextState);
-        this.upgrades = nextState;
-        // This tower's contribution to its neighbours may have changed, so every tower recomputes.
-        for (Tower t : this.context.towers().all()) {
-            t.recalculateStats();
-        }
-    }
-
 
     @Override
     public Refund refundFor(UpgradeRemoval removal) {
-        return this.context.economy().refundOf(this.shareOf(this.upgrades().owned())
-                .minus(this.shareOf(removal.kept().owned())));
+        return this.upgrades.refundFor(removal);
     }
 
     @Override
     public boolean downgrade(UpgradeNode node) {
-        UpgradeRemoval removal = this.upgradeTree().removalFor(node, this, this.context);
-        if (removal.isEmpty() || !UpgradeTree.changesAllowed(this.context)) {
-            return false;
-        }
-        int refund = this.refundFor(removal).total();
-        this.ownedMechanics().remove(removal.removed());
-        this.publishStats(removal.kept());
-        this.upgrades = removal.kept();
-        this.removedSinceTick.accumulateAndGet(removal.removed(), AbstractTower::concatenated);
-        removal.removed().forEach(gone -> this.purchases.updateAndGet(now -> now.withRemoved(gone)));
-        for (Tower t : this.context.towers().all()) {
-            t.recalculateStats();
-        }
-        this.context.economy().apply(EconomyDelta.credits(refund));
-        return true;
+        return this.upgrades.downgrade(node);
     }
 
     @Override
     public Refund refundFor(UpgradeSwitch change) {
-        List<UpgradeNode> owned = this.upgrades().owned();
-        return this.context.economy().refundOf(this.shareOf(owned)
-                .minus(this.shareOf(owned.stream().filter(node -> !change.sold().contains(node)).toList())));
+        return this.upgrades.refundFor(change);
     }
 
     @Override
     public boolean switchTo(UpgradeNode member) {
-        Optional<UpgradeSwitch> change = this.upgradeTree().switchFor(member, this, this.context);
-        if (change.isEmpty() || !UpgradeTree.changesAllowed(this.context)) {
-            return false;
-        }
-        UpgradeSwitch switched = change.get();
-        int refund = this.refundFor(switched).total();
-        List<UpgradeNode> gone = concatenated(List.of(switched.from()), switched.sold());
-        this.ownedMechanics().remove(gone);
-        this.ownedMechanics().add(switched.to());
-        this.publishStats(switched.kept());
-        this.upgrades = switched.kept();
-        this.removedSinceTick.accumulateAndGet(gone, AbstractTower::concatenated);
-        switched.sold().forEach(sold -> this.purchases.updateAndGet(now -> now.withRemoved(sold)));
-        this.purchases.updateAndGet(now -> now.withSwitched(switched.from(), switched.to()));
-        for (Tower t : this.context.towers().all()) {
-            t.recalculateStats();
-        }
-        this.context.economy().apply(EconomyDelta.credits(refund));
-        return true;
-    }
-
-
-    /**
-     * Hook clearing what the tower holds for {@code removed} outside its mechanics (a store, a counter),
-     * on the game loop at the start of its first turn after the downgrade; a no-op by default.
-     */
-    protected void forgetRemovedUpgrades(List<UpgradeNode> removed) {
+        return this.upgrades.switchTo(member);
     }
 
     /** The statuses {@code nodes}' procs grant, which go with them. */
@@ -1123,36 +842,8 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
         return this.inspector.applies();
     }
 
-    /** What its focus adds to {@code stat} now, under the name of what it counts, once for every step of it. */
-    private Optional<StatPart> focusPart(TowerStat stat) {
-        int now = this.focus;
-        UpgradeState upgrades = this.upgrades();
-        StatModifier modifier = this.focusModifiers(upgrades, now).get(stat);
-        if (modifier.equals(StatModifier.none())) {
-            return Optional.empty();
-        }
-        return concatenated(this.baseHitBonuses(), upgrades.hitBonuses()).stream().filter(HitBonus::standing)
-                .flatMap(bonus -> bonus.scaling().focusCounter().stream()).findFirst()
-                .map(counter -> new StatPart(TermText.of(counter), now, stat, modifier));
-    }
-
-    /** The stats that last: its base, its upgrades with {@code extra} and what it receives; no jam, no status. */
-    protected final TowerStats lasting(List<UpgradeNode> extra) {
-        UpgradeState upgrades = this.upgrades();
-        for (UpgradeNode node : extra) {
-            upgrades = upgrades.owned().contains(node) ? upgrades : upgrades.with(node);
-        }
-        return this.lastingAt(upgrades);
-    }
-
-    /** The stats that last with {@code upgrades} owned: its base, those upgrades and what it receives. */
-    private TowerStats lastingAt(UpgradeState upgrades) {
-        return TowerStats.of(this.baseStats, this.lastingModifiers(upgrades), this.stats.received(),
-                DisruptionPenalty.none(), this.cellPixels(), upgrades.capabilities());
-    }
-
     public TowerInspection inspect() {
-        return this.inspector.inspect(this.displayName(), this.price, this.killCount, this.damageDealt,
+        return this.inspector.inspect(this.displayName(), this.purchases.paid(), this.killCount, this.damageDealt,
                 this.waveDamage);
     }
 
@@ -1160,62 +851,6 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     @Override
     public StatModifiers<TowerStat> buffFor(Tower other) {
         return StatModifiers.none();
-    }
-
-    /** What the statuses held now add to the tower's own layer, and which they are, as one published value. */
-    private record StatusLayer(StatModifiers<TowerStat> modifiers, Set<TowerCapability> capabilities,
-                               List<TowerStatus> held) {
-
-        private static final StatusLayer NONE = new StatusLayer(StatModifiers.none(), Set.of(), List.of());
-    }
-
-    /** What the sheet reads of this tower: what it publishes, never its tick-thread state. */
-    private final class Inspected implements InspectedStats, InspectedUpgrades {
-
-        @Override
-        public TowerStats stats() {
-            return AbstractTower.this.stats();
-        }
-
-        @Override
-        public List<TowerStatus> heldStatuses() {
-            return AbstractTower.this.statusLayer.held();
-        }
-
-        @Override
-        public Optional<StatPart> focusPart(TowerStat stat) {
-            return AbstractTower.this.focusPart(stat);
-        }
-
-        @Override
-        public StatModifiers<TowerStat> givenBy(Tower other) {
-            return other.buffFor(AbstractTower.this);
-        }
-
-        @Override
-        public UpgradeState upgrades() {
-            return AbstractTower.this.upgrades();
-        }
-
-        @Override
-        public UpgradeTree upgradeTree() {
-            return AbstractTower.this.upgradeTree();
-        }
-
-        @Override
-        public List<UpgradeNode> heldNodes() {
-            return AbstractTower.this.heldNodes();
-        }
-
-        @Override
-        public OwnedMechanics<? extends Mechanic> mechanics() {
-            return AbstractTower.this.ownedMechanics();
-        }
-
-        @Override
-        public NodeWords wordsOf(UpgradeNode node) {
-            return AbstractTower.this.wordsOf(node);
-        }
     }
 
     /** What a proc may make this tower do. */

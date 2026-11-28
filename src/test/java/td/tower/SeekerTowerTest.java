@@ -186,7 +186,7 @@ class SeekerTowerTest {
 
         this.landOne(tower);
 
-        assertThat(target.onlyHitAmount()).isEqualTo(tower.damageCurrent());
+        assertThat(target.onlyHitAmount()).isEqualTo(tower.published().stats().damage());
         assertThat(target.hits().getFirst().type()).isEqualTo(DamageType.MAGIC);
         assertThat(target.hasEffect(EffectKind.FREEZE)).isTrue();
     }
@@ -209,11 +209,11 @@ class SeekerTowerTest {
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
         this.enemies(target);
         tower.grantStatus(TowerStatus.nextShots(TowerTerm.HASTE, 1, TowerModifiers.damageTimes(3f)));
-        int charged = tower.damageCurrent();
+        int charged = tower.published().stats().damage();
 
         this.landOne(tower);
 
-        assertThat(tower.damageCurrent()).isLessThan(charged);
+        assertThat(tower.published().stats().damage()).isLessThan(charged);
         assertThat(target.onlyHitAmount()).isEqualTo(charged);
     }
 
@@ -252,7 +252,7 @@ class SeekerTowerTest {
     private boolean huntsHalfACellPastTheBareHunt(float wider) {
         this.context = WorldFixtures.newWorldOnBoard(SCALE, 20, 20);
         SeekerTower tower = this.towerWith();
-        double off = (tower.stats().value(TowerStat.HUNT_RADIUS) + 0.5) * SCALE;
+        double off = (tower.published().stats().value(TowerStat.HUNT_RADIUS) + 0.5) * SCALE;
         TowerFixtures.buffed(tower, this.context, TowerModifiers.huntRadius(wider));
         FakeEnemyMob first = this.enemyAt(tower, OUT, 0).withDistanceToExit(10);
         FakeEnemyMob beyond = this.enemyAt(tower, -off, 0).withDistanceToExit(500);
@@ -314,7 +314,7 @@ class SeekerTowerTest {
     @Test
     void aVolleySendsAsManyMissilesAsTheNestHoldsAtOnceEachAtADifferentEnemySoonestOutFirst() {
         SeekerTower tower = this.towerWith("Volley");
-        int size = Math.round(tower.stats().value(TowerStat.NEST_CAPACITY));
+        int size = Math.round(tower.published().stats().value(TowerStat.NEST_CAPACITY));
         this.landFreezes(tower, ReleaseMechanic.EVERY);
         FakeEnemyMob[] crowd = new FakeEnemyMob[size + 1];
         for (int i = 0; i < crowd.length; i++) {
@@ -337,7 +337,7 @@ class SeekerTowerTest {
     @Test
     void aVolleyWithFewerEnemiesThanMissilesGoesRoundThemAgainSoALoneOneTakesEveryMissile() {
         SeekerTower tower = this.towerWith("Volley");
-        int size = Math.round(tower.stats().value(TowerStat.NEST_CAPACITY));
+        int size = Math.round(tower.published().stats().value(TowerStat.NEST_CAPACITY));
         this.landFreezes(tower, ReleaseMechanic.EVERY);
         FakeEnemyMob lone = this.enemyAt(tower, OUT, 0);
         this.enemies(lone);
@@ -351,7 +351,7 @@ class SeekerTowerTest {
     @Test
     void aHatchingHatchesAsManyMissilesAsTheNestHoldsOnTopOfTheNestWhichKeepsLoading() {
         SeekerTower tower = this.towerWith("Hatching");
-        int size = Math.round(tower.stats().value(TowerStat.NEST_CAPACITY));
+        int size = Math.round(tower.published().stats().value(TowerStat.NEST_CAPACITY));
         this.landFreezes(tower, ReleaseMechanic.EVERY);
         this.enemies();
 
@@ -412,7 +412,7 @@ class SeekerTowerTest {
         this.landOne(tower);
 
         assertThat(immune.onlyHitAmount()).isEqualTo(
-                Math.round(tower.damageCurrent() + tower.stats().value(TowerStat.SECOND_MISSILE_DAMAGE)));
+                Math.round(tower.published().stats().damage() + tower.published().stats().value(TowerStat.SECOND_MISSILE_DAMAGE)));
         assertThat(immune.activeEffects()).anySatisfy(effect -> assertThat(effect.ice()).isEqualTo(IceKind.RUBY));
     }
 
@@ -427,7 +427,7 @@ class SeekerTowerTest {
         this.landOne(tower);
 
         assertThat(shielded.onlyHitAmount()).isEqualTo(
-                Math.round(tower.damageCurrent() + tower.stats().value(TowerStat.SECOND_MISSILE_DAMAGE)));
+                Math.round(tower.published().stats().damage() + tower.published().stats().value(TowerStat.SECOND_MISSILE_DAMAGE)));
         assertThat(shielded.hasEffect(EffectKind.FREEZE)).isTrue();
     }
 

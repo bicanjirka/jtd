@@ -67,20 +67,20 @@ class AuraTowerTest {
         lit.beginTick(1);
         dark.beginTick(1);
 
-        assertThat(dark.attackRate()).isLessThan(1.0);
-        assertThat(lit.attackRate()).isGreaterThan(dark.attackRate());
+        assertThat(dark.published().stats().attackRate()).isLessThan(1.0);
+        assertThat(lit.published().stats().attackRate()).isGreaterThan(dark.published().stats().attackRate());
     }
 
     @Test
     void twoLightsOverATowerStack() {
         AuraTower first = this.beaconWith();
         SniperTower lit = this.place(TowerFixtures.sniper(this.context, 0, 0));
-        float underOne = lit.stats().value(TowerStat.DISRUPTION_TAKEN);
+        float underOne = lit.published().stats().value(TowerStat.DISRUPTION_TAKEN);
 
         this.beaconAt(0, 0);
 
         assertThat(underOne).isEqualTo(first.light().get(TowerStat.DISRUPTION_TAKEN).multiply());
-        assertThat(lit.stats().value(TowerStat.DISRUPTION_TAKEN)).isCloseTo(underOne * underOne, within(1e-6f));
+        assertThat(lit.published().stats().value(TowerStat.DISRUPTION_TAKEN)).isCloseTo(underOne * underOne, within(1e-6f));
     }
 
     @Test
@@ -111,7 +111,7 @@ class AuraTowerTest {
 
         this.context.towers().sell(beacon);
 
-        assertThat(lit.stats().value(TowerStat.DISRUPTION_TAKEN)).isEqualTo(1f);
+        assertThat(lit.published().stats().value(TowerStat.DISRUPTION_TAKEN)).isEqualTo(1f);
     }
 
     @Test
@@ -125,7 +125,7 @@ class AuraTowerTest {
 
         assertThat(inside.appliedEffects()).filteredOn(effect -> effect.kind() == EffectKind.REVEALED)
                 .extracting(Effect::authoredDurationTicks)
-                .containsExactly(Math.round(beacon.stats().value(TowerStat.REVEAL_TIME)));
+                .containsExactly(Math.round(beacon.published().stats().value(TowerStat.REVEAL_TIME)));
         assertThat(beyond.appliedEffects()).isEmpty();
         assertThat(beacon.reveals()).extracting(RevealedEnemy::enemy).containsExactly(inside);
     }
@@ -343,7 +343,7 @@ class AuraTowerTest {
         beacon.doTick(1);
 
         assertThat(beacon.litTowers()).containsExactly(near);
-        assertThat(near.stats().value(TowerStat.DISRUPTION_TAKEN)).isEqualTo(1f);
+        assertThat(near.published().stats().value(TowerStat.DISRUPTION_TAKEN)).isEqualTo(1f);
         assertThat(inside.appliedEffects()).isEmpty();
     }
 
@@ -351,13 +351,13 @@ class AuraTowerTest {
     void theBeaconLightsItselfOnlyOnceItsOwnTierIIOpens() {
         AuraTower beacon = this.beaconWith();
         int tierII = beacon.upgradeTree().tiers().get(2).xp();
-        float before = beacon.stats().value(TowerStat.DISRUPTION_TAKEN);
+        float before = beacon.published().stats().value(TowerStat.DISRUPTION_TAKEN);
 
         beacon.earnXp(tierII);
 
         assertThat(before).isEqualTo(1f);
         assertThat(beacon.litTowers()).containsExactly(beacon);
-        assertThat(beacon.stats().value(TowerStat.DISRUPTION_TAKEN)).isLessThan(before);
+        assertThat(beacon.published().stats().value(TowerStat.DISRUPTION_TAKEN)).isLessThan(before);
     }
 
     @Test

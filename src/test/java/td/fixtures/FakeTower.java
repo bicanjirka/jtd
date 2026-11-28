@@ -167,12 +167,12 @@ public final class FakeTower extends AbstractTower {
 
     /** Its focus now stands at {@code steps}, as its attacks would have built it. */
     public void focusOn(int steps) {
-        this.holdFocus(steps);
+        this.published().holdFocus(steps);
     }
 
     /** What its hit bonuses add to a plain hit on {@code target} fired under {@code focus}. */
     public HitAdjustment hitOn(EnemyMob target, int focus) {
-        return this.hitAdjustment(target, HitKind.DIRECT, 1f, this.stats(), focus, false);
+        return this.hitAdjustment(target, HitKind.DIRECT, 1f, this.published().stats(), focus, false);
     }
 
     /** Tells its procs it landed a plain hit on {@code target}, as an attack would. */

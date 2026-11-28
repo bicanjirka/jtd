@@ -78,7 +78,7 @@ class SniperTowerTest {
         landFirstShot(tower);
 
         assertThat(tower.lastShot()).hasValueSatisfying(shot -> assertThat(shot.critical()).isTrue());
-        assertThat(target.attackers().getFirst().critChance()).isEqualTo(tower.critChance());
+        assertThat(target.attackers().getFirst().critChance()).isEqualTo(tower.published().stats().critChance());
     }
 
     @Test
@@ -119,11 +119,11 @@ class SniperTowerTest {
         FakeEnemyMob target = this.onlyTarget();
         float times = 3f;
         tower.grantStatus(TowerStatus.nextShots(TowerTerm.HASTE, 1, TowerModifiers.damageTimes(times)));
-        int charged = tower.damageCurrent();
+        int charged = tower.published().stats().damage();
 
         landFirstShot(tower);
 
-        assertThat(tower.damageCurrent()).isLessThan(charged);
+        assertThat(tower.published().stats().damage()).isLessThan(charged);
         assertThat(target.onlyHitAmount()).isEqualTo(charged);
     }
 
@@ -174,7 +174,7 @@ class SniperTowerTest {
 
         this.fireShots(tower, target, 8);
 
-        int cap = Math.round(tower.stats().value(TowerStat.AIM_STACKS));
+        int cap = Math.round(tower.published().stats().value(TowerStat.AIM_STACKS));
         assertThat(cap).isGreaterThan(1);
         assertThat(tower.steadyAimStacks()).isEqualTo(cap);
     }
@@ -242,7 +242,7 @@ class SniperTowerTest {
 
         this.fireShots(tower, target, 1);
 
-        assertThat(tower.steadyAimStacks()).isEqualTo(Math.round(tower.stats().value(TowerStat.AIM_STACKS_PER_SHOT)));
+        assertThat(tower.steadyAimStacks()).isEqualTo(Math.round(tower.published().stats().value(TowerStat.AIM_STACKS_PER_SHOT)));
     }
 
     @Test
@@ -251,7 +251,7 @@ class SniperTowerTest {
         float edge = tower.getRangeReal() * 0.85f;
         FakeEnemyMob aimed = FakeEnemyMob.at(tower.getX() + edge, tower.getY()).withProgression(900);
         aimed.landEveryHitCritical();
-        float cell = tower.getRangeReal() / tower.stats().range();
+        float cell = tower.getRangeReal() / tower.published().stats().range();
         FakeEnemyMob other = FakeEnemyMob.at(aimed.getX() - Math.round(2 * cell), aimed.getY());
         FakeEnemyMob outOfRange = FakeEnemyMob.at(aimed.getX() + Math.round(5 * cell), aimed.getY());
         this.world.enemies().setEnemies(new EnemyMob[]{aimed, other, outOfRange});
@@ -278,7 +278,7 @@ class SniperTowerTest {
         float edge = tower.getRangeReal() * 0.85f;
         FakeEnemyMob aimed = FakeEnemyMob.at(tower.getX() + edge, tower.getY()).withProgression(900);
         aimed.landEveryHitCritical();
-        float cell = tower.getRangeReal() / tower.stats().range();
+        float cell = tower.getRangeReal() / tower.published().stats().range();
         FakeEnemyMob nearest = FakeEnemyMob.at(aimed.getX() - 10, aimed.getY());
         FakeEnemyMob far = FakeEnemyMob.at(aimed.getX() - Math.round(2 * cell), aimed.getY());
         lastPick.enemies().setEnemies(new EnemyMob[]{aimed, nearest, far});

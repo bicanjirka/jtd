@@ -243,6 +243,7 @@ public final class MortarTower extends AbstractTower {
         }
     };
 
+    private final TowerStatPublisher published = this.published();
     private final TurretAim turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, this.restHeading());
     private final OwnedMechanics<MortarMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
     private final ZoneOwner zoneOwner = new ZoneOwner() {
@@ -298,7 +299,7 @@ public final class MortarTower extends AbstractTower {
         for (MortarMechanic mechanic : owned) {
             spec = mechanic.refineSpec(spec);
         }
-        return spec.withReach(spec.reach().withDeadZone(this.stats().value(TowerStat.MINIMUM_RANGE) * view.cellSize()));
+        return spec.withReach(spec.reach().withDeadZone(this.published.stats().value(TowerStat.MINIMUM_RANGE) * view.cellSize()));
     }
 
     private Optional<EnemyMob> findTarget(MortarSpec spec) {
@@ -322,7 +323,7 @@ public final class MortarTower extends AbstractTower {
                 this.fight.clock.spend(this.fight.reloadPeriods);
             });
         }
-        this.fight.clock.advance(this.attackRate());
+        this.fight.clock.advance(this.published.stats().attackRate());
         this.turnTurret(this.turretAim, this.fight.target);
     }
 
@@ -346,7 +347,7 @@ public final class MortarTower extends AbstractTower {
         List<HeldShell> front = held.subList(0, Math.min(volley.shells(), held.size()));
         this.magazine = this.magazine.fired(front.size(), spec.magazine(), this.context.random());
         this.fight.reloadPeriods = volley.reloadFactor()
-                * loadTime(front.getLast().kind(), this.magazine.front(volley.shells()), this.stats());
+                * loadTime(front.getLast().kind(), this.magazine.front(volley.shells()), this.published.stats());
         List<HeldShell> loaded = volley.sequence(front).stream().map(shell -> asFired(shell.shell(), spec)).toList();
         List<Optional<Vec2>> laid = this.laidAlongThePath(target, volley, loaded.size());
         HeldShell first = loaded.getFirst();
@@ -467,7 +468,7 @@ public final class MortarTower extends AbstractTower {
         if (!spec.leadsTarget()) {
             return aim;
         }
-        float speed = this.pixelsPerTick(this.stats().value(TowerStat.PROJECTILE_SPEED)) * kind.speedFactor();
+        float speed = this.pixelsPerTick(this.published.stats().value(TowerStat.PROJECTILE_SPEED)) * kind.speedFactor();
         for (int i = 0; i < PREDICTION_PASSES; i++) {
             int flightTicks = (int) Math.ceil(Math.hypot(aim.x() - this.centerX, aim.y() - this.centerY) / speed);
             aim = target.positionAfter(flightTicks);
@@ -702,7 +703,7 @@ public final class MortarTower extends AbstractTower {
     /** What each kind it can load does as it would fire it now; worked out again only as its stats or nodes change. */
     public List<ShellProfile> shellProfiles() {
         List<MortarMechanic> owned = this.mechanics.all();
-        TowerStats stats = this.stats();
+        TowerStats stats = this.published.stats();
         return this.profiles.filter(last -> last.stats() == stats && last.owned().equals(owned)).orElseGet(() -> {
             MortarSpec spec = this.spec(owned);
             ShellProfiles fresh = new ShellProfiles(stats, owned,
@@ -796,7 +797,7 @@ public final class MortarTower extends AbstractTower {
 
     /** How many ticks the reload under way takes at its rate now: the cooldown fraction falls by one over that many. */
     public double reloadTicks() {
-        return this.fight.clock.period() * this.fight.reloadPeriods / Math.max(MINIMUM_RATE, this.attackRate());
+        return this.fight.clock.period() * this.fight.reloadPeriods / Math.max(MINIMUM_RATE, this.published.stats().attackRate());
     }
 
     public TurretAim getTurretAim() {

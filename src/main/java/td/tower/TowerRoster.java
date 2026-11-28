@@ -95,7 +95,7 @@ public class TowerRoster {
      * receive. Quadratic in tower count, which is fine for a user action over tens of towers;
      * measure before adding an index.
      */
-    private void recalculateAllStats() {
+    void recalculateAllStats() {
         for (Tower t : this.towers) {
             t.recalculateStats();
         }

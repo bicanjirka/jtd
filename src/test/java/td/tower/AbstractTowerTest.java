@@ -127,7 +127,7 @@ class AbstractTowerTest {
         SniperTower tower = TowerFixtures.sniper(this.context, 0, 0);
         this.context.towers().add(tower);
 
-        assertThat(tower.damageCurrent()).isEqualTo((int) (tower.baseStats().damage() * 1.2f));
+        assertThat(tower.published().stats().damage()).isEqualTo((int) (tower.baseStats().damage() * 1.2f));
     }
 
     @Test
@@ -142,7 +142,7 @@ class AbstractTowerTest {
         UpgradePaths.buy(buffed, this.context, "High Perch");
         UpgradePaths.buy(alone, elsewhere, "High Perch");
 
-        assertThat(buffed.stats().range()).isCloseTo(alone.stats().range() * 1.2f, within(1e-5f));
+        assertThat(buffed.published().stats().range()).isCloseTo(alone.published().stats().range() * 1.2f, within(1e-5f));
     }
 
     @Test
@@ -153,7 +153,7 @@ class AbstractTowerTest {
         TowerFixtures.buffed(tower, this.context, TowerModifiers.damagePercent(0.1f));
         TowerFixtures.buffed(tower, this.context, TowerModifiers.damagePercent(0.3f));
 
-        assertThat(tower.damageCurrent()).isEqualTo((int) (tower.baseStats().damage() * (1f + 0.1f + 0.3f)));
+        assertThat(tower.published().stats().damage()).isEqualTo((int) (tower.baseStats().damage() * (1f + 0.1f + 0.3f)));
     }
 
     @Test
@@ -167,7 +167,7 @@ class AbstractTowerTest {
 
         this.context.towers().sell(emitter);
 
-        assertThat(tower.damageCurrent()).isEqualTo(tower.baseStats().damage());
+        assertThat(tower.published().stats().damage()).isEqualTo(tower.baseStats().damage());
     }
 
     @Test
@@ -294,13 +294,13 @@ class AbstractTowerTest {
         UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 40)
                 .withModifiers(TowerModifiers.damagePercent(0.5f).plus(TowerModifiers.rangePercent(0.25f)));
         FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(node));
-        int base = tower.damageCurrent();
+        int base = tower.published().stats().damage();
 
         boolean chosen = tower.buyUpgrade(node);
 
         assertThat(chosen).isTrue();
         assertThat(this.context.economy().getCredits()).isEqualTo(60);
-        assertThat(tower.damageCurrent()).isEqualTo((int) (base * 1.5f));
+        assertThat(tower.published().stats().damage()).isEqualTo((int) (base * 1.5f));
         assertThat(tower.upgrades().owned()).containsExactly(node);
     }
 
@@ -369,13 +369,13 @@ class AbstractTowerTest {
         UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 10)
                 .withModifiers(TowerModifiers.damagePercent(0.2f).plus(TowerModifiers.rangePercent(0.2f)));
         FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(node));
-        int base = tower.damageCurrent();
+        int base = tower.published().stats().damage();
         this.context.towers().add(tower);
         TowerFixtures.buffed(tower, this.context, TowerModifiers.damagePercent(0.3f));
 
         tower.buyUpgrade(node);
 
-        assertThat(tower.damageCurrent()).isEqualTo((int) (base * (1f + 0.2f + 0.3f)));
+        assertThat(tower.published().stats().damage()).isEqualTo((int) (base * (1f + 0.2f + 0.3f)));
     }
 
     @Test
@@ -387,7 +387,7 @@ class AbstractTowerTest {
 
         tower.buyUpgrade(node);
 
-        assertThat(tower.attackRate()).isEqualTo(1.5);
+        assertThat(tower.published().stats().attackRate()).isEqualTo(1.5);
     }
 
     @Test
@@ -599,15 +599,15 @@ class AbstractTowerTest {
                 UpgradeTier.gated(150, 0).withBonus(TowerModifiers.range(1f))));
         FakeTower tower = FakeTower.offering(this.context, 0, 0, tree);
         this.context.towers().add(tower);
-        float base = tower.stats().range();
+        float base = tower.published().stats().range();
         int sellBare = tower.getSellPrice();
         tower.earnXp(149);
-        float oneShort = tower.stats().range();
+        float oneShort = tower.published().stats().range();
 
         tower.earnXp(1);
 
         assertThat(oneShort).isEqualTo(base);
-        assertThat(tower.stats().range()).isEqualTo(base + 1f);
+        assertThat(tower.published().stats().range()).isEqualTo(base + 1f);
         assertThat(tower.getSellPrice()).isEqualTo(sellBare);
     }
 
@@ -619,13 +619,13 @@ class AbstractTowerTest {
                         .plus(HitAdjustment.range(0.5f))));
         FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(List.of(focused)));
         tower.buyUpgrade(focused);
-        TowerStats unfocused = tower.stats();
+        TowerStats unfocused = tower.published().stats();
 
         tower.focusOn(3);
-        TowerStats built = tower.stats();
+        TowerStats built = tower.published().stats();
         HitAdjustment onAHit = tower.hitOn(FakeEnemyMob.at(0, 0), 3);
         tower.focusOn(1);
-        TowerStats faded = tower.stats();
+        TowerStats faded = tower.published().stats();
 
         assertThat(built.critChance()).isCloseTo(unfocused.critChance() + 0.3f, within(1e-6f));
         assertThat(built.range()).isCloseTo(unfocused.range() + 1.5f, within(1e-6f));
@@ -740,11 +740,11 @@ class AbstractTowerTest {
         this.context.economy().startEconomy(100, 5);
         FakeTower tower = FakeTower.offering(this.context, 0, 0, tree);
         this.context.towers().add(tower);
-        float base = tower.stats().range();
+        float base = tower.published().stats().range();
 
         tower.buyUpgrade(tree.unlockOf(1).orElseThrow());
 
-        assertThat(tower.stats().range()).isEqualTo(base + 1f);
+        assertThat(tower.published().stats().range()).isEqualTo(base + 1f);
     }
 
     @Test
@@ -775,10 +775,10 @@ class AbstractTowerTest {
         TowerInspection inspection = tower.inspect();
         assertThat(inspection.stats().getFirst().stat()).isEqualTo(TowerStat.RANGE);
         assertThat(inspection.stats().getFirst().base()).isEqualTo(SniperTower.RANGE);
-        assertThat(inspection.stats().getFirst().current()).isEqualTo(tower.stats().range());
+        assertThat(inspection.stats().getFirst().current()).isEqualTo(tower.published().stats().range());
         assertThat(inspection.stats().getFirst().breakdown().added()).extracting(part -> part.source().mentions())
                 .containsExactly(List.of(TowerTerm.LIT));
-        assertThat(tower.stats().range()).isGreaterThan(SniperTower.RANGE);
+        assertThat(tower.published().stats().range()).isGreaterThan(SniperTower.RANGE);
         assertThat(inspection.auras()).isEqualTo(1);
     }
 
@@ -803,7 +803,7 @@ class AbstractTowerTest {
         assertThat(bonus.stat()).isEqualTo(TowerStat.RANGE);
         assertThat(bonus.preview()).hasValueSatisfying(preview -> {
             assertThat(preview.stat()).isEqualTo(TowerStat.RANGE);
-            assertThat(preview.before()).isEqualTo(tower.stats().range());
+            assertThat(preview.before()).isEqualTo(tower.published().stats().range());
             assertThat(preview.after()).isGreaterThan(preview.before());
         });
     }
@@ -823,8 +823,8 @@ class AbstractTowerTest {
         UpgradeBonus bonus = switching.wordsOf(far).stats().getFirst();
 
         assertThat(bonus.preview()).hasValueSatisfying(preview -> {
-            assertThat(preview.before()).isEqualTo(switching.stats().range());
-            assertThat(preview.after()).isEqualTo(farOnly.stats().range());
+            assertThat(preview.before()).isEqualTo(switching.published().stats().range());
+            assertThat(preview.after()).isEqualTo(farOnly.published().stats().range());
         });
     }
 
@@ -913,7 +913,7 @@ class AbstractTowerTest {
 
         assertThat(first.critChance()).isZero();
         assertThat(second.critChance()).isEqualTo(0.5f);
-        assertThat(tower.stats().critChance()).isZero();
+        assertThat(tower.published().stats().critChance()).isZero();
     }
 
     @Test
@@ -945,7 +945,7 @@ class AbstractTowerTest {
         FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.none());
 
         HitAdjustment adjustment = tower.hitAdjustment(FakeEnemyMob.at(0, 0),
-                HitKind.DIRECT, 0.5f, tower.stats());
+                HitKind.DIRECT, 0.5f, tower.published().stats());
 
         assertThat(adjustment).isSameAs(HitAdjustment.none());
     }

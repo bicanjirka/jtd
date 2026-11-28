@@ -193,6 +193,7 @@ public final class AuraTower extends AbstractTower {
         }
     };
 
+    private final TowerStatPublisher published = this.published();
     private final OwnedMechanics<AuraMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
     // Both threads ask for the spec; the fold is cached per mechanic list, which a purchase replaces whole.
     private final KeptAnswer<List<AuraMechanic>, LightSpec> folded = KeptAnswer.byIdentity();
@@ -274,7 +275,7 @@ public final class AuraTower extends AbstractTower {
         }
         int dx = this.centerX - other.getX();
         int dy = this.centerY - other.getY();
-        return (dx * dx + dy * dy) < this.rangeReal2();
+        return (dx * dx + dy * dy) < this.published.stats().rangeReal2();
     }
 
     @Override
@@ -285,7 +286,7 @@ public final class AuraTower extends AbstractTower {
     /** The towers in the light, in the order they were built, derived again only when the roster or the light changed. */
     public List<Tower> litTowers() {
         List<Tower> roster = this.context.towers().all();
-        float reach2 = this.rangeReal2();
+        float reach2 = this.published.stats().rangeReal2();
         boolean litsSelf = this.spec().litsSelf();
         LitTowers last = this.lit;
         if (last.roster() == roster && Float.compare(last.reach2(), reach2) == 0 && last.litsSelf() == litsSelf) {
@@ -419,11 +420,11 @@ public final class AuraTower extends AbstractTower {
         LightSpec spec = this.spec();
         List<Tower> lit = this.litTowers();
         if (spec.edge() == LightSpec.Edge.DAYLIGHT) {
-            this.context.daylight().add(this.centerX, this.centerY, this.rangeReal());
+            this.context.daylight().add(this.centerX, this.centerY, this.published.stats().rangeReal());
         }
-        List<EnemyMob> inside = InRangeTargetQuery.everyone(this.centerX, this.centerY, this.rangeReal())
+        List<EnemyMob> inside = InRangeTargetQuery.everyone(this.centerX, this.centerY, this.published.stats().rangeReal())
                 .matching(this.context.enemies());
-        int revealTicks = Math.round(this.stats().value(TowerStat.REVEAL_TIME));
+        int revealTicks = Math.round(this.published.stats().value(TowerStat.REVEAL_TIME));
         List<RevealedEnemy> revealed = new ArrayList<>();
         for (RevealedEnemy earlier : this.fight.reveals) {
             if (!MomentMemory.forgets(earlier.atTick(), gameTime) && !earlier.enemy().isDead()) {
@@ -543,7 +544,7 @@ public final class AuraTower extends AbstractTower {
 
     @Override
     public List<AppliedEffect> baseApplies() {
-        return BeaconSheet.applies(this.spec(), this.displayName(), this.stats(), this.light());
+        return BeaconSheet.applies(this.spec(), this.displayName(), this.published.stats(), this.light());
     }
 
     @Override

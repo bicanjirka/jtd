@@ -245,6 +245,7 @@ public final class SplashTower extends AbstractTower {
             entry(FEEDBACK.id(), FeedbackMechanic::new),
             entry(UpgradeTree.tierNodeId(2), SpellMarkMechanic::new));
 
+    private final TowerStatPublisher published = this.published();
     private final OwnedMechanics<SplashMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
     private final TargetSelector randomAim;
     private final Hexing hexing = new Hexing();
@@ -305,7 +306,7 @@ public final class SplashTower extends AbstractTower {
                 }
             }
         }
-        this.fight.clock.advance(this.attackRate());
+        this.fight.clock.advance(this.published.stats().attackRate());
     }
 
     @Override
@@ -451,7 +452,7 @@ public final class SplashTower extends AbstractTower {
 
     /** Static: this tower's stack discharges into the enemy alone, and a spark runs home with Sparks. */
     private void discharge(EnemyMob enemy) {
-        this.dealDamage(enemy, StaticMechanic.discharge(), this.stats().attack().withoutCrits());
+        this.dealDamage(enemy, StaticMechanic.discharge(), this.published.stats().attack().withoutCrits());
         this.sendHome(enemy, Passive.STATIC);
     }
 
@@ -460,7 +461,7 @@ public final class SplashTower extends AbstractTower {
         InRangeTargetQuery.around(dead, SoulbrandMechanic.BURST_CELLS * this.cellPixels())
                 .matching(this.context.enemies()).stream()
                 .filter(enemy -> !enemy.isDead())
-                .forEach(enemy -> this.dealDamage(enemy, SoulbrandMechanic.burst(), this.stats().attack().withoutCrits()));
+                .forEach(enemy -> this.dealDamage(enemy, SoulbrandMechanic.burst(), this.published.stats().attack().withoutCrits()));
         this.sendHome(dead, Passive.SOULBRAND);
     }
 
@@ -679,7 +680,7 @@ public final class SplashTower extends AbstractTower {
 
         @Override
         public boolean shockwave(float points) {
-            TowerStats stats = SplashTower.this.stats();
+            TowerStats stats = SplashTower.this.published.stats();
             Vec2 from = SplashTower.this.center();
             for (EnemyMob enemy : this.inReach) {
                 this.marked(enemy, SplashTower.this.strike(enemy, from, DamageUnits.ofPoints(points), stats,
@@ -691,7 +692,7 @@ public final class SplashTower extends AbstractTower {
         @Override
         public boolean thunderstrike(float points, float dazeSeconds) {
             return THUNDERSTRIKE_AIM.selectFrom(this.inReach).map(enemy -> {
-                TowerStats stats = SplashTower.this.stats();
+                TowerStats stats = SplashTower.this.published.stats();
                 Vec2 above = new Vec2(enemy.getX(), enemy.getY() - THUNDERSTRIKE_HEIGHT_CELLS * SplashTower.this.cellPixels());
                 this.marked(enemy, SplashTower.this.strike(enemy, above, DamageUnits.ofPoints(points), stats,
                         BoltKind.THUNDERSTRIKE));
@@ -770,7 +771,7 @@ public final class SplashTower extends AbstractTower {
 
         @Override
         public void dealShadowHit(EnemyMob target, Damage damage) {
-            SplashTower.this.landHit(target, damage, SplashTower.this.stats().attack().withoutCrits().asShadow());
+            SplashTower.this.landHit(target, damage, SplashTower.this.published.stats().attack().withoutCrits().asShadow());
         }
 
         @Override
