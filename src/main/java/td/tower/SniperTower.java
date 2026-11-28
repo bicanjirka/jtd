@@ -354,8 +354,8 @@ public final class SniperTower extends AbstractTower {
                 shot.attack());
     }
 
-    public EnemyMob getCurrentTarget() {
-        return this.target.orElse(null);
+    public Optional<EnemyMob> getCurrentTarget() {
+        return this.target;
     }
 
     /** The last shot that arrived, for drawing its trace; empty before the first. */

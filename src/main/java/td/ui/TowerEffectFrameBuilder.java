@@ -414,10 +414,12 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
 
     /** The hunting scope's laser from its lens to the enemy it singles out, while it does. */
     private void laser(SniperTower tower, int tier) {
-        EnemyMob target = tower.getCurrentTarget();
-        if (!tower.huntsItsTarget() || target == null) {
-            return;
+        if (tower.huntsItsTarget()) {
+            tower.getCurrentTarget().ifPresent(target -> this.laser(tower, tier, target));
         }
+    }
+
+    private void laser(SniperTower tower, int tier, EnemyMob target) {
         double aim = tower.getTurretAim().radiansAt(this.interpolationAlpha);
         TowerFoundations.Foundation foundation = TowerFoundations.of(TowerLook.SNIPER, tier,
                 TowerSpriteFrameBuilder.poseOf(tower, this.gameTime));

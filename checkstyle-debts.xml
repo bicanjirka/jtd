@@ -51,7 +51,6 @@
     <suppress id="wideInterface" files="[\\/]td[\\/]tower[\\/]upgrade[\\/]UpgradeCondition\.java$"/>
 
     <!-- An Optional turned back into null. -->
-    <suppress id="orElseNull" files="[\\/]td[\\/]tower[\\/]SniperTower\.java$"/>
     <suppress id="orElseNull" files="[\\/]td[\\/]ui[\\/]InfoSheetDocument\.java$"/>
     <suppress id="orElseNull" files="[\\/]td[\\/]ui[\\/]ChoiceButtonTest\.java$"/>
     <suppress id="orElseNull" files="[\\/]td[\\/]ui[\\/]UpgradeTreeLayoutTest\.java$"/>

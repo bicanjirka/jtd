@@ -330,7 +330,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     }
 
     public Void visitSniperTower(SniperTower tower) {
-        this.aimed(tower, poseOf(tower, this.gameTime), tower.getTurretAim(), tower.getCurrentTarget() == null);
+        this.aimed(tower, poseOf(tower, this.gameTime), tower.getTurretAim(), tower.getCurrentTarget().isEmpty());
         return null;
     }
 
