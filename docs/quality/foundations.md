@@ -18,6 +18,9 @@ For one agent. Read [`README.md`](README.md) §6 (the contract) first; it applie
 - 3, `td.damage` (75 mutants): 3 survive, none harm, so no test was added: penetration of a mitigation at or below
   zero returns it (armor and magic resist are clamped at zero, so 0 either way), recording a zero hit adds nothing
   either way, and `DamageMix.dominant`'s tie, which nothing in `src/main` calls.
+- 3, `td.economy` (70 mutants): 4 survived before, 2 after. Left: `freeBuild()` always on, read only by the header's
+  free-build tag (looks; what free build decides is tested through `canPay`, `doPay` and `refundOf`), and a status
+  term's title (wording).
 
 **Scope:** ten small packages, 89 files, 4,400 lines:
 

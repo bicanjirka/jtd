@@ -160,6 +160,27 @@ class EconomyLedgerTest {
     }
 
     @Test
+    void startingALevelTellsTheListenersItsCreditsAndLives() {
+        List<EconomyState> heard = new ArrayList<>();
+        this.ledger.addEconomyListener(heard::add);
+
+        this.ledger.startEconomy(120, 4);
+
+        assertThat(heard).containsExactly(EconomyState.startingWith(120, 4));
+    }
+
+    @Test
+    void aChargedPaymentTellsTheListenersTheCreditsLeft() {
+        List<EconomyState> heard = new ArrayList<>();
+        this.ledger.startEconomy(100, 5);
+        this.ledger.addEconomyListener(heard::add);
+
+        this.ledger.doPay(40);
+
+        assertThat(heard).containsExactly(EconomyState.startingWith(60, 5));
+    }
+
+    @Test
     void applyingALeakNotifiesEconomyListenersExactlyOnce() {
         AtomicInteger economyChangedCalls = new AtomicInteger();
         this.ledger.addEconomyListener(state -> economyChangedCalls.incrementAndGet());
