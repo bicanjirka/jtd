@@ -1,0 +1,83 @@
+package td;
+
+import org.junit.jupiter.api.Test;
+import td.util.TickSpeed;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class TransportControlTest {
+
+    private final List<TickSpeed> paced = new ArrayList<>();
+    private final AtomicBoolean waveReady = new AtomicBoolean();
+    private final AtomicInteger wavesSent = new AtomicInteger();
+    private final AtomicInteger steps = new AtomicInteger();
+    private final TransportControl transport = new TransportControl(this.paced::add, this.steps::incrementAndGet,
+            this.waveReady::get, this.wavesSent::incrementAndGet);
+
+    @Test
+    void pausingDuringAWavePausesAndSendsNothing() {
+        this.transport.setSpeed(TickSpeed.FAST);
+
+        this.transport.pausePressed();
+
+        assertThat(this.transport.speed()).isEqualTo(TickSpeed.PAUSED);
+        assertThat(this.paced).last().isEqualTo(TickSpeed.PAUSED);
+        assertThat(this.wavesSent).hasValue(0);
+    }
+
+    @Test
+    void pausingBetweenWavesPlaysOnAtTheLastSpeedAndSendsTheWave() {
+        this.transport.setSpeed(TickSpeed.FAST);
+        this.waveReady.set(true);
+
+        this.transport.pausePressed();
+
+        assertThat(this.transport.speed()).isEqualTo(TickSpeed.FAST);
+        assertThat(this.wavesSent).hasValue(1);
+    }
+
+    @Test
+    void pausingWhilePausedResumesTheLastSpeedPlayed() {
+        this.transport.setSpeed(TickSpeed.SUPER_FAST);
+        this.transport.setSpeed(TickSpeed.PAUSED);
+
+        this.transport.pausePressed();
+
+        assertThat(this.transport.speed()).isEqualTo(TickSpeed.SUPER_FAST);
+    }
+
+    @Test
+    void playingSendsAWaveOnlyWhenOneWaits() {
+        this.transport.playAt(TickSpeed.FAST);
+        this.waveReady.set(true);
+        this.transport.playAt(TickSpeed.NORMAL);
+
+        assertThat(this.wavesSent).hasValue(1);
+        assertThat(this.transport.speed()).isEqualTo(TickSpeed.NORMAL);
+    }
+
+    @Test
+    void resumingAtAPausedSpeedPlaysAtTheLastSpeedPlayed() {
+        this.transport.setSpeed(TickSpeed.FAST);
+        this.transport.setSpeed(TickSpeed.PAUSED);
+
+        this.transport.resumeAt(TickSpeed.PAUSED);
+
+        assertThat(this.transport.speed()).isEqualTo(TickSpeed.FAST);
+    }
+
+    @Test
+    void steppingPausesARunningGameAndRunsOneTick() {
+        this.transport.setSpeed(TickSpeed.NORMAL);
+
+        this.transport.stepOneTick();
+
+        assertThat(this.transport.speed()).isEqualTo(TickSpeed.PAUSED);
+        assertThat(this.steps).hasValue(1);
+    }
+}

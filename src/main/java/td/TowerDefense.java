@@ -116,6 +116,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private final GameWorld gameWorld;
     private final DevControls devControls;
     private final DevSession devSession;
+    private final TransportControl transport;
     private final GameBoard gameBoard;
     private final BoardRenderer boardRenderer;
     private final Java2DFrameRenderer frameRenderer = new Java2DFrameRenderer();
@@ -133,9 +134,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private boolean painting = false;
     // Set by a board click that asked for an enemy; cleared with every deselection.
     private boolean inspectingEnemy = false;
-    private TickSpeed currentSpeed = TickSpeed.NORMAL;
-    /** What pause resumes at: the last speed the game ran at, normal when a level starts. */
-    private TickSpeed lastPlaySpeed = TickSpeed.NORMAL;
 
     private TooltipLayer tooltips;
     private Optional<ConfirmPopup> openQuestion = Optional.empty();
@@ -161,6 +159,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.setFocusable(true);
         this.engine = new GameEngine(this);
         this.gameWorld = this.engine.getGameWorld();
+        this.transport = new TransportControl(this::showPace, this.gameLoop::requestStep, this.engine::isWaveReady,
+                this.engine::requestNextWave);
         this.devControls = new DevControls(this.gameWorld);
         this.boardRenderer = new BoardRenderer(this.gameWorld, this.engine::cellHighlight);
         this.gameWorld.economy().addEconomyListener(this);
@@ -174,10 +174,10 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.header.setTooltips(this.tooltips);
         this.panelDev.setTooltips(this.tooltips);
         this.gameConsole.setGameWorld(this.gameWorld);
-        this.header.onPause(this::pausePressed);
-        this.header.onPlay(() -> this.playAt(TickSpeed.NORMAL));
-        this.header.onFast(() -> this.playAt(TickSpeed.FAST));
-        this.header.onSuperFast(() -> this.playAt(TickSpeed.SUPER_FAST));
+        this.header.onPause(this.transport::pausePressed);
+        this.header.onPlay(() -> this.transport.playAt(TickSpeed.NORMAL));
+        this.header.onFast(() -> this.transport.playAt(TickSpeed.FAST));
+        this.header.onSuperFast(() -> this.transport.playAt(TickSpeed.SUPER_FAST));
         this.header.onMenu(this::requestReturnToMenu);
         this.boardOverlays.onBackToMenu(this::requestReturnToMenu);
         this.header.onRestart(this::requestRestartWave);
@@ -188,8 +188,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.panelDev.onSkipWave(this.devSession::skipWave);
         this.panelDev.onJumpToWave(this.devSession::jumpToWave);
         this.panelDev.onRestart(this::restartLevel);
-        this.panelDev.onStep(this::stepOneTick);
-        this.panelDev.onNudgeSpeed(delta -> this.setSpeed(this.currentSpeed.nudged(delta)));
+        this.panelDev.onStep(this.transport::stepOneTick);
+        this.panelDev.onNudgeSpeed(this.transport::nudge);
         this.panelDev.onResetTower(this.devSession::rebuildSelectedTower);
         this.panelDev.onSaveGame(() -> this.devSession.save(this.currentLevel.name()));
         this.panelDev.onLoadGame(() -> this.devSession.load(this.currentLevel.name()));
@@ -331,7 +331,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.setLocationRelativeTo(null);
         this.setWavePreview();
         this.gameTime = 0;
-        this.setSpeed(TickSpeed.NORMAL);
+        this.transport.setSpeed(TickSpeed.NORMAL);
         this.lifecycle.start();
         this.requestFocusInWindow();
     }
@@ -368,7 +368,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         // The loop is stopped, and the board left behind ends every trace on it.
         this.gameWorld.enemyObservation().endAll("level-ended");
         this.tooltips.closeAll();
-        this.setSpeed(TickSpeed.PAUSED);
+        this.transport.setSpeed(TickSpeed.PAUSED);
         this.boardOverlays.reset();
         this.unSelectTower();
         this.gameConsole.getWaveInfo().clearWaves();
@@ -396,11 +396,12 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
      * had; Cancel plays on at it.
      */
     private void ask(InfoSheet question, String confirm, Consumer<TickSpeed> onConfirm) {
-        TickSpeed previousSpeed = this.currentSpeed;
-        this.setSpeed(TickSpeed.PAUSED);
+        TickSpeed previousSpeed = this.transport.speed();
+        this.transport.setSpeed(TickSpeed.PAUSED);
         this.tooltips.closeAll();
         this.openQuestion = Optional.of(ConfirmPopup.open(this.getLayeredPane(), this.boardCentre(), question, confirm,
-                ConfirmPopup.IRREVERSIBLE, () -> onConfirm.accept(previousSpeed), () -> this.setSpeed(previousSpeed)));
+                ConfirmPopup.IRREVERSIBLE, () -> onConfirm.accept(previousSpeed),
+                () -> this.transport.setSpeed(previousSpeed)));
     }
 
     /** Asks whether to put the last wave sent back as it was sent, if one was sent and nothing else is asking. */
@@ -419,7 +420,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     /** Puts the last wave sent back, then plays on at {@code speed}, or at the last speed played if paused. */
     private void restartWave(TickSpeed speed) {
         this.rebuildThen(this.engine::restartWave, problem -> {
-            this.setSpeed(speed.isPaused() ? this.lastPlaySpeed : speed);
+            this.transport.resumeAt(speed);
             problem.ifPresent(this.panelDev::showMessage);
         });
     }
@@ -554,14 +555,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         }
     }
 
-    /** Pauses if needed, then has the loop run exactly one tick. */
-    private void stepOneTick() {
-        if (!this.currentSpeed.isPaused()) {
-            this.setSpeed(TickSpeed.PAUSED);
-        }
-        this.gameLoop.requestStep();
-    }
-
 
     private void updateInfo() {
         this.header.setCheats(this.gameWorld.playtestRules().livesUnlimited(), this.gameWorld.economy().freeBuild());
@@ -631,12 +624,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         }
     }
 
-    /** The single place tick speed changes, keeping the speed buttons and the dev panel in step. */
-    private void setSpeed(TickSpeed speed) {
-        this.currentSpeed = speed;
-        if (!speed.isPaused()) {
-            this.lastPlaySpeed = speed;
-        }
+    /** Runs the loop at {@code speed}, keeping the speed buttons and the dev panel in step. */
+    private void showPace(TickSpeed speed) {
         this.gameLoop.setSpeed(speed);
         this.syncTransportButtons();
         this.panelDev.showTicksPerSecond(speed.ticksPerSecond());
@@ -644,7 +633,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
 
     /** The speed buttons show the speed, and go dim once the level is won or lost. */
     private void syncTransportButtons() {
-        this.header.showSpeed(this.currentSpeed);
+        this.header.showSpeed(this.transport.speed());
         this.header.setSpeedEnabled(!this.lifecycle.isLevelLoaded() || !this.engine.outcome().isOver());
         this.header.setRestartWave(this.lifecycle.isLevelLoaded() ? this.lastWaveSent() : OptionalInt.empty());
     }
@@ -769,7 +758,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                 yield true;
             }
             case KeyCommand.Play(TickSpeed speed) -> {
-                this.playAt(speed);
+                this.transport.playAt(speed);
                 yield true;
             }
         };
@@ -792,7 +781,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                 this.panelTowerSelector.stopPlacing();
                 this.unSelectTower();
             }
-            case PAUSE -> this.pausePressed();
+            case PAUSE -> this.transport.pausePressed();
             case SELL_SELECTED -> this.gameConsole.getTowerInfo().sellSelected();
             case TOGGLE_DEV_PANEL -> this.toggleDevPanel();
             case SHOW_DEV_CHIPS -> this.panelDev.revealChips(true);
@@ -904,26 +893,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         getContentPane().add(this.panelLevelSelect, CARD_MENU);
         getContentPane().add(this.gamePanel, CARD_GAME);
         this.contentCardLayout.show(getContentPane(), CARD_MENU);
-    }
-
-    /** Runs at {@code speed} and sends the next wave if one is ready, whether or not the game was paused. */
-    private void playAt(TickSpeed speed) {
-        this.setSpeed(speed);
-        if (this.engine.isWaveReady()) {
-            this.engine.requestNextWave();
-        }
-    }
-
-    /**
-     * Pauses, unless the game is already paused or a wave waits: then it plays on at the last speed and sends the
-     * wave, since between waves there is nothing to pause.
-     */
-    private void pausePressed() {
-        if (this.currentSpeed.isPaused() || this.engine.isWaveReady()) {
-            this.playAt(this.lastPlaySpeed);
-        } else {
-            this.setSpeed(TickSpeed.PAUSED);
-        }
     }
 
     private void onFrameKeyTyped(KeyEvent evt) {
