@@ -48,6 +48,7 @@ public final class BoardRenderer {
 
     private final GameWorld world;
     private final Supplier<CellHighlight> highlight;
+    private final TowerSheetCache sheetCache = new TowerSheetCache();
 
     private volatile boolean cellGridShown;
 
@@ -107,7 +108,8 @@ public final class BoardRenderer {
                 .map(found -> EnemyStatText.live(found, new StatWording(board.scale())));
 
         Optional<TowerSheet> towerSheet = this.world.towers().all().stream().filter(Tower::isSelected).findFirst()
-                .map(tower -> new TowerSheet(tower.getX(), tower.getY(), TowerSheetText.status(liveInspection(tower))));
+                .map(tower -> new TowerSheet(tower.getX(), tower.getY(), TowerSheetText.status(liveInspection(tower),
+                        this.sheetCache)));
 
         List<ZonePatchDraw> zones = ZoneFrameBuilder.build(this.world.zones(), this.world.towers().all(), animationSeconds);
         List<BoardDraw> scene = scene(board.scale(), spriteFrameBuilder.build(), enemyFrameBuilder.placed(), zones,

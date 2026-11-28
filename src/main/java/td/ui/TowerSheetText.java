@@ -13,6 +13,7 @@ import td.tower.AppliedEffect;
 import td.tower.NodeProgress;
 import td.tower.NodeWords;
 import td.tower.TowerBuffState;
+import td.tower.TowerFactory;
 import td.tower.TowerInspection;
 import td.tower.TowerStatLine;
 import td.tower.TowerStatRow;
@@ -51,7 +52,7 @@ import java.util.Optional;
 /**
  * Turns a {@link TowerInspection} into the tower pane: stat rows, what it gives, then icon rows (Perks, Buffs,
  * Debuffs, Applies) with the abilities and their bars after the Perks, then its record. The shop shows the tower as authored; the status shows it as it is now.
- * Pure: no Swing, no live tower.
+ * No Swing, no live tower; pure but for the cache a sheet built every frame keeps its parts in.
  */
 final class TowerSheetText {
 
@@ -85,7 +86,7 @@ final class TowerSheetText {
         lines.addAll(StatRowText.catalog(breakdowns(tower), WORDING));
         gives(tower, lines);
         targets(tower).ifPresent(lines::add);
-        iconRow("Applies", appliesIcons(tower)).ifPresent(lines::add);
+        iconRow("Applies", appliesIcons(tower.applies())).ifPresent(lines::add);
         if (!tower.description().isEmpty()) {
             lines.add(new SheetLine.Gap());
             lines.add(new SheetLine.Prose(TermText.of(tower.description())));
@@ -102,18 +103,24 @@ final class TowerSheetText {
      * applies, then its record.
      */
     static InfoSheet status(TowerInspection tower) {
+        return status(tower, new TowerSheetCache());
+    }
+
+    /** {@link #status(TowerInspection)}, with what came out the same in the last sheet {@code cache} built taken from it. */
+    static InfoSheet status(TowerInspection tower, TowerSheetCache cache) {
         List<SheetLine> lines = new ArrayList<>();
         lines.add(title(tower, ""));
         lines.add(new SheetLine.Gap());
-        lines.addAll(StatRowText.live(breakdowns(tower), WORDING));
+        lines.addAll(cache.statRows().of(breakdowns(tower),
+                stats -> List.copyOf(StatRowText.live(stats, WORDING))));
         gives(tower, lines);
         targets(tower).ifPresent(lines::add);
-        iconRow("Perks", perkIcons(tower)).ifPresent(lines::add);
+        iconRow("Perks", cache.perks().of(PerkBasis.of(tower), TowerSheetText::perkIcons)).ifPresent(lines::add);
         tower.abilities().forEach(ability -> lines.add(abilityRow(ability)));
         tower.magazine().ifPresent(magazine -> lines.addAll(magazineLines(magazine)));
         iconRow("Buffs", conditionIcons(tower, Side.BUFF)).ifPresent(lines::add);
         iconRow("Debuffs", conditionIcons(tower, Side.DEBUFF)).ifPresent(lines::add);
-        iconRow("Applies", appliesIcons(tower)).ifPresent(lines::add);
+        iconRow("Applies", cache.applies().of(tower.applies(), TowerSheetText::appliesIcons)).ifPresent(lines::add);
         iconRow("Carries", tower.carries().stream().map(TowerSheetText::carriedIcon).toList())
                 .ifPresent(lines::add);
         lines.add(Row.plain(Glyph.FILLED_DIAMOND, "XP", TermNumbers.number(tower.xp())));
@@ -150,11 +157,20 @@ final class TowerSheetText {
         return icons.isEmpty() ? Optional.empty() : Optional.of(new SheetLine.IconRow(label, icons));
     }
 
-    private static List<SheetIcon> perkIcons(TowerInspection tower) {
+    /** All a perk icon reads of the tower: its kind, the lines it holds, what their nodes say and how far they count. */
+    record PerkBasis(TowerFactory.Type type, List<UpgradeLine> lines, Map<String, NodeWords> words,
+                     List<NodeProgress> progress) {
+
+        static PerkBasis of(TowerInspection tower) {
+            return new PerkBasis(tower.type(), tower.lines(), tower.words(), tower.progress());
+        }
+    }
+
+    private static List<SheetIcon> perkIcons(PerkBasis tower) {
         return tower.lines().stream().map(line -> perkIcon(tower, line)).toList();
     }
 
-    private static SheetIcon perkIcon(TowerInspection tower, UpgradeLine line) {
+    private static SheetIcon perkIcon(PerkBasis tower, UpgradeLine line) {
         IconFace face = TermLooks.faceOfLine(tower.type(), line.artNode(), line.level());
         IconFace shown = progressOf(tower, line).map(progress -> face.withCorner(progress.count() + "/" + progress.of()))
                 .orElse(face);
@@ -177,7 +193,7 @@ final class TowerSheetText {
         return new SheetIcon(shown, TooltipKey.of("perk", line.first().id()), new InfoSheet(rows));
     }
 
-    private static Optional<NodeProgress> progressOf(TowerInspection tower, UpgradeLine line) {
+    private static Optional<NodeProgress> progressOf(PerkBasis tower, UpgradeLine line) {
         NodeProgress found = null;
         for (NodeProgress progress : tower.progress()) {
             if (line.owned().stream().anyMatch(node -> node.id().equals(progress.nodeId()))) {
@@ -371,8 +387,8 @@ final class TowerSheetText {
                 TermSheets.of(state.term(), state.detail(), rows));
     }
 
-    private static List<SheetIcon> appliesIcons(TowerInspection tower) {
-        return tower.applies().stream().map(TowerSheetText::appliesIcon).toList();
+    private static List<SheetIcon> appliesIcons(List<AppliedEffect> applies) {
+        return applies.stream().map(TowerSheetText::appliesIcon).toList();
     }
 
     private static SheetIcon carriedIcon(Term term) {
