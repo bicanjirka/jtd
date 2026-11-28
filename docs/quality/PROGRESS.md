@@ -54,11 +54,11 @@ State: `-` not started, `running`, `integrated`, `partial` (see notes).
 
 | # | What | Model | State | Branch | Commits on `main` | Skipped / notes |
 |---|---|---|---|---|---|---|
-| 01 | tests 1 | O | running | | | |
+| 01 | tests 1 | O | integrated | worktree-agent-ae428218d980c773e | `a5bc0677`→`e5553fc4` (4) | none skipped. `TowerFixtures.tower(Type, world, x, y)` (50 sites) and seven typed factories (52 sites); Checkstyle `testOnly` rule rejects `new XTower(` outside `td.fixtures`. Package 29 renames the pattern and the factory names |
 | 02 | effect 1-3 | O | running | | | |
 | 03 | content 1-2 | O | integrated | worktree-agent-ab295829123a2355b | `c8d39f6d`→`3ea9df48` (3) | none skipped; no debts lines owed. Defect fixed (doc phase 2.4): a fact stated twice, words past a line's fields, `xp+=NaN` loaded as another game; now refused. `FORMAT` unchanged. +9 save tests |
 | 04 | foundations 1-2 | O | running (base `3ea9df48`) | | | |
-| 05 | engine 1-2 | O | - | | | |
+| 05 | engine 1-2 | O | running (base `e5553fc4`) | | | |
 | 06 | balance 1-2 | O | - | | | |
 | 07 | effect 4 | O | - | | | |
 | 08 | tower 1-2 | O | - | | | |
