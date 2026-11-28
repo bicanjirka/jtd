@@ -91,42 +91,41 @@ public class TowerPlacement {
      * @return the tower selected by the click: the one on the clicked cell, or the one it built; else empty
      */
     public Optional<Tower> mouseClicked(int boardX, int boardY) {
-        Tower selected = null;
-        boolean shortOfCash = false;
+        Optional<Placing> wasPlacing = this.placing;
+        this.placing = Optional.empty();
         BoardGeometry board = this.gameWorld.getBoard();
-        if (board.containsPixel(boardX, boardY)) {
-            Cell cell = this.cellGrid.get().at(board.cellX(boardX), board.cellY(boardY));
-            if (cell.hasTower()) {
-                selected = cell.tower().orElseThrow();
-                this.highlight = CellHighlight.select(board.cellX(boardX), board.cellY(boardY));
-            } else if (this.placing.isPresent()) {
-                TowerFactory.Type type = this.placing.orElseThrow().type();
-                if (cell.buildable()) {
-                    int cellX = board.cellX(boardX);
-                    int cellY = board.cellY(boardY);
-                    int price = this.gameWorld.towers().priceOf(type);
-                    if (this.gameWorld.economy().doPay(price)) {
-                        Tower tower = TowerFactory.createTower(type, this.gameWorld, cellX, cellY);
-                        this.gameWorld.towers().add(tower);
-                        cell.setTower(tower);
-                        cell.setBuildable(false);
-                        selected = tower;
-                        this.highlight = CellHighlight.select(cellX, cellY);
-                        LOG.info("Tower placed: {} at ({},{}), credits left={}", type, cellX, cellY, this.gameWorld.economy().getCredits());
-                    } else {
-                        LOG.info("Tower placement rejected: not enough credits for {} (need {}, have {})",
-                                type, price, this.gameWorld.economy().getCredits());
-                        shortOfCash = true;
-                    }
-                } else {
-                    LOG.info("Tower placement rejected: cell ({},{}) is not buildable", board.cellX(boardX), board.cellY(boardY));
-                }
-            }
+        if (!board.containsPixel(boardX, boardY)) {
+            return Optional.empty();
         }
-        if (!shortOfCash) {
-            this.placing = Optional.empty();
+        int cellX = board.cellX(boardX);
+        int cellY = board.cellY(boardY);
+        Cell cell = this.cellGrid.get().at(cellX, cellY);
+        Optional<Tower> selected = cell.tower()
+                .or(() -> wasPlacing.flatMap(placed -> this.build(placed, cell, cellX, cellY)));
+        selected.ifPresent(_ -> this.highlight = CellHighlight.select(cellX, cellY));
+        return selected;
+    }
+
+    /** Builds the tower being placed on a free cell, if the cash is there; short of it, placing goes on. */
+    private Optional<Tower> build(Placing placed, Cell cell, int cellX, int cellY) {
+        TowerFactory.Type type = placed.type();
+        if (!cell.buildable()) {
+            LOG.info("Tower placement rejected: cell ({},{}) is not buildable", cellX, cellY);
+            return Optional.empty();
         }
-        return Optional.ofNullable(selected);
+        int price = this.gameWorld.towers().priceOf(type);
+        if (!this.gameWorld.economy().doPay(price)) {
+            LOG.info("Tower placement rejected: not enough credits for {} (need {}, have {})",
+                    type, price, this.gameWorld.economy().getCredits());
+            this.placing = Optional.of(placed);
+            return Optional.empty();
+        }
+        Tower tower = TowerFactory.createTower(type, this.gameWorld, cellX, cellY);
+        this.gameWorld.towers().add(tower);
+        cell.setTower(tower);
+        cell.setBuildable(false);
+        LOG.info("Tower placed: {} at ({},{}), credits left={}", type, cellX, cellY, this.gameWorld.economy().getCredits());
+        return Optional.of(tower);
     }
 
     /** The tower being placed and its range, which only mean something together. */

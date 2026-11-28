@@ -128,7 +128,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private final LevelLifecycle lifecycle = new LevelLifecycle(this.gameLoop, SwingUtilities::invokeLater);
     // Reset on the EDT only while the loop is stopped, so there is one writer at a time.
     private volatile int gameTime;
-    private volatile RenderFrame latestFrame;
+    private volatile Optional<RenderFrame> latestFrame = Optional.empty();
     private boolean painting = false;
     // Set by a board click that asked for an enemy; cleared with every deselection.
     private boolean inspectingEnemy = false;
@@ -141,7 +141,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private PanelTowerSelector panelTowerSelector;
     private PanelDev panelDev;
     private DevPanelPlacement devPanelPlacement;
-    private LevelDefinition currentLevel;
+    private Optional<LevelDefinition> currentLevel = Optional.empty();
     private JPanel boardPanel;
 
     /**
@@ -188,8 +188,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.panelDev.onStep(this.transport::stepOneTick);
         this.panelDev.onNudgeSpeed(this.transport::nudge);
         this.panelDev.onResetTower(this.devSession::rebuildSelectedTower);
-        this.panelDev.onSaveGame(() -> this.devSession.save(this.currentLevel.name()));
-        this.panelDev.onLoadGame(() -> this.devSession.load(this.currentLevel.name()));
+        this.panelDev.onSaveGame(() -> this.currentLevel.ifPresent(level -> this.devSession.save(level.name())));
+        this.panelDev.onLoadGame(() -> this.currentLevel.ifPresent(level -> this.devSession.load(level.name())));
         this.panelDev.onCellGrid(this.boardRenderer::setCellGridShown);
         this.panelDev.onInfoText(this::setInfoText);
         this.panelDev.onReleaseFocus(this::requestFocusInWindow);
@@ -268,9 +268,9 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.devControls.runPending();
         this.reportRoundChange(this.engine::applyRequests);
         int time = this.gameTime;
-        this.latestFrame = this.boardRenderer.buildFrame(time,
+        this.latestFrame = Optional.of(this.boardRenderer.buildFrame(time,
                 this.gameLoop.tickInterpolationAlpha(), this.gameLoop.animationSeconds(),
-                this.engine.inspectSelectedEnemy());
+                this.engine.inspectSelectedEnemy()));
         SwingUtilities.invokeLater(this::repaintPublishedFrame);
     }
 
@@ -282,10 +282,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.gameConsole.refreshSelected();
         this.updateInfo();
         this.header.pulse();
-        RenderFrame published = this.latestFrame;
-        if (published != null) {
-            published.towerSheet().ifPresent(this.gameConsole.getTowerInfo()::showTowerSheet);
-        }
+        this.latestFrame.flatMap(RenderFrame::towerSheet).ifPresent(this.gameConsole.getTowerInfo()::showTowerSheet);
         this.showEnemyInspection();
         // Cosmetic animation runs on the EDT render cadence, never in tick code.
         this.gameConsole.getWaveInfo().doTick(this.gameTime);
@@ -309,12 +306,12 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
 
     private void installLevel(LevelDefinition level) {
         this.tooltips.closeAll();
-        this.currentLevel = level;
+        this.currentLevel = Optional.of(level);
         this.gameConsole.setLevelEnded(false);
         this.boardOverlays.reset();
         this.unSelectTower();
         this.panelTowerSelector.stopPlacing();
-        this.latestFrame = null;
+        this.latestFrame = Optional.empty();
         this.header.reset();
         this.showVoiceOf(level);
         this.engine.loadLevel(level);
@@ -403,14 +400,13 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
 
     /** Asks whether to put the last wave sent back as it was sent, if one was sent and nothing else is asking. */
     private void requestRestartWave() {
-        OptionalInt wave = this.lastWaveSent();
-        if (this.lifecycle.isLevelLoaded() && wave.isPresent() && this.openQuestion.filter(ConfirmPopup::isOpen).isEmpty()) {
-            this.ask(new InfoSheet(List.of(
-                    new SheetLine.Title(SheetLine.Glyph.CHEVRON, Palette.TERM_STATUS_WAVE,
-                            "Restart wave " + wave.getAsInt(), ""),
-                    new SheetLine.Prose(TermText.of("Put the game back as it was when wave " + wave.getAsInt()
+        OptionalInt sent = this.lastWaveSent();
+        if (this.lifecycle.isLevelLoaded() && this.openQuestion.filter(ConfirmPopup::isOpen).isEmpty()) {
+            sent.ifPresent(wave -> this.ask(new InfoSheet(List.of(
+                    new SheetLine.Title(SheetLine.Glyph.CHEVRON, Palette.TERM_STATUS_WAVE, "Restart wave " + wave, ""),
+                    new SheetLine.Prose(TermText.of("Put the game back as it was when wave " + wave
                             + " was sent? What was bought since is refunded.")))),
-                    "Restart", this::restartWave);
+                    "Restart", this::restartWave));
         }
     }
 
@@ -513,9 +509,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     }
 
     private void restartLevel() {
-        if (this.currentLevel != null) {
-            this.startSelectedLevel(this.currentLevel);
-        }
+        this.currentLevel.ifPresent(this::startSelectedLevel);
     }
 
 
@@ -603,13 +597,11 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
 
     /** Paints the last published frame; reads no simulation state. */
     public void paintBoard(Graphics2D g2) {
-        RenderFrame frame = this.latestFrame;
-        if (frame == null) {
-            return;
-        }
-        this.painting = true;
-        this.frameRenderer.paint(g2, frame);
-        this.painting = false;
+        this.latestFrame.ifPresent(frame -> {
+            this.painting = true;
+            this.frameRenderer.paint(g2, frame);
+            this.painting = false;
+        });
     }
 
     public void startPlacing(TowerFactory.Type t, float r) {
@@ -663,12 +655,11 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
      * requested a selection, so a frame built before a clear can't bring stale text back.
      */
     private void showEnemyInspection() {
-        RenderFrame frame = this.latestFrame;
         PanelTowerInfo info = this.gameConsole.getTowerInfo();
-        if (!this.inspectingEnemy || frame == null || info.hasSelectedTower()) {
+        if (!this.inspectingEnemy || info.hasSelectedTower()) {
             return;
         }
-        frame.enemyInspection().ifPresent(info::showSheet);
+        this.latestFrame.flatMap(RenderFrame::enemyInspection).ifPresent(info::showSheet);
     }
 
     private void onBoardMouseMoved(MouseEvent evt) {

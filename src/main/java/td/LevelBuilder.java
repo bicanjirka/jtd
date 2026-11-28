@@ -19,9 +19,9 @@ import td.world.LoadedLevel;
 import td.world.PathRuntime;
 
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
+import java.util.SequencedSet;
 
 /**
  * Builds the live level a definition describes: its enemies, its paths with their waves, and a grid on which every
@@ -78,7 +78,7 @@ final class LevelBuilder {
      * Marks unbuildable every cell any path's real geometry covers, not just its authored corners.
      */
     private static void markUnbuildableCells(CellGrid grid, List<PathRuntime> pathRuntimes, int scale) {
-        Set<Point> unbuildable = new HashSet<>();
+        SequencedSet<Point> unbuildable = new LinkedHashSet<>();
         for (PathRuntime pathRuntime : pathRuntimes) {
             unbuildable.addAll(PathCoverage.unbuildableCells(pathRuntime.path().points(), scale, grid.width(), grid.height()));
         }

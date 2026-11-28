@@ -1,7 +1,6 @@
 package td.dev;
 
 import org.junit.jupiter.api.Test;
-import td.damage.AttackOrigin;
 import td.effect.DamageSink;
 import td.effect.EffectKind;
 import td.tower.TowerTerm;
@@ -16,8 +15,8 @@ class DevEffectsTest {
     void everyUsableEnemyEffectBuiltFromItsStartingValuesLeadsWithAnEffectOfItsOwnKind() {
         for (EffectKind kind : DevEffects.enemyKinds()) {
             if (DevEffects.whyUnusable(kind).isEmpty()) {
-                assertThat(DevEffects.enemyEffects(kind, initials(DevEffects.enemyFields(kind)), DamageSink.none(),
-                        AttackOrigin.none())).first().satisfies(effect -> assertThat(effect.kind()).isEqualTo(kind));
+                assertThat(DevEffects.enemyEffects(kind, initials(DevEffects.enemyFields(kind)), DamageSink.none()))
+                        .first().satisfies(effect -> assertThat(effect.kind()).isEqualTo(kind));
             }
         }
     }

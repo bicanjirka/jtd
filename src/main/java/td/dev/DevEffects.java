@@ -1,6 +1,5 @@
 package td.dev;
 
-import td.damage.AttackOrigin;
 import td.damage.Damage;
 import td.damage.DamageUnits;
 import td.effect.DamageSink;
@@ -71,10 +70,10 @@ public final class DevEffects {
     /**
      * What applying {@code kind} puts on the enemy, in order: one effect, or more for a kind that brings another
      * with it; none for a kind {@link #whyUnusable unusable} here. {@code values} fill its {@link #enemyFields
-     * fields}, in order. Its damage goes through {@code sink}, and it is put on by {@code origin}.
+     * fields}, in order. Its damage goes through {@code sink}.
      */
-    public static List<Effect> enemyEffects(EffectKind kind, List<Float> values, DamageSink sink, AttackOrigin origin) {
-        return offer(kind).build(new Inputs(values, sink, origin, 0)).orElse(List.of());
+    public static List<Effect> enemyEffects(EffectKind kind, List<Float> values, DamageSink sink) {
+        return offer(kind).build(new Inputs(values, sink, 0)).orElse(List.of());
     }
 
     /** Every tower term, the ones the panel can't grant among them. */
@@ -97,7 +96,7 @@ public final class DevEffects {
      * its {@link #towerFields fields} in order; empty for a term the panel can't grant.
      */
     public static Optional<TowerGrant> towerGrant(TowerTerm term, List<Float> values, int scale) {
-        return grant(term).build(new Inputs(values, DamageSink.none(), AttackOrigin.none(), scale));
+        return grant(term).build(new Inputs(values, DamageSink.none(), scale));
     }
 
     private static Offer<List<Effect>> offer(EffectKind kind) {
@@ -207,7 +206,7 @@ public final class DevEffects {
     }
 
     /** What the panel was given for one application: its fields' values, in order, and the board's scale. */
-    private record Inputs(List<Float> values, DamageSink sink, AttackOrigin origin, int scale) {
+    private record Inputs(List<Float> values, DamageSink sink, int scale) {
 
         float value(int field) {
             return this.values.get(field);

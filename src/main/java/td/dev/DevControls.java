@@ -217,18 +217,16 @@ public final class DevControls {
      * @return what was queued, or why nothing was
      */
     public String applyEffectToEnemy(EffectKind kind, List<Float> values) {
-        Optional<String> unusable = DevEffects.whyUnusable(kind);
-        if (unusable.isPresent()) {
-            return kind.title() + " " + unusable.get();
-        }
-        Optional<String> problem = problemWith(DevEffects.enemyFields(kind), values);
-        if (problem.isPresent()) {
-            return problem.get();
-        }
+        return DevEffects.whyUnusable(kind).map(why -> kind.title() + " " + why)
+                .or(() -> problemWith(DevEffects.enemyFields(kind), values))
+                .orElseGet(() -> this.applyToSelectedEnemy(kind, values));
+    }
+
+    private String applyToSelectedEnemy(EffectKind kind, List<Float> values) {
         return this.onSelectedEnemy("Applying " + kind.title(), this.as("dev:effect", mob -> {
             AttackProfile dealtBy = kind == EffectKind.BLEEDING ? this.attack.pastArmorAndPlating() : this.attack;
             DamageSink sink = damage -> mob.doDamage(damage, dealtBy);
-            DevEffects.enemyEffects(kind, values, sink, this.origin).forEach(effect -> mob.applyEffect(effect, this.origin));
+            DevEffects.enemyEffects(kind, values, sink).forEach(effect -> mob.applyEffect(effect, this.origin));
             if (kind.category() == EffectCategory.HEX && mob.hasEffect(kind)) {
                 this.hexCaster.record(mob, kind);
             }
@@ -271,17 +269,14 @@ public final class DevControls {
      * @return what happened, or why nothing did
      */
     public String grantToSelectedTower(TowerTerm term, List<Float> values) {
-        Optional<String> ungrantable = DevEffects.whyUngrantable(term);
-        if (ungrantable.isPresent()) {
-            return term.title() + " " + ungrantable.get();
-        }
-        if (this.selection.kind() != DevSelection.Kind.TOWER) {
-            return "Select a tower first";
-        }
-        Optional<String> problem = problemWith(DevEffects.towerFields(term), values);
-        if (problem.isPresent()) {
-            return problem.get();
-        }
+        return DevEffects.whyUngrantable(term).map(why -> term.title() + " " + why)
+                .or(() -> Optional.of("Select a tower first")
+                        .filter(_ -> this.selection.kind() != DevSelection.Kind.TOWER))
+                .or(() -> problemWith(DevEffects.towerFields(term), values))
+                .orElseGet(() -> this.grantSelectedTower(term, values));
+    }
+
+    private String grantSelectedTower(TowerTerm term, List<Float> values) {
         this.pending.add(() -> this.selectedTower().ifPresent(tower -> DevEffects
                 .towerGrant(term, values, this.world.getBoard().scale()).ifPresent(grant -> {
                     switch (grant) {
@@ -315,12 +310,9 @@ public final class DevControls {
     }
 
     private DevSelection currentSelection() {
-        Optional<Tower> tower = this.selectedTower();
-        if (tower.isPresent()) {
-            return DevSelection.tower(tower.get().displayName());
-        }
-        return this.selectedEnemy().map(mob -> DevSelection.enemy("#" + mob.id() + " " + mob.definition().title(),
-                        mob.isObserved()))
+        return this.selectedTower().map(tower -> DevSelection.tower(tower.displayName()))
+                .or(() -> this.selectedEnemy().map(mob -> DevSelection.enemy(
+                        "#" + mob.id() + " " + mob.definition().title(), mob.isObserved())))
                 .orElse(DevSelection.none());
     }
 

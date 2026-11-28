@@ -60,17 +60,17 @@ final class DevSession {
     /** Between waves, the board as it is; during a wave, the wave as it was sent. */
     void save(String levelName) {
         Optional<GameSave> board = this.engine.save();
-        Optional<GameSave> save = board.or(this.engine::checkpoint);
-        if (save.isEmpty()) {
-            this.panel.showMessage("No level in play");
-            return;
-        }
+        board.or(this.engine::checkpoint).ifPresentOrElse(save -> this.write(levelName, save, board.isPresent()),
+                () -> this.panel.showMessage("No level in play"));
+    }
+
+    private void write(String levelName, GameSave save, boolean ofTheBoard) {
         Path file = saveFile(levelName);
         try {
             Files.createDirectories(file.getParent());
-            Files.writeString(file, GameSaveText.write(save.get()));
-            int wave = save.get().nextWave();
-            this.panel.showMessage((board.isPresent() ? "Saved the board before wave " + wave
+            Files.writeString(file, GameSaveText.write(save));
+            int wave = save.nextWave();
+            this.panel.showMessage((ofTheBoard ? "Saved the board before wave " + wave
                     : "Saved wave " + wave + " as it was sent") + " to " + file);
         } catch (IOException e) {
             LOG.warn("Could not save the game to {}", file, e);
@@ -92,12 +92,10 @@ final class DevSession {
             this.panel.showMessage("Could not read: " + e.getMessage());
             return;
         }
-        if (read.save().isEmpty()) {
-            this.panel.showMessage(read.problem());
-            return;
-        }
-        this.unSelectTower.run();
-        this.restore.accept(read.save().get());
+        read.save().ifPresentOrElse(save -> {
+            this.unSelectTower.run();
+            this.restore.accept(save);
+        }, () -> this.panel.showMessage(read.problem()));
     }
 
     /**
@@ -105,12 +103,11 @@ final class DevSession {
      * input path a player uses, then selects it: its upgrades and XP start over.
      */
     void rebuildSelectedTower() {
-        Optional<Tower> selected = this.devControls.selectedTower();
-        if (selected.isEmpty()) {
-            this.panel.showMessage("Select a tower first");
-            return;
-        }
-        Tower tower = selected.get();
+        this.devControls.selectedTower().ifPresentOrElse(this::rebuild,
+                () -> this.panel.showMessage("Select a tower first"));
+    }
+
+    private void rebuild(Tower tower) {
         GameWorld world = this.engine.getGameWorld();
         BoardGeometry board = world.getBoard();
         int scale = board.scale();
