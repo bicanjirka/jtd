@@ -3,7 +3,7 @@ package td.tower.targeting;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
 import td.enemy.EnemyTarget;
-import td.tower.TurretAim;
+import td.path.Bearing;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,8 +41,8 @@ public final class InWedgeTargetQuery implements TargetQuery {
     }
 
     private boolean withinWedge(EnemyTarget e) {
-        double bearing = TurretAim.angleTo(this.x, this.y, e.getX(), e.getY());
-        double diff = TurretAim.normalizeRadians(bearing - this.headingRadians);
+        double bearing = Bearing.between(this.x, this.y, e.getX(), e.getY());
+        double diff = Bearing.normalized(bearing - this.headingRadians);
         return Math.abs(diff) <= this.halfWidthRadians;
     }
 }

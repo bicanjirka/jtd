@@ -113,7 +113,6 @@
         <!-- Targeting takes an EnemyRegistry, never the world, so projectiles and zones can use it. -->
         <subpackage name="targeting">
             <allow pkg="td.tower.targeting"/>
-            <allow class="td.tower.TurretAim"/>
             <allow pkg="td.enemy"/>
             <allow pkg="td.effect"/>
             <allow pkg="td.path"/>

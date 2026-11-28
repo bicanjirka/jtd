@@ -1,6 +1,6 @@
 package td.tower;
 
-
+import td.path.Bearing;
 import td.util.ThreadConfined;
 
 /**
@@ -10,8 +10,6 @@ import td.util.ThreadConfined;
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 public final class TurretAim {
-
-    private static final double TWO_PI = Math.PI * 2;
 
     private final double maxTurnRadiansPerTick;
     /** Where it faces with nothing to aim at between waves, and faces as each wave starts. */
@@ -35,7 +33,7 @@ public final class TurretAim {
      * {@code +X}, increasing toward {@code +Y}.
      */
     public static double angleTo(double fromX, double fromY, double toX, double toY) {
-        return Math.atan2(toY - fromY, toX - fromX);
+        return Bearing.between(fromX, fromY, toX, toY);
     }
 
     private static double clamp(double value, double bound) {
@@ -44,13 +42,7 @@ public final class TurretAim {
 
     /** Wraps to {@code [-PI, PI)}. */
     public static double normalizeRadians(double radians) {
-        double wrapped = radians % TWO_PI;
-        if (wrapped < -Math.PI) {
-            wrapped += TWO_PI;
-        } else if (wrapped >= Math.PI) {
-            wrapped -= TWO_PI;
-        }
-        return wrapped;
+        return Bearing.normalized(radians);
     }
 
     /**
