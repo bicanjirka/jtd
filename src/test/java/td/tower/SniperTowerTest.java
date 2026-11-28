@@ -14,6 +14,7 @@ import td.fixtures.UpgradePaths;
 import td.fixtures.WorldFixtures;
 import td.stat.StatModifiers;
 import td.tower.sniper.AimFocus;
+import td.tower.sniper.Bullet;
 import td.world.GameWorld;
 
 import java.util.List;
@@ -78,6 +79,19 @@ class SniperTowerTest {
 
         assertThat(tower.lastShot()).hasValueSatisfying(shot -> assertThat(shot.critical()).isTrue());
         assertThat(target.attackers().getFirst().critChance()).isEqualTo(tower.critChance());
+    }
+
+    @Test
+    void aWaveStartsWithTheRifleReadyAndNothingOfTheLastWaveInFlight() {
+        SniperTower tower = TowerFixtures.sniper(this.world, 3, 3);
+        this.onlyTarget();
+        tower.doTick(1);
+        tower.readyForWave();
+        FakeEnemyMob next = this.onlyTarget();
+
+        tower.doTick(2);
+
+        assertThat(tower.bulletsInFlight()).extracting(Bullet::target).containsExactly(next);
     }
 
     @Test
