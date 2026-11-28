@@ -17,45 +17,28 @@ import td.tower.ability.AbilityCharge;
 import td.tower.ability.AbilityUnits;
 import td.tower.proc.HitAdjustment;
 import td.tower.proc.HitKind;
-import td.tower.splash.ArcMechanic;
 import td.tower.splash.ArcSpec;
-import td.tower.splash.BacklashHex;
 import td.tower.splash.Blast;
-import td.tower.splash.BlightCloudMechanic;
-import td.tower.splash.BlightHex;
 import td.tower.splash.Bolt;
 import td.tower.splash.BoltKind;
 import td.tower.splash.CastActions;
-import td.tower.splash.ChainLightningMechanic;
-import td.tower.splash.ChokingHexesMechanic;
-import td.tower.splash.ConductorMechanic;
-import td.tower.splash.ContagionMechanic;
 import td.tower.splash.Curse;
-import td.tower.splash.DoomHex;
-import td.tower.splash.FeedbackMechanic;
 import td.tower.splash.Hex;
 import td.tower.splash.HexCaster;
 import td.tower.splash.HexHand;
 import td.tower.splash.HexJump;
 import td.tower.splash.HexKeeper;
-import td.tower.splash.HexMechanic;
 import td.tower.splash.HexSpec;
-import td.tower.splash.HighVoltageMechanic;
 import td.tower.splash.Passive;
 import td.tower.splash.PassivePayout;
-import td.tower.splash.ReckoningMechanic;
-import td.tower.splash.ShockwaveMechanic;
-import td.tower.splash.SoulHarvestMechanic;
 import td.tower.splash.SoulbrandMechanic;
 import td.tower.splash.SpellMarkMechanic;
 import td.tower.splash.SplashMechanic;
 import td.tower.splash.SplashSpec;
+import td.tower.splash.SplashUpgrades;
 import td.tower.splash.StaticMechanic;
 import td.tower.splash.Stone;
 import td.tower.splash.TagLedger;
-import td.tower.splash.ThunderstrikeMechanic;
-import td.tower.splash.TwinHexMechanic;
-import td.tower.splash.WildArcMechanic;
 import td.tower.splash.Wisp;
 import td.tower.targeting.HighestHealthSelector;
 import td.tower.targeting.InRangeTargetQuery;
@@ -64,14 +47,8 @@ import td.tower.targeting.PreferringSelector;
 import td.tower.targeting.RandomSelector;
 import td.tower.targeting.SoonestOutSelector;
 import td.tower.targeting.TargetSelector;
-import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.OwnedMechanics;
-import td.tower.upgrade.RangeNodes;
-import td.tower.upgrade.UpgradeCluster;
-import td.tower.upgrade.UpgradeCondition;
 import td.tower.upgrade.UpgradeNode;
-import td.tower.upgrade.UpgradeTier;
-import td.tower.upgrade.UpgradeTree;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 
@@ -83,7 +60,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 
-import static td.tower.upgrade.MechanicCatalogue.entry;
 
 /**
  * The cheap area tower: it throws a stone at a random visible enemy in range, at where the enemy stands, and the stone
@@ -119,138 +95,12 @@ public final class SplashTower extends AbstractTower {
     private static final float THUNDERSTRIKE_HEIGHT_CELLS = 2f;
     private static final TargetSelector THUNDERSTRIKE_AIM = PreferringSelector.priority(new HighestHealthSelector());
 
-    private static final Hex DOOM = new DoomHex();
-    private static final Hex BLIGHT = new BlightHex();
-    private static final Hex BACKLASH = new BacklashHex();
-    private static final List<Hex> HEXES = List.of(DOOM, BLIGHT, BACKLASH);
-
-    private static final UpgradeNode LONG_THROW = UpgradeNode.of(RangeNodes.RANGE_ID, "Long Throw", 5)
-            .withModifiers(TowerModifiers.range(0.5f));
-    private static final UpgradeNode FLINT_STONES = UpgradeNode.of("splash.flint_stones", "Flint Stones", 5)
-            .withModifiers(TowerModifiers.armorPenetrationFlat(70f));
-    private static final UpgradeNode SHARP_STONES = UpgradeNode.of("splash.sharp_stones", "Sharp Stones", 5)
-            .withModifiers(TowerModifiers.damage(1f));
-
-    private static final UpgradeNode STORMCALLER = UpgradeNode.of("splash.stormcaller", "Stormcaller", 10)
-            .inTier(1);
-    private static final UpgradeNode HEXER = UpgradeNode.of("splash.hexer", "Hexer", 10)
-            .inTier(1);
-    private static final UpgradeNode ARC = UpgradeNode.of("splash.arc", "Arc", 5)
-            .after(STORMCALLER)
-            .inTier(1);
-    private static final UpgradeNode HEX_OF_DOOM = UpgradeNode.of("splash.hex_of_doom", "Hex of Doom", 5)
-            .after(HEXER)
-            .inTier(1);
-    private static final UpgradeNode HEX_OF_BLIGHT = UpgradeNode.of("splash.hex_of_blight", "Hex of Blight", 5)
-            .after(HEXER)
-            .inTier(1);
-    private static final UpgradeNode HEX_OF_BACKLASH = UpgradeNode.of("splash.hex_of_backlash", "Hex of Backlash", 15)
-            .after(HEXER)
-            .withOwnArt()
-            .inTier(3);
-    private static final UpgradeCondition A_HEX = UpgradeCondition.owns(HEX_OF_DOOM.id())
-            .or(UpgradeCondition.owns(HEX_OF_BLIGHT.id()))
-            .or(UpgradeCondition.owns(HEX_OF_BACKLASH.id()));
-
-    private static final UpgradeNode RECKONING = UpgradeNode.of("splash.reckoning", "Reckoning", 10)
-            .after(HEX_OF_DOOM)
-            .withOwnArt()
-            .inTier(2);
-    private static final UpgradeNode BLIGHT_CLOUD = UpgradeNode.of("splash.blight_cloud", "Blight Cloud", 10)
-            .after(HEX_OF_BLIGHT)
-            .withOwnArt()
-            .inTier(2);
-    private static final UpgradeNode CONTAGION = UpgradeNode.of("splash.contagion", "Contagion", 5)
-            .after(HEXER)
-            .withOwnArt()
-            .inTier(2);
-    private static final UpgradeNode CHAIN_LIGHTNING = UpgradeNode.of("splash.chain_lightning", "Chain Lightning", 10)
-            .after(ARC)
-            .inTier(2);
-    private static final UpgradeNode WILD_ARC = UpgradeNode.of("splash.wild_arc", "Wild Arc", 10)
-            .after(ARC)
-            .inTier(2);
-    private static final UpgradeNode CONDUCTOR = UpgradeNode.of("splash.conductor", "Conductor", 5)
-            .after(ARC)
-            .withOwnArt()
-            .inTier(2);
-    private static final UpgradeNode HARD_STONES = UpgradeNode.of("splash.hard_stones", "Hard Stones", 10)
-            .withModifiers(TowerModifiers.damage(7f))
-            .inTier(3);
-    private static final UpgradeNode LONG_THROW_2 = UpgradeNode.of(RangeNodes.RANGE_2_ID, "Long Throw II", 10)
-            .withModifiers(TowerModifiers.range(1.2f))
-            .inTier(2);
-
-    private static final UpgradeNode SOUL_HARVEST = UpgradeNode.of("splash.soul_harvest", "Soul Harvest", 10)
-            .after(HEXER)
-            .withOwnArt()
-            .inTier(3);
-    private static final UpgradeNode CHOKING_HEXES = UpgradeNode.of("splash.choking_hexes", "Choking Hexes", 10)
-            .after(HEXER)
-            .withOwnArt()
-            .inTier(3);
-    private static final UpgradeNode TWIN_HEX = UpgradeNode.of("splash.twin_hex", "Twin Hex", 10)
-            .withRequires(A_HEX)
-            .withOwnArt()
-            .inTier(3);
-    private static final UpgradeNode SHOCKWAVE = UpgradeNode.of("splash.shockwave", "Shockwave", 15)
-            .after(STORMCALLER)
-            .inTier(3);
-    private static final UpgradeNode THUNDERSTRIKE = UpgradeNode.of("splash.thunderstrike", "Thunderstrike", 15)
-            .after(STORMCALLER)
-            .inTier(3);
-    private static final UpgradeNode HIGH_VOLTAGE = UpgradeNode.of("splash.high_voltage", "High Voltage", 5)
-            .after(ARC)
-            .withOwnArt()
-            .inTier(3);
-    private static final UpgradeNode FEEDBACK = UpgradeNode.of("splash.feedback", "Feedback", 10)
-            .after(CONDUCTOR)
-            .withOwnArt()
-            .inTier(3);
-
-    private static final UpgradeTree TREE = UpgradeTree.of(List.of(LONG_THROW, FLINT_STONES, SHARP_STONES))
-            .with(STORMCALLER, HEXER, ARC, HEX_OF_DOOM, HEX_OF_BLIGHT,
-                    RECKONING, BLIGHT_CLOUD, CONTAGION, CHAIN_LIGHTNING, WILD_ARC, CONDUCTOR,
-                    LONG_THROW_2, HARD_STONES,
-                    SOUL_HARVEST, HEX_OF_BACKLASH, CHOKING_HEXES, TWIN_HEX, SHOCKWAVE, THUNDERSTRIKE, HIGH_VOLTAGE,
-                    FEEDBACK)
-            .withCluster(UpgradeCluster.of("Stones", FLINT_STONES, SHARP_STONES))
-            .withFork(UpgradeCluster.of("Stormcaller or Hexer", STORMCALLER, HEXER))
-            .withCluster(UpgradeCluster.of("Hex", HEX_OF_DOOM, HEX_OF_BLIGHT))
-            .withCluster(UpgradeCluster.of("Arc's path", CHAIN_LIGHTNING, WILD_ARC))
-            .withCluster(UpgradeCluster.of("Storm", SHOCKWAVE, THUNDERSTRIKE))
-            .withTiers(List.of(UpgradeTier.open(),
-                    UpgradeTier.gated(60, 0).withBonus(TowerModifiers.areaRadius(0.3f).plus(TowerModifiers.blastEdge(0.6f))),
-                    UpgradeTier.gated(120, 0).withMechanics(), UpgradeTier.gated(200, 0).withBonus(TowerModifiers.attackSpeed(0.25f))));
-
-    private static final MechanicCatalogue<SplashMechanic> MECHANICS = MechanicCatalogue.of(
-            entry(STORMCALLER.id(), StaticMechanic::new),
-            entry(HEXER.id(), SoulbrandMechanic::new),
-            entry(ARC.id(), ArcMechanic::new),
-            entry(HEX_OF_DOOM.id(), () -> new HexMechanic(DOOM, 2)),
-            entry(HEX_OF_BLIGHT.id(), () -> new HexMechanic(BLIGHT, 2)),
-            entry(RECKONING.id(), ReckoningMechanic::new),
-            entry(BLIGHT_CLOUD.id(), BlightCloudMechanic::new),
-            entry(CONTAGION.id(), ContagionMechanic::new),
-            entry(CHAIN_LIGHTNING.id(), ChainLightningMechanic::new),
-            entry(WILD_ARC.id(), WildArcMechanic::new),
-            entry(CONDUCTOR.id(), ConductorMechanic::new),
-            entry(SOUL_HARVEST.id(), SoulHarvestMechanic::new),
-            entry(HEX_OF_BACKLASH.id(), () -> new HexMechanic(BACKLASH, 3)),
-            entry(CHOKING_HEXES.id(), ChokingHexesMechanic::new),
-            entry(TWIN_HEX.id(), TwinHexMechanic::new),
-            entry(SHOCKWAVE.id(), ShockwaveMechanic::new),
-            entry(THUNDERSTRIKE.id(), ThunderstrikeMechanic::new),
-            entry(HIGH_VOLTAGE.id(), HighVoltageMechanic::new),
-            entry(FEEDBACK.id(), FeedbackMechanic::new),
-            entry(UpgradeTree.tierNodeId(2), SpellMarkMechanic::new));
-
     private final TowerStatPublisher published = this.published();
     private final ShotArming arming = this.arming();
     private final TowerHits hits = this.hits();
     private final TowerStatuses statuses = this.statuses();
     private final AbilityBars abilityBars = this.abilityBars();
-    private final OwnedMechanics<SplashMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
+    private final OwnedMechanics<SplashMechanic> mechanics = new OwnedMechanics<>(SplashUpgrades.MECHANICS);
     private final TargetSelector randomAim;
     private final Hexing hexing = new Hexing();
     // Both threads ask for the fork, and every frame does; it follows the mechanics alone, so it is cached per mechanic
@@ -259,7 +109,7 @@ public final class SplashTower extends AbstractTower {
     private SplashFight fight = SplashFight.ready(this.hexing);
 
     public SplashTower(GameWorld context, int x, int y, int paid) {
-        super(TowerFactory.Type.SPLASH, TREE, new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
+        super(TowerFactory.Type.SPLASH, SplashUpgrades.TREE, new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
                 .with(TowerStat.AREA_RADIUS, CORE_CELLS).with(TowerStat.BLAST_EDGE, EDGE_CELLS)
                 .with(TowerStat.ARMOR_PENETRATION_FLAT, 0f), context, x, y, paid);
         this.randomAim = PreferringSelector.priority(new RandomSelector(context.random()));
@@ -565,11 +415,11 @@ public final class SplashTower extends AbstractTower {
 
     /** The side of the fork {@code node} belongs to: none for a node either side may buy. */
     public static Fork forkOf(UpgradeNode node) {
-        List<UpgradeNode> path = TREE.pathTo(node);
-        if (path.contains(STORMCALLER)) {
+        List<UpgradeNode> path = SplashUpgrades.TREE.pathTo(node);
+        if (path.contains(SplashUpgrades.STORMCALLER)) {
             return Fork.STORMCALLER;
         }
-        return path.contains(HEXER) ? Fork.HEXER : Fork.NONE;
+        return path.contains(SplashUpgrades.HEXER) ? Fork.HEXER : Fork.NONE;
     }
 
     @Override
@@ -785,7 +635,7 @@ public final class SplashTower extends AbstractTower {
 
         @Override
         public void jump(HexJump jump) {
-            HEXES.stream().filter(hex -> hex.kind() == jump.hex().kind()).findFirst().ifPresent(hex ->
+            SplashUpgrades.HEXES.stream().filter(hex -> hex.kind() == jump.hex().kind()).findFirst().ifPresent(hex ->
                     SplashTower.this.sendCurse(hex, jump.from(), jump.to(), Dose.jumped(jump.hex().castTicks(),
                             jump.grownSlow(), jump.hex().stored(), SplashTower.this.hexesMark())));
         }
