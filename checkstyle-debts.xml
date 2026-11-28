@@ -30,7 +30,6 @@
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]TowerSprites\.java$"/>
 
     <!-- A default arm in a switch over a sealed type: a new variant compiles without being decided. -->
-    <suppress id="sealedSwitchDefault" files="[\\/]td[\\/]effect[\\/]ActiveEffects\.java$"/>
     <suppress id="sealedSwitchDefault" files="[\\/]td[\\/]enemy[\\/]AbilityState\.java$"/>
     <suppress id="sealedSwitchDefault" files="[\\/]td[\\/]enemy[\\/]MobTotals\.java$"/>
     <suppress id="sealedSwitchDefault" files="[\\/]td[\\/]tower[\\/]AbstractTower\.java$"/>

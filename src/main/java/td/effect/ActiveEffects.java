@@ -104,34 +104,34 @@ public final class ActiveEffects {
         if (EffectInteractions.blocks(this.active.keySet(), effect.kind())) {
             return;
         }
-        Effect incoming = effect;
-        switch (incoming.kind().rule().stacking()) {
-            case POOL -> this.applyPool(incoming);
-            case COUNT -> this.applyCount(incoming);
-            case SHARES -> {
-                Effect existing = this.active.get(incoming.kind());
-                this.active.put(incoming.kind(), existing == null ? incoming : existing.joinedBy(incoming));
-            }
-            case DOSE -> {
-                Effect existing = this.active.get(incoming.kind());
-                this.active.put(incoming.kind(), existing == null ? incoming : existing.dosedBy(incoming));
-            }
-            case TIMED -> {
-                Effect existing = this.active.get(incoming.kind());
-                boolean holding = existing != null && incoming.kind().isNotRenewed();
-                this.active.put(incoming.kind(), existing == null ? incoming
-                        : holding ? existing.encasedAlsoBy(incoming)
-                        : incoming.slowStrength() > 0f ? strongerSlowOf(existing, incoming)
-                        : strongerOf(existing, incoming));
-            }
+        // Each rule joins the effect there with the one coming in; with none there, what comes in holds.
+        switch (effect.kind().rule().stacking()) {
+            case POOL -> this.applyPool(effect);
+            case COUNT -> this.applyCount(effect);
+            case SHARES -> this.active.merge(effect.kind(), effect, Effect::joinedBy);
+            case DOSE -> this.active.merge(effect.kind(), effect, Effect::dosedBy);
+            case TIMED -> this.active.merge(effect.kind(), effect, ActiveEffects::timedJoin);
         }
+    }
+
+    /**
+     * A timed kind applied again: one that is not renewed only takes the stronger ice, a slow keeps the stronger, and
+     * anything else the stronger and the longer time.
+     */
+    private static Effect timedJoin(Effect held, Effect incoming) {
+        if (incoming.kind().isNotRenewed()) {
+            return held.encasedAlsoBy(incoming);
+        }
+        return incoming.slowStrength() > 0f ? strongerSlowOf(held, incoming) : strongerOf(held, incoming);
     }
 
     /** The share of speed {@code effect} takes away now: its strength, fading over the end of its own time. */
     private static float slowNow(Effect effect) {
         return switch (effect.dynamics()) {
-            case EffectDynamics.GrowingSlow growing -> effect.grownSlow();
-            default -> fadingSlowNow(effect);
+            case EffectDynamics.GrowingSlow _ -> effect.grownSlow();
+            case EffectDynamics.Flag _, EffectDynamics.Encasing _, EffectDynamics.Stacks _, EffectDynamics.Slow _,
+                 EffectDynamics.FuelPool _, EffectDynamics.Distance _, EffectDynamics.Dose _, EffectDynamics.Shares _ ->
+                    fadingSlowNow(effect);
         };
     }
 
@@ -152,17 +152,20 @@ public final class ActiveEffects {
      * Feeding it earns none, and the fade step of the marks it holds is its last application's.
      */
     private void applyPool(Effect incoming) {
-        Effect existing = this.active.get(incoming.kind());
-        if (existing == null) {
-            this.active.put(incoming.kind(), incoming);
+        boolean starts = !this.has(incoming.kind());
+        this.active.merge(incoming.kind(), incoming, ActiveEffects::fedBy);
+        if (starts) {
             for (EffectKind debuff : EffectInteractions.earnedBy(incoming.kind())) {
                 if (!this.isHeldByAnotherPool(debuff, incoming.kind())) {
                     this.addHeldStack(debuff, incoming.fadeTicks());
                 }
             }
-            return;
         }
-        List<FuelContribution> fuel = new ArrayList<>(existing.fuel());
+    }
+
+    /** A pool fed {@code incoming}'s fuel: a source already feeding it adds to its own share, a new one joins. */
+    private static Effect fedBy(Effect pool, Effect incoming) {
+        List<FuelContribution> fuel = new ArrayList<>(pool.fuel());
         for (FuelContribution more : incoming.fuel()) {
             int own = more.origin() == AttackOrigin.none() ? -1 : indexOfOrigin(fuel, more.origin());
             if (own >= 0) {
@@ -171,7 +174,7 @@ public final class ActiveEffects {
                 fuel.add(more);
             }
         }
-        this.active.put(incoming.kind(), existing.withFuel(fuel).withFuelFade(incoming.fadeTicks()));
+        return pool.withFuel(fuel).withFuelFade(incoming.fadeTicks());
     }
 
     private static int indexOfOrigin(List<FuelContribution> fuel, AttackOrigin origin) {
@@ -199,11 +202,16 @@ public final class ActiveEffects {
 
     /** One more stack of the shared count {@code kind}, with no hold of its own, losing a stack every {@code fadeTicks}. */
     private void addHeldStack(EffectKind kind, int fadeTicks) {
-        Effect existing = this.active.get(kind);
-        int stacks = Math.min(kind.maxStacks(), (existing == null ? 0 : existing.stacks()) + 1);
-        Effect count = existing == null ? Effect.counting(kind, stacks).withStacks(stacks, 0)
-                : existing.withStacks(stacks, existing.remainingTicks());
-        this.active.put(kind, count.withFadeTicks(fadeTicks));
+        this.active.put(kind, this.countAt(kind, Math.min(kind.maxStacks(), this.stacks(kind) + 1)).withFadeTicks(fadeTicks));
+    }
+
+    /** The shared count {@code kind} at {@code stacks}: the active one with its hold, or a new one holding nothing. */
+    private Effect countAt(EffectKind kind, int stacks) {
+        if (!this.has(kind)) {
+            return Effect.counting(kind, stacks).withStacks(stacks, 0);
+        }
+        Effect count = this.active.get(kind);
+        return count.withStacks(stacks, count.remainingTicks());
     }
 
     /**
@@ -213,22 +221,22 @@ public final class ActiveEffects {
      */
     private void applyCount(Effect incoming) {
         EffectKind kind = incoming.kind();
-        Effect existing = this.active.get(kind);
-        int before = existing == null ? 0 : existing.stacks();
+        int before = this.stacks(kind);
         int stacks = incoming.isHolder() ? Math.max(before, Math.min(kind.maxStacks(), incoming.stacks()))
                 : Math.min(kind.maxStacks(), before + incoming.stacks());
         if (stacks <= 0) {
             return;
         }
-        int remaining = Math.max(existing == null ? 0 : existing.remainingTicks(), incoming.remainingTicks());
+        int held = this.has(kind) ? this.active.get(kind).remainingTicks() : 0;
+        int remaining = Math.max(held, incoming.remainingTicks());
         this.progress[kind.ordinal()] = 0f;
         this.active.put(kind, incoming.withStacks(stacks, remaining));
     }
 
     /** Takes {@code fraction} of what every shield has left; a shield that is gone stays gone. */
     public void weakenShield(float fraction) {
-        Effect shield = this.active.get(EffectKind.SHIELD);
-        if (shield != null) {
+        if (this.has(EffectKind.SHIELD)) {
+            Effect shield = this.active.get(EffectKind.SHIELD);
             this.putShield(shield, shield.shieldPool().weakened(fraction));
         }
     }
@@ -239,10 +247,10 @@ public final class ActiveEffects {
      * less than a unit left breaks, and at no worth every shield the hit meets breaks and holds nothing.
      */
     public int absorb(DamageType type, int raw, float worth) {
-        Effect shield = this.active.get(EffectKind.SHIELD);
-        if (shield == null || raw <= 0) {
+        if (!this.has(EffectKind.SHIELD) || raw <= 0) {
             return 0;
         }
+        Effect shield = this.active.get(EffectKind.SHIELD);
         EffectDynamics.ShieldHit hit = shield.shieldPool().hitBy(type, raw, worth);
         this.putShield(shield, hit.left());
         return hit.absorbed();
@@ -258,9 +266,11 @@ public final class ActiveEffects {
 
     /** The active shield's pool, in points; {@link ShieldGauge#none()} without one. */
     public ShieldGauge shieldGauge() {
+        if (!this.has(EffectKind.SHIELD)) {
+            return ShieldGauge.none();
+        }
         Effect shield = this.active.get(EffectKind.SHIELD);
-        return shield == null ? ShieldGauge.none()
-                : new ShieldGauge(DamageUnits.inPoints(shield.shieldRemaining()), DamageUnits.inPoints(shield.shieldMax()));
+        return new ShieldGauge(DamageUnits.inPoints(shield.shieldRemaining()), DamageUnits.inPoints(shield.shieldMax()));
     }
 
     public boolean has(EffectKind kind) {
@@ -295,10 +305,10 @@ public final class ActiveEffects {
     /** Every active pool holds the marks it earns, at one pace whichever pools there are. */
     private void holdByPools() {
         for (EffectKind pool : POOLS) {
-            Effect effect = this.active.get(pool);
-            if (effect != null) {
+            if (this.has(pool)) {
+                int fadeTicks = this.active.get(pool).fadeTicks();
                 for (EffectKind debuff : EffectInteractions.earnedBy(pool)) {
-                    this.hold(debuff, Effect.STACK_INTERVAL_TICKS, debuff.maxStacks(), effect.fadeTicks());
+                    this.hold(debuff, Effect.STACK_INTERVAL_TICKS, debuff.maxStacks(), fadeTicks);
                 }
             }
         }
@@ -313,8 +323,7 @@ public final class ActiveEffects {
                 this.holdProgress[slot] = 0f;
                 continue;
             }
-            Effect existing = this.active.get(kind);
-            int stacks = existing == null ? 0 : existing.stacks();
+            int stacks = this.stacks(kind);
             float gathered = this.holdProgress[slot] + 1f / this.holdTicks[slot];
             while (gathered >= 1f && stacks < this.holdCap[slot]) {
                 gathered -= 1f;
@@ -322,9 +331,7 @@ public final class ActiveEffects {
             }
             this.holdProgress[slot] = stacks < this.holdCap[slot] ? gathered : 0f;
             if (stacks > 0) {
-                Effect count = existing == null ? Effect.counting(kind, stacks).withStacks(stacks, 0)
-                        : existing.withStacks(stacks, existing.remainingTicks());
-                this.active.put(kind, count.withFadeTicks(this.holdFade[slot]));
+                this.active.put(kind, this.countAt(kind, stacks).withFadeTicks(this.holdFade[slot]));
             }
             this.progress[slot] = 0f;
         }
@@ -335,20 +342,23 @@ public final class ActiveEffects {
      * field or an aura, rather than an application's own hold.
      */
     public boolean isHeld(EffectKind kind) {
-        Effect effect = this.active.get(kind);
-        return effect != null && kind.isCount()
-                && (this.heldNow[kind.ordinal()] || effect.isHolder() && effect.remainingTicks() > 0);
+        if (!this.has(kind) || !kind.isCount()) {
+            return false;
+        }
+        Effect count = this.active.get(kind);
+        return this.heldNow[kind.ordinal()] || count.isHolder() && count.remainingTicks() > 0;
     }
 
     /** How many sources keep a share of the active {@code kind}; {@code 0} when inactive or not kept in shares of stacks. */
     public int sources(EffectKind kind) {
-        Effect effect = this.active.get(kind);
-        return effect == null ? 0 : effect.stackShares().size();
+        return this.has(kind) ? this.active.get(kind).stackShares().size() : 0;
     }
 
     /** Ends the active {@code kind} and tells whether there was one, for an effect that one hit spends. */
     public boolean consume(EffectKind kind) {
-        return this.active.remove(kind) != null;
+        boolean active = this.has(kind);
+        this.active.remove(kind);
+        return active;
     }
 
     /** Active kinds in enum order, as a snapshot, for UI markers. */
@@ -362,10 +372,10 @@ public final class ActiveEffects {
      * count something holds, and for one that lasts for good.
      */
     public OptionalInt remainingTicks(EffectKind kind) {
-        Effect effect = this.active.get(kind);
-        if (effect == null || kind.isFuelPool() || effect.isLasting() || this.isHeld(kind)) {
+        if (!this.hasClock(kind)) {
             return OptionalInt.empty();
         }
+        Effect effect = this.active.get(kind);
         if (kind.isCount()) {
             return OptionalInt.of(effect.remainingTicks() > 0 ? effect.remainingTicks()
                     : Math.max(1, effect.fadeTicks() - (int) this.progress[kind.ordinal()]));
@@ -380,8 +390,7 @@ public final class ActiveEffects {
 
     /** The stack count of the active {@code kind}; {@code 0} when inactive or the kind does not stack. */
     public int stacks(EffectKind kind) {
-        Effect effect = this.active.get(kind);
-        return effect == null ? 0 : effect.stacks();
+        return this.has(kind) ? this.active.get(kind).stacks() : 0;
     }
 
     /** The active kind that keeps {@code kind} out now, if one does. */
@@ -394,15 +403,16 @@ public final class ActiveEffects {
      * Empty for every other kind.
      */
     public OptionalDouble fullness(EffectKind kind) {
-        Effect effect = this.active.get(kind);
-        if (effect == null) {
+        if (!this.has(kind)) {
             return OptionalDouble.empty();
         }
+        Effect effect = this.active.get(kind);
         return switch (kind.rule().stacking()) {
             case POOL -> OptionalDouble.of(Math.min(1f, burnTicksOf(effect.fuelLevel()) / FULL_BURN_TICKS));
             case TIMED -> switch (effect.dynamics()) {
                 case EffectDynamics.Slow _, EffectDynamics.GrowingSlow _ -> OptionalDouble.of(slowNow(effect));
-                default -> OptionalDouble.empty();
+                case EffectDynamics.Flag _, EffectDynamics.Encasing _, EffectDynamics.Stacks _, EffectDynamics.FuelPool _,
+                     EffectDynamics.Distance _, EffectDynamics.Dose _, EffectDynamics.Shares _ -> OptionalDouble.empty();
             };
             case COUNT, SHARES, DOSE -> OptionalDouble.empty();
         };
@@ -410,16 +420,14 @@ public final class ActiveEffects {
 
     /** The fuel the active pool {@code kind} holds, in points; empty for every other kind and when inactive. */
     public OptionalDouble fuelPointsLeft(EffectKind kind) {
-        Effect effect = this.active.get(kind);
-        return effect == null || !kind.isFuelPool() ? OptionalDouble.empty()
-                : OptionalDouble.of(DamageUnits.inPoints(effect.fuelLevel()));
+        return this.has(kind) && kind.isFuelPool()
+                ? OptionalDouble.of(DamageUnits.inPoints(this.active.get(kind).fuelLevel())) : OptionalDouble.empty();
     }
 
     /** The ticks the active pool {@code kind} takes to burn out if nothing feeds it; empty for every other kind. */
     public OptionalInt burnoutTicks(EffectKind kind) {
-        Effect effect = this.active.get(kind);
-        return effect == null || !kind.isFuelPool() ? OptionalInt.empty()
-                : OptionalInt.of(ticksToBurnOut(effect.fuelLevel()));
+        return this.has(kind) && kind.isFuelPool()
+                ? OptionalInt.of(ticksToBurnOut(this.active.get(kind).fuelLevel())) : OptionalInt.empty();
     }
 
     /** The ticks {@link #tickPool} takes to burn {@code fuel} out, counted the way it burns, not by the smooth curve. */
@@ -438,20 +446,24 @@ public final class ActiveEffects {
      * and a fading count's step; empty for a kind with no clock.
      */
     public OptionalInt clockTicks(EffectKind kind) {
-        Effect effect = this.active.get(kind);
-        if (effect == null || kind.isFuelPool() || effect.isLasting() || this.isHeld(kind)) {
+        if (!this.hasClock(kind)) {
             return OptionalInt.empty();
         }
+        Effect effect = this.active.get(kind);
         if (kind.isCount() && effect.remainingTicks() == 0) {
             return OptionalInt.of(Math.max(1, effect.fadeTicks()));
         }
         return OptionalInt.of(Math.max(effect.authoredDurationTicks(), effect.remainingTicks()));
     }
 
+    /** Whether the active {@code kind} runs down on a clock: not a pool, nor one that lasts for good or is held. */
+    private boolean hasClock(EffectKind kind) {
+        return this.has(kind) && !kind.isFuelPool() && !this.active.get(kind).isLasting() && !this.isHeld(kind);
+    }
+
     /** The share of speed the active {@code kind} takes away now; {@code 0f} if it isn't active or doesn't slow. */
     public float slowNow(EffectKind kind) {
-        Effect effect = this.active.get(kind);
-        return effect == null ? 0f : slowNow(effect);
+        return this.has(kind) ? slowNow(this.active.get(kind)) : 0f;
     }
 
     /** Whether a kind that stops the enemy is active. */
@@ -517,10 +529,10 @@ public final class ActiveEffects {
      * is the one that counts.
      */
     public void contributionOf(EffectKind kind, StatAccumulator<EnemyStat> accumulator) {
-        Effect effect = this.active.get(kind);
-        if (effect == null) {
+        if (!this.has(kind)) {
             return;
         }
+        Effect effect = this.active.get(kind);
         contribute(kind, effect, accumulator);
         this.strongestSlow().filter(effect::equals)
                 .ifPresent(slow -> accumulator.multiply(EnemyStat.MOVE_SPEED, 1f - slowNow(slow)));
@@ -567,10 +579,9 @@ public final class ActiveEffects {
                     this.irradiate(effect, dose);
                     yield countDown(effect.withDynamics(dose.decayed()));
                 }
-                case EffectDynamics.HealOverTime heal -> effect.afterTicks(1);
-                case EffectDynamics.ShieldPool shield -> effect.afterTicks(1);
-                case EffectDynamics.StackShares shares -> effect.afterTicks(1);
-                default -> countDown(effect);
+                case EffectDynamics.Shares _ -> effect.afterTicks(1);
+                case EffectDynamics.Flag _, EffectDynamics.Encasing _, EffectDynamics.Slow _,
+                     EffectDynamics.GrowingSlow _ -> countDown(effect);
             };
             if (next.isPresent()) {
                 entry.setValue(next.get());
