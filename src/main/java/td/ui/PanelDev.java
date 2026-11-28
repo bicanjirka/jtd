@@ -1,5 +1,6 @@
 package td.ui;
 
+import td.dev.CellReadout;
 import td.dev.DevControls;
 import td.dev.DevEffects;
 import td.dev.DevSelection;
@@ -60,7 +61,7 @@ import java.util.stream.IntStream;
  * the board, as Esc does, and while a field has the focus the button Enter presses shows the Enter chip.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
-public class PanelDev extends JPanel {
+public class PanelDev extends JPanel implements CellReadout {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -247,14 +248,17 @@ public class PanelDev extends JPanel {
         this.status.setText(message);
     }
 
+    @Override
     public void showPointerCell(int cellX, int cellY) {
         this.pointerCell.setText("Pointer  " + cellX + ", " + cellY);
     }
 
+    @Override
     public void clearPointerCell() {
         this.pointerCell.setText("Pointer  -");
     }
 
+    @Override
     public void showClickedCell(int cellX, int cellY) {
         this.clickedCell.setText("Clicked  " + cellX + ", " + cellY);
     }

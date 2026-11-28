@@ -2,7 +2,6 @@ package td;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import td.board.BoardGeometry;
 import td.dev.DevControls;
 import td.economy.EconomyListener;
 import td.economy.EconomyState;
@@ -12,7 +11,6 @@ import td.level.LevelDefinition;
 import td.level.LevelOutcome;
 import td.save.GameSave;
 import td.term.TermText;
-import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.ui.BoardFitLayout;
 import td.ui.BoardOverlays;
@@ -125,9 +123,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
 
     private final LoopDriver<RenderFrame> driver;
     private final LevelLifecycle lifecycle;
+    private final BoardPointer pointer;
     private boolean painting = false;
-    // Set by a board click that asked for an enemy; cleared with every deselection.
-    private boolean inspectingEnemy = false;
 
     private TooltipLayer tooltips;
     private Optional<ConfirmPopup> openQuestion = Optional.empty();
@@ -166,6 +163,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.gameWorld.playtestHooks().add(this.devControls::doTick);
         this.gameBoard = new GameBoard(this, this.gameWorld);
         initComponents();
+        this.pointer = new BoardPointer(this.engine, this.panelDev, this.gameConsole::selectTower,
+                this.panelTowerSelector::stopPlacing, this.panelTowerSelector::showPlacingSheet);
         this.devSession = new DevSession(this.engine, this.devControls, this.panelDev, this::unSelectTower,
                 this.gameConsole::selectTower, this::restoreGame);
         this.tooltips = new TooltipLayer(this.getLayeredPane(), TooltipDelays.standard());
@@ -568,7 +567,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     public void unSelectTower() {
         this.engine.unSelectTower();
         this.engine.clearEnemySelection();
-        this.inspectingEnemy = false;
+        this.pointer.forgetEnemy();
         this.gameConsole.unselectTower();
         this.gameConsole.getTowerInfo().setExternalText(this.statusMessage);
     }
@@ -583,28 +582,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         }
         this.requestFocusInWindow();
         Point boardPixel = this.gameBoard.boardPixelAt(evt);
-        int boardX = boardPixel.x;
-        int boardY = boardPixel.y;
         this.unSelectTower();
-        boolean wasPlacing = this.engine.isPlacingTower();
-        BoardGeometry board = this.gameWorld.getBoard();
-        if (board.containsPixel(boardX, boardY)) {
-            this.panelDev.showClickedCell(board.cellX(boardX), board.cellY(boardY));
-        }
-        Optional<Tower> clicked = this.engine.mouseClicked(boardX, boardY);
-        clicked.ifPresent(this.gameConsole::selectTower);
-        if (clicked.isEmpty() && !wasPlacing) {
-            this.engine.requestEnemySelectionAt(boardX, boardY);
-            this.inspectingEnemy = true;
-        }
-        if (wasPlacing && !this.engine.isPlacingTower()) {
-            this.panelTowerSelector.stopPlacing();
-        } else if (this.engine.isPlacingTower()) {
-            // Refused for want of cash: the shop sheet and the ghost stay up for the next try. The sheet first, since
-            // showing it clears the highlight.
-            this.panelTowerSelector.showPlacingSheet();
-            this.engine.highlightCell(boardX, boardY);
-        }
+        this.pointer.click(boardPixel.x, boardPixel.y);
     }
 
     /**
@@ -613,7 +592,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
      */
     private void showEnemyInspection() {
         PanelTowerInfo info = this.gameConsole.getTowerInfo();
-        if (!this.inspectingEnemy || info.hasSelectedTower()) {
+        if (!this.pointer.isInspectingEnemy() || info.hasSelectedTower()) {
             return;
         }
         this.driver.frame().flatMap(RenderFrame::enemyInspection)
@@ -629,17 +608,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
             this.requestFocusInWindow();
         }
         Point boardPixel = this.gameBoard.boardPixelAt(evt);
-        int boardX = boardPixel.x;
-        int boardY = boardPixel.y;
-        if (this.engine.isPlacingTower()) {
-            this.engine.highlightCell(boardX, boardY);
-        }
-        BoardGeometry board = this.gameWorld.getBoard();
-        if (board.containsPixel(boardX, boardY)) {
-            this.panelDev.showPointerCell(board.cellX(boardX), board.cellY(boardY));
-        } else {
-            this.panelDev.clearPointerCell();
-        }
+        this.pointer.move(boardPixel.x, boardPixel.y);
     }
 
     /** Where play stands, for what a key means. */
