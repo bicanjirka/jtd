@@ -128,6 +128,21 @@ class CinderTowerTest {
     }
 
     @Test
+    void aWaveStartsWithTheStreamReadyThoughTheLastWaveEndedInItsReload() {
+        CinderTower tower = this.tower();
+        this.enemies(FakeEnemyMob.at(150, 112));
+        int stream = Math.round(tower.stats().value(TowerStat.STREAM));
+        tickThrough(tower, 1, stream + 1);
+        FakeEnemyMob next = FakeEnemyMob.at(150, 112);
+        tower.readyForWave();
+        this.enemies(next);
+
+        tower.doTick(stream + 2);
+
+        assertThat(poured(next, EffectKind.BURN)).hasSize(1);
+    }
+
+    @Test
     void noStreamStartsWithoutAVisibleEnemyInRange() {
         CinderTower tower = this.tower();
         FakeEnemyMob ghost = FakeEnemyMob.ghostAt(150, 112);

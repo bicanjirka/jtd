@@ -125,13 +125,10 @@ public final class CinderTower extends AbstractTower {
     private final TurretAim turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, this.restHeading());
     private final OwnedMechanics<CinderMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
     private final TargetSelector nearest = PreferringSelector.priority(new NearestSelector(this.centerX, this.centerY));
-    /** Each enemy the cone fed this tick and what it was fed, for the look. */
-    private final List<Caught> caught = new ArrayList<>();
-    private FireClock clock = new FireClock(RELOAD_PERIOD_TICKS - 1);
+    private CinderFight fight = CinderFight.ready();
+    // What the last stream was, kept past a wave's end: the reload bar and the look read it until the next stream.
     private TowerStats streamStats = this.stats();
-    private int streamLeft;
     private OptionalInt streamEndedAt = OptionalInt.empty();
-    private Optional<EnemyMob> target = Optional.empty();
 
     public CinderTower(GameWorld context, int x, int y) {
         super(TowerFactory.Type.CINDER, new TowerBaseStats(FLAME_POINTS, RANGE, 0)
@@ -162,26 +159,26 @@ public final class CinderTower extends AbstractTower {
     protected void act(int gameTime) {
         CinderSpec spec = this.spec(this.mechanics.all());
         List<EnemyMob> inRange = spec.reach().matching(this.context.enemies());
-        this.caught.clear();
-        if (this.streamLeft == 0 && this.clock.isReady() && !inRange.isEmpty()) {
+        this.fight.caught.clear();
+        if (this.fight.streamLeft == 0 && this.fight.clock.isReady() && !inRange.isEmpty()) {
             this.streamStats = this.beginShot();
-            this.streamLeft = Math.max(1, Math.round(this.streamStats.value(TowerStat.STREAM)));
-            this.target = Optional.empty();
+            this.fight.streamLeft = Math.max(1, Math.round(this.streamStats.value(TowerStat.STREAM)));
+            this.fight.target = Optional.empty();
         }
-        if (this.streamLeft > 0 && this.target.filter(inRange::contains).isEmpty()) {
-            this.target = this.nearest.selectFrom(inRange);
+        if (this.fight.streamLeft > 0 && this.fight.target.filter(inRange::contains).isEmpty()) {
+            this.fight.target = this.nearest.selectFrom(inRange);
         }
-        this.turnTurret(this.turretAim, this.streamLeft > 0 ? this.target : this.nearest.selectFrom(inRange));
-        if (this.streamLeft > 0) {
+        this.turnTurret(this.turretAim, this.fight.streamLeft > 0 ? this.fight.target : this.nearest.selectFrom(inRange));
+        if (this.fight.streamLeft > 0) {
             this.pour(spec);
-            this.streamLeft--;
-            if (this.streamLeft == 0) {
+            this.fight.streamLeft--;
+            if (this.fight.streamLeft == 0) {
                 this.streamEndedAt = OptionalInt.of(gameTime);
-                this.clock.spend(this.streamStats.value(TowerStat.RELOAD) / RELOAD_PERIOD_TICKS);
-                this.target = Optional.empty();
+                this.fight.clock.spend(this.streamStats.value(TowerStat.RELOAD) / RELOAD_PERIOD_TICKS);
+                this.fight.target = Optional.empty();
             }
         } else {
-            this.clock.advance(this.attackRate());
+            this.fight.clock.advance(this.attackRate());
         }
     }
 
@@ -194,7 +191,7 @@ public final class CinderTower extends AbstractTower {
         double halfWidth = this.halfWidthRadians();
         float perTick = this.streamStats.damage() / TickRate.TICKS_PER_SECOND;
         float hot = DamageUnits.ofPoints(HeatstrokeMechanic.HOT_FUEL_POINTS);
-        int elapsed = Math.round(this.streamStats.value(TowerStat.STREAM)) - this.streamLeft;
+        int elapsed = Math.round(this.streamStats.value(TowerStat.STREAM)) - this.fight.streamLeft;
         boolean checksHeat = spec.heatstroke() && elapsed % Math.round(TickRate.TICKS_PER_SECOND) == 0;
         for (EnemyMob enemy : new InWedgeTargetQuery(this.centerX, this.centerY, heading, halfWidth)
                 .and(InRangeTargetQuery.everyone(this.centerX, this.centerY, this.rangeReal()))
@@ -202,7 +199,7 @@ public final class CinderTower extends AbstractTower {
             double off = this.offAxis(enemy, heading);
             boolean inCore = spec.core().moreAt(off, halfWidth) > 0f;
             float fed = this.feed(enemy, perTick * spec.flameAt(off, halfWidth), spec);
-            this.caught.add(new Caught(enemy, DamageUnits.inPoints(fed) * TickRate.TICKS_PER_SECOND, inCore));
+            this.fight.caught.add(new Caught(enemy, DamageUnits.inPoints(fed) * TickRate.TICKS_PER_SECOND, inCore));
             if (spec.singe()) {
                 this.applyEffect(enemy, sink -> Effect.singed(SingeMechanic.LINGER_TICKS, sink));
             }
@@ -240,10 +237,7 @@ public final class CinderTower extends AbstractTower {
 
     @Override
     protected void endFight() {
-        this.clock = new FireClock(RELOAD_PERIOD_TICKS - 1);
-        this.streamLeft = 0;
-        this.target = Optional.empty();
-        this.caught.clear();
+        this.fight = CinderFight.ready();
     }
 
     @Override
@@ -274,7 +268,7 @@ public final class CinderTower extends AbstractTower {
 
     /** Whether it is streaming now. */
     public boolean isStreaming() {
-        return this.streamLeft > 0;
+        return this.fight.streamLeft > 0;
     }
 
     /** The fuel its stream pours a second, in points, outside its bands. */
@@ -284,7 +278,7 @@ public final class CinderTower extends AbstractTower {
 
     /** Each enemy the cone fed this tick, in the order it fed them. */
     public List<Caught> caught() {
-        return List.copyOf(this.caught);
+        return List.copyOf(this.fight.caught);
     }
 
     /** The ticks since its last stream ended, while they are within {@code window}. */
@@ -295,7 +289,7 @@ public final class CinderTower extends AbstractTower {
     /** How much of the reload is left, from 1 as a stream ends down to 0 once it may stream again. */
     public float reloadLeft() {
         return this.isStreaming() ? 0f
-                : this.clock.remaining(this.streamStats.value(TowerStat.RELOAD) / RELOAD_PERIOD_TICKS);
+                : this.fight.clock.remaining(this.streamStats.value(TowerStat.RELOAD) / RELOAD_PERIOD_TICKS);
     }
 
     /** What its stream looks like now, as its nodes shape it. */
@@ -327,5 +321,23 @@ public final class CinderTower extends AbstractTower {
 
     public <R> R accept(TowerVisitor<R> visitor) {
         return visitor.visitCinderTower(this);
+    }
+
+    /** What a fight changes, ready for the next as {@link #ready()} builds it; a wave's end replaces it whole. */
+    @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
+    private static final class CinderFight {
+
+        /** Each enemy the cone fed this tick and what it was fed, for the look. */
+        private final List<Caught> caught = new ArrayList<>();
+        private final FireClock clock = new FireClock(RELOAD_PERIOD_TICKS - 1);
+        private int streamLeft;
+        private Optional<EnemyMob> target = Optional.empty();
+
+        private CinderFight() {
+        }
+
+        static CinderFight ready() {
+            return new CinderFight();
+        }
     }
 }
