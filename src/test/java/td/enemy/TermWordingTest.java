@@ -28,7 +28,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class TermWordingTest {
 
-    private static final float CELL_SIZE = 40f;
     private static final List<String> FORBIDDEN_WORDS = List.of("chilled", "chills", "burning", "burns", "burned",
             "frozen", "freezes", "shielded", "healing", "revealed", "reveals", "poisoned", "scorched", "sickened",
             "sundered", "exposed", "exposes", "marked", "marks", "resonating", "fractured", "dazed", "dazes",
@@ -133,7 +132,7 @@ class TermWordingTest {
             corpus.add(new Source(type + " shop", TermText.of(tower.inspect().description()), true));
         }
         EnemyCatalog catalog = EnemyCatalog.builtIn();
-        AbilityText.Words words = new AbilityText.Words(CELL_SIZE, id -> catalog.get(id).displayName());
+        AbilityText.Words words = new AbilityText.Words(id -> catalog.get(id).displayName());
         for (String id : catalog.ids()) {
             for (Rank rank : Rank.values()) {
                 EnemyDefinition definition = catalog.get(id, rank);

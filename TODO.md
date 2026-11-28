@@ -190,16 +190,6 @@ Each keeps the last answer with the key it was worked out for and works it out a
 - **Approach:** one small holder (the key, the value, one `volatile`) with `get(key, compute)`, the key compared as
   each site does now; `TowerInspector`'s `null` goes with it.
 
-### Ability radii are in pixels, the rest of the engine in cells
-
-`RadiusTarget`, the radii a cast reaches and the aura rings drawn from them are pixels, while zones, towers and the
-text that describes them speak in cells, so every ability radius is divided by the cell size wherever it is shown.
-
-- **Where:** `RadiusTarget`, the `RadiusTarget(...)` call sites in the enemy and level classes, `AbilityText`,
-  `EnemyDefinition.supportAura` and what reads it.
-- **Approach:** make `RadiusTarget` take cells and convert once where the mob measures distance, then let the
-  compiler find every call site; no save or wave-script format holds a radius.
-
 ### The round tables undercount a cheap build once a higher tier's bonus is open
 
 `TowerRounds` picks a round's best defence from builds the bench measured at their own top tier, so a build of tier

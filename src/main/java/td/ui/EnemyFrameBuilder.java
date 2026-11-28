@@ -533,7 +533,8 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         if (this.selected.isPresent() && this.selected.get() == mob) {
             this.add(this.overlayDraws, new EnemyRingDraw(Palette.SELECTION, x, y, selectionRadius, SELECTION_RING_ALPHA));
             supportAura.filter(aura -> leads).ifPresent(aura -> this.add(this.overlayDraws,
-                    new EnemyRingDraw(markerPaletteFor(aura.kind()), x, y, aura.radius(), SUPPORT_AURA_RING_ALPHA)));
+                    new EnemyRingDraw(markerPaletteFor(aura.kind()), x, y, aura.radiusCells() * mob.cellSize(),
+                            SUPPORT_AURA_RING_ALPHA)));
         }
         mob.definition().disruption().filter(aura -> leads).ifPresent(aura -> this.add(this.overlayDraws,
                 new EnemyRingDraw(Palette.DISRUPTION, x, y, aura.radius(), DISRUPTION_RING_ALPHA)));

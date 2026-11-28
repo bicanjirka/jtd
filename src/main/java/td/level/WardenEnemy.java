@@ -107,7 +107,7 @@ final class WardenEnemy {
                 IdentifiedAbility.anonymous(new Ability(AbilityTerm.ARCANE_WARD, new PeriodicTrigger(200),
                         new ApplyEffectAction(ShieldTemplate.magicOnly(health * 0.075f, 200), new SelfTarget()))),
                 IdentifiedAbility.anonymous(new Ability(AbilityTerm.AEGIS, new HealthThresholdTrigger(0.5f),
-                        new ApplyEffectAction(ShieldTemplate.untilBroken(1000), new RadiusTarget(150f)))),
+                        new ApplyEffectAction(ShieldTemplate.untilBroken(1000), new RadiusTarget(4.6875f)))),
                 // Re-arms after each hit, so it fires every time it is left alone, not just once.
                 IdentifiedAbility.anonymous(new Ability(AbilityTerm.RECOVER, new TimeSinceLastHitTrigger(200),
                         new ApplyEffectAction(new HealTemplate(health * 0.004f, 100), new SelfTarget()))),

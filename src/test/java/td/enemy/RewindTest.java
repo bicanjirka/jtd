@@ -61,7 +61,7 @@ class RewindTest {
 
     @Test
     void aRewindAtARadiusReachesTheAlliesNearItAndNotItself() {
-        DefinedEnemyMob keeper = this.rewinding(new RadiusTarget(80f));
+        DefinedEnemyMob keeper = this.rewinding(new RadiusTarget(2.5f));
         DefinedEnemyMob ally = EnemyFixtures.plainMob(this.world, 100, 1);
         int allyFull = ally.getHealth();
         int keeperFull = keeper.getHealth();

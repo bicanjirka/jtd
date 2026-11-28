@@ -23,8 +23,8 @@ import java.util.function.Function;
 /** What an ability says: when it fires, a colon, and what it does, every number from its own data. */
 final class AbilityText {
 
-    /** What a sentence needs from the world: the board's cell size and enemy names by id. */
-    record Words(float cellSize, Function<String, String> enemyName) {
+    /** What a sentence needs from the world: enemy names by id. */
+    record Words(Function<String, String> enemyName) {
     }
 
     private AbilityText() {
@@ -67,14 +67,14 @@ final class AbilityText {
             case ApplyEffectAction apply -> switch (apply.target()) {
                 case SelfTarget _ -> TermText.of("gains ").plus(effect(apply.template()));
                 case RadiusTarget radius -> TermText.of("gives every other enemy within "
-                        + TermNumbers.number(radius.radius() / words.cellSize()) + " cells ")
+                        + TermNumbers.number(radius.radiusCells()) + " cells ")
                         .plus(effect(apply.template()));
             };
             case LeaveZoneAction zone -> zoneText(zone);
             case RewindAction rewind -> TermText.of(switch (rewind.target()) {
                 case SelfTarget _ -> "turns its health back to what it was " + seconds(rewind.windowTicks()) + " before";
                 case RadiusTarget radius -> "turns the health of every other enemy within "
-                        + TermNumbers.number(radius.radius() / words.cellSize()) + " cells back to what it was "
+                        + TermNumbers.number(radius.radiusCells()) + " cells back to what it was "
                         + seconds(rewind.windowTicks()) + " before";
             }).plus(", as a ").plus(EffectKind.HEAL);
             case ShoveAlliesAction shove -> TermText.of("shoves every other enemy within "

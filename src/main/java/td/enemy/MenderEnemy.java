@@ -13,7 +13,7 @@ import java.util.List;
  */
 final class MenderEnemy {
 
-    private static final float BLESSING_RADIUS = 120f;
+    private static final float BLESSING_RADIUS_CELLS = 3.75f;
 
     private MenderEnemy() {
     }
@@ -47,7 +47,7 @@ final class MenderEnemy {
     /** The pulse every other ally within reach gets each second. */
     private static IdentifiedAbility heal(float perTick, int durationTicks) {
         return IdentifiedAbility.named("heal", new Ability(AbilityTerm.MEND, new PeriodicTrigger(20),
-                new ApplyEffectAction(new HealTemplate(perTick, durationTicks), new RadiusTarget(80f))));
+                new ApplyEffectAction(new HealTemplate(perTick, durationTicks), new RadiusTarget(2.5f))));
     }
 
     /** Its own mending, which a single hit interrupts. */
@@ -59,12 +59,12 @@ final class MenderEnemy {
     /** The heal it leaves on the allies around it as it dies. */
     private static IdentifiedAbility lastRites(float perTick, int durationTicks) {
         return IdentifiedAbility.named("lastRites", new Ability(AbilityTerm.LAST_RITES, new OnDeathTrigger(),
-                new ApplyEffectAction(new HealTemplate(perTick, durationTicks), new RadiusTarget(BLESSING_RADIUS))));
+                new ApplyEffectAction(new HealTemplate(perTick, durationTicks), new RadiusTarget(BLESSING_RADIUS_CELLS))));
     }
 
     /** The shield it leaves on the allies around it as it dies. */
     private static IdentifiedAbility lastWard(float points) {
         return IdentifiedAbility.named("lastWard", new Ability(AbilityTerm.LAST_WARD, new OnDeathTrigger(),
-                new ApplyEffectAction(new ShieldTemplate(points, 100), new RadiusTarget(BLESSING_RADIUS))));
+                new ApplyEffectAction(new ShieldTemplate(points, 100), new RadiusTarget(BLESSING_RADIUS_CELLS))));
     }
 }

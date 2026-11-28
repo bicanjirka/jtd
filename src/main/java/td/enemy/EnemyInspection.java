@@ -94,7 +94,7 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
         definition.disruption().ifPresent(aura -> traitEntries
                 .add(TraitEntry.of(TraitTerm.JAM, AbilityText.jam(aura, cellSize))));
         EnemyCatalog catalog = mob.enemyCatalog();
-        AbilityText.Words words = new AbilityText.Words(cellSize,
+        AbilityText.Words words = new AbilityText.Words(
                 id -> catalog.contains(id) ? catalog.get(id).displayName() : id);
         List<AbilityEntry> abilityEntries = abilityEntries(definition, ownSlot, words);
         List<AffixEntry> affixes = definition.affixes().stream()

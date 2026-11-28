@@ -30,7 +30,8 @@ import static org.assertj.core.api.Assertions.assertThatCode;
  */
 class DefinedEnemyMobAbilityTest {
 
-    private static final float RADIUS = 80f;
+    private static final float RADIUS_CELLS = 2.5f;
+    private static final float RADIUS = RADIUS_CELLS * BoardFixtures.SCALE;
     private static final int CAST_TICK = 3;
     private static final int HATCH_TICK = 40;
     private static final Damage LETHAL = Damage.physical(1_000_000_000);
@@ -43,7 +44,7 @@ class DefinedEnemyMobAbilityTest {
     }
 
     private static ApplyEffectAction healAround() {
-        return new ApplyEffectAction(new HealTemplate(1f, 20), new RadiusTarget(RADIUS));
+        return new ApplyEffectAction(new HealTemplate(1f, 20), new RadiusTarget(RADIUS_CELLS));
     }
 
     private static ApplyEffectAction onItself(EffectTemplate template) {
@@ -110,7 +111,7 @@ class DefinedEnemyMobAbilityTest {
     void aCastIsRecordedWithItsKindRadiusAndTickAndASelfCastHasNoRadius() {
         DefinedEnemyMob aroundCaster = EnemyFixtures.liveMob(this.world,
                 casting("warder", new PeriodicTrigger(CAST_TICK), new ApplyEffectAction(new ShieldTemplate(10f, 100),
-                        new RadiusTarget(RADIUS))));
+                        new RadiusTarget(RADIUS_CELLS))));
         DefinedEnemyMob selfCaster = EnemyFixtures.liveMob(this.world,
                 casting("vanisher", new PeriodicTrigger(CAST_TICK), onItself(new InvisibleTemplate(100))));
         boolean recordedBeforeCasting = aroundCaster.moments().lastAbilityCast().isPresent();

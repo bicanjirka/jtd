@@ -1,5 +1,5 @@
 package td.enemy;
 
-/** Every other valid enemy within {@code radius} pixels. */
-public record RadiusTarget(float radius) implements EffectTarget {
+/** Every other valid enemy within {@code radiusCells} cells. */
+public record RadiusTarget(float radiusCells) implements EffectTarget {
 }

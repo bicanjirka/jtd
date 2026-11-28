@@ -23,7 +23,7 @@ class SilenceTest {
 
     private static EnemyDefinition healingAround(String id, AbilityTrigger trigger) {
         return EnemyFixtures.simpleDefinition(id).withAbilities(List.of(new Ability(AbilityTerm.MEND, trigger,
-                new ApplyEffectAction(new HealTemplate(1f, HEAL_INTERVAL), new RadiusTarget(80f)))));
+                new ApplyEffectAction(new HealTemplate(1f, HEAL_INTERVAL), new RadiusTarget(2.5f)))));
     }
 
     private DefinedEnemyMob woundedAlly() {

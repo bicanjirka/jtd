@@ -9,7 +9,6 @@ import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.effect.HealTemplate;
-import td.fixtures.BoardFixtures;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.util.TickRate;
@@ -305,6 +304,6 @@ class ObservedEnemyTest {
     /** Heals every other enemy within {@code radiusCells} every tick. */
     private static Ability healing(float radiusCells) {
         return new Ability(AbilityTerm.MEND, new PeriodicTrigger(1),
-                new ApplyEffectAction(new HealTemplate(1f, 10), new RadiusTarget(radiusCells * BoardFixtures.SCALE)));
+                new ApplyEffectAction(new HealTemplate(1f, 10), new RadiusTarget(radiusCells)));
     }
 }

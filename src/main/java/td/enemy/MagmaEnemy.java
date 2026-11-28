@@ -19,7 +19,7 @@ final class MagmaEnemy {
     private static final float POOL_INTERVAL_SECONDS = 1.5f;
     private static final float POOL_LIFETIME_SECONDS = 5f;
     private static final float LAST_STAND_SECONDS = 10f;
-    private static final float SPELL_WARD_RADIUS = 120f;
+    private static final float SPELL_WARD_RADIUS_CELLS = 3.75f;
 
     private MagmaEnemy() {
     }
@@ -66,7 +66,7 @@ final class MagmaEnemy {
         return IdentifiedAbility.named("spellWard", new Ability(AbilityTerm.SPELL_WARD, new HealthThresholdTrigger(0.65f),
                 new ApplyEffectAction(
                         new SpellproofTemplate(stacks),
-                        new RadiusTarget(SPELL_WARD_RADIUS))));
+                        new RadiusTarget(SPELL_WARD_RADIUS_CELLS))));
     }
 
     /** Once nearly dead: far harder to hurt, to crit or to hold back for a while. */

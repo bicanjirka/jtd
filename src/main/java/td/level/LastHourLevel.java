@@ -248,6 +248,6 @@ final class LastHourLevel {
     /** Every seven seconds, turns the health of the allies near it back {@code windowTicks}. */
     private static IdentifiedAbility rewindAround(int windowTicks) {
         return IdentifiedAbility.named("rewind", new Ability(AbilityTerm.REWIND, new PeriodicTrigger(140),
-                new RewindAction(windowTicks, new RadiusTarget(90f))));
+                new RewindAction(windowTicks, new RadiusTarget(2.8125f))));
     }
 }

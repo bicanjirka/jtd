@@ -184,6 +184,6 @@ final class AmberHiveLevel {
 
     private static EnemyDefinition warding(EnemyDefinition nurse, float points) {
         return nurse.withAdditionalAbilities(List.of(IdentifiedAbility.named("ward", new Ability(AbilityTerm.WARD,
-                new PeriodicTrigger(100), new ApplyEffectAction(new ShieldTemplate(points, 60), new RadiusTarget(80f))))));
+                new PeriodicTrigger(100), new ApplyEffectAction(new ShieldTemplate(points, 60), new RadiusTarget(2.5f))))));
     }
 }

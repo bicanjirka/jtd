@@ -108,7 +108,7 @@ class BacklashTest {
     void anEnemyAppliesEffectsOnlyWhenOneOfItsAbilitiesGivesOne() {
         DefinedEnemyMob healer = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("healer")
                 .withAbilities(List.of(new Ability(AbilityTerm.MEND, new PeriodicTrigger(20),
-                        new ApplyEffectAction(new HealTemplate(1f, 20), new RadiusTarget(80f))))));
+                        new ApplyEffectAction(new HealTemplate(1f, 20), new RadiusTarget(2.5f))))));
         DefinedEnemyMob blinder = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("blinder")
                 .withAbilities(List.of(new Ability(AbilityTerm.BLINDING_BURST, new OnDeathTrigger(),
                         LeaveZoneAction.blindingField(2f, 0.5f)))));

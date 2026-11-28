@@ -67,7 +67,7 @@ final class GhostEnemy {
                 // A tick longer than the interval, so an ally that stays in radius never flickers
                 // visible, while a reveal holds until the next cast.
                 new PeriodicTrigger(SHROUD_TICKS),
-                new ApplyEffectAction(new InvisibleTemplate(SHROUD_TICKS + 1), new RadiusTarget(100f))));
+                new ApplyEffectAction(new InvisibleTemplate(SHROUD_TICKS + 1), new RadiusTarget(3.125f))));
     }
 
     /** Its vanishing act; a hit that also freezes suppresses the cast outright, since a frozen mob cannot cast. */

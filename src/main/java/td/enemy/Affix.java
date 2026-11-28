@@ -180,7 +180,7 @@ public enum Affix implements Term {
     },
     COMMANDING("Commanding") {
         private final RankValues<Integer> stacks = RankValues.of(10, 15, 20, 25, 30);
-        private final float reach = 80f;
+        private final float reachCells = 2.5f;
         private final int intervalTicks = Math.round(TickRate.TICKS_PER_SECOND);
         // Outlasts the interval, so an ally in reach stays covered and loses it soon after the commander falls.
         private final int holdTicks = Math.round(2 * TickRate.TICKS_PER_SECOND);
@@ -188,7 +188,7 @@ public enum Affix implements Term {
         @Override
         EnemyDefinition applyTo(EnemyDefinition definition, AffixContext context) {
             return this.castOnAllies(definition, AbilityTerm.COMMAND, new PeriodicTrigger(this.intervalTicks),
-                    new ResolveTemplate(this.stacks.at(context.rank()), this.holdTicks), this.reach);
+                    new ResolveTemplate(this.stacks.at(context.rank()), this.holdTicks), this.reachCells);
         }
 
         @Override
@@ -205,12 +205,12 @@ public enum Affix implements Term {
     },
     VENGEFUL("Vengeful") {
         private final RankValues<Float> seconds = RankValues.of(1.5f, 2f, 2.5f, 3f, 4f);
-        private final float reach = 80f;
+        private final float reachCells = 2.5f;
 
         @Override
         EnemyDefinition applyTo(EnemyDefinition definition, AffixContext context) {
             return this.castOnAllies(definition, AbilityTerm.VENGEANCE, new OnDeathTrigger(),
-                    new SprintTemplate(this.ticks(context.rank())), this.reach);
+                    new SprintTemplate(this.ticks(context.rank())), this.reachCells);
         }
 
         @Override
@@ -232,14 +232,14 @@ public enum Affix implements Term {
     },
     WARDING("Warding") {
         private final RankValues<Float> points = RankValues.of(40f, 80f, 160f, 320f, 640f);
-        private final float reach = 100f;
+        private final float reachCells = 3.125f;
         private final int intervalTicks = Math.round(5 * TickRate.TICKS_PER_SECOND);
         private final int holdTicks = Math.round(3 * TickRate.TICKS_PER_SECOND);
 
         @Override
         EnemyDefinition applyTo(EnemyDefinition definition, AffixContext context) {
             return this.castOnAllies(definition, AbilityTerm.SHIELD_WALL, new PeriodicTrigger(this.intervalTicks),
-                    ShieldTemplate.physicalOnly(this.points.at(context.rank()), this.holdTicks), this.reach);
+                    ShieldTemplate.physicalOnly(this.points.at(context.rank()), this.holdTicks), this.reachCells);
         }
 
         @Override
@@ -258,7 +258,7 @@ public enum Affix implements Term {
     MENDING("Mending") {
         // What the heal restores a tick; less than a Mender's own, which is the healer.
         private final RankValues<Float> perTick = RankValues.of(0.1f, 0.25f, 0.5f, 1f, 2f);
-        private final float reach = 80f;
+        private final float reachCells = 2.5f;
         private final int intervalTicks = Math.round(TickRate.TICKS_PER_SECOND);
         // Outlasts the interval, as Command's does.
         private final int holdTicks = Math.round(2 * TickRate.TICKS_PER_SECOND);
@@ -266,7 +266,7 @@ public enum Affix implements Term {
         @Override
         EnemyDefinition applyTo(EnemyDefinition definition, AffixContext context) {
             return this.castOnAllies(definition, AbilityTerm.MEND, new PeriodicTrigger(this.intervalTicks),
-                    new HealTemplate(this.perTick.at(context.rank()), this.holdTicks), this.reach);
+                    new HealTemplate(this.perTick.at(context.rank()), this.holdTicks), this.reachCells);
         }
 
         @Override
@@ -500,11 +500,11 @@ public enum Affix implements Term {
         return definition;
     }
 
-    /** {@code definition} casting {@code template} on every ally within {@code reach} when {@code trigger} fires. */
+    /** {@code definition} casting {@code template} on every ally within {@code reachCells} cells when {@code trigger} fires. */
     EnemyDefinition castOnAllies(EnemyDefinition definition, AbilityTerm term, AbilityTrigger trigger,
-            EffectTemplate template, float reach) {
+            EffectTemplate template, float reachCells) {
         return definition.withAdditionalAbilities(List.of(IdentifiedAbility.of(this,
-                new Ability(term, trigger, new ApplyEffectAction(template, new RadiusTarget(reach))))));
+                new Ability(term, trigger, new ApplyEffectAction(template, new RadiusTarget(reachCells))))));
     }
 
     /** Every stat but speed: health is no stat, and a doubled speed would be a different affix. */

@@ -10,9 +10,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class AbilityTextTest {
 
-    private static final float CELL = 40f;
-
-    private final AbilityText.Words words = new AbilityText.Words(CELL, id -> "Broodling");
+    private final AbilityText.Words words = new AbilityText.Words(id -> "Broodling");
 
     private String plain(Ability ability) {
         return AbilityText.of(ability, this.words).plain();
@@ -46,7 +44,7 @@ class AbilityTextTest {
     @Test
     void anAreaHealSaysHowFarItReachesInCells() {
         Ability mend = new Ability(AbilityTerm.MEND, new PeriodicTrigger(20),
-                new ApplyEffectAction(new HealTemplate(1f, 40), new RadiusTarget(2 * CELL)));
+                new ApplyEffectAction(new HealTemplate(1f, 40), new RadiusTarget(2f)));
 
         assertThat(this.plain(mend)).startsWith("every ").contains("every other enemy within 2 cells Heal of");
     }

@@ -97,7 +97,7 @@ final class RiftLevel {
                     .withAdditionalAbilities(List.of(eclipse(60))))
             .thenAt(Rank.BOSS, e -> e
                     .withStats(30f, 60f, 0f, 6f, 25f, 40f, 40f, 40f)
-                    .withAdditionalAbilities(List.of(eclipse(80, 150f))))
+                    .withAdditionalAbilities(List.of(eclipse(80, 4.6875f))))
             .build();
 
     /**
@@ -216,11 +216,11 @@ final class RiftLevel {
 
     /** Every few seconds, the allies around it vanish from aimed shots for {@code ticks}. */
     private static IdentifiedAbility eclipse(int ticks) {
-        return eclipse(ticks, 110f);
+        return eclipse(ticks, 3.4375f);
     }
 
-    private static IdentifiedAbility eclipse(int ticks, float radius) {
+    private static IdentifiedAbility eclipse(int ticks, float radiusCells) {
         return IdentifiedAbility.named("eclipse", new Ability(AbilityTerm.SHROUD, new PeriodicTrigger(100),
-                new ApplyEffectAction(new InvisibleTemplate(ticks), new RadiusTarget(radius))));
+                new ApplyEffectAction(new InvisibleTemplate(ticks), new RadiusTarget(radiusCells))));
     }
 }

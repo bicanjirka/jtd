@@ -133,7 +133,7 @@ public record EnemyDefinition(
         SupportAura largest = null;
         for (Ability ability : this.abilities()) {
             Optional<SupportAura> candidate = supportAuraFor(ability.action());
-            if (candidate.isPresent() && (largest == null || candidate.get().radius() > largest.radius())) {
+            if (candidate.isPresent() && (largest == null || candidate.get().radiusCells() > largest.radiusCells())) {
                 largest = candidate.get();
             }
         }
@@ -143,14 +143,14 @@ public record EnemyDefinition(
     private static Optional<SupportAura> supportAuraFor(AbilityAction action) {
         return switch (action) {
             case ApplyEffectAction apply -> switch (apply.target()) {
-                case RadiusTarget radiusTarget -> Optional.of(new SupportAura(apply.template().kind(), radiusTarget.radius()));
+                case RadiusTarget radiusTarget -> Optional.of(new SupportAura(apply.template().kind(), radiusTarget.radiusCells()));
                 case SelfTarget ignored -> Optional.empty();
             };
             case SpawnEnemiesAction ignored -> Optional.empty();
             case LeaveZoneAction ignored -> Optional.empty();
             case ShoveAlliesAction ignored -> Optional.empty();
             case RewindAction rewind -> switch (rewind.target()) {
-                case RadiusTarget radiusTarget -> Optional.of(new SupportAura(EffectKind.HEAL, radiusTarget.radius()));
+                case RadiusTarget radiusTarget -> Optional.of(new SupportAura(EffectKind.HEAL, radiusTarget.radiusCells()));
                 case SelfTarget ignored -> Optional.empty();
             };
         };

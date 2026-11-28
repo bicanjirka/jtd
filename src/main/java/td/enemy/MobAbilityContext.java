@@ -84,17 +84,22 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
                 this.caster.applyEffect(template.toEffect(MobAbilityContext::creditNoOne).from(this.source));
                 yield 1;
             }
-            case RadiusTarget radiusTarget -> this.applyToOthersInRadius(template, radiusTarget.radius());
+            case RadiusTarget radiusTarget -> this.applyToOthersInRadius(template, this.pixels(radiusTarget));
         };
-        float castRadius = switch (target) {
+        float castCells = switch (target) {
             case SelfTarget ignored -> 0f;
-            case RadiusTarget radiusTarget -> radiusTarget.radius();
+            case RadiusTarget radiusTarget -> radiusTarget.radiusCells();
         };
-        this.caster.moments().recordAbilityCast(template.kind(), castRadius, this.gameTime);
+        this.caster.moments().recordAbilityCast(template.kind(), castCells * this.world.getBoard().scale(), this.gameTime);
         MobObserver observer = this.caster.observer();
         if (observer.isOn()) {
-            observer.report(new MobEvent.Cast(template.kind(), castRadius / this.world.getBoard().scale(), targets));
+            observer.report(new MobEvent.Cast(template.kind(), castCells, targets));
         }
+    }
+
+    /** How far {@code target} reaches on this board, in the pixels the mobs stand at. */
+    private float pixels(RadiusTarget target) {
+        return target.radiusCells() * this.world.getBoard().scale();
     }
 
     /** @return how many it reached: none from a caster in daylight */
@@ -181,8 +186,9 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
                 yield 0f;
             }
             case RadiusTarget radiusTarget -> {
-                this.rewindOthersWithin(rewind.windowTicks(), radiusTarget.radius());
-                yield radiusTarget.radius();
+                float reach = this.pixels(radiusTarget);
+                this.rewindOthersWithin(rewind.windowTicks(), reach);
+                yield reach;
             }
         };
         // Drawn as a heal, which is what a rewind gives back.

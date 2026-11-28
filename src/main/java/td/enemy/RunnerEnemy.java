@@ -53,7 +53,7 @@ final class RunnerEnemy {
                 .withAgility(-20f)
                 .withTraits(List.of(new HurtSpeedTrait(1.4f)))
                 .withAbilities(List.of(new Ability(AbilityTerm.LAST_RITES, new OnDeathTrigger(),
-                        new ApplyEffectAction(new HealTemplate(4f, 40), new RadiusTarget(150f))))));
+                        new ApplyEffectAction(new HealTemplate(4f, 40), new RadiusTarget(4.6875f))))));
     }
 
     private static IdentifiedTrait hurtSpeed(float maxMultiplier) {

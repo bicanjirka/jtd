@@ -321,7 +321,7 @@ public final class DefinedEnemyMob implements EnemyMob {
     }
 
     /** The board's cell size in pixels. */
-    float cellSize() {
+    public float cellSize() {
         return this.gameWorld.getBoard().scale();
     }
 
