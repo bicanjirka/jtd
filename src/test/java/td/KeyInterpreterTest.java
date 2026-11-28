@@ -1,0 +1,144 @@
+package td;
+
+import org.junit.jupiter.api.Test;
+import td.KeyInterpreter.Key;
+import td.KeyInterpreter.Modifiers;
+import td.KeyInterpreter.Phase;
+import td.KeyInterpreter.Shortcut;
+import td.tower.TowerFactory;
+import td.util.TickSpeed;
+
+import java.util.Arrays;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class KeyInterpreterTest {
+
+    private static final Modifiers BARE = new Modifiers(false, false, false);
+    private static final KeyContext PLAYING = new KeyContext(false, KeyContext.Level.PLAYING, false, false);
+    private static final KeyContext PLACING = new KeyContext(false, KeyContext.Level.PLAYING, false, true);
+    private static final KeyContext OVER_WHILE_PLACING = new KeyContext(false, KeyContext.Level.OVER, false, true);
+    private static final KeyContext ASKING_WHILE_PLACING = new KeyContext(false, KeyContext.Level.PLAYING, true, true);
+
+    private static Map<Key, KeyCommand> everyKeyPressedIn(KeyContext context) {
+        return Arrays.stream(Key.values())
+                .collect(Collectors.toMap(Function.identity(), key -> KeyInterpreter.pressed(key, BARE, context)));
+    }
+
+    @Test
+    void noGameKeyWorksBehindAnOpenQuestion() {
+        Map<Key, KeyCommand> pressed = everyKeyPressedIn(ASKING_WHILE_PLACING);
+
+        assertThat(pressed.values()).containsOnly(KeyCommand.Act.PASS);
+    }
+
+    @Test
+    void onceTheLevelIsOverOnlyTheMenuRestartAndEscapeKeysStillWork() {
+        Map<Key, KeyCommand> pressed = everyKeyPressedIn(OVER_WHILE_PLACING);
+
+        assertThat(pressed).containsEntry(Key.MENU, KeyCommand.Act.RETURN_TO_MENU)
+                .containsEntry(Key.RESTART, KeyCommand.Act.RESTART_WAVE)
+                .containsEntry(Key.CANCEL, KeyCommand.Act.CANCEL_PLACING)
+                .containsEntry(Key.PAUSE, KeyCommand.Act.PASS)
+                .containsEntry(Key.PLAY, KeyCommand.Act.PASS)
+                .containsEntry(Key.FAST, KeyCommand.Act.PASS)
+                .containsEntry(Key.SUPER_FAST, KeyCommand.Act.PASS)
+                .containsEntry(Key.SELL, KeyCommand.Act.PASS)
+                .containsEntry(Key.CONFIRM, KeyCommand.Act.PASS);
+    }
+
+    @Test
+    void onceTheLevelIsOverNoTypedKeyBuysOrPlacesAnything() {
+        KeyContext over = new KeyContext(false, KeyContext.Level.OVER, false, false);
+
+        KeyCommand digit = KeyInterpreter.typed('1', BARE, over);
+        KeyCommand towerKey = KeyInterpreter.typed(TowerFactory.Type.values()[0].placementKey, BARE, over);
+
+        assertThat(digit).isEqualTo(KeyCommand.Act.PASS);
+        assertThat(towerKey).isEqualTo(KeyCommand.Act.PASS);
+    }
+
+    @Test
+    void escapeCancelsOnlyAPlacementInProgress() {
+        KeyCommand placing = KeyInterpreter.pressed(Key.CANCEL, BARE, PLACING);
+        KeyCommand notPlacing = KeyInterpreter.pressed(Key.CANCEL, BARE, PLAYING);
+
+        assertThat(placing).isEqualTo(KeyCommand.Act.CANCEL_PLACING);
+        assertThat(notPlacing).isEqualTo(KeyCommand.Act.PASS);
+    }
+
+    @Test
+    void whilePlacingTheTransportKeysStillRunTheGame() {
+        KeyCommand pause = KeyInterpreter.pressed(Key.PAUSE, BARE, PLACING);
+        KeyCommand fast = KeyInterpreter.pressed(Key.FAST, BARE, PLACING);
+
+        assertThat(pause).isEqualTo(KeyCommand.Act.PAUSE);
+        assertThat(fast).isEqualTo(new KeyCommand.Play(TickSpeed.FAST));
+    }
+
+    @Test
+    void aDigitBuysThatTiersSinglesAndEveryTowersKeyStartsPlacingIt() {
+        KeyCommand digit = KeyInterpreter.typed('3', BARE, PLAYING);
+
+        assertThat(digit).isEqualTo(new KeyCommand.BuySingles(3));
+        assertThat(TowerFactory.Type.values()).allSatisfy(type ->
+                assertThat(KeyInterpreter.typed(type.placementKey, BARE, PLAYING))
+                        .isEqualTo(new KeyCommand.PlaceTower(type)));
+    }
+
+    @Test
+    void onTheMenuATypedKeyGoesToTheLevelSelect() {
+        KeyContext menu = new KeyContext(true, KeyContext.Level.NONE, false, false);
+
+        KeyCommand typed = KeyInterpreter.typed('2', BARE, menu);
+
+        assertThat(typed).isEqualTo(new KeyCommand.StartLevel('2'));
+    }
+
+    @Test
+    void aKeyHeldWithAltOrCtrlIsNoBareShortcut() {
+        Modifiers alt = new Modifiers(true, false, false);
+        Modifiers ctrl = new Modifiers(false, true, false);
+        Modifiers meta = new Modifiers(false, false, true);
+
+        assertThat(KeyInterpreter.typed('1', alt, PLAYING)).isEqualTo(KeyCommand.Act.PASS);
+        assertThat(KeyInterpreter.typed('1', ctrl, PLAYING)).isEqualTo(KeyCommand.Act.PASS);
+        assertThat(KeyInterpreter.pressed(Key.PAUSE, alt, PLAYING)).isEqualTo(KeyCommand.Act.PASS);
+        assertThat(KeyInterpreter.pressed(Key.PAUSE, ctrl, PLAYING)).isEqualTo(KeyCommand.Act.PASS);
+        assertThat(KeyInterpreter.pressed(Key.PAUSE, meta, PLAYING)).isEqualTo(KeyCommand.Act.PASS);
+    }
+
+    @Test
+    void whileTheDevPanelShowsAltAloneRevealsItsChipsAndUsesUpThePressAndTheRelease() {
+        KeyCommand press = KeyInterpreter.shortcut(Shortcut.ALT, Phase.PRESSED, true, true);
+        KeyCommand release = KeyInterpreter.shortcut(Shortcut.ALT, Phase.RELEASED, true, true);
+        KeyCommand hidden = KeyInterpreter.shortcut(Shortcut.ALT, Phase.RELEASED, true, false);
+
+        assertThat(press).isEqualTo(KeyCommand.Act.SHOW_DEV_CHIPS);
+        assertThat(release).isEqualTo(KeyCommand.Act.HIDE_DEV_CHIPS);
+        assertThat(hidden).isEqualTo(KeyCommand.Act.PASS);
+    }
+
+    @Test
+    void theDevPanelsChordTogglesItOnlyAsItIsPressedInTheFocusedWindow() {
+        KeyCommand pressed = KeyInterpreter.shortcut(Shortcut.DEV_PANEL, Phase.PRESSED, true, false);
+        KeyCommand released = KeyInterpreter.shortcut(Shortcut.DEV_PANEL, Phase.RELEASED, true, true);
+        KeyCommand unfocused = KeyInterpreter.shortcut(Shortcut.DEV_PANEL, Phase.PRESSED, false, true);
+
+        assertThat(pressed).isEqualTo(KeyCommand.Act.TOGGLE_DEV_PANEL);
+        assertThat(released).isEqualTo(KeyCommand.Act.PASS);
+        assertThat(unfocused).isEqualTo(KeyCommand.Act.PASS);
+    }
+
+    @Test
+    void anyOtherKeyPressedIsOfferedToTheDevPanelsOwnShortcuts() {
+        KeyCommand pressed = KeyInterpreter.shortcut(Shortcut.OTHER, Phase.PRESSED, true, true);
+        KeyCommand typed = KeyInterpreter.shortcut(Shortcut.OTHER, Phase.TYPED, true, true);
+
+        assertThat(pressed).isEqualTo(KeyCommand.Act.OFFER_TO_DEV_PANEL);
+        assertThat(typed).isEqualTo(KeyCommand.Act.PASS);
+    }
+}
