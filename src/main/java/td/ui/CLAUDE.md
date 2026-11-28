@@ -6,7 +6,7 @@ No gameplay logic here. The UI observes engine listeners; the engine reaches the
 ## Render pipeline
 
 `BoardRenderer.buildFrame(gameTime, interpolationAlpha, animationSeconds)` runs on the
-`game-loop` thread and returns an immutable, AWT-free `RenderFrame`. `TowerDefense` publishes it
+`game-loop` thread and returns an immutable, AWT-free `RenderFrame`. `LoopDriver` publishes it
 through one `volatile`, and `TowerDefense.paintBoard` only paints what was published. Don't move
 frame building onto the EDT. `AsciiBoardRenderer` is a real second backend (DEBUG logging), which
 keeps the seam honest.
@@ -123,7 +123,7 @@ keeps the seam honest.
   tile, node and icon has the `Hud.ARC` corner, a chip or tag `Hud.ARC_SMALL`; panels and popups stay square.
   Selected looks one way everywhere: the strong border in the accent and the fill tinted toward it
   (`Hud.SELECTED_TINT`). Every key shows in `Hud.paintChip`, whose state is only its colours.
-- The loaded level's voice is the one HUD colour that isn't a constant: `TowerDefense.showVoiceOf` hands it to the panel
+- The loaded level's voice is the one HUD colour that isn't a constant: `GameScreen.showVoiceOf` hands it to the panel
   titles, the selected speed button and the XP bar when a level installs. Nothing else takes it.
 - Every component is `@ThreadConfined(EVENT_DISPATCH_THREAD)`. Nothing here is touched from tick
   code; per-frame cosmetics run on the EDT render pulse (`TowerDefense.repaintPublishedFrame`).
@@ -138,7 +138,7 @@ keeps the seam honest.
   the painted frame by its `BoardZoom`. Board pixels never change with the window, and a pointer
   becomes a board pixel only through `GameBoard.boardPixelAt`.
 - `BoardOverlays` and `GameBoard` share one `GridBagLayout` cell with identical constraints.
-  `TowerDefense.requestRender` repaints the *container* (repainting only the board erases the
+  `GameScreen.repaintBoard` repaints the *container* (repainting only the board erases the
   overlay). Overlay translucency is painted in `paintComponent`; an alpha background colour on an
   opaque component doesn't blend.
 - Tooltips are `TooltipPanel`s on the frame's popup layer, owned by one `TooltipLayer`; what is hovered, where a
