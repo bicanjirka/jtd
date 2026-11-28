@@ -11,16 +11,6 @@ class TurretAimTest {
     private static final double MAX_TURN = 0.3;
 
     @Test
-    void angleToPointsAlongPositiveXAtZeroRadians() {
-        assertThat(TurretAim.angleTo(0, 0, 10, 0)).isCloseTo(0.0, within(1e-9));
-    }
-
-    @Test
-    void angleToIncreasesTowardPositiveY() {
-        assertThat(TurretAim.angleTo(0, 0, 0, 10)).isCloseTo(Math.PI / 2, within(1e-9));
-    }
-
-    @Test
     void oneTickTurnsTowardTheDesiredAngleByAtMostTheMaxStep() {
         TurretAim aim = new TurretAim(MAX_TURN, 0);
 

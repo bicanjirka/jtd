@@ -28,21 +28,8 @@ public final class TurretAim {
         this.currentRadians = restRadians;
     }
 
-    /**
-     * The angle from one point to another, in {@code Graphics2D.rotate} convention: {@code 0} along
-     * {@code +X}, increasing toward {@code +Y}.
-     */
-    public static double angleTo(double fromX, double fromY, double toX, double toY) {
-        return Bearing.between(fromX, fromY, toX, toY);
-    }
-
     private static double clamp(double value, double bound) {
         return Math.max(-bound, Math.min(bound, value));
-    }
-
-    /** Wraps to {@code [-PI, PI)}. */
-    public static double normalizeRadians(double radians) {
-        return Bearing.normalized(radians);
     }
 
     /**
@@ -50,7 +37,7 @@ public final class TurretAim {
      */
     public void tick(double desiredRadians) {
         this.previousRadians = this.currentRadians;
-        double step = clamp(normalizeRadians(desiredRadians - this.currentRadians), this.maxTurnRadiansPerTick);
+        double step = clamp(Bearing.normalized(desiredRadians - this.currentRadians), this.maxTurnRadiansPerTick);
         this.currentRadians = this.currentRadians + step;
     }
 
@@ -67,7 +54,7 @@ public final class TurretAim {
 
     /** The heading between the last two ticks, blended the shorter way around. */
     public double radiansAt(double interpolationAlpha) {
-        double diff = normalizeRadians(this.currentRadians - this.previousRadians);
+        double diff = Bearing.normalized(this.currentRadians - this.previousRadians);
         return this.previousRadians + diff * interpolationAlpha;
     }
 

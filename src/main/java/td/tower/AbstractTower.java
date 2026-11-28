@@ -15,6 +15,7 @@ import td.enemy.EnemyMob;
 import td.enemy.EnemyTarget;
 import td.enemy.EnemyWalk;
 import td.enemy.HitResult;
+import td.path.Bearing;
 import td.stat.DisruptionPenalty;
 import td.stat.StatBreakdown;
 import td.stat.StatModifier;
@@ -183,7 +184,7 @@ public abstract class AbstractTower implements Tower {
                     double dy = point.y() - y;
                     return dx * dx + dy * dy;
                 }))
-                .map(nearest -> TurretAim.angleTo(x, y, nearest.x(), nearest.y()))
+                .map(nearest -> Bearing.between(x, y, nearest.x(), nearest.y()))
                 .orElse(0d);
     }
 
@@ -254,7 +255,7 @@ public abstract class AbstractTower implements Tower {
 
     /** The bearing from its centre to {@code enemy}, in radians. */
     protected final double bearingTo(EnemyTarget enemy) {
-        return TurretAim.angleTo(this.centerX, this.centerY, enemy.getX(), enemy.getY());
+        return Bearing.between(this.centerX, this.centerY, enemy.getX(), enemy.getY());
     }
 
     /** Turns {@code turret} toward {@code target}; with none, between waves, toward its rest. */

@@ -1,7 +1,7 @@
 package td.tower.pulse;
 
 
-import td.tower.TurretAim;
+import td.path.Bearing;
 import td.util.ThreadConfined;
 
 /**
@@ -54,7 +54,7 @@ public final class SonarSweep {
 
     public void advance() {
         this.previousRadians = this.currentRadians;
-        this.currentRadians = TurretAim.normalizeRadians(this.currentRadians - this.radiansPerTick);
+        this.currentRadians = Bearing.normalized(this.currentRadians - this.radiansPerTick);
     }
 
     /**
