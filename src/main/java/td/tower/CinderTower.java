@@ -126,6 +126,7 @@ public final class CinderTower extends AbstractTower {
             entry(THERMAL_SHOCK.id(), ThermalShockMechanic::new));
 
     private final TowerStatPublisher published = this.published();
+    private final ShotArming arming = this.arming();
     private final TowerHits hits = this.hits();
     private final TurretAim turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, this.restHeading());
     private final OwnedMechanics<CinderMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
@@ -166,7 +167,7 @@ public final class CinderTower extends AbstractTower {
         List<EnemyMob> inRange = spec.reach().matching(this.context.enemies());
         this.fight.caught.clear();
         if (this.fight.streamLeft == 0 && this.fight.clock.isReady() && !inRange.isEmpty()) {
-            this.streamStats = this.beginShot();
+            this.streamStats = this.arming.beginShot();
             this.fight.streamLeft = Math.max(1, Math.round(this.streamStats.value(TowerStat.STREAM)));
             this.fight.target = Optional.empty();
         }

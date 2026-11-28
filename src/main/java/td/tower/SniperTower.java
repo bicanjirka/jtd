@@ -182,6 +182,7 @@ public final class SniperTower extends AbstractTower {
             entry(HEADHUNTER.id(), HeadhunterMechanic::new));
 
     private final TowerStatPublisher published = this.published();
+    private final ShotArming arming = this.arming();
     private final TowerHits hits = this.hits();
     private final TowerStatuses statuses = this.statuses();
     private final TurretAim turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, this.restHeading());
@@ -268,15 +269,15 @@ public final class SniperTower extends AbstractTower {
      * Steady Aim stacks it is fired under; the stacks it builds are in the stats from then on.
      */
     private void fire(EnemyMob target, List<SniperMechanic> owned) {
-        List<TowerTerm> rounds = ROUNDS.stream().filter(this::primes).toList();
-        TowerStats stats = this.beginShot();
+        List<TowerTerm> rounds = ROUNDS.stream().filter(this.arming::primes).toList();
+        TowerStats stats = this.arming.beginShot();
         // After the charge the shot spent, under the stacks it is fired with.
         double firedRate = this.published.stats().attackRate();
         AimLock lock = this.fight.focus.lock(target, this.aimStackCap(), this.aimStacksPerShot());
         this.published.holdFocus(this.steadyAimStacks());
         float rangeShare = (float) (Math.hypot(target.getX() - this.centerX, target.getY() - this.centerY)
                 / stats.rangeReal());
-        HitAdjustment adjustment = this.hitAdjustment(target, HitKind.DIRECT, rangeShare, stats, lock.stacks(),
+        HitAdjustment adjustment = this.arming.adjustment(target, HitKind.DIRECT, rangeShare, stats, lock.stacks(),
                 lock.fresh());
         SniperShot unshaped = SniperShot.of(adjustment.applyTo(stats.attack())).scaledBy(adjustment.damageFactor())
                 .withAttackSpeedBonus(adjustment.attackSpeed()).asRounds(rounds);
@@ -334,7 +335,7 @@ public final class SniperTower extends AbstractTower {
         for (SniperMechanic mechanic : owned) {
             result = mechanic.settle(result, actions);
         }
-        this.report(result.target(), HitKind.DIRECT, result.critical(), result.killed());
+        this.arming.report(result.target(), HitKind.DIRECT, result.critical(), result.killed());
         for (SniperMechanic mechanic : owned) {
             mechanic.react(result, actions);
         }
@@ -373,7 +374,7 @@ public final class SniperTower extends AbstractTower {
 
     /** Whether the next shot is {@code round}, one of the counted shots its nodes prime. */
     public boolean nextShotIs(TowerTerm round) {
-        return this.primes(round);
+        return this.arming.primes(round);
     }
 
     /** Whether Frenzy runs now. */

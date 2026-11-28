@@ -244,6 +244,7 @@ public final class MortarTower extends AbstractTower {
     };
 
     private final TowerStatPublisher published = this.published();
+    private final ShotArming arming = this.arming();
     private final TowerHits hits = this.hits();
     private final TurretAim turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, this.restHeading());
     private final OwnedMechanics<MortarMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
@@ -441,7 +442,7 @@ public final class MortarTower extends AbstractTower {
 
     /** Fires {@code held} at {@code aim}; a Normal that carries a payload shows it. */
     private void fireAt(HeldShell held, Vec2 aim) {
-        Shell shell = new Shell(held.kind(), held.carried(), this.beginShot());
+        Shell shell = new Shell(held.kind(), held.carried(), this.arming.beginShot());
         this.firedAt = OptionalInt.of(this.tickNow());
         this.context.projectiles().add(new CannonballProjectile(this.centerX, this.centerY, aim.x(), aim.y(),
                 this.shellStats(shell), held.kind().look(), held.carried().map(ShellKind::look),
@@ -516,13 +517,13 @@ public final class MortarTower extends AbstractTower {
             double dx = enemy.getX() - x;
             double dy = enemy.getY() - y;
             boolean inCore = dx * dx + dy * dy <= core2;
-            HitAdjustment adjustment = this.hitAdjustment(enemy, HitKind.BLAST, 0f, stats);
+            HitAdjustment adjustment = this.arming.adjustment(enemy, HitKind.BLAST, 0f, stats);
             int amount = Math.round(damage * (inCore ? 1f : blast.edgeShare()) * adjustment.damageFactor());
             HitResult hit = this.hits.land(enemy, Damage.of(kind.damageType(), amount), adjustment.applyTo(stats.attack()));
             if (hit.dodged()) {
                 continue;
             }
-            this.report(enemy, HitKind.BLAST, hit.critical(), enemy.isDead());
+            this.arming.report(enemy, HitKind.BLAST, hit.critical(), enemy.isDead());
             this.crack(enemy, spec);
             this.carryPayload(enemy, shell, spec);
             if (kind == ShellKind.HEAVY) {

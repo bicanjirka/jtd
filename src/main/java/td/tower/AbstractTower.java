@@ -2,7 +2,6 @@ package td.tower;
 
 import td.damage.AttackOrigin;
 import td.economy.Refund;
-import td.effect.StackingDebuff;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyTarget;
 import td.enemy.EnemyWalk;
@@ -10,15 +9,6 @@ import td.path.Bearing;
 import td.stat.DisruptionPenalty;
 import td.stat.StatModifiers;
 import td.tower.ability.AbilityState;
-import td.tower.proc.AttackOutcome;
-import td.tower.proc.HitAdjustment;
-import td.tower.proc.HitBonus;
-import td.tower.proc.HitBonuses;
-import td.tower.proc.HitContext;
-import td.tower.proc.HitKind;
-import td.tower.proc.Proc;
-import td.tower.proc.ProcActions;
-import td.tower.proc.ProcRunner;
 import td.tower.targeting.Viewpoint;
 import td.tower.upgrade.Mechanic;
 import td.tower.upgrade.MechanicCatalogue;
@@ -32,7 +22,6 @@ import td.util.ThreadConfined;
 import td.util.TickRate;
 import td.world.GameWorld;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -81,7 +70,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     private final TowerHits hits;
     private final TowerStatuses statuses;
     private final AbilityBars abilityBars;
-    private final ProcActions procActions = new TowerProcActions();
+    private final ShotArming arming;
     private volatile TierRise tierRise = TierRise.none();
     // The tick of this tower's first turn when it was placed in play; empty for one a save brought back.
     private volatile OptionalInt placedAtTick = OptionalInt.empty();
@@ -91,12 +80,6 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     private int seenTier = -1;
     // The tiers earned when their own nodes' mechanics were last granted.
     private int grantedTiers;
-    private int shotsBegun;
-    // The bonuses and procs of the upgrades and tiers last seen, so a hit with none allocates nothing.
-    private UpgradeState armedFrom;
-    private int armedTiers = -1;
-    private List<HitBonus> armedBonuses = List.of();
-    private List<Proc> armedProcs = List.of();
     private float xpRemainder;
 
     /**
@@ -126,6 +109,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
                 context.random(), this::onKill);
         this.purchases = new TowerPurchases(paid, context.economy(), context.waves());
         this.upgrades = new TowerUpgrades(this, context, this.published, this.purchases, this.experience, mechanics);
+        this.arming = new ShotArming(this.upgrades, this.published, this.statuses, this.hits);
         SheetRows rows = new SheetRows(base, new AttackRows(base, this.published.authored(), this::cellPixels), this);
         TowerStatParts parts = new TowerStatParts(this.published, this.upgrades, context.towers());
         this.applied = new AppliedEffects(this.published, this.upgrades, this);
@@ -160,7 +144,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
      */
     @Override
     public final void endWave() {
-        this.shotsBegun = 0;
+        this.arming.endWave();
         this.published.forgetJam();
         this.ownedMechanics().renew();
         this.endFight();
@@ -232,6 +216,11 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
         return this.baseStats;
     }
 
+    /** What its nodes arm each of its shots and hits with. */
+    protected final ShotArming arming() {
+        return this.arming;
+    }
+
     /** The bars of the abilities it owns. */
     protected final AbilityBars abilityBars() {
         return this.abilityBars;
@@ -298,118 +287,10 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
         this.statuses.grant(status);
     }
 
-    /**
-     * Starts one attack: spends a shot of every shot status and returns the stats the attack uses. Call it
-     * once per attack, before the attack, and use what it returns for that attack's damage and attack
-     * profile: afterwards {@code stats()} may already be the next shot's.
-     */
-    protected final TowerStats beginShot() {
-        this.shotsBegun++;
-        List<Proc> procs = this.procs();
-        if (!procs.isEmpty()) {
-            ProcRunner.onShot(procs, this.shotsBegun, this.procActions);
-        }
-        TowerStats shot = this.published.stats();
-        this.statuses.spendShot();
-        return shot;
-    }
-
-    /** Whether the next attack is a counted one that a proc makes {@code term}. */
-    protected final boolean primes(TowerTerm term) {
-        for (Proc proc : this.procs()) {
-            int every = proc.trigger().shotInterval();
-            if (every > 0 && (this.shotsBegun + 1) % every == 0
-                    && proc.payload().grantedStatus().filter(status -> status.term() == term).isPresent()) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     /** Every owned ability, in the order bought, with its bar now. Game loop only. */
     @Override
     public final List<AbilityState> abilities() {
         return this.abilityBars.states();
-    }
-
-    /** How many attacks this tower has begun, the one beginning now included. */
-    protected final int shotNumber() {
-        return this.shotsBegun;
-    }
-
-    /** Procs the tower has without any node; none by default. */
-    protected List<Proc> baseProcs() {
-        return List.of();
-    }
-
-    /** What the hit bonuses add to a hit on {@code target} at {@code rangeShare} of range, with no focus. */
-    protected final HitAdjustment hitAdjustment(EnemyMob target, HitKind kind, float rangeShare, TowerStats shot) {
-        return this.hitAdjustment(target, kind, rangeShare, shot, 0, false);
-    }
-
-    /**
-     * What the hit bonuses add to a hit on {@code target}: {@code focus} attacks in a row on it, and
-     * whether this is the first at it. Nothing to fold returns {@link HitAdjustment#none()} at once.
-     */
-    protected final HitAdjustment hitAdjustment(EnemyMob target, HitKind kind, float rangeShare, TowerStats shot,
-                                                int focus, boolean freshTarget) {
-        List<HitBonus> bonuses = this.hitBonuses();
-        if (bonuses.isEmpty()) {
-            return HitAdjustment.none();
-        }
-        return HitBonuses.fold(bonuses, HitContext.of(target, kind, rangeShare, shot).withFocus(focus, freshTarget));
-    }
-
-    /** Tells the procs how a landed attack went, after the tower's own mechanics settled it. */
-    protected final void report(EnemyMob target, HitKind kind, boolean critical, boolean killed) {
-        List<Proc> procs = this.procs();
-        if (procs.isEmpty()) {
-            return;
-        }
-        ProcRunner.onOutcome(procs, new AttackOutcome(target, kind, critical, killed), this.procActions);
-    }
-
-    private List<HitBonus> hitBonuses() {
-        this.arm();
-        return this.armedBonuses;
-    }
-
-    private List<Proc> procs() {
-        this.arm();
-        return this.armedProcs;
-    }
-
-    private void arm() {
-        UpgradeState upgrades = this.published.upgrades();
-        int tiers = this.upgradeTree().tiersEarned(this.experience.xp(), upgrades);
-        if (upgrades == this.armedFrom && tiers == this.armedTiers) {
-            return;
-        }
-        // A standing bonus is in the stats already.
-        this.armedBonuses = upgrades.hitBonuses().stream().filter(bonus -> !bonus.standing()).toList();
-        this.armedProcs = concatenated(this.baseProcs(), procsOf(this.upgrades.heldNodes()));
-        this.armedFrom = upgrades;
-        this.armedTiers = tiers;
-    }
-
-    private static List<Proc> procsOf(List<UpgradeNode> nodes) {
-        List<Proc> all = new ArrayList<>();
-        for (UpgradeNode node : nodes) {
-            all.addAll(node.effects().procs());
-        }
-        return all;
-    }
-
-    private static <T> List<T> concatenated(List<T> first, List<T> second) {
-        if (second.isEmpty()) {
-            return List.copyOf(first);
-        }
-        if (first.isEmpty()) {
-            return List.copyOf(second);
-        }
-        List<T> all = new ArrayList<>(first);
-        all.addAll(second);
-        return List.copyOf(all);
     }
 
     /** This tower's turn: it notes the tick, then acts. */
@@ -639,7 +520,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     /** Game loop only: reads statuses and mechanic state. */
     @Override
     public final FightReadout liveReadout() {
-        return this.liveSheet.readout(this.statuses.states(), this.procs(), this.shotsBegun);
+        return this.liveSheet.readout(this.statuses.states(), this.arming.procs(), this.arming.shotsBegun());
     }
 
     /**
@@ -659,20 +540,6 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     @Override
     public StatModifiers<TowerStat> buffFor(Tower other) {
         return StatModifiers.none();
-    }
-
-    /** What a proc may make this tower do. */
-    private final class TowerProcActions implements ProcActions {
-
-        @Override
-        public void applyStacks(EnemyMob target, StackingDebuff debuff, int stacks) {
-            AbstractTower.this.hits.applyStacks(target, debuff, stacks);
-        }
-
-        @Override
-        public void grantStatus(TowerStatus status) {
-            AbstractTower.this.statuses.grant(status);
-        }
     }
 
     /** Marks this tower gone, so effects it applied stop crediting it after the refund. */

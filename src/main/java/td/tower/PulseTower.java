@@ -150,6 +150,7 @@ public final class PulseTower extends AbstractTower {
             entry(SWIFT_SHADOW.id(), SwiftShadowMechanic::new));
 
     private final TowerStatPublisher published = this.published();
+    private final ShotArming arming = this.arming();
     private final TowerHits hits = this.hits();
     private final OwnedMechanics<PulseMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
     private PulseFight fight = PulseFight.ready();
@@ -191,7 +192,7 @@ public final class PulseTower extends AbstractTower {
         List<TowerStats> shots = this.fight.shots;
         shots.clear();
         for (int shot = 0; shot < due; shot++) {
-            shots.add(this.beginShot());
+            shots.add(this.arming.beginShot());
         }
         boolean full = false;
         for (EnemyMob enemy : inside) {
@@ -221,7 +222,7 @@ public final class PulseTower extends AbstractTower {
         for (int hit = 0; hit < shots.size() && !enemy.isDead(); hit++) {
             TowerStats shot = shots.get(hit);
             if (hit == 0 || shot != shots.get(hit - 1)) {
-                adjustment = this.hitAdjustment(enemy, HitKind.FIELD, 0f, shot);
+                adjustment = this.arming.adjustment(enemy, HitKind.FIELD, 0f, shot);
             }
             int perTick = Math.round(shot.damage() / TickRate.TICKS_PER_SECOND * adjustment.damageFactor());
             this.hits.deal(enemy, Damage.magic(perTick), shot.attack().asPeriodic());
@@ -250,9 +251,9 @@ public final class PulseTower extends AbstractTower {
         TowerStats shot = this.published.stats();
         Damage ring = Damage.magic(DamageUnits.ofPoints(spec.knell()));
         for (EnemyMob enemy : inside) {
-            HitAdjustment adjustment = this.hitAdjustment(enemy, HitKind.FIELD, 0f, shot);
+            HitAdjustment adjustment = this.arming.adjustment(enemy, HitKind.FIELD, 0f, shot);
             boolean critical = this.hits.deal(enemy, ring.scaledBy(adjustment.damageFactor()), shot.attack());
-            this.report(enemy, HitKind.FIELD, critical, enemy.isDead());
+            this.arming.report(enemy, HitKind.FIELD, critical, enemy.isDead());
         }
         this.fight.lastKnell = OptionalInt.of(gameTime);
     }
@@ -289,7 +290,7 @@ public final class PulseTower extends AbstractTower {
                 continue;
             }
             float factor = inside.contains(enemy) ? sundial.inFieldFactor() : 1f;
-            HitAdjustment adjustment = this.hitAdjustment(enemy, HitKind.BEAM, 0f, shot);
+            HitAdjustment adjustment = this.arming.adjustment(enemy, HitKind.BEAM, 0f, shot);
             Damage hit = Damage.magic(DamageUnits.ofPoints(sundial.damagePoints() * factor))
                     .scaledBy(adjustment.damageFactor());
             HitResult result = this.hits.land(enemy, hit, aimed);
@@ -299,7 +300,7 @@ public final class PulseTower extends AbstractTower {
             if (enemy.effectStacks(EffectKind.TOLL) < PulseSpec.TOLL_CAP) {
                 this.hits.apply(enemy, _ -> Effect.toll(1));
             }
-            this.report(enemy, HitKind.BEAM, result.critical(), enemy.isDead());
+            this.arming.report(enemy, HitKind.BEAM, result.critical(), enemy.isDead());
         }
     }
 

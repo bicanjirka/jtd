@@ -168,6 +168,7 @@ public final class SeekerTower extends AbstractTower {
             entry(SHATTER.id(), ShatterMechanic::new));
 
     private final TowerStatPublisher published = this.published();
+    private final ShotArming arming = this.arming();
     private final TowerHits hits = this.hits();
     private final OwnedMechanics<SeekerMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
     private SeekerFight fight = SeekerFight.ready();
@@ -295,7 +296,7 @@ public final class SeekerTower extends AbstractTower {
 
     /** A missile of {@code kind} at {@code target}, leaving the ring at {@code slotRadians} along its orbit. */
     private void launch(MissileKind kind, EnemyMob target, double slotRadians) {
-        Shot shot = new Shot(kind, this.beginShot());
+        Shot shot = new Shot(kind, this.arming.beginShot());
         this.context.projectiles().add(new MissileProjectile(this.centerX, this.centerY, slotRadians + Math.PI / 2,
                 target, this.missileStats(shot.stats(), kind), new Guide(shot, target)));
     }
@@ -313,7 +314,7 @@ public final class SeekerTower extends AbstractTower {
         TowerStats stats = shot.stats();
         MissileKind kind = shot.kind();
         Optional<IceKind> iceBefore = iceOn(target);
-        HitAdjustment adjustment = this.hitAdjustment(target, HitKind.MISSILE, 0f, stats);
+        HitAdjustment adjustment = this.arming.adjustment(target, HitKind.MISSILE, 0f, stats);
         int amount = Math.round(kind.damageWith(stats) * adjustment.damageFactor());
         HitResult hit = this.hits.land(target, Damage.magic(amount), this.profileOf(shot, adjustment).asAimed());
         if (hit.dodged()) {
@@ -335,7 +336,7 @@ public final class SeekerTower extends AbstractTower {
                 this.fight.frozen.retake(target, kind, stats);
             }
         }
-        this.report(target, HitKind.MISSILE, hit.critical(), target.isDead());
+        this.arming.report(target, HitKind.MISSILE, hit.critical(), target.isDead());
     }
 
     /** The ice {@code enemy} is frozen in, if it is frozen. */

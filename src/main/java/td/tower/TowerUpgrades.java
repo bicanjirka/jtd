@@ -77,7 +77,12 @@ final class TowerUpgrades implements InspectedUpgrades {
 
     /** The tiers its XP has opened now, whose bonuses it holds. */
     int tiersEarned() {
-        return this.upgradeTree().tiersEarned(this.experience.xp(), this.published.upgrades());
+        return this.tiersEarnedWith(this.published.upgrades());
+    }
+
+    /** The tiers its XP opens for a tower owning {@code owned}. */
+    int tiersEarnedWith(UpgradeState owned) {
+        return this.upgradeTree().tiersEarned(this.experience.xp(), owned);
     }
 
     /** What is offered reads only the owned nodes (a gate is what reads the board), so it is kept until they change. */

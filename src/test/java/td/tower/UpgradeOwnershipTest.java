@@ -135,7 +135,7 @@ class UpgradeOwnershipTest {
     @Test
     void aStatusARemovedNodeGrantedEndsAtTheTowersNextTurn() {
         FakeTower tower = this.towerOwning(HASTY);
-        tower.beginShot();
+        tower.arming().beginShot();
         double hasted = tower.published().stats().attackRate();
 
         tower.downgrade(HASTY);

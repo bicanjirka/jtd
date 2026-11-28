@@ -246,6 +246,7 @@ public final class SplashTower extends AbstractTower {
             entry(UpgradeTree.tierNodeId(2), SpellMarkMechanic::new));
 
     private final TowerStatPublisher published = this.published();
+    private final ShotArming arming = this.arming();
     private final TowerHits hits = this.hits();
     private final TowerStatuses statuses = this.statuses();
     private final AbilityBars abilityBars = this.abilityBars();
@@ -325,7 +326,7 @@ public final class SplashTower extends AbstractTower {
     /** Throws a stone at where {@code target} stands: it flies with the stats it was thrown with, charged or not. */
     private void throwAt(EnemyMob target) {
         boolean charged = this.statuses.holds(TowerTerm.ARC);
-        TowerStats stats = this.beginShot();
+        TowerStats stats = this.arming.beginShot();
         Vec2 to = target.position();
         this.fight.stones.add(new Stone(to, stats, charged, this.flightOver(this.center(), to, STONE_CELLS_PER_TICK)));
         this.fight.clock.spend();
@@ -365,13 +366,13 @@ public final class SplashTower extends AbstractTower {
             double dx = enemy.getX() - at.x();
             double dy = enemy.getY() - at.y();
             float share = dx * dx + dy * dy <= core2 ? 1f : EDGE_SHARE;
-            HitAdjustment adjustment = this.hitAdjustment(enemy, HitKind.BLAST, 0f, stats);
+            HitAdjustment adjustment = this.arming.adjustment(enemy, HitKind.BLAST, 0f, stats);
             int amount = Math.round(stats.damage() * share * adjustment.damageFactor());
             HitResult hit = this.hits.land(enemy, Damage.physical(amount), adjustment.applyTo(stats.attack()));
             if (hit.dodged()) {
                 continue;
             }
-            this.report(enemy, HitKind.BLAST, hit.critical(), enemy.isDead());
+            this.arming.report(enemy, HitKind.BLAST, hit.critical(), enemy.isDead());
             credited += hit.credited();
             this.tag(enemy, hit, spec);
         }
@@ -421,7 +422,7 @@ public final class SplashTower extends AbstractTower {
         }
         TowerStats stats = run.stats();
         ArcSpec arc = run.spec();
-        HitAdjustment adjustment = this.hitAdjustment(target, HitKind.ARC, 0f, stats);
+        HitAdjustment adjustment = this.arming.adjustment(target, HitKind.ARC, 0f, stats);
         int amount = DamageUnits.ofPoints(arc.points() * adjustment.damageFactor());
         AttackProfile attack = adjustment.applyTo(stats.attack()).withCritChance(arc.critChance());
         attack = attack.withCritMultiplier(Math.max(attack.critMultiplier(), arc.critMultiplier()));
@@ -429,7 +430,7 @@ public final class SplashTower extends AbstractTower {
         HitResult hit = this.hits.land(target, Damage.magic(amount), attack);
         run.spend(target);
         if (!hit.dodged()) {
-            this.report(target, HitKind.ARC, hit.critical(), target.isDead());
+            this.arming.report(target, HitKind.ARC, hit.critical(), target.isDead());
             if (hit.critical()) {
                 this.abilityBars.earn(arc.critRefund());
             }
@@ -730,7 +731,7 @@ public final class SplashTower extends AbstractTower {
     private HitResult strike(EnemyMob enemy, Vec2 from, int amount, TowerStats stats, BoltKind kind) {
         HitResult hit = this.hits.land(enemy, Damage.magic(amount), stats.attack().withoutCrits());
         if (!hit.dodged()) {
-            this.report(enemy, HitKind.ARC, false, enemy.isDead());
+            this.arming.report(enemy, HitKind.ARC, false, enemy.isDead());
         }
         Bolt bolt = Bolt.cast(from, enemy, this.tickNow(), kind);
         this.fight.bolts.add(hit.dodged() ? bolt.missed() : bolt);

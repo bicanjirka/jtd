@@ -51,7 +51,6 @@ public final class FakeTower extends AbstractTower {
     private final OwnedMechanics<Mechanic> mechanics;
     private StatModifiers<TowerStat> given = StatModifiers.none();
     private int recalculations;
-    private List<Proc> baseProcs = List.of();
     private List<TermText> mechanicSentences = List.of();
 
     private FakeTower(GameWorld context, int x, int y, UpgradeTree tree, Optional<UpgradeState> ownedUpgrades,
@@ -125,13 +124,8 @@ public final class FakeTower extends AbstractTower {
 
     /** This tower, now with {@code procs} of its own, as if born with them. Set it before it attacks. */
     public FakeTower withBaseProcs(List<Proc> procs) {
-        this.baseProcs = List.copyOf(procs);
+        this.arming().bornWith(procs);
         return this;
-    }
-
-    @Override
-    protected List<Proc> baseProcs() {
-        return this.baseProcs;
     }
 
     /** This tower, every node of which now ends its words with {@code sentences}, as a mechanic's would. */
@@ -173,12 +167,12 @@ public final class FakeTower extends AbstractTower {
 
     /** What its hit bonuses add to a plain hit on {@code target} fired under {@code focus}. */
     public HitAdjustment hitOn(EnemyMob target, int focus) {
-        return this.hitAdjustment(target, HitKind.DIRECT, 1f, this.published().stats(), focus, false);
+        return this.arming().adjustment(target, HitKind.DIRECT, 1f, this.published().stats(), focus, false);
     }
 
     /** Tells its procs it landed a plain hit on {@code target}, as an attack would. */
     public void reportHit(EnemyMob target) {
-        this.report(target, HitKind.DIRECT, false, false);
+        this.arming().report(target, HitKind.DIRECT, false, false);
     }
 
     @Override

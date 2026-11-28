@@ -63,7 +63,7 @@
   while in range, then one past `td.path.FinishLine`, then a taunter; the preference is enemy state, never a player
   choice. A `TargetPriority` picks from what the tower tells it in a `PickContext`.
 - A hit bonus that holds on every hit and scales by focus alone is standing (`HitBonus.standing`): it is part of the
-  tower's stats at the focus the tower holds (`holdFocus`), never folded into a hit, so the Info pane shows it live.
+  tower's stats at the focus the tower holds (`published.holdFocus`), never folded into a hit, so the Info pane shows it live.
   A hit bonus's range (`HitAdjustment.range`) picks and reaches the target, so only a standing bonus may add it
   (`HitBonus` rejects any other).
 - `InWedgeTargetQuery` tests the *current* heading from `TurretAim.currentRadians()`, the same
@@ -92,7 +92,7 @@
 - A temporary or next-shot self-buff is a `TowerStatus` granted with `statuses.grant` (another tower's
   with `receiveStatus`): the same `TowerTerm` restarts, different terms stack. A named buff, debuff or
   mechanic is a `TowerTerm` (title, side, sentence from effect mentions).
-  Every attack starts with `beginShot()`, which spends shot charges and returns the stats for that
+  Every attack starts with `arming.beginShot()`, which spends shot charges and returns the stats for that
   attack; use them, not the published ones. A hit that lands ticks after its shot (a bullet, a shell)
   carries those stats to where it lands and never reads the live ones there.
 - How long a tower's timed buffs last is a stat (`BUFF_DURATION`). Every effect goes through `hits.apply`; nothing
@@ -172,7 +172,7 @@
 - An upgrade that applies a generic effect, grants a status, changes a hit conditionally, picks a target
   or flips a capability is data on its node: `withProc`, `withHitBonus`, `withTargeting` (the first
   owned node that sets one decides), `withCapability`. Every attacking tower applies
-  `hitAdjustment(...)` to each hit it computes and reports each landed attack with `report(...)` after
+  `arming.adjustment(...)` to each hit it computes and reports each landed attack with `arming.report(...)` after
   its mechanics settled it; hit bonuses add. A hit aimed at one enemy is `asAimed()` and lands through `hits.land`;
   a dodge is never reported nor settled by mechanics that answer a landed hit.
 - Never check `owns(...)` in tower code; Checkstyle rejects it.

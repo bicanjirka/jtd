@@ -3,7 +3,7 @@
 Constraints for `SplashTower` (in `td.tower`) (and its Stormcaller and Hexer forks) and its mechanics in this package. The
 rules shared by every tower are in `td/tower/CLAUDE.md`.
 
-- A stone is unguided: it flies to where its target stood when thrown, with the stats of its `beginShot`, and lands
+- A stone is unguided: it flies to where its target stood when thrown, with the stats of its `arming.beginShot`, and lands
   on everyone within `BLAST_EDGE`, hidden enemies included: the core (`AREA_RADIUS`) at full damage, the rest at the
   edge share. Every landing, jump, curse, spark and soul waits out its own flight and lands on the tick it arrives,
   never earlier.

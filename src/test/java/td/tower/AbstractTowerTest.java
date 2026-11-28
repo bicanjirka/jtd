@@ -908,8 +908,8 @@ class AbstractTowerTest {
                 TowerStatus.nextShots(TowerTerm.FOURTH_SHOT, 1, TowerModifiers.critChance(0.5f))));
         FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.none()).withBaseProcs(List.of(everySecond));
 
-        TowerStats first = tower.beginShot();
-        TowerStats second = tower.beginShot();
+        TowerStats first = tower.arming().beginShot();
+        TowerStats second = tower.arming().beginShot();
 
         assertThat(first.critChance()).isZero();
         assertThat(second.critChance()).isEqualTo(0.5f);
@@ -944,7 +944,7 @@ class AbstractTowerTest {
     void aTowerWithNoBonusesAdjustsNothing() {
         FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.none());
 
-        HitAdjustment adjustment = tower.hitAdjustment(FakeEnemyMob.at(0, 0),
+        HitAdjustment adjustment = tower.arming().adjustment(FakeEnemyMob.at(0, 0),
                 HitKind.DIRECT, 0.5f, tower.published().stats());
 
         assertThat(adjustment).isSameAs(HitAdjustment.none());
