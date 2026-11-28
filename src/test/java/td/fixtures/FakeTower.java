@@ -89,12 +89,12 @@ public final class FakeTower extends AbstractTower {
 
     /** Earns {@code units} of its currency, as its attack would. */
     public void earn(AbilityUnits units) {
-        this.earnAbilities(units);
+        this.abilityBars().earn(units);
     }
 
     /** Tries every ability whose cost is in, as its tick would; {@code cast} says whether one found a target. */
     public void castReady(Predicate<Mechanic> cast) {
-        this.castReadyAbilities(this.mechanics.all(), cast);
+        this.abilityBars().castReady(this.mechanics.all(), cast);
     }
 
     @Override

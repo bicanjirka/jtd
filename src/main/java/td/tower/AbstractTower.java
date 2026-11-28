@@ -9,9 +9,7 @@ import td.enemy.EnemyWalk;
 import td.path.Bearing;
 import td.stat.DisruptionPenalty;
 import td.stat.StatModifiers;
-import td.tower.ability.AbilityCharge;
 import td.tower.ability.AbilityState;
-import td.tower.ability.AbilityUnits;
 import td.tower.proc.AttackOutcome;
 import td.tower.proc.HitAdjustment;
 import td.tower.proc.HitBonus;
@@ -39,7 +37,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -83,6 +80,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     private final TowerAccounting accounting;
     private final TowerHits hits;
     private final TowerStatuses statuses;
+    private final AbilityBars abilityBars;
     private final ProcActions procActions = new TowerProcActions();
     private volatile TierRise tierRise = TierRise.none();
     // The tick of this tower's first turn when it was placed in play; empty for one a save brought back.
@@ -123,6 +121,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
         this.published = new TowerStatPublisher(this, base, this.experience, context.towers(), scale);
         this.accounting = new TowerAccounting(context.waves(), this::tickNow);
         this.statuses = new TowerStatuses(this.published, this::tickNow);
+        this.abilityBars = new AbilityBars(mechanics);
         this.hits = new TowerHits(this, this.published, this.accounting, context.towers(), context.economy(),
                 context.random(), this::onKill);
         this.purchases = new TowerPurchases(paid, context.economy(), context.waves());
@@ -233,6 +232,11 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
         return this.baseStats;
     }
 
+    /** The bars of the abilities it owns. */
+    protected final AbilityBars abilityBars() {
+        return this.abilityBars;
+    }
+
     /** The statuses it holds, a shot's charges among them. */
     protected final TowerStatuses statuses() {
         return this.statuses;
@@ -322,36 +326,10 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
         return false;
     }
 
-    /**
-     * Puts {@code earned} into every owned ability's bar at once: the abilities charge together from one currency, not
-     * from a pool they share.
-     */
-    protected final void earnAbilities(AbilityUnits earned) {
-        for (Mechanic mechanic : this.ownedMechanics().all()) {
-            mechanic.ability().ifPresent(charge -> charge.earn(earned));
-        }
-    }
-
-    /**
-     * Casts every owned ability whose cost is in, in the order they were bought: {@code cast} tries one and says
-     * whether it found a target and cast. Only a cast pays its cost; one with no target waits, full, for the next try.
-     *
-     * @param owned the tower's mechanics, read once for this action
-     */
-    protected final <M extends Mechanic> void castReadyAbilities(List<M> owned, Predicate<M> cast) {
-        for (M mechanic : owned) {
-            mechanic.ability().filter(AbilityCharge::isReady).filter(ready -> cast.test(mechanic))
-                    .ifPresent(AbilityCharge::spend);
-        }
-    }
-
     /** Every owned ability, in the order bought, with its bar now. Game loop only. */
     @Override
     public final List<AbilityState> abilities() {
-        return this.ownedMechanics().all().stream()
-                .flatMap(mechanic -> mechanic.ability().stream())
-                .map(AbilityCharge::state)
-                .toList();
+        return this.abilityBars.states();
     }
 
     /** How many attacks this tower has begun, the one beginning now included. */

@@ -248,6 +248,7 @@ public final class SplashTower extends AbstractTower {
     private final TowerStatPublisher published = this.published();
     private final TowerHits hits = this.hits();
     private final TowerStatuses statuses = this.statuses();
+    private final AbilityBars abilityBars = this.abilityBars();
     private final OwnedMechanics<SplashMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
     private final TargetSelector randomAim;
     private final Hexing hexing = new Hexing();
@@ -300,7 +301,7 @@ public final class SplashTower extends AbstractTower {
         if (ready || casting) {
             List<EnemyMob> inReach = spec.reach().matching(this.context.enemies());
             if (!inReach.isEmpty()) {
-                this.castReadyAbilities(owned, mechanic -> mechanic.cast(new Casting(spec, inReach,
+                this.abilityBars.castReady(owned, mechanic -> mechanic.cast(new Casting(spec, inReach,
                         spec.spellsMark() && mechanic.ability().map(AbilityCharge::ability)
                                 .filter(SpellMarkMechanic::isSpell).isPresent())));
                 if (ready) {
@@ -344,7 +345,7 @@ public final class SplashTower extends AbstractTower {
         Arrivals.takeDue(this.fight.curses, curse -> curse.curse().flight().landsAt(), now)
                 .forEach(curse -> this.landCurse(curse, spec));
         Arrivals.takeDue(this.fight.wisps, wisp -> wisp.wisp().flight().landsAt(), now)
-                .forEach(wisp -> this.earnAbilities(wisp.pays()));
+                .forEach(wisp -> this.abilityBars.earn(wisp.pays()));
     }
 
     /**
@@ -375,7 +376,7 @@ public final class SplashTower extends AbstractTower {
             this.tag(enemy, hit, spec);
         }
         if (spec.passive() != Passive.NONE && credited > 0L) {
-            this.earnAbilities(AbilityUnits.forDamage((int) Math.min(Integer.MAX_VALUE, credited), spec.damagePerUnit()));
+            this.abilityBars.earn(AbilityUnits.forDamage((int) Math.min(Integer.MAX_VALUE, credited), spec.damagePerUnit()));
         }
         this.fight.blasts.add(new Blast(at, core, edge, this.tickNow()));
         if (stone.charged()) {
@@ -430,7 +431,7 @@ public final class SplashTower extends AbstractTower {
         if (!hit.dodged()) {
             this.report(target, HitKind.ARC, hit.critical(), target.isDead());
             if (hit.critical()) {
-                this.earnAbilities(arc.critRefund());
+                this.abilityBars.earn(arc.critRefund());
             }
             this.fight.bolts.add(Bolt.jump(hop.from(), target, this.tickNow(), hit.critical()));
             if (arc.spell() && spec.spellsMark()) {

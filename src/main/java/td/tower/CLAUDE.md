@@ -106,8 +106,8 @@
 - An ability that charges up (`td.tower.ability`) is an `Ability` (its term, its currency's term, a whole cost) in an
   `AbilityCharge` that the node's mechanic holds and hands out through `Mechanic.ability()`. Living with the mechanic,
   its bar starts over whenever the mechanics are renewed, so every wave starts it at one unit (ADR 0021).
-- The tower earns through `earnAbilities`, which fills every owned ability's bar at once, and casts through
-  `castReadyAbilities`, which tries each full one in purchase order and pays only for a cast that found a target. A
+- The tower earns through `abilityBars.earn`, which fills every owned ability's bar at once, and casts through
+  `abilityBars.castReady`, which tries each full one in purchase order and pays only for a cast that found a target. A
   cast never takes the place of the normal attack. Never fill or spend a bar another way.
 - Every number of an ability is authored in units (`AbilityUnits.whole`, `of`, `forDamage`); the finer count the
   value keeps is never shown or tuned.
