@@ -150,7 +150,7 @@ class DefinedEnemyMobEffectTest {
         DefinedEnemyMob enemy = EnemyFixtures.liveMob(context, EnemyFixtures.simpleDefinition("blessed").withSpirit(60f));
         enemy.applyEffect(Effect.heal(100, 40, DamageSink.none()));
 
-        StatBreakdown breakdown = enemy.breakdown(EnemyStat.REGENERATION);
+        StatBreakdown breakdown = enemy.inspect().breakdowns().get(EnemyStat.REGENERATION);
 
         assertThat(breakdown.together()).isEqualTo(100f);
         assertThat(breakdown.scaled()).extracting(part -> part.modifier().multiply()).containsExactly(1.6f);

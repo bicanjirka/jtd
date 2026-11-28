@@ -17,18 +17,12 @@ import td.path.Vec2;
 import td.stat.BaseStats;
 import td.stat.EnemyStat;
 import td.stat.StatAccumulator;
-import td.stat.StatBreakdown;
 import td.stat.StatCurves;
-import td.stat.StatModifier;
-import td.stat.StatPart;
-import td.stat.StatRecorder;
 import td.stat.StatSheet;
 import td.stat.StatView;
-import td.term.TermText;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 
-import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
@@ -372,34 +366,6 @@ public final class DefinedEnemyMob implements EnemyMob {
         return this.moments.inGainedOrder(kinds);
     }
 
-    /**
-     * What {@code stat} is made of now: base, each trait and active effect that changes it, and the result; for
-     * regeneration, also what spirit makes it worth, so the result is what a tick restores.
-     */
-    StatBreakdown breakdown(EnemyStat stat) {
-        TraitContext context = this.traitContext();
-        List<StatPart> parts = new ArrayList<>();
-        for (Trait trait : this.traits) {
-            StatModifier modifier = trait.modifiers(context).get(stat);
-            if (!modifier.equals(StatModifier.none())) {
-                parts.add(new StatPart(TermText.of(trait.entry().term()), 1, stat, modifier));
-            }
-        }
-        for (EffectKind kind : this.activeEffects.activeKinds()) {
-            StatModifier modifier = StatRecorder.of(stat, acc -> this.activeEffects.contributionOf(kind, acc));
-            if (!modifier.equals(StatModifier.none())) {
-                parts.add(new StatPart(TermText.of(kind), Math.max(1, this.activeEffects.stacks(kind)), stat,
-                        modifier));
-            }
-        }
-        float current = this.stats.value(stat);
-        if (stat == EnemyStat.REGENERATION && this.restoreFactor() != 1f && current > 0f) {
-            parts.add(new StatPart(TermText.of(EnemyStat.SPIRIT), 1, stat, StatModifier.times(this.restoreFactor())));
-            current = this.restoredPerTick();
-        }
-        return StatBreakdown.resolved(stat, this.baseStat(stat), parts, current);
-    }
-
     /** The effects on it, for the inspection to read in place of a forward per query. */
     ActiveEffects liveEffects() {
         return this.activeEffects;
@@ -699,7 +665,8 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.gameWorld.enemies().reportEnded(this);
     }
 
-    private TraitContext traitContext() {
+    /** What its traits read of it now. */
+    TraitContext traitContext() {
         return new TraitContext(this.getHealthFraction(), this.alliesNearby);
     }
 
@@ -829,7 +796,7 @@ public final class DefinedEnemyMob implements EnemyMob {
     }
 
     /** What spirit makes its recovery worth: regeneration restores this many times itself, a shield holds as much. */
-    private float restoreFactor() {
+    float restoreFactor() {
         return StatCurves.restoreFactor(this.stats.value(EnemyStat.SPIRIT));
     }
 

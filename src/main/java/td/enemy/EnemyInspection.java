@@ -9,6 +9,10 @@ import td.effect.HealShare;
 import td.effect.ShieldShare;
 import td.stat.EnemyStat;
 import td.stat.StatBreakdown;
+import td.stat.StatModifier;
+import td.stat.StatPart;
+import td.stat.StatRecorder;
+import td.term.TermText;
 import td.util.TickRate;
 
 import java.util.ArrayList;
@@ -72,7 +76,7 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
         for (EnemyStat stat : EnemyStat.values()) {
             baseStats.put(stat, mob.baseStat(stat));
             if (StatRows.shows(stat, mob.baseStat(stat), stats.get(stat))) {
-                breakdowns.put(stat, mob.breakdown(stat));
+                breakdowns.put(stat, breakdown(mob, stat));
             }
         }
         Set<EffectKind> active = live.activeKinds();
@@ -100,6 +104,35 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
                 (mob.getHealth() + DamageUnits.PER_POINT - 1) / DamageUnits.PER_POINT, mob.getMaxHealthPoints(), mob.getBounty(), stats, effects,
                 mob.fate(), mob.dodges(), baseStats, immunities, affixes, traitEntries,
                 abilityEntries, breakdowns, definition.livesOnLeak());
+    }
+
+    /**
+     * What {@code stat} is made of on {@code mob} now: base, each trait and active effect that changes it, and the
+     * result; for regeneration, also what spirit makes it worth, so the result is what a tick restores.
+     */
+    private static StatBreakdown breakdown(DefinedEnemyMob mob, EnemyStat stat) {
+        TraitContext context = mob.traitContext();
+        ActiveEffects live = mob.liveEffects();
+        List<StatPart> parts = new ArrayList<>();
+        for (Trait trait : mob.traits()) {
+            StatModifier modifier = trait.modifiers(context).get(stat);
+            if (!modifier.equals(StatModifier.none())) {
+                parts.add(new StatPart(TermText.of(trait.entry().term()), 1, stat, modifier));
+            }
+        }
+        for (EffectKind kind : live.activeKinds()) {
+            StatModifier modifier = StatRecorder.of(stat, acc -> live.contributionOf(kind, acc));
+            if (!modifier.equals(StatModifier.none())) {
+                parts.add(new StatPart(TermText.of(kind), Math.max(1, live.stacks(kind)), stat, modifier));
+            }
+        }
+        float current = mob.stats().value(stat);
+        float worth = mob.restoreFactor();
+        if (stat == EnemyStat.REGENERATION && worth != 1f && current > 0f) {
+            parts.add(new StatPart(TermText.of(EnemyStat.SPIRIT), 1, stat, StatModifier.times(worth)));
+            current = current * worth;
+        }
+        return StatBreakdown.resolved(stat, mob.baseStat(stat), parts, current);
     }
 
     private static List<TraitEntry> traitEntries(EnemyDefinition definition, Predicate<TraitId> slotsBy) {
