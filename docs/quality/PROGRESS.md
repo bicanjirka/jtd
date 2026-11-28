@@ -48,7 +48,14 @@ Delegates' base for stage 1: `0403064b`.
 must begin with: `git reset --hard <current main HEAD>` and a check that `docs/quality/` exists. The first three
 were told by message.
 
-Debts at start: `grep -c "<suppress " checkstyle-debts.xml` = 69.
+Debts at start: `grep -c "<suppress " checkstyle-debts.xml` = 69. After 13: 66 (58 of the original 69, plus 8 for the new
+enum-switch rule).
+
+The **P** scene was replaced on 2026-11-28: the first one let towers fire, and `PreviewBoard`'s game uses an
+unseeded random, so it differed per run. The new one is static (towers idle, enemies just spawned, three zones,
+two effects), rendered from `62e19d5b` in `wt-base`, identical across runs. `art.sh <outdir> [repo dir]`.
+The preview tools under `.claude/skills/run-jtd` are not compiled by `mvn verify`: after a package changes an API
+they call, compile them (`art.sh` does) and fix the call sites myself (`cc659fa4`).
 
 ## Packages
 
@@ -61,19 +68,19 @@ State: `-` not started, `running`, `integrated`, `partial` (see notes).
 | 03 | content 1-2 | O | integrated | worktree-agent-ab295829123a2355b | `c8d39f6d`→`3ea9df48` (3) | none skipped; no debts lines owed. Defect fixed (doc phase 2.4): a fact stated twice, words past a line's fields, `xp+=NaN` loaded as another game; now refused. `FORMAT` unchanged. +9 save tests |
 | 04 | foundations 1-2 | O | integrated | worktree-agent-a25cf3a2e78eb6e75 | `189738ea`→`2b9d9ce2` (9) | Debts −4 (`Projectile` width, two `baseClass`, one `protectedField`); import map −1 (`TurretAim`). Skipped: `AttackProfile` booleans (facts). One `unchecked` suppression stays in `StatModifiers.none()` with its reason. New: `td.path.Bearing`, `Cell.Occupancy`, `FedPool`, `HeldSlow`, `CornerSmoothing`+`CornerCurve`, `Flight`. H ok (alloc 489 KB) |
 | 05 | engine 1-2 | O | integrated | worktree-agent-ac1e9cfb64b9bb703 | `fdb2752f`, `e99720dd` | Phase 1.4 half: `DevHexCaster` still implements `HexCaster` (hand-off below). `DevSession` stays in `td`; `TickSpeed` to `td.util`; `BoardSurvey` stays in `td.balance` (harness counts buildable cells itself). Import map: `ui` allows `td.dev` + class `td.TowerDefense` only; harness lost `td.balance`. `FakeGameHost`, `CapturedLog` moved to `td.fixtures`. TODO "outside layer" shrunk, waits on ui phase 1.2 |
-| 06 | balance 1-2 | O | running (base `e99720dd`) | | | |
-| 07 | effect 4 | O | running (base `d1b3c985`) | | | |
-| 08 | tower 1-2 | O | - | | | |
-| 09 | enemy 1-2 | O | - | | | |
-| 10 | engine 3-4 | O | running (base `d1b3c985`) | | | told to repair the vacuous restart test first |
-| 11 | balance 3-4 | O | - | | | |
+| 06 | balance 1-2 | O | integrated (B check running) | worktree-agent-aac9daf2c348f909c | 9 commits, last `e9b0799f` | Debts −1 (`TowerReport` length; 964→144 lines). New: `NodePricer`, `TowerJudge`, `TowerPage`, `td/balance/CLAUDE.md`. No pom change needed for PIT. Doc wrong twice in 1.1 (the list is `TowerSheet.SUPPORT`). Untested still: `TowerJudge.roles/closest/profile/tier/stage/clusters` across towers |
+| 07 | effect 4 | O | integrated | worktree-agent-ada92dadc1196299e | 4 commits, last `6d7bda9b` | All three kinds deleted (BRITTLE, MARKED, CHARGED). Debts −1 (`Effect` length, exactly 600 now); TODO entry deleted. 8 tests deleted with the kinds, 6 moved to a surviving kind. P ok (sheets and scene identical) |
+| 08 | tower 1-2 | O | running (base `cc659fa4`) | | | given: `Bearing` callers, the `DevHexCaster` entry point |
+| 09 | enemy 1-2 | O | running (base `cc659fa4`) | | | given: one-call scaling from 02 |
+| 10 | engine 3-4 | O | integrated | worktree-agent-a0061cdc30ca2a457 | 3 commits, last `b81edf4a` | Debts −1 (`GameEngine` length, 678→588); its `fanOut` stays (32 of 30) for 18. New: `GameRestorer`, `RestoreProblem`, `KeyInterpreter`, `KeyCommand`, `KeyContext` (+11 key tests). Restart test repaired, no defect. `TowerDefense` still 991 lines |
+| 11 | balance 3-4 | O | running (base `8d739bcc`) | | | |
 | 12 | content 3-4 | O | integrated | worktree-agent-adff90672443b3261 | `d6cb449a`, `8eba1dd9` | Phase 3 took the other branch: every mob takes the whole `GameWorld`, so no ban; one line in `td/wave/CLAUDE.md`. Phase 4: `LevelDefinition.unsmoothed`/`singlePath` deleted (test-only callers), `Wave` grows by `withPath`. One test deleted with its factory. Verify: only the load-flaky test below failed |
-| 13 | foundations 3, 4.1 | O | running (base `5c210d58`) | | | |
+| 13 | foundations 3, 4.1 | O | integrated | worktree-agent-a9ef646dd9010290e | 4 commits, last `8d739bcc` | New rule `enumSwitchDefault` with **+8 debts lines** (sanctioned by the doc; 10 arms in `MortarTower`, `SeekerTower`, `TowerDefense`, `EnemyFrameBuilder`, `GroundArt`, `Java2DFrameRenderer`, `TowerFoundations`, `AsciiBoardRenderer`). PIT: stat 36→26 survivors, damage 3→3, economy 4→2; +11 value tests; no defect found |
 | 14 | tower 3 | O | - | | | |
 | 15 | enemy 3-4 | O | - | | | |
 | 16 | tower 4 | F | - | | | |
 | 17 | tower 5, 5b | F | - | | | |
-| 18 | engine 5-6 | O | - | | | |
+| 18 | engine 5-6 | O | running (base `8d739bcc`) | | | given: `markUnbuildableCells`, `DevEffects` origin, `TowerDefense` enum default |
 | 19 | enemy 5-6 | O | - | | | |
 | 20 | tests 2-3 | O | - | | | |
 | 21 | tests 4-5 | O | - | | | |
@@ -91,6 +98,16 @@ State: `-` not started, `running`, `integrated`, `partial` (see notes).
 | 33 | close-out | me | - | | | |
 
 ## Open hand-offs
+
+- `enumSwitchDefault` debts to pay: `MortarTower`, `SeekerTower` (tower packages 14/16); `EnemyFrameBuilder`, `GroundArt`,
+  `Java2DFrameRenderer`, `TowerFoundations`, `AsciiBoardRenderer` (ui packages 24-27); `TowerDefense` (18).
+- From 10, to ui (package 24): `td.ui.GameKey.singlesTierOf(char)` has no caller; delete it and its import.
+- From 13: `DamageMix.dominant()` and `StatModifiers.scaledBy(float)` have no caller in `src/main` (tests phase 4.1, package 21).
+- From 06: `docs/quality/balance.md` phase 1 finding about `TowerSheet.SUPPORT` is wrong (note at close-out);
+  `ARCHITECTURE.md` could name the judge.
+- Live pass (user), keys from 10: menu digit starts a level; in play digits buy singles, tower letters place, Esc
+  cancels, Space/P pause or send, D/F/G speeds, Del sells; with a question open every game key does nothing; level
+  over: M, Z, Esc only; dev panel with a field focused: Alt chips, Ctrl+Shift+D, its shortcuts; unfocused window: none.
 
 - From 12, to content phase 5 (package 32): `td/level/CLAUDE.md` "Defaults are `LevelDefinition`'s constants" is false
   (literals inside `of()`).
