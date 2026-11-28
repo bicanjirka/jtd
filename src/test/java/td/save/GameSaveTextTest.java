@@ -186,4 +186,55 @@ class GameSaveTextTest {
         assertThat(GameSaveText.write(reversed)).isEqualTo(written);
         assertThat(GameSaveText.write(GameSaveText.read(written).save().orElseThrow())).isEqualTo(written);
     }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "format " + GameSaveText.FORMAT,
+        "level Twisted Hourglass",
+        "wave 4",
+        "economy 50 0 5",
+        "seed 7\nseed 8",
+        "leaked 1\nleaked 2",
+        "damage 1 2\ndamage 3 4",
+        "bonus 2 45\nbonus 2 60",
+        "magazine 2 2 NORMAL\nmagazine 2 2 HEAVY"
+    })
+    void aFactStatedTwiceIsAProblemNotASave(String lines) {
+        GameSaveText.Read read = GameSaveText.read(GAME + lines + "\n");
+
+        assertThat(read.save()).isEmpty();
+        assertThat(read.problem()).isNotBlank();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "format " + GameSaveText.FORMAT + " 1\nlevel Curly Path\nwave 17\neconomy 120 3400 5\n",
+        FORMAT_LINE + "level Curly Path\nwave 17 3\neconomy 120 3400 5\n",
+        FORMAT_LINE + "level Curly Path\nwave 17\neconomy 120 3400 5 9\n",
+        GAME + "seed 7 8\n",
+        GAME + "bonus 2 45 60\n",
+        GAME + "damage 1 2 3\n"
+    })
+    void aLineWithWordsPastItsFieldsIsAProblemNotASave(String text) {
+        GameSaveText.Read read = GameSaveText.read(text);
+
+        assertThat(read.save()).isEmpty();
+        assertThat(read.problem()).isNotBlank();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "tower SNIPER 6 11 400 123456 40 paid=120 paid=80",
+        "tower SNIPER 6 11 400 123456 40 xp+=0.25 xp+=0.5",
+        "tower SNIPER 6 11 400 123456 40 xp+=NaN",
+        "tower SNIPER 6 11 400 123456 40 xp+=Infinity",
+        "tower SNIPER 6 11 0 0 0 unused=tower unused=tower",
+        "magazine 2 2 fired=TAR fired=HEAVY NORMAL"
+    })
+    void aTowerOrMagazineStatingOneOfItsFactsTwiceOrNoNumberIsAProblemNotASave(String line) {
+        GameSaveText.Read read = GameSaveText.read(GAME + line + "\n");
+
+        assertThat(read.save()).isEmpty();
+        assertThat(read.problem()).contains(line);
+    }
 }

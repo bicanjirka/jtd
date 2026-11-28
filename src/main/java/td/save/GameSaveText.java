@@ -16,7 +16,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.OptionalInt;
 import java.util.Set;
 
 /**
@@ -40,7 +39,7 @@ import java.util.Set;
  * {@code unused=tower} for a tower no wave has run with, the fraction of XP carried), then the upgrades it owns in the
  * order bought, a {@code +} before each one bought since the last wave ran. A {@code magazine} line is the cell of a Mortar,
  * the shell it fired last when it has fired one, and the shells it had ready, front first. Every line but format, level, wave and economy may
- * be left out.
+ * be left out, and none may state again what another line, or a word of its own line, has stated.
  */
 public final class GameSaveText {
 
@@ -110,6 +109,7 @@ public final class GameSaveText {
         DamageMix damage = DamageMix.none();
         List<TowerSave> towers = new ArrayList<>();
         List<MagazineLoad> magazines = new ArrayList<>();
+        Set<String> stated = new HashSet<>();
         // A Windows editor may save the text with a byte order mark, which strip() keeps.
         String unmarked = text.startsWith("﻿") ? text.substring(1) : text;
         for (String raw : unmarked.split("\n")) {
@@ -121,7 +121,15 @@ public final class GameSaveText {
             if (words.length < fieldsOf(words[0])) {
                 return Read.problem("Too short: " + line);
             }
+            if (words.length > fieldsOf(words[0]) && !takesMore(words[0])) {
+                return Read.problem("Too long: " + line);
+            }
             try {
+                Optional<String> fact = factOf(words);
+                if (fact.filter(stated::contains).isPresent()) {
+                    return Read.problem("Stated twice: " + line);
+                }
+                fact.ifPresent(stated::add);
                 switch (words[0]) {
                     case "format" -> format = Integer.parseInt(words[1]);
                     case "level" -> level = line.substring("level".length()).strip();
@@ -176,6 +184,27 @@ public final class GameSaveText {
         };
     }
 
+    /** Whether a line starting with {@code key} may hold more words than {@link #fieldsOf} it. */
+    private static boolean takesMore(String key) {
+        return switch (key) {
+            case "format", "wave", "seed", "bonus", "damage", "economy" -> false;
+            default -> true;
+        };
+    }
+
+    /**
+     * What a line states that no other line of the save may state as well, or nothing for a line a save holds many of.
+     * A second statement of a fact is refused rather than let one of the two win.
+     */
+    private static Optional<String> factOf(String[] words) {
+        return switch (words[0]) {
+            case "bonus" -> Optional.of("bonus " + Integer.parseInt(words[1]));
+            case "magazine" -> Optional.of("magazine " + Integer.parseInt(words[1]) + " " + Integer.parseInt(words[2]));
+            case "tower" -> Optional.empty();
+            default -> Optional.of(words[0]);
+        };
+    }
+
     private static Optional<MagazineLoad> magazine(String[] words) {
         List<ShellKind> shells = new ArrayList<>();
         Optional<ShellKind> lastFired = Optional.empty();
@@ -185,6 +214,9 @@ public final class GameSaveText {
             Optional<ShellKind> kind = Arrays.stream(ShellKind.values()).filter(each -> each.name().equals(name))
                     .findFirst();
             if (kind.isEmpty()) {
+                return Optional.empty();
+            }
+            if (fired && lastFired.isPresent()) {
                 return Optional.empty();
             }
             if (fired) {
@@ -203,17 +235,27 @@ public final class GameSaveText {
         if (type.isEmpty()) {
             return Optional.empty();
         }
-        OptionalInt paid = OptionalInt.empty();
-        float carried = 0f;
+        Optional<Integer> paid = Optional.empty();
+        Optional<Float> carried = Optional.empty();
         boolean towerUsed = true;
         List<String> nodes = new ArrayList<>();
         Set<String> unused = new HashSet<>();
         for (String word : List.of(words).subList(TOWER_FIELDS, words.length)) {
             if (word.startsWith("paid=")) {
-                paid = OptionalInt.of(Integer.parseInt(word.substring("paid=".length())));
+                if (paid.isPresent()) {
+                    return Optional.empty();
+                }
+                paid = Optional.of(Integer.parseInt(word.substring("paid=".length())));
             } else if (word.startsWith("xp+=")) {
-                carried = Float.parseFloat(word.substring("xp+=".length()));
+                float xp = Float.parseFloat(word.substring("xp+=".length()));
+                if (carried.isPresent() || !Float.isFinite(xp)) {
+                    return Optional.empty();
+                }
+                carried = Optional.of(xp);
             } else if (word.equals("unused=tower")) {
+                if (!towerUsed) {
+                    return Optional.empty();
+                }
                 towerUsed = false;
             } else if (word.startsWith("+")) {
                 nodes.add(word.substring(1));
@@ -223,11 +265,11 @@ public final class GameSaveText {
             }
         }
         TowerTally tally = TowerTally.of(Integer.parseInt(words[4]), Long.parseLong(words[5]),
-                Integer.parseInt(words[6])).withXpCarried(carried);
+                Integer.parseInt(words[6])).withXpCarried(carried.orElse(0f));
         TowerSave tower = TowerSave.of(type.get(),
                 new Point(Integer.parseInt(words[2]), Integer.parseInt(words[3])), nodes, tally)
                 .withUse(new TowerUse(towerUsed, unused));
-        return Optional.of(paid.isPresent() ? tower.withPaid(paid.getAsInt()) : tower);
+        return Optional.of(paid.map(tower::withPaid).orElse(tower));
     }
 
     /** A save's text read: the save, or the problem that stops it. */
