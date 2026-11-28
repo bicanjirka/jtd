@@ -3,6 +3,15 @@ package td.fixtures;
 import td.stat.StatModifiers;
 import td.term.TermText;
 import td.tower.AbstractTower;
+import td.tower.AuraTower;
+import td.tower.CinderTower;
+import td.tower.MortarTower;
+import td.tower.PulseTower;
+import td.tower.SeekerTower;
+import td.tower.SniperTower;
+import td.tower.SplashTower;
+import td.tower.Tower;
+import td.tower.TowerFactory;
 import td.tower.TowerStat;
 import td.tower.upgrade.UpgradeTree;
 import td.world.GameWorld;
@@ -12,6 +21,43 @@ import java.util.List;
 public final class TowerFixtures {
 
     private TowerFixtures() {
+    }
+
+    /**
+     * A tower of {@code type} at cell {@code x}, {@code y}, built the way the game builds one and not yet on the
+     * board. The way in for a test that needs any tower of a type; the typed factories below are for a test that
+     * reads the tower's own queries.
+     */
+    public static Tower tower(TowerFactory.Type type, GameWorld world, int x, int y) {
+        return TowerFactory.createTower(type, world, x, y);
+    }
+
+    public static SniperTower sniper(GameWorld world, int x, int y) {
+        return new SniperTower(world, x, y);
+    }
+
+    public static SplashTower splash(GameWorld world, int x, int y) {
+        return new SplashTower(world, x, y);
+    }
+
+    public static PulseTower pulse(GameWorld world, int x, int y) {
+        return new PulseTower(world, x, y);
+    }
+
+    public static MortarTower mortar(GameWorld world, int x, int y) {
+        return new MortarTower(world, x, y);
+    }
+
+    public static SeekerTower seeker(GameWorld world, int x, int y) {
+        return new SeekerTower(world, x, y);
+    }
+
+    public static CinderTower cinder(GameWorld world, int x, int y) {
+        return new CinderTower(world, x, y);
+    }
+
+    public static AuraTower aura(GameWorld world, int x, int y) {
+        return new AuraTower(world, x, y);
     }
 
     /**
