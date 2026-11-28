@@ -1,8 +1,8 @@
 package td.path;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
+import java.util.SequencedSet;
 
 /**
  * Which grid cells a pixel-space path's corridor significantly covers, so buildability follows the
@@ -20,8 +20,8 @@ public final class PathCoverage {
     private PathCoverage() {
     }
 
-    public static Set<Point> unbuildableCells(List<Vec2> polyline, int scale, int width, int height) {
-        Set<Point> covered = new HashSet<>();
+    public static SequencedSet<Point> unbuildableCells(List<Vec2> polyline, int scale, int width, int height) {
+        SequencedSet<Point> covered = new LinkedHashSet<>();
         if (polyline.size() < 2 || width <= 0 || height <= 0) {
             return covered;
         }

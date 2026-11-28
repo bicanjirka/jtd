@@ -119,7 +119,7 @@ public final class ZoneRoster {
     private void pulse(Zone zone, Map<EnemyMob, Set<ZoneKind>> touched) {
         List<EnemyMob> inside = InRangeTargetQuery.everyone(zone.x(), zone.y(), zone.radius()).matching(this.enemies);
         for (EnemyMob enemy : inside) {
-            if (touched.computeIfAbsent(enemy, e -> EnumSet.noneOf(ZoneKind.class)).add(zone.kind())) {
+            if (touched.computeIfAbsent(enemy, _ -> EnumSet.noneOf(ZoneKind.class)).add(zone.kind())) {
                 zone.touch(enemy);
             }
         }

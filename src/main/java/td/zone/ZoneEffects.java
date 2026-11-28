@@ -51,7 +51,7 @@ public final class ZoneEffects {
             case WARD_MINE, BLINDING_FIELD -> {
             }
             case FALLOUT -> {
-                owner.applyEffect(enemy, sink -> Effect.sickened(FALLOUT_SICKENED_STACKS));
+                owner.applyEffect(enemy, _ -> Effect.sickened(FALLOUT_SICKENED_STACKS));
                 owner.applyEffect(enemy, sink -> Effect.deadZone(FALLOUT_HOLD_TICKS, sink));
             }
             case FLARE -> owner.applyEffect(enemy, sink -> Effect.revealed(FLARE_REVEAL_TICKS, sink));

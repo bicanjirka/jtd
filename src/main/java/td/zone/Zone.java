@@ -49,7 +49,7 @@ public final class Zone {
      * @param pulse  what each pulse does to an enemy inside
      */
     public Zone(ZoneKind kind, double x, double y, float radius, int lifetimeTicks, ZonePulse pulse, ZoneOwner owner) {
-        this(kind, x, y, radius, lifetimeTicks, pulse, owner, (mine, by) -> {
+        this(kind, x, y, radius, lifetimeTicks, pulse, owner, (_, _) -> {
         }, DisruptionPenalty.none());
     }
 
@@ -74,19 +74,19 @@ public final class Zone {
 
     /** Ground that heals {@code unitsPerTick} (in damage units) each tick, for as long as an enemy stands on it. */
     public static Zone healing(double x, double y, float radius, int lifetimeTicks, int unitsPerTick, ZoneOwner owner) {
-        return new Zone(ZoneKind.HEALING_GROUND, x, y, radius, lifetimeTicks, ZonePulse.of(unitsPerTick), owner, (mine, by) -> {
+        return new Zone(ZoneKind.HEALING_GROUND, x, y, radius, lifetimeTicks, ZonePulse.of(unitsPerTick), owner, (_, _) -> {
         }, DisruptionPenalty.none());
     }
 
     public static Zone haste(double x, double y, float radius, int lifetimeTicks, ZoneOwner owner) {
-        return new Zone(ZoneKind.HASTE_GROUND, x, y, radius, lifetimeTicks, ZonePulse.of(0), owner, (mine, by) -> {
+        return new Zone(ZoneKind.HASTE_GROUND, x, y, radius, lifetimeTicks, ZonePulse.of(0), owner, (_, _) -> {
         }, DisruptionPenalty.none());
     }
 
     /** A field that jams every tower within {@code radius} by {@code penalty}. */
     public static Zone blinding(double x, double y, float radius, int lifetimeTicks, DisruptionPenalty penalty,
                                 ZoneOwner owner) {
-        return new Zone(ZoneKind.BLINDING_FIELD, x, y, radius, lifetimeTicks, ZonePulse.of(0), owner, (mine, by) -> {
+        return new Zone(ZoneKind.BLINDING_FIELD, x, y, radius, lifetimeTicks, ZonePulse.of(0), owner, (_, _) -> {
         }, penalty);
     }
 
