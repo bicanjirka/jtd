@@ -23,49 +23,10 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **A tenacity debuff**: a debuff that lowers tenacity; it lengthens every debuff applied afterwards and multiplies
   pool damage, so it belongs on a crowd-control tower, with small per-stack values. Idea only.
 
-## Feature request implementation order
-
-The tower rework, in this order (each needs the ones before it):
-
-1. `FEATURE-tower-progression.md` (implemented): Attune -> Awaken -> Transcendent, level IV,
-   the extra head node, two special slots, the exclusive-choice mark, price rules.
-2. `FEATURE-xp-and-purpose-gates.md` (implemented): XP from bounty and one purpose gate per tower
-   replace kill and damage gates.
-3. `FEATURE-sniper-and-sonar.md` (implemented): crit per tower, the hit / periodic rule, the
-   first debuffs and the effect rules every tower follows.
-4. `FEATURE-splash-stormcaller-and-hexer.md` (implemented): Dazed and the hex pool.
-5. `FEATURE-pulse-and-seeker.md` (implemented): Silenced, Anchored, Unraveled, Brittle, the nest.
-6. `FEATURE-ground-zones-mortar-and-cinder.md` (implemented): ground zones, the Mortar and the Cinder, and
-   the fire-and-ice rules.
-7. `FEATURE-aura-and-balance-pass.md` (implemented, except the repricing): the Aura, harness pricing, display
-   names, the README.
-
-`FEATURE-balance-verification.md` (first version implemented): headless players, a tower lab and a
-balance report with a check for one change, to tune the placeholder entries below with. Its first
-findings are in the doc.
-
-`FEATURE-obelisk-support-role.md` (implemented, except the levels' retune; see Levels below): the Obelisk is a
-support tower, and the balance tools price support. Its tree is being rebuilt as a kill box:
-`FEATURE-obelisk-kill-box.md`.
-
-`FEATURE-curly-path-retune.md` (implemented, but for the anti-sustain check; see Tower features): Curly Path's
-eighteen waves rebuilt around five signature checks and the Warden, with the tools to prove each check. The level has
-since been reworked into The Amber Hive, with waves of its own.
-
-`docs/plans/shipped/stat-driven-buffs.md` (phases 1 to 9) and `FEATURE-agility-and-dodge.md` are implemented.
-
-Every earlier feature request has shipped (see each doc's own status line) except the draft
-`FEATURE-effect-interactions.md`, whose scope has landed in part (vulnerable, poison, revealed,
-freeze-burn, universal freeze diminishing returns) and is closed out in its own status line.
-
-Implemented, for reference: `FEATURE-enemy-spawn-types.md`, `FEATURE-multiple-enemy-paths.md`,
-`FEATURE-playtesting-and-balance-tooling.md`, `FEATURE-enemy-rank-system.md`,
-`FEATURE-effect-visuals.md`, `FEATURE-tower-upgrades.md`, `FEATURE-critical-damage.md`,
-`FEATURE-damage-types-and-projectiles.md`, `FEATURE-enemy-traits-and-effects.md`,
-`FEATURE-wave-preview-cleanup.md`, `FEATURE-effect-diminishing-returns.md`,
-`FEATURE-tower-upgrade-trees.md`.
-
 ## Architecture and correctness
+
+The structural entries below are scheduled in `docs/quality/`, one document per module; an entry here says what
+is wrong, the document says in which order it is paid.
 
 ### The zones loadout is over budget in the paint
 
@@ -109,28 +70,25 @@ unnecessary, and every mutation lands on a deterministic tick boundary.
   the same way while the EDT mutates the world directly. If recorded human sessions become a goal,
   this stops being indirection and starts being the feature - do it then, and not before.
 
-### `Tower` is a forty-method interface
+### `Tower` is a wide interface
 
-`CLAUDE.md`'s code style asks for interfaces of one to five methods. `Tower` has over forty:
-identity, position, rendering, selection, economy, damage accounting, upgrade paths and buff
-contribution, all on one type. It is what every consumer depends on, so every consumer depends
+`CLAUDE.md`'s code style asks for interfaces of one to five methods. `Tower` has 54 and grew by a dozen while
+this entry said "when a consumer is hurt": identity, position, rendering, selection, economy, damage accounting,
+upgrade paths and buff contribution, all on one type. Checkstyle now stops it growing. It is what every consumer depends on, so every consumer depends
 on all of it — `PanelTowerInfo` wants the upgrade and accounting half, `BoardRenderer` wants
 position and the visitor, `AuraTower` wants position and type.
 
 - **Where:** `td.tower.Tower`, and its consumers in `td.ui` and `td.tower`.
-- **Approach:** split along the lines the consumers already use rather than inventing a
-  taxonomy — most likely a small `TowerView` (position, type, range, visitor) that rendering
-  and targeting take, leaving the mutating lifecycle on `Tower`. Do it when a consumer is
-  actually hurt by the width, not as a tidying exercise: a wide interface with one
-  implementation hierarchy costs far less than a wrong split.
+- **Approach:** `docs/quality/tower.md`, phase 3: split along the lines the consumers already use rather than
+  inventing a taxonomy, one consumer group per commit, lowering the limit in `checkstyle.xml` with each.
 
 ### `HitReceiver` is a wide interface too
 
 `HitReceiver` carries everything a hit, an effect or a tower's hit bonus asks of an enemy.
 
 - **Where:** `td.enemy.HitReceiver` (and `FakeEnemyMob`).
-- **Approach:** as for `Tower`: split along the lines its consumers already use (a hit, an effect, a
-  query a bonus reads) when one is actually hurt by the width.
+- **Approach:** `docs/quality/enemy.md`, phase 3: as for `Tower`, split along the lines its consumers already
+  use (a hit, an effect, a query a bonus reads), lowering the limit in `checkstyle.xml` with each.
 
 ### The outside layer is one cycle: `td.ui` imports `td`
 
@@ -245,7 +203,8 @@ Javadoc says so; `TowerPlacement` keeps the order by hand.
 
 ### A tower's fight state is written twice and reset by hand
 
-**Trigger:** each tower's turn in the next-gen bundle (`FEATURE-next-gen.md`), which edits its leaf class anyway.
+**Trigger:** passed unpaid: the next-gen bundle edited every leaf and left this as it was. Scheduled in
+`docs/quality/tower.md`, phase 2.
 
 A leaf tower's fight state (its `FireClock`, targets, counters, stores) starts in its field initialisers
 and is set again, to the same values, in `endFight()`. Only `tower/CLAUDE.md` says that a new field a

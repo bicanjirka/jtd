@@ -13,7 +13,8 @@ for edits that keep the existing structure.
 | `docs/adr/` | One record per decision: what was decided, why, what was rejected | before reversing a structure |
 | `docs/ARCHITECTURE.md` | The system as it is now: its parts, a tick, a frame, the threads | for orientation |
 | `docs/UI.md` | What colours mean, what is taken, and how to pick one | read before choosing a colour |
-| `checkstyle.xml`, `checkstyle-imports.xml` | Rules a tool can check | every `mvn verify` |
+| `checkstyle.xml`, `checkstyle-imports.xml` | Rules a tool can check, and the layer map | every `mvn verify` |
+| `checkstyle-debts.xml` | The files that still owe a checked rule; it only shrinks | every `mvn verify` |
 
 A future UX guide (the player's flows) follows the same shape as this one. A `CLAUDE.md` rule wins over
 this guide; if they disagree, one of them is stale and gets fixed in the same commit.
@@ -432,12 +433,21 @@ number, not on a guess.
 
 **Where a rule goes.** Put each rule in the cheapest place that enforces it:
 
-1. Checkstyle or a test, if a tool can check it.
-2. The package `CLAUDE.md` it governs, if it is local.
-3. Root `CLAUDE.md`, if every edit needs it.
-4. This guide, if it is about choosing a design.
-5. A decision record in `docs/adr/`, for why one specific structure was chosen. `ARCHITECTURE.md`
+1. Checkstyle or a test, if a tool can check it. A rule that today's code breaks still goes in:
+   the files that owe it are listed in `checkstyle-debts.xml`, one line each, and the list only
+   shrinks.
+2. The code, if a type, a method or a value can hold it (§5). Then there is no rule to state.
+3. The package `CLAUDE.md` it governs, if it is local and an edit can break it.
+4. Root `CLAUDE.md`, if every edit needs it.
+5. This guide, if it is about choosing a design.
+6. A decision record in `docs/adr/`, for why one specific structure was chosen. `ARCHITECTURE.md`
    only describes the current shape.
+
+A `CLAUDE.md` line is the most expensive of these: it is read on every change to its package and
+enforced by none. So it holds a constraint, in a line or two. How a mechanism works is a Javadoc on
+its type; what the content is belongs in `docs/CONTENT.md`, `docs/BALANCE.md` or `docs/UI.md`; a
+duty a caller must remember is a missing method (§5). A rule file that grows with every feature is
+holding one of those three.
 
 **How this guide stays true:**
 
