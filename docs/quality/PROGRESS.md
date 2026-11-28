@@ -97,6 +97,18 @@ State: `-` not started, `running`, `integrated`, `partial` (see notes).
 | 32 | rule files: ui, content, foundations, engine | O | - | | | |
 | 33 | close-out | me | - | | | |
 
+## Rule 6 checks (do them for every package, before recording it as integrated)
+
+`check.sh <from> <to>` (scratchpad `tools\`, copy in the baseline directory): changes to the debts file, the import
+map, `checkstyle.xml`, `pom.xml`; `TODO.md` entries; the test diff's removed and changed assertion lines, read. A
+report's claim that a deleted test's rule is covered elsewhere is checked by finding that other test.
+
+Done for 01-07, 10, 12, 13 (07, 10, 06, 13 after the fact, on 2026-11-28, prompted by a review note): every claim
+held. 07's two changed expected values are the deleted kinds' own (`charge 60` → the file's sunder payload;
+`mark=spent` gone from the trace line); its eight deleted tests were the kinds' own, and `HitResolutionTest` does
+hold `aGuaranteedCritIsNeverDodged` and `periodicDamageNeverCrits...`. 06's eighteen moved tests keep their names
+and expectations (asserted on values instead of text columns; two gained an assert). 13 only added tests.
+
 ## Open hand-offs
 
 - `enumSwitchDefault` debts to pay: `MortarTower`, `SeekerTower` (tower packages 14/16); `EnemyFrameBuilder`, `GroundArt`,
