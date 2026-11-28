@@ -1238,7 +1238,7 @@ public abstract class AbstractTower implements Tower {
     private Optional<Term> appliedBy(ProcPayload payload) {
         return switch (payload) {
             case ProcPayload.ApplyStacks stacks -> Optional.of(stacks.debuff().kind());
-            default -> Optional.empty();
+            case ProcPayload.GrantStatus _, ProcPayload.Dispel _, ProcPayload.BreakShield _ -> Optional.empty();
         };
     }
 
