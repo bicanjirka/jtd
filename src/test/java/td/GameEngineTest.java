@@ -1401,8 +1401,12 @@ class GameEngineTest {
 
     /** An engine on its own luck, a few towers of every kind built and a wave played and cleared. */
     private static GameEngine engineAfterAWave(long seed) {
+        return engineAfterAWave(seed, LevelFixtures.levelWith(CHECKPOINT_WAVES, 100_000));
+    }
+
+    private static GameEngine engineAfterAWave(long seed, LevelDefinition level) {
         GameEngine engine = FakeGameHost.newBoundEngine(RandomSource.seeded(seed));
-        engine.loadLevel(LevelFixtures.levelWith(CHECKPOINT_WAVES, 100_000));
+        engine.loadLevel(level);
         placeTower(engine, TowerFactory.Type.SNIPER, 0, 1);
         placeTower(engine, TowerFactory.Type.SPLASH, 1, 1);
         placeTower(engine, TowerFactory.Type.MORTAR, 2, 1);
@@ -1458,11 +1462,11 @@ class GameEngineTest {
 
     @Test
     void restartingAWavePutsBackTheGameAsItWasSentAndReplaysTheSameLuck() {
-        GameEngine engine = engineAfterAWave(7);
+        GameEngine engine = engineAfterAWave(7, LevelFixtures.levelWith(CHECKPOINT_WAVES, 100_000)
+                .withStartingLives(1_000));
         GameSave beforeSending = engine.save().orElseThrow();
         List<String> first = playedWave(engine, 3001);
-        engine.startPlacing(TowerFactory.Type.SNIPER, 0f);
-        Optional<Tower> bought = engine.mouseClicked(BoardFixtures.cellCenter(0), BoardFixtures.cellCenter(3));
+        Tower bought = placeTower(engine, TowerFactory.Type.SNIPER, 0, 3);
 
         Optional<String> problem = engine.restartWave();
         GameSave restarted = engine.save().orElseThrow();
@@ -1470,7 +1474,7 @@ class GameEngineTest {
 
         assertThat(problem).isEmpty();
         assertThat(restarted).isEqualTo(beforeSending);
-        bought.ifPresent(tower -> assertThat(engine.getTowers()).doesNotContain(tower));
+        assertThat(engine.getTowers()).doesNotContain(bought);
         assertThat(again).containsExactlyElementsOf(first);
         assertThat(engine.checkpoint()).isPresent();
     }
