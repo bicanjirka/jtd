@@ -17,6 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 
 /**
  * A tower as its info pane shows it, worked out from what the tower publishes and what its kind says of itself; what
@@ -33,7 +34,9 @@ final class TowerInspector {
     private final TowerExperience experience;
     private final WaveAnnouncer waves;
 
-    private volatile InspectionCache cache;
+    private final KeptAnswer<UpgradeState, OwnedSheet> owned = KeptAnswer.byIdentity();
+    private final Function<UpgradeState, OwnedSheet> sheetOf = OwnedSheet::new;
+    private final Function<TowerStats, List<TermText>> sayAt = this::saidAt;
 
     TowerInspector(TowerFactory.Type type, InspectedStats stats, InspectedUpgrades upgrades,
                    TowerSheetContent content, SheetRows rows, TowerStatParts parts, TowerExperience experience,
@@ -110,21 +113,13 @@ final class TowerInspector {
      * move often, mostly in ways no mechanic's words quote.
      */
     private InspectionCache cachedForUpgrades() {
-        UpgradeState owned = this.upgrades.upgrades();
-        TowerStats now = this.stats.stats();
-        InspectionCache last = this.cache;
-        if (last != null && last.basis().state() == owned && last.basis().stats().values().sameValuesAs(now.values())) {
-            return last;
-        }
-        List<TermText> said = this.upgrades.mechanics().all().stream().map(mechanic -> mechanic.describe(now))
-                .toList();
-        InspectionBasis basis = new InspectionBasis(owned, now, said);
-        InspectionCache fresh = last != null && last.basis().state() == owned && last.basis().said().equals(said)
-                ? new InspectionCache(basis, last.lines(), last.applies(), last.words())
-                : new InspectionCache(basis, this.upgrades.upgradeTree().lines(owned), this.applies(),
-                        this.wordsOfOwned());
-        this.cache = fresh;
-        return fresh;
+        OwnedSheet sheet = this.owned.get(this.upgrades.upgrades(), this.sheetOf);
+        return sheet.content.get(sheet.said.get(this.stats.stats(), this.sayAt), sheet.build);
+    }
+
+    /** What every mechanic it holds says at {@code now}. */
+    private List<TermText> saidAt(TowerStats now) {
+        return this.upgrades.mechanics().all().stream().map(mechanic -> mechanic.describe(now)).toList();
     }
 
     /** What each owned node says, with the nodes it was chosen over. */
@@ -142,11 +137,23 @@ final class TowerInspector {
         return words;
     }
 
-    /** What a cached inspection was worked out from: the nodes owned, the stats, and what its mechanics said at them. */
-    private record InspectionBasis(UpgradeState state, TowerStats stats, List<TermText> said) {
+    /**
+     * What is kept for one set of owned nodes: what its mechanics said at the stats last seen, and the sheet's parts
+     * that only those words and the nodes change.
+     */
+    private final class OwnedSheet {
+
+        private final KeptAnswer<TowerStats, List<TermText>> said = KeptAnswer.by(
+                (kept, asked) -> kept.values().sameValuesAs(asked.values()));
+        private final KeptAnswer<List<TermText>, InspectionCache> content = KeptAnswer.byEquality();
+        private final Function<List<TermText>, InspectionCache> build;
+
+        private OwnedSheet(UpgradeState state) {
+            this.build = _ -> new InspectionCache(TowerInspector.this.upgrades.upgradeTree().lines(state),
+                    TowerInspector.this.applies(), TowerInspector.this.wordsOfOwned());
+        }
     }
 
-    private record InspectionCache(InspectionBasis basis, List<UpgradeLine> lines, List<AppliedEffect> applies,
-                                   Map<String, NodeWords> words) {
+    private record InspectionCache(List<UpgradeLine> lines, List<AppliedEffect> applies, Map<String, NodeWords> words) {
     }
 }

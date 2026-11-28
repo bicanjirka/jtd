@@ -261,10 +261,11 @@ public final class MortarTower extends AbstractTower {
     /** Build state, not fight state: a wave starts from the magazine the last one left, and the save keeps it. */
     private volatile Magazine magazine = Magazine.opener();
     private volatile int loading = 1;
-    /** The chances last worked out, and the draw they were worked out for. */
-    private volatile Optional<ShellOdds> odds = Optional.empty();
-    /** The kinds it can load, and the mechanics they were worked out for. */
-    private volatile Optional<LoadableKinds> loadable = Optional.empty();
+    /** The chances last worked out, kept for the draw they were worked out for. */
+    private final KeptAnswer<MagazineSpec, ShellOdds> odds = KeptAnswer.byEquality();
+    /** The frame reads the kinds every frame and they change only with the mechanics, so they are kept until then. */
+    private final KeptAnswer<List<MortarMechanic>, List<ShellKind>> loadable = KeptAnswer.byEquality();
+    private final Function<List<MortarMechanic>, List<ShellKind>> loadableWith = this::kindsLoadedWith;
     /** What each kind does, and the stats and mechanics it was worked out for. */
     private volatile Optional<ShellProfiles> profiles = Optional.empty();
     private OptionalInt firedAt = OptionalInt.empty();
@@ -388,11 +389,11 @@ public final class MortarTower extends AbstractTower {
         }
     }
 
-    /** The frame reads the kinds every frame and they change only with the mechanics, so they are kept until then. */
-    private record LoadableKinds(List<MortarMechanic> owned, List<ShellKind> kinds) {
-    }
+    private record ShellOdds(Map<ShellKind, Float> chances, float chained) {
 
-    private record ShellOdds(MagazineSpec spec, Map<ShellKind, Float> chances, float chained) {
+        static ShellOdds of(MagazineSpec spec) {
+            return new ShellOdds(spec.chances(), spec.chainedShare());
+        }
     }
 
     private record ShellProfiles(TowerStats stats, List<MortarMechanic> owned, List<ShellProfile> profiles) {
@@ -626,13 +627,12 @@ public final class MortarTower extends AbstractTower {
 
     /** Every kind of shell it can load, in the kinds' order: each kind it draws, and the Nuke while Heavies fuse. */
     public List<ShellKind> loadableKinds() {
-        List<MortarMechanic> owned = this.mechanics.all();
-        return this.loadable.filter(last -> last.owned().equals(owned)).orElseGet(() -> {
-            MagazineSpec spec = this.spec(owned).magazine();
-            LoadableKinds fresh = new LoadableKinds(owned, Arrays.stream(ShellKind.values()).filter(spec::owns).toList());
-            this.loadable = Optional.of(fresh);
-            return fresh;
-        }).kinds();
+        return this.loadable.get(this.mechanics.all(), this.loadableWith);
+    }
+
+    private List<ShellKind> kindsLoadedWith(List<MortarMechanic> owned) {
+        MagazineSpec spec = this.spec(owned).magazine();
+        return Arrays.stream(ShellKind.values()).filter(spec::owns).toList();
     }
 
     /** What share of the shells it fires are each kind, over a long run of draws; worked out again only as it changes. */
@@ -641,12 +641,7 @@ public final class MortarTower extends AbstractTower {
     }
 
     private ShellOdds shellOdds() {
-        MagazineSpec spec = this.spec(this.mechanics.all()).magazine();
-        return this.odds.filter(last -> last.spec().equals(spec)).orElseGet(() -> {
-            ShellOdds fresh = new ShellOdds(spec, spec.chances(), spec.chainedShare());
-            this.odds = Optional.of(fresh);
-            return fresh;
-        });
+        return this.odds.get(this.spec(this.mechanics.all()).magazine(), ShellOdds::of);
     }
 
     /**

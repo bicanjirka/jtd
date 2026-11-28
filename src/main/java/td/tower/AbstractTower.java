@@ -116,7 +116,8 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     // Downgraded on the EDT, forgotten by the tick thread at the start of the tower's next turn.
     private final AtomicReference<List<UpgradeNode>> removedSinceTick = new AtomicReference<>(List.of());
     // Asked for every tower on every frame build, so rebuilt only when the owned nodes change.
-    private volatile Optional<OfferedUpgrades> lastOffered = Optional.empty();
+    private final KeptAnswer<UpgradeState, List<UpgradeNode>> offered = KeptAnswer.byIdentity();
+    private final Function<UpgradeState, List<UpgradeNode>> offering;
     private final ProcActions procActions = new TowerProcActions();
     // What the statuses add, published for the EDT's republish; the live list stays on the tick thread.
     private volatile StatusLayer statusLayer = StatusLayer.NONE;
@@ -154,6 +155,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
         this.coolDownMax = base.coolDownMax();
         this.baseStats = base;
         this.context = context;
+        this.offering = _ -> List.copyOf(this.upgradeTree().offered(this, context));
         int scale = context.getBoard().scale();
         this.boardX = cellX * scale;
         this.boardY = cellY * scale;
@@ -904,17 +906,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     /** What is offered reads only the owned nodes (a gate is what reads the board), so it is kept until they change. */
     @Override
     public List<UpgradeNode> offeredUpgrades(GameWorld context) {
-        UpgradeState owned = this.upgrades();
-        Optional<OfferedUpgrades> last = this.lastOffered;
-        if (last.isPresent() && last.get().state() == owned) {
-            return last.get().nodes();
-        }
-        List<UpgradeNode> fresh = List.copyOf(this.upgradeTree().offered(this, context));
-        this.lastOffered = Optional.of(new OfferedUpgrades(owned, fresh));
-        return fresh;
-    }
-
-    private record OfferedUpgrades(UpgradeState state, List<UpgradeNode> nodes) {
+        return this.offered.get(this.upgrades(), this.offering);
     }
 
     /**

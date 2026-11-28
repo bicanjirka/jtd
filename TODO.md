@@ -179,17 +179,6 @@ Javadoc says so; `TowerPlacement` keeps the order by hand.
   `restore(TowerRecord)` stops setting it. Tests build towers with `new` in about 200 places: route them
   through a `TowerFixtures` factory first, so the new parameter lands in one place.
 
-### A cache kept until what it was worked out for changes is written six ways
-
-Each keeps the last answer with the key it was worked out for and works it out again when the key moves: by identity
-(`AbstractTower.offeredUpgrades`, `TowerInspector.cachedForUpgrades`, `AuraTower.spec`) or by equality (`MortarTower.loadableKinds`,
-`shellChances`), behind a `volatile`, some with `null` for "none yet".
-
-- **Where:** those five methods and their record holders (`OfferedUpgrades`, `InspectionCache`, `FoldedSpec`,
-  `LoadableKinds`, `ShellOdds`).
-- **Approach:** one small holder (the key, the value, one `volatile`) with `get(key, compute)`, the key compared as
-  each site does now; `TowerInspector`'s `null` goes with it.
-
 ### The round tables undercount a cheap build once a higher tier's bonus is open
 
 `TowerRounds` picks a round's best defence from builds the bench measured at their own top tier, so a build of tier

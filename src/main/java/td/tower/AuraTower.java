@@ -195,7 +195,7 @@ public final class AuraTower extends AbstractTower {
 
     private final OwnedMechanics<AuraMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
     // Both threads ask for the spec; the fold is cached per mechanic list, which a purchase replaces whole.
-    private volatile FoldedSpec folded = new FoldedSpec(List.of(), LightSpec.bare());
+    private final KeptAnswer<List<AuraMechanic>, LightSpec> folded = KeptAnswer.byIdentity();
     /** The Lit towers with what they were derived from; the roster is compared by identity, since it publishes anew. */
     private volatile LitTowers lit = new LitTowers(List.of(), 0f, false, List.of());
     /** What the light gives, with the spec and upgrades it was made from: every tower asks for it when stats republish. */
@@ -225,16 +225,14 @@ public final class AuraTower extends AbstractTower {
 
     /** What the owned mechanics make the light do, folded once per set of mechanics. */
     private LightSpec spec() {
-        List<AuraMechanic> owned = this.mechanics.all();
-        FoldedSpec last = this.folded;
-        if (last.mechanics() == owned) {
-            return last.spec();
-        }
+        return this.folded.get(this.mechanics.all(), AuraTower::fold);
+    }
+
+    private static LightSpec fold(List<AuraMechanic> owned) {
         LightSpec spec = LightSpec.bare();
         for (AuraMechanic mechanic : owned) {
             spec = mechanic.refineSpec(spec);
         }
-        this.folded = new FoldedSpec(owned, spec);
         return spec;
     }
 
@@ -565,9 +563,6 @@ public final class AuraTower extends AbstractTower {
 
     public <R> R accept(TowerVisitor<R> visitor) {
         return visitor.visitAuraTower(this);
-    }
-
-    private record FoldedSpec(List<AuraMechanic> mechanics, LightSpec spec) {
     }
 
     private record LitTowers(List<Tower> roster, float reach2, boolean litsSelf, List<Tower> towers) {
