@@ -17,6 +17,8 @@ import java.util.stream.Stream;
 public final class OwnedMechanics<P extends Mechanic> {
 
     private final MechanicCatalogue<P> catalogue;
+    // Written under this object's lock: a purchase on the EDT and a grant or renewal on the game loop each read it
+    // and replace it, and without the lock one would drop the other's change. Readers take it without the lock.
     private volatile Held<P> held = new Held<>(List.of(), List.of());
 
     public OwnedMechanics(MechanicCatalogue<P> catalogue) {

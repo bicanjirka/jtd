@@ -28,7 +28,11 @@ public class TowerRoster {
     private final GameHost host;
     private final EconomyLedger economy;
     private final Supplier<BoardGeometry> board;
-    /** Replaced whole on every build and sale, so the game loop reads one list each tick without copying it. */
+    /**
+     * Replaced whole on every build and sale, so the game loop reads one list each tick without copying it. Written
+     * under this roster's lock, since a build and a sale each read it and replace it, and they need not come from one
+     * thread; readers take it without the lock.
+     */
     private volatile List<Tower> towers = List.of();
 
     public TowerRoster(GameHost host, EconomyLedger economy, Supplier<BoardGeometry> board) {
