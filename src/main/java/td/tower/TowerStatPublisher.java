@@ -154,7 +154,7 @@ public final class TowerStatPublisher implements InspectedStats {
     }
 
     @Override
-    public StatModifiers<TowerStat> givenBy(Tower other) {
+    public StatModifiers<TowerStat> givenBy(BuffEmitter other) {
         return other.buffFor(this.owner);
     }
 

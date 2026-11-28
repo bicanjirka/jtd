@@ -19,5 +19,5 @@ interface InspectedStats {
     Optional<StatPart> focusPart(TowerStat stat);
 
     /** What {@code other} gives it now. */
-    StatModifiers<TowerStat> givenBy(Tower other);
+    StatModifiers<TowerStat> givenBy(BuffEmitter other);
 }
