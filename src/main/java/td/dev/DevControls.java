@@ -13,6 +13,7 @@ import td.enemy.EnemyMobVisitor;
 import td.enemy.Rank;
 import td.tower.Tower;
 import td.tower.TowerTerm;
+import td.tower.splash.TowerlessHexCaster;
 import td.util.GameStartupException;
 import td.wave.Wave;
 import td.wave.WaveContent;
@@ -42,7 +43,7 @@ public final class DevControls {
     /** The panel as an attacker: what its effects deal is periodic, so it never crits or spends a mark. */
     private final AttackOrigin origin = AttackOrigin.fresh();
     private final AttackProfile attack = AttackProfile.none().asPeriodic().withOrigin(this.origin);
-    private final DevHexCaster hexCaster;
+    private final TowerlessHexCaster hexCaster;
     private final DevJammer jammer;
     private final Queue<Runnable> pending = new ConcurrentLinkedQueue<>();
 
@@ -54,7 +55,7 @@ public final class DevControls {
     /** Register it with the world's {@link GameWorld#playtestHooks() playtest hooks}. */
     public DevControls(GameWorld world) {
         this.world = world;
-        this.hexCaster = new DevHexCaster(world, this.attack);
+        this.hexCaster = new TowerlessHexCaster(world.enemies(), () -> world.getBoard().scale(), this.attack);
         this.jammer = new DevJammer(world);
         world.enemyObservation().name(this.origin, "dev:effect");
     }
