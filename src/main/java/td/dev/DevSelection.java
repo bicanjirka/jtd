@@ -1,4 +1,4 @@
-package td;
+package td.dev;
 
 /**
  * What the dev panel's selection row works on: nothing, the selected tower or the selected enemy.

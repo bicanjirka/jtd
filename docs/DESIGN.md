@@ -91,6 +91,7 @@ What each package hides today:
 | `util` | thread, tick and chance primitives |
 | `world` | which collaborators exist, and the level they are loaded with |
 | `balance` | how a headless player plays and how numbers are judged |
+| `dev` | what the dev panel's cheats do to the world |
 
 A new package adds its row here, and its block in `checkstyle-imports.xml`, in the same commit.
 
@@ -116,7 +117,7 @@ flowchart BT
     values["values and rules: stat, economy, effect, tower.ability"]
     actors["actors and the world: enemy, tower, projectile, zone, cell, wave, world"]
     content["content and saves: level, save"]
-    outside["outside: td (engine, loop), ui, balance"]
+    outside["outside: td (engine, loop), dev, ui, balance"]
     values --> leaves
     actors --> values
     content --> actors

@@ -1,6 +1,7 @@
 package td;
 
 import org.junit.jupiter.api.Test;
+import td.fixtures.FakeGameHost;
 import td.fixtures.LevelFixtures;
 import td.level.LevelDefinition;
 import td.wave.WaveDefinition;

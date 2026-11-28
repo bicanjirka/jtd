@@ -1,8 +1,9 @@
-package td;
+package td.dev;
 
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import org.junit.jupiter.api.Test;
+import td.GameEngine;
 import td.damage.AttackOrigin;
 import td.damage.AttackProfile;
 import td.damage.Damage;
@@ -14,6 +15,8 @@ import td.enemy.EnemyMob;
 import td.enemy.EnemyObservation;
 import td.enemy.Rank;
 import td.fixtures.BoardFixtures;
+import td.fixtures.CapturedLog;
+import td.fixtures.FakeGameHost;
 import td.fixtures.FakeTower;
 import td.fixtures.LevelFixtures;
 import td.level.LevelOutcome;

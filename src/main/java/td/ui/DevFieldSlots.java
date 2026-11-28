@@ -1,6 +1,6 @@
 package td.ui;
 
-import td.DevField;
+import td.dev.DevField;
 import td.util.ThreadConfined;
 
 import javax.swing.JComponent;

@@ -1,5 +1,6 @@
-package td;
+package td.fixtures;
 
+import td.GameEngine;
 import td.util.RandomSource;
 import td.world.GameHost;
 
@@ -7,18 +8,18 @@ import td.world.GameHost;
  * A {@link GameHost} that forwards to a real engine like the UI does, minus Swing, so tests see
  * real state transitions. Bound after construction, since the engine needs its host first.
  */
-class FakeGameHost implements GameHost {
+public class FakeGameHost implements GameHost {
 
     private GameEngine engine;
 
-    static GameEngine newBoundEngine() {
+    public static GameEngine newBoundEngine() {
         FakeGameHost host = new FakeGameHost();
         GameEngine engine = new GameEngine(host);
         host.bind(engine);
         return engine;
     }
 
-    static GameEngine newBoundEngine(RandomSource random) {
+    public static GameEngine newBoundEngine(RandomSource random) {
         FakeGameHost host = new FakeGameHost();
         GameEngine engine = new GameEngine(host, random);
         host.bind(engine);

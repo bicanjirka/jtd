@@ -1,4 +1,4 @@
-package td;
+package td.dev;
 
 import td.damage.AttackOrigin;
 import td.damage.Damage;

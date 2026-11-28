@@ -2,6 +2,7 @@ package td;
 
 import org.junit.jupiter.api.Test;
 import td.economy.EconomyState;
+import td.fixtures.FakeGameHost;
 import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
 import td.level.LevelOutcome;

@@ -1,4 +1,4 @@
-package td;
+package td.fixtures;
 
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
@@ -12,14 +12,14 @@ import java.util.List;
  * Diverts one class's log into memory for the duration of a test, every level of it, so a test that
  * provokes an error can assert on it instead of printing a stack trace into a passing build.
  */
-final class CapturedLog implements AutoCloseable {
+public final class CapturedLog implements AutoCloseable {
 
     private final Logger logger;
     private final ListAppender<ILoggingEvent> appender;
     private final boolean wasAdditive;
     private final Level wasLevel;
 
-    CapturedLog(Class<?> source) {
+    public CapturedLog(Class<?> source) {
         this.logger = (Logger) LoggerFactory.getLogger(source);
         this.appender = new ListAppender<>();
         this.appender.start();
@@ -31,7 +31,7 @@ final class CapturedLog implements AutoCloseable {
     }
 
     /** Read only after the logging thread has been joined; the backing list is not thread-safe. */
-    List<ILoggingEvent> atLevel(Level level) {
+    public List<ILoggingEvent> atLevel(Level level) {
         return this.appender.list.stream().filter(event -> event.getLevel() == level).toList();
     }
 

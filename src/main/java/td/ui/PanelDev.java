@@ -1,8 +1,8 @@
 package td.ui;
 
-import td.DevControls;
-import td.DevEffects;
-import td.DevSelection;
+import td.dev.DevControls;
+import td.dev.DevEffects;
+import td.dev.DevSelection;
 import td.effect.EffectKind;
 import td.enemy.Rank;
 import td.term.Side;

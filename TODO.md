@@ -92,16 +92,15 @@ position and the visitor, `AuraTower` wants position and type.
 
 ### The outside layer is one cycle: `td.ui` imports `td`
 
-`td.ui` is meant to observe the engine, yet five of its files import the engine's package: two panels reach for
-the frame, and the dev panel and the header take types that sit beside `GameEngine`. So `td`, `td.ui` and
-`td.balance` are one cycle, and the layer map (ADR 0030) has to allow `td.ui` to import `td`.
+`td.ui` is meant to observe the engine, yet three of its files import the engine's package: two panels reach for
+the frame, and the header takes a type that sits beside `GameEngine`. So `td`, `td.ui` and `td.balance` are one
+cycle, and the layer map (ADR 0030) names each of those classes under `ui`.
 
-- **Where:** `td.ui.GameBoard` and `PanelTowerSelector` (import `td.TowerDefense`); `PanelDev` and `DevFieldSlots`
-  (`td.DevControls`, `DevEffects`, `DevSelection`, `DevField`); `PanelHeader` (`td.TickSpeed`);
+- **Where:** `td.ui.GameBoard` and `PanelTowerSelector` (import `td.TowerDefense`); `PanelHeader` (`td.TickSpeed`);
   `td.PerformanceHarness` (`td.balance.BoardSurvey`).
-- **Approach:** `docs/quality/engine.md` and `docs/quality/ui.md`: the dev controls move to a `td.dev` package and
-  `TickSpeed` beside the loop's other values, the two panels talk upward through a setter as `ui/CLAUDE.md` asks,
-  and the map's `<allow pkg="td" exact-match="true"/>` under `ui` is deleted.
+- **Approach:** `docs/quality/engine.md` and `docs/quality/ui.md`: `TickSpeed` beside the loop's other values, the
+  two panels talk upward through a setter as `ui/CLAUDE.md` asks, and the single-class allows under `ui` are
+  deleted.
 
 ### The Sniper's Hemorrhage reads the Mortar's bleed length
 

@@ -1,6 +1,6 @@
-import td.DevEffects;
-import td.DevField;
 import td.damage.AttackOrigin;
+import td.dev.DevEffects;
+import td.dev.DevField;
 import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;

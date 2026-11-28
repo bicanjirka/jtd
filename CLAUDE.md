@@ -56,8 +56,8 @@ Checkstyle, not into a `CLAUDE.md` (`docs/DESIGN.md` §15).
 ## Packages (`td.*`)
 
 `balance` (the measured pipeline: enemies, towers, waves and a play check) · `board` (scale, cell↔pixel
-math, the ground a board is painted on) · `cell` (squares, buildability) · `damage` · `economy` ·
-`effect` (timed status effects) · `enemy` · `level` · `path` (a path's pixel geometry, + `smoothing`) ·
+math, the ground a board is painted on) · `cell` (squares, buildability) · `damage` · `dev` (the dev panel's
+cheats) · `economy` · `effect` (timed status effects) · `enemy` · `level` · `path` (a path's pixel geometry, + `smoothing`) ·
 `projectile` · `save` (a game between rounds, as
 text) · `stat` (enemy stat sheet) · `term` (the game's vocabulary: terms and the text that mentions them) ·
 `tower` (+ `targeting`, `upgrade`, `proc`, `ability`, `aura`, `cinder`, `mortar`, `pulse`, `seeker`, `sniper`,

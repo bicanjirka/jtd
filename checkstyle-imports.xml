@@ -150,7 +150,11 @@
         <disallow pkg="td.enemy"/>
     </subpackage>
 
-    <!-- Outside: the engine's package, the UI and the balance tools. -->
+    <!-- Outside: the engine's package, the dev controls, the UI and the balance tools. -->
+    <!-- The dev controls work the world through its public API; the dev panel shows them, never the other way. -->
+    <subpackage name="dev">
+        <allow pkg="td.dev"/>
+    </subpackage>
     <subpackage name="balance">
         <allow pkg="td.balance"/>
         <allow pkg="td" exact-match="true"/>
@@ -159,7 +163,9 @@
         <allow pkg="javax.swing"/>
         <allow pkg="java.awt"/>
         <allow pkg="td.ui"/>
-        <allow pkg="td" exact-match="true"/>
+        <allow pkg="td.dev"/>
+        <allow class="td.TowerDefense"/>
+        <allow class="td.TickSpeed"/>
         <subpackage name="render">
             <disallow pkg="javax.swing"/>
             <disallow pkg="java.awt"/>

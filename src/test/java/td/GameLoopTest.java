@@ -2,6 +2,7 @@ package td;
 
 import ch.qos.logback.classic.Level;
 import org.junit.jupiter.api.Test;
+import td.fixtures.CapturedLog;
 import td.util.TickRate;
 
 import java.util.concurrent.CountDownLatch;
