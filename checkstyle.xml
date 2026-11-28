@@ -23,6 +23,33 @@
         <property name="files" value="[\\/]src[\\/]main[\\/]"/>
     </module>
 
+    <module name="SuppressionSingleFilter">
+        <property name="id" value="sealedSwitchDefault"/>
+        <property name="files" value="[\\/]src[\\/]test[\\/]"/>
+    </module>
+    <module name="SuppressionSingleFilter">
+        <property name="id" value="fileLength"/>
+        <property name="files" value="[\\/]src[\\/]test[\\/]"/>
+    </module>
+    <!-- Only a command-line tool prints. Tests are held by the testOnly rule below. -->
+    <module name="SuppressionSingleFilter">
+        <property name="id" value="consoleOutput"/>
+        <property name="files"
+                  value="[\\/]src[\\/]test[\\/]|[\\/]td[\\/]balance[\\/]|[\\/]td[\\/](PerformanceHarness|ProfileRecording)\.java$"/>
+    </module>
+    <!-- Every file that still owes a rule below, one line each. Paying a debt deletes its line. -->
+    <module name="SuppressionFilter">
+        <property name="file" value="${basedir}/checkstyle-debts.xml"/>
+    </module>
+
+    <module name="FileLength">
+        <property name="id" value="fileLength"/>
+        <property name="max" value="800"/>
+        <property name="fileExtensions" value="java"/>
+        <message key="maxLen.file"
+                 value="{0} lines: say the file''s one job in one sentence (docs/DESIGN.md §2) and split along the ''and''. Never add it to checkstyle-debts.xml."/>
+    </module>
+
     <module name="TreeWalker">
         <module name="TypeName"/>
         <module name="ConstantName"/>
@@ -111,6 +138,60 @@
             <property name="format" value="(String\.format|\.printf)\((?!Locale\.)|\.formatted\("/>
             <property name="ignoreComments" value="true"/>
             <property name="message" value="Pass Locale.ROOT when formatting: the system locale can turn a decimal point into a comma."/>
+        </module>
+
+        <module name="RequireThis">
+            <property name="checkMethods" value="false"/>
+            <property name="validateOnlyOverlapping" value="false"/>
+        </module>
+        <module name="MatchXpath">
+            <property name="id" value="sealedSwitchDefault"/>
+            <property name="query"
+                      value="//LITERAL_SWITCH[.//PATTERN_VARIABLE_DEF or .//RECORD_PATTERN_DEF]
+                             /*[self::SWITCH_RULE or self::CASE_GROUP]/LITERAL_DEFAULT"/>
+            <message key="matchxpath.match"
+                     value="No default in a switch over a sealed type: list the cases, or make it a method the variants answer."/>
+        </module>
+        <module name="MatchXpath">
+            <property name="id" value="wideInterface"/>
+            <property name="query"
+                      value="//INTERFACE_DEF[count(./OBJBLOCK/METHOD_DEF[not(./MODIFIERS/LITERAL_STATIC)]) > 5]"/>
+            <message key="matchxpath.match"
+                     value="An interface has one to five methods: split it along what its consumers use."/>
+        </module>
+        <!-- The two widest interfaces may shrink, never grow. Lower the number with every method that leaves. -->
+        <module name="MatchXpath">
+            <property name="query"
+                      value="//INTERFACE_DEF[./IDENT[@text='Tower']][count(./OBJBLOCK/METHOD_DEF) > 54]
+                             | //INTERFACE_DEF[./IDENT[@text='HitReceiver']][count(./OBJBLOCK/METHOD_DEF) > 24]"/>
+            <message key="matchxpath.match"
+                     value="This interface is at its limit: put the method on a narrower type its consumer takes (TODO.md)."/>
+        </module>
+        <module name="RegexpSinglelineJava">
+            <property name="id" value="orElseNull"/>
+            <property name="format" value="\.orElse\(null\)"/>
+            <property name="ignoreComments" value="true"/>
+            <property name="message" value="Absence is a value: keep the Optional, or map, or and ifPresent it."/>
+        </module>
+        <module name="RegexpSinglelineJava">
+            <property name="id" value="consoleOutput"/>
+            <property name="format" value="System\.(out|err)\b|\.printStackTrace\s*\("/>
+            <property name="ignoreComments" value="true"/>
+            <property name="message" value="Log through SLF4J: only a command-line tool prints."/>
+        </module>
+        <module name="RegexpSinglelineJava">
+            <property name="id" value="testOnly"/>
+            <property name="format" value="@(DisplayName|Nested)\b"/>
+            <property name="ignoreComments" value="true"/>
+            <property name="message" value="A test's name is its method name, and its class is flat."/>
+        </module>
+        <module name="MatchXpath">
+            <property name="id" value="testOnly"/>
+            <property name="query"
+                      value="//METHOD_DEF[./MODIFIERS/ANNOTATION/IDENT[@text='Test' or @text='ParameterizedTest']]
+                             /IDENT[matches(@text, '^(test|should)[A-Z]') or contains(@text, '_')]"/>
+            <message key="matchxpath.match"
+                     value="A test's name is a behaviour sentence: no test or should prefix, no underscore."/>
         </module>
     </module>
 </module>

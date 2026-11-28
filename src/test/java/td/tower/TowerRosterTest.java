@@ -17,27 +17,27 @@ class TowerRosterTest {
 
     private final RecordingGameHost host = new RecordingGameHost();
     private final EconomyLedger economy = new EconomyLedger();
-    private final TowerRoster roster = new TowerRoster(host, economy, () -> BoardGeometry.of(BoardFixtures.SCALE, 10, 10));
-    private final GameWorld context = WorldFixtures.newWorld(host);
+    private final TowerRoster roster = new TowerRoster(this.host, this.economy, () -> BoardGeometry.of(BoardFixtures.SCALE, 10, 10));
+    private final GameWorld context = WorldFixtures.newWorld(this.host);
 
     private Tower aTower() {
-        return TowerFactory.createTower(TowerFactory.Type.SNIPER, context, 2, 3);
+        return TowerFactory.createTower(TowerFactory.Type.SNIPER, this.context, 2, 3);
     }
 
     @Test
     void addingATowerAppearsInAll() {
         Tower tower = aTower();
 
-        roster.add(tower);
+        this.roster.add(tower);
 
-        assertThat(roster.all()).containsExactly(tower);
+        assertThat(this.roster.all()).containsExactly(tower);
     }
 
     @Test
     void allIsASnapshotThatDoesNotSeeLaterAdditions() {
-        List<Tower> snapshot = roster.all();
+        List<Tower> snapshot = this.roster.all();
 
-        roster.add(aTower());
+        this.roster.add(aTower());
 
         assertThat(snapshot).isEmpty();
     }
@@ -45,31 +45,31 @@ class TowerRosterTest {
     @Test
     void sellingATowerRefundsCreditsAndClearsItsCell() {
         Tower tower = aTower();
-        roster.add(tower);
+        this.roster.add(tower);
 
-        roster.sell(tower);
+        this.roster.sell(tower);
 
-        assertThat(roster.all()).doesNotContain(tower);
-        assertThat(economy.getCredits()).isEqualTo(tower.getSellPrice());
-        assertThat(host.lastClearedCell).containsExactly(2, 3);
+        assertThat(this.roster.all()).doesNotContain(tower);
+        assertThat(this.economy.getCredits()).isEqualTo(tower.getSellPrice());
+        assertThat(this.host.lastClearedCell).containsExactly(2, 3);
     }
 
     @Test
     void clearRemovesEveryTowerAndClearsEachCell() {
-        roster.add(aTower());
-        roster.add(TowerFactory.createTower(TowerFactory.Type.SNIPER, context, 5, 6));
+        this.roster.add(aTower());
+        this.roster.add(TowerFactory.createTower(TowerFactory.Type.SNIPER, this.context, 5, 6));
 
-        roster.clear();
+        this.roster.clear();
 
-        assertThat(roster.all()).isEmpty();
+        assertThat(this.roster.all()).isEmpty();
     }
 
     @Test
     void theTowerBehindAnAttackIsNamedByItsNameAndCell() {
         Tower tower = aTower();
-        roster.add(tower);
+        this.roster.add(tower);
 
-        assertThat(roster.attackerName(tower.origin())).contains(tower.displayName() + "@2,3");
-        assertThat(roster.attackerName(AttackOrigin.fresh())).isEmpty();
+        assertThat(this.roster.attackerName(tower.origin())).contains(tower.displayName() + "@2,3");
+        assertThat(this.roster.attackerName(AttackOrigin.fresh())).isEmpty();
     }
 }

@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC
+        "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+        "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+
+<!--
+  Files that owed a rule on the day the rule was written. The list only shrinks: paying a debt deletes its line in
+  the same commit, and no line is ever added. What each file owes and how to pay it is in docs/quality/.
+-->
+<suppressions>
+    <!-- Over the length at which a file must say its one job (docs/DESIGN.md §2). -->
+    <suppress id="fileLength" files="[\\/]td[\\/]TowerDefense\.java$"/>
+    <suppress id="fileLength" files="[\\/]td[\\/]balance[\\/]TowerBench\.java$"/>
+    <suppress id="fileLength" files="[\\/]td[\\/]balance[\\/]TowerReport\.java$"/>
+    <suppress id="fileLength" files="[\\/]td[\\/]enemy[\\/]DefinedEnemyMob\.java$"/>
+    <suppress id="fileLength" files="[\\/]td[\\/]tower[\\/]AbstractTower\.java$"/>
+    <suppress id="fileLength" files="[\\/]td[\\/]tower[\\/]MortarTower\.java$"/>
+    <suppress id="fileLength" files="[\\/]td[\\/]tower[\\/]SplashTower\.java$"/>
+    <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]BlastArt\.java$"/>
+    <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]Java2DFrameRenderer\.java$"/>
+    <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]PanelDev\.java$"/>
+    <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]TowerEffectFrameBuilder\.java$"/>
+    <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]TowerFoundations\.java$"/>
+
+    <!-- A default arm in a switch over a sealed type: a new variant compiles without being decided. -->
+    <suppress id="sealedSwitchDefault" files="[\\/]td[\\/]effect[\\/]Effect\.java$"/>
+    <suppress id="sealedSwitchDefault" files="[\\/]td[\\/]effect[\\/]ActiveEffects\.java$"/>
+    <suppress id="sealedSwitchDefault" files="[\\/]td[\\/]enemy[\\/]AbilityState\.java$"/>
+    <suppress id="sealedSwitchDefault" files="[\\/]td[\\/]enemy[\\/]MobTotals\.java$"/>
+    <suppress id="sealedSwitchDefault" files="[\\/]td[\\/]tower[\\/]AbstractTower\.java$"/>
+    <suppress id="sealedSwitchDefault" files="[\\/]td[\\/]ui[\\/]InfoSheetDocument\.java$"/>
+
+    <!-- An interface of more than five methods. -->
+    <suppress id="wideInterface" files="[\\/]td[\\/]effect[\\/]SourceShare\.java$"/>
+    <suppress id="wideInterface" files="[\\/]td[\\/]enemy[\\/]AbilityContext\.java$"/>
+    <suppress id="wideInterface" files="[\\/]td[\\/]enemy[\\/]EnemyMob\.java$"/>
+    <suppress id="wideInterface" files="[\\/]td[\\/]enemy[\\/]EnemyTarget\.java$"/>
+    <suppress id="wideInterface" files="[\\/]td[\\/]enemy[\\/]EnemyWalk\.java$"/>
+    <suppress id="wideInterface" files="[\\/]td[\\/]enemy[\\/]HitReceiver\.java$"/>
+    <suppress id="wideInterface" files="[\\/]td[\\/]projectile[\\/]Projectile\.java$"/>
+    <suppress id="wideInterface" files="[\\/]td[\\/]tower[\\/]Tower\.java$"/>
+    <suppress id="wideInterface" files="[\\/]td[\\/]tower[\\/]TowerVisitor\.java$"/>
+    <suppress id="wideInterface" files="[\\/]td[\\/]tower[\\/]splash[\\/]Hex\.java$"/>
+    <suppress id="wideInterface" files="[\\/]td[\\/]tower[\\/]upgrade[\\/]UpgradeCondition\.java$"/>
+
+    <!-- An Optional turned back into null. -->
+    <suppress id="orElseNull" files="[\\/]td[\\/]tower[\\/]SniperTower\.java$"/>
+    <suppress id="orElseNull" files="[\\/]td[\\/]ui[\\/]InfoSheetDocument\.java$"/>
+    <suppress id="orElseNull" files="[\\/]td[\\/]ui[\\/]ChoiceButtonTest\.java$"/>
+    <suppress id="orElseNull" files="[\\/]td[\\/]ui[\\/]UpgradeTreeLayoutTest\.java$"/>
+</suppressions>

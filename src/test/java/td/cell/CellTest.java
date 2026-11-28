@@ -24,7 +24,7 @@ class CellTest {
     @Test
     void setTowerOccupiesTheCellAndMakesItUnbuildable() {
         Cell cell = new Cell(0, 0);
-        Tower tower = TowerFactory.createTower(TowerFactory.Type.SNIPER, context, 0, 0);
+        Tower tower = TowerFactory.createTower(TowerFactory.Type.SNIPER, this.context, 0, 0);
 
         cell.setTower(tower);
 
@@ -36,8 +36,8 @@ class CellTest {
     @Test
     void setTowerOnAnAlreadyOccupiedCellIsIgnored() {
         Cell cell = new Cell(0, 0);
-        Tower first = TowerFactory.createTower(TowerFactory.Type.SNIPER, context, 0, 0);
-        Tower second = TowerFactory.createTower(TowerFactory.Type.SPLASH, context, 0, 0);
+        Tower first = TowerFactory.createTower(TowerFactory.Type.SNIPER, this.context, 0, 0);
+        Tower second = TowerFactory.createTower(TowerFactory.Type.SPLASH, this.context, 0, 0);
 
         cell.setTower(first);
         cell.setTower(second);
@@ -48,7 +48,7 @@ class CellTest {
     @Test
     void unSetTowerClearsTheCellAndMakesItBuildableAgain() {
         Cell cell = new Cell(0, 0);
-        cell.setTower(TowerFactory.createTower(TowerFactory.Type.SNIPER, context, 0, 0));
+        cell.setTower(TowerFactory.createTower(TowerFactory.Type.SNIPER, this.context, 0, 0));
 
         cell.unSetTower();
 

@@ -864,32 +864,32 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
 
         GridBagConstraints gridBagConstraints;
 
-        boardPanel = new JPanel();
-        gamePanel = new JPanel();
-        panelTowerSelector = new PanelTowerSelector();
-        panelDev = new PanelDev();
-        panelDev.setVisible(false);
-        panelLevelSelect = new PanelLevelSelect(this.levelCatalog.levels(), this::startSelectedLevel);
+        this.boardPanel = new JPanel();
+        this.gamePanel = new JPanel();
+        this.panelTowerSelector = new PanelTowerSelector();
+        this.panelDev = new PanelDev();
+        this.panelDev.setVisible(false);
+        this.panelLevelSelect = new PanelLevelSelect(this.levelCatalog.levels(), this::startSelectedLevel);
 
-        contentCardLayout = new CardLayout();
-        getContentPane().setLayout(contentCardLayout);
-        gamePanel.setLayout(new GridBagLayout());
-        gamePanel.setBackground(Hud.BACKGROUND);
+        this.contentCardLayout = new CardLayout();
+        getContentPane().setLayout(this.contentCardLayout);
+        this.gamePanel.setLayout(new GridBagLayout());
+        this.gamePanel.setBackground(Hud.BACKGROUND);
 
-        boardPanel.setLayout(new GridBagLayout());
+        this.boardPanel.setLayout(new GridBagLayout());
 
-        boardPanel.setBackground(Hud.BACKGROUND);
-        boardPanel.setForeground(Hud.FOREGROUND);
-        boardPanel.addMouseListener(new MouseAdapter() {
+        this.boardPanel.setBackground(Hud.BACKGROUND);
+        this.boardPanel.setForeground(Hud.FOREGROUND);
+        this.boardPanel.addMouseListener(new MouseAdapter() {
             public void mouseClicked(MouseEvent evt) {
                 onBoardClicked(evt);
             }
 
             public void mouseExited(MouseEvent evt) {
-                panelDev.clearPointerCell();
+                TowerDefense.this.panelDev.clearPointerCell();
             }
         });
-        boardPanel.addMouseMotionListener(new MouseMotionAdapter() {
+        this.boardPanel.addMouseMotionListener(new MouseMotionAdapter() {
             public void mouseMoved(MouseEvent evt) {
                 onBoardMouseMoved(evt);
             }
@@ -901,14 +901,14 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 0.1;
         gridBagConstraints.weighty = 0.1;
-        this.boardOverlays.addTo(boardPanel, gridBagConstraints);
+        this.boardOverlays.addTo(this.boardPanel, gridBagConstraints);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        gamePanel.add(this.header, gridBagConstraints);
+        this.gamePanel.add(this.header, gridBagConstraints);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -916,10 +916,10 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.weightx = 0.1;
         gridBagConstraints.weighty = 0.1;
-        JPanel boardRoom = new JPanel(new BoardFitLayout(boardPanel));
+        JPanel boardRoom = new JPanel(new BoardFitLayout(this.boardPanel));
         boardRoom.setBackground(Hud.BACKGROUND);
-        boardRoom.add(boardPanel);
-        gamePanel.add(boardRoom, gridBagConstraints);
+        boardRoom.add(this.boardPanel);
+        this.gamePanel.add(boardRoom, gridBagConstraints);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 1;
@@ -928,14 +928,14 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         gridBagConstraints.fill = GridBagConstraints.VERTICAL;
         gridBagConstraints.anchor = GridBagConstraints.PAGE_END;
         gridBagConstraints.weighty = 1.0;
-        gamePanel.add(this.gameConsole, gridBagConstraints);
+        this.gamePanel.add(this.gameConsole, gridBagConstraints);
 
         gridBagConstraints = new GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
         gridBagConstraints.anchor = GridBagConstraints.PAGE_END;
-        gamePanel.add(panelTowerSelector, gridBagConstraints);
+        this.gamePanel.add(this.panelTowerSelector, gridBagConstraints);
 
         // Between the board and the tower buttons, but added last, so the run-jtd Driver's
         // component indices for everything else stay as they were.
@@ -943,11 +943,11 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = GridBagConstraints.HORIZONTAL;
-        gamePanel.add(panelDev, gridBagConstraints);
+        this.gamePanel.add(this.panelDev, gridBagConstraints);
 
-        getContentPane().add(panelLevelSelect, CARD_MENU);
-        getContentPane().add(gamePanel, CARD_GAME);
-        contentCardLayout.show(getContentPane(), CARD_MENU);
+        getContentPane().add(this.panelLevelSelect, CARD_MENU);
+        getContentPane().add(this.gamePanel, CARD_GAME);
+        this.contentCardLayout.show(getContentPane(), CARD_MENU);
     }
 
     /** Runs at {@code speed} and sends the next wave if one is ready, whether or not the game was paused. */

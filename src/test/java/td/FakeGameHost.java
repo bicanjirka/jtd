@@ -31,6 +31,6 @@ class FakeGameHost implements GameHost {
 
     @Override
     public void clearCell(int x, int y) {
-        engine.clearCell(x, y);
+        this.engine.clearCell(x, y);
     }
 }

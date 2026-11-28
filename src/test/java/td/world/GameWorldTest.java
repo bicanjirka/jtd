@@ -16,26 +16,26 @@ import static org.assertj.core.api.Assertions.assertThat;
 class GameWorldTest {
 
     private final RecordingGameHost host = new RecordingGameHost();
-    private final GameWorld context = new GameWorld(host);
+    private final GameWorld context = new GameWorld(this.host);
 
     @Test
     void sellingATowerRemovesItAndClearsItsCell() {
-        Tower tower = TowerFactory.createTower(TowerFactory.Type.SNIPER, context, 2, 3);
-        context.towers().add(tower);
+        Tower tower = TowerFactory.createTower(TowerFactory.Type.SNIPER, this.context, 2, 3);
+        this.context.towers().add(tower);
 
-        context.towers().sell(tower);
+        this.context.towers().sell(tower);
 
-        assertThat(context.towers().all()).doesNotContain(tower);
-        assertThat(host.lastClearedCell).containsExactly(2, 3);
+        assertThat(this.context.towers().all()).doesNotContain(tower);
+        assertThat(this.host.lastClearedCell).containsExactly(2, 3);
     }
 
     @Test
     void startingAWaveNotifiesWaveStartListeners() {
         AtomicInteger waveStartedCalls = new AtomicInteger();
-        context.waves().addListener(waveStartedCalls::incrementAndGet);
-        Wave wave = new Wave(context, WaveScript.parse("walker walker", Rank.GRUNT, EnemyCatalog.builtIn()), 1L);
+        this.context.waves().addListener(waveStartedCalls::incrementAndGet);
+        Wave wave = new Wave(this.context, WaveScript.parse("walker walker", Rank.GRUNT, EnemyCatalog.builtIn()), 1L);
 
-        context.startWave(List.of(wave), 0);
+        this.context.startWave(List.of(wave), 0);
 
         assertThat(waveStartedCalls).hasValue(1);
     }

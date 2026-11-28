@@ -14,10 +14,10 @@ class WaveAnnouncerTest {
     void announceNotifiesEveryRegisteredListener() {
         AtomicInteger firstCalls = new AtomicInteger();
         AtomicInteger secondCalls = new AtomicInteger();
-        announcer.addListener(firstCalls::incrementAndGet);
-        announcer.addListener(secondCalls::incrementAndGet);
+        this.announcer.addListener(firstCalls::incrementAndGet);
+        this.announcer.addListener(secondCalls::incrementAndGet);
 
-        announcer.announce(0);
+        this.announcer.announce(0);
 
         assertThat(firstCalls).hasValue(1);
         assertThat(secondCalls).hasValue(1);
@@ -27,10 +27,10 @@ class WaveAnnouncerTest {
     void removedListenerStopsReceivingAnnouncements() {
         AtomicInteger calls = new AtomicInteger();
         WaveStartListener listener = calls::incrementAndGet;
-        announcer.addListener(listener);
-        announcer.removeListener(listener);
+        this.announcer.addListener(listener);
+        this.announcer.removeListener(listener);
 
-        announcer.announce(0);
+        this.announcer.announce(0);
 
         assertThat(calls).hasValue(0);
     }

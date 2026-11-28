@@ -1106,11 +1106,11 @@ public abstract class AbstractTower implements Tower {
     }
 
     public int getX() {
-        return centerX;
+        return this.centerX;
     }
 
     public int getY() {
-        return centerY;
+        return this.centerY;
     }
 
     public int getBoardX() {

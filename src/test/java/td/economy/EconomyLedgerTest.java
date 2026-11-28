@@ -28,36 +28,36 @@ class EconomyLedgerTest {
 
     @Test
     void doPayChargesCreditsWhenAffordable() {
-        ledger.startEconomy(100, 5);
+        this.ledger.startEconomy(100, 5);
 
-        boolean paid = ledger.doPay(40);
+        boolean paid = this.ledger.doPay(40);
 
         assertThat(paid).isTrue();
-        assertThat(ledger.getCredits()).isEqualTo(60);
+        assertThat(this.ledger.getCredits()).isEqualTo(60);
     }
 
     @Test
     void doPaySucceedsWhenAmountExactlyMatchesAvailableCredits() {
-        ledger.startEconomy(40, 5);
+        this.ledger.startEconomy(40, 5);
 
-        assertThat(ledger.doPay(40)).isTrue();
-        assertThat(ledger.getCredits()).isZero();
+        assertThat(this.ledger.doPay(40)).isTrue();
+        assertThat(this.ledger.getCredits()).isZero();
     }
 
     @Test
     void doPayFailsAndLeavesCreditsUnchangedWhenTooExpensive() {
-        ledger.startEconomy(10, 5);
+        this.ledger.startEconomy(10, 5);
 
-        boolean paid = ledger.doPay(40);
+        boolean paid = this.ledger.doPay(40);
 
         assertThat(paid).isFalse();
-        assertThat(ledger.getCredits()).isEqualTo(10);
+        assertThat(this.ledger.getCredits()).isEqualTo(10);
     }
 
     @Test
     void aRefusedPaymentTellsTheListenersOnceAndChangesNothing() {
         List<String> heard = new ArrayList<>();
-        ledger.addEconomyListener(new EconomyListener() {
+        this.ledger.addEconomyListener(new EconomyListener() {
             @Override
             public void economyChanged(EconomyState state) {
                 heard.add("changed");
@@ -68,20 +68,20 @@ class EconomyLedgerTest {
                 heard.add("refused");
             }
         });
-        int before = ledger.getCredits();
+        int before = this.ledger.getCredits();
 
-        ledger.doPay(before + 1);
+        this.ledger.doPay(before + 1);
 
         assertThat(heard).containsExactly("refused");
-        assertThat(ledger.getCredits()).isEqualTo(before);
+        assertThat(this.ledger.getCredits()).isEqualTo(before);
     }
 
     @Test
     void duringFreeBuildAPaymentBeyondTheCreditsGoesThroughUnchargedAndNotifiesLikeAnyPurchase() {
         List<String> heard = new ArrayList<>();
-        ledger.startEconomy(10, 5);
-        ledger.setFreeBuild(true);
-        ledger.addEconomyListener(new EconomyListener() {
+        this.ledger.startEconomy(10, 5);
+        this.ledger.setFreeBuild(true);
+        this.ledger.addEconomyListener(new EconomyListener() {
             @Override
             public void economyChanged(EconomyState state) {
                 heard.add("changed");
@@ -93,90 +93,90 @@ class EconomyLedgerTest {
             }
         });
 
-        boolean payable = ledger.canPay(40);
-        boolean paid = ledger.doPay(40);
+        boolean payable = this.ledger.canPay(40);
+        boolean paid = this.ledger.doPay(40);
 
         assertThat(payable).isTrue();
         assertThat(paid).isTrue();
-        assertThat(ledger.getCredits()).isEqualTo(10);
+        assertThat(this.ledger.getCredits()).isEqualTo(10);
         assertThat(heard).containsExactly("changed");
     }
 
     @Test
     void aPriceIsShortOfWhatTheCreditsLackAndOfNothingWhenCoveredOrDuringFreeBuild() {
-        ledger.startEconomy(10, 5);
+        this.ledger.startEconomy(10, 5);
 
-        int lacking = ledger.shortOf(40);
-        int covered = ledger.shortOf(10);
-        ledger.setFreeBuild(true);
+        int lacking = this.ledger.shortOf(40);
+        int covered = this.ledger.shortOf(10);
+        this.ledger.setFreeBuild(true);
 
         assertThat(lacking).isEqualTo(30);
         assertThat(covered).isZero();
-        assertThat(ledger.shortOf(40)).isZero();
+        assertThat(this.ledger.shortOf(40)).isZero();
     }
 
     @Test
     void refundsAreOwedInFullExceptDuringFreeBuild() {
         Refund owed = new Refund(40, 30);
-        Refund normally = ledger.refundOf(owed);
+        Refund normally = this.ledger.refundOf(owed);
 
-        ledger.setFreeBuild(true);
+        this.ledger.setFreeBuild(true);
 
         assertThat(normally).isEqualTo(owed);
-        assertThat(ledger.refundOf(owed)).isEqualTo(Refund.none());
+        assertThat(this.ledger.refundOf(owed)).isEqualTo(Refund.none());
     }
 
     @Test
     void turningFreeBuildOffChargesAgainAndTheCreditsAreAsTheyWere() {
-        ledger.startEconomy(100, 5);
-        ledger.setFreeBuild(true);
-        ledger.doPay(40);
-        ledger.apply(EconomyDelta.kill(7));
+        this.ledger.startEconomy(100, 5);
+        this.ledger.setFreeBuild(true);
+        this.ledger.doPay(40);
+        this.ledger.apply(EconomyDelta.kill(7));
 
-        ledger.setFreeBuild(false);
-        boolean paid = ledger.doPay(40);
+        this.ledger.setFreeBuild(false);
+        boolean paid = this.ledger.doPay(40);
 
         assertThat(paid).isTrue();
-        assertThat(ledger.getCredits()).isEqualTo(67);
+        assertThat(this.ledger.getCredits()).isEqualTo(67);
     }
 
     @Test
     void aLevelStartingLeavesFreeBuildOn() {
-        ledger.setFreeBuild(true);
+        this.ledger.setFreeBuild(true);
 
-        ledger.startEconomy(0, 5);
+        this.ledger.startEconomy(0, 5);
 
-        assertThat(ledger.freeBuild()).isTrue();
+        assertThat(this.ledger.freeBuild()).isTrue();
     }
 
     @Test
     void switchingFreeBuildTellsTheListenersSoPricesShowAgain() {
         List<EconomyState> heard = new ArrayList<>();
-        ledger.addEconomyListener(heard::add);
+        this.ledger.addEconomyListener(heard::add);
 
-        ledger.setFreeBuild(true);
+        this.ledger.setFreeBuild(true);
 
-        assertThat(heard).containsExactly(ledger.state());
+        assertThat(heard).containsExactly(this.ledger.state());
     }
 
     @Test
     void applyingALeakNotifiesEconomyListenersExactlyOnce() {
         AtomicInteger economyChangedCalls = new AtomicInteger();
-        ledger.addEconomyListener(state -> economyChangedCalls.incrementAndGet());
-        int livesBefore = ledger.getLives();
+        this.ledger.addEconomyListener(state -> economyChangedCalls.incrementAndGet());
+        int livesBefore = this.ledger.getLives();
 
-        ledger.apply(EconomyDelta.leak(10));
+        this.ledger.apply(EconomyDelta.leak(10));
 
-        assertThat(ledger.getLives()).isEqualTo(livesBefore - 1);
+        assertThat(this.ledger.getLives()).isEqualTo(livesBefore - 1);
         assertThat(economyChangedCalls).hasValue(1);
     }
 
     @Test
     void aKillAppliesCreditsAndScoreInASingleNotification() {
         List<EconomyState> notifications = new ArrayList<>();
-        ledger.addEconomyListener(notifications::add);
+        this.ledger.addEconomyListener(notifications::add);
 
-        ledger.apply(EconomyDelta.kill(7));
+        this.ledger.apply(EconomyDelta.kill(7));
 
         assertThat(notifications).hasSize(1);
         assertThat(notifications.getFirst().credits()).isEqualTo(7);
@@ -186,11 +186,11 @@ class EconomyLedgerTest {
     @Test
     void scoreChangeNotifiesListeners() {
         AtomicInteger economyChangedCalls = new AtomicInteger();
-        ledger.addEconomyListener(state -> economyChangedCalls.incrementAndGet());
+        this.ledger.addEconomyListener(state -> economyChangedCalls.incrementAndGet());
 
-        ledger.apply(EconomyDelta.score(5));
+        this.ledger.apply(EconomyDelta.score(5));
 
-        assertThat(ledger.getScore()).isEqualTo(5);
+        assertThat(this.ledger.getScore()).isEqualTo(5);
         assertThat(economyChangedCalls).hasValue(1);
     }
 
@@ -209,7 +209,7 @@ class EconomyLedgerTest {
                     return;
                 }
                 for (int e = 0; e < eventsPerThread; e++) {
-                    ledger.apply(EconomyDelta.credits(1));
+                    this.ledger.apply(EconomyDelta.credits(1));
                 }
             });
             workers.add(worker);
@@ -221,6 +221,6 @@ class EconomyLedgerTest {
             worker.join(10_000);
         }
 
-        assertThat(ledger.getCredits()).isEqualTo(threads * eventsPerThread);
+        assertThat(this.ledger.getCredits()).isEqualTo(threads * eventsPerThread);
     }
 }
