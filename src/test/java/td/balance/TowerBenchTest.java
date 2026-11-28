@@ -17,7 +17,7 @@ import static org.assertj.core.api.Assertions.within;
 /** Which builds the bench reads off a tower's tree, and how it searches for what a build holds. */
 class TowerBenchTest {
 
-    private static final TowerBench.Scenario STREAM = TowerBench.allScenarios().stream()
+    private static final BenchScenarios.Scenario STREAM = BenchScenarios.all().stream()
             .filter(scenario -> scenario.name().equals("stream")).findFirst().orElseThrow();
 
     @Test

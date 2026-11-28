@@ -56,10 +56,10 @@ final class TowerSheet {
         List<String> header = towers.getFirst();
         List<Held> builds = towers.stream().skip(1).map(row -> Held.of(header, row)).toList();
         List<String> alone = header.subList(FIRST_SCENARIO, header.size() - 1).stream()
-                .filter(name -> !name.endsWith(TowerBench.BESIDE_MARK)).toList();
+                .filter(name -> !name.endsWith(BenchScenarios.BESIDE_MARK)).toList();
         int held = scenarios.getFirst().indexOf("partners");
         Map<String, Double> partners = new LinkedHashMap<>();
-        scenarios.stream().skip(1).filter(row -> row.getFirst().endsWith(TowerBench.BESIDE_MARK))
+        scenarios.stream().skip(1).filter(row -> row.getFirst().endsWith(BenchScenarios.BESIDE_MARK))
                 .forEach(row -> partners.put(row.getFirst(), parsed(row.get(held))));
         return new TowerSheet(builds, alone, partners);
     }
@@ -98,7 +98,7 @@ final class TowerSheet {
 
         /** What it and the partners hold of {@code scenario} together. */
         double beside(String scenario) {
-            return this.walkers.getOrDefault(scenario + TowerBench.BESIDE_MARK, 0.0);
+            return this.walkers.getOrDefault(scenario + BenchScenarios.BESIDE_MARK, 0.0);
         }
 
         boolean isBare() {
@@ -187,7 +187,7 @@ final class TowerSheet {
 
     /** The Walkers of {@code scenario} that {@code build} adds to what the partners hold without it. */
     double contribution(Held build, String scenario) {
-        double without = this.partners.getOrDefault(scenario + TowerBench.BESIDE_MARK, 0.0);
+        double without = this.partners.getOrDefault(scenario + BenchScenarios.BESIDE_MARK, 0.0);
         return Math.max(0, build.beside(scenario) - without);
     }
 
