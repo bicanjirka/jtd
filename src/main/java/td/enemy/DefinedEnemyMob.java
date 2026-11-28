@@ -4,7 +4,6 @@ import td.damage.AttackOrigin;
 import td.damage.AttackProfile;
 import td.damage.Damage;
 import td.damage.DamageUnits;
-import td.damage.Delivery;
 import td.effect.ActiveEffects;
 import td.effect.Effect;
 import td.effect.EffectKind;
@@ -55,6 +54,7 @@ public final class DefinedEnemyMob implements EnemyMob {
     private final BodyPose pose;
     private final MobMoments moments = new MobMoments();
     private final MobHealth health;
+    private final HitLanding landing;
     private final StatSheet stats;
     private final BaseStats<EnemyStat> base;
     private final long id;
@@ -90,6 +90,8 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.stats = new StatSheet(this.base, this::contributeStats);
         this.effects = new MobEffects(this.traits, rank, this.stats);
         this.activeEffects = this.effects.live();
+        this.landing = new HitLanding(this.health, this.activeEffects, this.moments, this.stats, gameWorld.random(),
+                gameWorld.damageTally());
         this.bodyScale = definition.archetype().radiusOn(gameWorld.getBoard().scale(), rank) * spawnParameters.sizeMultiplier();
         this.abilityStates = definition.abilities().stream().map(a -> AbilityState.forTrigger(a.trigger())).toList();
         this.motion = new PathMotion(gameWorld.level().pathAt(this.pathIndex), spawnParameters.localOffset(), gameWorld::getBoard);
@@ -512,7 +514,7 @@ public final class DefinedEnemyMob implements EnemyMob {
      */
     @Override
     public HitResult takeHit(Damage damage, AttackProfile attacker) {
-        if (this.validTarget() && HitResolution.dodges(attacker, this.stats, this.gameWorld.random())) {
+        if (this.validTarget() && this.landing.dodges(attacker)) {
             this.dodges++;
             this.moments.markPending(Moment.DODGE);
             this.observer.dodged(attacker.origin(), damage);
@@ -525,41 +527,12 @@ public final class DefinedEnemyMob implements EnemyMob {
         return result;
     }
 
-    /**
-     * The crit first, then the shields, each worth what spirit makes it, then armor and the rest of the hit formula on
-     * what got past them, then the cap at health. Damage over time goes past the shields.
-     */
+    /** Lands it through {@link HitLanding} while it is a valid target; a hit that empties its health kills it. */
     private HitResult land(Damage damage, AttackProfile attacker) {
         if (this.isDead()) {
             return HitResult.none();
         }
-        HitResult result = HitResult.none();
-        if (this.validTarget()) {
-            int healthBefore = this.health.current();
-            Damage raw = HitResolution.raw(damage, attacker, this.stats, this.gameWorld.random());
-            boolean meetsShields = attacker.delivery() == Delivery.HIT && !attacker.piercesShields(raw.critical());
-            boolean shielded = meetsShields && this.activeEffects.has(EffectKind.SHIELD);
-            int absorbed = meetsShields ? this.activeEffects.absorb(raw.type(), raw.amount(),
-                    this.restoreFactor()) : 0;
-            if (absorbed > 0) {
-                this.moments.markPending(Moment.SHIELD_HIT);
-            }
-            if (shielded && !this.activeEffects.has(EffectKind.SHIELD)) {
-                this.moments.markPending(Moment.SHIELD_BROKEN);
-            }
-            Damage mitigated = HitResolution.pastShields(new Damage(raw.amount() - absorbed, raw.type(), raw.critical()),
-                    attacker, this.stats);
-            Damage landed = this.health.lose(mitigated);
-            result = new HitResult(landed, absorbed).withOverkill(mitigated.amount() - landed.amount());
-            this.observer.hit(damage, attacker, raw, this.stats, result, healthBefore, this.activeEffects);
-            this.gameWorld.damageTally().record(Damage.of(mitigated.type(), result.credited()));
-            if (result.credited() > 0) {
-                this.moments.markPending(Moment.DAMAGE_TAKEN);
-            }
-            if (landed.critical()) {
-                this.moments.markPending(Moment.CRITICAL_HIT);
-            }
-        }
+        HitResult result = this.validTarget() ? this.landing.land(damage, attacker, this.observer) : HitResult.none();
         if (this.health.depleted()) {
             this.observer.killed(attacker.origin(), result.overkill());
             this.kill();
