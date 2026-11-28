@@ -133,53 +133,13 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.dev().setTooltips(this.tooltips);
         this.questions = new LevelQuestions(this.getLayeredPane(), this.gameBoard, this.tooltips, this.transport::speed,
                 this.transport::setSpeed);
-        this.keys = new KeyCommandRunner(this.engine, this.lifecycle, this.transport, new KeyCommandRunner.LevelKeys() {
-            @Override
-            public boolean startLevel(char key) {
-                return TowerDefense.this.screen.levelSelect().startByKey(key);
-            }
-
-            @Override
-            public void returnToMenu() {
-                TowerDefense.this.requestReturnToMenu();
-            }
-
-            @Override
-            public void restartWave() {
-                TowerDefense.this.requestRestartWave();
-            }
-
-            @Override
-            public void toggleDevPanel() {
-                TowerDefense.this.toggleDevPanel();
-            }
-
-            @Override
-            public void revealDevChips(boolean revealed) {
-                TowerDefense.this.screen.dev().revealChips(revealed);
-            }
-        }, new KeyCommandRunner.ShopKeys() {
-            @Override
-            public void buySingles(int tier) {
-                TowerDefense.this.screen.console().buySingles(tier);
-            }
-
-            @Override
-            public void placeTower(TowerFactory.Type type) {
-                TowerDefense.this.screen.shop().doPlace(type.ordinal());
-            }
-
-            @Override
-            public void placingCancelled() {
-                TowerDefense.this.screen.shop().stopPlacing();
-                TowerDefense.this.unSelectTower();
-            }
-
-            @Override
-            public void sellSelected() {
-                TowerDefense.this.screen.console().getTowerInfo().sellSelected();
-            }
-        });
+        this.keys = new KeyCommandRunner(this.engine, this.lifecycle, this.transport,
+                new KeyCommandRunner.LevelKeys(this.screen.levelSelect()::startByKey, this::requestReturnToMenu,
+                        this::requestRestartWave),
+                new KeyCommandRunner.DevKeys(this::toggleDevPanel, this.screen.dev()::revealChips),
+                new KeyCommandRunner.ShopKeys(this.screen.console()::buySingles,
+                        type -> this.screen.shop().doPlace(type.ordinal()), this::cancelPlacing,
+                        this.screen.console().getTowerInfo()::sellSelected));
         this.screen.console().setGameWorld(this.gameWorld);
         this.screen.header().onPause(this.transport::pausePressed);
         this.screen.header().onPlay(() -> this.transport.playAt(TickSpeed.NORMAL));
@@ -523,6 +483,12 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
 
     public void startPlacing(TowerFactory.Type t, float r) {
         this.engine.startPlacing(t, r);
+    }
+
+    /** The shop and the selection let go of a placing the player cancelled. */
+    private void cancelPlacing() {
+        this.screen.shop().stopPlacing();
+        this.unSelectTower();
     }
 
     public void unSelectTower() {
