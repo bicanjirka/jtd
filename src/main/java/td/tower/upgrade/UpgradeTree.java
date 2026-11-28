@@ -1,8 +1,8 @@
 package td.tower.upgrade;
 
 import td.stat.StatModifiers;
-import td.tower.Tower;
 import td.tower.TowerStat;
+import td.tower.UpgradeHolder;
 import td.tower.proc.Proc;
 import td.world.GameWorld;
 
@@ -20,7 +20,7 @@ import java.util.Set;
 
 /**
  * One tower type's upgrades as a stack of tiers that climbs from the bottom, its clusters and its fork.
- * {@link #offered(Tower, GameWorld)} is the query every caller shares.
+ * {@link #offered(UpgradeHolder, GameWorld)} is the query every caller shares.
  * <p>
  * A node needs its tier open and the nodes it comes after owned. A cluster's members exclude each other; what comes
  * after a member hides while another member is the active one. A tier above tier 0 that has a price, a bonus, a perk
@@ -237,7 +237,7 @@ public final class UpgradeTree {
     }
 
     /** Whether {@code tower} has the XP of every tier up to {@code tier}, or playtesting waives it. */
-    public boolean xpMet(int tier, Tower tower, GameWorld context) {
+    public boolean xpMet(int tier, UpgradeHolder tower, GameWorld context) {
         if (context.playtestRules().upgradeGatesIgnored()) {
             return true;
         }
@@ -251,12 +251,12 @@ public final class UpgradeTree {
     }
 
     /** Whether {@code tier} and every tier below it are open for {@code tower}. */
-    public boolean isOpen(int tier, Tower tower, GameWorld context) {
+    public boolean isOpen(int tier, UpgradeHolder tower, GameWorld context) {
         return this.isOpen(tier, tower, tower.upgrades(), context);
     }
 
     // Allocation-free: offered() runs for every tower on every frame build.
-    private boolean isOpen(int tier, Tower tower, UpgradeState owned, GameWorld context) {
+    private boolean isOpen(int tier, UpgradeHolder tower, UpgradeState owned, GameWorld context) {
         return tier >= 0 && this.xpMet(tier, tower, context) && this.unlocksHeld(tier, owned);
     }
 
@@ -272,7 +272,7 @@ public final class UpgradeTree {
     }
 
     /** The highest tier open for {@code tower}: 0 at least. */
-    public int highestOpenTier(Tower tower, GameWorld context) {
+    public int highestOpenTier(UpgradeHolder tower, GameWorld context) {
         int tier = 0;
         while (tier + 1 < this.tiers.size() && this.isOpen(tier + 1, tower, context)) {
             tier++;
@@ -325,7 +325,7 @@ public final class UpgradeTree {
      * What {@code tower} may buy now, money aside: a paid tier's unlock once its XP is met, and every node whose tier is
      * open, whose prerequisites are owned and whose cluster is free, by tier and then declaration order.
      */
-    public List<UpgradeNode> offered(Tower tower, GameWorld context) {
+    public List<UpgradeNode> offered(UpgradeHolder tower, GameWorld context) {
         List<UpgradeNode> offered = new ArrayList<>();
         for (int tier = 0; tier < this.tiers.size(); tier++) {
             Optional<UpgradeNode> unlock = this.unlockOf(tier);
@@ -343,11 +343,11 @@ public final class UpgradeTree {
     }
 
     /** Whether {@code node} is one of {@link #offered}: the check a purchase makes. */
-    public boolean offers(UpgradeNode node, Tower tower, GameWorld context) {
+    public boolean offers(UpgradeNode node, UpgradeHolder tower, GameWorld context) {
         return this.byId.get(node.id()) == node && this.isOffered(node, tower, context);
     }
 
-    private boolean isOffered(UpgradeNode node, Tower tower, GameWorld context) {
+    private boolean isOffered(UpgradeNode node, UpgradeHolder tower, GameWorld context) {
         UpgradeState owned = tower.upgrades();
         if (owned.owns(node.id())) {
             return false;
@@ -381,7 +381,7 @@ public final class UpgradeTree {
      * tiers on the way included, judged in buy order as if the earlier ones were owned. It never makes a cluster's
      * pick off the target's own line.
      */
-    public UpgradePath planPath(UpgradeNode target, Tower tower, GameWorld context) {
+    public UpgradePath planPath(UpgradeNode target, UpgradeHolder tower, GameWorld context) {
         return PathPlanner.plan(this, target, tower, context);
     }
 
@@ -389,7 +389,7 @@ public final class UpgradeTree {
      * What downgrading {@code node} takes from {@code tower}: replays the owned nodes in purchase order without it,
      * dropping each whose prerequisites, cluster or tier now fail.
      */
-    public UpgradeRemoval removalFor(UpgradeNode node, Tower tower, GameWorld context) {
+    public UpgradeRemoval removalFor(UpgradeNode node, UpgradeHolder tower, GameWorld context) {
         UpgradeState owned = tower.upgrades();
         if (!owned.owns(node.id())) {
             return new UpgradeRemoval(node, List.of(), owned);
@@ -410,7 +410,7 @@ public final class UpgradeTree {
      * What switching {@code to}'s cluster or fork to it takes: the member {@code tower} owns now gives its place to
      * {@code to}, and every owned node that no longer holds without it is sold. Empty unless another member is owned.
      */
-    public Optional<UpgradeSwitch> switchFor(UpgradeNode to, Tower tower, GameWorld context) {
+    public Optional<UpgradeSwitch> switchFor(UpgradeNode to, UpgradeHolder tower, GameWorld context) {
         UpgradeState owned = tower.upgrades();
         UpgradeCluster cluster = this.clusterByMember.get(to.id());
         if (cluster == null || owned.owns(to.id()) || this.byId.get(to.id()) != to) {
@@ -435,7 +435,7 @@ public final class UpgradeTree {
     }
 
     /** Whether {@code node}, owned, still holds on top of {@code kept}; XP never drops, so it is not asked. */
-    private boolean holds(UpgradeNode node, Tower tower, UpgradeState kept, GameWorld context) {
+    private boolean holds(UpgradeNode node, UpgradeHolder tower, UpgradeState kept, GameWorld context) {
         if (this.isUnlock(node)) {
             return this.unlocksHeld(node.tier() - 1, kept);
         }

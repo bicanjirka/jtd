@@ -1,6 +1,6 @@
 package td.tower.upgrade;
 
-import td.tower.Tower;
+import td.tower.UpgradeHolder;
 import td.world.GameWorld;
 
 import java.util.HashSet;
@@ -10,7 +10,7 @@ import java.util.function.Predicate;
 record AndCondition(UpgradeCondition left, UpgradeCondition right) implements UpgradeCondition {
 
     @Override
-    public boolean isSatisfied(Tower tower, UpgradeState owned, GameWorld context) {
+    public boolean isSatisfied(UpgradeHolder tower, UpgradeState owned, GameWorld context) {
         return this.left.isSatisfied(tower, owned, context) && this.right.isSatisfied(tower, owned, context);
     }
 
@@ -29,7 +29,7 @@ record AndCondition(UpgradeCondition left, UpgradeCondition right) implements Up
     }
 
     @Override
-    public Set<String> missingNodes(Tower tower, UpgradeState owned, GameWorld context) {
+    public Set<String> missingNodes(UpgradeHolder tower, UpgradeState owned, GameWorld context) {
         Set<String> both = new HashSet<>(this.left.missingNodes(tower, owned, context));
         both.addAll(this.right.missingNodes(tower, owned, context));
         return both;

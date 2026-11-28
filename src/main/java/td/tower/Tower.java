@@ -6,10 +6,8 @@ import td.stat.StatModifiers;
 import td.tower.ability.AbilityState;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeRemoval;
-import td.tower.upgrade.UpgradeState;
 import td.tower.upgrade.UpgradeSwitch;
 import td.tower.upgrade.UpgradeTree;
-import td.world.GameWorld;
 
 import java.util.List;
 import java.util.OptionalInt;
@@ -18,7 +16,7 @@ import java.util.OptionalInt;
  * One tower on the board: everything a tower answers, for what holds whole towers. What uses one part of it takes
  * that part's interface. Concrete types are reached only through {@link TowerVisitor}.
  */
-public interface Tower extends TowerPosition, TowerIdentity, TowerReach {
+public interface Tower extends TowerPosition, TowerIdentity, TowerReach, UpgradeHolder, UpgradeOffers {
     void doTick(int gameTime);
 
     /**
@@ -82,8 +80,6 @@ public interface Tower extends TowerPosition, TowerIdentity, TowerReach {
 
     /** Total damage that actually landed. */
     long getDamageDealt();
-
-    TowerExperience experience();
 
     /** The last rise of its highest open tier, stamped at the start of the tower's turn. */
     TierRise tierRise();
@@ -152,20 +148,6 @@ public interface Tower extends TowerPosition, TowerIdentity, TowerReach {
     /** Every ability it owns, in the order they were bought, each with its bar. Game loop only. */
     default List<AbilityState> abilities() {
         return List.of();
-    }
-
-    /** {@link UpgradeTree#none()} for a tower without upgrades. */
-    UpgradeTree upgradeTree();
-
-    /** Owned upgrade nodes, as one snapshot. */
-    UpgradeState upgrades();
-
-    /** What {@code node} says to the player: its value rows and its sentences. */
-    NodeWords wordsOf(UpgradeNode node);
-
-    /** What it may buy now, money aside ({@link UpgradeTree#offered}). */
-    default List<UpgradeNode> offeredUpgrades(GameWorld context) {
-        return this.upgradeTree().offered(this, context);
     }
 
     /**

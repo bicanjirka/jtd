@@ -22,13 +22,13 @@ import java.util.function.Supplier;
  */
 final class NodeWording {
 
-    private final Tower owner;
+    private final UpgradeHolder owner;
     private final GameWorld world;
     private final TowerStatPublisher published;
     private final SheetRows rows;
     private final Supplier<OwnedMechanics<? extends Mechanic>> mechanics;
 
-    NodeWording(Tower owner, GameWorld world, TowerStatPublisher published, SheetRows rows,
+    NodeWording(UpgradeHolder owner, GameWorld world, TowerStatPublisher published, SheetRows rows,
                 Supplier<OwnedMechanics<? extends Mechanic>> mechanics) {
         this.owner = owner;
         this.world = world;

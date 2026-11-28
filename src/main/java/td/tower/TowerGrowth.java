@@ -19,7 +19,7 @@ import java.util.function.Supplier;
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class TowerGrowth {
 
-    private final Tower owner;
+    private final UpgradeHolder owner;
     private final GameWorld world;
     private final TowerExperience experience;
     private final TowerStatPublisher published;
@@ -34,7 +34,7 @@ final class TowerGrowth {
     private int grantedTiers;
     private float xpRemainder;
 
-    TowerGrowth(Tower owner, GameWorld world, TowerExperience experience, TowerStatPublisher published,
+    TowerGrowth(UpgradeHolder owner, GameWorld world, TowerExperience experience, TowerStatPublisher published,
                 Supplier<OwnedMechanics<? extends Mechanic>> mechanics) {
         this.owner = owner;
         this.world = world;

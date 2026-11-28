@@ -1,6 +1,6 @@
 package td.tower.upgrade;
 
-import td.tower.Tower;
+import td.tower.UpgradeHolder;
 import td.world.GameWorld;
 
 import java.util.Set;
@@ -24,9 +24,9 @@ public interface UpgradeCondition {
     }
 
     /** Whether {@code tower} would meet this condition if it owned {@code owned} instead of what it owns. */
-    boolean isSatisfied(Tower tower, UpgradeState owned, GameWorld context);
+    boolean isSatisfied(UpgradeHolder tower, UpgradeState owned, GameWorld context);
 
-    default boolean isSatisfied(Tower tower, GameWorld context) {
+    default boolean isSatisfied(UpgradeHolder tower, GameWorld context) {
         return this.isSatisfied(tower, tower.upgrades(), context);
     }
 
@@ -53,7 +53,7 @@ public interface UpgradeCondition {
      * nothing, else it takes the side buying can meet with fewer nodes. None for a condition no purchase
      * changes.
      */
-    default Set<String> missingNodes(Tower tower, UpgradeState owned, GameWorld context) {
+    default Set<String> missingNodes(UpgradeHolder tower, UpgradeState owned, GameWorld context) {
         return Set.of();
     }
 

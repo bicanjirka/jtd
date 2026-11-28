@@ -1,6 +1,6 @@
 package td.tower.upgrade;
 
-import td.tower.Tower;
+import td.tower.UpgradeHolder;
 import td.world.GameWorld;
 
 /** The identity for {@link UpgradeCondition#and}: always satisfied. */
@@ -12,7 +12,7 @@ final class AlwaysCondition implements UpgradeCondition {
     }
 
     @Override
-    public boolean isSatisfied(Tower tower, UpgradeState owned, GameWorld context) {
+    public boolean isSatisfied(UpgradeHolder tower, UpgradeState owned, GameWorld context) {
         return true;
     }
 

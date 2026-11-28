@@ -1,6 +1,6 @@
 package td.tower.upgrade;
 
-import td.tower.Tower;
+import td.tower.UpgradeHolder;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 
@@ -17,14 +17,14 @@ import java.util.Optional;
 final class PathPlanner {
 
     private final UpgradeTree tree;
-    private final Tower tower;
+    private final UpgradeHolder tower;
     private final GameWorld context;
     private final UpgradeNode target;
     private final List<UpgradeNode> steps = new ArrayList<>();
     private UpgradeState assumed;
     private UpgradePath.Block block;
 
-    private PathPlanner(UpgradeTree tree, Tower tower, GameWorld context, UpgradeNode target) {
+    private PathPlanner(UpgradeTree tree, UpgradeHolder tower, GameWorld context, UpgradeNode target) {
         this.tree = tree;
         this.tower = tower;
         this.context = context;
@@ -32,7 +32,7 @@ final class PathPlanner {
         this.assumed = tower.upgrades();
     }
 
-    static UpgradePath plan(UpgradeTree tree, UpgradeNode target, Tower tower, GameWorld context) {
+    static UpgradePath plan(UpgradeTree tree, UpgradeNode target, UpgradeHolder tower, GameWorld context) {
         return new PathPlanner(tree, tower, context, target).plan();
     }
 

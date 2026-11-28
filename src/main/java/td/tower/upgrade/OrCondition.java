@@ -1,6 +1,6 @@
 package td.tower.upgrade;
 
-import td.tower.Tower;
+import td.tower.UpgradeHolder;
 import td.world.GameWorld;
 
 import java.util.HashSet;
@@ -11,7 +11,7 @@ import java.util.function.Predicate;
 record OrCondition(UpgradeCondition left, UpgradeCondition right) implements UpgradeCondition {
 
     @Override
-    public boolean isSatisfied(Tower tower, UpgradeState owned, GameWorld context) {
+    public boolean isSatisfied(UpgradeHolder tower, UpgradeState owned, GameWorld context) {
         return this.left.isSatisfied(tower, owned, context) || this.right.isSatisfied(tower, owned, context);
     }
 
@@ -31,7 +31,7 @@ record OrCondition(UpgradeCondition left, UpgradeCondition right) implements Upg
 
     /** A side that lacks no node yet isn't met is one no purchase meets, so the other side is taken. */
     @Override
-    public Set<String> missingNodes(Tower tower, UpgradeState owned, GameWorld context) {
+    public Set<String> missingNodes(UpgradeHolder tower, UpgradeState owned, GameWorld context) {
         if (this.isSatisfied(tower, owned, context)) {
             return Set.of();
         }
