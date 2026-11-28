@@ -114,6 +114,22 @@ final class EffectAdmission {
         return factor != 1f && !effect.kind().isFuelPool();
     }
 
+    /**
+     * The magic a heal turned under Backlash strikes for: all it has left to give, worth what spirit makes it, or,
+     * from a source renewing its heal, only what the renewal adds.
+     *
+     * @param turnedUnits what the heal adds to the heals turned before, in damage units
+     * @param worth       what spirit makes recovery worth
+     */
+    static int healStrike(long turnedUnits, float worth) {
+        return Math.round(turnedUnits * worth);
+    }
+
+    /** The magic a shield turned under Backlash strikes for: its authored pool. */
+    static int shieldStrike(Effect shield) {
+        return Math.round(shield.shieldRemaining());
+    }
+
     boolean keepsOut(EffectKind kind) {
         return this.immunities.contains(kind);
     }

@@ -289,10 +289,15 @@ public final class DefinedEnemyMob implements EnemyMob {
         if (!this.activeEffects.has(EffectKind.BACKLASH)) {
             return false;
         }
-        this.observer.dealing(EffectKind.BACKLASH);
-        this.activeEffects.find(EffectKind.BACKLASH).ifPresent(backlash -> backlash.sink().apply(Damage.magic(units)));
-        this.observer.dealt();
+        this.activeEffects.find(EffectKind.BACKLASH).ifPresent(backlash -> this.dealBacklash(backlash, units));
         return true;
+    }
+
+    /** {@code units} of magic dealt to it through {@code backlash}'s sink, which credits whoever cast the hex. */
+    private void dealBacklash(Effect backlash, int units) {
+        this.observer.dealing(EffectKind.BACKLASH);
+        backlash.sink().apply(Damage.magic(units));
+        this.observer.dealt();
     }
 
     /**
@@ -412,28 +417,20 @@ public final class DefinedEnemyMob implements EnemyMob {
         }
     }
 
-    /**
-     * An enemy under Backlash takes a heal as one hit of all it has left to give, worth what spirit makes it, credited
-     * to whoever cast the hex; the heal never goes on. A source renewing its heal strikes only what the renewal adds.
-     */
+    /** Strikes it through {@code backlash} for what {@code heal} adds to the heals turned before; the heal never goes on. */
     private void strikeInsteadOfHealing(Effect heal, Effect backlash) {
-        int units = Math.round(this.turnedHeals.turn(heal) * this.restoreFactor());
+        int units = EffectAdmission.healStrike(this.turnedHeals.turn(heal), this.restoreFactor());
         this.observer.effectTurned(EffectKind.HEAL, units);
         if (units > 0) {
-            this.observer.dealing(EffectKind.BACKLASH);
-            backlash.sink().apply(Damage.magic(units));
-            this.observer.dealt();
+            this.dealBacklash(backlash, units);
         }
     }
 
-    /**
-     * An enemy under Backlash takes a shield as one hit of its authored pool, credited to whoever cast the
-     * hex; the shield itself never goes on.
-     */
+    /** Strikes it through its Backlash for {@code shield}'s pool; the shield never goes on. */
     private void strikeInsteadOfShielding(Effect shield) {
         this.observer.effectTurned(EffectKind.SHIELD, shield.shieldRemaining());
         this.activeEffects.find(EffectKind.BACKLASH).ifPresent(backlash ->
-                backlash.sink().apply(Damage.magic(Math.round(shield.shieldRemaining()))));
+                backlash.sink().apply(Damage.magic(EffectAdmission.shieldStrike(shield))));
     }
 
     private void applyRetimed(Effect effect) {
