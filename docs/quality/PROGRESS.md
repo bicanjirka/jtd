@@ -93,10 +93,10 @@ State: `-` not started, `running`, `integrated`, `partial` (see notes).
 | 13 | foundations 3, 4.1 | O | integrated | worktree-agent-a9ef646dd9010290e | 4 commits, last `8d739bcc` | New rule `enumSwitchDefault` with **+8 debts lines** (sanctioned by the doc; 10 arms in `MortarTower`, `SeekerTower`, `TowerDefense`, `EnemyFrameBuilder`, `GroundArt`, `Java2DFrameRenderer`, `TowerFoundations`, `AsciiBoardRenderer`). PIT: stat 36→26 survivors, damage 3→3, economy 4→2; +11 value tests; no defect found |
 | 14 | tower 3 | O | integrated | worktree-agent-a511fc9647166bbaa | `4a7cf96a`, `b41a378b`, `4abce892` | Debts −2 (`MortarTower`, `SeekerTower` enum defaults). `AbstractTower` 1564→1255 lines. New: `TowerInspector` (+ the cache, unchanged), `LiveSheet`, `SheetRows`, `TowerStatParts`, `AttackRows`, `TowerSheetContent` (5 hooks: `attackRows`, `unlistedRows`, `heading`, `baseApplies`, `readout`), `SheetHeading`, `FightReadout`, `InspectedStats`/`InspectedUpgrades` views, `aura.BeaconSheet`. Fixed an EDT read of the tick thread's held-status list (now in the `StatusLayer` snapshot). Follow-up `4abce892`: `Tower.conditions()`/`progress()` became one `liveReadout()` (`Tower` limit 54→53); frame alloc back to 486 KB. H ok quiet, P ok |
 | 15 | enemy 3-4 | O | integrated (partial: two lines left) | worktree-agent-a0abf7764e2be2824 | 14 commits, last `9a74a61b` | Debts −4 (`HitReceiver`, `AbilityContext`, `EnemyMob`, `EnemyTarget` width); `HitReceiver` limit deleted; TODO −1. Narrow interfaces: `HitTaker`, `EffectTaker`, `EffectStatus`, `HeldEffects`, `HealthReadout`, `EnemyPosition`, `PathProgress`, `TargetEligibility`, `SelfSupport`, `CasterMoments`, `CasterStanding`, `AbilityActions`; old wide names only extend. `moments()` handed out (`ticksSince(Moment, t)`). Follow-up added parts `BodyPose`, `MobEffects`, `HitLanding`, `MobAbilities`, `MobRecovery`, body size on `BodyArchetype`, breakdown in `EnemyInspection`. **Left: `DefinedEnemyMob` `fileLength` (683 of 600) and `fanOut` (41 of 30)**: one concrete mob that composes 13 parts and answers its interfaces names about 35 types before anything optional; the rest is `doTick`, 26 interface methods and UI-only read forwarders. No second follow-up (rule 7). `EnemyWalk` width not in its steps. P ok, alloc 488/426 KB |
-| 16 | tower 4 | F | - | | | |
+| 16 | tower 4 | F | running (base `a7e63967`) | | | told: replace `Inspected` views with the real parts; alloc may be measured; no sheet may move |
 | 17 | tower 5, 5b | F | - | | | |
 | 18 | engine 5-6 | O | integrated (partial: one line left) | worktree-agent-ad0172e86e1869833 | 13 commits, last `c04ff896` | Debts −3 (`TowerDefense` length and enum default, `GameEngine` fanOut). **Left: `TowerDefense` fanOut, 48 types of 30** after the one follow-up: ~17 are the AWT key translation, which only this file may hold under the import map (needs an AWT-free key type both `td` and `td.ui` see; handed to package 24). New: `LevelLifecycle`, `TransportControl`, `LevelBuilder`, `LoopDriver<F>` (frame behind one nullable volatile, deliberate, no per-frame wrapper), `BoardPointer`, `KeyCommandRunner`, `AppVersion`, `td.dev.CellReadout`, `td.ui.GameScreen`, `LevelQuestions`, `DevPanelPlacement`. +9 tests. `TowerDefense` 991→538 lines, `GameEngine` 588→526. Dev requests stay on the engine (ADR 0019) |
-| 19 | enemy 5-6 | O | - | | | |
+| 19 | enemy 5-6 | O | running (base `a7e63967`) | | | runs `EnemyPowerReport` diffs itself |
 | 20 | tests 2-3 | O | - | | | |
 | 21 | tests 4-5 | O | - | | | |
 | 22 | tower 7 | O | - | | | |
@@ -125,6 +125,10 @@ hold `aGuaranteedCritIsNeverDodged` and `periodicDamageNeverCrits...`. 06's eigh
 and expectations (asserted on values instead of text columns; two gained an assert). 13 only added tests.
 
 ## Open hand-offs
+
+- **Not given to 16 (too large already): narrowing td.tower's parameter types to the enemy's narrow interfaces**
+  (15's list above). Give it to 17 only if 17 passes through those files anyway; otherwise an extra small package
+  after 17 and before 23 (td.tower must be free), or record it as left.
 
 - From 15, to the tower packages (16/17, give them the list in its report, kept in the transcript; in short): `HitTaker`
   for `ProbeRig`, Cinder's meltdown, `AbstractTower.critFactorFor` reads; `EffectTaker` for `PulseTower.holdStacks`,
