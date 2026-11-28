@@ -2,45 +2,31 @@ package td;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import td.board.BoardGeometry;
 import td.cell.Cell;
 import td.cell.CellGrid;
 import td.cell.CellHighlight;
 import td.economy.EconomyDelta;
-import td.enemy.EnemyCatalog;
 import td.enemy.EnemyInspection;
 import td.enemy.EnemyMob;
 import td.level.LevelDefinition;
 import td.level.LevelOutcome;
-import td.path.Path;
-import td.path.PathBuilder;
-import td.path.PathCoverage;
-import td.path.Point;
 import td.save.GameSave;
 import td.tower.Tower;
 import td.tower.TowerFactory;
-import td.util.GameStartupException;
 import td.util.RandomSource;
 import td.util.ThreadConfined;
-import td.wave.PathDefinition;
 import td.wave.RoundPay;
 import td.wave.RoundSummary;
 import td.wave.Wave;
-import td.wave.WaveContent;
-import td.wave.WaveDefinition;
 import td.wave.WaveProgress;
-import td.wave.WaveScript;
 import td.world.GameHost;
 import td.world.GameWorld;
 import td.world.LoadedLevel;
-import td.world.PathRuntime;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Queue;
-import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.stream.IntStream;
 
@@ -161,51 +147,16 @@ public class GameEngine {
     public void loadLevel(LevelDefinition level) {
         unloadCurrentLevel();
         this.gameWorld.enemySelection().requestClear();
-        int width = level.width();
-        int height = level.height();
-        int scale = this.gameWorld.getBoard().scale();
-        CellGrid grid = CellGrid.of(width, height, scale);
-        EnemyCatalog catalog = EnemyCatalog.builtIn();
-        level.customEnemies().forEach(catalog::register);
-        level.customRankedEnemies().forEach(catalog::register);
-
-        List<PathRuntime> pathRuntimes = new ArrayList<>();
-        List<PathDefinition> pathDefinitions = level.paths();
-        for (int pathIndex = 0; pathIndex < pathDefinitions.size(); pathIndex++) {
-            PathDefinition pathDefinition = pathDefinitions.get(pathIndex);
-            Path path = PathBuilder.build(pathDefinition.corners(), pathDefinition.smoothing(), scale);
-            List<Wave> pathWaves = new ArrayList<>();
-            List<WaveDefinition> waveDefinitions = pathDefinition.waves();
-            for (int round = 0; round < waveDefinitions.size(); round++) {
-                WaveDefinition wd = waveDefinitions.get(round);
-                // Deterministic per level, path and round across runs and JVMs: String.hashCode is
-                // specified by the JLS.
-                long scatterSeed = ((long) level.name().hashCode() * 31L + pathIndex) * 31L + round;
-                float speedMultiplier = pathDefinition.speedMultiplier();
-                WaveContent content;
-                try {
-                    content = WaveScript.parse(wd.enemies(), catalog);
-                } catch (GameStartupException e) {
-                    throw new GameStartupException(
-                            "Level '" + level.name() + "', path " + (pathIndex + 1) + ", wave " + (round + 1) + ": "
-                                    + e.getMessage(), e);
-                }
-                pathWaves.add(new Wave(this.gameWorld, content, scatterSeed).withPath(pathIndex, speedMultiplier)
-                        .withClearBonus(wd.clearBonus()));
-            }
-            pathRuntimes.add(new PathRuntime(path, pathWaves, pathDefinition.color()));
-        }
-        markUnbuildableCells(grid, pathRuntimes, scale);
+        LoadedLevel built = LevelBuilder.build(level, this.gameWorld);
 
         this.levelName = level.name();
         this.gameSeed = this.gameWorld.newGameSeed();
-        this.gameWorld.installLevel(new LoadedLevel(grid,
-                BoardGeometry.of(scale, width, height), pathRuntimes, catalog, level.ground()));
+        this.gameWorld.installLevel(built);
 
         this.gameWorld.economy().startEconomy(level.startingCredits(), level.startingLives());
         LOG.info("Level loaded: {} ({}x{} board, {} paths, {} waves per path, {} starting credits, {} starting lives)",
-                level.name(), width, height, pathRuntimes.size(),
-                pathRuntimes.isEmpty() ? 0 : pathRuntimes.getFirst().waves().size(),
+                level.name(), level.width(), level.height(), built.pathCount(),
+                built.paths().isEmpty() ? 0 : built.paths().getFirst().waves().size(),
                 level.startingCredits(), level.startingLives());
     }
 
@@ -226,19 +177,6 @@ public class GameEngine {
         this.round = RoundState.before(0);
         this.gameWorld.waves().reset();
         this.checkpoint = Optional.empty();
-    }
-
-    /**
-     * Marks unbuildable every cell any path's real geometry covers, not just its authored corners.
-     */
-    private void markUnbuildableCells(CellGrid grid, List<PathRuntime> pathRuntimes, int scale) {
-        Set<Point> unbuildable = new HashSet<>();
-        for (PathRuntime pathRuntime : pathRuntimes) {
-            unbuildable.addAll(PathCoverage.unbuildableCells(pathRuntime.path().points(), scale, grid.width(), grid.height()));
-        }
-        for (Point cell : unbuildable) {
-            grid.at(cell.x(), cell.y()).setBuildable(false);
-        }
     }
 
     /**

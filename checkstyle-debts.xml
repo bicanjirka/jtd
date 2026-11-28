@@ -55,7 +55,6 @@
     <suppress id="orElseNull" files="[\\/]td[\\/]ui[\\/]UpgradeTreeLayoutTest\.java$"/>
 
     <!-- Coupling: a class that knows more than thirty other types. -->
-    <suppress id="fanOut" files="[\\/]td[\\/]GameEngine\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]TowerDefense\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]balance[\\/]RunRecorder\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]enemy[\\/]DefinedEnemyMob\.java$"/>
