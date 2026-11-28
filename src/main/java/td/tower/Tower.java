@@ -1,6 +1,5 @@
 package td.tower;
 
-import td.damage.AttackOrigin;
 import td.economy.Refund;
 import td.enemy.EnemyWalk;
 import td.stat.StatModifiers;
@@ -16,19 +15,10 @@ import java.util.List;
 import java.util.OptionalInt;
 
 /**
- * One tower on the board. Concrete types are reached only through {@link TowerVisitor}.
- * <p>
- * {@link #getX()}/{@link #getY()} are the tower's centre in board pixels, used for range;
- * {@link #getBoardX()}/{@link #getBoardY()} are its cell's top-left corner, used for drawing.
+ * One tower on the board: everything a tower answers, for what holds whole towers. What uses one part of it takes
+ * that part's interface. Concrete types are reached only through {@link TowerVisitor}.
  */
-public interface Tower {
-    TowerFactory.Type getType();
-
-    /** What this tower is called: its type's name, unless what it has become renames it. */
-    default String displayName() {
-        return this.getType().displayName();
-    }
-
+public interface Tower extends TowerPosition, TowerIdentity, TowerReach {
     void doTick(int gameTime);
 
     /**
@@ -63,26 +53,6 @@ public interface Tower {
     default int getSellPrice() {
         return this.sellRefund().total();
     }
-
-    /** Range in cells, before upgrades and buffs. */
-    float baseRange();
-
-    /** Range in pixels, with buffs. */
-    float getRangeReal();
-
-    /** How close a target may stand, in pixels, for a tower with a dead zone; 0 for one with none. */
-    float getMinimumRangeReal();
-
-    int getX();
-
-    int getY();
-
-    int getBoardX();
-
-    /** Who this tower's hits and effects come from, for its whole life. */
-    AttackOrigin origin();
-
-    int getBoardY();
 
     /**
      * What this tower gives {@code other}, or {@link StatModifiers#none()}. Buffs are computed from
