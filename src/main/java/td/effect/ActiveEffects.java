@@ -250,7 +250,7 @@ public final class ActiveEffects {
 
     private void putShield(Effect shield, Optional<EffectDynamics.ShieldPool> left) {
         if (left.isPresent()) {
-            this.active.put(EffectKind.SHIELD, shield.withShield(left.get()));
+            this.active.put(EffectKind.SHIELD, shield.withDynamics(left.get()));
         } else {
             this.active.remove(EffectKind.SHIELD);
         }
@@ -565,7 +565,7 @@ public final class ActiveEffects {
                 case EffectDynamics.Dose dose -> {
                     listener.dealing(kind);
                     this.irradiate(effect, dose);
-                    yield countDown(effect.decayed());
+                    yield countDown(effect.withDynamics(dose.decayed()));
                 }
                 case EffectDynamics.HealOverTime heal -> effect.afterTicks(1);
                 case EffectDynamics.ShieldPool shield -> effect.afterTicks(1);
@@ -662,7 +662,7 @@ public final class ActiveEffects {
         }
         boolean out = total - burned < LAST_UNIT;
         if (out || pool.stackClock() % POOL_PULSE_TICKS == 0) {
-            this.pay(fuel, owed, effect.poolType());
+            this.pay(fuel, owed, pool.type());
         }
         if (out) {
             return Optional.empty();
@@ -672,7 +672,7 @@ public final class ActiveEffects {
         if (clock <= 0) {
             clock = Effect.STACK_INTERVAL_TICKS;
         }
-        return Optional.of(effect.withFuel(fuel).withStackClock(clock));
+        return Optional.of(effect.withDynamics(pool.withFuel(fuel).withStackClock(clock)));
     }
 
     /** Deals {@code owed}, rounded, through the shares' sinks, each its part, and keeps each share's remainder owed. */

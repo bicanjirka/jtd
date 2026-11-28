@@ -319,13 +319,16 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
                 this.dynamics.from(origin));
     }
 
-    /** With {@code incoming}, an effect in shares like this one, joined in: its shares refresh or add to these. */
+    /**
+     * With {@code incoming}, an effect in shares like this one, joined in: its shares refresh or add to these, and join
+     * none of this one's that are not of its family.
+     */
     Effect joinedBy(Effect incoming) {
         EffectDynamics joined = switch (incoming.dynamics()) {
-            case EffectDynamics.HealOverTime more -> this.healFamily().with(more);
-            case EffectDynamics.ShieldPool more -> this.shieldPool().with(more);
-            case EffectDynamics.StackShares more -> this.stackSharesFamily().with(more);
-            default -> throw incoming.wrongFamily("kept in shares");
+            case EffectDynamics.HealOverTime more -> this.heals().with(more);
+            case EffectDynamics.ShieldPool more -> this.shields().with(more);
+            case EffectDynamics.StackShares more -> this.shareOfStacks().with(more);
+            case EffectDynamics.OneClock _ -> throw incoming.wrongFamily("kept in shares");
         };
         return new Effect(this.kind, this.remainingTicks, Math.max(this.authoredDurationTicks,
                 incoming.authoredDurationTicks()), this.sink, this.origin, joined);
@@ -336,16 +339,6 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
         EffectDynamics.Dose dose = this.doseFamily().plus(incoming.doseFamily());
         int ticks = dose.ticksLeft();
         return new Effect(this.kind, ticks, Math.max(this.authoredDurationTicks, ticks), this.sink, this.origin, dose);
-    }
-
-    /** This dose a tick on, its damage that much lower; its clock runs down as any other. */
-    Effect decayed() {
-        return this.withDynamics(this.doseFamily().decayed());
-    }
-
-    /** This shield holding {@code shield}'s shares. */
-    Effect withShield(EffectDynamics.ShieldPool shield) {
-        return this.withDynamics(shield);
     }
 
     /** The share of speed a growing slow takes away now, from the time it has run; {@code 0f} for any other family. */
@@ -485,6 +478,15 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
         return this.withDynamics(this.shieldPool().restrictedTo(type));
     }
 
+    /** A shield's pool, for what only a shield does. */
+    EffectDynamics.ShieldPool shieldPool() {
+        return switch (this.dynamics) {
+            case EffectDynamics.ShieldPool shield -> shield;
+            case EffectDynamics.HealOverTime _, EffectDynamics.StackShares _, EffectDynamics.OneClock _ ->
+                    throw this.wrongFamily("a shield");
+        };
+    }
+
     /**
      * Both the remaining and the authored duration times {@code factor}, rounded and never below a tick, and a shared
      * count's fade step with them.
@@ -493,17 +495,24 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
         if (this.isLasting() && factor > 0f) {
             return this;
         }
-        if (this.kind.rule().stacking() == EffectStacking.DOSE) {
-            EffectDynamics.Dose scaled = this.doseFamily().scaledBy(factor);
-            return new Effect(this.kind, scaled.ticksLeft(), scaled.ticksLeft(), this.sink, this.origin, scaled);
-        }
-        EffectDynamics retimed = this.retimed(ticks -> Math.max(1, Math.round(ticks * factor)));
-        EffectDynamics scaled = switch (retimed) {
-            case EffectDynamics.Stacks stacks -> stacks.withFadeTicks(Math.max(1, Math.round(stacks.fadeTicks() * factor)));
-            default -> retimed;
+        IntUnaryOperator length = ticks -> Math.max(1, Math.round(ticks * factor));
+        return switch (this.dynamics) {
+            // A dose's time follows its rate, so it is the rate that scales.
+            case EffectDynamics.Dose dose -> {
+                EffectDynamics.Dose scaled = dose.scaledBy(factor);
+                yield new Effect(this.kind, scaled.ticksLeft(), scaled.ticksLeft(), this.sink, this.origin, scaled);
+            }
+            case EffectDynamics.Stacks stacks ->
+                    this.scaledBy(length, stacks.withFadeTicks(length.applyAsInt(stacks.fadeTicks())));
+            case EffectDynamics.Shares shares -> this.scaledBy(length, shares.retimed(length));
+            case EffectDynamics.Flag _, EffectDynamics.Encasing _, EffectDynamics.Slow _, EffectDynamics.FuelPool _,
+                 EffectDynamics.Distance _, EffectDynamics.GrowingSlow _ -> this.scaledBy(length, this.dynamics);
         };
-        return new Effect(this.kind, Math.max(1, Math.round(this.remainingTicks * factor)),
-                Math.max(1, Math.round(this.authoredDurationTicks * factor)), this.sink, this.origin, scaled);
+    }
+
+    private Effect scaledBy(IntUnaryOperator length, EffectDynamics dynamics) {
+        return new Effect(this.kind, length.applyAsInt(this.remainingTicks), length.applyAsInt(this.authoredDurationTicks),
+                this.sink, this.origin, dynamics);
     }
 
     /**
@@ -530,11 +539,9 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
     /** This effect on one clock with {@code remainingTicks} left; a heal or a shield keeps a clock per share instead. */
     Effect withRemainingTicks(int remainingTicks) {
         return switch (this.dynamics) {
-            case EffectDynamics.HealOverTime heal -> throw this.wrongFamily("on one clock");
-            case EffectDynamics.ShieldPool shield -> throw this.wrongFamily("on one clock");
-            case EffectDynamics.StackShares shares -> throw this.wrongFamily("on one clock");
-            default -> new Effect(this.kind, remainingTicks, this.authoredDurationTicks, this.sink, this.origin,
-                    this.dynamics);
+            case EffectDynamics.Shares _ -> throw this.wrongFamily("on one clock");
+            case EffectDynamics.OneClock one -> new Effect(this.kind, remainingTicks, this.authoredDurationTicks,
+                    this.sink, this.origin, one);
         };
     }
 
@@ -564,11 +571,6 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
         return this.withDynamics(this.poolFamily().withFadeTicks(fadeTicks));
     }
 
-    /** The type of damage a pool deals. */
-    DamageType poolType() {
-        return this.poolFamily().type();
-    }
-
     /** The same count with a new stack count and {@code remainingTicks} of its hold left. */
     Effect withStacks(int stacks, int remainingTicks) {
         return new Effect(this.kind, remainingTicks, this.authoredDurationTicks, this.sink, this.origin,
@@ -580,54 +582,35 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
         return this.withDynamics(this.stacksFamily().withFadeTicks(fadeTicks));
     }
 
-    /** The same pool with its clock to the next stack set to {@code stackClock}. */
-    Effect withStackClock(int stackClock) {
-        return this.withDynamics(this.poolFamily().withStackClock(stackClock));
-    }
-
-    private Effect withDynamics(EffectDynamics dynamics) {
+    /** This effect holding {@code dynamics} of its own family, as it is otherwise. */
+    Effect withDynamics(EffectDynamics dynamics) {
         return new Effect(this.kind, this.remainingTicks, this.authoredDurationTicks, this.sink, this.origin, dynamics);
     }
 
     private EffectDynamics.Dose doseFamily() {
         return switch (this.dynamics) {
             case EffectDynamics.Dose dose -> dose;
-            default -> throw this.wrongFamily("a dose");
+            case EffectDynamics.Flag _, EffectDynamics.Encasing _, EffectDynamics.Stacks _, EffectDynamics.Slow _,
+                 EffectDynamics.FuelPool _, EffectDynamics.Distance _, EffectDynamics.GrowingSlow _,
+                 EffectDynamics.Shares _ -> throw this.wrongFamily("a dose");
         };
     }
 
     private EffectDynamics.Stacks stacksFamily() {
         return switch (this.dynamics) {
             case EffectDynamics.Stacks stacks -> stacks;
-            default -> throw this.wrongFamily("a stack count");
-        };
-    }
-
-    private EffectDynamics.StackShares stackSharesFamily() {
-        return switch (this.dynamics) {
-            case EffectDynamics.StackShares shares -> shares;
-            default -> throw this.wrongFamily("kept in shares of stacks");
+            case EffectDynamics.Flag _, EffectDynamics.Encasing _, EffectDynamics.Slow _, EffectDynamics.FuelPool _,
+                 EffectDynamics.Distance _, EffectDynamics.Dose _, EffectDynamics.GrowingSlow _,
+                 EffectDynamics.Shares _ -> throw this.wrongFamily("a stack count");
         };
     }
 
     private EffectDynamics.FuelPool poolFamily() {
         return switch (this.dynamics) {
             case EffectDynamics.FuelPool pool -> pool;
-            default -> throw this.wrongFamily("a pool");
-        };
-    }
-
-    private EffectDynamics.HealOverTime healFamily() {
-        return switch (this.dynamics) {
-            case EffectDynamics.HealOverTime heal -> heal;
-            default -> throw this.wrongFamily("a heal");
-        };
-    }
-
-    EffectDynamics.ShieldPool shieldPool() {
-        return switch (this.dynamics) {
-            case EffectDynamics.ShieldPool shield -> shield;
-            default -> throw this.wrongFamily("a shield");
+            case EffectDynamics.Flag _, EffectDynamics.Encasing _, EffectDynamics.Stacks _, EffectDynamics.Slow _,
+                 EffectDynamics.Distance _, EffectDynamics.Dose _, EffectDynamics.GrowingSlow _,
+                 EffectDynamics.Shares _ -> throw this.wrongFamily("a pool");
         };
     }
 
