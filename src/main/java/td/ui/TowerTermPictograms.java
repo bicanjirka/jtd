@@ -97,7 +97,7 @@ final class TowerTermPictograms {
             // Soulbrand
             Map.entry("tower.soulbrand", "=tower.hex"),
             // Spark
-            Map.entry("tower.spark", "=effect.charged"),
+            Map.entry("tower.spark", "F M14 2L5 13.6H11.2L9.6 22L19 9.8H12.8Z"),
             // Soul
             Map.entry("tower.soul", "=effect.soulfire"),
             // Shockwave

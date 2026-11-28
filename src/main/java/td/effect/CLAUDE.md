@@ -60,9 +60,6 @@
 - `SOULFIRE` is a third fuel pool beside burn and poison (`EffectKind.isBurning()` covers it and burn), and it
   earns `SCORCHED` and `SICKENED` both. It is its own kind, so it burns what is burn-immune.
 - A burning pool sets `STEALTH` to 0 like a reveal, through its rule.
-- `CHARGED` is spent by a hit from any attacker but the one in its `origin`, never by periodic
-  damage; the mob pays its share of that hit through the charge's own sink, so the charger is
-  credited.
 - Effects change a mob only through `contributeTo(StatAccumulator)`, which applies each kind's
   `modifiersAt(stacks)`, a slow's hold on speed and what burning pools carry. Damage-taken
   rows **add**; revealed sets `STEALTH` to 0, which beats invisibility's 1; every stat is floored by its range. A heal adds its amount to `REGENERATION`: it is

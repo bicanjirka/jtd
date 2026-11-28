@@ -9,7 +9,5 @@ public interface ProcActions {
 
     void applyStacks(EnemyMob target, StackingDebuff debuff, int stacks);
 
-    void charge(EnemyMob target, int ticks);
-
     void grantStatus(TowerStatus status);
 }

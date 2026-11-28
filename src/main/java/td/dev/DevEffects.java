@@ -127,7 +127,6 @@ public final class DevEffects {
             case DEAD_ZONE -> timed(Effect::deadZone);
             case EXPOSED -> timed(Effect::exposed);
             case PRIORITY -> timed(Effect::priority);
-            case CHARGED -> one(List.of(SECONDS), in -> Effect.charged(in.ticks(0), in.origin(), in.sink()));
             case VULNERABLE -> stacking(kind, Effect::vulnerable);
             case SUNDERED -> counting(kind, Effect::sundered);
             case UNRAVELED -> counting(kind, Effect::unraveled);

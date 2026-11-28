@@ -33,8 +33,6 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
 
     /** A burn or poison earns a stack this often while it lasts: one every half second. */
     static final int STACK_INTERVAL_TICKS = 10;
-    /** A discharged charge lands this share of the hit that discharged it. */
-    public static final float CHARGE_DISCHARGE_SHARE = 0.3f;
     /** Every application of a shared count holds it this long: it loses nothing until then. */
     public static final int HOLD_TICKS = Math.round(5 * TickRate.TICKS_PER_SECOND);
     /** Once nothing holds a shared count, it loses a stack this often: one per second. */
@@ -183,14 +181,6 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
                 List.of(new StackShare(AttackOrigin.none(), stacks, durationTicks))));
     }
 
-
-    /**
-     * The next hit from any attacker other than {@code origin} discharges it, dealing extra magic
-     * through {@code sink}.
-     */
-    public static Effect charged(int durationTicks, AttackOrigin origin, DamageSink sink) {
-        return new Effect(EffectKind.CHARGED, durationTicks, durationTicks, sink, origin, FLAG);
-    }
 
     /** A hex of {@code kind} for {@code durationTicks}; what it pays out goes through {@code sink}. */
     public static Effect hex(EffectKind kind, int durationTicks, DamageSink sink) {

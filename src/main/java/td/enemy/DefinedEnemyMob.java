@@ -806,7 +806,6 @@ public final class DefinedEnemyMob implements EnemyMob {
         }
         this.ticksSinceLastHit = 0;
         HitResult result = this.land(damage, attacker);
-        this.discharge(attacker, result.landed());
         // Health-dependent traits re-derive from the new health.
         this.stats.invalidate();
         return result;
@@ -877,25 +876,6 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.die();
         this.fate = EnemyInspection.Fate.KILLED;
         this.gameWorld.enemies().reportEnded(this);
-    }
-
-    /**
-     * A hit from another attacker discharges a charge: it lands its share of the hit again as magic,
-     * twice that on a crit, credited to whoever charged it. Periodic damage never discharges one.
-     */
-    private void discharge(AttackProfile attacker, Damage landed) {
-        if (this.isDead() || attacker.delivery() != Delivery.HIT || landed.amount() == 0) {
-            return;
-        }
-        Optional<Effect> charge = this.activeEffects.find(EffectKind.CHARGED);
-        if (charge.isEmpty() || charge.get().origin() == attacker.origin()) {
-            return;
-        }
-        this.activeEffects.consume(EffectKind.CHARGED);
-        this.stats.invalidate();
-        this.reportEffects("discharged");
-        float share = Effect.CHARGE_DISCHARGE_SHARE * (landed.critical() ? 2f : 1f);
-        charge.get().sink().apply(Damage.magic(Math.round(landed.amount() * share)));
     }
 
     private TraitContext traitContext() {

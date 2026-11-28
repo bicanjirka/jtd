@@ -18,11 +18,6 @@ final class RecordingProcActions implements ProcActions {
     }
 
     @Override
-    public void charge(EnemyMob target, int ticks) {
-        this.calls.add("charge " + ticks);
-    }
-
-    @Override
     public void grantStatus(TowerStatus status) {
         this.calls.add("status " + status.term().title());
     }

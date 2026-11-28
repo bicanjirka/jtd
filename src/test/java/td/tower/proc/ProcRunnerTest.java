@@ -48,12 +48,12 @@ class ProcRunnerTest {
 
     @Test
     void anOnKillProcRunsOnlyOnTheKill() {
-        List<Proc> procs = List.of(Proc.onKill(new ProcPayload.Charge(60)));
+        List<Proc> procs = List.of(Proc.onKill(SUNDER));
 
         ProcRunner.onOutcome(procs, this.outcome(HitKind.DIRECT, true, false), this.actions);
         ProcRunner.onOutcome(procs, this.outcome(HitKind.DIRECT, false, true), this.actions);
 
-        assertThat(this.actions.calls()).containsExactly("charge 60");
+        assertThat(this.actions.calls()).containsExactly("stacks SUNDERED 1");
     }
 
     @Test

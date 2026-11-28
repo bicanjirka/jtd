@@ -9,7 +9,7 @@
 - Every hit goes through `AbstractTower.dealDamage`, never `enemy.doDamage`. It accumulates the
   damage that *landed* (what `doDamage` returns) and won't count a kill on an already-dead mob,
   and it stamps the tower's own `AttackOrigin` on the attack, so an effect can tell this tower's
-  hits from another's (`charge`).
+  hits from another's.
 - After `doCleanup` (sell or teardown), `dealDamage` is a no-op, because a burn the tower applied
   keeps ticking. A tower that subscribes to anything unsubscribes in `doCleanup`.
 - A tower's turn is `act(gameTime)`; what its turn reaches reads the tick through `tickNow()`, never a tick field of

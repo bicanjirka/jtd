@@ -4,8 +4,6 @@ import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import org.junit.jupiter.api.Test;
 import td.GameEngine;
-import td.damage.AttackOrigin;
-import td.damage.AttackProfile;
 import td.damage.Damage;
 import td.damage.DamageUnits;
 import td.effect.EffectKind;
@@ -336,21 +334,6 @@ class DevControlsTest {
         }
 
         assertThat(mob.getHealth()).isLessThan(full);
-    }
-
-    @Test
-    void aChargeFromThePanelDischargesIntoTheEnemyWhenAnotherAttackerHitsIt() {
-        this.engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
-        EnemyMob charged = this.spawnAndSelectOne();
-        this.dev.applyEffectToEnemy(EffectKind.CHARGED, List.of(5f));
-        this.dev.runPending();
-        EnemyMob plain = this.spawnAnotherLive();
-        AttackProfile tower = AttackProfile.none().withOrigin(AttackOrigin.fresh());
-
-        charged.doDamage(Damage.magic(charged.getHealth() / 4), tower);
-        plain.doDamage(Damage.magic(plain.getHealth() / 4), tower);
-
-        assertThat(charged.getHealth()).isLessThan(plain.getHealth());
     }
 
     @Test

@@ -48,8 +48,6 @@ public enum EffectKind implements Term {
     /** Stops the enemy and its abilities, like a freeze. */
     DAZED("Daze", EffectRule.of(EffectCategory.HARD_CC).perStack(EnemyStat.MOVE_SPEED, StatModifier.setTo(0f))
             .perStack(EnemyStat.AGILITY, StatModifier.capAtShareOfBase(0f)).tagged(EffectTag.STOPS)),
-    /** The next hit from another tower discharges it for extra magic, credited to the tower that charged it. */
-    CHARGED("Charge", EffectRule.of(EffectCategory.SPOTTED)),
     /** When it ends, the target takes a share of all the damage it took while it lasted. */
     DOOM("Doom", EffectRule.of(EffectCategory.HEX)),
     /** The target is poisoned for as long as it lasts. */

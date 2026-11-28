@@ -10,7 +10,6 @@ import td.economy.EconomyDelta;
 import td.economy.Refund;
 import td.effect.DamageSink;
 import td.effect.Effect;
-import td.effect.EffectKind;
 import td.effect.StackingDebuff;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyTarget;
@@ -549,14 +548,6 @@ public abstract class AbstractTower implements Tower {
      */
     protected void applyStacks(EnemyMob target, StackingDebuff debuff, int stacks) {
         this.applyEffect(target, _ -> debuff.effect(stacks));
-    }
-
-    /**
-     * Charges {@code target} for {@code durationTicks}: the next hit from another tower discharges
-     * it, credited to this one.
-     */
-    protected void charge(EnemyMob target, int durationTicks) {
-        this.applyEffect(target, sink -> Effect.charged(durationTicks, this.origin, sink));
     }
 
     /** Makes {@code target} targetable by every tower for {@code durationTicks}, even if invisible. */
@@ -1251,7 +1242,6 @@ public abstract class AbstractTower implements Tower {
     private Optional<Term> appliedBy(ProcPayload payload) {
         return switch (payload) {
             case ProcPayload.ApplyStacks stacks -> Optional.of(stacks.debuff().kind());
-            case ProcPayload.Charge charge -> Optional.of(EffectKind.CHARGED);
             default -> Optional.empty();
         };
     }
@@ -1562,11 +1552,6 @@ public abstract class AbstractTower implements Tower {
         @Override
         public void applyStacks(EnemyMob target, StackingDebuff debuff, int stacks) {
             AbstractTower.this.applyStacks(target, debuff, stacks);
-        }
-
-        @Override
-        public void charge(EnemyMob target, int ticks) {
-            AbstractTower.this.charge(target, ticks);
         }
 
         @Override

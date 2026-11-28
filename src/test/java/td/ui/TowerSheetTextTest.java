@@ -197,7 +197,7 @@ class TowerSheetTextTest {
         UpgradeNode bolt = UpgradeNode.of("test.bolt", "Bolt", 0);
         FakeTower tower = FakeTower.offering(this.world, 0, 0, UpgradeTree.none().with(bolt),
                 MechanicCatalogue.of(
-                        entry(bolt.id(), () -> FakeAbilityMechanic.of(TowerTerm.HOLLOW_POINT, EffectKind.CHARGED, 2))));
+                        entry(bolt.id(), () -> FakeAbilityMechanic.of(TowerTerm.HOLLOW_POINT, EffectKind.EXPOSED, 2))));
         this.world.economy().startEconomy(100, 5);
         tower.buyUpgrade(bolt);
         tower.earn(AbilityUnits.of(0.25f));
@@ -210,7 +210,7 @@ class TowerSheetTextTest {
         assertThat(ability.name()).isEqualTo(TowerTerm.HOLLOW_POINT.title());
         assertThat(ability.capacity()).isEqualTo(AbilityBar.CAPACITY);
         assertThat(ability.cost()).isEqualTo(2);
-        assertThat(row(ability.tooltip().sheet(), EffectKind.CHARGED.title()).value()).isEqualTo("1.3 / " + AbilityBar.CAPACITY);
+        assertThat(row(ability.tooltip().sheet(), EffectKind.EXPOSED.title()).value()).isEqualTo("1.3 / " + AbilityBar.CAPACITY);
     }
 
     @Test

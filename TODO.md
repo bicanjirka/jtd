@@ -242,17 +242,6 @@ bonus; once one does, the Rounds tables read early cheap defences too low.
 - **Approach:** have the bench measure each stage's whole build at every higher tier's XP as well (one more row per
   stage and tier), and let `best` take the row at the round's open tier.
 
-### Brittle, Mark, Charge and Unravel are dead content
-
-`BRITTLE`, `MARKED`, `CHARGED` and `UNRAVELED` are effect kinds with rules, sentences, pictograms and tests, but no
-built-in tower, node or enemy ability applies them; only the dev panel and tests reach them.
-
-- **Where:** `EffectKind` rows `BRITTLE`, `MARKED`, `CHARGED`, `UNRAVELED`; `Effect.brittle`, `Effect.marked`,
-  `Effect.charged`, `Effect.unraveled`, `StackingDebuff.UNRAVELED`; `ProcPayload.Charge`; `DevEffects`.
-- **Approach:** Unravel gets its source in the next feature; keep it. Give the other three a source (a node, a proc
-  or an ability) when their tower is next reworked, or delete the kind with its sentence, pictogram and tests; do not
-  leave a kind half-wired once it has a source.
-
 ## Levels
 
 ### Only Iron Crossing is tuned on the measured towers
