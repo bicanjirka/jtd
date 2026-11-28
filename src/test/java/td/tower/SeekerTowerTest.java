@@ -208,7 +208,7 @@ class SeekerTowerTest {
         SeekerTower tower = this.towerWith();
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
         this.enemies(target);
-        tower.grantStatus(TowerStatus.nextShots(TowerTerm.HASTE, 1, TowerModifiers.damageTimes(3f)));
+        tower.statuses().grant(TowerStatus.nextShots(TowerTerm.HASTE, 1, TowerModifiers.damageTimes(3f)));
         int charged = tower.published().stats().damage();
 
         this.landOne(tower);

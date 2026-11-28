@@ -135,7 +135,7 @@ class MortarTowerTest {
         MortarTower tower = this.loaded(List.of(ShellKind.NORMAL));
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
         this.context.enemies().setEnemies(new EnemyMob[]{target});
-        tower.grantStatus(TowerStatus.nextShots(TowerTerm.HASTE, 1, TowerModifiers.damageTimes(3f)));
+        tower.statuses().grant(TowerStatus.nextShots(TowerTerm.HASTE, 1, TowerModifiers.damageTimes(3f)));
         int charged = tower.published().stats().damage();
 
         this.landAShell(tower);

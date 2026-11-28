@@ -36,11 +36,9 @@ import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
@@ -84,7 +82,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     private final long entriesBeforeBuilt;
     private final TowerAccounting accounting;
     private final TowerHits hits;
-    private final ActiveTowerStatuses statuses = new ActiveTowerStatuses();
+    private final TowerStatuses statuses;
     private final ProcActions procActions = new TowerProcActions();
     private volatile TierRise tierRise = TierRise.none();
     // The tick of this tower's first turn when it was placed in play; empty for one a save brought back.
@@ -124,6 +122,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
         Supplier<OwnedMechanics<? extends Mechanic>> mechanics = this::ownedMechanics;
         this.published = new TowerStatPublisher(this, base, this.experience, context.towers(), scale);
         this.accounting = new TowerAccounting(context.waves(), this::tickNow);
+        this.statuses = new TowerStatuses(this.published, this::tickNow);
         this.hits = new TowerHits(this, this.published, this.accounting, context.towers(), context.economy(),
                 context.random(), this::onKill);
         this.purchases = new TowerPurchases(paid, context.economy(), context.waves());
@@ -163,11 +162,10 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     @Override
     public final void endWave() {
         this.shotsBegun = 0;
-        this.statuses.clear();
         this.published.forgetJam();
         this.ownedMechanics().renew();
         this.endFight();
-        this.refreshStatusLayer();
+        this.statuses.clear();
     }
 
     /** {@link #endWave()}, with the turret or beam at its rest pose: how every tower starts a wave. */
@@ -235,6 +233,11 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
         return this.baseStats;
     }
 
+    /** The statuses it holds, a shot's charges among them. */
+    protected final TowerStatuses statuses() {
+        return this.statuses;
+    }
+
     /** How its hits and effects land on an enemy. */
     protected final TowerHits hits() {
         return this.hits;
@@ -288,16 +291,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     /** Grants {@code status} to this tower as it would grant it to itself. */
     @Override
     public void receiveStatus(TowerStatus status) {
-        this.grantStatus(status);
-    }
-
-    /**
-     * Grants {@code status} now: the same id restarts, or a primed shot queues one more, and different ids
-     * stack. A timed status, and a shot status that says so, lasts longer with the buff duration.
-     */
-    protected final void grantStatus(TowerStatus status) {
-        this.statuses.grant(status, this.currentTick, this.published.stats().timedBuffLength());
-        this.refreshStatusLayer();
+        this.statuses.grant(status);
     }
 
     /**
@@ -312,20 +306,8 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
             ProcRunner.onShot(procs, this.shotsBegun, this.procActions);
         }
         TowerStats shot = this.published.stats();
-        if (this.statuses.spendShot()) {
-            this.refreshStatusLayer();
-        }
+        this.statuses.spendShot();
         return shot;
-    }
-
-    private void refreshStatusLayer() {
-        this.published.hold(new StatusLayer(this.statuses.modifiers(), this.statuses.capabilities(),
-                this.statuses.held()));
-    }
-
-    /** Whether it holds a status of {@code term} now. */
-    protected final boolean holdsStatus(TowerTerm term) {
-        return this.statuses.holds(term);
     }
 
     /** Whether the next attack is a counted one that a proc makes {@code term}. */
@@ -479,16 +461,8 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
         this.currentTick = gameTime;
         this.noteTier(gameTime);
         this.grantEarnedTiers();
-        boolean republished = false;
-        if (this.statuses.expire(gameTime)) {
-            this.refreshStatusLayer();
-            republished = true;
-        }
-        List<UpgradeNode> removed = this.upgrades.takeRemoved();
-        if (!removed.isEmpty() && this.statuses.revoke(grantedBy(removed))) {
-            this.refreshStatusLayer();
-            republished = true;
-        }
+        boolean republished = this.statuses.expire(gameTime);
+        republished |= this.statuses.revokeGrantedBy(this.upgrades.takeRemoved());
         DisruptionPenalty sampled = this.context.disruptions().penaltyAt(this.centerX, this.centerY)
                 .plus(this.context.zones().disruptionAt(this.centerX, this.centerY));
         return this.published.jam(sampled) || republished;
@@ -659,17 +633,6 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
         return this.upgrades.switchTo(member);
     }
 
-    /** The statuses {@code nodes}' procs grant, which go with them. */
-    private static Set<TowerTerm> grantedBy(List<UpgradeNode> nodes) {
-        Set<TowerTerm> terms = new HashSet<>();
-        for (UpgradeNode node : nodes) {
-            for (Proc proc : node.effects().procs()) {
-                proc.payload().grantedStatus().ifPresent(status -> terms.add(status.term()));
-            }
-        }
-        return terms;
-    }
-
     public int getX() {
         return this.centerX;
     }
@@ -698,7 +661,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     /** Game loop only: reads statuses and mechanic state. */
     @Override
     public final FightReadout liveReadout() {
-        return this.liveSheet.readout(this.statuses.states(this.currentTick), this.procs(), this.shotsBegun);
+        return this.liveSheet.readout(this.statuses.states(), this.procs(), this.shotsBegun);
     }
 
     /**
@@ -730,7 +693,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
 
         @Override
         public void grantStatus(TowerStatus status) {
-            AbstractTower.this.grantStatus(status);
+            AbstractTower.this.statuses.grant(status);
         }
     }
 

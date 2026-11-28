@@ -247,6 +247,7 @@ public final class SplashTower extends AbstractTower {
 
     private final TowerStatPublisher published = this.published();
     private final TowerHits hits = this.hits();
+    private final TowerStatuses statuses = this.statuses();
     private final OwnedMechanics<SplashMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
     private final TargetSelector randomAim;
     private final Hexing hexing = new Hexing();
@@ -322,7 +323,7 @@ public final class SplashTower extends AbstractTower {
 
     /** Throws a stone at where {@code target} stands: it flies with the stats it was thrown with, charged or not. */
     private void throwAt(EnemyMob target) {
-        boolean charged = this.holdsStatus(TowerTerm.ARC);
+        boolean charged = this.statuses.holds(TowerTerm.ARC);
         TowerStats stats = this.beginShot();
         Vec2 to = target.position();
         this.fight.stones.add(new Stone(to, stats, charged, this.flightOver(this.center(), to, STONE_CELLS_PER_TICK)));
@@ -675,7 +676,7 @@ public final class SplashTower extends AbstractTower {
 
         @Override
         public boolean primeArc() {
-            SplashTower.this.grantStatus(TowerStatus.primedShot(TowerTerm.ARC, StatModifiers.none()));
+            SplashTower.this.statuses.grant(TowerStatus.primedShot(TowerTerm.ARC, StatModifiers.none()));
             return true;
         }
 

@@ -100,7 +100,7 @@ class PulseTowerTest {
         this.spawn(enemy);
         tower.doTick(1);
         int plain = tower.published().stats().damage();
-        tower.grantStatus(TowerStatus.nextShots(TowerTerm.HASTE, 1, TowerModifiers.damageTimes(3f)));
+        tower.statuses().grant(TowerStatus.nextShots(TowerTerm.HASTE, 1, TowerModifiers.damageTimes(3f)));
         int charged = tower.published().stats().damage();
 
         tower.doTick(2);

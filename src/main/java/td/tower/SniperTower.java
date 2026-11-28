@@ -183,6 +183,7 @@ public final class SniperTower extends AbstractTower {
 
     private final TowerStatPublisher published = this.published();
     private final TowerHits hits = this.hits();
+    private final TowerStatuses statuses = this.statuses();
     private final TurretAim turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, this.restHeading());
     private final OwnedMechanics<SniperMechanic> mechanics = new OwnedMechanics<>(MECHANICS);
     private SniperFight fight = SniperFight.ready();
@@ -377,7 +378,7 @@ public final class SniperTower extends AbstractTower {
 
     /** Whether Frenzy runs now. */
     public boolean frenzied() {
-        return this.holdsStatus(TowerTerm.FRENZY);
+        return this.statuses.holds(TowerTerm.FRENZY);
     }
 
     /** Whether a mechanic it owns singles out the enemy it aims at now. */

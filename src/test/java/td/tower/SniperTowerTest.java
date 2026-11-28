@@ -118,7 +118,7 @@ class SniperTowerTest {
         SniperTower tower = TowerFixtures.sniper(this.world, 3, 3);
         FakeEnemyMob target = this.onlyTarget();
         float times = 3f;
-        tower.grantStatus(TowerStatus.nextShots(TowerTerm.HASTE, 1, TowerModifiers.damageTimes(times)));
+        tower.statuses().grant(TowerStatus.nextShots(TowerTerm.HASTE, 1, TowerModifiers.damageTimes(times)));
         int charged = tower.published().stats().damage();
 
         landFirstShot(tower);
@@ -212,7 +212,7 @@ class SniperTowerTest {
     void aShotGivenTheMagicCapabilityLandsAsMagicAndTheNextAsItWas() {
         SniperTower tower = TowerFixtures.sniper(this.world, 3, 3);
         FakeEnemyMob target = this.onlyTarget();
-        tower.grantStatus(TowerStatus.nextShots(TowerTerm.SILVER_ROUND, 1, StatModifiers.none())
+        tower.statuses().grant(TowerStatus.nextShots(TowerTerm.SILVER_ROUND, 1, StatModifiers.none())
                 .withCapability(TowerCapability.MAGIC_DAMAGE));
 
         this.fireShots(tower, target, 2);
