@@ -37,6 +37,14 @@ Reference copies, outside the repository: `C:\Users\juras\dev\jtd-quality-baseli
   `docs/art/README.md`'s render commands plus a fixed `PreviewBoard` script (kept beside the baseline as
   `scene.log`'s input).
 
+**B reference settled 2026-11-28:** `TowerReport` reads the rounds sheet a previous `WavePowerReport` stored, so a first
+run on an empty `target/balance/` differs from every later one (`tower-rounds.tsv`, `towers.html`). The reference
+is now the second of two full runs at `62e19d5b` (in `wt-base`); `main`'s `target/balance/` is settled too, and at
+`8d739bcc` every sheet was identical. `REPO=<dir> balance.sh <outdir> [stages]` runs it elsewhere.
+**Never run a pipeline, a harness or PIT of my own while verifying `main`:** with three delegates the machine
+then times out every 5 s test. Surefire stops at the first failing fork, so a verify that fails on a timeout has
+not run the later tests: rerun it whole when calm.
+
 The **B** check never runs `TowerPriceWriter`: at the baseline it rewrote prices in all seven tower sources (the
 committed prices differ from the report's, a retune is mid-flight), which a refactor must not do. The stages are
 `EnemyPowerReport`, `TowerBench`, `TowerReport`, `WavePowerReport`, `PlayCheck`. The scripts are also copied into
@@ -68,10 +76,10 @@ State: `-` not started, `running`, `integrated`, `partial` (see notes).
 | 03 | content 1-2 | O | integrated | worktree-agent-ab295829123a2355b | `c8d39f6d`→`3ea9df48` (3) | none skipped; no debts lines owed. Defect fixed (doc phase 2.4): a fact stated twice, words past a line's fields, `xp+=NaN` loaded as another game; now refused. `FORMAT` unchanged. +9 save tests |
 | 04 | foundations 1-2 | O | integrated | worktree-agent-a25cf3a2e78eb6e75 | `189738ea`→`2b9d9ce2` (9) | Debts −4 (`Projectile` width, two `baseClass`, one `protectedField`); import map −1 (`TurretAim`). Skipped: `AttackProfile` booleans (facts). One `unchecked` suppression stays in `StatModifiers.none()` with its reason. New: `td.path.Bearing`, `Cell.Occupancy`, `FedPool`, `HeldSlow`, `CornerSmoothing`+`CornerCurve`, `Flight`. H ok (alloc 489 KB) |
 | 05 | engine 1-2 | O | integrated | worktree-agent-ac1e9cfb64b9bb703 | `fdb2752f`, `e99720dd` | Phase 1.4 half: `DevHexCaster` still implements `HexCaster` (hand-off below). `DevSession` stays in `td`; `TickSpeed` to `td.util`; `BoardSurvey` stays in `td.balance` (harness counts buildable cells itself). Import map: `ui` allows `td.dev` + class `td.TowerDefense` only; harness lost `td.balance`. `FakeGameHost`, `CapturedLog` moved to `td.fixtures`. TODO "outside layer" shrunk, waits on ui phase 1.2 |
-| 06 | balance 1-2 | O | integrated (B check running) | worktree-agent-aac9daf2c348f909c | 9 commits, last `e9b0799f` | Debts −1 (`TowerReport` length; 964→144 lines). New: `NodePricer`, `TowerJudge`, `TowerPage`, `td/balance/CLAUDE.md`. No pom change needed for PIT. Doc wrong twice in 1.1 (the list is `TowerSheet.SUPPORT`). Untested still: `TowerJudge.roles/closest/profile/tier/stage/clusters` across towers |
+| 06 | balance 1-2 | O | integrated, B ok (all sheets identical at `8d739bcc`) | worktree-agent-aac9daf2c348f909c | 9 commits, last `e9b0799f` | Debts −1 (`TowerReport` length; 964→144 lines). New: `NodePricer`, `TowerJudge`, `TowerPage`, `td/balance/CLAUDE.md`. No pom change needed for PIT. Doc wrong twice in 1.1 (the list is `TowerSheet.SUPPORT`). Untested still: `TowerJudge.roles/closest/profile/tier/stage/clusters` across towers |
 | 07 | effect 4 | O | integrated | worktree-agent-ada92dadc1196299e | 4 commits, last `6d7bda9b` | All three kinds deleted (BRITTLE, MARKED, CHARGED). Debts −1 (`Effect` length, exactly 600 now); TODO entry deleted. 8 tests deleted with the kinds, 6 moved to a surviving kind. P ok (sheets and scene identical) |
 | 08 | tower 1-2 | O | running (base `cc659fa4`) | | | given: `Bearing` callers, the `DevHexCaster` entry point |
-| 09 | enemy 1-2 | O | running (base `cc659fa4`) | | | given: one-call scaling from 02 |
+| 09 | enemy 1-2 | O | integrated | worktree-agent-a1f8ff49a5403dd69 | 5 commits, last `119d9ec3` | Debts −2 (`AbilityState`, `MobTotals` sealed defaults). New: `EffectAdmission` (120 lines; verdict enum, no allocation per application). `EnemyCatalog -> WaveScript` edge kept: import map now bans `td.wave` for `enemy` with one class allow (a new single-class line, with its reason). One-call scaling left: `withDurationScaledBy` does not scale a pool's fuel. No test touched. H: alloc 489/430 KB; timings unreadable under load, to be retaken quiet |
 | 10 | engine 3-4 | O | integrated | worktree-agent-a0061cdc30ca2a457 | 3 commits, last `b81edf4a` | Debts −1 (`GameEngine` length, 678→588); its `fanOut` stays (32 of 30) for 18. New: `GameRestorer`, `RestoreProblem`, `KeyInterpreter`, `KeyCommand`, `KeyContext` (+11 key tests). Restart test repaired, no defect. `TowerDefense` still 991 lines |
 | 11 | balance 3-4 | O | running (base `8d739bcc`) | | | |
 | 12 | content 3-4 | O | integrated | worktree-agent-adff90672443b3261 | `d6cb449a`, `8eba1dd9` | Phase 3 took the other branch: every mob takes the whole `GameWorld`, so no ban; one line in `td/wave/CLAUDE.md`. Phase 4: `LevelDefinition.unsmoothed`/`singlePath` deleted (test-only callers), `Wave` grows by `withPath`. One test deleted with its factory. Verify: only the load-flaky test below failed |
@@ -80,7 +88,7 @@ State: `-` not started, `running`, `integrated`, `partial` (see notes).
 | 15 | enemy 3-4 | O | - | | | |
 | 16 | tower 4 | F | - | | | |
 | 17 | tower 5, 5b | F | - | | | |
-| 18 | engine 5-6 | O | running (base `8d739bcc`) | | | given: `markUnbuildableCells`, `DevEffects` origin, `TowerDefense` enum default |
+| 18 | engine 5-6 | O | running: follow-up sent (base `8d739bcc`) | worktree-agent-ad0172e86e1869833 | | First report: 5 commits (`LevelLifecycle`, `TransportControl`, `td.ui.DevPanelPlacement`, `LevelBuilder`; `GameEngine` fanOut and `TowerDefense` enum default paid) but `TowerDefense` still 881 lines / 76 types. Follow-up asks for: frame hand-off, board pointer routing, key-command runner, window builder if needed. Its `DevControls` hunk may conflict with 08's `DevHexCaster` work |
 | 19 | enemy 5-6 | O | - | | | |
 | 20 | tests 2-3 | O | - | | | |
 | 21 | tests 4-5 | O | - | | | |
@@ -110,6 +118,15 @@ hold `aGuaranteedCritIsNeverDodged` and `periodicDamageNeverCrits...`. 06's eigh
 and expectations (asserted on values instead of text columns; two gained an assert). 13 only added tests.
 
 ## Open hand-offs
+
+- From 09, to effect (package 31 or nobody): one retime method on `Effect` that scales a pool's fuel and any other
+  kind's time would let admission make one call; `Effect.java` is at its 600-line limit.
+- From 18: `td/ui/CLAUDE.md` names `TowerDefense.requestRender` (ui phase 1.4, package 24); `Driver.java:804` comment
+  names `TowerDefense.stopLoopThen` (now `LevelLifecycle`); `engine.debugGrantCredits` is used by `td.balance`.
+- Live pass (user), from 18: level start, fast double-click on two level cards, back to menu through the confirm and
+  Cancel restoring speed, restart wave from button/key/overlay, every speed button and key, pause during and between
+  waves, dev panel step and nudge, save and load from the dev panel, dev panel open/close growing the window and
+  staying on screen, inspection and board painting right after a level start.
 
 - `enumSwitchDefault` debts to pay: `MortarTower`, `SeekerTower` (tower packages 14/16); `EnemyFrameBuilder`, `GroundArt`,
   `Java2DFrameRenderer`, `TowerFoundations`, `AsciiBoardRenderer` (ui packages 24-27); `TowerDefense` (18).
