@@ -1,4 +1,3 @@
-import td.damage.AttackOrigin;
 import td.dev.DevEffects;
 import td.dev.DevField;
 import td.effect.DamageSink;
@@ -33,7 +32,7 @@ final class EffectCommand {
                 .map(field -> field.equals(DevField.seconds()) ? ticks / TickRate.TICKS_PER_SECOND : field.initial())
                 .toList();
         for (EnemyMob mob : enemies) {
-            for (Effect effect : DevEffects.enemyEffects(kind, values, DamageSink.none(), AttackOrigin.none())) {
+            for (Effect effect : DevEffects.enemyEffects(kind, values, DamageSink.none())) {
                 mob.applyEffect(effect);
             }
         }

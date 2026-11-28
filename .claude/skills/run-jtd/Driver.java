@@ -320,10 +320,18 @@ public class Driver {
         }
     }
 
-    private static int gameTime() throws Exception {
-        Field gameTimeField = TowerDefense.class.getDeclaredField("gameTime");
+    // The tick count lives with the loop's driver since the window stopped holding it.
+    private static Object loopDriverGameTime() throws Exception {
+        Field driverField = TowerDefense.class.getDeclaredField("driver");
+        driverField.setAccessible(true);
+        Object driver = driverField.get(game);
+        Field gameTimeField = driver.getClass().getDeclaredField("gameTime");
         gameTimeField.setAccessible(true);
-        return gameTimeField.getInt(game);
+        return gameTimeField.get(driver);
+    }
+
+    private static int gameTime() throws Exception {
+        return (int) loopDriverGameTime();
     }
 
     private static int aliveCount() throws Exception {
@@ -578,9 +586,9 @@ public class Driver {
 
     // Prints every non-blank label in the dev panel: its status, problem and cell lines.
     private static void devLabels() throws Exception {
-        Field panelField = TowerDefense.class.getDeclaredField("panelDev");
-        panelField.setAccessible(true);
-        Container panel = (Container) panelField.get(game);
+        Field screenField = TowerDefense.class.getDeclaredField("screen");
+        screenField.setAccessible(true);
+        Container panel = ((td.ui.GameScreen) screenField.get(game)).dev();
         List<String> texts = new ArrayList<>();
         onEventDispatchThread(() -> collectLabels(panel, texts));
         texts.forEach(text -> System.out.println("  " + text));
@@ -629,10 +637,7 @@ public class Driver {
         Object context = call(engine, engineClass, "getGameWorld");
         Class<?> contextClass = context.getClass();
 
-        Field gameTimeField = TowerDefense.class.getDeclaredField("gameTime");
-        gameTimeField.setAccessible(true);
-
-        System.out.println("gameTime=" + gameTimeField.get(game));
+        System.out.println("gameTime=" + loopDriverGameTime());
         System.out.println("cellGrid=" + gridDims);
         System.out.println("wave=" + call(engine, engineClass, "getCurrentWaveIndex")
                 + "/" + call(engine, engineClass, "getWaveCount"));
@@ -757,11 +762,7 @@ public class Driver {
     // MouseListener, not a button, and a Robot click at its on-screen center did not reliably
     // register in this environment (see GOTCHAS.md; button doClick() is unaffected).
     private static void selectLevel(int index) throws Exception {
-        Field catalogField = TowerDefense.class.getDeclaredField("levelCatalog");
-        catalogField.setAccessible(true);
-        Object catalog = catalogField.get(game);
-        @SuppressWarnings("unchecked")
-        List<LevelDefinition> levels = (List<LevelDefinition>) catalog.getClass().getMethod("levels").invoke(catalog);
+        List<LevelDefinition> levels = new td.level.BuiltInLevelCatalog().levels();
         LevelDefinition level = levels.get(index);
 
         Method startSelectedLevel = TowerDefense.class.getDeclaredMethod("startSelectedLevel", LevelDefinition.class);
@@ -801,7 +802,7 @@ public class Driver {
      * Runs a reflective call on the Event Dispatch Thread and rethrows whatever it threw, so a
      * TowerDefense method that asserts EDT ownership can be driven from this stdin loop. The
      * driver's own thread is not the EDT, and calling these directly is what the assertion in
-     * TowerDefense.stopLoopThen exists to catch.
+     * LevelLifecycle.stopLoopThen exists to catch.
      */
     private static void onEventDispatchThread(ReflectiveCall call) throws Exception {
         java.util.concurrent.atomic.AtomicReference<Exception> failure =
