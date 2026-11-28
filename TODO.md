@@ -462,7 +462,7 @@ Every affix number (Hulking's health, speed and size, Elusive's agility per rank
 Regenerating, Shielded and Withered, Commanding's Resolve per rank and reach, Vengeful's Sprint per rank)
 is a starting value, and the built-in waves that carry one were never rebalanced for it.
 
-- **Where:** `td.enemy.Affix` (its constants and per-rank switches).
+- **Where:** `td.enemy.Affix` (each affix's row: its numbers, a value for each rank where they grow with rank).
 - **Approach:** tune the numbers and the affixed waves together with `EnemyPowerReport` and `WavePowerReport`.
 
 ### Critical-damage numbers are unbalanced placeholders
