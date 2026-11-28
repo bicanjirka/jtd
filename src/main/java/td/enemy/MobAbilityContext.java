@@ -21,6 +21,7 @@ final class MobAbilityContext implements AbilityContext {
 
     /** How long the shield a ward mine gives lasts. */
     private static final int WARD_SHIELD_TICKS = 100;
+    private static final EnemyMobVisitor<DefinedEnemyMob> AS_DEFINED = mob -> mob;
 
     private final DefinedEnemyMob caster;
     private final GameWorld world;
@@ -159,10 +160,7 @@ final class MobAbilityContext implements AbilityContext {
             double dx = other.getX() - selfX;
             double dy = other.getY() - selfY;
             if (dx * dx + dy * dy <= radius2) {
-                other.accept(mob -> {
-                    mob.shoveAlong(distance);
-                    return null;
-                });
+                other.accept(AS_DEFINED).shoveAlong(distance);
                 reached++;
             }
         }
@@ -199,10 +197,7 @@ final class MobAbilityContext implements AbilityContext {
             double dx = other.getX() - this.caster.getX();
             double dy = other.getY() - this.caster.getY();
             if (dx * dx + dy * dy <= radius2) {
-                other.accept(mob -> {
-                    mob.rewind(windowTicks);
-                    return null;
-                });
+                other.accept(AS_DEFINED).rewind(windowTicks);
             }
         }
     }
