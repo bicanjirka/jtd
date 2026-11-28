@@ -36,7 +36,7 @@ class SeekerTowerTest {
     private int tick = 1;
 
     private SeekerTower towerWith(String... nodes) {
-        SeekerTower tower = new SeekerTower(this.context, 3, 3);
+        SeekerTower tower = TowerFixtures.seeker(this.context, 3, 3);
         UpgradePaths.buy(tower, this.context, nodes);
         return tower;
     }
@@ -597,7 +597,7 @@ class SeekerTowerTest {
     @Test
     void aMissileABlindingFieldMakesMissReportsNoHitSoTierTwoLeavesNoUnravel() {
         this.context = WorldFixtures.newWorldOnBoard(() -> 0.0, SCALE, 20, 20);
-        SeekerTower tower = new SeekerTower(this.context, 3, 3);
+        SeekerTower tower = TowerFixtures.seeker(this.context, 3, 3);
         tower.earnXp(tower.upgradeTree().tiers().get(2).xp());
         this.context.zones().add(Zone.blinding(tower.centerX, tower.centerY, 2 * SCALE, Zone.UNTIL_WAVE_END,
                 DisruptionPenalty.blinding(0.75f), ZoneOwner.nobody()));

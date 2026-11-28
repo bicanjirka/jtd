@@ -6,6 +6,7 @@ import td.effect.EffectKind;
 import td.enemy.EnemyMob;
 import td.enemy.Rank;
 import td.fixtures.FakeEnemyMob;
+import td.fixtures.TowerFixtures;
 import td.fixtures.UpgradePaths;
 import td.fixtures.WorldFixtures;
 import td.stat.DisruptionAura;
@@ -26,7 +27,7 @@ class AuraTowerTest {
     private final GameWorld context = WorldFixtures.newWorld();
 
     private AuraTower beaconWith(String... nodes) {
-        AuraTower beacon = new AuraTower(this.context, 0, 0);
+        AuraTower beacon = TowerFixtures.aura(this.context, 0, 0);
         this.context.towers().add(beacon);
         UpgradePaths.buy(beacon, this.context, "Lantern");
         if (nodes.length > 0) {
@@ -36,7 +37,7 @@ class AuraTowerTest {
     }
 
     private AuraTower beaconAt(int x, int y) {
-        AuraTower beacon = this.place(new AuraTower(this.context, x, y));
+        AuraTower beacon = this.place(TowerFixtures.aura(this.context, x, y));
         UpgradePaths.buy(beacon, this.context, "Lantern");
         return beacon;
     }
@@ -57,8 +58,8 @@ class AuraTowerTest {
     @Test
     void aTowerInTheLightTakesLessJamThanOneOutsideIt() {
         this.beaconWith();
-        SniperTower lit = this.place(new SniperTower(this.context, 0, 0));
-        SniperTower dark = this.place(new SniperTower(this.context, (int) this.outside(), 0));
+        SniperTower lit = this.place(TowerFixtures.sniper(this.context, 0, 0));
+        SniperTower dark = this.place(TowerFixtures.sniper(this.context, (int) this.outside(), 0));
         DisruptionAura jammer = new DisruptionAura(20f, 0.4f, 0.2f);
         this.context.disruptions().add(lit.getX(), lit.getY(), jammer);
         this.context.disruptions().add(dark.getX(), dark.getY(), jammer);
@@ -73,7 +74,7 @@ class AuraTowerTest {
     @Test
     void twoLightsOverATowerStack() {
         AuraTower first = this.beaconWith();
-        SniperTower lit = this.place(new SniperTower(this.context, 0, 0));
+        SniperTower lit = this.place(TowerFixtures.sniper(this.context, 0, 0));
         float underOne = lit.stats().value(TowerStat.DISRUPTION_TAKEN);
 
         this.beaconAt(0, 0);
@@ -94,10 +95,10 @@ class AuraTowerTest {
     @Test
     void litTowersAreTheOthersWhoseCentreIsInTheLightInTheOrderBuilt() {
         AuraTower beacon = this.beaconWith();
-        SniperTower near = this.place(new SniperTower(this.context, 0, 0));
-        this.place(new SniperTower(this.context, (int) this.outside(), 0));
+        Tower near = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
+        this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, (int) this.outside(), 0));
         this.beaconAt(0, 0);
-        SplashTower later = this.place(new SplashTower(this.context, 0, 0));
+        Tower later = this.place(TowerFixtures.tower(TowerFactory.Type.SPLASH, this.context, 0, 0));
 
         assertThat(beacon.litTowers()).containsExactly(near, later);
     }
@@ -105,7 +106,7 @@ class AuraTowerTest {
     @Test
     void sellingTheBeaconTakesItsLightAway() {
         this.context.economy().startEconomy(100, 5);
-        SniperTower lit = this.place(new SniperTower(this.context, 0, 0));
+        SniperTower lit = this.place(TowerFixtures.sniper(this.context, 0, 0));
         AuraTower beacon = this.beaconAt(0, 0);
 
         this.context.towers().sell(beacon);
@@ -218,10 +219,10 @@ class AuraTowerTest {
     @Test
     void prismCarriesOneMarkForEachLitTowerTypeHoweverManyAreLit() {
         AuraTower beacon = this.beaconWith("Prism");
-        this.place(new SniperTower(this.context, 0, 0));
-        this.place(new SniperTower(this.context, 0, 0));
-        this.place(new MortarTower(this.context, 0, 0));
-        this.place(new SplashTower(this.context, 0, 0));
+        this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
+        this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
+        this.place(TowerFixtures.tower(TowerFactory.Type.MORTAR, this.context, 0, 0));
+        this.place(TowerFixtures.tower(TowerFactory.Type.SPLASH, this.context, 0, 0));
         FakeEnemyMob inside = FakeEnemyMob.at(0, 0);
         this.enemies(inside);
 
@@ -237,7 +238,7 @@ class AuraTowerTest {
     @Test
     void prismAddsItsStackOnTopOfWhatAnEnemyEnteringCarriesOnceAndNotEveryTick() {
         AuraTower beacon = this.beaconWith("Prism");
-        this.place(new SniperTower(this.context, 0, 0));
+        this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
         FakeEnemyMob enemy = FakeEnemyMob.at(0, 0);
         enemy.applyEffect(Effect.sundered(2));
         this.enemies(enemy);
@@ -253,7 +254,7 @@ class AuraTowerTest {
         AuraTower first = this.beaconWith("Prism");
         AuraTower second = this.beaconAt(0, 0);
         UpgradePaths.buy(second, this.context, "Prism");
-        this.place(new SniperTower(this.context, 0, 0));
+        this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
         FakeEnemyMob enemy = FakeEnemyMob.at(0, 0);
         this.enemies(enemy);
 
@@ -266,7 +267,7 @@ class AuraTowerTest {
     @Test
     void withoutPrismTheLightCarriesNoMark() {
         AuraTower beacon = this.beaconWith();
-        this.place(new SniperTower(this.context, 0, 0));
+        this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
 
         assertThat(beacon.prismMarks()).isEmpty();
     }
@@ -274,9 +275,9 @@ class AuraTowerTest {
     @Test
     void breakthroughTeachesEveryOtherLitTowerWhenOneOpensATier() {
         AuraTower beacon = this.beaconWith("Breakthrough");
-        SniperTower opener = this.place(new SniperTower(this.context, 0, 0));
-        SniperTower other = this.place(new SniperTower(this.context, 0, 0));
-        SniperTower dark = this.place(new SniperTower(this.context, (int) this.outside(), 0));
+        Tower opener = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
+        Tower other = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
+        Tower dark = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, (int) this.outside(), 0));
         this.context.playtestRules().setUpgradeGatesIgnored(false);
         opener.beginTick(1);
         opener.earnXp(opener.upgradeTree().tiers().get(1).xp());
@@ -293,8 +294,8 @@ class AuraTowerTest {
     @Test
     void mentorMarksTheLitTowerWithTheLeastXp() {
         AuraTower beacon = this.beaconWith("Mentor");
-        SniperTower veteran = this.place(new SniperTower(this.context, 0, 0));
-        SniperTower novice = this.place(new SniperTower(this.context, 0, 0));
+        Tower veteran = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
+        Tower novice = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
         veteran.earnXp(50);
 
         assertThat(beacon.xpBonusFor(novice)).isEqualTo(MentorMechanic.XP);
@@ -304,11 +305,11 @@ class AuraTowerTest {
     @Test
     void kinshipCountsTheOtherTowerTypesInTheLight() {
         AuraTower beacon = this.beaconWith("Kinship");
-        SniperTower sniper = this.place(new SniperTower(this.context, 0, 0));
-        this.place(new SniperTower(this.context, 0, 0));
-        this.place(new SplashTower(this.context, 0, 0));
-        this.place(new MortarTower(this.context, 0, 0));
-        this.place(new MortarTower(this.context, (int) this.outside(), 0));
+        Tower sniper = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
+        this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
+        this.place(TowerFixtures.tower(TowerFactory.Type.SPLASH, this.context, 0, 0));
+        this.place(TowerFixtures.tower(TowerFactory.Type.MORTAR, this.context, 0, 0));
+        this.place(TowerFixtures.tower(TowerFactory.Type.MORTAR, this.context, (int) this.outside(), 0));
 
         assertThat(beacon.xpBonusFor(sniper)).isEqualTo(KinshipMechanic.xpFor(2));
     }
@@ -316,7 +317,7 @@ class AuraTowerTest {
     @Test
     void aLitTowerCarriesLitAndAJammedOneJammedAfterIt() {
         this.beaconWith();
-        SniperTower jammed = this.place(new SniperTower(this.context, 0, 0));
+        Tower jammed = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
         this.context.disruptions().add(jammed.getX(), jammed.getY(), new DisruptionAura(20f, 0.4f, 0.2f));
         jammed.beginTick(1);
 
@@ -334,8 +335,8 @@ class AuraTowerTest {
 
     @Test
     void aBeaconWithoutItsLanternLightsTowersButGivesThemNothingAndRevealsNothing() {
-        AuraTower beacon = this.place(new AuraTower(this.context, 0, 0));
-        SniperTower near = this.place(new SniperTower(this.context, 0, 0));
+        AuraTower beacon = this.place(TowerFixtures.aura(this.context, 0, 0));
+        SniperTower near = this.place(TowerFixtures.sniper(this.context, 0, 0));
         FakeEnemyMob inside = FakeEnemyMob.ghostAt(0, 0);
         this.enemies(inside);
 
@@ -363,9 +364,9 @@ class AuraTowerTest {
     void aTierTheXpFloorOpensTeachesNoOneSoBuildingTowersFarmsNothing() {
         AuraTower beacon = this.beaconWith("Breakthrough");
         beacon.earnXp(beacon.upgradeTree().tiers().get(3).xp());
-        SniperTower resident = this.place(new SniperTower(this.context, 0, 0));
+        Tower resident = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
         beacon.doTick(1);
-        SniperTower built = this.place(new SniperTower(this.context, 0, 0));
+        Tower built = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
 
         beacon.doTick(2);
         beacon.doTick(3);
@@ -378,8 +379,8 @@ class AuraTowerTest {
     void aLitTowerUnderTheXpFloorIsLiftedToItOnceAndAnotherOutsideTheLightIsNot() {
         AuraTower beacon = this.beaconWith();
         beacon.earnXp(beacon.upgradeTree().tiers().get(3).xp());
-        SniperTower built = this.place(new SniperTower(this.context, 0, 0));
-        SniperTower dark = this.place(new SniperTower(this.context, (int) this.outside(), 0));
+        Tower built = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
+        Tower dark = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, (int) this.outside(), 0));
 
         beacon.doTick(1);
         beacon.doTick(2);

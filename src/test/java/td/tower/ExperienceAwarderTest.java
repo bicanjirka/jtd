@@ -5,6 +5,7 @@ import td.enemy.EnemyInspection;
 import td.enemy.EnemyWalk;
 import td.enemy.Rank;
 import td.fixtures.BoardFixtures;
+import td.fixtures.TowerFixtures;
 import td.fixtures.UpgradePaths;
 import td.fixtures.WorldFixtures;
 import td.tower.aura.KinshipMechanic;
@@ -58,13 +59,13 @@ class ExperienceAwarderTest {
         };
     }
 
-    private <T extends AbstractTower> T place(T tower) {
+    private <T extends Tower> T place(T tower) {
         this.world.towers().add(tower);
         return tower;
     }
 
     private AuraTower auraWith(int x, int y, String... nodes) {
-        AuraTower aura = this.place(new AuraTower(this.world, x, y));
+        AuraTower aura = this.place(TowerFixtures.aura(this.world, x, y));
         UpgradePaths.buy(aura, this.world, "Lantern");
         UpgradePaths.buy(aura, this.world, nodes);
         return aura;
@@ -72,8 +73,8 @@ class ExperienceAwarderTest {
 
     @Test
     void aTowerThatReachedTheWalkEarnsItsBountyAndOneThatDidNotEarnsNothing() {
-        SniperTower near = this.place(new SniperTower(this.world, 1, 1));
-        SniperTower far = this.place(new SniperTower(this.world, 10, 10));
+        Tower near = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.world, 1, 1));
+        Tower far = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.world, 10, 10));
 
         this.awarder.walkEnded(walkNear(100, near));
 
@@ -83,8 +84,8 @@ class ExperienceAwarderTest {
 
     @Test
     void aBeaconEarnsWhatTheTowersItLightsEarnWithoutAnyBonusOfItsOwn() {
-        AuraTower aura = this.place(new AuraTower(this.world, 3, 3));
-        SniperTower near = this.place(new SniperTower(this.world, 3, 2));
+        Tower aura = this.place(TowerFixtures.tower(TowerFactory.Type.AURA, this.world, 3, 3));
+        Tower near = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.world, 3, 2));
 
         this.awarder.walkEnded(walkNear(100, near));
 
@@ -94,9 +95,9 @@ class ExperienceAwarderTest {
     @Test
     void kinshipPaysItsShareForEachOtherTowerTypeInTheLight() {
         this.auraWith(3, 3, "Kinship");
-        SniperTower sniper = this.place(new SniperTower(this.world, 3, 2));
-        this.place(new SplashTower(this.world, 3, 4));
-        this.place(new MortarTower(this.world, 2, 3));
+        Tower sniper = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.world, 3, 2));
+        this.place(TowerFixtures.tower(TowerFactory.Type.SPLASH, this.world, 3, 4));
+        this.place(TowerFixtures.tower(TowerFactory.Type.MORTAR, this.world, 2, 3));
 
         this.awarder.walkEnded(walkNear(100, sniper));
 
@@ -106,8 +107,8 @@ class ExperienceAwarderTest {
     @Test
     void mentorDoublesWhatTheLitTowerWithTheLeastXpEarns() {
         this.auraWith(3, 3, "Mentor");
-        SniperTower veteran = this.place(new SniperTower(this.world, 3, 2));
-        SplashTower novice = this.place(new SplashTower(this.world, 3, 4));
+        Tower veteran = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.world, 3, 2));
+        Tower novice = this.place(TowerFixtures.tower(TowerFactory.Type.SPLASH, this.world, 3, 4));
         veteran.earnXp(500);
 
         this.awarder.walkEnded(walkNear(100, veteran, novice));
@@ -119,8 +120,8 @@ class ExperienceAwarderTest {
     @Test
     void theFractionOfXpABonusCannotHoldCarriesToTheNextWalk() {
         this.auraWith(3, 3, "Kinship");
-        SniperTower sniper = this.place(new SniperTower(this.world, 3, 2));
-        this.place(new SplashTower(this.world, 3, 4));
+        Tower sniper = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.world, 3, 2));
+        this.place(TowerFixtures.tower(TowerFactory.Type.SPLASH, this.world, 3, 4));
         EnemyWalk walk = walkNear(5, sniper);
 
         for (int i = 0; i < 4; i++) {

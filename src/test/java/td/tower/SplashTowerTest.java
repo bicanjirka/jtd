@@ -43,7 +43,7 @@ class SplashTowerTest {
     private int now;
 
     private SplashTower tower(String... nodes) {
-        SplashTower tower = new SplashTower(this.context, 3, 3);
+        SplashTower tower = TowerFixtures.splash(this.context, 3, 3);
         if (nodes.length > 0) {
             UpgradePaths.buy(tower, this.context, nodes);
         }
@@ -97,7 +97,7 @@ class SplashTowerTest {
      */
     private static FakeEnemyMob struckBySpell(float damageTimes, String spell) {
         GameWorld world = WorldFixtures.newWorldOnBoard(S, 20, 20);
-        SplashTower tower = new SplashTower(world, 3, 3);
+        SplashTower tower = TowerFixtures.splash(world, 3, 3);
         UpgradePaths.buy(tower, world, spell);
         TowerFixtures.buffed(tower, world, TowerModifiers.damageTimes(damageTimes));
         FakeEnemyMob heavy = near(tower, 1, 0).withMaxHealthPoints(1_000_000);

@@ -60,7 +60,7 @@ class MortarTowerTest {
     private int tick = 1;
 
     private MortarTower towerAt(int cellX, int cellY) {
-        return new MortarTower(this.context, cellX, cellY);
+        return TowerFixtures.mortar(this.context, cellX, cellY);
     }
 
     private MortarTower towerWith(String... nodes) {
@@ -280,8 +280,8 @@ class MortarTowerTest {
 
     @Test
     void aMortarCanLoadEveryKindItDrawsAndANukeOnlyWhileItsHeaviesFuse() {
-        MortarTower plain = new MortarTower(this.context, 3, 3);
-        MortarTower fusing = new MortarTower(this.context, 6, 6);
+        MortarTower plain = TowerFixtures.mortar(this.context, 3, 3);
+        MortarTower fusing = TowerFixtures.mortar(this.context, 6, 6);
         UpgradePaths.buy(fusing, this.context, "Fusion");
 
         List<ShellKind> drawn = plain.shellChances().entrySet().stream().filter(chance -> chance.getValue() > 0f)
@@ -505,7 +505,7 @@ class MortarTowerTest {
     /** The ground the payload shell of a Mortar owning {@code nodes} leaves, one pulse after it lands. */
     private static Zone payloadGround(String... nodes) {
         GameWorld world = WorldFixtures.newWorldOnBoard(SCALE, 20, 20);
-        MortarTower tower = new MortarTower(world, 3, 3);
+        MortarTower tower = TowerFixtures.mortar(world, 3, 3);
         UpgradePaths.buy(tower, world, nodes);
         MortarTower.loadMagazine(tower, MagazineFixtures.frontedBy(ShellKind.CRYO));
         world.enemies().setEnemies(new EnemyMob[]{FakeEnemyMob.at(tower.getX() + OUT, tower.getY())});
@@ -520,7 +520,7 @@ class MortarTowerTest {
     @Test
     void aMagazineDrawnAfreshHoldsWhatItsBuildDrawsInPlaceOfTheOpener() {
         GameWorld rolledHigh = WorldFixtures.newWorldOnBoard(() -> 0.99, SCALE, 20, 20);
-        MortarTower tower = new MortarTower(rolledHigh, 3, 3);
+        MortarTower tower = TowerFixtures.mortar(rolledHigh, 3, 3);
         UpgradePaths.buy(tower, rolledHigh, "Napalm");
 
         MortarTower.drawMagazineAfresh(tower);
@@ -734,7 +734,7 @@ class MortarTowerTest {
     /** How far ahead of a walking enemy a Predictive Fire Mortar given {@code buff} lands a Normal shell. */
     private static double predictiveLead(StatModifiers<TowerStat> buff) {
         GameWorld world = WorldFixtures.newWorldOnBoard(SCALE, 20, 20);
-        MortarTower tower = new MortarTower(world, 3, 3);
+        MortarTower tower = TowerFixtures.mortar(world, 3, 3);
         UpgradePaths.buy(tower, world, "Predictive Fire");
         TowerFixtures.buffed(tower, world, buff);
         MortarTower.loadMagazine(tower, MagazineFixtures.frontedBy(ShellKind.NORMAL));

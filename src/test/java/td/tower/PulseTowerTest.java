@@ -30,7 +30,7 @@ class PulseTowerTest {
     private final GameWorld board = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 20, 20);
 
     private PulseTower pulseWith(String... nodes) {
-        PulseTower tower = new PulseTower(this.board, 5, 5);
+        PulseTower tower = TowerFixtures.pulse(this.board, 5, 5);
         UpgradePaths.buy(tower, this.board, nodes);
         return tower;
     }
@@ -112,7 +112,7 @@ class PulseTowerTest {
     void aQuickerTollPaceBuildsTheFirstStackSooner() {
         PulseTower plain = this.pulseWith();
         int pace = Math.round(plain.stats().value(TowerStat.TOLL_PACE));
-        PulseTower quick = TowerFixtures.buffed(new PulseTower(this.board, 12, 12), this.board,
+        PulseTower quick = TowerFixtures.buffed(TowerFixtures.pulse(this.board, 12, 12), this.board,
                 TowerModifiers.tollPace(-pace / 2));
         FakeEnemyMob enemy = FakeEnemyMob.at(quick.getX(), quick.getY());
         this.spawn(enemy);
@@ -125,7 +125,7 @@ class PulseTowerTest {
     @Test
     void twoFieldsOverAnEnemyBuildOneTollNotTwo() {
         PulseTower first = this.pulseWith();
-        PulseTower second = new PulseTower(this.board, 5, 5);
+        PulseTower second = TowerFixtures.pulse(this.board, 5, 5);
         FakeEnemyMob enemy = FakeEnemyMob.at(first.getX(), first.getY());
         this.spawn(enemy);
         int pace = Math.round(first.stats().value(TowerStat.TOLL_PACE));
@@ -165,7 +165,7 @@ class PulseTowerTest {
     @Test
     void theDragStopsAtTheFieldsCapAndBurdenLetsItGoDeeper() {
         PulseTower plain = TowerFixtures.buffed(this.pulseWith(), this.board, TowerModifiers.dragPerToll(1f));
-        PulseTower burden = TowerFixtures.buffed(new PulseTower(this.board, 12, 12), this.board,
+        PulseTower burden = TowerFixtures.buffed(TowerFixtures.pulse(this.board, 12, 12), this.board,
                 TowerModifiers.dragPerToll(1f));
         UpgradePaths.buy(burden, this.board, "Burden");
         FakeEnemyMob atPlain = FakeEnemyMob.at(plain.getX(), plain.getY());

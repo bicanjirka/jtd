@@ -2,7 +2,6 @@ package td.fixtures;
 
 import td.stat.StatModifiers;
 import td.term.TermText;
-import td.tower.AbstractTower;
 import td.tower.AuraTower;
 import td.tower.CinderTower;
 import td.tower.MortarTower;
@@ -64,7 +63,7 @@ public final class TowerFixtures {
      * {@code tower} with {@code buff} from a neighbour, as an aura would give it: a stat changed without
      * the node that changes it in the game.
      */
-    public static <T extends AbstractTower> T buffed(T tower, GameWorld world, StatModifiers<TowerStat> buff) {
+    public static <T extends Tower> T buffed(T tower, GameWorld world, StatModifiers<TowerStat> buff) {
         world.towers().add(FakeTower.offering(world, 0, 0, UpgradeTree.none()).giving(buff));
         tower.recalculateStats();
         return tower;

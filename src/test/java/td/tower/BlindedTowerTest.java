@@ -6,6 +6,7 @@ import td.damage.Damage;
 import td.enemy.EnemyMob;
 import td.enemy.HitResult;
 import td.fixtures.EnemyFixtures;
+import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.stat.DisruptionPenalty;
 import td.world.GameWorld;
@@ -21,7 +22,7 @@ class BlindedTowerTest {
 
     private HitResult hitWithRoll(double roll, boolean blinded) {
         GameWorld world = WorldFixtures.newWorldOnBoard(() -> roll, 32, 500, 500);
-        SniperTower tower = new SniperTower(world, 0, 0);
+        SniperTower tower = TowerFixtures.sniper(world, 0, 0);
         if (blinded) {
             world.zones().add(Zone.blinding(tower.centerX, tower.centerY, 64, Zone.UNTIL_WAVE_END,
                     DisruptionPenalty.blinding(MISS_CHANCE), ZoneOwner.nobody()));

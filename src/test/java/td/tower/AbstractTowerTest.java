@@ -57,7 +57,7 @@ class AbstractTowerTest {
 
     @Test
     void sellPriceIsSeventyFivePercentOfPriceRoundedHalfUp() {
-        SniperTower tower = new SniperTower(this.context, 0, 0);
+        Tower tower = TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0);
         WorldFixtures.passAWave(this.context);
 
         assertThat(tower.getSellPrice()).isEqualTo((int) Math.round(0.75 * SniperTower.PRICE));
@@ -66,7 +66,7 @@ class AbstractTowerTest {
     @Test
     void sellPriceRefundsSeventyFivePercentOfEveryUpgradeBoughtToo() {
         this.context.economy().startEconomy(1000, 5);
-        SniperTower tower = new SniperTower(this.context, 0, 0);
+        Tower tower = TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0);
         UpgradeNode first = tower.offeredUpgrades(this.context).get(0);
         UpgradeNode second = tower.offeredUpgrades(this.context).get(1);
 
@@ -81,7 +81,7 @@ class AbstractTowerTest {
     @Test
     void aTowerNoWaveHasRunWithSellsBackEverythingPaidForItAndItsUpgrades() {
         this.context.economy().startEconomy(1000, 5);
-        SniperTower tower = new SniperTower(this.context, 0, 0);
+        Tower tower = TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0);
         UpgradeNode first = tower.offeredUpgrades(this.context).get(0);
 
         tower.buyUpgrade(first);
@@ -93,7 +93,7 @@ class AbstractTowerTest {
     @Test
     void aNodeBoughtSinceTheLastWaveSellsBackInFullBesideTheShareOfWhatWasUsed() {
         this.context.economy().startEconomy(1000, 5);
-        SniperTower tower = new SniperTower(this.context, 0, 0);
+        Tower tower = TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0);
         WorldFixtures.passAWave(this.context);
         UpgradeNode fresh = tower.offeredUpgrades(this.context).get(0);
 
@@ -107,7 +107,7 @@ class AbstractTowerTest {
     @Test
     void downgradingANodeBoughtSinceTheLastWaveGivesBackAllItCost() {
         this.context.economy().startEconomy(1000, 5);
-        SniperTower tower = new SniperTower(this.context, 0, 0);
+        Tower tower = TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0);
         WorldFixtures.passAWave(this.context);
         UpgradeNode fresh = tower.offeredUpgrades(this.context).get(0);
         tower.buyUpgrade(fresh);
@@ -124,7 +124,7 @@ class AbstractTowerTest {
         this.context.towers().add(FakeTower.offering(this.context, 0, 0, UpgradeTree.none())
                 .giving(TowerModifiers.damagePercent(0.2f)));
 
-        SniperTower tower = new SniperTower(this.context, 0, 0);
+        SniperTower tower = TowerFixtures.sniper(this.context, 0, 0);
         this.context.towers().add(tower);
 
         assertThat(tower.damageCurrent()).isEqualTo((int) (tower.damageBase * 1.2f));
@@ -133,8 +133,8 @@ class AbstractTowerTest {
     @Test
     void aFlatRangeNodeIsAmplifiedByAReceivedRangeShare() {
         GameWorld elsewhere = WorldFixtures.newWorld();
-        SeekerTower buffed = new SeekerTower(this.context, 0, 0);
-        SeekerTower alone = new SeekerTower(elsewhere, 0, 0);
+        SeekerTower buffed = TowerFixtures.seeker(this.context, 0, 0);
+        SeekerTower alone = TowerFixtures.seeker(elsewhere, 0, 0);
         this.context.towers().add(buffed);
         elsewhere.towers().add(alone);
         TowerFixtures.buffed(buffed, this.context, TowerModifiers.rangePercent(0.2f));
@@ -147,7 +147,7 @@ class AbstractTowerTest {
 
     @Test
     void twoEmittersSharesAddUp() {
-        SniperTower tower = new SniperTower(this.context, 0, 0);
+        SniperTower tower = TowerFixtures.sniper(this.context, 0, 0);
         this.context.towers().add(tower);
 
         TowerFixtures.buffed(tower, this.context, TowerModifiers.damagePercent(0.1f));
@@ -159,7 +159,7 @@ class AbstractTowerTest {
     @Test
     void sellingAnEmitterRevertsWhatItWasGiving() {
         this.context.economy().startEconomy(100, 5);
-        SniperTower tower = new SniperTower(this.context, 0, 0);
+        SniperTower tower = TowerFixtures.sniper(this.context, 0, 0);
         this.context.towers().add(tower);
         FakeTower emitter = FakeTower.offering(this.context, 0, 0, UpgradeTree.none())
                 .giving(TowerModifiers.damagePercent(0.2f));
@@ -225,7 +225,7 @@ class AbstractTowerTest {
 
     @Test
     void dealDamageCountsAKillWhenTheHitIsLethal() {
-        SniperTower tower = new SniperTower(this.context, 0, 0);
+        SniperTower tower = TowerFixtures.sniper(this.context, 0, 0);
         EnemyMob enemy = EnemyFixtures.plainMob(this.context, 10, 3);
         int healthBefore = enemy.getHealth();
 
@@ -240,7 +240,7 @@ class AbstractTowerTest {
 
     @Test
     void dealDamageIntoAnAlreadyDeadEnemyIsNotCountedAgain() {
-        SniperTower tower = new SniperTower(this.context, 0, 0);
+        SniperTower tower = TowerFixtures.sniper(this.context, 0, 0);
         EnemyMob enemy = EnemyFixtures.plainMob(this.context, 10, 3);
         int healthBefore = enemy.getHealth();
         tower.dealDamage(enemy, Damage.physical(4000));
@@ -254,7 +254,7 @@ class AbstractTowerTest {
 
     @Test
     void aKilledEnemyIsLeftAtZeroHealthRatherThanNegative() {
-        SniperTower tower = new SniperTower(this.context, 0, 0);
+        SniperTower tower = TowerFixtures.sniper(this.context, 0, 0);
         EnemyMob enemy = EnemyFixtures.plainMob(this.context, 10, 3);
 
         tower.dealDamage(enemy, Damage.physical(4000));
@@ -473,7 +473,7 @@ class AbstractTowerTest {
 
     @Test
     void dealDamageIsANoOpOnceTheTowerHasBeenCleanedUp() {
-        SniperTower tower = new SniperTower(this.context, 0, 0);
+        SniperTower tower = TowerFixtures.sniper(this.context, 0, 0);
         EnemyMob enemy = EnemyFixtures.plainMob(this.context, 10, 3);
 
         tower.doCleanup();
@@ -765,7 +765,7 @@ class AbstractTowerTest {
 
     @Test
     void inspectReportsEachStatAsAuthoredAndAsItIsNow() {
-        SniperTower tower = new SniperTower(this.context, 0, 0);
+        SniperTower tower = TowerFixtures.sniper(this.context, 0, 0);
         this.context.towers().add(tower);
 
         TowerFixtures.buffed(tower, this.context, TowerModifiers.rangePercent(0.2f));
@@ -828,7 +828,7 @@ class AbstractTowerTest {
 
     @Test
     void aPassiveTowerReportsNoDamageNoCadenceAndNoCritChance() {
-        AuraTower aura = new AuraTower(this.context, 0, 0);
+        Tower aura = TowerFixtures.tower(TowerFactory.Type.AURA, this.context, 0, 0);
 
         assertThat(aura.inspect().stats()).extracting(TowerStatLine::stat)
                 .doesNotContain(TowerStatRow.PHYSICAL_DAMAGE, TowerStatRow.MAGIC_DAMAGE, TowerStatRow.FIRE_RATE,
@@ -874,8 +874,8 @@ class AbstractTowerTest {
 
     @Test
     void everyHitATowerDealsCarriesItsOwnOriginAndNoOtherTowersOne() {
-        SniperTower first = new SniperTower(this.context, 1, 1);
-        SniperTower second = new SniperTower(this.context, 2, 2);
+        SniperTower first = TowerFixtures.sniper(this.context, 1, 1);
+        SniperTower second = TowerFixtures.sniper(this.context, 2, 2);
         FakeEnemyMob target = FakeEnemyMob.at(0, 0);
 
         first.dealDamage(target, Damage.physical(1));
@@ -889,7 +889,7 @@ class AbstractTowerTest {
 
     @Test
     void damageAbsorbedByAShieldCountsTowardDamageDealtButNotAKill() {
-        SniperTower tower = new SniperTower(this.context, 0, 0);
+        SniperTower tower = TowerFixtures.sniper(this.context, 0, 0);
         EnemyMob enemy = EnemyFixtures.plainMob(this.context, 50, 3);
         enemy.applyEffect(Effect.shield(5000f, 100, DamageSink.none()));
 

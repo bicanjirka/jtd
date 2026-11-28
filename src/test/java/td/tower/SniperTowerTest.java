@@ -32,7 +32,7 @@ class SniperTowerTest {
     private int clock;
 
     private SniperTower sniperWith(String... nodes) {
-        SniperTower tower = new SniperTower(this.world, 3, 3);
+        SniperTower tower = TowerFixtures.sniper(this.world, 3, 3);
         UpgradePaths.buy(tower, this.world, nodes);
         return tower;
     }
@@ -69,7 +69,7 @@ class SniperTowerTest {
     @Test
     void theLastShotRecordsWhetherItWasACriticalHit() {
         GameWorld alwaysCrits = WorldFixtures.newWorldOnBoard(() -> 0.0, BoardFixtures.SCALE, 20, 20);
-        SniperTower tower = new SniperTower(alwaysCrits, 3, 3);
+        SniperTower tower = TowerFixtures.sniper(alwaysCrits, 3, 3);
         FakeEnemyMob target = FakeEnemyMob.at(100, 100);
         target.landEveryHitCritical();
         alwaysCrits.enemies().setEnemies(new EnemyMob[]{target});
@@ -82,7 +82,7 @@ class SniperTowerTest {
 
     @Test
     void aShotLandsOnlyWhenItsBulletArrives() {
-        SniperTower tower = new SniperTower(this.world, 3, 3);
+        SniperTower tower = TowerFixtures.sniper(this.world, 3, 3);
         FakeEnemyMob target = this.onlyTarget();
 
         tower.doTick(1);
@@ -101,7 +101,7 @@ class SniperTowerTest {
 
     @Test
     void aBulletLandsWithTheStatsItWasFiredWithThoughTheChargeItSpentIsGone() {
-        SniperTower tower = new SniperTower(this.world, 3, 3);
+        SniperTower tower = TowerFixtures.sniper(this.world, 3, 3);
         FakeEnemyMob target = this.onlyTarget();
         float times = 3f;
         tower.grantStatus(TowerStatus.nextShots(TowerTerm.HASTE, 1, TowerModifiers.damageTimes(times)));
@@ -115,7 +115,7 @@ class SniperTowerTest {
 
     @Test
     void aBulletWhoseTargetDiesOnTheWayIsLost() {
-        SniperTower tower = new SniperTower(this.world, 3, 3);
+        SniperTower tower = TowerFixtures.sniper(this.world, 3, 3);
         FakeEnemyMob target = this.onlyTarget();
 
         tower.doTick(1);
@@ -154,7 +154,7 @@ class SniperTowerTest {
 
     @Test
     void steadyAimBuildsAsManyStacksAsItsAimStacksAllow() {
-        SniperTower tower = TowerFixtures.buffed(new SniperTower(this.world, 3, 3), this.world,
+        SniperTower tower = TowerFixtures.buffed(TowerFixtures.sniper(this.world, 3, 3), this.world,
                 TowerModifiers.aimStacks(2).plus(TowerModifiers.aimStacksPerShot(1)));
         FakeEnemyMob target = this.onlyTarget();
 
@@ -196,7 +196,7 @@ class SniperTowerTest {
 
     @Test
     void aShotGivenTheMagicCapabilityLandsAsMagicAndTheNextAsItWas() {
-        SniperTower tower = new SniperTower(this.world, 3, 3);
+        SniperTower tower = TowerFixtures.sniper(this.world, 3, 3);
         FakeEnemyMob target = this.onlyTarget();
         tower.grantStatus(TowerStatus.nextShots(TowerTerm.SILVER_ROUND, 1, StatModifiers.none())
                 .withCapability(TowerCapability.MAGIC_DAMAGE));
@@ -208,7 +208,7 @@ class SniperTowerTest {
 
     @Test
     void anEnemyUnderPriorityIsShotBeforeOneFurtherAlongThePath() {
-        SniperTower tower = new SniperTower(this.world, 3, 3);
+        SniperTower tower = TowerFixtures.sniper(this.world, 3, 3);
         FakeEnemyMob furthest = FakeEnemyMob.at(100, 100).withProgression(900);
         FakeEnemyMob prioritised = FakeEnemyMob.at(100, 110).withProgression(10);
         prioritised.applyEffect(Effect.priority(100, DamageSink.none()));
@@ -259,7 +259,7 @@ class SniperTowerTest {
     @Test
     void aRicochetPicksItsEnemyBesideTheTargetAtRandomNotTheNearest() {
         GameWorld lastPick = WorldFixtures.newWorldOnBoard(() -> 0.99, BoardFixtures.SCALE, 20, 20);
-        SniperTower tower = new SniperTower(lastPick, 3, 3);
+        SniperTower tower = TowerFixtures.sniper(lastPick, 3, 3);
         UpgradePaths.buy(tower, lastPick, "Ricochet");
         float edge = tower.getRangeReal() * 0.85f;
         FakeEnemyMob aimed = FakeEnemyMob.at(tower.getX() + edge, tower.getY()).withProgression(900);

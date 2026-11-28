@@ -28,7 +28,7 @@ class CinderTowerTest {
 
     /** A tower whose centre is at (112, 112), its nozzle facing +X. */
     private CinderTower tower(String... nodes) {
-        CinderTower tower = new CinderTower(this.context, 3, 3);
+        CinderTower tower = TowerFixtures.cinder(this.context, 3, 3);
         UpgradePaths.buy(tower, this.context, nodes);
         return tower;
     }

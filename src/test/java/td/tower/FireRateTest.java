@@ -31,7 +31,7 @@ class FireRateTest {
 
     private static int pulseHits(float bonus) {
         GameWorld world = board();
-        PulseTower tower = new PulseTower(world, 3, 3);
+        PulseTower tower = TowerFixtures.pulse(world, 3, 3);
         tower.grantStatus(TowerStatus.timed(TowerTerm.HASTE, TowerModifiers.attackSpeed(bonus), Integer.MAX_VALUE / 2));
         FakeEnemyMob target = FakeEnemyMob.at(tower.getX(), tower.getY());
         world.enemies().setEnemies(new EnemyMob[]{target});
@@ -54,7 +54,7 @@ class FireRateTest {
     @Test
     void aBuffedPulseHitsTwiceInATickOnceTheRememberedFractionsAddUp() {
         GameWorld world = board();
-        PulseTower tower = new PulseTower(world, 3, 3);
+        PulseTower tower = TowerFixtures.pulse(world, 3, 3);
         tower.grantStatus(TowerStatus.timed(TowerTerm.HASTE, TowerModifiers.attackSpeed(1f), Integer.MAX_VALUE / 2));
         FakeEnemyMob target = FakeEnemyMob.at(tower.getX(), tower.getY());
         world.enemies().setEnemies(new EnemyMob[]{target});
@@ -73,7 +73,7 @@ class FireRateTest {
     @Test
     void aPulseBuffShowsItsExactRateOnTheInfoRow() {
         GameWorld world = board();
-        PulseTower tower = new PulseTower(world, 3, 3);
+        PulseTower tower = TowerFixtures.pulse(world, 3, 3);
         tower.grantStatus(TowerStatus.timed(TowerTerm.HASTE, TowerModifiers.attackSpeed(0.1f), Integer.MAX_VALUE / 2));
 
         TowerStatLine row = tower.inspect().stats().stream().filter(line -> line.stat() == TowerStatRow.PHYSICAL_FIELD_DAMAGE
@@ -88,7 +88,7 @@ class FireRateTest {
     private static Run sniperShots(float bonus) {
         GameWorld world = board();
         // without Steady Aim, whose stacks speed each shot beyond the rate
-        SniperTower tower = TowerFixtures.buffed(new SniperTower(world, 3, 3), world, TowerModifiers.aimStacks(-100));
+        SniperTower tower = TowerFixtures.buffed(TowerFixtures.sniper(world, 3, 3), world, TowerModifiers.aimStacks(-100));
         tower.grantStatus(TowerStatus.timed(TowerTerm.HASTE, TowerModifiers.attackSpeed(bonus), Integer.MAX_VALUE / 2));
         FakeEnemyMob target = FakeEnemyMob.at(tower.getX() + 10, tower.getY());
         world.enemies().setEnemies(new EnemyMob[]{target});
@@ -109,7 +109,7 @@ class FireRateTest {
 
     private static Run splashShots(float bonus) {
         GameWorld world = board();
-        SplashTower tower = new SplashTower(world, 3, 3);
+        SplashTower tower = TowerFixtures.splash(world, 3, 3);
         tower.grantStatus(TowerStatus.timed(TowerTerm.HASTE, TowerModifiers.attackSpeed(bonus), Integer.MAX_VALUE / 2));
         FakeEnemyMob target = FakeEnemyMob.at(tower.getX() + 10, tower.getY());
         world.enemies().setEnemies(new EnemyMob[]{target});
