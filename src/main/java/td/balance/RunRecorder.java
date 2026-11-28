@@ -2,7 +2,6 @@ package td.balance;
 
 import td.GameEngine;
 import td.effect.EffectKind;
-import td.enemy.AbilityCast;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyInspection;
 import td.enemy.EnemyMob;
@@ -20,7 +19,6 @@ import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -195,12 +193,13 @@ final class RunRecorder {
         held.stream().filter(kind -> !before.contains(kind))
                 .forEach(kind -> this.effectStarts.merge(kind, 1, Integer::sum));
         this.effectsHeld.put(mob, Set.copyOf(held));
-        Optional<AbilityCast> cast = mob.accept(DefinedEnemyMob::lastAbilityCast);
-        if (cast.isPresent() && cast.get().tick() != this.lastCastTick.getOrDefault(mob, -1)) {
-            this.lastCastTick.put(mob, cast.get().tick());
-            this.casts.merge(PlayRecord.Watch.castKey(LevelKinds.kindKey(foe.kind(), foe.rank()), cast.get().kind()), 1,
-                    Integer::sum);
-        }
+        mob.accept(DefinedEnemyMob::lastAbilityCast)
+                .filter(cast -> cast.tick() != this.lastCastTick.getOrDefault(mob, -1))
+                .ifPresent(cast -> {
+                    this.lastCastTick.put(mob, cast.tick());
+                    this.casts.merge(PlayRecord.Watch.castKey(LevelKinds.kindKey(foe.kind(), foe.rank()), cast.kind()),
+                            1, Integer::sum);
+                });
     }
 
     private static PlayRecord.Foe foeOf(EnemyMob mob) {

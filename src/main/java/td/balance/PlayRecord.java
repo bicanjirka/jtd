@@ -169,7 +169,8 @@ public record PlayRecord(Play play, Result result, List<Round> rounds, Log log) 
         /** The {@code count} enemy kinds it was credited most on, most first, each with its share of the damage. */
         public String topKinds(int count) {
             return this.damageByKind.entrySet().stream()
-                    .sorted(Map.Entry.<String, Long>comparingByValue().reversed()).limit(count)
+                    .sorted(Map.Entry.<String, Long>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey()))
+                    .limit(count)
                     .map(entry -> String.format(Locale.ROOT, "%s %.0f%%", entry.getKey(), 100.0 * entry.getValue() / Math.max(1, this.hits.credited())))
                     .collect(Collectors.joining(", "));
         }

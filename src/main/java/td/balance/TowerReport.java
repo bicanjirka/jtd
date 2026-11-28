@@ -131,10 +131,11 @@ public final class TowerReport {
                 what the judged towers sell bare. Every table ends in a verdict; the first table gathers the ones that
                 break a rule. Click a column to sort.""", sheet.rate()), page);
         System.out.printf(Locale.ROOT, "Going rate: %.3f Walkers of a mixed wave a credit%n%n", sheet.rate());
-        if (only.isPresent()) {
-            page.forEach(table -> print(table.onlyOf(only.get())));
-            return;
-        }
+        only.ifPresentOrElse(tower -> page.forEach(table -> print(table.onlyOf(tower))), () -> printWhole(tables, findings));
+    }
+
+    /** Prints the tables a retune reads first, the findings and a tally of every table's verdicts. */
+    private static void printWhole(List<ReportPage.Table> tables, ReportPage.Table findings) {
         print(tables.get(0));
         print(tables.get(1));
         print(findings);
@@ -947,7 +948,7 @@ public final class TowerReport {
     }
 
     private static String number(OptionalDouble value) {
-        return value.isPresent() ? ReportPage.number(value.getAsDouble()) : NONE;
+        return value.stream().mapToObj(ReportPage::number).findFirst().orElse(NONE);
     }
 
     private static String times(double ratio) {

@@ -82,8 +82,8 @@ public final class PlayCheck {
                 .findFirst().orElseThrow(() -> new IllegalArgumentException("No level named like " + levelName));
         BoardSurvey survey = BoardSurvey.of(level);
         List<Contestant> contestants = contestants(ahead).stream()
-                .filter(one -> only.isEmpty() || Arrays.stream(only.get().toLowerCase(Locale.ROOT).split(","))
-                        .anyMatch(part -> one.name().toLowerCase(Locale.ROOT).contains(part)))
+                .filter(one -> only.map(names -> Arrays.stream(names.toLowerCase(Locale.ROOT).split(","))
+                        .anyMatch(part -> one.name().toLowerCase(Locale.ROOT).contains(part))).orElse(true))
                 .toList();
         Map<String, String> rooms = rooms(level.name());
 
@@ -217,11 +217,14 @@ public final class PlayCheck {
             if (round == count) {
                 return Optional.of(List.of(way));
             }
-            Optional<List<LevelPlay.Segment>> rest = clean(survey, contestant, seed, round + 1, way.after(), budget);
-            if (rest.isPresent()) {
-                List<LevelPlay.Segment> chain = new ArrayList<>(List.of(way));
-                chain.addAll(rest.get());
-                return Optional.of(chain);
+            Optional<List<LevelPlay.Segment>> chain = clean(survey, contestant, seed, round + 1, way.after(), budget)
+                    .map(rest -> {
+                        List<LevelPlay.Segment> whole = new ArrayList<>(List.of(way));
+                        whole.addAll(rest);
+                        return whole;
+                    });
+            if (chain.isPresent()) {
+                return chain;
             }
         }
         return Optional.empty();

@@ -16,7 +16,6 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
@@ -316,14 +315,22 @@ final class SearchingPlayer implements Player {
             if (!this.limits.types().contains(type)) {
                 continue;
             }
-            Optional<Point> cell = bestCells(turn, type).stream().findFirst();
-            for (UpgradeNode node : TREES.computeIfAbsent(type, TowerBench::treeOf).nodes()) {
-                int price = turn.priceOf(type) + node.price();
-                if (cell.isPresent() && node.tier() == 0 && price <= credits
-                        && TREES.get(type).pathTo(node).size() == 1) {
-                    options.add(new Option(List.of(new PlayerAction.Build(type, cell.get()),
-                            new PlayerAction.Upgrade(cell.get(), node.id())), price));
-                }
+            UpgradeTree tree = TREES.computeIfAbsent(type, TowerBench::treeOf);
+            bestCells(turn, type).stream().findFirst()
+                    .ifPresent(cell -> options.addAll(builtWithANode(turn, type, tree, cell, credits)));
+        }
+        return options;
+    }
+
+    /** Every way to build {@code type} on {@code cell} with one first-tier node bought at once, within {@code credits}. */
+    private static List<Option> builtWithANode(Turn turn, TowerFactory.Type type, UpgradeTree tree, Point cell,
+                                               int credits) {
+        List<Option> options = new ArrayList<>();
+        for (UpgradeNode node : tree.nodes()) {
+            int price = turn.priceOf(type) + node.price();
+            if (node.tier() == 0 && price <= credits && tree.pathTo(node).size() == 1) {
+                options.add(new Option(List.of(new PlayerAction.Build(type, cell),
+                        new PlayerAction.Upgrade(cell, node.id())), price));
             }
         }
         return options;
