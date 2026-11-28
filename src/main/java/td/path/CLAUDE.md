@@ -13,7 +13,7 @@ Pixel geometry of a path: nothing here knows a wave, an enemy or the world.
   not the authored cells. It takes scale/width/height, not the cell array. Multi-path levels
   use the union.
 - Smoothing: `PathSmoothing.none()` is the identity, never `null`. `cornerPull` is a fraction of
-  the shorter leg, capped at 0.5; degenerate corners stay unrounded. A new strategy extends
-  `AbstractCornerSmoothing` and supplies only one corner's curve.
+  the shorter leg, capped at 0.5; degenerate corners stay unrounded. A new rounding is a
+  `CornerCurve` handed to `CornerSmoothing`: it supplies only one corner's curve.
 - `PathColor` is level content (RGB, no AWT), not a `Palette` role.
 - `FinishLine` is the one answer to "about to leak"; never compare a path share to a number elsewhere.

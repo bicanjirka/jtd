@@ -5,7 +5,7 @@ import td.effect.EffectKind;
 import td.enemy.Rank;
 import td.level.LevelDefinition;
 import td.path.Point;
-import td.path.smoothing.ArcCornerSmoothing;
+import td.path.smoothing.CornerSmoothing;
 import td.save.GameSave;
 import td.wave.PathDefinition;
 import td.wave.WaveDefinition;
@@ -20,7 +20,7 @@ class LevelPlayTest {
 
     private static final long SEED = 5L;
 
-    private static final ArcCornerSmoothing SMOOTHING = new ArcCornerSmoothing(0.4, 10);
+    private static final CornerSmoothing SMOOTHING = CornerSmoothing.arc(0.4, 10);
 
     /** Two crossing lanes of built-in enemies, Veteran Ghosts among them, on a board where the naive player builds. */
     private static BoardSurvey twoLanes() {

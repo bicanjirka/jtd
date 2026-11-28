@@ -32,7 +32,7 @@ import td.enemy.SwingCurve;
 import td.enemy.SwingMovement;
 import td.path.PathColor;
 import td.path.Point;
-import td.path.smoothing.QuadraticBezierSmoothing;
+import td.path.smoothing.CornerSmoothing;
 import td.wave.PathDefinition;
 import td.wave.WaveDefinition;
 
@@ -158,7 +158,7 @@ final class LastHourLevel {
                 new ApplyEffectAction(ShieldTemplate.untilBroken(points), new SelfTarget())));
     }
 
-    private static final QuadraticBezierSmoothing SMOOTHING = new QuadraticBezierSmoothing(0.28, 12);
+    private static final CornerSmoothing SMOOTHING = CornerSmoothing.quadraticBezier(0.28, 12);
 
     /** Into the glass from the top left, down through the waist and out at the bottom. */
     private static final PathColor GLASS_COLOR = PathColor.of(140, 215, 225);

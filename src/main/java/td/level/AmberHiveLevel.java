@@ -30,7 +30,7 @@ import td.enemy.SpawnEnemiesAction;
 import td.enemy.StrideMovement;
 import td.path.PathColor;
 import td.path.Point;
-import td.path.smoothing.ArcCornerSmoothing;
+import td.path.smoothing.CornerSmoothing;
 import td.wave.PathDefinition;
 import td.wave.WaveDefinition;
 
@@ -137,7 +137,7 @@ final class AmberHiveLevel {
                     .withAdditionalAbilities(List.of(IdentifiedAbility.named("pupate", new Ability(AbilityTerm.PUPATE,
                             OnceTrigger.within(120, 280), new SpawnEnemiesAction("cocoon", 1, true))))));
 
-    private static final ArcCornerSmoothing SMOOTHING = new ArcCornerSmoothing(0.22, 8);
+    private static final CornerSmoothing SMOOTHING = CornerSmoothing.arc(0.22, 8);
 
     private static final PathColor HONEY_COLOR = PathColor.of(240, 175, 40);
     private static final PathDefinition COIL_PATH = PathDefinition.smoothed(

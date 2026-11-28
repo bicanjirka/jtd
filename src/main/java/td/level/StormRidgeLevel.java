@@ -22,7 +22,7 @@ import td.enemy.ShoveAlliesAction;
 import td.enemy.SpawnEnemiesAction;
 import td.path.PathColor;
 import td.path.Point;
-import td.path.smoothing.ArcCornerSmoothing;
+import td.path.smoothing.CornerSmoothing;
 import td.wave.PathDefinition;
 import td.wave.WaveDefinition;
 
@@ -90,7 +90,7 @@ final class StormRidgeLevel {
             .thenAt(Rank.BOSS, e -> e.withAdditionalAbilities(List.of(gust(2.0f, 2.0f))))
             .build();
 
-    private static final ArcCornerSmoothing SMOOTHING = new ArcCornerSmoothing(0.4, 10);
+    private static final CornerSmoothing SMOOTHING = CornerSmoothing.arc(0.4, 10);
 
     /** The long road, back and forth across the ridge: where the heavy half of the storm walks. */
     private static final PathColor THUNDER_COLOR = PathColor.of(95, 115, 235);

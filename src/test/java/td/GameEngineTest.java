@@ -50,8 +50,8 @@ import td.path.PathBuilder;
 import td.path.PathCoverage;
 import td.path.Point;
 import td.path.Vec2;
+import td.path.smoothing.CornerSmoothing;
 import td.path.smoothing.PathSmoothing;
-import td.path.smoothing.QuadraticBezierSmoothing;
 import td.projectile.CannonballProjectile;
 import td.save.GameSave;
 import td.save.GameSaveText;
@@ -1153,7 +1153,7 @@ class GameEngineTest {
     void aCurvedPathBlocksBuildingOnACellOnlyItsCurveCoversAndLeavesFarCellsBuildable() {
         List<Point> corners = List.of(new Point(0, 1), new Point(6, 1), new Point(6, 7), new Point(12, 7));
         LevelDefinition level = LevelDefinition.singlePath("Curved", "", 14, 10, corners, List.of(), 100_000, 5,
-                new QuadraticBezierSmoothing(0.45, 12));
+                CornerSmoothing.quadraticBezier(0.45, 12));
         Point curveOnly = aCellOnlyTheSmoothedCurveCovers(level);
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(level);

@@ -10,32 +10,32 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
 /** Uses one concrete subclass; none of these behaviours depend on the curve. */
-class AbstractCornerSmoothingTest {
+class CornerSmoothingTest {
 
     @Test
     void constructorRejectsACornerPullOutsideZeroToOneHalf() {
-        assertThatThrownBy(() -> new QuadraticBezierSmoothing(0, 4)).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new QuadraticBezierSmoothing(-0.1, 4)).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new QuadraticBezierSmoothing(0.51, 4)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> CornerSmoothing.quadraticBezier(0, 4)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> CornerSmoothing.quadraticBezier(-0.1, 4)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> CornerSmoothing.quadraticBezier(0.51, 4)).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
     void constructorRejectsFewerThanOneSamplePerCorner() {
-        assertThatThrownBy(() -> new QuadraticBezierSmoothing(0.3, 0)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> CornerSmoothing.quadraticBezier(0.3, 0)).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
     void aPathWithFewerThanThreePointsIsUnchanged() {
         List<Vec2> straight = List.of(new Vec2(0, 0), new Vec2(10, 0));
 
-        assertThat(new QuadraticBezierSmoothing(0.3, 4).smooth(straight)).isEqualTo(straight);
+        assertThat(CornerSmoothing.quadraticBezier(0.3, 4).smooth(straight)).isEqualTo(straight);
     }
 
     @Test
     void aStraightRunOfCollinearPointsPassesThroughUnchanged() {
         List<Vec2> straight = List.of(new Vec2(0, 0), new Vec2(10, 0), new Vec2(20, 0), new Vec2(30, 0));
 
-        assertThat(new QuadraticBezierSmoothing(0.3, 4).smooth(straight)).isEqualTo(straight);
+        assertThat(CornerSmoothing.quadraticBezier(0.3, 4).smooth(straight)).isEqualTo(straight);
     }
 
     @Test
@@ -44,7 +44,7 @@ class AbstractCornerSmoothingTest {
         // near-180-degree cutoff this template refuses to round
         List<Vec2> path = List.of(new Vec2(10, 0), new Vec2(0, 0), new Vec2(10, 0.1));
 
-        List<Vec2> smoothed = new QuadraticBezierSmoothing(0.4, 4).smooth(path);
+        List<Vec2> smoothed = CornerSmoothing.quadraticBezier(0.4, 4).smooth(path);
 
         assertThat(smoothed).contains(new Vec2(0, 0));
     }
@@ -55,7 +55,7 @@ class AbstractCornerSmoothingTest {
         // bounds the pullback on BOTH sides of the corner
         List<Vec2> path = List.of(new Vec2(0, 0), new Vec2(10, 0), new Vec2(10, 4));
 
-        List<Vec2> smoothed = new QuadraticBezierSmoothing(0.5, 4).smooth(path);
+        List<Vec2> smoothed = CornerSmoothing.quadraticBezier(0.5, 4).smooth(path);
 
         Vec2 pulledBackBefore = smoothed.get(1);
         Vec2 pulledBackAfter = smoothed.get(smoothed.size() - 2);
@@ -72,7 +72,7 @@ class AbstractCornerSmoothingTest {
         // [4]=pulledBackBefore2 [5]=bezier sample [6]=pulledBackAfter2 [7]=(0,4)
         List<Vec2> path = List.of(new Vec2(0, 0), new Vec2(10, 0), new Vec2(10, 4), new Vec2(0, 4));
 
-        List<Vec2> smoothed = new QuadraticBezierSmoothing(0.5, 1).smooth(path);
+        List<Vec2> smoothed = CornerSmoothing.quadraticBezier(0.5, 1).smooth(path);
 
         assertThat(smoothed).hasSize(8);
         double firstCornerPullbackAfterY = smoothed.get(3).y();

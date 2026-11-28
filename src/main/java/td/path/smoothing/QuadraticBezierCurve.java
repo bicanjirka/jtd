@@ -6,18 +6,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Rounds each corner with a quadratic Bezier using the corner as control point:
+ * A quadratic Bezier using the corner as control point:
  * {@code B(t) = (1-t)^2 * before + 2(1-t)t * corner + t^2 * after}. Cheaper than an arc, not
  * exactly tangent.
  */
-public final class QuadraticBezierSmoothing extends AbstractCornerSmoothing {
+final class QuadraticBezierCurve {
 
-    public QuadraticBezierSmoothing(double cornerPull, int samplesPerCorner) {
-        super(cornerPull, samplesPerCorner);
+    private QuadraticBezierCurve() {
     }
 
-    @Override
-    protected List<Vec2> sampleCorner(Vec2 pulledBackBefore, Vec2 corner, Vec2 pulledBackAfter, int samples) {
+    /** See {@link CornerCurve#sample}. */
+    static List<Vec2> sample(Vec2 pulledBackBefore, Vec2 corner, Vec2 pulledBackAfter, int samples) {
         List<Vec2> points = new ArrayList<>(samples);
         for (int i = 1; i <= samples; i++) {
             double t = (double) i / (samples + 1);

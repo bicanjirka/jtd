@@ -3,7 +3,7 @@ package td.balance;
 import org.junit.jupiter.api.Test;
 import td.level.LevelDefinition;
 import td.path.Point;
-import td.path.smoothing.ArcCornerSmoothing;
+import td.path.smoothing.CornerSmoothing;
 import td.tower.TowerFactory;
 import td.wave.PathDefinition;
 import td.wave.WaveDefinition;
@@ -72,7 +72,7 @@ class SearchingPlayerTest {
     void itBuildsUntilTheRoundIsHeldAndNeverWhatItMayNot() {
         BoardSurvey survey = BoardSurvey.of(LevelDefinition.of("One Round", 16, 11, List.of(
                         PathDefinition.smoothed(List.of(new Point(-1, 5), new Point(16, 5)),
-                                List.of(new WaveDefinition("walker")), new ArcCornerSmoothing(0.4, 10))))
+                                List.of(new WaveDefinition("walker")), CornerSmoothing.arc(0.4, 10))))
                 .withStartingCredits(200)
                 .withStartingLives(3));
         SearchingPlayer.Limits limits = new SearchingPlayer.Limits(EnumSet.of(TowerFactory.Type.SNIPER), false, 0);

@@ -5,11 +5,10 @@ import td.path.Vec2;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Rounds each corner with a circular arc tangent to both legs at the pullback points. */
-public final class ArcCornerSmoothing extends AbstractCornerSmoothing {
+/** A circular arc tangent to both legs at the pullback points. */
+final class ArcCurve {
 
-    public ArcCornerSmoothing(double cornerPull, int samplesPerCorner) {
-        super(cornerPull, samplesPerCorner);
+    private ArcCurve() {
     }
 
     /** The intersection of the perpendiculars to each leg at its pullback point. */
@@ -47,8 +46,8 @@ public final class ArcCornerSmoothing extends AbstractCornerSmoothing {
         return normalized;
     }
 
-    @Override
-    protected List<Vec2> sampleCorner(Vec2 pulledBackBefore, Vec2 corner, Vec2 pulledBackAfter, int samples) {
+    /** See {@link CornerCurve#sample}. */
+    static List<Vec2> sample(Vec2 pulledBackBefore, Vec2 corner, Vec2 pulledBackAfter, int samples) {
         Vec2 center = arcCenter(pulledBackBefore, corner, pulledBackAfter);
         double radius = Math.hypot(pulledBackBefore.x() - center.x(), pulledBackBefore.y() - center.y());
         double startAngle = Math.atan2(pulledBackBefore.y() - center.y(), pulledBackBefore.x() - center.x());

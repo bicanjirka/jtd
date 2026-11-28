@@ -5,7 +5,7 @@ import td.board.BoardLight;
 import td.board.GroundMotif;
 import td.path.PathColor;
 import td.path.Point;
-import td.path.smoothing.ArcCornerSmoothing;
+import td.path.smoothing.CornerSmoothing;
 import td.wave.PathDefinition;
 import td.wave.WaveDefinition;
 
@@ -19,7 +19,7 @@ final class IronCrossingLevel {
     private static final int STARTING_CREDITS = 50;
     private static final int STARTING_LIVES = 3;
 
-    private static final ArcCornerSmoothing SMOOTHING = new ArcCornerSmoothing(0.3, 10);
+    private static final CornerSmoothing SMOOTHING = CornerSmoothing.arc(0.3, 10);
 
     /** The heavy lane: long, so armor and health have to be worn down along all of it. */
     private static final PathColor STEEL_COLOR = PathColor.of(110, 140, 190);

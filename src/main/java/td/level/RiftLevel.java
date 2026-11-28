@@ -35,7 +35,7 @@ import td.enemy.SpawnEnemiesAction;
 import td.enemy.TimeSinceLastHitTrigger;
 import td.path.PathColor;
 import td.path.Point;
-import td.path.smoothing.ArcCornerSmoothing;
+import td.path.smoothing.CornerSmoothing;
 import td.wave.PathDefinition;
 import td.wave.WaveDefinition;
 import td.zone.Zone;
@@ -124,7 +124,7 @@ final class RiftLevel {
                             new Ability(AbilityTerm.LAST_STAND, new HealthThresholdTrigger(0.08f),
                                     new ApplyEffectAction(new UnyieldingTemplate(100), new SelfTarget())))));
 
-    private static final ArcCornerSmoothing SMOOTHING = new ArcCornerSmoothing(0.3, 10);
+    private static final CornerSmoothing SMOOTHING = CornerSmoothing.arc(0.3, 10);
 
     /** Out of the rift the long way: a spiral that passes every ring of the board before it leaves. */
     private static final PathColor VIOLET_COLOR = PathColor.of(160, 90, 230);

@@ -8,7 +8,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
-class ArcCornerSmoothingTest {
+class ArcCurveTest {
 
     @Test
     void a90DegreeCornersArcHasRadiusEqualToThePullbackDistanceAndIsCenteredDiagonally() {
@@ -20,7 +20,7 @@ class ArcCornerSmoothingTest {
         Vec2 corner = new Vec2(10, 0);
         Vec2 after = new Vec2(10, 5);
 
-        List<Vec2> samples = new ArcCornerSmoothing(0.5, 8).sampleCorner(before, corner, after, 8);
+        List<Vec2> samples = ArcCurve.sample(before, corner, after, 8);
 
         for (Vec2 p : samples) {
             double distanceFromCenter = Math.hypot(p.x() - 5, p.y() - 5);
@@ -38,7 +38,7 @@ class ArcCornerSmoothingTest {
         Vec2 corner = new Vec2(10, 0);
         Vec2 after = new Vec2(13, 4);
 
-        List<Vec2> samples = new ArcCornerSmoothing(0.5, 8).sampleCorner(before, corner, after, 8);
+        List<Vec2> samples = ArcCurve.sample(before, corner, after, 8);
 
         assertThat(samples).hasSize(8);
         for (Vec2 p : samples) {
@@ -53,7 +53,7 @@ class ArcCornerSmoothingTest {
         Vec2 corner = new Vec2(10, 0);
         Vec2 after = new Vec2(10, 5);
 
-        List<Vec2> samples = new ArcCornerSmoothing(0.5, 1).sampleCorner(before, corner, after, 1);
+        List<Vec2> samples = ArcCurve.sample(before, corner, after, 1);
 
         // the single midpoint sample should land close to the corner's own quadrant (large x,
         // small y), not swing to the opposite side of the circle (small x, large y)
@@ -66,7 +66,7 @@ class ArcCornerSmoothingTest {
     void endToEndSmoothingReplacesA90DegreeCornerWithAnArcTangentToBothLegs() {
         List<Vec2> path = List.of(new Vec2(0, 0), new Vec2(10, 0), new Vec2(10, 10));
 
-        List<Vec2> smoothed = new ArcCornerSmoothing(0.5, 4).smooth(path);
+        List<Vec2> smoothed = CornerSmoothing.arc(0.5, 4).smooth(path);
 
         assertThat(smoothed.get(0)).isEqualTo(new Vec2(0, 0));
         assertThat(smoothed.get(1)).isEqualTo(new Vec2(5, 0)); // pulledBackBefore

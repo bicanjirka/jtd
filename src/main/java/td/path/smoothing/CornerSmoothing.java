@@ -6,11 +6,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Corner rounding shared by curve strategies: pull back from each interior corner by a fraction of
- * the shorter leg and let the subclass draw the curve. Straight corners and near-reversals are left
- * as they are.
+ * Rounds corners: pulls back from each interior corner by a fraction of the shorter leg and has its
+ * {@link CornerCurve} draw the curve between. Straight corners and near-reversals are left as they are.
  */
-public abstract class AbstractCornerSmoothing implements PathSmoothing {
+public final class CornerSmoothing implements PathSmoothing {
 
     private static final double COLLINEAR_ANGLE_RADIANS = 1e-6;
     // A turn sharper than this (nearly a dead-end U-turn) is left unrounded, since a
@@ -19,13 +18,14 @@ public abstract class AbstractCornerSmoothing implements PathSmoothing {
 
     private final double cornerPull;
     private final int samplesPerCorner;
+    private final CornerCurve curve;
 
     /**
      * @param cornerPull       fraction, in (0, 0.5], of the shorter adjacent leg to pull back;
      * relative, so neighbouring corners never overlap
      * @param samplesPerCorner points sampled along each corner's curve
      */
-    protected AbstractCornerSmoothing(double cornerPull, int samplesPerCorner) {
+    private CornerSmoothing(double cornerPull, int samplesPerCorner, CornerCurve curve) {
         if (cornerPull <= 0 || cornerPull > 0.5) {
             throw new IllegalArgumentException("cornerPull must be in (0, 0.5], was " + cornerPull);
         }
@@ -34,6 +34,17 @@ public abstract class AbstractCornerSmoothing implements PathSmoothing {
         }
         this.cornerPull = cornerPull;
         this.samplesPerCorner = samplesPerCorner;
+        this.curve = curve;
+    }
+
+    /** Rounds each corner with a circular arc tangent to both legs at the pullback points. */
+    public static CornerSmoothing arc(double cornerPull, int samplesPerCorner) {
+        return new CornerSmoothing(cornerPull, samplesPerCorner, ArcCurve::sample);
+    }
+
+    /** Rounds each corner with a quadratic Bezier on the corner: cheaper than an arc, not exactly tangent. */
+    public static CornerSmoothing quadraticBezier(double cornerPull, int samplesPerCorner) {
+        return new CornerSmoothing(cornerPull, samplesPerCorner, QuadraticBezierCurve::sample);
     }
 
     private static boolean isDegenerateCorner(Vec2 prev, Vec2 corner, Vec2 next) {
@@ -58,14 +69,8 @@ public abstract class AbstractCornerSmoothing implements PathSmoothing {
         return new Vec2(from.x() + dx * t, from.y() + dy * t);
     }
 
-    /**
-     * Samples one corner's curve between the two pullback points, which are equidistant from the
-     * corner. Returns interior points only, in order.
-     */
-    protected abstract List<Vec2> sampleCorner(Vec2 pulledBackBefore, Vec2 corner, Vec2 pulledBackAfter, int samples);
-
     @Override
-    public final List<Vec2> smooth(List<Vec2> pixelPolyline) {
+    public List<Vec2> smooth(List<Vec2> pixelPolyline) {
         if (pixelPolyline.size() < 3) {
             return List.copyOf(pixelPolyline);
         }
@@ -87,7 +92,7 @@ public abstract class AbstractCornerSmoothing implements PathSmoothing {
             Vec2 pulledBackAfter = pointToward(corner, next, pullback);
 
             result.add(pulledBackBefore);
-            result.addAll(sampleCorner(pulledBackBefore, corner, pulledBackAfter, this.samplesPerCorner));
+            result.addAll(this.curve.sample(pulledBackBefore, corner, pulledBackAfter, this.samplesPerCorner));
             result.add(pulledBackAfter);
         }
 
