@@ -3,6 +3,7 @@ package td.world;
 import org.junit.jupiter.api.Test;
 import td.enemy.EnemyCatalog;
 import td.enemy.Rank;
+import td.fixtures.TowerFixtures;
 import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.wave.Wave;
@@ -20,7 +21,7 @@ class GameWorldTest {
 
     @Test
     void sellingATowerRemovesItAndClearsItsCell() {
-        Tower tower = TowerFactory.createTower(TowerFactory.Type.SNIPER, this.context, 2, 3);
+        Tower tower = TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 2, 3);
         this.context.towers().add(tower);
 
         this.context.towers().sell(tower);

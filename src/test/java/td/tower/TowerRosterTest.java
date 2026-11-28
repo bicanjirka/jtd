@@ -5,6 +5,7 @@ import td.board.BoardGeometry;
 import td.damage.AttackOrigin;
 import td.economy.EconomyLedger;
 import td.fixtures.BoardFixtures;
+import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.world.GameWorld;
 import td.world.RecordingGameHost;
@@ -21,7 +22,7 @@ class TowerRosterTest {
     private final GameWorld context = WorldFixtures.newWorld(this.host);
 
     private Tower aTower() {
-        return TowerFactory.createTower(TowerFactory.Type.SNIPER, this.context, 2, 3);
+        return TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 2, 3);
     }
 
     @Test
@@ -57,7 +58,7 @@ class TowerRosterTest {
     @Test
     void clearRemovesEveryTowerAndClearsEachCell() {
         this.roster.add(aTower());
-        this.roster.add(TowerFactory.createTower(TowerFactory.Type.SNIPER, this.context, 5, 6));
+        this.roster.add(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 5, 6));
 
         this.roster.clear();
 

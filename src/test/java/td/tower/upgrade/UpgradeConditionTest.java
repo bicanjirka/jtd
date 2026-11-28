@@ -1,6 +1,7 @@
 package td.tower.upgrade;
 
 import org.junit.jupiter.api.Test;
+import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.tower.Tower;
 import td.tower.TowerFactory;
@@ -13,7 +14,7 @@ class UpgradeConditionTest {
     @Test
     void alwaysIsSatisfiedRegardlessOfTowerOrContextState() {
         GameWorld context = WorldFixtures.newWorld();
-        Tower tower = TowerFactory.createTower(TowerFactory.Type.SNIPER, context, 0, 0);
+        Tower tower = TowerFixtures.tower(TowerFactory.Type.SNIPER, context, 0, 0);
 
         assertThat(UpgradeCondition.always().isSatisfied(tower, context)).isTrue();
     }

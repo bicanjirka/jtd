@@ -1,6 +1,7 @@
 package td.ui;
 
 import org.junit.jupiter.api.Test;
+import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.tower.TowerFactory;
 import td.tower.upgrade.UpgradeCluster;
@@ -53,7 +54,7 @@ class UpgradeTreeLayoutTest {
     @Test
     void everyTowersPlanPlacesEachNodeOnceInsideThePanelWithNothingOverlapping() {
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
-            UpgradeTree tree = TowerFactory.createTower(type, this.context, 0, 0).upgradeTree();
+            UpgradeTree tree = TowerFixtures.tower(type, this.context, 0, 0).upgradeTree();
 
             UpgradeTreeLayout layout = UpgradeTreeLayout.of(tree, UpgradeTreePlans.of(type));
 

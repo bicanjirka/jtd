@@ -28,35 +28,35 @@ public final class TowerFixtures {
      * reads the tower's own queries.
      */
     public static Tower tower(TowerFactory.Type type, GameWorld world, int x, int y) {
-        return TowerFactory.createTower(type, world, x, y);
+        return TowerFactory.createTower(type, world, x, y, world.towers().priceOf(type));
     }
 
     public static SniperTower sniper(GameWorld world, int x, int y) {
-        return new SniperTower(world, x, y);
+        return new SniperTower(world, x, y, world.towers().priceOf(TowerFactory.Type.SNIPER));
     }
 
     public static SplashTower splash(GameWorld world, int x, int y) {
-        return new SplashTower(world, x, y);
+        return new SplashTower(world, x, y, world.towers().priceOf(TowerFactory.Type.SPLASH));
     }
 
     public static PulseTower pulse(GameWorld world, int x, int y) {
-        return new PulseTower(world, x, y);
+        return new PulseTower(world, x, y, world.towers().priceOf(TowerFactory.Type.PULSE));
     }
 
     public static MortarTower mortar(GameWorld world, int x, int y) {
-        return new MortarTower(world, x, y);
+        return new MortarTower(world, x, y, world.towers().priceOf(TowerFactory.Type.MORTAR));
     }
 
     public static SeekerTower seeker(GameWorld world, int x, int y) {
-        return new SeekerTower(world, x, y);
+        return new SeekerTower(world, x, y, world.towers().priceOf(TowerFactory.Type.SEEKER));
     }
 
     public static CinderTower cinder(GameWorld world, int x, int y) {
-        return new CinderTower(world, x, y);
+        return new CinderTower(world, x, y, world.towers().priceOf(TowerFactory.Type.CINDER));
     }
 
     public static AuraTower aura(GameWorld world, int x, int y) {
-        return new AuraTower(world, x, y);
+        return new AuraTower(world, x, y, world.towers().priceOf(TowerFactory.Type.AURA));
     }
 
     /**

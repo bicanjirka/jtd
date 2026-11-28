@@ -271,7 +271,7 @@ public final class MortarTower extends AbstractTower {
     private volatile Optional<ShellProfiles> profiles = Optional.empty();
     private OptionalInt firedAt = OptionalInt.empty();
 
-    public MortarTower(GameWorld context, int x, int y) {
+    public MortarTower(GameWorld context, int x, int y, int paid) {
         super(TowerFactory.Type.MORTAR, new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
                 .with(TowerStat.AREA_RADIUS, CORE_CELLS).with(TowerStat.BLAST_EDGE, EDGE_CELLS)
                 .with(TowerStat.PROJECTILE_SPEED, SHELL_SPEED).with(TowerStat.PROJECTILE_SIZE, 1f)
@@ -279,7 +279,7 @@ public final class MortarTower extends AbstractTower {
                 .with(TowerStat.NORMAL_DAMAGE, 0f).with(TowerStat.HEAVY_BLAST, 0f)
                 .with(TowerStat.NORMAL_LOAD, 1f).with(TowerStat.CHAIN_LOAD, 1f).with(TowerStat.PAYLOAD_LOAD, 1f).with(TowerStat.HEAVY_LOAD, 1f)
                 .with(TowerStat.NUKE_LOAD, 1f),
-                context, x, y);
+                context, x, y, paid);
     }
 
     @Override

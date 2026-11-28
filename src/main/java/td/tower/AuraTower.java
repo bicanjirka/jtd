@@ -209,9 +209,9 @@ public final class AuraTower extends AbstractTower {
     private List<Tower> litBefore = List.of();
     private LightSpec specBefore = LightSpec.bare();
 
-    public AuraTower(GameWorld context, int x, int y) {
+    public AuraTower(GameWorld context, int x, int y, int paid) {
         super(TowerFactory.Type.AURA, new TowerBaseStats(DAMAGE_POINTS, RANGE, 0)
-                .with(TowerStat.REVEAL_TIME, REVEAL_TICKS), context, x, y);
+                .with(TowerStat.REVEAL_TIME, REVEAL_TICKS), context, x, y, paid);
     }
 
     @Override

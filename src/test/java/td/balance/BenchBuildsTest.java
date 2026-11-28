@@ -1,6 +1,7 @@
 package td.balance;
 
 import org.junit.jupiter.api.Test;
+import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.tower.TowerFactory;
 import td.tower.upgrade.UpgradeNode;
@@ -20,7 +21,7 @@ class BenchBuildsTest {
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
             List<BenchBuilds.Build> builds = BenchBuilds.of(type);
 
-            for (UpgradeNode node : TowerFactory.createTower(type, WorldFixtures.newWorld(), 0, 0).upgradeTree().nodes()) {
+            for (UpgradeNode node : TowerFixtures.tower(type, WorldFixtures.newWorld(), 0, 0).upgradeTree().nodes()) {
                 List<String> roles = BenchBuilds.STRATEGY_ONLY.contains(node.id()) ? List.of(BenchBuilds.LINE)
                         : List.of(BenchBuilds.LINE, BenchBuilds.WITHOUT, BenchBuilds.WITHOUT_AT_TOP);
                 for (String role : roles) {

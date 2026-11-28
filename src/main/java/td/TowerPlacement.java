@@ -12,6 +12,7 @@ import td.util.ThreadConfined;
 import td.world.GameWorld;
 
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.function.Supplier;
 
 /**
@@ -39,7 +40,15 @@ public class TowerPlacement {
     }
 
     public void start(TowerFactory.Type t, float r) {
-        this.placing = Optional.of(new Placing(t, r));
+        this.placing = Optional.of(new Placing(t, r, OptionalInt.empty()));
+    }
+
+    /**
+     * Starts placing a tower a saved game held: the click that builds it charges today's price as any other, and the
+     * tower is bought for {@code paid}, the price the saved game paid, or today's when the save kept none.
+     */
+    public void startRebuilding(TowerFactory.Type t, OptionalInt paid) {
+        this.placing = Optional.of(new Placing(t, 0f, paid));
     }
 
     public void cancel() {
@@ -120,7 +129,7 @@ public class TowerPlacement {
             this.placing = Optional.of(placed);
             return Optional.empty();
         }
-        Tower tower = TowerFactory.createTower(type, this.gameWorld, cellX, cellY);
+        Tower tower = TowerFactory.createTower(type, this.gameWorld, cellX, cellY, placed.paid().orElse(price));
         this.gameWorld.towers().add(tower);
         cell.setTower(tower);
         cell.setBuildable(false);
@@ -128,7 +137,10 @@ public class TowerPlacement {
         return Optional.of(tower);
     }
 
-    /** The tower being placed and its range, which only mean something together. */
-    private record Placing(TowerFactory.Type type, float range) {
+    /**
+     * The tower being placed and its range, which only mean something together, and what a tower a saved game held
+     * was bought for.
+     */
+    private record Placing(TowerFactory.Type type, float range, OptionalInt paid) {
     }
 }

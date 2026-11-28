@@ -117,7 +117,8 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
      * passes {@code 0}; one whose cadence is not a cooldown also builds its own cadence row in
      * {@link #attackRows}.
      */
-    protected AbstractTower(TowerFactory.Type t, TowerBaseStats base, GameWorld context, int cellX, int cellY) {
+    protected AbstractTower(TowerFactory.Type t, TowerBaseStats base, GameWorld context, int cellX, int cellY,
+                            int paid) {
         this.entriesBeforeBuilt = context.enemies().entries();
         this.type = t;
         this.rangeBase = base.range();
@@ -131,8 +132,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
         this.centerY = this.boardY + scale / 2;
         Supplier<OwnedMechanics<? extends Mechanic>> mechanics = this::ownedMechanics;
         this.published = new TowerStatPublisher(this, base, this.experience, context.towers(), scale);
-        // Built after its price is charged and before it joins the roster, so this is what was paid.
-        this.purchases = new TowerPurchases(context.towers().priceOf(t), context.economy(), context.waves());
+        this.purchases = new TowerPurchases(paid, context.economy(), context.waves());
         this.upgrades = new TowerUpgrades(this, context, this.published, this.purchases, this.experience, mechanics);
         SheetRows rows = new SheetRows(base, new AttackRows(base, this.published.authored(), this::cellPixels), this);
         TowerStatParts parts = new TowerStatParts(this.published, this.upgrades, context.towers());
@@ -707,7 +707,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     @Override
     public void restore(TowerRecord record) {
         TowerTally tally = record.tally();
-        this.purchases.restore(record.paid(), record.use(), this.upgrades().owned());
+        this.purchases.restore(record.use(), this.upgrades().owned());
         this.experience.restore(tally.xp());
         this.accounting.restore(tally.damageDealt(), tally.kills());
         this.xpRemainder = tally.xpCarried();

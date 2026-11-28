@@ -134,10 +134,10 @@ public final class CinderTower extends AbstractTower {
     private TowerStats streamStats = this.published.stats();
     private OptionalInt streamEndedAt = OptionalInt.empty();
 
-    public CinderTower(GameWorld context, int x, int y) {
+    public CinderTower(GameWorld context, int x, int y, int paid) {
         super(TowerFactory.Type.CINDER, new TowerBaseStats(FLAME_POINTS, RANGE, 0)
                 .with(TowerStat.CONE_WIDTH, (float) Math.toRadians(CONE_DEGREES))
-                .with(TowerStat.STREAM, STREAM_TICKS).with(TowerStat.RELOAD, RELOAD_TICKS), context, x, y);
+                .with(TowerStat.STREAM, STREAM_TICKS).with(TowerStat.RELOAD, RELOAD_TICKS), context, x, y, paid);
     }
 
     @Override

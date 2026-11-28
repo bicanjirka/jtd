@@ -189,10 +189,10 @@ public final class SniperTower extends AbstractTower {
     private Optional<ShotTrace> lastShot = Optional.empty();
     private OptionalInt firedAt = OptionalInt.empty();
 
-    public SniperTower(GameWorld context, int x, int y) {
+    public SniperTower(GameWorld context, int x, int y, int paid) {
         super(TowerFactory.Type.SNIPER, new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
                 .withCritChance(CRIT_CHANCE).withCritMultiplier(CRIT_MULTIPLIER)
-                .with(TowerStat.AIM_STACKS, 0f).with(TowerStat.AIM_STACKS_PER_SHOT, 0f), context, x, y);
+                .with(TowerStat.AIM_STACKS, 0f).with(TowerStat.AIM_STACKS_PER_SHOT, 0f), context, x, y, paid);
     }
 
     private static HitBonus perSteadyAimStack(HitAdjustment adjustment) {

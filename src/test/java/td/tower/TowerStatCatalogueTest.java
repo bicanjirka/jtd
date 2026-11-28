@@ -1,6 +1,7 @@
 package td.tower;
 
 import org.junit.jupiter.api.Test;
+import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.tower.upgrade.UpgradeNode;
 import td.world.GameWorld;
@@ -18,7 +19,7 @@ class TowerStatCatalogueTest {
     private List<AbstractTower> everyTower() {
         List<AbstractTower> towers = new ArrayList<>();
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
-            towers.add(TowerFactory.createTower(type, this.context, 0, 0).accept(new AsAbstractTower()));
+            towers.add(TowerFixtures.tower(type, this.context, 0, 0).accept(new AsAbstractTower()));
         }
         return towers;
     }

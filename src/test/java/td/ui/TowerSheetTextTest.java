@@ -52,12 +52,12 @@ class TowerSheetTextTest {
 
     /** As the toolbar builds it: a tower in a throwaway world, never placed, at the live price. */
     private InfoSheet shopSheet(TowerFactory.Type type) {
-        return TowerSheetText.shop(TowerFactory.createTower(type, new GameWorld(GameHost.noOp()), 0, 0).inspect()
+        return TowerSheetText.shop(TowerFixtures.tower(type, new GameWorld(GameHost.noOp()), 0, 0).inspect()
                 .withPrice(this.world.towers().priceOf(type)));
     }
 
     private Tower place(TowerFactory.Type type, int x, int y) {
-        Tower tower = TowerFactory.createTower(type, this.world, x, y);
+        Tower tower = TowerFixtures.tower(type, this.world, x, y);
         this.world.towers().add(tower);
         return tower;
     }

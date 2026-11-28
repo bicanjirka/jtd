@@ -2,6 +2,7 @@ package td.enemy;
 
 import org.junit.jupiter.api.Test;
 import td.effect.EffectKind;
+import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.term.Term;
 import td.term.TermText;
@@ -118,7 +119,7 @@ class TermWordingTest {
         }
         GameWorld world = WorldFixtures.newWorld();
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
-            AbstractTower tower = (AbstractTower) TowerFactory.createTower(type, world, 3, 3);
+            AbstractTower tower = (AbstractTower) TowerFixtures.tower(type, world, 3, 3);
             for (UpgradeNode node : tower.upgradeTree().nodes()) {
                 String label = type + " " + node.displayName();
                 tower.wordsOf(node).sentences()

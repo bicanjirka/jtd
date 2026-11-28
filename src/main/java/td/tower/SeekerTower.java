@@ -176,11 +176,11 @@ public final class SeekerTower extends AbstractTower {
     /** The tick its present fight began; empty while it is quiet. */
     private OptionalInt fightingSince = OptionalInt.empty();
 
-    public SeekerTower(GameWorld context, int x, int y) {
+    public SeekerTower(GameWorld context, int x, int y, int paid) {
         super(TowerFactory.Type.SEEKER, new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
                 .with(TowerStat.FREEZE_DURATION, FREEZE_TICKS).with(TowerStat.NEST_CAPACITY, NEST_SIZE)
                 .with(TowerStat.PROJECTILE_SPEED, MISSILE_SPEED).with(TowerStat.HUNT_RADIUS, HUNT_CELLS)
-                .with(TowerStat.SECOND_MISSILE_DAMAGE, 0f).with(TowerStat.SHATTER_DAMAGE, 0f), context, x, y);
+                .with(TowerStat.SECOND_MISSILE_DAMAGE, 0f).with(TowerStat.SHATTER_DAMAGE, 0f), context, x, y, paid);
     }
 
     @Override

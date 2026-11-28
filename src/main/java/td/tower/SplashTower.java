@@ -254,10 +254,10 @@ public final class SplashTower extends AbstractTower {
     private volatile ForkedBy forked = new ForkedBy(List.of(), Fork.NONE);
     private SplashFight fight = SplashFight.ready(this.hexing);
 
-    public SplashTower(GameWorld context, int x, int y) {
+    public SplashTower(GameWorld context, int x, int y, int paid) {
         super(TowerFactory.Type.SPLASH, new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
                 .with(TowerStat.AREA_RADIUS, CORE_CELLS).with(TowerStat.BLAST_EDGE, EDGE_CELLS)
-                .with(TowerStat.ARMOR_PENETRATION_FLAT, 0f), context, x, y);
+                .with(TowerStat.ARMOR_PENETRATION_FLAT, 0f), context, x, y, paid);
         this.randomAim = PreferringSelector.priority(new RandomSelector(context.random()));
     }
 

@@ -116,7 +116,7 @@ final class GameRestorer {
         if (cell.hasTower()) {
             return List.of(new RestoreProblem.CellTaken(saved.type(), at));
         }
-        this.placement.start(saved.type(), 0f);
+        this.placement.startRebuilding(saved.type(), saved.paid());
         this.placement.mouseClicked(at.x() * scale + scale / 2, at.y() * scale + scale / 2);
         return cell.tower()
                 .map(tower -> this.upgradeAndRecord(tower, saved))

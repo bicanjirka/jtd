@@ -9,19 +9,18 @@ import td.world.GameWorld;
 public class TowerFactory {
 
     /**
-     * A new tower of {@code t} at cell {@code x}, {@code y}. It records {@link TowerRoster#priceOf} as what it was
-     * bought for, and that price grows with each copy on the board: so for a tower that is bought, charge that price
-     * first, call this, and only then {@link TowerRoster#add} it.
+     * A new tower of {@code t} at cell {@code x}, {@code y}, bought for {@code paid}: what selling it gives back a
+     * share of. A shop preview passes the list price.
      */
-    public static Tower createTower(Type t, GameWorld c, int x, int y) {
+    public static Tower createTower(Type t, GameWorld c, int x, int y, int paid) {
         return switch (t) {
-            case SNIPER -> new SniperTower(c, x, y);
-            case SPLASH -> new SplashTower(c, x, y);
-            case PULSE -> new PulseTower(c, x, y);
-            case AURA -> new AuraTower(c, x, y);
-            case MORTAR -> new MortarTower(c, x, y);
-            case SEEKER -> new SeekerTower(c, x, y);
-            case CINDER -> new CinderTower(c, x, y);
+            case SNIPER -> new SniperTower(c, x, y, paid);
+            case SPLASH -> new SplashTower(c, x, y, paid);
+            case PULSE -> new PulseTower(c, x, y, paid);
+            case AURA -> new AuraTower(c, x, y, paid);
+            case MORTAR -> new MortarTower(c, x, y, paid);
+            case SEEKER -> new SeekerTower(c, x, y, paid);
+            case CINDER -> new CinderTower(c, x, y, paid);
         };
     }
 

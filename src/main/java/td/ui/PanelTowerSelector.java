@@ -91,7 +91,7 @@ public class PanelTowerSelector extends JPanel implements EconomyListener {
 
         for (int i = 0; i < this.towerTypes.size(); i++) {
             TowerFactory.Type type = this.towerTypes.get(i);
-            Tower tower = TowerFactory.createTower(type, previewWorld, 0, 0);
+            Tower tower = TowerFactory.createTower(type, previewWorld, 0, 0, type.price);
             this.shopTowers[i] = tower.inspect();
             this.towerRanges[i] = tower.baseRange();
 

@@ -1,6 +1,7 @@
 package td.tower.upgrade;
 
 import org.junit.jupiter.api.Test;
+import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.tower.Tower;
 import td.tower.TowerFactory;
@@ -20,7 +21,7 @@ class UpgradeTreeCatalogueTest {
     @Test
     void everyTowersTreeHasUniqueNodeIds() {
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
-            Tower tower = TowerFactory.createTower(type, this.context, 0, 0);
+            Tower tower = TowerFixtures.tower(type, this.context, 0, 0);
 
             List<UpgradeNode> nodes = tower.upgradeTree().nodes();
             Set<String> ids = new HashSet<>();
@@ -33,7 +34,7 @@ class UpgradeTreeCatalogueTest {
     @Test
     void aFreshTowerOfEveryTypeIsOfferedOnlyTierZero() {
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
-            Tower tower = TowerFactory.createTower(type, this.context, 0, 0);
+            Tower tower = TowerFixtures.tower(type, this.context, 0, 0);
 
             List<UpgradeNode> offered = tower.offeredUpgrades(this.context);
 
@@ -45,7 +46,7 @@ class UpgradeTreeCatalogueTest {
     @Test
     void everyTowerHasAnUpgradeInEveryTier() {
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
-            UpgradeTree tree = TowerFactory.createTower(type, this.context, 0, 0).upgradeTree();
+            UpgradeTree tree = TowerFixtures.tower(type, this.context, 0, 0).upgradeTree();
 
             for (int tier = 0; tier < tree.tiers().size(); tier++) {
                 int t = tier;
@@ -57,7 +58,7 @@ class UpgradeTreeCatalogueTest {
     @Test
     void everyTowersTiersOpenOnXpAlone() {
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
-            UpgradeTree tree = TowerFactory.createTower(type, this.context, 0, 0).upgradeTree();
+            UpgradeTree tree = TowerFixtures.tower(type, this.context, 0, 0).upgradeTree();
 
             assertThat(tree.tiers()).as("%s's tiers", type).noneMatch(UpgradeTier::isPaid);
         }
@@ -66,7 +67,7 @@ class UpgradeTreeCatalogueTest {
     @Test
     void pickingAClusterMemberLocksOutTheOthersOnEveryTower() {
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
-            UpgradeTree tree = TowerFactory.createTower(type, this.context, 0, 0).upgradeTree();
+            UpgradeTree tree = TowerFixtures.tower(type, this.context, 0, 0).upgradeTree();
             for (UpgradeCluster cluster : tree.clusters()) {
                 UpgradeNode picked = tree.node(cluster.memberIds().getFirst()).orElseThrow();
                 UpgradeState owned = UpgradeState.none().with(picked);

@@ -1,6 +1,7 @@
 package td.tower.upgrade;
 
 import org.junit.jupiter.api.Test;
+import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.tower.Tower;
 import td.tower.TowerFactory;
@@ -42,7 +43,7 @@ class UpgradePathTest {
     @Test
     void everyNodeOfEveryTowersTreeHasAPathEndingInItself() {
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
-            Tower tower = TowerFactory.createTower(type, this.context, 0, 0);
+            Tower tower = TowerFixtures.tower(type, this.context, 0, 0);
             for (UpgradeNode node : tower.upgradeTree().nodes()) {
                 assertThat(tower.upgradeTree().pathTo(node)).as("%s %s", type, node.displayName()).endsWith(node);
             }

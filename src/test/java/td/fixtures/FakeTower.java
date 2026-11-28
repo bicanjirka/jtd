@@ -56,7 +56,8 @@ public final class FakeTower extends AbstractTower {
 
     private FakeTower(GameWorld context, int x, int y, UpgradeTree tree, Optional<UpgradeState> ownedUpgrades,
                       MechanicCatalogue<Mechanic> mechanics) {
-        super(TowerFactory.Type.SNIPER, new TowerBaseStats(10, 3f, 20), context, x, y);
+        super(TowerFactory.Type.SNIPER, new TowerBaseStats(10, 3f, 20), context, x, y,
+                context.towers().priceOf(TowerFactory.Type.SNIPER));
         this.world = context;
         this.cellX = x;
         this.cellY = y;
@@ -212,6 +213,6 @@ public final class FakeTower extends AbstractTower {
     /** Visited as a plain tower of the type it reports, standing in its cell. */
     @Override
     public <R> R accept(TowerVisitor<R> visitor) {
-        return TowerFactory.createTower(this.getType(), this.world, this.cellX, this.cellY).accept(visitor);
+        return TowerFixtures.tower(this.getType(), this.world, this.cellX, this.cellY).accept(visitor);
     }
 }

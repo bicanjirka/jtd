@@ -154,10 +154,10 @@ public final class PulseTower extends AbstractTower {
     // Built anew as each turn starts, so a wave's end leaves it where it stopped: the look draws it there.
     private SonarSweep shadow = SonarSweep.perRevolution(1, TickRate.TICKS_PER_SECOND);
 
-    public PulseTower(GameWorld context, int x, int y) {
+    public PulseTower(GameWorld context, int x, int y, int paid) {
         super(TowerFactory.Type.PULSE, new TowerBaseStats(DAMAGE_POINTS, RANGE, 0)
                 .with(TowerStat.TOLL_PACE, TOLL_PACE_TICKS).with(TowerStat.DRAG_PER_TOLL, DRAG_PER_TOLL),
-                context, x, y);
+                context, x, y, paid);
     }
 
     @Override

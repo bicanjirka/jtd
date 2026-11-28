@@ -16,12 +16,11 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 final class TowerPurchases {
 
+    private final int paid;
     private final EconomyLedger economy;
     private final WaveAnnouncer waves;
     // Bought and downgraded on the EDT, read wherever a refund is worked out.
     private final AtomicReference<PurchaseStamps> stamps;
-    // Read on the EDT for the sell price; a load sets it to what the saved game paid.
-    private volatile int paid;
 
     TowerPurchases(int paid, EconomyLedger economy, WaveAnnouncer waves) {
         this.paid = paid;
@@ -84,10 +83,9 @@ final class TowerPurchases {
         this.stamps.updateAndGet(now -> now.withSwitched(from, to));
     }
 
-    /** Takes up a saved game's {@code paid} and {@code use} for a tower rebuilt owning {@code owned}. */
-    void restore(int paid, TowerUse use, List<UpgradeNode> owned) {
+    /** Takes up a saved game's {@code use} for a tower rebuilt owning {@code owned}. */
+    void restore(TowerUse use, List<UpgradeNode> owned) {
         this.stamps.set(PurchaseStamps.of(use, owned, this.waves.started()));
-        this.paid = paid;
     }
 
     /** The break between waves now running, counted by the waves started; none while a wave is out. */
