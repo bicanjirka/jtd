@@ -264,7 +264,8 @@ After phases 3 to 5 the base holds identity, position, the tick's order, the wav
    `TowerVisitor` import them; nothing else in `td.tower` may. Add to `checkstyle-imports.xml`: `td.tower`'s own
    files import a tower package only from `TowerFactory` and `TowerVisitor` (two `<file>` blocks).
 2. Delete "read it before editing that tower's leaf class here" from `td/tower/CLAUDE.md`.
-3. **Only if D1 is decided for option A:** rename with the IDE's rename refactoring, one tower per commit:
+3. Rename (D1, decided), one tower per commit, with the IDE's rename refactoring where the IDE has this
+   checkout open, otherwise by moving the files and letting the compiler find the rest:
    class, package, `TowerFactory.Type` constant, node id prefix, the look and pictogram keys that carry the old
    word. Raise `GameSaveText.FORMAT` in the first of them (ADR 0023) and regenerate the `tower-retune`
    baseline files that key on the old ids. Update `docs/CONTENT.md`, the skills and `td/tower/CLAUDE.md`'s naming
@@ -292,7 +293,7 @@ phases removed.
 - `ui.md`: frame builders and panels take the narrowed tower interfaces (phase 5) and read the selection from
   the highlight (phase 4.4).
 - `balance.md`: `TowerBench` loses the paid unlock (phase 7).
-- `content.md`: the save format bump, if D1 is A.
+- `content.md`: the save format bump of phase 6 (D1).
 
 ## Done
 

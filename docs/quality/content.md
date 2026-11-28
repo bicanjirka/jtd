@@ -101,7 +101,7 @@ a context interface (ADR 0004).
 ## Hand-offs
 
 - `enemy.md` phase 6: ability radii move to cells; the level classes' `RadiusTarget(...)` calls change.
-- `tower.md` phase 6: a save format bump if the towers are renamed (decision D1). The bump itself is one
+- `tower.md` phase 6: a save format bump when the towers are renamed (decision D1). The bump itself is one
   constant; this document's phase 2 tests must still pass after it.
 
 ## Done

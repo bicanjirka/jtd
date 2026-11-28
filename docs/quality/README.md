@@ -1,7 +1,9 @@
 # Code and design quality review, 2026-11-28
 
 A review of the rules, the guardrails and the architecture of jTD, what it fixed on the spot, and the plan for
-the rest: one work document per module, each to be handed to one agent.
+the rest: one work document per module. The plan and every decision in §7 were agreed on 2026-11-28.
+[`ORCHESTRATION.md`](ORCHESTRATION.md) says how the work is run: one orchestrator, 33 work packages, their
+order and the prompt each delegate gets.
 
 Measured at `fe3009ea` (before) and `7c120504` (after this review's two commits). 75,600 lines of main code in
 817 files, 31,800 lines of tests, 1,185 commits since 2026-09-04.
@@ -227,7 +229,8 @@ flowchart LR
 - `ui.md` last: the tower and enemy work changes what the frame builders visit, and the engine work removes the
   `td.ui -> td` imports the UI split would otherwise carry along.
 
-Other sessions work in the same checkout: stage files by name, and rebase before each phase.
+`ORCHESTRATION.md` turns this order into work packages. No other session should commit to `main` while the
+orchestrator runs: it integrates one delegate at a time and verifies `main` after each.
 
 ## 6. The contract every module agent works under
 
@@ -261,8 +264,8 @@ Hand an agent its document and this section.
 
 | # | Decision | Status |
 |---|---|---|
-| D1 | Rename the five towers' classes, packages and constants to the names the game uses | needs your call |
-| D2 | Delete the effect kinds nothing applies (`BRITTLE`, `MARKED`, and `CHARGED` if no node reaches it) | needs your call |
+| D1 | Rename the five towers' classes, packages and constants to the names the game uses | decided: yes (option A) |
+| D2 | Delete the effect kinds nothing applies (`BRITTLE`, `MARKED`, and `CHARGED` if no node reaches it) | decided: yes (option A) |
 | D3 | Split `td.ui` into sub-packages by what they show (tower, enemy, upgrade, sheet, hud, board) | decided: yes, in `ui.md`; revised in §9 |
 | D4 | Move each leaf tower into its own package | decided: yes, in `tower.md` |
 | D5 | Two tripwires: a file of 600 lines, a class that knows thirty other types | decided: yes; revised in §9 |
@@ -275,8 +278,8 @@ Hand an agent its document and this section.
   rename, raising `GameSaveText.FORMAT` once (ADR 0023: old saves stop loading). It removes a translation from
   every search, comment and conversation, for good.
 - Option B: keep the split and the rule that records it. Costs nothing now; every reader keeps paying.
-- It is your call because saves made before it stop loading, and because `td/tower/CLAUDE.md` records the
-  opposite as a decision. `tower.md` phase 6 is written for A and is skipped under B.
+- Decided for A. Saves made before it stop loading, and the naming rule in `td/tower/CLAUDE.md` is rewritten
+  the other way round. It runs last and alone (`ORCHESTRATION.md`, package 29).
 
 **D2. Dead effect kinds.**
 - Option A, preferred: delete every kind no built-in node, proc or ability applies, with its rule, sentence,
@@ -285,7 +288,7 @@ Hand an agent its document and this section.
   `TODO.md` entry was written (the Aerie's Rime, the Beacon's Prism) and stays. Nothing a player can reach
   changes. `DESIGN.md` §9: delete a channel nobody listens to.
 - Option B: keep them for towers to come. Then each stays a row every "adding a kind" step has to carry.
-- It is your call because they are game design, not structure. `effect.md` phase 4 is written for A.
+- Decided for A: `effect.md` phase 4.
 
 **D5.** `DESIGN.md` §4 says a large class with one job is fine, and that stays true. Neither limit is the goal;
 each is the moment the one-sentence test gets asked. Without one, the test was never asked of a class that grew

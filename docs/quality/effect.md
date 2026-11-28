@@ -38,7 +38,7 @@ compiles everywhere and is silently "nothing" in all 29 places; the reason to se
 absence handled by hand in every rule (`existing == null ? incoming : existing.joinedBy(incoming)`), where the
 join of "nothing" with an effect is the identity of an algebra the package already preaches (ADR 0008).
 
-### Kinds nothing applies (decision D2 in the README)
+### Kinds nothing applies (decision D2: delete them)
 
 `TODO.md`, "Brittle, Mark, Charge and Unravel are dead content". At this review: `Effect.brittle` and
 `Effect.marked` have no caller outside `DevEffects`; `Effect.charged` is reached only through
@@ -107,7 +107,7 @@ entry is half stale.
 Narrow or keep `SourceShare` (say which, and why, in the commit); the two `isPresent` pairs; the null check;
 the boolean modes.
 
-### Phase 4. Delete the kinds nothing applies (only if D2 is decided for option A)
+### Phase 4. Delete the kinds nothing applies (decision D2)
 
 For each of `BRITTLE`, `MARKED`, `CHARGED`: confirm no built-in node, proc or enemy ability applies it (search
 for the factory and the payload, not the constant). Then delete the kind's row, its `Effect` factory, its rule,

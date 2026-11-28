@@ -59,7 +59,7 @@ And nothing reads mutation results, though `pom.xml` has PIT configured.
 3. Checkstyle, tests only: a `RegexpSinglelineJava` with the `testOnly` id rejecting
    `new (Sniper|Splash|Pulse|Mortar|Seeker|Cinder|Aura)Tower\(` outside `td.fixtures` (a second
    `SuppressionSingleFilter` exempts the fixtures package). The rule is what keeps site 103 from appearing.
-   If `tower.md` renames the towers (decision D1), the pattern is renamed with them.
+   When `tower.md` renames the towers (decision D1), the pattern is renamed with them.
 
 ### Phase 2. Narrow fakes (with `enemy.md` phase 3)
 
