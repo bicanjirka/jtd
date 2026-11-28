@@ -127,7 +127,7 @@ class AbstractTowerTest {
         SniperTower tower = TowerFixtures.sniper(this.context, 0, 0);
         this.context.towers().add(tower);
 
-        assertThat(tower.damageCurrent()).isEqualTo((int) (tower.damageBase * 1.2f));
+        assertThat(tower.damageCurrent()).isEqualTo((int) (tower.baseStats().damage() * 1.2f));
     }
 
     @Test
@@ -153,7 +153,7 @@ class AbstractTowerTest {
         TowerFixtures.buffed(tower, this.context, TowerModifiers.damagePercent(0.1f));
         TowerFixtures.buffed(tower, this.context, TowerModifiers.damagePercent(0.3f));
 
-        assertThat(tower.damageCurrent()).isEqualTo((int) (tower.damageBase * (1f + 0.1f + 0.3f)));
+        assertThat(tower.damageCurrent()).isEqualTo((int) (tower.baseStats().damage() * (1f + 0.1f + 0.3f)));
     }
 
     @Test
@@ -167,7 +167,7 @@ class AbstractTowerTest {
 
         this.context.towers().sell(emitter);
 
-        assertThat(tower.damageCurrent()).isEqualTo(tower.damageBase);
+        assertThat(tower.damageCurrent()).isEqualTo(tower.baseStats().damage());
     }
 
     @Test
@@ -294,12 +294,13 @@ class AbstractTowerTest {
         UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 40)
                 .withModifiers(TowerModifiers.damagePercent(0.5f).plus(TowerModifiers.rangePercent(0.25f)));
         FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(node));
+        int base = tower.damageCurrent();
 
         boolean chosen = tower.buyUpgrade(node);
 
         assertThat(chosen).isTrue();
         assertThat(this.context.economy().getCredits()).isEqualTo(60);
-        assertThat(tower.damageCurrent()).isEqualTo((int) (tower.damageBase * 1.5f));
+        assertThat(tower.damageCurrent()).isEqualTo((int) (base * 1.5f));
         assertThat(tower.upgrades().owned()).containsExactly(node);
     }
 
@@ -368,12 +369,13 @@ class AbstractTowerTest {
         UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 10)
                 .withModifiers(TowerModifiers.damagePercent(0.2f).plus(TowerModifiers.rangePercent(0.2f)));
         FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(node));
+        int base = tower.damageCurrent();
         this.context.towers().add(tower);
         TowerFixtures.buffed(tower, this.context, TowerModifiers.damagePercent(0.3f));
 
         tower.buyUpgrade(node);
 
-        assertThat(tower.damageCurrent()).isEqualTo((int) (tower.damageBase * (1f + 0.2f + 0.3f)));
+        assertThat(tower.damageCurrent()).isEqualTo((int) (base * (1f + 0.2f + 0.3f)));
     }
 
     @Test

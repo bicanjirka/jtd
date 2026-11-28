@@ -8,7 +8,9 @@ import td.tower.NodeWords;
 import td.tower.Tower;
 import td.tower.TowerBaseStats;
 import td.tower.TowerFactory;
+import td.tower.TowerRecord;
 import td.tower.TowerStat;
+import td.tower.TowerTally;
 import td.tower.TowerVisitor;
 import td.tower.ability.AbilityUnits;
 import td.tower.proc.HitAdjustment;
@@ -145,9 +147,11 @@ public final class FakeTower extends AbstractTower {
         super.recalculateStats();
     }
 
-    /** Sets the kill count directly, skipping real damage. */
+    /** Sets the kill count directly, skipping real damage, the way a loaded game brings it back. */
     public void setKillCount(int killCount) {
-        this.killCount = killCount;
+        TowerRecord now = this.record();
+        TowerTally tally = TowerTally.of(now.tally().xp(), now.tally().damageDealt(), killCount);
+        this.restore(new TowerRecord(tally, now.paid(), now.use()));
     }
 
     /** Its focus now stands at {@code steps}, as its attacks would have built it. */

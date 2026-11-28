@@ -89,14 +89,12 @@ public abstract class AbstractTower implements Tower {
     private static final OwnedMechanics<Mechanic> NO_MECHANICS = new OwnedMechanics<>(MechanicCatalogue.empty());
 
     protected final GameWorld context;
-    protected final int boardX;
-    protected final int boardY;
+    private final int boardX;
+    private final int boardY;
     protected final int centerX;
     protected final int centerY;
-    protected final float rangeBase;
-    protected final int damageBase;
+    private final float rangeBase;
     protected final int coolDownMax;
-    protected final float critChanceBase;
     private final TowerBaseStats baseStats;
     /** The authored stats resolved with nothing on them: what every row's base reads from. */
     private final TowerStats authored;
@@ -109,10 +107,10 @@ public abstract class AbstractTower implements Tower {
     /** How many mobs had gone live when this tower was built; only later ones count for its XP. */
     private final long entriesBeforeBuilt;
     // damageDealt is a long read on the EDT; a non-volatile long read may tear.
-    protected volatile boolean selected = false;
-    protected volatile long damageDealt = 0;
+    private volatile boolean selected = false;
+    private volatile long damageDealt = 0;
     private volatile WaveDamageTally waveDamage = WaveDamageTally.none();
-    protected volatile int killCount = 0;
+    private volatile int killCount = 0;
     private volatile UpgradeState upgrades = UpgradeState.none();
     private volatile TowerStats stats;
     private volatile boolean removed = false;
@@ -160,10 +158,8 @@ public abstract class AbstractTower implements Tower {
         this.price = context.towers().priceOf(t);
         this.entriesBeforeBuilt = context.enemies().entries();
         this.type = t;
-        this.damageBase = base.damage();
         this.rangeBase = base.range();
         this.coolDownMax = base.coolDownMax();
-        this.critChanceBase = base.critChanceBase();
         this.baseStats = base;
         this.context = context;
         int scale = context.getBoard().scale();
