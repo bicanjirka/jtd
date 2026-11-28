@@ -135,7 +135,7 @@ final class AmberHiveLevel {
                     .withHealthAndPrice(Math.round(simple.baseHealth() * 0.9f), simple.price())
                     .withBaseSpeed(simple.baseSpeed() * 0.7f)
                     .withAdditionalAbilities(List.of(IdentifiedAbility.named("pupate", new Ability(AbilityTerm.PUPATE,
-                            new OnceTrigger(180), new SpawnEnemiesAction("cocoon", 1, true))))));
+                            OnceTrigger.within(120, 280), new SpawnEnemiesAction("cocoon", 1, true))))));
 
     private static final ArcCornerSmoothing SMOOTHING = new ArcCornerSmoothing(0.22, 8);
 

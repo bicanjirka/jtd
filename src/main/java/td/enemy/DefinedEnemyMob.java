@@ -1210,6 +1210,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         for (int i = 0; i < abilities.size(); i++) {
             Ability ability = abilities.get(i);
             AbilityState state = this.abilityStates.get(i);
+            state.drawMoment(ability.trigger(), this.gameWorld.random());
             AbilityContext context = new MobAbilityContext(this, this.gameWorld, gameTime, state.source());
             if (AbilityEvaluator.shouldFire(ability.trigger(), state, context)) {
                 AbilityEvaluator.execute(ability.action(), context);

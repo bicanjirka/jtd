@@ -15,12 +15,14 @@ import td.fixtures.BoardFixtures;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.util.GameWorld;
+import td.util.RandomSource;
 import td.wave.Path;
 import td.wave.Vec2;
 
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 
 /**
  * Abilities cast by a live mob: when it sees the moment each trigger waits for, and where each action lands.
@@ -260,6 +262,44 @@ class DefinedEnemyMobAbilityTest {
 
         assertThat(this.world.enemies().getEnemies()).filteredOn(mob -> mob != caller)
                 .extracting(EnemyMob::getRank).containsExactly(Rank.ELITE);
+    }
+
+    @Test
+    void aOnceTriggerWithAWindowFiresAtTheMomentItsMobDrewAnywhereInIt() {
+        int earliest = 2;
+        int latest = 6;
+
+        int soonest = castTickOfAWindowedCaller(() -> 0.0, earliest, latest);
+        int last = castTickOfAWindowedCaller(() -> 0.999, earliest, latest);
+
+        assertThat(soonest).isEqualTo(earliest);
+        assertThat(last).isEqualTo(latest);
+    }
+
+    @Test
+    void aMobOnlyBuiltDrawsNoMomentFromTheGamesRandom() {
+        GameWorld world = WorldFixtures.newWorldOnStraightPath(() -> {
+            throw new AssertionError("drew from the game's random");
+        });
+
+        EnemyDefinition caller = casting("caller", OnceTrigger.within(2, 6), new SpawnEnemiesAction("guard", 1, false));
+
+        assertThatCode(() -> EnemyFixtures.liveMob(world, caller)).doesNotThrowAnyException();
+    }
+
+    /** The tick a caller whose once-trigger spans {@code earliest} to {@code latest} first spawns, drawing from {@code random}. */
+    private static int castTickOfAWindowedCaller(RandomSource random, int earliest, int latest) {
+        GameWorld world = WorldFixtures.newWorldOnStraightPath(random);
+        world.getEnemyCatalog().register(EnemyFixtures.simpleDefinition("guard"));
+        DefinedEnemyMob caller = EnemyFixtures.liveMob(world,
+                casting("caller", OnceTrigger.within(earliest, latest), new SpawnEnemiesAction("guard", 1, false)));
+        for (int tick = 1; tick <= 2 * latest; tick++) {
+            caller.doTick(tick);
+            if (world.enemies().getEnemies().length > 1) {
+                return tick;
+            }
+        }
+        return -1;
     }
 
     @Test

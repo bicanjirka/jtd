@@ -1,6 +1,7 @@
 package td.enemy;
 
 import td.damage.AttackOrigin;
+import td.util.RandomSource;
 import td.util.ThreadConfined;
 
 /**
@@ -17,6 +18,7 @@ public final class AbilityState {
     private boolean fired;
     private boolean waitingForReset;
     private boolean armed;
+    private boolean momentDrawn;
 
     private AbilityState(int ticksRemaining) {
         this.ticksRemaining = ticksRemaining;
@@ -38,6 +40,25 @@ public final class AbilityState {
             case OnDodgeTrigger t -> 0;
             case KinFallenTrigger t -> t.afterTicks();
         };
+    }
+
+    /**
+     * The first time it runs, moves a once-trigger with a window to a moment drawn from it; afterwards, and for any
+     * other trigger, does nothing. Drawn on the mob's first live tick rather than at its birth, so a mob built only
+     * to be shown draws nothing from the game's random.
+     */
+    void drawMoment(AbilityTrigger trigger, RandomSource random) {
+        if (this.momentDrawn) {
+            return;
+        }
+        this.momentDrawn = true;
+        int window = switch (trigger) {
+            case OnceTrigger once -> once.latestTicks() - once.delayTicks();
+            default -> 0;
+        };
+        if (window > 0) {
+            this.ticksRemaining += random.nextIndex(window + 1);
+        }
     }
 
     AttackOrigin source() {

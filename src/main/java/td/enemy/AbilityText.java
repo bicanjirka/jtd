@@ -46,7 +46,10 @@ final class AbilityText {
             case PeriodicTrigger periodic -> "every " + seconds(periodic.intervalTicks())
                     + (periodic.minHealthFraction() > 0f
                             ? ", while above " + TermNumbers.percent(periodic.minHealthFraction()) + " health" : "");
-            case OnceTrigger once -> "once, after " + seconds(once.delayTicks());
+            case OnceTrigger once -> once.hasWindow()
+                    ? "once, after " + TermNumbers.number(once.delayTicks() / TickRate.TICKS_PER_SECOND) + " to "
+                            + seconds(once.latestTicks())
+                    : "once, after " + seconds(once.delayTicks());
             case HealthThresholdTrigger threshold -> "once, below " + TermNumbers.percent(threshold.fraction())
                     + " health";
             case OnDeathTrigger _ -> "when it dies";

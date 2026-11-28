@@ -573,17 +573,6 @@ the feature request's paper values and were never measured in play. The Warden's
 - **Approach:** in the bundle's final balancing, measure each Sniper build with `TowerBench --towers sniper`; every number
   here is a named constant.
 
-### A Larva always pupates at the same moment
-
-A Larva spins its cocoon a fixed time after it appears, so every Larva of a column pupates on the same stretch of
-path and the cocoons line up where a player learns to aim.
-
-- **Where:** `OnceTrigger`, `AbilityEvaluator`, the per-mob `AbilityState` built in `DefinedEnemyMob`'s constructor,
-  and the Larva in `AmberHiveLevel`.
-- **Approach:** a once-trigger over a window of ticks, its moment drawn once per mob at spawn from
-  `GameWorld.random()` so headless runs still reproduce; `AbilityText` says "once, after 6 to 14 s". Give the Larva's
-  Pupate a window around its present delay.
-
 ## Interface
 
 ### An open tooltip may not grow when its content changes
