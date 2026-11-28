@@ -863,19 +863,15 @@ public final class MortarTower extends AbstractTower {
         return visitor.visitMortarTower(this);
     }
 
-    /** What a fight changes, ready for the next as {@link #ready()} builds it; a wave's end replaces it whole. */
+    /** What a fight changes, as {@link #ready()} builds it; a wave's end replaces it whole. */
     @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
     private static final class MortarFight {
-
         private final List<Zone> flares = new ArrayList<>();
         private final List<VolleyShell> volleyLeft = new ArrayList<>();
         private final FireClock clock = new FireClock(COOLDOWN_MAX);
         /** How many periods the reload under way takes: the volley's factor times the load time of what it loads. */
         private double reloadPeriods = 1.0;
         private Optional<EnemyMob> target = Optional.empty();
-
-        private MortarFight() {
-        }
 
         static MortarFight ready() {
             return new MortarFight();

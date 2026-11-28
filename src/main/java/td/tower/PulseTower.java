@@ -360,10 +360,9 @@ public final class PulseTower extends AbstractTower {
         return visitor.visitPulseTower(this);
     }
 
-    /** What a fight changes, ready for the next as {@link #ready()} builds it; a wave's end replaces it whole. */
+    /** What a fight changes, as {@link #ready()} builds it; a wave's end replaces it whole. */
     @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
     private static final class PulseFight {
-
         /** How many ticks each enemy inside has stood in the field this visit, in the order they came in. */
         private final Map<EnemyMob, Integer> visits = new LinkedHashMap<>();
         private final FireClock clock = new FireClock(0);
@@ -371,9 +370,6 @@ public final class PulseTower extends AbstractTower {
         private int shadowLeft;
         private boolean fullTollInside;
         private OptionalInt lastKnell = OptionalInt.empty();
-
-        private PulseFight() {
-        }
 
         static PulseFight ready() {
             return new PulseFight();

@@ -536,19 +536,15 @@ public final class SniperTower extends AbstractTower {
         }
     }
 
-    /** What a fight changes, ready for the next as {@link #ready()} builds it; a wave's end replaces it whole. */
+    /** What a fight changes, as {@link #ready()} builds it; a wave's end replaces it whole. */
     @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
     private static final class SniperFight {
-
         private final AimFocus focus = new AimFocus();
         private final FireClock clock = new FireClock(COOLDOWN_MAX);
         private final List<Fired> bullets = new ArrayList<>();
         private final List<Hopping> hops = new ArrayList<>();
         private Optional<EnemyMob> target = Optional.empty();
         private Optional<Execution> lastExecution = Optional.empty();
-
-        private SniperFight() {
-        }
 
         static SniperFight ready() {
             return new SniperFight();

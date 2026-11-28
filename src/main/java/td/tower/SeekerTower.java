@@ -553,10 +553,9 @@ public final class SeekerTower extends AbstractTower {
         }
     }
 
-    /** What a fight changes, ready for the next as {@link #ready()} builds it; a wave's end replaces it whole. */
+    /** What a fight changes, as {@link #ready()} builds it; a wave's end replaces it whole. */
     @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
     private static final class SeekerFight {
-
         private final SeekerNest nest = new SeekerNest();
         private final List<ShatterMark> shatterMarks = new ArrayList<>();
         private final FrozenLedger frozen = new FrozenLedger();
@@ -567,9 +566,6 @@ public final class SeekerTower extends AbstractTower {
         private int freezes;
         private boolean releaseDue;
         private double ringRadians;
-
-        private SeekerFight() {
-        }
 
         static SeekerFight ready() {
             return new SeekerFight();

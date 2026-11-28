@@ -323,18 +323,14 @@ public final class CinderTower extends AbstractTower {
         return visitor.visitCinderTower(this);
     }
 
-    /** What a fight changes, ready for the next as {@link #ready()} builds it; a wave's end replaces it whole. */
+    /** What a fight changes, as {@link #ready()} builds it; a wave's end replaces it whole. */
     @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
     private static final class CinderFight {
-
         /** Each enemy the cone fed this tick and what it was fed, for the look. */
         private final List<Caught> caught = new ArrayList<>();
         private final FireClock clock = new FireClock(RELOAD_PERIOD_TICKS - 1);
         private int streamLeft;
         private Optional<EnemyMob> target = Optional.empty();
-
-        private CinderFight() {
-        }
 
         static CinderFight ready() {
             return new CinderFight();

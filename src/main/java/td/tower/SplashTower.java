@@ -860,10 +860,9 @@ public final class SplashTower extends AbstractTower {
         HEXER
     }
 
-    /** What a fight changes, ready for the next as {@link #ready} builds it; a wave's end replaces it whole. */
+    /** What a fight changes, as {@link #ready} builds it; a wave's end replaces it whole. */
     @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
     private static final class SplashFight {
-
         private final FireClock clock = new FireClock(COOLDOWN_MAX);
         private final TagLedger tags = new TagLedger();
         private final HexKeeper hexKeeper;

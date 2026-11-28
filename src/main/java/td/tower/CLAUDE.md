@@ -32,7 +32,7 @@
   may round to a tick.
 - Every wave starts with every tower ready (ADR 0021): `endWave()` at the clear and `readyForWave()` at the send drop
   what the wave built up. Shared state resets in `AbstractTower`, mechanics are renewed, and each tower's own fight state
-  (its `FireClock`, targets, counters, stores) resets in `endFight()`. A new field a fight changes resets there; ready is
+  (its `FireClock`, targets, counters, stores) is one `*Fight` holder that `endFight()` replaces whole. Ready is
   what waiting with nothing in reach leaves (a full nest), never what the wait's length leaves.
 - A turret or beam starts at `restHeading()` (toward the nearest path point) and, between waves with nothing to aim at,
   `settle()`s back to it; `takeRestPose()` snaps it there as a wave starts. A beat on a clock counts

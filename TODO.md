@@ -187,20 +187,6 @@ Javadoc says so; `TowerPlacement` keeps the order by hand.
   `restore(TowerRecord)` stops setting it. Tests build towers with `new` in about 200 places: route them
   through a `TowerFixtures` factory first, so the new parameter lands in one place.
 
-### A tower's fight state is written twice and reset by hand
-
-**Trigger:** passed unpaid: the next-gen bundle edited every leaf and left this as it was. Scheduled in
-`docs/quality/tower.md`, phase 2.
-
-A leaf tower's fight state (its `FireClock`, targets, counters, stores) starts in its field initialisers
-and is set again, to the same values, in `endFight()`. Only `tower/CLAUDE.md` says that a new field a
-fight changes resets there, so a field that misses it carries one wave into the next.
-
-- **Where:** the leaf towers' fight fields and `endFight()` overrides; the rule in `tower/CLAUDE.md`.
-- **Approach:** gather each leaf's fight fields into a small `*Fight` holder that its constructor and
-  `endFight()` both build with `new`, so a new fight field is reset by being in it. Delete the
-  `tower/CLAUDE.md` rule once every leaf has one.
-
 ### A cache kept until what it was worked out for changes is written six ways
 
 Each keeps the last answer with the key it was worked out for and works it out again when the key moves: by identity
