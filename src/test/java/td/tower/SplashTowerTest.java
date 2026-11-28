@@ -125,6 +125,19 @@ class SplashTowerTest {
     }
 
     @Test
+    void aWaveStartsWithAStoneReadyAndNoneOfTheLastWaveInFlight() {
+        SplashTower tower = this.tower();
+        this.enemies(near(tower, 2, 0));
+        this.run(tower, 1);
+        tower.readyForWave();
+        int sent = this.now;
+
+        this.run(tower, 1);
+
+        assertThat(tower.stonesInFlight()).extracting(stone -> stone.flight().firedAt()).containsExactly(sent);
+    }
+
+    @Test
     void aStoneLandsWhereItsTargetStoodWhenItWasThrown() {
         SplashTower tower = this.tower();
         FakeEnemyMob target = near(tower, 1, 0);
