@@ -38,7 +38,7 @@ class DevControlsTest {
 
     private final GameEngine engine = FakeGameHost.newBoundEngine();
     private final GameWorld world = this.engine.getGameWorld();
-    private final DevControls dev = new DevControls(this.world);
+    private final DevControls dev = new DevControls(this.world, this.engine::cellHighlight);
 
     DevControlsTest() {
         this.world.playtestHooks().add(this.dev::doTick);
@@ -244,7 +244,7 @@ class DevControlsTest {
         this.engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
         Tower tower = this.placeSniper(1, 1);
         String withoutSelection = this.dev.grantXpToSelected(100);
-        tower.setSelected(true);
+        this.select(tower);
         this.dev.runPending();
 
         String withSelection = this.dev.grantXpToSelected(100);
@@ -439,7 +439,7 @@ class DevControlsTest {
         DevSelection nothing = this.dev.selection();
         this.selectFirstEnemy();
         DevSelection enemy = this.dev.selection();
-        tower.setSelected(true);
+        this.select(tower);
         this.dev.runPending();
 
         assertThat(nothing.kind()).isEqualTo(DevSelection.Kind.NONE);
@@ -457,7 +457,7 @@ class DevControlsTest {
         DefinedEnemyMob mob = this.world.enemies().getEnemies()[0].accept(defined -> defined);
         String enemy = this.dev.selection().description();
 
-        tower.setSelected(true);
+        this.select(tower);
         this.dev.runPending();
 
         assertThat(enemy).isEqualTo("#" + mob.id() + " " + mob.definition().displayName());
@@ -469,7 +469,7 @@ class DevControlsTest {
         this.engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
         Tower jammed = this.placeSniper(1, 1);
         Tower neighbour = this.placeSniper(2, 1);
-        jammed.setSelected(true);
+        this.select(jammed);
         this.dev.runPending();
         this.dev.grantToSelectedTower(TowerTerm.JAMMED, List.of(0.5f, 30f, 1f));
         this.dev.runPending();
@@ -491,7 +491,7 @@ class DevControlsTest {
     void aTowerTermThePanelCannotGrantIsRefusedWithItsReason() {
         this.engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
         Tower tower = this.placeSniper(1, 1);
-        tower.setSelected(true);
+        this.select(tower);
         this.dev.runPending();
 
         String message = this.dev.grantToSelectedTower(TowerTerm.NEST, List.of());
@@ -504,7 +504,7 @@ class DevControlsTest {
         this.engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
         Tower tower = this.placeSniper(1, 1);
         String withoutSelection = this.dev.grantToSelectedTower(TowerTerm.HASTE, List.of(5f, 50f));
-        tower.setSelected(true);
+        this.select(tower);
         this.dev.runPending();
 
         String withSelection = this.dev.grantToSelectedTower(TowerTerm.HASTE, List.of(5f, 50f));
@@ -544,7 +544,13 @@ class DevControlsTest {
     private Tower placeSniper(int cellX, int cellY) {
         this.engine.startPlacing(TowerFactory.Type.SNIPER, 0f);
         this.engine.mouseClicked(BoardFixtures.cellCenter(cellX), BoardFixtures.cellCenter(cellY));
+        this.engine.unSelectTower();
         return this.engine.cells().at(cellX, cellY).tower().orElseThrow();
+    }
+
+    /** Selects {@code tower} the way a click on it does. */
+    private void select(Tower tower) {
+        this.engine.mouseClicked(tower.getX(), tower.getY());
     }
 
     private void tickUntilClear() {

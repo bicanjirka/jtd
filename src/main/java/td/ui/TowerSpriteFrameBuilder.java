@@ -85,12 +85,15 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
 
     private final List<TowerSpriteDraw> draws = new ArrayList<>();
     private final GameWorld world;
+    private final TowerSelection selection;
     private final int gameTime;
     private final double interpolationAlpha;
     private final double animationSeconds;
 
-    public TowerSpriteFrameBuilder(GameWorld world, int gameTime, double interpolationAlpha, double animationSeconds) {
+    public TowerSpriteFrameBuilder(GameWorld world, TowerSelection selection, int gameTime, double interpolationAlpha,
+            double animationSeconds) {
         this.world = world;
+        this.selection = selection;
         this.gameTime = gameTime;
         this.interpolationAlpha = interpolationAlpha;
         this.animationSeconds = animationSeconds;
@@ -296,7 +299,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         TierRise rise = tower.tierRise();
         float lifeSeconds = this.lifeSeconds(tower);
         this.draws.add(new TowerSpriteDraw(body, tree.highestOpenTier(tower, this.world), pose, tower.getBoardX(),
-                tower.getBoardY(), tower.isSelected(), tower.getX(), tower.getY(), tower.getRangeReal(), tower.getMinimumRangeReal(),
+                tower.getBoardY(), this.selection.isOn(tower), tower.getX(), tower.getY(), tower.getRangeReal(), tower.getMinimumRangeReal(),
                 (float) headingRadians, this.upgradeReady(tower), rise.from(),
                 this.progress(rise.ticksSince(this.gameTime, RISE_TICKS), RISE_TICKS),
                 this.progress(tower.ticksSincePlaced(this.gameTime, SETTLE_TICKS), SETTLE_TICKS), lifeSeconds));

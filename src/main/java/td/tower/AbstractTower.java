@@ -91,7 +91,6 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     /** How many mobs had gone live when this tower was built; only later ones count for its XP. */
     private final long entriesBeforeBuilt;
     private final TowerAccounting accounting = new TowerAccounting();
-    private volatile boolean selected = false;
     private volatile boolean removed = false;
     private final ActiveTowerStatuses statuses = new ActiveTowerStatuses();
     private final ProcActions procActions = new TowerProcActions();
@@ -787,14 +786,6 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
             }
         }
         return terms;
-    }
-
-    public boolean isSelected() {
-        return this.selected;
-    }
-
-    public void setSelected(boolean selected) {
-        this.selected = selected;
     }
 
     public int getX() {

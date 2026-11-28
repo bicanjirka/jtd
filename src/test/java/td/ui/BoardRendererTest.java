@@ -38,10 +38,9 @@ class BoardRendererTest {
         GameEngine engine = newEngine();
         GameWorld context = engine.getGameWorld();
         Tower tower = TowerFixtures.tower(TowerFactory.Type.SNIPER, context, 1, 2);
-        tower.setSelected(true);
         context.towers().add(tower);
 
-        RenderFrame frame = rendererFor(context).buildFrame(0, 0.0, 0.0);
+        RenderFrame frame = rendererFor(context, CellHighlight.select(1, 2)).buildFrame(0, 0.0, 0.0);
 
         TowerSheet sheet = frame.towerSheet().orElseThrow();
         assertThat(sheet.x()).isEqualTo(tower.getX());

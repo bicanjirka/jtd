@@ -73,7 +73,9 @@ public final class BoardRenderer {
         LoadedLevel level = this.world.level();
 
         List<CellDraw> cells = new ArrayList<>();
-        CellDraw highlighted = CellFrameBuilder.build(this.highlight.get(), level.cells(), this.world.economy());
+        CellHighlight highlight = this.highlight.get();
+        TowerSelection selection = TowerSelection.of(highlight, level.board().scale());
+        CellDraw highlighted = CellFrameBuilder.build(highlight, level.cells(), this.world.economy());
         if (highlighted != null) {
             cells.add(highlighted);
         }
@@ -84,9 +86,9 @@ public final class BoardRenderer {
             enemy.accept(enemyFrameBuilder);
         }
 
-        TowerSpriteFrameBuilder spriteFrameBuilder = new TowerSpriteFrameBuilder(this.world, gameTime, interpolationAlpha,
-                animationSeconds);
-        TowerEffectFrameBuilder effectFrameBuilder = new TowerEffectFrameBuilder(this.world, gameTime,
+        TowerSpriteFrameBuilder spriteFrameBuilder = new TowerSpriteFrameBuilder(this.world, selection, gameTime,
+                interpolationAlpha, animationSeconds);
+        TowerEffectFrameBuilder effectFrameBuilder = new TowerEffectFrameBuilder(this.world, selection, gameTime,
                 interpolationAlpha, animationSeconds);
         for (Tower tower : this.world.towers().all()) {
             tower.accept(spriteFrameBuilder);
@@ -108,7 +110,7 @@ public final class BoardRenderer {
         Optional<InfoSheet> enemySheet = inspection
                 .map(found -> EnemyStatText.live(found, new StatWording(board.scale())));
 
-        Optional<TowerSheet> towerSheet = this.world.towers().all().stream().filter(Tower::isSelected).findFirst()
+        Optional<TowerSheet> towerSheet = selection.among(this.world.towers().all())
                 .map(tower -> new TowerSheet(tower.getX(), tower.getY(), TowerSheetText.status(liveInspection(tower),
                         this.sheetCache)));
 

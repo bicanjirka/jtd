@@ -1,5 +1,7 @@
 package td.dev;
 
+import td.board.BoardGeometry;
+import td.cell.CellHighlight;
 import td.damage.AttackOrigin;
 import td.damage.AttackProfile;
 import td.damage.Damage;
@@ -27,6 +29,7 @@ import java.util.Optional;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.stream.IntStream;
 
 /**
@@ -40,6 +43,7 @@ public final class DevControls {
     private static final EnemyMobVisitor<DefinedEnemyMob> AS_DEFINED = mob -> mob;
 
     private final GameWorld world;
+    private final Supplier<CellHighlight> highlight;
     /** The panel as an attacker: what its effects deal is periodic, so it never crits or spends a mark. */
     private final AttackOrigin origin = AttackOrigin.fresh();
     private final AttackProfile attack = AttackProfile.none().asPeriodic().withOrigin(this.origin);
@@ -53,8 +57,9 @@ public final class DevControls {
     private volatile boolean observeSpawns;
 
     /** Register it with the world's {@link GameWorld#playtestHooks() playtest hooks}. */
-    public DevControls(GameWorld world) {
+    public DevControls(GameWorld world, Supplier<CellHighlight> highlight) {
         this.world = world;
+        this.highlight = highlight;
         this.hexCaster = new TowerlessHexCaster(world.enemies(), () -> world.getBoard().scale(), this.attack);
         this.jammer = new DevJammer(world);
         world.enemyObservation().name(this.origin, "dev:effect");
@@ -341,7 +346,13 @@ public final class DevControls {
     }
 
     public Optional<Tower> selectedTower() {
-        return this.world.towers().all().stream().filter(Tower::isSelected).findFirst();
+        CellHighlight selection = this.highlight.get();
+        if (selection.kind() != CellHighlight.Kind.SELECT) {
+            return Optional.empty();
+        }
+        BoardGeometry board = this.world.getBoard();
+        return this.world.towers().all().stream()
+                .filter(tower -> selection.isOn(board.cellX(tower.getX()), board.cellY(tower.getY()))).findFirst();
     }
 
     /** Runs the queued changes. Call on the game-loop thread only. */

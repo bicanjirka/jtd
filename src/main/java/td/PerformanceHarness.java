@@ -159,7 +159,7 @@ public final class PerformanceHarness {
         while (!offered.isEmpty() && inspected.buyUpgrade(offered.getFirst())) {
             offered = inspected.offeredUpgrades(engine.getGameWorld());
         }
-        inspected.setSelected(true);
+        engine.mouseClicked(inspected.getX(), inspected.getY());
 
         for (int t = 1; t <= TICKS_PER_PASS && !engine.outcome().isOver(); t++) {
             engine.nextWave();

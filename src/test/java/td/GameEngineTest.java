@@ -888,7 +888,7 @@ class GameEngineTest {
     private static GameEngine clearedFirstRound(List<WaveDefinition> wavesA, List<WaveDefinition> wavesB) {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.twoPathLevelWith(wavesA, wavesB).withCustomEnemies(List.of(WEAKLING)));
-        DevControls dev = new DevControls(engine.getGameWorld());
+        DevControls dev = new DevControls(engine.getGameWorld(), engine::cellHighlight);
         engine.nextWave();
         dev.killAll();
         dev.runPending();
@@ -1301,7 +1301,6 @@ class GameEngineTest {
         engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
         placeSniper(engine, 0, 0);
         Tower secondCopy = placeSniper(engine, 1, 0);
-        secondCopy.setSelected(true);
         int creditsBeforeUpgrade = engine.getGameWorld().economy().getCredits();
         UpgradeNode second = secondCopy.offeredUpgrades(engine.getGameWorld()).get(1);
 
@@ -1756,7 +1755,7 @@ class GameEngineTest {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("walker")), 100)
                 .withCustomEnemies(List.of(post)));
-        DevControls dev = new DevControls(engine.getGameWorld());
+        DevControls dev = new DevControls(engine.getGameWorld(), engine::cellHighlight);
         dev.spawnWave("post", Rank.GRUNT, 0);
 
         dev.runPending();
@@ -1775,7 +1774,7 @@ class GameEngineTest {
     void anEnemyFromTheSpawnBoxThatLeaksCostsNoLife() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("walker")), 100));
-        DevControls dev = new DevControls(engine.getGameWorld());
+        DevControls dev = new DevControls(engine.getGameWorld(), engine::cellHighlight);
         int initialLives = engine.getGameWorld().economy().getLives();
         dev.spawnWave("walker", Rank.GRUNT, 0);
 
@@ -2125,7 +2124,7 @@ class GameEngineTest {
         engine.loadLevel(LevelFixtures.twoPathLevelWith(List.of(new WaveDefinition("weakling").withClearBonus(3)),
                 List.of(new WaveDefinition("weakling").withClearBonus(4))).withCustomEnemies(List.of(WEAKLING)));
         engine.getGameWorld().playtestRules().setClearBonusPercent(200);
-        DevControls dev = new DevControls(engine.getGameWorld());
+        DevControls dev = new DevControls(engine.getGameWorld(), engine::cellHighlight);
 
         engine.nextWave();
         dev.killAll();
@@ -2198,7 +2197,7 @@ class GameEngineTest {
                 List.of(new Ability(AbilityTerm.HATCH, new OnceTrigger(5), new SpawnEnemiesAction("hatchling", 1, true))));
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(List.of(), 100).withCustomEnemies(List.of(egg, hatchling)));
-        DevControls dev = new DevControls(engine.getGameWorld());
+        DevControls dev = new DevControls(engine.getGameWorld(), engine::cellHighlight);
         dev.setObserveSpawns(true);
         dev.spawnWave("egg", Rank.GRUNT, 0);
 

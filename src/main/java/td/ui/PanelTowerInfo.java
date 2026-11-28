@@ -93,11 +93,7 @@ public class PanelTowerInfo extends JPanel implements EconomyListener {
     }
 
     public void setTower(Tower t) {
-        if (this.selectedTower != null) {
-            this.selectedTower.setSelected(false);
-        }
         this.selectedTower = t;
-        this.selectedTower.setSelected(true);
         this.updateInterface();
     }
 
@@ -217,9 +213,6 @@ public class PanelTowerInfo extends JPanel implements EconomyListener {
     }
 
     public void unselectTower() {
-        if (this.selectedTower != null) {
-            this.selectedTower.setSelected(false);
-        }
         this.selectedTower = null;
         this.closeTooltips();
     }

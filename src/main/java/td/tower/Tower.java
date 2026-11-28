@@ -53,10 +53,6 @@ public interface Tower {
 
     <R> R accept(TowerVisitor<R> visitor);
 
-    boolean isSelected();
-
-    void setSelected(boolean selected);
-
     /** What the info panel shows: stats as authored and now, behaviours, kills, damage and upgrades. */
     TowerInspection inspect();
 

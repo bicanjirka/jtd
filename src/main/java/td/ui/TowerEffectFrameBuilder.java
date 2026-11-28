@@ -224,6 +224,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     private final List<FlameDraw.Stream> streams = new ArrayList<>();
     private final Map<EnemyMob, Burning> burning = new LinkedHashMap<>();
     private final int scale;
+    private final TowerSelection selection;
     private final int gameTime;
     private final double interpolationAlpha;
     private final double animationSeconds;
@@ -233,8 +234,10 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     /** The foot of the tower being visited, where what it does at itself stands. */
     private float towerFoot;
 
-    public TowerEffectFrameBuilder(GameWorld world, int gameTime, double interpolationAlpha, double animationSeconds) {
+    public TowerEffectFrameBuilder(GameWorld world, TowerSelection selection, int gameTime, double interpolationAlpha,
+            double animationSeconds) {
         this.world = world;
+        this.selection = selection;
         this.scale = world.level().board().scale();
         this.gameTime = gameTime;
         this.interpolationAlpha = interpolationAlpha;
@@ -730,7 +733,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
                 lanternY, (float) enemy.getX(), (float) enemy.getY(), this.scale * SPOTLIGHT_WIDTH_CELLS)));
         this.lightEdge(tower);
         this.litEnemies(tower);
-        if (tower.isSelected()) {
+        if (this.selection.isOn(tower)) {
             for (Tower lit : tower.litTowers()) {
                 this.add(new TowerStatusDraw(Palette.TOWER_AURA_LIT_MARK, lit.getBoardX() + this.scale * 0.15f,
                         lit.getBoardY() + this.scale * 0.85f, this.scale * STATUS_MARKER_SCALE_FRACTION));
