@@ -1,5 +1,6 @@
 package td.enemy;
 
+import td.enemy.MobMoments.Moment;
 import td.path.Vec2;
 import td.world.GameWorld;
 
@@ -30,7 +31,7 @@ final class AbilitySpawnFactory {
                             health, price, shape.sizeMultiplier(), 1f, new Vec2(0, 0), caster.pathIndex());
                     DefinedEnemyMob spawned = new DefinedEnemyMob(definition, world, spawnParameters, rank);
                     spawned.spawnAtSamePositionAs(caster);
-                    spawned.recordAbilitySpawn(gameTime);
+                    spawned.moments().record(Moment.ABILITY_SPAWN, gameTime);
                     return spawned;
                 })
                 .toList();

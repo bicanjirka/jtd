@@ -5,6 +5,7 @@ import td.effect.EffectKind;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyInspection;
 import td.enemy.EnemyMob;
+import td.enemy.MobMoments.Moment;
 import td.level.LevelOutcome;
 import td.path.Point;
 import td.tower.Tower;
@@ -142,7 +143,7 @@ final class RunRecorder {
             PlayRecord.Foe foe = foeOf(mob);
             if (this.seen.add(mob)) {
                 this.healthIn += foe.maxHealth();
-                if (mob.accept(defined -> defined.ticksSinceAbilitySpawn(tick)).isPresent()) {
+                if (mob.accept(defined -> defined.moments().ticksSince(Moment.ABILITY_SPAWN, tick)).isPresent()) {
                     this.casts.merge(PlayRecord.Watch.spawnKey(foe.kind()), 1, Integer::sum);
                 }
             }
@@ -193,7 +194,7 @@ final class RunRecorder {
         held.stream().filter(kind -> !before.contains(kind))
                 .forEach(kind -> this.effectStarts.merge(kind, 1, Integer::sum));
         this.effectsHeld.put(mob, Set.copyOf(held));
-        mob.accept(DefinedEnemyMob::lastAbilityCast)
+        mob.accept(defined -> defined.moments().lastAbilityCast())
                 .filter(cast -> cast.tick() != this.lastCastTick.getOrDefault(mob, -1))
                 .ifPresent(cast -> {
                     this.lastCastTick.put(mob, cast.tick());

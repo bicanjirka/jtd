@@ -7,6 +7,7 @@ import td.damage.Damage;
 import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
+import td.enemy.MobMoments.Moment;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.LevelFixtures;
 import td.fixtures.WorldFixtures;
@@ -210,12 +211,12 @@ class DefinedEnemyMobTest {
 
         mob.doDamage(Damage.physical(100), AttackProfile.critChance(1f));
 
-        assertThat(mob.ticksSinceCriticalHit(0)).isEmpty();
+        assertThat(mob.moments().ticksSince(Moment.CRITICAL_HIT, 0)).isEmpty();
 
         mob.doTick(1);
 
-        assertThat(mob.ticksSinceCriticalHit(1)).hasValue(0);
-        assertThat(mob.ticksSinceCriticalHit(2)).hasValue(1);
+        assertThat(mob.moments().ticksSince(Moment.CRITICAL_HIT, 1)).hasValue(0);
+        assertThat(mob.moments().ticksSince(Moment.CRITICAL_HIT, 2)).hasValue(1);
     }
 
     @Test
@@ -226,7 +227,7 @@ class DefinedEnemyMobTest {
         mob.doDamage(Damage.physical(100));
         mob.doTick(1);
 
-        assertThat(mob.ticksSinceCriticalHit(1)).isEmpty();
+        assertThat(mob.moments().ticksSince(Moment.CRITICAL_HIT, 1)).isEmpty();
     }
 
     @Test

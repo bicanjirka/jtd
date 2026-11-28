@@ -7,6 +7,7 @@ import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.effect.EffectTemplate;
+import td.enemy.MobMoments.Moment;
 import td.stat.DisruptionPenalty;
 import td.world.GameWorld;
 import td.zone.Zone;
@@ -49,22 +50,22 @@ final class MobAbilityContext implements AbilityContext {
     @Override
     public boolean justDied() {
         return this.caster.isDead() && this.caster.fate() != EnemyInspection.Fate.LEAKED
-                && isNow(this.caster.ticksSinceDeath(this.gameTime));
+                && isNow(this.caster.moments().ticksSince(Moment.DEATH, this.gameTime));
     }
 
     @Override
     public boolean justTookCriticalHit() {
-        return isNow(this.caster.ticksSinceCriticalHit(this.gameTime));
+        return isNow(this.caster.moments().ticksSince(Moment.CRITICAL_HIT, this.gameTime));
     }
 
     @Override
     public boolean justDodged() {
-        return isNow(this.caster.ticksSinceDodge(this.gameTime));
+        return isNow(this.caster.moments().ticksSince(Moment.DODGE, this.gameTime));
     }
 
     @Override
     public boolean justTookDamage() {
-        return isNow(this.caster.ticksSinceDamageTaken(this.gameTime));
+        return isNow(this.caster.moments().ticksSince(Moment.DAMAGE_TAKEN, this.gameTime));
     }
 
     @Override
@@ -89,7 +90,7 @@ final class MobAbilityContext implements AbilityContext {
             case SelfTarget ignored -> 0f;
             case RadiusTarget radiusTarget -> radiusTarget.radius();
         };
-        this.caster.recordAbilityCast(template.kind(), castRadius, this.gameTime);
+        this.caster.moments().recordAbilityCast(template.kind(), castRadius, this.gameTime);
         MobObserver observer = this.caster.observer();
         if (observer.isOn()) {
             observer.report(new MobEvent.Cast(template.kind(), castRadius / this.world.getBoard().scale(), targets));
@@ -165,7 +166,7 @@ final class MobAbilityContext implements AbilityContext {
             }
         }
         // Drawn as a burst of speed, which is what a shove looks like on the board.
-        this.caster.recordAbilityCast(EffectKind.HASTENED, shove.radiusCells() * scale, this.gameTime);
+        this.caster.moments().recordAbilityCast(EffectKind.HASTENED, shove.radiusCells() * scale, this.gameTime);
         MobObserver observer = this.caster.observer();
         if (observer.isOn()) {
             observer.report(new MobEvent.Cast(EffectKind.HASTENED, shove.radiusCells(), reached));
@@ -185,7 +186,7 @@ final class MobAbilityContext implements AbilityContext {
             }
         };
         // Drawn as a heal, which is what a rewind gives back.
-        this.caster.recordAbilityCast(EffectKind.HEAL, radius, this.gameTime);
+        this.caster.moments().recordAbilityCast(EffectKind.HEAL, radius, this.gameTime);
     }
 
     private void rewindOthersWithin(int windowTicks, float radius) {

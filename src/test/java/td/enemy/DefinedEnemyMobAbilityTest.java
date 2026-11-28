@@ -113,13 +113,13 @@ class DefinedEnemyMobAbilityTest {
                         new RadiusTarget(RADIUS))));
         DefinedEnemyMob selfCaster = EnemyFixtures.liveMob(this.world,
                 casting("vanisher", new PeriodicTrigger(CAST_TICK), onItself(new InvisibleTemplate(100))));
-        boolean recordedBeforeCasting = aroundCaster.lastAbilityCast().isPresent();
+        boolean recordedBeforeCasting = aroundCaster.moments().lastAbilityCast().isPresent();
 
         EnemyFixtures.tickEnemies(this.world, 1, CAST_TICK);
 
         assertThat(recordedBeforeCasting).isFalse();
-        assertThat(aroundCaster.lastAbilityCast()).contains(new AbilityCast(EffectKind.SHIELD, RADIUS, CAST_TICK));
-        assertThat(selfCaster.lastAbilityCast()).contains(new AbilityCast(EffectKind.INVISIBLE, 0f, CAST_TICK));
+        assertThat(aroundCaster.moments().lastAbilityCast()).contains(new AbilityCast(EffectKind.SHIELD, RADIUS, CAST_TICK));
+        assertThat(selfCaster.moments().lastAbilityCast()).contains(new AbilityCast(EffectKind.INVISIBLE, 0f, CAST_TICK));
     }
 
     @Test

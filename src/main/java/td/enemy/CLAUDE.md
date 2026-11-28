@@ -94,13 +94,13 @@
   ticks, but still does on its death tick; its motion and the aura it carries run regardless.
 - A tower can kill a mob *after* that mob's own `doTick` ran this tick. So death, crit-taken and
   damage-taken moments are marked pending in `MobMoments` and stamped on the next `doTick`, and death-tick abilities fire only when
-  `ticksSinceDeath(gameTime)` is 0: exactly once, never during the fade. Until that capture, a dead
-  mob's `ticksSinceDeath` is empty, like any moment that hasn't happened.
+  `ticksSince(DEATH, gameTime)` is 0: exactly once, never during the fade. Until that capture, a dead
+  mob's death moment is empty, like any moment that hasn't happened.
 - `AbilitySpawnFactory` builds an ability spawn at the caster's position, on the caster's
   path and at the caster's rank; a caster that takes no lives on a leak spawns ones that take none. It uses `AbilitySpawnShape` (not `td.wave.SpawnShape`);
   `delaySpacingSlots` staggers members so they don't stack. `consumesSelf` is only defined for
-  one member. Spawns call `recordAbilitySpawn` and casts call `recordAbilityCast`; the UI draws
-  rings from both.
+  one member. A spawn records `ABILITY_SPAWN` and a cast `recordAbilityCast` in the
+  `MobMoments` the UI reads; it draws rings from both.
 - Invisibility is an `INVISIBLE` effect that raises `STEALTH`; `DefinedEnemyMob.isHidden()` is the
   only place that reads it. A reveal sets `STEALTH` to 0, which beats invisibility's 1.
 - A mob that stands in daylight (`GameWorld.daylight()`) casts nothing on its allies and adds no jam.

@@ -5,6 +5,7 @@ import td.damage.AttackProfile;
 import td.damage.Damage;
 import td.effect.DamageSink;
 import td.effect.Effect;
+import td.enemy.MobMoments.Moment;
 import td.fixtures.WorldFixtures;
 import td.stat.EnemyStat;
 import td.world.GameWorld;
@@ -35,7 +36,7 @@ class AgilityTest {
         assertThat(result.dodged()).isTrue();
         assertThat(result.credited()).isZero();
         assertThat(enemy.getHealth()).isEqualTo(health);
-        assertThat(enemy.ticksSinceDodge(1)).hasValue(0);
+        assertThat(enemy.moments().ticksSince(Moment.DODGE, 1)).hasValue(0);
     }
 
     @Test

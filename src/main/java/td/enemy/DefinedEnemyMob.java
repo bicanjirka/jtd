@@ -10,7 +10,6 @@ import td.effect.ActiveEffects;
 import td.effect.Effect;
 import td.effect.EffectCategory;
 import td.effect.EffectKind;
-import td.effect.EffectTransitions;
 import td.effect.FreezeMeter;
 import td.effect.IceKind;
 import td.effect.ShieldGauge;
@@ -66,7 +65,6 @@ public final class DefinedEnemyMob implements EnemyMob {
     private final List<AbilityState> abilityStates;
     private final ActiveEffects activeEffects = new ActiveEffects();
     private final TurnedHeals turnedHeals = new TurnedHeals();
-    private final EffectTransitions effectTransitions = new EffectTransitions();
     private final PathMotion motion;
     private final MobMoments moments = new MobMoments();
     private final MobHealth health;
@@ -81,8 +79,6 @@ public final class DefinedEnemyMob implements EnemyMob {
     private boolean onBoard;
     private int delay;
     private long entryOrdinal;
-    // Null until the first cast; never exposed as null.
-    private AbilityCast lastAbilityCast;
     private double facingRadians;
     private int ticksSinceSpawn;
     // Counts from spawn, so a fresh mob does not trivially satisfy an idle threshold.
@@ -162,6 +158,11 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     public <R> R accept(EnemyMobVisitor<R> visitor) {
         return visitor.visitDefined(this);
+    }
+
+    /** When each thing last happened to it, for the frame build and its own triggers to read. */
+    public MobMoments moments() {
+        return this.moments;
     }
 
     /** Unique among the mobs built in its world, from the moment it is built. */
@@ -448,7 +449,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         if (this.freezeMeter.isRunning()) {
             kinds.add(EffectKind.FREEZE);
         }
-        return this.effectTransitions.inGainedOrder(kinds);
+        return this.moments.inGainedOrder(kinds);
     }
 
     /**
@@ -712,19 +713,9 @@ public final class DefinedEnemyMob implements EnemyMob {
         return this.activeEffects.activeKinds();
     }
 
-    /** Empty if never gained. */
-    public OptionalInt ticksSinceEffectGained(EffectKind kind, int gameTime) {
-        return this.effectTransitions.ticksSinceGained(kind, gameTime);
-    }
-
     /** What its freeze is made of, or the last one's once it thawed. */
     public IceKind lastIce() {
         return this.lastIce;
-    }
-
-    /** How long ago {@code kind} was last lost, if no more than {@code ticks} ago. */
-    public OptionalInt effectLostWithin(EffectKind kind, int gameTime, int ticks) {
-        return this.effectTransitions.lostWithin(kind, gameTime, ticks);
     }
 
     /** Spawned, on the board and alive. */
@@ -852,71 +843,13 @@ public final class DefinedEnemyMob implements EnemyMob {
         return new TraitContext(this.getHealthFraction(), this.alliesNearby);
     }
 
-    /**
-     * Empty while alive, and after a death until the first {@code doTick} captures it, so the fade
-     * follows the simulation clock rather than the repaint rate.
-     */
-    public OptionalInt ticksSinceDeath(int gameTime) {
-        return this.moments.ticksSince(Moment.DEATH, gameTime);
-    }
-
-    /**
-     * Empty if never. Captured on the next {@code doTick}, like {@link #ticksSinceDeath},
-     * because {@code doDamage} has no game time.
-     */
-    public OptionalInt ticksSinceCriticalHit(int gameTime) {
-        return this.moments.ticksSince(Moment.CRITICAL_HIT, gameTime);
-    }
-
     /** How many hits it has dodged. */
     int dodges() {
         return this.dodges;
     }
 
-    /** Empty if it never dodged. Captured like {@link #ticksSinceCriticalHit}. */
-    public OptionalInt ticksSinceDodge(int gameTime) {
-        return this.moments.ticksSince(Moment.DODGE, gameTime);
-    }
-
-    /** Empty if its health was never turned back at once. Captured like {@link #ticksSinceCriticalHit}. */
-    public OptionalInt ticksSinceRewind(int gameTime) {
-        return this.moments.ticksSince(Moment.REWIND, gameTime);
-    }
-
-    /** Empty if no hit ever landed on a shield. Captured like {@link #ticksSinceCriticalHit}. */
-    public OptionalInt ticksSinceShieldHit(int gameTime) {
-        return this.moments.ticksSince(Moment.SHIELD_HIT, gameTime);
-    }
-
-    /** Empty if a hit never broke its last shield; running out of time isn't breaking. Captured like {@link #ticksSinceCriticalHit}. */
-    public OptionalInt ticksSinceShieldBroken(int gameTime) {
-        return this.moments.ticksSince(Moment.SHIELD_BROKEN, gameTime);
-    }
-
-    /** Empty if never. Captured like {@link #ticksSinceCriticalHit}. */
-    public OptionalInt ticksSinceDamageTaken(int gameTime) {
-        return this.moments.ticksSince(Moment.DAMAGE_TAKEN, gameTime);
-    }
-
-    public void recordAbilityCast(EffectKind kind, float radius, int gameTime) {
-        this.lastAbilityCast = new AbilityCast(kind, radius, gameTime);
-    }
-
-    public Optional<AbilityCast> lastAbilityCast() {
-        return Optional.ofNullable(this.lastAbilityCast);
-    }
-
-    public void recordAbilitySpawn(int gameTime) {
-        this.moments.record(Moment.ABILITY_SPAWN, gameTime);
-    }
-
     int ticksSinceLastHit() {
         return this.ticksSinceLastHit;
-    }
-
-    /** Empty for a mob that came from a wave. */
-    public OptionalInt ticksSinceAbilitySpawn(int gameTime) {
-        return this.moments.ticksSince(Moment.ABILITY_SPAWN, gameTime);
     }
 
     /**
@@ -934,7 +867,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         if (this.isDead()) {
             // Gated on the death capture, not on death: a tower can kill this mob after its own
             // doTick already ran this tick.
-            if (this.ticksSinceDeath(gameTime).equals(OptionalInt.of(0))) {
+            if (this.moments.ticksSince(Moment.DEATH, gameTime).equals(OptionalInt.of(0))) {
                 this.evaluateAbilities(gameTime);
                 this.endObservation(this.fate == EnemyInspection.Fate.LEAKED ? "leaked" : "killed");
             }
@@ -950,7 +883,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         }
         // After tick() so an expiry is seen the tick it happens; before the dead-return so a lethal
         // damage-over-time tick still records the loss.
-        this.effectTransitions.observe(this.activeEffects.activeKinds(), gameTime);
+        this.moments.observeEffects(this.activeEffects.activeKinds(), gameTime);
         if (this.isDead()) {
             return;
         }

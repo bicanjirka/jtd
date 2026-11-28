@@ -7,6 +7,7 @@ import td.enemy.BodyArchetype;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyMobVisitor;
+import td.enemy.MobMoments.Moment;
 import td.enemy.Rank;
 import td.enemy.SupportAura;
 import td.term.Term;
@@ -309,7 +310,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             Optional<SupportAura> supportAura) {
         if (mob.isDead()) {
             this.foot = (float) mob.getY();
-            int age = mob.ticksSinceDeath(this.gameTime).orElse(0);
+            int age = mob.moments().ticksSince(Moment.DEATH, this.gameTime).orElse(0);
             if (age <= fadeDurationTicks(mob.getRank())) {
                 float fadeProgress = fadeProgress(mob.getRank(), age);
                 this.add(this.draws, new EnemyFadeDraw(look, (float) mob.getX(), (float) mob.getY(), facingRadians, scale, age, fadeProgress));
@@ -410,12 +411,12 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             beneath = Math.max(beneath, eggY * EGG_BOTTOM_SHARE);
             ringRadius = Math.max(ringRadius, Math.max(eggX, eggY) + SELECTION_RING_MARGIN);
         }
-        OptionalInt broken = mob.ticksSinceShieldBroken(this.gameTime);
+        OptionalInt broken = mob.moments().ticksSince(Moment.SHIELD_BROKEN, this.gameTime);
         if (within(broken, SHIELD_POP_DURATION_TICKS)) {
             this.add(this.overlayDraws, new EnemyBurstDraw(EnemyBurstLook.SHIELD_POP, x, y, eggX, eggY,
                     (float) broken.getAsInt() / SHIELD_POP_DURATION_TICKS, seed, visibility));
         }
-        OptionalInt thawed = mob.effectLostWithin(EffectKind.FREEZE, this.gameTime, ICE_SHARDS_DURATION_TICKS);
+        OptionalInt thawed = mob.moments().effectLostWithin(EffectKind.FREEZE, this.gameTime, ICE_SHARDS_DURATION_TICKS);
         if (thawed.isPresent() && !active.contains(EffectKind.FREEZE)) {
             this.add(this.overlayDraws, new EnemyBurstDraw(shardsOf(ice), x, y, eggX, eggY,
                     (float) thawed.getAsInt() / ICE_SHARDS_DURATION_TICKS, seed, visibility));
@@ -455,7 +456,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
 
     /** How strongly plus signs rise, from {@code 0} for none: at the most for a while after health is turned back. */
     private float healingAmount(DefinedEnemyMob mob) {
-        if (within(mob.ticksSinceRewind(this.gameTime), REWIND_HEAL_DURATION_TICKS)) {
+        if (within(mob.moments().ticksSince(Moment.REWIND, this.gameTime), REWIND_HEAL_DURATION_TICKS)) {
             return 1f;
         }
         return Math.min(1f, mob.healingPerSecond() / MOST_HEALING_PER_SECOND);
@@ -483,7 +484,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     }
 
     private float shieldFlash(DefinedEnemyMob mob) {
-        OptionalInt hit = mob.ticksSinceShieldHit(this.gameTime);
+        OptionalInt hit = mob.moments().ticksSince(Moment.SHIELD_HIT, this.gameTime);
         return within(hit, SHIELD_FLASH_DURATION_TICKS) ? 1f - (float) hit.getAsInt() / SHIELD_FLASH_DURATION_TICKS : 0f;
     }
 
@@ -540,7 +541,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
 
     /** A ring wherever the mob just cast an effect or arrived by an ability spawn. */
     private void pulses(DefinedEnemyMob mob, float x, float y, float scale) {
-        mob.lastAbilityCast().ifPresent(cast -> {
+        mob.moments().lastAbilityCast().ifPresent(cast -> {
             int ticksSince = this.gameTime - cast.tick();
             if (ticksSince >= 0 && ticksSince <= EFFECT_PULSE_DURATION_TICKS) {
                 float progress = (float) ticksSince / EFFECT_PULSE_DURATION_TICKS;
@@ -549,7 +550,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
                 this.add(this.overlayDraws, new EffectPulseDraw(markerPaletteFor(cast.kind()), x, y, ringRadius, progress));
             }
         });
-        OptionalInt spawned = mob.ticksSinceAbilitySpawn(this.gameTime);
+        OptionalInt spawned = mob.moments().ticksSince(Moment.ABILITY_SPAWN, this.gameTime);
         if (within(spawned, EFFECT_PULSE_DURATION_TICKS)) {
             float progress = (float) spawned.getAsInt() / EFFECT_PULSE_DURATION_TICKS;
             this.add(this.overlayDraws, new EffectPulseDraw(Palette.SPAWN_BURST, x, y, scale * SPAWN_BURST_RADIUS_FRACTION, progress));
@@ -557,7 +558,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     }
 
     private void critSpark(DefinedEnemyMob mob, float x, float y) {
-        OptionalInt crit = mob.ticksSinceCriticalHit(this.gameTime);
+        OptionalInt crit = mob.moments().ticksSince(Moment.CRITICAL_HIT, this.gameTime);
         if (within(crit, CRIT_SPARK_DURATION_TICKS)) {
             float fadeProgress = (float) crit.getAsInt() / CRIT_SPARK_DURATION_TICKS;
             this.place(new CritSparkDraw(Palette.CRIT_SPARK, x, y, CRIT_SPARK_FIXED_SCALE,
@@ -573,7 +574,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
 
     /** Beside the body, since the badge and whatever an effect draws fill the space above it. */
     private void missMark(DefinedEnemyMob mob, float rightOfBody, float y) {
-        OptionalInt dodged = mob.ticksSinceDodge(this.gameTime);
+        OptionalInt dodged = mob.moments().ticksSince(Moment.DODGE, this.gameTime);
         if (within(dodged, MISS_MARK_DURATION_TICKS)) {
             this.add(this.markDraws, new MissMarkDraw(rightOfBody, y, (float) dodged.getAsInt() / MISS_MARK_DURATION_TICKS));
         }
@@ -600,10 +601,10 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             return 0f;
         }
         if (mob.activeEffectKinds().contains(EffectKind.INVISIBLE)) {
-            int ticksSinceGained = mob.ticksSinceEffectGained(EffectKind.INVISIBLE, this.gameTime).orElse(0);
+            int ticksSinceGained = mob.moments().ticksSinceEffectGained(EffectKind.INVISIBLE, this.gameTime).orElse(0);
             return Math.min(1f, (float) ticksSinceGained / CLOAK_FADE_DURATION_TICKS);
         }
-        OptionalInt lost = mob.effectLostWithin(EffectKind.INVISIBLE, this.gameTime, CLOAK_FADE_DURATION_TICKS - 1);
+        OptionalInt lost = mob.moments().effectLostWithin(EffectKind.INVISIBLE, this.gameTime, CLOAK_FADE_DURATION_TICKS - 1);
         return lost.isPresent() ? 1f - (float) lost.getAsInt() / CLOAK_FADE_DURATION_TICKS : 0f;
     }
 
