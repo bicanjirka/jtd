@@ -176,7 +176,7 @@
 ## Adding a `BodyArchetype`
 
 1. Add the constant.
-2. Add its cases in `DefinedEnemyMob.bodyRadiusFor` and `EnemyFrameBuilder.lookFor`; the compiler forces these.
+2. Add its cases in `BodyArchetype.radiusAt` and `EnemyFrameBuilder.lookFor`; the compiler forces these.
 3. Add its `EnemyLook` and that look's row in `EnemyLooks`: colour, shape, any detail. Its death fade draws the
    shape's outline unless the row says otherwise. A look without a row fails `mvn verify` by name.
 4. Add its id to `docs/WAVE-SCRIPTS.md`'s "Enemy ids" table and its row to `docs/CONTENT.md`'s enemy table.
