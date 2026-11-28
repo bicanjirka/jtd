@@ -1,6 +1,8 @@
 package td.save;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import td.tower.mortar.ShellKind;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -8,6 +10,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class GameSaveTextTest {
 
     private static final String FORMAT_LINE = "format " + GameSaveText.FORMAT + "\n";
+    private static final String GAME = FORMAT_LINE + "level Curly Path\nwave 17\neconomy 120 3400 5\n";
 
     @Test
     void aTowerLineMissingItsTallyIsAProblemNotASave() {
@@ -98,5 +101,89 @@ class GameSaveTextTest {
 
         assertThat(read.save()).isEmpty();
         assertThat(read.problem()).contains("magazine");
+    }
+
+    @Test
+    void aSaveWithNoFormatLineIsAProblemNotASave() {
+        String text = "level Curly Path\nwave 17\neconomy 120 3400 5\n";
+
+        GameSaveText.Read read = GameSaveText.read(text);
+
+        assertThat(read.save()).isEmpty();
+        assertThat(read.problem()).isNotBlank();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        FORMAT_LINE + "wave 17\neconomy 120 3400 5\n",
+        FORMAT_LINE + "level\nwave 17\neconomy 120 3400 5\n",
+        FORMAT_LINE + "level Curly Path\neconomy 120 3400 5\n",
+        FORMAT_LINE + "level Curly Path\nwave 0\neconomy 120 3400 5\n",
+        FORMAT_LINE + "level Curly Path\nwave 17\n"
+    })
+    void aSaveWithoutALevelARoundToComeOrAnEconomyIsAProblemNotASave(String text) {
+        GameSaveText.Read read = GameSaveText.read(text);
+
+        assertThat(read.save()).isEmpty();
+        assertThat(read.problem()).isNotBlank();
+    }
+
+    @Test
+    void aLineOfNoKnownKindIsAProblemNotASave() {
+        GameSaveText.Read read = GameSaveText.read(GAME + "score 99\n");
+
+        assertThat(read.save()).isEmpty();
+        assertThat(read.problem()).contains("score 99");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "seed many",
+        "leaked 3 x",
+        "bonus 0 forty",
+        "damage 12 lots",
+        "tower SNIPER 6 eleven 400 123456 40",
+        "tower SNIPER 6 11 400 123456 40 paid=lots",
+        "tower SNIPER 6 11 400 123456 40 xp+=half",
+        "magazine 2 b NORMAL"
+    })
+    void aNumberThatIsNotOneIsAProblemNotASave(String line) {
+        GameSaveText.Read read = GameSaveText.read(GAME + line + "\n");
+
+        assertThat(read.save()).isEmpty();
+        assertThat(read.problem()).contains(line);
+    }
+
+    @Test
+    void aTowerOfNoKnownTypeIsAProblemNotASave() {
+        GameSaveText.Read read = GameSaveText.read(GAME + "tower CATAPULT 6 11 0 0 0\n");
+
+        assertThat(read.save()).isEmpty();
+        assertThat(read.problem()).contains("tower CATAPULT 6 11 0 0 0");
+    }
+
+    @Test
+    void oneGameWritesOneTextWhateverOrderItsRoundsWereGatheredIn() {
+        GameSave gathered = GameSaveText.read(GAME + """
+                leaked 21 3 30 7 12 1 18 25 9
+                bonus 14 60
+                bonus 0 40
+                bonus 8 55
+                bonus 2 45
+                tower PULSE 4 7 400 123456 40 paid=97 +base.awaken +base.attune
+                """).save().orElseThrow();
+        GameSave reversed = GameSaveText.read(GAME + """
+                leaked 9 25 18 1 12 7 30 3 21
+                bonus 2 45
+                bonus 8 55
+                bonus 0 40
+                bonus 14 60
+                tower PULSE 4 7 400 123456 40 paid=97 +base.awaken +base.attune
+                """).save().orElseThrow();
+
+        String written = GameSaveText.write(gathered);
+
+        assertThat(GameSaveText.write(reversed)).isEqualTo(written);
+        assertThat(GameSaveText.write(GameSaveText.read(written).save().orElseThrow())).isEqualTo(written);
     }
 }
