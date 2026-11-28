@@ -1,0 +1,92 @@
+# Quality run: progress
+
+The orchestrator's memory (`ORCHESTRATION.md`, rule 9). Reread this and `ORCHESTRATION.md` after every context
+summary before doing anything else.
+
+## Standing instructions from the user (2026-11-28)
+
+- Models: Opus for every package except **16, 17 and 28, which go to Fable** (28 was agreed as Opus; the user
+  changed it). All at medium effort, each in its own worktree (`isolation: worktree`).
+- At most three delegates at once. Integrate by `git cherry-pick <base>..<branch>`, one delegate at a time.
+- No push, no merge commits, no rewriting commits on `main`, no commit footer. Stage own files by name.
+- Carry on through all seven stages; stop only for what `ORCHESTRATION.md` says needs the user.
+
+## Baselines (taken on `main` at `62e19d5b`, alone)
+
+`mvn verify`: green.
+
+Harness p99 (budget: tick 1.0 ms, frame build 1.0 ms, frame alloc 512 KB, paint 10 ms). The machine is noisy:
+the passes of one run spread widely (default paint passes 8.5-19.1 ms), and `README.md` §3 read tick 0.69,
+build 0.51, alloc 489, paint 7.0 on the same code. Allocation is the stable figure; treat a time as worse only
+when a rerun alone confirms it.
+
+| Loadout | Tick | Frame build | Frame alloc | Paint | Exit |
+|---|---|---|---|---|---|
+| default | 0.963 ms | 0.852 ms | 489 KB | 10.123 ms (over) | 1 |
+| zones | 0.381 ms | 0.610 ms | 353 KB | 11.587 ms (over, known: `TODO.md`) | 1 |
+| beacons | 0.906 ms | 0.424 ms | 429 KB | 6.837 ms | 0 |
+
+Reference copies, outside the repository: `C:\Users\juras\dev\jtd-quality-baseline\`
+
+- `balance\` : `target/balance/` after every stage in order (reference for **B**).
+- `art\*.png`, `scene.png` : the art sheets and one `PreviewBoard` scene (reference for **P**).
+- Scripts that produce them again, in the session scratchpad `tools\` (`balance.sh <outdir> [stages]`,
+  `art.sh <outdir>`); if the scratchpad is gone, they are a loop over the `jtd-balance-tools` stages and
+  `docs/art/README.md`'s render commands plus a fixed `PreviewBoard` script (kept beside the baseline as
+  `scene.log`'s input).
+
+Debts at start: `grep -c "<suppress " checkstyle-debts.xml` = 69.
+
+## Packages
+
+State: `-` not started, `running`, `integrated`, `partial` (see notes).
+
+| # | What | Model | State | Branch | Commits on `main` | Skipped / notes |
+|---|---|---|---|---|---|---|
+| 01 | tests 1 | O | - | | | |
+| 02 | effect 1-3 | O | - | | | |
+| 03 | content 1-2 | O | - | | | |
+| 04 | foundations 1-2 | O | - | | | |
+| 05 | engine 1-2 | O | - | | | |
+| 06 | balance 1-2 | O | - | | | |
+| 07 | effect 4 | O | - | | | |
+| 08 | tower 1-2 | O | - | | | |
+| 09 | enemy 1-2 | O | - | | | |
+| 10 | engine 3-4 | O | - | | | |
+| 11 | balance 3-4 | O | - | | | |
+| 12 | content 3-4 | O | - | | | |
+| 13 | foundations 3, 4.1 | O | - | | | |
+| 14 | tower 3 | O | - | | | |
+| 15 | enemy 3-4 | O | - | | | |
+| 16 | tower 4 | F | - | | | |
+| 17 | tower 5, 5b | F | - | | | |
+| 18 | engine 5-6 | O | - | | | |
+| 19 | enemy 5-6 | O | - | | | |
+| 20 | tests 2-3 | O | - | | | |
+| 21 | tests 4-5 | O | - | | | |
+| 22 | tower 7 | O | - | | | |
+| 23 | tower 6.1-6.2 | O | - | | | |
+| 24 | ui 1-2 | O | - | | | |
+| 25 | ui 3 | O | - | | | |
+| 26 | ui 4 | O | - | | | |
+| 27 | ui 5 | O | - | | | |
+| 28 | ui 6 | F | - | | | |
+| 29 | tower 6.3 (rename) | O | - | | | |
+| 30 | balance 5-6 | O | - | | | |
+| 31 | rule files: tower, effect, enemy | O | - | | | |
+| 32 | rule files: ui, content, foundations, engine | O | - | | | |
+| 33 | close-out | me | - | | | |
+
+## Open hand-offs
+
+None yet.
+
+## Decisions
+
+None yet.
+
+## For the user (goes to the top of the final report)
+
+- One live `run-jtd` pass at the end: keys, the dev panel and its shortcuts, level start, restart and return
+  to menu, the Upgrades panel.
+- Saves made before package 29 will no longer load.
