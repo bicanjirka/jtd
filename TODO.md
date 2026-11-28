@@ -72,8 +72,8 @@ unnecessary, and every mutation lands on a deterministic tick boundary.
 
 ### `Tower` is a wide interface
 
-`CLAUDE.md`'s code style asks for interfaces of one to five methods. `Tower` has 53 and grew by a dozen while
-this entry said "when a consumer is hurt": identity, position, rendering, selection, economy, damage accounting,
+`CLAUDE.md`'s code style asks for interfaces of one to five methods. `Tower` has 51 and grew by a dozen while
+this entry said "when a consumer is hurt": identity, position, rendering, economy, damage accounting,
 upgrade paths and buff contribution, all on one type. Checkstyle now stops it growing. It is what every consumer depends on, so every consumer depends
 on all of it — `PanelTowerInfo` wants the upgrade and accounting half, `BoardRenderer` wants
 position and the visitor, `AuraTower` wants position and type.

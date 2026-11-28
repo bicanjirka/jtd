@@ -29,11 +29,10 @@ import java.util.OptionalInt;
 import java.util.function.Supplier;
 
 /**
- * What every tower shares: position, price, current stats, upgrades, and damage and kill
- * accounting. Subclasses supply targeting and {@code doTick}.
+ * What every tower shares: where it stands, the parts it is made of and the order of its turn. Each job is a part
+ * this class builds and hands to the leaf that uses it; what a kind of tower does on its turn is {@code act}.
  * <p>
- * Everything derived from the board is computed in the constructor and {@code final}. Range checks
- * compare squared distances ({@link #rangeReal2()}) to avoid a square root per scan.
+ * Everything derived from the board is computed in the constructor and {@code final}.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public abstract class AbstractTower implements Tower, TowerSheetContent {
@@ -162,7 +161,7 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
     }
 
     /** Whether no wave is out, so a turret with nothing to aim at turns to its rest pose. */
-    protected final boolean betweenWaves() {
+    private boolean betweenWaves() {
         return this.context.waves().betweenWaves();
     }
 

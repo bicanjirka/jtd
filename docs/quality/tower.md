@@ -11,6 +11,26 @@ decided to keep: do not re-open "Kept" rows).
 **Harness:** every phase from 2 on touches per-tick code. Run `td.PerformanceHarness` and its `beacons` loadout
 before phase 1 and after each phase.
 
+## Phase 4 as carried out
+
+Steps 1 to 8 are done. What the code holds now, where it differs from the text below:
+
+- The parts are `KeptAnswer`, `TowerStatPublisher`, `TowerPurchases`, `TowerUpgrades`, `NodeWording`, `AppliedEffects`,
+  `TowerAccount` in `TowerAccounting`, `TowerHits`, `TowerStatuses`, `AbilityBars`, `ShotArming`, `TowerGrowth`, and one
+  `*Upgrades` content class per tower package. A leaf takes a part from the base's accessor into a field.
+- The owned nodes and the stats are one value in `TowerStatPublisher` (compare-and-set), so no order of publication
+  is left to keep.
+- `beginShot` is `ShotArming`'s, not the statuses': a shot fires procs that grant statuses and then spends them.
+- The Obelisk's field did deal a spent charge on every shot of a tick that held two; it is fixed, with its test.
+- `TowerPlacement.startRebuilding` builds a tower a saved game held at the saved price.
+- Left in `AbstractTower` for phase 5b: position and geometry (`context`, `centerX`, `centerY`, `coolDownMax`,
+  `cellPixels`, `viewpoint`, `bearingTo`, `turnTurret`, `restHeading`, `pixelsPerTick`), the turn (`doTick`,
+  `beginTick`, `endWave`, `readyForWave`, `tickNow`), the hooks (`act`, `endFight`, `takeRestPose`, `onKill`,
+  `ownedMechanics`, `isPassive`) and what `Tower` still demands. Its `fanOut` (48), `baseClass` and `protectedField`
+  lines stay until it goes.
+- Still over a limit after their content left: `MortarTower` (769 lines, 63 types), `SplashTower` (756, 53),
+  `SniperTower` (42 types), `AuraTower` (39), `SeekerTower` (36).
+
 ## What is wrong
 
 ### `AbstractTower` is eleven jobs in one class

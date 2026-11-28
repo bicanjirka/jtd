@@ -2,8 +2,10 @@
 
 ## Towers
 
-- `AbstractTower` holds shared state; leaves are `final`, constructed only via `TowerFactory`,
-  and their constructor just calls `super(...)` (derived board fields are already `final`).
+- `AbstractTower` holds where a tower stands, its parts and the order of its turn; leaves are `final`, constructed
+  only via `TowerFactory`, and their constructor just calls `super(...)`. A leaf takes each part it uses into a
+  `private final` field (`published()`, `hits()`, `statuses()`, `arming()`, `abilityBars()`) and calls the part: a job
+  that has a part gets no method on the base.
 - A tower's class name names the behaviour, not the shape. Its UI name is `TowerFactory.Type.displayName()`, chosen
   separately and display only: the constant, the class, the node ids and the hotkey keep the class's word.
 - Every hit goes through the `TowerHits` a tower is handed (`hits.deal`, `hits.land`), never `enemy.doDamage`. It accumulates the
