@@ -35,6 +35,13 @@ Reference copies, outside the repository: `C:\Users\juras\dev\jtd-quality-baseli
   `docs/art/README.md`'s render commands plus a fixed `PreviewBoard` script (kept beside the baseline as
   `scene.log`'s input).
 
+The **B** check never runs `TowerPriceWriter`: at the baseline it rewrote prices in all seven tower sources (the
+committed prices differ from the report's, a retune is mid-flight), which a refactor must not do. The stages are
+`EnemyPowerReport`, `TowerBench`, `TowerReport`, `WavePowerReport`, `PlayCheck`. The scripts are also copied into
+the baseline directory.
+
+Delegates' base for stage 1: `0403064b`.
+
 Debts at start: `grep -c "<suppress " checkstyle-debts.xml` = 69.
 
 ## Packages
@@ -43,9 +50,9 @@ State: `-` not started, `running`, `integrated`, `partial` (see notes).
 
 | # | What | Model | State | Branch | Commits on `main` | Skipped / notes |
 |---|---|---|---|---|---|---|
-| 01 | tests 1 | O | - | | | |
-| 02 | effect 1-3 | O | - | | | |
-| 03 | content 1-2 | O | - | | | |
+| 01 | tests 1 | O | running | | | |
+| 02 | effect 1-3 | O | running | | | |
+| 03 | content 1-2 | O | running | | | |
 | 04 | foundations 1-2 | O | - | | | |
 | 05 | engine 1-2 | O | - | | | |
 | 06 | balance 1-2 | O | - | | | |
