@@ -23,7 +23,7 @@ public final class AbilityEvaluator {
         };
     }
 
-    public static void execute(AbilityAction action, AbilityContext context) {
+    public static void execute(AbilityAction action, AbilityActions context) {
         switch (action) {
             case ApplyEffectAction a -> context.applyEffect(a.template(), a.target());
             case SpawnEnemiesAction a -> context.spawnEnemies(a);
@@ -33,7 +33,7 @@ public final class AbilityEvaluator {
         }
     }
 
-    private static boolean firePeriodic(PeriodicTrigger trigger, AbilityState state, AbilityContext context) {
+    private static boolean firePeriodic(PeriodicTrigger trigger, AbilityState state, CasterStanding context) {
         if (context.healthFraction() < trigger.minHealthFraction()) {
             return false;
         }
@@ -59,7 +59,7 @@ public final class AbilityEvaluator {
     }
 
     /** Fires once, the tick health first reaches the threshold. */
-    private static boolean fireHealthThreshold(HealthThresholdTrigger trigger, AbilityState state, AbilityContext context) {
+    private static boolean fireHealthThreshold(HealthThresholdTrigger trigger, AbilityState state, CasterStanding context) {
         if (state.isFired() || context.healthFraction() > trigger.fraction()) {
             return false;
         }
@@ -67,7 +67,7 @@ public final class AbilityEvaluator {
         return true;
     }
 
-    private static boolean fireOnDeath(AbilityState state, AbilityContext context) {
+    private static boolean fireOnDeath(AbilityState state, CasterMoments context) {
         if (state.isFired() || !context.justDied()) {
             return false;
         }
@@ -76,7 +76,7 @@ public final class AbilityEvaluator {
     }
 
     /** Fires once, the tick the first hit is observed. */
-    private static boolean fireOnFirstDamageTaken(AbilityState state, AbilityContext context) {
+    private static boolean fireOnFirstDamageTaken(AbilityState state, CasterMoments context) {
         if (state.isFired() || !context.justTookDamage()) {
             return false;
         }
@@ -85,7 +85,7 @@ public final class AbilityEvaluator {
     }
 
     /** Arms on seeing its kin alive, counts down while none lives and restarts when one does, and fires once. */
-    private static boolean fireKinFallen(KinFallenTrigger trigger, AbilityState state, AbilityContext context) {
+    private static boolean fireKinFallen(KinFallenTrigger trigger, AbilityState state, CasterStanding context) {
         if (state.isFired()) {
             return false;
         }
@@ -106,7 +106,7 @@ public final class AbilityEvaluator {
     }
 
     /** Fires once the idle window is reached, then waits for a hit to re-arm. */
-    private static boolean fireTimeSinceLastHit(TimeSinceLastHitTrigger trigger, AbilityState state, AbilityContext context) {
+    private static boolean fireTimeSinceLastHit(TimeSinceLastHitTrigger trigger, AbilityState state, CasterStanding context) {
         boolean idleLongEnough = context.ticksSinceLastHit() >= trigger.windowTicks();
         if (!idleLongEnough) {
             state.setWaitingForReset(false);

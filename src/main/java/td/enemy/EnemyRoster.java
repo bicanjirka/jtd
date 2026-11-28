@@ -34,7 +34,7 @@ public class EnemyRoster implements EnemyRegistry, EnemySpawner {
     }
 
     /** How many targetable mobs other than {@code around} stand within {@code radius} pixels of it; copies nothing. */
-    public int liveNear(EnemyMob around, double radius) {
+    public int liveNear(EnemyPosition around, double radius) {
         double radius2 = radius * radius;
         int near = 0;
         for (EnemyMob other : this.enemies) {

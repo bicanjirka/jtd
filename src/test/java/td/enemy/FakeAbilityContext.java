@@ -7,7 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-final class FakeAbilityContext implements AbilityContext {
+final class FakeAbilityContext implements AbilityContext, AbilityActions {
 
     final List<AppliedEffect> appliedEffects = new ArrayList<>();
     final List<SpawnCall> spawnCalls = new ArrayList<>();

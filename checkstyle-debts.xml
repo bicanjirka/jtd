@@ -36,9 +36,6 @@
     <suppress id="enumSwitchDefault" files="[\\/]td[\\/]ui[\\/]render[\\/]AsciiBoardRenderer\.java$"/>
 
     <!-- An interface of more than five methods. -->
-    <suppress id="wideInterface" files="[\\/]td[\\/]enemy[\\/]AbilityContext\.java$"/>
-    <suppress id="wideInterface" files="[\\/]td[\\/]enemy[\\/]EnemyMob\.java$"/>
-    <suppress id="wideInterface" files="[\\/]td[\\/]enemy[\\/]EnemyTarget\.java$"/>
     <suppress id="wideInterface" files="[\\/]td[\\/]enemy[\\/]EnemyWalk\.java$"/>
     <suppress id="wideInterface" files="[\\/]td[\\/]tower[\\/]Tower\.java$"/>
     <suppress id="wideInterface" files="[\\/]td[\\/]tower[\\/]TowerVisitor\.java$"/>

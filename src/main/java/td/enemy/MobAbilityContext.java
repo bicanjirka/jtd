@@ -18,7 +18,7 @@ import java.util.OptionalInt;
 import java.util.stream.Collectors;
 
 /** Resolves ability data against one caster's world, position and definition, for one tick. */
-final class MobAbilityContext implements AbilityContext {
+final class MobAbilityContext implements AbilityContext, AbilityActions {
 
     /** How long the shield a ward mine gives lasts. */
     private static final int WARD_SHIELD_TICKS = 100;
