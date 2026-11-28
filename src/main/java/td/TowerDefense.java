@@ -18,6 +18,7 @@ import td.ui.BoardFitLayout;
 import td.ui.BoardOverlays;
 import td.ui.BoardRenderer;
 import td.ui.ConfirmPopup;
+import td.ui.DevPanelPlacement;
 import td.ui.GameBoard;
 import td.ui.GameKey;
 import td.ui.Hud;
@@ -51,14 +52,11 @@ import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
-import java.awt.GraphicsConfiguration;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.awt.Insets;
 import java.awt.KeyboardFocusManager;
 import java.awt.Point;
 import java.awt.Rectangle;
-import java.awt.Toolkit;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
@@ -142,8 +140,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private PanelLevelSelect panelLevelSelect;
     private PanelTowerSelector panelTowerSelector;
     private PanelDev panelDev;
-    /** The window's size before the dev panel opened; {@code null} while it is closed. */
-    private Dimension sizeWithoutDevPanel;
+    private DevPanelPlacement devPanelPlacement;
     private LevelDefinition currentLevel;
     private JPanel boardPanel;
 
@@ -323,11 +320,11 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.engine.loadLevel(level);
         this.contentCardLayout.show(getContentPane(), CARD_GAME);
         this.gameBoard.recalculateBoard(level.width(), level.height());
-        this.sizeWithoutDevPanel = null;
+        this.devPanelPlacement.forgetSize();
         this.setMinimumSize(new Dimension(0, GAME_HEIGHT));
         this.setSize(GAME_WIDTH, GAME_HEIGHT);
         this.panelDev.refresh();
-        this.fitDevPanel();
+        this.devPanelPlacement.fit();
         this.setLocationRelativeTo(null);
         this.setWavePreview();
         this.gameTime = 0;
@@ -376,7 +373,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.panelTowerSelector.stopPlacing();
         this.panelDev.setVisible(false);
         this.boardRenderer.setCellGridShown(false);
-        this.sizeWithoutDevPanel = null;
+        this.devPanelPlacement.forgetSize();
         this.contentCardLayout.show(getContentPane(), CARD_MENU);
         this.setMinimumSize(null);
         this.setSize(MENU_WIDTH, MENU_HEIGHT);
@@ -488,41 +485,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         if (!show) {
             this.requestFocusInWindow();
         }
-        this.fitDevPanel();
-    }
-
-    /**
-     * Grows the window to fit the open dev panel, wider too when the board is narrower than the
-     * panel, and keeps it on screen; closing the panel restores the size it had.
-     * <p>
-     * At least the game card's preferred size: below it, {@link GridBagLayout} falls back to
-     * minimum sizes and the board collapses.
-     */
-    private void fitDevPanel() {
-        if (this.panelDev.isVisible()) {
-            if (this.sizeWithoutDevPanel == null) {
-                this.sizeWithoutDevPanel = this.getSize();
-            }
-            Dimension game = this.gamePanel.getPreferredSize();
-            Insets frame = this.getInsets();
-            this.setSize(Math.max(this.sizeWithoutDevPanel.width, game.width + frame.left + frame.right),
-                    Math.max(this.sizeWithoutDevPanel.height + this.panelDev.getPreferredSize().height,
-                            game.height + frame.top + frame.bottom));
-        } else if (this.sizeWithoutDevPanel != null) {
-            this.setSize(this.sizeWithoutDevPanel);
-            this.sizeWithoutDevPanel = null;
-        }
-        this.keepOnScreen();
-        this.validate();
-    }
-
-    private void keepOnScreen() {
-        GraphicsConfiguration screen = this.getGraphicsConfiguration();
-        Rectangle bounds = screen.getBounds();
-        Insets taskbar = Toolkit.getDefaultToolkit().getScreenInsets(screen);
-        int bottom = bounds.y + bounds.height - taskbar.bottom;
-        int y = Math.max(bounds.y + taskbar.top, Math.min(this.getY(), bottom - this.getHeight()));
-        this.setLocation(this.getX(), y);
+        this.devPanelPlacement.fit();
     }
 
     /**
@@ -814,6 +777,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.panelTowerSelector = new PanelTowerSelector();
         this.panelDev = new PanelDev();
         this.panelDev.setVisible(false);
+        this.devPanelPlacement = new DevPanelPlacement(this, this.gamePanel, this.panelDev);
         this.panelLevelSelect = new PanelLevelSelect(this.levelCatalog.levels(), this::startSelectedLevel);
 
         this.contentCardLayout = new CardLayout();
