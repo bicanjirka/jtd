@@ -394,7 +394,7 @@ public final class AuraTower implements TowerKind, TowerSheetContent, BuffEmitte
                     this.hits.apply(enemy, _ -> Effect.toll(mark.stacks()));
                 }
             }
-            case CRACK -> this.hits.apply(enemy, sink -> Effect.cracked(mark.stacks(), MortarTower.CRACKED_TICKS, sink));
+            case CRACK -> this.hits.apply(enemy, sink -> Effect.cracked(mark.stacks(), EffectKind.CRACKED_TICKS, sink));
             case SINGE -> this.hits.apply(enemy, sink -> Effect.singed(LINGER_TICKS, sink));
             case VULNERABLE -> this.hits.apply(enemy, sink -> Effect.vulnerable(mark.stacks(), LINGER_TICKS, sink));
         }

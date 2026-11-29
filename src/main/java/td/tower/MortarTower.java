@@ -100,7 +100,6 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
             TowerStat.PAYLOAD_LOAD, TowerStat.HEAVY_LOAD, TowerStat.NUKE_LOAD, TowerStat.PROJECTILE_SPEED,
             TowerStat.PROJECTILE_SIZE);
     private static final double MAX_TURN_RADIANS_PER_TICK = 0.3;
-    static final int CRACKED_TICKS = 100;
     /** Flight time depends on where the shell is going, so the aim is refined this many times. */
     private static final int PREDICTION_PASSES = 3;
 
@@ -460,7 +459,7 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
         if (spec.crackStacks() == 0) {
             return;
         }
-        this.hits.apply(enemy, sink -> Effect.cracked(spec.crackStacks(), CRACKED_TICKS, sink));
+        this.hits.apply(enemy, sink -> Effect.cracked(spec.crackStacks(), EffectKind.CRACKED_TICKS, sink));
     }
 
     /**
@@ -749,7 +748,7 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
         return List.of(new AppliedEffect(EffectKind.CRACKED, List.of(new AppliedEffect.Source(this.displayName(),
                 TermText.of("every shell gives a share of " + (stacks == 1 ? "a stack" : stacks + " stacks") + " of ")
                         .plus(EffectKind.CRACKED)
-                        .plus(" for " + TermNumbers.seconds(CRACKED_TICKS / TickRate.TICKS_PER_SECOND))))));
+                        .plus(" for " + TermNumbers.seconds(EffectKind.CRACKED_TICKS / TickRate.TICKS_PER_SECOND))))));
     }
 
     @Override

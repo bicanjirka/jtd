@@ -108,6 +108,9 @@ public enum EffectKind implements Term {
             .perStack(EnemyStat.PHYSICAL_DAMAGE_TAKEN, -0.01f).perStack(EnemyStat.MAGIC_DAMAGE_TAKEN, -0.01f)
             .helpsCarrier());
 
+    /** How long a crack lasts, whoever applies it. */
+    public static final int CRACKED_TICKS = 100;
+
     private static final List<EffectKind> STOPPING = Arrays.stream(values()).filter(EffectKind::stopsEnemy).toList();
 
     private final String title;
