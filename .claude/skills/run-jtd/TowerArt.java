@@ -1,4 +1,4 @@
-import td.ui.TowerArtGame;
+import td.ui.tower.TowerArtGame;
 import td.ui.render.LoadedShell;
 import td.ui.render.TowerCue;
 import td.ui.render.TowerLook;
@@ -23,7 +23,7 @@ import java.util.Set;
 
 /**
  * The art sheets' pen (docs/art). Every tower is drawn by the game itself, through
- * td.ui.TowerArtGame: a sheet names a tower, a tier and a State, and the game's own tables build and paint it. What is
+ * td.ui.tower.TowerArtGame: a sheet names a tower, a tier and a State, and the game's own tables build and paint it. What is
  * drawn here with plain shapes is only what the game does not paint yet: shots in flight, the nest's missiles, the
  * stream. Nothing here is game code; TowerArtSheets renders the sheets.
  */
@@ -355,7 +355,7 @@ final class TowerArt {
     /** The nest, as the game draws it: {@code half} 1 paints it, -1 nothing, since no missile is drawn behind a tower. */
     static void nest(Graphics2D g, int count, double phaseDeg, double ringRadius, String kind, boolean bright, int half) {
         if (half >= 0) {
-            td.ui.TowerArtGame.paintNest(g, count, phaseDeg, ringRadius, kind, bright);
+            td.ui.tower.TowerArtGame.paintNest(g, count, phaseDeg, ringRadius, kind, bright);
         }
     }
 
@@ -373,14 +373,14 @@ final class TowerArt {
 
     /** One missile heading +x, as the game draws it. */
     static void missile(Graphics2D g, String kind, boolean bright) {
-        td.ui.TowerArtGame.paintMissile(g, kind, 0.12, bright);
+        td.ui.tower.TowerArtGame.paintMissile(g, kind, 0.12, bright);
     }
 
     // ---- shared marks ----------------------------------------------------------------------------------------
 
     /** The one "an upgrade is ready" mark, as the game draws it, for the cell's top-left corner. */
     static void upgradeArrow(Graphics2D g) {
-        td.ui.TowerArtGame.paintUpgradeArrow(g);
+        td.ui.tower.TowerArtGame.paintUpgradeArrow(g);
     }
 
     static Line2D line(double x0, double y0, double x1, double y1) {

@@ -1,0 +1,126 @@
+package td.ui.tower;
+
+import td.path.Vec2;
+import td.tower.Tower;
+import td.tower.TowerVisitor;
+import td.tower.aura.AuraTower;
+import td.tower.cinder.CinderTower;
+import td.tower.mortar.MortarTower;
+import td.tower.pulse.PulseTower;
+import td.tower.seeker.SeekerTower;
+import td.tower.sniper.SniperTower;
+import td.tower.splash.SplashTower;
+import td.ui.render.BoardFlashDraw;
+import td.ui.render.MarkerLook;
+import td.ui.render.PlacedDraw;
+import td.ui.render.RefundMarkDraw;
+import td.ui.render.TowerStatusDraw;
+import td.util.ThreadConfined;
+import td.world.GameWorld;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * Describes each tower's transient effects as draw commands: it hands every tower to the builder of its kind, made once
+ * a frame, and adds the marks every tower wears itself.
+ */
+@ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
+public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
+
+    static final float STATUS_MARKER_SCALE_FRACTION = 0.12f;
+    private static final float REFUND_MARK_SCALE_FRACTION = 0.3f;
+
+    private final SharedEffectFrameBuilder frame;
+    private final PulseEffectFrameBuilder pulse;
+    private final AuraEffectFrameBuilder aura;
+    private final CinderEffectFrameBuilder cinder;
+    private final SeekerEffectFrameBuilder seeker;
+    private final MortarEffectFrameBuilder mortar;
+    private final SniperEffectFrameBuilder sniper;
+    private final SplashEffectFrameBuilder splash;
+
+    public TowerEffectFrameBuilder(GameWorld world, TowerSelection selection, int gameTime, double interpolationAlpha,
+            double animationSeconds) {
+        this.frame = new SharedEffectFrameBuilder(world.level().board().scale(), gameTime, interpolationAlpha,
+                animationSeconds);
+        this.pulse = new PulseEffectFrameBuilder(this.frame);
+        this.aura = new AuraEffectFrameBuilder(this.frame, selection);
+        this.cinder = new CinderEffectFrameBuilder(this.frame, world);
+        this.seeker = new SeekerEffectFrameBuilder(this.frame, world);
+        this.mortar = new MortarEffectFrameBuilder(this.frame, world);
+        this.sniper = new SniperEffectFrameBuilder(this.frame, world);
+        this.splash = new SplashEffectFrameBuilder(this.frame, world);
+    }
+
+    /** A marker in the tower's top-right corner while an enemy disrupts it. */
+    public void addStatus(Tower tower) {
+        float x = tower.getBoardX() + this.frame.scale() * 0.85f;
+        float y = tower.getBoardY() + this.frame.scale() * 0.15f;
+        if (tower.isDisrupted()) {
+            this.frame.add(new TowerStatusDraw(MarkerLook.DISRUPTION, x, y,
+                    this.frame.scale() * STATUS_MARKER_SCALE_FRACTION));
+        } else if (tower.use().anyUnused()) {
+            this.frame.add(new RefundMarkDraw(x, y, this.frame.scale() * REFUND_MARK_SCALE_FRACTION));
+        }
+    }
+
+    /** What {@code tower} shows round itself and its marks. */
+    public void add(Tower tower) {
+        this.frame.footAt((float) tower.getY());
+        tower.accept(this);
+        this.addStatus(tower);
+    }
+
+    public List<PlacedDraw> build() {
+        this.pulse.finish();
+        this.cinder.finish();
+        return this.frame.draws();
+    }
+
+    public Void visitSniperTower(Tower tower, SniperTower sniper) {
+        this.sniper.add(tower, sniper);
+        return null;
+    }
+
+    public Void visitSplashTower(Tower tower, SplashTower splash) {
+        this.splash.add(tower, splash);
+        return null;
+    }
+
+    public Void visitPulseTower(Tower tower, PulseTower pulse) {
+        this.pulse.add(tower, pulse);
+        return null;
+    }
+
+    public Void visitAuraTower(Tower tower, AuraTower aura) {
+        this.aura.add(tower, aura);
+        return null;
+    }
+
+    public Void visitMortarTower(Tower tower, MortarTower mortar) {
+        this.mortar.add(tower, mortar);
+        return null;
+    }
+
+    /** A nuke's flash whitening the board, while one is going off; of two at once, the stronger shows. */
+    public Optional<BoardFlashDraw> boardFlash() {
+        return this.mortar.boardFlash();
+    }
+
+    /** How high each Aerie's nest circles over its centre, in pixels, keyed by that centre. */
+    public Map<Vec2, Float> nestLifts() {
+        return this.seeker.nestLifts();
+    }
+
+    public Void visitSeekerTower(Tower tower, SeekerTower seeker) {
+        this.seeker.add(tower, seeker);
+        return null;
+    }
+
+    public Void visitCinderTower(Tower tower, CinderTower cinder) {
+        this.cinder.add(tower, cinder);
+        return null;
+    }
+}

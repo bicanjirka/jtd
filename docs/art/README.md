@@ -5,7 +5,7 @@ view. What the look must keep (palette, light, values, saturation, motion) is in
 The sheets under `docs/features/shipped/` are the record of what each feature shipped and are never rendered again.
 
 Every tower on a sheet is painted by the game: its tower's `td.ui.*Foundation` class builds it (from its row in
-`td.ui.TowerFoundations`) and `td.ui.TowerSprites` paints it.
+`td.ui.tower.TowerFoundations`) and `td.ui.tower.TowerSprites` paints it.
 The sheets hold no tower drawing of their own, so a sheet cannot show a tower the game would draw differently.
 
 | Sheet | Shows |
@@ -28,7 +28,7 @@ From the repository root, after `mvn -q compile` and with `target/runtime-classp
 
 ```bash
 CP="target/classes;.claude/skills/run-jtd;$(cat target/runtime-classpath.txt)"
-javac -cp "$CP" -d .claude/skills/run-jtd .claude/skills/run-jtd/td/ui/TowerArtGame.java .claude/skills/run-jtd/td/ui/LookChecks.java .claude/skills/run-jtd/TowerArt*.java
+javac -cp "$CP" -d .claude/skills/run-jtd .claude/skills/run-jtd/td/ui/tower/TowerArtGame.java .claude/skills/run-jtd/td/ui/LookChecks.java .claude/skills/run-jtd/TowerArt*.java
 java -Djava.awt.headless=true -cp "$CP" TowerArtSheets docs/art            # every sheet
 java -Djava.awt.headless=true -cp "$CP" TowerArtSheets docs/art heads shots # some of them
 java -Djava.awt.headless=true -cp "$CP" TowerArtSheets docs/art looks       # the look checks only

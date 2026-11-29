@@ -20,6 +20,15 @@ import td.ui.render.UpgradeArrowDraw;
 import td.ui.render.ZoneDetailDraw;
 import td.ui.render.ZoneGroundPieceDraw;
 import td.ui.render.ZonePatchDraw;
+import td.ui.tower.BlastArt;
+import td.ui.tower.GroundArt;
+import td.ui.tower.NukeBlastArt;
+import td.ui.tower.ProjectilePainter;
+import td.ui.tower.SpellPainter;
+import td.ui.tower.TowerEffectPainter;
+import td.ui.tower.TowerGroundPainter;
+import td.ui.tower.TowerSprites;
+import td.ui.tower.ZonePainter;
 import td.util.ThreadConfined;
 
 import java.awt.AlphaComposite;

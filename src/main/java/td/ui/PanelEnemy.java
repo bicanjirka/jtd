@@ -14,6 +14,7 @@ import td.ui.enemy.EnemyPainter;
 import td.ui.paint.Hud;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
+import td.ui.tower.SpellPainter;
 import td.util.ThreadConfined;
 import td.world.GameHost;
 import td.world.GameWorld;

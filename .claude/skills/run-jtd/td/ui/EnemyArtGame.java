@@ -1,5 +1,7 @@
 package td.ui;
 
+import td.ui.tower.SpellPainter;
+
 import td.ui.enemy.EnemyPainter;
 
 import td.ui.render.EnemyDraw;

@@ -18,6 +18,7 @@ import td.ui.render.IconFace;
 import td.ui.render.MarkerLook;
 import td.ui.render.Palette;
 import td.ui.render.ZoneLook;
+import td.ui.tower.TowerSpriteFrameBuilder;
 import td.wave.ShapeKeyword;
 
 import java.util.Arrays;

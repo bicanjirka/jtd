@@ -193,8 +193,8 @@ stack of Toll, a small flash on an enemy the Sundial's shadow hits (larger insid
 rune glowing hotter while it holds an enemy past a plain field's Toll. The stone, its field, the veil, the knell and
 the Toll ring all draw.
 
-- **Where:** `td.ui.enemy.EnemyFrameBuilder` (the Toll ring), `td.ui.PulseEffectFrameBuilder.add`,
-  `td.ui.TowerSpriteFrameBuilder.poseOf(PulseTower, int)`, `td.ui.PulseFoundation.obelisk`.
+- **Where:** `td.ui.enemy.EnemyFrameBuilder` (the Toll ring), `td.ui.tower.PulseEffectFrameBuilder.add`,
+  `td.ui.tower.TowerSpriteFrameBuilder.poseOf(PulseTower, int)`, `td.ui.tower.PulseFoundation.obelisk`.
 - **Approach:** the ripple and the flash follow the timed-visual idiom: the enemy records the tick it last gained a
   stack and the tower the tick and place of each shadow hit, answered as an `OptionalInt`; Deep Toll's glow is a
   `TowerCue` the pose sends when the tower's `PulseSpec.deepToll()` and the field holds an enemy past the plain cap.
@@ -206,7 +206,7 @@ streams; the node lengthens the stream and shortens the reload, but the cone it 
 tower's own.
 
 - **Where:** `td.tower.cinder.DragonsBreathMechanic`, `CinderTower.halfWidthRadians` and its reach,
-  `td.ui.FlameArt.tongue`.
+  `td.ui.tower.FlameArt.tongue`.
 - **Approach:** a cone and reach factor on `CinderSpec` from the mechanic, read by the cone test and the stream's
   look alike, so what is drawn is what pours; then measure it again with `TowerBench --towers cinder`, since a narrower
   cone reaches fewer enemies.

@@ -319,7 +319,7 @@ final class TowerArtSheets4 {
 
     /** A toolbar icon in cell units, as the game paints it. */
     static void icon(Graphics2D g, String id) {
-        td.ui.TowerArtGame.paintIcon(g, TowerArt.look(id, TowerArt.State.idle()));
+        td.ui.tower.TowerArtGame.paintIcon(g, TowerArt.look(id, TowerArt.State.idle()));
     }
 
     static void icons() throws Exception {
@@ -392,7 +392,7 @@ final class TowerArtSheets4 {
                 g.fill(new java.awt.geom.Rectangle2D.Double(cx, ry, 3, 34));
                 java.awt.geom.AffineTransform pen = g.getTransform();
                 g.translate((int) cx + 25, (int) ry + 23);
-                td.ui.TowerArtGame.paintThumbnail(g, TowerArt.look(ids[i], TowerArt.State.idle()), t, 25, locked);
+                td.ui.tower.TowerArtGame.paintThumbnail(g, TowerArt.look(ids[i], TowerArt.State.idle()), t, 25, locked);
                 g.setTransform(pen);
                 TowerArtSheets.text(g, TowerArtSheets.TIER_NAMES[t], cx + 48, ry + 15, locked ? new Color(0x717173) : tier, 12, true);
                 TowerArtSheets.text(g, locked ? "locked" : String.format("#%06x", tier.getRGB() & 0xffffff), cx + 48, ry + 28,

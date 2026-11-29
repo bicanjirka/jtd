@@ -11,6 +11,7 @@ import td.ui.render.InfoSheet;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
 import td.ui.render.TowerLook;
+import td.ui.tower.TowerSpriteFrameBuilder;
 import td.util.ThreadConfined;
 import td.world.GameHost;
 import td.world.GameWorld;

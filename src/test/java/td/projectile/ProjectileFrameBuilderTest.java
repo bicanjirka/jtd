@@ -2,9 +2,9 @@ package td.projectile;
 
 import org.junit.jupiter.api.Test;
 import td.fixtures.BoardFixtures;
-import td.ui.ProjectileFrameBuilder;
 import td.ui.render.CannonballDraw;
 import td.ui.render.ProjectileDraw;
+import td.ui.tower.ProjectileFrameBuilder;
 
 import java.util.List;
 import java.util.Map;

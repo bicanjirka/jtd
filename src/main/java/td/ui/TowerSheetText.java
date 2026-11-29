@@ -41,6 +41,8 @@ import td.ui.render.SheetLine.Row;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
 import td.ui.render.ZoneLook;
+import td.ui.tower.ProjectileFrameBuilder;
+import td.ui.tower.TowerSpriteFrameBuilder;
 import td.util.TickRate;
 import td.zone.Zone;
 import td.zone.ZoneKind;

@@ -57,14 +57,14 @@ public final class TowerArtSheets {
             long t0 = System.nanoTime();
             for (int i = 0; i < towers; i++) {
                 int at = i;
-                cell(g, 16 + (i % 18) * 32, 16 + (i / 18) * 32, 32, () -> td.ui.TowerArtGame.paint(g, looks[at % looks.length], 3,
+                cell(g, 16 + (i % 18) * 32, 16 + (i / 18) * 32, 32, () -> td.ui.tower.TowerArtGame.paint(g, looks[at % looks.length], 3,
                         td.ui.render.TowerPose.idle(), at * 37));
             }
             long t1 = System.nanoTime();
             for (int i = 0; i < towers; i++) {
                 int at = i;
                 double seconds = round / 60.0 + i;
-                cell(g, 16 + (i % 18) * 32, 16 + (i / 18) * 32, 32, () -> td.ui.TowerArtGame.paintLive(g, looks[at % looks.length], 3, 3,
+                cell(g, 16 + (i % 18) * 32, 16 + (i / 18) * 32, 32, () -> td.ui.tower.TowerArtGame.paintLive(g, looks[at % looks.length], 3, 3,
                         td.ui.render.TowerPose.idle(), at * 37, 1, 1, seconds));
             }
             long t2 = System.nanoTime();

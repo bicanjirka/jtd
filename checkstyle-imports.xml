@@ -209,6 +209,25 @@
             </file>
         </subpackage>
         <!--
+          How a tower looks, what it sends and what it leaves on the ground. Of an enemy it reads only its look and
+          where its body is; it knows no control and no panel.
+        -->
+        <subpackage name="tower">
+            <disallow pkg="javax.swing"/>
+            <allow pkg="td.ui.tower"/>
+            <allow pkg="td.ui.paint"/>
+            <allow pkg="td.ui.render"/>
+            <allow class="td.ui.enemy.EnemyFrameBuilder"/>
+            <allow class="td.ui.enemy.EnemyLooks"/>
+            <allow class="td.ui.enemy.EnemySprites"/>
+            <disallow pkg="td.ui"/>
+            <disallow pkg="td.dev"/>
+            <file name=".*FrameBuilder|TowerAnchors" regex="true">
+                <disallow pkg="javax.swing"/>
+                <disallow pkg="java.awt"/>
+            </file>
+        </subpackage>
+        <!--
           A frame is described on the game loop and painted on the EDT: what builds one never touches AWT. A sheet's
           text and the layout math a painter is placed by are values too.
         -->

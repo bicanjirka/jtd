@@ -9,6 +9,7 @@ import td.ui.render.ColorRole;
 import td.ui.render.EnemyLook;
 import td.ui.render.SheetLine;
 import td.ui.render.TowerLook;
+import td.ui.tower.TowerIcons;
 
 import java.awt.BasicStroke;
 import java.awt.Color;

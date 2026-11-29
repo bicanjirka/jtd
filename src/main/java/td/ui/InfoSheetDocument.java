@@ -14,6 +14,7 @@ import td.ui.render.MarkerLook;
 import td.ui.render.Palette;
 import td.ui.render.SheetIcon;
 import td.ui.render.SheetLine;
+import td.ui.tower.TowerSprites;
 import td.util.ThreadConfined;
 
 import javax.swing.text.AttributeSet;

@@ -70,7 +70,7 @@ final class TowerArtSheets3 {
             double len = (s.has("dragon") ? 0.28 : 0.25) + 0.07;
             g.translate(len, TowerArt.LIFT * b.top());
             float core = look.contains("core") ? (float) Math.toRadians(half) * 0.25f : 0f;
-            td.ui.TowerArtGame.paintStream(g, range, half, look.contains("soul"), look.contains("white"), core, 11);
+            td.ui.tower.TowerArtGame.paintStream(g, range, half, look.contains("soul"), look.contains("white"), core, 11);
             g.setTransform(save);
             TowerArt.paintCell(g, b, PX);
         };
@@ -153,7 +153,7 @@ final class TowerArtSheets3 {
             double t = times[i];
             arts[i] = g2 -> {
                 g2.translate(0, 0.2);
-                td.ui.TowerArtGame.paintLive(g2, td.ui.render.TowerLook.MORTAR, 1, t == 0 ? 1 : 2, td.ui.render.TowerPose.idle(), -35,
+                td.ui.tower.TowerArtGame.paintLive(g2, td.ui.render.TowerLook.MORTAR, 1, t == 0 ? 1 : 2, td.ui.render.TowerPose.idle(), -35,
                         t == 0 ? 1 : t, 1, 0);
             };
         }
@@ -166,7 +166,7 @@ final class TowerArtSheets3 {
             double t = settle[i];
             placed[i] = g2 -> {
                 g2.translate(0, 0.2);
-                td.ui.TowerArtGame.paintLive(g2, td.ui.render.TowerLook.SNIPER, 0, 0, td.ui.render.TowerPose.idle(), -35, 1, t, 0);
+                td.ui.tower.TowerArtGame.paintLive(g2, td.ui.render.TowerLook.SNIPER, 0, 0, td.ui.render.TowerPose.idle(), -35, 1, t, 0);
             };
         }
         y = row(g, y, "A tower placed, on the tick clock: it settles onto its cell", null, captions(settling), placed);
@@ -183,7 +183,7 @@ final class TowerArtSheets3 {
             lights[i] = g2 -> {
                 g2.translate(0, 0.24);
                 td.ui.render.TowerLook look = TowerArt.look((String) a[0], st());
-                td.ui.TowerArtGame.paintLive(g2, look, (int) a[1], (int) a[1], td.ui.render.TowerPose.idle(), -35, 1, 1, (double) a[2]);
+                td.ui.tower.TowerArtGame.paintLive(g2, look, (int) a[1], (int) a[1], td.ui.render.TowerPose.idle(), -35, 1, 1, (double) a[2]);
             };
         }
         return row(g, y, "Idle life, on the wall clock: the one part of a still tower that moves", null, names, lights);
@@ -289,7 +289,7 @@ final class TowerArtSheets3 {
             }
             AffineTransform save = g.getTransform();
             g.translate(x, y);
-            td.ui.TowerArtGame.paintShell(g, td.ui.render.LoadedShell.valueOf(kind.toUpperCase()), 0.06, 64);
+            td.ui.tower.TowerArtGame.paintShell(g, td.ui.render.LoadedShell.valueOf(kind.toUpperCase()), 0.06, 64);
             g.setTransform(save);
         };
     }
@@ -301,7 +301,7 @@ final class TowerArtSheets3 {
                         new Color[] {TowerArt.alpha(rgb, 0.8), TowerArt.alpha(rgb, 0)}));
                 g.fill(TowerArt.circ(x, y, 0.12));
             }
-            td.ui.TowerArtGame.paintSolid(g, TowerArt.ngon(x, y, 6, 0.07, 10), 0.02, TowerArt.col(rgb), 64);
+            td.ui.tower.TowerArtGame.paintSolid(g, TowerArt.ngon(x, y, 6, 0.07, 10), 0.02, TowerArt.col(rgb), 64);
         };
     }
 
