@@ -23,11 +23,12 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.DoubleFunction;
 
 /**
- * The table of tower foundations: one row per {@link TowerLook}, checked complete when this class loads. A tower is a
+ * The table of tower foundations: one row per {@link TowerLook}, checked complete when this class loads, naming the
+ * builder in its tower's own {@code *Foundation} class; here are the parts and the strokes they share. A tower is a
  * stack of flat parts in cell units (the cell's centre at 0,0, a cell 1 wide, north up), each with a height. Its body
  * never turns and grows a step with every tier; a look that aims also has a head, built at the body's top along
- * {@code +X}. What a tower holds or has just done is its {@link TowerPose}, and every part that shows it is built here
- * from the pose, so the picture of a moment is the same wherever it is drawn.
+ * {@code +X}. What a tower holds or has just done is its {@link TowerPose}, and every part that shows it is built from
+ * the pose, so the picture of a moment is the same wherever it is drawn.
  */
 final class TowerFoundations {
 
@@ -39,18 +40,15 @@ final class TowerFoundations {
     static final double BORE_SHELL = 0.034;
 
     private static final double[] FOOTPRINT = {0.275, 0.315, 0.36, 0.40};
-    private static final double PLINTH_STEP = 0.045;
-    private static final double STEP_HEIGHT = 0.07;
+    static final double PLINTH_STEP = 0.045;
+    static final double STEP_HEIGHT = 0.07;
     static final double LIFT = TowerAnchors.LIFT;
     private static final Color PLINTH_STONE = new Color(0x50535e);
     private static final Color PAVING_DARK = new Color(0x101014);
-    private static final Color GUNMETAL = new Color(0x59626a);
     private static final Color SHADE_STONE = new Color(0x5a6470);
     private static final Color SHADE_LIGHT = new Color(0xa6e8c8);
     private static final Color SOUL_STONE = new Color(0x7a54d8);
     private static final Color SOUL_FLAME = new Color(0xb9a0ff);
-    private static final Color LANTERN_LIGHT = new Color(0xffe9a8);
-    private static final Color DAYLIGHT = new Color(0xfffdf0);
     private static final Color WHITE_TOWER = new Color(0xe6eaf2);
     private static final Color WHITE_LIGHT = new Color(0xfff4d6);
     private static final Color WHITE_ROOF = new Color(0x8fa9d6);
@@ -73,18 +71,6 @@ final class TowerFoundations {
     private static final double[] SPARK_BEARINGS = {36, 124, 215, 294};
     /** Past this many built poses every one is dropped and built again as it is needed. */
     private static final int KEPT_POSES = 2048;
-    /** Steady Aim from this many stacks shows as focused. */
-    static final int FOCUS_STACKS = 5;
-    static final Color FOCUS_GREEN = new Color(0x9dffb0);
-    static final Color KEEN_GOLD = new Color(0xffd36a);
-    /**
-     * Frenzy throws the head about: one of these offsets, in cells (along the barrel, across it), a step of the tick
-     * clock while Frenzy runs; the head is drawn at each, so the shake costs four kept pictures a heading.
-     */
-    static final double[][] FRENZY_SHAKE = {{0, 0.014}, {-0.012, -0.010}, {0.008, -0.016}, {-0.006, 0.012}};
-    static final int FRENZY_STEPS = FRENZY_SHAKE.length;
-    /** Frenzy's shake moves to its next step this many ticks apart. */
-    static final int FRENZY_SHAKE_TICKS = 2;
     /** How far the thrower is turned from north, clockwise in degrees: it throws over the north-east. */
     static final double THROWER_TURN = 35;
     /**
@@ -341,7 +327,7 @@ final class TowerFoundations {
 
     private static Map<TowerLook, Row> rows() {
         Map<TowerLook, Row> rows = new EnumMap<>(TowerLook.class);
-        rows.put(TowerLook.SNIPER, Row.aiming(TowerFoundations::sniper));
+        rows.put(TowerLook.SNIPER, Row.aiming(SniperFoundation::sniper));
         rows.put(TowerLook.SPLASH, Row.posed(TowerFoundations::thrower));
         rows.put(TowerLook.STORMCALLER, Row.posed((tier, pose) -> stormcaller(Math.max(1, tier), pose)));
         rows.put(TowerLook.HEXER, Row.posed((tier, pose) -> hexer(Math.max(1, tier), pose)));
@@ -356,7 +342,7 @@ final class TowerFoundations {
         rows.put(TowerLook.BURDEN, Row.posed((tier, pose) -> obelisk(tier, pose, TowerLook.BURDEN)));
         rows.put(TowerLook.GRAVITY, Row.posed((tier, pose) -> obelisk(tier, pose, TowerLook.GRAVITY)));
         rows.put(TowerLook.UMBRA, Row.posed((tier, pose) -> obelisk(tier, pose, TowerLook.UMBRA)));
-        rows.put(TowerLook.AURA, Row.posed(TowerFoundations::beacon));
+        rows.put(TowerLook.AURA, Row.posed(AuraFoundation::beacon));
         return rows;
     }
 
@@ -368,20 +354,20 @@ final class TowerFoundations {
                 (int) Math.round(a.getBlue() + (b.getBlue() - a.getBlue()) * share));
     }
 
-    private static Color alpha(Color c, double share) {
+    static Color alpha(Color c, double share) {
         return new Color(c.getRed(), c.getGreen(), c.getBlue(), (int) Math.round(Math.clamp(share, 0, 1) * 255));
     }
 
-    private static Tones tones(int rgb) {
+    static Tones tones(int rgb) {
         return Tones.of(new Color(rgb));
     }
 
     /** A plinth's stone: one grey, leaning a little toward the tower's colour. */
-    private static Tones stone(Color tower) {
+    static Tones stone(Color tower) {
         return Tones.of(mix(PLINTH_STONE, tower, 0.24));
     }
 
-    private static Color colour(TowerLook look) {
+    static Color colour(TowerLook look) {
         return TowerLooks.color(look);
     }
 
@@ -391,7 +377,7 @@ final class TowerFoundations {
         return new Ellipse2D.Double(x - r, y - r, r * 2, r * 2);
     }
 
-    private static Shape ell(double x, double y, double rx, double ry) {
+    static Shape ell(double x, double y, double rx, double ry) {
         return new Ellipse2D.Double(x - rx, y - ry, rx * 2, ry * 2);
     }
 
@@ -414,7 +400,7 @@ final class TowerFoundations {
         return p;
     }
 
-    private static Shape star(double x, double y, int n, double outer, double inner, double deg) {
+    static Shape star(double x, double y, int n, double outer, double inner, double deg) {
         Path2D.Double p = new Path2D.Double();
         for (int i = 0; i < n * 2; i++) {
             double a = Math.toRadians(deg + 180.0 * i / n);
@@ -439,7 +425,7 @@ final class TowerFoundations {
         return p;
     }
 
-    private static Shape open(double... xy) {
+    static Shape open(double... xy) {
         Path2D.Double p = new Path2D.Double();
         p.moveTo(xy[0], xy[1]);
         for (int i = 2; i < xy.length; i += 2) {
@@ -448,7 +434,7 @@ final class TowerFoundations {
         return p;
     }
 
-    private static Shape ring(double x, double y, double outer, double inner) {
+    static Shape ring(double x, double y, double outer, double inner) {
         return minus(circ(x, y, outer), circ(x, y, inner));
     }
 
@@ -484,17 +470,17 @@ final class TowerFoundations {
 
     /** Parts from the ground up, in paint order. */
     @ThreadConfined(ThreadConfined.Owner.ENCLOSING)
-    private static final class Build {
+    static final class Build {
 
         private final List<Part> parts = new ArrayList<>();
         /** What stands south of the tower's centre: painted last, over everything behind it. */
         private final List<Part> front = new ArrayList<>();
         private final List<Part> head = new ArrayList<>();
         private final List<Light> lights = new ArrayList<>();
-        private double top;
-        private double nest;
-        private double bodyRadius;
-        private double footprint;
+        double top;
+        double nest;
+        double bodyRadius;
+        double footprint;
 
         Build solid(Shape s, double z0, double h, Tones t) {
             this.parts.add(Part.solid(s, z0, h, t));
@@ -529,6 +515,23 @@ final class TowerFoundations {
                 this.lights.add(light.asTurning());
             }
             return this;
+        }
+
+        Build add(Part part) {
+            this.parts.add(part);
+            return this;
+        }
+
+        /** The parts so far, as they stand. */
+        List<Part> parts() {
+            return List.copyOf(this.parts);
+        }
+
+        /** Moves every part added since {@code from} by {@code place}. */
+        void place(int from, AffineTransform place) {
+            for (int k = from; k < this.parts.size(); k++) {
+                this.parts.set(k, this.parts.get(k).withShape(place.createTransformedShape(this.parts.get(k).shape())));
+            }
         }
 
         int mark() {
@@ -584,7 +587,7 @@ final class TowerFoundations {
     }
 
     /** The cue every tower shares: one plinth step per tier, in the tower's own plan shape, its top step paved. */
-    private static Build plinth(int tier, Color tower, DoubleFunction<Shape> shape) {
+    static Build plinth(int tier, Color tower, DoubleFunction<Shape> shape) {
         Build b = new Build();
         Tones stone = stone(tower);
         double r = FOOTPRINT[tier];
@@ -622,129 +625,6 @@ final class TowerFoundations {
     }
 
     // ---- Sniper: a watchtower of triangles ---------------------------------------------------------------------------
-
-    private static Build sniper(int tier, TowerPose pose) {
-        Color green = colour(TowerLook.SNIPER);
-        Tones body = Tones.of(green);
-        Color deck = mix(green, new Color(0x16241a), 0.66);
-        Tones under = Tones.of(mix(green, new Color(0x16241a), 0.38));
-        Build b = plinth(tier, green, r -> ngon(0, 0, 6, r, 0));
-        double r = b.bodyRadius;
-        double z = b.top;
-        if (tier >= 2) {
-            b.solid(ngon(0, 0, 3, r, 90), z, 0.10, under);
-            z += 0.10;
-        }
-        b.solid(ngon(0, 0, 3, r, -90), z, 0.16, body);
-        z += 0.16;
-        b.flat(ngon(0, 0.005, 3, r * 0.62, -90), z, deck);
-        Tones post = Tones.of(body.highlight());
-        if (tier >= 1) {
-            int mark = b.mark();
-            for (int i = 0; i < 3; i++) {
-                b.solid(at(circ(0, 0, 0.04), -90 + 120 * i, r * 0.86), z, 0.10, post);
-            }
-            b.around(mark);
-        }
-        if (tier >= 3) {
-            int mark = b.mark();
-            for (int i = 0; i < 3; i++) {
-                b.solid(at(circ(0, 0, 0.036), 90 + 120 * i, r * 0.86), z - 0.16, 0.14, post);
-            }
-            b.around(mark);
-            b.solid(ngon(0, 0, 6, r * 0.40, 0), z, 0.10, body);
-            z += 0.10;
-            b.flat(ngon(0, 0, 6, r * 0.27, 0), z, deck);
-        }
-        b.top = z;
-        return b.aim(sniperHead(z, pose));
-    }
-
-    /**
-     * The rifle on its swivel, a scope over it, as the game's, with what it now shows: the lens brightens with each
-     * Steady Aim stack up to a star; from {@link #FOCUS_STACKS} the scope is focused (a green halo, sight marks either
-     * side, a breathing green light at the muzzle); at full stacks under Keen Eye the lens is a golden eye with long
-     * rays and a gold line down the barrel. A loaded Fourth Shot burns red-white at the muzzle. Frenzy shakes the whole
-     * head by the pose's beat and throws red sparks off it; the embers rising off it are painted live.
-     */
-    private static Build sniperHead(double z, TowerPose pose) {
-        Color green = colour(TowerLook.SNIPER);
-        Tones steel = Tones.of(mix(green, Color.WHITE, 0.55));
-        Tones gunmetal = Tones.of(GUNMETAL);
-        boolean frenzy = pose.has(TowerCue.FRENZY);
-        double sx = frenzy ? FRENZY_SHAKE[Math.floorMod(pose.beat(), FRENZY_SHAKE.length)][0] : 0;
-        double sy = frenzy ? FRENZY_SHAKE[Math.floorMod(pose.beat(), FRENZY_SHAKE.length)][1] : 0;
-        double len = pose.has(TowerCue.LONG_BARREL) ? 0.37 : 0.30;
-        double back = pose.recoil() * 0.05 - sx;
-        double lensX = 0.09 - back;
-        double lensY = -0.05 + sy;
-        int stacks = pose.stacks();
-        boolean focused = stacks >= FOCUS_STACKS;
-        boolean keen = pose.has(TowerCue.KEEN_FOCUS);
-        Build h = new Build();
-        h.solid(circ(sx, sy, 0.058), z, 0.03, gunmetal);
-        h.solid(box((0.04 + len) / 2 - back, sy, len - 0.04, 0.034), z + 0.03, 0.03, steel);
-        if (keen) {
-            h.line(open(0.06 - back, sy, len - 0.02 - back, sy), z + 0.06, KEEN_GOLD, 0.008);
-        }
-        if (pose.has(TowerCue.SILVER_ROUND)) {
-            h.solid(box(len - 0.05 - back, sy, 0.10, 0.04), z + 0.03, 0.034, tones(0xaad2ff));
-            h.flat(circ(len - 0.03 - back, sy - 0.006, 0.012), z + 0.07, Color.WHITE);
-        }
-        if (pose.has(TowerCue.HOLLOW_POINT)) {
-            h.solid(box(len * 0.55 - back, sy, 0.03, 0.058), z + 0.03, 0.036, tones(0xe69646));
-        }
-        h.solid(box(-0.015 - back, sy, 0.13, 0.072), z + 0.03, 0.04, Tones.of(green));
-        h.solid(box(0.035 - back, lensY, 0.10, 0.028), z + 0.05, 0.03, gunmetal);
-        if (focused && !keen) {
-            h.glow(lensX, lensY, 0.16, z + 0.08, alpha(FOCUS_GREEN, 0.9));
-            h.line(circ(lensX, lensY, 0.055), z + 0.08, FOCUS_GREEN, 0.010);
-            h.line(open(lensX - 0.07, lensY - 0.035, lensX - 0.07, lensY + 0.035), z + 0.08, FOCUS_GREEN, 0.008);
-            h.line(open(lensX + 0.07, lensY - 0.035, lensX + 0.07, lensY + 0.035), z + 0.08, FOCUS_GREEN, 0.008);
-            h.light(Life.BREATH, len - back, sy, z + 0.06, 0.07, FOCUS_GREEN);
-        }
-        if (keen) {
-            h.glow(lensX, lensY, 0.20, z + 0.08, alpha(KEEN_GOLD, 0.95));
-            h.line(circ(lensX, lensY, 0.06), z + 0.08, KEEN_GOLD, 0.012);
-            h.flat(star(lensX, lensY, 4, 0.085, 0.010, 0), z + 0.08, mix(KEEN_GOLD, Color.WHITE, 0.4));
-            h.flat(star(lensX, lensY, 4, 0.05, 0.008, 45), z + 0.08, KEEN_GOLD);
-            h.flat(circ(lensX, lensY, 0.022), z + 0.08, KEEN_GOLD);
-            h.flat(ell(lensX, lensY, 0.006, 0.016), z + 0.08, new Color(0x2a1a04));
-            h.light(Life.BREATH, lensX, lensY, z + 0.08, 0.16, KEEN_GOLD);
-        } else {
-            int lit = Math.min(4, stacks);
-            h.flat(circ(lensX, lensY, 0.017), z + 0.08,
-                    mix(new Color(0x2c4030), new Color(0xf2fff0), 0.3 + 0.175 * lit));
-            if (stacks >= 3) {
-                double size = focused ? 0.06 : 0.042;
-                h.glow(lensX, lensY, 0.06, z + 0.08, alpha(new Color(0xf2fff0), 0.8));
-                h.flat(star(lensX, lensY, 4, size, 0.008, 0), z + 0.08, Color.WHITE);
-            } else {
-                h.light(Life.GLINT, lensX, lensY, z + 0.08, 0.075, Color.WHITE);
-            }
-        }
-        if (pose.has(TowerCue.HEADHUNTER)) {
-            Color hunt = new Color(0xff7850);
-            h.line(circ(lensX, lensY, 0.04), z + 0.08, hunt, 0.014);
-            h.line(open(lensX - 0.06, lensY, lensX + 0.06, lensY), z + 0.08, hunt, 0.01);
-        }
-        if (pose.has(TowerCue.FOURTH_SHOT)) {
-            h.glow(len - back, sy, 0.15, z + 0.07, alpha(new Color(0xff5a5a), 0.75));
-            h.glow(len - back, sy, 0.075, z + 0.07, alpha(Color.WHITE, 0.95));
-            h.flat(ngon(len - back, sy, 4, 0.034, 0), z + 0.07, Color.WHITE);
-        }
-        if (frenzy) {
-            Color spark = new Color(0xff4a3a);
-            h.glow(-back, sy, 0.13, z + 0.07, alpha(spark, 0.45));
-            h.line(open(-0.07 + sx, -0.05 + sy, -0.13 + sx, -0.10 + sy), z + 0.08, spark, 0.016);
-            h.line(open(-0.08 + sx, 0.04 + sy, -0.15 + sx, 0.08 + sy), z + 0.08, spark, 0.016);
-            h.line(open(sx, 0.055 + sy, -0.02 + sx, 0.115 + sy), z + 0.08, spark, 0.016);
-        }
-        if (pose.flash()) {
-            h.glow(len + 0.02 - back + 0.05 * pose.recoil(), sy, 0.09, z + 0.07, alpha(new Color(0xf4ffe8), 0.9));
-        }
-        return h;
-    }
 
     // ---- Burst: the onager ------------------------------------------------------------------------------------------
 
@@ -2061,52 +1941,4 @@ final class TowerFoundations {
 
     // ---- Beacon ------------------------------------------------------------------------------------------------------
 
-    /** A post with a lantern, rising to a lighthouse with eight panes; a pane takes the colour of a look it is lit by. */
-    private static Build beacon(int tier, TowerPose pose) {
-        Color beacon = colour(TowerLook.AURA);
-        Tones gold = Tones.of(beacon);
-        Tones stone = stone(beacon);
-        boolean day = pose.has(TowerCue.DAYLIGHT);
-        Color light = day ? DAYLIGHT : LANTERN_LIGHT;
-        Build b = plinth(tier, beacon, r -> ngon(0, 0, 8, r, 22.5));
-        double r = b.bodyRadius;
-        double z = b.top;
-        double post = tier >= 2 ? r * 0.8 : 0.14;
-        double height = 0.22 + 0.13 * tier;
-        b.solid(circ(0, 0, post), z, height, tier >= 2 ? Tones.of(stone.highlight()) : stone);
-        z += height;
-        if (tier == 3) {
-            b.solid(circ(0, 0, post * 1.12), z, 0.03, stone);
-            z += 0.03;
-            for (int i = 0; i < 8; i++) {
-                b.flat(at(circ(0, 0, 0.014), i * 45, post), z, gold.highlight());
-            }
-        }
-        b.glow(0, 0, tier == 0 ? 0.25 : 0.30, z, alpha(light, day ? 0.75 : 0.5));
-        if (tier == 0) {
-            b.solid(ngon(0, 0, 4, 0.105, 0), z, 0.08, gold);
-            b.flat(ngon(0, 0, 4, 0.06, 0), z + 0.08, light);
-            b.light(Life.BREATH, 0, 0, z + 0.08, 0.2, light);
-        } else {
-            double pane = tier == 1 ? 0.125 : 0.14;
-            b.solid(ngon(0, 0, 8, pane + 0.012, 22.5), z, 0.06, gold);
-            z += 0.06;
-            for (int i = 0; i < 8; i++) {
-                double a0 = 22.5 + i * 45;
-                double a1 = a0 + 45;
-                Color glass = pose.panes().isEmpty() ? (i % 2 == 0 ? light : mix(light, beacon, 0.35))
-                        : colour(pose.panes().get(i % pose.panes().size()));
-                b.flat(poly(cos(a0) * pane, sin(a0) * pane, cos(a1) * pane, sin(a1) * pane,
-                        cos(a1) * 0.05, sin(a1) * 0.05, cos(a0) * 0.05, sin(a0) * 0.05), z, glass);
-                b.line(open(cos(a0) * pane, sin(a0) * pane, cos(a0) * 0.05, sin(a0) * 0.05), z, gold.shade(), 0.01);
-            }
-            b.solid(ngon(0, 0, 4, 0.075, 0), z, 0.05, gold);
-            if (tier == 3) {
-                b.flat(circ(0, 0, 0.018), z + 0.05, Color.WHITE);
-            }
-            b.light(Life.SWEEP, 0, 0, z, pane * 3.4, light);
-        }
-        b.top = z;
-        return b;
-    }
 }

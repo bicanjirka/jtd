@@ -209,8 +209,8 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     static TowerPose poseOf(SniperTower tower, int gameTime) {
         boolean frenzied = tower.frenzied();
         return poseOfReload(tower.getCoolDownFraction())
-                .withStacks(Math.min(tower.steadyAimStacks(), TowerFoundations.FOCUS_STACKS))
-                .withBeat(frenzied ? gameTime / TowerFoundations.FRENZY_SHAKE_TICKS % TowerFoundations.FRENZY_STEPS : 0)
+                .withStacks(Math.min(tower.steadyAimStacks(), SniperFoundation.FOCUS_STACKS))
+                .withBeat(frenzied ? gameTime / SniperFoundation.FRENZY_SHAKE_TICKS % SniperFoundation.FRENZY_STEPS : 0)
                 .with(TowerCue.KEEN_FOCUS, tower.keenAtFullFocus())
                 .with(TowerCue.LONG_BARREL, tower.reachesPastItsBase())
                 .with(TowerCue.FOURTH_SHOT, tower.nextShotIs(TowerTerm.FOURTH_SHOT))

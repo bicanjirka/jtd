@@ -25,9 +25,9 @@ keeps the seam honest.
   An Obelisk's field is a tower's range, not a zone, but lies on the ground the same way: one patch per stone.
 - Every colour, shape and stroke for board content lives in `td.ui`, keyed by a role, never by domain
   type: an enemy body's in its `EnemyLooks` row (keyed by `EnemyLook`), a tower's colour and tier
-  colours in its `TowerLooks` row, its icon in its `TowerIcons` row and its foundation and head in its
-  `TowerFoundations` row (all keyed by `TowerLook`), the rest in the painter of its draw family, its colour in
-  `Java2DFrameRenderer.colorFor` (keyed by `Palette`). A
+  colours in its `TowerLooks` row, its icon in its `TowerIcons` row and its foundation and head in its tower's
+  `*Foundation` class, named in its `TowerFoundations` row (all keyed by `TowerLook`), the rest in the painter of its
+  draw family, its colour in `Java2DFrameRenderer.colorFor` (keyed by `Palette`). A
   tower's colour in text is a `Palette` tone (`bodyPaletteFor`) whose `colorFor` case reads its row. There
   are no image assets; all art is vector.
 - A new enemy-centred visual goes into the existing sealed `EnemyOverlayDraw` hierarchy (rings,
@@ -71,7 +71,7 @@ keeps the seam honest.
   height above, so they still show.
 - A foundation never turns: only a head aims. A tier above the last wears the last tier's foundation.
 - What a tower holds or is doing reaches its picture only through its `TowerPose`, built in that tower's visit method
-  in `TowerSpriteFrameBuilder` and read in its look's builder in `TowerFoundations`: a new cue is a `TowerCue`
+  in `TowerSpriteFrameBuilder` and read in its look's builder in its tower's `*Foundation` class: a new cue is a `TowerCue`
   constant, an identity a `TowerLook` row. Never a new draw record, a field on `TowerSpriteDraw` or a painter branch
   for one tower. A pose is snapped to a few steps, so the kept pictures stay few.
 - A look whose body is the same in every pose is `Row.aiming`; any other is `Row.posed`.

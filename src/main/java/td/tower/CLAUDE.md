@@ -199,7 +199,8 @@
 3. A `TowerVisitor` method; the compiler then leads to `TowerSpriteFrameBuilder` and
    `TowerEffectFrameBuilder`.
 4. A `TowerLook`, its row in `TowerLooks` (colour, a colour per tier), in `TowerIcons` (its toolbar mark) and in
-   `TowerFoundations` (a foundation per tier and pose, a head if it aims), the cases in
+   `TowerFoundations` (naming its builder: a foundation per tier and pose, a head if it aims, in the tower's own
+   `td.ui` class, `SniperFoundation` and so on), the cases in
    `TowerSpriteFrameBuilder.lookFor` and `bodyPaletteFor`, and that tone's `Palette` constant, whose
    `colorFor` case reads the row.
 5. Its tree, named in its blueprint: one static `UpgradeTree.of(tiers, nodes, clusters)` (`forked` with a fork), its
