@@ -7,7 +7,7 @@ import td.tower.upgrade.OwnedMechanics;
  * What one kind of tower brings to the tower it is built into: its turn, its wording, and the answers below. It is
  * handed the parts it uses when it is built and never knows the tower that holds it.
  */
-public interface TowerKind extends TowerTurn, KindWording {
+public interface TowerKind extends TowerTurn, KindWording, KindMark {
     /**
      * The mechanics its earned tiers and owned nodes brought, which earning, buying and downgrading keep up to date.
      * The same instance every call.

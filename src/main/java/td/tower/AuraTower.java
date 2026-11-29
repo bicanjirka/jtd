@@ -18,14 +18,8 @@ import td.tower.aura.KinshipMechanic;
 import td.tower.aura.LightSpec;
 import td.tower.aura.MentorMechanic;
 import td.tower.aura.PrismArc;
-import td.tower.aura.PrismMark;
 import td.tower.aura.RevealedEnemy;
 import td.tower.aura.Spotlight;
-import td.tower.cinder.CinderTower;
-import td.tower.pulse.PulseTower;
-import td.tower.seeker.SeekerTower;
-import td.tower.sniper.SniperTower;
-import td.tower.splash.SplashTower;
 import td.tower.targeting.InRangeTargetQuery;
 import td.tower.upgrade.OwnedMechanics;
 import td.tower.upgrade.UpgradeState;
@@ -62,81 +56,6 @@ public final class AuraTower implements TowerKind, TowerSheetContent, BuffEmitte
     private static final int REVEAL_TICKS = Math.round(TickRate.TICKS_PER_SECOND);
     /** How long what the light holds an enemy to lasts once it leaves: Priority, Glare's Expose, Prism's timed marks. */
     private static final int LINGER_TICKS = Math.round(TickRate.TICKS_PER_SECOND / 2f);
-
-    /** The mark each kind of tower leaves, as Prism carries it; none for a tower that leaves none. */
-    private static final TowerVisitor<Optional<PrismMark>> MARK_OF = new TowerVisitor<>() {
-        @Override
-        public Optional<PrismMark> visitSniperTower(Tower tower, SniperTower sniper) {
-            return Optional.of(PrismMark.SUNDER);
-        }
-
-        @Override
-        public Optional<PrismMark> visitSplashTower(Tower tower, SplashTower splash) {
-            return Optional.of(PrismMark.VULNERABLE);
-        }
-
-        @Override
-        public Optional<PrismMark> visitPulseTower(Tower tower, PulseTower pulse) {
-            return Optional.of(PrismMark.TOLL);
-        }
-
-        @Override
-        public Optional<PrismMark> visitAuraTower(Tower tower, AuraTower aura) {
-            return Optional.empty();
-        }
-
-        @Override
-        public Optional<PrismMark> visitMortarTower(Tower tower, MortarTower mortar) {
-            return Optional.of(PrismMark.CRACK);
-        }
-
-        @Override
-        public Optional<PrismMark> visitSeekerTower(Tower tower, SeekerTower seeker) {
-            return Optional.of(PrismMark.UNRAVEL);
-        }
-
-        @Override
-        public Optional<PrismMark> visitCinderTower(Tower tower, CinderTower cinder) {
-            return Optional.of(PrismMark.SINGE);
-        }
-    };
-
-    private static final TowerVisitor<Optional<AuraTower>> AS_BEACON = new TowerVisitor<>() {
-        @Override
-        public Optional<AuraTower> visitSniperTower(Tower tower, SniperTower sniper) {
-            return Optional.empty();
-        }
-
-        @Override
-        public Optional<AuraTower> visitSplashTower(Tower tower, SplashTower splash) {
-            return Optional.empty();
-        }
-
-        @Override
-        public Optional<AuraTower> visitPulseTower(Tower tower, PulseTower pulse) {
-            return Optional.empty();
-        }
-
-        @Override
-        public Optional<AuraTower> visitAuraTower(Tower tower, AuraTower aura) {
-            return Optional.of(aura);
-        }
-
-        @Override
-        public Optional<AuraTower> visitMortarTower(Tower tower, MortarTower mortar) {
-            return Optional.empty();
-        }
-
-        @Override
-        public Optional<AuraTower> visitSeekerTower(Tower tower, SeekerTower seeker) {
-            return Optional.empty();
-        }
-
-        @Override
-        public Optional<AuraTower> visitCinderTower(Tower tower, CinderTower cinder) {
-            return Optional.empty();
-        }
-    };
 
     static final TowerBaseStats BASE = new TowerBaseStats(DAMAGE_POINTS, RANGE, 0)
             .with(TowerStat.REVEAL_TIME, REVEAL_TICKS);
@@ -208,6 +127,11 @@ public final class AuraTower implements TowerKind, TowerSheetContent, BuffEmitte
     @Override
     public boolean emitsBuffs() {
         return true;
+    }
+
+    @Override
+    public Optional<PrismMark> prismMark() {
+        return Optional.empty();
     }
 
     @Override
@@ -344,7 +268,7 @@ public final class AuraTower implements TowerKind, TowerSheetContent, BuffEmitte
     private List<PrismArc> arcsToward(List<Tower> lit) {
         List<PrismArc> toward = new ArrayList<>();
         for (Tower tower : lit) {
-            tower.accept(MARK_OF).ifPresent(mark -> toward.add(new PrismArc(
+            tower.prismMark().ifPresent(mark -> toward.add(new PrismArc(
                     (float) Math.atan2(tower.getY() - this.site.centerY(), tower.getX() - this.site.centerX()), mark)));
         }
         return List.copyOf(toward);
@@ -362,14 +286,14 @@ public final class AuraTower implements TowerKind, TowerSheetContent, BuffEmitte
     private static List<PrismMark> everyMarkOf(List<Tower> lit) {
         Set<PrismMark> marks = EnumSet.noneOf(PrismMark.class);
         for (Tower tower : lit) {
-            tower.accept(MARK_OF).ifPresent(marks::add);
+            tower.prismMark().ifPresent(marks::add);
         }
         return List.copyOf(marks);
     }
 
     /** What {@code tower}'s light carries onto the enemies in it now: Prism's marks; nothing for any other tower. */
     public static List<Term> carriedBy(Tower tower) {
-        return tower.accept(AS_BEACON).map(beacon -> beacon.prismMarks().stream().map(PrismMark::term).toList())
+        return TowerVisitor.beaconOf(tower).map(beacon -> beacon.prismMarks().stream().map(PrismMark::term).toList())
                 .orElse(List.of());
     }
 

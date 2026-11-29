@@ -21,6 +21,7 @@ import td.tower.BuffEmitter;
 import td.tower.FightReadout;
 import td.tower.FireClock;
 import td.tower.MomentMemory;
+import td.tower.PrismMark;
 import td.tower.SheetHeading;
 import td.tower.ShotArming;
 import td.tower.ShotFlight;
@@ -153,6 +154,11 @@ public final class SplashTower implements TowerKind, TowerSheetContent {
     @Override
     public BuffEmitter emitter() {
         return BuffEmitter.none();
+    }
+
+    @Override
+    public Optional<PrismMark> prismMark() {
+        return Optional.of(PrismMark.VULNERABLE);
     }
 
     @Override

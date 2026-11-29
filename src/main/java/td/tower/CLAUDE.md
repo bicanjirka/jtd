@@ -49,8 +49,9 @@
 - A flat damage figure a shot or missile kind adds to the tower's is a `TowerStat` with `StatUnit.DAMAGE_PER_HIT`, set
   through a `TowerModifiers` factory that takes points (as `HEAVY_DAMAGE`); never a field added to `stats.damage()`,
   which is in damage units.
-- Never `instanceof`/cast a tower. Use `TowerVisitor`, or ask the tower (`Tower.buffFor`).
-  `AuraTower.lights`' single "is this a Beacon" check stays the only role check.
+- Never `instanceof`/cast a tower. Use `TowerVisitor`, or ask the tower (`Tower.buffFor`, `Tower.prismMark`).
+  `AuraTower.lights`' single "is this a Beacon" check stays the only type check; a kind finds a tower of its own kind
+  only through `TowerVisitor.beaconOf`/`mortarOf`, never a visitor of its own (it would name every kind).
 
 ## Targeting
 

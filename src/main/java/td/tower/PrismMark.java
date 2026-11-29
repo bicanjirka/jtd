@@ -1,4 +1,4 @@
-package td.tower.aura;
+package td.tower;
 
 import td.effect.EffectKind;
 import td.term.Term;

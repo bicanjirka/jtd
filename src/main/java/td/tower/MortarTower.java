@@ -18,7 +18,6 @@ import td.stat.StatBreakdown;
 import td.stat.StatPart;
 import td.term.TermNumbers;
 import td.term.TermText;
-import td.tower.cinder.CinderTower;
 import td.tower.mortar.BlastMark;
 import td.tower.mortar.ConcussionMechanic;
 import td.tower.mortar.FlareMechanic;
@@ -38,10 +37,6 @@ import td.tower.mortar.ShrapnelMechanic;
 import td.tower.mortar.VolleySpec;
 import td.tower.proc.HitAdjustment;
 import td.tower.proc.HitKind;
-import td.tower.pulse.PulseTower;
-import td.tower.seeker.SeekerTower;
-import td.tower.sniper.SniperTower;
-import td.tower.splash.SplashTower;
 import td.tower.targeting.FurthestAlongPathSelector;
 import td.tower.targeting.InRangeTargetQuery;
 import td.tower.targeting.PickContext;
@@ -108,43 +103,6 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
     static final int CRACKED_TICKS = 100;
     /** Flight time depends on where the shell is going, so the aim is refined this many times. */
     private static final int PREDICTION_PASSES = 3;
-
-    private static final TowerVisitor<Optional<MortarTower>> AS_MORTAR = new TowerVisitor<>() {
-        @Override
-        public Optional<MortarTower> visitSniperTower(Tower tower, SniperTower sniper) {
-            return Optional.empty();
-        }
-
-        @Override
-        public Optional<MortarTower> visitSplashTower(Tower tower, SplashTower splash) {
-            return Optional.empty();
-        }
-
-        @Override
-        public Optional<MortarTower> visitPulseTower(Tower tower, PulseTower pulse) {
-            return Optional.empty();
-        }
-
-        @Override
-        public Optional<MortarTower> visitAuraTower(Tower tower, AuraTower aura) {
-            return Optional.empty();
-        }
-
-        @Override
-        public Optional<MortarTower> visitMortarTower(Tower tower, MortarTower mortar) {
-            return Optional.of(mortar);
-        }
-
-        @Override
-        public Optional<MortarTower> visitSeekerTower(Tower tower, SeekerTower seeker) {
-            return Optional.empty();
-        }
-
-        @Override
-        public Optional<MortarTower> visitCinderTower(Tower tower, CinderTower cinder) {
-            return Optional.empty();
-        }
-    };
 
     static final TowerBaseStats BASE = new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
             .with(TowerStat.AREA_RADIUS, CORE_CELLS).with(TowerStat.BLAST_EDGE, EDGE_CELLS)
@@ -217,6 +175,11 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
     @Override
     public BuffEmitter emitter() {
         return BuffEmitter.none();
+    }
+
+    @Override
+    public Optional<PrismMark> prismMark() {
+        return Optional.of(PrismMark.CRACK);
     }
 
     @Override
@@ -691,12 +654,12 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
 
     /** {@code tower}'s magazine as the pane shows it, when it is a Mortar. */
     public static Optional<MagazineView> magazineViewOf(Tower tower) {
-        return tower.accept(AS_MORTAR).map(MortarTower::magazineView);
+        return TowerVisitor.mortarOf(tower).map(MortarTower::magazineView);
     }
 
     /** {@code tower}'s magazine, when it is a Mortar. */
     public static Optional<Magazine> magazineOf(Tower tower) {
-        return tower.accept(AS_MORTAR).map(MortarTower::magazine);
+        return TowerVisitor.mortarOf(tower).map(MortarTower::magazine);
     }
 
     /**
@@ -706,7 +669,7 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
      * @return whether {@code tower} is a Mortar
      */
     public static boolean loadMagazine(Tower tower, Magazine magazine) {
-        Optional<MortarTower> mortar = tower.accept(AS_MORTAR);
+        Optional<MortarTower> mortar = TowerVisitor.mortarOf(tower);
         mortar.ifPresent(it -> it.magazine = magazine);
         return mortar.isPresent();
     }
@@ -717,7 +680,7 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
      * Only while no tick runs.
      */
     public static void drawMagazineAfresh(Tower tower) {
-        tower.accept(AS_MORTAR).ifPresent(it -> it.magazine = Magazine.drawn(it.spec(it.mechanics.all()).magazine(),
+        TowerVisitor.mortarOf(tower).ifPresent(it -> it.magazine = Magazine.drawn(it.spec(it.mechanics.all()).magazine(),
                 it.context.random()));
     }
 

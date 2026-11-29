@@ -6,6 +6,8 @@ import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
 import td.tower.splash.SplashTower;
 
+import java.util.Optional;
+
 /**
  * Double dispatch over the kinds of tower, so rendering needs no type checks: each method is handed the tower and
  * its kind's behaviour, whose own state it reads. Adding a method forces every visitor to handle the new kind.
@@ -24,4 +26,94 @@ public interface TowerVisitor<R> {
     R visitSeekerTower(Tower tower, SeekerTower seeker);
 
     R visitCinderTower(Tower tower, CinderTower cinder);
+
+    /** {@code tower}'s kind, when it is a Beacon. */
+    static Optional<AuraTower> beaconOf(Tower tower) {
+        return tower.accept(KindOf.BEACON);
+    }
+
+    /** {@code tower}'s kind, when it is a Mortar. */
+    static Optional<MortarTower> mortarOf(Tower tower) {
+        return tower.accept(KindOf.MORTAR);
+    }
+
+    /** The visitors that find one kind among towers, made once. */
+    final class KindOf {
+        private static final TowerVisitor<Optional<AuraTower>> BEACON = new TowerVisitor<>() {
+            @Override
+            public Optional<AuraTower> visitSniperTower(Tower tower, SniperTower sniper) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<AuraTower> visitSplashTower(Tower tower, SplashTower splash) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<AuraTower> visitPulseTower(Tower tower, PulseTower pulse) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<AuraTower> visitAuraTower(Tower tower, AuraTower aura) {
+                return Optional.of(aura);
+            }
+
+            @Override
+            public Optional<AuraTower> visitMortarTower(Tower tower, MortarTower mortar) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<AuraTower> visitSeekerTower(Tower tower, SeekerTower seeker) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<AuraTower> visitCinderTower(Tower tower, CinderTower cinder) {
+                return Optional.empty();
+            }
+        };
+
+        private static final TowerVisitor<Optional<MortarTower>> MORTAR = new TowerVisitor<>() {
+            @Override
+            public Optional<MortarTower> visitSniperTower(Tower tower, SniperTower sniper) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<MortarTower> visitSplashTower(Tower tower, SplashTower splash) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<MortarTower> visitPulseTower(Tower tower, PulseTower pulse) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<MortarTower> visitAuraTower(Tower tower, AuraTower aura) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<MortarTower> visitMortarTower(Tower tower, MortarTower mortar) {
+                return Optional.of(mortar);
+            }
+
+            @Override
+            public Optional<MortarTower> visitSeekerTower(Tower tower, SeekerTower seeker) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<MortarTower> visitCinderTower(Tower tower, CinderTower cinder) {
+                return Optional.empty();
+            }
+        };
+
+        private KindOf() {
+        }
+    }
 }

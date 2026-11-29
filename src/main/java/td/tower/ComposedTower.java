@@ -13,6 +13,7 @@ import td.tower.upgrade.UpgradeTree;
 import td.world.GameWorld;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
@@ -57,6 +58,11 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
     @Override
     public AttackOrigin origin() {
         return this.origin;
+    }
+
+    @Override
+    public Optional<PrismMark> prismMark() {
+        return this.made.kind().prismMark();
     }
 
     @Override

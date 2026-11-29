@@ -9,6 +9,7 @@ import td.enemy.EnemyRegistry;
 import td.tower.BuffEmitter;
 import td.tower.FireClock;
 import td.tower.MomentMemory;
+import td.tower.PrismMark;
 import td.tower.ShotArming;
 import td.tower.Tower;
 import td.tower.TowerBaseStats;
@@ -110,6 +111,11 @@ public final class CinderTower implements TowerKind {
     @Override
     public BuffEmitter emitter() {
         return BuffEmitter.none();
+    }
+
+    @Override
+    public Optional<PrismMark> prismMark() {
+        return Optional.of(PrismMark.SINGE);
     }
 
     @Override

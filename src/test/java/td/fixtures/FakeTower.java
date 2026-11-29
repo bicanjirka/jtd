@@ -9,6 +9,7 @@ import td.tower.AttackRows;
 import td.tower.BuffEmitter;
 import td.tower.ComposedTower;
 import td.tower.FightReadout;
+import td.tower.PrismMark;
 import td.tower.SheetHeading;
 import td.tower.Tower;
 import td.tower.TowerBaseStats;
@@ -30,6 +31,7 @@ import td.tower.upgrade.UpgradeTree;
 import td.world.GameWorld;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 
@@ -93,6 +95,12 @@ public final class FakeTower implements TowerKind, TowerSheetContent, BuffEmitte
     @Override
     public BuffEmitter emitter() {
         return this;
+    }
+
+    /** The mark a plain tower of the type it reports leaves, as it is visited as one. */
+    @Override
+    public Optional<PrismMark> prismMark() {
+        return TowerFixtures.tower(TowerFactory.Type.SNIPER, this.world, 0, 0).prismMark();
     }
 
     @Override

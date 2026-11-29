@@ -2,7 +2,9 @@ package td.tower;
 
 import td.damage.AttackOrigin;
 
-/** Which tower this is: its type, what it is called and whose hits are its own. */
+import java.util.Optional;
+
+/** Which tower this is: its type, what it is called, whose hits are its own and the mark it leaves. */
 public interface TowerIdentity {
     TowerFactory.Type getType();
 
@@ -13,4 +15,7 @@ public interface TowerIdentity {
 
     /** Who this tower's hits and effects come from, for its whole life. */
     AttackOrigin origin();
+
+    /** The mark its kind leaves, as a light that carries marks takes it; empty for one that leaves none. */
+    Optional<PrismMark> prismMark();
 }
