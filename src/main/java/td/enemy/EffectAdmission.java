@@ -10,10 +10,8 @@ import td.stat.StatCurves;
 import td.stat.StatView;
 import td.term.Side;
 
-import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 /**
@@ -22,29 +20,21 @@ import java.util.Set;
  * <p>
  * The order is fixed: under Backlash a shield or a heal is struck before anything else, then an immunity keeps out
  * what it names, then what lands is timed. What does not help the enemy ({@link Side#DEBUFF}) lasts what tenacity
- * makes it, a freeze also what the meter leaves, and every kind what a trait shortens it to; a pool's fuel is scaled
+ * makes it and a freeze also what the meter leaves; a pool's fuel is scaled
  * in place of its time.
  */
 final class EffectAdmission {
 
     private final Set<EffectKind> immunities;
-    /** Only the kinds a trait shortens. */
-    private final Map<EffectKind, Float> durationShares;
 
     EffectAdmission(List<Trait> traits) {
         Set<EffectKind> keptOut = EnumSet.noneOf(EffectKind.class);
-        Map<EffectKind, Float> shares = new EnumMap<>(EffectKind.class);
         for (EffectKind kind : EffectKind.values()) {
             if (traits.stream().anyMatch(trait -> trait.keepsOut(kind))) {
                 keptOut.add(kind);
             }
-            float share = traits.stream().map(trait -> trait.durationShare(kind)).reduce(1f, (a, b) -> a * b);
-            if (share != 1f) {
-                shares.put(kind, share);
-            }
         }
         this.immunities = keptOut;
-        this.durationShares = shares;
     }
 
     /** What becomes of an effect that arrives. */
@@ -85,7 +75,7 @@ final class EffectAdmission {
     /** What the time (a pool's fuel) of {@code kind} is multiplied by on this mob; the meter is read only for a freeze. */
     float factor(EffectKind kind, StatView stats, FreezeMeter freezeMeter) {
         float freezeShare = kind == EffectKind.FREEZE ? freezeMeter.nextShare() : 1f;
-        return tenacityFactor(kind, stats) * freezeShare * this.durationShares.getOrDefault(kind, 1f);
+        return tenacityFactor(kind, stats) * freezeShare;
     }
 
     /** What tenacity makes of a length of {@code kind}: only what does not help the enemy is scaled. */

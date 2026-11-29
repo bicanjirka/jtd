@@ -117,10 +117,14 @@ member's share is its own; Hulking counts first, so the others measure its extra
 | Mending | `mending` | While it lives, the allies near it Heal, more with rank; less than a Mender heals |
 | Jamming | `jamming` | Jams the towers near it: they fire 30% slower and see 0.6 cells less far at Grunt, up to 50% and a cell at Boss |
 | Taunting | `taunting` | Every tower that picks one target aims at it while it is in range; an enemy carrying Priority still comes first |
-| Coldblooded | `coldblooded` | A Freeze on it lasts half as long; never with Unstoppable |
-| Steadfast | `steadfast` | A Daze on it lasts a third as long |
 | Fireproof | `fireproof` | Immune to Burn, so it never builds Scorch from one; Soulfire still burns it |
-| Unstoppable | `unstoppable` | Immune to every slow: Chill, Tar, Drag and Anchor; a Freeze or a Daze still stops it; never with Coldblooded |
+| Frostproof | `frostproof` | Immune to Freeze |
+| Dazeproof | `dazeproof` | Immune to Daze |
+| Poisonproof | `poisonproof` | Immune to Poison and Blight |
+| Bleedproof | `bleedproof` | Immune to Bleed |
+| Hexproof | `hexproof` | Immune to Doom, Blight and Backlash |
+| Unstoppable | `unstoppable` | Immune to every slow: Chill, Tar, Drag and Anchor; a Freeze or a Daze still stops it, so it never goes with Frostproof or Dazeproof |
+| Unbreakable | `unbreakable` | Immune to Sunder, Crack, Unravel and Singe; never with an affix that raises armor, magic resist, plating or insulation by a fixed amount |
 | Iron | `iron` | +250 armor and +25 plating at Boss, climbing with rank (+62 armor at Grunt); +25% magic damage taken |
 | Holy | `holy` | +250 magic resist and +25 insulation at Boss, climbing with rank; +50 spirit; +25% physical damage taken |
 | Stone | `stone` | -30% physical and magic damage taken, +60 resilience; 80% of its speed |

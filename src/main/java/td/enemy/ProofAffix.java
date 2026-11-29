@@ -1,81 +1,56 @@
 package td.enemy;
 
 import td.effect.EffectKind;
+import td.stat.EnemyStat;
 import td.term.TermText;
 
 import java.util.List;
+import java.util.Set;
 
-/** The affixes that make an enemy immune to a tower's mechanic: {@link AffixFamily#PROOF}. */
+/**
+ * The affixes that make an enemy immune to a tower's mechanic, each named after the effect it keeps out:
+ * {@link AffixFamily#PROOF}. Every one leaves the player an answer; a partial resistance is a stat affix's job.
+ */
 public enum ProofAffix implements Affix {
-    COLDBLOODED("Coldblooded") {
-        private final ShortenedEffectTrait freeze = new ShortenedEffectTrait(EffectKind.FREEZE, 0.5f);
-
-        @Override
-        public EnemyDefinition applyTo(EnemyDefinition definition, AffixContext context) {
-            return definition.withAdditionalTraits(List.of(IdentifiedTrait.of(this, this.freeze)));
-        }
-
+    FIREPROOF("Fireproof", EffectKind.BURN),
+    FROSTPROOF("Frostproof", EffectKind.FREEZE) {
         @Override
         public boolean excludes(Affix other) {
             return other == UNSTOPPABLE;
         }
-
+    },
+    DAZEPROOF("Dazeproof", EffectKind.DAZED) {
         @Override
-        public TermText describe() {
-            return this.freeze.entry().text();
+        public boolean excludes(Affix other) {
+            return other == UNSTOPPABLE;
         }
     },
-    STEADFAST("Steadfast") {
-        private final ShortenedEffectTrait daze = new ShortenedEffectTrait(EffectKind.DAZED, 1f / 3f);
-
+    POISONPROOF("Poisonproof", EffectKind.POISON, EffectKind.BLIGHT),
+    BLEEDPROOF("Bleedproof", EffectKind.BLEEDING),
+    HEXPROOF("Hexproof", EffectKind.DOOM, EffectKind.BLIGHT, EffectKind.BACKLASH),
+    UNSTOPPABLE("Unstoppable", EffectKind.CHILL, EffectKind.TARRED, EffectKind.DRAGGED, EffectKind.ANCHORED) {
         @Override
-        public EnemyDefinition applyTo(EnemyDefinition definition, AffixContext context) {
-            return definition.withAdditionalTraits(List.of(IdentifiedTrait.of(this, this.daze)));
-        }
-
-        @Override
-        public TermText describe() {
-            return this.daze.entry().text();
+        public boolean excludes(Affix other) {
+            return other == FROSTPROOF || other == DAZEPROOF;
         }
     },
-    FIREPROOF("Fireproof") {
-        @Override
-        public EnemyDefinition applyTo(EnemyDefinition definition, AffixContext context) {
-            return definition.withAdditionalTraits(List.of(IdentifiedTrait.of(this, new ImmunityTrait(EffectKind.BURN))));
-        }
-
-        @Override
-        public TermText describe() {
-            return TermText.format("immune to {}, but not to {}", EffectKind.BURN, EffectKind.SOULFIRE);
-        }
-    },
-    UNSTOPPABLE("Unstoppable") {
-        private final List<EffectKind> keepsOut = List.of(EffectKind.CHILL, EffectKind.TARRED, EffectKind.DRAGGED,
-                EffectKind.ANCHORED);
-
-        @Override
-        public EnemyDefinition applyTo(EnemyDefinition definition, AffixContext context) {
-            return definition.withAdditionalTraits(this.keepsOut.stream()
-                    .map(kind -> IdentifiedTrait.of(this, new ImmunityTrait(kind))).toList());
-        }
+    UNBREAKABLE("Unbreakable", EffectKind.SUNDERED, EffectKind.CRACKED, EffectKind.UNRAVELED, EffectKind.SINGED) {
+        // A fixed defence would stand untouched beside an immunity to what strips it.
+        private final Set<EnemyStat> defences = Set.of(EnemyStat.ARMOR, EnemyStat.MAGIC_RESIST, EnemyStat.PLATING,
+                EnemyStat.INSULATION);
 
         @Override
         public boolean excludes(Affix other) {
-            return other == COLDBLOODED;
-        }
-
-        @Override
-        public TermText describe() {
-            return TermText.format("immune to every slow: {}, {}, {} and {}; a {} or a {} still stops it",
-                    EffectKind.CHILL, EffectKind.TARRED, EffectKind.DRAGGED, EffectKind.ANCHORED, EffectKind.FREEZE,
-                    EffectKind.DAZED);
+            return other.changedStats().stream().anyMatch(this.defences::contains);
         }
     };
 
     private final String title;
+    private final List<EffectKind> keepsOut;
 
-    ProofAffix(String title) {
+    ProofAffix(String title, EffectKind... keepsOut) {
         this.title = title;
+        this.keepsOut = List.of(keepsOut);
     }
 
     @Override
@@ -86,5 +61,19 @@ public enum ProofAffix implements Affix {
     @Override
     public AffixFamily family() {
         return AffixFamily.PROOF;
+    }
+
+    @Override
+    public EnemyDefinition applyTo(EnemyDefinition definition, AffixContext context) {
+        return definition.withAdditionalTraits(this.keepsOut.stream()
+                .map(kind -> IdentifiedTrait.of(this, new ImmunityTrait(kind))).toList());
+    }
+
+    @Override
+    public TermText describe() {
+        List<TermText> kinds = this.keepsOut.stream().map(TermText::of).toList();
+        return TermText.join("", List.of(TermText.of("immune to "), kinds.size() == 1 ? kinds.getFirst()
+                : TermText.join("", List.of(TermText.join(", ", kinds.subList(0, kinds.size() - 1)), TermText.of(" and "),
+                        kinds.getLast()))));
     }
 }

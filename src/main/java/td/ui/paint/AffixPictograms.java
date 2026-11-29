@@ -66,10 +66,18 @@ final class AffixPictograms {
             Map.entry("affix.jamming", "=trait.jam"),
             // Taunting: a target
             Map.entry("affix.taunting", "S O12 12 8.4 ; F O12 12 3.6"),
-            // Coldblooded: an ice cube struck through
-            Map.entry("affix.coldblooded", "D M12 2.8L20.2 7.4L12 12L3.8 7.4Z ; S M12 2.8L20.2 7.4V16.6L12 21.2L3.8 16.6V7.4Z M3.8 7.4L12 12L20.2 7.4 M12 12V21.2 ; X M3.4 20.6L20.6 3.4 ; S M3.4 20.6L20.6 3.4"),
-            // Steadfast: a mountain
-            Map.entry("affix.steadfast", "F M1.8 20.4L8.6 7.8L12.4 14.2L15.6 9.2L22.2 20.4Z"),
+            // Frostproof: an ice cube struck through
+            Map.entry("affix.frostproof", "D M12 2.8L20.2 7.4L12 12L3.8 7.4Z ; S M12 2.8L20.2 7.4V16.6L12 21.2L3.8 16.6V7.4Z M3.8 7.4L12 12L20.2 7.4 M12 12V21.2 ; X M3.4 20.6L20.6 3.4 ; S M3.4 20.6L20.6 3.4"),
+            // Dazeproof: the daze's stars struck through
+            Map.entry("affix.dazeproof", "T M3 13A9 4.2 0 1 0 21 13A9 4.2 0 1 0 3 13Z ; F M6 8.3L6.9 10.6L9.2 11.5L6.9 12.4L6 14.7L5.1 12.4L2.8 11.5L5.1 10.6Z ; F M13 3.6L14.1 6.4L16.9 7.5L14.1 8.6L13 11.4L11.9 8.6L9.1 7.5L11.9 6.4Z ; F M18.6 14L19.4 15.9L21.3 16.7L19.4 17.5L18.6 19.4L17.8 17.5L15.9 16.7L17.8 15.9Z ; X M3.4 20.6L20.6 3.4 ; S M3.4 20.6L20.6 3.4"),
+            // Poisonproof: a flask struck through
+            Map.entry("affix.poisonproof", "S M9.5 2.8H14.5 M10.5 2.8V9L5.2 17.6C4.2 19.4 5.4 21.2 7.4 21.2H16.6C18.6 21.2 19.8 19.4 18.8 17.6L13.5 9V2.8 ; F M7.6 15H16.4L18.8 18.4C19.4 19.8 18.4 21.2 16.6 21.2H7.4C5.6 21.2 4.6 19.8 5.2 18.4Z ; F O10.5 11.8 1.1 O13.4 9.4 0.8 ; X M3.4 20.6L20.6 3.4 ; S M3.4 20.6L20.6 3.4"),
+            // Bleedproof: drops struck through
+            Map.entry("affix.bleedproof", "F M9.6 2.6C9.6 2.6 15.8 9.8 15.8 14.2A6.2 6.2 0 0 1 3.4 14.2C3.4 9.8 9.6 2.6 9.6 2.6Z ; F M18.2 11.4C18.2 11.4 21.4 15 21.4 17.2A3.2 3.2 0 0 1 15 17.2C15 15 18.2 11.4 18.2 11.4Z ; X M3.4 20.6L20.6 3.4 ; S M3.4 20.6L20.6 3.4"),
+            // Hexproof: a skull struck through
+            Map.entry("affix.hexproof", "F M12 2.6C7.2 2.6 4 6.2 4 10.4C4 13.2 5.4 15.2 7.4 16.2V19.6C7.4 20.4 8 21.2 9 21.2H15C16 21.2 16.6 20.4 16.6 19.6V16.2C18.6 15.2 20 13.2 20 10.4C20 6.2 16.8 2.6 12 2.6Z ; K O8.9 11 2.1 ; K O15.1 11 2.1 ; K M12 13.6L13.3 16H10.7Z ; X M10.6 18.4V21.2 M13.4 18.4V21.2 ; X M3.4 20.6L20.6 3.4 ; S M3.4 20.6L20.6 3.4"),
+            // Unbreakable: a split plate struck through
+            Map.entry("affix.unbreakable", "F M10.6 2.9L3.8 5.6V11C3.8 15.6 6.6 19.3 10.6 21L9.2 15.4L11.2 11.4L9.6 7.3Z ; F M13.4 3.6L20.2 6.3V11.7C20.2 16.3 17.4 20 13.4 21.7L12.4 15.9L14.4 11.9L12.8 7.8Z ; X M3.4 20.6L20.6 3.4 ; S M3.4 20.6L20.6 3.4"),
             // Plated: a shield in plates
             Map.entry("affix.plated", "F M12 2.5L20 5.5V11C20 16 16.5 19.8 12 21.5C7.5 19.8 4 16 4 11V5.5Z ; X M4.8 9.2H19.2 M5.6 14.6H18.4"),
             // Fireproof: a flame struck through
