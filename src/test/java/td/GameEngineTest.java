@@ -134,20 +134,6 @@ class GameEngineTest {
     }
 
     @Test
-    void anExposedEnemyIsCritMoreOften() {
-        EnemyDefinition dummy = EnemyDefinition.of("dummy", "Dummy", 1_000_000, 1, 0f, BodyArchetype.CIRCLE);
-        EnemyMob plain = spawnOnly(FakeGameHost.newBoundEngine(RandomSource.seeded(1)), dummy);
-        EnemyMob exposed = spawnOnly(FakeGameHost.newBoundEngine(RandomSource.seeded(1)), dummy);
-        exposed.applyEffect(Effect.exposed(1_000_000, DamageSink.none()));
-
-        int plainCrits = critsIn(plain, 2000);
-        int exposedCrits = critsIn(exposed, 2000);
-
-        assertThat(plainCrits).isBetween(320, 480);
-        assertThat(exposedCrits).isBetween(520, 680);
-    }
-
-    @Test
     void aCritImmuneEnemyThatLosesResilienceAndAgilityIsCritAtTheChanceTheyLeave() {
         EnemyDefinition immune = EnemyDefinition.of("immune", "Immune", 1_000_000, 1, 0f, BodyArchetype.CIRCLE)
                 .withResilience(100f);

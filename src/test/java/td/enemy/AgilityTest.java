@@ -6,6 +6,7 @@ import td.damage.Damage;
 import td.effect.DamageSink;
 import td.effect.Effect;
 import td.enemy.MobMoments.Moment;
+import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.stat.EnemyStat;
 import td.world.GameWorld;
@@ -83,6 +84,21 @@ class AgilityTest {
         enemy.applyEffect(Effect.freeze(100, DamageSink.none()));
 
         assertThat(enemy.stats().value(EnemyStat.AGILITY)).isEqualTo(Math.min(lost, 0f));
+    }
+
+    @Test
+    void aLiveEnemyBelowZeroAgilityIsCritOnARollThatMissesOneAtZero() {
+        AttackProfile attacker = AttackProfile.critChance(0.2f);
+        double rollPastThePlainChance = 0.25;
+        GameWorld world = WorldFixtures.newWorld(() -> rollPastThePlainChance);
+        DefinedEnemyMob steady = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("steady"));
+        DefinedEnemyMob clumsy = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("clumsy").withAgility(-50f));
+
+        HitResult onSteady = steady.takeHit(Damage.physical(1), attacker);
+        HitResult onClumsy = clumsy.takeHit(Damage.physical(1), attacker);
+
+        assertThat(onSteady.critical()).isFalse();
+        assertThat(onClumsy.critical()).isTrue();
     }
 
     @Test
