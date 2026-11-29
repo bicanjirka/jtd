@@ -1,6 +1,5 @@
 package td.dev;
 
-import td.board.BoardGeometry;
 import td.cell.CellHighlight;
 import td.damage.AttackOrigin;
 import td.damage.AttackProfile;
@@ -346,13 +345,7 @@ public final class DevControls {
     }
 
     public Optional<Tower> selectedTower() {
-        CellHighlight selection = this.highlight.get();
-        if (selection.kind() != CellHighlight.Kind.SELECT) {
-            return Optional.empty();
-        }
-        BoardGeometry board = this.world.getBoard();
-        return this.world.towers().all().stream()
-                .filter(tower -> selection.isOn(board.cellX(tower.getX()), board.cellY(tower.getY()))).findFirst();
+        return this.highlight.get().selectedAmong(this.world.towers().all(), this.world.getBoard().scale());
     }
 
     /** Runs the queued changes. Call on the game-loop thread only. */
