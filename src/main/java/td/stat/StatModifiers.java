@@ -63,20 +63,6 @@ public final class StatModifiers<S extends Enum<S> & StatKey> {
         return from(byStat);
     }
 
-    /** Every flat and percent amount {@code factor} times as big; multipliers and set values stay. */
-    public StatModifiers<S> scaledBy(float factor) {
-        if (this.isNone()) {
-            return this;
-        }
-        StatModifier[] scaled = new StatModifier[this.modifiers.length];
-        for (int i = 0; i < scaled.length; i++) {
-            StatModifier m = this.modifiers[i];
-            scaled[i] = new StatModifier(m.flat() * factor, m.percentAdd() * factor, m.multiply(), m.setTo(),
-                    m.capShareOfBase());
-        }
-        return new StatModifiers<>(this.stats, scaled);
-    }
-
     /**
      * {@code n} of this bundle: flats and percents {@code n} times as big, multipliers to the power
      * {@code n}, set values and caps as they are; {@link #none()} for {@code n <= 0}.
