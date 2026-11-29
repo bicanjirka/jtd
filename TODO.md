@@ -46,6 +46,20 @@ Findings from the architecture audits of 2026-09-17, highest-severity first. The
 group and the external audit's critical/high/moderate findings have landed; what remains is
 listed below.
 
+### The game still asks Swing for the operating system's look
+
+**Where:** `td.ui.hud.GameScreen`'s constructor calls `UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName())`.
+The UI is meant to look the same on every OS (`docs/UI.md`), and the game's own controls do: each paints itself
+(`td.ui.control`). Whatever Swing still draws by its own look follows the OS, and nobody has listed which parts those
+are.
+**Approach:** check and evaluate before changing anything. List what is not self-painted (scroll bars and their
+panes, the text caret and selection in `HudTextField`, popups, default fonts, margins and focus rings a look sets
+through `UIManager` defaults). Then remove the call (Swing falls back to its cross-platform look) and compare
+`run-jtd` shots of the menu, a game with the info pane and the Upgrades panel open, the dev panel and a tooltip,
+before and after, on Windows first and on macOS and Linux where they can be reached. If nothing moves, delete the
+call and its `try`; if something does, paint that part ourselves or set its `UIManager` defaults by hand, so no
+platform look is left to inherit. Then `td/ui/CLAUDE.md` can say again that nothing inherits the platform look.
+
 ### A command queue would make the simulation a true single writer
 
 Not a defect - an option, recorded with the condition that would make it worth taking.
