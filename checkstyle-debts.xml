@@ -12,7 +12,6 @@
     <suppress id="fileLength" files="[\\/]td[\\/]enemy[\\/]DefinedEnemyMob\.java$"/>
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]BlastArt\.java$"/>
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]PanelDev\.java$"/>
-    <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]TowerEffectFrameBuilder\.java$"/>
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]EnemyFrameBuilder\.java$"/>
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]InfoSheetDocument\.java$"/>
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]TowerSprites\.java$"/>
@@ -45,7 +44,6 @@
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]InfoSheetDocument\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]PanelDev\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]PanelUpgradeTree\.java$"/>
-    <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]TowerEffectFrameBuilder\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]TowerSheetText\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]TowerSprites\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]UpgradeTreePainter\.java$"/>

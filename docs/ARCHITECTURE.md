@@ -131,7 +131,7 @@ BoardRenderer.buildFrame(gameTime, interpolationAlpha, animationSeconds)   on ga
 | `ZoneFrameBuilder` | ground zones as one patch per kind, under everything that stands | — |
 | `EnemyFrameBuilder` | bodies, death fades, overlays | `EnemyMobVisitor` |
 | `TowerSpriteFrameBuilder` | tower look, tier, head heading, upgrade arrow | `TowerVisitor` |
-| `TowerEffectFrameBuilder` | beams, blasts, pulses, auras, cones | `TowerVisitor` |
+| `TowerEffectFrameBuilder` | beams, blasts, pulses, auras, cones, each through its kind's `*EffectFrameBuilder` | `TowerVisitor` |
 | `ProjectileFrameBuilder` | shells and missiles in flight | a `switch` over the sealed `Projectile` |
 | `PathMarkerFrameBuilder` | the path trail and moving chevrons | geometry only |
 
