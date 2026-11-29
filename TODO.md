@@ -93,8 +93,6 @@ worked on, not as a job of its own. The delegates' findings are in `docs/plans/s
 - Rules with no unit test that could be tested on values (report `Package_20.md` section 6): the freeze meter, daze,
   Exposed, shield before armor, hurt speed past a shield; soulfire past a burn immunity; the round summary; the copy
   surcharge, entry order before a build, a passive tower reaching no walk.
-- `RandomPlayInvariantTest.randomPlayKeepsTheRules[1]` runs at about its 5 s limit and fails on a busy machine:
-  shorten the play or split the case.
 
 ### The zones loadout is over budget in the paint
 
