@@ -9,9 +9,7 @@ import td.tower.Tower;
 import td.tower.TowerTerm;
 import td.tower.TowerVisitor;
 import td.tower.aura.AuraTower;
-import td.tower.cinder.Caught;
 import td.tower.cinder.CinderTower;
-import td.tower.cinder.StreamLook;
 import td.tower.mortar.BlastMark;
 import td.tower.mortar.MortarTower;
 import td.tower.pulse.PulseTower;
@@ -43,7 +41,6 @@ import td.ui.render.EmbersDraw;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyLook;
 import td.ui.render.ExecutionDraw;
-import td.ui.render.FlameDraw;
 import td.ui.render.FootDustDraw;
 import td.ui.render.LaserDraw;
 import td.ui.render.MuzzleBlastDraw;
@@ -59,7 +56,6 @@ import td.ui.render.SpellBlastLook;
 import td.ui.render.SpellOrbDraw;
 import td.ui.render.SpellOrbLook;
 import td.ui.render.SplashDraw;
-import td.ui.render.SteamDraw;
 import td.ui.render.ThunderboltDraw;
 import td.ui.render.TowerCue;
 import td.ui.render.TowerLook;
@@ -73,7 +69,6 @@ import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -144,13 +139,10 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     private static final int PAYLOAD_BLAST_TICKS = MomentLength.LONG.ticks();
     private static final int NUKE_BLAST_TICKS = MomentLength.LINGER.ticks();
     private static final int NUKE_WHITEOUT_TICKS = MomentLength.QUICK.ticks();
-    /** A stream's tongues take new tips this often, which is all the flicker it needs. */
-    private static final int STREAM_FLICKER_TICKS = 3;
     /** A spent cartridge leaves from a little above the rifle's top; embers from a little above the turret's. */
     private static final double CASING_ABOVE_CELLS = 0.05;
     private static final double EMBERS_ABOVE_CELLS = 0.06;
     private static final int CASING_TICKS = TowerMomentArt.CASING_LENGTH.ticks();
-    private static final int STEAM_TICKS = TowerMomentArt.STEAM_LENGTH.ticks();
     /** A cocked mortar waiting for a target hisses about this often. */
     private static final int HISS_TICKS = Math.round(1.5f * TickRate.TICKS_PER_SECOND);
 
@@ -158,9 +150,8 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     private final GameWorld world;
     private final PulseEffectFrameBuilder pulse;
     private final AuraEffectFrameBuilder aura;
+    private final CinderEffectFrameBuilder cinder;
     private final SeekerEffectFrameBuilder seeker;
-    private final List<FlameDraw.Stream> streams = new ArrayList<>();
-    private final Map<EnemyMob, Burning> burning = new LinkedHashMap<>();
     private final List<BoardFlashDraw> flashes = new ArrayList<>();
 
     public TowerEffectFrameBuilder(GameWorld world, TowerSelection selection, int gameTime, double interpolationAlpha,
@@ -170,6 +161,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         this.world = world;
         this.pulse = new PulseEffectFrameBuilder(this.frame);
         this.aura = new AuraEffectFrameBuilder(this.frame, selection);
+        this.cinder = new CinderEffectFrameBuilder(this.frame, world);
         this.seeker = new SeekerEffectFrameBuilder(this.frame, world);
     }
 
@@ -194,11 +186,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
 
     public List<PlacedDraw> build() {
         this.pulse.finish();
-        if (!this.streams.isEmpty()) {
-            List<FlameDraw.Caught> caught = this.burning.entrySet().stream()
-                    .map(entry -> this.caught(entry.getKey(), entry.getValue())).toList();
-            this.frame.addAt(new FlameDraw(this.streams, caught, this.frame.scale(), this.frame.tickSeconds()), 0f);
-        }
+        this.cinder.finish();
         return this.frame.draws();
     }
 
@@ -778,82 +766,9 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         return null;
     }
 
-    /** How hot fuel of {@code fuelPerSecond} points looks: 0 the bare flame's, 1 as hot as the flame is drawn. */
-    static float heatOf(float fuelPerSecond) {
-        return (float) Math.max(0, (fuelPerSecond - CinderTower.FLAME_POINTS)
-                / (FlameArt.FULL_FUEL - CinderTower.FLAME_POINTS));
-    }
-
-    /**
-     * While it streams, its cone from the nozzle to its range, which the frame's flame paints with every other, and each
-     * enemy it fed.
-     */
     public Void visitCinderTower(Tower tower, CinderTower cinder) {
-        if (!cinder.isStreaming()) {
-            this.steam(tower, cinder);
-            return null;
-        }
-        StreamLook look = cinder.streamLook();
-        int flicker = this.frame.gameTime() / STREAM_FLICKER_TICKS;
-        double heading = cinder.getTurretAim().radiansAt(this.frame.interpolationAlpha());
-        int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
-        Vec2 muzzle = TowerAnchors.of(TowerSpriteFrameBuilder.bodyLookOf(tower), tier, TowerSpriteFrameBuilder.poseOf(cinder))
-                .muzzleAt(tower.getX(), tower.getY(), this.frame.scale(), heading);
-        // The cone's apex is the tower's centre, where it pours from; it shows from the nozzle out.
-        float inner = (float) Math.max(0, ((float) muzzle.x() - tower.getX()) * Math.cos(heading)
-                + ((float) muzzle.y() - tower.getY()) * Math.sin(heading));
-        float half = (float) cinder.halfWidthRadians();
-        this.streams.add(new FlameDraw.Stream(tower.getX(), tower.getY(), (float) heading, inner, tower.getRangeReal(),
-                half, heatOf(cinder.fuelPerSecond()), look.middle().halfWidthIn(half), look.core().halfWidthIn(half),
-                heatOf(cinder.fuelPerSecond() * look.coreFactor()), look.soulfire(), look.dragonsBreath(), flicker));
-        for (Caught fed : cinder.caught()) {
-            this.burning.merge(fed.enemy(), new Burning(new Cone(fed.fuelPerSecond(), muzzle, look.soulfire()),
-                    fed.inCore(), 1), Burning::with);
-        }
+        this.cinder.add(tower, cinder);
         return null;
     }
 
-    /** {@code enemy} standing in the flame, as hot as {@code fire} burns it, lit from its hottest cone's nozzle. */
-    private FlameDraw.Caught caught(EnemyMob enemy, Burning fire) {
-        Cone hottest = fire.hottest();
-        return enemy.accept(mob -> new FlameDraw.Caught(EnemyFrameBuilder.lookFor(mob.archetype()),
-                this.frame.lerp(mob.getPrevX(), mob.getX()), this.frame.lerp(mob.getPrevY(), mob.getY()), mob.getBodyScale(),
-                (float) mob.getFacingRadians(), fire.heat(), (float) hottest.nozzle().x(), (float) hottest.nozzle().y(),
-                hottest.soulfire()));
-    }
-
-    /** One cone's fuel into an enemy, a second, and the nozzle and fire it came from. */
-    private record Cone(float fuelPerSecond, Vec2 nozzle, boolean soulfire) {
-    }
-
-    /**
-     * Every cone that fed one enemy this tick: the hottest, whether any held it in its Core, and how many. The hottest
-     * sets the heat, so crossfire warms a rim without stealing the white and ice-blue that only upgrades reach.
-     */
-    private record Burning(Cone hottest, boolean inCore, int cones) {
-
-        Burning with(Burning other) {
-            Cone hotter = other.hottest().fuelPerSecond() > this.hottest().fuelPerSecond() ? other.hottest()
-                    : this.hottest();
-            return new Burning(hotter, this.inCore() || other.inCore(), this.cones() + other.cones());
-        }
-
-        float heat() {
-            return heatOf(this.hottest().fuelPerSecond()) + (float) (FlameArt.CROSSFIRE_HEAT * (this.cones() - 1))
-                    + (this.inCore() ? (float) FlameArt.CORE_HEAT : 0f);
-        }
-    }
-
-    /** The steam its nozzle lets off as its reload starts. */
-    private void steam(Tower tower, CinderTower cinder) {
-        OptionalInt since = cinder.ticksSinceStreamEnded(this.frame.gameTime(), STEAM_TICKS);
-        if (since.isEmpty()) {
-            return;
-        }
-        int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
-        Vec2 muzzle = TowerAnchors.of(TowerSpriteFrameBuilder.bodyLookOf(tower), tier, TowerSpriteFrameBuilder.poseOf(cinder))
-                .muzzleAt(tower.getX(), tower.getY(), this.frame.scale(), cinder.getTurretAim().radiansAt(this.frame.interpolationAlpha()));
-        this.frame.add(new SteamDraw((float) muzzle.x(), (float) muzzle.y(), this.frame.scale(), this.frame.progressOf(since.getAsInt(), STEAM_TICKS),
-                TowerSpriteFrameBuilder.seedOf(tower)));
-    }
 }
