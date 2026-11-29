@@ -35,7 +35,7 @@ import java.util.List;
  * show and are exactly what a full {@code Driver.java} run is for instead.
  * <p>
  * Only reaches {@link EnemyCatalog#builtIn()}'s ids - a level's own custom/cloned enemies
- * (see {@code td/level/CLAUDE.md}) aren't registered anywhere this tool can see without loading
+ * (see {@code LevelDefinition}) aren't registered anywhere this tool can see without loading
  * that level, so previewing one of those still needs the full {@code Driver.java} + {@code spawn}
  * path.
  */
