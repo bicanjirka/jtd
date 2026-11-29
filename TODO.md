@@ -246,6 +246,25 @@ implementation. There is no way to add or edit a level without a code change and
 
 ## Tower features
 
+### Tower stats and modifiers wait for a node that uses them
+
+Kept on purpose when the unused mechanics were deleted: each is a small seam a planned node would need. A dead-code
+sweep finds them again; they stay until the node lands or the plan is dropped.
+
+- **Where:**
+  - `TowerStat.BUFF_DURATION` (read through `TowerStats.timedBuffLength`, by a status built with
+    `TowerStatus.lengthenedByBuffs`): nothing changes it. Meant for a Beacon node that lengthens the timed buffs of
+    the towers it lights, or a tower's own node.
+  - `TowerModifiers.armorPenetration` and `flatPenetration`: only a test calls them. Meant for a share of armor
+    ignored against heavily armored ranks, and for a node against plating on a tower of many small hits.
+  - `TowerStat.CHAIN_LOAD`, `PAYLOAD_LOAD`, `HEAVY_LOAD`, `NUKE_LOAD` and `PROJECTILE_SIZE`: the Mortar reads and
+    shows them, and no node changes them. Meant for Mortar nodes that speed one kind of shell.
+  - `ShieldPiercing` holds two values, so it is a yes or no: fold it into `AttackProfile` when that record next
+    changes, unless a hit that pierces only sometimes is planned.
+- **Approach:** a content decision per item, in the tower's retune: the node that uses it lands, or the item goes
+  with the tests that alone reach it. The load stats and the buff duration then leave the sheet rows and
+  `td/tower/CLAUDE.md` too.
+
 ### Coated Shells may be meant for the Normals behind a payload, not every Normal
 
 With Coated Shells every Normal shell carries the loaded payload, and the magazine bands every Normal to match. A
