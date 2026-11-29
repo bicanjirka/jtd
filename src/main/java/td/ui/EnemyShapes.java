@@ -71,8 +71,8 @@ final class EnemyShapes {
 
     /** A disc with four antennae, broadcasting. */
     static Shape relayShape(float scale) {
-        Area jammer = new Area(Java2DFrameRenderer.circleShape(scale * 0.68f));
-        jammer.add(new Area(Java2DFrameRenderer.starShape(4, scale * 1.15f, scale * 0.22f)));
+        Area jammer = new Area(GlyphShapes.circleShape(scale * 0.68f));
+        jammer.add(new Area(GlyphShapes.starShape(4, scale * 1.15f, scale * 0.22f)));
         return jammer;
     }
 
@@ -138,14 +138,14 @@ final class EnemyShapes {
 
     /** A crescent: a disc with a bite taken out by its own shadow. */
     static Shape crescentShape(float scale) {
-        Area crescent = new Area(Java2DFrameRenderer.circleShape(scale));
+        Area crescent = new Area(GlyphShapes.circleShape(scale));
         crescent.subtract(new Area(new Ellipse2D.Float(-scale * 0.55f, -scale * 1.2f, scale * 2f, scale * 2f)));
         return crescent;
     }
 
     /** Two diamonds overlapping: one body seen twice. */
     static Shape twinDiamondShape(float scale) {
-        Shape diamond = Java2DFrameRenderer.diamondShape(scale * 0.8f);
+        Shape diamond = GlyphShapes.diamondShape(scale * 0.8f);
         Area twin = new Area(AffineTransform.getTranslateInstance(-scale * 0.3f, 0).createTransformedShape(diamond));
         twin.add(new Area(AffineTransform.getTranslateInstance(scale * 0.3f, 0).createTransformedShape(diamond)));
         return twin;
@@ -195,20 +195,20 @@ final class EnemyShapes {
      * egg.
      */
     static Shape wardenEggShape(float scale) {
-        Shape star = Java2DFrameRenderer.starShape(6, scale, scale * 0.65f);
+        Shape star = GlyphShapes.starShape(6, scale, scale * 0.65f);
         AffineTransform elongate = AffineTransform.getScaleInstance(0.8, 1.3);
         return elongate.createTransformedShape(star);
     }
 
     /** A blunt many-pointed star, so it reads as a boulder rather than as spikes. */
     static Shape magmaShape(float scale) {
-        return Java2DFrameRenderer.starShape(12, scale, scale * 0.78f);
+        return GlyphShapes.starShape(12, scale, scale * 0.78f);
     }
 
     /** A bee from above, head forward: a round body, a head and two wings. */
     static Shape beeShape(float scale) {
         Area bee = new Area(new Ellipse2D.Float(-scale * 0.8f, -scale * 0.5f, scale * 1.5f, scale * 1.0f));
-        bee.add(new Area(Java2DFrameRenderer.circleShape(scale * 0.3f)).createTransformedArea(AffineTransform.getTranslateInstance(scale * 0.75f, 0)));
+        bee.add(new Area(GlyphShapes.circleShape(scale * 0.3f)).createTransformedArea(AffineTransform.getTranslateInstance(scale * 0.75f, 0)));
         bee.add(new Area(new Ellipse2D.Float(-scale * 0.45f, -scale * 1.05f, scale * 0.7f, scale * 0.6f)));
         bee.add(new Area(new Ellipse2D.Float(-scale * 0.45f, scale * 0.45f, scale * 0.7f, scale * 0.6f)));
         return bee;
@@ -344,7 +344,7 @@ final class EnemyShapes {
         blade.curveTo(scale * 0.65f, -scale * 0.1f, scale * 1.0f, -scale * 0.45f, scale * 0.9f, -scale * 1.0f);
         blade.curveTo(scale * 0.65f, -scale * 0.5f, scale * 0.25f, -scale * 0.35f, 0, -scale * 0.12f);
         blade.closePath();
-        Area gale = new Area(Java2DFrameRenderer.circleShape(scale * 0.32f));
+        Area gale = new Area(GlyphShapes.circleShape(scale * 0.32f));
         for (int i = 0; i < 3; i++) {
             gale.add(new Area(AffineTransform.getRotateInstance(i * 2 * Math.PI / 3).createTransformedShape(blade)));
         }
@@ -389,8 +389,8 @@ final class EnemyShapes {
     static Shape clockHandsShape(float scale) {
         Area hands = new Area(new Rectangle2D.Float(-scale * 0.07f, -scale * 0.75f, scale * 0.14f, scale * 0.8f));
         hands.add(new Area(new Rectangle2D.Float(-scale * 0.05f, -scale * 0.05f, scale * 0.55f, scale * 0.1f)));
-        hands.add(new Area(Java2DFrameRenderer.circleShape(scale * 0.14f)));
-        hands.add(new Area(Java2DFrameRenderer.ringShape(scale * 0.92f, 0.86f)));
+        hands.add(new Area(GlyphShapes.circleShape(scale * 0.14f)));
+        hands.add(new Area(GlyphShapes.ringShape(scale * 0.92f, 0.86f)));
         return hands;
     }
 

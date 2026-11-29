@@ -41,11 +41,7 @@ final class EnemyPainter {
     private static final float MISS_MARK_RISE = 10f;
     private static final float MISS_MARK_GAP = 3f;
 
-    private final EnemyMarkPainter marks;
-
-    EnemyPainter(EnemyMarkPainter marks) {
-        this.marks = marks;
-    }
+    private final EnemyMarkPainter marks = new EnemyMarkPainter();
 
     /** Draws enemy bodies and their rank badges and affix pips alone, for the wave preview. */
     void paintEnemies(Graphics2D g2, List<EnemyDraw> enemies, List<EnemyOverlayDraw> badges) {
@@ -93,7 +89,7 @@ final class EnemyPainter {
                 Math.round((1f - spark.fadeProgress()) * 255f)));
         float sparkScale = spark.scale() * (1f + spark.fadeProgress());
         g2.rotate(spark.rotation());
-        g2.fill(Java2DFrameRenderer.starShape(4, sparkScale, sparkScale * 0.25f));
+        g2.fill(GlyphShapes.starShape(4, sparkScale, sparkScale * 0.25f));
         g2.setTransform(save);
     }
 

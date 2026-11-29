@@ -34,8 +34,8 @@ final class RankBadgeArt {
                 g2.translate(0, spacing);
                 paintRankChevron(g2, badgeSize);
             }
-            case STAR -> g2.fill(Java2DFrameRenderer.starShape(5, badgeSize, badgeSize * 0.45f));
-            case SKULL -> g2.fill(Java2DFrameRenderer.skullShape(badgeSize));
+            case STAR -> g2.fill(GlyphShapes.starShape(5, badgeSize, badgeSize * 0.45f));
+            case SKULL -> g2.fill(GlyphShapes.skullShape(badgeSize));
             case NONE -> {
             }
         }

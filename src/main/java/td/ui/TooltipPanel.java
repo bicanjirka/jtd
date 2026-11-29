@@ -36,7 +36,7 @@ final class TooltipPanel extends JPanel {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private final transient Java2DFrameRenderer renderer = new Java2DFrameRenderer();
+    private final transient GlyphPainter renderer = new GlyphPainter();
     private final SheetPane pane = new SheetPane();
     private InfoSheet sheet = new InfoSheet(List.of());
     private boolean expired;

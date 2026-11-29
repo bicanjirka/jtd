@@ -178,7 +178,7 @@ final class EnemyLooks {
     }
 
     private static List<Shape> crossingTriangles(float scale, float grown) {
-        return List.of(Java2DFrameRenderer.triangleShape(grown, false), Java2DFrameRenderer.triangleShape(grown, true));
+        return List.of(GlyphShapes.triangleShape(grown, false), GlyphShapes.triangleShape(grown, true));
     }
 
     private static Shape square(float scale) {
@@ -186,15 +186,15 @@ final class EnemyLooks {
     }
 
     private static Shape triangle(float scale) {
-        return Java2DFrameRenderer.triangleShape(scale, true);
+        return GlyphShapes.triangleShape(scale, true);
     }
 
     private static Shape star(int points, float outer, float inner) {
-        return Java2DFrameRenderer.starShape(points, outer, inner);
+        return GlyphShapes.starShape(points, outer, inner);
     }
 
     private static Shape circle(float scale) {
-        return Java2DFrameRenderer.circleShape(scale);
+        return GlyphShapes.circleShape(scale);
     }
 
     /** A bolt that strikes downward, turned to strike along a body's facing. */
@@ -209,10 +209,10 @@ final class EnemyLooks {
         rows.put(EnemyLook.GHOST, Row.of(Color.LIGHT_GRAY, EnemyShapes::ghostShape)
                 .withDetail(new Color(70, 70, 95), s -> EnemyShapes.eyesShape(s, -s * 0.2f, s * 0.16f)).hovering(0.45f));
         rows.put(EnemyLook.SQUARE, Row.of(new Color(232, 165, 170), EnemyLooks::square)
-                .withDetail(new Color(165, 95, 105), s -> Java2DFrameRenderer.diamondShape(s * 0.62f))
+                .withDetail(new Color(165, 95, 105), s -> GlyphShapes.diamondShape(s * 0.62f))
                 .withFade(EnemyLooks::crossingSquares).capped(0.72f, 0.2f));
         rows.put(EnemyLook.TRIANGLE, Row.of(new Color(226, 212, 80), EnemyLooks::triangle)
-                .withDetail(new Color(135, 120, 30), s -> Java2DFrameRenderer.triangleShape(s * 0.42f, true))
+                .withDetail(new Color(135, 120, 30), s -> GlyphShapes.triangleShape(s * 0.42f, true))
                 .withFade(EnemyLooks::crossingTriangles).capped(0.62f, 0.18f));
         rows.put(EnemyLook.WARDEN, Row.of(new Color(173, 60, 52), s -> star(8, s, s * 0.55f))
                 .withDetail(new Color(240, 190, 60), s -> circle(s * 0.28f)).standing(0.3f).raised(0.2f).glowing());
@@ -226,7 +226,7 @@ final class EnemyLooks {
                 .standing(0.2f).glossy());
         rows.put(EnemyLook.COURIER, Row.of(new Color(189, 247, 139), EnemyLooks::triangle).withFade(EnemyLooks::crossingTriangles)
                 .standing(0.14f));
-        rows.put(EnemyLook.SKIRMISHER, Row.of(new Color(80, 220, 200), Java2DFrameRenderer::diamondShape).capped(0.5f, 0.18f));
+        rows.put(EnemyLook.SKIRMISHER, Row.of(new Color(80, 220, 200), GlyphShapes::diamondShape).capped(0.5f, 0.18f));
         rows.put(EnemyLook.SALAMANDER, Row.of(new Color(239, 132, 73), EnemyShapes::lizardShape)
                 .withDetail(new Color(255, 215, 60), s -> new Ellipse2D.Float(-s * 0.6f, -s * 0.1f, s * 1.2f, s * 0.2f))
                 .standing(0.14f).raised(0.08f));
@@ -240,7 +240,7 @@ final class EnemyLooks {
         rows.put(EnemyLook.RELAY, Row.of(new Color(40, 185, 170), EnemyShapes::relayShape)
                 .withDetail(new Color(215, 250, 245), s -> circle(s * 0.3f)).hovering(0.3f).glowing());
         rows.put(EnemyLook.TEMPLAR, Row.of(new Color(236, 230, 214), EnemyShapes::heaterShieldShape)
-                .withDetail(new Color(125, 85, 205), s -> Java2DFrameRenderer.diamondShape(s * 0.42f))
+                .withDetail(new Color(125, 85, 205), s -> GlyphShapes.diamondShape(s * 0.42f))
                 .standing(0.2f).raised(0.12f));
         rows.put(EnemyLook.REAVER, Row.of(new Color(205, 150, 70), EnemyShapes::barbShape).standing(0.2f));
         rows.put(EnemyLook.COLOSSUS, Row.of(new Color(95, 105, 128), s -> star(8, s, s * 0.93f))
@@ -250,10 +250,10 @@ final class EnemyLooks {
                 .withDetail(new Color(255, 235, 120), s -> circle(s * 0.4f)).standing(0.3f).raised(0.12f).glowing());
         rows.put(EnemyLook.EMBER, Row.of(new Color(251, 177, 63), EnemyShapes::emberShape).hovering(0.35f).glowing());
         rows.put(EnemyLook.MONOLITH, Row.of(new Color(118, 115, 152), EnemyShapes::slabShape)
-                .withDetail(new Color(175, 120, 255), Java2DFrameRenderer::runeShape).standing(0.7f).glowing());
+                .withDetail(new Color(175, 120, 255), GlyphShapes::runeShape).standing(0.7f).glowing());
         rows.put(EnemyLook.ECLIPSE, Row.of(new Color(120, 82, 180), EnemyShapes::crescentShape).hovering(0.3f));
         rows.put(EnemyLook.MIRAGE, Row.of(new Color(185, 155, 255), EnemyShapes::twinDiamondShape).hovering(0.25f));
-        rows.put(EnemyLook.MIRROR_IMAGE, Row.of(new Color(220, 210, 255), Java2DFrameRenderer::diamondShape).hovering(0.25f));
+        rows.put(EnemyLook.MIRROR_IMAGE, Row.of(new Color(220, 210, 255), GlyphShapes::diamondShape).hovering(0.25f));
         rows.put(EnemyLook.HERALD, Row.of(new Color(252, 206, 78), EnemyShapes::sweptArrowShape).standing(0.16f));
         rows.put(EnemyLook.TALOS, Row.of(new Color(205, 135, 60), EnemyShapes::giantShape)
                 .withDetail(new Color(200, 25, 30), s -> new Rectangle2D.Float(-s * 0.07f, -s * 0.35f, s * 0.14f, s * 1.2f))
@@ -262,8 +262,8 @@ final class EnemyLooks {
                 .withDetail(new Color(235, 225, 200), EnemyShapes::hornsShape).standing(0.34f).raised(0.14f));
         rows.put(EnemyLook.BRONZE_BULL, Row.of(new Color(190, 120, 50), EnemyShapes::bullHeadShape)
                 .withDetail(new Color(110, 65, 25), EnemyShapes::hornsShape).standing(0.34f).raised(0.14f));
-        rows.put(EnemyLook.GLASS_SENTINEL, Row.of(new Color(170, 228, 240), Java2DFrameRenderer::crystalShape)
-                .withDetail(new Color(245, 255, 255), s -> Java2DFrameRenderer.shardShape(s * 0.5f, 0))
+        rows.put(EnemyLook.GLASS_SENTINEL, Row.of(new Color(170, 228, 240), GlyphShapes::crystalShape)
+                .withDetail(new Color(245, 255, 255), s -> GlyphShapes.shardShape(s * 0.5f, 0))
                 .standing(0.4f).raised(0.1f).glossy());
         rows.put(EnemyLook.SANDLING, Row.of(new Color(225, 190, 120), EnemyShapes::sandGrainShape).standing(0.16f));
         rows.put(EnemyLook.TIMEKEEPER, Row.of(new Color(205, 170, 95), EnemyLooks::circle)

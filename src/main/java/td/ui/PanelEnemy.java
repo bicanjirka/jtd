@@ -57,7 +57,7 @@ public class PanelEnemy extends JPanel {
     private final List<EnemyMob> enemies = new CopyOnWriteArrayList<>();
     private final List<EnemyDefinition> definitions = new ArrayList<>();
     private final List<Rank> ranks = new ArrayList<>();
-    private final EnemyPainter enemyPainter = new EnemyPainter(new EnemyMarkPainter());
+    private final EnemyPainter enemyPainter = new EnemyPainter();
     private final GameWorld contextLocal;
     private List<Integer> enemiesCount = new ArrayList<>();
     private int slotWidth = 0;

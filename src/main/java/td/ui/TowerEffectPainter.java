@@ -30,16 +30,13 @@ import java.awt.Graphics2D;
 /** Paints what a tower does beyond its own picture: its shots, beams, flames, spells, moments and the marks it leaves. */
 final class TowerEffectPainter {
 
-    private final TowerStrokePainter strokes;
-    private final TowerMomentPainter moments;
-    private final SpellPainter spells;
     private final ProjectilePainter projectiles;
+    private final TowerStrokePainter strokes = new TowerStrokePainter();
+    private final TowerMomentPainter moments = new TowerMomentPainter();
+    private final SpellPainter spells = new SpellPainter();
 
-    TowerEffectPainter(TowerStrokePainter strokes, TowerMomentPainter moments, SpellPainter spells,
-            ProjectilePainter projectiles) {
-        this.strokes = strokes;
-        this.moments = moments;
-        this.spells = spells;
+    /** {@code projectiles} paints a Burst's stones and splashes, as it paints every shell in flight. */
+    TowerEffectPainter(ProjectilePainter projectiles) {
         this.projectiles = projectiles;
     }
 

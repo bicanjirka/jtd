@@ -47,7 +47,7 @@ class TooltipLayerTest {
                 tooltipWithAMention());
         SheetPane pane = new SheetPane();
         pane.setSize(WIDTH, 200);
-        pane.show(new InfoSheet(List.of(new SheetLine.IconRow("Applies", List.of(icon)))), new Java2DFrameRenderer(), WIDTH);
+        pane.show(new InfoSheet(List.of(new SheetLine.IconRow("Applies", List.of(icon)))), new GlyphPainter(), WIDTH);
         pane.setSize(WIDTH, 200);
         this.layer.add(pane);
         pane.setLocation(600, 100);

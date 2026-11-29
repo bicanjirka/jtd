@@ -17,6 +17,6 @@ public final class EnemyArtGame {
 
     /** Enemy bodies, then their rank badges and affix pips, as the wave preview paints them. */
     public static void paintEnemies(Graphics2D g, List<EnemyDraw> enemies, List<EnemyOverlayDraw> badges) {
-        new EnemyPainter(new EnemyMarkPainter()).paintEnemies(g, enemies, badges);
+        new EnemyPainter().paintEnemies(g, enemies, badges);
     }
 }

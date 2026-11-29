@@ -26,7 +26,8 @@ keeps the seam honest.
 - Every colour, shape and stroke for board content lives in `td.ui`, keyed by a role, never by domain
   type: an enemy body's in its `EnemyLooks` row (keyed by `EnemyLook`), a tower's colour and tier
   colours in its `TowerLooks` row, its icon in its `TowerIcons` row and its foundation and head in its
-  `TowerFoundations` row (all keyed by `TowerLook`), the rest in `Java2DFrameRenderer` (keyed by `Palette`). A
+  `TowerFoundations` row (all keyed by `TowerLook`), the rest in the painter of its draw family, its colour in
+  `Java2DFrameRenderer.colorFor` (keyed by `Palette`). A
   tower's colour in text is a `Palette` tone (`bodyPaletteFor`) whose `colorFor` case reads its row. There
   are no image assets; all art is vector.
 - A new enemy-centred visual goes into the existing sealed `EnemyOverlayDraw` hierarchy (rings,

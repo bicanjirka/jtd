@@ -169,7 +169,7 @@ final class TowerStrokePainter {
         AffineTransform save = g2.getTransform();
         g2.translate(status.x(), status.y());
         g2.setColor(Java2DFrameRenderer.colorFor(status.palette()));
-        g2.fill(Java2DFrameRenderer.diamondShape(status.scale()));
+        g2.fill(GlyphShapes.diamondShape(status.scale()));
         g2.setTransform(save);
     }
 }

@@ -34,7 +34,7 @@ class InfoSheetDocumentTest {
     private static StyledDocument layOut(Row... rows) {
         FontMetrics metrics = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB).createGraphics()
                 .getFontMetrics(new Font(Font.DIALOG, Font.PLAIN, 12));
-        return InfoSheetDocument.of(new InfoSheet(List.of(rows)), new Java2DFrameRenderer(), 170, metrics);
+        return InfoSheetDocument.of(new InfoSheet(List.of(rows)), new GlyphPainter(), 170, metrics);
     }
 
     private static Color colourOf(StyledDocument doc, String text) throws BadLocationException {
@@ -57,7 +57,7 @@ class InfoSheetDocumentTest {
     private static StyledDocument layOutLines(SheetLine... lines) {
         FontMetrics metrics = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB).createGraphics()
                 .getFontMetrics(new Font(Font.DIALOG, Font.PLAIN, 12));
-        return InfoSheetDocument.of(new InfoSheet(List.of(lines)), new Java2DFrameRenderer(), 170, metrics);
+        return InfoSheetDocument.of(new InfoSheet(List.of(lines)), new GlyphPainter(), 170, metrics);
     }
 
     @Test
@@ -67,7 +67,7 @@ class InfoSheetDocumentTest {
         InfoSheet sheet = new InfoSheet(List.of(Row.plain(Glyph.RING, "Range", "3"), Row.plain(Glyph.DOT, "Blast", "1"),
                 new SheetLine.Gap(), Row.plain(Glyph.CHEVRON, "Fire rate", "2")));
 
-        StyledDocument wide = InfoSheetDocument.of(sheet, new Java2DFrameRenderer(),
+        StyledDocument wide = InfoSheetDocument.of(sheet, new GlyphPainter(),
                 InfoSheetDocument.TWO_COLUMN_WIDTH, metrics);
         StyledDocument narrow = layOutLines(sheet.lines().toArray(SheetLine[]::new));
 

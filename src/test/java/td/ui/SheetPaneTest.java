@@ -27,7 +27,7 @@ class SheetPaneTest {
     private static SheetPane paneWith(SheetLine... lines) {
         SheetPane pane = new SheetPane();
         pane.setSize(WIDTH, 200);
-        pane.show(new InfoSheet(List.of(lines)), new Java2DFrameRenderer(), WIDTH);
+        pane.show(new InfoSheet(List.of(lines)), new GlyphPainter(), WIDTH);
         pane.setSize(WIDTH, 200);
         return pane;
     }

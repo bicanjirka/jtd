@@ -109,7 +109,7 @@ public class PanelDev extends JPanel implements CellReadout {
     private final JLabel enemySelected = label("");
     private final CardLayout selectionCards = new CardLayout();
     private final JPanel selectionArea = new JPanel(this.selectionCards);
-    private final Java2DFrameRenderer glyphRenderer = new Java2DFrameRenderer();
+    private final GlyphPainter glyphRenderer = new GlyphPainter();
     private final CandidateLooks candidateLooks = new CandidateLooks(this::cellPixels);
     private final ChoiceButton<Rank> rankChoice = new ChoiceButton<>(new Choices<>(List.of(Rank.values()),
             Comparator.naturalOrder(), TermNumbers::titleCase, rank -> "", this.candidateLooks::rank), Rank.GRUNT, this::spawnChoiceClosed);

@@ -52,7 +52,7 @@ public class PanelTowerInfo extends JPanel implements EconomyListener {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private final Java2DFrameRenderer glyphRenderer = new Java2DFrameRenderer();
+    private final GlyphPainter glyphRenderer = new GlyphPainter();
     private final SheetPane sheetPane = new SheetPane();
     private final HudButton sellButton = new HudButton("Sell");
 

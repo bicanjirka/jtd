@@ -48,7 +48,7 @@ final class SheetPane extends JTextPane {
     }
 
     /** Lays {@code sheet} out for {@code width}; a pointer at rest keeps its highlight on the new sheet. */
-    void show(InfoSheet sheet, Java2DFrameRenderer renderer, int width) {
+    void show(InfoSheet sheet, GlyphPainter renderer, int width) {
         this.setStyledDocument(InfoSheetDocument.of(sheet, renderer, width, this.getFontMetrics(this.getFont())));
         this.setCaretPosition(0);
         this.highlight(this.lastPoint.flatMap(this::hoverAt));

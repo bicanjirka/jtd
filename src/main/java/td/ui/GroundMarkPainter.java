@@ -134,7 +134,7 @@ final class GroundMarkPainter {
         return switch (shape) {
             case DASH -> new RoundRectangle2D.Float(-size * DASH_LENGTH, -size * DASH_THICKNESS, size * DASH_LENGTH * 2,
                     size * DASH_THICKNESS * 2, size * DASH_THICKNESS * 2, size * DASH_THICKNESS * 2);
-            case CHEVRON -> Java2DFrameRenderer.chevronShape(size);
+            case CHEVRON -> GlyphShapes.chevronShape(size);
         };
     }
 }

@@ -405,7 +405,7 @@ final class EnemyEffects {
             g2.translate(Math.cos(angle) * rx, cy + Math.sin(angle) * ry);
             g2.setColor(faded(DAZE_STAR, (0.45 + 0.55 * depth) * e.alpha()));
             float size = (float) (1.7 + 1.2 * depth);
-            g2.fill(Java2DFrameRenderer.starShape(5, size, size * 0.45f));
+            g2.fill(GlyphShapes.starShape(5, size, size * 0.45f));
             g2.setTransform(save);
         }
     }
@@ -494,7 +494,7 @@ final class EnemyEffects {
         float[] corner = points[(int) (Math.floor(glint) * 3 % points.length)];
         g2.translate(corner[0], corner[1]);
         g2.setColor(faded(Color.WHITE, Math.sin(frac(glint) * Math.PI) * alpha));
-        g2.fill(Java2DFrameRenderer.starShape(4, 3.4f, 1.1f));
+        g2.fill(GlyphShapes.starShape(4, 3.4f, 1.1f));
         g2.setStroke(stroke);
         g2.setTransform(save);
     }

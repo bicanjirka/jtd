@@ -11,7 +11,6 @@
     <!-- Over the length at which a file must say its one job (docs/DESIGN.md §2). -->
     <suppress id="fileLength" files="[\\/]td[\\/]enemy[\\/]DefinedEnemyMob\.java$"/>
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]BlastArt\.java$"/>
-    <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]Java2DFrameRenderer\.java$"/>
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]PanelDev\.java$"/>
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]TowerEffectFrameBuilder\.java$"/>
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]TowerFoundations\.java$"/>
@@ -46,7 +45,6 @@
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]DrawHeight\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]EnemyFrameBuilder\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]InfoSheetDocument\.java$"/>
-    <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]Java2DFrameRenderer\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]PanelDev\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]PanelUpgradeTree\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]TowerEffectFrameBuilder\.java$"/>

@@ -32,7 +32,7 @@ import java.util.function.Consumer;
 /**
  * The tower toolbar: one tile per {@link TowerFactory.Type}, in enum order, bordered in the tower's colour with its
  * price on a tag on its bottom edge. A tower the player can't afford keeps its colours: its border dims and its price turns red. Icons
- * come from {@link Java2DFrameRenderer#renderTowerIcon}.
+ * come from {@link GlyphPainter#renderTowerIcon}.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public class PanelTowerSelector extends JPanel implements EconomyListener {
@@ -91,7 +91,7 @@ public class PanelTowerSelector extends JPanel implements EconomyListener {
         this.makeButtons();
 
         GameWorld previewWorld = new GameWorld(GameHost.noOp());
-        Java2DFrameRenderer iconRenderer = new Java2DFrameRenderer();
+        GlyphPainter iconRenderer = new GlyphPainter();
 
         for (int i = 0; i < this.towerTypes.size(); i++) {
             TowerFactory.Type type = this.towerTypes.get(i);

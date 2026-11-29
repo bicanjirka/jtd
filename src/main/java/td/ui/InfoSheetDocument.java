@@ -35,7 +35,7 @@ import java.util.Optional;
 
 /**
  * Lays an {@link InfoSheet} out as a styled document: one paragraph per line, each row's glyph
- * painted by {@link Java2DFrameRenderer} in its own colour, the label muted, values bright on a
+ * painted by {@link GlyphPainter} in its own colour, the label muted, values bright on a
  * right-aligned tab stop at the pane's edge with their unit and meaning dim after them. On a pane wide enough, a run
  * of stat rows with no meaning after them takes two columns, filled down the left one first, so a tall sheet leaves
  * the room under it free.
@@ -92,14 +92,14 @@ final class InfoSheetDocument {
     static final int TWO_COLUMN_WIDTH = 360;
     private static final int COLUMN_GAP = 16;
 
-    private final Java2DFrameRenderer renderer;
+    private final GlyphPainter renderer;
     private final DefaultStyledDocument doc = new DefaultStyledDocument();
     private final int width;
     private final FontMetrics metrics;
     private final List<int[]> pairedParagraphs = new ArrayList<>();
     private Optional<HoverRun> hover = Optional.empty();
 
-    private InfoSheetDocument(Java2DFrameRenderer renderer, int width, FontMetrics metrics) {
+    private InfoSheetDocument(GlyphPainter renderer, int width, FontMetrics metrics) {
         this.renderer = renderer;
         this.width = width - EDGE_MARGIN;
         this.metrics = metrics;
@@ -109,7 +109,7 @@ final class InfoSheetDocument {
      * @param width   the text width, where values align
      * @param metrics the pane's font, to size the health bar beside its value
      */
-    static StyledDocument of(InfoSheet sheet, Java2DFrameRenderer renderer, int width, FontMetrics metrics) {
+    static StyledDocument of(InfoSheet sheet, GlyphPainter renderer, int width, FontMetrics metrics) {
         InfoSheetDocument writer = new InfoSheetDocument(renderer, width, metrics);
         List<SheetLine> lines = sheet.lines();
         int i = 0;
