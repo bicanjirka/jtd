@@ -150,6 +150,26 @@ class UpgradeTreeTest {
     }
 
     @Test
+    void noTierAboveTheTopIsOpenWhateverTheXp() {
+        int tiers = UpgradeTier.standard().size();
+        UpgradeHolder tower = towerOwning(this.context, TierTrees.ALL_XP);
+
+        assertThat(TREE.xpMet(tiers - 1, tower, this.context)).isTrue();
+        assertThat(TREE.xpMet(tiers, tower, this.context)).isFalse();
+    }
+
+    @Test
+    void aBoughtNodeIsHeldOnlyOnceItIsOwned() {
+        assertThat(TREE.isHeld(A1, TierTrees.ALL_XP, TierTrees.state())).isFalse();
+        assertThat(TREE.isHeld(A1, TierTrees.ALL_XP, TierTrees.state(A1))).isTrue();
+    }
+
+    @Test
+    void everyTierHasANodeIdOfItsOwn() {
+        assertThat(UpgradeTree.tierNodeId(1)).isNotEqualTo(UpgradeTree.tierNodeId(2));
+    }
+
+    @Test
     void aNodeInAClusterOfLaterTiersIsAMemberLikeAnyOther() {
         assertThat(TREE.clusterOf(S2)).contains(TierTrees.SPECIALS);
         assertThat(TREE.clusterOf(A2)).isEmpty();

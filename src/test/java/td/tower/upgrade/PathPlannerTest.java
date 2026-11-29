@@ -93,6 +93,31 @@ class PathPlannerTest {
     }
 
     @Test
+    void aPathToANodeTheTowerOwnsIsBlockedAsOwned() {
+        UpgradePath path = TREE.planPath(A1, towerOwning(this.context, ALL_XP, A1), this.context);
+
+        assertThat(path.steps()).isEmpty();
+        assertThat(path.block()).contains(new UpgradePath.Block(A1, UpgradePath.Reason.OWNED));
+    }
+
+    @Test
+    void aPathBehindAPickMakesNoPickOfAnotherClusterOnTheWay() {
+        UpgradeNode wide = UpgradeNode.of("wide", "Wide", 10).inTier(1).after(A1);
+        UpgradeNode narrow = UpgradeNode.of("narrow", "Narrow", 10).inTier(1).after(A1);
+        UpgradeNode left = UpgradeNode.of("left", "Left", 5);
+        UpgradeNode right = UpgradeNode.of("right", "Right", 5);
+        UpgradeNode target = UpgradeNode.of("target", "Target", 5).inTier(2).after(wide).after(left);
+        UpgradeTree tree = UpgradeTree.of(A1, B1, wide, narrow, left, right, target).withCluster(TierTrees.ROOTS)
+                .withCluster(UpgradeCluster.of("Width", wide, narrow)).withCluster(UpgradeCluster.of("Side", left, right));
+
+        UpgradePath path = tree.planPath(target, towerOwning(this.context, ALL_XP), this.context);
+
+        assertThat(path.steps()).doesNotContain(left);
+        assertThat(path.block()).hasValueSatisfying(
+                block -> assertThat(block).isEqualTo(new UpgradePath.Block(left, UpgradePath.Reason.CHOOSE_FIRST)));
+    }
+
+    @Test
     void aPathToANodeBehindTheOtherPickIsLockedOut() {
         UpgradePath path = TREE.planPath(B2, towerOwning(this.context, ALL_XP, A1), this.context);
 

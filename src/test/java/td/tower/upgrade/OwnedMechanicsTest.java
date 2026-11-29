@@ -45,6 +45,21 @@ class OwnedMechanicsTest {
                 .containsExactly("first", "second");
     }
 
+    @Test
+    void aTierNodeGrantedAgainKeepsItsMechanicAndANewOneBringsItsOwn() {
+        MechanicCatalogue<Mechanic> fresh = MechanicCatalogue.of(
+                entry(FIRST.id(), () -> new Named("first")),
+                entry(SECOND.id(), () -> new Named("second")));
+        OwnedMechanics<Mechanic> owned = new OwnedMechanics<>(fresh);
+        owned.grant(List.of(FIRST));
+        Mechanic first = owned.all().getFirst();
+
+        owned.grant(List.of(FIRST, SECOND));
+
+        assertThat(owned.all()).hasSize(2).first().isSameAs(first);
+        assertThat(owned.all().get(1).describe().plain()).isEqualTo("second");
+    }
+
     /** A mechanic with a state of its own, so two of them are two. */
     private static final class Named implements Mechanic {
 
