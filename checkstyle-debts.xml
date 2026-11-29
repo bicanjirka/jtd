@@ -12,7 +12,7 @@
     <suppress id="fileLength" files="[\\/]td[\\/]enemy[\\/]DefinedEnemyMob\.java$"/>
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]PanelDev\.java$"/>
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]enemy[\\/]EnemyFrameBuilder\.java$"/>
-    <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]InfoSheetDocument\.java$"/>
+    <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]sheet[\\/]InfoSheetDocument\.java$"/>
 
     <!-- A default arm in a switch over a sealed type: a new variant compiles without being decided. -->
 
@@ -38,10 +38,10 @@
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]BoardRenderer\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]render[\\/]DrawHeight\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]enemy[\\/]EnemyFrameBuilder\.java$"/>
-    <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]InfoSheetDocument\.java$"/>
+    <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]sheet[\\/]InfoSheetDocument\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]PanelDev\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]PanelUpgradeTree\.java$"/>
-    <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]TowerSheetText\.java$"/>
+    <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]sheet[\\/]TowerSheetText\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]UpgradeTreePainter\.java$"/>
 
     <!-- A base class that shares code by inheritance, and state its subclasses can reach. -->

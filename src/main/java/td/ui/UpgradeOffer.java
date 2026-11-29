@@ -7,6 +7,7 @@ import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
 import td.ui.render.IconFace;
+import td.ui.sheet.TermLooks;
 import td.world.GameWorld;
 
 import java.util.List;

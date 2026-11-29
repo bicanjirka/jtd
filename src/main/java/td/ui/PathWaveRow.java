@@ -6,6 +6,7 @@ import td.ui.paint.Hud;
 import td.ui.render.PathMarkerBrightness;
 import td.ui.render.PathMarkerDraw;
 import td.ui.render.PathMarkerShape;
+import td.ui.sheet.TooltipLayer;
 import td.util.ThreadConfined;
 import td.wave.Wave;
 import td.world.GameWorld;

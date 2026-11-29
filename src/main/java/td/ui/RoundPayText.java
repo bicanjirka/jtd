@@ -3,6 +3,7 @@ package td.ui;
 import td.economy.StatusTerm;
 import td.ui.render.SheetLine;
 import td.ui.render.SheetLine.Row;
+import td.ui.sheet.TermLooks;
 import td.wave.RoundPay;
 
 import java.util.ArrayList;

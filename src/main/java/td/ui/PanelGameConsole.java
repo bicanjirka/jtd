@@ -3,6 +3,7 @@ package td.ui;
 import td.tower.Tower;
 import td.ui.control.HudControls;
 import td.ui.paint.Hud;
+import td.ui.sheet.TooltipLayer;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 

@@ -22,6 +22,7 @@ import td.ui.paint.TermIconPainter;
 import td.ui.paint.TowerLooks;
 import td.ui.render.IconFace;
 import td.ui.render.TowerLook;
+import td.ui.sheet.TermLooks;
 import td.util.ThreadConfined;
 
 import java.awt.AlphaComposite;

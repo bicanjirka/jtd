@@ -8,6 +8,7 @@ import td.ui.render.SheetLine;
 import td.ui.render.SheetLine.Glyph;
 import td.ui.render.SheetLine.Row;
 import td.ui.render.TooltipKey;
+import td.ui.sheet.TermSheets;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -14,6 +14,7 @@ import td.ui.render.Palette;
 import td.ui.render.SheetLine;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
+import td.ui.sheet.TooltipLayer;
 import td.util.ThreadConfined;
 import td.util.TickSpeed;
 import td.wave.WaveProgress;

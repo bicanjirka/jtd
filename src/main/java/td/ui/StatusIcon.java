@@ -7,6 +7,7 @@ import td.ui.paint.PictogramCatalogue;
 import td.ui.paint.RoleColors;
 import td.ui.paint.TermIconPainter;
 import td.ui.render.Palette;
+import td.ui.sheet.TermLooks;
 import td.util.ThreadConfined;
 
 import javax.swing.JComponent;

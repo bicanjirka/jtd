@@ -17,6 +17,11 @@ import td.ui.render.SheetLine;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
 import td.ui.render.TowerSheet;
+import td.ui.sheet.ConfirmPopup;
+import td.ui.sheet.GlyphPainter;
+import td.ui.sheet.SheetPane;
+import td.ui.sheet.TooltipLayer;
+import td.ui.sheet.TowerSheetText;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 
@@ -25,7 +30,6 @@ import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 import javax.swing.text.DefaultStyledDocument;
 
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -45,11 +49,6 @@ import java.util.Optional;
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public class PanelTowerInfo extends JPanel implements EconomyListener {
 
-    /**
-     * The one colour exception to the shared control look: selling is irreversible, so its text
-     * reads differently.
-     */
-    static final Color SELL_TEXT_COLOR = new Color(255, 120, 120);
     private static final InfoSheet NO_SHEET = new InfoSheet(List.of());
     /** Before the pane is laid out, the width the side panel gives it. */
     private static final int FALLBACK_TEXT_WIDTH = 170;
@@ -279,7 +278,7 @@ public class PanelTowerInfo extends JPanel implements EconomyListener {
         fill.weighty = 0.01;
         this.add(scroll, fill);
 
-        this.sellButton.setForeground(SELL_TEXT_COLOR);
+        this.sellButton.setForeground(ConfirmPopup.IRREVERSIBLE);
         this.sellButton.setFace(ControlFace.button().withChip(GameKey.SELL.chip()));
         this.sellButton.addActionListener(evt -> this.sellCurrentTower());
         this.add(this.sellButton, row(1));

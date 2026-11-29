@@ -4,11 +4,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import td.fixtures.EventDispatchThreadExtension;
 import td.fixtures.FakeTerm;
+import td.fixtures.TooltipFixtures;
 import td.term.TermText;
 import td.ui.control.PaintedIcon;
 import td.ui.render.IconFace;
 import td.ui.render.Palette;
 import td.ui.render.SheetLine;
+import td.ui.sheet.TooltipLayer;
+import td.ui.sheet.TooltipPanel;
 
 import javax.swing.AbstractButton;
 import javax.swing.JComponent;
@@ -215,7 +218,7 @@ class ChoiceButtonTest {
     }
 
     private TooltipLayer offerTermsWithTooltips() {
-        TooltipLayer tooltips = new TooltipLayer(this.root.getLayeredPane(), TooltipLayerTest.NEVER);
+        TooltipLayer tooltips = new TooltipLayer(this.root.getLayeredPane(), TooltipFixtures.NEVER);
         this.root.getContentPane().add(this.terms.component());
         this.terms.component().setBounds(0, BUTTON_HEIGHT, BUTTON_WIDTH, BUTTON_HEIGHT);
         this.terms.setTooltips(tooltips);

@@ -5,6 +5,7 @@ import td.ui.render.IconFace;
 import td.ui.render.Palette;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
+import td.ui.sheet.TermSheets;
 import td.wave.WaveScriptSuggestions.Candidate;
 
 import java.util.Comparator;

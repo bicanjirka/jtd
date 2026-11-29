@@ -4,6 +4,8 @@ import td.term.TermText;
 import td.ui.render.InfoSheet;
 import td.ui.render.Palette;
 import td.ui.render.SheetLine;
+import td.ui.sheet.ConfirmPopup;
+import td.ui.sheet.TooltipLayer;
 import td.util.ThreadConfined;
 import td.util.TickSpeed;
 

@@ -14,6 +14,8 @@ import td.ui.enemy.EnemyPainter;
 import td.ui.paint.Hud;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
+import td.ui.sheet.EnemyInfoText;
+import td.ui.sheet.TooltipSpot;
 import td.ui.tower.SpellPainter;
 import td.util.ThreadConfined;
 import td.world.GameHost;
@@ -150,7 +152,7 @@ public class PanelEnemy extends JPanel {
      * hover text reads like the real mob's; health-dependent stats such as a hurt-speed factor
      * need a non-zero maximum.
      */
-    static DefinedEnemyMob previewMob(EnemyDefinition definition, Rank rank, GameWorld world) {
+    public static DefinedEnemyMob previewMob(EnemyDefinition definition, Rank rank, GameWorld world) {
         SpawnParameters spawnParameters = SpawnParameters.atSlot(0, definition.baseSpeed(), definition.baseHealth(),
                 Math.round(definition.bounty()));
         return new DefinedEnemyMob(definition, world, spawnParameters, rank);

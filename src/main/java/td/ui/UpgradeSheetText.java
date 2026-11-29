@@ -13,6 +13,8 @@ import td.ui.render.Palette;
 import td.ui.render.SheetLine;
 import td.ui.render.SheetLine.Glyph;
 import td.ui.render.SheetLine.Row;
+import td.ui.sheet.StatRowText;
+import td.ui.sheet.TowerSheetText;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

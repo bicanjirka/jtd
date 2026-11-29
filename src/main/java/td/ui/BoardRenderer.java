@@ -31,6 +31,9 @@ import td.ui.render.ZoneDetailDraw;
 import td.ui.render.ZoneDraw;
 import td.ui.render.ZoneGroundPieceDraw;
 import td.ui.render.ZonePatchDraw;
+import td.ui.sheet.EnemyStatText;
+import td.ui.sheet.TowerSheetCache;
+import td.ui.sheet.TowerSheetText;
 import td.ui.tower.GroundArt;
 import td.ui.tower.ProjectileFrameBuilder;
 import td.ui.tower.TowerEffectFrameBuilder;
@@ -191,7 +194,7 @@ public final class BoardRenderer {
     }
 
     /** {@code tower} as it stands this frame: what it carries (and what its light carries), how far its nodes count, its bars, its magazine. */
-    static TowerInspection liveInspection(Tower tower) {
+    public static TowerInspection liveInspection(Tower tower) {
         FightReadout live = tower.liveReadout();
         TowerInspection found = tower.inspect().withConditions(live.conditions()).withProgress(live.progress())
                 .withAbilities(tower.abilities()).withCarries(AuraTower.carriedBy(tower));

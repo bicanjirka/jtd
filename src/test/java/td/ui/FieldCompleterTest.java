@@ -3,8 +3,11 @@ package td.ui;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import td.fixtures.EventDispatchThreadExtension;
+import td.fixtures.TooltipFixtures;
 import td.ui.control.HudTextField;
 import td.ui.render.SheetLine;
+import td.ui.sheet.TooltipLayer;
+import td.ui.sheet.TooltipPanel;
 import td.wave.ShapeKeyword;
 import td.wave.WaveScriptSuggestions.Candidate;
 import td.wave.WaveScriptSuggestions.Result;
@@ -210,7 +213,7 @@ class FieldCompleterTest {
 
     @Test
     void hoveringATermsRowOpensACardOfWhatItDoes() {
-        TooltipLayer tooltips = new TooltipLayer(this.root.getLayeredPane(), TooltipLayerTest.NEVER);
+        TooltipLayer tooltips = new TooltipLayer(this.root.getLayeredPane(), TooltipFixtures.NEVER);
         this.completer.setTooltips(tooltips);
         this.field.setText("al");
         this.press(KeyEvent.VK_DOWN);

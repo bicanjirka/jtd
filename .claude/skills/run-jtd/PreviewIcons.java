@@ -8,7 +8,7 @@ import td.tower.TowerFactory;
 import td.tower.TowerTerm;
 import td.tower.upgrade.UpgradeNode;
 import td.ui.paint.TermIconPainter;
-import td.ui.TermLooks;
+import td.ui.sheet.TermLooks;
 import td.ui.render.IconFace;
 import td.world.GameHost;
 import td.world.GameWorld;

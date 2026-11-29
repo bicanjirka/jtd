@@ -16,6 +16,8 @@ import td.stat.StatWording;
 import td.ui.render.InfoSheet;
 import td.ui.render.SheetLine;
 import td.ui.render.SheetLine.Row;
+import td.ui.sheet.EnemyInfoText;
+import td.ui.sheet.TooltipSpot;
 import td.world.GameWorld;
 
 import java.awt.Point;

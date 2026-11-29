@@ -1,5 +1,8 @@
 package td.ui;
 
+import td.ui.sheet.TermLooks;
+import td.ui.sheet.TooltipPanel;
+
 import td.ui.paint.Hud;
 import td.ui.paint.PictogramCatalogue;
 import td.ui.paint.TermIconPainter;

@@ -6,6 +6,8 @@ import td.level.LevelDefinition;
 import td.level.LevelOutcome;
 import td.ui.control.HudControls;
 import td.ui.paint.Hud;
+import td.ui.sheet.TooltipDelays;
+import td.ui.sheet.TooltipLayer;
 import td.util.ThreadConfined;
 
 import javax.swing.JFrame;
