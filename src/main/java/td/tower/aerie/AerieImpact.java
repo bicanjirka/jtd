@@ -57,6 +57,6 @@ final class AerieImpact {
                 this.brood.countFreeze(this.spec.get());
             }
         }
-        this.arming.report(target, HitKind.MISSILE, hit.critical(), target.isDead());
+        this.arming.report(target, HitKind.MISSILE, target.isDead());
     }
 }

@@ -241,7 +241,7 @@ public final class FakeEnemyMob implements EnemyMob {
         if (this.diesOnHit) {
             this.valid = false;
         }
-        if (this.shielded && !attacker.piercesShields(this.hitsLandCritical)) {
+        if (this.shielded && !attacker.piercesShields()) {
             return new HitResult(new Damage(0, damage.type(), false), damage.amount());
         }
         Damage taken = new Damage(Math.round(damage.amount() * this.takenShare), damage.type(),

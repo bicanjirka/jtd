@@ -136,7 +136,7 @@ class ComposedTowerTest {
         ComposedTower<AerieTower> alone = TowerFixtures.aerie(elsewhere, 0, 0);
         this.context.towers().add(buffed);
         elsewhere.towers().add(alone);
-        TowerFixtures.buffed(buffed, this.context, TowerModifiers.rangePercent(0.2f));
+        TowerFixtures.buffed(buffed, this.context, TowerFixtures.percent(TowerStat.RANGE, 0.2f));
 
         UpgradePaths.buy(buffed, this.context, "High Perch");
         UpgradePaths.buy(alone, elsewhere, "High Perch");
@@ -274,7 +274,7 @@ class ComposedTowerTest {
     void choosingAnOfferedNodeSpendsItsPriceAndAppliesItsStatBonus() {
         this.context.economy().startEconomy(100, 5);
         UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 40)
-                .withModifiers(TowerModifiers.damagePercent(0.5f).plus(TowerModifiers.rangePercent(0.25f)));
+                .withModifiers(TowerModifiers.damagePercent(0.5f).plus(TowerFixtures.percent(TowerStat.RANGE, 0.25f)));
         ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(node));
         int base = tower.parts().published().stats().damage();
 
@@ -290,7 +290,7 @@ class ComposedTowerTest {
     void buyingANodeTwiceIsRejected() {
         this.context.economy().startEconomy(100, 5);
         UpgradeNode first = UpgradeNode.of("first", "Veteran", 10)
-                .withModifiers(TowerModifiers.damagePercent(0.2f).plus(TowerModifiers.rangePercent(0.2f)));
+                .withModifiers(TowerModifiers.damagePercent(0.2f).plus(TowerFixtures.percent(TowerStat.RANGE, 0.2f)));
         ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(first));
         tower.buyUpgrade(first);
 
@@ -320,9 +320,9 @@ class ComposedTowerTest {
     void buyingANodeNotInThisTowersOwnTreeIsRejected() {
         this.context.economy().startEconomy(100, 5);
         UpgradeNode offered = UpgradeNode.of("offered", "Veteran", 10)
-                .withModifiers(TowerModifiers.damagePercent(0.2f).plus(TowerModifiers.rangePercent(0.2f)));
+                .withModifiers(TowerModifiers.damagePercent(0.2f).plus(TowerFixtures.percent(TowerStat.RANGE, 0.2f)));
         UpgradeNode foreign = UpgradeNode.of("foreign", "Not mine", 10)
-                .withModifiers(TowerModifiers.damagePercent(0.2f).plus(TowerModifiers.rangePercent(0.2f)));
+                .withModifiers(TowerModifiers.damagePercent(0.2f).plus(TowerFixtures.percent(TowerStat.RANGE, 0.2f)));
         ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(offered));
 
         boolean chosen = tower.buyUpgrade(foreign);
@@ -335,7 +335,7 @@ class ComposedTowerTest {
     void buyingAnUnaffordableNodeIsRejectedAndSpendsNothing() {
         this.context.economy().startEconomy(5, 5);
         UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 40)
-                .withModifiers(TowerModifiers.damagePercent(0.2f).plus(TowerModifiers.rangePercent(0.2f)));
+                .withModifiers(TowerModifiers.damagePercent(0.2f).plus(TowerFixtures.percent(TowerStat.RANGE, 0.2f)));
         ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(node));
 
         boolean chosen = tower.buyUpgrade(node);
@@ -349,7 +349,7 @@ class ComposedTowerTest {
     void aBoughtNodeComposesWithAReceivedBuff() {
         this.context.economy().startEconomy(100, 5);
         UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 10)
-                .withModifiers(TowerModifiers.damagePercent(0.2f).plus(TowerModifiers.rangePercent(0.2f)));
+                .withModifiers(TowerModifiers.damagePercent(0.2f).plus(TowerFixtures.percent(TowerStat.RANGE, 0.2f)));
         ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(node));
         int base = tower.parts().published().stats().damage();
         this.context.towers().add(tower);
@@ -376,7 +376,7 @@ class ComposedTowerTest {
     void buyingANodeBeforeTheTowerHasItsTiersXpIsRejectedAndSpendsNothing() {
         this.context.economy().startEconomy(100, 5);
         UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 10).inTier(1)
-                .withModifiers(TowerModifiers.damagePercent(0.2f).plus(TowerModifiers.rangePercent(0.2f)));
+                .withModifiers(TowerModifiers.damagePercent(0.2f).plus(TowerFixtures.percent(TowerStat.RANGE, 0.2f)));
         ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(node).withTiers(FREE_AT_150));
 
         boolean chosen = tower.buyUpgrade(node);
@@ -616,11 +616,11 @@ class ComposedTowerTest {
         ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, tree);
         this.context.towers().add(tower);
         EnemyMob before = EnemyFixtures.plainMob(this.context, 50, 3);
-        tower.parts().arming().report(before, HitKind.DIRECT, false, false);
+        tower.parts().arming().report(before, HitKind.DIRECT, false);
         EnemyMob after = EnemyFixtures.plainMob(this.context, 50, 3);
 
         tower.earnXp(150);
-        tower.parts().arming().report(after, HitKind.DIRECT, false, false);
+        tower.parts().arming().report(after, HitKind.DIRECT, false);
 
         assertThat(before.effectStacks(EffectKind.SUNDERED)).isZero();
         assertThat(after.effectStacks(EffectKind.SUNDERED)).isEqualTo(2);
@@ -710,7 +710,7 @@ class ComposedTowerTest {
         ComposedTower<SniperTower> tower = TowerFixtures.sniper(this.context, 0, 0);
         this.context.towers().add(tower);
 
-        TowerFixtures.buffed(tower, this.context, TowerModifiers.rangePercent(0.2f));
+        TowerFixtures.buffed(tower, this.context, TowerFixtures.percent(TowerStat.RANGE, 0.2f));
 
         TowerInspection inspection = tower.inspect();
         assertThat(inspection.stats().getFirst().stat()).isEqualTo(TowerStat.RANGE);
@@ -874,7 +874,7 @@ class ComposedTowerTest {
         ComposedTower<FakeTower> tower = FakeTower.bornWith(this.context, 0, 0, List.of(Proc.onHit(new ProcPayload.ApplyStacks(StackingDebuff.SUNDERED, 2))));
         EnemyMob target = EnemyFixtures.plainMob(this.context, 50, 3);
 
-        tower.parts().arming().report(target, HitKind.DIRECT, false, false);
+        tower.parts().arming().report(target, HitKind.DIRECT, false);
 
         assertThat(target.effectStacks(EffectKind.SUNDERED)).isEqualTo(2);
     }

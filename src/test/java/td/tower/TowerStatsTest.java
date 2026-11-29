@@ -1,6 +1,7 @@
 package td.tower;
 
 import org.junit.jupiter.api.Test;
+import td.fixtures.TowerFixtures;
 import td.stat.DisruptionPenalty;
 import td.stat.StatModifiers;
 
@@ -93,7 +94,7 @@ class TowerStatsTest {
 
     @Test
     void anAuraBuffAndADisruptionPenaltyAddUp() {
-        TowerStats stats = TowerStats.of(BASE, StatModifiers.none(), TowerModifiers.rangePercent(0.5f),
+        TowerStats stats = TowerStats.of(BASE, StatModifiers.none(), TowerFixtures.percent(TowerStat.RANGE, 0.5f),
                 new DisruptionPenalty(0.25f, 0.2f), 10, java.util.Set.of());
 
         assertThat(stats.range()).isCloseTo((2f - 0.2f) * 1.5f, within(1e-5f));
@@ -102,7 +103,7 @@ class TowerStatsTest {
 
     @Test
     void reachForXpKeepsTheBuffedRangeAndIgnoresTheDisruption() {
-        TowerStats stats = TowerStats.of(BASE, StatModifiers.none(), TowerModifiers.rangePercent(0.5f),
+        TowerStats stats = TowerStats.of(BASE, StatModifiers.none(), TowerFixtures.percent(TowerStat.RANGE, 0.5f),
                 new DisruptionPenalty(0.25f, 0.2f), 10, java.util.Set.of());
 
         assertThat(stats.reachReal()).isCloseTo(2f * 1.5f * 10, within(1e-4f));

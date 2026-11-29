@@ -5,7 +5,6 @@ import td.damage.AttackProfile;
 import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
-import td.enemy.Rank;
 import td.fixtures.FakeEnemyMob;
 import td.stat.DisruptionPenalty;
 import td.stat.StatModifiers;
@@ -30,15 +29,19 @@ class HitBonusesTest {
         return HitContext.of(target, HitKind.DIRECT, 0.5f, SHOT);
     }
 
+    private static final HitCondition EXPOSED = new HitCondition.TargetHasAnyOf(Set.of(EffectKind.EXPOSED));
+
     @Test
     void aConditionalBonusAppliesOnlyWhenItHolds() {
-        HitBonus headhunter = HitBonus.when(new HitCondition.TargetRankAtLeast(Rank.ELITE), HitAdjustment.damage(0.4f));
+        HitBonus onExposed = HitBonus.when(EXPOSED, HitAdjustment.damage(0.4f));
+        FakeEnemyMob exposed = FakeEnemyMob.at(0, 0);
+        exposed.applyEffect(Effect.exposed(100, DamageSink.none()));
 
-        HitAdjustment onBoss = HitBonuses.fold(List.of(headhunter), hit(FakeEnemyMob.at(0, 0).ranked(Rank.BOSS)));
-        HitAdjustment onGrunt = HitBonuses.fold(List.of(headhunter), hit(FakeEnemyMob.at(0, 0).ranked(Rank.GRUNT)));
+        HitAdjustment onTheExposed = HitBonuses.fold(List.of(onExposed), hit(exposed));
+        HitAdjustment onAnother = HitBonuses.fold(List.of(onExposed), hit(FakeEnemyMob.at(0, 0)));
 
-        assertThat(onBoss.damageFactor()).isCloseTo(1.4f, within(1e-6f));
-        assertThat(onGrunt).isEqualTo(HitAdjustment.none());
+        assertThat(onTheExposed.damageFactor()).isCloseTo(1.4f, within(1e-6f));
+        assertThat(onAnother).isEqualTo(HitAdjustment.none());
     }
 
     @Test
@@ -83,15 +86,6 @@ class HitBonusesTest {
     }
 
     @Test
-    void perStackOfScalesWithTheTargetsStacks() {
-        HitBonus toll = HitBonus.per(new HitScaling.PerStackOf(EffectKind.VULNERABLE), HitAdjustment.damage(0.1f));
-        FakeEnemyMob target = FakeEnemyMob.at(0, 0);
-        target.applyEffect(Effect.vulnerable(3, 100, DamageSink.none()));
-
-        assertThat(toll.adjustmentFor(hit(target)).damage()).isCloseTo(0.3f, within(1e-6f));
-    }
-
-    @Test
     void aBonusThatGrowsWithFocusAloneIsAStatChangePerStepUpToItsMax() {
         HitAdjustment step = HitAdjustment.range(0.5f).plus(HitAdjustment.critChance(0.1f));
         HitBonus perStack = HitBonus.per(new HitScaling.PerFocus(TowerTerm.STEADY_AIM, 3), step);
@@ -109,7 +103,7 @@ class HitBonusesTest {
 
     @Test
     void aBonusThatWaitsOnTheTargetOrHoldsOnceIsNoStatChange() {
-        HitBonus elites = HitBonus.when(new HitCondition.TargetRankAtLeast(Rank.ELITE), HitAdjustment.critChance(0.5f));
+        HitBonus elites = HitBonus.when(EXPOSED, HitAdjustment.critChance(0.5f));
         HitBonus once = HitBonus.per(new HitScaling.Once(), HitAdjustment.critChance(0.5f));
 
         assertThat(elites.standing()).isFalse();
@@ -118,7 +112,7 @@ class HitBonusesTest {
 
     @Test
     void aRangeBonusThatWaitsOnTheTargetIsRejected() {
-        assertThatThrownBy(() -> HitBonus.when(new HitCondition.TargetRankAtLeast(Rank.ELITE), HitAdjustment.range(1f)))
+        assertThatThrownBy(() -> HitBonus.when(EXPOSED, HitAdjustment.range(1f)))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> HitBonus.per(new HitScaling.PerRangeShare(), HitAdjustment.range(1f)))
                 .isInstanceOf(IllegalArgumentException.class);

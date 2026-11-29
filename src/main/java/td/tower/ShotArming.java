@@ -88,12 +88,12 @@ public final class ShotArming {
     }
 
     /** Tells the procs how a landed attack went, after the tower's own mechanics settled it. */
-    public void report(EnemyMob target, HitKind kind, boolean critical, boolean killed) {
+    public void report(EnemyMob target, HitKind kind, boolean killed) {
         List<Proc> procs = this.procs();
         if (procs.isEmpty()) {
             return;
         }
-        ProcRunner.onOutcome(procs, new AttackOutcome(target, kind, critical, killed), this.actions);
+        ProcRunner.onOutcome(procs, new AttackOutcome(target, kind, killed), this.actions);
     }
 
     /** The tower has {@code procs} of its own, before any node. Set them before it attacks. */

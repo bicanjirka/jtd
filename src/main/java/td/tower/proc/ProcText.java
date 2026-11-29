@@ -1,15 +1,12 @@
 package td.tower.proc;
 
 import td.effect.EffectKind;
-import td.enemy.Rank;
 import td.term.Term;
 import td.term.TermText;
 import td.tower.TowerTerm;
 
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 import java.util.function.Function;
 
@@ -67,13 +64,6 @@ final class ProcText {
             return parts.isEmpty() ? TermText.empty() : parts.getFirst();
         }
         return TermText.join(", ", parts.subList(0, parts.size() - 1)).plus(" " + last + " ").plus(parts.getLast());
-    }
-
-    /** "Elite and Boss": {@code rank} and every rank above it. */
-    static String ranksFrom(Rank rank) {
-        List<TermText> ranks = Arrays.stream(Rank.values()).filter(r -> r.compareTo(rank) >= 0)
-                .map(r -> TermText.of(r.name().charAt(0) + r.name().substring(1).toLowerCase(Locale.ROOT))).toList();
-        return listed(ranks, "and").plain();
     }
 
     /** "a" or "an", whichever reads before {@code term}'s title. */

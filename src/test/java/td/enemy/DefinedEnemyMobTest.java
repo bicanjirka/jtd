@@ -149,22 +149,6 @@ class DefinedEnemyMobTest {
     }
 
     @Test
-    void aCritFromAnAttackerThatPiercesShieldsGoesStraightToHealth() {
-        GameWorld context = newContext();
-        EnemyMob enemy = EnemyFixtures.plainMob(context, 50, 3);
-        enemy.applyEffect(Effect.shield(5000f, 100, DamageSink.none()));
-        AttackProfile cleanShot = AttackProfile.critChance(1f).withCritsPierceShields();
-
-        HitResult crit = enemy.takeHit(Damage.physical(1000), cleanShot);
-        HitResult plain = enemy.takeHit(Damage.physical(1000), AttackProfile.none().withCritsPierceShields());
-
-        assertThat(crit.absorbed()).isZero();
-        assertThat(crit.landed().critical()).isTrue();
-        assertThat(plain.absorbed()).isEqualTo(1000);
-        assertThat(plain.landed().amount()).isZero();
-    }
-
-    @Test
     void oneTickAdvancesTheEnemyBySpeedPixelsAlongTheCurrentSegment() {
         GameWorld context = newContext();
         context.setPath(LevelFixtures.straightPath(1, 0, 100)); // one straight segment, 100px long at scale 1

@@ -19,10 +19,6 @@ public final class TowerModifiers {
         return StatModifiers.of(TowerStat.DAMAGE, StatModifier.times(factor));
     }
 
-    public static StatModifiers<TowerStat> rangePercent(float fraction) {
-        return StatModifiers.of(TowerStat.RANGE, StatModifier.percent(fraction));
-    }
-
     public static StatModifiers<TowerStat> range(float cells) {
         return flat(TowerStat.RANGE, cells);
     }
@@ -67,20 +63,12 @@ public final class TowerModifiers {
         return flat(TowerStat.BOUNTY, fraction);
     }
 
-    public static StatModifiers<TowerStat> buffDuration(float fraction) {
-        return flat(TowerStat.BUFF_DURATION, fraction);
-    }
-
     public static StatModifiers<TowerStat> disruptionTaken(float factor) {
         return StatModifiers.of(TowerStat.DISRUPTION_TAKEN, StatModifier.times(factor));
     }
 
     public static StatModifiers<TowerStat> damage(float points) {
         return flat(TowerStat.DAMAGE, DamageUnits.ofPoints(points));
-    }
-
-    public static StatModifiers<TowerStat> minimumRange(float cells) {
-        return flat(TowerStat.MINIMUM_RANGE, cells);
     }
 
     public static StatModifiers<TowerStat> areaRadius(float cells) {
@@ -95,30 +83,9 @@ public final class TowerModifiers {
         return flat(TowerStat.PROJECTILE_SPEED, cellsPerSecond);
     }
 
-    public static StatModifiers<TowerStat> projectileSize(float fraction) {
-        return flat(TowerStat.PROJECTILE_SIZE, fraction);
-    }
-
     /** A Normal shell's and a Flare's load time {@code fraction} of the reload longer; negative for shorter. */
     public static StatModifiers<TowerStat> normalLoad(float fraction) {
         return flat(TowerStat.NORMAL_LOAD, fraction);
-    }
-
-    /** A light shell loaded right after a light shell takes {@code fraction} of its Normal load time longer. */
-    public static StatModifiers<TowerStat> chainLoad(float fraction) {
-        return flat(TowerStat.CHAIN_LOAD, fraction);
-    }
-
-    public static StatModifiers<TowerStat> payloadLoad(float fraction) {
-        return flat(TowerStat.PAYLOAD_LOAD, fraction);
-    }
-
-    public static StatModifiers<TowerStat> heavyLoad(float fraction) {
-        return flat(TowerStat.HEAVY_LOAD, fraction);
-    }
-
-    public static StatModifiers<TowerStat> nukeLoad(float fraction) {
-        return flat(TowerStat.NUKE_LOAD, fraction);
     }
 
     public static StatModifiers<TowerStat> normalDamage(float points) {

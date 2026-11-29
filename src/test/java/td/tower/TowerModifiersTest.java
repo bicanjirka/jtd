@@ -10,7 +10,6 @@ class TowerModifiersTest {
     @Test
     void percentFactoriesArePercentAndTheRestAreFlat() {
         assertThat(TowerModifiers.damagePercent(0.3f).get(TowerStat.DAMAGE)).isEqualTo(StatModifier.percent(0.3f));
-        assertThat(TowerModifiers.rangePercent(0.1f).get(TowerStat.RANGE)).isEqualTo(StatModifier.percent(0.1f));
         assertThat(TowerModifiers.range(0.6f).get(TowerStat.RANGE)).isEqualTo(StatModifier.flat(0.6f));
         assertThat(TowerModifiers.attackSpeed(0.25f).get(TowerStat.ATTACK_SPEED)).isEqualTo(StatModifier.flat(0.25f));
         assertThat(TowerModifiers.bounty(0.5f).get(TowerStat.BOUNTY)).isEqualTo(StatModifier.flat(0.5f));

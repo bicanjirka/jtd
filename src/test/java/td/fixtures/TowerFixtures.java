@@ -1,5 +1,6 @@
 package td.fixtures;
 
+import td.stat.StatModifier;
 import td.stat.StatModifiers;
 import td.term.TermText;
 import td.tower.ComposedTower;
@@ -69,6 +70,16 @@ public final class TowerFixtures {
         world.towers().add(FakeTower.giving(world, 0, 0, buff));
         tower.recalculateStats();
         return tower;
+    }
+
+    /** {@code amount} more of {@code stat}, for a stat change no content makes this way. */
+    public static StatModifiers<TowerStat> flat(TowerStat stat, float amount) {
+        return StatModifiers.of(stat, StatModifier.flat(amount));
+    }
+
+    /** {@code stat} {@code fraction} larger, for a stat change no content makes this way. */
+    public static StatModifiers<TowerStat> percent(TowerStat stat, float fraction) {
+        return StatModifiers.of(stat, StatModifier.percent(fraction));
     }
 
     /** Sets {@code tower}'s kill count directly, skipping real damage, the way a loaded game brings it back. */

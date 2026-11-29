@@ -22,36 +22,26 @@ class ProcRunnerTest {
     private final RecordingProcActions actions = new RecordingProcActions();
     private final FakeEnemyMob target = FakeEnemyMob.at(0, 0);
 
-    private AttackOutcome outcome(HitKind kind, boolean critical, boolean killed) {
-        return new AttackOutcome(this.target, kind, critical, killed);
+    private AttackOutcome outcome(HitKind kind, boolean killed) {
+        return new AttackOutcome(this.target, kind, killed);
     }
 
     @Test
     void anOnHitProcRunsOncePerOutcome() {
         List<Proc> procs = List.of(Proc.onHit(SUNDER));
 
-        ProcRunner.onOutcome(procs, this.outcome(HitKind.DIRECT, false, false), this.actions);
-        ProcRunner.onOutcome(procs, this.outcome(HitKind.DIRECT, true, false), this.actions);
+        ProcRunner.onOutcome(procs, this.outcome(HitKind.DIRECT, false), this.actions);
+        ProcRunner.onOutcome(procs, this.outcome(HitKind.DIRECT, false), this.actions);
 
         assertThat(this.actions.calls()).containsExactly("stacks SUNDERED 1", "stacks SUNDERED 1");
-    }
-
-    @Test
-    void anOnCritProcRunsOnlyOnACrit() {
-        List<Proc> procs = List.of(Proc.onCrit(SUNDER));
-
-        ProcRunner.onOutcome(procs, this.outcome(HitKind.DIRECT, false, false), this.actions);
-        ProcRunner.onOutcome(procs, this.outcome(HitKind.DIRECT, true, false), this.actions);
-
-        assertThat(this.actions.calls()).containsExactly("stacks SUNDERED 1");
     }
 
     @Test
     void anOnKillProcRunsOnlyOnTheKill() {
         List<Proc> procs = List.of(Proc.onKill(SUNDER));
 
-        ProcRunner.onOutcome(procs, this.outcome(HitKind.DIRECT, true, false), this.actions);
-        ProcRunner.onOutcome(procs, this.outcome(HitKind.DIRECT, false, true), this.actions);
+        ProcRunner.onOutcome(procs, this.outcome(HitKind.DIRECT, false), this.actions);
+        ProcRunner.onOutcome(procs, this.outcome(HitKind.DIRECT, true), this.actions);
 
         assertThat(this.actions.calls()).containsExactly("stacks SUNDERED 1");
     }
@@ -60,8 +50,8 @@ class ProcRunnerTest {
     void aConditionThatFailsStopsTheProc() {
         List<Proc> procs = List.of(Proc.onHit(SUNDER).when(new ProcCondition.HitKindIn(Set.of(HitKind.ARC))));
 
-        ProcRunner.onOutcome(procs, this.outcome(HitKind.BLAST, false, false), this.actions);
-        ProcRunner.onOutcome(procs, this.outcome(HitKind.ARC, false, false), this.actions);
+        ProcRunner.onOutcome(procs, this.outcome(HitKind.BLAST, false), this.actions);
+        ProcRunner.onOutcome(procs, this.outcome(HitKind.ARC, false), this.actions);
 
         assertThat(this.actions.calls()).containsExactly("stacks SUNDERED 1");
     }
@@ -82,7 +72,7 @@ class ProcRunnerTest {
         this.target.dieOnAnyHit();
         this.target.takeHit(Damage.physical(1), AttackProfile.none());
 
-        ProcRunner.onOutcome(procs, this.outcome(HitKind.DIRECT, false, true), this.actions);
+        ProcRunner.onOutcome(procs, this.outcome(HitKind.DIRECT, true), this.actions);
 
         assertThat(this.actions.calls()).isEmpty();
         assertThat(this.target.dispels()).isZero();

@@ -1,14 +1,15 @@
 package td.tower.upgrade;
 
 import org.junit.jupiter.api.Test;
-import td.tower.TowerModifiers;
+import td.fixtures.TowerFixtures;
+import td.tower.TowerStat;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class UpgradeStateTest {
 
     private static final UpgradeNode RANGE = UpgradeNode.of("range", "Range", 10)
-            .withModifiers(TowerModifiers.rangePercent(0.15f));
+            .withModifiers(TowerFixtures.percent(TowerStat.RANGE, 0.15f));
 
     @Test
     void noneOwnsNothing() {

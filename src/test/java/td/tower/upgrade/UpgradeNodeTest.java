@@ -1,10 +1,12 @@
 package td.tower.upgrade;
 
 import org.junit.jupiter.api.Test;
-import td.enemy.Rank;
+import td.effect.EffectKind;
+import td.fixtures.TowerFixtures;
 import td.stat.StatModifiers;
 import td.term.TermText;
 import td.tower.TowerModifiers;
+import td.tower.TowerStat;
 import td.tower.TowerStatus;
 import td.tower.TowerTerm;
 import td.tower.proc.HitAdjustment;
@@ -35,7 +37,7 @@ class UpgradeNodeTest {
     @Test
     void bonusesListEveryNonZeroBuffAxisWithASignedPercentage() {
         UpgradeNode node = UpgradeNode.of("id", "Veteran", 30)
-                .withModifiers(TowerModifiers.damagePercent(0.3f).plus(TowerModifiers.rangePercent(0.1f)).plus(TowerModifiers.bounty(0.25f)).plus(TowerModifiers.critChance(0.15f)));
+                .withModifiers(TowerModifiers.damagePercent(0.3f).plus(TowerFixtures.percent(TowerStat.RANGE, 0.1f)).plus(TowerModifiers.bounty(0.25f)).plus(TowerModifiers.critChance(0.15f)));
 
         assertThat(words(node)).containsExactly("Range +10%", "Damage +30%", "Crit chance +15%", "Bounty bonus +25%");
     }
@@ -99,11 +101,11 @@ class UpgradeNodeTest {
     @Test
     void aNodesHitBonusesAndProcsAreItsSentences() {
         UpgradeNode node = UpgradeNode.of("id", "Hunter", 10)
-                .withHitBonus(HitBonus.when(new HitCondition.TargetRankAtLeast(Rank.ELITE), HitAdjustment.damage(0.75f)))
+                .withHitBonus(HitBonus.when(new HitCondition.TargetHasAnyOf(Set.of(EffectKind.EXPOSED)), HitAdjustment.damage(0.75f)))
                 .withProc(Proc.onKill(new ProcPayload.GrantStatus(TowerStatus.timed(TowerTerm.HASTE,
                         TowerModifiers.attackSpeed(1f), 100))).when(new ProcCondition.HitKindIn(Set.of(HitKind.DIRECT))));
 
-        assertThat(sentences(node)).containsExactlyInAnyOrder("Damage +75% against Elite and Boss enemies",
+        assertThat(sentences(node)).containsExactlyInAnyOrder("Damage +75% against an enemy with " + EffectKind.EXPOSED.title(),
                 "a shot that kills grants Haste");
     }
 }

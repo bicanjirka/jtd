@@ -316,7 +316,7 @@ class ObeliskTowerTest {
         run(1, SECOND, List.of(tower));
 
         assertThat(enemy.attackers()).filteredOn(attacker -> attacker.delivery() == Delivery.HIT)
-                .singleElement().satisfies(attacker -> assertThat(attacker.piercesShields(false)).isTrue());
+                .singleElement().satisfies(attacker -> assertThat(attacker.piercesShields()).isTrue());
     }
 
     @Test

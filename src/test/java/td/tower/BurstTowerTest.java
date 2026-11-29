@@ -390,7 +390,7 @@ class BurstTowerTest {
         this.run(tower, 1);
 
         assertThat(enemy.hits().get(hitsBeforeEnd)).isEqualTo(Damage.magic(Math.round(10_000 * HexSpec.DOOM_SHARE)));
-        assertThat(enemy.attackers().get(hitsBeforeEnd).piercesShields(false)).isTrue();
+        assertThat(enemy.attackers().get(hitsBeforeEnd).piercesShields()).isTrue();
         assertThat(enemy.attackers().get(hitsBeforeEnd).delivery().name()).isEqualTo("HIT");
     }
 

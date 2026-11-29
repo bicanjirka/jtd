@@ -56,7 +56,7 @@ final class HitLanding {
     HitResult land(Damage damage, AttackProfile attacker, MobObserver observer) {
         int healthBefore = this.health.current();
         Damage raw = HitResolution.raw(damage, attacker, this.stats, this.random);
-        boolean meetsShields = attacker.delivery() == Delivery.HIT && !attacker.piercesShields(raw.critical());
+        boolean meetsShields = attacker.delivery() == Delivery.HIT && !attacker.piercesShields();
         boolean shielded = meetsShields && this.effects.has(EffectKind.SHIELD);
         int absorbed = meetsShields ? this.effects.absorb(raw.type(), raw.amount(), StatCurves.restoreFactor(this.stats.value(EnemyStat.SPIRIT)))
                 : 0;

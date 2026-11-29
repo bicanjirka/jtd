@@ -79,7 +79,7 @@ final class MortarImpact {
             if (hit.dodged()) {
                 continue;
             }
-            this.arming.report(enemy, HitKind.BLAST, hit.critical(), enemy.isDead());
+            this.arming.report(enemy, HitKind.BLAST, enemy.isDead());
             this.crack(enemy, spec);
             this.carryPayload(enemy, shell, spec);
             if (kind == ShellKind.HEAVY) {

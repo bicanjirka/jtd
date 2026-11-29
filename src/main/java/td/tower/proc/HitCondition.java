@@ -1,10 +1,8 @@
 package td.tower.proc;
 
 import td.effect.EffectKind;
-import td.enemy.Rank;
 import td.term.TermNumbers;
 import td.term.TermText;
-import td.tower.TowerTerm;
 
 import java.util.List;
 import java.util.Set;
@@ -50,46 +48,6 @@ public sealed interface HitCondition {
         @Override
         public TermText describe() {
             return TermText.of("on the first shot at a target");
-        }
-    }
-
-    /** Once the tower's focus has built to {@code focus}. */
-    record FocusAtLeast(TowerTerm counter, int focus) implements HitCondition {
-        @Override
-        public boolean holds(HitContext context) {
-            return context.focus() >= this.focus;
-        }
-
-        @Override
-        public TermText describe() {
-            return this.focus == 1 ? TermText.of("while it has ").plus(this.counter)
-                    : TermText.of("with " + this.focus + " or more stacks of ").plus(this.counter);
-        }
-    }
-
-    /** A target of {@code rank} or higher. */
-    record TargetRankAtLeast(Rank rank) implements HitCondition {
-        @Override
-        public boolean holds(HitContext context) {
-            return context.target().getRank().compareTo(this.rank) >= 0;
-        }
-
-        @Override
-        public TermText describe() {
-            return TermText.of("against " + ProcText.ranksFrom(this.rank) + " enemies");
-        }
-    }
-
-    /** A target under {@code share} of its health. */
-    record TargetHealthBelow(float share) implements HitCondition {
-        @Override
-        public boolean holds(HitContext context) {
-            return context.target().getHealthFraction() < this.share;
-        }
-
-        @Override
-        public TermText describe() {
-            return TermText.of("under " + TermNumbers.percent(this.share) + " health");
         }
     }
 

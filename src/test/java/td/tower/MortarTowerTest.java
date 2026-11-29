@@ -275,7 +275,7 @@ class MortarTowerTest {
     void aShellFliesAtItsTowersProjectileSpeedAndSize() {
         ComposedTower<MortarTower> plain = this.loaded(List.of(ShellKind.NORMAL));
         ComposedTower<MortarTower> tuned = TowerFixtures.buffed(this.towerAt(8, 3), this.context,
-                TowerModifiers.projectileSpeed(0.5f).plus(TowerModifiers.projectileSize(0.5f)));
+                TowerModifiers.projectileSpeed(0.5f).plus(TowerFixtures.flat(TowerStat.PROJECTILE_SIZE, 0.5f)));
         MortarTower.loadMagazine(tuned, MagazineFixtures.frontedBy(ShellKind.NORMAL));
         this.context.enemies().setEnemies(new EnemyMob[]{this.enemyAt(plain, OUT, 0), this.enemyAt(tuned, OUT, 0)});
 
@@ -480,8 +480,8 @@ class MortarTowerTest {
 
         AttackProfile dealtBy = target.attackers().getLast();
         assertThat(dealtBy.delivery()).isEqualTo(Delivery.PERIODIC);
-        assertThat(dealtBy.penetrate(DamageType.PHYSICAL, 50f, false)).isZero();
-        assertThat(dealtBy.penetrateFlatReduction(200f, false)).isZero();
+        assertThat(dealtBy.penetrate(DamageType.PHYSICAL, 50f)).isZero();
+        assertThat(dealtBy.penetrateFlatReduction(200f)).isZero();
     }
 
     @Test
@@ -841,7 +841,7 @@ class MortarTowerTest {
     @Test
     void chainLoadShortensOnlyALightShellLoadedRightAfterALightOne() {
         ComposedTower<MortarTower> tower = TowerFixtures.buffed(this.loaded(List.of(ShellKind.HEAVY, ShellKind.NORMAL, ShellKind.FLARE),
-                "Flare"), this.context, TowerModifiers.chainLoad(-0.5f));
+                "Flare"), this.context, TowerFixtures.flat(TowerStat.CHAIN_LOAD, -0.5f));
         this.context.enemies().setEnemies(new EnemyMob[]{this.enemyAt(tower, OUT, 0)});
 
         List<Integer> firedAt = this.ticksOfFirings(tower, 3);

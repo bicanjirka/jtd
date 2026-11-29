@@ -106,7 +106,7 @@ final class SniperFlights {
         for (SniperMechanic mechanic : owned) {
             result = mechanic.settle(result, actions);
         }
-        this.arming.report(result.target(), HitKind.DIRECT, result.critical(), result.killed());
+        this.arming.report(result.target(), HitKind.DIRECT, result.killed());
         for (SniperMechanic mechanic : owned) {
             mechanic.react(result, actions);
         }

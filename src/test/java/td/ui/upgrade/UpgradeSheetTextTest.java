@@ -2,10 +2,12 @@ package td.ui.upgrade;
 
 import org.junit.jupiter.api.Test;
 import td.fixtures.FakeTower;
+import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.term.TermText;
 import td.tower.ComposedTower;
 import td.tower.TowerModifiers;
+import td.tower.TowerStat;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradePath;
 import td.tower.upgrade.UpgradeTier;
@@ -32,7 +34,7 @@ class UpgradeSheetTextTest {
     private static final UpgradeNode VETERAN = UpgradeNode.of("veteran", "Veteran", 10)
             .withModifiers(TowerModifiers.damagePercent(0.2f));
     private static final UpgradeNode RANGE = UpgradeNode.of("range", "Range", 30)
-            .withModifiers(TowerModifiers.rangePercent(0.15f));
+            .withModifiers(TowerFixtures.percent(TowerStat.RANGE, 0.15f));
     private static final int TIER_ONE_XP = UpgradeTier.standard().get(1).xp();
 
     private final GameWorld world = WorldFixtures.newWorld();

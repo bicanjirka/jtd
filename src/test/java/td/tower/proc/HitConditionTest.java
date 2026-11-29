@@ -4,13 +4,11 @@ import org.junit.jupiter.api.Test;
 import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
-import td.enemy.Rank;
 import td.fixtures.FakeEnemyMob;
 import td.stat.DisruptionPenalty;
 import td.stat.StatModifiers;
 import td.tower.TowerBaseStats;
 import td.tower.TowerStats;
-import td.tower.TowerTerm;
 
 import java.util.List;
 import java.util.Set;
@@ -36,22 +34,6 @@ class HitConditionTest {
 
         assertThat(fresh.holds(anyHit().withFocus(0, true))).isTrue();
         assertThat(fresh.holds(anyHit().withFocus(0, false))).isFalse();
-    }
-
-    @Test
-    void aFocusConditionHoldsFromItsFocusOn() {
-        HitCondition focused = new HitCondition.FocusAtLeast(TowerTerm.STEADY_AIM, 2);
-
-        assertThat(focused.holds(anyHit().withFocus(1, false))).isFalse();
-        assertThat(focused.holds(anyHit().withFocus(2, false))).isTrue();
-    }
-
-    @Test
-    void aHealthConditionHoldsOnlyBelowItsShare() {
-        HitCondition wounded = new HitCondition.TargetHealthBelow(0.25f);
-
-        assertThat(wounded.holds(hitOn(FakeEnemyMob.at(0, 0).atHealthFraction(0.2f)))).isTrue();
-        assertThat(wounded.holds(hitOn(FakeEnemyMob.at(0, 0).atHealthFraction(0.25f)))).isFalse();
     }
 
     @Test
@@ -82,11 +64,13 @@ class HitConditionTest {
 
     @Test
     void anAllConditionHoldsOnlyWhenEveryPartDoes() {
-        HitCondition woundedBoss = new HitCondition.All(List.of(new HitCondition.TargetRankAtLeast(Rank.BOSS),
-                new HitCondition.TargetHealthBelow(0.5f)));
+        HitCondition shotAtTheExposed = new HitCondition.All(List.of(
+                new HitCondition.TargetHasAnyOf(Set.of(EffectKind.EXPOSED)), new HitCondition.HitKindIn(Set.of(HitKind.DIRECT))));
+        FakeEnemyMob exposed = FakeEnemyMob.at(0, 0);
+        exposed.applyEffect(Effect.exposed(100, DamageSink.none()));
 
-        assertThat(woundedBoss.holds(hitOn(FakeEnemyMob.at(0, 0).ranked(Rank.BOSS).atHealthFraction(0.2f)))).isTrue();
-        assertThat(woundedBoss.holds(hitOn(FakeEnemyMob.at(0, 0).ranked(Rank.BOSS)))).isFalse();
-        assertThat(woundedBoss.holds(hitOn(FakeEnemyMob.at(0, 0).atHealthFraction(0.2f)))).isFalse();
+        assertThat(shotAtTheExposed.holds(hitOn(exposed))).isTrue();
+        assertThat(shotAtTheExposed.holds(HitContext.of(exposed, HitKind.BLAST, 0.5f, SHOT))).isFalse();
+        assertThat(shotAtTheExposed.holds(anyHit())).isFalse();
     }
 }

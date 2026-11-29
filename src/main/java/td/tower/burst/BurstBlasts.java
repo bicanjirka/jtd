@@ -76,7 +76,7 @@ final class BurstBlasts {
             if (hit.dodged()) {
                 continue;
             }
-            this.arming.report(enemy, HitKind.BLAST, hit.critical(), enemy.isDead());
+            this.arming.report(enemy, HitKind.BLAST, enemy.isDead());
             credited += hit.credited();
             this.passive.tag(enemy, hit, spec);
         }

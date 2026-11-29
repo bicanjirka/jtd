@@ -30,10 +30,6 @@ public record Proc(ProcTrigger trigger, List<ProcCondition> conditions, ProcPayl
         return new Proc(new ProcTrigger.OnHit(), payload);
     }
 
-    public static Proc onCrit(ProcPayload payload) {
-        return new Proc(new ProcTrigger.OnCrit(), payload);
-    }
-
     public static Proc onKill(ProcPayload payload) {
         return new Proc(new ProcTrigger.OnKill(), payload);
     }

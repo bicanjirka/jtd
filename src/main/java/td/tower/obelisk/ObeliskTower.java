@@ -214,8 +214,8 @@ public final class ObeliskTower implements TowerKind {
         Damage ring = Damage.magic(DamageUnits.ofPoints(spec.knell()));
         for (EnemyMob enemy : inside) {
             HitAdjustment adjustment = this.arming.adjustment(enemy, HitKind.FIELD, 0f, shot);
-            boolean critical = this.hits.deal(enemy, ring.scaledBy(adjustment.damageFactor()), shot.attack());
-            this.arming.report(enemy, HitKind.FIELD, critical, enemy.isDead());
+            this.hits.deal(enemy, ring.scaledBy(adjustment.damageFactor()), shot.attack());
+            this.arming.report(enemy, HitKind.FIELD, enemy.isDead());
         }
         this.fight.lastKnell = OptionalInt.of(gameTime);
     }
@@ -262,7 +262,7 @@ public final class ObeliskTower implements TowerKind {
             if (enemy.effectStacks(EffectKind.TOLL) < ObeliskSpec.TOLL_CAP) {
                 this.hits.apply(enemy, _ -> Effect.toll(1));
             }
-            this.arming.report(enemy, HitKind.BEAM, result.critical(), enemy.isDead());
+            this.arming.report(enemy, HitKind.BEAM, enemy.isDead());
         }
     }
 

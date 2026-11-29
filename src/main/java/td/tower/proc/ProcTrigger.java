@@ -40,19 +40,6 @@ public sealed interface ProcTrigger {
         }
     }
 
-    /** A critical attack. */
-    record OnCrit() implements ProcTrigger {
-        @Override
-        public boolean firesOn(AttackOutcome outcome) {
-            return outcome.critical();
-        }
-
-        @Override
-        public TermText describe(TermText noun) {
-            return noun.isEmpty() ? TermText.of("a crit") : TermText.of("a crit ").plus(noun);
-        }
-    }
-
     /** An attack that kills. */
     record OnKill() implements ProcTrigger {
         @Override

@@ -45,8 +45,8 @@ public final class HitResolution {
     public static Damage pastShields(Damage raw, AttackProfile attacker, StatView stats) {
         DamageType type = raw.type();
         boolean critical = raw.critical();
-        float amount = afterMitigation(raw.amount(), type, attacker, stats, critical);
-        amount = afterFlatReduction(amount, type, attacker, stats, critical);
+        float amount = afterMitigation(raw.amount(), type, attacker, stats);
+        amount = afterFlatReduction(amount, type, attacker, stats);
         amount = afterDamageTaken(amount, type, stats);
         if (attacker.delivery() == Delivery.PERIODIC) {
             amount *= stats.value(EnemyStat.PERIODIC_DAMAGE_TAKEN);
@@ -77,11 +77,11 @@ public final class HitResolution {
             steps = steps.then(HitStep.shield(absorbed, amount));
         }
         float mitigation = stats.value(EnemyStat.mitigationFor(type));
-        amount = afterMitigation(amount, type, attacker, stats, critical);
-        steps = steps.then(HitStep.mitigation(mitigation, attacker.penetrate(type, mitigation, critical), amount));
+        amount = afterMitigation(amount, type, attacker, stats);
+        steps = steps.then(HitStep.mitigation(mitigation, attacker.penetrate(type, mitigation), amount));
         float flat = stats.value(EnemyStat.flatReductionFor(type));
-        amount = afterFlatReduction(amount, type, attacker, stats, critical);
-        steps = steps.then(HitStep.flatReduction(flat, attacker.penetrateFlatReduction(flat, critical), amount));
+        amount = afterFlatReduction(amount, type, attacker, stats);
+        steps = steps.then(HitStep.flatReduction(flat, attacker.penetrateFlatReduction(flat), amount));
         float taken = stats.value(EnemyStat.damageTakenFor(type));
         amount = afterDamageTaken(amount, type, stats);
         steps = steps.then(HitStep.damageTaken(taken, amount));
@@ -93,14 +93,12 @@ public final class HitResolution {
         return steps.resolvedTo(new Damage(Math.round(amount), type, critical));
     }
 
-    private static float afterMitigation(float amount, DamageType type, AttackProfile attacker, StatView stats,
-                                         boolean critical) {
-        return amount * mitigationMultiplier(attacker.penetrate(type, stats.value(EnemyStat.mitigationFor(type)), critical));
+    private static float afterMitigation(float amount, DamageType type, AttackProfile attacker, StatView stats) {
+        return amount * mitigationMultiplier(attacker.penetrate(type, stats.value(EnemyStat.mitigationFor(type))));
     }
 
-    private static float afterFlatReduction(float amount, DamageType type, AttackProfile attacker, StatView stats,
-                                            boolean critical) {
-        return Math.max(0f, amount - attacker.penetrateFlatReduction(stats.value(EnemyStat.flatReductionFor(type)), critical));
+    private static float afterFlatReduction(float amount, DamageType type, AttackProfile attacker, StatView stats) {
+        return Math.max(0f, amount - attacker.penetrateFlatReduction(stats.value(EnemyStat.flatReductionFor(type))));
     }
 
     private static float afterDamageTaken(float amount, DamageType type, StatView stats) {
@@ -129,7 +127,7 @@ public final class HitResolution {
      * Whether a hit from {@code attacker} would roll a critical against {@code stats}: its chance, shrunk by resilience
      * above zero and grown by agility below zero. Nothing crits a target at full resilience.
      */
-    public static boolean rollsCrit(AttackProfile attacker, StatView stats, RandomSource random) {
+    private static boolean rollsCrit(AttackProfile attacker, StatView stats, RandomSource random) {
         float resilience = stats.value(EnemyStat.RESILIENCE);
         if (resilience >= 100f) {
             return false;

@@ -198,19 +198,6 @@ class HitResolutionTest {
     }
 
     @Test
-    void glancingPenetrationHelpsAShotThatDoesNotCritButNotOneThatDoes() {
-        StatView armored = stats(BaseStats.defaults(EnemyStat.class).with(EnemyStat.ARMOR, 100f).with(EnemyStat.PLATING, 300f));
-        AttackProfile weakSpot = AttackProfile.critChance(0.5f).withGlancingPenetration(100f, 1f);
-
-        Damage glancing = HitResolution.resolve(Damage.physical(1000), weakSpot, armored, () -> 0.9);
-        Damage crit = HitResolution.resolve(Damage.physical(1000), weakSpot, armored, () -> 0.1);
-
-        assertThat(glancing).isEqualTo(Damage.physical(1000));
-        assertThat(crit.critical()).isTrue();
-        assertThat(crit.amount()).isEqualTo(Math.round(1000 * AttackProfile.DEFAULT_CRIT_MULTIPLIER * 100f / 200f - 300f));
-    }
-
-    @Test
     void damageThatTicksTakesTheOverTimeMultiplierAndAHitDoesNot() {
         StatView view = stats(BaseStats.defaults(EnemyStat.class).with(EnemyStat.PERIODIC_DAMAGE_TAKEN, 1.5f));
 
@@ -307,6 +294,6 @@ class HitResolutionTest {
 
         HitStep mitigation = steps.steps().getFirst();
         assertThat(mitigation.stat()).isEqualTo(100f);
-        assertThat(mitigation.effective()).isEqualTo(piercing.penetrate(DamageType.PHYSICAL, 100f, false));
+        assertThat(mitigation.effective()).isEqualTo(piercing.penetrate(DamageType.PHYSICAL, 100f));
     }
 }

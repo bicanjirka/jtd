@@ -119,7 +119,7 @@ final class BurstLightning {
         HitResult hit = this.hits.land(target, Damage.magic(amount), attack);
         run.spend(target);
         if (!hit.dodged()) {
-            this.arming.report(target, HitKind.ARC, hit.critical(), target.isDead());
+            this.arming.report(target, HitKind.ARC, target.isDead());
             if (hit.critical()) {
                 this.abilityBars.earn(arc.critRefund());
             }
@@ -166,7 +166,7 @@ final class BurstLightning {
     private HitResult strike(EnemyMob enemy, Vec2 from, int amount, TowerStats stats, BoltKind kind) {
         HitResult hit = this.hits.land(enemy, Damage.magic(amount), stats.attack().withoutCrits());
         if (!hit.dodged()) {
-            this.arming.report(enemy, HitKind.ARC, false, enemy.isDead());
+            this.arming.report(enemy, HitKind.ARC, enemy.isDead());
         }
         Bolt bolt = Bolt.cast(from, enemy, this.clock.now(), kind);
         this.strikes.bolts.add(hit.dodged() ? bolt.missed() : bolt);

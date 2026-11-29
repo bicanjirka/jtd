@@ -480,7 +480,7 @@ class AerieTowerTest {
 
         assertThat(ice).isEqualTo(IceKind.SHADE);
         assertThat(close.attackers()).singleElement()
-                .satisfies(burst -> assertThat(burst.piercesShields(false)).isTrue());
+                .satisfies(burst -> assertThat(burst.piercesShields()).isTrue());
     }
 
     @Test

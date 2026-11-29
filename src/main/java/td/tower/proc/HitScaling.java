@@ -1,6 +1,5 @@
 package td.tower.proc;
 
-import td.effect.EffectKind;
 import td.term.TermText;
 import td.tower.TowerTerm;
 
@@ -84,16 +83,4 @@ public sealed interface HitScaling {
         }
     }
 
-    /** Once per stack of {@code kind} on the target. */
-    record PerStackOf(EffectKind kind) implements HitScaling {
-        @Override
-        public float factor(HitContext context) {
-            return context.target().effectStacks(this.kind);
-        }
-
-        @Override
-        public TermText around(TermText adjustment) {
-            return adjustment.plus(" per stack of ").plus(this.kind);
-        }
-    }
 }
