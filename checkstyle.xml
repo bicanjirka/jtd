@@ -241,12 +241,21 @@
             <message key="matchxpath.match"
                      value="No default in a switch over an enum: list the constants, or split the enum into one type per role (docs/DESIGN.md §6)."/>
         </module>
+        <!--
+          The limit is for an interface a consumer depends on: five methods keep it to one use. A contract that one
+          family of implementers fills in whole is as wide as the family's job, and splitting it only moves the
+          methods into super-interfaces nobody takes alone (docs/DESIGN.md, "Interface segregation"). Exempt by name:
+          TowerKind (what a kind of tower brings to the tower it is built into; only ComposedTower calls it),
+          TowerVisitor (one method per kind and a new kind must break every visitor: ADR 0032),
+          UpgradeCondition (every condition answers the same questions about one node: record 0004),
+          Hex (what a hex kind decides; every caller sits in its tower's package).
+        -->
         <module name="MatchXpath">
             <property name="id" value="wideInterface"/>
             <property name="query"
-                      value="//INTERFACE_DEF[count(./OBJBLOCK/METHOD_DEF[not(./MODIFIERS/LITERAL_STATIC)]) > 5]"/>
+                      value="//INTERFACE_DEF[count(./OBJBLOCK/METHOD_DEF[not(./MODIFIERS/LITERAL_STATIC)]) > 5][not(./IDENT[@text='TowerKind' or @text='TowerVisitor' or @text='UpgradeCondition' or @text='Hex'])]"/>
             <message key="matchxpath.match"
-                     value="An interface has one to five methods: split it along what its consumers use."/>
+                     value="An interface a consumer depends on has one to five methods: split it along what its consumers use."/>
         </module>
         <!-- Coupling: how many other types one class has to know. -->
         <module name="ClassFanOutComplexity">

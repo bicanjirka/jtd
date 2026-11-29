@@ -2,12 +2,36 @@ package td.tower;
 
 import td.tower.upgrade.Mechanic;
 import td.tower.upgrade.OwnedMechanics;
+import td.tower.upgrade.UpgradeNode;
+
+import java.util.Optional;
 
 /**
  * What one kind of tower brings to the tower it is built into: its turn, its wording, and the answers below. It is
  * handed the parts it uses when it is built and never knows the tower that holds it.
  */
-public interface TowerKind extends TowerTurn, KindWording, KindMark {
+public interface TowerKind {
+    /** Its turn at {@code gameTime}. */
+    void act(int gameTime);
+
+    /** Drops its own fight state: its clock, targets, counters and stores. */
+    void endFight();
+
+    /** Puts a turret or beam at its rest heading at once; nothing for a kind that has none. */
+    default void takeRestPose() {
+    }
+
+    /** Its type's name, unless what it has become renames it. */
+    String displayName();
+
+    /** {@code words}, what {@code node} says on any tower, with what it says on this kind besides. */
+    default NodeWords wordsOf(UpgradeNode node, NodeWords words) {
+        return words;
+    }
+
+    /** The mark it leaves, which a light that carries marks takes from the towers it lights; empty for none. */
+    Optional<PrismMark> prismMark();
+
     /**
      * The mechanics its earned tiers and owned nodes brought, which earning, buying and downgrading keep up to date.
      * The same instance every call.

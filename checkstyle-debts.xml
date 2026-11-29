@@ -21,9 +21,6 @@
 
     <!-- An interface of more than five methods. -->
     <suppress id="wideInterface" files="[\\/]td[\\/]enemy[\\/]EnemyWalk\.java$"/>
-    <suppress id="wideInterface" files="[\\/]td[\\/]tower[\\/]TowerVisitor\.java$"/>
-    <suppress id="wideInterface" files="[\\/]td[\\/]tower[\\/]burst[\\/]Hex\.java$"/>
-    <suppress id="wideInterface" files="[\\/]td[\\/]tower[\\/]upgrade[\\/]UpgradeCondition\.java$"/>
 
     <!-- An Optional turned back into null. -->
     <suppress id="orElseNull" files="[\\/]td[\\/]ui[\\/]hud[\\/]ChoiceButtonTest\.java$"/>
