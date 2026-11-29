@@ -46,7 +46,7 @@ final class GroundArt {
     static void paint(Graphics2D g2, ZonePatchDraw patch, int unit) {
         Path2D ground = new Path2D.Float(Path2D.WIND_NON_ZERO);
         for (ZoneDraw zone : patch.discs()) {
-            ground.append(BlastArt.disc(zone.centerX(), zone.centerY(), zone.radius()), false);
+            ground.append(ParticleArt.disc(zone.centerX(), zone.centerY(), zone.radius()), false);
         }
         Path2D edge = new Path2D.Float(Path2D.WIND_NON_ZERO);
         for (ZoneArcDraw arc : patch.edge()) {
@@ -68,10 +68,10 @@ final class GroundArt {
 
     private static void lie(Graphics2D g2, Path2D ground, Path2D edge, Color fill, double fillAlpha, Color rim,
                             double rimAlpha) {
-        g2.setColor(BlastArt.faded(fill, fillAlpha));
+        g2.setColor(ParticleArt.faded(fill, fillAlpha));
         g2.fill(ground);
         g2.setStroke(EDGE);
-        g2.setColor(BlastArt.faded(rim, rimAlpha));
+        g2.setColor(ParticleArt.faded(rim, rimAlpha));
         g2.draw(edge);
     }
 
@@ -81,7 +81,7 @@ final class GroundArt {
 
     /** A point of disc {@code zone} spread evenly over it by {@code i} of {@code n}, within {@code reach} of its radius. */
     private static double[] spot(ZoneDraw zone, int seed, int i, int n, double reach) {
-        double angle = i * 2.4 + BlastArt.hash(seed, 300 + i);
+        double angle = i * 2.4 + ParticleArt.hash(seed, 300 + i);
         double out = zone.radius() * reach * Math.sqrt((i + 0.5) / n);
         return new double[] {zone.centerX() + Math.cos(angle) * out, zone.centerY() + Math.sin(angle) * out};
     }
@@ -97,23 +97,23 @@ final class GroundArt {
         for (ZoneDraw zone : patch.discs()) {
             int seed = seedOf(zone);
             double fade = zone.fade();
-            TowerLifeArt.glow(g2, zone.centerX(), zone.centerY(), zone.radius() * 0.9, BlastArt.ORANGE_FIRE,
+            TowerLifeArt.glow(g2, zone.centerX(), zone.centerY(), zone.radius() * 0.9, ParticleArt.ORANGE_FIRE,
                     0.4 * fade);
             for (int i = 0; i < EMBERS; i++) {
                 double[] at = spot(zone, seed, i, EMBERS, 0.9);
-                double glow = 0.5 + 0.5 * Math.sin(zone.phase() * (3 + BlastArt.hash(seed, i) * 4) + i);
-                BlastArt.flat(g2, at[0], at[1], unit * 0.022, BlastArt.mix(BlastArt.RED_FIRE, BlastArt.YELLOW_FIRE,
+                double glow = 0.5 + 0.5 * Math.sin(zone.phase() * (3 + ParticleArt.hash(seed, i) * 4) + i);
+                ParticleArt.flat(g2, at[0], at[1], unit * 0.022, ParticleArt.mix(ParticleArt.RED_FIRE, ParticleArt.YELLOW_FIRE,
                         glow), (0.4 + 0.6 * glow) * fade);
             }
         }
         for (ZoneDraw zone : patch.discs()) {
             int seed = seedOf(zone);
             for (int i = 0; i < WISPS; i++) {
-                double h = BlastArt.hash(seed, 500 + i);
+                double h = ParticleArt.hash(seed, 500 + i);
                 double k = (zone.phase() * 0.45 + h + i * 0.5) % 1;
                 double sx = zone.centerX() + (h - 0.5) * zone.radius() + Math.sin(k * 5 + i) * unit * 0.08;
                 double sy = zone.centerY() - unit * (0.25 + 0.9 * k);
-                BlastArt.puff(g2, new BlastArt.Puff(sx, sy, unit * (0.1 + 0.16 * k), SMOKE,
+                ParticleArt.puff(g2, new ParticleArt.Puff(sx, sy, unit * (0.1 + 0.16 * k), SMOKE,
                         0.4 * Math.sin(Math.PI * k) * zone.fade(), 0));
             }
         }
@@ -131,23 +131,23 @@ final class GroundArt {
             int seed = seedOf(zone);
             double fade = zone.fade();
             double r = zone.radius();
-            g2.setColor(BlastArt.faded(BlastArt.TAR.body(), 0.35 * fade));
+            g2.setColor(ParticleArt.faded(ParticleArt.TAR.body(), 0.35 * fade));
             g2.fill(new Ellipse2D.Double(zone.centerX() - r * 0.66, zone.centerY() - r * 0.64, r * 1.0, r * 0.36));
-            g2.setColor(BlastArt.faded(BlastArt.TAR.highlight(), 0.35 * fade));
+            g2.setColor(ParticleArt.faded(ParticleArt.TAR.highlight(), 0.35 * fade));
             g2.fill(new Ellipse2D.Double(zone.centerX() - r * 0.5, zone.centerY() - r * 0.55, r * 0.42, r * 0.12));
             Stroke stroke = g2.getStroke();
             g2.setStroke(new BasicStroke(Math.max(1f, unit * 0.025f)));
             for (int i = 0; i < BUBBLES; i++) {
-                double h = BlastArt.hash(seed, 600 + i);
+                double h = ParticleArt.hash(seed, 600 + i);
                 double k = (zone.phase() / BUBBLE_SECONDS + h + i * 0.25) % 1;
                 double[] at = spot(zone, seed, i, BUBBLES, 0.65);
                 double size = unit * (0.09 + 0.05 * h);
                 if (k < 0.8) {
-                    BlastArt.glob(g2, at[0], at[1], size * Math.sqrt(k / 0.8), fade);
+                    ParticleArt.glob(g2, at[0], at[1], size * Math.sqrt(k / 0.8), fade);
                 } else {
                     double pop = (k - 0.8) / 0.2;
-                    g2.setColor(BlastArt.faded(BlastArt.TAR.highlight(), 0.7 * (1 - pop) * fade));
-                    g2.draw(BlastArt.disc(at[0], at[1], size * (1 + 1.2 * pop)));
+                    g2.setColor(ParticleArt.faded(ParticleArt.TAR.highlight(), 0.7 * (1 - pop) * fade));
+                    g2.draw(ParticleArt.disc(at[0], at[1], size * (1 + 1.2 * pop)));
                 }
             }
             g2.setStroke(stroke);
@@ -168,26 +168,26 @@ final class GroundArt {
         g2.setStroke(new BasicStroke(Math.max(1f, unit * 0.022f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         for (ZoneDraw zone : patch.discs()) {
             int seed = seedOf(zone);
-            g2.setColor(BlastArt.faded(RIME, 0.4 * zone.fade()));
+            g2.setColor(ParticleArt.faded(RIME, 0.4 * zone.fade()));
             for (int i = 0; i < FERNS; i++) {
-                double angle = i * Math.PI * 2 / FERNS + BlastArt.hash(seed, 700) * Math.PI;
+                double angle = i * Math.PI * 2 / FERNS + ParticleArt.hash(seed, 700) * Math.PI;
                 fern(g2, zone.centerX(), zone.centerY(), angle, zone.radius() * 0.78);
             }
         }
         for (ZoneDraw zone : patch.discs()) {
             int seed = seedOf(zone);
             for (int i = 0; i < MIST; i++) {
-                double h = BlastArt.hash(seed, 900 + i);
+                double h = ParticleArt.hash(seed, 900 + i);
                 double k = (zone.phase() * 0.12 + h + i / (double) MIST) % 1;
                 double mx = zone.centerX() + (k - 0.5) * zone.radius() * 1.3;
                 double my = zone.centerY() + (h - 0.5) * zone.radius() * 0.9;
-                BlastArt.flat(g2, mx, my, unit * (0.22 + 0.1 * h), Color.WHITE,
+                ParticleArt.flat(g2, mx, my, unit * (0.22 + 0.1 * h), Color.WHITE,
                         0.18 * Math.sin(Math.PI * k) * zone.fade());
             }
             for (int i = 0; i < GLINTS; i++) {
                 double[] at = spot(zone, seed + 3, i, GLINTS, 0.8);
                 double twinkle = Math.max(0, Math.sin(zone.phase() * 2.5 + i * 2.1 + seed));
-                BlastArt.glint(g2, at[0], at[1], unit * 0.07 * twinkle, Color.WHITE, zone.fade());
+                ParticleArt.glint(g2, at[0], at[1], unit * 0.07 * twinkle, Color.WHITE, zone.fade());
             }
         }
     }
@@ -222,14 +222,14 @@ final class GroundArt {
         double[] at = pieceAt(piece);
         double fade = zone.fade();
         if (piece.palette() == Palette.ZONE_BURNING) {
-            double h = BlastArt.hash(seed, 400 + i);
+            double h = ParticleArt.hash(seed, 400 + i);
             double flicker = 0.75 + 0.25 * Math.sin(zone.phase() * (9 + 3 * h) + i * 1.7)
                     + 0.08 * Math.sin(zone.phase() * 23 + i);
-            BlastArt.flame(g2, at[0], at[1], unit * (0.12 + 0.05 * h), unit * (0.32 + 0.22 * h) * flicker * fade, fade);
+            ParticleArt.flame(g2, at[0], at[1], unit * (0.12 + 0.05 * h), unit * (0.32 + 0.22 * h) * flicker * fade, fade);
         } else {
             boolean middle = i == 0;
-            double h = BlastArt.hash(seed, 800 + i);
-            BlastArt.shard(g2, at[0], at[1], unit * (middle ? 0.13 : 0.08), unit * (middle ? 0.65 : 0.3 + 0.2 * h),
+            double h = ParticleArt.hash(seed, 800 + i);
+            ParticleArt.shard(g2, at[0], at[1], unit * (middle ? 0.13 : 0.08), unit * (middle ? 0.65 : 0.3 + 0.2 * h),
                     (at[0] - zone.centerX()) / zone.radius() * 0.6, fade);
         }
     }

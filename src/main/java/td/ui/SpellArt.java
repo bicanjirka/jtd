@@ -159,9 +159,9 @@ final class SpellArt {
         double breath = 0.5 + 0.5 * Math.sin(rune.seconds() * 3.2 + rune.glyph().ordinal() * 2.1);
         TowerLifeArt.glow(g2, rune.x(), rune.y(), s * 2.6, color, 0.35 + 0.2 * breath);
         g2.setColor(TowerLifeArt.faded(RUNE_BACK, 0.6));
-        g2.fill(BlastArt.disc(rune.x(), rune.y(), s * 1.45));
+        g2.fill(ParticleArt.disc(rune.x(), rune.y(), s * 1.45));
         runeRing(g2, rune.x(), rune.y(), s * 1.55, s * 0.16, rune.seconds() * 0.9, color, 0.9);
-        g2.setColor(BlastArt.mix(color, Color.WHITE, 0.25 * breath));
+        g2.setColor(ParticleArt.mix(color, Color.WHITE, 0.25 * breath));
         g2.fill(glyph(rune.glyph(), rune.x(), rune.y(), s));
     }
 
@@ -187,10 +187,10 @@ final class SpellArt {
         double r = curse.radius();
         BlastArt.trail(g2, curse.trail(), r);
         TowerLifeArt.glow(g2, curse.x(), curse.y(), r * 3, color, 0.7);
-        g2.setColor(TowerLifeArt.faded(BlastArt.mix(RUNE_BACK, color, 0.25), 0.92));
-        g2.fill(BlastArt.disc(curse.x(), curse.y(), r));
+        g2.setColor(TowerLifeArt.faded(ParticleArt.mix(RUNE_BACK, color, 0.25), 0.92));
+        g2.fill(ParticleArt.disc(curse.x(), curse.y(), r));
         runeRing(g2, curse.x(), curse.y(), r, r * 0.14, curse.seconds() * 2.4, color, 1);
-        g2.setColor(BlastArt.mix(color, Color.WHITE, 0.35));
+        g2.setColor(ParticleArt.mix(color, Color.WHITE, 0.35));
         g2.fill(glyph(curse.glyph(), curse.x(), curse.y(), r * 0.66));
     }
 
@@ -201,7 +201,7 @@ final class SpellArt {
         double r = orb.radius();
         double x = orb.x();
         double y = orb.y() - orb.lift();
-        BlastArt.flat(g2, orb.x(), orb.y(), r * 0.9, SHOCK_BLACK, 0.28);
+        ParticleArt.flat(g2, orb.x(), orb.y(), r * 0.9, SHOCK_BLACK, 0.28);
         BlastArt.trail(g2, orb.trail(), r);
         switch (orb.look()) {
             case BALL_LIGHTNING -> ballLightning(g2, x, y, r, orb.seconds());
@@ -212,13 +212,13 @@ final class SpellArt {
     private static void ballLightning(Graphics2D g2, double x, double y, double r, double seconds) {
         TowerLifeArt.glow(g2, x, y, r * 3, STORM_GLOW, 0.5);
         g2.setColor(TowerLifeArt.faded(STORM_BODY, 0.9));
-        g2.fill(BlastArt.disc(x, y, r));
+        g2.fill(ParticleArt.disc(x, y, r));
         TowerLifeArt.glow(g2, x, y, r * 1.1, Color.WHITE, 0.9);
         int frame = (int) Math.floor(seconds * CRACKLE_HZ);
         Stroke stroke = g2.getStroke();
         g2.setStroke(new BasicStroke((float) Math.max(0.8, r * 0.18), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         for (int k = 0; k < 2; k++) {
-            double a = BlastArt.hash(frame, k) * Math.PI * 2;
+            double a = ParticleArt.hash(frame, k) * Math.PI * 2;
             g2.setColor(TowerLifeArt.faded(k % 2 == 0 ? Color.WHITE : STORM_BODY, 0.55));
             g2.draw(zigzag(x + Math.cos(a) * r * 0.4, y + Math.sin(a) * r * 0.4, x + Math.cos(a) * r * 1.6,
                     y + Math.sin(a) * r * 1.6, 2, r * 0.3, frame * 31 + k));
@@ -228,8 +228,8 @@ final class SpellArt {
 
     private static void arcaneOrb(Graphics2D g2, double x, double y, double r, double seconds) {
         TowerLifeArt.glow(g2, x, y, r * 2.8, ARCANE_GLOW, 0.5);
-        g2.setColor(TowerLifeArt.faded(BlastArt.mix(ARCANE_GLOW, RUNE_BACK, 0.35), 0.95));
-        g2.fill(BlastArt.disc(x, y, r));
+        g2.setColor(TowerLifeArt.faded(ParticleArt.mix(ARCANE_GLOW, RUNE_BACK, 0.35), 0.95));
+        g2.fill(ParticleArt.disc(x, y, r));
         Stroke stroke = g2.getStroke();
         g2.setStroke(new BasicStroke((float) Math.max(0.8, r * 0.2), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         double turn = Math.toDegrees(seconds * 2.5);
@@ -241,7 +241,7 @@ final class SpellArt {
         TowerLifeArt.glow(g2, x, y, r * 0.7, ARCANE_HOT, 0.9);
         for (int k = 0; k < 3; k++) {
             double a = seconds * 1.6 + k * Math.PI * 2 / 3;
-            BlastArt.glint(g2, x + Math.cos(a) * r * 1.5, y + Math.sin(a) * r * 0.85, r * 0.35, ARCANE_HOT, 0.5);
+            ParticleArt.glint(g2, x + Math.cos(a) * r * 1.5, y + Math.sin(a) * r * 0.85, r * 0.35, ARCANE_HOT, 0.5);
         }
     }
 
@@ -290,7 +290,7 @@ final class SpellArt {
         int frame = (int) Math.floor(p * SHOCK_FLICKERS * 4);
         g2.setStroke(new BasicStroke((float) Math.max(0.8, rim * 0.8), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         for (int k = 0; k < 4; k++) {
-            double a = BlastArt.hash(shock.seed() + frame, k) * Math.PI * 2;
+            double a = ParticleArt.hash(shock.seed() + frame, k) * Math.PI * 2;
             double cx = bounds.getCenterX();
             double cy = bounds.getCenterY();
             g2.setColor(TowerLifeArt.faded(k % 2 == 0 ? Color.WHITE : SHOCK_RIM, alpha));
@@ -358,7 +358,7 @@ final class SpellArt {
         double y = bolt.y();
         double ground = 1 - p;
         TowerLifeArt.glow(g2, x, y, cell * (1.4 + p * 1.6), STORM_GLOW, 0.8 * ground);
-        BlastArt.flat(g2, x, y, cell * 0.55, Color.WHITE, 0.6 * strength * ground);
+        ParticleArt.flat(g2, x, y, cell * 0.55, Color.WHITE, 0.6 * strength * ground);
         Stroke stroke = g2.getStroke();
         double ring = cell * (0.4 + 1.8 * Easing.out(p));
         g2.setStroke(new BasicStroke((float) Math.max(1, cell * 0.08)));
@@ -373,8 +373,8 @@ final class SpellArt {
             stroke(g2, main, cell * 0.2, STORM_BODY, strength);
             stroke(g2, main, cell * 0.08, Color.WHITE, strength);
             for (int k = 0; k < 3; k++) {
-                double from = y * (0.3 + 0.18 * k + 0.1 * BlastArt.hash(bolt.seed(), 40 + k));
-                double side = BlastArt.hash(bolt.seed(), 50 + k) < 0.5 ? -1 : 1;
+                double from = y * (0.3 + 0.18 * k + 0.1 * ParticleArt.hash(bolt.seed(), 40 + k));
+                double side = ParticleArt.hash(bolt.seed(), 50 + k) < 0.5 ? -1 : 1;
                 Shape fork = zigzag(x + side * cell * 0.2, from, x + side * cell * (1 + k * 0.3),
                         from + cell * (1.2 + k * 0.4), 4, cell * 0.25, bolt.seed() * 3 + k);
                 stroke(g2, fork, cell * 0.25, STORM_GLOW, 0.35 * strength);
@@ -389,12 +389,12 @@ final class SpellArt {
     private static Path2D.Double boltPath(double x, double y, double cell, int seed) {
         int joints = Math.max(6, (int) Math.ceil(y / (cell * 0.6)));
         Path2D.Double path = new Path2D.Double();
-        double startX = x + (BlastArt.hash(seed, 99) - 0.5) * cell * 1.5;
+        double startX = x + (ParticleArt.hash(seed, 99) - 0.5) * cell * 1.5;
         path.moveTo(startX, 0);
         for (int i = 1; i < joints; i++) {
             double t = (double) i / joints;
             double swing = cell * 0.45 * (1 - t * 0.7);
-            path.lineTo(startX + (x - startX) * t + (BlastArt.hash(seed, i) - 0.5) * 2 * swing, y * t);
+            path.lineTo(startX + (x - startX) * t + (ParticleArt.hash(seed, i) - 0.5) * 2 * swing, y * t);
         }
         path.lineTo(x, y);
         return path;
@@ -470,7 +470,7 @@ final class SpellArt {
         if (arcs < 1) {
             double reach = blast.core() * (0.4 + 0.6 * Easing.outStrong(arcs));
             for (int k = 0; k < STORM_ARCS; k++) {
-                double a = (k + BlastArt.hash(frame, k)) * 2 * Math.PI / STORM_ARCS;
+                double a = (k + ParticleArt.hash(frame, k)) * 2 * Math.PI / STORM_ARCS;
                 Shape arc = zigzag(x, y, x + Math.cos(a) * reach, y + Math.sin(a) * reach, 2, reach * 0.2, frame + k);
                 stroke(g2, arc, cell * 0.08, STORM_GLOW, 0.4 * (1 - arcs));
                 stroke(g2, arc, cell * 0.03, Color.WHITE, 1 - arcs);
@@ -495,7 +495,7 @@ final class SpellArt {
             stroke(g2, ring, cell * 0.1, ARCANE_GLOW, 0.35 * strength);
             stroke(g2, ring, cell * 0.03, ARCANE_HOT, 0.85 * strength);
         });
-        double turn = BlastArt.hash(blast.seed(), 0) * 2 * Math.PI;
+        double turn = ParticleArt.hash(blast.seed(), 0) * 2 * Math.PI;
         double r = blast.core() * 0.85;
         for (int i = 0; i < PENTAGRAM_LINES; i++) {
             double start = i * PENTAGRAM_LINE_SHARE;
@@ -524,7 +524,7 @@ final class SpellArt {
         Path2D.Double ring = new Path2D.Double();
         for (int i = 0; i < points; i++) {
             double a = i * Math.PI * 2 / points;
-            double rr = r + (BlastArt.hash(seed, i) - 0.5) * 2 * jitter;
+            double rr = r + (ParticleArt.hash(seed, i) - 0.5) * 2 * jitter;
             if (i == 0) {
                 ring.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
             } else {
@@ -548,7 +548,7 @@ final class SpellArt {
             double ny = dx / length;
             for (int i = 1; i < joints; i++) {
                 double t = (double) i / joints;
-                double off = (BlastArt.hash(seed, i) - 0.5) * 2 * swing;
+                double off = (ParticleArt.hash(seed, i) - 0.5) * 2 * swing;
                 path.lineTo(fromX + dx * t + nx * off, fromY + dy * t + ny * off);
             }
         }
