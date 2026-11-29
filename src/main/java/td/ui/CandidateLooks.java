@@ -32,7 +32,6 @@ final class CandidateLooks {
     private static final float RANK_BADGE_SIZE = 4.5f;
     private static final RowLook ENEMY = enemyLook();
 
-    private final Java2DFrameRenderer glyphRenderer = new Java2DFrameRenderer();
     private final GameWorld previewWorld = new GameWorld(GameHost.noOp());
     private final IntSupplier cellPixels;
 
@@ -70,10 +69,10 @@ final class CandidateLooks {
     /** A rank shows its badge, in the badge's colour; a grunt has none. */
     RowLook rank(Rank rank) {
         RankBadge badge = EnemyFrameBuilder.badgeFor(rank);
-        Color color = Java2DFrameRenderer.rankBadgePalette(badge).map(Java2DFrameRenderer::colorFor)
+        Color color = RankBadgeArt.palette(badge).map(Java2DFrameRenderer::colorFor)
                 .orElse(Hud.FOREGROUND);
         return new RowLook(new PaintedIcon(GLYPH_ICON, GLYPH_ICON,
-                g2 -> this.glyphRenderer.paintRankBadgeGlyph(g2, badge, RANK_BADGE_SIZE)), color, color);
+                g2 -> RankBadgeArt.paint(g2, badge, RANK_BADGE_SIZE)), color, color);
     }
 
     /** Every enemy is written in the usual colour; the glyph only sets enemies apart from the other words. */

@@ -57,7 +57,7 @@ public class PanelEnemy extends JPanel {
     private final List<EnemyMob> enemies = new CopyOnWriteArrayList<>();
     private final List<EnemyDefinition> definitions = new ArrayList<>();
     private final List<Rank> ranks = new ArrayList<>();
-    private final Java2DFrameRenderer frameRenderer = new Java2DFrameRenderer();
+    private final EnemyPainter enemyPainter = new EnemyPainter(new EnemyMarkPainter());
     private final GameWorld contextLocal;
     private List<Integer> enemiesCount = new ArrayList<>();
     private int slotWidth = 0;
@@ -167,7 +167,7 @@ public class PanelEnemy extends JPanel {
         for (EnemyMob e : this.enemies) {
             e.accept(frameBuilder);
         }
-        this.frameRenderer.paintEnemies(g2, frameBuilder.build(), frameBuilder.buildBadgeRows());
+        this.enemyPainter.paintEnemies(g2, frameBuilder.build(), frameBuilder.buildBadgeRows());
 
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g2.setColor(Hud.FOREGROUND);

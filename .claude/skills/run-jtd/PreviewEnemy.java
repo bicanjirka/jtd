@@ -6,7 +6,6 @@ import td.enemy.EnemyMob;
 import td.enemy.Rank;
 import td.enemy.SpawnParameters;
 import td.ui.EnemyFrameBuilder;
-import td.ui.Java2DFrameRenderer;
 import td.world.GameHost;
 import td.world.GameWorld;
 import td.path.Path;
@@ -29,7 +28,7 @@ import java.util.List;
  * It reuses exactly the recipe {@link td.ui.PanelEnemy} already uses to preview a wave's enemies
  * inside the real game: a throwaway {@link GameWorld} with a {@link GameHost#noOp()} host and a
  * one-point {@link Path}, one {@link DefinedEnemyMob} built directly (no level/catalog
- * plumbing beyond {@link EnemyCatalog#builtIn()}), and {@link Java2DFrameRenderer#paintEnemies}
+ * plumbing beyond {@link EnemyCatalog#builtIn()}), and {@link td.ui.EnemyArtGame#paintEnemies}
  * - the same call the board itself paints enemies through, so this can never drift from the real
  * in-game look. It only covers body + rank badge, matching what {@code PanelEnemy} shows - not
  * status-effect markers or overlay rings, which need a live simulation tick to have anything to
@@ -77,7 +76,7 @@ public class PreviewEnemy {
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setColor(Color.BLACK);
         g2.fillRect(0, 0, size, size);
-        new Java2DFrameRenderer().paintEnemies(g2, frameBuilder.build(), frameBuilder.buildBadgeRows());
+        td.ui.EnemyArtGame.paintEnemies(g2, frameBuilder.build(), frameBuilder.buildBadgeRows());
         g2.dispose();
 
         File outFile = new File(outputPath);

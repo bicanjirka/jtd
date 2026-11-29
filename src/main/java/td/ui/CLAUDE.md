@@ -44,8 +44,8 @@ keeps the seam honest.
   builds no answer outside it. Draw records carry progress, never stored animation
   state. A tower keeps a moment it made for `MomentMemory.TICKS`; how long it is drawn is a `MomentLength` step
   here, never a constant in the domain (ADR 0027).
-- `Panel*` previews reuse `Java2DFrameRenderer`'s paint methods (`PanelEnemy` →
-  `paintEnemies`) rather than drawing their own copy.
+- `Panel*` previews reuse the board's painters (`PanelEnemy` → `EnemyPainter.paintEnemies`) rather than drawing
+  their own copy.
 - Exhaustive switches with no `default` (`lookFor`, `bodyPaletteFor`, `colorFor`, the sealed draw
   switches): fix a compile error by adding the case, never a `default`. Switching on these
   sealed draw records or `Projectile` is fine; switching on `EnemyMob`/`Tower`/`Cell` is not.

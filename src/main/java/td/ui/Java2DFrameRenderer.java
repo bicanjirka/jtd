@@ -1,8 +1,6 @@
 package td.ui;
 
 import td.board.BoardLight;
-import td.term.Term;
-import td.ui.render.AffixPipsDraw;
 import td.ui.render.BeamDraw;
 import td.ui.render.BlastDraw;
 import td.ui.render.BlastGroundDraw;
@@ -13,31 +11,18 @@ import td.ui.render.CasingDraw;
 import td.ui.render.CellDraw;
 import td.ui.render.CritSparkDraw;
 import td.ui.render.CurseDraw;
-import td.ui.render.EffectPulseDraw;
 import td.ui.render.EmbersDraw;
-import td.ui.render.EnemyBarsDraw;
-import td.ui.render.EnemyBodyDraw;
-import td.ui.render.EnemyBurstDraw;
-import td.ui.render.EnemyDotsDraw;
 import td.ui.render.EnemyDraw;
-import td.ui.render.EnemyEggDraw;
-import td.ui.render.EnemyEmissionDraw;
-import td.ui.render.EnemyFadeDraw;
-import td.ui.render.EnemyIceDraw;
 import td.ui.render.EnemyLook;
 import td.ui.render.EnemyOverlayDraw;
-import td.ui.render.EnemyRingDraw;
-import td.ui.render.EnemyTintDraw;
 import td.ui.render.ExecutionDraw;
 import td.ui.render.FlameDraw;
 import td.ui.render.FlockDraw;
 import td.ui.render.FootDustDraw;
-import td.ui.render.HexRuneDraw;
 import td.ui.render.IceWakeDraw;
 import td.ui.render.LaserDraw;
 import td.ui.render.LightEdgeDraw;
 import td.ui.render.LitEnemyDraw;
-import td.ui.render.MissMarkDraw;
 import td.ui.render.MissileDraw;
 import td.ui.render.MuzzleBlastDraw;
 import td.ui.render.NestDraw;
@@ -45,8 +30,6 @@ import td.ui.render.Palette;
 import td.ui.render.PathMarkerDraw;
 import td.ui.render.ProjectileDraw;
 import td.ui.render.PumpSteamDraw;
-import td.ui.render.RankBadge;
-import td.ui.render.RankBadgeDraw;
 import td.ui.render.RefundMarkDraw;
 import td.ui.render.RenderFrame;
 import td.ui.render.RingDraw;
@@ -54,7 +37,6 @@ import td.ui.render.ShadowDraw;
 import td.ui.render.SheetLine;
 import td.ui.render.ShellCarryDraw;
 import td.ui.render.ShockDraw;
-import td.ui.render.SilenceMarkDraw;
 import td.ui.render.SmokeDraw;
 import td.ui.render.SpellBlastDraw;
 import td.ui.render.SpellOrbDraw;
@@ -62,7 +44,6 @@ import td.ui.render.SplashDraw;
 import td.ui.render.SteamDraw;
 import td.ui.render.StreamDraw;
 import td.ui.render.ThunderboltDraw;
-import td.ui.render.TollMarkDraw;
 import td.ui.render.TowerEffectDraw;
 import td.ui.render.TowerGroundDraw;
 import td.ui.render.TowerLook;
@@ -81,7 +62,6 @@ import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Composite;
-import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.Shape;
@@ -96,7 +76,6 @@ import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -104,8 +83,8 @@ import java.util.Optional;
  * painter of board content, with colours and shapes keyed off {@link Palette}, {@link EnemyLooks} and {@link TowerLooks}.
  * <p>
  * {@code Panel*} components use AWT for layout and previews but never paint board content;
- * {@link #paintEnemies}, {@link #renderTowerIcon} and the {@code paint*Glyph} methods exist for
- * them.
+ * {@link #renderTowerIcon} and the {@code paint*Glyph} methods exist for them, and {@link EnemyPainter} paints
+ * their enemies.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class Java2DFrameRenderer {
@@ -128,22 +107,6 @@ public final class Java2DFrameRenderer {
     private static final float UPGRADE_ARROW_OUTLINE = 0.045f;
     private static final Color UPGRADE_ARROW_EDGE = new Color(13, 14, 16);
 
-    /** How far apart a badge's two chevrons sit, as a share of its size. */
-    private static final float RANK_BADGE_CHEVRON_SPACING = 1f;
-    private static final float RANK_BADGE_CHEVRON_RISE = 0.4f;
-    private static final float RANK_BADGE_CHEVRON_STROKE = 0.32f;
-    private static final float ENEMY_DOT_RADIUS = 1.3f;
-    private static final float ENEMY_DOT_SPACING = 4.1f;
-    /** Set on screen at the default window; below that zoom a bar shrinks with the board. */
-    private static final float ENEMY_BAR_HEIGHT = 1.64f;
-    private static final float ENEMY_BAR_GAP = 0.82f;
-    private static final float ENEMY_BAR_TRACK_MARGIN = 0.82f;
-    private static final Color ENEMY_BAR_TRACK = new Color(0, 0, 0, 191);
-    /** Opaque, so a pictogram's knock-outs read as holes rather than tinted ink. */
-    private static final Color AFFIX_PIP_DISC = new Color(13, 14, 16);
-    private static final float AFFIX_PIP_SYMBOL_SHARE = 0.8f;
-    private static final int EFFECT_PULSE_ALPHA = 130;
-    private static final float EFFECT_PULSE_STROKE_WIDTH = 0.9f;
     private static final float PROJECTILE_SIZE = 5f;
     private static final float[] DEAD_ZONE_DASH = {5f, 4f};
     /** The minimum-range ring's line, a share of a cell: thinner than the range ring, so it reads as a hint. */
@@ -157,20 +120,10 @@ public final class Java2DFrameRenderer {
     private static final float SHELL_SHADOW_FLATTENING = 0.55f;
     private static final float WARD_STROKE_CELLS = 0.03f;
     private static final float[] WARD_DASH_CELLS = {0.16f, 0.05f, 0.03f, 0.05f};
-    private static final int TOLL_SEGMENT_DEGREES = 60;
-    private static final int TOLL_SEGMENT_STEP = 72;
-    private static final float TOLL_STROKE = 1.3f;
-    private static final float TOLL_FULL_STROKE = 1.9f;
-    private static final float TOLL_UNLIT_SHARE = 0.22f;
-    private static final Color SILENCE_INK = new Color(0x0d0e10);
     /** An Ice Wake's frost ring: faint, thin and broken into short dashes, in cells. */
     private static final int ICE_WAKE_ALPHA = 120;
     private static final float ICE_WAKE_STROKE_CELLS = 0.035f;
     private static final float[] ICE_WAKE_DASH_CELLS = {0.08f, 0.07f};
-    private static final Font MISS_MARK_FONT = Hud.LABEL_FONT.deriveFont(10f);
-    private static final String MISS_TEXT = "miss";
-    private static final float MISS_MARK_RISE = 10f;
-    private static final float MISS_MARK_GAP = 3f;
     /** How wide a tongue's root at the muzzle is, as a share of its reach. */
     private static final float STREAM_ROOT_SHARE = 0.01f;
     /** How much shorter a tongue is at its sides than along its middle. */
@@ -184,6 +137,7 @@ public final class Java2DFrameRenderer {
     private static final int STREAM_TONGUE_SEEDS = 7;
 
     private final GroundPainter groundPainter = new GroundPainter();
+    private final EnemyPainter enemies = new EnemyPainter(new EnemyMarkPainter());
     private final GroundMarkPainter groundMarks = new GroundMarkPainter();
     private final ZonePainter zones = new ZonePainter(new KeptPatches());
     private SceneLight light = SceneLight.none();
@@ -201,7 +155,7 @@ public final class Java2DFrameRenderer {
     }
 
     /** A skull built from {@link Area} operations: cranium and jaw, minus eyes and nose. */
-    private static Shape skullShape(float scale) {
+    static Shape skullShape(float scale) {
         Area skull = new Area(circleShape(scale));
         Shape jaw = new Rectangle2D.Float(-scale * 0.55f, scale * 0.1f, scale * 1.1f, scale * 0.55f);
         skull.add(new Area(jaw));
@@ -495,9 +449,9 @@ public final class Java2DFrameRenderer {
             case BlastGroundDraw ground -> BlastArt.ground(g2, ground.blast());
             case ZoneDetailDraw detail -> this.zones.paintDetail(g2, detail.palette(), detail.zone(), this.light);
             case ZoneGroundPieceDraw piece -> GroundArt.piece(g2, piece, scale);
-            case EnemyDraw enemy -> this.paintEnemy(g2, enemy);
-            case EnemyOverlayDraw overlay -> this.paintEnemyOverlay(g2, overlay);
-            case CritSparkDraw spark -> this.paintCritSpark(g2, spark);
+            case EnemyDraw enemy -> this.enemies.paintEnemy(g2, enemy, this.light);
+            case EnemyOverlayDraw overlay -> this.enemies.paintOverlay(g2, overlay);
+            case CritSparkDraw spark -> this.enemies.paintCritSpark(g2, spark);
             case TowerSpriteDraw sprite -> TowerSprites.paint(g2, sprite, scale, this.light);
             case UpgradeArrowDraw arrow -> this.paintUpgradeArrow(g2, arrow.sprite(), scale);
             case TowerEffectDraw effect -> this.paintTowerEffect(g2, effect);
@@ -515,96 +469,10 @@ public final class Java2DFrameRenderer {
         return SceneLight.of(board);
     }
 
-    /** Draws enemy bodies and their rank badges and affix pips alone, for the wave preview. */
-    public void paintEnemies(Graphics2D g2, List<EnemyDraw> enemies, List<EnemyOverlayDraw> badges) {
-        for (EnemyDraw enemy : enemies) {
-            this.paintEnemy(g2, enemy);
-        }
-        for (EnemyOverlayDraw badge : badges) {
-            this.paintEnemyOverlay(g2, badge);
-        }
-    }
-
-    private void paintEnemy(Graphics2D g2, EnemyDraw enemy) {
-        switch (enemy) {
-            case EnemyBodyDraw body -> this.paintEnemyBody(g2, body);
-            case EnemyFadeDraw fade -> this.paintEnemyFade(g2, fade);
-            case EnemyEmissionDraw emission -> EnemyEffects.paintEmission(g2, emission);
-        }
-    }
-
-    private void paintEnemyBody(Graphics2D g2, EnemyBodyDraw body) {
-        EnemySprites.paint(g2, body, this.light);
-    }
-
-    /** Drawn upright above the body, never rotated with it. */
-    private void paintRankBadge(Graphics2D g2, RankBadgeDraw badge) {
-        AffineTransform save = g2.getTransform();
-        Composite composite = g2.getComposite();
-        g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, badge.alpha()));
-        g2.translate(badge.x(), badge.y());
-        this.paintRankBadgeGlyph(g2, badge.badge(), badge.size());
-        g2.setComposite(composite);
-        g2.setTransform(save);
-    }
-
-    /** Each pip a dark disc with its affix's pictogram in one colour, so the shape alone tells them apart. */
-    private void paintAffixPips(Graphics2D g2, AffixPipsDraw pips) {
-        Color ink = ColorAlpha.scaleAlpha(colorFor(Palette.AFFIXED), pips.alpha());
-        Color disc = ColorAlpha.scaleAlpha(AFFIX_PIP_DISC, pips.alpha());
-        float radius = pips.size();
-        for (int i = 0; i < pips.affixes().size(); i++) {
-            float cx = pips.x() + i * pips.step();
-            g2.setColor(disc);
-            g2.fill(new Ellipse2D.Float(cx - radius, pips.y() - radius, radius * 2, radius * 2));
-            Term affix = pips.affixes().get(i);
-            Graphics2D symbol = (Graphics2D) g2.create();
-            try {
-                float side = radius * AFFIX_PIP_SYMBOL_SHARE * 2;
-                symbol.translate(cx - side / 2, pips.y() - side / 2);
-                symbol.scale(side / Pictogram.UNIT, side / Pictogram.UNIT);
-                PictogramCatalogue.of(affix.key()).ifPresent(art -> TermIconPainter.paintLayers(symbol, art, ink, disc));
-            } finally {
-                symbol.dispose();
-            }
-        }
-    }
-
-    /** A rank badge centred on the origin, as above an enemy on the board. */
-    void paintRankBadgeGlyph(Graphics2D g2, RankBadge badge, float badgeSize) {
-        rankBadgePalette(badge).ifPresent(palette -> g2.setColor(colorFor(palette)));
-        AffineTransform save = g2.getTransform();
-        switch (badge) {
-            case ONE_CHEVRON -> paintRankChevron(g2, badgeSize);
-            case TWO_CHEVRON -> {
-                float spacing = badgeSize * RANK_BADGE_CHEVRON_SPACING;
-                g2.translate(0, -spacing / 2);
-                paintRankChevron(g2, badgeSize);
-                g2.translate(0, spacing);
-                paintRankChevron(g2, badgeSize);
-            }
-            case STAR -> g2.fill(starShape(5, badgeSize, badgeSize * 0.45f));
-            case SKULL -> g2.fill(skullShape(badgeSize));
-            case NONE -> {
-            }
-        }
-        g2.setTransform(save);
-    }
-
     /** A path's chevron centred on the origin, pointing the way its markers run. */
     void paintPathGlyph(Graphics2D g2, Color color, float size) {
         g2.setColor(color);
         g2.fill(chevronShape(size));
-    }
-
-    /** The colour a rank badge is drawn in; a grunt has no badge. */
-    static Optional<Palette> rankBadgePalette(RankBadge badge) {
-        return switch (badge) {
-            case ONE_CHEVRON, TWO_CHEVRON -> Optional.of(Palette.RANK_BADGE_CHEVRON);
-            case STAR -> Optional.of(Palette.RANK_BADGE_ELITE);
-            case SKULL -> Optional.of(Palette.RANK_BADGE_BOSS);
-            case NONE -> Optional.empty();
-        };
     }
 
     /** An enemy's body centred on the origin, upright and at full health. */
@@ -741,136 +609,6 @@ public final class Java2DFrameRenderer {
         return p;
     }
 
-    /** An open stroke: a filled arrowhead is the loudest mark on a board, and two of them merge into one. */
-    private static void paintRankChevron(Graphics2D g2, float size) {
-        GeneralPath chevron = new GeneralPath();
-        chevron.moveTo(-size, size * RANK_BADGE_CHEVRON_RISE);
-        chevron.lineTo(0, -size * RANK_BADGE_CHEVRON_RISE);
-        chevron.lineTo(size, size * RANK_BADGE_CHEVRON_RISE);
-        Stroke stroke = g2.getStroke();
-        g2.setStroke(new BasicStroke(size * RANK_BADGE_CHEVRON_STROKE));
-        g2.draw(chevron);
-        g2.setStroke(stroke);
-    }
-
-    private void paintEnemyFade(Graphics2D g2, EnemyFadeDraw fade) {
-        EnemyLooks.Row row = EnemyLooks.of(fade.look());
-        AffineTransform save = g2.getTransform();
-        g2.translate(fade.x(), fade.y());
-        g2.rotate(fade.facingRadians());
-        g2.setColor(ColorAlpha.withAlpha(row.color(), Math.round((1f - fade.fadeProgress()) * 255f)));
-        for (Shape outline : row.fade().at(fade.scale(), fade.scale() + fade.growth())) {
-            g2.draw(outline);
-        }
-        g2.setTransform(save);
-    }
-
-    /** A fading four-point sparkle where a critical hit landed, distinct from the five-point star, turned its own way. */
-    private void paintCritSpark(Graphics2D g2, CritSparkDraw spark) {
-        AffineTransform save = g2.getTransform();
-        g2.translate(spark.x(), spark.y());
-        g2.setColor(ColorAlpha.withAlpha(colorFor(spark.palette()), Math.round((1f - spark.fadeProgress()) * 255f)));
-        float sparkScale = spark.scale() * (1f + spark.fadeProgress());
-        g2.rotate(spark.rotation());
-        g2.fill(starShape(4, sparkScale, sparkScale * 0.25f));
-        g2.setTransform(save);
-    }
-
-    private void paintEnemyOverlay(Graphics2D g2, EnemyOverlayDraw overlay) {
-        switch (overlay) {
-            case EnemyRingDraw ring -> this.paintEnemyRing(g2, ring);
-            case EffectPulseDraw pulse -> this.paintEffectPulse(g2, pulse);
-            case EnemyIceDraw ice -> EnemyEffects.paintIce(g2, ice);
-            case HexRuneDraw rune -> SpellArt.rune(g2, rune);
-            case MissMarkDraw miss -> this.paintMissMark(g2, miss);
-            case EnemyBarsDraw bars -> this.paintEnemyBars(g2, bars);
-            case EnemyDotsDraw dots -> this.paintEnemyDots(g2, dots);
-            case RankBadgeDraw badge -> this.paintRankBadge(g2, badge);
-            case AffixPipsDraw pips -> this.paintAffixPips(g2, pips);
-            case EnemyEggDraw egg -> EnemyEffects.paintEgg(g2, egg);
-            case EnemyBurstDraw burst -> EnemyEffects.paintBurst(g2, burst);
-            case EnemyEmissionDraw emission -> EnemyEffects.paintEmission(g2, emission);
-            case EnemyTintDraw tint -> EnemyEffects.paintTint(g2, tint);
-            case TollMarkDraw toll -> paintTollMark(g2, toll);
-            case SilenceMarkDraw silence -> paintSilenceMark(g2, silence);
-        }
-    }
-
-    /** One segment of the ring per stack, lit as each lands, from the top round clockwise. */
-    private static void paintTollMark(Graphics2D g2, TollMarkDraw toll) {
-        Stroke defaultStroke = g2.getStroke();
-        Color lit = colorFor(Palette.STATUS_MARKER_TOLL);
-        g2.setStroke(new BasicStroke(toll.full() ? TOLL_FULL_STROKE : TOLL_STROKE, BasicStroke.CAP_BUTT,
-                BasicStroke.JOIN_ROUND));
-        float r = toll.radius();
-        int segments = 360 / TOLL_SEGMENT_STEP;
-        for (int i = 0; i < segments; i++) {
-            float alpha = i < toll.filled() ? toll.alpha() : toll.alpha() * TOLL_UNLIT_SHARE;
-            g2.setColor(ColorAlpha.scaleAlpha(lit, alpha));
-            int start = 90 - i * TOLL_SEGMENT_STEP - (TOLL_SEGMENT_STEP - TOLL_SEGMENT_DEGREES) / 2;
-            g2.draw(new Arc2D.Float(toll.x() - r, toll.y() - r, r * 2, r * 2, start, -TOLL_SEGMENT_DEGREES, Arc2D.OPEN));
-        }
-        g2.setStroke(defaultStroke);
-    }
-
-    /** A speech mark in Silence's colour, outlined dark and struck through. */
-    private static void paintSilenceMark(Graphics2D g2, SilenceMarkDraw silence) {
-        float s = silence.size();
-        float x = silence.x();
-        float y = silence.y();
-        Area bubble = new Area(new RoundRectangle2D.Float(x - s * 0.5f, y - s * 0.41f, s, s * 0.68f, s * 0.36f,
-                s * 0.36f));
-        Path2D.Float tail = new Path2D.Float();
-        tail.moveTo(x - s * 0.23f, y + s * 0.23f);
-        tail.lineTo(x - s * 0.05f, y + s * 0.23f);
-        tail.lineTo(x - s * 0.27f, y + s * 0.5f);
-        tail.closePath();
-        bubble.add(new Area(tail));
-        Stroke defaultStroke = g2.getStroke();
-        g2.setColor(ColorAlpha.scaleAlpha(SILENCE_INK, silence.alpha()));
-        g2.setStroke(new BasicStroke(s * 0.18f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.draw(bubble);
-        g2.setColor(ColorAlpha.scaleAlpha(colorFor(Palette.STATUS_MARKER_SILENCED), silence.alpha()));
-        g2.fill(bubble);
-        g2.setColor(ColorAlpha.scaleAlpha(SILENCE_INK, silence.alpha()));
-        g2.setStroke(new BasicStroke(s * 0.16f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.draw(new Line2D.Float(x - s * 0.34f, y + s * 0.16f, x + s * 0.34f, y - s * 0.34f));
-        g2.setStroke(defaultStroke);
-    }
-
-    /** One dark track behind every bar, so the stack reads as one element on any floor; each fill shrinks to the left. */
-    private void paintEnemyBars(Graphics2D g2, EnemyBarsDraw bars) {
-        float left = bars.x() - bars.width() / 2f;
-        int rows = bars.bars().size();
-        g2.setColor(ColorAlpha.scaleAlpha(ENEMY_BAR_TRACK, bars.alpha()));
-        g2.fill(new Rectangle2D.Float(left - ENEMY_BAR_TRACK_MARGIN, bars.y() - ENEMY_BAR_TRACK_MARGIN,
-                bars.width() + ENEMY_BAR_TRACK_MARGIN * 2,
-                rows * ENEMY_BAR_HEIGHT + (rows - 1) * ENEMY_BAR_GAP + ENEMY_BAR_TRACK_MARGIN * 2));
-        for (int i = 0; i < rows; i++) {
-            EnemyBarsDraw.Bar bar = bars.bars().get(i);
-            g2.setColor(ColorAlpha.scaleAlpha(EnemyLooks.barColor(bar.look()), bars.alpha()));
-            g2.fill(new Rectangle2D.Float(left, bars.y() + i * (ENEMY_BAR_HEIGHT + ENEMY_BAR_GAP),
-                    bars.width() * bar.fill(), ENEMY_BAR_HEIGHT));
-        }
-    }
-
-    private void paintEnemyDots(Graphics2D g2, EnemyDotsDraw dots) {
-        float left = dots.x() - ENEMY_DOT_SPACING * (dots.dots().size() - 1) / 2f;
-        for (int i = 0; i < dots.dots().size(); i++) {
-            g2.setColor(ColorAlpha.scaleAlpha(EnemyLooks.dotColor(dots.dots().get(i)), dots.alpha()));
-            g2.fill(new Ellipse2D.Float(left + ENEMY_DOT_SPACING * i - ENEMY_DOT_RADIUS, dots.y() - ENEMY_DOT_RADIUS,
-                    ENEMY_DOT_RADIUS * 2, ENEMY_DOT_RADIUS * 2));
-        }
-    }
-
-    /** A grey "miss" beside the enemy that dodged, rising a little as it fades. */
-    private void paintMissMark(Graphics2D g2, MissMarkDraw miss) {
-        g2.setFont(MISS_MARK_FONT);
-        g2.setColor(ColorAlpha.withAlpha(colorFor(Palette.MISS_MARK), Math.round((1f - miss.fadeProgress()) * 255f)));
-        float baseline = miss.y() + g2.getFontMetrics().getAscent() / 2f - MISS_MARK_RISE * miss.fadeProgress();
-        g2.drawString(MISS_TEXT, miss.x() + MISS_MARK_GAP, baseline);
-    }
-
     /** A small filled diamond beside a tower for a status it carries. */
     private void paintTowerStatus(Graphics2D g2, TowerStatusDraw status) {
         AffineTransform save = g2.getTransform();
@@ -878,28 +616,6 @@ public final class Java2DFrameRenderer {
         g2.setColor(colorFor(status.palette()));
         g2.fill(diamondShape(status.scale()));
         g2.setTransform(save);
-    }
-
-    /** A thin ring around an enemy: its selection or an aura's reach. */
-    private void paintEnemyRing(Graphics2D g2, EnemyRingDraw ring) {
-        if (ring.radius() <= 0) {
-            return;
-        }
-        SoftLine.paint(g2, new Ellipse2D.Float(ring.centerX() - ring.radius(), ring.centerY() - ring.radius(),
-                ring.radius() * 2, ring.radius() * 2), ColorAlpha.withAlpha(colorFor(ring.palette()), Math.round(ring.alpha() * 255)));
-    }
-
-    /** A ring growing from nothing as it fades, for a cast or a spawn; quiet, since many can fire at once. */
-    private void paintEffectPulse(Graphics2D g2, EffectPulseDraw pulse) {
-        float radius = pulse.radius() * pulse.progress();
-        if (radius <= 0) {
-            return;
-        }
-        Stroke defaultStroke = g2.getStroke();
-        g2.setColor(ColorAlpha.withAlpha(colorFor(pulse.palette()), Math.round((1f - pulse.progress()) * EFFECT_PULSE_ALPHA)));
-        g2.setStroke(new BasicStroke(EFFECT_PULSE_STROKE_WIDTH));
-        g2.draw(new Ellipse2D.Float(pulse.centerX() - radius, pulse.centerY() - radius, radius * 2, radius * 2));
-        g2.setStroke(defaultStroke);
     }
 
     /**

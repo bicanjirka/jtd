@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Set;
 import td.economy.EconomyDelta;
 import td.tower.TowerFactory;
-import td.ui.Java2DFrameRenderer;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyDraw;
 import td.ui.render.EnemyLook;
@@ -39,7 +38,7 @@ final class TowerArtSheets5 {
             draws.add(new EnemyBodyDraw(looks[i], x, y, i % 2 == 0 ? 0 : Math.toRadians(140), 9f, i == looks.length - 1 ? 0.6f : 0f));
         }
         g.scale(zoom, zoom);
-        new Java2DFrameRenderer().paintEnemies(g, draws, List.of());
+        td.ui.EnemyArtGame.paintEnemies(g, draws, List.of());
         for (int i = 0; i < looks.length; i++) {
             TowerArtSheets.text(g, looks[i].name().toLowerCase().replace('_', ' '), (i % columns) * cellW + 1, (i / columns) * cellH + 36,
                     TowerArtSheets.GLOSS, 4, false);

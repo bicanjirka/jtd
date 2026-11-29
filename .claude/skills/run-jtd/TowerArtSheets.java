@@ -83,11 +83,10 @@ public final class TowerArtSheets {
         }
         BufferedImage ground = image(576, 416, FLOOR);
         Graphics2D eg = pen(ground);
-        td.ui.Java2DFrameRenderer renderer = new td.ui.Java2DFrameRenderer();
         long spent = 0;
         for (int round = 0; round < 60; round++) {
             long t0 = System.nanoTime();
-            renderer.paintEnemies(eg, bodies, java.util.List.of());
+            td.ui.EnemyArtGame.paintEnemies(eg, bodies, java.util.List.of());
             if (round >= 20) {
                 spent += System.nanoTime() - t0;
             }

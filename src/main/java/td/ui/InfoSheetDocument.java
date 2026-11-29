@@ -216,9 +216,9 @@ final class InfoSheetDocument {
         SimpleAttributeSet name = new SimpleAttributeSet();
         StyleConstants.setBold(name, true);
         this.insert(" " + header.name() + "\t", name);
-        Optional<Color> badgeColor = Java2DFrameRenderer.rankBadgePalette(header.badge()).map(Java2DFrameRenderer::colorFor);
+        Optional<Color> badgeColor = RankBadgeArt.palette(header.badge()).map(Java2DFrameRenderer::colorFor);
         badgeColor.ifPresent(_ -> this.icon(new PaintedIcon(GLYPH_BOX, GLYPH_BOX,
-                g2 -> this.renderer.paintRankBadgeGlyph(g2, header.badge(), BADGE_SIZE))));
+                g2 -> RankBadgeArt.paint(g2, header.badge(), BADGE_SIZE))));
         SimpleAttributeSet rank = colored(badgeColor.orElse(PROSE_COLOR));
         StyleConstants.setFontSize(rank, RANK_FONT_SIZE);
         this.insert(" " + header.rank(), rank);
