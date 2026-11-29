@@ -11,9 +11,9 @@ import td.level.LevelOutcome;
 import td.save.GameSave;
 import td.ui.BoardRenderer;
 import td.ui.GameBoard;
-import td.ui.GameKey;
 import td.ui.GameScreen;
 import td.ui.Java2DFrameRenderer;
+import td.ui.KeyEventRouter;
 import td.ui.LevelQuestions;
 import td.ui.PanelTowerInfo;
 import td.ui.render.AsciiBoardRenderer;
@@ -26,19 +26,13 @@ import td.world.GameHost;
 import td.world.GameWorld;
 
 import javax.swing.JFrame;
-import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 
 import java.awt.Graphics2D;
-import java.awt.KeyboardFocusManager;
 import java.awt.Point;
-import java.awt.event.InputEvent;
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
 import java.io.Serial;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -62,8 +56,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     @Serial
     private static final long serialVersionUID = 1L;
     private static final String NAME = "Tower Defense";
-    private static final KeyStroke DEV_PANEL_KEY = KeyStroke.getKeyStroke(KeyEvent.VK_D,
-            InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK);
 
     private final GameEngine engine;
     private final GameWorld gameWorld;
@@ -113,7 +105,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.gameBoard.onPaint(this::paintBoard);
         this.screen = new GameScreen(this, this.gameBoard, new BuiltInLevelCatalog().levels(), this::startSelectedLevel,
                 this::onBoardClicked, this::onBoardMouseMoved);
-        this.addFrameKeyListener();
         this.pointer = new BoardPointer(this.engine, this.screen.dev(), this.screen.console()::selectTower,
                 this.screen.shop()::stopPlacing, this.screen.shop()::showPlacingSheet);
         this.devSession = new DevSession(this.engine, this.devControls, this.screen.dev(), this::unSelectTower,
@@ -152,9 +143,12 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.dev().onCellGrid(this.boardRenderer::setCellGridShown);
         this.screen.dev().onInfoText(this::setInfoText);
         this.screen.dev().onReleaseFocus(this::requestFocusInWindow);
-        // A dispatcher, not a key binding: the frame itself usually holds the focus, and a
-        // Window runs no bindings. It also sees keys while a dev panel field has the focus.
-        KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(this::dispatchShortcut);
+        new KeyEventRouter(
+                (key, modifiers, offer) -> this.keys.run(KeyInterpreter.typed(key, modifiers, this.keyContext()), offer),
+                (key, modifiers, offer) -> this.keys.run(KeyInterpreter.pressed(key, modifiers, this.keyContext()), offer),
+                (key, phase, offer) -> this.keys.run(KeyInterpreter.shortcut(key, phase, this.isFocused(),
+                        this.screen.dev().isShowing()), offer),
+                this.screen.dev()::runShortcut).listenOn(this);
         this.screen.placeBoard(this.gameBoard);
         this.screen.sizeForMenu();
         this.setLocationRelativeTo(null);
@@ -338,35 +332,6 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.devPlacement().fit();
     }
 
-    /**
-     * Ctrl+Shift+D anywhere in this window, and the dev panel's own shortcuts while it shows: what each means is
-     * {@link KeyInterpreter#shortcut}'s.
-     *
-     * @return whether the key was used up
-     */
-    private boolean dispatchShortcut(KeyEvent evt) {
-        KeyInterpreter.Shortcut key = KeyInterpreter.Shortcut.OTHER;
-        if (evt.getKeyCode() == KeyEvent.VK_ALT) {
-            key = KeyInterpreter.Shortcut.ALT;
-        } else if (KeyStroke.getKeyStrokeForEvent(evt).equals(DEV_PANEL_KEY)) {
-            key = KeyInterpreter.Shortcut.DEV_PANEL;
-        }
-        return this.keys.run(KeyInterpreter.shortcut(key, phaseOf(evt), this.isFocused(), this.screen.dev().isShowing()),
-                this.offerToDevPanel(evt));
-    }
-
-    private BooleanSupplier offerToDevPanel(KeyEvent evt) {
-        return () -> this.screen.dev().runShortcut(KeyStroke.getKeyStrokeForEvent(evt));
-    }
-
-    private static KeyInterpreter.Phase phaseOf(KeyEvent evt) {
-        return switch (evt.getID()) {
-            case KeyEvent.KEY_PRESSED -> KeyInterpreter.Phase.PRESSED;
-            case KeyEvent.KEY_RELEASED -> KeyInterpreter.Phase.RELEASED;
-            default -> KeyInterpreter.Phase.TYPED;
-        };
-    }
-
     private void restartLevel() {
         this.currentLevel.ifPresent(this::startSelectedLevel);
     }
@@ -490,47 +455,4 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private KeyContext keyContext() {
         return this.keys.context(this.screen.levelSelect().isShowing(), this.questions.isOpen());
     }
-
-    private void addFrameKeyListener() {
-        addKeyListener(new KeyAdapter() {
-            public void keyTyped(KeyEvent evt) {
-                onFrameKeyTyped(evt);
-            }
-
-            public void keyPressed(KeyEvent evt) {
-                onFrameKeyPressed(evt);
-            }
-        });
-    }
-
-    private void onFrameKeyTyped(KeyEvent evt) {
-        this.keys.run(KeyInterpreter.typed(evt.getKeyChar(), modifiersOf(evt), this.keyContext()),
-                this.offerToDevPanel(evt));
-    }
-
-    /** Keys that type no character, such as Delete, arrive only as a press, so every {@link GameKey} is read here. */
-    private void onFrameKeyPressed(KeyEvent evt) {
-        GameKey.of(evt.getKeyCode())
-                .ifPresent(key -> this.keys.run(KeyInterpreter.pressed(keyOf(key), modifiersOf(evt), this.keyContext()),
-                        this.offerToDevPanel(evt)));
-    }
-
-    private static KeyInterpreter.Modifiers modifiersOf(KeyEvent evt) {
-        return new KeyInterpreter.Modifiers(evt.isAltDown(), evt.isControlDown(), evt.isMetaDown());
-    }
-
-    private static KeyInterpreter.Key keyOf(GameKey key) {
-        return switch (key) {
-            case PAUSE -> KeyInterpreter.Key.PAUSE;
-            case PLAY -> KeyInterpreter.Key.PLAY;
-            case FAST -> KeyInterpreter.Key.FAST;
-            case SUPER_FAST -> KeyInterpreter.Key.SUPER_FAST;
-            case SELL -> KeyInterpreter.Key.SELL;
-            case MENU -> KeyInterpreter.Key.MENU;
-            case RESTART -> KeyInterpreter.Key.RESTART;
-            case CONFIRM -> KeyInterpreter.Key.CONFIRM;
-            case CANCEL -> KeyInterpreter.Key.CANCEL;
-        };
-    }
-
 }

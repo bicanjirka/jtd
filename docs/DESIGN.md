@@ -89,6 +89,7 @@ What each package hides today:
 | `ui.render` | what a frame contains (AWT-free) |
 | `ui` | how it all looks and is operated |
 | `util` | thread, tick and chance primitives |
+| `key` | the game's keys as values, apart from the keyboard events that carry them |
 | `world` | which collaborators exist, and the level they are loaded with |
 | `balance` | how a headless player plays and how numbers are judged |
 | `dev` | what the dev panel's cheats do to the world |
@@ -113,7 +114,7 @@ Dependencies point down this list. A lower layer never imports a higher one.
 
 ```mermaid
 flowchart BT
-    leaves["leaves: util, term, damage, board, path"]
+    leaves["leaves: util, term, damage, board, path, key"]
     values["values and rules: stat, economy, effect, tower.ability"]
     actors["actors and the world: enemy, tower, projectile, zone, cell, wave, world"]
     content["content and saves: level, save"]

@@ -1,5 +1,7 @@
 package td.ui;
 
+import td.key.Key;
+
 import java.awt.event.KeyEvent;
 import java.util.Arrays;
 import java.util.Optional;
@@ -45,5 +47,20 @@ public enum GameKey {
 
     String chip() {
         return this.chip;
+    }
+
+    /** The game's key this one is, for what it means. */
+    Key key() {
+        return switch (this) {
+            case PAUSE -> Key.PAUSE;
+            case PLAY -> Key.PLAY;
+            case FAST -> Key.FAST;
+            case SUPER_FAST -> Key.SUPER_FAST;
+            case SELL -> Key.SELL;
+            case MENU -> Key.MENU;
+            case RESTART -> Key.RESTART;
+            case CONFIRM -> Key.CONFIRM;
+            case CANCEL -> Key.CANCEL;
+        };
     }
 }

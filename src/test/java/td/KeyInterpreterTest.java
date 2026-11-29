@@ -1,10 +1,10 @@
 package td;
 
 import org.junit.jupiter.api.Test;
-import td.KeyInterpreter.Key;
-import td.KeyInterpreter.Modifiers;
-import td.KeyInterpreter.Phase;
-import td.KeyInterpreter.Shortcut;
+import td.key.Key;
+import td.key.Modifiers;
+import td.key.Phase;
+import td.key.Shortcut;
 import td.tower.TowerFactory;
 import td.util.TickSpeed;
 

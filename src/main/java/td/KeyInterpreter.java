@@ -1,5 +1,9 @@
 package td;
 
+import td.key.Key;
+import td.key.Modifiers;
+import td.key.Phase;
+import td.key.Shortcut;
 import td.tower.TowerFactory;
 import td.util.TickSpeed;
 
@@ -8,37 +12,6 @@ import td.util.TickSpeed;
  * this returns. A function of values, so every key in every state can be tried without a window.
  */
 final class KeyInterpreter {
-
-    /** The game's own keys, as the window names them once it has read the key's code. */
-    enum Key {
-        PAUSE,
-        PLAY,
-        FAST,
-        SUPER_FAST,
-        SELL,
-        MENU,
-        RESTART,
-        CONFIRM,
-        CANCEL
-    }
-
-    /** A key seen before any component takes it, for the shortcuts that work wherever the focus is. */
-    enum Shortcut {
-        ALT,
-        /** The chord that opens and closes the dev panel. */
-        DEV_PANEL,
-        OTHER
-    }
-
-    enum Phase {
-        PRESSED,
-        RELEASED,
-        TYPED
-    }
-
-    /** The modifiers held down as the key arrived. */
-    record Modifiers(boolean alt, boolean ctrl, boolean meta) {
-    }
 
     private KeyInterpreter() {
     }

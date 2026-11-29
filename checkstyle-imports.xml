@@ -26,6 +26,9 @@
     <subpackage name="board">
         <disallow pkg="td"/>
     </subpackage>
+    <subpackage name="key">
+        <disallow pkg="td"/>
+    </subpackage>
     <subpackage name="damage">
         <allow pkg="td.util"/>
         <disallow pkg="td"/>
