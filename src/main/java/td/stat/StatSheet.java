@@ -9,8 +9,9 @@ import java.util.Arrays;
  * {@link StatContributor} for every modifier again and resolves all stats at once, reusing its own
  * arrays, so resolving allocates nothing.
  * <p>
- * A stat resolves as {@code (base + Σflat) * (1 + Σpercent) * Πmultiply}, then the lowest set value if any, then
- * its clamp.
+ * A stat resolves as {@code (base + Σflat) * (1 + Σpercent) * Πmultiply}, held to its lowest cap, a share of the
+ * <em>base</em> value so it also holds against anything that raised it; the lowest set value, if any, replaces all
+ * of that; then the stat's clamp.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class StatSheet implements StatView {
@@ -35,7 +36,10 @@ public final class StatSheet implements StatView {
         this.contributor = contributor;
     }
 
-    /** Marks every value stale; the next read resolves again. */
+    /**
+     * Marks every value stale; the next read resolves again. Whoever changes an input (a hit, an effect applied or
+     * ticked) calls it.
+     */
     public void invalidate() {
         this.dirty = true;
     }
