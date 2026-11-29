@@ -5,6 +5,7 @@ import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.tower.aura.AuraTower;
 import td.tower.cinder.CinderTower;
+import td.tower.mortar.MortarTower;
 import td.tower.pulse.PulseTower;
 import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;

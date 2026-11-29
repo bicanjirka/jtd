@@ -13,7 +13,7 @@ import java.util.stream.IntStream;
  * @param spacingCells how far apart along the path, centred on the target, each shell is laid; 0 for one target
  * @param normalsBetween whether a Normal shell, not taken from the magazine, flies between each two it loads
  */
-public record VolleySpec(int shells, int gapTicks, float reloadFactor, float spacingCells, boolean normalsBetween) {
+record VolleySpec(int shells, int gapTicks, float reloadFactor, float spacingCells, boolean normalsBetween) {
 
     public static VolleySpec single() {
         return new VolleySpec(1, 0, 1f, 0f, false);

@@ -8,7 +8,7 @@ import td.tower.TowerTerm;
  * Carpet Bombing: the front shells are loaded together, a Normal sneaked between each two, and all of them laid along
  * the path behind the target.
  */
-public final class CarpetBombingMechanic implements MortarMechanic {
+final class CarpetBombingMechanic implements MortarMechanic {
 
     private static final int LOADED = 3;
     private static final float SPACING_CELLS = 1f;

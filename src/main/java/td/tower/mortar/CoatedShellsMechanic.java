@@ -8,7 +8,7 @@ import td.tower.TowerTerm;
  * Coated Shells: a Normal shell right behind a payload carries some of it: its blast stays a physical Normal's hit, and
  * puts a share of a pulse of that payload's ground on what it reaches.
  */
-public final class CoatedShellsMechanic implements MortarMechanic {
+final class CoatedShellsMechanic implements MortarMechanic {
 
     static final float SHARE = 2.5f;
 

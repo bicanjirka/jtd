@@ -8,7 +8,7 @@ package td.tower.mortar;
  * @param normalsCarry  the share of a pulse of its ground that the blast of a Normal right behind it puts on what it
  *                      reaches; 0 for none
  */
-public record PayloadSpec(float extraCells, int extraTicks, float normalsCarry) {
+record PayloadSpec(float extraCells, int extraTicks, float normalsCarry) {
 
     public static PayloadSpec none() {
         return new PayloadSpec(0f, 0, 0f);

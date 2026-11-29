@@ -8,7 +8,7 @@ import td.tower.TowerTerm;
 import java.util.Set;
 
 /** Flare: adds Flare shells to the magazine, Normals that leave a flare; a Mortar keeps only its newest few burning. */
-public final class FlareMechanic implements MortarMechanic {
+final class FlareMechanic implements MortarMechanic {
 
     /** Flares one Mortar keeps burning; a new one puts out the oldest. */
     public static final int FLARES_KEPT = 3;

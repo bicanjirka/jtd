@@ -1,6 +1,6 @@
 # `td.tower.mortar`
 
-Constraints for `MortarTower` (in `td.tower`) and its mechanics in this package. The
+Constraints for `MortarTower` and its mechanics in this package. The
 rules shared by every tower are in `td/tower/CLAUDE.md`.
 
 - The Mortar's shell is slow and unguided: it flies to where its target stood, so a fast enemy dodges it. Its minimum

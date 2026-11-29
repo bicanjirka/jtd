@@ -2,7 +2,7 @@ package td.tower;
 
 import td.tower.aura.AuraTower;
 import td.tower.cinder.CinderTower;
-import td.tower.mortar.MortarUpgrades;
+import td.tower.mortar.MortarTower;
 import td.tower.pulse.PulseTower;
 import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
@@ -45,11 +45,8 @@ public class TowerFactory {
     }
 
     public static ComposedTower<MortarTower> mortar(GameWorld c, int x, int y, int paid) {
-        return new ComposedTower<>(new TowerBlueprint<>(Type.MORTAR, MortarUpgrades.TREE, MortarTower.BASE,
-                parts -> new MortarTower(parts.site(), parts.clock(), parts.published(), parts.arming(), parts.hits(),
-                        c.enemies(), c.random(), c.projectiles(), c.zones(),
-                        () -> c.level().paths().stream().map(PathRuntime::path).toList())),
-                c, x, y, paid);
+        return new ComposedTower<>(MortarTower.blueprint(c.enemies(), c.random(), c.projectiles(), c.zones(),
+                () -> c.level().paths().stream().map(PathRuntime::path).toList()), c, x, y, paid);
     }
 
     public static ComposedTower<SplashTower> splash(GameWorld c, int x, int y, int paid) {

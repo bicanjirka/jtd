@@ -1,4 +1,4 @@
-package td.tower;
+package td.tower.mortar;
 
 import td.damage.AttackProfile;
 import td.damage.Damage;
@@ -20,23 +20,34 @@ import td.stat.StatBreakdown;
 import td.stat.StatPart;
 import td.term.TermNumbers;
 import td.term.TermText;
-import td.tower.mortar.BlastMark;
-import td.tower.mortar.ConcussionMechanic;
-import td.tower.mortar.FlareMechanic;
-import td.tower.mortar.HeavyRider;
-import td.tower.mortar.HeldShell;
-import td.tower.mortar.LinedUpShell;
-import td.tower.mortar.Magazine;
-import td.tower.mortar.MagazineSpec;
-import td.tower.mortar.MagazineView;
-import td.tower.mortar.MortarMechanic;
-import td.tower.mortar.MortarSpec;
-import td.tower.mortar.MortarUpgrades;
-import td.tower.mortar.PathLine;
-import td.tower.mortar.ShellKind;
-import td.tower.mortar.ShellProfile;
-import td.tower.mortar.ShrapnelMechanic;
-import td.tower.mortar.VolleySpec;
+import td.tower.AppliedEffect;
+import td.tower.AttackRows;
+import td.tower.BuffEmitter;
+import td.tower.FightReadout;
+import td.tower.FireClock;
+import td.tower.KeptAnswer;
+import td.tower.MomentMemory;
+import td.tower.NodeWords;
+import td.tower.PrismMark;
+import td.tower.SheetHeading;
+import td.tower.ShotArming;
+import td.tower.Tower;
+import td.tower.TowerBaseStats;
+import td.tower.TowerBlueprint;
+import td.tower.TowerBuffState;
+import td.tower.TowerFactory;
+import td.tower.TowerHits;
+import td.tower.TowerKind;
+import td.tower.TowerSheetContent;
+import td.tower.TowerSite;
+import td.tower.TowerStat;
+import td.tower.TowerStatLine;
+import td.tower.TowerStatPublisher;
+import td.tower.TowerStatRow;
+import td.tower.TowerStats;
+import td.tower.TowerVisitor;
+import td.tower.TurnClock;
+import td.tower.TurretAim;
 import td.tower.proc.HitAdjustment;
 import td.tower.proc.HitKind;
 import td.tower.targeting.FurthestAlongPathSelector;
@@ -106,7 +117,7 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
     /** Flight time depends on where the shell is going, so the aim is refined this many times. */
     private static final int PREDICTION_PASSES = 3;
 
-    static final TowerBaseStats BASE = new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
+    public static final TowerBaseStats BASE = new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
             .with(TowerStat.AREA_RADIUS, CORE_CELLS).with(TowerStat.BLAST_EDGE, EDGE_CELLS)
             .with(TowerStat.PROJECTILE_SPEED, SHELL_SPEED).with(TowerStat.PROJECTILE_SIZE, 1f)
             .with(TowerStat.MINIMUM_RANGE, MINIMUM_RANGE_CELLS).with(TowerStat.HEAVY_DAMAGE, DamageUnits.ofPoints(HEAVY_POINTS))
@@ -171,6 +182,18 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
     /** Whether a range upgrade carries it past its base range, which a longer barrel shows. */
     public boolean reachesPastItsBase() {
         return this.published.reachesPastItsBase();
+    }
+
+    /**
+     * What it is built from: it shells {@code enemies} along {@code paths}, the loaded level's, and fires into
+     * {@code projectiles} and {@code zones}.
+     */
+    public static TowerBlueprint<MortarTower> blueprint(EnemyRegistry enemies, RandomSource random,
+                                                        ProjectileRoster projectiles, ZoneRoster zones,
+                                                        Supplier<List<Path>> paths) {
+        return new TowerBlueprint<>(TowerFactory.Type.MORTAR, MortarUpgrades.TREE, BASE,
+                parts -> new MortarTower(parts.site(), parts.clock(), parts.published(), parts.arming(), parts.hits(),
+                        enemies, random, projectiles, zones, paths));
     }
 
     @Override

@@ -9,7 +9,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /** Points along the enemies' path, measured from where a shell landed. */
-public final class PathLine {
+final class PathLine {
 
     private PathLine() {
     }

@@ -7,7 +7,7 @@ import td.tower.TowerTerm;
  * Big Bore: Heavy shells take weight from Normals in the magazine's draw, so they come up more often in place of
  * Normals and leave a payload's share as it was.
  */
-public final class BigBoreMechanic implements MortarMechanic {
+final class BigBoreMechanic implements MortarMechanic {
 
     private final int shiftedWeight;
 

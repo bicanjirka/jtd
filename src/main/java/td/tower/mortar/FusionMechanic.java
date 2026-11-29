@@ -11,7 +11,7 @@ import td.tower.TowerTerm;
 import java.util.Set;
 
 /** Fusion: a Heavy drawn right behind a Heavy fuses with it into a Nuke. */
-public final class FusionMechanic implements MortarMechanic {
+final class FusionMechanic implements MortarMechanic {
 
     @Override
     public MortarSpec refineSpec(MortarSpec spec) {

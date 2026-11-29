@@ -12,7 +12,7 @@ import java.util.Optional;
  * of them; with Fusion a Heavy drawn behind a Heavy fuses with it into a Nuke, and with Rich Mix a new shell is never
  * the kind of the one in front of it. Each {@code withX} is a copy; two specs that draw alike are equal.
  */
-public record MagazineSpec(Map<ShellKind, Integer> weights, boolean fuses, boolean mixes) {
+record MagazineSpec(Map<ShellKind, Integer> weights, boolean fuses, boolean mixes) {
 
     private static final int NORMAL_WEIGHT = 9;
     private static final int HEAVY_WEIGHT = 1;

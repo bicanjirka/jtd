@@ -6,7 +6,7 @@ import td.term.TermText;
 import java.util.Set;
 
 /** A Payload: adds its kind of shell to the magazine, which leaves its ground where it lands. */
-public final class PayloadMechanic implements MortarMechanic {
+final class PayloadMechanic implements MortarMechanic {
 
     public static final int WEIGHT = 3;
 
