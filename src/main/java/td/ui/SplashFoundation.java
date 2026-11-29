@@ -70,11 +70,16 @@ final class SplashFoundation {
         return new double[] {u * Math.cos(a) - v * Math.sin(a), u * Math.sin(a) + v * Math.cos(a)};
     }
 
+    /** A point of the machine: across and along its cell before it is turned, and its height. */
+    private record MachinePoint(double u, double v, double z) {
+    }
+
     /** A beam in the air from one point of the machine to another, a shaded line drawn in screen measures. */
-    private static void beam(Build b, double u0, double v0, double z0, double u1, double v1, double z1, Tones t,
-                             double w) {
-        double[] p = turned(u0, v0);
-        double[] q = turned(u1, v1);
+    private static void beam(Build b, MachinePoint from, MachinePoint to, Tones t, double w) {
+        double[] p = turned(from.u(), from.v());
+        double[] q = turned(to.u(), to.v());
+        double z0 = from.z();
+        double z1 = to.z();
         b.line(open(p[0], p[1] - LIFT * z0, q[0], q[1] - LIFT * z1), 0, t.shade(), w);
         b.line(open(p[0] - w * 0.18, p[1] - LIFT * z0 - w * 0.18, q[0] - w * 0.18, q[1] - LIFT * z1 - w * 0.18), 0,
                 t.highlight(), w * 0.38);
@@ -129,7 +134,8 @@ final class SplashFoundation {
         }
         if (tier >= 2) {
             for (int s = -1; s <= 1; s += 2) {
-                beam(b, s * rail, 0.12, z + 0.05, s * rail, frameV + 0.02, frameTop - 0.04, dark, 0.03);
+                beam(b, new MachinePoint(s * rail, 0.12, z + 0.05), new MachinePoint(s * rail, frameV + 0.02,
+                        frameTop - 0.04), dark, 0.03);
             }
         }
         b.solid(turned(box(0, frameV, rail * 2 + 0.08, 0.05)), frameTop, 0.045, wood);
@@ -161,7 +167,7 @@ final class SplashFoundation {
         double a = Math.toRadians(angle);
         double endV = THROWER_PIVOT + Math.cos(a) * length;
         double endZ = pivotZ + Math.sin(a) * length;
-        beam(b, 0, THROWER_PIVOT, pivotZ, 0, endV, endZ, arm, 0.05 + 0.004 * tier);
+        beam(b, new MachinePoint(0, THROWER_PIVOT, pivotZ), new MachinePoint(0, endV, endZ), arm, 0.05 + 0.004 * tier);
         if (tier >= 1) {
             double t = 0.45;
             double[] m = turned(0, THROWER_PIVOT + (endV - THROWER_PIVOT) * t);
