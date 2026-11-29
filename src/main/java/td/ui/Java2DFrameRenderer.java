@@ -233,7 +233,7 @@ public final class Java2DFrameRenderer {
         for (BoardDraw draw : frame.scene()) {
             this.paintDraw(g2, draw, frame.scale());
         }
-        frame.boardFlash().ifPresent(flash -> BlastArt.whiteOut(g2, flash, frame.enemies(), frame.maxX(), frame.maxY()));
+        frame.boardFlash().ifPresent(flash -> NukeBlastArt.whiteOut(g2, flash, frame.enemies(), frame.maxX(), frame.maxY()));
         this.zones.endFrame();
     }
 

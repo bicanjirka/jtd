@@ -3,9 +3,6 @@ package td.ui;
 import td.ui.ParticleArt.Bank;
 import td.ui.ParticleArt.Puff;
 import td.ui.render.BlastDraw;
-import td.ui.render.BoardFlashDraw;
-import td.ui.render.EnemyDraw;
-import td.ui.render.ShellTrail;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -449,19 +446,4 @@ final class BlastArt {
         }
         splat(g2, b.x(), b.y(), tarRing(b) * 1.3, fade);
     }
-
-    // ---- tails -----------------------------------------------------------------------------------------------------
-
-    /** A shell's tail, head radius {@code radius}: {@link ShellTrailArt#trail}. */
-    static void trail(Graphics2D g2, ShellTrail trail, double radius) {
-        ShellTrailArt.trail(g2, trail, radius);
-    }
-
-    // ---- a nuke's flash --------------------------------------------------------------------------------------------
-
-    /** A nuke's flash over the whole board: {@link NukeBlastArt#whiteOut}. */
-    static void whiteOut(Graphics2D g2, BoardFlashDraw flash, List<EnemyDraw> enemies, int width, int height) {
-        NukeBlastArt.whiteOut(g2, flash, enemies, width, height);
-    }
-
 }

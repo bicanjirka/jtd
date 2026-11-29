@@ -44,7 +44,7 @@ final class ProjectilePainter {
         g2.fill(new Ellipse2D.Float(shell.x() - shadowX, shell.y() - shadowY, shadowX * 2, shadowY * 2));
         float x = shell.x();
         float y = shell.y() - shell.lift();
-        shell.trail().ifPresent(trail -> BlastArt.trail(g2, trail, PROJECTILE_SIZE));
+        shell.trail().ifPresent(trail -> ShellTrailArt.trail(g2, trail, PROJECTILE_SIZE));
         if (shell.tailX() != x || shell.tailY() != y) {
             Stroke defaultStroke = g2.getStroke();
             g2.setColor(ColorAlpha.scaleAlpha(Java2DFrameRenderer.colorFor(shell.palette()), SHELL_STREAK_ALPHA));
