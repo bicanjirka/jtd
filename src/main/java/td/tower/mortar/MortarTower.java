@@ -1,86 +1,47 @@
 package td.tower.mortar;
 
-import td.damage.AttackProfile;
-import td.damage.Damage;
-import td.damage.DamageType;
 import td.damage.DamageUnits;
-import td.effect.DamageSink;
-import td.effect.Effect;
-import td.effect.EffectKind;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
-import td.enemy.HitResult;
 import td.path.Path;
 import td.path.Vec2;
 import td.projectile.CannonballProjectile;
 import td.projectile.ProjectileRoster;
-import td.projectile.ProjectileStats;
-import td.projectile.ShellLook;
-import td.stat.StatBreakdown;
-import td.stat.StatPart;
 import td.term.TermNumbers;
 import td.term.TermText;
-import td.tower.AppliedEffect;
-import td.tower.AttackRows;
 import td.tower.BuffEmitter;
-import td.tower.FightReadout;
 import td.tower.FireClock;
-import td.tower.KeptAnswer;
 import td.tower.MomentMemory;
 import td.tower.NodeWords;
 import td.tower.PrismMark;
-import td.tower.SheetHeading;
 import td.tower.ShotArming;
 import td.tower.Tower;
 import td.tower.TowerBaseStats;
 import td.tower.TowerBlueprint;
-import td.tower.TowerBuffState;
 import td.tower.TowerFactory;
 import td.tower.TowerHits;
 import td.tower.TowerKind;
 import td.tower.TowerSheetContent;
 import td.tower.TowerSite;
 import td.tower.TowerStat;
-import td.tower.TowerStatLine;
 import td.tower.TowerStatPublisher;
-import td.tower.TowerStatRow;
-import td.tower.TowerStats;
 import td.tower.TowerVisitor;
 import td.tower.TurnClock;
 import td.tower.TurretAim;
-import td.tower.proc.HitAdjustment;
-import td.tower.proc.HitKind;
-import td.tower.targeting.FurthestAlongPathSelector;
-import td.tower.targeting.InRangeTargetQuery;
-import td.tower.targeting.PickContext;
-import td.tower.targeting.PreferringSelector;
-import td.tower.targeting.TargetPriority;
-import td.tower.targeting.TargetSelector;
-import td.tower.targeting.Viewpoint;
 import td.tower.upgrade.OwnedMechanics;
 import td.tower.upgrade.UpgradeCluster;
 import td.tower.upgrade.UpgradeNode;
 import td.util.RandomSource;
 import td.util.ThreadConfined;
-import td.util.TickRate;
-import td.zone.Zone;
-import td.zone.ZoneEffects;
-import td.zone.ZoneOwner;
-import td.zone.ZonePulse;
 import td.zone.ZoneRoster;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.Set;
-import java.util.function.Function;
 import java.util.function.Supplier;
 
-import static td.tower.upgrade.MechanicCatalogue.entry;
 
 /**
  * The area cannon: it lobs a slow, unguided shell at the visible enemy furthest along the path, beyond its minimum
@@ -92,7 +53,7 @@ import static td.tower.upgrade.MechanicCatalogue.entry;
  * whenever it draws, fires or lands a shell.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class MortarTower implements TowerKind, TowerSheetContent {
+public final class MortarTower implements TowerKind {
 
     public static final int PRICE = 30;
     public static final float DAMAGE_POINTS = 13f;
@@ -109,13 +70,7 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
     private static final double MINIMUM_RATE = 1e-3;
     /** A shot every 3.5 s. */
     private static final int COOLDOWN_MAX = 69;
-    private static final Set<TowerStat> SHELL_ROWS = Set.of(TowerStat.AREA_RADIUS, TowerStat.BLAST_EDGE, TowerStat.HEAVY_BLAST,
-            TowerStat.NORMAL_DAMAGE, TowerStat.HEAVY_DAMAGE, TowerStat.NORMAL_LOAD, TowerStat.CHAIN_LOAD,
-            TowerStat.PAYLOAD_LOAD, TowerStat.HEAVY_LOAD, TowerStat.NUKE_LOAD, TowerStat.PROJECTILE_SPEED,
-            TowerStat.PROJECTILE_SIZE);
     private static final double MAX_TURN_RADIANS_PER_TICK = 0.3;
-    /** Flight time depends on where the shell is going, so the aim is refined this many times. */
-    private static final int PREDICTION_PASSES = 3;
 
     public static final TowerBaseStats BASE = new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
             .with(TowerStat.AREA_RADIUS, CORE_CELLS).with(TowerStat.BLAST_EDGE, EDGE_CELLS)
@@ -125,42 +80,21 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
             .with(TowerStat.NORMAL_LOAD, 1f).with(TowerStat.CHAIN_LOAD, 1f).with(TowerStat.PAYLOAD_LOAD, 1f).with(TowerStat.HEAVY_LOAD, 1f)
             .with(TowerStat.NUKE_LOAD, 1f);
 
-    private final EnemyRegistry enemies;
-    private final RandomSource random;
-    private final ProjectileRoster projectiles;
-    private final ZoneRoster zones;
-    /** The paths of the level loaded now. */
-    private final Supplier<List<Path>> paths;
     private final TowerSite site;
     private final TurnClock clock;
     private final TowerStatPublisher published;
     private final ShotArming arming;
-    private final TowerHits hits;
+    private final ProjectileRoster projectiles;
     private final TurretAim turretAim;
     private final OwnedMechanics<MortarMechanic> mechanics = new OwnedMechanics<>(MortarUpgrades.MECHANICS);
-    private final ZoneOwner zoneOwner = new ZoneOwner() {
-        @Override
-        public void applyEffect(EnemyMob target, Function<DamageSink, Effect> effect) {
-            MortarTower.this.hits.apply(target, effect);
-        }
-
-        @Override
-        public void dealPeriodicDamage(EnemyMob target, Damage damage) {
-            MortarTower.this.hits.dealPeriodic(target, damage);
-        }
-    };
-    private final List<BlastMark> blastMarks = new ArrayList<>();
+    private final MortarRules rules;
+    private final MortarShells shells;
+    private final MortarMagazine magazine;
+    private final MortarAim aim;
+    private final MortarImpact impact;
+    private final MortarProfiles profiles;
+    private final MortarSheet sheet;
     private MortarFight fight = MortarFight.ready();
-    /** Build state, not fight state: a wave starts from the magazine the last one left, and the save keeps it. */
-    private volatile Magazine magazine = Magazine.opener();
-    private volatile int loading = 1;
-    /** The chances last worked out, kept for the draw they were worked out for. */
-    private final KeptAnswer<MagazineSpec, ShellOdds> odds = KeptAnswer.byEquality();
-    /** The frame reads the kinds every frame and they change only with the mechanics, so they are kept until then. */
-    private final KeptAnswer<List<MortarMechanic>, List<ShellKind>> loadable = KeptAnswer.byEquality();
-    private final Function<List<MortarMechanic>, List<ShellKind>> loadableWith = this::kindsLoadedWith;
-    /** What each kind does, and the stats and mechanics it was worked out for. */
-    private volatile Optional<ShellProfiles> profiles = Optional.empty();
     private OptionalInt firedAt = OptionalInt.empty();
 
     MortarTower(TowerSite site, TurnClock clock, TowerStatPublisher published, ShotArming arming, TowerHits hits,
@@ -170,13 +104,15 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
         this.clock = clock;
         this.published = published;
         this.arming = arming;
-        this.hits = hits;
-        this.enemies = enemies;
-        this.random = random;
         this.projectiles = projectiles;
-        this.zones = zones;
-        this.paths = paths;
         this.turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, site.restHeading());
+        this.rules = new MortarRules(site, published, this.mechanics);
+        this.shells = new MortarShells(site);
+        this.magazine = new MortarMagazine(this.rules, random);
+        this.aim = new MortarAim(site, published, enemies, paths);
+        this.impact = new MortarImpact(enemies, arming, hits, zones, this.shells, this.rules);
+        this.profiles = new MortarProfiles(site, published, this.mechanics, this.rules, this.magazine, this.shells);
+        this.sheet = new MortarSheet(this.displayName(), COOLDOWN_MAX, published, this.rules, this.magazine);
     }
 
     /** Whether a range upgrade carries it past its base range, which a longer barrel shows. */
@@ -203,7 +139,7 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
 
     @Override
     public TowerSheetContent sheet() {
-        return this;
+        return this.sheet;
     }
 
     @Override
@@ -226,32 +162,14 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
         return TowerFactory.Type.MORTAR.displayName();
     }
 
-    /** Whom it may shell and how its shells are drawn, fly and land, as the mechanics in {@code owned} make it. */
-    private MortarSpec spec(List<MortarMechanic> owned) {
-        Viewpoint view = this.site.viewpoint(this.published.stats().rangeReal());
-        MortarSpec spec = MortarSpec.from(view);
-        for (MortarMechanic mechanic : owned) {
-            spec = mechanic.refineSpec(spec);
-        }
-        return spec.withReach(spec.reach().withDeadZone(this.published.stats().value(TowerStat.MINIMUM_RANGE) * view.cellSize()));
-    }
-
-    private Optional<EnemyMob> findTarget(MortarSpec spec) {
-        List<EnemyMob> inReach = spec.reach().matching(this.enemies);
-        TargetSelector own = this.published.upgrades().targeting().map(priority -> priority.selector(PickContext.of(this.site.cellPixels())))
-                .orElseGet(FurthestAlongPathSelector::new);
-        return PreferringSelector.priority(own).selectFrom(inReach);
-    }
-
     @Override
     public void act(int gameTime) {
-        this.blastMarks.removeIf(mark -> MomentMemory.forgets(mark.startedAtTick(), gameTime));
-        MortarSpec spec = this.spec(this.mechanics.all());
-        this.magazine = this.magazine.keptTo(spec.magazine(), this.random);
-        this.loading = spec.volley().shells();
+        this.impact.forget(gameTime);
+        MortarSpec spec = this.rules.now();
+        this.magazine.keepTo(spec);
         this.fireVolleyLeft(spec);
         if (this.fight.clock.isReady() && this.fight.volleyLeft.isEmpty()) {
-            this.findTarget(spec).ifPresent(target -> {
+            this.aim.findTarget(spec).ifPresent(target -> {
                 this.fight.target = Optional.of(target);
                 this.load(target, spec);
                 this.fight.clock.spend(this.fight.reloadPeriods);
@@ -264,6 +182,7 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
     @Override
     public void endFight() {
         this.fight = MortarFight.ready();
+        this.impact.endFight();
     }
 
     @Override
@@ -277,40 +196,17 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
      */
     private void load(EnemyMob target, MortarSpec spec) {
         VolleySpec volley = spec.volley();
-        List<HeldShell> held = this.magazine.held();
+        List<HeldShell> held = this.magazine.magazine().held();
         List<HeldShell> front = held.subList(0, Math.min(volley.shells(), held.size()));
-        this.magazine = this.magazine.fired(front.size(), spec.magazine(), this.random);
-        this.fight.reloadPeriods = volley.reloadFactor()
-                * loadTime(front.getLast().kind(), this.magazine.front(volley.shells()), this.published.stats());
-        List<HeldShell> loaded = volley.sequence(front).stream().map(shell -> asFired(shell.shell(), spec)).toList();
-        List<Optional<Vec2>> laid = this.laidAlongThePath(target, volley, loaded.size());
+        this.fight.reloadPeriods = this.magazine.take(front, spec, this.published.stats());
+        List<HeldShell> loaded = volley.sequence(front).stream()
+                .map(shell -> MortarShells.asFired(shell.shell(), spec)).toList();
+        List<Optional<Vec2>> laid = this.aim.laidAlongThePath(target, volley, loaded.size());
         HeldShell first = loaded.getFirst();
-        this.fireAt(first, laid.getFirst().orElseGet(() -> this.aimPoint(target, spec, first.kind())));
+        this.fireAt(first, laid.getFirst().orElseGet(() -> this.aim.aimPoint(target, spec, first.kind())));
         for (int i = 1; i < loaded.size(); i++) {
             this.fight.volleyLeft.add(new VolleyShell(loaded.get(i), laid.get(i), this.clock.now() + i * volley.gapTicks()));
         }
-    }
-
-    /** Where each shell of a volley lands with Carpet Bombing, centred on the target along the path; empty to aim. */
-    private List<Optional<Vec2>> laidAlongThePath(EnemyMob target, VolleySpec volley, int shells) {
-        List<Optional<Vec2>> laid = new ArrayList<>();
-        if (!volley.alongPath()) {
-            for (int i = 0; i < shells; i++) {
-                laid.add(Optional.empty());
-            }
-            return laid;
-        }
-        double[] offsets = new double[shells];
-        for (int i = 0; i < shells; i++) {
-            offsets[i] = ((shells - 1) / 2.0 - i) * volley.spacingCells() * this.site.cellPixels();
-        }
-        List<Path> paths = this.paths.get();
-        List<Vec2> points = PathLine.along(paths, target.getX(), target.getY(), offsets);
-        Vec2 standing = target.position();
-        for (int i = 0; i < shells; i++) {
-            laid.add(Optional.of(i < points.size() ? points.get(i) : standing));
-        }
-        return laid;
     }
 
     /** Fires the volley's shells whose turn has come: a Barrage's at its target, a new one if that one died. */
@@ -318,265 +214,43 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
         while (!this.fight.volleyLeft.isEmpty() && this.fight.volleyLeft.getFirst().firesAt() <= this.clock.now()) {
             VolleyShell next = this.fight.volleyLeft.removeFirst();
             next.laidAt().ifPresentOrElse(laid -> this.fireAt(next.shell(), laid), () -> {
-                this.fight.target = this.fight.target.filter(enemy -> !enemy.isDead()).or(() -> this.findTarget(spec));
-                this.fight.target.ifPresent(enemy -> this.fireAt(next.shell(), this.aimPoint(enemy, spec, next.shell().kind())));
+                this.fight.target = this.fight.target.filter(enemy -> !enemy.isDead()).or(() -> this.aim.findTarget(spec));
+                this.fight.target.ifPresent(enemy -> this.fireAt(next.shell(), this.aim.aimPoint(enemy, spec, next.shell().kind())));
             });
         }
-    }
-
-    private record ShellOdds(Map<ShellKind, Float> chances, float chained) {
-
-        static ShellOdds of(MagazineSpec spec) {
-            return new ShellOdds(spec.chances(), spec.chainedShare());
-        }
-    }
-
-    private record ShellProfiles(TowerStats stats, List<MortarMechanic> owned, List<ShellProfile> profiles) {
     }
 
     /** A shell of a volley still to fire: the shell, where it is laid with Carpet Bombing, and the tick it fires. */
     private record VolleyShell(HeldShell shell, Optional<Vec2> laidAt, int firesAt) {
     }
 
-    /**
-     * How long loading {@code next} takes after {@code fired}, as a share of the reload: the mean of each shell's load
-     * time, a light one's chained when the shell in front of it is light too.
-     */
-    private static double loadTime(ShellKind fired, List<ShellKind> next, TowerStats stats) {
-        double total = 0.0;
-        ShellKind before = fired;
-        for (ShellKind kind : next) {
-            total += loadTimeOf(before, kind, stats);
-            before = kind;
-        }
-        return next.isEmpty() ? 1.0 : total / next.size();
-    }
-
-    private static double loadTimeOf(ShellKind before, ShellKind kind, TowerStats stats) {
-        float own = stats.value(kind.loadStat());
-        return before.isLight() && kind.isLight() ? own * stats.value(TowerStat.CHAIN_LOAD) : own;
-    }
-
-    /**
-     * The load time of a shell it fires, over a long run of draws: each kind's by its share of the shells, and a
-     * chained light one's by the share of chained shells.
-     */
-    private static double averageLoadTime(ShellOdds odds, TowerStats stats) {
-        double unchained = odds.chances().entrySet().stream()
-                .mapToDouble(entry -> entry.getValue() * stats.value(entry.getKey().loadStat())).sum();
-        return unchained + odds.chained() * stats.value(TowerStat.NORMAL_LOAD) * (stats.value(TowerStat.CHAIN_LOAD) - 1f);
-    }
-
-    /** {@code shell} as this Mortar fires it: a Normal carries the payload in front of it only with Coated Shells. */
-    private static HeldShell asFired(HeldShell shell, MortarSpec spec) {
-        return spec.payload().normalsCarry() > 0f ? shell : shell.plain();
-    }
-
     /** Fires {@code held} at {@code aim}; a Normal that carries a payload shows it. */
     private void fireAt(HeldShell held, Vec2 aim) {
-        Shell shell = new Shell(held.kind(), held.carried(), this.arming.beginShot());
+        FiredShell shell = new FiredShell(held.kind(), held.carried(), this.arming.beginShot());
         this.firedAt = OptionalInt.of(this.clock.now());
         this.projectiles.add(new CannonballProjectile(this.site.centerX(), this.site.centerY(), aim.x(), aim.y(),
-                this.shellStats(shell), held.kind().look(), held.carried().map(ShellKind::look),
-                (x, y, gameTime) -> this.onImpact(x, y, shell, gameTime)));
-    }
-
-    /**
-     * What was fired: the kind of shell, the payload it carries, and the stats it lands with however the Mortar changes
-     * meanwhile.
-     */
-    private record Shell(ShellKind kind, Optional<ShellKind> carried, TowerStats stats) {
-
-        /** How it goes off: a Normal that carries a payload goes off as that payload, at its own blast. */
-        ShellLook blastLook() {
-            return this.carried.map(ShellKind::look).orElse(this.kind.look());
-        }
-    }
-
-    /**
-     * Where a shell of {@code kind} is sent: the enemy where it stands, or with Predictive Fire where it will be when
-     * that shell lands.
-     */
-    private Vec2 aimPoint(EnemyMob target, MortarSpec spec, ShellKind kind) {
-        Vec2 aim = target.position();
-        if (!spec.leadsTarget()) {
-            return aim;
-        }
-        float speed = this.site.pixelsPerTick(this.published.stats().value(TowerStat.PROJECTILE_SPEED)) * kind.speedFactor();
-        for (int i = 0; i < PREDICTION_PASSES; i++) {
-            int flightTicks = (int) Math.ceil(Math.hypot(aim.x() - this.site.centerX(), aim.y() - this.site.centerY()) / speed);
-            aim = target.positionAfter(flightTicks);
-        }
-        return aim;
-    }
-
-    /** The shell as it flies: its speed, its kind's share of it, and its size are stats. */
-    private ProjectileStats shellStats(Shell shell) {
-        TowerStats shot = shell.stats();
-        float speed = shot.value(TowerStat.PROJECTILE_SPEED);
-        return ProjectileStats.of(this.site.pixelsPerTick(speed) * shell.kind().speedFactor())
-                .withSize(shot.value(TowerStat.PROJECTILE_SIZE))
-                .withStreak(speed > SHELL_SPEED);
-    }
-
-    /** One shell's blast, in pixels: its full-damage core, its edge, and what the edge deals. */
-    private record BlastRadii(float core, float edge, float edgeShare) {
-    }
-
-    private BlastRadii blastOf(Shell shell, MortarSpec spec) {
-        TowerStats stats = shell.stats();
-        ShellKind kind = shell.kind();
-        float extra = kind.wideningCells(stats.value(TowerStat.HEAVY_BLAST), spec.payload().extraCells());
-        float core = (stats.value(TowerStat.AREA_RADIUS) + kind.blast().extraCoreCells() + extra) * this.site.cellPixels();
-        float edge = (stats.value(TowerStat.BLAST_EDGE) + kind.blast().extraEdgeCells() + extra) * this.site.cellPixels();
-        return new BlastRadii(core, Math.max(core, edge), kind.blast().edgeShare());
-    }
-
-    /**
-     * A shell lands with the stats it was fired with: everything within its edge takes a hit, the core at full damage,
-     * and carries Crack, and a Heavy's pick; it leaves its kind's ground.
-     */
-    private void onImpact(double x, double y, Shell shell, int gameTime) {
-        MortarSpec spec = this.spec(this.mechanics.all());
-        ShellKind kind = shell.kind();
-        TowerStats stats = shell.stats();
-        BlastRadii blast = this.blastOf(shell, spec);
-        int damage = kind.damage(stats.damage(), stats.value(TowerStat.NORMAL_DAMAGE),
-                stats.value(TowerStat.HEAVY_DAMAGE));
-        float core2 = blast.core() * blast.core();
-        for (EnemyMob enemy : InRangeTargetQuery.everyone(x, y, blast.edge())
-                .matching(this.enemies)) {
-            double dx = enemy.getX() - x;
-            double dy = enemy.getY() - y;
-            boolean inCore = dx * dx + dy * dy <= core2;
-            HitAdjustment adjustment = this.arming.adjustment(enemy, HitKind.BLAST, 0f, stats);
-            int amount = Math.round(damage * (inCore ? 1f : blast.edgeShare()) * adjustment.damageFactor());
-            HitResult hit = this.hits.land(enemy, Damage.of(kind.damageType(), amount), adjustment.applyTo(stats.attack()));
-            if (hit.dodged()) {
-                continue;
-            }
-            this.arming.report(enemy, HitKind.BLAST, hit.critical(), enemy.isDead());
-            this.crack(enemy, spec);
-            this.carryPayload(enemy, shell, spec);
-            if (kind == ShellKind.HEAVY) {
-                this.rideHeavy(enemy, spec.heavy(), inCore, stats, hit.credited());
-            }
-        }
-        if (kind.irradiatesTheBoard()) {
-            this.irradiateTheBoard();
-        }
-        this.blastMarks.add(BlastMark.of(new Vec2(x, y), blast.core(), blast.edge(), gameTime, shell.blastLook())
-                .withRider(kind == ShellKind.HEAVY ? spec.heavy() : HeavyRider.NONE));
-        this.leaveGround(x, y, shell, blast, spec);
-    }
-
-    /** A Nuke's flash: every enemy on the board, hidden or not, takes a dose of Radiation. */
-    private void irradiateTheBoard() {
-        for (EnemyMob enemy : this.enemies.getEnemies()) {
-            if (enemy.validTarget()) {
-                this.hits.apply(enemy, sink -> Effect.irradiated(ShellKind.RADIATION_POINTS_PER_SECOND,
-                        ShellKind.RADIATION_HALF_LIFE_TICKS, sink));
-            }
-        }
-    }
-
-    /** A Normal that carries a payload puts a share of a pulse of that payload's ground on what its blast reaches. */
-    private void carryPayload(EnemyMob enemy, Shell shell, MortarSpec spec) {
-        shell.carried().flatMap(ShellKind::ground).ifPresent(ground -> ZoneEffects.touch(ground.kind(),
-                carriedShare(ground, spec), this.zoneOwner, enemy));
-    }
-
-    private static ZonePulse carriedShare(ShellKind.Ground ground, MortarSpec spec) {
-        return ground.pulse().shareOf(spec.payload().normalsCarry());
-    }
-
-    private void crack(EnemyMob enemy, MortarSpec spec) {
-        if (spec.crackStacks() == 0) {
-            return;
-        }
-        this.hits.apply(enemy, sink -> Effect.cracked(spec.crackStacks(), EffectKind.CRACKED_TICKS, sink));
-    }
-
-    /**
-     * What a Heavy's pick puts on an enemy its blast reached: a Daze by zone, or a Bleed from {@code dealt}, what the
-     * blast did to it after its defences.
-     */
-    private void rideHeavy(EnemyMob enemy, HeavyRider rider, boolean inCore, TowerStats stats, int dealt) {
-        switch (rider) {
-            case NONE -> {
-            }
-            case CONCUSSION -> {
-                int ticks = inCore ? ConcussionMechanic.CORE_DAZE_TICKS : ConcussionMechanic.EDGE_DAZE_TICKS;
-                this.hits.apply(enemy, sink -> Effect.dazed(ticks, sink));
-            }
-            case SHRAPNEL -> {
-                AttackProfile bleed = stats.attack().pastArmorAndPlating().asPeriodic();
-                this.hits.apply(enemy, _ -> Effect.bleeding(ShrapnelMechanic.bleedPerCell(dealt), Effect.BLEED_TICKS,
-                        bled -> this.hits.deal(enemy, bled, bleed)));
-            }
-        }
-    }
-
-    /** The ground a shell's kind leaves where it lands; only the newest flares keep burning. */
-    private void leaveGround(double x, double y, Shell shell, BlastRadii blast, MortarSpec spec) {
-        ShellKind kind = shell.kind();
-        kind.ground().ifPresent(ground -> {
-            Zone zone = new Zone(ground.kind(), x, y, this.groundRadius(kind, ground, blast, spec),
-                    this.groundLifetime(kind, ground, spec), ground.pulse(), this.zoneOwner);
-            this.zones.add(zone);
-            if (kind == ShellKind.FLARE) {
-                this.keepNewestFlares(zone);
-            }
-        });
-    }
-
-    /** How wide, in pixels, the ground a {@code kind} leaves is: a payload's widened by its Payload spec. */
-    private float groundRadius(ShellKind kind, ShellKind.Ground ground, BlastRadii blast, MortarSpec spec) {
-        return ground.blastShare() > 0f ? ground.blastShare() * blast.edge()
-                : (ground.radiusCells() + (kind.isPayload() ? spec.payload().extraCells() : 0f)) * this.site.cellPixels();
-    }
-
-    /** How long the ground a {@code kind} leaves lasts: a payload's lengthened by its Payload spec. */
-    private int groundLifetime(ShellKind kind, ShellKind.Ground ground, MortarSpec spec) {
-        return ground.lastsTheWave() ? Zone.UNTIL_WAVE_END
-                : ground.lifetimeTicks() + (kind.isPayload() ? spec.payload().extraTicks() : 0);
-    }
-
-    private void keepNewestFlares(Zone flare) {
-        this.fight.flares.removeIf(old -> !old.isBurning());
-        this.fight.flares.add(flare);
-        while (this.fight.flares.size() > FlareMechanic.FLARES_KEPT) {
-            this.fight.flares.removeFirst().putOut();
-        }
+                this.shells.flight(shell), held.kind().look(), held.carried().map(ShellKind::look),
+                (x, y, gameTime) -> this.impact.land(x, y, shell, gameTime)));
     }
 
     /** The shells it has ready, front first. Any thread. */
     public Magazine magazine() {
-        return this.magazine;
+        return this.magazine.magazine();
     }
 
     /** How many front shells one firing loads: one, or a volley's. Any thread. */
     public int loadingCount() {
-        return this.loading;
+        return this.magazine.loadingCount();
     }
 
     /** Every kind of shell it can load, in the kinds' order: each kind it draws, and the Nuke while Heavies fuse. */
     public List<ShellKind> loadableKinds() {
-        return this.loadable.get(this.mechanics.all(), this.loadableWith);
-    }
-
-    private List<ShellKind> kindsLoadedWith(List<MortarMechanic> owned) {
-        MagazineSpec spec = this.spec(owned).magazine();
-        return Arrays.stream(ShellKind.values()).filter(spec::owns).toList();
+        return this.magazine.loadableKinds(this.mechanics.all());
     }
 
     /** What share of the shells it fires are each kind, over a long run of draws; worked out again only as it changes. */
     public Map<ShellKind, Float> shellChances() {
-        return this.shellOdds().chances();
-    }
-
-    private ShellOdds shellOdds() {
-        return this.odds.get(this.spec(this.mechanics.all()).magazine(), ShellOdds::of);
+        return this.magazine.chances();
     }
 
     /**
@@ -597,7 +271,7 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
             }
         }
         after.addAll(MortarUpgrades.MECHANICS.mechanicsOf(node));
-        return chanceChange(this.shellChances(), this.spec(after).magazine().chances()).map(change -> {
+        return chanceChange(this.shellChances(), this.rules.of(after).magazine().chances()).map(change -> {
             List<TermText> sentences = new ArrayList<>(words.sentences());
             sentences.add(change);
             return NodeWords.of(words.name(), words.stats(), sentences).withChosenOver(words.chosenOver());
@@ -623,67 +297,12 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
 
     /** Its magazine as the pane shows it. */
     public MagazineView magazineView() {
-        MortarSpec spec = this.spec(this.mechanics.all());
-        List<HeldShell> held = this.magazine.held();
-        int loads = Math.min(spec.volley().shells(), held.size());
-        List<LinedUpShell> next = spec.volley().sequence(held.subList(0, loads));
-        List<LinedUpShell> lined = new ArrayList<>(next);
-        held.subList(loads, held.size()).forEach(shell -> lined.add(LinedUpShell.held(shell)));
-        return new MagazineView(lined.stream().map(shell -> shell.withShell(asFired(shell.shell(), spec))).toList(),
-                next.size(), this.shellChances(), this.shellProfiles());
+        return this.profiles.view();
     }
 
     /** What each kind it can load does as it would fire it now; worked out again only as its stats or nodes change. */
     public List<ShellProfile> shellProfiles() {
-        List<MortarMechanic> owned = this.mechanics.all();
-        TowerStats stats = this.published.stats();
-        return this.profiles.filter(last -> last.stats() == stats && last.owned().equals(owned)).orElseGet(() -> {
-            MortarSpec spec = this.spec(owned);
-            ShellProfiles fresh = new ShellProfiles(stats, owned,
-                    this.profiledShells(spec).stream().map(shell -> this.profileOf(shell, stats, spec)).toList());
-            this.profiles = Optional.of(fresh);
-            return fresh;
-        }).profiles();
-    }
-
-    /** Every kind it can load, and with Coated Shells a Normal carrying each payload it can load. */
-    private List<HeldShell> profiledShells(MortarSpec spec) {
-        List<ShellKind> kinds = this.loadableKinds();
-        List<HeldShell> shells = new ArrayList<>(kinds.stream().map(kind -> new HeldShell(kind, Optional.empty())).toList());
-        kinds.stream().filter(ShellKind::isPayload).map(payload -> HeldShell.behind(ShellKind.NORMAL, Optional.of(payload)))
-                .map(shell -> asFired(shell, spec)).filter(shell -> shell.carried().isPresent()).forEach(shells::add);
-        return List.copyOf(shells);
-    }
-
-    private ShellProfile profileOf(HeldShell held, TowerStats stats, MortarSpec spec) {
-        ShellKind kind = held.kind();
-        Shell shell = new Shell(kind, held.carried(), stats);
-        BlastRadii radii = this.blastOf(shell, spec);
-        float cell = this.site.cellPixels();
-        int damage = kind.damage(stats.damage(), stats.value(TowerStat.NORMAL_DAMAGE),
-                stats.value(TowerStat.HEAVY_DAMAGE));
-        Set<EffectKind> applies = EnumSet.noneOf(EffectKind.class);
-        if (spec.crackStacks() > 0) {
-            applies.add(EffectKind.CRACKED);
-        }
-        applies.addAll(kind.applies());
-        held.carried().flatMap(ShellKind::ground).ifPresent(ground -> {
-            ground.kind().fuels().ifPresent(applies::add);
-            ground.kind().slows().ifPresent(applies::add);
-        });
-        if (kind == ShellKind.HEAVY) {
-            spec.heavy().applies().ifPresent(applies::add);
-        }
-        ShellProfile profile = ShellProfile.of(kind, Damage.of(kind.damageType(), damage),
-                this.shellStats(shell).speed() * TickRate.TICKS_PER_SECOND / cell,
-                new ShellProfile.Blast(radii.core() / cell, radii.edge() / cell, radii.edgeShare(), List.copyOf(applies)));
-        ShellProfile carrying = held.carried().flatMap(payload -> payload.ground().map(ground -> profile.withCarry(
-                new ShellProfile.Carry(payload, ground.kind(), carriedShare(ground, spec)))))
-                .orElse(profile);
-        return kind.ground().map(ground -> carrying.withGround(new ShellProfile.Ground(ground.kind(),
-                        this.groundRadius(kind, ground, radii, spec) / cell, this.groundLifetime(kind, ground, spec),
-                        ground.pulse())))
-                .orElse(carrying);
+        return this.profiles.profiles();
     }
 
     /** {@code tower}'s magazine as the pane shows it, when it is a Mortar. */
@@ -704,7 +323,7 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
      */
     public static boolean loadMagazine(Tower tower, Magazine magazine) {
         Optional<MortarTower> mortar = TowerVisitor.mortarOf(tower);
-        mortar.ifPresent(it -> it.magazine = magazine);
+        mortar.ifPresent(it -> it.magazine.load(magazine));
         return mortar.isPresent();
     }
 
@@ -714,8 +333,7 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
      * Only while no tick runs.
      */
     public static void drawMagazineAfresh(Tower tower) {
-        TowerVisitor.mortarOf(tower).ifPresent(it -> it.magazine = Magazine.drawn(it.spec(it.mechanics.all()).magazine(),
-                it.random));
+        TowerVisitor.mortarOf(tower).ifPresent(it -> it.magazine.drawAfresh(it.rules.now()));
     }
 
     /** How much of the reload under way is still to run, however long: 1 as a shell leaves, 0 once the next is ready. */
@@ -739,51 +357,7 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
 
     /** Blasts that went off in the last few ticks, for the detonation the board draws. */
     public List<BlastMark> getBlastMarks() {
-        return List.copyOf(this.blastMarks);
-    }
-
-    /**
-     * Shells a second over a long run: a volley loads several shells for a longer reload, and each kind takes its own
-     * time to load, so the rate is over the whole cycle and every kind by its share of the shells.
-     */
-    @Override
-    public List<TowerStatLine> attackRows(AttackRows rows, TowerStats stats, Function<TowerStat, List<StatPart>> parts) {
-        VolleySpec volley = this.spec(this.mechanics.all()).volley();
-        double loadTime = averageLoadTime(this.shellOdds(), stats);
-        return rows.byHit(DamageType.PHYSICAL, stats, parts, rows.derived(TowerStatRow.FIRE_RATE,
-                TowerStat.ATTACK_SPEED, stats, parts, at -> (float) (volley.fired() * TickRate.TICKS_PER_SECOND
-                        * at.attackRate() / ((COOLDOWN_MAX + 1) * volley.reloadFactor() * loadTime))));
-    }
-
-    /** What each shell does is on its sheet in the magazine, not on the tower's: its blast, its hit, its speed. */
-    @Override
-    public Set<TowerStat> unlistedRows() {
-        return SHELL_ROWS;
-    }
-
-    /** The shell loading, when it is any kind but a Normal. */
-    @Override
-    public FightReadout readout(Function<TowerStat, StatBreakdown> live) {
-        return this.magazine.front().term().map(term -> FightReadout.of(List.of(TowerBuffState.of(term,
-                term.describe())))).orElse(FightReadout.none());
-    }
-
-    @Override
-    public SheetHeading heading() {
-        return SheetHeading.of("Lobs a slow, unguided shell from its magazine, which draws each new shell by lot.",
-                this.published.upgrades().targeting().map(TargetPriority::label).orElse("first"));
-    }
-
-    @Override
-    public List<AppliedEffect> baseApplies() {
-        int stacks = this.spec(this.mechanics.all()).crackStacks();
-        if (stacks == 0) {
-            return List.of();
-        }
-        return List.of(new AppliedEffect(EffectKind.CRACKED, List.of(new AppliedEffect.Source(this.displayName(),
-                TermText.of("every shell gives a share of " + (stacks == 1 ? "a stack" : stacks + " stacks") + " of ")
-                        .plus(EffectKind.CRACKED)
-                        .plus(" for " + TermNumbers.seconds(EffectKind.CRACKED_TICKS / TickRate.TICKS_PER_SECOND))))));
+        return this.impact.blastMarks();
     }
 
     @Override
@@ -794,7 +368,6 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
     /** What a fight changes, as {@link #ready()} builds it; a wave's end replaces it whole. */
     @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
     private static final class MortarFight {
-        private final List<Zone> flares = new ArrayList<>();
         private final List<VolleyShell> volleyLeft = new ArrayList<>();
         private final FireClock clock = new FireClock(COOLDOWN_MAX);
         /** How many periods the reload under way takes: the volley's factor times the load time of what it loads. */

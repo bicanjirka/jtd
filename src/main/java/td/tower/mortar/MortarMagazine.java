@@ -1,0 +1,126 @@
+package td.tower.mortar;
+
+import td.tower.KeptAnswer;
+import td.tower.TowerStat;
+import td.tower.TowerStats;
+import td.util.RandomSource;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+
+/**
+ * A Mortar's magazine: the shells it holds front first, drawn by lot behind as they leave, how long loading them takes,
+ * and the share of each kind it fires. It is build state, not fight state: a wave starts from the magazine the last one
+ * left, and the save keeps it.
+ */
+final class MortarMagazine {
+
+    private final MortarRules rules;
+    private final RandomSource random;
+    /** The chances last worked out, kept for the draw they were worked out for. */
+    private final KeptAnswer<MagazineSpec, ShellOdds> odds = KeptAnswer.byEquality();
+    /** The frame reads the kinds every frame and they change only with the mechanics, so they are kept until then. */
+    private final KeptAnswer<List<MortarMechanic>, List<ShellKind>> loadable = KeptAnswer.byEquality();
+    private final Function<List<MortarMechanic>, List<ShellKind>> loadableWith = this::kindsLoadedWith;
+    private volatile Magazine magazine = Magazine.opener();
+    private volatile int loading = 1;
+
+    MortarMagazine(MortarRules rules, RandomSource random) {
+        this.rules = rules;
+        this.random = random;
+    }
+
+    /** Drops the kinds {@code spec} no longer draws and draws behind; one firing now loads its volley's shells. */
+    void keepTo(MortarSpec spec) {
+        this.magazine = this.magazine.keptTo(spec.magazine(), this.random);
+        this.loading = spec.volley().shells();
+    }
+
+    /**
+     * Takes the front shells off, as many as a firing under {@code spec} loads, and draws behind them; answers how many
+     * periods the reload then takes at {@code stats}: the volley's factor times the load time of what it loads next.
+     */
+    double take(List<HeldShell> front, MortarSpec spec, TowerStats stats) {
+        VolleySpec volley = spec.volley();
+        this.magazine = this.magazine.fired(front.size(), spec.magazine(), this.random);
+        return volley.reloadFactor() * loadTime(front.getLast().kind(), this.magazine.front(volley.shells()), stats);
+    }
+
+    /** The shells it has ready, front first. Any thread. */
+    Magazine magazine() {
+        return this.magazine;
+    }
+
+    /** Loads {@code magazine} as a save kept it: only while no tick runs. */
+    void load(Magazine magazine) {
+        this.magazine = magazine;
+    }
+
+    /** Draws it full from what {@code spec} draws, the shells it held before let go. Only while no tick runs. */
+    void drawAfresh(MortarSpec spec) {
+        this.magazine = Magazine.drawn(spec.magazine(), this.random);
+    }
+
+    /** How many front shells one firing loads: one, or a volley's. Any thread. */
+    int loadingCount() {
+        return this.loading;
+    }
+
+    /** Every kind of shell it can load, in the kinds' order: each kind it draws, and the Nuke while Heavies fuse. */
+    List<ShellKind> loadableKinds(List<MortarMechanic> owned) {
+        return this.loadable.get(owned, this.loadableWith);
+    }
+
+    private List<ShellKind> kindsLoadedWith(List<MortarMechanic> owned) {
+        MagazineSpec spec = this.rules.of(owned).magazine();
+        return Arrays.stream(ShellKind.values()).filter(spec::owns).toList();
+    }
+
+    /** What share of the shells it fires are each kind, over a long run of draws; worked out again only as it changes. */
+    Map<ShellKind, Float> chances() {
+        return this.shellOdds().chances();
+    }
+
+    private ShellOdds shellOdds() {
+        return this.odds.get(this.rules.now().magazine(), ShellOdds::of);
+    }
+
+    /**
+     * The load time of a shell it fires at {@code stats}, over a long run of draws: each kind's by its share of the
+     * shells, and a chained light one's by the share of chained shells.
+     */
+    double averageLoadTime(TowerStats stats) {
+        ShellOdds odds = this.shellOdds();
+        double unchained = odds.chances().entrySet().stream()
+                .mapToDouble(entry -> entry.getValue() * stats.value(entry.getKey().loadStat())).sum();
+        return unchained + odds.chained() * stats.value(TowerStat.NORMAL_LOAD) * (stats.value(TowerStat.CHAIN_LOAD) - 1f);
+    }
+
+    /**
+     * How long loading {@code next} takes after {@code fired}, as a share of the reload: the mean of each shell's load
+     * time, a light one's chained when the shell in front of it is light too.
+     */
+    private static double loadTime(ShellKind fired, List<ShellKind> next, TowerStats stats) {
+        double total = 0.0;
+        ShellKind before = fired;
+        for (ShellKind kind : next) {
+            total += loadTimeOf(before, kind, stats);
+            before = kind;
+        }
+        return next.isEmpty() ? 1.0 : total / next.size();
+    }
+
+    private static double loadTimeOf(ShellKind before, ShellKind kind, TowerStats stats) {
+        float own = stats.value(kind.loadStat());
+        return before.isLight() && kind.isLight() ? own * stats.value(TowerStat.CHAIN_LOAD) : own;
+    }
+
+    private record ShellOdds(Map<ShellKind, Float> chances, float chained) {
+
+        static ShellOdds of(MagazineSpec spec) {
+            return new ShellOdds(spec.chances(), spec.chainedShare());
+        }
+    }
+}

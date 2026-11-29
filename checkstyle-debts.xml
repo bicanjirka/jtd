@@ -10,7 +10,6 @@
 <suppressions>
     <!-- Over the length at which a file must say its one job (docs/DESIGN.md §2). -->
     <suppress id="fileLength" files="[\\/]td[\\/]enemy[\\/]DefinedEnemyMob\.java$"/>
-    <suppress id="fileLength" files="[\\/]td[\\/]tower[\\/]mortar[\\/]MortarTower\.java$"/>
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]BlastArt\.java$"/>
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]Java2DFrameRenderer\.java$"/>
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]PanelDev\.java$"/>
