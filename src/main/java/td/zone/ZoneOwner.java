@@ -28,6 +28,11 @@ public interface ZoneOwner {
             public void dealPeriodicDamage(EnemyMob target, Damage damage) {
                 DamageSink.none().apply(damage);
             }
+
+            @Override
+            public boolean isGone() {
+                return false;
+            }
         };
     }
 
@@ -35,4 +40,7 @@ public interface ZoneOwner {
 
     /** Deals {@code damage} to {@code target} at once, as periodic damage: it never crits. */
     void dealPeriodicDamage(EnemyMob target, Damage damage);
+
+    /** Whether the owner has left the board, sold or torn down: its zones fade out as at a wave's clear. */
+    boolean isGone();
 }

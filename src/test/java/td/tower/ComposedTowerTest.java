@@ -440,14 +440,16 @@ class ComposedTowerTest {
     }
 
     @Test
-    void dealDamageIsANoOpOnceTheTowerHasBeenCleanedUp() {
+    void neitherAHitNorAnEffectLandsOnceTheTowerHasBeenCleanedUp() {
         ComposedTower<SniperTower> tower = TowerFixtures.sniper(this.context, 0, 0);
         EnemyMob enemy = EnemyFixtures.plainMob(this.context, 10, 3);
 
         tower.doCleanup();
         tower.parts().hits().deal(enemy, Damage.physical(4000));
+        tower.parts().hits().apply(enemy, sink -> Effect.dazed(20, sink));
 
         assertThat(enemy.isDead()).isFalse();
+        assertThat(enemy.activeEffectKinds()).isEmpty();
         assertThat(tower.getDamageDealt()).isZero();
         assertThat(tower.getKillCount()).isZero();
     }

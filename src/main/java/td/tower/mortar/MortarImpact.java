@@ -2,7 +2,6 @@ package td.tower.mortar;
 
 import td.damage.AttackProfile;
 import td.damage.Damage;
-import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.enemy.EnemyMob;
@@ -20,12 +19,10 @@ import td.tower.targeting.InRangeTargetQuery;
 import td.util.ThreadConfined;
 import td.zone.Zone;
 import td.zone.ZoneEffects;
-import td.zone.ZoneOwner;
 import td.zone.ZoneRoster;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Function;
 
 /**
  * Where a Mortar's shell lands: a hit on everyone within its edge, the core in full, with Crack, a carried payload's
@@ -41,17 +38,6 @@ final class MortarImpact {
     private final ZoneRoster zones;
     private final MortarShells shells;
     private final MortarRules rules;
-    private final ZoneOwner zoneOwner = new ZoneOwner() {
-        @Override
-        public void applyEffect(EnemyMob target, Function<DamageSink, Effect> effect) {
-            MortarImpact.this.hits.apply(target, effect);
-        }
-
-        @Override
-        public void dealPeriodicDamage(EnemyMob target, Damage damage) {
-            MortarImpact.this.hits.dealPeriodic(target, damage);
-        }
-    };
     private final List<BlastMark> blastMarks = new ArrayList<>();
     private List<Zone> flares = new ArrayList<>();
 
@@ -121,7 +107,7 @@ final class MortarImpact {
     /** A Normal that carries a payload puts a share of a pulse of that payload's ground on what its blast reaches. */
     private void carryPayload(EnemyMob enemy, FiredShell shell, MortarSpec spec) {
         shell.carried().flatMap(ShellKind::ground).ifPresent(ground -> ZoneEffects.touch(ground.kind(),
-                MortarShells.carriedShare(ground, spec), this.zoneOwner, enemy));
+                MortarShells.carriedShare(ground, spec), this.hits.zoneOwner(), enemy));
     }
 
     private void crack(EnemyMob enemy, MortarSpec spec) {
@@ -156,7 +142,7 @@ final class MortarImpact {
         ShellKind kind = shell.kind();
         kind.ground().ifPresent(ground -> {
             Zone zone = new Zone(ground.kind(), x, y, this.shells.groundRadius(kind, ground, blast, spec),
-                    MortarShells.groundLifetime(kind, ground, spec), ground.pulse(), this.zoneOwner);
+                    MortarShells.groundLifetime(kind, ground, spec), ground.pulse(), this.hits.zoneOwner());
             this.zones.add(zone);
             if (kind == ShellKind.FLARE) {
                 this.keepNewestFlares(zone);

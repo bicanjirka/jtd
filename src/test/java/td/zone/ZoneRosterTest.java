@@ -277,6 +277,22 @@ class ZoneRosterTest {
     }
 
     @Test
+    void aZoneWhoseOwnerLeftTheBoardFadesOutOverTheSettleWhateverLifeItHadLeft() {
+        Zone lasting = Zone.haste(100, 100, RADIUS, 1000 * LIFETIME, this.owner);
+        this.world.zones().add(lasting);
+        this.tick(0, 1);
+        float before = lasting.lifeLeft();
+
+        this.owner.leave();
+        this.tick(1, 1 + Zone.SETTLE_TICKS / 2);
+        float halfway = lasting.lifeLeft();
+        this.tick(1 + Zone.SETTLE_TICKS / 2, 1 + Zone.SETTLE_TICKS);
+
+        assertThat(halfway).isLessThan(before).isGreaterThan(0f);
+        assertThat(this.world.zones().zones()).isEmpty();
+    }
+
+    @Test
     void aZoneMadeAfterTheWaveEndedFadesToo() {
         this.world.zones().endWave();
 

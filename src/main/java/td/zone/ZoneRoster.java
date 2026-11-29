@@ -84,7 +84,10 @@ public final class ZoneRoster {
         return worst;
     }
 
-    /** Pulses every zone due to, ages them all, and drops the ones whose life is over. */
+    /**
+     * Pulses every zone due to, ages them all, and drops the ones whose life is over. A zone whose owner has left the
+     * board fades out from this tick.
+     */
     public void doTick(int gameTime) {
         if (this.zones.isEmpty()) {
             return;
@@ -92,6 +95,9 @@ public final class ZoneRoster {
         Map<EnemyMob, Set<ZoneKind>> touched = new IdentityHashMap<>();
         List<Zone> ended = new ArrayList<>();
         for (Zone zone : this.zones) {
+            if (zone.isOrphaned()) {
+                zone.clear();
+            }
             if (zone.kind() == ZoneKind.WARD_MINE) {
                 if (zone.isArmed()) {
                     this.stepOn(zone);

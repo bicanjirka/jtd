@@ -13,6 +13,7 @@ import td.enemy.EnemyMob;
 import td.enemy.HitResult;
 import td.util.RandomSource;
 import td.util.ThreadConfined;
+import td.zone.ZoneOwner;
 
 import java.util.function.Function;
 
@@ -31,6 +32,23 @@ public final class TowerHits {
     private final TowerAccounting accounting;
     private final EconomyLedger economy;
     private final RandomSource random;
+    private final ZoneOwner zoneOwner = new ZoneOwner() {
+        @Override
+        public void applyEffect(EnemyMob target, Function<DamageSink, Effect> effect) {
+            TowerHits.this.apply(target, effect);
+        }
+
+        @Override
+        public void dealPeriodicDamage(EnemyMob target, Damage damage) {
+            TowerHits.this.dealPeriodic(target, damage);
+        }
+
+        @Override
+        public boolean isGone() {
+            return TowerHits.this.retired;
+        }
+    };
+    // Written on the thread that sells, read by the game loop's hits and zones.
     private volatile boolean retired;
 
     TowerHits(Tower owner, TowerStatPublisher published, TowerAccounting accounting, EconomyLedger economy,
@@ -111,6 +129,9 @@ public final class TowerHits {
 
     /** As {@link #apply(EnemyMob, Function)}, with the effect's damage dealt as {@code attack}. */
     public void apply(EnemyMob target, Function<DamageSink, Effect> effect, AttackProfile attack) {
+        if (this.retired) {
+            return;
+        }
         target.applyEffect(effect.apply(d -> this.deal(target, d, attack)), this.origin);
     }
 
@@ -127,7 +148,15 @@ public final class TowerHits {
         this.apply(target, sink -> Effect.revealed(durationTicks, sink));
     }
 
-    /** The tower is sold or torn down: nothing lands from now on. */
+    /** The owner of the zones the tower leaves: what they do lands through here, and they fade once it retires. */
+    public ZoneOwner zoneOwner() {
+        return this.zoneOwner;
+    }
+
+    /**
+     * The tower is sold or torn down: nothing lands from now on, a shell still in flight included, and the zones it
+     * left fade out.
+     */
     void retire() {
         this.retired = true;
     }

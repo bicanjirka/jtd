@@ -7,6 +7,7 @@ import td.economy.EconomyLedger;
 import td.fixtures.BoardFixtures;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
+import td.tower.sniper.SniperTower;
 import td.world.GameWorld;
 import td.world.RecordingGameHost;
 
@@ -53,6 +54,16 @@ class TowerRosterTest {
         assertThat(this.roster.all()).doesNotContain(tower);
         assertThat(this.economy.getCredits()).isEqualTo(tower.getSellPrice());
         assertThat(this.host.lastClearedCell).containsExactly(2, 3);
+    }
+
+    @Test
+    void sellingATowerLetsGoOfTheZonesItLeft() {
+        ComposedTower<SniperTower> tower = TowerFixtures.sniper(this.context, 2, 3);
+        this.roster.add(tower);
+
+        this.roster.sell(tower);
+
+        assertThat(tower.parts().hits().zoneOwner().isGone()).isTrue();
     }
 
     @Test

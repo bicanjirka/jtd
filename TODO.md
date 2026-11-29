@@ -104,14 +104,6 @@ worked on, not as a job of its own. The delegates' findings are in `docs/plans/s
 - `RandomPlayInvariantTest.randomPlayKeepsTheRules[1]` runs at about its 5 s limit and fails on a busy machine:
   shorten the play or split the case.
 
-### A sold tower's zones stop dealing damage
-
-**Where:** `ComposedTower.doCleanup` retires `TowerHits`, so a zone the sold tower left keeps its slows and reveals
-but its pulses land no hit. It was so before the quality run.
-**Approach:** a gameplay decision first: either a sold tower's fire keeps burning (the zone needs an owner that
-outlives the tower and credits nobody) or the zone ends with the sale (`Zone.putOut` from the roster's sell). Then a
-test of the chosen rule in `GameEngineTest`.
-
 ### The zones loadout is over budget in the paint
 
 **Where:** `td.PerformanceHarness zones` reports a paint p99 of about 10.1-10.6 ms against 10 ms (measured at

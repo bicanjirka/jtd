@@ -115,7 +115,7 @@ public final class Zone {
         return this.lastsUntilWaveEnd() ? 1f : Math.max(0f, 1f - (float) this.ageTicks / this.lifetimeTicks);
     }
 
-    /** The wave is over: it fades out over the settle, whatever life it had left. */
+    /** The wave is over, or its owner has left the board: it fades out over the settle, whatever life it had left. */
     void clear() {
         if (this.clearingSince < 0) {
             this.lifeAtClearing = this.lifeLeft();
@@ -124,8 +124,8 @@ public final class Zone {
     }
 
     /**
-     * Its maker lets it go before its time: it fades out as at a wave's clear. Besides a wave's clear, nothing ends a
-     * zone before its time.
+     * Its maker lets it go before its time: it fades out as at a wave's clear. Besides a wave's clear and its owner
+     * leaving the board, nothing ends a zone before its time.
      */
     public void putOut() {
         this.clear();
@@ -144,6 +144,11 @@ public final class Zone {
     /** Whether it holds until the wave is over rather than for a time. */
     boolean lastsUntilWaveEnd() {
         return this.lifetimeTicks == UNTIL_WAVE_END;
+    }
+
+    /** Whether whoever made it has left the board. */
+    boolean isOrphaned() {
+        return this.owner.isGone();
     }
 
     /** Whether it can set off yet: only a ward mine waits to be armed. */
