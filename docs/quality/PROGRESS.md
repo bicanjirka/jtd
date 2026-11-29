@@ -13,6 +13,16 @@ summary before doing anything else.
   Dependencies and "Excl." marks still hold; timing tests are re-run alone before a failure is believed.
 - Carry on through all seven stages; stop only for what `ORCHESTRATION.md` says needs the user.
 
+## Standing instruction from the user (2026-11-29): the five-method rule
+
+- Keep five methods for interfaces a consumer depends on; **stop applying it to implementer contracts**. Do it at the
+  end of the cleanup (after 29, with or after 31, before the close-out), as its own small step of mine or a delegate's:
+  fold `KindWording` and `KindMark` back into `TowerKind`; exempt `TowerKind`, `TowerVisitor`, `UpgradeCondition` and `Hex`
+  (their names after the rename) by name in the Checkstyle rule with a one-line reason each, and delete their
+  `wideInterface` debts lines; look for other super-interfaces that exist only for the count; reconsider where
+  `prismMark()` sits (it went to `TowerIdentity` because that had room); say the distinction in `docs/DESIGN.md` where
+  the rule is stated. `EnemyWalk`'s line is a consumer interface: it stays a debt or is split.
+
 ## Baselines (taken on `main` at `62e19d5b`, alone)
 
 `mvn verify`: green.
