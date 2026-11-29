@@ -4,12 +4,12 @@ import td.path.Vec2;
 import td.tower.Tower;
 import td.tower.seeker.SeekerTower;
 import td.tower.seeker.ShatterMark;
+import td.ui.render.EffectLook;
 import td.ui.render.FlockDraw;
 import td.ui.render.FlockLook;
 import td.ui.render.IceWakeDraw;
 import td.ui.render.LoadedMissile;
 import td.ui.render.NestDraw;
-import td.ui.render.Palette;
 import td.ui.render.TracerDraw;
 import td.util.ThreadConfined;
 import td.util.TickRate;
@@ -114,14 +114,14 @@ final class SeekerEffectFrameBuilder {
     private void shatter(ShatterMark mark, float progress) {
         float x = (float) mark.at().x();
         float y = (float) mark.at().y();
-        Palette ice = MissileArt.paletteOf(ProjectileFrameBuilder.loadedMissileOf(mark.kind().look()));
+        EffectLook ice = MissileArt.lookOf(ProjectileFrameBuilder.loadedMissileOf(mark.kind().look()));
         float head = mark.radius() * (float) Easing.out(progress);
         float tail = Math.max(0f, head - this.scale * SHATTER_SHARD_CELLS);
         for (int i = 0; i < SHATTER_SHARDS; i++) {
             double angle = i * 2 * Math.PI / SHATTER_SHARDS + mark.startedAtTick();
             float cos = (float) Math.cos(angle);
             float sin = (float) Math.sin(angle);
-            this.frame.add(new TracerDraw(ice, Palette.PROJECTILE_FROST, x + cos * tail, y + sin * tail,
+            this.frame.add(new TracerDraw(ice, EffectLook.FROST, x + cos * tail, y + sin * tail,
                     x + cos * head, y + sin * head, this.scale * SHATTER_STROKE_CELLS, 1f - progress));
         }
     }

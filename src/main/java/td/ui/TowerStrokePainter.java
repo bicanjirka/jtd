@@ -1,9 +1,9 @@
 package td.ui;
 
 import td.ui.render.BeamDraw;
+import td.ui.render.EffectLook;
 import td.ui.render.IceWakeDraw;
 import td.ui.render.MarkerLook;
-import td.ui.render.Palette;
 import td.ui.render.RingDraw;
 import td.ui.render.TowerStatusDraw;
 import td.ui.render.TracerDraw;
@@ -60,7 +60,7 @@ final class TowerStrokePainter {
             dash[i] = ICE_WAKE_DASH_CELLS[i] * wake.unit();
         }
         Stroke defaultStroke = g2.getStroke();
-        g2.setColor(ColorAlpha.withAlpha(RoleColors.colorFor(Palette.PROJECTILE_FROST), ICE_WAKE_ALPHA));
+        g2.setColor(ColorAlpha.withAlpha(EffectLooks.color(EffectLook.FROST), ICE_WAKE_ALPHA));
         g2.setStroke(new BasicStroke(Math.max(1f, ICE_WAKE_STROKE_CELLS * wake.unit()), BasicStroke.CAP_ROUND,
                 BasicStroke.JOIN_ROUND, 1f, dash, 0f));
         float r = wake.radius();
@@ -79,7 +79,7 @@ final class TowerStrokePainter {
 
     void paintBeam(Graphics2D g2, BeamDraw beam) {
         Stroke defaultStroke = g2.getStroke();
-        g2.setColor(ColorAlpha.scaleAlpha(RoleColors.colorFor(beam.palette()), beam.alpha()));
+        g2.setColor(ColorAlpha.scaleAlpha(EffectLooks.color(beam.look()), beam.alpha()));
         g2.setStroke(new BasicStroke(beam.strokeWidth(), BasicStroke.CAP_ROUND, BasicStroke.JOIN_BEVEL));
         g2.draw(new Line2D.Float(beam.fromX(), beam.fromY(), beam.toX(), beam.toY()));
         g2.setStroke(defaultStroke);
@@ -88,8 +88,8 @@ final class TowerStrokePainter {
     /** The streak in short pieces, each brighter, wider and nearer the head colour than the one behind it. */
     void paintTracer(Graphics2D g2, TracerDraw tracer) {
         Stroke defaultStroke = g2.getStroke();
-        Color tail = RoleColors.colorFor(tracer.tail());
-        Color head = RoleColors.colorFor(tracer.head());
+        Color tail = EffectLooks.color(tracer.tail());
+        Color head = EffectLooks.color(tracer.head());
         float dx = tracer.toX() - tracer.fromX();
         float dy = tracer.toY() - tracer.fromY();
         for (int i = 0; i < TRACER_PIECES; i++) {

@@ -4,6 +4,7 @@ import td.ui.render.BeamDraw;
 import td.ui.render.BlastDraw;
 import td.ui.render.BulletDraw;
 import td.ui.render.CannonballDraw;
+import td.ui.render.EffectLook;
 import td.ui.render.ExecutionDraw;
 import td.ui.render.FlameDraw;
 import td.ui.render.FlockDraw;
@@ -12,7 +13,6 @@ import td.ui.render.LaserDraw;
 import td.ui.render.LightEdgeDraw;
 import td.ui.render.LitEnemyDraw;
 import td.ui.render.NestDraw;
-import td.ui.render.Palette;
 import td.ui.render.RefundMarkDraw;
 import td.ui.render.RingDraw;
 import td.ui.render.ShadowDraw;
@@ -46,10 +46,10 @@ final class TowerEffectPainter {
             case LitEnemyDraw lit -> BeaconLightArt.litEnemy(g2, lit);
             case TracerDraw tracer -> this.strokes.paintTracer(g2, tracer);
             case CannonballDraw stone -> this.projectiles.paintShell(g2, stone);
-            case SplashDraw splash -> this.projectiles.paintFilledCircle(g2, splash.palette(), splash.centerX(),
+            case SplashDraw splash -> this.projectiles.paintFilledCircle(g2, splash.look(), splash.centerX(),
                     splash.centerY(), splash.radius());
-            case ShadowDraw shadow -> TowerMomentArt.sundial(g2, shadow, RoleColors.colorFor(Palette.TOWER_SUNDIAL),
-                    RoleColors.colorFor(Palette.TOWER_SUNDIAL_UMBRA));
+            case ShadowDraw shadow -> TowerMomentArt.sundial(g2, shadow, EffectLooks.color(EffectLook.SUNDIAL),
+                    EffectLooks.color(EffectLook.SUNDIAL_UMBRA));
             case WardOutlineDraw ward -> this.strokes.paintWardOutline(g2, ward);
             case RingDraw ring -> this.strokes.paintRing(g2, ring);
             case NestDraw nest -> TowerLifeArt.nest(g2, nest);

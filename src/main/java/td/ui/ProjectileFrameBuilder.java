@@ -7,16 +7,14 @@ import td.projectile.MissileProjectile;
 import td.projectile.Projectile;
 import td.projectile.ShellLook;
 import td.ui.render.CannonballDraw;
-import td.ui.render.ColorRole;
+import td.ui.render.EffectLook;
 import td.ui.render.LoadedMissile;
 import td.ui.render.LoadedShell;
 import td.ui.render.MissileDraw;
-import td.ui.render.Palette;
 import td.ui.render.ProjectileDraw;
 import td.ui.render.ShellTrail;
 import td.ui.render.SmokeDraw;
 import td.ui.render.TrailLook;
-import td.ui.render.ZoneLook;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -91,14 +89,14 @@ public final class ProjectileFrameBuilder {
         };
     }
 
-    static ColorRole paletteFor(ShellLook look) {
+    static EffectLook lookFor(ShellLook look) {
         return switch (look) {
-            case NORMAL, HEAVY -> Palette.PROJECTILE_CANNONBALL;
-            case FLARE -> ZoneLook.FLARE;
-            case NAPALM -> Palette.PROJECTILE_NAPALM;
-            case TAR -> Palette.PROJECTILE_TAR;
-            case CRYO -> Palette.PROJECTILE_FROST;
-            case NUKE -> Palette.PROJECTILE_NUKE;
+            case NORMAL, HEAVY -> EffectLook.CANNONBALL;
+            case FLARE -> EffectLook.FLARE;
+            case NAPALM -> EffectLook.NAPALM;
+            case TAR -> EffectLook.TAR;
+            case CRYO -> EffectLook.FROST;
+            case NUKE -> EffectLook.NUKE;
         };
     }
 
@@ -181,7 +179,7 @@ public final class ProjectileFrameBuilder {
         float tailX = streak ? (float) projectile.getPrevX() : x;
         float tailY = streak ? (float) projectile.getPrevY()
                 - this.liftAt(projectile, peak, projectile.getPrevX(), projectile.getPrevY()) : y - lift;
-        this.draws.add(new CannonballDraw(paletteFor(projectile.look()), x, y, lift, shadowScale,
+        this.draws.add(new CannonballDraw(lookFor(projectile.look()), x, y, lift, shadowScale,
                 projectile.stats().size(), tailX, tailY, Optional.of(kind), trail));
     }
 
@@ -221,7 +219,7 @@ public final class ProjectileFrameBuilder {
             float age = (trail.size() - i) / (float) (trail.size() + 1);
             double px = trail.get(i).x();
             double py = trail.get(i).y();
-            this.draws.add(new SmokeDraw(Palette.PROJECTILE_SMOKE, (float) px,
+            this.draws.add(new SmokeDraw(EffectLook.SMOKE, (float) px,
                     (float) py - this.nestLiftAt(projectile, px, py),
                     SMOKE_RADIUS * (1f + age) * projectile.stats().size(), SMOKE_ALPHA * (1f - age)));
         }

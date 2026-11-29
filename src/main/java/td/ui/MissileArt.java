@@ -1,7 +1,7 @@
 package td.ui;
 
+import td.ui.render.EffectLook;
 import td.ui.render.LoadedMissile;
-import td.ui.render.Palette;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -24,11 +24,11 @@ final class MissileArt {
     private MissileArt() {
     }
 
-    static Palette paletteOf(LoadedMissile kind) {
+    static EffectLook lookOf(LoadedMissile kind) {
         return switch (kind) {
-            case FROST -> Palette.PROJECTILE_MISSILE;
-            case RUBY -> Palette.PROJECTILE_RUBY;
-            case SHADE -> Palette.PROJECTILE_SHADE;
+            case FROST -> EffectLook.MISSILE;
+            case RUBY -> EffectLook.RUBY;
+            case SHADE -> EffectLook.SHADE;
         };
     }
 
@@ -36,7 +36,7 @@ final class MissileArt {
     static void paint(Graphics2D g2, LoadedMissile kind, float length, boolean bright) {
         AffineTransform save = g2.getTransform();
         Paint paint = g2.getPaint();
-        Color colour = RoleColors.colorFor(paletteOf(kind));
+        Color colour = EffectLooks.color(lookOf(kind));
         g2.scale(length, length);
         if (bright) {
             g2.setPaint(new RadialGradientPaint(0f, 0f, HALO, new float[] {0f, 1f},

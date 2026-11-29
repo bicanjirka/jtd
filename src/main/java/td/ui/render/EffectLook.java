@@ -1,0 +1,56 @@
+package td.ui.render;
+
+/**
+ * How what a tower sends or does is coloured (its beams, streaks, blasts' rings and discs, shells, stones, missiles and
+ * smoke), keeping the frame model AWT-free; {@code td.ui.EffectLooks} holds each one's colour.
+ */
+public enum EffectLook implements ColorRole {
+    /** A Beacon's ray to an enemy it reveals. */
+    REVEAL_RAY,
+    /** A Beacon's beam on the enemy it holds. */
+    SPOTLIGHT,
+    /** A Beacon's light, and its brightest part. */
+    LIGHT,
+    LIGHT_HIGH,
+    /** The one mark on a tower that has an upgrade it can buy now. */
+    UPGRADE_READY,
+    /** A Burst's blast: its first flash, its ring as it spreads, bright, and darkening as it grows. */
+    SPLASH_FLASH,
+    SPLASH_DETONATION,
+    SPLASH_DETONATION_DARK,
+    /** The Stormcaller's blast, in the colour of its body... */
+    STORMCALLER_FLASH,
+    STORMCALLER_DETONATION,
+    STORMCALLER_DETONATION_DARK,
+    /** ...and the Hexer's. */
+    HEXER_FLASH,
+    HEXER_DETONATION,
+    HEXER_DETONATION_DARK,
+    /** The Stormcaller's arcs, and a charged stone. */
+    ARC,
+    /** A Burst's stone. */
+    STONE,
+    /** A Hexer's cast, from the tower to each enemy it curses. */
+    CAST,
+    /** An Obelisk's sundial shadow, and its shadow in an Umbra field. */
+    SUNDIAL,
+    SUNDIAL_UMBRA,
+    /** The ring round a blast's full-damage core, and fainter round its edge. */
+    BLAST_RING,
+    /** Mortar shells by what they carry; a Heavy's streak ends in its band. */
+    CANNONBALL,
+    HEAVY,
+    NAPALM,
+    TAR,
+    FROST,
+    NUKE,
+    /** A Flare shell, in its ground's colour. */
+    FLARE,
+    /** The veil a lobbed shot casts on the ground: lighter than the floors, which are near black. */
+    SHELL_SHADOW,
+    /** Missiles by kind, and their smoke. */
+    MISSILE,
+    RUBY,
+    SHADE,
+    SMOKE
+}

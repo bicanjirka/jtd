@@ -11,7 +11,7 @@ import td.tower.splash.Stone;
 import td.tower.splash.Wisp;
 import td.ui.render.CannonballDraw;
 import td.ui.render.CurseDraw;
-import td.ui.render.Palette;
+import td.ui.render.EffectLook;
 import td.ui.render.ShellTrail;
 import td.ui.render.SpellOrbDraw;
 import td.ui.render.SpellOrbLook;
@@ -82,7 +82,7 @@ final class SplashEffectFrameBuilder {
             this.curse(tower, splash, tier, curse);
         }
         for (Wisp wisp : splash.wispsInFlight()) {
-            Palette tone = wisp.passive() == Passive.STATIC ? Palette.TOWER_SPLASH_ARC : Palette.TOWER_SPLASH_CAST;
+            EffectLook tone = wisp.passive() == Passive.STATIC ? EffectLook.ARC : EffectLook.CAST;
             this.streak(tone, wisp.from(), new Vec2(tower.getX(), tower.getY()), wisp.flight());
         }
         this.impacts.add(splash);
@@ -201,13 +201,13 @@ final class SplashEffectFrameBuilder {
         float peak = ProjectileFrameBuilder.lobPeak(Math.hypot(stone.to().x() - tower.getX(),
                 stone.to().y() - tower.getY()) / this.scale, this.scale);
         float lift = ProjectileFrameBuilder.lobLift(launch, peak, flown);
-        Palette tone = stone.charged() ? Palette.TOWER_SPLASH_ARC : Palette.TOWER_SPLASH_STONE;
+        EffectLook tone = stone.charged() ? EffectLook.ARC : EffectLook.STONE;
         this.frame.addAt(new CannonballDraw(tone, x, y, lift, ProjectileFrameBuilder.lobShadowScale(flown), STONE_SIZE, x,
                 y - lift, Optional.empty(), Optional.empty()), y);
     }
 
     /** Something flying straight to where it lands, its streak trailing behind its head. */
-    private void streak(Palette tone, Vec2 from, Vec2 to, ShotFlight flight) {
+    private void streak(EffectLook tone, Vec2 from, Vec2 to, ShotFlight flight) {
         double flown = this.flown(flight);
         double tail = Math.max(0, flown - STREAK_SHARE);
         this.frame.add(new TracerDraw(tone, tone, (float) (from.x() + (to.x() - from.x()) * tail),

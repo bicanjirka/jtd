@@ -1,5 +1,6 @@
 package td.ui;
 
+import td.ui.render.EffectLook;
 import td.ui.render.LoadedShell;
 import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
@@ -38,7 +39,7 @@ public final class TowerArtGame {
 
     /** The "an upgrade is ready" arrow round the pen's origin. */
     public static void paintUpgradeArrow(Graphics2D g) {
-        TowerGroundPainter.paintUpgradeArrow(g, 1, RoleColors.colorFor(td.ui.render.Palette.TOWER_UPGRADE_READY));
+        TowerGroundPainter.paintUpgradeArrow(g, 1, EffectLooks.color(EffectLook.UPGRADE_READY));
     }
 
     private static td.ui.render.LoadedMissile missile(String kind) {

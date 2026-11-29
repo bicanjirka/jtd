@@ -5,8 +5,8 @@ import td.tower.splash.Bolt;
 import td.tower.splash.BoltKind;
 import td.tower.splash.SplashTower;
 import td.ui.render.BeamDraw;
+import td.ui.render.EffectLook;
 import td.ui.render.EnemyBodyDraw;
-import td.ui.render.Palette;
 import td.ui.render.RingDraw;
 import td.ui.render.ShockDraw;
 import td.ui.render.SpellBlastDraw;
@@ -125,16 +125,16 @@ final class SplashImpactEffectFrameBuilder {
     }
 
     /** The colours of a Burst's blast: the fork it took tints it like its body. */
-    private record SplashBlastLook(Palette flash, Palette detonation, Palette detonationDark) {
+    private record SplashBlastLook(EffectLook flash, EffectLook detonation, EffectLook detonationDark) {
 
         static SplashBlastLook of(SplashTower.Fork fork) {
             return switch (fork) {
-                case NONE -> new SplashBlastLook(Palette.TOWER_SPLASH_FLASH,
-                        Palette.TOWER_SPLASH_DETONATION, Palette.TOWER_SPLASH_DETONATION_DARK);
-                case STORMCALLER -> new SplashBlastLook(Palette.TOWER_STORMCALLER_FLASH,
-                        Palette.TOWER_STORMCALLER_DETONATION, Palette.TOWER_STORMCALLER_DETONATION_DARK);
-                case HEXER -> new SplashBlastLook(Palette.TOWER_HEXER_FLASH,
-                        Palette.TOWER_HEXER_DETONATION, Palette.TOWER_HEXER_DETONATION_DARK);
+                case NONE -> new SplashBlastLook(EffectLook.SPLASH_FLASH,
+                        EffectLook.SPLASH_DETONATION, EffectLook.SPLASH_DETONATION_DARK);
+                case STORMCALLER -> new SplashBlastLook(EffectLook.STORMCALLER_FLASH,
+                        EffectLook.STORMCALLER_DETONATION, EffectLook.STORMCALLER_DETONATION_DARK);
+                case HEXER -> new SplashBlastLook(EffectLook.HEXER_FLASH,
+                        EffectLook.HEXER_DETONATION, EffectLook.HEXER_DETONATION_DARK);
             };
         }
     }
@@ -157,7 +157,7 @@ final class SplashImpactEffectFrameBuilder {
             float side = i == ARC_SEGMENTS ? 0f : ((i + order) % 2 == 0 ? 1f : -1f);
             float nextX = fromX + dx * t + normalX * side;
             float nextY = fromY + dy * t + normalY * side;
-            this.frame.add(new BeamDraw(Palette.TOWER_SPLASH_ARC, x, y, nextX, nextY, 2f, alpha));
+            this.frame.add(new BeamDraw(EffectLook.ARC, x, y, nextX, nextY, 2f, alpha));
             x = nextX;
             y = nextY;
         }

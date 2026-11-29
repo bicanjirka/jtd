@@ -8,9 +8,9 @@ import td.ui.render.BlastDraw;
 import td.ui.render.BlastGroundDraw;
 import td.ui.render.BlastLook;
 import td.ui.render.BoardFlashDraw;
+import td.ui.render.EffectLook;
 import td.ui.render.FootDustDraw;
 import td.ui.render.MuzzleBlastDraw;
-import td.ui.render.Palette;
 import td.ui.render.PumpSteamDraw;
 import td.ui.render.RingDraw;
 import td.ui.render.ShellCarryDraw;
@@ -203,9 +203,9 @@ final class MortarEffectFrameBuilder {
         float fade = 1f - progress;
         float x = (float) mark.at().x();
         float y = (float) mark.at().y();
-        this.frame.add(new RingDraw(Palette.BLAST_RING, x, y, mark.core(), fade * BLAST_CORE_RING_ALPHA));
+        this.frame.add(new RingDraw(EffectLook.BLAST_RING, x, y, mark.core(), fade * BLAST_CORE_RING_ALPHA));
         if (mark.edge() > mark.core()) {
-            this.frame.add(new RingDraw(Palette.BLAST_RING, x, y, mark.edge(), fade * BLAST_EDGE_RING_ALPHA));
+            this.frame.add(new RingDraw(EffectLook.BLAST_RING, x, y, mark.edge(), fade * BLAST_EDGE_RING_ALPHA));
         }
     }
 
@@ -221,7 +221,7 @@ final class MortarEffectFrameBuilder {
                 double angle = i * 2 * Math.PI / BLAST_FRAGMENTS + mark.startedAtTick();
                 float cos = (float) Math.cos(angle);
                 float sin = (float) Math.sin(angle);
-                this.frame.add(new TracerDraw(Palette.PROJECTILE_CANNONBALL, Palette.TERM_HEAVY_SHELL, x + cos * tail,
+                this.frame.add(new TracerDraw(EffectLook.CANNONBALL, EffectLook.HEAVY, x + cos * tail,
                         y + sin * tail, x + cos * head, y + sin * head, this.scale * FRAGMENT_STROKE_CELLS, fade));
             }
         }

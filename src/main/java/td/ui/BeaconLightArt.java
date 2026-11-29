@@ -1,10 +1,10 @@
 package td.ui;
 
+import td.ui.render.EffectLook;
 import td.ui.render.LightArc;
 import td.ui.render.LightEdgeDraw;
 import td.ui.render.LitEnemyDraw;
 import td.ui.render.MarkerLook;
-import td.ui.render.Palette;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -64,8 +64,8 @@ final class BeaconLightArt {
         if (radius < 1f || envelope <= 0f) {
             return;
         }
-        Color warm = RoleColors.colorFor(Palette.TOWER_AURA_LIGHT);
-        Color high = RoleColors.colorFor(Palette.TOWER_AURA_LIGHT_HIGH);
+        Color warm = EffectLooks.color(EffectLook.LIGHT);
+        Color high = EffectLooks.color(EffectLook.LIGHT_HIGH);
         float cell = edge.radius() / 2.5f;
         float cx = edge.centerX();
         float cy = edge.centerY();
@@ -132,8 +132,8 @@ final class BeaconLightArt {
 
     static void litEnemy(Graphics2D g2, LitEnemyDraw lit) {
         float cell = lit.cellPixels();
-        Color warm = RoleColors.colorFor(Palette.TOWER_AURA_LIGHT);
-        Color high = RoleColors.colorFor(Palette.TOWER_AURA_LIGHT_HIGH);
+        Color warm = EffectLooks.color(EffectLook.LIGHT);
+        Color high = EffectLooks.color(EffectLook.LIGHT_HIGH);
         float breath = 0.85f + 0.15f * (float) Math.sin(2 * Math.PI * lit.seconds() / BREATH_SECONDS + lit.phase());
         float k = lit.light() * breath;
         float ex = lit.x();

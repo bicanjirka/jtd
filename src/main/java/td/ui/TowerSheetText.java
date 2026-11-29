@@ -29,6 +29,7 @@ import td.tower.upgrade.UpgradeBonus;
 import td.tower.upgrade.UpgradeLine;
 import td.tower.upgrade.UpgradeNode;
 import td.ui.render.ColorRole;
+import td.ui.render.EffectLook;
 import td.ui.render.IconFace;
 import td.ui.render.InfoSheet;
 import td.ui.render.LoadedShell;
@@ -349,11 +350,11 @@ final class TowerSheetText {
     private static ColorRole shareTone(ShellKind kind) {
         return switch (kind) {
             case NORMAL -> Palette.SHELL_NORMAL;
-            case HEAVY -> Palette.TERM_HEAVY_SHELL;
+            case HEAVY -> EffectLook.HEAVY;
             case NUKE -> Palette.BLAST_NUKE_RING;
-            case NAPALM -> Palette.PROJECTILE_NAPALM;
+            case NAPALM -> EffectLook.NAPALM;
             case TAR -> ZoneLook.TAR;
-            case CRYO -> Palette.PROJECTILE_FROST;
+            case CRYO -> EffectLook.FROST;
             case FLARE -> ZoneLook.FLARE;
         };
     }

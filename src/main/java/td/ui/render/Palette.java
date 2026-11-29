@@ -17,66 +17,23 @@ public enum Palette implements ColorRole {
     TOWER_MORTAR_BODY,
     TOWER_SEEKER_BODY,
     TOWER_CINDER_BODY,
-    TOWER_AURA_REVEAL_RAY,
-    TOWER_AURA_SPOTLIGHT,
-    TOWER_AURA_LIGHT,
-    TOWER_AURA_LIGHT_HIGH,
     /** Perk icon frames, one role per upgrade tier from the bottom. */
     TOWER_UPGRADE_TIER_0,
     TOWER_UPGRADE_TIER_1,
     TOWER_UPGRADE_TIER_2,
     TOWER_UPGRADE_TIER_3,
-    /** The one mark on a tower that has an upgrade it can buy now. */
-    TOWER_UPGRADE_READY,
     /** The Sniper's aim line, brighter with each Steady Aim stack. */
     TOWER_SNIPER_LASER,
     /** A Silver Rounds shot. */
     TOWER_SNIPER_SILVER,
-    /** A blast's first flash. */
-    TOWER_SPLASH_FLASH,
-    /** A blast's ring as it spreads, bright... */
-    TOWER_SPLASH_DETONATION,
-    /** ...and darkening as it grows. */
-    TOWER_SPLASH_DETONATION_DARK,
-    /** The Stormcaller's arcs. */
-    TOWER_SPLASH_ARC,
-    TOWER_SPLASH_STONE,
-    /** The Stormcaller's shot, in the colour of its body... */
-    TOWER_STORMCALLER_FLASH,
-    TOWER_STORMCALLER_DETONATION,
-    TOWER_STORMCALLER_DETONATION_DARK,
-    /** ...and the Hexer's. */
-    TOWER_HEXER_FLASH,
-    TOWER_HEXER_DETONATION,
-    TOWER_HEXER_DETONATION_DARK,
-    /** A Hexer's cast, from the tower to each enemy it curses. */
-    TOWER_SPLASH_CAST,
     /** The rune over an enemy carrying a hex. */
     HEX_RUNE,
     /** The flame terms' tone. */
     TOWER_STREAM_MIDDLE,
     /** A Normal shell's iron, in a magazine's strip. */
     SHELL_NORMAL,
-    /** The Heavy shell's band. */
-    TERM_HEAVY_SHELL,
-    TOWER_SUNDIAL,
-    TOWER_SUNDIAL_UMBRA,
-    PROJECTILE_CANNONBALL,
-    PROJECTILE_NAPALM,
-    PROJECTILE_TAR,
-    PROJECTILE_FROST,
-    PROJECTILE_NUKE,
-    /** The veil a lobbed shot casts on the ground: lighter than the floors, which are near black. */
-    PROJECTILE_SHADOW,
-    /** The white flash and expanding ring a nuke lands in. */
-    /** The ring round a blast's full-damage core, and fainter round its edge. */
-    BLAST_RING,
-    /** The ring round a nuke's stronger edge. */
+    /** A Nuke shell's tone in a magazine's strip, its glow's green. */
     BLAST_NUKE_RING,
-    PROJECTILE_MISSILE,
-    PROJECTILE_SMOKE,
-    PROJECTILE_RUBY,
-    PROJECTILE_SHADE,
     /** The tone of an ability that charges a ward. */
     STATUS_MARKER_CHARGED,
     /** Ice over a frozen enemy, whiter than the slow and freeze markers. */

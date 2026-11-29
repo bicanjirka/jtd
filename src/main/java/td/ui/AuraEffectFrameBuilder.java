@@ -7,11 +7,11 @@ import td.tower.aura.AuraTower;
 import td.tower.aura.PrismArc;
 import td.tower.aura.RevealedEnemy;
 import td.ui.render.BeamDraw;
+import td.ui.render.EffectLook;
 import td.ui.render.LightArc;
 import td.ui.render.LightEdgeDraw;
 import td.ui.render.LitEnemyDraw;
 import td.ui.render.MarkerLook;
-import td.ui.render.Palette;
 import td.ui.render.TowerStatusDraw;
 import td.util.ThreadConfined;
 import td.util.TickRate;
@@ -67,11 +67,11 @@ final class AuraEffectFrameBuilder {
             float progress = (this.gameTime - reveal.atTick() + (float) this.interpolationAlpha) / REVEAL_RAY_TICKS;
             if (progress >= 0f && progress < 1f) {
                 EnemyMob enemy = reveal.enemy();
-                this.frame.add(new BeamDraw(Palette.TOWER_AURA_REVEAL_RAY, lanternX, lanternY, (float) enemy.getX(),
+                this.frame.add(new BeamDraw(EffectLook.REVEAL_RAY, lanternX, lanternY, (float) enemy.getX(),
                         (float) enemy.getY(), this.scale * REVEAL_RAY_WIDTH_CELLS, 1f - progress));
             }
         }
-        aura.heldEnemy().ifPresent(enemy -> this.frame.add(BeamDraw.solid(Palette.TOWER_AURA_SPOTLIGHT, lanternX,
+        aura.heldEnemy().ifPresent(enemy -> this.frame.add(BeamDraw.solid(EffectLook.SPOTLIGHT, lanternX,
                 lanternY, (float) enemy.getX(), (float) enemy.getY(), this.scale * SPOTLIGHT_WIDTH_CELLS)));
         this.lightEdge(tower, aura);
         this.litEnemies(tower, aura);
