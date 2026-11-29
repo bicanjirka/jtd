@@ -78,7 +78,6 @@ worked on, not as a job of its own. The delegates' findings are in `docs/plans/s
   twenty sites (`Affix`, `KeeperEnemy`, `StormTwinsEnemy`, `LabyrinthLevel`, `DevEffects`, `AbilityText`,
   `EnemyFrameBuilder`, `DisruptionField`, nine test literals). Convert as the enemy's radii were
   (`docs/plans/shipped/quality/reports/Package_32F.md`).
-- `td.tower.mortar.MortarImpact` scans `getEnemies()` for the board-wide flash; `AllTargetQuery` exists for it.
 - `TowerRecord.paid` is written to a save and not read by `restore`: read it or stop writing it (a format change).
 - `td.balance.BoardSurvey` works out a cell's pixel centre by hand, the same sum as `PathBuilder.build`: one method on
   `Point` or in `td.board` would hold the conversion once.
