@@ -8,7 +8,7 @@ rules shared by every tower are in `td/tower/CLAUDE.md`.
   before it built (`AimLock`), never its own. What a stack gives is in the published stats from the moment it is
   built (`holdFocus`), and a shot's wait still runs at the rate it was fired with. The cap and the gain per shot
   are tower stats, so a node changes them as data. A counted shot (every n-th) is
-  a proc that grants a next-shot status; a new kind of round is also a term in `ROUNDS`, which is how its
+  a proc that grants a next-shot status; a new kind of round is also a term in `SniperRifle.ROUNDS`, which is how its
   bullet and the rifle show it.
 - A shot is one `SniperShot`: the owned mechanics `shape` it in purchase order, and it flies as a `Bullet`
   carrying the stats it was fired with. A bullet whose target died in flight is lost, never re-aimed. When
