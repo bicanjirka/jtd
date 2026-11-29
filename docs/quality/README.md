@@ -311,7 +311,7 @@ Read from the repository, no script needed.
 |---|---|---|---|---|
 | Packages in the actor cycle | 21 | 17 | 17 by the same measure (not recounted; the seven kind packages sit inside it under `td.tower`, as the classes did) | 17 (accepted, ADR 0004) |
 | Packages checked acyclic | 0 | 9 | 9, plus `td.key`, and the nine `td.ui` packages each importing only those below it | 9, plus every new leaf |
-| Lines in `checkstyle-debts.xml` (`grep -c "<suppress " checkstyle-debts.xml`) | - | 69 | **18** (8 more were added on the way for the new enum-switch rule; 6 of those are paid) | 0 |
+| Lines in `checkstyle-debts.xml` (`grep -c "<suppress " checkstyle-debts.xml`) | - | 69 | **13** (8 more were added on the way for the new enum-switch rule, all paid; `TODO.md` says what pays each line left) | 0 |
 | Classes that know more than thirty types (`fanOut` lines) | 23 | 23 | **10** | 0 |
 | Base classes that share code (`baseClass` lines) | 3 | 3 | **0** | 0 |
 | `Tower` methods (the limit in `checkstyle.xml`) | 54 | 54 | **0 of its own**: fifteen interfaces of at most five; the limit module is deleted | 5 per interface |

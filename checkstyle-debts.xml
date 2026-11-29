@@ -5,7 +5,8 @@
 
 <!--
   Files that owed a rule on the day the rule was written. The list only shrinks: paying a debt deletes its line in
-  the same commit, and no line is ever added. What each file owes and how to pay it is in docs/quality/.
+  the same commit, and no line is ever added. What each file owes and how to pay it is in TODO.md
+  ("Thirteen files still owe a Checkstyle rule").
 -->
 <suppressions>
     <!-- Over the length at which a file must say its one job (docs/DESIGN.md §2). -->

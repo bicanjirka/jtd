@@ -3,7 +3,25 @@
 The cleanup of `README.md` in this directory, run by one orchestrator with delegates in worktrees
 (`ORCHESTRATION.md`), from `62e19d5b` (2026-11-28) to the tag `quality-done` (2026-11-29). 33 work packages and three
 extras, about 340 commits on `main`, none pushed. Main code went from 817 to 1,021 files; tests from 2,018 to 2,052.
-Every delegate's own report is kept outside the repository in `C:/Users/juras/dev/jtd-quality-baseline/reports/`.
+Every delegate's own report is in `docs/plans/shipped/quality/reports/` (`Package_<nn>.md`; where a row below says
+`reports/...`, it is there). What is still open is in `TODO.md`, not here: this file is a record.
+
+## After the report (2026-11-29, the user's decisions)
+
+- **Five small debts paid** (`a0f39b02`): `EnemyWalk` hands its two reach questions to a new `WalkReach` (what a tower
+  takes); the hex rune and the board text's enemy letters are lookup tables, not enum switches with a default; two
+  tests read an `Optional` as one. **The debts file holds 13 lines**, not the 18 of sections 1 and 4 below.
+- **Everything still open is in `TODO.md`**, under "Architecture and correctness": the live pass that was never made;
+  the thirteen debts lines, each with the change that pays it and the feature it should ride with (`TowerDefense` and
+  `DrawHeight` are accepted and stay); the small structural leftovers; the mechanics no content uses; the system
+  look-and-feel call; a sold tower's zones.
+- **History is left as it is** (about 345 commits, one per step): the fine grain is what a bisect needs if the live
+  pass finds a regression. Three commits are green in verify but recurse in the frame build and must never be
+  bisected onto: `d911ffc1`, `6c084c4d`, `7a061207` (fixed in `30862c67`).
+- **Housekeeping done:** the delegates' worktrees and branches are deleted (every commit is on `main` by cherry-pick),
+  the reports are in the repository, and the scratch directory beside the checkout (`<baseline>` below: reference
+  sheets, pictures, logs, integration scripts) is deleted; the references are regenerable from `main` with the
+  `jtd-balance-tools` and `run-jtd` skills. The tags `quality-stage-1..5` and `quality-done` stay.
 
 ## 0. What stays for the user
 
@@ -232,7 +250,7 @@ says volatile; rules with no unit test that could be tested on values (`reports/
 
 - **`RandomPlayInvariantTest.randomPlayKeepsTheRules[1]` is load-flaky, not broken.** It has a 5 s limit and took
   4.9 s at the starting commit under delegate load (3.8-9.5 s across runs, same spread on `main`). Measured side by
-  side in a worktree of `62e19d5b` kept at `C:/Users/juras/dev/jtd-quality-baseline/wt-base` (remove it at
+  side in a worktree of `62e19d5b` kept at `<baseline>/wt-base` (remove it at
   close-out: `git worktree remove`). A verify that fails only there while delegates run counts as green and is
   confirmed at the next quiet moment. For the final report: the test sits at its limit.
 

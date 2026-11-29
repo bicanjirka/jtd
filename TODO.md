@@ -28,6 +28,90 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 The structural entries below are scheduled in `docs/quality/`, one document per module; an entry here says what
 is wrong, the document says in which order it is paid.
 
+### The quality run was never seen in the live window
+
+**Where:** the cleanup of November 2026 (`docs/quality/PROGRESS.md`) changed about a thousand files and was checked by
+tests, the harness, the balance sheets and headless pictures only. The live `Driver` (`.claude/skills/run-jtd`) reaches
+the window by reflection and was repaired blind twice; four class names it reads moved to `td.ui.hud` and
+`td.ui.upgrade`.
+**Approach:** one `run-jtd` pass; its first run tests the `Driver` itself. Then: keys (menu digit starts a level; in
+play digits buy singles, tower letters place, Esc cancels, Space/P pause or send, D/F/G speeds, Del sells; no game key
+acts with a question open; level over: M, Z, Esc only; dev panel with a field focused: Alt chips, Ctrl+Shift+D); level
+start, a fast double-click on two level cards, back to menu through the confirm and Cancel, restart from button, key
+and overlay; board clicks (select, build, build short of cash, empty ground inspects an enemy); tooltips on header,
+console, dev panel and shop; won and lost overlays; the dev panel's six rows, its shortcuts, Enter and Esc on a field,
+Observe, step and nudge, save and load; the Upgrades panel. A regression found here is bisected on the fine history;
+never bisect onto `d911ffc1`, `6c084c4d` or `7a061207` (green in verify, but the frame build recurses; fixed in
+`30862c67`). Delete this entry after the pass.
+
+### Thirteen files still owe a Checkstyle rule
+
+**Where:** `checkstyle-debts.xml`. No line may be added; each is paid by the change named here, when that code is next
+worked on, not as a job of its own. The delegates' findings are in `docs/plans/shipped/quality/reports/`.
+**Approach:**
+- **With the next enemy feature:** `td.enemy.DefinedEnemyMob` (`fileLength` 683 of 600, `fanOut` 41 of 30). It composes
+  thirteen parts and answers 26 interface methods, plus read forwarders only the frame builders call (`getPrevX/Y`,
+  `getDrawScale`, `getFacingRadians`, `lastIce`, `effectFullness`, `healingPerSecond`, `shieldGauge`, `archetype`,
+  `inDaylight`). Give the frame builders a part that answers the interpolated pose and the drawn gauges, handed out
+  like `moments()`; the forwarders and their types leave the mob. `reports/Package_15.md`.
+- **With the next change to how an enemy is drawn:** `td.ui.enemy.EnemyFrameBuilder` (`fileLength` 684, `fanOut` 37).
+  Split by overlay family (bars and gauges; effect marks and dots; moments such as crit sparks, miss marks, shield
+  flashes), each a builder the body builder calls, as the towers' `*EffectFrameBuilder` are.
+- **With the next change to the info pane:** `td.ui.sheet.InfoSheetDocument` (`fileLength` 640, `fanOut` 53) and
+  `td.ui.sheet.TowerSheetText` (`fanOut` 45). Split by row family (heading, stat rows, term and ability entries); a
+  class per family that turns its rows into document parts.
+- **With the next change to the Upgrades panel:** `td.ui.upgrade.PanelUpgradeTree` (`fanOut` 38) and
+  `UpgradeTreePainter` (`fanOut` 36). Split the painter by what it draws (links, nodes, tier headers); the panel
+  keeps input and layout.
+- **With the next Burst or Mortar work:** `td.tower.burst.BurstTower` (`fanOut` 37) and `td.tower.mortar.MortarTower`
+  (43). What is left is the kind's fixed surface: the records `td.ui` reads, the statics the save and the bench call,
+  the collaborators its blueprint hands over. They fall when the UI and the save read a part's records from the part
+  instead of from the kind. `reports/Package_23B.md`.
+- **Accepted, not to be paid:** `td.TowerDefense` (`fanOut` 39): it is the composition root of the window and what
+  is left is wiring. `td.ui.render.DrawHeight` (`fanOut` 58): one exhaustive switch over every draw record is its
+  job. Their lines stay as the record of the exception; do not add to either.
+
+### Small structural leftovers of the quality run
+
+**Where and approach,** each small enough to do in passing when its file is open:
+- `td.stat.DisruptionAura.radius` is pixels divided by the cell size where every other radius is held in cells: about
+  twenty sites (`Affix`, `KeeperEnemy`, `StormTwinsEnemy`, `LabyrinthLevel`, `DevEffects`, `AbilityText`,
+  `EnemyFrameBuilder`, `DisruptionField`, nine test literals). Convert as the enemy's radii were
+  (`docs/plans/shipped/quality/reports/Package_32F.md`).
+- `td.tower.mortar.MortarImpact` scans `getEnemies()` for the board-wide flash; `AllTargetQuery` exists for it.
+- `TowerRecord.paid` is written to a save and not read by `restore`: read it or stop writing it (a format change).
+- `td.balance.BoardSurvey` works out a cell's pixel centre by hand, the same sum as `PathBuilder.build`: one method on
+  `Point` or in `td.board` would hold the conversion once.
+- Frame builders read the painting side's geometry (`ZoneFrameBuilder.placeStanding` reads `GroundArt.pieces`;
+  `MortarEffectFrameBuilder`, `ScorcherEffectFrameBuilder`, `AerieEffectFrameBuilder`, `TowerSpriteFrameBuilder` and
+  `EnemyFrameBuilder` read `*Foundation`, `*Art` and `EnemyEffects` constants). An AWT-free geometry table both sides
+  read would let the rule say a builder never touches the painting side.
+- One retime method on `Effect` that scales a pool's fuel and any other kind's time, so `EffectAdmission.retimed` makes
+  one call (`docs/plans/shipped/quality/effect.md`, hand-offs).
+- `FakeEnemyMob` (462 lines) stays whole until `TargetSelector.selectFrom`, `TargetQuery.matching`,
+  `HitContext.target` and `ProcPayload.run` take the enemy's narrow interfaces (reports `Package_20.md`, and
+  `Package_23B.md` section 4).
+- 132 lambda parameters the body does not read are named: rename them to `_`, then add Checkstyle's
+  `UnusedLambdaParameterShouldBeUnnamed` and delete the root rule line.
+- `TermIconPainter` builds its own `Font` for a monogram: once it uses `Hud.font`, ban `new Font(` outside `Hud`.
+- Wording that is not quite true: root `CLAUDE.md` "Threading" calls `TowerStats` one `volatile` (it is an
+  `AtomicReference` with compare-and-set); `TowerStats`' Javadoc says "recomputed on the EDT" (also on the game loop);
+  `PreferringSelector.priority`'s Javadoc says the player's priority beats a leak while `td/tower/CLAUDE.md` says the
+  preference is enemy state.
+- Rules with no unit test that could be tested on values (report `Package_20.md` section 6): the freeze meter, daze,
+  Exposed, shield before armor, hurt speed past a shield; soulfire past a burn immunity; the round summary; the copy
+  surcharge, entry order before a build, a passive tower reaching no walk.
+- `RandomPlayInvariantTest.randomPlayKeepsTheRules[1]` runs at about its 5 s limit and fails on a busy machine:
+  shorten the play or split the case.
+
+### A sold tower's zones stop dealing damage
+
+**Where:** `ComposedTower.doCleanup` retires `TowerHits`, so a zone the sold tower left keeps its slows and reveals
+but its pulses land no hit. It was so before the quality run.
+**Approach:** a gameplay decision first: either a sold tower's fire keeps burning (the zone needs an owner that
+outlives the tower and credits nobody) or the zone ends with the sale (`Zone.putOut` from the roster's sell). Then a
+test of the chosen rule in `GameEngineTest`.
+
 ### The zones loadout is over budget in the paint
 
 **Where:** `td.PerformanceHarness zones` reports a paint p99 of about 10.1-10.6 ms against 10 ms (measured at
