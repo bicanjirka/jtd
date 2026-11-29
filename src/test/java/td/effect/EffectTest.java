@@ -35,7 +35,6 @@ class EffectTest {
 
         assertThat(chill.slowStrength()).isEqualTo(0.4f);
         assertThat(chill.fuelLevel()).isZero();
-        assertThat(chill.damagePerTick()).isEqualTo(Damage.none());
     }
 
     @Test
@@ -88,7 +87,6 @@ class EffectTest {
 
         assertThat(freeze.dynamics()).isEqualTo(new EffectDynamics.Encasing(IceKind.FROST));
         assertThat(freeze.stacks()).isZero();
-        assertThat(freeze.damagePerTick()).isEqualTo(Damage.none());
     }
 
     @Test
@@ -97,7 +95,6 @@ class EffectTest {
 
         assertThat(heal.dynamics()).isInstanceOf(EffectDynamics.HealOverTime.class);
         assertThat(heal.healPerTick()).isEqualTo(12);
-        assertThat(heal.damagePerTick()).isEqualTo(Damage.none());
     }
 
     @Test
@@ -105,7 +102,6 @@ class EffectTest {
         Effect bleed = Effect.bleeding(6, 80, DamageSink.none());
 
         assertThat(bleed.dynamics()).isEqualTo(new EffectDynamics.Distance(Damage.physical(6)));
-        assertThat(bleed.damagePerTick()).isEqualTo(Damage.physical(6));
     }
 
     @Test

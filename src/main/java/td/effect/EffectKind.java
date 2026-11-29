@@ -179,17 +179,6 @@ public enum EffectKind implements Term {
     }
 
     /**
-     * Whether this kind is a decaying level rather than a countdown: it ends when the level runs
-     * out, not when one clock does.
-     */
-    public boolean isDecaying() {
-        return switch (this.rule.stacking()) {
-            case POOL, COUNT -> true;
-            case TIMED, SHARES, DOSE -> false;
-        };
-    }
-
-    /**
      * Whether this kind is a fuel pool: damage that decays exponentially, and a debuff that grows a
      * stack every {@code Effect.STACK_INTERVAL_TICKS} while it lasts.
      */

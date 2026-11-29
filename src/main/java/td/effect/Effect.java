@@ -424,14 +424,6 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
         return this.heals().perTick();
     }
 
-    /** A bleed's damage a cell; none for any other family. */
-    public Damage damagePerTick() {
-        return switch (this.dynamics) {
-            case EffectDynamics.OneClock one -> one.perCell();
-            case EffectDynamics.Shares _ -> Damage.none();
-        };
-    }
-
     private EffectDynamics.StackShares shareOfStacks() {
         return switch (this.dynamics) {
             case EffectDynamics.Shares shares -> shares.stackShares();

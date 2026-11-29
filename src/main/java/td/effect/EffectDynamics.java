@@ -83,11 +83,6 @@ public sealed interface EffectDynamics {
             return false;
         }
 
-        /** A bleed's damage a cell walked; none for a family that deals nothing as its carrier walks. */
-        default Damage perCell() {
-            return Damage.none();
-        }
-
         /** This, made of the stronger of its ice and {@code ice} as that lands on it; as it is for any but a freeze. */
         default OneClock encasedAlsoBy(IceKind ice) {
             return this;
