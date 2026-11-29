@@ -17,7 +17,6 @@
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]PanelDev\.java$"/>
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]TowerEffectFrameBuilder\.java$"/>
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]TowerFoundations\.java$"/>
-    <suppress id="fileLength" files="[\\/]td[\\/]tower[\\/]upgrade[\\/]UpgradeTree\.java$"/>
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]EnemyFrameBuilder\.java$"/>
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]InfoSheetDocument\.java$"/>
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]TowerSprites\.java$"/>

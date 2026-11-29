@@ -14,7 +14,6 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
@@ -70,9 +69,10 @@ public final class UpgradeTree {
         this.tierNodes = List.copyOf(own);
         Map<String, UpgradeNode> ids = new LinkedHashMap<>();
         for (UpgradeNode node : this.nodes) {
-            if (ids.putIfAbsent(node.id(), node) != null) {
+            if (ids.containsKey(node.id())) {
                 throw new IllegalArgumentException("Duplicate upgrade node id: " + node.id());
             }
+            ids.put(node.id(), node);
             if (node.tier() >= tiers.size()) {
                 throw new IllegalArgumentException("Upgrade node " + node.id() + " sits above the top tier");
             }
@@ -83,16 +83,15 @@ public final class UpgradeTree {
             });
         }
         this.byId = Map.copyOf(ids);
-        this.clusterByMember = clustersByMember(this.allClusters(), ids);
+        this.clusterByMember = this.clustersByMember();
         Set<String> acyclic = new HashSet<>();
         for (UpgradeNode node : this.nodes) {
-            rejectCycleFrom(node, ids, new LinkedHashSet<>(), acyclic);
+            this.rejectCycleFrom(node, new LinkedHashSet<>(), acyclic);
             for (String before : node.requires().mentionedNodes()) {
-                UpgradeNode required = ids.get(before);
-                if (required != null && required.tier() > node.tier()) {
+                this.node(before).filter(required -> required.tier() > node.tier()).ifPresent(_ -> {
                     throw new IllegalArgumentException("Upgrade node " + node.id() + " comes after " + before
                             + ", a tier above it");
-                }
+                });
             }
         }
         this.mentionedBefore = this.mentionedClosures();
@@ -203,13 +202,21 @@ public final class UpgradeTree {
 
     /** The member of an earlier cluster whose branch {@code node} belongs to: what it hides behind. */
     public Optional<UpgradeNode> branchOf(UpgradeNode node) {
-        return Optional.ofNullable(this.branchMember.get(node.id())).map(this.byId::get);
+        return this.branchMemberOf(node).flatMap(this::node);
     }
 
     /** Whether {@code node} comes after a cluster member {@code owned} has not picked, so the panel leaves it out. */
     public boolean isHidden(UpgradeNode node, UpgradeState owned) {
-        String member = this.branchMember.get(node.id());
-        return member != null && !owned.owns(member);
+        return this.branchMemberOf(node).filter(member -> !owned.owns(member)).isPresent();
+    }
+
+    private Optional<String> branchMemberOf(UpgradeNode node) {
+        return Optional.ofNullable(this.branchMember.get(node.id()));
+    }
+
+    /** Whether another member of {@code node}'s cluster is the active one in {@code owned}. */
+    private boolean isClusterTaken(UpgradeNode node, UpgradeState owned) {
+        return this.clusterOf(node).filter(cluster -> cluster.isTaken(owned)).isPresent();
     }
 
     /** Whether switching picks and downgrading are allowed now: only between waves, never while one is out. */
@@ -312,8 +319,7 @@ public final class UpgradeTree {
         if (owned.owns(node.id())) {
             return false;
         }
-        UpgradeCluster cluster = this.clusterByMember.get(node.id());
-        return this.isOpen(node.tier(), tower, context) && (cluster == null || !cluster.isTaken(owned))
+        return this.isOpen(node.tier(), tower, context) && !this.isClusterTaken(node, owned)
                 && !this.isHidden(node, owned) && node.requires().isSatisfied(tower, context);
     }
 
@@ -363,18 +369,20 @@ public final class UpgradeTree {
      */
     public Optional<UpgradeSwitch> switchFor(UpgradeNode to, UpgradeHolder tower, GameWorld context) {
         UpgradeState owned = tower.upgrades();
-        UpgradeCluster cluster = this.clusterByMember.get(to.id());
-        if (cluster == null || owned.owns(to.id()) || this.byId.get(to.id()) != to) {
+        if (owned.owns(to.id()) || this.byId.get(to.id()) != to) {
             return Optional.empty();
         }
-        Optional<UpgradeNode> from = owned.owned().stream().filter(node -> cluster.contains(node.id())).findFirst();
-        if (from.isEmpty()) {
-            return Optional.empty();
-        }
+        return this.clusterOf(to)
+                .flatMap(cluster -> owned.owned().stream().filter(node -> cluster.contains(node.id())).findFirst())
+                .map(from -> this.switching(from, to, tower, context));
+    }
+
+    /** What {@code tower}'s owned nodes come to when {@code to} takes the place of {@code from}. */
+    private UpgradeSwitch switching(UpgradeNode from, UpgradeNode to, UpgradeHolder tower, GameWorld context) {
         UpgradeState kept = UpgradeState.none();
         List<UpgradeNode> sold = new ArrayList<>();
-        for (UpgradeNode next : owned.owned()) {
-            if (next.equals(from.get())) {
+        for (UpgradeNode next : tower.upgrades().owned()) {
+            if (next.equals(from)) {
                 kept = kept.with(to);
             } else if (this.holds(next, tower, kept, context)) {
                 kept = kept.with(next);
@@ -382,14 +390,12 @@ public final class UpgradeTree {
                 sold.add(next);
             }
         }
-        return Optional.of(new UpgradeSwitch(from.get(), to, sold, kept));
+        return new UpgradeSwitch(from, to, sold, kept);
     }
 
     /** Whether {@code node}, owned, still holds on top of {@code kept}; XP never drops, so it is not asked. */
     private boolean holds(UpgradeNode node, UpgradeHolder tower, UpgradeState kept, GameWorld context) {
-        UpgradeCluster cluster = this.clusterByMember.get(node.id());
-        return node.requires().isSatisfied(tower, kept, context)
-                && (cluster == null || !cluster.isTaken(kept));
+        return node.requires().isSatisfied(tower, kept, context) && !this.isClusterTaken(node, kept);
     }
 
     /** {@code tier}'s singles: its nodes in no cluster, in declaration order. */
@@ -406,11 +412,7 @@ public final class UpgradeTree {
         if (owned.owns(node.id())) {
             return false;
         }
-        UpgradeCluster cluster = this.clusterByMember.get(node.id());
-        if (cluster != null && cluster.isTaken(owned)) {
-            return true;
-        }
-        return node.requires().lockedOut(id -> this.node(id).map(needed -> this.isLockedOut(needed, owned)).orElse(true));
+        return this.isClusterTaken(node, owned) || node.requires().lockedOut(id -> this.node(id).map(needed -> this.isLockedOut(needed, owned)).orElse(true));
     }
 
     /** The nodes {@code after} locks out that {@code before} did not, in declaration order. */
@@ -448,24 +450,12 @@ public final class UpgradeTree {
 
     /** The node that starts {@code node}'s line: back along the node it comes after, while there is one. */
     public UpgradeNode firstOf(UpgradeNode node) {
-        UpgradeNode first = node;
-        Optional<UpgradeNode> before = this.previousInLine(first);
-        while (before.isPresent()) {
-            first = before.get();
-            before = this.previousInLine(first);
-        }
-        return first;
+        return this.previousInLine(node).map(this::firstOf).orElse(node);
     }
 
     /** How far along its line {@code node} is: 1 for a line's first node. */
     public int levelOf(UpgradeNode node) {
-        int level = 1;
-        Optional<UpgradeNode> before = this.previousInLine(node);
-        while (before.isPresent()) {
-            level++;
-            before = this.previousInLine(before.get());
-        }
-        return level;
+        return this.previousInLine(node).map(before -> this.levelOf(before) + 1).orElse(1);
     }
 
     /**
@@ -476,14 +466,9 @@ public final class UpgradeTree {
         if (!node.requires().mentionedNodes().equals(node.requires().requiredNodes())) {
             return Optional.empty();
         }
-        UpgradeNode previous = null;
-        for (UpgradeNode candidate : this.nodes) {
-            if (node.requires().requiredNodes().contains(candidate.id()) && !this.isForkSide(candidate)
-                    && (previous == null || candidate.tier() >= previous.tier())) {
-                previous = candidate;
-            }
-        }
-        return Optional.ofNullable(previous);
+        return this.nodes.stream()
+                .filter(candidate -> node.requires().requiredNodes().contains(candidate.id()) && !this.isForkSide(candidate))
+                .reduce((previous, candidate) -> candidate.tier() >= previous.tier() ? candidate : previous);
     }
 
     /** Every owned cluster member, in purchase order, with the members of its cluster it is not. */
@@ -503,17 +488,17 @@ public final class UpgradeTree {
         return all;
     }
 
-    private static Map<String, UpgradeCluster> clustersByMember(List<UpgradeCluster> clusters,
-                                                                Map<String, UpgradeNode> ids) {
+    private Map<String, UpgradeCluster> clustersByMember() {
         Map<String, UpgradeCluster> byMember = new HashMap<>();
-        for (UpgradeCluster cluster : clusters) {
-            UpgradeNode first = ids.get(cluster.memberIds().getFirst());
+        for (UpgradeCluster cluster : this.allClusters()) {
+            UpgradeNode first = this.memberOf(cluster.memberIds().getFirst());
             for (String id : cluster.memberIds()) {
-                UpgradeNode member = ids.get(id);
-                if (member == null || byMember.putIfAbsent(id, cluster) != null) {
+                UpgradeNode member = this.memberOf(id);
+                if (byMember.containsKey(id)) {
                     throw new IllegalArgumentException("Cluster member missing or in two clusters: " + id);
                 }
-                if (first == null || member.tier() != first.tier() || member.price() != first.price()) {
+                byMember.put(id, cluster);
+                if (member.tier() != first.tier() || member.price() != first.price()) {
                     throw new IllegalArgumentException("A cluster's members share a tier and a price: " + cluster);
                 }
             }
@@ -521,8 +506,12 @@ public final class UpgradeTree {
         return Map.copyOf(byMember);
     }
 
-    private static void rejectCycleFrom(UpgradeNode node, Map<String, UpgradeNode> byId, Set<String> walking,
-                                        Set<String> acyclic) {
+    private UpgradeNode memberOf(String id) {
+        return this.node(id).orElseThrow(
+                () -> new IllegalArgumentException("Cluster member missing or in two clusters: " + id));
+    }
+
+    private void rejectCycleFrom(UpgradeNode node, Set<String> walking, Set<String> acyclic) {
         if (acyclic.contains(node.id())) {
             return;
         }
@@ -530,8 +519,8 @@ public final class UpgradeTree {
             throw new IllegalArgumentException("Upgrade nodes require each other: " + String.join(" -> ", walking)
                     + " -> " + node.id());
         }
-        node.requires().mentionedNodes().stream().map(byId::get).filter(Objects::nonNull)
-                .forEach(required -> rejectCycleFrom(required, byId, walking, acyclic));
+        node.requires().mentionedNodes().stream().flatMap(id -> this.node(id).stream())
+                .forEach(required -> this.rejectCycleFrom(required, walking, acyclic));
         walking.remove(node.id());
         acyclic.add(node.id());
     }
@@ -551,9 +540,8 @@ public final class UpgradeTree {
             List<String> walk = new ArrayList<>(node.requires().mentionedNodes());
             while (!walk.isEmpty()) {
                 String id = walk.removeLast();
-                UpgradeNode before = this.byId.get(id);
-                if (closure.add(id) && before != null) {
-                    walk.addAll(before.requires().mentionedNodes());
+                if (closure.add(id)) {
+                    this.node(id).ifPresent(before -> walk.addAll(before.requires().mentionedNodes()));
                 }
             }
             closures.put(node.id(), Set.copyOf(closure));
@@ -567,13 +555,8 @@ public final class UpgradeTree {
                 .sorted((a, b) -> Integer.compare(this.tierOf(a), this.tierOf(b))).toList();
         Map<String, String> members = new HashMap<>();
         for (UpgradeNode node : this.nodes) {
-            for (UpgradeCluster cluster : byTier) {
-                Optional<String> member = this.memberBehind(node, cluster);
-                if (member.isPresent()) {
-                    members.put(node.id(), member.get());
-                    break;
-                }
-            }
+            byTier.stream().flatMap(cluster -> this.memberBehind(node, cluster).stream()).findFirst()
+                    .ifPresent(member -> members.put(node.id(), member));
         }
         return Map.copyOf(members);
     }

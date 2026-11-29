@@ -21,7 +21,7 @@ final class PathPlanner {
     private final UpgradeNode target;
     private final List<UpgradeNode> steps = new ArrayList<>();
     private UpgradeState assumed;
-    private UpgradePath.Block block;
+    private Optional<UpgradePath.Block> block = Optional.empty();
 
     private PathPlanner(UpgradeTree tree, UpgradeHolder tower, GameWorld context, UpgradeNode target) {
         this.tree = tree;
@@ -53,7 +53,7 @@ final class PathPlanner {
             this.judge(step, before).ifPresent(reason -> this.blockAt(step, reason));
             state = state.with(step);
         }
-        return new UpgradePath(this.target, this.steps, Optional.ofNullable(this.block),
+        return new UpgradePath(this.target, this.steps, this.block,
                 this.tree.newlyLockedOut(owned, state));
     }
 
@@ -64,21 +64,24 @@ final class PathPlanner {
     private void gather(UpgradeNode node) {
         List<String> missing = node.requires().missingNodes(this.tower, this.assumed, this.context).stream().sorted().toList();
         for (String id : missing) {
-            Optional<UpgradeNode> needed = this.tree.node(id);
-            if (needed.isEmpty()) {
-                this.blockAt(node, UpgradePath.Reason.UNREACHABLE);
-            } else if (this.tree.isLockedOut(needed.get(), this.assumed)) {
-                this.blockAt(needed.get(), UpgradePath.Reason.LOCKED_OUT);
-            } else if (this.offTheTargetsLine(needed.get())) {
-                this.blockAt(new UpgradePath.Block(needed.get(), UpgradePath.Reason.CHOOSE_FIRST,
-                        this.alternativesTo(id, node.requires())));
-            } else if (!this.assumed.owns(id)) {
-                this.gather(needed.get());
-            }
+            this.tree.node(id).ifPresentOrElse(needed -> this.gatherNeeded(needed, node.requires()),
+                    () -> this.blockAt(node, UpgradePath.Reason.UNREACHABLE));
         }
         if (!this.assumed.owns(node.id())) {
             this.steps.add(node);
             this.assumed = this.assumed.with(node);
+        }
+    }
+
+    /** Gathers {@code needed}, which {@code requires} misses, unless it is locked out or a pick to leave to the player. */
+    private void gatherNeeded(UpgradeNode needed, UpgradeCondition requires) {
+        if (this.tree.isLockedOut(needed, this.assumed)) {
+            this.blockAt(needed, UpgradePath.Reason.LOCKED_OUT);
+        } else if (this.offTheTargetsLine(needed)) {
+            this.blockAt(new UpgradePath.Block(needed, UpgradePath.Reason.CHOOSE_FIRST,
+                    this.alternativesTo(needed.id(), requires)));
+        } else if (!this.assumed.owns(needed.id())) {
+            this.gather(needed);
         }
     }
 
@@ -90,14 +93,12 @@ final class PathPlanner {
         if (this.tree.clusterOf(node).isEmpty() || this.tree.firstOf(this.target).equals(node)) {
             return false;
         }
-        Optional<UpgradeNode> member = this.tree.branchOf(this.target);
-        while (member.isPresent()) {
-            if (member.get().equals(node)) {
-                return false;
-            }
-            member = this.tree.branchOf(member.get());
-        }
-        return true;
+        return this.tree.branchOf(this.target).filter(member -> this.isOnBranch(member, node)).isEmpty();
+    }
+
+    /** Whether {@code node} is {@code member} or a member that one's branch hides behind, back to the first. */
+    private boolean isOnBranch(UpgradeNode member, UpgradeNode node) {
+        return member.equals(node) || this.tree.branchOf(member).filter(before -> this.isOnBranch(before, node)).isPresent();
     }
 
     /** The other nodes that, owned instead of {@code id}, would leave {@code requires} no longer missing it. */
@@ -127,8 +128,6 @@ final class PathPlanner {
     }
 
     private void blockAt(UpgradePath.Block first) {
-        if (this.block == null) {
-            this.block = first;
-        }
+        this.block = this.block.or(() -> Optional.of(first));
     }
 }
