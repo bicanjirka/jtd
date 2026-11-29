@@ -28,24 +28,11 @@ public final class LevelPlay {
      *                      preview, and what a tower that charges between rounds gets
      * @param decisionTicks how often the player may act during a round
      * @param tickBudget    a play still running after this many ticks ends as it stands
-     * @param stopAtLoss    end the play at the leak that loses the real level, when only the verdict is wanted
      */
-    public record Pacing(int pauseTicks, int decisionTicks, int tickBudget, boolean stopAtLoss) {
+    public record Pacing(int pauseTicks, int decisionTicks, int tickBudget) {
 
         public static Pacing standard() {
-            return new Pacing(60, 20, 200_000, false);
-        }
-
-        public Pacing stoppingAtLoss() {
-            return new Pacing(this.pauseTicks, this.decisionTicks, this.tickBudget, true);
-        }
-
-        public Pacing withPauseTicks(int ticks) {
-            return new Pacing(ticks, this.decisionTicks, this.tickBudget, this.stopAtLoss);
-        }
-
-        Pacing playingOut() {
-            return new Pacing(this.pauseTicks, this.decisionTicks, this.tickBudget, false);
+            return new Pacing(60, 20, 200_000);
         }
     }
 
@@ -73,12 +60,6 @@ public final class LevelPlay {
                            Optional<GameSave> from) {
         return play(survey, spec.createFor(survey, seed), spec.name(), seed, pacing, rules, new Span(from, 0))
                 .record();
-    }
-
-    /** {@link #play(BoardSurvey, PlayerSpec, long, Pacing)}, stopping once round {@code lastRound} is over. */
-    static PlayRecord playThrough(BoardSurvey survey, PlayerSpec spec, long seed, Pacing pacing, int lastRound) {
-        return play(survey, spec.createFor(survey, seed), spec.name(), seed, pacing, Rules.standard(),
-                new Span(Optional.empty(), lastRound)).record();
     }
 
     /**
@@ -153,14 +134,13 @@ public final class LevelPlay {
         });
         RunRecorder recorder = new RunRecorder(engine, lives);
         Turn.Rehearsal rehearsal = (alternative, through) -> play(survey, alternative, name, seed,
-                pacing.playingOut(), rules, new Span(span.from(), through)).record();
+                pacing, rules, new Span(span.from(), through)).record();
         Turn turn = new Turn(engine, recorder, survey, RandomSource.seeded(seed ^ PLAYER_SEED_SALT), rehearsal);
 
         boolean paused = false;
         int pauseStart = 0;
         int roundStart = 0;
         for (int t = 1; t <= pacing.tickBudget() && !engine.outcome().isOver()
-                && !(pacing.stopAtLoss() && recorder.leaks() >= lives)
                 && !(span.through() > 0 && recorder.roundsOver() >= span.through()); t++) {
             if (engine.isWaveReady()) {
                 if (!paused) {

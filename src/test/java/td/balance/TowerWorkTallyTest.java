@@ -78,14 +78,6 @@ class TowerWorkTallyTest {
     }
 
     @Test
-    void itNamesTheKindsItWasCreditedMostOnWithTheirShares() {
-        PlayRecord.TowerWork work = new PlayRecord.TowerWork(new PlayRecord.HitTotals(1000, 0, 0), 1,
-                Map.of("small", 100L, "large", 600L, "middle", 300L));
-
-        assertThat(work.topKinds(2)).isEqualTo("large 60%, middle 30%");
-    }
-
-    @Test
     void aHitThatDidNothingNamesNoKind() {
         DefinedEnemyMob mob = EnemyFixtures.plainMob(this.world, 100, 3);
         Tower tower = this.towerAtCellOf(mob, 0);

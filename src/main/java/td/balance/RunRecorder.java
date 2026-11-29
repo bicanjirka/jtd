@@ -115,11 +115,6 @@ final class RunRecorder {
         this.damageCounted.remove(tower);
     }
 
-    /** The summed full health of every enemy that walked in this round so far. */
-    long healthInSoFar() {
-        return this.healthIn;
-    }
-
     List<PlayRecord.TimedAction> actionsSoFar() {
         return List.copyOf(this.actions);
     }

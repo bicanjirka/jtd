@@ -94,14 +94,6 @@ public final class Turn {
         return this.betweenRounds() ? progress.next() : progress.current();
     }
 
-    /** The waves of round {@code number} (1-based), or none past the last. */
-    public List<Wave> wavesOf(int number) {
-        if (number < 1 || number > this.roundCount()) {
-            return List.of();
-        }
-        return this.engine.getGameWorld().level().wavesAt(number - 1);
-    }
-
     /** What the preview would show of enemy health: 1 unless the rules make enemies tougher or weaker. */
     public float enemyHealthScale() {
         return this.engine.getGameWorld().playtestRules().enemyHealthScale();
@@ -189,17 +181,6 @@ public final class Turn {
         this.recorder.leaving(tower);
         this.engine.getGameWorld().towers().sell(tower);
         this.recorder.acted(this.round, this.offset, new PlayerAction.Sell(cell), before - this.credits());
-    }
-
-    /**
-     * Takes {@code tower} off the board with no refund and no log entry: not a player's choice, but what a check
-     * does to an army to see what the tower was holding.
-     */
-    void discard(Tower tower) {
-        int refund = tower.getSellPrice();
-        this.recorder.leaving(tower);
-        this.engine.getGameWorld().towers().sell(tower);
-        this.engine.getGameWorld().economy().doPay(refund);
     }
 
     /**

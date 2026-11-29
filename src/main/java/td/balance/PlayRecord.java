@@ -11,7 +11,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * Everything one play left behind: how it ended, each round, and its log. Built once by
@@ -164,15 +163,6 @@ public record PlayRecord(Play play, Result result, List<Round> rounds, Log log) 
         /** Points it is credited with per enemy-second in reach: how strong it is for the time it had. */
         public double pointsPerSecondInReach() {
             return this.ticksInReach == 0 ? 0 : DamageUnits.inPoints(this.hits.credited()) / this.secondsInReach();
-        }
-
-        /** The {@code count} enemy kinds it was credited most on, most first, each with its share of the damage. */
-        public String topKinds(int count) {
-            return this.damageByKind.entrySet().stream()
-                    .sorted(Map.Entry.<String, Long>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey()))
-                    .limit(count)
-                    .map(entry -> String.format(Locale.ROOT, "%s %.0f%%", entry.getKey(), 100.0 * entry.getValue() / Math.max(1, this.hits.credited())))
-                    .collect(Collectors.joining(", "));
         }
     }
 
