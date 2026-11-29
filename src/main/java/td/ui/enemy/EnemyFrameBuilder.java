@@ -49,6 +49,7 @@ import td.util.ThreadConfined;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
@@ -67,6 +68,8 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     /** Where Exposed's glint sits off the body's centre, and its size, as shares of the body. */
     private static final float GLINT_OFFSET_SHARE = 0.75f;
     private static final float GLINT_SIZE_SHARE = 0.45f;
+    private static final Map<EffectKind, HexGlyph> RUNES = Map.of(
+            EffectKind.DOOM, HexGlyph.DOOM, EffectKind.BLIGHT, HexGlyph.BLIGHT, EffectKind.BACKLASH, HexGlyph.BACKLASH);
     static final int MISS_MARK_DURATION_TICKS = MomentLength.BEAT.ticks();
     static final int CLOAK_FADE_DURATION_TICKS = MomentLength.SHORT.ticks();
     static final int SHIELD_FLASH_DURATION_TICKS = MomentLength.BLINK.ticks();
@@ -629,12 +632,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
 
     /** The rune a hex is drawn as; empty for every other kind. */
     public static Optional<HexGlyph> runeFor(EffectKind kind) {
-        return switch (kind) {
-            case DOOM -> Optional.of(HexGlyph.DOOM);
-            case BLIGHT -> Optional.of(HexGlyph.BLIGHT);
-            case BACKLASH -> Optional.of(HexGlyph.BACKLASH);
-            default -> Optional.empty();
-        };
+        return Optional.ofNullable(RUNES.get(kind));
     }
 
     /** The dot an effect with no picture of its own earns, if it earns one; every kind is decided here. */

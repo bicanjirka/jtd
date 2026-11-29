@@ -88,7 +88,7 @@ class ChoiceButtonTest {
         this.press(KeyEvent.VK_ENTER);
 
         assertThat(this.choice.chosen()).isEqualTo(BETA);
-        assertThat(this.openList()).isNull();
+        assertThat(this.openList()).isEmpty();
         assertThat(this.closed).hasValue(1);
     }
 
@@ -112,14 +112,14 @@ class ChoiceButtonTest {
         this.press(KeyEvent.VK_ESCAPE);
 
         assertThat(this.choice.chosen()).isEqualTo(ALPHA);
-        assertThat(this.openList()).isNull();
+        assertThat(this.openList()).isEmpty();
         assertThat(this.closed).hasValue(1);
     }
 
     @Test
     void clickingARowTakesIt() {
         this.choice.toggle();
-        Component list = this.openList();
+        Component list = this.openList().orElseThrow();
 
         list.dispatchEvent(new MouseEvent(list, MouseEvent.MOUSE_CLICKED, 0, 0, 5, list.getHeight() - 2, 1, false));
 
@@ -132,7 +132,7 @@ class ChoiceButtonTest {
 
         ((AbstractButton) this.choice.component()).doClick();
 
-        assertThat(this.openList()).isNull();
+        assertThat(this.openList()).isEmpty();
         assertThat(this.choice.chosen()).isEqualTo(ALPHA);
     }
 
@@ -152,7 +152,7 @@ class ChoiceButtonTest {
         this.choice.toggle();
 
         this.choice.offer(choices("Gamma", "Delta"), "Gamma");
-        assertThat(this.openList()).isNull();
+        assertThat(this.openList()).isEmpty();
         this.choice.toggle();
         this.press(KeyEvent.VK_END);
         this.press(KeyEvent.VK_ENTER);
@@ -186,12 +186,12 @@ class ChoiceButtonTest {
     void clickingARowThatCannotBeTakenTakesNothingAndLeavesTheListOpen() {
         this.choice.offer(choicesWithoutBeta(), ALPHA);
         this.choice.toggle();
-        Component list = this.openList();
+        Component list = this.openList().orElseThrow();
 
         list.dispatchEvent(new MouseEvent(list, MouseEvent.MOUSE_CLICKED, 0, 0, 5, 1 + ROW_HEIGHT + ROW_HEIGHT / 2, 1, false));
 
         assertThat(this.choice.chosen()).isEqualTo(ALPHA);
-        assertThat(this.openList()).isNotNull();
+        assertThat(this.openList()).isPresent();
     }
 
     @Test
@@ -226,7 +226,7 @@ class ChoiceButtonTest {
     }
 
     private void hoverSecondRow() {
-        Component list = this.openList();
+        Component list = this.openList().orElseThrow();
         list.dispatchEvent(new MouseEvent(list, MouseEvent.MOUSE_MOVED, 0, 0, 5, 1 + ROW_HEIGHT + ROW_HEIGHT / 2, 0, false));
     }
 
@@ -251,20 +251,20 @@ class ChoiceButtonTest {
     }
 
     /** The open list, not a tooltip it opened on the same layer. */
-    private Component openList() {
+    private Optional<Component> openList() {
         return Arrays.stream(this.root.getLayeredPane().getComponentsInLayer(JLayeredPane.POPUP_LAYER))
-                .filter(SuggestionList.class::isInstance).findFirst().orElse(null);
+                .filter(SuggestionList.class::isInstance).findFirst();
     }
 
     private void press(int keyCode) {
-        JComponent list = (JComponent) this.openList();
+        JComponent list = (JComponent) this.openList().orElseThrow();
         Object name = list.getInputMap(JComponent.WHEN_FOCUSED).get(KeyStroke.getKeyStroke(keyCode, 0));
         list.getActionMap().get(name).actionPerformed(new ActionEvent(list, ActionEvent.ACTION_PERFORMED, ""));
     }
 
     /** Straight to the list's listeners: a dispatched key goes to the focus owner, which a test window has none of. */
     private void type(char key) {
-        Component list = this.openList();
+        Component list = this.openList().orElseThrow();
         KeyEvent typed = new KeyEvent(list, KeyEvent.KEY_TYPED, 0, 0, KeyEvent.VK_UNDEFINED, key);
         for (KeyListener listener : list.getKeyListeners()) {
             listener.keyTyped(typed);

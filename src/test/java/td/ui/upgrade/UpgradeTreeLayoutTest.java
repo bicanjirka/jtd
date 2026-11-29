@@ -60,10 +60,7 @@ class UpgradeTreeLayoutTest {
 
             List<UpgradeNode> placed = new ArrayList<>(tree.nodes());
             for (int tier = 1; tier <= tree.tiers().size() - 1; tier++) {
-                UpgradeNode tierNode = tree.tierNodeOf(tier).orElse(null);
-                if (tierNode != null && layout.spots().containsKey(tierNode)) {
-                    placed.add(tierNode);
-                }
+                tree.tierNodeOf(tier).filter(layout.spots()::containsKey).ifPresent(placed::add);
             }
             assertThat(layout.spots().keySet()).as(type.name()).containsExactlyInAnyOrderElementsOf(placed);
             assertThat(layout.spots().values()).as(type.name()).allMatch(spot -> spot.x() - spot.size() / 2

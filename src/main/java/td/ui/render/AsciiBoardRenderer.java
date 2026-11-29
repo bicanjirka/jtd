@@ -1,6 +1,7 @@
 package td.ui.render;
 
 import java.util.Arrays;
+import java.util.Map;
 
 /**
  * A minimal text backend for {@link RenderFrame}: enemies and towers as an ASCII grid. Used for
@@ -10,6 +11,9 @@ public final class AsciiBoardRenderer {
 
     private static final char EMPTY = '.';
     private static final char UNKNOWN = '?';
+    /** The looks a board text tells apart; every other enemy reads as unknown. */
+    private static final Map<EnemyLook, Character> ENEMY_CHARS = Map.of(
+            EnemyLook.CIRCLE, 'c', EnemyLook.GHOST, 'g', EnemyLook.SQUARE, 's', EnemyLook.TRIANGLE, 't');
 
     private static int cellOf(float pixel, int scale) {
         return (int) (pixel / scale);
@@ -34,13 +38,7 @@ public final class AsciiBoardRenderer {
     }
 
     private static char enemyChar(EnemyLook look, boolean fading) {
-        char c = switch (look) {
-            case CIRCLE -> 'c';
-            case GHOST -> 'g';
-            case SQUARE -> 's';
-            case TRIANGLE -> 't';
-            default -> UNKNOWN;
-        };
+        char c = ENEMY_CHARS.getOrDefault(look, UNKNOWN);
         return fading ? Character.toUpperCase(c) : c;
     }
 

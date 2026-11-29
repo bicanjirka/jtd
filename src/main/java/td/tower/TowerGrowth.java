@@ -1,6 +1,6 @@
 package td.tower;
 
-import td.enemy.EnemyWalk;
+import td.enemy.WalkReach;
 import td.tower.upgrade.Mechanic;
 import td.tower.upgrade.OwnedMechanics;
 import td.tower.upgrade.UpgradeTree;
@@ -44,7 +44,7 @@ final class TowerGrowth {
     }
 
     /** Whether the mob of {@code walk} went live after the tower was built, so the tower may earn from it. */
-    boolean sawEnter(EnemyWalk walk) {
+    boolean sawEnter(WalkReach walk) {
         return walk.entryOrdinal() > this.entriesBeforeBuilt;
     }
 

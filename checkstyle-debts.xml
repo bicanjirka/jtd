@@ -13,19 +13,6 @@
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]enemy[\\/]EnemyFrameBuilder\.java$"/>
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]sheet[\\/]InfoSheetDocument\.java$"/>
 
-    <!-- A default arm in a switch over a sealed type: a new variant compiles without being decided. -->
-
-    <!-- A default arm in a switch over an enum: a new constant compiles without being decided. -->
-    <suppress id="enumSwitchDefault" files="[\\/]td[\\/]ui[\\/]enemy[\\/]EnemyFrameBuilder\.java$"/>
-    <suppress id="enumSwitchDefault" files="[\\/]td[\\/]ui[\\/]render[\\/]AsciiBoardRenderer\.java$"/>
-
-    <!-- An interface of more than five methods. -->
-    <suppress id="wideInterface" files="[\\/]td[\\/]enemy[\\/]EnemyWalk\.java$"/>
-
-    <!-- An Optional turned back into null. -->
-    <suppress id="orElseNull" files="[\\/]td[\\/]ui[\\/]hud[\\/]ChoiceButtonTest\.java$"/>
-    <suppress id="orElseNull" files="[\\/]td[\\/]ui[\\/]upgrade[\\/]UpgradeTreeLayoutTest\.java$"/>
-
     <!-- Coupling: a class that knows more than thirty other types. -->
     <suppress id="fanOut" files="[\\/]td[\\/]TowerDefense\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]enemy[\\/]DefinedEnemyMob\.java$"/>
@@ -37,8 +24,4 @@
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]upgrade[\\/]PanelUpgradeTree\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]sheet[\\/]TowerSheetText\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]upgrade[\\/]UpgradeTreePainter\.java$"/>
-
-    <!-- A base class that shares code by inheritance, and state its subclasses can reach. -->
-
-    <!-- A frame builder that imports AWT: it runs on the game loop and describes, never paints. -->
 </suppressions>

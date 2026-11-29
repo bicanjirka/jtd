@@ -2,7 +2,7 @@ package td.tower;
 
 import td.damage.AttackOrigin;
 import td.economy.Refund;
-import td.enemy.EnemyWalk;
+import td.enemy.WalkReach;
 import td.stat.StatModifiers;
 import td.tower.ability.AbilityState;
 import td.tower.upgrade.UpgradeNode;
@@ -287,7 +287,7 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
     }
 
     @Override
-    public boolean reached(EnemyWalk walk) {
+    public boolean reached(WalkReach walk) {
         TowerParts parts = this.made.parts();
         return !this.made.kind().isPassive() && this.made.growth().sawEnter(walk)
                 && walk.walkedWithin(parts.site().centerX(), parts.site().centerY(), parts.published().stats().reachReal());
