@@ -58,5 +58,4 @@
     <!-- A base class that shares code by inheritance, and state its subclasses can reach. -->
 
     <!-- A frame builder that imports AWT: it runs on the game loop and describes, never paints. -->
-    <suppress checks="ImportControl" files="[\\/]td[\\/]ui[\\/]TowerEffectFrameBuilder\.java$"/>
 </suppressions>
