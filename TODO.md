@@ -170,36 +170,117 @@ No build check finds it, and IntelliJ's on-the-fly inspection counts a test's ca
 
 ## Levels
 
-### No level is tuned on the team yardstick
+### The late game is over-supplied: the order of work
 
-The wave stage prices a defence with the average member of the bench's team of every tower (`docs/BALANCE.md`), and
-no level follows the room line on it. Iron Crossing opens short (rooms 0.75 to 0.95 through round 7; the play
-check's best effort leaks in round 1 and starves) and ends at 4.1. The other five, tuned against the paper
-reference tower, open at 1.3 to 2.6 and end at 2.4 to 7.3: their first rounds leave credits for several towers
-more than they ask.
+A credit spent in the team of every tower holds about twenty times at Tier III what it holds bare (`towers.html`,
+Teams: 1.1, 1.4, 2.4, then 5.3 times from tier to tier), while a round's strength per credit it pays grows two to
+three times. So the last third of every level is won with credits to spare: on Iron Crossing the play check's best
+effort clears with no leak holding a third to a half of its credits from round 9 on. The entries below are the
+parts; this is their order, each step read in `book.html` (Overview and Teams) before the next.
+
+- **Where:** the entries "The Obelisk is not retuned", "Tier III runs away in the team", "No rank carries tenacity
+  as a rule", "One of every tower beats every named team" and "Iron Crossing's rounds 8 to 15 pay several times what
+  they ask" below; `docs/BALANCE.md` for the method.
+- **Approach:** (1) retune the Obelisk, on the Team shares table as well as its own rows; (2) bring Tier III's climb
+  in the Teams table under the judge's bound, by the picks named there and by Tier II and III prices, in that
+  order, and only then write prices with `TowerPriceWriter`; (3) add the tenacity rule and rerun `EnemyPowerReport`;
+  (4) retune Iron Crossing's rounds 8 to 15 to the room line and the play check's `idle`; (5) the other five
+  levels; (6) only then a fifth tier, which the same tables judge with no change to the tools.
+
+### The Obelisk is not retuned
+
+Every other judged tower went through the nerf retune (`.claude/skills/tower-retune`). The Obelisk bare is the best
+buy against three quarters of a mixed wave and pays 2.4 times its rivals, so it bends the going rate, every median
+and the wave yardstick; and the team of every tower, bought whole, holds under half without it (`towers.html`, Team
+shares): its Drag, which deepens with Toll, and Toll's Frailty are what every other tower's damage runs on.
+
+- **Where:** `td.tower.obelisk.ObeliskTower` and `ObeliskUpgrades`; `towers.html` Stages, Climbs, Team shares and
+  Teams; `book.html`, Teams.
+- **Approach:** the retune skill, step by step, with one more reading per step: the Team shares row of the Obelisk
+  and the Teams table's "vs tier below". Deep Toll (Toll to ten stacks) is one of the two picks that lift the Tier
+  III team most; the user has agreed to trim it. Afterwards a full `TowerBench`, `TowerReport` and
+  `WavePowerReport`, since the yardstick moves with it.
+
+### Tier III runs away in the team
+
+`towers.html` warns `runaway` for the judged team at Tier II (a credit holds 2.4 times the tier below) and Tier III
+(5.3 times), and `cheap tier` for Tier III of every tower alone (1.3 to 1.7 times). The team's builds as the search
+picked them are the Hexer, Ricochet, Dragon's Breath, Rich Mix and Deep Toll; putting any one back to its
+cluster's first member costs the team a tenth to a third, and they multiply. Team shares warns `keystone` twice:
+the team holds 27% without the Obelisk and 45% without the Burst. In the team the Hexer's Doom build
+holds half again what the Stormcaller does on a stream and on a group alike, and twice on a boss; the user means
+Doom as the answer to one strong enemy, so its worth on a group is the part to look at (Reckoning, Contagion, Twin
+Hex spread it). The nerf retune kept each tower's top state near what it was and cut the early ones, which is what
+steepened the climb.
+
+- **Where:** the Tier II and III nodes of every `*Upgrades`; `TowerJudge.TEAM_GROWTH` and `STRONG` are the bounds;
+  `StrategyTeams` for what the search may pick; the prices `TowerReport` suggests (`tower-prices.tsv`): about twice
+  the written price for most Tier II and III nodes of the Sniper, Mortar and Scorcher, Hard Stones 10 to 50, Heavy
+  Rounds 20 to 60, Blue Flame 20 to 40.
+- **Approach:** first what the nodes do (Deep Toll with the Obelisk; how far a Doom spreads), each change read in
+  the Teams table from one `TowerBench --towers <it>` and `TowerReport`; then prices, shown to the user as a list
+  of price, worth and suggestion before `TowerPriceWriter` writes them. A price moves cost only, so the team's
+  "a credit holds" answers at once.
+
+### No rank carries tenacity as a rule
+
+Tenacity shortens every debuff and the hold of every stack, and shrinks burn and poison pools; most enemies carry
+0 to 45 of it at every rank. Measured once on a scratch lane (two seeds): against Walkers with 100 tenacity the
+Tier III team holds 40% to 45% of what it holds of plain ones, with or without the Obelisk; against Walkers no
+slow holds (Unstoppable) about 30%; against both about 12%. So tenacity is the stat that answers a stack of marks
+and stops without touching a tower, where more armor or resist only makes a shred worth more.
+
+- **Where:** `td.enemy.RankedEnemy` (where a ladder's ranks are built) or `RankGrowth`; `StatAffix.STUBBORN` and
+  `ProofAffix.UNSTOPPABLE` for a wave that asks for it by name; `BenchScenarios` for a scenario that measures it.
+- **Approach:** one rule in one place, a value for each rank added to whatever tenacity an enemy's own ladder
+  writes (a start: nothing to Veteran, 60 at Elite, 100 at Boss), so an identity such as the Magma's stays its own;
+  not thirty ladders edited by hand. Add a bench scenario of Stubborn Walkers so tower prices see it, then
+  `EnemyPowerReport` and the full pipeline. Late waves that should force a second plan carry `unstoppable` or
+  `stubborn2` on their Elites.
+
+### One of every tower beats every named team
+
+`towers.html`, Team strategies: a credit holds 2.75 Walkers in the team of all six, and 0.46 to 0.64 in control,
+shred, burn and hex, and the six lead every scenario. Nothing favours a narrow team: the copy surcharge taxes a
+second tower of a kind, never a sixth kind, and a tower earns the whole bounty of every enemy it reached as XP
+however many towers reached it, so a wide defence opens its tiers as fast as a narrow one. At equal cost a narrow
+team a tier ahead is already level with the wide one (hex at Tier III holds 418 for 685 credits, all six at Tier II
+351 for 675).
+
+- **Where:** `td.tower.ExperienceAwarder` (what a tower earns of a walk's bounty); the gates in
+  `td.tower.upgrade.UpgradeTier`; `StrategyTeams` for the teams measured; the proof affixes for waves.
+- **Approach:** ask the user first; the proposal is to share a walk's XP among the towers that reached it (each
+  earns the bounty over the square root of their number, say), so a narrow defence reaches the next tier a round or
+  two before a wide one, and what is built first matters. Then read Team strategies at the tier each team would have
+  open by a given round, not all at the top. Fewer credits alone do not do it: under any budget the six still hold
+  four times as much for a credit.
+
+### Only Iron Crossing's opening follows the room line
+
+Iron Crossing starts on 80 credits and its rounds 1 to 8 stand at rooms 1.2 to 1.6 on the team yardstick; the play
+check's best effort clears the level with no leak. The other five levels were tuned against the paper reference
+tower: they open at 1.3 to 2.6 and end at 2.4 to 7.3, and their bosses' rounds were never played by the check.
 
 - **Where:** the wave scripts, starting credits and clear bonuses in `td.level.*Level` other than
   `IronCrossingLevel`; `WardenEnemy`, `StormTwinsEnemy`, `KeeperEnemy` and the other bosses' numbers.
-- **Approach:** Iron Crossing first, its opening before its end, so the play check runs clean again. Per level,
-  `WavePowerReport --levels <it>` and the targets in `docs/BALANCE.md`: set the starting credits to about 1.4 times
-  the first round's need, raise ranks in place of counts until room follows 1.4 down to 1.0, drop the clear bonuses
-  the line no longer needs; then the play check.
+- **Approach:** after the steps above it in "the order of work". Per level, `WavePowerReport --levels <it>` and the
+  targets in `docs/BALANCE.md`: set the starting credits to about 1.4 times the first round's need, raise ranks in
+  place of counts until room follows 1.4 down to 1.0, drop the clear bonuses the line no longer needs; then
+  `PlayCheck --level <it>`.
 
-### Iron Crossing pays several times what its late rounds ask
+### Iron Crossing's rounds 8 to 15 pay several times what they ask
 
-On the team yardstick its rooms climb from 1.35 at round 8 to 4.1 at round 15: once Tier II opens, a credit holds
-several times what it held, and the rounds grow by count, which pays for itself. Before the tower nerf the play
-check's best effort cleared the level with 733 of the 1990 credits paid before the last round unspent; it cannot
-be asked now, since it leaks in round 1 (the entry above).
+On the team yardstick its rooms climb from 1.2 at round 8 to about 4 at round 15, and the play check's best effort
+has 29% to 58% of everything paid unspent from round 7 on (1114 credits as the last round starts): once Tier II
+opens a credit holds several times what it held, and the rounds grow by count, which pays for itself.
 
 - **Where:** `IronCrossingLevel` rounds 8 to 15; the room line in `docs/BALANCE.md` ("The targets");
-  `WavePowerReport` (the line the `even` column follows); `PlayJudge.slackVerdict` is the judge.
-- **Approach:** after the enemy retune below, harder for the same pay: rank (Veteran to Elite) and affixes
-  (warding, armored2, dazeproof, unstoppable) in place of counts, about 1.6 to 1.8 times the strength of rounds 8
-  to 15 as they stand, and more where the room says so. Loop `WavePowerReport --levels iron`, then
-  `PlayCheck --players best --verbose`, until room follows the line, the best effort still clears with no leak and
-  its `idle` column stays under about 0.1 from round 8 on and under 0.05 at the last round. Then run the full
-  `PlayCheck`: bare towers and every single tower must still lose.
+  `PlayJudge.slackVerdict` is the judge.
+- **Approach:** after the towers and the tenacity rule above, which move every round's need. Harder for the same
+  pay: rank (Veteran to Elite) and affixes (`stubborn2`, `unstoppable`, `armored2`, `warding`) in place of counts.
+  Loop `WavePowerReport --levels iron`, then `PlayCheck --players best`, until room follows the line, the best
+  effort still clears with no leak and its `idle` column stays under about 0.1 from round 8 on and under 0.05 at
+  the last round. Then the full `PlayCheck`: bare towers and every single tower must still lose.
 
 ### The rank retune has not reached the tower sheets
 

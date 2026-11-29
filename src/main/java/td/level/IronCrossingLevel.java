@@ -16,7 +16,7 @@ final class IronCrossingLevel {
     private static final String LEVEL_NAME = "Iron Crossing";
     private static final String LEVEL_DESCRIPTION = "A long iron road winds the heavy ranks back and forth across the board, "
             + "while a short rush lane knifes straight through it three times.";
-    private static final int STARTING_CREDITS = 50;
+    private static final int STARTING_CREDITS = 80;
     private static final int STARTING_LIVES = 3;
 
     private static final CornerSmoothing SMOOTHING = CornerSmoothing.arc(0.3, 10);
@@ -31,11 +31,11 @@ final class IronCrossingLevel {
                     List.of(
                             new WaveDefinition("3 walker e knight e 3 walker"),
                             new WaveDefinition("soldier (knight e 3 walker)"),
-                            new WaveDefinition("soldier (column 2 knight e warding armored1 knight 2 walker)"),
-                            new WaveDefinition("veteran (golem e 3 knight)"),
-                            new WaveDefinition("veteran (2 dazeproof knight e templar e 2 walker)"),
-                            new WaveDefinition("veteran (magma e warding armored1 knight 3 knight e column 4 walker)"),
-                            new WaveDefinition("veteran (fireproof juggernaut e line 3 knight e 2 yeti e column 4 walker)"),
+                            new WaveDefinition("soldier (2 knight e 3 walker)"),
+                            new WaveDefinition("soldier (golem e 3 knight e templar e 2 walker)"),
+                            new WaveDefinition("soldier (veteran dazeproof knight e templar e knight e 2 walker)"),
+                            new WaveDefinition("soldier (magma e warding armored1 knight 2 knight e veteran knight e column 4 walker)"),
+                            new WaveDefinition("soldier (veteran fireproof juggernaut e line 3 knight e 2 yeti e column 4 walker)"),
                             new WaveDefinition("veteran (2 golem e mender 2 knight e relay e yeti e column 6 walker)"),
                             new WaveDefinition("veteran (magma e warding armored1 knight column 3 knight e 2 frostproof salamander e 2 golem e elite knight)"),
                             new WaveDefinition("veteran (2 plated1 golem e 2 juggernaut e 2 armored1 knight e 2 elite walker e column 6 walker e elite knight e 2 knight)"),
@@ -54,11 +54,11 @@ final class IronCrossingLevel {
                     List.of(
                             new WaveDefinition("2 runner e courier"),
                             new WaveDefinition("soldier (2 runner)"),
-                            new WaveDefinition("soldier (swarm 6 mite e 2 runner)"),
+                            new WaveDefinition("soldier (swarm 6 mite e runner)"),
                             new WaveDefinition("soldier (skirmisher e drip 2 courier e runner)"),
                             new WaveDefinition("soldier (2 ghost e 2 runner)"),
-                            new WaveDefinition("soldier (swarm 12 mite e 2 skirmisher e 2 veteran runner)"),
-                            new WaveDefinition("veteran (drip 3 courier e 3 runner e 2 ghost)"),
+                            new WaveDefinition("soldier (swarm 12 mite e 2 skirmisher e 2 runner)"),
+                            new WaveDefinition("veteran (drip 3 courier e 3 runner e 2 soldier ghost)"),
                             new WaveDefinition("veteran (line 3 skirmisher e flank runner e 2 runner)"),
                             new WaveDefinition("veteran (swarm 12 mite e 2 ghost e 4 runner)"),
                             new WaveDefinition("veteran (drip 5 courier e line 4 skirmisher e 2 runner e 2 elite runner)"),

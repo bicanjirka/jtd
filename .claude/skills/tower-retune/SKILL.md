@@ -109,6 +109,11 @@ Targets:
 - Strategies lead in the scenarios the user assigned to each; none is the go-to (TowerReport's "Strategies").
 - Members of one cluster are as even as possible, each ahead somewhere ("Clusters and forks").
 - Later tiers give stronger nodes (worth climbs from tier to tier); their prices follow the worth, not the tier.
+- **The team, read at every step.** A tower is worth more among the others than alone, so after each step read
+  TowerReport's Teams ("vs tier below": the judged team may not more than double what a credit holds from one tier
+  to the next), Team shares (what the team of every tower holds without this one) and Climbs (this tower's value at
+  a tier over the tier below). A step that lifts the team's climb or makes the tower its keystone is a finding to
+  put before the user, whatever the tower's own rows say. `book.html` (the balance skill) draws all three.
 
 ## Tools (real game, real code)
 

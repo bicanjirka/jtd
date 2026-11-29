@@ -182,15 +182,15 @@ where they cross. Whether a level at these rooms is won and by whom is the play 
 - A **clear bonus** is paid only where kills alone leave the next round short, and is never more than 0.6 of that
   round's bounty. A level whose rooms hold the line on bounties has none.
 
-No level is tuned to these on the team yardstick yet (`TODO.md`). Iron Crossing, last tuned on towers measured one
-at a time and before their nerf, stands at 0.75 to 0.95 through round 7 and climbs from there to 4.1 at its last
-round; the other levels, tuned on the paper reference tower, stand at 1.3 to 2.6 early and 2.4 to 7.3 late.
+Only Iron Crossing's opening is tuned to these on the team yardstick: 80 credits, rooms 1.2 to 1.6 through round
+8. From there its rooms climb to about 4 at its last round; the other levels, tuned on the paper reference tower,
+stand at 1.3 to 2.6 early and 2.4 to 7.3 late (`TODO.md`, "The late game is over-supplied").
 
 ### The gates
 
 | Level | Gates (round: what it checks) |
 | --- | --- |
-| Iron Crossing | 6: the first Veteran on the long lane · 10: armor and plating · 13: an Elite Magma under a commander, with Templars: magic resist · 15: the Colossus |
+| Iron Crossing | 5: the first Veteran on the long lane · 10: armor and plating · 13: an Elite Magma under a commander, with Templars: magic resist · 15: the Colossus |
 | The Storm Ridge | 6: the first jamming Raincloud · 8: a healing cloud over a column · 10: an Elite cloud and Gale-pushed Knights · 12: the twins |
 | The Amber Hive | 5: a Veteran larva rush · 9: swarms round an Elite Brood Nurse · 12: Elite Hive Guards and Elite drones · 16: the Warden |
 | The Rift | 5: the third lane opens · 9: jamming Ghosts behind a Juggernaut · 12: all three lanes at once |
@@ -278,7 +278,8 @@ team: from each tower's first way, one tower at a time takes the way the team ho
 others kept, and the towers are gone round twice so an early choice can answer a later one. The search is coarse
 (two seeds); the team it settles on is measured in full, and at each lower tier on the same side and members. It can
 miss two picks that only pay together, and it never tries a tower with two members that are not its clusters'
-first. A strategy team is a few towers and the nodes that make them that team: each member is bought in a way that
+first. The judged team is also measured bought whole less each of its towers in turn, which says how much of
+the stack stands on one tower. A strategy team is a few towers and the nodes that make them that team: each member is bought in a way that
 owns those of its own tree, and its other choices are searched the same way.
 
 ## What a tower is worth
@@ -341,6 +342,7 @@ for.
 | Synergies | the bench's pairs, by the geometric mean over the paired scenarios | `WARN strong pair` from 2, `WARN clash` to 0.7 |
 | Climbs | each tier of a tower by its best build: what a credit buys there over what it buys bought whole to the tier below | `WARN cheap tier`: over 1.25 |
 | Teams | the bench's teams at each tier: what the team holds over its towers apart, and what a credit holds in it (the Walkers of a mixed wave the team holds over its cost) against the bare team and the tier below | `WARN runaway`: a credit holds over twice what it holds a tier below. The team with support towers is not judged |
+| Team shares | the team of every judged tower, bought whole, less each tower in turn: what it still holds | `WARN keystone`: the team holds under half without the tower |
 | Team strategies | the team of every judged tower and each named team, bought whole, by what a credit holds, against each other | `DOMINANT go-to`: a credit holds the most in it against 60% of a mixed wave. `WARN weak`: under 0.8 of the best other team |
 | Rounds | each tower's best defence before each round of the reference level against the median of the round (below) | `DOMINANT` over 1.25, `WARN weak` under 0.8, naming the rounds |
 
@@ -413,9 +415,10 @@ upgrades in each third of the level (`WARN` under 15%), each round's purchases a
 left standing. A purchase is judged by what it does on this board against this round, so a new tower, tier or
 level needs no change to the tool, and a tower taken off `TowerSheet.SUPPORT` gets its own player.
 
-Where Iron Crossing stands: since the tower nerf the best effort leaks in round 1 on the level's 50 credits and,
-a leak paying nothing, never recovers, so the check says nothing of the late rounds until the level's opening is
-retuned (`TODO.md`).
+Where Iron Crossing stands: the best effort clears with no leak, three quarters of its spending in upgrades. Its
+first six rounds take most of what the level has paid; from round 7 on it holds 29% to 58% of everything paid
+unspent, 1114 credits as the last round starts, so the slack verdict warns: the late rounds wait to be made
+stronger for the same pay (`TODO.md`).
 
 The best effort is a floor on what the level allows, not a person: it rehearses every round before it buys. A
 level it clears with nothing to spare is one a person loses.
