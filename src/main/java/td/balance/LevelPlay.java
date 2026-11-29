@@ -46,20 +46,13 @@ public final class LevelPlay {
 
     /** Plays {@code level} once with {@code spec}'s player and returns everything the play left behind. */
     public static PlayRecord play(BoardSurvey survey, PlayerSpec spec, long seed, Pacing pacing) {
-        return play(survey, spec, seed, pacing, Rules.standard());
-    }
-
-    /** {@link #play(BoardSurvey, PlayerSpec, long, Pacing)} under {@code rules}. */
-    public static PlayRecord play(BoardSurvey survey, PlayerSpec spec, long seed, Pacing pacing, Rules rules) {
-        return play(survey, spec.createFor(survey, seed), spec.name(), seed, pacing, rules,
-                new Span(Optional.empty(), 0)).record();
-    }
-
-    /** {@link #play(BoardSurvey, PlayerSpec, long, Pacing, Rules)} from {@code from}, if any, to the end. */
-    static PlayRecord play(BoardSurvey survey, PlayerSpec spec, long seed, Pacing pacing, Rules rules,
-                           Optional<GameSave> from) {
-        return play(survey, spec.createFor(survey, seed), spec.name(), seed, pacing, rules, new Span(from, 0))
+        return play(survey, spec.createFor(survey, seed), spec.name(), seed, pacing, new Span(Optional.empty(), 0))
                 .record();
+    }
+
+    /** {@link #play(BoardSurvey, PlayerSpec, long, Pacing)} from {@code from}, if any, to the end. */
+    static PlayRecord play(BoardSurvey survey, PlayerSpec spec, long seed, Pacing pacing, Optional<GameSave> from) {
+        return play(survey, spec.createFor(survey, seed), spec.name(), seed, pacing, new Span(from, 0)).record();
     }
 
     /**
@@ -76,16 +69,14 @@ public final class LevelPlay {
      */
     static Segment playRound(BoardSurvey survey, PlayerSpec spec, long seed, Pacing pacing, Optional<GameSave> from,
                              int round) {
-        Played played = play(survey, spec.createFor(survey, seed), spec.name(), seed, pacing, Rules.standard(),
-                new Span(from, round));
+        Played played = play(survey, spec.createFor(survey, seed), spec.name(), seed, pacing, new Span(from, round));
         return new Segment(played.record(), played.engine().save());
     }
 
     /** The game {@code actions} leave just before round {@code wave}, its own purchases before it not made. */
     static GameSave saveBefore(BoardSurvey survey, List<PlayRecord.TimedAction> actions, long seed, int wave) {
         Player player = new ScriptedPlayer(actions.stream().filter(action -> action.round() < wave).toList());
-        Played played = play(survey, player, "save", seed, Pacing.standard(), Rules.standard(),
-                new Span(Optional.empty(), wave - 1));
+        Played played = play(survey, player, "save", seed, Pacing.standard(), new Span(Optional.empty(), wave - 1));
         return realLives(played.engine().save().orElseThrow(), survey.level().startingLives());
     }
 
@@ -113,11 +104,10 @@ public final class LevelPlay {
 
     /**
      * Plays with {@code player} through {@code span}, from its save or from the first tick. A player that rehearses
-     * replays the level through this from where this play started, with the same seed, pacing and rules.
+     * replays the level through this from where this play started, with the same seed and pacing.
      */
-    private static Played play(BoardSurvey survey, Player player, String name, long seed, Pacing pacing,
-                               Rules rules, Span span) {
-        LevelDefinition level = rules.applyTo(survey.level());
+    private static Played play(BoardSurvey survey, Player player, String name, long seed, Pacing pacing, Span span) {
+        LevelDefinition level = survey.level();
         int lives = span.from().map(save -> save.economy().lives()).orElse(level.startingLives());
         GameEngine[] holder = new GameEngine[1];
         GameHost host = (x, y) -> holder[0].clearCell(x, y);
@@ -127,14 +117,13 @@ public final class LevelPlay {
         // Played on past the last life: up to the leak that would have lost, the play is the same, and the leaks
         // after it measure by how much.
         engine.loadLevel(level.withStartingLives(UNLIMITED_LIVES));
-        rules.applyTo(engine);
         // A save that loads only in part would play the waves with a weaker army and blame the waves.
         span.from().flatMap(save -> engine.restore(withLives(save, UNLIMITED_LIVES))).ifPresent(problem -> {
             throw new IllegalStateException("The save does not fit the game any more: " + problem);
         });
         RunRecorder recorder = new RunRecorder(engine, lives);
-        Turn.Rehearsal rehearsal = (alternative, through) -> play(survey, alternative, name, seed,
-                pacing, rules, new Span(span.from(), through)).record();
+        Turn.Rehearsal rehearsal = (alternative, through) -> play(survey, alternative, name, seed, pacing,
+                new Span(span.from(), through)).record();
         Turn turn = new Turn(engine, recorder, survey, RandomSource.seeded(seed ^ PLAYER_SEED_SALT), rehearsal);
 
         boolean paused = false;

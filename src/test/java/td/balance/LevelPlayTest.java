@@ -54,23 +54,21 @@ class LevelPlayTest {
         return BoardSurvey.of(level);
     }
 
-    /** One round of one Grunt too frail to reach the end, paying {@code bonus} for a clean clear. */
+    /** One round of one Walker against all the towers the credits buy, paying {@code bonus} for a clean clear. */
     private static BoardSurvey oneCleanRound(int bonus) {
         return BoardSurvey.of(LevelDefinition.of("One Round", 16, 11, List.of(
                 PathDefinition.smoothed(List.of(new Point(-1, 5), new Point(16, 5)),
                         List.of(new WaveDefinition("walker").withClearBonus(bonus)), SMOOTHING)))
-                .withStartingCredits(75)
+                .withStartingCredits(2_000)
                 .withStartingLives(3));
     }
 
     @Test
     void aCleanRoundRecordsItsClearBonusApartFromItsBounty() {
-        Rules frail = Rules.standard().withEnemyHealthPercent(1).withClearBonusPercent(200);
-
-        PlayRecord play = LevelPlay.play(oneCleanRound(5), NaivePlayer.spec(), SEED, LevelPlay.Pacing.standard(), frail);
+        PlayRecord play = LevelPlay.play(oneCleanRound(5), NaivePlayer.spec(), SEED, LevelPlay.Pacing.standard());
 
         PlayRecord.Income income = play.rounds().getFirst().economy().income();
-        assertThat(income.clearBonus()).isEqualTo(5 * 2);
+        assertThat(income.clearBonus()).isEqualTo(5);
         assertThat(income.total()).isEqualTo(income.bounty() + income.clearBonus());
     }
 
@@ -104,7 +102,7 @@ class LevelPlayTest {
         GameSave save = LevelPlay.saveBefore(survey, played.actions(), SEED, 5);
 
         PlayRecord fromSave = LevelPlay.play(survey, ScriptedPlayer.spec("idle", List.of()), SEED,
-                LevelPlay.Pacing.standard(), Rules.standard(), Optional.of(save));
+                LevelPlay.Pacing.standard(), Optional.of(save));
 
         assertThat(save.towers()).isNotEmpty();
         assertThat(fromSave.rounds()).extracting(PlayRecord.Round::number)
@@ -154,16 +152,5 @@ class LevelPlayTest {
                 .anySatisfy(kind -> assertThat(played.watch().effects().uptime(kind)).isStrictlyBetween(0.0, 1.0));
         assertThat(played.watch().casts())
                 .containsKey(PlayRecord.Watch.castKey(LevelKinds.kindKey("ghost", Rank.VETERAN), EffectKind.INVISIBLE));
-    }
-
-    @Test
-    void livesAddedByTheRulesAreLivesTheLevelHasToLose() {
-        BoardSurvey survey = twoLanes();
-
-        PlayRecord idle = LevelPlay.play(survey, ScriptedPlayer.spec("idle", List.of()), SEED,
-                LevelPlay.Pacing.standard(), Rules.standard().withLivesBonus(3));
-
-        assertThat(idle.result().lives()).isEqualTo(survey.level().startingLives() + 3);
-        assertThat(idle.result().livesLost()).isEqualTo(survey.level().startingLives() + 3);
     }
 }
