@@ -78,10 +78,13 @@ What each package hides today:
 | `stat` | the stat formula |
 | `effect` | how timed effects stack and act on each other |
 | `enemy` | how an enemy lives, walks and is hit |
-| `tower` | how a tower attacks and grows; `tower.targeting`: whom an attack may pick; `tower.ability`: how an ability charges |
+| `tower` | how a tower attacks and grows; `tower.targeting`: whom an attack may pick; `tower.ability`: how an ability charges; `tower.upgrade`: what a tree offers and what a node is made of; `tower.proc`: what a hit sets off |
+| `tower.aerie`, `beacon`, `burst`, `mortar`, `obelisk`, `scorcher`, `sniper` | one kind of tower: its attack, its tree and its mechanics |
 | `projectile`, `zone` | what lives on after a shot |
 | `economy` | money and lives |
-| `path` | where distance *d* along a path is |
+| `path` | where distance *d* along a path is; `path.smoothing`: how a path rounds its corners |
+| `cell` | which squares can be built on, and what stands on them |
+| `board` | the board's scale and cell↔pixel math, and the ground it is painted on |
 | `wave` | the wave-script language, and what a round sends |
 | `level` | each built-in level's content |
 | `save` | the save text |
@@ -95,11 +98,12 @@ What each package hides today:
 | `ui.upgrade` | how a tower's tree is shown and bought from |
 | `ui.board` | how a frame is put together and painted |
 | `ui.hud` | how the game is operated: the screen, its panels, the readouts, the dev panel |
-| `util` | thread, tick and chance primitives |
+| `util` | thread, tick and chance primitives, and the startup failure |
 | `key` | the game's keys as values, apart from the keyboard events that carry them |
 | `world` | which collaborators exist, and the level they are loaded with |
 | `balance` | how a headless player plays and how numbers are judged |
 | `dev` | what the dev panel's cheats do to the world |
+| `td` | how a game is run: the engine, its loop, and the frame that wires them to the UI |
 
 A new package adds its row here, and its block in `checkstyle-imports.xml`, in the same commit.
 

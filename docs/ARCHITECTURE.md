@@ -108,7 +108,7 @@ collaborators it hands out:
 | `DisruptionField` | `stat` | the enemies' disruption, which towers sample |
 
 `GameWorld`, `GameHost` and `LoadedLevel` live in `td.world`; `td.util` holds only thread, tick and
-chance primitives. The actor packages and the world depend on each other: one cycle, accepted by
+chance primitives and the startup failure. The actor packages and the world depend on each other: one cycle, accepted by
 design. Everything under and over it is layered, and `checkstyle-imports.xml` checks the whole map.
 
 Records: [0004](adr/0004-gameworld-hands-out-collaborators.md),
@@ -213,7 +213,7 @@ flowchart LR
 - **Balance.** `td.balance` measures enemies, towers and waves headless, each stage reading what the one before
   stored, and plays a level with players that try before they buy (`docs/BALANCE.md`). In the tower stage
   `NodePricer` prices the bench's rows and `TowerJudge` gives their verdicts; neither prints or reads a file.
-- **Harnesses.** `td.PerformanceHarness` times ticks and frame builds against the budget in root `CLAUDE.md`.
+- **Harnesses.** `td.PerformanceHarness` times ticks, frame builds and paints against the budget in root `CLAUDE.md`.
 - **The dev panel.** `td.dev` holds the playtesting cheats: `DevControls` behind `PanelDev` queues every one for
   the game-loop thread. The wave and save commands, which drive the engine, are the frame's `DevSession`.
 - **Saves.** `td.save` writes a game between waves as text, complete enough to replay the next

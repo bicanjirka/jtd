@@ -4,7 +4,8 @@ Swing tower-defense game. This codebase is yours: what it's for and how it's bui
 and you'll keep building on it.
 Before a structural choice (a new type, package, interface, listener, switch, parameter, state
 field or text format), read `docs/DESIGN.md`. Before reversing a structure, check `docs/adr/` for
-the decision behind it. `docs/ARCHITECTURE.md` is an overview of the system as it is now.
+the decision behind it. `docs/ARCHITECTURE.md` is an overview of the system as it is now; `docs/DESIGN.md` §2
+maps the packages.
 
 ```bash
 mvn verify                # Spotless + Checkstyle + tests - run before every commit
@@ -53,31 +54,15 @@ Checkstyle, not into a `CLAUDE.md` (`docs/DESIGN.md` §15).
 - Rename types, methods and fields with the IDE's `rename_refactoring` (`idea` MCP server) when the
   IDE is open, not by find-and-replace.
 
-## Packages (`td.*`)
-
-`balance` (the measured pipeline: enemies, towers, waves and a play check) · `board` (scale, cell↔pixel
-math, the ground a board is painted on) · `cell` (squares, buildability) · `damage` · `dev` (the dev panel's
-cheats) · `economy` · `effect` (timed status effects) · `enemy` · `key` (the game's keys as values, AWT-free) · `level` ·
-`path` (a path's pixel geometry, + `smoothing`) · `projectile` · `save` (a game between rounds, as
-text) · `stat` (enemy stat sheet) · `term` (the game's vocabulary: terms and the text that mentions them) ·
-`tower` (+ `targeting`, `upgrade`, `proc`, `ability`, `beacon`, `scorcher`, `mortar`, `obelisk`, `aerie`, `sniper`,
-`burst`) · `ui` (+ `render`, `paint`, `enemy`, `tower`, `control`, `sheet`, `upgrade`, `board`, `hud`) ·
-`util` (`Threads`, `TickRate`, `TickSpeed`, `RandomSource`) · `wave` (wave scripts, rounds) · `world`
-(`GameWorld`, `GameHost`, the loaded level) · `zone` (ground
-zones that keep working after the shot that made them). `GameEngine`,
-`GameLoop`, `TowerDefense` and `Main` sit in `td`.
-
 ## Boundaries
 
 - **The engine is headless.** `GameEngine`, `GameWorld` and the domain packages own all game
-  state and input semantics, and never touch Swing/AWT. New gameplay logic goes there, never in
-  `TowerDefense`.
+  state and input semantics. New gameplay logic goes there, never in `TowerDefense`.
 - **`GameHost` is the engine's only channel to the UI.** If the engine needs something from the
   UI, add a `GameHost` method rather than reaching for a Swing type; never widen it
   speculatively. Use `GameHost.noOp()`, never `null`.
-- **`td.ui.render` is AWT-free.** `BoardRenderer.buildFrame` describes a frame as immutable draw
-  commands; `Java2DFrameRenderer` alone paints them. `Panel*` components may use AWT for layout
-  and their own previews; board content always goes through the pipeline.
+- **Board content always goes through the frame pipeline** (`docs/ARCHITECTURE.md` §5): a panel's AWT is for its
+  layout and its own previews.
 - **Depend on the narrowest thing.** `GameWorld` hands out collaborators
   (`world.economy().doPay(n)`, `world.towers().all()`); a consumer needing one takes that type,
   one using most of the world takes `GameWorld`.
@@ -93,8 +78,7 @@ the UI observes, or the UI polls from the EDT render pulse. Swing is built and m
 EDT (`Main` uses `invokeAndWait`). Cells go the other way: the EDT owns them and the
 frame build reads them.
 
-- The owning thread publishes; the other reads only what was published. A class with a
-  non-final, non-volatile field carries `@ThreadConfined(owner)`.
+- The owning thread publishes; the other reads only what was published.
 - Correlated fields cross as **one immutable snapshot behind one `volatile`** (`RenderFrame`,
   `LoadedLevel`, `TowerStats`) and are read through **one accessor** (`GameWorld.level()`,
   `GameEngine.waveProgress()`, `EconomyLedger.state()`). Only an independent scalar may be a
@@ -112,15 +96,16 @@ frame build reads them.
   is the atomic check-and-charge; never `if (canPay(n)) doPay(n)`.
 - Listener and live-entity lists are `CopyOnWriteArrayList`, or one immutable list behind one `volatile`, replaced whole,
   where readers take the whole list every tick (`TowerRoster.all`).
-- `GameEngine.doTick` order is fixed: enemies, projectiles, zones, playtest hooks, towers. Falling behind runs one
-  tick and resyncs, never a burst. The tick rate exists only in `TickRate`.
+- `GameEngine.doTick` order is fixed: enemies, projectiles, zones, playtest hooks, towers. The tick rate exists only
+  in `TickRate`.
 
 ## Code style
 
 - **Value types** are immutable records with named factories (`Damage.physical(400)`,
   `EconomyDelta.kill(bounty)`). Absence is a value (`none()`, `empty()`) or `Optional`, never
   `null` or a sentinel number. The one exception: `td.ui` frame builders return `null` for "no draw command".
-  An `Optional` is read through `map`, `or`, `filter` and `ifPresent`, never `isPresent()` then `get()`.
+  An `Optional` is read through `map`, `or`, `filter` and `ifPresent`, never `isPresent()` then `get()`, except
+  where `td/ui/CLAUDE.md` keeps the pair in a frame build.
 - A lambda parameter the body doesn't read is `_`.
 - A record with 5+ components has a narrow factory and grows by fluent `withX` copies, never a
   wider constructor (`PathDefinition`, `EnemyDefinition`). `td.ui.render` draw records are
@@ -142,8 +127,8 @@ frame build reads them.
 - Field order: constants, collaborators, mutable state.
 - Never expose an internal array or live collection; offer the queries callers need, or return a
   fresh copy.
-- Catch `Exception`, never `Throwable`/`Error`, and never an unchecked exception as control
-  flow (a `NumberFormatException` around a parse is fine). Log or rethrow; never swallow.
+- Never an unchecked exception as control flow (a `NumberFormatException` around a parse is
+  fine). Log or rethrow; never swallow.
   Unloadable content throws `GameStartupException`, which only `Main` catches, except the dev
   panel's wave-script check, whose input is typed.
 
