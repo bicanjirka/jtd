@@ -1,21 +1,25 @@
 package td.enemy;
 
 import org.junit.jupiter.api.Test;
-import td.fixtures.FakeEnemyMob;
+import td.damage.Damage;
+import td.fixtures.EnemyFixtures;
+import td.fixtures.WorldFixtures;
+import td.world.GameWorld;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class EnemyRosterTest {
 
+    private final GameWorld world = WorldFixtures.newWorld();
     private final EnemyRoster roster = new EnemyRoster();
 
-    private static EnemyMob anEnemy() {
-        return FakeEnemyMob.at(0, 0);
+    private EnemyMob anEnemy() {
+        return EnemyFixtures.plainMob(this.world, 50, 3);
     }
 
     @Test
     void setEnemiesReplacesWhatGetEnemiesReturns() {
-        EnemyMob[] enemies = {anEnemy()};
+        EnemyMob[] enemies = {this.anEnemy()};
 
         this.roster.setEnemies(enemies);
 
@@ -25,9 +29,9 @@ class EnemyRosterTest {
 
     @Test
     void addAppendsAnEnemyAndGrowsTheCount() {
-        this.roster.setEnemies(new EnemyMob[]{anEnemy()});
+        this.roster.setEnemies(new EnemyMob[]{this.anEnemy()});
         this.roster.setCount(1);
-        EnemyMob reinforcement = anEnemy();
+        EnemyMob reinforcement = this.anEnemy();
 
         this.roster.add(reinforcement);
 
@@ -36,10 +40,10 @@ class EnemyRosterTest {
 
     @Test
     void replaceSwapsOneEnemyForAnotherWithoutReportingAKill() {
-        EnemyMob outgoing = anEnemy();
+        EnemyMob outgoing = this.anEnemy();
         this.roster.setEnemies(new EnemyMob[]{outgoing});
         this.roster.setCount(1);
-        EnemyMob incoming = anEnemy();
+        EnemyMob incoming = this.anEnemy();
 
         this.roster.replace(outgoing, incoming);
 
@@ -50,8 +54,8 @@ class EnemyRosterTest {
     @Test
     void reportingAnEndedWalkDecrementsTheAliveCount() {
         this.roster.setCount(3);
-        FakeEnemyMob killed = FakeEnemyMob.at(0, 0);
-        killed.invalidate();
+        EnemyMob killed = this.anEnemy();
+        killed.doDamage(Damage.physical(1_000_000));
 
         this.roster.reportEnded(killed);
 
@@ -60,7 +64,7 @@ class EnemyRosterTest {
 
     @Test
     void clearingEveryEnemyZeroesTheCount() {
-        this.roster.setEnemies(new EnemyMob[]{anEnemy()});
+        this.roster.setEnemies(new EnemyMob[]{this.anEnemy()});
         this.roster.setCount(5);
 
         this.roster.clear();

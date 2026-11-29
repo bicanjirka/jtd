@@ -621,7 +621,7 @@ class ComposedTowerTest {
 
         tower.kind().focusOn(3);
         TowerStats built = tower.parts().published().stats();
-        HitAdjustment onAHit = tower.kind().hitOn(FakeEnemyMob.at(0, 0), 3);
+        HitAdjustment onAHit = tower.kind().hitOn(EnemyFixtures.plainMob(this.context, 50, 3), 3);
         tower.kind().focusOn(1);
         TowerStats faded = tower.parts().published().stats();
 
@@ -658,9 +658,9 @@ class ComposedTowerTest {
                 UpgradeTier.gated(150, 0).withPerk("Mark", Proc.onHit(new ProcPayload.ApplyStacks(StackingDebuff.SUNDERED, 2)))));
         ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, tree);
         this.context.towers().add(tower);
-        FakeEnemyMob before = FakeEnemyMob.at(0, 0);
+        EnemyMob before = EnemyFixtures.plainMob(this.context, 50, 3);
         tower.kind().reportHit(before);
-        FakeEnemyMob after = FakeEnemyMob.at(0, 0);
+        EnemyMob after = EnemyFixtures.plainMob(this.context, 50, 3);
 
         tower.earnXp(150);
         tower.kind().reportHit(after);
@@ -930,7 +930,7 @@ class ComposedTowerTest {
     @Test
     void anOnHitProcThatAppliesStacksPutsThemOnTheEnemyHit() {
         ComposedTower<FakeTower> tower = FakeTower.bornWith(this.context, 0, 0, List.of(Proc.onHit(new ProcPayload.ApplyStacks(StackingDebuff.SUNDERED, 2))));
-        FakeEnemyMob target = FakeEnemyMob.at(0, 0);
+        EnemyMob target = EnemyFixtures.plainMob(this.context, 50, 3);
 
         tower.kind().reportHit(target);
 
@@ -941,7 +941,7 @@ class ComposedTowerTest {
     void aTowerWithNoBonusesAdjustsNothing() {
         ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.none());
 
-        HitAdjustment adjustment = tower.parts().arming().adjustment(FakeEnemyMob.at(0, 0),
+        HitAdjustment adjustment = tower.parts().arming().adjustment(EnemyFixtures.plainMob(this.context, 50, 3),
                 HitKind.DIRECT, 0.5f, tower.parts().published().stats());
 
         assertThat(adjustment).isSameAs(HitAdjustment.none());
