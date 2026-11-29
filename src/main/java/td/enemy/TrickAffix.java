@@ -166,7 +166,7 @@ public enum TrickAffix implements Affix {
 
         @Override
         public TermText describe() {
-            return TermText.of("is never seen: no tower can aim at it while it stays hidden");
+            return TermText.format("stays hidden: no tower can aim at it until a {} shows it", EffectKind.REVEALED);
         }
     },
     ENRAGED("Enraged") {
@@ -204,8 +204,9 @@ public enum TrickAffix implements Affix {
 
         @Override
         public TermText describe() {
-            return AbilityText.of(new Ability(AbilityTerm.BLINDING_BURST, new OnDeathTrigger(), this.field),
-                    new AbilityText.Words(id -> id));
+            return TermText.of("as it dies, blinds the towers within " + TermNumbers.cells(this.field.radiusCells())
+                    + " for " + TermNumbers.seconds(this.field.lifetimeTicks() / TickRate.TICKS_PER_SECOND)
+                    + ": they miss " + TermNumbers.percent(this.field.power()) + " of their hits");
         }
     },
     UNITED("United") {

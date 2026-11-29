@@ -42,7 +42,7 @@ final class AffixRules {
             return Optional.of("a slot takes one " + added.family().name().toLowerCase(Locale.ROOT) + " affix");
         }
         if (added.excludes(other) || other.excludes(added)) {
-            return Optional.of("together they undo each other");
+            return Optional.of("the two never go on one slot");
         }
         if (added.changesHealth() && other.changesHealth()) {
             return Optional.of("both change its health");

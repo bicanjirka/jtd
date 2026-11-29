@@ -116,7 +116,7 @@ public sealed interface Affix extends Term permits AuraAffix, TrickAffix, StatAf
         return true;
     }
 
-    /** Whether one slot may not carry both, because together they undo each other. */
+    /** Whether one slot may not carry both: they undo each other, or one would leave the other nothing to answer. */
     default boolean excludes(Affix other) {
         return false;
     }

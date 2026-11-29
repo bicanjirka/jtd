@@ -17,8 +17,8 @@ import java.util.stream.Stream;
 
 /**
  * What an enemy is rather than how much of it: {@link AffixFamily#KIND}. Each has a few strengths and one fixed
- * weakness that tells the player what to bring. A row is a list of parts; armor, magic resist, plating and insulation
- * climb the rank ladder, everything else is the same at every rank.
+ * weakness that tells the player what to bring. A row is a list of parts, its weakness last; armor, magic resist,
+ * plating and insulation climb the rank ladder, everything else is the same at every rank.
  */
 public enum KindAffix implements Affix {
     IRON("Iron", stat(EnemyStat.ARMOR, 250f), stat(EnemyStat.PLATING, 25f),
@@ -76,7 +76,12 @@ public enum KindAffix implements Affix {
 
     @Override
     public TermText describe() {
-        return TermText.of(this.parts.stream().map(Part::words).collect(Collectors.joining(", ")));
+        List<Part> strengths = this.parts.subList(0, this.parts.size() - 1);
+        String climbing = strengths.stream().filter(Part::climbs).map(Part::words).collect(Collectors.joining(" and "));
+        Stream<String> atBoss = climbing.isEmpty() ? Stream.empty() : Stream.of(climbing + " at Boss, less at a lower rank");
+        String said = Stream.concat(atBoss, strengths.stream().filter(part -> !part.climbs()).map(Part::words))
+                .collect(Collectors.joining(", "));
+        return TermText.of(said + ", but " + this.parts.getLast().words());
     }
 
     private static Part stat(EnemyStat stat, float value) {
@@ -101,6 +106,11 @@ public enum KindAffix implements Affix {
 
         /** What it does, as its row's sentence reads it. */
         String words();
+
+        /** Whether it grows with rank, so the sentence gives its value at Boss. */
+        default boolean climbs() {
+            return false;
+        }
     }
 
     /**
@@ -126,10 +136,11 @@ public enum KindAffix implements Affix {
         public String words() {
             String amount = this.stat.unit() == StatUnit.PERCENT ? TermNumbers.signedPercent(this.value)
                     : TermNumbers.signed(Math.round(this.value));
-            return amount + " " + this.stat.title().toLowerCase(Locale.ROOT) + (this.climbs() ? " at Boss" : "");
+            return amount + " " + this.stat.title().toLowerCase(Locale.ROOT);
         }
 
-        private boolean climbs() {
+        @Override
+        public boolean climbs() {
             return Stream.of(EnemyStat.ARMOR, EnemyStat.MAGIC_RESIST, EnemyStat.PLATING, EnemyStat.INSULATION)
                     .anyMatch(this.stat::equals);
         }
@@ -150,7 +161,8 @@ public enum KindAffix implements Affix {
 
         @Override
         public String words() {
-            return TermNumbers.percent(this.factor) + " of its speed";
+            return this.factor > 1f ? TermNumbers.times(this.factor) + " its speed"
+                    : TermNumbers.percent(this.factor) + " of its speed";
         }
     }
 
