@@ -356,16 +356,6 @@ public final class Java2DFrameRenderer {
         return p;
     }
 
-    /** A forward arrowhead along {@code +X}. */
-    static Shape headArrowShape(float size) {
-        GeneralPath p = new GeneralPath();
-        p.moveTo(size * 1.3f, 0);
-        p.lineTo(0, -size * 0.5f);
-        p.lineTo(0, size * 0.5f);
-        p.closePath();
-        return p;
-    }
-
     static Color colorFor(Palette palette) {
         return switch (palette) {
             case TOWER_SNIPER_BODY -> TowerLooks.color(TowerLook.SNIPER);

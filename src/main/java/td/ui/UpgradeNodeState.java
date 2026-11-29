@@ -32,12 +32,7 @@ record UpgradeNodeState(UpgradeNode node, Look look, boolean ability, boolean un
         /** It needs a node the tower doesn't own yet. */
         NEEDS_PREVIOUS,
         SHORT_OF_CASH,
-        BUYABLE;
-
-        /** Whether its price shows under it. */
-        boolean showsPrice() {
-            return this == TIER_LOCKED || this == NEEDS_PREVIOUS || this == SHORT_OF_CASH || this == BUYABLE;
-        }
+        BUYABLE
     }
 
     static UpgradeNodeState of(UpgradeNode node, Tower tower, GameWorld world) {

@@ -3,7 +3,6 @@ package td.ui;
 import java.awt.event.KeyEvent;
 import java.util.Arrays;
 import java.util.Optional;
-import java.util.OptionalInt;
 
 /**
  * The game's keys besides a tower's ({@code TowerFactory.Type.placementKey}) and an upgrade's
@@ -32,11 +31,6 @@ public enum GameKey {
     /** The digit that buys tier {@code tier}'s singles for the selected tower. */
     public static char singlesKey(int tier) {
         return (char) ('0' + tier);
-    }
-
-    /** The tier whose singles {@code typed} buys, if it is a digit. */
-    public static OptionalInt singlesTierOf(char typed) {
-        return typed >= '0' && typed <= '9' ? OptionalInt.of(typed - '0') : OptionalInt.empty();
     }
 
     /** The key a key press with this code means, if any. */
