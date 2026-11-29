@@ -226,7 +226,7 @@ stack of Toll, a small flash on an enemy the Sundial's shadow hits (larger insid
 rune glowing hotter while it holds an enemy past a plain field's Toll. The stone, its field, the veil, the knell and
 the Toll ring all draw.
 
-- **Where:** `td.ui.EnemyFrameBuilder` (the Toll ring), `td.ui.TowerEffectFrameBuilder.visitPulseTower`,
+- **Where:** `td.ui.EnemyFrameBuilder` (the Toll ring), `td.ui.PulseEffectFrameBuilder.add`,
   `td.ui.TowerSpriteFrameBuilder.poseOf(PulseTower, int)`, `td.ui.PulseFoundation.obelisk`.
 - **Approach:** the ripple and the flash follow the timed-visual idiom: the enemy records the tick it last gained a
   stack and the tower the tick and place of each shadow hit, answered as an `OptionalInt`; Deep Toll's glow is a

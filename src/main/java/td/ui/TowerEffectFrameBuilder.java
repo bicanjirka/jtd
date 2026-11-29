@@ -18,7 +18,6 @@ import td.tower.cinder.StreamLook;
 import td.tower.mortar.BlastMark;
 import td.tower.mortar.MortarTower;
 import td.tower.pulse.PulseTower;
-import td.tower.pulse.StoneLook;
 import td.tower.seeker.SeekerTower;
 import td.tower.seeker.ShatterMark;
 import td.tower.sniper.Bullet;
@@ -38,7 +37,6 @@ import td.ui.render.BeamDraw;
 import td.ui.render.BlastDraw;
 import td.ui.render.BlastGroundDraw;
 import td.ui.render.BlastLook;
-import td.ui.render.BoardDraw;
 import td.ui.render.BoardFlashDraw;
 import td.ui.render.BulletDraw;
 import td.ui.render.BulletRound;
@@ -65,7 +63,6 @@ import td.ui.render.Palette;
 import td.ui.render.PumpSteamDraw;
 import td.ui.render.RefundMarkDraw;
 import td.ui.render.RingDraw;
-import td.ui.render.ShadowDraw;
 import td.ui.render.ShellCarryDraw;
 import td.ui.render.ShellTrail;
 import td.ui.render.ShockDraw;
@@ -77,14 +74,11 @@ import td.ui.render.SplashDraw;
 import td.ui.render.SteamDraw;
 import td.ui.render.ThunderboltDraw;
 import td.ui.render.TowerCue;
-import td.ui.render.TowerEffectDraw;
 import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
 import td.ui.render.TowerStatusDraw;
 import td.ui.render.TracerDraw;
 import td.ui.render.TrailLook;
-import td.ui.render.WardOutlineDraw;
-import td.ui.render.ZoneDraw;
 import td.util.ThreadConfined;
 import td.util.TickRate;
 import td.world.GameWorld;
@@ -108,7 +102,6 @@ import java.util.function.DoubleFunction;
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
 
-    // Two rings half a period apart read as one breathing aura, not a blinking ring.
     /** How far above its cell's centre the Beacon's lantern hangs, where its rays start. */
     private static final float LANTERN_LIFT_CELLS = 0.4f;
     private static final int REVEAL_RAY_TICKS = MomentLength.LONG.ticks();
@@ -121,11 +114,9 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     /** Past this many lit enemies in a frame, each is drawn with its pool and rim alone. */
     private static final int LIT_ENEMY_DETAIL_LIMIT = 24;
 
-    private static final float STATUS_MARKER_SCALE_FRACTION = 0.12f;
+    static final float STATUS_MARKER_SCALE_FRACTION = 0.12f;
     private static final float REFUND_MARK_SCALE_FRACTION = 0.3f;
 
-    /** The aim laser's opacity with no Steady Aim stack, and how much each stack adds. */
-    /** A bullet's streak is this share of the way from muzzle to enemy, and this wide, in cells. */
     /**
      * The nest's ring round an Aerie's top: its radius in cells, so its far half passes above the tip, and how fast it
      * turns on the wall clock, in radians a second, also while the tower idles.
@@ -193,11 +184,6 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     private static final int NUKE_WHITEOUT_TICKS = MomentLength.QUICK.ticks();
     /** A stream's tongues take new tips this often, which is all the flicker it needs. */
     private static final int STREAM_FLICKER_TICKS = 3;
-    /** A Ward's rune circle runs just inside its field's outline. */
-    private static final float WARD_INSET_CELLS = 0.07f;
-    /** The knell's ring runs out to the field's edge in this long. */
-    private static final int KNELL_RING_TICKS = MomentLength.BEAT.ticks();
-    /** The Sundial's veil, in cells: narrow at the stone, wider at its tip, with a thin leading edge. */
     /** A spent cartridge leaves from a little above the rifle's top; embers from a little above the turret's. */
     private static final double CASING_ABOVE_CELLS = 0.05;
     private static final double EMBERS_ABOVE_CELLS = 0.06;
@@ -205,78 +191,55 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     private static final int STEAM_TICKS = TowerMomentArt.STEAM_LENGTH.ticks();
     /** A cocked mortar waiting for a target hisses about this often. */
     private static final int HISS_TICKS = Math.round(1.5f * TickRate.TICKS_PER_SECOND);
-    /** The veil keeps its strength for most of its turn and fades over the rest. */
-    private static final float SHADOW_FADE_SHARE = 0.3f;
 
-
+    private final SharedEffectFrameBuilder frame;
     private final GameWorld world;
-    /** What is drawn, in the order it was added, each with its place in the board's paint order. */
-    private final List<PlacedDraw> draws = new ArrayList<>();
-    private final List<ZoneDraw> wards = new ArrayList<>();
+    private final TowerSelection selection;
+    private final PulseEffectFrameBuilder pulse;
     /** The enemies a light has lit this frame, so overlapping lights light one once; membership only. */
     private final Set<EnemyMob> litDrawn = Collections.newSetFromMap(new IdentityHashMap<>());
     private final List<FlameDraw.Stream> streams = new ArrayList<>();
     private final Map<EnemyMob, Burning> burning = new LinkedHashMap<>();
-    private final int scale;
-    private final TowerSelection selection;
-    private final int gameTime;
-    private final double interpolationAlpha;
-    private final double animationSeconds;
-    private final List<BoardFlashDraw> flashes = new ArrayList<>();
     /** How high each Aerie's nest circles over its centre, by that centre, for the missiles that leave and come home. */
     private final Map<Vec2, Float> nestLifts = new LinkedHashMap<>();
-    /** The foot of the tower being visited, where what it does at itself stands. */
-    private float towerFoot;
+    private final List<BoardFlashDraw> flashes = new ArrayList<>();
 
     public TowerEffectFrameBuilder(GameWorld world, TowerSelection selection, int gameTime, double interpolationAlpha,
             double animationSeconds) {
+        this.frame = new SharedEffectFrameBuilder(world.level().board().scale(), gameTime, interpolationAlpha,
+                animationSeconds);
         this.world = world;
         this.selection = selection;
-        this.scale = world.level().board().scale();
-        this.gameTime = gameTime;
-        this.interpolationAlpha = interpolationAlpha;
-        this.animationSeconds = animationSeconds;
+        this.pulse = new PulseEffectFrameBuilder(this.frame);
     }
 
-    /** Position of {@code seconds} in a repeating {@code [0, 1)} cycle. */
     /** A marker in the tower's top-right corner while an enemy disrupts it. */
     public void addStatus(Tower tower) {
-        float x = tower.getBoardX() + this.scale * 0.85f;
-        float y = tower.getBoardY() + this.scale * 0.15f;
+        float x = tower.getBoardX() + this.frame.scale() * 0.85f;
+        float y = tower.getBoardY() + this.frame.scale() * 0.15f;
         if (tower.isDisrupted()) {
-            this.add(new TowerStatusDraw(Palette.DISRUPTION, x, y, this.scale * STATUS_MARKER_SCALE_FRACTION));
+            this.frame.add(new TowerStatusDraw(Palette.DISRUPTION, x, y,
+                    this.frame.scale() * STATUS_MARKER_SCALE_FRACTION));
         } else if (tower.use().anyUnused()) {
-            this.add(new RefundMarkDraw(x, y, this.scale * REFUND_MARK_SCALE_FRACTION));
+            this.frame.add(new RefundMarkDraw(x, y, this.frame.scale() * REFUND_MARK_SCALE_FRACTION));
         }
     }
 
     /** What {@code tower} shows round itself and its marks. */
     public void add(Tower tower) {
-        this.towerFoot = (float) tower.getY();
+        this.frame.footAt((float) tower.getY());
         tower.accept(this);
         this.addStatus(tower);
     }
 
-    /** Something {@code tower} does at itself, standing at its foot. */
-    private void add(TowerEffectDraw draw) {
-        this.addAt(draw, this.towerFoot);
-    }
-
-    /** Something that stands, flies or lands at its own place: {@code foot} is the screen row of its ground. */
-    private void addAt(BoardDraw draw, float foot) {
-        this.draws.add(PlacedDraw.of(draw, foot));
-    }
-
     public List<PlacedDraw> build() {
-        if (!this.wards.isEmpty()) {
-            this.addAt(new WardOutlineDraw(ZoneOutlineTracer.trace(this.wards), this.scale), 0f);
-        }
+        this.pulse.finish();
         if (!this.streams.isEmpty()) {
             List<FlameDraw.Caught> caught = this.burning.entrySet().stream()
                     .map(entry -> this.caught(entry.getKey(), entry.getValue())).toList();
-            this.addAt(new FlameDraw(this.streams, caught, this.scale, this.tickSeconds()), 0f);
+            this.frame.addAt(new FlameDraw(this.streams, caught, this.frame.scale(), this.frame.tickSeconds()), 0f);
         }
-        return this.draws;
+        return this.frame.draws();
     }
 
     /**
@@ -293,7 +256,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         Optional<ShotTrace> shot = sniper.lastShot();
         if (shot.isPresent()) {
             ShotTrace trace = shot.get();
-            float age = (this.gameTime - trace.landedAt() + (float) this.interpolationAlpha) / TRACER_FADE_TICKS;
+            float age = (this.frame.gameTime() - trace.landedAt() + (float) this.frame.interpolationAlpha()) / TRACER_FADE_TICKS;
             if (age < 1f) {
                 this.tracer(tower, sniper, tier, trace.toX(), trace.toY(), 1f, trace.critical(), trace.shot().rounds(), 1f - age);
             }
@@ -305,39 +268,29 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         this.laser(tower, sniper, tier);
         this.casing(tower, sniper, tier);
         if (sniper.frenzied()) {
-            TowerAnchors anchors = TowerAnchors.of(TowerLook.SNIPER, tier, TowerSpriteFrameBuilder.poseOf(sniper, this.gameTime));
-            this.add(new EmbersDraw(tower.getX(), (float) (tower.getY() - TowerAnchors.LIFT
-                    * (anchors.top() + EMBERS_ABOVE_CELLS) * this.scale), this.scale, this.tickSeconds(),
+            TowerAnchors anchors = TowerAnchors.of(TowerLook.SNIPER, tier, TowerSpriteFrameBuilder.poseOf(sniper, this.frame.gameTime()));
+            this.frame.add(new EmbersDraw(tower.getX(), (float) (tower.getY() - TowerAnchors.LIFT
+                    * (anchors.top() + EMBERS_ABOVE_CELLS) * this.frame.scale()), this.frame.scale(), this.frame.tickSeconds(),
                     TowerSpriteFrameBuilder.seedOf(tower)));
         }
         return null;
     }
 
-    /** The tick clock in seconds, between the last two ticks. */
-    private float tickSeconds() {
-        return (float) ((this.gameTime + this.interpolationAlpha) / TickRate.TICKS_PER_SECOND);
-    }
-
-    /** {@code ticks} since a moment and the frame's share of the next tick, as a share of a moment {@code window} long. */
-    private float progressOf(int ticks, int window) {
-        return (ticks + (float) this.interpolationAlpha) / window;
-    }
-
     /** The cartridge its last shot threw from the breech. */
     private void casing(Tower tower, SniperTower sniper, int tier) {
-        OptionalInt since = sniper.ticksSinceFired(this.gameTime, CASING_TICKS);
+        OptionalInt since = sniper.ticksSinceFired(this.frame.gameTime(), CASING_TICKS);
         if (since.isEmpty()) {
             return;
         }
-        TowerAnchors anchors = TowerAnchors.of(TowerLook.SNIPER, tier, TowerSpriteFrameBuilder.poseOf(sniper, this.gameTime));
-        this.add(new CasingDraw(tower.getX(), tower.getY(), this.scale,
-                (float) sniper.getTurretAim().radiansAt(this.interpolationAlpha),
-                (float) (anchors.top() + CASING_ABOVE_CELLS), this.progressOf(since.getAsInt(), CASING_TICKS)));
+        TowerAnchors anchors = TowerAnchors.of(TowerLook.SNIPER, tier, TowerSpriteFrameBuilder.poseOf(sniper, this.frame.gameTime()));
+        this.frame.add(new CasingDraw(tower.getX(), tower.getY(), this.frame.scale(),
+                (float) sniper.getTurretAim().radiansAt(this.frame.interpolationAlpha()),
+                (float) (anchors.top() + CASING_ABOVE_CELLS), this.frame.progressOf(since.getAsInt(), CASING_TICKS)));
     }
 
     /** How far {@code bullet} has flown, 0..1. */
     private float flown(Bullet bullet) {
-        return Math.min(1f, (this.gameTime - bullet.firedAt() + (float) this.interpolationAlpha)
+        return Math.min(1f, (this.frame.gameTime() - bullet.firedAt() + (float) this.frame.interpolationAlpha())
                 / (bullet.landsAt() - bullet.firedAt()));
     }
 
@@ -359,11 +312,11 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     private void tracer(Tower tower, SniperTower sniper, int tier, float toX, float toY, float flown, boolean critical,
                         List<TowerTerm> rounds, float alpha) {
         double heading = Math.atan2(toY - tower.getY(), toX - tower.getX());
-        Vec2 muzzle = TowerAnchors.of(TowerLook.SNIPER, tier, TowerSpriteFrameBuilder.poseOf(sniper, this.gameTime))
-                .muzzleAt(tower.getX(), tower.getY(), this.scale, heading);
-        this.add(new BulletDraw(roundOf(rounds, critical), (float) muzzle.x(), (float) muzzle.y(), toX, toY, 0f, flown,
+        Vec2 muzzle = TowerAnchors.of(TowerLook.SNIPER, tier, TowerSpriteFrameBuilder.poseOf(sniper, this.frame.gameTime()))
+                .muzzleAt(tower.getX(), tower.getY(), this.frame.scale(), heading);
+        this.frame.add(new BulletDraw(roundOf(rounds, critical), (float) muzzle.x(), (float) muzzle.y(), toX, toY, 0f, flown,
                 alpha,
-                this.scale, this.tickSeconds()));
+                this.frame.scale(), this.frame.tickSeconds()));
     }
 
     /**
@@ -371,9 +324,9 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
      * shot it hopped from; a ricochet follows a crit, so a plain shot hops as one.
      */
     private void hop(Hop hop, float flown) {
-        this.add(new BulletDraw(roundOf(hop.rounds(), true), (float) hop.from().x(), (float) hop.from().y(),
+        this.frame.add(new BulletDraw(roundOf(hop.rounds(), true), (float) hop.from().x(), (float) hop.from().y(),
                 (float) hop.bullet().target().getX(), (float) hop.bullet().target().getY(), HOP_BOW, flown, 1f,
-                this.scale, this.tickSeconds()));
+                this.frame.scale(), this.frame.tickSeconds()));
     }
 
     /**
@@ -392,20 +345,15 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         }
     }
 
-    /** Between {@code previous} and {@code now} by the frame's share of the next tick. */
-    private float lerp(double previous, double now) {
-        return (float) (previous + (now - previous) * this.interpolationAlpha);
-    }
-
     /** The headsman's cut on the enemy an execution killed. */
     private void execution(Execution execution) {
-        float progress = (this.gameTime - execution.tick() + (float) this.interpolationAlpha) / EXECUTION_TICKS;
+        float progress = (this.frame.gameTime() - execution.tick() + (float) this.frame.interpolationAlpha()) / EXECUTION_TICKS;
         if (progress >= 1f) {
             return;
         }
         Body body = Body.of(execution.enemy());
-        this.addAt(new ExecutionDraw((float) execution.at().x(), (float) execution.at().y() + body.feet(),
-                body.lift(), this.scale, progress, execution.tick()), (float) execution.enemy().getY());
+        this.frame.addAt(new ExecutionDraw((float) execution.at().x(), (float) execution.at().y() + body.feet(),
+                body.lift(), this.frame.scale(), progress, execution.tick()), (float) execution.enemy().getY());
     }
 
     /** The hunting scope's laser from its lens to the enemy it singles out, while it does. */
@@ -416,19 +364,19 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     }
 
     private void laser(Tower tower, SniperTower sniper, int tier, EnemyMob target) {
-        double aim = sniper.getTurretAim().radiansAt(this.interpolationAlpha);
-        TowerAnchors anchors = TowerAnchors.of(TowerLook.SNIPER, tier, TowerSpriteFrameBuilder.poseOf(sniper, this.gameTime));
+        double aim = sniper.getTurretAim().radiansAt(this.frame.interpolationAlpha());
+        TowerAnchors anchors = TowerAnchors.of(TowerLook.SNIPER, tier, TowerSpriteFrameBuilder.poseOf(sniper, this.frame.gameTime()));
         float lensX = (float) (tower.getX()
-                + (Math.cos(aim) * LENS_ALONG_CELLS - Math.sin(aim) * LENS_ACROSS_CELLS) * this.scale);
+                + (Math.cos(aim) * LENS_ALONG_CELLS - Math.sin(aim) * LENS_ACROSS_CELLS) * this.frame.scale());
         float lensY = (float) (tower.getY()
-                + (Math.sin(aim) * LENS_ALONG_CELLS + Math.cos(aim) * LENS_ACROSS_CELLS) * this.scale
-                - TowerAnchors.LIFT * (anchors.top() + LENS_ABOVE_CELLS) * this.scale);
+                + (Math.sin(aim) * LENS_ALONG_CELLS + Math.cos(aim) * LENS_ACROSS_CELLS) * this.frame.scale()
+                - TowerAnchors.LIFT * (anchors.top() + LENS_ABOVE_CELLS) * this.frame.scale());
         DefinedEnemyMob mob = target.accept(defined -> defined);
-        float atX = this.lerp(mob.getPrevX(), mob.getX());
-        float atY = this.lerp(mob.getPrevY(), mob.getY());
+        float atX = this.frame.lerp(mob.getPrevX(), mob.getX());
+        float atY = this.frame.lerp(mob.getPrevY(), mob.getY());
         Body body = Body.of(target);
-        this.add(new LaserDraw(lensX, lensY, atX, atY + body.feet() - body.lift(), this.scale,
-                (float) this.animationSeconds));
+        this.frame.add(new LaserDraw(lensX, lensY, atX, atY + body.feet() - body.lift(), this.frame.scale(),
+                (float) this.frame.animationSeconds()));
     }
 
     /**
@@ -458,11 +406,11 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
             spellBlast.ifPresentOrElse(spell -> {
                 float progress = this.momentProgress(blast.tick(), SPELL_BLAST_TICKS);
                 if (progress < 1f) {
-                    this.add(new SpellBlastDraw(spell, x, y, blast.core(), blast.edge(), progress, this.scale,
+                    this.frame.add(new SpellBlastDraw(spell, x, y, blast.core(), blast.edge(), progress, this.frame.scale(),
                             blast.tick()));
                 }
             }, () -> {
-                float progress = (this.gameTime - blast.tick()) / DETONATION_TICKS;
+                float progress = (this.frame.gameTime() - blast.tick()) / DETONATION_TICKS;
                 if (progress < 1f) {
                     this.detonation(x, y, blast.edge(), progress, look);
                 }
@@ -494,7 +442,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
 
     /** How far a moment of {@code ticks} that began at {@code tick} has run, between the last two ticks. */
     private float momentProgress(int tick, int ticks) {
-        return (float) ((this.gameTime - tick + this.interpolationAlpha) / ticks);
+        return (float) ((this.frame.gameTime() - tick + this.frame.interpolationAlpha()) / ticks);
     }
 
     /**
@@ -505,11 +453,11 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         if (bolt.kind() == BoltKind.THUNDERSTRIKE) {
             float progress = this.momentProgress(bolt.tick(), THUNDERBOLT_TICKS);
             if (progress < 1f) {
-                this.addAt(new ThunderboltDraw((float) bolt.to().x(), (float) bolt.to().y(), progress, this.scale,
+                this.frame.addAt(new ThunderboltDraw((float) bolt.to().x(), (float) bolt.to().y(), progress, this.frame.scale(),
                         bolt.tick() * 31 + order), (float) bolt.to().y());
             }
         } else {
-            float progress = (this.gameTime - bolt.tick()) / DETONATION_TICKS;
+            float progress = (this.frame.gameTime() - bolt.tick()) / DETONATION_TICKS;
             if (progress < 1f) {
                 float lift = bolt.kind() == BoltKind.SHOCKWAVE ? crownHeight : 0f;
                 this.lightning((float) bolt.from().x(), (float) bolt.from().y() - lift, (float) bolt.to().x(),
@@ -519,8 +467,8 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         float shocked = this.momentProgress(bolt.tick(), SHOCK_TICKS);
         if (shocked < 1f) {
             bolt.shocked().ifPresent(enemy -> {
-                EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(enemy, this.interpolationAlpha);
-                this.addAt(new ShockDraw(body, bolt.critical() || bolt.kind() == BoltKind.THUNDERSTRIKE, shocked,
+                EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(enemy, this.frame.interpolationAlpha());
+                this.frame.addAt(new ShockDraw(body, bolt.critical() || bolt.kind() == BoltKind.THUNDERSTRIKE, shocked,
                         bolt.tick() * 7 + order), body.y());
             });
         }
@@ -533,7 +481,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
 
     /** How high a spell is over the ground {@code share} of its way: from its launch onto its landing, bowing a little. */
     private float orbLift(float launch, double share) {
-        return (float) (launch * (1 - share) + ORB_BOW_CELLS * this.scale * 4 * share * (1 - share));
+        return (float) (launch * (1 - share) + ORB_BOW_CELLS * this.frame.scale() * 4 * share * (1 - share));
     }
 
     /**
@@ -551,15 +499,15 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
             return new ShellTrail.Point((float) point.x(), (float) (point.y() - this.orbLift(launch, share)));
         });
         TrailLook trail = look == SpellOrbLook.BALL_LIGHTNING ? TrailLook.STORM : TrailLook.ARCANE;
-        this.addAt(new SpellOrbDraw(look, (float) at.x(), (float) at.y(), this.orbLift(launch, flown),
-                ORB_CELLS * this.scale, new ShellTrail(trail, SPELL_TRAIL_WIDTH, points, this.gameTime),
-                (float) this.animationSeconds), (float) at.y());
+        this.frame.addAt(new SpellOrbDraw(look, (float) at.x(), (float) at.y(), this.orbLift(launch, flown),
+                ORB_CELLS * this.frame.scale(), new ShellTrail(trail, SPELL_TRAIL_WIDTH, points, this.frame.gameTime()),
+                (float) this.frame.animationSeconds()), (float) at.y());
     }
 
     /** How high over its centre on the ground a tower's crowning ball is, in pixels. */
     private float crownHeight(Tower tower, SplashTower splash, int tier) {
         return tower.getY() - (float) TowerAnchors.of(TowerSpriteFrameBuilder.kindLookOf(splash), tier,
-                TowerSpriteFrameBuilder.poseOf(splash)).crownAt(tower.getX(), tower.getY(), this.scale).y();
+                TowerSpriteFrameBuilder.poseOf(splash)).crownAt(tower.getX(), tower.getY(), this.frame.scale()).y();
     }
 
     /**
@@ -567,7 +515,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
      * where {@code at} puts that share of the way; never longer than the way flown.
      */
     private List<ShellTrail.Point> tail(double length, double flown, DoubleFunction<ShellTrail.Point> at) {
-        double reach = length > 0 ? Math.min(flown, SPELL_TRAIL_CELLS * this.scale / length) : 0;
+        double reach = length > 0 ? Math.min(flown, SPELL_TRAIL_CELLS * this.frame.scale() / length) : 0;
         List<ShellTrail.Point> points = new ArrayList<>(SPELL_TRAIL_POINTS);
         for (int i = 0; i < SPELL_TRAIL_POINTS; i++) {
             points.add(at.apply(flown - reach * i / (SPELL_TRAIL_POINTS - 1)));
@@ -584,7 +532,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
             double flown = this.flown(curse.flight());
             Vec2 from = curse.from();
             Vec2 to = curse.target().position();
-            float hover = CURSE_HOVER_CELLS * this.scale;
+            float hover = CURSE_HOVER_CELLS * this.frame.scale();
             boolean cast = Math.hypot(from.x() - tower.getX(), from.y() - tower.getY()) < 1;
             float launch = cast ? this.crownHeight(tower, splash, tier) : hover;
             DoubleFunction<ShellTrail.Point> at = share -> {
@@ -599,15 +547,15 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
                 case BLIGHT -> TrailLook.BLIGHT;
                 case BACKLASH -> TrailLook.BACKLASH;
             };
-            this.addAt(new CurseDraw(glyph, head.x(), head.y(), CURSE_CELLS * this.scale,
-                    new ShellTrail(trail, SPELL_TRAIL_WIDTH, points, this.gameTime), (float) this.animationSeconds),
+            this.frame.addAt(new CurseDraw(glyph, head.x(), head.y(), CURSE_CELLS * this.frame.scale(),
+                    new ShellTrail(trail, SPELL_TRAIL_WIDTH, points, this.frame.gameTime()), (float) this.frame.animationSeconds()),
                     head.y());
         });
     }
 
     /** How far along its way something flying is now, between the last two ticks. */
     private double flown(ShotFlight flight) {
-        double now = this.gameTime + this.interpolationAlpha;
+        double now = this.frame.gameTime() + this.frame.interpolationAlpha();
         return Math.clamp((now - flight.firedAt()) / Math.max(1, flight.landsAt() - flight.firedAt()), 0, 1);
     }
 
@@ -619,15 +567,15 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         double flown = this.flown(stone.flight());
         double heading = Math.atan2(stone.to().y() - tower.getY(), stone.to().x() - tower.getX());
         Vec2 muzzle = TowerAnchors.of(TowerSpriteFrameBuilder.kindLookOf(splash), tier,
-                TowerSpriteFrameBuilder.poseOf(splash)).muzzleAt(tower.getX(), tower.getY(), this.scale, heading);
+                TowerSpriteFrameBuilder.poseOf(splash)).muzzleAt(tower.getX(), tower.getY(), this.frame.scale(), heading);
         float x = (float) (muzzle.x() + (stone.to().x() - muzzle.x()) * flown);
         float y = (float) (tower.getY() + (stone.to().y() - tower.getY()) * flown);
         float launch = tower.getY() - (float) muzzle.y();
         float peak = ProjectileFrameBuilder.lobPeak(Math.hypot(stone.to().x() - tower.getX(),
-                stone.to().y() - tower.getY()) / this.scale, this.scale);
+                stone.to().y() - tower.getY()) / this.frame.scale(), this.frame.scale());
         float lift = ProjectileFrameBuilder.lobLift(launch, peak, flown);
         Palette tone = stone.charged() ? Palette.TOWER_SPLASH_ARC : Palette.TOWER_SPLASH_STONE;
-        this.addAt(new CannonballDraw(tone, x, y, lift, ProjectileFrameBuilder.lobShadowScale(flown), STONE_SIZE, x,
+        this.frame.addAt(new CannonballDraw(tone, x, y, lift, ProjectileFrameBuilder.lobShadowScale(flown), STONE_SIZE, x,
                 y - lift, Optional.empty(), Optional.empty()), y);
     }
 
@@ -635,18 +583,18 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     private void streak(Palette tone, Vec2 from, Vec2 to, ShotFlight flight) {
         double flown = this.flown(flight);
         double tail = Math.max(0, flown - STREAK_SHARE);
-        this.add(new TracerDraw(tone, tone, (float) (from.x() + (to.x() - from.x()) * tail),
+        this.frame.add(new TracerDraw(tone, tone, (float) (from.x() + (to.x() - from.x()) * tail),
                 (float) (from.y() + (to.y() - from.y()) * tail), (float) (from.x() + (to.x() - from.x()) * flown),
-                (float) (from.y() + (to.y() - from.y()) * flown), TRACER_WIDTH_CELLS * this.scale, 1f));
+                (float) (from.y() + (to.y() - from.y()) * flown), TRACER_WIDTH_CELLS * this.frame.scale(), 1f));
     }
 
     private void detonation(float centerX, float centerY, float edge, float progress, SplashBlastLook look) {
         float radius = edge * progress;
         if (progress < FLASH_SHARE) {
-            this.add(new SplashDraw(look.flash(), centerX, centerY, edge * (FLASH_SHARE + progress)));
+            this.frame.add(new SplashDraw(look.flash(), centerX, centerY, edge * (FLASH_SHARE + progress)));
         }
-        this.add(new RingDraw(look.detonation(), centerX, centerY, radius, 1f - progress));
-        this.add(new RingDraw(look.detonationDark(), centerX, centerY, radius,
+        this.frame.add(new RingDraw(look.detonation(), centerX, centerY, radius, 1f - progress));
+        this.frame.add(new RingDraw(look.detonationDark(), centerX, centerY, radius,
                 DARK_RING_ALPHA * progress * (1f - progress) * 4f));
     }
 
@@ -683,53 +631,36 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
             float side = i == ARC_SEGMENTS ? 0f : ((i + order) % 2 == 0 ? 1f : -1f);
             float nextX = fromX + dx * t + normalX * side;
             float nextY = fromY + dy * t + normalY * side;
-            this.add(new BeamDraw(Palette.TOWER_SPLASH_ARC, x, y, nextX, nextY, 2f, alpha));
+            this.frame.add(new BeamDraw(Palette.TOWER_SPLASH_ARC, x, y, nextX, nextY, 2f, alpha));
             x = nextX;
             y = nextY;
         }
     }
 
-    /** The field itself is a ground patch; over it a Ward's rune circle, the knell's ring and the Sundial's veil. */
     public Void visitPulseTower(Tower tower, PulseTower pulse) {
-        float x = tower.getX();
-        float y = tower.getY();
-        float field = tower.getRangeReal();
-        if (pulse.silences()) {
-            this.wards.add(new ZoneDraw(x, y, field - this.scale * WARD_INSET_CELLS, 1f, 0f));
-        }
-        int rang = pulse.ticksSinceKnell(this.gameTime);
-        if (rang < KNELL_RING_TICKS) {
-            float progress = Math.min(1f, (rang + (float) this.interpolationAlpha) / KNELL_RING_TICKS);
-            this.add(new RingDraw(ZoneFrameBuilder.fieldPaletteFor(pulse.stoneLook()), x, y, field * progress,
-                    1f - progress));
-        }
-        if (pulse.isCastingShadow()) {
-            float alpha = Math.min(1f, pulse.shadowShareLeft() / SHADOW_FADE_SHARE);
-            this.add(new ShadowDraw(x, y, (float) pulse.shadowRadians(this.interpolationAlpha),
-                    pulse.shadowReach(), this.scale, alpha, field, pulse.stoneLook() == StoneLook.UMBRA));
-        }
+        this.pulse.add(tower, pulse);
         return null;
     }
 
     public Void visitAuraTower(Tower tower, AuraTower aura) {
         float lanternX = tower.getX();
-        float lanternY = tower.getY() - this.scale * LANTERN_LIFT_CELLS;
+        float lanternY = tower.getY() - this.frame.scale() * LANTERN_LIFT_CELLS;
         for (RevealedEnemy reveal : aura.reveals()) {
-            float progress = (this.gameTime - reveal.atTick() + (float) this.interpolationAlpha) / REVEAL_RAY_TICKS;
+            float progress = (this.frame.gameTime() - reveal.atTick() + (float) this.frame.interpolationAlpha()) / REVEAL_RAY_TICKS;
             if (progress >= 0f && progress < 1f) {
                 EnemyMob enemy = reveal.enemy();
-                this.add(new BeamDraw(Palette.TOWER_AURA_REVEAL_RAY, lanternX, lanternY, (float) enemy.getX(),
-                        (float) enemy.getY(), this.scale * REVEAL_RAY_WIDTH_CELLS, 1f - progress));
+                this.frame.add(new BeamDraw(Palette.TOWER_AURA_REVEAL_RAY, lanternX, lanternY, (float) enemy.getX(),
+                        (float) enemy.getY(), this.frame.scale() * REVEAL_RAY_WIDTH_CELLS, 1f - progress));
             }
         }
-        aura.heldEnemy().ifPresent(enemy -> this.add(BeamDraw.solid(Palette.TOWER_AURA_SPOTLIGHT, lanternX,
-                lanternY, (float) enemy.getX(), (float) enemy.getY(), this.scale * SPOTLIGHT_WIDTH_CELLS)));
+        aura.heldEnemy().ifPresent(enemy -> this.frame.add(BeamDraw.solid(Palette.TOWER_AURA_SPOTLIGHT, lanternX,
+                lanternY, (float) enemy.getX(), (float) enemy.getY(), this.frame.scale() * SPOTLIGHT_WIDTH_CELLS)));
         this.lightEdge(tower, aura);
         this.litEnemies(tower, aura);
         if (this.selection.isOn(tower)) {
             for (Tower lit : aura.litTowers()) {
-                this.add(new TowerStatusDraw(Palette.TOWER_AURA_LIT_MARK, lit.getBoardX() + this.scale * 0.15f,
-                        lit.getBoardY() + this.scale * 0.85f, this.scale * STATUS_MARKER_SCALE_FRACTION));
+                this.frame.add(new TowerStatusDraw(Palette.TOWER_AURA_LIT_MARK, lit.getBoardX() + this.frame.scale() * 0.15f,
+                        lit.getBoardY() + this.frame.scale() * 0.85f, this.frame.scale() * STATUS_MARKER_SCALE_FRACTION));
             }
         }
         return null;
@@ -741,13 +672,13 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         if (stirred.isEmpty()) {
             return;
         }
-        float progress = (this.gameTime - stirred.getAsInt() + (float) this.interpolationAlpha) / LIGHT_STIR_TICKS;
+        float progress = (this.frame.gameTime() - stirred.getAsInt() + (float) this.frame.interpolationAlpha()) / LIGHT_STIR_TICKS;
         if (progress < 0f || progress >= 1f) {
             return;
         }
         List<LightArc> arcs = aura.prismArcs().stream()
                 .map(arc -> new LightArc(arc.angleRadians(), markPalette(arc.mark()))).toList();
-        this.add(new LightEdgeDraw(tower.getX(), tower.getY(), tower.getRangeReal(), progress, arcs));
+        this.frame.add(new LightEdgeDraw(tower.getX(), tower.getY(), tower.getRangeReal(), progress, arcs));
     }
 
     /** Every enemy standing in the light, lit from the top left; with Prism the light splits into its marks. */
@@ -758,7 +689,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         }
         List<Palette> fringe = aura.prismArcs().stream().map(PrismArc::mark).distinct()
                 .sorted(Comparator.naturalOrder()).map(TowerEffectFrameBuilder::markPalette).toList();
-        float edge = LIT_ENEMY_EDGE_CELLS * this.scale;
+        float edge = LIT_ENEMY_EDGE_CELLS * this.frame.scale();
         int index = 0;
         for (EnemyMob enemy : inside) {
             double dx = enemy.getX() - tower.getX();
@@ -766,10 +697,10 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
             float depth = (tower.getRangeReal() - (float) Math.sqrt(dx * dx + dy * dy)) / edge;
             float light = Math.clamp(depth, 0f, 1f);
             if (light > 0f && !enemy.isDead() && !enemy.isHidden() && this.litDrawn.add(enemy)) {
-                this.addAt(new LitEnemyDraw((float) enemy.getX(), (float) enemy.getY(), this.scale,
-                        light * light * (3f - 2f * light), (float) this.animationSeconds, index * LIT_ENEMY_PHASE, fringe,
+                this.frame.addAt(new LitEnemyDraw((float) enemy.getX(), (float) enemy.getY(), this.frame.scale(),
+                        light * light * (3f - 2f * light), (float) this.frame.animationSeconds(), index * LIT_ENEMY_PHASE, fringe,
                         this.litDrawn.size() > LIT_ENEMY_DETAIL_LIMIT),
-                        EnemyFrameBuilder.bodyOf(enemy, this.interpolationAlpha).y());
+                        EnemyFrameBuilder.bodyOf(enemy, this.frame.interpolationAlpha()).y());
             }
             index++;
         }
@@ -789,7 +720,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     /** Each blast that just went off, the strongest nuke's flash over the board; the shell is a projectile. */
     public Void visitMortarTower(Tower tower, MortarTower mortar) {
         for (BlastMark mark : mortar.getBlastMarks()) {
-            float ticks = this.gameTime - mark.startedAtTick() + (float) this.interpolationAlpha;
+            float ticks = this.frame.gameTime() - mark.startedAtTick() + (float) this.frame.interpolationAlpha();
             BlastLook look = blastLookOf(mark);
             float progress = ticks / blastTicks(look);
             if (progress < 0f || progress >= 1f) {
@@ -810,29 +741,29 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
      * the steam off its pump as the pump ends and, now and then, while it waits cocked.
      */
     private void stride(Tower tower, MortarTower mortar) {
-        OptionalInt shot = mortar.ticksSinceFired(this.gameTime, TowerMomentArt.MUZZLE_SMOKE_TICKS - 1);
+        OptionalInt shot = mortar.ticksSinceFired(this.frame.gameTime(), TowerMomentArt.MUZZLE_SMOKE_TICKS - 1);
         float steam = this.pumpSteam(tower, mortar);
         if (shot.isEmpty() && steam < 0f) {
             return;
         }
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
-        TowerPose pose = TowerPose.idle().withBeat(TowerSpriteFrameBuilder.strideOf(mortar, this.gameTime))
+        TowerPose pose = TowerPose.idle().withBeat(TowerSpriteFrameBuilder.strideOf(mortar, this.frame.gameTime()))
                 .with(TowerCue.LONG_BARREL, mortar.reachesPastItsBase());
         if (shot.isPresent()) {
             int since = shot.getAsInt();
             double[] mouth = MortarFoundation.mortarMouth(tier, pose);
-            this.add(new MuzzleBlastDraw((float) (tower.getX() + mouth[0] * this.scale),
-                    (float) (tower.getY() + (mouth[1] - TowerFoundations.LIFT * mouth[2]) * this.scale), this.scale,
-                    this.progressOf(since, TowerMomentArt.MUZZLE_SMOKE_TICKS)));
+            this.frame.add(new MuzzleBlastDraw((float) (tower.getX() + mouth[0] * this.frame.scale()),
+                    (float) (tower.getY() + (mouth[1] - TowerFoundations.LIFT * mouth[2]) * this.frame.scale()), this.frame.scale(),
+                    this.frame.progressOf(since, TowerMomentArt.MUZZLE_SMOKE_TICKS)));
             if (since >= 1 && since <= TowerMomentArt.FOOT_DUST_TICKS) {
-                this.add(new FootDustDraw(tier, tower.getX(), tower.getY(), this.scale,
-                        this.progressOf(since - 1, TowerMomentArt.FOOT_DUST_TICKS)));
+                this.frame.add(new FootDustDraw(tier, tower.getX(), tower.getY(), this.frame.scale(),
+                        this.frame.progressOf(since - 1, TowerMomentArt.FOOT_DUST_TICKS)));
             }
         }
         if (steam >= 0f) {
             double[] pump = MortarFoundation.mortarPump(tier, pose);
-            this.add(new PumpSteamDraw((float) (tower.getX() + pump[0] * this.scale),
-                    (float) (tower.getY() + (pump[1] - TowerFoundations.LIFT * pump[2]) * this.scale), this.scale,
+            this.frame.add(new PumpSteamDraw((float) (tower.getX() + pump[0] * this.frame.scale()),
+                    (float) (tower.getY() + (pump[1] - TowerFoundations.LIFT * pump[2]) * this.frame.scale()), this.frame.scale(),
                     steam));
         }
     }
@@ -844,24 +775,24 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     private float pumpSteam(Tower tower, MortarTower mortar) {
         double loaded = TowerSpriteFrameBuilder.ticksSinceLoaded(mortar);
         if (Double.isFinite(loaded)) {
-            double since = loaded + this.interpolationAlpha - (MortarFoundation.STRIDE_PUMP_TICKS - 1);
+            double since = loaded + this.frame.interpolationAlpha() - (MortarFoundation.STRIDE_PUMP_TICKS - 1);
             return since >= 0 && since < TowerMomentArt.PUMP_STEAM_TICKS
                     ? (float) (since / TowerMomentArt.PUMP_STEAM_TICKS) : -1f;
         }
-        int beat = Math.floorMod(this.gameTime + TowerSpriteFrameBuilder.seedOf(tower), HISS_TICKS);
-        return beat < TowerMomentArt.PUMP_STEAM_TICKS ? this.progressOf(beat, TowerMomentArt.PUMP_STEAM_TICKS) : -1f;
+        int beat = Math.floorMod(this.frame.gameTime() + TowerSpriteFrameBuilder.seedOf(tower), HISS_TICKS);
+        return beat < TowerMomentArt.PUMP_STEAM_TICKS ? this.frame.progressOf(beat, TowerMomentArt.PUMP_STEAM_TICKS) : -1f;
     }
 
     /** The shell being carried from the rack into the muzzle while it reloads, once the shot's frames are over. */
     private void shellCarry(Tower tower, MortarTower mortar) {
         float coolDown = mortar.getCoolDownFraction();
         if (coolDown <= 0f
-                || mortar.ticksSinceFired(this.gameTime, MortarFoundation.STRIDE_SHOT_FRAMES - 1).isPresent()) {
+                || mortar.ticksSinceFired(this.frame.gameTime(), MortarFoundation.STRIDE_SHOT_FRAMES - 1).isPresent()) {
             return;
         }
-        TowerPose pose = TowerSpriteFrameBuilder.poseOf(mortar, this.gameTime);
+        TowerPose pose = TowerSpriteFrameBuilder.poseOf(mortar, this.frame.gameTime());
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
-        this.add(new ShellCarryDraw(tier, pose.has(TowerCue.LONG_BARREL), tower.getX(), tower.getY(), this.scale,
+        this.frame.add(new ShellCarryDraw(tier, pose.has(TowerCue.LONG_BARREL), tower.getX(), tower.getY(), this.frame.scale(),
                 1f - coolDown, pose.has(TowerCue.VOLLEY), pose.stock(), pose.load()));
     }
 
@@ -900,9 +831,9 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
             this.blastRings(mark, progress);
         }
         BlastDraw blast = new BlastDraw(look, (float) mark.at().x(), (float) mark.at().y(), mark.core(), mark.edge(),
-                progress, this.scale, seed);
-        this.addAt(new BlastGroundDraw(blast), blast.y());
-        this.addAt(blast, blast.y());
+                progress, this.frame.scale(), seed);
+        this.frame.addAt(new BlastGroundDraw(blast), blast.y());
+        this.frame.addAt(blast, blast.y());
         if (look == BlastLook.SHRAPNEL) {
             this.fragments(mark, progress * blastTicks(look) / FLASH_BLAST_TICKS);
         }
@@ -928,9 +859,9 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         float fade = 1f - progress;
         float x = (float) mark.at().x();
         float y = (float) mark.at().y();
-        this.add(new RingDraw(Palette.BLAST_RING, x, y, mark.core(), fade * BLAST_CORE_RING_ALPHA));
+        this.frame.add(new RingDraw(Palette.BLAST_RING, x, y, mark.core(), fade * BLAST_CORE_RING_ALPHA));
         if (mark.edge() > mark.core()) {
-            this.add(new RingDraw(Palette.BLAST_RING, x, y, mark.edge(), fade * BLAST_EDGE_RING_ALPHA));
+            this.frame.add(new RingDraw(Palette.BLAST_RING, x, y, mark.edge(), fade * BLAST_EDGE_RING_ALPHA));
         }
     }
 
@@ -946,8 +877,8 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
                 double angle = i * 2 * Math.PI / BLAST_FRAGMENTS + mark.startedAtTick();
                 float cos = (float) Math.cos(angle);
                 float sin = (float) Math.sin(angle);
-                this.add(new TracerDraw(Palette.PROJECTILE_CANNONBALL, Palette.TERM_HEAVY_SHELL, x + cos * tail,
-                        y + sin * tail, x + cos * head, y + sin * head, this.scale * FRAGMENT_STROKE_CELLS, fade));
+                this.frame.add(new TracerDraw(Palette.PROJECTILE_CANNONBALL, Palette.TERM_HEAVY_SHELL, x + cos * tail,
+                        y + sin * tail, x + cos * head, y + sin * head, this.frame.scale() * FRAGMENT_STROKE_CELLS, fade));
             }
         }
     }
@@ -958,10 +889,10 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
      */
     public Void visitSeekerTower(Tower tower, SeekerTower seeker) {
         for (Vec2 held : seeker.iceWakes()) {
-            this.add(new IceWakeDraw((float) held.x(), (float) held.y(), seeker.iceWakeRadius(), this.scale));
+            this.frame.add(new IceWakeDraw((float) held.x(), (float) held.y(), seeker.iceWakeRadius(), this.frame.scale()));
         }
         for (ShatterMark mark : seeker.shatterMarks()) {
-            float progress = (this.gameTime - mark.startedAtTick() + (float) this.interpolationAlpha)
+            float progress = (this.frame.gameTime() - mark.startedAtTick() + (float) this.frame.interpolationAlpha())
                     / SHATTER_TICKS;
             if (progress >= 0f && progress < 1f) {
                 this.shatter(mark, progress);
@@ -971,13 +902,13 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
                 .map(kind -> ProjectileFrameBuilder.loadedMissileOf(kind.look())).toList();
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
         Vec2 top = TowerAnchors.of(TowerSpriteFrameBuilder.kindLookOf(seeker), tier,
-                TowerSpriteFrameBuilder.poseOf(seeker)).nestAt(tower.getX(), tower.getY(), this.scale);
+                TowerSpriteFrameBuilder.poseOf(seeker)).nestAt(tower.getX(), tower.getY(), this.frame.scale());
         this.nestLifts.put(new Vec2(tower.getX(), tower.getY()), tower.getY() - (float) top.y());
-        float lifeSeconds = TowerSpriteFrameBuilder.lifeSeconds(tower, this.animationSeconds);
+        float lifeSeconds = TowerSpriteFrameBuilder.lifeSeconds(tower, this.frame.animationSeconds());
         if (!missiles.isEmpty()) {
-            this.add(new NestDraw((float) top.x(), (float) top.y(), NEST_RADIUS_CELLS * this.scale, missiles,
+            this.frame.add(new NestDraw((float) top.x(), (float) top.y(), NEST_RADIUS_CELLS * this.frame.scale(), missiles,
                     seeker.ringRadians() + lifeSeconds * NEST_TURN,
-                    ProjectileFrameBuilder.MISSILE_LENGTH_CELLS * this.scale, seeker.releaseReady()));
+                    ProjectileFrameBuilder.MISSILE_LENGTH_CELLS * this.frame.scale(), seeker.releaseReady()));
         }
         this.flock(tower, seeker, tier, top, lifeSeconds);
         return null;
@@ -985,12 +916,12 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
 
     /** The birds over an Aerie: they come once it has been quiet a while and scatter when it fights. */
     private void flock(Tower tower, SeekerTower seeker, int tier, Vec2 top, float lifeSeconds) {
-        OptionalInt quiet = seeker.ticksQuiet(this.gameTime);
+        OptionalInt quiet = seeker.ticksQuiet(this.frame.gameTime());
         if (quiet.isEmpty()) {
             return;
         }
-        OptionalInt fighting = seeker.ticksFighting(this.gameTime);
-        float alpha = (float) this.interpolationAlpha;
+        OptionalInt fighting = seeker.ticksFighting(this.frame.gameTime());
+        float alpha = (float) this.frame.interpolationAlpha();
         FlockPresence presence = FlockPresence.of(
                 (quiet.getAsInt() + (fighting.isPresent() ? 0f : alpha)) / TickRate.TICKS_PER_SECOND,
                 fighting.isPresent(), (fighting.orElse(0) + alpha) / TickRate.TICKS_PER_SECOND);
@@ -1002,7 +933,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
             case RUBY -> FlockLook.EMBERS;
             case SHADE -> FlockLook.CROWS;
         }).orElse(FlockLook.TERNS);
-        this.add(new FlockDraw(look, TowerLifeArt.birdCount(look, tier), (float) top.x(), (float) top.y(), this.scale, lifeSeconds,
+        this.frame.add(new FlockDraw(look, TowerLifeArt.birdCount(look, tier), (float) top.x(), (float) top.y(), this.frame.scale(), lifeSeconds,
                 TowerSpriteFrameBuilder.seedOf(tower), (float) presence.arrived(), (float) presence.leaving()));
     }
 
@@ -1012,13 +943,13 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         float y = (float) mark.at().y();
         Palette ice = MissileArt.paletteOf(ProjectileFrameBuilder.loadedMissileOf(mark.kind().look()));
         float head = mark.radius() * (float) Easing.out(progress);
-        float tail = Math.max(0f, head - this.scale * SHATTER_SHARD_CELLS);
+        float tail = Math.max(0f, head - this.frame.scale() * SHATTER_SHARD_CELLS);
         for (int i = 0; i < SHATTER_SHARDS; i++) {
             double angle = i * 2 * Math.PI / SHATTER_SHARDS + mark.startedAtTick();
             float cos = (float) Math.cos(angle);
             float sin = (float) Math.sin(angle);
-            this.add(new TracerDraw(ice, Palette.PROJECTILE_FROST, x + cos * tail, y + sin * tail,
-                    x + cos * head, y + sin * head, this.scale * SHATTER_STROKE_CELLS, 1f - progress));
+            this.frame.add(new TracerDraw(ice, Palette.PROJECTILE_FROST, x + cos * tail, y + sin * tail,
+                    x + cos * head, y + sin * head, this.frame.scale() * SHATTER_STROKE_CELLS, 1f - progress));
         }
     }
 
@@ -1038,11 +969,11 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
             return null;
         }
         StreamLook look = cinder.streamLook();
-        int flicker = this.gameTime / STREAM_FLICKER_TICKS;
-        double heading = cinder.getTurretAim().radiansAt(this.interpolationAlpha);
+        int flicker = this.frame.gameTime() / STREAM_FLICKER_TICKS;
+        double heading = cinder.getTurretAim().radiansAt(this.frame.interpolationAlpha());
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
         Vec2 muzzle = TowerAnchors.of(TowerSpriteFrameBuilder.bodyLookOf(tower), tier, TowerSpriteFrameBuilder.poseOf(cinder))
-                .muzzleAt(tower.getX(), tower.getY(), this.scale, heading);
+                .muzzleAt(tower.getX(), tower.getY(), this.frame.scale(), heading);
         // The cone's apex is the tower's centre, where it pours from; it shows from the nozzle out.
         float inner = (float) Math.max(0, ((float) muzzle.x() - tower.getX()) * Math.cos(heading)
                 + ((float) muzzle.y() - tower.getY()) * Math.sin(heading));
@@ -1061,7 +992,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     private FlameDraw.Caught caught(EnemyMob enemy, Burning fire) {
         Cone hottest = fire.hottest();
         return enemy.accept(mob -> new FlameDraw.Caught(EnemyFrameBuilder.lookFor(mob.archetype()),
-                this.lerp(mob.getPrevX(), mob.getX()), this.lerp(mob.getPrevY(), mob.getY()), mob.getBodyScale(),
+                this.frame.lerp(mob.getPrevX(), mob.getX()), this.frame.lerp(mob.getPrevY(), mob.getY()), mob.getBodyScale(),
                 (float) mob.getFacingRadians(), fire.heat(), (float) hottest.nozzle().x(), (float) hottest.nozzle().y(),
                 hottest.soulfire()));
     }
@@ -1090,14 +1021,14 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
 
     /** The steam its nozzle lets off as its reload starts. */
     private void steam(Tower tower, CinderTower cinder) {
-        OptionalInt since = cinder.ticksSinceStreamEnded(this.gameTime, STEAM_TICKS);
+        OptionalInt since = cinder.ticksSinceStreamEnded(this.frame.gameTime(), STEAM_TICKS);
         if (since.isEmpty()) {
             return;
         }
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
         Vec2 muzzle = TowerAnchors.of(TowerSpriteFrameBuilder.bodyLookOf(tower), tier, TowerSpriteFrameBuilder.poseOf(cinder))
-                .muzzleAt(tower.getX(), tower.getY(), this.scale, cinder.getTurretAim().radiansAt(this.interpolationAlpha));
-        this.add(new SteamDraw((float) muzzle.x(), (float) muzzle.y(), this.scale, this.progressOf(since.getAsInt(), STEAM_TICKS),
+                .muzzleAt(tower.getX(), tower.getY(), this.frame.scale(), cinder.getTurretAim().radiansAt(this.frame.interpolationAlpha()));
+        this.frame.add(new SteamDraw((float) muzzle.x(), (float) muzzle.y(), this.frame.scale(), this.frame.progressOf(since.getAsInt(), STEAM_TICKS),
                 TowerSpriteFrameBuilder.seedOf(tower)));
     }
 }

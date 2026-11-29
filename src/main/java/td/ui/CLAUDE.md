@@ -71,9 +71,9 @@ keeps the seam honest.
   height above, so they still show.
 - A foundation never turns: only a head aims. A tier above the last wears the last tier's foundation.
 - What a tower holds or is doing reaches its picture only through its `TowerPose`, built in that tower's visit method
-  in `TowerSpriteFrameBuilder` and read in its look's builder in its tower's `*Foundation` class: a new cue is a `TowerCue`
-  constant, an identity a `TowerLook` row. Never a new draw record, a field on `TowerSpriteDraw` or a painter branch
-  for one tower. A pose is snapped to a few steps, so the kept pictures stay few.
+  in `TowerSpriteFrameBuilder` and read in its look's builder in its tower's `*Foundation` class: a new cue is a
+  `TowerCue` constant, an identity a `TowerLook` row. Never a new draw record, a field on `TowerSpriteDraw` or a
+  painter branch for one tower. A pose is snapped to a few steps, so the kept pictures stay few.
 - A look whose body is the same in every pose is `Row.aiming`; any other is `Row.posed`.
 - Painting is gated in the performance harness, so what many things draw alike every frame is a kept picture: a
   small mark or shadow through `Stamps` (keyed by everything its drawing reads), a soft light through `Glows`, a
