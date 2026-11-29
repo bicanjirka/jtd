@@ -10,7 +10,9 @@ Every delegate's own report is in `docs/plans/shipped/quality/reports/` (`Packag
 
 - **Five small debts paid** (`a0f39b02`): `EnemyWalk` hands its two reach questions to a new `WalkReach` (what a tower
   takes); the hex rune and the board text's enemy letters are lookup tables, not enum switches with a default; two
-  tests read an `Optional` as one. **The debts file holds 13 lines**, not the 18 of sections 1 and 4 below.
+  tests read an `Optional` as one. A table has no compiler behind it, so the rune table is checked at class load
+  against every kind in the hex category (`cb2083c6`); the board text's letters stay plain, since an enemy with no
+  letter reading as unknown is the decision. **The debts file holds 13 lines**, not the 18 of sections 1 and 4 below.
 - **Everything still open is in `TODO.md`**, under "Architecture and correctness": the live pass that was never made;
   the thirteen debts lines, each with the change that pays it and the feature it should ride with (`TowerDefense` and
   `DrawHeight` are accepted and stay); the small structural leftovers; the mechanics no content uses; the system
@@ -21,7 +23,7 @@ Every delegate's own report is in `docs/plans/shipped/quality/reports/` (`Packag
 - **Housekeeping done:** the delegates' worktrees and branches are deleted (every commit is on `main` by cherry-pick),
   the reports are in the repository, and the scratch directory beside the checkout (`<baseline>` below: reference
   sheets, pictures, logs, integration scripts) is deleted; the references are regenerable from `main` with the
-  `jtd-balance-tools` and `run-jtd` skills. The tags `quality-stage-1..5` and `quality-done` stay.
+  `jtd-balance-tools` and `run-jtd` skills. The tags `quality-stage-1..5` stay; `quality-done` was moved to the last commit of this follow-up.
 
 ## 0. What stays for the user
 
