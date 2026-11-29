@@ -1,6 +1,6 @@
 # `td.tower.sniper`
 
-Constraints for `SniperTower` (in `td.tower`) and its mechanics in this package. The
+Constraints for `SniperTower` and its mechanics in this package. The
 rules shared by every tower are in `td/tower/CLAUDE.md`.
 
 - Steady Aim is a node: the bare tower holds no stacks. Owned, it builds with every shot, whichever enemy it

@@ -12,7 +12,7 @@ import java.util.List;
  * @param unshaped the shot as fired, before the owned mechanics shaped it
  * @param struck   the enemies its legs have landed on so far, in order
  */
-public record ShotChain(SniperShot unshaped, List<EnemyMob> struck) {
+record ShotChain(SniperShot unshaped, List<EnemyMob> struck) {
 
     public ShotChain {
         struck = List.copyOf(struck);

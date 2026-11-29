@@ -9,6 +9,7 @@ import td.fixtures.EnemyFixtures;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.stat.DisruptionPenalty;
+import td.tower.sniper.SniperTower;
 import td.world.GameWorld;
 import td.zone.Zone;
 import td.zone.ZoneOwner;

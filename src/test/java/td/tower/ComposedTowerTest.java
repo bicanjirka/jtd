@@ -29,6 +29,7 @@ import td.tower.proc.HitKind;
 import td.tower.proc.HitScaling;
 import td.tower.proc.Proc;
 import td.tower.proc.ProcPayload;
+import td.tower.sniper.SniperTower;
 import td.tower.upgrade.Mechanic;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.UpgradeBonus;

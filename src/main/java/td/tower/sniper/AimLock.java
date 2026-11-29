@@ -6,5 +6,5 @@ package td.tower.sniper;
  * @param stacks how many shots before it, up to the cap, have built Steady Aim
  * @param fresh  whether it is a different target from the last shot's
  */
-public record AimLock(int stacks, boolean fresh) {
+record AimLock(int stacks, boolean fresh) {
 }

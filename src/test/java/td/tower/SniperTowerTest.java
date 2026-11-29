@@ -15,6 +15,7 @@ import td.fixtures.WorldFixtures;
 import td.stat.StatModifiers;
 import td.tower.sniper.AimFocus;
 import td.tower.sniper.Bullet;
+import td.tower.sniper.SniperTower;
 import td.world.GameWorld;
 
 import java.util.List;

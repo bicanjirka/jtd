@@ -3,7 +3,7 @@ package td.tower.sniper;
 import td.enemy.EnemyMob;
 
 /** What a mechanic may make the Sniper do beyond shaping its shot. */
-public interface ShotActions {
+interface ShotActions {
 
     /**
      * Kills {@code target} outright, credited to the Sniper, and tells whether it died. It is not a

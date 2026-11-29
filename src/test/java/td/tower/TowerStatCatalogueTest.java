@@ -5,6 +5,7 @@ import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.tower.cinder.CinderTower;
 import td.tower.pulse.PulseTower;
+import td.tower.sniper.SniperTower;
 import td.tower.upgrade.Mechanic;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.UpgradeNode;

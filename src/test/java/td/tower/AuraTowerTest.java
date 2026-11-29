@@ -17,6 +17,7 @@ import td.tower.aura.KinshipMechanic;
 import td.tower.aura.MentorMechanic;
 import td.tower.aura.PrismMark;
 import td.tower.aura.RevealedEnemy;
+import td.tower.sniper.SniperTower;
 import td.world.GameWorld;
 
 import static org.assertj.core.api.Assertions.assertThat;

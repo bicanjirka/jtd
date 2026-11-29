@@ -5,9 +5,9 @@ import td.dev.CellReadout;
 import td.fixtures.BoardFixtures;
 import td.fixtures.FakeGameHost;
 import td.fixtures.LevelFixtures;
-import td.tower.SniperTower;
 import td.tower.Tower;
 import td.tower.TowerFactory;
+import td.tower.sniper.SniperTower;
 
 import java.util.ArrayList;
 import java.util.List;

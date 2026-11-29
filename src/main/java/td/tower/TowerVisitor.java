@@ -2,6 +2,7 @@ package td.tower;
 
 import td.tower.cinder.CinderTower;
 import td.tower.pulse.PulseTower;
+import td.tower.sniper.SniperTower;
 
 /**
  * Double dispatch over the kinds of tower, so rendering needs no type checks: each method is handed the tower and

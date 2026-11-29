@@ -1,4 +1,4 @@
-package td.tower;
+package td.tower.sniper;
 
 import td.damage.AttackProfile;
 import td.damage.Damage;
@@ -11,23 +11,39 @@ import td.stat.StatBreakdown;
 import td.stat.StatModifier;
 import td.stat.StatPart;
 import td.term.TermText;
+import td.tower.AppliedEffect;
+import td.tower.Arrivals;
+import td.tower.AttackRows;
+import td.tower.BuffEmitter;
+import td.tower.FightReadout;
+import td.tower.FireClock;
+import td.tower.MomentMemory;
+import td.tower.NodeWords;
+import td.tower.SheetHeading;
+import td.tower.ShotArming;
+import td.tower.ShotFlight;
+import td.tower.Tower;
+import td.tower.TowerBaseStats;
+import td.tower.TowerBlueprint;
+import td.tower.TowerBuffState;
+import td.tower.TowerCapability;
+import td.tower.TowerFactory;
+import td.tower.TowerHits;
+import td.tower.TowerKind;
+import td.tower.TowerSheetContent;
+import td.tower.TowerSite;
+import td.tower.TowerStat;
+import td.tower.TowerStatLine;
+import td.tower.TowerStatPublisher;
+import td.tower.TowerStats;
+import td.tower.TowerStatuses;
+import td.tower.TowerTerm;
+import td.tower.TowerVisitor;
+import td.tower.TurnClock;
+import td.tower.TurretAim;
 import td.tower.proc.HitAdjustment;
 import td.tower.proc.HitBonus;
 import td.tower.proc.HitKind;
-import td.tower.sniper.AimFocus;
-import td.tower.sniper.AimLock;
-import td.tower.sniper.Bullet;
-import td.tower.sniper.Execution;
-import td.tower.sniper.Hop;
-import td.tower.sniper.ShotActions;
-import td.tower.sniper.ShotChain;
-import td.tower.sniper.ShotResult;
-import td.tower.sniper.ShotTrace;
-import td.tower.sniper.SniperAim;
-import td.tower.sniper.SniperMechanic;
-import td.tower.sniper.SniperShot;
-import td.tower.sniper.SniperSpec;
-import td.tower.sniper.SniperUpgrades;
 import td.tower.targeting.InRangeTargetQuery;
 import td.tower.targeting.PickContext;
 import td.tower.targeting.PreferringSelector;
@@ -77,7 +93,7 @@ public final class SniperTower implements TowerKind, TowerSheetContent {
     private static final List<TowerTerm> ROUNDS = List.of(TowerTerm.FOURTH_SHOT, TowerTerm.SILVER_ROUND,
             TowerTerm.HOLLOW_POINT);
 
-    static final TowerBaseStats BASE = new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
+    public static final TowerBaseStats BASE = new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
             .withCritChance(CRIT_CHANCE).withCritMultiplier(CRIT_MULTIPLIER)
             .with(TowerStat.AIM_STACKS, 0f).with(TowerStat.AIM_STACKS_PER_SHOT, 0f);
 
@@ -116,6 +132,12 @@ public final class SniperTower implements TowerKind, TowerSheetContent {
 
     private static boolean growsWithSteadyAim(HitBonus bonus) {
         return bonus.scaling().focusCounter().equals(Optional.of(TowerTerm.STEADY_AIM));
+    }
+
+    /** What it is built from: it shoots at {@code enemies} and rolls on {@code random}. */
+    public static TowerBlueprint<SniperTower> blueprint(EnemyRegistry enemies, RandomSource random) {
+        return new TowerBlueprint<>(TowerFactory.Type.SNIPER, SniperUpgrades.TREE, BASE,
+                parts -> new SniperTower(parts.site(), parts.clock(), parts.published(), parts.arming(), parts.hits(), parts.statuses(), enemies, random));
     }
 
     @Override

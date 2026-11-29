@@ -5,7 +5,7 @@ import td.term.TermText;
 import td.tower.targeting.ExecuteThreshold;
 
 /** Executioner: a crit that leaves an enemy below Elite under a sliver of health kills it. */
-public final class ExecutionerMechanic implements SniperMechanic {
+final class ExecutionerMechanic implements SniperMechanic {
 
     private static final ExecuteThreshold LINE = ExecuteThreshold.EXECUTIONER;
 

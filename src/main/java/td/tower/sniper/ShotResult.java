@@ -9,5 +9,5 @@ import td.enemy.EnemyMob;
  * @param critical whether it counts as a crit for whatever triggers off one
  * @param killed   whether the enemy died
  */
-public record ShotResult(EnemyMob target, boolean critical, boolean killed) {
+record ShotResult(EnemyMob target, boolean critical, boolean killed) {
 }

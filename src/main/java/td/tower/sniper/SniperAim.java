@@ -8,5 +8,5 @@ import td.tower.targeting.TargetSelector;
  * @param selector how it picks among the enemies in range
  * @param label    what the info panel says
  */
-public record SniperAim(TargetSelector selector, String label) {
+record SniperAim(TargetSelector selector, String label) {
 }

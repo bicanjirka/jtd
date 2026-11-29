@@ -6,7 +6,6 @@ import td.tower.AuraTower;
 import td.tower.ComposedTower;
 import td.tower.MortarTower;
 import td.tower.SeekerTower;
-import td.tower.SniperTower;
 import td.tower.SplashTower;
 import td.tower.Tower;
 import td.tower.TowerFactory;
@@ -15,6 +14,7 @@ import td.tower.TowerStat;
 import td.tower.TowerTally;
 import td.tower.cinder.CinderTower;
 import td.tower.pulse.PulseTower;
+import td.tower.sniper.SniperTower;
 import td.world.GameWorld;
 
 import java.util.List;

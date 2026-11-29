@@ -10,7 +10,7 @@ import td.tower.targeting.Viewpoint;
  * @param reach the enemies it may shoot
  * @param aim   how it picks among them
  */
-public record SniperSpec(Reach reach, SniperAim aim) {
+record SniperSpec(Reach reach, SniperAim aim) {
 
     private static final SniperAim FURTHEST_ALONG = new SniperAim(new FurthestAlongPathSelector(), "first");
 

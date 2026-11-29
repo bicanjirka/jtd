@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.function.ToIntFunction;
 
 /** What a tower has in flight that arrives now. */
-final class Arrivals {
+public final class Arrivals {
 
     private Arrivals() {
     }
@@ -14,7 +14,7 @@ final class Arrivals {
      * Takes out of {@code flying}, in its order, everything that lands by {@code now}: a shot fired later may land
      * sooner when its flight is shorter.
      */
-    static <T> List<T> takeDue(List<T> flying, ToIntFunction<T> landsAt, int now) {
+    public static <T> List<T> takeDue(List<T> flying, ToIntFunction<T> landsAt, int now) {
         if (flying.isEmpty()) {
             return List.of();
         }

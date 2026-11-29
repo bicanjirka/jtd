@@ -12,7 +12,7 @@ import java.util.Set;
  * Exposing Crits: a crit Exposes its target. Each Sniper holds one share of the Expose and a crit only refreshes it, so
  * only a Sniper that crits often keeps it up.
  */
-public final class ExposingMechanic implements SniperMechanic {
+final class ExposingMechanic implements SniperMechanic {
 
     private static final int EXPOSE_TICKS = Math.round(5 * TickRate.TICKS_PER_SECOND);
 

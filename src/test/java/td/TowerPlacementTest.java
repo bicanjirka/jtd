@@ -6,9 +6,9 @@ import td.cell.CellGrid;
 import td.cell.CellHighlight;
 import td.fixtures.BoardFixtures;
 import td.fixtures.WorldFixtures;
-import td.tower.SniperTower;
 import td.tower.Tower;
 import td.tower.TowerFactory;
+import td.tower.sniper.SniperTower;
 import td.world.GameWorld;
 
 import java.util.Optional;
