@@ -91,6 +91,20 @@ unnecessary, and every mutation lands on a deterministic tick boundary.
   the same way while the EDT mutates the world directly. If recorded human sessions become a goal,
   this stops being indirection and starts being the feature - do it then, and not before.
 
+### Mechanics exist that no content uses
+
+**Where:** each of these is declared in `src/main` and named nowhere else there; only its own tests reach it.
+`td.tower.proc.HitCondition`: `FreshTarget`, `FocusAtLeast`, `TargetRankAtLeast`, `TargetHealthBelow`,
+`BeyondRangeShare`. `td.tower.proc.HitScaling`: `PerRangeShare`, `PerStackOf`. `td.tower.proc.Proc.onCrit`.
+`td.tower.TowerModifiers` factories: `rangePercent`, `buffDuration`, `minimumRange`, `projectileSize`, `chainLoad`,
+`payloadLoad`, `heavyLoad`, `nukeLoad`. `td.damage.AttackProfile`: `withGlancingPenetration`,
+`withCritsPierceShields`. `td.tower.targeting.LowestHealthSelector` (no test either).
+**Approach:** a content decision per item, not a refactor: either a node or an ability is planned that needs it, and
+it stays until that content lands, or it goes with its tests (`docs/DESIGN.md`: no seam without a second user).
+Check each name again before deleting (`grep -rlw <name> src/main`), since a retune may have started using one. A
+factory several tests use as a convenient stat change (`rangePercent`) needs those tests moved to a stat content
+does use before it can go.
+
 ### Nothing finds production code that only tests call
 
 No build check finds it, and IntelliJ's on-the-fly inspection counts a test's call as a use.
