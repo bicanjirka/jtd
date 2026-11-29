@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** What a Beacon's sheet says of it: what it is for, and what its light puts on the enemies and towers in it. */
-public final class BeaconSheet {
+final class BeaconSheet {
 
     /** What a Beacon is for; it aims at no one, and what it gives follows its light. */
     public static final SheetHeading HEADING = SheetHeading.of("Never attacks. Its light reaches the towers in it, but "

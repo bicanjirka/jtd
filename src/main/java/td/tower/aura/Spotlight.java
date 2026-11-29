@@ -10,7 +10,7 @@ import java.util.Comparator;
 import java.util.Optional;
 
 /** Which enemy in the light the lantern's beam holds: the Tier I Spotlight pick. */
-public enum Spotlight {
+enum Spotlight {
     /** No beam. */
     NONE,
     /** The highest rank, then the most health. */

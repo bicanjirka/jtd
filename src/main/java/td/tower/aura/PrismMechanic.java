@@ -5,7 +5,7 @@ import td.term.TermText;
 import td.tower.TowerTerm;
 
 /** Prism: the light carries the mark of every kind of tower it lights. */
-public final class PrismMechanic implements AuraMechanic {
+final class PrismMechanic implements AuraMechanic {
 
     @Override
     public LightSpec refineSpec(LightSpec spec) {

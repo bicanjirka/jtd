@@ -4,7 +4,7 @@ import td.term.TermText;
 import td.tower.TowerTerm;
 
 /** Self Light: Tier II's own node. The Beacon is {@link TowerTerm#LIT} by its own light, with everything that brings. */
-public final class SelfLightMechanic implements AuraMechanic {
+final class SelfLightMechanic implements AuraMechanic {
 
     @Override
     public LightSpec refineSpec(LightSpec spec) {

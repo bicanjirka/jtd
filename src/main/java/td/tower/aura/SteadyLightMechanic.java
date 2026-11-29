@@ -4,7 +4,7 @@ import td.term.TermText;
 import td.tower.TowerTerm;
 
 /** Steady Light: Tier I's own node. The light lets half of what it let through reach a Lit tower. */
-public final class SteadyLightMechanic implements AuraMechanic {
+final class SteadyLightMechanic implements AuraMechanic {
 
     private static final float FACTOR = 0.5f;
 

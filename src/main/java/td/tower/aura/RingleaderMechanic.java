@@ -9,7 +9,7 @@ import td.tower.TowerTerm;
 import java.util.Set;
 
 /** Ringleader: the beam holds the enemy that leads the others. */
-public final class RingleaderMechanic implements AuraMechanic {
+final class RingleaderMechanic implements AuraMechanic {
 
     @Override
     public LightSpec refineSpec(LightSpec spec) {

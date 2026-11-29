@@ -11,6 +11,7 @@ import td.fixtures.UpgradePaths;
 import td.fixtures.WorldFixtures;
 import td.stat.DisruptionAura;
 import td.stat.StatModifiers;
+import td.tower.aura.AuraTower;
 import td.tower.aura.BreakthroughMechanic;
 import td.tower.aura.HeadStartMechanic;
 import td.tower.aura.KinshipMechanic;

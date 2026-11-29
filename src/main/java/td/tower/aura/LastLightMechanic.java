@@ -8,7 +8,7 @@ import td.tower.TowerTerm;
 import java.util.Set;
 
 /** Last Light: the beam holds the enemy about to leak. */
-public final class LastLightMechanic implements AuraMechanic {
+final class LastLightMechanic implements AuraMechanic {
 
     @Override
     public LightSpec refineSpec(LightSpec spec) {

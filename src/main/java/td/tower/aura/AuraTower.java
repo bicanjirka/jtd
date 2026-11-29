@@ -1,4 +1,4 @@
-package td.tower;
+package td.tower.aura;
 
 import td.effect.Effect;
 import td.effect.EffectKind;
@@ -10,16 +10,30 @@ import td.stat.StatBreakdown;
 import td.stat.StatModifiers;
 import td.stat.StatPart;
 import td.term.Term;
-import td.tower.aura.AuraMechanic;
-import td.tower.aura.AuraUpgrades;
-import td.tower.aura.BeaconSheet;
-import td.tower.aura.BreakthroughMechanic;
-import td.tower.aura.KinshipMechanic;
-import td.tower.aura.LightSpec;
-import td.tower.aura.MentorMechanic;
-import td.tower.aura.PrismArc;
-import td.tower.aura.RevealedEnemy;
-import td.tower.aura.Spotlight;
+import td.tower.AppliedEffect;
+import td.tower.AttackRows;
+import td.tower.BuffEmitter;
+import td.tower.FightReadout;
+import td.tower.KeptAnswer;
+import td.tower.MomentMemory;
+import td.tower.PrismMark;
+import td.tower.SheetHeading;
+import td.tower.TierRise;
+import td.tower.Tower;
+import td.tower.TowerBaseStats;
+import td.tower.TowerBlueprint;
+import td.tower.TowerFactory;
+import td.tower.TowerHits;
+import td.tower.TowerKind;
+import td.tower.TowerModifiers;
+import td.tower.TowerRoster;
+import td.tower.TowerSheetContent;
+import td.tower.TowerSite;
+import td.tower.TowerStat;
+import td.tower.TowerStatLine;
+import td.tower.TowerStatPublisher;
+import td.tower.TowerStats;
+import td.tower.TowerVisitor;
 import td.tower.targeting.InRangeTargetQuery;
 import td.tower.upgrade.OwnedMechanics;
 import td.tower.upgrade.UpgradeState;
@@ -57,7 +71,7 @@ public final class AuraTower implements TowerKind, TowerSheetContent, BuffEmitte
     /** How long what the light holds an enemy to lasts once it leaves: Priority, Glare's Expose, Prism's timed marks. */
     private static final int LINGER_TICKS = Math.round(TickRate.TICKS_PER_SECOND / 2f);
 
-    static final TowerBaseStats BASE = new TowerBaseStats(DAMAGE_POINTS, RANGE, 0)
+    public static final TowerBaseStats BASE = new TowerBaseStats(DAMAGE_POINTS, RANGE, 0)
             .with(TowerStat.REVEAL_TIME, REVEAL_TICKS);
 
     private final TowerSite site;
@@ -89,6 +103,12 @@ public final class AuraTower implements TowerKind, TowerSheetContent, BuffEmitte
         this.towers = towers;
         this.daylight = daylight;
         this.enemies = enemies;
+    }
+
+    /** What it is built from: it lights {@code towers}, adds to {@code daylight} and shines on {@code enemies}. */
+    public static TowerBlueprint<AuraTower> blueprint(TowerRoster towers, DaylightField daylight, EnemyRegistry enemies) {
+        return new TowerBlueprint<>(TowerFactory.Type.AURA, AuraUpgrades.TREE, BASE,
+                parts -> new AuraTower(parts.site(), parts.published(), parts.hits(), towers, daylight, enemies));
     }
 
     @Override

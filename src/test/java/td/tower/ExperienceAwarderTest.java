@@ -7,6 +7,7 @@ import td.fixtures.FakeEnemyWalk;
 import td.fixtures.TowerFixtures;
 import td.fixtures.UpgradePaths;
 import td.fixtures.WorldFixtures;
+import td.tower.aura.AuraTower;
 import td.tower.aura.KinshipMechanic;
 import td.tower.aura.MentorMechanic;
 import td.world.GameWorld;

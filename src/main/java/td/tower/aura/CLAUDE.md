@@ -1,6 +1,6 @@
 # `td.tower.aura`
 
-Constraints for `AuraTower` (in `td.tower`), the Beacon, and its mechanics in this package. The
+Constraints for `AuraTower`, the Beacon, and its mechanics in this package. The
 rules shared by every tower are in `td/tower/CLAUDE.md`.
 
 - The light is the Beacon's one circle: every other tower whose centre is in it is Lit, and the Beacon earns XP through
@@ -10,7 +10,7 @@ rules shared by every tower are in `td/tower/CLAUDE.md`.
   (`buffFor`) is only a share of the jam and the blinding (`DISRUPTION_TAKEN`, a multiplier), never damage, range,
   fire rate or crit. Lights that overlap stack, each as if it stood alone.
 - The mechanics are `AuraMechanic`s over one `LightSpec`: which enemy the Spotlight holds, how the Lit towers learn,
-  what the light's edge does, and Prism. A number they quote lives in the mechanic or in `Spotlight` / `PrismMark`.
+  what the light's edge does, and Prism. A number they quote lives in the mechanic or in `Spotlight` / `td.tower.PrismMark`.
 - The Spotlight holds its enemy until it dies or leaves the light, then picks again; Priority, Glare's Expose and a
   timed Prism mark are refreshed every tick the enemy stays, so they end a moment after it leaves.
 - Prism's stacked marks land on top of what the enemy carries, up to the mark's own cap, as it enters each light, and

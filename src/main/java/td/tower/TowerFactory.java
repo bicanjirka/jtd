@@ -1,6 +1,6 @@
 package td.tower;
 
-import td.tower.aura.AuraUpgrades;
+import td.tower.aura.AuraTower;
 import td.tower.cinder.CinderTower;
 import td.tower.mortar.MortarUpgrades;
 import td.tower.pulse.PulseTower;
@@ -41,9 +41,7 @@ public class TowerFactory {
     }
 
     public static ComposedTower<AuraTower> aura(GameWorld c, int x, int y, int paid) {
-        return new ComposedTower<>(new TowerBlueprint<>(Type.AURA, AuraUpgrades.TREE, AuraTower.BASE,
-                parts -> new AuraTower(parts.site(), parts.published(), parts.hits(), c.towers(), c.daylight(),
-                        c.enemies())), c, x, y, paid);
+        return new ComposedTower<>(AuraTower.blueprint(c.towers(), c.daylight(), c.enemies()), c, x, y, paid);
     }
 
     public static ComposedTower<MortarTower> mortar(GameWorld c, int x, int y, int paid) {

@@ -7,7 +7,7 @@ import td.term.TermText;
 import java.util.Set;
 
 /** Glare: nothing in the light dodges as well, and crits find it. */
-public final class GlareMechanic implements AuraMechanic {
+final class GlareMechanic implements AuraMechanic {
 
     @Override
     public LightSpec refineSpec(LightSpec spec) {

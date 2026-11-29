@@ -12,7 +12,7 @@ package td.tower.aura;
  * @param litsSelf  whether the Beacon is Lit by its own light
  * @param xpFloor   the XP the light lifts every Lit tower to; 0 for none
  */
-public record LightSpec(Spotlight spotlight, Lesson lesson, Edge edge, boolean prism, float jamTaken, boolean reveals,
+record LightSpec(Spotlight spotlight, Lesson lesson, Edge edge, boolean prism, float jamTaken, boolean reveals,
                         boolean litsSelf, int xpFloor) {
 
     /** The bare light: it lights nothing and reveals nothing. */

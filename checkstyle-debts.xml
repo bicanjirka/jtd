@@ -46,7 +46,7 @@
     <suppress id="fanOut" files="[\\/]td[\\/]TowerDefense\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]balance[\\/]RunRecorder\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]enemy[\\/]DefinedEnemyMob\.java$"/>
-    <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]AuraTower\.java$"/>
+    <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]aura[\\/]AuraTower\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]MortarTower\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]seeker[\\/]SeekerTower\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]sniper[\\/]SniperTower\.java$"/>

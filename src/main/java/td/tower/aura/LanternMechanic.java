@@ -8,7 +8,7 @@ import td.tower.TowerTerm;
 import java.util.Set;
 
 /** Lantern: the light reveals and shields. Without it a Lit tower gains nothing and nothing is Revealed. */
-public final class LanternMechanic implements AuraMechanic {
+final class LanternMechanic implements AuraMechanic {
 
     /** The share of the jam and the blinding a Lit tower takes. */
     public static final float JAM_TAKEN = 0.66f;

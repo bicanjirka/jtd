@@ -8,7 +8,7 @@ import td.tower.TowerTerm;
 import java.util.Set;
 
 /** Searchlight: the beam holds the strongest enemy in the light. */
-public final class SearchlightMechanic implements AuraMechanic {
+final class SearchlightMechanic implements AuraMechanic {
 
     @Override
     public LightSpec refineSpec(LightSpec spec) {
