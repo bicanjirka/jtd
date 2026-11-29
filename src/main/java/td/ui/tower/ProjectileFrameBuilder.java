@@ -21,7 +21,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** Describes each projectile, interpolated between ticks. */
+/**
+ * Describes each projectile, interpolated between ticks. A lobbed shot's position is its point on the ground; how high
+ * it is drawn comes from the one arc here, never from the shot or its tower. The arc starts at the shot's launch height
+ * (a stone at the arm that threw it, a shell at the muzzle) and climbs by its length on the ground.
+ */
 public final class ProjectileFrameBuilder {
 
     /** A puff's radius in pixels when fresh, and how opaque it starts. */

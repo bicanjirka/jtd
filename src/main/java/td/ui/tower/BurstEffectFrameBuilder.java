@@ -28,7 +28,8 @@ import java.util.function.DoubleFunction;
 
 /**
  * Builds what a Burst shows: its stones and a fork's spells in flight, its curses, sparks and souls, then what landed
- * through its impacts.
+ * through its impacts. A fork's spell is no lob: it leaves its tower's crown ({@link TowerAnchors}) on a near-flat line,
+ * and a curse floats over the heads it passes; both trail a {@code ShellTrail} and are painted by {@link SpellArt}.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class BurstEffectFrameBuilder {

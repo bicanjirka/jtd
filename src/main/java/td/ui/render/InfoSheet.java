@@ -3,7 +3,12 @@ package td.ui.render;
 import java.util.List;
 import java.util.Optional;
 
-/** An enemy's info-panel content as lines to lay out, without AWT, like a frame's draw commands. */
+/**
+ * A sheet's content as lines to lay out, without AWT, like a frame's draw commands: built by a {@code *SheetText} from a
+ * domain inspection, stat rows first, then icon rows (an enemy's Traits, Buffs and Debuffs; a tower's Perks, then an
+ * {@link SheetLine.AbilityRow} per ability and a {@link SheetLine.MagazineRow}, then Buffs, Debuffs and Applies), each
+ * icon a {@link SheetIcon} carrying its tooltip's sheet.
+ */
 public record InfoSheet(List<SheetLine> lines) {
 
     public InfoSheet {

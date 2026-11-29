@@ -10,8 +10,8 @@ import static td.ui.upgrade.UpgradeTreePlan.tier;
 /**
  * Every tower's hand-placed Upgrades panel. Where a tree holds two builds, one build's nodes lean left, the other's
  * right, and what serves both sits between; the lean wins over a straight link. Where the builds are the two members
- * of a cluster, their nodes may share slots instead, so each tier keeps to one row. A slot runs from 0 to a little
- * over 6.
+ * of a cluster, their nodes may share slots instead, so each tier keeps to one row. A tier's own node comes first in
+ * its tier's bottom row. A slot runs from 0 to a little over 6.
  */
 final class UpgradeTreePlans {
 

@@ -26,7 +26,7 @@ import static td.ui.tower.TowerFoundations.sin;
 
 /**
  * The table of tower icons: one flat mark per {@link TowerLook}, checked complete when this class loads. A fork or an
- * identity wears its tower's mark in its own colour.
+ * identity wears its tower's mark in its own colour. The toolbar's icon and the Info pane's glyph of a tower are its row.
  */
 public final class TowerIcons {
 

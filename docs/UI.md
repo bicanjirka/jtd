@@ -69,6 +69,18 @@ fill a quarter of the way from Background toward that accent, under its usual te
 A painter's own states (the upgrade tree's nodes, a text field's fill, the Info pane's bars) sit between these steps and stay
 private to that painter. They are greys too; a new control uses the ramp.
 
+**Controls.** One look on every OS: every control paints itself, never through the platform look-and-feel, and varies
+only by its text colour and its face: a button (a command, a neutral border) or a tile (something to buy or pick,
+bordered in its accent). A tile and an upgrade node are one look (`BuyTileLook`): size on screen, border, corner and the
+price tag on the bottom edge. Neutrals are the ramp's greys everywhere, the upgrade tree and the level cards included;
+hover brightens a border on every control. Every text takes `Hud.font` in a size of its type scale. Every border is
+`Hud.STROKE`, or `Hud.STROKE_STRONG` while selected, owned or active, drawn on whole pixels; every control, tile, node
+and icon has the `Hud.ARC` corner, a chip or a tag `Hud.ARC_SMALL`; panels and popups stay square. Every key shows in
+`Hud.paintChip`, whose state is only its colours: the game's chips always show, the dev panel's only while Alt is held,
+drawn over the control so nothing moves. A simple command takes a text glyph (`▶`); any other icon is painted from
+vectors (a `Pictogram`, or a `PaintedIcon`) so it stays sharp at every HiDPI scale; only a tower tile shows an image,
+the tower's own board sprite.
+
 | Signal | Value | Contrast | Means |
 |---|---|---|---|
 | Problem | `#FF6B6B` | 7.0:1 | Can't pay, or something is wrong. Unmet gates use its neighbour `#FF7878` |
@@ -187,6 +199,12 @@ are in `docs/features/shipped/FEATURE-board-look-revamp.md`.
    picture); image files and grain are not.
 10. **One motion vocabulary.** A new or changed timed visual eases through `Easing` and lasts a `MomentLength` step;
     older timings move onto the scale when they are next touched.
+
+**Fixed looks.** What stands on the board is lit from the top left and shows its side down the screen; what lies on
+the ground (zone patches, path marks, range circles, a tower's shadow) stays flat. A tower's foundation never turns:
+only a head aims, and the Mortar has none, its barrel part of its posed body. The nest, its birds and missiles are in
+the high air, so no missile is drawn behind a tower. A rank badge is painted upright, not turned with its enemy, and is
+one size on every enemy.
 
 What a tool can measure is measured, not tested (ADR 0025): `TowerArtSheets docs/art looks` prints `LookChecks`'
 report: rule 6 for towers, enemies and lane chevrons on every level, rule 5 for enemy bodies and zone colours, and

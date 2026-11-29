@@ -151,11 +151,19 @@ A builder and the painter of what it describes sit in one package and meet only 
 | `ProjectileFrameBuilder` | shells and missiles in flight | a `switch` over the sealed `Projectile` |
 | `PathMarkerFrameBuilder` | the path trail and moving chevrons | geometry only |
 
-- All art is vector, keyed by a role: `EnemyLook` for enemy bodies, `TowerLook` for towers, `MarkerLook` for marks on and round them, `ZoneLook` for zones and fields, `EffectLook` for what towers send and do, and `Palette` for interface tones.
+- All art is vector, keyed by a role, each role a table of rows: `EnemyLook` for enemy bodies (`EnemyLooks`),
+  `TowerLook` for towers (`TowerLooks`, `TowerIcons`, `TowerFoundations`), `MarkerLook` for marks on and round them
+  (`MarkerLooks`), `ZoneLook` for zones and fields (`ZoneLooks`, and `ZoneDetails` beside their painter), `EffectLook` for
+  what towers send and do (`EffectLooks`), and `Palette` for interface tones.
 - Positions interpolate between the last two ticks. Cosmetics run on the wall clock.
+- A timed visual starts in the domain, which records the tick something happened (an enemy's `moments()`:
+  `ticksSince`, `effectLostWithin`), answered as an `OptionalInt` that is empty when it never happened; the frame
+  builder turns it into a 0..1 progress. A tower keeps a moment it made for `MomentMemory.TICKS`.
+- `LoopDriver` publishes each frame through one `volatile`, and `TowerDefense.paintBoard` paints only what was
+  published. `AsciiBoardRenderer` is a real second backend, which keeps the seam honest.
 - The live enemy info sheet is built with the frame and travels in it.
 - Records: [0003](adr/0003-frames-are-described-then-painted.md),
-  [0018](adr/0018-board-looks-are-role-tables.md) (looks as tables per role: enemy bodies and towers done, the rest planned).
+  [0018](adr/0018-board-looks-are-role-tables.md) (looks as tables per role), [0026](adr/0026-each-level-has-its-own-light.md), [0027](adr/0027-the-presentation-times-its-moments.md).
 
 ## 6. Levels and paths
 

@@ -27,7 +27,9 @@ import java.util.Optional;
 
 /**
  * Describes the zones on the board as one patch per kind, and every Obelisk field as one patch per stone: a field is a
- * tower's range, not a zone, but it lies on the ground as one.
+ * tower's range, not a zone, but it lies on the ground as one. Zones of one kind never stack in play, so a patch has
+ * one even fill and one outline; what stands on a disc (a mine's casing, a flare's spark, flames, shards) is a scene
+ * draw of its own at its foot, so it stands among what stands there.
  */
 public final class ZoneFrameBuilder {
 

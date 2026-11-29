@@ -9,7 +9,10 @@ import td.ui.render.ZoneLook;
 
 import java.awt.Color;
 
-/** The colour of every {@link ColorRole}: a board look's from its role's table, an interface tone's from its case. */
+/**
+ * The colour of every {@link ColorRole}: a board look's from its role's table, an interface tone's from its case. A
+ * tower's colour in text is a {@link Palette} tone whose case reads its {@link TowerLooks} row.
+ */
 public final class RoleColors {
 
     private RoleColors() {

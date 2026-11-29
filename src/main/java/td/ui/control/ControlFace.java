@@ -6,7 +6,7 @@ import java.util.OptionalInt;
 
 /**
  * What a control shows besides its text or icon: its key chip, and for a tile the accent its border and chip take.
- * A control with no accent is a button, square and neutral; one with an accent is a tile, something to buy or pick,
+ * A control with no accent is a button, neutral; one with an accent is a tile, something to buy or pick,
  * with rounded corners, drawn as an upgrade node is ({@link BuyTileLook}), its price on a tag on its bottom edge. A
  * dimmed tile is one the player can't afford now.
  *
