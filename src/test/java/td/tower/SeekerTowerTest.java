@@ -35,14 +35,14 @@ class SeekerTowerTest {
     private GameWorld context = WorldFixtures.newWorldOnBoard(SCALE, 20, 20);
     private int tick = 1;
 
-    private SeekerTower towerWith(String... nodes) {
-        SeekerTower tower = TowerFixtures.seeker(this.context, 3, 3);
+    private ComposedTower<SeekerTower> towerWith(String... nodes) {
+        ComposedTower<SeekerTower> tower = TowerFixtures.seeker(this.context, 3, 3);
         UpgradePaths.buy(tower, this.context, nodes);
         return tower;
     }
 
     /** A walking enemy {@code dx}, {@code dy} from the tower. */
-    private FakeEnemyMob enemyAt(SeekerTower tower, double dx, double dy) {
+    private FakeEnemyMob enemyAt(ComposedTower<SeekerTower> tower, double dx, double dy) {
         return FakeEnemyMob.at(tower.getX() + dx, tower.getY() + dy).movingAt(1f);
     }
 
@@ -51,20 +51,20 @@ class SeekerTowerTest {
     }
 
     /** Ticks the tower until a missile is in the air. */
-    private void launch(SeekerTower tower) {
+    private void launch(ComposedTower<SeekerTower> tower) {
         for (int i = 0; i < 200 && this.context.projectiles().getProjectiles().isEmpty(); i++) {
             tower.doTick(this.tick++);
         }
     }
 
     /** Launches a missile and flies it until it lands. */
-    private void landOne(SeekerTower tower) {
+    private void landOne(ComposedTower<SeekerTower> tower) {
         this.launch(tower);
         TowerFixtures.flyProjectilesToCompletion(this.context);
     }
 
     /** Lands {@code count} missiles, each on a fresh enemy it freezes. */
-    private void landFreezes(SeekerTower tower, int count) {
+    private void landFreezes(ComposedTower<SeekerTower> tower, int count) {
         for (int i = 0; i < count; i++) {
             this.enemies(this.enemyAt(tower, OUT, 0));
             this.landOne(tower);
@@ -72,16 +72,16 @@ class SeekerTowerTest {
     }
 
     /** Lands the Frost missiles ahead of the nest's first second-kind missile, each on a fresh enemy. */
-    private void spendTheFrostAhead(SeekerTower tower) {
-        while (tower.nestMissiles().getFirst() == MissileKind.FROST) {
+    private void spendTheFrostAhead(ComposedTower<SeekerTower> tower) {
+        while (tower.kind().nestMissiles().getFirst() == MissileKind.FROST) {
             this.landFreezes(tower, 1);
         }
     }
 
     /** What the next {@code kind} missile deals a fresh enemy, after landing the others ahead of it. */
-    private int hitOf(SeekerTower tower, MissileKind kind) {
+    private int hitOf(ComposedTower<SeekerTower> tower, MissileKind kind) {
         tower.readyForWave();
-        while (tower.nestMissiles().getFirst() != kind) {
+        while (tower.kind().nestMissiles().getFirst() != kind) {
             this.landFreezes(tower, 1);
         }
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
@@ -91,11 +91,11 @@ class SeekerTowerTest {
     }
 
     /** The ticks until the nest takes in a missile, with no enemy about. */
-    private int ticksToTheNextLoad(SeekerTower tower) {
+    private int ticksToTheNextLoad(ComposedTower<SeekerTower> tower) {
         this.enemies();
-        int before = tower.nestMissiles().size();
+        int before = tower.kind().nestMissiles().size();
         int ticks = 0;
-        while (tower.nestMissiles().size() == before && ticks < 200) {
+        while (tower.kind().nestMissiles().size() == before && ticks < 200) {
             tower.doTick(this.tick++);
             ticks++;
         }
@@ -104,8 +104,8 @@ class SeekerTowerTest {
 
     @Test
     void aFightRunsWhileAnEnemyIsInReachAndTheQuietBeforeItIsKept() {
-        SeekerTower tower = this.towerWith();
-        boolean quietBeforeTheFirstTick = tower.ticksQuiet(this.tick).isPresent();
+        ComposedTower<SeekerTower> tower = this.towerWith();
+        boolean quietBeforeTheFirstTick = tower.kind().ticksQuiet(this.tick).isPresent();
         for (int i = 0; i < 5; i++) {
             tower.doTick(this.tick++);
         }
@@ -113,42 +113,42 @@ class SeekerTowerTest {
         for (int i = 0; i < 3; i++) {
             tower.doTick(this.tick++);
         }
-        int fighting = tower.ticksFighting(this.tick).orElseThrow();
-        int quietBefore = tower.ticksQuiet(this.tick).orElseThrow();
+        int fighting = tower.kind().ticksFighting(this.tick).orElseThrow();
+        int quietBefore = tower.kind().ticksQuiet(this.tick).orElseThrow();
         this.enemies();
         tower.doTick(this.tick++);
 
         assertThat(quietBeforeTheFirstTick).isFalse();
         assertThat(fighting).isEqualTo(3);
         assertThat(quietBefore).isEqualTo(5);
-        assertThat(tower.ticksFighting(this.tick)).isEmpty();
-        assertThat(tower.ticksQuiet(this.tick)).hasValue(1);
+        assertThat(tower.kind().ticksFighting(this.tick)).isEmpty();
+        assertThat(tower.kind().ticksQuiet(this.tick)).hasValue(1);
     }
 
     @Test
     void theNestLoadsWithNoEnemyInRangeUpToItsSize() {
-        SeekerTower tower = this.towerWith();
+        ComposedTower<SeekerTower> tower = this.towerWith();
 
         for (int i = 0; i < 500; i++) {
             tower.doTick(this.tick++);
         }
 
-        assertThat(tower.nestMissiles()).hasSize(3);
+        assertThat(tower.kind().nestMissiles()).hasSize(3);
         assertThat(this.context.projectiles().getProjectiles()).isEmpty();
     }
 
     @Test
     void everyWaveStartsWithTheNestFull() {
-        SeekerTower tower = this.towerWith("Wide Comb");
+        ComposedTower<SeekerTower> tower = this.towerWith("Wide Comb");
 
         tower.readyForWave();
 
-        assertThat(tower.nestMissiles()).hasSize(5);
+        assertThat(tower.kind().nestMissiles()).hasSize(5);
     }
 
     @Test
     void storedMissilesLaunchAGapApart() {
-        SeekerTower tower = this.towerWith();
+        ComposedTower<SeekerTower> tower = this.towerWith();
         tower.readyForWave();
         this.enemies(this.enemyAt(tower, OUT, 0));
 
@@ -167,7 +167,7 @@ class SeekerTowerTest {
 
     @Test
     void aMissileGoesForTheEnemyThatWouldLeaveSoonest() {
-        SeekerTower tower = this.towerWith();
+        ComposedTower<SeekerTower> tower = this.towerWith();
         FakeEnemyMob slowNearTheExit = this.enemyAt(tower, OUT, 0).withDistanceToExit(100).movingAt(0.5f);
         FakeEnemyMob fastFarBack = this.enemyAt(tower, -OUT, 0).withDistanceToExit(400).movingAt(4f);
         this.enemies(slowNearTheExit, fastFarBack);
@@ -180,20 +180,20 @@ class SeekerTowerTest {
 
     @Test
     void theEnemyAMissileHitsTakesMagicAndIsFrozen() {
-        SeekerTower tower = this.towerWith();
+        ComposedTower<SeekerTower> tower = this.towerWith();
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
         this.enemies(target);
 
         this.landOne(tower);
 
-        assertThat(target.onlyHitAmount()).isEqualTo(tower.published().stats().damage());
+        assertThat(target.onlyHitAmount()).isEqualTo(tower.parts().published().stats().damage());
         assertThat(target.hits().getFirst().type()).isEqualTo(DamageType.MAGIC);
         assertThat(target.hasEffect(EffectKind.FREEZE)).isTrue();
     }
 
     @Test
     void aHitAShieldTakesWholeFreezesNothing() {
-        SeekerTower tower = this.towerWith();
+        ComposedTower<SeekerTower> tower = this.towerWith();
         FakeEnemyMob shielded = this.enemyAt(tower, OUT, 0).shieldingEveryHit();
         this.enemies(shielded);
 
@@ -205,21 +205,21 @@ class SeekerTowerTest {
 
     @Test
     void aMissileLandsWithTheStatsItWasLaunchedWithThoughTheChargeItSpentIsGone() {
-        SeekerTower tower = this.towerWith();
+        ComposedTower<SeekerTower> tower = this.towerWith();
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
         this.enemies(target);
-        tower.statuses().grant(TowerStatus.nextShots(TowerTerm.HASTE, 1, TowerModifiers.damageTimes(3f)));
-        int charged = tower.published().stats().damage();
+        tower.parts().statuses().grant(TowerStatus.nextShots(TowerTerm.HASTE, 1, TowerModifiers.damageTimes(3f)));
+        int charged = tower.parts().published().stats().damage();
 
         this.landOne(tower);
 
-        assertThat(tower.published().stats().damage()).isLessThan(charged);
+        assertThat(tower.parts().published().stats().damage()).isLessThan(charged);
         assertThat(target.onlyHitAmount()).isEqualTo(charged);
     }
 
     @Test
     void aMissileWhoseEnemyIsFrozenInFlightTurnsToAnUnfrozenOneCloseBy() {
-        SeekerTower tower = this.towerWith();
+        ComposedTower<SeekerTower> tower = this.towerWith();
         FakeEnemyMob first = this.enemyAt(tower, OUT, 0).withDistanceToExit(10);
         FakeEnemyMob beside = this.enemyAt(tower, SCALE / 2.0, SCALE / 2.0).withDistanceToExit(500);
         this.enemies(first, beside);
@@ -234,7 +234,7 @@ class SeekerTowerTest {
 
     @Test
     void aMissileWhoseEnemyIsFrozenInFlightStaysOnItWhenNothingElseWalksCloseBy() {
-        SeekerTower tower = this.towerWith();
+        ComposedTower<SeekerTower> tower = this.towerWith();
         FakeEnemyMob only = this.enemyAt(tower, OUT, 0);
         this.enemies(only);
         this.launch(tower);
@@ -251,8 +251,8 @@ class SeekerTowerTest {
      */
     private boolean huntsHalfACellPastTheBareHunt(float wider) {
         this.context = WorldFixtures.newWorldOnBoard(SCALE, 20, 20);
-        SeekerTower tower = this.towerWith();
-        double off = (tower.published().stats().value(TowerStat.HUNT_RADIUS) + 0.5) * SCALE;
+        ComposedTower<SeekerTower> tower = this.towerWith();
+        double off = (tower.parts().published().stats().value(TowerStat.HUNT_RADIUS) + 0.5) * SCALE;
         TowerFixtures.buffed(tower, this.context, TowerModifiers.huntRadius(wider));
         FakeEnemyMob first = this.enemyAt(tower, OUT, 0).withDistanceToExit(10);
         FakeEnemyMob beyond = this.enemyAt(tower, -off, 0).withDistanceToExit(500);
@@ -275,27 +275,27 @@ class SeekerTowerTest {
 
     @Test
     void aMissileWithNothingLeftToHuntFliesHomeIntoTheNest() {
-        SeekerTower tower = this.towerWith();
+        ComposedTower<SeekerTower> tower = this.towerWith();
         tower.readyForWave();
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
         this.enemies(target);
         tower.doTick(this.tick++);
-        int left = tower.nestMissiles().size();
+        int left = tower.kind().nestMissiles().size();
 
         target.invalidate();
         TowerFixtures.flyProjectilesToCompletion(this.context);
 
         assertThat(target.hits()).isEmpty();
-        assertThat(tower.nestMissiles()).hasSize(left + 1);
+        assertThat(tower.kind().nestMissiles()).hasSize(left + 1);
     }
 
     @Test
     void theFreezeBeforeAReleaseShowsAsABuffAndTheCountAsTheNodesProgress() {
-        SeekerTower tower = this.towerWith("Volley");
+        ComposedTower<SeekerTower> tower = this.towerWith("Volley");
 
         this.landFreezes(tower, ReleaseMechanic.EVERY - 1);
 
-        assertThat(tower.releaseReady()).isTrue();
+        assertThat(tower.kind().releaseReady()).isTrue();
         assertThat(tower.liveReadout().conditions()).extracting(TowerBuffState::term).contains(TowerTerm.VOLLEY);
         assertThat(tower.liveReadout().progress()).contains(new NodeProgress(UpgradePaths.named(tower, "Volley").id(),
                 ReleaseMechanic.EVERY - 1, ReleaseMechanic.EVERY));
@@ -303,18 +303,18 @@ class SeekerTowerTest {
 
     @Test
     void aWaveStartsTheReleaseCountAtNone() {
-        SeekerTower tower = this.towerWith("Volley");
+        ComposedTower<SeekerTower> tower = this.towerWith("Volley");
         this.landFreezes(tower, ReleaseMechanic.EVERY - 1);
 
         tower.readyForWave();
 
-        assertThat(tower.releaseReady()).isFalse();
+        assertThat(tower.kind().releaseReady()).isFalse();
     }
 
     @Test
     void aVolleySendsAsManyMissilesAsTheNestHoldsAtOnceEachAtADifferentEnemySoonestOutFirst() {
-        SeekerTower tower = this.towerWith("Volley");
-        int size = Math.round(tower.published().stats().value(TowerStat.NEST_CAPACITY));
+        ComposedTower<SeekerTower> tower = this.towerWith("Volley");
+        int size = Math.round(tower.parts().published().stats().value(TowerStat.NEST_CAPACITY));
         this.landFreezes(tower, ReleaseMechanic.EVERY);
         FakeEnemyMob[] crowd = new FakeEnemyMob[size + 1];
         for (int i = 0; i < crowd.length; i++) {
@@ -336,8 +336,8 @@ class SeekerTowerTest {
 
     @Test
     void aVolleyWithFewerEnemiesThanMissilesGoesRoundThemAgainSoALoneOneTakesEveryMissile() {
-        SeekerTower tower = this.towerWith("Volley");
-        int size = Math.round(tower.published().stats().value(TowerStat.NEST_CAPACITY));
+        ComposedTower<SeekerTower> tower = this.towerWith("Volley");
+        int size = Math.round(tower.parts().published().stats().value(TowerStat.NEST_CAPACITY));
         this.landFreezes(tower, ReleaseMechanic.EVERY);
         FakeEnemyMob lone = this.enemyAt(tower, OUT, 0);
         this.enemies(lone);
@@ -350,8 +350,8 @@ class SeekerTowerTest {
 
     @Test
     void aHatchingHatchesAsManyMissilesAsTheNestHoldsOnTopOfTheNestWhichKeepsLoading() {
-        SeekerTower tower = this.towerWith("Hatching");
-        int size = Math.round(tower.published().stats().value(TowerStat.NEST_CAPACITY));
+        ComposedTower<SeekerTower> tower = this.towerWith("Hatching");
+        int size = Math.round(tower.parts().published().stats().value(TowerStat.NEST_CAPACITY));
         this.landFreezes(tower, ReleaseMechanic.EVERY);
         this.enemies();
 
@@ -359,17 +359,17 @@ class SeekerTowerTest {
             tower.doTick(this.tick++);
         }
 
-        assertThat(tower.nestMissiles()).hasSize(2 * size);
+        assertThat(tower.kind().nestMissiles()).hasSize(2 * size);
     }
 
     /**
      * A tower in a fresh world loading as slowly as a tower can, with room for {@code room} more missiles, its nest
      * full and the load after its first launch about to start.
      */
-    private SeekerTower slowTower(int room, String... nodes) {
+    private ComposedTower<SeekerTower> slowTower(int room, String... nodes) {
         this.context = WorldFixtures.newWorldOnBoard(SCALE, 20, 20);
         this.tick = 1;
-        SeekerTower tower = TowerFixtures.buffed(this.towerWith(nodes), this.context,
+        ComposedTower<SeekerTower> tower = TowerFixtures.buffed(this.towerWith(nodes), this.context,
                 TowerModifiers.attackSpeed(-0.75f).plus(TowerModifiers.nestCapacity(room)));
         tower.readyForWave();
         return tower;
@@ -377,7 +377,7 @@ class SeekerTowerTest {
 
     /** About the ticks a slow tower takes to load one missile: what is left of a load just begun. */
     private int slowLoadTicks() {
-        SeekerTower tower = this.slowTower(0);
+        ComposedTower<SeekerTower> tower = this.slowTower(0);
         this.landFreezes(tower, 1);
         this.ticksToTheNextLoad(tower);
         this.landFreezes(tower, 1);
@@ -386,7 +386,7 @@ class SeekerTowerTest {
 
     /** The ticks left of the load in progress once {@code freezes} freezes landed, each on a fresh enemy. */
     private int ticksLeftAfter(int freezes, String... nodes) {
-        SeekerTower tower = this.slowTower(freezes, nodes);
+        ComposedTower<SeekerTower> tower = this.slowTower(freezes, nodes);
         this.landFreezes(tower, freezes);
         return this.ticksToTheNextLoad(tower);
     }
@@ -403,7 +403,7 @@ class SeekerTowerTest {
 
     @Test
     void aRubyDealsItsBonusOnTopOfTheTowersDamageAndFreezesWhatIsImmuneToFreezing() {
-        SeekerTower tower = this.towerWith("Ruby");
+        ComposedTower<SeekerTower> tower = this.towerWith("Ruby");
         tower.readyForWave();
         this.spendTheFrostAhead(tower);
         FakeEnemyMob immune = this.enemyAt(tower, OUT, 0).immuneTo(EffectKind.FREEZE);
@@ -412,13 +412,13 @@ class SeekerTowerTest {
         this.landOne(tower);
 
         assertThat(immune.onlyHitAmount()).isEqualTo(
-                Math.round(tower.published().stats().damage() + tower.published().stats().value(TowerStat.SECOND_MISSILE_DAMAGE)));
+                Math.round(tower.parts().published().stats().damage() + tower.parts().published().stats().value(TowerStat.SECOND_MISSILE_DAMAGE)));
         assertThat(immune.activeEffects()).anySatisfy(effect -> assertThat(effect.ice()).isEqualTo(IceKind.RUBY));
     }
 
     @Test
     void aShadeGoesPastAShieldWithItsBonusOnTopOfTheTowersDamageAndFreezes() {
-        SeekerTower tower = this.towerWith("Shade");
+        ComposedTower<SeekerTower> tower = this.towerWith("Shade");
         tower.readyForWave();
         this.spendTheFrostAhead(tower);
         FakeEnemyMob shielded = this.enemyAt(tower, OUT, 0).shieldingEveryHit();
@@ -427,16 +427,16 @@ class SeekerTowerTest {
         this.landOne(tower);
 
         assertThat(shielded.onlyHitAmount()).isEqualTo(
-                Math.round(tower.published().stats().damage() + tower.published().stats().value(TowerStat.SECOND_MISSILE_DAMAGE)));
+                Math.round(tower.parts().published().stats().damage() + tower.parts().published().stats().value(TowerStat.SECOND_MISSILE_DAMAGE)));
         assertThat(shielded.hasEffect(EffectKind.FREEZE)).isTrue();
     }
 
     @Test
     void moreSecondMissileDamageMakesASecondMissileHitHarderAndLeavesAFrostHitAlone() {
-        SeekerTower plain = this.towerWith("Ruby");
+        ComposedTower<SeekerTower> plain = this.towerWith("Ruby");
         int plainFrost = this.hitOf(plain, MissileKind.FROST);
         int plainSecond = this.hitOf(plain, MissileKind.RUBY);
-        SeekerTower charged = TowerFixtures.buffed(this.towerWith("Ruby"), this.context,
+        ComposedTower<SeekerTower> charged = TowerFixtures.buffed(this.towerWith("Ruby"), this.context,
                 TowerModifiers.secondMissileDamage(30f));
 
         int frostGain = this.hitOf(charged, MissileKind.FROST) - plainFrost;
@@ -448,7 +448,7 @@ class SeekerTowerTest {
 
     @Test
     void aShadeHitStopsRegenerationForAsLongAsItsFreeze() {
-        SeekerTower tower = this.towerWith("Shade");
+        ComposedTower<SeekerTower> tower = this.towerWith("Shade");
         tower.readyForWave();
         this.spendTheFrostAhead(tower);
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
@@ -462,12 +462,12 @@ class SeekerTowerTest {
 
     @Test
     void aStrongerMissileOnTheIceTheTowerHoldsTurnsItToItsOwnAndShattersAsItsKindAtTheThaw() {
-        SeekerTower tower = this.towerWith("Shade", "Shatter");
+        ComposedTower<SeekerTower> tower = this.towerWith("Shade", "Shatter");
         tower.readyForWave();
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
         FakeEnemyMob close = this.enemyAt(tower, OUT, SCALE * 0.5).movingAt(0f);
         this.enemies(target);
-        while (tower.nestMissiles().getFirst() == MissileKind.FROST) {
+        while (tower.kind().nestMissiles().getFirst() == MissileKind.FROST) {
             this.landOne(tower);
         }
         this.landOne(tower);
@@ -484,31 +484,31 @@ class SeekerTowerTest {
 
     @Test
     void everyWaveStartsTheNestsOrderOver() {
-        SeekerTower tower = this.towerWith("Ruby");
+        ComposedTower<SeekerTower> tower = this.towerWith("Ruby");
         tower.readyForWave();
-        List<MissileKind> first = tower.nestMissiles();
+        List<MissileKind> first = tower.kind().nestMissiles();
         this.landFreezes(tower, 1);
 
         tower.readyForWave();
 
         assertThat(first).contains(MissileKind.RUBY);
-        assertThat(tower.nestMissiles()).isEqualTo(first);
+        assertThat(tower.kind().nestMissiles()).isEqualTo(first);
     }
 
     @Test
     void aMissileOfAKindNoLongerOwnedLeavesTheNest() {
-        SeekerTower tower = this.towerWith("Ruby");
+        ComposedTower<SeekerTower> tower = this.towerWith("Ruby");
         tower.readyForWave();
 
         tower.downgrade(UpgradePaths.named(tower, "Ruby"));
         tower.doTick(this.tick++);
 
-        assertThat(tower.nestMissiles()).isNotEmpty().containsOnly(MissileKind.FROST);
+        assertThat(tower.kind().nestMissiles()).isNotEmpty().containsOnly(MissileKind.FROST);
     }
 
     @Test
     void anIceWakeChillsTheEnemiesCloseToTheIceWhileItHolds() {
-        SeekerTower tower = this.towerWith("Ice Wake");
+        ComposedTower<SeekerTower> tower = this.towerWith("Ice Wake");
         FakeEnemyMob frozen = this.enemyAt(tower, OUT, 0);
         FakeEnemyMob close = this.enemyAt(tower, OUT, SCALE * 0.3).movingAt(0f);
         FakeEnemyMob far = this.enemyAt(tower, OUT, SCALE * 2).movingAt(0f);
@@ -524,7 +524,7 @@ class SeekerTowerTest {
 
     @Test
     void aShatterBurstsOnTheEnemiesAroundAsTheFreezeEnds() {
-        SeekerTower tower = this.towerWith("Shatter");
+        ComposedTower<SeekerTower> tower = this.towerWith("Shatter");
         FakeEnemyMob frozen = this.enemyAt(tower, OUT, 0);
         FakeEnemyMob close = this.enemyAt(tower, OUT, SCALE * 0.5).movingAt(0f);
         FakeEnemyMob far = this.enemyAt(tower, OUT, SCALE * 2).movingAt(0f);
@@ -545,7 +545,7 @@ class SeekerTowerTest {
     @Test
     void aShatterDealsItsOwnFlatDamageWhateverTheMissileDealt() {
         int plain = this.burstOf(this.towerWith("Shatter"));
-        SeekerTower charged = TowerFixtures.buffed(this.towerWith("Shatter"), this.context,
+        ComposedTower<SeekerTower> charged = TowerFixtures.buffed(this.towerWith("Shatter"), this.context,
                 TowerModifiers.shatterDamage(30f).plus(TowerModifiers.damage(50f)));
 
         int gain = this.burstOf(charged) - plain;
@@ -554,7 +554,7 @@ class SeekerTowerTest {
     }
 
     /** What a Shatter deals an enemy beside the one {@code tower} froze, as that freeze ends. */
-    private int burstOf(SeekerTower tower) {
+    private int burstOf(ComposedTower<SeekerTower> tower) {
         FakeEnemyMob frozen = this.enemyAt(tower, OUT, 0);
         FakeEnemyMob close = this.enemyAt(tower, OUT, SCALE * 0.5).movingAt(0f);
         this.enemies(frozen);
@@ -567,22 +567,22 @@ class SeekerTowerTest {
 
     @Test
     void anIceWakeShowsRoundEachEnemyTheTowerHoldsFrozenUntilItThaws() {
-        SeekerTower tower = this.towerWith("Ice Wake");
+        ComposedTower<SeekerTower> tower = this.towerWith("Ice Wake");
         FakeEnemyMob frozen = this.enemyAt(tower, OUT, 0);
         this.enemies(frozen);
         this.landOne(tower);
         tower.doTick(this.tick++);
-        List<Vec2> held = tower.iceWakes();
+        List<Vec2> held = tower.kind().iceWakes();
 
         frozen.expire(EffectKind.FREEZE);
         tower.doTick(this.tick++);
 
         assertThat(held).containsExactly(new Vec2(frozen.getX(), frozen.getY()));
-        assertThat(tower.iceWakes()).isEmpty();
+        assertThat(tower.kind().iceWakes()).isEmpty();
     }
     @Test
     void aFrozenEnemyThatDiesShattersToo() {
-        SeekerTower tower = this.towerWith("Shatter");
+        ComposedTower<SeekerTower> tower = this.towerWith("Shatter");
         FakeEnemyMob frozen = this.enemyAt(tower, OUT, 0);
         FakeEnemyMob close = this.enemyAt(tower, OUT, SCALE * 0.5).movingAt(0f);
         this.enemies(frozen, close);
@@ -597,9 +597,9 @@ class SeekerTowerTest {
     @Test
     void aMissileABlindingFieldMakesMissReportsNoHitSoTierTwoLeavesNoUnravel() {
         this.context = WorldFixtures.newWorldOnBoard(() -> 0.0, SCALE, 20, 20);
-        SeekerTower tower = TowerFixtures.seeker(this.context, 3, 3);
+        ComposedTower<SeekerTower> tower = TowerFixtures.seeker(this.context, 3, 3);
         tower.earnXp(tower.upgradeTree().tiers().get(2).xp());
-        this.context.zones().add(Zone.blinding(tower.centerX, tower.centerY, 2 * SCALE, Zone.UNTIL_WAVE_END,
+        this.context.zones().add(Zone.blinding(tower.getX(), tower.getY(), 2 * SCALE, Zone.UNTIL_WAVE_END,
                 DisruptionPenalty.blinding(0.75f), ZoneOwner.nobody()));
         FakeEnemyMob enemy = this.enemyAt(tower, OUT, 0);
         this.enemies(enemy);

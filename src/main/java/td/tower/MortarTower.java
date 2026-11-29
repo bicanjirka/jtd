@@ -131,7 +131,7 @@ public final class MortarTower extends AbstractTower {
         }
 
         @Override
-        public Optional<MortarTower> visitSeekerTower(SeekerTower tower) {
+        public Optional<MortarTower> visitSeekerTower(Tower tower, SeekerTower seeker) {
             return Optional.empty();
         }
 

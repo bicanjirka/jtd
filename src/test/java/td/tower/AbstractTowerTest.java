@@ -133,8 +133,8 @@ class AbstractTowerTest {
     @Test
     void aFlatRangeNodeIsAmplifiedByAReceivedRangeShare() {
         GameWorld elsewhere = WorldFixtures.newWorld();
-        SeekerTower buffed = TowerFixtures.seeker(this.context, 0, 0);
-        SeekerTower alone = TowerFixtures.seeker(elsewhere, 0, 0);
+        ComposedTower<SeekerTower> buffed = TowerFixtures.seeker(this.context, 0, 0);
+        ComposedTower<SeekerTower> alone = TowerFixtures.seeker(elsewhere, 0, 0);
         this.context.towers().add(buffed);
         elsewhere.towers().add(alone);
         TowerFixtures.buffed(buffed, this.context, TowerModifiers.rangePercent(0.2f));
@@ -142,7 +142,7 @@ class AbstractTowerTest {
         UpgradePaths.buy(buffed, this.context, "High Perch");
         UpgradePaths.buy(alone, elsewhere, "High Perch");
 
-        assertThat(buffed.published().stats().range()).isCloseTo(alone.published().stats().range() * 1.2f, within(1e-5f));
+        assertThat(buffed.parts().published().stats().range()).isCloseTo(alone.parts().published().stats().range() * 1.2f, within(1e-5f));
     }
 
     @Test

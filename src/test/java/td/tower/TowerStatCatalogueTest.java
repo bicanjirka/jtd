@@ -135,8 +135,8 @@ class TowerStatCatalogueTest {
         }
 
         @Override
-        public Checked visitSeekerTower(SeekerTower tower) {
-            return Checked.of(tower);
+        public Checked visitSeekerTower(Tower tower, SeekerTower seeker) {
+            return Checked.of(tower, seeker, SeekerTower.BASE);
         }
 
         @Override

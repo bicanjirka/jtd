@@ -72,7 +72,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
             return TowerLook.MORTAR;
         }
 
-        public TowerLook visitSeekerTower(SeekerTower tower) {
+        public TowerLook visitSeekerTower(Tower tower, SeekerTower seeker) {
             return bodyLookOf(tower);
         }
 
@@ -358,8 +358,8 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         return null;
     }
 
-    public Void visitSeekerTower(SeekerTower tower) {
-        this.sprite(tower, bodyLookOf(tower), poseOf(tower));
+    public Void visitSeekerTower(Tower tower, SeekerTower seeker) {
+        this.sprite(tower, bodyLookOf(tower), poseOf(seeker));
         return null;
     }
 

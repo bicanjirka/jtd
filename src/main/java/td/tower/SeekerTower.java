@@ -7,10 +7,12 @@ import td.effect.Effect;
 import td.effect.EffectKind;
 import td.effect.IceKind;
 import td.enemy.EnemyMob;
+import td.enemy.EnemyRegistry;
 import td.enemy.HitResult;
 import td.path.Vec2;
 import td.projectile.MissileGuide;
 import td.projectile.MissileProjectile;
+import td.projectile.ProjectileRoster;
 import td.projectile.ProjectileStats;
 import td.stat.StatBreakdown;
 import td.stat.StatPart;
@@ -38,7 +40,6 @@ import td.tower.targeting.TargetSelector;
 import td.tower.upgrade.OwnedMechanics;
 import td.util.ThreadConfined;
 import td.util.TickRate;
-import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -60,7 +61,7 @@ import java.util.function.Function;
  * whenever it loads, launches or lands a missile.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class SeekerTower extends AbstractTower {
+public final class SeekerTower implements TowerKind, TowerSheetContent {
 
     public static final int PRICE = 20;
     public static final float DAMAGE_POINTS = 7f;
@@ -83,9 +84,18 @@ public final class SeekerTower extends AbstractTower {
     private static final float HUNT_CELLS = 1f;
     private static final TargetSelector SOONEST_OUT = PreferringSelector.priority(new SoonestOutSelector());
 
-    private final TowerStatPublisher published = this.published();
-    private final ShotArming arming = this.arming();
-    private final TowerHits hits = this.hits();
+    static final TowerBaseStats BASE = new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
+            .with(TowerStat.FREEZE_DURATION, FREEZE_TICKS).with(TowerStat.NEST_CAPACITY, NEST_SIZE)
+            .with(TowerStat.PROJECTILE_SPEED, MISSILE_SPEED).with(TowerStat.HUNT_RADIUS, HUNT_CELLS)
+            .with(TowerStat.SECOND_MISSILE_DAMAGE, 0f).with(TowerStat.SHATTER_DAMAGE, 0f);
+
+    private final TowerSite site;
+    private final TurnClock clock;
+    private final EnemyRegistry enemies;
+    private final ProjectileRoster projectiles;
+    private final TowerStatPublisher published;
+    private final ShotArming arming;
+    private final TowerHits hits;
     private final OwnedMechanics<SeekerMechanic> mechanics = new OwnedMechanics<>(SeekerUpgrades.MECHANICS);
     private SeekerFight fight = SeekerFight.ready();
     // Its quiet and its fight are measured across a wave's end, so they stay outside the fight state.
@@ -94,21 +104,45 @@ public final class SeekerTower extends AbstractTower {
     /** The tick its present fight began; empty while it is quiet. */
     private OptionalInt fightingSince = OptionalInt.empty();
 
-    public SeekerTower(GameWorld context, int x, int y, int paid) {
-        super(TowerFactory.Type.SEEKER, SeekerUpgrades.TREE, new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
-                .with(TowerStat.FREEZE_DURATION, FREEZE_TICKS).with(TowerStat.NEST_CAPACITY, NEST_SIZE)
-                .with(TowerStat.PROJECTILE_SPEED, MISSILE_SPEED).with(TowerStat.HUNT_RADIUS, HUNT_CELLS)
-                .with(TowerStat.SECOND_MISSILE_DAMAGE, 0f).with(TowerStat.SHATTER_DAMAGE, 0f), context, x, y, paid);
+    SeekerTower(TowerSite site, TurnClock clock, TowerStatPublisher published, ShotArming arming, TowerHits hits,
+                EnemyRegistry enemies, ProjectileRoster projectiles) {
+        this.site = site;
+        this.clock = clock;
+        this.published = published;
+        this.arming = arming;
+        this.hits = hits;
+        this.enemies = enemies;
+        this.projectiles = projectiles;
     }
 
     @Override
-    protected OwnedMechanics<SeekerMechanic> ownedMechanics() {
+    public OwnedMechanics<SeekerMechanic> ownedMechanics() {
         return this.mechanics;
+    }
+
+    @Override
+    public TowerSheetContent sheet() {
+        return this;
+    }
+
+    @Override
+    public BuffEmitter emitter() {
+        return BuffEmitter.none();
+    }
+
+    @Override
+    public boolean isPassive() {
+        return false;
+    }
+
+    @Override
+    public String displayName() {
+        return TowerFactory.Type.SEEKER.displayName();
     }
 
     /** Whom it may hunt and what its freezes, nest and ice do, as its owned mechanics make them. */
     private SeekerSpec spec() {
-        SeekerSpec spec = SeekerSpec.from(this.viewpoint());
+        SeekerSpec spec = SeekerSpec.from(this.site.viewpoint(this.published.stats().rangeReal()));
         for (SeekerMechanic mechanic : this.mechanics.all()) {
             spec = mechanic.refineSpec(spec);
         }
@@ -120,12 +154,12 @@ public final class SeekerTower extends AbstractTower {
     }
 
     @Override
-    protected void act(int gameTime) {
+    public void act(int gameTime) {
         this.fight.shatterMarks.removeIf(mark -> MomentMemory.forgets(mark.startedAtTick(), gameTime));
         SeekerSpec spec = this.spec();
         this.settleIce(spec);
         this.fight.nest.keepOnly(spec.brood()::owns);
-        List<EnemyMob> inReach = spec.reach().matching(this.context.enemies());
+        List<EnemyMob> inReach = spec.reach().matching(this.enemies);
         this.noteFight(!inReach.isEmpty(), gameTime);
         if (this.fight.releaseDue) {
             this.fight.releaseDue = false;
@@ -164,7 +198,7 @@ public final class SeekerTower extends AbstractTower {
 
     /** A nest that waited with nothing in reach is full, so every wave starts with it full and the count at none. */
     @Override
-    protected void endFight() {
+    public void endFight() {
         this.fight = SeekerFight.ready();
         SeekerSpec spec = this.spec();
         while (this.fight.nest.hasRoom(this.capacity())) {
@@ -208,13 +242,13 @@ public final class SeekerTower extends AbstractTower {
     /** A missile of {@code kind} at {@code target}, leaving the ring at {@code slotRadians} along its orbit. */
     private void launch(MissileKind kind, EnemyMob target, double slotRadians) {
         Shot shot = new Shot(kind, this.arming.beginShot());
-        this.context.projectiles().add(new MissileProjectile(this.centerX, this.centerY, slotRadians + Math.PI / 2,
+        this.projectiles.add(new MissileProjectile(this.site.centerX(), this.site.centerY(), slotRadians + Math.PI / 2,
                 target, this.missileStats(shot.stats(), kind), new Guide(shot, target)));
     }
 
     private ProjectileStats missileStats(TowerStats stats, MissileKind kind) {
         float speed = stats.value(TowerStat.PROJECTILE_SPEED);
-        return ProjectileStats.of(this.pixelsPerTick(speed)).withLook(kind.look()).withStreak(speed > MISSILE_SPEED);
+        return ProjectileStats.of(this.site.pixelsPerTick(speed)).withLook(kind.look()).withStreak(speed > MISSILE_SPEED);
     }
 
     /**
@@ -280,9 +314,9 @@ public final class SeekerTower extends AbstractTower {
             }
         }
         if (spec.ice() == IceRider.ICE_WAKE) {
-            float radius = IceWakeMechanic.RADIUS_CELLS * this.cellPixels();
+            float radius = IceWakeMechanic.RADIUS_CELLS * this.site.cellPixels();
             for (EnemyMob held : this.fight.frozen.holding()) {
-                for (EnemyMob passing : InRangeTargetQuery.around(held, radius).matching(this.context.enemies())) {
+                for (EnemyMob passing : InRangeTargetQuery.around(held, radius).matching(this.enemies)) {
                     this.hits.apply(passing, sink -> Effect.chill(IceWakeMechanic.CHILL, IceWakeMechanic.CHILL_TICKS,
                             sink));
                 }
@@ -295,11 +329,11 @@ public final class SeekerTower extends AbstractTower {
         Shot shot = new Shot(freeze.kind(), freeze.stats());
         Damage damage = Damage.magic(Math.round(freeze.stats().value(TowerStat.SHATTER_DAMAGE)));
         AttackProfile profile = this.profileOf(shot, HitAdjustment.none());
-        float radius = ShatterMechanic.RADIUS_CELLS * this.cellPixels();
-        InRangeTargetQuery.around(freeze.enemy(), radius).matching(this.context.enemies())
+        float radius = ShatterMechanic.RADIUS_CELLS * this.site.cellPixels();
+        InRangeTargetQuery.around(freeze.enemy(), radius).matching(this.enemies)
                 .forEach(enemy -> this.hits.deal(enemy, damage, profile));
         this.fight.shatterMarks.add(new ShatterMark(freeze.enemy().position(), radius,
-                this.tickNow(), freeze.kind()));
+                this.clock.now(), freeze.kind()));
     }
 
     /** The missiles it holds ready, the next to leave first, each of its kind. */
@@ -317,7 +351,7 @@ public final class SeekerTower extends AbstractTower {
 
     /** How far an Ice Wake reaches round the ice, in pixels. */
     public float iceWakeRadius() {
-        return IceWakeMechanic.RADIUS_CELLS * this.cellPixels();
+        return IceWakeMechanic.RADIUS_CELLS * this.site.cellPixels();
     }
 
     /** The ice that burst lately, for the shards the board draws. */
@@ -389,7 +423,7 @@ public final class SeekerTower extends AbstractTower {
                     .plus(" sets it off")));
         }
         return FightReadout.of(states).withProgress(List.of(SeekerUpgrades.VOLLEY, SeekerUpgrades.HATCHING).stream()
-                .flatMap(node -> NodeProgress.ifOwned(this.upgrades(), node.id(), this.fight.freezes,
+                .flatMap(node -> NodeProgress.ifOwned(this.published.upgrades(), node.id(), this.fight.freezes,
                         ReleaseMechanic.EVERY).stream())
                 .toList());
     }
@@ -408,8 +442,9 @@ public final class SeekerTower extends AbstractTower {
         return HEADING;
     }
 
-    public <R> R accept(TowerVisitor<R> visitor) {
-        return visitor.visitSeekerTower(this);
+    @Override
+    public <R> R accept(Tower tower, TowerVisitor<R> visitor) {
+        return visitor.visitSeekerTower(tower, this);
     }
 
     /**
@@ -436,9 +471,9 @@ public final class SeekerTower extends AbstractTower {
 
         @Override
         public Optional<EnemyMob> retarget(double x, double y) {
-            float radius = this.shot.stats().value(TowerStat.HUNT_RADIUS) * SeekerTower.this.cellPixels();
+            float radius = this.shot.stats().value(TowerStat.HUNT_RADIUS) * SeekerTower.this.site.cellPixels();
             List<EnemyMob> near = InRangeTargetQuery.visible(x, y, radius)
-                    .matching(SeekerTower.this.context.enemies()).stream()
+                    .matching(SeekerTower.this.enemies).stream()
                     .filter(enemy -> !enemy.hasEffect(EffectKind.FREEZE))
                     .toList();
             Optional<EnemyMob> next = SOONEST_OUT.selectFrom(near)

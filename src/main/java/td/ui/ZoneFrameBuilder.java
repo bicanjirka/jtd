@@ -53,7 +53,7 @@ final class ZoneFrameBuilder {
             return Optional.empty();
         }
 
-        public Optional<Field> visitSeekerTower(SeekerTower tower) {
+        public Optional<Field> visitSeekerTower(Tower tower, SeekerTower seeker) {
             return Optional.empty();
         }
 

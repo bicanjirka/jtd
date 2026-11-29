@@ -86,7 +86,7 @@ public final class AuraTower extends AbstractTower {
         }
 
         @Override
-        public Optional<PrismMark> visitSeekerTower(SeekerTower tower) {
+        public Optional<PrismMark> visitSeekerTower(Tower tower, SeekerTower seeker) {
             return Optional.of(PrismMark.UNRAVEL);
         }
 
@@ -123,7 +123,7 @@ public final class AuraTower extends AbstractTower {
         }
 
         @Override
-        public Optional<AuraTower> visitSeekerTower(SeekerTower tower) {
+        public Optional<AuraTower> visitSeekerTower(Tower tower, SeekerTower seeker) {
             return Optional.empty();
         }
 

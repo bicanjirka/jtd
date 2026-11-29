@@ -48,8 +48,8 @@ public final class TowerFixtures {
         return new MortarTower(world, x, y, world.towers().priceOf(TowerFactory.Type.MORTAR));
     }
 
-    public static SeekerTower seeker(GameWorld world, int x, int y) {
-        return new SeekerTower(world, x, y, world.towers().priceOf(TowerFactory.Type.SEEKER));
+    public static ComposedTower<SeekerTower> seeker(GameWorld world, int x, int y) {
+        return TowerFactory.seeker(world, x, y, world.towers().priceOf(TowerFactory.Type.SEEKER));
     }
 
     public static ComposedTower<CinderTower> cinder(GameWorld world, int x, int y) {
