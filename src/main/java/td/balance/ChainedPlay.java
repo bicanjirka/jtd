@@ -50,7 +50,7 @@ final class ChainedPlay {
         int leaks = rounds.stream().mapToInt(round -> round.pressure().leaked()).sum();
         return new PlayRecord(new PlayRecord.Play(survey.level().name(), seed, contestant.name()),
                 new PlayRecord.Result(survey.level().startingLives(), leaks, rounds.size(), count), rounds,
-                new PlayRecord.Log(ends, actions, last.towers(), last.watch()));
+                new PlayRecord.Log(ends, actions, last.towers()));
     }
 
     /** Round {@code round} from {@code from}, played once under each policy, the better way first. */

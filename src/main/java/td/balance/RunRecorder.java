@@ -1,7 +1,6 @@
 package td.balance;
 
 import td.GameEngine;
-import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyInspection;
 import td.enemy.EnemyMob;
 import td.level.LevelOutcome;
@@ -19,9 +18,8 @@ import java.util.Set;
 
 /**
  * Watches a headless play through the engine's public state, polled after every tick: which enemies walked in,
- * how each walk ended and where, what each round cost and earned, what the towers dealt, which effects the
- * enemies carried and which abilities they used. It reads nothing a renderer could not, but for what a poll cannot
- * split: what each hit did, which it hears from the tower roster.
+ * how each walk ended and where, what each round cost and earned, and what the towers dealt. It reads nothing a
+ * renderer could not.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class RunRecorder {
@@ -38,9 +36,6 @@ final class RunRecorder {
     private final List<PlayRecord.Round> rounds = new ArrayList<>();
     private final List<PlayRecord.EnemyEnd> ends = new ArrayList<>();
     private final List<PlayRecord.TimedAction> actions = new ArrayList<>();
-    private final List<PlayRecord.Sample> timeline = new ArrayList<>();
-    private final TowerWorkTally towerWork = new TowerWorkTally();
-    private final EnemyActivityTally enemyActivity = new EnemyActivityTally();
     private final RoundTally round = new RoundTally();
 
     private boolean roundOpen;
@@ -55,7 +50,6 @@ final class RunRecorder {
         this.firstRound = engine.getCurrentWaveIndex() + 1;
         this.cleared = this.firstRound - 1;
         engine.getTowers().forEach(tower -> this.damageCounted.put(tower, tower.getDamageDealt()));
-        engine.getGameWorld().towers().addHitListener(this.towerWork);
     }
 
     /** Call after the tick that started a round: the roster now holds only its enemies. */
@@ -66,7 +60,6 @@ final class RunRecorder {
                 this.engine.getGameWorld().economy().getLives());
         this.seen.clear();
         this.ended.clear();
-        this.enemyActivity.roundStarted();
     }
 
     /** What a player did, and what it cost; a sale costs a negative amount. */
@@ -101,7 +94,6 @@ final class RunRecorder {
     }
 
     void afterTick(int tick) {
-        this.towerWork.countReach(this.engine.getGameWorld().enemies().getEnemies(), this.engine.getTowers());
         for (EnemyMob mob : this.engine.getGameWorld().enemies().getEnemies()) {
             if (this.ended.contains(mob)) {
                 continue;
@@ -109,39 +101,15 @@ final class RunRecorder {
             PlayRecord.Foe foe = foeOf(mob);
             if (this.seen.add(mob)) {
                 this.round.entered(foe.maxHealth());
-                this.enemyActivity.arrived(mob, foe, tick);
             }
-            this.enemyActivity.watch(mob, foe);
             EnemyInspection.Fate fate = mob.fate();
             if (fate == EnemyInspection.Fate.KILLED || fate == EnemyInspection.Fate.LEAKED) {
                 this.end(mob, foe, fate == EnemyInspection.Fate.LEAKED);
             }
         }
-        if (tick % PlayRecord.Sample.EVERY == 0) {
-            this.sample(tick);
-        }
         if (this.roundOpen && (this.engine.isWaveReady() || this.engine.outcome().isOver())) {
             this.closeRound(tick);
         }
-    }
-
-    private void sample(int tick) {
-        long health = 0;
-        double furthest = 0;
-        for (EnemyMob mob : this.engine.getGameWorld().enemies().getEnemies()) {
-            if (!mob.isDead() && !mob.isInactive()) {
-                health += Math.round(mob.getHealthFraction() * mob.accept(DefinedEnemyMob::getMaxHealthPoints));
-                furthest = Math.max(furthest, mob.getProgression() / PROGRESS_SCALE);
-            }
-        }
-        this.timeline.add(new PlayRecord.Sample(tick, this.roundAt(), new PlayRecord.Walking(health, furthest),
-                this.engine.getGameWorld().economy().getCredits()));
-    }
-
-    /** The round running, or the one coming between rounds, 1-based. */
-    private int roundAt() {
-        int index = this.engine.getCurrentWaveIndex();
-        return this.engine.isWaveReady() ? index + 1 : index;
     }
 
     private static PlayRecord.Foe foeOf(EnemyMob mob) {
@@ -196,8 +164,6 @@ final class RunRecorder {
                         tower.upgrades().owned().stream().map(UpgradeNode::id).toList()))
                 .toList();
         return new PlayRecord(play, new PlayRecord.Result(this.startingLives, this.leaks, this.cleared,
-                this.engine.getWaveCount()), this.rounds, new PlayRecord.Log(this.ends, this.actions, towers,
-                new PlayRecord.Watch(this.enemyActivity.effectUse(),
-                        this.enemyActivity.casts(), this.timeline, this.towerWork.totals())));
+                this.engine.getWaveCount()), this.rounds, new PlayRecord.Log(this.ends, this.actions, towers));
     }
 }

@@ -1,8 +1,6 @@
 package td.balance;
 
 import org.junit.jupiter.api.Test;
-import td.effect.EffectKind;
-import td.enemy.Rank;
 import td.level.LevelDefinition;
 import td.path.Point;
 import td.path.smoothing.CornerSmoothing;
@@ -113,6 +111,17 @@ class LevelPlayTest {
     }
 
     @Test
+    void theDamageItsRoundsRecordAddsUpToWhatItsTowersDealt() {
+        PlayRecord played = LevelPlay.play(twoLanes(), NaivePlayer.spec(), SEED, LevelPlay.Pacing.standard());
+
+        long byRound = played.rounds().stream().flatMap(round -> round.pressure().damage().values().stream())
+                .mapToLong(Long::longValue).sum();
+        long byTower = played.towers().stream().mapToLong(tower -> tower.score().damage()).sum();
+
+        assertThat(byRound).isPositive().isEqualTo(byTower);
+    }
+
+    @Test
     void aPlayThatLeaksPastItsLivesIsLostButCountsEveryLeak() {
         BoardSurvey survey = twoLanes();
 
@@ -123,36 +132,5 @@ class LevelPlayTest {
         assertThat(idle.result().livesLost()).isEqualTo(survey.level().startingLives());
         assertThat(idle.result().leaks()).isEqualTo(idle.ends().size());
         assertThat(idle.rounds()).hasSize(idle.result().roundCount());
-    }
-
-    @Test
-    void aPlaysTowerWorkAddsUpToTheDamageItsRoundsRecordedAndSplitsItByEnemyKind() {
-        PlayRecord played = LevelPlay.play(twoLanes(), NaivePlayer.spec(), SEED, LevelPlay.Pacing.standard());
-
-        long byRound = played.rounds().stream().flatMap(round -> round.pressure().damage().values().stream())
-                .mapToLong(Long::longValue).sum();
-        long credited = played.watch().towers().values().stream().mapToLong(work -> work.hits().credited()).sum();
-        long byKind = played.watch().towers().values().stream()
-                .flatMap(work -> work.damageByKind().values().stream()).mapToLong(Long::longValue).sum();
-
-        assertThat(credited).isPositive().isEqualTo(byRound).isEqualTo(byKind);
-        assertThat(played.watch().towers().values()).anySatisfy(work -> assertThat(work.ticksInReach()).isPositive());
-        assertThat(played.watch().towers().values()).anySatisfy(work -> assertThat(work.hits().overkill()).isPositive());
-    }
-
-    @Test
-    void aPlayCountsTheEffectsItsTowersPutOnEnemiesAndTheAbilitiesTheEnemiesUse() {
-        BoardSurvey survey = twoLanes();
-
-        PlayRecord idle = LevelPlay.play(survey, ScriptedPlayer.spec("idle", List.of()), SEED,
-                LevelPlay.Pacing.standard());
-        PlayRecord played = LevelPlay.play(survey, NaivePlayer.spec(), SEED, LevelPlay.Pacing.standard());
-
-        List<EffectKind> towersMade = played.watch().effects().starts().keySet().stream()
-                .filter(kind -> !idle.watch().effects().starts().containsKey(kind)).toList();
-        assertThat(towersMade).isNotEmpty()
-                .anySatisfy(kind -> assertThat(played.watch().effects().uptime(kind)).isStrictlyBetween(0.0, 1.0));
-        assertThat(played.watch().casts())
-                .containsKey(PlayRecord.Watch.castKey(LevelKinds.kindKey("ghost", Rank.VETERAN), EffectKind.INVISIBLE));
     }
 }

@@ -23,8 +23,7 @@ class PlayJudgeTest {
         }
         return new PlayRecord(new PlayRecord.Play("level", 1L, "player"),
                 new PlayRecord.Result(lives, total, leaks.length, leaks.length), rounds,
-                new PlayRecord.Log(List.of(), List.of(), List.of(), new PlayRecord.Watch(
-                        new PlayRecord.EffectUse(0, Map.of(), Map.of()), Map.of(), List.of(), Map.of())));
+                new PlayRecord.Log(List.of(), List.of(), List.of()));
     }
 
     @Test
@@ -54,8 +53,7 @@ class PlayJudgeTest {
                 new PlayRecord.Round(2, 100, new PlayRecord.RoundEconomy(unspent, new PlayRecord.Income(500, 0),
                         new PlayRecord.Spending(0, 0, 0), 0), new PlayRecord.RoundPressure(100, 0, 0.5, Map.of())));
         return new PlayRecord(new PlayRecord.Play("level", 1L, "player"), new PlayRecord.Result(3, 0, 2, 2), rounds,
-                new PlayRecord.Log(List.of(), List.of(), List.of(), new PlayRecord.Watch(
-                        new PlayRecord.EffectUse(0, Map.of(), Map.of()), Map.of(), List.of(), Map.of())));
+                new PlayRecord.Log(List.of(), List.of(), List.of()));
     }
 
     @Test

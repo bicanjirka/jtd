@@ -1,15 +1,10 @@
 package td.balance;
 
-import td.damage.DamageUnits;
-import td.effect.EffectKind;
 import td.enemy.Rank;
 import td.path.Point;
 import td.tower.TowerFactory;
-import td.util.TickRate;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -42,127 +37,13 @@ public record PlayRecord(Play play, Result result, List<Round> rounds, Log log) 
         return this.log.towers();
     }
 
-    /** What the enemies went through. */
-    public Watch watch() {
-        return this.log.watch();
-    }
-
     /** The play's detail, kept apart from its summary. */
-    public record Log(List<EnemyEnd> ends, List<TimedAction> actions, List<TowerLog> towers, Watch watch) {
+    public record Log(List<EnemyEnd> ends, List<TimedAction> actions, List<TowerLog> towers) {
 
         public Log {
             ends = List.copyOf(ends);
             actions = List.copyOf(actions);
             towers = List.copyOf(towers);
-        }
-    }
-
-    /**
-     * What the enemies went through over the play: the effects they carried, the abilities they used, and the
-     * board every few ticks.
-     *
-     * @param effects  how long each effect was on an enemy, and how often one took hold
-     * @param casts    how often each kind at each rank used each ability, keyed by {@link #castKey} or
-     *                 {@link #spawnKey}
-     * @param timeline the board sampled every {@link Sample#EVERY} ticks, in order
-     * @param towers   what each tower type did to the enemies, sold towers included
-     */
-    public record Watch(EffectUse effects, Map<String, Integer> casts, List<Sample> timeline,
-                        Map<TowerFactory.Type, TowerWork> towers) {
-
-        public Watch {
-            casts = Map.copyOf(casts);
-            timeline = List.copyOf(timeline);
-            towers = Map.copyOf(towers);
-        }
-
-        /** An ability of {@code kind} that puts {@code effect} on itself or its allies. */
-        public static String castKey(String kindKey, EffectKind effect) {
-            return kindKey + " casts " + effect.name().toLowerCase(Locale.ROOT);
-        }
-
-        /** An ability that brings {@code child} onto the board, whichever enemy has it. */
-        public static String spawnKey(String child) {
-            return "spawns " + child;
-        }
-    }
-
-    /**
-     * @param enemyTicks ticks enemies spent on the board alive, summed over every enemy
-     * @param ticks      of those, the ticks each effect was on the enemy
-     * @param starts     how often each effect took hold of an enemy that did not have it
-     */
-    public record EffectUse(long enemyTicks, Map<EffectKind, Long> ticks, Map<EffectKind, Integer> starts) {
-
-        public EffectUse {
-            ticks = Map.copyOf(ticks);
-            starts = Map.copyOf(starts);
-        }
-
-        /** The share of enemy time {@code kind} was on an enemy. */
-        public double uptime(EffectKind kind) {
-            return this.enemyTicks == 0 ? 0 : this.ticks.getOrDefault(kind, 0L) / (double) this.enemyTicks;
-        }
-    }
-
-    /**
-     * What one tower type's hits came to, in hundredths of a point.
-     *
-     * @param credited what it is credited with, shields included
-     * @param absorbed of that, what shields took
-     * @param overkill past that, what went beyond the health left and did nothing
-     */
-    public record HitTotals(long credited, long absorbed, long overkill) {
-
-        public HitTotals plus(HitTotals other) {
-            return new HitTotals(this.credited + other.credited, this.absorbed + other.absorbed,
-                    this.overkill + other.overkill);
-        }
-
-        /** Everything its hits carried. */
-        private long carried() {
-            return this.credited + this.overkill;
-        }
-
-        /** The share of what its hits carried that shields took. */
-        public double shieldShare() {
-            return this.carried() == 0 ? 0 : this.absorbed / (double) this.carried();
-        }
-
-        /** The share of what its hits carried that went past the health left. */
-        public double overkillShare() {
-            return this.carried() == 0 ? 0 : this.overkill / (double) this.carried();
-        }
-    }
-
-    /**
-     * What one tower type did: lots of time in reach with little damage says weak, little time in reach says badly
-     * placed.
-     *
-     * @param hits          what its hits came to
-     * @param ticksInReach  ticks an enemy stood within a tower's range, summed over every enemy and every tower
-     * @param damageByKind  what it is credited with per enemy kind, in hundredths of a point
-     */
-    public record TowerWork(HitTotals hits, long ticksInReach, Map<String, Long> damageByKind) {
-
-        public TowerWork {
-            damageByKind = Map.copyOf(damageByKind);
-        }
-
-        public TowerWork plus(TowerWork other) {
-            Map<String, Long> kinds = new HashMap<>(this.damageByKind);
-            other.damageByKind.forEach((kind, damage) -> kinds.merge(kind, damage, Long::sum));
-            return new TowerWork(this.hits.plus(other.hits), this.ticksInReach + other.ticksInReach, kinds);
-        }
-
-        /** Enemy-seconds in reach, summed over every enemy and every tower. */
-        public double secondsInReach() {
-            return this.ticksInReach / (double) TickRate.TICKS_PER_SECOND;
-        }
-
-        /** Points it is credited with per enemy-second in reach: how strong it is for the time it had. */
-        public double pointsPerSecondInReach() {
-            return this.ticksInReach == 0 ? 0 : DamageUnits.inPoints(this.hits.credited()) / this.secondsInReach();
         }
     }
 
@@ -247,34 +128,6 @@ public record PlayRecord(Play play, Result result, List<Round> rounds, Log log) 
         public RoundPressure {
             damage = Map.copyOf(damage);
         }
-    }
-
-    /**
-     * The board at one tick.
-     *
-     * @param round   the round running or coming, 1-based
-     * @param walking the enemies walking
-     * @param credits unspent
-     */
-    public record Sample(int tick, int round, Walking walking, int credits) {
-
-        /** Ticks between two samples: a third of a second. */
-        public static final int EVERY = 20;
-
-        public long health() {
-            return this.walking.health();
-        }
-
-        public double furthest() {
-            return this.walking.furthest();
-        }
-    }
-
-    /**
-     * @param health   the health left on every enemy walking, in points
-     * @param furthest how far along its path the furthest of them is, 0 to 1
-     */
-    public record Walking(long health, double furthest) {
     }
 
     /** One enemy as it was when its walk ended. */

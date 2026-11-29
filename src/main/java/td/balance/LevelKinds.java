@@ -25,15 +25,9 @@ public final class LevelKinds {
 
     /** The kind every other is compared with: the plain mob. */
     public static final String PLAIN = "walker";
-    private static final String AT = "@";
     private static final long SEED = 1L;
 
     private LevelKinds() {
-    }
-
-    /** The key a kind at a rank goes by. */
-    public static String kindKey(String kind, Rank rank) {
-        return kind + AT + rank;
     }
 
     /**
