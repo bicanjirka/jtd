@@ -47,6 +47,11 @@ public final class TowerHits {
         this.random = random;
     }
 
+    /** Whose hits these are: the tower's own origin, by which it knows itself among the towers it is handed. */
+    public AttackOrigin origin() {
+        return this.origin;
+    }
+
     /**
      * A hit with the tower's current {@link AttackProfile}; the target rolls the crit.
      *

@@ -11,7 +11,7 @@ public interface TowerVisitor<R> {
 
     R visitPulseTower(Tower tower, PulseTower pulse);
 
-    R visitAuraTower(AuraTower tower);
+    R visitAuraTower(Tower tower, AuraTower aura);
 
     R visitMortarTower(MortarTower tower);
 

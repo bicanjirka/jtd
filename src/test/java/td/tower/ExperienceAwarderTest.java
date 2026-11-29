@@ -64,8 +64,8 @@ class ExperienceAwarderTest {
         return tower;
     }
 
-    private AuraTower auraWith(int x, int y, String... nodes) {
-        AuraTower aura = this.place(TowerFixtures.aura(this.world, x, y));
+    private ComposedTower<AuraTower> auraWith(int x, int y, String... nodes) {
+        ComposedTower<AuraTower> aura = this.place(TowerFixtures.aura(this.world, x, y));
         UpgradePaths.buy(aura, this.world, "Lantern");
         UpgradePaths.buy(aura, this.world, nodes);
         return aura;

@@ -125,8 +125,8 @@ class TowerStatCatalogueTest {
         }
 
         @Override
-        public Checked visitAuraTower(AuraTower tower) {
-            return Checked.of(tower);
+        public Checked visitAuraTower(Tower tower, AuraTower aura) {
+            return Checked.of(tower, aura, AuraTower.BASE);
         }
 
         @Override

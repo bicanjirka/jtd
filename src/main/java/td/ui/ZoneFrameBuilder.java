@@ -45,7 +45,7 @@ final class ZoneFrameBuilder {
                     tower.getRangeReal()));
         }
 
-        public Optional<Field> visitAuraTower(AuraTower tower) {
+        public Optional<Field> visitAuraTower(Tower tower, AuraTower aura) {
             return Optional.empty();
         }
 

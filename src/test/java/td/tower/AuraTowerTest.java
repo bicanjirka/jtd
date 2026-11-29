@@ -26,8 +26,8 @@ class AuraTowerTest {
 
     private final GameWorld context = WorldFixtures.newWorld();
 
-    private AuraTower beaconWith(String... nodes) {
-        AuraTower beacon = TowerFixtures.aura(this.context, 0, 0);
+    private ComposedTower<AuraTower> beaconWith(String... nodes) {
+        ComposedTower<AuraTower> beacon = TowerFixtures.aura(this.context, 0, 0);
         this.context.towers().add(beacon);
         UpgradePaths.buy(beacon, this.context, "Lantern");
         if (nodes.length > 0) {
@@ -36,8 +36,8 @@ class AuraTowerTest {
         return beacon;
     }
 
-    private AuraTower beaconAt(int x, int y) {
-        AuraTower beacon = this.place(TowerFixtures.aura(this.context, x, y));
+    private ComposedTower<AuraTower> beaconAt(int x, int y) {
+        ComposedTower<AuraTower> beacon = this.place(TowerFixtures.aura(this.context, x, y));
         UpgradePaths.buy(beacon, this.context, "Lantern");
         return beacon;
     }
@@ -73,20 +73,20 @@ class AuraTowerTest {
 
     @Test
     void twoLightsOverATowerStack() {
-        AuraTower first = this.beaconWith();
+        ComposedTower<AuraTower> first = this.beaconWith();
         ComposedTower<SniperTower> lit = this.place(TowerFixtures.sniper(this.context, 0, 0));
         float underOne = lit.parts().published().stats().value(TowerStat.DISRUPTION_TAKEN);
 
         this.beaconAt(0, 0);
 
-        assertThat(underOne).isEqualTo(first.light().get(TowerStat.DISRUPTION_TAKEN).multiply());
+        assertThat(underOne).isEqualTo(first.kind().light().get(TowerStat.DISRUPTION_TAKEN).multiply());
         assertThat(lit.parts().published().stats().value(TowerStat.DISRUPTION_TAKEN)).isCloseTo(underOne * underOne, within(1e-6f));
     }
 
     @Test
     void aBeaconNeverLightsAnotherBeaconOrItself() {
-        AuraTower first = this.beaconWith();
-        AuraTower second = this.beaconAt(0, 0);
+        ComposedTower<AuraTower> first = this.beaconWith();
+        ComposedTower<AuraTower> second = this.beaconAt(0, 0);
 
         assertThat(first.buffFor(second)).isEqualTo(StatModifiers.none());
         assertThat(first.buffFor(first)).isEqualTo(StatModifiers.none());
@@ -94,20 +94,20 @@ class AuraTowerTest {
 
     @Test
     void litTowersAreTheOthersWhoseCentreIsInTheLightInTheOrderBuilt() {
-        AuraTower beacon = this.beaconWith();
+        ComposedTower<AuraTower> beacon = this.beaconWith();
         Tower near = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
         this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, (int) this.outside(), 0));
         this.beaconAt(0, 0);
         Tower later = this.place(TowerFixtures.tower(TowerFactory.Type.SPLASH, this.context, 0, 0));
 
-        assertThat(beacon.litTowers()).containsExactly(near, later);
+        assertThat(beacon.kind().litTowers()).containsExactly(near, later);
     }
 
     @Test
     void sellingTheBeaconTakesItsLightAway() {
         this.context.economy().startEconomy(100, 5);
         ComposedTower<SniperTower> lit = this.place(TowerFixtures.sniper(this.context, 0, 0));
-        AuraTower beacon = this.beaconAt(0, 0);
+        ComposedTower<AuraTower> beacon = this.beaconAt(0, 0);
 
         this.context.towers().sell(beacon);
 
@@ -116,7 +116,7 @@ class AuraTowerTest {
 
     @Test
     void theLightRevealsEveryEnemyInsideForItsRevealTimeAndNoneOutside() {
-        AuraTower beacon = this.beaconWith();
+        ComposedTower<AuraTower> beacon = this.beaconWith();
         FakeEnemyMob inside = FakeEnemyMob.ghostAt(0, 0);
         FakeEnemyMob beyond = FakeEnemyMob.ghostAt(this.outside(), 0);
         this.enemies(inside, beyond);
@@ -125,13 +125,13 @@ class AuraTowerTest {
 
         assertThat(inside.appliedEffects()).filteredOn(effect -> effect.kind() == EffectKind.REVEALED)
                 .extracting(Effect::authoredDurationTicks)
-                .containsExactly(Math.round(beacon.published().stats().value(TowerStat.REVEAL_TIME)));
+                .containsExactly(Math.round(beacon.parts().published().stats().value(TowerStat.REVEAL_TIME)));
         assertThat(beyond.appliedEffects()).isEmpty();
-        assertThat(beacon.reveals()).extracting(RevealedEnemy::enemy).containsExactly(inside);
+        assertThat(beacon.kind().reveals()).extracting(RevealedEnemy::enemy).containsExactly(inside);
     }
     @Test
     void theSpotlightHoldsItsEnemyUntilItLeavesTheLightThenPicksAgain() {
-        AuraTower beacon = this.beaconWith("Last Light");
+        ComposedTower<AuraTower> beacon = this.beaconWith("Last Light");
         FakeEnemyMob first = FakeEnemyMob.at(0, 0).withDistanceToExit(100);
         FakeEnemyMob second = FakeEnemyMob.at(0, 0).withDistanceToExit(200);
         this.enemies(first, second);
@@ -139,18 +139,18 @@ class AuraTowerTest {
         second.withDistanceToExit(50);
 
         beacon.doTick(2);
-        EnemyMob heldWhileInside = beacon.heldEnemy().orElseThrow();
+        EnemyMob heldWhileInside = beacon.kind().heldEnemy().orElseThrow();
         first.moveTo(this.outside(), 0);
         beacon.doTick(3);
 
         assertThat(heldWhileInside).isSameAs(first);
-        assertThat(beacon.heldEnemy()).containsSame(second);
+        assertThat(beacon.kind().heldEnemy()).containsSame(second);
         assertThat(second.hasEffect(EffectKind.PRIORITY)).isTrue();
     }
 
     @Test
     void theSearchlightHoldsTheHighestRankThenTheMostHealth() {
-        AuraTower beacon = this.beaconWith("Searchlight");
+        ComposedTower<AuraTower> beacon = this.beaconWith("Searchlight");
         FakeEnemyMob grunt = FakeEnemyMob.at(0, 0).withHealth(900);
         FakeEnemyMob weakElite = FakeEnemyMob.at(0, 0).ranked(Rank.ELITE).withHealth(100);
         FakeEnemyMob strongElite = FakeEnemyMob.at(0, 0).ranked(Rank.ELITE).withHealth(200);
@@ -158,35 +158,35 @@ class AuraTowerTest {
 
         beacon.doTick(1);
 
-        assertThat(beacon.heldEnemy()).containsSame(strongElite);
+        assertThat(beacon.kind().heldEnemy()).containsSame(strongElite);
     }
 
     @Test
     void theRingleaderHoldsAnEnemyThatLeadsItsAlliesBeforeThePack() {
-        AuraTower beacon = this.beaconWith("Ringleader");
+        ComposedTower<AuraTower> beacon = this.beaconWith("Ringleader");
         FakeEnemyMob leader = FakeEnemyMob.at(this.context.getBoard().scale(), 0).leading();
         this.enemies(FakeEnemyMob.at(0, 0), FakeEnemyMob.at(0, 0), leader);
 
         beacon.doTick(1);
 
-        assertThat(beacon.heldEnemy()).containsSame(leader);
+        assertThat(beacon.kind().heldEnemy()).containsSame(leader);
     }
 
     @Test
     void withoutASpotlightTheLightHoldsNoOne() {
-        AuraTower beacon = this.beaconWith();
+        ComposedTower<AuraTower> beacon = this.beaconWith();
         FakeEnemyMob enemy = FakeEnemyMob.at(0, 0);
         this.enemies(enemy);
 
         beacon.doTick(1);
 
-        assertThat(beacon.heldEnemy()).isEmpty();
+        assertThat(beacon.kind().heldEnemy()).isEmpty();
         assertThat(enemy.hasEffect(EffectKind.PRIORITY)).isFalse();
     }
 
     @Test
     void glareExposesEveryEnemyInTheLight() {
-        AuraTower beacon = this.beaconWith("Glare");
+        ComposedTower<AuraTower> beacon = this.beaconWith("Glare");
         FakeEnemyMob inside = FakeEnemyMob.at(0, 0);
         FakeEnemyMob beyond = FakeEnemyMob.at(this.outside(), 0);
         this.enemies(inside, beyond);
@@ -199,7 +199,7 @@ class AuraTowerTest {
 
     @Test
     void daylightLaysItsLightOnTheWorldForEnemiesToRead() {
-        AuraTower beacon = this.beaconWith("Daylight");
+        ComposedTower<AuraTower> beacon = this.beaconWith("Daylight");
 
         beacon.doTick(1);
 
@@ -209,7 +209,7 @@ class AuraTowerTest {
 
     @Test
     void aLightWithoutDaylightLaysNone() {
-        AuraTower beacon = this.beaconWith();
+        ComposedTower<AuraTower> beacon = this.beaconWith();
 
         beacon.doTick(1);
 
@@ -218,7 +218,7 @@ class AuraTowerTest {
 
     @Test
     void prismCarriesOneMarkForEachLitTowerTypeHoweverManyAreLit() {
-        AuraTower beacon = this.beaconWith("Prism");
+        ComposedTower<AuraTower> beacon = this.beaconWith("Prism");
         this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
         this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
         this.place(TowerFixtures.tower(TowerFactory.Type.MORTAR, this.context, 0, 0));
@@ -229,7 +229,7 @@ class AuraTowerTest {
         beacon.doTick(1);
         beacon.doTick(2);
 
-        assertThat(beacon.prismMarks()).containsExactly(PrismMark.SUNDER, PrismMark.CRACK, PrismMark.VULNERABLE);
+        assertThat(beacon.kind().prismMarks()).containsExactly(PrismMark.SUNDER, PrismMark.CRACK, PrismMark.VULNERABLE);
         assertThat(inside.effectStacks(EffectKind.SUNDERED)).isEqualTo(PrismMark.SUNDER.stacks());
         assertThat(inside.hasEffect(EffectKind.CRACKED)).isTrue();
         assertThat(inside.hasEffect(EffectKind.VULNERABLE)).isTrue();
@@ -237,7 +237,7 @@ class AuraTowerTest {
 
     @Test
     void prismAddsItsStackOnTopOfWhatAnEnemyEnteringCarriesOnceAndNotEveryTick() {
-        AuraTower beacon = this.beaconWith("Prism");
+        ComposedTower<AuraTower> beacon = this.beaconWith("Prism");
         this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
         FakeEnemyMob enemy = FakeEnemyMob.at(0, 0);
         enemy.applyEffect(Effect.sundered(2));
@@ -251,8 +251,8 @@ class AuraTowerTest {
 
     @Test
     void eachLightAnEnemyEntersAddsItsOwnStack() {
-        AuraTower first = this.beaconWith("Prism");
-        AuraTower second = this.beaconAt(0, 0);
+        ComposedTower<AuraTower> first = this.beaconWith("Prism");
+        ComposedTower<AuraTower> second = this.beaconAt(0, 0);
         UpgradePaths.buy(second, this.context, "Prism");
         this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
         FakeEnemyMob enemy = FakeEnemyMob.at(0, 0);
@@ -266,15 +266,15 @@ class AuraTowerTest {
 
     @Test
     void withoutPrismTheLightCarriesNoMark() {
-        AuraTower beacon = this.beaconWith();
+        ComposedTower<AuraTower> beacon = this.beaconWith();
         this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
 
-        assertThat(beacon.prismMarks()).isEmpty();
+        assertThat(beacon.kind().prismMarks()).isEmpty();
     }
 
     @Test
     void breakthroughTeachesEveryOtherLitTowerWhenOneOpensATier() {
-        AuraTower beacon = this.beaconWith("Breakthrough");
+        ComposedTower<AuraTower> beacon = this.beaconWith("Breakthrough");
         Tower opener = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
         Tower other = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
         Tower dark = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, (int) this.outside(), 0));
@@ -293,7 +293,7 @@ class AuraTowerTest {
 
     @Test
     void mentorMarksTheLitTowerWithTheLeastXp() {
-        AuraTower beacon = this.beaconWith("Mentor");
+        ComposedTower<AuraTower> beacon = this.beaconWith("Mentor");
         Tower veteran = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
         Tower novice = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
         veteran.earnXp(50);
@@ -304,7 +304,7 @@ class AuraTowerTest {
 
     @Test
     void kinshipCountsTheOtherTowerTypesInTheLight() {
-        AuraTower beacon = this.beaconWith("Kinship");
+        ComposedTower<AuraTower> beacon = this.beaconWith("Kinship");
         Tower sniper = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
         this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
         this.place(TowerFixtures.tower(TowerFactory.Type.SPLASH, this.context, 0, 0));
@@ -327,7 +327,7 @@ class AuraTowerTest {
 
     @Test
     void aBeaconAppliesItsRevealToEnemiesAndLitToTowers() {
-        AuraTower beacon = this.beaconWith("Glare");
+        ComposedTower<AuraTower> beacon = this.beaconWith("Glare");
 
         assertThat(beacon.applies()).extracting(AppliedEffect::term)
                 .containsExactly(EffectKind.REVEALED, TowerTerm.LIT, EffectKind.EXPOSED);
@@ -335,34 +335,34 @@ class AuraTowerTest {
 
     @Test
     void aBeaconWithoutItsLanternLightsTowersButGivesThemNothingAndRevealsNothing() {
-        AuraTower beacon = this.place(TowerFixtures.aura(this.context, 0, 0));
+        ComposedTower<AuraTower> beacon = this.place(TowerFixtures.aura(this.context, 0, 0));
         ComposedTower<SniperTower> near = this.place(TowerFixtures.sniper(this.context, 0, 0));
         FakeEnemyMob inside = FakeEnemyMob.ghostAt(0, 0);
         this.enemies(inside);
 
         beacon.doTick(1);
 
-        assertThat(beacon.litTowers()).containsExactly(near);
+        assertThat(beacon.kind().litTowers()).containsExactly(near);
         assertThat(near.parts().published().stats().value(TowerStat.DISRUPTION_TAKEN)).isEqualTo(1f);
         assertThat(inside.appliedEffects()).isEmpty();
     }
 
     @Test
     void theBeaconLightsItselfOnlyOnceItsOwnTierIIOpens() {
-        AuraTower beacon = this.beaconWith();
+        ComposedTower<AuraTower> beacon = this.beaconWith();
         int tierII = beacon.upgradeTree().tiers().get(2).xp();
-        float before = beacon.published().stats().value(TowerStat.DISRUPTION_TAKEN);
+        float before = beacon.parts().published().stats().value(TowerStat.DISRUPTION_TAKEN);
 
         beacon.earnXp(tierII);
 
         assertThat(before).isEqualTo(1f);
-        assertThat(beacon.litTowers()).containsExactly(beacon);
-        assertThat(beacon.published().stats().value(TowerStat.DISRUPTION_TAKEN)).isLessThan(before);
+        assertThat(beacon.kind().litTowers()).containsExactly(beacon);
+        assertThat(beacon.parts().published().stats().value(TowerStat.DISRUPTION_TAKEN)).isLessThan(before);
     }
 
     @Test
     void aTierTheXpFloorOpensTeachesNoOneSoBuildingTowersFarmsNothing() {
-        AuraTower beacon = this.beaconWith("Breakthrough");
+        ComposedTower<AuraTower> beacon = this.beaconWith("Breakthrough");
         beacon.earnXp(beacon.upgradeTree().tiers().get(3).xp());
         Tower resident = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
         beacon.doTick(1);
@@ -377,7 +377,7 @@ class AuraTowerTest {
 
     @Test
     void aLitTowerUnderTheXpFloorIsLiftedToItOnceAndAnotherOutsideTheLightIsNot() {
-        AuraTower beacon = this.beaconWith();
+        ComposedTower<AuraTower> beacon = this.beaconWith();
         beacon.earnXp(beacon.upgradeTree().tiers().get(3).xp());
         Tower built = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
         Tower dark = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, (int) this.outside(), 0));

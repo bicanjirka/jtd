@@ -76,10 +76,6 @@ public final class TowerSite {
         return cellsPerSecond * this.cellPixels / TickRate.TICKS_PER_SECOND;
     }
 
-    /** Whether {@code other} stands here: a cell holds one tower, so it is the tower of this site. */
-    public boolean holds(TowerPosition other) {
-        return other.getX() == this.centerX && other.getY() == this.centerY;
-    }
 
     /** What a reach of {@code rangeReal} pixels is measured from. */
     public Viewpoint viewpoint(float rangeReal) {

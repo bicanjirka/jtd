@@ -4,7 +4,8 @@ import td.effect.Effect;
 import td.effect.EffectKind;
 import td.effect.StackingDebuff;
 import td.enemy.EnemyMob;
-import td.enemy.EnemyWalk;
+import td.enemy.EnemyRegistry;
+import td.stat.DaylightField;
 import td.stat.StatBreakdown;
 import td.stat.StatModifiers;
 import td.stat.StatPart;
@@ -25,7 +26,6 @@ import td.tower.upgrade.OwnedMechanics;
 import td.tower.upgrade.UpgradeState;
 import td.util.ThreadConfined;
 import td.util.TickRate;
-import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -47,7 +47,7 @@ import java.util.function.Function;
  * stack, each as if it stood alone.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class AuraTower extends AbstractTower {
+public final class AuraTower implements TowerKind, TowerSheetContent, BuffEmitter {
 
     public static final int PRICE = 30;
     public static final float DAMAGE_POINTS = 0f;
@@ -76,7 +76,7 @@ public final class AuraTower extends AbstractTower {
         }
 
         @Override
-        public Optional<PrismMark> visitAuraTower(AuraTower tower) {
+        public Optional<PrismMark> visitAuraTower(Tower tower, AuraTower aura) {
             return Optional.empty();
         }
 
@@ -113,8 +113,8 @@ public final class AuraTower extends AbstractTower {
         }
 
         @Override
-        public Optional<AuraTower> visitAuraTower(AuraTower tower) {
-            return Optional.of(tower);
+        public Optional<AuraTower> visitAuraTower(Tower tower, AuraTower aura) {
+            return Optional.of(aura);
         }
 
         @Override
@@ -133,8 +133,15 @@ public final class AuraTower extends AbstractTower {
         }
     };
 
-    private final TowerStatPublisher published = this.published();
-    private final TowerHits hits = this.hits();
+    static final TowerBaseStats BASE = new TowerBaseStats(DAMAGE_POINTS, RANGE, 0)
+            .with(TowerStat.REVEAL_TIME, REVEAL_TICKS);
+
+    private final TowerSite site;
+    private final TowerRoster towers;
+    private final DaylightField daylight;
+    private final EnemyRegistry enemies;
+    private final TowerStatPublisher published;
+    private final TowerHits hits;
     private final OwnedMechanics<AuraMechanic> mechanics = new OwnedMechanics<>(AuraUpgrades.MECHANICS);
     // Both threads ask for the spec; the fold is cached per mechanic list, which a purchase replaces whole.
     private final KeptAnswer<List<AuraMechanic>, LightSpec> folded = KeptAnswer.byIdentity();
@@ -150,14 +157,34 @@ public final class AuraTower extends AbstractTower {
     private List<Tower> litBefore = List.of();
     private LightSpec specBefore = LightSpec.bare();
 
-    public AuraTower(GameWorld context, int x, int y, int paid) {
-        super(TowerFactory.Type.AURA, AuraUpgrades.TREE, new TowerBaseStats(DAMAGE_POINTS, RANGE, 0)
-                .with(TowerStat.REVEAL_TIME, REVEAL_TICKS), context, x, y, paid);
+    AuraTower(TowerSite site, TowerStatPublisher published, TowerHits hits, TowerRoster towers, DaylightField daylight,
+              EnemyRegistry enemies) {
+        this.site = site;
+        this.published = published;
+        this.hits = hits;
+        this.towers = towers;
+        this.daylight = daylight;
+        this.enemies = enemies;
     }
 
     @Override
-    protected OwnedMechanics<AuraMechanic> ownedMechanics() {
+    public OwnedMechanics<AuraMechanic> ownedMechanics() {
         return this.mechanics;
+    }
+
+    @Override
+    public TowerSheetContent sheet() {
+        return this;
+    }
+
+    @Override
+    public BuffEmitter emitter() {
+        return this;
+    }
+
+    @Override
+    public String displayName() {
+        return TowerFactory.Type.AURA.displayName();
     }
 
     /** What the owned mechanics make the light do, folded once per set of mechanics. */
@@ -179,7 +206,7 @@ public final class AuraTower extends AbstractTower {
     }
 
     @Override
-    protected boolean isPassive() {
+    public boolean isPassive() {
         return true;
     }
 
@@ -191,7 +218,7 @@ public final class AuraTower extends AbstractTower {
     /** What a Lit tower takes from this light: the share of the jam and the blinding it lets through. */
     public StatModifiers<TowerStat> light() {
         LightSpec spec = this.spec();
-        UpgradeState upgrades = this.upgrades();
+        UpgradeState upgrades = this.published.upgrades();
         return this.given.filter(last -> last.spec() == spec && last.upgrades() == upgrades).map(GivenLight::light)
                 .orElseGet(() -> {
                     StatModifiers<TowerStat> light = TowerModifiers.disruptionTaken(spec.jamTaken())
@@ -203,14 +230,14 @@ public final class AuraTower extends AbstractTower {
 
     /** Another tower whose centre is in the light, and itself once Self Light lets it. Never another Beacon. */
     private boolean lights(Tower other) {
-        if (other == this) {
+        if (other.origin() == this.hits.origin()) {
             return this.spec().litsSelf();
         }
         if (other.getType() == TowerFactory.Type.AURA) {
             return false;
         }
-        int dx = this.centerX - other.getX();
-        int dy = this.centerY - other.getY();
+        int dx = this.site.centerX() - other.getX();
+        int dy = this.site.centerY() - other.getY();
         return (dx * dx + dy * dy) < this.published.stats().rangeReal2();
     }
 
@@ -221,7 +248,7 @@ public final class AuraTower extends AbstractTower {
 
     /** The towers in the light, in the order they were built, derived again only when the roster or the light changed. */
     public List<Tower> litTowers() {
-        List<Tower> roster = this.context.towers().all();
+        List<Tower> roster = this.towers.all();
         float reach2 = this.published.stats().rangeReal2();
         boolean litsSelf = this.spec().litsSelf();
         LitTowers last = this.lit;
@@ -231,12 +258,6 @@ public final class AuraTower extends AbstractTower {
         List<Tower> towers = roster.stream().filter(this::lights).toList();
         this.lit = new LitTowers(roster, reach2, litsSelf, towers);
         return towers;
-    }
-
-    /** The Beacon has no reach on the path: it earns through the towers it lights. */
-    @Override
-    public boolean reached(EnemyWalk walk) {
-        return false;
     }
 
     /** Kinship or Mentor, as the Lessons pick makes it; nothing for a tower out of the light. */
@@ -319,7 +340,7 @@ public final class AuraTower extends AbstractTower {
         List<PrismArc> toward = new ArrayList<>();
         for (Tower tower : lit) {
             tower.accept(MARK_OF).ifPresent(mark -> toward.add(new PrismArc(
-                    (float) Math.atan2(tower.getY() - this.centerY, tower.getX() - this.centerX), mark)));
+                    (float) Math.atan2(tower.getY() - this.site.centerY(), tower.getX() - this.site.centerX()), mark)));
         }
         return List.copyOf(toward);
     }
@@ -352,14 +373,14 @@ public final class AuraTower extends AbstractTower {
      * marks and what its tags settle, and Breakthrough's lessons.
      */
     @Override
-    protected void act(int gameTime) {
+    public void act(int gameTime) {
         LightSpec spec = this.spec();
         List<Tower> lit = this.litTowers();
         if (spec.edge() == LightSpec.Edge.DAYLIGHT) {
-            this.context.daylight().add(this.centerX, this.centerY, this.published.stats().rangeReal());
+            this.daylight.add(this.site.centerX(), this.site.centerY(), this.published.stats().rangeReal());
         }
-        List<EnemyMob> inside = InRangeTargetQuery.everyone(this.centerX, this.centerY, this.published.stats().rangeReal())
-                .matching(this.context.enemies());
+        List<EnemyMob> inside = InRangeTargetQuery.everyone(this.site.centerX(), this.site.centerY(), this.published.stats().rangeReal())
+                .matching(this.enemies);
         int revealTicks = Math.round(this.published.stats().value(TowerStat.REVEAL_TIME));
         List<RevealedEnemy> revealed = new ArrayList<>();
         for (RevealedEnemy earlier : this.fight.reveals) {
@@ -418,7 +439,7 @@ public final class AuraTower extends AbstractTower {
             return;
         }
         Optional<EnemyMob> keep = this.fight.held.filter(enemy -> !enemy.isDead() && inside.contains(enemy));
-        Optional<EnemyMob> next = keep.or(() -> spotlight.selector(this.cellPixels()).selectFrom(inside));
+        Optional<EnemyMob> next = keep.or(() -> spotlight.selector(this.site.cellPixels()).selectFrom(inside));
         next.ifPresent(enemy -> this.hits.apply(enemy, sink -> Effect.priority(LINGER_TICKS, sink)));
         this.fight.held = next;
     }
@@ -474,7 +495,7 @@ public final class AuraTower extends AbstractTower {
 
     /** The beam lets go and the light's tags are dropped; what an enemy carries is its own. */
     @Override
-    protected void endFight() {
+    public void endFight() {
         this.fight = AuraFight.ready();
     }
 
@@ -498,8 +519,9 @@ public final class AuraTower extends AbstractTower {
         return FightReadout.none();
     }
 
-    public <R> R accept(TowerVisitor<R> visitor) {
-        return visitor.visitAuraTower(this);
+    @Override
+    public <R> R accept(Tower tower, TowerVisitor<R> visitor) {
+        return visitor.visitAuraTower(tower, this);
     }
 
     private record LitTowers(List<Tower> roster, float reach2, boolean litsSelf, List<Tower> towers) {

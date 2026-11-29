@@ -718,10 +718,10 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         return null;
     }
 
-    public Void visitAuraTower(AuraTower tower) {
+    public Void visitAuraTower(Tower tower, AuraTower aura) {
         float lanternX = tower.getX();
         float lanternY = tower.getY() - this.scale * LANTERN_LIFT_CELLS;
-        for (RevealedEnemy reveal : tower.reveals()) {
+        for (RevealedEnemy reveal : aura.reveals()) {
             float progress = (this.gameTime - reveal.atTick() + (float) this.interpolationAlpha) / REVEAL_RAY_TICKS;
             if (progress >= 0f && progress < 1f) {
                 EnemyMob enemy = reveal.enemy();
@@ -729,12 +729,12 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
                         (float) enemy.getY(), this.scale * REVEAL_RAY_WIDTH_CELLS, 1f - progress));
             }
         }
-        tower.heldEnemy().ifPresent(enemy -> this.add(BeamDraw.solid(Palette.TOWER_AURA_SPOTLIGHT, lanternX,
+        aura.heldEnemy().ifPresent(enemy -> this.add(BeamDraw.solid(Palette.TOWER_AURA_SPOTLIGHT, lanternX,
                 lanternY, (float) enemy.getX(), (float) enemy.getY(), this.scale * SPOTLIGHT_WIDTH_CELLS)));
-        this.lightEdge(tower);
-        this.litEnemies(tower);
+        this.lightEdge(tower, aura);
+        this.litEnemies(tower, aura);
         if (this.selection.isOn(tower)) {
-            for (Tower lit : tower.litTowers()) {
+            for (Tower lit : aura.litTowers()) {
                 this.add(new TowerStatusDraw(Palette.TOWER_AURA_LIT_MARK, lit.getBoardX() + this.scale * 0.15f,
                         lit.getBoardY() + this.scale * 0.85f, this.scale * STATUS_MARKER_SCALE_FRACTION));
             }
@@ -743,8 +743,8 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     }
 
     /** The edge of the light, for a moment each time it stirs: the Beacon is built, or what it lights changes. */
-    private void lightEdge(AuraTower tower) {
-        OptionalInt stirred = tower.stirredAt();
+    private void lightEdge(Tower tower, AuraTower aura) {
+        OptionalInt stirred = aura.stirredAt();
         if (stirred.isEmpty()) {
             return;
         }
@@ -752,18 +752,18 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         if (progress < 0f || progress >= 1f) {
             return;
         }
-        List<LightArc> arcs = tower.prismArcs().stream()
+        List<LightArc> arcs = aura.prismArcs().stream()
                 .map(arc -> new LightArc(arc.angleRadians(), markPalette(arc.mark()))).toList();
         this.add(new LightEdgeDraw(tower.getX(), tower.getY(), tower.getRangeReal(), progress, arcs));
     }
 
     /** Every enemy standing in the light, lit from the top left; with Prism the light splits into its marks. */
-    private void litEnemies(AuraTower tower) {
-        List<EnemyMob> inside = tower.enemiesInLight();
+    private void litEnemies(Tower tower, AuraTower aura) {
+        List<EnemyMob> inside = aura.enemiesInLight();
         if (inside.isEmpty()) {
             return;
         }
-        List<Palette> fringe = tower.prismArcs().stream().map(PrismArc::mark).distinct()
+        List<Palette> fringe = aura.prismArcs().stream().map(PrismArc::mark).distinct()
                 .sorted(Comparator.naturalOrder()).map(TowerEffectFrameBuilder::markPalette).toList();
         float edge = LIT_ENEMY_EDGE_CELLS * this.scale;
         int index = 0;

@@ -121,7 +121,7 @@ public final class MortarTower extends AbstractTower {
         }
 
         @Override
-        public Optional<MortarTower> visitAuraTower(AuraTower tower) {
+        public Optional<MortarTower> visitAuraTower(Tower tower, AuraTower aura) {
             return Optional.empty();
         }
 

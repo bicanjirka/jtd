@@ -56,8 +56,8 @@ public final class TowerFixtures {
         return TowerFactory.cinder(world, x, y, world.towers().priceOf(TowerFactory.Type.CINDER));
     }
 
-    public static AuraTower aura(GameWorld world, int x, int y) {
-        return new AuraTower(world, x, y, world.towers().priceOf(TowerFactory.Type.AURA));
+    public static ComposedTower<AuraTower> aura(GameWorld world, int x, int y) {
+        return TowerFactory.aura(world, x, y, world.towers().priceOf(TowerFactory.Type.AURA));
     }
 
     /**
