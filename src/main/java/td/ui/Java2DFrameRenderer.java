@@ -77,7 +77,6 @@ import td.ui.render.UpgradeArrowDraw;
 import td.ui.render.WardOutlineDraw;
 import td.ui.render.ZoneArcDraw;
 import td.ui.render.ZoneDetailDraw;
-import td.ui.render.ZoneDraw;
 import td.ui.render.ZoneGroundPieceDraw;
 import td.ui.render.ZonePatchDraw;
 import td.util.ThreadConfined;
@@ -88,7 +87,6 @@ import java.awt.Color;
 import java.awt.Composite;
 import java.awt.Font;
 import java.awt.Graphics2D;
-import java.awt.RadialGradientPaint;
 import java.awt.RenderingHints;
 import java.awt.Shape;
 import java.awt.Stroke;
@@ -159,10 +157,6 @@ public final class Java2DFrameRenderer {
     private static final float AFFIX_PIP_SYMBOL_SHARE = 0.8f;
     private static final int EFFECT_PULSE_ALPHA = 130;
     private static final float EFFECT_PULSE_STROKE_WIDTH = 0.9f;
-    private static final float STANDING_ONE_STEP_HEIGHT = 3f;
-    /** The lit rim's width, as a share of the height it belongs to. */
-    private static final float STANDING_RIM = 0.3f;
-    private static final float STANDING_RIM_MIN = 1f;
     private static final float PROJECTILE_SIZE = 5f;
     private static final float[] DEAD_ZONE_DASH = {5f, 4f};
     /** The minimum-range ring's line, a share of a cell: thinner than the range ring, so it reads as a hint. */
@@ -174,12 +168,6 @@ public final class Java2DFrameRenderer {
     /** A shell's shadow on the ground, as wide as this many of the shell's radius and this much as tall. */
     private static final float SHELL_SHADOW_WIDTH = 1.4f;
     private static final float SHELL_SHADOW_FLATTENING = 0.55f;
-    private static final int ZONE_FILL_ALPHA = 80;
-    /** An Obelisk's field is fainter than a zone: it lies under every fight it holds. */
-    private static final int FIELD_FILL_ALPHA = 41;
-    private static final Color GRAVITY_WELL = new Color(0x1c2c5c);
-    private static final int GRAVITY_WELL_ALPHA = 215;
-    private static final float GRAVITY_WELL_SHARE = 0.8f;
     private static final float WARD_STROKE_CELLS = 0.03f;
     private static final float[] WARD_DASH_CELLS = {0.16f, 0.05f, 0.03f, 0.05f};
     private static final int TOLL_SEGMENT_DEGREES = 60;
@@ -188,31 +176,14 @@ public final class Java2DFrameRenderer {
     private static final float TOLL_FULL_STROKE = 1.9f;
     private static final float TOLL_UNLIT_SHARE = 0.22f;
     private static final Color SILENCE_INK = new Color(0x0d0e10);
-    private static final int ZONE_EDGE_ALPHA = 95;
-    /** Round caps, so the arcs of a patch's outline join without a notch where two rims cross. */
-    private static final Stroke ZONE_EDGE_STROKE = new BasicStroke(0.8f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
     /** A line on the ground (a range, a ring) is thin and soft: a hairline over a faint halo of its own colour. */
     private static final Stroke HAIRLINE = new BasicStroke(0.8f);
     private static final Stroke HALO = new BasicStroke(3.5f);
     private static final float HALO_SHARE = 0.18f;
-    private static final double ZONE_EDGE_REACH = 1.5;
-    /**
-     * A patch is fainter in its middle than at its edge: the fill is this share of the patch's alpha, and the rest
-     * builds up in soft bands along the outline, widest first, so the patch reads as soft while its thin edge line
-     * still says where it ends.
-     */
-    private static final float ZONE_CENTRE_SHARE = 0.55f;
-    private static final float[] ZONE_SOFT_WIDTHS = {10f};
     private static final int PATH_MARKER_FACINGS = 64;
-    private static final float SPARK_SIZE_STEPS = 2f;
-    private static final int SPARK_ALPHA_STEP = 16;
     /** A dash's half length and half thickness, in its marker size. */
     private static final float DASH_LENGTH = 1.9f;
     private static final float DASH_THICKNESS = 0.7f;
-    private static final Tones ZONE_MINE_CASING = Tones.of(new Color(72, 74, 88));
-    private static final Color ZONE_MINE_LIT = new Color(255, 70, 70);
-    private static final Color ZONE_MINE_UNLIT = new Color(110, 30, 30);
-    private static final int ZONE_FALLOUT_BLADES = 3;
     /** An Ice Wake's frost ring: faint, thin and broken into short dashes, in cells. */
     private static final int ICE_WAKE_ALPHA = 120;
     private static final float ICE_WAKE_STROKE_CELLS = 0.035f;
@@ -234,7 +205,7 @@ public final class Java2DFrameRenderer {
     private static final int STREAM_TONGUE_SEEDS = 7;
 
     private final GroundPainter groundPainter = new GroundPainter();
-    private final KeptPatches keptPatches = new KeptPatches();
+    private final ZonePainter zones = new ZonePainter(new KeptPatches());
     private SceneLight light = SceneLight.none();
     private BoardLight lightFor = BoardLight.house();
 
@@ -380,15 +351,15 @@ public final class Java2DFrameRenderer {
             case TOWER_SNIPER_LASER -> new Color(255, 60, 60);
             case TOWER_SNIPER_SILVER -> new Color(170, 210, 255);
             case TOWER_SNIPER_TRACER -> Color.WHITE;
-            case TOWER_SPLASH_FLASH -> withAlpha(new Color(255, 245, 210), 170);
+            case TOWER_SPLASH_FLASH -> ColorAlpha.withAlpha(new Color(255, 245, 210), 170);
             case TOWER_SPLASH_DETONATION -> new Color(255, 200, 90);
             case TOWER_SPLASH_DETONATION_DARK -> new Color(120, 30, 20);
             case TOWER_SPLASH_ARC -> new Color(170, 210, 255);
             case TOWER_SPLASH_STONE -> new Color(236, 214, 168);
-            case TOWER_STORMCALLER_FLASH -> withAlpha(new Color(210, 230, 255), 170);
+            case TOWER_STORMCALLER_FLASH -> ColorAlpha.withAlpha(new Color(210, 230, 255), 170);
             case TOWER_STORMCALLER_DETONATION -> new Color(130, 190, 255);
             case TOWER_STORMCALLER_DETONATION_DARK -> new Color(20, 40, 120);
-            case TOWER_HEXER_FLASH -> withAlpha(new Color(240, 215, 255), 170);
+            case TOWER_HEXER_FLASH -> ColorAlpha.withAlpha(new Color(240, 215, 255), 170);
             case TOWER_HEXER_DETONATION -> new Color(200, 130, 255);
             case TOWER_HEXER_DETONATION_DARK -> new Color(70, 20, 110);
             case TOWER_SPLASH_CAST -> new Color(200, 120, 255);
@@ -518,15 +489,6 @@ public final class Java2DFrameRenderer {
         };
     }
 
-    private static Color withAlpha(Color base, int alpha) {
-        return new Color(base.getRed(), base.getGreen(), base.getBlue(), Math.clamp(alpha, 0, 255));
-    }
-
-    /** Multiplies {@code base}'s alpha by {@code factor}, clamped, so fades compose. */
-    private static Color scaleAlpha(Color base, float factor) {
-        return withAlpha(base, Math.round(base.getAlpha() * factor));
-    }
-
     public void paint(Graphics2D g2, RenderFrame frame) {
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setRenderingHint(RenderingHints.KEY_ALPHA_INTERPOLATION, RenderingHints.VALUE_ALPHA_INTERPOLATION_QUALITY);
@@ -546,25 +508,20 @@ public final class Java2DFrameRenderer {
             this.paintCell(g2, cell, frame);
         }
         for (ZonePatchDraw patch : frame.zones()) {
-            if (GroundArt.draws(patch.palette())) {
-                GroundArt.paint(g2, patch, frame.scale());
-            } else {
-                this.keptPatches.paint(g2, patch, ZONE_EDGE_REACH, Java2DFrameRenderer::paintZoneGround);
-                this.paintZoneDetails(g2, patch);
-            }
+            this.zones.paintPatch(g2, patch, frame.scale(), this.light);
         }
         for (BoardDraw draw : frame.scene()) {
             this.paintDraw(g2, draw, frame.scale());
         }
         frame.boardFlash().ifPresent(flash -> BlastArt.whiteOut(g2, flash, frame.enemies(), frame.maxX(), frame.maxY()));
-        this.keptPatches.endFrame();
+        this.zones.endFrame();
     }
 
     private void paintDraw(Graphics2D g2, BoardDraw draw, int scale) {
         switch (draw) {
             case TowerGroundDraw ground -> this.paintTowerGround(g2, ground.sprite(), scale);
             case BlastGroundDraw ground -> BlastArt.ground(g2, ground.blast());
-            case ZoneDetailDraw detail -> this.paintZoneDetail(g2, detail.palette(), detail.zone());
+            case ZoneDetailDraw detail -> this.zones.paintDetail(g2, detail.palette(), detail.zone(), this.light);
             case ZoneGroundPieceDraw piece -> GroundArt.piece(g2, piece, scale);
             case EnemyDraw enemy -> this.paintEnemy(g2, enemy);
             case EnemyOverlayDraw overlay -> this.paintEnemyOverlay(g2, overlay);
@@ -585,146 +542,6 @@ public final class Java2DFrameRenderer {
         this.lightFor = board;
         return SceneLight.of(board);
     }
-
-    /**
-     * A translucent patch with a pattern of its own on each disc: flames that flicker, glossy tar with bubbles, frost
-     * with crossed crystal lines. The discs go on one path and fill once, and the outline's arcs on another and stroke
-     * once, so neither grows darker where its parts overlap.
-     */
-    private static void paintZoneGround(Graphics2D g2, ZonePatchDraw patch) {
-        Color base = colorFor(patch.palette());
-        Path2D ground = new Path2D.Float(Path2D.WIND_NON_ZERO);
-        for (ZoneDraw zone : patch.discs()) {
-            float r = zone.radius();
-            ground.append(new Ellipse2D.Float(zone.centerX() - r, zone.centerY() - r, r * 2, r * 2), false);
-        }
-        int alpha = zoneFillAlpha(patch.palette());
-        g2.setColor(withAlpha(base, Math.round(alpha * ZONE_CENTRE_SHARE)));
-        g2.fill(ground);
-        Stroke defaultStroke = g2.getStroke();
-        Path2D edge = new Path2D.Float(Path2D.WIND_NON_ZERO);
-        for (ZoneArcDraw arc : patch.edge()) {
-            float r = arc.radius();
-            edge.append(new Arc2D.Float(arc.centerX() - r, arc.centerY() - r, r * 2, r * 2,
-                    (float) -Math.toDegrees(arc.startRadians()), (float) -Math.toDegrees(arc.sweepRadians()), Arc2D.OPEN), false);
-        }
-        Shape clip = g2.getClip();
-        g2.clip(ground);
-        g2.setColor(withAlpha(base, Math.round(alpha * (1 - ZONE_CENTRE_SHARE) / ZONE_SOFT_WIDTHS.length)));
-        for (float width : ZONE_SOFT_WIDTHS) {
-            g2.setStroke(new BasicStroke(width, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-            g2.draw(edge);
-        }
-        g2.setClip(clip);
-        g2.setStroke(ZONE_EDGE_STROKE);
-        g2.setColor(withAlpha(base, ZONE_EDGE_ALPHA));
-        g2.draw(edge);
-        g2.setStroke(defaultStroke);
-    }
-
-    /** What lies on each disc of a patch, over its ground; what stands on one is painted in the scene. */
-    private void paintZoneDetails(Graphics2D g2, ZonePatchDraw patch) {
-        if (ZoneFrameBuilder.stands(patch.palette())) {
-            return;
-        }
-        for (ZoneDraw zone : patch.discs()) {
-            this.paintZoneDetail(g2, patch.palette(), zone);
-        }
-    }
-
-    /** A Burden field reads heavier; every other field is fainter than a zone. */
-    private static int zoneFillAlpha(Palette look) {
-        return switch (look) {
-            case ZONE_FIELD, ZONE_FIELD_GRAVITY, ZONE_FIELD_UMBRA -> FIELD_FILL_ALPHA;
-            case ZONE_FIELD_BURDEN -> 2 * FIELD_FILL_ALPHA;
-            default -> ZONE_FILL_ALPHA;
-        };
-    }
-
-    private void paintZoneDetail(Graphics2D g2, Palette look, ZoneDraw zone) {
-        float fade = zone.fade();
-        switch (look) {
-            case ZONE_FIELD_GRAVITY -> paintGravityWell(g2, zone);
-            case ZONE_FALLOUT -> this.paintZoneFallout(g2, zone, fade);
-            case ZONE_WARD -> this.paintZoneMine(g2, zone, fade);
-            case ZONE_FLARE -> this.paintZoneSpark(g2, zone, fade);
-            default -> {
-            }
-        }
-    }
-
-    /** A Gravity field darkens toward its stone. */
-    private static void paintGravityWell(Graphics2D g2, ZoneDraw zone) {
-        float r = zone.radius() * GRAVITY_WELL_SHARE;
-        g2.setPaint(new RadialGradientPaint(zone.centerX(), zone.centerY(), r, new float[]{0f, 1f},
-                new Color[]{withAlpha(GRAVITY_WELL, GRAVITY_WELL_ALPHA), withAlpha(GRAVITY_WELL, 0)}));
-        g2.fill(new Ellipse2D.Float(zone.centerX() - r, zone.centerY() - r, r * 2, r * 2));
-    }
-
-    /** Three fan blades turning slowly: the radiation sign. */
-    private void paintZoneFallout(Graphics2D g2, ZoneDraw zone, float fade) {
-        float r = zone.radius() * 0.7f;
-        g2.setColor(withAlpha(new Color(30, 40, 10), Math.round(150 * fade)));
-        for (int i = 0; i < ZONE_FALLOUT_BLADES; i++) {
-            double start = Math.toDegrees(zone.phase() * 0.8 + i * 2 * Math.PI / ZONE_FALLOUT_BLADES);
-            g2.fill(new Arc2D.Float(zone.centerX() - r, zone.centerY() - r, r * 2, r * 2, (float) start, 60f, Arc2D.PIE));
-        }
-    }
-
-    /** One small four-point spark in a faint glow, calm beside the payload grounds: it only flickers a little. */
-    private void paintZoneSpark(Graphics2D g2, ZoneDraw zone, float fade) {
-        float glow = zone.radius() * 0.6f;
-        float flicker = 0.85f + 0.15f * (float) Math.sin(zone.phase() * 5);
-        Color warm = colorFor(Palette.ZONE_FLARE);
-        Glows.paint(g2, zone.centerX(), zone.centerY(), glow, warm, 110 * fade * flicker / 255f);
-        // The star flickers and fades in steps, so its few pictures are kept.
-        float spark = Math.round(zone.radius() * 0.18f * flicker * SPARK_SIZE_STEPS) / SPARK_SIZE_STEPS;
-        int alpha = Math.round(255 * fade / SPARK_ALPHA_STEP) * SPARK_ALPHA_STEP;
-        if (spark <= 0f || alpha <= 0) {
-            return;
-        }
-        Stamps.paint(g2, new SparkLook(spark, alpha), zone.centerX(), zone.centerY(), spark, g -> {
-            float waist = spark * 0.28f;
-            Path2D.Float star = new Path2D.Float();
-            for (int i = 0; i < 8; i++) {
-                double angle = i * Math.PI / 4;
-                float reach = i % 2 == 0 ? spark : waist;
-                float px = (float) Math.cos(angle) * reach;
-                float py = (float) Math.sin(angle) * reach;
-                if (i == 0) {
-                    star.moveTo(px, py);
-                } else {
-                    star.lineTo(px, py);
-                }
-            }
-            star.closePath();
-            g.setColor(withAlpha(new Color(255, 251, 224), Math.min(255, alpha)));
-            g.fill(star);
-        });
-    }
-
-    private record SparkLook(float size, int alpha) {
-    }
-
-    /** A dark casing standing on the ground, with a red light that blinks. */
-    private void paintZoneMine(Graphics2D g2, ZoneDraw zone, float fade) {
-        float r = zone.radius() * 0.45f;
-        Composite composite = g2.getComposite();
-        AffineTransform save = g2.getTransform();
-        g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.clamp(fade, 0f, 1f)));
-        g2.translate(zone.centerX(), zone.centerY());
-        Shape casing = new Ellipse2D.Float(-r, -r, r * 2, r * 2);
-        paintStanding(g2, casing, this.light.on(ZONE_MINE_CASING), 0, r * 0.45f);
-        g2.setColor(ZONE_MINE_CASING.body());
-        g2.fill(casing);
-        boolean lit = Math.sin(zone.phase() * 8) > 0;
-        float light = r * 0.4f;
-        g2.setColor(lit ? ZONE_MINE_LIT : ZONE_MINE_UNLIT);
-        g2.fill(new Ellipse2D.Float(-light, -light, light * 2, light * 2));
-        g2.setTransform(save);
-        g2.setComposite(composite);
-    }
-
 
     /** One-pixel lines on each cell's right and bottom edge only, so neighbours share one line. */
     private void paintCellGrid(Graphics2D g2, CellGridDraw grid, RenderFrame frame) {
@@ -759,14 +576,14 @@ public final class Java2DFrameRenderer {
 
         this.paintRangeCircle(g2, cell, frame);
 
-        g2.setColor(withAlpha(highlightColor, 55));
+        g2.setColor(ColorAlpha.withAlpha(highlightColor, 55));
         g2.drawLine(x, 0, x, frame.maxY());
         g2.drawLine(x + scale, 0, x + scale, frame.maxY());
         g2.drawLine(0, y, frame.maxX(), y);
         g2.drawLine(0, y + scale, frame.maxX(), y + scale);
         g2.fillRect(x, y, scale, scale);
 
-        g2.setColor(withAlpha(highlightColor, 90));
+        g2.setColor(ColorAlpha.withAlpha(highlightColor, 90));
         g2.drawRoundRect(x - scale, y - scale, scale * 3, scale * 3, 40, 40);
 
         g2.setColor(highlightColor);
@@ -785,7 +602,7 @@ public final class Java2DFrameRenderer {
         int scale = frame.scale();
         int x = cell.x();
         int y = cell.y();
-        g2.setColor(withAlpha(CELL_OK, 80));
+        g2.setColor(ColorAlpha.withAlpha(CELL_OK, 80));
         g2.fillRect(x, y, scale, scale);
         g2.setColor(CELL_OK);
         g2.drawRect(x - 1, y - 1, scale + 1, scale + 1);
@@ -796,7 +613,7 @@ public final class Java2DFrameRenderer {
         int facing = Math.floorMod((int) Math.round(marker.facingRadians() / (2 * Math.PI) * PATH_MARKER_FACINGS),
                 PATH_MARKER_FACINGS);
         PathColor color = marker.color();
-        Color fill = withAlpha(new Color(color.r(), color.g(), color.b()), pathMarkerAlpha(marker.brightness()));
+        Color fill = ColorAlpha.withAlpha(new Color(color.r(), color.g(), color.b()), pathMarkerAlpha(marker.brightness()));
         Stamps.paint(g2, new PathMarkerLook(marker.shape(), fill, marker.size(), facing), marker.x(), marker.y(),
                 marker.size() * 1.5, g -> {
                     g.rotate(facing * 2 * Math.PI / PATH_MARKER_FACINGS);
@@ -845,29 +662,6 @@ public final class Java2DFrameRenderer {
         EnemySprites.paint(g2, body, this.light);
     }
 
-    /**
-     * What makes a flat shape stand on the board, painted under its top: its side, falling straight down the screen
-     * whichever way the shape faces, and a lit rim along its top-left edge. The caller is at the shape's centre.
-     */
-    private static void paintStanding(Graphics2D g2, Shape top, Tones tones, double facingRadians, float height) {
-        AffineTransform centre = g2.getTransform();
-        g2.setColor(tones.shade());
-        // A low side is one copy of the top; a taller one needs a copy between, or a thin shape would leave a gap.
-        int steps = height > STANDING_ONE_STEP_HEIGHT ? 2 : 1;
-        for (int step = steps; step >= 1; step--) {
-            g2.translate(0, height * step / steps);
-            g2.rotate(facingRadians);
-            g2.fill(top);
-            g2.setTransform(centre);
-        }
-        float rim = Math.max(STANDING_RIM_MIN, height * STANDING_RIM);
-        g2.setColor(tones.highlight());
-        g2.translate(-rim, -rim);
-        g2.rotate(facingRadians);
-        g2.fill(top);
-        g2.setTransform(centre);
-    }
-
     /** Drawn upright above the body, never rotated with it. */
     private void paintRankBadge(Graphics2D g2, RankBadgeDraw badge) {
         AffineTransform save = g2.getTransform();
@@ -881,8 +675,8 @@ public final class Java2DFrameRenderer {
 
     /** Each pip a dark disc with its affix's pictogram in one colour, so the shape alone tells them apart. */
     private void paintAffixPips(Graphics2D g2, AffixPipsDraw pips) {
-        Color ink = scaleAlpha(colorFor(Palette.AFFIXED), pips.alpha());
-        Color disc = scaleAlpha(AFFIX_PIP_DISC, pips.alpha());
+        Color ink = ColorAlpha.scaleAlpha(colorFor(Palette.AFFIXED), pips.alpha());
+        Color disc = ColorAlpha.scaleAlpha(AFFIX_PIP_DISC, pips.alpha());
         float radius = pips.size();
         for (int i = 0; i < pips.affixes().size(); i++) {
             float cx = pips.x() + i * pips.step();
@@ -1089,7 +883,7 @@ public final class Java2DFrameRenderer {
         AffineTransform save = g2.getTransform();
         g2.translate(fade.x(), fade.y());
         g2.rotate(fade.facingRadians());
-        g2.setColor(withAlpha(row.color(), Math.round((1f - fade.fadeProgress()) * 255f)));
+        g2.setColor(ColorAlpha.withAlpha(row.color(), Math.round((1f - fade.fadeProgress()) * 255f)));
         for (Shape outline : row.fade().at(fade.scale(), fade.scale() + fade.growth())) {
             g2.draw(outline);
         }
@@ -1100,7 +894,7 @@ public final class Java2DFrameRenderer {
     private void paintCritSpark(Graphics2D g2, CritSparkDraw spark) {
         AffineTransform save = g2.getTransform();
         g2.translate(spark.x(), spark.y());
-        g2.setColor(withAlpha(colorFor(spark.palette()), Math.round((1f - spark.fadeProgress()) * 255f)));
+        g2.setColor(ColorAlpha.withAlpha(colorFor(spark.palette()), Math.round((1f - spark.fadeProgress()) * 255f)));
         float sparkScale = spark.scale() * (1f + spark.fadeProgress());
         g2.rotate(spark.rotation());
         g2.fill(starShape(4, sparkScale, sparkScale * 0.25f));
@@ -1137,7 +931,7 @@ public final class Java2DFrameRenderer {
         int segments = 360 / TOLL_SEGMENT_STEP;
         for (int i = 0; i < segments; i++) {
             float alpha = i < toll.filled() ? toll.alpha() : toll.alpha() * TOLL_UNLIT_SHARE;
-            g2.setColor(scaleAlpha(lit, alpha));
+            g2.setColor(ColorAlpha.scaleAlpha(lit, alpha));
             int start = 90 - i * TOLL_SEGMENT_STEP - (TOLL_SEGMENT_STEP - TOLL_SEGMENT_DEGREES) / 2;
             g2.draw(new Arc2D.Float(toll.x() - r, toll.y() - r, r * 2, r * 2, start, -TOLL_SEGMENT_DEGREES, Arc2D.OPEN));
         }
@@ -1158,12 +952,12 @@ public final class Java2DFrameRenderer {
         tail.closePath();
         bubble.add(new Area(tail));
         Stroke defaultStroke = g2.getStroke();
-        g2.setColor(scaleAlpha(SILENCE_INK, silence.alpha()));
+        g2.setColor(ColorAlpha.scaleAlpha(SILENCE_INK, silence.alpha()));
         g2.setStroke(new BasicStroke(s * 0.18f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.draw(bubble);
-        g2.setColor(scaleAlpha(colorFor(Palette.STATUS_MARKER_SILENCED), silence.alpha()));
+        g2.setColor(ColorAlpha.scaleAlpha(colorFor(Palette.STATUS_MARKER_SILENCED), silence.alpha()));
         g2.fill(bubble);
-        g2.setColor(scaleAlpha(SILENCE_INK, silence.alpha()));
+        g2.setColor(ColorAlpha.scaleAlpha(SILENCE_INK, silence.alpha()));
         g2.setStroke(new BasicStroke(s * 0.16f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.draw(new Line2D.Float(x - s * 0.34f, y + s * 0.16f, x + s * 0.34f, y - s * 0.34f));
         g2.setStroke(defaultStroke);
@@ -1173,13 +967,13 @@ public final class Java2DFrameRenderer {
     private void paintEnemyBars(Graphics2D g2, EnemyBarsDraw bars) {
         float left = bars.x() - bars.width() / 2f;
         int rows = bars.bars().size();
-        g2.setColor(scaleAlpha(ENEMY_BAR_TRACK, bars.alpha()));
+        g2.setColor(ColorAlpha.scaleAlpha(ENEMY_BAR_TRACK, bars.alpha()));
         g2.fill(new Rectangle2D.Float(left - ENEMY_BAR_TRACK_MARGIN, bars.y() - ENEMY_BAR_TRACK_MARGIN,
                 bars.width() + ENEMY_BAR_TRACK_MARGIN * 2,
                 rows * ENEMY_BAR_HEIGHT + (rows - 1) * ENEMY_BAR_GAP + ENEMY_BAR_TRACK_MARGIN * 2));
         for (int i = 0; i < rows; i++) {
             EnemyBarsDraw.Bar bar = bars.bars().get(i);
-            g2.setColor(scaleAlpha(EnemyLooks.barColor(bar.look()), bars.alpha()));
+            g2.setColor(ColorAlpha.scaleAlpha(EnemyLooks.barColor(bar.look()), bars.alpha()));
             g2.fill(new Rectangle2D.Float(left, bars.y() + i * (ENEMY_BAR_HEIGHT + ENEMY_BAR_GAP),
                     bars.width() * bar.fill(), ENEMY_BAR_HEIGHT));
         }
@@ -1188,7 +982,7 @@ public final class Java2DFrameRenderer {
     private void paintEnemyDots(Graphics2D g2, EnemyDotsDraw dots) {
         float left = dots.x() - ENEMY_DOT_SPACING * (dots.dots().size() - 1) / 2f;
         for (int i = 0; i < dots.dots().size(); i++) {
-            g2.setColor(scaleAlpha(EnemyLooks.dotColor(dots.dots().get(i)), dots.alpha()));
+            g2.setColor(ColorAlpha.scaleAlpha(EnemyLooks.dotColor(dots.dots().get(i)), dots.alpha()));
             g2.fill(new Ellipse2D.Float(left + ENEMY_DOT_SPACING * i - ENEMY_DOT_RADIUS, dots.y() - ENEMY_DOT_RADIUS,
                     ENEMY_DOT_RADIUS * 2, ENEMY_DOT_RADIUS * 2));
         }
@@ -1197,7 +991,7 @@ public final class Java2DFrameRenderer {
     /** A grey "miss" beside the enemy that dodged, rising a little as it fades. */
     private void paintMissMark(Graphics2D g2, MissMarkDraw miss) {
         g2.setFont(MISS_MARK_FONT);
-        g2.setColor(withAlpha(colorFor(Palette.MISS_MARK), Math.round((1f - miss.fadeProgress()) * 255f)));
+        g2.setColor(ColorAlpha.withAlpha(colorFor(Palette.MISS_MARK), Math.round((1f - miss.fadeProgress()) * 255f)));
         float baseline = miss.y() + g2.getFontMetrics().getAscent() / 2f - MISS_MARK_RISE * miss.fadeProgress();
         g2.drawString(MISS_TEXT, miss.x() + MISS_MARK_GAP, baseline);
     }
@@ -1217,7 +1011,7 @@ public final class Java2DFrameRenderer {
             return;
         }
         softLine(g2, new Ellipse2D.Float(ring.centerX() - ring.radius(), ring.centerY() - ring.radius(),
-                ring.radius() * 2, ring.radius() * 2), withAlpha(colorFor(ring.palette()), Math.round(ring.alpha() * 255)));
+                ring.radius() * 2, ring.radius() * 2), ColorAlpha.withAlpha(colorFor(ring.palette()), Math.round(ring.alpha() * 255)));
     }
 
     /** A ring growing from nothing as it fades, for a cast or a spawn; quiet, since many can fire at once. */
@@ -1227,7 +1021,7 @@ public final class Java2DFrameRenderer {
             return;
         }
         Stroke defaultStroke = g2.getStroke();
-        g2.setColor(withAlpha(colorFor(pulse.palette()), Math.round((1f - pulse.progress()) * EFFECT_PULSE_ALPHA)));
+        g2.setColor(ColorAlpha.withAlpha(colorFor(pulse.palette()), Math.round((1f - pulse.progress()) * EFFECT_PULSE_ALPHA)));
         g2.setStroke(new BasicStroke(EFFECT_PULSE_STROKE_WIDTH));
         g2.draw(new Ellipse2D.Float(pulse.centerX() - radius, pulse.centerY() - radius, radius * 2, radius * 2));
         g2.setStroke(defaultStroke);
@@ -1352,7 +1146,7 @@ public final class Java2DFrameRenderer {
         g2.rotate(stream.headingRadians());
         for (int i = 0; i < stream.tongues().size(); i++) {
             StreamDraw.Tongue tongue = stream.tongues().get(i);
-            g2.setColor(withAlpha(colorFor(tongue.palette()), Math.round(tongue.alpha() * 255)));
+            g2.setColor(ColorAlpha.withAlpha(colorFor(tongue.palette()), Math.round(tongue.alpha() * 255)));
             g2.fill(tongue(tongue, stream.flicker() * STREAM_TONGUE_SEEDS + i));
         }
         g2.setTransform(save);
@@ -1417,7 +1211,7 @@ public final class Java2DFrameRenderer {
             dash[i] = ICE_WAKE_DASH_CELLS[i] * wake.unit();
         }
         Stroke defaultStroke = g2.getStroke();
-        g2.setColor(withAlpha(colorFor(Palette.PROJECTILE_FROST), ICE_WAKE_ALPHA));
+        g2.setColor(ColorAlpha.withAlpha(colorFor(Palette.PROJECTILE_FROST), ICE_WAKE_ALPHA));
         g2.setStroke(new BasicStroke(Math.max(1f, ICE_WAKE_STROKE_CELLS * wake.unit()), BasicStroke.CAP_ROUND,
                 BasicStroke.JOIN_ROUND, 1f, dash, 0f));
         float r = wake.radius();
@@ -1430,12 +1224,12 @@ public final class Java2DFrameRenderer {
             return;
         }
         softLine(g2, new Ellipse2D.Float(ring.centerX() - ring.radius(), ring.centerY() - ring.radius(),
-                ring.radius() * 2, ring.radius() * 2), withAlpha(colorFor(ring.palette()), Math.round(ring.alpha() * 255)));
+                ring.radius() * 2, ring.radius() * 2), ColorAlpha.withAlpha(colorFor(ring.palette()), Math.round(ring.alpha() * 255)));
     }
 
     private static void softLine(Graphics2D g2, Shape line, Color color) {
         Stroke defaultStroke = g2.getStroke();
-        g2.setColor(withAlpha(color, Math.round(color.getAlpha() * HALO_SHARE)));
+        g2.setColor(ColorAlpha.withAlpha(color, Math.round(color.getAlpha() * HALO_SHARE)));
         g2.setStroke(HALO);
         g2.draw(line);
         g2.setColor(color);
@@ -1446,7 +1240,7 @@ public final class Java2DFrameRenderer {
 
     private void paintBeam(Graphics2D g2, BeamDraw beam) {
         Stroke defaultStroke = g2.getStroke();
-        g2.setColor(scaleAlpha(colorFor(beam.palette()), beam.alpha()));
+        g2.setColor(ColorAlpha.scaleAlpha(colorFor(beam.palette()), beam.alpha()));
         g2.setStroke(new BasicStroke(beam.strokeWidth(), BasicStroke.CAP_ROUND, BasicStroke.JOIN_BEVEL));
         g2.draw(new Line2D.Float(beam.fromX(), beam.fromY(), beam.toX(), beam.toY()));
         g2.setStroke(defaultStroke);
@@ -1464,7 +1258,7 @@ public final class Java2DFrameRenderer {
             float share = i / (TRACER_PIECES - 1f);
             float a = (float) i / TRACER_PIECES;
             float b = (i + 1f) / TRACER_PIECES;
-            g2.setColor(scaleAlpha(Hud.mix(tail, head, share), tracer.alpha() * (TRACER_TAIL_ALPHA + (1f - TRACER_TAIL_ALPHA) * share)));
+            g2.setColor(ColorAlpha.scaleAlpha(Hud.mix(tail, head, share), tracer.alpha() * (TRACER_TAIL_ALPHA + (1f - TRACER_TAIL_ALPHA) * share)));
             g2.setStroke(new BasicStroke(tracer.strokeWidth() * (TRACER_TAIL_WIDTH + (1f - TRACER_TAIL_WIDTH) * share),
                     BasicStroke.CAP_ROUND, BasicStroke.JOIN_BEVEL));
             g2.draw(new Line2D.Float(tracer.fromX() + dx * a, tracer.fromY() + dy * a,
@@ -1499,7 +1293,7 @@ public final class Java2DFrameRenderer {
         shell.trail().ifPresent(trail -> BlastArt.trail(g2, trail, PROJECTILE_SIZE));
         if (shell.tailX() != x || shell.tailY() != y) {
             Stroke defaultStroke = g2.getStroke();
-            g2.setColor(scaleAlpha(colorFor(shell.palette()), SHELL_STREAK_ALPHA));
+            g2.setColor(ColorAlpha.scaleAlpha(colorFor(shell.palette()), SHELL_STREAK_ALPHA));
             g2.setStroke(new BasicStroke(radius, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
             g2.draw(new Line2D.Float(shell.tailX(), shell.tailY(), x, y));
             g2.setStroke(defaultStroke);
