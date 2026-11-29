@@ -65,7 +65,10 @@ public final class ActiveEffects {
         }
     }
 
-    /** The share of speed {@code effect} takes away now: its strength, fading over the end of its own time. */
+    /**
+     * The share of speed {@code effect} takes away now: its strength, fading over the end of its own time, so one
+     * refreshed each pulse never fades. A growing slow does not fade: it ends at its strongest.
+     */
     private static float slowNow(Effect effect) {
         return switch (effect.dynamics()) {
             case EffectDynamics.GrowingSlow _ -> effect.grownSlow();
@@ -382,6 +385,9 @@ public final class ActiveEffects {
      * Adds every active effect's stat modifiers: each kind's {@link EffectKind#modifiersAt} for its
      * stacks, a ceiling on speed, the strongest slow's share of speed and a heal's regeneration. Nothing here
      * allocates.
+     * <p>
+     * A slow takes a share of the speed its carrier has, gains included, and only the strongest counts, across kinds
+     * too. A speed ceiling is no such share: it holds speed to a share of base, the one answer to a speed gain.
      */
     public void contributeTo(StatAccumulator<EnemyStat> accumulator) {
         float strongestSlow = 0f;

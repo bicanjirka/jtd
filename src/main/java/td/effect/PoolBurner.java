@@ -31,6 +31,13 @@ public final class PoolBurner {
     /** Less fuel than this is burned at once, so a pool never ends on a crumb it would take ticks to burn. */
     private static final float LAST_UNIT = 1f;
 
+    static {
+        // Pulses ride the stack clock: off a multiple, a pool would neither pulse on its first tick nor at an even pace.
+        if (Effect.STACK_INTERVAL_TICKS % POOL_PULSE_TICKS != 0) {
+            throw new IllegalStateException("A pool's stack interval must be a multiple of its pulse interval");
+        }
+    }
+
     private PoolBurner() {
     }
 

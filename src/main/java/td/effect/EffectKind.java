@@ -13,7 +13,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
-/** Every kind of effect, each one row: its {@link EffectRule}. */
+/** Every kind of effect, each one row: its {@link EffectRule}, which every classification method reads. */
 public enum EffectKind implements Term {
     CHILL("Chill", EffectRule.of(EffectCategory.SOFT_CC)),
     BURN("Burn", EffectRule.of(EffectCategory.DAMAGE_OVER_TIME).asAPool()
