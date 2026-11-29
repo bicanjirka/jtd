@@ -518,9 +518,4 @@ public class GameEngine {
         this.gameWorld.towers().all().forEach(Tower::readyForWave);
         this.gameWorld.waves().ended();
     }
-
-    /** Debug: grants credits through the normal economy path. */
-    public void debugGrantCredits(int amount) {
-        this.gameWorld.economy().apply(EconomyDelta.credits(amount));
-    }
 }

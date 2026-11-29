@@ -2,6 +2,7 @@ package td.balance;
 
 import td.GameEngine;
 import td.damage.DamageUnits;
+import td.economy.EconomyDelta;
 import td.enemy.EnemyMob;
 import td.tower.Tower;
 import td.tower.TowerFactory;
@@ -55,7 +56,7 @@ public class DpsProbe {
             BenchScenarios.Scenario sc = BenchScenarios.Scenario.lone("single", "walker").slowedTo(0.08);
             engine.loadLevel(sc.lane(300000));
             engine.getGameWorld().playtestRules().setUpgradeGatesIgnored(true);
-            engine.debugGrantCredits(10_000_000);
+            engine.getGameWorld().economy().apply(EconomyDelta.credits(10_000_000));
             Tower tower = Turn.place(engine, type, SUBJECT).orElseThrow();
             boolean bought = true;
             while (bought) { bought = false;

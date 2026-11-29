@@ -1,6 +1,7 @@
 package td;
 
 import td.cell.CellGrid;
+import td.economy.EconomyDelta;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyObservation;
@@ -139,7 +140,7 @@ public final class PerformanceHarness {
         BoardRenderer renderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight);
         FramePaintTimer painter = new FramePaintTimer();
         engine.loadLevel(level);
-        engine.debugGrantCredits(GRANTED_CREDITS);
+        engine.getGameWorld().economy().apply(EconomyDelta.credits(GRANTED_CREDITS));
         this.towerCount = fillBoard(engine, this.zonesOnly ? ZONE_TOWERS
                 : this.beacons ? BEACON_TOWERS : List.of(TowerFactory.Type.values()));
         if (this.zonesOnly) {

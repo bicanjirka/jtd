@@ -2,6 +2,7 @@ package td.balance;
 
 import td.GameEngine;
 import td.cell.CellGrid;
+import td.economy.EconomyDelta;
 import td.level.LevelDefinition;
 import td.path.ArcLengthPath;
 import td.path.Point;
@@ -73,7 +74,7 @@ public final class BoardSurvey {
             samples.add(sample(runtime, engine.getGameWorld().getBoard().pixelWidth(),
                     engine.getGameWorld().getBoard().pixelHeight()));
         }
-        engine.debugGrantCredits(1_000_000);
+        engine.getGameWorld().economy().apply(EconomyDelta.credits(1_000_000));
         Map<TowerFactory.Type, Float> reach = new EnumMap<>(TowerFactory.Type.class);
         int next = 0;
         for (TowerFactory.Type type : TowerFactory.Type.values()) {

@@ -2,6 +2,7 @@ package td.balance;
 
 import td.GameEngine;
 import td.balance.BenchScenarios.Scenario;
+import td.economy.EconomyDelta;
 import td.level.LevelDefinition;
 import td.path.Point;
 import td.tower.Tower;
@@ -84,7 +85,7 @@ final class BenchLane {
         GameEngine engine = new GameEngine(GameHost.noOp(), RandomSource.seeded(seed));
         engine.loadLevel(level);
         engine.getGameWorld().playtestRules().setUpgradeGatesIgnored(true);
-        engine.debugGrantCredits(GRANTED_CREDITS);
+        engine.getGameWorld().economy().apply(EconomyDelta.credits(GRANTED_CREDITS));
         return engine;
     }
 }

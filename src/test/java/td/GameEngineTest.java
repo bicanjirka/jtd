@@ -9,6 +9,7 @@ import td.damage.Damage;
 import td.damage.DamageMix;
 import td.damage.DamageUnits;
 import td.dev.DevControls;
+import td.economy.EconomyDelta;
 import td.economy.EconomyLedger;
 import td.economy.EconomyState;
 import td.effect.DamageSink;
@@ -920,7 +921,7 @@ class GameEngineTest {
         engine.loadLevel(LevelFixtures.levelWith(List.of(), SniperTower.PRICE - 1));
         engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
         engine.mouseClicked(BoardFixtures.cellCenter(0), BoardFixtures.cellCenter(0));
-        engine.debugGrantCredits(1);
+        engine.getGameWorld().economy().apply(EconomyDelta.credits(1));
 
         Optional<Tower> built = engine.mouseClicked(BoardFixtures.cellCenter(0), BoardFixtures.cellCenter(0));
 
@@ -1731,16 +1732,6 @@ class GameEngineTest {
 
         assertThat(engine.getGameWorld().economy().getLives()).isEqualTo(livesBefore);
         assertThat(engine.getGameWorld().economy().getCredits()).isEqualTo(creditsBefore);
-    }
-
-    @Test
-    void debugGrantingCreditsRaisesTheBalanceByExactlyTheAmount() {
-        GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
-
-        engine.debugGrantCredits(250);
-
-        assertThat(engine.getGameWorld().economy().getCredits()).isEqualTo(350);
     }
 
     @Test
