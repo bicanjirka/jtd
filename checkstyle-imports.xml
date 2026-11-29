@@ -33,12 +33,10 @@
         <disallow pkg="td"/>
     </subpackage>
     <subpackage name="damage">
-        <allow pkg="td.util"/>
         <disallow pkg="td"/>
     </subpackage>
     <subpackage name="path">
         <allow pkg="td.path"/>
-        <allow pkg="td.util"/>
         <disallow pkg="td"/>
     </subpackage>
 
@@ -67,7 +65,6 @@
         <disallow pkg="td.tower"/>
         <disallow pkg="td.projectile"/>
         <disallow pkg="td.cell"/>
-        <disallow pkg="td.level"/>
         <disallow pkg="td.save"/>
         <!-- An enemy id shares the wave script's words: the catalog refuses, at registration, one the script reads
              as a keyword, a spacing or a count. -->
@@ -81,7 +78,6 @@
         <disallow pkg="td.wave"/>
         <disallow pkg="td.zone"/>
         <disallow pkg="td.cell"/>
-        <disallow pkg="td.level"/>
         <disallow pkg="td.save"/>
     </subpackage>
     <subpackage name="zone">
@@ -91,7 +87,6 @@
         <disallow pkg="td.projectile"/>
         <disallow pkg="td.wave"/>
         <disallow pkg="td.cell"/>
-        <disallow pkg="td.level"/>
         <disallow pkg="td.save"/>
     </subpackage>
     <subpackage name="cell">
@@ -103,15 +98,12 @@
         <disallow pkg="td.projectile"/>
         <disallow pkg="td.zone"/>
         <disallow pkg="td.cell"/>
-        <disallow pkg="td.level"/>
         <disallow pkg="td.save"/>
     </subpackage>
     <subpackage name="world">
-        <disallow pkg="td.level"/>
         <disallow pkg="td.save"/>
     </subpackage>
     <subpackage name="tower">
-        <disallow pkg="td.level"/>
         <disallow pkg="td.save"/>
         <!-- What every tower shares knows no kind of tower: the factory builds them, the visitor names them. -->
         <disallow class="td\.tower\.(beacon\.Beacon|scorcher\.Scorcher|mortar\.Mortar|obelisk\.Obelisk|aerie\.Aerie|sniper\.Sniper|burst\.Burst)Tower" regex="true"/>
@@ -158,7 +150,6 @@
     </subpackage>
     <subpackage name="save">
         <disallow pkg="td.world"/>
-        <disallow pkg="td.level"/>
         <disallow pkg="td.enemy"/>
     </subpackage>
 
