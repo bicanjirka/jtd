@@ -48,6 +48,11 @@
         <property name="files"
                   value="[\\/]src[\\/]test[\\/]|[\\/]td[\\/]balance[\\/]ReportPage\.java$|[\\/]td[\\/](PerformanceHarness|ProfileRecording)\.java$"/>
     </module>
+    <!-- What draws the board holds the game's random nowhere: only the UI's main code. -->
+    <module name="SuppressionSingleFilter">
+        <property name="id" value="uiOnly"/>
+        <property name="files" value="[\\/]src[\\/]test[\\/]|^(?!.*[\\/]td[\\/]ui[\\/])"/>
+    </module>
     <!-- Every file that still owes a rule below, one line each. Paying a debt deletes its line. -->
     <module name="SuppressionFilter">
         <property name="file" value="${basedir}/checkstyle-debts.xml"/>
@@ -59,6 +64,12 @@
         <property name="fileExtensions" value="java"/>
         <message key="maxLen.file"
                  value="{0} lines: say the file''s one job in one sentence (docs/DESIGN.md §2) and split along the ''and''. Never add it to checkstyle-debts.xml."/>
+    </module>
+
+    <module name="RegexpOnFilename">
+        <property name="folderPattern" value="[\\/]td[\\/]ui$"/>
+        <property name="fileNamePattern" value="\.java$"/>
+        <message key="regexp.filename.match" value="td.ui itself holds no class: put it in the package of its subject."/>
     </module>
 
     <module name="TreeWalker">
@@ -132,6 +143,27 @@
             <property name="format" value="createEtchedBorder"/>
             <property name="ignoreComments" value="true"/>
             <property name="message" value="Panel borders come from td.ui.control.HudControls."/>
+        </module>
+        <module name="RegexpSinglelineJava">
+            <property name="format" value="\.setToolTipText\s*\("/>
+            <property name="ignoreComments" value="true"/>
+            <property name="message" value="Game content shows in a TooltipPanel through the TooltipLayer, never in a Swing tooltip."/>
+        </module>
+        <module name="RegexpSinglelineJava">
+            <property name="format" value="\bJ(OptionPane|Dialog)\b"/>
+            <property name="ignoreComments" value="true"/>
+            <property name="message" value="A question is a ConfirmPopup on the popup layer, never a platform dialog."/>
+        </module>
+        <module name="RegexpSinglelineJava">
+            <property name="format" value="new J(Button|ToggleButton|TextField|CheckBox|RadioButton|ComboBox)\b"/>
+            <property name="ignoreComments" value="true"/>
+            <property name="message" value="Every control is a HudButton, a HudToggleButton or a HudTextField."/>
+        </module>
+        <module name="RegexpSinglelineJava">
+            <property name="id" value="uiOnly"/>
+            <property name="format" value="\bRandomSource\b|\.random\(\)"/>
+            <property name="ignoreComments" value="true"/>
+            <property name="message" value="Drawing never takes from the game''s random: what varies is a function of a seed and the clock."/>
         </module>
         <module name="RegexpSinglelineJava">
             <property name="format"
