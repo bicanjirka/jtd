@@ -1,12 +1,12 @@
 package td.tower;
 
 import td.tower.aura.AuraTower;
+import td.tower.burst.BurstTower;
 import td.tower.cinder.CinderTower;
 import td.tower.mortar.MortarTower;
 import td.tower.pulse.PulseTower;
 import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
-import td.tower.splash.SplashTower;
 
 import java.util.Optional;
 
@@ -17,7 +17,7 @@ import java.util.Optional;
 public interface TowerVisitor<R> {
     R visitSniperTower(Tower tower, SniperTower sniper);
 
-    R visitSplashTower(Tower tower, SplashTower splash);
+    R visitBurstTower(Tower tower, BurstTower burst);
 
     R visitPulseTower(Tower tower, PulseTower pulse);
 
@@ -48,7 +48,7 @@ public interface TowerVisitor<R> {
             }
 
             @Override
-            public Optional<AuraTower> visitSplashTower(Tower tower, SplashTower splash) {
+            public Optional<AuraTower> visitBurstTower(Tower tower, BurstTower burst) {
                 return Optional.empty();
             }
 
@@ -85,7 +85,7 @@ public interface TowerVisitor<R> {
             }
 
             @Override
-            public Optional<MortarTower> visitSplashTower(Tower tower, SplashTower splash) {
+            public Optional<MortarTower> visitBurstTower(Tower tower, BurstTower burst) {
                 return Optional.empty();
             }
 

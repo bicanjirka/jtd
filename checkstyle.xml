@@ -140,7 +140,7 @@
         </module>
         <module name="RegexpSinglelineJava">
             <property name="id" value="testOnly"/>
-            <property name="format" value="new (Sniper|Splash|Pulse|Mortar|Seeker|Cinder|Aura|Composed)Tower\s*[&lt;(]|TowerFactory\.(sniper|splash|pulse|mortar|seeker|cinder|aura)\s*\("/>
+            <property name="format" value="new (Sniper|Burst|Pulse|Mortar|Seeker|Cinder|Aura|Composed)Tower\s*[&lt;(]|TowerFactory\.(sniper|burst|pulse|mortar|seeker|cinder|aura)\s*\("/>
             <property name="ignoreComments" value="true"/>
             <property name="message" value="A test builds its tower through TowerFixtures, not with new."/>
         </module>

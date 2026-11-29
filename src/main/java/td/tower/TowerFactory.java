@@ -1,12 +1,12 @@
 package td.tower;
 
 import td.tower.aura.AuraTower;
+import td.tower.burst.BurstTower;
 import td.tower.cinder.CinderTower;
 import td.tower.mortar.MortarTower;
 import td.tower.pulse.PulseTower;
 import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
-import td.tower.splash.SplashTower;
 import td.world.GameWorld;
 import td.world.PathRuntime;
 
@@ -23,7 +23,7 @@ public class TowerFactory {
     public static Tower createTower(Type t, GameWorld c, int x, int y, int paid) {
         return switch (t) {
             case SNIPER -> sniper(c, x, y, paid);
-            case SPLASH -> splash(c, x, y, paid);
+            case BURST -> burst(c, x, y, paid);
             case PULSE -> pulse(c, x, y, paid);
             case AURA -> aura(c, x, y, paid);
             case MORTAR -> mortar(c, x, y, paid);
@@ -49,8 +49,8 @@ public class TowerFactory {
                 () -> c.level().paths().stream().map(PathRuntime::path).toList()), c, x, y, paid);
     }
 
-    public static ComposedTower<SplashTower> splash(GameWorld c, int x, int y, int paid) {
-        return new ComposedTower<>(SplashTower.blueprint(c.enemies(), c.random()), c, x, y, paid);
+    public static ComposedTower<BurstTower> burst(GameWorld c, int x, int y, int paid) {
+        return new ComposedTower<>(BurstTower.blueprint(c.enemies(), c.random()), c, x, y, paid);
     }
 
     public static ComposedTower<PulseTower> pulse(GameWorld c, int x, int y, int paid) {
@@ -64,7 +64,7 @@ public class TowerFactory {
     /** The buildable towers, each with its placement key and name; its price is its tower class's. */
     public enum Type {
         SNIPER(SniperTower.PRICE, 'q', "Sniper"),
-        SPLASH(SplashTower.PRICE, 'w', "Burst"),
+        BURST(BurstTower.PRICE, 'w', "Burst"),
         MORTAR(MortarTower.PRICE, 'e', "Mortar"),
         CINDER(CinderTower.PRICE, 'r', "Scorcher"),
         SEEKER(SeekerTower.PRICE, 't', "Aerie"),

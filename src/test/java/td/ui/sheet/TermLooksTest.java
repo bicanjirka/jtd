@@ -61,9 +61,9 @@ class TermLooksTest {
 
     @Test
     void aBurstArcLineTakesTheStormcallerBody() {
-        UpgradeNode arc = nodeOf(TowerFactory.Type.SPLASH, "Arc");
+        UpgradeNode arc = nodeOf(TowerFactory.Type.BURST, "Arc");
 
-        IconFace face = TermLooks.faceOfLine(TowerFactory.Type.SPLASH, arc, 1);
+        IconFace face = TermLooks.faceOfLine(TowerFactory.Type.BURST, arc, 1);
 
         assertThat(face.tone()).isEqualTo(Palette.TOWER_STORMCALLER_BODY);
     }

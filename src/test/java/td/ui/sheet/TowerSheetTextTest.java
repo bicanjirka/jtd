@@ -87,13 +87,13 @@ class TowerSheetTextTest {
 
     @Test
     void theShopShowsWhatTheNextCopyCostsWithTheCopiesAlreadyBuilt() {
-        this.place(TowerFactory.Type.SPLASH, 0, 0);
-        this.place(TowerFactory.Type.SPLASH, 1, 0);
+        this.place(TowerFactory.Type.BURST, 0, 0);
+        this.place(TowerFactory.Type.BURST, 1, 0);
 
-        InfoSheet sheet = this.shopSheet(TowerFactory.Type.SPLASH);
+        InfoSheet sheet = this.shopSheet(TowerFactory.Type.BURST);
 
-        int nextCopy = this.world.towers().priceOf(TowerFactory.Type.SPLASH);
-        assertThat(nextCopy).isGreaterThan(TowerFactory.Type.SPLASH.price);
+        int nextCopy = this.world.towers().priceOf(TowerFactory.Type.BURST);
+        assertThat(nextCopy).isGreaterThan(TowerFactory.Type.BURST.price);
         assertThat(((SheetLine.TowerHeader) sheet.lines().getFirst()).value()).isEqualTo("$" + nextCopy);
     }
 

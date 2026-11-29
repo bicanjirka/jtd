@@ -9,12 +9,12 @@ import td.tower.TowerRecord;
 import td.tower.TowerStat;
 import td.tower.TowerTally;
 import td.tower.aura.AuraTower;
+import td.tower.burst.BurstTower;
 import td.tower.cinder.CinderTower;
 import td.tower.mortar.MortarTower;
 import td.tower.pulse.PulseTower;
 import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
-import td.tower.splash.SplashTower;
 import td.world.GameWorld;
 
 import java.util.List;
@@ -37,8 +37,8 @@ public final class TowerFixtures {
         return TowerFactory.sniper(world, x, y, world.towers().priceOf(TowerFactory.Type.SNIPER));
     }
 
-    public static ComposedTower<SplashTower> splash(GameWorld world, int x, int y) {
-        return TowerFactory.splash(world, x, y, world.towers().priceOf(TowerFactory.Type.SPLASH));
+    public static ComposedTower<BurstTower> burst(GameWorld world, int x, int y) {
+        return TowerFactory.burst(world, x, y, world.towers().priceOf(TowerFactory.Type.BURST));
     }
 
     public static ComposedTower<PulseTower> pulse(GameWorld world, int x, int y) {

@@ -38,9 +38,9 @@ public final class EffectLooks {
         colors.put(EffectLook.LIGHT, new Color(255, 205, 120));
         colors.put(EffectLook.LIGHT_HIGH, new Color(255, 238, 195));
         colors.put(EffectLook.UPGRADE_READY, new Color(0x6e, 0xe0, 0x8a));
-        colors.put(EffectLook.SPLASH_FLASH, ColorAlpha.withAlpha(new Color(255, 245, 210), 170));
-        colors.put(EffectLook.SPLASH_DETONATION, new Color(255, 200, 90));
-        colors.put(EffectLook.SPLASH_DETONATION_DARK, new Color(120, 30, 20));
+        colors.put(EffectLook.BURST_FLASH, ColorAlpha.withAlpha(new Color(255, 245, 210), 170));
+        colors.put(EffectLook.BURST_DETONATION, new Color(255, 200, 90));
+        colors.put(EffectLook.BURST_DETONATION_DARK, new Color(120, 30, 20));
         colors.put(EffectLook.STORMCALLER_FLASH, ColorAlpha.withAlpha(new Color(210, 230, 255), 170));
         colors.put(EffectLook.STORMCALLER_DETONATION, new Color(130, 190, 255));
         colors.put(EffectLook.STORMCALLER_DETONATION_DARK, new Color(20, 40, 120));

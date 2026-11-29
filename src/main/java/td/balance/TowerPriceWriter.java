@@ -2,12 +2,12 @@ package td.balance;
 
 import td.tower.TowerFactory;
 import td.tower.aura.AuraUpgrades;
+import td.tower.burst.BurstUpgrades;
 import td.tower.cinder.CinderUpgrades;
 import td.tower.mortar.MortarUpgrades;
 import td.tower.pulse.PulseUpgrades;
 import td.tower.seeker.SeekerUpgrades;
 import td.tower.sniper.SniperUpgrades;
-import td.tower.splash.SplashUpgrades;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -59,7 +59,7 @@ public final class TowerPriceWriter {
     private static Class<?> contentOf(TowerFactory.Type type) {
         return switch (type) {
             case SNIPER -> SniperUpgrades.class;
-            case SPLASH -> SplashUpgrades.class;
+            case BURST -> BurstUpgrades.class;
             case MORTAR -> MortarUpgrades.class;
             case CINDER -> CinderUpgrades.class;
             case SEEKER -> SeekerUpgrades.class;

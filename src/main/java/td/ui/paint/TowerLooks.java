@@ -58,7 +58,7 @@ public final class TowerLooks {
         List<Color> storm = ramp(0xe2746c, 0x8496ff, 0xc0c9ff, 0xe0dee8);
         rows.put(TowerLook.SNIPER, new Row(new Color(0xa6d674), ramp(0xa6d674, 0x5cc8b0, 0x93dbcb, 0xc9e8ce)));
         // Before the fork the Burst grows toward the Stormcaller, its first side.
-        rows.put(TowerLook.SPLASH, new Row(new Color(0xe2746c), storm));
+        rows.put(TowerLook.BURST, new Row(new Color(0xe2746c), storm));
         rows.put(TowerLook.STORMCALLER, new Row(new Color(0x8496ff), storm));
         rows.put(TowerLook.HEXER, new Row(new Color(0xb88ae8), ramp(0xe2746c, 0xb88ae8, 0xdbc3f3, 0xeddce2)));
         Row pulse = new Row(new Color(0x8f86b8), ramp(0x8f86b8, 0xa89fd2, 0xc6c0e1, 0xe2dad8));

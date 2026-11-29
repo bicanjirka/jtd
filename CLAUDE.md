@@ -61,7 +61,7 @@ cheats) · `economy` · `effect` (timed status effects) · `enemy` · `key` (the
 `path` (a path's pixel geometry, + `smoothing`) · `projectile` · `save` (a game between rounds, as
 text) · `stat` (enemy stat sheet) · `term` (the game's vocabulary: terms and the text that mentions them) ·
 `tower` (+ `targeting`, `upgrade`, `proc`, `ability`, `aura`, `cinder`, `mortar`, `pulse`, `seeker`, `sniper`,
-`splash`) · `ui` (+ `render`, `paint`, `enemy`, `tower`, `control`, `sheet`, `upgrade`, `board`, `hud`) ·
+`burst`) · `ui` (+ `render`, `paint`, `enemy`, `tower`, `control`, `sheet`, `upgrade`, `board`, `hud`) ·
 `util` (`Threads`, `TickRate`, `TickSpeed`, `RandomSource`) · `wave` (wave scripts, rounds) · `world`
 (`GameWorld`, `GameHost`, the loaded level) · `zone` (ground
 zones that keep working after the shot that made them). `GameEngine`,

@@ -27,7 +27,7 @@ public final class RoleColors {
     private static Color toneColor(Palette tone) {
         return switch (tone) {
             case TOWER_SNIPER_BODY -> TowerLooks.color(TowerLook.SNIPER);
-            case TOWER_SPLASH_BODY -> TowerLooks.color(TowerLook.SPLASH);
+            case TOWER_BURST_BODY -> TowerLooks.color(TowerLook.BURST);
             case TOWER_STORMCALLER_BODY -> TowerLooks.color(TowerLook.STORMCALLER);
             case TOWER_HEXER_BODY -> TowerLooks.color(TowerLook.HEXER);
             case TOWER_PULSE_BODY -> TowerLooks.color(TowerLook.PULSE);

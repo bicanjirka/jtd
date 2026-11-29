@@ -19,35 +19,35 @@ SNIPER	sniper.executioner	Executioner	3	20	1.59	5	5	WARN price 20 -> 5
 SNIPER	sniper.headhunter	Headhunter	3	20	-0.15	-	5	UNMEASURED utility: nothing the bench fights shows it; its price is kept
 SNIPER	sniper.unbroken_aim	Unbroken Aim	3	20	6.25	5	5	WARN price 20 -> 5
 SNIPER	sniper.killing_spree	Killing Spree	3	20	10.01	10	10	WARN price 20 -> 10
-SPLASH		Burst		15	16.22	16	15	ok
-SPLASH	base.range	Long Throw	0	5	2.64	5	5	ok
-SPLASH	splash.wide_charge	Wide Charge	0	5	3.61	5	5	ok
-SPLASH	splash.flint_stones	Flint Stones	0	5	0.36	5	5	ok
-SPLASH	splash.stormcaller	Stormcaller	1	10	1.40	5	5	WARN price 10 -> 5
-SPLASH	splash.hexer	Hexer	1	10	1.18	5	5	WARN price 10 -> 5
-SPLASH	splash.arc	Arc	1	10	0.92	5	5	WARN price 10 -> 5
-SPLASH	splash.hex_of_doom	Hex of Doom	1	10	1.12	5	5	WARN price 10 -> 5
-SPLASH	splash.hex_of_blight	Hex of Blight	1	10	3.67	5	5	WARN price 10 -> 5
-SPLASH	splash.reckoning	Reckoning	2	15	7.81	10	10	WARN price 15 -> 10
-SPLASH	splash.blight_cloud	Blight Cloud	2	20	4.91	5	5	WARN price 20 -> 5
-SPLASH	splash.agony	Agony	2	15	4.76	5	5	WARN price 15 -> 5
-SPLASH	splash.contagion	Contagion	2	15	-0.15	-	5	UNMEASURED: it adds to one build and takes from another
-SPLASH	splash.chain_lightning	Chain Lightning	2	15	5.91	5	10	WARN price 15 -> 10
-SPLASH	splash.wild_arc	Wild Arc	2	15	11.30	10	10	WARN price 15 -> 10
-SPLASH	splash.conductor	Conductor	2	15	2.32	5	5	WARN price 15 -> 5
-SPLASH	splash.jolt	Jolt	2	15	5.61	5	5	WARN price 15 -> 5
-SPLASH	splash.heavy_stones	Heavy Stones	2	25	12.84	15	15	WARN price 25 -> 15
-SPLASH	base.range.2	Long Throw II	2	15	4.18	5	5	WARN price 15 -> 5
-SPLASH	splash.soul_harvest	Soul Harvest	3	20	11.54	10	10	WARN price 20 -> 10
-SPLASH	splash.hex_of_backlash	Hex of Backlash	3	30	3.13	5	5	WARN price 30 -> 5
-SPLASH	splash.choking_blight	Choking Blight	3	20	-0.53	-	20	UNMEASURED utility: nothing the bench fights shows it; its price is kept
-SPLASH	splash.twin_hex	Twin Hex	3	20	7.10	5	5	WARN price 20 -> 5
-SPLASH	splash.shockwave	Shockwave	3	25	14.75	15	20	ok
-SPLASH	splash.thunderstrike	Thunderstrike	3	25	17.70	20	20	ok
-SPLASH	splash.high_voltage	High Voltage	3	20	5.87	5	5	WARN price 20 -> 5
-SPLASH	splash.feedback	Feedback	3	20	8.15	10	10	WARN price 20 -> 10
-SPLASH	splash.quick_hands	Quick Hands	3	30	10.90	10	10	WARN price 30 -> 10
-SPLASH	splash.piercing_stones	Piercing Stones	3	20	7.67	10	10	WARN price 20 -> 10
+BURST		Burst		15	16.22	16	15	ok
+BURST	base.range	Long Throw	0	5	2.64	5	5	ok
+BURST	burst.wide_charge	Wide Charge	0	5	3.61	5	5	ok
+BURST	burst.flint_stones	Flint Stones	0	5	0.36	5	5	ok
+BURST	burst.stormcaller	Stormcaller	1	10	1.40	5	5	WARN price 10 -> 5
+BURST	burst.hexer	Hexer	1	10	1.18	5	5	WARN price 10 -> 5
+BURST	burst.arc	Arc	1	10	0.92	5	5	WARN price 10 -> 5
+BURST	burst.hex_of_doom	Hex of Doom	1	10	1.12	5	5	WARN price 10 -> 5
+BURST	burst.hex_of_blight	Hex of Blight	1	10	3.67	5	5	WARN price 10 -> 5
+BURST	burst.reckoning	Reckoning	2	15	7.81	10	10	WARN price 15 -> 10
+BURST	burst.blight_cloud	Blight Cloud	2	20	4.91	5	5	WARN price 20 -> 5
+BURST	burst.agony	Agony	2	15	4.76	5	5	WARN price 15 -> 5
+BURST	burst.contagion	Contagion	2	15	-0.15	-	5	UNMEASURED: it adds to one build and takes from another
+BURST	burst.chain_lightning	Chain Lightning	2	15	5.91	5	10	WARN price 15 -> 10
+BURST	burst.wild_arc	Wild Arc	2	15	11.30	10	10	WARN price 15 -> 10
+BURST	burst.conductor	Conductor	2	15	2.32	5	5	WARN price 15 -> 5
+BURST	burst.jolt	Jolt	2	15	5.61	5	5	WARN price 15 -> 5
+BURST	burst.heavy_stones	Heavy Stones	2	25	12.84	15	15	WARN price 25 -> 15
+BURST	base.range.2	Long Throw II	2	15	4.18	5	5	WARN price 15 -> 5
+BURST	burst.soul_harvest	Soul Harvest	3	20	11.54	10	10	WARN price 20 -> 10
+BURST	burst.hex_of_backlash	Hex of Backlash	3	30	3.13	5	5	WARN price 30 -> 5
+BURST	burst.choking_blight	Choking Blight	3	20	-0.53	-	20	UNMEASURED utility: nothing the bench fights shows it; its price is kept
+BURST	burst.twin_hex	Twin Hex	3	20	7.10	5	5	WARN price 20 -> 5
+BURST	burst.shockwave	Shockwave	3	25	14.75	15	20	ok
+BURST	burst.thunderstrike	Thunderstrike	3	25	17.70	20	20	ok
+BURST	burst.high_voltage	High Voltage	3	20	5.87	5	5	WARN price 20 -> 5
+BURST	burst.feedback	Feedback	3	20	8.15	10	10	WARN price 20 -> 10
+BURST	burst.quick_hands	Quick Hands	3	30	10.90	10	10	WARN price 30 -> 10
+BURST	burst.piercing_stones	Piercing Stones	3	20	7.67	10	10	WARN price 20 -> 10
 MORTAR		Mortar		20	16.67	17	20	ok
 MORTAR	mortar.heavy_charge	Heavy Charge	0	5	15.54	15	15	WARN price 5 -> 15
 MORTAR	mortar.big_bore	Big Bore	0	5	3.99	5	5	ok

@@ -55,48 +55,48 @@ final class PerkPictograms {
             Map.entry("tier.1", "S M5 15L12 8L19 15"),
             Map.entry("tier.2", "S M5 11L12 4L19 11 ; S M5 19L12 12L19 19"),
             Map.entry("tier.3", "S M5 8L12 3L19 8 ; S M5 14L12 9L19 14 ; S M5 20L12 15L19 20"),
-            Map.entry("splash.sharp_stones", "F M12 2.4L19.6 12L12 21.6L4.4 12Z ; X M12 6.4V17.6 M8.2 12H15.8"),
-            Map.entry("splash.flint_stones", "F M3.4 17.6L7.6 6.4L13.6 2.8L20.6 9.4L18.4 18.8L10.4 21.4Z ; X M7.6 6.4L11.6 12.2L20.6 9.4 M11.6 12.2L10.4 21.4"),
+            Map.entry("burst.sharp_stones", "F M12 2.4L19.6 12L12 21.6L4.4 12Z ; X M12 6.4V17.6 M8.2 12H15.8"),
+            Map.entry("burst.flint_stones", "F M3.4 17.6L7.6 6.4L13.6 2.8L20.6 9.4L18.4 18.8L10.4 21.4Z ; X M7.6 6.4L11.6 12.2L20.6 9.4 M11.6 12.2L10.4 21.4"),
             // Stormcaller
-            Map.entry("splash.stormcaller", "F M7 20.4H17V22.4H7Z ; F M9.8 10.4H14.2V20.4H9.8Z ; X M9.8 13.2H14.2 M9.8 15.8H14.2 M9.8 18.4H14.2 ; F O12 6.8 3.4 ; T M15.4 5.4L17.8 3.6L18.2 6L21.2 4.4 M8.6 5.4L6.2 3.6L5.8 6L2.8 4.4"),
+            Map.entry("burst.stormcaller", "F M7 20.4H17V22.4H7Z ; F M9.8 10.4H14.2V20.4H9.8Z ; X M9.8 13.2H14.2 M9.8 15.8H14.2 M9.8 18.4H14.2 ; F O12 6.8 3.4 ; T M15.4 5.4L17.8 3.6L18.2 6L21.2 4.4 M8.6 5.4L6.2 3.6L5.8 6L2.8 4.4"),
             // Hexer
-            Map.entry("splash.hexer", "F O12 9 6.6 ; X M12 13.2L8.4 6.8H15.6Z ; S M5.6 12.4C6.6 16.4 9 17.8 12 17.8C15 17.8 17.4 16.4 18.4 12.4 M12 17.8V20.6 ; F M8 20.4H16V22.4H8Z"),
+            Map.entry("burst.hexer", "F O12 9 6.6 ; X M12 13.2L8.4 6.8H15.6Z ; S M5.6 12.4C6.6 16.4 9 17.8 12 17.8C15 17.8 17.4 16.4 18.4 12.4 M12 17.8V20.6 ; F M8 20.4H16V22.4H8Z"),
             // Arc
-            Map.entry("splash.arc", "=tower.arc"),
+            Map.entry("burst.arc", "=tower.arc"),
             // Hex of Doom
-            Map.entry("splash.hex_of_doom", "=effect.doom"),
+            Map.entry("burst.hex_of_doom", "=effect.doom"),
             // Hex of Blight
-            Map.entry("splash.hex_of_blight", "=effect.blight"),
+            Map.entry("burst.hex_of_blight", "=effect.blight"),
             // Reckoning
-            Map.entry("splash.reckoning", "F M 12 2.6 C 7.2 2.6 4 6.2 4 10.4 C 4 13.2 5.4 15.2 7.4 16.2 V 19.6 C 7.4 20.4 8 21.2 9 21.2 H 15 C 16 21.2 16.6 20.4 16.6 19.6 V 16.2 C 18.6 15.2 20 13.2 20 10.4 C 20 6.2 16.8 2.6 12 2.6 Z ; K O8.9 11.0 2.1 ; K O15.1 11.0 2.1 ; T O12 12 11.4"),
+            Map.entry("burst.reckoning", "F M 12 2.6 C 7.2 2.6 4 6.2 4 10.4 C 4 13.2 5.4 15.2 7.4 16.2 V 19.6 C 7.4 20.4 8 21.2 9 21.2 H 15 C 16 21.2 16.6 20.4 16.6 19.6 V 16.2 C 18.6 15.2 20 13.2 20 10.4 C 20 6.2 16.8 2.6 12 2.6 Z ; K O8.9 11.0 2.1 ; K O15.1 11.0 2.1 ; T O12 12 11.4"),
             // Blight Cloud
-            Map.entry("splash.blight_cloud", "F O8 15 4 O13 11.6 5.2 O18 15.6 3.6 M4 15H22V19H4Z ; K O9 16.4 1 O13.6 15 1.1 O17 17.4 0.9 ; F M5.4 8.4C5.4 5.6 7.4 3.8 10 3.6C10 6.4 8.2 8.4 5.4 8.4Z"),
+            Map.entry("burst.blight_cloud", "F O8 15 4 O13 11.6 5.2 O18 15.6 3.6 M4 15H22V19H4Z ; K O9 16.4 1 O13.6 15 1.1 O17 17.4 0.9 ; F M5.4 8.4C5.4 5.6 7.4 3.8 10 3.6C10 6.4 8.2 8.4 5.4 8.4Z"),
             // Contagion
-            Map.entry("splash.contagion", "F O12 12 4.6 ; S M12 7V3.6 M12 17V20.4 M7.67 9.5L4.72 7.8 M16.33 14.5L19.28 16.2 M7.67 14.5L4.72 16.2 M16.33 9.5L19.28 7.8 ; F O12 3.2 1.7 O12 20.8 1.7 O4.38 7.6 1.7 O19.62 16.4 1.7 O4.38 16.4 1.7 O19.62 7.6 1.7"),
+            Map.entry("burst.contagion", "F O12 12 4.6 ; S M12 7V3.6 M12 17V20.4 M7.67 9.5L4.72 7.8 M16.33 14.5L19.28 16.2 M7.67 14.5L4.72 16.2 M16.33 9.5L19.28 7.8 ; F O12 3.2 1.7 O12 20.8 1.7 O4.38 7.6 1.7 O19.62 16.4 1.7 O4.38 16.4 1.7 O19.62 7.6 1.7"),
             // Chain Lightning
-            Map.entry("splash.chain_lightning", "S M3 3.4L8.8 10L5.6 12.8L11.4 20.6 ; S M8.8 10L15 9L13 13L20.8 15.2 ; S M15 9L20.6 3.4 ; F O11.4 20.6 1.6 O20.8 15.2 1.6 O20.6 3.4 1.6"),
+            Map.entry("burst.chain_lightning", "S M3 3.4L8.8 10L5.6 12.8L11.4 20.6 ; S M8.8 10L15 9L13 13L20.8 15.2 ; S M15 9L20.6 3.4 ; F O11.4 20.6 1.6 O20.8 15.2 1.6 O20.6 3.4 1.6"),
             // Wild Arc
-            Map.entry("splash.wild_arc", "F O4.6 16.4 2.8 O19.4 16.4 2.8 ; S M4.6 13.6L7.4 6.4L10.6 9.4L13.4 3.4L19.4 13.6 ; S M17 20C14.4 22.4 9.8 22.4 7.6 20.4 ; F M4.6 22.6L5.4 17.4L10 20.6Z"),
+            Map.entry("burst.wild_arc", "F O4.6 16.4 2.8 O19.4 16.4 2.8 ; S M4.6 13.6L7.4 6.4L10.6 9.4L13.4 3.4L19.4 13.6 ; S M17 20C14.4 22.4 9.8 22.4 7.6 20.4 ; F M4.6 22.6L5.4 17.4L10 20.6Z"),
             // Soul Harvest
-            Map.entry("splash.soul_harvest", "F M11 2.4C7.4 7 5.6 10.2 5.6 13.4A5.4 5.4 0 0 0 16.4 13.4C16.4 10.2 14.6 7 11 2.4Z ; K O8.8 13 1.1 O13.2 13 1.1 ; S M3 21.4C10 21.4 18 18.4 21.2 8.4 ; F M21.8 5.2L22.4 10.6L17.8 8.2Z"),
+            Map.entry("burst.soul_harvest", "F M11 2.4C7.4 7 5.6 10.2 5.6 13.4A5.4 5.4 0 0 0 16.4 13.4C16.4 10.2 14.6 7 11 2.4Z ; K O8.8 13 1.1 O13.2 13 1.1 ; S M3 21.4C10 21.4 18 18.4 21.2 8.4 ; F M21.8 5.2L22.4 10.6L17.8 8.2Z"),
             // Hex of Backlash
-            Map.entry("splash.hex_of_backlash", "=effect.backlash"),
+            Map.entry("burst.hex_of_backlash", "=effect.backlash"),
             // Choking Hexes
-            Map.entry("splash.choking_hexes", "F M3 17C3 9.4 7.6 4.4 16 4C16 8 15 11 13.2 13.2C12 13.2 11 14 11 15.2V17C8 17.6 5.4 17.6 3 17Z ; X M3 17L11.6 8.4 ; S M12.6 14H21.6V19.6H17.6L14.8 22V19.6H12.6Z ; F M14.6 16.2H19.6V17.4H14.6Z"),
+            Map.entry("burst.choking_hexes", "F M3 17C3 9.4 7.6 4.4 16 4C16 8 15 11 13.2 13.2C12 13.2 11 14 11 15.2V17C8 17.6 5.4 17.6 3 17Z ; X M3 17L11.6 8.4 ; S M12.6 14H21.6V19.6H17.6L14.8 22V19.6H12.6Z ; F M14.6 16.2H19.6V17.4H14.6Z"),
             // Twin Hex
-            Map.entry("splash.twin_hex", "S O8 8.4 5.2 ; S M8 12.8L3.9 5.7H12.1Z ; F O8 7.9 1.1 ; S O16 15.6 5.2 ; S M16 20L11.9 12.9H20.1Z ; F O16 15.1 1.1"),
+            Map.entry("burst.twin_hex", "S O8 8.4 5.2 ; S M8 12.8L3.9 5.7H12.1Z ; F O8 7.9 1.1 ; S O16 15.6 5.2 ; S M16 20L11.9 12.9H20.1Z ; F O16 15.1 1.1"),
             // Shockwave
-            Map.entry("splash.shockwave", "F M13.4 3L8.4 12.4H11.6L10.4 21L15.8 10.8H12.6Z ; S M6.4 8A6 6 0 0 0 6.4 16 M17.6 8A6 6 0 0 1 17.6 16 ; T M3 5.4A9.6 9.6 0 0 0 3 18.6 M21 5.4A9.6 9.6 0 0 1 21 18.6"),
+            Map.entry("burst.shockwave", "F M13.4 3L8.4 12.4H11.6L10.4 21L15.8 10.8H12.6Z ; S M6.4 8A6 6 0 0 0 6.4 16 M17.6 8A6 6 0 0 1 17.6 16 ; T M3 5.4A9.6 9.6 0 0 0 3 18.6 M21 5.4A9.6 9.6 0 0 1 21 18.6"),
             // Thunderstrike
-            Map.entry("splash.thunderstrike", "F M6.4 13C4.4 13 3 11.6 3 9.8C3 8 4.4 6.6 6.2 6.6C6.8 4.4 8.8 3 11.2 3C14 3 16.2 5 16.6 7.6C18.8 7.6 20.6 9.2 20.6 11.2C20.6 13 19.2 13 17.4 13Z ; F M12.8 13.8L9.4 18.6H12L10.8 22.4L15.6 16.6H12.8L14.6 13.8Z"),
+            Map.entry("burst.thunderstrike", "F M6.4 13C4.4 13 3 11.6 3 9.8C3 8 4.4 6.6 6.2 6.6C6.8 4.4 8.8 3 11.2 3C14 3 16.2 5 16.6 7.6C18.8 7.6 20.6 9.2 20.6 11.2C20.6 13 19.2 13 17.4 13Z ; F M12.8 13.8L9.4 18.6H12L10.8 22.4L15.6 16.6H12.8L14.6 13.8Z"),
             // Hard Stones
-            Map.entry("splash.hard_stones", "F M4 17.4L6.4 8.2L12.6 4.4L19.4 8L20.4 16.6L13.2 20.6Z ; X M6.4 8.2L12.4 11.6L19.4 8 M12.4 11.6L13.2 20.6 ; T M3 21.6H21"),
+            Map.entry("burst.hard_stones", "F M4 17.4L6.4 8.2L12.6 4.4L19.4 8L20.4 16.6L13.2 20.6Z ; X M6.4 8.2L12.4 11.6L19.4 8 M12.4 11.6L13.2 20.6 ; T M3 21.6H21"),
             // Conductor
-            Map.entry("splash.conductor", "F O5 6.6 2.4 O19 6.6 2.4 ; S M7.4 6.6L10.4 11L13.6 4.8L16.6 6.6 ; F M12 13.4L13.2 16.6L16.4 17.8L13.2 19L12 22.2L10.8 19L7.6 17.8L10.8 16.6Z"),
+            Map.entry("burst.conductor", "F O5 6.6 2.4 O19 6.6 2.4 ; S M7.4 6.6L10.4 11L13.6 4.8L16.6 6.6 ; F M12 13.4L13.2 16.6L16.4 17.8L13.2 19L12 22.2L10.8 19L7.6 17.8L10.8 16.6Z"),
             // High Voltage
-            Map.entry("splash.high_voltage", "F M9.2 2.6L3.4 12.6H7.6L6.4 21.4L12.4 10.6H8.2Z ; F M17.6 6L12.4 14.8H16L15 21.6L20.8 12.4H17Z"),
+            Map.entry("burst.high_voltage", "F M9.2 2.6L3.4 12.6H7.6L6.4 21.4L12.4 10.6H8.2Z ; F M17.6 6L12.4 14.8H16L15 21.6L20.8 12.4H17Z"),
             // Feedback
-            Map.entry("splash.feedback", "S M17.4 7.6A7.4 7.4 0 1 0 19.4 13.4 ; F M21.6 3.8L21 9.6L15.6 7.4Z ; F M13.4 7.6L9.6 12.6H12.2L11 17.2L15.2 11.6H12.6Z"),
+            Map.entry("burst.feedback", "S M17.4 7.6A7.4 7.4 0 1 0 19.4 13.4 ; F M21.6 3.8L21 9.6L15.6 7.4Z ; F M13.4 7.6L9.6 12.6H12.2L11 17.2L15.2 11.6H12.6Z"),
             // Packed Charge
             Map.entry("mortar.hard_casings", "F M12 2.8C14.8 5 17.4 7.4 17.4 11V21H6.6V11C6.6 7.4 9.2 5 12 2.8Z ; X M9.2 18L12 15.2L14.8 18 M9.2 13.6L12 10.8L14.8 13.6"),
             Map.entry("mortar.packed_charge", "F M6 21.6H18C19.6 21.6 20.4 20.4 20 18.8L17.6 9.6H6.4L4 18.8C3.6 20.4 4.4 21.6 6 21.6Z ; F M8.4 6.6H15.6V9H8.4Z ; F M9.4 6.6L8 2.8L12 4.6L16 2.8L14.6 6.6Z ; X M12 12.6V19 M8.8 15.8H15.2"),

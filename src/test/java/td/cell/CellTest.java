@@ -38,7 +38,7 @@ class CellTest {
     void setTowerOnAnAlreadyOccupiedCellIsIgnored() {
         Cell cell = new Cell(0, 0);
         Tower first = TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0);
-        Tower second = TowerFixtures.tower(TowerFactory.Type.SPLASH, this.context, 0, 0);
+        Tower second = TowerFixtures.tower(TowerFactory.Type.BURST, this.context, 0, 0);
 
         cell.setTower(first);
         cell.setTower(second);

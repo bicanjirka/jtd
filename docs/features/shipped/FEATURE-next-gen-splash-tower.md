@@ -108,7 +108,7 @@ life and its moments; where the two differ, that request is what the game draws.
 The earlier idea of a hole in the ground is dropped. The tower is defined by its split: a cheap stone thrower that
 becomes an electric contraption, a tesla coil, or a witch's cauldron. Drawn in the art pass (2026-11-13), in the raised view with a footprint that grows with the tier (`FEATURE-next-gen-tower-looks.md`, "Art direction"). The sheets show exactly what to build: [every tier](next-gen-art/catalogue.png), [on the board](next-gen-art/board.png), [the moving part and its cues](next-gen-art/heads.png), [shots and casts](next-gen-art/shots.png). Every measure, in cell units, is in `TowerFoundations.thrower`, `stormcaller` and `hexer`, built from a `TowerPose`.
 
-**In code** (`FEATURE-next-gen-tower-looks.md`, "Building a tower's look"). The looks are `TowerLook.SPLASH`,
+**In code** (`FEATURE-next-gen-tower-looks.md`, "Building a tower's look"). The looks are `TowerLook.BURST`,
 `STORMCALLER` and `HEXER`, picked by `bodyLookOf(SplashTower)` from the fork (wired today). None aims: the body is
 built from the pose.
 

@@ -80,7 +80,7 @@ public final class PerformanceHarness {
 
     private static final List<TowerFactory.Type> ZONE_TOWERS = List.of(TowerFactory.Type.MORTAR);
     private static final List<TowerFactory.Type> BEACON_TOWERS = List.of(TowerFactory.Type.AURA, TowerFactory.Type.SNIPER,
-            TowerFactory.Type.SPLASH, TowerFactory.Type.MORTAR);
+            TowerFactory.Type.BURST, TowerFactory.Type.MORTAR);
     // Barrage, Napalm and Flare for the Mortar.
     private static final Set<String> ZONE_UPGRADES = Set.of("mortar.barrage", "mortar.napalm", "mortar.flare");
 

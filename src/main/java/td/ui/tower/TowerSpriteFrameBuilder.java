@@ -7,13 +7,13 @@ import td.tower.TowerTerm;
 import td.tower.TowerVisitor;
 import td.tower.TurretAim;
 import td.tower.aura.AuraTower;
+import td.tower.burst.BurstTower;
 import td.tower.cinder.CinderTower;
 import td.tower.mortar.MortarTower;
 import td.tower.mortar.ShellKind;
 import td.tower.pulse.PulseTower;
 import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
-import td.tower.splash.SplashTower;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
 import td.ui.paint.MomentLength;
@@ -57,8 +57,8 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
             return TowerLook.SNIPER;
         }
 
-        public TowerLook visitSplashTower(Tower tower, SplashTower splash) {
-            return kindLookOf(splash);
+        public TowerLook visitBurstTower(Tower tower, BurstTower burst) {
+            return kindLookOf(burst);
         }
 
         public TowerLook visitPulseTower(Tower tower, PulseTower pulse) {
@@ -104,7 +104,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     public static TowerLook lookFor(TowerFactory.Type type) {
         return switch (type) {
             case SNIPER -> TowerLook.SNIPER;
-            case SPLASH -> TowerLook.SPLASH;
+            case BURST -> TowerLook.BURST;
             case PULSE -> TowerLook.PULSE;
             case AURA -> TowerLook.AURA;
             case MORTAR -> TowerLook.MORTAR;
@@ -139,7 +139,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     }
 
     /** The pose a Burst is in: its arm reloading, and charged while an ability is full and waits. */
-    static TowerPose poseOf(SplashTower tower) {
+    static TowerPose poseOf(BurstTower tower) {
         return poseOfReload(tower.getCoolDownFraction()).with(TowerCue.CHARGED, tower.holdsAFullAbility());
     }
 
@@ -177,9 +177,9 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         return since < KNELL_TICKS ? pose.reloading(since / (float) KNELL_TICKS) : pose;
     }
 
-    static TowerLook kindLookOf(SplashTower tower) {
+    static TowerLook kindLookOf(BurstTower tower) {
         return switch (tower.fork()) {
-            case NONE -> TowerLook.SPLASH;
+            case NONE -> TowerLook.BURST;
             case STORMCALLER -> TowerLook.STORMCALLER;
             case HEXER -> TowerLook.HEXER;
         };
@@ -189,7 +189,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     public static Palette bodyPaletteFor(TowerFactory.Type type) {
         return switch (type) {
             case SNIPER -> Palette.TOWER_SNIPER_BODY;
-            case SPLASH -> Palette.TOWER_SPLASH_BODY;
+            case BURST -> Palette.TOWER_BURST_BODY;
             case PULSE -> Palette.TOWER_PULSE_BODY;
             case AURA -> Palette.TOWER_AURA_BODY;
             case MORTAR -> Palette.TOWER_MORTAR_BODY;
@@ -342,8 +342,8 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     }
 
     /** The body takes the look of what the fork made it. */
-    public Void visitSplashTower(Tower tower, SplashTower splash) {
-        this.sprite(tower, kindLookOf(splash), poseOf(splash));
+    public Void visitBurstTower(Tower tower, BurstTower burst) {
+        this.sprite(tower, kindLookOf(burst), poseOf(burst));
         return null;
     }
 

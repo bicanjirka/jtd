@@ -240,9 +240,9 @@ final class TowerFoundations {
     private static Map<TowerLook, Row> rows() {
         Map<TowerLook, Row> rows = new EnumMap<>(TowerLook.class);
         rows.put(TowerLook.SNIPER, Row.aiming(SniperFoundation::sniper));
-        rows.put(TowerLook.SPLASH, Row.posed(SplashFoundation::thrower));
-        rows.put(TowerLook.STORMCALLER, Row.posed((tier, pose) -> SplashFoundation.stormcaller(Math.max(1, tier), pose)));
-        rows.put(TowerLook.HEXER, Row.posed((tier, pose) -> SplashFoundation.hexer(Math.max(1, tier), pose)));
+        rows.put(TowerLook.BURST, Row.posed(BurstFoundation::thrower));
+        rows.put(TowerLook.STORMCALLER, Row.posed((tier, pose) -> BurstFoundation.stormcaller(Math.max(1, tier), pose)));
+        rows.put(TowerLook.HEXER, Row.posed((tier, pose) -> BurstFoundation.hexer(Math.max(1, tier), pose)));
         rows.put(TowerLook.MORTAR, Row.posed(MortarFoundation::striderMortar));
         rows.put(TowerLook.CINDER, Row.posed((tier, pose) -> CinderFoundation.scorcher(tier, pose, false)));
         rows.put(TowerLook.SOULFIRE, Row.posed((tier, pose) -> CinderFoundation.scorcher(tier, pose, true)));

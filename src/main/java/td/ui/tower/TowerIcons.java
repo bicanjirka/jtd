@@ -86,7 +86,7 @@ public final class TowerIcons {
         Map<TowerLook, Icon> icons = new EnumMap<>(TowerLook.class);
         icons.put(TowerLook.SNIPER, sniper());
         Icon burst = burst();
-        icons.put(TowerLook.SPLASH, burst);
+        icons.put(TowerLook.BURST, burst);
         icons.put(TowerLook.STORMCALLER, burst);
         icons.put(TowerLook.HEXER, burst);
         icons.put(TowerLook.MORTAR, mortar());

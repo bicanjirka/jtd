@@ -1,4 +1,4 @@
-# `td.tower` (+ `targeting`, `upgrade`, `proc`, `ability`, `aura`, `cinder`, `mortar`, `pulse`, `seeker`, `sniper`, `splash`)
+# `td.tower` (+ `targeting`, `upgrade`, `proc`, `ability`, `aura`, `cinder`, `mortar`, `pulse`, `seeker`, `sniper`, `burst`)
 
 ## Towers
 
@@ -41,7 +41,7 @@
 - A turret or beam starts at `TowerSite.restHeading()` (toward the nearest path point) and, between waves with nothing to aim at,
   `settle()`s back to it; `takeRestPose()` snaps it there as a wave starts. A beat on a clock counts
   `waves().tickOfWave(gameTime)`, never the bare game time, so a loaded game beats on the same ticks.
-- Each tower's own constraints are in its sub-package's `CLAUDE.md` (`splash/`,
+- Each tower's own constraints are in its sub-package's `CLAUDE.md` (`burst/`,
   `seeker/`, `pulse/`, `mortar/`, `cinder/`, `aura/`, `sniper/`).
 - A tower whose fork renames it says so in its kind's `displayName()`; the id and `TowerFactory.Type` stay.
 - A missile's speed and size are tower stats: `TowerStat.PROJECTILE_SPEED` in cells a second, so it holds at any

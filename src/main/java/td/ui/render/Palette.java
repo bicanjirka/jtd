@@ -7,10 +7,10 @@ package td.ui.render;
 public enum Palette implements ColorRole {
     /** A tower's tone in text and icons: the colour of its {@link TowerLook}. */
     TOWER_SNIPER_BODY,
-    TOWER_SPLASH_BODY,
-    /** A Splash forked to Arc. */
+    TOWER_BURST_BODY,
+    /** A Burst forked to Arc. */
     TOWER_STORMCALLER_BODY,
-    /** A Splash forked to Hex. */
+    /** A Burst forked to Hex. */
     TOWER_HEXER_BODY,
     TOWER_PULSE_BODY,
     TOWER_AURA_BODY,

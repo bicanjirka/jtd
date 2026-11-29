@@ -3,13 +3,13 @@ package td.ui.tower;
 import td.tower.Tower;
 import td.tower.TowerVisitor;
 import td.tower.aura.AuraTower;
+import td.tower.burst.BurstTower;
 import td.tower.cinder.CinderTower;
 import td.tower.mortar.MortarTower;
 import td.tower.pulse.PulseTower;
 import td.tower.pulse.StoneLook;
 import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
-import td.tower.splash.SplashTower;
 import td.ui.render.PlacedDraw;
 import td.ui.render.ZoneDetailDraw;
 import td.ui.render.ZoneDraw;
@@ -39,7 +39,7 @@ public final class ZoneFrameBuilder {
             return Optional.empty();
         }
 
-        public Optional<Field> visitSplashTower(Tower tower, SplashTower splash) {
+        public Optional<Field> visitBurstTower(Tower tower, BurstTower burst) {
             return Optional.empty();
         }
 

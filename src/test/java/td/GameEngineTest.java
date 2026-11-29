@@ -66,12 +66,12 @@ import td.tower.TowerStatus;
 import td.tower.TowerTally;
 import td.tower.TowerTerm;
 import td.tower.aura.AuraTower;
+import td.tower.burst.BurstTower;
 import td.tower.mortar.Magazine;
 import td.tower.mortar.MortarTower;
 import td.tower.mortar.ShellKind;
 import td.tower.pulse.PulseTower;
 import td.tower.sniper.SniperTower;
-import td.tower.splash.SplashTower;
 import td.tower.upgrade.UpgradeNode;
 import td.util.GameStartupException;
 import td.util.RandomSource;
@@ -1173,7 +1173,7 @@ class GameEngineTest {
 
         assertThat(engine.getGameWorld().economy().getCredits()).isEqualTo(100 - copyPrice(0) - copyPrice(1) - copyPrice(2));
         assertThat(engine.getGameWorld().towers().priceOf(TowerFactory.Type.SNIPER)).isEqualTo(copyPrice(3));
-        assertThat(engine.getGameWorld().towers().priceOf(TowerFactory.Type.SPLASH)).isEqualTo(SplashTower.PRICE);
+        assertThat(engine.getGameWorld().towers().priceOf(TowerFactory.Type.BURST)).isEqualTo(BurstTower.PRICE);
     }
 
     @Test
@@ -1307,7 +1307,7 @@ class GameEngineTest {
         GameEngine engine = FakeGameHost.newBoundEngine(RandomSource.seeded(seed));
         engine.loadLevel(level);
         placeTower(engine, TowerFactory.Type.SNIPER, 0, 1);
-        placeTower(engine, TowerFactory.Type.SPLASH, 1, 1);
+        placeTower(engine, TowerFactory.Type.BURST, 1, 1);
         placeTower(engine, TowerFactory.Type.MORTAR, 2, 1);
         placeTower(engine, TowerFactory.Type.SEEKER, 3, 1);
         placeTower(engine, TowerFactory.Type.PULSE, 4, 1);
@@ -1834,9 +1834,9 @@ class GameEngineTest {
         saved.loadLevel(level);
         saved.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
         saved.mouseClicked(BoardFixtures.cellCenter(1), BoardFixtures.cellCenter(1));
-        saved.startPlacing(TowerFactory.Type.SPLASH, SplashTower.RANGE);
+        saved.startPlacing(TowerFactory.Type.BURST, BurstTower.RANGE);
         saved.mouseClicked(BoardFixtures.cellCenter(1), BoardFixtures.cellCenter(3));
-        Tower burst = towerOfType(saved, TowerFactory.Type.SPLASH);
+        Tower burst = towerOfType(saved, TowerFactory.Type.BURST);
         burst.earnXp(1_000_000);
         burst.buyPath(UpgradePaths.named(burst, "Arc"));
         saved.requestJumpToWave(3);
@@ -1862,9 +1862,9 @@ class GameEngineTest {
                 new WaveDefinition("walker")), 100_000);
         GameEngine saved = FakeGameHost.newBoundEngine();
         saved.loadLevel(level);
-        saved.startPlacing(TowerFactory.Type.SPLASH, SplashTower.RANGE);
+        saved.startPlacing(TowerFactory.Type.BURST, BurstTower.RANGE);
         saved.mouseClicked(BoardFixtures.cellCenter(1), BoardFixtures.cellCenter(3));
-        Tower burst = towerOfType(saved, TowerFactory.Type.SPLASH);
+        Tower burst = towerOfType(saved, TowerFactory.Type.BURST);
         burst.earnXp(1_000_000);
         List<UpgradeNode> chain = List.of(UpgradePaths.named(burst, "Hexer"),
                 UpgradePaths.named(burst, "Hex of Doom"));
@@ -1913,7 +1913,7 @@ class GameEngineTest {
 
         Optional<String> problem = loaded.restore(GameSave.of(level.name(), 1, new EconomyState(50, 0, 5), List.of(
                 TowerSave.of(TowerFactory.Type.SNIPER, new Point(1, 1), List.of(), first).withPaid(77),
-                TowerSave.of(TowerFactory.Type.SPLASH, new Point(1, 1), List.of(), TowerTally.of(999, 9999L, 9))
+                TowerSave.of(TowerFactory.Type.BURST, new Point(1, 1), List.of(), TowerTally.of(999, 9999L, 9))
                         .withPaid(5))));
 
         assertThat(problem).hasValueSatisfying(text -> assertThat(text).contains("1,1"));

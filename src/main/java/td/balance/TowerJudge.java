@@ -39,11 +39,11 @@ final class TowerJudge {
             Rule.of("The Sniper is the top single-target tower", Relation.CEILING, "SNIPER", "single", "stream", "boss"),
             Rule.of("Against armor and plating the Aerie is the top single-target tower", Relation.CEILING, "SEEKER",
                     "armored", "plated"),
-            Rule.of("The Burst before its fork is the weakest area tower", Relation.FLOOR, "SPLASH", "group")
+            Rule.of("The Burst before its fork is the weakest area tower", Relation.FLOOR, "BURST", "group")
                     .beforeFork().against("MORTAR", "CINDER"),
-            Rule.of("The Burst before its fork is about equal to the Obelisk on a group", Relation.EQUAL, "SPLASH", "group")
+            Rule.of("The Burst before its fork is about equal to the Obelisk on a group", Relation.EQUAL, "BURST", "group")
                     .beforeFork().against("PULSE"),
-            Rule.of("No tower is weaker on one target than the Burst before its fork", Relation.FLOOR, "SPLASH",
+            Rule.of("No tower is weaker on one target than the Burst before its fork", Relation.FLOOR, "BURST",
                     "single", "stream").beforeFork());
 
     private final TowerSheet sheet;

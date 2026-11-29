@@ -4,12 +4,12 @@ import org.junit.jupiter.api.Test;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.tower.aura.AuraTower;
+import td.tower.burst.BurstTower;
 import td.tower.cinder.CinderTower;
 import td.tower.mortar.MortarTower;
 import td.tower.pulse.PulseTower;
 import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
-import td.tower.splash.SplashTower;
 import td.tower.upgrade.Mechanic;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.UpgradeNode;
@@ -118,8 +118,8 @@ class TowerStatCatalogueTest {
         }
 
         @Override
-        public Checked visitSplashTower(Tower tower, SplashTower splash) {
-            return Checked.of(tower, splash, SplashTower.BASE);
+        public Checked visitBurstTower(Tower tower, BurstTower burst) {
+            return Checked.of(tower, burst, BurstTower.BASE);
         }
 
         @Override

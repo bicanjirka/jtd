@@ -33,7 +33,7 @@ final class TowerArt {
     static final double LIFT = -0.42;
 
     static final int SNIPER = rgb(TowerLook.SNIPER);
-    static final int BURST = rgb(TowerLook.SPLASH);
+    static final int BURST = rgb(TowerLook.BURST);
     static final int STORM = rgb(TowerLook.STORMCALLER);
     static final int HEXER = rgb(TowerLook.HEXER);
     static final int MORTAR = rgb(TowerLook.MORTAR);
@@ -48,7 +48,7 @@ final class TowerArt {
     static final Color PAPER_GAP = new Color(0x0d0e10);
 
     /** Tier colours for the Upgrades panel and the unlock ring: Tier 0, I, II, III, a row per look. */
-    static final TowerLook[] TIER_LOOKS = {TowerLook.SNIPER, TowerLook.SPLASH, TowerLook.STORMCALLER, TowerLook.HEXER,
+    static final TowerLook[] TIER_LOOKS = {TowerLook.SNIPER, TowerLook.BURST, TowerLook.STORMCALLER, TowerLook.HEXER,
         TowerLook.MORTAR, TowerLook.CINDER, TowerLook.SEEKER, TowerLook.PULSE, TowerLook.AURA};
     static final int[][] TIERS = tiers();
 
@@ -191,7 +191,7 @@ final class TowerArt {
     static TowerLook look(String id, State s) {
         return switch (id) {
             case "sniper" -> TowerLook.SNIPER;
-            case "burst" -> TowerLook.SPLASH;
+            case "burst" -> TowerLook.BURST;
             case "stormcaller" -> TowerLook.STORMCALLER;
             case "hexer" -> TowerLook.HEXER;
             case "mortar" -> TowerLook.MORTAR;

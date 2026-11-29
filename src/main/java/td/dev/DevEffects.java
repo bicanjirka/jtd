@@ -12,7 +12,7 @@ import td.tower.TowerModifiers;
 import td.tower.TowerStat;
 import td.tower.TowerStatus;
 import td.tower.TowerTerm;
-import td.tower.splash.BlightHex;
+import td.tower.burst.BlightHex;
 import td.util.TickRate;
 
 import java.util.List;

@@ -32,7 +32,7 @@ public final class LookChecks {
     private static final double LANE_READABLE = 2.5;
     private static final int CHEVRON_ALPHA = 210;
     /** Tower identities are the band's ceiling: nothing that persists is more saturated than the most saturated one. */
-    private static final List<TowerLook> IDENTITIES = List.of(TowerLook.SNIPER, TowerLook.SPLASH,
+    private static final List<TowerLook> IDENTITIES = List.of(TowerLook.SNIPER, TowerLook.BURST,
             TowerLook.STORMCALLER, TowerLook.HEXER, TowerLook.MORTAR, TowerLook.CINDER, TowerLook.SEEKER,
             TowerLook.PULSE, TowerLook.AURA);
     private static final List<ZoneLook> FIELDS = List.of(ZoneLook.BURNING, ZoneLook.TAR, ZoneLook.FROST,

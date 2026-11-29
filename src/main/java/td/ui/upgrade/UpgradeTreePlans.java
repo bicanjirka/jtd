@@ -24,17 +24,17 @@ final class UpgradeTreePlans {
             tier(row(node("tier.3", 0f), node("sniper.heavy_rounds", 1.3f), cluster("Finisher", 2.4f),
                     node("sniper.killing_spree", 4.5f), node("sniper.unbroken_aim", 5.6f))));
 
-    private static final UpgradeTreePlan SPLASH = UpgradeTreePlan.of(
+    private static final UpgradeTreePlan BURST = UpgradeTreePlan.of(
             tier(row(node("base.range", 1.3f), cluster("Stones", 2.7f))),
-            tier(row(node("tier.1", 0f), node("splash.arc", 1.3f), cluster("Stormcaller or Hexer", 2.7f),
+            tier(row(node("tier.1", 0f), node("burst.arc", 1.3f), cluster("Stormcaller or Hexer", 2.7f),
                     cluster("Hex", 4.9f))),
-            tier(row(node("tier.2", 0f), node("base.range.2", 1.3f), node("splash.conductor", 3.7f),
-                    node("splash.contagion", 3.7f), cluster("Arc's path", 4.9f), node("splash.reckoning", 4.9f),
-                    node("splash.blight_cloud", 5.9f))),
-            tier(row(node("tier.3", 0f), node("splash.hard_stones", 1.3f),
-                    node("splash.high_voltage", 2.7f), node("splash.soul_harvest", 2.7f), node("splash.feedback", 3.7f),
-                    node("splash.hex_of_backlash", 3.7f), cluster("Storm", 4.9f), node("splash.twin_hex", 4.9f),
-                    node("splash.choking_hexes", 5.9f))));
+            tier(row(node("tier.2", 0f), node("base.range.2", 1.3f), node("burst.conductor", 3.7f),
+                    node("burst.contagion", 3.7f), cluster("Arc's path", 4.9f), node("burst.reckoning", 4.9f),
+                    node("burst.blight_cloud", 5.9f))),
+            tier(row(node("tier.3", 0f), node("burst.hard_stones", 1.3f),
+                    node("burst.high_voltage", 2.7f), node("burst.soul_harvest", 2.7f), node("burst.feedback", 3.7f),
+                    node("burst.hex_of_backlash", 3.7f), cluster("Storm", 4.9f), node("burst.twin_hex", 4.9f),
+                    node("burst.choking_hexes", 5.9f))));
 
     private static final UpgradeTreePlan MORTAR = UpgradeTreePlan.of(
             tier(row(node("mortar.big_bore", 1.3f), node("mortar.predictive_fire", 2.4f),
@@ -81,7 +81,7 @@ final class UpgradeTreePlans {
     static UpgradeTreePlan of(TowerFactory.Type type) {
         return switch (type) {
             case SNIPER -> SNIPER;
-            case SPLASH -> SPLASH;
+            case BURST -> BURST;
             case MORTAR -> MORTAR;
             case CINDER -> CINDER;
             case SEEKER -> SEEKER;

@@ -15,7 +15,7 @@ import td.enemy.EnemyMobVisitor;
 import td.enemy.Rank;
 import td.tower.Tower;
 import td.tower.TowerTerm;
-import td.tower.splash.TowerlessHexCaster;
+import td.tower.burst.TowerlessHexCaster;
 import td.util.GameStartupException;
 import td.wave.Wave;
 import td.wave.WaveContent;

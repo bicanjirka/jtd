@@ -6,9 +6,9 @@ import td.fixtures.BoardFixtures;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
+import td.tower.burst.BurstTower;
 import td.tower.pulse.PulseTower;
 import td.tower.sniper.SniperTower;
-import td.tower.splash.SplashTower;
 import td.world.GameWorld;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -110,22 +110,22 @@ class FireRateTest {
         }
     }
 
-    private static Run splashShots(float bonus) {
+    private static Run burstShots(float bonus) {
         GameWorld world = board();
-        ComposedTower<SplashTower> tower = TowerFixtures.splash(world, 3, 3);
+        ComposedTower<BurstTower> tower = TowerFixtures.burst(world, 3, 3);
         tower.parts().statuses().grant(TowerStatus.timed(TowerTerm.HASTE, TowerModifiers.attackSpeed(bonus), Integer.MAX_VALUE / 2));
         FakeEnemyMob target = FakeEnemyMob.at(tower.getX() + 10, tower.getY());
         world.enemies().setEnemies(new EnemyMob[]{target});
         for (int t = 1; t <= TICKS; t++) {
             tower.doTick(t);
         }
-        return new Run(target.hits().size(), SplashTower.BASE.coolDownMax() + 1);
+        return new Run(target.hits().size(), BurstTower.BASE.coolDownMax() + 1);
     }
 
     @Test
-    void aSplashTowerBlastsExactlyAsOftenAsItsRateSays() {
+    void aBurstTowerBlastsExactlyAsOftenAsItsRateSays() {
         for (float bonus : new float[]{0f, 0.1f, 0.5f, -0.25f}) {
-            Run run = splashShots(bonus);
+            Run run = burstShots(bonus);
 
             assertThat(run.shots()).as("bonus %s", bonus).isEqualTo(expectedShots(TICKS, rateOf(bonus), run.period()));
         }

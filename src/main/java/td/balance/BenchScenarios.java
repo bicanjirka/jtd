@@ -30,7 +30,7 @@ final class BenchScenarios {
     /** The towers a subject's help is measured on: the two cheapest, one that picks a target and one that hits an area. */
     private static final List<BenchLane.Stand> PARTNERS = List.of(
             new BenchLane.Stand(TowerFactory.Type.SNIPER, new Point(5, 0), List.of()),
-            new BenchLane.Stand(TowerFactory.Type.SPLASH, BenchLane.SECOND, List.of()));
+            new BenchLane.Stand(TowerFactory.Type.BURST, BenchLane.SECOND, List.of()));
     /** The scenarios pairs of towers fight. */
     private static final List<String> PAIRED = List.of("stream", "group", "armored", "hidden");
     /** Five Snipers beside the subject: the focused fire a support's payout is measured on. */

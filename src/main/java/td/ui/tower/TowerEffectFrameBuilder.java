@@ -4,12 +4,12 @@ import td.path.Vec2;
 import td.tower.Tower;
 import td.tower.TowerVisitor;
 import td.tower.aura.AuraTower;
+import td.tower.burst.BurstTower;
 import td.tower.cinder.CinderTower;
 import td.tower.mortar.MortarTower;
 import td.tower.pulse.PulseTower;
 import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
-import td.tower.splash.SplashTower;
 import td.ui.render.BoardFlashDraw;
 import td.ui.render.MarkerLook;
 import td.ui.render.PlacedDraw;
@@ -39,7 +39,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     private final SeekerEffectFrameBuilder seeker;
     private final MortarEffectFrameBuilder mortar;
     private final SniperEffectFrameBuilder sniper;
-    private final SplashEffectFrameBuilder splash;
+    private final BurstEffectFrameBuilder burst;
 
     public TowerEffectFrameBuilder(GameWorld world, TowerSelection selection, int gameTime, double interpolationAlpha,
             double animationSeconds) {
@@ -51,7 +51,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         this.seeker = new SeekerEffectFrameBuilder(this.frame, world);
         this.mortar = new MortarEffectFrameBuilder(this.frame, world);
         this.sniper = new SniperEffectFrameBuilder(this.frame, world);
-        this.splash = new SplashEffectFrameBuilder(this.frame, world);
+        this.burst = new BurstEffectFrameBuilder(this.frame, world);
     }
 
     /** A marker in the tower's top-right corner while an enemy disrupts it. */
@@ -84,8 +84,8 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         return null;
     }
 
-    public Void visitSplashTower(Tower tower, SplashTower splash) {
-        this.splash.add(tower, splash);
+    public Void visitBurstTower(Tower tower, BurstTower burst) {
+        this.burst.add(tower, burst);
         return null;
     }
 

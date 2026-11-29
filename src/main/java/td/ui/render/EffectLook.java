@@ -15,9 +15,9 @@ public enum EffectLook implements ColorRole {
     /** The one mark on a tower that has an upgrade it can buy now. */
     UPGRADE_READY,
     /** A Burst's blast: its first flash, its ring as it spreads, bright, and darkening as it grows. */
-    SPLASH_FLASH,
-    SPLASH_DETONATION,
-    SPLASH_DETONATION_DARK,
+    BURST_FLASH,
+    BURST_DETONATION,
+    BURST_DETONATION_DARK,
     /** The Stormcaller's blast, in the colour of its body... */
     STORMCALLER_FLASH,
     STORMCALLER_DETONATION,

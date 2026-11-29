@@ -21,17 +21,17 @@ final class StrategyBuilds {
     }
 
     private static final Map<TowerFactory.Type, List<Strategy>> STRATEGIES = new EnumMap<>(Map.of(
-            TowerFactory.Type.SPLASH, List.of(
-                    new Strategy("doom", Set.of("base.range", "splash.hexer", "splash.hex_of_doom", "splash.reckoning", "splash.contagion", "splash.twin_hex", "base.range.2", "splash.soul_harvest", "splash.hard_stones")),
-                    new Strategy("blight", Set.of("base.range", "splash.hexer", "splash.hex_of_blight", "splash.blight_cloud", "splash.choking_hexes", "splash.twin_hex", "base.range.2", "splash.soul_harvest", "splash.hard_stones")),
-                    new Strategy("shockwave", Set.of("base.range", "splash.stormcaller",
-                            "splash.arc", "splash.chain_lightning", "base.range.2",
-                            "splash.shockwave", "splash.high_voltage",
-                            "splash.hard_stones")),
-                    new Strategy("thunderstrike", Set.of("base.range", "splash.stormcaller",
-                            "splash.arc", "splash.chain_lightning", "base.range.2",
-                            "splash.thunderstrike", "splash.high_voltage",
-                            "splash.hard_stones"))),
+            TowerFactory.Type.BURST, List.of(
+                    new Strategy("doom", Set.of("base.range", "burst.hexer", "burst.hex_of_doom", "burst.reckoning", "burst.contagion", "burst.twin_hex", "base.range.2", "burst.soul_harvest", "burst.hard_stones")),
+                    new Strategy("blight", Set.of("base.range", "burst.hexer", "burst.hex_of_blight", "burst.blight_cloud", "burst.choking_hexes", "burst.twin_hex", "base.range.2", "burst.soul_harvest", "burst.hard_stones")),
+                    new Strategy("shockwave", Set.of("base.range", "burst.stormcaller",
+                            "burst.arc", "burst.chain_lightning", "base.range.2",
+                            "burst.shockwave", "burst.high_voltage",
+                            "burst.hard_stones")),
+                    new Strategy("thunderstrike", Set.of("base.range", "burst.stormcaller",
+                            "burst.arc", "burst.chain_lightning", "base.range.2",
+                            "burst.thunderstrike", "burst.high_voltage",
+                            "burst.hard_stones"))),
             TowerFactory.Type.SNIPER, List.of(
                     new Strategy("crit", Set.of("sniper.steady_aim", "sniper.rifling",
                             "sniper.fourth_shot", "sniper.keen_eye", "sniper.deadeye", "sniper.hollow_point",

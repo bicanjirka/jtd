@@ -4,11 +4,11 @@ SNIPER	Sniper	0	Tier 0	full:0	30	7.38	22.16	0.74	1.11	stream, armored, resist, e
 SNIPER	Sniper	1	Tier I	full:1	70	13.55	40.70	0.58	1.16	stream, resist, fast, elusive, regen, tank, controlled	ok
 SNIPER	Sniper	2	Tier II	full:2:sniper.hollow_point	120	16.63	49.93	0.42	1.02	resist, elusive, regen, tank	ok
 SNIPER	Sniper	3	Tier III	full:3:sniper.hollow_point	210	29.94	89.93	0.43	0.93	stream, resist, fast, elusive, regen, tank, controlled	ok
-SPLASH	Burst	-1	bare	bare	15	5.40	16.22	1.08	1.05	stream, group, resist, elusive, regen, tank, controlled	ok
-SPLASH	Burst	0	Tier 0	full:0	30	6.84	20.55	0.69	1.03	group	ok
-SPLASH	Burst	1	Tier I	full:splash.hexer:1:splash.hex_of_blight	50	8.44	25.35	0.51	1.01	-	ok
-SPLASH	Burst	2	Tier II	full:splash.stormcaller:2:splash.wild_arc	135	17.14	51.49	0.38	0.93	group	ok
-SPLASH	Burst	3	Tier III	full:splash.stormcaller:3:splash.wild_arc	250	40.94	122.94	0.49	1.06	-	ok
+BURST	Burst	-1	bare	bare	15	5.40	16.22	1.08	1.05	stream, group, resist, elusive, regen, tank, controlled	ok
+BURST	Burst	0	Tier 0	full:0	30	6.84	20.55	0.69	1.03	group	ok
+BURST	Burst	1	Tier I	full:burst.hexer:1:burst.hex_of_blight	50	8.44	25.35	0.51	1.01	-	ok
+BURST	Burst	2	Tier II	full:burst.stormcaller:2:burst.wild_arc	135	17.14	51.49	0.38	0.93	group	ok
+BURST	Burst	3	Tier III	full:burst.stormcaller:3:burst.wild_arc	250	40.94	122.94	0.49	1.06	-	ok
 MORTAR	Mortar	-1	bare	bare	20	5.55	16.67	0.83	0.81	group	ok
 MORTAR	Mortar	0	Tier 0	full:0	40	8.59	25.79	0.64	0.97	-	ok
 MORTAR	Mortar	1	Tier I	full:1	65	12.52	37.61	0.58	1.15	group, boss	ok

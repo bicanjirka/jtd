@@ -24,7 +24,7 @@ public final class AsciiBoardRenderer {
     private static char towerChar(TowerLook look) {
         return switch (look) {
             case SNIPER -> '1';
-            case SPLASH, STORMCALLER, HEXER -> '2';
+            case BURST, STORMCALLER, HEXER -> '2';
             case PULSE, BURDEN, GRAVITY, UMBRA -> '4';
             case AURA -> 'A';
             case MORTAR -> 'M';

@@ -99,7 +99,7 @@ class AuraTowerTest {
         Tower near = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
         this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, (int) this.outside(), 0));
         this.beaconAt(0, 0);
-        Tower later = this.place(TowerFixtures.tower(TowerFactory.Type.SPLASH, this.context, 0, 0));
+        Tower later = this.place(TowerFixtures.tower(TowerFactory.Type.BURST, this.context, 0, 0));
 
         assertThat(beacon.kind().litTowers()).containsExactly(near, later);
     }
@@ -223,7 +223,7 @@ class AuraTowerTest {
         this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
         this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
         this.place(TowerFixtures.tower(TowerFactory.Type.MORTAR, this.context, 0, 0));
-        this.place(TowerFixtures.tower(TowerFactory.Type.SPLASH, this.context, 0, 0));
+        this.place(TowerFixtures.tower(TowerFactory.Type.BURST, this.context, 0, 0));
         FakeEnemyMob inside = FakeEnemyMob.at(0, 0);
         this.enemies(inside);
 
@@ -308,7 +308,7 @@ class AuraTowerTest {
         ComposedTower<AuraTower> beacon = this.beaconWith("Kinship");
         Tower sniper = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
         this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
-        this.place(TowerFixtures.tower(TowerFactory.Type.SPLASH, this.context, 0, 0));
+        this.place(TowerFixtures.tower(TowerFactory.Type.BURST, this.context, 0, 0));
         this.place(TowerFixtures.tower(TowerFactory.Type.MORTAR, this.context, 0, 0));
         this.place(TowerFixtures.tower(TowerFactory.Type.MORTAR, this.context, (int) this.outside(), 0));
 

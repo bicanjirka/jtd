@@ -4,10 +4,10 @@ package td.ui.render;
  * {@code td.ui.tower.TowerFoundations} hold each one's art. A fork or a pick that changes what a tower is has a look of its own. */
 public enum TowerLook {
     SNIPER,
-    SPLASH,
-    /** A Splash forked to Arc. */
+    BURST,
+    /** A Burst forked to Arc. */
     STORMCALLER,
-    /** A Splash forked to Hex. */
+    /** A Burst forked to Hex. */
     HEXER,
     PULSE,
     /** A Pulse whose stone carries the rune of a bar over a chevron. */

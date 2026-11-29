@@ -241,7 +241,7 @@ first trees (an unquantified "+X" in the source doc became +25%, an unquantified
 Feature 7's balance pass sets the final numbers.
 
 - **Where:** `UpgradeTier.standard()`, and the `private static final UpgradeNode` constants in every
-  leaf under `td.tower` (`SniperTower`/`SplashTower`/`PulseTower`/`MortarTower`/`SeekerTower`/
+  leaf under `td.tower` (`SniperTower`/`BurstTower`/`PulseTower`/`MortarTower`/`SeekerTower`/
   `CinderTower`/`AuraTower`).
 - **Approach:** play each of the built-in levels with every node bought at least once, and adjust price and stat-bonus
   values until each node feels like a meaningful, roughly-comparable-in-power choice rather than
