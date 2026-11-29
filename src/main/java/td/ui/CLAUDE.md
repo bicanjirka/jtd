@@ -79,8 +79,8 @@ keeps the seam honest.
   small mark or shadow through `Stamps` (keyed by everything its drawing reads), a soft light through `Glows`, a
   zone's or field's ground through `KeptPatches` (only what stands or flickers on it is painted live), a flame or a
   puff through `Stamps` in size and strength steps. Shapes are filled live only for what moves.
-- Of a tower's own picture only its idle lights (`Build.light`, sparks, a swirl and runes among them), a tier's rise
-  and a placed tower settling are painted live; what moves round it (the nest, birds, a flame, a casing, steam) is a
+- Of a tower's own picture only its idle lights (`Build.light`, sparks, a swirl and runes among them, in
+  `TowerLightArt`), a tier's rise and a placed tower settling are painted live; what moves round it (the nest, birds, a flame, a casing, steam) is a
   `TowerEffectDraw`. A live stroke or size is a share of `scale`, never a pixel constant: the art sheets paint with a
   scale of 1.
 - Idle life runs on the wall clock (a light, a slow scan, the nest turning, birds circling); a moment (a shot, a

@@ -16,7 +16,6 @@ import java.awt.Shape;
 import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
-import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.Collections;
@@ -26,7 +25,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.function.Consumer;
 
 /**
  * Paints a tower in the raised view: a body of lit parts, the head it aims, a soft shadow on the ground and the lights
@@ -81,17 +79,6 @@ final class TowerSprites {
     private static final float BUILD_DUST_STROKE_CELLS = 0.02f;
     private static final Color BUILD_DUST = new Color(0xb9bcc8);
 
-    private static final double BREATH_SECONDS = 3.4;
-    private static final float BREATH_ALPHA = 0.34f;
-    private static final float BREATH_ALPHA_SWING = 0.26f;
-    private static final float BREATH_RADIUS_SWING = 0.16f;
-    private static final float FLICKER_ALPHA = 0.5f;
-    private static final double GLINT_SECONDS = 5.5;
-    private static final double GLINT_SHOWS_SECONDS = 0.45;
-    private static final double SWEEP_SECONDS = 7.0;
-    private static final float SWEEP_ALPHA = 0.75f;
-    private static final double SWEEP_HALF_WIDTH = Math.toRadians(16);
-
     /** Where a head points in a still picture, and the room a tower takes in one, in cells. */
     private static final double STILL_HEADING = Math.toRadians(-35);
     private static final double STILL_ROOM_CELLS = 2.0;
@@ -139,19 +126,20 @@ final class TowerSprites {
     static void paintShadow(Graphics2D g2, TowerSpriteDraw tower, int scale, SceneLight light) {
         double footprint = TowerFoundations.footprint(tower.tier()) * scale * settled(tower.buildProgress());
         Color colour = light.shadowOf(SHADOW_ALPHA);
-        Consumer<Graphics2D> shadow = g -> {
-            g.setColor(colour);
-            g.fill(new Ellipse2D.Double(footprint * 0.14 - footprint * 1.06, footprint * 0.16 - footprint * 1.02,
-                    footprint * 2.12, footprint * 2.04));
-        };
         if (tower.buildProgress() < 1f) {
             g2.translate(tower.centerX(), tower.centerY());
-            shadow.accept(g2);
+            shadow(g2, footprint, colour);
             g2.translate(-tower.centerX(), -tower.centerY());
         } else {
             Stamps.paint(g2, new ShadowLook(tower.tier(), scale, colour), tower.centerX(), tower.centerY(), footprint * 1.3,
-                    shadow);
+                    g -> shadow(g, footprint, colour));
         }
+    }
+
+    private static void shadow(Graphics2D g, double footprint, Color colour) {
+        g.setColor(colour);
+        g.fill(new Ellipse2D.Double(footprint * 0.14 - footprint * 1.06, footprint * 0.16 - footprint * 1.02,
+                footprint * 2.12, footprint * 2.04));
     }
 
     private record ShadowLook(int tier, int scale, Color colour) {
@@ -173,7 +161,7 @@ final class TowerSprites {
             paintTower(g2, tower, tower.tier(), scale, 1f, 1f, light);
         }
         if (build >= 1f) {
-            paintLights(g2, tower, scale);
+            TowerLightArt.paint(g2, tower, scale);
         }
     }
 
@@ -236,19 +224,19 @@ final class TowerSprites {
             float fade = 1f - progress / RISE_FLASH_SHARE;
             float radius = scale * (float) TowerFoundations.footprint(tower.tier()) * 1.5f;
             float top = y - (float) (LIFT * TowerFoundations.of(tower.look(), tower.tier()).anchors().top() * scale * 0.5);
-            glow(g2, x, top, radius, Color.WHITE, RISE_FLASH_ALPHA * fade);
+            TowerLightArt.glow(g2, x, top, radius, Color.WHITE, RISE_FLASH_ALPHA * fade);
         }
         float radius = scale * (RISE_RING_FROM_CELLS + (RISE_RING_TO_CELLS - RISE_RING_FROM_CELLS) * progress);
         Stroke stroke = g2.getStroke();
         g2.setStroke(new BasicStroke(scale * RISE_RING_STROKE_CELLS));
-        g2.setColor(faded(tier, 0.9f * (1f - progress)));
+        g2.setColor(TowerLightArt.faded(tier, 0.9f * (1f - progress)));
         g2.draw(new Ellipse2D.Float(x - radius, y - radius, radius * 2, radius * 2));
         g2.setStroke(stroke);
         float eased = (float) Easing.out(progress);
         float reach = scale * (RISE_SPARK_FROM_CELLS + (RISE_SPARK_TO_CELLS - RISE_SPARK_FROM_CELLS) * eased);
         float climb = scale * RISE_SPARK_CLIMB_CELLS * (float) Math.sin(Math.PI * progress);
         float size = scale * RISE_SPARK_CELLS * (1f - 0.5f * progress);
-        g2.setColor(faded(mixed(tier, Color.WHITE, 0.4f), 1f - progress));
+        g2.setColor(TowerLightArt.faded(mixed(tier, Color.WHITE, 0.4f), 1f - progress));
         for (int i = 0; i < RISE_SPARKS; i++) {
             double bearing = 2 * Math.PI * (i + 0.5) / RISE_SPARKS;
             float sx = x + (float) Math.cos(bearing) * reach;
@@ -263,7 +251,7 @@ final class TowerSprites {
         float dust = footprint + (scale * BUILD_DUST_TO_CELLS - footprint) * progress;
         Stroke stroke = g2.getStroke();
         g2.setStroke(new BasicStroke(scale * (BUILD_DUST_STROKE_CELLS + 0.05f * (1f - progress))));
-        g2.setColor(faded(BUILD_DUST, BUILD_DUST_ALPHA * (1f - progress)));
+        g2.setColor(TowerLightArt.faded(BUILD_DUST, BUILD_DUST_ALPHA * (1f - progress)));
         g2.draw(new Ellipse2D.Float(tower.centerX() - dust, tower.centerY() - dust * 0.8f, dust * 2, dust * 1.6f));
         g2.setStroke(stroke);
         paintTower(g2, tower, tower.tier(), scale, settled(progress), Math.min(1f, progress / BUILD_FADE_SHARE), light);
@@ -326,93 +314,6 @@ final class TowerSprites {
         }
         g2.setTransform(board);
         g2.setComposite(composite);
-    }
-
-    // ---- lights: the only part of an idle tower that is painted live ---------------------------------------------
-
-    private static void paintLights(Graphics2D g2, TowerSpriteDraw tower, int scale) {
-        List<TowerFoundations.Light> lights = TowerFoundations.of(tower.look(), tower.tier(), tower.pose()).lights();
-        if (lights.isEmpty()) {
-            return;
-        }
-        double cos = Math.cos(tower.headingRadians());
-        double sin = Math.sin(tower.headingRadians());
-        double seconds = tower.lifeSeconds();
-        int seed = tower.boardX() * 31 + tower.boardY();
-        for (int i = 0; i < lights.size(); i++) {
-            TowerFoundations.Light light = lights.get(i);
-            double lx = light.turning() ? light.x() * cos - light.y() * sin : light.x();
-            double ly = light.turning() ? light.x() * sin + light.y() * cos : light.y();
-            float x = tower.centerX() + (float) (lx * scale);
-            float y = tower.centerY() + (float) ((ly - LIFT * light.z()) * scale);
-            float radius = (float) (light.radius() * scale);
-            switch (light.life()) {
-                case BREATH -> {
-                    float breath = (float) Math.sin(2 * Math.PI * seconds / BREATH_SECONDS);
-                    glow(g2, x, y, radius * (1f + BREATH_RADIUS_SWING * breath), light.color(),
-                            BREATH_ALPHA + BREATH_ALPHA_SWING * breath);
-                }
-                case FLICKER -> {
-                    float flick = (float) (0.5 * Math.sin(seconds * 23.0) + 0.3 * Math.sin(seconds * 37.7 + 1.3)
-                            + 0.2 * Math.sin(seconds * 61.1 + 0.4));
-                    glow(g2, x, y, radius * (1.15f + 0.45f * flick), light.color(), FLICKER_ALPHA + 0.3f * flick);
-                }
-                case GLINT -> {
-                    double since = seconds % GLINT_SECONDS;
-                    if (since < GLINT_SHOWS_SECONDS) {
-                        float shine = (float) Math.sin(Math.PI * since / GLINT_SHOWS_SECONDS);
-                        g2.setColor(faded(light.color(), shine));
-                        g2.fill(glint(x, y, radius * (0.4f + 0.6f * shine)));
-                    }
-                }
-                case SWEEP -> {
-                    double turn = 2 * Math.PI * seconds / SWEEP_SECONDS;
-                    g2.setPaint(new RadialGradientPaint(x, y, radius, new float[] {0f, 1f},
-                            new Color[] {faded(light.color(), SWEEP_ALPHA), faded(light.color(), 0f)}));
-                    g2.fill(ray(x, y, radius, turn));
-                    g2.fill(ray(x, y, radius, turn + Math.PI));
-                }
-                case SPARKS -> TowerLifeArt.sparks(g2, x, y, radius, scale, light.color(), seconds, seed);
-                case SWIRL -> TowerLifeArt.swirl(g2, x, y, radius, light.color(), seconds, seed);
-                case RUNE -> TowerLifeArt.rune(g2, x, y, radius, light.color(), seconds,
-                        (tower.centerY() - y) / (double) scale);
-            }
-        }
-    }
-
-    private static void glow(Graphics2D g2, float x, float y, float radius, Color color, float alpha) {
-        if (radius <= 0f || alpha <= 0f) {
-            return;
-        }
-        Glows.paint(g2, x, y, radius, color, alpha);
-    }
-
-    private static Shape glint(float x, float y, float size) {
-        float waist = size * 0.16f;
-        Path2D.Float star = new Path2D.Float();
-        star.moveTo(x, y - size);
-        star.lineTo(x + waist, y - waist);
-        star.lineTo(x + size, y);
-        star.lineTo(x + waist, y + waist);
-        star.lineTo(x, y + size);
-        star.lineTo(x - waist, y + waist);
-        star.lineTo(x - size, y);
-        star.lineTo(x - waist, y - waist);
-        star.closePath();
-        return star;
-    }
-
-    private static Shape ray(float x, float y, float reach, double bearing) {
-        Path2D.Float ray = new Path2D.Float();
-        ray.moveTo(x, y);
-        ray.lineTo(x + Math.cos(bearing - SWEEP_HALF_WIDTH) * reach, y + Math.sin(bearing - SWEEP_HALF_WIDTH) * reach);
-        ray.lineTo(x + Math.cos(bearing + SWEEP_HALF_WIDTH) * reach, y + Math.sin(bearing + SWEEP_HALF_WIDTH) * reach);
-        ray.closePath();
-        return ray;
-    }
-
-    private static Color faded(Color color, float alpha) {
-        return new Color(color.getRed(), color.getGreen(), color.getBlue(), Math.round(Math.clamp(alpha, 0f, 1f) * 255));
     }
 
     private static Color mixed(Color from, Color to, float share) {
