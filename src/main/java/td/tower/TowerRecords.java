@@ -25,10 +25,8 @@ final class TowerRecords {
         return new TowerRecord(tally, this.purchases.paid(), this.purchases.use());
     }
 
-    /** What the tower was bought for is fixed when it is built, so {@code record}'s price is not read. */
-    void restore(TowerRecord record) {
-        TowerTally tally = record.tally();
-        this.purchases.restore(record.use(), this.published.upgrades().owned());
+    void restore(TowerTally tally, TowerUse use) {
+        this.purchases.restore(use, this.published.upgrades().owned());
         this.accounting.restore(tally.damageDealt(), tally.kills());
         this.growth.restore(tally.xp(), tally.xpCarried());
     }

@@ -671,7 +671,7 @@ class ComposedTowerTest {
         built.earnXp(150);
         ComposedTower<FakeTower> loaded = this.withBoltOnTierOne(1);
 
-        loaded.restore(built.record());
+        loaded.restore(built.record().tally(), built.record().use());
         loaded.beginTick(10);
 
         assertThat(built.upgrades().owned()).isEmpty();
@@ -932,7 +932,7 @@ class ComposedTowerTest {
         ComposedTower<FakeTower> built = FakeTower.offering(this.context, 0, 0, UpgradeTree.none());
         ComposedTower<FakeTower> loaded = FakeTower.offering(this.context, 1, 0, UpgradeTree.none());
 
-        loaded.restore(built.record());
+        loaded.restore(built.record().tally(), built.record().use());
         loaded.beginTick(10);
 
         assertThat(loaded.ticksSincePlaced(11, 5)).isEmpty();

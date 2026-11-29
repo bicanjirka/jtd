@@ -6,8 +6,8 @@ public interface TowerRecordKeeper {
     TowerRecord record();
 
     /**
-     * Takes up {@code record} in place of its own: for a tower just rebuilt from a saved game. What it was bought for
-     * is fixed when it is built, so a rebuilt tower is built at the saved price and the record's is not read here.
+     * Takes up {@code tally} and {@code use} in place of its own: for a tower just rebuilt from a saved game. What it
+     * was bought for is fixed when it is built, at the saved price, so it is not taken up here.
      */
-    void restore(TowerRecord record);
+    void restore(TowerTally tally, TowerUse use);
 }

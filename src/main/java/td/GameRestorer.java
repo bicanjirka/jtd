@@ -133,7 +133,7 @@ final class GameRestorer {
                 }
             }, () -> missing.add(new RestoreProblem.NoSuchUpgrade(saved.type(), saved.cell(), id)));
         }
-        tower.restore(saved.record(tower.record().paid()));
+        tower.restore(saved.tally(), saved.use());
         return missing;
     }
 }

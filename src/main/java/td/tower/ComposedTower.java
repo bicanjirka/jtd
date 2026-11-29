@@ -310,8 +310,8 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
     }
 
     @Override
-    public void restore(TowerRecord record) {
-        this.made.records().restore(record);
+    public void restore(TowerTally tally, TowerUse use) {
+        this.made.records().restore(tally, use);
     }
 
     @Override

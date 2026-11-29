@@ -86,7 +86,7 @@ public final class TowerFixtures {
     public static void setKillCount(Tower tower, int killCount) {
         TowerRecord now = tower.record();
         TowerTally tally = TowerTally.of(now.tally().xp(), now.tally().damageDealt(), killCount);
-        tower.restore(new TowerRecord(tally, now.paid(), now.use()));
+        tower.restore(tally, now.use());
     }
 
     /**
