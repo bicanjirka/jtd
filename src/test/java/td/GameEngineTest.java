@@ -25,7 +25,6 @@ import td.enemy.EnemyDefinition;
 import td.enemy.EnemyInspection;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyObservation;
-import td.enemy.HitResult;
 import td.enemy.HurtSpeedTrait;
 import td.enemy.IdentifiedTrait;
 import td.enemy.ImmunityTrait;
@@ -55,7 +54,6 @@ import td.save.GameSave;
 import td.save.GameSaveText;
 import td.save.TowerSave;
 import td.stat.DisruptionAura;
-import td.stat.StatCurves;
 import td.tower.Tower;
 import td.tower.TowerBuffState;
 import td.tower.TowerFactory;
@@ -150,19 +148,6 @@ class GameEngineTest {
     }
 
 
-
-    @Test
-    void aShieldHoldsAHitBeforeArmorAndArmorCutsOnlyWhatGetsPast() {
-        GameEngine engine = FakeGameHost.newBoundEngine();
-        EnemyMob enemy = spawnOnly(engine, EnemyDefinition.of("resist", "Resist", 100, 1, 1f, BodyArchetype.SQUARE)
-                .withArmor(100f));
-        enemy.applyEffect(Effect.shield(300f, 100, DamageSink.none()));
-
-        HitResult result = enemy.takeHit(Damage.physical(1000), AttackProfile.none());
-
-        assertThat(result.absorbed()).isEqualTo(300);
-        assertThat(result.landed()).isEqualTo(Damage.physical(Math.round(700 * StatCurves.mitigationMultiplier(100f))));
-    }
 
     @Test
     void aShieldedHurtSpeedEnemyStillSpeedsUpWhenHit() {

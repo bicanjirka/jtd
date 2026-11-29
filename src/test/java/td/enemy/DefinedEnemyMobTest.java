@@ -107,6 +107,18 @@ class DefinedEnemyMobTest {
     }
 
     @Test
+    void aShieldHoldsAHitBeforeArmorAndArmorCutsOnlyWhatGetsPast() {
+        EnemyDefinition armored = EnemyFixtures.simpleDefinition("armored").withArmor(100f);
+        DefinedEnemyMob enemy = EnemyFixtures.liveMob(newContext(), armored);
+        enemy.applyEffect(Effect.shield(300f, 100, DamageSink.none()));
+
+        HitResult hit = enemy.takeHit(Damage.physical(1000), AttackProfile.none());
+
+        assertThat(hit.absorbed()).isEqualTo(300);
+        assertThat(hit.landed()).isEqualTo(EnemyFixtures.landedThrough(armored, Damage.physical(700)));
+    }
+
+    @Test
     void lowSpiritMakesAShieldHoldLessOfAHitAndLetsTheRestThrough() {
         GameWorld context = newContext();
         DefinedEnemyMob enemy = EnemyFixtures.plainMob(context, 50, 3);
