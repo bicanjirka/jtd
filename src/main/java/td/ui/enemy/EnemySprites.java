@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.enemy;
 
 import td.ui.paint.SceneLight;
 import td.ui.paint.Tones;
@@ -24,7 +24,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * a lit rim and a shaded far edge, a cap or a raised detail on it, a cast shadow and a glint. A body is many fills, so
  * each is drawn once into a picture and kept; only what moves with every step is painted live.
  */
-final class EnemySprites {
+public final class EnemySprites {
 
     /** A body turns in this many steps; between two of them it reuses the nearer picture. */
     private static final int FACINGS = 64;
@@ -72,7 +72,7 @@ final class EnemySprites {
      * How far above its place on the ground a body is drawn right now, in board pixels: a flyer's hover, a walker's
      * hop. It follows the place itself, so a body that stands still holds still and the game's pause holds it too.
      */
-    static float lift(EnemyLook look, float x, float y, float scale) {
+    public static float lift(EnemyLook look, float x, float y, float scale) {
         EnemyLooks.Form form = EnemyLooks.of(look).form();
         double stride = stride(x, y, scale);
         if (form.hover() > 0f) {

@@ -9,6 +9,8 @@ import td.enemy.SpawnParameters;
 import td.path.Path;
 import td.path.Vec2;
 import td.stat.StatWording;
+import td.ui.enemy.EnemyFrameBuilder;
+import td.ui.enemy.EnemyPainter;
 import td.ui.paint.Hud;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
@@ -58,7 +60,7 @@ public class PanelEnemy extends JPanel {
     private final List<EnemyMob> enemies = new CopyOnWriteArrayList<>();
     private final List<EnemyDefinition> definitions = new ArrayList<>();
     private final List<Rank> ranks = new ArrayList<>();
-    private final EnemyPainter enemyPainter = new EnemyPainter();
+    private final EnemyPainter enemyPainter = new EnemyPainter(SpellPainter::paintRune);
     private final GameWorld contextLocal;
     private List<Integer> enemiesCount = new ArrayList<>();
     private int slotWidth = 0;

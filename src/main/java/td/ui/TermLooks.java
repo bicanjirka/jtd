@@ -12,6 +12,7 @@ import td.tower.TowerFactory;
 import td.tower.TowerTerm;
 import td.tower.splash.SplashTower;
 import td.tower.upgrade.UpgradeNode;
+import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.render.EffectLook;
 import td.ui.render.IconFace;
 import td.ui.render.MarkerLook;

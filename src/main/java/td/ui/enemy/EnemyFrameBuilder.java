@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.enemy;
 
 import td.effect.EffectKind;
 import td.effect.IceKind;
@@ -168,7 +168,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         return (float) (from + (to - from) * alpha);
     }
 
-    static MarkerLook markerLookFor(EffectKind kind) {
+    public static MarkerLook markerLookFor(EffectKind kind) {
         return switch (kind) {
             case CHILL -> MarkerLook.CHILL;
             case BURN -> MarkerLook.BURN;
@@ -208,7 +208,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     }
 
     /** How far over a body of {@code scale} and {@code archetype} the top of its badge row stands, from its centre. */
-    static float badgeRowTop(BodyArchetype archetype, float scale) {
+    public static float badgeRowTop(BodyArchetype archetype, float scale) {
         // A pip's radius and a badge's reach are both at most the badge size.
         return badgeLift(scale * EnemyLooks.of(lookFor(archetype)).reach(), scale) + RANK_BADGE_GAP + RANK_BADGE_SIZE;
     }
@@ -217,7 +217,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         return Math.min(reach, scale * RANK_BADGE_REACH_LIMIT);
     }
 
-    static EnemyLook lookFor(BodyArchetype archetype) {
+    public static EnemyLook lookFor(BodyArchetype archetype) {
         return switch (archetype) {
             case CIRCLE -> EnemyLook.CIRCLE;
             case GHOST -> EnemyLook.GHOST;
@@ -266,7 +266,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         };
     }
 
-    static RankBadge badgeFor(Rank rank) {
+    public static RankBadge badgeFor(Rank rank) {
         return switch (rank) {
             case GRUNT -> RankBadge.NONE;
             case SOLDIER -> RankBadge.ONE_CHEVRON;
@@ -277,7 +277,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     }
 
     /** Every draw of every enemy, each with its place in the board's paint order. */
-    List<PlacedDraw> placed() {
+    public List<PlacedDraw> placed() {
         return this.placed;
     }
 
@@ -628,7 +628,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     }
 
     /** The rune a hex is drawn as; empty for every other kind. */
-    static Optional<HexGlyph> runeFor(EffectKind kind) {
+    public static Optional<HexGlyph> runeFor(EffectKind kind) {
         return switch (kind) {
             case DOOM -> Optional.of(HexGlyph.DOOM);
             case BLIGHT -> Optional.of(HexGlyph.BLIGHT);
@@ -668,7 +668,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
      * {@code enemy}'s body as it stands between the last two ticks, for what is drawn over it from elsewhere; a hidden
      * enemy's is fully cloaked, so it gives nothing away.
      */
-    static EnemyBodyDraw bodyOf(EnemyMob enemy, double interpolationAlpha) {
+    public static EnemyBodyDraw bodyOf(EnemyMob enemy, double interpolationAlpha) {
         return enemy.accept(mob -> {
             boolean dead = mob.isDead();
             float x = dead ? (float) mob.getX() : lerp(mob.getPrevX(), mob.getX(), interpolationAlpha);

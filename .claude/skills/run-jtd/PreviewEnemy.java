@@ -5,7 +5,7 @@ import td.enemy.EnemyDefinition;
 import td.enemy.EnemyMob;
 import td.enemy.Rank;
 import td.enemy.SpawnParameters;
-import td.ui.EnemyFrameBuilder;
+import td.ui.enemy.EnemyFrameBuilder;
 import td.world.GameHost;
 import td.world.GameWorld;
 import td.path.Path;

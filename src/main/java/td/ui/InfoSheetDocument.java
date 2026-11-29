@@ -2,6 +2,7 @@ package td.ui;
 
 import td.term.TermNumbers;
 import td.term.TermText;
+import td.ui.enemy.RankBadgeArt;
 import td.ui.paint.Hud;
 import td.ui.paint.MarkerLooks;
 import td.ui.paint.RoleColors;

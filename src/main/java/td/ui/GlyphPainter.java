@@ -1,5 +1,6 @@
 package td.ui;
 
+import td.ui.enemy.EnemyLooks;
 import td.ui.paint.CashMark;
 import td.ui.paint.GlyphShapes;
 import td.ui.paint.Hud;

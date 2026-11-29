@@ -13,6 +13,7 @@ import td.stat.StatWording;
 import td.term.Side;
 import td.term.TermNumbers;
 import td.term.TermText;
+import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.render.IconFace;
 import td.ui.render.InfoSheet;
 import td.ui.render.SheetIcon;

@@ -1,6 +1,7 @@
 package td.ui;
 
 import td.ui.render.CurseDraw;
+import td.ui.render.HexRuneDraw;
 import td.ui.render.ShockDraw;
 import td.ui.render.SpellBlastDraw;
 import td.ui.render.SpellDraw;
@@ -11,6 +12,11 @@ import java.awt.Graphics2D;
 
 /** Paints a spellcasting Burst's spells, each in its own art. */
 final class SpellPainter {
+
+    /** A hex's rune over the enemy that carries it. */
+    static void paintRune(Graphics2D g2, HexRuneDraw rune) {
+        SpellArt.rune(g2, rune);
+    }
 
     void paint(Graphics2D g2, SpellDraw spell) {
         switch (spell) {

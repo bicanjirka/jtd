@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.enemy;
 
 import java.awt.Shape;
 import java.util.Map;

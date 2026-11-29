@@ -1,5 +1,7 @@
 package td.ui;
 
+import td.ui.enemy.EnemyPainter;
+
 import td.ui.render.EnemyDraw;
 import td.ui.render.EnemyOverlayDraw;
 
@@ -17,6 +19,6 @@ public final class EnemyArtGame {
 
     /** Enemy bodies, then their rank badges and affix pips, as the wave preview paints them. */
     public static void paintEnemies(Graphics2D g, List<EnemyDraw> enemies, List<EnemyOverlayDraw> badges) {
-        new EnemyPainter().paintEnemies(g, enemies, badges);
+        new EnemyPainter(SpellPainter::paintRune).paintEnemies(g, enemies, badges);
     }
 }

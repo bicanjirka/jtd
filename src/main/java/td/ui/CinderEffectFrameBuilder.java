@@ -6,6 +6,7 @@ import td.tower.Tower;
 import td.tower.cinder.Caught;
 import td.tower.cinder.CinderTower;
 import td.tower.cinder.StreamLook;
+import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.render.FlameDraw;
 import td.ui.render.SteamDraw;
 import td.util.ThreadConfined;

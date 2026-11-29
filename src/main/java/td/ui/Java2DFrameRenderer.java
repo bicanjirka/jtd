@@ -1,6 +1,7 @@
 package td.ui;
 
 import td.board.BoardLight;
+import td.ui.enemy.EnemyPainter;
 import td.ui.paint.KeptPatches;
 import td.ui.paint.SceneLight;
 import td.ui.render.BlastGroundDraw;
@@ -37,7 +38,7 @@ import java.awt.RenderingHints;
 public final class Java2DFrameRenderer {
 
     private final GroundPainter groundPainter = new GroundPainter();
-    private final EnemyPainter enemies = new EnemyPainter();
+    private final EnemyPainter enemies = new EnemyPainter(SpellPainter::paintRune);
     private final GroundMarkPainter groundMarks = new GroundMarkPainter();
     private final ProjectilePainter projectiles = new ProjectilePainter();
     private final TowerEffectPainter towerEffects = new TowerEffectPainter(this.projectiles);

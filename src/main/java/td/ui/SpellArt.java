@@ -1,5 +1,7 @@
 package td.ui;
 
+import td.ui.enemy.EnemyLooks;
+import td.ui.enemy.EnemySprites;
 import td.ui.paint.Easing;
 import td.ui.paint.MarkerLooks;
 import td.ui.render.CurseDraw;

@@ -1,5 +1,7 @@
 package td.ui;
 
+import td.ui.enemy.EnemyLooks;
+import td.ui.enemy.EnemySprites;
 import td.ui.render.FlameDraw;
 
 import java.awt.BasicStroke;

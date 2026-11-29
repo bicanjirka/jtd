@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.enemy;
 
 import org.junit.jupiter.api.Test;
 import td.ui.render.EnemyLook;

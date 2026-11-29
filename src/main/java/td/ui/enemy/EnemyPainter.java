@@ -1,8 +1,7 @@
-package td.ui;
+package td.ui.enemy;
 
 import td.ui.paint.ColorAlpha;
 import td.ui.paint.GlyphShapes;
-import td.ui.paint.Hud;
 import td.ui.paint.MarkerLooks;
 import td.ui.paint.SceneLight;
 import td.ui.paint.SoftLine;
@@ -22,14 +21,12 @@ import td.ui.render.EnemyOverlayDraw;
 import td.ui.render.EnemyRingDraw;
 import td.ui.render.EnemyTintDraw;
 import td.ui.render.HexRuneDraw;
-import td.ui.render.MarkerLook;
 import td.ui.render.MissMarkDraw;
 import td.ui.render.RankBadgeDraw;
 import td.ui.render.SilenceMarkDraw;
 import td.ui.render.TollMarkDraw;
 
 import java.awt.BasicStroke;
-import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Shape;
 import java.awt.Stroke;
@@ -37,20 +34,21 @@ import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
 import java.util.List;
 
-/** Paints the enemies: their bodies and fades, what lies on or over them, and where a hit sparked or missed. */
-final class EnemyPainter {
+/** Paints the enemies: their bodies and fades, what lies on or over them, and where a hit sparked. */
+public final class EnemyPainter {
 
     private static final int EFFECT_PULSE_ALPHA = 130;
     private static final float EFFECT_PULSE_STROKE_WIDTH = 0.9f;
-    private static final Font MISS_MARK_FONT = Hud.LABEL_FONT.deriveFont(10f);
-    private static final String MISS_TEXT = "miss";
-    private static final float MISS_MARK_RISE = 10f;
-    private static final float MISS_MARK_GAP = 3f;
 
     private final EnemyMarkPainter marks = new EnemyMarkPainter();
+    private final HexRunePainter hexRunes;
+
+    public EnemyPainter(HexRunePainter hexRunes) {
+        this.hexRunes = hexRunes;
+    }
 
     /** Draws enemy bodies and their rank badges and affix pips alone, for the wave preview. */
-    void paintEnemies(Graphics2D g2, List<EnemyDraw> enemies, List<EnemyOverlayDraw> badges) {
+    public void paintEnemies(Graphics2D g2, List<EnemyDraw> enemies, List<EnemyOverlayDraw> badges) {
         for (EnemyDraw enemy : enemies) {
             this.paintEnemy(g2, enemy, SceneLight.none());
         }
@@ -59,7 +57,7 @@ final class EnemyPainter {
         }
     }
 
-    void paintEnemy(Graphics2D g2, EnemyDraw enemy, SceneLight light) {
+    public void paintEnemy(Graphics2D g2, EnemyDraw enemy, SceneLight light) {
         switch (enemy) {
             case EnemyBodyDraw body -> EnemySprites.paint(g2, body, light);
             case EnemyFadeDraw fade -> paintEnemyFade(g2, fade);
@@ -67,13 +65,13 @@ final class EnemyPainter {
         }
     }
 
-    void paintOverlay(Graphics2D g2, EnemyOverlayDraw overlay) {
+    public void paintOverlay(Graphics2D g2, EnemyOverlayDraw overlay) {
         switch (overlay) {
             case EnemyRingDraw ring -> paintEnemyRing(g2, ring);
             case EffectPulseDraw pulse -> paintEffectPulse(g2, pulse);
             case EnemyIceDraw ice -> EnemyEffects.paintIce(g2, ice);
-            case HexRuneDraw rune -> SpellArt.rune(g2, rune);
-            case MissMarkDraw miss -> paintMissMark(g2, miss);
+            case HexRuneDraw rune -> this.hexRunes.paint(g2, rune);
+            case MissMarkDraw miss -> this.marks.paintMissMark(g2, miss);
             case EnemyBarsDraw bars -> this.marks.paintEnemyBars(g2, bars);
             case EnemyDotsDraw dots -> this.marks.paintEnemyDots(g2, dots);
             case RankBadgeDraw badge -> this.marks.paintRankBadge(g2, badge);
@@ -88,7 +86,7 @@ final class EnemyPainter {
     }
 
     /** A fading four-point sparkle where a critical hit landed, distinct from the five-point star, turned its own way. */
-    void paintCritSpark(Graphics2D g2, CritSparkDraw spark) {
+    public void paintCritSpark(Graphics2D g2, CritSparkDraw spark) {
         AffineTransform save = g2.getTransform();
         g2.translate(spark.x(), spark.y());
         g2.setColor(ColorAlpha.withAlpha(MarkerLooks.color(spark.look()),
@@ -109,15 +107,6 @@ final class EnemyPainter {
             g2.draw(outline);
         }
         g2.setTransform(save);
-    }
-
-    /** A grey "miss" beside the enemy that dodged, rising a little as it fades. */
-    private static void paintMissMark(Graphics2D g2, MissMarkDraw miss) {
-        g2.setFont(MISS_MARK_FONT);
-        g2.setColor(ColorAlpha.withAlpha(MarkerLooks.color(MarkerLook.MISS),
-                Math.round((1f - miss.fadeProgress()) * 255f)));
-        float baseline = miss.y() + g2.getFontMetrics().getAscent() / 2f - MISS_MARK_RISE * miss.fadeProgress();
-        g2.drawString(MISS_TEXT, miss.x() + MISS_MARK_GAP, baseline);
     }
 
     /** A thin ring around an enemy: its selection or an aura's reach. */

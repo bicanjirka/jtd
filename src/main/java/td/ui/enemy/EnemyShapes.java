@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.enemy;
 
 import td.ui.paint.GlyphShapes;
 

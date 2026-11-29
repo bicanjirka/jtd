@@ -1,6 +1,6 @@
 package td.ui.render;
 
-/** How an enemy's body is drawn, keeping the frame model AWT-free; {@code td.ui.EnemyLooks} holds each one's art. */
+/** How an enemy's body is drawn, keeping the frame model AWT-free; {@code td.ui.enemy.EnemyLooks} holds each one's art. */
 public enum EnemyLook {
     CIRCLE,
     GHOST,

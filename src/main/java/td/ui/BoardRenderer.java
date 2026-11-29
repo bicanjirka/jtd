@@ -11,6 +11,7 @@ import td.tower.Tower;
 import td.tower.TowerInspection;
 import td.tower.aura.AuraTower;
 import td.tower.mortar.MortarTower;
+import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.render.BoardDraw;
 import td.ui.render.CannonballDraw;
 import td.ui.render.CellDraw;

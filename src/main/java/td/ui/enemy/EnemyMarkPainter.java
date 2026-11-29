@@ -1,7 +1,8 @@
-package td.ui;
+package td.ui.enemy;
 
 import td.term.Term;
 import td.ui.paint.ColorAlpha;
+import td.ui.paint.Hud;
 import td.ui.paint.MarkerLooks;
 import td.ui.paint.Pictogram;
 import td.ui.paint.PictogramCatalogue;
@@ -10,6 +11,7 @@ import td.ui.render.AffixPipsDraw;
 import td.ui.render.EnemyBarsDraw;
 import td.ui.render.EnemyDotsDraw;
 import td.ui.render.MarkerLook;
+import td.ui.render.MissMarkDraw;
 import td.ui.render.RankBadgeDraw;
 import td.ui.render.SilenceMarkDraw;
 import td.ui.render.TollMarkDraw;
@@ -18,6 +20,7 @@ import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Composite;
+import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
@@ -29,7 +32,10 @@ import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
 
-/** Paints the signals over an enemy: its rank badge, affix pips, bars, effect dots, the Toll ring and the Silence mark. */
+/**
+ * Paints the signals over an enemy: its rank badge, affix pips, bars, effect dots, the Toll ring, the Silence mark
+ * and a dodged hit's "miss".
+ */
 final class EnemyMarkPainter {
 
     private static final float ENEMY_DOT_RADIUS = 1.3f;
@@ -48,6 +54,19 @@ final class EnemyMarkPainter {
     private static final float TOLL_FULL_STROKE = 1.9f;
     private static final float TOLL_UNLIT_SHARE = 0.22f;
     private static final Color SILENCE_INK = new Color(0x0d0e10);
+    private static final Font MISS_MARK_FONT = Hud.LABEL_FONT.deriveFont(10f);
+    private static final String MISS_TEXT = "miss";
+    private static final float MISS_MARK_RISE = 10f;
+    private static final float MISS_MARK_GAP = 3f;
+
+    /** A grey "miss" beside the enemy that dodged, rising a little as it fades. */
+    void paintMissMark(Graphics2D g2, MissMarkDraw miss) {
+        g2.setFont(MISS_MARK_FONT);
+        g2.setColor(ColorAlpha.withAlpha(MarkerLooks.color(MarkerLook.MISS),
+                Math.round((1f - miss.fadeProgress()) * 255f)));
+        float baseline = miss.y() + g2.getFontMetrics().getAscent() / 2f - MISS_MARK_RISE * miss.fadeProgress();
+        g2.drawString(MISS_TEXT, miss.x() + MISS_MARK_GAP, baseline);
+    }
 
     /** Drawn upright above the body, never rotated with it. */
     void paintRankBadge(Graphics2D g2, RankBadgeDraw badge) {

@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.enemy;
 
 import td.ui.paint.GlyphShapes;
 import td.ui.paint.Tones;
@@ -21,7 +21,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /** The table of enemy looks: one row per {@link EnemyLook}, checked complete when this class loads. */
-final class EnemyLooks {
+public final class EnemyLooks {
 
     /** How closely a curve is followed when measuring a shape's reach at scale one; read while the table builds. */
     private static final double REACH_FLATNESS = 0.001;
@@ -37,7 +37,7 @@ final class EnemyLooks {
 
     /** A shape centred on the origin, at a given scale. */
     @FunctionalInterface
-    interface ScaledShape {
+    public interface ScaledShape {
         Shape at(float scale);
     }
 
@@ -48,7 +48,7 @@ final class EnemyLooks {
     }
 
     /** A second shape over a body in its own colour, such as eyes, horns or a glowing core. */
-    record Detail(Color color, ScaledShape shape) {
+    public record Detail(Color color, ScaledShape shape) {
     }
 
     /**
@@ -56,7 +56,7 @@ final class EnemyLooks {
      * the ground, the smaller copy of itself it carries as a cap and how far that rises, how far its detail rises, and
      * whether it shines or glows.
      */
-    record Form(float height, float hover, float capShare, float capHeight, float detailHeight, boolean glossy, boolean glowing) {
+    public record Form(float height, float hover, float capShare, float capHeight, float detailHeight, boolean glossy, boolean glowing) {
 
         private static final float USUAL_HEIGHT = 0.26f;
         private static final float FLYER_HEIGHT = 0.12f;
@@ -75,7 +75,7 @@ final class EnemyLooks {
      * One look: its colour as the light falls on it, its body, any detail over that body, how it bursts, how far its
      * art reaches from its centre at scale one, whichever way it turns, and how it stands.
      */
-    record Row(Tones tones, ScaledShape body, Optional<Detail> detail, FadeOutlines fade, float reach, Form form) {
+    public record Row(Tones tones, ScaledShape body, Optional<Detail> detail, FadeOutlines fade, float reach, Form form) {
 
         private static Row of(Color color, ScaledShape body) {
             // A fade grows through scales no body stays at, so it asks the plain shape.
@@ -83,7 +83,7 @@ final class EnemyLooks {
                     reachOf(body), Form.standing());
         }
 
-        Color color() {
+        public Color color() {
             return this.tones.body();
         }
 
@@ -135,7 +135,7 @@ final class EnemyLooks {
         }
     }
 
-    static Row of(EnemyLook look) {
+    public static Row of(EnemyLook look) {
         return ROWS.get(look);
     }
 

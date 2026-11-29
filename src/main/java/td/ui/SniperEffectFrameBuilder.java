@@ -10,6 +10,8 @@ import td.tower.sniper.Execution;
 import td.tower.sniper.Hop;
 import td.tower.sniper.ShotTrace;
 import td.tower.sniper.SniperTower;
+import td.ui.enemy.EnemyFrameBuilder;
+import td.ui.enemy.EnemyLooks;
 import td.ui.paint.MomentLength;
 import td.ui.render.BulletDraw;
 import td.ui.render.BulletRound;

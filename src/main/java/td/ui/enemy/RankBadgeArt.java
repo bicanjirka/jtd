@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.enemy;
 
 import td.ui.paint.GlyphShapes;
 import td.ui.paint.MarkerLooks;
@@ -14,7 +14,7 @@ import java.awt.geom.GeneralPath;
 import java.util.Optional;
 
 /** Paints a rank badge centred on the origin, as it stands above an enemy on the board and on its sheet. */
-final class RankBadgeArt {
+public final class RankBadgeArt {
 
     /** How far apart a badge's two chevrons sit, as a share of its size. */
     private static final float RANK_BADGE_CHEVRON_SPACING = 1f;
@@ -25,7 +25,7 @@ final class RankBadgeArt {
     }
 
     /** A rank badge centred on the origin, as above an enemy on the board. */
-    static void paint(Graphics2D g2, RankBadge badge, float badgeSize) {
+    public static void paint(Graphics2D g2, RankBadge badge, float badgeSize) {
         color(badge).ifPresent(g2::setColor);
         AffineTransform save = g2.getTransform();
         switch (badge) {
@@ -46,7 +46,7 @@ final class RankBadgeArt {
     }
 
     /** The colour a rank badge is drawn in; a grunt has no badge. */
-    static Optional<Color> color(RankBadge badge) {
+    public static Optional<Color> color(RankBadge badge) {
         return look(badge).map(MarkerLooks::color);
     }
 
