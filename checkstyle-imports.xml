@@ -107,6 +107,18 @@
     <subpackage name="tower">
         <disallow pkg="td.level"/>
         <disallow pkg="td.save"/>
+        <!-- What every tower shares knows no kind of tower: the factory builds them, the visitor names them. -->
+        <disallow class="td\.tower\.(aura\.Aura|cinder\.Cinder|mortar\.Mortar|pulse\.Pulse|seeker\.Seeker|sniper\.Sniper|splash\.Splash)Tower" regex="true"/>
+        <file name="TowerFactory">
+            <allow class="td\.tower\.(aura\.Aura|cinder\.Cinder|mortar\.Mortar|pulse\.Pulse|seeker\.Seeker|sniper\.Sniper|splash\.Splash)Tower" regex="true"/>
+        </file>
+        <file name="TowerVisitor">
+            <allow class="td\.tower\.(aura\.Aura|cinder\.Cinder|mortar\.Mortar|pulse\.Pulse|seeker\.Seeker|sniper\.Sniper|splash\.Splash)Tower" regex="true"/>
+        </file>
+        <!-- Two kinds still in td.tower, whose visitors name every kind: this block goes when they move. -->
+        <file name="AuraTower|MortarTower" regex="true">
+            <allow class="td\.tower\.(aura\.Aura|cinder\.Cinder|mortar\.Mortar|pulse\.Pulse|seeker\.Seeker|sniper\.Sniper|splash\.Splash)Tower" regex="true"/>
+        </file>
         <subpackage name="ability">
             <allow pkg="td.tower.ability"/>
             <allow pkg="td.damage"/>
