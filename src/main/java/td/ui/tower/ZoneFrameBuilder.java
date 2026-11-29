@@ -10,7 +10,10 @@ import td.tower.pulse.StoneLook;
 import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
 import td.tower.splash.SplashTower;
+import td.ui.render.PlacedDraw;
+import td.ui.render.ZoneDetailDraw;
 import td.ui.render.ZoneDraw;
+import td.ui.render.ZoneGroundPieceDraw;
 import td.ui.render.ZoneLook;
 import td.ui.render.ZonePatchDraw;
 import td.zone.Zone;
@@ -78,6 +81,22 @@ public final class ZoneFrameBuilder {
                 .map(entry -> new ZonePatchDraw(entry.getKey(), List.copyOf(entry.getValue()),
                         ZoneOutlineTracer.trace(entry.getValue())))
                 .toList();
+    }
+
+    /** Adds to {@code placed} what stands on the discs of {@code zones}, each at its foot, so it is painted among what stands there. */
+    public static void placeStanding(List<ZonePatchDraw> zones, int scale, List<PlacedDraw> placed) {
+        for (ZonePatchDraw patch : zones) {
+            for (ZoneDraw zone : patch.discs()) {
+                if (ZoneDetails.stands(patch.look())) {
+                    placed.add(PlacedDraw.of(new ZoneDetailDraw(patch.look(), zone), zone.centerY()));
+                }
+                int count = GroundArt.pieces(patch.look(), zone, scale);
+                for (int i = 0; i < count; i++) {
+                    ZoneGroundPieceDraw piece = new ZoneGroundPieceDraw(patch.look(), zone, i, count);
+                    placed.add(PlacedDraw.of(piece, (float) GroundArt.pieceAt(piece)[1]));
+                }
+            }
+        }
     }
 
     private static ZoneDraw discOf(Zone zone, double animationSeconds) {

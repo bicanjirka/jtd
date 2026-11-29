@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.board;
 
 import td.board.BoardLight;
 import td.ui.enemy.EnemyPainter;

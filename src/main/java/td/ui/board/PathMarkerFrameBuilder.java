@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.board;
 
 import td.path.ArcLengthPath;
 import td.path.Path;

@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.board;
 
 import td.cell.Cell;
 import td.cell.CellGrid;

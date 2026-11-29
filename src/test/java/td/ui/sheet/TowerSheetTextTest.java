@@ -31,7 +31,7 @@ import td.tower.mortar.ShellProfile;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
-import td.ui.BoardRenderer;
+import td.ui.board.BoardRenderer;
 import td.ui.render.InfoSheet;
 import td.ui.render.LoadedShell;
 import td.ui.render.SheetLine;

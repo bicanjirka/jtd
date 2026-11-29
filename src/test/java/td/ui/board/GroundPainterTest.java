@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.board;
 
 import org.junit.jupiter.api.Test;
 import td.board.BoardGround;

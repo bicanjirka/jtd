@@ -18,7 +18,7 @@ import java.util.Set;
  * What is painted on a zone beyond its fill: one row per {@link ZoneLook}, checked complete when this class loads. A
  * look's colour is its {@link ZoneLooks} row.
  */
-public final class ZoneDetails {
+final class ZoneDetails {
 
     private static final Map<ZoneLook, Row> ROWS = checkedComplete(rows());
 
@@ -100,7 +100,7 @@ public final class ZoneDetails {
     }
 
     /** Whether something stands on each disc of a patch of {@code look}, painted among the enemies by where it stands. */
-    public static boolean stands(ZoneLook look) {
+    static boolean stands(ZoneLook look) {
         return of(look).stands();
     }
 

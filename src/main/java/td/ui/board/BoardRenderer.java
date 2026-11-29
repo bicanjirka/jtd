@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.board;
 
 import td.board.BoardGeometry;
 import td.cell.CellHighlight;
@@ -27,19 +27,14 @@ import td.ui.render.TowerGroundDraw;
 import td.ui.render.TowerSheet;
 import td.ui.render.TowerSpriteDraw;
 import td.ui.render.UpgradeArrowDraw;
-import td.ui.render.ZoneDetailDraw;
-import td.ui.render.ZoneDraw;
-import td.ui.render.ZoneGroundPieceDraw;
 import td.ui.render.ZonePatchDraw;
 import td.ui.sheet.EnemyStatText;
 import td.ui.sheet.TowerSheetCache;
 import td.ui.sheet.TowerSheetText;
-import td.ui.tower.GroundArt;
 import td.ui.tower.ProjectileFrameBuilder;
 import td.ui.tower.TowerEffectFrameBuilder;
 import td.ui.tower.TowerSelection;
 import td.ui.tower.TowerSpriteFrameBuilder;
-import td.ui.tower.ZoneDetails;
 import td.ui.tower.ZoneFrameBuilder;
 import td.world.GameWorld;
 import td.world.LoadedLevel;
@@ -151,18 +146,7 @@ public final class BoardRenderer {
                 placed.add(PlacedDraw.of(new UpgradeArrowDraw(sprite), sprite.centerY()));
             }
         }
-        for (ZonePatchDraw patch : zones) {
-            for (ZoneDraw zone : patch.discs()) {
-                if (ZoneDetails.stands(patch.look())) {
-                    placed.add(PlacedDraw.of(new ZoneDetailDraw(patch.look(), zone), zone.centerY()));
-                }
-                int count = GroundArt.pieces(patch.look(), zone, scale);
-                for (int i = 0; i < count; i++) {
-                    ZoneGroundPieceDraw piece = new ZoneGroundPieceDraw(patch.look(), zone, i, count);
-                    placed.add(PlacedDraw.of(piece, (float) GroundArt.pieceAt(piece)[1]));
-                }
-            }
-        }
+        ZoneFrameBuilder.placeStanding(zones, scale, placed);
         placed.addAll(effects);
         for (ProjectileDraw projectile : projectiles) {
             placed.add(PlacedDraw.of(projectile, footOf(projectile)));

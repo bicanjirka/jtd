@@ -5,8 +5,8 @@ import jdk.jfr.consumer.RecordedEvent;
 import jdk.jfr.consumer.RecordedFrame;
 import jdk.jfr.consumer.RecordedStackTrace;
 import jdk.jfr.consumer.RecordingFile;
-import td.ui.BoardRenderer;
-import td.ui.Java2DFrameRenderer;
+import td.ui.board.BoardRenderer;
+import td.ui.board.Java2DFrameRenderer;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;

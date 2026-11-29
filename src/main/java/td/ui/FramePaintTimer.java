@@ -1,5 +1,6 @@
 package td.ui;
 
+import td.ui.board.Java2DFrameRenderer;
 import td.ui.render.RenderFrame;
 import td.util.ThreadConfined;
 

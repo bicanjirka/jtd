@@ -186,12 +186,12 @@ public final class GroundArt {
     // ---- what stands on a payload ground ---------------------------------------------------------------------------
 
     /** How many pieces stand on disc {@code zone} of a patch of {@code look}: a burning ground's flames, frost's shards. */
-    public static int pieces(ZoneLook look, ZoneDraw zone, int unit) {
+    static int pieces(ZoneLook look, ZoneDraw zone, int unit) {
         return ZoneDetails.of(look).pieces().count(zone, unit);
     }
 
     /** Where piece {@code piece} stands on its disc: its foot on the ground. */
-    public static double[] pieceAt(ZoneGroundPieceDraw piece) {
+    static double[] pieceAt(ZoneGroundPieceDraw piece) {
         return ZoneDetails.of(piece.look()).pieces().at(piece);
     }
 

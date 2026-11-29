@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.board;
 
 import td.board.BoardGround;
 import td.board.GroundMotif;
@@ -24,7 +24,7 @@ import java.util.Optional;
  * of short or broken marks: paths are dotted lines, so a long unbroken line would read louder than a path.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
-final class GroundPainter {
+public final class GroundPainter {
 
     private static final Stroke MOTIF_STROKE = new BasicStroke(1f);
 
@@ -88,7 +88,7 @@ final class GroundPainter {
         return image;
     }
 
-    static void paintGround(Graphics2D g2, BoardGround ground, int scale, int width, int height) {
+    public static void paintGround(Graphics2D g2, BoardGround ground, int scale, int width, int height) {
         g2.setColor(new Color(ground.floorRgb()));
         g2.fillRect(0, 0, width, height);
         paintMotif(g2, ground, scale, width, height);

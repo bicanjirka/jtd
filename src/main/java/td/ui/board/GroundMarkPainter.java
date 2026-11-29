@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.board;
 
 import td.path.PathColor;
 import td.ui.paint.ColorAlpha;
@@ -23,7 +23,7 @@ import java.util.List;
 
 /** Paints the marks that lie flat on the floor under the zones: the dev grid, the cell under the pointer and the path markers. */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
-final class GroundMarkPainter {
+public final class GroundMarkPainter {
 
     private static final Color CELL_OK = Color.GRAY;
     private static final Color CELL_NOK = Color.RED;
@@ -104,7 +104,7 @@ final class GroundMarkPainter {
     }
 
     /** Draws path markers alone, for a lane's colour swatch. */
-    void paintPathMarkers(Graphics2D g2, List<PathMarkerDraw> markers) {
+    public void paintPathMarkers(Graphics2D g2, List<PathMarkerDraw> markers) {
         for (PathMarkerDraw marker : markers) {
             this.paintPathMarker(g2, marker);
         }
