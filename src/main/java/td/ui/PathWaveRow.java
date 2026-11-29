@@ -101,7 +101,7 @@ final class PathWaveRow extends JPanel {
     private static final class Swatch extends JPanel {
         @Serial
         private static final long serialVersionUID = 1L;
-        private final Java2DFrameRenderer renderer = new Java2DFrameRenderer();
+        private final GroundMarkPainter marks = new GroundMarkPainter();
         private PathColor color = PathColor.DEFAULT;
 
         Swatch() {
@@ -116,7 +116,7 @@ final class PathWaveRow extends JPanel {
             float size = Math.min(getWidth(), getHeight()) * 0.6f;
             PathMarkerDraw chevron = new PathMarkerDraw(PathMarkerShape.CHEVRON, PathMarkerBrightness.MOVING, this.color,
                     getWidth() / 2f, getHeight() / 2f, 0.0, size);
-            this.renderer.paintPathMarkers(g2, List.of(chevron));
+            this.marks.paintPathMarkers(g2, List.of(chevron));
             g2.dispose();
         }
     }

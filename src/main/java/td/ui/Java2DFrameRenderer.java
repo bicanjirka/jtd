@@ -1,7 +1,6 @@
 package td.ui;
 
 import td.board.BoardLight;
-import td.path.PathColor;
 import td.term.Term;
 import td.ui.render.AffixPipsDraw;
 import td.ui.render.BeamDraw;
@@ -12,7 +11,6 @@ import td.ui.render.BulletDraw;
 import td.ui.render.CannonballDraw;
 import td.ui.render.CasingDraw;
 import td.ui.render.CellDraw;
-import td.ui.render.CellGridDraw;
 import td.ui.render.CritSparkDraw;
 import td.ui.render.CurseDraw;
 import td.ui.render.EffectPulseDraw;
@@ -44,9 +42,7 @@ import td.ui.render.MissileDraw;
 import td.ui.render.MuzzleBlastDraw;
 import td.ui.render.NestDraw;
 import td.ui.render.Palette;
-import td.ui.render.PathMarkerBrightness;
 import td.ui.render.PathMarkerDraw;
-import td.ui.render.PathMarkerShape;
 import td.ui.render.ProjectileDraw;
 import td.ui.render.PumpSteamDraw;
 import td.ui.render.RankBadge;
@@ -114,19 +110,10 @@ import java.util.Optional;
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class Java2DFrameRenderer {
 
-    private static final Color CELL_OK = Color.GRAY;
-    private static final Color CELL_NOK = Color.RED;
-    /** A free cell the credits can't build the tower on yet: amber, apart from the red of a cell nothing builds on. */
-    private static final Color CELL_SHORT = new Color(255, 170, 60);
-    private static final Color CELL_RANGE = new Color(250, 250, 210, 120);
-    /** The HUD's own border, so the dev grid reads as part of the panel chrome. */
-    private static final Color CELL_GRID_LINE = Hud.BORDER_DISABLED;
-    /** A Ley Line's width, and the dash it is drawn with once the player has pinned it. */
     /** A tracer is drawn in this many pieces; its back end at this share of the opacity and width of its head. */
     private static final int TRACER_PIECES = 6;
     private static final float TRACER_TAIL_ALPHA = 0.25f;
     private static final float TRACER_TAIL_WIDTH = 0.65f;
-    private static final Color CELL_BLOCKED = new Color(39, 39, 40);
     /** An info-panel glyph for a stat nothing on the board marks. */
     private static final Color UNMARKED_GLYPH = Hud.TEXT_PROSE;
     private static final float HOLLOW_GLYPH_STROKE_WIDTH = 1.3f;
@@ -176,14 +163,6 @@ public final class Java2DFrameRenderer {
     private static final float TOLL_FULL_STROKE = 1.9f;
     private static final float TOLL_UNLIT_SHARE = 0.22f;
     private static final Color SILENCE_INK = new Color(0x0d0e10);
-    /** A line on the ground (a range, a ring) is thin and soft: a hairline over a faint halo of its own colour. */
-    private static final Stroke HAIRLINE = new BasicStroke(0.8f);
-    private static final Stroke HALO = new BasicStroke(3.5f);
-    private static final float HALO_SHARE = 0.18f;
-    private static final int PATH_MARKER_FACINGS = 64;
-    /** A dash's half length and half thickness, in its marker size. */
-    private static final float DASH_LENGTH = 1.9f;
-    private static final float DASH_THICKNESS = 0.7f;
     /** An Ice Wake's frost ring: faint, thin and broken into short dashes, in cells. */
     private static final int ICE_WAKE_ALPHA = 120;
     private static final float ICE_WAKE_STROKE_CELLS = 0.035f;
@@ -205,20 +184,13 @@ public final class Java2DFrameRenderer {
     private static final int STREAM_TONGUE_SEEDS = 7;
 
     private final GroundPainter groundPainter = new GroundPainter();
+    private final GroundMarkPainter groundMarks = new GroundMarkPainter();
     private final ZonePainter zones = new ZonePainter(new KeptPatches());
     private SceneLight light = SceneLight.none();
     private BoardLight lightFor = BoardLight.house();
 
-    private static Shape markerShape(PathMarkerShape shape, float size) {
-        return switch (shape) {
-            case DASH -> new RoundRectangle2D.Float(-size * DASH_LENGTH, -size * DASH_THICKNESS, size * DASH_LENGTH * 2,
-                    size * DASH_THICKNESS * 2, size * DASH_THICKNESS * 2, size * DASH_THICKNESS * 2);
-            case CHEVRON -> chevronShape(size);
-        };
-    }
-
     /** A sideways arrowhead, shared by path markers and rank stripes. */
-    private static Shape chevronShape(float size) {
+    static Shape chevronShape(float size) {
         GeneralPath p = new GeneralPath();
         p.moveTo(-size, -size);
         p.lineTo(size, 0);
@@ -500,12 +472,12 @@ public final class Java2DFrameRenderer {
         this.groundPainter.paint(g2, frame.ground(), frame.scale(), frame.maxX(), frame.maxY());
         this.light = this.lightOf(frame.ground().light());
 
-        frame.cellGrid().ifPresent(grid -> this.paintCellGrid(g2, grid, frame));
+        frame.cellGrid().ifPresent(grid -> this.groundMarks.paintCellGrid(g2, grid, frame));
         for (PathMarkerDraw marker : frame.pathMarkers()) {
-            this.paintPathMarker(g2, marker);
+            this.groundMarks.paintPathMarker(g2, marker);
         }
         for (CellDraw cell : frame.cells()) {
-            this.paintCell(g2, cell, frame);
+            this.groundMarks.paintCell(g2, cell, frame);
         }
         for (ZonePatchDraw patch : frame.zones()) {
             this.zones.paintPatch(g2, patch, frame.scale(), this.light);
@@ -543,96 +515,6 @@ public final class Java2DFrameRenderer {
         return SceneLight.of(board);
     }
 
-    /** One-pixel lines on each cell's right and bottom edge only, so neighbours share one line. */
-    private void paintCellGrid(Graphics2D g2, CellGridDraw grid, RenderFrame frame) {
-        int scale = frame.scale();
-        g2.setColor(CELL_BLOCKED);
-        for (CellGridDraw.BlockedCell cell : grid.blockedCells()) {
-            g2.fillRect(cell.x(), cell.y(), scale - 1, scale - 1);
-        }
-        g2.setColor(CELL_GRID_LINE);
-        for (int x = scale - 1; x <= frame.maxX(); x += scale) {
-            g2.drawLine(x, 0, x, frame.maxY());
-        }
-        for (int y = scale - 1; y <= frame.maxY(); y += scale) {
-            g2.drawLine(0, y, frame.maxX(), y);
-        }
-    }
-
-    private void paintCell(Graphics2D g2, CellDraw cell, RenderFrame frame) {
-        switch (cell.highlight()) {
-            case PLACE -> this.paintPlaceHighlight(g2, cell, frame);
-            case SELECT -> this.paintSelectHighlight(g2, cell, frame);
-            case NONE -> {
-            }
-        }
-    }
-
-    private void paintPlaceHighlight(Graphics2D g2, CellDraw cell, RenderFrame frame) {
-        int scale = frame.scale();
-        int x = cell.x();
-        int y = cell.y();
-        Color highlightColor = !cell.buildable() ? CELL_NOK : cell.affordable() ? CELL_OK : CELL_SHORT;
-
-        this.paintRangeCircle(g2, cell, frame);
-
-        g2.setColor(ColorAlpha.withAlpha(highlightColor, 55));
-        g2.drawLine(x, 0, x, frame.maxY());
-        g2.drawLine(x + scale, 0, x + scale, frame.maxY());
-        g2.drawLine(0, y, frame.maxX(), y);
-        g2.drawLine(0, y + scale, frame.maxX(), y + scale);
-        g2.fillRect(x, y, scale, scale);
-
-        g2.setColor(ColorAlpha.withAlpha(highlightColor, 90));
-        g2.drawRoundRect(x - scale, y - scale, scale * 3, scale * 3, 40, 40);
-
-        g2.setColor(highlightColor);
-        g2.drawRect(x, y, scale, scale);
-    }
-
-    private void paintRangeCircle(Graphics2D g2, CellDraw cell, RenderFrame frame) {
-        int scale = frame.scale();
-        float realRange = cell.rangeCells() * scale;
-        float halfScale = (float) scale / 2;
-        softLine(g2, new Ellipse2D.Float(cell.x() - realRange + halfScale, cell.y() - realRange + halfScale,
-                realRange * 2, realRange * 2), CELL_RANGE);
-    }
-
-    private void paintSelectHighlight(Graphics2D g2, CellDraw cell, RenderFrame frame) {
-        int scale = frame.scale();
-        int x = cell.x();
-        int y = cell.y();
-        g2.setColor(ColorAlpha.withAlpha(CELL_OK, 80));
-        g2.fillRect(x, y, scale, scale);
-        g2.setColor(CELL_OK);
-        g2.drawRect(x - 1, y - 1, scale + 1, scale + 1);
-    }
-
-    /** A mark turns in steps, so the few pictures of each are kept rather than filled again every frame. */
-    private void paintPathMarker(Graphics2D g2, PathMarkerDraw marker) {
-        int facing = Math.floorMod((int) Math.round(marker.facingRadians() / (2 * Math.PI) * PATH_MARKER_FACINGS),
-                PATH_MARKER_FACINGS);
-        PathColor color = marker.color();
-        Color fill = ColorAlpha.withAlpha(new Color(color.r(), color.g(), color.b()), pathMarkerAlpha(marker.brightness()));
-        Stamps.paint(g2, new PathMarkerLook(marker.shape(), fill, marker.size(), facing), marker.x(), marker.y(),
-                marker.size() * 1.5, g -> {
-                    g.rotate(facing * 2 * Math.PI / PATH_MARKER_FACINGS);
-                    g.setColor(fill);
-                    g.fill(markerShape(marker.shape(), marker.size()));
-                });
-    }
-
-    private record PathMarkerLook(PathMarkerShape shape, Color fill, float size, int facing) {
-    }
-
-    /** Dim for the trail, bright for the moving chevrons. */
-    private static int pathMarkerAlpha(PathMarkerBrightness brightness) {
-        return switch (brightness) {
-            case STATIC -> 70;
-            case MOVING -> 210;
-        };
-    }
-
     /** Draws enemy bodies and their rank badges and affix pips alone, for the wave preview. */
     public void paintEnemies(Graphics2D g2, List<EnemyDraw> enemies, List<EnemyOverlayDraw> badges) {
         for (EnemyDraw enemy : enemies) {
@@ -640,13 +522,6 @@ public final class Java2DFrameRenderer {
         }
         for (EnemyOverlayDraw badge : badges) {
             this.paintEnemyOverlay(g2, badge);
-        }
-    }
-
-    /** Draws path markers alone, for a lane's colour swatch. */
-    public void paintPathMarkers(Graphics2D g2, List<PathMarkerDraw> markers) {
-        for (PathMarkerDraw marker : markers) {
-            this.paintPathMarker(g2, marker);
         }
     }
 
@@ -1010,7 +885,7 @@ public final class Java2DFrameRenderer {
         if (ring.radius() <= 0) {
             return;
         }
-        softLine(g2, new Ellipse2D.Float(ring.centerX() - ring.radius(), ring.centerY() - ring.radius(),
+        SoftLine.paint(g2, new Ellipse2D.Float(ring.centerX() - ring.radius(), ring.centerY() - ring.radius(),
                 ring.radius() * 2, ring.radius() * 2), ColorAlpha.withAlpha(colorFor(ring.palette()), Math.round(ring.alpha() * 255)));
     }
 
@@ -1223,19 +1098,8 @@ public final class Java2DFrameRenderer {
         if (ring.radius() <= 0) {
             return;
         }
-        softLine(g2, new Ellipse2D.Float(ring.centerX() - ring.radius(), ring.centerY() - ring.radius(),
+        SoftLine.paint(g2, new Ellipse2D.Float(ring.centerX() - ring.radius(), ring.centerY() - ring.radius(),
                 ring.radius() * 2, ring.radius() * 2), ColorAlpha.withAlpha(colorFor(ring.palette()), Math.round(ring.alpha() * 255)));
-    }
-
-    private static void softLine(Graphics2D g2, Shape line, Color color) {
-        Stroke defaultStroke = g2.getStroke();
-        g2.setColor(ColorAlpha.withAlpha(color, Math.round(color.getAlpha() * HALO_SHARE)));
-        g2.setStroke(HALO);
-        g2.draw(line);
-        g2.setColor(color);
-        g2.setStroke(HAIRLINE);
-        g2.draw(line);
-        g2.setStroke(defaultStroke);
     }
 
     private void paintBeam(Graphics2D g2, BeamDraw beam) {
