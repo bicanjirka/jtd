@@ -13,11 +13,11 @@ Measured at `fe3009ea` (before) and `7c120504` (after this review's two commits)
 | [`tower.md`](tower.md) | `td.tower` and its eleven sub-packages | 263 files, 17,600 lines |
 | [`ui.md`](ui.md) | `td.ui`, `td.ui.render` | 232 files, 29,000 lines |
 | [`enemy.md`](enemy.md) | `td.enemy` | 113 files, 7,800 lines |
-| [`effect.md`](effect.md) | `td.effect` | 32 files, 3,100 lines |
+| [`effect.md`](../plans/shipped/quality/effect.md) | `td.effect` | 32 files, 3,100 lines |
 | [`engine.md`](engine.md) | `td` (engine, loop, frame, dev controls), `td.world` | 23 files, 4,200 lines |
-| [`balance.md`](balance.md) | `td.balance` | 26 files, 6,700 lines |
-| [`content.md`](content.md) | `td.wave`, `td.level`, `td.save` | 39 files, 3,700 lines |
-| [`foundations.md`](foundations.md) | `td.util`, `term`, `damage`, `board`, `path`, `stat`, `economy`, `cell`, `projectile`, `zone` | 89 files, 4,400 lines |
+| [`balance.md`](../plans/shipped/quality/balance.md) | `td.balance` | 26 files, 6,700 lines |
+| [`content.md`](../plans/shipped/quality/content.md) | `td.wave`, `td.level`, `td.save` | 39 files, 3,700 lines |
+| [`foundations.md`](../plans/shipped/quality/foundations.md) | `td.util`, `term`, `damage`, `board`, `path`, `stat`, `economy`, `cell`, `projectile`, `zone` | 89 files, 4,400 lines |
 | [`tests.md`](tests.md) | `td.fixtures` and the test tree's shape | 12 fixture files, 256 test classes |
 
 ## 1. The answers in short
@@ -307,19 +307,19 @@ that the contract (§6, step 1) makes part of every phase that could move it.
 
 Read from the repository, no script needed.
 
-| Measure | Before | Now | Target |
-|---|---|---|---|
-| Packages in the actor cycle | 21 | 17 | 17 (accepted, ADR 0004) |
-| Packages checked acyclic | 0 | 9 | 9, plus every new leaf |
-| Lines in `checkstyle-debts.xml` (`grep -c "<suppress " checkstyle-debts.xml`) | - | 69 | 0 |
-| Classes that know more than thirty types (`fanOut` lines) | 23 | 23 | 0 |
-| Base classes that share code (`baseClass` lines) | 3 | 3 | 0 |
-| `Tower` methods (the limit in `checkstyle.xml`) | 54 | 54 | 5 per interface |
-| `HitReceiver` methods | 24 | 24 | 5 per interface |
-| Single-class allows in `checkstyle-imports.xml` | - | 4 | 2 (`Tower` in `cell`, `CellHighlight` in `render`) |
-| Lines in package `CLAUDE.md` files (`wc -l`) | 1,087 | 1,089 | under 600 |
-| Files over 600 lines (`fileLength` lines) | 19 | 19 | 0 |
-| Structural entries in `TODO.md` that no document schedules | 14 | 0 | 0 |
+| Measure | Before the review | At the start of the run | Now (2026-11-29, `quality-done`) | Target |
+|---|---|---|---|---|
+| Packages in the actor cycle | 21 | 17 | 17 by the same measure (not recounted; the seven kind packages sit inside it under `td.tower`, as the classes did) | 17 (accepted, ADR 0004) |
+| Packages checked acyclic | 0 | 9 | 9, plus `td.key`, and the nine `td.ui` packages each importing only those below it | 9, plus every new leaf |
+| Lines in `checkstyle-debts.xml` (`grep -c "<suppress " checkstyle-debts.xml`) | - | 69 | **18** (8 more were added on the way for the new enum-switch rule; 6 of those are paid) | 0 |
+| Classes that know more than thirty types (`fanOut` lines) | 23 | 23 | **10** | 0 |
+| Base classes that share code (`baseClass` lines) | 3 | 3 | **0** | 0 |
+| `Tower` methods (the limit in `checkstyle.xml`) | 54 | 54 | **0 of its own**: fifteen interfaces of at most five; the limit module is deleted | 5 per interface |
+| `HitReceiver` methods | 24 | 24 | **0 of its own**: five interfaces of at most five | 5 per interface |
+| Single-class allows in `checkstyle-imports.xml` | - | 4 | 12 lines: the two of the model (`Tower` in `cell`, `CellHighlight` in `render`), `WaveScript` in `enemy` (a ban with one exception, written down), two regex lines letting `TowerFactory` and `TowerVisitor` name the kinds, and seven named edges between the new `td.ui` packages (three enemy classes in `tower`, one tower class in `upgrade`, three sheet classes in `board`). The target counted exceptions to a flat `td.ui`; the new lines are narrower than the package allows they stand in for | 2 |
+| Lines in package `CLAUDE.md` files (`wc -l`) | 1,087 | 1,089 | **347** in 23 files (root `CLAUDE.md` 203 → 183) | under 600 |
+| Files over 600 lines (`fileLength` lines) | 19 | 19 | **3** (`DefinedEnemyMob` 683, `EnemyFrameBuilder` 684, `InfoSheetDocument` 640) | 0 |
+| Structural entries in `TODO.md` that no document schedules | 14 | 0 | 0 | 0 |
 
 ## 9. Second pass: the plan against small classes, delegation, low coupling, high cohesion
 

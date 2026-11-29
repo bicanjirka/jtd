@@ -1,6 +1,8 @@
 # Quality work: `td.wave`, `td.level`, `td.save`
 
-For one agent. Read [`README.md`](README.md) §6 (the contract) first; it applies to every phase here.
+**Shipped 2026-11-29** (tag `quality-done`). What each package did and left is in [`PROGRESS.md`](../../../quality/PROGRESS.md).
+
+For one agent. Read [`README.md`](../../../quality/README.md) §6 (the contract) first; it applies to every phase here.
 
 **Scope:** `td.wave` (20 files, 1,700 lines, 146 tests), `td.level` (14 files, 1,600 lines, 17 tests), `td.save`
 (5 files, 380 lines, 6 tests).

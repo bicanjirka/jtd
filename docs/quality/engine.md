@@ -1,5 +1,9 @@
 # Quality work: `td` (engine, loop, frame, dev controls) and `td.world`
 
+## Open (2026-11-29, after the run)
+
+Every phase was carried out. One line its "Done" asks for is still in `checkstyle-debts.xml`: `TowerDefense` `fanOut` (39 types of 30); what is left is wiring. The live pass its "Done" asks for was not made: it is the user's (`PROGRESS.md`, "For the user").
+
 For one agent. Read [`README.md`](README.md) §6 (the contract) first; it applies to every phase here.
 
 **Scope:** the 17 files directly in `td` (3,800 lines) and `td.world` (6 files, 450 lines); 210 tests in 3,800

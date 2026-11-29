@@ -1,9 +1,11 @@
 # Quality work: `td.balance`
 
+**Shipped 2026-11-29** (tag `quality-done`). What each package did and left is in [`PROGRESS.md`](../../../quality/PROGRESS.md).
+
 **Found wrong (package 06):** phase 1's finding that `TowerSheet.SUPPORT` does not exist is wrong: the list of
 support towers is that private constant in `TowerSheet`, and the `tower-retune` skill names it rightly.
 
-For one agent. Read [`README.md`](README.md) §6 (the contract) first; it applies to every phase here.
+For one agent. Read [`README.md`](../../../quality/README.md) §6 (the contract) first; it applies to every phase here.
 
 **Scope:** `td.balance`: 26 files, 6,700 lines, 86 tests in 1,500 lines.
 **Starts:** at once.

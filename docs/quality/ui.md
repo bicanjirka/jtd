@@ -1,5 +1,9 @@
 # Quality work: `td.ui`
 
+## Open (2026-11-29, after the run)
+
+Every phase was carried out; phase 6 made nine packages, not the six of "Target shape" below, and allows Swing file by file in `sheet` and `upgrade` (the import map is the truth; the reasons are in `PROGRESS.md`, package 28). Nine lines its "Done" asks for are still in `checkstyle-debts.xml`: `EnemyFrameBuilder` (`fileLength` 684, `fanOut` 37, `enumSwitchDefault` in `runeFor`), `AsciiBoardRenderer` (`enumSwitchDefault` in `enemyChar`), `InfoSheetDocument` (`fileLength` 640, `fanOut` 53), `fanOut` of `TowerSheetText` (45), `PanelUpgradeTree` (38), `UpgradeTreePainter` (36) and `DrawHeight` (58: one switch over every draw record); and two test `orElseNull` lines. Each needs a split by family that no phase scheduled. The zones loadout's paint is still over its budget (a look decision, `TODO.md`). The live `run-jtd` pass is the user's.
+
 For one agent. Read [`README.md`](README.md) §6 (the contract) first; it applies to every phase here.
 
 **Scope:** `td.ui` (128 files, 26,800 lines) and `td.ui.render` (104 files, 2,000 lines); 317 tests in 5,400

@@ -1,5 +1,9 @@
 # Quality work: `td.tower`
 
+## Open (2026-11-29, after the run)
+
+Every phase was carried out. Two lines its "Done" asks for are still in `checkstyle-debts.xml`: `fanOut` of `BurstTower` (37 types of 30) and `MortarTower` (43). What is left in each is the kind's fixed surface (the records the UI reads, the statics the save and the bench call, the `TowerKind` contract, the collaborators its blueprint hands over, its parts); a further cut would be a forwarder. They fall when the UI and the save read a part's records from the part. Also open: `MortarImpact` scans `getEnemies()` where `AllTargetQuery` exists; `TowerRecord.paid` is not read by `restore`.
+
 For one agent. Read [`README.md`](README.md) §6 (the contract) first; it applies to every phase here.
 
 **Scope:** `td.tower` and `targeting`, `upgrade`, `proc`, `ability`, `aura`, `cinder`, `mortar`, `pulse`, `seeker`,

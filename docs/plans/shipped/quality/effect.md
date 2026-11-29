@@ -1,6 +1,8 @@
 # Quality work: `td.effect`
 
-For one agent. Read [`README.md`](README.md) §6 (the contract) first; it applies to every phase here.
+**Shipped 2026-11-29** (tag `quality-done`). What each package did and left is in [`PROGRESS.md`](../../../quality/PROGRESS.md).
+
+For one agent. Read [`README.md`](../../../quality/README.md) §6 (the contract) first; it applies to every phase here.
 
 **Found while working (contract step 7):** phase 1 step 2 could not be done as written: Checkstyle's limit of five
 methods on an interface rules out fifteen default methods on `EffectDynamics`. Instead it is split into two sealed
@@ -8,7 +10,7 @@ families, `EffectDynamics.Shares` and `EffectDynamics.OneClock`, each of at most
 defaults on the family that has them, and every partial transition is a switch that names its throwing variants.
 
 **Scope:** `td.effect`: 32 files, 3,100 lines, 116 tests in 1,600 lines.
-**Starts:** at once. [`enemy.md`](enemy.md) waits for this document.
+**Starts:** at once. [`enemy.md`](../../../quality/enemy.md) waits for this document.
 **Read first:** `td/effect/CLAUDE.md`, `td/stat/CLAUDE.md`, ADRs 0008 and 0015, `DESIGN.md` §6 ("Choosing how to
 dispatch") and §10 (chains that trigger themselves).
 **Harness:** every phase. `ActiveEffects.tick` runs for every enemy on every tick; `StatSheet` is

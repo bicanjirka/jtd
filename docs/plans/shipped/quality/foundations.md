@@ -1,6 +1,8 @@
 # Quality work: the leaves, the values and the small actors
 
-For one agent. Read [`README.md`](README.md) §6 (the contract) first; it applies to every phase here.
+**Shipped 2026-11-29** (tag `quality-done`). What each package did and left is in [`PROGRESS.md`](../../../quality/PROGRESS.md).
+
+For one agent. Read [`README.md`](../../../quality/README.md) §6 (the contract) first; it applies to every phase here.
 
 **Found while doing phases 1 and 2:**
 

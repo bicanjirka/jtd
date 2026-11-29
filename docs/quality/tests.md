@@ -1,5 +1,9 @@
 # Quality work: the test tree and `td.fixtures`
 
+## Open (2026-11-29, after the run)
+
+Every phase was carried out. One item of its "Done" is not met: `FakeEnemyMob` is 462 lines, not under a hundred. About 35 test classes need an enemy at a chosen point that records hits, and every unit they drive takes `EnemyMob`; it narrows when `TargetSelector.selectFrom` and `HitContext.target` take narrower types (ADR 0032 keeps the visitor for this reason). IntelliJ's whole-project *Unused declaration* inspection (phase 4.1) was swept by script instead: it is the user's.
+
 For one agent. Read [`README.md`](README.md) §6 (the contract) first; it applies to every phase here.
 
 **Scope:** `src/test/java`: 256 test classes, 2,018 tests, 31,800 lines; `td.fixtures` (12 files, 1,200 lines).
