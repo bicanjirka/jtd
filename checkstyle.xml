@@ -124,7 +124,7 @@
         <module name="RegexpSinglelineJava">
             <property name="format" value="createEtchedBorder"/>
             <property name="ignoreComments" value="true"/>
-            <property name="message" value="Panel borders come from td.ui.HudControls."/>
+            <property name="message" value="Panel borders come from td.ui.control.HudControls."/>
         </module>
         <module name="RegexpSinglelineJava">
             <property name="format"

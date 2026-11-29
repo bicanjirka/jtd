@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.control;
 
 import javax.swing.Icon;
 
@@ -12,7 +12,7 @@ import java.util.function.Consumer;
  * An icon painted with vector calls around its centre, so it stays sharp at any HiDPI scale, unlike
  * a pre-rendered image.
  */
-record PaintedIcon(int width, int height, Consumer<Graphics2D> painter) implements Icon {
+public record PaintedIcon(int width, int height, Consumer<Graphics2D> painter) implements Icon {
 
     @Override
     public void paintIcon(Component c, Graphics g, int x, int y) {

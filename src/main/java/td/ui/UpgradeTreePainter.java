@@ -14,6 +14,8 @@ import td.ui.UpgradeTreeLayout.Point;
 import td.ui.UpgradeTreeLayout.Shared;
 import td.ui.UpgradeTreeLayout.Showing;
 import td.ui.UpgradeTreeLayout.Spot;
+import td.ui.control.BuyTileLook;
+import td.ui.control.GameKey;
 import td.ui.paint.CashMark;
 import td.ui.paint.Hud;
 import td.ui.paint.TermIconPainter;

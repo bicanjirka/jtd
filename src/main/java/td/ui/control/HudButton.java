@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.control;
 
 import td.ui.paint.Hud;
 import td.util.ThreadConfined;
@@ -11,23 +11,23 @@ import java.io.Serial;
 
 /** A HUD push button, painted by {@link Hud} as its {@link ControlFace} says. */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
-final class HudButton extends JButton {
+public final class HudButton extends JButton {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
     private ControlFace face = ControlFace.button();
 
-    HudButton(String text) {
+    public HudButton(String text) {
         super(text);
         HudControls.styleControl(this);
     }
 
-    ControlFace face() {
+    public ControlFace face() {
         return this.face;
     }
 
-    void setFace(ControlFace face) {
+    public void setFace(ControlFace face) {
         if (face.equals(this.face)) {
             return;
         }

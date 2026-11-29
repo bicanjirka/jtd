@@ -1,6 +1,7 @@
 package td.ui;
 
 import td.term.TermText;
+import td.ui.control.HudControls;
 import td.ui.paint.Hud;
 import td.ui.render.InfoSheet;
 import td.ui.render.SheetLine;

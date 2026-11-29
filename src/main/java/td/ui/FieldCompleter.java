@@ -1,5 +1,6 @@
 package td.ui;
 
+import td.ui.control.HudTextField;
 import td.util.ThreadConfined;
 import td.wave.WaveScriptSuggestions.Candidate;
 import td.wave.WaveScriptSuggestions.Result;

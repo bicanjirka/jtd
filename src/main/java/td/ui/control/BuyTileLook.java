@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.control;
 
 import td.term.TermNumbers;
 import td.ui.paint.Hud;
@@ -16,10 +16,10 @@ import java.awt.geom.RoundRectangle2D;
  * and the price tag on its bottom edge, in pixels.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
-final class BuyTileLook {
+public final class BuyTileLook {
 
     /** What a price tag says about its price. */
-    enum Tone {
+    public enum Tone {
         /** Bought: a tick in the owner's colour. */
         OWNED,
         BUYABLE,
@@ -28,11 +28,11 @@ final class BuyTileLook {
         UNAVAILABLE
     }
 
-    static final float SIZE = 40f;
-    static final float BORDER = Hud.STROKE;
-    static final float BORDER_TAKEN = Hud.STROKE_STRONG;
+    public static final float SIZE = 40f;
+    public static final float BORDER = Hud.STROKE;
+    public static final float BORDER_TAKEN = Hud.STROKE_STRONG;
     /** A square's corner, as an arc's width. */
-    static final float CORNER = Hud.ARC;
+    public static final float CORNER = Hud.ARC;
     static final float TAG_HEIGHT = 14f;
 
     private static final Font TAG_FONT = Hud.CAPTION_FONT;
@@ -49,14 +49,14 @@ final class BuyTileLook {
     }
 
     /** How far a tag hangs below the edge it sits on. */
-    static int tagOverhang() {
+    public static int tagOverhang() {
         return Math.round(TAG_HEIGHT / 2);
     }
 
     /**
      * The tag centred at {@code x} on the edge at {@code y}: the price, or a tick in {@code accent} once owned.
      */
-    static void paintTag(Graphics2D g, float x, float y, int price, Tone tone, Color accent) {
+    public static void paintTag(Graphics2D g, float x, float y, int price, Tone tone, Color accent) {
         boolean owned = tone == Tone.OWNED;
         String text = owned ? "✓" : TermNumbers.cash(price);
         Font font = owned || tone == Tone.BUYABLE ? TAG_BOLD : TAG_FONT;

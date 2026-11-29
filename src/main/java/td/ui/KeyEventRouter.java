@@ -4,6 +4,7 @@ import td.key.Key;
 import td.key.Modifiers;
 import td.key.Phase;
 import td.key.Shortcut;
+import td.ui.control.GameKey;
 import td.util.ThreadConfined;
 
 import javax.swing.KeyStroke;

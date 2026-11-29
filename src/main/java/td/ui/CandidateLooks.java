@@ -5,6 +5,7 @@ import td.enemy.Rank;
 import td.path.Path;
 import td.stat.StatWording;
 import td.term.Term;
+import td.ui.control.PaintedIcon;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.enemy.RankBadgeArt;
 import td.ui.paint.Hud;

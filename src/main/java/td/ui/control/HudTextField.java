@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.control;
 
 import td.ui.paint.Hud;
 import td.util.ThreadConfined;
@@ -20,7 +20,7 @@ import java.io.Serial;
  * platform look-and-feel, so it looks the same on every OS.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
-final class HudTextField extends JTextField {
+public final class HudTextField extends JTextField {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -32,7 +32,7 @@ final class HudTextField extends JTextField {
     private String ghost = "";
     private String chip = "";
 
-    HudTextField(String text, int columns) {
+    public HudTextField(String text, int columns) {
         super(text, columns);
         setUI(new BasicTextFieldUI());
         setFont(Hud.LABEL_FONT);
@@ -46,7 +46,7 @@ final class HudTextField extends JTextField {
     }
 
     /** Muted text drawn after the caret, which Tab can accept; empty for none. */
-    void setGhostText(String ghost) {
+    public void setGhostText(String ghost) {
         if (!ghost.equals(this.ghost)) {
             this.ghost = ghost;
             repaint();
@@ -54,7 +54,7 @@ final class HudTextField extends JTextField {
     }
 
     /** A key chip over the field's corner for a moment, as the dev panel shows while Alt is held; "" for none. */
-    void showChip(String label) {
+    public void showChip(String label) {
         if (!label.equals(this.chip)) {
             this.chip = label;
             repaint();

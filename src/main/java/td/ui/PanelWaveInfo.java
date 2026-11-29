@@ -2,6 +2,8 @@ package td.ui;
 
 import td.economy.StatusTerm;
 import td.level.LevelOutcome;
+import td.ui.control.GameKey;
+import td.ui.control.HudControls;
 import td.ui.paint.Hud;
 import td.ui.paint.RoleColors;
 import td.ui.paint.TermIconPainter;

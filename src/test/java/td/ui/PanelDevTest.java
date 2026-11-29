@@ -3,6 +3,7 @@ package td.ui;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import td.fixtures.EventDispatchThreadExtension;
+import td.ui.control.HudButton;
 
 import javax.swing.KeyStroke;
 

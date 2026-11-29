@@ -1,5 +1,6 @@
 package td.ui;
 
+import td.ui.control.HudButton;
 import td.ui.paint.Hud;
 import td.util.ThreadConfined;
 import td.wave.WaveScriptSuggestions.Candidate;

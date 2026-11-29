@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import td.level.LevelDefinition;
 import td.level.LevelOutcome;
+import td.ui.control.HudControls;
 import td.ui.paint.Hud;
 import td.util.ThreadConfined;
 

@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.control;
 
 import org.junit.jupiter.api.Test;
 import td.ui.paint.Hud;

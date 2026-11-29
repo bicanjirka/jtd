@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.control;
 
 import td.ui.paint.Hud;
 
@@ -56,7 +56,7 @@ public final class HudControls {
     }
 
     /** A faint line across the top, splitting one part of a panel from the part above it. */
-    static Border ruleAboveBorder(int gap) {
+    public static Border ruleAboveBorder(int gap) {
         return BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, Hud.BORDER_DISABLED),
                 new EmptyBorder(gap, 0, 0, 0));
     }
@@ -154,7 +154,7 @@ public final class HudControls {
      * Control padding with room on the left for a chip of {@code label}, for a control whose chip comes and goes
      * often enough that it should never cover the text.
      */
-    static Border paddingForChip(Component control, String label) {
+    public static Border paddingForChip(Component control, String label) {
         Insets padding = CONTROL_PADDING.getBorderInsets(control);
         return new EmptyBorder(padding.top, padding.left + Hud.chipRoom(control, label), padding.bottom, padding.right);
     }

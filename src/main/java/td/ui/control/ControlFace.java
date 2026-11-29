@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.control;
 
 import java.awt.Color;
 import java.util.Optional;
@@ -18,36 +18,36 @@ import java.util.OptionalInt;
  * @param selectedColor a selected button's fill and border; empty for the plain text colour
  * @param price   a tile's price, on its tag; empty for none
  */
-record ControlFace(String chip, boolean overlay, Optional<Color> accent, boolean dimmed, Optional<Color> selectedColor,
+public record ControlFace(String chip, boolean overlay, Optional<Color> accent, boolean dimmed, Optional<Color> selectedColor,
                    OptionalInt price) {
 
-    static ControlFace button() {
+    public static ControlFace button() {
         return new ControlFace("", false, Optional.empty(), false, Optional.empty(), OptionalInt.empty());
     }
 
-    static ControlFace tile(Color accent) {
+    public static ControlFace tile(Color accent) {
         return new ControlFace("", false, Optional.of(accent), false, Optional.empty(), OptionalInt.empty());
     }
 
     /** A chip the control always shows and makes room for. */
-    ControlFace withChip(String label) {
+    public ControlFace withChip(String label) {
         return new ControlFace(label, false, this.accent, this.dimmed, this.selectedColor, this.price);
     }
 
     /** A chip drawn over the face for a moment; empty takes it away. */
-    ControlFace withOverlayChip(String label) {
+    public ControlFace withOverlayChip(String label) {
         return new ControlFace(label, true, this.accent, this.dimmed, this.selectedColor, this.price);
     }
 
-    ControlFace withDimmed(boolean dim) {
+    public ControlFace withDimmed(boolean dim) {
         return new ControlFace(this.chip, this.overlay, this.accent, dim, this.selectedColor, this.price);
     }
 
-    ControlFace withSelectedColor(Color color) {
+    public ControlFace withSelectedColor(Color color) {
         return new ControlFace(this.chip, this.overlay, this.accent, this.dimmed, Optional.of(color), this.price);
     }
 
-    ControlFace withPrice(int credits) {
+    public ControlFace withPrice(int credits) {
         return new ControlFace(this.chip, this.overlay, this.accent, this.dimmed, this.selectedColor,
                 OptionalInt.of(credits));
     }
@@ -67,7 +67,7 @@ record ControlFace(String chip, boolean overlay, Optional<Color> accent, boolean
         return this.accent.isPresent();
     }
 
-    boolean hasChip() {
+    public boolean hasChip() {
         return !this.chip.isEmpty();
     }
 }

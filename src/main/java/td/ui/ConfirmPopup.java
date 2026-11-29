@@ -1,5 +1,9 @@
 package td.ui;
 
+import td.ui.control.ControlFace;
+import td.ui.control.GameKey;
+import td.ui.control.HudButton;
+import td.ui.control.HudControls;
 import td.ui.paint.Hud;
 import td.ui.render.InfoSheet;
 import td.util.ThreadConfined;

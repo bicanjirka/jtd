@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.control;
 
 import td.key.Key;
 
@@ -41,16 +41,16 @@ public enum GameKey {
     }
 
     /** Whether a key press with this code means this key. */
-    boolean answersTo(int keyCode) {
+    public boolean answersTo(int keyCode) {
         return Arrays.stream(this.keyCodes).anyMatch(code -> code == keyCode);
     }
 
-    String chip() {
+    public String chip() {
         return this.chip;
     }
 
     /** The game's key this one is, for what it means. */
-    Key key() {
+    public Key key() {
         return switch (this) {
             case PAUSE -> Key.PAUSE;
             case PLAY -> Key.PLAY;

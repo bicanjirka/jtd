@@ -1,6 +1,7 @@
 package td.ui;
 
 import td.tower.Tower;
+import td.ui.control.HudControls;
 import td.ui.paint.Hud;
 import td.util.ThreadConfined;
 import td.world.GameWorld;

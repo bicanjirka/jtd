@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.control;
 
 import td.ui.paint.Hud;
 import td.util.ThreadConfined;
@@ -14,22 +14,22 @@ import java.io.Serial;
  * state.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
-final class HudToggleButton extends JToggleButton {
+public final class HudToggleButton extends JToggleButton {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
     private ControlFace face = ControlFace.button();
 
-    HudToggleButton() {
+    public HudToggleButton() {
         HudControls.styleControl(this);
     }
 
-    ControlFace face() {
+    public ControlFace face() {
         return this.face;
     }
 
-    void setFace(ControlFace face) {
+    public void setFace(ControlFace face) {
         if (face.equals(this.face)) {
             return;
         }

@@ -5,6 +5,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import td.fixtures.EventDispatchThreadExtension;
 import td.fixtures.FakeTerm;
 import td.term.TermText;
+import td.ui.control.PaintedIcon;
 import td.ui.render.IconFace;
 import td.ui.render.Palette;
 import td.ui.render.SheetLine;

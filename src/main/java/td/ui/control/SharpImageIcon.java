@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.control;
 
 import javax.swing.Icon;
 
@@ -12,7 +12,7 @@ import java.awt.image.BufferedImage;
  * Paints an image with bilinear interpolation, which {@code ImageIcon} doesn't set; without it a
  * HiDPI scale renders blocky.
  */
-record SharpImageIcon(BufferedImage image) implements Icon {
+public record SharpImageIcon(BufferedImage image) implements Icon {
 
     @Override
     public void paintIcon(Component c, Graphics g, int x, int y) {

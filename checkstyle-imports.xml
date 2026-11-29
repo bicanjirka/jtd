@@ -227,6 +227,17 @@
                 <disallow pkg="java.awt"/>
             </file>
         </subpackage>
+        <!-- The controls every panel is made of: a button, a field, a border, a key chip. They know no game. -->
+        <subpackage name="control">
+            <allow pkg="td.ui.control"/>
+            <allow pkg="td.ui.paint"/>
+            <allow pkg="td.ui.render"/>
+            <disallow pkg="td.ui"/>
+            <allow pkg="td.key"/>
+            <allow pkg="td.term"/>
+            <allow pkg="td.util"/>
+            <disallow pkg="td"/>
+        </subpackage>
         <!--
           A frame is described on the game loop and painted on the EDT: what builds one never touches AWT. A sheet's
           text and the layout math a painter is placed by are values too.

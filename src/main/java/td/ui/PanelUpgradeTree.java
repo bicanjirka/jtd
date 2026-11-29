@@ -12,6 +12,8 @@ import td.ui.UpgradeTreeLayout.Spot;
 import td.ui.UpgradeTreePainter.Floor;
 import td.ui.UpgradeTreePainter.Highlight;
 import td.ui.UpgradeTreePainter.Mark;
+import td.ui.control.GameKey;
+import td.ui.control.HudControls;
 import td.ui.paint.Hud;
 import td.ui.render.InfoSheet;
 import td.ui.render.SheetTooltip;

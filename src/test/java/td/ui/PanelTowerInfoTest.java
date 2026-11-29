@@ -8,6 +8,7 @@ import td.fixtures.WorldFixtures;
 import td.term.TermText;
 import td.tower.ComposedTower;
 import td.tower.upgrade.UpgradeTree;
+import td.ui.control.HudButton;
 import td.ui.render.InfoSheet;
 import td.ui.render.SheetLine;
 import td.ui.render.TowerSheet;
