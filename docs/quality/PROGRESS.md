@@ -51,6 +51,22 @@ load, the last verify plain); Spotless wants CRLF (`mvn -q spotless:apply`); kee
 hand-over file `docs/quality/PACKAGE-<nn>-HANDOVER.md` kept true and deleted last; what the other running delegates
 touch; the eight-point report. Reports are in `reports/Package_<nn>.md`.
 
+**The delegates' reports are whole on disk** (checked 2026-11-29 08:45, first and last line of each):
+`reports/Package_16, 17, 20, 21, 22, 23_part1, 23 (the follow-up), 23B, 24, 25, 26, 30, P1.md`; the transcripts are under
+`C:/Users/juras/.claude/projects/C--Users-juras-dev-jtd/<session>/subagents/agent-<id>.jsonl`. **Before writing a prompt
+or the final report, reread the hand-off and surprise sections (6 and 7) of the reports it builds on**; this file
+holds a short form only. Small things that are in the reports and nowhere else in this file:
+- 25: the fields and parameters still named `renderer`/`glyphRenderer` now hold a `GlyphPainter` (rename with the IDE,
+  29 or the close-out); fan-out counts pattern types in a `switch`, not static-call qualifiers; a worktree under
+  `.claude/worktrees` measured about 1.4 times slower than a scratch copy elsewhere.
+- 26: `NUKE_SURGE` is an unused constant moved as it was; the long signatures left and why (`BeaconLightArt.warmRim`/
+  `prismRim`/`fringe`, `SeekerFoundation.crystalShard`); effect builders are built once per frame (zones +1-2 KB).
+- 23b: which `td.tower` signatures still take `EnemyMob` and what each needs (its section 4).
+- 21: the seams kept though only tests read them (its section 4), and PIT's surviving mutants by reason (section 5).
+- 20: the rules with no unit test that could be tested on values (its section 6): for the final report.
+- 17: the method-by-consumer table of `Tower` (its section 4).
+- P1: the phase-4 cost (compare-and-set publication, one accounting object per credited hit) was left unbent.
+
 **Quiet harness reference now (at `e1041ee3`, 2026-11-29 08:15):** default 0.691 / 0.569 / 482 KB / 7.6; beacons 0.911,
 0.918 / 0.458 / 428 KB / 6.9; zones 0.28 / 0.55 / 350 KB / 11.0 (paint over, known). The first run after a source
 edit reads disturbed (IDE indexing): repeat it. The machine was about 1.5 times slower from 00:00 to about 06:30.
