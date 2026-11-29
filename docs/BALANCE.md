@@ -133,12 +133,14 @@ loss from every hit, so a heavy hit goes through them; magic resist takes a shar
   Elites near one.
 - **bank**: the starting credits and everything earlier rounds paid.
 - **need**: what the cheapest defence that holds the round costs when it is built of the **yardstick tower**: the
-  average of the judged towers as the bench measured them, bare and bought whole to each tier (its cost and its
-  power, `TowerSheet`). The defence is filled cell by cell, best buy first. A tower holds of a lane what it holds
+  average member of the team of every judged tower as the bench measured it, bare and bought whole to each tier
+  (the team's cost and what it holds of a mixed wave, over its members; `TeamSheet`). It is priced on the team
+  because towers multiply each other: a tower bought whole holds several times more among the others than its own
+  row says. The defence is filled cell by cell, best buy first. A tower holds of a lane what it holds
   on the bench times how much more of the lane it reaches from its cell than from the bench's; it serves one
-  lane. Once as many towers stand as there are kinds, the next is a copy and pays the copy surcharge, so tiers
-  come in when copies have grown dearer than they are.
-- **room**: bank over need. At 1 the level has paid exactly for a defence of average towers that holds the round.
+  lane. Once as many towers stand as the team has, the next is a copy and pays the copy surcharge; a tier is
+  bought only once a whole team stands, since it holds what the yardstick says only among one.
+- **room**: bank over need. At 1 the level has paid exactly for a defence of team towers that holds the round.
 - **even**: room over the line the level's own rooms follow from round to round. 1 is a round exactly as tight as
   its place in the level asks; under 0.92 the report calls it a gate; beyond 0.7 or 1.3 it warns.
 - **xp**: what a tower that has stood on each lane since the first round has earned before this one: a tower earns
@@ -164,9 +166,9 @@ where they cross. Whether a level at these rooms is won and by whom is the play 
 - A **clear bonus** is paid only where kills alone leave the next round short, and is never more than 0.6 of that
   round's bounty. A level whose rooms hold the line on bounties has none.
 
-Iron Crossing is tuned to these on the measured towers: 50 credits, rooms from 1.50 down to 0.86, gates at rounds
-6, 10, 13 and 15, no clear bonus. The other levels were tuned on the paper reference tower the measured towers
-replaced; on the measured yardstick their rooms stand at two to six, and they wait for their own pass (`TODO.md`).
+No level is tuned to these on the team yardstick yet (`TODO.md`). Iron Crossing, last tuned on towers measured one
+at a time and before their nerf, stands at 0.75 to 0.95 through round 7 and climbs from there to 4.1 at its last
+round; the other levels, tuned on the paper reference tower, stand at 1.3 to 2.6 early and 2.4 to 7.3 late.
 
 ### The gates
 
@@ -247,12 +249,21 @@ A node's worth alone is its `line` over what that is set against; its worth in a
 `without` one. `tower-pairs.tsv` sets every two towers side by side, bare and bought whole, against what each holds
 alone on the same cells: a synergy above 1 is help, below 1 is two towers in each other's way.
 
-`tower-teams.tsv` is the same for a whole defence: one of every judged tower round one stretch of lane, both sides of
-it, each bought whole to one tier (bare, then tier 0 to the top; a cluster gives its first member, a fork its first
-side), and the same team with every support tower in its middle. It is fought on plain enemies and on each
-defence a tower's marks take away (stream, group, boss, armored, plated, resist, hidden, fast). Marks, stops and
-damage from different towers multiply, so a team's synergy grows with its tier where a pair's hardly does: the team,
-not a tower bought whole, is what a late round meets. It is measured on every run, whatever `--towers` names.
+`tower-teams.tsv` is the same for a whole defence (`TeamMeter`): one of every judged tower round one stretch of lane,
+both sides of it, each bought whole to one tier (bare, then tier 0 to the top), the same team with every support
+tower in its middle, and each team `StrategyTeams` names. It is fought on plain enemies and on each defence a
+tower's marks take away (stream, group, boss, armored, plated, resist, hidden, fast). Marks, stops and damage from
+different towers multiply, so a team's synergy grows with its tier where a pair's hardly does: the team, not a
+tower bought whole, is what a late round meets. It is measured on every run, whatever `--towers` names.
+
+A tower can be bought whole in several ways (each side of a fork, each cluster's first member or one other), and
+the way that holds most alone is seldom the one that helps a team most. So a team's builds are searched in the
+team: from each tower's first way, one tower at a time takes the way the team holds most of a mixed wave with, the
+others kept, and the towers are gone round twice so an early choice can answer a later one. The search is coarse
+(two seeds); the team it settles on is measured in full, and at each lower tier on the same side and members. It can
+miss two picks that only pay together, and it never tries a tower with two members that are not its clusters'
+first. A strategy team is a few towers and the nodes that make them that team: each member is bought in a way that
+owns those of its own tree, and its other choices are searched the same way.
 
 ## What a tower is worth
 
@@ -314,6 +325,7 @@ for.
 | Synergies | the bench's pairs, by the geometric mean over the paired scenarios | `WARN strong pair` from 2, `WARN clash` to 0.7 |
 | Climbs | each tier of a tower by its best build: what a credit buys there over what it buys bought whole to the tier below | `WARN cheap tier`: over 1.25 |
 | Teams | the bench's teams at each tier: what the team holds over its towers apart, and what a credit holds in it (the Walkers of a mixed wave the team holds over its cost) against the bare team and the tier below | `WARN runaway`: a credit holds over twice what it holds a tier below. The team with support towers is not judged |
+| Team strategies | the team of every judged tower and each named team, bought whole, by what a credit holds, against each other | `DOMINANT go-to`: a credit holds the most in it against 60% of a mixed wave. `WARN weak`: under 0.8 of the best other team |
 | Rounds | each tower's best defence before each round of the reference level against the median of the round (below) | `DOMINANT` over 1.25, `WARN weak` under 0.8, naming the rounds |
 
 Roles compare what a **credit** holds, not what a tower holds: towers bought to the same tier cost up to three times
@@ -385,12 +397,9 @@ upgrades in each third of the level (`WARN` under 15%), each round's purchases a
 left standing. A purchase is judged by what it does on this board against this round, so a new tower, tier or
 level needs no change to the tool, and a tower taken off `TowerSheet.SUPPORT` gets its own player.
 
-Where Iron Crossing stands: the best effort clears with no leak on 16 towers, 71% of its spending in upgrades;
-bare towers lose in round 12; the Mortar alone loses in round 10 on three leaks; every other tower alone loses by
-round 5. The first seven rounds take what the level has paid; from round 8 the best effort holds each round with credits
-to spare, and 733 of the 1990 paid before the last round are idle as it starts, so the slack verdict warns. The
-yardstick's need is about twice what a chosen defence costs there; the late rounds wait to be made stronger for
-the same pay (`TODO.md`).
+Where Iron Crossing stands: since the tower nerf the best effort leaks in round 1 on the level's 50 credits and,
+a leak paying nothing, never recovers, so the check says nothing of the late rounds until the level's opening is
+retuned (`TODO.md`).
 
 The best effort is a floor on what the level allows, not a person: it rehearses every round before it buys. A
 level it clears with nothing to spare is one a person loses.

@@ -20,17 +20,17 @@ class DefencePricerTest {
             List.of(new Yardstick.Step(10, 4), new Yardstick.Step(40, 10)), 2, GROWTH);
 
     @Test
-    void theYardstickIsTheAverageOfTheTowersAtEachStage() {
-        TowerSheet sheet = TowerSheetTest.sheet(List.of(
-                TowerSheetTest.build("A", BenchBuilds.BARE, BenchBuilds.BARE, 10, 4),
-                TowerSheetTest.build("A", "full:0", BenchBuilds.FULL, 30, 8, "a"),
-                TowerSheetTest.build("B", BenchBuilds.BARE, BenchBuilds.BARE, 20, 6),
-                TowerSheetTest.build("B", "full:0", BenchBuilds.FULL, 50, 12, "b")));
+    void theYardstickIsTheAverageMemberOfTheJudgedTeamAtEachStage() {
+        TeamSheet teams = TeamSheet.of(List.of(
+                List.of("team", "stage", "members", "cost", "stream", "stream apart", "stream synergy", "builds"),
+                List.of(TeamMeter.JUDGED, "-1", "A B", "30", "10", "8", "1.25", ""),
+                List.of(TeamMeter.JUDGED, "0", "A B", "80", "40", "20", "2", ""),
+                List.of("other", "-1", "A", "10", "90", "90", "1", "")));
 
-        Yardstick yardstick = Yardstick.of(sheet);
+        Yardstick yardstick = Yardstick.of(teams);
 
         assertThat(yardstick.types()).isEqualTo(2);
-        assertThat(yardstick.steps()).containsExactly(new Yardstick.Step(15, 5), new Yardstick.Step(40, 10));
+        assertThat(yardstick.steps()).containsExactly(new Yardstick.Step(15, 5), new Yardstick.Step(40, 20));
     }
 
     @Test
@@ -40,6 +40,17 @@ class DefencePricerTest {
         double cost = ground.cost(List.of(new LanePower("", 8, 0)));
 
         assertThat(cost).isEqualTo(20, EXACT);
+    }
+
+    @Test
+    void aTierIsBoughtOnlyOnceAWholeTeamStandsHoweverCheapItIs() {
+        Yardstick cheapTier = new Yardstick(List.of(new Yardstick.Step(10, 4), new Yardstick.Step(15, 20)), 2, GROWTH);
+        Ground ground = new Ground(cheapTier, List.of(new Point(0, 0), new Point(1, 0)),
+                List.of(new double[] {1}, new double[] {1}));
+
+        double cost = ground.cost(List.of(new LanePower("", 8, 0)));
+
+        assertThat(cost).isEqualTo(10 + 10, EXACT);
     }
 
     @Test

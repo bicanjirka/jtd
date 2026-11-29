@@ -68,7 +68,7 @@ public final class TowerReport {
         TowerSheet sheet = TowerSheet.stored();
         NodePricer pricer = new NodePricer(sheet, clustersOf(sheet));
         TowerPage report = new TowerPage(sheet, pricer, new TowerJudge(sheet, pricer), ReportPage.load(TowerBench.PAIR_SHEET),
-                ReportPage.load(TowerBench.TEAM_SHEET));
+                TeamSheet.stored());
         List<ReportPage.Table> tables = new ArrayList<>(report.tables());
         TowerRounds.stored(sheet).ifPresentOrElse(rounds -> tables.addAll(roundTables(rounds)),
                 () -> ReportPage.say("No " + TowerRounds.LEVEL + " rounds in " + WavePowerReport.SHEET

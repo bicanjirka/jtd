@@ -86,8 +86,8 @@ final class WavePage {
                 by then. <b>walkers</b>: the round's strength in Walkers of the lowest rank. <b>pays</b>: bounty \
                 and clear bonus per Walker of strength. <b>bank</b>: the starting credits and everything earlier \
                 rounds paid. <b>need</b>: what the cheapest defence that holds the round costs, built of the \
-                average measured tower (bare %.0f credits for %.1f Walkers on the bench; each later copy dearer; \
-                tiers after), best cell first. <b>room</b>: bank over need. <b>even</b>: room over the line the \
+                average member of the team of every judged tower (bare %.0f credits for %.1f Walkers on the bench; \
+                each later copy dearer; tiers after, each worth what the team holds at it), best cell first. <b>room</b>: bank over need. <b>even</b>: room over the line the \
                 level's rooms follow; under %.1f is a gate. <b>xp</b>: what a tower that has stood on each lane \
                 since the first round has earned before this one; <b>opens</b>: the tier the richest lane's has \
                 opened at the standard gates. <b>asks for</b>: the part of a defence the round leans on more \

@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.TreeMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -190,15 +189,41 @@ final class BenchBuilds {
         return ends;
     }
 
-    /** The builds a tower enters a team with: bare, then each tier bought whole by its first family and members. */
-    static List<Build> forTeams(TowerFactory.Type type) {
-        List<Build> builds = of(type);
-        Map<Integer, Build> wholes = new TreeMap<>();
-        builds.stream().filter(build -> build.role().equals(FULL) && build.node().isEmpty())
-                .forEach(build -> wholes.putIfAbsent(tierOf(build), build));
-        List<Build> ends = new ArrayList<>(List.of(builds.getFirst()));
-        ends.addAll(wholes.values());
-        return ends;
+    /**
+     * Every way {@code builds} hold of buying a tower whole to its top tier: each side of a fork with each cluster's
+     * first member, then with one other member in turn.
+     */
+    static List<Build> tops(List<Build> builds) {
+        List<Build> wholes = builds.stream().filter(build -> build.role().equals(FULL)).toList();
+        int top = wholes.stream().mapToInt(build -> Family.of(build).tier()).max().orElse(0);
+        return wholes.stream().filter(build -> Family.of(build).tier() == top).toList();
+    }
+
+    /**
+     * The climb to {@code top}, one of {@link #tops}: the bare tower, then each tier bought whole on the same side of
+     * the fork and with the same cluster member, from the tier that has them.
+     */
+    static List<Build> climbTo(List<Build> builds, Build top) {
+        Family end = Family.of(top);
+        Map<Family, Build> wholes = new LinkedHashMap<>();
+        builds.stream().filter(build -> build.role().equals(FULL)).forEach(build -> wholes.putIfAbsent(Family.of(build), build));
+        List<Build> climb = new ArrayList<>(List.of(builds.getFirst()));
+        for (int tier = 0; tier <= end.tier(); tier++) {
+            climb.add(Stream.of(new Family(end.side(), tier, end.member()), new Family("", tier, end.member()),
+                            new Family(end.side(), tier, ""), new Family("", tier, ""))
+                    .filter(wholes::containsKey).map(wholes::get).findFirst().orElseThrow());
+        }
+        return climb;
+    }
+
+    /** What a whole build's label says: the side of the fork it took, the tier it ends with, the cluster member it took in place of the first. */
+    private record Family(String side, int tier, String member) {
+
+        static Family of(Build full) {
+            String[] parts = full.label().split(SEPARATOR);
+            int at = parts[1].chars().allMatch(Character::isDigit) ? 1 : 2;
+            return new Family(at == 1 ? "" : parts[1], Integer.parseInt(parts[at]), parts.length > at + 1 ? parts[at + 1] : "");
+        }
     }
 
     /** Every build label of {@code builds} that weighs {@code node} in the role {@code role}. */

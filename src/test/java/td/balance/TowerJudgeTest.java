@@ -158,9 +158,9 @@ class TowerJudgeTest {
 
     @Test
     void aTeamTierThatMoreThanDoublesWhatACreditHoldsRunsAwayAndOneThatDoublesItDoesNot() {
-        assertThat(TowerJudge.teamVerdict(CapacityMeter.JUDGED_TEAM, 2.5)).startsWith("WARN runaway: a credit holds x2.50");
-        assertThat(TowerJudge.teamVerdict(CapacityMeter.JUDGED_TEAM, 2)).isEqualTo(ReportPage.OK);
-        assertThat(TowerJudge.teamVerdict(CapacityMeter.JUDGED_TEAM, 0.9)).isEqualTo(ReportPage.OK);
+        assertThat(TowerJudge.teamVerdict(TeamMeter.JUDGED, 2.5)).startsWith("WARN runaway: a credit holds x2.50");
+        assertThat(TowerJudge.teamVerdict(TeamMeter.JUDGED, 2)).isEqualTo(ReportPage.OK);
+        assertThat(TowerJudge.teamVerdict(TeamMeter.JUDGED, 0.9)).isEqualTo(ReportPage.OK);
     }
 
     @Test
@@ -173,7 +173,7 @@ class TowerJudgeTest {
 
     @Test
     void aTeamWithSupportTowersIsNotJudged() {
-        assertThat(TowerJudge.teamVerdict(CapacityMeter.SUPPORTED_TEAM, 2.5)).isEqualTo(TowerJudge.NOT_JUDGED);
+        assertThat(TowerJudge.teamVerdict(TeamMeter.SUPPORTED, 2.5)).isEqualTo(TowerJudge.NOT_JUDGED);
     }
 
     @Test

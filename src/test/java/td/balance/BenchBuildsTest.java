@@ -95,19 +95,36 @@ class BenchBuildsTest {
     }
 
     @Test
-    void aTowerEntersATeamBareAndThenBoughtWholeToEachTierInTurn() {
+    void theClimbToEveryWayOfBuyingATowerWholeStartsBareAndBuysEachTierInTurnUpToIt() {
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
+            List<BenchBuilds.Build> builds = BenchBuilds.of(type);
             UpgradeTree tree = TowerFixtures.tower(type, WorldFixtures.newWorld(), 0, 0).upgradeTree();
 
-            List<BenchBuilds.Build> builds = BenchBuilds.forTeams(type);
+            for (BenchBuilds.Build top : BenchBuilds.tops(builds)) {
+                List<BenchBuilds.Build> climb = BenchBuilds.climbTo(builds, top);
 
-            assertThat(builds).as(type.name()).hasSize(tree.tiers().size() + 1);
-            assertThat(builds.getFirst().role()).isEqualTo(BenchBuilds.BARE);
-            for (int tier = 0; tier < tree.tiers().size(); tier++) {
-                BenchBuilds.Build whole = builds.get(tier + 1);
-                assertThat(whole.role()).as(whole.label()).isEqualTo(BenchBuilds.FULL);
-                assertThat(whole.xp()).as(whole.label()).isEqualTo(tree.tiers().get(tier).xp());
-                assertThat(whole.owned()).as(whole.label()).containsAll(builds.get(tier).owned());
+                assertThat(climb).as(top.label()).hasSize(tree.tiers().size() + 1);
+                assertThat(climb.getFirst().role()).isEqualTo(BenchBuilds.BARE);
+                assertThat(climb.getLast()).isEqualTo(top);
+                for (int tier = 0; tier < tree.tiers().size(); tier++) {
+                    BenchBuilds.Build whole = climb.get(tier + 1);
+                    assertThat(whole.xp()).as(whole.label()).isEqualTo(tree.tiers().get(tier).xp());
+                    assertThat(whole.owned()).as(whole.label()).containsAll(climb.get(tier).owned());
+                }
+            }
+        }
+    }
+
+    @Test
+    void everyTeamStrategyNamesNodesOfItsTowersThatAWholeBuildOfEachCanOwnTogether() {
+        for (StrategyTeams.Strategy strategy : StrategyTeams.all()) {
+            for (TowerFactory.Type type : strategy.members()) {
+                assertThat(TeamMeter.candidates(type, BenchBuilds.of(type), strategy.picks()))
+                        .as(strategy.name() + " " + type).isNotEmpty();
+            }
+            for (String pick : strategy.picks()) {
+                assertThat(strategy.members()).as(strategy.name() + " " + pick).anyMatch(type ->
+                        TowerFixtures.tower(type, WorldFixtures.newWorld(), 0, 0).upgradeTree().node(pick).isPresent());
             }
         }
     }

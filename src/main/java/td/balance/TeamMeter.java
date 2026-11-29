@@ -1,0 +1,195 @@
+package td.balance;
+
+import td.balance.BenchBuilds.Build;
+import td.balance.BenchLane.Stand;
+import td.balance.BenchScenarios.Scenario;
+import td.balance.CapacityMeter.PairHold;
+import td.balance.CapacityMeter.Side;
+import td.balance.StrategyTeams.Strategy;
+import td.path.Point;
+import td.tower.TowerFactory;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Measures whole defences: one of every judged tower round one stretch of lane, the same with every support tower
+ * among them, and each team a strategy names, bought whole to each tier, against what its members hold each alone on
+ * their cells.
+ * <p>
+ * A tower can be bought whole in several ways, and the way that holds most alone is seldom the one that helps a team
+ * most, so a team's builds are searched in the team: from each tower's first way, one tower at a time takes the way
+ * the team holds most of a mixed wave with, the others kept, and the towers are gone round again so an early choice
+ * can answer a later one. The search is coarse; what the chosen team holds is measured in full.
+ */
+final class TeamMeter {
+
+    /** The team of one of every judged tower. */
+    static final String JUDGED = "judged";
+    /** The same team with every support tower among it. */
+    static final String SUPPORTED = "with support";
+    private static final double FIRST_GUESS = 60;
+    private static final int ROUNDS = 2;
+
+    private final CapacityMeter meter;
+    private final CapacityMeter scout;
+    private final List<Scenario> fought;
+    private final WalkerWeights weights;
+    private final List<TowerFactory.Type> everyone;
+    private final Map<TowerFactory.Type, List<Build>> builds = new LinkedHashMap<>();
+    private final Map<String, Double> alone = new ConcurrentHashMap<>();
+
+    /** A meter of the scenarios teams fight among {@code scenarios}, searched as {@code search} says. */
+    TeamMeter(CapacitySearch search, List<Scenario> scenarios, WalkerWeights weights) {
+        this.fought = BenchScenarios.teamed(scenarios);
+        this.meter = new CapacityMeter(search, this.fought, weights);
+        this.scout = new CapacityMeter(search.coarser(), this.fought, weights);
+        this.weights = weights;
+        this.everyone = Arrays.stream(TowerFactory.Type.values())
+                .sorted(Comparator.comparing(type -> TowerSheet.isRival(type.name()))).toList();
+        this.everyone.forEach(type -> this.builds.put(type, BenchBuilds.of(type)));
+    }
+
+    /**
+     * Every tower of a team side by side, each bought whole to one stage: what they hold of each scenario teams
+     * fight, in their order.
+     *
+     * @param stage   the tier every member is bought to, one below the first for the bare towers
+     * @param members each tower as it stands at that stage
+     */
+    record TeamCapacity(String team, int stage, List<Side> members, List<PairHold> holds) {
+    }
+
+    /** The scenarios teams of towers fight, of those the meter measures. */
+    List<Scenario> fought() {
+        return this.fought;
+    }
+
+    /**
+     * The judged team, the same with the support towers, then every strategy's team, each at every stage. A tower
+     * stands on the same cell in every team, a support in the middle.
+     */
+    List<TeamCapacity> teams() {
+        List<TowerFactory.Type> judged = this.everyone.stream().filter(type -> TowerSheet.isRival(type.name())).toList();
+        Map<TowerFactory.Type, Build> best = this.picked(judged, Map.of(), Set.of());
+        List<TeamCapacity> capacities = new ArrayList<>(this.measured(JUDGED, best));
+        if (!judged.equals(this.everyone)) {
+            capacities.addAll(this.measured(SUPPORTED, this.picked(this.everyone, best, Set.of())));
+        }
+        for (Strategy strategy : StrategyTeams.all()) {
+            capacities.addAll(this.measured(strategy.name(), this.picked(strategy.members(), Map.of(), strategy.picks())));
+        }
+        return capacities;
+    }
+
+    /**
+     * The ways a tower may be bought whole in a team that wants {@code wanted}: every way to its top tier that owns
+     * each wanted node of its own tree.
+     */
+    static List<Build> candidates(TowerFactory.Type type, List<Build> builds, Set<String> wanted) {
+        List<String> own = wanted.stream().filter(id -> BenchLane.treeOf(type).node(id).isPresent()).toList();
+        return BenchBuilds.tops(builds).stream().filter(build -> build.owned().containsAll(own)).toList();
+    }
+
+    /**
+     * The build each of {@code members} takes: those {@code kept} as they are, the others searched among the ways
+     * that own what the team {@code wanted}.
+     */
+    private Map<TowerFactory.Type, Build> picked(List<TowerFactory.Type> members, Map<TowerFactory.Type, Build> kept,
+                                                 Set<String> wanted) {
+        Map<TowerFactory.Type, List<Build>> open = new LinkedHashMap<>();
+        Map<TowerFactory.Type, Build> picks = new LinkedHashMap<>();
+        for (TowerFactory.Type type : members) {
+            if (kept.containsKey(type)) {
+                picks.put(type, kept.get(type));
+                continue;
+            }
+            List<Build> ways = candidates(type, this.builds.get(type), wanted);
+            if (ways.isEmpty()) {
+                throw new IllegalStateException(type + " cannot be bought whole owning all of " + wanted);
+            }
+            open.put(type, ways);
+            picks.put(type, ways.getFirst());
+        }
+        double held = this.held(picks);
+        for (int round = 0; round < ROUNDS; round++) {
+            boolean moved = false;
+            for (Map.Entry<TowerFactory.Type, List<Build>> tower : open.entrySet()) {
+                List<Build> others = tower.getValue().stream().filter(way -> way != picks.get(tower.getKey())).toList();
+                List<Double> each = others.parallelStream().map(way -> this.held(with(picks, tower.getKey(), way))).toList();
+                for (int i = 0; i < others.size(); i++) {
+                    if (each.get(i) > held * (1 + TowerSheet.NOISE)) {
+                        held = each.get(i);
+                        picks.put(tower.getKey(), others.get(i));
+                        moved = true;
+                    }
+                }
+            }
+            if (!moved) {
+                break;
+            }
+        }
+        return picks;
+    }
+
+    private static Map<TowerFactory.Type, Build> with(Map<TowerFactory.Type, Build> picks, TowerFactory.Type type, Build way) {
+        Map<TowerFactory.Type, Build> next = new LinkedHashMap<>(picks);
+        next.put(type, way);
+        return next;
+    }
+
+    /** The Walkers of a mixed wave the team of {@code picks} holds, by the coarse search. */
+    private double held(Map<TowerFactory.Type, Build> picks) {
+        List<Stand> stands = picks.entrySet().stream().map(pick -> pick.getValue().on(pick.getKey(), this.cellOf(pick.getKey())))
+                .toList();
+        List<Double> each = this.fought.parallelStream()
+                .map(scenario -> this.scout.threshold(scenario, stands, FIRST_GUESS) * this.weights.walkersAPoint(scenario))
+                .toList();
+        double total = 0;
+        double weight = 0;
+        for (int i = 0; i < each.size(); i++) {
+            total += TowerSheet.weightOf(this.fought.get(i).name()) * each.get(i);
+            weight += TowerSheet.weightOf(this.fought.get(i).name());
+        }
+        return weight == 0 ? 0 : total / weight;
+    }
+
+    /** The team of {@code picks} at every stage of the climb to them: together, and each member alone on its cell. */
+    private List<TeamCapacity> measured(String team, Map<TowerFactory.Type, Build> picks) {
+        Map<TowerFactory.Type, List<Build>> climbs = new LinkedHashMap<>();
+        picks.forEach((type, top) -> climbs.put(type, BenchBuilds.climbTo(this.builds.get(type), top)));
+        int stages = climbs.values().stream().mapToInt(List::size).min().orElse(0);
+        List<TeamCapacity> capacities = new ArrayList<>();
+        for (int stage = 0; stage < stages; stage++) {
+            int bought = stage;
+            List<Side> members = climbs.entrySet().stream()
+                    .map(climb -> new Side(climb.getKey(), climb.getValue().get(bought))).toList();
+            List<Stand> stands = members.stream().map(member -> member.build().on(member.type(), this.cellOf(member.type())))
+                    .toList();
+            List<PairHold> holds = this.fought.parallelStream().map(scenario -> {
+                double apart = stands.stream().mapToDouble(stand -> this.aloneOn(scenario, stand)).sum();
+                double together = this.meter.threshold(scenario, stands, Math.max(FIRST_GUESS, apart));
+                double weight = this.weights.walkersAPoint(scenario);
+                return new PairHold(together * weight, apart * weight, apart > 0 ? together / apart : Double.NaN);
+            }).toList();
+            capacities.add(new TeamCapacity(team, stage - 1, members, holds));
+        }
+        return capacities;
+    }
+
+    /** The health {@code stand} holds of {@code scenario} with no other tower, measured once however many teams it is in. */
+    private double aloneOn(Scenario scenario, Stand stand) {
+        String key = scenario.name() + " " + stand.type() + " " + stand.xp() + " " + String.join(",", stand.owned());
+        return this.alone.computeIfAbsent(key, _ -> this.meter.threshold(scenario, List.of(stand), FIRST_GUESS));
+    }
+
+    private Point cellOf(TowerFactory.Type type) {
+        return BenchLane.TEAM.get(this.everyone.indexOf(type));
+    }
+}

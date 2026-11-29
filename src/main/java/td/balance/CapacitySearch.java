@@ -18,6 +18,8 @@ record CapacitySearch(int seeds, double tolerance) {
     private static final double TOLERANCE = 0.02;
     private static final int QUICK_SEEDS = 1;
     private static final double QUICK_TOLERANCE = 0.1;
+    private static final int SCOUT_SEEDS = 2;
+    private static final double SCOUT_TOLERANCE = 0.05;
     private static final double STEP = 1.5;
     private static final double LEAST = 1;
     private static final double MOST = 50_000_000;
@@ -30,6 +32,11 @@ record CapacitySearch(int seeds, double tolerance) {
     /** One seed and a coarse search, for a look at the numbers that is stored nowhere. */
     static CapacitySearch quick() {
         return new CapacitySearch(QUICK_SEEDS, QUICK_TOLERANCE);
+    }
+
+    /** This search with few seeds and a wide tolerance, for ranking candidates of which only the best is measured in full. */
+    CapacitySearch coarser() {
+        return new CapacitySearch(Math.min(this.seeds, SCOUT_SEEDS), Math.max(this.tolerance, SCOUT_TOLERANCE));
     }
 
     /**

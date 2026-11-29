@@ -21,12 +21,13 @@ final class DefencePricer {
     }
 
     /**
-     * What a defence is bought of: the average of the towers the bench measured, bare and bought whole to each tier.
-     * It is no tower a player can buy; it prices a defence by what towers hold on average, so one tower's retune
-     * moves every level's rooms a little and no level's much.
+     * What a defence is bought of: the average member of the team of every judged tower as the bench measured it,
+     * bare and bought whole to each tier. It is no tower a player can buy; it prices a defence by what towers hold
+     * together, where marks, stops and damage from different towers multiply, so a late round is priced with the
+     * defence that meets it.
      *
      * @param steps  the tower bare, then at each tier in order
-     * @param types  how many towers it is the average of: that many are bought before one is a copy
+     * @param types  how many towers the team has: that many are bought before one is a copy
      * @param growth what each further copy of a tower costs, as a multiple of the one before
      */
     record Yardstick(List<Step> steps, int types, double growth) {
@@ -44,19 +45,12 @@ final class DefencePricer {
         record Step(double cost, double walkers) {
         }
 
-        static Yardstick of(TowerSheet sheet) {
-            List<Step> steps = new ArrayList<>();
-            for (int stage = -1; stage <= sheet.topStage(); stage++) {
-                int at = stage;
-                List<TowerSheet.Held> best = sheet.rivals().stream()
-                        .flatMap(tower -> sheet.stage(tower, at).stream()
-                                .max((left, right) -> Double.compare(sheet.power(left) / left.cost(),
-                                        sheet.power(right) / right.cost())).stream())
-                        .toList();
-                steps.add(new Step(best.stream().mapToInt(TowerSheet.Held::cost).average().orElse(0),
-                        best.stream().mapToDouble(sheet::power).average().orElse(0)));
-            }
-            return new Yardstick(steps, sheet.rivals().size(), TowerFactory.Type.COPY_PRICE_GROWTH);
+        static Yardstick of(TeamSheet teams) {
+            List<TeamSheet.Team> climb = teams.climb(TeamMeter.JUDGED);
+            int members = climb.getFirst().members().size();
+            return new Yardstick(climb.stream()
+                    .map(team -> new Step((double) team.cost() / members, team.holds() / members)).toList(), members,
+                    TowerFactory.Type.COPY_PRICE_GROWTH);
         }
 
         /** What moving a tower from {@code built} steps to one more adds, in Walkers. */
@@ -102,9 +96,9 @@ final class DefencePricer {
 
         /**
          * The credits the cheapest defence found costs that holds each lane's Walkers. A tower serves one lane, and
-         * holds of it what it holds on the bench times how much more of the lane it reaches. Past what the board has
-         * room for, the rest is priced as the last tower bought was, so the figure still says how far out of reach
-         * the round is.
+         * holds of it what it holds on the bench times how much more of the lane it reaches; a tier is bought once a
+         * whole team stands. Past what the board has room for, the rest is priced as the last tower bought was, so the
+         * figure still says how far out of reach the round is.
          */
         double cost(List<LanePower> lanes) {
             double[] left = lanes.stream().mapToDouble(LanePower::walkers).toArray();
@@ -112,6 +106,8 @@ final class DefencePricer {
             int[] serves = new int[this.cells.size()];
             Arrays.fill(serves, -1);
             int steps = this.yardstick.steps().size();
+            // A tier holds what the yardstick says only among a whole team, so none is bought before one stands.
+            int team = Math.min(this.yardstick.types(), built.length);
             int towers = 0;
             double spent = 0;
             double lastPrice = Double.POSITIVE_INFINITY;
@@ -120,7 +116,7 @@ final class DefencePricer {
                 int bestLane = -1;
                 double bestGain = 0;
                 for (int cell = 0; cell < built.length; cell++) {
-                    if (built[cell] >= steps) {
+                    if (built[cell] >= steps || built[cell] > 0 && towers < team) {
                         continue;
                     }
                     double more = this.yardstick.more(built[cell]);

@@ -163,40 +163,36 @@ No build check finds it, and IntelliJ's on-the-fly inspection counts a test's ca
 
 ## Levels
 
-### Only Iron Crossing is tuned on the measured towers
+### No level is tuned on the team yardstick
 
-Iron Crossing's waves and starting credits follow the room line on the yardstick of measured towers
-(`docs/BALANCE.md`). The other five levels were tuned against the paper reference tower that yardstick replaced:
-measured, their banks are two to six times what their rounds need, their first rounds leave credits for seven or
-more towers, and their bosses' rounds stand far under their lines (the Warden, The Labyrinth's long rounds, The
-Rift's lone walker).
+The wave stage prices a defence with the average member of the bench's team of every tower (`docs/BALANCE.md`), and
+no level follows the room line on it. Iron Crossing opens short (rooms 0.75 to 0.95 through round 7; the play
+check's best effort leaks in round 1 and starves) and ends at 4.1. The other five, tuned against the paper
+reference tower, open at 1.3 to 2.6 and end at 2.4 to 7.3: their first rounds leave credits for several towers
+more than they ask.
 
 - **Where:** the wave scripts, starting credits and clear bonuses in `td.level.*Level` other than
   `IronCrossingLevel`; `WardenEnemy`, `StormTwinsEnemy`, `KeeperEnemy` and the other bosses' numbers.
-- **Approach:** per level, `WavePowerReport --levels <it>` and the targets in `docs/BALANCE.md`: cut the starting
-  credits to about 1.4 times the first round's need, raise ranks in place of counts until room follows 1.4 down to
-  1.0, drop the clear bonuses the line no longer needs; then the play check.
+- **Approach:** Iron Crossing first, its opening before its end, so the play check runs clean again. Per level,
+  `WavePowerReport --levels <it>` and the targets in `docs/BALANCE.md`: set the starting credits to about 1.4 times
+  the first round's need, raise ranks in place of counts until room follows 1.4 down to 1.0, drop the clear bonuses
+  the line no longer needs; then the play check.
 
-### Iron Crossing pays about twice what its late rounds ask
+### Iron Crossing pays several times what its late rounds ask
 
-The play check's best effort clears the level with no leak and has 733 of the 1990 credits paid before the last
-round unspent as it starts (37%; the slack verdict warns over 5%). Its idle credits by round: 30 39 32 39 59 56 43,
-then 181 275 363 620 757 283 605 733. Rounds 1 to 7 take what the level has paid (round 7, two Veteran Ghosts on the
-rush lane, is held only after an earlier round is replayed); rounds 8 to 15 do not. The wave stage's yardstick
-overstates the need there about twofold (2325 at round 15 against 1257 spent in the whole play): it buys average
-towers that serve one lane, and the play buys counters, stands them where the lanes cross and puts 71% into
-upgrades. Not done with the play check because the enemies' higher ranks are to be retuned first, which moves
-every round's strength.
+On the team yardstick its rooms climb from 1.35 at round 8 to 4.1 at round 15: once Tier II opens, a credit holds
+several times what it held, and the rounds grow by count, which pays for itself. Before the tower nerf the play
+check's best effort cleared the level with 733 of the 1990 credits paid before the last round unspent; it cannot
+be asked now, since it leaks in round 1 (the entry above).
 
 - **Where:** `IronCrossingLevel` rounds 8 to 15; the room line in `docs/BALANCE.md` ("The targets");
   `WavePowerReport` (the line the `even` column follows); `PlayJudge.slackVerdict` is the judge.
 - **Approach:** after the enemy retune below, harder for the same pay: rank (Veteran to Elite) and affixes
   (warding, armored, steadfast, unstoppable) in place of counts, about 1.6 to 1.8 times the strength of rounds 8
-  to 15 as they stand. Loop `WavePowerReport --levels iron`, then `PlayCheck --players best --verbose`, until the
-  best effort still clears with no leak and its `idle` column stays under about 0.1 from round 8 on and under 0.05
-  at the last round. Then set the room line to what those rounds measure (about 1.4 falling to about 0.55, not to
-  1.0), and run the full `PlayCheck`: bare towers and every single tower must still lose. The Mortar alone loses
-  only in round 10 on three leaks, so watch it first.
+  to 15 as they stand, and more where the room says so. Loop `WavePowerReport --levels iron`, then
+  `PlayCheck --players best --verbose`, until room follows the line, the best effort still clears with no leak and
+  its `idle` column stays under about 0.1 from round 8 on and under 0.05 at the last round. Then run the full
+  `PlayCheck`: bare towers and every single tower must still lose.
 
 ### The rank retune has not reached the tower sheets
 

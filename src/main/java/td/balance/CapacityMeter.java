@@ -11,7 +11,6 @@ import td.util.TickRate;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,10 +24,6 @@ import java.util.stream.IntStream;
  */
 final class CapacityMeter {
 
-    /** The team of one of every judged tower. */
-    static final String JUDGED_TEAM = "judged";
-    /** The same team with every support tower among it. */
-    static final String SUPPORTED_TEAM = "with support";
     private static final double FIRST_GUESS = 60;
     /** How a build's capacity is guessed to grow with what it cost, to start its search near the answer. */
     private static final double GUESS_GROWTH = 0.7;
@@ -69,15 +64,6 @@ final class CapacityMeter {
 
     /** Two towers side by side: what they hold of each scenario pairs fight, in their order. */
     record PairCapacity(Side first, Side second, List<PairHold> holds) {
-    }
-
-    /**
-     * Every tower of a team side by side, each bought whole to one stage: what they hold of each scenario teams
-     * fight, in their order.
-     *
-     * @param stage the tier every member is bought to, one below the first for the bare towers
-     */
-    record TeamCapacity(String team, int stage, List<Side> members, List<PairHold> holds) {
     }
 
     /**
@@ -212,77 +198,6 @@ final class CapacityMeter {
             pairs.add(new PairCapacity(firsts.get(row), seconds.get(row), holds));
         }
         return pairs;
-    }
-
-    /** The scenarios teams of towers fight, of those the meter measures. */
-    List<Scenario> teamed() {
-        return BenchScenarios.teamed(this.scenarios);
-    }
-
-    /**
-     * One of every judged tower side by side, and the same with every support tower among them, each team bought
-     * whole to each stage: what it holds against what each member holds alone on its cell. A tower stands on the same
-     * cell in both teams, a support in the middle.
-     */
-    List<TeamCapacity> teams() {
-        List<Scenario> fought = this.teamed();
-        List<TowerFactory.Type> everyone = Arrays.stream(TowerFactory.Type.values())
-                .sorted(Comparator.comparing(type -> TowerSheet.isRival(type.name()))).toList();
-        List<TowerFactory.Type> judged = everyone.stream().filter(type -> TowerSheet.isRival(type.name())).toList();
-        Map<TowerFactory.Type, List<Build>> ends = new LinkedHashMap<>();
-        everyone.forEach(type -> ends.put(type, BenchBuilds.forTeams(type)));
-        int stages = ends.values().stream().mapToInt(List::size).min().orElse(0);
-
-        List<Job> aloneJobs = new ArrayList<>();
-        for (int stage = 0; stage < stages; stage++) {
-            for (TowerFactory.Type type : everyone) {
-                Stand stand = ends.get(type).get(stage).on(type, BenchLane.TEAM.get(everyone.indexOf(type)));
-                fought.forEach(scenario -> aloneJobs.add(new Job(scenario, List.of(stand), FIRST_GUESS)));
-            }
-        }
-        List<Double> alone = this.thresholds(aloneJobs);
-
-        Map<String, List<TowerFactory.Type>> teams = new LinkedHashMap<>();
-        teams.put(JUDGED_TEAM, judged);
-        if (!judged.equals(everyone)) {
-            teams.put(SUPPORTED_TEAM, everyone);
-        }
-        List<Job> jobs = new ArrayList<>();
-        List<double[]> apart = new ArrayList<>();
-        for (List<TowerFactory.Type> members : teams.values()) {
-            for (int stage = 0; stage < stages; stage++) {
-                int bought = stage;
-                List<Stand> stands = members.stream()
-                        .map(type -> ends.get(type).get(bought).on(type, BenchLane.TEAM.get(everyone.indexOf(type)))).toList();
-                double[] sums = new double[fought.size()];
-                for (int s = 0; s < fought.size(); s++) {
-                    for (TowerFactory.Type type : members) {
-                        sums[s] += alone.get((stage * everyone.size() + everyone.indexOf(type)) * fought.size() + s);
-                    }
-                    jobs.add(new Job(fought.get(s), stands, Math.max(FIRST_GUESS, sums[s])));
-                }
-                apart.add(sums);
-            }
-        }
-        List<Double> together = this.thresholds(jobs);
-        List<TeamCapacity> capacities = new ArrayList<>();
-        int row = 0;
-        for (Map.Entry<String, List<TowerFactory.Type>> team : teams.entrySet()) {
-            for (int stage = 0; stage < stages; stage++) {
-                int bought = stage;
-                List<PairHold> holds = new ArrayList<>();
-                for (int s = 0; s < fought.size(); s++) {
-                    double weight = this.weights.walkersAPoint(fought.get(s));
-                    double whole = together.get(row * fought.size() + s);
-                    double sum = apart.get(row)[s];
-                    holds.add(new PairHold(whole * weight, sum * weight, sum > 0 ? whole / sum : Double.NaN));
-                }
-                capacities.add(new TeamCapacity(team.getKey(), stage - 1,
-                        team.getValue().stream().map(type -> new Side(type, ends.get(type).get(bought))).toList(), holds));
-                row++;
-            }
-        }
-        return capacities;
     }
 
     /** Each scenario's walk and what the partners hold of it by themselves. */

@@ -268,7 +268,7 @@ final class TowerJudge {
      * make every credit worth more, but one that more than doubles it outgrows whatever a wave pays.
      */
     static String teamVerdict(String team, double overBelow) {
-        if (!CapacityMeter.JUDGED_TEAM.equals(team)) {
+        if (TeamMeter.SUPPORTED.equals(team)) {
             return NOT_JUDGED;
         }
         if (overBelow > TEAM_GROWTH) {

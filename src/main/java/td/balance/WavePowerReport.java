@@ -68,8 +68,7 @@ public final class WavePowerReport {
         ((Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME)).setLevel(Level.WARN);
         Options options = Options.of(args);
         RoundMeter.Bench bench = RoundMeter.Bench.measured();
-        TowerSheet sheet = TowerSheet.stored();
-        Yardstick yardstick = Yardstick.of(sheet);
+        Yardstick yardstick = Yardstick.of(TeamSheet.stored());
         List<List<String>> stored = new ArrayList<>();
         List<ReportPage.Table> tables = new ArrayList<>();
         for (LevelDefinition level : new BuiltInLevelCatalog().levels()) {

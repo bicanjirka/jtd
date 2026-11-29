@@ -103,7 +103,7 @@ public final class TowerBench {
         List<List<String>> pairs = BenchPage.pairRows(meter.paired(options.towers()));
         ReportPage.say(String.format(Locale.ROOT, "%n== Pairs%n%s", String.join(" ", page.pairHeader())));
         pairs.forEach(row -> ReportPage.say(String.join(" ", row)));
-        List<List<String>> teams = BenchPage.teamRows(meter.teams());
+        List<List<String>> teams = BenchPage.teamRows(new TeamMeter(options.search(), options.scenarios(), weights).teams());
         ReportPage.say(String.format(Locale.ROOT, "%n== Teams%n%s", String.join(" ", page.teamHeader())));
         teams.forEach(row -> ReportPage.say(String.join(" ", row)));
         List<List<String>> described = page.scenarioRows(meter.described());

@@ -5,7 +5,7 @@ import td.balance.CapacityMeter.BuildCapacity;
 import td.balance.CapacityMeter.PairCapacity;
 import td.balance.CapacityMeter.PairHold;
 import td.balance.CapacityMeter.ScenarioCapacity;
-import td.balance.CapacityMeter.TeamCapacity;
+import td.balance.TeamMeter.TeamCapacity;
 import td.tower.TowerFactory;
 import td.tower.upgrade.UpgradeNode;
 import td.wave.WaveScript;
@@ -111,6 +111,7 @@ final class BenchPage {
         for (Scenario scenario : BenchScenarios.teamed(this.scenarios)) {
             header.addAll(List.of(scenario.name(), scenario.name() + " apart", scenario.name() + " synergy"));
         }
+        header.add("builds");
         return header;
     }
 
@@ -124,6 +125,8 @@ final class BenchPage {
             for (PairHold hold : team.holds()) {
                 row.addAll(List.of(walkers(hold.together()), walkers(hold.apart()), ReportPage.number(hold.synergy())));
             }
+            row.add(team.members().stream().map(member -> member.type().name() + "=" + member.build().label())
+                    .collect(Collectors.joining(" ")));
             rows.add(row);
         }
         return rows;
@@ -167,10 +170,11 @@ final class BenchPage {
     /** The team table over {@code rows}. */
     ReportPage.Table teams(List<List<String>> rows) {
         return ReportPage.Table.of("Every tower together", this.teamHeader(), rows).noted("""
-                One of every judged tower round one stretch of lane, each bought whole to the stage (-1: bare), and the
-                same team with every support tower in its middle: what the team holds, what its members hold each
-                alone on the same cells added up, and the first over the second. It is where marks, stops and
-                damage from different towers multiply.""")
+                One of every judged tower round one stretch of lane, each bought whole to the stage (-1: bare), the
+                same team with every support tower in its middle, and each team a strategy names: what the team
+                holds, what its members hold each alone on the same cells added up, and the first over the second.
+                builds: the way each member is bought whole, searched in the team for the way it holds most with.
+                It is where marks, stops and damage from different towers multiply.""")
                 .heating(BenchScenarios.teamed(this.scenarios).stream().map(scenario -> scenario.name() + " synergy")
                         .toArray(String[]::new));
     }
