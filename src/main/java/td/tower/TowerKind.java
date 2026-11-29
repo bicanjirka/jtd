@@ -17,7 +17,10 @@ public interface TowerKind extends TowerTurn, KindWording, KindMark {
     /** What it says about itself on its sheet. */
     TowerSheetContent sheet();
 
-    /** What it gives the towers around it; {@link BuffEmitter#none()} for a kind that gives nothing. */
+    /**
+     * What it gives the towers around it; {@link BuffEmitter#none()} for a kind that gives nothing. Asked once, as the
+     * tower is built.
+     */
     BuffEmitter emitter();
 
     /** Whether it never attacks, so it reaches no enemy on the path and earns through the towers it gives to. */

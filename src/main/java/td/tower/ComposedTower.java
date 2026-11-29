@@ -27,12 +27,17 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
     /** Who this tower's hits come from, so an effect can tell them from another tower's. */
     private final AttackOrigin origin = AttackOrigin.fresh();
     private final TowerAssembly<K> made;
+    // Every republish asks every tower on the board what it gives, a square of the roster in the tick's rare heavy
+    // turns: held here, the question is one call into what gives it, not a call through the kind first, whose class
+    // differs from tower to tower and so keeps the compiler from inlining the fold.
+    private final BuffEmitter emitter;
 
     /** A tower of {@code blueprint} at cell {@code cellX}, {@code cellY}, bought for {@code paid}. */
     public ComposedTower(TowerBlueprint<K> blueprint, GameWorld context, int cellX, int cellY, int paid) {
         this.blueprint = blueprint;
         this.context = context;
         this.made = new TowerAssembly<>(this, blueprint, context, cellX, cellY, paid);
+        this.emitter = this.made.kind().emitter();
     }
 
     /** Its kind's behaviour, for what reads that kind's own state. */
@@ -258,17 +263,17 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
 
     @Override
     public StatModifiers<TowerStat> buffFor(Tower other) {
-        return this.made.kind().emitter().buffFor(other);
+        return this.emitter.buffFor(other);
     }
 
     @Override
     public boolean emitsBuffs() {
-        return this.made.kind().emitter().emitsBuffs();
+        return this.emitter.emitsBuffs();
     }
 
     @Override
     public float xpBonusFor(Tower earner) {
-        return this.made.kind().emitter().xpBonusFor(earner);
+        return this.emitter.xpBonusFor(earner);
     }
 
     @Override
