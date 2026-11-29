@@ -57,11 +57,11 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         }
 
         public TowerLook visitSplashTower(Tower tower, SplashTower splash) {
-            return bodyLookOf(splash);
+            return kindLookOf(splash);
         }
 
         public TowerLook visitPulseTower(Tower tower, PulseTower pulse) {
-            return bodyLookOf(pulse);
+            return kindLookOf(pulse);
         }
 
         public TowerLook visitAuraTower(Tower tower, AuraTower aura) {
@@ -73,7 +73,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         }
 
         public TowerLook visitSeekerTower(Tower tower, SeekerTower seeker) {
-            return bodyLookOf(seeker);
+            return kindLookOf(seeker);
         }
 
         public TowerLook visitCinderTower(Tower tower, CinderTower cinder) {
@@ -112,7 +112,10 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         };
     }
 
-    /** The look {@code tower}'s body wears now: its type's, or what its fork made it. */
+    /**
+     * The look {@code tower}'s body wears now: its type's, or what its fork made it. A kind's own look is
+     * {@code kindLookOf}, named apart, since the visitor this calls would call itself through an overload.
+     */
     static TowerLook bodyLookOf(Tower tower) {
         return tower.accept(BODY_LOOK);
     }
@@ -140,7 +143,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     }
 
     /** The crystal its second missile made it. */
-    static TowerLook bodyLookOf(SeekerTower tower) {
+    static TowerLook kindLookOf(SeekerTower tower) {
         return tower.secondMissile().map(kind -> switch (kind) {
             case FROST -> TowerLook.SEEKER;
             case RUBY -> TowerLook.RUBY;
@@ -154,7 +157,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     }
 
     /** The stone the identity pick made it, which its rune shows. */
-    static TowerLook bodyLookOf(PulseTower tower) {
+    static TowerLook kindLookOf(PulseTower tower) {
         return switch (tower.stoneLook()) {
             case PLAIN -> TowerLook.PULSE;
             case BURDEN -> TowerLook.BURDEN;
@@ -173,7 +176,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         return since < KNELL_TICKS ? pose.reloading(since / (float) KNELL_TICKS) : pose;
     }
 
-    static TowerLook bodyLookOf(SplashTower tower) {
+    static TowerLook kindLookOf(SplashTower tower) {
         return switch (tower.fork()) {
             case NONE -> TowerLook.SPLASH;
             case STORMCALLER -> TowerLook.STORMCALLER;
@@ -339,12 +342,12 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
 
     /** The body takes the look of what the fork made it. */
     public Void visitSplashTower(Tower tower, SplashTower splash) {
-        this.sprite(tower, bodyLookOf(splash), poseOf(splash));
+        this.sprite(tower, kindLookOf(splash), poseOf(splash));
         return null;
     }
 
     public Void visitPulseTower(Tower tower, PulseTower pulse) {
-        this.sprite(tower, bodyLookOf(pulse), poseOf(pulse, this.gameTime));
+        this.sprite(tower, kindLookOf(pulse), poseOf(pulse, this.gameTime));
         return null;
     }
 
@@ -359,7 +362,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     }
 
     public Void visitSeekerTower(Tower tower, SeekerTower seeker) {
-        this.sprite(tower, bodyLookOf(seeker), poseOf(seeker));
+        this.sprite(tower, kindLookOf(seeker), poseOf(seeker));
         return null;
     }
 
