@@ -5,5 +5,5 @@ package td.ui.render;
  * {@code edge}. {@code progress} runs 0..1 over the impact, {@code scale} is a cell in pixels, {@code seed} varies it.
  */
 public record SpellBlastDraw(SpellBlastLook look, float x, float y, float core, float edge, float progress,
-                             int scale, int seed) implements TowerEffectDraw {
+                             int scale, int seed) implements SpellDraw {
 }

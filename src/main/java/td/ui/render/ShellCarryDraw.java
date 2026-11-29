@@ -9,7 +9,7 @@ import java.util.List;
  */
 public record ShellCarryDraw(int tier, boolean longBarrel, float centerX, float centerY, float cellPixels,
                              float reload, boolean volley, List<LoadedShell> stock, List<LoadedShell> load)
-        implements TowerEffectDraw {
+        implements TowerMomentDraw {
 
     public ShellCarryDraw {
         stock = List.copyOf(stock);

@@ -1,58 +1,26 @@
 package td.ui;
 
 import td.board.BoardLight;
-import td.ui.render.BeamDraw;
-import td.ui.render.BlastDraw;
 import td.ui.render.BlastGroundDraw;
 import td.ui.render.BoardDraw;
-import td.ui.render.BulletDraw;
 import td.ui.render.CannonballDraw;
-import td.ui.render.CasingDraw;
 import td.ui.render.CellDraw;
 import td.ui.render.CritSparkDraw;
-import td.ui.render.CurseDraw;
-import td.ui.render.EmbersDraw;
 import td.ui.render.EnemyDraw;
 import td.ui.render.EnemyLook;
 import td.ui.render.EnemyOverlayDraw;
-import td.ui.render.ExecutionDraw;
-import td.ui.render.FlameDraw;
-import td.ui.render.FlockDraw;
-import td.ui.render.FootDustDraw;
-import td.ui.render.IceWakeDraw;
-import td.ui.render.LaserDraw;
-import td.ui.render.LightEdgeDraw;
-import td.ui.render.LitEnemyDraw;
 import td.ui.render.MissileDraw;
-import td.ui.render.MuzzleBlastDraw;
-import td.ui.render.NestDraw;
 import td.ui.render.Palette;
 import td.ui.render.PathMarkerDraw;
 import td.ui.render.ProjectileDraw;
-import td.ui.render.PumpSteamDraw;
-import td.ui.render.RefundMarkDraw;
 import td.ui.render.RenderFrame;
-import td.ui.render.RingDraw;
-import td.ui.render.ShadowDraw;
 import td.ui.render.SheetLine;
-import td.ui.render.ShellCarryDraw;
-import td.ui.render.ShockDraw;
 import td.ui.render.SmokeDraw;
-import td.ui.render.SpellBlastDraw;
-import td.ui.render.SpellOrbDraw;
-import td.ui.render.SplashDraw;
-import td.ui.render.SteamDraw;
-import td.ui.render.StreamDraw;
-import td.ui.render.ThunderboltDraw;
 import td.ui.render.TowerEffectDraw;
 import td.ui.render.TowerGroundDraw;
 import td.ui.render.TowerLook;
 import td.ui.render.TowerSpriteDraw;
-import td.ui.render.TowerStatusDraw;
-import td.ui.render.TracerDraw;
 import td.ui.render.UpgradeArrowDraw;
-import td.ui.render.WardOutlineDraw;
-import td.ui.render.ZoneArcDraw;
 import td.ui.render.ZoneDetailDraw;
 import td.ui.render.ZoneGroundPieceDraw;
 import td.ui.render.ZonePatchDraw;
@@ -89,10 +57,6 @@ import java.util.Optional;
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class Java2DFrameRenderer {
 
-    /** A tracer is drawn in this many pieces; its back end at this share of the opacity and width of its head. */
-    private static final int TRACER_PIECES = 6;
-    private static final float TRACER_TAIL_ALPHA = 0.25f;
-    private static final float TRACER_TAIL_WIDTH = 0.65f;
     /** An info-panel glyph for a stat nothing on the board marks. */
     private static final Color UNMARKED_GLYPH = Hud.TEXT_PROSE;
     private static final float HOLLOW_GLYPH_STROKE_WIDTH = 1.3f;
@@ -101,16 +65,8 @@ public final class Java2DFrameRenderer {
 
     /** How far a tower's icon reaches from its centre, in its own cells. */
     private static final float ICON_REACH_CELLS = 0.40f;
-    /** The upgrade arrow, as shares of a cell: its size, and its centre's inset from the cell's top-left corner. */
-    private static final float UPGRADE_ARROW_SIZE = 0.085f;
-    private static final float UPGRADE_ARROW_INSET = 0.15f;
-    private static final float UPGRADE_ARROW_OUTLINE = 0.045f;
-    private static final Color UPGRADE_ARROW_EDGE = new Color(13, 14, 16);
 
     private static final float PROJECTILE_SIZE = 5f;
-    private static final float[] DEAD_ZONE_DASH = {5f, 4f};
-    /** The minimum-range ring's line, a share of a cell: thinner than the range ring, so it reads as a hint. */
-    private static final float DEAD_ZONE_STROKE_CELLS = 0.014f;
     private static final float SHELL_STREAK_ALPHA = 0.5f;
     /** How much of a shell's radius the lit part keeps; the rest is its shaded edge, bottom right. */
     private static final float SHELL_LIT_SHARE = 0.78f;
@@ -118,27 +74,13 @@ public final class Java2DFrameRenderer {
     /** A shell's shadow on the ground, as wide as this many of the shell's radius and this much as tall. */
     private static final float SHELL_SHADOW_WIDTH = 1.4f;
     private static final float SHELL_SHADOW_FLATTENING = 0.55f;
-    private static final float WARD_STROKE_CELLS = 0.03f;
-    private static final float[] WARD_DASH_CELLS = {0.16f, 0.05f, 0.03f, 0.05f};
-    /** An Ice Wake's frost ring: faint, thin and broken into short dashes, in cells. */
-    private static final int ICE_WAKE_ALPHA = 120;
-    private static final float ICE_WAKE_STROKE_CELLS = 0.035f;
-    private static final float[] ICE_WAKE_DASH_CELLS = {0.08f, 0.07f};
-    /** How wide a tongue's root at the muzzle is, as a share of its reach. */
-    private static final float STREAM_ROOT_SHARE = 0.01f;
-    /** How much shorter a tongue is at its sides than along its middle. */
-    private static final float STREAM_SIDE_FALL = 0.10f;
-    /** How far a tongue's notches and tips reach, and by how much more at most, as shares of its reach. */
-    private static final float STREAM_NOTCH_REACH = 0.78f;
-    private static final float STREAM_NOTCH_SPREAD = 0.10f;
-    private static final float STREAM_TIP_REACH = 0.96f;
-    private static final float STREAM_TIP_SPREAD = 0.08f;
-    /** Seeds a flicker step leaves to its tongues, so no two tongues of one stream share their tips. */
-    private static final int STREAM_TONGUE_SEEDS = 7;
 
     private final GroundPainter groundPainter = new GroundPainter();
     private final EnemyPainter enemies = new EnemyPainter(new EnemyMarkPainter());
     private final GroundMarkPainter groundMarks = new GroundMarkPainter();
+    private final TowerEffectPainter towerEffects = new TowerEffectPainter(new TowerStrokePainter(),
+            new TowerMomentPainter(), new SpellPainter());
+    private final TowerGroundPainter towerGround = new TowerGroundPainter();
     private final ZonePainter zones = new ZonePainter(new KeptPatches());
     private SceneLight light = SceneLight.none();
     private BoardLight lightFor = BoardLight.house();
@@ -445,7 +387,7 @@ public final class Java2DFrameRenderer {
 
     private void paintDraw(Graphics2D g2, BoardDraw draw, int scale) {
         switch (draw) {
-            case TowerGroundDraw ground -> this.paintTowerGround(g2, ground.sprite(), scale);
+            case TowerGroundDraw ground -> this.towerGround.paintTowerGround(g2, ground.sprite(), scale, this.light);
             case BlastGroundDraw ground -> BlastArt.ground(g2, ground.blast());
             case ZoneDetailDraw detail -> this.zones.paintDetail(g2, detail.palette(), detail.zone(), this.light);
             case ZoneGroundPieceDraw piece -> GroundArt.piece(g2, piece, scale);
@@ -453,8 +395,8 @@ public final class Java2DFrameRenderer {
             case EnemyOverlayDraw overlay -> this.enemies.paintOverlay(g2, overlay);
             case CritSparkDraw spark -> this.enemies.paintCritSpark(g2, spark);
             case TowerSpriteDraw sprite -> TowerSprites.paint(g2, sprite, scale, this.light);
-            case UpgradeArrowDraw arrow -> this.paintUpgradeArrow(g2, arrow.sprite(), scale);
-            case TowerEffectDraw effect -> this.paintTowerEffect(g2, effect);
+            case UpgradeArrowDraw arrow -> this.towerGround.paintUpgradeArrow(g2, arrow.sprite(), scale);
+            case TowerEffectDraw effect -> this.towerEffects.paint(g2, effect);
             case ProjectileDraw projectile -> this.paintProjectile(g2, projectile);
         }
     }
@@ -609,15 +551,6 @@ public final class Java2DFrameRenderer {
         return p;
     }
 
-    /** A small filled diamond beside a tower for a status it carries. */
-    private void paintTowerStatus(Graphics2D g2, TowerStatusDraw status) {
-        AffineTransform save = g2.getTransform();
-        g2.translate(status.x(), status.y());
-        g2.setColor(colorFor(status.palette()));
-        g2.fill(diamondShape(status.scale()));
-        g2.setTransform(save);
-    }
-
     /**
      * Renders one tower's icon for the toolbar: its mark in its colour, the part that moves in a lighter tone.
      * Transparent background; the control paints its own face.
@@ -632,222 +565,7 @@ public final class Java2DFrameRenderer {
         return image;
     }
 
-    /** What a tower lays on the ground: its range ring when selected, and its shadow. */
-    private void paintTowerGround(Graphics2D g2, TowerSpriteDraw sprite, int scale) {
-        if (sprite.selected()) {
-            float r = sprite.rangeReal();
-            g2.setColor(Color.PINK);
-            g2.draw(new Ellipse2D.Float(sprite.centerX() - r, sprite.centerY() - r, r * 2, r * 2));
-            paintDeadZone(g2, sprite, scale);
-        }
-        TowerSprites.paintShadow(g2, sprite, scale, this.light);
-    }
-
-    /** A dashed ring for what a selected tower cannot reach close to itself. */
-    private static void paintDeadZone(Graphics2D g2, TowerSpriteDraw sprite, int scale) {
-        float r = sprite.minimumRangeReal();
-        if (r <= 0f) {
-            return;
-        }
-        Stroke saved = g2.getStroke();
-        g2.setStroke(new BasicStroke(scale * DEAD_ZONE_STROKE_CELLS, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f,
-                DEAD_ZONE_DASH, 0f));
-        g2.draw(new Ellipse2D.Float(sprite.centerX() - r, sprite.centerY() - r, r * 2, r * 2));
-        g2.setStroke(saved);
-    }
-
-    /** One green up arrow in the cell's top-left corner, the same whichever tier the upgrade is in. */
-    private void paintUpgradeArrow(Graphics2D g2, TowerSpriteDraw sprite, int scale) {
-        Color fill = colorFor(Palette.TOWER_UPGRADE_READY);
-        Stamps.paint(g2, new UpgradeArrowLook(scale, fill), sprite.centerX() - scale * (0.5f - UPGRADE_ARROW_INSET),
-                sprite.centerY() - scale * (0.5f - UPGRADE_ARROW_INSET), scale * UPGRADE_ARROW_SIZE * 1.5,
-                g -> paintUpgradeArrow(g, scale, fill));
-    }
-
-    private record UpgradeArrowLook(int scale, Color fill) {
-    }
-
-    /** The arrow round the pen's origin, {@code scale} pixels to a cell; the art sheets draw it with a scale of 1. */
-    static void paintUpgradeArrow(Graphics2D g2, int scale, Color fill) {
-        AffineTransform save = g2.getTransform();
-        g2.scale(scale, scale);
-        float a = UPGRADE_ARROW_SIZE;
-        float shaft = a * 0.36f;
-        Path2D arrow = new Path2D.Float();
-        arrow.moveTo(0, -a);
-        arrow.lineTo(a * 0.9f, 0);
-        arrow.lineTo(shaft, 0);
-        arrow.lineTo(shaft, a * 0.9f);
-        arrow.lineTo(-shaft, a * 0.9f);
-        arrow.lineTo(-shaft, 0);
-        arrow.lineTo(-a * 0.9f, 0);
-        arrow.closePath();
-        g2.setStroke(new BasicStroke(UPGRADE_ARROW_OUTLINE, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.setColor(UPGRADE_ARROW_EDGE);
-        g2.draw(arrow);
-        g2.setColor(fill);
-        g2.fill(arrow);
-        g2.setTransform(save);
-    }
-
-    private void paintTowerEffect(Graphics2D g2, TowerEffectDraw effect) {
-        switch (effect) {
-            case BeamDraw beam -> this.paintBeam(g2, beam);
-            case LightEdgeDraw edge -> BeaconLightArt.edge(g2, edge);
-            case LitEnemyDraw lit -> BeaconLightArt.litEnemy(g2, lit);
-            case TracerDraw tracer -> this.paintTracer(g2, tracer);
-            case CannonballDraw stone -> this.paintShell(g2, stone);
-            case SplashDraw splash ->
-                    this.paintFilledCircle(g2, splash.palette(), splash.centerX(), splash.centerY(), splash.radius());
-            case ShadowDraw shadow -> TowerMomentArt.sundial(g2, shadow, colorFor(Palette.TOWER_SUNDIAL),
-                    colorFor(Palette.TOWER_SUNDIAL_UMBRA));
-            case WardOutlineDraw ward -> paintWardOutline(g2, ward);
-            case RingDraw ring -> this.paintRing(g2, ring);
-            case StreamDraw stream -> paintStream(g2, stream);
-            case NestDraw nest -> TowerLifeArt.nest(g2, nest);
-            case FlockDraw flock -> TowerLifeArt.birds(g2, flock);
-            case CasingDraw casing -> TowerMomentArt.casing(g2, casing);
-            case SteamDraw steam -> TowerMomentArt.steam(g2, steam);
-            case ShellCarryDraw carry -> TowerMomentArt.shellCarry(g2, carry);
-            case MuzzleBlastDraw blast -> TowerMomentArt.muzzleBlast(g2, blast);
-            case FootDustDraw dust -> TowerMomentArt.footDust(g2, dust);
-            case PumpSteamDraw steam -> TowerMomentArt.pumpSteam(g2, steam);
-            case EmbersDraw embers -> TowerMomentArt.embers(g2, embers);
-            case BulletDraw bullet -> SniperShotArt.bullet(g2, bullet);
-            case LaserDraw laser -> SniperShotArt.laser(g2, laser);
-            case ExecutionDraw execution -> SniperShotArt.execution(g2, execution);
-            case FlameDraw flame -> FlameArt.paint(g2, flame);
-            case BlastDraw blast -> BlastArt.paint(g2, blast);
-            case SpellOrbDraw orb -> SpellArt.orb(g2, orb);
-            case CurseDraw curse -> SpellArt.curse(g2, curse);
-            case ShockDraw shock -> SpellArt.shock(g2, shock);
-            case ThunderboltDraw bolt -> SpellArt.thunderbolt(g2, bolt);
-            case SpellBlastDraw blast -> SpellArt.blast(g2, blast);
-            case IceWakeDraw wake -> paintIceWake(g2, wake);
-            case TowerStatusDraw status -> this.paintTowerStatus(g2, status);
-            case RefundMarkDraw mark -> CashMark.paint(g2, mark.x(), mark.y(), mark.height());
-        }
-    }
-
-
-    /** Each tongue of the stream, the outermost first, turned to its heading at the muzzle. */
-    static void paintStream(Graphics2D g2, StreamDraw stream) {
-        AffineTransform save = g2.getTransform();
-        g2.translate(stream.originX(), stream.originY());
-        g2.rotate(stream.headingRadians());
-        for (int i = 0; i < stream.tongues().size(); i++) {
-            StreamDraw.Tongue tongue = stream.tongues().get(i);
-            g2.setColor(ColorAlpha.withAlpha(colorFor(tongue.palette()), Math.round(tongue.alpha() * 255)));
-            g2.fill(tongue(tongue, stream.flicker() * STREAM_TONGUE_SEEDS + i));
-        }
-        g2.setTransform(save);
-    }
-
-    /**
-     * A tongue along +x from the muzzle: its edge runs through tips and notches across its width, a little shorter
-     * toward its sides, each point's reach drawn from {@code seed}.
-     */
-    private static Shape tongue(StreamDraw.Tongue tongue, int seed) {
-        Path2D.Float path = new Path2D.Float();
-        float half = tongue.halfWidthRadians();
-        float root = tongue.reach() * STREAM_ROOT_SHARE;
-        path.moveTo(0, root);
-        path.lineTo(0, -root);
-        int points = tongue.tips() * 2;
-        for (int i = 0; i <= points; i++) {
-            float angle = -half + 2 * half * i / points;
-            float edge = 1f - STREAM_SIDE_FALL * Math.abs(angle / half);
-            float roll = jitter(seed, i);
-            float share = i % 2 == 0 ? STREAM_NOTCH_REACH + STREAM_NOTCH_SPREAD * roll
-                    : STREAM_TIP_REACH + STREAM_TIP_SPREAD * roll;
-            float r = tongue.reach() * edge * share;
-            path.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
-        }
-        path.closePath();
-        return path;
-    }
-
-    /** A value in [0, 1) from {@code seed} and {@code index}, the same every time they are. */
-    private static float jitter(int seed, int index) {
-        int h = seed * 0x9E3779B1 + index * 0x85EBCA6B;
-        h ^= h >>> 15;
-        h *= 0x2C1B3C6D;
-        h ^= h >>> 12;
-        return (h & 0xFFFF) / 65536f;
-    }
-
-    /** The Ward's thin dashed rune line in Silence's colour, round every warded field at once. */
-    private static void paintWardOutline(Graphics2D g2, WardOutlineDraw ward) {
-        float[] dash = new float[WARD_DASH_CELLS.length];
-        for (int i = 0; i < dash.length; i++) {
-            dash[i] = WARD_DASH_CELLS[i] * ward.unit();
-        }
-        Stroke defaultStroke = g2.getStroke();
-        g2.setColor(colorFor(Palette.STATUS_MARKER_SILENCED));
-        g2.setStroke(new BasicStroke(Math.max(1f, WARD_STROKE_CELLS * ward.unit()), BasicStroke.CAP_BUTT,
-                BasicStroke.JOIN_ROUND, 1f, dash, 0f));
-        Path2D edge = new Path2D.Float(Path2D.WIND_NON_ZERO);
-        for (ZoneArcDraw arc : ward.edge()) {
-            float r = arc.radius();
-            edge.append(new Arc2D.Float(arc.centerX() - r, arc.centerY() - r, r * 2, r * 2,
-                    (float) -Math.toDegrees(arc.startRadians()), (float) -Math.toDegrees(arc.sweepRadians()), Arc2D.OPEN), false);
-        }
-        g2.draw(edge);
-        g2.setStroke(defaultStroke);
-    }
-
-    private static void paintIceWake(Graphics2D g2, IceWakeDraw wake) {
-        float[] dash = new float[ICE_WAKE_DASH_CELLS.length];
-        for (int i = 0; i < dash.length; i++) {
-            dash[i] = ICE_WAKE_DASH_CELLS[i] * wake.unit();
-        }
-        Stroke defaultStroke = g2.getStroke();
-        g2.setColor(ColorAlpha.withAlpha(colorFor(Palette.PROJECTILE_FROST), ICE_WAKE_ALPHA));
-        g2.setStroke(new BasicStroke(Math.max(1f, ICE_WAKE_STROKE_CELLS * wake.unit()), BasicStroke.CAP_ROUND,
-                BasicStroke.JOIN_ROUND, 1f, dash, 0f));
-        float r = wake.radius();
-        g2.draw(new Ellipse2D.Float(wake.centerX() - r, wake.centerY() - r, r * 2, r * 2));
-        g2.setStroke(defaultStroke);
-    }
-
-    private void paintRing(Graphics2D g2, RingDraw ring) {
-        if (ring.radius() <= 0) {
-            return;
-        }
-        SoftLine.paint(g2, new Ellipse2D.Float(ring.centerX() - ring.radius(), ring.centerY() - ring.radius(),
-                ring.radius() * 2, ring.radius() * 2), ColorAlpha.withAlpha(colorFor(ring.palette()), Math.round(ring.alpha() * 255)));
-    }
-
-    private void paintBeam(Graphics2D g2, BeamDraw beam) {
-        Stroke defaultStroke = g2.getStroke();
-        g2.setColor(ColorAlpha.scaleAlpha(colorFor(beam.palette()), beam.alpha()));
-        g2.setStroke(new BasicStroke(beam.strokeWidth(), BasicStroke.CAP_ROUND, BasicStroke.JOIN_BEVEL));
-        g2.draw(new Line2D.Float(beam.fromX(), beam.fromY(), beam.toX(), beam.toY()));
-        g2.setStroke(defaultStroke);
-    }
-
-
-    /** The streak in short pieces, each brighter, wider and nearer the head colour than the one behind it. */
-    private void paintTracer(Graphics2D g2, TracerDraw tracer) {
-        Stroke defaultStroke = g2.getStroke();
-        Color tail = colorFor(tracer.tail());
-        Color head = colorFor(tracer.head());
-        float dx = tracer.toX() - tracer.fromX();
-        float dy = tracer.toY() - tracer.fromY();
-        for (int i = 0; i < TRACER_PIECES; i++) {
-            float share = i / (TRACER_PIECES - 1f);
-            float a = (float) i / TRACER_PIECES;
-            float b = (i + 1f) / TRACER_PIECES;
-            g2.setColor(ColorAlpha.scaleAlpha(Hud.mix(tail, head, share), tracer.alpha() * (TRACER_TAIL_ALPHA + (1f - TRACER_TAIL_ALPHA) * share)));
-            g2.setStroke(new BasicStroke(tracer.strokeWidth() * (TRACER_TAIL_WIDTH + (1f - TRACER_TAIL_WIDTH) * share),
-                    BasicStroke.CAP_ROUND, BasicStroke.JOIN_BEVEL));
-            g2.draw(new Line2D.Float(tracer.fromX() + dx * a, tracer.fromY() + dy * a,
-                    tracer.fromX() + dx * b, tracer.fromY() + dy * b));
-        }
-        g2.setStroke(defaultStroke);
-    }
-
-    private void paintFilledCircle(Graphics2D g2, Palette palette, float centerX, float centerY, float radius) {
+    static void paintFilledCircle(Graphics2D g2, Palette palette, float centerX, float centerY, float radius) {
         g2.setColor(colorFor(palette));
         g2.fill(new Ellipse2D.Float(centerX - radius, centerY - radius, radius * 2, radius * 2));
     }
@@ -855,14 +573,14 @@ public final class Java2DFrameRenderer {
     private void paintProjectile(Graphics2D g2, ProjectileDraw projectile) {
         switch (projectile) {
             case CannonballDraw shell ->
-                    this.paintShell(g2, shell);
+                    paintShell(g2, shell);
             case MissileDraw missile -> this.paintMissile(g2, missile);
             case SmokeDraw smoke -> this.paintSmoke(g2, smoke);
         }
     }
 
     /** The shadow on the ground, then the shell over it, lifted along its arc, in its kind's drawing if it has one. */
-    private void paintShell(Graphics2D g2, CannonballDraw shell) {
+    static void paintShell(Graphics2D g2, CannonballDraw shell) {
         float radius = PROJECTILE_SIZE * shell.size();
         float shadowX = radius * SHELL_SHADOW_WIDTH * shell.shadowScale();
         float shadowY = shadowX * SHELL_SHADOW_FLATTENING;
@@ -907,7 +625,7 @@ public final class Java2DFrameRenderer {
     private void paintSmoke(Graphics2D g2, SmokeDraw smoke) {
         Composite save = g2.getComposite();
         g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.clamp(smoke.alpha(), 0f, 1f)));
-        this.paintFilledCircle(g2, smoke.palette(), smoke.x(), smoke.y(), smoke.radius());
+        paintFilledCircle(g2, smoke.palette(), smoke.x(), smoke.y(), smoke.radius());
         g2.setComposite(save);
     }
 

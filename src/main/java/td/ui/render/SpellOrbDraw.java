@@ -6,5 +6,5 @@ package td.ui.render;
  * {@code seconds} is the wall clock its crackle and swirl run on.
  */
 public record SpellOrbDraw(SpellOrbLook look, float x, float y, float lift, float radius, ShellTrail trail,
-                           float seconds) implements TowerEffectDraw {
+                           float seconds) implements SpellDraw {
 }

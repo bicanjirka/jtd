@@ -5,5 +5,5 @@ package td.ui.render;
  * with its tail behind it. {@code seconds} is the wall clock its rune turns by.
  */
 public record CurseDraw(HexGlyph glyph, float x, float y, float radius, ShellTrail trail, float seconds)
-        implements TowerEffectDraw {
+        implements SpellDraw {
 }

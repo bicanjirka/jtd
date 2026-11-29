@@ -5,5 +5,5 @@ package td.ui.render;
  * {@code progress} 0..1 through it.
  */
 public record FootDustDraw(int tier, float centerX, float centerY, float cellPixels, float progress)
-        implements TowerEffectDraw {
+        implements TowerMomentDraw {
 }

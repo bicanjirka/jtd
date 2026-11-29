@@ -6,5 +6,5 @@ package td.ui.render;
  * {@code cellPixels} is a cell's size on the board.
  */
 public record CasingDraw(float centerX, float centerY, float cellPixels, float headingRadians, float breechCells,
-                         float progress) implements TowerEffectDraw {
+                         float progress) implements TowerMomentDraw {
 }

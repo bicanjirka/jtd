@@ -5,5 +5,5 @@ package td.ui.render;
  * the {@code skeleton} showing through on a crit or a Thunderstrike. {@code progress} runs 0..1 over the shock;
  * {@code seed} picks its flicker.
  */
-public record ShockDraw(EnemyBodyDraw body, boolean skeleton, float progress, int seed) implements TowerEffectDraw {
+public record ShockDraw(EnemyBodyDraw body, boolean skeleton, float progress, int seed) implements SpellDraw {
 }
