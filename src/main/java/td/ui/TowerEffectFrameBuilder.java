@@ -193,12 +193,6 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     private static final int NUKE_WHITEOUT_TICKS = MomentLength.QUICK.ticks();
     /** A stream's tongues take new tips this often, which is all the flicker it needs. */
     private static final int STREAM_FLICKER_TICKS = 3;
-    /** The outer tongue fills the cone; the middle one reaches part of it, narrower; the core less again. */
-    private static final float STREAM_OUTER_ALPHA = 0.55f;
-    private static final float STREAM_MIDDLE_ALPHA = 0.75f;
-    private static final float STREAM_MIDDLE_REACH = 0.78f;
-    private static final float STREAM_MIDDLE_WIDTH = 0.66f;
-    private static final int STREAM_CORE_TIPS = 5;
     /** A Ward's rune circle runs just inside its field's outline. */
     private static final float WARD_INSET_CELLS = 0.07f;
     /** The knell's ring runs out to the field's edge in this long. */

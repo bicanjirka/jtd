@@ -232,7 +232,7 @@ streams; the node lengthens the stream and shortens the reload, but the cone it 
 tower's own.
 
 - **Where:** `td.tower.cinder.DragonsBreathMechanic`, `CinderTower.halfWidthRadians` and its reach,
-  `td.ui.TowerEffectFrameBuilder.streamTongues`.
+  `td.ui.FlameArt.tongue`.
 - **Approach:** a cone and reach factor on `CinderSpec` from the mechanic, read by the cone test and the stream's
   look alike, so what is drawn is what pours; then measure it again with `TowerBench --towers cinder`, since a narrower
   cone reaches fewer enemies.
