@@ -9,7 +9,7 @@ import java.util.Optional;
  * @param second the second kind, when one is owned
  * @param rich   whether the second kind comes every second missile
  */
-public record BroodSpec(Optional<MissileKind> second, boolean rich) {
+record BroodSpec(Optional<MissileKind> second, boolean rich) {
 
     private static final int ONE_IN = 3;
     private static final int RICH_ONE_IN = 2;

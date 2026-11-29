@@ -4,7 +4,7 @@ import td.tower.aura.AuraUpgrades;
 import td.tower.cinder.CinderTower;
 import td.tower.mortar.MortarUpgrades;
 import td.tower.pulse.PulseTower;
-import td.tower.seeker.SeekerUpgrades;
+import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
 import td.tower.splash.SplashUpgrades;
 import td.world.GameWorld;
@@ -36,9 +36,7 @@ public class TowerFactory {
     }
 
     public static ComposedTower<SeekerTower> seeker(GameWorld c, int x, int y, int paid) {
-        return new ComposedTower<>(new TowerBlueprint<>(Type.SEEKER, SeekerUpgrades.TREE, SeekerTower.BASE,
-                parts -> new SeekerTower(parts.site(), parts.clock(), parts.published(), parts.arming(), parts.hits(),
-                        c.enemies(), c.projectiles())), c, x, y, paid);
+        return new ComposedTower<>(SeekerTower.blueprint(c.enemies(), c.projectiles()), c, x, y, paid);
     }
 
     public static ComposedTower<AuraTower> aura(GameWorld c, int x, int y, int paid) {

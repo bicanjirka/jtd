@@ -4,7 +4,7 @@ import td.term.TermText;
 import td.tower.TowerTerm;
 
 /** Rich Brood: the second kind of missile comes up more often. */
-public final class RichBroodMechanic implements SeekerMechanic {
+final class RichBroodMechanic implements SeekerMechanic {
 
     @Override
     public SeekerSpec refineSpec(SeekerSpec spec) {

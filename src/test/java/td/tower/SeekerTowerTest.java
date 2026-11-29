@@ -18,6 +18,7 @@ import td.stat.DisruptionPenalty;
 import td.tower.seeker.FeedingMechanic;
 import td.tower.seeker.MissileKind;
 import td.tower.seeker.ReleaseMechanic;
+import td.tower.seeker.SeekerTower;
 import td.world.GameWorld;
 import td.zone.Zone;
 import td.zone.ZoneOwner;

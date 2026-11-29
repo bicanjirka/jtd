@@ -1,6 +1,6 @@
 # `td.tower.seeker`
 
-Constraints for `SeekerTower` (in `td.tower`) and its mechanics in this package. The
+Constraints for `SeekerTower` and its mechanics in this package. The
 rules shared by every tower are in `td/tower/CLAUDE.md`.
 
 - The nest loads from the `FireClock` whether or not an enemy is in reach, so it is full at every wave start; what it

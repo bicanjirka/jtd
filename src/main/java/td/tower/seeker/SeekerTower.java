@@ -1,4 +1,4 @@
-package td.tower;
+package td.tower.seeker;
 
 import td.damage.AttackProfile;
 import td.damage.Damage;
@@ -18,21 +18,34 @@ import td.stat.StatBreakdown;
 import td.stat.StatPart;
 import td.term.TermNumbers;
 import td.term.TermText;
+import td.tower.AppliedEffect;
+import td.tower.AttackRows;
+import td.tower.BuffEmitter;
+import td.tower.FightReadout;
+import td.tower.FireClock;
+import td.tower.MomentMemory;
+import td.tower.NodeProgress;
+import td.tower.SheetHeading;
+import td.tower.ShotArming;
+import td.tower.Tower;
+import td.tower.TowerBaseStats;
+import td.tower.TowerBlueprint;
+import td.tower.TowerBuffState;
+import td.tower.TowerFactory;
+import td.tower.TowerHits;
+import td.tower.TowerKind;
+import td.tower.TowerSheetContent;
+import td.tower.TowerSite;
+import td.tower.TowerStat;
+import td.tower.TowerStatLine;
+import td.tower.TowerStatPublisher;
+import td.tower.TowerStatRow;
+import td.tower.TowerStats;
+import td.tower.TowerTerm;
+import td.tower.TowerVisitor;
+import td.tower.TurnClock;
 import td.tower.proc.HitAdjustment;
 import td.tower.proc.HitKind;
-import td.tower.seeker.FeedingMechanic;
-import td.tower.seeker.FrozenLedger;
-import td.tower.seeker.IceRider;
-import td.tower.seeker.IceWakeMechanic;
-import td.tower.seeker.MissileKind;
-import td.tower.seeker.Release;
-import td.tower.seeker.ReleaseMechanic;
-import td.tower.seeker.SeekerMechanic;
-import td.tower.seeker.SeekerNest;
-import td.tower.seeker.SeekerSpec;
-import td.tower.seeker.SeekerUpgrades;
-import td.tower.seeker.ShatterMark;
-import td.tower.seeker.ShatterMechanic;
 import td.tower.targeting.InRangeTargetQuery;
 import td.tower.targeting.PreferringSelector;
 import td.tower.targeting.SoonestOutSelector;
@@ -84,7 +97,7 @@ public final class SeekerTower implements TowerKind, TowerSheetContent {
     private static final float HUNT_CELLS = 1f;
     private static final TargetSelector SOONEST_OUT = PreferringSelector.priority(new SoonestOutSelector());
 
-    static final TowerBaseStats BASE = new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
+    public static final TowerBaseStats BASE = new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
             .with(TowerStat.FREEZE_DURATION, FREEZE_TICKS).with(TowerStat.NEST_CAPACITY, NEST_SIZE)
             .with(TowerStat.PROJECTILE_SPEED, MISSILE_SPEED).with(TowerStat.HUNT_RADIUS, HUNT_CELLS)
             .with(TowerStat.SECOND_MISSILE_DAMAGE, 0f).with(TowerStat.SHATTER_DAMAGE, 0f);
@@ -113,6 +126,12 @@ public final class SeekerTower implements TowerKind, TowerSheetContent {
         this.hits = hits;
         this.enemies = enemies;
         this.projectiles = projectiles;
+    }
+
+    /** What it is built from: it hunts {@code enemies} with missiles it adds to {@code projectiles}. */
+    public static TowerBlueprint<SeekerTower> blueprint(EnemyRegistry enemies, ProjectileRoster projectiles) {
+        return new TowerBlueprint<>(TowerFactory.Type.SEEKER, SeekerUpgrades.TREE, BASE,
+                parts -> new SeekerTower(parts.site(), parts.clock(), parts.published(), parts.arming(), parts.hits(), enemies, projectiles));
     }
 
     @Override

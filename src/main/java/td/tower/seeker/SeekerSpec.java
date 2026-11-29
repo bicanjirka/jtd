@@ -13,7 +13,7 @@ import td.tower.targeting.Viewpoint;
  * @param brood   how the nest draws each new missile
  * @param ice     what its ice does to the enemies around it
  */
-public record SeekerSpec(Reach reach, Release release, boolean feeds, BroodSpec brood, IceRider ice) {
+record SeekerSpec(Reach reach, Release release, boolean feeds, BroodSpec brood, IceRider ice) {
 
     /** The visible enemies in range, Frost missiles only and nothing more. */
     public static SeekerSpec from(Viewpoint view) {

@@ -12,7 +12,7 @@ import java.util.function.Predicate;
  * leaves first and takes none of the room the nest loads into.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class SeekerNest {
+final class SeekerNest {
 
     private final List<MissileKind> hatched = new ArrayList<>();
     private final List<MissileKind> own = new ArrayList<>();

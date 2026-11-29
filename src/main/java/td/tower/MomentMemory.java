@@ -26,7 +26,7 @@ public final class MomentMemory {
     }
 
     /** Whether a moment made at {@code madeAt} is past keeping at {@code now}. */
-    static boolean forgets(long madeAt, long now) {
+    public static boolean forgets(long madeAt, long now) {
         return now - madeAt >= TICKS;
     }
 }

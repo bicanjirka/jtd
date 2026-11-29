@@ -2,13 +2,13 @@ package td.ui;
 
 import td.tower.AuraTower;
 import td.tower.MortarTower;
-import td.tower.SeekerTower;
 import td.tower.SplashTower;
 import td.tower.Tower;
 import td.tower.TowerVisitor;
 import td.tower.cinder.CinderTower;
 import td.tower.pulse.PulseTower;
 import td.tower.pulse.StoneLook;
+import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
 import td.ui.render.Palette;
 import td.ui.render.ZoneDraw;

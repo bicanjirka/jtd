@@ -10,7 +10,7 @@ import java.util.List;
 
 /** The freezes the Aerie landed that still hold, each watched for the tick it ends. */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class FrozenLedger {
+final class FrozenLedger {
 
     private final List<Freeze> holding = new ArrayList<>();
 

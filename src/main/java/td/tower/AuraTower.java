@@ -23,6 +23,7 @@ import td.tower.aura.RevealedEnemy;
 import td.tower.aura.Spotlight;
 import td.tower.cinder.CinderTower;
 import td.tower.pulse.PulseTower;
+import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
 import td.tower.targeting.InRangeTargetQuery;
 import td.tower.upgrade.OwnedMechanics;
