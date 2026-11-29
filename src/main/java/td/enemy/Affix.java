@@ -26,6 +26,10 @@ import java.util.stream.Stream;
  * Hulking first, so a share of health measures the hulking health, and Exalted next, so it doubles only the
  * enemy's own sheet. Each row holds its own numbers, a value for each rank where it grows with rank, so tuning an
  * affix edits its row alone.
+ * <p>
+ * A row measures itself against {@link AffixContext}, the rank or one member's health, so it means as much on a swarm
+ * member as on a boss. What it adds is listed under the affix on the sheet, not beside the enemy's own. Spawns don't
+ * inherit affixes.
  */
 public enum Affix implements Term {
     HULKING("Hulking") {

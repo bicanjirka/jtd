@@ -30,7 +30,7 @@ import java.util.function.Predicate;
  * An immutable snapshot of one enemy for display: identity, health, every resolved stat, active
  * effects, the kinds they keep out, what the next freeze lasts, one line per trait, and what became
  * of it. Taken on the thread
- * that owns the mob and read anywhere.
+ * that owns the mob and read anywhere: the panes read an enemy through this, never its live stats.
  *
  * @param health       current health in points
  * @param maxHealth    full health in points
@@ -63,7 +63,10 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
         breakdowns = breakdowns.isEmpty() ? Map.of() : Collections.unmodifiableMap(new EnumMap<>(breakdowns));
     }
 
-    /** {@code mob} as it is now, read from its parts; {@link DefinedEnemyMob#inspect()} is the way in. */
+    /**
+     * {@code mob} as it is now, read from its parts, so a new field adds no public query to the mob;
+     * {@link DefinedEnemyMob#inspect()} is the way in.
+     */
     static EnemyInspection of(DefinedEnemyMob mob) {
         ActiveEffects live = mob.liveEffects();
         EnemyDefinition definition = mob.definition();

@@ -6,7 +6,8 @@ import td.world.PlaytestRules;
 
 /**
  * Settles a finished walk with the economy: a kill pays its bounty and a score its rank weighs, a leak costs that
- * bounty in score and the lives it takes.
+ * bounty in score and the lives it takes. A mob never settles its own walk: it sets its fate and reports the walk
+ * ended.
  */
 public final class WalkSettlement implements WalkEndListener {
 

@@ -18,7 +18,8 @@ import java.util.function.Function;
  * tick being simulated, since a hit carries no game time, and names what caused an event: the tower behind an
  * attack, an enemy whose ability is running, or the dev panel's action.
  * <p>
- * Only the dev panel starts an observation; an observed enemy passes it on to what it spawns or hatches into.
+ * Only the dev panel starts an observation, never a wave, a level or a save; an observed enemy passes it on to what
+ * it spawns or hatches into.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class EnemyObservation {

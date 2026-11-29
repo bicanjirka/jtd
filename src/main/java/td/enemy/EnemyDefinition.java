@@ -127,7 +127,7 @@ public record EnemyDefinition(
 
     /**
      * The largest radius any ability casts at, with the kind it applies; empty if nothing is cast
-     * at a radius.
+     * at a radius. The aura ring is drawn from this, never by walking the abilities.
      */
     public Optional<SupportAura> supportAura() {
         SupportAura largest = null;

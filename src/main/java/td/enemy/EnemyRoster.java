@@ -70,7 +70,10 @@ public class EnemyRoster implements EnemyRegistry, EnemySpawner {
         return this.count.get();
     }
 
-    /** The mob stays listed for its death fade. Its walk is over, killed or leaked, as its fate says. */
+    /**
+     * The mob stays listed for its death fade. Its walk is over, killed or leaked, as its fate says; every
+     * {@link WalkEndListener} hears of it.
+     */
     public void reportEnded(EnemyWalk walk) {
         if (walk.fate() == EnemyInspection.Fate.LEAKED) {
             this.leaks.incrementAndGet();
@@ -123,7 +126,10 @@ public class EnemyRoster implements EnemyRegistry, EnemySpawner {
         this.count.incrementAndGet();
     }
 
-    /** Swaps {@code outgoing} for {@code incoming}. The count is unchanged: a hatch is not a kill. */
+    /**
+     * Swaps {@code outgoing} for {@code incoming}. The count is unchanged and no listener hears of it: a hatch is not a
+     * kill, so it pays no bounty and does not shorten the wave.
+     */
     @Override
     public void replace(EnemyMob outgoing, EnemyMob incoming) {
         this.enemies.remove(outgoing);

@@ -15,7 +15,7 @@ import java.util.function.UnaryOperator;
 /**
  * One enemy's rank ladder, authored progressively: each {@link Builder#thenAt} step receives the
  * previous rank's definition, so unchanged parts carry forward. Starts at {@link Rank#GRUNT} and
- * climbs without gaps; it need not reach {@link Rank#BOSS}. A ladder that grows by a {@link RankGrowth} fills the
+ * climbs without gaps, a gap or a backward step failing at startup; it need not reach {@link Rank#BOSS}. A ladder that grows by a {@link RankGrowth} fills the
  * ranks it does not author, so it always reaches {@link Rank#BOSS}.
  * <p>
  * Asking for an unauthored rank resolves to the highest authored rank below it;

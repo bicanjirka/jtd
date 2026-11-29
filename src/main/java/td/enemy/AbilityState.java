@@ -11,7 +11,10 @@ import td.util.ThreadConfined;
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 public final class AbilityState {
 
-    /** Who an effect this ability puts on comes from: one source per mob and ability. */
+    /**
+     * Who an effect this ability puts on comes from: one source per mob and ability, so a per-source kind such as a
+     * heal adds up across casters and only refreshes on a recast.
+     */
     private final AttackOrigin source = AttackOrigin.fresh();
 
     private int ticksRemaining;

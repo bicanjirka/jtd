@@ -16,7 +16,9 @@ import java.util.Set;
 /**
  * The tick each {@link Moment} last happened to one mob, when each effect kind was last gained or lost, and its last
  * cast. A moment that happens where no game time is known (a hit lands from another phase of the tick) is marked
- * pending and stamped by the next {@link #capturePending}.
+ * pending and stamped by the next {@link #capturePending}. So is a death: a tower can kill a mob after the mob's own
+ * tick ran, and what fires on death reads the stamp on the tick it is made, so it fires exactly once and never during
+ * the fade. Until then the death moment is empty, like any moment that hasn't happened.
  * <p>
  * The mob hands this part out as it is: readers outside the package see only its queries, which the frame build makes
  * for every kind of every enemy, so each takes its window and builds no answer outside it.

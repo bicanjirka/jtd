@@ -14,6 +14,9 @@ public interface TraitTemplate {
     /** The trait one mob spawned now carries; empty when it would have no effect. */
     Optional<Trait> resolvedFor(DamageMix mix);
 
-    /** The same slot for the term-based panes: the term its icon shows and its sentence. */
+    /**
+     * The same slot for the term-based panes: the term its icon shows and its sentence; an adaptive one describes the
+     * most it can reach.
+     */
     TraitEntry entry();
 }

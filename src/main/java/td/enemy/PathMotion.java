@@ -74,7 +74,10 @@ final class PathMotion {
         return this.prevY;
     }
 
-    /** The path's exact facing at this position, not derived from movement. */
+    /**
+     * The path's exact facing at this position, never derived from a tick's pixel delta: at a sub-pixel speed that
+     * delta rounds to nothing and its angle collapses to zero.
+     */
     double facingRadians() {
         return this.facingRadians;
     }

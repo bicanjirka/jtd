@@ -11,7 +11,7 @@ import java.util.Optional;
  * A passive, always-on modifier of an enemy's stats. Every method defaults to no effect, so an enemy
  * without traits needs no special case.
  * <p>
- * One instance is shared by every mob of a definition; per-mob inputs arrive in
+ * One instance is shared by every mob of a definition, so it holds no per-mob state; per-mob inputs arrive in
  * {@link TraitContext}.
  */
 public interface Trait extends TraitTemplate {
