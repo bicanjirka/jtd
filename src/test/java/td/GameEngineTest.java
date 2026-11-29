@@ -25,7 +25,6 @@ import td.enemy.EnemyDefinition;
 import td.enemy.EnemyInspection;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyObservation;
-import td.enemy.HurtSpeedTrait;
 import td.enemy.IdentifiedTrait;
 import td.enemy.ImmunityTrait;
 import td.enemy.OnceTrigger;
@@ -148,20 +147,6 @@ class GameEngineTest {
     }
 
 
-
-    @Test
-    void aShieldedHurtSpeedEnemyStillSpeedsUpWhenHit() {
-        GameEngine engine = FakeGameHost.newBoundEngine();
-        EnemyMob enemy = spawnOnly(engine, EnemyDefinition.of("hurry", "Hurry", 100, 1, 1f, BodyArchetype.TRIANGLE)
-                .withTraits(List.of(new HurtSpeedTrait(2f))));
-        enemy.applyEffect(Effect.shield(2000f, 100, DamageSink.none()));
-        float before = enemy.getSpeed();
-
-        enemy.doDamage(Damage.physical(7000));
-
-        // Half of the 100-point pool is gone, so the multiplier is 1 + (2 - 1) * 0.5.
-        assertThat(enemy.getSpeed()).isCloseTo(before * 1.5f, within(0.001f));
-    }
 
     private static EnemyMob spawnStill(GameEngine engine, Rank rank, Trait... traits) {
         EnemyDefinition still = EnemyDefinition.of("still", "Still", 100, 1, 0f, BodyArchetype.CIRCLE)

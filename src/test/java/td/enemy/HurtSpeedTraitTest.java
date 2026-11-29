@@ -41,4 +41,15 @@ class HurtSpeedTraitTest {
         assertThat(this.hasty.getSpeed())
                 .isCloseTo(this.hasty.definition().baseSpeed() * (1 + (MOST - 1) * 0.5f), within(1e-4f));
     }
+
+    @Test
+    void aShieldedEnemySpeedsUpForTheHealthItLostPastTheShield() {
+        int shield = this.hasty.getHealth() / 4;
+        this.hasty.applyEffect(Effect.shield(shield, 100, DamageSink.none()));
+
+        this.hasty.doDamage(Damage.physical(shield + this.hasty.getHealth() / 2));
+
+        assertThat(this.hasty.getSpeed())
+                .isCloseTo(this.hasty.definition().baseSpeed() * (1 + (MOST - 1) * 0.5f), within(1e-4f));
+    }
 }
