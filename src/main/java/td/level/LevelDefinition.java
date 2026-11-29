@@ -13,6 +13,8 @@ import java.util.List;
  * <p>
  * <strong>Every path must define the same number of waves.</strong> Waves run as synchronized
  * rounds: round {@code N} spawns every path's wave {@code N}, and clears once all of them are gone.
+ * A definition that breaks a rule throws {@link IllegalArgumentException}: a level is authored code, not loaded
+ * content.
  * <p>
  * {@code customEnemies} and {@code customRankedEnemies} are registered into the level's catalog
  * after the built-ins and before any wave is parsed, so wave scripts name them like built-ins.
@@ -51,7 +53,7 @@ public record LevelDefinition(
     }
 
     /**
-     * The required shape: name, board size and paths, with the default economy ($100, 5 lives), no
+     * The required shape: name, board size and paths, with the default economy, no
      * description, no custom enemies, a plain ground and the first lane's colour on its card. Add the rest with the {@code withX} copies.
      */
     public static LevelDefinition of(String name, int width, int height, List<PathDefinition> paths) {
