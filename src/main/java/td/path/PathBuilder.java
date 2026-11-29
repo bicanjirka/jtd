@@ -17,7 +17,7 @@ public final class PathBuilder {
     public static Path build(List<Point> corners, PathSmoothing smoothing, int scale) {
         List<Vec2> pixelCenters = new ArrayList<>(corners.size());
         for (Point cell : corners) {
-            pixelCenters.add(new Vec2(cell.x() * scale + (scale / 2), cell.y() * scale + (scale / 2)));
+            pixelCenters.add(cell.centre(scale));
         }
         return new Path(smoothing.smooth(pixelCenters));
     }

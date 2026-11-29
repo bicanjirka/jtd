@@ -129,7 +129,7 @@ public final class BoardSurvey {
 
     /** Pixels of path {@code pathIndex} within {@code radius} pixels of {@code cell}'s centre. */
     public double pathWithin(Point cell, double radius, int pathIndex) {
-        Vec2 centre = this.centre(cell);
+        Vec2 centre = cell.centre(this.scale);
         double r2 = radius * radius;
         long near = this.samples.get(pathIndex).stream()
                 .filter(p -> square(p.x() - centre.x()) + square(p.y() - centre.y()) <= r2).count();
@@ -142,11 +142,6 @@ public final class BoardSurvey {
             total += this.pathWithin(cell, radius, i);
         }
         return total;
-    }
-
-    /** A cell's centre in board pixels. */
-    public Vec2 centre(Point cell) {
-        return new Vec2(cell.x() * this.scale + this.scale / 2.0, cell.y() * this.scale + this.scale / 2.0);
     }
 
     /** The on-board stretch of path {@code pathIndex}, sampled along its length. */

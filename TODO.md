@@ -79,8 +79,6 @@ worked on, not as a job of its own. The delegates' findings are in `docs/plans/s
   `EnemyFrameBuilder`, `DisruptionField`, nine test literals). Convert as the enemy's radii were
   (`docs/plans/shipped/quality/reports/Package_32F.md`).
 - `TowerRecord.paid` is written to a save and not read by `restore`: read it or stop writing it (a format change).
-- `td.balance.BoardSurvey` works out a cell's pixel centre by hand, the same sum as `PathBuilder.build`: one method on
-  `Point` or in `td.board` would hold the conversion once.
 - Frame builders read the painting side's geometry (`ZoneFrameBuilder.placeStanding` reads `GroundArt.pieces`;
   `MortarEffectFrameBuilder`, `ScorcherEffectFrameBuilder`, `AerieEffectFrameBuilder`, `TowerSpriteFrameBuilder` and
   `EnemyFrameBuilder` read `*Foundation`, `*Art` and `EnemyEffects` constants). An AWT-free geometry table both sides

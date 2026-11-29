@@ -174,7 +174,7 @@ final class PowerBench {
         CellGrid grid = engine.cells();
         for (int x = 0; x < grid.width(); x++) {
             for (int y = 0; y < grid.height(); y++) {
-                Vec2 centre = new Vec2((x + 0.5) * scale, (y + 0.5) * scale);
+                Vec2 centre = new Point(x, y).centre(scale);
                 if (grid.at(x, y).buildable() && lanes.stream()
                         .anyMatch(lane -> lane.nearest(centre.x(), centre.y()).distance() <= BESIDE_CELLS * scale)) {
                     cells.add(centre);
