@@ -108,13 +108,14 @@ State: `-` not started, `running`, `integrated`, `partial` (see notes).
 | 14 | tower 3 | O | integrated | worktree-agent-a511fc9647166bbaa | `4a7cf96a`, `b41a378b`, `4abce892` | Debts −2 (`MortarTower`, `SeekerTower` enum defaults). `AbstractTower` 1564→1255 lines. New: `TowerInspector` (+ the cache, unchanged), `LiveSheet`, `SheetRows`, `TowerStatParts`, `AttackRows`, `TowerSheetContent` (5 hooks: `attackRows`, `unlistedRows`, `heading`, `baseApplies`, `readout`), `SheetHeading`, `FightReadout`, `InspectedStats`/`InspectedUpgrades` views, `aura.BeaconSheet`. Fixed an EDT read of the tick thread's held-status list (now in the `StatusLayer` snapshot). Follow-up `4abce892`: `Tower.conditions()`/`progress()` became one `liveReadout()` (`Tower` limit 54→53); frame alloc back to 486 KB. H ok quiet, P ok |
 | 15 | enemy 3-4 | O | integrated (partial: two lines left) | worktree-agent-a0abf7764e2be2824 | 14 commits, last `9a74a61b` | Debts −4 (`HitReceiver`, `AbilityContext`, `EnemyMob`, `EnemyTarget` width); `HitReceiver` limit deleted; TODO −1. Narrow interfaces: `HitTaker`, `EffectTaker`, `EffectStatus`, `HeldEffects`, `HealthReadout`, `EnemyPosition`, `PathProgress`, `TargetEligibility`, `SelfSupport`, `CasterMoments`, `CasterStanding`, `AbilityActions`; old wide names only extend. `moments()` handed out (`ticksSince(Moment, t)`). Follow-up added parts `BodyPose`, `MobEffects`, `HitLanding`, `MobAbilities`, `MobRecovery`, body size on `BodyArchetype`, breakdown in `EnemyInspection`. **Left: `DefinedEnemyMob` `fileLength` (683 of 600) and `fanOut` (41 of 30)**: one concrete mob that composes 13 parts and answers its interfaces names about 35 types before anything optional; the rest is `doTick`, 26 interface methods and UI-only read forwarders. No second follow-up (rule 7). `EnemyWalk` width not in its steps. P ok, alloc 488/426 KB |
 | 16 | tower 4 | F | integrated, H ok, B ok (all sheets identical at `9eab1dd4`), P: two pictures changed for a reason (below) | worktree-agent-a24156e4eeb63e871 | 19 commits, `0fc623c1`→`9eab1dd4` (the branch's hand-over commit `d98cdd0d` was left out; three `TODO.md` conflicts were both sides' deletions) | All eight steps done. Debts −3 (`AbstractTower` length, `CinderTower` and `PulseTower` fanOut), now 49; TODO −3; `Tower` limit 53→51. `AbstractTower` 1255→495 lines. Parts: `KeptAnswer`, `TowerStatPublisher`, `TowerPurchases`, `TowerUpgrades`, `NodeWording`, `AppliedEffects`, `TowerAccount`/`TowerAccounting`, `TowerHits`, `TowerStatuses`, `AbilityBars`, `ShotArming`, `TowerGrowth`, seven `*Upgrades` content classes, `td.ui.TowerSelection`. Not moved onto `KeptAnswer`: `MortarTower.profiles`, `AuraTower.given`, `AuraTower.lit` (two keys each). Defect fixed (`7e9c029f`): the Obelisk dealt a one-shot charge with both shots of a two-shot tick; only the dev panel reaches it. Still owed: `AbstractTower` fanOut/baseClass/protectedField (go in 5b); `MortarTower` (769 lines, 63 types), `SplashTower` (756, 53), `SniperTower` (42), `AuraTower` (39), `SeekerTower` (36). Rule 6: every claim held; the test diff is call expressions only (`tower.published().stats()`, `tower.hits().deal`, `statuses().grant`, `arming()`), no expected value changed. run-jtd tools and `DpsProbe` compile |
-| 17 | tower 5, 5b | F | running since 2026-11-29 00:30 (base `3180ba0a`, agent `adc6fc6d69212f3d9`, alone: nothing else may start until it is integrated) | worktree-agent-adc6fc6d69212f3d9 | | told: may run the harness and the balance diff itself (it is alone), judging times against its own base reading; keeps `docs/quality/PACKAGE-17-HANDOVER.md` true on its branch (never reaches `main`: leave that commit's file out, as with 16); splits the over-limit leaves only where the line is plain; takes the enemy's narrow types only where it edits a signature anyway. If it was cut off: a new Fable delegate continues from that branch and file |
+| 17 | tower 5, 5b | F | integrated, H ok, B ok (all sheets identical at `30862c67`), P ok (nine pictures identical) | worktree-agent-adc6fc6d69212f3d9 | 15 commits, `ef7081a0`→`30862c67` (cherry-picked one by one without `PACKAGE-17-HANDOVER.md`; the branch's last commit only deleted that file) | Both phases done; report in `reports/Package_17.md`. Debts −4 (`Tower` wideInterface; `AbstractTower` fanOut, baseClass, protectedField), now 45; the `Tower` limit module deleted from `checkstyle.xml`; TODO −1. `AbstractTower` deleted, ADR 0031 accepted. `Tower` extends fifteen narrow interfaces and declares nothing (`TowerPosition`, `TowerIdentity`, `TowerReach`, `UpgradeHolder`, `UpgradeOffers`, `UpgradeBuyer`, `TowerRefunds`, `SheetSource`, `TowerAppearance`, `TowerLifecycle`, `BuffEmitter`, `BuffReceiver`, `XpEarner`, `TowerRecordKeeper`, `DamageReadout`). One concrete `ComposedTower<K extends TowerKind>` (320 lines) holds a `TowerAssembly` (the wiring) and a kind; the seven `*Tower` classes are kinds built from the parts they name (`TowerParts` is the kit only `TowerFactory` and `FakeTower` see whole); `TowerSite`, `TurnClock`, `TowerSheets`, `TowerRecords`, `TowerBlueprint`, `CinderSheet`, `PulseSheet`; `TowerVisitor` methods take `(Tower, XTower kind)`. `onKill` hook deleted. **Three commits on `main` are green in verify but recurse without end in the frame build** (`d911ffc1` Obelisk, `6c084c4d` Aerie, `7a061207` Burst; fixed in `30862c67`): never bisect to them. One test deleted: `GameEngineTest.aDisruptedNonAuraTowerRecomputesOnlyItself` (counted recomputes through a subclass override; a needless recompute publishes equal stats and decides nothing; accepted, the beacons loadout measures the cost). No expected value changed (checked by normalising `.kind()`/`.parts()`). **Left: five kinds' `fanOut` (Aura 43, Mortar 67, Seeker 42, Sniper 48, Splash 59) and two `fileLength` (Mortar 806, Splash 787)**: package 23b below. `TowerRecord.paid` split not done (hand-off). Harness after: default 1.152 / 1.079 / 492 KB / 14.0; zones 0.416 / 0.953 / 352 KB / 16.3; beacons 1.637 / 0.861 / 425 KB / 11.4 (same band as before it, machine still slow). run-jtd tools and `DpsProbe` compile |
 | 18 | engine 5-6 | O | integrated (partial: one line left) | worktree-agent-ad0172e86e1869833 | 13 commits, last `c04ff896` | Debts −3 (`TowerDefense` length and enum default, `GameEngine` fanOut). **Left: `TowerDefense` fanOut, 48 types of 30** after the one follow-up: ~17 are the AWT key translation, which only this file may hold under the import map (needs an AWT-free key type both `td` and `td.ui` see; handed to package 24). New: `LevelLifecycle`, `TransportControl`, `LevelBuilder`, `LoopDriver<F>` (frame behind one nullable volatile, deliberate, no per-frame wrapper), `BoardPointer`, `KeyCommandRunner`, `AppVersion`, `td.dev.CellReadout`, `td.ui.GameScreen`, `LevelQuestions`, `DevPanelPlacement`. +9 tests. `TowerDefense` 991→538 lines, `GameEngine` 588→526. Dev requests stay on the engine (ADR 0019) |
 | 19 | enemy 5-6 | O | integrated, B ok and P ok (all sheets and pictures identical at `6ba4fd1f`) | worktree-agent-a01008788ab68e7cc | `b22cb2b3`→ main 2 commits, last `6ba4fd1f` | TODO −1 (radii in pixels). `Affix` 7 switches → 1, numbers per affix in its own constant, `RankValues` (25 lines). `RadiusTarget`/`SupportAura` hold cells; every built-in radius divides exactly at 32 px. No test value changed. **One shown figure changed:** the wave-preview strip's tooltip showed an ability's reach divided by the strip's own cell size (a wrong figure); it now shows the true cells, as the inspector does. Level call sites done here (strike `content.md`'s hand-off) |
 | 20 | tests 2-3 | O | - | | | |
 | 21 | tests 4-5 | O | - | | | |
 | 22 | tower 7 | O | - | | | |
 | 23 | tower 6.1-6.2 | O | - | | | |
+| 23b | extra (mine): split the five over-limit tower kinds along their two identities; take the enemy's narrow types in `td.tower` | O | - | | | after 23 (kinds in their own packages), may run beside 24-28 if it keeps every kind's public queries; before 29 |
 | 24 | ui 1-2 | O | - | | | |
 | 25 | ui 3 | O | - | | | |
 | 26 | ui 4 | O | - | | | |
@@ -213,6 +214,12 @@ already; `InspectedStats`/`InspectedUpgrades` were package-private (16 replaces 
 leaves' regex block. The Checkstyle `testOnly` rule names the seven tower classes.
 
 **24 (ui 1-2)**, besides the hand-offs below
+- From 17: frame builders and panels still take `Tower`; they can take `TowerPosition`/`TowerReach`/`TowerAppearance`
+  (frame builders), `SheetSource`/`TowerRefunds` (info panel), `UpgradeHolder`/`UpgradeOffers`/`UpgradeBuyer` (upgrade panel,
+  `UpgradeNodeState`, `UpgradeOffer`, `UpgradeHover`). **Trap:** `TowerSpriteFrameBuilder.bodyLookOf` is overloaded on `Tower`
+  and on three kinds; a call with the wrong variable compiles and recurses inside the visitor: rename the kind overloads.
+  The selection rule exists twice (`td.ui.TowerSelection`, `DevControls.selectedTower`); one home would be `CellHighlight`.
+  `UpgradeOffers.offeredUpgrades(GameWorld)` ignores its parameter (7 main call sites in td, td.balance, td.ui).
 - Paying ui 1.2 (`GameBoard`, `PanelTowerSelector` off `TowerDefense`) also deletes `<allow class="td.TowerDefense"/>`
   under `ui` in the import map and closes `TODO.md`'s "The outside layer is one cycle".
 - What is left in `TowerDefense` for the key work: `dispatchShortcut`, `phaseOf`, `modifiersOf`, `keyOf`,
@@ -234,7 +241,7 @@ red hue row of `docs/UI.md` section 6, reading it as the Mark marker: 27 confirm
 classes (01). The save tests read `GameSaveText.FORMAT`, so the bump edits only the constant (03). The tower-retune
 skill names `TowerSheet.isRival`; its `DpsProbe.java` and the run-jtd tools must compile afterwards.
 
-**30 (balance 5-6)**: `RunRecorder` `fanOut` debt; 15 edited two call expressions in it (`moments()`); it can take
+**30 (balance 5-6)**: from 17: `RunRecorder`, `SearchingPlayer`, `Turn`, `TowerWorkTally` and the bench can take `DamageReadout`, `UpgradeHolder`, `UpgradeBuyer`, `TowerIdentity`/`TowerPosition`; `TowerHitListener.landed` keeps `Tower`. Also: `RunRecorder` `fanOut` debt; 15 edited two call expressions in it (`moments()`); it can take
 `HeldEffects` (`activeEffectKinds`), and `ProbeRig` can take `HitTaker`. `SearchingPlayer.Limits` still carries a
 boolean (11 did not have the file). To delete `engine.debugGrantCredits`, `BoardSurvey`, the bench,
 `PerformanceHarness` and `GameEngineTest` would call `engine.getGameWorld().economy().apply(EconomyDelta.credits(n))`.
@@ -256,6 +263,9 @@ One `@SuppressWarnings("unchecked")` stays on `StatModifiers.none()` with its re
 the `wt-base` worktree. Delegates' design answers for the final report are in section 7 of each report.
 
 ## Open hand-offs
+
+- From 17, nobody's yet: `BuffEmitter.xpSharedWith` has only its default (a dead channel `ExperienceAwarder` still calls):
+  give to 23b. `TowerRecord.paid` is not read by `restore`; splitting it needs `GameRestorer` changed (engine; 32 or left).
 
 - From 19: `DisruptionAura.radius` (td.stat; Jamming's ring, `AbilityText.jam`) is still pixels divided by the cell
   size (foundations, package 32 or nobody). Several radii are not round cells (3.125, 4.6875: authored for 40 px
@@ -333,6 +343,13 @@ the `wt-base` worktree. Delegates' design answers for the final report are in se
   another game). Left as is.
 
 ## Decisions
+- **Read of 17 before anything builds on it (my decision 2), 2026-11-29.** No class in `td.tower` extends another. A kind's
+  constructor names five to nine collaborators and never the tower. Every new interface has at most five methods and is
+  named for a consumer. One reservation, accepted: `ComposedTower` reaches its parts through `TowerAssembly`
+  (`made.parts().published()`), which is how it stays under thirty types while answering all of `Tower`; the chains go
+  when the UI and balance consumers take a part or a narrow interface instead of `Tower` (24, 30). Extra package 23b
+  pays the kinds' own limits after they sit in their packages.
+
 
 - **Read of 14 and 15 before 16 (my decision 2), 2026-11-28.** 14: the inspector's parts are 50-150 lines, each one
   sentence; nothing forwards on the base except `inspect()` and the queries the UI already called. The private inner
