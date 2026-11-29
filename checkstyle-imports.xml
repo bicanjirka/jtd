@@ -168,6 +168,11 @@
         <allow pkg="td.balance"/>
         <allow pkg="td" exact-match="true"/>
     </subpackage>
+    <!--
+      The UI, one package per subject, each importing only those below it: render, paint, enemy, tower, control, sheet,
+      upgrade, board, hud. A frame is described on the game loop and painted on the EDT: in every package, what builds
+      a frame or a sheet's text never touches AWT, and Swing is named file by file outside control and hud.
+    -->
     <subpackage name="ui">
         <allow pkg="javax.swing"/>
         <allow pkg="java.awt"/>
@@ -305,14 +310,16 @@
             </file>
         </subpackage>
         <!--
-          A frame is described on the game loop and painted on the EDT: what builds one never touches AWT. A sheet's
-          text and the layout math a painter is placed by are values too.
+          How the game is operated: the screen, its panels, the board's component, the status readouts and the dev
+          panel. The top of the UI: it may import every package below. What a readout says is a value.
         -->
-        <file name=".*FrameBuilder|BoardRenderer|TowerAnchors|.*SheetText|.*StatText|StatRowText|UpgradeTreeLayout|SlotRowLayout"
-              regex="true">
-            <disallow pkg="javax.swing"/>
-            <disallow pkg="java.awt"/>
-        </file>
+        <subpackage name="hud">
+            <file name=".*Text|Round(Strip|Skulls|Cracks)|Status(Readout|Flash|Cheats)|WavesReadout|Choices|Hyphenator|JustifiedLineBreaker"
+                  regex="true">
+                <disallow pkg="javax.swing"/>
+                <disallow pkg="java.awt"/>
+            </file>
+        </subpackage>
     </subpackage>
     <file name="Main">
         <allow pkg="javax.swing"/>

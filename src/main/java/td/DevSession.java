@@ -7,7 +7,7 @@ import td.dev.DevControls;
 import td.save.GameSave;
 import td.save.GameSaveText;
 import td.tower.Tower;
-import td.ui.PanelDev;
+import td.ui.hud.PanelDev;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 

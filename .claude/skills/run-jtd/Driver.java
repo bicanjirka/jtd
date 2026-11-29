@@ -208,7 +208,7 @@ public class Driver {
         int cellsH = Integer.parseInt(p[4]);
         int zoom = p.length > 5 ? Integer.parseInt(p[5]) : 3;
         int scale = getGameWorld().getBoard().scale();
-        td.ui.BoardZoom view = gameBoard().zoom();
+        td.ui.hud.BoardZoom view = gameBoard().zoom();
         Point loc = gameBoard().getLocationOnScreen();
         Rectangle bounds = new Rectangle(loc.x + view.toView(cellX * scale), loc.y + view.toView(cellY * scale),
                 view.toView(cellsW * scale), view.toView(cellsH * scale));
@@ -348,10 +348,10 @@ public class Driver {
         return content[0];
     }
 
-    private static td.ui.GameBoard gameBoard() throws Exception {
+    private static td.ui.hud.GameBoard gameBoard() throws Exception {
         Field gameBoardField = TowerDefense.class.getDeclaredField("gameBoard");
         gameBoardField.setAccessible(true);
-        return (td.ui.GameBoard) gameBoardField.get(game);
+        return (td.ui.hud.GameBoard) gameBoardField.get(game);
     }
 
     // Prints a text component's whole content, since a scrolled panel hides lines a screenshot can't show.
@@ -588,7 +588,7 @@ public class Driver {
     private static void devLabels() throws Exception {
         Field screenField = TowerDefense.class.getDeclaredField("screen");
         screenField.setAccessible(true);
-        Container panel = ((td.ui.GameScreen) screenField.get(game)).dev();
+        Container panel = ((td.ui.hud.GameScreen) screenField.get(game)).dev();
         List<String> texts = new ArrayList<>();
         onEventDispatchThread(() -> collectLabels(panel, texts));
         texts.forEach(text -> System.out.println("  " + text));
@@ -675,7 +675,7 @@ public class Driver {
         int cellY = Integer.parseInt(p[1]);
 
         int scale = getGameWorld().getBoard().scale();
-        td.ui.BoardZoom view = gameBoard().zoom();
+        td.ui.hud.BoardZoom view = gameBoard().zoom();
         Point loc = gameBoard().getLocationOnScreen();
         int cx = loc.x + view.toView(cellX * scale + scale / 2);
         int cy = loc.y + view.toView(cellY * scale + scale / 2);
@@ -744,7 +744,7 @@ public class Driver {
             return;
         }
         EnemyMob mob = mobs.get(index);
-        td.ui.BoardZoom view = gameBoard().zoom();
+        td.ui.hud.BoardZoom view = gameBoard().zoom();
         Point loc = gameBoard().getLocationOnScreen();
         int cx = loc.x + view.toView((int) Math.round(mob.getX()));
         int cy = loc.y + view.toView((int) Math.round(mob.getY()));

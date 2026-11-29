@@ -14,7 +14,7 @@ import td.enemy.Rank;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.stat.StatWording;
-import td.ui.PanelEnemy;
+import td.ui.hud.PanelEnemy;
 import td.ui.render.InfoSheet;
 import td.ui.render.SheetIcon;
 import td.ui.render.SheetLine;

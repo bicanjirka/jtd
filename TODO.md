@@ -155,7 +155,7 @@ default, 0 for nothing) that scales the bounty of its kills, for the last round 
 Every card sits in one row, because a second row leaves a card too little height at the menu's size for its preview,
 name, description and stats; a seventh level would make each card too narrow for its stats.
 
-- **Where:** `td.ui.PanelLevelSelect` (`CARDS_PER_ROW`), `td.TowerDefense` (`MENU_WIDTH`, `MENU_HEIGHT`)
+- **Where:** `td.ui.hud.PanelLevelSelect` (`CARDS_PER_ROW`), `td.TowerDefense` (`MENU_WIDTH`, `MENU_HEIGHT`)
 - **Approach:** past six, page the row with `HudButton` arrows (and the digit keys moving the page), or switch to a
   list of one-line rows - preview thumbnail, name, stats - with the description in the hovered row only.
 

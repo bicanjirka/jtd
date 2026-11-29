@@ -25,7 +25,7 @@ import java.util.List;
  * this is a few hundred milliseconds against already-built classes instead of a full
  * Driver.java run (build window, load level, spawn, screenshot, teardown).
  * <p>
- * It reuses exactly the recipe {@link td.ui.PanelEnemy} already uses to preview a wave's enemies
+ * It reuses exactly the recipe {@link td.ui.hud.PanelEnemy} already uses to preview a wave's enemies
  * inside the real game: a throwaway {@link GameWorld} with a {@link GameHost#noOp()} host and a
  * one-point {@link Path}, one {@link DefinedEnemyMob} built directly (no level/catalog
  * plumbing beyond {@link EnemyCatalog#builtIn()}), and {@link td.ui.EnemyArtGame#paintEnemies}
