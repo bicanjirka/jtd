@@ -619,10 +619,11 @@ class ComposedTowerTest {
         tower.buyUpgrade(focused);
         TowerStats unfocused = tower.parts().published().stats();
 
-        tower.kind().focusOn(3);
+        tower.parts().published().holdFocus(3);
         TowerStats built = tower.parts().published().stats();
-        HitAdjustment onAHit = tower.kind().hitOn(EnemyFixtures.plainMob(this.context, 50, 3), 3);
-        tower.kind().focusOn(1);
+        HitAdjustment onAHit = tower.parts().arming().adjustment(EnemyFixtures.plainMob(this.context, 50, 3), HitKind.DIRECT,
+                1f, tower.parts().published().stats(), 3, false);
+        tower.parts().published().holdFocus(1);
         TowerStats faded = tower.parts().published().stats();
 
         assertThat(built.critChance()).isCloseTo(unfocused.critChance() + 0.3f, within(1e-6f));
@@ -659,11 +660,11 @@ class ComposedTowerTest {
         ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, tree);
         this.context.towers().add(tower);
         EnemyMob before = EnemyFixtures.plainMob(this.context, 50, 3);
-        tower.kind().reportHit(before);
+        tower.parts().arming().report(before, HitKind.DIRECT, false, false);
         EnemyMob after = EnemyFixtures.plainMob(this.context, 50, 3);
 
         tower.earnXp(150);
-        tower.kind().reportHit(after);
+        tower.parts().arming().report(after, HitKind.DIRECT, false, false);
 
         assertThat(before.effectStacks(EffectKind.SUNDERED)).isZero();
         assertThat(after.effectStacks(EffectKind.SUNDERED)).isEqualTo(2);
@@ -932,7 +933,7 @@ class ComposedTowerTest {
         ComposedTower<FakeTower> tower = FakeTower.bornWith(this.context, 0, 0, List.of(Proc.onHit(new ProcPayload.ApplyStacks(StackingDebuff.SUNDERED, 2))));
         EnemyMob target = EnemyFixtures.plainMob(this.context, 50, 3);
 
-        tower.kind().reportHit(target);
+        tower.parts().arming().report(target, HitKind.DIRECT, false, false);
 
         assertThat(target.effectStacks(EffectKind.SUNDERED)).isEqualTo(2);
     }

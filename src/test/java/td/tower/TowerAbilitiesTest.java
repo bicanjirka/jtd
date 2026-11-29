@@ -60,7 +60,7 @@ class TowerAbilitiesTest {
         tower.kind().earn(AbilityUnits.whole(2));
         List<String> cast = new ArrayList<>();
 
-        tower.kind().castReady(mechanic -> cast.add(titleOf(mechanic)));
+        tower.parts().abilityBars().castReady(tower.kind().ownedMechanics().all(), mechanic -> cast.add(titleOf(mechanic)));
 
         assertThat(cast).containsExactly("Bolt", "Storm");
         assertThat(fills(tower)).containsExactly(AbilityUnits.whole(1), AbilityUnits.none());
@@ -72,7 +72,7 @@ class TowerAbilitiesTest {
         tower.kind().earn(AbilityUnits.whole(1));
         List<String> tried = new ArrayList<>();
 
-        tower.kind().castReady(mechanic -> !tried.add(titleOf(mechanic)));
+        tower.parts().abilityBars().castReady(tower.kind().ownedMechanics().all(), mechanic -> !tried.add(titleOf(mechanic)));
 
         assertThat(tried).containsExactly("Bolt");
         assertThat(fills(tower)).containsExactly(AbilityUnits.whole(2), AbilityUnits.whole(2));

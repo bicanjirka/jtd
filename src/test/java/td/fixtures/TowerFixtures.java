@@ -12,7 +12,9 @@ import td.tower.SniperTower;
 import td.tower.SplashTower;
 import td.tower.Tower;
 import td.tower.TowerFactory;
+import td.tower.TowerRecord;
 import td.tower.TowerStat;
+import td.tower.TowerTally;
 import td.world.GameWorld;
 
 import java.util.List;
@@ -67,6 +69,13 @@ public final class TowerFixtures {
         world.towers().add(FakeTower.giving(world, 0, 0, buff));
         tower.recalculateStats();
         return tower;
+    }
+
+    /** Sets {@code tower}'s kill count directly, skipping real damage, the way a loaded game brings it back. */
+    public static void setKillCount(Tower tower, int killCount) {
+        TowerRecord now = tower.record();
+        TowerTally tally = TowerTally.of(now.tally().xp(), now.tally().damageDealt(), killCount);
+        tower.restore(new TowerRecord(tally, now.paid(), now.use()));
     }
 
     /**

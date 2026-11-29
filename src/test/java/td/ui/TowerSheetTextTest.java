@@ -153,7 +153,7 @@ class TowerSheetTextTest {
     @Test
     void theStatusCountsKillsAndDamageDealtOnOneRow() {
         ComposedTower<FakeTower> tower = FakeTower.offering(this.world, 0, 0, UpgradeTree.none());
-        FakeTower.setKillCount(tower, 3);
+        TowerFixtures.setKillCount(tower, 3);
 
         InfoSheet sheet = TowerSheetText.status(tower.inspect());
 

@@ -1,7 +1,6 @@
 package td.fixtures;
 
 import td.damage.DamageType;
-import td.enemy.EnemyMob;
 import td.stat.StatBreakdown;
 import td.stat.StatModifiers;
 import td.stat.StatPart;
@@ -17,16 +16,12 @@ import td.tower.TowerBlueprint;
 import td.tower.TowerFactory;
 import td.tower.TowerKind;
 import td.tower.TowerParts;
-import td.tower.TowerRecord;
 import td.tower.TowerSheetContent;
 import td.tower.TowerStat;
 import td.tower.TowerStatLine;
 import td.tower.TowerStats;
-import td.tower.TowerTally;
 import td.tower.TowerVisitor;
 import td.tower.ability.AbilityUnits;
-import td.tower.proc.HitAdjustment;
-import td.tower.proc.HitKind;
 import td.tower.proc.Proc;
 import td.tower.upgrade.Mechanic;
 import td.tower.upgrade.MechanicCatalogue;
@@ -37,7 +32,6 @@ import td.world.GameWorld;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.function.Predicate;
 
 /**
  * The behaviour of a tower that does nothing on its turn, built into a real tower with test-supplied upgrades: for
@@ -86,13 +80,6 @@ public final class FakeTower implements TowerKind, TowerSheetContent, BuffEmitte
         return tower;
     }
 
-    /** Sets {@code tower}'s kill count directly, skipping real damage, the way a loaded game brings it back. */
-    public static void setKillCount(Tower tower, int killCount) {
-        TowerRecord now = tower.record();
-        TowerTally tally = TowerTally.of(now.tally().xp(), now.tally().damageDealt(), killCount);
-        tower.restore(new TowerRecord(tally, now.paid(), now.use()));
-    }
-
     @Override
     public OwnedMechanics<Mechanic> ownedMechanics() {
         return this.mechanics;
@@ -123,11 +110,6 @@ public final class FakeTower implements TowerKind, TowerSheetContent, BuffEmitte
         this.parts.abilityBars().earn(units);
     }
 
-    /** Tries every ability whose cost is in, as its tick would; {@code cast} says whether one found a target. */
-    public void castReady(Predicate<Mechanic> cast) {
-        this.parts.abilityBars().castReady(this.mechanics.all(), cast);
-    }
-
     @Override
     public StatModifiers<TowerStat> buffFor(Tower other) {
         return other.origin() == this.parts.hits().origin() ? StatModifiers.none() : this.given;
@@ -136,21 +118,6 @@ public final class FakeTower implements TowerKind, TowerSheetContent, BuffEmitte
     @Override
     public boolean emitsBuffs() {
         return !this.given.isNone();
-    }
-
-    /** Its focus now stands at {@code steps}, as its attacks would have built it. */
-    public void focusOn(int steps) {
-        this.parts.published().holdFocus(steps);
-    }
-
-    /** What its hit bonuses add to a plain hit on {@code target} fired under {@code focus}. */
-    public HitAdjustment hitOn(EnemyMob target, int focus) {
-        return this.parts.arming().adjustment(target, HitKind.DIRECT, 1f, this.parts.published().stats(), focus, false);
-    }
-
-    /** Tells its procs it landed a plain hit on {@code target}, as an attack would. */
-    public void reportHit(EnemyMob target) {
-        this.parts.arming().report(target, HitKind.DIRECT, false, false);
     }
 
     @Override
