@@ -40,8 +40,7 @@
   `settle()`s back to it; `takeRestPose()` snaps it there as a wave starts. A beat on a clock counts
   `waves().tickOfWave(gameTime)`, never the bare game time, so a loaded game beats on the same ticks.
 - Each tower's own constraints are in its sub-package's `CLAUDE.md` (`splash/`,
-  `seeker/`, `pulse/`, `mortar/`, `cinder/`, `aura/`, `sniper/`). `AuraTower` and `MortarTower` still sit here: read
-  theirs before editing them.
+  `seeker/`, `pulse/`, `mortar/`, `cinder/`, `aura/`, `sniper/`).
 - A tower whose fork renames it says so in its kind's `displayName()`; the id and `TowerFactory.Type` stay.
 - A missile's speed and size are tower stats: `TowerStat.PROJECTILE_SPEED` in cells a second, so it holds at any
   board scale, turned into pixels a tick only through `pixelsPerTick`, and `PROJECTILE_SIZE`. Shown as

@@ -13,19 +13,21 @@ before phase 1 and after each phase.
 
 ## Phase 6 steps 1-2 as carried out
 
-- Five kinds sit in their packages: `td.tower.cinder.CinderTower`, `pulse.PulseTower`, `sniper.SniperTower`,
-  `seeker.SeekerTower`, `splash.SplashTower`. Each has a public static `blueprint(...)` that `TowerFactory` calls, so
-  its constructor stays package-private; its `BASE` is public because the `td.tower` tests read it.
-- `AuraTower` and `MortarTower` are still in `td.tower`: each holds a `TowerVisitor` (`AS_BEACON` and `MARK_OF`,
-  `AS_MORTAR`) that names every kind, so in its own package it would import the other kinds' packages, which the
-  layer map bans; `MortarTower` also takes `GameWorld`, and `AuraTower` reads `MortarTower.CRACKED_TICKS`. Moving
-  them first needs those role checks out of the kinds (say, a visitor in `td.tower` that a kind is handed, or a
-  `TowerKind` answer) and the Mortar handed what it uses of the world.
+- Every kind sits in its package (`td.tower.sniper.SniperTower`, ... `td.tower.aura.AuraTower`,
+  `td.tower.mortar.MortarTower`). Each has a public static `blueprint(...)` that `TowerFactory` calls, so its
+  constructor stays package-private; its `BASE` is public because the `td.tower` tests read it.
+- Before the Beacon and the Mortar could move, their role visitors left them: the mark a lit tower leaves is
+  `KindMark.prismMark()`, stated by every kind and asked through `TowerIdentity`, with `PrismMark` in `td.tower`;
+  finding a Beacon or a Mortar is `TowerVisitor.beaconOf`/`mortarOf`. The Cracked length is
+  `EffectKind.CRACKED_TICKS` (`Effect.java` is at the length limit). The Mortar is handed the enemies, the random,
+  the projectile and zone rosters and a supplier of the level's paths instead of `GameWorld`: ten collaborators, the
+  sign its magazine and shell profiles want a class of their own.
 - The import map bans the kind classes, not their packages: `TowerTerm` and `TowerInspection` read a part of one
-  tower's package (`AimFocus`, `MagazineView`). `AuraTower` and `MortarTower` keep a file block until they move.
+  tower's package (`AimFocus`, `MagazineView`). Only `TowerFactory` and `TowerVisitor` may import a kind.
 - `FireClock`, `Arrivals.takeDue` and `MomentMemory.forgets` became public; what of each kind's package nothing
-  outside it names became package-private. The kinds' tests stay in `td.tower`: they read `ComposedTower.parts()`.
-- Step 2: the pointer in `td/tower/CLAUDE.md` now names only the two kinds still here.
+  outside it names became package-private. The kinds' tests stay in `td.tower`: they read `ComposedTower.parts()`;
+  the Mortar's `chanceChange` tests moved to `td.tower.mortar.ShellChanceWordsTest`.
+- Step 2: the pointer in `td/tower/CLAUDE.md` no longer asks to read a package's rules before editing a kind elsewhere.
 
 ## Phase 7 as carried out
 
