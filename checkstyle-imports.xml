@@ -15,6 +15,9 @@
     <disallow pkg="td.ui"/>
     <disallow pkg="td.balance"/>
     <disallow pkg="td" exact-match="true"/>
+    <!-- A level is authored content: the engine loads it, the UI lists it and the balance tools play it. Everything
+         else meets it as the loaded level the world holds. -->
+    <disallow pkg="td.level"/>
 
     <!-- Leaves: nothing of td but themselves. -->
     <subpackage name="util">
@@ -167,6 +170,7 @@
     <subpackage name="balance">
         <allow pkg="td.balance"/>
         <allow pkg="td" exact-match="true"/>
+        <allow pkg="td.level"/>
     </subpackage>
     <!--
       The UI, one package per subject, each importing only those below it: render, paint, enemy, tower, control, sheet,
@@ -314,6 +318,7 @@
           panel. The top of the UI: it may import every package below. What a readout says is a value.
         -->
         <subpackage name="hud">
+            <allow pkg="td.level"/>
             <file name=".*Text|Round(Strip|Skulls|Cracks)|Status(Readout|Flash|Cheats)|WavesReadout|Choices|Hyphenator|JustifiedLineBreaker"
                   regex="true">
                 <disallow pkg="javax.swing"/>
@@ -321,6 +326,9 @@
             </file>
         </subpackage>
     </subpackage>
+    <file name="GameEngine|LevelBuilder|LoopDriver|RoundState" regex="true">
+        <allow pkg="td.level"/>
+    </file>
     <file name="Main">
         <allow pkg="javax.swing"/>
         <allow pkg="java.awt"/>
@@ -330,11 +338,13 @@
         <allow pkg="javax.swing"/>
         <allow pkg="java.awt"/>
         <allow pkg="td.ui"/>
+        <allow pkg="td.level"/>
     </file>
     <file name="DevSession">
         <allow pkg="td.ui"/>
     </file>
     <file name="PerformanceHarness|ProfileRecording" regex="true">
         <allow pkg="td.ui"/>
+        <allow pkg="td.level"/>
     </file>
 </import-control>
