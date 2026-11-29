@@ -54,8 +54,8 @@ public final class WaveScript {
                     AffixWords.reserved())
             .flatMap(tokens -> tokens).collect(Collectors.toUnmodifiableSet());
 
-    /** How many affixes one slot may carry, its brackets' included. */
-    public static final int MAX_AFFIXES = 2;
+    /** How many affixes that take a place one slot may carry, its brackets' included. */
+    public static final int MAX_AFFIXES = 3;
 
     private WaveScript() {
     }

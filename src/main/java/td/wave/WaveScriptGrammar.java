@@ -148,19 +148,8 @@ final class WaveScriptGrammar {
         Cursor here = at;
         for (AffixWords.Written word : read.value()) {
             here.refuse(word.problem());
-            Affix affix = word.affix();
-            if (carried.contains(affix)) {
-                throw here.fail("Affix '" + affix.word() + "' is on this slot already");
-            }
-            if (carried.size() >= WaveScript.MAX_AFFIXES) {
-                throw here.fail("A slot carries at most " + WaveScript.MAX_AFFIXES + " affixes, its brackets' included");
-            }
-            for (Affix other : carried) {
-                if (affix.excludes(other)) {
-                    throw here.fail("Affix '" + affix.word() + "' cannot go with '" + other.word() + "'");
-                }
-            }
-            carried.add(affix);
+            here.refuse(AffixRules.refusal(word.affix(), carried));
+            carried.add(word.affix());
             written.add(word.carried());
             here = here.next();
         }
@@ -169,13 +158,8 @@ final class WaveScriptGrammar {
 
     /** The affixes {@link #affixes} would still accept on a slot that carries {@code carried}. */
     private static List<Affix> allowedAffixes(List<CarriedAffix> written) {
-        if (written.size() >= WaveScript.MAX_AFFIXES) {
-            return List.of();
-        }
         List<Affix> carried = written.stream().map(CarriedAffix::affix).toList();
-        return Affix.all().stream()
-                .filter(affix -> !carried.contains(affix) && carried.stream().noneMatch(affix::excludes))
-                .toList();
+        return Affix.all().stream().filter(affix -> AffixRules.refusal(affix, carried).isEmpty()).toList();
     }
 
     /** What {@code words} lead to: the group they open, or the slot they describe, added to the innermost group. */

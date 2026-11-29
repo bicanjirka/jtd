@@ -89,7 +89,7 @@ class WaveScriptSuggestionsTest {
 
     @Test
     void aGroupsAffixesCountAgainstTheSlotsInsideUntilItCloses() {
-        assertThat(this.at("armored1 (hulking ")).doesNotContain("agile1").contains("alpha");
+        assertThat(this.at("armored1 taunting (hulking ")).doesNotContain("agile1").contains("alpha");
         assertThat(this.at("armored1 (alpha ) hulking ")).contains("agile1");
         assertThat(this.at("armored1 (lo")).isEmpty();
     }
@@ -113,7 +113,7 @@ class WaveScriptSuggestionsTest {
 
     @Test
     void aSlotThatCarriesTheMostAffixesIsOfferedNoMore() {
-        assertThat(this.at("armored1 hulking ")).doesNotContain("agile1").contains("alpha");
+        assertThat(this.at("armored1 hulking taunting ")).doesNotContain("agile1").contains("alpha", "rich");
     }
 
     @Test

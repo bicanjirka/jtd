@@ -75,10 +75,10 @@ public record EnemyDefinition(
                 1, List.of());
     }
 
-    /** The affixes' titles in the order written, then the noun: {@code "Hulking Taunting Walker"}. */
+    /** The affixes' titles in {@link Affix#nameOrder()}, then the noun: {@code "Rich Taunting Walker"}. */
     public String title() {
-        return Stream.concat(this.affixes.stream().map(carried -> carried.affix().title()), Stream.of(this.displayName))
-                .collect(Collectors.joining(" "));
+        return Stream.concat(this.affixes.stream().map(CarriedAffix::affix).sorted(Affix.nameOrder()).map(Affix::title),
+                Stream.of(this.displayName)).collect(Collectors.joining(" "));
     }
 
     /** Whether one of its affixes draws every single-target tower's aim; asked for every enemy in range each tick. */
@@ -103,7 +103,7 @@ public record EnemyDefinition(
 
     /**
      * Applies {@code written} and records it. The affixes apply in {@link Affix#applicationOrder()}, whatever the order
-     * written, so one that measures health measures what an earlier one added; the title keeps the written order.
+     * written, so one that measures health measures what an earlier one added; the title lists them in its own order.
      */
     public EnemyDefinition withAffixes(List<CarriedAffix> written, AffixContext context) {
         EnemyDefinition applied = written.stream().sorted(Comparator.comparing(CarriedAffix::affix, Affix.applicationOrder()))

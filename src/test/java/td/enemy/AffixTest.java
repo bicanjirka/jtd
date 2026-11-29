@@ -47,13 +47,6 @@ class AffixTest {
     }
 
     @Test
-    void theTitleKeepsTheWrittenOrderWhateverOrderTheAffixesApplyIn() {
-        EnemyDefinition affixed = this.grub.withAffixes(List.of(TrickAffix.WITHERED.plain(), TrickAffix.HULKING.plain()), WHOLE);
-
-        assertThat(affixed.title()).isEqualTo(TrickAffix.WITHERED.title() + " " + TrickAffix.HULKING.title() + " Grub");
-    }
-
-    @Test
     void aTraceNamesTheEnemyWithItsAffixes() {
         EnemyDefinition affixed = this.grub.withAffixes(List.of(StatAffix.ARMORED.at(AffixTier.II)), WHOLE);
 

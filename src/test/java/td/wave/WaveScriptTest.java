@@ -103,10 +103,11 @@ class WaveScriptTest {
 
     @Test
     void aGroupsAffixesAddToThoseInsideAndEndWithItsBrackets() {
-        WaveContent content = WaveScript.parse("withered (hulking walker (knight)) ghost", Rank.GRUNT, this.catalog);
+        WaveContent content = WaveScript.parse("taunting (shielded walker (knight)) ghost", Rank.GRUNT, this.catalog);
 
         assertThat(content.spawnSequence()).extracting(slot -> ((EnemySlot) slot).definition().affixes())
-                .containsExactly(List.of(TrickAffix.WITHERED.plain(), TrickAffix.HULKING.plain()), List.of(TrickAffix.WITHERED.plain()), List.of());
+                .containsExactly(List.of(TrickAffix.TAUNTING.plain(), TrickAffix.SHIELDED.plain()),
+                        List.of(TrickAffix.TAUNTING.plain()), List.of());
     }
 
     @Test
@@ -118,11 +119,27 @@ class WaveScriptTest {
     }
 
     @Test
-    void aThirdAffixAcrossBracketsFailsAtItsToken() {
-        assertThatThrownBy(() -> WaveScript.parse("hulking (armored1 (withered walker))", Rank.GRUNT, this.catalog))
+    void aFourthAffixAcrossBracketsFailsAtItsToken() {
+        assertThatThrownBy(() -> WaveScript.parse("hulking (armored1 (taunting (shielded walker)))", Rank.GRUNT,
+                this.catalog))
                 .isInstanceOf(GameStartupException.class)
-                .hasMessageContaining("»withered«")
+                .hasMessageContaining("»shielded«")
                 .hasMessageContaining("at most");
+    }
+
+    @Test
+    void anAffixThatTakesNoPlaceStillFitsBesideAFullSlot() {
+        WaveContent content = WaveScript.parse("hulking (armored1 (taunting (rich walker)))", Rank.GRUNT, this.catalog);
+
+        assertThat(((EnemySlot) content.spawnSequence().getFirst()).definition().affixes()).hasSize(4);
+    }
+
+    @Test
+    void aSecondAffixOfAFamilyASlotTakesOneOfFails() {
+        assertThatThrownBy(() -> WaveScript.parse("commanding warding walker", Rank.GRUNT, this.catalog))
+                .isInstanceOf(GameStartupException.class)
+                .hasMessageContaining("»warding«")
+                .hasMessageContaining("one aura");
     }
 
     @Test

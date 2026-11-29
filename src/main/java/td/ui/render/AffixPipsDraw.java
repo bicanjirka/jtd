@@ -3,7 +3,7 @@ package td.ui.render;
 import java.util.List;
 
 /**
- * One pip per affix over a live enemy, in the order its name lists them, upright and beside its rank badge.
+ * One pip per affix over a live enemy, in the order its script wrote them, upright and beside its rank badge.
  *
  * @param x     the first pip's centre
  * @param y     every pip's centre

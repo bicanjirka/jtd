@@ -8,6 +8,7 @@ import td.term.TermText;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /** The affixes that change how an enemy plays, or what it pays: {@link AffixFamily#TRICK}. */
@@ -27,6 +28,11 @@ public enum TrickAffix implements Affix {
         @Override
         public boolean changesHealth() {
             return true;
+        }
+
+        @Override
+        public Set<EnemyStat> changedStats() {
+            return Set.of(EnemyStat.MOVE_SPEED);
         }
 
         @Override
@@ -106,8 +112,8 @@ public enum TrickAffix implements Affix {
         }
 
         @Override
-        public boolean excludes(Affix other) {
-            return other == StatAffix.REGENERATING;
+        public Set<EnemyStat> changedStats() {
+            return Set.of(EnemyStat.MOVE_SPEED, EnemyStat.REGENERATION);
         }
 
         @Override
@@ -156,6 +162,11 @@ public enum TrickAffix implements Affix {
         }
 
         @Override
+        public boolean takesAPlace() {
+            return false;
+        }
+
+        @Override
         public boolean excludes(Affix other) {
             return other == RICH;
         }
@@ -171,6 +182,11 @@ public enum TrickAffix implements Affix {
         @Override
         public float bountyMultiplier() {
             return this.bounty;
+        }
+
+        @Override
+        public boolean takesAPlace() {
+            return false;
         }
 
         @Override

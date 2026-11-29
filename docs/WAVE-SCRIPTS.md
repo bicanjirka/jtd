@@ -73,7 +73,9 @@ spreads the wave out, a smaller one packs it tighter.
 
 An affix is an adjective a wave script writes right before the enemy id, after its rank and spawn shape (`3 elite
 swarm 4 armored1 mite`), or before a bracket for every slot in it (`soldier armored1 (8 walker)`). Each gives the
-enemy one twist on top of its type and rank, and its name reads in front of the enemy's ("Armored Knight").
+enemy one twist on top of its type and rank, and its name reads in front of the enemy's ("Armored Knight"). The name
+lists them in a fixed order, whatever order the script wrote: Rich or Poor, then auras, tricks, stat affixes and
+proofs ("Rich Warding Taunting Armored Fireproof Knight").
 
 A stat affix (Armored to Tough below) has three tiers, written as a number right after its word: `armored1` (weak),
 `armored2`, `armored3` (strong). Its word without the number fails the load, and so does a number on any other affix
@@ -81,7 +83,10 @@ or one outside 1 to 3. Tier III gives the value in the table, tier II half of it
 resist, plating and insulation also climb with rank: a Grunt gets 25% of the tier's value, a Soldier 40%, a Veteran
 60%, an Elite 80% and a Boss all of it, so `armored3` reads +100 at Grunt and +400 at Boss. The name stays the plain
 word at every tier; the board's pip shows the tier as one to three notches, and the sheet reads "Armored III".
-A slot carries at most two, its brackets' included, none twice, and a unique enemy such as a boss chain takes none. An
+A slot carries at most three, its brackets' included, none twice; Rich and Poor don't count toward the three. No two
+affixes on a slot change the same stat (health and speed count), so Hulking and Tough, Hulking and Fast, or Withered
+and Regenerating never go together; Exalted and Adapting, which read the enemy's sheet or the level, change none. A
+slot takes at most one aura, and Rich never goes with Poor. A unique enemy such as a boss chain takes no affix. An
 affix that cannot work on its enemy fails the load, which says why. An affix that works on the allies
 near it (Commanding, Vengeful, Warding, Mending, Jamming) never goes on a swarm, whose every member would cast it. No affix changes the
 bounty. An affix that measures health measures what one member of the slot is sent with, so a swarm
@@ -91,9 +96,9 @@ member's share is its own; Hulking counts first, so the others measure its extra
 |---------|-----------|----------------------------------------------------------------------------------|
 | Hulking | `hulking` | x2.5 health but 75% of its speed, and a bigger body |
 | Exalted | `exalted` | Stronger in every stat it has off its default (not speed): a strength twice as far from it, a weakness half as far; a load fails if it has none |
-| Armored | `armored1`-`3` | +400 armor at Boss, climbing with rank; never with Plated |
+| Armored | `armored1`-`3` | +400 armor at Boss, climbing with rank |
 | Resistant | `resistant1`-`3` | +400 magic resist at Boss, climbing with rank |
-| Plated | `plated1`-`3` | +40 plating at Boss (points off every physical hit), climbing with rank; never with Armored |
+| Plated | `plated1`-`3` | +40 plating at Boss (points off every physical hit), climbing with rank |
 | Insulated | `insulated1`-`3` | +40 insulation at Boss (points off every magic hit), climbing with rank |
 | Resilient | `resilient1`-`3` | +100 resilience (immune to crits at tier III) |
 | Agile | `agile1`-`3` | +100 agility: dodges aimed shots |
@@ -104,7 +109,7 @@ member's share is its own; Hulking counts first, so the others measure its extra
 | Tough | `tough1`-`3` | x2 health; counts first, as Hulking does |
 | Adapting | `adapting` | Armor and plating against physical, or magic resist and insulation against magic, against whichever type the level dealt most: nothing at an even split, up to +400 and +40 at Boss for a defence of one type, climbing with rank |
 | Shielded | `shielded` | A shield worth 30% of its health once below half of it |
-| Withered | `withered` | 130% of its speed, but loses 2% of its health every second, so what holds it back kills it; never with Regenerating |
+| Withered | `withered` | 130% of its speed, but loses 2% of its health every second, so what holds it back kills it |
 | Commanding | `commanding` | While it lives, the allies near it have Resolve: 10% less damage taken at Grunt, up to 30% at Boss; it fades soon after the Commander falls |
 | Vengeful | `vengeful` | As it dies, the allies near it Sprint: 1.5 s at Grunt, up to 4 s at Boss |
 | Warding | `warding` | Every 5 s, the allies near it get a Shield against physical hits only: 40 points at Grunt, up to 640 at Boss; magic goes straight through |

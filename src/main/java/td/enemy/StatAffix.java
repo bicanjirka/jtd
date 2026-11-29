@@ -8,6 +8,7 @@ import td.term.TermText;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * The affixes that make an enemy tougher in one stat, each at a tier: {@link AffixFamily#STAT}. A row holds its strong
@@ -28,11 +29,6 @@ public enum StatAffix implements Affix {
         public EnemyDefinition applyTo(EnemyDefinition definition, AffixContext context) {
             return definition.withAdditionalTraits(List.of(IdentifiedTrait.of(this,
                     new RegenerationTrait(context.memberHealthPoints(definition) * context.tiered(this.strong())))));
-        }
-
-        @Override
-        public boolean excludes(Affix other) {
-            return other == TrickAffix.WITHERED;
         }
 
         @Override
@@ -102,6 +98,11 @@ public enum StatAffix implements Affix {
     @Override
     public AffixFamily family() {
         return AffixFamily.STAT;
+    }
+
+    @Override
+    public Set<EnemyStat> changedStats() {
+        return this.stat.map(Set::of).orElseGet(Set::of);
     }
 
     /** This affix carried at {@code tier}. */

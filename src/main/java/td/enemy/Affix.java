@@ -1,5 +1,6 @@
 package td.enemy;
 
+import td.stat.EnemyStat;
 import td.term.Term;
 
 import java.util.Arrays;
@@ -7,6 +8,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /**
@@ -40,6 +42,15 @@ public sealed interface Affix extends Term permits AuraAffix, TrickAffix, StatAf
     static Comparator<Affix> applicationOrder() {
         List<Affix> all = all();
         return Comparator.comparing((Affix affix) -> !affix.changesHealth()).thenComparing(all::indexOf);
+    }
+
+    /**
+     * The order an enemy's name lists its affixes in, whatever the order written: the ones that take no place first,
+     * then as {@link #all()} lists them.
+     */
+    static Comparator<Affix> nameOrder() {
+        List<Affix> all = all();
+        return Comparator.comparing(Affix::takesAPlace).thenComparing(all::indexOf);
     }
 
     /** Its constant's name; every row is an enum constant. */
@@ -88,6 +99,19 @@ public sealed interface Affix extends Term permits AuraAffix, TrickAffix, StatAf
     /** Whether it changes the enemy's health. */
     default boolean changesHealth() {
         return false;
+    }
+
+    /**
+     * The stats it changes by a fixed amount, a weakness included; a slot never carries two affixes that change the
+     * same stat. One that reads the enemy's sheet or the level, rather than setting an amount, declares none.
+     */
+    default Set<EnemyStat> changedStats() {
+        return Set.of();
+    }
+
+    /** Whether it takes one of the places a slot has for affixes. */
+    default boolean takesAPlace() {
+        return true;
     }
 
     /** Whether one slot may not carry both, because together they undo each other. */
