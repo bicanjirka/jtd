@@ -28,7 +28,7 @@ public final class MechanicCatalogue<P extends Mechanic> {
     public static <P extends Mechanic> MechanicCatalogue<P> of(Entry<? extends P>... entries) {
         Map<String, List<Supplier<? extends P>>> byNode = new HashMap<>();
         for (Entry<? extends P> entry : entries) {
-            byNode.computeIfAbsent(entry.nodeId(), id -> new ArrayList<>()).add(entry.mechanic());
+            byNode.computeIfAbsent(entry.nodeId(), _ -> new ArrayList<>()).add(entry.mechanic());
         }
         Map<String, List<Supplier<? extends P>>> fixed = new HashMap<>();
         byNode.forEach((id, mechanics) -> fixed.put(id, List.copyOf(mechanics)));

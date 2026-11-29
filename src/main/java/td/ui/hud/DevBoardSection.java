@@ -38,13 +38,13 @@ final class DevBoardSection implements CellReadout {
     private final JComponent component;
 
     private long shownReport;
-    private Consumer<Boolean> onCellGrid = shown -> {
+    private Consumer<Boolean> onCellGrid = _ -> {
     };
-    private Consumer<String> onInfoText = text -> {
+    private Consumer<String> onInfoText = _ -> {
     };
 
     DevBoardSection(DevShortcuts shortcuts) {
-        this.cellGridToggle.addActionListener(evt -> this.onCellGrid.accept(this.cellGridToggle.isSelected()));
+        this.cellGridToggle.addActionListener(_ -> this.onCellGrid.accept(this.cellGridToggle.isSelected()));
         widthFollowsPanel(this.status);
         this.pointerCell.setForeground(DevParts.MUTED);
         this.clickedCell.setForeground(DevParts.MUTED);

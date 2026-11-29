@@ -49,8 +49,8 @@ class ChoicesTest {
 
     @Test
     void twoItemsWithTheSameTitleAndHintEachKeepTheirOwnLook() {
-        Choices<String> twins = new Choices<>(List.of("x", "y"), Comparator.naturalOrder(), item -> "Same",
-                item -> "", item -> new RowLook(new PaintedIcon(8, 8, g2 -> {
+        Choices<String> twins = new Choices<>(List.of("x", "y"), Comparator.naturalOrder(), _ -> "Same",
+                _ -> "", item -> new RowLook(new PaintedIcon(8, 8, _ -> {
                 }), item.equals("x") ? Color.RED : Color.BLUE, Color.GRAY));
 
         RowLook second = twins.lookAt(1);
@@ -62,7 +62,7 @@ class ChoicesTest {
     void aTermThatCannotBeTakenComesLastInItsTypeGreyedOutAndHintedWithWhy() {
         FakeTerm ash = term("b", "Ash");
         Choices<FakeTerm> some = Choices.ofTerms(List.of(ash, term("b", "Cinder"), term("a", "Bravo")),
-                Comparator.comparing(ChoicesTest::type), ChoicesTest::type, term -> Palette.TERM_FRAME_HEX,
+                Comparator.comparing(ChoicesTest::type), ChoicesTest::type, _ -> Palette.TERM_FRAME_HEX,
                 term -> IconFace.of(term.key(), "", Palette.TERM_BEACON, Palette.TERM_FRAME_HEX),
                 term -> term == ash ? Optional.of("not here") : Optional.empty());
 

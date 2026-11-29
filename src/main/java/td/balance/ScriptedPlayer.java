@@ -23,7 +23,7 @@ public final class ScriptedPlayer implements Player {
 
     /** A player that plays {@code script} back, named {@code name}. */
     public static PlayerSpec spec(String name, List<PlayRecord.TimedAction> script) {
-        return new PlayerSpec(name, (survey, seed) -> new ScriptedPlayer(script));
+        return new PlayerSpec(name, (_, _) -> new ScriptedPlayer(script));
     }
 
     @Override

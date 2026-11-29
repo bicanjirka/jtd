@@ -74,7 +74,7 @@ final class FieldCompleter {
             }
         };
         field.getDocument().addDocumentListener(changes);
-        CaretListener moves = evt -> this.refresh();
+        CaretListener moves = _ -> this.refresh();
         field.addCaretListener(moves);
         field.addFocusListener(new FocusAdapter() {
             @Override

@@ -67,10 +67,10 @@ public final class ConfirmPopup extends JPanel {
         HudButton yes = new HudButton(confirm);
         yes.setForeground(confirmColor);
         yes.setFace(ControlFace.button().withChip(GameKey.CONFIRM.chip()));
-        yes.addActionListener(event -> this.confirm());
+        yes.addActionListener(_ -> this.confirm());
         HudButton no = new HudButton("Cancel");
         no.setFace(ControlFace.button().withChip(GameKey.CANCEL.chip()));
-        no.addActionListener(event -> this.cancel());
+        no.addActionListener(_ -> this.cancel());
         JPanel buttons = new JPanel(new BorderLayout(6, 0));
         buttons.setOpaque(false);
         buttons.add(yes, BorderLayout.CENTER);

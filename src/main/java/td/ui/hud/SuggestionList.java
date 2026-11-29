@@ -56,7 +56,7 @@ final class SuggestionList extends JComponent {
 
     /** Every row can be taken. */
     SuggestionList(IntFunction<Optional<RowLook>> looks, Runnable onTake) {
-        this(looks, index -> true, onTake);
+        this(looks, _ -> true, onTake);
     }
 
     /** The control it serves keeps the focus while it is clicked, unless it is made focusable. */

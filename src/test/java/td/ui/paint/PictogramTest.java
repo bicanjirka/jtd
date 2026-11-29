@@ -60,7 +60,7 @@ class PictogramTest {
     void anEqualsSpecReusesAnotherPictogram() {
         Pictogram first = parse("F O12 12 5");
 
-        Pictogram reused = Pictogram.parse("=other", key -> first);
+        Pictogram reused = Pictogram.parse("=other", _ -> first);
 
         assertThat(reused).isSameAs(first);
     }

@@ -29,17 +29,17 @@ final class AppliedEffects {
     List<AppliedEffect> now() {
         Map<Term, List<AppliedEffect.Source>> byTerm = new LinkedHashMap<>();
         for (AppliedEffect own : this.content.baseApplies()) {
-            byTerm.computeIfAbsent(own.term(), term -> new ArrayList<>()).addAll(own.sources());
+            byTerm.computeIfAbsent(own.term(), _ -> new ArrayList<>()).addAll(own.sources());
         }
         TowerStats now = this.stats.stats();
         for (UpgradeNode node : this.upgrades.heldNodes()) {
             for (Proc proc : node.effects().procs()) {
-                appliedBy(proc.payload()).ifPresent(term -> byTerm.computeIfAbsent(term, t -> new ArrayList<>())
+                appliedBy(proc.payload()).ifPresent(term -> byTerm.computeIfAbsent(term, _ -> new ArrayList<>())
                         .add(new AppliedEffect.Source(node.displayName(), proc.describe())));
             }
             for (Mechanic mechanic : this.upgrades.mechanics().catalogue().mechanicsOf(node)) {
                 for (Term term : mechanic.applies()) {
-                    byTerm.computeIfAbsent(term, t -> new ArrayList<>())
+                    byTerm.computeIfAbsent(term, _ -> new ArrayList<>())
                             .add(new AppliedEffect.Source(node.displayName(), mechanic.describe(now)));
                 }
             }

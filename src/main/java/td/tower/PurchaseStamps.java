@@ -32,7 +32,7 @@ record PurchaseStamps(OptionalLong tower, Map<String, Long> nodes) {
     /** {@code use}, as of break {@code now}, for a tower rebuilt owning {@code owned}. */
     static PurchaseStamps of(TowerUse use, List<UpgradeNode> owned, long now) {
         Map<String, Long> nodes = owned.stream().filter(use::isUnused)
-                .collect(Collectors.toMap(UpgradeNode::id, node -> now));
+                .collect(Collectors.toMap(UpgradeNode::id, _ -> now));
         return new PurchaseStamps(use.towerUsed() ? OptionalLong.empty() : OptionalLong.of(now), nodes);
     }
 

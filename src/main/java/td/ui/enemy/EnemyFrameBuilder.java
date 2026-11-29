@@ -547,11 +547,11 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         boolean leads = !mob.inDaylight();
         if (this.selected.isPresent() && this.selected.get() == mob) {
             this.add(this.overlayDraws, new EnemyRingDraw(MarkerLook.SELECTION, x, y, selectionRadius, SELECTION_RING_ALPHA));
-            supportAura.filter(aura -> leads).ifPresent(aura -> this.add(this.overlayDraws,
+            supportAura.filter(_ -> leads).ifPresent(aura -> this.add(this.overlayDraws,
                     new EnemyRingDraw(markerLookFor(aura.kind()), x, y, aura.radiusCells() * mob.cellSize(),
                             SUPPORT_AURA_RING_ALPHA)));
         }
-        mob.definition().disruption().filter(aura -> leads).ifPresent(aura -> this.add(this.overlayDraws,
+        mob.definition().disruption().filter(_ -> leads).ifPresent(aura -> this.add(this.overlayDraws,
                 new EnemyRingDraw(MarkerLook.DISRUPTION, x, y, aura.radius(), DISRUPTION_RING_ALPHA)));
     }
 

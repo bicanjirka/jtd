@@ -75,7 +75,7 @@ final class SearchingPlayer implements Player {
     }
 
     static PlayerSpec spec(String name, Limits limits, Policy policy) {
-        return new PlayerSpec(name, (survey, seed) -> new SearchingPlayer(limits, policy));
+        return new PlayerSpec(name, (_, _) -> new SearchingPlayer(limits, policy));
     }
 
     /** A purchase it could make now, one action or a node with the nodes before it, and what it costs. */

@@ -137,7 +137,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
             case WARD_MINE -> {
                 AttackOrigin mine = AttackOrigin.fresh();
                 yield Zone.wardMine(x, y, radius, action.lifetimeTicks(), ZoneOwner.nobody(),
-                        (ward, by) -> by.applyEffect(Effect.shield(units, WARD_SHIELD_TICKS, DamageSink.none()).from(mine)));
+                        (_, by) -> by.applyEffect(Effect.shield(units, WARD_SHIELD_TICKS, DamageSink.none()).from(mine)));
             }
             case BLINDING_FIELD -> Zone.blinding(x, y, radius, action.lifetimeTicks(),
                     DisruptionPenalty.blinding(action.power()), ZoneOwner.nobody());

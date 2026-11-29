@@ -159,7 +159,7 @@ public final class Turn {
     public Optional<Tower> build(TowerFactory.Type type, Point cell) {
         int before = this.credits();
         Optional<Tower> built = place(this.engine, type, cell);
-        built.ifPresent(tower -> this.recorder.acted(this.round, this.offset, new PlayerAction.Build(type, cell),
+        built.ifPresent(_ -> this.recorder.acted(this.round, this.offset, new PlayerAction.Build(type, cell),
                 before - this.credits()));
         return built;
     }

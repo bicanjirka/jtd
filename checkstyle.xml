@@ -95,6 +95,7 @@
         <module name="TypeName"/>
         <module name="ConstantName"/>
         <module name="AvoidStarImport"/>
+        <module name="UnusedLambdaParameterShouldBeUnnamed"/>
         <module name="TodoComment">
             <property name="format" value="(?i)\bTODO\b(?!\.md)"/>
             <message key="todo.match" value="No inline TODO - add a TODO.md entry instead."/>

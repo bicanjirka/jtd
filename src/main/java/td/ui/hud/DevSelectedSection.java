@@ -86,7 +86,7 @@ final class DevSelectedSection {
         this.shortcuts = shortcuts;
         this.status = status;
         // The selection shows whether it is observed once the game loop has done it, so the toggle waits for that.
-        this.observeSelected.addActionListener(evt -> {
+        this.observeSelected.addActionListener(_ -> {
             this.observeSelected.setSelected(this.shownSelection.observed());
             status.accept(dev.get().toggleObserveSelected());
         });

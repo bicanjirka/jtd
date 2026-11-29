@@ -62,9 +62,9 @@ public final class TooltipLayer {
 
     public TooltipLayer(JLayeredPane layer, TooltipDelays delays) {
         this.layer = layer;
-        this.openTimer = new Timer(delays.openMs(), event -> this.openPending());
-        this.closeTimer = new Timer(delays.closeMs(), event -> this.closeAll());
-        this.childCloseTimer = new Timer(delays.closeMs(), event -> this.closeIdleChildren());
+        this.openTimer = new Timer(delays.openMs(), _ -> this.openPending());
+        this.closeTimer = new Timer(delays.closeMs(), _ -> this.closeAll());
+        this.childCloseTimer = new Timer(delays.closeMs(), _ -> this.closeIdleChildren());
         this.openTimer.setRepeats(false);
         this.closeTimer.setRepeats(false);
         this.childCloseTimer.setRepeats(false);

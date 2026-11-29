@@ -102,7 +102,7 @@ final class DevShortcuts {
      * focus, {@code button} shows the Enter chip.
      */
     void submitOnEnter(HudTextField field, HudButton button, BooleanSupplier action) {
-        field.addActionListener(evt -> {
+        field.addActionListener(_ -> {
             if (action.getAsBoolean()) {
                 this.onReleaseFocus.run();
             }

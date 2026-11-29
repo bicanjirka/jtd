@@ -68,8 +68,8 @@ final class ProfileRecording {
     private static void print(List<RecordedEvent> events) {
         System.out.println("=== Profile: " + FILE.toAbsolutePath() + " (timings above ran under the recorder) ===");
         List<RecordedEvent> samples = ofType(events, EXECUTION_SAMPLE);
-        printTop("CPU samples, the method running", samples, event -> 1L, ProfileRecording::topFrame);
-        printByPhase("CPU samples", samples, event -> 1L);
+        printTop("CPU samples, the method running", samples, _ -> 1L, ProfileRecording::topFrame);
+        printByPhase("CPU samples", samples, _ -> 1L);
         List<RecordedEvent> allocations = ofType(events, ALLOCATION_SAMPLE);
         Function<RecordedEvent, Long> kilobytes = event -> event.getLong("weight") / BYTES_PER_KB;
         // Setup allocates between sparse samples, and a sample carries all the bytes since the last one.
@@ -120,7 +120,7 @@ final class ProfileRecording {
             Phase phase = Phase.of(frames);
             long weighed = weight.apply(event);
             totals.merge(phase, weighed, Long::sum);
-            Map<String, Long> methods = inclusive.computeIfAbsent(phase, unused -> new HashMap<>());
+            Map<String, Long> methods = inclusive.computeIfAbsent(phase, _ -> new HashMap<>());
             frames.stream().filter(ProfileRecording::isGame).map(ProfileRecording::name).distinct()
                     .forEach(method -> methods.merge(method, weighed, Long::sum));
         }

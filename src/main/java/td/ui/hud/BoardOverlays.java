@@ -72,13 +72,13 @@ public class BoardOverlays {
         JPanel buttons = new JPanel(new GridBagLayout());
         buttons.setOpaque(false);
         playAgain.setFace(ControlFace.button().withChip(GameKey.RESTART.chip()));
-        playAgain.addActionListener(evt -> this.onPlayAgain.run());
+        playAgain.addActionListener(_ -> this.onPlayAgain.run());
         GridBagConstraints each = new GridBagConstraints();
         each.insets = new Insets(0, 4, 0, 4);
         buttons.add(playAgain, each);
         HudButton backToMenu = new HudButton("Back to menu");
         backToMenu.setFace(ControlFace.button().withChip(GameKey.MENU.chip()));
-        backToMenu.addActionListener(evt -> this.onBackToMenu.run());
+        backToMenu.addActionListener(_ -> this.onBackToMenu.run());
         buttons.add(backToMenu, each);
         GridBagConstraints buttonConstraints = new GridBagConstraints();
         buttonConstraints.gridy = 1;

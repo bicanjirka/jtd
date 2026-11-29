@@ -10,7 +10,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class AbilityTextTest {
 
-    private final AbilityText.Words words = new AbilityText.Words(id -> "Broodling");
+    private final AbilityText.Words words = new AbilityText.Words(_ -> "Broodling");
 
     private String plain(Ability ability) {
         return AbilityText.of(ability, this.words).plain();

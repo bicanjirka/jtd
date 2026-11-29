@@ -51,7 +51,7 @@ final class DevParts {
 
     static HudButton button(String text, Runnable action) {
         HudButton button = new HudButton(text);
-        button.addActionListener(evt -> action.run());
+        button.addActionListener(_ -> action.run());
         return button;
     }
 

@@ -14,7 +14,7 @@ public interface DamageSink {
 
     /** A sink that drops every tick: for an effect that deals no damage, or whose damage goes nowhere. */
     static DamageSink none() {
-        return damage -> {
+        return _ -> {
         };
     }
 

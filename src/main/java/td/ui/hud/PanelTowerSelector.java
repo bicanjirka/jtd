@@ -85,7 +85,7 @@ public class PanelTowerSelector extends JPanel implements EconomyListener {
             HudToggleButton tile = new HudToggleButton();
             this.buttons[i] = tile;
             final int n = i;
-            tile.addActionListener(evt -> doPlace(n));
+            tile.addActionListener(_ -> doPlace(n));
             tile.setPreferredSize(size);
             tile.setMinimumSize(size);
             GridBagConstraints gridBagConstraints = new GridBagConstraints();

@@ -36,7 +36,7 @@ final class DevLevelSection {
 
     private Runnable onSkipWave = () -> {
     };
-    private IntConsumer onJumpToWave = wave -> {
+    private IntConsumer onJumpToWave = _ -> {
     };
     private Runnable onRestart = () -> {
     };

@@ -49,7 +49,7 @@ public final class EnemyFixtures {
 
     /** What {@code damage} lands for against an enemy with {@code definition}'s base stats and no traits. */
     public static Damage landedThrough(EnemyDefinition definition, Damage damage) {
-        return HitResolution.resolve(damage, new StatSheet(definition.baseStats(), accumulator -> {
+        return HitResolution.resolve(damage, new StatSheet(definition.baseStats(), _ -> {
         }));
     }
 

@@ -22,7 +22,7 @@ final class RandomLegalPlayer implements Player {
     private static final double UPGRADE_CHANCE = 0.4;
 
     static PlayerSpec spec() {
-        return new PlayerSpec("random-legal", (survey, seed) -> new RandomLegalPlayer());
+        return new PlayerSpec("random-legal", (_, _) -> new RandomLegalPlayer());
     }
 
     @Override

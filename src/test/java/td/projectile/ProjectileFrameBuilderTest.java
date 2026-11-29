@@ -16,7 +16,7 @@ class ProjectileFrameBuilderTest {
 
     @Test
     void aCannonballIsInterpolatedBetweenItsPreviousAndCurrentPosition() {
-        CannonballProjectile shell = new CannonballProjectile(0, 0, 100, 0, 10f, (x, y, gameTime) -> {
+        CannonballProjectile shell = new CannonballProjectile(0, 0, 100, 0, 10f, (_, _, _) -> {
         });
         shell.doTick(1); // prevX/Y = (0,0), x/y = (10,0)
 

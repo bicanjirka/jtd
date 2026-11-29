@@ -281,7 +281,7 @@ public class PanelTowerInfo extends JPanel implements EconomyListener {
 
         this.sellButton.setForeground(ConfirmPopup.IRREVERSIBLE);
         this.sellButton.setFace(ControlFace.button().withChip(GameKey.SELL.chip()));
-        this.sellButton.addActionListener(evt -> this.sellCurrentTower());
+        this.sellButton.addActionListener(_ -> this.sellCurrentTower());
         this.add(this.sellButton, row(1));
     }
 

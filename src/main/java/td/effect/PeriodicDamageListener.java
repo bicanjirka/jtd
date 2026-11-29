@@ -9,7 +9,7 @@ public interface PeriodicDamageListener {
 
     /** A listener that ignores every tick, for a carrier nobody watches. */
     static PeriodicDamageListener none() {
-        return kind -> {
+        return _ -> {
         };
     }
 

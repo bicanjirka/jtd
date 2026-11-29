@@ -40,7 +40,7 @@ public final class AbilityBars {
      */
     public <M extends Mechanic> void castReady(List<M> owned, Predicate<M> cast) {
         for (M mechanic : owned) {
-            mechanic.ability().filter(AbilityCharge::isReady).filter(ready -> cast.test(mechanic))
+            mechanic.ability().filter(AbilityCharge::isReady).filter(_ -> cast.test(mechanic))
                     .ifPresent(AbilityCharge::spend);
         }
     }

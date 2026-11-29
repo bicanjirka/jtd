@@ -49,7 +49,7 @@ final class NodeWording {
      * bonuses carry no preview, except on a stat read as a multiple, whose bonus always says the total it comes to.
      */
     private List<UpgradeBonus> previewed(List<UpgradeBonus> bonuses, UpgradeNode node) {
-        Function<TowerStat, List<StatPart>> noParts = stat -> List.of();
+        Function<TowerStat, List<StatPart>> noParts = _ -> List.of();
         TowerStats now = this.published.lasting(List.of());
         TowerStats with = this.owner.upgradeTree().switchFor(node, this.owner, this.world)
                 .map(change -> this.published.lastingAt(change.kept()))

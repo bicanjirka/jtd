@@ -183,7 +183,7 @@ class EconomyLedgerTest {
     @Test
     void applyingALeakNotifiesEconomyListenersExactlyOnce() {
         AtomicInteger economyChangedCalls = new AtomicInteger();
-        this.ledger.addEconomyListener(state -> economyChangedCalls.incrementAndGet());
+        this.ledger.addEconomyListener(_ -> economyChangedCalls.incrementAndGet());
         int livesBefore = this.ledger.getLives();
 
         this.ledger.apply(EconomyDelta.leak(10));
@@ -207,7 +207,7 @@ class EconomyLedgerTest {
     @Test
     void scoreChangeNotifiesListeners() {
         AtomicInteger economyChangedCalls = new AtomicInteger();
-        this.ledger.addEconomyListener(state -> economyChangedCalls.incrementAndGet());
+        this.ledger.addEconomyListener(_ -> economyChangedCalls.incrementAndGet());
 
         this.ledger.apply(EconomyDelta.score(5));
 

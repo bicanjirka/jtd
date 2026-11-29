@@ -60,7 +60,7 @@ public class Main {
      */
     private static List<File> pruneOldLogs() {
         File logDir = new File("logs");
-        File[] logFiles = logDir.listFiles((dir, name) -> name.startsWith("jTD-") && name.endsWith(".log"));
+        File[] logFiles = logDir.listFiles((_, name) -> name.startsWith("jTD-") && name.endsWith(".log"));
         if (logFiles == null || logFiles.length <= LOG_FILES_TO_KEEP) {
             return List.of();
         }

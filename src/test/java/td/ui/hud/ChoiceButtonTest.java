@@ -53,7 +53,7 @@ class ChoiceButtonTest {
             this.closed::incrementAndGet);
     /** Ash then Bog. */
     private final ChoiceButton<FakeTerm> terms = new ChoiceButton<>(Choices.ofTerms(List.of(BOG, ASH),
-            Comparator.comparing(term -> ""), term -> "", term -> Palette.TERM_FRAME_HEX,
+            Comparator.comparing(_ -> ""), _ -> "", _ -> Palette.TERM_FRAME_HEX,
             term -> IconFace.of(term.key(), "", Palette.TERM_BEACON, Palette.TERM_FRAME_HEX)), ASH, () -> {
             });
 
@@ -236,17 +236,17 @@ class ChoiceButtonTest {
     }
 
     private static Choices<String> choices(String... titles) {
-        return new Choices<>(List.of(titles), Comparator.naturalOrder(), title -> title, title -> "", ChoiceButtonTest::look);
+        return new Choices<>(List.of(titles), Comparator.naturalOrder(), title -> title, _ -> "", ChoiceButtonTest::look);
     }
 
     /** Alpha, Beta and Bravo in that order, Beta greyed out. */
     private static Choices<String> choicesWithoutBeta() {
-        return new Choices<>(List.of(ALPHA, BETA, BRAVO), Comparator.naturalOrder(), title -> title, title -> "",
+        return new Choices<>(List.of(ALPHA, BETA, BRAVO), Comparator.naturalOrder(), title -> title, _ -> "",
                 ChoiceButtonTest::look, title -> title.equals(BETA) ? Optional.of("not here") : Optional.empty());
     }
 
     private static RowLook look(String title) {
-        return new RowLook(new PaintedIcon(8, 8, g2 -> {
+        return new RowLook(new PaintedIcon(8, 8, _ -> {
         }), Color.WHITE, Color.GRAY);
     }
 

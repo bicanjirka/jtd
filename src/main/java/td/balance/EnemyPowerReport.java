@@ -88,7 +88,7 @@ public final class EnemyPowerReport {
                     .map(subject -> Map.entry(subject.kind(), subject.fitted(options.fit().get(subject.kind())
                             * EnemyMeter.weightGrowthAt(subject.rank()), baselines.get(subject.rank()))))
                     .toList()
-                    .forEach(entry -> fitted.computeIfAbsent(entry.getKey(), kind -> new ArrayList<>()).add(entry.getValue()));
+                    .forEach(entry -> fitted.computeIfAbsent(entry.getKey(), _ -> new ArrayList<>()).add(entry.getValue()));
             fitted.forEach((kind, healths) -> ReportPage.say(kind + ": " + String.join(", ", healths)));
             return;
         }

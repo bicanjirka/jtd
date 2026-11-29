@@ -219,7 +219,7 @@ class ZoneRosterTest {
         FakeEnemyMob first = FakeEnemyMob.at(100, 100);
         FakeEnemyMob second = FakeEnemyMob.at(105, 100);
         List<EffectTaker> by = new ArrayList<>();
-        this.world.zones().add(Zone.wardMine(100, 100, 10, LIFETIME, this.owner, (mine, enemy) -> by.add(enemy)));
+        this.world.zones().add(Zone.wardMine(100, 100, 10, LIFETIME, this.owner, (_, enemy) -> by.add(enemy)));
         this.world.enemies().setEnemies(new EnemyMob[]{FakeEnemyMob.at(500, 500)});
         int armed = Math.round(TickRate.TICKS_PER_SECOND) + 1;
         this.tick(0, armed);
@@ -235,7 +235,7 @@ class ZoneRosterTest {
     @Test
     void aWardMineNobodyCanSetOffUntilItHasLainASecond() {
         List<EffectTaker> by = new ArrayList<>();
-        this.world.zones().add(Zone.wardMine(100, 100, 10, LIFETIME, this.owner, (mine, enemy) -> by.add(enemy)));
+        this.world.zones().add(Zone.wardMine(100, 100, 10, LIFETIME, this.owner, (_, enemy) -> by.add(enemy)));
         this.world.enemies().setEnemies(new EnemyMob[]{FakeEnemyMob.at(100, 100)});
         int armingTicks = Math.round(TickRate.TICKS_PER_SECOND);
 
@@ -306,7 +306,7 @@ class ZoneRosterTest {
     void aMineIsLookedAtEveryTickNotOnlyOnAPulse() {
         FakeEnemyMob walker = FakeEnemyMob.at(500, 500);
         int[] goneOff = {0};
-        this.world.zones().add(Zone.wardMine(100, 100, 10, LIFETIME, this.owner, (mine, enemy) -> goneOff[0]++));
+        this.world.zones().add(Zone.wardMine(100, 100, 10, LIFETIME, this.owner, (_, _) -> goneOff[0]++));
         this.world.enemies().setEnemies(new EnemyMob[]{walker});
         int armed = Math.round(TickRate.TICKS_PER_SECOND) + 1;
         this.tick(0, armed + 2);

@@ -429,7 +429,7 @@ public final class UpgradeTree {
     public List<UpgradeLine> lines(UpgradeState owned) {
         Map<UpgradeNode, List<UpgradeNode>> lines = new LinkedHashMap<>();
         for (UpgradeNode node : owned.owned()) {
-            lines.computeIfAbsent(this.firstOf(node), first -> new ArrayList<>()).add(node);
+            lines.computeIfAbsent(this.firstOf(node), _ -> new ArrayList<>()).add(node);
         }
         return lines.entrySet().stream().map(line -> {
             UpgradeNode tip = line.getValue().stream()

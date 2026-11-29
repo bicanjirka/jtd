@@ -27,7 +27,7 @@ class TargetQueryCompositionTest {
     @Test
     void noneMatchesNothingAndShortCircuitsWithoutEvaluatingTheOtherSide() {
         EnemyRegistry enemies = () -> new EnemyMob[]{FakeEnemyMob.at(0, 0)};
-        TargetQuery throwsIfEvaluated = registry -> {
+        TargetQuery throwsIfEvaluated = _ -> {
             throw new AssertionError("none().and(...) must not evaluate the other side");
         };
 

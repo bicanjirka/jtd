@@ -84,7 +84,7 @@ final class ChoiceButton<T> {
                 ChoiceButton.this.close();
             }
         });
-        this.button.addActionListener(evt -> this.toggle());
+        this.button.addActionListener(_ -> this.toggle());
         this.offer(choices, initial);
     }
 

@@ -54,7 +54,7 @@ final class HexLedger {
         Map<EnemyMob, List<HexEvent.CarriedHex>> gone = new LinkedHashMap<>();
         this.entries.removeIf(entry -> {
             if (entry.enemy().isDead()) {
-                gone.computeIfAbsent(entry.enemy(), enemy -> new ArrayList<>())
+                gone.computeIfAbsent(entry.enemy(), _ -> new ArrayList<>())
                         .add(new HexEvent.CarriedHex(entry.kind(), entry.castTicks(), entry.stored()));
                 return true;
             }

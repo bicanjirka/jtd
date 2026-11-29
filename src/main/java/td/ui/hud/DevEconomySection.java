@@ -37,11 +37,11 @@ final class DevEconomySection {
         HudButton setCredits = button("Set", this::setCredits);
         HudButton setLives = button("Set", this::setLives);
         HudToggleButton infiniteLives = toggle("∞ Lives");
-        infiniteLives.addActionListener(evt -> dev.get().setInfiniteLives(infiniteLives.isSelected()));
+        infiniteLives.addActionListener(_ -> dev.get().setInfiniteLives(infiniteLives.isSelected()));
         HudToggleButton freeBuild = toggle("Free build");
-        freeBuild.addActionListener(evt -> dev.get().setFreeBuild(freeBuild.isSelected()));
+        freeBuild.addActionListener(_ -> dev.get().setFreeBuild(freeBuild.isSelected()));
         HudToggleButton ignoreGates = toggle("Ignore gates");
-        ignoreGates.addActionListener(evt -> dev.get().setUpgradeGatesIgnored(ignoreGates.isSelected()));
+        ignoreGates.addActionListener(_ -> dev.get().setUpgradeGatesIgnored(ignoreGates.isSelected()));
         this.component = row(label("Credits"), this.credits, setCredits, gap(),
                 label("Lives"), this.lives, setLives, gap(), infiniteLives, freeBuild, ignoreGates);
 

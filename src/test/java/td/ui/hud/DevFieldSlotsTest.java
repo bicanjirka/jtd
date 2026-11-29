@@ -26,7 +26,7 @@ class DevFieldSlotsTest {
         this.slots.show("stacking");
 
         assertThat(this.slots.labels()).containsExactly("Secs", "Stacks");
-        assertThat(this.slots.values(problem -> {
+        assertThat(this.slots.values(_ -> {
         })).contains(List.of(5f, 3f));
     }
 
@@ -37,7 +37,7 @@ class DevFieldSlotsTest {
         this.slots.show("stacking");
         this.slots.show("timed");
 
-        assertThat(this.slots.values(problem -> {
+        assertThat(this.slots.values(_ -> {
         })).contains(List.of(2.5f));
     }
 

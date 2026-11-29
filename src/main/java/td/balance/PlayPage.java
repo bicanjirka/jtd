@@ -106,7 +106,7 @@ final class PlayPage {
                 case PlayerAction.Build build -> built.put(build.cell(), build.type());
                 case PlayerAction.Upgrade upgrade -> {
                     owner.put(upgrade.nodeId(), built.get(upgrade.cell()));
-                    bought.computeIfAbsent(upgrade.nodeId(), id -> new int[]{0, action.round()})[0]++;
+                    bought.computeIfAbsent(upgrade.nodeId(), _ -> new int[]{0, action.round()})[0]++;
                 }
                 case PlayerAction.Sell sell -> built.remove(sell.cell());
             }

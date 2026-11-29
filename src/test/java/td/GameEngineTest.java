@@ -1537,7 +1537,7 @@ class GameEngineTest {
     void reloadingALevelClearsProjectilesStillInFlightFromThePreviousLevel() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
-        engine.getGameWorld().projectiles().add(new CannonballProjectile(0, 0, 1000, 0, 1f, (x, y, gameTime) -> {
+        engine.getGameWorld().projectiles().add(new CannonballProjectile(0, 0, 1000, 0, 1f, (_, _, _) -> {
         }));
         assertThat(engine.getGameWorld().projectiles().getProjectiles()).isNotEmpty();
 
@@ -1550,7 +1550,7 @@ class GameEngineTest {
     void aProjectileAdvancesOnATickBetweenEnemiesAndTowersMoving() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
-        CannonballProjectile shell = new CannonballProjectile(0, 0, 100, 0, 10f, (x, y, gameTime) -> {
+        CannonballProjectile shell = new CannonballProjectile(0, 0, 100, 0, 10f, (_, _, _) -> {
         });
         engine.getGameWorld().projectiles().add(shell);
 

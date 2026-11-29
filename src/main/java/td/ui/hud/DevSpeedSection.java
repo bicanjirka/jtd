@@ -26,7 +26,7 @@ final class DevSpeedSection {
 
     private Runnable onStep = () -> {
     };
-    private IntConsumer onNudgeSpeed = delta -> {
+    private IntConsumer onNudgeSpeed = _ -> {
     };
 
     DevSpeedSection(DevShortcuts shortcuts) {

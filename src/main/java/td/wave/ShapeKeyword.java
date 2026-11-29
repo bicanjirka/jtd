@@ -13,7 +13,7 @@ import java.util.stream.Stream;
  * the script editor names and explains.
  */
 public enum ShapeKeyword implements Term {
-    FLANK("flank", false, members -> SpawnShape.flank()),
+    FLANK("flank", false, _ -> SpawnShape.flank()),
     SWARM("swarm", true, SpawnShape::swarm),
     LINE("line", true, SpawnShape::line),
     COLUMN("column", true, SpawnShape::column),

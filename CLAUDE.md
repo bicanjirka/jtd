@@ -107,7 +107,6 @@ frame build reads them.
   `null` or a sentinel number. The one exception: `td.ui` frame builders return `null` for "no draw command".
   An `Optional` is read through `map`, `or`, `filter` and `ifPresent`, never `isPresent()` then `get()`, except
   where `td/ui/CLAUDE.md` keeps the pair in a frame build.
-- A lambda parameter the body doesn't read is `_`.
 - A record with 5+ components has a narrow factory and grows by fluent `withX` copies, never a
   wider constructor (`PathDefinition`, `EnemyDefinition`). `td.ui.render` draw records are
   exempt.

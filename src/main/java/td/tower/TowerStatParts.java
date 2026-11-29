@@ -42,7 +42,7 @@ final class TowerStatParts {
             }
         }
         Map<Term, List<TowerStatus>> byTerm = new LinkedHashMap<>();
-        this.stats.heldStatuses().forEach(status -> byTerm.computeIfAbsent(status.term(), t -> new ArrayList<>())
+        this.stats.heldStatuses().forEach(status -> byTerm.computeIfAbsent(status.term(), _ -> new ArrayList<>())
                 .add(status));
         byTerm.forEach((term, held) -> {
             StatModifier modifier = held.stream().map(status -> status.modifiers().get(stat))

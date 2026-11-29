@@ -20,7 +20,7 @@ class SuggestionListTest {
             Candidate.token("Jammed", "debuff"));
     private static final Set<Integer> GREYED = Set.of(1, 2);
 
-    private final SuggestionList list = new SuggestionList(index -> Optional.empty(), index -> !GREYED.contains(index), () -> {
+    private final SuggestionList list = new SuggestionList(_ -> Optional.empty(), index -> !GREYED.contains(index), () -> {
     });
 
     @Test

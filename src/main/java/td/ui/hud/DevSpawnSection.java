@@ -65,7 +65,7 @@ final class DevSpawnSection {
     private final GlyphPainter glyphPainter = new GlyphPainter();
     private final CandidateLooks candidateLooks = new CandidateLooks(this::cellPixels);
     private final ChoiceButton<Rank> rankChoice = new ChoiceButton<>(new Choices<>(List.of(Rank.values()),
-            Comparator.naturalOrder(), TermNumbers::titleCase, rank -> "", this.candidateLooks::rank), Rank.GRUNT, this::choiceClosed);
+            Comparator.naturalOrder(), TermNumbers::titleCase, _ -> "", this.candidateLooks::rank), Rank.GRUNT, this::choiceClosed);
     private final ChoiceButton<Integer> pathChoice = new ChoiceButton<>(this.pathChoices(1), 0, this::choiceClosed);
     private final HudToggleButton observeSpawns = toggle("Observe");
     private final PathWaveRow preview = new PathWaveRow();
@@ -76,7 +76,7 @@ final class DevSpawnSection {
     private final JComponent component;
 
     private GameWorld world;
-    private Consumer<String> onInfoText = text -> {
+    private Consumer<String> onInfoText = _ -> {
     };
 
     DevSpawnSection(Supplier<DevControls> dev, DevShortcuts shortcuts, Consumer<String> status) {
@@ -99,7 +99,7 @@ final class DevSpawnSection {
                 DevSpawnSection.this.refreshPreview();
             }
         });
-        this.observeSpawns.addActionListener(evt -> dev.get().setObserveSpawns(this.observeSpawns.isSelected()));
+        this.observeSpawns.addActionListener(_ -> dev.get().setObserveSpawns(this.observeSpawns.isSelected()));
         shortcuts.releaseFocusOnEscape(this.script);
         this.scriptCompleter = new FieldCompleter(this.script,
                 (text, caret) -> dev.get() == null ? Result.none() : dev.get().suggestWaveScript(text, caret),
@@ -190,7 +190,7 @@ final class DevSpawnSection {
 
     private Choices<Integer> pathChoices(int paths) {
         return new Choices<>(IntStream.range(0, paths).boxed().toList(), Comparator.naturalOrder(),
-                path -> "Path " + (path + 1), path -> "", this::pathLook);
+                path -> "Path " + (path + 1), _ -> "", this::pathLook);
     }
 
     /** A path shows the chevron its markers run with, in its colour. */

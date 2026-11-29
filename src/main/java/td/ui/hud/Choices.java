@@ -28,13 +28,13 @@ final class Choices<T> {
 
     Choices(List<T> items, Comparator<T> order, Function<T, String> title, Function<T, String> hint,
             Function<T, RowLook> looks) {
-        this(items, order, title, hint, looks, item -> Optional.empty());
+        this(items, order, title, hint, looks, _ -> Optional.empty());
     }
 
     /** {@code unusable} names why an item can't be taken; empty for one that can. */
     Choices(List<T> items, Comparator<T> order, Function<T, String> title, Function<T, String> hint,
             Function<T, RowLook> looks, Function<T, Optional<String>> unusable) {
-        this(items, order, title, hint, looks, unusable, item -> Optional.empty());
+        this(items, order, title, hint, looks, unusable, _ -> Optional.empty());
     }
 
     private Choices(List<T> items, Comparator<T> order, Function<T, String> title, Function<T, String> hint,
@@ -57,7 +57,7 @@ final class Choices<T> {
      */
     static <T extends Term> Choices<T> ofTerms(List<T> terms, Comparator<T> byType, Function<T, String> typeLabel,
             Function<T, Palette> typeFrame, Function<T, IconFace> faces) {
-        return ofTerms(terms, byType, typeLabel, typeFrame, faces, term -> Optional.empty());
+        return ofTerms(terms, byType, typeLabel, typeFrame, faces, _ -> Optional.empty());
     }
 
     /** The same, a term that can't be taken last in its group, hinted with why. */

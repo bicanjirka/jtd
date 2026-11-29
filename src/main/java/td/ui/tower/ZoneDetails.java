@@ -36,7 +36,7 @@ final class ZoneDetails {
     /** What lies or stands on one disc of a patch. */
     @FunctionalInterface
     interface DiscDetail {
-        DiscDetail NONE = (g2, zone, light) -> {
+        DiscDetail NONE = (_, _, _) -> {
         };
 
         void paint(Graphics2D g2, ZoneDraw zone, SceneLight light);

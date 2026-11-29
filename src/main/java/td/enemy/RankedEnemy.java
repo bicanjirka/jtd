@@ -102,7 +102,7 @@ public final class RankedEnemy {
      * Rank-blind; see {@link #cloneAs(String, BiFunction)} for a rank-aware change.
      */
     public RankedEnemy cloneAs(String newId, UnaryOperator<EnemyDefinition> adjust) {
-        return this.cloneAs(newId, (rank, definition) -> adjust.apply(definition));
+        return this.cloneAs(newId, (_, definition) -> adjust.apply(definition));
     }
 
     /**
@@ -120,7 +120,7 @@ public final class RankedEnemy {
             Map.Entry<Rank, EnemyDefinition> entry = ranks.next();
             Rank rank = entry.getKey();
             EnemyDefinition renamed = entry.getValue().withId(newId);
-            builder.thenAt(rank, ignored -> adjust.apply(rank, renamed));
+            builder.thenAt(rank, _ -> adjust.apply(rank, renamed));
         }
         return builder.build();
     }

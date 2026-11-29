@@ -73,10 +73,10 @@ public final class ZoneFrameBuilder {
     public static List<ZonePatchDraw> build(ZoneRoster roster, List<Tower> towers, double animationSeconds) {
         Map<ZoneLook, List<ZoneDraw>> discsByLook = new EnumMap<>(ZoneLook.class);
         for (Zone zone : roster.zones()) {
-            discsByLook.computeIfAbsent(lookFor(zone), look -> new ArrayList<>()).add(discOf(zone, animationSeconds));
+            discsByLook.computeIfAbsent(lookFor(zone), _ -> new ArrayList<>()).add(discOf(zone, animationSeconds));
         }
         for (Tower tower : towers) {
-            tower.accept(FIELD).ifPresent(field -> discsByLook.computeIfAbsent(field.look(), look -> new ArrayList<>())
+            tower.accept(FIELD).ifPresent(field -> discsByLook.computeIfAbsent(field.look(), _ -> new ArrayList<>())
                     .add(new ZoneDraw(field.x(), field.y(), field.radius(), 1f, (float) animationSeconds)));
         }
         return discsByLook.entrySet().stream()

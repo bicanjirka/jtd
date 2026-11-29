@@ -8,7 +8,7 @@ class StatSheetTest {
 
     @Test
     void anUnmodifiedStatResolvesToItsBase() {
-        StatSheet sheet = new StatSheet(BaseStats.defaults(EnemyStat.class).with(EnemyStat.ARMOR, 25f), accumulator -> {
+        StatSheet sheet = new StatSheet(BaseStats.defaults(EnemyStat.class).with(EnemyStat.ARMOR, 25f), _ -> {
         });
 
         assertThat(sheet.value(EnemyStat.ARMOR)).isEqualTo(25f);

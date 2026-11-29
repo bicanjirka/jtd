@@ -10,7 +10,7 @@ class ProjectileRosterTest {
 
     @Test
     void addedProjectilesAppearInGetProjectiles() {
-        CannonballProjectile shell = new CannonballProjectile(0, 0, 100, 0, 10f, (x, y, gameTime) -> {
+        CannonballProjectile shell = new CannonballProjectile(0, 0, 100, 0, 10f, (_, _, _) -> {
         });
 
         this.roster.add(shell);
@@ -20,7 +20,7 @@ class ProjectileRosterTest {
 
     @Test
     void doTickAdvancesEveryLiveProjectile() {
-        CannonballProjectile shell = new CannonballProjectile(0, 0, 100, 0, 10f, (x, y, gameTime) -> {
+        CannonballProjectile shell = new CannonballProjectile(0, 0, 100, 0, 10f, (_, _, _) -> {
         });
         this.roster.add(shell);
 
@@ -31,7 +31,7 @@ class ProjectileRosterTest {
 
     @Test
     void aFinishedProjectileIsDroppedFromTheRosterAfterItsTick() {
-        CannonballProjectile shell = new CannonballProjectile(0, 0, 10, 0, 10f, (x, y, gameTime) -> {
+        CannonballProjectile shell = new CannonballProjectile(0, 0, 10, 0, 10f, (_, _, _) -> {
         });
         this.roster.add(shell);
 
@@ -43,7 +43,7 @@ class ProjectileRosterTest {
 
     @Test
     void clearingTheRosterRemovesEveryProjectileInFlight() {
-        this.roster.add(new CannonballProjectile(0, 0, 100, 0, 10f, (x, y, gameTime) -> {
+        this.roster.add(new CannonballProjectile(0, 0, 100, 0, 10f, (_, _, _) -> {
         }));
 
         this.roster.clear();

@@ -5,7 +5,7 @@ package td.enemy;
 public interface MobEventSink {
 
     static MobEventSink none() {
-        return event -> {
+        return _ -> {
         };
     }
 

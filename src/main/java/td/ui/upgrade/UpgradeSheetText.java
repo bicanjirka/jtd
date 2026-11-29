@@ -159,7 +159,7 @@ final class UpgradeSheetText {
         UpgradePath path = buying.path();
         if (path.steps().isEmpty()) {
             return path.block().filter(block -> block.reason() == UpgradePath.Reason.LOCKED_OUT)
-                    .map(block -> List.<SheetLine>of(SheetLine.Sentence.marked(Glyph.CROSS, Palette.UPGRADE_GATE_UNMET,
+                    .map(_ -> List.<SheetLine>of(SheetLine.Sentence.marked(Glyph.CROSS, Palette.UPGRADE_GATE_UNMET,
                             TermText.of("Locked out by an earlier pick"))))
                     .orElse(List.of());
         }
@@ -219,7 +219,7 @@ final class UpgradeSheetText {
     /** {@code nodes} by line: a line's name once ("Marksman's Eye line"), a lone node by its own name. */
     private static List<String> lineNames(List<UpgradeNode> nodes, UpgradeTree tree) {
         Map<UpgradeNode, List<UpgradeNode>> byLine = new LinkedHashMap<>();
-        nodes.forEach(node -> byLine.computeIfAbsent(tree.firstOf(node), first -> new ArrayList<>()).add(node));
+        nodes.forEach(node -> byLine.computeIfAbsent(tree.firstOf(node), _ -> new ArrayList<>()).add(node));
         return byLine.entrySet().stream()
                 .map(line -> line.getValue().size() > 1 ? line.getKey().displayName() + " line"
                         : line.getValue().getFirst().displayName())

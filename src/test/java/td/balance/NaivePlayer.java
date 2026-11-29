@@ -21,7 +21,7 @@ final class NaivePlayer implements Player {
     }
 
     static PlayerSpec spec() {
-        return new PlayerSpec("naive", (survey, seed) -> new NaivePlayer(Arrays.asList(TowerFactory.Type.values())));
+        return new PlayerSpec("naive", (_, _) -> new NaivePlayer(Arrays.asList(TowerFactory.Type.values())));
     }
 
     @Override

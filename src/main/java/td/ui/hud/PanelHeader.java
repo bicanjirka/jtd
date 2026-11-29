@@ -105,12 +105,12 @@ public class PanelHeader extends JPanel {
 
         this.setPreferredSize(new Dimension(0, STRIP_HEIGHT));
         this.setMinimumSize(new Dimension(0, STRIP_HEIGHT));
-        this.play.addActionListener(evt -> this.onPlay.run());
-        this.pause.addActionListener(evt -> this.onPause.run());
-        this.fast.addActionListener(evt -> this.onFast.run());
-        this.superFast.addActionListener(evt -> this.onSuperFast.run());
-        this.menu.addActionListener(evt -> this.onMenu.run());
-        this.restart.addActionListener(evt -> this.onRestart.run());
+        this.play.addActionListener(_ -> this.onPlay.run());
+        this.pause.addActionListener(_ -> this.onPause.run());
+        this.fast.addActionListener(_ -> this.onFast.run());
+        this.superFast.addActionListener(_ -> this.onSuperFast.run());
+        this.menu.addActionListener(_ -> this.onMenu.run());
+        this.restart.addActionListener(_ -> this.onRestart.run());
     }
 
     /**

@@ -1195,7 +1195,7 @@ class ActiveEffectsTest {
     void aTickNamesTheEffectBehindEachDamageBeforeItLands() {
         ActiveEffects effects = new ActiveEffects();
         List<String> heard = new ArrayList<>();
-        effects.apply(Effect.burn(Damage.magic(100), damage -> heard.add("damage")));
+        effects.apply(Effect.burn(Damage.magic(100), _ -> heard.add("damage")));
 
         effects.tick(0f, kind -> heard.add(kind.title()));
 

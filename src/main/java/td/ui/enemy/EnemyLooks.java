@@ -79,7 +79,7 @@ public final class EnemyLooks {
 
         private static Row of(Color color, ScaledShape body) {
             // A fade grows through scales no body stays at, so it asks the plain shape.
-            return new Row(Tones.of(color), new RememberedShape(body), Optional.empty(), (scale, grown) -> List.of(body.at(grown)),
+            return new Row(Tones.of(color), new RememberedShape(body), Optional.empty(), (_, grown) -> List.of(body.at(grown)),
                     reachOf(body), Form.standing());
         }
 
