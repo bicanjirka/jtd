@@ -25,14 +25,16 @@ import java.util.stream.Collectors;
  * holds about as many Walkers in every scenario, and a tower's row shows what it is good and bad against.
  * <p>
  * The builds are read off each tower's tree ({@link BenchBuilds}). What a tower does for the towers around it is
- * measured beside two fixed partners, and every two towers are measured as a pair against what each holds alone.
+ * measured beside two fixed partners, every two towers are measured as a pair against what each holds alone, and
+ * one of every tower is measured as a team, bought whole to each tier, against the same.
  *
  * <pre>
  * mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerBench [-Dexec.args="--towers sniper,burst --quick"]
  * </pre>
  *
- * A full run stores {@code towers.tsv}, {@code tower-pairs.tsv}, {@code tower-scenarios.tsv} and
- * {@code tower-bench.html} in {@code target/balance/}; with {@code --towers} it replaces only those towers' rows.
+ * A full run stores {@code towers.tsv}, {@code tower-pairs.tsv}, {@code tower-teams.tsv},
+ * {@code tower-scenarios.tsv} and {@code tower-bench.html} in {@code target/balance/}; with {@code --towers} it
+ * replaces only those towers' rows, and the teams whole.
  * {@code --scenarios} and {@code --quick} (one seed, a coarse search) print and store nothing. It reads the enemy
  * stage's {@code enemy-power.tsv}.
  */
@@ -40,6 +42,7 @@ public final class TowerBench {
 
     static final String SHEET = "towers";
     static final String PAIR_SHEET = "tower-pairs";
+    static final String TEAM_SHEET = "tower-teams";
     static final String SCENARIO_SHEET = "tower-scenarios";
     private static final String PAGE = "tower-bench";
 
@@ -100,6 +103,9 @@ public final class TowerBench {
         List<List<String>> pairs = BenchPage.pairRows(meter.paired(options.towers()));
         ReportPage.say(String.format(Locale.ROOT, "%n== Pairs%n%s", String.join(" ", page.pairHeader())));
         pairs.forEach(row -> ReportPage.say(String.join(" ", row)));
+        List<List<String>> teams = BenchPage.teamRows(meter.teams());
+        ReportPage.say(String.format(Locale.ROOT, "%n== Teams%n%s", String.join(" ", page.teamHeader())));
+        teams.forEach(row -> ReportPage.say(String.join(" ", row)));
         List<List<String>> described = page.scenarioRows(meter.described());
         ReportPage.say(String.format(Locale.ROOT, "%n== Scenarios"));
         described.forEach(row -> ReportPage.say(String.join(" ", row)));
@@ -112,11 +118,13 @@ public final class TowerBench {
         ReportPage.Table towers = page.towers(merged(SHEET, page.header(), rows, row -> replaced.contains(row.getFirst())));
         ReportPage.Table pairTable = page.pairs(merged(PAIR_SHEET, page.pairHeader(), pairs,
                 row -> replaced.contains(row.get(0)) || replaced.contains(row.get(2))));
+        ReportPage.Table teamTable = page.teams(teams);
         ReportPage.Table scenarioTable = BenchPage.scenarios(described);
         ReportPage.store(SHEET, towers);
         ReportPage.store(PAIR_SHEET, pairTable);
+        ReportPage.store(TEAM_SHEET, teamTable);
         ReportPage.store(SCENARIO_SHEET, scenarioTable);
-        ReportPage.publish(PAGE, BenchPage.TITLE, BenchPage.INTRO, List.of(scenarioTable, towers, pairTable));
+        ReportPage.publish(PAGE, BenchPage.TITLE, BenchPage.INTRO, List.of(scenarioTable, towers, pairTable, teamTable));
         ReportPage.say("Stored in " + ReportPage.FOLDER);
     }
 

@@ -95,6 +95,24 @@ class BenchBuildsTest {
     }
 
     @Test
+    void aTowerEntersATeamBareAndThenBoughtWholeToEachTierInTurn() {
+        for (TowerFactory.Type type : TowerFactory.Type.values()) {
+            UpgradeTree tree = TowerFixtures.tower(type, WorldFixtures.newWorld(), 0, 0).upgradeTree();
+
+            List<BenchBuilds.Build> builds = BenchBuilds.forTeams(type);
+
+            assertThat(builds).as(type.name()).hasSize(tree.tiers().size() + 1);
+            assertThat(builds.getFirst().role()).isEqualTo(BenchBuilds.BARE);
+            for (int tier = 0; tier < tree.tiers().size(); tier++) {
+                BenchBuilds.Build whole = builds.get(tier + 1);
+                assertThat(whole.role()).as(whole.label()).isEqualTo(BenchBuilds.FULL);
+                assertThat(whole.xp()).as(whole.label()).isEqualTo(tree.tiers().get(tier).xp());
+                assertThat(whole.owned()).as(whole.label()).containsAll(builds.get(tier).owned());
+            }
+        }
+    }
+
+    @Test
     void everyNamedStrategyIsMeasuredAsABuildOwningEachOfItsNodes() {
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
             List<BenchBuilds.Build> builds = BenchBuilds.of(type);

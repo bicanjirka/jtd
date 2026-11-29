@@ -5,6 +5,7 @@ import td.balance.CapacityMeter.BuildCapacity;
 import td.balance.CapacityMeter.PairCapacity;
 import td.balance.CapacityMeter.PairHold;
 import td.balance.CapacityMeter.ScenarioCapacity;
+import td.balance.CapacityMeter.TeamCapacity;
 import td.tower.TowerFactory;
 import td.tower.upgrade.UpgradeNode;
 import td.wave.WaveScript;
@@ -12,6 +13,7 @@ import td.wave.WaveScript;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
 
 /**
  * The tower bench's tables: what the meter measured in words and columns, each table with a note of what its
@@ -103,6 +105,30 @@ final class BenchPage {
         return rows;
     }
 
+    /** The columns of the team sheet: the team and the stage it is bought to, then what it holds of each scenario. */
+    List<String> teamHeader() {
+        List<String> header = new ArrayList<>(List.of("team", "stage", "members", "cost"));
+        for (Scenario scenario : BenchScenarios.teamed(this.scenarios)) {
+            header.addAll(List.of(scenario.name(), scenario.name() + " apart", scenario.name() + " synergy"));
+        }
+        return header;
+    }
+
+    /** One row for each team at each stage. */
+    static List<List<String>> teamRows(List<TeamCapacity> teams) {
+        List<List<String>> rows = new ArrayList<>();
+        for (TeamCapacity team : teams) {
+            List<String> row = new ArrayList<>(List.of(team.team(), String.valueOf(team.stage()),
+                    team.members().stream().map(member -> member.type().name()).collect(Collectors.joining(" ")),
+                    String.valueOf(team.members().stream().mapToInt(member -> member.build().cost()).sum())));
+            for (PairHold hold : team.holds()) {
+                row.addAll(List.of(walkers(hold.together()), walkers(hold.apart()), ReportPage.number(hold.synergy())));
+            }
+            rows.add(row);
+        }
+        return rows;
+    }
+
     /** One row for each scenario: its wave, what its enemy weighs, and what the partners hold of it by themselves. */
     List<List<String>> scenarioRows(List<ScenarioCapacity> described) {
         return described.stream().map(capacity -> {
@@ -135,6 +161,17 @@ final class BenchPage {
                 cells added up, and the first over the second: above 1 they help each other, below 1 they get
                 in each other's way or waste hits on the same enemy.""")
                 .heating(BenchScenarios.paired(this.scenarios).stream().map(scenario -> scenario.name() + " synergy")
+                        .toArray(String[]::new));
+    }
+
+    /** The team table over {@code rows}. */
+    ReportPage.Table teams(List<List<String>> rows) {
+        return ReportPage.Table.of("Every tower together", this.teamHeader(), rows).noted("""
+                One of every judged tower round one stretch of lane, each bought whole to the stage (-1: bare), and the
+                same team with every support tower in its middle: what the team holds, what its members hold each
+                alone on the same cells added up, and the first over the second. It is where marks, stops and
+                damage from different towers multiply.""")
+                .heating(BenchScenarios.teamed(this.scenarios).stream().map(scenario -> scenario.name() + " synergy")
                         .toArray(String[]::new));
     }
 

@@ -157,6 +157,26 @@ class TowerJudgeTest {
     }
 
     @Test
+    void aTeamTierThatMoreThanDoublesWhatACreditHoldsRunsAwayAndOneThatDoublesItDoesNot() {
+        assertThat(TowerJudge.teamVerdict(CapacityMeter.JUDGED_TEAM, 2.5)).startsWith("WARN runaway: a credit holds x2.50");
+        assertThat(TowerJudge.teamVerdict(CapacityMeter.JUDGED_TEAM, 2)).isEqualTo(ReportPage.OK);
+        assertThat(TowerJudge.teamVerdict(CapacityMeter.JUDGED_TEAM, 0.9)).isEqualTo(ReportPage.OK);
+    }
+
+    @Test
+    void aTierPayingFarAboveTheTierBelowIsCheapAndOneNearItIsNot() {
+        assertThat(TowerJudge.climbVerdict("A", 1.5)).startsWith("WARN cheap tier: a credit buys x1.50");
+        assertThat(TowerJudge.climbVerdict("A", 1.2)).isEqualTo(ReportPage.OK);
+        assertThat(TowerJudge.climbVerdict("A", 0.7)).isEqualTo(ReportPage.OK);
+        assertThat(TowerJudge.climbVerdict(SUPPORT, 1.5)).isEqualTo(TowerJudge.NOT_JUDGED);
+    }
+
+    @Test
+    void aTeamWithSupportTowersIsNotJudged() {
+        assertThat(TowerJudge.teamVerdict(CapacityMeter.SUPPORTED_TEAM, 2.5)).isEqualTo(TowerJudge.NOT_JUDGED);
+    }
+
+    @Test
     void aCeilingIsBrokenOnlyByARivalClearlyAboveIt() {
         Map<String, Double> rivals = new LinkedHashMap<>();
         rivals.put("level", 10 * (1 + TowerSheet.NOISE / 2));

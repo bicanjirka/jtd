@@ -31,7 +31,7 @@ person (`ReportPage` writes both).
 | Stage | Tool | Stores | Page |
 | --- | --- | --- | --- |
 | 1 Enemies | `EnemyPowerReport` (a full run, no `--kinds` or `--ranks`) | `enemy-power.tsv`: one row per enemy and rank, its power on every axis as a multiple of the Walker; `enemy-baseline.tsv`: what the Walker of each rank takes, which turns those multiples into damage a second | `enemies.html` |
-| 2 Towers, measured | `TowerBench` (reads `enemy-power.tsv`; with `--towers` it replaces only those towers' rows) | `towers.tsv`: one row per build of each tower, what it holds of each scenario in Walkers; `tower-pairs.tsv`: every two towers side by side; `tower-scenarios.tsv`: the scenarios and what a point of health is worth in each | `tower-bench.html` |
+| 2 Towers, measured | `TowerBench` (reads `enemy-power.tsv`; with `--towers` it replaces only those towers' rows) | `towers.tsv`: one row per build of each tower, what it holds of each scenario in Walkers; `tower-pairs.tsv`: every two towers side by side; `tower-teams.tsv`: one of every tower together, bought whole to each tier; `tower-scenarios.tsv`: the scenarios and what a point of health is worth in each | `tower-bench.html` |
 | 3 Towers, judged | `TowerReport` (reads the bench's three sheets; rerun it after every bench run) | `tower-prices.tsv`: one row per tower and node, its price, worth, fair and suggested price and verdict; `tower-stages.tsv`: each tower bought whole to each tier, its cost, power, worth and value; `tower-rounds.tsv`: each tower against the median before each round of Iron Crossing (reads `wave-power.tsv` when it exists) | `towers.html` |
 | 4 Waves | `WavePowerReport` (a full run; reads `towers.tsv` and `tower-scenarios.tsv`) | `wave-power.tsv`: one row per level and round, its strength, pay, bank, need, room, the experience a tower has by then, what it asks for and its verdict | `waves.html` |
 | 5 Play | `PlayCheck` (a full run; reads `wave-power.tsv` only to show each round's room beside the play) | `play.tsv`: one row per player, its leaks, spending and verdict; `play-rounds.tsv`: every round of every player; `play-script.tsv`: every purchase, in the words a play script replays | `play.html` |
@@ -247,6 +247,13 @@ A node's worth alone is its `line` over what that is set against; its worth in a
 `without` one. `tower-pairs.tsv` sets every two towers side by side, bare and bought whole, against what each holds
 alone on the same cells: a synergy above 1 is help, below 1 is two towers in each other's way.
 
+`tower-teams.tsv` is the same for a whole defence: one of every judged tower round one stretch of lane, both sides of
+it, each bought whole to one tier (bare, then tier 0 to the top; a cluster gives its first member, a fork its first
+side), and the same team with every support tower in its middle. It is fought on plain enemies and on each
+defence a tower's marks take away (stream, group, boss, armored, plated, resist, hidden, fast). Marks, stops and
+damage from different towers multiply, so a team's synergy grows with its tier where a pair's hardly does: the team,
+not a tower bought whole, is what a late round meets. It is measured on every run, whatever `--towers` names.
+
 ## What a tower is worth
 
 `TowerReport` turns the bench's sheets into prices and verdicts. It measures nothing itself, so it runs in seconds
@@ -305,6 +312,8 @@ for.
 | Clusters and forks | each member in the whole tree bought with it | `DOMINANT pick`: a member a credit of which buys 15% more than any other, and that is behind in no scenario. `WARN weaker pick`: under 0.85 of the best |
 | Strategies | each build a tower's retune named (`StrategyBuilds`), against the tower's other strategies | `DOMINANT go-to`: it holds the most for a credit against 60% of a mixed wave. `WARN weak`: it pays under 0.8 of its best sibling |
 | Synergies | the bench's pairs, by the geometric mean over the paired scenarios | `WARN strong pair` from 2, `WARN clash` to 0.7 |
+| Climbs | each tier of a tower by its best build: what a credit buys there over what it buys bought whole to the tier below | `WARN cheap tier`: over 1.25 |
+| Teams | the bench's teams at each tier: what the team holds over its towers apart, and what a credit holds in it (the Walkers of a mixed wave the team holds over its cost) against the bare team and the tier below | `WARN runaway`: a credit holds over twice what it holds a tier below. The team with support towers is not judged |
 | Rounds | each tower's best defence before each round of the reference level against the median of the round (below) | `DOMINANT` over 1.25, `WARN weak` under 0.8, naming the rounds |
 
 Roles compare what a **credit** holds, not what a tower holds: towers bought to the same tier cost up to three times

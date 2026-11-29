@@ -24,6 +24,12 @@ final class BenchLane {
     static final Point SUBJECT = new Point(6, 0);
     /** The cell beside it, where the second tower of a pair stands. */
     static final Point SECOND = new Point(7, 0);
+    /**
+     * The cells a team stands on, both sides of the lane round the subject's: the first is the middle, within a
+     * support's reach of every other.
+     */
+    static final List<Point> TEAM = List.of(SUBJECT, new Point(5, 0), SECOND, new Point(6, 2), new Point(5, 2),
+            new Point(7, 2), new Point(4, 0));
     private static final int GRANTED_CREDITS = 10_000_000;
     private static final int TICK_BUDGET = 12_000;
 

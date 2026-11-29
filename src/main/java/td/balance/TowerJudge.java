@@ -35,6 +35,8 @@ final class TowerJudge {
     private static final double SYNERGY_LOW = 0.7;
     /** How far a tier's cost may sit from the same tier of the other towers, each in its own tower's prices. */
     private static final double TIER_APART = 2;
+    /** A credit in a team may hold this many times what it holds a tier below before the tier runs away. */
+    private static final double TEAM_GROWTH = 2;
     private static final List<Rule> RULES = List.of(
             Rule.of("The Sniper is the top single-target tower", Relation.CEILING, "SNIPER", "single", "stream", "boss"),
             Rule.of("Against armor and plating the Aerie is the top single-target tower", Relation.CEILING, "AERIE",
@@ -241,10 +243,43 @@ final class TowerJudge {
         return ReportPage.OK;
     }
 
+    /**
+     * A tier in which a credit of a tower buys {@code overBelow} times what it buys bought whole to the tier below:
+     * a tier that pays clearly better than the last makes buying up the only choice.
+     */
+    static String climbVerdict(String tower, double overBelow) {
+        if (!TowerSheet.isRival(tower)) {
+            return NOT_JUDGED;
+        }
+        if (overBelow > STRONG) {
+            return "WARN cheap tier: a credit buys " + ReportPage.times(overBelow) + " the tier below";
+        }
+        return ReportPage.OK;
+    }
+
+    /** The geometric mean of the {@code cells} that hold anything. */
+    static double mean(List<String> cells) {
+        return Math.exp(cells.stream().filter(cell -> !NONE.equals(cell) && Double.parseDouble(cell) > 0)
+                .mapToDouble(Double::parseDouble).map(Math::log).average().orElse(0));
+    }
+
+    /**
+     * A tier of {@code team} in which a credit holds {@code overBelow} times what it holds a tier below: a tier may
+     * make every credit worth more, but one that more than doubles it outgrows whatever a wave pays.
+     */
+    static String teamVerdict(String team, double overBelow) {
+        if (!CapacityMeter.JUDGED_TEAM.equals(team)) {
+            return NOT_JUDGED;
+        }
+        if (overBelow > TEAM_GROWTH) {
+            return "WARN runaway: a credit holds " + ReportPage.times(overBelow) + " the tier below";
+        }
+        return ReportPage.OK;
+    }
+
     /** Towers {@code first} and {@code second} holding {@code cells} times together what they hold apart, by scenario. */
     static Synergy synergy(String first, String second, List<String> cells) {
-        double mean = Math.exp(cells.stream().filter(cell -> !NONE.equals(cell) && Double.parseDouble(cell) > 0)
-                .mapToDouble(Double::parseDouble).map(Math::log).average().orElse(0));
+        double mean = mean(cells);
         String verdict = ReportPage.OK;
         if (mean >= SYNERGY_HIGH) {
             verdict = "WARN strong pair: " + ReportPage.times(mean) + " what they hold apart";

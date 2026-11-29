@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -186,6 +187,17 @@ final class BenchBuilds {
         int top = wholes.stream().mapToInt(BenchBuilds::tierOf).max().orElse(0);
         List<Build> ends = new ArrayList<>(List.of(builds.getFirst()));
         wholes.stream().filter(build -> tierOf(build) == top).forEach(ends::add);
+        return ends;
+    }
+
+    /** The builds a tower enters a team with: bare, then each tier bought whole by its first family and members. */
+    static List<Build> forTeams(TowerFactory.Type type) {
+        List<Build> builds = of(type);
+        Map<Integer, Build> wholes = new TreeMap<>();
+        builds.stream().filter(build -> build.role().equals(FULL) && build.node().isEmpty())
+                .forEach(build -> wholes.putIfAbsent(tierOf(build), build));
+        List<Build> ends = new ArrayList<>(List.of(builds.getFirst()));
+        ends.addAll(wholes.values());
         return ends;
     }
 

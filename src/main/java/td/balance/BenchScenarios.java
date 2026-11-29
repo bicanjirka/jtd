@@ -33,6 +33,9 @@ final class BenchScenarios {
             new BenchLane.Stand(TowerFactory.Type.BURST, BenchLane.SECOND, List.of()));
     /** The scenarios pairs of towers fight. */
     private static final List<String> PAIRED = List.of("stream", "group", "armored", "hidden");
+    /** The scenarios a whole team fights: plain enemies and each defence a tower's marks take away. */
+    private static final List<String> TEAMED = List.of("stream", "group", "boss", "armored", "plated", "resist", "hidden",
+            "fast");
     /** Five Snipers beside the subject: the focused fire a support's payout is measured on. */
     private static final List<BenchLane.Stand> FOCUS = Stream.of(new Point(3, 0), new Point(4, 0), new Point(5, 0),
             new Point(7, 0), new Point(8, 0)).map(cell -> new BenchLane.Stand(TowerFactory.Type.SNIPER, cell, List.of()))
@@ -58,6 +61,11 @@ final class BenchScenarios {
     /** Those of {@code scenarios} that pairs of towers fight. */
     static List<Scenario> paired(List<Scenario> scenarios) {
         return scenarios.stream().filter(scenario -> !scenario.beside() && PAIRED.contains(scenario.name())).toList();
+    }
+
+    /** Those of {@code scenarios} that whole teams fight. */
+    static List<Scenario> teamed(List<Scenario> scenarios) {
+        return scenarios.stream().filter(scenario -> !scenario.beside() && TEAMED.contains(scenario.name())).toList();
     }
 
     private static List<Scenario> table() {

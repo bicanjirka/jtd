@@ -14,6 +14,7 @@ import td.tower.upgrade.UpgradeTier;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.OptionalDouble;
 import java.util.stream.Collectors;
 
@@ -24,14 +25,21 @@ import java.util.stream.Collectors;
 final class TowerPage {
 
     private static final String NONE = "-";
+    private static final String SYNERGY = " synergy";
 
     private final TowerSheet sheet;
     private final NodePricer pricer;
     private final TowerJudge judge;
     private final List<List<String>> pairs;
+    private final List<List<String>> teams;
 
-    /** A page of what {@code sheet} measured and {@code pairs}, the stored pair sheet, holds side by side. */
-    TowerPage(TowerSheet sheet, NodePricer pricer, TowerJudge judge, List<List<String>> pairs) {
+    /**
+     * A page of what {@code sheet} measured, what {@code pairs}, the stored pair sheet, holds side by side, and what
+     * {@code teams}, the stored team sheet, holds all together.
+     */
+    TowerPage(TowerSheet sheet, NodePricer pricer, TowerJudge judge, List<List<String>> pairs,
+              List<List<String>> teams) {
+        this.teams = List.copyOf(teams);
         this.sheet = sheet;
         this.pricer = pricer;
         this.judge = judge;
@@ -41,7 +49,7 @@ final class TowerPage {
     /** Every table of the page, in the order it shows them: the tower prices first, then the stages. */
     List<ReportPage.Table> tables() {
         return List.of(this.towers(), this.stages(), this.roles(), this.profiles(), this.tiers(), this.nodes(),
-                this.clusterPicks(), this.strategies(), this.synergies());
+                this.clusterPicks(), this.strategies(), this.synergies(), this.climbs(), this.teams());
     }
 
     /** Every tower's price against its bare worth, and what its whole tree comes to. */
@@ -257,6 +265,70 @@ final class TowerPage {
                 Two towers on neighbouring cells: what they hold together over what each holds alone, added up, by
                 scenario, and the geometric mean. Above 1 they help each other; below 1 they waste hits on the same
                 enemy or undo each other's work.""").heating(heat.toArray(String[]::new));
+    }
+
+    /** Every tier of every tower by its best build: what a credit buys there over what it buys a tier below. */
+    ReportPage.Table climbs() {
+        List<List<String>> rows = new ArrayList<>();
+        for (String tower : this.sheet.towers()) {
+            for (int stage = 0; stage <= this.sheet.topStage(tower); stage++) {
+                double value = this.judge.value(this.judge.best(tower, stage));
+                double below = this.judge.value(this.judge.best(tower, stage - 1));
+                rows.add(List.of(tower, this.sheet.bare(tower).name(), stageName(stage), ReportPage.number(value),
+                        below > 0 ? ReportPage.number(value / below) : NONE,
+                        below > 0 ? TowerJudge.climbVerdict(tower, value / below) : TowerJudge.NOT_JUDGED));
+            }
+        }
+        return ReportPage.Table.of("Climbs", List.of("tower", "name", "bought to", "value", "vs tier below", "verdict"),
+                rows).noted("""
+                One row for each tier of a tower, by the build of that tier that pays best. value: worth over cost.
+                vs tier below: that over the value of the tower bought whole to the tier below. At 1 a credit spent
+                on the tier buys what a credit bought before it; well above 1 the tier's nodes are priced under
+                what they add, and buying up beats every other purchase.""").heating("vs tier below");
+    }
+
+    /** One of every tower together, bought whole to each stage: what the team holds over its parts, and a credit in it. */
+    ReportPage.Table teams() {
+        List<String> stored = this.teams.getFirst();
+        List<String> columns = stored.stream().filter(column -> column.endsWith(SYNERGY)).toList();
+        List<List<String>> rows = new ArrayList<>();
+        double bare = 0;
+        double below = 0;
+        for (List<String> team : this.teams.subList(1, this.teams.size())) {
+            int stage = Integer.parseInt(team.get(1));
+            List<String> cells = columns.stream().map(column -> team.get(stored.indexOf(column))).toList();
+            double held = 0;
+            double weights = 0;
+            for (String column : columns) {
+                String scenario = column.substring(0, column.length() - SYNERGY.length());
+                held += TowerSheet.weightOf(scenario) * Double.parseDouble(team.get(stored.indexOf(scenario)));
+                weights += TowerSheet.weightOf(scenario);
+            }
+            double aCredit = held / weights / Integer.parseInt(team.get(3));
+            if (stage < 0) {
+                bare = aCredit;
+            }
+            List<String> row = new ArrayList<>(List.of(team.get(0), stageName(stage), team.get(3)));
+            row.addAll(cells);
+            row.addAll(List.of(ReportPage.number(TowerJudge.mean(cells)), ReportPage.number(held / weights),
+                    String.format(Locale.ROOT, "%.3f", aCredit), stage < 0 ? NONE : ReportPage.number(aCredit / bare),
+                    stage < 0 ? NONE : ReportPage.number(aCredit / below),
+                    TowerJudge.teamVerdict(team.get(0), stage < 0 ? 1 : aCredit / below)));
+            rows.add(row);
+            below = aCredit;
+        }
+        List<String> header = new ArrayList<>(List.of("team", "bought to", "cost"));
+        header.addAll(columns);
+        header.addAll(List.of("mean", "holds", "a credit holds", "vs bare", "vs tier below", "verdict"));
+        List<String> heat = new ArrayList<>(columns);
+        heat.addAll(List.of("mean", "vs tier below"));
+        return ReportPage.Table.of("Teams", header, rows).noted("""
+                One of every judged tower round one stretch of lane, each bought whole to the tier, and the same
+                with the support towers among them. The synergy columns are what the team holds together over
+                what its towers hold each alone, by scenario, and their geometric mean. holds: the Walkers of a
+                mixed wave the team holds; a credit holds: that over what the team cost, then against the bare
+                team and against the tier below. This, not a tower alone, is what a late round meets.""")
+                .heating(heat.toArray(String[]::new));
     }
 
     /** The rows of {@code tables} whose verdict breaks a rule, gathered. */
