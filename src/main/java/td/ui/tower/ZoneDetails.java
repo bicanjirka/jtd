@@ -1,6 +1,7 @@
 package td.ui.tower;
 
 import td.ui.paint.SceneLight;
+import td.ui.paint.ZoneLooks;
 import td.ui.render.ZoneDraw;
 import td.ui.render.ZoneGroundPieceDraw;
 import td.ui.render.ZoneLook;

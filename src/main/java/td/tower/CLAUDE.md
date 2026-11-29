@@ -197,11 +197,11 @@
 2. A `TowerFactory.Type` constant, its typed factory there (which builds the kind's `blueprint`), its `createTower`
    branch, and its typed factory in `TowerFixtures`.
 3. A `TowerVisitor` method; the compiler then leads to `TowerSpriteFrameBuilder` and
-   `TowerEffectFrameBuilder`, whose method hands the tower to its own `td.ui` effect builder (`SniperEffectFrameBuilder`
-   and so on).
+   `TowerEffectFrameBuilder`, whose method hands the tower to its own effect builder (`SniperEffectFrameBuilder`
+   and so on), all in `td.ui.tower`.
 4. A `TowerLook`, its row in `TowerLooks` (colour, a colour per tier), in `TowerIcons` (its toolbar mark) and in
    `TowerFoundations` (naming its builder: a foundation per tier and pose, a head if it aims, in the tower's own
-   `td.ui` class, `SniperFoundation` and so on), the cases in
+   `td.ui.tower` class, `SniperFoundation` and so on), the cases in
    `TowerSpriteFrameBuilder.lookFor` and `bodyPaletteFor`, and that tone's `Palette` constant, whose
    `RoleColors.colorFor` case reads the row.
 5. Its tree, named in its blueprint: one static `UpgradeTree.of(tiers, nodes, clusters)` (`forked` with a fork), its

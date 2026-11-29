@@ -41,7 +41,7 @@ import java.awt.RenderingHints;
  * level's light.
  * <p>
  * {@code Panel*} components use AWT for layout and previews but never paint board content; they paint through the same
- * painters ({@link EnemyPainter}, {@link GlyphPainter}, {@link GroundMarkPainter}).
+ * painters ({@link EnemyPainter}, {@code GlyphPainter}, {@link GroundMarkPainter}).
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class Java2DFrameRenderer {

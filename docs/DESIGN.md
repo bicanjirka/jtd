@@ -87,7 +87,14 @@ What each package hides today:
 | `save` | the save text |
 | `term` | the game's vocabulary and the text that mentions it |
 | `ui.render` | what a frame contains (AWT-free) |
-| `ui` | how it all looks and is operated |
+| `ui.paint` | what every painter shares: role colours, tones and type, light, kept pictures, pictograms |
+| `ui.enemy` | how an enemy looks |
+| `ui.tower` | how a tower looks, and what it sends and leaves on the ground |
+| `ui.control` | how a control looks: a button, a field, a border, a key chip |
+| `ui.sheet` | how an info sheet reads and is shown: its text, layout, pane and tooltips |
+| `ui.upgrade` | how a tower's tree is shown and bought from |
+| `ui.board` | how a frame is put together and painted |
+| `ui.hud` | how the game is operated: the screen, its panels, the readouts, the dev panel |
 | `util` | thread, tick and chance primitives |
 | `key` | the game's keys as values, apart from the keyboard events that carry them |
 | `world` | which collaborators exist, and the level they are loaded with |
@@ -103,8 +110,8 @@ A new package adds its row here, and its block in `checkstyle-imports.xml`, in t
   likely to change on its own, it gets a new unit.
 - **New content** (an enemy, an effect kind, a level, an upgrade node) is data in the package that
   owns its kind (§9). New code appears only for a new mechanic.
-- **New presentation** goes to `ui`: a frame builder describes it in `ui.render` records, and only
-  the Java2D painter knows pixels.
+- **New presentation** goes to the `ui` package of its subject: a frame builder describes it in `ui.render`
+  records, and only the Java2D painter of its draw family knows pixels.
 - **A new capability the engine needs from the UI** is a `GameHost` method, added when needed and
   never in advance.
 

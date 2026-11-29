@@ -252,7 +252,7 @@ the tower's `StrategyBuilds` names and `docs/CONTENT.md`; then
   `;`. `TermWordingTest` rejects a plain word that is also a term ("burns").
 - **Pictures.** `PreviewBoard` coordinates in `crop` are board pixels; a full-tier tower kills a lone Walker in about
   a dozen ticks, so `record` a strip from the tick it enters range. A tower beside a path segment the enemy walks
-  (not the loop's far side) is needed to catch a stream. A shop icon check is a scratch class in `td.ui` painting
+  (not the loop's far side) is needed to catch a stream. A shop icon check is a scratch class in `td.ui.tower` painting
   `TowerIcons.paint` next to the neighbours.
 - **Mechanics reuse.** Shadow damage is `AttackProfile.asShadow()`; a tower's effect can deal it through
   `TowerHits.apply(target, effect, attack)`. The pool rule (100 fuel in 4 s, time grows with the root of the

@@ -21,7 +21,7 @@ seen, and prefer `ssboard` crops. When a step misbehaves, read `GOTCHAS.md` in t
 ```bash
 mvn -q package -DskipTests
 mvn -q dependency:build-classpath -Dmdep.outputFile=target/runtime-classpath.txt
-javac -cp target/classes -d .claude/skills/run-jtd .claude/skills/run-jtd/*.java .claude/skills/run-jtd/td/ui/*.java
+javac -cp target/classes -d .claude/skills/run-jtd .claude/skills/run-jtd/*.java .claude/skills/run-jtd/td/ui/*.java .claude/skills/run-jtd/td/ui/*/*.java
 CP="target/classes;.claude/skills/run-jtd;$(cat target/runtime-classpath.txt)"
 ```
 
@@ -193,7 +193,7 @@ new pictogram or look; the live states (stacks, time sweep, bar, ward) are cover
 ## PreviewUpgrades - the upgrade review board
 
 `java -Djava.awt.headless=true -cp "$CP" td.ui.upgrade.PreviewUpgrades [outDir]` (default `target/upgrade-board`), from the
-repository root. It is in package `td.ui` to reach the Upgrades panel's package-private parts. It writes three things:
+repository root. It is in package `td.ui.upgrade` to reach the Upgrades panel's package-private parts. It writes three things:
 
 - `index.html` (from `upgrade-board.html` here) shows every tower's Upgrades panel, painted by the game on a fresh
   tower, and hovering a node shows its real sheet. Each tower with a `docs/features/FEATURE-next-gen-<type>-tower.md`

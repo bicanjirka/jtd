@@ -125,6 +125,22 @@ BoardRenderer.buildFrame(gameTime, interpolationAlpha, animationSeconds)   on ga
         -> AsciiBoardRenderer                     text, for DEBUG logging
 ```
 
+The UI is one package per subject, each importing only those above it in this table (`checkstyle-imports.xml`):
+
+| Package | Holds |
+|---|---|
+| `td.ui.render` | the frame's records and their order |
+| `td.ui.paint` | what every painter shares: role colours, tones and type, light, kept pictures, pictograms |
+| `td.ui.enemy` | an enemy's frame builder, looks, sprites and painters |
+| `td.ui.tower` | a tower's builders, foundations, sprites and art; its projectiles and zones |
+| `td.ui.control` | the controls panels are made of |
+| `td.ui.sheet` | an info sheet's text, layout and pane; tooltips and the question popup |
+| `td.ui.upgrade` | the upgrade tree: plan, layout, painter and panel |
+| `td.ui.board` | `BoardRenderer`, `Java2DFrameRenderer`, the ground, cells and path marks |
+| `td.ui.hud` | the screen, its panels, the board's component, the readouts, the dev panel |
+
+A builder and the painter of what it describes sit in one package and meet only in `td.ui.render` records.
+
 | Builder | Describes | Dispatch |
 |---|---|---|
 | `CellFrameBuilder` | the placement or selection highlight | one `CellHighlight` and its cell |

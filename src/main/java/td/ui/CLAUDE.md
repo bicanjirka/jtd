@@ -1,7 +1,22 @@
-# `td.ui` (+ `render`)
+# `td.ui`
 
 No gameplay logic here. The UI observes engine listeners; the engine reaches the UI only via
 `GameHost`.
+
+## Packages
+
+One package per subject, each importing only those before it: `render` (what a frame contains) · `paint` (what
+every painter shares) · `enemy` · `tower` (with what a tower sends and leaves on the ground) · `control` (the
+controls) · `sheet` (an info sheet's text, layout, pane and tooltips) · `upgrade` · `board` (how a frame is put
+together) · `hud` (the screen and its panels). `td.ui` itself holds no class.
+
+- A thing's frame builder and its painter sit in one package and meet only in `render` records: neither calls the
+  other. A new tower's look is files in `tower`, plus its rows in `render` (`TowerLook`) and `paint` (`TowerLooks`).
+- Public is what another package uses, nothing more. A class with one consumer goes beside it.
+- Swing is `control`'s and `hud`'s; elsewhere the import map names the files that may import it (a sheet's pane and
+  popups, the Upgrades panel). What builds a frame or a sheet's text imports no AWT in any package.
+- `tower` reads of an enemy only its look and where its body is (three classes the import map names); `enemy` reads
+  nothing of a tower, so what a tower paints on an enemy is handed to the enemy's painter (`HexRunePainter`).
 
 ## Render pipeline
 
@@ -27,8 +42,8 @@ keeps the seam honest.
   type: an enemy body's in its `EnemyLooks` row (keyed by `EnemyLook`), a tower's colour and tier
   colours in its `TowerLooks` row, its icon in its `TowerIcons` row and its foundation and head in its tower's
   `*Foundation` class, named in its `TowerFoundations` row (all keyed by `TowerLook`), the rest in the painter of its
-  draw family, its colour in its role's table (`MarkerLooks` keyed by `MarkerLook`, `ZoneLooks` by `ZoneLook`, with a
-  zone's ground, detail and pieces, `EffectLooks` by `EffectLook` for what a tower sends or does). `Palette` holds only
+  draw family, its colour in its role's table (`MarkerLooks` keyed by `MarkerLook`, `ZoneLooks` by `ZoneLook`; a zone's ground, detail and
+  pieces are its `ZoneDetails` row beside its painter, `EffectLooks` by `EffectLook` for what a tower sends or does). `Palette` holds only
   interface tones: text, icons, the HUD. Text takes any `ColorRole`, so a mark's or a shell's tone in text is its board
   look; a tower's colour in text is a `Palette` tone (`bodyPaletteFor`) whose `RoleColors.colorFor` case reads its row.
   There are no image assets; all art is vector.

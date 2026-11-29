@@ -4,7 +4,7 @@ The living sheets of the board's art: every tower, enemy, mark and ground as the
 view. What the look must keep (palette, light, values, saturation, motion) is in `docs/UI.md`, "The board's look".
 The sheets under `docs/features/shipped/` are the record of what each feature shipped and are never rendered again.
 
-Every tower on a sheet is painted by the game: its tower's `td.ui.*Foundation` class builds it (from its row in
+Every tower on a sheet is painted by the game: its tower's `td.ui.tower.*Foundation` class builds it (from its row in
 `td.ui.tower.TowerFoundations`) and `td.ui.tower.TowerSprites` paints it.
 The sheets hold no tower drawing of their own, so a sheet cannot show a tower the game would draw differently.
 

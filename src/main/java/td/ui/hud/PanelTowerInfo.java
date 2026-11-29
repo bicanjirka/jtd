@@ -22,6 +22,7 @@ import td.ui.sheet.GlyphPainter;
 import td.ui.sheet.SheetPane;
 import td.ui.sheet.TooltipLayer;
 import td.ui.sheet.TowerSheetText;
+import td.ui.upgrade.PanelUpgradeTree;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 
