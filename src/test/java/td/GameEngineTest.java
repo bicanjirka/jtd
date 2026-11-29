@@ -1071,19 +1071,6 @@ class GameEngineTest {
         assertThat(beacon.experience().xp()).isEqualTo(bounty);
     }
 
-    @Test
-    void aBeaconWithNoTowerToBuffEarnsNothingFromEnemiesPassingItsRange() {
-        GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(new WaveDefinition("boss (walker)")), 1000)
-                .withStartingLives(50));
-        Tower beacon = placeTower(engine, TowerFactory.Type.BEACON, 1, 1);
-        engine.nextWave();
-
-        tickUntilWaveCleared(engine);
-
-        assertThat(beacon.experience().xp()).isZero();
-    }
-
     private static final List<WaveDefinition> CHECKPOINT_WAVES = List.of(new WaveDefinition("6 walker"),
             new WaveDefinition("elite (8 knight)"), new WaveDefinition("walker"));
 

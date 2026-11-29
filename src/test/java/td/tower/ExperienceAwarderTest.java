@@ -55,6 +55,15 @@ class ExperienceAwarderTest {
     }
 
     @Test
+    void aBeaconWithNoTowerInItsLightEarnsNothingFromAWalkThatPassesIt() {
+        Tower beacon = this.place(TowerFixtures.tower(TowerFactory.Type.BEACON, this.world, 3, 3));
+
+        this.awarder.walkEnded(FakeEnemyWalk.killed(100).reaching(beacon));
+
+        assertThat(beacon.experience().xp()).isZero();
+    }
+
+    @Test
     void aBeaconEarnsWhatTheTowersItLightsEarnWithoutAnyBonusOfItsOwn() {
         Tower beacon = this.place(TowerFixtures.tower(TowerFactory.Type.BEACON, this.world, 3, 3));
         Tower near = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.world, 3, 2));
