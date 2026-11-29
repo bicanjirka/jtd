@@ -134,6 +134,7 @@ code{font-family:var(--mono);font-size:.88em;background:var(--chip);padding:0 4p
       <div class="panel"><h3>What a credit holds, by tier</h3><div class="sub">Walkers of a mixed wave per credit, every team</div><div id="c-teamcr"></div></div>
     </div>
     <div class="panel"><h3>Team strategies, bought whole</h3><div class="scroll" id="t-strats"></div></div>
+    <div class="panel"><h3>The team with one tower left out</h3><div class="sub">the team of every judged tower, bought whole, less each tower in turn; under half, the team stands on that tower</div><div class="scroll" id="t-less"></div></div>
     <div class="panel"><h3>Every team at every tier</h3><div class="scroll" id="t-teams"></div></div>
   </section>
 
@@ -246,6 +247,7 @@ const pic=k=>D.pictures[k]||'';
   D.teams=sheet('tower-teams').map(r=>{const held={},syn={};SCENARIOS.forEach(s=>{held[s]=num(r[s])||0;syn[s]=num(r[s+' synergy'])});
     const holds=SCENARIOS.reduce((a,s)=>a+D.weights[s]*held[s],0)/wsum,sv=SCENARIOS.map(s=>syn[s]).filter(v=>v>0);
     return{team:r.team,stage:+r.stage,members:r.members.split(' '),cost:+r.cost,held,syn,holds,credit:holds/+r.cost,mean:sv.length?Math.exp(sv.reduce((a,v)=>a+Math.log(v),0)/sv.length):null,builds:r.builds||''}});
+  D.less=D.teams.filter(t=>t.team.startsWith('judged less '));D.teams=D.teams.filter(t=>!t.team.startsWith('judged less '));
   D.teamNames=[...new Set(D.teams.map(t=>t.team))];
 })();
 const climb=name=>D.teams.filter(t=>t.team===name);
@@ -347,6 +349,8 @@ function teams(){
   const tops=D.teamNames.filter(t=>t!=='with support').map(t=>climb(t).slice(-1)[0]),best=Math.max(...tops.map(t=>t.credit));
   const leads=t=>SCENARIOS.filter(s=>{const own=t.held[s]/t.cost,most=Math.max(...tops.filter(o=>o!==t).map(o=>o.held[s]/o.cost));return own>0&&own>=most*0.95});
   table('t-strats',[{h:'Team',l:1,v:t=>t.team},{h:'Towers',l:1,v:t=>t.members.map(cap).join(', ')},{h:'Cost',v:t=>t.cost},{h:'Holds',v:t=>f(t.holds,0)},{h:'A credit holds',html:t=>`<span class="bar" style="width:${(t.credit/best*90).toFixed(0)}px"></span>${f(t.credit,3)}`},{h:'Synergy',v:t=>'×'+f(t.mean,1)},{h:'Leads at',l:1,wrap:1,v:t=>leads(t).join(', ')||'–'},{h:'Builds',l:1,wrap:1,v:t=>t.builds.replace(/full:/g,'').replace(/=/g,' ')}],tops);
+  const whole=climb('judged').slice(-1)[0];
+  if(whole&&D.less.length)table('t-less',[{h:'Left out',l:1,v:t=>cap(t.team.replace('judged less ',''))},{h:'Its cost',v:t=>whole.cost-t.cost},{h:"Of the team's cost",v:t=>((whole.cost-t.cost)/whole.cost*100).toFixed(0)+'%'},{h:'Holds without',v:t=>f(t.holds,0)},{h:'Of what the team holds',html:t=>`<span class="bar" style="width:${(t.holds/whole.holds*90).toFixed(0)}px;background:var(${t.holds/whole.holds<0.5?'--s8':'--s1'})"></span>${(t.holds/whole.holds*100).toFixed(0)}%`},{h:'A credit holds without',v:t=>f(t.credit,3)},{h:'Whole team',v:()=>f(whole.credit,3)}],[...D.less].sort((a,b)=>a.holds-b.holds));
   table('t-teams',[{h:'Team',l:1,v:t=>t.team},{h:'Bought to',l:1,v:t=>STAGES[t.stage+1]},{h:'Cost',v:t=>t.cost},...SCENARIOS.map(s=>({h:s,v:t=>t.syn[s]==null?'–':'×'+f(t.syn[s])})),{h:'Mean',v:t=>'×'+f(t.mean)},{h:'Holds',v:t=>f(t.holds,1)},{h:'A credit holds',v:t=>f(t.credit,3)},{h:'vs tier below',html:t=>{const c=climb(t.team),i=c.indexOf(t);if(i<1)return'–';const r=t.credit/c[i-1].credit;return`<span class="${r>2?'tag bad':''}">×${f(r)}</span>`}}],D.teams);
 }
 

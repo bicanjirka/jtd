@@ -172,6 +172,13 @@ class TowerJudgeTest {
     }
 
     @Test
+    void aTowerTheTeamHoldsUnderHalfWithoutIsItsKeystone() {
+        assertThat(TowerJudge.shareVerdict(0.4)).startsWith("WARN keystone: the team holds x0.40 without it");
+        assertThat(TowerJudge.shareVerdict(0.5)).isEqualTo(ReportPage.OK);
+        assertThat(TowerJudge.shareVerdict(0.9)).isEqualTo(ReportPage.OK);
+    }
+
+    @Test
     void aTeamWithSupportTowersIsNotJudged() {
         assertThat(TowerJudge.teamVerdict(TeamMeter.SUPPORTED, 2.5)).isEqualTo(TowerJudge.NOT_JUDGED);
     }

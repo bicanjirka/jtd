@@ -49,7 +49,7 @@ final class TowerPage {
     /** Every table of the page, in the order it shows them: the tower prices first, then the stages. */
     List<ReportPage.Table> tables() {
         return List.of(this.towers(), this.stages(), this.roles(), this.profiles(), this.tiers(), this.nodes(),
-                this.clusterPicks(), this.strategies(), this.synergies(), this.climbs(), this.teams(), this.teamStrategies());
+                this.clusterPicks(), this.strategies(), this.synergies(), this.climbs(), this.teams(), this.teamShares(), this.teamStrategies());
     }
 
     /** Every tower's price against its bare worth, and what its whole tree comes to. */
@@ -320,6 +320,28 @@ final class TowerPage {
                 cost, then against the bare team and against the tier below. This, not a tower alone, is what a
                 late round meets.""")
                 .heating(heat.toArray(String[]::new));
+    }
+
+    /** The team of every judged tower, bought whole, less each tower in turn: what the team holds without it. */
+    ReportPage.Table teamShares() {
+        TeamSheet.Team whole = this.teams.top(TeamMeter.JUDGED);
+        List<List<String>> rows = new ArrayList<>();
+        for (String tower : whole.members()) {
+            this.teams.less(tower).ifPresent(less -> {
+                double left = less.holds() / whole.holds();
+                rows.add(List.of(tower, this.sheet.bare(tower).name(), String.valueOf(whole.cost() - less.cost()),
+                        ReportPage.number((double) (whole.cost() - less.cost()) / whole.cost()),
+                        ReportPage.number(less.holds()), ReportPage.number(left),
+                        String.format(Locale.ROOT, "%.3f", less.aCredit()), TowerJudge.shareVerdict(left)));
+            });
+        }
+        return ReportPage.Table.of("Team shares", List.of("tower", "name", "cost", "of the team's cost", "holds without",
+                "of what the team holds", "a credit holds without", "verdict"), rows).noted(String.format(Locale.ROOT, """
+                The team of every judged tower bought whole (%d credits, %s Walkers of a mixed wave, %.3f a credit),
+                and the same team with one tower taken out. A tower the team holds little without is one whose
+                slows, stops or marks every other tower's damage runs on: tune it against this row, not only
+                against its own.""", whole.cost(), ReportPage.number(whole.holds()), whole.aCredit()))
+                .heating("of what the team holds");
     }
 
     /** Every team but the supported one bought whole, set against the others: what a credit holds in each, and where. */

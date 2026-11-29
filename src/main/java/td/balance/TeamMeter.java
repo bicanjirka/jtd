@@ -34,6 +34,8 @@ final class TeamMeter {
     static final String JUDGED = "judged";
     /** The same team with every support tower among it. */
     static final String SUPPORTED = "with support";
+    /** Starts the name of the judged team less one tower, which ends it. */
+    static final String LESS = "judged less ";
     private static final double FIRST_GUESS = 60;
     private static final int ROUNDS = 2;
 
@@ -72,13 +74,19 @@ final class TeamMeter {
     }
 
     /**
-     * The judged team, the same with the support towers, then every strategy's team, each at every stage. A tower
-     * stands on the same cell in every team, a support in the middle.
+     * The judged team at every stage, that team bought whole less each of its towers in turn, the same with the
+     * support towers, then every strategy's team, each at every stage. A tower stands on the same cell in every team,
+     * a support in the middle.
      */
     List<TeamCapacity> teams() {
         List<TowerFactory.Type> judged = this.everyone.stream().filter(type -> TowerSheet.isRival(type.name())).toList();
         Map<TowerFactory.Type, Build> best = this.picked(judged, Map.of(), Set.of());
         List<TeamCapacity> capacities = new ArrayList<>(this.measured(JUDGED, best));
+        for (TowerFactory.Type left : judged) {
+            Map<TowerFactory.Type, Build> rest = new LinkedHashMap<>(best);
+            rest.remove(left);
+            capacities.add(this.boughtWhole(LESS + left.name(), rest));
+        }
         if (!judged.equals(this.everyone)) {
             capacities.addAll(this.measured(SUPPORTED, this.picked(this.everyone, best, Set.of())));
         }
@@ -168,19 +176,29 @@ final class TeamMeter {
         List<TeamCapacity> capacities = new ArrayList<>();
         for (int stage = 0; stage < stages; stage++) {
             int bought = stage;
-            List<Side> members = climbs.entrySet().stream()
-                    .map(climb -> new Side(climb.getKey(), climb.getValue().get(bought))).toList();
-            List<Stand> stands = members.stream().map(member -> member.build().on(member.type(), this.cellOf(member.type())))
-                    .toList();
-            List<PairHold> holds = this.fought.parallelStream().map(scenario -> {
-                double apart = stands.stream().mapToDouble(stand -> this.aloneOn(scenario, stand)).sum();
-                double together = this.meter.threshold(scenario, stands, Math.max(FIRST_GUESS, apart));
-                double weight = this.weights.walkersAPoint(scenario);
-                return new PairHold(together * weight, apart * weight, apart > 0 ? together / apart : Double.NaN);
-            }).toList();
-            capacities.add(new TeamCapacity(team, stage - 1, members, holds));
+            capacities.add(this.standing(team, stage - 1, climbs.entrySet().stream()
+                    .map(climb -> new Side(climb.getKey(), climb.getValue().get(bought))).toList()));
         }
         return capacities;
+    }
+
+    /** The team of {@code picks} as they are, each bought whole: together, and each member alone on its cell. */
+    private TeamCapacity boughtWhole(String team, Map<TowerFactory.Type, Build> picks) {
+        int stage = picks.entrySet().stream()
+                .mapToInt(pick -> BenchBuilds.climbTo(this.builds.get(pick.getKey()), pick.getValue()).size() - 2).min().orElse(-1);
+        return this.standing(team, stage, picks.entrySet().stream().map(pick -> new Side(pick.getKey(), pick.getValue())).toList());
+    }
+
+    private TeamCapacity standing(String team, int stage, List<Side> members) {
+        List<Stand> stands = members.stream().map(member -> member.build().on(member.type(), this.cellOf(member.type())))
+                .toList();
+        List<PairHold> holds = this.fought.parallelStream().map(scenario -> {
+            double apart = stands.stream().mapToDouble(stand -> this.aloneOn(scenario, stand)).sum();
+            double together = this.meter.threshold(scenario, stands, Math.max(FIRST_GUESS, apart));
+            double weight = this.weights.walkersAPoint(scenario);
+            return new PairHold(together * weight, apart * weight, apart > 0 ? together / apart : Double.NaN);
+        }).toList();
+        return new TeamCapacity(team, stage, members, holds);
     }
 
     /** The health {@code stand} holds of {@code scenario} with no other tower, measured once however many teams it is in. */

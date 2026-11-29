@@ -37,6 +37,8 @@ final class TowerJudge {
     private static final double TIER_APART = 2;
     /** A credit in a team may hold this many times what it holds a tier below before the tier runs away. */
     private static final double TEAM_GROWTH = 2;
+    /** A team that holds under this share without one tower stands on that tower. */
+    private static final double KEYSTONE = 0.5;
     private static final List<Rule> RULES = List.of(
             Rule.of("The Sniper is the top single-target tower", Relation.CEILING, "SNIPER", "single", "stream", "boss"),
             Rule.of("Against armor and plating the Aerie is the top single-target tower", Relation.CEILING, "AERIE",
@@ -255,6 +257,14 @@ final class TowerJudge {
             return "WARN cheap tier: a credit buys " + ReportPage.times(overBelow) + " the tier below";
         }
         return ReportPage.OK;
+    }
+
+    /**
+     * A tower without which the team of every judged tower holds {@code left} of what it holds whole: one the team
+     * holds under half without carries it, and every wave is then tuned to that one tower.
+     */
+    static String shareVerdict(double left) {
+        return left < KEYSTONE ? "WARN keystone: the team holds " + ReportPage.times(left) + " without it" : ReportPage.OK;
     }
 
     /** The geometric mean of the {@code cells} that hold anything. */

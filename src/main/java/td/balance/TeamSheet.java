@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * The bench's team sheet, read back: every team at every stage it was bought to, with what it holds of each scenario
@@ -94,9 +95,14 @@ final class TeamSheet {
         return this.scenarios;
     }
 
-    /** The teams' names, in the order stored. */
+    /** The names of the teams that climb every stage, in the order stored: not the judged team less a tower. */
     List<String> names() {
-        return this.teams.stream().map(Team::name).distinct().toList();
+        return this.teams.stream().map(Team::name).filter(name -> !name.startsWith(TeamMeter.LESS)).distinct().toList();
+    }
+
+    /** The judged team bought whole less {@code tower}, when the bench measured it. */
+    Optional<Team> less(String tower) {
+        return this.teams.stream().filter(team -> team.name().equals(TeamMeter.LESS + tower)).findFirst();
     }
 
     /** {@code name} at every stage, the bare team first. */
