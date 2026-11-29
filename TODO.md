@@ -90,7 +90,6 @@ worked on, not as a job of its own. The delegates' findings are in `docs/plans/s
   `Package_23B.md` section 4).
 - 132 lambda parameters the body does not read are named: rename them to `_`, then add Checkstyle's
   `UnusedLambdaParameterShouldBeUnnamed` and delete the root rule line.
-- `TermIconPainter` builds its own `Font` for a monogram: once it uses `Hud.font`, ban `new Font(` outside `Hud`.
 - Rules with no unit test that could be tested on values (report `Package_20.md` section 6): the freeze meter, daze,
   Exposed, shield before armor, hurt speed past a shield; soulfire past a burn immunity; the round summary; the copy
   surcharge, entry order before a build, a passive tower reaching no walk.

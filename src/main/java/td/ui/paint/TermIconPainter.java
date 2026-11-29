@@ -111,7 +111,7 @@ public final class TermIconPainter {
     }
 
     private static void paintMonogram(Graphics2D g, String monogram, float k, Color ink) {
-        g.setFont(new Font(Font.DIALOG, Font.BOLD, Math.round(DESIGN * k * 0.55f)));
+        g.setFont(Hud.font(Font.BOLD, Math.round(DESIGN * k * 0.55f)));
         FontMetrics metrics = g.getFontMetrics();
         float size = DESIGN * k;
         g.setColor(ink);
