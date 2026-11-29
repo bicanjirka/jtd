@@ -110,8 +110,8 @@ class TowerStatCatalogueTest {
     private static final class AsChecked implements TowerVisitor<Checked> {
 
         @Override
-        public Checked visitSniperTower(SniperTower tower) {
-            return Checked.of(tower);
+        public Checked visitSniperTower(Tower tower, SniperTower sniper) {
+            return Checked.of(tower, sniper, SniperTower.BASE);
         }
 
         @Override

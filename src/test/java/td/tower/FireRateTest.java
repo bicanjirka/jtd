@@ -88,14 +88,14 @@ class FireRateTest {
     private static Run sniperShots(float bonus) {
         GameWorld world = board();
         // without Steady Aim, whose stacks speed each shot beyond the rate
-        SniperTower tower = TowerFixtures.buffed(TowerFixtures.sniper(world, 3, 3), world, TowerModifiers.aimStacks(-100));
-        tower.statuses().grant(TowerStatus.timed(TowerTerm.HASTE, TowerModifiers.attackSpeed(bonus), Integer.MAX_VALUE / 2));
+        ComposedTower<SniperTower> tower = TowerFixtures.buffed(TowerFixtures.sniper(world, 3, 3), world, TowerModifiers.aimStacks(-100));
+        tower.parts().statuses().grant(TowerStatus.timed(TowerTerm.HASTE, TowerModifiers.attackSpeed(bonus), Integer.MAX_VALUE / 2));
         FakeEnemyMob target = FakeEnemyMob.at(tower.getX() + 10, tower.getY());
         world.enemies().setEnemies(new EnemyMob[]{target});
         for (int t = 1; t <= TICKS; t++) {
             tower.doTick(t);
         }
-        return new Run(target.hits().size(), tower.coolDownMax + 1);
+        return new Run(target.hits().size(), SniperTower.BASE.coolDownMax() + 1);
     }
 
     @Test

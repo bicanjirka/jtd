@@ -32,8 +32,8 @@ public final class TowerFixtures {
         return TowerFactory.createTower(type, world, x, y, world.towers().priceOf(type));
     }
 
-    public static SniperTower sniper(GameWorld world, int x, int y) {
-        return new SniperTower(world, x, y, world.towers().priceOf(TowerFactory.Type.SNIPER));
+    public static ComposedTower<SniperTower> sniper(GameWorld world, int x, int y) {
+        return TowerFactory.sniper(world, x, y, world.towers().priceOf(TowerFactory.Type.SNIPER));
     }
 
     public static SplashTower splash(GameWorld world, int x, int y) {

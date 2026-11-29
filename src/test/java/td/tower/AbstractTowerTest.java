@@ -124,10 +124,10 @@ class AbstractTowerTest {
         this.context.towers().add(FakeTower.offering(this.context, 0, 0, UpgradeTree.none())
                 .giving(TowerModifiers.damagePercent(0.2f)));
 
-        SniperTower tower = TowerFixtures.sniper(this.context, 0, 0);
+        ComposedTower<SniperTower> tower = TowerFixtures.sniper(this.context, 0, 0);
         this.context.towers().add(tower);
 
-        assertThat(tower.published().stats().damage()).isEqualTo((int) (tower.baseStats().damage() * 1.2f));
+        assertThat(tower.parts().published().stats().damage()).isEqualTo((int) (SniperTower.BASE.damage() * 1.2f));
     }
 
     @Test
@@ -147,19 +147,19 @@ class AbstractTowerTest {
 
     @Test
     void twoEmittersSharesAddUp() {
-        SniperTower tower = TowerFixtures.sniper(this.context, 0, 0);
+        ComposedTower<SniperTower> tower = TowerFixtures.sniper(this.context, 0, 0);
         this.context.towers().add(tower);
 
         TowerFixtures.buffed(tower, this.context, TowerModifiers.damagePercent(0.1f));
         TowerFixtures.buffed(tower, this.context, TowerModifiers.damagePercent(0.3f));
 
-        assertThat(tower.published().stats().damage()).isEqualTo((int) (tower.baseStats().damage() * (1f + 0.1f + 0.3f)));
+        assertThat(tower.parts().published().stats().damage()).isEqualTo((int) (SniperTower.BASE.damage() * (1f + 0.1f + 0.3f)));
     }
 
     @Test
     void sellingAnEmitterRevertsWhatItWasGiving() {
         this.context.economy().startEconomy(100, 5);
-        SniperTower tower = TowerFixtures.sniper(this.context, 0, 0);
+        ComposedTower<SniperTower> tower = TowerFixtures.sniper(this.context, 0, 0);
         this.context.towers().add(tower);
         FakeTower emitter = FakeTower.offering(this.context, 0, 0, UpgradeTree.none())
                 .giving(TowerModifiers.damagePercent(0.2f));
@@ -167,7 +167,7 @@ class AbstractTowerTest {
 
         this.context.towers().sell(emitter);
 
-        assertThat(tower.published().stats().damage()).isEqualTo(tower.baseStats().damage());
+        assertThat(tower.parts().published().stats().damage()).isEqualTo(SniperTower.BASE.damage());
     }
 
     @Test
@@ -225,11 +225,11 @@ class AbstractTowerTest {
 
     @Test
     void dealDamageCountsAKillWhenTheHitIsLethal() {
-        SniperTower tower = TowerFixtures.sniper(this.context, 0, 0);
+        ComposedTower<SniperTower> tower = TowerFixtures.sniper(this.context, 0, 0);
         EnemyMob enemy = EnemyFixtures.plainMob(this.context, 10, 3);
         int healthBefore = enemy.getHealth();
 
-        tower.hits().deal(enemy, Damage.physical(4000));
+        tower.parts().hits().deal(enemy, Damage.physical(4000));
 
         assertThat(enemy.isDead()).isTrue();
         assertThat(tower.getKillCount()).isEqualTo(1);
@@ -240,13 +240,13 @@ class AbstractTowerTest {
 
     @Test
     void dealDamageIntoAnAlreadyDeadEnemyIsNotCountedAgain() {
-        SniperTower tower = TowerFixtures.sniper(this.context, 0, 0);
+        ComposedTower<SniperTower> tower = TowerFixtures.sniper(this.context, 0, 0);
         EnemyMob enemy = EnemyFixtures.plainMob(this.context, 10, 3);
         int healthBefore = enemy.getHealth();
-        tower.hits().deal(enemy, Damage.physical(4000));
+        tower.parts().hits().deal(enemy, Damage.physical(4000));
 
         // simulates a second tower's shot landing on the same tick, after this one already killed it
-        tower.hits().deal(enemy, Damage.physical(4000));
+        tower.parts().hits().deal(enemy, Damage.physical(4000));
 
         assertThat(tower.getKillCount()).isEqualTo(1);
         assertThat(tower.getDamageDealt()).isEqualTo(healthBefore);
@@ -254,10 +254,10 @@ class AbstractTowerTest {
 
     @Test
     void aKilledEnemyIsLeftAtZeroHealthRatherThanNegative() {
-        SniperTower tower = TowerFixtures.sniper(this.context, 0, 0);
+        ComposedTower<SniperTower> tower = TowerFixtures.sniper(this.context, 0, 0);
         EnemyMob enemy = EnemyFixtures.plainMob(this.context, 10, 3);
 
-        tower.hits().deal(enemy, Damage.physical(4000));
+        tower.parts().hits().deal(enemy, Damage.physical(4000));
 
         assertThat(enemy.getHealth()).isZero();
     }
@@ -475,11 +475,11 @@ class AbstractTowerTest {
 
     @Test
     void dealDamageIsANoOpOnceTheTowerHasBeenCleanedUp() {
-        SniperTower tower = TowerFixtures.sniper(this.context, 0, 0);
+        ComposedTower<SniperTower> tower = TowerFixtures.sniper(this.context, 0, 0);
         EnemyMob enemy = EnemyFixtures.plainMob(this.context, 10, 3);
 
         tower.doCleanup();
-        tower.hits().deal(enemy, Damage.physical(4000));
+        tower.parts().hits().deal(enemy, Damage.physical(4000));
 
         assertThat(enemy.isDead()).isFalse();
         assertThat(tower.getDamageDealt()).isZero();
@@ -767,7 +767,7 @@ class AbstractTowerTest {
 
     @Test
     void inspectReportsEachStatAsAuthoredAndAsItIsNow() {
-        SniperTower tower = TowerFixtures.sniper(this.context, 0, 0);
+        ComposedTower<SniperTower> tower = TowerFixtures.sniper(this.context, 0, 0);
         this.context.towers().add(tower);
 
         TowerFixtures.buffed(tower, this.context, TowerModifiers.rangePercent(0.2f));
@@ -775,10 +775,10 @@ class AbstractTowerTest {
         TowerInspection inspection = tower.inspect();
         assertThat(inspection.stats().getFirst().stat()).isEqualTo(TowerStat.RANGE);
         assertThat(inspection.stats().getFirst().base()).isEqualTo(SniperTower.RANGE);
-        assertThat(inspection.stats().getFirst().current()).isEqualTo(tower.published().stats().range());
+        assertThat(inspection.stats().getFirst().current()).isEqualTo(tower.parts().published().stats().range());
         assertThat(inspection.stats().getFirst().breakdown().added()).extracting(part -> part.source().mentions())
                 .containsExactly(List.of(TowerTerm.LIT));
-        assertThat(tower.published().stats().range()).isGreaterThan(SniperTower.RANGE);
+        assertThat(tower.parts().published().stats().range()).isGreaterThan(SniperTower.RANGE);
         assertThat(inspection.auras()).isEqualTo(1);
     }
 
@@ -876,13 +876,13 @@ class AbstractTowerTest {
 
     @Test
     void everyHitATowerDealsCarriesItsOwnOriginAndNoOtherTowersOne() {
-        SniperTower first = TowerFixtures.sniper(this.context, 1, 1);
-        SniperTower second = TowerFixtures.sniper(this.context, 2, 2);
+        ComposedTower<SniperTower> first = TowerFixtures.sniper(this.context, 1, 1);
+        ComposedTower<SniperTower> second = TowerFixtures.sniper(this.context, 2, 2);
         FakeEnemyMob target = FakeEnemyMob.at(0, 0);
 
-        first.hits().deal(target, Damage.physical(1));
-        first.hits().dealPeriodic(target, Damage.physical(1));
-        second.hits().deal(target, Damage.physical(1));
+        first.parts().hits().deal(target, Damage.physical(1));
+        first.parts().hits().dealPeriodic(target, Damage.physical(1));
+        second.parts().hits().deal(target, Damage.physical(1));
 
         List<AttackOrigin> origins = target.attackers().stream().map(AttackProfile::origin).toList();
         assertThat(origins.get(0)).isSameAs(origins.get(1)).isNotSameAs(AttackOrigin.none());
@@ -891,11 +891,11 @@ class AbstractTowerTest {
 
     @Test
     void damageAbsorbedByAShieldCountsTowardDamageDealtButNotAKill() {
-        SniperTower tower = TowerFixtures.sniper(this.context, 0, 0);
+        ComposedTower<SniperTower> tower = TowerFixtures.sniper(this.context, 0, 0);
         EnemyMob enemy = EnemyFixtures.plainMob(this.context, 50, 3);
         enemy.applyEffect(Effect.shield(5000f, 100, DamageSink.none()));
 
-        tower.hits().deal(enemy, Damage.physical(3000), AttackProfile.none());
+        tower.parts().hits().deal(enemy, Damage.physical(3000), AttackProfile.none());
 
         assertThat(tower.getDamageDealt()).isEqualTo(3000);
         assertThat(tower.getKillCount()).isZero();

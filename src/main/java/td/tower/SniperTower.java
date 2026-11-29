@@ -5,6 +5,7 @@ import td.damage.Damage;
 import td.damage.DamageType;
 import td.effect.Effect;
 import td.enemy.EnemyMob;
+import td.enemy.EnemyRegistry;
 import td.enemy.HitResult;
 import td.stat.StatBreakdown;
 import td.stat.StatModifier;
@@ -35,8 +36,8 @@ import td.tower.targeting.Viewpoint;
 import td.tower.upgrade.OwnedMechanics;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeState;
+import td.util.RandomSource;
 import td.util.ThreadConfined;
-import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -56,7 +57,7 @@ import java.util.function.Function;
  * and lets them react to how it landed.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class SniperTower extends AbstractTower {
+public final class SniperTower implements TowerKind, TowerSheetContent {
 
     public static final int PRICE = 25;
     public static final float DAMAGE_POINTS = 20f;
@@ -76,21 +77,41 @@ public final class SniperTower extends AbstractTower {
     private static final List<TowerTerm> ROUNDS = List.of(TowerTerm.FOURTH_SHOT, TowerTerm.SILVER_ROUND,
             TowerTerm.HOLLOW_POINT);
 
-    private final TowerStatPublisher published = this.published();
-    private final ShotArming arming = this.arming();
-    private final TowerHits hits = this.hits();
-    private final TowerStatuses statuses = this.statuses();
-    private final TurretAim turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, this.restHeading());
+    static final TowerBaseStats BASE = new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
+            .withCritChance(CRIT_CHANCE).withCritMultiplier(CRIT_MULTIPLIER)
+            .with(TowerStat.AIM_STACKS, 0f).with(TowerStat.AIM_STACKS_PER_SHOT, 0f);
+
+    private final TowerSite site;
+    private final TurnClock clock;
+    private final EnemyRegistry enemies;
+    private final RandomSource random;
+    private final TowerStatPublisher published;
+    private final ShotArming arming;
+    private final TowerHits hits;
+    private final TowerStatuses statuses;
+    private final TurretAim turretAim;
     private final OwnedMechanics<SniperMechanic> mechanics = new OwnedMechanics<>(SniperUpgrades.MECHANICS);
     private SniperFight fight = SniperFight.ready();
     // The last shot as it landed and was fired, kept past a wave's end for the look.
     private Optional<ShotTrace> lastShot = Optional.empty();
     private OptionalInt firedAt = OptionalInt.empty();
 
-    public SniperTower(GameWorld context, int x, int y, int paid) {
-        super(TowerFactory.Type.SNIPER, SniperUpgrades.TREE, new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
-                .withCritChance(CRIT_CHANCE).withCritMultiplier(CRIT_MULTIPLIER)
-                .with(TowerStat.AIM_STACKS, 0f).with(TowerStat.AIM_STACKS_PER_SHOT, 0f), context, x, y, paid);
+    SniperTower(TowerSite site, TurnClock clock, TowerStatPublisher published, ShotArming arming, TowerHits hits,
+                TowerStatuses statuses, EnemyRegistry enemies, RandomSource random) {
+        this.site = site;
+        this.clock = clock;
+        this.published = published;
+        this.arming = arming;
+        this.hits = hits;
+        this.statuses = statuses;
+        this.enemies = enemies;
+        this.random = random;
+        this.turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, this.site.restHeading());
+    }
+
+    /** Whether a range upgrade carries it past its base range, which a longer barrel shows. */
+    public boolean reachesPastItsBase() {
+        return this.published.reachesPastItsBase();
     }
 
     private static boolean growsWithSteadyAim(HitBonus bonus) {
@@ -98,15 +119,35 @@ public final class SniperTower extends AbstractTower {
     }
 
     @Override
-    protected OwnedMechanics<SniperMechanic> ownedMechanics() {
+    public OwnedMechanics<SniperMechanic> ownedMechanics() {
         return this.mechanics;
+    }
+
+    @Override
+    public TowerSheetContent sheet() {
+        return this;
+    }
+
+    @Override
+    public BuffEmitter emitter() {
+        return BuffEmitter.none();
+    }
+
+    @Override
+    public boolean isPassive() {
+        return false;
+    }
+
+    @Override
+    public String displayName() {
+        return TowerFactory.Type.SNIPER.displayName();
     }
 
     /** Whom it may shoot and how it picks. */
     private SniperSpec spec() {
-        Viewpoint view = this.viewpoint(0f);
+        Viewpoint view = this.site.viewpoint(this.published.stats().rangeReal());
         SniperSpec spec = SniperSpec.from(view);
-        return this.upgrades().targeting()
+        return this.published.upgrades().targeting()
                 .map(priority -> spec.aimingAt(new SniperAim(priority.selector(this.pickContext(view)), priority.label())))
                 .orElse(spec);
     }
@@ -118,11 +159,11 @@ public final class SniperTower extends AbstractTower {
 
     private Optional<EnemyMob> findEnemy(SniperSpec spec) {
         TargetSelector selector = PreferringSelector.priority(spec.aim().selector());
-        return selector.selectFrom(spec.reach().matching(this.context.enemies()));
+        return selector.selectFrom(spec.reach().matching(this.enemies));
     }
 
     @Override
-    protected void act(int gameTime) {
+    public void act(int gameTime) {
         this.fight.focus.advance();
         this.published.holdFocus(this.steadyAimStacks());
         this.landArrived();
@@ -131,17 +172,17 @@ public final class SniperTower extends AbstractTower {
             this.fight.target.ifPresent(enemy -> this.fire(enemy, this.mechanics.all()));
         }
         this.fight.clock.advance(this.published.stats().attackRate());
-        this.turnTurret(this.turretAim, this.fight.target);
+        this.site.turn(this.turretAim, this.fight.target);
     }
 
     @Override
-    protected void endFight() {
+    public void endFight() {
         this.fight = SniperFight.ready();
         this.published.holdFocus(0);
     }
 
     @Override
-    protected void takeRestPose() {
+    public void takeRestPose() {
         this.turretAim.rest();
     }
 
@@ -156,7 +197,7 @@ public final class SniperTower extends AbstractTower {
         double firedRate = this.published.stats().attackRate();
         AimLock lock = this.fight.focus.lock(target, this.aimStackCap(), this.aimStacksPerShot());
         this.published.holdFocus(this.steadyAimStacks());
-        float rangeShare = (float) (Math.hypot(target.getX() - this.centerX, target.getY() - this.centerY)
+        float rangeShare = (float) (Math.hypot(target.getX() - this.site.centerX(), target.getY() - this.site.centerY())
                 / stats.rangeReal());
         HitAdjustment adjustment = this.arming.adjustment(target, HitKind.DIRECT, rangeShare, stats, lock.stacks(),
                 lock.fresh());
@@ -167,9 +208,9 @@ public final class SniperTower extends AbstractTower {
         }
         ShotChain chain = ShotChain.of(unshaped);
         SniperShot shot = chain.shapedFor(target, owned);
-        this.fight.bullets.add(new Fired(new Bullet(shot, stats, target, this.flightFrom(this.centerX, this.centerY, target)),
+        this.fight.bullets.add(new Fired(new Bullet(shot, stats, target, this.flightFrom(this.site.centerX(), this.site.centerY(), target)),
                 chain));
-        this.firedAt = OptionalInt.of(this.tickNow());
+        this.firedAt = OptionalInt.of(this.clock.now());
         // The wait after a shot is the period at the rate it was fired with, its own bonus added; the clock counts it
         // at the rate the stacks it built give, so it is paid as a share of the period at that rate.
         this.fight.clock.spend(this.published.stats().attackRate() / (firedRate + shot.attackSpeedBonus()));
@@ -177,15 +218,15 @@ public final class SniperTower extends AbstractTower {
 
     /** A flight from {@code x, y} to {@code target}, starting now. */
     private ShotFlight flightFrom(double x, double y, EnemyMob target) {
-        return ShotFlight.across(this.tickNow(), Math.hypot(target.getX() - x, target.getY() - y),
-                BULLET_CELLS_PER_TICK * this.cellPixels(), MIN_FLIGHT_TICKS);
+        return ShotFlight.across(this.clock.now(), Math.hypot(target.getX() - x, target.getY() - y),
+                BULLET_CELLS_PER_TICK * this.site.cellPixels(), MIN_FLIGHT_TICKS);
     }
 
     /** Lands every hop and every bullet whose flight ends now. */
     private void landArrived() {
-        Arrivals.takeDue(this.fight.hops, hopping -> hopping.hop().bullet().landsAt(), this.tickNow())
+        Arrivals.takeDue(this.fight.hops, hopping -> hopping.hop().bullet().landsAt(), this.clock.now())
                 .forEach(hopping -> this.land(hopping.hop().bullet(), hopping.chain()));
-        Arrivals.takeDue(this.fight.bullets, fired -> fired.bullet().landsAt(), this.tickNow())
+        Arrivals.takeDue(this.fight.bullets, fired -> fired.bullet().landsAt(), this.clock.now())
                 .forEach(fired -> this.lastShot = Optional.of(this.land(fired.bullet(), fired.chain())));
     }
 
@@ -224,7 +265,7 @@ public final class SniperTower extends AbstractTower {
     }
 
     private ShotTrace traceOf(Bullet bullet, boolean critical) {
-        return new ShotTrace(bullet.target().position(), critical, bullet.shot(), this.tickNow());
+        return new ShotTrace(bullet.target().position(), critical, bullet.shot(), this.clock.now());
     }
 
     /** The bullet's hit on its target, with the stats it was fired with. */
@@ -290,15 +331,14 @@ public final class SniperTower extends AbstractTower {
      * whole rhythm rather than the node's own share of it.
      */
     @Override
-    public NodeWords wordsOf(UpgradeNode node) {
-        NodeWords words = super.wordsOf(node);
+    public NodeWords wordsOf(UpgradeNode node, NodeWords words) {
         boolean deepens = node.effects().hitBonuses().stream().anyMatch(SniperTower::growsWithSteadyAim)
                 || !node.effects().modifiers().get(TowerStat.AIM_STACKS).equals(StatModifier.none());
         if (node.equals(SniperUpgrades.STEADY_AIM) || !deepens) {
             return words;
         }
         List<UpgradeNode> with = SniperUpgrades.TREE.pathTo(node);
-        UpgradeState owned = this.upgrades();
+        UpgradeState owned = this.published.upgrades();
         for (UpgradeNode added : with) {
             owned = owned.owned().contains(added) ? owned : owned.with(added);
         }
@@ -313,7 +353,7 @@ public final class SniperTower extends AbstractTower {
     /** Whether its focus is full and a hit bonus beyond Steady Aim's own grows with every stack of it. */
     public boolean keenAtFullFocus() {
         return this.fight.focus.stacks() >= this.aimStackCap()
-                && this.upgrades().hitBonuses().stream()
+                && this.published.upgrades().hitBonuses().stream()
                         .anyMatch(bonus -> growsWithSteadyAim(bonus) && !bonus.equals(SniperUpgrades.STEADY_AIM_BONUS));
     }
 
@@ -359,7 +399,7 @@ public final class SniperTower extends AbstractTower {
         List<TowerBuffState> states = new ArrayList<>();
         int stacks = this.steadyAimStacks();
         if (stacks > 0) {
-            List<TermText> parts = new ArrayList<>(this.upgrades().hitBonuses().stream()
+            List<TermText> parts = new ArrayList<>(this.published.upgrades().hitBonuses().stream()
                     .filter(SniperTower::growsWithSteadyAim)
                     .map(bonus -> bonus.adjustment().describe())
                     .toList());
@@ -371,8 +411,9 @@ public final class SniperTower extends AbstractTower {
         return FightReadout.of(states);
     }
 
-    public <R> R accept(TowerVisitor<R> visitor) {
-        return visitor.visitSniperTower(this);
+    @Override
+    public <R> R accept(Tower tower, TowerVisitor<R> visitor) {
+        return visitor.visitSniperTower(tower, this);
     }
 
     /** A bullet on its way, with the shot it starts. */
@@ -402,7 +443,7 @@ public final class SniperTower extends AbstractTower {
             SniperTower.this.hits.deal(target, Damage.physical(EXECUTION_DAMAGE), finisher);
             if (target.isDead()) {
                 SniperTower.this.fight.lastExecution = Optional.of(new Execution(target.position(),
-                        SniperTower.this.tickNow(), target));
+                        SniperTower.this.clock.now(), target));
             }
             return target.isDead();
         }
@@ -422,13 +463,13 @@ public final class SniperTower extends AbstractTower {
 
         @Override
         public void ricochet(EnemyMob from, float reachCells, int maxHops) {
-            float reach = reachCells * SniperTower.this.cellPixels();
+            float reach = reachCells * SniperTower.this.site.cellPixels();
             List<EnemyMob> others = this.chain.hopTargets(InRangeTargetQuery.visible(from.position(), reach)
-                    .matching(SniperTower.this.context.enemies()), maxHops);
+                    .matching(SniperTower.this.enemies), maxHops);
             if (others.isEmpty()) {
                 return;
             }
-            EnemyMob next = others.get(SniperTower.this.context.random().nextIndex(others.size()));
+            EnemyMob next = others.get(SniperTower.this.random.nextIndex(others.size()));
             SniperShot hop = this.chain.shapedFor(next, SniperTower.this.mechanics.all()).asRounds(List.of());
             SniperTower.this.fight.hops.add(new Hopping(new Hop(from.position(), new Bullet(hop, this.landed.stats(), next,
                     SniperTower.this.flightFrom(from.getX(), from.getY(), next)), this.chain.unshaped().rounds()),

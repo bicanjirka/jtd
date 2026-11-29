@@ -52,7 +52,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     private static final Comparator<TowerSpriteDraw> BACK_TO_FRONT = Comparator.comparingDouble(TowerSpriteDraw::centerY)
             .thenComparingDouble(TowerSpriteDraw::centerX);
     private static final TowerVisitor<TowerLook> BODY_LOOK = new TowerVisitor<>() {
-        public TowerLook visitSniperTower(SniperTower tower) {
+        public TowerLook visitSniperTower(Tower tower, SniperTower sniper) {
             return TowerLook.SNIPER;
         }
 
@@ -332,8 +332,8 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         this.sprite(tower, bodyLookOf(tower), pose, aim.radiansAt(this.interpolationAlpha) + scan);
     }
 
-    public Void visitSniperTower(SniperTower tower) {
-        this.aimed(tower, poseOf(tower, this.gameTime), tower.getTurretAim(), tower.getCurrentTarget().isEmpty());
+    public Void visitSniperTower(Tower tower, SniperTower sniper) {
+        this.aimed(tower, poseOf(sniper, this.gameTime), sniper.getTurretAim(), sniper.getCurrentTarget().isEmpty());
         return null;
     }
 

@@ -58,8 +58,8 @@ class AuraTowerTest {
     @Test
     void aTowerInTheLightTakesLessJamThanOneOutsideIt() {
         this.beaconWith();
-        SniperTower lit = this.place(TowerFixtures.sniper(this.context, 0, 0));
-        SniperTower dark = this.place(TowerFixtures.sniper(this.context, (int) this.outside(), 0));
+        ComposedTower<SniperTower> lit = this.place(TowerFixtures.sniper(this.context, 0, 0));
+        ComposedTower<SniperTower> dark = this.place(TowerFixtures.sniper(this.context, (int) this.outside(), 0));
         DisruptionAura jammer = new DisruptionAura(20f, 0.4f, 0.2f);
         this.context.disruptions().add(lit.getX(), lit.getY(), jammer);
         this.context.disruptions().add(dark.getX(), dark.getY(), jammer);
@@ -67,20 +67,20 @@ class AuraTowerTest {
         lit.beginTick(1);
         dark.beginTick(1);
 
-        assertThat(dark.published().stats().attackRate()).isLessThan(1.0);
-        assertThat(lit.published().stats().attackRate()).isGreaterThan(dark.published().stats().attackRate());
+        assertThat(dark.parts().published().stats().attackRate()).isLessThan(1.0);
+        assertThat(lit.parts().published().stats().attackRate()).isGreaterThan(dark.parts().published().stats().attackRate());
     }
 
     @Test
     void twoLightsOverATowerStack() {
         AuraTower first = this.beaconWith();
-        SniperTower lit = this.place(TowerFixtures.sniper(this.context, 0, 0));
-        float underOne = lit.published().stats().value(TowerStat.DISRUPTION_TAKEN);
+        ComposedTower<SniperTower> lit = this.place(TowerFixtures.sniper(this.context, 0, 0));
+        float underOne = lit.parts().published().stats().value(TowerStat.DISRUPTION_TAKEN);
 
         this.beaconAt(0, 0);
 
         assertThat(underOne).isEqualTo(first.light().get(TowerStat.DISRUPTION_TAKEN).multiply());
-        assertThat(lit.published().stats().value(TowerStat.DISRUPTION_TAKEN)).isCloseTo(underOne * underOne, within(1e-6f));
+        assertThat(lit.parts().published().stats().value(TowerStat.DISRUPTION_TAKEN)).isCloseTo(underOne * underOne, within(1e-6f));
     }
 
     @Test
@@ -106,12 +106,12 @@ class AuraTowerTest {
     @Test
     void sellingTheBeaconTakesItsLightAway() {
         this.context.economy().startEconomy(100, 5);
-        SniperTower lit = this.place(TowerFixtures.sniper(this.context, 0, 0));
+        ComposedTower<SniperTower> lit = this.place(TowerFixtures.sniper(this.context, 0, 0));
         AuraTower beacon = this.beaconAt(0, 0);
 
         this.context.towers().sell(beacon);
 
-        assertThat(lit.published().stats().value(TowerStat.DISRUPTION_TAKEN)).isEqualTo(1f);
+        assertThat(lit.parts().published().stats().value(TowerStat.DISRUPTION_TAKEN)).isEqualTo(1f);
     }
 
     @Test
@@ -336,14 +336,14 @@ class AuraTowerTest {
     @Test
     void aBeaconWithoutItsLanternLightsTowersButGivesThemNothingAndRevealsNothing() {
         AuraTower beacon = this.place(TowerFixtures.aura(this.context, 0, 0));
-        SniperTower near = this.place(TowerFixtures.sniper(this.context, 0, 0));
+        ComposedTower<SniperTower> near = this.place(TowerFixtures.sniper(this.context, 0, 0));
         FakeEnemyMob inside = FakeEnemyMob.ghostAt(0, 0);
         this.enemies(inside);
 
         beacon.doTick(1);
 
         assertThat(beacon.litTowers()).containsExactly(near);
-        assertThat(near.published().stats().value(TowerStat.DISRUPTION_TAKEN)).isEqualTo(1f);
+        assertThat(near.parts().published().stats().value(TowerStat.DISRUPTION_TAKEN)).isEqualTo(1f);
         assertThat(inside.appliedEffects()).isEmpty();
     }
 

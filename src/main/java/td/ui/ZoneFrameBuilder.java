@@ -32,7 +32,7 @@ final class ZoneFrameBuilder {
     private static final float ENDING_SHARE = 0.25f;
 
     private static final TowerVisitor<Optional<Field>> FIELD = new TowerVisitor<>() {
-        public Optional<Field> visitSniperTower(SniperTower tower) {
+        public Optional<Field> visitSniperTower(Tower tower, SniperTower sniper) {
             return Optional.empty();
         }
 

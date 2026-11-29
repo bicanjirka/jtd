@@ -290,29 +290,29 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
      * fading fast; each ricochet as a green streak on an arc from enemy to enemy; and an execution as a ring that
      * bursts into shards.
      */
-    public Void visitSniperTower(SniperTower tower) {
+    public Void visitSniperTower(Tower tower, SniperTower sniper) {
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
-        for (Bullet bullet : tower.bulletsInFlight()) {
-            this.tracer(tower, tier, (float) bullet.target().getX(), (float) bullet.target().getY(),
+        for (Bullet bullet : sniper.bulletsInFlight()) {
+            this.tracer(tower, sniper, tier, (float) bullet.target().getX(), (float) bullet.target().getY(),
                     this.flown(bullet), bullet.sureCrit(), bullet.shot().rounds(), 1f);
         }
-        Optional<ShotTrace> shot = tower.lastShot();
+        Optional<ShotTrace> shot = sniper.lastShot();
         if (shot.isPresent()) {
             ShotTrace trace = shot.get();
             float age = (this.gameTime - trace.landedAt() + (float) this.interpolationAlpha) / TRACER_FADE_TICKS;
             if (age < 1f) {
-                this.tracer(tower, tier, trace.toX(), trace.toY(), 1f, trace.critical(), trace.shot().rounds(), 1f - age);
+                this.tracer(tower, sniper, tier, trace.toX(), trace.toY(), 1f, trace.critical(), trace.shot().rounds(), 1f - age);
             }
         }
-        for (Hop hop : tower.hopsInFlight()) {
+        for (Hop hop : sniper.hopsInFlight()) {
             this.hop(hop, this.flown(hop.bullet()));
         }
-        tower.lastExecution().ifPresent(this::execution);
-        this.laser(tower, tier);
-        this.casing(tower, tier);
-        if (tower.frenzied()) {
+        sniper.lastExecution().ifPresent(this::execution);
+        this.laser(tower, sniper, tier);
+        this.casing(tower, sniper, tier);
+        if (sniper.frenzied()) {
             TowerFoundations.Foundation foundation = TowerFoundations.of(TowerLook.SNIPER, tier,
-                    TowerSpriteFrameBuilder.poseOf(tower, this.gameTime));
+                    TowerSpriteFrameBuilder.poseOf(sniper, this.gameTime));
             this.add(new EmbersDraw(tower.getX(), (float) (tower.getY() - TowerFoundations.LIFT
                     * (foundation.top() + EMBERS_ABOVE_CELLS) * this.scale), this.scale, this.tickSeconds(),
                     TowerSpriteFrameBuilder.seedOf(tower)));
@@ -331,15 +331,15 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     }
 
     /** The cartridge its last shot threw from the breech. */
-    private void casing(SniperTower tower, int tier) {
-        OptionalInt since = tower.ticksSinceFired(this.gameTime, CASING_TICKS);
+    private void casing(Tower tower, SniperTower sniper, int tier) {
+        OptionalInt since = sniper.ticksSinceFired(this.gameTime, CASING_TICKS);
         if (since.isEmpty()) {
             return;
         }
         TowerFoundations.Foundation foundation = TowerFoundations.of(TowerLook.SNIPER, tier,
-                TowerSpriteFrameBuilder.poseOf(tower, this.gameTime));
+                TowerSpriteFrameBuilder.poseOf(sniper, this.gameTime));
         this.add(new CasingDraw(tower.getX(), tower.getY(), this.scale,
-                (float) tower.getTurretAim().radiansAt(this.interpolationAlpha),
+                (float) sniper.getTurretAim().radiansAt(this.interpolationAlpha),
                 (float) (foundation.top() + CASING_ABOVE_CELLS), this.progressOf(since.getAsInt(), CASING_TICKS)));
     }
 
@@ -364,11 +364,11 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     }
 
     /** A bullet {@code flown} of the way from the Sniper's muzzle to {@code toX, toY}. */
-    private void tracer(SniperTower tower, int tier, float toX, float toY, float flown, boolean critical,
+    private void tracer(Tower tower, SniperTower sniper, int tier, float toX, float toY, float flown, boolean critical,
                         List<TowerTerm> rounds, float alpha) {
         double heading = Math.atan2(toY - tower.getY(), toX - tower.getX());
         Point2D.Float muzzle = TowerSprites.muzzle(TowerLook.SNIPER, tier,
-                TowerSpriteFrameBuilder.poseOf(tower, this.gameTime), tower.getX(), tower.getY(), this.scale, heading);
+                TowerSpriteFrameBuilder.poseOf(sniper, this.gameTime), tower.getX(), tower.getY(), this.scale, heading);
         this.add(new BulletDraw(roundOf(rounds, critical), muzzle.x, muzzle.y, toX, toY, 0f, flown, alpha,
                 this.scale, this.tickSeconds()));
     }
@@ -416,16 +416,16 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     }
 
     /** The hunting scope's laser from its lens to the enemy it singles out, while it does. */
-    private void laser(SniperTower tower, int tier) {
-        if (tower.huntsItsTarget()) {
-            tower.getCurrentTarget().ifPresent(target -> this.laser(tower, tier, target));
+    private void laser(Tower tower, SniperTower sniper, int tier) {
+        if (sniper.huntsItsTarget()) {
+            sniper.getCurrentTarget().ifPresent(target -> this.laser(tower, sniper, tier, target));
         }
     }
 
-    private void laser(SniperTower tower, int tier, EnemyMob target) {
-        double aim = tower.getTurretAim().radiansAt(this.interpolationAlpha);
+    private void laser(Tower tower, SniperTower sniper, int tier, EnemyMob target) {
+        double aim = sniper.getTurretAim().radiansAt(this.interpolationAlpha);
         TowerFoundations.Foundation foundation = TowerFoundations.of(TowerLook.SNIPER, tier,
-                TowerSpriteFrameBuilder.poseOf(tower, this.gameTime));
+                TowerSpriteFrameBuilder.poseOf(sniper, this.gameTime));
         float lensX = (float) (tower.getX()
                 + (Math.cos(aim) * LENS_ALONG_CELLS - Math.sin(aim) * LENS_ACROSS_CELLS) * this.scale);
         float lensY = (float) (tower.getY()

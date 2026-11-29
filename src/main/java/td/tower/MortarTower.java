@@ -106,7 +106,7 @@ public final class MortarTower extends AbstractTower {
 
     private static final TowerVisitor<Optional<MortarTower>> AS_MORTAR = new TowerVisitor<>() {
         @Override
-        public Optional<MortarTower> visitSniperTower(SniperTower tower) {
+        public Optional<MortarTower> visitSniperTower(Tower tower, SniperTower sniper) {
             return Optional.empty();
         }
 

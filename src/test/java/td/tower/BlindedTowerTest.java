@@ -22,14 +22,14 @@ class BlindedTowerTest {
 
     private HitResult hitWithRoll(double roll, boolean blinded) {
         GameWorld world = WorldFixtures.newWorldOnBoard(() -> roll, 32, 500, 500);
-        SniperTower tower = TowerFixtures.sniper(world, 0, 0);
+        ComposedTower<SniperTower> tower = TowerFixtures.sniper(world, 0, 0);
         if (blinded) {
-            world.zones().add(Zone.blinding(tower.centerX, tower.centerY, 64, Zone.UNTIL_WAVE_END,
+            world.zones().add(Zone.blinding(tower.getX(), tower.getY(), 64, Zone.UNTIL_WAVE_END,
                     DisruptionPenalty.blinding(MISS_CHANCE), ZoneOwner.nobody()));
         }
         tower.beginTick(1);
         EnemyMob enemy = EnemyFixtures.plainMob(world, 1000, 3);
-        return tower.hits().land(enemy, Damage.physical(100), AttackProfile.none());
+        return tower.parts().hits().land(enemy, Damage.physical(100), AttackProfile.none());
     }
 
     @Test

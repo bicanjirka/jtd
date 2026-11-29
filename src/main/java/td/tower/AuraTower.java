@@ -61,7 +61,7 @@ public final class AuraTower extends AbstractTower {
     /** The mark each kind of tower leaves, as Prism carries it; none for a tower that leaves none. */
     private static final TowerVisitor<Optional<PrismMark>> MARK_OF = new TowerVisitor<>() {
         @Override
-        public Optional<PrismMark> visitSniperTower(SniperTower tower) {
+        public Optional<PrismMark> visitSniperTower(Tower tower, SniperTower sniper) {
             return Optional.of(PrismMark.SUNDER);
         }
 
@@ -98,7 +98,7 @@ public final class AuraTower extends AbstractTower {
 
     private static final TowerVisitor<Optional<AuraTower>> AS_BEACON = new TowerVisitor<>() {
         @Override
-        public Optional<AuraTower> visitSniperTower(SniperTower tower) {
+        public Optional<AuraTower> visitSniperTower(Tower tower, SniperTower sniper) {
             return Optional.empty();
         }
 

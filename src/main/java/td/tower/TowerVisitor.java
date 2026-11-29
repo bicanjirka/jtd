@@ -5,7 +5,7 @@ package td.tower;
  * a method forces every visitor to handle the new tower.
  */
 public interface TowerVisitor<R> {
-    R visitSniperTower(SniperTower tower);
+    R visitSniperTower(Tower tower, SniperTower sniper);
 
     R visitSplashTower(SplashTower tower);
 
