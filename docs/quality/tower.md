@@ -11,6 +11,26 @@ decided to keep: do not re-open "Kept" rows).
 **Harness:** every phase from 2 on touches per-tick code. Run `td.PerformanceHarness` and its `beacons` loadout
 before phase 1 and after each phase.
 
+## Kinds under their limits, as carried out
+
+- Each kind gave up the jobs it already did apart, as package-private parts in its package: the Aerie its sheet,
+  brood (the nest and the counts toward a Release), ice and impact; the Beacon its light (the spec fold and the light
+  it gives), Prism and sheet; the Sniper its focus (`SteadyAim`), flights, rifle, sights and sheet; the Burst its
+  lightning, hexes, passive, blasts, casts, flight and sheet; the Mortar its rules (the spec fold), shells (flight,
+  blast and ground sizes), magazine (loading and odds), aim, impact, profiles and sheet.
+- A part that keeps fight state holds it in a holder of its own that its `endFight()` replaces whole; the kind's
+  `endFight()` calls each in turn. What outlasts a wave stays outside the holders: the Sniper's last shot and
+  `firedAt`, the Aerie's quiet and fighting clocks, the Beacon's `stirredAt`, the Mortar's blast marks, magazine and
+  `firedAt`.
+- The kinds keep the queries `td.ui`, the save and the bench read, each a one-line delegate where a part holds the
+  answer; no call in `td.ui` changed.
+- Aerie, Beacon and Sniper are under both limits; Burst and Mortar are under the file length and still owe `fanOut`
+  (37 and 43 types). What they still name is their fixed surface: the records `td.ui` reads of them, the `TowerKind`
+  contract's types, the collaborators their blueprint hands them and their parts. A further cut would only move a
+  type from the kind to a part that forwards it.
+- Helpers only the narrow enemy interface reads take it (`EnemyPosition`, `EnemyTarget`, `EffectStatus`,
+  `HeldEffects`). Signatures that hand an `EnemyMob` on to `TargetSelector`, `TowerHits` or a ledger keep it.
+
 ## Phase 6 steps 1-2 as carried out
 
 - Every kind sits in its package (`td.tower.sniper.SniperTower`, ... `td.tower.aura.AuraTower`,
