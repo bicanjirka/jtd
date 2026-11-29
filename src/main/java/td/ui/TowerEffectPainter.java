@@ -18,7 +18,6 @@ import td.ui.render.RingDraw;
 import td.ui.render.ShadowDraw;
 import td.ui.render.SpellDraw;
 import td.ui.render.SplashDraw;
-import td.ui.render.StreamDraw;
 import td.ui.render.TowerEffectDraw;
 import td.ui.render.TowerMomentDraw;
 import td.ui.render.TowerStatusDraw;
@@ -53,7 +52,6 @@ final class TowerEffectPainter {
                     RoleColors.colorFor(Palette.TOWER_SUNDIAL_UMBRA));
             case WardOutlineDraw ward -> this.strokes.paintWardOutline(g2, ward);
             case RingDraw ring -> this.strokes.paintRing(g2, ring);
-            case StreamDraw stream -> this.strokes.paintStream(g2, stream);
             case NestDraw nest -> TowerLifeArt.nest(g2, nest);
             case FlockDraw flock -> TowerLifeArt.birds(g2, flock);
             case TowerMomentDraw moment -> this.moments.paint(g2, moment);

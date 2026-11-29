@@ -50,7 +50,6 @@ import td.ui.render.SpellBlastDraw;
 import td.ui.render.SpellOrbDraw;
 import td.ui.render.SplashDraw;
 import td.ui.render.SteamDraw;
-import td.ui.render.StreamDraw;
 import td.ui.render.ThunderboltDraw;
 import td.ui.render.TollMarkDraw;
 import td.ui.render.TowerGroundDraw;
@@ -92,7 +91,7 @@ enum DrawHeight {
                  EnemyIceDraw _, EnemyEggDraw _, EnemyBurstDraw _, EffectPulseDraw _, CritSparkDraw _, ShockDraw _,
                  ExecutionDraw _, LitEnemyDraw _, CasingDraw _, SteamDraw _, ShellCarryDraw _, MuzzleBlastDraw _,
                  FootDustDraw _, PumpSteamDraw _, EmbersDraw _ -> STANDING;
-            case BeamDraw _, TracerDraw _, BulletDraw _, LaserDraw _, StreamDraw _, FlameDraw _, CannonballDraw _,
+            case BeamDraw _, TracerDraw _, BulletDraw _, LaserDraw _, FlameDraw _, CannonballDraw _,
                  SpellOrbDraw _, CurseDraw _ -> LOW_AIR;
             case BlastDraw blast -> blast.look() == BlastLook.NUKE ? HIGH_AIR : LOW_AIR;
             case NestDraw _, FlockDraw _, MissileDraw _, SmokeDraw _, ThunderboltDraw _ -> HIGH_AIR;

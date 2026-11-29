@@ -32,8 +32,6 @@ public enum Palette implements ColorRole {
     TOWER_SNIPER_LASER,
     /** A Silver Rounds shot. */
     TOWER_SNIPER_SILVER,
-    /** A bullet's head, and the whole streak of one that crit. */
-    TOWER_SNIPER_TRACER,
     /** A blast's first flash. */
     TOWER_SPLASH_FLASH,
     /** A blast's ring as it spreads, bright... */
@@ -55,12 +53,8 @@ public enum Palette implements ColorRole {
     TOWER_SPLASH_CAST,
     /** The rune over an enemy carrying a hex. */
     HEX_RUNE,
-    /** The flame's outer tongue, then its middle one. */
-    TOWER_STREAM_OUTER,
+    /** The flame terms' tone. */
     TOWER_STREAM_MIDDLE,
-    /** Soulfire's outer tongue, then its middle one. */
-    TOWER_SOULFIRE_OUTER,
-    TOWER_SOULFIRE_MIDDLE,
     /** A Normal shell's iron, in a magazine's strip. */
     SHELL_NORMAL,
     /** The Heavy shell's band. */

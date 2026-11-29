@@ -5,7 +5,6 @@ import td.ui.render.IceWakeDraw;
 import td.ui.render.MarkerLook;
 import td.ui.render.Palette;
 import td.ui.render.RingDraw;
-import td.ui.render.StreamDraw;
 import td.ui.render.TowerStatusDraw;
 import td.ui.render.TracerDraw;
 import td.ui.render.WardOutlineDraw;
@@ -14,7 +13,6 @@ import td.ui.render.ZoneArcDraw;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.Shape;
 import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Arc2D;
@@ -22,7 +20,7 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 
-/** Paints the tower effects that are plain strokes and fills: beams, tracers, flame streams, rings and status marks. */
+/** Paints the tower effects that are plain strokes and fills: beams, tracers, rings and status marks. */
 final class TowerStrokePainter {
 
     /** A tracer is drawn in this many pieces; its back end at this share of the opacity and width of its head. */
@@ -35,63 +33,6 @@ final class TowerStrokePainter {
     private static final int ICE_WAKE_ALPHA = 120;
     private static final float ICE_WAKE_STROKE_CELLS = 0.035f;
     private static final float[] ICE_WAKE_DASH_CELLS = {0.08f, 0.07f};
-    /** How wide a tongue's root at the muzzle is, as a share of its reach. */
-    private static final float STREAM_ROOT_SHARE = 0.01f;
-    /** How much shorter a tongue is at its sides than along its middle. */
-    private static final float STREAM_SIDE_FALL = 0.10f;
-    /** How far a tongue's notches and tips reach, and by how much more at most, as shares of its reach. */
-    private static final float STREAM_NOTCH_REACH = 0.78f;
-    private static final float STREAM_NOTCH_SPREAD = 0.10f;
-    private static final float STREAM_TIP_REACH = 0.96f;
-    private static final float STREAM_TIP_SPREAD = 0.08f;
-    /** Seeds a flicker step leaves to its tongues, so no two tongues of one stream share their tips. */
-    private static final int STREAM_TONGUE_SEEDS = 7;
-
-    /** Each tongue of the stream, the outermost first, turned to its heading at the muzzle. */
-    void paintStream(Graphics2D g2, StreamDraw stream) {
-        AffineTransform save = g2.getTransform();
-        g2.translate(stream.originX(), stream.originY());
-        g2.rotate(stream.headingRadians());
-        for (int i = 0; i < stream.tongues().size(); i++) {
-            StreamDraw.Tongue tongue = stream.tongues().get(i);
-            g2.setColor(ColorAlpha.withAlpha(RoleColors.colorFor(tongue.palette()), Math.round(tongue.alpha() * 255)));
-            g2.fill(tongue(tongue, stream.flicker() * STREAM_TONGUE_SEEDS + i));
-        }
-        g2.setTransform(save);
-    }
-
-    /**
-     * A tongue along +x from the muzzle: its edge runs through tips and notches across its width, a little shorter
-     * toward its sides, each point's reach drawn from {@code seed}.
-     */
-    private static Shape tongue(StreamDraw.Tongue tongue, int seed) {
-        Path2D.Float path = new Path2D.Float();
-        float half = tongue.halfWidthRadians();
-        float root = tongue.reach() * STREAM_ROOT_SHARE;
-        path.moveTo(0, root);
-        path.lineTo(0, -root);
-        int points = tongue.tips() * 2;
-        for (int i = 0; i <= points; i++) {
-            float angle = -half + 2 * half * i / points;
-            float edge = 1f - STREAM_SIDE_FALL * Math.abs(angle / half);
-            float roll = jitter(seed, i);
-            float share = i % 2 == 0 ? STREAM_NOTCH_REACH + STREAM_NOTCH_SPREAD * roll
-                    : STREAM_TIP_REACH + STREAM_TIP_SPREAD * roll;
-            float r = tongue.reach() * edge * share;
-            path.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
-        }
-        path.closePath();
-        return path;
-    }
-
-    /** A value in [0, 1) from {@code seed} and {@code index}, the same every time they are. */
-    private static float jitter(int seed, int index) {
-        int h = seed * 0x9E3779B1 + index * 0x85EBCA6B;
-        h ^= h >>> 15;
-        h *= 0x2C1B3C6D;
-        h ^= h >>> 12;
-        return (h & 0xFFFF) / 65536f;
-    }
 
     /** The Ward's thin dashed rune line in Silence's colour, round every warded field at once. */
     void paintWardOutline(Graphics2D g2, WardOutlineDraw ward) {

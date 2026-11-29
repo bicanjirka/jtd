@@ -44,7 +44,6 @@ final class RoleColors {
             case TOWER_UPGRADE_READY -> new Color(0x6e, 0xe0, 0x8a);
             case TOWER_SNIPER_LASER -> new Color(255, 60, 60);
             case TOWER_SNIPER_SILVER -> new Color(170, 210, 255);
-            case TOWER_SNIPER_TRACER -> Color.WHITE;
             case TOWER_SPLASH_FLASH -> ColorAlpha.withAlpha(new Color(255, 245, 210), 170);
             case TOWER_SPLASH_DETONATION -> new Color(255, 200, 90);
             case TOWER_SPLASH_DETONATION_DARK -> new Color(120, 30, 20);
@@ -62,10 +61,7 @@ final class RoleColors {
             case TERM_HEAVY_SHELL -> new Color(242, 210, 138);
             case TOWER_SUNDIAL -> TowerLooks.color(TowerLook.PULSE);
             case TOWER_SUNDIAL_UMBRA -> new Color(0x6a58b0);
-            case TOWER_STREAM_OUTER -> new Color(0xe2402a);
             case TOWER_STREAM_MIDDLE -> new Color(0xff8a2a);
-            case TOWER_SOULFIRE_OUTER -> new Color(0x5a36b8);
-            case TOWER_SOULFIRE_MIDDLE -> new Color(0x8f6cf0);
             case PROJECTILE_CANNONBALL -> new Color(139, 90, 43);
             case PROJECTILE_NAPALM -> new Color(255, 130, 30);
             case PROJECTILE_TAR -> new Color(75, 60, 90);
