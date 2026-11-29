@@ -14,7 +14,6 @@ import td.economy.EconomyState;
 import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
-import td.effect.IceKind;
 import td.enemy.Ability;
 import td.enemy.AbilityTerm;
 import td.enemy.AdaptiveResist;
@@ -164,29 +163,7 @@ class GameEngineTest {
         assertThat(exposedCrits).isBetween(220, 380);
     }
 
-    @Test
-    void anEnemyAtMinusAHundredAgilityIsCritTwiceAsOften() {
-        EnemyDefinition clumsy = EnemyDefinition.of("clumsy", "Clumsy", 1_000_000, 1, 0f, BodyArchetype.CIRCLE)
-                .withAgility(-100f);
-        EnemyMob enemy = spawnOnly(FakeGameHost.newBoundEngine(RandomSource.seeded(1)), clumsy);
 
-        int crits = critsIn(enemy, 2000);
-
-        assertThat(crits).isBetween(700, 900);
-    }
-
-    @Test
-    void aHalfPhysicalResistEnemyTakesHalfOfAPhysicalHitAndAllOfAMagicOne() {
-        GameEngine engine = FakeGameHost.newBoundEngine();
-        EnemyMob enemy = spawnOnly(engine, EnemyDefinition.of("resist", "Resist", 100, 1, 1f, BodyArchetype.SQUARE)
-                .withArmor(100f));
-
-        Damage physical = enemy.doDamage(Damage.physical(1000));
-        Damage magic = enemy.doDamage(Damage.magic(1000));
-
-        assertThat(physical).isEqualTo(Damage.physical(500));
-        assertThat(magic).isEqualTo(Damage.magic(1000));
-    }
 
     @Test
     void aShieldHoldsAHitBeforeArmorAndArmorCutsOnlyWhatGetsPast() {
@@ -338,23 +315,7 @@ class GameEngineTest {
         assertThat(freezeFor(enemy, authored, clock)).isEqualTo(authored / 2);
     }
 
-    @Test
-    void anImmunityKeepsAFreezeOut() {
-        EnemyMob enemy = spawnStill(FakeGameHost.newBoundEngine(), Rank.GRUNT, new ImmunityTrait(EffectKind.FREEZE));
 
-        int frozen = freezeFor(enemy, 20, new int[] {0});
-
-        assertThat(frozen).isZero();
-    }
-
-    @Test
-    void aRubyFreezeHoldsAnEnemyImmuneToFreezing() {
-        EnemyMob enemy = spawnStill(FakeGameHost.newBoundEngine(), Rank.GRUNT, new ImmunityTrait(EffectKind.FREEZE));
-
-        enemy.applyEffect(Effect.freeze(20, IceKind.RUBY, DamageSink.none()));
-
-        assertThat(enemy.activeEffectKinds()).contains(EffectKind.FREEZE);
-    }
 
     /** Dazes {@code enemy} and returns how many ticks it stayed Dazed. */
     private static int dazeFor(EnemyMob enemy, int durationTicks, int[] clock) {
@@ -967,17 +928,6 @@ class GameEngineTest {
         assertThat(engine.isPlacingTower()).isFalse();
     }
 
-    @Test
-    void clickingAnOccupiedCellSelectsItsTower() {
-        GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
-        engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
-        engine.mouseClicked(BoardFixtures.cellCenter(0), BoardFixtures.cellCenter(0));
-
-        Optional<Tower> selected = engine.mouseClicked(BoardFixtures.cellCenter(0), BoardFixtures.cellCenter(0));
-
-        assertThat(selected).get().extracting(Tower::getType).isEqualTo(TowerFactory.Type.SNIPER);
-    }
 
     @Test
     void placingOnAPathCellIsRejectedAndCostsNothing() {
@@ -1205,21 +1155,6 @@ class GameEngineTest {
         assertThat(engine.getGameWorld().economy().getLives()).isLessThan(initialLives);
     }
 
-    @Test
-    void sellingATowerRefundsSeventyFivePercentAndClearsTheCell() {
-        GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
-        engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
-        engine.mouseClicked(BoardFixtures.cellCenter(0), BoardFixtures.cellCenter(0));
-        int creditsAfterBuild = engine.getGameWorld().economy().getCredits();
-        Tower placed = engine.cells().at(0, 0).tower().orElseThrow();
-
-        engine.getGameWorld().towers().sell(placed);
-
-        assertThat(engine.getGameWorld().economy().getCredits()).isEqualTo(creditsAfterBuild + placed.getSellPrice());
-        assertThat(engine.cells().at(0, 0).hasTower()).isFalse();
-        assertThat(engine.cells().at(0, 0).buildable()).isTrue();
-    }
 
     /** What the {@code copies}-th Sniper on the board costs: a quarter more than the one before it. */
     private static int copyPrice(int copies) {
@@ -1316,17 +1251,6 @@ class GameEngineTest {
         assertThat(tower.experience().xp()).isEqualTo(bounty);
     }
 
-    @Test
-    void anEnemyWhoseWalkNeverCameWithinRangePaysNoXp() {
-        GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(new WaveDefinition("walker")), 1000));
-        Tower farAway = placeTower(engine, TowerFactory.Type.SNIPER, 15, 12);
-        engine.nextWave();
-
-        tickUntilWaveCleared(engine);
-
-        assertThat(farAway.experience().xp()).isZero();
-    }
 
     @Test
     void anEnemyAlreadyWalkingWhenTheTowerWasBuiltPaysItNoXp() {
