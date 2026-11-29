@@ -10,6 +10,7 @@ import td.ui.render.PathMarkerShape;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Describes each path as a static trail and moving markers, placed by arc length along its real
@@ -31,10 +32,11 @@ final class PathMarkerFrameBuilder {
     }
 
     static List<PathMarkerDraw> build(Path path, PathColor color, int scale, double animationSeconds) {
-        return ArcLengthPath.of(path).map(polyline -> build(polyline, color, scale, animationSeconds)).orElse(List.of());
-    }
-
-    private static List<PathMarkerDraw> build(ArcLengthPath polyline, PathColor color, int scale, double animationSeconds) {
+        Optional<ArcLengthPath> arcLengthPath = ArcLengthPath.of(path);
+        if (arcLengthPath.isEmpty()) {
+            return List.of();
+        }
+        ArcLengthPath polyline = arcLengthPath.get();
         List<PathMarkerDraw> draws = new ArrayList<>();
         addLayer(draws, polyline, color, scale, STATIC, 0.0);
         addLayer(draws, polyline, color, scale, MOVING, animationSeconds * MOVING_CELLS_PER_SECOND * scale);

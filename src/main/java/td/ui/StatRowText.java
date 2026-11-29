@@ -87,7 +87,7 @@ final class StatRowText {
         Optional<StatGroup> last = Optional.empty();
         for (StatBreakdown breakdown : sorted) {
             StatGroup group = breakdown.stat().group();
-            if (last.filter(previous -> previous != group).isPresent()) {
+            if (last.isPresent() && last.get() != group) {
                 lines.add(new SheetLine.Gap());
             }
             last = Optional.of(group);
@@ -178,9 +178,12 @@ final class StatRowText {
         if (mentions.isEmpty()) {
             return Row.plain(Glyph.PIP, label, change);
         }
-        return StatLooks.statOf(mentions.getFirst()).map(StatLooks::of)
-                .map(look -> new Row(look.glyph(), look.tone(), look.face(), label, change, "", "", Trend.NONE,
-                        Arrow.NONE, Optional.empty()))
-                .orElseGet(() -> Row.faced(TermLooks.faceOf(mentions.getFirst()), label, change));
+        Optional<StatTerm> stat = StatLooks.statOf(mentions.getFirst());
+        if (stat.isPresent()) {
+            StatLook look = StatLooks.of(stat.get());
+            return new Row(look.glyph(), look.tone(), look.face(), label, change, "", "", Trend.NONE, Arrow.NONE,
+                    Optional.empty());
+        }
+        return Row.faced(TermLooks.faceOf(mentions.getFirst()), label, change);
     }
 }
