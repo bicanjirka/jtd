@@ -20,7 +20,6 @@
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]TowerSprites\.java$"/>
 
     <!-- A default arm in a switch over a sealed type: a new variant compiles without being decided. -->
-    <suppress id="sealedSwitchDefault" files="[\\/]td[\\/]ui[\\/]InfoSheetDocument\.java$"/>
 
     <!-- A default arm in a switch over an enum: a new constant compiles without being decided. -->
     <suppress id="enumSwitchDefault" files="[\\/]td[\\/]ui[\\/]EnemyFrameBuilder\.java$"/>
@@ -36,7 +35,6 @@
     <suppress id="wideInterface" files="[\\/]td[\\/]tower[\\/]upgrade[\\/]UpgradeCondition\.java$"/>
 
     <!-- An Optional turned back into null. -->
-    <suppress id="orElseNull" files="[\\/]td[\\/]ui[\\/]InfoSheetDocument\.java$"/>
     <suppress id="orElseNull" files="[\\/]td[\\/]ui[\\/]ChoiceButtonTest\.java$"/>
     <suppress id="orElseNull" files="[\\/]td[\\/]ui[\\/]UpgradeTreeLayoutTest\.java$"/>
 

@@ -97,7 +97,7 @@ final class InfoSheetDocument {
     private final int width;
     private final FontMetrics metrics;
     private final List<int[]> pairedParagraphs = new ArrayList<>();
-    private HoverRun hover;
+    private Optional<HoverRun> hover = Optional.empty();
 
     private InfoSheetDocument(Java2DFrameRenderer renderer, int width, FontMetrics metrics) {
         this.renderer = renderer;
@@ -149,7 +149,10 @@ final class InfoSheetDocument {
                     yield true;
                 }
                 case SheetLine.Gap gap -> true;
-                default -> false;
+                case SheetLine.Row _, SheetLine.EnemyHeader _, SheetLine.TowerHeader _, SheetLine.Title _,
+                     SheetLine.HealthBar _, SheetLine.StatTitle _, SheetLine.Prose _, SheetLine.IconRow _,
+                     SheetLine.AbilityRow _, SheetLine.MagazineRow _, SheetLine.IconTitle _, SheetLine.Sentence _,
+                     SheetLine.Divider _ -> false;
             };
             if (!goesOn) {
                 break;
@@ -205,7 +208,7 @@ final class InfoSheetDocument {
             }
         }
         this.insert("\n", new SimpleAttributeSet());
-        this.hover = null;
+        this.hover = Optional.empty();
     }
 
     private void header(SheetLine.EnemyHeader header) {
@@ -330,7 +333,7 @@ final class InfoSheetDocument {
      * dim and small, and the arrow of which way it moved.
      */
     private void row(SheetLine.Row row) {
-        this.hover = row.tooltip().map(HoverRun.RowRun::new).orElse(null);
+        this.hover = row.tooltip().map(HoverRun.RowRun::new);
         this.mark(row.glyph(), row.tone(), row.face());
         this.insert(" " + row.label(), colored(LABEL_COLOR));
         Color valueColor = switch (row.trend()) {
@@ -352,7 +355,7 @@ final class InfoSheetDocument {
         if (!row.meaning().isEmpty()) {
             this.insert(" " + row.meaning(), gloss);
         }
-        this.hover = null;
+        this.hover = Optional.empty();
     }
 
     /** A stat hover's head: its mark and its full name, bold. */
@@ -401,7 +404,7 @@ final class InfoSheetDocument {
             switch (span) {
                 case TermText.Plain run -> this.insert(run.text(), plain);
                 case TermText.Mention mention -> {
-                    this.hover = new HoverRun.MentionRun(mention);
+                    this.hover = Optional.of(new HoverRun.MentionRun(mention));
                     SimpleAttributeSet title = new SimpleAttributeSet(plain);
                     Optional<StatLooks.StatLook> stat = StatLooks.statOf(mention.term()).map(StatLooks::of);
                     if (stat.isPresent()) {
@@ -414,7 +417,7 @@ final class InfoSheetDocument {
                         StyleConstants.setForeground(title, TermIconPainter.ink(face.tone()));
                     }
                     this.insert(" " + mention.term().title(), title);
-                    this.hover = null;
+                    this.hover = Optional.empty();
                 }
             }
         }
@@ -463,7 +466,7 @@ final class InfoSheetDocument {
 
     /** One embedded icon as wide as the pane, the face and name, the bar at the right edge; the line's end hovers too. */
     private void abilityRow(SheetLine.AbilityRow ability) {
-        this.hover = new HoverRun.RowRun(ability.tooltip());
+        this.hover = Optional.of(new HoverRun.RowRun(ability.tooltip()));
         Font nameFont = this.metrics.getFont();
         this.icon(new PaintedIcon(this.width, TermIconPainter.ROW, g2 -> {
             g2.translate(-this.width / 2.0, -TermIconPainter.ROW / 2.0);
@@ -487,7 +490,7 @@ final class InfoSheetDocument {
         int room = this.width - EDGE_MARGIN * 2 - SHELL_SLOT_GAP * (count - 1);
         int slot = Math.max(1, Math.min(SHELL_SLOT_MAX, room / count));
         int rowWidth = count * (slot + SHELL_SLOT_GAP) - SHELL_SLOT_GAP;
-        this.hover = new HoverRun.SlotRowRun(magazine, new SlotRowLayout(slot, SHELL_SLOT_GAP));
+        this.hover = Optional.of(new HoverRun.SlotRowRun(magazine, new SlotRowLayout(slot, SHELL_SLOT_GAP)));
         this.icon(new PaintedIcon(rowWidth, slot, g2 -> {
             g2.translate(-rowWidth / 2.0, -slot / 2.0);
             for (int i = 0; i < magazine.slots().size(); i++) {
@@ -506,7 +509,7 @@ final class InfoSheetDocument {
                         slot * SLOT_SHELL_SHARE);
             }
         }));
-        this.hover = null;
+        this.hover = Optional.empty();
     }
 
     /**
@@ -543,9 +546,9 @@ final class InfoSheetDocument {
         IconRowLayout layout = row.label().isEmpty()
                 ? IconRowLayout.unlabelled(row.icons().size(), anyBelow, this.width)
                 : IconRowLayout.of(row.icons().size(), anyBelow, this.width);
-        this.hover = new HoverRun.IconRowRun(row, layout);
+        this.hover = Optional.of(new HoverRun.IconRowRun(row, layout));
         this.icon(new PaintedIcon(this.width, layout.height(), g2 -> this.paintIconRow(g2, row, layout)));
-        this.hover = null;
+        this.hover = Optional.empty();
     }
 
     private void paintIconRow(Graphics2D g2, SheetLine.IconRow row, IconRowLayout layout) {
@@ -595,9 +598,7 @@ final class InfoSheetDocument {
     /** In the pane's font unless {@code attributes} say otherwise, so text measures as it draws. */
     private void insert(String text, AttributeSet attributes) {
         SimpleAttributeSet withFont = new SimpleAttributeSet(attributes);
-        if (this.hover != null) {
-            withFont.addAttribute(HoverKey.INSTANCE, this.hover);
-        }
+        this.hover.ifPresent(run -> withFont.addAttribute(HoverKey.INSTANCE, run));
         if (!withFont.isDefined(StyleConstants.FontFamily)) {
             StyleConstants.setFontFamily(withFont, this.metrics.getFont().getFamily());
         }
