@@ -4,7 +4,7 @@ import td.term.TermText;
 import td.tower.TowerTerm;
 
 /** Chain Lightning: the Arc jumps more times. */
-public final class ChainLightningMechanic implements SplashMechanic {
+final class ChainLightningMechanic implements SplashMechanic {
 
     private static final int MORE_JUMPS = 8;
 

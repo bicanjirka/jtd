@@ -13,7 +13,7 @@ import java.util.Set;
  * What a spell hits or hexes is left Vulnerable: for as long as its hex lasts, or a while after its lightning. A spell
  * is any ability that costs the Burst's currencies, so one added later is a spell without naming it.
  */
-public final class SpellMarkMechanic implements SplashMechanic {
+final class SpellMarkMechanic implements SplashMechanic {
 
     /** How long a spell's lightning leaves its enemy Vulnerable, in seconds. */
     public static final float JOLT_SECONDS = 5f;

@@ -8,6 +8,7 @@ import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.tower.pulse.PulseTower;
 import td.tower.sniper.SniperTower;
+import td.tower.splash.SplashTower;
 import td.world.GameWorld;
 
 import static org.assertj.core.api.Assertions.assertThat;

@@ -5,7 +5,7 @@ import td.tower.TowerTerm;
 import td.tower.ability.AbilityUnits;
 
 /** What a passive pays each tower that tagged an enemy, by the enemy's max health. */
-public final class PassivePayout {
+final class PassivePayout {
 
     private static final int[] UNDER = {150, 500, 1500};
     private static final float[] UNITS = {0.25f, 0.5f, 1f};

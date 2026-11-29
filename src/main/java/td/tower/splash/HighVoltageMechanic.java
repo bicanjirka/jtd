@@ -5,7 +5,7 @@ import td.term.TermText;
 import td.tower.TowerTerm;
 
 /** High Voltage: the Arc's jumps hit harder. */
-public final class HighVoltageMechanic implements SplashMechanic {
+final class HighVoltageMechanic implements SplashMechanic {
 
     private static final float POINTS = 14f;
 

@@ -12,5 +12,5 @@ import td.path.Vec2;
  * @param to        the enemy it jumps to
  * @param grownSlow the slow it had grown to, for a hex that slows
  */
-public record HexJump(HexEvent.CarriedHex hex, Vec2 from, EnemyMob to, float grownSlow) {
+record HexJump(HexEvent.CarriedHex hex, Vec2 from, EnemyMob to, float grownSlow) {
 }

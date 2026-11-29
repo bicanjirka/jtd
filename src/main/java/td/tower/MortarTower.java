@@ -41,6 +41,7 @@ import td.tower.proc.HitKind;
 import td.tower.pulse.PulseTower;
 import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
+import td.tower.splash.SplashTower;
 import td.tower.targeting.FurthestAlongPathSelector;
 import td.tower.targeting.InRangeTargetQuery;
 import td.tower.targeting.PickContext;

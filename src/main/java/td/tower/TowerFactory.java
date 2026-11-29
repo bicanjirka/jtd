@@ -6,7 +6,7 @@ import td.tower.mortar.MortarUpgrades;
 import td.tower.pulse.PulseTower;
 import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
-import td.tower.splash.SplashUpgrades;
+import td.tower.splash.SplashTower;
 import td.world.GameWorld;
 
 /**
@@ -52,9 +52,7 @@ public class TowerFactory {
     }
 
     public static ComposedTower<SplashTower> splash(GameWorld c, int x, int y, int paid) {
-        return new ComposedTower<>(new TowerBlueprint<>(Type.SPLASH, SplashUpgrades.TREE, SplashTower.BASE,
-                parts -> new SplashTower(parts.site(), parts.clock(), parts.published(), parts.arming(), parts.hits(),
-                        parts.statuses(), parts.abilityBars(), c.enemies(), c.random())), c, x, y, paid);
+        return new ComposedTower<>(SplashTower.blueprint(c.enemies(), c.random()), c, x, y, paid);
     }
 
     public static ComposedTower<PulseTower> pulse(GameWorld c, int x, int y, int paid) {

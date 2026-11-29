@@ -11,7 +11,7 @@
     <!-- Over the length at which a file must say its one job (docs/DESIGN.md §2). -->
     <suppress id="fileLength" files="[\\/]td[\\/]enemy[\\/]DefinedEnemyMob\.java$"/>
     <suppress id="fileLength" files="[\\/]td[\\/]tower[\\/]MortarTower\.java$"/>
-    <suppress id="fileLength" files="[\\/]td[\\/]tower[\\/]SplashTower\.java$"/>
+    <suppress id="fileLength" files="[\\/]td[\\/]tower[\\/]splash[\\/]SplashTower\.java$"/>
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]BlastArt\.java$"/>
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]Java2DFrameRenderer\.java$"/>
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]PanelDev\.java$"/>
@@ -50,7 +50,7 @@
     <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]MortarTower\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]seeker[\\/]SeekerTower\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]sniper[\\/]SniperTower\.java$"/>
-    <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]SplashTower\.java$"/>
+    <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]splash[\\/]SplashTower\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]BoardRenderer\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]DrawHeight\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]EnemyFrameBuilder\.java$"/>

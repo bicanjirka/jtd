@@ -14,7 +14,7 @@ import td.tower.targeting.Viewpoint;
  * @param damagePerUnit the damage its stones deal for one unit of its currency, in points
  * @param spellsMark    whether what a spell hits or hexes is left Vulnerable
  */
-public record SplashSpec(Reach reach, Passive passive, ArcSpec arc, HexSpec hexes, float damagePerUnit,
+record SplashSpec(Reach reach, Passive passive, ArcSpec arc, HexSpec hexes, float damagePerUnit,
                          boolean spellsMark) {
 
     /** The damage a stone deals for one Spark or Soul, in points. */

@@ -5,7 +5,7 @@ import td.term.TermNumbers;
 import td.term.TermText;
 
 /** Reckoning: Doom returns more of the damage. */
-public final class ReckoningMechanic implements SplashMechanic {
+final class ReckoningMechanic implements SplashMechanic {
 
     private static final float SHARE = 1.0f;
 

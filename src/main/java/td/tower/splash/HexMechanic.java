@@ -10,7 +10,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /** A hex the Hexer casts once its Souls are in. */
-public final class HexMechanic implements SplashMechanic {
+final class HexMechanic implements SplashMechanic {
 
     private final Hex hex;
     private final AbilityCharge charge;

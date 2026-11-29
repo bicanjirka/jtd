@@ -6,7 +6,7 @@ import td.enemy.EnemyMob;
 import java.util.List;
 
 /** Something that happened to an enemy carrying one of the Hexer's hexes. */
-public sealed interface HexEvent {
+sealed interface HexEvent {
 
     /**
      * A hex ran out on a living enemy.

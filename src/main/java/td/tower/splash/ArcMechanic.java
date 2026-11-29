@@ -9,7 +9,7 @@ import td.tower.ability.AbilityCharge;
 import java.util.Optional;
 
 /** Arc: once its Sparks are in, the next stone carries lightning on from where it lands. */
-public final class ArcMechanic implements SplashMechanic {
+final class ArcMechanic implements SplashMechanic {
 
     private static final int COST = 1;
 

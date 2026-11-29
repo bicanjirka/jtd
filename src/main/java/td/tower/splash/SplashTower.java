@@ -1,4 +1,4 @@
-package td.tower;
+package td.tower.splash;
 
 import td.damage.AttackProfile;
 import td.damage.Damage;
@@ -13,33 +13,38 @@ import td.path.Vec2;
 import td.stat.StatBreakdown;
 import td.stat.StatModifiers;
 import td.stat.StatPart;
+import td.tower.AbilityBars;
+import td.tower.AppliedEffect;
+import td.tower.Arrivals;
+import td.tower.AttackRows;
+import td.tower.BuffEmitter;
+import td.tower.FightReadout;
+import td.tower.FireClock;
+import td.tower.MomentMemory;
+import td.tower.SheetHeading;
+import td.tower.ShotArming;
+import td.tower.ShotFlight;
+import td.tower.Tower;
+import td.tower.TowerBaseStats;
+import td.tower.TowerBlueprint;
+import td.tower.TowerFactory;
+import td.tower.TowerHits;
+import td.tower.TowerKind;
+import td.tower.TowerSheetContent;
+import td.tower.TowerSite;
+import td.tower.TowerStat;
+import td.tower.TowerStatLine;
+import td.tower.TowerStatPublisher;
+import td.tower.TowerStats;
+import td.tower.TowerStatus;
+import td.tower.TowerStatuses;
+import td.tower.TowerTerm;
+import td.tower.TowerVisitor;
+import td.tower.TurnClock;
 import td.tower.ability.AbilityCharge;
 import td.tower.ability.AbilityUnits;
 import td.tower.proc.HitAdjustment;
 import td.tower.proc.HitKind;
-import td.tower.splash.ArcSpec;
-import td.tower.splash.Blast;
-import td.tower.splash.Bolt;
-import td.tower.splash.BoltKind;
-import td.tower.splash.CastActions;
-import td.tower.splash.Curse;
-import td.tower.splash.Hex;
-import td.tower.splash.HexCaster;
-import td.tower.splash.HexHand;
-import td.tower.splash.HexJump;
-import td.tower.splash.HexKeeper;
-import td.tower.splash.HexSpec;
-import td.tower.splash.Passive;
-import td.tower.splash.PassivePayout;
-import td.tower.splash.SoulbrandMechanic;
-import td.tower.splash.SpellMarkMechanic;
-import td.tower.splash.SplashMechanic;
-import td.tower.splash.SplashSpec;
-import td.tower.splash.SplashUpgrades;
-import td.tower.splash.StaticMechanic;
-import td.tower.splash.Stone;
-import td.tower.splash.TagLedger;
-import td.tower.splash.Wisp;
 import td.tower.targeting.HighestHealthSelector;
 import td.tower.targeting.InRangeTargetQuery;
 import td.tower.targeting.NearestSelector;
@@ -96,7 +101,7 @@ public final class SplashTower implements TowerKind, TowerSheetContent {
     private static final float THUNDERSTRIKE_HEIGHT_CELLS = 2f;
     private static final TargetSelector THUNDERSTRIKE_AIM = PreferringSelector.priority(new HighestHealthSelector());
 
-    static final TowerBaseStats BASE = new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
+    public static final TowerBaseStats BASE = new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
             .with(TowerStat.AREA_RADIUS, CORE_CELLS).with(TowerStat.BLAST_EDGE, EDGE_CELLS)
             .with(TowerStat.ARMOR_PENETRATION_FLAT, 0f);
 
@@ -127,6 +132,12 @@ public final class SplashTower implements TowerKind, TowerSheetContent {
         this.abilityBars = abilityBars;
         this.enemies = enemies;
         this.randomAim = PreferringSelector.priority(new RandomSelector(random));
+    }
+
+    /** What it is built from: it blasts {@code enemies} and rolls on {@code random}. */
+    public static TowerBlueprint<SplashTower> blueprint(EnemyRegistry enemies, RandomSource random) {
+        return new TowerBlueprint<>(TowerFactory.Type.SPLASH, SplashUpgrades.TREE, BASE,
+                parts -> new SplashTower(parts.site(), parts.clock(), parts.published(), parts.arming(), parts.hits(), parts.statuses(), parts.abilityBars(), enemies, random));
     }
 
     @Override

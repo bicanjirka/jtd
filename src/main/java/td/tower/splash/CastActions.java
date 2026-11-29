@@ -1,7 +1,7 @@
 package td.tower.splash;
 
 /** What an ability may make the Burst do when it casts; each says whether it found a target and cast. */
-public interface CastActions {
+interface CastActions {
 
     /** Charges the next stone with an Arc. */
     boolean primeArc();

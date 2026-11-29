@@ -25,6 +25,7 @@ import td.tower.cinder.CinderTower;
 import td.tower.pulse.PulseTower;
 import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
+import td.tower.splash.SplashTower;
 import td.tower.targeting.InRangeTargetQuery;
 import td.tower.upgrade.OwnedMechanics;
 import td.tower.upgrade.UpgradeState;

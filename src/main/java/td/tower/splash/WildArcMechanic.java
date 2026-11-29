@@ -4,7 +4,7 @@ import td.term.TermText;
 import td.tower.TowerTerm;
 
 /** Wild Arc: the Arc may jump back to an enemy it already hit. */
-public final class WildArcMechanic implements SplashMechanic {
+final class WildArcMechanic implements SplashMechanic {
 
     @Override
     public SplashSpec refineSpec(SplashSpec spec) {

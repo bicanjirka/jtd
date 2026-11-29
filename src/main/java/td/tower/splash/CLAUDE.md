@@ -1,6 +1,6 @@
 # `td.tower.splash`
 
-Constraints for `SplashTower` (in `td.tower`) (and its Stormcaller and Hexer forks) and its mechanics in this package. The
+Constraints for `SplashTower` (and its Stormcaller and Hexer forks) and its mechanics in this package. The
 rules shared by every tower are in `td/tower/CLAUDE.md`.
 
 - A stone is unguided: it flies to where its target stood when thrown, with the stats of its `arming.beginShot`, and lands

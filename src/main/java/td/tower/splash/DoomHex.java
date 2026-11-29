@@ -14,7 +14,7 @@ import java.util.Optional;
  * plating. Picks the highest rank, the closest to leaking among equals. When its carrier is killed it jumps on with
  * what it recorded.
  */
-public final class DoomHex implements Hex {
+final class DoomHex implements Hex {
 
     private static final float SECONDS = 5f;
 

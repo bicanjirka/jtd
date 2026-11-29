@@ -6,7 +6,7 @@ import td.tower.TowerStat;
 import td.tower.TowerTerm;
 
 /** Conductor: the Arc's jumps can crit, each rolled on its own. */
-public final class ConductorMechanic implements SplashMechanic {
+final class ConductorMechanic implements SplashMechanic {
 
     private static final float CRIT_CHANCE = 0.15f;
     /** What a crit of a jump multiplies its damage by. */

@@ -13,7 +13,7 @@ import java.util.function.Predicate;
 
 /** The enemies one Burst's passive has tagged, each once, in the order it tagged them. */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class TagLedger {
+final class TagLedger {
 
     private final List<EnemyMob> tagged = new ArrayList<>();
     /** Membership only: the list keeps the order. */

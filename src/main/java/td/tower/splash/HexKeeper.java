@@ -19,7 +19,7 @@ import java.util.Optional;
  * its tick.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class HexKeeper {
+final class HexKeeper {
 
     private final HexCaster caster;
     private final HexLedger ledger = new HexLedger();

@@ -8,7 +8,7 @@ import td.enemy.EnemyRegistry;
  * Whoever casts hexes, as its {@link HexKeeper} sees it: what the hexes pay out is credited to it, and a hex that
  * jumps on is its to send.
  */
-public interface HexCaster {
+interface HexCaster {
 
     /** A hex's payout: a shadow hit that never crits. */
     void dealShadowHit(EnemyMob target, Damage damage);

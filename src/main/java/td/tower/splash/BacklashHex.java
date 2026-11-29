@@ -13,7 +13,7 @@ import java.util.Optional;
  * Hex of Backlash: what helps the enemy hurts it, and it can't vanish. Picks the enemy closest to leaking that heals,
  * shields, vanishes or regenerates, without Backlash.
  */
-public final class BacklashHex implements Hex {
+final class BacklashHex implements Hex {
 
     private static final float SECONDS = 8f;
 

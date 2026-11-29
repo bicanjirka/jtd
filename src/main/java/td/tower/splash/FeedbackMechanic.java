@@ -6,7 +6,7 @@ import td.tower.TowerTerm;
 import td.tower.ability.AbilityUnits;
 
 /** Feedback: a crit of the Arc gives back part of a Spark. */
-public final class FeedbackMechanic implements SplashMechanic {
+final class FeedbackMechanic implements SplashMechanic {
 
     private static final float REFUND = 1f;
 

@@ -10,7 +10,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /** One of the Hexer's hexes: the curse it puts on, whom it picks and how it lays it. Stateless. */
-public interface Hex {
+interface Hex {
 
     /** The effect that marks an enemy as carrying this hex, and times it. */
     EffectKind kind();

@@ -4,6 +4,7 @@ import td.tower.cinder.CinderTower;
 import td.tower.pulse.PulseTower;
 import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
+import td.tower.splash.SplashTower;
 
 /**
  * Double dispatch over the kinds of tower, so rendering needs no type checks: each method is handed the tower and

@@ -15,7 +15,7 @@ import java.util.Map;
  * cast for.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class HexLedger {
+final class HexLedger {
 
     private final List<Entry> entries = new ArrayList<>();
 

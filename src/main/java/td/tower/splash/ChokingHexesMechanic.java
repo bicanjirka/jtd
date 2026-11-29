@@ -5,7 +5,7 @@ import td.term.TermText;
 import td.tower.TowerTerm;
 
 /** Choking Hexes: every hex also Silences. */
-public final class ChokingHexesMechanic implements SplashMechanic {
+final class ChokingHexesMechanic implements SplashMechanic {
 
     @Override
     public SplashSpec refineSpec(SplashSpec spec) {

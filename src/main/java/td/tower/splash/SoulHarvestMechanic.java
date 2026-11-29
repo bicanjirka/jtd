@@ -4,7 +4,7 @@ import td.term.TermText;
 import td.tower.TowerTerm;
 
 /** Soul Harvest: the stones earn Souls faster. */
-public final class SoulHarvestMechanic implements SplashMechanic {
+final class SoulHarvestMechanic implements SplashMechanic {
 
     private static final float DAMAGE_PER_SOUL = SplashSpec.DAMAGE_PER_UNIT / 2f;
 

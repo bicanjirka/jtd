@@ -19,6 +19,7 @@ import td.tower.splash.ArcSpec;
 import td.tower.splash.Curse;
 import td.tower.splash.HexSpec;
 import td.tower.splash.SoulbrandMechanic;
+import td.tower.splash.SplashTower;
 import td.tower.splash.StaticMechanic;
 import td.world.GameWorld;
 
