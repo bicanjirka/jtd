@@ -8,7 +8,7 @@ import td.enemy.Affix;
 import td.enemy.TraitTerm;
 import td.fixtures.TowerFixtures;
 import td.term.Term;
-import td.tower.AbstractTower;
+import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.tower.TowerTerm;
 import td.wave.ShapeKeyword;
@@ -40,7 +40,7 @@ class PictogramCatalogueTest {
     void everyArtNodeHasAPictogram() {
         List<String> missing = new ArrayList<>();
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
-            AbstractTower tower = (AbstractTower) TowerFixtures.tower(type, new GameWorld(GameHost.noOp()), 0, 0);
+            Tower tower = TowerFixtures.tower(type, new GameWorld(GameHost.noOp()), 0, 0);
             tower.upgradeTree().nodes().stream()
                     .filter(node -> tower.upgradeTree().artNodeOf(node).equals(node))
                     .filter(node -> PictogramCatalogue.of(node.id()).isEmpty())

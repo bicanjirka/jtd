@@ -91,7 +91,7 @@ public final class AuraTower extends AbstractTower {
         }
 
         @Override
-        public Optional<PrismMark> visitCinderTower(CinderTower tower) {
+        public Optional<PrismMark> visitCinderTower(Tower tower, CinderTower cinder) {
             return Optional.of(PrismMark.SINGE);
         }
     };
@@ -128,7 +128,7 @@ public final class AuraTower extends AbstractTower {
         }
 
         @Override
-        public Optional<AuraTower> visitCinderTower(CinderTower tower) {
+        public Optional<AuraTower> visitCinderTower(Tower tower, CinderTower cinder) {
             return Optional.empty();
         }
     };

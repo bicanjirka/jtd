@@ -89,8 +89,7 @@
   `beginTick`, and folds in as negative attack speed and range in cells, times `DISRUPTION_TAKEN`. Blinding fields
   (`GameWorld.zones().disruptionAt`) add to it a miss chance: `TowerHits.land` rolls it for every hit, and a miss
   reads as a dodge.
-- A kill this tower makes runs `onKill(EnemyMob)` (the mob still carries the effects it died
-  under); a kill made from inside the hook triggers nothing.
+
 - A temporary or next-shot self-buff is a `TowerStatus` granted with `statuses.grant` (another tower's
   with `receiveStatus`): the same `TowerTerm` restarts, different terms stack. A named buff, debuff or
   mechanic is a `TowerTerm` (title, side, sentence from effect mentions).

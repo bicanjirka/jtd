@@ -1,5 +1,6 @@
 package td.tower;
 
+import td.enemy.EnemyWalk;
 import td.tower.upgrade.Mechanic;
 import td.tower.upgrade.OwnedMechanics;
 import td.tower.upgrade.UpgradeState;
@@ -24,6 +25,8 @@ final class TowerGrowth {
     private final TowerExperience experience;
     private final TowerStatPublisher published;
     private final Supplier<OwnedMechanics<? extends Mechanic>> mechanics;
+    /** How many mobs had gone live when the tower was built; only later ones count for its XP. */
+    private final long entriesBeforeBuilt;
     private volatile TierRise tierRise = TierRise.none();
     // The tick of the tower's first turn when it was placed in play; empty for one a save brought back.
     private volatile OptionalInt placedAtTick = OptionalInt.empty();
@@ -35,12 +38,18 @@ final class TowerGrowth {
     private float xpRemainder;
 
     TowerGrowth(UpgradeHolder owner, GameWorld world, TowerExperience experience, TowerStatPublisher published,
-                Supplier<OwnedMechanics<? extends Mechanic>> mechanics) {
+                Supplier<OwnedMechanics<? extends Mechanic>> mechanics, long entriesBeforeBuilt) {
+        this.entriesBeforeBuilt = entriesBeforeBuilt;
         this.owner = owner;
         this.world = world;
         this.experience = experience;
         this.published = published;
         this.mechanics = mechanics;
+    }
+
+    /** Whether the mob of {@code walk} went live after the tower was built, so the tower may earn from it. */
+    boolean sawEnter(EnemyWalk walk) {
+        return walk.entryOrdinal() > this.entriesBeforeBuilt;
     }
 
     /** The start of the tower's turn at {@code gameTime}: notes a risen tier, and holds what its earned tiers bring. */

@@ -15,12 +15,11 @@ import td.enemy.HitTaker;
 import td.util.RandomSource;
 import td.util.ThreadConfined;
 
-import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
  * How everything a tower does to an enemy lands: every hit and every effect goes through here, so it carries the
- * tower's {@link AttackOrigin}, is credited to its account, pays its bounty bonus and runs its kill hook once.
+ * tower's {@link AttackOrigin}, is credited to its account and pays its bounty bonus.
  * <p>
  * A hit counts the damage that actually landed, and what a shield absorbed of it, not the damage fired. A hit on a mob
  * already dead is not a second kill. Nothing lands once the tower is retired, so a burn it left stops crediting it.
@@ -35,12 +34,10 @@ public final class TowerHits {
     private final TowerRoster towers;
     private final EconomyLedger economy;
     private final RandomSource random;
-    private final Consumer<EnemyMob> killHook;
     private volatile boolean retired;
-    private boolean inKillHook;
 
     TowerHits(Tower owner, TowerStatPublisher published, TowerAccounting accounting, TowerRoster towers,
-              EconomyLedger economy, RandomSource random, Consumer<EnemyMob> killHook) {
+              EconomyLedger economy, RandomSource random) {
         this.owner = owner;
         this.origin = owner.origin();
         this.published = published;
@@ -48,7 +45,6 @@ public final class TowerHits {
         this.towers = towers;
         this.economy = economy;
         this.random = random;
-        this.killHook = killHook;
     }
 
     /**
@@ -91,7 +87,6 @@ public final class TowerHits {
                 if (bountyBonus != 0f) {
                     this.economy.apply(EconomyDelta.credits(Math.round(enemy.getBounty() * bountyBonus)));
                 }
-                this.runKillHook(enemy);
             }
         }
         return result;
@@ -150,18 +145,5 @@ public final class TowerHits {
     private boolean isBlinded() {
         float chance = this.published.stats().missChance();
         return chance > 0f && this.random.nextDouble() < chance;
-    }
-
-    /** Runs the kill hook for a kill the tower made. A kill made from inside the hook triggers nothing, so hooks never chain. */
-    private void runKillHook(EnemyMob killed) {
-        if (this.inKillHook) {
-            return;
-        }
-        this.inKillHook = true;
-        try {
-            this.killHook.accept(killed);
-        } finally {
-            this.inKillHook = false;
-        }
     }
 }

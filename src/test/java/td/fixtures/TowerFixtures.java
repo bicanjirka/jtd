@@ -4,6 +4,7 @@ import td.stat.StatModifiers;
 import td.term.TermText;
 import td.tower.AuraTower;
 import td.tower.CinderTower;
+import td.tower.ComposedTower;
 import td.tower.MortarTower;
 import td.tower.PulseTower;
 import td.tower.SeekerTower;
@@ -51,8 +52,8 @@ public final class TowerFixtures {
         return new SeekerTower(world, x, y, world.towers().priceOf(TowerFactory.Type.SEEKER));
     }
 
-    public static CinderTower cinder(GameWorld world, int x, int y) {
-        return new CinderTower(world, x, y, world.towers().priceOf(TowerFactory.Type.CINDER));
+    public static ComposedTower<CinderTower> cinder(GameWorld world, int x, int y) {
+        return TowerFactory.cinder(world, x, y, world.towers().priceOf(TowerFactory.Type.CINDER));
     }
 
     public static AuraTower aura(GameWorld world, int x, int y) {

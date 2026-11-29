@@ -66,6 +66,11 @@ public final class TowerStatPublisher implements InspectedStats {
         return this.authored;
     }
 
+    /** Whether a range upgrade carries the tower past its base range, which a longer barrel shows. */
+    public boolean reachesPastItsBase() {
+        return this.stats().reachReal() > this.base.range() * this.cellPixels;
+    }
+
     /**
      * Works the stats out again for the nodes owned now. Buffs are asked of every tower on each call instead of being
      * tracked, so there is no index that can drift out of sync.

@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 import td.economy.StatusTerm;
 import td.effect.EffectKind;
 import td.fixtures.TowerFixtures;
-import td.tower.AbstractTower;
+import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.tower.TowerTerm;
 import td.tower.upgrade.UpgradeNode;
@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class TermLooksTest {
 
     private static UpgradeNode nodeOf(TowerFactory.Type type, String name) {
-        AbstractTower tower = (AbstractTower) TowerFixtures.tower(type, new GameWorld(GameHost.noOp()), 0, 0);
+        Tower tower = TowerFixtures.tower(type, new GameWorld(GameHost.noOp()), 0, 0);
         return tower.upgradeTree().nodes().stream().filter(node -> node.displayName().equals(name)).findFirst()
                 .orElseThrow();
     }

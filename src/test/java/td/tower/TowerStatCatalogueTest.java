@@ -3,6 +3,8 @@ package td.tower;
 import org.junit.jupiter.api.Test;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
+import td.tower.upgrade.Mechanic;
+import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.UpgradeNode;
 import td.world.GameWorld;
 
@@ -16,21 +18,21 @@ class TowerStatCatalogueTest {
 
     private final GameWorld context = WorldFixtures.newWorld();
 
-    private List<AbstractTower> everyTower() {
-        List<AbstractTower> towers = new ArrayList<>();
+    private List<Checked> everyTower() {
+        List<Checked> towers = new ArrayList<>();
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
-            towers.add(TowerFixtures.tower(type, this.context, 0, 0).accept(new AsAbstractTower()));
+            towers.add(TowerFixtures.tower(type, this.context, 0, 0).accept(new AsChecked()));
         }
         return towers;
     }
 
     @Test
     void everyNodeChangesOnlyUniversalStatsOrStatsItsTowerSets() {
-        for (AbstractTower tower : this.everyTower()) {
-            for (UpgradeNode node : tower.upgradeTree().nodes()) {
+        for (Checked tower : this.everyTower()) {
+            for (UpgradeNode node : tower.tower().upgradeTree().nodes()) {
                 for (TowerStat stat : node.effects().modifiers().stats()) {
-                    assertThat(stat.universal() || tower.baseStats().stats().isSet(stat))
-                            .as("%s's %s changes %s", tower.getType(), node.displayName(), stat).isTrue();
+                    assertThat(stat.universal() || tower.base().stats().isSet(stat))
+                            .as("%s's %s changes %s", tower.tower().getType(), node.displayName(), stat).isTrue();
                 }
             }
         }
@@ -38,10 +40,10 @@ class TowerStatCatalogueTest {
 
     @Test
     void everyEmittedStatIsUniversal() {
-        for (AbstractTower tower : this.everyTower()) {
-            for (UpgradeNode node : tower.upgradeTree().nodes()) {
+        for (Checked tower : this.everyTower()) {
+            for (UpgradeNode node : tower.tower().upgradeTree().nodes()) {
                 assertThat(node.effects().emission().stats())
-                        .as("%s's %s emits", tower.getType(), node.displayName())
+                        .as("%s's %s emits", tower.tower().getType(), node.displayName())
                         .allMatch(TowerStat::universal);
             }
         }
@@ -49,20 +51,20 @@ class TowerStatCatalogueTest {
 
     @Test
     void everyNodeSaysWhatItDoes() {
-        for (AbstractTower tower : this.everyTower()) {
-            for (UpgradeNode node : tower.upgradeTree().nodes()) {
-                NodeWords words = tower.wordsOf(node);
+        for (Checked tower : this.everyTower()) {
+            for (UpgradeNode node : tower.tower().upgradeTree().nodes()) {
+                NodeWords words = tower.tower().wordsOf(node);
                 assertThat(words.stats().size() + words.sentences().size())
-                        .as("%s's %s", tower.getType(), node.displayName()).isPositive();
+                        .as("%s's %s", tower.tower().getType(), node.displayName()).isPositive();
             }
         }
     }
 
     @Test
     void everyMechanicSaysWhatItDoes() {
-        for (AbstractTower tower : this.everyTower()) {
-            for (UpgradeNode node : tower.upgradeTree().nodes()) {
-                assertThat(tower.mechanicCatalogue().describe(node)).as("%s's %s", tower.getType(), node.displayName())
+        for (Checked tower : this.everyTower()) {
+            for (UpgradeNode node : tower.tower().upgradeTree().nodes()) {
+                assertThat(tower.catalogue().describe(node)).as("%s's %s", tower.tower().getType(), node.displayName())
                         .allMatch(text -> !text.isEmpty());
             }
         }
@@ -70,10 +72,10 @@ class TowerStatCatalogueTest {
 
     @Test
     void onlyBaseChainNodesCarryANote() {
-        for (AbstractTower tower : this.everyTower()) {
-            for (UpgradeNode node : tower.upgradeTree().nodes()) {
+        for (Checked tower : this.everyTower()) {
+            for (UpgradeNode node : tower.tower().upgradeTree().nodes()) {
                 if (!node.id().startsWith("base.")) {
-                    assertThat(node.effects().note()).as("%s's %s", tower.getType(), node.displayName()).isEmpty();
+                    assertThat(node.effects().note()).as("%s's %s", tower.tower().getType(), node.displayName()).isEmpty();
                 }
             }
         }
@@ -81,52 +83,65 @@ class TowerStatCatalogueTest {
 
     @Test
     void aPassiveTowersNodesCarryNoProcsOrHitBonuses() {
-        for (AbstractTower tower : this.everyTower()) {
-            if (!tower.isPassive()) {
+        for (Checked tower : this.everyTower()) {
+            if (!tower.passive()) {
                 continue;
             }
-            for (UpgradeNode node : tower.upgradeTree().nodes()) {
-                assertThat(node.effects().procs()).as("%s's %s", tower.getType(), node.displayName()).isEmpty();
-                assertThat(node.effects().hitBonuses()).as("%s's %s", tower.getType(), node.displayName()).isEmpty();
+            for (UpgradeNode node : tower.tower().upgradeTree().nodes()) {
+                assertThat(node.effects().procs()).as("%s's %s", tower.tower().getType(), node.displayName()).isEmpty();
+                assertThat(node.effects().hitBonuses()).as("%s's %s", tower.tower().getType(), node.displayName()).isEmpty();
             }
         }
     }
 
-    private static final class AsAbstractTower implements TowerVisitor<AbstractTower> {
+    /** What the rules below read of one tower: the tower, its stats as authored and what its kind says of itself. */
+    private record Checked(Tower tower, TowerBaseStats base, MechanicCatalogue<? extends Mechanic> catalogue,
+                           boolean passive) {
+
+        static Checked of(AbstractTower tower) {
+            return new Checked(tower, tower.baseStats(), tower.mechanicCatalogue(), tower.isPassive());
+        }
+
+        static Checked of(Tower tower, TowerKind kind, TowerBaseStats base) {
+            return new Checked(tower, base, kind.ownedMechanics().catalogue(), kind.isPassive());
+        }
+    }
+
+    private static final class AsChecked implements TowerVisitor<Checked> {
 
         @Override
-        public AbstractTower visitSniperTower(SniperTower tower) {
-            return tower;
+        public Checked visitSniperTower(SniperTower tower) {
+            return Checked.of(tower);
         }
 
         @Override
-        public AbstractTower visitSplashTower(SplashTower tower) {
-            return tower;
+        public Checked visitSplashTower(SplashTower tower) {
+            return Checked.of(tower);
         }
 
         @Override
-        public AbstractTower visitPulseTower(PulseTower tower) {
-            return tower;
+        public Checked visitPulseTower(PulseTower tower) {
+            return Checked.of(tower);
         }
 
         @Override
-        public AbstractTower visitAuraTower(AuraTower tower) {
-            return tower;
+        public Checked visitAuraTower(AuraTower tower) {
+            return Checked.of(tower);
         }
 
         @Override
-        public AbstractTower visitMortarTower(MortarTower tower) {
-            return tower;
+        public Checked visitMortarTower(MortarTower tower) {
+            return Checked.of(tower);
         }
 
         @Override
-        public AbstractTower visitSeekerTower(SeekerTower tower) {
-            return tower;
+        public Checked visitSeekerTower(SeekerTower tower) {
+            return Checked.of(tower);
         }
 
         @Override
-        public AbstractTower visitCinderTower(CinderTower tower) {
-            return tower;
+        public Checked visitCinderTower(Tower tower, CinderTower cinder) {
+            return Checked.of(tower, cinder, CinderTower.BASE);
         }
     }
 }

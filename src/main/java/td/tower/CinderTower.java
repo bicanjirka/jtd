@@ -5,11 +5,10 @@ import td.damage.DamageUnits;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.enemy.EnemyMob;
-import td.stat.StatBreakdown;
-import td.stat.StatPart;
-import td.term.TermText;
+import td.enemy.EnemyRegistry;
 import td.tower.cinder.Caught;
 import td.tower.cinder.CinderMechanic;
+import td.tower.cinder.CinderSheet;
 import td.tower.cinder.CinderSpec;
 import td.tower.cinder.CinderUpgrades;
 import td.tower.cinder.HeatstrokeMechanic;
@@ -23,14 +22,11 @@ import td.tower.targeting.TargetSelector;
 import td.tower.upgrade.OwnedMechanics;
 import td.util.ThreadConfined;
 import td.util.TickRate;
-import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.Set;
-import java.util.function.Function;
 
 
 /**
@@ -43,47 +39,82 @@ import java.util.function.Function;
  * tick.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class CinderTower extends AbstractTower {
+public final class CinderTower implements TowerKind {
 
     public static final int PRICE = 20;
     /** Fuel a second, in points. */
     public static final float FLAME_POINTS = 21f;
     public static final float RANGE = 2.2f;
 
-    private static final SheetHeading HEADING = SheetHeading.of(
-            "Streams flame into everything in its cone, then reloads; what it pours goes on hurting.", "nearest");
+
     private static final float CONE_DEGREES = 60f;
     private static final int STREAM_TICKS = Math.round(TickRate.TICKS_PER_SECOND);
     private static final int RELOAD_TICKS = Math.round(2 * TickRate.TICKS_PER_SECOND);
     /** The reload is paid on the fire clock in periods of this many ticks, so attack speed shortens it alone. */
     private static final int RELOAD_PERIOD_TICKS = Math.round(TickRate.TICKS_PER_SECOND);
     private static final double MAX_TURN_RADIANS_PER_TICK = 0.3;
+    static final TowerBaseStats BASE = new TowerBaseStats(FLAME_POINTS, RANGE, 0)
+            .with(TowerStat.CONE_WIDTH, (float) Math.toRadians(CONE_DEGREES))
+            .with(TowerStat.STREAM, STREAM_TICKS).with(TowerStat.RELOAD, RELOAD_TICKS);
 
-    private final TowerStatPublisher published = this.published();
-    private final ShotArming arming = this.arming();
-    private final TowerHits hits = this.hits();
-    private final TurretAim turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, this.restHeading());
+    private final TowerSite site;
+    private final TowerStatPublisher published;
+    private final ShotArming arming;
+    private final TowerHits hits;
+    private final EnemyRegistry enemies;
+    private final TurretAim turretAim;
     private final OwnedMechanics<CinderMechanic> mechanics = new OwnedMechanics<>(CinderUpgrades.MECHANICS);
-    private final TargetSelector nearest = PreferringSelector.priority(new NearestSelector(this.centerX, this.centerY));
+    private final CinderSheet sheet = new CinderSheet(TowerFactory.Type.CINDER.displayName());
+    private final TargetSelector nearest;
     private CinderFight fight = CinderFight.ready();
     // What the last stream was, kept past a wave's end: the reload bar and the look read it until the next stream.
-    private TowerStats streamStats = this.published.stats();
+    private TowerStats streamStats;
     private OptionalInt streamEndedAt = OptionalInt.empty();
 
-    public CinderTower(GameWorld context, int x, int y, int paid) {
-        super(TowerFactory.Type.CINDER, CinderUpgrades.TREE, new TowerBaseStats(FLAME_POINTS, RANGE, 0)
-                .with(TowerStat.CONE_WIDTH, (float) Math.toRadians(CONE_DEGREES))
-                .with(TowerStat.STREAM, STREAM_TICKS).with(TowerStat.RELOAD, RELOAD_TICKS), context, x, y, paid);
+    CinderTower(TowerSite site, TowerStatPublisher published, ShotArming arming, TowerHits hits, EnemyRegistry enemies) {
+        this.site = site;
+        this.published = published;
+        this.arming = arming;
+        this.hits = hits;
+        this.enemies = enemies;
+        this.turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, site.restHeading());
+        this.nearest = PreferringSelector.priority(new NearestSelector(site.centerX(), site.centerY()));
+        this.streamStats = published.stats();
     }
 
     @Override
-    protected OwnedMechanics<CinderMechanic> ownedMechanics() {
+    public OwnedMechanics<CinderMechanic> ownedMechanics() {
         return this.mechanics;
+    }
+
+    @Override
+    public TowerSheetContent sheet() {
+        return this.sheet;
+    }
+
+    @Override
+    public BuffEmitter emitter() {
+        return BuffEmitter.none();
+    }
+
+    @Override
+    public boolean isPassive() {
+        return false;
+    }
+
+    @Override
+    public String displayName() {
+        return TowerFactory.Type.CINDER.displayName();
+    }
+
+    /** Whether a range upgrade carries it past its base range, which a longer nozzle shows. */
+    public boolean reachesPastItsBase() {
+        return this.published.reachesPastItsBase();
     }
 
     /** Whom it aims at and what it pours, as the mechanics in {@code owned} make it. */
     private CinderSpec spec(List<CinderMechanic> owned) {
-        CinderSpec spec = CinderSpec.from(this.viewpoint());
+        CinderSpec spec = CinderSpec.from(this.site.viewpoint(this.published.stats().rangeReal()));
         for (CinderMechanic mechanic : owned) {
             spec = mechanic.refineSpec(spec);
         }
@@ -91,9 +122,9 @@ public final class CinderTower extends AbstractTower {
     }
 
     @Override
-    protected void act(int gameTime) {
+    public void act(int gameTime) {
         CinderSpec spec = this.spec(this.mechanics.all());
-        List<EnemyMob> inRange = spec.reach().matching(this.context.enemies());
+        List<EnemyMob> inRange = spec.reach().matching(this.enemies);
         this.fight.caught.clear();
         if (this.fight.streamLeft == 0 && this.fight.clock.isReady() && !inRange.isEmpty()) {
             this.streamStats = this.arming.beginShot();
@@ -103,7 +134,7 @@ public final class CinderTower extends AbstractTower {
         if (this.fight.streamLeft > 0 && this.fight.target.filter(inRange::contains).isEmpty()) {
             this.fight.target = this.nearest.selectFrom(inRange);
         }
-        this.turnTurret(this.turretAim, this.fight.streamLeft > 0 ? this.fight.target : this.nearest.selectFrom(inRange));
+        this.site.turn(this.turretAim, this.fight.streamLeft > 0 ? this.fight.target : this.nearest.selectFrom(inRange));
         if (this.fight.streamLeft > 0) {
             this.pour(spec);
             this.fight.streamLeft--;
@@ -128,9 +159,11 @@ public final class CinderTower extends AbstractTower {
         float hot = DamageUnits.ofPoints(HeatstrokeMechanic.HOT_FUEL_POINTS);
         int elapsed = Math.round(this.streamStats.value(TowerStat.STREAM)) - this.fight.streamLeft;
         boolean checksHeat = spec.heatstroke() && elapsed % Math.round(TickRate.TICKS_PER_SECOND) == 0;
-        for (EnemyMob enemy : new InWedgeTargetQuery(this.centerX, this.centerY, heading, halfWidth)
-                .and(InRangeTargetQuery.everyone(this.centerX, this.centerY, this.published.stats().rangeReal()))
-                .matching(this.context.enemies())) {
+        int x = this.site.centerX();
+        int y = this.site.centerY();
+        for (EnemyMob enemy : new InWedgeTargetQuery(x, y, heading, halfWidth)
+                .and(InRangeTargetQuery.everyone(x, y, this.published.stats().rangeReal()))
+                .matching(this.enemies)) {
             double off = this.offAxis(enemy, heading);
             boolean inCore = spec.core().moreAt(off, halfWidth) > 0f;
             float fed = this.feed(enemy, perTick * spec.flameAt(off, halfWidth), spec);
@@ -166,47 +199,18 @@ public final class CinderTower extends AbstractTower {
 
     /** How far {@code enemy}'s bearing is from {@code heading}, in radians. */
     private double offAxis(EnemyMob enemy, double heading) {
-        double off = Math.abs(this.bearingTo(enemy) - heading) % (2 * Math.PI);
+        double off = Math.abs(this.site.bearingTo(enemy) - heading) % (2 * Math.PI);
         return off > Math.PI ? 2 * Math.PI - off : off;
     }
 
     @Override
-    protected void endFight() {
+    public void endFight() {
         this.fight = CinderFight.ready();
     }
 
     @Override
-    protected void takeRestPose() {
+    public void takeRestPose() {
         this.turretAim.rest();
-    }
-
-    /** Flame, then what one stream gives an enemy; how long it streams and reloads are rows of their own. */
-    @Override
-    public List<TowerStatLine> attackRows(AttackRows rows, TowerStats stats, Function<TowerStat, List<StatPart>> parts) {
-        TowerStatLine flame = rows.derived(TowerStatRow.FLAME, TowerStat.DAMAGE, stats, parts,
-                at -> DamageUnits.inPoints(at.damage()));
-        return List.of(flame,
-                AttackRows.dpsLine(TowerStatRow.STREAM_FUEL, streamFuel(rows.authored()), streamFuel(stats)));
-    }
-
-    @Override
-    public Set<TowerStat> unlistedRows() {
-        return Set.of();
-    }
-
-    @Override
-    public SheetHeading heading() {
-        return HEADING;
-    }
-
-    @Override
-    public FightReadout readout(Function<TowerStat, StatBreakdown> live) {
-        return FightReadout.none();
-    }
-
-    /** What a whole stream at {@code stats} gives one enemy outside its bands, in points. */
-    private static float streamFuel(TowerStats stats) {
-        return DamageUnits.inPoints(stats.damage()) * stats.value(TowerStat.STREAM) / TickRate.TICKS_PER_SECOND;
     }
 
     public TurretAim getTurretAim() {
@@ -250,13 +254,8 @@ public final class CinderTower extends AbstractTower {
     }
 
     @Override
-    public List<AppliedEffect> baseApplies() {
-        return List.of(new AppliedEffect(EffectKind.BURN, List.of(new AppliedEffect.Source(this.displayName(),
-                TermText.of("its stream pours ").plus(TowerTerm.FLAME).plus(" into ").plus(EffectKind.BURN)))));
-    }
-
-    public <R> R accept(TowerVisitor<R> visitor) {
-        return visitor.visitCinderTower(this);
+    public <R> R accept(Tower tower, TowerVisitor<R> visitor) {
+        return visitor.visitCinderTower(tower, this);
     }
 
     /** What a fight changes, as {@link #ready()} builds it; a wave's end replaces it whole. */

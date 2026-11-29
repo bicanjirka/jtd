@@ -6,6 +6,11 @@ import java.util.List;
 
 /** What a tower gives the towers around it, derived from where they stand and never stored. */
 public interface BuffEmitter {
+    /** A tower that gives nothing. */
+    static BuffEmitter none() {
+        return _ -> StatModifiers.none();
+    }
+
     /** What this tower gives {@code other}, or {@link StatModifiers#none()}. */
     StatModifiers<TowerStat> buffFor(Tower other);
 

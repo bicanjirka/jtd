@@ -1,5 +1,6 @@
 package td.tower;
 
+import td.tower.cinder.CinderUpgrades;
 import td.world.GameWorld;
 
 /**
@@ -20,8 +21,14 @@ public class TowerFactory {
             case AURA -> new AuraTower(c, x, y, paid);
             case MORTAR -> new MortarTower(c, x, y, paid);
             case SEEKER -> new SeekerTower(c, x, y, paid);
-            case CINDER -> new CinderTower(c, x, y, paid);
+            case CINDER -> cinder(c, x, y, paid);
         };
+    }
+
+    public static ComposedTower<CinderTower> cinder(GameWorld c, int x, int y, int paid) {
+        return new ComposedTower<>(new TowerBlueprint<>(Type.CINDER, CinderUpgrades.TREE, CinderTower.BASE,
+                parts -> new CinderTower(parts.site(), parts.published(), parts.arming(), parts.hits(), c.enemies())),
+                c, x, y, paid);
     }
 
     /** The buildable towers, each with its placement key and name; its price is its tower class's. */

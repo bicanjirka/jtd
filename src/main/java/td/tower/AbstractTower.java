@@ -2,7 +2,6 @@ package td.tower;
 
 import td.damage.AttackOrigin;
 import td.economy.Refund;
-import td.enemy.EnemyMob;
 import td.enemy.EnemyTarget;
 import td.enemy.EnemyWalk;
 import td.path.Bearing;
@@ -99,10 +98,10 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
         this.statuses = new TowerStatuses(this.published, this::tickNow);
         this.abilityBars = new AbilityBars(mechanics);
         this.hits = new TowerHits(this, this.published, this.accounting, context.towers(), context.economy(),
-                context.random(), this::onKill);
+                context.random());
         this.purchases = new TowerPurchases(paid, context.economy(), context.waves());
         this.upgrades = new TowerUpgrades(this, context, this.published, this.purchases, this.experience, mechanics);
-        this.growth = new TowerGrowth(this, context, this.experience, this.published, mechanics);
+        this.growth = new TowerGrowth(this, context, this.experience, this.published, mechanics, this.entriesBeforeBuilt);
         this.arming = new ShotArming(this.upgrades, this.published, this.statuses, this.hits);
         SheetRows rows = new SheetRows(base, new AttackRows(base, this.published.authored(), this::cellPixels), this);
         TowerStatParts parts = new TowerStatParts(this.published, this.upgrades, context.towers());
@@ -268,12 +267,6 @@ public abstract class AbstractTower implements Tower, TowerSheetContent {
         this.published.republish();
     }
 
-    /**
-     * Hook for a kill this tower just made, with the mob still carrying the effects it died under.
-     * A no-op by default.
-     */
-    protected void onKill(EnemyMob killed) {
-    }
 
     /** Grants {@code status} to this tower as it would grant it to itself. */
     @Override

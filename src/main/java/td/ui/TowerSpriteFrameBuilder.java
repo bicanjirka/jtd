@@ -76,8 +76,8 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
             return bodyLookOf(tower);
         }
 
-        public TowerLook visitCinderTower(CinderTower tower) {
-            return tower.streamLook().soulfire() ? TowerLook.SOULFIRE : TowerLook.CINDER;
+        public TowerLook visitCinderTower(Tower tower, CinderTower cinder) {
+            return cinder.streamLook().soulfire() ? TowerLook.SOULFIRE : TowerLook.CINDER;
         }
     };
     private static final Palette[] TIER_PALETTES = {Palette.TOWER_UPGRADE_TIER_0, Palette.TOWER_UPGRADE_TIER_1,
@@ -363,8 +363,8 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         return null;
     }
 
-    public Void visitCinderTower(CinderTower tower) {
-        this.aimed(tower, poseOf(tower), tower.getTurretAim(), false);
+    public Void visitCinderTower(Tower tower, CinderTower cinder) {
+        this.aimed(tower, poseOf(cinder), cinder.getTurretAim(), false);
         return null;
     }
 }

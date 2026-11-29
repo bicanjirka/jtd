@@ -17,5 +17,5 @@ public interface TowerVisitor<R> {
 
     R visitSeekerTower(SeekerTower tower);
 
-    R visitCinderTower(CinderTower tower);
+    R visitCinderTower(Tower tower, CinderTower cinder);
 }

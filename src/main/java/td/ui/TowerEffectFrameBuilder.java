@@ -1039,25 +1039,25 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
      * While it streams, its cone from the nozzle to its range, which the frame's flame paints with every other, and each
      * enemy it fed.
      */
-    public Void visitCinderTower(CinderTower tower) {
-        if (!tower.isStreaming()) {
-            this.steam(tower);
+    public Void visitCinderTower(Tower tower, CinderTower cinder) {
+        if (!cinder.isStreaming()) {
+            this.steam(tower, cinder);
             return null;
         }
-        StreamLook look = tower.streamLook();
+        StreamLook look = cinder.streamLook();
         int flicker = this.gameTime / STREAM_FLICKER_TICKS;
-        double heading = tower.getTurretAim().radiansAt(this.interpolationAlpha);
+        double heading = cinder.getTurretAim().radiansAt(this.interpolationAlpha);
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
         Point2D.Float muzzle = TowerSprites.muzzle(TowerSpriteFrameBuilder.bodyLookOf(tower), tier,
-                TowerSpriteFrameBuilder.poseOf(tower), tower.getX(), tower.getY(), this.scale, heading);
+                TowerSpriteFrameBuilder.poseOf(cinder), tower.getX(), tower.getY(), this.scale, heading);
         // The cone's apex is the tower's centre, where it pours from; it shows from the nozzle out.
         float inner = (float) Math.max(0, (muzzle.x - tower.getX()) * Math.cos(heading)
                 + (muzzle.y - tower.getY()) * Math.sin(heading));
-        float half = (float) tower.halfWidthRadians();
+        float half = (float) cinder.halfWidthRadians();
         this.streams.add(new FlameDraw.Stream(tower.getX(), tower.getY(), (float) heading, inner, tower.getRangeReal(),
-                half, heatOf(tower.fuelPerSecond()), look.middle().halfWidthIn(half), look.core().halfWidthIn(half),
-                heatOf(tower.fuelPerSecond() * look.coreFactor()), look.soulfire(), look.dragonsBreath(), flicker));
-        for (Caught fed : tower.caught()) {
+                half, heatOf(cinder.fuelPerSecond()), look.middle().halfWidthIn(half), look.core().halfWidthIn(half),
+                heatOf(cinder.fuelPerSecond() * look.coreFactor()), look.soulfire(), look.dragonsBreath(), flicker));
+        for (Caught fed : cinder.caught()) {
             this.burning.merge(fed.enemy(), new Burning(new Cone(fed.fuelPerSecond(), muzzle, look.soulfire()),
                     fed.inCore(), 1), Burning::with);
         }
@@ -1096,15 +1096,15 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     }
 
     /** The steam its nozzle lets off as its reload starts. */
-    private void steam(CinderTower tower) {
-        OptionalInt since = tower.ticksSinceStreamEnded(this.gameTime, STEAM_TICKS);
+    private void steam(Tower tower, CinderTower cinder) {
+        OptionalInt since = cinder.ticksSinceStreamEnded(this.gameTime, STEAM_TICKS);
         if (since.isEmpty()) {
             return;
         }
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
         Point2D.Float muzzle = TowerSprites.muzzle(TowerSpriteFrameBuilder.bodyLookOf(tower), tier,
-                TowerSpriteFrameBuilder.poseOf(tower), tower.getX(), tower.getY(), this.scale,
-                tower.getTurretAim().radiansAt(this.interpolationAlpha));
+                TowerSpriteFrameBuilder.poseOf(cinder), tower.getX(), tower.getY(), this.scale,
+                cinder.getTurretAim().radiansAt(this.interpolationAlpha));
         this.add(new SteamDraw(muzzle.x, muzzle.y, this.scale, this.progressOf(since.getAsInt(), STEAM_TICKS),
                 TowerSpriteFrameBuilder.seedOf(tower)));
     }

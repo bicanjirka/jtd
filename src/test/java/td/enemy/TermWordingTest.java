@@ -6,8 +6,8 @@ import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.term.Term;
 import td.term.TermText;
-import td.tower.AbstractTower;
 import td.tower.AppliedEffect;
+import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.tower.TowerTerm;
 import td.tower.upgrade.UpgradeNode;
@@ -119,7 +119,7 @@ class TermWordingTest {
         }
         GameWorld world = WorldFixtures.newWorld();
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
-            AbstractTower tower = (AbstractTower) TowerFixtures.tower(type, world, 3, 3);
+            Tower tower = TowerFixtures.tower(type, world, 3, 3);
             for (UpgradeNode node : tower.upgradeTree().nodes()) {
                 String label = type + " " + node.displayName();
                 tower.wordsOf(node).sentences()

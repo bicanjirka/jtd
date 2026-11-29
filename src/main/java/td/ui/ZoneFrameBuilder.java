@@ -57,7 +57,7 @@ final class ZoneFrameBuilder {
             return Optional.empty();
         }
 
-        public Optional<Field> visitCinderTower(CinderTower tower) {
+        public Optional<Field> visitCinderTower(Tower tower, CinderTower cinder) {
             return Optional.empty();
         }
     };
