@@ -34,6 +34,20 @@ final class AffixPictograms {
             Map.entry("affix.tough", "F M12 21L3.6 12.6C1.2 10.2 1.6 6 4.8 4.6C7.4 3.4 10 4.6 12 7C14 4.6 16.6 3.4 19.2 4.6C22.4 6 22.8 10.2 20.4 12.6Z"),
             // Adapting: settles on whatever hits it most
             Map.entry("affix.adapting", "=trait.adaptation"),
+            // Iron: an ingot
+            Map.entry("affix.iron", "F M2.4 17.6L6.4 8.4H17.6L21.6 17.6Z ; X M6.6 14.2H17.4"),
+            // Holy: a sun's rays
+            Map.entry("affix.holy", "F O12 12 4.2 ; F M11 1.6H13V5.4H11Z M11 18.6H13V22.4H11Z M1.6 11H5.4V13H1.6Z M18.6 11H22.4V13H18.6Z M4 5.4L5.4 4L8.2 6.8L6.8 8.2Z M15.8 17.2L17.2 15.8L20 18.6L18.6 20Z M4 18.6L6.8 15.8L8.2 17.2L5.4 20Z M15.8 6.8L18.6 4L20 5.4L17.2 8.2Z"),
+            // Stone: a rock
+            Map.entry("affix.stone", "F M3 17.4L6.2 8.2L12.4 4.6L19.4 7.8L21.4 16.2L15.6 20.6H7.4Z ; X M8.6 10.8L12.6 13.4L16.4 11"),
+            // Hardy: a gnarled trunk
+            Map.entry("affix.hardy", "F M9.4 21.6V13.6C7.2 12.6 5 10.4 4.6 6.6L7 6.2C7.4 8.6 8.6 10.2 10 10.8V2.4H14V10.8C15.4 10.2 16.6 8.6 17 6.2L19.4 6.6C19 10.4 16.8 12.6 14.6 13.6V21.6Z"),
+            // Slippery: a drop
+            Map.entry("affix.slippery", "F M12 2.4C12 2.4 19 10.6 19 15A7 7 0 0 1 5 15C5 10.6 12 2.4 12 2.4Z ; X M9 15.6A3 3 0 0 0 12 18.6"),
+            // Dark: a crescent moon
+            Map.entry("affix.dark", "F M15.4 2.8A9.4 9.4 0 1 0 21.2 16.4A7.6 7.6 0 1 1 15.4 2.8Z"),
+            // Wild: a claw's three scratches
+            Map.entry("affix.wild", "F M5.2 3.4L8 3L10.6 20.6L7.8 21Z M10.6 2.6H13.4L13.4 21.4H10.6Z M16 3L18.8 3.4L16.2 21L13.4 20.6Z"),
             // Regenerating: health coming back
             Map.entry("affix.regenerating", "=trait.regeneration"),
             // Shielded: a shield's outline

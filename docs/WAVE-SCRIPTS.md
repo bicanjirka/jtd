@@ -74,8 +74,8 @@ spreads the wave out, a smaller one packs it tighter.
 An affix is an adjective a wave script writes right before the enemy id, after its rank and spawn shape (`3 elite
 swarm 4 armored1 mite`), or before a bracket for every slot in it (`soldier armored1 (8 walker)`). Each gives the
 enemy one twist on top of its type and rank, and its name reads in front of the enemy's ("Armored Knight"). The name
-lists them in a fixed order, whatever order the script wrote: Rich or Poor, then auras, tricks, stat affixes and
-proofs ("Rich Warding Taunting Armored Fireproof Knight").
+lists them in a fixed order, whatever order the script wrote: Rich or Poor, then auras, tricks, stat affixes, proofs
+and kinds ("Rich Warding Taunting Armored Fireproof Iron Knight").
 
 A stat affix (Armored to Tough below) has three tiers, written as a number right after its word: `armored1` (weak),
 `armored2`, `armored3` (strong). Its word without the number fails the load, and so does a number on any other affix
@@ -86,7 +86,8 @@ word at every tier; the board's pip shows the tier as one to three notches, and 
 A slot carries at most three, its brackets' included, none twice; Rich and Poor don't count toward the three. No two
 affixes on a slot change the same stat (health and speed count), so Hulking and Tough, Hulking and Fast, or Withered
 and Regenerating never go together; Exalted and Adapting, which read the enemy's sheet or the level, change none. A
-slot takes at most one aura, and Rich never goes with Poor. A unique enemy such as a boss chain takes no affix. An
+slot takes at most one aura and one kind, and Rich never goes with Poor. A kind's weakness counts as changing its
+stat, so Iron never goes with Armored. A unique enemy such as a boss chain takes no affix. An
 affix that cannot work on its enemy fails the load, which says why. An affix that works on the allies
 near it (Commanding, Vengeful, Warding, Mending, Jamming) never goes on a swarm, whose every member would cast it. No affix changes the
 bounty. An affix that measures health measures what one member of the slot is sent with, so a swarm
@@ -120,6 +121,13 @@ member's share is its own; Hulking counts first, so the others measure its extra
 | Steadfast | `steadfast` | A Daze on it lasts a third as long |
 | Fireproof | `fireproof` | Immune to Burn, so it never builds Scorch from one; Soulfire still burns it |
 | Unstoppable | `unstoppable` | Immune to every slow: Chill, Tar, Drag and Anchor; a Freeze or a Daze still stops it; never with Coldblooded |
+| Iron | `iron` | +250 armor and +25 plating at Boss, climbing with rank (+62 armor at Grunt); +25% magic damage taken |
+| Holy | `holy` | +250 magic resist and +25 insulation at Boss, climbing with rank; +50 spirit; +25% physical damage taken |
+| Stone | `stone` | -30% physical and magic damage taken, +60 resilience; 80% of its speed |
+| Hardy | `hardy` | -50% damage over time taken, +60 tenacity, restores 1% of its health a second; -50 resilience, so crits hit harder |
+| Slippery | `slippery` | +60 agility, +60 tenacity; 80% of its health |
+| Dark | `dark` | Invisible for 2 s of every 8 s, +40 agility; +25% magic damage taken |
+| Wild | `wild` | x1.3 its speed, restores 2% of its health a second; -50 agility, so it never dodges and crits come more often |
 | Poor | `poor` | Pays half its bounty, rounded once over the whole slot; never with Rich |
 | Rich | `rich` | Pays double its bounty; never with Poor |
 

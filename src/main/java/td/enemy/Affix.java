@@ -22,7 +22,8 @@ import java.util.stream.Stream;
  * member as on a boss. What it adds is listed under the affix on the sheet, not beside the enemy's own. Spawns don't
  * inherit affixes.
  */
-public sealed interface Affix extends Term permits AuraAffix, TrickAffix, StatAffix, ProofAffix {
+public sealed interface Affix extends Term permits AuraAffix, TrickAffix, StatAffix, ProofAffix,
+        KindAffix {
 
     /** The affix written as {@code word}, if any. */
     static Optional<Affix> of(String word) {
@@ -31,7 +32,8 @@ public sealed interface Affix extends Term permits AuraAffix, TrickAffix, StatAf
 
     /** Every affix: the families in the order a name lists them, each family's rows in declaration order. */
     static List<Affix> all() {
-        return Stream.of(AuraAffix.values(), TrickAffix.values(), StatAffix.values(), ProofAffix.values())
+        return Stream.of(AuraAffix.values(), TrickAffix.values(), StatAffix.values(), ProofAffix.values(),
+                        KindAffix.values())
                 .flatMap(Arrays::stream).map(Affix.class::cast).toList();
     }
 

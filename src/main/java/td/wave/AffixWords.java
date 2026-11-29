@@ -4,6 +4,7 @@ import td.enemy.Affix;
 import td.enemy.AffixTier;
 import td.enemy.AuraAffix;
 import td.enemy.CarriedAffix;
+import td.enemy.KindAffix;
 import td.enemy.ProofAffix;
 import td.enemy.StatAffix;
 import td.enemy.TrickAffix;
@@ -49,6 +50,7 @@ final class AffixWords {
             case AuraAffix aura -> List.of(aura.plain());
             case TrickAffix trick -> List.of(trick.plain());
             case ProofAffix proof -> List.of(proof.plain());
+            case KindAffix kind -> List.of(kind.plain());
         };
     }
 

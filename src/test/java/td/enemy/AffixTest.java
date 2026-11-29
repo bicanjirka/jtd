@@ -10,6 +10,7 @@ import td.stat.EnemyStat;
 import td.util.TickRate;
 import td.world.GameWorld;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -243,5 +244,42 @@ class AffixTest {
 
         assertThat(agile.baseStats().value(EnemyStat.AGILITY)).isEqualTo(this.grub.baseStats().value(EnemyStat.AGILITY));
         assertThat(mob.stats().value(EnemyStat.AGILITY)).isGreaterThan(this.grub.baseStats().value(EnemyStat.AGILITY));
+    }
+
+    @Test
+    void everyStatAnAffixDeclaresChangesOnTheEnemyItGoesOn() {
+        AffixContext boss = new AffixContext(Rank.BOSS, 1f);
+        DefinedEnemyMob plain = EnemyFixtures.liveMob(this.world, this.grub);
+        List<String> unchanged = new ArrayList<>();
+
+        for (Affix affix : Affix.all()) {
+            EnemyDefinition affixed = this.grub.withAffixes(List.of(strongest(affix)), boss);
+            DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, affixed);
+            for (EnemyStat stat : affix.changedStats()) {
+                boolean changed = switch (stat) {
+                    case MOVE_SPEED -> affixed.baseSpeed() != this.grub.baseSpeed();
+                    // Stealth comes and goes with an ability, so the moment of spawn need not show it.
+                    case STEALTH -> true;
+                    case ARMOR, MAGIC_RESIST, PLATING, INSULATION, PHYSICAL_DAMAGE_TAKEN, MAGIC_DAMAGE_TAKEN, RESILIENCE,
+                         AGILITY, PERIODIC_DAMAGE_TAKEN, SPIRIT, REGENERATION, TENACITY ->
+                            mob.stats().value(stat) != plain.stats().value(stat);
+                };
+                if (!changed) {
+                    unchanged.add(affix.word() + " " + stat);
+                }
+            }
+        }
+
+        assertThat(unchanged).isEmpty();
+    }
+
+    private static CarriedAffix strongest(Affix affix) {
+        return switch (affix) {
+            case StatAffix tiered -> tiered.at(AffixTier.III);
+            case AuraAffix aura -> aura.plain();
+            case TrickAffix trick -> trick.plain();
+            case ProofAffix proof -> proof.plain();
+            case KindAffix kind -> kind.plain();
+        };
     }
 }
