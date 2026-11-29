@@ -3,9 +3,9 @@ package td.tower;
 import td.tower.aerie.AerieTower;
 import td.tower.aura.AuraTower;
 import td.tower.burst.BurstTower;
-import td.tower.cinder.CinderTower;
 import td.tower.mortar.MortarTower;
 import td.tower.obelisk.ObeliskTower;
+import td.tower.scorcher.ScorcherTower;
 import td.tower.sniper.SniperTower;
 import td.world.GameWorld;
 import td.world.PathRuntime;
@@ -28,7 +28,7 @@ public class TowerFactory {
             case AURA -> aura(c, x, y, paid);
             case MORTAR -> mortar(c, x, y, paid);
             case AERIE -> aerie(c, x, y, paid);
-            case CINDER -> cinder(c, x, y, paid);
+            case SCORCHER -> scorcher(c, x, y, paid);
         };
     }
 
@@ -57,8 +57,8 @@ public class TowerFactory {
         return new ComposedTower<>(ObeliskTower.blueprint(c.enemies(), c.waves()), c, x, y, paid);
     }
 
-    public static ComposedTower<CinderTower> cinder(GameWorld c, int x, int y, int paid) {
-        return new ComposedTower<>(CinderTower.blueprint(c.enemies()), c, x, y, paid);
+    public static ComposedTower<ScorcherTower> scorcher(GameWorld c, int x, int y, int paid) {
+        return new ComposedTower<>(ScorcherTower.blueprint(c.enemies()), c, x, y, paid);
     }
 
     /** The buildable towers, each with its placement key and name; its price is its tower class's. */
@@ -66,7 +66,7 @@ public class TowerFactory {
         SNIPER(SniperTower.PRICE, 'q', "Sniper"),
         BURST(BurstTower.PRICE, 'w', "Burst"),
         MORTAR(MortarTower.PRICE, 'e', "Mortar"),
-        CINDER(CinderTower.PRICE, 'r', "Scorcher"),
+        SCORCHER(ScorcherTower.PRICE, 'r', "Scorcher"),
         AERIE(AerieTower.PRICE, 't', "Aerie"),
         OBELISK(ObeliskTower.PRICE, 'y', "Obelisk"),
         AURA(AuraTower.PRICE, 'u', "Beacon");

@@ -29,7 +29,7 @@ public final class AsciiBoardRenderer {
             case AURA -> 'A';
             case MORTAR -> 'M';
             case AERIE, RUBY, SHADE, WHITE -> 'K';
-            case CINDER, SOULFIRE -> 'N';
+            case SCORCHER, SOULFIRE -> 'N';
         };
     }
 

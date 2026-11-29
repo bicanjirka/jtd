@@ -1,4 +1,4 @@
-package td.tower.cinder;
+package td.tower.scorcher;
 
 import td.enemy.EnemyMob;
 

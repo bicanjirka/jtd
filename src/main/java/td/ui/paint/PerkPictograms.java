@@ -136,28 +136,28 @@ final class PerkPictograms {
             Map.entry("mortar.lasting_mix", "F M3.6 20.4H10V12C10 8.6 8.6 6.2 6.8 4.8C5 6.2 3.6 8.6 3.6 12Z ; F M13.6 8.4H20.8L17.2 14.4Z M13.6 20.4H20.8L17.2 14.4Z ; T M12.8 7.6H21.6 M12.8 21.2H21.6"),
             Map.entry("mortar.deep_crack", "F M5 4H19A1.5 1.5 0 0 1 20.5 5.5V18.5A1.5 1.5 0 0 1 19 20H5A1.5 1.5 0 0 1 3.5 18.5V5.5A1.5 1.5 0 0 1 5 4Z ; K O6.6 7.1 1 O17.4 7.1 1 O6.6 16.9 1 O17.4 16.9 1 ; X M9.6 4L8 8.8L10.6 12L8.4 16.4L9.4 20 M15 4L13.4 8.4L16 11.8L13.6 16L14.8 20"),
             // Hot Flame
-            Map.entry("cinder.hot_flame", "=tower.flame"),
+            Map.entry("scorcher.hot_flame", "=tower.flame"),
             // Long Stream
-            Map.entry("cinder.long_stream", "=tower.stream"),
+            Map.entry("scorcher.long_stream", "=tower.stream"),
             // Wide Nozzle
-            Map.entry("cinder.wide_nozzle", "F M2.4 9.6H7.4V14.4H2.4Z ; F M7.4 10.2L21.6 3.4V20.6L7.4 13.8Z ; X M10.6 12H21.6 M10.2 10.6L21.6 7.2 M10.2 13.4L21.6 16.8"),
+            Map.entry("scorcher.wide_nozzle", "F M2.4 9.6H7.4V14.4H2.4Z ; F M7.4 10.2L21.6 3.4V20.6L7.4 13.8Z ; X M10.6 12H21.6 M10.2 10.6L21.6 7.2 M10.2 13.4L21.6 16.8"),
             // Core
-            Map.entry("cinder.core", "=tower.core"),
+            Map.entry("scorcher.core", "=tower.core"),
             // Fan
             // Soulfire
-            Map.entry("cinder.soulfire", "=effect.soulfire"),
+            Map.entry("scorcher.soulfire", "=effect.soulfire"),
             // Dragon's Breath
-            Map.entry("cinder.dragons_breath", "=tower.dragons_breath"),
+            Map.entry("scorcher.dragons_breath", "=tower.dragons_breath"),
             // Blue Flame
-            Map.entry("cinder.blue_flame", "F M12 2C12 2 19.5 8 19.5 14.2A7.5 7.5 0 0 1 4.5 14.2C4.5 10.8 6.6 8.6 8.2 7.2C8.6 9.6 9.8 11 11 11.4C10.4 8.2 10.9 4.8 12 2Z ; K M12 5C12 5 15.4 10.6 15.4 15.4A3.4 3.4 0 0 1 8.6 15.4C8.6 10.6 12 5 12 5Z"),
+            Map.entry("scorcher.blue_flame", "F M12 2C12 2 19.5 8 19.5 14.2A7.5 7.5 0 0 1 4.5 14.2C4.5 10.8 6.6 8.6 8.2 7.2C8.6 9.6 9.8 11 11 11.4C10.4 8.2 10.9 4.8 12 2Z ; K M12 5C12 5 15.4 10.6 15.4 15.4A3.4 3.4 0 0 1 8.6 15.4C8.6 10.6 12 5 12 5Z"),
             // Heatstroke
-            Map.entry("cinder.heatstroke", "=tower.heatstroke"),
+            Map.entry("scorcher.heatstroke", "=tower.heatstroke"),
             // Meltdown
-            Map.entry("cinder.meltdown", "=tower.meltdown"),
+            Map.entry("scorcher.meltdown", "=tower.meltdown"),
             // Thermal Shock
-            Map.entry("cinder.thermal_shock", "=tower.thermal_shock"),
+            Map.entry("scorcher.thermal_shock", "=tower.thermal_shock"),
             // Hot Flame II
-            Map.entry("cinder.hot_flame_2", "=tower.flame"),
+            Map.entry("scorcher.hot_flame_2", "=tower.flame"),
             // Long Stream II
             // Hum
             Map.entry("obelisk.hum", "F@-40 M7 3.4H17V9.4H7Z M10.9 9.4H13.1V18H10.9Z ; F M4 19.4H14V22H4Z"),

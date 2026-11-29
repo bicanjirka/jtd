@@ -3,9 +3,9 @@ package td.tower;
 import td.tower.aerie.AerieTower;
 import td.tower.aura.AuraTower;
 import td.tower.burst.BurstTower;
-import td.tower.cinder.CinderTower;
 import td.tower.mortar.MortarTower;
 import td.tower.obelisk.ObeliskTower;
+import td.tower.scorcher.ScorcherTower;
 import td.tower.sniper.SniperTower;
 
 import java.util.Optional;
@@ -27,7 +27,7 @@ public interface TowerVisitor<R> {
 
     R visitAerieTower(Tower tower, AerieTower aerie);
 
-    R visitCinderTower(Tower tower, CinderTower cinder);
+    R visitScorcherTower(Tower tower, ScorcherTower scorcher);
 
     /** {@code tower}'s kind, when it is a Beacon. */
     static Optional<AuraTower> beaconOf(Tower tower) {
@@ -73,7 +73,7 @@ public interface TowerVisitor<R> {
             }
 
             @Override
-            public Optional<AuraTower> visitCinderTower(Tower tower, CinderTower cinder) {
+            public Optional<AuraTower> visitScorcherTower(Tower tower, ScorcherTower scorcher) {
                 return Optional.empty();
             }
         };
@@ -110,7 +110,7 @@ public interface TowerVisitor<R> {
             }
 
             @Override
-            public Optional<MortarTower> visitCinderTower(Tower tower, CinderTower cinder) {
+            public Optional<MortarTower> visitScorcherTower(Tower tower, ScorcherTower scorcher) {
                 return Optional.empty();
             }
         };

@@ -1,16 +1,16 @@
-package td.tower.cinder;
+package td.tower.scorcher;
 
 import td.effect.EffectKind;
 import td.stat.EnemyStat;
 import td.term.TermText;
 
 /** Meltdown: a burning enemy's armor and plating burn it, each point adding to the fuel it takes. */
-final class MeltdownMechanic implements CinderMechanic {
+final class MeltdownMechanic implements ScorcherMechanic {
 
     private static final float PER_POINT = 0.006f;
 
     @Override
-    public CinderSpec refineSpec(CinderSpec spec) {
+    public ScorcherSpec refineSpec(ScorcherSpec spec) {
         return spec.withMeltdown(PER_POINT);
     }
 

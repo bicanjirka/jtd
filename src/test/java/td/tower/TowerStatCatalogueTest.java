@@ -6,9 +6,9 @@ import td.fixtures.WorldFixtures;
 import td.tower.aerie.AerieTower;
 import td.tower.aura.AuraTower;
 import td.tower.burst.BurstTower;
-import td.tower.cinder.CinderTower;
 import td.tower.mortar.MortarTower;
 import td.tower.obelisk.ObeliskTower;
+import td.tower.scorcher.ScorcherTower;
 import td.tower.sniper.SniperTower;
 import td.tower.upgrade.Mechanic;
 import td.tower.upgrade.MechanicCatalogue;
@@ -143,8 +143,8 @@ class TowerStatCatalogueTest {
         }
 
         @Override
-        public Checked visitCinderTower(Tower tower, CinderTower cinder) {
-            return Checked.of(tower, cinder, CinderTower.BASE);
+        public Checked visitScorcherTower(Tower tower, ScorcherTower scorcher) {
+            return Checked.of(tower, scorcher, ScorcherTower.BASE);
         }
     }
 }

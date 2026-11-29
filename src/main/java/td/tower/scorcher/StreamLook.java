@@ -1,4 +1,4 @@
-package td.tower.cinder;
+package td.tower.scorcher;
 
 /**
  * How its stream is drawn: in Soulfire, as Dragon's Breath, and the bands its nodes give it, each sized as it pours.

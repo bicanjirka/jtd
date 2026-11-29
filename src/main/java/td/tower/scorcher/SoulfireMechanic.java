@@ -1,4 +1,4 @@
-package td.tower.cinder;
+package td.tower.scorcher;
 
 import td.effect.EffectKind;
 import td.term.Term;
@@ -8,10 +8,10 @@ import td.tower.TowerTerm;
 import java.util.Set;
 
 /** Soulfire: all its fire is Soulfire, which burns what is immune to Burn and deals Shadow damage. */
-final class SoulfireMechanic implements CinderMechanic {
+final class SoulfireMechanic implements ScorcherMechanic {
 
     @Override
-    public CinderSpec refineSpec(CinderSpec spec) {
+    public ScorcherSpec refineSpec(ScorcherSpec spec) {
         return spec.withFire(EffectKind.SOULFIRE);
     }
 

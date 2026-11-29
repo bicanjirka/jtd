@@ -67,10 +67,10 @@ class MobEventTextTest {
                 .then(HitStep.damageTaken(1f, 100f))
                 .then(HitStep.periodicTaken(1.5f, 150f))
                 .resolvedTo(Damage.magic(150));
-        MobEvent.Hit hit = new MobEvent.Hit(new MobEvent.HitCause("Cinder@3,4", Optional.of(EffectKind.BURN)), steps,
+        MobEvent.Hit hit = new MobEvent.Hit(new MobEvent.HitCause("Scorcher@3,4", Optional.of(EffectKind.BURN)), steps,
                 new MobEvent.HitOutcome(0, Damage.magic(150), 40_000, 39_850));
 
-        assertThat(line(hit)).isEqualTo(PREFIX + "PERIODIC from=Cinder@3,4 effect=" + EffectKind.BURN.title()
+        assertThat(line(hit)).isEqualTo(PREFIX + "PERIODIC from=Scorcher@3,4 effect=" + EffectKind.BURN.title()
                 + " magic in=1 magic_resist=0->1 insulation=0->1 taken=x1.00->1 periodic_taken=x1.50->1.5 resolved=1.5"
                 + " landed=1.5 hp=400->398.5/500");
     }

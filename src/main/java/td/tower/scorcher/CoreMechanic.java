@@ -1,17 +1,17 @@
-package td.tower.cinder;
+package td.tower.scorcher;
 
 import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.TowerTerm;
 
 /** Core: the middle of the cone, where its target stands, pours more, all the way out to its reach. */
-final class CoreMechanic implements CinderMechanic {
+final class CoreMechanic implements ScorcherMechanic {
 
     private static final float SHARE = 0.25f;
     private static final float MORE = 0.4f;
 
     @Override
-    public CinderSpec refineSpec(CinderSpec spec) {
+    public ScorcherSpec refineSpec(ScorcherSpec spec) {
         return spec.withCore(new FlameBand(SHARE, MORE));
     }
 

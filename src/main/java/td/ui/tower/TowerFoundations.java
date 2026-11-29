@@ -244,8 +244,8 @@ final class TowerFoundations {
         rows.put(TowerLook.STORMCALLER, Row.posed((tier, pose) -> BurstFoundation.stormcaller(Math.max(1, tier), pose)));
         rows.put(TowerLook.HEXER, Row.posed((tier, pose) -> BurstFoundation.hexer(Math.max(1, tier), pose)));
         rows.put(TowerLook.MORTAR, Row.posed(MortarFoundation::striderMortar));
-        rows.put(TowerLook.CINDER, Row.posed((tier, pose) -> CinderFoundation.scorcher(tier, pose, false)));
-        rows.put(TowerLook.SOULFIRE, Row.posed((tier, pose) -> CinderFoundation.scorcher(tier, pose, true)));
+        rows.put(TowerLook.SCORCHER, Row.posed((tier, pose) -> ScorcherFoundation.scorcher(tier, pose, false)));
+        rows.put(TowerLook.SOULFIRE, Row.posed((tier, pose) -> ScorcherFoundation.scorcher(tier, pose, true)));
         rows.put(TowerLook.AERIE, Row.posed(AerieFoundation::aerie));
         rows.put(TowerLook.RUBY, Row.posed(AerieFoundation::ruby));
         rows.put(TowerLook.SHADE, Row.posed(AerieFoundation::shade));

@@ -6,7 +6,7 @@ import td.effect.HealTemplate;
 import java.util.List;
 
 /**
- * The Salamander ({@code salamander}): immune to burn, so a Cinder-only defence does nothing; Soulfire still burns
+ * The Salamander ({@code salamander}): immune to burn, so a Scorcher-only defence does nothing; Soulfire still burns
  * it. It regrows what it loses, faster with rank; from Veteran its hide hardens against whichever damage type the
  * level has dealt most and it shakes off what holds it back sooner, and from Elite it sheds its wounds once badly hurt.
  */

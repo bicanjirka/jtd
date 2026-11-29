@@ -1311,7 +1311,7 @@ class GameEngineTest {
         placeTower(engine, TowerFactory.Type.MORTAR, 2, 1);
         placeTower(engine, TowerFactory.Type.AERIE, 3, 1);
         placeTower(engine, TowerFactory.Type.OBELISK, 4, 1);
-        placeTower(engine, TowerFactory.Type.CINDER, 1, 3);
+        placeTower(engine, TowerFactory.Type.SCORCHER, 1, 3);
         placeTower(engine, TowerFactory.Type.AURA, 2, 3);
         engine.nextWave();
         tickUntilWaveCleared(engine);

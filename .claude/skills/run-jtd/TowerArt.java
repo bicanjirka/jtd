@@ -37,7 +37,7 @@ final class TowerArt {
     static final int STORM = rgb(TowerLook.STORMCALLER);
     static final int HEXER = rgb(TowerLook.HEXER);
     static final int MORTAR = rgb(TowerLook.MORTAR);
-    static final int SCORCHER = rgb(TowerLook.CINDER);
+    static final int SCORCHER = rgb(TowerLook.SCORCHER);
     static final int AERIE = rgb(TowerLook.AERIE);
     static final int OBELISK = rgb(TowerLook.OBELISK);
     static final int BEACON = rgb(TowerLook.AURA);
@@ -49,7 +49,7 @@ final class TowerArt {
 
     /** Tier colours for the Upgrades panel and the unlock ring: Tier 0, I, II, III, a row per look. */
     static final TowerLook[] TIER_LOOKS = {TowerLook.SNIPER, TowerLook.BURST, TowerLook.STORMCALLER, TowerLook.HEXER,
-        TowerLook.MORTAR, TowerLook.CINDER, TowerLook.AERIE, TowerLook.OBELISK, TowerLook.AURA};
+        TowerLook.MORTAR, TowerLook.SCORCHER, TowerLook.AERIE, TowerLook.OBELISK, TowerLook.AURA};
     static final int[][] TIERS = tiers();
 
     private TowerArt() {
@@ -195,7 +195,7 @@ final class TowerArt {
             case "stormcaller" -> TowerLook.STORMCALLER;
             case "hexer" -> TowerLook.HEXER;
             case "mortar" -> TowerLook.MORTAR;
-            case "scorcher" -> TowerLook.CINDER;
+            case "scorcher" -> TowerLook.SCORCHER;
             case "soulfire" -> TowerLook.SOULFIRE;
             case "aerie" -> TowerLook.AERIE;
             case "ruby" -> TowerLook.RUBY;

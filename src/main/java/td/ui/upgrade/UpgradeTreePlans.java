@@ -46,11 +46,11 @@ final class UpgradeTreePlans {
             tier(row(node("tier.3", 0f), cluster("Loading", 1.3f), cluster("Order", 4.4f),
                     node("mortar.lasting_mix", 6.35f))));
 
-    private static final UpgradeTreePlan CINDER = UpgradeTreePlan.of(
-            tier(row(node("cinder.hot_flame", 1.8f), node("cinder.long_stream", 3.4f))),
-            tier(row(node("tier.1", 0f), node("cinder.core", 1.8f), cluster("Nozzle", 3.4f))),
-            tier(row(node("tier.2", 0f), cluster("Flame", 1.8f), node("cinder.hot_flame_2", 4.6f))),
-            tier(row(node("tier.3", 0f), cluster("Burning", 1.8f), node("cinder.blue_flame", 5.4f))));
+    private static final UpgradeTreePlan SCORCHER = UpgradeTreePlan.of(
+            tier(row(node("scorcher.hot_flame", 1.8f), node("scorcher.long_stream", 3.4f))),
+            tier(row(node("tier.1", 0f), node("scorcher.core", 1.8f), cluster("Nozzle", 3.4f))),
+            tier(row(node("tier.2", 0f), cluster("Flame", 1.8f), node("scorcher.hot_flame_2", 4.6f))),
+            tier(row(node("tier.3", 0f), cluster("Burning", 1.8f), node("scorcher.blue_flame", 5.4f))));
 
     private static final UpgradeTreePlan AERIE = UpgradeTreePlan.of(
             tier(row(node("aerie.deep_freeze", 1.8f), node("aerie.wide_comb", 3.2f))),
@@ -83,7 +83,7 @@ final class UpgradeTreePlans {
             case SNIPER -> SNIPER;
             case BURST -> BURST;
             case MORTAR -> MORTAR;
-            case CINDER -> CINDER;
+            case SCORCHER -> SCORCHER;
             case AERIE -> AERIE;
             case OBELISK -> OBELISK;
             case AURA -> AURA;

@@ -14,11 +14,11 @@ MORTAR	Mortar	0	Tier 0	full:0	40	8.59	25.79	0.64	0.97	-	ok
 MORTAR	Mortar	1	Tier I	full:1	65	12.52	37.61	0.58	1.15	group, boss	ok
 MORTAR	Mortar	2	Tier II	full:2:mortar.shrapnel	165	27.75	83.33	0.51	1.24	group	ok
 MORTAR	Mortar	3	Tier III	full:3:mortar.cryo	325	63.88	191.83	0.59	1.28	group	DOMINANT pays x1.28 its rivals
-CINDER	Scorcher	-1	bare	bare	20	6.69	20.08	1.00	0.98	plated, fast	ok
-CINDER	Scorcher	0	Tier 0	full:0	63	11.49	34.52	0.55	0.82	plated	ok
-CINDER	Scorcher	1	Tier I	full:1:cinder.fan	111	16.21	48.68	0.44	0.87	plated	ok
-CINDER	Scorcher	2	Tier II	full:2:cinder.fan	225	28.76	86.36	0.38	0.94	fast	ok
-CINDER	Scorcher	3	Tier III	full:3:cinder.fan	441	50.11	150.50	0.34	0.74	-	WARN weak: pays x0.74 its rivals
+SCORCHER	Scorcher	-1	bare	bare	20	6.69	20.08	1.00	0.98	plated, fast	ok
+SCORCHER	Scorcher	0	Tier 0	full:0	63	11.49	34.52	0.55	0.82	plated	ok
+SCORCHER	Scorcher	1	Tier I	full:1:scorcher.fan	111	16.21	48.68	0.44	0.87	plated	ok
+SCORCHER	Scorcher	2	Tier II	full:2:scorcher.fan	225	28.76	86.36	0.38	0.94	fast	ok
+SCORCHER	Scorcher	3	Tier III	full:3:scorcher.fan	441	50.11	150.50	0.34	0.74	-	WARN weak: pays x0.74 its rivals
 AERIE	Aerie	-1	bare	bare	15	5.36	16.09	1.07	1.05	single, boss, hidden, fast	ok
 AERIE	Aerie	0	Tier 0	full:0	33	7.70	23.13	0.70	1.05	single, boss, plated, hidden, fast	ok
 AERIE	Aerie	1	Tier I	full:1:aerie.hatching	67	11.09	33.31	0.50	0.99	single, armored, hidden	ok

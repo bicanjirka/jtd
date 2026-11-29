@@ -1,4 +1,4 @@
-package td.tower.cinder;
+package td.tower.scorcher;
 
 import td.damage.Damage;
 import td.damage.DamageUnits;
@@ -45,11 +45,11 @@ import java.util.OptionalInt;
  * fuel. It aims at the nearest visible enemy and keeps it the whole stream while it lives and stays in range. It never
  * deals a hit: its burns credit it as periodic damage, and nothing it pours crits.
  * <p>
- * What each owned node does lives in its data or in a {@link CinderMechanic}: the tower reads one spec from them every
+ * What each owned node does lives in its data or in a {@link ScorcherMechanic}: the tower reads one spec from them every
  * tick.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class CinderTower implements TowerKind {
+public final class ScorcherTower implements TowerKind {
 
     public static final int PRICE = 20;
     /** Fuel a second, in points. */
@@ -73,15 +73,15 @@ public final class CinderTower implements TowerKind {
     private final TowerHits hits;
     private final EnemyRegistry enemies;
     private final TurretAim turretAim;
-    private final OwnedMechanics<CinderMechanic> mechanics = new OwnedMechanics<>(CinderUpgrades.MECHANICS);
-    private final CinderSheet sheet = new CinderSheet(TowerFactory.Type.CINDER.displayName());
+    private final OwnedMechanics<ScorcherMechanic> mechanics = new OwnedMechanics<>(ScorcherUpgrades.MECHANICS);
+    private final ScorcherSheet sheet = new ScorcherSheet(TowerFactory.Type.SCORCHER.displayName());
     private final TargetSelector nearest;
-    private CinderFight fight = CinderFight.ready();
+    private ScorcherFight fight = ScorcherFight.ready();
     // What the last stream was, kept past a wave's end: the reload bar and the look read it until the next stream.
     private TowerStats streamStats;
     private OptionalInt streamEndedAt = OptionalInt.empty();
 
-    CinderTower(TowerSite site, TowerStatPublisher published, ShotArming arming, TowerHits hits, EnemyRegistry enemies) {
+    ScorcherTower(TowerSite site, TowerStatPublisher published, ShotArming arming, TowerHits hits, EnemyRegistry enemies) {
         this.site = site;
         this.published = published;
         this.arming = arming;
@@ -93,13 +93,13 @@ public final class CinderTower implements TowerKind {
     }
 
     /** What it is built from: it pours into {@code enemies}. */
-    public static TowerBlueprint<CinderTower> blueprint(EnemyRegistry enemies) {
-        return new TowerBlueprint<>(TowerFactory.Type.CINDER, CinderUpgrades.TREE, BASE,
-                parts -> new CinderTower(parts.site(), parts.published(), parts.arming(), parts.hits(), enemies));
+    public static TowerBlueprint<ScorcherTower> blueprint(EnemyRegistry enemies) {
+        return new TowerBlueprint<>(TowerFactory.Type.SCORCHER, ScorcherUpgrades.TREE, BASE,
+                parts -> new ScorcherTower(parts.site(), parts.published(), parts.arming(), parts.hits(), enemies));
     }
 
     @Override
-    public OwnedMechanics<CinderMechanic> ownedMechanics() {
+    public OwnedMechanics<ScorcherMechanic> ownedMechanics() {
         return this.mechanics;
     }
 
@@ -125,7 +125,7 @@ public final class CinderTower implements TowerKind {
 
     @Override
     public String displayName() {
-        return TowerFactory.Type.CINDER.displayName();
+        return TowerFactory.Type.SCORCHER.displayName();
     }
 
     /** Whether a range upgrade carries it past its base range, which a longer nozzle shows. */
@@ -134,9 +134,9 @@ public final class CinderTower implements TowerKind {
     }
 
     /** Whom it aims at and what it pours, as the mechanics in {@code owned} make it. */
-    private CinderSpec spec(List<CinderMechanic> owned) {
-        CinderSpec spec = CinderSpec.from(this.site.viewpoint(this.published.stats().rangeReal()));
-        for (CinderMechanic mechanic : owned) {
+    private ScorcherSpec spec(List<ScorcherMechanic> owned) {
+        ScorcherSpec spec = ScorcherSpec.from(this.site.viewpoint(this.published.stats().rangeReal()));
+        for (ScorcherMechanic mechanic : owned) {
             spec = mechanic.refineSpec(spec);
         }
         return spec;
@@ -144,7 +144,7 @@ public final class CinderTower implements TowerKind {
 
     @Override
     public void act(int gameTime) {
-        CinderSpec spec = this.spec(this.mechanics.all());
+        ScorcherSpec spec = this.spec(this.mechanics.all());
         List<EnemyMob> inRange = spec.reach().matching(this.enemies);
         this.fight.caught.clear();
         if (this.fight.streamLeft == 0 && this.fight.clock.isReady() && !inRange.isEmpty()) {
@@ -173,7 +173,7 @@ public final class CinderTower implements TowerKind {
      * One tick of the stream: Flame into every enemy in the cone, this Scorcher's share of Singe with it once it has the
      * Singe, more Flame in each band that holds it, and on each whole second of the stream a hot burn's Heatstroke.
      */
-    private void pour(CinderSpec spec) {
+    private void pour(ScorcherSpec spec) {
         double heading = this.turretAim.currentRadians();
         double halfWidth = this.halfWidthRadians();
         float perTick = this.streamStats.damage() / TickRate.TICKS_PER_SECOND;
@@ -199,7 +199,7 @@ public final class CinderTower implements TowerKind {
     }
 
     /** {@code fuel} damage units into {@code enemy}'s pool, as Thermal Shock and Meltdown make it; what it poured. */
-    private float feed(EnemyMob enemy, float fuel, CinderSpec spec) {
+    private float feed(EnemyMob enemy, float fuel, ScorcherSpec spec) {
         boolean held = enemy.hasEffect(EffectKind.CHILL) || enemy.hasEffect(EffectKind.FREEZE);
         float amount = fuel * (held ? spec.thermalShock() : 1f) * (1f + spec.meltdown() * enemy.armorAndPlating());
         Damage poured = Damage.magic(Math.round(amount));
@@ -226,7 +226,7 @@ public final class CinderTower implements TowerKind {
 
     @Override
     public void endFight() {
-        this.fight = CinderFight.ready();
+        this.fight = ScorcherFight.ready();
     }
 
     @Override
@@ -270,26 +270,26 @@ public final class CinderTower implements TowerKind {
 
     /** What its stream looks like now, as its nodes shape it. */
     public StreamLook streamLook() {
-        CinderSpec spec = this.spec(this.mechanics.all());
+        ScorcherSpec spec = this.spec(this.mechanics.all());
         return new StreamLook(spec.soulfire(), spec.dragonsBreath(), spec.core(), spec.middle());
     }
 
     @Override
     public <R> R accept(Tower tower, TowerVisitor<R> visitor) {
-        return visitor.visitCinderTower(tower, this);
+        return visitor.visitScorcherTower(tower, this);
     }
 
     /** What a fight changes, as {@link #ready()} builds it; a wave's end replaces it whole. */
     @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-    private static final class CinderFight {
+    private static final class ScorcherFight {
         /** Each enemy the cone fed this tick and what it was fed, for the look. */
         private final List<Caught> caught = new ArrayList<>();
         private final FireClock clock = new FireClock(RELOAD_PERIOD_TICKS - 1);
         private int streamLeft;
         private Optional<EnemyMob> target = Optional.empty();
 
-        static CinderFight ready() {
-            return new CinderFight();
+        static ScorcherFight ready() {
+            return new ScorcherFight();
         }
     }
 }

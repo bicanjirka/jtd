@@ -1,4 +1,4 @@
-package td.tower.cinder;
+package td.tower.scorcher;
 
 import td.effect.EffectKind;
 import td.term.TermNumbers;
@@ -6,12 +6,12 @@ import td.term.TermText;
 import td.tower.TowerTerm;
 
 /** Thermal Shock: more Flame into an enemy another tower holds. */
-final class ThermalShockMechanic implements CinderMechanic {
+final class ThermalShockMechanic implements ScorcherMechanic {
 
     private static final float MORE = 0.5f;
 
     @Override
-    public CinderSpec refineSpec(CinderSpec spec) {
+    public ScorcherSpec refineSpec(ScorcherSpec spec) {
         return spec.withThermalShock(1f + MORE);
     }
 

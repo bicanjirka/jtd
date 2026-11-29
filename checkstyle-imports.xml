@@ -111,12 +111,12 @@
         <disallow pkg="td.level"/>
         <disallow pkg="td.save"/>
         <!-- What every tower shares knows no kind of tower: the factory builds them, the visitor names them. -->
-        <disallow class="td\.tower\.(aura\.Aura|cinder\.Cinder|mortar\.Mortar|obelisk\.Obelisk|aerie\.Aerie|sniper\.Sniper|burst\.Burst)Tower" regex="true"/>
+        <disallow class="td\.tower\.(aura\.Aura|scorcher\.Scorcher|mortar\.Mortar|obelisk\.Obelisk|aerie\.Aerie|sniper\.Sniper|burst\.Burst)Tower" regex="true"/>
         <file name="TowerFactory">
-            <allow class="td\.tower\.(aura\.Aura|cinder\.Cinder|mortar\.Mortar|obelisk\.Obelisk|aerie\.Aerie|sniper\.Sniper|burst\.Burst)Tower" regex="true"/>
+            <allow class="td\.tower\.(aura\.Aura|scorcher\.Scorcher|mortar\.Mortar|obelisk\.Obelisk|aerie\.Aerie|sniper\.Sniper|burst\.Burst)Tower" regex="true"/>
         </file>
         <file name="TowerVisitor">
-            <allow class="td\.tower\.(aura\.Aura|cinder\.Cinder|mortar\.Mortar|obelisk\.Obelisk|aerie\.Aerie|sniper\.Sniper|burst\.Burst)Tower" regex="true"/>
+            <allow class="td\.tower\.(aura\.Aura|scorcher\.Scorcher|mortar\.Mortar|obelisk\.Obelisk|aerie\.Aerie|sniper\.Sniper|burst\.Burst)Tower" regex="true"/>
         </file>
         <subpackage name="ability">
             <allow pkg="td.tower.ability"/>
@@ -136,12 +136,12 @@
         </subpackage>
         <!-- What every tower shares knows no single tower. -->
         <subpackage name="proc|upgrade" regex="true">
-            <disallow pkg="td\.tower\.(aura|cinder|mortar|obelisk|aerie|sniper|burst)" regex="true"/>
+            <disallow pkg="td\.tower\.(aura|scorcher|mortar|obelisk|aerie|sniper|burst)" regex="true"/>
         </subpackage>
         <!-- A tower's own parts are pure: no world, and no other tower's parts. -->
-        <subpackage name="aura|cinder|mortar|obelisk|aerie|sniper|burst" regex="true">
+        <subpackage name="aura|scorcher|mortar|obelisk|aerie|sniper|burst" regex="true">
             <disallow pkg="td.world"/>
-            <disallow pkg="td\.tower\.(aura|cinder|mortar|obelisk|aerie|sniper|burst)" regex="true"/>
+            <disallow pkg="td\.tower\.(aura|scorcher|mortar|obelisk|aerie|sniper|burst)" regex="true"/>
         </subpackage>
     </subpackage>
 

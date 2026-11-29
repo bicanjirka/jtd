@@ -1,4 +1,4 @@
-package td.tower.cinder;
+package td.tower.scorcher;
 
 import td.effect.EffectKind;
 import td.term.Term;
@@ -12,7 +12,7 @@ import java.util.Set;
  * Heatstroke: each second of the stream, starting with its first tick, an enemy in the cone whose burn holds enough fuel
  * is dazed for a moment.
  */
-public final class HeatstrokeMechanic implements CinderMechanic {
+public final class HeatstrokeMechanic implements ScorcherMechanic {
 
     /** The fuel, in points, a burn holds from which it flashes over. */
     public static final float HOT_FUEL_POINTS = 80f;
@@ -20,7 +20,7 @@ public final class HeatstrokeMechanic implements CinderMechanic {
     public static final int DAZE_TICKS = Math.round(DAZE_SECONDS * TickRate.TICKS_PER_SECOND);
 
     @Override
-    public CinderSpec refineSpec(CinderSpec spec) {
+    public ScorcherSpec refineSpec(ScorcherSpec spec) {
         return spec.withHeatstroke();
     }
 

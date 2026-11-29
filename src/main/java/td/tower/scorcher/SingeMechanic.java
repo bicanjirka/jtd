@@ -1,4 +1,4 @@
-package td.tower.cinder;
+package td.tower.scorcher;
 
 import td.effect.EffectKind;
 import td.term.Term;
@@ -9,13 +9,13 @@ import td.util.TickRate;
 import java.util.Set;
 
 /** Singe: the stream leaves what it touches Singed, the Scorcher's own debuff. */
-final class SingeMechanic implements CinderMechanic {
+final class SingeMechanic implements ScorcherMechanic {
 
     /** The stream's Singe outlasts its last touch by this, so an enemy at the cone's edge keeps it as the head turns. */
     public static final int LINGER_TICKS = Math.round(TickRate.TICKS_PER_SECOND / 2f);
 
     @Override
-    public CinderSpec refineSpec(CinderSpec spec) {
+    public ScorcherSpec refineSpec(ScorcherSpec spec) {
         return spec.withSinge();
     }
 

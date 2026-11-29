@@ -17,7 +17,7 @@ import java.util.*;
  * it stands in range over the time it does. Single target only; a burn tail after range and area damage are not counted.
  * Package-private access to TowerBench, so compile into td.balance:
  * {@code javac -cp "target/classes;$(cat target/runtime-classpath.txt)" -d out DpsProbe.java} then
- * {@code java -cp "out;target/classes;$(cat target/runtime-classpath.txt)" td.balance.DpsProbe SNIPER AERIE CINDER}.
+ * {@code java -cp "out;target/classes;$(cat target/runtime-classpath.txt)" td.balance.DpsProbe SNIPER AERIE SCORCHER}.
  */
 public class DpsProbe {
     static final Point SUBJECT = new Point(6, 0);

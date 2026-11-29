@@ -205,10 +205,10 @@ The feature doc draws Dragon's Breath as a cone a third as wide and half again a
 streams; the node lengthens the stream and shortens the reload, but the cone it pours into and the one drawn are the
 tower's own.
 
-- **Where:** `td.tower.cinder.DragonsBreathMechanic`, `CinderTower.halfWidthRadians` and its reach,
+- **Where:** `td.tower.scorcher.DragonsBreathMechanic`, `ScorcherTower.halfWidthRadians` and its reach,
   `td.ui.tower.FlameArt.tongue`.
-- **Approach:** a cone and reach factor on `CinderSpec` from the mechanic, read by the cone test and the stream's
-  look alike, so what is drawn is what pours; then measure it again with `TowerBench --towers cinder`, since a narrower
+- **Approach:** a cone and reach factor on `ScorcherSpec` from the mechanic, read by the cone test and the stream's
+  look alike, so what is drawn is what pours; then measure it again with `TowerBench --towers scorcher`, since a narrower
   cone reaches fewer enemies.
 
 ### No tower denies heals or shields along a whole lane
@@ -242,7 +242,7 @@ Feature 7's balance pass sets the final numbers.
 
 - **Where:** `UpgradeTier.standard()`, and the `private static final UpgradeNode` constants in every
   leaf under `td.tower` (`SniperTower`/`BurstTower`/`ObeliskTower`/`MortarTower`/`AerieTower`/
-  `CinderTower`/`AuraTower`).
+  `ScorcherTower`/`AuraTower`).
 - **Approach:** play each of the built-in levels with every node bought at least once, and adjust price and stat-bonus
   values until each node feels like a meaningful, roughly-comparable-in-power choice rather than
   a strictly-better-or-worse one. No code or architecture change needed — every number here is already a named
@@ -265,9 +265,9 @@ share, Meltdown's share a point and Thermal Shock's bonus. So were the pool rule
 follows (100 fuel in 1.75 s, pulses four times a second) and the fuel the Mortar's ground and the Blight now give,
 each set to what one application dealt under the old decaying rule.
 
-- **Where:** the `private static final` constants in `MortarTower`, `CinderTower`, `td.zone.Zone`,
+- **Where:** the `private static final` constants in `MortarTower`, `ScorcherTower`, `td.zone.Zone`,
   `td.zone.ZoneEffects`, `td.tower.mortar.ShellKind` and the mechanics under `td.tower.mortar` and
-  `td.tower.cinder`.
+  `td.tower.scorcher`.
 - **Approach:** tune through play or the balance pipeline with the other placeholder entries. The zone roster
   has no cap; `td.PerformanceHarness zones` (Mortars with Barrage, Napalm and Flare) peaks at
   95 zones and sits at about a fifth of the tick budget, so a cap is not needed yet. Re-run it after raising

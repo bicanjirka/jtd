@@ -1,4 +1,4 @@
-package td.tower.cinder;
+package td.tower.scorcher;
 
 import td.effect.EffectKind;
 import td.tower.targeting.Reach;
@@ -18,52 +18,52 @@ import td.tower.targeting.Viewpoint;
  * @param meltdown      what each point of an enemy's armor and plating adds to the fuel it takes, 0 for nothing
  * @param thermalShock  how much more it pours into a held enemy, 1 for no more
  */
-record CinderSpec(Reach reach, EffectKind fire, FlameBand core, FlameBand middle, boolean singe,
-                         boolean dragonsBreath, boolean heatstroke, float meltdown, float thermalShock) {
+record ScorcherSpec(Reach reach, EffectKind fire, FlameBand core, FlameBand middle, boolean singe,
+                    boolean dragonsBreath, boolean heatstroke, float meltdown, float thermalShock) {
 
     /** The nearest visible enemy in range, a plain burn, no bands and no Singe. */
-    public static CinderSpec from(Viewpoint view) {
-        return new CinderSpec(Reach.visible(view), EffectKind.BURN, FlameBand.none(), FlameBand.none(), false,
+    public static ScorcherSpec from(Viewpoint view) {
+        return new ScorcherSpec(Reach.visible(view), EffectKind.BURN, FlameBand.none(), FlameBand.none(), false,
                 false, false, 0f, 1f);
     }
 
-    public CinderSpec withFire(EffectKind fire) {
-        return new CinderSpec(this.reach, fire, this.core, this.middle, this.singe, this.dragonsBreath,
+    public ScorcherSpec withFire(EffectKind fire) {
+        return new ScorcherSpec(this.reach, fire, this.core, this.middle, this.singe, this.dragonsBreath,
                 this.heatstroke, this.meltdown, this.thermalShock);
     }
 
-    public CinderSpec withCore(FlameBand core) {
-        return new CinderSpec(this.reach, this.fire, core, this.middle, this.singe, this.dragonsBreath,
+    public ScorcherSpec withCore(FlameBand core) {
+        return new ScorcherSpec(this.reach, this.fire, core, this.middle, this.singe, this.dragonsBreath,
                 this.heatstroke, this.meltdown, this.thermalShock);
     }
 
-    public CinderSpec withSinge() {
-        return new CinderSpec(this.reach, this.fire, this.core, this.middle, true, this.dragonsBreath,
+    public ScorcherSpec withSinge() {
+        return new ScorcherSpec(this.reach, this.fire, this.core, this.middle, true, this.dragonsBreath,
                 this.heatstroke, this.meltdown, this.thermalShock);
     }
 
-    public CinderSpec withMiddle(FlameBand middle) {
-        return new CinderSpec(this.reach, this.fire, this.core, middle, this.singe, this.dragonsBreath,
+    public ScorcherSpec withMiddle(FlameBand middle) {
+        return new ScorcherSpec(this.reach, this.fire, this.core, middle, this.singe, this.dragonsBreath,
                 this.heatstroke, this.meltdown, this.thermalShock);
     }
 
-    public CinderSpec withDragonsBreath() {
-        return new CinderSpec(this.reach, this.fire, this.core, this.middle, this.singe, true, this.heatstroke,
+    public ScorcherSpec withDragonsBreath() {
+        return new ScorcherSpec(this.reach, this.fire, this.core, this.middle, this.singe, true, this.heatstroke,
                 this.meltdown, this.thermalShock);
     }
 
-    public CinderSpec withHeatstroke() {
-        return new CinderSpec(this.reach, this.fire, this.core, this.middle, this.singe, this.dragonsBreath, true,
+    public ScorcherSpec withHeatstroke() {
+        return new ScorcherSpec(this.reach, this.fire, this.core, this.middle, this.singe, this.dragonsBreath, true,
                 this.meltdown, this.thermalShock);
     }
 
-    public CinderSpec withMeltdown(float perPoint) {
-        return new CinderSpec(this.reach, this.fire, this.core, this.middle, this.singe, this.dragonsBreath,
+    public ScorcherSpec withMeltdown(float perPoint) {
+        return new ScorcherSpec(this.reach, this.fire, this.core, this.middle, this.singe, this.dragonsBreath,
                 this.heatstroke, perPoint, this.thermalShock);
     }
 
-    public CinderSpec withThermalShock(float factor) {
-        return new CinderSpec(this.reach, this.fire, this.core, this.middle, this.singe, this.dragonsBreath,
+    public ScorcherSpec withThermalShock(float factor) {
+        return new ScorcherSpec(this.reach, this.fire, this.core, this.middle, this.singe, this.dragonsBreath,
                 this.heatstroke, this.meltdown, factor);
     }
 

@@ -12,8 +12,8 @@ import td.fixtures.FakeEnemyMob;
 import td.fixtures.TowerFixtures;
 import td.fixtures.UpgradePaths;
 import td.fixtures.WorldFixtures;
-import td.tower.cinder.CinderTower;
-import td.tower.cinder.HeatstrokeMechanic;
+import td.tower.scorcher.HeatstrokeMechanic;
+import td.tower.scorcher.ScorcherTower;
 import td.util.TickRate;
 import td.world.GameWorld;
 
@@ -23,13 +23,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
 /** The Scorcher only feeds pools, so what it does shows as the effects it puts on enemies. */
-class CinderTowerTest {
+class ScorcherTowerTest {
 
     private final GameWorld context = WorldFixtures.newWorldOnBoard(() -> 0.5, BoardFixtures.SCALE, 20, 20);
 
     /** A tower whose centre is at (112, 112), its nozzle facing +X. */
-    private ComposedTower<CinderTower> tower(String... nodes) {
-        ComposedTower<CinderTower> tower = TowerFixtures.cinder(this.context, 3, 3);
+    private ComposedTower<ScorcherTower> tower(String... nodes) {
+        ComposedTower<ScorcherTower> tower = TowerFixtures.scorcher(this.context, 3, 3);
         UpgradePaths.buy(tower, this.context, nodes);
         return tower;
     }
@@ -38,14 +38,14 @@ class CinderTowerTest {
         this.context.enemies().setEnemies(enemies);
     }
 
-    private static void tickThrough(ComposedTower<CinderTower> tower, int fromInclusive, int toInclusive) {
+    private static void tickThrough(ComposedTower<ScorcherTower> tower, int fromInclusive, int toInclusive) {
         for (int t = fromInclusive; t <= toInclusive; t++) {
             tower.doTick(t);
         }
     }
 
     /** The fuel one tick of its stream pours into an enemy outside the Core, in damage units. */
-    private static float perTick(ComposedTower<CinderTower> tower) {
+    private static float perTick(ComposedTower<ScorcherTower> tower) {
         return tower.parts().published().stats().damage() / TickRate.TICKS_PER_SECOND;
     }
 
@@ -59,7 +59,7 @@ class CinderTowerTest {
 
     @Test
     void aStreamPoursFlameIntoTheBurnOfAnEnemyInItsConeEveryTick() {
-        ComposedTower<CinderTower> tower = this.tower();
+        ComposedTower<ScorcherTower> tower = this.tower();
         FakeEnemyMob ahead = FakeEnemyMob.at(150, 112);
         this.enemies(ahead);
 
@@ -71,7 +71,7 @@ class CinderTowerTest {
 
     @Test
     void aStreamSingesAnEnemyInItsConeWithOneShareForTheTowerOnceItsFirstTierIsOpen() {
-        ComposedTower<CinderTower> tower = this.tower();
+        ComposedTower<ScorcherTower> tower = this.tower();
         tower.earnXp(60);
         FakeEnemyMob ahead = FakeEnemyMob.at(150, 112);
         this.enemies(ahead);
@@ -83,7 +83,7 @@ class CinderTowerTest {
 
     @Test
     void aStreamPoursForItsLengthThenWaitsOutItsReload() {
-        ComposedTower<CinderTower> tower = this.tower();
+        ComposedTower<ScorcherTower> tower = this.tower();
         FakeEnemyMob ahead = FakeEnemyMob.at(150, 112);
         this.enemies(ahead);
         int stream = Math.round(tower.parts().published().stats().value(TowerStat.STREAM));
@@ -99,7 +99,7 @@ class CinderTowerTest {
 
     @Test
     void attackSpeedShortensTheReloadButNotTheStream() {
-        ComposedTower<CinderTower> tower = TowerFixtures.buffed(this.tower(), this.context, TowerModifiers.attackSpeed(1f));
+        ComposedTower<ScorcherTower> tower = TowerFixtures.buffed(this.tower(), this.context, TowerModifiers.attackSpeed(1f));
         FakeEnemyMob ahead = FakeEnemyMob.at(150, 112);
         this.enemies(ahead);
         int stream = Math.round(tower.parts().published().stats().value(TowerStat.STREAM));
@@ -112,7 +112,7 @@ class CinderTowerTest {
 
     @Test
     void itsReloadRunsFromWhollyLeftAsAStreamEndsToNoneOnceItMayStreamAgain() {
-        ComposedTower<CinderTower> tower = this.tower();
+        ComposedTower<ScorcherTower> tower = this.tower();
         this.enemies(FakeEnemyMob.at(150, 112));
         int stream = Math.round(tower.parts().published().stats().value(TowerStat.STREAM));
         int reload = Math.round(tower.parts().published().stats().value(TowerStat.RELOAD));
@@ -130,7 +130,7 @@ class CinderTowerTest {
 
     @Test
     void aWaveStartsWithTheStreamReadyThoughTheLastWaveEndedInItsReload() {
-        ComposedTower<CinderTower> tower = this.tower();
+        ComposedTower<ScorcherTower> tower = this.tower();
         this.enemies(FakeEnemyMob.at(150, 112));
         int stream = Math.round(tower.parts().published().stats().value(TowerStat.STREAM));
         tickThrough(tower, 1, stream + 1);
@@ -145,7 +145,7 @@ class CinderTowerTest {
 
     @Test
     void noStreamStartsWithoutAVisibleEnemyInRange() {
-        ComposedTower<CinderTower> tower = this.tower();
+        ComposedTower<ScorcherTower> tower = this.tower();
         FakeEnemyMob ghost = FakeEnemyMob.ghostAt(150, 112);
         this.enemies(ghost);
 
@@ -157,7 +157,7 @@ class CinderTowerTest {
 
     @Test
     void aHiddenEnemyInTheConeOfAStreamAtAVisibleOneBurnsToo() {
-        ComposedTower<CinderTower> tower = this.tower();
+        ComposedTower<ScorcherTower> tower = this.tower();
         FakeEnemyMob ahead = FakeEnemyMob.at(150, 112);
         FakeEnemyMob ghost = FakeEnemyMob.ghostAt(160, 114);
         this.enemies(ahead, ghost);
@@ -169,7 +169,7 @@ class CinderTowerTest {
 
     @Test
     void anEnemyOutOfRangeTakesNoFlame() {
-        ComposedTower<CinderTower> tower = this.tower();
+        ComposedTower<ScorcherTower> tower = this.tower();
         FakeEnemyMob ahead = FakeEnemyMob.at(150, 112);
         FakeEnemyMob far = FakeEnemyMob.at(112 + tower.getRangeReal() + 10, 112);
         this.enemies(ahead, far);
@@ -181,7 +181,7 @@ class CinderTowerTest {
 
     @Test
     void aStreamWhoseTargetLeavesRunsItsTimeOutIntoTheAir() {
-        ComposedTower<CinderTower> tower = this.tower();
+        ComposedTower<ScorcherTower> tower = this.tower();
         FakeEnemyMob ahead = FakeEnemyMob.at(150, 112);
         this.enemies(ahead);
         int stream = Math.round(tower.parts().published().stats().value(TowerStat.STREAM));
@@ -198,7 +198,7 @@ class CinderTowerTest {
 
     @Test
     void aStreamLeavesNoSingeBeforeItsFirstTierIsOpen() {
-        ComposedTower<CinderTower> tower = this.tower();
+        ComposedTower<ScorcherTower> tower = this.tower();
         FakeEnemyMob ahead = FakeEnemyMob.at(150, 112);
         this.enemies(ahead);
 
@@ -209,7 +209,7 @@ class CinderTowerTest {
 
     @Test
     void theCorePoursMoreIntoItsTargetThanTheConeDoesAwayFromIt() {
-        ComposedTower<CinderTower> tower = this.tower("Core");
+        ComposedTower<ScorcherTower> tower = this.tower("Core");
         FakeEnemyMob target = FakeEnemyMob.at(150, 112);
         double off = Math.toRadians(20);
         FakeEnemyMob aside = FakeEnemyMob.at(112 + 50 * Math.cos(off), 112 + 50 * Math.sin(off));
@@ -223,7 +223,7 @@ class CinderTowerTest {
 
     @Test
     void soulfirePoursSoulfireInPlaceOfBurn() {
-        ComposedTower<CinderTower> tower = this.tower("Soulfire");
+        ComposedTower<ScorcherTower> tower = this.tower("Soulfire");
         FakeEnemyMob ahead = FakeEnemyMob.at(150, 112);
         this.enemies(ahead);
 
@@ -235,7 +235,7 @@ class CinderTowerTest {
 
     @Test
     void thermalShockPoursMoreIntoAHeldEnemy() {
-        ComposedTower<CinderTower> tower = this.tower("Thermal Shock");
+        ComposedTower<ScorcherTower> tower = this.tower("Thermal Shock");
         FakeEnemyMob held = FakeEnemyMob.at(150, 112);
         held.applyEffect(Effect.freeze(100, DamageSink.none()));
         FakeEnemyMob free = FakeEnemyMob.at(160, 114);
@@ -249,7 +249,7 @@ class CinderTowerTest {
 
     @Test
     void meltdownAddsAShareOfTheFuelForEachPointOfArmorAndPlating() {
-        ComposedTower<CinderTower> tower = this.tower("Meltdown");
+        ComposedTower<ScorcherTower> tower = this.tower("Meltdown");
         FakeEnemyMob light = FakeEnemyMob.at(150, 112);
         FakeEnemyMob armored = FakeEnemyMob.at(160, 114);
         FakeEnemyMob heavier = FakeEnemyMob.at(165, 110);
@@ -267,7 +267,7 @@ class CinderTowerTest {
 
     @Test
     void heatstrokeDazesAnEnemyWhoseBurnIsHotOnTheStreamsFirstTick() {
-        ComposedTower<CinderTower> tower = this.tower("Heatstroke");
+        ComposedTower<ScorcherTower> tower = this.tower("Heatstroke");
         FakeEnemyMob hot = FakeEnemyMob.at(150, 112);
         hot.applyEffect(Effect.burn(Damage.magic(DamageUnits.ofPoints(2 * HeatstrokeMechanic.HOT_FUEL_POINTS)),
                 DamageSink.none()));
@@ -280,7 +280,7 @@ class CinderTowerTest {
 
     @Test
     void aCoolBurnIsNotDazed() {
-        ComposedTower<CinderTower> tower = this.tower("Heatstroke");
+        ComposedTower<ScorcherTower> tower = this.tower("Heatstroke");
         FakeEnemyMob cool = FakeEnemyMob.at(150, 112);
         this.enemies(cool);
 
@@ -291,7 +291,7 @@ class CinderTowerTest {
 
     @Test
     void itsSheetShowsItsFlameAndWhatAWholeStreamGivesAnEnemy() {
-        ComposedTower<CinderTower> tower = this.tower();
+        ComposedTower<ScorcherTower> tower = this.tower();
         float flame = DamageUnits.inPoints(tower.parts().published().stats().damage());
         float seconds = tower.parts().published().stats().value(TowerStat.STREAM) / TickRate.TICKS_PER_SECOND;
 
@@ -299,14 +299,14 @@ class CinderTowerTest {
         assertThat(rowValue(tower, TowerStatRow.STREAM_FUEL)).isCloseTo(flame * seconds, within(1e-3f));
     }
 
-    private static float rowValue(ComposedTower<CinderTower> tower, TowerStatRow row) {
+    private static float rowValue(ComposedTower<ScorcherTower> tower, TowerStatRow row) {
         return tower.inspect().stats().stream().filter(line -> line.stat() == row).findFirst().orElseThrow()
                 .breakdown().current();
     }
 
     @Test
     void itAppliesBurnAndOnceItsFirstTierIsOpenItsSingeOnceEachFromItself() {
-        ComposedTower<CinderTower> tower = this.tower();
+        ComposedTower<ScorcherTower> tower = this.tower();
         assertThat(tower.applies()).extracting(AppliedEffect::term).containsExactly(EffectKind.BURN);
 
         tower.earnXp(60);

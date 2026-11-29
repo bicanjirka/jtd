@@ -34,7 +34,7 @@ public final class RoleColors {
             case TOWER_AURA_BODY -> TowerLooks.color(TowerLook.AURA);
             case TOWER_MORTAR_BODY -> TowerLooks.color(TowerLook.MORTAR);
             case TOWER_AERIE_BODY -> TowerLooks.color(TowerLook.AERIE);
-            case TOWER_CINDER_BODY -> TowerLooks.color(TowerLook.CINDER);
+            case TOWER_SCORCHER_BODY -> TowerLooks.color(TowerLook.SCORCHER);
             case TOWER_UPGRADE_TIER_3 -> new Color(127, 212, 255);
             case TOWER_UPGRADE_TIER_0 -> new Color(225, 225, 230);
             case TOWER_UPGRADE_TIER_1 -> new Color(255, 200, 60);

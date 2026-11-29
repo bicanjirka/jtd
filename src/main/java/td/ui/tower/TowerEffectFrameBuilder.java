@@ -6,9 +6,9 @@ import td.tower.TowerVisitor;
 import td.tower.aerie.AerieTower;
 import td.tower.aura.AuraTower;
 import td.tower.burst.BurstTower;
-import td.tower.cinder.CinderTower;
 import td.tower.mortar.MortarTower;
 import td.tower.obelisk.ObeliskTower;
+import td.tower.scorcher.ScorcherTower;
 import td.tower.sniper.SniperTower;
 import td.ui.render.BoardFlashDraw;
 import td.ui.render.MarkerLook;
@@ -35,7 +35,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     private final SharedEffectFrameBuilder frame;
     private final ObeliskEffectFrameBuilder obelisk;
     private final AuraEffectFrameBuilder aura;
-    private final CinderEffectFrameBuilder cinder;
+    private final ScorcherEffectFrameBuilder scorcher;
     private final AerieEffectFrameBuilder aerie;
     private final MortarEffectFrameBuilder mortar;
     private final SniperEffectFrameBuilder sniper;
@@ -47,7 +47,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
                 animationSeconds);
         this.obelisk = new ObeliskEffectFrameBuilder(this.frame);
         this.aura = new AuraEffectFrameBuilder(this.frame, selection);
-        this.cinder = new CinderEffectFrameBuilder(this.frame, world);
+        this.scorcher = new ScorcherEffectFrameBuilder(this.frame, world);
         this.aerie = new AerieEffectFrameBuilder(this.frame, world);
         this.mortar = new MortarEffectFrameBuilder(this.frame, world);
         this.sniper = new SniperEffectFrameBuilder(this.frame, world);
@@ -75,7 +75,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
 
     public List<PlacedDraw> build() {
         this.obelisk.finish();
-        this.cinder.finish();
+        this.scorcher.finish();
         return this.frame.draws();
     }
 
@@ -119,8 +119,8 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         return null;
     }
 
-    public Void visitCinderTower(Tower tower, CinderTower cinder) {
-        this.cinder.add(tower, cinder);
+    public Void visitScorcherTower(Tower tower, ScorcherTower scorcher) {
+        this.scorcher.add(tower, scorcher);
         return null;
     }
 }

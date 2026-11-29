@@ -9,10 +9,10 @@ import td.tower.TurretAim;
 import td.tower.aerie.AerieTower;
 import td.tower.aura.AuraTower;
 import td.tower.burst.BurstTower;
-import td.tower.cinder.CinderTower;
 import td.tower.mortar.MortarTower;
 import td.tower.mortar.ShellKind;
 import td.tower.obelisk.ObeliskTower;
+import td.tower.scorcher.ScorcherTower;
 import td.tower.sniper.SniperTower;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
@@ -77,8 +77,8 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
             return kindLookOf(aerie);
         }
 
-        public TowerLook visitCinderTower(Tower tower, CinderTower cinder) {
-            return cinder.streamLook().soulfire() ? TowerLook.SOULFIRE : TowerLook.CINDER;
+        public TowerLook visitScorcherTower(Tower tower, ScorcherTower scorcher) {
+            return scorcher.streamLook().soulfire() ? TowerLook.SOULFIRE : TowerLook.SCORCHER;
         }
     };
     private static final Palette[] TIER_PALETTES = {Palette.TOWER_UPGRADE_TIER_0, Palette.TOWER_UPGRADE_TIER_1,
@@ -109,7 +109,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
             case AURA -> TowerLook.AURA;
             case MORTAR -> TowerLook.MORTAR;
             case AERIE -> TowerLook.AERIE;
-            case CINDER -> TowerLook.CINDER;
+            case SCORCHER -> TowerLook.SCORCHER;
         };
     }
 
@@ -194,7 +194,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
             case AURA -> Palette.TOWER_AURA_BODY;
             case MORTAR -> Palette.TOWER_MORTAR_BODY;
             case AERIE -> Palette.TOWER_AERIE_BODY;
-            case CINDER -> Palette.TOWER_CINDER_BODY;
+            case SCORCHER -> Palette.TOWER_SCORCHER_BODY;
         };
     }
 
@@ -222,7 +222,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     }
 
     /** The pose a Scorcher's nozzle is in: where it draws its tip is where its stream leaves from. */
-    static TowerPose poseOf(CinderTower tower) {
+    static TowerPose poseOf(ScorcherTower tower) {
         return poseOfReload(tower.reloadLeft()).with(TowerCue.STREAMING, tower.isStreaming())
                 .with(TowerCue.DRAGONS_BREATH, tower.streamLook().dragonsBreath())
                 .with(TowerCue.LONG_BARREL, tower.reachesPastItsBase());
@@ -367,8 +367,8 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         return null;
     }
 
-    public Void visitCinderTower(Tower tower, CinderTower cinder) {
-        this.aimed(tower, poseOf(cinder), cinder.getTurretAim(), false);
+    public Void visitScorcherTower(Tower tower, ScorcherTower scorcher) {
+        this.aimed(tower, poseOf(scorcher), scorcher.getTurretAim(), false);
         return null;
     }
 }

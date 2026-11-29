@@ -1,4 +1,4 @@
-package td.tower.cinder;
+package td.tower.scorcher;
 
 import org.junit.jupiter.api.Test;
 import td.tower.targeting.Viewpoint;
@@ -9,9 +9,9 @@ class FlameBandTest {
 
     private static final double HALF = 0.5;
 
-    private final CinderSpec bare = CinderSpec.from(new Viewpoint(0, 0, 100, 32));
+    private final ScorcherSpec bare = ScorcherSpec.from(new Viewpoint(0, 0, 100, 32));
 
-    private CinderSpec banded() {
+    private ScorcherSpec banded() {
         return this.bare.withCore(new FlameBand(0.2f, 0.4f)).withMiddle(new FlameBand(0.6f, 0.5f));
     }
 

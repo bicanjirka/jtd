@@ -27,12 +27,12 @@ import static td.ui.tower.TowerFoundations.sin;
 import static td.ui.tower.TowerFoundations.tones;
 
 /** The Scorcher's foundations: its fuel tank and furnace, the plain nozzle, the dragon's head and Soulfire's. */
-final class CinderFoundation {
+final class ScorcherFoundation {
 
     private static final Color SOUL_STONE = new Color(0x7a54d8);
     private static final Color SOUL_FLAME = new Color(0xb9a0ff);
 
-    private CinderFoundation() {
+    private ScorcherFoundation() {
     }
 
     // ---- Scorcher ----------------------------------------------------------------------------------------------------
@@ -43,10 +43,10 @@ final class CinderFoundation {
      */
     static Build scorcher(int tier, TowerPose pose, boolean soul) {
         Tones metal = soul ? new Tones(new Color(0x1f1b2a), new Color(0x3d3650), new Color(0x8a78c0))
-                : Tones.of(colour(TowerLook.CINDER));
+                : Tones.of(colour(TowerLook.SCORCHER));
         Tones iron = tones(soul ? 0x3a3648 : 0x565a66);
         Color hot = soul ? SOUL_FLAME : new Color(0xffb347);
-        Build b = plinth(tier, soul ? SOUL_STONE : colour(TowerLook.CINDER), r -> ngon(0, 0, 16, r, 0));
+        Build b = plinth(tier, soul ? SOUL_STONE : colour(TowerLook.SCORCHER), r -> ngon(0, 0, 16, r, 0));
         double r = b.bodyRadius;
         double z = b.top;
         boolean streaming = pose.has(TowerCue.STREAMING);

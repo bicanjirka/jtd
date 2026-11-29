@@ -60,7 +60,7 @@ math, the ground a board is painted on) · `cell` (squares, buildability) · `da
 cheats) · `economy` · `effect` (timed status effects) · `enemy` · `key` (the game's keys as values, AWT-free) · `level` ·
 `path` (a path's pixel geometry, + `smoothing`) · `projectile` · `save` (a game between rounds, as
 text) · `stat` (enemy stat sheet) · `term` (the game's vocabulary: terms and the text that mentions them) ·
-`tower` (+ `targeting`, `upgrade`, `proc`, `ability`, `aura`, `cinder`, `mortar`, `obelisk`, `aerie`, `sniper`,
+`tower` (+ `targeting`, `upgrade`, `proc`, `ability`, `aura`, `scorcher`, `mortar`, `obelisk`, `aerie`, `sniper`,
 `burst`) · `ui` (+ `render`, `paint`, `enemy`, `tower`, `control`, `sheet`, `upgrade`, `board`, `hud`) ·
 `util` (`Threads`, `TickRate`, `TickSpeed`, `RandomSource`) · `wave` (wave scripts, rounds) · `world`
 (`GameWorld`, `GameHost`, the loaded level) · `zone` (ground

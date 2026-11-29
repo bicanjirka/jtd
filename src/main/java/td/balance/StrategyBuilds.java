@@ -42,17 +42,17 @@ final class StrategyBuilds {
                             "sniper.silver_round", "sniper.ricochet", "sniper.executioner",
                             "sniper.killing_spree", "sniper.unbroken_aim", "sniper.hard_rounds"))),
             TowerFactory.Type.AERIE, aerie(),
-            TowerFactory.Type.CINDER, scorcher(),
+            TowerFactory.Type.SCORCHER, scorcher(),
             TowerFactory.Type.MORTAR, mortar()));
 
     /** Long (reach, one enemy in the Core) or Wide (a cone, many in the Core), each with Soulfire or Dragon's Breath. */
     private static List<Strategy> scorcher() {
-        Set<String> reachBuild = Set.of("base.range", "cinder.hot_flame", "cinder.long_stream", "cinder.core");
-        Set<String> wideBuild = Set.of("cinder.wide_nozzle", "cinder.hot_flame", "cinder.long_stream", "cinder.core");
-        return List.of(new Strategy("long soulfire", with(reachBuild, "cinder.soulfire")),
-                new Strategy("long dragon", with(reachBuild, "cinder.dragons_breath")),
-                new Strategy("wide soulfire", with(wideBuild, "cinder.soulfire")),
-                new Strategy("wide dragon", with(wideBuild, "cinder.dragons_breath")));
+        Set<String> reachBuild = Set.of("base.range", "scorcher.hot_flame", "scorcher.long_stream", "scorcher.core");
+        Set<String> wideBuild = Set.of("scorcher.wide_nozzle", "scorcher.hot_flame", "scorcher.long_stream", "scorcher.core");
+        return List.of(new Strategy("long soulfire", with(reachBuild, "scorcher.soulfire")),
+                new Strategy("long dragon", with(reachBuild, "scorcher.dragons_breath")),
+                new Strategy("wide soulfire", with(wideBuild, "scorcher.soulfire")),
+                new Strategy("wide dragon", with(wideBuild, "scorcher.dragons_breath")));
     }
 
     /** Focus (one enemy at a time), Volley (many at once) and Wither (long holds, no healing), each with its stronger Apex. */

@@ -1,13 +1,13 @@
-package td.tower.cinder;
+package td.tower.scorcher;
 
 import td.term.TermText;
 import td.tower.TowerTerm;
 
 /** Dragon's Breath: the long stream, with a short breath between; its numbers are the node's own. */
-final class DragonsBreathMechanic implements CinderMechanic {
+final class DragonsBreathMechanic implements ScorcherMechanic {
 
     @Override
-    public CinderSpec refineSpec(CinderSpec spec) {
+    public ScorcherSpec refineSpec(ScorcherSpec spec) {
         return spec.withDragonsBreath();
     }
 

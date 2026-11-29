@@ -1,4 +1,4 @@
-package td.tower.cinder;
+package td.tower.scorcher;
 
 import td.damage.DamageUnits;
 import td.effect.EffectKind;
@@ -22,7 +22,7 @@ import java.util.Set;
 import java.util.function.Function;
 
 /** What a Scorcher's sheet says of it: its flame, what a whole stream gives an enemy, and the burn it pours. */
-final class CinderSheet implements TowerSheetContent {
+final class ScorcherSheet implements TowerSheetContent {
 
     private static final SheetHeading HEADING = SheetHeading.of(
             "Streams flame into everything in its cone, then reloads; what it pours goes on hurting.", "nearest");
@@ -30,7 +30,7 @@ final class CinderSheet implements TowerSheetContent {
     private final String name;
 
     /** The sheet of the Scorcher called {@code name}. */
-    public CinderSheet(String name) {
+    public ScorcherSheet(String name) {
         this.name = name;
     }
 

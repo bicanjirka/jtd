@@ -3,9 +3,9 @@ package td.ui.tower;
 import td.enemy.EnemyMob;
 import td.path.Vec2;
 import td.tower.Tower;
-import td.tower.cinder.Caught;
-import td.tower.cinder.CinderTower;
-import td.tower.cinder.StreamLook;
+import td.tower.scorcher.Caught;
+import td.tower.scorcher.ScorcherTower;
+import td.tower.scorcher.StreamLook;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.render.FlameDraw;
 import td.ui.render.SteamDraw;
@@ -23,7 +23,7 @@ import java.util.OptionalInt;
  * and the steam as it stops.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
-final class CinderEffectFrameBuilder {
+final class ScorcherEffectFrameBuilder {
 
     /** A stream's tongues take new tips this often, which is all the flicker it needs. */
     private static final int STREAM_FLICKER_TICKS = 3;
@@ -37,7 +37,7 @@ final class CinderEffectFrameBuilder {
     private final List<FlameDraw.Stream> streams = new ArrayList<>();
     private final Map<EnemyMob, Burning> burning = new LinkedHashMap<>();
 
-    CinderEffectFrameBuilder(SharedEffectFrameBuilder frame, GameWorld world) {
+    ScorcherEffectFrameBuilder(SharedEffectFrameBuilder frame, GameWorld world) {
         this.frame = frame;
         this.world = world;
         this.scale = frame.scale();
@@ -47,33 +47,33 @@ final class CinderEffectFrameBuilder {
 
     /** How hot fuel of {@code fuelPerSecond} points looks: 0 the bare flame's, 1 as hot as the flame is drawn. */
     static float heatOf(float fuelPerSecond) {
-        return (float) Math.max(0, (fuelPerSecond - CinderTower.FLAME_POINTS)
-                / (FlameArt.FULL_FUEL - CinderTower.FLAME_POINTS));
+        return (float) Math.max(0, (fuelPerSecond - ScorcherTower.FLAME_POINTS)
+                / (FlameArt.FULL_FUEL - ScorcherTower.FLAME_POINTS));
     }
 
     /**
      * While it streams, its cone from the nozzle to its range, which the frame's flame paints with every other, and each
      * enemy it fed.
      */
-    void add(Tower tower, CinderTower cinder) {
-        if (!cinder.isStreaming()) {
-            this.steam(tower, cinder);
+    void add(Tower tower, ScorcherTower scorcher) {
+        if (!scorcher.isStreaming()) {
+            this.steam(tower, scorcher);
             return;
         }
-        StreamLook look = cinder.streamLook();
+        StreamLook look = scorcher.streamLook();
         int flicker = this.gameTime / STREAM_FLICKER_TICKS;
-        double heading = cinder.getTurretAim().radiansAt(this.interpolationAlpha);
+        double heading = scorcher.getTurretAim().radiansAt(this.interpolationAlpha);
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
-        Vec2 muzzle = TowerAnchors.of(TowerSpriteFrameBuilder.bodyLookOf(tower), tier, TowerSpriteFrameBuilder.poseOf(cinder))
+        Vec2 muzzle = TowerAnchors.of(TowerSpriteFrameBuilder.bodyLookOf(tower), tier, TowerSpriteFrameBuilder.poseOf(scorcher))
                 .muzzleAt(tower.getX(), tower.getY(), this.scale, heading);
         // The cone's apex is the tower's centre, where it pours from; it shows from the nozzle out.
         float inner = (float) Math.max(0, ((float) muzzle.x() - tower.getX()) * Math.cos(heading)
                 + ((float) muzzle.y() - tower.getY()) * Math.sin(heading));
-        float half = (float) cinder.halfWidthRadians();
+        float half = (float) scorcher.halfWidthRadians();
         this.streams.add(new FlameDraw.Stream(tower.getX(), tower.getY(), (float) heading, inner, tower.getRangeReal(),
-                half, heatOf(cinder.fuelPerSecond()), look.middle().halfWidthIn(half), look.core().halfWidthIn(half),
-                heatOf(cinder.fuelPerSecond() * look.coreFactor()), look.soulfire(), look.dragonsBreath(), flicker));
-        for (Caught fed : cinder.caught()) {
+                half, heatOf(scorcher.fuelPerSecond()), look.middle().halfWidthIn(half), look.core().halfWidthIn(half),
+                heatOf(scorcher.fuelPerSecond() * look.coreFactor()), look.soulfire(), look.dragonsBreath(), flicker));
+        for (Caught fed : scorcher.caught()) {
             this.burning.merge(fed.enemy(), new Burning(new Cone(fed.fuelPerSecond(), muzzle, look.soulfire()),
                     fed.inCore(), 1), Burning::with);
         }
@@ -111,14 +111,14 @@ final class CinderEffectFrameBuilder {
     }
 
     /** The steam its nozzle lets off as its reload starts. */
-    private void steam(Tower tower, CinderTower cinder) {
-        OptionalInt since = cinder.ticksSinceStreamEnded(this.gameTime, STEAM_TICKS);
+    private void steam(Tower tower, ScorcherTower scorcher) {
+        OptionalInt since = scorcher.ticksSinceStreamEnded(this.gameTime, STEAM_TICKS);
         if (since.isEmpty()) {
             return;
         }
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
-        Vec2 muzzle = TowerAnchors.of(TowerSpriteFrameBuilder.bodyLookOf(tower), tier, TowerSpriteFrameBuilder.poseOf(cinder))
-                .muzzleAt(tower.getX(), tower.getY(), this.scale, cinder.getTurretAim().radiansAt(this.interpolationAlpha));
+        Vec2 muzzle = TowerAnchors.of(TowerSpriteFrameBuilder.bodyLookOf(tower), tier, TowerSpriteFrameBuilder.poseOf(scorcher))
+                .muzzleAt(tower.getX(), tower.getY(), this.scale, scorcher.getTurretAim().radiansAt(this.interpolationAlpha));
         this.frame.add(new SteamDraw((float) muzzle.x(), (float) muzzle.y(), this.scale, this.frame.progressOf(since.getAsInt(), STEAM_TICKS),
                 TowerSpriteFrameBuilder.seedOf(tower)));
     }

@@ -1,4 +1,4 @@
-package td.tower.cinder;
+package td.tower.scorcher;
 
 /**
  * A band of the Scorcher's cone: the middle {@code share} of its width, out to its full reach, where it pours
