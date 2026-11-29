@@ -9,8 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Enemies within a cone from a point, tested against its current heading. Combine with an
- * {@link InRangeTargetQuery} to bound its reach.
+ * Enemies within a cone from a point, tested against its current heading: the angle the head is drawn at, never what
+ * a turn swept since the last tick. Combine with an {@link InRangeTargetQuery} to bound its reach.
  */
 public final class InWedgeTargetQuery implements TargetQuery {
 

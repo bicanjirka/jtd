@@ -14,6 +14,9 @@ import java.util.Set;
  * buffing one of those, so an aura earns with the towers it serves, and to the towers an aura makes
  * share with those. Towers add to what a tower earns ({@link Tower#xpBonusFor}). Kill or leak pays
  * the same, and nobody needs the kill.
+ * <p>
+ * It runs on a tick for every finished walk, so it stays a pass or two over the towers, never a pass over the towers
+ * inside a pass over the towers inside a pass over the reached ones.
  */
 public final class ExperienceAwarder implements WalkEndListener {
 

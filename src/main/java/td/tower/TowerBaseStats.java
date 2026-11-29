@@ -3,7 +3,14 @@ package td.tower;
 import td.damage.DamageUnits;
 import td.stat.BaseStats;
 
-/** A tower's authored stats before buffs and upgrades; {@link TowerStats} is the current result. */
+/**
+ * A tower's authored stats before buffs and upgrades; {@link TowerStats} is the current result.
+ *
+ * @param stats       every stat as authored
+ * @param coolDownMax the ticks between two hits at the base rate, less one: 0 for a tower that hits every tick. A
+ *                    tower whose cadence is no cooldown builds its own fire-rate row in
+ *                    {@link TowerSheetContent#attackRows}
+ */
 public record TowerBaseStats(BaseStats<TowerStat> stats, int coolDownMax) {
 
     /** Damage in points. No innate crit chance, and the default crit multiplier should one be bought. */

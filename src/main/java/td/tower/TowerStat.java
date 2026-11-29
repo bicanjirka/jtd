@@ -106,7 +106,10 @@ public enum TowerStat implements StatKey, StatTerm {
             StatGroup.EFFECTS, Shows.OFF_DEFAULT, false),
     REVEAL_TIME(0f, 0f, Float.MAX_VALUE, StatUnit.TICKS, "Reveal time", "Reveal time", StatDirection.HIGHER,
             StatGroup.EFFECTS, Shows.OFF_DEFAULT, false),
-    /** How fast its shots fly, in cells a second, so it holds at any board scale. */
+    /**
+     * How fast its shots fly, in cells a second, so it holds at any board scale: a shot turns it into pixels a tick
+     * only through {@link TowerSite#pixelsPerTick}.
+     */
     PROJECTILE_SPEED(0f, 0.1f, Float.MAX_VALUE, StatUnit.CELLS_PER_SECOND, "Proj speed", "Projectile speed",
             StatDirection.HIGHER, StatGroup.DELIVERY, Shows.IN_CORE_ROW, false),
     PROJECTILE_SIZE(1f, 0.1f, Float.MAX_VALUE, StatUnit.PERCENT, "Proj size", "Projectile size",
