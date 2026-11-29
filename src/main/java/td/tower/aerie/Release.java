@@ -1,4 +1,4 @@
-package td.tower.seeker;
+package td.tower.aerie;
 
 /** What every so many freezes set off, the Aerie's Tier I pick: nothing, a Volley or a Hatching. */
 public enum Release {

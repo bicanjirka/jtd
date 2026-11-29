@@ -1,4 +1,4 @@
-package td.tower.seeker;
+package td.tower.aerie;
 
 import td.effect.EffectKind;
 import td.term.TermNumbers;
@@ -6,7 +6,7 @@ import td.term.TermText;
 import td.util.TickRate;
 
 /** Feeding: each freeze takes time off the next load, however many fed it already. */
-public final class FeedingMechanic implements SeekerMechanic {
+public final class FeedingMechanic implements AerieMechanic {
 
     /** Ticks a freeze takes off the load, at the tower's own pace. */
     public static final int FED_TICKS = 5;
@@ -16,7 +16,7 @@ public final class FeedingMechanic implements SeekerMechanic {
     }
 
     @Override
-    public SeekerSpec refineSpec(SeekerSpec spec) {
+    public AerieSpec refineSpec(AerieSpec spec) {
         return spec.feeding();
     }
 

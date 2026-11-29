@@ -1,4 +1,4 @@
-package td.tower.seeker;
+package td.tower.aerie;
 
 import td.damage.Damage;
 import td.effect.Effect;
@@ -21,15 +21,15 @@ import java.util.function.Supplier;
  * the ice watches and the brood counts.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-final class SeekerImpact {
+final class AerieImpact {
 
     private final ShotArming arming;
     private final TowerHits hits;
-    private final SeekerIce ice;
-    private final SeekerBrood brood;
-    private final Supplier<SeekerSpec> spec;
+    private final AerieIce ice;
+    private final AerieBrood brood;
+    private final Supplier<AerieSpec> spec;
 
-    SeekerImpact(ShotArming arming, TowerHits hits, SeekerIce ice, SeekerBrood brood, Supplier<SeekerSpec> spec) {
+    AerieImpact(ShotArming arming, TowerHits hits, AerieIce ice, AerieBrood brood, Supplier<AerieSpec> spec) {
         this.arming = arming;
         this.hits = hits;
         this.ice = ice;
@@ -39,7 +39,7 @@ final class SeekerImpact {
 
     /** A missile of {@code kind} lands on {@code target} with the {@code stats} it was launched with; a dodge does nothing. */
     void land(EnemyMob target, MissileKind kind, TowerStats stats) {
-        Optional<IceKind> iceBefore = SeekerIce.iceOn(target);
+        Optional<IceKind> iceBefore = AerieIce.iceOn(target);
         HitAdjustment adjustment = this.arming.adjustment(target, HitKind.MISSILE, 0f, stats);
         int amount = Math.round(kind.damageWith(stats) * adjustment.damageFactor());
         HitResult hit = this.hits.land(target, Damage.magic(amount), kind.profileOf(stats, adjustment).asAimed());

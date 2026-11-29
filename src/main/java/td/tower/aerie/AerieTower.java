@@ -1,4 +1,4 @@
-package td.tower.seeker;
+package td.tower.aerie;
 
 import td.effect.EffectKind;
 import td.enemy.EnemyMob;
@@ -42,11 +42,11 @@ import java.util.OptionalInt;
  * that would leave soonest. Every enemy a missile hits is frozen, unless a Shield takes the whole hit. A missile whose
  * enemy is frozen before it lands turns to another close by, or stays on it when there is none.
  * <p>
- * What each owned node does lives in its data or in a {@link SeekerMechanic}: the tower reads one spec from them
+ * What each owned node does lives in its data or in a {@link AerieMechanic}: the tower reads one spec from them
  * whenever it loads, launches or lands a missile.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class SeekerTower implements TowerKind {
+public final class AerieTower implements TowerKind {
 
     public static final int PRICE = 20;
     public static final float DAMAGE_POINTS = 7f;
@@ -75,39 +75,39 @@ public final class SeekerTower implements TowerKind {
     private final ProjectileRoster projectiles;
     private final TowerStatPublisher published;
     private final ShotArming arming;
-    private final OwnedMechanics<SeekerMechanic> mechanics = new OwnedMechanics<>(SeekerUpgrades.MECHANICS);
-    private final SeekerBrood brood;
-    private final SeekerIce ice;
-    private final SeekerImpact impact;
-    private final SeekerSheet sheet;
+    private final OwnedMechanics<AerieMechanic> mechanics = new OwnedMechanics<>(AerieUpgrades.MECHANICS);
+    private final AerieBrood brood;
+    private final AerieIce ice;
+    private final AerieImpact impact;
+    private final AerieSheet sheet;
     // Its quiet and its fight are measured across a wave's end, so they stay outside the fight state.
     /** The tick its present quiet, or the quiet before its present fight, began; empty before its first tick. */
     private OptionalInt quietSince = OptionalInt.empty();
     /** The tick its present fight began; empty while it is quiet. */
     private OptionalInt fightingSince = OptionalInt.empty();
 
-    SeekerTower(TowerSite site, TurnClock clock, TowerStatPublisher published, ShotArming arming, TowerHits hits,
-                EnemyRegistry enemies, ProjectileRoster projectiles) {
+    AerieTower(TowerSite site, TurnClock clock, TowerStatPublisher published, ShotArming arming, TowerHits hits,
+               EnemyRegistry enemies, ProjectileRoster projectiles) {
         this.site = site;
         this.clock = clock;
         this.published = published;
         this.arming = arming;
         this.enemies = enemies;
         this.projectiles = projectiles;
-        this.brood = new SeekerBrood(published, COOLDOWN_MAX);
-        this.ice = new SeekerIce(site, clock, enemies, hits);
-        this.impact = new SeekerImpact(arming, hits, this.ice, this.brood, this::spec);
-        this.sheet = new SeekerSheet(this.displayName(), site, published, this.brood, this::spec);
+        this.brood = new AerieBrood(published, COOLDOWN_MAX);
+        this.ice = new AerieIce(site, clock, enemies, hits);
+        this.impact = new AerieImpact(arming, hits, this.ice, this.brood, this::spec);
+        this.sheet = new AerieSheet(this.displayName(), site, published, this.brood, this::spec);
     }
 
     /** What it is built from: it hunts {@code enemies} with missiles it adds to {@code projectiles}. */
-    public static TowerBlueprint<SeekerTower> blueprint(EnemyRegistry enemies, ProjectileRoster projectiles) {
-        return new TowerBlueprint<>(TowerFactory.Type.SEEKER, SeekerUpgrades.TREE, BASE,
-                parts -> new SeekerTower(parts.site(), parts.clock(), parts.published(), parts.arming(), parts.hits(), enemies, projectiles));
+    public static TowerBlueprint<AerieTower> blueprint(EnemyRegistry enemies, ProjectileRoster projectiles) {
+        return new TowerBlueprint<>(TowerFactory.Type.AERIE, AerieUpgrades.TREE, BASE,
+                parts -> new AerieTower(parts.site(), parts.clock(), parts.published(), parts.arming(), parts.hits(), enemies, projectiles));
     }
 
     @Override
-    public OwnedMechanics<SeekerMechanic> ownedMechanics() {
+    public OwnedMechanics<AerieMechanic> ownedMechanics() {
         return this.mechanics;
     }
 
@@ -133,13 +133,13 @@ public final class SeekerTower implements TowerKind {
 
     @Override
     public String displayName() {
-        return TowerFactory.Type.SEEKER.displayName();
+        return TowerFactory.Type.AERIE.displayName();
     }
 
     /** Whom it may hunt and what its freezes, nest and ice do, as its owned mechanics make them. */
-    private SeekerSpec spec() {
-        SeekerSpec spec = SeekerSpec.from(this.site.viewpoint(this.published.stats().rangeReal()));
-        for (SeekerMechanic mechanic : this.mechanics.all()) {
+    private AerieSpec spec() {
+        AerieSpec spec = AerieSpec.from(this.site.viewpoint(this.published.stats().rangeReal()));
+        for (AerieMechanic mechanic : this.mechanics.all()) {
             spec = mechanic.refineSpec(spec);
         }
         return spec;
@@ -148,7 +148,7 @@ public final class SeekerTower implements TowerKind {
     @Override
     public void act(int gameTime) {
         this.ice.forget(gameTime);
-        SeekerSpec spec = this.spec();
+        AerieSpec spec = this.spec();
         this.ice.settle(spec);
         this.brood.keepOnly(spec);
         List<EnemyMob> inReach = spec.reach().matching(this.enemies);
@@ -191,7 +191,7 @@ public final class SeekerTower implements TowerKind {
      * As many missiles as the nest holds: a Volley's at once, one at each enemy in reach, soonest out first, and round
      * again while missiles are left; a Hatching's on top of the nest.
      */
-    private void release(SeekerSpec spec, List<EnemyMob> inReach) {
+    private void release(AerieSpec spec, List<EnemyMob> inReach) {
         int missiles = this.brood.capacity();
         switch (spec.release()) {
             case NONE -> {
@@ -272,7 +272,7 @@ public final class SeekerTower implements TowerKind {
 
     @Override
     public <R> R accept(Tower tower, TowerVisitor<R> visitor) {
-        return visitor.visitSeekerTower(tower, this);
+        return visitor.visitAerieTower(tower, this);
     }
 
     /**
@@ -299,9 +299,9 @@ public final class SeekerTower implements TowerKind {
 
         @Override
         public Optional<EnemyMob> retarget(double x, double y) {
-            float radius = this.shot.stats().value(TowerStat.HUNT_RADIUS) * SeekerTower.this.site.cellPixels();
+            float radius = this.shot.stats().value(TowerStat.HUNT_RADIUS) * AerieTower.this.site.cellPixels();
             List<EnemyMob> near = InRangeTargetQuery.visible(x, y, radius)
-                    .matching(SeekerTower.this.enemies).stream()
+                    .matching(AerieTower.this.enemies).stream()
                     .filter(enemy -> !enemy.hasEffect(EffectKind.FREEZE))
                     .toList();
             Optional<EnemyMob> next = SOONEST_OUT.selectFrom(near)
@@ -315,12 +315,12 @@ public final class SeekerTower implements TowerKind {
 
         @Override
         public void land(EnemyMob target, int gameTime) {
-            SeekerTower.this.impact.land(target, this.shot.kind(), this.shot.stats());
+            AerieTower.this.impact.land(target, this.shot.kind(), this.shot.stats());
         }
 
         @Override
         public void arriveHome() {
-            SeekerTower.this.brood.arriveHome(this.shot.kind());
+            AerieTower.this.brood.arriveHome(this.shot.kind());
         }
     }
 }

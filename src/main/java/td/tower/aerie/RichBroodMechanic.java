@@ -1,13 +1,13 @@
-package td.tower.seeker;
+package td.tower.aerie;
 
 import td.term.TermText;
 import td.tower.TowerTerm;
 
 /** Rich Brood: the second kind of missile comes up more often. */
-final class RichBroodMechanic implements SeekerMechanic {
+final class RichBroodMechanic implements AerieMechanic {
 
     @Override
-    public SeekerSpec refineSpec(SeekerSpec spec) {
+    public AerieSpec refineSpec(AerieSpec spec) {
         return spec.withBrood(spec.brood().richer());
     }
 

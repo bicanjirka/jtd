@@ -37,7 +37,7 @@ final class TowerJudge {
     private static final double TIER_APART = 2;
     private static final List<Rule> RULES = List.of(
             Rule.of("The Sniper is the top single-target tower", Relation.CEILING, "SNIPER", "single", "stream", "boss"),
-            Rule.of("Against armor and plating the Aerie is the top single-target tower", Relation.CEILING, "SEEKER",
+            Rule.of("Against armor and plating the Aerie is the top single-target tower", Relation.CEILING, "AERIE",
                     "armored", "plated"),
             Rule.of("The Burst before its fork is the weakest area tower", Relation.FLOOR, "BURST", "group")
                     .beforeFork().against("MORTAR", "CINDER"),

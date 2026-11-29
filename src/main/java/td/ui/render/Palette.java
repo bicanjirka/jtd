@@ -15,7 +15,7 @@ public enum Palette implements ColorRole {
     TOWER_OBELISK_BODY,
     TOWER_AURA_BODY,
     TOWER_MORTAR_BODY,
-    TOWER_SEEKER_BODY,
+    TOWER_AERIE_BODY,
     TOWER_CINDER_BODY,
     /** Perk icon frames, one role per upgrade tier from the bottom. */
     TOWER_UPGRADE_TIER_0,

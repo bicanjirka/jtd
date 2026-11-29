@@ -236,7 +236,7 @@ the tower's `StrategyBuilds` names and `docs/CONTENT.md`; then
 - **A temporary scenario changes the stored tables.** Adding a scenario column to `towers.tsv` makes every other
   tower's row stale and `TowerReport`'s rivals vanish (every ratio reads 1.00 DOMINANT). Revert the scenario, then run
   the full `TowerBench` (no `--towers`, about 4 minutes) before trusting a report again. Use team stands with owned node
-  ids (`Stand(type, cell, List.of("seeker.deep_freeze"))`) to put Chill or Freeze beside the subject.
+  ids (`Stand(type, cell, List.of("aerie.deep_freeze"))`) to put Chill or Freeze beside the subject.
 - **The bench cannot see a cone past 120 degrees, a tail after leaving range, mixed waves, or a node that only pays
   beside a partner (its alone column reads 0).** Say so, price a combo node by its best scenario, and judge width by a
   `PreviewBoard` render.

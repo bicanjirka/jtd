@@ -1,4 +1,4 @@
-package td.tower.seeker;
+package td.tower.aerie;
 
 import td.effect.EffectKind;
 import td.term.TermNumbers;
@@ -7,12 +7,12 @@ import td.tower.TowerStat;
 import td.tower.TowerTerm;
 
 /** Shatter: as a freeze it landed ends, the ice bursts on every other enemy close by. */
-final class ShatterMechanic implements SeekerMechanic {
+final class ShatterMechanic implements AerieMechanic {
 
     public static final float RADIUS_CELLS = 1f;
 
     @Override
-    public SeekerSpec refineSpec(SeekerSpec spec) {
+    public AerieSpec refineSpec(AerieSpec spec) {
         return spec.withIce(IceRider.SHATTER);
     }
 

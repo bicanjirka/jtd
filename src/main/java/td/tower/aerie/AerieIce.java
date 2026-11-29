@@ -1,4 +1,4 @@
-package td.tower.seeker;
+package td.tower.aerie;
 
 import td.damage.AttackProfile;
 import td.damage.Damage;
@@ -28,7 +28,7 @@ import java.util.Optional;
  * freeze holds and ends. What it watches is fight state, which {@link #endFight()} replaces whole.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-final class SeekerIce {
+final class AerieIce {
 
     private final TowerSite site;
     private final TurnClock clock;
@@ -36,7 +36,7 @@ final class SeekerIce {
     private final TowerHits hits;
     private Watch watch = new Watch();
 
-    SeekerIce(TowerSite site, TurnClock clock, EnemyRegistry enemies, TowerHits hits) {
+    AerieIce(TowerSite site, TurnClock clock, EnemyRegistry enemies, TowerHits hits) {
         this.site = site;
         this.clock = clock;
         this.enemies = enemies;
@@ -72,7 +72,7 @@ final class SeekerIce {
     }
 
     /** The freezes that ended: a Shatter bursts; an Ice Wake chills round the rest. */
-    void settle(SeekerSpec spec) {
+    void settle(AerieSpec spec) {
         for (FrozenLedger.Freeze freeze : this.watch.frozen.settle()) {
             if (spec.ice() == IceRider.SHATTER) {
                 this.shatter(freeze);
@@ -101,7 +101,7 @@ final class SeekerIce {
     }
 
     /** Where every enemy it holds frozen stands while {@code spec} has an Ice Wake; none without one. */
-    List<Vec2> wakes(SeekerSpec spec) {
+    List<Vec2> wakes(AerieSpec spec) {
         if (spec.ice() != IceRider.ICE_WAKE) {
             return List.of();
         }

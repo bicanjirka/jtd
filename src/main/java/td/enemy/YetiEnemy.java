@@ -6,7 +6,7 @@ import td.effect.HealTemplate;
 import java.util.List;
 
 /**
- * The Yeti ({@code yeti}): immune to freeze and chill, so a Seeker-only defence fails; Dazed still stops
+ * The Yeti ({@code yeti}): immune to freeze and chill, so an Aerie-only defence fails; Dazed still stops
  * it. Its fur turns blows far better than magic, more with rank; from Soldier it takes heals well; from Veteran the fur
  * blunts a little of every hit, it shakes off what slows it sooner, crits glance off it more and it hunkers down and
  * heals once badly hurt.

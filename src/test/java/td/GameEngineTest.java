@@ -415,7 +415,7 @@ class GameEngineTest {
         for (; Arrays.stream(engine.getGameWorld().enemies().getEnemies()).filter(EnemyMob::validTarget).count() < 2; t++) {
             engine.doTick(t);
         }
-        engine.startPlacing(TowerFactory.Type.SEEKER, 0f);
+        engine.startPlacing(TowerFactory.Type.AERIE, 0f);
         engine.mouseClicked(BoardFixtures.cellCenter(1), BoardFixtures.cellCenter(1));
 
         for (int end = t + 300; t <= end; t++) {
@@ -1309,7 +1309,7 @@ class GameEngineTest {
         placeTower(engine, TowerFactory.Type.SNIPER, 0, 1);
         placeTower(engine, TowerFactory.Type.BURST, 1, 1);
         placeTower(engine, TowerFactory.Type.MORTAR, 2, 1);
-        placeTower(engine, TowerFactory.Type.SEEKER, 3, 1);
+        placeTower(engine, TowerFactory.Type.AERIE, 3, 1);
         placeTower(engine, TowerFactory.Type.OBELISK, 4, 1);
         placeTower(engine, TowerFactory.Type.CINDER, 1, 3);
         placeTower(engine, TowerFactory.Type.AURA, 2, 3);

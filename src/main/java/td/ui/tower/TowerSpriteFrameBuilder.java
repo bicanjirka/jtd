@@ -6,13 +6,13 @@ import td.tower.TowerFactory;
 import td.tower.TowerTerm;
 import td.tower.TowerVisitor;
 import td.tower.TurretAim;
+import td.tower.aerie.AerieTower;
 import td.tower.aura.AuraTower;
 import td.tower.burst.BurstTower;
 import td.tower.cinder.CinderTower;
 import td.tower.mortar.MortarTower;
 import td.tower.mortar.ShellKind;
 import td.tower.obelisk.ObeliskTower;
-import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
@@ -73,8 +73,8 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
             return TowerLook.MORTAR;
         }
 
-        public TowerLook visitSeekerTower(Tower tower, SeekerTower seeker) {
-            return kindLookOf(seeker);
+        public TowerLook visitAerieTower(Tower tower, AerieTower aerie) {
+            return kindLookOf(aerie);
         }
 
         public TowerLook visitCinderTower(Tower tower, CinderTower cinder) {
@@ -108,7 +108,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
             case OBELISK -> TowerLook.OBELISK;
             case AURA -> TowerLook.AURA;
             case MORTAR -> TowerLook.MORTAR;
-            case SEEKER -> TowerLook.SEEKER;
+            case AERIE -> TowerLook.AERIE;
             case CINDER -> TowerLook.CINDER;
         };
     }
@@ -144,16 +144,16 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     }
 
     /** The crystal its second missile made it. */
-    static TowerLook kindLookOf(SeekerTower tower) {
+    static TowerLook kindLookOf(AerieTower tower) {
         return tower.secondMissile().map(kind -> switch (kind) {
-            case FROST -> TowerLook.SEEKER;
+            case FROST -> TowerLook.AERIE;
             case RUBY -> TowerLook.RUBY;
             case SHADE -> TowerLook.SHADE;
-        }).orElse(TowerLook.SEEKER);
+        }).orElse(TowerLook.AERIE);
     }
 
     /** An Aerie brightens while the next freeze sets off a Release. */
-    static TowerPose poseOf(SeekerTower tower) {
+    static TowerPose poseOf(AerieTower tower) {
         return TowerPose.idle().with(TowerCue.RELEASE_READY, tower.releaseReady());
     }
 
@@ -193,7 +193,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
             case OBELISK -> Palette.TOWER_OBELISK_BODY;
             case AURA -> Palette.TOWER_AURA_BODY;
             case MORTAR -> Palette.TOWER_MORTAR_BODY;
-            case SEEKER -> Palette.TOWER_SEEKER_BODY;
+            case AERIE -> Palette.TOWER_AERIE_BODY;
             case CINDER -> Palette.TOWER_CINDER_BODY;
         };
     }
@@ -362,8 +362,8 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         return null;
     }
 
-    public Void visitSeekerTower(Tower tower, SeekerTower seeker) {
-        this.sprite(tower, kindLookOf(seeker), poseOf(seeker));
+    public Void visitAerieTower(Tower tower, AerieTower aerie) {
+        this.sprite(tower, kindLookOf(aerie), poseOf(aerie));
         return null;
     }
 

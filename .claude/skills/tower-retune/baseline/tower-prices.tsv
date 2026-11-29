@@ -87,25 +87,25 @@ CINDER	cinder.meltdown	Meltdown	3	66	3.53	5	10	WARN price 66 -> 10
 CINDER	cinder.thermal_shock	Thermal Shock	3	66	0.04	-	10	UNMEASURED utility: nothing the bench fights shows it; its price is kept
 CINDER	cinder.hot_flame_2	Hot Flame II	3	43	16.17	15	15	WARN price 43 -> 15
 CINDER	cinder.long_stream_2	Long Stream II	3	107	22.99	25	25	DOMINANT node: 37% of the whole tree's power; WARN price 107 -> 25
-SEEKER		Aerie		15	16.09	16	15	ok
-SEEKER	seeker.quick_brood	Quick Brood	0	9	5.71	5	5	WARN price 9 -> 5
-SEEKER	seeker.deep_freeze	Deep Freeze	0	3	0.05	5	5	ok
-SEEKER	seeker.wide_comb	Wide Comb	0	3	1.77	5	5	ok
-SEEKER	base.range	Long Flight	0	3	2.45	5	5	ok
-SEEKER	seeker.swarm	Swarm	1	16	4.04	5	10	WARN price 16 -> 10
-SEEKER	seeker.hatching	Hatching	1	16	9.47	10	10	WARN price 16 -> 10
-SEEKER	seeker.feeding	Feeding	1	8	5.38	5	5	WARN price 8 -> 5
-SEEKER	seeker.swift_wings	Swift Wings	1	6	0.92	5	5	ok
-SEEKER	seeker.wide_comb_2	Wide Comb II	1	4	1.39	5	5	ok
-SEEKER	seeker.ruby	Ruby	2	19	10.32	10	10	WARN price 19 -> 10
-SEEKER	seeker.shade	Shade	2	19	0.63	5	10	WARN price 19 -> 10
-SEEKER	seeker.sharp_sting	Sharp Sting	2	39	15.24	15	15	DOMINANT node: 35% of the whole tree's power; WARN price 39 -> 15
-SEEKER	base.range.2	Long Flight II	2	10	2.14	5	5	WARN price 10 -> 5
-SEEKER	seeker.ice_wake	Ice Wake	3	22	4.51	5	10	WARN price 22 -> 10
-SEEKER	seeker.shatter	Shatter	3	22	8.30	10	10	WARN price 22 -> 10
-SEEKER	seeker.rich_brood	Rich Brood	3	14	5.16	5	5	WARN price 14 -> 5
-SEEKER	seeker.deep_freeze_2	Deep Freeze II	3	20	4.76	5	5	WARN price 20 -> 5
-SEEKER	seeker.quick_brood_2	Quick Brood II	3	31	12.04	10	10	WARN price 31 -> 10
+AERIE		Aerie		15	16.09	16	15	ok
+AERIE	aerie.quick_brood	Quick Brood	0	9	5.71	5	5	WARN price 9 -> 5
+AERIE	aerie.deep_freeze	Deep Freeze	0	3	0.05	5	5	ok
+AERIE	aerie.wide_comb	Wide Comb	0	3	1.77	5	5	ok
+AERIE	base.range	Long Flight	0	3	2.45	5	5	ok
+AERIE	aerie.swarm	Swarm	1	16	4.04	5	10	WARN price 16 -> 10
+AERIE	aerie.hatching	Hatching	1	16	9.47	10	10	WARN price 16 -> 10
+AERIE	aerie.feeding	Feeding	1	8	5.38	5	5	WARN price 8 -> 5
+AERIE	aerie.swift_wings	Swift Wings	1	6	0.92	5	5	ok
+AERIE	aerie.wide_comb_2	Wide Comb II	1	4	1.39	5	5	ok
+AERIE	aerie.ruby	Ruby	2	19	10.32	10	10	WARN price 19 -> 10
+AERIE	aerie.shade	Shade	2	19	0.63	5	10	WARN price 19 -> 10
+AERIE	aerie.sharp_sting	Sharp Sting	2	39	15.24	15	15	DOMINANT node: 35% of the whole tree's power; WARN price 39 -> 15
+AERIE	base.range.2	Long Flight II	2	10	2.14	5	5	WARN price 10 -> 5
+AERIE	aerie.ice_wake	Ice Wake	3	22	4.51	5	10	WARN price 22 -> 10
+AERIE	aerie.shatter	Shatter	3	22	8.30	10	10	WARN price 22 -> 10
+AERIE	aerie.rich_brood	Rich Brood	3	14	5.16	5	5	WARN price 14 -> 5
+AERIE	aerie.deep_freeze_2	Deep Freeze II	3	20	4.76	5	5	WARN price 20 -> 5
+AERIE	aerie.quick_brood_2	Quick Brood II	3	31	12.04	10	10	WARN price 31 -> 10
 OBELISK		Obelisk		15	15.70	16	15	ok
 OBELISK	base.range	Wide Field	0	26	18.80	20	20	WARN price 26 -> 20
 OBELISK	obelisk.hum	Hum	0	14	8.82	10	10	WARN price 14 -> 10

@@ -1,4 +1,4 @@
-package td.tower.seeker;
+package td.tower.aerie;
 
 import td.effect.EffectKind;
 import td.term.Term;
@@ -9,7 +9,7 @@ import td.tower.TowerTerm;
 import java.util.Set;
 
 /** Ice Wake: an enemy the Aerie froze Chills the enemies walking close past it while the freeze lasts. */
-final class IceWakeMechanic implements SeekerMechanic {
+final class IceWakeMechanic implements AerieMechanic {
 
     public static final float RADIUS_CELLS = 1.0f;
     public static final float CHILL = 0.5f;
@@ -17,7 +17,7 @@ final class IceWakeMechanic implements SeekerMechanic {
     public static final int CHILL_TICKS = 10;
 
     @Override
-    public SeekerSpec refineSpec(SeekerSpec spec) {
+    public AerieSpec refineSpec(AerieSpec spec) {
         return spec.withIce(IceRider.ICE_WAKE);
     }
 

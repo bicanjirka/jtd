@@ -2,8 +2,8 @@ package td.ui.tower;
 
 import td.path.Vec2;
 import td.tower.Tower;
-import td.tower.seeker.SeekerTower;
-import td.tower.seeker.ShatterMark;
+import td.tower.aerie.AerieTower;
+import td.tower.aerie.ShatterMark;
 import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
 import td.ui.render.EffectLook;
@@ -27,7 +27,7 @@ import java.util.OptionalInt;
  * missiles, and the birds over it.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
-final class SeekerEffectFrameBuilder {
+final class AerieEffectFrameBuilder {
 
     /**
      * The nest's ring round an Aerie's top: its radius in cells, so its far half passes above the tip, and how fast it
@@ -50,7 +50,7 @@ final class SeekerEffectFrameBuilder {
     /** How high each Aerie's nest circles over its centre, by that centre, for the missiles that leave and come home. */
     private final Map<Vec2, Float> nestLifts = new LinkedHashMap<>();
 
-    SeekerEffectFrameBuilder(SharedEffectFrameBuilder frame, GameWorld world) {
+    AerieEffectFrameBuilder(SharedEffectFrameBuilder frame, GameWorld world) {
         this.frame = frame;
         this.world = world;
         this.scale = frame.scale();
@@ -63,39 +63,39 @@ final class SeekerEffectFrameBuilder {
      * The frost round every enemy an Ice Wake holds, the shards of ice that just burst, the missiles held in the nest,
      * circling the tower's top, and the birds over it while it is quiet; the missile in flight is a projectile.
      */
-    void add(Tower tower, SeekerTower seeker) {
-        for (Vec2 held : seeker.iceWakes()) {
-            this.frame.add(new IceWakeDraw((float) held.x(), (float) held.y(), seeker.iceWakeRadius(), this.scale));
+    void add(Tower tower, AerieTower aerie) {
+        for (Vec2 held : aerie.iceWakes()) {
+            this.frame.add(new IceWakeDraw((float) held.x(), (float) held.y(), aerie.iceWakeRadius(), this.scale));
         }
-        for (ShatterMark mark : seeker.shatterMarks()) {
+        for (ShatterMark mark : aerie.shatterMarks()) {
             float progress = (this.gameTime - mark.startedAtTick() + (float) this.interpolationAlpha)
                     / SHATTER_TICKS;
             if (progress >= 0f && progress < 1f) {
                 this.shatter(mark, progress);
             }
         }
-        List<LoadedMissile> missiles = seeker.nestMissiles().stream()
+        List<LoadedMissile> missiles = aerie.nestMissiles().stream()
                 .map(kind -> ProjectileFrameBuilder.loadedMissileOf(kind.look())).toList();
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
-        Vec2 top = TowerAnchors.of(TowerSpriteFrameBuilder.kindLookOf(seeker), tier,
-                TowerSpriteFrameBuilder.poseOf(seeker)).nestAt(tower.getX(), tower.getY(), this.scale);
+        Vec2 top = TowerAnchors.of(TowerSpriteFrameBuilder.kindLookOf(aerie), tier,
+                TowerSpriteFrameBuilder.poseOf(aerie)).nestAt(tower.getX(), tower.getY(), this.scale);
         this.nestLifts.put(new Vec2(tower.getX(), tower.getY()), tower.getY() - (float) top.y());
         float lifeSeconds = TowerSpriteFrameBuilder.lifeSeconds(tower, this.animationSeconds);
         if (!missiles.isEmpty()) {
             this.frame.add(new NestDraw((float) top.x(), (float) top.y(), NEST_RADIUS_CELLS * this.scale, missiles,
-                    seeker.ringRadians() + lifeSeconds * NEST_TURN,
-                    ProjectileFrameBuilder.MISSILE_LENGTH_CELLS * this.scale, seeker.releaseReady()));
+                    aerie.ringRadians() + lifeSeconds * NEST_TURN,
+                    ProjectileFrameBuilder.MISSILE_LENGTH_CELLS * this.scale, aerie.releaseReady()));
         }
-        this.flock(tower, seeker, tier, top, lifeSeconds);
+        this.flock(tower, aerie, tier, top, lifeSeconds);
     }
 
     /** The birds over an Aerie: they come once it has been quiet a while and scatter when it fights. */
-    private void flock(Tower tower, SeekerTower seeker, int tier, Vec2 top, float lifeSeconds) {
-        OptionalInt quiet = seeker.ticksQuiet(this.gameTime);
+    private void flock(Tower tower, AerieTower aerie, int tier, Vec2 top, float lifeSeconds) {
+        OptionalInt quiet = aerie.ticksQuiet(this.gameTime);
         if (quiet.isEmpty()) {
             return;
         }
-        OptionalInt fighting = seeker.ticksFighting(this.gameTime);
+        OptionalInt fighting = aerie.ticksFighting(this.gameTime);
         float alpha = (float) this.interpolationAlpha;
         FlockPresence presence = FlockPresence.of(
                 (quiet.getAsInt() + (fighting.isPresent() ? 0f : alpha)) / TickRate.TICKS_PER_SECOND,
@@ -103,7 +103,7 @@ final class SeekerEffectFrameBuilder {
         if (presence.empty()) {
             return;
         }
-        FlockLook look = seeker.secondMissile().map(kind -> switch (kind) {
+        FlockLook look = aerie.secondMissile().map(kind -> switch (kind) {
             case FROST -> FlockLook.TERNS;
             case RUBY -> FlockLook.EMBERS;
             case SHADE -> FlockLook.CROWS;

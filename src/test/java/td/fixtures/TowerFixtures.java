@@ -8,12 +8,12 @@ import td.tower.TowerFactory;
 import td.tower.TowerRecord;
 import td.tower.TowerStat;
 import td.tower.TowerTally;
+import td.tower.aerie.AerieTower;
 import td.tower.aura.AuraTower;
 import td.tower.burst.BurstTower;
 import td.tower.cinder.CinderTower;
 import td.tower.mortar.MortarTower;
 import td.tower.obelisk.ObeliskTower;
-import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
 import td.world.GameWorld;
 
@@ -49,8 +49,8 @@ public final class TowerFixtures {
         return TowerFactory.mortar(world, x, y, world.towers().priceOf(TowerFactory.Type.MORTAR));
     }
 
-    public static ComposedTower<SeekerTower> seeker(GameWorld world, int x, int y) {
-        return TowerFactory.seeker(world, x, y, world.towers().priceOf(TowerFactory.Type.SEEKER));
+    public static ComposedTower<AerieTower> aerie(GameWorld world, int x, int y) {
+        return TowerFactory.aerie(world, x, y, world.towers().priceOf(TowerFactory.Type.AERIE));
     }
 
     public static ComposedTower<CinderTower> cinder(GameWorld world, int x, int y) {

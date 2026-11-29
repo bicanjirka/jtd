@@ -1,4 +1,4 @@
-package td.tower.seeker;
+package td.tower.aerie;
 
 /** What the ice the Aerie lands does to the enemies around it, its Tier III pick. */
 enum IceRider {

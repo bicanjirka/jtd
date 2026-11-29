@@ -1,4 +1,4 @@
-package td.tower.seeker;
+package td.tower.aerie;
 
 import td.tower.FireClock;
 import td.tower.TowerStat;
@@ -12,7 +12,7 @@ import java.util.List;
  * holds is fight state, which {@link #endFight} replaces whole and fills, as waiting with nothing in reach would.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-final class SeekerBrood {
+final class AerieBrood {
 
     private static final int LAUNCH_GAP_TICKS = 4;
 
@@ -21,7 +21,7 @@ final class SeekerBrood {
     private Brood brood;
 
     /** The brood of an Aerie whose loads wait {@code coolDownMax} ticks at its base rate. */
-    SeekerBrood(TowerStatPublisher published, int coolDownMax) {
+    AerieBrood(TowerStatPublisher published, int coolDownMax) {
         this.published = published;
         this.coolDownMax = coolDownMax;
         this.brood = new Brood(coolDownMax);
@@ -33,7 +33,7 @@ final class SeekerBrood {
     }
 
     /** Lets go every missile of a kind {@code spec} no longer draws. */
-    void keepOnly(SeekerSpec spec) {
+    void keepOnly(AerieSpec spec) {
         this.brood.nest.keepOnly(spec.brood()::owns);
     }
 
@@ -45,7 +45,7 @@ final class SeekerBrood {
     }
 
     /** This tick's hatch and load, as they fall due, and one tick closer to the next launch. */
-    void load(SeekerSpec spec) {
+    void load(AerieSpec spec) {
         Brood now = this.brood;
         if (now.nest.hatchesNow(ReleaseMechanic.HATCH_GAP_TICKS)) {
             now.nest.loadHatched(this.next(spec));
@@ -59,7 +59,7 @@ final class SeekerBrood {
 
     /** The ring turns one step, as it does each tick an enemy is in reach; where it has turned to, in radians. */
     double turnRing() {
-        this.brood.ringRadians += SeekerTower.RING_RADIANS_PER_TICK;
+        this.brood.ringRadians += AerieTower.RING_RADIANS_PER_TICK;
         return this.brood.ringRadians;
     }
 
@@ -78,7 +78,7 @@ final class SeekerBrood {
     }
 
     /** The kind of the next missile it makes, in the order {@code spec}'s brood makes them. */
-    MissileKind next(SeekerSpec spec) {
+    MissileKind next(AerieSpec spec) {
         return spec.brood().kindOf(++this.brood.made);
     }
 
@@ -88,7 +88,7 @@ final class SeekerBrood {
     }
 
     /** A freeze it landed: one more toward the next Release, and with Feeding a load that comes sooner. */
-    void countFreeze(SeekerSpec spec) {
+    void countFreeze(AerieSpec spec) {
         if (spec.release() != Release.NONE && ++this.brood.freezes >= ReleaseMechanic.EVERY) {
             this.brood.freezes = 0;
             this.brood.releaseDue = true;
@@ -99,7 +99,7 @@ final class SeekerBrood {
     }
 
     /** Whether the next freeze it lands sets off {@code spec}'s Release. */
-    boolean releaseReady(SeekerSpec spec) {
+    boolean releaseReady(AerieSpec spec) {
         return spec.release() != Release.NONE && this.brood.freezes == ReleaseMechanic.EVERY - 1;
     }
 
@@ -126,7 +126,7 @@ final class SeekerBrood {
     }
 
     /** A wave's end: a fresh brood, its nest full of what {@code spec} draws and the count at none. */
-    void endFight(SeekerSpec spec) {
+    void endFight(AerieSpec spec) {
         this.brood = new Brood(this.coolDownMax);
         while (this.brood.nest.hasRoom(this.capacity())) {
             this.brood.nest.load(this.next(spec));
@@ -136,7 +136,7 @@ final class SeekerBrood {
     /** What a fight changes; a wave's end replaces it whole. */
     @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
     private static final class Brood {
-        private final SeekerNest nest = new SeekerNest();
+        private final AerieNest nest = new AerieNest();
         private final FireClock clock;
         /** The missiles it made this wave, which sets the kind of the next. */
         private int made;

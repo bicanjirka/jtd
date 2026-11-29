@@ -246,10 +246,10 @@ final class TowerFoundations {
         rows.put(TowerLook.MORTAR, Row.posed(MortarFoundation::striderMortar));
         rows.put(TowerLook.CINDER, Row.posed((tier, pose) -> CinderFoundation.scorcher(tier, pose, false)));
         rows.put(TowerLook.SOULFIRE, Row.posed((tier, pose) -> CinderFoundation.scorcher(tier, pose, true)));
-        rows.put(TowerLook.SEEKER, Row.posed(SeekerFoundation::aerie));
-        rows.put(TowerLook.RUBY, Row.posed(SeekerFoundation::ruby));
-        rows.put(TowerLook.SHADE, Row.posed(SeekerFoundation::shade));
-        rows.put(TowerLook.WHITE, Row.posed(SeekerFoundation::white));
+        rows.put(TowerLook.AERIE, Row.posed(AerieFoundation::aerie));
+        rows.put(TowerLook.RUBY, Row.posed(AerieFoundation::ruby));
+        rows.put(TowerLook.SHADE, Row.posed(AerieFoundation::shade));
+        rows.put(TowerLook.WHITE, Row.posed(AerieFoundation::white));
         rows.put(TowerLook.OBELISK, Row.posed((tier, pose) -> ObeliskFoundation.obelisk(tier, pose, Rune.OBELISK)));
         rows.put(TowerLook.BURDEN, Row.posed((tier, pose) -> ObeliskFoundation.obelisk(tier, pose, Rune.BURDEN)));
         rows.put(TowerLook.GRAVITY, Row.posed((tier, pose) -> ObeliskFoundation.obelisk(tier, pose, Rune.GRAVITY)));

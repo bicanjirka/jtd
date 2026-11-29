@@ -1,12 +1,12 @@
 package td.balance;
 
 import td.tower.TowerFactory;
+import td.tower.aerie.AerieUpgrades;
 import td.tower.aura.AuraUpgrades;
 import td.tower.burst.BurstUpgrades;
 import td.tower.cinder.CinderUpgrades;
 import td.tower.mortar.MortarUpgrades;
 import td.tower.obelisk.ObeliskUpgrades;
-import td.tower.seeker.SeekerUpgrades;
 import td.tower.sniper.SniperUpgrades;
 
 import java.io.IOException;
@@ -62,7 +62,7 @@ public final class TowerPriceWriter {
             case BURST -> BurstUpgrades.class;
             case MORTAR -> MortarUpgrades.class;
             case CINDER -> CinderUpgrades.class;
-            case SEEKER -> SeekerUpgrades.class;
+            case AERIE -> AerieUpgrades.class;
             case OBELISK -> ObeliskUpgrades.class;
             case AURA -> AuraUpgrades.class;
         };

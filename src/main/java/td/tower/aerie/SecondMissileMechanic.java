@@ -1,4 +1,4 @@
-package td.tower.seeker;
+package td.tower.aerie;
 
 import td.effect.EffectKind;
 import td.term.Term;
@@ -9,7 +9,7 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 /** Ruby or Shade: adds a second kind of missile to the nest, made in a fixed order beside Frost. */
-final class SecondMissileMechanic implements SeekerMechanic {
+final class SecondMissileMechanic implements AerieMechanic {
 
     private final MissileKind kind;
 
@@ -21,7 +21,7 @@ final class SecondMissileMechanic implements SeekerMechanic {
     }
 
     @Override
-    public SeekerSpec refineSpec(SeekerSpec spec) {
+    public AerieSpec refineSpec(AerieSpec spec) {
         return spec.withBrood(spec.brood().withSecond(this.kind));
     }
 

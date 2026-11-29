@@ -28,7 +28,7 @@ import static td.ui.tower.TowerFoundations.star;
 import static td.ui.tower.TowerFoundations.tones;
 
 /** The Aerie's foundations: the crystal spire, Ruby, Shade and the White tower. */
-final class SeekerFoundation {
+final class AerieFoundation {
 
     private static final Color SHADE_STONE = new Color(0x5a6470);
     private static final Color SHADE_LIGHT = new Color(0xa6e8c8);
@@ -42,7 +42,7 @@ final class SeekerFoundation {
     /** The foot's radius, a share of the body's. */
     private static final double AERIE_FOOT_SHARE = 0.64;
 
-    private SeekerFoundation() {
+    private AerieFoundation() {
     }
 
     // ---- Aerie ------------------------------------------------------------------------------------------------------
@@ -52,7 +52,7 @@ final class SeekerFoundation {
      * tip turns white and glows while a Release is ready, as Ruby's, Shade's and White's do.
      */
     static Build aerie(int tier, TowerPose pose) {
-        Color tint = colour(TowerLook.SEEKER);
+        Color tint = colour(TowerLook.AERIE);
         Tones crystal = Tones.of(tint);
         Tones pale = Tones.of(crystal.highlight());
         Color lit = crystal.highlight();

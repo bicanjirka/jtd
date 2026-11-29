@@ -102,11 +102,11 @@ public final class TermLooks {
             case FROST_MISSILE -> new TermLook(EffectLook.MISSILE, Palette.TERM_FRAME_TOWER_BUFF);
             case RUBY -> new TermLook(EffectLook.RUBY, Palette.TERM_FRAME_TOWER_BUFF);
             case SHADE -> new TermLook(EffectLook.SHADE, Palette.TERM_FRAME_TOWER_BUFF);
-            case VOLLEY, HATCHING -> new TermLook(Palette.TOWER_SEEKER_BODY, Palette.TERM_FRAME_TOWER_BUFF);
+            case VOLLEY, HATCHING -> new TermLook(Palette.TOWER_AERIE_BODY, Palette.TERM_FRAME_TOWER_BUFF);
             case ICE_WAKE -> new TermLook(Palette.FREEZE_CRYSTAL, Palette.TERM_FRAME_MECHANIC);
             case LIT -> new TermLook(Palette.TERM_AURA, Palette.TERM_FRAME_TOWER_BUFF);
             case LIGHT, SPOTLIGHT, DAYLIGHT, PRISM -> new TermLook(Palette.TERM_AURA, Palette.TERM_FRAME_MECHANIC);
-            case NEST -> new TermLook(Palette.TOWER_SEEKER_BODY, Palette.TERM_FRAME_TOWER_BUFF);
+            case NEST -> new TermLook(Palette.TOWER_AERIE_BODY, Palette.TERM_FRAME_TOWER_BUFF);
             case JAMMED -> new TermLook(MarkerLook.DISRUPTION, Palette.TERM_FRAME_TOWER_DEBUFF);
             case FLAME, STREAM, CORE, DRAGONS_BREATH, HEATSTROKE, THERMAL_SHOCK, MELTDOWN ->
                     new TermLook(Palette.TOWER_STREAM_MIDDLE, Palette.TERM_FRAME_MECHANIC);

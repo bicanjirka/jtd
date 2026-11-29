@@ -1,11 +1,11 @@
 package td.tower;
 
+import td.tower.aerie.AerieTower;
 import td.tower.aura.AuraTower;
 import td.tower.burst.BurstTower;
 import td.tower.cinder.CinderTower;
 import td.tower.mortar.MortarTower;
 import td.tower.obelisk.ObeliskTower;
-import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
 import td.world.GameWorld;
 import td.world.PathRuntime;
@@ -27,7 +27,7 @@ public class TowerFactory {
             case OBELISK -> obelisk(c, x, y, paid);
             case AURA -> aura(c, x, y, paid);
             case MORTAR -> mortar(c, x, y, paid);
-            case SEEKER -> seeker(c, x, y, paid);
+            case AERIE -> aerie(c, x, y, paid);
             case CINDER -> cinder(c, x, y, paid);
         };
     }
@@ -36,8 +36,8 @@ public class TowerFactory {
         return new ComposedTower<>(SniperTower.blueprint(c.enemies(), c.random()), c, x, y, paid);
     }
 
-    public static ComposedTower<SeekerTower> seeker(GameWorld c, int x, int y, int paid) {
-        return new ComposedTower<>(SeekerTower.blueprint(c.enemies(), c.projectiles()), c, x, y, paid);
+    public static ComposedTower<AerieTower> aerie(GameWorld c, int x, int y, int paid) {
+        return new ComposedTower<>(AerieTower.blueprint(c.enemies(), c.projectiles()), c, x, y, paid);
     }
 
     public static ComposedTower<AuraTower> aura(GameWorld c, int x, int y, int paid) {
@@ -67,7 +67,7 @@ public class TowerFactory {
         BURST(BurstTower.PRICE, 'w', "Burst"),
         MORTAR(MortarTower.PRICE, 'e', "Mortar"),
         CINDER(CinderTower.PRICE, 'r', "Scorcher"),
-        SEEKER(SeekerTower.PRICE, 't', "Aerie"),
+        AERIE(AerieTower.PRICE, 't', "Aerie"),
         OBELISK(ObeliskTower.PRICE, 'y', "Obelisk"),
         AURA(AuraTower.PRICE, 'u', "Beacon");
 

@@ -23,13 +23,13 @@ import td.stat.StatTerm;
 import td.term.TermText;
 import td.tower.ability.AbilityState;
 import td.tower.ability.AbilityUnits;
+import td.tower.aerie.AerieTower;
 import td.tower.proc.HitAdjustment;
 import td.tower.proc.HitBonus;
 import td.tower.proc.HitKind;
 import td.tower.proc.HitScaling;
 import td.tower.proc.Proc;
 import td.tower.proc.ProcPayload;
-import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
 import td.tower.upgrade.Mechanic;
 import td.tower.upgrade.MechanicCatalogue;
@@ -134,8 +134,8 @@ class ComposedTowerTest {
     @Test
     void aFlatRangeNodeIsAmplifiedByAReceivedRangeShare() {
         GameWorld elsewhere = WorldFixtures.newWorld();
-        ComposedTower<SeekerTower> buffed = TowerFixtures.seeker(this.context, 0, 0);
-        ComposedTower<SeekerTower> alone = TowerFixtures.seeker(elsewhere, 0, 0);
+        ComposedTower<AerieTower> buffed = TowerFixtures.aerie(this.context, 0, 0);
+        ComposedTower<AerieTower> alone = TowerFixtures.aerie(elsewhere, 0, 0);
         this.context.towers().add(buffed);
         elsewhere.towers().add(alone);
         TowerFixtures.buffed(buffed, this.context, TowerModifiers.rangePercent(0.2f));

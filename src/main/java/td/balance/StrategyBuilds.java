@@ -41,7 +41,7 @@ final class StrategyBuilds {
                             "sniper.fourth_shot", "sniper.deadeye", "sniper.deep_breath",
                             "sniper.silver_round", "sniper.ricochet", "sniper.executioner",
                             "sniper.killing_spree", "sniper.unbroken_aim", "sniper.hard_rounds"))),
-            TowerFactory.Type.SEEKER, aerie(),
+            TowerFactory.Type.AERIE, aerie(),
             TowerFactory.Type.CINDER, scorcher(),
             TowerFactory.Type.MORTAR, mortar()));
 
@@ -57,16 +57,16 @@ final class StrategyBuilds {
 
     /** Focus (one enemy at a time), Volley (many at once) and Wither (long holds, no healing), each with its stronger Apex. */
     private static List<Strategy> aerie() {
-        Set<String> focus = Set.of("seeker.wide_comb", "seeker.hatching", "seeker.sharp_sting", "seeker.wide_comb_2",
-                "seeker.feeding", "base.range.2", "seeker.ruby", "seeker.rich_brood", "seeker.shatter");
-        Set<String> volley = Set.of("seeker.wide_comb", "seeker.volley", "seeker.sharp_sting", "seeker.wide_comb_2",
-                "seeker.feeding", "base.range.2", "seeker.shade", "seeker.rich_brood", "seeker.shatter");
-        Set<String> wither = Set.of("seeker.deep_freeze", "seeker.wide_comb", "seeker.hatching", "seeker.sharp_sting",
-                "seeker.wide_comb_2", "seeker.feeding", "base.range.2", "seeker.deep_freeze_2", "seeker.shade",
-                "seeker.rich_brood", "seeker.ice_wake");
-        return List.of(new Strategy("focus", with(focus, "seeker.quick_brood")),
-                new Strategy("volley", with(volley, "seeker.quick_brood")),
-                new Strategy("wither", with(wither, "seeker.sharp_sting_2")));
+        Set<String> focus = Set.of("aerie.wide_comb", "aerie.hatching", "aerie.sharp_sting", "aerie.wide_comb_2",
+                "aerie.feeding", "base.range.2", "aerie.ruby", "aerie.rich_brood", "aerie.shatter");
+        Set<String> volley = Set.of("aerie.wide_comb", "aerie.volley", "aerie.sharp_sting", "aerie.wide_comb_2",
+                "aerie.feeding", "base.range.2", "aerie.shade", "aerie.rich_brood", "aerie.shatter");
+        Set<String> wither = Set.of("aerie.deep_freeze", "aerie.wide_comb", "aerie.hatching", "aerie.sharp_sting",
+                "aerie.wide_comb_2", "aerie.feeding", "base.range.2", "aerie.deep_freeze_2", "aerie.shade",
+                "aerie.rich_brood", "aerie.ice_wake");
+        return List.of(new Strategy("focus", with(focus, "aerie.quick_brood")),
+                new Strategy("volley", with(volley, "aerie.quick_brood")),
+                new Strategy("wither", with(wither, "aerie.sharp_sting_2")));
     }
 
     private static Set<String> with(Set<String> nodes, String added) {

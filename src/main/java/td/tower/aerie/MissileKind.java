@@ -1,4 +1,4 @@
-package td.tower.seeker;
+package td.tower.aerie;
 
 import td.damage.AttackProfile;
 import td.effect.IceKind;
@@ -74,6 +74,6 @@ public enum MissileKind {
     /** How it flies at {@code stats} from {@code site}: a missile faster than the base streaks. */
     ProjectileStats flight(TowerStats stats, TowerSite site) {
         float speed = stats.value(TowerStat.PROJECTILE_SPEED);
-        return ProjectileStats.of(site.pixelsPerTick(speed)).withLook(this.look).withStreak(speed > SeekerTower.MISSILE_SPEED);
+        return ProjectileStats.of(site.pixelsPerTick(speed)).withLook(this.look).withStreak(speed > AerieTower.MISSILE_SPEED);
     }
 }

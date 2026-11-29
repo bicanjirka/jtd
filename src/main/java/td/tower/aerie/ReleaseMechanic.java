@@ -1,4 +1,4 @@
-package td.tower.seeker;
+package td.tower.aerie;
 
 import td.effect.EffectKind;
 import td.term.TermNumbers;
@@ -7,7 +7,7 @@ import td.tower.TowerTerm;
 import td.util.TickRate;
 
 /** A Release: every so many freezes set off a Volley or a Hatching, as many missiles as the nest holds. */
-public final class ReleaseMechanic implements SeekerMechanic {
+public final class ReleaseMechanic implements AerieMechanic {
 
     /** Freezes that set off one Release; every freeze counts, a released missile's too. */
     public static final int EVERY = 14;
@@ -24,7 +24,7 @@ public final class ReleaseMechanic implements SeekerMechanic {
     }
 
     @Override
-    public SeekerSpec refineSpec(SeekerSpec spec) {
+    public AerieSpec refineSpec(AerieSpec spec) {
         return spec.withRelease(this.release);
     }
 

@@ -129,7 +129,7 @@ hard to tell from its neighbours, and "open" means it has room.
 | 150–180 | Mint | Mender, haste, **affixes** | Open |
 | 180–210 | Teal | A few enemies, The Last Hour's glass lane, Malaise | **Open: the most room in the game** |
 | 210–240 | Sky | **Core slot**, frost, freeze | Some room, but it reads as cold |
-| 240–270 | Blue | Stormcaller, Seeker, **magic damage**, control | Crowded, and reads as magic |
+| 240–270 | Blue | Stormcaller, Aerie, **magic damage**, control | Crowded, and reads as magic |
 | 270–300 | Periwinkle | Chill, silence, several enemies, The Storm Ridge's lanes | Some room, no tower yet |
 | 300–330 | Violet | Hexer, **Special slot**, doom, weakness, The Rift's lanes | Busy |
 | 330–360 | Pink | Disruption, hexes, vulnerable | Some room, but it reads as hostile |

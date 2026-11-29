@@ -94,7 +94,7 @@ public final class TowerIcons {
         icons.put(TowerLook.CINDER, scorcher);
         icons.put(TowerLook.SOULFIRE, scorcher);
         Icon aerie = aerie();
-        icons.put(TowerLook.SEEKER, aerie);
+        icons.put(TowerLook.AERIE, aerie);
         icons.put(TowerLook.RUBY, aerie);
         icons.put(TowerLook.SHADE, aerie);
         icons.put(TowerLook.WHITE, aerie);

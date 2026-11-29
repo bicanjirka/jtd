@@ -52,14 +52,14 @@ final class UpgradeTreePlans {
             tier(row(node("tier.2", 0f), cluster("Flame", 1.8f), node("cinder.hot_flame_2", 4.6f))),
             tier(row(node("tier.3", 0f), cluster("Burning", 1.8f), node("cinder.blue_flame", 5.4f))));
 
-    private static final UpgradeTreePlan SEEKER = UpgradeTreePlan.of(
-            tier(row(node("seeker.deep_freeze", 1.8f), node("seeker.wide_comb", 3.2f))),
-            tier(row(node("tier.1", 0f), cluster("Release", 1.3f), node("seeker.sharp_sting", 3.5f),
-                    node("seeker.wide_comb_2", 4.6f))),
-            tier(row(node("tier.2", 0f), node("seeker.feeding", 1.3f), node("base.range.2", 2.5f),
-                    node("seeker.deep_freeze_2", 3.6f), cluster("Second missile", 4.7f))),
+    private static final UpgradeTreePlan AERIE = UpgradeTreePlan.of(
+            tier(row(node("aerie.deep_freeze", 1.8f), node("aerie.wide_comb", 3.2f))),
+            tier(row(node("tier.1", 0f), cluster("Release", 1.3f), node("aerie.sharp_sting", 3.5f),
+                    node("aerie.wide_comb_2", 4.6f))),
+            tier(row(node("tier.2", 0f), node("aerie.feeding", 1.3f), node("base.range.2", 2.5f),
+                    node("aerie.deep_freeze_2", 3.6f), cluster("Second missile", 4.7f))),
             tier(row(node("tier.3", 0f), cluster("Around the ice", 1.5f), cluster("Apex", 3.8f),
-                    node("seeker.rich_brood", 6.047f))));
+                    node("aerie.rich_brood", 6.047f))));
 
     private static final UpgradeTreePlan OBELISK = UpgradeTreePlan.of(
             tier(row(node("base.range", 1.8f), node("obelisk.hum", 3.3f))),
@@ -84,7 +84,7 @@ final class UpgradeTreePlans {
             case BURST -> BURST;
             case MORTAR -> MORTAR;
             case CINDER -> CINDER;
-            case SEEKER -> SEEKER;
+            case AERIE -> AERIE;
             case OBELISK -> OBELISK;
             case AURA -> AURA;
         };

@@ -1,4 +1,4 @@
-package td.tower.seeker;
+package td.tower.aerie;
 
 import td.damage.DamageType;
 import td.effect.EffectKind;
@@ -31,7 +31,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 /** What an Aerie's sheet says of it: its missiles' hit and freeze, and what its nest holds toward the next Release. */
-final class SeekerSheet implements TowerSheetContent {
+final class AerieSheet implements TowerSheetContent {
 
     private static final SheetHeading HEADING = SheetHeading.of("Loads homing missiles into a nest that is full at "
             + "every wave start, and launches them at the enemy that would leave soonest.", "soonest out");
@@ -41,15 +41,15 @@ final class SeekerSheet implements TowerSheetContent {
     private final String name;
     private final TowerSite site;
     private final TowerStatPublisher published;
-    private final SeekerBrood brood;
-    private final Supplier<SeekerSpec> spec;
+    private final AerieBrood brood;
+    private final Supplier<AerieSpec> spec;
 
     /**
      * The sheet of the Aerie called {@code name} at {@code site}, whose nest is {@code brood} and whose owned
      * mechanics make {@code spec} now.
      */
-    SeekerSheet(String name, TowerSite site, TowerStatPublisher published, SeekerBrood brood,
-                Supplier<SeekerSpec> spec) {
+    AerieSheet(String name, TowerSite site, TowerStatPublisher published, AerieBrood brood,
+               Supplier<AerieSpec> spec) {
         this.name = name;
         this.site = site;
         this.published = published;
@@ -92,7 +92,7 @@ final class SeekerSheet implements TowerSheetContent {
             states.add(TowerBuffState.of(release, TermText.of("the next ").plus(EffectKind.FREEZE)
                     .plus(" sets it off")));
         }
-        return FightReadout.of(states).withProgress(List.of(SeekerUpgrades.VOLLEY, SeekerUpgrades.HATCHING).stream()
+        return FightReadout.of(states).withProgress(List.of(AerieUpgrades.VOLLEY, AerieUpgrades.HATCHING).stream()
                 .flatMap(node -> NodeProgress.ifOwned(this.published.upgrades(), node.id(), this.brood.freezes(),
                         ReleaseMechanic.EVERY).stream())
                 .toList());

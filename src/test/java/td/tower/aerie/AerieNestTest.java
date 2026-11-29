@@ -1,16 +1,16 @@
-package td.tower.seeker;
+package td.tower.aerie;
 
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class SeekerNestTest {
+class AerieNestTest {
 
     private static final int GAP = 4;
 
     @Test
     void itHasRoomUntilItHoldsItsCapacity() {
-        SeekerNest nest = new SeekerNest();
+        AerieNest nest = new AerieNest();
 
         nest.load(MissileKind.FROST);
         nest.load(MissileKind.FROST);
@@ -21,7 +21,7 @@ class SeekerNestTest {
 
     @Test
     void aLaunchTakesTheFrontMissileAndMakesTheNextWaitOutTheGap() {
-        SeekerNest nest = new SeekerNest();
+        AerieNest nest = new AerieNest();
         nest.load(MissileKind.RUBY);
         nest.load(MissileKind.FROST);
 
@@ -39,7 +39,7 @@ class SeekerNestTest {
 
     @Test
     void aHatchingHatchesItsFirstMissileAtOnceAndTheRestAGapApart() {
-        SeekerNest nest = new SeekerNest();
+        AerieNest nest = new AerieNest();
         nest.hatch(2);
 
         boolean first = nest.hatchesNow(GAP);
@@ -55,7 +55,7 @@ class SeekerNestTest {
 
     @Test
     void aHatchedMissileLeavesFirstAndTakesNoneOfTheRoom() {
-        SeekerNest nest = new SeekerNest();
+        AerieNest nest = new AerieNest();
         nest.load(MissileKind.FROST);
         nest.loadHatched(MissileKind.RUBY);
 
@@ -68,7 +68,7 @@ class SeekerNestTest {
 
     @Test
     void itLetsGoTheMissilesOfAKindItNoLongerHolds() {
-        SeekerNest nest = new SeekerNest();
+        AerieNest nest = new AerieNest();
         nest.load(MissileKind.FROST);
         nest.load(MissileKind.SHADE);
 

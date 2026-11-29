@@ -3,12 +3,12 @@ package td.ui.tower;
 import td.path.Vec2;
 import td.tower.Tower;
 import td.tower.TowerVisitor;
+import td.tower.aerie.AerieTower;
 import td.tower.aura.AuraTower;
 import td.tower.burst.BurstTower;
 import td.tower.cinder.CinderTower;
 import td.tower.mortar.MortarTower;
 import td.tower.obelisk.ObeliskTower;
-import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
 import td.ui.render.BoardFlashDraw;
 import td.ui.render.MarkerLook;
@@ -36,7 +36,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     private final ObeliskEffectFrameBuilder obelisk;
     private final AuraEffectFrameBuilder aura;
     private final CinderEffectFrameBuilder cinder;
-    private final SeekerEffectFrameBuilder seeker;
+    private final AerieEffectFrameBuilder aerie;
     private final MortarEffectFrameBuilder mortar;
     private final SniperEffectFrameBuilder sniper;
     private final BurstEffectFrameBuilder burst;
@@ -48,7 +48,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         this.obelisk = new ObeliskEffectFrameBuilder(this.frame);
         this.aura = new AuraEffectFrameBuilder(this.frame, selection);
         this.cinder = new CinderEffectFrameBuilder(this.frame, world);
-        this.seeker = new SeekerEffectFrameBuilder(this.frame, world);
+        this.aerie = new AerieEffectFrameBuilder(this.frame, world);
         this.mortar = new MortarEffectFrameBuilder(this.frame, world);
         this.sniper = new SniperEffectFrameBuilder(this.frame, world);
         this.burst = new BurstEffectFrameBuilder(this.frame, world);
@@ -111,11 +111,11 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
 
     /** How high each Aerie's nest circles over its centre, in pixels, keyed by that centre. */
     public Map<Vec2, Float> nestLifts() {
-        return this.seeker.nestLifts();
+        return this.aerie.nestLifts();
     }
 
-    public Void visitSeekerTower(Tower tower, SeekerTower seeker) {
-        this.seeker.add(tower, seeker);
+    public Void visitAerieTower(Tower tower, AerieTower aerie) {
+        this.aerie.add(tower, aerie);
         return null;
     }
 

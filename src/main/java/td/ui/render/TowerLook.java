@@ -18,12 +18,12 @@ public enum TowerLook {
     UMBRA,
     AURA,
     MORTAR,
-    SEEKER,
-    /** A Seeker of red crystal. */
+    AERIE,
+    /** An Aerie of red crystal. */
     RUBY,
-    /** A Seeker of smoky dark crystal with a pale green light. */
+    /** An Aerie of smoky dark crystal with a pale green light. */
     SHADE,
-    /** A Seeker as a white marble tower: a look kept for an identity not made yet. */
+    /** An Aerie as a white marble tower: a look kept for an identity not made yet. */
     WHITE,
     CINDER,
     /** A Cinder of dark metal burning violet. */

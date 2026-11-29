@@ -1,4 +1,4 @@
-package td.tower.seeker;
+package td.tower.aerie;
 
 import td.effect.EffectKind;
 import td.effect.StackingDebuff;
@@ -20,31 +20,31 @@ import java.util.Set;
 import static td.tower.upgrade.MechanicCatalogue.entry;
 
 /** The Aerie's upgrade tree and the mechanics its nodes bring: content the tower reads. */
-public final class SeekerUpgrades {
+public final class AerieUpgrades {
 
-    private static final UpgradeNode DEEP_FREEZE = UpgradeNode.of("seeker.deep_freeze", "Deep Freeze", 5)
+    private static final UpgradeNode DEEP_FREEZE = UpgradeNode.of("aerie.deep_freeze", "Deep Freeze", 5)
             .withModifiers(TowerModifiers.freezeDuration(20));
-    private static final UpgradeNode WIDE_COMB = UpgradeNode.of("seeker.wide_comb", "Wide Comb", 5)
+    private static final UpgradeNode WIDE_COMB = UpgradeNode.of("aerie.wide_comb", "Wide Comb", 5)
             .withModifiers(TowerModifiers.nestCapacity(2));
 
-    public static final UpgradeNode VOLLEY = UpgradeNode.of("seeker.volley", "Volley", 10)
+    public static final UpgradeNode VOLLEY = UpgradeNode.of("aerie.volley", "Volley", 10)
             .inTier(1);
-    public static final UpgradeNode HATCHING = UpgradeNode.of("seeker.hatching", "Hatching", 10)
+    public static final UpgradeNode HATCHING = UpgradeNode.of("aerie.hatching", "Hatching", 10)
             .inTier(1);
-    private static final UpgradeNode SHARP_STING = UpgradeNode.of("seeker.sharp_sting", "Sharp Sting", 10)
+    private static final UpgradeNode SHARP_STING = UpgradeNode.of("aerie.sharp_sting", "Sharp Sting", 10)
             .withModifiers(TowerModifiers.damage(5f))
             .inTier(1);
-    private static final UpgradeNode WIDE_COMB_2 = UpgradeNode.of("seeker.wide_comb_2", "Wide Comb II", 5)
+    private static final UpgradeNode WIDE_COMB_2 = UpgradeNode.of("aerie.wide_comb_2", "Wide Comb II", 5)
             .withModifiers(TowerModifiers.nestCapacity(2))
             .inTier(1);
 
-    private static final UpgradeNode RUBY = UpgradeNode.of("seeker.ruby", "Ruby", 15)
+    private static final UpgradeNode RUBY = UpgradeNode.of("aerie.ruby", "Ruby", 15)
             .withModifiers(TowerModifiers.secondMissileDamage(20f))
             .inTier(2);
-    private static final UpgradeNode SHADE = UpgradeNode.of("seeker.shade", "Shade", 15)
+    private static final UpgradeNode SHADE = UpgradeNode.of("aerie.shade", "Shade", 15)
             .withModifiers(TowerModifiers.secondMissileDamage(20f))
             .inTier(2);
-    private static final UpgradeNode FEEDING = UpgradeNode.of("seeker.feeding", "Feeding", 10)
+    private static final UpgradeNode FEEDING = UpgradeNode.of("aerie.feeding", "Feeding", 10)
             .inTier(2);
     // Unravel comes with a freeze that took hold, never with every hit: the hit freezes before it is reported.
     private static final Proc RIME = Proc.onHit(new ProcPayload.ApplyStacks(StackingDebuff.UNRAVELED, 1))
@@ -53,21 +53,21 @@ public final class SeekerUpgrades {
             .withModifiers(TowerModifiers.range(1f).plus(TowerModifiers.huntRadius(1f)))
             .inTier(2);
 
-    private static final UpgradeNode ICE_WAKE = UpgradeNode.of("seeker.ice_wake", "Ice Wake", 15)
+    private static final UpgradeNode ICE_WAKE = UpgradeNode.of("aerie.ice_wake", "Ice Wake", 15)
             .inTier(3);
-    private static final UpgradeNode SHATTER = UpgradeNode.of("seeker.shatter", "Shatter", 15)
+    private static final UpgradeNode SHATTER = UpgradeNode.of("aerie.shatter", "Shatter", 15)
             .withModifiers(TowerModifiers.shatterDamage(8f))
             .inTier(3);
-    private static final UpgradeNode RICH_BROOD = UpgradeNode.of("seeker.rich_brood", "Rich Brood", 10)
+    private static final UpgradeNode RICH_BROOD = UpgradeNode.of("aerie.rich_brood", "Rich Brood", 10)
             .withRequires(UpgradeCondition.owns(RUBY.id()).or(UpgradeCondition.owns(SHADE.id())))
             .inTier(3);
-    private static final UpgradeNode DEEP_FREEZE_2 = UpgradeNode.of("seeker.deep_freeze_2", "Deep Freeze II", 5)
+    private static final UpgradeNode DEEP_FREEZE_2 = UpgradeNode.of("aerie.deep_freeze_2", "Deep Freeze II", 5)
             .withModifiers(TowerModifiers.freezeDuration(40))
             .inTier(2);
-    private static final UpgradeNode QUICK_BROOD = UpgradeNode.of("seeker.quick_brood", "Quick Brood", 55)
+    private static final UpgradeNode QUICK_BROOD = UpgradeNode.of("aerie.quick_brood", "Quick Brood", 55)
             .withModifiers(TowerModifiers.attackSpeed(0.55f))
             .inTier(3);
-    private static final UpgradeNode SHARP_STING_2 = UpgradeNode.of("seeker.sharp_sting_2", "Sharp Sting II", 55)
+    private static final UpgradeNode SHARP_STING_2 = UpgradeNode.of("aerie.sharp_sting_2", "Sharp Sting II", 55)
             .withModifiers(TowerModifiers.damage(30f))
             .inTier(3);
 
@@ -85,7 +85,7 @@ public final class SeekerUpgrades {
                     UpgradeCluster.of("Around the ice", ICE_WAKE, SHATTER),
                     UpgradeCluster.of("Apex", QUICK_BROOD, SHARP_STING_2)));
 
-    public static final MechanicCatalogue<SeekerMechanic> MECHANICS = MechanicCatalogue.of(
+    public static final MechanicCatalogue<AerieMechanic> MECHANICS = MechanicCatalogue.of(
             entry(VOLLEY.id(), () -> new ReleaseMechanic(Release.VOLLEY)),
             entry(HATCHING.id(), () -> new ReleaseMechanic(Release.HATCHING)),
             entry(FEEDING.id(), FeedingMechanic::new),
@@ -95,6 +95,6 @@ public final class SeekerUpgrades {
             entry(ICE_WAKE.id(), IceWakeMechanic::new),
             entry(SHATTER.id(), ShatterMechanic::new));
 
-    private SeekerUpgrades() {
+    private AerieUpgrades() {
     }
 }

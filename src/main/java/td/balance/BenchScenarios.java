@@ -42,7 +42,7 @@ final class BenchScenarios {
     private static final List<BenchLane.Stand> CONTROL = List.of(
             new BenchLane.Stand(TowerFactory.Type.OBELISK, new Point(4, 0), List.of()),
             new BenchLane.Stand(TowerFactory.Type.SNIPER, new Point(5, 0), List.of()),
-            new BenchLane.Stand(TowerFactory.Type.SEEKER, BenchLane.SECOND, List.of()));
+            new BenchLane.Stand(TowerFactory.Type.AERIE, BenchLane.SECOND, List.of()));
     private static final int GROUP = 12;
     private static final int GROUP_SPACING = 7;
     private static final List<Scenario> ALL = table();

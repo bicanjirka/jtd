@@ -69,11 +69,11 @@ public final class TowerLooks {
         rows.put(TowerLook.UMBRA, obelisk);
         rows.put(TowerLook.AURA, new Row(new Color(0xd8b866), ramp(0xd8b866, 0xecd48c, 0xf2e3b3, 0xf8ecc2)));
         rows.put(TowerLook.MORTAR, new Row(new Color(0xc39062), ramp(0xc39062, 0xe0b070, 0xebcba1, 0xf5e0b8)));
-        List<Color> seeker = ramp(0x5cc4e2, 0x8fd0f2, 0xb5e0f6, 0xdaeae3);
-        rows.put(TowerLook.SEEKER, new Row(new Color(0x5cc4e2), seeker));
-        rows.put(TowerLook.RUBY, new Row(new Color(0xd0405a), seeker));
-        rows.put(TowerLook.SHADE, new Row(new Color(0xa6e8c8), seeker));
-        rows.put(TowerLook.WHITE, new Row(new Color(0xe6eaf2), seeker));
+        List<Color> aerie = ramp(0x5cc4e2, 0x8fd0f2, 0xb5e0f6, 0xdaeae3);
+        rows.put(TowerLook.AERIE, new Row(new Color(0x5cc4e2), aerie));
+        rows.put(TowerLook.RUBY, new Row(new Color(0xd0405a), aerie));
+        rows.put(TowerLook.SHADE, new Row(new Color(0xa6e8c8), aerie));
+        rows.put(TowerLook.WHITE, new Row(new Color(0xe6eaf2), aerie));
         List<Color> cinder = ramp(0xea862a, 0xf0a040, 0xf5c081, 0xfadaa8);
         rows.put(TowerLook.CINDER, new Row(new Color(0xea862a), cinder));
         rows.put(TowerLook.SOULFIRE, new Row(new Color(0xb9a0ff), cinder));

@@ -1,4 +1,4 @@
-package td.tower.seeker;
+package td.tower.aerie;
 
 import td.util.ThreadConfined;
 
@@ -12,7 +12,7 @@ import java.util.function.Predicate;
  * leaves first and takes none of the room the nest loads into.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-final class SeekerNest {
+final class AerieNest {
 
     private final List<MissileKind> hatched = new ArrayList<>();
     private final List<MissileKind> own = new ArrayList<>();

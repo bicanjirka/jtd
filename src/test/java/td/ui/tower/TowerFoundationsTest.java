@@ -22,11 +22,11 @@ class TowerFoundationsTest {
         for (TowerLook look : TowerLook.values()) {
             rows.put(look, look.name());
         }
-        rows.remove(TowerLook.SEEKER);
+        rows.remove(TowerLook.AERIE);
 
         assertThatThrownBy(() -> TowerFoundations.checkedComplete(rows))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining(TowerLook.SEEKER.name());
+                .hasMessageContaining(TowerLook.AERIE.name());
     }
 
     @Test
