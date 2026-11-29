@@ -95,7 +95,17 @@ final class TowerSprites {
     }
 
     /** What a picture shows: a look at a tier in a pose. */
-    private record Posture(TowerLook look, int tier, TowerPose pose) {
+    record Posture(TowerLook look, int tier, TowerPose pose) {
+
+        /** {@code look} at {@code tier} in {@code pose} as its pictures are kept: a tier drawn, a pose step. */
+        static Posture shown(TowerLook look, int tier, TowerPose pose) {
+            return new Posture(look, Math.clamp(tier, 0, TowerFoundations.TIERS - 1),
+                    pose.snapped(TowerFoundations.POSE_STEPS));
+        }
+
+        Posture idle() {
+            return new Posture(this.look, this.tier, TowerPose.idle());
+        }
     }
 
     /**
@@ -165,10 +175,10 @@ final class TowerSprites {
         }
     }
 
-    /** {@code look} at {@code tier} in {@code pose}, still: no lights, nothing rising. */
-    static void paint(Graphics2D g2, TowerLook look, int tier, TowerPose pose, float centerX, float centerY, int scale,
-                      double heading) {
-        paintTower(g2, look, tier, pose, centerX, centerY, scale, heading, 1f, 1f, SceneLight.none());
+    /** {@code posture} still at the pen's origin, a cell a unit, its head to {@code heading}: no lights, no rise. */
+    static void paint(Graphics2D g2, Posture posture, double heading) {
+        paintTower(g2, Posture.shown(posture.look(), posture.tier(), posture.pose()), 0f, 0f, 1, heading, 1f, 1f,
+                SceneLight.none());
     }
 
     /**
@@ -179,7 +189,8 @@ final class TowerSprites {
         AffineTransform pen = g2.getTransform();
         if (!drained) {
             g2.scale(cell, cell);
-            paintTower(g2, look, tier, TowerPose.idle(), 0f, 0f, 1, STILL_HEADING, 1f, 1f, SceneLight.none());
+            paintTower(g2, Posture.shown(look, tier, TowerPose.idle()), 0f, 0f, 1, STILL_HEADING, 1f, 1f,
+                    SceneLight.none());
             g2.setTransform(pen);
             return;
         }
@@ -189,7 +200,7 @@ final class TowerSprites {
         Graphics2D g = picture.createGraphics();
         g.translate(side / 2.0, side / 2.0);
         g.scale(device, device);
-        paintTower(g, look, tier, TowerPose.idle(), 0f, 0f, 1, STILL_HEADING, 1f, 1f, SceneLight.none());
+        paintTower(g, Posture.shown(look, tier, TowerPose.idle()), 0f, 0f, 1, STILL_HEADING, 1f, 1f, SceneLight.none());
         g.dispose();
         drain(picture);
         g2.scale(cell / device, cell / device);
@@ -269,23 +280,23 @@ final class TowerSprites {
 
     private static void paintTower(Graphics2D g2, TowerSpriteDraw tower, int tier, int scale, float size, float alpha,
                                    SceneLight light) {
-        paintTower(g2, tower.look(), tier, tower.pose(), tower.centerX(), tower.centerY(), scale,
+        paintTower(g2, Posture.shown(tower.look(), tier, tower.pose()), tower.centerX(), tower.centerY(), scale,
                 tower.headingRadians(), size, alpha, light);
     }
 
-    private static void paintTower(Graphics2D g2, TowerLook look, int tier, TowerPose pose, float centerX,
-                                   float centerY, int scale, double heading, float size, float alpha, SceneLight light) {
+    /** {@code shown} is as {@link Posture#shown} makes it. */
+    private static void paintTower(Graphics2D g2, Posture shown, float centerX, float centerY, int scale,
+                                   double heading, float size, float alpha, SceneLight light) {
         Pen pen = Pen.of(g2);
-        TowerPose snapped = pose.snapped(TowerFoundations.POSE_STEPS);
-        TowerPose body = TowerFoundations.stillBody(look) ? TowerPose.idle() : snapped;
-        place(g2, pen, sprite(look, tier, body, BODY, scale, pen.device(), light), centerX, centerY, size, alpha);
-        TowerFoundations.Foundation foundation = TowerFoundations.of(look, tier, snapped);
+        Posture body = TowerFoundations.stillBody(shown.look()) ? shown.idle() : shown;
+        place(g2, pen, sprite(body, BODY, scale, pen.device(), light), centerX, centerY, size, alpha);
+        TowerFoundations.Foundation foundation = TowerFoundations.of(shown.look(), shown.tier(), shown.pose());
         if (foundation.aims()) {
             int facing = Math.floorMod((int) Math.round(heading / (2 * Math.PI) * FACINGS), FACINGS);
-            place(g2, pen, sprite(look, tier, snapped, facing, scale, pen.device(), light), centerX, centerY, size, alpha);
+            place(g2, pen, sprite(shown, facing, scale, pen.device(), light), centerX, centerY, size, alpha);
         }
         if (!foundation.front().isEmpty()) {
-            place(g2, pen, sprite(look, tier, body, FRONT, scale, pen.device(), light), centerX, centerY, size, alpha);
+            place(g2, pen, sprite(body, FRONT, scale, pen.device(), light), centerX, centerY, size, alpha);
         }
     }
 
@@ -324,11 +335,9 @@ final class TowerSprites {
 
     // ---- pictures ------------------------------------------------------------------------------------------------
 
-    private static Sprite sprite(TowerLook look, int tier, TowerPose pose, int facing, int scale, float device,
-                                 SceneLight light) {
-        int shown = Math.clamp(tier, 0, TowerFoundations.TIERS - 1);
-        Key key = new Key(new Posture(look, shown, pose), facing, Math.round(scale * device * DEVICE_STEPS_PER_UNIT),
-                light);
+    /** {@code shown} is as {@link Posture#shown} makes it. */
+    private static Sprite sprite(Posture shown, int facing, int scale, float device, SceneLight light) {
+        Key key = new Key(shown, facing, Math.round(scale * device * DEVICE_STEPS_PER_UNIT), light);
         Sprite kept = SPRITES.get(key);
         if (kept != null) {
             return kept;
@@ -337,7 +346,7 @@ final class TowerSprites {
             SPRITES.clear();
             KEPT_PIXELS.set(0);
         }
-        TowerFoundations.Foundation foundation = TowerFoundations.of(look, shown, pose);
+        TowerFoundations.Foundation foundation = TowerFoundations.of(shown.look(), shown.tier(), shown.pose());
         List<TowerFoundations.Part> parts;
         if (facing == BODY) {
             parts = foundation.parts();

@@ -52,7 +52,7 @@ public final class TowerArtGame {
     /** The tower with its shadow, its head turned to {@code aimDegrees} (0 east, -90 north). */
     public static void paint(Graphics2D g, TowerLook look, int tier, TowerPose pose, double aimDegrees) {
         TowerSprites.paintShadow(g, TowerSpriteDraw.still(look, tier, 0, 0, 0f, 0f, 0f), 1, SceneLight.none());
-        TowerSprites.paint(g, look, tier, pose, 0f, 0f, 1, Math.toRadians(aimDegrees));
+        TowerSprites.paint(g, new TowerSprites.Posture(look, tier, pose), Math.toRadians(aimDegrees));
     }
 
     /**
