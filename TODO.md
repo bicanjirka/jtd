@@ -88,9 +88,6 @@ worked on, not as a job of its own. The delegates' findings are in `docs/plans/s
 - `FakeEnemyMob` (462 lines) stays whole until `TargetSelector.selectFrom`, `TargetQuery.matching`,
   `HitContext.target` and `ProcPayload.run` take the enemy's narrow interfaces (reports `Package_20.md`, and
   `Package_23B.md` section 4).
-- Rules with no unit test that could be tested on values (report `Package_20.md` section 6): the freeze meter, daze,
-  Exposed, shield before armor, hurt speed past a shield; soulfire past a burn immunity; the round summary; the copy
-  surcharge, entry order before a build, a passive tower reaching no walk.
 
 ### The zones loadout is over budget in the paint
 
