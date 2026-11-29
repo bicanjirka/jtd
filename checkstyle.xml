@@ -29,6 +29,15 @@
         <property name="message" value="^A test builds its tower through TowerFixtures"/>
     </module>
 
+    <!-- A tower's site is where a Viewpoint is made; a test may build one to ask a query. -->
+    <module name="SuppressionSingleFilter">
+        <property name="id" value="towerViewpoint"/>
+        <property name="files" value="[\\/]src[\\/]test[\\/]|[\\/]td[\\/]tower[\\/]TowerSite\.java$"/>
+    </module>
+    <module name="SuppressionSingleFilter">
+        <property name="id" value="towerSquareRoot"/>
+        <property name="files" value="^(?!.*[\\/]src[\\/]main[\\/]java[\\/]td[\\/]tower[\\/])"/>
+    </module>
     <module name="SuppressionSingleFilter">
         <property name="id" value="sealedSwitchDefault"/>
         <property name="files" value="[\\/]src[\\/]test[\\/]"/>
@@ -190,6 +199,18 @@
             <property name="message" value="Tower code never asks which node it owns; use stats, the spec, procs or hit bonuses."/>
         </module>
         <module name="RegexpSinglelineJava">
+            <property name="id" value="towerViewpoint"/>
+            <property name="format" value="new\s+([\w.]+\.)?Viewpoint\s*\("/>
+            <property name="ignoreComments" value="true"/>
+            <property name="message" value="A tower measures from its TowerSite (viewpoint, cellPixels), never a Viewpoint of its own."/>
+        </module>
+        <module name="RegexpSinglelineJava">
+            <property name="id" value="towerSquareRoot"/>
+            <property name="format" value="Math\.sqrt\s*\("/>
+            <property name="ignoreComments" value="true"/>
+            <property name="message" value="A range check compares squared distances (TowerStats.rangeReal2): no Math.sqrt in tower code."/>
+        </module>
+        <module name="RegexpSinglelineJava">
             <property name="id" value="defaultLocaleFormat"/>
             <property name="format" value="(String\.format|\.printf)\((?!Locale\.)|\.formatted\("/>
             <property name="ignoreComments" value="true"/>
@@ -233,6 +254,10 @@
             <property name="max" value="30"/>
             <message key="classFanOutComplexity"
                      value="This class knows {0} other types (limit {1}): give it fewer collaborators, or split it along the group each serves."/>
+        </module>
+        <module name="MatchXpath">
+            <property name="query" value="//TYPECAST/TYPE[./IDENT[matches(@text, 'Tower$')] or ./DOT/IDENT[matches(@text, 'Tower$')]]"/>
+            <message key="matchxpath.match" value="Never cast to a tower: use TowerVisitor, or ask the tower."/>
         </module>
         <module name="MatchXpath">
             <property name="id" value="baseClass"/>
