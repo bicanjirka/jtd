@@ -130,8 +130,8 @@ class TowerStatCatalogueTest {
         }
 
         @Override
-        public Checked visitMortarTower(MortarTower tower) {
-            return Checked.of(tower);
+        public Checked visitMortarTower(Tower tower, MortarTower mortar) {
+            return Checked.of(tower, mortar, MortarTower.BASE);
         }
 
         @Override

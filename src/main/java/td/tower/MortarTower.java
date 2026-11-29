@@ -78,7 +78,7 @@ import static td.tower.upgrade.MechanicCatalogue.entry;
  * whenever it draws, fires or lands a shell.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class MortarTower extends AbstractTower {
+public final class MortarTower implements TowerKind, TowerSheetContent {
 
     public static final int PRICE = 30;
     public static final float DAMAGE_POINTS = 13f;
@@ -126,8 +126,8 @@ public final class MortarTower extends AbstractTower {
         }
 
         @Override
-        public Optional<MortarTower> visitMortarTower(MortarTower tower) {
-            return Optional.of(tower);
+        public Optional<MortarTower> visitMortarTower(Tower tower, MortarTower mortar) {
+            return Optional.of(mortar);
         }
 
         @Override
@@ -141,10 +141,21 @@ public final class MortarTower extends AbstractTower {
         }
     };
 
-    private final TowerStatPublisher published = this.published();
-    private final ShotArming arming = this.arming();
-    private final TowerHits hits = this.hits();
-    private final TurretAim turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, this.restHeading());
+    static final TowerBaseStats BASE = new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
+            .with(TowerStat.AREA_RADIUS, CORE_CELLS).with(TowerStat.BLAST_EDGE, EDGE_CELLS)
+            .with(TowerStat.PROJECTILE_SPEED, SHELL_SPEED).with(TowerStat.PROJECTILE_SIZE, 1f)
+            .with(TowerStat.MINIMUM_RANGE, MINIMUM_RANGE_CELLS).with(TowerStat.HEAVY_DAMAGE, DamageUnits.ofPoints(HEAVY_POINTS))
+            .with(TowerStat.NORMAL_DAMAGE, 0f).with(TowerStat.HEAVY_BLAST, 0f)
+            .with(TowerStat.NORMAL_LOAD, 1f).with(TowerStat.CHAIN_LOAD, 1f).with(TowerStat.PAYLOAD_LOAD, 1f).with(TowerStat.HEAVY_LOAD, 1f)
+            .with(TowerStat.NUKE_LOAD, 1f);
+
+    private final GameWorld context;
+    private final TowerSite site;
+    private final TurnClock clock;
+    private final TowerStatPublisher published;
+    private final ShotArming arming;
+    private final TowerHits hits;
+    private final TurretAim turretAim;
     private final OwnedMechanics<MortarMechanic> mechanics = new OwnedMechanics<>(MortarUpgrades.MECHANICS);
     private final ZoneOwner zoneOwner = new ZoneOwner() {
         @Override
@@ -171,25 +182,51 @@ public final class MortarTower extends AbstractTower {
     private volatile Optional<ShellProfiles> profiles = Optional.empty();
     private OptionalInt firedAt = OptionalInt.empty();
 
-    public MortarTower(GameWorld context, int x, int y, int paid) {
-        super(TowerFactory.Type.MORTAR, MortarUpgrades.TREE, new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
-                .with(TowerStat.AREA_RADIUS, CORE_CELLS).with(TowerStat.BLAST_EDGE, EDGE_CELLS)
-                .with(TowerStat.PROJECTILE_SPEED, SHELL_SPEED).with(TowerStat.PROJECTILE_SIZE, 1f)
-                .with(TowerStat.MINIMUM_RANGE, MINIMUM_RANGE_CELLS).with(TowerStat.HEAVY_DAMAGE, DamageUnits.ofPoints(HEAVY_POINTS))
-                .with(TowerStat.NORMAL_DAMAGE, 0f).with(TowerStat.HEAVY_BLAST, 0f)
-                .with(TowerStat.NORMAL_LOAD, 1f).with(TowerStat.CHAIN_LOAD, 1f).with(TowerStat.PAYLOAD_LOAD, 1f).with(TowerStat.HEAVY_LOAD, 1f)
-                .with(TowerStat.NUKE_LOAD, 1f),
-                context, x, y, paid);
+    /** It fires into most of the world (enemies, shells, zones, the paths, the shared random), so it takes the world. */
+    MortarTower(TowerSite site, TurnClock clock, TowerStatPublisher published, ShotArming arming, TowerHits hits,
+                GameWorld context) {
+        this.site = site;
+        this.clock = clock;
+        this.published = published;
+        this.arming = arming;
+        this.hits = hits;
+        this.context = context;
+        this.turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, site.restHeading());
+    }
+
+    /** Whether a range upgrade carries it past its base range, which a longer barrel shows. */
+    public boolean reachesPastItsBase() {
+        return this.published.reachesPastItsBase();
     }
 
     @Override
-    protected OwnedMechanics<MortarMechanic> ownedMechanics() {
+    public OwnedMechanics<MortarMechanic> ownedMechanics() {
         return this.mechanics;
+    }
+
+    @Override
+    public TowerSheetContent sheet() {
+        return this;
+    }
+
+    @Override
+    public BuffEmitter emitter() {
+        return BuffEmitter.none();
+    }
+
+    @Override
+    public boolean isPassive() {
+        return false;
+    }
+
+    @Override
+    public String displayName() {
+        return TowerFactory.Type.MORTAR.displayName();
     }
 
     /** Whom it may shell and how its shells are drawn, fly and land, as the mechanics in {@code owned} make it. */
     private MortarSpec spec(List<MortarMechanic> owned) {
-        Viewpoint view = this.viewpoint();
+        Viewpoint view = this.site.viewpoint(this.published.stats().rangeReal());
         MortarSpec spec = MortarSpec.from(view);
         for (MortarMechanic mechanic : owned) {
             spec = mechanic.refineSpec(spec);
@@ -199,13 +236,13 @@ public final class MortarTower extends AbstractTower {
 
     private Optional<EnemyMob> findTarget(MortarSpec spec) {
         List<EnemyMob> inReach = spec.reach().matching(this.context.enemies());
-        TargetSelector own = this.upgrades().targeting().map(priority -> priority.selector(PickContext.of(this.cellPixels())))
+        TargetSelector own = this.published.upgrades().targeting().map(priority -> priority.selector(PickContext.of(this.site.cellPixels())))
                 .orElseGet(FurthestAlongPathSelector::new);
         return PreferringSelector.priority(own).selectFrom(inReach);
     }
 
     @Override
-    protected void act(int gameTime) {
+    public void act(int gameTime) {
         this.blastMarks.removeIf(mark -> MomentMemory.forgets(mark.startedAtTick(), gameTime));
         MortarSpec spec = this.spec(this.mechanics.all());
         this.magazine = this.magazine.keptTo(spec.magazine(), this.context.random());
@@ -219,16 +256,16 @@ public final class MortarTower extends AbstractTower {
             });
         }
         this.fight.clock.advance(this.published.stats().attackRate());
-        this.turnTurret(this.turretAim, this.fight.target);
+        this.site.turn(this.turretAim, this.fight.target);
     }
 
     @Override
-    protected void endFight() {
+    public void endFight() {
         this.fight = MortarFight.ready();
     }
 
     @Override
-    protected void takeRestPose() {
+    public void takeRestPose() {
         this.turretAim.rest();
     }
 
@@ -248,7 +285,7 @@ public final class MortarTower extends AbstractTower {
         HeldShell first = loaded.getFirst();
         this.fireAt(first, laid.getFirst().orElseGet(() -> this.aimPoint(target, spec, first.kind())));
         for (int i = 1; i < loaded.size(); i++) {
-            this.fight.volleyLeft.add(new VolleyShell(loaded.get(i), laid.get(i), this.tickNow() + i * volley.gapTicks()));
+            this.fight.volleyLeft.add(new VolleyShell(loaded.get(i), laid.get(i), this.clock.now() + i * volley.gapTicks()));
         }
     }
 
@@ -263,7 +300,7 @@ public final class MortarTower extends AbstractTower {
         }
         double[] offsets = new double[shells];
         for (int i = 0; i < shells; i++) {
-            offsets[i] = ((shells - 1) / 2.0 - i) * volley.spacingCells() * this.cellPixels();
+            offsets[i] = ((shells - 1) / 2.0 - i) * volley.spacingCells() * this.site.cellPixels();
         }
         List<Path> paths = this.context.level().paths().stream().map(PathRuntime::path).toList();
         List<Vec2> points = PathLine.along(paths, target.getX(), target.getY(), offsets);
@@ -276,7 +313,7 @@ public final class MortarTower extends AbstractTower {
 
     /** Fires the volley's shells whose turn has come: a Barrage's at its target, a new one if that one died. */
     private void fireVolleyLeft(MortarSpec spec) {
-        while (!this.fight.volleyLeft.isEmpty() && this.fight.volleyLeft.getFirst().firesAt() <= this.tickNow()) {
+        while (!this.fight.volleyLeft.isEmpty() && this.fight.volleyLeft.getFirst().firesAt() <= this.clock.now()) {
             VolleyShell next = this.fight.volleyLeft.removeFirst();
             next.laidAt().ifPresentOrElse(laid -> this.fireAt(next.shell(), laid), () -> {
                 this.fight.target = this.fight.target.filter(enemy -> !enemy.isDead()).or(() -> this.findTarget(spec));
@@ -336,8 +373,8 @@ public final class MortarTower extends AbstractTower {
     /** Fires {@code held} at {@code aim}; a Normal that carries a payload shows it. */
     private void fireAt(HeldShell held, Vec2 aim) {
         Shell shell = new Shell(held.kind(), held.carried(), this.arming.beginShot());
-        this.firedAt = OptionalInt.of(this.tickNow());
-        this.context.projectiles().add(new CannonballProjectile(this.centerX, this.centerY, aim.x(), aim.y(),
+        this.firedAt = OptionalInt.of(this.clock.now());
+        this.context.projectiles().add(new CannonballProjectile(this.site.centerX(), this.site.centerY(), aim.x(), aim.y(),
                 this.shellStats(shell), held.kind().look(), held.carried().map(ShellKind::look),
                 (x, y, gameTime) -> this.onImpact(x, y, shell, gameTime)));
     }
@@ -363,9 +400,9 @@ public final class MortarTower extends AbstractTower {
         if (!spec.leadsTarget()) {
             return aim;
         }
-        float speed = this.pixelsPerTick(this.published.stats().value(TowerStat.PROJECTILE_SPEED)) * kind.speedFactor();
+        float speed = this.site.pixelsPerTick(this.published.stats().value(TowerStat.PROJECTILE_SPEED)) * kind.speedFactor();
         for (int i = 0; i < PREDICTION_PASSES; i++) {
-            int flightTicks = (int) Math.ceil(Math.hypot(aim.x() - this.centerX, aim.y() - this.centerY) / speed);
+            int flightTicks = (int) Math.ceil(Math.hypot(aim.x() - this.site.centerX(), aim.y() - this.site.centerY()) / speed);
             aim = target.positionAfter(flightTicks);
         }
         return aim;
@@ -375,7 +412,7 @@ public final class MortarTower extends AbstractTower {
     private ProjectileStats shellStats(Shell shell) {
         TowerStats shot = shell.stats();
         float speed = shot.value(TowerStat.PROJECTILE_SPEED);
-        return ProjectileStats.of(this.pixelsPerTick(speed) * shell.kind().speedFactor())
+        return ProjectileStats.of(this.site.pixelsPerTick(speed) * shell.kind().speedFactor())
                 .withSize(shot.value(TowerStat.PROJECTILE_SIZE))
                 .withStreak(speed > SHELL_SPEED);
     }
@@ -388,8 +425,8 @@ public final class MortarTower extends AbstractTower {
         TowerStats stats = shell.stats();
         ShellKind kind = shell.kind();
         float extra = kind.wideningCells(stats.value(TowerStat.HEAVY_BLAST), spec.payload().extraCells());
-        float core = (stats.value(TowerStat.AREA_RADIUS) + kind.blast().extraCoreCells() + extra) * this.cellPixels();
-        float edge = (stats.value(TowerStat.BLAST_EDGE) + kind.blast().extraEdgeCells() + extra) * this.cellPixels();
+        float core = (stats.value(TowerStat.AREA_RADIUS) + kind.blast().extraCoreCells() + extra) * this.site.cellPixels();
+        float edge = (stats.value(TowerStat.BLAST_EDGE) + kind.blast().extraEdgeCells() + extra) * this.site.cellPixels();
         return new BlastRadii(core, Math.max(core, edge), kind.blast().edgeShare());
     }
 
@@ -494,7 +531,7 @@ public final class MortarTower extends AbstractTower {
     /** How wide, in pixels, the ground a {@code kind} leaves is: a payload's widened by its Payload spec. */
     private float groundRadius(ShellKind kind, ShellKind.Ground ground, BlastRadii blast, MortarSpec spec) {
         return ground.blastShare() > 0f ? ground.blastShare() * blast.edge()
-                : (ground.radiusCells() + (kind.isPayload() ? spec.payload().extraCells() : 0f)) * this.cellPixels();
+                : (ground.radiusCells() + (kind.isPayload() ? spec.payload().extraCells() : 0f)) * this.site.cellPixels();
     }
 
     /** How long the ground a {@code kind} leaves lasts: a payload's lengthened by its Payload spec. */
@@ -545,13 +582,12 @@ public final class MortarTower extends AbstractTower {
      * taking a cluster's place leaves out what the member it replaces adds.
      */
     @Override
-    public NodeWords wordsOf(UpgradeNode node) {
-        NodeWords words = super.wordsOf(node);
-        List<UpgradeNode> owned = this.upgrades().owned();
+    public NodeWords wordsOf(UpgradeNode node, NodeWords words) {
+        List<UpgradeNode> owned = this.published.upgrades().owned();
         if (owned.stream().anyMatch(it -> it.id().equals(node.id()))) {
             return words;
         }
-        Optional<UpgradeCluster> cluster = this.upgradeTree().clusterOf(node);
+        Optional<UpgradeCluster> cluster = MortarUpgrades.TREE.clusterOf(node);
         List<MortarMechanic> after = new ArrayList<>();
         for (UpgradeNode kept : owned) {
             if (cluster.filter(replaced -> replaced.contains(kept.id())).isEmpty()) {
@@ -621,7 +657,7 @@ public final class MortarTower extends AbstractTower {
         ShellKind kind = held.kind();
         Shell shell = new Shell(kind, held.carried(), stats);
         BlastRadii radii = this.blastOf(shell, spec);
-        float cell = this.cellPixels();
+        float cell = this.site.cellPixels();
         int damage = kind.damage(stats.damage(), stats.value(TowerStat.NORMAL_DAMAGE),
                 stats.value(TowerStat.HEAVY_DAMAGE));
         Set<EffectKind> applies = EnumSet.noneOf(EffectKind.class);
@@ -637,7 +673,7 @@ public final class MortarTower extends AbstractTower {
             spec.heavy().applies().ifPresent(applies::add);
         }
         ShellProfile profile = ShellProfile.of(kind, Damage.of(kind.damageType(), damage),
-                this.shellStats(shell).speed() * TICKS_PER_SECOND / cell,
+                this.shellStats(shell).speed() * TickRate.TICKS_PER_SECOND / cell,
                 new ShellProfile.Blast(radii.core() / cell, radii.edge() / cell, radii.edgeShare(), List.copyOf(applies)));
         ShellProfile carrying = held.carried().flatMap(payload -> payload.ground().map(ground -> profile.withCarry(
                 new ShellProfile.Carry(payload, ground.kind(), carriedShare(ground, spec)))))
@@ -713,8 +749,8 @@ public final class MortarTower extends AbstractTower {
         VolleySpec volley = this.spec(this.mechanics.all()).volley();
         double loadTime = averageLoadTime(this.shellOdds(), stats);
         return rows.byHit(DamageType.PHYSICAL, stats, parts, rows.derived(TowerStatRow.FIRE_RATE,
-                TowerStat.ATTACK_SPEED, stats, parts, at -> (float) (volley.fired() * TICKS_PER_SECOND
-                        * at.attackRate() / ((this.coolDownMax + 1) * volley.reloadFactor() * loadTime))));
+                TowerStat.ATTACK_SPEED, stats, parts, at -> (float) (volley.fired() * TickRate.TICKS_PER_SECOND
+                        * at.attackRate() / ((COOLDOWN_MAX + 1) * volley.reloadFactor() * loadTime))));
     }
 
     /** What each shell does is on its sheet in the magazine, not on the tower's: its blast, its hit, its speed. */
@@ -733,7 +769,7 @@ public final class MortarTower extends AbstractTower {
     @Override
     public SheetHeading heading() {
         return SheetHeading.of("Lobs a slow, unguided shell from its magazine, which draws each new shell by lot.",
-                this.upgrades().targeting().map(TargetPriority::label).orElse("first"));
+                this.published.upgrades().targeting().map(TargetPriority::label).orElse("first"));
     }
 
     @Override
@@ -748,8 +784,9 @@ public final class MortarTower extends AbstractTower {
                         .plus(" for " + TermNumbers.seconds(CRACKED_TICKS / TickRate.TICKS_PER_SECOND))))));
     }
 
-    public <R> R accept(TowerVisitor<R> visitor) {
-        return visitor.visitMortarTower(this);
+    @Override
+    public <R> R accept(Tower tower, TowerVisitor<R> visitor) {
+        return visitor.visitMortarTower(tower, this);
     }
 
     /** What a fight changes, as {@link #ready()} builds it; a wave's end replaces it whole. */

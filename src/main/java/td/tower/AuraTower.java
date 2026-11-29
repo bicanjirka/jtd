@@ -81,7 +81,7 @@ public final class AuraTower implements TowerKind, TowerSheetContent, BuffEmitte
         }
 
         @Override
-        public Optional<PrismMark> visitMortarTower(MortarTower tower) {
+        public Optional<PrismMark> visitMortarTower(Tower tower, MortarTower mortar) {
             return Optional.of(PrismMark.CRACK);
         }
 
@@ -118,7 +118,7 @@ public final class AuraTower implements TowerKind, TowerSheetContent, BuffEmitte
         }
 
         @Override
-        public Optional<AuraTower> visitMortarTower(MortarTower tower) {
+        public Optional<AuraTower> visitMortarTower(Tower tower, MortarTower mortar) {
             return Optional.empty();
         }
 

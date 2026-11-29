@@ -49,7 +49,7 @@ final class ZoneFrameBuilder {
             return Optional.empty();
         }
 
-        public Optional<Field> visitMortarTower(MortarTower tower) {
+        public Optional<Field> visitMortarTower(Tower tower, MortarTower mortar) {
             return Optional.empty();
         }
 

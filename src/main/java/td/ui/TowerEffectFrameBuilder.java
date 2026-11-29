@@ -794,8 +794,8 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     }
 
     /** Each blast that just went off, the strongest nuke's flash over the board; the shell is a projectile. */
-    public Void visitMortarTower(MortarTower tower) {
-        for (BlastMark mark : tower.getBlastMarks()) {
+    public Void visitMortarTower(Tower tower, MortarTower mortar) {
+        for (BlastMark mark : mortar.getBlastMarks()) {
             float ticks = this.gameTime - mark.startedAtTick() + (float) this.interpolationAlpha;
             BlastLook look = blastLookOf(mark);
             float progress = ticks / blastTicks(look);
@@ -807,8 +807,8 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
                 this.whiteOut(mark, 1f - ticks / NUKE_WHITEOUT_TICKS);
             }
         }
-        this.shellCarry(tower);
-        this.stride(tower);
+        this.shellCarry(tower, mortar);
+        this.stride(tower, mortar);
         return null;
     }
 
@@ -816,15 +816,15 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
      * The Strider's moments round its body: the spit at its mouth and the dust at its feet as each shell leaves, and
      * the steam off its pump as the pump ends and, now and then, while it waits cocked.
      */
-    private void stride(MortarTower tower) {
-        OptionalInt shot = tower.ticksSinceFired(this.gameTime, TowerMomentArt.MUZZLE_SMOKE_TICKS - 1);
-        float steam = this.pumpSteam(tower);
+    private void stride(Tower tower, MortarTower mortar) {
+        OptionalInt shot = mortar.ticksSinceFired(this.gameTime, TowerMomentArt.MUZZLE_SMOKE_TICKS - 1);
+        float steam = this.pumpSteam(tower, mortar);
         if (shot.isEmpty() && steam < 0f) {
             return;
         }
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
-        TowerPose pose = TowerPose.idle().withBeat(TowerSpriteFrameBuilder.strideOf(tower, this.gameTime))
-                .with(TowerCue.LONG_BARREL, tower.reachesPastItsBase());
+        TowerPose pose = TowerPose.idle().withBeat(TowerSpriteFrameBuilder.strideOf(mortar, this.gameTime))
+                .with(TowerCue.LONG_BARREL, mortar.reachesPastItsBase());
         if (shot.isPresent()) {
             int since = shot.getAsInt();
             double[] mouth = TowerFoundations.mortarMouth(tier, pose);
@@ -848,8 +848,8 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
      * How far through a puff of steam a Mortar's pump is, or below zero for none: one as the pump ends, and while it
      * stands ready a hiss every so often, its own beat from its seed.
      */
-    private float pumpSteam(MortarTower tower) {
-        double loaded = TowerSpriteFrameBuilder.ticksSinceLoaded(tower);
+    private float pumpSteam(Tower tower, MortarTower mortar) {
+        double loaded = TowerSpriteFrameBuilder.ticksSinceLoaded(mortar);
         if (Double.isFinite(loaded)) {
             double since = loaded + this.interpolationAlpha - (TowerFoundations.STRIDE_PUMP_TICKS - 1);
             return since >= 0 && since < TowerMomentArt.PUMP_STEAM_TICKS
@@ -860,13 +860,13 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     }
 
     /** The shell being carried from the rack into the muzzle while it reloads, once the shot's frames are over. */
-    private void shellCarry(MortarTower tower) {
-        float coolDown = tower.getCoolDownFraction();
+    private void shellCarry(Tower tower, MortarTower mortar) {
+        float coolDown = mortar.getCoolDownFraction();
         if (coolDown <= 0f
-                || tower.ticksSinceFired(this.gameTime, TowerFoundations.STRIDE_SHOT_FRAMES - 1).isPresent()) {
+                || mortar.ticksSinceFired(this.gameTime, TowerFoundations.STRIDE_SHOT_FRAMES - 1).isPresent()) {
             return;
         }
-        TowerPose pose = TowerSpriteFrameBuilder.poseOf(tower, this.gameTime);
+        TowerPose pose = TowerSpriteFrameBuilder.poseOf(mortar, this.gameTime);
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
         this.add(new ShellCarryDraw(tier, pose.has(TowerCue.LONG_BARREL), tower.getX(), tower.getY(), this.scale,
                 1f - coolDown, pose.has(TowerCue.VOLLEY), pose.stock(), pose.load()));

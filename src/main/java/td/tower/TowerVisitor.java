@@ -13,7 +13,7 @@ public interface TowerVisitor<R> {
 
     R visitAuraTower(Tower tower, AuraTower aura);
 
-    R visitMortarTower(MortarTower tower);
+    R visitMortarTower(Tower tower, MortarTower mortar);
 
     R visitSeekerTower(Tower tower, SeekerTower seeker);
 
