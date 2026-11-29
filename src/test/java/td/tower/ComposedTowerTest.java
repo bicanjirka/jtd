@@ -11,7 +11,6 @@ import td.effect.Effect;
 import td.effect.EffectKind;
 import td.effect.StackingDebuff;
 import td.enemy.EnemyMob;
-import td.enemy.HitResult;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeAbilityMechanic;
 import td.fixtures.FakeEnemyMob;
@@ -41,7 +40,6 @@ import td.tower.upgrade.UpgradeTree;
 import td.util.TickRate;
 import td.world.GameWorld;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalInt;
 
@@ -205,22 +203,6 @@ class ComposedTowerTest {
         this.context.waves().announce(0);
 
         assertThat(waveDpsRows(tower)).isEmpty();
-    }
-
-    @Test
-    void theRosterHearsWhatALethalHitTookAndWhatWentPastTheHealthLeft() {
-        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.none());
-        EnemyMob enemy = EnemyFixtures.plainMob(this.context, 10, 3);
-        int healthBefore = enemy.getHealth();
-        List<HitResult> heard = new ArrayList<>();
-        this.context.towers().addHitListener((who, whom, result) -> heard.add(result));
-
-        tower.parts().hits().deal(enemy, Damage.physical(4000));
-
-        assertThat(heard).singleElement().satisfies(result -> {
-            assertThat(result.credited()).isEqualTo(healthBefore);
-            assertThat(result.overkill()).isEqualTo(4000 - healthBefore);
-        });
     }
 
     @Test

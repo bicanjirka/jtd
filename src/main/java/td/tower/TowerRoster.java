@@ -6,14 +6,11 @@ import td.board.BoardGeometry;
 import td.damage.AttackOrigin;
 import td.economy.EconomyDelta;
 import td.economy.EconomyLedger;
-import td.enemy.EnemyMob;
-import td.enemy.HitResult;
 import td.world.GameHost;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Supplier;
 
 /**
@@ -24,7 +21,6 @@ public class TowerRoster {
 
     private static final Logger LOG = LoggerFactory.getLogger(TowerRoster.class);
 
-    private final List<TowerHitListener> hitListeners = new CopyOnWriteArrayList<>();
     private final GameHost host;
     private final EconomyLedger economy;
     private final Supplier<BoardGeometry> board;
@@ -62,17 +58,6 @@ public class TowerRoster {
             }
         }
         return type.priceFor(copies);
-    }
-
-    public void addHitListener(TowerHitListener listener) {
-        this.hitListeners.add(listener);
-    }
-
-    /** Tells every listener what {@code tower}'s hit on {@code enemy} did. */
-    void reportHit(Tower tower, EnemyMob enemy, HitResult result) {
-        for (TowerHitListener listener : this.hitListeners) {
-            listener.landed(tower, enemy, result);
-        }
     }
 
     public void add(Tower t) {

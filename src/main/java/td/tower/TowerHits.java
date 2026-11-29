@@ -26,22 +26,18 @@ import java.util.function.Function;
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class TowerHits {
 
-    private final Tower owner;
     private final AttackOrigin origin;
     private final TowerStatPublisher published;
     private final TowerAccounting accounting;
-    private final TowerRoster towers;
     private final EconomyLedger economy;
     private final RandomSource random;
     private volatile boolean retired;
 
-    TowerHits(Tower owner, TowerStatPublisher published, TowerAccounting accounting, TowerRoster towers,
-              EconomyLedger economy, RandomSource random) {
-        this.owner = owner;
+    TowerHits(Tower owner, TowerStatPublisher published, TowerAccounting accounting, EconomyLedger economy,
+              RandomSource random) {
         this.origin = owner.origin();
         this.published = published;
         this.accounting = accounting;
-        this.towers = towers;
         this.economy = economy;
         this.random = random;
     }
@@ -85,7 +81,6 @@ public final class TowerHits {
         if (wasAlive) {
             boolean killed = enemy.isDead();
             this.accounting.credit(result.credited(), killed);
-            this.towers.reportHit(this.owner, enemy, result);
             if (killed) {
                 float bountyBonus = this.published.stats().bountyBonus();
                 if (bountyBonus != 0f) {

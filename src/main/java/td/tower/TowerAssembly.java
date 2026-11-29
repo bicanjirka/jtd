@@ -32,8 +32,7 @@ final class TowerAssembly<K extends TowerKind> {
         TowerStatPublisher published = new TowerStatPublisher(owner, blueprint.base(), this.experience, context.towers(), scale);
         this.accounting = new TowerAccounting(context.waves(), clock::now);
         TowerStatuses statuses = new TowerStatuses(published, clock::now);
-        TowerHits hits = new TowerHits(owner, published, this.accounting, context.towers(), context.economy(),
-                context.random());
+        TowerHits hits = new TowerHits(owner, published, this.accounting, context.economy(), context.random());
         this.purchases = new TowerPurchases(paid, context.economy(), context.waves());
         this.upgrades = new TowerUpgrades(owner, context, published, this.purchases, this.experience, mechanics);
         this.growth = new TowerGrowth(owner, context, this.experience, mechanics, entriesBeforeBuilt);
