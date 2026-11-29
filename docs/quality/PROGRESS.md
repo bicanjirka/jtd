@@ -3,6 +3,58 @@
 The orchestrator's memory (`ORCHESTRATION.md`, rule 9). Reread this and `ORCHESTRATION.md` after every context
 summary before doing anything else.
 
+## Resume here (written 2026-11-29 08:40, before a context compaction)
+
+**State:** `main` is clean and green at the commit that adds this section; tags `quality-stage-1..3`. Integrated: 01-26, 30,
+and the extras 23b and P1. Debts file: 25 lines of 69. **Running: 27 only** (ui 5, agent `abd9e2504f2a2611e`, branch
+`worktree-agent-abd9e2504f2a2611e`, base `93a8a034`). Its report arrives as a message; nothing else may start before it
+is integrated (28 needs it).
+
+**What is left, in order:**
+1. **27** arrives: `integrate.sh 93a8a034 abd9e2504f2a2611e 27`, verify, `check.sh`, P (pictures), H (three loadouts,
+   quiet, two runs), tools compile. No B needed (UI only) but it is cheap; run it at the stage end.
+2. **28** (ui 6, packages by subject; `PanelDev` split): **Fable, medium** (the user's instruction, repeated today),
+   alone ("Excl. `td.ui`"). Tell it: `TowerDefense` fanOut is 39 of 30 (wiring; pay if the move makes it natural);
+   `PanelDev` fileLength/fanOut; the selection rule exists twice (`td.ui.TowerSelection`, `DevControls.selectedTower`);
+   the run-jtd tools sit in package `td.ui` under `.claude/skills/run-jtd/td/ui/` to reach package-private classes
+   (`TowerArtGame`, `EnemyArtGame`, `PreviewUpgrades`) and must follow the moves; the live `Driver` reaches the window by
+   reflection; the AWT-free file rule must hold in every new sub-package; marks H, P. Then tag `quality-stage-5`.
+3. **29** (rename the five towers; D1): alone, nothing else alive. If the `idea` MCP tools answer and the IDE has the
+   main checkout open, the delegate works on `main` directly with the IDE's rename, one tower per commit; otherwise in
+   a worktree by moving files. Splash→Burst, Pulse→Obelisk, Seeker→Aerie, Cinder→Scorcher, Aura→Beacon: classes,
+   packages, `TowerFactory.Type` constants, node id prefixes, look and pictogram keys. `GameSaveText.FORMAT` raised once
+   in the first tower's commit. Also to rename: the kinds' parts (`SplashLightning`, `SeekerBrood`, `PulseSheet`, ...;
+   the Beacon's are already `Beacon*`), `td.ui`'s `*Foundation` and `*EffectFrameBuilder` per tower, the seven typed
+   `TowerFixtures`/`TowerFactory` factories, the Checkstyle `testOnly` pattern and the import map's kind-class regex,
+   `TowerVisitor.beaconOf`, the `tower-retune` skill's baseline files and every doc keyed on an old id, `DpsProbe`, the
+   run-jtd tools. Marks B and P: sheet keys change, so replace the B reference afterwards and say so. Tag
+   `quality-stage-4`.
+4. **31** and **32** (rule files; one delegate per document, in parallel, Opus): the notes under "What each coming
+   package must be told" and "Open hand-offs" below. 31 tower also deletes the dead `TowerHitListener` channel.
+5. **The five-method step** (the user's decision, section below): after 31, before the close-out.
+6. **33** close-out, myself: `ORCHESTRATION.md` "Stage 7" and "The final report".
+
+**Tools** in `C:/Users/juras/dev/jtd-quality-baseline/`: `integrate.sh <base> <agent id> <nn>` (cherry-picks one by one,
+leaves `PACKAGE-<nn>-HANDOVER.md` out, saves the report); on a conflict resolve, `git add`, then
+`continue.sh <that commit> <agent id> <nn>`; resolvers `resolve_deletions.py` (adjacent deletions in the debts file),
+`resolve_both_gone.py` (`TODO.md`: each side deleted the other's entry), `resolve_ours.py`;
+`save_report.py <agent id> <nn> "<text the report starts with>"` when `integrate.sh` did not find it; `check.sh <from>
+<to>`; `art.sh <outdir> [repo]`; `balance.sh <outdir>` (`REPO=` for another checkout). References: `art/`, `scene.png`,
+`balance/` (replaced after 30; the old one is `balance-before-30/`). `wt-prev` is a scratch worktree at `594fb5d5`
+(before 16) for back-to-back harness readings; `wt-base` at `62e19d5b`. Never run a check from the main checkout
+while cherry-picking into it: the balance run compiles from it.
+
+**A delegate prompt** is `ORCHESTRATION.md`'s template plus what every prompt since 17 carried: first line
+`git reset --hard <main HEAD>` and a check of the subject line; `rm -rf target/test-classes` before each verify; the
+timeout fallback (`-Djunit.jupiter.execution.timeout.mode=disabled` for a commit when only timed tests fail under
+load, the last verify plain); Spotless wants CRLF (`mvn -q spotless:apply`); keep the skill tools compiling; a
+hand-over file `docs/quality/PACKAGE-<nn>-HANDOVER.md` kept true and deleted last; what the other running delegates
+touch; the eight-point report. Reports are in `reports/Package_<nn>.md`.
+
+**Quiet harness reference now (at `e1041ee3`, 2026-11-29 08:15):** default 0.691 / 0.569 / 482 KB / 7.6; beacons 0.911,
+0.918 / 0.458 / 428 KB / 6.9; zones 0.28 / 0.55 / 350 KB / 11.0 (paint over, known). The first run after a source
+edit reads disturbed (IDE indexing): repeat it. The machine was about 1.5 times slower from 00:00 to about 06:30.
+
 ## Standing instructions from the user (2026-11-28)
 
 - Models: Opus for every package except **16, 17 and 28, which go to Fable** (28 was agreed as Opus; the user
