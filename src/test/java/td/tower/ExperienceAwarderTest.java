@@ -43,6 +43,18 @@ class ExperienceAwarderTest {
     }
 
     @Test
+    void aTowerEarnsOnlyFromEnemiesThatEnteredAfterItWasBuilt() {
+        long enteredBefore = this.world.enemies().recordEntry();
+        Tower tower = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.world, 1, 1));
+        long enteredAfter = this.world.enemies().recordEntry();
+
+        this.awarder.walkEnded(FakeEnemyWalk.killed(100).enteredAs(enteredBefore).reaching(tower));
+        this.awarder.walkEnded(FakeEnemyWalk.killed(7).enteredAs(enteredAfter).reaching(tower));
+
+        assertThat(tower.experience().xp()).isEqualTo(7);
+    }
+
+    @Test
     void aBeaconEarnsWhatTheTowersItLightsEarnWithoutAnyBonusOfItsOwn() {
         Tower beacon = this.place(TowerFixtures.tower(TowerFactory.Type.BEACON, this.world, 3, 3));
         Tower near = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.world, 3, 2));
