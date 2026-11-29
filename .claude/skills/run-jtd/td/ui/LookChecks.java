@@ -107,7 +107,7 @@ public final class LookChecks {
             }
         }
         for (Palette field : FIELDS) {
-            double c = chroma(Java2DFrameRenderer.colorFor(field));
+            double c = chroma(RoleColors.colorFor(field));
             if (c > band + 1e-3) {
                 out.append(String.format(Locale.ROOT, "  FAIL field %s chroma %.3f%n", field, c));
                 failures++;

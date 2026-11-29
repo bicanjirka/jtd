@@ -4,7 +4,7 @@ package td.ui.render;
  * A draw command's colour role, keeping the frame model AWT-free; the backend maps roles to
  * colours.
  */
-public enum Palette {
+public enum Palette implements ColorRole {
     /** A tower's tone in text and icons: the colour of its {@link TowerLook}. */
     TOWER_SNIPER_BODY,
     TOWER_SPLASH_BODY,
@@ -19,7 +19,6 @@ public enum Palette {
     TOWER_CINDER_BODY,
     TOWER_AURA_REVEAL_RAY,
     TOWER_AURA_SPOTLIGHT,
-    TOWER_AURA_LIT_MARK,
     TOWER_AURA_LIGHT,
     TOWER_AURA_LIGHT_HIGH,
     /** Perk icon frames, one role per upgrade tier from the bottom. */
@@ -97,54 +96,10 @@ public enum Palette {
     PROJECTILE_SMOKE,
     PROJECTILE_RUBY,
     PROJECTILE_SHADE,
-    /** Status markers, one per effect kind. */
-    STATUS_MARKER_CHILL,
-    STATUS_MARKER_BURN,
-    STATUS_MARKER_FREEZE,
-    STATUS_MARKER_DAZED,
+    /** The tone of an ability that charges a ward. */
     STATUS_MARKER_CHARGED,
-    STATUS_MARKER_DOOM,
-    STATUS_MARKER_BLIGHT,
-    STATUS_MARKER_BACKLASH,
-    STATUS_MARKER_SILENCED,
-    STATUS_MARKER_ANCHORED,
-    STATUS_MARKER_UNRAVELED,
-    STATUS_MARKER_TOLL,
-    STATUS_MARKER_DRAGGED,
-    STATUS_MARKER_DEAD_ZONE,
-    STATUS_MARKER_WITHERED,
-    STATUS_MARKER_CRACKED,
-    STATUS_MARKER_SINGED,
-    STATUS_MARKER_TARRED,
-    STATUS_MARKER_BLEEDING,
-    STATUS_MARKER_SOULFIRE,
-    STATUS_MARKER_SHIELD,
-    STATUS_MARKER_INVISIBLE,
-    STATUS_MARKER_SPRINTING,
-    STATUS_MARKER_SPELLPROOF,
-    STATUS_MARKER_UNYIELDING,
-    STATUS_MARKER_HEAL,
-    STATUS_MARKER_VULNERABLE,
-    STATUS_MARKER_REVEALED,
-    STATUS_MARKER_POISON,
-    STATUS_MARKER_IRRADIATED,
-    STATUS_MARKER_SCORCHED,
-    STATUS_MARKER_SICKENED,
-    STATUS_MARKER_SUNDERED,
-    STATUS_MARKER_EXPOSED,
-    STATUS_MARKER_PRIORITY,
-    /** Stands in for every effect past the visible marker cap. */
     /** Ice over a frozen enemy, whiter than the slow and freeze markers. */
     FREEZE_CRYSTAL,
-    CRIT_SPARK,
-    EXPOSED_GLINT,
-    MISS_MARK,
-    /** The ring where an ability spawn arrived. */
-    SPAWN_BURST,
-    /** Rank badges. The two chevron ranks share a role; star and skull each have their own. */
-    RANK_BADGE_CHEVRON,
-    RANK_BADGE_ELITE,
-    RANK_BADGE_BOSS,
     /** Trait markers, one role per trait marker plus overflow. */
     TRAIT_ICON_PERCENT_RESIST,
     TRAIT_ICON_HURT_SPEED,
@@ -152,10 +107,6 @@ public enum Palette {
     TRAIT_ICON_REGENERATION,
     TRAIT_ICON_HIVEMIND,
     TRAIT_ICON_CRUMBLE,
-    /** Every affix: its pips over an enemy and its icon. */
-    AFFIXED,
-    /** An enemy's disruption ring and the marker on a tower it weakens. */
-    DISRUPTION,
     /** The frame of a Control effect. */
     TERM_FRAME_CONTROL,
     /** The frame of an Affliction effect. */
@@ -228,8 +179,6 @@ public enum Palette {
     TERM_MAGAZINE,
     /** The tone of the Range and Attune lines. */
     TERM_BASE_PERK,
-    /** The ring around the enemy the player is inspecting. */
-    SELECTION,
     /** Info-panel tones: a damage type, and an upgrade gate met or not. */
     DAMAGE_PHYSICAL,
     DAMAGE_MAGIC,

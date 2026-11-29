@@ -260,7 +260,7 @@ public class PanelWaveInfo extends JPanel {
         /** How a round ended reads in the tone its cracked skull wears; a round count is dim. */
         private static Color suffixColor(Optional<WavesReadout.Skull> skull) {
             return skull.filter(s -> s.state().isOver())
-                    .map(s -> Java2DFrameRenderer.colorFor(RoundSkulls.tone(s.kind(), s.state())))
+                    .map(s -> RoleColors.colorFor(RoundSkulls.tone(s.kind(), s.state())))
                     .orElse(Hud.TEXT_DIM);
         }
     }

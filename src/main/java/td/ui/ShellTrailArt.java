@@ -1,6 +1,6 @@
 package td.ui;
 
-import td.ui.render.Palette;
+import td.ui.render.MarkerLook;
 import td.ui.render.ShellTrail;
 import td.ui.render.TrailLook;
 
@@ -41,15 +41,15 @@ final class ShellTrailArt {
             case NUKE -> new TrailTones(NukeBlastArt.NUKE_GLOW, new Color(0xe8f4b0), ParticleArt.WHITE_HOT);
             case STORM -> new TrailTones(SpellArt.STORM_GLOW, SpellArt.STORM_BODY, Color.WHITE);
             case ARCANE -> new TrailTones(SpellArt.ARCANE_GLOW, SpellArt.ARCANE_BODY, SpellArt.ARCANE_HOT);
-            case DOOM -> hexTones(Palette.STATUS_MARKER_DOOM);
-            case BLIGHT -> hexTones(Palette.STATUS_MARKER_BLIGHT);
-            case BACKLASH -> hexTones(Palette.STATUS_MARKER_BACKLASH);
+            case DOOM -> hexTones(MarkerLook.DOOM);
+            case BLIGHT -> hexTones(MarkerLook.BLIGHT);
+            case BACKLASH -> hexTones(MarkerLook.BACKLASH);
         };
     }
 
     /** A curse's tail: its hex's colour, white at its head. */
-    private static TrailTones hexTones(Palette hex) {
-        Color color = Java2DFrameRenderer.colorFor(hex);
+    private static TrailTones hexTones(MarkerLook hex) {
+        Color color = MarkerLooks.color(hex);
         return new TrailTones(color, ParticleArt.mix(color, Color.WHITE, 0.3), ParticleArt.mix(color, Color.WHITE,
                 0.8));
     }

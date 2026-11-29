@@ -22,7 +22,7 @@ public sealed interface SheetLine {
     }
 
     /** A glyph and a bold name, with a value on the right, such as an upgrade node and its price. */
-    record Title(Glyph glyph, Palette tone, String name, String value) implements SheetLine {
+    record Title(Glyph glyph, ColorRole tone, String name, String value) implements SheetLine {
     }
 
     /**
@@ -75,7 +75,7 @@ public sealed interface SheetLine {
     }
 
     /** A stat's mark and full name, bold: the head of a stat's hover. */
-    record StatTitle(Glyph glyph, Optional<Palette> tone, Optional<IconFace> face, String name) implements SheetLine {
+    record StatTitle(Glyph glyph, Optional<ColorRole> tone, Optional<IconFace> face, String name) implements SheetLine {
     }
 
     /**
@@ -89,16 +89,16 @@ public sealed interface SheetLine {
      * @param arrow   which way the value moved from its base
      * @param tooltip what hovering the row opens, if anything
      */
-    record Row(Glyph glyph, Optional<Palette> tone, Optional<IconFace> face, String label, String value, String unit,
+    record Row(Glyph glyph, Optional<ColorRole> tone, Optional<IconFace> face, String label, String value, String unit,
                String meaning, Trend trend, Arrow arrow, Optional<SheetTooltip> tooltip) implements SheetLine {
 
         /** A permanent trait: a hollow diamond, as under the enemy on the board. */
-        public static Row trait(Palette tone, String label, String value) {
+        public static Row trait(ColorRole tone, String label, String value) {
             return toned(Glyph.HOLLOW_DIAMOND, tone, label, value);
         }
 
         /** A timed effect: a filled diamond, as above the enemy on the board. */
-        public static Row effect(Palette tone, String label, String value) {
+        public static Row effect(ColorRole tone, String label, String value) {
             return toned(Glyph.FILLED_DIAMOND, tone, label, value);
         }
 
@@ -109,7 +109,7 @@ public sealed interface SheetLine {
         }
 
         /** Any glyph, in {@code tone}'s colour. */
-        public static Row toned(Glyph glyph, Palette tone, String label, String value) {
+        public static Row toned(Glyph glyph, ColorRole tone, String label, String value) {
             return new Row(glyph, Optional.of(tone), Optional.empty(), label, value, "", "", Trend.NONE, Arrow.NONE,
                     Optional.empty());
         }
@@ -214,7 +214,7 @@ public sealed interface SheetLine {
     }
 
     /** A face, a bold name in the face's tone, and a value on the right: the head of a tooltip. */
-    record IconTitle(IconFace face, String name, Palette tone, String value) implements SheetLine {
+    record IconTitle(IconFace face, String name, ColorRole tone, String value) implements SheetLine {
     }
 
     /**
@@ -223,13 +223,13 @@ public sealed interface SheetLine {
      * @param glyph a marker before the text, if any
      * @param tone  the marker's colour
      */
-    record Sentence(TermText text, Optional<Glyph> glyph, Optional<Palette> tone) implements SheetLine {
+    record Sentence(TermText text, Optional<Glyph> glyph, Optional<ColorRole> tone) implements SheetLine {
 
         public static Sentence of(TermText text) {
             return new Sentence(text, Optional.empty(), Optional.empty());
         }
 
-        public static Sentence marked(Glyph glyph, Palette tone, TermText text) {
+        public static Sentence marked(Glyph glyph, ColorRole tone, TermText text) {
             return new Sentence(text, Optional.of(glyph), Optional.of(tone));
         }
     }

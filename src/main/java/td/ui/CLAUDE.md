@@ -27,7 +27,8 @@ keeps the seam honest.
   type: an enemy body's in its `EnemyLooks` row (keyed by `EnemyLook`), a tower's colour and tier
   colours in its `TowerLooks` row, its icon in its `TowerIcons` row and its foundation and head in its tower's
   `*Foundation` class, named in its `TowerFoundations` row (all keyed by `TowerLook`), the rest in the painter of its
-  draw family, its colour in `Java2DFrameRenderer.colorFor` (keyed by `Palette`). A
+  draw family, its colour in its role's table (`MarkerLooks`, keyed by `MarkerLook`) or in `RoleColors.colorFor` (keyed
+  by `Palette`). Text takes any `ColorRole`, so a mark's tone in text is its `MarkerLook`. A
   tower's colour in text is a `Palette` tone (`bodyPaletteFor`) whose `colorFor` case reads its row. There
   are no image assets; all art is vector.
 - A new enemy-centred visual goes into the existing sealed `EnemyOverlayDraw` hierarchy (rings,

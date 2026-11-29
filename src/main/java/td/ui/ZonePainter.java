@@ -78,7 +78,7 @@ final class ZonePainter {
      * once, so neither grows darker where its parts overlap.
      */
     private static void paintZoneGround(Graphics2D g2, ZonePatchDraw patch) {
-        Color base = Java2DFrameRenderer.colorFor(patch.palette());
+        Color base = RoleColors.colorFor(patch.palette());
         Path2D ground = new Path2D.Float(Path2D.WIND_NON_ZERO);
         for (ZoneDraw zone : patch.discs()) {
             float r = zone.radius();
@@ -165,7 +165,7 @@ final class ZonePainter {
     private static void paintZoneSpark(Graphics2D g2, ZoneDraw zone, float fade) {
         float glow = zone.radius() * 0.6f;
         float flicker = 0.85f + 0.15f * (float) Math.sin(zone.phase() * 5);
-        Color warm = Java2DFrameRenderer.colorFor(Palette.ZONE_FLARE);
+        Color warm = RoleColors.colorFor(Palette.ZONE_FLARE);
         Glows.paint(g2, zone.centerX(), zone.centerY(), glow, warm, 110 * fade * flicker / 255f);
         // The star flickers and fades in steps, so its few pictures are kept.
         float spark = Math.round(zone.radius() * 0.18f * flicker * SPARK_SIZE_STEPS) / SPARK_SIZE_STEPS;

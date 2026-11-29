@@ -9,7 +9,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class InfoSheetTest {
 
-    private static final IconFace FACE = IconFace.of("effect.chill", "Ch", Palette.STATUS_MARKER_CHILL,
+    private static final IconFace FACE = IconFace.of("effect.chill", "Ch", MarkerLook.CHILL,
             Palette.TERM_FRAME_CONTROL);
     private static final TooltipKey ICON_KEY = TooltipKey.ofTerm("effect", EffectKind.CHILL);
     private static final TooltipKey ROW_KEY = TooltipKey.of("stat", "ARMOR");

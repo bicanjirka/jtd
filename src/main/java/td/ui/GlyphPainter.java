@@ -1,7 +1,7 @@
 package td.ui;
 
+import td.ui.render.ColorRole;
 import td.ui.render.EnemyLook;
-import td.ui.render.Palette;
 import td.ui.render.SheetLine;
 import td.ui.render.TowerLook;
 
@@ -55,8 +55,8 @@ final class GlyphPainter {
      * An info-panel row's glyph centred on the origin: the board's own marks (trait and effect
      * diamonds, crit spark, slot pip), or a neutral mark for a stat nothing on the board marks.
      */
-    void paintRowGlyph(Graphics2D g2, SheetLine.Glyph glyph, Optional<Palette> tone, float size) {
-        g2.setColor(tone.map(Java2DFrameRenderer::colorFor).orElse(UNMARKED_GLYPH));
+    void paintRowGlyph(Graphics2D g2, SheetLine.Glyph glyph, Optional<ColorRole> tone, float size) {
+        g2.setColor(tone.map(RoleColors::colorFor).orElse(UNMARKED_GLYPH));
         Stroke defaultStroke = g2.getStroke();
         g2.setStroke(new BasicStroke(HOLLOW_GLYPH_STROKE_WIDTH, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         switch (glyph) {

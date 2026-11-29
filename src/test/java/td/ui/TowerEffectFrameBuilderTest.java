@@ -6,7 +6,7 @@ import td.fixtures.WorldFixtures;
 import td.stat.DisruptionAura;
 import td.tower.Tower;
 import td.tower.TowerFactory;
-import td.ui.render.Palette;
+import td.ui.render.MarkerLook;
 import td.ui.render.RefundMarkDraw;
 import td.ui.render.TowerStatusDraw;
 import td.world.GameWorld;
@@ -46,6 +46,6 @@ class TowerEffectFrameBuilderTest {
         builder.addStatus(clear);
 
         assertThat(builder.build()).extracting(PlacedDraw::draw).singleElement().isInstanceOfSatisfying(TowerStatusDraw.class,
-                marker -> assertThat(marker.palette()).isEqualTo(Palette.DISRUPTION));
+                marker -> assertThat(marker.look()).isEqualTo(MarkerLook.DISRUPTION));
     }
 }

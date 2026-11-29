@@ -69,7 +69,7 @@ final class CandidateLooks {
     /** A rank shows its badge, in the badge's colour; a grunt has none. */
     RowLook rank(Rank rank) {
         RankBadge badge = EnemyFrameBuilder.badgeFor(rank);
-        Color color = RankBadgeArt.palette(badge).map(Java2DFrameRenderer::colorFor)
+        Color color = RankBadgeArt.color(badge)
                 .orElse(Hud.FOREGROUND);
         return new RowLook(new PaintedIcon(GLYPH_ICON, GLYPH_ICON,
                 g2 -> RankBadgeArt.paint(g2, badge, RANK_BADGE_SIZE)), color, color);

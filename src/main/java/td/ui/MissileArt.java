@@ -36,7 +36,7 @@ final class MissileArt {
     static void paint(Graphics2D g2, LoadedMissile kind, float length, boolean bright) {
         AffineTransform save = g2.getTransform();
         Paint paint = g2.getPaint();
-        Color colour = Java2DFrameRenderer.colorFor(paletteOf(kind));
+        Color colour = RoleColors.colorFor(paletteOf(kind));
         g2.scale(length, length);
         if (bright) {
             g2.setPaint(new RadialGradientPaint(0f, 0f, HALO, new float[] {0f, 1f},

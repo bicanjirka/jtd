@@ -4,7 +4,7 @@ import td.term.Term;
 import td.ui.render.AffixPipsDraw;
 import td.ui.render.EnemyBarsDraw;
 import td.ui.render.EnemyDotsDraw;
-import td.ui.render.Palette;
+import td.ui.render.MarkerLook;
 import td.ui.render.RankBadgeDraw;
 import td.ui.render.SilenceMarkDraw;
 import td.ui.render.TollMarkDraw;
@@ -57,7 +57,7 @@ final class EnemyMarkPainter {
 
     /** Each pip a dark disc with its affix's pictogram in one colour, so the shape alone tells them apart. */
     void paintAffixPips(Graphics2D g2, AffixPipsDraw pips) {
-        Color ink = ColorAlpha.scaleAlpha(Java2DFrameRenderer.colorFor(Palette.AFFIXED), pips.alpha());
+        Color ink = ColorAlpha.scaleAlpha(MarkerLooks.color(MarkerLook.AFFIXED), pips.alpha());
         Color disc = ColorAlpha.scaleAlpha(AFFIX_PIP_DISC, pips.alpha());
         float radius = pips.size();
         for (int i = 0; i < pips.affixes().size(); i++) {
@@ -80,7 +80,7 @@ final class EnemyMarkPainter {
     /** One segment of the ring per stack, lit as each lands, from the top round clockwise. */
     void paintTollMark(Graphics2D g2, TollMarkDraw toll) {
         Stroke defaultStroke = g2.getStroke();
-        Color lit = Java2DFrameRenderer.colorFor(Palette.STATUS_MARKER_TOLL);
+        Color lit = MarkerLooks.color(MarkerLook.TOLL);
         g2.setStroke(new BasicStroke(toll.full() ? TOLL_FULL_STROKE : TOLL_STROKE, BasicStroke.CAP_BUTT,
                 BasicStroke.JOIN_ROUND));
         float r = toll.radius();
@@ -111,7 +111,7 @@ final class EnemyMarkPainter {
         g2.setColor(ColorAlpha.scaleAlpha(SILENCE_INK, silence.alpha()));
         g2.setStroke(new BasicStroke(s * 0.18f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.draw(bubble);
-        g2.setColor(ColorAlpha.scaleAlpha(Java2DFrameRenderer.colorFor(Palette.STATUS_MARKER_SILENCED), silence.alpha()));
+        g2.setColor(ColorAlpha.scaleAlpha(MarkerLooks.color(MarkerLook.SILENCED), silence.alpha()));
         g2.fill(bubble);
         g2.setColor(ColorAlpha.scaleAlpha(SILENCE_INK, silence.alpha()));
         g2.setStroke(new BasicStroke(s * 0.16f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));

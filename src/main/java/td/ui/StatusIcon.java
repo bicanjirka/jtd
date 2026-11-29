@@ -223,7 +223,7 @@ final class StatusIcon extends JComponent {
             RoundStrip.State state = this.rounds.stateAt(round);
             this.paintSkull(g2, round, left, y, pulse);
             if (state == RoundStrip.State.CURRENT) {
-                Color mark = Java2DFrameRenderer.colorFor(Palette.ROUND_CURRENT);
+                Color mark = RoleColors.colorFor(Palette.ROUND_CURRENT);
                 g2.setColor(new Color(mark.getRed(), mark.getGreen(), mark.getBlue(), Math.round(110 + 145 * pulse)));
                 g2.fillRoundRect(left + 1, y + SKULL_SIZE + 2, SKULL_SIZE - 2, MARK_HEIGHT, MARK_HEIGHT, MARK_HEIGHT);
             }
@@ -232,7 +232,7 @@ final class StatusIcon extends JComponent {
         if (window.hiddenAfter() > 0) {
             g2.setFont(MORE_FONT);
             FontMetrics metrics = g2.getFontMetrics();
-            g2.setColor(Java2DFrameRenderer.colorFor(RoundSkulls.kindTone(this.rounds.strongestFrom(window.end()))));
+            g2.setColor(RoleColors.colorFor(RoundSkulls.kindTone(this.rounds.strongestFrom(window.end()))));
             g2.drawString("+" + window.hiddenAfter(), left - SKULL_GAP + MORE_GAP,
                     (this.getHeight() - metrics.getHeight()) / 2 + metrics.getAscent());
         }
@@ -243,7 +243,7 @@ final class StatusIcon extends JComponent {
         RoundStrip.State state = this.rounds.stateAt(round);
         RoundSkulls.Kind kind = this.rounds.kindAt(round);
         Pictogram skull = PictogramCatalogue.of(RoundSkulls.pictogram(kind, state)).orElseThrow();
-        Color ink = Java2DFrameRenderer.colorFor(RoundSkulls.tone(kind, state));
+        Color ink = RoleColors.colorFor(RoundSkulls.tone(kind, state));
         float crack = this.cracks.progress(round, this.nowMillis);
         float centre = SKULL_SIZE / 2f;
         if (kind == RoundSkulls.Kind.UNIQUE && !state.isOver()) {
@@ -270,7 +270,7 @@ final class StatusIcon extends JComponent {
     /** A round's skull held still in its own tone, for a panel that names the same round as the strip. */
     static void paintStillSkull(Graphics2D g2, RoundSkulls.Kind kind, RoundStrip.State state, float x, float y, int size) {
         Pictogram skull = PictogramCatalogue.of(RoundSkulls.pictogram(kind, state)).orElseThrow();
-        Color ink = Java2DFrameRenderer.colorFor(RoundSkulls.tone(kind, state));
+        Color ink = RoleColors.colorFor(RoundSkulls.tone(kind, state));
         float centre = size / 2f;
         if (kind == RoundSkulls.Kind.UNIQUE && !state.isOver()) {
             paintGlow(g2, ink, x + centre, y + centre, 0.5f, size);
@@ -302,7 +302,7 @@ final class StatusIcon extends JComponent {
 
     private void paintLives(Graphics2D g2, int x) {
         if (this.readout.cheats().livesUnlimited()) {
-            this.paintValue(g2, x, INFINITY_FONT, Java2DFrameRenderer.colorFor(Palette.TERM_STATUS_LIVES));
+            this.paintValue(g2, x, INFINITY_FONT, RoleColors.colorFor(Palette.TERM_STATUS_LIVES));
             return;
         }
         this.readout.hearts().ifPresentOrElse(hearts -> this.paintHearts(g2, x, hearts), () -> this.paintNumber(g2, x));
@@ -310,7 +310,7 @@ final class StatusIcon extends JComponent {
 
     private void paintHearts(Graphics2D g2, int x, int hearts) {
         Pictogram heart = PictogramCatalogue.of(this.term.key()).orElseThrow();
-        g2.setColor(Java2DFrameRenderer.colorFor(Palette.TERM_STATUS_LIVES));
+        g2.setColor(RoleColors.colorFor(Palette.TERM_STATUS_LIVES));
         double y = (this.getHeight() - HEART_SIZE) / 2.0;
         double scale = HEART_SIZE / (double) Pictogram.UNIT;
         for (int i = 0; i < hearts; i++) {

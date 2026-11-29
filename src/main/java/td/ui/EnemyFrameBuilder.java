@@ -36,8 +36,8 @@ import td.ui.render.EnemyTintLook;
 import td.ui.render.HexGlyph;
 import td.ui.render.HexRuneDraw;
 import td.ui.render.IceLook;
+import td.ui.render.MarkerLook;
 import td.ui.render.MissMarkDraw;
-import td.ui.render.Palette;
 import td.ui.render.RankBadge;
 import td.ui.render.RankBadgeDraw;
 import td.ui.render.SilenceMarkDraw;
@@ -166,42 +166,42 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         return (float) (from + (to - from) * alpha);
     }
 
-    static Palette markerPaletteFor(EffectKind kind) {
+    static MarkerLook markerLookFor(EffectKind kind) {
         return switch (kind) {
-            case CHILL -> Palette.STATUS_MARKER_CHILL;
-            case BURN -> Palette.STATUS_MARKER_BURN;
-            case FREEZE -> Palette.STATUS_MARKER_FREEZE;
-            case SHIELD -> Palette.STATUS_MARKER_SHIELD;
-            case INVISIBLE -> Palette.STATUS_MARKER_INVISIBLE;
-            case HEAL -> Palette.STATUS_MARKER_HEAL;
-            case VULNERABLE -> Palette.STATUS_MARKER_VULNERABLE;
-            case REVEALED -> Palette.STATUS_MARKER_REVEALED;
-            case POISON -> Palette.STATUS_MARKER_POISON;
-            case IRRADIATED -> Palette.STATUS_MARKER_IRRADIATED;
-            case SCORCHED -> Palette.STATUS_MARKER_SCORCHED;
-            case SICKENED -> Palette.STATUS_MARKER_SICKENED;
-            case SUNDERED -> Palette.STATUS_MARKER_SUNDERED;
-            case EXPOSED -> Palette.STATUS_MARKER_EXPOSED;
-            case PRIORITY -> Palette.STATUS_MARKER_PRIORITY;
-            case DAZED -> Palette.STATUS_MARKER_DAZED;
-            case DOOM -> Palette.STATUS_MARKER_DOOM;
-            case BLIGHT -> Palette.STATUS_MARKER_BLIGHT;
-            case BACKLASH -> Palette.STATUS_MARKER_BACKLASH;
-            case SILENCED -> Palette.STATUS_MARKER_SILENCED;
-            case ANCHORED -> Palette.STATUS_MARKER_ANCHORED;
-            case UNRAVELED -> Palette.STATUS_MARKER_UNRAVELED;
-            case TOLL -> Palette.STATUS_MARKER_TOLL;
-            case DRAGGED -> Palette.STATUS_MARKER_DRAGGED;
-            case DEAD_ZONE -> Palette.STATUS_MARKER_DEAD_ZONE;
-            case WITHERED -> Palette.STATUS_MARKER_WITHERED;
-            case CRACKED -> Palette.STATUS_MARKER_CRACKED;
-            case SINGED -> Palette.STATUS_MARKER_SINGED;
-            case TARRED -> Palette.STATUS_MARKER_TARRED;
-            case BLEEDING -> Palette.STATUS_MARKER_BLEEDING;
-            case SOULFIRE -> Palette.STATUS_MARKER_SOULFIRE;
-            case SPRINTING, HASTENED -> Palette.STATUS_MARKER_SPRINTING;
-            case SPELLPROOF -> Palette.STATUS_MARKER_SPELLPROOF;
-            case UNYIELDING, RESOLVE -> Palette.STATUS_MARKER_UNYIELDING;
+            case CHILL -> MarkerLook.CHILL;
+            case BURN -> MarkerLook.BURN;
+            case FREEZE -> MarkerLook.FREEZE;
+            case SHIELD -> MarkerLook.SHIELD;
+            case INVISIBLE -> MarkerLook.INVISIBLE;
+            case HEAL -> MarkerLook.HEAL;
+            case VULNERABLE -> MarkerLook.VULNERABLE;
+            case REVEALED -> MarkerLook.REVEALED;
+            case POISON -> MarkerLook.POISON;
+            case IRRADIATED -> MarkerLook.IRRADIATED;
+            case SCORCHED -> MarkerLook.SCORCHED;
+            case SICKENED -> MarkerLook.SICKENED;
+            case SUNDERED -> MarkerLook.SUNDERED;
+            case EXPOSED -> MarkerLook.EXPOSED;
+            case PRIORITY -> MarkerLook.PRIORITY;
+            case DAZED -> MarkerLook.DAZED;
+            case DOOM -> MarkerLook.DOOM;
+            case BLIGHT -> MarkerLook.BLIGHT;
+            case BACKLASH -> MarkerLook.BACKLASH;
+            case SILENCED -> MarkerLook.SILENCED;
+            case ANCHORED -> MarkerLook.ANCHORED;
+            case UNRAVELED -> MarkerLook.UNRAVELED;
+            case TOLL -> MarkerLook.TOLL;
+            case DRAGGED -> MarkerLook.DRAGGED;
+            case DEAD_ZONE -> MarkerLook.DEAD_ZONE;
+            case WITHERED -> MarkerLook.WITHERED;
+            case CRACKED -> MarkerLook.CRACKED;
+            case SINGED -> MarkerLook.SINGED;
+            case TARRED -> MarkerLook.TARRED;
+            case BLEEDING -> MarkerLook.BLEEDING;
+            case SOULFIRE -> MarkerLook.SOULFIRE;
+            case SPRINTING, HASTENED -> MarkerLook.SPRINTING;
+            case SPELLPROOF -> MarkerLook.SPELLPROOF;
+            case UNYIELDING, RESOLVE -> MarkerLook.UNYIELDING;
         };
     }
 
@@ -423,7 +423,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         }
         this.critSpark(mob, x, y);
         if (active.contains(EffectKind.EXPOSED)) {
-            this.place(new CritSparkDraw(Palette.EXPOSED_GLINT, x + scale * GLINT_OFFSET_SHARE,
+            this.place(new CritSparkDraw(MarkerLook.EXPOSED_GLINT, x + scale * GLINT_OFFSET_SHARE,
                     y - scale * GLINT_OFFSET_SHARE, scale * GLINT_SIZE_SHARE, 0f, 0f));
         }
         this.overlays(mob, x, y, ringRadius, supportAura);
@@ -531,13 +531,13 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         // A caster in daylight gives its allies nothing, so it shows no aura either.
         boolean leads = !mob.inDaylight();
         if (this.selected.isPresent() && this.selected.get() == mob) {
-            this.add(this.overlayDraws, new EnemyRingDraw(Palette.SELECTION, x, y, selectionRadius, SELECTION_RING_ALPHA));
+            this.add(this.overlayDraws, new EnemyRingDraw(MarkerLook.SELECTION, x, y, selectionRadius, SELECTION_RING_ALPHA));
             supportAura.filter(aura -> leads).ifPresent(aura -> this.add(this.overlayDraws,
-                    new EnemyRingDraw(markerPaletteFor(aura.kind()), x, y, aura.radiusCells() * mob.cellSize(),
+                    new EnemyRingDraw(markerLookFor(aura.kind()), x, y, aura.radiusCells() * mob.cellSize(),
                             SUPPORT_AURA_RING_ALPHA)));
         }
         mob.definition().disruption().filter(aura -> leads).ifPresent(aura -> this.add(this.overlayDraws,
-                new EnemyRingDraw(Palette.DISRUPTION, x, y, aura.radius(), DISRUPTION_RING_ALPHA)));
+                new EnemyRingDraw(MarkerLook.DISRUPTION, x, y, aura.radius(), DISRUPTION_RING_ALPHA)));
     }
 
     /** A ring wherever the mob just cast an effect or arrived by an ability spawn. */
@@ -548,13 +548,13 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
                 float progress = (float) ticksSince / EFFECT_PULSE_DURATION_TICKS;
                 // A zero radius would draw an invisible ring.
                 float ringRadius = cast.radius() > 0 ? cast.radius() : scale * CAST_PULSE_RADIUS_FRACTION;
-                this.add(this.overlayDraws, new EffectPulseDraw(markerPaletteFor(cast.kind()), x, y, ringRadius, progress));
+                this.add(this.overlayDraws, new EffectPulseDraw(markerLookFor(cast.kind()), x, y, ringRadius, progress));
             }
         });
         OptionalInt spawned = mob.moments().ticksSince(Moment.ABILITY_SPAWN, this.gameTime);
         if (within(spawned, EFFECT_PULSE_DURATION_TICKS)) {
             float progress = (float) spawned.getAsInt() / EFFECT_PULSE_DURATION_TICKS;
-            this.add(this.overlayDraws, new EffectPulseDraw(Palette.SPAWN_BURST, x, y, scale * SPAWN_BURST_RADIUS_FRACTION, progress));
+            this.add(this.overlayDraws, new EffectPulseDraw(MarkerLook.SPAWN_BURST, x, y, scale * SPAWN_BURST_RADIUS_FRACTION, progress));
         }
     }
 
@@ -562,7 +562,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         OptionalInt crit = mob.moments().ticksSince(Moment.CRITICAL_HIT, this.gameTime);
         if (within(crit, CRIT_SPARK_DURATION_TICKS)) {
             float fadeProgress = (float) crit.getAsInt() / CRIT_SPARK_DURATION_TICKS;
-            this.place(new CritSparkDraw(Palette.CRIT_SPARK, x, y, CRIT_SPARK_FIXED_SCALE,
+            this.place(new CritSparkDraw(MarkerLook.CRIT_SPARK, x, y, CRIT_SPARK_FIXED_SCALE,
                     sparkRotation(mob.id(), this.gameTime - crit.getAsInt()), fadeProgress));
         }
     }

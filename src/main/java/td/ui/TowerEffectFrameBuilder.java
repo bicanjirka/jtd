@@ -11,7 +11,7 @@ import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
 import td.tower.splash.SplashTower;
 import td.ui.render.BoardFlashDraw;
-import td.ui.render.Palette;
+import td.ui.render.MarkerLook;
 import td.ui.render.RefundMarkDraw;
 import td.ui.render.TowerStatusDraw;
 import td.util.ThreadConfined;
@@ -58,7 +58,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         float x = tower.getBoardX() + this.frame.scale() * 0.85f;
         float y = tower.getBoardY() + this.frame.scale() * 0.15f;
         if (tower.isDisrupted()) {
-            this.frame.add(new TowerStatusDraw(Palette.DISRUPTION, x, y,
+            this.frame.add(new TowerStatusDraw(MarkerLook.DISRUPTION, x, y,
                     this.frame.scale() * STATUS_MARKER_SCALE_FRACTION));
         } else if (tower.use().anyUnused()) {
             this.frame.add(new RefundMarkDraw(x, y, this.frame.scale() * REFUND_MARK_SCALE_FRACTION));

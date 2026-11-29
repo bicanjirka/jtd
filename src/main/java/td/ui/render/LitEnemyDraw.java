@@ -9,7 +9,7 @@ import java.util.List;
  * {@code crowded} frame only the pool and the rim are drawn.
  */
 public record LitEnemyDraw(float x, float y, float cellPixels, float light, float seconds, float phase,
-                           List<Palette> fringe, boolean crowded) implements TowerEffectDraw {
+                           List<MarkerLook> fringe, boolean crowded) implements TowerEffectDraw {
 
     public LitEnemyDraw {
         fringe = List.copyOf(fringe);

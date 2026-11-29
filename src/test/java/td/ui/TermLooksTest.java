@@ -27,7 +27,7 @@ class TermLooksTest {
     void anEffectsToneIsItsBoardMarker() {
         IconFace face = TermLooks.faceOf(EffectKind.CHILL);
 
-        assertThat(face.tone()).isEqualTo(EnemyFrameBuilder.markerPaletteFor(EffectKind.CHILL));
+        assertThat(face.tone()).isEqualTo(EnemyFrameBuilder.markerLookFor(EffectKind.CHILL));
         assertThat(face.pictogram()).isEqualTo("effect.chill");
     }
 

@@ -1,9 +1,10 @@
 package td.ui;
 
-import td.ui.render.Palette;
+import td.ui.render.MarkerLook;
 import td.ui.render.RankBadge;
 
 import java.awt.BasicStroke;
+import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
@@ -23,7 +24,7 @@ final class RankBadgeArt {
 
     /** A rank badge centred on the origin, as above an enemy on the board. */
     static void paint(Graphics2D g2, RankBadge badge, float badgeSize) {
-        palette(badge).ifPresent(palette -> g2.setColor(Java2DFrameRenderer.colorFor(palette)));
+        color(badge).ifPresent(g2::setColor);
         AffineTransform save = g2.getTransform();
         switch (badge) {
             case ONE_CHEVRON -> paintRankChevron(g2, badgeSize);
@@ -43,11 +44,15 @@ final class RankBadgeArt {
     }
 
     /** The colour a rank badge is drawn in; a grunt has no badge. */
-    static Optional<Palette> palette(RankBadge badge) {
+    static Optional<Color> color(RankBadge badge) {
+        return look(badge).map(MarkerLooks::color);
+    }
+
+    private static Optional<MarkerLook> look(RankBadge badge) {
         return switch (badge) {
-            case ONE_CHEVRON, TWO_CHEVRON -> Optional.of(Palette.RANK_BADGE_CHEVRON);
-            case STAR -> Optional.of(Palette.RANK_BADGE_ELITE);
-            case SKULL -> Optional.of(Palette.RANK_BADGE_BOSS);
+            case ONE_CHEVRON, TWO_CHEVRON -> Optional.of(MarkerLook.RANK_CHEVRON);
+            case STAR -> Optional.of(MarkerLook.RANK_ELITE);
+            case SKULL -> Optional.of(MarkerLook.RANK_BOSS);
             case NONE -> Optional.empty();
         };
     }

@@ -3,6 +3,7 @@ package td.ui;
 import td.ui.render.LightArc;
 import td.ui.render.LightEdgeDraw;
 import td.ui.render.LitEnemyDraw;
+import td.ui.render.MarkerLook;
 import td.ui.render.Palette;
 
 import java.awt.BasicStroke;
@@ -63,8 +64,8 @@ final class BeaconLightArt {
         if (radius < 1f || envelope <= 0f) {
             return;
         }
-        Color warm = Java2DFrameRenderer.colorFor(Palette.TOWER_AURA_LIGHT);
-        Color high = Java2DFrameRenderer.colorFor(Palette.TOWER_AURA_LIGHT_HIGH);
+        Color warm = RoleColors.colorFor(Palette.TOWER_AURA_LIGHT);
+        Color high = RoleColors.colorFor(Palette.TOWER_AURA_LIGHT_HIGH);
         float cell = edge.radius() / 2.5f;
         float cx = edge.centerX();
         float cy = edge.centerY();
@@ -119,7 +120,7 @@ final class BeaconLightArt {
         double b = warm.getBlue() * minShare;
         double weight = minShare;
         for (LightArc arc : arcs) {
-            Color mark = Java2DFrameRenderer.colorFor(arc.palette());
+            Color mark = MarkerLooks.color(arc.look());
             double k = Math.exp(-Math.pow(angularDistance(angle, arc.angleRadians()) / PRISM_SPREAD, 2));
             r += mark.getRed() * k;
             g += mark.getGreen() * k;
@@ -131,8 +132,8 @@ final class BeaconLightArt {
 
     static void litEnemy(Graphics2D g2, LitEnemyDraw lit) {
         float cell = lit.cellPixels();
-        Color warm = Java2DFrameRenderer.colorFor(Palette.TOWER_AURA_LIGHT);
-        Color high = Java2DFrameRenderer.colorFor(Palette.TOWER_AURA_LIGHT_HIGH);
+        Color warm = RoleColors.colorFor(Palette.TOWER_AURA_LIGHT);
+        Color high = RoleColors.colorFor(Palette.TOWER_AURA_LIGHT_HIGH);
         float breath = 0.85f + 0.15f * (float) Math.sin(2 * Math.PI * lit.seconds() / BREATH_SECONDS + lit.phase());
         float k = lit.light() * breath;
         float ex = lit.x();
@@ -189,11 +190,11 @@ final class BeaconLightArt {
     private static void fringe(Graphics2D g2, LitEnemyDraw lit, float k, float ox, float oy, float footX, float footY,
             float nx, float ny) {
         float cell = lit.cellPixels();
-        List<Palette> marks = lit.fringe();
+        List<MarkerLook> marks = lit.fringe();
         int shift = (int) Math.floor(lit.seconds() / FRINGE_SECONDS);
         g2.setStroke(new BasicStroke(0.018f * cell));
         for (int i = 0; i < marks.size(); i++) {
-            Color mark = Java2DFrameRenderer.colorFor(marks.get((i + shift) % marks.size()));
+            Color mark = RoleColors.colorFor(marks.get((i + shift) % marks.size()));
             float off = (0.25f + i * 0.027f) * cell;
             float topOff = (0.07f + i * 0.007f) * cell;
             g2.setColor(alpha(mark, 0.22f * k));
@@ -203,7 +204,7 @@ final class BeaconLightArt {
         float poolY = 0.125f * cell;
         float span = 360f / (marks.size() * 3f);
         for (int i = 0; i < marks.size(); i++) {
-            Color mark = Java2DFrameRenderer.colorFor(marks.get((i + shift) % marks.size()));
+            Color mark = RoleColors.colorFor(marks.get((i + shift) % marks.size()));
             float start = -62 + i * (span + 2f);
             g2.setStroke(new BasicStroke(0.028f * cell));
             g2.setColor(alpha(mark, 0.9f * k));

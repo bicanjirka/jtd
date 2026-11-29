@@ -49,8 +49,8 @@ final class TowerEffectPainter {
             case CannonballDraw stone -> this.projectiles.paintShell(g2, stone);
             case SplashDraw splash -> this.projectiles.paintFilledCircle(g2, splash.palette(), splash.centerX(),
                     splash.centerY(), splash.radius());
-            case ShadowDraw shadow -> TowerMomentArt.sundial(g2, shadow, Java2DFrameRenderer.colorFor(Palette.TOWER_SUNDIAL),
-                    Java2DFrameRenderer.colorFor(Palette.TOWER_SUNDIAL_UMBRA));
+            case ShadowDraw shadow -> TowerMomentArt.sundial(g2, shadow, RoleColors.colorFor(Palette.TOWER_SUNDIAL),
+                    RoleColors.colorFor(Palette.TOWER_SUNDIAL_UMBRA));
             case WardOutlineDraw ward -> this.strokes.paintWardOutline(g2, ward);
             case RingDraw ring -> this.strokes.paintRing(g2, ring);
             case StreamDraw stream -> this.strokes.paintStream(g2, stream);

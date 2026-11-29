@@ -12,7 +12,7 @@ import java.util.OptionalDouble;
  * @param bar       how full its pool or level is, 0 to 1; empty for no bar
  * @param below     the label under the face, whole seconds left; empty for none
  */
-public record IconFace(String pictogram, String monogram, Palette tone, Palette frame, String corner, String numeral,
+public record IconFace(String pictogram, String monogram, ColorRole tone, Palette frame, String corner, String numeral,
                        float elapsed, OptionalDouble bar, Ward ward, boolean faded, String below) {
 
     /** What keeps the term out: nothing, or all of it. */
@@ -21,7 +21,7 @@ public record IconFace(String pictogram, String monogram, Palette tone, Palette 
         IMMUNE
     }
 
-    public static IconFace of(String pictogram, String monogram, Palette tone, Palette frame) {
+    public static IconFace of(String pictogram, String monogram, ColorRole tone, Palette frame) {
         return new IconFace(pictogram, monogram, tone, frame, "", "", 0f, OptionalDouble.empty(), Ward.NONE, false, "");
     }
 

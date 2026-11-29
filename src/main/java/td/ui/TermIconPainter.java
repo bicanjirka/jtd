@@ -1,5 +1,6 @@
 package td.ui;
 
+import td.ui.render.ColorRole;
 import td.ui.render.IconFace;
 import td.ui.render.Palette;
 
@@ -42,8 +43,8 @@ public final class TermIconPainter {
     }
 
     /** The colour a mention's title is written in: the tone lifted the way the symbol's ink is. */
-    static Color ink(Palette tone) {
-        return inkOf(Java2DFrameRenderer.colorFor(tone));
+    static Color ink(ColorRole tone) {
+        return inkOf(RoleColors.colorFor(tone));
     }
 
     /**
@@ -58,7 +59,7 @@ public final class TermIconPainter {
             if (face.faded()) {
                 canvas.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, FADED_ALPHA));
             }
-            Color tone = Java2DFrameRenderer.colorFor(face.tone());
+            Color tone = RoleColors.colorFor(face.tone());
             Color fill = fillOf(tone);
             Color ink = inkOf(tone);
             float arc = Hud.ARC * Math.min(1f, k);
@@ -69,7 +70,7 @@ public final class TermIconPainter {
             paintSweep(canvas, face, k, size, box);
             paintBar(canvas, face, k, size, ink);
             paintWard(canvas, face, k, size, fill);
-            canvas.setColor(Java2DFrameRenderer.colorFor(face.frame()));
+            canvas.setColor(RoleColors.colorFor(face.frame()));
             canvas.setStroke(new BasicStroke(Hud.STROKE));
             canvas.draw(box);
             paintTexts(canvas, face, size);
@@ -191,7 +192,7 @@ public final class TermIconPainter {
         g.setColor(fill);
         g.setStroke(new BasicStroke(3.4f * k, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g.draw(line);
-        g.setColor(Java2DFrameRenderer.colorFor(Palette.TERM_IMMUNE));
+        g.setColor(RoleColors.colorFor(Palette.TERM_IMMUNE));
         g.setStroke(new BasicStroke(1.7f * k, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g.draw(line);
     }

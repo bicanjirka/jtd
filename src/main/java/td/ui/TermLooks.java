@@ -13,6 +13,7 @@ import td.tower.TowerTerm;
 import td.tower.splash.SplashTower;
 import td.tower.upgrade.UpgradeNode;
 import td.ui.render.IconFace;
+import td.ui.render.MarkerLook;
 import td.ui.render.Palette;
 import td.wave.ShapeKeyword;
 
@@ -75,7 +76,7 @@ public final class TermLooks {
 
     /** A kind that helps its carrier reads as a boon, whatever its category. */
     private static TermLook effect(EffectKind kind) {
-        return new TermLook(EnemyFrameBuilder.markerPaletteFor(kind),
+        return new TermLook(EnemyFrameBuilder.markerLookFor(kind),
                 kind.side() == Side.BUFF ? Palette.TERM_FRAME_BOON : frameOf(kind.category()));
     }
 
@@ -102,7 +103,7 @@ public final class TermLooks {
             case LIT -> new TermLook(Palette.TERM_AURA, Palette.TERM_FRAME_TOWER_BUFF);
             case LIGHT, SPOTLIGHT, DAYLIGHT, PRISM -> new TermLook(Palette.TERM_AURA, Palette.TERM_FRAME_MECHANIC);
             case NEST -> new TermLook(Palette.TOWER_SEEKER_BODY, Palette.TERM_FRAME_TOWER_BUFF);
-            case JAMMED -> new TermLook(Palette.DISRUPTION, Palette.TERM_FRAME_TOWER_DEBUFF);
+            case JAMMED -> new TermLook(MarkerLook.DISRUPTION, Palette.TERM_FRAME_TOWER_DEBUFF);
             case FLAME, STREAM, CORE, DRAGONS_BREATH, HEATSTROKE, THERMAL_SHOCK, MELTDOWN ->
                     new TermLook(Palette.TOWER_STREAM_MIDDLE, Palette.TERM_FRAME_MECHANIC);
             case SUNDIAL, FRAILTY, SHADOW -> new TermLook(Palette.TOWER_PULSE_BODY, Palette.TERM_FRAME_MECHANIC);
@@ -131,7 +132,7 @@ public final class TermLooks {
             case ADRENALINE -> Palette.TRAIT_ICON_HURT_SPEED;
             case SKITTISH -> Palette.TRAIT_ICON_HURT_AGILITY;
             case ADAPTATION -> Palette.TRAIT_ICON_PERCENT_RESIST;
-            case JAM -> Palette.DISRUPTION;
+            case JAM -> MarkerLook.DISRUPTION;
             case HIVEMIND -> Palette.TRAIT_ICON_HIVEMIND;
             case CRUMBLE -> Palette.TRAIT_ICON_CRUMBLE;
         }, Palette.TERM_FRAME_TRAIT);
@@ -139,7 +140,7 @@ public final class TermLooks {
 
     /** One tone for every affix: the pips on the board say an enemy has one, and their shapes say which. */
     private static TermLook affix() {
-        return new TermLook(Palette.AFFIXED, Palette.TERM_FRAME_TRAIT);
+        return new TermLook(MarkerLook.AFFIXED, Palette.TERM_FRAME_TRAIT);
     }
 
     /** A shape says how a wave sends a slot, so it wears the round's colours. */
@@ -149,14 +150,14 @@ public final class TermLooks {
 
     private static TermLook ability(AbilityTerm term) {
         return new TermLook(switch (term) {
-            case BRONZE_SHELL, OXHIDE_SHIELD, BRACE, SHIELD_WALL, GUARD, PARRY, AEGIS, HARDEN, PANIC, ECTOPLASM, STONE_SKIN, WARD, LAST_WARD, WARD_MINE -> Palette.STATUS_MARKER_SHIELD;
+            case BRONZE_SHELL, OXHIDE_SHIELD, BRACE, SHIELD_WALL, GUARD, PARRY, AEGIS, HARDEN, PANIC, ECTOPLASM, STONE_SKIN, WARD, LAST_WARD, WARD_MINE -> MarkerLook.SHIELD;
             case BULWARK, ARCANE_WARD -> Palette.STATUS_MARKER_CHARGED;
-            case MEND, RECOVER, REWIND, LAST_RITES, SHED_SKIN, HUNKER, HEALING_POOL, BLOODLUST -> Palette.STATUS_MARKER_HEAL;
-            case BOLT, SIDESTEP, SECOND_WIND, HASTE_FIELD, CHARGE, GUST, VENGEANCE -> Palette.STATUS_MARKER_SPRINTING;
-            case BLINDING_BURST, THUNDERCLAP -> Palette.DISRUPTION;
-            case SPELL_WARD -> Palette.STATUS_MARKER_SPELLPROOF;
-            case LAST_STAND, COMMAND -> Palette.STATUS_MARKER_UNYIELDING;
-            case FADE, SHROUD, PHASE, VANISH -> Palette.STATUS_MARKER_INVISIBLE;
+            case MEND, RECOVER, REWIND, LAST_RITES, SHED_SKIN, HUNKER, HEALING_POOL, BLOODLUST -> MarkerLook.HEAL;
+            case BOLT, SIDESTEP, SECOND_WIND, HASTE_FIELD, CHARGE, GUST, VENGEANCE -> MarkerLook.SPRINTING;
+            case BLINDING_BURST, THUNDERCLAP -> MarkerLook.DISRUPTION;
+            case SPELL_WARD -> MarkerLook.SPELLPROOF;
+            case LAST_STAND, COMMAND -> MarkerLook.UNYIELDING;
+            case FADE, SHROUD, PHASE, VANISH -> MarkerLook.INVISIBLE;
             case REINFORCE, SWARM, BROOD, SPLIT, LAY_EGG, HATCH, PUPATE, BOND, REFORGE, MIRROR_IMAGE -> Palette.TERM_SPAWN;
         }, Palette.TERM_FRAME_ABILITY);
     }

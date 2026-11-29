@@ -2,6 +2,7 @@ package td.ui;
 
 import td.ui.render.BeamDraw;
 import td.ui.render.IceWakeDraw;
+import td.ui.render.MarkerLook;
 import td.ui.render.Palette;
 import td.ui.render.RingDraw;
 import td.ui.render.StreamDraw;
@@ -53,7 +54,7 @@ final class TowerStrokePainter {
         g2.rotate(stream.headingRadians());
         for (int i = 0; i < stream.tongues().size(); i++) {
             StreamDraw.Tongue tongue = stream.tongues().get(i);
-            g2.setColor(ColorAlpha.withAlpha(Java2DFrameRenderer.colorFor(tongue.palette()), Math.round(tongue.alpha() * 255)));
+            g2.setColor(ColorAlpha.withAlpha(RoleColors.colorFor(tongue.palette()), Math.round(tongue.alpha() * 255)));
             g2.fill(tongue(tongue, stream.flicker() * STREAM_TONGUE_SEEDS + i));
         }
         g2.setTransform(save);
@@ -99,7 +100,7 @@ final class TowerStrokePainter {
             dash[i] = WARD_DASH_CELLS[i] * ward.unit();
         }
         Stroke defaultStroke = g2.getStroke();
-        g2.setColor(Java2DFrameRenderer.colorFor(Palette.STATUS_MARKER_SILENCED));
+        g2.setColor(MarkerLooks.color(MarkerLook.SILENCED));
         g2.setStroke(new BasicStroke(Math.max(1f, WARD_STROKE_CELLS * ward.unit()), BasicStroke.CAP_BUTT,
                 BasicStroke.JOIN_ROUND, 1f, dash, 0f));
         Path2D edge = new Path2D.Float(Path2D.WIND_NON_ZERO);
@@ -118,7 +119,7 @@ final class TowerStrokePainter {
             dash[i] = ICE_WAKE_DASH_CELLS[i] * wake.unit();
         }
         Stroke defaultStroke = g2.getStroke();
-        g2.setColor(ColorAlpha.withAlpha(Java2DFrameRenderer.colorFor(Palette.PROJECTILE_FROST), ICE_WAKE_ALPHA));
+        g2.setColor(ColorAlpha.withAlpha(RoleColors.colorFor(Palette.PROJECTILE_FROST), ICE_WAKE_ALPHA));
         g2.setStroke(new BasicStroke(Math.max(1f, ICE_WAKE_STROKE_CELLS * wake.unit()), BasicStroke.CAP_ROUND,
                 BasicStroke.JOIN_ROUND, 1f, dash, 0f));
         float r = wake.radius();
@@ -132,12 +133,12 @@ final class TowerStrokePainter {
         }
         SoftLine.paint(g2, new Ellipse2D.Float(ring.centerX() - ring.radius(), ring.centerY() - ring.radius(),
                 ring.radius() * 2, ring.radius() * 2),
-                ColorAlpha.withAlpha(Java2DFrameRenderer.colorFor(ring.palette()), Math.round(ring.alpha() * 255)));
+                ColorAlpha.withAlpha(RoleColors.colorFor(ring.palette()), Math.round(ring.alpha() * 255)));
     }
 
     void paintBeam(Graphics2D g2, BeamDraw beam) {
         Stroke defaultStroke = g2.getStroke();
-        g2.setColor(ColorAlpha.scaleAlpha(Java2DFrameRenderer.colorFor(beam.palette()), beam.alpha()));
+        g2.setColor(ColorAlpha.scaleAlpha(RoleColors.colorFor(beam.palette()), beam.alpha()));
         g2.setStroke(new BasicStroke(beam.strokeWidth(), BasicStroke.CAP_ROUND, BasicStroke.JOIN_BEVEL));
         g2.draw(new Line2D.Float(beam.fromX(), beam.fromY(), beam.toX(), beam.toY()));
         g2.setStroke(defaultStroke);
@@ -146,8 +147,8 @@ final class TowerStrokePainter {
     /** The streak in short pieces, each brighter, wider and nearer the head colour than the one behind it. */
     void paintTracer(Graphics2D g2, TracerDraw tracer) {
         Stroke defaultStroke = g2.getStroke();
-        Color tail = Java2DFrameRenderer.colorFor(tracer.tail());
-        Color head = Java2DFrameRenderer.colorFor(tracer.head());
+        Color tail = RoleColors.colorFor(tracer.tail());
+        Color head = RoleColors.colorFor(tracer.head());
         float dx = tracer.toX() - tracer.fromX();
         float dy = tracer.toY() - tracer.fromY();
         for (int i = 0; i < TRACER_PIECES; i++) {
@@ -168,7 +169,7 @@ final class TowerStrokePainter {
     void paintTowerStatus(Graphics2D g2, TowerStatusDraw status) {
         AffineTransform save = g2.getTransform();
         g2.translate(status.x(), status.y());
-        g2.setColor(Java2DFrameRenderer.colorFor(status.palette()));
+        g2.setColor(MarkerLooks.color(status.look()));
         g2.fill(GlyphShapes.diamondShape(status.scale()));
         g2.setTransform(save);
     }

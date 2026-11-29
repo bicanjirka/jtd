@@ -4,7 +4,7 @@ This guide is for the moment you choose how something looks: above all, a colour
 level or control. It says what colours mean in this game, what is already taken, and how to pick. Components and layout
 join it when they need a written choice.
 
-The code holds the live values: `Hud`, `Java2DFrameRenderer.colorFor`, `EnemyLooks` and each level's `PathColor` and
+The code holds the live values: `Hud`, `RoleColors.colorFor` and the look tables it reads, `EnemyLooks` and each level's `PathColor` and
 `BoardGround`. A table here is for deciding. When a table and the code disagree on a value, the code is right and the
 table gets fixed.
 

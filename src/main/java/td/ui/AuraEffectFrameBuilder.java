@@ -10,6 +10,7 @@ import td.ui.render.BeamDraw;
 import td.ui.render.LightArc;
 import td.ui.render.LightEdgeDraw;
 import td.ui.render.LitEnemyDraw;
+import td.ui.render.MarkerLook;
 import td.ui.render.Palette;
 import td.ui.render.TowerStatusDraw;
 import td.util.ThreadConfined;
@@ -76,7 +77,7 @@ final class AuraEffectFrameBuilder {
         this.litEnemies(tower, aura);
         if (this.selection.isOn(tower)) {
             for (Tower lit : aura.litTowers()) {
-                this.frame.add(new TowerStatusDraw(Palette.TOWER_AURA_LIT_MARK, lit.getBoardX() + this.scale * 0.15f,
+                this.frame.add(new TowerStatusDraw(MarkerLook.LIT, lit.getBoardX() + this.scale * 0.15f,
                         lit.getBoardY() + this.scale * 0.85f, this.scale * TowerEffectFrameBuilder.STATUS_MARKER_SCALE_FRACTION));
             }
         }
@@ -93,7 +94,7 @@ final class AuraEffectFrameBuilder {
             return;
         }
         List<LightArc> arcs = aura.prismArcs().stream()
-                .map(arc -> new LightArc(arc.angleRadians(), markPalette(arc.mark()))).toList();
+                .map(arc -> new LightArc(arc.angleRadians(), markLook(arc.mark()))).toList();
         this.frame.add(new LightEdgeDraw(tower.getX(), tower.getY(), tower.getRangeReal(), progress, arcs));
     }
 
@@ -103,8 +104,8 @@ final class AuraEffectFrameBuilder {
         if (inside.isEmpty()) {
             return;
         }
-        List<Palette> fringe = aura.prismArcs().stream().map(PrismArc::mark).distinct()
-                .sorted(Comparator.naturalOrder()).map(AuraEffectFrameBuilder::markPalette).toList();
+        List<MarkerLook> fringe = aura.prismArcs().stream().map(PrismArc::mark).distinct()
+                .sorted(Comparator.naturalOrder()).map(AuraEffectFrameBuilder::markLook).toList();
         float edge = LIT_ENEMY_EDGE_CELLS * this.scale;
         int index = 0;
         for (EnemyMob enemy : inside) {
@@ -122,14 +123,14 @@ final class AuraEffectFrameBuilder {
         }
     }
 
-    private static Palette markPalette(PrismMark mark) {
+    private static MarkerLook markLook(PrismMark mark) {
         return switch (mark) {
-            case SUNDER -> Palette.STATUS_MARKER_SUNDERED;
-            case CRACK -> Palette.STATUS_MARKER_CRACKED;
-            case UNRAVEL -> Palette.STATUS_MARKER_UNRAVELED;
-            case SINGE -> Palette.STATUS_MARKER_SINGED;
-            case VULNERABLE -> Palette.STATUS_MARKER_VULNERABLE;
-            case TOLL -> Palette.STATUS_MARKER_TOLL;
+            case SUNDER -> MarkerLook.SUNDERED;
+            case CRACK -> MarkerLook.CRACKED;
+            case UNRAVEL -> MarkerLook.UNRAVELED;
+            case SINGE -> MarkerLook.SINGED;
+            case VULNERABLE -> MarkerLook.VULNERABLE;
+            case TOLL -> MarkerLook.TOLL;
         };
     }
 }

@@ -203,7 +203,7 @@
    `TowerFoundations` (naming its builder: a foundation per tier and pose, a head if it aims, in the tower's own
    `td.ui` class, `SniperFoundation` and so on), the cases in
    `TowerSpriteFrameBuilder.lookFor` and `bodyPaletteFor`, and that tone's `Palette` constant, whose
-   `colorFor` case reads the row.
+   `RoleColors.colorFor` case reads the row.
 5. Its tree, named in its blueprint: one static `UpgradeTree.of(tiers, nodes, clusters)` (`forked` with a fork), its
    nodes listed tier 0 first, in a content class of the tower's package (`*Upgrades`) beside
    the `MechanicCatalogue` of what its nodes bring. The tower reads the few nodes it needs from there by name. Anything the tower does beyond its basic attack is a tier 0 node, never

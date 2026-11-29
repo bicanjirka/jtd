@@ -8,7 +8,9 @@ import td.term.Term;
 import td.tower.TowerStat;
 import td.tower.TowerStatRow;
 import td.tower.TowerTerm;
+import td.ui.render.ColorRole;
 import td.ui.render.IconFace;
+import td.ui.render.MarkerLook;
 import td.ui.render.Palette;
 import td.ui.render.SheetLine.Glyph;
 
@@ -61,12 +63,12 @@ final class StatLooks {
             case MAGIC_RESIST -> StatLook.toned(Glyph.HOLLOW_SHIELD, Palette.DAMAGE_MAGIC);
             case PLATING -> StatLook.toned(Glyph.FILLED_SHIELD, Palette.DAMAGE_PHYSICAL);
             case INSULATION -> StatLook.toned(Glyph.FILLED_SHIELD, Palette.DAMAGE_MAGIC);
-            case RESILIENCE -> StatLook.toned(Glyph.HOLLOW_SPARK, Palette.CRIT_SPARK);
+            case RESILIENCE -> StatLook.toned(Glyph.HOLLOW_SPARK, MarkerLook.CRIT_SPARK);
             case AGILITY -> StatLook.plain(Glyph.CROSSHAIR);
             case PHYSICAL_DAMAGE_TAKEN -> StatLook.toned(Glyph.CRACKED_SHIELD, Palette.DAMAGE_PHYSICAL);
             case MAGIC_DAMAGE_TAKEN -> StatLook.toned(Glyph.CRACKED_SHIELD, Palette.DAMAGE_MAGIC);
             case PERIODIC_DAMAGE_TAKEN -> StatLook.plain(Glyph.CRACKED_SHIELD);
-            case SPIRIT, REGENERATION -> StatLook.toned(Glyph.PLUS, Palette.STATUS_MARKER_HEAL);
+            case SPIRIT, REGENERATION -> StatLook.toned(Glyph.PLUS, MarkerLook.HEAL);
             case TENACITY -> StatLook.plain(Glyph.HOLLOW_DIAMOND);
             case STEALTH -> StatLook.face(TermLooks.faceOf(EffectKind.INVISIBLE));
         };
@@ -84,7 +86,7 @@ final class StatLooks {
             case SECOND_MISSILE_DAMAGE, SHATTER_DAMAGE -> StatLook.toned(Glyph.CHEVRON, Palette.DAMAGE_MAGIC);
             case STREAM -> StatLook.face(TermLooks.faceOf(TowerTerm.STREAM));
             case RELOAD -> StatLook.plain(Glyph.FILLED_DIAMOND);
-            case CRIT_CHANCE, CRIT_MULTIPLIER -> StatLook.toned(Glyph.SPARK, Palette.CRIT_SPARK);
+            case CRIT_CHANCE, CRIT_MULTIPLIER -> StatLook.toned(Glyph.SPARK, MarkerLook.CRIT_SPARK);
             case AIM_STACKS, AIM_STACKS_PER_SHOT -> StatLook.face(TermLooks.faceOf(TowerTerm.STEADY_AIM));
             case ARMOR_PENETRATION, ARMOR_PENETRATION_FLAT -> StatLook.toned(Glyph.PIERCE, Palette.DAMAGE_PHYSICAL);
             case MAGIC_PENETRATION, MAGIC_PENETRATION_FLAT -> StatLook.toned(Glyph.PIERCE, Palette.DAMAGE_MAGIC);
@@ -99,7 +101,7 @@ final class StatLooks {
             case NEST_CAPACITY -> StatLook.plain(Glyph.PIP);
             case HUNT_RADIUS -> StatLook.plain(Glyph.COMET);
             case BOUNTY -> StatLook.face(TermLooks.faceOf(StatusTerm.CASH));
-            case DISRUPTION_TAKEN -> StatLook.toned(Glyph.FILLED_DIAMOND, Palette.DISRUPTION);
+            case DISRUPTION_TAKEN -> StatLook.toned(Glyph.FILLED_DIAMOND, MarkerLook.DISRUPTION);
         };
     }
 
@@ -122,13 +124,13 @@ final class StatLooks {
     /**
      * A stat's mark: a glyph, in a tone or unmarked, or a face painted in its place.
      */
-    record StatLook(Glyph glyph, Optional<Palette> tone, Optional<IconFace> face) {
+    record StatLook(Glyph glyph, Optional<ColorRole> tone, Optional<IconFace> face) {
 
         static StatLook plain(Glyph glyph) {
             return new StatLook(glyph, Optional.empty(), Optional.empty());
         }
 
-        static StatLook toned(Glyph glyph, Palette tone) {
+        static StatLook toned(Glyph glyph, ColorRole tone) {
             return new StatLook(glyph, Optional.of(tone), Optional.empty());
         }
 
@@ -139,7 +141,7 @@ final class StatLooks {
         /** The colour a mention of the stat writes its word in. */
         Color word() {
             return this.face.map(found -> TermIconPainter.ink(found.tone()))
-                    .orElseGet(() -> this.tone.map(Java2DFrameRenderer::colorFor).orElse(Hud.FOREGROUND));
+                    .orElseGet(() -> this.tone.map(RoleColors::colorFor).orElse(Hud.FOREGROUND));
         }
     }
 }

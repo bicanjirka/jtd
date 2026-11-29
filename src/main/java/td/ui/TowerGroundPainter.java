@@ -49,7 +49,7 @@ final class TowerGroundPainter {
 
     /** One green up arrow in the cell's top-left corner, the same whichever tier the upgrade is in. */
     void paintUpgradeArrow(Graphics2D g2, TowerSpriteDraw sprite, int scale) {
-        Color fill = Java2DFrameRenderer.colorFor(Palette.TOWER_UPGRADE_READY);
+        Color fill = RoleColors.colorFor(Palette.TOWER_UPGRADE_READY);
         Stamps.paint(g2, new UpgradeArrowLook(scale, fill), sprite.centerX() - scale * (0.5f - UPGRADE_ARROW_INSET),
                 sprite.centerY() - scale * (0.5f - UPGRADE_ARROW_INSET), scale * UPGRADE_ARROW_SIZE * 1.5,
                 g -> paintUpgradeArrow(g, scale, fill));

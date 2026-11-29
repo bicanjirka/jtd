@@ -38,7 +38,7 @@ public final class TowerArtGame {
 
     /** The "an upgrade is ready" arrow round the pen's origin. */
     public static void paintUpgradeArrow(Graphics2D g) {
-        TowerGroundPainter.paintUpgradeArrow(g, 1, Java2DFrameRenderer.colorFor(td.ui.render.Palette.TOWER_UPGRADE_READY));
+        TowerGroundPainter.paintUpgradeArrow(g, 1, RoleColors.colorFor(td.ui.render.Palette.TOWER_UPGRADE_READY));
     }
 
     private static td.ui.render.LoadedMissile missile(String kind) {

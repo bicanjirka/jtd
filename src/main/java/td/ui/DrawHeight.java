@@ -32,11 +32,11 @@ import td.ui.render.IceWakeDraw;
 import td.ui.render.LaserDraw;
 import td.ui.render.LightEdgeDraw;
 import td.ui.render.LitEnemyDraw;
+import td.ui.render.MarkerLook;
 import td.ui.render.MissMarkDraw;
 import td.ui.render.MissileDraw;
 import td.ui.render.MuzzleBlastDraw;
 import td.ui.render.NestDraw;
-import td.ui.render.Palette;
 import td.ui.render.PumpSteamDraw;
 import td.ui.render.RankBadgeDraw;
 import td.ui.render.RefundMarkDraw;
@@ -85,7 +85,7 @@ enum DrawHeight {
             case TowerSpriteDraw _, EnemyBodyDraw _ -> STANDING;
             case EnemyBarsDraw _, EnemyDotsDraw _, RankBadgeDraw _, AffixPipsDraw _, HexRuneDraw _, MissMarkDraw _,
                  TollMarkDraw _, SilenceMarkDraw _, TowerStatusDraw _, RefundMarkDraw _, UpgradeArrowDraw _ -> SIGNAL;
-            case EnemyRingDraw ring -> ring.palette() == Palette.SELECTION ? SIGNAL : GROUND;
+            case EnemyRingDraw ring -> ring.look() == MarkerLook.SELECTION ? SIGNAL : GROUND;
             case BlastGroundDraw _, SplashDraw _, RingDraw _, ShadowDraw _, WardOutlineDraw _, IceWakeDraw _,
                  SpellBlastDraw _, LightEdgeDraw _ -> GROUND;
             case ZoneDetailDraw _, ZoneGroundPieceDraw _, EnemyFadeDraw _, EnemyEmissionDraw _, EnemyTintDraw _,

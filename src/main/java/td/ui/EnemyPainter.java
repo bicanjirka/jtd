@@ -16,8 +16,8 @@ import td.ui.render.EnemyOverlayDraw;
 import td.ui.render.EnemyRingDraw;
 import td.ui.render.EnemyTintDraw;
 import td.ui.render.HexRuneDraw;
+import td.ui.render.MarkerLook;
 import td.ui.render.MissMarkDraw;
-import td.ui.render.Palette;
 import td.ui.render.RankBadgeDraw;
 import td.ui.render.SilenceMarkDraw;
 import td.ui.render.TollMarkDraw;
@@ -85,7 +85,7 @@ final class EnemyPainter {
     void paintCritSpark(Graphics2D g2, CritSparkDraw spark) {
         AffineTransform save = g2.getTransform();
         g2.translate(spark.x(), spark.y());
-        g2.setColor(ColorAlpha.withAlpha(Java2DFrameRenderer.colorFor(spark.palette()),
+        g2.setColor(ColorAlpha.withAlpha(MarkerLooks.color(spark.look()),
                 Math.round((1f - spark.fadeProgress()) * 255f)));
         float sparkScale = spark.scale() * (1f + spark.fadeProgress());
         g2.rotate(spark.rotation());
@@ -108,7 +108,7 @@ final class EnemyPainter {
     /** A grey "miss" beside the enemy that dodged, rising a little as it fades. */
     private static void paintMissMark(Graphics2D g2, MissMarkDraw miss) {
         g2.setFont(MISS_MARK_FONT);
-        g2.setColor(ColorAlpha.withAlpha(Java2DFrameRenderer.colorFor(Palette.MISS_MARK),
+        g2.setColor(ColorAlpha.withAlpha(MarkerLooks.color(MarkerLook.MISS),
                 Math.round((1f - miss.fadeProgress()) * 255f)));
         float baseline = miss.y() + g2.getFontMetrics().getAscent() / 2f - MISS_MARK_RISE * miss.fadeProgress();
         g2.drawString(MISS_TEXT, miss.x() + MISS_MARK_GAP, baseline);
@@ -121,7 +121,7 @@ final class EnemyPainter {
         }
         SoftLine.paint(g2, new Ellipse2D.Float(ring.centerX() - ring.radius(), ring.centerY() - ring.radius(),
                 ring.radius() * 2, ring.radius() * 2),
-                ColorAlpha.withAlpha(Java2DFrameRenderer.colorFor(ring.palette()), Math.round(ring.alpha() * 255)));
+                ColorAlpha.withAlpha(MarkerLooks.color(ring.look()), Math.round(ring.alpha() * 255)));
     }
 
     /** A ring growing from nothing as it fades, for a cast or a spawn; quiet, since many can fire at once. */
@@ -131,7 +131,7 @@ final class EnemyPainter {
             return;
         }
         Stroke defaultStroke = g2.getStroke();
-        g2.setColor(ColorAlpha.withAlpha(Java2DFrameRenderer.colorFor(pulse.palette()),
+        g2.setColor(ColorAlpha.withAlpha(MarkerLooks.color(pulse.look()),
                 Math.round((1f - pulse.progress()) * EFFECT_PULSE_ALPHA)));
         g2.setStroke(new BasicStroke(EFFECT_PULSE_STROKE_WIDTH));
         g2.draw(new Ellipse2D.Float(pulse.centerX() - radius, pulse.centerY() - radius, radius * 2, radius * 2));

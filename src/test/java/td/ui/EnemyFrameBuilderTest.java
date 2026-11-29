@@ -25,7 +25,7 @@ import td.ui.render.EnemyEggDraw;
 import td.ui.render.EnemyEmissionDraw;
 import td.ui.render.EnemyOverlayDraw;
 import td.ui.render.EnemyRingDraw;
-import td.ui.render.Palette;
+import td.ui.render.MarkerLook;
 import td.ui.render.RankBadgeDraw;
 import td.world.GameWorld;
 
@@ -87,7 +87,7 @@ class EnemyFrameBuilderTest {
     }
 
     private static boolean isJammingRing(EnemyOverlayDraw draw) {
-        return draw instanceof EnemyRingDraw ring && ring.palette() == Palette.DISRUPTION;
+        return draw instanceof EnemyRingDraw ring && ring.look() == MarkerLook.DISRUPTION;
     }
 
     @Test
@@ -228,7 +228,7 @@ class EnemyFrameBuilderTest {
         assertThat(overlays).filteredOn(EnemyRingDraw.class::isInstance).map(EnemyRingDraw.class::cast)
                 .singleElement()
                 .satisfies(ring -> {
-                    assertThat(ring.palette()).isEqualTo(Palette.DISRUPTION);
+                    assertThat(ring.look()).isEqualTo(MarkerLook.DISRUPTION);
                     assertThat(ring.radius()).isEqualTo(jammer.definition().disruption().orElseThrow().radius());
                 });
     }

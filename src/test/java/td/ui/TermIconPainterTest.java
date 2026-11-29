@@ -2,6 +2,7 @@ package td.ui;
 
 import org.junit.jupiter.api.Test;
 import td.ui.render.IconFace;
+import td.ui.render.MarkerLook;
 import td.ui.render.Palette;
 
 import java.awt.Color;
@@ -29,19 +30,19 @@ class TermIconPainterTest {
 
     @Test
     void anImmuneFaceDrawsItsSlashAcrossTheDiagonal() {
-        IconFace face = IconFace.of("effect.burn", "Bu", Palette.STATUS_MARKER_BURN, Palette.TERM_FRAME_AFFLICTION)
+        IconFace face = IconFace.of("effect.burn", "Bu", MarkerLook.BURN, Palette.TERM_FRAME_AFFLICTION)
                 .withWard(IconFace.Ward.IMMUNE);
 
         BufferedImage image = paint(face);
 
-        assertThat(distance(image.getRGB(10, 10), Java2DFrameRenderer.colorFor(Palette.TERM_IMMUNE)))
+        assertThat(distance(image.getRGB(10, 10), RoleColors.colorFor(Palette.TERM_IMMUNE)))
                 .isLessThan(60);
     }
 
     @Test
     void aFaceWithoutArtPaintsItsMonogram() {
-        IconFace blank = IconFace.of("none", "", Palette.STATUS_MARKER_BURN, Palette.TERM_FRAME_AFFLICTION);
-        IconFace named = IconFace.of("none", "Ab", Palette.STATUS_MARKER_BURN, Palette.TERM_FRAME_AFFLICTION);
+        IconFace blank = IconFace.of("none", "", MarkerLook.BURN, Palette.TERM_FRAME_AFFLICTION);
+        IconFace named = IconFace.of("none", "Ab", MarkerLook.BURN, Palette.TERM_FRAME_AFFLICTION);
 
         BufferedImage without = paint(blank);
         BufferedImage with = paint(named);

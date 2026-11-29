@@ -4,7 +4,7 @@ import td.ui.render.CurseDraw;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.HexGlyph;
 import td.ui.render.HexRuneDraw;
-import td.ui.render.Palette;
+import td.ui.render.MarkerLook;
 import td.ui.render.ShockDraw;
 import td.ui.render.SpellBlastDraw;
 import td.ui.render.SpellOrbDraw;
@@ -140,10 +140,10 @@ final class SpellArt {
 
     /** The colour of the hex {@code glyph} stands for, its status mark's. */
     static Color hexColor(HexGlyph glyph) {
-        return Java2DFrameRenderer.colorFor(switch (glyph) {
-            case DOOM -> Palette.STATUS_MARKER_DOOM;
-            case BLIGHT -> Palette.STATUS_MARKER_BLIGHT;
-            case BACKLASH -> Palette.STATUS_MARKER_BACKLASH;
+        return MarkerLooks.color(switch (glyph) {
+            case DOOM -> MarkerLook.DOOM;
+            case BLIGHT -> MarkerLook.BLIGHT;
+            case BACKLASH -> MarkerLook.BACKLASH;
         });
     }
 

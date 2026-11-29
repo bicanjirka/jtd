@@ -15,7 +15,7 @@ import java.awt.geom.Rectangle2D;
  */
 final class CashMark {
 
-    private static final Color INK = Java2DFrameRenderer.colorFor(Palette.TERM_STATUS_CASH);
+    private static final Color INK = RoleColors.colorFor(Palette.TERM_STATUS_CASH);
     private static final Color OUTLINE = new Color(18, 18, 20);
     private static final float STROKE_UNITS = 1.75f;
     private static final float OUTLINE_UNITS = 1.4f;

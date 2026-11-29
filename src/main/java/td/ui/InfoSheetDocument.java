@@ -2,8 +2,10 @@ package td.ui;
 
 import td.term.TermNumbers;
 import td.term.TermText;
+import td.ui.render.ColorRole;
 import td.ui.render.IconFace;
 import td.ui.render.InfoSheet;
+import td.ui.render.MarkerLook;
 import td.ui.render.Palette;
 import td.ui.render.SheetIcon;
 import td.ui.render.SheetLine;
@@ -63,9 +65,9 @@ final class InfoSheetDocument {
     private static final int STRIP_HEIGHT = 10;
     private static final int STRIP_GAP = 2;
     private static final Font STRIP_FONT = Hud.font(Font.PLAIN, Hud.MICRO);
-    private static final Color SHIELD_ANY = Java2DFrameRenderer.colorFor(Palette.STATUS_MARKER_SHIELD).darker().darker();
-    private static final Color SHIELD_PHYSICAL = Java2DFrameRenderer.colorFor(Palette.DAMAGE_PHYSICAL).darker().darker();
-    private static final Color SHIELD_MAGIC = Java2DFrameRenderer.colorFor(Palette.DAMAGE_MAGIC).darker().darker();
+    private static final Color SHIELD_ANY = MarkerLooks.color(MarkerLook.SHIELD).darker().darker();
+    private static final Color SHIELD_PHYSICAL = RoleColors.colorFor(Palette.DAMAGE_PHYSICAL).darker().darker();
+    private static final Color SHIELD_MAGIC = RoleColors.colorFor(Palette.DAMAGE_MAGIC).darker().darker();
     private static final int RANK_FONT_SIZE = Hud.CAPTION;
     private static final int PROSE_FONT_SIZE = Hud.CAPTION;
     private static final int GAP_FONT_SIZE = 4;
@@ -216,7 +218,7 @@ final class InfoSheetDocument {
         SimpleAttributeSet name = new SimpleAttributeSet();
         StyleConstants.setBold(name, true);
         this.insert(" " + header.name() + "\t", name);
-        Optional<Color> badgeColor = RankBadgeArt.palette(header.badge()).map(Java2DFrameRenderer::colorFor);
+        Optional<Color> badgeColor = RankBadgeArt.color(header.badge());
         badgeColor.ifPresent(_ -> this.icon(new PaintedIcon(GLYPH_BOX, GLYPH_BOX,
                 g2 -> RankBadgeArt.paint(g2, header.badge(), BADGE_SIZE))));
         SimpleAttributeSet rank = colored(badgeColor.orElse(PROSE_COLOR));
@@ -365,7 +367,7 @@ final class InfoSheetDocument {
     }
 
     /** A face where there is one, else the glyph in its tone. */
-    private void mark(SheetLine.Glyph glyph, Optional<Palette> tone, Optional<IconFace> face) {
+    private void mark(SheetLine.Glyph glyph, Optional<ColorRole> tone, Optional<IconFace> face) {
         this.icon(face.map(shown -> new PaintedIcon(TermIconPainter.MENTION, TermIconPainter.MENTION,
                         g2 -> paintFace(g2, shown, TermIconPainter.MENTION)))
                 .orElseGet(() -> new PaintedIcon(GLYPH_BOX, GLYPH_BOX,
@@ -384,7 +386,7 @@ final class InfoSheetDocument {
     }
 
     private void sentence(SheetLine.Sentence sentence) {
-        Optional<Palette> tone = sentence.tone();
+        Optional<ColorRole> tone = sentence.tone();
         sentence.glyph().ifPresent(glyph -> {
             this.icon(new PaintedIcon(GLYPH_BOX, GLYPH_BOX, g2 -> this.renderer.paintRowGlyph(g2, glyph, tone, GLYPH_SIZE)));
             this.insert(" ", new SimpleAttributeSet());
