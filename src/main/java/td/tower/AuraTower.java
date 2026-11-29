@@ -21,6 +21,7 @@ import td.tower.aura.PrismArc;
 import td.tower.aura.PrismMark;
 import td.tower.aura.RevealedEnemy;
 import td.tower.aura.Spotlight;
+import td.tower.cinder.CinderTower;
 import td.tower.targeting.InRangeTargetQuery;
 import td.tower.upgrade.OwnedMechanics;
 import td.tower.upgrade.UpgradeState;

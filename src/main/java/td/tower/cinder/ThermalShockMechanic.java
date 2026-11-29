@@ -6,7 +6,7 @@ import td.term.TermText;
 import td.tower.TowerTerm;
 
 /** Thermal Shock: more Flame into an enemy another tower holds. */
-public final class ThermalShockMechanic implements CinderMechanic {
+final class ThermalShockMechanic implements CinderMechanic {
 
     private static final float MORE = 0.5f;
 

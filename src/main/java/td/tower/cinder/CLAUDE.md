@@ -1,6 +1,6 @@
 # `td.tower.cinder`
 
-Constraints for `CinderTower` (in `td.tower`) and its mechanics in this package. The
+Constraints for `CinderTower` and its mechanics in this package. The
 rules shared by every tower are in `td/tower/CLAUDE.md`.
 
 - The Scorcher deals no direct damage: while it streams, every enemy in its cone takes Flame as fuel for its burn,

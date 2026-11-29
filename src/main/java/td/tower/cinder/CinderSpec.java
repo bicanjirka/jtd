@@ -18,7 +18,7 @@ import td.tower.targeting.Viewpoint;
  * @param meltdown      what each point of an enemy's armor and plating adds to the fuel it takes, 0 for nothing
  * @param thermalShock  how much more it pours into a held enemy, 1 for no more
  */
-public record CinderSpec(Reach reach, EffectKind fire, FlameBand core, FlameBand middle, boolean singe,
+record CinderSpec(Reach reach, EffectKind fire, FlameBand core, FlameBand middle, boolean singe,
                          boolean dragonsBreath, boolean heatstroke, float meltdown, float thermalShock) {
 
     /** The nearest visible enemy in range, a plain burn, no bands and no Singe. */

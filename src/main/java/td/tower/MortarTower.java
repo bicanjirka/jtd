@@ -18,6 +18,7 @@ import td.stat.StatBreakdown;
 import td.stat.StatPart;
 import td.term.TermNumbers;
 import td.term.TermText;
+import td.tower.cinder.CinderTower;
 import td.tower.mortar.BlastMark;
 import td.tower.mortar.ConcussionMechanic;
 import td.tower.mortar.FlareMechanic;

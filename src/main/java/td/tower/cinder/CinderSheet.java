@@ -22,7 +22,7 @@ import java.util.Set;
 import java.util.function.Function;
 
 /** What a Scorcher's sheet says of it: its flame, what a whole stream gives an enemy, and the burn it pours. */
-public final class CinderSheet implements TowerSheetContent {
+final class CinderSheet implements TowerSheetContent {
 
     private static final SheetHeading HEADING = SheetHeading.of(
             "Streams flame into everything in its cone, then reloads; what it pours goes on hurting.", "nearest");

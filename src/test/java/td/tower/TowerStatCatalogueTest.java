@@ -3,6 +3,7 @@ package td.tower;
 import org.junit.jupiter.api.Test;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
+import td.tower.cinder.CinderTower;
 import td.tower.upgrade.Mechanic;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.UpgradeNode;

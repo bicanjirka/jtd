@@ -3,7 +3,6 @@ package td.fixtures;
 import td.stat.StatModifiers;
 import td.term.TermText;
 import td.tower.AuraTower;
-import td.tower.CinderTower;
 import td.tower.ComposedTower;
 import td.tower.MortarTower;
 import td.tower.PulseTower;
@@ -15,6 +14,7 @@ import td.tower.TowerFactory;
 import td.tower.TowerRecord;
 import td.tower.TowerStat;
 import td.tower.TowerTally;
+import td.tower.cinder.CinderTower;
 import td.world.GameWorld;
 
 import java.util.List;

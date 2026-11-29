@@ -1,4 +1,4 @@
-package td.tower;
+package td.tower.cinder;
 
 import td.damage.Damage;
 import td.damage.DamageUnits;
@@ -6,14 +6,23 @@ import td.effect.Effect;
 import td.effect.EffectKind;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
-import td.tower.cinder.Caught;
-import td.tower.cinder.CinderMechanic;
-import td.tower.cinder.CinderSheet;
-import td.tower.cinder.CinderSpec;
-import td.tower.cinder.CinderUpgrades;
-import td.tower.cinder.HeatstrokeMechanic;
-import td.tower.cinder.SingeMechanic;
-import td.tower.cinder.StreamLook;
+import td.tower.BuffEmitter;
+import td.tower.FireClock;
+import td.tower.MomentMemory;
+import td.tower.ShotArming;
+import td.tower.Tower;
+import td.tower.TowerBaseStats;
+import td.tower.TowerBlueprint;
+import td.tower.TowerFactory;
+import td.tower.TowerHits;
+import td.tower.TowerKind;
+import td.tower.TowerSheetContent;
+import td.tower.TowerSite;
+import td.tower.TowerStat;
+import td.tower.TowerStatPublisher;
+import td.tower.TowerStats;
+import td.tower.TowerVisitor;
+import td.tower.TurretAim;
 import td.tower.targeting.InRangeTargetQuery;
 import td.tower.targeting.InWedgeTargetQuery;
 import td.tower.targeting.NearestSelector;
@@ -53,7 +62,7 @@ public final class CinderTower implements TowerKind {
     /** The reload is paid on the fire clock in periods of this many ticks, so attack speed shortens it alone. */
     private static final int RELOAD_PERIOD_TICKS = Math.round(TickRate.TICKS_PER_SECOND);
     private static final double MAX_TURN_RADIANS_PER_TICK = 0.3;
-    static final TowerBaseStats BASE = new TowerBaseStats(FLAME_POINTS, RANGE, 0)
+    public static final TowerBaseStats BASE = new TowerBaseStats(FLAME_POINTS, RANGE, 0)
             .with(TowerStat.CONE_WIDTH, (float) Math.toRadians(CONE_DEGREES))
             .with(TowerStat.STREAM, STREAM_TICKS).with(TowerStat.RELOAD, RELOAD_TICKS);
 
@@ -80,6 +89,12 @@ public final class CinderTower implements TowerKind {
         this.turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, site.restHeading());
         this.nearest = PreferringSelector.priority(new NearestSelector(site.centerX(), site.centerY()));
         this.streamStats = published.stats();
+    }
+
+    /** What a Scorcher is built from: it pours into {@code enemies}. */
+    public static TowerBlueprint<CinderTower> blueprint(EnemyRegistry enemies) {
+        return new TowerBlueprint<>(TowerFactory.Type.CINDER, CinderUpgrades.TREE, BASE,
+                parts -> new CinderTower(parts.site(), parts.published(), parts.arming(), parts.hits(), enemies));
     }
 
     @Override

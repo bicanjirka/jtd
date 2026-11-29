@@ -5,7 +5,7 @@ import td.stat.EnemyStat;
 import td.term.TermText;
 
 /** Meltdown: a burning enemy's armor and plating burn it, each point adding to the fuel it takes. */
-public final class MeltdownMechanic implements CinderMechanic {
+final class MeltdownMechanic implements CinderMechanic {
 
     private static final float PER_POINT = 0.006f;
 

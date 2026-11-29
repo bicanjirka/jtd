@@ -8,7 +8,7 @@ import td.tower.TowerTerm;
 import java.util.Set;
 
 /** Soulfire: all its fire is Soulfire, which burns what is immune to Burn and deals Shadow damage. */
-public final class SoulfireMechanic implements CinderMechanic {
+final class SoulfireMechanic implements CinderMechanic {
 
     @Override
     public CinderSpec refineSpec(CinderSpec spec) {

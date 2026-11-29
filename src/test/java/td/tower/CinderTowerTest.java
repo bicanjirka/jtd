@@ -12,6 +12,7 @@ import td.fixtures.FakeEnemyMob;
 import td.fixtures.TowerFixtures;
 import td.fixtures.UpgradePaths;
 import td.fixtures.WorldFixtures;
+import td.tower.cinder.CinderTower;
 import td.tower.cinder.HeatstrokeMechanic;
 import td.util.TickRate;
 import td.world.GameWorld;

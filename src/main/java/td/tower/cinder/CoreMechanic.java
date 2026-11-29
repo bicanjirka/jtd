@@ -5,7 +5,7 @@ import td.term.TermText;
 import td.tower.TowerTerm;
 
 /** Core: the middle of the cone, where its target stands, pours more, all the way out to its reach. */
-public final class CoreMechanic implements CinderMechanic {
+final class CoreMechanic implements CinderMechanic {
 
     private static final float SHARE = 0.25f;
     private static final float MORE = 0.4f;

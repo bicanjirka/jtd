@@ -1,5 +1,7 @@
 package td.tower;
 
+import td.tower.cinder.CinderTower;
+
 /**
  * Double dispatch over the kinds of tower, so rendering needs no type checks: each method is handed the tower and
  * its kind's behaviour, whose own state it reads. Adding a method forces every visitor to handle the new kind.
