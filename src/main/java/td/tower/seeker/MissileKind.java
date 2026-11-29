@@ -1,10 +1,14 @@
 package td.tower.seeker;
 
+import td.damage.AttackProfile;
 import td.effect.IceKind;
 import td.projectile.MissileLook;
+import td.projectile.ProjectileStats;
+import td.tower.TowerSite;
 import td.tower.TowerStat;
 import td.tower.TowerStats;
 import td.tower.TowerTerm;
+import td.tower.proc.HitAdjustment;
 
 /**
  * A kind of missile the Aerie's nest holds, fixed as the missile is drawn: what its hit deals and what its freeze is
@@ -59,5 +63,17 @@ public enum MissileKind {
     /** Whether its hit stops its enemy's regeneration for as long as the freeze it brings. */
     public boolean withers() {
         return this.withers;
+    }
+
+    /** What its hit is sent as at {@code stats} under {@code adjustment}: Shadow for a kind that deals Shadow. */
+    AttackProfile profileOf(TowerStats stats, HitAdjustment adjustment) {
+        AttackProfile profile = adjustment.applyTo(stats.attack());
+        return this.shadow ? profile.asShadow() : profile;
+    }
+
+    /** How it flies at {@code stats} from {@code site}: a missile faster than the base streaks. */
+    ProjectileStats flight(TowerStats stats, TowerSite site) {
+        float speed = stats.value(TowerStat.PROJECTILE_SPEED);
+        return ProjectileStats.of(site.pixelsPerTick(speed)).withLook(this.look).withStreak(speed > SeekerTower.MISSILE_SPEED);
     }
 }

@@ -22,12 +22,12 @@ rules shared by every tower are in `td/tower/CLAUDE.md`.
   (`IceKind.strongerOf`, in `ActiveEffects`) and it ends when it would have; the ledger then holds it as the new
   kind's (`FrozenLedger.retake`), which is no new freeze. Each new freeze is counted for the release and for Feeding; a release
   that falls due fires on the tower's next tick, never from inside the hit.
-- The `FrozenLedger` only watches the enemies the tower froze, for the tick their freeze ends, death included: what
+- The `FrozenLedger` (in `SeekerIce`) only watches the enemies the tower froze, for the tick their freeze ends, death included: what
   rides the ice (`IceRider`) acts around the freezes the ledger holds or as one ends, never on a freeze another tower
   made.
 - How strong the ice is lives on the effect (`IceKind`), so a Ruby freeze holds an enemy immune to freezing through
   `Effect.isKeptOffBy`, not through a check in the tower.
 - How a missile flies (its speed, size and hunt radius) is on each kind's popup in the nest's Buffs row
-  (`TowerBuffState.stats`), so `SeekerTower.unlistedRows` leaves those stats off the tower's sheet.
+  (`TowerBuffState.stats`), so `SeekerSheet.unlistedRows` leaves those stats off the tower's sheet.
 - A Shatter deals the `SHATTER_DAMAGE` stat of the freeze's stats, flat: what the missile dealt never reaches it, so a
   damage node or a second missile doesn't lift it. It hits as the kind that froze (Shadow past a Shield for a Shade).
