@@ -236,7 +236,7 @@ class CinderTowerTest {
     void thermalShockPoursMoreIntoAHeldEnemy() {
         ComposedTower<CinderTower> tower = this.tower("Thermal Shock");
         FakeEnemyMob held = FakeEnemyMob.at(150, 112);
-        held.reportFrozen();
+        held.applyEffect(Effect.freeze(100, DamageSink.none()));
         FakeEnemyMob free = FakeEnemyMob.at(160, 114);
         this.enemies(held, free);
 

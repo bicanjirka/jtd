@@ -85,7 +85,7 @@ class PreferringSelectorTest {
     void stoppedFirstPrefersAFrozenEnemyOverWhatTheInnerSelectorWouldPick() {
         FakeEnemyMob strong = FakeEnemyMob.at(0, 0).withHealth(9000);
         FakeEnemyMob frozen = FakeEnemyMob.at(0, 0).withHealth(10);
-        frozen.reportFrozen();
+        frozen.applyEffect(Effect.freeze(100, DamageSink.none()));
 
         var selected = PreferringSelector.stoppedFirst(new HighestHealthSelector()).selectFrom(List.of(strong, frozen));
 

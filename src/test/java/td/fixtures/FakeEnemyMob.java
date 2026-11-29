@@ -37,19 +37,16 @@ public final class FakeEnemyMob implements EnemyMob {
     private final List<Effect> appliedEffects = new ArrayList<>();
     private final ActiveEffects live = new ActiveEffects();
     private final List<AttackProfile> attackers = new ArrayList<>();
-    private final List<Float> shieldBreaks = new ArrayList<>();
     private boolean hitsLandCritical;
     private boolean diesOnHit;
     private boolean shielded;
     private float takenShare = 1f;
-    private boolean appliesEffects;
     private boolean regenerates;
     private boolean taunting;
     private boolean leading;
     private float speed;
     private double distanceToExit = DISTANCE_TO_EXIT;
     private float pathShare;
-    private boolean frozen;
     private float armorAndPlating;
     private int dispels;
     private double x;
@@ -57,7 +54,6 @@ public final class FakeEnemyMob implements EnemyMob {
     private double velocityX;
     private double velocityY;
     private boolean valid = true;
-    private boolean leaked;
     private final Set<EffectKind> immunities = EnumSet.noneOf(EffectKind.class);
     private Rank rank = Rank.GRUNT;
     private float healthFraction = 1f;
@@ -93,7 +89,6 @@ public final class FakeEnemyMob implements EnemyMob {
         this.rank = other.rank;
         this.healthFraction = other.healthFraction;
         this.maxHealthPoints = other.maxHealthPoints;
-        this.appliesEffects = other.appliesEffects;
         this.regenerates = other.regenerates;
         this.taunting = other.taunting;
         this.speed = other.speed;
@@ -131,15 +126,10 @@ public final class FakeEnemyMob implements EnemyMob {
         return new Vec2(this.x + this.velocityX * ticks, this.y + this.velocityY * ticks);
     }
 
-    /** This fake itself, now an enemy that heals, shields or vanishes. */
-    public FakeEnemyMob thatAppliesEffects() {
-        this.appliesEffects = true;
-        return this;
-    }
-
+    /** It heals, shields and vanishes never. */
     @Override
     public boolean appliesEffects() {
-        return this.appliesEffects;
+        return false;
     }
 
     /** This fake itself, now an enemy with regeneration and no ability behind it. */
@@ -234,11 +224,6 @@ public final class FakeEnemyMob implements EnemyMob {
         return this;
     }
 
-    /** Reports a freeze as active, without any real effect. */
-    public void reportFrozen() {
-        this.frozen = true;
-    }
-
     /** From now on every hit comes back critical, as if every crit roll succeeded. */
     public void landEveryHitCritical() {
         this.hitsLandCritical = true;
@@ -293,16 +278,12 @@ public final class FakeEnemyMob implements EnemyMob {
 
     @Override
     public void breakShield(float fraction) {
-        this.shieldBreaks.add(fraction);
-    }
-
-    public List<Float> shieldBreaks() {
-        return List.copyOf(this.shieldBreaks);
+        this.live.weakenShield(fraction);
     }
 
     @Override
     public boolean hasEffect(EffectKind kind) {
-        return this.activeEffectKinds().contains(kind);
+        return this.live.has(kind);
     }
 
     @Override
@@ -347,12 +328,7 @@ public final class FakeEnemyMob implements EnemyMob {
 
     @Override
     public Set<EffectKind> activeEffectKinds() {
-        Set<EffectKind> kinds = EnumSet.noneOf(EffectKind.class);
-        if (this.frozen) {
-            kinds.add(EffectKind.FREEZE);
-        }
-        kinds.addAll(this.live.activeKinds());
-        return kinds;
+        return this.live.activeKinds();
     }
 
     @Override
@@ -391,7 +367,6 @@ public final class FakeEnemyMob implements EnemyMob {
         return this.hidden;
     }
 
-    /** This fake itself, now an enemy that single-target towers must aim at. */
     /** A fake that gives its allies an aura. */
     public FakeEnemyMob leading() {
         this.leading = true;
@@ -403,6 +378,7 @@ public final class FakeEnemyMob implements EnemyMob {
         return this.leading;
     }
 
+    /** This fake itself, now an enemy that single-target towers must aim at. */
     public FakeEnemyMob taunting() {
         this.taunting = true;
         return this;
@@ -420,10 +396,7 @@ public final class FakeEnemyMob implements EnemyMob {
 
     @Override
     public EnemyInspection.Fate fate() {
-        if (this.valid) {
-            return EnemyInspection.Fate.ALIVE;
-        }
-        return this.leaked ? EnemyInspection.Fate.LEAKED : EnemyInspection.Fate.KILLED;
+        return this.valid ? EnemyInspection.Fate.ALIVE : EnemyInspection.Fate.KILLED;
     }
 
     @Override
@@ -444,12 +417,6 @@ public final class FakeEnemyMob implements EnemyMob {
     @Override
     public EnemyInspection inspect() {
         throw new UnsupportedOperationException("FakeEnemyMob has no definition to inspect");
-    }
-
-    /** Ends its walk as a leak, not a kill. */
-    public void leak() {
-        this.valid = false;
-        this.leaked = true;
     }
 
     @Override
