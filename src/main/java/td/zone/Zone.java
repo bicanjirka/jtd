@@ -14,8 +14,8 @@ import java.util.Map;
 
 /**
  * A disc on the board that keeps working after the shot that made it: every pulse it puts its
- * kind's effects on each enemy inside, credited to the tower that made it. Its pulses are periodic,
- * so they never crit.
+ * kind's effects on each enemy inside, hidden ones included, credited to the tower that made it.
+ * Its pulses are periodic, so they never crit.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class Zone {
@@ -123,7 +123,10 @@ public final class Zone {
         }
     }
 
-    /** Its maker lets it go before its time: it fades out as at a wave's clear. */
+    /**
+     * Its maker lets it go before its time: it fades out as at a wave's clear. Besides a wave's clear, nothing ends a
+     * zone before its time.
+     */
     public void putOut() {
         this.clear();
     }
