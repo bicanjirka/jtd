@@ -8,10 +8,12 @@ import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.enemy.EnemyMob;
+import td.enemy.EnemyRegistry;
 import td.enemy.HitResult;
 import td.path.Path;
 import td.path.Vec2;
 import td.projectile.CannonballProjectile;
+import td.projectile.ProjectileRoster;
 import td.projectile.ProjectileStats;
 import td.projectile.ShellLook;
 import td.stat.StatBreakdown;
@@ -47,14 +49,14 @@ import td.tower.targeting.Viewpoint;
 import td.tower.upgrade.OwnedMechanics;
 import td.tower.upgrade.UpgradeCluster;
 import td.tower.upgrade.UpgradeNode;
+import td.util.RandomSource;
 import td.util.ThreadConfined;
 import td.util.TickRate;
-import td.world.GameWorld;
-import td.world.PathRuntime;
 import td.zone.Zone;
 import td.zone.ZoneEffects;
 import td.zone.ZoneOwner;
 import td.zone.ZonePulse;
+import td.zone.ZoneRoster;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -65,6 +67,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 import static td.tower.upgrade.MechanicCatalogue.entry;
 
@@ -111,7 +114,12 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
             .with(TowerStat.NORMAL_LOAD, 1f).with(TowerStat.CHAIN_LOAD, 1f).with(TowerStat.PAYLOAD_LOAD, 1f).with(TowerStat.HEAVY_LOAD, 1f)
             .with(TowerStat.NUKE_LOAD, 1f);
 
-    private final GameWorld context;
+    private final EnemyRegistry enemies;
+    private final RandomSource random;
+    private final ProjectileRoster projectiles;
+    private final ZoneRoster zones;
+    /** The paths of the level loaded now. */
+    private final Supplier<List<Path>> paths;
     private final TowerSite site;
     private final TurnClock clock;
     private final TowerStatPublisher published;
@@ -144,15 +152,19 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
     private volatile Optional<ShellProfiles> profiles = Optional.empty();
     private OptionalInt firedAt = OptionalInt.empty();
 
-    /** It fires into most of the world (enemies, shells, zones, the paths, the shared random), so it takes the world. */
     MortarTower(TowerSite site, TurnClock clock, TowerStatPublisher published, ShotArming arming, TowerHits hits,
-                GameWorld context) {
+                EnemyRegistry enemies, RandomSource random, ProjectileRoster projectiles, ZoneRoster zones,
+                Supplier<List<Path>> paths) {
         this.site = site;
         this.clock = clock;
         this.published = published;
         this.arming = arming;
         this.hits = hits;
-        this.context = context;
+        this.enemies = enemies;
+        this.random = random;
+        this.projectiles = projectiles;
+        this.zones = zones;
+        this.paths = paths;
         this.turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, site.restHeading());
     }
 
@@ -202,7 +214,7 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
     }
 
     private Optional<EnemyMob> findTarget(MortarSpec spec) {
-        List<EnemyMob> inReach = spec.reach().matching(this.context.enemies());
+        List<EnemyMob> inReach = spec.reach().matching(this.enemies);
         TargetSelector own = this.published.upgrades().targeting().map(priority -> priority.selector(PickContext.of(this.site.cellPixels())))
                 .orElseGet(FurthestAlongPathSelector::new);
         return PreferringSelector.priority(own).selectFrom(inReach);
@@ -212,7 +224,7 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
     public void act(int gameTime) {
         this.blastMarks.removeIf(mark -> MomentMemory.forgets(mark.startedAtTick(), gameTime));
         MortarSpec spec = this.spec(this.mechanics.all());
-        this.magazine = this.magazine.keptTo(spec.magazine(), this.context.random());
+        this.magazine = this.magazine.keptTo(spec.magazine(), this.random);
         this.loading = spec.volley().shells();
         this.fireVolleyLeft(spec);
         if (this.fight.clock.isReady() && this.fight.volleyLeft.isEmpty()) {
@@ -244,7 +256,7 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
         VolleySpec volley = spec.volley();
         List<HeldShell> held = this.magazine.held();
         List<HeldShell> front = held.subList(0, Math.min(volley.shells(), held.size()));
-        this.magazine = this.magazine.fired(front.size(), spec.magazine(), this.context.random());
+        this.magazine = this.magazine.fired(front.size(), spec.magazine(), this.random);
         this.fight.reloadPeriods = volley.reloadFactor()
                 * loadTime(front.getLast().kind(), this.magazine.front(volley.shells()), this.published.stats());
         List<HeldShell> loaded = volley.sequence(front).stream().map(shell -> asFired(shell.shell(), spec)).toList();
@@ -269,7 +281,7 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
         for (int i = 0; i < shells; i++) {
             offsets[i] = ((shells - 1) / 2.0 - i) * volley.spacingCells() * this.site.cellPixels();
         }
-        List<Path> paths = this.context.level().paths().stream().map(PathRuntime::path).toList();
+        List<Path> paths = this.paths.get();
         List<Vec2> points = PathLine.along(paths, target.getX(), target.getY(), offsets);
         Vec2 standing = target.position();
         for (int i = 0; i < shells; i++) {
@@ -341,7 +353,7 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
     private void fireAt(HeldShell held, Vec2 aim) {
         Shell shell = new Shell(held.kind(), held.carried(), this.arming.beginShot());
         this.firedAt = OptionalInt.of(this.clock.now());
-        this.context.projectiles().add(new CannonballProjectile(this.site.centerX(), this.site.centerY(), aim.x(), aim.y(),
+        this.projectiles.add(new CannonballProjectile(this.site.centerX(), this.site.centerY(), aim.x(), aim.y(),
                 this.shellStats(shell), held.kind().look(), held.carried().map(ShellKind::look),
                 (x, y, gameTime) -> this.onImpact(x, y, shell, gameTime)));
     }
@@ -410,7 +422,7 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
                 stats.value(TowerStat.HEAVY_DAMAGE));
         float core2 = blast.core() * blast.core();
         for (EnemyMob enemy : InRangeTargetQuery.everyone(x, y, blast.edge())
-                .matching(this.context.enemies())) {
+                .matching(this.enemies)) {
             double dx = enemy.getX() - x;
             double dy = enemy.getY() - y;
             boolean inCore = dx * dx + dy * dy <= core2;
@@ -437,7 +449,7 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
 
     /** A Nuke's flash: every enemy on the board, hidden or not, takes a dose of Radiation. */
     private void irradiateTheBoard() {
-        for (EnemyMob enemy : this.context.enemies().getEnemies()) {
+        for (EnemyMob enemy : this.enemies.getEnemies()) {
             if (enemy.validTarget()) {
                 this.hits.apply(enemy, sink -> Effect.irradiated(ShellKind.RADIATION_POINTS_PER_SECOND,
                         ShellKind.RADIATION_HALF_LIFE_TICKS, sink));
@@ -488,7 +500,7 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
         kind.ground().ifPresent(ground -> {
             Zone zone = new Zone(ground.kind(), x, y, this.groundRadius(kind, ground, blast, spec),
                     this.groundLifetime(kind, ground, spec), ground.pulse(), this.zoneOwner);
-            this.context.zones().add(zone);
+            this.zones.add(zone);
             if (kind == ShellKind.FLARE) {
                 this.keepNewestFlares(zone);
             }
@@ -680,7 +692,7 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
      */
     public static void drawMagazineAfresh(Tower tower) {
         TowerVisitor.mortarOf(tower).ifPresent(it -> it.magazine = Magazine.drawn(it.spec(it.mechanics.all()).magazine(),
-                it.context.random()));
+                it.random));
     }
 
     /** How much of the reload under way is still to run, however long: 1 as a shell leaves, 0 once the next is ready. */

@@ -8,6 +8,7 @@ import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
 import td.tower.splash.SplashTower;
 import td.world.GameWorld;
+import td.world.PathRuntime;
 
 /**
  * Builds towers from their {@link Type}. The {@code createTower} switch has no {@code default}, so
@@ -47,7 +48,9 @@ public class TowerFactory {
 
     public static ComposedTower<MortarTower> mortar(GameWorld c, int x, int y, int paid) {
         return new ComposedTower<>(new TowerBlueprint<>(Type.MORTAR, MortarUpgrades.TREE, MortarTower.BASE,
-                parts -> new MortarTower(parts.site(), parts.clock(), parts.published(), parts.arming(), parts.hits(), c)),
+                parts -> new MortarTower(parts.site(), parts.clock(), parts.published(), parts.arming(), parts.hits(),
+                        c.enemies(), c.random(), c.projectiles(), c.zones(),
+                        () -> c.level().paths().stream().map(PathRuntime::path).toList())),
                 c, x, y, paid);
     }
 
