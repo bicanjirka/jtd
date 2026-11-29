@@ -52,10 +52,6 @@ record VolleySpec(int shells, int gapTicks, float reloadFactor, float spacingCel
                 .toList();
     }
 
-    public boolean isVolley() {
-        return this.shells > 1;
-    }
-
     public boolean alongPath() {
         return this.spacingCells > 0f;
     }

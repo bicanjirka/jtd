@@ -26,15 +26,6 @@ public record Reach(Viewpoint view, TargetQuery query, float deadZone) implement
         return new Reach(view, InRangeTargetQuery.everyone(view.x(), view.y(), view.range()), 0f);
     }
 
-    public Reach withQuery(TargetQuery query) {
-        return new Reach(this.view, query, this.deadZone);
-    }
-
-    /** Also the enemies {@code other} matches. */
-    public Reach widenedBy(TargetQuery other) {
-        return this.withQuery(this.query.or(other));
-    }
-
     public Reach withDeadZone(float deadZone) {
         return new Reach(this.view, this.query, deadZone);
     }

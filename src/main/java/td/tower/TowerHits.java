@@ -11,7 +11,6 @@ import td.effect.Effect;
 import td.effect.StackingDebuff;
 import td.enemy.EnemyMob;
 import td.enemy.HitResult;
-import td.enemy.HitTaker;
 import td.util.RandomSource;
 import td.util.ThreadConfined;
 
@@ -105,14 +104,6 @@ public final class TowerHits {
      */
     public boolean dealPeriodic(EnemyMob enemy, Damage damage) {
         return this.deal(enemy, damage, this.published.stats().attack().asPeriodic());
-    }
-
-    /**
-     * How much stronger the damage over time a hit starts should be: the tower's crit factor against {@code target}
-     * if the hit was critical, otherwise {@code 1}.
-     */
-    public float potencyOfHit(HitTaker target, boolean critical) {
-        return critical ? target.critFactorFor(this.published.stats().attack()) : 1f;
     }
 
     /**

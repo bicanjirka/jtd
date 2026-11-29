@@ -563,20 +563,6 @@ class ComposedTowerTest {
     }
 
     @Test
-    void aCriticalHitStartsStrongerDamageOverTimeButAPlainHitDoesNot() {
-        GameWorld world = WorldFixtures.newWorld();
-        world.economy().startEconomy(100, 5);
-        UpgradeNode node = UpgradeNode.of("sharp", "Sharp", 10)
-                .withModifiers(TowerModifiers.critMultiplier(0.5f));
-        ComposedTower<FakeTower> tower = FakeTower.offering(world, 0, 0, UpgradeTree.of(node));
-        tower.buyUpgrade(node);
-        EnemyMob enemy = EnemyFixtures.plainMob(world, 100000, 3);
-
-        assertThat(tower.parts().hits().potencyOfHit(enemy, true)).isEqualTo(AttackProfile.DEFAULT_CRIT_MULTIPLIER + 0.5f);
-        assertThat(tower.parts().hits().potencyOfHit(enemy, false)).isEqualTo(1f);
-    }
-
-    @Test
     void aTiersBonusIsHeldFromTheXpThatOpensItAndSellingPaysNothingForIt() {
         UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 10).inTier(1);
         UpgradeTree tree = UpgradeTree.of(node).withTiers(List.of(UpgradeTier.open(),

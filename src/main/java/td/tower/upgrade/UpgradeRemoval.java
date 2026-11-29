@@ -15,9 +15,4 @@ public record UpgradeRemoval(UpgradeNode node, List<UpgradeNode> removed, Upgrad
     public boolean isEmpty() {
         return this.removed.isEmpty();
     }
-
-    /** What the removed nodes cost when they were bought. */
-    public int paid() {
-        return this.removed.stream().mapToInt(UpgradeNode::price).sum();
-    }
 }

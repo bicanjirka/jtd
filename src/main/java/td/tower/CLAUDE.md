@@ -34,7 +34,9 @@
   may round to a tick.
 - Every wave starts with every tower ready (ADR 0021): `endWave()` at the clear and `readyForWave()` at the send drop
   what the wave built up. Shared state resets in `ComposedTower.endWave`, mechanics are renewed, and each kind's own fight state
-  (its `FireClock`, targets, counters, stores) is one `*Fight` holder that `endFight()` replaces whole. Ready is
+  (its `FireClock`, targets, counters, stores) is one `*Fight` holder that `endFight()` replaces whole; a part of the
+  kind that keeps fight state of its own holds it the same way and replaces it in its own `endFight()`, which the
+  kind's calls. Ready is
   what waiting with nothing in reach leaves (a full nest), never what the wait's length leaves.
 - A turret or beam starts at `TowerSite.restHeading()` (toward the nearest path point) and, between waves with nothing to aim at,
   `settle()`s back to it; `takeRestPose()` snaps it there as a wave starts. A beat on a clock counts
@@ -100,8 +102,7 @@
 - How long a tower's timed buffs last is a stat (`BUFF_DURATION`). Every effect goes through `hits.apply`; nothing
   on the tower scales how long it lasts.
 - `hits.deal` sends the hit with `TowerStats.attack()`; a special shot passes a one-off profile.
-  Damage that ticks goes through `hits.dealPeriodic` and never crits. The hit that starts a pool
-  scales it by `potencyOfHit`.
+  Damage that ticks goes through `hits.dealPeriodic` and never crits.
 
 ## Abilities
 
@@ -206,7 +207,8 @@
    the `MechanicCatalogue` of what its nodes bring. The tower reads the few nodes it needs from there by name. Anything the tower does beyond its basic attack is a tier 0 node, never
    built into the bare tower.
 6. Its `TowerSheetContent` answers, a "none" included: `attackRows`, `unlistedRows`, `baseApplies`, `readout`, and a
-   `heading()` whose targeting says whom it aims at and whose description, for the shop only, what no row does. A
-   sheet that reads none of the kind's fight state is a `*Sheet` class in the tower's package, which `sheet()` hands over.
+   `heading()` whose targeting says whom it aims at and whose description, for the shop only, what no row does. The
+   sheet is a `*Sheet` class in the tower's package, which `sheet()` hands over; what it reads of the fight it asks of
+   the part that holds it.
 7. `docs/CONTENT.md`'s tower table.
 8. A `CLAUDE.md` in the tower's sub-package for its own constraints, and its name in this file's pointer.

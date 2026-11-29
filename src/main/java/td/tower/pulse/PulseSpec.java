@@ -66,11 +66,6 @@ public record PulseSpec(Reach reach, int tollCap, float dragCap, boolean silence
                 this.sundial, this.knell, next);
     }
 
-    /** Whether this field builds Toll past a plain field's cap. */
-    public boolean deepToll() {
-        return this.tollCap > TOLL_CAP;
-    }
-
     /** The most Toll any field builds. */
     public static int deepestToll() {
         return EffectKind.TOLL.maxStacks();

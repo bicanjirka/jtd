@@ -41,17 +41,6 @@ public record UpgradeState(List<UpgradeNode> owned) {
         return false;
     }
 
-    /** How many owned nodes sit in {@code tier}. */
-    public int countInTier(int tier) {
-        int count = 0;
-        for (int i = 0; i < this.owned.size(); i++) {
-            if (this.owned.get(i).tier() == tier) {
-                count++;
-            }
-        }
-        return count;
-    }
-
     /** What every owned node lets the tower do. */
     public Set<TowerCapability> capabilities() {
         Set<TowerCapability> all = EnumSet.noneOf(TowerCapability.class);

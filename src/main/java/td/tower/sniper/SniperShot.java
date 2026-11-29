@@ -40,12 +40,6 @@ public record SniperShot(DamageType type, float damageFactor, float bonusDamage,
                 this.attackSpeedBonus, this.rounds);
     }
 
-    /** Bonus damage adds. */
-    public SniperShot withBonusDamage(float damage) {
-        return new SniperShot(this.type, this.damageFactor, this.bonusDamage + damage, this.attack,
-                this.attackSpeedBonus, this.rounds);
-    }
-
     public SniperShot withAttack(UnaryOperator<AttackProfile> change) {
         return new SniperShot(this.type, this.damageFactor, this.bonusDamage, change.apply(this.attack),
                 this.attackSpeedBonus, this.rounds);

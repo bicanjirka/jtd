@@ -34,11 +34,4 @@ class SniperShotTest {
 
         assertThat(combined).isCloseTo(0.75f, within(1e-6f));
     }
-
-    @Test
-    void bonusDamageIsAddedBeforeTheFactor() {
-        SniperShot shot = plain().withBonusDamage(10f).withBonusDamage(30f).scaledBy(1.5f);
-
-        assertThat(shot.amountOn(60f)).isEqualTo(150);
-    }
 }
