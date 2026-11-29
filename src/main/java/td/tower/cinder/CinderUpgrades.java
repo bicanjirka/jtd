@@ -57,8 +57,8 @@ public final class CinderUpgrades {
             .withCluster(UpgradeCluster.of("Nozzle", WIDE_NOZZLE, LONG_NOZZLE))
             .withCluster(UpgradeCluster.of("Flame", SOULFIRE, DRAGONS_BREATH))
             .withCluster(UpgradeCluster.of("Burning", HEATSTROKE, MELTDOWN, THERMAL_SHOCK))
-            .withTiers(List.of(UpgradeTier.open(), UpgradeTier.gated(60, 0).withMechanics(), UpgradeTier.gated(120, 0).withBonus(TowerModifiers.reload(-Math.round(0.5f * TickRate.TICKS_PER_SECOND))),
-                    UpgradeTier.gated(200, 0).withBonus(TowerModifiers.stream(Math.round(TickRate.TICKS_PER_SECOND)))));
+            .withTiers(List.of(UpgradeTier.open(), UpgradeTier.gated(60).withMechanics(), UpgradeTier.gated(120).withBonus(TowerModifiers.reload(-Math.round(0.5f * TickRate.TICKS_PER_SECOND))),
+                    UpgradeTier.gated(200).withBonus(TowerModifiers.stream(Math.round(TickRate.TICKS_PER_SECOND)))));
 
     public static final MechanicCatalogue<CinderMechanic> MECHANICS = MechanicCatalogue.of(
             entry(CORE.id(), CoreMechanic::new),

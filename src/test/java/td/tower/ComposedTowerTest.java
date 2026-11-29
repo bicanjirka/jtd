@@ -51,7 +51,7 @@ import static td.tower.upgrade.MechanicCatalogue.entry;
 class ComposedTowerTest {
 
     /** A tree whose tier I opens for free at 150 XP. */
-    private static final List<UpgradeTier> FREE_AT_150 = List.of(UpgradeTier.open(), UpgradeTier.gated(150, 0));
+    private static final List<UpgradeTier> FREE_AT_150 = List.of(UpgradeTier.open(), UpgradeTier.gated(150));
 
     private final GameWorld context = WorldFixtures.newWorld();
 
@@ -418,22 +418,6 @@ class ComposedTowerTest {
     }
 
     @Test
-    void aPaidTiersNodeIsBoughtOnlyAfterItsUnlockAndAPathPaysForBoth() {
-        this.context.economy().startEconomy(100, 5);
-        UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 10).inTier(1);
-        UpgradeTree tree = UpgradeTree.of(node).withTiers(List.of(UpgradeTier.open(), UpgradeTier.gated(0, 25)));
-        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, tree);
-        boolean beforeUnlock = tower.buyUpgrade(node);
-
-        boolean bought = tower.buyPath(node);
-
-        assertThat(beforeUnlock).isFalse();
-        assertThat(bought).isTrue();
-        assertThat(tower.upgrades().owned()).containsExactly(tree.unlockOf(1).orElseThrow(), node);
-        assertThat(this.context.economy().getCredits()).isEqualTo(100 - 25 - 10);
-    }
-
-    @Test
     void switchingAClusterPickRefundsWhatCameAfterTheOldMemberButNotTheMember() {
         this.context.economy().startEconomy(100, 5);
         UpgradeNode old = UpgradeNode.of("old", "Old", 20);
@@ -594,7 +578,7 @@ class ComposedTowerTest {
     void aTiersBonusIsHeldFromTheXpThatOpensItAndSellingPaysNothingForIt() {
         UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 10).inTier(1);
         UpgradeTree tree = UpgradeTree.of(node).withTiers(List.of(UpgradeTier.open(),
-                UpgradeTier.gated(150, 0).withBonus(TowerModifiers.range(1f))));
+                UpgradeTier.gated(150).withBonus(TowerModifiers.range(1f))));
         ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, tree);
         this.context.towers().add(tower);
         float base = tower.parts().published().stats().range();
@@ -636,7 +620,7 @@ class ComposedTowerTest {
     void aFreeTiersOwnNodeIsNeverBoughtOrOwnedSoNoSaveStoresIt() {
         UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 10).inTier(1);
         UpgradeTree tree = UpgradeTree.of(node).withTiers(List.of(UpgradeTier.open(),
-                UpgradeTier.gated(150, 0).withBonus(TowerModifiers.range(1f))));
+                UpgradeTier.gated(150).withBonus(TowerModifiers.range(1f))));
         this.context.economy().startEconomy(100, 5);
         ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, tree);
         this.context.towers().add(tower);
@@ -656,7 +640,7 @@ class ComposedTowerTest {
     void aFreeTiersPerkActsFromTheXpThatOpensItWithoutBeingOwned() {
         UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 10).inTier(1);
         UpgradeTree tree = UpgradeTree.of(node).withTiers(List.of(UpgradeTier.open(),
-                UpgradeTier.gated(150, 0).withPerk("Mark", Proc.onHit(new ProcPayload.ApplyStacks(StackingDebuff.SUNDERED, 2)))));
+                UpgradeTier.gated(150).withPerk("Mark", Proc.onHit(new ProcPayload.ApplyStacks(StackingDebuff.SUNDERED, 2)))));
         ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, tree);
         this.context.towers().add(tower);
         EnemyMob before = EnemyFixtures.plainMob(this.context, 50, 3);
@@ -676,7 +660,7 @@ class ComposedTowerTest {
     private ComposedTower<FakeTower> withBoltOnTierOne(int x) {
         UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 10).inTier(1);
         UpgradeTree tree = UpgradeTree.of(node).withTiers(List.of(UpgradeTier.open(),
-                UpgradeTier.gated(150, 0).withMechanics()));
+                UpgradeTier.gated(150).withMechanics()));
         MechanicCatalogue<Mechanic> mechanics = MechanicCatalogue.of(
                 entry(UpgradeTree.tierNodeId(1), () -> FakeAbilityMechanic.costing("Bolt", 2)));
         ComposedTower<FakeTower> tower = FakeTower.offering(this.context, x, 0, tree, mechanics);
@@ -732,25 +716,10 @@ class ComposedTowerTest {
     }
 
     @Test
-    void aPaidTiersBonusWaitsForItsUnlockAsWellAsItsXp() {
-        UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 10).inTier(1);
-        UpgradeTree tree = UpgradeTree.of(node).withTiers(List.of(UpgradeTier.open(),
-                UpgradeTier.gated(0, 25).withBonus(TowerModifiers.range(1f))));
-        this.context.economy().startEconomy(100, 5);
-        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, tree);
-        this.context.towers().add(tower);
-        float base = tower.parts().published().stats().range();
-
-        tower.buyUpgrade(tree.unlockOf(1).orElseThrow());
-
-        assertThat(tower.parts().published().stats().range()).isEqualTo(base + 1f);
-    }
-
-    @Test
     void theInfoPanelShowsATiersBonusApartFromTheStatsBase() {
         UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 10).inTier(1);
         UpgradeTree tree = UpgradeTree.of(node).withTiers(List.of(UpgradeTier.open(),
-                UpgradeTier.gated(150, 0).withBonus(TowerModifiers.range(1f))));
+                UpgradeTier.gated(150).withBonus(TowerModifiers.range(1f))));
         ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, tree);
         this.context.towers().add(tower);
         tower.earnXp(150);

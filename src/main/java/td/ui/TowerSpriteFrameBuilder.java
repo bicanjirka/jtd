@@ -273,7 +273,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         return TIER_PALETTES[Math.min(tier, TIER_PALETTES.length - 1)];
     }
 
-    /** Whether {@code tower} can buy an upgrade or a tier's unlock now. */
+    /** Whether {@code tower} can buy an upgrade now. */
     private boolean upgradeReady(Tower tower) {
         List<UpgradeNode> offered = tower.offeredUpgrades(this.world);
         for (int i = 0; i < offered.size(); i++) {

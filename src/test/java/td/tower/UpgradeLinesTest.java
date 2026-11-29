@@ -14,7 +14,6 @@ import static td.fixtures.TierTrees.A1;
 import static td.fixtures.TierTrees.A2;
 import static td.fixtures.TierTrees.LONE;
 import static td.fixtures.TierTrees.S1;
-import static td.fixtures.TierTrees.TIER_ONE;
 import static td.fixtures.TierTrees.TREE;
 import static td.fixtures.TierTrees.state;
 
@@ -27,7 +26,7 @@ class UpgradeLinesTest {
 
     @Test
     void aChainsOwnedNodesFormOneLineAtItsFurthestLevel() {
-        UpgradeLine line = lineOf(state(A1, TIER_ONE, A2), A1.displayName());
+        UpgradeLine line = lineOf(state(A1, A2), A1.displayName());
 
         assertThat(line.level()).isEqualTo(2);
         assertThat(line.artNode()).isEqualTo(A1);
@@ -36,12 +35,12 @@ class UpgradeLinesTest {
 
     @Test
     void aClusterMemberWithNothingAfterItIsALineOfItsOwn() {
-        assertThat(lineOf(state(A1, TIER_ONE, S1), S1.displayName()).owned()).containsExactly(S1);
+        assertThat(lineOf(state(A1, S1), S1.displayName()).owned()).containsExactly(S1);
     }
 
     @Test
-    void linesKeepTheOrderTheirFirstNodeWasBoughtAndATiersUnlockIsNone() {
-        List<String> firsts = TREE.lines(state(LONE, TIER_ONE, A1)).stream().map(line -> line.first().displayName())
+    void linesKeepTheOrderTheirFirstNodeWasBought() {
+        List<String> firsts = TREE.lines(state(LONE, A1)).stream().map(line -> line.first().displayName())
                 .toList();
 
         assertThat(firsts).containsExactly(LONE.displayName(), A1.displayName());

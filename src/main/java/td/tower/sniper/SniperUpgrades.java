@@ -104,10 +104,10 @@ public final class SniperUpgrades {
             .withCluster(UpgradeCluster.of("On crit", HEMORRHAGE, RICOCHET))
             .withCluster(UpgradeCluster.of("Ammo", SILVER_ROUND, HOLLOW_POINT))
             .withCluster(UpgradeCluster.of("Finisher", HEADHUNTER, EXECUTIONER))
-            .withTiers(List.of(UpgradeTier.open(), UpgradeTier.gated(60, 0).withBonus(TowerModifiers.range(1f)),
-                    UpgradeTier.gated(120, 0).withPerk("Sundering Rounds",
+            .withTiers(List.of(UpgradeTier.open(), UpgradeTier.gated(60).withBonus(TowerModifiers.range(1f)),
+                    UpgradeTier.gated(120).withPerk("Sundering Rounds",
                             Proc.onHit(new ProcPayload.ApplyStacks(StackingDebuff.SUNDERED, 1))),
-                    UpgradeTier.gated(200, 0).withBonus(TowerModifiers.attackSpeed(0.15f))));
+                    UpgradeTier.gated(200).withBonus(TowerModifiers.attackSpeed(0.15f))));
 
     public static final MechanicCatalogue<SniperMechanic> MECHANICS = MechanicCatalogue.of(
             entry(HEMORRHAGE.id(), HemorrhageMechanic::new),

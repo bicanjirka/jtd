@@ -260,7 +260,7 @@ class DevControlsTest {
         this.engine.loadLevel(LevelFixtures.levelWith(List.of(), 1000));
         UpgradeNode needsXp = UpgradeNode.of("gated", "Gated", 10).inTier(1);
         Tower tower = FakeTower.offering(this.world, 1, 1, UpgradeTree.of(needsXp)
-                .withTiers(List.of(UpgradeTier.open(), UpgradeTier.gated(50, 0))));
+                .withTiers(List.of(UpgradeTier.open(), UpgradeTier.gated(50))));
         boolean gated = tower.buyUpgrade(needsXp);
 
         this.dev.setUpgradeGatesIgnored(true);

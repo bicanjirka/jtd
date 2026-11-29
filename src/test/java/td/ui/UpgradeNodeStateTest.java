@@ -15,7 +15,6 @@ import static td.fixtures.TierTrees.B1;
 import static td.fixtures.TierTrees.B2;
 import static td.fixtures.TierTrees.LONE;
 import static td.fixtures.TierTrees.MID;
-import static td.fixtures.TierTrees.TIER_ONE;
 import static td.fixtures.TierTrees.TREE;
 
 class UpgradeNodeStateTest {
@@ -23,26 +22,16 @@ class UpgradeNodeStateTest {
     private final GameWorld world = WorldFixtures.newWorld();
 
     @Test
-    void aNodeOfATierNotYetOpenIsTierLockedAndSoIsTheUnlockShortOfItsXp() {
+    void aNodeOfATierNotYetOpenIsTierLocked() {
         ComposedTower<FakeTower> tower = this.tower();
 
         assertThat(UpgradeNodeState.of(MID, tower, this.world).look()).isEqualTo(Look.TIER_LOCKED);
-        assertThat(UpgradeNodeState.of(TIER_ONE, tower, this.world).look()).isEqualTo(Look.TIER_LOCKED);
-    }
-
-    @Test
-    void aTiersUnlockIsBuyableOnceItsXpIsMet() {
-        ComposedTower<FakeTower> tower = this.tower();
-        tower.earnXp(UpgradeTier.standard().get(1).xp());
-
-        assertThat(UpgradeNodeState.of(TIER_ONE, tower, this.world).look()).isEqualTo(Look.BUYABLE);
     }
 
     @Test
     void aNodeWhoseLineIsNotYetBoughtNeedsThePreviousOne() {
         ComposedTower<FakeTower> tower = this.tower();
         tower.earnXp(UpgradeTier.standard().get(1).xp());
-        tower.buyPath(TIER_ONE);
 
         assertThat(UpgradeNodeState.of(A2, tower, this.world).look()).isEqualTo(Look.NEEDS_PREVIOUS);
     }
@@ -64,7 +53,6 @@ class UpgradeNodeStateTest {
         ComposedTower<FakeTower> tower = this.tower();
         tower.earnXp(UpgradeTier.standard().get(1).xp());
         tower.buyPath(A1);
-        tower.buyPath(TIER_ONE);
 
         assertThat(UpgradeNodeState.of(A1, tower, this.world).look()).isEqualTo(Look.OWNED);
         assertThat(UpgradeNodeState.of(B1, tower, this.world).look()).isEqualTo(Look.SWITCHABLE);

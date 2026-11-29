@@ -25,7 +25,7 @@ record UpgradeNodeState(UpgradeNode node, Look look, boolean ability, boolean un
         OWNED,
         /** Another member of its cluster is owned: a click takes this one instead. */
         SWITCHABLE,
-        /** Its tier isn't open: the XP is short, or the tier's unlock isn't bought. */
+        /** Its tier isn't open: the XP is short. */
         TIER_LOCKED,
         /** A node it needs can no longer be bought. */
         LOCKED_OUT,
@@ -59,7 +59,7 @@ record UpgradeNodeState(UpgradeNode node, Look look, boolean ability, boolean un
         if (tree.switchFor(node, tower, world).isPresent()) {
             return Look.SWITCHABLE;
         }
-        if (!tierReached(node, tower, world, tree)) {
+        if (!tree.isOpen(node.tier(), tower, world)) {
             return Look.TIER_LOCKED;
         }
         if (tree.isLockedOut(node, owned)) {
@@ -69,13 +69,5 @@ record UpgradeNodeState(UpgradeNode node, Look look, boolean ability, boolean un
             return Look.NEEDS_PREVIOUS;
         }
         return world.economy().canPay(node.price()) ? Look.BUYABLE : Look.SHORT_OF_CASH;
-    }
-
-    /** A tier's unlock stands at the tier's gate, reached with the tier below and the XP. */
-    private static boolean tierReached(UpgradeNode node, Tower tower, GameWorld world, UpgradeTree tree) {
-        if (tree.isUnlock(node)) {
-            return tree.isOpen(node.tier() - 1, tower, world) && tree.xpMet(node.tier(), tower, world);
-        }
-        return tree.isOpen(node.tier(), tower, world);
     }
 }

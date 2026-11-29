@@ -23,10 +23,9 @@ import java.util.Set;
  * {@link #offered(UpgradeHolder, GameWorld)} is the query every caller shares.
  * <p>
  * A node needs its tier open and the nodes it comes after owned. A cluster's members exclude each other; what comes
- * after a member hides while another member is the active one. A tier above tier 0 that has a price, a bonus, a perk
- * or mechanics has a node of its own ({@link #tierNodeOf(int)}) that carries them. A paid tier's is its unlock
- * ({@link #unlockOf(int)}), bought like any other node, so a purchase, a refund and a save treat it as any other. A
- * free tier's is granted: the tower holds it once its XP opens the tier, and it is never bought, sold or saved.
+ * after a member hides while another member is the active one. A tier above tier 0 that has a bonus, a perk or
+ * mechanics has a node of its own ({@link #tierNodeOf(int)}) that carries them. It is granted: the tower holds it once
+ * its XP opens the tier, and it is never bought, sold or saved.
  */
 public final class UpgradeTree {
 
@@ -51,7 +50,7 @@ public final class UpgradeTree {
      */
     private UpgradeTree(List<UpgradeTier> tiers, List<UpgradeNode> nodes, List<UpgradeCluster> clusters,
                         Optional<UpgradeCluster> fork) {
-        if (tiers.isEmpty() || tiers.getFirst().xp() != 0 || tiers.getFirst().isPaid()) {
+        if (tiers.isEmpty() || tiers.getFirst().xp() != 0) {
             throw new IllegalArgumentException("Tier 0 is open from the start: " + tiers);
         }
         if (tiers.getFirst().gives()) {
@@ -65,7 +64,7 @@ public final class UpgradeTree {
         List<Optional<UpgradeNode>> own = new ArrayList<>();
         for (int tier = 0; tier < tiers.size(); tier++) {
             UpgradeTier gate = tiers.get(tier);
-            boolean hasNode = tier > 0 && (gate.isPaid() || gate.gives());
+            boolean hasNode = tier > 0 && gate.gives();
             own.add(hasNode ? Optional.of(tierNode(tier, gate)) : Optional.empty());
         }
         this.tierNodes = List.copyOf(own);
@@ -82,9 +81,6 @@ public final class UpgradeTree {
             tierNode.filter(node -> ids.containsKey(node.id())).ifPresent(node -> {
                 throw new IllegalArgumentException("Upgrade node id taken by a tier's own node: " + node.id());
             });
-        }
-        for (int tier = 0; tier < tiers.size(); tier++) {
-            this.unlockOf(tier).ifPresent(unlock -> ids.put(unlock.id(), unlock));
         }
         this.byId = Map.copyOf(ids);
         this.clusterByMember = clustersByMember(this.allClusters(), ids);
@@ -110,7 +106,7 @@ public final class UpgradeTree {
 
     /** {@code gate}'s own node at {@code tier}, carrying its bonus and its perks. */
     private static UpgradeNode tierNode(int tier, UpgradeTier gate) {
-        UpgradeNode node = UpgradeNode.of(tierNodeId(tier), UpgradeTier.nameOf(tier), gate.unlockPrice()).inTier(tier)
+        UpgradeNode node = UpgradeNode.of(tierNodeId(tier), UpgradeTier.nameOf(tier), 0).inTier(tier)
                 .withModifiers(gate.bonus());
         for (Proc perk : gate.perks()) {
             node = node.withProc(perk);
@@ -174,39 +170,24 @@ public final class UpgradeTree {
     }
 
     /**
-     * {@code tier}'s own node, which carries what the tier gives: its unlock when the tier is paid, else granted with
-     * its XP. Empty for tier 0, for a free tier that gives nothing and outside the tiers.
+     * {@code tier}'s own node, which carries what the tier gives, granted with its XP. Empty for tier 0, for a tier
+     * that gives nothing and outside the tiers.
      */
     public Optional<UpgradeNode> tierNodeOf(int tier) {
         return tier < 0 || tier >= this.tierNodes.size() ? Optional.empty() : this.tierNodes.get(tier);
     }
 
-    /** The node that pays {@code tier} open; empty for a free tier and outside the tiers. */
-    public Optional<UpgradeNode> unlockOf(int tier) {
-        return this.tierNodeOf(tier).filter(_ -> this.tiers.get(tier).isPaid());
-    }
-
-    /** Whether {@code tier} needs no paying open, or {@code owned} paid it. */
-    public boolean isPaidOpen(int tier, UpgradeState owned) {
-        return this.unlockOf(tier).map(unlock -> owned.owns(unlock.id())).orElse(true);
-    }
-
-    /** Whether {@code node} is a tier's unlock rather than an upgrade. */
-    public boolean isUnlock(UpgradeNode node) {
-        return this.unlockOf(node.tier()).filter(node::equals).isPresent();
-    }
-
-    /** Whether {@code node} is a free tier's own node, which the tower holds by its XP and never buys. */
+    /** Whether {@code node} is a tier's own node, which the tower holds by its XP and never buys. */
     public boolean isGranted(UpgradeNode node) {
-        return this.tierNodeOf(node.tier()).filter(node::equals).isPresent() && !this.isUnlock(node);
+        return this.tierNodeOf(node.tier()).filter(node::equals).isPresent();
     }
 
     /** Whether a tower with {@code xp} that owns {@code owned} holds {@code node}: owns it, or earned its tier. */
     public boolean isHeld(UpgradeNode node, int xp, UpgradeState owned) {
-        return this.isGranted(node) ? this.tiersEarned(xp, owned) >= node.tier() : owned.owns(node.id());
+        return this.isGranted(node) ? this.tiersEarned(xp) >= node.tier() : owned.owns(node.id());
     }
 
-    /** The node with {@code id}, a tier's unlock included; empty for an id outside this tree. */
+    /** The upgrade with {@code id}; empty for an id outside this tree and for a tier's own node. */
     public Optional<UpgradeNode> node(String id) {
         return Optional.ofNullable(this.byId.get(id));
     }
@@ -252,23 +233,8 @@ public final class UpgradeTree {
 
     /** Whether {@code tier} and every tier below it are open for {@code tower}. */
     public boolean isOpen(int tier, UpgradeHolder tower, GameWorld context) {
-        return this.isOpen(tier, tower, tower.upgrades(), context);
-    }
-
-    // Allocation-free: offered() runs for every tower on every frame build.
-    private boolean isOpen(int tier, UpgradeHolder tower, UpgradeState owned, GameWorld context) {
-        return tier >= 0 && this.xpMet(tier, tower, context) && this.unlocksHeld(tier, owned);
-    }
-
-    /** Whether {@code owned} holds the unlock of every paid tier up to {@code tier}. */
-    private boolean unlocksHeld(int tier, UpgradeState owned) {
-        for (int t = 1; t <= tier && t < this.tiers.size(); t++) {
-            Optional<UpgradeNode> own = this.tierNodes.get(t);
-            if (own.isPresent() && this.tiers.get(t).isPaid() && !owned.owns(own.get().id())) {
-                return false;
-            }
-        }
-        return true;
+        // Allocation-free: offered() runs for every tower on every frame build.
+        return tier >= 0 && this.xpMet(tier, tower, context);
     }
 
     /** The highest tier open for {@code tower}: 0 at least. */
@@ -281,14 +247,12 @@ public final class UpgradeTree {
     }
 
     /**
-     * How many tiers above tier 0 a tower with {@code xp} that owns {@code owned} has opened, counting up from tier I
-     * while each has its XP and its unlock. Only earned XP counts, never playtesting's waiver: a tier's bonus is what
-     * the tower earns.
+     * How many tiers above tier 0 a tower with {@code xp} has opened, counting up from tier I while each has its XP.
+     * Only earned XP counts, never playtesting's waiver: a tier's bonus is what the tower earns.
      */
-    public int tiersEarned(int xp, UpgradeState owned) {
+    public int tiersEarned(int xp) {
         int earned = 0;
-        while (earned + 1 < this.tiers.size() && xp >= this.tiers.get(earned + 1).xp()
-                && this.unlocksHeld(earned + 1, owned)) {
+        while (earned + 1 < this.tiers.size() && xp >= this.tiers.get(earned + 1).xp()) {
             earned++;
         }
         return earned;
@@ -296,19 +260,19 @@ public final class UpgradeTree {
 
     /**
      * Every node whose stats a tower with {@code xp} that owns {@code owned} holds: the own node of each tier it has
-     * earned, then its other owned nodes in purchase order. A paid tier's unlock counts only once its XP is earned
-     * too, so playtesting's waiver never grants a tier's bonus.
+     * earned, then its other owned nodes in purchase order. Only earned XP counts, so playtesting's waiver never grants
+     * a tier's bonus.
      */
     public List<UpgradeNode> heldNodes(int xp, UpgradeState owned) {
-        List<UpgradeNode> held = new ArrayList<>(this.earnedTierNodes(xp, owned));
-        owned.owned().stream().filter(node -> !this.isUnlock(node)).forEach(held::add);
+        List<UpgradeNode> held = new ArrayList<>(this.earnedTierNodes(xp));
+        held.addAll(owned.owned());
         return held;
     }
 
-    /** The own node of every tier a tower with {@code xp} that owns {@code owned} has earned, lowest first. */
-    public List<UpgradeNode> earnedTierNodes(int xp, UpgradeState owned) {
+    /** The own node of every tier a tower with {@code xp} has earned, lowest first. */
+    public List<UpgradeNode> earnedTierNodes(int xp) {
         List<UpgradeNode> earned = new ArrayList<>();
-        int top = this.tiersEarned(xp, owned);
+        int top = this.tiersEarned(xp);
         for (int tier = 1; tier <= top; tier++) {
             this.tierNodes.get(tier).ifPresent(earned::add);
         }
@@ -322,16 +286,12 @@ public final class UpgradeTree {
     }
 
     /**
-     * What {@code tower} may buy now, money aside: a paid tier's unlock once its XP is met, and every node whose tier is
-     * open, whose prerequisites are owned and whose cluster is free, by tier and then declaration order.
+     * What {@code tower} may buy now, money aside: every node whose tier is open, whose prerequisites are owned and
+     * whose cluster is free, by tier and then declaration order.
      */
     public List<UpgradeNode> offered(UpgradeHolder tower, GameWorld context) {
         List<UpgradeNode> offered = new ArrayList<>();
         for (int tier = 0; tier < this.tiers.size(); tier++) {
-            Optional<UpgradeNode> unlock = this.unlockOf(tier);
-            if (unlock.isPresent() && this.isOffered(unlock.get(), tower, context)) {
-                offered.add(unlock.get());
-            }
             for (int i = 0; i < this.nodes.size(); i++) {
                 UpgradeNode node = this.nodes.get(i);
                 if (node.tier() == tier && this.isOffered(node, tower, context)) {
@@ -352,33 +312,24 @@ public final class UpgradeTree {
         if (owned.owns(node.id())) {
             return false;
         }
-        if (this.isUnlock(node)) {
-            return this.isOpen(node.tier() - 1, tower, owned, context) && this.xpMet(node.tier(), tower, context);
-        }
         UpgradeCluster cluster = this.clusterByMember.get(node.id());
-        return this.isOpen(node.tier(), tower, owned, context) && (cluster == null || !cluster.isTaken(owned))
+        return this.isOpen(node.tier(), tower, context) && (cluster == null || !cluster.isTaken(owned))
                 && !this.isHidden(node, owned) && node.requires().isSatisfied(tower, context);
     }
 
     /**
-     * {@code target} preceded by every node a tower must own first, in the order to buy them: the unlocks of the paid
-     * tiers up to its own, then the line before it, taking the cheaper side of an either-or.
+     * {@code target} preceded by every node a tower must own first, in the order to buy them: the line before it,
+     * taking the cheaper side of an either-or.
      */
     public List<UpgradeNode> pathTo(UpgradeNode target) {
         Set<UpgradeNode> line = new LinkedHashSet<>();
         this.collectPath(target, line);
-        int top = line.stream().mapToInt(UpgradeNode::tier).max().orElse(0);
-        List<UpgradeNode> path = new ArrayList<>();
-        for (int tier = 1; tier <= top; tier++) {
-            this.unlockOf(tier).filter(unlock -> !line.contains(unlock)).ifPresent(path::add);
-        }
-        path.addAll(line);
-        return List.copyOf(path);
+        return List.copyOf(line);
     }
 
     /**
-     * What buying {@code target} for {@code tower} takes now: every unowned node it needs first, the unlocks of the
-     * tiers on the way included, judged in buy order as if the earlier ones were owned. It never makes a cluster's
+     * What buying {@code target} for {@code tower} takes now: every unowned node it needs first, judged in buy order as
+     * if the earlier ones were owned. It never makes a cluster's
      * pick off the target's own line.
      */
     public UpgradePath planPath(UpgradeNode target, UpgradeHolder tower, GameWorld context) {
@@ -436,11 +387,8 @@ public final class UpgradeTree {
 
     /** Whether {@code node}, owned, still holds on top of {@code kept}; XP never drops, so it is not asked. */
     private boolean holds(UpgradeNode node, UpgradeHolder tower, UpgradeState kept, GameWorld context) {
-        if (this.isUnlock(node)) {
-            return this.unlocksHeld(node.tier() - 1, kept);
-        }
         UpgradeCluster cluster = this.clusterByMember.get(node.id());
-        return this.unlocksHeld(node.tier(), kept) && node.requires().isSatisfied(tower, kept, context)
+        return node.requires().isSatisfied(tower, kept, context)
                 && (cluster == null || !cluster.isTaken(kept));
     }
 
@@ -472,13 +420,11 @@ public final class UpgradeTree {
                 .toList();
     }
 
-    /** {@code owned}'s upgrades grouped by line, in the order each line's first node was bought; no unlock. */
+    /** {@code owned}'s upgrades grouped by line, in the order each line's first node was bought. */
     public List<UpgradeLine> lines(UpgradeState owned) {
         Map<UpgradeNode, List<UpgradeNode>> lines = new LinkedHashMap<>();
         for (UpgradeNode node : owned.owned()) {
-            if (!this.isUnlock(node)) {
-                lines.computeIfAbsent(this.firstOf(node), first -> new ArrayList<>()).add(node);
-            }
+            lines.computeIfAbsent(this.firstOf(node), first -> new ArrayList<>()).add(node);
         }
         return lines.entrySet().stream().map(line -> {
             UpgradeNode tip = line.getValue().stream()

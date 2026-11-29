@@ -13,7 +13,6 @@ import static td.fixtures.TierTrees.A3;
 import static td.fixtures.TierTrees.ALL_XP;
 import static td.fixtures.TierTrees.B1;
 import static td.fixtures.TierTrees.B2;
-import static td.fixtures.TierTrees.TIER_ONE;
 import static td.fixtures.TierTrees.TOP;
 import static td.fixtures.TierTrees.TREE;
 import static td.fixtures.TierTrees.towerOwning;
@@ -24,19 +23,19 @@ class PathPlannerTest {
     private final GameWorld context = WorldFixtures.newWorld();
 
     @Test
-    void aPathGathersTheUnlocksAndTheLineBeforeItsTargetInAnOrderThatCanBeBought() {
+    void aPathGathersTheLineBeforeItsTargetInAnOrderThatCanBeBought() {
         UpgradeHolder tower = towerOwning(this.context, ALL_XP);
 
         UpgradePath path = TREE.planPath(A3, tower, this.context);
 
-        assertThat(path.steps()).containsExactly(TIER_ONE, A1, A2, A3);
+        assertThat(path.steps()).containsExactly(A1, A2, A3);
         assertThat(path.isOpen()).isTrue();
         assertThat(path.total()).isEqualTo(path.steps().stream().mapToInt(UpgradeNode::price).sum());
     }
 
     @Test
     void aPathSkipsWhatIsOwnedAlready() {
-        UpgradePath path = TREE.planPath(A3, towerOwning(this.context, ALL_XP, A1, TIER_ONE), this.context);
+        UpgradePath path = TREE.planPath(A3, towerOwning(this.context, ALL_XP, A1), this.context);
 
         assertThat(path.steps()).containsExactly(A2, A3);
     }
@@ -46,14 +45,14 @@ class PathPlannerTest {
         UpgradePath path = TREE.planPath(A3, towerOwning(this.context, 0), this.context);
 
         assertThat(path.isOpen()).isFalse();
-        assertThat(path.block()).contains(new UpgradePath.Block(TIER_ONE, UpgradePath.Reason.XP));
+        assertThat(path.block()).contains(new UpgradePath.Block(A2, UpgradePath.Reason.XP));
     }
 
     @Test
     void aStepInATierWhoseXpIsShortBlocksThePathAtThatStep() {
         int xp = UpgradeTier.standard().get(1).xp();
 
-        UpgradePath path = TREE.planPath(TOP, towerOwning(this.context, xp, A1, TIER_ONE), this.context);
+        UpgradePath path = TREE.planPath(TOP, towerOwning(this.context, xp, A1), this.context);
 
         assertThat(path.block()).contains(new UpgradePath.Block(A3, UpgradePath.Reason.XP));
     }
@@ -62,7 +61,7 @@ class PathPlannerTest {
     void aPathToAClusterMembersFollowUpMakesThatPick() {
         UpgradePath path = TREE.planPath(B2, towerOwning(this.context, ALL_XP), this.context);
 
-        assertThat(path.steps()).containsExactly(TIER_ONE, B1, B2);
+        assertThat(path.steps()).containsExactly(B1, B2);
         assertThat(path.isOpen()).isTrue();
     }
 

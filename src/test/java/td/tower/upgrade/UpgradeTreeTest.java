@@ -15,15 +15,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static td.fixtures.TierTrees.A1;
 import static td.fixtures.TierTrees.A2;
 import static td.fixtures.TierTrees.A3;
-import static td.fixtures.TierTrees.ALL_XP;
 import static td.fixtures.TierTrees.B1;
 import static td.fixtures.TierTrees.B2;
 import static td.fixtures.TierTrees.LONE;
 import static td.fixtures.TierTrees.MID;
 import static td.fixtures.TierTrees.S1;
 import static td.fixtures.TierTrees.S2;
-import static td.fixtures.TierTrees.TIER_ONE;
-import static td.fixtures.TierTrees.TOP;
 import static td.fixtures.TierTrees.TREE;
 import static td.fixtures.TierTrees.towerOwning;
 
@@ -39,22 +36,10 @@ class UpgradeTreeTest {
     }
 
     @Test
-    void aPaidTierOffersItsUnlockOnceItsXpIsMetAndItsNodesOnlyOnceTheUnlockIsBought() {
-        int xp = UpgradeTier.standard().get(1).xp();
-        UpgradeHolder short1 = towerOwning(this.context, xp - 1, A1);
-        UpgradeHolder ready = towerOwning(this.context, xp, A1);
-        UpgradeHolder unlocked = towerOwning(this.context, xp, A1, TIER_ONE);
-
-        assertThat(TREE.offered(short1, this.context)).doesNotContain(TIER_ONE, A2, MID);
-        assertThat(TREE.offered(ready, this.context)).contains(TIER_ONE).doesNotContain(A2, MID);
-        assertThat(TREE.offered(unlocked, this.context)).contains(A2, MID).doesNotContain(TIER_ONE);
-    }
-
-    @Test
     void aFreeTierOpensByItselfOnceItsXpIsMet() {
         int xp = UpgradeTier.standard().get(2).xp();
-        UpgradeHolder before = towerOwning(this.context, xp - 1, A1, TIER_ONE, A2);
-        UpgradeHolder after = towerOwning(this.context, xp, A1, TIER_ONE, A2);
+        UpgradeHolder before = towerOwning(this.context, xp - 1, A1, A2);
+        UpgradeHolder after = towerOwning(this.context, xp, A1, A2);
 
         assertThat(TREE.isOpen(2, before, this.context)).isFalse();
         assertThat(TREE.isOpen(2, after, this.context)).isTrue();
@@ -62,19 +47,11 @@ class UpgradeTreeTest {
     }
 
     @Test
-    void aTierAboveAClosedTierStaysClosedWhateverTheXp() {
-        UpgradeHolder tower = towerOwning(this.context, ALL_XP, A1);
-
-        assertThat(TREE.highestOpenTier(tower, this.context)).isZero();
-        assertThat(TREE.isOpen(3, tower, this.context)).isFalse();
-    }
-
-    @Test
-    void ignoredGatesWaiveTheXpButNotTheUnlock() {
+    void ignoredGatesWaiveTheXp() {
         this.context.playtestRules().setUpgradeGatesIgnored(true);
         UpgradeHolder tower = towerOwning(this.context, 0, A1);
 
-        assertThat(TREE.offered(tower, this.context)).contains(TIER_ONE).doesNotContain(A2);
+        assertThat(TREE.offered(tower, this.context)).contains(A2, MID);
     }
 
     @Test
@@ -92,11 +69,6 @@ class UpgradeTreeTest {
         assertThat(TREE.isHidden(B2, owned)).isTrue();
         assertThat(TREE.isHidden(A2, owned)).isFalse();
         assertThat(TREE.branchOf(B2)).contains(B1);
-    }
-
-    @Test
-    void aPathToAHigherTierBuysThePaidUnlocksFirst() {
-        assertThat(TREE.pathTo(TOP)).containsExactly(TIER_ONE, A1, A2, A3, TOP);
     }
 
     @Test
@@ -130,7 +102,7 @@ class UpgradeTreeTest {
     void aBonusOnTierZeroIsRejected() {
         UpgradeTier based = UpgradeTier.open().withBonus(TowerModifiers.damage(1f));
 
-        assertThatThrownBy(() -> UpgradeTree.of(A1).withTiers(List.of(based, UpgradeTier.gated(60, 0))))
+        assertThatThrownBy(() -> UpgradeTree.of(A1).withTiers(List.of(based, UpgradeTier.gated(60))))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 

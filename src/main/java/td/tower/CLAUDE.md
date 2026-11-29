@@ -133,16 +133,15 @@
 
 ## Upgrade tree
 
-- A tree is tiers (`UpgradeTier`: the XP that opens it, an unlock price, a `bonus` of any stats, `perks`, procs, and
-  `withMechanics()`; `standard()` for every tower; tier 0 has none of them). A tier above 0 with a price, a bonus, a
+- A tree is tiers (`UpgradeTier`: the XP that opens it, a `bonus` of any stats, `perks`, procs, and
+  `withMechanics()`; `standard()` for every tower; tier 0 has none of them). A tier above 0 with a bonus, a
   perk or mechanics has its own node, which the tree makes (`tierNodeOf`, `tier.N`) and which carries them; its
   mechanics are the catalogue's entries under `UpgradeTree.tierNodeId(n)`. A tower reads procs from `heldNodes`, and
   `OwnedMechanics.grant` holds the earned tiers' mechanics, which it syncs on the game loop as the earned count moves,
   so a granted tier's perk and mechanics act from its XP, are renewed with the rest and come back with a loaded game's
-  XP. A paid tier's is its unlock, bought like any other and on
-  every path that crosses it. A free tier's is granted (`isGranted`): held from its XP, never offered, owned, sold or
+  XP. A tier's node is granted (`isGranted`): held from its XP, never offered, owned, sold or
   saved. `xpMet`/`isOpen` are the one check for a tier: never compare XP to a tier's number elsewhere.
-- A tier's node counts from `tiersEarned` (earned XP and held unlocks, never playtesting's waiver): `heldNodes` is the
+- A tier's node counts from `tiersEarned` (earned XP, never playtesting's waiver): `heldNodes` is the
   one list of what a tower's own stats, procs, applied effects, the info pane's parts and the node previews read. It is never refunded.
   `earnXp` republishes every tower's stats when it opens a tier.
 - Build a node with `UpgradeNode.of(id, name, PRICE)`, then `inTier(n)` and `after(previous)` for a follow-up in the

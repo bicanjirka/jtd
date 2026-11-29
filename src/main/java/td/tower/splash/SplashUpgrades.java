@@ -118,8 +118,8 @@ public final class SplashUpgrades {
             .withCluster(UpgradeCluster.of("Arc's path", CHAIN_LIGHTNING, WILD_ARC))
             .withCluster(UpgradeCluster.of("Storm", SHOCKWAVE, THUNDERSTRIKE))
             .withTiers(List.of(UpgradeTier.open(),
-                    UpgradeTier.gated(60, 0).withBonus(TowerModifiers.areaRadius(0.3f).plus(TowerModifiers.blastEdge(0.6f))),
-                    UpgradeTier.gated(120, 0).withMechanics(), UpgradeTier.gated(200, 0).withBonus(TowerModifiers.attackSpeed(0.25f))));
+                    UpgradeTier.gated(60).withBonus(TowerModifiers.areaRadius(0.3f).plus(TowerModifiers.blastEdge(0.6f))),
+                    UpgradeTier.gated(120).withMechanics(), UpgradeTier.gated(200).withBonus(TowerModifiers.attackSpeed(0.25f))));
 
     public static final MechanicCatalogue<SplashMechanic> MECHANICS = MechanicCatalogue.of(
             entry(STORMCALLER.id(), StaticMechanic::new),

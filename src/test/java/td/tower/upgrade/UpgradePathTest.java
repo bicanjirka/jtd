@@ -11,9 +11,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static td.fixtures.TierTrees.A1;
 import static td.fixtures.TierTrees.A2;
 import static td.fixtures.TierTrees.LONE;
-import static td.fixtures.TierTrees.MID;
-import static td.fixtures.TierTrees.S1;
-import static td.fixtures.TierTrees.TIER_ONE;
 import static td.fixtures.TierTrees.TREE;
 
 class UpgradePathTest {
@@ -26,18 +23,8 @@ class UpgradePathTest {
     }
 
     @Test
-    void aLoneNodeInAPaidTierComesAfterTheTiersUnlock() {
-        assertThat(TREE.pathTo(MID)).containsExactly(TIER_ONE, MID);
-    }
-
-    @Test
-    void aNodeInAFreeTierNeedsOnlyThePaidUnlocksBelowIt() {
-        assertThat(TREE.pathTo(S1)).containsExactly(TIER_ONE, S1);
-    }
-
-    @Test
     void aLinesStepComesAfterTheStepBeforeIt() {
-        assertThat(TREE.pathTo(A2)).containsExactly(TIER_ONE, A1, A2);
+        assertThat(TREE.pathTo(A2)).containsExactly(A1, A2);
     }
 
     @Test

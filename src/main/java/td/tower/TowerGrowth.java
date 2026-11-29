@@ -3,7 +3,6 @@ package td.tower;
 import td.enemy.EnemyWalk;
 import td.tower.upgrade.Mechanic;
 import td.tower.upgrade.OwnedMechanics;
-import td.tower.upgrade.UpgradeState;
 import td.tower.upgrade.UpgradeTree;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
@@ -13,9 +12,8 @@ import java.util.function.Supplier;
 
 /**
  * How a tower grows: the XP it earns, with the fraction XP cannot hold carried to the next earning, the mechanics
- * its earned tiers bring, and the tick its highest open tier last rose. XP opens a tier on the game loop and a paid
- * unlock on the EDT, so both the count of earned tiers and the highest open one are watched each turn, which catches
- * either.
+ * its earned tiers bring, and the tick its highest open tier last rose. The highest open tier is watched each turn,
+ * since playtesting's waiver opens tiers from the EDT; the earned tiers move only with XP.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class TowerGrowth {
@@ -23,7 +21,6 @@ final class TowerGrowth {
     private final UpgradeHolder owner;
     private final GameWorld world;
     private final TowerExperience experience;
-    private final TowerStatPublisher published;
     private final Supplier<OwnedMechanics<? extends Mechanic>> mechanics;
     /** How many mobs had gone live when the tower was built; only later ones count for its XP. */
     private final long entriesBeforeBuilt;
@@ -37,13 +34,12 @@ final class TowerGrowth {
     private int grantedTiers;
     private float xpRemainder;
 
-    TowerGrowth(UpgradeHolder owner, GameWorld world, TowerExperience experience, TowerStatPublisher published,
+    TowerGrowth(UpgradeHolder owner, GameWorld world, TowerExperience experience,
                 Supplier<OwnedMechanics<? extends Mechanic>> mechanics, long entriesBeforeBuilt) {
         this.entriesBeforeBuilt = entriesBeforeBuilt;
         this.owner = owner;
         this.world = world;
         this.experience = experience;
-        this.published = published;
         this.mechanics = mechanics;
     }
 
@@ -106,18 +102,17 @@ final class TowerGrowth {
     }
 
     private int tiersEarned() {
-        return this.owner.upgradeTree().tiersEarned(this.experience.xp(), this.published.upgrades());
+        return this.owner.upgradeTree().tiersEarned(this.experience.xp());
     }
 
     /** Holds what the own nodes of the tiers it has earned bring, whenever their count moved. */
     private void grantEarnedTiers() {
         UpgradeTree tree = this.owner.upgradeTree();
-        UpgradeState owned = this.published.upgrades();
         int xp = this.experience.xp();
-        int earned = tree.tiersEarned(xp, owned);
+        int earned = tree.tiersEarned(xp);
         if (earned != this.grantedTiers) {
             this.grantedTiers = earned;
-            this.mechanics.get().grant(tree.earnedTierNodes(xp, owned));
+            this.mechanics.get().grant(tree.earnedTierNodes(xp));
         }
     }
 }

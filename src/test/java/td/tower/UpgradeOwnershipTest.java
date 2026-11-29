@@ -2,13 +2,11 @@ package td.tower;
 
 import org.junit.jupiter.api.Test;
 import td.fixtures.FakeTower;
-import td.fixtures.TierTrees;
 import td.fixtures.WorldFixtures;
 import td.tower.proc.Proc;
 import td.tower.proc.ProcPayload;
 import td.tower.upgrade.UpgradeCluster;
 import td.tower.upgrade.UpgradeNode;
-import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
 import td.world.GameWorld;
 
@@ -28,7 +26,7 @@ class UpgradeOwnershipTest {
             .withProc(Proc.everyNthShot(1, new ProcPayload.GrantStatus(
                     TowerStatus.timed(TowerTerm.HASTE, TowerModifiers.attackSpeed(1f), 1_000))));
     private static final UpgradeTree TREE = UpgradeTree.of(A1, B1, A2, HASTY)
-            .withCluster(UpgradeCluster.of("Roots", A1, B1)).withTiers(TierTrees.PAID_TIERS);
+            .withCluster(UpgradeCluster.of("Roots", A1, B1));
 
     private final GameWorld context = WorldFixtures.newWorld();
 
@@ -43,7 +41,7 @@ class UpgradeOwnershipTest {
 
         assertThat(bought).isTrue();
         assertThat(tower.upgrades().owned()).extracting(UpgradeNode::displayName)
-                .containsExactlyInAnyOrder(UpgradeTier.nameOf(1), "A", "A II");
+                .containsExactlyInAnyOrder("A", "A II");
         assertThat(this.context.economy().getCredits()).isEqualTo(1_000 - total);
     }
 
@@ -80,7 +78,7 @@ class UpgradeOwnershipTest {
         boolean downgraded = tower.downgrade(A1);
 
         assertThat(downgraded).isTrue();
-        assertThat(tower.upgrades().owned()).extracting(UpgradeNode::displayName).containsExactly(UpgradeTier.nameOf(1));
+        assertThat(tower.upgrades().owned()).isEmpty();
     }
 
     @Test
@@ -94,7 +92,7 @@ class UpgradeOwnershipTest {
 
     @Test
     void whatATowerOffersFollowsEachPurchaseAndDowngradeAfterBeingAsked() {
-        ComposedTower<FakeTower> tower = this.towerOwning(TREE.unlockOf(1).orElseThrow());
+        ComposedTower<FakeTower> tower = this.towerOwning();
         List<UpgradeNode> before = tower.offeredUpgrades(this.context);
 
         tower.buyUpgrade(A1);

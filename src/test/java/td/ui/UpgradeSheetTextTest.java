@@ -3,7 +3,6 @@ package td.ui;
 import org.junit.jupiter.api.Test;
 import td.fixtures.FakeTower;
 import td.fixtures.WorldFixtures;
-import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.ComposedTower;
 import td.tower.TowerModifiers;
@@ -26,7 +25,6 @@ import static td.fixtures.TierTrees.A2;
 import static td.fixtures.TierTrees.B1;
 import static td.fixtures.TierTrees.LONE;
 import static td.fixtures.TierTrees.MID;
-import static td.fixtures.TierTrees.TIER_ONE;
 import static td.fixtures.TierTrees.TREE;
 
 class UpgradeSheetTextTest {
@@ -79,29 +77,18 @@ class UpgradeSheetTextTest {
     }
 
     @Test
-    void aTierWhoseXpIsMetButUnlockIsNotSaysToUnlockIt() {
-        ComposedTower<FakeTower> ready = this.choosing(TIER_ONE_XP);
-
-        InfoSheet sheet = UpgradeSheetText.hover(this.offer(ready, MID));
-
-        assertThat(sheet.lines()).contains(SheetLine.Sentence.marked(Glyph.CROSS, Palette.UPGRADE_GATE_UNMET,
-                TermText.of(UpgradeTier.nameOf(1) + " · unlock " + TermNumbers.cash(TIER_ONE.price()))));
-    }
-
-    @Test
     void aPathsHoverListsItsStepsAndTotalAndSaysAClickBuysThem() {
         ComposedTower<FakeTower> fresh = this.choosing(TIER_ONE_XP);
 
         InfoSheet sheet = this.sheet(fresh, A2);
 
-        int total = TIER_ONE.price() + A1.price() + A2.price();
+        int total = A1.price() + A2.price();
         assertThat(sheet.lines()).containsSubsequence(
-                Row.plain(Glyph.CHEVRON, "Path · 3 steps", ""),
-                Row.plain(Glyph.DOT, TIER_ONE.displayName(), "$" + TIER_ONE.price()),
+                Row.plain(Glyph.CHEVRON, "Path · 2 steps", ""),
                 Row.plain(Glyph.DOT, A1.displayName(), "$" + A1.price()),
                 Row.plain(Glyph.DOT, A2.displayName(), "$" + A2.price()),
                 Row.plain(Glyph.CHEVRON, "Total", "$" + total),
-                SheetLine.Sentence.marked(Glyph.CHECK, Palette.UPGRADE_GATE_MET, TermText.of("Click to buy all 3")),
+                SheetLine.Sentence.marked(Glyph.CHECK, Palette.UPGRADE_GATE_MET, TermText.of("Click to buy all 2")),
                 Row.toned(Glyph.LOCK, Palette.UPGRADE_GATE_UNMET, "Locks out", ""),
                 Row.plain(Glyph.DOT, B1.displayName() + " line", ""));
     }
@@ -124,7 +111,7 @@ class UpgradeSheetTextTest {
         this.world.economy().startEconomy(1, 5);
         this.world.economy().setFreeBuild(true);
 
-        InfoSheet sheet = this.sheet(fresh, MID);
+        InfoSheet sheet = this.sheet(fresh, A2);
 
         assertThat(sheet.lines()).contains(SheetLine.Sentence.marked(Glyph.CHECK, Palette.UPGRADE_GATE_MET,
                 TermText.of("Click to buy all 2")));
@@ -137,7 +124,7 @@ class UpgradeSheetTextTest {
         InfoSheet sheet = this.sheet(novice, A2);
 
         assertThat(sheet.lines()).contains(SheetLine.Sentence.marked(Glyph.CROSS, Palette.UPGRADE_GATE_UNMET,
-                TermText.of("Blocked: " + TIER_ONE.displayName() + " needs more XP")));
+                TermText.of("Blocked: " + A2.displayName() + " needs more XP")));
     }
 
     @Test

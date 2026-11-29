@@ -43,8 +43,8 @@ public final class AuraUpgrades {
             .withCluster(UpgradeCluster.of("Spotlight", SEARCHLIGHT, LAST_LIGHT, RINGLEADER))
             .withCluster(UpgradeCluster.of("Lessons", KINSHIP, MENTOR, BREAKTHROUGH))
             .withCluster(UpgradeCluster.of("Edge of light", DAYLIGHT, GLARE))
-            .withTiers(List.of(UpgradeTier.open(), UpgradeTier.gated(60, 0).withMechanics(),
-                    UpgradeTier.gated(120, 0).withMechanics(), UpgradeTier.gated(200, 0).withMechanics()));
+            .withTiers(List.of(UpgradeTier.open(), UpgradeTier.gated(60).withMechanics(),
+                    UpgradeTier.gated(120).withMechanics(), UpgradeTier.gated(200).withMechanics()));
 
     public static final MechanicCatalogue<AuraMechanic> MECHANICS = MechanicCatalogue.of(
             entry(LANTERN.id(), LanternMechanic::new),

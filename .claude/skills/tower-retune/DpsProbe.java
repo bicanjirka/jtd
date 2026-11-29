@@ -36,7 +36,6 @@ public class DpsProbe {
             List<String[]> results = new ArrayList<>();
             for (Map<UpgradeCluster, String> picks : combos) {
                 Set<String> ids = new LinkedHashSet<>();
-                for (int tier = 1; tier <= 3; tier++) tree.unlockOf(tier).map(UpgradeNode::id).ifPresent(ids::add);
                 for (UpgradeNode n : tree.nodes()) {
                     boolean picked = tree.clusterOf(n).map(c -> picks.get(c).equals(n.id())).orElse(true);
                     if (picked && !BenchBuilds.STRATEGY_ONLY.contains(n.id())) ids.add(n.id());

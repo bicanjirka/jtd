@@ -74,9 +74,9 @@ final class TowerUpgrades implements InspectedUpgrades {
         return this.owner.wordsOf(node);
     }
 
-    /** The tiers its XP opens for a tower owning {@code owned}. */
-    int tiersEarnedWith(UpgradeState owned) {
-        return this.upgradeTree().tiersEarned(this.experience.xp(), owned);
+    /** The tiers its XP opens. */
+    int tiersEarned() {
+        return this.upgradeTree().tiersEarned(this.experience.xp());
     }
 
     /** What is offered reads only the owned nodes (a gate is what reads the board), so it is kept until they change. */
@@ -110,10 +110,7 @@ final class TowerUpgrades implements InspectedUpgrades {
     private void own(List<UpgradeNode> bought) {
         UpgradeState next = this.published.upgrades();
         for (UpgradeNode node : bought) {
-            // A tier's unlock brings its mechanics once the tier is earned, with the free tiers' own.
-            if (!this.upgradeTree().isUnlock(node)) {
-                this.mechanics.get().add(node);
-            }
+            this.mechanics.get().add(node);
             next = next.with(node);
             this.purchases.bought(node);
         }

@@ -188,14 +188,11 @@ final class BenchBuilds {
 
     /**
      * Every node up to {@code maxTier} but {@code without}, each cluster and the fork giving the member {@code picks}
-     * names or its first, and the unlocks of the paid tiers on the way.
+     * names or its first.
      */
     private static Set<String> candidates(UpgradeTree tree, int maxTier, Map<UpgradeCluster, String> picks,
                                           String without) {
         Set<String> ids = new LinkedHashSet<>();
-        for (int tier = 1; tier <= maxTier; tier++) {
-            tree.unlockOf(tier).map(UpgradeNode::id).ifPresent(ids::add);
-        }
         for (UpgradeNode node : tree.nodes()) {
             boolean picked = tree.clusterOf(node)
                     .map(cluster -> picks.getOrDefault(cluster, cluster.memberIds().getFirst()).equals(node.id()))

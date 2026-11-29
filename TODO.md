@@ -231,17 +231,6 @@ implementation. There is no way to add or edit a level without a code change and
 
 ## Tower features
 
-### A tier's paid unlock is still in the upgrade tree
-
-Every gate opens on XP alone (`UpgradeTreeCatalogueTest` holds the built-in trees to it) and the Upgrades panel has
-no place for a price at a gate, but the tree can still make a paid tier's unlock node.
-
-- **Where:** `UpgradeTier.unlockPrice`, `UpgradeTree` (`unlockOf`, `isPaidOpen`, `isUnlock`, `unlocksHeld`),
-  `PathPlanner`, `UpgradeOffer`, `TowerBench`, and the tests built on
-  `TierTrees.PAID_TIERS`.
-- **Approach:** delete the unlock with the next change to tier gates, moving `TierTrees` to standard tiers; or, if a
-  paid gate comes back, give the panel's floor strip a pay button.
-
 ### Coated Shells may be meant for the Normals behind a payload, not every Normal
 
 With Coated Shells every Normal shell carries the loaded payload, and the magazine bands every Normal to match. A
@@ -305,8 +294,8 @@ hit-by-hit (EMP, Nullifier), and raw damage beat a heal-heavy wave sooner than a
 
 Every tower's `UpgradeNode`s carry real prices and stat bonuses, but none of them have been played
 against actual waves. Prices are each node's own; the stat bonuses still follow the placeholder rule of the
-first trees (an unquantified "+X" in the source doc became +25%, an unquantified crit bonus +10%). The tiers' XP and
-unlock price (`UpgradeTier.standard()`) are a first guess, not checked against play.
+first trees (an unquantified "+X" in the source doc became +25%, an unquantified crit bonus +10%). The tiers' XP
+(`UpgradeTier.standard()`) is a first guess, not checked against play.
 Feature 7's balance pass sets the final numbers.
 
 - **Where:** `UpgradeTier.standard()`, and the `private static final UpgradeNode` constants in every

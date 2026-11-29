@@ -79,9 +79,9 @@ public final class SeekerUpgrades {
             .withCluster(UpgradeCluster.of("Second missile", RUBY, SHADE))
             .withCluster(UpgradeCluster.of("Around the ice", ICE_WAKE, SHATTER))
             .withCluster(UpgradeCluster.of("Apex", QUICK_BROOD, SHARP_STING_2))
-            .withTiers(List.of(UpgradeTier.open(), UpgradeTier.gated(60, 0).withBonus(TowerModifiers.huntRadius(2f).plus(TowerModifiers.projectileSpeed(3.75f))),
-                    UpgradeTier.gated(120, 0).withPerk("Rime", RIME),
-                    UpgradeTier.gated(200, 0).withBonus(TowerModifiers.accuracy(100f))));
+            .withTiers(List.of(UpgradeTier.open(), UpgradeTier.gated(60).withBonus(TowerModifiers.huntRadius(2f).plus(TowerModifiers.projectileSpeed(3.75f))),
+                    UpgradeTier.gated(120).withPerk("Rime", RIME),
+                    UpgradeTier.gated(200).withBonus(TowerModifiers.accuracy(100f))));
 
     public static final MechanicCatalogue<SeekerMechanic> MECHANICS = MechanicCatalogue.of(
             entry(VOLLEY.id(), () -> new ReleaseMechanic(Release.VOLLEY)),

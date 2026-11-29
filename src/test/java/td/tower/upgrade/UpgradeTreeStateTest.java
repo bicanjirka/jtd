@@ -14,8 +14,6 @@ import static td.fixtures.TierTrees.B1;
 import static td.fixtures.TierTrees.B2;
 import static td.fixtures.TierTrees.LONE;
 import static td.fixtures.TierTrees.MID;
-import static td.fixtures.TierTrees.S1;
-import static td.fixtures.TierTrees.TIER_ONE;
 import static td.fixtures.TierTrees.TREE;
 import static td.fixtures.TierTrees.state;
 import static td.fixtures.TierTrees.towerOwning;
@@ -58,13 +56,13 @@ class UpgradeTreeStateTest {
 
     @Test
     void aSwitchPutsTheNewMemberInTheOldOnesPlaceAndSellsWhatCameAfterTheOldOne() {
-        UpgradeHolder tower = towerOwning(this.context, ALL_XP, A1, TIER_ONE, A2, MID);
+        UpgradeHolder tower = towerOwning(this.context, ALL_XP, A1, A2, MID);
 
         UpgradeSwitch change = TREE.switchFor(B1, tower, this.context).orElseThrow();
 
         assertThat(change.from()).isEqualTo(A1);
         assertThat(change.sold()).containsExactly(A2);
-        assertThat(change.kept().owned()).containsExactly(B1, TIER_ONE, MID);
+        assertThat(change.kept().owned()).containsExactly(B1, MID);
     }
 
     @Test
@@ -85,15 +83,5 @@ class UpgradeTreeStateTest {
 
         assertThat(TREE.switchFor(B1, tower, this.context)).isEmpty();
         assertThat(TREE.switchFor(LONE, tower, this.context)).isEmpty();
-    }
-
-    @Test
-    void downgradingATiersUnlockTakesEveryNodeOfThatTierAndAbove() {
-        UpgradeHolder tower = towerOwning(this.context, ALL_XP, A1, TIER_ONE, A2, S1, LONE);
-
-        UpgradeRemoval removal = TREE.removalFor(TIER_ONE, tower, this.context);
-
-        assertThat(removal.removed()).containsExactly(TIER_ONE, A2, S1);
-        assertThat(removal.kept().owned()).containsExactly(A1, LONE);
     }
 }

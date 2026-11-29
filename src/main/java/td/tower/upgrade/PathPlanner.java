@@ -10,8 +10,7 @@ import java.util.Optional;
 
 /**
  * Works out one {@link UpgradePath}: gathers what the target lacks, prerequisites first, on a state that assumes each
- * gathered step bought, puts the unlocks of the paid tiers on the way before them, then judges the steps in order the
- * way a purchase would.
+ * gathered step bought, then judges the steps in order the way a purchase would.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class PathPlanner {
@@ -48,20 +47,13 @@ final class PathPlanner {
             return this.blocked(UpgradePath.Reason.LOCKED_OUT);
         }
         this.gather(this.target);
-        List<UpgradeNode> ordered = new ArrayList<>();
-        int top = this.steps.stream().mapToInt(UpgradeNode::tier).max().orElse(0);
-        for (int tier = 1; tier <= top; tier++) {
-            this.tree.unlockOf(tier).filter(unlock -> !owned.owns(unlock.id()) && !this.steps.contains(unlock))
-                    .ifPresent(ordered::add);
-        }
-        ordered.addAll(this.steps);
         UpgradeState state = owned;
-        for (UpgradeNode step : ordered) {
+        for (UpgradeNode step : this.steps) {
             UpgradeState before = state;
             this.judge(step, before).ifPresent(reason -> this.blockAt(step, reason));
             state = state.with(step);
         }
-        return new UpgradePath(this.target, ordered, Optional.ofNullable(this.block),
+        return new UpgradePath(this.target, this.steps, Optional.ofNullable(this.block),
                 this.tree.newlyLockedOut(owned, state));
     }
 
@@ -124,7 +116,7 @@ final class PathPlanner {
         if (!this.tree.xpMet(step.tier(), this.tower, this.context)) {
             return Optional.of(UpgradePath.Reason.XP);
         }
-        if (!this.tree.isUnlock(step) && !step.requires().isSatisfied(this.tower, state, this.context)) {
+        if (!step.requires().isSatisfied(this.tower, state, this.context)) {
             return Optional.of(UpgradePath.Reason.UNREACHABLE);
         }
         return Optional.empty();

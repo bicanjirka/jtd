@@ -31,8 +31,8 @@ final class UpgradeSheetText {
     }
 
     /**
-     * The node's face, name and price; what its tier still needs; what a tier's unlock opens; the cluster it is one
-     * of; then what it adds: its value rows and its sentences.
+     * The node's face, name and price; what its tier still needs; the cluster it is one of; then what it adds: its
+     * value rows and its sentences.
      */
     static InfoSheet hover(UpgradeOffer offer) {
         return new InfoSheet(lines(offer, true));
@@ -73,10 +73,6 @@ final class UpgradeSheetText {
                 node.price() > 0 ? TermNumbers.cash(node.price()) : ""));
         if (!offer.tierOpen()) {
             lines.add(gate(false, TermText.of(offer.tierNeed())));
-        }
-        if (offer.unlock()) {
-            lines.add(SheetLine.Sentence.of(TermText.of("Opens " + UpgradeTier.nameOf(node.tier())
-                    + ": every upgrade in it then costs only credits.")));
         }
         // The rivals get rows of their own: a cluster's name and a long member's don't fit one line together.
         if (offer.inCluster() && rivals) {

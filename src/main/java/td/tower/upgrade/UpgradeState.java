@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-/** A tower's owned nodes, a paid tier's unlock among them, in purchase order, as one immutable snapshot. */
+/** A tower's owned nodes, in purchase order, as one immutable snapshot. */
 public record UpgradeState(List<UpgradeNode> owned) {
 
     private static final UpgradeState NONE = new UpgradeState(List.of());
@@ -41,7 +41,7 @@ public record UpgradeState(List<UpgradeNode> owned) {
         return false;
     }
 
-    /** How many owned nodes sit in {@code tier}, its unlock included. */
+    /** How many owned nodes sit in {@code tier}. */
     public int countInTier(int tier) {
         int count = 0;
         for (int i = 0; i < this.owned.size(); i++) {

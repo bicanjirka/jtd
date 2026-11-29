@@ -119,7 +119,7 @@ public final class ShotArming {
 
     private Armed armedNow() {
         UpgradeState owned = this.published.upgrades();
-        int tiers = this.upgrades.tiersEarnedWith(owned);
+        int tiers = this.upgrades.tiersEarned();
         Armed last = this.armed;
         if (owned == last.from() && tiers == last.tiers()) {
             return last;

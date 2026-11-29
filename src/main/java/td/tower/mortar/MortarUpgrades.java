@@ -82,8 +82,8 @@ public final class MortarUpgrades {
             .withCluster(UpgradeCluster.of("Heavy or Normal", HEAVY_RACK, HARD_CASINGS))
             .withCluster(UpgradeCluster.of("Loading", BARRAGE, CARPET_BOMBING, QUICK_LOAD))
             .withCluster(UpgradeCluster.of("Order", FUSION, RICH_MIX))
-            .withTiers(List.of(UpgradeTier.open(), UpgradeTier.gated(60, 0).withMechanics(),
-                    UpgradeTier.gated(120, 0).withBonus(TowerModifiers.range(1.6f)), UpgradeTier.gated(200, 0).withBonus(TowerModifiers.attackSpeed(0.15f))));
+            .withTiers(List.of(UpgradeTier.open(), UpgradeTier.gated(60).withMechanics(),
+                    UpgradeTier.gated(120).withBonus(TowerModifiers.range(1.6f)), UpgradeTier.gated(200).withBonus(TowerModifiers.attackSpeed(0.15f))));
 
     public static final MechanicCatalogue<MortarMechanic> MECHANICS = MechanicCatalogue.of(
             entry(BIG_BORE.id(), () -> new BigBoreMechanic(1)),

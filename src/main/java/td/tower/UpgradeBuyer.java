@@ -8,7 +8,7 @@ import java.util.List;
 /** How a tower's nodes are bought, sold back and switched: each a check-and-act whose result is all there is to see. */
 public interface UpgradeBuyer {
     /**
-     * Pays for {@code node}, an upgrade or a tier's unlock, and adds it to the owned nodes. Returns {@code false} with no
+     * Pays for {@code node} and adds it to the owned nodes. Returns {@code false} with no
      * effect if the tree does not offer it or it is unaffordable. It checks and charges in one call, so don't check
      * affordability first.
      */
