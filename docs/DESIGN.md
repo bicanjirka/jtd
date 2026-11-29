@@ -242,8 +242,13 @@ or a set of strategies.
 **Interface segregation.** Depend on the narrowest type that does the job. A consumer that only aims
 takes `EnemyTarget`; one that only reads the roster takes `EnemyRegistry`. Stop narrowing where every
 implementation would have to carry arguments it never uses for the sake of one of them:
-`UpgradeCondition` takes the whole world on purpose (record 0004). The wide interfaces
-listed in `checkstyle-debts.xml` are known exceptions; don't widen them further.
+`UpgradeCondition` takes the whole world on purpose (record 0004).
+
+The five-method limit is for an interface a consumer depends on: that many methods keep it to one use.
+A contract one family of implementers fills in whole (`TowerKind`, `TowerVisitor`, `UpgradeCondition`,
+`Hex`) is as wide as the family's job: splitting it only moves its methods into super-interfaces nobody
+takes alone. Such a contract is exempted by name beside the rule in `checkstyle.xml`, with its reason;
+a wide interface that consumers take is a debt in `checkstyle-debts.xml`, not an exemption.
 
 **Dependency inversion.** The engine depends on what it needs, never on Swing: `GameHost` is its
 port to the UI, `RandomSource` its only source of chance, and every collaborator arrives through

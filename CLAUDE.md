@@ -118,7 +118,7 @@ frame build reads them.
   calls. `withX` adjusts a value that exists; it doesn't assemble one. A call site that needs a type witness
   (`Foo.<T>empty()`) to compile has the wrong shape.
 - Services: constructor injection into `final` fields; one constructor, no init step.
-  Interfaces of 1-5 methods.
+  An interface a consumer depends on has 1-5 methods.
 - Streams to transform, `reduce` to combine.
 - Names put the role noun last and say what a thing does: `SniperTower`,
   `FurthestAlongPathSelector`.
