@@ -4,7 +4,6 @@ import td.damage.DamageType;
 import td.enemy.EnemyMob;
 import td.tower.ShotArming;
 import td.tower.TowerCapability;
-import td.tower.TowerSite;
 import td.tower.TowerStatPublisher;
 import td.tower.TowerStats;
 import td.tower.TowerTerm;
@@ -24,16 +23,14 @@ final class SniperRifle {
     private static final List<TowerTerm> ROUNDS = List.of(TowerTerm.FOURTH_SHOT, TowerTerm.SILVER_ROUND,
             TowerTerm.HOLLOW_POINT);
 
-    private final TowerSite site;
     private final TowerStatPublisher published;
     private final ShotArming arming;
     private final SteadyAim aim;
     private final SniperFlights flights;
     private final OwnedMechanics<SniperMechanic> mechanics;
 
-    SniperRifle(TowerSite site, TowerStatPublisher published, ShotArming arming, SteadyAim aim, SniperFlights flights,
+    SniperRifle(TowerStatPublisher published, ShotArming arming, SteadyAim aim, SniperFlights flights,
                 OwnedMechanics<SniperMechanic> mechanics) {
-        this.site = site;
         this.published = published;
         this.arming = arming;
         this.aim = aim;
@@ -52,11 +49,8 @@ final class SniperRifle {
         TowerStats stats = this.arming.beginShot();
         // After the charge the shot spent, under the stacks it is fired with.
         double firedRate = this.published.stats().attackRate();
-        AimLock lock = this.aim.lock(target);
-        float rangeShare = (float) (Math.hypot(target.getX() - this.site.centerX(), target.getY() - this.site.centerY())
-                / stats.rangeReal());
-        HitAdjustment adjustment = this.arming.adjustment(target, HitKind.DIRECT, rangeShare, stats, lock.stacks(),
-                lock.fresh());
+        int stacks = this.aim.lock();
+        HitAdjustment adjustment = this.arming.adjustment(target, HitKind.DIRECT, stats, stacks);
         SniperShot unshaped = SniperShot.of(adjustment.applyTo(stats.attack())).scaledBy(adjustment.damageFactor())
                 .withAttackSpeedBonus(adjustment.attackSpeed()).asRounds(rounds);
         if (stats.has(TowerCapability.MAGIC_DAMAGE)) {

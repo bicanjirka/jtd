@@ -85,7 +85,7 @@ public final class SniperTower implements TowerKind {
         this.turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, this.site.restHeading());
         this.aim = new SteadyAim(published);
         this.flights = new SniperFlights(site, clock, enemies, random, arming, hits, this.mechanics);
-        this.rifle = new SniperRifle(site, published, arming, this.aim, this.flights, this.mechanics);
+        this.rifle = new SniperRifle(published, arming, this.aim, this.flights, this.mechanics);
         this.sights = new SniperSights(site, published, enemies);
         this.sheet = new SniperSheet(this.aim, this.mechanics, this.sights::spec);
     }

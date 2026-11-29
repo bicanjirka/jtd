@@ -151,15 +151,6 @@ unnecessary, and every mutation lands on a deterministic tick boundary.
   the same way while the EDT mutates the world directly. If recorded human sessions become a goal,
   this stops being indirection and starts being the feature - do it then, and not before.
 
-### Three hit pieces exist that no content uses
-
-**Where:** `td.tower.proc.HitCondition`: `FreshTarget`, `BeyondRangeShare`; `td.tower.proc.HitScaling`:
-`PerRangeShare`. Each is named nowhere else in `src/main`; only its own tests reach it.
-**Approach:** a content decision: a planned node keeps them, else they go with their tests. They are the only
-readers of `HitContext.freshTarget` and `rangeShare`, which every attacking tower works out and hands to
-`ShotArming`, so deleting them takes those two out of `HitContext`, `ShotArming.adjustment` and each tower's call.
-Check each name again first (`grep -rlw <name> src/main`).
-
 ### Nothing finds production code that only tests call
 
 No build check finds it, and IntelliJ's on-the-fly inspection counts a test's call as a use.

@@ -69,22 +69,21 @@ public final class ShotArming {
         return false;
     }
 
-    /** What the hit bonuses add to a hit on {@code target} at {@code rangeShare} of range, with no focus. */
-    public HitAdjustment adjustment(EnemyMob target, HitKind kind, float rangeShare, TowerStats shot) {
-        return this.adjustment(target, kind, rangeShare, shot, 0, false);
+    /** What the hit bonuses add to a hit on {@code target}, with no focus. */
+    public HitAdjustment adjustment(EnemyMob target, HitKind kind, TowerStats shot) {
+        return this.adjustment(target, kind, shot, 0);
     }
 
     /**
-     * What the hit bonuses add to a hit on {@code target}: {@code focus} attacks in a row on it, and
-     * whether this is the first at it. Nothing to fold returns {@link HitAdjustment#none()} at once.
+     * What the hit bonuses add to a hit on {@code target} fired under {@code focus}. Nothing to fold returns
+     * {@link HitAdjustment#none()} at once.
      */
-    public HitAdjustment adjustment(EnemyMob target, HitKind kind, float rangeShare, TowerStats shot, int focus,
-                                    boolean freshTarget) {
+    public HitAdjustment adjustment(EnemyMob target, HitKind kind, TowerStats shot, int focus) {
         List<HitBonus> bonuses = this.armedNow().bonuses();
         if (bonuses.isEmpty()) {
             return HitAdjustment.none();
         }
-        return HitBonuses.fold(bonuses, HitContext.of(target, kind, rangeShare, shot).withFocus(focus, freshTarget));
+        return HitBonuses.fold(bonuses, HitContext.of(target, kind, shot).withFocus(focus));
     }
 
     /** Tells the procs how a landed attack went, after the tower's own mechanics settled it. */

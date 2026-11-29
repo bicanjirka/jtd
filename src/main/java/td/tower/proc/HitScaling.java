@@ -70,17 +70,4 @@ public sealed interface HitScaling {
         }
     }
 
-    /** By how far out the target stands, in full at the tower's range. */
-    record PerRangeShare() implements HitScaling {
-        @Override
-        public float factor(HitContext context) {
-            return context.rangeShare();
-        }
-
-        @Override
-        public TermText around(TermText adjustment) {
-            return TermText.of("up to ").plus(adjustment).plus(", growing to full at max range");
-        }
-    }
-
 }

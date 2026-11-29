@@ -184,7 +184,7 @@ public final class ObeliskTower implements TowerKind {
         for (int hit = 0; hit < shots.size() && !enemy.isDead(); hit++) {
             TowerStats shot = shots.get(hit);
             if (hit == 0 || shot != shots.get(hit - 1)) {
-                adjustment = this.arming.adjustment(enemy, HitKind.FIELD, 0f, shot);
+                adjustment = this.arming.adjustment(enemy, HitKind.FIELD, shot);
             }
             int perTick = Math.round(shot.damage() / TickRate.TICKS_PER_SECOND * adjustment.damageFactor());
             this.hits.deal(enemy, Damage.magic(perTick), shot.attack().asPeriodic());
@@ -213,7 +213,7 @@ public final class ObeliskTower implements TowerKind {
         TowerStats shot = this.published.stats();
         Damage ring = Damage.magic(DamageUnits.ofPoints(spec.knell()));
         for (EnemyMob enemy : inside) {
-            HitAdjustment adjustment = this.arming.adjustment(enemy, HitKind.FIELD, 0f, shot);
+            HitAdjustment adjustment = this.arming.adjustment(enemy, HitKind.FIELD, shot);
             this.hits.deal(enemy, ring.scaledBy(adjustment.damageFactor()), shot.attack());
             this.arming.report(enemy, HitKind.FIELD, enemy.isDead());
         }
@@ -252,7 +252,7 @@ public final class ObeliskTower implements TowerKind {
                 continue;
             }
             float factor = inside.contains(enemy) ? sundial.inFieldFactor() : 1f;
-            HitAdjustment adjustment = this.arming.adjustment(enemy, HitKind.BEAM, 0f, shot);
+            HitAdjustment adjustment = this.arming.adjustment(enemy, HitKind.BEAM, shot);
             Damage hit = Damage.magic(DamageUnits.ofPoints(sundial.damagePoints() * factor))
                     .scaledBy(adjustment.damageFactor());
             HitResult result = this.hits.land(enemy, hit, aimed);

@@ -1,7 +1,6 @@
 package td.tower.sniper;
 
 import org.junit.jupiter.api.Test;
-import td.fixtures.FakeEnemyMob;
 import td.util.TickRate;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -13,9 +12,8 @@ class AimFocusTest {
     private final AimFocus focus = new AimFocus();
 
     private void lockTimes(int shots) {
-        FakeEnemyMob target = FakeEnemyMob.at(0, 0);
         for (int i = 0; i < shots; i++) {
-            this.focus.lock(target, 5, 1);
+            this.focus.lock(5, 1);
         }
     }
 
@@ -26,54 +24,29 @@ class AimFocusTest {
     }
 
     @Test
-    void theFirstShotIsFreshAndHasNoStacks() {
-        AimLock lock = this.focus.lock(FakeEnemyMob.at(0, 0), 3, 1);
+    void theFirstShotHasNoStacks() {
+        int stacks = this.focus.lock(3, 1);
 
-        assertThat(lock).isEqualTo(new AimLock(0, true));
+        assertThat(stacks).isZero();
     }
 
     @Test
     void everyShotAddsAStackUpToTheCap() {
-        FakeEnemyMob target = FakeEnemyMob.at(0, 0);
-        this.focus.lock(target, 2, 1);
+        this.focus.lock(2, 1);
 
-        AimLock second = this.focus.lock(target, 2, 1);
-        AimLock third = this.focus.lock(target, 2, 1);
-        AimLock fourth = this.focus.lock(target, 2, 1);
+        int second = this.focus.lock(2, 1);
+        int third = this.focus.lock(2, 1);
+        int fourth = this.focus.lock(2, 1);
 
-        assertThat(second).isEqualTo(new AimLock(1, false));
-        assertThat(third).isEqualTo(new AimLock(2, false));
-        assertThat(fourth).isEqualTo(new AimLock(2, false));
-    }
-
-    @Test
-    void aimingAtAnotherLivingEnemyIsFreshButKeepsTheStacks() {
-        FakeEnemyMob first = FakeEnemyMob.at(0, 0);
-        this.focus.lock(first, 3, 1);
-        this.focus.lock(first, 3, 1);
-
-        AimLock other = this.focus.lock(FakeEnemyMob.at(5, 5), 3, 1);
-
-        assertThat(other).isEqualTo(new AimLock(2, true));
-    }
-
-    @Test
-    void theStacksOutliveAKilledTarget() {
-        FakeEnemyMob first = FakeEnemyMob.at(0, 0);
-        this.focus.lock(first, 3, 1);
-        this.focus.lock(first, 3, 1);
-        first.invalidate();
-
-        AimLock next = this.focus.lock(FakeEnemyMob.at(5, 5), 3, 1);
-
-        assertThat(next).isEqualTo(new AimLock(2, true));
+        assertThat(second).isEqualTo(1);
+        assertThat(third).isEqualTo(2);
+        assertThat(fourth).isEqualTo(2);
     }
 
     @Test
     void theStacksTheNextShotHasAreTheOnesBuiltSoFar() {
-        FakeEnemyMob target = FakeEnemyMob.at(0, 0);
-        this.focus.lock(target, 3, 1);
-        this.focus.lock(target, 3, 1);
+        this.focus.lock(3, 1);
+        this.focus.lock(3, 1);
 
         int stacks = this.focus.stacks();
 
@@ -118,12 +91,11 @@ class AimFocusTest {
 
     @Test
     void aShotAddsAsManyStacksAsItsGainUpToTheCap() {
-        FakeEnemyMob target = FakeEnemyMob.at(0, 0);
-        this.focus.lock(target, 3, 2);
+        this.focus.lock(3, 2);
 
-        AimLock second = this.focus.lock(target, 3, 2);
+        int second = this.focus.lock(3, 2);
 
-        assertThat(second.stacks()).isEqualTo(2);
+        assertThat(second).isEqualTo(2);
         assertThat(this.focus.stacks()).isEqualTo(3);
     }
 }

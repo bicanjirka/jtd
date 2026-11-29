@@ -111,7 +111,7 @@ final class BurstLightning {
         }
         TowerStats stats = run.stats();
         ArcSpec arc = run.spec();
-        HitAdjustment adjustment = this.arming.adjustment(target, HitKind.ARC, 0f, stats);
+        HitAdjustment adjustment = this.arming.adjustment(target, HitKind.ARC, stats);
         int amount = DamageUnits.ofPoints(arc.points() * adjustment.damageFactor());
         AttackProfile attack = adjustment.applyTo(stats.attack()).withCritChance(arc.critChance());
         attack = attack.withCritMultiplier(Math.max(attack.critMultiplier(), arc.critMultiplier()));

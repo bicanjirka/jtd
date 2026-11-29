@@ -40,7 +40,7 @@ final class AerieImpact {
     /** A missile of {@code kind} lands on {@code target} with the {@code stats} it was launched with; a dodge does nothing. */
     void land(EnemyMob target, MissileKind kind, TowerStats stats) {
         Optional<IceKind> iceBefore = AerieIce.iceOn(target);
-        HitAdjustment adjustment = this.arming.adjustment(target, HitKind.MISSILE, 0f, stats);
+        HitAdjustment adjustment = this.arming.adjustment(target, HitKind.MISSILE, stats);
         int amount = Math.round(kind.damageWith(stats) * adjustment.damageFactor());
         HitResult hit = this.hits.land(target, Damage.magic(amount), kind.profileOf(stats, adjustment).asAimed());
         if (hit.dodged()) {

@@ -26,7 +26,7 @@ class HitBonusesTest {
             StatModifiers.none(), DisruptionPenalty.none(), 10, Set.of());
 
     private static HitContext hit(FakeEnemyMob target) {
-        return HitContext.of(target, HitKind.DIRECT, 0.5f, SHOT);
+        return HitContext.of(target, HitKind.DIRECT, SHOT);
     }
 
     private static final HitCondition EXPOSED = new HitCondition.TargetHasAnyOf(Set.of(EffectKind.EXPOSED));
@@ -71,18 +71,11 @@ class HitBonusesTest {
     @Test
     void perFocusScalesWithTheFocusUpToItsMax() {
         HitBonus huntersMark = HitBonus.per(new HitScaling.PerFocus(TowerTerm.STEADY_AIM, 5), HitAdjustment.damage(0.2f));
-        HitContext third = hit(FakeEnemyMob.at(0, 0)).withFocus(3, false);
-        HitContext ninth = hit(FakeEnemyMob.at(0, 0)).withFocus(9, false);
+        HitContext third = hit(FakeEnemyMob.at(0, 0)).withFocus(3);
+        HitContext ninth = hit(FakeEnemyMob.at(0, 0)).withFocus(9);
 
         assertThat(huntersMark.adjustmentFor(third).damage()).isCloseTo(0.6f, within(1e-6f));
         assertThat(huntersMark.adjustmentFor(ninth).damage()).isCloseTo(1f, within(1e-6f));
-    }
-
-    @Test
-    void perRangeShareScalesWithDistance() {
-        HitBonus far = HitBonus.per(new HitScaling.PerRangeShare(), HitAdjustment.damage(1f));
-
-        assertThat(far.adjustmentFor(hit(FakeEnemyMob.at(0, 0))).damage()).isCloseTo(0.5f, within(1e-6f));
     }
 
     @Test
@@ -113,8 +106,6 @@ class HitBonusesTest {
     @Test
     void aRangeBonusThatWaitsOnTheTargetIsRejected() {
         assertThatThrownBy(() -> HitBonus.when(EXPOSED, HitAdjustment.range(1f)))
-                .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> HitBonus.per(new HitScaling.PerRangeShare(), HitAdjustment.range(1f)))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> HitBonus.per(new HitScaling.Once(), HitAdjustment.range(1f)))
                 .isInstanceOf(IllegalArgumentException.class);

@@ -73,7 +73,7 @@ final class MortarImpact {
             double dx = enemy.getX() - x;
             double dy = enemy.getY() - y;
             boolean inCore = dx * dx + dy * dy <= core2;
-            HitAdjustment adjustment = this.arming.adjustment(enemy, HitKind.BLAST, 0f, stats);
+            HitAdjustment adjustment = this.arming.adjustment(enemy, HitKind.BLAST, stats);
             int amount = Math.round(damage * (inCore ? 1f : blast.edgeShare()) * adjustment.damageFactor());
             HitResult hit = this.hits.land(enemy, Damage.of(kind.damageType(), amount), adjustment.applyTo(stats.attack()));
             if (hit.dodged()) {

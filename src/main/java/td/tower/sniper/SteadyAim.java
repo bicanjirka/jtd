@@ -1,6 +1,5 @@
 package td.tower.sniper;
 
-import td.enemy.EnemyMob;
 import td.stat.StatModifier;
 import td.term.TermText;
 import td.tower.NodeWords;
@@ -43,11 +42,11 @@ final class SteadyAim {
         this.published.holdFocus(this.stacks());
     }
 
-    /** Locks onto {@code target} for one shot, which is fired under what it returns; the stats hold the stacks it built. */
-    AimLock lock(EnemyMob target) {
-        AimLock lock = this.focus.lock(target, this.cap(), this.perShot());
+    /** Locks in the focus of one shot, which is fired under the stacks it returns; the stats hold the stacks it built. */
+    int lock() {
+        int stacks = this.focus.lock(this.cap(), this.perShot());
         this.published.holdFocus(this.stacks());
-        return lock;
+        return stacks;
     }
 
     /** A wave's end: no focus, and the stats hold none. */

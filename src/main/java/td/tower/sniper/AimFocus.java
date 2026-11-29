@@ -1,13 +1,11 @@
 package td.tower.sniper;
 
-import td.enemy.EnemyMob;
 import td.util.ThreadConfined;
 import td.util.TickRate;
 
 /**
  * The Sniper's rhythm: each shot builds on the last, whichever enemy it is fired at, and a stack
- * lasts {@link #STACK_SECONDS} after the last shot before it fades, one at a time. It remembers
- * whom the last shot was at so a new target can be told apart.
+ * lasts {@link #STACK_SECONDS} after the last shot before it fades, one at a time.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class AimFocus {
@@ -15,7 +13,6 @@ public final class AimFocus {
     public static final float STACK_SECONDS = 3f;
     public static final int STACK_TICKS = Math.round(STACK_SECONDS * TickRate.TICKS_PER_SECOND);
 
-    private EnemyMob target;
     private int stacks;
     private int ticksSinceShot;
 
@@ -32,16 +29,14 @@ public final class AimFocus {
     }
 
     /**
-     * Locks onto {@code next} for one shot and returns what that shot is fired under; the shot after
-     * it builds on this one by {@code gain} stacks, up to {@code stackCap}.
+     * Locks in one shot's focus and returns the stacks it is fired under; the shot after it builds on this one by
+     * {@code gain} stacks, up to {@code stackCap}.
      */
-    public AimLock lock(EnemyMob next, int stackCap, int gain) {
-        boolean fresh = next != this.target;
-        this.target = next;
-        AimLock lock = new AimLock(Math.min(stackCap, this.stacks), fresh);
+    public int lock(int stackCap, int gain) {
+        int firedUnder = Math.min(stackCap, this.stacks);
         this.stacks = Math.min(stackCap, this.stacks + gain);
         this.ticksSinceShot = 0;
-        return lock;
+        return firedUnder;
     }
 
     /** Ticks until the next stack fades, counting from the last shot. */

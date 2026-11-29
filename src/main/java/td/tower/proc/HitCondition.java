@@ -1,7 +1,6 @@
 package td.tower.proc;
 
 import td.effect.EffectKind;
-import td.term.TermNumbers;
 import td.term.TermText;
 
 import java.util.List;
@@ -38,19 +37,6 @@ public sealed interface HitCondition {
         }
     }
 
-    /** The first attack at a new target. */
-    record FreshTarget() implements HitCondition {
-        @Override
-        public boolean holds(HitContext context) {
-            return context.freshTarget();
-        }
-
-        @Override
-        public TermText describe() {
-            return TermText.of("on the first shot at a target");
-        }
-    }
-
     /** A target under any of {@code kinds}. */
     record TargetHasAnyOf(Set<EffectKind> kinds) implements HitCondition {
         @Override
@@ -66,25 +52,6 @@ public sealed interface HitCondition {
         @Override
         public TermText describe() {
             return TermText.of("against an enemy with ").plus(ProcText.kinds(this.kinds, "or"));
-        }
-    }
-
-    /** A target past {@code share} of the tower's range. */
-    record BeyondRangeShare(float share) implements HitCondition {
-        @Override
-        public boolean holds(HitContext context) {
-            return context.rangeShare() > this.share;
-        }
-
-        @Override
-        public TermText describe() {
-            for (int denominator = 2; denominator <= 4; denominator++) {
-                int numerator = Math.round(this.share * denominator);
-                if (Math.abs(this.share - (float) numerator / denominator) < 1e-3f) {
-                    return TermText.of("past " + numerator + "/" + denominator + " of range");
-                }
-            }
-            return TermText.of("past " + TermNumbers.percent(this.share) + " of range");
         }
     }
 

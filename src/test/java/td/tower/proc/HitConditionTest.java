@@ -21,19 +21,11 @@ class HitConditionTest {
             StatModifiers.none(), DisruptionPenalty.none(), 10, Set.of());
 
     private static HitContext hitOn(FakeEnemyMob target) {
-        return HitContext.of(target, HitKind.DIRECT, 0.5f, SHOT);
+        return HitContext.of(target, HitKind.DIRECT, SHOT);
     }
 
     private static HitContext anyHit() {
         return hitOn(FakeEnemyMob.at(0, 0));
-    }
-
-    @Test
-    void aFreshTargetConditionHoldsOnlyOnTheFirstAttackAtATarget() {
-        HitCondition fresh = new HitCondition.FreshTarget();
-
-        assertThat(fresh.holds(anyHit().withFocus(0, true))).isTrue();
-        assertThat(fresh.holds(anyHit().withFocus(0, false))).isFalse();
     }
 
     @Test
@@ -47,19 +39,11 @@ class HitConditionTest {
     }
 
     @Test
-    void aRangeConditionHoldsOnlyPastItsShareOfTheRange() {
-        HitCondition far = new HitCondition.BeyondRangeShare(0.5f);
-
-        assertThat(far.holds(HitContext.of(FakeEnemyMob.at(0, 0), HitKind.DIRECT, 0.6f, SHOT))).isTrue();
-        assertThat(far.holds(HitContext.of(FakeEnemyMob.at(0, 0), HitKind.DIRECT, 0.5f, SHOT))).isFalse();
-    }
-
-    @Test
     void aHitKindConditionHoldsOnlyForItsKinds() {
         HitCondition direct = new HitCondition.HitKindIn(Set.of(HitKind.DIRECT));
 
         assertThat(direct.holds(anyHit())).isTrue();
-        assertThat(direct.holds(HitContext.of(FakeEnemyMob.at(0, 0), HitKind.BLAST, 0.5f, SHOT))).isFalse();
+        assertThat(direct.holds(HitContext.of(FakeEnemyMob.at(0, 0), HitKind.BLAST, SHOT))).isFalse();
     }
 
     @Test
@@ -70,7 +54,7 @@ class HitConditionTest {
         exposed.applyEffect(Effect.exposed(100, DamageSink.none()));
 
         assertThat(shotAtTheExposed.holds(hitOn(exposed))).isTrue();
-        assertThat(shotAtTheExposed.holds(HitContext.of(exposed, HitKind.BLAST, 0.5f, SHOT))).isFalse();
+        assertThat(shotAtTheExposed.holds(HitContext.of(exposed, HitKind.BLAST, SHOT))).isFalse();
         assertThat(shotAtTheExposed.holds(anyHit())).isFalse();
     }
 }

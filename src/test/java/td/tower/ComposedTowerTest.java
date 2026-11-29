@@ -578,7 +578,7 @@ class ComposedTowerTest {
         tower.parts().published().holdFocus(3);
         TowerStats built = tower.parts().published().stats();
         HitAdjustment onAHit = tower.parts().arming().adjustment(EnemyFixtures.plainMob(this.context, 50, 3), HitKind.DIRECT,
-                1f, tower.parts().published().stats(), 3, false);
+                tower.parts().published().stats(), 3);
         tower.parts().published().holdFocus(1);
         TowerStats faded = tower.parts().published().stats();
 
@@ -884,7 +884,7 @@ class ComposedTowerTest {
         ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.none());
 
         HitAdjustment adjustment = tower.parts().arming().adjustment(EnemyFixtures.plainMob(this.context, 50, 3),
-                HitKind.DIRECT, 0.5f, tower.parts().published().stats());
+                HitKind.DIRECT, tower.parts().published().stats());
 
         assertThat(adjustment).isSameAs(HitAdjustment.none());
     }
