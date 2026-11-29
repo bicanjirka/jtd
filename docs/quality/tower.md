@@ -11,6 +11,27 @@ decided to keep: do not re-open "Kept" rows).
 **Harness:** every phase from 2 on touches per-tick code. Run `td.PerformanceHarness` and its `beacons` loadout
 before phase 1 and after each phase.
 
+## Phase 6 steps 1-2 as carried out
+
+- Five kinds sit in their packages: `td.tower.cinder.CinderTower`, `pulse.PulseTower`, `sniper.SniperTower`,
+  `seeker.SeekerTower`, `splash.SplashTower`. Each has a public static `blueprint(...)` that `TowerFactory` calls, so
+  its constructor stays package-private; its `BASE` is public because the `td.tower` tests read it.
+- `AuraTower` and `MortarTower` are still in `td.tower`: each holds a `TowerVisitor` (`AS_BEACON` and `MARK_OF`,
+  `AS_MORTAR`) that names every kind, so in its own package it would import the other kinds' packages, which the
+  layer map bans; `MortarTower` also takes `GameWorld`, and `AuraTower` reads `MortarTower.CRACKED_TICKS`. Moving
+  them first needs those role checks out of the kinds (say, a visitor in `td.tower` that a kind is handed, or a
+  `TowerKind` answer) and the Mortar handed what it uses of the world.
+- The import map bans the kind classes, not their packages: `TowerTerm` and `TowerInspection` read a part of one
+  tower's package (`AimFocus`, `MagazineView`). `AuraTower` and `MortarTower` keep a file block until they move.
+- `FireClock`, `Arrivals.takeDue` and `MomentMemory.forgets` became public; what of each kind's package nothing
+  outside it names became package-private. The kinds' tests stay in `td.tower`: they read `ComposedTower.parts()`.
+- Step 2: the pointer in `td/tower/CLAUDE.md` now names only the two kinds still here.
+
+## Phase 7 as carried out
+
+The paid unlock is deleted, `UpgradeTree` answers with `Optional` where a node or tier may be absent, and each tower's
+tree is one `UpgradeTree.of(...)` or `forked(...)` call.
+
 ## Phase 4 as carried out
 
 Steps 1 to 8 are done. What the code holds now, where it differs from the text below:

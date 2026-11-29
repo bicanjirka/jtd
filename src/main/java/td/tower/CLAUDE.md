@@ -40,7 +40,8 @@
   `settle()`s back to it; `takeRestPose()` snaps it there as a wave starts. A beat on a clock counts
   `waves().tickOfWave(gameTime)`, never the bare game time, so a loaded game beats on the same ticks.
 - Each tower's own constraints are in its sub-package's `CLAUDE.md` (`splash/`,
-  `seeker/`, `pulse/`, `mortar/`, `cinder/`, `aura/`, `sniper/`): read it before editing that tower's kind class here.
+  `seeker/`, `pulse/`, `mortar/`, `cinder/`, `aura/`, `sniper/`). `AuraTower` and `MortarTower` still sit here: read
+  theirs before editing them.
 - A tower whose fork renames it says so in its kind's `displayName()`; the id and `TowerFactory.Type` stay.
 - A missile's speed and size are tower stats: `TowerStat.PROJECTILE_SPEED` in cells a second, so it holds at any
   board scale, turned into pixels a tick only through `pixelsPerTick`, and `PROJECTILE_SIZE`. Shown as
@@ -189,11 +190,12 @@
 
 ## Adding a tower
 
-1. A `final` `TowerKind` composing `td.tower.targeting` pieces, with a `BASE` (`TowerBaseStats`) that sets every
-   non-universal stat the tower reads (`withCritChance`/`withCritMultiplier` for innate crit), and a constructor
-   that names the parts it uses.
-2. A `TowerFactory.Type` constant, its typed factory there (the `TowerBlueprint` and which parts the kind is handed),
-   its `createTower` branch, and its typed factory in `TowerFixtures`.
+1. A `final` `TowerKind` in the tower's own package, composing `td.tower.targeting` pieces, with a `BASE`
+   (`TowerBaseStats`) that sets every non-universal stat the tower reads (`withCritChance`/`withCritMultiplier` for
+   innate crit), a package-private constructor that names the parts it uses, and a public static `blueprint(...)`
+   (the `TowerBlueprint`: which parts the kind is handed, and what of the world).
+2. A `TowerFactory.Type` constant, its typed factory there (which builds the kind's `blueprint`), its `createTower`
+   branch, and its typed factory in `TowerFixtures`.
 3. A `TowerVisitor` method; the compiler then leads to `TowerSpriteFrameBuilder` and
    `TowerEffectFrameBuilder`.
 4. A `TowerLook`, its row in `TowerLooks` (colour, a colour per tier), in `TowerIcons` (its toolbar mark) and in
