@@ -42,7 +42,7 @@ public record PathDefinition(List<Point> corners, PathSmoothing smoothing, List<
         return new PathDefinition(this.corners, this.smoothing, waves, this.color, this.speedMultiplier);
     }
 
-    /** Multiplies with each wave's own {@link WaveDefinition#speedMultiplier()}. */
+    /** Multiplies the speed of every enemy this lane's waves send. */
     public PathDefinition withSpeed(float speedMultiplier) {
         return new PathDefinition(this.corners, this.smoothing, this.waves, this.color, speedMultiplier);
     }

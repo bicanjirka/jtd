@@ -5,7 +5,8 @@ import td.util.RandomSource;
 
 /**
  * How a shape's members are offset from the spawn point: {@code x} forward, {@code y} lateral,
- * relative to the spawn-point facing, held for the whole run so a formation follows the path.
+ * relative to the spawn-point facing, held for the whole run so a formation follows the path. It never
+ * reads the path's facing: the mob turns the offset into a world vector.
  */
 public enum SpawnSpread {
 

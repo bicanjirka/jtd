@@ -1,8 +1,34 @@
 # Wave scripts
 
-What a wave script can write: spawn shapes, brackets, spacing, affixes and enemy ids. The full grammar is in
-[`src/main/java/td/wave/CLAUDE.md`](../src/main/java/td/wave/CLAUDE.md); ranks are in
-[`GAMEPLAY.md`](GAMEPLAY.md#rank), the enemies themselves in [`CONTENT.md`](CONTENT.md#enemies).
+What a wave script can write: the order of its words, counts, ranks, spawn shapes, brackets, spacing, affixes, enemy
+ids, and what a load refuses. What a rank means is in [`GAMEPLAY.md`](GAMEPLAY.md#rank), the enemies themselves in
+[`CONTENT.md`](CONTENT.md#enemies).
+
+## How a script reads
+
+A script is words separated by spaces, blank ones skipped: a spacing may stand first, then slots and brackets follow
+in the order they spawn. A slot is, in this order, a count, a rank, a spawn shape with its member count, affixes, and
+the enemy id or the spacer `e`; only the last is required (`3 elite swarm 4 armored mite`). A bracket takes the same
+words before it, but no shape:
+
+```
+script := w<n>? item*
+item   := count? rank? (shape count?)? affix* (enemy | e)  |  count? rank? affix* ( item+ )
+```
+
+## Counts
+
+A slot takes at most two counts: one first, which repeats the whole slot (`3 knight e 4 walker`,
+`3 elite swarm 4 walker`), and one right after a spawn shape, its member count, which `swarm`, `line`, `column` and
+`drip` need and `flank` refuses. A bracket takes the first only. A count anywhere else fails, and none repeats more
+than 100 times.
+
+## Ranks
+
+A rank keyword (`grunt`, `soldier`, `veteran`, `elite`, `boss`) goes before the enemy, the spawn shape or the bracket
+it ranks, never after a shape and never two in a row. The innermost one wins, and a level wave's slot that no rank
+reaches is Grunt. A unique enemy is Boss whatever its bracket says: any rank keyword but `boss` right before it fails,
+and it takes no affix.
 
 ## Spawn shapes
 
@@ -29,24 +55,27 @@ Brackets group slots (`3 (3 walker e 2 line 2 knight 2 e)`). What stands before 
 | A rank | Every slot inside takes it, unless it or an inner bracket names its own |
 | Affixes | Every slot inside carries them, besides its own |
 
-They combine in that order (`3 elite regenerating (3 walker e 2 knight)`). A spawn shape can't go on a bracket.
-Brackets nest (`veteran (4 walker e 3 elite (knight 2 walker))`), and a bracket round the whole script gives the
-wave its rank or affixes (`soldier armored (8 walker)`). A wave holds at most 1000 slots.
+They combine in that order (`3 elite regenerating (3 walker e 2 knight)`). A spawn shape can't go on a bracket, and a
+bracket needs no space beside it. Brackets nest (`veteran (4 walker e 3 elite (knight 2 walker))`), and a bracket
+round the whole script gives the wave its rank or affixes (`soldier armored (8 walker)`). The counts of nested
+brackets multiply, and a wave holds at most 1000 slots, repeats expanded.
 
 ## Spacing
 
 A script's first word can be `w<number>` (`w30 8 walker`, or `w30 soldier (8 walker)` with a rank): how many ticks
-one slot of spacing is worth to an enemy of speed 1. Each enemy enters once
+one slot of spacing is worth to an enemy of speed 1. The number is positive, and the word stands nowhere but first,
+since it times the whole wave. Each enemy enters once
 the one before it has walked one slot, so a wave enters in script order and its neighbours start the same distance
 apart whatever their speeds; an `e` is one more slot the enemy before it walks. The default is 22.4; a bigger number
 spreads the wave out, a smaller one packs it tighter.
 
 ## Affixes
 
-An affix is an adjective a wave script writes right before the enemy id (`3 elite swarm 4 armored
-mite`), or before a bracket for every slot in it (`soldier armored (8 walker)`). Each gives the enemy
+An affix is an adjective a wave script writes right before the enemy id, after its rank and spawn shape (`3 elite
+swarm 4 armored mite`), or before a bracket for every slot in it (`soldier armored (8 walker)`). Each gives the enemy
 one twist on top of its type and rank, and its name reads in front of the enemy's ("Armored Knight").
-A slot carries at most two, its brackets' included, and a boss chain takes none. An affix that works on the allies
+A slot carries at most two, its brackets' included, none twice, and a unique enemy such as a boss chain takes none. An
+affix that cannot work on its enemy fails the load, which says why. An affix that works on the allies
 near it (Commanding, Vengeful, Warding, Mending, Jamming) never goes on a swarm, whose every member would cast it. No affix changes the
 bounty. An affix that measures health measures what one member of the slot is sent with, so a swarm
 member's share is its own; Hulking counts first, so the others measure its extra health.
@@ -76,7 +105,8 @@ member's share is its own; Hulking counts first, so the others measure its extra
 
 ## Enemy ids
 
-A wave script names enemies by these ids; the full grammar is in `src/main/java/td/wave/CLAUDE.md`.
+A wave script names enemies by these ids, and a level's own enemies just as the built-in ones. No id may be a keyword
+of the script, look like a spacing (`w30`) or be all digits: the catalog refuses one when it is registered.
 
 | Token     | Enemy                                                    |
 |-----------|----------------------------------------------------------|
@@ -103,3 +133,15 @@ A wave script names enemies by these ids; the full grammar is in `src/main/java/
 | `golem`   | Golem (slow, heavily armored; shields itself when hurt)  |
 | `skirmisher` | Skirmisher (nimble: dodges aimed shots)               |
 | `templar` | Templar (magic barely touches it; physical does)         |
+
+## What a load refuses
+
+A script that breaks a rule fails its level's load, naming the level, path and wave; the dev panel's script check
+reports it as the script is typed. The message marks the word the script broke on and ends with the grammar above. A load
+refuses:
+
+- an unknown word, or a spacing that isn't the first word or isn't positive;
+- a bracket never closed or closing none, a bracket with no slot in it, a spawn shape on a bracket;
+- a rank after a spawn shape, two ranks in a row, a rank, shape or affix right before `e`;
+- a count out of place or left over, a missing or refused member count, a repeat over 100, more than 1000 slots;
+- an affix the rules above refuse, and a rank other than `boss` on a unique enemy.

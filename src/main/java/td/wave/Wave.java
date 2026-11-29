@@ -20,8 +20,11 @@ import java.util.Set;
  * resolved definition and rank.
  * <p>
  * <strong>Spawning waits for {@link #spawn()}</strong>, because a mob binds to the installed path
- * when built; this is what lets a level install in one write. Carries its path index and its
- * combined path and wave speed multiplier.
+ * when built; this is what lets a level install in one write. Its counts and enemies come from the
+ * content, with no spawn. Carries its path index and its path's speed multiplier.
+ * <p>
+ * Spawning is the one place {@code td.wave} takes the world: each mob it builds holds the whole
+ * {@link GameWorld}, so a wave holds it too, not a few of its collaborators.
  */
 public class Wave {
 

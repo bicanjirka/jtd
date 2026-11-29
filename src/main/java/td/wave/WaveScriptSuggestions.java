@@ -17,7 +17,8 @@ import java.util.stream.Stream;
 
 /**
  * What could be typed at the caret of a wave script: what {@link WaveScriptGrammar} accepts after the tokens before
- * the caret. It never reports a problem: the parser does, and past one it offers nothing.
+ * the caret. It never reports a problem: the parser does, and past one it offers nothing. It never reads the script
+ * itself, so a new keyword is its row and the grammar rule that reads it, and the suggestions follow.
  */
 public final class WaveScriptSuggestions {
 

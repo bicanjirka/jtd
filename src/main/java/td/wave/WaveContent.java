@@ -11,8 +11,9 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * A parsed wave: one {@link WaveSlot} per spawn slot, in order, repeats expanded, and the spawn
- * delay one slot of spacing is worth. World-free; {@link Wave} makes it live.
+ * A parsed wave: one {@link WaveSlot} per spawn slot, in order, repeats and brackets expanded, and the spawn
+ * delay one slot of spacing is worth. Nothing after the parser knows of a bracket. World-free; {@link Wave} makes it
+ * live.
  */
 public record WaveContent(List<WaveSlot> spawnSequence, float delayTicksPerSlot) {
 
