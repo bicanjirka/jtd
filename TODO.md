@@ -32,8 +32,15 @@ is wrong, the document says in which order it is paid.
 
 **Where:** `td.PerformanceHarness zones` reports a paint p99 of about 10.1-10.6 ms against 10 ms (measured at
 `41c7c5c9`), so the harness fails in that loadout.
-**Approach:** profile it with `--jfr` and see what of the zone patches and the flames is painted live rather than
-kept (`KeptPatches`, `Stamps`).
+**Approach:** a `--jfr` profile found nothing alike every frame that is still painted live and could be kept without
+changing pixels: a kept picture composites translucent fills differently from painting them in place (a payload
+ground's fill and edge, kept and placed, moves about 5% of its pixels by up to 36 levels a channel), and flames and
+puffs are already `Stamps`. Of the paint's CPU samples about a fifth is the zone patches: two thirds of that is
+`KeptPatches` drawing a Flare patch anew, since a disc in its last share shrinks every tick and so changes the
+patch's key; one third is the payload grounds `GroundArt` paints live. The rest is what moves (blasts, puffs, shell
+trails, blast rings). What is left is a look decision: shrink an ending disc in steps, so a kept patch lasts several
+ticks, or keep a payload ground's still layer (fill, edge, rime, sheen) and accept its new pixels; judge either with
+a `PreviewBoard` render against `docs/UI.md`.
 
 Findings from the architecture audits of 2026-09-17, highest-severity first. The threading
 group and the external audit's critical/high/moderate findings have landed; what remains is
