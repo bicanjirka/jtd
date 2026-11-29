@@ -79,7 +79,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.traits = definition.traitsFor(gameWorld.damageTally().mix());
         this.readsAllies = this.traits.stream().anyMatch(Trait::readsAllies);
         this.rank = rank;
-        this.price = Math.round(spawnParameters.price() * gameWorld.playtestRules().bountyScale());
+        this.price = spawnParameters.price();
         // Divided after the spawn shape's multiplier, which the wave already applied to the health.
         int healthPoints = Math.round(spawnParameters.health() / definition.healthDivisor()
                 * gameWorld.playtestRules().enemyHealthScale());

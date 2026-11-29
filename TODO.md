@@ -142,9 +142,8 @@ enemies. The Warden, the Keeper of Hours and Talos were left as they were.
 A level's last round pays for nothing: no round is left to spend it on. A wave should take a pay ratio (1 by
 default, 0 for nothing) that scales the bounty of its kills, for the last round to use.
 
-- **Where:** `WaveDefinition` (beside `withClearBonus`), where a kill's bounty is paid in the engine (the playtest
-  rules' bounty percent already scales it for a whole play), the wave preview's pay line, `WavePowerReport`'s
-  `bounty` and `pays`, the save format if a round's pay is stored.
+- **Where:** `WaveDefinition` (beside `withClearBonus`), where a kill's bounty is paid in the engine, the wave
+  preview's pay line, `WavePowerReport`'s `bounty` and `pays`, the save format if a round's pay is stored.
 - **Approach:** `WaveDefinition.withPay(ratio)`; the engine multiplies a kill's bounty by its wave's ratio, spawns
   included; the preview shows the scaled pay. It changes no verdict by itself: the play check already leaves the
   last round's pay out of the slack, and the credits idle before the last round were paid by rounds 8 to 14, not

@@ -312,7 +312,7 @@ public class GameEngine {
         if (ended.leaked().contains(round) || round >= installed.waveCount()) {
             return 0;
         }
-        return Math.round(installed.clearBonusAt(round) * this.gameWorld.playtestRules().clearBonusScale());
+        return installed.clearBonusAt(round);
     }
 
     private void logIfOver(RoundState before) {

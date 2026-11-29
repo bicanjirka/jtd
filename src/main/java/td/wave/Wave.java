@@ -71,7 +71,7 @@ public class Wave {
      */
     private List<EnemyMob> spawnEnemies() {
         List<EnemyMob> enemies = new ArrayList<>();
-        float delayTicksPerSlot = this.content.delayTicksPerSlot() * this.gameWorld.playtestRules().spawnSpacingScale();
+        float delayTicksPerSlot = this.content.delayTicksPerSlot();
         double startTicks = 0;
         float previousSpeed = 1f;
         int slotIndex = 0;

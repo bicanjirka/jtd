@@ -1992,64 +1992,6 @@ class GameEngineTest {
     }
 
     @Test
-    void aBountyPercentScalesWhatEveryEnemyTheNextRoundBringsPays() {
-        GameEngine authored = FakeGameHost.newBoundEngine();
-        authored.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("2 walker")), 100));
-        GameEngine doubled = FakeGameHost.newBoundEngine();
-        doubled.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("2 walker")), 100));
-        doubled.getGameWorld().playtestRules().setBountyPercent(200);
-
-        authored.nextWave();
-        doubled.nextWave();
-
-        int bounty = authored.getGameWorld().enemies().getEnemies()[0].getBounty();
-        assertThat(doubled.getGameWorld().enemies().getEnemies())
-                .extracting(EnemyMob::getBounty)
-                .containsOnly(bounty * 2);
-    }
-
-    @Test
-    void aClearBonusPercentScalesWhatARoundPays() {
-        GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.twoPathLevelWith(List.of(new WaveDefinition("weakling").withClearBonus(3)),
-                List.of(new WaveDefinition("weakling").withClearBonus(4))).withCustomEnemies(List.of(WEAKLING)));
-        engine.getGameWorld().playtestRules().setClearBonusPercent(200);
-        DevControls dev = new DevControls(engine.getGameWorld(), engine::cellHighlight);
-
-        engine.nextWave();
-        dev.killAll();
-        dev.runPending();
-        engine.doTick(1);
-
-        assertThat(engine.waveProgress().rounds()).extracting(RoundSummary::bonusPaid).containsExactly((3 + 4) * 2);
-    }
-
-    @Test
-    void aSpawnSpacingPercentStretchesTheGapsBetweenAWavesEnemies() {
-        GameEngine authored = FakeGameHost.newBoundEngine();
-        authored.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("2 walker")), 100));
-        GameEngine spaced = FakeGameHost.newBoundEngine();
-        spaced.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("2 walker")), 100));
-        spaced.getGameWorld().playtestRules().setSpawnSpacingPercent(300);
-        authored.nextWave();
-        spaced.nextWave();
-
-        int authoredGap = ticksUntilBothWalk(authored);
-        int spacedGap = ticksUntilBothWalk(spaced);
-
-        assertThat(spacedGap).isGreaterThan(authoredGap * 2);
-    }
-
-    private static int ticksUntilBothWalk(GameEngine engine) {
-        int t = 1;
-        while (t < 2000 && Arrays.stream(engine.getGameWorld().enemies().getEnemies())
-                .anyMatch(enemy -> enemy.getProgression() == 0)) {
-            engine.doTick(t++);
-        }
-        return t;
-    }
-
-    @Test
     void soulfireBurnsAnEnemyThatIsImmuneToBurn() {
         EnemyMob enemy = spawnStill(FakeGameHost.newBoundEngine(), Rank.GRUNT, new ImmunityTrait(EffectKind.BURN));
 
