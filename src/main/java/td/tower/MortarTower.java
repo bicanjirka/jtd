@@ -111,7 +111,7 @@ public final class MortarTower implements TowerKind, TowerSheetContent {
         }
 
         @Override
-        public Optional<MortarTower> visitSplashTower(SplashTower tower) {
+        public Optional<MortarTower> visitSplashTower(Tower tower, SplashTower splash) {
             return Optional.empty();
         }
 

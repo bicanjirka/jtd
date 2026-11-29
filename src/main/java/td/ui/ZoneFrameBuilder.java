@@ -36,7 +36,7 @@ final class ZoneFrameBuilder {
             return Optional.empty();
         }
 
-        public Optional<Field> visitSplashTower(SplashTower tower) {
+        public Optional<Field> visitSplashTower(Tower tower, SplashTower splash) {
             return Optional.empty();
         }
 

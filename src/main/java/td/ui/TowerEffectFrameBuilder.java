@@ -444,22 +444,22 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
      * that struck as jagged lightning, a Thunderstrike as one great bolt from the sky, and the enemy it hit shocked;
      * each curse as its rune flying to its enemy, and each spark and soul as a streak flying home.
      */
-    public Void visitSplashTower(SplashTower tower) {
+    public Void visitSplashTower(Tower tower, SplashTower splash) {
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
-        Optional<SpellOrbLook> orb = orbOf(tower.fork());
-        for (Stone stone : tower.stonesInFlight()) {
-            orb.ifPresentOrElse(look -> this.spellOrb(tower, tier, stone, look), () -> this.stone(tower, tier, stone));
+        Optional<SpellOrbLook> orb = orbOf(splash.fork());
+        for (Stone stone : splash.stonesInFlight()) {
+            orb.ifPresentOrElse(look -> this.spellOrb(tower, splash, tier, stone, look), () -> this.stone(tower, splash, tier, stone));
         }
-        for (Curse curse : tower.cursesInFlight()) {
-            this.curse(tower, tier, curse);
+        for (Curse curse : splash.cursesInFlight()) {
+            this.curse(tower, splash, tier, curse);
         }
-        for (Wisp wisp : tower.wispsInFlight()) {
+        for (Wisp wisp : splash.wispsInFlight()) {
             Palette tone = wisp.passive() == Passive.STATIC ? Palette.TOWER_SPLASH_ARC : Palette.TOWER_SPLASH_CAST;
             this.streak(tone, wisp.from(), new Vec2(tower.getX(), tower.getY()), wisp.flight());
         }
-        Optional<SpellBlastLook> spellBlast = spellBlastOf(tower.fork());
-        SplashBlastLook look = SplashBlastLook.of(tower.fork());
-        for (Blast blast : tower.recentBlasts()) {
+        Optional<SpellBlastLook> spellBlast = spellBlastOf(splash.fork());
+        SplashBlastLook look = SplashBlastLook.of(splash.fork());
+        for (Blast blast : splash.recentBlasts()) {
             float x = (float) blast.at().x();
             float y = (float) blast.at().y();
             spellBlast.ifPresentOrElse(spell -> {
@@ -475,9 +475,9 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
                 }
             });
         }
-        List<Bolt> bolts = tower.recentBolts();
+        List<Bolt> bolts = splash.recentBolts();
         for (int i = 0; i < bolts.size(); i++) {
-            this.bolt(bolts.get(i), i, this.crownHeight(tower, tier));
+            this.bolt(bolts.get(i), i, this.crownHeight(tower, splash, tier));
         }
         return null;
     }
@@ -547,10 +547,10 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
      * A fork's spell over its point on the ground, leaving the crown of its tower and flying almost straight to where
      * its stone would land, its tail bending with it.
      */
-    private void spellOrb(SplashTower tower, int tier, Stone stone, SpellOrbLook look) {
+    private void spellOrb(Tower tower, SplashTower splash, int tier, Stone stone, SpellOrbLook look) {
         double flown = this.flown(stone.flight());
         Vec2 from = new Vec2(tower.getX(), tower.getY());
-        float launch = this.crownHeight(tower, tier);
+        float launch = this.crownHeight(tower, splash, tier);
         Vec2 at = along(from, stone.to(), flown);
         double length = Math.hypot(stone.to().x() - from.x(), stone.to().y() - from.y());
         List<ShellTrail.Point> points = this.tail(length, flown, share -> {
@@ -564,9 +564,9 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     }
 
     /** How high over its centre on the ground a tower's crowning ball is, in pixels. */
-    private float crownHeight(SplashTower tower, int tier) {
+    private float crownHeight(Tower tower, SplashTower splash, int tier) {
         return tower.getY() - TowerSprites.crown(TowerSpriteFrameBuilder.bodyLookOf(tower), tier,
-                TowerSpriteFrameBuilder.poseOf(tower), tower.getX(), tower.getY(), this.scale).y;
+                TowerSpriteFrameBuilder.poseOf(splash), tower.getX(), tower.getY(), this.scale).y;
     }
 
     /**
@@ -586,14 +586,14 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
      * A curse as its rune flying to the enemy it curses, floating over the heads it passes: a cast leaves the crown of
      * its tower, one that forked or jumped leaves from where it was.
      */
-    private void curse(SplashTower tower, int tier, Curse curse) {
+    private void curse(Tower tower, SplashTower splash, int tier, Curse curse) {
         EnemyFrameBuilder.runeFor(curse.kind()).ifPresent(glyph -> {
             double flown = this.flown(curse.flight());
             Vec2 from = curse.from();
             Vec2 to = curse.target().position();
             float hover = CURSE_HOVER_CELLS * this.scale;
             boolean cast = Math.hypot(from.x() - tower.getX(), from.y() - tower.getY()) < 1;
-            float launch = cast ? this.crownHeight(tower, tier) : hover;
+            float launch = cast ? this.crownHeight(tower, splash, tier) : hover;
             DoubleFunction<ShellTrail.Point> at = share -> {
                 Vec2 point = along(from, to, share);
                 return new ShellTrail.Point((float) point.x(),
@@ -622,11 +622,11 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
      * A stone over its point on the ground, lifted on the one lob every thrown shot shares, from the height of the arm
      * that threw it.
      */
-    private void stone(SplashTower tower, int tier, Stone stone) {
+    private void stone(Tower tower, SplashTower splash, int tier, Stone stone) {
         double flown = this.flown(stone.flight());
         double heading = Math.atan2(stone.to().y() - tower.getY(), stone.to().x() - tower.getX());
         Point2D.Float muzzle = TowerSprites.muzzle(TowerSpriteFrameBuilder.bodyLookOf(tower), tier,
-                TowerSpriteFrameBuilder.poseOf(tower), tower.getX(), tower.getY(), this.scale, heading);
+                TowerSpriteFrameBuilder.poseOf(splash), tower.getX(), tower.getY(), this.scale, heading);
         float x = (float) (muzzle.x + (stone.to().x() - muzzle.x) * flown);
         float y = (float) (tower.getY() + (stone.to().y() - tower.getY()) * flown);
         float launch = (float) (tower.getY() - muzzle.y);

@@ -42,8 +42,8 @@ class SplashTowerTest {
     private final GameWorld context = WorldFixtures.newWorldOnBoard(S, 20, 20);
     private int now;
 
-    private SplashTower tower(String... nodes) {
-        SplashTower tower = TowerFixtures.splash(this.context, 3, 3);
+    private ComposedTower<SplashTower> tower(String... nodes) {
+        ComposedTower<SplashTower> tower = TowerFixtures.splash(this.context, 3, 3);
         if (nodes.length > 0) {
             UpgradePaths.buy(tower, this.context, nodes);
         }
@@ -51,12 +51,12 @@ class SplashTowerTest {
     }
 
     /** A tower whose every landed stone earns more than any ability costs. */
-    private SplashTower casting(String... nodes) {
+    private ComposedTower<SplashTower> casting(String... nodes) {
         return TowerFixtures.buffed(this.tower(nodes), this.context, TowerModifiers.damageTimes(1000f));
     }
 
     /** {@code tower} with the XP that opens its tier II, which it holds free. */
-    private static SplashTower atTierTwo(SplashTower tower) {
+    private static ComposedTower<SplashTower> atTierTwo(ComposedTower<SplashTower> tower) {
         tower.earnXp(tower.upgradeTree().tiers().get(2).xp());
         return tower;
     }
@@ -65,25 +65,25 @@ class SplashTowerTest {
         this.context.enemies().setEnemies(enemies);
     }
 
-    private void run(SplashTower tower, int ticks) {
+    private void run(ComposedTower<SplashTower> tower, int ticks) {
         for (int i = 0; i < ticks; i++) {
             tower.doTick(this.now++);
         }
     }
 
-    private void runUntil(SplashTower tower, BooleanSupplier done) {
+    private void runUntil(ComposedTower<SplashTower> tower, BooleanSupplier done) {
         for (int i = 0; i < PATIENCE && !done.getAsBoolean(); i++) {
             tower.doTick(this.now++);
         }
     }
 
     /** Ticks until its first stone has landed, and no further. */
-    private void landFirstStone(SplashTower tower) {
+    private void landFirstStone(ComposedTower<SplashTower> tower) {
         this.run(tower, 1);
-        this.runUntil(tower, () -> tower.stonesInFlight().isEmpty());
+        this.runUntil(tower, () -> tower.kind().stonesInFlight().isEmpty());
     }
 
-    private static FakeEnemyMob near(SplashTower tower, float dxCells, float dyCells) {
+    private static FakeEnemyMob near(ComposedTower<SplashTower> tower, float dxCells, float dyCells) {
         return FakeEnemyMob.at(tower.getX() + dxCells * S, tower.getY() + dyCells * S);
     }
 
@@ -97,7 +97,7 @@ class SplashTowerTest {
      */
     private static FakeEnemyMob struckBySpell(float damageTimes, String spell) {
         GameWorld world = WorldFixtures.newWorldOnBoard(S, 20, 20);
-        SplashTower tower = TowerFixtures.splash(world, 3, 3);
+        ComposedTower<SplashTower> tower = TowerFixtures.splash(world, 3, 3);
         UpgradePaths.buy(tower, world, spell);
         TowerFixtures.buffed(tower, world, TowerModifiers.damageTimes(damageTimes));
         FakeEnemyMob heavy = near(tower, 1, 0).withMaxHealthPoints(1_000_000);
@@ -126,7 +126,7 @@ class SplashTowerTest {
 
     @Test
     void aWaveStartsWithAStoneReadyAndNoneOfTheLastWaveInFlight() {
-        SplashTower tower = this.tower();
+        ComposedTower<SplashTower> tower = this.tower();
         this.enemies(near(tower, 2, 0));
         this.run(tower, 1);
         tower.readyForWave();
@@ -134,19 +134,19 @@ class SplashTowerTest {
 
         this.run(tower, 1);
 
-        assertThat(tower.stonesInFlight()).extracting(stone -> stone.flight().firedAt()).containsExactly(sent);
+        assertThat(tower.kind().stonesInFlight()).extracting(stone -> stone.flight().firedAt()).containsExactly(sent);
     }
 
     @Test
     void aStoneLandsWhereItsTargetStoodWhenItWasThrown() {
-        SplashTower tower = this.tower();
+        ComposedTower<SplashTower> tower = this.tower();
         FakeEnemyMob target = near(tower, 1, 0);
         FakeEnemyMob left = FakeEnemyMob.ghostAt(target.getX(), target.getY());
         this.enemies(target, left);
 
         this.run(tower, 1);
         target.moveTo(target.getX(), target.getY() + 3 * SplashTower.EDGE_CELLS * S);
-        this.runUntil(tower, () -> tower.stonesInFlight().isEmpty());
+        this.runUntil(tower, () -> tower.kind().stonesInFlight().isEmpty());
 
         assertThat(target.hits()).isEmpty();
         assertThat(left.hits()).hasSize(1);
@@ -154,20 +154,20 @@ class SplashTowerTest {
 
     @Test
     void nothingLandsWhileTheStoneIsInTheAir() {
-        SplashTower tower = this.tower();
+        ComposedTower<SplashTower> tower = this.tower();
         FakeEnemyMob target = near(tower, 2, 0);
         this.enemies(target);
 
         this.run(tower, 1);
 
-        assertThat(tower.stonesInFlight()).hasSize(1);
+        assertThat(tower.kind().stonesInFlight()).hasSize(1);
         assertThat(target.hits()).isEmpty();
     }
 
     @Test
     void theCoreTakesFullDamageTheEdgeItsShareAndBeyondTheEdgeNothing() {
-        SplashTower tower = this.tower();
-        int full = tower.published().stats().damage();
+        ComposedTower<SplashTower> tower = this.tower();
+        int full = tower.parts().published().stats().damage();
         FakeEnemyMob target = near(tower, 1, 0);
         FakeEnemyMob inEdge = ghostBeside(target, (SplashTower.CORE_CELLS + SplashTower.EDGE_CELLS) / 2);
         FakeEnemyMob beyond = ghostBeside(target, SplashTower.EDGE_CELLS * 1.2f);
@@ -182,21 +182,21 @@ class SplashTowerTest {
 
     @Test
     void aStoneDealsWhatTheTowerHadWhenItWasThrown() {
-        SplashTower tower = this.tower();
-        int full = tower.published().stats().damage();
+        ComposedTower<SplashTower> tower = this.tower();
+        int full = tower.parts().published().stats().damage();
         FakeEnemyMob target = near(tower, 2, 0);
         this.enemies(target);
 
         this.run(tower, 1);
         TowerFixtures.buffed(tower, this.context, TowerModifiers.damageTimes(2f));
-        this.runUntil(tower, () -> tower.stonesInFlight().isEmpty());
+        this.runUntil(tower, () -> tower.kind().stonesInFlight().isEmpty());
 
         assertThat(target.onlyHitAmount()).isEqualTo(full);
     }
 
     @Test
     void staticDischargesIntoAnEnemyItDamagedOnceThatEnemyIsBadlyHurt() {
-        SplashTower tower = this.tower("Stormcaller");
+        ComposedTower<SplashTower> tower = this.tower("Stormcaller");
         FakeEnemyMob hurt = near(tower, 1, 0).atHealthFraction(StaticMechanic.DISCHARGE_AT / 2);
         FakeEnemyMob whole = ghostBeside(hurt, 0f);
         this.enemies(hurt, whole);
@@ -210,20 +210,20 @@ class SplashTowerTest {
 
     @Test
     void theSparkADischargeSendsHomeChargesTheNextStoneWithAnArc() {
-        SplashTower tower = this.tower("Arc");
+        ComposedTower<SplashTower> tower = this.tower("Arc");
         FakeEnemyMob heavy = near(tower, 1, 0).atHealthFraction(StaticMechanic.DISCHARGE_AT / 2)
                 .withMaxHealthPoints(1_000_000);
         this.enemies(heavy);
 
         this.landFirstStone(tower);
-        this.runUntil(tower, () -> !tower.stonesInFlight().isEmpty());
+        this.runUntil(tower, () -> !tower.kind().stonesInFlight().isEmpty());
 
-        assertThat(tower.stonesInFlight().getFirst().charged()).isTrue();
+        assertThat(tower.kind().stonesInFlight().getFirst().charged()).isTrue();
     }
 
     @Test
     void anArcJumpsFromWhereItsStoneLandsToTheNearestEnemiesAsMagic() {
-        SplashTower tower = this.casting("Arc");
+        ComposedTower<SplashTower> tower = this.casting("Arc");
         FakeEnemyMob target = near(tower, 1, 0);
         FakeEnemyMob next = ghostBeside(target, (SplashTower.EDGE_CELLS + ArcSpec.REACH_CELLS) / 2);
         FakeEnemyMob tooFar = ghostBeside(next, ArcSpec.REACH_CELLS * 1.2f);
@@ -238,7 +238,7 @@ class SplashTowerTest {
 
     @Test
     void anArcJumpTagsNothingSoItsHitEarnsNoSpark() {
-        SplashTower tower = this.casting("Arc");
+        ComposedTower<SplashTower> tower = this.casting("Arc");
         FakeEnemyMob target = near(tower, 1, 0);
         FakeEnemyMob next = ghostBeside(target, (SplashTower.EDGE_CELLS + ArcSpec.REACH_CELLS) / 2)
                 .atHealthFraction(StaticMechanic.DISCHARGE_AT / 2).withMaxHealthPoints(1_000_000);
@@ -248,7 +248,7 @@ class SplashTowerTest {
         this.run(tower, 10);
 
         assertThat(magicHits(next)).hasSize(1);
-        assertThat(tower.wispsInFlight()).isEmpty();
+        assertThat(tower.kind().wispsInFlight()).isEmpty();
     }
 
     @ParameterizedTest
@@ -270,7 +270,7 @@ class SplashTowerTest {
 
     @Test
     void tierTwoMakesEachJumpOfASpellsArcLeaveItsEnemyVulnerable() {
-        SplashTower tower = atTierTwo(this.casting("Arc"));
+        ComposedTower<SplashTower> tower = atTierTwo(this.casting("Arc"));
         FakeEnemyMob target = near(tower, 1, 0);
         FakeEnemyMob next = ghostBeside(target, (SplashTower.EDGE_CELLS + ArcSpec.REACH_CELLS) / 2);
         this.enemies(target, next);
@@ -283,7 +283,7 @@ class SplashTowerTest {
 
     @Test
     void wildArcStrikesALoneEnemyWithEveryJump() {
-        SplashTower tower = this.casting("Wild Arc");
+        ComposedTower<SplashTower> tower = this.casting("Wild Arc");
         FakeEnemyMob lone = near(tower, 1, 0);
         this.enemies(lone);
 
@@ -295,7 +295,7 @@ class SplashTowerTest {
 
     @Test
     void shockwaveStrikesEveryEnemyInRangeAlikeAndNothingBeyond() {
-        SplashTower tower = this.casting("Shockwave");
+        ComposedTower<SplashTower> tower = this.casting("Shockwave");
         FakeEnemyMob first = near(tower, 1, 0);
         FakeEnemyMob second = near(tower, -1, 0);
         FakeEnemyMob outOfRange = near(tower, 0, SplashTower.RANGE * 2);
@@ -309,7 +309,7 @@ class SplashTowerTest {
 
     @Test
     void thunderstrikeStrikesOnlyTheHealthiestEnemyInRange() {
-        SplashTower tower = this.casting("Thunderstrike");
+        ComposedTower<SplashTower> tower = this.casting("Thunderstrike");
         FakeEnemyMob weak = near(tower, 1, 0).withHealth(100);
         FakeEnemyMob strong = near(tower, -1, 0).withHealth(900);
         this.enemies(weak, strong);
@@ -322,7 +322,7 @@ class SplashTowerTest {
 
     @Test
     void thunderstrikeDazesTheEnemyItStrikes() {
-        SplashTower tower = this.casting("Thunderstrike");
+        ComposedTower<SplashTower> tower = this.casting("Thunderstrike");
         FakeEnemyMob strong = near(tower, 1, 0).withHealth(900);
         this.enemies(strong);
 
@@ -333,7 +333,7 @@ class SplashTowerTest {
 
     @Test
     void aKilledEnemyTheHexerDamagedBurstsOnTheEnemiesAroundIt() {
-        SplashTower tower = this.tower("Hexer");
+        ComposedTower<SplashTower> tower = this.tower("Hexer");
         FakeEnemyMob victim = near(tower, 1, 0);
         victim.dieOnAnyHit();
         FakeEnemyMob close = ghostBeside(victim, SoulbrandMechanic.BURST_CELLS / 2);
@@ -349,12 +349,12 @@ class SplashTowerTest {
 
     @Test
     void hexOfDoomCursesTheEnemyClosestToLeakingOnlyOnceItsCurseArrives() {
-        SplashTower tower = this.casting("Hex of Doom");
+        ComposedTower<SplashTower> tower = this.casting("Hex of Doom");
         FakeEnemyMob behind = near(tower, 1, 0).withProgression(100);
         FakeEnemyMob ahead = near(tower, -1, 0).withProgression(900);
         this.enemies(behind, ahead);
 
-        this.runUntil(tower, () -> !tower.cursesInFlight().isEmpty());
+        this.runUntil(tower, () -> !tower.kind().cursesInFlight().isEmpty());
         boolean cursedAtCast = ahead.hasEffect(EffectKind.DOOM);
         this.runUntil(tower, () -> ahead.hasEffect(EffectKind.DOOM));
 
@@ -365,7 +365,7 @@ class SplashTowerTest {
 
     @Test
     void hexOfBlightCursesTheEnemyThatWouldLeaveSoonest() {
-        SplashTower tower = this.casting("Hex of Blight");
+        ComposedTower<SplashTower> tower = this.casting("Hex of Blight");
         FakeEnemyMob far = near(tower, 1, 0).withDistanceToExit(900);
         FakeEnemyMob close = near(tower, -1, 0).withDistanceToExit(100);
         this.enemies(far, close);
@@ -378,7 +378,7 @@ class SplashTowerTest {
 
     @Test
     void whenDoomEndsItsEnemyTakesItsShareOfWhatItTookMeanwhileAsAShadowHit() {
-        SplashTower tower = this.casting("Hex of Doom");
+        ComposedTower<SplashTower> tower = this.casting("Hex of Doom");
         FakeEnemyMob enemy = near(tower, 1, 0);
         this.enemies(enemy);
         this.runUntil(tower, () -> enemy.hasEffect(EffectKind.DOOM));
@@ -395,19 +395,19 @@ class SplashTowerTest {
 
     @Test
     void twinHexCursesTwoEnemiesWithOneCast() {
-        SplashTower tower = this.casting("Hex of Doom", "Twin Hex");
+        ComposedTower<SplashTower> tower = this.casting("Hex of Doom", "Twin Hex");
         FakeEnemyMob first = near(tower, 1, 0).withHealth(100);
         FakeEnemyMob second = near(tower, -1, 0).withHealth(900);
         this.enemies(first, second);
 
-        this.runUntil(tower, () -> !tower.cursesInFlight().isEmpty());
+        this.runUntil(tower, () -> !tower.kind().cursesInFlight().isEmpty());
 
-        assertThat(tower.cursesInFlight()).extracting(Curse::target).containsExactlyInAnyOrder(first, second);
+        assertThat(tower.kind().cursesInFlight()).extracting(Curse::target).containsExactlyInAnyOrder(first, second);
     }
 
     @Test
     void tierTwoMakesAHexLeaveItsEnemyVulnerableForAsLongAsTheHexLasts() {
-        SplashTower tower = atTierTwo(this.casting("Hex of Doom"));
+        ComposedTower<SplashTower> tower = atTierTwo(this.casting("Hex of Doom"));
         FakeEnemyMob enemy = near(tower, 1, 0);
         this.enemies(enemy);
 
@@ -420,7 +420,7 @@ class SplashTowerTest {
     @ParameterizedTest
     @CsvSource({"Shockwave", "Thunderstrike"})
     void tierTwoMakesASpellsLightningLeaveTheEnemyItStrikesVulnerable(String spell) {
-        SplashTower tower = atTierTwo(this.casting(spell));
+        ComposedTower<SplashTower> tower = atTierTwo(this.casting(spell));
         FakeEnemyMob enemy = near(tower, 1, 0).withHealth(900);
         this.enemies(enemy);
 
@@ -431,7 +431,7 @@ class SplashTowerTest {
 
     @Test
     void aStoneIsNoSpellAndLeavesNothingVulnerable() {
-        SplashTower tower = atTierTwo(this.tower());
+        ComposedTower<SplashTower> tower = atTierTwo(this.tower());
         FakeEnemyMob enemy = near(tower, 1, 0);
         this.enemies(enemy);
 
@@ -444,7 +444,7 @@ class SplashTowerTest {
     @ParameterizedTest
     @CsvSource({"Hex of Doom, DOOM", "Hex of Blight, BLIGHT", "Hex of Backlash, BACKLASH"})
     void chokingHexesSilenceAHexedEnemyForAsLongAsItsHexLasts(String hexNode, EffectKind hex) {
-        SplashTower tower = this.casting(hexNode, "Choking Hexes");
+        ComposedTower<SplashTower> tower = this.casting(hexNode, "Choking Hexes");
         FakeEnemyMob enemy = near(tower, 1, 0).thatRegenerates();
         this.enemies(enemy);
 
@@ -455,14 +455,14 @@ class SplashTowerTest {
 
     @Test
     void blightCloudAlsoCursesTheEnemiesAroundItsTarget() {
-        SplashTower tower = this.casting("Hex of Blight", "Blight Cloud");
+        ComposedTower<SplashTower> tower = this.casting("Hex of Blight", "Blight Cloud");
         FakeEnemyMob target = near(tower, 1, 0);
         FakeEnemyMob close = ghostBeside(target, HexSpec.CLOUD_CELLS / 2);
         FakeEnemyMob apart = ghostBeside(target, HexSpec.CLOUD_CELLS * 1.5f);
         this.enemies(target, close, apart);
 
         this.runUntil(tower, () -> target.hasEffect(EffectKind.BLIGHT));
-        this.runUntil(tower, () -> tower.cursesInFlight().isEmpty());
+        this.runUntil(tower, () -> tower.kind().cursesInFlight().isEmpty());
 
         assertThat(close.hasEffect(EffectKind.BLIGHT)).isTrue();
         assertThat(apart.hasEffect(EffectKind.BLIGHT)).isFalse();
@@ -470,20 +470,20 @@ class SplashTowerTest {
 
     @Test
     void blightCloudForksItsCurseInFlightBeforeItReachesItsTarget() {
-        SplashTower tower = this.casting("Hex of Blight", "Blight Cloud");
+        ComposedTower<SplashTower> tower = this.casting("Hex of Blight", "Blight Cloud");
         FakeEnemyMob target = near(tower, 2, 0);
         FakeEnemyMob close = ghostBeside(target, HexSpec.CLOUD_CELLS / 2);
         this.enemies(target, close);
 
-        this.runUntil(tower, () -> tower.cursesInFlight().stream().anyMatch(curse -> curse.target() == close));
+        this.runUntil(tower, () -> tower.kind().cursesInFlight().stream().anyMatch(curse -> curse.target() == close));
 
-        assertThat(tower.cursesInFlight()).anyMatch(curse -> curse.target() == close);
+        assertThat(tower.kind().cursesInFlight()).anyMatch(curse -> curse.target() == close);
         assertThat(target.hasEffect(EffectKind.BLIGHT)).isFalse();
     }
 
     @Test
     void blightCloudCursesOnlyTheFewestEnemiesAroundItsTargetThatWouldLeaveSoonest() {
-        SplashTower tower = this.casting("Hex of Blight", "Blight Cloud");
+        ComposedTower<SplashTower> tower = this.casting("Hex of Blight", "Blight Cloud");
         FakeEnemyMob target = near(tower, 1, 0);
         List<FakeEnemyMob> crowd = new ArrayList<>();
         for (int i = 0; i < HexSpec.CLOUD_TARGETS + 2; i++) {
@@ -492,7 +492,7 @@ class SplashTowerTest {
         this.enemies(Stream.concat(Stream.of(target), crowd.stream()).toArray(FakeEnemyMob[]::new));
 
         this.runUntil(tower, () -> target.hasEffect(EffectKind.BLIGHT));
-        this.runUntil(tower, () -> tower.cursesInFlight().isEmpty());
+        this.runUntil(tower, () -> tower.kind().cursesInFlight().isEmpty());
 
         assertThat(crowd.stream().filter(enemy -> enemy.hasEffect(EffectKind.BLIGHT)).toList())
                 .isEqualTo(crowd.subList(0, HexSpec.CLOUD_TARGETS));
@@ -500,7 +500,7 @@ class SplashTowerTest {
 
     @Test
     void contagionSplitsTheBlightOfAnEnemyThatDiedBetweenTheTwoNearestEnemiesWithoutOne() {
-        SplashTower tower = this.casting("Hex of Blight", "Contagion");
+        ComposedTower<SplashTower> tower = this.casting("Hex of Blight", "Contagion");
         FakeEnemyMob carrier = near(tower, 1, 0);
         FakeEnemyMob nearest = ghostBeside(carrier, HexSpec.SPREAD_CELLS / 3);
         FakeEnemyMob further = ghostBeside(carrier, HexSpec.SPREAD_CELLS * 2 / 3);
@@ -519,7 +519,7 @@ class SplashTowerTest {
 
     @Test
     void aDoomWhoseEnemyDiedJumpsToTheNearestEnemyWithoutOneCarryingWhatItRecorded() {
-        SplashTower tower = this.casting("Hex of Doom");
+        ComposedTower<SplashTower> tower = this.casting("Hex of Doom");
         FakeEnemyMob carrier = near(tower, 1, 0);
         FakeEnemyMob nearest = ghostBeside(carrier, HexSpec.SPREAD_CELLS / 3);
         FakeEnemyMob further = ghostBeside(carrier, HexSpec.SPREAD_CELLS * 2 / 3);
@@ -541,7 +541,7 @@ class SplashTowerTest {
 
     @Test
     void contagionSplitsADoomsRecordBetweenItsTwoHalves() {
-        SplashTower tower = this.casting("Hex of Doom", "Contagion");
+        ComposedTower<SplashTower> tower = this.casting("Hex of Doom", "Contagion");
         FakeEnemyMob carrier = near(tower, 1, 0);
         FakeEnemyMob first = ghostBeside(carrier, HexSpec.SPREAD_CELLS / 3);
         FakeEnemyMob second = ghostBeside(carrier, HexSpec.SPREAD_CELLS * 2 / 3);
@@ -564,9 +564,9 @@ class SplashTowerTest {
 
     @Test
     void theForkNamesTheTower() {
-        SplashTower plain = this.tower();
-        SplashTower stormcaller = this.tower("Stormcaller");
-        SplashTower hexer = this.tower("Hexer");
+        ComposedTower<SplashTower> plain = this.tower();
+        ComposedTower<SplashTower> stormcaller = this.tower("Stormcaller");
+        ComposedTower<SplashTower> hexer = this.tower("Hexer");
 
         assertThat(List.of(plain.inspect().name(), stormcaller.inspect().name(), hexer.inspect().name()))
                 .doesNotHaveDuplicates();
@@ -574,7 +574,7 @@ class SplashTowerTest {
 
     @Test
     void everyNodeBelongsToTheForkSideItsPathCrosses() {
-        SplashTower tower = this.tower();
+        ComposedTower<SplashTower> tower = this.tower();
 
         assertThat(SplashTower.forkOf(UpgradePaths.named(tower, "Arc"))).isEqualTo(SplashTower.Fork.STORMCALLER);
         assertThat(SplashTower.forkOf(UpgradePaths.named(tower, "Contagion"))).isEqualTo(SplashTower.Fork.HEXER);

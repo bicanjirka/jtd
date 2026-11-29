@@ -115,8 +115,8 @@ class TowerStatCatalogueTest {
         }
 
         @Override
-        public Checked visitSplashTower(SplashTower tower) {
-            return Checked.of(tower);
+        public Checked visitSplashTower(Tower tower, SplashTower splash) {
+            return Checked.of(tower, splash, SplashTower.BASE);
         }
 
         @Override

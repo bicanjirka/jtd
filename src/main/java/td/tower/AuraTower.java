@@ -66,7 +66,7 @@ public final class AuraTower implements TowerKind, TowerSheetContent, BuffEmitte
         }
 
         @Override
-        public Optional<PrismMark> visitSplashTower(SplashTower tower) {
+        public Optional<PrismMark> visitSplashTower(Tower tower, SplashTower splash) {
             return Optional.of(PrismMark.VULNERABLE);
         }
 
@@ -103,7 +103,7 @@ public final class AuraTower implements TowerKind, TowerSheetContent, BuffEmitte
         }
 
         @Override
-        public Optional<AuraTower> visitSplashTower(SplashTower tower) {
+        public Optional<AuraTower> visitSplashTower(Tower tower, SplashTower splash) {
             return Optional.empty();
         }
 

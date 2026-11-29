@@ -7,7 +7,7 @@ package td.tower;
 public interface TowerVisitor<R> {
     R visitSniperTower(Tower tower, SniperTower sniper);
 
-    R visitSplashTower(SplashTower tower);
+    R visitSplashTower(Tower tower, SplashTower splash);
 
     R visitPulseTower(Tower tower, PulseTower pulse);
 

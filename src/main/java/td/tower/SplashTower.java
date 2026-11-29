@@ -49,8 +49,9 @@ import td.tower.targeting.SoonestOutSelector;
 import td.tower.targeting.TargetSelector;
 import td.tower.upgrade.OwnedMechanics;
 import td.tower.upgrade.UpgradeNode;
+import td.util.RandomSource;
 import td.util.ThreadConfined;
-import td.world.GameWorld;
+import td.util.TickRate;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -70,7 +71,7 @@ import java.util.function.Function;
  * lets the ones that bring an ability cast it.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class SplashTower extends AbstractTower {
+public final class SplashTower implements TowerKind, TowerSheetContent {
 
     public static final int PRICE = 15;
     public static final float DAMAGE_POINTS = 7f;
@@ -95,11 +96,18 @@ public final class SplashTower extends AbstractTower {
     private static final float THUNDERSTRIKE_HEIGHT_CELLS = 2f;
     private static final TargetSelector THUNDERSTRIKE_AIM = PreferringSelector.priority(new HighestHealthSelector());
 
-    private final TowerStatPublisher published = this.published();
-    private final ShotArming arming = this.arming();
-    private final TowerHits hits = this.hits();
-    private final TowerStatuses statuses = this.statuses();
-    private final AbilityBars abilityBars = this.abilityBars();
+    static final TowerBaseStats BASE = new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
+            .with(TowerStat.AREA_RADIUS, CORE_CELLS).with(TowerStat.BLAST_EDGE, EDGE_CELLS)
+            .with(TowerStat.ARMOR_PENETRATION_FLAT, 0f);
+
+    private final TowerSite site;
+    private final TurnClock clock;
+    private final EnemyRegistry enemies;
+    private final TowerStatPublisher published;
+    private final ShotArming arming;
+    private final TowerHits hits;
+    private final TowerStatuses statuses;
+    private final AbilityBars abilityBars;
     private final OwnedMechanics<SplashMechanic> mechanics = new OwnedMechanics<>(SplashUpgrades.MECHANICS);
     private final TargetSelector randomAim;
     private final Hexing hexing = new Hexing();
@@ -108,21 +116,43 @@ public final class SplashTower extends AbstractTower {
     private volatile ForkedBy forked = new ForkedBy(List.of(), Fork.NONE);
     private SplashFight fight = SplashFight.ready(this.hexing);
 
-    public SplashTower(GameWorld context, int x, int y, int paid) {
-        super(TowerFactory.Type.SPLASH, SplashUpgrades.TREE, new TowerBaseStats(DAMAGE_POINTS, RANGE, COOLDOWN_MAX)
-                .with(TowerStat.AREA_RADIUS, CORE_CELLS).with(TowerStat.BLAST_EDGE, EDGE_CELLS)
-                .with(TowerStat.ARMOR_PENETRATION_FLAT, 0f), context, x, y, paid);
-        this.randomAim = PreferringSelector.priority(new RandomSelector(context.random()));
+    SplashTower(TowerSite site, TurnClock clock, TowerStatPublisher published, ShotArming arming, TowerHits hits,
+                TowerStatuses statuses, AbilityBars abilityBars, EnemyRegistry enemies, RandomSource random) {
+        this.site = site;
+        this.clock = clock;
+        this.published = published;
+        this.arming = arming;
+        this.hits = hits;
+        this.statuses = statuses;
+        this.abilityBars = abilityBars;
+        this.enemies = enemies;
+        this.randomAim = PreferringSelector.priority(new RandomSelector(random));
     }
 
     @Override
-    protected OwnedMechanics<SplashMechanic> ownedMechanics() {
+    public OwnedMechanics<SplashMechanic> ownedMechanics() {
         return this.mechanics;
     }
 
+    @Override
+    public TowerSheetContent sheet() {
+        return this;
+    }
+
+    @Override
+    public BuffEmitter emitter() {
+        return BuffEmitter.none();
+    }
+
+    @Override
+    public boolean isPassive() {
+        return false;
+    }
+
+
     /** What its fork, Arc and hexes are like, as the mechanics in {@code owned} make them. */
     private SplashSpec spec(List<SplashMechanic> owned) {
-        SplashSpec spec = SplashSpec.from(this.viewpoint());
+        SplashSpec spec = SplashSpec.from(this.site.viewpoint(this.published.stats().rangeReal()));
         for (SplashMechanic mechanic : owned) {
             spec = mechanic.refineSpec(spec);
         }
@@ -130,11 +160,11 @@ public final class SplashTower extends AbstractTower {
     }
 
     private Vec2 center() {
-        return new Vec2(this.centerX, this.centerY);
+        return new Vec2(this.site.centerX(), this.site.centerY());
     }
 
     @Override
-    protected void act(int gameTime) {
+    public void act(int gameTime) {
         List<SplashMechanic> owned = this.mechanics.all();
         SplashSpec spec = this.spec(owned);
         this.forgetOldTraces();
@@ -145,7 +175,7 @@ public final class SplashTower extends AbstractTower {
         boolean ready = this.fight.clock.isReady();
         boolean casting = owned.stream().flatMap(mechanic -> mechanic.ability().stream()).anyMatch(AbilityCharge::isReady);
         if (ready || casting) {
-            List<EnemyMob> inReach = spec.reach().matching(this.context.enemies());
+            List<EnemyMob> inReach = spec.reach().matching(this.enemies);
             if (!inReach.isEmpty()) {
                 this.abilityBars.castReady(owned, mechanic -> mechanic.cast(new Casting(spec, inReach,
                         spec.spellsMark() && mechanic.ability().map(AbilityCharge::ability)
@@ -159,13 +189,13 @@ public final class SplashTower extends AbstractTower {
     }
 
     @Override
-    protected void endFight() {
+    public void endFight() {
         this.fight = SplashFight.ready(this.hexing);
     }
 
     private void forgetOldTraces() {
-        this.fight.blasts.removeIf(blast -> MomentMemory.forgets(blast.tick(), this.tickNow()));
-        this.fight.bolts.removeIf(bolt -> MomentMemory.forgets(bolt.tick(), this.tickNow()));
+        this.fight.blasts.removeIf(blast -> MomentMemory.forgets(blast.tick(), this.clock.now()));
+        this.fight.bolts.removeIf(bolt -> MomentMemory.forgets(bolt.tick(), this.clock.now()));
     }
 
     /** Throws a stone at where {@code target} stands: it flies with the stats it was thrown with, charged or not. */
@@ -179,13 +209,13 @@ public final class SplashTower extends AbstractTower {
 
     /** A flight from {@code from} to {@code to} at {@code cellsPerTick}, starting now. */
     private ShotFlight flightOver(Vec2 from, Vec2 to, float cellsPerTick) {
-        return ShotFlight.across(this.tickNow(), Math.hypot(to.x() - from.x(), to.y() - from.y()),
-                cellsPerTick * this.cellPixels(), MIN_FLIGHT_TICKS);
+        return ShotFlight.across(this.clock.now(), Math.hypot(to.x() - from.x(), to.y() - from.y()),
+                cellsPerTick * this.site.cellPixels(), MIN_FLIGHT_TICKS);
     }
 
     /** Lands every stone, jump, curse and soul or spark whose flight ends now. */
     private void landArrived(SplashSpec spec) {
-        int now = this.tickNow();
+        int now = this.clock.now();
         Arrivals.takeDue(this.fight.stones, stone -> stone.flight().landsAt(), now).forEach(stone -> this.land(stone, spec));
         Arrivals.takeDue(this.fight.hops, hop -> hop.hop().flight().landsAt(), now).forEach(hop -> this.landHop(hop, spec));
         Arrivals.takeDue(this.fight.curses, curse -> curse.curse().flight().landsAt(), now)
@@ -201,10 +231,10 @@ public final class SplashTower extends AbstractTower {
      */
     private void land(Stone stone, SplashSpec spec) {
         TowerStats stats = stone.stats();
-        float core = stats.value(TowerStat.AREA_RADIUS) * this.cellPixels();
-        float edge = Math.max(core, stats.value(TowerStat.BLAST_EDGE) * this.cellPixels());
+        float core = stats.value(TowerStat.AREA_RADIUS) * this.site.cellPixels();
+        float edge = Math.max(core, stats.value(TowerStat.BLAST_EDGE) * this.site.cellPixels());
         Vec2 at = stone.to();
-        List<EnemyMob> caught = InRangeTargetQuery.everyone(at, edge).matching(this.context.enemies());
+        List<EnemyMob> caught = InRangeTargetQuery.everyone(at, edge).matching(this.enemies);
         float core2 = core * core;
         long credited = 0L;
         for (EnemyMob enemy : caught) {
@@ -224,7 +254,7 @@ public final class SplashTower extends AbstractTower {
         if (spec.passive() != Passive.NONE && credited > 0L) {
             this.abilityBars.earn(AbilityUnits.forDamage((int) Math.min(Integer.MAX_VALUE, credited), spec.damagePerUnit()));
         }
-        this.fight.blasts.add(new Blast(at, core, edge, this.tickNow()));
+        this.fight.blasts.add(new Blast(at, core, edge, this.clock.now()));
         if (stone.charged()) {
             ArcRun run = new ArcRun(stats, spec.arc());
             this.jumpOn(at, Optional.empty(), run);
@@ -246,14 +276,14 @@ public final class SplashTower extends AbstractTower {
         if (run.jumpsLeft() <= 0) {
             return;
         }
-        List<EnemyMob> near = InRangeTargetQuery.everyone(from, ArcSpec.REACH_CELLS * this.cellPixels())
-                .matching(this.context.enemies()).stream()
+        List<EnemyMob> near = InRangeTargetQuery.everyone(from, ArcSpec.REACH_CELLS * this.site.cellPixels())
+                .matching(this.enemies).stream()
                 .filter(enemy -> current.stream().noneMatch(off -> off == enemy) && enemy.validTarget()
                         && (run.spec().revisits() || !run.struck(enemy)))
                 .toList();
         Optional<EnemyMob> next = new NearestSelector(from.x(), from.y()).selectFrom(near)
                 .or(() -> current.filter(stay -> run.spec().revisits() && !stay.isDead()));
-        next.ifPresent(to -> this.fight.hops.add(new PendingHop(new Hop(from, to, ShotFlight.lasting(this.tickNow(), HOP_TICKS)),
+        next.ifPresent(to -> this.fight.hops.add(new PendingHop(new Hop(from, to, ShotFlight.lasting(this.clock.now(), HOP_TICKS)),
                 run)));
     }
 
@@ -279,7 +309,7 @@ public final class SplashTower extends AbstractTower {
             if (hit.critical()) {
                 this.abilityBars.earn(arc.critRefund());
             }
-            this.fight.bolts.add(Bolt.jump(hop.from(), target, this.tickNow(), hit.critical()));
+            this.fight.bolts.add(Bolt.jump(hop.from(), target, this.clock.now(), hit.critical()));
             if (arc.spell() && spec.spellsMark()) {
                 this.leaveJolted(target);
             }
@@ -307,8 +337,8 @@ public final class SplashTower extends AbstractTower {
 
     /** Soulbrand: this tower's stack bursts around where the enemy died, tagging nothing, and its soul flies home. */
     private void burstSoul(EnemyMob dead) {
-        InRangeTargetQuery.around(dead, SoulbrandMechanic.BURST_CELLS * this.cellPixels())
-                .matching(this.context.enemies()).stream()
+        InRangeTargetQuery.around(dead, SoulbrandMechanic.BURST_CELLS * this.site.cellPixels())
+                .matching(this.enemies).stream()
                 .filter(enemy -> !enemy.isDead())
                 .forEach(enemy -> this.hits.deal(enemy, SoulbrandMechanic.burst(), this.published.stats().attack().withoutCrits()));
         this.sendHome(dead, Passive.SOULBRAND);
@@ -339,7 +369,7 @@ public final class SplashTower extends AbstractTower {
         if (!spec.hexes().cloud()) {
             return;
         }
-        int now = this.tickNow();
+        int now = this.clock.now();
         for (int i = 0; i < this.fight.curses.size(); i++) {
             PendingCurse pending = this.fight.curses.get(i);
             if (pending.forkAt() > now) {
@@ -354,8 +384,8 @@ public final class SplashTower extends AbstractTower {
             double flown = Math.min(1d, (double) (now - flight.firedAt()) / Math.max(1, flight.landsAt() - flight.firedAt()));
             Vec2 from = pending.curse().from();
             Vec2 at = new Vec2(from.x() + (target.getX() - from.x()) * flown, from.y() + (target.getY() - from.y()) * flown);
-            List<EnemyMob> around = new ArrayList<>(InRangeTargetQuery.around(target, HexSpec.CLOUD_CELLS * this.cellPixels())
-                    .matching(this.context.enemies()).stream()
+            List<EnemyMob> around = new ArrayList<>(InRangeTargetQuery.around(target, HexSpec.CLOUD_CELLS * this.site.cellPixels())
+                    .matching(this.enemies).stream()
                     .filter(enemy -> enemy != target && !enemy.isDead())
                     .toList());
             for (int taken = 0; taken < HexSpec.CLOUD_TARGETS; taken++) {
@@ -425,7 +455,7 @@ public final class SplashTower extends AbstractTower {
     @Override
     public String displayName() {
         return switch (this.fork()) {
-            case NONE -> super.displayName();
+            case NONE -> TowerFactory.Type.SPLASH.displayName();
             case STORMCALLER -> "Stormcaller";
             case HEXER -> "Hexer";
         };
@@ -496,8 +526,9 @@ public final class SplashTower extends AbstractTower {
         return FightReadout.none();
     }
 
-    public <R> R accept(TowerVisitor<R> visitor) {
-        return visitor.visitSplashTower(this);
+    @Override
+    public <R> R accept(Tower tower, TowerVisitor<R> visitor) {
+        return visitor.visitSplashTower(tower, this);
     }
 
     /** What the abilities may make the tower do, on the enemies in range this tick. */
@@ -542,12 +573,12 @@ public final class SplashTower extends AbstractTower {
         public boolean thunderstrike(float points, float dazeSeconds) {
             return THUNDERSTRIKE_AIM.selectFrom(this.inReach).map(enemy -> {
                 TowerStats stats = SplashTower.this.published.stats();
-                Vec2 above = new Vec2(enemy.getX(), enemy.getY() - THUNDERSTRIKE_HEIGHT_CELLS * SplashTower.this.cellPixels());
+                Vec2 above = new Vec2(enemy.getX(), enemy.getY() - THUNDERSTRIKE_HEIGHT_CELLS * SplashTower.this.site.cellPixels());
                 this.marked(enemy, SplashTower.this.strike(enemy, above, DamageUnits.ofPoints(points), stats,
                         BoltKind.THUNDERSTRIKE));
                 if (!enemy.isDead()) {
                     SplashTower.this.hits.apply(enemy,
-                            sink -> Effect.dazed(Math.round(dazeSeconds * TICKS_PER_SECOND), sink));
+                            sink -> Effect.dazed(Math.round(dazeSeconds * TickRate.TICKS_PER_SECOND), sink));
                 }
                 return true;
             }).orElse(false);
@@ -566,7 +597,7 @@ public final class SplashTower extends AbstractTower {
                 left.remove(target.get());
             }
             Vec2 from = SplashTower.this.center();
-            int ticks = Math.round(hex.seconds() * TICKS_PER_SECOND);
+            int ticks = Math.round(hex.seconds() * TickRate.TICKS_PER_SECOND);
             cursed.forEach(target -> SplashTower.this.sendCurse(hex, from, target, Dose.cast(ticks, this.marks)));
             return !cursed.isEmpty();
         }
@@ -578,7 +609,7 @@ public final class SplashTower extends AbstractTower {
         if (!hit.dodged()) {
             this.arming.report(enemy, HitKind.ARC, false, enemy.isDead());
         }
-        Bolt bolt = Bolt.cast(from, enemy, this.tickNow(), kind);
+        Bolt bolt = Bolt.cast(from, enemy, this.clock.now(), kind);
         this.fight.bolts.add(hit.dodged() ? bolt.missed() : bolt);
         return hit;
     }
@@ -586,7 +617,7 @@ public final class SplashTower extends AbstractTower {
     /** A spell's lightning leaves {@code enemy} Vulnerable for a while. */
     private void leaveJolted(EnemyMob enemy) {
         this.hits.apply(enemy, sink -> Effect.vulnerable(1,
-                Math.round(SpellMarkMechanic.JOLT_SECONDS * TICKS_PER_SECOND), sink));
+                Math.round(SpellMarkMechanic.JOLT_SECONDS * TickRate.TICKS_PER_SECOND), sink));
     }
 
     // A hex starts only from a cast that costs Souls, so one jumping on is still a spell's.
@@ -625,12 +656,12 @@ public final class SplashTower extends AbstractTower {
 
         @Override
         public float distance(float cells) {
-            return cells * SplashTower.this.cellPixels();
+            return cells * SplashTower.this.site.cellPixels();
         }
 
         @Override
         public EnemyRegistry enemies() {
-            return SplashTower.this.context.enemies();
+            return SplashTower.this.enemies;
         }
 
         @Override

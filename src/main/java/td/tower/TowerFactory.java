@@ -6,6 +6,7 @@ import td.tower.mortar.MortarUpgrades;
 import td.tower.pulse.PulseUpgrades;
 import td.tower.seeker.SeekerUpgrades;
 import td.tower.sniper.SniperUpgrades;
+import td.tower.splash.SplashUpgrades;
 import td.world.GameWorld;
 
 /**
@@ -21,7 +22,7 @@ public class TowerFactory {
     public static Tower createTower(Type t, GameWorld c, int x, int y, int paid) {
         return switch (t) {
             case SNIPER -> sniper(c, x, y, paid);
-            case SPLASH -> new SplashTower(c, x, y, paid);
+            case SPLASH -> splash(c, x, y, paid);
             case PULSE -> pulse(c, x, y, paid);
             case AURA -> aura(c, x, y, paid);
             case MORTAR -> mortar(c, x, y, paid);
@@ -52,6 +53,12 @@ public class TowerFactory {
         return new ComposedTower<>(new TowerBlueprint<>(Type.MORTAR, MortarUpgrades.TREE, MortarTower.BASE,
                 parts -> new MortarTower(parts.site(), parts.clock(), parts.published(), parts.arming(), parts.hits(), c)),
                 c, x, y, paid);
+    }
+
+    public static ComposedTower<SplashTower> splash(GameWorld c, int x, int y, int paid) {
+        return new ComposedTower<>(new TowerBlueprint<>(Type.SPLASH, SplashUpgrades.TREE, SplashTower.BASE,
+                parts -> new SplashTower(parts.site(), parts.clock(), parts.published(), parts.arming(), parts.hits(),
+                        parts.statuses(), parts.abilityBars(), c.enemies(), c.random())), c, x, y, paid);
     }
 
     public static ComposedTower<PulseTower> pulse(GameWorld c, int x, int y, int paid) {

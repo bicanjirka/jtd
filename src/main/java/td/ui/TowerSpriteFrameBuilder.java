@@ -56,7 +56,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
             return TowerLook.SNIPER;
         }
 
-        public TowerLook visitSplashTower(SplashTower tower) {
+        public TowerLook visitSplashTower(Tower tower, SplashTower splash) {
             return bodyLookOf(tower);
         }
 
@@ -338,8 +338,8 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     }
 
     /** The body takes the look of what the fork made it. */
-    public Void visitSplashTower(SplashTower tower) {
-        this.sprite(tower, bodyLookOf(tower), poseOf(tower));
+    public Void visitSplashTower(Tower tower, SplashTower splash) {
+        this.sprite(tower, bodyLookOf(tower), poseOf(splash));
         return null;
     }
 
