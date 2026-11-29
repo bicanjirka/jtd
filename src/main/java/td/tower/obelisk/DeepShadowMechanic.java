@@ -1,13 +1,13 @@
-package td.tower.pulse;
+package td.tower.obelisk;
 
 import td.term.TermText;
 import td.tower.TowerTerm;
 
 /** Deep Shadow: the shadow's hit is Shadow damage. */
-final class DeepShadowMechanic implements PulseMechanic {
+final class DeepShadowMechanic implements ObeliskMechanic {
 
     @Override
-    public PulseSpec refineSpec(PulseSpec spec) {
+    public ObeliskSpec refineSpec(ObeliskSpec spec) {
         return spec.withSundial(spec.sundial().asShadow());
     }
 

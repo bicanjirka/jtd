@@ -88,8 +88,8 @@ class MobEventTextTest {
 
     @Test
     void anEffectArrivingNamesWhereFromAndHowLong() {
-        assertThat(line(new MobEvent.EffectRequested(EffectKind.FREEZE, "Pulse@1,1", 60)))
-                .isEqualTo(PREFIX + "EFFECT " + EffectKind.FREEZE.title() + " requested from=Pulse@1,1 length=60t");
+        assertThat(line(new MobEvent.EffectRequested(EffectKind.FREEZE, "Obelisk@1,1", 60)))
+                .isEqualTo(PREFIX + "EFFECT " + EffectKind.FREEZE.title() + " requested from=Obelisk@1,1 length=60t");
     }
 
     @Test

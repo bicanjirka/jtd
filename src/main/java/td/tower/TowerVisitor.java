@@ -4,7 +4,7 @@ import td.tower.aura.AuraTower;
 import td.tower.burst.BurstTower;
 import td.tower.cinder.CinderTower;
 import td.tower.mortar.MortarTower;
-import td.tower.pulse.PulseTower;
+import td.tower.obelisk.ObeliskTower;
 import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
 
@@ -19,7 +19,7 @@ public interface TowerVisitor<R> {
 
     R visitBurstTower(Tower tower, BurstTower burst);
 
-    R visitPulseTower(Tower tower, PulseTower pulse);
+    R visitObeliskTower(Tower tower, ObeliskTower obelisk);
 
     R visitAuraTower(Tower tower, AuraTower aura);
 
@@ -53,7 +53,7 @@ public interface TowerVisitor<R> {
             }
 
             @Override
-            public Optional<AuraTower> visitPulseTower(Tower tower, PulseTower pulse) {
+            public Optional<AuraTower> visitObeliskTower(Tower tower, ObeliskTower obelisk) {
                 return Optional.empty();
             }
 
@@ -90,7 +90,7 @@ public interface TowerVisitor<R> {
             }
 
             @Override
-            public Optional<MortarTower> visitPulseTower(Tower tower, PulseTower pulse) {
+            public Optional<MortarTower> visitObeliskTower(Tower tower, ObeliskTower obelisk) {
                 return Optional.empty();
             }
 

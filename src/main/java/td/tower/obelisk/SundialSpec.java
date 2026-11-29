@@ -1,4 +1,4 @@
-package td.tower.pulse;
+package td.tower.obelisk;
 
 /**
  * The stone's shadow: every {@code periodTicks} it turns once around the stone over {@code turnTicks}, out to

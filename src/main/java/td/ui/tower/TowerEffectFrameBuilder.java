@@ -7,7 +7,7 @@ import td.tower.aura.AuraTower;
 import td.tower.burst.BurstTower;
 import td.tower.cinder.CinderTower;
 import td.tower.mortar.MortarTower;
-import td.tower.pulse.PulseTower;
+import td.tower.obelisk.ObeliskTower;
 import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
 import td.ui.render.BoardFlashDraw;
@@ -33,7 +33,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     private static final float REFUND_MARK_SCALE_FRACTION = 0.3f;
 
     private final SharedEffectFrameBuilder frame;
-    private final PulseEffectFrameBuilder pulse;
+    private final ObeliskEffectFrameBuilder obelisk;
     private final AuraEffectFrameBuilder aura;
     private final CinderEffectFrameBuilder cinder;
     private final SeekerEffectFrameBuilder seeker;
@@ -45,7 +45,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
             double animationSeconds) {
         this.frame = new SharedEffectFrameBuilder(world.level().board().scale(), gameTime, interpolationAlpha,
                 animationSeconds);
-        this.pulse = new PulseEffectFrameBuilder(this.frame);
+        this.obelisk = new ObeliskEffectFrameBuilder(this.frame);
         this.aura = new AuraEffectFrameBuilder(this.frame, selection);
         this.cinder = new CinderEffectFrameBuilder(this.frame, world);
         this.seeker = new SeekerEffectFrameBuilder(this.frame, world);
@@ -74,7 +74,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     }
 
     public List<PlacedDraw> build() {
-        this.pulse.finish();
+        this.obelisk.finish();
         this.cinder.finish();
         return this.frame.draws();
     }
@@ -89,8 +89,8 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         return null;
     }
 
-    public Void visitPulseTower(Tower tower, PulseTower pulse) {
-        this.pulse.add(tower, pulse);
+    public Void visitObeliskTower(Tower tower, ObeliskTower obelisk) {
+        this.obelisk.add(tower, obelisk);
         return null;
     }
 

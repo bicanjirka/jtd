@@ -52,7 +52,7 @@ public final class ZoneLooks {
         rows.put(ZoneLook.HASTE, new Row(new Color(130, 240, 180), ZONE_FILL_ALPHA));
         rows.put(ZoneLook.WARD, new Row(new Color(120, 190, 255), ZONE_FILL_ALPHA));
         rows.put(ZoneLook.BLINDING, new Row(new Color(176, 111, 204), ZONE_FILL_ALPHA));
-        rows.put(ZoneLook.FIELD, new Row(TowerLooks.color(TowerLook.PULSE), FIELD_FILL_ALPHA));
+        rows.put(ZoneLook.FIELD, new Row(TowerLooks.color(TowerLook.OBELISK), FIELD_FILL_ALPHA));
         // A Burden field reads heavier than the others.
         rows.put(ZoneLook.FIELD_BURDEN, new Row(new Color(0x7a6a52), 2 * FIELD_FILL_ALPHA));
         rows.put(ZoneLook.FIELD_GRAVITY, new Row(new Color(0x4d6fb8), FIELD_FILL_ALPHA));

@@ -66,8 +66,8 @@ class GameSaveTextTest {
                 bonus 0 40
                 bonus 2 55
                 damage 1250000 480000
-                tower PULSE 4 7 400 123456 40 paid=97 xp+=0.25 base.attune +base.awaken
-                tower PULSE 9 7 0 0 0 paid=112 unused=tower base.attune
+                tower OBELISK 4 7 400 123456 40 paid=97 xp+=0.25 base.attune +base.awaken
+                tower OBELISK 9 7 0 0 0 paid=112 unused=tower base.attune
                 magazine 2 2 fired=TAR NORMAL HEAVY NUKE NAPALM TAR CRYO FLARE NORMAL NORMAL HEAVY
                 """;
 
@@ -170,7 +170,7 @@ class GameSaveTextTest {
                 bonus 0 40
                 bonus 8 55
                 bonus 2 45
-                tower PULSE 4 7 400 123456 40 paid=97 +base.awaken +base.attune
+                tower OBELISK 4 7 400 123456 40 paid=97 +base.awaken +base.attune
                 """).save().orElseThrow();
         GameSave reversed = GameSaveText.read(GAME + """
                 leaked 9 25 18 1 12 7 30 3 21
@@ -178,7 +178,7 @@ class GameSaveTextTest {
                 bonus 8 55
                 bonus 0 40
                 bonus 14 60
-                tower PULSE 4 7 400 123456 40 paid=97 +base.awaken +base.attune
+                tower OBELISK 4 7 400 123456 40 paid=97 +base.awaken +base.attune
                 """).save().orElseThrow();
 
         String written = GameSaveText.write(gathered);

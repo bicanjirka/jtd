@@ -1,4 +1,4 @@
-# `td.tower` (+ `targeting`, `upgrade`, `proc`, `ability`, `aura`, `cinder`, `mortar`, `pulse`, `seeker`, `sniper`, `burst`)
+# `td.tower` (+ `targeting`, `upgrade`, `proc`, `ability`, `aura`, `cinder`, `mortar`, `obelisk`, `seeker`, `sniper`, `burst`)
 
 ## Towers
 
@@ -28,7 +28,7 @@
 - A tower that hits every tick passes `coolDownMax = 0`; one whose cadence is not a cooldown also builds its own
   cadence row in `attackRows`.
 - Every tower's cadence is its `FireClock` run at `attackRate()`, never a cooldown counted in whole
-  ticks: the clock keeps the fraction a rate leaves over, so a buff is exact (a 10% faster Pulse hits 22
+  ticks: the clock keeps the fraction a rate leaves over, so a buff is exact (a 10% faster Obelisk hits 22
   times in 20 ticks, a second hit in the tick the remembered tenths reach a whole). A shot that waits
   longer or shorter than the base spends more or less than one period. No counter that carries an attack rate
   may round to a tick.
@@ -42,7 +42,7 @@
   `settle()`s back to it; `takeRestPose()` snaps it there as a wave starts. A beat on a clock counts
   `waves().tickOfWave(gameTime)`, never the bare game time, so a loaded game beats on the same ticks.
 - Each tower's own constraints are in its sub-package's `CLAUDE.md` (`burst/`,
-  `seeker/`, `pulse/`, `mortar/`, `cinder/`, `aura/`, `sniper/`).
+  `seeker/`, `obelisk/`, `mortar/`, `cinder/`, `aura/`, `sniper/`).
 - A tower whose fork renames it says so in its kind's `displayName()`; the id and `TowerFactory.Type` stay.
 - A missile's speed and size are tower stats: `TowerStat.PROJECTILE_SPEED` in cells a second, so it holds at any
   board scale, turned into pixels a tick only through `pixelsPerTick`, and `PROJECTILE_SIZE`. Shown as

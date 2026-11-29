@@ -12,7 +12,7 @@ import td.tower.aura.AuraTower;
 import td.tower.burst.BurstTower;
 import td.tower.cinder.CinderTower;
 import td.tower.mortar.MortarTower;
-import td.tower.pulse.PulseTower;
+import td.tower.obelisk.ObeliskTower;
 import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
 import td.world.GameWorld;
@@ -41,8 +41,8 @@ public final class TowerFixtures {
         return TowerFactory.burst(world, x, y, world.towers().priceOf(TowerFactory.Type.BURST));
     }
 
-    public static ComposedTower<PulseTower> pulse(GameWorld world, int x, int y) {
-        return TowerFactory.pulse(world, x, y, world.towers().priceOf(TowerFactory.Type.PULSE));
+    public static ComposedTower<ObeliskTower> obelisk(GameWorld world, int x, int y) {
+        return TowerFactory.obelisk(world, x, y, world.towers().priceOf(TowerFactory.Type.OBELISK));
     }
 
     public static ComposedTower<MortarTower> mortar(GameWorld world, int x, int y) {

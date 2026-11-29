@@ -1,4 +1,4 @@
-package td.tower.pulse;
+package td.tower.obelisk;
 
 /**
  * Gravity's hard stop: an enemy {@code afterTicks} inside the field is Dazed for {@code dazeTicks}, once a visit.

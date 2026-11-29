@@ -160,33 +160,33 @@ final class PerkPictograms {
             Map.entry("cinder.hot_flame_2", "=tower.flame"),
             // Long Stream II
             // Hum
-            Map.entry("pulse.hum", "F@-40 M7 3.4H17V9.4H7Z M10.9 9.4H13.1V18H10.9Z ; F M4 19.4H14V22H4Z"),
+            Map.entry("obelisk.hum", "F@-40 M7 3.4H17V9.4H7Z M10.9 9.4H13.1V18H10.9Z ; F M4 19.4H14V22H4Z"),
             // Sundial
-            Map.entry("pulse.sundial", "=tower.sundial"),
+            Map.entry("obelisk.sundial", "=tower.sundial"),
             // Ward
-            Map.entry("pulse.ward", "=effect.silenced"),
+            Map.entry("obelisk.ward", "=effect.silenced"),
             // Quick Toll
-            Map.entry("pulse.quick_toll", "S O12 12 9 ; S M12 6.4V12L16 14.4"),
+            Map.entry("obelisk.quick_toll", "S O12 12 9 ; S M12 6.4V12L16 14.4"),
             // Deep Pull
-            Map.entry("pulse.deep_pull", "S M12 12C12 10.6 13.4 10 14.4 10.8C15.8 12 15 14.6 12.8 15C10 15.6 8.4 12.8 9.2 10.4C10.2 7.4 14.4 6.4 17 8.4C20 10.8 19.6 15.8 16.4 18.2C12.4 21.2 6 19.6 4 15C2 10.2 5 4.6 10.2 3.6"),
+            Map.entry("obelisk.deep_pull", "S M12 12C12 10.6 13.4 10 14.4 10.8C15.8 12 15 14.6 12.8 15C10 15.6 8.4 12.8 9.2 10.4C10.2 7.4 14.4 6.4 17 8.4C20 10.8 19.6 15.8 16.4 18.2C12.4 21.2 6 19.6 4 15C2 10.2 5 4.6 10.2 3.6"),
             // Burden
-            Map.entry("pulse.burden", "=pulse.deep_pull"),
+            Map.entry("obelisk.burden", "=obelisk.deep_pull"),
             // Gravity
-            Map.entry("pulse.gravity", "S O12 12 9 ; F M8.4 7.4H10.9V16.6H8.4Z M13.1 7.4H15.6V16.6H13.1Z"),
+            Map.entry("obelisk.gravity", "S O12 12 9 ; F M8.4 7.4H10.9V16.6H8.4Z M13.1 7.4H15.6V16.6H13.1Z"),
             // Umbra
-            Map.entry("pulse.umbra", "S O12 12 8.6 ; F O14.6 10.4 6.4"),
+            Map.entry("obelisk.umbra", "S O12 12 8.6 ; F O14.6 10.4 6.4"),
             // Hum II
-            Map.entry("pulse.hum_2", "=pulse.hum"),
+            Map.entry("obelisk.hum_2", "=obelisk.hum"),
             // Deep Shadow
-            Map.entry("pulse.deep_shadow", "=tower.shadow"),
+            Map.entry("obelisk.deep_shadow", "=tower.shadow"),
             // Knell
-            Map.entry("pulse.knell", "F M12 3.2C8.4 3.2 6.2 6.2 6.2 9.6V14L4 16.8V17.6H20V16.8L17.8 14V9.6C17.8 6.2 15.6 3.2 12 3.2Z ; F O12 19.6 2.2 ; S M12 3.2V1.8 ; S M2 6.4C2.8 4.6 3.8 3.4 5.2 2.6 M22 6.4C21.2 4.6 20.2 3.4 18.8 2.6"),
+            Map.entry("obelisk.knell", "F M12 3.2C8.4 3.2 6.2 6.2 6.2 9.6V14L4 16.8V17.6H20V16.8L17.8 14V9.6C17.8 6.2 15.6 3.2 12 3.2Z ; F O12 19.6 2.2 ; S M12 3.2V1.8 ; S M2 6.4C2.8 4.6 3.8 3.4 5.2 2.6 M22 6.4C21.2 4.6 20.2 3.4 18.8 2.6"),
             // Deep Toll
-            Map.entry("pulse.deep_toll", "=effect.toll"),
+            Map.entry("obelisk.deep_toll", "=effect.toll"),
             // Deep Pull II
-            Map.entry("pulse.deep_pull_2", "=pulse.deep_pull"),
+            Map.entry("obelisk.deep_pull_2", "=obelisk.deep_pull"),
             // Swift Shadow
-            Map.entry("pulse.swift_shadow", "=tower.sundial"),
+            Map.entry("obelisk.swift_shadow", "=tower.sundial"),
             // Lantern
             Map.entry("aura.lantern", "F M12 10.4L15.6 21.4H13.4L12 16.8L10.6 21.4H8.4Z ; F O12 8.4 2 ; S M7.6 4.6A6.2 6.2 0 0 0 7.6 12.2 M16.4 4.6A6.2 6.2 0 0 1 16.4 12.2 ; T M4.2 2A10.2 10.2 0 0 0 4.2 14.8 M19.8 2A10.2 10.2 0 0 1 19.8 14.8"),
             // Afterglow

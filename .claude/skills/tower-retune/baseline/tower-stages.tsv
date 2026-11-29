@@ -24,11 +24,11 @@ SEEKER	Aerie	0	Tier 0	full:0	33	7.70	23.13	0.70	1.05	single, boss, plated, hidde
 SEEKER	Aerie	1	Tier I	full:1:seeker.hatching	67	11.09	33.31	0.50	0.99	single, armored, hidden	ok
 SEEKER	Aerie	2	Tier II	full:2:seeker.hatching	135	22.16	66.56	0.49	1.21	single, stream, boss, armored, plated, hidden, fast, regen, controlled	DOMINANT the best buy against 67% of a mixed wave
 SEEKER	Aerie	3	Tier III	full:3:seeker.hatching	222	35.84	107.64	0.48	1.05	single, boss, armored, plated, hidden	ok
-PULSE	Obelisk	-1	bare	bare	15	5.23	15.70	1.05	1.02	-	ok
-PULSE	Obelisk	0	Tier 0	full:0	55	11.29	33.91	0.62	0.93	plated	ok
-PULSE	Obelisk	1	Tier I	full:1	129	20.18	60.59	0.47	0.94	-	ok
-PULSE	Obelisk	2	Tier II	full:2	290	38.76	116.41	0.40	0.98	-	ok
-PULSE	Obelisk	3	Tier III	full:3:pulse.deep_toll	590	86.36	259.34	0.44	0.95	-	ok
+OBELISK	Obelisk	-1	bare	bare	15	5.23	15.70	1.05	1.02	-	ok
+OBELISK	Obelisk	0	Tier 0	full:0	55	11.29	33.91	0.62	0.93	plated	ok
+OBELISK	Obelisk	1	Tier I	full:1	129	20.18	60.59	0.47	0.94	-	ok
+OBELISK	Obelisk	2	Tier II	full:2	290	38.76	116.41	0.40	0.98	-	ok
+OBELISK	Obelisk	3	Tier III	full:3:obelisk.deep_toll	590	86.36	259.34	0.44	0.95	-	ok
 AURA	Beacon	-1	bare	bare	15	0.24	0.72	0.05	0.05	-	not judged
 AURA	Beacon	0	Tier 0	full:0	27	0.32	0.95	0.04	0.05	-	not judged
 AURA	Beacon	1	Tier I	full:1:aura.last_light	83	1.85	5.57	0.07	0.13	-	not judged

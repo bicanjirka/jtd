@@ -7,7 +7,7 @@ import td.tower.aura.AuraTower;
 import td.tower.burst.BurstTower;
 import td.tower.cinder.CinderTower;
 import td.tower.mortar.MortarTower;
-import td.tower.pulse.PulseTower;
+import td.tower.obelisk.ObeliskTower;
 import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
 import td.tower.upgrade.Mechanic;
@@ -123,8 +123,8 @@ class TowerStatCatalogueTest {
         }
 
         @Override
-        public Checked visitPulseTower(Tower tower, PulseTower pulse) {
-            return Checked.of(tower, pulse, PulseTower.BASE);
+        public Checked visitObeliskTower(Tower tower, ObeliskTower obelisk) {
+            return Checked.of(tower, obelisk, ObeliskTower.BASE);
         }
 
         @Override

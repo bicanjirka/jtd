@@ -42,7 +42,7 @@ final class TowerJudge {
             Rule.of("The Burst before its fork is the weakest area tower", Relation.FLOOR, "BURST", "group")
                     .beforeFork().against("MORTAR", "CINDER"),
             Rule.of("The Burst before its fork is about equal to the Obelisk on a group", Relation.EQUAL, "BURST", "group")
-                    .beforeFork().against("PULSE"),
+                    .beforeFork().against("OBELISK"),
             Rule.of("No tower is weaker on one target than the Burst before its fork", Relation.FLOOR, "BURST",
                     "single", "stream").beforeFork());
 

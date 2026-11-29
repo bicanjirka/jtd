@@ -7,7 +7,7 @@ import td.fixtures.FakeEnemyMob;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.tower.burst.BurstTower;
-import td.tower.pulse.PulseTower;
+import td.tower.obelisk.ObeliskTower;
 import td.tower.sniper.SniperTower;
 import td.world.GameWorld;
 
@@ -32,9 +32,9 @@ class FireRateTest {
         return 1.0 + bonus;
     }
 
-    private static int pulseHits(float bonus) {
+    private static int obeliskHits(float bonus) {
         GameWorld world = board();
-        ComposedTower<PulseTower> tower = TowerFixtures.pulse(world, 3, 3);
+        ComposedTower<ObeliskTower> tower = TowerFixtures.obelisk(world, 3, 3);
         tower.parts().statuses().grant(TowerStatus.timed(TowerTerm.HASTE, TowerModifiers.attackSpeed(bonus), Integer.MAX_VALUE / 2));
         FakeEnemyMob target = FakeEnemyMob.at(tower.getX(), tower.getY());
         world.enemies().setEnemies(new EnemyMob[]{target});
@@ -45,19 +45,19 @@ class FireRateTest {
     }
 
     @Test
-    void anUnbuffedPulseHitsOncePerTick() {
-        assertThat(pulseHits(0f)).isEqualTo(TICKS);
+    void anUnbuffedObeliskHitsOncePerTick() {
+        assertThat(obeliskHits(0f)).isEqualTo(TICKS);
     }
 
     @Test
-    void aTenPercentFasterPulseHitsTwentyTwoTimesPerTwentyTicks() {
-        assertThat((long) pulseHits(0.1f)).isEqualTo(expectedShots(TICKS, rateOf(0.1f), 1));
+    void aTenPercentFasterObeliskHitsTwentyTwoTimesPerTwentyTicks() {
+        assertThat((long) obeliskHits(0.1f)).isEqualTo(expectedShots(TICKS, rateOf(0.1f), 1));
     }
 
     @Test
-    void aBuffedPulseHitsTwiceInATickOnceTheRememberedFractionsAddUp() {
+    void aBuffedObeliskHitsTwiceInATickOnceTheRememberedFractionsAddUp() {
         GameWorld world = board();
-        ComposedTower<PulseTower> tower = TowerFixtures.pulse(world, 3, 3);
+        ComposedTower<ObeliskTower> tower = TowerFixtures.obelisk(world, 3, 3);
         tower.parts().statuses().grant(TowerStatus.timed(TowerTerm.HASTE, TowerModifiers.attackSpeed(1f), Integer.MAX_VALUE / 2));
         FakeEnemyMob target = FakeEnemyMob.at(tower.getX(), tower.getY());
         world.enemies().setEnemies(new EnemyMob[]{target});
@@ -69,14 +69,14 @@ class FireRateTest {
     }
 
     @Test
-    void aJammedPulseHitsLessOften() {
-        assertThat((long) pulseHits(-0.25f)).isEqualTo(expectedShots(TICKS, rateOf(-0.25f), 1));
+    void aJammedObeliskHitsLessOften() {
+        assertThat((long) obeliskHits(-0.25f)).isEqualTo(expectedShots(TICKS, rateOf(-0.25f), 1));
     }
 
     @Test
-    void aPulseBuffShowsItsExactRateOnTheInfoRow() {
+    void anObeliskBuffShowsItsExactRateOnTheInfoRow() {
         GameWorld world = board();
-        ComposedTower<PulseTower> tower = TowerFixtures.pulse(world, 3, 3);
+        ComposedTower<ObeliskTower> tower = TowerFixtures.obelisk(world, 3, 3);
         tower.parts().statuses().grant(TowerStatus.timed(TowerTerm.HASTE, TowerModifiers.attackSpeed(0.1f), Integer.MAX_VALUE / 2));
 
         TowerStatLine row = tower.inspect().stats().stream().filter(line -> line.stat() == TowerStatRow.PHYSICAL_FIELD_DAMAGE

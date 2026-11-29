@@ -9,12 +9,12 @@ public enum TowerLook {
     STORMCALLER,
     /** A Burst forked to Hex. */
     HEXER,
-    PULSE,
-    /** A Pulse whose stone carries the rune of a bar over a chevron. */
+    OBELISK,
+    /** An Obelisk whose stone carries the rune of a bar over a chevron. */
     BURDEN,
-    /** A Pulse whose stone carries the rune of a spiral drawn inward. */
+    /** An Obelisk whose stone carries the rune of a spiral drawn inward. */
     GRAVITY,
-    /** A Pulse whose stone carries the rune of an eclipsed disc. */
+    /** An Obelisk whose stone carries the rune of an eclipsed disc. */
     UMBRA,
     AURA,
     MORTAR,

@@ -61,13 +61,13 @@ final class UpgradeTreePlans {
             tier(row(node("tier.3", 0f), cluster("Around the ice", 1.5f), cluster("Apex", 3.8f),
                     node("seeker.rich_brood", 6.047f))));
 
-    private static final UpgradeTreePlan PULSE = UpgradeTreePlan.of(
-            tier(row(node("base.range", 1.8f), node("pulse.hum", 3.3f))),
-            tier(row(node("pulse.sundial", 1.3f), node("pulse.ward", 3.3f), node("pulse.quick_toll", 4.5f),
-                    node("pulse.deep_pull", 5.7f))),
-            tier(row(node("pulse.deep_shadow", 1.3f), cluster("The stone", 2.4f), node("pulse.hum_2", 5.4f),
+    private static final UpgradeTreePlan OBELISK = UpgradeTreePlan.of(
+            tier(row(node("base.range", 1.8f), node("obelisk.hum", 3.3f))),
+            tier(row(node("obelisk.sundial", 1.3f), node("obelisk.ward", 3.3f), node("obelisk.quick_toll", 4.5f),
+                    node("obelisk.deep_pull", 5.7f))),
+            tier(row(node("obelisk.deep_shadow", 1.3f), cluster("The stone", 2.4f), node("obelisk.hum_2", 5.4f),
                     node("base.range.2", 6.4f))),
-            tier(row(node("pulse.swift_shadow", 1.3f), cluster("Payoff", 2.6f), node("pulse.deep_pull_2", 5.7f))));
+            tier(row(node("obelisk.swift_shadow", 1.3f), cluster("Payoff", 2.6f), node("obelisk.deep_pull_2", 5.7f))));
 
     private static final UpgradeTreePlan AURA = UpgradeTreePlan.of(
             tier(row(node("aura.lantern", 2.5f), node("aura.afterglow", 3.5f))),
@@ -85,7 +85,7 @@ final class UpgradeTreePlans {
             case MORTAR -> MORTAR;
             case CINDER -> CINDER;
             case SEEKER -> SEEKER;
-            case PULSE -> PULSE;
+            case OBELISK -> OBELISK;
             case AURA -> AURA;
         };
     }

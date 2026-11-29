@@ -30,7 +30,7 @@ public final class RoleColors {
             case TOWER_BURST_BODY -> TowerLooks.color(TowerLook.BURST);
             case TOWER_STORMCALLER_BODY -> TowerLooks.color(TowerLook.STORMCALLER);
             case TOWER_HEXER_BODY -> TowerLooks.color(TowerLook.HEXER);
-            case TOWER_PULSE_BODY -> TowerLooks.color(TowerLook.PULSE);
+            case TOWER_OBELISK_BODY -> TowerLooks.color(TowerLook.OBELISK);
             case TOWER_AURA_BODY -> TowerLooks.color(TowerLook.AURA);
             case TOWER_MORTAR_BODY -> TowerLooks.color(TowerLook.MORTAR);
             case TOWER_SEEKER_BODY -> TowerLooks.color(TowerLook.SEEKER);

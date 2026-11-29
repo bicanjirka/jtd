@@ -1,4 +1,4 @@
-package td.tower.pulse;
+package td.tower.obelisk;
 
 import td.effect.EffectKind;
 import td.term.TermNumbers;
@@ -7,7 +7,7 @@ import td.tower.TowerTerm;
 import td.util.TickRate;
 
 /** The Sundial: the stone's shadow turns once around it now and then, hitting every enemy it passes. */
-final class SundialMechanic implements PulseMechanic {
+final class SundialMechanic implements ObeliskMechanic {
 
     private static final int PERIOD_TICKS = Math.round(3 * TickRate.TICKS_PER_SECOND);
     private static final int TURN_TICKS = Math.round(TickRate.TICKS_PER_SECOND);
@@ -15,7 +15,7 @@ final class SundialMechanic implements PulseMechanic {
     private static final float DAMAGE_POINTS = 20f;
 
     @Override
-    public PulseSpec refineSpec(PulseSpec spec) {
+    public ObeliskSpec refineSpec(ObeliskSpec spec) {
         return spec.withSundial(new SundialSpec(PERIOD_TICKS, TURN_TICKS, REACH_CELLS, DAMAGE_POINTS, 1f, false));
     }
 

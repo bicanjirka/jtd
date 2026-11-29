@@ -1,13 +1,13 @@
-package td.tower.pulse;
+package td.tower.obelisk;
 
 import td.effect.EffectKind;
 import td.term.TermText;
 
 /** Ward: an enemy in the field is Silenced while inside. */
-final class WardMechanic implements PulseMechanic {
+final class WardMechanic implements ObeliskMechanic {
 
     @Override
-    public PulseSpec refineSpec(PulseSpec spec) {
+    public ObeliskSpec refineSpec(ObeliskSpec spec) {
         return spec.withSilence();
     }
 

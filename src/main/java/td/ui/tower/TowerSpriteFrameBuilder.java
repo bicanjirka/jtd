@@ -11,7 +11,7 @@ import td.tower.burst.BurstTower;
 import td.tower.cinder.CinderTower;
 import td.tower.mortar.MortarTower;
 import td.tower.mortar.ShellKind;
-import td.tower.pulse.PulseTower;
+import td.tower.obelisk.ObeliskTower;
 import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
 import td.tower.upgrade.UpgradeNode;
@@ -61,8 +61,8 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
             return kindLookOf(burst);
         }
 
-        public TowerLook visitPulseTower(Tower tower, PulseTower pulse) {
-            return kindLookOf(pulse);
+        public TowerLook visitObeliskTower(Tower tower, ObeliskTower obelisk) {
+            return kindLookOf(obelisk);
         }
 
         public TowerLook visitAuraTower(Tower tower, AuraTower aura) {
@@ -105,7 +105,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         return switch (type) {
             case SNIPER -> TowerLook.SNIPER;
             case BURST -> TowerLook.BURST;
-            case PULSE -> TowerLook.PULSE;
+            case OBELISK -> TowerLook.OBELISK;
             case AURA -> TowerLook.AURA;
             case MORTAR -> TowerLook.MORTAR;
             case SEEKER -> TowerLook.SEEKER;
@@ -158,9 +158,9 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     }
 
     /** The stone the identity pick made it, which its rune shows. */
-    static TowerLook kindLookOf(PulseTower tower) {
+    static TowerLook kindLookOf(ObeliskTower tower) {
         return switch (tower.stoneLook()) {
-            case PLAIN -> TowerLook.PULSE;
+            case PLAIN -> TowerLook.OBELISK;
             case BURDEN -> TowerLook.BURDEN;
             case GRAVITY -> TowerLook.GRAVITY;
             case UMBRA -> TowerLook.UMBRA;
@@ -171,7 +171,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
      * The pose an Obelisk is in: its runes bright while it holds an enemy at full Toll; as it rings, thrown about and
      * settling over the knell's moment.
      */
-    static TowerPose poseOf(PulseTower tower, int gameTime) {
+    static TowerPose poseOf(ObeliskTower tower, int gameTime) {
         TowerPose pose = TowerPose.idle().with(TowerCue.CHARGED, tower.holdsFullToll());
         int since = tower.ticksSinceKnell(gameTime);
         return since < KNELL_TICKS ? pose.reloading(since / (float) KNELL_TICKS) : pose;
@@ -190,7 +190,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         return switch (type) {
             case SNIPER -> Palette.TOWER_SNIPER_BODY;
             case BURST -> Palette.TOWER_BURST_BODY;
-            case PULSE -> Palette.TOWER_PULSE_BODY;
+            case OBELISK -> Palette.TOWER_OBELISK_BODY;
             case AURA -> Palette.TOWER_AURA_BODY;
             case MORTAR -> Palette.TOWER_MORTAR_BODY;
             case SEEKER -> Palette.TOWER_SEEKER_BODY;
@@ -347,8 +347,8 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         return null;
     }
 
-    public Void visitPulseTower(Tower tower, PulseTower pulse) {
-        this.sprite(tower, kindLookOf(pulse), poseOf(pulse, this.gameTime));
+    public Void visitObeliskTower(Tower tower, ObeliskTower obelisk) {
+        this.sprite(tower, kindLookOf(obelisk), poseOf(obelisk, this.gameTime));
         return null;
     }
 

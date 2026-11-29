@@ -1,4 +1,4 @@
-package td.tower.pulse;
+package td.tower.obelisk;
 
 import org.junit.jupiter.api.Test;
 

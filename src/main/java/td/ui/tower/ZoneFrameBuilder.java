@@ -6,8 +6,8 @@ import td.tower.aura.AuraTower;
 import td.tower.burst.BurstTower;
 import td.tower.cinder.CinderTower;
 import td.tower.mortar.MortarTower;
-import td.tower.pulse.PulseTower;
-import td.tower.pulse.StoneLook;
+import td.tower.obelisk.ObeliskTower;
+import td.tower.obelisk.StoneLook;
 import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
 import td.ui.render.PlacedDraw;
@@ -43,8 +43,8 @@ public final class ZoneFrameBuilder {
             return Optional.empty();
         }
 
-        public Optional<Field> visitPulseTower(Tower tower, PulseTower pulse) {
-            return Optional.of(new Field(fieldLookFor(pulse.stoneLook()), tower.getX(), tower.getY(),
+        public Optional<Field> visitObeliskTower(Tower tower, ObeliskTower obelisk) {
+            return Optional.of(new Field(fieldLookFor(obelisk.stoneLook()), tower.getX(), tower.getY(),
                     tower.getRangeReal()));
         }
 

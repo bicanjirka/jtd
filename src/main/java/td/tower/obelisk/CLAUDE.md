@@ -1,6 +1,6 @@
-# `td.tower.pulse`
+# `td.tower.obelisk`
 
-Constraints for `PulseTower` and its mechanics in this package. The
+Constraints for `ObeliskTower` and its mechanics in this package. The
 rules shared by every tower are in `td/tower/CLAUDE.md`.
 
 - The field touches `Reach.everyone`, never only the visible; the shadow hits only what can be seen. Toll is

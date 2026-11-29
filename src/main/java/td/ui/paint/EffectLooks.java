@@ -50,7 +50,7 @@ public final class EffectLooks {
         colors.put(EffectLook.ARC, new Color(170, 210, 255));
         colors.put(EffectLook.STONE, new Color(236, 214, 168));
         colors.put(EffectLook.CAST, new Color(200, 120, 255));
-        colors.put(EffectLook.SUNDIAL, TowerLooks.color(TowerLook.PULSE));
+        colors.put(EffectLook.SUNDIAL, TowerLooks.color(TowerLook.OBELISK));
         colors.put(EffectLook.SUNDIAL_UMBRA, new Color(0x6a58b0));
         colors.put(EffectLook.BLAST_RING, new Color(255, 255, 255));
         colors.put(EffectLook.CANNONBALL, new Color(139, 90, 43));

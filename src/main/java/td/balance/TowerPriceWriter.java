@@ -5,7 +5,7 @@ import td.tower.aura.AuraUpgrades;
 import td.tower.burst.BurstUpgrades;
 import td.tower.cinder.CinderUpgrades;
 import td.tower.mortar.MortarUpgrades;
-import td.tower.pulse.PulseUpgrades;
+import td.tower.obelisk.ObeliskUpgrades;
 import td.tower.seeker.SeekerUpgrades;
 import td.tower.sniper.SniperUpgrades;
 
@@ -63,7 +63,7 @@ public final class TowerPriceWriter {
             case MORTAR -> MortarUpgrades.class;
             case CINDER -> CinderUpgrades.class;
             case SEEKER -> SeekerUpgrades.class;
-            case PULSE -> PulseUpgrades.class;
+            case OBELISK -> ObeliskUpgrades.class;
             case AURA -> AuraUpgrades.class;
         };
     }

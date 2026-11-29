@@ -106,23 +106,23 @@ SEEKER	seeker.shatter	Shatter	3	22	8.30	10	10	WARN price 22 -> 10
 SEEKER	seeker.rich_brood	Rich Brood	3	14	5.16	5	5	WARN price 14 -> 5
 SEEKER	seeker.deep_freeze_2	Deep Freeze II	3	20	4.76	5	5	WARN price 20 -> 5
 SEEKER	seeker.quick_brood_2	Quick Brood II	3	31	12.04	10	10	WARN price 31 -> 10
-PULSE		Obelisk		15	15.70	16	15	ok
-PULSE	base.range	Wide Field	0	26	18.80	20	20	WARN price 26 -> 20
-PULSE	pulse.hum	Hum	0	14	8.82	10	10	WARN price 14 -> 10
-PULSE	pulse.sundial	Sundial	1	35	20.41	20	20	WARN price 35 -> 20
-PULSE	pulse.ward	Ward	1	1	0.62	-	1	UNMEASURED utility: nothing the bench fights shows it; its price is kept
-PULSE	pulse.quick_toll	Quick Toll	1	9	2.58	5	5	WARN price 9 -> 5
-PULSE	pulse.deep_pull	Deep Pull	1	29	15.03	15	15	WARN price 29 -> 15
-PULSE	pulse.burden	Burden	2	62	25.38	25	25	WARN price 62 -> 25
-PULSE	pulse.gravity	Gravity	2	62	6.02	5	25	WARN price 62 -> 25
-PULSE	pulse.umbra	Umbra	2	62	10.02	10	25	WARN price 62 -> 25
-PULSE	pulse.hum_2	Hum II	2	29	12.05	10	10	WARN price 29 -> 10
-PULSE	pulse.deep_shadow	Deep Shadow	2	18	1.80	5	5	WARN price 18 -> 5
-PULSE	base.range.2	Wide Field II	2	52	23.74	25	25	WARN price 52 -> 25
-PULSE	pulse.knell	Knell	3	152	42.56	45	60	WARN price 152 -> 60
-PULSE	pulse.deep_toll	Deep Toll	3	152	57.66	60	60	WARN price 152 -> 60
-PULSE	pulse.deep_pull_2	Deep Pull II	3	102	34.01	35	35	WARN price 102 -> 35
-PULSE	pulse.swift_shadow	Swift Shadow	3	46	14.38	15	15	WARN price 46 -> 15
+OBELISK		Obelisk		15	15.70	16	15	ok
+OBELISK	base.range	Wide Field	0	26	18.80	20	20	WARN price 26 -> 20
+OBELISK	obelisk.hum	Hum	0	14	8.82	10	10	WARN price 14 -> 10
+OBELISK	obelisk.sundial	Sundial	1	35	20.41	20	20	WARN price 35 -> 20
+OBELISK	obelisk.ward	Ward	1	1	0.62	-	1	UNMEASURED utility: nothing the bench fights shows it; its price is kept
+OBELISK	obelisk.quick_toll	Quick Toll	1	9	2.58	5	5	WARN price 9 -> 5
+OBELISK	obelisk.deep_pull	Deep Pull	1	29	15.03	15	15	WARN price 29 -> 15
+OBELISK	obelisk.burden	Burden	2	62	25.38	25	25	WARN price 62 -> 25
+OBELISK	obelisk.gravity	Gravity	2	62	6.02	5	25	WARN price 62 -> 25
+OBELISK	obelisk.umbra	Umbra	2	62	10.02	10	25	WARN price 62 -> 25
+OBELISK	obelisk.hum_2	Hum II	2	29	12.05	10	10	WARN price 29 -> 10
+OBELISK	obelisk.deep_shadow	Deep Shadow	2	18	1.80	5	5	WARN price 18 -> 5
+OBELISK	base.range.2	Wide Field II	2	52	23.74	25	25	WARN price 52 -> 25
+OBELISK	obelisk.knell	Knell	3	152	42.56	45	60	WARN price 152 -> 60
+OBELISK	obelisk.deep_toll	Deep Toll	3	152	57.66	60	60	WARN price 152 -> 60
+OBELISK	obelisk.deep_pull_2	Deep Pull II	3	102	34.01	35	35	WARN price 102 -> 35
+OBELISK	obelisk.swift_shadow	Swift Shadow	3	46	14.38	15	15	WARN price 46 -> 15
 AURA		Beacon		15	0.72	1	15	not judged
 AURA	aura.steady_light	Steady Light	0	11	0.10	5	5	not judged
 AURA	aura.afterglow	Afterglow	0	1	0.05	5	5	not judged

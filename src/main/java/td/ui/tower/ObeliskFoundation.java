@@ -31,7 +31,7 @@ import static td.ui.tower.TowerFoundations.poly;
 import static td.ui.tower.TowerFoundations.sin;
 
 /** The Obelisk's foundation: a menhir with the runes of its look cut into its face. */
-final class PulseFoundation {
+final class ObeliskFoundation {
 
     /** The plane of the menhir's rune face, south of the stone's centre, in cells. */
     private static final double MENHIR_FACE = 0.085;
@@ -49,13 +49,13 @@ final class PulseFoundation {
 
     /** The great rune a menhir carries: one per look of the tower. */
     enum Rune {
-        PULSE,
+        OBELISK,
         BURDEN,
         GRAVITY,
         UMBRA
     }
 
-    private PulseFoundation() {
+    private ObeliskFoundation() {
     }
 
     /** {@code s} scaled by {@code sx, sy} about {@code ax, ay}. */
@@ -83,7 +83,7 @@ final class PulseFoundation {
      */
     static Build obelisk(int tier, TowerPose pose, Rune rune) {
         Tones dark = new Tones(new Color(0x48446c), new Color(0x6a6490), new Color(0xa39ad0));
-        Build b = plinth(tier, colour(TowerLook.PULSE), r -> box(0, 0, r * 1.72, r * 1.72));
+        Build b = plinth(tier, colour(TowerLook.OBELISK), r -> box(0, 0, r * 1.72, r * 1.72));
         double z = b.top;
         double reach = (b.footprint - PLINTH_STEP * 0.5) * 0.86 - 0.035;
         if (tier == 2) {
@@ -143,7 +143,7 @@ final class PulseFoundation {
             case BURDEN -> new Color(0xc9a56c);
             case GRAVITY -> new Color(0x7d9be6);
             case UMBRA -> new Color(0xbcaaf0);
-            case PULSE -> TowerLooks.tierColor(TowerLook.PULSE, tier);
+            case OBELISK -> TowerLooks.tierColor(TowerLook.OBELISK, tier);
         };
         Color ink = mix(c, Color.WHITE, pose.flash() ? 0.85 : charged ? 0.5 : 0.1);
         double[] at = {0.17, 0.42, 0.66, 0.84};
@@ -203,7 +203,7 @@ final class PulseFoundation {
                 b.line(circ(0, 0, 0.054), 0, ink, w);
                 b.flat(circ(0.016, 0.016, 0.046), 0, new Color(0x2a2540));
             }
-            case PULSE -> {
+            case OBELISK -> {
                 b.line(open(0, -0.06, 0, 0.06), 0, ink, w);
                 b.line(open(-0.04, -0.016, 0.04, -0.016), 0, ink, w);
             }

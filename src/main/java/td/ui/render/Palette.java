@@ -12,7 +12,7 @@ public enum Palette implements ColorRole {
     TOWER_STORMCALLER_BODY,
     /** A Burst forked to Hex. */
     TOWER_HEXER_BODY,
-    TOWER_PULSE_BODY,
+    TOWER_OBELISK_BODY,
     TOWER_AURA_BODY,
     TOWER_MORTAR_BODY,
     TOWER_SEEKER_BODY,

@@ -4,7 +4,7 @@ import td.tower.aura.AuraTower;
 import td.tower.burst.BurstTower;
 import td.tower.cinder.CinderTower;
 import td.tower.mortar.MortarTower;
-import td.tower.pulse.PulseTower;
+import td.tower.obelisk.ObeliskTower;
 import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
 import td.world.GameWorld;
@@ -24,7 +24,7 @@ public class TowerFactory {
         return switch (t) {
             case SNIPER -> sniper(c, x, y, paid);
             case BURST -> burst(c, x, y, paid);
-            case PULSE -> pulse(c, x, y, paid);
+            case OBELISK -> obelisk(c, x, y, paid);
             case AURA -> aura(c, x, y, paid);
             case MORTAR -> mortar(c, x, y, paid);
             case SEEKER -> seeker(c, x, y, paid);
@@ -53,8 +53,8 @@ public class TowerFactory {
         return new ComposedTower<>(BurstTower.blueprint(c.enemies(), c.random()), c, x, y, paid);
     }
 
-    public static ComposedTower<PulseTower> pulse(GameWorld c, int x, int y, int paid) {
-        return new ComposedTower<>(PulseTower.blueprint(c.enemies(), c.waves()), c, x, y, paid);
+    public static ComposedTower<ObeliskTower> obelisk(GameWorld c, int x, int y, int paid) {
+        return new ComposedTower<>(ObeliskTower.blueprint(c.enemies(), c.waves()), c, x, y, paid);
     }
 
     public static ComposedTower<CinderTower> cinder(GameWorld c, int x, int y, int paid) {
@@ -68,7 +68,7 @@ public class TowerFactory {
         MORTAR(MortarTower.PRICE, 'e', "Mortar"),
         CINDER(CinderTower.PRICE, 'r', "Scorcher"),
         SEEKER(SeekerTower.PRICE, 't', "Aerie"),
-        PULSE(PulseTower.PRICE, 'y', "Obelisk"),
+        OBELISK(ObeliskTower.PRICE, 'y', "Obelisk"),
         AURA(AuraTower.PRICE, 'u', "Beacon");
 
         public static final double COPY_PRICE_GROWTH = 1.25;

@@ -70,7 +70,7 @@ import td.tower.burst.BurstTower;
 import td.tower.mortar.Magazine;
 import td.tower.mortar.MortarTower;
 import td.tower.mortar.ShellKind;
-import td.tower.pulse.PulseTower;
+import td.tower.obelisk.ObeliskTower;
 import td.tower.sniper.SniperTower;
 import td.tower.upgrade.UpgradeNode;
 import td.util.GameStartupException;
@@ -479,20 +479,20 @@ class GameEngineTest {
     }
 
     @Test
-    void aJammerSlowsAPulsesHitsByThirtyPercent() {
+    void aJammerSlowsAnObelisksHitsByThirtyPercent() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         EnemyDefinition jammer = EnemyDefinition.of("jam", "Jam", 100, 1, 0f, BodyArchetype.SQUARE)
                 .withDisruption(new DisruptionAura(1000f, 0.3f, 0.6f));
         engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(new WaveDefinition("jam")), 1000)
                 .withCustomEnemies(List.of(jammer)));
-        engine.startPlacing(TowerFactory.Type.PULSE, PulseTower.RANGE);
+        engine.startPlacing(TowerFactory.Type.OBELISK, ObeliskTower.RANGE);
         engine.mouseClicked(BoardFixtures.cellCenter(5), BoardFixtures.cellCenter(5));
-        Tower pulse = towerOfType(engine, TowerFactory.Type.PULSE);
+        Tower obelisk = towerOfType(engine, TowerFactory.Type.OBELISK);
         engine.nextWave();
 
         engine.doTick(1);
 
-        assertThat(fieldDamage(pulse).current() / fieldDamage(pulse).base()).isCloseTo(0.7f, within(1e-5f));
+        assertThat(fieldDamage(obelisk).current() / fieldDamage(obelisk).base()).isCloseTo(0.7f, within(1e-5f));
     }
 
     private static TowerStatLine damage(Tower tower) {
@@ -977,7 +977,7 @@ class GameEngineTest {
                         new WaveDefinition("weakling")), 100)
                 .withCustomEnemies(List.of(WEAKLING)));
 
-        engine.startPlacing(TowerFactory.Type.PULSE, PulseTower.RANGE);
+        engine.startPlacing(TowerFactory.Type.OBELISK, ObeliskTower.RANGE);
         engine.mouseClicked(BoardFixtures.cellCenter(2), BoardFixtures.cellCenter(1));
         int scoreBefore = engine.getGameWorld().economy().getScore();
 
@@ -1008,7 +1008,7 @@ class GameEngineTest {
                 List.of(new WaveDefinition("line 3 weakling"),
                         new WaveDefinition("weakling")), 100)
                 .withCustomEnemies(List.of(WEAKLING)));
-        engine.startPlacing(TowerFactory.Type.PULSE, PulseTower.RANGE);
+        engine.startPlacing(TowerFactory.Type.OBELISK, ObeliskTower.RANGE);
         engine.mouseClicked(BoardFixtures.cellCenter(2), BoardFixtures.cellCenter(1));
         int scoreBefore = engine.getGameWorld().economy().getScore();
 
@@ -1310,7 +1310,7 @@ class GameEngineTest {
         placeTower(engine, TowerFactory.Type.BURST, 1, 1);
         placeTower(engine, TowerFactory.Type.MORTAR, 2, 1);
         placeTower(engine, TowerFactory.Type.SEEKER, 3, 1);
-        placeTower(engine, TowerFactory.Type.PULSE, 4, 1);
+        placeTower(engine, TowerFactory.Type.OBELISK, 4, 1);
         placeTower(engine, TowerFactory.Type.CINDER, 1, 3);
         placeTower(engine, TowerFactory.Type.AURA, 2, 3);
         engine.nextWave();
@@ -1419,9 +1419,9 @@ class GameEngineTest {
         GameEngine saved = FakeGameHost.newBoundEngine();
         saved.loadLevel(LevelFixtures.levelWith(CHECKPOINT_WAVES, 100_000));
         saved.getGameWorld().playtestRules().setUpgradeGatesIgnored(true);
-        Tower first = placeTower(saved, TowerFactory.Type.PULSE, 0, 1);
-        Tower kept = placeTower(saved, TowerFactory.Type.PULSE, 1, 1);
-        Tower other = placeTower(saved, TowerFactory.Type.PULSE, 2, 1);
+        Tower first = placeTower(saved, TowerFactory.Type.OBELISK, 0, 1);
+        Tower kept = placeTower(saved, TowerFactory.Type.OBELISK, 1, 1);
+        Tower other = placeTower(saved, TowerFactory.Type.OBELISK, 2, 1);
         UpgradePaths.buy(kept, saved.getGameWorld(), "Sundial");
         saved.getGameWorld().towers().sell(first);
         GameSave save = saved.save().orElseThrow();

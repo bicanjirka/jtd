@@ -1,4 +1,4 @@
-package td.tower.pulse;
+package td.tower.obelisk;
 
 import td.damage.AttackProfile;
 import td.damage.Damage;
@@ -47,11 +47,11 @@ import java.util.OptionalInt;
  * the same stacks and the deeper drag holds. Its worth is how long it holds the enemies and how much harder every
  * tower hits them meanwhile.
  * <p>
- * What each owned node does lives in its data or in a {@link PulseMechanic}: the tower reads one spec from them every
+ * What each owned node does lives in its data or in a {@link ObeliskMechanic}: the tower reads one spec from them every
  * tick.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class PulseTower implements TowerKind {
+public final class ObeliskTower implements TowerKind {
 
     public static final int PRICE = 15;
     /** Damage a second to every enemy in the field. */
@@ -83,14 +83,14 @@ public final class PulseTower implements TowerKind {
     private final TowerStatPublisher published;
     private final ShotArming arming;
     private final TowerHits hits;
-    private final OwnedMechanics<PulseMechanic> mechanics = new OwnedMechanics<>(PulseUpgrades.MECHANICS);
-    private final PulseSheet sheet = new PulseSheet(TowerFactory.Type.PULSE.displayName(), BASE_DRAG);
-    private PulseFight fight = PulseFight.ready();
+    private final OwnedMechanics<ObeliskMechanic> mechanics = new OwnedMechanics<>(ObeliskUpgrades.MECHANICS);
+    private final ObeliskSheet sheet = new ObeliskSheet(TowerFactory.Type.OBELISK.displayName(), BASE_DRAG);
+    private ObeliskFight fight = ObeliskFight.ready();
     // Built anew as each turn starts, so a wave's end leaves it where it stopped: the look draws it there.
     private SonarSweep shadow = SonarSweep.perRevolution(1, TickRate.TICKS_PER_SECOND);
 
-    PulseTower(TowerSite site, TowerStatPublisher published, ShotArming arming, TowerHits hits, EnemyRegistry enemies,
-               WaveAnnouncer waves) {
+    ObeliskTower(TowerSite site, TowerStatPublisher published, ShotArming arming, TowerHits hits, EnemyRegistry enemies,
+                 WaveAnnouncer waves) {
         this.site = site;
         this.published = published;
         this.arming = arming;
@@ -100,13 +100,13 @@ public final class PulseTower implements TowerKind {
     }
 
     /** What it is built from: it strikes at {@code enemies} and keeps time by the waves {@code waves} sends. */
-    public static TowerBlueprint<PulseTower> blueprint(EnemyRegistry enemies, WaveAnnouncer waves) {
-        return new TowerBlueprint<>(TowerFactory.Type.PULSE, PulseUpgrades.TREE, BASE,
-                parts -> new PulseTower(parts.site(), parts.published(), parts.arming(), parts.hits(), enemies, waves));
+    public static TowerBlueprint<ObeliskTower> blueprint(EnemyRegistry enemies, WaveAnnouncer waves) {
+        return new TowerBlueprint<>(TowerFactory.Type.OBELISK, ObeliskUpgrades.TREE, BASE,
+                parts -> new ObeliskTower(parts.site(), parts.published(), parts.arming(), parts.hits(), enemies, waves));
     }
 
     @Override
-    public OwnedMechanics<PulseMechanic> ownedMechanics() {
+    public OwnedMechanics<ObeliskMechanic> ownedMechanics() {
         return this.mechanics;
     }
 
@@ -132,13 +132,13 @@ public final class PulseTower implements TowerKind {
 
     @Override
     public String displayName() {
-        return TowerFactory.Type.PULSE.displayName();
+        return TowerFactory.Type.OBELISK.displayName();
     }
 
     /** The field and the shadow, as the mechanics in {@code owned} make them. */
-    private PulseSpec spec(List<PulseMechanic> owned) {
-        PulseSpec spec = PulseSpec.from(this.site.viewpoint(this.published.stats().rangeReal()));
-        for (PulseMechanic mechanic : owned) {
+    private ObeliskSpec spec(List<ObeliskMechanic> owned) {
+        ObeliskSpec spec = ObeliskSpec.from(this.site.viewpoint(this.published.stats().rangeReal()));
+        for (ObeliskMechanic mechanic : owned) {
             spec = mechanic.refineSpec(spec);
         }
         return spec;
@@ -146,7 +146,7 @@ public final class PulseTower implements TowerKind {
 
     @Override
     public void act(int gameTime) {
-        PulseSpec spec = this.spec(this.mechanics.all());
+        ObeliskSpec spec = this.spec(this.mechanics.all());
         List<EnemyMob> inside = spec.reach().matching(this.enemies);
         this.fight.visits.keySet().retainAll(inside);
         int due = inside.isEmpty() ? 0 : this.fight.clock.shotsDue();
@@ -161,7 +161,7 @@ public final class PulseTower implements TowerKind {
             int ticksInside = this.fight.visits.merge(enemy, 1, Integer::sum);
             enemy.holdStacks(EffectKind.TOLL, pace, spec.tollCap());
             this.holdInside(enemy, spec, ticksInside);
-            full |= enemy.effectStacks(EffectKind.TOLL) >= PulseSpec.TOLL_CAP;
+            full |= enemy.effectStacks(EffectKind.TOLL) >= ObeliskSpec.TOLL_CAP;
             this.fieldHits(enemy, shots);
         }
         this.fight.fullTollInside = full;
@@ -195,7 +195,7 @@ public final class PulseTower implements TowerKind {
      * What holds while an enemy is inside: the drag Toll deepens, Ward's Silence, and Gravity's Daze once it has stood
      * a beat inside this visit. Each lasts a moment, refreshed every tick it stays.
      */
-    private void holdInside(EnemyMob enemy, PulseSpec spec, int ticksInside) {
+    private void holdInside(EnemyMob enemy, ObeliskSpec spec, int ticksInside) {
         float drag = Math.min(spec.dragCap(),
                 BASE_DRAG + this.published.stats().value(TowerStat.DRAG_PER_TOLL) * enemy.effectStacks(EffectKind.TOLL));
         this.hits.apply(enemy, sink -> Effect.dragged(drag, LINGER_TICKS, sink));
@@ -209,7 +209,7 @@ public final class PulseTower implements TowerKind {
     }
 
     /** One ring of the stone: every enemy in the field takes its hit. */
-    private void knell(PulseSpec spec, List<EnemyMob> inside, int gameTime) {
+    private void knell(ObeliskSpec spec, List<EnemyMob> inside, int gameTime) {
         TowerStats shot = this.published.stats();
         Damage ring = Damage.magic(DamageUnits.ofPoints(spec.knell()));
         for (EnemyMob enemy : inside) {
@@ -259,7 +259,7 @@ public final class PulseTower implements TowerKind {
             if (result.dodged()) {
                 continue;
             }
-            if (enemy.effectStacks(EffectKind.TOLL) < PulseSpec.TOLL_CAP) {
+            if (enemy.effectStacks(EffectKind.TOLL) < ObeliskSpec.TOLL_CAP) {
                 this.hits.apply(enemy, _ -> Effect.toll(1));
             }
             this.arming.report(enemy, HitKind.BEAM, result.critical(), enemy.isDead());
@@ -268,7 +268,7 @@ public final class PulseTower implements TowerKind {
 
     @Override
     public void endFight() {
-        this.fight = PulseFight.ready();
+        this.fight = ObeliskFight.ready();
     }
 
     /** Whether an enemy at full Toll stood in the field at the last tick. */
@@ -314,12 +314,12 @@ public final class PulseTower implements TowerKind {
 
     @Override
     public <R> R accept(Tower tower, TowerVisitor<R> visitor) {
-        return visitor.visitPulseTower(tower, this);
+        return visitor.visitObeliskTower(tower, this);
     }
 
     /** What a fight changes, as {@link #ready()} builds it; a wave's end replaces it whole. */
     @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-    private static final class PulseFight {
+    private static final class ObeliskFight {
         /** How many ticks each enemy inside has stood in the field this visit, in the order they came in. */
         private final Map<EnemyMob, Integer> visits = new LinkedHashMap<>();
         private final FireClock clock = new FireClock(0);
@@ -330,8 +330,8 @@ public final class PulseTower implements TowerKind {
         private boolean fullTollInside;
         private OptionalInt lastKnell = OptionalInt.empty();
 
-        static PulseFight ready() {
-            return new PulseFight();
+        static ObeliskFight ready() {
+            return new ObeliskFight();
         }
     }
 }

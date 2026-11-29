@@ -99,7 +99,7 @@ public final class TowerIcons {
         icons.put(TowerLook.SHADE, aerie);
         icons.put(TowerLook.WHITE, aerie);
         Icon obelisk = obelisk();
-        icons.put(TowerLook.PULSE, obelisk);
+        icons.put(TowerLook.OBELISK, obelisk);
         icons.put(TowerLook.BURDEN, obelisk);
         icons.put(TowerLook.GRAVITY, obelisk);
         icons.put(TowerLook.UMBRA, obelisk);

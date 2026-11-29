@@ -40,7 +40,7 @@ final class BenchScenarios {
     private static final double TANK_SPEED = 0.3;
     /** A Sniper beside towers that slow and freeze, as most boards have: what a hit is worth on enemies held in place. */
     private static final List<BenchLane.Stand> CONTROL = List.of(
-            new BenchLane.Stand(TowerFactory.Type.PULSE, new Point(4, 0), List.of()),
+            new BenchLane.Stand(TowerFactory.Type.OBELISK, new Point(4, 0), List.of()),
             new BenchLane.Stand(TowerFactory.Type.SNIPER, new Point(5, 0), List.of()),
             new BenchLane.Stand(TowerFactory.Type.SEEKER, BenchLane.SECOND, List.of()));
     private static final int GROUP = 12;

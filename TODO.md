@@ -193,11 +193,11 @@ stack of Toll, a small flash on an enemy the Sundial's shadow hits (larger insid
 rune glowing hotter while it holds an enemy past a plain field's Toll. The stone, its field, the veil, the knell and
 the Toll ring all draw.
 
-- **Where:** `td.ui.enemy.EnemyFrameBuilder` (the Toll ring), `td.ui.tower.PulseEffectFrameBuilder.add`,
-  `td.ui.tower.TowerSpriteFrameBuilder.poseOf(PulseTower, int)`, `td.ui.tower.PulseFoundation.obelisk`.
+- **Where:** `td.ui.enemy.EnemyFrameBuilder` (the Toll ring), `td.ui.tower.ObeliskEffectFrameBuilder.add`,
+  `td.ui.tower.TowerSpriteFrameBuilder.poseOf(ObeliskTower, int)`, `td.ui.tower.ObeliskFoundation.obelisk`.
 - **Approach:** the ripple and the flash follow the timed-visual idiom: the enemy records the tick it last gained a
   stack and the tower the tick and place of each shadow hit, answered as an `OptionalInt`; Deep Toll's glow is a
-  `TowerCue` the pose sends when the tower's `PulseSpec.deepToll()` and the field holds an enemy past the plain cap.
+  `TowerCue` the pose sends when the tower's `ObeliskSpec.deepToll()` and the field holds an enemy past the plain cap.
 
 ### Dragon's Breath streams in the Scorcher's own cone
 
@@ -225,7 +225,7 @@ The earlier measure on the old Curly Path, before the restoration rework: Dead Z
 enemy-ticks against 1,100 under heals, since it works only inside its field. The answers are either local (a field) or
 hit-by-hit (EMP, Nullifier), and raw damage beat a heal-heavy wave sooner than any of them.
 
-- **Where:** `PulseTower`'s Ward (`WardMechanic`, Silence in its field), the Hexer's Blight and
+- **Where:** `ObeliskTower`'s Ward (`WardMechanic`, Silence in its field), the Hexer's Blight and
   Backlash, `CauterizeMechanic`, `EmpPayload`, the Nullifier.
 - **Approach:** decide first whether any wave should require it. If one should, a design pass: one answer that reaches
   a stretch of path wide enough to matter, then prove it on that wave with `PlayCheck` (`docs/BALANCE.md`). The wave
@@ -241,7 +241,7 @@ first trees (an unquantified "+X" in the source doc became +25%, an unquantified
 Feature 7's balance pass sets the final numbers.
 
 - **Where:** `UpgradeTier.standard()`, and the `private static final UpgradeNode` constants in every
-  leaf under `td.tower` (`SniperTower`/`BurstTower`/`PulseTower`/`MortarTower`/`SeekerTower`/
+  leaf under `td.tower` (`SniperTower`/`BurstTower`/`ObeliskTower`/`MortarTower`/`SeekerTower`/
   `CinderTower`/`AuraTower`).
 - **Approach:** play each of the built-in levels with every node bought at least once, and adjust price and stat-bonus
   values until each node feels like a meaningful, roughly-comparable-in-power choice rather than

@@ -4,7 +4,7 @@ import td.ui.paint.Tones;
 import td.ui.paint.TowerLooks;
 import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
-import td.ui.tower.PulseFoundation.Rune;
+import td.ui.tower.ObeliskFoundation.Rune;
 import td.util.ThreadConfined;
 
 import java.awt.Color;
@@ -250,10 +250,10 @@ final class TowerFoundations {
         rows.put(TowerLook.RUBY, Row.posed(SeekerFoundation::ruby));
         rows.put(TowerLook.SHADE, Row.posed(SeekerFoundation::shade));
         rows.put(TowerLook.WHITE, Row.posed(SeekerFoundation::white));
-        rows.put(TowerLook.PULSE, Row.posed((tier, pose) -> PulseFoundation.obelisk(tier, pose, Rune.PULSE)));
-        rows.put(TowerLook.BURDEN, Row.posed((tier, pose) -> PulseFoundation.obelisk(tier, pose, Rune.BURDEN)));
-        rows.put(TowerLook.GRAVITY, Row.posed((tier, pose) -> PulseFoundation.obelisk(tier, pose, Rune.GRAVITY)));
-        rows.put(TowerLook.UMBRA, Row.posed((tier, pose) -> PulseFoundation.obelisk(tier, pose, Rune.UMBRA)));
+        rows.put(TowerLook.OBELISK, Row.posed((tier, pose) -> ObeliskFoundation.obelisk(tier, pose, Rune.OBELISK)));
+        rows.put(TowerLook.BURDEN, Row.posed((tier, pose) -> ObeliskFoundation.obelisk(tier, pose, Rune.BURDEN)));
+        rows.put(TowerLook.GRAVITY, Row.posed((tier, pose) -> ObeliskFoundation.obelisk(tier, pose, Rune.GRAVITY)));
+        rows.put(TowerLook.UMBRA, Row.posed((tier, pose) -> ObeliskFoundation.obelisk(tier, pose, Rune.UMBRA)));
         rows.put(TowerLook.AURA, Row.posed(AuraFoundation::beacon));
         return rows;
     }
