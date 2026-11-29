@@ -80,10 +80,10 @@ class TowerFoundationsTest {
         for (TowerLook look : TowerLook.values()) {
             TowerFoundations.Foundation built = TowerFoundations.of(look, 0);
             if (built.aims()) {
-                assertThat(built.muzzle()).as(look.name()).isPositive();
+                assertThat(built.anchors().muzzle()).as(look.name()).isPositive();
             } else {
-                assertThat(built.muzzle()).as(look.name()).isZero();
-                assertThat(built.muzzleHeight()).as(look.name()).isEqualTo(built.top());
+                assertThat(built.anchors().muzzle()).as(look.name()).isZero();
+                assertThat(built.anchors().muzzleHeight()).as(look.name()).isEqualTo(built.anchors().top());
             }
         }
     }

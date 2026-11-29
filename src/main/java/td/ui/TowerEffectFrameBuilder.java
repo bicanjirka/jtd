@@ -1,5 +1,6 @@
 package td.ui;
 
+import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
 import td.path.Vec2;
 import td.projectile.ShellLook;
@@ -88,7 +89,6 @@ import td.util.ThreadConfined;
 import td.util.TickRate;
 import td.world.GameWorld;
 
-import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -305,10 +305,9 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         this.laser(tower, sniper, tier);
         this.casing(tower, sniper, tier);
         if (sniper.frenzied()) {
-            TowerFoundations.Foundation foundation = TowerFoundations.of(TowerLook.SNIPER, tier,
-                    TowerSpriteFrameBuilder.poseOf(sniper, this.gameTime));
-            this.add(new EmbersDraw(tower.getX(), (float) (tower.getY() - TowerFoundations.LIFT
-                    * (foundation.top() + EMBERS_ABOVE_CELLS) * this.scale), this.scale, this.tickSeconds(),
+            TowerAnchors anchors = TowerAnchors.of(TowerLook.SNIPER, tier, TowerSpriteFrameBuilder.poseOf(sniper, this.gameTime));
+            this.add(new EmbersDraw(tower.getX(), (float) (tower.getY() - TowerAnchors.LIFT
+                    * (anchors.top() + EMBERS_ABOVE_CELLS) * this.scale), this.scale, this.tickSeconds(),
                     TowerSpriteFrameBuilder.seedOf(tower)));
         }
         return null;
@@ -330,11 +329,10 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         if (since.isEmpty()) {
             return;
         }
-        TowerFoundations.Foundation foundation = TowerFoundations.of(TowerLook.SNIPER, tier,
-                TowerSpriteFrameBuilder.poseOf(sniper, this.gameTime));
+        TowerAnchors anchors = TowerAnchors.of(TowerLook.SNIPER, tier, TowerSpriteFrameBuilder.poseOf(sniper, this.gameTime));
         this.add(new CasingDraw(tower.getX(), tower.getY(), this.scale,
                 (float) sniper.getTurretAim().radiansAt(this.interpolationAlpha),
-                (float) (foundation.top() + CASING_ABOVE_CELLS), this.progressOf(since.getAsInt(), CASING_TICKS)));
+                (float) (anchors.top() + CASING_ABOVE_CELLS), this.progressOf(since.getAsInt(), CASING_TICKS)));
     }
 
     /** How far {@code bullet} has flown, 0..1. */
@@ -361,9 +359,10 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     private void tracer(Tower tower, SniperTower sniper, int tier, float toX, float toY, float flown, boolean critical,
                         List<TowerTerm> rounds, float alpha) {
         double heading = Math.atan2(toY - tower.getY(), toX - tower.getX());
-        Point2D.Float muzzle = TowerSprites.muzzle(TowerLook.SNIPER, tier,
-                TowerSpriteFrameBuilder.poseOf(sniper, this.gameTime), tower.getX(), tower.getY(), this.scale, heading);
-        this.add(new BulletDraw(roundOf(rounds, critical), muzzle.x, muzzle.y, toX, toY, 0f, flown, alpha,
+        Vec2 muzzle = TowerAnchors.of(TowerLook.SNIPER, tier, TowerSpriteFrameBuilder.poseOf(sniper, this.gameTime))
+                .muzzleAt(tower.getX(), tower.getY(), this.scale, heading);
+        this.add(new BulletDraw(roundOf(rounds, critical), (float) muzzle.x(), (float) muzzle.y(), toX, toY, 0f, flown,
+                alpha,
                 this.scale, this.tickSeconds()));
     }
 
@@ -418,17 +417,17 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
 
     private void laser(Tower tower, SniperTower sniper, int tier, EnemyMob target) {
         double aim = sniper.getTurretAim().radiansAt(this.interpolationAlpha);
-        TowerFoundations.Foundation foundation = TowerFoundations.of(TowerLook.SNIPER, tier,
-                TowerSpriteFrameBuilder.poseOf(sniper, this.gameTime));
+        TowerAnchors anchors = TowerAnchors.of(TowerLook.SNIPER, tier, TowerSpriteFrameBuilder.poseOf(sniper, this.gameTime));
         float lensX = (float) (tower.getX()
                 + (Math.cos(aim) * LENS_ALONG_CELLS - Math.sin(aim) * LENS_ACROSS_CELLS) * this.scale);
         float lensY = (float) (tower.getY()
                 + (Math.sin(aim) * LENS_ALONG_CELLS + Math.cos(aim) * LENS_ACROSS_CELLS) * this.scale
-                - TowerFoundations.LIFT * (foundation.top() + LENS_ABOVE_CELLS) * this.scale);
-        Point2D.Float at = target.accept(mob -> new Point2D.Float(this.lerp(mob.getPrevX(), mob.getX()),
-                this.lerp(mob.getPrevY(), mob.getY())));
+                - TowerAnchors.LIFT * (anchors.top() + LENS_ABOVE_CELLS) * this.scale);
+        DefinedEnemyMob mob = target.accept(defined -> defined);
+        float atX = this.lerp(mob.getPrevX(), mob.getX());
+        float atY = this.lerp(mob.getPrevY(), mob.getY());
         Body body = Body.of(target);
-        this.add(new LaserDraw(lensX, lensY, at.x, at.y + body.feet() - body.lift(), this.scale,
+        this.add(new LaserDraw(lensX, lensY, atX, atY + body.feet() - body.lift(), this.scale,
                 (float) this.animationSeconds));
     }
 
@@ -559,8 +558,8 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
 
     /** How high over its centre on the ground a tower's crowning ball is, in pixels. */
     private float crownHeight(Tower tower, SplashTower splash, int tier) {
-        return tower.getY() - TowerSprites.crown(TowerSpriteFrameBuilder.bodyLookOf(splash), tier,
-                TowerSpriteFrameBuilder.poseOf(splash), tower.getX(), tower.getY(), this.scale).y;
+        return tower.getY() - (float) TowerAnchors.of(TowerSpriteFrameBuilder.bodyLookOf(splash), tier,
+                TowerSpriteFrameBuilder.poseOf(splash)).crownAt(tower.getX(), tower.getY(), this.scale).y();
     }
 
     /**
@@ -619,11 +618,11 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     private void stone(Tower tower, SplashTower splash, int tier, Stone stone) {
         double flown = this.flown(stone.flight());
         double heading = Math.atan2(stone.to().y() - tower.getY(), stone.to().x() - tower.getX());
-        Point2D.Float muzzle = TowerSprites.muzzle(TowerSpriteFrameBuilder.bodyLookOf(splash), tier,
-                TowerSpriteFrameBuilder.poseOf(splash), tower.getX(), tower.getY(), this.scale, heading);
-        float x = (float) (muzzle.x + (stone.to().x() - muzzle.x) * flown);
+        Vec2 muzzle = TowerAnchors.of(TowerSpriteFrameBuilder.bodyLookOf(splash), tier,
+                TowerSpriteFrameBuilder.poseOf(splash)).muzzleAt(tower.getX(), tower.getY(), this.scale, heading);
+        float x = (float) (muzzle.x() + (stone.to().x() - muzzle.x()) * flown);
         float y = (float) (tower.getY() + (stone.to().y() - tower.getY()) * flown);
-        float launch = (float) (tower.getY() - muzzle.y);
+        float launch = tower.getY() - (float) muzzle.y();
         float peak = ProjectileFrameBuilder.lobPeak(Math.hypot(stone.to().x() - tower.getX(),
                 stone.to().y() - tower.getY()) / this.scale, this.scale);
         float lift = ProjectileFrameBuilder.lobLift(launch, peak, flown);
@@ -971,12 +970,12 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         List<LoadedMissile> missiles = seeker.nestMissiles().stream()
                 .map(kind -> ProjectileFrameBuilder.loadedMissileOf(kind.look())).toList();
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
-        Point2D.Float top = TowerSprites.nestCentre(TowerSpriteFrameBuilder.bodyLookOf(seeker), tier,
-                TowerSpriteFrameBuilder.poseOf(seeker), tower.getX(), tower.getY(), this.scale);
-        this.nestLifts.put(new Vec2(tower.getX(), tower.getY()), tower.getY() - top.y);
+        Vec2 top = TowerAnchors.of(TowerSpriteFrameBuilder.bodyLookOf(seeker), tier,
+                TowerSpriteFrameBuilder.poseOf(seeker)).nestAt(tower.getX(), tower.getY(), this.scale);
+        this.nestLifts.put(new Vec2(tower.getX(), tower.getY()), tower.getY() - (float) top.y());
         float lifeSeconds = TowerSpriteFrameBuilder.lifeSeconds(tower, this.animationSeconds);
         if (!missiles.isEmpty()) {
-            this.add(new NestDraw(top.x, top.y, NEST_RADIUS_CELLS * this.scale, missiles,
+            this.add(new NestDraw((float) top.x(), (float) top.y(), NEST_RADIUS_CELLS * this.scale, missiles,
                     seeker.ringRadians() + lifeSeconds * NEST_TURN,
                     ProjectileFrameBuilder.MISSILE_LENGTH_CELLS * this.scale, seeker.releaseReady()));
         }
@@ -985,7 +984,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     }
 
     /** The birds over an Aerie: they come once it has been quiet a while and scatter when it fights. */
-    private void flock(Tower tower, SeekerTower seeker, int tier, Point2D.Float top, float lifeSeconds) {
+    private void flock(Tower tower, SeekerTower seeker, int tier, Vec2 top, float lifeSeconds) {
         OptionalInt quiet = seeker.ticksQuiet(this.gameTime);
         if (quiet.isEmpty()) {
             return;
@@ -1003,7 +1002,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
             case RUBY -> FlockLook.EMBERS;
             case SHADE -> FlockLook.CROWS;
         }).orElse(FlockLook.TERNS);
-        this.add(new FlockDraw(look, TowerLifeArt.birdCount(look, tier), top.x, top.y, this.scale, lifeSeconds,
+        this.add(new FlockDraw(look, TowerLifeArt.birdCount(look, tier), (float) top.x(), (float) top.y(), this.scale, lifeSeconds,
                 TowerSpriteFrameBuilder.seedOf(tower), (float) presence.arrived(), (float) presence.leaving()));
     }
 
@@ -1042,11 +1041,11 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         int flicker = this.gameTime / STREAM_FLICKER_TICKS;
         double heading = cinder.getTurretAim().radiansAt(this.interpolationAlpha);
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
-        Point2D.Float muzzle = TowerSprites.muzzle(TowerSpriteFrameBuilder.bodyLookOf(tower), tier,
-                TowerSpriteFrameBuilder.poseOf(cinder), tower.getX(), tower.getY(), this.scale, heading);
+        Vec2 muzzle = TowerAnchors.of(TowerSpriteFrameBuilder.bodyLookOf(tower), tier, TowerSpriteFrameBuilder.poseOf(cinder))
+                .muzzleAt(tower.getX(), tower.getY(), this.scale, heading);
         // The cone's apex is the tower's centre, where it pours from; it shows from the nozzle out.
-        float inner = (float) Math.max(0, (muzzle.x - tower.getX()) * Math.cos(heading)
-                + (muzzle.y - tower.getY()) * Math.sin(heading));
+        float inner = (float) Math.max(0, ((float) muzzle.x() - tower.getX()) * Math.cos(heading)
+                + ((float) muzzle.y() - tower.getY()) * Math.sin(heading));
         float half = (float) cinder.halfWidthRadians();
         this.streams.add(new FlameDraw.Stream(tower.getX(), tower.getY(), (float) heading, inner, tower.getRangeReal(),
                 half, heatOf(cinder.fuelPerSecond()), look.middle().halfWidthIn(half), look.core().halfWidthIn(half),
@@ -1063,12 +1062,12 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         Cone hottest = fire.hottest();
         return enemy.accept(mob -> new FlameDraw.Caught(EnemyFrameBuilder.lookFor(mob.archetype()),
                 this.lerp(mob.getPrevX(), mob.getX()), this.lerp(mob.getPrevY(), mob.getY()), mob.getBodyScale(),
-                (float) mob.getFacingRadians(), fire.heat(), hottest.nozzle().x, hottest.nozzle().y,
+                (float) mob.getFacingRadians(), fire.heat(), (float) hottest.nozzle().x(), (float) hottest.nozzle().y(),
                 hottest.soulfire()));
     }
 
     /** One cone's fuel into an enemy, a second, and the nozzle and fire it came from. */
-    private record Cone(float fuelPerSecond, Point2D.Float nozzle, boolean soulfire) {
+    private record Cone(float fuelPerSecond, Vec2 nozzle, boolean soulfire) {
     }
 
     /**
@@ -1096,10 +1095,9 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
             return;
         }
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
-        Point2D.Float muzzle = TowerSprites.muzzle(TowerSpriteFrameBuilder.bodyLookOf(tower), tier,
-                TowerSpriteFrameBuilder.poseOf(cinder), tower.getX(), tower.getY(), this.scale,
-                cinder.getTurretAim().radiansAt(this.interpolationAlpha));
-        this.add(new SteamDraw(muzzle.x, muzzle.y, this.scale, this.progressOf(since.getAsInt(), STEAM_TICKS),
+        Vec2 muzzle = TowerAnchors.of(TowerSpriteFrameBuilder.bodyLookOf(tower), tier, TowerSpriteFrameBuilder.poseOf(cinder))
+                .muzzleAt(tower.getX(), tower.getY(), this.scale, cinder.getTurretAim().radiansAt(this.interpolationAlpha));
+        this.add(new SteamDraw((float) muzzle.x(), (float) muzzle.y(), this.scale, this.progressOf(since.getAsInt(), STEAM_TICKS),
                 TowerSpriteFrameBuilder.seedOf(tower)));
     }
 }

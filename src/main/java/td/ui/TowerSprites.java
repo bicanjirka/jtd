@@ -17,7 +17,6 @@ import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
-import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.Collections;
@@ -38,8 +37,6 @@ import java.util.function.Consumer;
 final class TowerSprites {
 
     private static final double LIFT = TowerFoundations.LIFT;
-    /** How far below a look's very top its crowning ball's middle is, in cells. */
-    private static final double CROWN_DROP = 0.05;
     /** The lit rim along a part's top-left edge, in cells. */
     private static final double RIM = 0.024;
     /** A head turns in this many steps; between two of them it reuses the nearer picture. */
@@ -224,30 +221,6 @@ final class TowerSprites {
         }
     }
 
-    /**
-     * Where a shot leaves {@code look} in {@code pose}, its head turned to {@code heading}, in board pixels: the head's
-     * far end at its middle height, lifted as the head is drawn. A look with no head shoots from its top.
-     */
-    static Point2D.Float muzzle(TowerLook look, int tier, TowerPose pose, float centerX, float centerY, int scale,
-                                double heading) {
-        TowerFoundations.Foundation foundation = TowerFoundations.of(look, tier, pose);
-        return new Point2D.Float((float) (centerX + Math.cos(heading) * foundation.muzzle() * scale),
-                (float) (centerY + Math.sin(heading) * foundation.muzzle() * scale
-                        - LIFT * foundation.muzzleHeight() * scale));
-    }
-
-    /** The top of {@code look} in {@code pose}, in board pixels: where a spell leaves a coil's or an orb's ball. */
-    static Point2D.Float crown(TowerLook look, int tier, TowerPose pose, float centerX, float centerY, int scale) {
-        TowerFoundations.Foundation foundation = TowerFoundations.of(look, tier, pose);
-        return new Point2D.Float(centerX, (float) (centerY - LIFT * (foundation.top() - CROWN_DROP) * scale));
-    }
-
-    /** The centre of the ring a nest circles on round {@code look} in {@code pose}, in board pixels: its top. */
-    static Point2D.Float nestCentre(TowerLook look, int tier, TowerPose pose, float centerX, float centerY, int scale) {
-        TowerFoundations.Foundation foundation = TowerFoundations.of(look, tier, pose);
-        return new Point2D.Float(centerX, (float) (centerY - LIFT * foundation.nest() * scale));
-    }
-
     private static void paintRising(Graphics2D g2, TowerSpriteDraw tower, int scale, float progress, SceneLight light) {
         float x = tower.centerX();
         float y = tower.centerY();
@@ -262,7 +235,7 @@ final class TowerSprites {
         if (progress < RISE_FLASH_SHARE) {
             float fade = 1f - progress / RISE_FLASH_SHARE;
             float radius = scale * (float) TowerFoundations.footprint(tower.tier()) * 1.5f;
-            float top = y - (float) (LIFT * TowerFoundations.of(tower.look(), tower.tier()).top() * scale * 0.5);
+            float top = y - (float) (LIFT * TowerFoundations.of(tower.look(), tower.tier()).anchors().top() * scale * 0.5);
             glow(g2, x, top, radius, Color.WHITE, RISE_FLASH_ALPHA * fade);
         }
         float radius = scale * (RISE_RING_FROM_CELLS + (RISE_RING_TO_CELLS - RISE_RING_FROM_CELLS) * progress);

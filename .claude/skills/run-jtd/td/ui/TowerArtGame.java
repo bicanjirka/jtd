@@ -112,17 +112,17 @@ public final class TowerArtGame {
 
     /** How high the tower's top stands, in cells of height. */
     public static double top(TowerLook look, int tier) {
-        return TowerFoundations.of(look, tier).top();
+        return TowerFoundations.of(look, tier).anchors().top();
     }
 
     /** How high the ring round the tower circles, in cells of height. */
     public static double nest(TowerLook look, int tier) {
-        return TowerFoundations.of(look, tier).nest();
+        return TowerFoundations.of(look, tier).anchors().nest();
     }
 
     /** How far out along its aim a shot leaves the head, in cells. */
     public static double muzzle(TowerLook look, int tier, TowerPose pose) {
-        return TowerFoundations.of(look, tier, pose).muzzle();
+        return TowerFoundations.of(look, tier, pose).anchors().muzzle();
     }
 
     public static Color color(TowerLook look) {

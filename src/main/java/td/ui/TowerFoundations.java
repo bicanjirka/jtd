@@ -41,8 +41,7 @@ final class TowerFoundations {
     private static final double[] FOOTPRINT = {0.275, 0.315, 0.36, 0.40};
     private static final double PLINTH_STEP = 0.045;
     private static final double STEP_HEIGHT = 0.07;
-    /** How far up the screen a part's top is lifted, as a share of its height: the board is seen from the south. */
-    static final double LIFT = 0.42;
+    static final double LIFT = TowerAnchors.LIFT;
     private static final Color PLINTH_STONE = new Color(0x50535e);
     private static final Color PAVING_DARK = new Color(0x101014);
     private static final Color GUNMETAL = new Color(0x59626a);
@@ -227,11 +226,10 @@ final class TowerFoundations {
      * the parts it aims, along {@code +X}, already standing at {@code top}; empty for a look that does not aim.
      * {@code front} is what of an aiming look's body stands south of its centre: it is painted over the head, so a
      * barrel turned south passes behind a post or a wall that stands nearer. {@code footprint} is the tower's radius
-     * on the ground, {@code nest} how high a ring round it circles, and {@code muzzle} and {@code muzzleHeight} where
-     * a shot leaves it: how far out along its aim and how high.
+     * on the ground, and {@code anchors} where its top, its nest and its muzzle are.
      */
-    record Foundation(List<Part> parts, List<Part> head, List<Part> front, List<Light> lights, double top,
-                      double footprint, double nest, double muzzle, double muzzleHeight) {
+    record Foundation(List<Part> parts, List<Part> head, List<Part> front, List<Light> lights, double footprint,
+                      TowerAnchors anchors) {
 
         Foundation {
             parts = List.copyOf(parts);
@@ -255,8 +253,8 @@ final class TowerFoundations {
                     height = part.z0() + part.height() / 2;
                 }
             }
-            return new Foundation(build.parts, build.head, front, build.lights, build.top, build.footprint, build.nest,
-                    muzzle, height);
+            return new Foundation(build.parts, build.head, front, build.lights, build.footprint,
+                    new TowerAnchors(build.top, build.nest, muzzle, height));
         }
 
         boolean aims() {
