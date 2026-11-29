@@ -97,6 +97,13 @@
 
         <module name="MatchXpath">
             <property name="id" value="mainOnly"/>
+            <property name="query" value="//TYPECAST[./TYPE/IDENT[@text='DefinedEnemyMob']]"/>
+            <message key="matchxpath.match"
+                     value="No cast to the concrete mob type: reach it through EnemyMobVisitor."/>
+        </module>
+
+        <module name="MatchXpath">
+            <property name="id" value="mainOnly"/>
             <property name="query"
                       value="//*[self::CLASS_DEF or self::ENUM_DEF]
                              [not(ancestor-or-self::*/MODIFIERS/ANNOTATION/IDENT[@text='ThreadConfined'])]
