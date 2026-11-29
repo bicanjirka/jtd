@@ -122,7 +122,7 @@ State: `-` not started, `running`, `integrated`, `partial` (see notes).
 | 27 | ui 5 | O | - | | | |
 | 28 | ui 6 | F | - | | | |
 | 29 | tower 6.3 (rename) | O | - | | | |
-| 30 | balance 5-6 | O | - | | | |
+| 30 | balance 5-6 | O | running since 2026-11-29 (base `c08f998f`, agent `acd30bcff95a0eb83`) | worktree-agent-acd30bcff95a0eb83 | | told: order A (phase 5: nothing, ADR 0032), B (hand-offs: `RunRecorder` fanOut, `Limits` boolean, `debugGrantCredits`, 21's test-only members, doc lines; no sheet moves), C (phase 6 last, sheets move on purpose). **Integrate in two steps: up to the commit before phase 6, B check must be identical; then phase 6, compare my run with the delegate's final `balance` directory byte for byte and replace the baseline copy.** It runs the pipeline itself in its worktree; never `TowerPriceWriter`; the retune baseline files are not regenerated. Hand-over file `PACKAGE-30-HANDOVER.md` never reaches `main` |
 | 31 | rule files: tower, effect, enemy | O | - | | | |
 | 32 | rule files: ui, content, foundations, engine | O | - | | | |
 | 33 | close-out | me | - | | | |
