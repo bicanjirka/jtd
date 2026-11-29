@@ -74,8 +74,8 @@ removes the other `td` imports (`DevControls`, `TickSpeed`); these two are this 
   `PanelUpgradeTree` 3, `TooltipLayer` 3).
 - 79 null checks. Many are Swing's (`getParent()`, a hit test that found nothing); the ones on the UI's own
   fields are absence that should be `Optional` (`PanelUpgradeTree` 12, `PanelTowerInfo` 9, `PanelDev` 7).
-- 21 hash collections: check each that is iterated (`TooltipLayer.paneDepths`, `RoundCracks.startedAt`,
-  `Hyphenator.parsed`); iteration order must not reach what is drawn first.
+- 21 hash collections: check each that is iterated (`TooltipLayer.paneDepths`, `RoundCracks.startedAt`);
+  iteration order must not reach what is drawn first.
 - `td/ui/CLAUDE.md` names `TowerDefense.requestRender`, which does not exist; `TODO.md` names
   `TowerEffectFrameBuilder.streamTongues` (the method is gone; the constants at lines 194-196 remain).
 

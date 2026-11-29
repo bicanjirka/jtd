@@ -310,7 +310,7 @@
         -->
         <subpackage name="hud">
             <allow pkg="td.level"/>
-            <file name=".*Text|Round(Strip|Skulls|Cracks)|Status(Readout|Flash|Cheats)|WavesReadout|Choices|Hyphenator|JustifiedLineBreaker"
+            <file name=".*Text|Round(Strip|Skulls|Cracks)|Status(Readout|Flash|Cheats)|WavesReadout|Choices"
                   regex="true">
                 <disallow pkg="javax.swing"/>
                 <disallow pkg="java.awt"/>

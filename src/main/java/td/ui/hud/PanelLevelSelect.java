@@ -101,9 +101,8 @@ public class PanelLevelSelect extends JPanel {
 
         JPanel cards = new JPanel(new GridLayout(0, Math.clamp(levels.size(), 1, CARDS_PER_ROW), 24, 24));
         cards.setOpaque(false);
-        Hyphenator hyphenator = Hyphenator.loadEnglish();
         for (int i = 0; i < levels.size(); i++) {
-            cards.add(buildCard(levels.get(i), i, hyphenator, onLevelSelected));
+            cards.add(buildCard(levels.get(i), i, onLevelSelected));
         }
         this.add(cards, BorderLayout.CENTER);
     }
@@ -122,8 +121,7 @@ public class PanelLevelSelect extends JPanel {
         return true;
     }
 
-    private static JPanel buildCard(LevelDefinition level, int index, Hyphenator hyphenator,
-            Consumer<LevelDefinition> onLevelSelected) {
+    private static JPanel buildCard(LevelDefinition level, int index, Consumer<LevelDefinition> onLevelSelected) {
         Color accent = Hud.colorOf(level.cardColor());
         Color textTint = TextTint.of(accent);
 
@@ -163,9 +161,7 @@ public class PanelLevelSelect extends JPanel {
         name.setBorder(new EmptyBorder(0, 0, 8, 0));
         body.add(name, BorderLayout.NORTH);
 
-        JustifiedTextBlock description = new JustifiedTextBlock(level.description(), hyphenator);
-        description.setFont(Hud.BODY_FONT);
-        description.setForeground(MUTED_FOREGROUND);
+        JTextArea description = wrappingText(level.description(), Hud.BODY_FONT, MUTED_FOREGROUND);
         body.add(description, BorderLayout.CENTER);
 
         JPanel south = new JPanel();
