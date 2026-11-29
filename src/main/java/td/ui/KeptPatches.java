@@ -46,7 +46,7 @@ final class KeptPatches {
             return;
         }
         double scale = board.getScaleX();
-        ZonePatchDraw still = new ZonePatchDraw(patch.palette(),
+        ZonePatchDraw still = new ZonePatchDraw(patch.look(),
                 patch.discs().stream().map(zone -> new ZoneDraw(zone.centerX(), zone.centerY(), zone.radius(), zone.fade(), 0f))
                         .toList(), patch.edge());
         Key key = new Key(still, scale, Math.round(fraction(board.getTranslateX()) * TRANSLATE_STEPS),

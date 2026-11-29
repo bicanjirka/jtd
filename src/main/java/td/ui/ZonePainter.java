@@ -1,8 +1,8 @@
 package td.ui;
 
-import td.ui.render.Palette;
 import td.ui.render.ZoneArcDraw;
 import td.ui.render.ZoneDraw;
+import td.ui.render.ZoneLook;
 import td.ui.render.ZonePatchDraw;
 import td.util.ThreadConfined;
 
@@ -23,9 +23,6 @@ import java.awt.geom.Path2D;
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class ZonePainter {
 
-    private static final int ZONE_FILL_ALPHA = 80;
-    /** An Obelisk's field is fainter than a zone: it lies under every fight it holds. */
-    private static final int FIELD_FILL_ALPHA = 41;
     private static final Color GRAVITY_WELL = new Color(0x1c2c5c);
     private static final int GRAVITY_WELL_ALPHA = 215;
     private static final float GRAVITY_WELL_SHARE = 0.8f;
@@ -59,12 +56,10 @@ final class ZonePainter {
 
     /** One patch on the floor: a payload ground in its own art, any other from its kept picture with what lies on it. */
     void paintPatch(Graphics2D g2, ZonePatchDraw patch, int scale, SceneLight light) {
-        if (GroundArt.draws(patch.palette())) {
-            GroundArt.paint(g2, patch, scale);
-        } else {
+        ZoneLooks.of(patch.look()).payload().ifPresentOrElse(ground -> GroundArt.paint(g2, patch, scale, ground), () -> {
             this.keptPatches.paint(g2, patch, ZONE_EDGE_REACH, ZonePainter::paintZoneGround);
             this.paintZoneDetails(g2, patch, light);
-        }
+        });
     }
 
     /** Forgets the kept pictures this frame didn't paint. Call once a frame is painted. */
@@ -78,13 +73,14 @@ final class ZonePainter {
      * once, so neither grows darker where its parts overlap.
      */
     private static void paintZoneGround(Graphics2D g2, ZonePatchDraw patch) {
-        Color base = RoleColors.colorFor(patch.palette());
+        ZoneLooks.Row row = ZoneLooks.of(patch.look());
+        Color base = row.color();
         Path2D ground = new Path2D.Float(Path2D.WIND_NON_ZERO);
         for (ZoneDraw zone : patch.discs()) {
             float r = zone.radius();
             ground.append(new Ellipse2D.Float(zone.centerX() - r, zone.centerY() - r, r * 2, r * 2), false);
         }
-        int alpha = zoneFillAlpha(patch.palette());
+        int alpha = row.fillAlpha();
         g2.setColor(ColorAlpha.withAlpha(base, Math.round(alpha * ZONE_CENTRE_SHARE)));
         g2.fill(ground);
         Stroke defaultStroke = g2.getStroke();
@@ -110,41 +106,22 @@ final class ZonePainter {
 
     /** What lies on each disc of a patch, over its ground; what stands on one is painted in the scene. */
     private void paintZoneDetails(Graphics2D g2, ZonePatchDraw patch, SceneLight light) {
-        if (ZoneFrameBuilder.stands(patch.palette())) {
+        ZoneLooks.Row row = ZoneLooks.of(patch.look());
+        if (row.stands()) {
             return;
         }
         for (ZoneDraw zone : patch.discs()) {
-            this.paintDetail(g2, patch.palette(), zone, light);
+            row.detail().paint(g2, zone, light);
         }
-    }
-
-    /** A Burden field reads heavier; every other field is fainter than a zone. */
-    private static int zoneFillAlpha(Palette look) {
-        if (look == Palette.ZONE_FIELD_BURDEN) {
-            return 2 * FIELD_FILL_ALPHA;
-        }
-        if (look == Palette.ZONE_FIELD || look == Palette.ZONE_FIELD_GRAVITY || look == Palette.ZONE_FIELD_UMBRA) {
-            return FIELD_FILL_ALPHA;
-        }
-        return ZONE_FILL_ALPHA;
     }
 
     /** What lies or stands on one disc of a zone of {@code look}; most zones have nothing. */
-    void paintDetail(Graphics2D g2, Palette look, ZoneDraw zone, SceneLight light) {
-        float fade = zone.fade();
-        if (look == Palette.ZONE_FIELD_GRAVITY) {
-            paintGravityWell(g2, zone);
-        } else if (look == Palette.ZONE_FALLOUT) {
-            paintZoneFallout(g2, zone, fade);
-        } else if (look == Palette.ZONE_WARD) {
-            paintZoneMine(g2, zone, fade, light);
-        } else if (look == Palette.ZONE_FLARE) {
-            paintZoneSpark(g2, zone, fade);
-        }
+    void paintDetail(Graphics2D g2, ZoneLook look, ZoneDraw zone, SceneLight light) {
+        ZoneLooks.of(look).detail().paint(g2, zone, light);
     }
 
     /** A Gravity field darkens toward its stone. */
-    private static void paintGravityWell(Graphics2D g2, ZoneDraw zone) {
+    static void paintGravityWell(Graphics2D g2, ZoneDraw zone, SceneLight light) {
         float r = zone.radius() * GRAVITY_WELL_SHARE;
         g2.setPaint(new RadialGradientPaint(zone.centerX(), zone.centerY(), r, new float[]{0f, 1f},
                 new Color[]{ColorAlpha.withAlpha(GRAVITY_WELL, GRAVITY_WELL_ALPHA), ColorAlpha.withAlpha(GRAVITY_WELL, 0)}));
@@ -152,7 +129,8 @@ final class ZonePainter {
     }
 
     /** Three fan blades turning slowly: the radiation sign. */
-    private static void paintZoneFallout(Graphics2D g2, ZoneDraw zone, float fade) {
+    static void paintFallout(Graphics2D g2, ZoneDraw zone, SceneLight light) {
+        float fade = zone.fade();
         float r = zone.radius() * 0.7f;
         g2.setColor(ColorAlpha.withAlpha(new Color(30, 40, 10), Math.round(150 * fade)));
         for (int i = 0; i < ZONE_FALLOUT_BLADES; i++) {
@@ -162,10 +140,11 @@ final class ZonePainter {
     }
 
     /** One small four-point spark in a faint glow, calm beside the payload grounds: it only flickers a little. */
-    private static void paintZoneSpark(Graphics2D g2, ZoneDraw zone, float fade) {
+    static void paintSpark(Graphics2D g2, ZoneDraw zone, SceneLight light) {
+        float fade = zone.fade();
         float glow = zone.radius() * 0.6f;
         float flicker = 0.85f + 0.15f * (float) Math.sin(zone.phase() * 5);
-        Color warm = RoleColors.colorFor(Palette.ZONE_FLARE);
+        Color warm = ZoneLooks.color(ZoneLook.FLARE);
         Glows.paint(g2, zone.centerX(), zone.centerY(), glow, warm, 110 * fade * flicker / 255f);
         // The star flickers and fades in steps, so its few pictures are kept.
         float spark = Math.round(zone.radius() * 0.18f * flicker * SPARK_SIZE_STEPS) / SPARK_SIZE_STEPS;
@@ -197,7 +176,8 @@ final class ZonePainter {
     }
 
     /** A dark casing standing on the ground, with a red light that blinks. */
-    private static void paintZoneMine(Graphics2D g2, ZoneDraw zone, float fade, SceneLight sceneLight) {
+    static void paintMine(Graphics2D g2, ZoneDraw zone, SceneLight sceneLight) {
+        float fade = zone.fade();
         float r = zone.radius() * 0.45f;
         Composite composite = g2.getComposite();
         AffineTransform save = g2.getTransform();

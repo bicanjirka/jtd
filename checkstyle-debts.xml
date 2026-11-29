@@ -18,7 +18,6 @@
 
     <!-- A default arm in a switch over an enum: a new constant compiles without being decided. -->
     <suppress id="enumSwitchDefault" files="[\\/]td[\\/]ui[\\/]EnemyFrameBuilder\.java$"/>
-    <suppress id="enumSwitchDefault" files="[\\/]td[\\/]ui[\\/]GroundArt\.java$"/>
     <suppress id="enumSwitchDefault" files="[\\/]td[\\/]ui[\\/]render[\\/]AsciiBoardRenderer\.java$"/>
 
     <!-- An interface of more than five methods. -->

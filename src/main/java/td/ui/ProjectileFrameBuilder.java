@@ -7,6 +7,7 @@ import td.projectile.MissileProjectile;
 import td.projectile.Projectile;
 import td.projectile.ShellLook;
 import td.ui.render.CannonballDraw;
+import td.ui.render.ColorRole;
 import td.ui.render.LoadedMissile;
 import td.ui.render.LoadedShell;
 import td.ui.render.MissileDraw;
@@ -15,6 +16,7 @@ import td.ui.render.ProjectileDraw;
 import td.ui.render.ShellTrail;
 import td.ui.render.SmokeDraw;
 import td.ui.render.TrailLook;
+import td.ui.render.ZoneLook;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -89,10 +91,10 @@ public final class ProjectileFrameBuilder {
         };
     }
 
-    static Palette paletteFor(ShellLook look) {
+    static ColorRole paletteFor(ShellLook look) {
         return switch (look) {
             case NORMAL, HEAVY -> Palette.PROJECTILE_CANNONBALL;
-            case FLARE -> Palette.ZONE_FLARE;
+            case FLARE -> ZoneLook.FLARE;
             case NAPALM -> Palette.PROJECTILE_NAPALM;
             case TAR -> Palette.PROJECTILE_TAR;
             case CRYO -> Palette.PROJECTILE_FROST;

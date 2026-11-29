@@ -1,9 +1,9 @@
 package td.ui;
 
-import td.ui.render.Palette;
 import td.ui.render.ZoneArcDraw;
 import td.ui.render.ZoneDraw;
 import td.ui.render.ZoneGroundPieceDraw;
+import td.ui.render.ZoneLook;
 import td.ui.render.ZonePatchDraw;
 
 import java.awt.BasicStroke;
@@ -33,17 +33,14 @@ final class GroundArt {
     private static final Color FROST_FILL = new Color(0x9fd4f2);
     private static final Color FROST_EDGE = new Color(0xe6f8ff);
     private static final Color RIME = new Color(0xf0faff);
+    static final ZoneLooks.GroundPieces FLAME_PIECES = new Flames();
+    static final ZoneLooks.GroundPieces SHARD_PIECES = new Shards();
 
     private GroundArt() {
     }
 
-    /** Whether this draws the ground of {@code look}. */
-    static boolean draws(Palette look) {
-        return look == Palette.ZONE_BURNING || look == Palette.ZONE_TAR || look == Palette.ZONE_FROST;
-    }
-
-    /** One patch of payload ground, {@code unit} pixels to a cell. */
-    static void paint(Graphics2D g2, ZonePatchDraw patch, int unit) {
+    /** One patch of payload ground in {@code art}, {@code unit} pixels to a cell. */
+    static void paint(Graphics2D g2, ZonePatchDraw patch, int unit, ZoneLooks.PayloadGround art) {
         Path2D ground = new Path2D.Float(Path2D.WIND_NON_ZERO);
         for (ZoneDraw zone : patch.discs()) {
             ground.append(ParticleArt.disc(zone.centerX(), zone.centerY(), zone.radius()), false);
@@ -56,13 +53,7 @@ final class GroundArt {
                     Arc2D.OPEN), false);
         }
         Stroke stroke = g2.getStroke();
-        if (patch.palette() == Palette.ZONE_BURNING) {
-            burning(g2, patch, ground, edge, unit);
-        } else if (patch.palette() == Palette.ZONE_TAR) {
-            tar(g2, patch, ground, edge, unit);
-        } else {
-            frost(g2, patch, ground, edge, unit);
-        }
+        art.paint(g2, patch, ground, edge, unit);
         g2.setStroke(stroke);
     }
 
@@ -92,7 +83,7 @@ final class GroundArt {
     private static final int WISPS = 2;
 
     /** Charred ground glowing with embers and smoke curling up off it; its flames stand among the enemies. */
-    private static void burning(Graphics2D g2, ZonePatchDraw patch, Path2D ground, Path2D edge, int unit) {
+    static void burning(Graphics2D g2, ZonePatchDraw patch, Path2D ground, Path2D edge, int unit) {
         lie(g2, ground, edge, BURNING_FILL, 0.7, BURNING_EDGE, 0.55);
         for (ZoneDraw zone : patch.discs()) {
             int seed = seedOf(zone);
@@ -125,7 +116,7 @@ final class GroundArt {
     private static final double BUBBLE_SECONDS = 1.7;
 
     /** A thick, glossy pool: a sheen on its lit side, bubbles that swell and pop. */
-    private static void tar(Graphics2D g2, ZonePatchDraw patch, Path2D ground, Path2D edge, int unit) {
+    static void tar(Graphics2D g2, ZonePatchDraw patch, Path2D ground, Path2D edge, int unit) {
         lie(g2, ground, edge, TAR_FILL, 0.88, TAR_EDGE, 0.6);
         for (ZoneDraw zone : patch.discs()) {
             int seed = seedOf(zone);
@@ -163,7 +154,7 @@ final class GroundArt {
 
     /** A sheet of frost: fern-like rime grown out from where the shell landed and a low mist drifting; its shards of ice
      * stand among the enemies. */
-    private static void frost(Graphics2D g2, ZonePatchDraw patch, Path2D ground, Path2D edge, int unit) {
+    static void frost(Graphics2D g2, ZonePatchDraw patch, Path2D ground, Path2D edge, int unit) {
         lie(g2, ground, edge, FROST_FILL, 0.45, FROST_EDGE, 0.8);
         g2.setStroke(new BasicStroke(Math.max(1f, unit * 0.022f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         for (ZoneDraw zone : patch.discs()) {
@@ -195,41 +186,71 @@ final class GroundArt {
     // ---- what stands on a payload ground ---------------------------------------------------------------------------
 
     /** How many pieces stand on disc {@code zone} of a patch of {@code look}: a burning ground's flames, frost's shards. */
-    static int pieces(Palette look, ZoneDraw zone, int unit) {
-        return switch (look) {
-            case ZONE_BURNING -> Math.max(3, Math.round(5 * zone.radius() * zone.radius() / (unit * unit)));
-            case ZONE_FROST -> SHARDS;
-            default -> 0;
-        };
+    static int pieces(ZoneLook look, ZoneDraw zone, int unit) {
+        return ZoneLooks.of(look).pieces().count(zone, unit);
     }
 
     /** Where piece {@code piece} stands on its disc: its foot on the ground. */
     static double[] pieceAt(ZoneGroundPieceDraw piece) {
-        ZoneDraw zone = piece.zone();
-        int seed = seedOf(zone);
-        if (piece.palette() == Palette.ZONE_BURNING) {
-            return spot(zone, seed + 1, piece.index(), piece.count(), 0.72);
-        }
-        return piece.index() == 0 ? new double[] {zone.centerX(), zone.centerY()}
-                : spot(zone, seed, piece.index(), piece.count(), 0.5);
+        return ZoneLooks.of(piece.look()).pieces().at(piece);
     }
 
-    /** One flame or shard of ice standing on a payload ground, {@code unit} pixels to a cell. */
+    /** One piece standing on a payload ground, {@code unit} pixels to a cell. */
     static void piece(Graphics2D g2, ZoneGroundPieceDraw piece, int unit) {
-        ZoneDraw zone = piece.zone();
-        int seed = seedOf(zone);
-        int i = piece.index();
-        double[] at = pieceAt(piece);
-        double fade = zone.fade();
-        if (piece.palette() == Palette.ZONE_BURNING) {
-            double h = ParticleArt.hash(seed, 400 + i);
+        ZoneLooks.of(piece.look()).pieces().paint(g2, piece, unit);
+    }
+
+    /** A burning ground's flames. */
+    private static final class Flames implements ZoneLooks.GroundPieces {
+
+        @Override
+        public int count(ZoneDraw zone, int unit) {
+            return Math.max(3, Math.round(5 * zone.radius() * zone.radius() / (unit * unit)));
+        }
+
+        @Override
+        public double[] at(ZoneGroundPieceDraw piece) {
+            ZoneDraw zone = piece.zone();
+            return spot(zone, seedOf(zone) + 1, piece.index(), piece.count(), 0.72);
+        }
+
+        @Override
+        public void paint(Graphics2D g2, ZoneGroundPieceDraw piece, int unit) {
+            ZoneDraw zone = piece.zone();
+            int i = piece.index();
+            double[] at = this.at(piece);
+            double fade = zone.fade();
+            double h = ParticleArt.hash(seedOf(zone), 400 + i);
             double flicker = 0.75 + 0.25 * Math.sin(zone.phase() * (9 + 3 * h) + i * 1.7)
                     + 0.08 * Math.sin(zone.phase() * 23 + i);
             ParticleArt.flame(g2, at[0], at[1], unit * (0.12 + 0.05 * h), unit * (0.32 + 0.22 * h) * flicker * fade,
                     fade);
-        } else {
+        }
+    }
+
+    /** Frost's shards of ice: a tall one in the middle, smaller ones round it. */
+    private static final class Shards implements ZoneLooks.GroundPieces {
+
+        @Override
+        public int count(ZoneDraw zone, int unit) {
+            return SHARDS;
+        }
+
+        @Override
+        public double[] at(ZoneGroundPieceDraw piece) {
+            ZoneDraw zone = piece.zone();
+            return piece.index() == 0 ? new double[] {zone.centerX(), zone.centerY()}
+                    : spot(zone, seedOf(zone), piece.index(), piece.count(), 0.5);
+        }
+
+        @Override
+        public void paint(Graphics2D g2, ZoneGroundPieceDraw piece, int unit) {
+            ZoneDraw zone = piece.zone();
+            int i = piece.index();
+            double[] at = this.at(piece);
+            double fade = zone.fade();
             boolean middle = i == 0;
-            double h = ParticleArt.hash(seed, 800 + i);
+            double h = ParticleArt.hash(seedOf(zone), 800 + i);
             ParticleArt.shard(g2, at[0], at[1], unit * (middle ? 0.13 : 0.08), unit * (middle ? 0.65 : 0.3 + 0.2 * h),
                     (at[0] - zone.centerX()) / zone.radius() * 0.6, fade);
         }

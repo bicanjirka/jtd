@@ -141,12 +141,12 @@ public final class BoardRenderer {
         }
         for (ZonePatchDraw patch : zones) {
             for (ZoneDraw zone : patch.discs()) {
-                if (ZoneFrameBuilder.stands(patch.palette())) {
-                    placed.add(PlacedDraw.of(new ZoneDetailDraw(patch.palette(), zone), zone.centerY()));
+                if (ZoneLooks.stands(patch.look())) {
+                    placed.add(PlacedDraw.of(new ZoneDetailDraw(patch.look(), zone), zone.centerY()));
                 }
-                int count = GroundArt.pieces(patch.palette(), zone, scale);
+                int count = GroundArt.pieces(patch.look(), zone, scale);
                 for (int i = 0; i < count; i++) {
-                    ZoneGroundPieceDraw piece = new ZoneGroundPieceDraw(patch.palette(), zone, i, count);
+                    ZoneGroundPieceDraw piece = new ZoneGroundPieceDraw(patch.look(), zone, i, count);
                     placed.add(PlacedDraw.of(piece, (float) GroundArt.pieceAt(piece)[1]));
                 }
             }

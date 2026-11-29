@@ -10,8 +10,8 @@ import td.tower.pulse.StoneLook;
 import td.tower.seeker.SeekerTower;
 import td.tower.sniper.SniperTower;
 import td.tower.splash.SplashTower;
-import td.ui.render.Palette;
 import td.ui.render.ZoneDraw;
+import td.ui.render.ZoneLook;
 import td.ui.render.ZonePatchDraw;
 import td.zone.Zone;
 import td.zone.ZoneRoster;
@@ -41,7 +41,7 @@ final class ZoneFrameBuilder {
         }
 
         public Optional<Field> visitPulseTower(Tower tower, PulseTower pulse) {
-            return Optional.of(new Field(fieldPaletteFor(pulse.stoneLook()), tower.getX(), tower.getY(),
+            return Optional.of(new Field(fieldLookFor(pulse.stoneLook()), tower.getX(), tower.getY(),
                     tower.getRangeReal()));
         }
 
@@ -66,12 +66,12 @@ final class ZoneFrameBuilder {
     }
 
     static List<ZonePatchDraw> build(ZoneRoster roster, List<Tower> towers, double animationSeconds) {
-        Map<Palette, List<ZoneDraw>> discsByLook = new EnumMap<>(Palette.class);
+        Map<ZoneLook, List<ZoneDraw>> discsByLook = new EnumMap<>(ZoneLook.class);
         for (Zone zone : roster.zones()) {
-            discsByLook.computeIfAbsent(paletteFor(zone), look -> new ArrayList<>()).add(discOf(zone, animationSeconds));
+            discsByLook.computeIfAbsent(lookFor(zone), look -> new ArrayList<>()).add(discOf(zone, animationSeconds));
         }
         for (Tower tower : towers) {
-            tower.accept(FIELD).ifPresent(field -> discsByLook.computeIfAbsent(field.palette(), look -> new ArrayList<>())
+            tower.accept(FIELD).ifPresent(field -> discsByLook.computeIfAbsent(field.look(), look -> new ArrayList<>())
                     .add(new ZoneDraw(field.x(), field.y(), field.radius(), 1f, (float) animationSeconds)));
         }
         return discsByLook.entrySet().stream()
@@ -85,35 +85,30 @@ final class ZoneFrameBuilder {
         return new ZoneDraw((float) zone.x(), (float) zone.y(), zone.radius() * fade, fade, (float) animationSeconds);
     }
 
-    /** Whether something stands on each disc of a patch of {@code look}, painted among the enemies by where it stands. */
-    static boolean stands(Palette look) {
-        return look == Palette.ZONE_WARD || look == Palette.ZONE_FLARE;
-    }
-
     /** The ground an Obelisk's field lies on: each stone its own patch. */
-    static Palette fieldPaletteFor(StoneLook look) {
+    static ZoneLook fieldLookFor(StoneLook look) {
         return switch (look) {
-            case PLAIN -> Palette.ZONE_FIELD;
-            case BURDEN -> Palette.ZONE_FIELD_BURDEN;
-            case GRAVITY -> Palette.ZONE_FIELD_GRAVITY;
-            case UMBRA -> Palette.ZONE_FIELD_UMBRA;
+            case PLAIN -> ZoneLook.FIELD;
+            case BURDEN -> ZoneLook.FIELD_BURDEN;
+            case GRAVITY -> ZoneLook.FIELD_GRAVITY;
+            case UMBRA -> ZoneLook.FIELD_UMBRA;
         };
     }
 
-    private static Palette paletteFor(Zone zone) {
+    private static ZoneLook lookFor(Zone zone) {
         return switch (zone.kind()) {
-            case BURNING_GROUND -> Palette.ZONE_BURNING;
-            case TAR -> Palette.ZONE_TAR;
-            case FROST_GROUND -> Palette.ZONE_FROST;
-            case FALLOUT -> Palette.ZONE_FALLOUT;
-            case FLARE -> Palette.ZONE_FLARE;
-            case HEALING_GROUND -> Palette.ZONE_HEALING;
-            case HASTE_GROUND -> Palette.ZONE_HASTE;
-            case WARD_MINE -> Palette.ZONE_WARD;
-            case BLINDING_FIELD -> Palette.ZONE_BLINDING;
+            case BURNING_GROUND -> ZoneLook.BURNING;
+            case TAR -> ZoneLook.TAR;
+            case FROST_GROUND -> ZoneLook.FROST;
+            case FALLOUT -> ZoneLook.FALLOUT;
+            case FLARE -> ZoneLook.FLARE;
+            case HEALING_GROUND -> ZoneLook.HEALING;
+            case HASTE_GROUND -> ZoneLook.HASTE;
+            case WARD_MINE -> ZoneLook.WARD;
+            case BLINDING_FIELD -> ZoneLook.BLINDING;
         };
     }
 
-    private record Field(Palette palette, float x, float y, float radius) {
+    private record Field(ZoneLook look, float x, float y, float radius) {
     }
 }

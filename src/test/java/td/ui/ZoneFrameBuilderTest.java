@@ -2,8 +2,8 @@ package td.ui;
 
 import org.junit.jupiter.api.Test;
 import td.fixtures.WorldFixtures;
-import td.ui.render.Palette;
 import td.ui.render.ZoneDraw;
+import td.ui.render.ZoneLook;
 import td.ui.render.ZonePatchDraw;
 import td.world.GameWorld;
 import td.zone.Zone;
@@ -30,7 +30,7 @@ class ZoneFrameBuilderTest {
 
         List<ZonePatchDraw> patches = ZoneFrameBuilder.build(this.world.zones(), List.of(), 2.0);
 
-        assertThat(patches).extracting(ZonePatchDraw::palette).containsExactly(Palette.ZONE_TAR);
+        assertThat(patches).extracting(ZonePatchDraw::look).containsExactly(ZoneLook.TAR);
         ZoneDraw disc = patches.getFirst().discs().getFirst();
         assertThat(disc.centerX()).isEqualTo(40f);
         assertThat(disc.centerY()).isEqualTo(60f);

@@ -133,7 +133,7 @@ final class TowerStrokePainter {
         }
         SoftLine.paint(g2, new Ellipse2D.Float(ring.centerX() - ring.radius(), ring.centerY() - ring.radius(),
                 ring.radius() * 2, ring.radius() * 2),
-                ColorAlpha.withAlpha(RoleColors.colorFor(ring.palette()), Math.round(ring.alpha() * 255)));
+                ColorAlpha.withAlpha(RoleColors.colorFor(ring.role()), Math.round(ring.alpha() * 255)));
     }
 
     void paintBeam(Graphics2D g2, BeamDraw beam) {

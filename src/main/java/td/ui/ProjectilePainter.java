@@ -1,6 +1,7 @@
 package td.ui;
 
 import td.ui.render.CannonballDraw;
+import td.ui.render.ColorRole;
 import td.ui.render.MissileDraw;
 import td.ui.render.Palette;
 import td.ui.render.ProjectileDraw;
@@ -47,7 +48,7 @@ final class ProjectilePainter {
         shell.trail().ifPresent(trail -> ShellTrailArt.trail(g2, trail, PROJECTILE_SIZE));
         if (shell.tailX() != x || shell.tailY() != y) {
             Stroke defaultStroke = g2.getStroke();
-            g2.setColor(ColorAlpha.scaleAlpha(RoleColors.colorFor(shell.palette()), SHELL_STREAK_ALPHA));
+            g2.setColor(ColorAlpha.scaleAlpha(RoleColors.colorFor(shell.role()), SHELL_STREAK_ALPHA));
             g2.setStroke(new BasicStroke(radius, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
             g2.draw(new Line2D.Float(shell.tailX(), shell.tailY(), x, y));
             g2.setStroke(defaultStroke);
@@ -58,7 +59,7 @@ final class ProjectilePainter {
 
     /** A shell of no kind of its own: a lit ball in its colour. */
     private static void paintBall(Graphics2D g2, CannonballDraw shell, float x, float y, float radius) {
-        Tones tones = Tones.of(RoleColors.colorFor(shell.palette()));
+        Tones tones = Tones.of(RoleColors.colorFor(shell.role()));
         g2.setColor(tones.shade());
         g2.fill(new Ellipse2D.Float(x - radius, y - radius, radius * 2, radius * 2));
         float lit = radius * SHELL_LIT_SHARE;
@@ -86,8 +87,8 @@ final class ProjectilePainter {
     }
 
     /** A flat disc in its colour: a splash's or a puff's. */
-    void paintFilledCircle(Graphics2D g2, Palette palette, float centerX, float centerY, float radius) {
-        g2.setColor(RoleColors.colorFor(palette));
+    void paintFilledCircle(Graphics2D g2, ColorRole role, float centerX, float centerY, float radius) {
+        g2.setColor(RoleColors.colorFor(role));
         g2.fill(new Ellipse2D.Float(centerX - radius, centerY - radius, radius * 2, radius * 2));
     }
 }

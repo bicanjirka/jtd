@@ -1,0 +1,22 @@
+package td.ui.render;
+
+/**
+ * How a patch of ground zone or field is drawn, keeping the frame model AWT-free; {@code td.ui.ZoneLooks} holds each
+ * one's art. Patches are drawn in this order.
+ */
+public enum ZoneLook implements ColorRole {
+    BURNING,
+    TAR,
+    FROST,
+    FALLOUT,
+    FLARE,
+    HEALING,
+    HASTE,
+    WARD,
+    BLINDING,
+    /** An Obelisk's field, one per stone's rune. */
+    FIELD,
+    FIELD_BURDEN,
+    FIELD_GRAVITY,
+    FIELD_UMBRA
+}

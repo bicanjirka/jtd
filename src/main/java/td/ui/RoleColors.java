@@ -4,6 +4,7 @@ import td.ui.render.ColorRole;
 import td.ui.render.MarkerLook;
 import td.ui.render.Palette;
 import td.ui.render.TowerLook;
+import td.ui.render.ZoneLook;
 
 import java.awt.Color;
 
@@ -17,6 +18,7 @@ final class RoleColors {
         return switch (role) {
             case Palette tone -> toneColor(tone);
             case MarkerLook look -> MarkerLooks.color(look);
+            case ZoneLook look -> ZoneLooks.color(look);
         };
     }
 
@@ -58,19 +60,7 @@ final class RoleColors {
             case HEX_RUNE -> new Color(225, 170, 255);
             case SHELL_NORMAL -> new Color(123, 132, 150);
             case TERM_HEAVY_SHELL -> new Color(242, 210, 138);
-            case ZONE_BURNING -> new Color(239, 132, 73);
-            case ZONE_TAR -> new Color(98, 82, 116);
-            case ZONE_FROST -> new Color(170, 225, 255);
-            case ZONE_FALLOUT -> new Color(162, 215, 106);
-            case ZONE_FLARE -> new Color(255, 240, 190);
-            case ZONE_HEALING -> new Color(114, 215, 133);
-            case ZONE_HASTE -> new Color(130, 240, 180);
-            case ZONE_WARD -> new Color(120, 190, 255);
-            case ZONE_BLINDING -> new Color(176, 111, 204);
-            case ZONE_FIELD, TOWER_SUNDIAL -> TowerLooks.color(TowerLook.PULSE);
-            case ZONE_FIELD_BURDEN -> new Color(0x7a6a52);
-            case ZONE_FIELD_GRAVITY -> new Color(0x4d6fb8);
-            case ZONE_FIELD_UMBRA -> new Color(0x5a4f8a);
+            case TOWER_SUNDIAL -> TowerLooks.color(TowerLook.PULSE);
             case TOWER_SUNDIAL_UMBRA -> new Color(0x6a58b0);
             case TOWER_STREAM_OUTER -> new Color(0xe2402a);
             case TOWER_STREAM_MIDDLE -> new Color(0xff8a2a);

@@ -15,6 +15,7 @@ import td.tower.upgrade.UpgradeNode;
 import td.ui.render.IconFace;
 import td.ui.render.MarkerLook;
 import td.ui.render.Palette;
+import td.ui.render.ZoneLook;
 import td.wave.ShapeKeyword;
 
 import java.util.Arrays;
@@ -90,7 +91,7 @@ public final class TermLooks {
             case HOLLOW_POINT -> new TermLook(Palette.DAMAGE_PHYSICAL, Palette.TERM_FRAME_TOWER_BUFF);
             case HEAVY_SHELL -> new TermLook(Palette.TERM_HEAVY_SHELL, Palette.TERM_FRAME_TOWER_BUFF);
             case PAYLOAD -> new TermLook(Palette.PROJECTILE_NAPALM, Palette.TERM_FRAME_TOWER_BUFF);
-            case FLARE -> new TermLook(Palette.ZONE_FLARE, Palette.TERM_FRAME_TOWER_BUFF);
+            case FLARE -> new TermLook(ZoneLook.FLARE, Palette.TERM_FRAME_TOWER_BUFF);
             case NAPALM_SHELL -> new TermLook(Palette.PROJECTILE_NAPALM, Palette.TERM_FRAME_TOWER_BUFF);
             case TAR_SHELL -> new TermLook(Palette.TERM_TAR_SHELL, Palette.TERM_FRAME_TOWER_BUFF);
             case CRYO_SHELL -> new TermLook(Palette.PROJECTILE_FROST, Palette.TERM_FRAME_TOWER_BUFF);

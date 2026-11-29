@@ -4,7 +4,7 @@ import td.board.BoardGround;
 import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
 import td.ui.render.EnemyLook;
-import td.ui.render.Palette;
+import td.ui.render.ZoneLook;
 import td.ui.render.TowerLook;
 
 import java.awt.Color;
@@ -28,10 +28,10 @@ public final class LookChecks {
     private static final List<TowerLook> IDENTITIES = List.of(TowerLook.SNIPER, TowerLook.SPLASH,
             TowerLook.STORMCALLER, TowerLook.HEXER, TowerLook.MORTAR, TowerLook.CINDER, TowerLook.SEEKER,
             TowerLook.PULSE, TowerLook.AURA);
-    private static final List<Palette> FIELDS = List.of(Palette.ZONE_BURNING, Palette.ZONE_TAR, Palette.ZONE_FROST,
-            Palette.ZONE_FALLOUT, Palette.ZONE_FLARE, Palette.ZONE_HEALING, Palette.ZONE_HASTE, Palette.ZONE_WARD,
-            Palette.ZONE_BLINDING, Palette.ZONE_FIELD, Palette.ZONE_FIELD_BURDEN, Palette.ZONE_FIELD_GRAVITY,
-            Palette.ZONE_FIELD_UMBRA);
+    private static final List<ZoneLook> FIELDS = List.of(ZoneLook.BURNING, ZoneLook.TAR, ZoneLook.FROST,
+            ZoneLook.FALLOUT, ZoneLook.FLARE, ZoneLook.HEALING, ZoneLook.HASTE, ZoneLook.WARD,
+            ZoneLook.BLINDING, ZoneLook.FIELD, ZoneLook.FIELD_BURDEN, ZoneLook.FIELD_GRAVITY,
+            ZoneLook.FIELD_UMBRA);
 
     private LookChecks() {
     }
@@ -106,7 +106,7 @@ public final class LookChecks {
                 failures++;
             }
         }
-        for (Palette field : FIELDS) {
+        for (ZoneLook field : FIELDS) {
             double c = chroma(RoleColors.colorFor(field));
             if (c > band + 1e-3) {
                 out.append(String.format(Locale.ROOT, "  FAIL field %s chroma %.3f%n", field, c));

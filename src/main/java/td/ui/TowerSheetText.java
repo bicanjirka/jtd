@@ -28,6 +28,7 @@ import td.tower.mortar.ShellProfile;
 import td.tower.upgrade.UpgradeBonus;
 import td.tower.upgrade.UpgradeLine;
 import td.tower.upgrade.UpgradeNode;
+import td.ui.render.ColorRole;
 import td.ui.render.IconFace;
 import td.ui.render.InfoSheet;
 import td.ui.render.LoadedShell;
@@ -38,6 +39,7 @@ import td.ui.render.SheetLine.Glyph;
 import td.ui.render.SheetLine.Row;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
+import td.ui.render.ZoneLook;
 import td.util.TickRate;
 import td.zone.Zone;
 import td.zone.ZoneKind;
@@ -344,15 +346,15 @@ final class TowerSheetText {
     }
 
     /** A kind's colour in the magazine's strip: the colour its shell is drawn in. */
-    private static Palette shareTone(ShellKind kind) {
+    private static ColorRole shareTone(ShellKind kind) {
         return switch (kind) {
             case NORMAL -> Palette.SHELL_NORMAL;
             case HEAVY -> Palette.TERM_HEAVY_SHELL;
             case NUKE -> Palette.BLAST_NUKE_RING;
             case NAPALM -> Palette.PROJECTILE_NAPALM;
-            case TAR -> Palette.ZONE_TAR;
+            case TAR -> ZoneLook.TAR;
             case CRYO -> Palette.PROJECTILE_FROST;
-            case FLARE -> Palette.ZONE_FLARE;
+            case FLARE -> ZoneLook.FLARE;
         };
     }
 

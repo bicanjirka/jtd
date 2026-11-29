@@ -47,7 +47,7 @@ final class PulseEffectFrameBuilder {
         int rang = pulse.ticksSinceKnell(this.gameTime);
         if (rang < KNELL_RING_TICKS) {
             float progress = Math.min(1f, (rang + (float) this.interpolationAlpha) / KNELL_RING_TICKS);
-            this.frame.add(new RingDraw(ZoneFrameBuilder.fieldPaletteFor(pulse.stoneLook()), x, y, field * progress,
+            this.frame.add(new RingDraw(ZoneFrameBuilder.fieldLookFor(pulse.stoneLook()), x, y, field * progress,
                     1f - progress));
         }
         if (pulse.isCastingShadow()) {
