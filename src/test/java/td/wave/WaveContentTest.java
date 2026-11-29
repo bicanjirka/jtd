@@ -31,6 +31,18 @@ class WaveContentTest {
     }
 
     @Test
+    void aWavesHighestRankIsTheHighestAnyOfItsSlotsSpawnsAt() {
+        EnemyDefinition grub = EnemyFixtures.simpleDefinition("grub");
+        WaveContent content = new WaveContent(List.of(
+                new EnemySlot(grub, Rank.SOLDIER, SpawnShape.normal(), false),
+                new EnemySlot(grub, Rank.ELITE, SpawnShape.normal(), false),
+                new EmptySlot(),
+                new EnemySlot(grub, Rank.GRUNT, SpawnShape.normal(), false)));
+
+        assertThat(content.highestRank()).isEqualTo(Rank.ELITE);
+    }
+
+    @Test
     void aNormalSlotCountsAsOneMember() {
         WaveContent content = new WaveContent(List.of(new EnemySlot(this.simple, Rank.GRUNT, SpawnShape.normal(), false)));
 
