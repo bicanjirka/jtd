@@ -106,9 +106,9 @@ final class StormRidgeLevel {
                             new WaveDefinition("soldier (gale column 6 knight e 4 raincloud e yeti)"),
                             new WaveDefinition("soldier (jamming raincloud 4 raincloud e gale column 6 walker)"),
                             new WaveDefinition("veteran (2 yeti e gale column 6 knight e 3 raincloud)").withClearBonus(15),
-                            new WaveDefinition("w30 veteran (mending raincloud 4 raincloud e gale column 6 walker)"),
+                            new WaveDefinition("w30 veteran (healing raincloud 4 raincloud e gale column 6 walker)"),
                             new WaveDefinition("veteran (juggernaut gale e column 6 knight e 4 raincloud e relay)"),
-                            new WaveDefinition("veteran (elite hulking raincloud 3 raincloud e 2 gale column 8 knight)"),
+                            new WaveDefinition("veteran (elite huge raincloud 3 raincloud e 2 gale column 8 knight)"),
                             new WaveDefinition("veteran (elite gale column 8 knight e elite jamming raincloud 4 raincloud e golem)"),
                             new WaveDefinition("veteran (thunder e column 6 knight e elite gale e 4 raincloud)")),
                     SMOOTHING)

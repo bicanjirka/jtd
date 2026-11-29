@@ -160,11 +160,11 @@ class EnemyInspectionTest {
     @Test
     void anInspectionCarriesTheAffixesInTheOrderWritten() {
         EnemyDefinition affixed = EnemyFixtures.simpleDefinition("grub")
-                .withAffixes(List.of(TrickAffix.WITHERED.plain(), TrickAffix.HULKING.plain()), new AffixContext(Rank.GRUNT, 1f));
+                .withAffixes(List.of(TrickAffix.ROTTING.plain(), TrickAffix.HUGE.plain()), new AffixContext(Rank.GRUNT, 1f));
 
         EnemyInspection inspection = EnemyFixtures.liveMob(this.world, affixed).inspect();
 
-        assertThat(inspection.affixes()).extracting(entry -> entry.carried().affix()).containsExactly(TrickAffix.WITHERED, TrickAffix.HULKING);
+        assertThat(inspection.affixes()).extracting(entry -> entry.carried().affix()).containsExactly(TrickAffix.ROTTING, TrickAffix.HUGE);
     }
 
     @Test

@@ -116,15 +116,15 @@ final class LabyrinthLevel {
                                     "4 e 4 soldier runner 6 veteran walker 3 veteran knight veteran taunting exalted golem " +
                                     "e veteran exalted mender 2 veteran swarm 3 templar veteran templar veteran column 2 juggernaut " +
                                     "2 e 4 veteran armored1 walker veteran unstoppable yeti veteran golem " +
-                                    "e 4 veteran runner veteran mending magma 6 veteran regenerating2 shielded walker 2 veteran knight " +
+                                    "e 4 veteran runner veteran healing magma 6 veteran regenerating2 shielded walker 2 veteran knight " +
                                     "e 4 elite walker elite golem elite knight 3 elite walker " +
                                     "e 2 elite unstoppable templar " +
                                     "8 e elite exalted regenerating2 magma"),
                             new WaveDefinition("w100 elite (2 armored1 magma 3 warding golem 4 agile1 rich bronzeBull " +
                                     "e talos e " +
                                     "exalted rich bronzeBull unstoppable bronzeBull exalted rich bronzeBull unstoppable bronzeBull " +
-                                    "2 regenerating2 hulking golem commanding golem 2 vengeful magma)"),
-                            new WaveDefinition("elite (4 unstoppable bronzeBull e golem e minotaur 3 e 4 vengeful exalted bronzeBull)")))
+                                    "2 regenerating2 huge golem commanding golem 2 screaming magma)"),
+                            new WaveDefinition("elite (4 unstoppable bronzeBull e golem e minotaur 3 e 4 screaming exalted bronzeBull)")))
             .withColor(STONE_COLOR);
 
     static final LevelDefinition DEFINITION = LevelDefinition

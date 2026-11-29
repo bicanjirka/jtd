@@ -120,7 +120,7 @@ class WaveScriptTest {
 
     @Test
     void aFourthAffixAcrossBracketsFailsAtItsToken() {
-        assertThatThrownBy(() -> WaveScript.parse("hulking (armored1 (taunting (shielded walker)))", Rank.GRUNT,
+        assertThatThrownBy(() -> WaveScript.parse("huge (armored1 (taunting (shielded walker)))", Rank.GRUNT,
                 this.catalog))
                 .isInstanceOf(GameStartupException.class)
                 .hasMessageContaining("»shielded«")
@@ -129,7 +129,7 @@ class WaveScriptTest {
 
     @Test
     void anAffixThatTakesNoPlaceStillFitsBesideAFullSlot() {
-        WaveContent content = WaveScript.parse("hulking (armored1 (taunting (rich walker)))", Rank.GRUNT, this.catalog);
+        WaveContent content = WaveScript.parse("huge (armored1 (taunting (rich walker)))", Rank.GRUNT, this.catalog);
 
         assertThat(((EnemySlot) content.spawnSequence().getFirst()).definition().affixes()).hasSize(4);
     }
@@ -389,9 +389,9 @@ class WaveScriptTest {
 
     @Test
     void twoAffixesThatUndoEachOtherFail() {
-        assertThatThrownBy(() -> WaveScript.parse("regenerating2 withered walker", Rank.GRUNT, this.catalog))
+        assertThatThrownBy(() -> WaveScript.parse("regenerating2 rotting walker", Rank.GRUNT, this.catalog))
                 .isInstanceOf(GameStartupException.class)
-                .hasMessageContaining("»withered«");
+                .hasMessageContaining("»rotting«");
     }
 
     @Test
@@ -415,6 +415,18 @@ class WaveScriptTest {
 
         assertThat(content.enemySet()).allSatisfy(definition ->
                 assertThat(definition.affixes()).containsExactly(AuraAffix.COMMANDING.plain()));
+    }
+
+    @Test
+    void aSwarmRefusesAnAffixLeftOnTheGroundAtDeathButTakesOneThatCountsItsAllies() {
+        assertThatThrownBy(() -> WaveScript.parse("swarm 4 blinding walker", Rank.GRUNT, this.catalog))
+                .isInstanceOf(GameStartupException.class)
+                .hasMessageContaining("swarm");
+
+        WaveContent content = WaveScript.parse("swarm 4 united walker", Rank.GRUNT, this.catalog);
+
+        assertThat(content.enemySet()).allSatisfy(definition ->
+                assertThat(definition.affixes()).containsExactly(TrickAffix.UNITED.plain()));
     }
 
     @Test

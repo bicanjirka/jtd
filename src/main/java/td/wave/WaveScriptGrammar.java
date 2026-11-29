@@ -260,7 +260,7 @@ final class WaveScriptGrammar {
         for (CarriedAffix carried : affixes) {
             Affix affix = carried.affix();
             if (swarm && affix.refusedOnSwarm()) {
-                throw at.fail("Affix '" + affix.word() + "' works on the allies near it, so it cannot go on a swarm,"
+                throw at.fail("Affix '" + affix.word() + "' acts on what is near it, so it cannot go on a swarm,"
                         + " whose every member would cast it");
             }
             at.refuse(affix.problemWith(definition)

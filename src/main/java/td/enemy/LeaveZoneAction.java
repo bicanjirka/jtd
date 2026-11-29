@@ -27,7 +27,11 @@ public record LeaveZoneAction(ZoneKind kind, float radiusCells, int lifetimeTick
 
     /** Lasts until the wave is over. */
     public static LeaveZoneAction blindingField(float radiusCells, float missChance) {
-        return new LeaveZoneAction(ZoneKind.BLINDING_FIELD, radiusCells, Zone.UNTIL_WAVE_END, missChance);
+        return blindingField(radiusCells, Zone.UNTIL_WAVE_END, missChance);
+    }
+
+    public static LeaveZoneAction blindingField(float radiusCells, int lifetimeTicks, float missChance) {
+        return new LeaveZoneAction(ZoneKind.BLINDING_FIELD, radiusCells, lifetimeTicks, missChance);
     }
 
     @Override

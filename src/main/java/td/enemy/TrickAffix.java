@@ -5,6 +5,7 @@ import td.effect.ShieldTemplate;
 import td.stat.EnemyStat;
 import td.term.TermNumbers;
 import td.term.TermText;
+import td.util.TickRate;
 
 import java.util.List;
 import java.util.Optional;
@@ -13,7 +14,7 @@ import java.util.stream.Stream;
 
 /** The affixes that change how an enemy plays, or what it pays: {@link AffixFamily#TRICK}. */
 public enum TrickAffix implements Affix {
-    HULKING("Hulking") {
+    HUGE("Huge") {
         private final float health = 2.5f;
         private final float speed = 0.75f;
         private final float size = 1.4f;
@@ -100,7 +101,7 @@ public enum TrickAffix implements Affix {
                     + " of its health once below " + TermNumbers.percent(this.below) + " of it", EffectKind.SHIELD);
         }
     },
-    WITHERED("Withered") {
+    ROTTING("Rotting") {
         private final float speed = 1.3f;
         private final float share = 0.02f;
 
@@ -130,8 +131,7 @@ public enum TrickAffix implements Affix {
 
         @Override
         public TermText describe() {
-            return TermText.format("every tower that picks one target aims at it while it is in range, unless an "
-                    + "enemy there carries {}", EffectKind.PRIORITY);
+            return TermText.of("every tower that picks one target aims at it while it is in range");
         }
     },
     ADAPTING("Adapting") {
@@ -151,6 +151,82 @@ public enum TrickAffix implements Affix {
                     + " type this level has dealt most, more the more one-sided it was: up to "
                     + TermNumbers.signed(Math.round(this.armor)) + " and " + TermNumbers.signed(Math.round(this.perHit))
                     + " a hit at Boss");
+        }
+    },
+    INVISIBLE("Invisible") {
+        @Override
+        public EnemyDefinition applyTo(EnemyDefinition definition, AffixContext context) {
+            return definition.withBase(EnemyStat.STEALTH, 1f);
+        }
+
+        @Override
+        public Set<EnemyStat> changedStats() {
+            return Set.of(EnemyStat.STEALTH);
+        }
+
+        @Override
+        public TermText describe() {
+            return TermText.of("is never seen: no tower can aim at it while it stays hidden");
+        }
+    },
+    ENRAGED("Enraged") {
+        private final HurtSpeedTrait rage = new HurtSpeedTrait(1.5f);
+
+        @Override
+        public EnemyDefinition applyTo(EnemyDefinition definition, AffixContext context) {
+            return definition.withAdditionalTraits(List.of(IdentifiedTrait.of(this, this.rage)));
+        }
+
+        @Override
+        public Set<EnemyStat> changedStats() {
+            return Set.of(EnemyStat.MOVE_SPEED);
+        }
+
+        @Override
+        public TermText describe() {
+            return this.rage.entry().text();
+        }
+    },
+    BLINDING("Blinding") {
+        private final LeaveZoneAction field = LeaveZoneAction.blindingField(2f,
+                Math.round(6 * TickRate.TICKS_PER_SECOND), 0.75f);
+
+        @Override
+        public EnemyDefinition applyTo(EnemyDefinition definition, AffixContext context) {
+            return definition.withAdditionalAbilities(List.of(IdentifiedAbility.of(this,
+                    new Ability(AbilityTerm.BLINDING_BURST, new OnDeathTrigger(), this.field))));
+        }
+
+        @Override
+        public boolean refusedOnSwarm() {
+            return true;
+        }
+
+        @Override
+        public TermText describe() {
+            return AbilityText.of(new Ability(AbilityTerm.BLINDING_BURST, new OnDeathTrigger(), this.field),
+                    new AbilityText.Words(id -> id));
+        }
+    },
+    UNITED("United") {
+        private final float perAllyAtBoss = 20f;
+        private final int mostAllies = 10;
+
+        @Override
+        public EnemyDefinition applyTo(EnemyDefinition definition, AffixContext context) {
+            return definition.withAdditionalTraits(List.of(IdentifiedTrait.of(this,
+                    new HivemindTrait(context.climbing(this.perAllyAtBoss), this.mostAllies))));
+        }
+
+        @Override
+        public Set<EnemyStat> changedStats() {
+            return Set.of(EnemyStat.ARMOR, EnemyStat.MAGIC_RESIST);
+        }
+
+        @Override
+        public TermText describe() {
+            return TermText.of("grows tougher for every ally beside it, up to " + this.mostAllies + " of them: up to "
+                    + TermNumbers.signed(Math.round(this.perAllyAtBoss)) + " armor and magic resist each at Boss");
         }
     },
     POOR("Poor") {

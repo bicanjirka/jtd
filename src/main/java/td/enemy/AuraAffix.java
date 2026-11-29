@@ -39,7 +39,7 @@ public enum AuraAffix implements Affix {
                     + " at Boss, while it lives", EffectKind.RESOLVE);
         }
     },
-    VENGEFUL("Vengeful") {
+    SCREAMING("Screaming") {
         private final RankValues<Float> seconds = RankValues.of(1.5f, 2f, 2.5f, 3f, 4f);
         private final float reachCells = 2.5f;
 
@@ -77,11 +77,11 @@ public enum AuraAffix implements Affix {
         public TermText describe() {
             return TermText.format("gives the allies near it a {} against physical hits from time to time, worth "
                     + TermNumbers.whole(this.points.at(Rank.GRUNT)) + " at Grunt, up to "
-                    + TermNumbers.whole(this.points.at(Rank.BOSS)) + " at Boss; magic goes straight through",
+                    + TermNumbers.whole(this.points.at(Rank.BOSS)) + " at Boss",
                     EffectKind.SHIELD);
         }
     },
-    MENDING("Mending") {
+    HEALING("Healing") {
         // What the heal restores a tick; less than a Mender's own, which is the healer.
         private final RankValues<Float> perTick = RankValues.of(0.1f, 0.25f, 0.5f, 1f, 2f);
         private final float reachCells = 2.5f;

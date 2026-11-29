@@ -10,8 +10,8 @@ import java.util.Map;
 final class AffixPictograms {
 
     static final List<Map.Entry<String, String>> SPECS = List.of(
-            // Hulking: a body beside a small one
-            Map.entry("affix.hulking", "F O14.6 11.4 7.6 ; F O4.6 18.8 2.4"),
+            // Huge: a body beside a small one
+            Map.entry("affix.huge", "F O14.6 11.4 7.6 ; F O4.6 18.8 2.4"),
             // Exalted: a crown
             Map.entry("affix.exalted", "F M2.6 19L3.8 6.6L8.6 11.6L12 4L15.4 11.6L20.2 6.6L21.4 19Z"),
             // Armored: a breastplate
@@ -32,6 +32,14 @@ final class AffixPictograms {
             Map.entry("affix.fast", "F M3 4H8.6L16.6 12L8.6 20H3L11 12Z ; D M11 4H16.6L24 12L16.6 20H11L18.4 12Z"),
             // Tough: a heart
             Map.entry("affix.tough", "F M12 21L3.6 12.6C1.2 10.2 1.6 6 4.8 4.6C7.4 3.4 10 4.6 12 7C14 4.6 16.6 3.4 19.2 4.6C22.4 6 22.8 10.2 20.4 12.6Z"),
+            // Invisible: never seen
+            Map.entry("affix.invisible", "=effect.invisible"),
+            // Enraged: faster the more it is hurt
+            Map.entry("affix.enraged", "=trait.adrenaline"),
+            // Blinding: what it leaves as it dies
+            Map.entry("affix.blinding", "=ability.blinding_burst"),
+            // United: tougher in a pack
+            Map.entry("affix.united", "=trait.hivemind"),
             // Adapting: settles on whatever hits it most
             Map.entry("affix.adapting", "=trait.adaptation"),
             // Iron: an ingot
@@ -52,16 +60,16 @@ final class AffixPictograms {
             Map.entry("affix.regenerating", "=trait.regeneration"),
             // Shielded: a shield's outline
             Map.entry("affix.shielded", "S M12 3.2L19 5.9V11C19 15.6 16 19 12 20.6C8 19 5 15.6 5 11V5.9Z"),
-            // Withered: a block crumbling away
-            Map.entry("affix.withered", "=trait.crumble"),
+            // Rotting: a block crumbling away
+            Map.entry("affix.rotting", "=trait.crumble"),
             // Commanding: a banner
             Map.entry("affix.commanding", "F M4.6 2.4H7.2V21.6H4.6Z M7.2 3.4H20.6L17 8.2L20.6 13H7.2Z"),
-            // Vengeful: allies hurried on
-            Map.entry("affix.vengeful", "F M1.6 4H6.4L14.4 12L6.4 20H1.6L9.6 12Z M9.6 4H14.4L22.4 12L14.4 20H9.6L17.6 12Z"),
+            // Screaming: allies hurried on
+            Map.entry("affix.screaming", "F M1.6 4H6.4L14.4 12L6.4 20H1.6L9.6 12Z M9.6 4H14.4L22.4 12L14.4 20H9.6L17.6 12Z"),
             // Warding: shields raised for the allies around it
             Map.entry("affix.warding", "=ability.shield_wall"),
-            // Mending: a healing cross
-            Map.entry("affix.mending", "=ability.mend"),
+            // Healing: a cross
+            Map.entry("affix.healing", "=ability.mend"),
             // Jamming: a broadcast that jams the towers around it
             Map.entry("affix.jamming", "=trait.jam"),
             // Taunting: a target

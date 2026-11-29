@@ -1,6 +1,7 @@
 package td.enemy;
 
 import org.junit.jupiter.api.Test;
+import td.damage.Damage;
 import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
@@ -91,5 +92,23 @@ class EnemyZoneTest {
                 ZoneOwner.nobody()));
 
         assertThat(this.world.zones().disruptionAt(0, 0).missChance()).isEqualTo(0.75f);
+    }
+
+    @Test
+    void aTimedBlindingFieldAnEnemyLeavesAsItDiesEndsWhenItsTimeIsUp() {
+        int lifetime = 10;
+        DefinedEnemyMob blinder = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("blinder")
+                .withAbilities(List.of(new Ability(AbilityTerm.BLINDING_BURST, new OnDeathTrigger(),
+                        LeaveZoneAction.blindingField(1f, lifetime, 0.75f)))));
+
+        blinder.doDamage(Damage.magic(blinder.getHealth() * 2));
+        blinder.doTick(1);
+        boolean leftOne = this.world.zones().zones().stream().anyMatch(zone -> zone.kind() == ZoneKind.BLINDING_FIELD);
+        for (int t = 2; t <= lifetime + 2; t++) {
+            this.world.zones().doTick(t);
+        }
+
+        assertThat(leftOne).isTrue();
+        assertThat(this.world.zones().zones()).noneMatch(zone -> zone.kind() == ZoneKind.BLINDING_FIELD);
     }
 }

@@ -64,8 +64,8 @@ final class IronCrossingLevel {
                             new WaveDefinition("veteran (drip 5 courier e line 4 skirmisher e 2 runner e 2 elite runner)"),
                             new WaveDefinition("veteran (elite runner e swarm 12 mite e 3 ghost e line 3 skirmisher)"),
                             new WaveDefinition("veteran (line 3 skirmisher e elite ghost e swarm 12 mite e 3 runner e 2 elite runner)"),
-                            new WaveDefinition("veteran (drip 6 courier e 2 elite withered runner e line 3 skirmisher e 2 elite skirmisher)"),
-                            new WaveDefinition("veteran (swarm 12 mite elite vengeful ghost swarm 12 mite e line 4 skirmisher e 3 elite runner)"),
+                            new WaveDefinition("veteran (drip 6 courier e 2 elite rotting runner e line 3 skirmisher e 2 elite skirmisher)"),
+                            new WaveDefinition("veteran (swarm 12 mite elite screaming ghost swarm 12 mite e line 4 skirmisher e 3 elite runner)"),
                             new WaveDefinition("veteran (boss runner e elite swarm 12 mite e elite skirmisher e elite ghost e 2 elite runner)")),
                     SMOOTHING)
             .withColor(RUSH_COLOR);

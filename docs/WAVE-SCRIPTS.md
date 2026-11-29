@@ -84,18 +84,19 @@ resist, plating and insulation also climb with rank: a Grunt gets 25% of the tie
 60%, an Elite 80% and a Boss all of it, so `armored3` reads +100 at Grunt and +400 at Boss. The name stays the plain
 word at every tier; the board's pip shows the tier as one to three notches, and the sheet reads "Armored III".
 A slot carries at most three, its brackets' included, none twice; Rich and Poor don't count toward the three. No two
-affixes on a slot change the same stat (health and speed count), so Hulking and Tough, Hulking and Fast, or Withered
+affixes on a slot change the same stat (health and speed count), so Huge and Tough, Huge and Fast, or Rotting
 and Regenerating never go together; Exalted and Adapting, which read the enemy's sheet or the level, change none. A
 slot takes at most one aura and one kind, and Rich never goes with Poor. A kind's weakness counts as changing its
 stat, so Iron never goes with Armored. A unique enemy such as a boss chain takes no affix. An
-affix that cannot work on its enemy fails the load, which says why. An affix that works on the allies
-near it (Commanding, Vengeful, Warding, Mending, Jamming) never goes on a swarm, whose every member would cast it. No affix changes the
+affix that cannot work on its enemy fails the load, which says why. An affix that acts on what is
+near it (Commanding, Screaming, Warding, Healing, Jamming, Blinding) never goes on a swarm, whose every member would cast
+it; United, which only counts its allies, does. No affix changes the
 bounty. An affix that measures health measures what one member of the slot is sent with, so a swarm
-member's share is its own; Hulking counts first, so the others measure its extra health.
+member's share is its own; Huge counts first, so the others measure its extra health.
 
 | Affix   | Keyword   | What it does                                                                     |
 |---------|-----------|----------------------------------------------------------------------------------|
-| Hulking | `hulking` | x2.5 health but 75% of its speed, and a bigger body |
+| Huge | `huge` | x2.5 health but 75% of its speed, and a bigger body |
 | Exalted | `exalted` | Stronger in every stat it has off its default (not speed): a strength twice as far from it, a weakness half as far; a load fails if it has none |
 | Armored | `armored1`-`3` | +400 armor at Boss, climbing with rank |
 | Resistant | `resistant1`-`3` | +400 magic resist at Boss, climbing with rank |
@@ -107,16 +108,20 @@ member's share is its own; Hulking counts first, so the others measure its extra
 | Blessed | `blessed1`-`3` | +100 spirit: its regeneration and shields are worth more |
 | Regenerating | `regenerating1`-`3` | Restores 4% of its health every second |
 | Fast | `fast1`-`3` | x1.6 its speed |
-| Tough | `tough1`-`3` | x2 health; counts first, as Hulking does |
+| Tough | `tough1`-`3` | x2 health; counts first, as Huge does |
 | Adapting | `adapting` | Armor and plating against physical, or magic resist and insulation against magic, against whichever type the level dealt most: nothing at an even split, up to +400 and +40 at Boss for a defence of one type, climbing with rank |
 | Shielded | `shielded` | A shield worth 30% of its health once below half of it |
-| Withered | `withered` | 130% of its speed, but loses 2% of its health every second, so what holds it back kills it |
+| Rotting | `rotting` | 130% of its speed, but loses 2% of its health every second, so what holds it back kills it |
 | Commanding | `commanding` | While it lives, the allies near it have Resolve: 10% less damage taken at Grunt, up to 30% at Boss; it fades soon after the Commander falls |
-| Vengeful | `vengeful` | As it dies, the allies near it Sprint: 1.5 s at Grunt, up to 4 s at Boss |
-| Warding | `warding` | Every 5 s, the allies near it get a Shield against physical hits only: 40 points at Grunt, up to 640 at Boss; magic goes straight through |
-| Mending | `mending` | While it lives, the allies near it Heal, more with rank; less than a Mender heals |
+| Screaming | `screaming` | As it dies, the allies near it Sprint: 1.5 s at Grunt, up to 4 s at Boss |
+| Warding | `warding` | Every 5 s, the allies near it get a Shield against physical hits only: 40 points at Grunt, up to 640 at Boss |
+| Healing | `healing` | While it lives, the allies near it Heal, more with rank; less than a Mender heals |
 | Jamming | `jamming` | Jams the towers near it: they fire 30% slower and see 0.6 cells less far at Grunt, up to 50% and a cell at Boss |
 | Taunting | `taunting` | Every tower that picks one target aims at it while it is in range; an enemy carrying Priority still comes first |
+| Invisible | `invisible` | Never seen: no tower can aim at it until a reveal shows it, and it hides again once the reveal ends |
+| Enraged | `enraged` | Faster as it is hurt, up to x1.5 its speed near death |
+| Blinding | `blinding` | As it dies, blinds the towers within 2 cells for 6 s: 75% miss chance |
+| United | `united` | Tougher for every ally beside it, up to ten: up to +20 armor and magic resist each at Boss, climbing with rank |
 | Fireproof | `fireproof` | Immune to Burn, so it never builds Scorch from one; Soulfire still burns it |
 | Frostproof | `frostproof` | Immune to Freeze |
 | Dazeproof | `dazeproof` | Immune to Daze |
