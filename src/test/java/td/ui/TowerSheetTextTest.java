@@ -195,7 +195,7 @@ class TowerSheetTextTest {
     @Test
     void eachAbilityShowsItsBarOneUnitLongerThanItsCostAndItsHoverReadsTheFillInUnits() {
         UpgradeNode bolt = UpgradeNode.of("test.bolt", "Bolt", 0);
-        ComposedTower<FakeTower> tower = FakeTower.offering(this.world, 0, 0, UpgradeTree.none().with(bolt),
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.world, 0, 0, UpgradeTree.of(bolt),
                 MechanicCatalogue.of(
                         entry(bolt.id(), () -> FakeAbilityMechanic.of(TowerTerm.HOLLOW_POINT, EffectKind.EXPOSED, 2))));
         this.world.economy().startEconomy(100, 5);

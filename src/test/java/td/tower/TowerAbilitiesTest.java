@@ -30,7 +30,7 @@ class TowerAbilitiesTest {
         MechanicCatalogue<Mechanic> mechanics = MechanicCatalogue.of(
                 entry(BOLT.id(), () -> FakeAbilityMechanic.costing("Bolt", 2)),
                 entry(STORM.id(), () -> FakeAbilityMechanic.costing("Storm", 3)));
-        ComposedTower<FakeTower> tower = FakeTower.offering(this.world, 0, 0, UpgradeTree.none().with(BOLT, STORM), mechanics);
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.world, 0, 0, UpgradeTree.of(BOLT, STORM), mechanics);
         this.world.economy().startEconomy(1000, 5);
         tower.buyUpgrade(BOLT);
         tower.buyUpgrade(STORM);

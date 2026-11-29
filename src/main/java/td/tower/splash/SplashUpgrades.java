@@ -106,20 +106,22 @@ public final class SplashUpgrades {
             .withOwnArt()
             .inTier(3);
 
-    public static final UpgradeTree TREE = UpgradeTree.of(List.of(LONG_THROW, FLINT_STONES, SHARP_STONES))
-            .with(STORMCALLER, HEXER, ARC, HEX_OF_DOOM, HEX_OF_BLIGHT,
+    public static final UpgradeTree TREE = UpgradeTree.forked(
+            List.of(UpgradeTier.open(),
+                    UpgradeTier.gated(60).withBonus(TowerModifiers.areaRadius(0.3f).plus(TowerModifiers.blastEdge(0.6f))),
+                    UpgradeTier.gated(120).withMechanics(),
+                    UpgradeTier.gated(200).withBonus(TowerModifiers.attackSpeed(0.25f))),
+            List.of(LONG_THROW, FLINT_STONES, SHARP_STONES,
+                    STORMCALLER, HEXER, ARC, HEX_OF_DOOM, HEX_OF_BLIGHT,
                     RECKONING, BLIGHT_CLOUD, CONTAGION, CHAIN_LIGHTNING, WILD_ARC, CONDUCTOR,
                     LONG_THROW_2, HARD_STONES,
                     SOUL_HARVEST, HEX_OF_BACKLASH, CHOKING_HEXES, TWIN_HEX, SHOCKWAVE, THUNDERSTRIKE, HIGH_VOLTAGE,
-                    FEEDBACK)
-            .withCluster(UpgradeCluster.of("Stones", FLINT_STONES, SHARP_STONES))
-            .withFork(UpgradeCluster.of("Stormcaller or Hexer", STORMCALLER, HEXER))
-            .withCluster(UpgradeCluster.of("Hex", HEX_OF_DOOM, HEX_OF_BLIGHT))
-            .withCluster(UpgradeCluster.of("Arc's path", CHAIN_LIGHTNING, WILD_ARC))
-            .withCluster(UpgradeCluster.of("Storm", SHOCKWAVE, THUNDERSTRIKE))
-            .withTiers(List.of(UpgradeTier.open(),
-                    UpgradeTier.gated(60).withBonus(TowerModifiers.areaRadius(0.3f).plus(TowerModifiers.blastEdge(0.6f))),
-                    UpgradeTier.gated(120).withMechanics(), UpgradeTier.gated(200).withBonus(TowerModifiers.attackSpeed(0.25f))));
+                    FEEDBACK),
+            UpgradeCluster.of("Stormcaller or Hexer", STORMCALLER, HEXER),
+            List.of(UpgradeCluster.of("Stones", FLINT_STONES, SHARP_STONES),
+                    UpgradeCluster.of("Hex", HEX_OF_DOOM, HEX_OF_BLIGHT),
+                    UpgradeCluster.of("Arc's path", CHAIN_LIGHTNING, WILD_ARC),
+                    UpgradeCluster.of("Storm", SHOCKWAVE, THUNDERSTRIKE)));
 
     public static final MechanicCatalogue<SplashMechanic> MECHANICS = MechanicCatalogue.of(
             entry(STORMCALLER.id(), StaticMechanic::new),

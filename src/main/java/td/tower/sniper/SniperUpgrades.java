@@ -96,18 +96,20 @@ public final class SniperUpgrades {
             .withOwnArt()
             .inTier(3);
 
-    public static final UpgradeTree TREE = UpgradeTree.of(List.of(STEADY_AIM, RIFLING, HEMORRHAGE, RICOCHET))
-            .with(FOURTH_SHOT, DEEP_BREATH, KEEN_EYE, DEADEYE,
-                    EXPOSING_CRITS, SILVER_ROUND, HOLLOW_POINT, HARD_ROUNDS,
-                    HEAVY_ROUNDS, EXECUTIONER, HEADHUNTER, UNBROKEN_AIM, KILLING_SPREE)
-            .withCluster(UpgradeCluster.of("Aim", DEEP_BREATH, KEEN_EYE))
-            .withCluster(UpgradeCluster.of("On crit", HEMORRHAGE, RICOCHET))
-            .withCluster(UpgradeCluster.of("Ammo", SILVER_ROUND, HOLLOW_POINT))
-            .withCluster(UpgradeCluster.of("Finisher", HEADHUNTER, EXECUTIONER))
-            .withTiers(List.of(UpgradeTier.open(), UpgradeTier.gated(60).withBonus(TowerModifiers.range(1f)),
+    public static final UpgradeTree TREE = UpgradeTree.of(
+            List.of(UpgradeTier.open(),
+                    UpgradeTier.gated(60).withBonus(TowerModifiers.range(1f)),
                     UpgradeTier.gated(120).withPerk("Sundering Rounds",
                             Proc.onHit(new ProcPayload.ApplyStacks(StackingDebuff.SUNDERED, 1))),
-                    UpgradeTier.gated(200).withBonus(TowerModifiers.attackSpeed(0.15f))));
+                    UpgradeTier.gated(200).withBonus(TowerModifiers.attackSpeed(0.15f))),
+            List.of(STEADY_AIM, RIFLING, HEMORRHAGE, RICOCHET,
+                    FOURTH_SHOT, DEEP_BREATH, KEEN_EYE, DEADEYE,
+                    EXPOSING_CRITS, SILVER_ROUND, HOLLOW_POINT, HARD_ROUNDS,
+                    HEAVY_ROUNDS, EXECUTIONER, HEADHUNTER, UNBROKEN_AIM, KILLING_SPREE),
+            List.of(UpgradeCluster.of("Aim", DEEP_BREATH, KEEN_EYE),
+                    UpgradeCluster.of("On crit", HEMORRHAGE, RICOCHET),
+                    UpgradeCluster.of("Ammo", SILVER_ROUND, HOLLOW_POINT),
+                    UpgradeCluster.of("Finisher", HEADHUNTER, EXECUTIONER)));
 
     public static final MechanicCatalogue<SniperMechanic> MECHANICS = MechanicCatalogue.of(
             entry(HEMORRHAGE.id(), HemorrhageMechanic::new),

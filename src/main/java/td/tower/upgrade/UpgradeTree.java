@@ -7,7 +7,6 @@ import td.tower.proc.Proc;
 import td.world.GameWorld;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -126,11 +125,15 @@ public final class UpgradeTree {
         return new UpgradeTree(UpgradeTier.standard(), nodes, List.of(), Optional.empty());
     }
 
-    /** This tree with {@code more} nodes declared after its own. */
-    public UpgradeTree with(UpgradeNode... more) {
-        List<UpgradeNode> next = new ArrayList<>(this.nodes);
-        next.addAll(Arrays.asList(more));
-        return new UpgradeTree(this.tiers, next, this.clusters, this.fork);
+    /** {@code nodes} in declaration order on {@code tiers}, with {@code clusters} and no fork. */
+    public static UpgradeTree of(List<UpgradeTier> tiers, List<UpgradeNode> nodes, List<UpgradeCluster> clusters) {
+        return new UpgradeTree(tiers, nodes, clusters, Optional.empty());
+    }
+
+    /** {@link #of(List, List, List)} with {@code sides} as its fork ({@link #withFork(UpgradeCluster)}). */
+    public static UpgradeTree forked(List<UpgradeTier> tiers, List<UpgradeNode> nodes, UpgradeCluster sides,
+                                     List<UpgradeCluster> clusters) {
+        return new UpgradeTree(tiers, nodes, clusters, Optional.of(sides));
     }
 
     public UpgradeTree withCluster(UpgradeCluster cluster) {

@@ -71,19 +71,22 @@ public final class MortarUpgrades {
             .withOwnArt()
             .inTier(2);
 
-    public static final UpgradeTree TREE = UpgradeTree.of(List.of(BIG_BORE, PREDICTIVE_FIRE,
-                    PACKED_CHARGE, WIDE_CRATER))
-            .with(CONCUSSION, SHRAPNEL, NAPALM, TAR_SHELL, CRYO, FLARE,
+    public static final UpgradeTree TREE = UpgradeTree.of(
+            List.of(UpgradeTier.open(),
+                    UpgradeTier.gated(60).withMechanics(),
+                    UpgradeTier.gated(120).withBonus(TowerModifiers.range(1.6f)),
+                    UpgradeTier.gated(200).withBonus(TowerModifiers.attackSpeed(0.15f))),
+            List.of(BIG_BORE, PREDICTIVE_FIRE,
+                    PACKED_CHARGE, WIDE_CRATER,
+                    CONCUSSION, SHRAPNEL, NAPALM, TAR_SHELL, CRYO, FLARE,
                     BARRAGE, CARPET_BOMBING, QUICK_LOAD, OVERCHARGE, HARD_CASINGS, HEAVY_RACK, COATED_SHELLS,
-                    FUSION, RICH_MIX, LASTING_MIX, DEEP_CRACK)
-            .withCluster(UpgradeCluster.of("Shell charge", PACKED_CHARGE, WIDE_CRATER))
-            .withCluster(UpgradeCluster.of("Heavy shell", CONCUSSION, SHRAPNEL))
-            .withCluster(UpgradeCluster.of("Payload", NAPALM, TAR_SHELL, CRYO))
-            .withCluster(UpgradeCluster.of("Heavy or Normal", HEAVY_RACK, HARD_CASINGS))
-            .withCluster(UpgradeCluster.of("Loading", BARRAGE, CARPET_BOMBING, QUICK_LOAD))
-            .withCluster(UpgradeCluster.of("Order", FUSION, RICH_MIX))
-            .withTiers(List.of(UpgradeTier.open(), UpgradeTier.gated(60).withMechanics(),
-                    UpgradeTier.gated(120).withBonus(TowerModifiers.range(1.6f)), UpgradeTier.gated(200).withBonus(TowerModifiers.attackSpeed(0.15f))));
+                    FUSION, RICH_MIX, LASTING_MIX, DEEP_CRACK),
+            List.of(UpgradeCluster.of("Shell charge", PACKED_CHARGE, WIDE_CRATER),
+                    UpgradeCluster.of("Heavy shell", CONCUSSION, SHRAPNEL),
+                    UpgradeCluster.of("Payload", NAPALM, TAR_SHELL, CRYO),
+                    UpgradeCluster.of("Heavy or Normal", HEAVY_RACK, HARD_CASINGS),
+                    UpgradeCluster.of("Loading", BARRAGE, CARPET_BOMBING, QUICK_LOAD),
+                    UpgradeCluster.of("Order", FUSION, RICH_MIX)));
 
     public static final MechanicCatalogue<MortarMechanic> MECHANICS = MechanicCatalogue.of(
             entry(BIG_BORE.id(), () -> new BigBoreMechanic(1)),

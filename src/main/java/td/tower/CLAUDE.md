@@ -147,9 +147,9 @@
 - Build a node with `UpgradeNode.of(id, name, PRICE)`, then `inTier(n)` and `after(previous)` for a follow-up in the
   same tier or a later one. A node with nothing before it and nothing after is an orphan. A tower's range upgrades
   are its own nodes under the shared `RangeNodes` ids.
-- One-of choices are an `UpgradeCluster` on the tree (`withCluster`), never a condition in `requires`: members share
+- One-of choices are an `UpgradeCluster` on the tree (its clusters), never a condition in `requires`: members share
   a tier and a price, one is active, and switching between waves sells what followed the old one
-  (`switchFor`). A tower whose identity is a fork has one `withFork` cluster, which
+  (`switchFor`). A tower whose identity is a fork has one fork cluster (`UpgradeTree.forked`), which
   renames the tower; it buys, switches and shows as any other cluster.
 - A tier's singles are its nodes in no cluster (`singlesIn`); `Tower.buyEach` buys them in the order the panel shows
   them, passing over what is not on offer or not affordable.
@@ -200,8 +200,8 @@
    `TowerFoundations` (a foundation per tier and pose, a head if it aims), the cases in
    `TowerSpriteFrameBuilder.lookFor` and `bodyPaletteFor`, and that tone's `Palette` constant, whose
    `colorFor` case reads the row.
-5. Its tree, named in its blueprint: one static `UpgradeTree.of(tier 0 nodes)`, then `.with(...)` the later tiers'
-   nodes and `.withCluster`/`.withFork` its clusters, in a content class of the tower's package (`*Upgrades`) beside
+5. Its tree, named in its blueprint: one static `UpgradeTree.of(tiers, nodes, clusters)` (`forked` with a fork), its
+   nodes listed tier 0 first, in a content class of the tower's package (`*Upgrades`) beside
    the `MechanicCatalogue` of what its nodes bring. The tower reads the few nodes it needs from there by name. Anything the tower does beyond its basic attack is a tier 0 node, never
    built into the bare tower.
 6. Its `TowerSheetContent` answers, a "none" included: `attackRows`, `unlistedRows`, `baseApplies`, `readout`, and a

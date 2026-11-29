@@ -5,6 +5,7 @@ import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.RangeNodes;
 import td.tower.upgrade.UpgradeCluster;
 import td.tower.upgrade.UpgradeNode;
+import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
 import td.util.TickRate;
 
@@ -62,12 +63,14 @@ public final class PulseUpgrades {
             .after(SUNDIAL)
             .inTier(3);
 
-    public static final UpgradeTree TREE = UpgradeTree.of(List.of(WIDE_FIELD, HUM))
-            .with(SUNDIAL, WARD, QUICK_TOLL, DEEP_PULL,
+    public static final UpgradeTree TREE = UpgradeTree.of(
+            UpgradeTier.standard(),
+            List.of(WIDE_FIELD, HUM,
+                    SUNDIAL, WARD, QUICK_TOLL, DEEP_PULL,
                     BURDEN, GRAVITY, UMBRA, HUM_2, DEEP_SHADOW, WIDE_FIELD_2,
-                    KNELL, DEEP_TOLL, DEEP_PULL_2, SWIFT_SHADOW)
-            .withCluster(UpgradeCluster.of("The stone", BURDEN, GRAVITY, UMBRA))
-            .withCluster(UpgradeCluster.of("Payoff", KNELL, DEEP_TOLL));
+                    KNELL, DEEP_TOLL, DEEP_PULL_2, SWIFT_SHADOW),
+            List.of(UpgradeCluster.of("The stone", BURDEN, GRAVITY, UMBRA),
+                    UpgradeCluster.of("Payoff", KNELL, DEEP_TOLL)));
 
     public static final MechanicCatalogue<PulseMechanic> MECHANICS = MechanicCatalogue.of(
             entry(SUNDIAL.id(), SundialMechanic::new),

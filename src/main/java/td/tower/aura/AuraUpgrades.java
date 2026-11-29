@@ -36,15 +36,18 @@ public final class AuraUpgrades {
             .inTier(3);
     private static final UpgradeNode PRISM = UpgradeNode.of("aura.prism", "Prism", 20).inTier(3);
 
-    public static final UpgradeTree TREE = UpgradeTree.of(List.of(LANTERN, AFTERGLOW))
-            .with(SEARCHLIGHT, LAST_LIGHT, RINGLEADER, KINSHIP, MENTOR, BREAKTHROUGH,
+    public static final UpgradeTree TREE = UpgradeTree.of(
+            List.of(UpgradeTier.open(),
+                    UpgradeTier.gated(60).withMechanics(),
+                    UpgradeTier.gated(120).withMechanics(),
+                    UpgradeTier.gated(200).withMechanics()),
+            List.of(LANTERN, AFTERGLOW,
+                    SEARCHLIGHT, LAST_LIGHT, RINGLEADER, KINSHIP, MENTOR, BREAKTHROUGH,
                     DAYLIGHT, GLARE,
-                    SANCTUARY, PRISM)
-            .withCluster(UpgradeCluster.of("Spotlight", SEARCHLIGHT, LAST_LIGHT, RINGLEADER))
-            .withCluster(UpgradeCluster.of("Lessons", KINSHIP, MENTOR, BREAKTHROUGH))
-            .withCluster(UpgradeCluster.of("Edge of light", DAYLIGHT, GLARE))
-            .withTiers(List.of(UpgradeTier.open(), UpgradeTier.gated(60).withMechanics(),
-                    UpgradeTier.gated(120).withMechanics(), UpgradeTier.gated(200).withMechanics()));
+                    SANCTUARY, PRISM),
+            List.of(UpgradeCluster.of("Spotlight", SEARCHLIGHT, LAST_LIGHT, RINGLEADER),
+                    UpgradeCluster.of("Lessons", KINSHIP, MENTOR, BREAKTHROUGH),
+                    UpgradeCluster.of("Edge of light", DAYLIGHT, GLARE)));
 
     public static final MechanicCatalogue<AuraMechanic> MECHANICS = MechanicCatalogue.of(
             entry(LANTERN.id(), LanternMechanic::new),

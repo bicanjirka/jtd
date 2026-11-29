@@ -71,17 +71,19 @@ public final class SeekerUpgrades {
             .withModifiers(TowerModifiers.damage(30f))
             .inTier(3);
 
-    public static final UpgradeTree TREE = UpgradeTree.of(List.of(DEEP_FREEZE, WIDE_COMB))
-            .with(VOLLEY, HATCHING, SHARP_STING, WIDE_COMB_2,
-                    RUBY, SHADE, HIGH_PERCH, FEEDING,
-                    ICE_WAKE, SHATTER, RICH_BROOD, DEEP_FREEZE_2, QUICK_BROOD, SHARP_STING_2)
-            .withCluster(UpgradeCluster.of("Release", VOLLEY, HATCHING))
-            .withCluster(UpgradeCluster.of("Second missile", RUBY, SHADE))
-            .withCluster(UpgradeCluster.of("Around the ice", ICE_WAKE, SHATTER))
-            .withCluster(UpgradeCluster.of("Apex", QUICK_BROOD, SHARP_STING_2))
-            .withTiers(List.of(UpgradeTier.open(), UpgradeTier.gated(60).withBonus(TowerModifiers.huntRadius(2f).plus(TowerModifiers.projectileSpeed(3.75f))),
+    public static final UpgradeTree TREE = UpgradeTree.of(
+            List.of(UpgradeTier.open(),
+                    UpgradeTier.gated(60).withBonus(TowerModifiers.huntRadius(2f).plus(TowerModifiers.projectileSpeed(3.75f))),
                     UpgradeTier.gated(120).withPerk("Rime", RIME),
-                    UpgradeTier.gated(200).withBonus(TowerModifiers.accuracy(100f))));
+                    UpgradeTier.gated(200).withBonus(TowerModifiers.accuracy(100f))),
+            List.of(DEEP_FREEZE, WIDE_COMB,
+                    VOLLEY, HATCHING, SHARP_STING, WIDE_COMB_2,
+                    RUBY, SHADE, HIGH_PERCH, FEEDING,
+                    ICE_WAKE, SHATTER, RICH_BROOD, DEEP_FREEZE_2, QUICK_BROOD, SHARP_STING_2),
+            List.of(UpgradeCluster.of("Release", VOLLEY, HATCHING),
+                    UpgradeCluster.of("Second missile", RUBY, SHADE),
+                    UpgradeCluster.of("Around the ice", ICE_WAKE, SHATTER),
+                    UpgradeCluster.of("Apex", QUICK_BROOD, SHARP_STING_2)));
 
     public static final MechanicCatalogue<SeekerMechanic> MECHANICS = MechanicCatalogue.of(
             entry(VOLLEY.id(), () -> new ReleaseMechanic(Release.VOLLEY)),
