@@ -10,7 +10,6 @@
 <suppressions>
     <!-- Over the length at which a file must say its one job (docs/DESIGN.md §2). -->
     <suppress id="fileLength" files="[\\/]td[\\/]enemy[\\/]DefinedEnemyMob\.java$"/>
-    <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]hud[\\/]PanelDev\.java$"/>
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]enemy[\\/]EnemyFrameBuilder\.java$"/>
     <suppress id="fileLength" files="[\\/]td[\\/]ui[\\/]sheet[\\/]InfoSheetDocument\.java$"/>
 
@@ -38,7 +37,6 @@
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]render[\\/]DrawHeight\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]enemy[\\/]EnemyFrameBuilder\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]sheet[\\/]InfoSheetDocument\.java$"/>
-    <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]hud[\\/]PanelDev\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]upgrade[\\/]PanelUpgradeTree\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]sheet[\\/]TowerSheetText\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]upgrade[\\/]UpgradeTreePainter\.java$"/>

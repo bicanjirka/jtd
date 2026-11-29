@@ -5,12 +5,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import td.fixtures.EventDispatchThreadExtension;
 import td.ui.control.HudButton;
 
-import javax.swing.KeyStroke;
-
 import java.awt.Component;
 import java.awt.Container;
-import java.awt.event.InputEvent;
-import java.awt.event.KeyEvent;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -19,15 +15,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 class PanelDevTest {
 
     private final PanelDev panel = new PanelDev();
-
-    @Test
-    void aStrokesChipReadsShiftFirstThenItsKey() {
-        KeyStroke clearAll = KeyStroke.getKeyStroke(KeyEvent.VK_K, InputEvent.ALT_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK);
-        KeyStroke slower = KeyStroke.getKeyStroke(KeyEvent.VK_COMMA, InputEvent.ALT_DOWN_MASK);
-
-        assertThat(PanelDev.chipLabel(clearAll)).isEqualTo("⇧K");
-        assertThat(PanelDev.chipLabel(slower)).isEqualTo(",");
-    }
 
     @Test
     void holdingAltShowsEachControlsChipOverItAndLettingGoTakesThemAway() {

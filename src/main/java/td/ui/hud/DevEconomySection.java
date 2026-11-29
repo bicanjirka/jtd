@@ -1,0 +1,80 @@
+package td.ui.hud;
+
+import td.dev.DevControls;
+import td.ui.control.HudButton;
+import td.ui.control.HudTextField;
+import td.ui.control.HudToggleButton;
+import td.util.ThreadConfined;
+
+import javax.swing.JComponent;
+
+import java.awt.event.KeyEvent;
+import java.util.OptionalInt;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+import static td.ui.hud.DevParts.button;
+import static td.ui.hud.DevParts.gap;
+import static td.ui.hud.DevParts.label;
+import static td.ui.hud.DevParts.parsed;
+import static td.ui.hud.DevParts.row;
+import static td.ui.hud.DevParts.toggle;
+import static td.ui.hud.DevShortcuts.alt;
+
+/** The dev panel's Economy row: the credits and lives to set, and the toggles that lift a rule of the economy. */
+@ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
+final class DevEconomySection {
+
+    private final HudTextField credits = new HudTextField("10000", 6);
+    private final HudTextField lives = new HudTextField("20", 4);
+    private final Supplier<DevControls> dev;
+    private final Consumer<String> status;
+    private final JComponent component;
+
+    DevEconomySection(Supplier<DevControls> dev, DevShortcuts shortcuts, Consumer<String> status) {
+        this.dev = dev;
+        this.status = status;
+        HudButton setCredits = button("Set", this::setCredits);
+        HudButton setLives = button("Set", this::setLives);
+        HudToggleButton infiniteLives = toggle("∞ Lives");
+        infiniteLives.addActionListener(evt -> dev.get().setInfiniteLives(infiniteLives.isSelected()));
+        HudToggleButton freeBuild = toggle("Free build");
+        freeBuild.addActionListener(evt -> dev.get().setFreeBuild(freeBuild.isSelected()));
+        HudToggleButton ignoreGates = toggle("Ignore gates");
+        ignoreGates.addActionListener(evt -> dev.get().setUpgradeGatesIgnored(ignoreGates.isSelected()));
+        this.component = row(label("Credits"), this.credits, setCredits, gap(),
+                label("Lives"), this.lives, setLives, gap(), infiniteLives, freeBuild, ignoreGates);
+
+        shortcuts.releaseFocusOnEscape(this.credits);
+        shortcuts.releaseFocusOnEscape(this.lives);
+        shortcuts.submitOnEnter(this.credits, setCredits, this::setCredits);
+        shortcuts.submitOnEnter(this.lives, setLives, this::setLives);
+        shortcuts.bind("Economy", alt(KeyEvent.VK_C), "credits", this.credits);
+        shortcuts.bind("Economy", alt(KeyEvent.VK_L), "lives", this.lives);
+        shortcuts.bind("Economy", alt(KeyEvent.VK_I), "infinite lives", infiniteLives);
+        shortcuts.bind("Economy", alt(KeyEvent.VK_B), "free build", freeBuild);
+        shortcuts.bind("Economy", alt(KeyEvent.VK_U), "ignore upgrade gates", ignoreGates);
+    }
+
+    JComponent component() {
+        return this.component;
+    }
+
+    private boolean setCredits() {
+        OptionalInt amount = parsed(this.credits, this.status);
+        amount.ifPresent(credits -> {
+            this.dev.get().setCredits(credits);
+            this.status.accept("Credits set to " + credits);
+        });
+        return amount.isPresent();
+    }
+
+    private boolean setLives() {
+        OptionalInt amount = parsed(this.lives, this.status);
+        amount.ifPresent(count -> {
+            this.dev.get().setLives(count);
+            this.status.accept("Lives set to " + count);
+        });
+        return amount.isPresent();
+    }
+}
