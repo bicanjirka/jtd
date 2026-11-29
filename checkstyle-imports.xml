@@ -183,8 +183,12 @@
             <allow class="td.cell.CellHighlight"/>
             <disallow pkg="td"/>
         </subpackage>
-        <!-- A frame is described on the game loop and painted on the EDT: what builds one never touches AWT. -->
-        <file name=".*FrameBuilder|BoardRenderer|DrawHeight" regex="true">
+        <!--
+          A frame is described on the game loop and painted on the EDT: what builds one never touches AWT. A sheet's
+          text and the layout math a painter is placed by are values too.
+        -->
+        <file name=".*FrameBuilder|BoardRenderer|DrawHeight|TowerAnchors|.*SheetText|.*StatText|StatRowText|UpgradeTreeLayout|SlotRowLayout"
+              regex="true">
             <disallow pkg="javax.swing"/>
             <disallow pkg="java.awt"/>
         </file>
