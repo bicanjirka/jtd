@@ -71,6 +71,30 @@ class BenchBuildsTest {
     }
 
     @Test
+    void theBareTowerAndEveryWholeTierStandAgainAtTheXpOfEachHigherTierOwningTheSameNodes() {
+        for (TowerFactory.Type type : TowerFactory.Type.values()) {
+            List<BenchBuilds.Build> builds = BenchBuilds.of(type);
+            UpgradeTree tree = BenchLane.treeOf(type);
+            List<BenchBuilds.Build> raisable = builds.stream()
+                    .filter(build -> build.role().equals(BenchBuilds.BARE) || build.role().equals(BenchBuilds.FULL)).toList();
+
+            for (BenchBuilds.Build build : raisable) {
+                int own = build.role().equals(BenchBuilds.BARE) ? 0
+                        : tree.tiers().indexOf(tree.tiers().stream().filter(tier -> tier.xp() == build.xp()).findFirst()
+                        .orElseThrow());
+                for (int tier = own + 1; tier < tree.tiers().size(); tier++) {
+                    String label = build.label() + BenchBuilds.AT + tier;
+                    BenchBuilds.Build raised = builds.stream().filter(other -> other.label().equals(label)).findFirst()
+                            .orElseThrow();
+                    assertThat(raised.role()).as(label).isEqualTo(BenchBuilds.RAISED);
+                    assertThat(raised.owned()).as(label).isEqualTo(build.owned());
+                    assertThat(raised.xp()).as(label).isEqualTo(tree.tiers().get(tier).xp());
+                }
+            }
+        }
+    }
+
+    @Test
     void everyNamedStrategyIsMeasuredAsABuildOwningEachOfItsNodes() {
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
             List<BenchBuilds.Build> builds = BenchBuilds.of(type);

@@ -11,8 +11,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 class TowerRoundsTest {
 
     private static final int PRICE = 20;
-    private static final TowerRounds.Build BARE = new TowerRounds.Build("bare", -1, 0, 1.0);
-    private static final TowerRounds.Build TIER_TWO = new TowerRounds.Build("full:2", 2, 40, 5.0);
+    private static final TowerRounds.Build BARE = TowerRounds.Build.of("bare", -1, 0, 1.0);
+    private static final TowerRounds.Build TIER_TWO = TowerRounds.Build.of("full:2", 2, 40, 5.0);
 
     @Test
     void eachCopyCostsTheSurchargeMoreThanTheOneBefore() {
@@ -37,6 +37,21 @@ class TowerRoundsTest {
 
         assertThat(closed.build()).isEqualTo("bare");
         assertThat(open.build()).isEqualTo("full:2");
+    }
+
+    @Test
+    void aBuildStandsAsMeasuredAtTheHighestTierTheRoundHasOpened() {
+        TowerRounds.Build bareAtOne = BARE.at(1, 2.0);
+        TowerRounds.Build bareAtTwo = BARE.at(2, 3.0);
+        List<TowerRounds.Build> builds = List.of(BARE, bareAtOne, bareAtTwo);
+
+        TowerRounds.Defence atZero = TowerRounds.best(builds, PRICE, PRICE, 0);
+        TowerRounds.Defence atOne = TowerRounds.best(builds, PRICE, PRICE, 1);
+        TowerRounds.Defence atThree = TowerRounds.best(builds, PRICE, PRICE, 3);
+
+        assertThat(atZero.power()).isEqualTo(BARE.power());
+        assertThat(atOne.power()).isEqualTo(bareAtOne.power());
+        assertThat(atThree.power()).isEqualTo(bareAtTwo.power());
     }
 
     @Test

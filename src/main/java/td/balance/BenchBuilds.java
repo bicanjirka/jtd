@@ -25,8 +25,9 @@ import java.util.stream.Stream;
  * The builds of a tower the bench measures, read off its upgrade tree, so a new tier, node, cluster or tower is
  * measured with no change here: the bare tower; every node alone on the nodes it needs ({@code line}) against those
  * nodes without it; every tier bought whole ({@code full}), one family for each side of a fork and one for each other
- * member of a cluster; every node taken out of the whole tier it sits in ({@code without}) and out of the whole tree
- * ({@code without-top}); and every strategy a retune names.
+ * member of a cluster; the bare tower and every whole tier again at the XP of each higher tier ({@code raised}), as a
+ * player has it who stops buying while the XP climbs; every node taken out of the whole tier it sits in
+ * ({@code without}) and out of the whole tree ({@code without-top}); and every strategy a retune names.
  */
 final class BenchBuilds {
 
@@ -36,6 +37,9 @@ final class BenchBuilds {
     static final String FULL = "full";
     static final String WITHOUT = "without";
     static final String WITHOUT_AT_TOP = "without-top";
+    static final String RAISED = "raised";
+    /** Ends a raised build's label: the label of the build it raises, then this, then the tier it stands at. */
+    static final String AT = "@";
     static final String STRATEGY = "strategy";
     /** Nodes only a strategy buys: a situational node no tier, cluster or whole-tree build owns, so it never drags them. */
     static final Set<String> STRATEGY_ONLY = Set.of("mortar.flare");
@@ -48,8 +52,8 @@ final class BenchBuilds {
      * One build of a tower.
      *
      * @param label  its name among the tower's builds
-     * @param role   {@link #BARE}, {@link #LINE}, {@link #BEFORE}, {@link #FULL}, {@link #WITHOUT} or
-     *               {@link #WITHOUT_AT_TOP}
+     * @param role   {@link #BARE}, {@link #LINE}, {@link #BEFORE}, {@link #FULL}, {@link #RAISED}, {@link #WITHOUT}
+     *               or {@link #WITHOUT_AT_TOP}
      * @param node   the node it is there to weigh; for a full tier, the cluster member that is not the first, if any
      * @param versus the label of the build it is set against, or nothing
      * @param owned  the nodes it owns, in the order bought
@@ -71,6 +75,11 @@ final class BenchBuilds {
         Build inTier(UpgradeTree tree, int tier) {
             int xp = tree.tiers().get(Math.min(tier, tree.tiers().size() - 1)).xp();
             return new Build(this.label, this.role, this.node, this.versus, this.owned, this.cost, xp);
+        }
+
+        /** The same nodes standing at the XP of {@code tier}, as the build a player stopped buying with. */
+        Build raisedTo(UpgradeTree tree, int tier) {
+            return new Build(this.label + AT + tier, RAISED, "", "", this.owned, this.cost, tree.tiers().get(tier).xp());
         }
 
         /** It on {@code cell}, as a tower of {@code type}. */
@@ -95,7 +104,10 @@ final class BenchBuilds {
     static List<Build> of(TowerFactory.Type type) {
         UpgradeTree tree = BenchLane.treeOf(type);
         Map<String, Build> builds = new LinkedHashMap<>();
-        builds.put(BARE, Build.of(BARE, BARE, resolve(type, Set.of())));
+        Build bare = Build.of(BARE, BARE, resolve(type, Set.of()));
+        builds.put(BARE, bare);
+        int lastTier = tree.tiers().size() - 1;
+        raise(builds, tree, bare, 0, lastTier);
         for (UpgradeNode node : tree.nodes()) {
             Set<String> line = tree.pathTo(node).stream().map(UpgradeNode::id)
                     .collect(Collectors.toCollection(LinkedHashSet::new));
@@ -130,6 +142,7 @@ final class BenchBuilds {
                     String side = tier >= forkTier ? family : "";
                     String label = label(FULL, side, String.valueOf(tier), other);
                     builds.putIfAbsent(label, Build.of(label, FULL, full).weighing(other, "").inTier(tree, tier));
+                    raise(builds, tree, builds.get(label), tier, lastTier);
                     for (UpgradeNode node : tree.nodes()) {
                         if (node.tier() == tier && full.owned().contains(node.id())
                                 && weighed.add(side + SEPARATOR + node.id())) {
@@ -155,6 +168,14 @@ final class BenchBuilds {
             builds.put(label, Build.of(label, STRATEGY, bought).inTier(tree, tier));
         }
         return List.copyOf(builds.values());
+    }
+
+    /** {@code build}, which stands in {@code tier}, again in each tier above it up to {@code lastTier}. */
+    private static void raise(Map<String, Build> builds, UpgradeTree tree, Build build, int tier, int lastTier) {
+        for (int higher = tier + 1; higher <= lastTier; higher++) {
+            Build raised = build.raisedTo(tree, higher);
+            builds.putIfAbsent(raised.label(), raised);
+        }
     }
 
     /** The builds a tower enters a pair with: bare, and each of its families bought whole. */

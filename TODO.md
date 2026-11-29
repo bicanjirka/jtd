@@ -122,16 +122,6 @@ every look change edits the painter.
   When `Palette` holds only interface tones, update `ui/CLAUDE.md` (the colour rule and the exhaustive-switch
   list) and `effect/CLAUDE.md` ("Adding a kind", step 4) in the commit that makes their lines false.
 
-### The round tables undercount a cheap build once a higher tier's bonus is open
-
-`TowerRounds` picks a round's best defence from builds the bench measured at their own top tier, so a build of tier
-0 still counts without tier I's free bonus in a round whose XP has opened tier I. Harmless while no tower sets a tier
-bonus; once one does, the Rounds tables read early cheap defences too low.
-
-- **Where:** `TowerRounds.best`, `BenchBuilds.of` (each build's `xp`).
-- **Approach:** have the bench measure each stage's whole build at every higher tier's XP as well (one more row per
-  stage and tier), and let `best` take the row at the round's open tier.
-
 ## Levels
 
 ### Only Iron Crossing is tuned on the measured towers

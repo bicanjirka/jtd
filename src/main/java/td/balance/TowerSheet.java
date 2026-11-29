@@ -109,6 +109,20 @@ final class TowerSheet {
             return this.role.equals(BenchBuilds.FULL);
         }
 
+        boolean isRaised() {
+            return this.role.equals(BenchBuilds.RAISED);
+        }
+
+        /** The label of the build a raised build measures again. */
+        String raisedFrom() {
+            return this.label.substring(0, this.label.lastIndexOf(BenchBuilds.AT));
+        }
+
+        /** The tier whose XP a raised build stands at. */
+        int raisedTo() {
+            return Integer.parseInt(this.label.substring(this.label.lastIndexOf(BenchBuilds.AT) + 1));
+        }
+
         /** How far it is bought: the tier a full build ends with, and one below the first tier for the bare tower. */
         int stage() {
             return this.isFull() ? Integer.parseInt(this.family().get(1)) : -1;
@@ -173,6 +187,12 @@ final class TowerSheet {
             return List.of(this.bare(tower));
         }
         return this.buildsOf(tower).stream().filter(build -> build.isFull() && build.stage() == stage).toList();
+    }
+
+    /** {@code build} measured again at the XP of each tier above its own, the lowest first. */
+    List<Held> raised(Held build) {
+        return this.buildsOf(build.tower()).stream()
+                .filter(other -> other.isRaised() && other.raisedFrom().equals(build.label())).toList();
     }
 
     /** The highest tier any tower is bought to. */

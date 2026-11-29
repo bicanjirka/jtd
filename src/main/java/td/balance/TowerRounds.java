@@ -15,7 +15,7 @@ import java.util.stream.IntStream;
 
 /**
  * Every tower at every round of the reference level: the most power the bank buys in copies of it, with upgrades only
- * of the tiers its XP gates have opened by then, against its rivals. XP is a lane's bounty since the tower was built,
+ * of the tiers its XP gates have opened by then and the free bonus of each of those tiers, against its rivals. XP is a lane's bounty since the tower was built,
  * so a gate is a round; the bank is the level's credits before the round. Copies add their power, which ignores
  * overlap: the same for every tower, so it ranks them and does not size a defence.
  */
@@ -34,8 +34,25 @@ final class TowerRounds {
     private static final double TOLERANCE = 0.01;
     private static final int ROUND_TO = 10;
 
-    /** One way to buy the tower: its top tier, what it costs over the bare tower, and the power it adds. */
-    record Build(String label, int stage, int extra, double power) {
+    /**
+     * One way to buy the tower, measured at one tier's XP.
+     *
+     * @param stage its top tier, -1 for the bare tower
+     * @param tier  the tier whose XP it was measured at: its own, or a higher one it holds the free bonus of
+     * @param extra what it costs over the bare tower
+     * @param power the power it adds
+     */
+    record Build(String label, int stage, int tier, int extra, double power) {
+
+        /** A build measured at its own tier's XP; the bare tower's is tier 0. */
+        static Build of(String label, int stage, int extra, double power) {
+            return new Build(label, stage, Math.max(stage, 0), extra, power);
+        }
+
+        /** The same build measured at the XP of {@code higher}, where it adds {@code more}. */
+        Build at(int higher, double more) {
+            return new Build(this.label, this.stage, higher, this.extra, more);
+        }
     }
 
     /** One round: the credits banked before it and the XP a tower on each lane has by then, built before the first. */
@@ -89,7 +106,9 @@ final class TowerRounds {
             List<Build> own = new ArrayList<>();
             for (int stage = -1; stage <= sheet.topStage(tower); stage++) {
                 for (TowerSheet.Held held : sheet.stage(tower, stage)) {
-                    own.add(new Build(held.label(), stage, held.cost() - bare.cost(), sheet.power(held)));
+                    Build build = Build.of(held.label(), stage, held.cost() - bare.cost(), sheet.power(held));
+                    own.add(build);
+                    sheet.raised(held).forEach(raised -> own.add(build.at(raised.raisedTo(), sheet.power(raised))));
                 }
             }
             builds.put(tower, own);
@@ -142,13 +161,16 @@ final class TowerRounds {
         return open;
     }
 
-    /** The most power {@code bank} buys in copies of one build of a tower listed at {@code price}, up to tier {@code open}. */
+    /**
+     * The most power {@code bank} buys in copies of one build of a tower listed at {@code price}, up to tier
+     * {@code open}: each build as it was measured at the highest tier open, so with the free bonus of every open tier.
+     */
     static Defence best(List<Build> builds, int price, int bank, int open) {
+        Map<String, Build> standing = new LinkedHashMap<>();
+        builds.stream().filter(build -> build.stage() <= open && build.tier() <= open)
+                .forEach(build -> standing.merge(build.label(), build, (one, other) -> other.tier() > one.tier() ? other : one));
         Defence best = Defence.none();
-        for (Build build : builds) {
-            if (build.stage() > open) {
-                continue;
-            }
+        for (Build build : standing.values()) {
             for (int copies = 1; ; copies++) {
                 int cost = copiesCost(price, copies) + copies * build.extra();
                 if (cost > bank) {
@@ -201,8 +223,8 @@ final class TowerRounds {
     ReportPage.Table table() {
         return this.pivot("Rounds", this.gates, """
                 Each tower before each round of %s, built before the first and standing on its richer lane: the most \
-                power the bank buys in copies of one build of it, upgraded only as far as its gates have opened, \
-                over the median of the judged towers that round. Its own gates are in the second column (XP = round \
+                power the bank buys in copies of one build of it, upgraded only as far as its gates have opened and \
+                with the free bonus of every tier they have opened, over the median of the judged towers that round. Its own gates are in the second column (XP = round \
                 it opens). Copies add their power, so the table ranks towers and does not size a defence.""");
     }
 

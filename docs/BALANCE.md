@@ -236,6 +236,7 @@ The builds are read off each tower's tree, so a new tier, node, cluster or tower
 | `bare` | the tower as bought | |
 | `line` | one node on the nodes it needs | the same without it (`before`, or `bare`) |
 | `full` | every node up to a tier; each cluster gives its first member, a fork one family per side, and each other cluster member a family of its own | |
+| `raised` | the bare tower or a `full` build again at the XP of a higher tier, with that tier's free bonus; its label is the build's, `@` and the tier | |
 | `without` | a whole tier less one node, in the tier the node sits in | that tier whole |
 | `without-top` | the whole tree less one node | the whole tree |
 | `strategy` | the nodes a named strategy buys, whatever their tier | |
@@ -324,7 +325,8 @@ tower is priced the same way, with no change to the tools.
 
 **Rounds and gates.** The Stages table compares towers bought whole to a tier, which no player does by a given
 round. `TowerRounds` asks what the bank before each round of Iron Crossing buys in copies of one tower, each copy
-dearer by the copy surcharge, upgraded only as far as that tower's XP gates have opened. XP is a lane's bounty since
+dearer by the copy surcharge, upgraded only as far as that tower's XP gates have opened, and each build as the bench
+measured it at the highest tier open (`raised`), so a cheap build holds the free bonus of every opened tier. XP is a lane's bounty since
 the tower was built, kill or leak (`ExperienceAwarder`), so a gate is a round; both come from `wave-power.tsv`, which
 no tower changes, so the tables appear once `WavePowerReport` has run. Copies add their power, which ignores overlap:
 the table ranks towers and does not size a defence. "Proposed gates" searches each tower's tier I to III opening
