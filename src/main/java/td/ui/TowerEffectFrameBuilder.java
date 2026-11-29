@@ -1,13 +1,11 @@
 package td.ui;
 
 import td.path.Vec2;
-import td.projectile.ShellLook;
 import td.tower.ShotFlight;
 import td.tower.Tower;
 import td.tower.TowerVisitor;
 import td.tower.aura.AuraTower;
 import td.tower.cinder.CinderTower;
-import td.tower.mortar.BlastMark;
 import td.tower.mortar.MortarTower;
 import td.tower.pulse.PulseTower;
 import td.tower.seeker.SeekerTower;
@@ -21,20 +19,13 @@ import td.tower.splash.SplashTower;
 import td.tower.splash.Stone;
 import td.tower.splash.Wisp;
 import td.ui.render.BeamDraw;
-import td.ui.render.BlastDraw;
-import td.ui.render.BlastGroundDraw;
-import td.ui.render.BlastLook;
 import td.ui.render.BoardFlashDraw;
 import td.ui.render.CannonballDraw;
 import td.ui.render.CurseDraw;
 import td.ui.render.EnemyBodyDraw;
-import td.ui.render.FootDustDraw;
-import td.ui.render.MuzzleBlastDraw;
 import td.ui.render.Palette;
-import td.ui.render.PumpSteamDraw;
 import td.ui.render.RefundMarkDraw;
 import td.ui.render.RingDraw;
-import td.ui.render.ShellCarryDraw;
 import td.ui.render.ShellTrail;
 import td.ui.render.ShockDraw;
 import td.ui.render.SpellBlastDraw;
@@ -43,21 +34,16 @@ import td.ui.render.SpellOrbDraw;
 import td.ui.render.SpellOrbLook;
 import td.ui.render.SplashDraw;
 import td.ui.render.ThunderboltDraw;
-import td.ui.render.TowerCue;
-import td.ui.render.TowerPose;
 import td.ui.render.TowerStatusDraw;
 import td.ui.render.TracerDraw;
 import td.ui.render.TrailLook;
 import td.util.ThreadConfined;
-import td.util.TickRate;
 import td.world.GameWorld;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.OptionalInt;
 import java.util.function.DoubleFunction;
 
 /**
@@ -100,32 +86,14 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     private static final float ARC_SWING = 0.12f;
     private static final float ARC_MAX_SWING_PIXELS = 6f;
 
-    private static final float BLAST_CORE_RING_ALPHA = 0.7f;
-    private static final float BLAST_EDGE_RING_ALPHA = 0.3f;
-    /** A Heavy's fragments: how many fly out, how long each streak is as a share of the edge, and how thick. */
-    private static final int BLAST_FRAGMENTS = 8;
-    private static final float FRAGMENT_SHARE = 0.25f;
-    private static final float FRAGMENT_STROKE_CELLS = 0.05f;
-    /**
-     * How long each blast is drawn, in ticks: a Normal's burst or a flare's flash, a Heavy's brief fireball, a payload's burst,
-     * a nuke's mushroom cloud for as long as its mark stays; and the first ticks of a nuke, which whiten the board.
-     */
-    private static final int FLASH_BLAST_TICKS = MomentLength.QUICK.ticks();
-    private static final int HEAVY_BLAST_TICKS = MomentLength.SHORT.ticks();
-    private static final int PAYLOAD_BLAST_TICKS = MomentLength.LONG.ticks();
-    private static final int NUKE_BLAST_TICKS = MomentLength.LINGER.ticks();
-    private static final int NUKE_WHITEOUT_TICKS = MomentLength.QUICK.ticks();
-    /** A cocked mortar waiting for a target hisses about this often. */
-    private static final int HISS_TICKS = Math.round(1.5f * TickRate.TICKS_PER_SECOND);
-
     private final SharedEffectFrameBuilder frame;
     private final GameWorld world;
     private final PulseEffectFrameBuilder pulse;
     private final AuraEffectFrameBuilder aura;
     private final CinderEffectFrameBuilder cinder;
     private final SeekerEffectFrameBuilder seeker;
+    private final MortarEffectFrameBuilder mortar;
     private final SniperEffectFrameBuilder sniper;
-    private final List<BoardFlashDraw> flashes = new ArrayList<>();
 
     public TowerEffectFrameBuilder(GameWorld world, TowerSelection selection, int gameTime, double interpolationAlpha,
             double animationSeconds) {
@@ -136,6 +104,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         this.aura = new AuraEffectFrameBuilder(this.frame, selection);
         this.cinder = new CinderEffectFrameBuilder(this.frame, world);
         this.seeker = new SeekerEffectFrameBuilder(this.frame, world);
+        this.mortar = new MortarEffectFrameBuilder(this.frame, world);
         this.sniper = new SniperEffectFrameBuilder(this.frame, world);
     }
 
@@ -437,170 +406,19 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         return null;
     }
 
-    /** Each blast that just went off, the strongest nuke's flash over the board; the shell is a projectile. */
     public Void visitMortarTower(Tower tower, MortarTower mortar) {
-        for (BlastMark mark : mortar.getBlastMarks()) {
-            float ticks = this.frame.gameTime() - mark.startedAtTick() + (float) this.frame.interpolationAlpha();
-            BlastLook look = blastLookOf(mark);
-            float progress = ticks / blastTicks(look);
-            if (progress < 0f || progress >= 1f) {
-                continue;
-            }
-            this.detonation(mark, look, progress);
-            if (mark.look() == ShellLook.NUKE && ticks < NUKE_WHITEOUT_TICKS) {
-                this.whiteOut(mark, 1f - ticks / NUKE_WHITEOUT_TICKS);
-            }
-        }
-        this.shellCarry(tower, mortar);
-        this.stride(tower, mortar);
+        this.mortar.add(tower, mortar);
         return null;
-    }
-
-    /**
-     * The Strider's moments round its body: the spit at its mouth and the dust at its feet as each shell leaves, and
-     * the steam off its pump as the pump ends and, now and then, while it waits cocked.
-     */
-    private void stride(Tower tower, MortarTower mortar) {
-        OptionalInt shot = mortar.ticksSinceFired(this.frame.gameTime(), TowerMomentArt.MUZZLE_SMOKE_TICKS - 1);
-        float steam = this.pumpSteam(tower, mortar);
-        if (shot.isEmpty() && steam < 0f) {
-            return;
-        }
-        int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
-        TowerPose pose = TowerPose.idle().withBeat(TowerSpriteFrameBuilder.strideOf(mortar, this.frame.gameTime()))
-                .with(TowerCue.LONG_BARREL, mortar.reachesPastItsBase());
-        if (shot.isPresent()) {
-            int since = shot.getAsInt();
-            double[] mouth = MortarFoundation.mortarMouth(tier, pose);
-            this.frame.add(new MuzzleBlastDraw((float) (tower.getX() + mouth[0] * this.frame.scale()),
-                    (float) (tower.getY() + (mouth[1] - TowerFoundations.LIFT * mouth[2]) * this.frame.scale()), this.frame.scale(),
-                    this.frame.progressOf(since, TowerMomentArt.MUZZLE_SMOKE_TICKS)));
-            if (since >= 1 && since <= TowerMomentArt.FOOT_DUST_TICKS) {
-                this.frame.add(new FootDustDraw(tier, tower.getX(), tower.getY(), this.frame.scale(),
-                        this.frame.progressOf(since - 1, TowerMomentArt.FOOT_DUST_TICKS)));
-            }
-        }
-        if (steam >= 0f) {
-            double[] pump = MortarFoundation.mortarPump(tier, pose);
-            this.frame.add(new PumpSteamDraw((float) (tower.getX() + pump[0] * this.frame.scale()),
-                    (float) (tower.getY() + (pump[1] - TowerFoundations.LIFT * pump[2]) * this.frame.scale()), this.frame.scale(),
-                    steam));
-        }
-    }
-
-    /**
-     * How far through a puff of steam a Mortar's pump is, or below zero for none: one as the pump ends, and while it
-     * stands ready a hiss every so often, its own beat from its seed.
-     */
-    private float pumpSteam(Tower tower, MortarTower mortar) {
-        double loaded = TowerSpriteFrameBuilder.ticksSinceLoaded(mortar);
-        if (Double.isFinite(loaded)) {
-            double since = loaded + this.frame.interpolationAlpha() - (MortarFoundation.STRIDE_PUMP_TICKS - 1);
-            return since >= 0 && since < TowerMomentArt.PUMP_STEAM_TICKS
-                    ? (float) (since / TowerMomentArt.PUMP_STEAM_TICKS) : -1f;
-        }
-        int beat = Math.floorMod(this.frame.gameTime() + TowerSpriteFrameBuilder.seedOf(tower), HISS_TICKS);
-        return beat < TowerMomentArt.PUMP_STEAM_TICKS ? this.frame.progressOf(beat, TowerMomentArt.PUMP_STEAM_TICKS) : -1f;
-    }
-
-    /** The shell being carried from the rack into the muzzle while it reloads, once the shot's frames are over. */
-    private void shellCarry(Tower tower, MortarTower mortar) {
-        float coolDown = mortar.getCoolDownFraction();
-        if (coolDown <= 0f
-                || mortar.ticksSinceFired(this.frame.gameTime(), MortarFoundation.STRIDE_SHOT_FRAMES - 1).isPresent()) {
-            return;
-        }
-        TowerPose pose = TowerSpriteFrameBuilder.poseOf(mortar, this.frame.gameTime());
-        int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
-        this.frame.add(new ShellCarryDraw(tier, pose.has(TowerCue.LONG_BARREL), tower.getX(), tower.getY(), this.frame.scale(),
-                1f - coolDown, pose.has(TowerCue.VOLLEY), pose.stock(), pose.load()));
-    }
-
-    /** The detonation a blast goes off in, a Heavy's as its pick marks it; a flare goes off as a Normal shell. */
-    private static BlastLook blastLookOf(BlastMark mark) {
-        return switch (mark.look()) {
-            case NORMAL, FLARE -> BlastLook.NORMAL;
-            case HEAVY -> switch (mark.rider()) {
-                case NONE -> BlastLook.HEAVY;
-                case SHRAPNEL -> BlastLook.SHRAPNEL;
-                case CONCUSSION -> BlastLook.CONCUSSION;
-            };
-            case NAPALM -> BlastLook.NAPALM;
-            case TAR -> BlastLook.TAR;
-            case CRYO -> BlastLook.CRYO;
-            case NUKE -> BlastLook.NUKE;
-        };
-    }
-
-    private static int blastTicks(BlastLook look) {
-        return switch (look) {
-            case NORMAL -> FLASH_BLAST_TICKS;
-            case HEAVY, SHRAPNEL, CONCUSSION -> HEAVY_BLAST_TICKS;
-            case NAPALM, TAR, CRYO -> PAYLOAD_BLAST_TICKS;
-            case NUKE -> NUKE_BLAST_TICKS;
-        };
-    }
-
-    /**
-     * A shell's own detonation; a Normal's keeps the rings of its reach round it, and a Heavy with shrapnel throws
-     * fragments out over it.
-     */
-    private void detonation(BlastMark mark, BlastLook look, float progress) {
-        int seed = mark.startedAtTick() * 31 + (int) mark.at().x() * 7 + (int) mark.at().y() * 13;
-        if (look == BlastLook.NORMAL) {
-            this.blastRings(mark, progress);
-        }
-        BlastDraw blast = new BlastDraw(look, (float) mark.at().x(), (float) mark.at().y(), mark.core(), mark.edge(),
-                progress, this.frame.scale(), seed);
-        this.frame.addAt(new BlastGroundDraw(blast), blast.y());
-        this.frame.addAt(blast, blast.y());
-        if (look == BlastLook.SHRAPNEL) {
-            this.fragments(mark, progress * blastTicks(look) / FLASH_BLAST_TICKS);
-        }
-    }
-
-    /** A nuke's flash over the whole board. */
-    private void whiteOut(BlastMark mark, float strength) {
-        this.flashes.add(new BoardFlashDraw((float) mark.at().x(), (float) mark.at().y(), strength));
     }
 
     /** A nuke's flash whitening the board, while one is going off; of two at once, the stronger shows. */
     public Optional<BoardFlashDraw> boardFlash() {
-        return this.flashes.stream().max(Comparator.comparingDouble(BoardFlashDraw::strength));
+        return this.mortar.boardFlash();
     }
 
     /** How high each Aerie's nest circles over its centre, in pixels, keyed by that centre. */
     public Map<Vec2, Float> nestLifts() {
         return this.seeker.nestLifts();
-    }
-
-    /** A white ring round a blast's full-damage core, a fainter one round its edge. */
-    private void blastRings(BlastMark mark, float progress) {
-        float fade = 1f - progress;
-        float x = (float) mark.at().x();
-        float y = (float) mark.at().y();
-        this.frame.add(new RingDraw(Palette.BLAST_RING, x, y, mark.core(), fade * BLAST_CORE_RING_ALPHA));
-        if (mark.edge() > mark.core()) {
-            this.frame.add(new RingDraw(Palette.BLAST_RING, x, y, mark.edge(), fade * BLAST_EDGE_RING_ALPHA));
-        }
-    }
-
-    /** The fragments a Heavy with shrapnel throws out over its blast, {@code progress} through their flight. */
-    private void fragments(BlastMark mark, float progress) {
-        if (progress < 1f) {
-            float fade = 1f - progress;
-            float x = (float) mark.at().x();
-            float y = (float) mark.at().y();
-            float head = mark.edge() * progress;
-            float tail = Math.max(0f, head - mark.edge() * FRAGMENT_SHARE);
-            for (int i = 0; i < BLAST_FRAGMENTS; i++) {
-                double angle = i * 2 * Math.PI / BLAST_FRAGMENTS + mark.startedAtTick();
-                float cos = (float) Math.cos(angle);
-                float sin = (float) Math.sin(angle);
-                this.frame.add(new TracerDraw(Palette.PROJECTILE_CANNONBALL, Palette.TERM_HEAVY_SHELL, x + cos * tail,
-                        y + sin * tail, x + cos * head, y + sin * head, this.frame.scale() * FRAGMENT_STROKE_CELLS, fade));
-            }
-        }
     }
 
     public Void visitSeekerTower(Tower tower, SeekerTower seeker) {
