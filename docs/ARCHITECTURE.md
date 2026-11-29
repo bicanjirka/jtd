@@ -135,7 +135,7 @@ BoardRenderer.buildFrame(gameTime, interpolationAlpha, animationSeconds)   on ga
 | `ProjectileFrameBuilder` | shells and missiles in flight | a `switch` over the sealed `Projectile` |
 | `PathMarkerFrameBuilder` | the path trail and moving chevrons | geometry only |
 
-- All art is vector, keyed by a role: `EnemyLook` for enemy bodies, `TowerLook` for towers, `MarkerLook` for marks on and round them, `ZoneLook` for zones and fields, `Palette` for the rest.
+- All art is vector, keyed by a role: `EnemyLook` for enemy bodies, `TowerLook` for towers, `MarkerLook` for marks on and round them, `ZoneLook` for zones and fields, `EffectLook` for what towers send and do, and `Palette` for interface tones.
 - Positions interpolate between the last two ticks. Cosmetics run on the wall clock.
 - The live enemy info sheet is built with the frame and travels in it.
 - Records: [0003](adr/0003-frames-are-described-then-painted.md),

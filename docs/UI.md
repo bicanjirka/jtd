@@ -121,7 +121,7 @@ hard to tell from its neighbours, and "open" means it has room.
 
 | Hue | Reads as | Already means | Room |
 |---|---|---|---|
-| 0–30 | Red, rose | **Problem**, lives, Burst, mines | Crowded, and reserved: red says something is wrong |
+| 0–30 | Red, rose | **Problem**, lives, Burst, mines, bleeding, backlash, the Ruby missile, the Sniper's aim | Crowded, and reserved: red says something is wrong |
 | 30–60 | Orange | Cinder, burn, ash, damage over time | Busy |
 | 60–90 | Amber, gold, brown | Pulse, Mortar, **Head slot**, **physical damage**, score, ranks, many enemies | **The most crowded** |
 | 90–120 | Yellow | Daze, shields | Busy |

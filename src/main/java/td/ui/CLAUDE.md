@@ -27,10 +27,11 @@ keeps the seam honest.
   type: an enemy body's in its `EnemyLooks` row (keyed by `EnemyLook`), a tower's colour and tier
   colours in its `TowerLooks` row, its icon in its `TowerIcons` row and its foundation and head in its tower's
   `*Foundation` class, named in its `TowerFoundations` row (all keyed by `TowerLook`), the rest in the painter of its
-  draw family, its colour in its role's table (`MarkerLooks` keyed by `MarkerLook`, `ZoneLooks` by `ZoneLook`, with a zone's
-  ground, detail and pieces) or in `RoleColors.colorFor` (keyed by `Palette`). Text takes any `ColorRole`, so a mark's tone in text is its `MarkerLook`. A
-  tower's colour in text is a `Palette` tone (`bodyPaletteFor`) whose `colorFor` case reads its row. There
-  are no image assets; all art is vector.
+  draw family, its colour in its role's table (`MarkerLooks` keyed by `MarkerLook`, `ZoneLooks` by `ZoneLook`, with a
+  zone's ground, detail and pieces, `EffectLooks` by `EffectLook` for what a tower sends or does). `Palette` holds only
+  interface tones: text, icons, the HUD. Text takes any `ColorRole`, so a mark's or a shell's tone in text is its board
+  look; a tower's colour in text is a `Palette` tone (`bodyPaletteFor`) whose `RoleColors.colorFor` case reads its row.
+  There are no image assets; all art is vector.
 - A new enemy-centred visual goes into the existing sealed `EnemyOverlayDraw` hierarchy (rings,
   pulses, hex runes, dots, badge, affix pips, bars, egg, bursts, tints, ice, emissions, the Toll ring, the Silence
   mark), not a new `RenderFrame` list. Tower transients likewise go
@@ -48,8 +49,8 @@ keeps the seam honest.
   here, never a constant in the domain (ADR 0027).
 - `Panel*` previews reuse the board's painters (`PanelEnemy` → `EnemyPainter.paintEnemies`) rather than drawing
   their own copy.
-- Exhaustive switches with no `default` (`lookFor`, `bodyPaletteFor`, `colorFor`, the sealed draw
-  switches): fix a compile error by adding the case, never a `default`. Switching on these
+- Exhaustive switches with no `default` (`lookFor`, `bodyPaletteFor`, `RoleColors.colorFor` over the sealed
+  `ColorRole`, the sealed draw switches): fix a compile error by adding the case, never a `default`. Switching on these
   sealed draw records or `Projectile` is fine; switching on `EnemyMob`/`Tower`/`Cell` is not.
 - Rank badges are painted upright (not rotated with facing). A rank badge is one size on
   every enemy.

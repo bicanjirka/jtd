@@ -95,8 +95,8 @@ The per-tick order around `ActiveEffects.tick()` belongs to `DefinedEnemyMob.doT
 2. A named `Effect` factory if towers or abilities apply it, and a `StackingDebuff` row if it is a count a proc adds to.
 3. An `EffectTemplate` if abilities author it.
 4. The cases the compiler forces (`EnemyFrameBuilder.markerLookFor` and `dotFor`,
-   `EffectSentences.of`, `StackingRules.magnitude`, `DevEffects.offer`), and a row for a new `MarkerLook` in
-   `MarkerLooks`.
+   `EffectSentences.of`, `StackingRules.magnitude`, `DevEffects.offer`); a new mark is a `MarkerLook` constant
+   and its row in `MarkerLooks`, which fails at load without one.
 5. An `EffectPictograms` row (else it shows its monogram).
 
 A plain stat debuff needs no other code; a rule between kinds is a row in `EffectInteractions`.
