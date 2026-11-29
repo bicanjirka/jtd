@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * Builds a {@link Path} from corner cells: to pixel centres, then through the level's
- * {@link PathSmoothing}.
+ * {@link PathSmoothing}. Consecutive corners may be any distance and angle apart: each pair is one straight leg.
  */
 public final class PathBuilder {
 

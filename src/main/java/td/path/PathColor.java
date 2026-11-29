@@ -1,8 +1,8 @@
 package td.path;
 
 /**
- * A path's colour as plain RGB, so render commands can carry it without AWT. {@link #DEFAULT} is
- * white.
+ * A path's colour as plain RGB, so render commands can carry it without AWT: level content, not a UI colour role.
+ * {@link #DEFAULT} is white.
  */
 public record PathColor(int r, int g, int b) {
 
