@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import td.enemy.Rank;
 import td.level.LevelOutcome;
 import td.ui.RoundStrip.State;
+import td.ui.paint.PictogramCatalogue;
 import td.wave.RoundSummary;
 import td.wave.WaveProgress;
 

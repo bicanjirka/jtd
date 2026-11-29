@@ -2,6 +2,9 @@ package td.ui;
 
 import td.economy.StatusTerm;
 import td.level.LevelOutcome;
+import td.ui.paint.Hud;
+import td.ui.paint.RoleColors;
+import td.ui.paint.TermIconPainter;
 import td.ui.render.InfoSheet;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
@@ -128,7 +131,7 @@ public class PanelWaveInfo extends JPanel {
     private void initComponents() {
         setLayout(new GridBagLayout());
         setBackground(Hud.BACKGROUND);
-        setBorder(Hud.panelBorder("Waves"));
+        setBorder(HudControls.panelBorder("Waves"));
 
         this.nowSide.setLayout(new GridBagLayout());
         this.nowSide.setBackground(Hud.BACKGROUND);
@@ -137,7 +140,7 @@ public class PanelWaveInfo extends JPanel {
 
         this.nextSection.setLayout(new GridBagLayout());
         this.nextSection.setBackground(Hud.BACKGROUND);
-        this.nextSection.setBorder(Hud.ruleAboveBorder(RULE_GAP));
+        this.nextSection.setBorder(HudControls.ruleAboveBorder(RULE_GAP));
         this.nextSection.add(this.nextHeading, stacked(0, 0));
         this.nextSection.add(this.nextSide, stacked(1, 0));
 

@@ -1,6 +1,6 @@
 package td.ui.render;
 
-/** How a tower is drawn, keeping the frame model AWT-free; {@code td.ui.TowerLooks} and
+/** How a tower is drawn, keeping the frame model AWT-free; {@code td.ui.paint.TowerLooks} and
  * {@code td.ui.TowerFoundations} hold each one's art. A fork or a pick that changes what a tower is has a look of its own. */
 public enum TowerLook {
     SNIPER,

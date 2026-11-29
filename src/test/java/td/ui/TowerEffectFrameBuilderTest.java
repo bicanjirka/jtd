@@ -7,6 +7,7 @@ import td.stat.DisruptionAura;
 import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.ui.render.MarkerLook;
+import td.ui.render.PlacedDraw;
 import td.ui.render.RefundMarkDraw;
 import td.ui.render.TowerStatusDraw;
 import td.world.GameWorld;

@@ -5,6 +5,8 @@ import td.economy.EconomyState;
 import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.tower.TowerInspection;
+import td.ui.paint.Hud;
+import td.ui.paint.TowerLooks;
 import td.ui.render.InfoSheet;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
@@ -185,7 +187,7 @@ public class PanelTowerSelector extends JPanel implements EconomyListener {
         setLayout(new GridBagLayout());
 
         setBackground(Hud.BACKGROUND);
-        setBorder(Hud.panelBorder("Towers"));
+        setBorder(HudControls.panelBorder("Towers"));
         setForeground(Hud.FOREGROUND);
     }
 

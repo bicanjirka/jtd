@@ -1,5 +1,6 @@
 package td.ui;
 
+import td.ui.paint.TowerLooks;
 import td.ui.render.TowerLook;
 
 import java.awt.Color;

@@ -2,6 +2,10 @@ package td.ui;
 
 import td.term.TermNumbers;
 import td.term.TermText;
+import td.ui.paint.Hud;
+import td.ui.paint.MarkerLooks;
+import td.ui.paint.RoleColors;
+import td.ui.paint.TermIconPainter;
 import td.ui.render.ColorRole;
 import td.ui.render.IconFace;
 import td.ui.render.InfoSheet;

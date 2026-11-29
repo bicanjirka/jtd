@@ -4,6 +4,7 @@ import td.tower.splash.Blast;
 import td.tower.splash.Bolt;
 import td.tower.splash.BoltKind;
 import td.tower.splash.SplashTower;
+import td.ui.paint.MomentLength;
 import td.ui.render.BeamDraw;
 import td.ui.render.EffectLook;
 import td.ui.render.EnemyBodyDraw;

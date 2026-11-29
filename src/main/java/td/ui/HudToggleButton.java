@@ -1,5 +1,6 @@
 package td.ui;
 
+import td.ui.paint.Hud;
 import td.util.ThreadConfined;
 
 import javax.swing.JToggleButton;
@@ -21,7 +22,7 @@ final class HudToggleButton extends JToggleButton {
     private ControlFace face = ControlFace.button();
 
     HudToggleButton() {
-        Hud.styleControl(this);
+        HudControls.styleControl(this);
     }
 
     ControlFace face() {
@@ -53,6 +54,6 @@ final class HudToggleButton extends JToggleButton {
     /** Does not call {@code super}: the look-and-feel must not paint this control. */
     @Override
     protected void paintComponent(Graphics g) {
-        Hud.paintControl(g, this, this.face);
+        HudControls.paintControl(g, this, this.face);
     }
 }

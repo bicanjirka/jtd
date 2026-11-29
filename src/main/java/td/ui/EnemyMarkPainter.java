@@ -1,6 +1,11 @@
 package td.ui;
 
 import td.term.Term;
+import td.ui.paint.ColorAlpha;
+import td.ui.paint.MarkerLooks;
+import td.ui.paint.Pictogram;
+import td.ui.paint.PictogramCatalogue;
+import td.ui.paint.TermIconPainter;
 import td.ui.render.AffixPipsDraw;
 import td.ui.render.EnemyBarsDraw;
 import td.ui.render.EnemyDotsDraw;

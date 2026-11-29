@@ -1,6 +1,11 @@
 package td.ui;
 
 import td.path.PathColor;
+import td.ui.paint.ColorAlpha;
+import td.ui.paint.GlyphShapes;
+import td.ui.paint.Hud;
+import td.ui.paint.SoftLine;
+import td.ui.paint.Stamps;
 import td.ui.render.CellDraw;
 import td.ui.render.CellGridDraw;
 import td.ui.render.PathMarkerBrightness;

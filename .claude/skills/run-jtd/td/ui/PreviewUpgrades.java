@@ -1,5 +1,9 @@
 package td.ui;
 
+import td.ui.paint.Hud;
+import td.ui.paint.PictogramCatalogue;
+import td.ui.paint.TermIconPainter;
+
 import java.util.Optional;
 import td.tower.upgrade.UpgradeState;
 import td.GameEngine;

@@ -3,6 +3,8 @@ package td.ui;
 import td.level.LevelDefinition;
 import td.path.PathBuilder;
 import td.path.Vec2;
+import td.ui.paint.Hud;
+import td.ui.paint.TextTint;
 import td.wave.PathDefinition;
 
 import javax.swing.BorderFactory;

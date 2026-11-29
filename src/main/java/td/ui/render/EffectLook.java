@@ -2,7 +2,7 @@ package td.ui.render;
 
 /**
  * How what a tower sends or does is coloured (its beams, streaks, blasts' rings and discs, shells, stones, missiles and
- * smoke), keeping the frame model AWT-free; {@code td.ui.EffectLooks} holds each one's colour.
+ * smoke), keeping the frame model AWT-free; {@code td.ui.paint.EffectLooks} holds each one's colour.
  */
 public enum EffectLook implements ColorRole {
     /** A Beacon's ray to an enemy it reveals. */

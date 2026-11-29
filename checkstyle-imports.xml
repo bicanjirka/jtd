@@ -183,11 +183,22 @@
             <allow class="td.cell.CellHighlight"/>
             <disallow pkg="td"/>
         </subpackage>
+        <!-- What every painter shares: role colours, tones, light, kept pictures, pictograms. No actor, no Swing. -->
+        <subpackage name="paint">
+            <disallow pkg="javax.swing"/>
+            <allow pkg="td.ui.paint"/>
+            <allow pkg="td.ui.render"/>
+            <allow pkg="td.board"/>
+            <allow pkg="td.path"/>
+            <allow pkg="td.term"/>
+            <allow pkg="td.util"/>
+            <disallow pkg="td"/>
+        </subpackage>
         <!--
           A frame is described on the game loop and painted on the EDT: what builds one never touches AWT. A sheet's
           text and the layout math a painter is placed by are values too.
         -->
-        <file name=".*FrameBuilder|BoardRenderer|DrawHeight|TowerAnchors|.*SheetText|.*StatText|StatRowText|UpgradeTreeLayout|SlotRowLayout"
+        <file name=".*FrameBuilder|BoardRenderer|TowerAnchors|.*SheetText|.*StatText|StatRowText|UpgradeTreeLayout|SlotRowLayout"
               regex="true">
             <disallow pkg="javax.swing"/>
             <disallow pkg="java.awt"/>

@@ -9,6 +9,7 @@ import td.enemy.Rank;
 import td.term.Side;
 import td.term.TermNumbers;
 import td.tower.TowerTerm;
+import td.ui.paint.Hud;
 import td.ui.render.Palette;
 import td.util.ThreadConfined;
 import td.wave.WaveScriptSuggestions.Result;
@@ -425,7 +426,7 @@ public class PanelDev extends JPanel implements CellReadout {
     private void initComponents() {
         setLayout(new GridBagLayout());
         setBackground(Hud.BACKGROUND);
-        setBorder(Hud.panelBorder("Dev · ctrl+shift+d · alt+h help"));
+        setBorder(HudControls.panelBorder("Dev · ctrl+shift+d · alt+h help"));
 
         this.script.getDocument().addDocumentListener(new DocumentListener() {
             @Override
@@ -678,7 +679,7 @@ public class PanelDev extends JPanel implements CellReadout {
         });
         if (!this.submitButtons.contains(button)) {
             this.submitButtons.add(button);
-            button.setBorder(Hud.paddingForChip(button, GameKey.CONFIRM.chip()));
+            button.setBorder(HudControls.paddingForChip(button, GameKey.CONFIRM.chip()));
         }
         field.addFocusListener(new FocusAdapter() {
             @Override

@@ -3,6 +3,7 @@ package td.ui;
 import org.junit.jupiter.api.Test;
 import td.fixtures.FakeTerm;
 import td.term.TermText;
+import td.ui.paint.TermIconPainter;
 import td.ui.render.IconFace;
 import td.ui.render.Palette;
 import td.wave.WaveScriptSuggestions.Candidate;

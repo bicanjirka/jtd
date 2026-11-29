@@ -1,6 +1,7 @@
 package td.ui;
 
 import td.term.TermNumbers;
+import td.ui.paint.Hud;
 import td.util.ThreadConfined;
 
 import java.awt.BasicStroke;

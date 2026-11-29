@@ -16,6 +16,7 @@ import td.tower.sniper.SniperTower;
 import td.tower.splash.SplashTower;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
+import td.ui.paint.MomentLength;
 import td.ui.render.LoadedShell;
 import td.ui.render.Palette;
 import td.ui.render.TowerCue;

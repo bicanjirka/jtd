@@ -9,6 +9,7 @@ import td.enemy.HurtSpeedTrait;
 import td.enemy.Rank;
 import td.enemy.TraitTerm;
 import td.fixtures.EnemyFixtures;
+import td.fixtures.EventDispatchThreadExtension;
 import td.fixtures.WorldFixtures;
 import td.stat.EnemyStat;
 import td.stat.StatWording;

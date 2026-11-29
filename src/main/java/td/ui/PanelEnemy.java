@@ -9,6 +9,7 @@ import td.enemy.SpawnParameters;
 import td.path.Path;
 import td.path.Vec2;
 import td.stat.StatWording;
+import td.ui.paint.Hud;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
 import td.util.ThreadConfined;

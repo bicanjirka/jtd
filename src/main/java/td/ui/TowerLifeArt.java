@@ -1,5 +1,7 @@
 package td.ui;
 
+import td.ui.paint.Easing;
+import td.ui.paint.Glows;
 import td.ui.render.FlockDraw;
 import td.ui.render.FlockLook;
 import td.ui.render.NestDraw;

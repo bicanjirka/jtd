@@ -4,6 +4,7 @@ import td.economy.EconomyState;
 import td.economy.StatusTerm;
 import td.level.LevelOutcome;
 import td.term.TermText;
+import td.ui.paint.Hud;
 import td.ui.render.InfoSheet;
 import td.ui.render.Palette;
 import td.ui.render.SheetLine;

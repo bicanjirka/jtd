@@ -1,5 +1,6 @@
 package td.ui;
 
+import td.ui.paint.Hud;
 import td.ui.render.InfoSheet;
 import td.util.ThreadConfined;
 
@@ -51,7 +52,7 @@ public final class ConfirmPopup extends JPanel {
         this.onConfirm = onConfirm;
         this.onCancel = onCancel;
         this.setBackground(BACKGROUND);
-        this.setBorder(BorderFactory.createCompoundBorder(Hud.outlineBorder(), new EmptyBorder(6, 8, 6, 8)));
+        this.setBorder(BorderFactory.createCompoundBorder(HudControls.outlineBorder(), new EmptyBorder(6, 8, 6, 8)));
         TooltipPanel content = new TooltipPanel();
         content.setBorder(new EmptyBorder(0, 0, 0, 0));
         content.show(sheet);

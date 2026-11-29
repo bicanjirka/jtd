@@ -12,6 +12,7 @@ import td.ui.UpgradeTreeLayout.Spot;
 import td.ui.UpgradeTreePainter.Floor;
 import td.ui.UpgradeTreePainter.Highlight;
 import td.ui.UpgradeTreePainter.Mark;
+import td.ui.paint.Hud;
 import td.ui.render.InfoSheet;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
@@ -74,7 +75,7 @@ public class PanelUpgradeTree extends JPanel implements EconomyListener {
 
     public PanelUpgradeTree() {
         this.setBackground(Hud.BACKGROUND);
-        this.setBorder(Hud.panelBorder("Upgrades"));
+        this.setBorder(HudControls.panelBorder("Upgrades"));
         MouseAdapter mouse = new MouseAdapter() {
             @Override
             public void mouseMoved(MouseEvent event) {

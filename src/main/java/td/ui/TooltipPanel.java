@@ -1,6 +1,7 @@
 package td.ui;
 
 import td.term.TermText;
+import td.ui.paint.Hud;
 import td.ui.render.InfoSheet;
 import td.ui.render.SheetLine;
 import td.util.ThreadConfined;
@@ -44,7 +45,7 @@ final class TooltipPanel extends JPanel {
     TooltipPanel() {
         super(new BorderLayout());
         this.setBackground(BACKGROUND);
-        this.setBorder(BorderFactory.createCompoundBorder(Hud.outlineBorder(), new EmptyBorder(4, 6, 4, 6)));
+        this.setBorder(BorderFactory.createCompoundBorder(HudControls.outlineBorder(), new EmptyBorder(4, 6, 4, 6)));
         this.pane.setBackground(BACKGROUND);
         this.add(this.pane, BorderLayout.CENTER);
     }

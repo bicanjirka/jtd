@@ -1,5 +1,7 @@
 package td.ui;
 
+import td.ui.paint.Hud;
+import td.ui.paint.TermIconPainter;
 import td.ui.render.InfoSheet;
 import td.ui.render.SheetLine;
 import td.util.ThreadConfined;

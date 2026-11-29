@@ -1,5 +1,8 @@
 package td.ui;
 
+import td.ui.paint.ColorAlpha;
+import td.ui.paint.EffectLooks;
+import td.ui.paint.Tones;
 import td.ui.render.CannonballDraw;
 import td.ui.render.EffectLook;
 import td.ui.render.MissileDraw;

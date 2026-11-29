@@ -1,5 +1,10 @@
 package td.ui;
 
+import td.ui.paint.RoleColors;
+import td.ui.paint.SceneLight;
+import td.ui.paint.Tones;
+import td.ui.paint.TowerLooks;
+
 import td.board.BoardGround;
 import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;

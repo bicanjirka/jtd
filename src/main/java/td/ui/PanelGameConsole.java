@@ -1,6 +1,7 @@
 package td.ui;
 
 import td.tower.Tower;
+import td.ui.paint.Hud;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 
@@ -74,9 +75,9 @@ public class PanelGameConsole extends JPanel {
 
     /** The loaded level's colour on the panel titles. */
     public void setVoice(Color voice) {
-        Hud.setPanelTitleColor(this.panelTowerInfo, voice);
-        Hud.setPanelTitleColor(this.panelWaveInfo, voice);
-        Hud.setPanelTitleColor(this.panelUpgradeTree, voice);
+        HudControls.setPanelTitleColor(this.panelTowerInfo, voice);
+        HudControls.setPanelTitleColor(this.panelWaveInfo, voice);
+        HudControls.setPanelTitleColor(this.panelUpgradeTree, voice);
     }
 
     public void setLevelEnded(boolean ended) {

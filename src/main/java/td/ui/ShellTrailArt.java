@@ -1,5 +1,6 @@
 package td.ui;
 
+import td.ui.paint.MarkerLooks;
 import td.ui.render.MarkerLook;
 import td.ui.render.ShellTrail;
 import td.ui.render.TrailLook;

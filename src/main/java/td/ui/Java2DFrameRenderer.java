@@ -1,6 +1,8 @@
 package td.ui;
 
 import td.board.BoardLight;
+import td.ui.paint.KeptPatches;
+import td.ui.paint.SceneLight;
 import td.ui.render.BlastGroundDraw;
 import td.ui.render.BoardDraw;
 import td.ui.render.CellDraw;

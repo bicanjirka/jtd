@@ -18,6 +18,7 @@ import td.ui.render.CellGridDraw;
 import td.ui.render.InfoSheet;
 import td.ui.render.MissileDraw;
 import td.ui.render.PathMarkerDraw;
+import td.ui.render.PlacedDraw;
 import td.ui.render.ProjectileDraw;
 import td.ui.render.RenderFrame;
 import td.ui.render.SmokeDraw;
@@ -141,7 +142,7 @@ public final class BoardRenderer {
         }
         for (ZonePatchDraw patch : zones) {
             for (ZoneDraw zone : patch.discs()) {
-                if (ZoneLooks.stands(patch.look())) {
+                if (ZoneDetails.stands(patch.look())) {
                     placed.add(PlacedDraw.of(new ZoneDetailDraw(patch.look(), zone), zone.centerY()));
                 }
                 int count = GroundArt.pieces(patch.look(), zone, scale);

@@ -3,6 +3,7 @@ package td.ui;
 import td.tower.Tower;
 import td.tower.pulse.PulseTower;
 import td.tower.pulse.StoneLook;
+import td.ui.paint.MomentLength;
 import td.ui.render.RingDraw;
 import td.ui.render.ShadowDraw;
 import td.ui.render.WardOutlineDraw;

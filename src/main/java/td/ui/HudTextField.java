@@ -1,5 +1,6 @@
 package td.ui;
 
+import td.ui.paint.Hud;
 import td.util.ThreadConfined;
 
 import javax.swing.JTextField;
@@ -40,7 +41,7 @@ final class HudTextField extends JTextField {
         setCaretColor(Hud.FOREGROUND);
         setSelectionColor(SELECTION);
         setSelectedTextColor(Hud.FOREGROUND);
-        setBorder(Hud.controlBorder(2, 4));
+        setBorder(HudControls.controlBorder(2, 4));
         setOpaque(false);
     }
 

@@ -1,5 +1,11 @@
 package td.ui;
 
+import td.ui.paint.ColorAlpha;
+import td.ui.paint.GlyphShapes;
+import td.ui.paint.Hud;
+import td.ui.paint.MarkerLooks;
+import td.ui.paint.SceneLight;
+import td.ui.paint.SoftLine;
 import td.ui.render.AffixPipsDraw;
 import td.ui.render.CritSparkDraw;
 import td.ui.render.EffectPulseDraw;

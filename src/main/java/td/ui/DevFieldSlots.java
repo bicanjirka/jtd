@@ -1,6 +1,7 @@
 package td.ui;
 
 import td.dev.DevField;
+import td.ui.paint.Hud;
 import td.util.ThreadConfined;
 
 import javax.swing.JComponent;

@@ -114,7 +114,7 @@ keeps the seam honest.
   `PaintedIcon`) so it stays sharp at every HiDPI scale; only a tower tile shows an image, the tower's
   own board sprite rendered through the pipeline. Before choosing a colour, read `docs/UI.md`.
 - Every control is a `HudButton`/`HudToggleButton`, every text input a `HudTextField` (Swing's
-  basic UI, never the platform's), and every border comes from `Hud`. Controls
+  basic UI, never the platform's), and every border comes from `HudControls`. Controls
   override `paintComponent` without calling `super`, so the look-and-feel paints nothing but its
   listeners still work. A control varies only by its foreground (text) colour and its `ControlFace`: a
   button (a command: neutral border) or a tile (something to buy or pick: bordered in its accent), and its key

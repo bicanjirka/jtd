@@ -1,5 +1,6 @@
 package td.ui;
 
+import td.ui.paint.EffectLooks;
 import td.ui.render.EffectLook;
 import td.ui.render.LoadedMissile;
 

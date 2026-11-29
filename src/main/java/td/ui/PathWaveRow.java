@@ -2,6 +2,7 @@ package td.ui;
 
 import td.enemy.EnemyDefinition;
 import td.path.PathColor;
+import td.ui.paint.Hud;
 import td.ui.render.PathMarkerBrightness;
 import td.ui.render.PathMarkerDraw;
 import td.ui.render.PathMarkerShape;

@@ -1,5 +1,7 @@
 package td.ui;
 
+import td.ui.paint.SceneLight;
+import td.ui.paint.Tones;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyLook;
 

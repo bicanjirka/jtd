@@ -6,6 +6,7 @@ import td.economy.Refund;
 import td.economy.SellRefund;
 import td.term.TermText;
 import td.tower.Tower;
+import td.ui.paint.Hud;
 import td.ui.render.InfoSheet;
 import td.ui.render.Palette;
 import td.ui.render.SheetLine;
@@ -247,7 +248,7 @@ public class PanelTowerInfo extends JPanel implements EconomyListener {
     private void layOut() {
         this.setLayout(new GridBagLayout());
         this.setBackground(Hud.BACKGROUND);
-        this.setBorder(Hud.panelBorder("Info"));
+        this.setBorder(HudControls.panelBorder("Info"));
         this.setForeground(Hud.FOREGROUND);
         this.setMaximumSize(new Dimension(200, Integer.MAX_VALUE));
         this.setMinimumSize(new Dimension(200, 150));

@@ -1,5 +1,7 @@
 package td.ui;
 
+import td.ui.paint.GlyphShapes;
+
 import java.awt.Shape;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Area;

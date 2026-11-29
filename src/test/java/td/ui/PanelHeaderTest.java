@@ -5,6 +5,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import td.economy.EconomyState;
 import td.economy.StatusTerm;
 import td.enemy.Rank;
+import td.fixtures.EventDispatchThreadExtension;
 import td.level.LevelOutcome;
 import td.util.TickSpeed;
 import td.wave.RoundSummary;

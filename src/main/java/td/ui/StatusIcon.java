@@ -1,6 +1,11 @@
 package td.ui;
 
 import td.economy.StatusTerm;
+import td.ui.paint.Hud;
+import td.ui.paint.Pictogram;
+import td.ui.paint.PictogramCatalogue;
+import td.ui.paint.RoleColors;
+import td.ui.paint.TermIconPainter;
 import td.ui.render.Palette;
 import td.util.ThreadConfined;
 

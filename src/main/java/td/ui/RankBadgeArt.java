@@ -1,5 +1,7 @@
 package td.ui;
 
+import td.ui.paint.GlyphShapes;
+import td.ui.paint.MarkerLooks;
 import td.ui.render.MarkerLook;
 import td.ui.render.RankBadge;
 

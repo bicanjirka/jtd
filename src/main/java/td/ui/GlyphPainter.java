@@ -1,5 +1,9 @@
 package td.ui;
 
+import td.ui.paint.CashMark;
+import td.ui.paint.GlyphShapes;
+import td.ui.paint.Hud;
+import td.ui.paint.RoleColors;
 import td.ui.render.ColorRole;
 import td.ui.render.EnemyLook;
 import td.ui.render.SheetLine;

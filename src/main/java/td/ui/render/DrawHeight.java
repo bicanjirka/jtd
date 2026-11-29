@@ -1,0 +1,40 @@
+package td.ui.render;
+
+
+/**
+ * How high a board visual stands, lowest first: the board paints height by height and, inside one, from the far edge
+ * to the near one. What belongs to a tower or an enemy stands at its foot, so it is painted with it.
+ */
+enum DrawHeight {
+    /** Flat on the ground, under everything that stands. */
+    GROUND,
+    /** Towers, enemies and what is on them or moves at them. */
+    STANDING,
+    /** What flies or rises a little: shots, beams, flames, a shell's blast. */
+    LOW_AIR,
+    /** What the player reads off an enemy or a tower: bars, badges, marks. */
+    SIGNAL,
+    /** What towers over the board: the nest and its birds, missiles, a bolt from the sky, a nuke's cloud. */
+    HIGH_AIR;
+
+    static DrawHeight of(BoardDraw draw) {
+        return switch (draw) {
+            // The kinds every frame holds most of come first: the switch tries its cases in turn.
+            case TowerGroundDraw _ -> GROUND;
+            case TowerSpriteDraw _, EnemyBodyDraw _ -> STANDING;
+            case EnemyBarsDraw _, EnemyDotsDraw _, RankBadgeDraw _, AffixPipsDraw _, HexRuneDraw _, MissMarkDraw _,
+                 TollMarkDraw _, SilenceMarkDraw _, TowerStatusDraw _, RefundMarkDraw _, UpgradeArrowDraw _ -> SIGNAL;
+            case EnemyRingDraw ring -> ring.look() == MarkerLook.SELECTION ? SIGNAL : GROUND;
+            case BlastGroundDraw _, SplashDraw _, RingDraw _, ShadowDraw _, WardOutlineDraw _, IceWakeDraw _,
+                 SpellBlastDraw _, LightEdgeDraw _ -> GROUND;
+            case ZoneDetailDraw _, ZoneGroundPieceDraw _, EnemyFadeDraw _, EnemyEmissionDraw _, EnemyTintDraw _,
+                 EnemyIceDraw _, EnemyEggDraw _, EnemyBurstDraw _, EffectPulseDraw _, CritSparkDraw _, ShockDraw _,
+                 ExecutionDraw _, LitEnemyDraw _, CasingDraw _, SteamDraw _, ShellCarryDraw _, MuzzleBlastDraw _,
+                 FootDustDraw _, PumpSteamDraw _, EmbersDraw _ -> STANDING;
+            case BeamDraw _, TracerDraw _, BulletDraw _, LaserDraw _, FlameDraw _, CannonballDraw _,
+                 SpellOrbDraw _, CurseDraw _ -> LOW_AIR;
+            case BlastDraw blast -> blast.look() == BlastLook.NUKE ? HIGH_AIR : LOW_AIR;
+            case NestDraw _, FlockDraw _, MissileDraw _, SmokeDraw _, ThunderboltDraw _ -> HIGH_AIR;
+        };
+    }
+}

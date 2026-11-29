@@ -4,6 +4,8 @@ import td.ui.TowerFoundations.Build;
 import td.ui.TowerFoundations.Kind;
 import td.ui.TowerFoundations.Life;
 import td.ui.TowerFoundations.Part;
+import td.ui.paint.Easing;
+import td.ui.paint.Tones;
 import td.ui.render.LoadedShell;
 import td.ui.render.TowerCue;
 import td.ui.render.TowerLook;

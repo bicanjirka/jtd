@@ -1,5 +1,7 @@
 package td.ui;
 
+import td.ui.paint.Easing;
+import td.ui.paint.GlyphShapes;
 import td.ui.render.EnemyBurstDraw;
 import td.ui.render.EnemyEggDraw;
 import td.ui.render.EnemyEmissionDraw;

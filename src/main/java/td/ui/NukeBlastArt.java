@@ -2,6 +2,8 @@ package td.ui;
 
 import td.ui.ParticleArt.Bank;
 import td.ui.ParticleArt.Puff;
+import td.ui.paint.Easing;
+import td.ui.paint.Tones;
 import td.ui.render.BlastDraw;
 import td.ui.render.BoardFlashDraw;
 import td.ui.render.EnemyBodyDraw;

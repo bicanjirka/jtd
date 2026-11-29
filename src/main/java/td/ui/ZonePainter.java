@@ -1,5 +1,12 @@
 package td.ui;
 
+import td.ui.paint.ColorAlpha;
+import td.ui.paint.Glows;
+import td.ui.paint.KeptPatches;
+import td.ui.paint.SceneLight;
+import td.ui.paint.Stamps;
+import td.ui.paint.Tones;
+import td.ui.paint.ZoneLooks;
 import td.ui.render.ZoneArcDraw;
 import td.ui.render.ZoneDraw;
 import td.ui.render.ZoneLook;
@@ -56,7 +63,7 @@ final class ZonePainter {
 
     /** One patch on the floor: a payload ground in its own art, any other from its kept picture with what lies on it. */
     void paintPatch(Graphics2D g2, ZonePatchDraw patch, int scale, SceneLight light) {
-        ZoneLooks.of(patch.look()).payload().ifPresentOrElse(ground -> GroundArt.paint(g2, patch, scale, ground), () -> {
+        ZoneDetails.of(patch.look()).payload().ifPresentOrElse(ground -> GroundArt.paint(g2, patch, scale, ground), () -> {
             this.keptPatches.paint(g2, patch, ZONE_EDGE_REACH, ZonePainter::paintZoneGround);
             this.paintZoneDetails(g2, patch, light);
         });
@@ -106,7 +113,7 @@ final class ZonePainter {
 
     /** What lies on each disc of a patch, over its ground; what stands on one is painted in the scene. */
     private void paintZoneDetails(Graphics2D g2, ZonePatchDraw patch, SceneLight light) {
-        ZoneLooks.Row row = ZoneLooks.of(patch.look());
+        ZoneDetails.Row row = ZoneDetails.of(patch.look());
         if (row.stands()) {
             return;
         }
@@ -117,7 +124,7 @@ final class ZonePainter {
 
     /** What lies or stands on one disc of a zone of {@code look}; most zones have nothing. */
     void paintDetail(Graphics2D g2, ZoneLook look, ZoneDraw zone, SceneLight light) {
-        ZoneLooks.of(look).detail().paint(g2, zone, light);
+        ZoneDetails.of(look).detail().paint(g2, zone, light);
     }
 
     /** A Gravity field darkens toward its stone. */

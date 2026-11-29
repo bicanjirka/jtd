@@ -1,5 +1,8 @@
 package td.ui;
 
+import td.ui.paint.Easing;
+import td.ui.paint.Stamps;
+import td.ui.paint.Tones;
 import td.ui.render.BlastDraw;
 
 import java.awt.BasicStroke;

@@ -1,5 +1,7 @@
 package td.ui;
 
+import td.ui.paint.CashMark;
+import td.ui.paint.EffectLooks;
 import td.ui.render.BeamDraw;
 import td.ui.render.BlastDraw;
 import td.ui.render.BulletDraw;

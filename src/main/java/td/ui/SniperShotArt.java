@@ -1,5 +1,6 @@
 package td.ui;
 
+import td.ui.paint.Easing;
 import td.ui.render.BulletDraw;
 import td.ui.render.BulletRound;
 import td.ui.render.ExecutionDraw;

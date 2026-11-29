@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import td.level.LevelDefinition;
 import td.level.LevelOutcome;
+import td.ui.paint.Hud;
 import td.util.ThreadConfined;
 
 import javax.swing.JFrame;
@@ -267,7 +268,7 @@ public final class GameScreen {
         Color voice = Hud.voiceOf(level.cardColor());
         this.header.setVoice(voice);
         this.console.setVoice(voice);
-        Hud.setPanelTitleColor(this.shop, voice);
-        Hud.setPanelTitleColor(this.dev, voice);
+        HudControls.setPanelTitleColor(this.shop, voice);
+        HudControls.setPanelTitleColor(this.dev, voice);
     }
 }

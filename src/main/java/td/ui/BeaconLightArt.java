@@ -1,5 +1,8 @@
 package td.ui;
 
+import td.ui.paint.EffectLooks;
+import td.ui.paint.MarkerLooks;
+import td.ui.paint.RoleColors;
 import td.ui.render.EffectLook;
 import td.ui.render.LightArc;
 import td.ui.render.LightEdgeDraw;

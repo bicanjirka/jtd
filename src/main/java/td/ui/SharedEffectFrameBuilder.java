@@ -1,6 +1,7 @@
 package td.ui;
 
 import td.ui.render.BoardDraw;
+import td.ui.render.PlacedDraw;
 import td.ui.render.TowerEffectDraw;
 import td.util.ThreadConfined;
 import td.util.TickRate;

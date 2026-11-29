@@ -1,5 +1,8 @@
 package td.ui;
 
+import td.ui.paint.EffectLooks;
+import td.ui.paint.SceneLight;
+import td.ui.paint.Stamps;
 import td.ui.render.EffectLook;
 import td.ui.render.TowerSpriteDraw;
 

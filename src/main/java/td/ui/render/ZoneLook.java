@@ -1,7 +1,7 @@
 package td.ui.render;
 
 /**
- * How a patch of ground zone or field is drawn, keeping the frame model AWT-free; {@code td.ui.ZoneLooks} holds each
+ * How a patch of ground zone or field is drawn, keeping the frame model AWT-free; {@code td.ui.paint.ZoneLooks} holds each
  * one's art. Patches are drawn in this order.
  */
 public enum ZoneLook implements ColorRole {

@@ -1,6 +1,7 @@
 package td.ui;
 
 import org.junit.jupiter.api.Test;
+import td.ui.paint.TermIconPainter;
 
 import java.awt.Point;
 

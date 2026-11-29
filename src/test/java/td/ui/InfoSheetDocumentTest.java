@@ -3,6 +3,8 @@ package td.ui;
 import org.junit.jupiter.api.Test;
 import td.effect.EffectKind;
 import td.term.TermText;
+import td.ui.paint.Hud;
+import td.ui.paint.TermIconPainter;
 import td.ui.render.IconFace;
 import td.ui.render.InfoSheet;
 import td.ui.render.SheetIcon;

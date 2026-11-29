@@ -33,14 +33,14 @@ final class GroundArt {
     private static final Color FROST_FILL = new Color(0x9fd4f2);
     private static final Color FROST_EDGE = new Color(0xe6f8ff);
     private static final Color RIME = new Color(0xf0faff);
-    static final ZoneLooks.GroundPieces FLAME_PIECES = new Flames();
-    static final ZoneLooks.GroundPieces SHARD_PIECES = new Shards();
+    static final ZoneDetails.GroundPieces FLAME_PIECES = new Flames();
+    static final ZoneDetails.GroundPieces SHARD_PIECES = new Shards();
 
     private GroundArt() {
     }
 
     /** One patch of payload ground in {@code art}, {@code unit} pixels to a cell. */
-    static void paint(Graphics2D g2, ZonePatchDraw patch, int unit, ZoneLooks.PayloadGround art) {
+    static void paint(Graphics2D g2, ZonePatchDraw patch, int unit, ZoneDetails.PayloadGround art) {
         Path2D ground = new Path2D.Float(Path2D.WIND_NON_ZERO);
         for (ZoneDraw zone : patch.discs()) {
             ground.append(ParticleArt.disc(zone.centerX(), zone.centerY(), zone.radius()), false);
@@ -187,21 +187,21 @@ final class GroundArt {
 
     /** How many pieces stand on disc {@code zone} of a patch of {@code look}: a burning ground's flames, frost's shards. */
     static int pieces(ZoneLook look, ZoneDraw zone, int unit) {
-        return ZoneLooks.of(look).pieces().count(zone, unit);
+        return ZoneDetails.of(look).pieces().count(zone, unit);
     }
 
     /** Where piece {@code piece} stands on its disc: its foot on the ground. */
     static double[] pieceAt(ZoneGroundPieceDraw piece) {
-        return ZoneLooks.of(piece.look()).pieces().at(piece);
+        return ZoneDetails.of(piece.look()).pieces().at(piece);
     }
 
     /** One piece standing on a payload ground, {@code unit} pixels to a cell. */
     static void piece(Graphics2D g2, ZoneGroundPieceDraw piece, int unit) {
-        ZoneLooks.of(piece.look()).pieces().paint(g2, piece, unit);
+        ZoneDetails.of(piece.look()).pieces().paint(g2, piece, unit);
     }
 
     /** A burning ground's flames. */
-    private static final class Flames implements ZoneLooks.GroundPieces {
+    private static final class Flames implements ZoneDetails.GroundPieces {
 
         @Override
         public int count(ZoneDraw zone, int unit) {
@@ -229,7 +229,7 @@ final class GroundArt {
     }
 
     /** Frost's shards of ice: a tall one in the middle, smaller ones round it. */
-    private static final class Shards implements ZoneLooks.GroundPieces {
+    private static final class Shards implements ZoneDetails.GroundPieces {
 
         @Override
         public int count(ZoneDraw zone, int unit) {

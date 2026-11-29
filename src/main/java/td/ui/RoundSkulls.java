@@ -1,5 +1,6 @@
 package td.ui;
 
+import td.ui.paint.StatusPictograms;
 import td.ui.render.IconFace;
 import td.ui.render.Palette;
 import td.wave.RoundSummary;

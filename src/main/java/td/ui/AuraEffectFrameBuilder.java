@@ -6,6 +6,7 @@ import td.tower.Tower;
 import td.tower.aura.AuraTower;
 import td.tower.aura.PrismArc;
 import td.tower.aura.RevealedEnemy;
+import td.ui.paint.MomentLength;
 import td.ui.render.BeamDraw;
 import td.ui.render.EffectLook;
 import td.ui.render.LightArc;

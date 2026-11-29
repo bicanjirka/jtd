@@ -1,6 +1,8 @@
 package td.ui;
 
 import td.ui.PulseFoundation.Rune;
+import td.ui.paint.Tones;
+import td.ui.paint.TowerLooks;
 import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
 import td.util.ThreadConfined;

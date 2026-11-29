@@ -1,5 +1,6 @@
 package td.ui;
 
+import td.ui.paint.TermIconPainter;
 import td.ui.render.IconFace;
 import td.ui.render.Palette;
 

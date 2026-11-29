@@ -2,6 +2,7 @@ package td.ui;
 
 import td.ui.ParticleArt.Bank;
 import td.ui.ParticleArt.Puff;
+import td.ui.paint.Easing;
 import td.ui.render.BlastDraw;
 
 import java.awt.Color;

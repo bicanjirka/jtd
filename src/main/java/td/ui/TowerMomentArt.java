@@ -1,5 +1,7 @@
 package td.ui;
 
+import td.ui.paint.Easing;
+import td.ui.paint.MomentLength;
 import td.ui.render.CasingDraw;
 import td.ui.render.EmbersDraw;
 import td.ui.render.FootDustDraw;

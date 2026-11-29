@@ -3,6 +3,7 @@ package td.ui;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import td.dev.DevField;
+import td.fixtures.EventDispatchThreadExtension;
 
 import java.util.ArrayList;
 import java.util.List;

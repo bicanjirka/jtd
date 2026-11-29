@@ -1,5 +1,6 @@
 package td.ui;
 
+import td.ui.paint.Hud;
 import td.util.ThreadConfined;
 
 import javax.swing.JButton;
@@ -19,7 +20,7 @@ final class HudButton extends JButton {
 
     HudButton(String text) {
         super(text);
-        Hud.styleControl(this);
+        HudControls.styleControl(this);
     }
 
     ControlFace face() {
@@ -51,6 +52,6 @@ final class HudButton extends JButton {
     /** Does not call {@code super}: the look-and-feel must not paint this control. */
     @Override
     protected void paintComponent(Graphics g) {
-        Hud.paintControl(g, this, this.face);
+        HudControls.paintControl(g, this, this.face);
     }
 }

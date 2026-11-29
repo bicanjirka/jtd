@@ -1,7 +1,7 @@
 package td.ui.render;
 
 /**
- * How a mark on or round an enemy, or on a tower, is drawn, keeping the frame model AWT-free; {@code td.ui.MarkerLooks}
+ * How a mark on or round an enemy, or on a tower, is drawn, keeping the frame model AWT-free; {@code td.ui.paint.MarkerLooks}
  * holds each one's colour. An effect kind's mark is the ring of an aura or a cast of it, and its tone in text.
  */
 public enum MarkerLook implements ColorRole {

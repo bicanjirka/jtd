@@ -2,6 +2,7 @@ package td.ui;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import td.fixtures.EventDispatchThreadExtension;
 
 import javax.swing.KeyStroke;
 

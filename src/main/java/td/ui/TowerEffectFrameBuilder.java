@@ -12,6 +12,7 @@ import td.tower.sniper.SniperTower;
 import td.tower.splash.SplashTower;
 import td.ui.render.BoardFlashDraw;
 import td.ui.render.MarkerLook;
+import td.ui.render.PlacedDraw;
 import td.ui.render.RefundMarkDraw;
 import td.ui.render.TowerStatusDraw;
 import td.util.ThreadConfined;

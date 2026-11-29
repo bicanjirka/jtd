@@ -1,5 +1,7 @@
 package td.ui;
 
+import td.ui.paint.GlyphShapes;
+import td.ui.paint.Tones;
 import td.ui.render.EnemyBarLook;
 import td.ui.render.EnemyDotLook;
 import td.ui.render.EnemyLook;

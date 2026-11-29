@@ -1,5 +1,7 @@
 package td.ui;
 
+import td.ui.paint.TermIconPainter;
+
 import java.awt.Point;
 import java.util.OptionalInt;
 

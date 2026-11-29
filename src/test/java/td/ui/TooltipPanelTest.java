@@ -2,6 +2,7 @@ package td.ui;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import td.fixtures.EventDispatchThreadExtension;
 import td.stat.StatBreakdown;
 import td.stat.StatKey;
 import td.stat.StatTerm;
