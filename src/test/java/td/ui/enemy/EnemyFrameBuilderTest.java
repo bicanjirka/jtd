@@ -12,6 +12,7 @@ import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyDefinition;
 import td.enemy.EnemyMob;
 import td.enemy.Rank;
+import td.enemy.StatAffix;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.path.Path;
@@ -154,7 +155,7 @@ class EnemyFrameBuilderTest {
 
     @Test
     void aHiddenEnemyShowsNoPips() {
-        EnemyMob enemy = EnemyFixtures.liveMob(contextWithStraightPath(), withAffixes(Affix.ARMORED));
+        EnemyMob enemy = EnemyFixtures.liveMob(contextWithStraightPath(), withAffixes(StatAffix.ARMORED));
         enemy.applyEffect(Effect.invisible(100, DamageSink.none()));
 
         assertThat(pipsOf(enemy)).isEmpty();

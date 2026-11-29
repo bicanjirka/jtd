@@ -27,7 +27,7 @@ class PictogramCatalogueTest {
     @Test
     void everyTermHasAPictogram() {
         List<String> missing = Stream.<Term[]>of(EffectKind.values(), TowerTerm.values(), TraitTerm.values(),
-                        AbilityTerm.values(), StatusTerm.values(), Affix.values(), ShapeKeyword.values())
+                        AbilityTerm.values(), StatusTerm.values(), Affix.all().toArray(Term[]::new), ShapeKeyword.values())
                 .flatMap(Arrays::stream)
                 .map(Term::key)
                 .filter(key -> PictogramCatalogue.of(key).isEmpty())

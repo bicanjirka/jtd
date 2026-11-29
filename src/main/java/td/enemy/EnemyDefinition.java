@@ -101,11 +101,11 @@ public record EnemyDefinition(
     }
 
     /**
-     * Applies {@code written} and records it. The affixes apply in their declared order, whatever the order written,
-     * so one that measures health measures what an earlier one added; the title keeps the written order.
+     * Applies {@code written} and records it. The affixes apply in {@link Affix#applicationOrder()}, whatever the order
+     * written, so one that measures health measures what an earlier one added; the title keeps the written order.
      */
     public EnemyDefinition withAffixes(List<Affix> written, AffixContext context) {
-        EnemyDefinition applied = written.stream().sorted()
+        EnemyDefinition applied = written.stream().sorted(Affix.applicationOrder())
                 .reduce(this, (definition, affix) -> affix.applyTo(definition, context), (_, b) -> b);
         List<Affix> affixes = new ArrayList<>(this.affixes);
         affixes.addAll(written);

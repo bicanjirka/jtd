@@ -1,11 +1,11 @@
 package td.wave;
 
 import org.junit.jupiter.api.Test;
-import td.enemy.Affix;
 import td.enemy.AffixContext;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
 import td.enemy.Rank;
+import td.enemy.TrickAffix;
 import td.fixtures.EnemyFixtures;
 
 import java.util.List;
@@ -21,13 +21,13 @@ class WaveContentTest {
     @Test
     void anAffixsBountyMultiplierScalesTheSlotsBountyRoundedOnceOverItsMembers() {
         EnemyDefinition poor = EnemyFixtures.simpleDefinition("grub")
-                .withAffixes(List.of(Affix.POOR), new AffixContext(Rank.GRUNT, 1f));
+                .withAffixes(List.of(TrickAffix.POOR), new AffixContext(Rank.GRUNT, 1f));
         int members = 5;
         WaveContent content = new WaveContent(List.of(new EnemySlot(poor, Rank.GRUNT, SpawnShape.line(members), false)));
 
         int bounty = content.bounty();
 
-        assertThat(bounty).isEqualTo(Math.round(poor.price() * Affix.POOR.bountyMultiplier() * members));
+        assertThat(bounty).isEqualTo(Math.round(poor.price() * TrickAffix.POOR.bountyMultiplier() * members));
     }
 
     @Test

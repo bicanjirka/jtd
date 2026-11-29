@@ -1,13 +1,15 @@
 package td.wave;
 
 import org.junit.jupiter.api.Test;
-import td.enemy.Affix;
+import td.enemy.AuraAffix;
 import td.enemy.BodyArchetype;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
 import td.enemy.Rank;
 import td.enemy.RankedEnemy;
 import td.enemy.SpawnParameters;
+import td.enemy.StatAffix;
+import td.enemy.TrickAffix;
 import td.fixtures.EnemyFixtures;
 import td.util.GameStartupException;
 
@@ -103,7 +105,7 @@ class WaveScriptTest {
         WaveContent content = WaveScript.parse("withered (hulking walker (knight)) ghost", Rank.GRUNT, this.catalog);
 
         assertThat(content.spawnSequence()).extracting(slot -> ((EnemySlot) slot).definition().affixes())
-                .containsExactly(List.of(Affix.WITHERED, Affix.HULKING), List.of(Affix.WITHERED), List.of());
+                .containsExactly(List.of(TrickAffix.WITHERED, TrickAffix.HULKING), List.of(TrickAffix.WITHERED), List.of());
     }
 
     @Test
@@ -304,7 +306,7 @@ class WaveScriptTest {
         WaveContent content = WaveScript.parse("elite flank armored walker", Rank.GRUNT, this.catalog);
 
         EnemySlot slot = (EnemySlot) content.spawnSequence().getFirst();
-        assertThat(slot.definition().affixes()).containsExactly(Affix.ARMORED);
+        assertThat(slot.definition().affixes()).containsExactly(StatAffix.ARMORED);
         assertThat(slot.rank()).isEqualTo(Rank.ELITE);
     }
 
@@ -360,14 +362,14 @@ class WaveScriptTest {
         WaveContent content = WaveScript.parse("line 4 commanding walker", Rank.GRUNT, this.catalog);
 
         assertThat(content.enemySet()).allSatisfy(definition ->
-                assertThat(definition.affixes()).containsExactly(Affix.COMMANDING));
+                assertThat(definition.affixes()).containsExactly(AuraAffix.COMMANDING));
     }
 
     @Test
     void anAffixWordCannotBeAnEnemyId() {
         EnemyCatalog catalog = new EnemyCatalog();
 
-        assertThatThrownBy(() -> catalog.register(EnemyFixtures.simpleDefinition(Affix.ARMORED.word())))
+        assertThatThrownBy(() -> catalog.register(EnemyFixtures.simpleDefinition(StatAffix.ARMORED.word())))
                 .isInstanceOf(GameStartupException.class);
     }
 

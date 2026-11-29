@@ -95,7 +95,7 @@ public final class PreviewUpgrades {
         all.addAll(Arrays.asList(StatusTerm.values()));
         all.addAll(Arrays.asList(TraitTerm.values()));
         all.addAll(Arrays.asList(AbilityTerm.values()));
-        all.addAll(Arrays.asList(Affix.values()));
+        all.addAll(Affix.all());
         all.forEach(term -> this.termsByTitle.putIfAbsent(term.title().toLowerCase(Locale.ROOT), term));
     }
 

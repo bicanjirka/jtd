@@ -271,12 +271,14 @@
           TowerKind (what a kind of tower brings to the tower it is built into; only ComposedTower calls it),
           TowerVisitor (one method per kind and a new kind must break every visitor: ADR 0032),
           UpgradeCondition (every condition answers the same questions about one node: record 0004),
-          Hex (what a hex kind decides; every caller sits in its tower's package).
+          Hex (what a hex kind decides; every caller sits in its tower's package),
+          Affix (sealed over the family enums, a closed catalogue of content rows: nothing outside can implement or fake
+          it, so its width costs no implementer anything; it is the enum's surface under another keyword).
         -->
         <module name="MatchXpath">
             <property name="id" value="wideInterface"/>
             <property name="query"
-                      value="//INTERFACE_DEF[count(./OBJBLOCK/METHOD_DEF[not(./MODIFIERS/LITERAL_STATIC)]) > 5][not(./IDENT[@text='TowerKind' or @text='TowerVisitor' or @text='UpgradeCondition' or @text='Hex'])]"/>
+                      value="//INTERFACE_DEF[count(./OBJBLOCK/METHOD_DEF[not(./MODIFIERS/LITERAL_STATIC)]) > 5][not(./IDENT[@text='TowerKind' or @text='TowerVisitor' or @text='UpgradeCondition' or @text='Hex' or @text='Affix'])]"/>
             <message key="matchxpath.match"
                      value="An interface a consumer depends on has one to five methods: split it along what its consumers use."/>
         </module>

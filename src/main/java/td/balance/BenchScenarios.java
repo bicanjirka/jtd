@@ -4,6 +4,7 @@ import td.enemy.Affix;
 import td.enemy.EnemyCatalog;
 import td.enemy.Rank;
 import td.enemy.RankedEnemy;
+import td.enemy.StatAffix;
 import td.level.LevelDefinition;
 import td.path.Point;
 import td.tower.TowerFactory;
@@ -81,8 +82,8 @@ final class BenchScenarios {
                 Scenario.stream("resist", "templar").testing("magic resist"),
                 Scenario.stream("hidden", "ghost").testing("enemies that fade out of sight"),
                 Scenario.stream("fast", "runner").testing("enemies that run faster the more they are hurt"),
-                Scenario.stream("elusive", PLAIN).with(Affix.ELUSIVE).testing("plain enemies that dodge aimed hits"),
-                Scenario.stream("regen", PLAIN).with(Affix.REGENERATING)
+                Scenario.stream("elusive", PLAIN).with(StatAffix.ELUSIVE).testing("plain enemies that dodge aimed hits"),
+                Scenario.stream("regen", PLAIN).with(StatAffix.REGENERATING)
                         .testing("plain enemies that heal themselves, for what turns a heal against them"),
                 Scenario.stream("tank", PLAIN).slowedTo(TANK_SPEED).besideTeam(FOCUS)
                         .testing("slow plain enemies under focused fire, for the damage a hex or a mark adds to what "

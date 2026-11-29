@@ -167,7 +167,7 @@ final class WaveScriptGrammar {
         if (carried.size() >= WaveScript.MAX_AFFIXES) {
             return List.of();
         }
-        return Stream.of(Affix.values())
+        return Affix.all().stream()
                 .filter(affix -> !carried.contains(affix) && carried.stream().noneMatch(affix::excludes))
                 .toList();
     }
@@ -252,7 +252,7 @@ final class WaveScriptGrammar {
         }
         boolean swarm = shape.filter(written -> written.keyword() == ShapeKeyword.SWARM).isPresent();
         return new NextWords(kinds, allowedAffixes(carried).stream()
-                .filter(affix -> !swarm || !affix.actsOnAllies()).toList());
+                .filter(affix -> !swarm || !affix.refusedOnSwarm()).toList());
     }
 
     private WaveSlot enemySlot(Cursor at, Defaults defaults, Words words) throws ScriptFault {
@@ -268,7 +268,7 @@ final class WaveScriptGrammar {
         EnemyDefinition definition = enemy.definitionFor(requested);
         boolean swarm = words.shape().filter(shape -> shape.keyword() == ShapeKeyword.SWARM).isPresent();
         for (Affix affix : affixes) {
-            if (swarm && affix.actsOnAllies()) {
+            if (swarm && affix.refusedOnSwarm()) {
                 throw at.fail("Affix '" + affix.word() + "' works on the allies near it, so it cannot go on a swarm,"
                         + " whose every member would cast it");
             }

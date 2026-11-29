@@ -52,7 +52,7 @@ public final class WaveScript {
                     Stream.of(EMPTY_TOKEN),
                     Stream.of(RankKeyword.values()).map(RankKeyword::token),
                     Stream.of(ShapeKeyword.values()).map(ShapeKeyword::token),
-                    Stream.of(Affix.values()).map(Affix::word))
+                    Affix.all().stream().map(Affix::word))
             .flatMap(tokens -> tokens).collect(Collectors.toUnmodifiableSet());
 
     /** How many affixes one slot may carry, its brackets' included. */

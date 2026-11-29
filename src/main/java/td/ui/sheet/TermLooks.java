@@ -73,7 +73,7 @@ public final class TermLooks {
         Arrays.stream(TraitTerm.values()).forEach(term -> looks.put(term.key(), trait(term)));
         Arrays.stream(AbilityTerm.values()).forEach(term -> looks.put(term.key(), ability(term)));
         Arrays.stream(StatusTerm.values()).forEach(term -> looks.put(term.key(), status(term)));
-        Arrays.stream(Affix.values()).forEach(affix -> looks.put(affix.key(), affix()));
+        Affix.all().forEach(affix -> looks.put(affix.key(), affix()));
         Arrays.stream(ShapeKeyword.values()).forEach(shape -> looks.put(shape.key(), shape()));
         return Map.copyOf(looks);
     }

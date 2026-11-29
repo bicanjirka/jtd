@@ -248,7 +248,9 @@ The five-method limit is for an interface a consumer depends on: that many metho
 A contract one family of implementers fills in whole (`TowerKind`, `TowerVisitor`, `UpgradeCondition`,
 `Hex`) is as wide as the family's job: splitting it only moves its methods into super-interfaces nobody
 takes alone. Such a contract is exempted by name beside the rule in `checkstyle.xml`, with its reason;
-a wide interface that consumers take is a debt in `checkstyle-debts.xml`, not an exemption.
+a wide interface that consumers take is a debt in `checkstyle-debts.xml`, not an exemption. A sealed
+interface over enums (`Affix`) is a row type, not a consumer port: nothing outside can implement or fake
+it, so its width is the enums' surface and costs no implementer anything; it is exempted the same way.
 
 **Dependency inversion.** The engine depends on what it needs, never on Swing: `GameHost` is its
 port to the UI, `RandomSource` its only source of chance, and every collaborator arrives through
