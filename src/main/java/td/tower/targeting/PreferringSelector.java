@@ -24,8 +24,8 @@ public final class PreferringSelector implements TargetSelector {
 
     /**
      * A tower that picks one target picks the enemy carrying a priority while it is in range, else one past the
-     * {@link FinishLine}, about to leak, else one that taunts, else what {@code inner} picks: the player's priority
-     * beats a leak, and a leak beats a taunt.
+     * {@link FinishLine}, about to leak, else one that taunts, else what {@code inner} picks: a marked enemy beats a
+     * leak, and a leak beats a taunt.
      */
     public static PreferringSelector priority(TargetSelector inner) {
         return new PreferringSelector(enemy -> enemy.hasEffect(EffectKind.PRIORITY),

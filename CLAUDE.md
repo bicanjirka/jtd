@@ -80,7 +80,8 @@ frame build reads them.
 
 - The owning thread publishes; the other reads only what was published.
 - Correlated fields cross as **one immutable snapshot behind one `volatile`** (`RenderFrame`,
-  `LoadedLevel`, `TowerStats`) and are read through **one accessor** (`GameWorld.level()`,
+  `LoadedLevel`), or one `AtomicReference` replaced by compare-and-set where both threads republish
+  (`TowerStats`), and are read through **one accessor** (`GameWorld.level()`,
   `GameEngine.waveProgress()`, `EconomyLedger.state()`). Only an independent scalar may be a
   bare `volatile`.
 - Publish finished objects: fill a local, then assign. A concurrent collection doesn't make

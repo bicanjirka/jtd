@@ -10,8 +10,8 @@ import java.util.EnumSet;
 import java.util.Set;
 
 /**
- * A tower's current stats as one immutable value. They are correlated and recomputed on the EDT
- * while tick code reads them, so they are swapped as a whole through one volatile field.
+ * A tower's current stats as one immutable value. They are correlated and recomputed on the EDT after a purchase
+ * and on the game loop in its tick, while both read them, so they are swapped as a whole by compare-and-set.
  *
  * @param values     every {@link TowerStat}, resolved
  * @param rangeReal  range in pixels

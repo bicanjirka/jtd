@@ -94,10 +94,6 @@ worked on, not as a job of its own. The delegates' findings are in `docs/plans/s
 - 132 lambda parameters the body does not read are named: rename them to `_`, then add Checkstyle's
   `UnusedLambdaParameterShouldBeUnnamed` and delete the root rule line.
 - `TermIconPainter` builds its own `Font` for a monogram: once it uses `Hud.font`, ban `new Font(` outside `Hud`.
-- Wording that is not quite true: root `CLAUDE.md` "Threading" calls `TowerStats` one `volatile` (it is an
-  `AtomicReference` with compare-and-set); `TowerStats`' Javadoc says "recomputed on the EDT" (also on the game loop);
-  `PreferringSelector.priority`'s Javadoc says the player's priority beats a leak while `td/tower/CLAUDE.md` says the
-  preference is enemy state.
 - Rules with no unit test that could be tested on values (report `Package_20.md` section 6): the freeze meter, daze,
   Exposed, shield before armor, hurt speed past a shield; soulfire past a burn immunity; the round summary; the copy
   surcharge, entry order before a build, a passive tower reaching no walk.
