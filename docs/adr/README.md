@@ -69,3 +69,4 @@ Each alternative, with why it lost.
 | [0029](0029-the-board-paints-by-height-then-depth.md) | The board paints by height, then depth | Accepted |
 | [0030](0030-the-layer-map-is-checked.md) | The layer map is checked: the world and path geometry have packages of their own | Accepted |
 | [0031](0031-actors-are-composed.md) | Actors are composed: a base class is not how code is shared | Accepted, not yet implemented |
+| [0032](0032-a-visitor-stays-where-a-test-fake-stands-in.md) | A visitor stays where a test fake stands in; a hierarchy with no fake is sealed | Accepted |

@@ -111,7 +111,7 @@ State: `-` not started, `running`, `integrated`, `partial` (see notes).
 | 17 | tower 5, 5b | F | integrated, H ok, B ok (all sheets identical at `30862c67`), P ok (nine pictures identical) | worktree-agent-adc6fc6d69212f3d9 | 15 commits, `ef7081a0`→`30862c67` (cherry-picked one by one without `PACKAGE-17-HANDOVER.md`; the branch's last commit only deleted that file) | Both phases done; report in `reports/Package_17.md`. Debts −4 (`Tower` wideInterface; `AbstractTower` fanOut, baseClass, protectedField), now 45; the `Tower` limit module deleted from `checkstyle.xml`; TODO −1. `AbstractTower` deleted, ADR 0031 accepted. `Tower` extends fifteen narrow interfaces and declares nothing (`TowerPosition`, `TowerIdentity`, `TowerReach`, `UpgradeHolder`, `UpgradeOffers`, `UpgradeBuyer`, `TowerRefunds`, `SheetSource`, `TowerAppearance`, `TowerLifecycle`, `BuffEmitter`, `BuffReceiver`, `XpEarner`, `TowerRecordKeeper`, `DamageReadout`). One concrete `ComposedTower<K extends TowerKind>` (320 lines) holds a `TowerAssembly` (the wiring) and a kind; the seven `*Tower` classes are kinds built from the parts they name (`TowerParts` is the kit only `TowerFactory` and `FakeTower` see whole); `TowerSite`, `TurnClock`, `TowerSheets`, `TowerRecords`, `TowerBlueprint`, `CinderSheet`, `PulseSheet`; `TowerVisitor` methods take `(Tower, XTower kind)`. `onKill` hook deleted. **Three commits on `main` are green in verify but recurse without end in the frame build** (`d911ffc1` Obelisk, `6c084c4d` Aerie, `7a061207` Burst; fixed in `30862c67`): never bisect to them. One test deleted: `GameEngineTest.aDisruptedNonAuraTowerRecomputesOnlyItself` (counted recomputes through a subclass override; a needless recompute publishes equal stats and decides nothing; accepted, the beacons loadout measures the cost). No expected value changed (checked by normalising `.kind()`/`.parts()`). **Left: five kinds' `fanOut` (Aura 43, Mortar 67, Seeker 42, Sniper 48, Splash 59) and two `fileLength` (Mortar 806, Splash 787)**: package 23b below. `TowerRecord.paid` split not done (hand-off). Harness after: default 1.152 / 1.079 / 492 KB / 14.0; zones 0.416 / 0.953 / 352 KB / 16.3; beacons 1.637 / 0.861 / 425 KB / 11.4 (same band as before it, machine still slow). run-jtd tools and `DpsProbe` compile |
 | 18 | engine 5-6 | O | integrated (partial: one line left) | worktree-agent-ad0172e86e1869833 | 13 commits, last `c04ff896` | Debts −3 (`TowerDefense` length and enum default, `GameEngine` fanOut). **Left: `TowerDefense` fanOut, 48 types of 30** after the one follow-up: ~17 are the AWT key translation, which only this file may hold under the import map (needs an AWT-free key type both `td` and `td.ui` see; handed to package 24). New: `LevelLifecycle`, `TransportControl`, `LevelBuilder`, `LoopDriver<F>` (frame behind one nullable volatile, deliberate, no per-frame wrapper), `BoardPointer`, `KeyCommandRunner`, `AppVersion`, `td.dev.CellReadout`, `td.ui.GameScreen`, `LevelQuestions`, `DevPanelPlacement`. +9 tests. `TowerDefense` 991→538 lines, `GameEngine` 588→526. Dev requests stay on the engine (ADR 0019) |
 | 19 | enemy 5-6 | O | integrated, B ok and P ok (all sheets and pictures identical at `6ba4fd1f`) | worktree-agent-a01008788ab68e7cc | `b22cb2b3`→ main 2 commits, last `6ba4fd1f` | TODO −1 (radii in pixels). `Affix` 7 switches → 1, numbers per affix in its own constant, `RankValues` (25 lines). `RadiusTarget`/`SupportAura` hold cells; every built-in radius divides exactly at 32 px. No test value changed. **One shown figure changed:** the wave-preview strip's tooltip showed an ability's reach divided by the strip's own cell size (a wrong figure); it now shows the true cells, as the inspector does. Level call sites done here (strike `content.md`'s hand-off) |
-| 20 | tests 2-3 | O | running since 2026-11-29 (base `07de9c98`, agent `ae5df8e836ab15c63`) | worktree-agent-ae5df8e836ab15c63 | | told: tests only, but may narrow a production parameter type to an existing narrow enemy interface (signature-only, own commits); stays out of `TierTrees`, upgrade and bench tests (22 has them); reports the count of fakes still implementing `EnemyMob`/`Tower`/`Projectile` for my visitor decision; keeps `PACKAGE-20-HANDOVER.md` on its branch (never reaches `main`) |
+| 20 | tests 2-3 | O | integrated (partial: `FakeEnemyMob` could not narrow) | worktree-agent-ae5df8e836ab15c63 | 5 commits, `6c61e68f`→`6b39a510` | Tests only, no production line changed, no debts line owed. `FakeEnemyMob` 495→462 lines and still the one fake of `EnemyMob` (about 35 test classes need an enemy at a chosen point that records hits; every unit they drive takes `EnemyMob`). `FakeTower` 196→163, a `TowerKind` in a real tower, kept. New `td.fixtures.FakeEnemyWalk` (82). `GameEngineTest` 120→113 tests (2,202→2,126 lines); each of the seven deleted has the replacement the report names (all fifteen named tests exist). Suite 2072 tests. Fakes left: `EnemyMob` 1, `Tower` 0, `Projectile` 0 → ADR 0032. Verify: only the load-flaky `RandomPlayInvariantTest[1]` timed out while 22 ran; passed alone, style checks green; a quiet whole verify is owed with 22's integration. Report in `reports/Package_20.md` |
 | 21 | tests 4-5 | O | - | | | |
 | 22 | tower 7 | O | running since 2026-11-29 (base `07de9c98`, agent `aa52cc3ebe3f435ee`) | worktree-agent-aa52cc3ebe3f435ee | | told: no sheet may move, `FORMAT` unchanged, keeps the skill tools compiling, stays out of 20's fakes and `GameEngineTest`; tree as one factory call only if ids, order, prices and tiers stay. After integrating: B (bench and later stages), compile `DpsProbe` and run-jtd tools |
 | 23 | tower 6.1-6.2 | O | - | | | |
@@ -196,6 +196,12 @@ report is not there yet: copy it when it arrives.
 - `FakeGameHost` and `CapturedLog` are in `td.fixtures` (05). No fake implements `Projectile` (04).
 
 **21 (tests 4-5)**
+- Phase 5 is decided (ADR 0032, written): seal `Projectile`, delete `ProjectileVisitor` and the two `accept`s, switch in
+  `ProjectileFrameBuilder`; keep the other two visitors; delete the `TODO.md` entry. From 20: `GameWorldTest.sellingATowerRemovesItAndClearsItsCell`
+  is a subset of `TowerRosterTest.sellingATowerRefundsCreditsAndClearsItsCell`.
+- From 20, rules with no unit test that could be tested on values (design notes, not 21's work; for the final report):
+  td.enemy freeze meter, daze, Exposed, shield before armor, hurt speed past a shield; td.effect soulfire past a burn
+  immunity; td.wave the round summary; td.tower the copy surcharge, entry order before a build, a passive tower reaching no walk.
 - No caller in `src/main` (checked on `main` at `f6381e0b`): `DamageMix.dominant()`, `StatModifiers.scaledBy(float)`,
   `Effect.damagePerTick()` (only `EffectTest`), `PlayRecord`'s `topKinds` (only `TowerWorkTallyTest`),
   `GameKey.singlesTierOf` (no caller at all; ui), `isPassive()` (see 17).
@@ -263,6 +269,11 @@ One `@SuppressWarnings("unchecked")` stays on `StatModifiers.none()` with its re
 the `wt-base` worktree. Delegates' design answers for the final report are in section 7 of each report.
 
 ## Open hand-offs
+
+- From 20, to 23b (what pins `FakeEnemyMob` to the whole mob): `TargetSelector.selectFrom(List<EnemyMob>)` and
+  `TargetQuery.matching` returning `List<EnemyMob>` (need a generic bound); `HitContext.target`/`AttackOutcome.target` record
+  components (`HitCondition` reads three parts); `ProcPayload.run(Optional<EnemyMob>)`; `SniperMechanic.shape`, `ShotResult`,
+  `ShotChain`, `AimFocus.lock`; `HexLedger`/`HexEvent`; `td.projectile.MissileGuide` (`keeps`, `retarget`, `land`).
 
 - From 17, nobody's yet: `BuffEmitter.xpSharedWith` has only its default (a dead channel `ExperienceAwarder` still calls):
   give to 23b. `TowerRecord.paid` is not read by `restore`; splitting it needs `GameRestorer` changed (engine; 32 or left).
@@ -343,6 +354,10 @@ the `wt-base` worktree. Delegates' design answers for the final report are in se
   another game). Left as is.
 
 ## Decisions
+- **Visitor or sealed type (my decision 1), 2026-11-29, ADR 0032.** `EnemyMob` keeps its visitor (`FakeEnemyMob` earns its
+  place), a tower's kind keeps `TowerVisitor` (`FakeTower` is a kind; its debts line stays, wide by shape), `Projectile` is
+  sealed (no fake, two classes, one frame builder). Package 21 carries out the Projectile part and closes the `TODO.md` entry.
+
 - **Read of 17 before anything builds on it (my decision 2), 2026-11-29.** No class in `td.tower` extends another. A kind's
   constructor names five to nine collaborators and never the tower. Every new interface has at most five methods and is
   named for a consumer. One reservation, accepted: `ComposedTower` reaches its parts through `TowerAssembly`
