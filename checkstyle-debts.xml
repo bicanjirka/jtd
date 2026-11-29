@@ -42,7 +42,6 @@
 
     <!-- Coupling: a class that knows more than thirty other types. -->
     <suppress id="fanOut" files="[\\/]td[\\/]TowerDefense\.java$"/>
-    <suppress id="fanOut" files="[\\/]td[\\/]balance[\\/]RunRecorder\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]enemy[\\/]DefinedEnemyMob\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]mortar[\\/]MortarTower\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]splash[\\/]SplashTower\.java$"/>

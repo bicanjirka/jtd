@@ -1,23 +1,18 @@
 package td.balance;
 
 import td.GameEngine;
-import td.effect.EffectKind;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyInspection;
 import td.enemy.EnemyMob;
-import td.enemy.MobMoments.Moment;
 import td.level.LevelOutcome;
 import td.path.Point;
 import td.tower.Tower;
-import td.tower.TowerFactory;
 import td.tower.upgrade.UpgradeNode;
 import td.util.ThreadConfined;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.EnumMap;
 import java.util.IdentityHashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -43,29 +38,15 @@ final class RunRecorder {
     private final List<PlayRecord.Round> rounds = new ArrayList<>();
     private final List<PlayRecord.EnemyEnd> ends = new ArrayList<>();
     private final List<PlayRecord.TimedAction> actions = new ArrayList<>();
-    private final Map<TowerFactory.Type, Long> roundDamage = new EnumMap<>(TowerFactory.Type.class);
-    private final Map<EnemyMob, Set<EffectKind>> effectsHeld = new IdentityHashMap<>();
-    private final Map<EnemyMob, Integer> lastCastTick = new IdentityHashMap<>();
-    private final Map<EffectKind, Long> effectTicks = new EnumMap<>(EffectKind.class);
-    private final Map<EffectKind, Integer> effectStarts = new EnumMap<>(EffectKind.class);
-    private final Map<String, Integer> casts = new LinkedHashMap<>();
     private final List<PlayRecord.Sample> timeline = new ArrayList<>();
     private final TowerWorkTally towerWork = new TowerWorkTally();
+    private final EnemyActivityTally enemyActivity = new EnemyActivityTally();
+    private final RoundTally round = new RoundTally();
 
     private boolean roundOpen;
     private int roundStartTick;
-    private int creditsAtStart;
-    private int livesAtStart;
-    private int earned;
-    private int spentOnTowers;
-    private int spentOnUpgrades;
-    private long healthIn;
-    private int leaked;
-    private double closest;
     private int leaks;
     private int cleared;
-    private long enemyTicks;
-    private int wanted;
 
     /** Call once the engine is set to play its first round: a play loaded from a save starts past round 1. */
     RunRecorder(GameEngine engine, int startingLives) {
@@ -81,32 +62,22 @@ final class RunRecorder {
     void roundStarted(int tick) {
         this.roundOpen = true;
         this.roundStartTick = tick;
-        this.creditsAtStart = this.engine.getGameWorld().economy().getCredits();
-        this.livesAtStart = this.engine.getGameWorld().economy().getLives();
-        this.earned = 0;
-        this.healthIn = 0;
-        this.leaked = 0;
-        this.closest = 0;
-        this.roundDamage.clear();
+        this.round.started(this.engine.getGameWorld().economy().getCredits(),
+                this.engine.getGameWorld().economy().getLives());
         this.seen.clear();
         this.ended.clear();
-        this.effectsHeld.clear();
-        this.lastCastTick.clear();
+        this.enemyActivity.roundStarted();
     }
 
     /** What a player did, and what it cost; a sale costs a negative amount. */
     void acted(int round, int offset, PlayerAction action, int cost) {
         this.actions.add(new PlayRecord.TimedAction(round, offset, action));
-        switch (action) {
-            case PlayerAction.Upgrade ignored -> this.spentOnUpgrades += cost;
-            case PlayerAction.Build ignored -> this.spentOnTowers += cost;
-            case PlayerAction.Sell ignored -> this.spentOnTowers += cost;
-        }
+        this.round.spent(action, cost);
     }
 
     /** The price of the purchase the player would make next if it could; it stands until the player says again. */
     void wants(int price) {
-        this.wanted = price;
+        this.round.wants(price);
     }
 
     /** Settles a tower's damage before it leaves the board, so a sale does not lose it. */
@@ -137,12 +108,10 @@ final class RunRecorder {
             }
             PlayRecord.Foe foe = foeOf(mob);
             if (this.seen.add(mob)) {
-                this.healthIn += foe.maxHealth();
-                if (mob.accept(defined -> defined.moments().ticksSince(Moment.ABILITY_SPAWN, tick)).isPresent()) {
-                    this.casts.merge(PlayRecord.Watch.spawnKey(foe.kind()), 1, Integer::sum);
-                }
+                this.round.entered(foe.maxHealth());
+                this.enemyActivity.arrived(mob, foe, tick);
             }
-            this.watch(mob, foe);
+            this.enemyActivity.watch(mob, foe);
             EnemyInspection.Fate fate = mob.fate();
             if (fate == EnemyInspection.Fate.KILLED || fate == EnemyInspection.Fate.LEAKED) {
                 this.end(mob, foe, fate == EnemyInspection.Fate.LEAKED);
@@ -175,29 +144,6 @@ final class RunRecorder {
         return this.engine.isWaveReady() ? index + 1 : index;
     }
 
-    /** Counts the effects {@code mob} carries and starts, and an ability it cast this tick, death casts included. */
-    private void watch(EnemyMob mob, PlayRecord.Foe foe) {
-        if (mob.isInactive()) {
-            return;
-        }
-        Set<EffectKind> held = mob.activeEffectKinds();
-        if (!mob.isDead()) {
-            this.enemyTicks++;
-            held.forEach(kind -> this.effectTicks.merge(kind, 1L, Long::sum));
-        }
-        Set<EffectKind> before = this.effectsHeld.getOrDefault(mob, Set.of());
-        held.stream().filter(kind -> !before.contains(kind))
-                .forEach(kind -> this.effectStarts.merge(kind, 1, Integer::sum));
-        this.effectsHeld.put(mob, Set.copyOf(held));
-        mob.accept(defined -> defined.moments().lastAbilityCast())
-                .filter(cast -> cast.tick() != this.lastCastTick.getOrDefault(mob, -1))
-                .ifPresent(cast -> {
-                    this.lastCastTick.put(mob, cast.tick());
-                    this.casts.merge(PlayRecord.Watch.castKey(LevelKinds.kindKey(foe.kind(), foe.rank()), cast.kind()),
-                            1, Integer::sum);
-                });
-    }
-
     private static PlayRecord.Foe foeOf(EnemyMob mob) {
         return mob.accept(defined -> new PlayRecord.Foe(defined.definition().id(), defined.getRank(),
                 defined.getMaxHealthPoints(), defined.getBounty()));
@@ -211,12 +157,12 @@ final class RunRecorder {
         if (leak) {
             // Lives, not enemies: one that ends the level costs every life the level starts with.
             int lives = Math.min(this.startingLives, mob.livesOnLeak());
-            this.leaked += lives;
+            this.round.leaked(lives);
             this.leaks += lives;
         } else {
-            this.earned += foe.bounty();
+            this.round.earned(foe.bounty());
         }
-        this.closest = Math.max(this.closest, progress);
+        this.round.ended(progress);
     }
 
     private void closeRound(int tick) {
@@ -227,15 +173,9 @@ final class RunRecorder {
         for (Tower tower : this.engine.getTowers()) {
             this.countDamage(tower);
         }
-        int livesLost = Math.max(0, this.livesAtStart - this.engine.getGameWorld().economy().getLives());
         int clearBonus = this.engine.waveProgress().rounds().get(this.firstRound - 1 + this.rounds.size()).bonusPaid();
-        PlayRecord.RoundEconomy economy = new PlayRecord.RoundEconomy(this.creditsAtStart,
-                new PlayRecord.Income(this.earned, clearBonus), new PlayRecord.Spending(this.spentOnTowers, this.spentOnUpgrades, this.wanted), livesLost);
-        PlayRecord.RoundPressure pressure = new PlayRecord.RoundPressure(this.healthIn, this.leaked, this.closest,
-                this.roundDamage);
-        this.rounds.add(new PlayRecord.Round(this.firstRound + this.rounds.size(), tick - this.roundStartTick, economy, pressure));
-        this.spentOnTowers = 0;
-        this.spentOnUpgrades = 0;
+        this.rounds.add(this.round.close(this.firstRound + this.rounds.size(), tick - this.roundStartTick,
+                this.engine.getGameWorld().economy().getLives(), clearBonus));
     }
 
     private void countDamage(Tower tower) {
@@ -243,7 +183,7 @@ final class RunRecorder {
         long before = this.damageCounted.getOrDefault(tower, 0L);
         this.damageCounted.put(tower, now);
         if (this.roundOpen || now != before) {
-            this.roundDamage.merge(tower.getType(), now - before, Long::sum);
+            this.round.dealt(tower.getType(), now - before);
         }
     }
 
@@ -257,7 +197,7 @@ final class RunRecorder {
                 .toList();
         return new PlayRecord(play, new PlayRecord.Result(this.startingLives, this.leaks, this.cleared,
                 this.engine.getWaveCount()), this.rounds, new PlayRecord.Log(this.ends, this.actions, towers,
-                new PlayRecord.Watch(new PlayRecord.EffectUse(this.enemyTicks, this.effectTicks, this.effectStarts),
-                        this.casts, this.timeline, this.towerWork.totals())));
+                new PlayRecord.Watch(this.enemyActivity.effectUse(),
+                        this.enemyActivity.casts(), this.timeline, this.towerWork.totals())));
     }
 }
