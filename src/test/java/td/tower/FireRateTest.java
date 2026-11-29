@@ -31,8 +31,8 @@ class FireRateTest {
 
     private static int pulseHits(float bonus) {
         GameWorld world = board();
-        PulseTower tower = TowerFixtures.pulse(world, 3, 3);
-        tower.statuses().grant(TowerStatus.timed(TowerTerm.HASTE, TowerModifiers.attackSpeed(bonus), Integer.MAX_VALUE / 2));
+        ComposedTower<PulseTower> tower = TowerFixtures.pulse(world, 3, 3);
+        tower.parts().statuses().grant(TowerStatus.timed(TowerTerm.HASTE, TowerModifiers.attackSpeed(bonus), Integer.MAX_VALUE / 2));
         FakeEnemyMob target = FakeEnemyMob.at(tower.getX(), tower.getY());
         world.enemies().setEnemies(new EnemyMob[]{target});
         for (int t = 0; t < TICKS; t++) {
@@ -54,8 +54,8 @@ class FireRateTest {
     @Test
     void aBuffedPulseHitsTwiceInATickOnceTheRememberedFractionsAddUp() {
         GameWorld world = board();
-        PulseTower tower = TowerFixtures.pulse(world, 3, 3);
-        tower.statuses().grant(TowerStatus.timed(TowerTerm.HASTE, TowerModifiers.attackSpeed(1f), Integer.MAX_VALUE / 2));
+        ComposedTower<PulseTower> tower = TowerFixtures.pulse(world, 3, 3);
+        tower.parts().statuses().grant(TowerStatus.timed(TowerTerm.HASTE, TowerModifiers.attackSpeed(1f), Integer.MAX_VALUE / 2));
         FakeEnemyMob target = FakeEnemyMob.at(tower.getX(), tower.getY());
         world.enemies().setEnemies(new EnemyMob[]{target});
 
@@ -73,8 +73,8 @@ class FireRateTest {
     @Test
     void aPulseBuffShowsItsExactRateOnTheInfoRow() {
         GameWorld world = board();
-        PulseTower tower = TowerFixtures.pulse(world, 3, 3);
-        tower.statuses().grant(TowerStatus.timed(TowerTerm.HASTE, TowerModifiers.attackSpeed(0.1f), Integer.MAX_VALUE / 2));
+        ComposedTower<PulseTower> tower = TowerFixtures.pulse(world, 3, 3);
+        tower.parts().statuses().grant(TowerStatus.timed(TowerTerm.HASTE, TowerModifiers.attackSpeed(0.1f), Integer.MAX_VALUE / 2));
 
         TowerStatLine row = tower.inspect().stats().stream().filter(line -> line.stat() == TowerStatRow.PHYSICAL_FIELD_DAMAGE
                 || line.stat() == TowerStatRow.MAGIC_FIELD_DAMAGE).findFirst().orElseThrow();

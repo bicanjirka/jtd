@@ -40,8 +40,8 @@ public final class TowerFixtures {
         return new SplashTower(world, x, y, world.towers().priceOf(TowerFactory.Type.SPLASH));
     }
 
-    public static PulseTower pulse(GameWorld world, int x, int y) {
-        return new PulseTower(world, x, y, world.towers().priceOf(TowerFactory.Type.PULSE));
+    public static ComposedTower<PulseTower> pulse(GameWorld world, int x, int y) {
+        return TowerFactory.pulse(world, x, y, world.towers().priceOf(TowerFactory.Type.PULSE));
     }
 
     public static MortarTower mortar(GameWorld world, int x, int y) {

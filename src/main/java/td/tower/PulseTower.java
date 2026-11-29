@@ -2,20 +2,17 @@ package td.tower;
 
 import td.damage.AttackProfile;
 import td.damage.Damage;
-import td.damage.DamageType;
 import td.damage.DamageUnits;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.enemy.EnemyMob;
+import td.enemy.EnemyRegistry;
 import td.enemy.HitResult;
-import td.stat.StatBreakdown;
-import td.stat.StatPart;
-import td.term.TermNumbers;
-import td.term.TermText;
 import td.tower.proc.HitAdjustment;
 import td.tower.proc.HitKind;
 import td.tower.pulse.GravitySpec;
 import td.tower.pulse.PulseMechanic;
+import td.tower.pulse.PulseSheet;
 import td.tower.pulse.PulseSpec;
 import td.tower.pulse.PulseUpgrades;
 import td.tower.pulse.SonarSweep;
@@ -25,15 +22,13 @@ import td.tower.targeting.InRangeTargetQuery;
 import td.tower.upgrade.OwnedMechanics;
 import td.util.ThreadConfined;
 import td.util.TickRate;
-import td.world.GameWorld;
+import td.wave.WaveAnnouncer;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
-import java.util.Set;
-import java.util.function.Function;
 
 
 /**
@@ -47,15 +42,14 @@ import java.util.function.Function;
  * tick.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class PulseTower extends AbstractTower {
+public final class PulseTower implements TowerKind {
 
     public static final int PRICE = 15;
     /** Damage a second to every enemy in the field. */
     public static final float DAMAGE_POINTS = 10f;
     public static final float RANGE = 1.5f;
 
-    private static final SheetHeading HEADING = SheetHeading.of("Holds every enemy in its field: the longer one "
-            + "stays, the slower it goes and the harder every tower hits it.", "all in range");
+
     private static final float BASE_DRAG = 0.1f;
     private static final float DRAG_PER_TOLL = 0.04f;
     private static final int TOLL_PACE_TICKS = Math.round(TickRate.TICKS_PER_SECOND);
@@ -71,28 +65,59 @@ public final class PulseTower extends AbstractTower {
      */
     private static final double SHADOW_START_RADIANS = Math.PI / 4;
 
-    private final TowerStatPublisher published = this.published();
-    private final ShotArming arming = this.arming();
-    private final TowerHits hits = this.hits();
+    static final TowerBaseStats BASE = new TowerBaseStats(DAMAGE_POINTS, RANGE, 0)
+            .with(TowerStat.TOLL_PACE, TOLL_PACE_TICKS).with(TowerStat.DRAG_PER_TOLL, DRAG_PER_TOLL);
+
+    private final TowerSite site;
+    private final EnemyRegistry enemies;
+    private final WaveAnnouncer waves;
+    private final TowerStatPublisher published;
+    private final ShotArming arming;
+    private final TowerHits hits;
     private final OwnedMechanics<PulseMechanic> mechanics = new OwnedMechanics<>(PulseUpgrades.MECHANICS);
+    private final PulseSheet sheet = new PulseSheet(TowerFactory.Type.PULSE.displayName(), BASE_DRAG);
     private PulseFight fight = PulseFight.ready();
     // Built anew as each turn starts, so a wave's end leaves it where it stopped: the look draws it there.
     private SonarSweep shadow = SonarSweep.perRevolution(1, TickRate.TICKS_PER_SECOND);
 
-    public PulseTower(GameWorld context, int x, int y, int paid) {
-        super(TowerFactory.Type.PULSE, PulseUpgrades.TREE, new TowerBaseStats(DAMAGE_POINTS, RANGE, 0)
-                .with(TowerStat.TOLL_PACE, TOLL_PACE_TICKS).with(TowerStat.DRAG_PER_TOLL, DRAG_PER_TOLL),
-                context, x, y, paid);
+    PulseTower(TowerSite site, TowerStatPublisher published, ShotArming arming, TowerHits hits, EnemyRegistry enemies,
+               WaveAnnouncer waves) {
+        this.site = site;
+        this.published = published;
+        this.arming = arming;
+        this.hits = hits;
+        this.enemies = enemies;
+        this.waves = waves;
     }
 
     @Override
-    protected OwnedMechanics<PulseMechanic> ownedMechanics() {
+    public OwnedMechanics<PulseMechanic> ownedMechanics() {
         return this.mechanics;
+    }
+
+    @Override
+    public TowerSheetContent sheet() {
+        return this.sheet;
+    }
+
+    @Override
+    public BuffEmitter emitter() {
+        return BuffEmitter.none();
+    }
+
+    @Override
+    public boolean isPassive() {
+        return false;
+    }
+
+    @Override
+    public String displayName() {
+        return TowerFactory.Type.PULSE.displayName();
     }
 
     /** The field and the shadow, as the mechanics in {@code owned} make them. */
     private PulseSpec spec(List<PulseMechanic> owned) {
-        PulseSpec spec = PulseSpec.from(this.viewpoint());
+        PulseSpec spec = PulseSpec.from(this.site.viewpoint(this.published.stats().rangeReal()));
         for (PulseMechanic mechanic : owned) {
             spec = mechanic.refineSpec(spec);
         }
@@ -100,9 +125,9 @@ public final class PulseTower extends AbstractTower {
     }
 
     @Override
-    protected void act(int gameTime) {
+    public void act(int gameTime) {
         PulseSpec spec = this.spec(this.mechanics.all());
-        List<EnemyMob> inside = spec.reach().matching(this.context.enemies());
+        List<EnemyMob> inside = spec.reach().matching(this.enemies);
         this.fight.visits.keySet().retainAll(inside);
         int due = inside.isEmpty() ? 0 : this.fight.clock.shotsDue();
         int pace = Math.max(1, Math.round(this.published.stats().value(TowerStat.TOLL_PACE)));
@@ -124,7 +149,7 @@ public final class PulseTower extends AbstractTower {
             this.fight.clock.spend();
         }
         this.fight.clock.advance(this.published.stats().attackRate());
-        if (full && spec.knell() > 0f && this.context.waves().tickOfWave(gameTime) % KNELL_EVERY_TICKS == 0) {
+        if (full && spec.knell() > 0f && this.waves.tickOfWave(gameTime) % KNELL_EVERY_TICKS == 0) {
             this.knell(spec, inside, gameTime);
         }
         this.castShadow(spec.sundial(), inside);
@@ -185,9 +210,9 @@ public final class PulseTower extends AbstractTower {
             this.fight.shadowLeft = 0;
             return;
         }
-        float reach = sundial.reachCells() * this.cellPixels();
-        List<EnemyMob> within = InRangeTargetQuery.visible(this.centerX, this.centerY, reach)
-                .matching(this.context.enemies());
+        float reach = sundial.reachCells() * this.site.cellPixels();
+        List<EnemyMob> within = InRangeTargetQuery.visible(this.site.centerX(), this.site.centerY(), reach)
+                .matching(this.enemies);
         if (this.fight.shadowLeft == 0 && this.fight.shadowClock.isReady() && !within.isEmpty()) {
             this.fight.shadowClock.spend((double) sundial.periodTicks() / SHADOW_PERIOD_TICKS);
             this.shadow = SonarSweep.perRevolution((double) sundial.turnTicks() / TickRate.TICKS_PER_SECOND,
@@ -203,7 +228,7 @@ public final class PulseTower extends AbstractTower {
         TowerStats shot = this.published.stats();
         AttackProfile aimed = sundial.shadow() ? shot.attack().asShadow().asAimed() : shot.attack().asAimed();
         for (EnemyMob enemy : within) {
-            if (!this.shadow.sweptThisTick(this.bearingTo(enemy))) {
+            if (!this.shadow.sweptThisTick(this.site.bearingTo(enemy))) {
                 continue;
             }
             float factor = inside.contains(enemy) ? sundial.inFieldFactor() : 1f;
@@ -222,7 +247,7 @@ public final class PulseTower extends AbstractTower {
     }
 
     @Override
-    protected void endFight() {
+    public void endFight() {
         this.fight = PulseFight.ready();
     }
 
@@ -248,7 +273,7 @@ public final class PulseTower extends AbstractTower {
 
     /** How far the shadow reaches, in board pixels; 0 without the Sundial. */
     public float shadowReach() {
-        return this.spec(this.mechanics.all()).sundial().reachCells() * this.cellPixels();
+        return this.spec(this.mechanics.all()).sundial().reachCells() * this.site.cellPixels();
     }
 
     /** What share of the shadow's turn is still to come; 0 while it is not turning. */
@@ -268,38 +293,8 @@ public final class PulseTower extends AbstractTower {
     }
 
     @Override
-    public List<TowerStatLine> attackRows(AttackRows rows, TowerStats stats, Function<TowerStat, List<StatPart>> parts) {
-        return rows.byField(DamageType.MAGIC, stats, parts);
-    }
-
-    @Override
-    public Set<TowerStat> unlistedRows() {
-        return Set.of();
-    }
-
-    @Override
-    public SheetHeading heading() {
-        return HEADING;
-    }
-
-    @Override
-    public FightReadout readout(Function<TowerStat, StatBreakdown> live) {
-        return FightReadout.none();
-    }
-
-    @Override
-    public List<AppliedEffect> baseApplies() {
-        String drag = TermNumbers.percent(BASE_DRAG) + ", deeper with every stack of ";
-        return List.of(new AppliedEffect(EffectKind.TOLL, List.of(new AppliedEffect.Source(this.displayName(),
-                        TermText.of("enemies inside build a stack, up to " + PulseSpec.TOLL_CAP + ": ")
-                                .plus(TowerTerm.FRAILTY)))),
-                new AppliedEffect(EffectKind.DRAGGED, List.of(new AppliedEffect.Source(this.displayName(),
-                        TermText.of("enemies inside gain ").plus(EffectKind.DRAGGED).plus(" of " + drag)
-                                .plus(EffectKind.TOLL)))));
-    }
-
-    public <R> R accept(TowerVisitor<R> visitor) {
-        return visitor.visitPulseTower(this);
+    public <R> R accept(Tower tower, TowerVisitor<R> visitor) {
+        return visitor.visitPulseTower(tower, this);
     }
 
     /** What a fight changes, as {@link #ready()} builds it; a wave's end replaces it whole. */

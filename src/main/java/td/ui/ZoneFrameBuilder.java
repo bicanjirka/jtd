@@ -40,8 +40,8 @@ final class ZoneFrameBuilder {
             return Optional.empty();
         }
 
-        public Optional<Field> visitPulseTower(PulseTower tower) {
-            return Optional.of(new Field(fieldPaletteFor(tower.stoneLook()), tower.getX(), tower.getY(),
+        public Optional<Field> visitPulseTower(Tower tower, PulseTower pulse) {
+            return Optional.of(new Field(fieldPaletteFor(pulse.stoneLook()), tower.getX(), tower.getY(),
                     tower.getRangeReal()));
         }
 

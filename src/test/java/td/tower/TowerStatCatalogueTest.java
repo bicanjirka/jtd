@@ -120,8 +120,8 @@ class TowerStatCatalogueTest {
         }
 
         @Override
-        public Checked visitPulseTower(PulseTower tower) {
-            return Checked.of(tower);
+        public Checked visitPulseTower(Tower tower, PulseTower pulse) {
+            return Checked.of(tower, pulse, PulseTower.BASE);
         }
 
         @Override

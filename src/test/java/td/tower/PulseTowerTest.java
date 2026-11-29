@@ -29,8 +29,8 @@ class PulseTowerTest {
 
     private final GameWorld board = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 20, 20);
 
-    private PulseTower pulseWith(String... nodes) {
-        PulseTower tower = TowerFixtures.pulse(this.board, 5, 5);
+    private ComposedTower<PulseTower> pulseWith(String... nodes) {
+        ComposedTower<PulseTower> tower = TowerFixtures.pulse(this.board, 5, 5);
         UpgradePaths.buy(tower, this.board, nodes);
         return tower;
     }
@@ -40,9 +40,9 @@ class PulseTowerTest {
     }
 
     /** Ticks every tower from {@code from} to {@code to}, then the effects of every enemy given, as the engine orders them. */
-    private static void run(int from, int to, List<PulseTower> towers, FakeEnemyMob... enemies) {
+    private static void run(int from, int to, List<ComposedTower<PulseTower>> towers, FakeEnemyMob... enemies) {
         for (int t = from; t <= to; t++) {
-            for (PulseTower tower : towers) {
+            for (ComposedTower<PulseTower> tower : towers) {
                 tower.doTick(t);
             }
             for (FakeEnemyMob enemy : enemies) {
@@ -78,7 +78,7 @@ class PulseTowerTest {
 
     @Test
     void theFieldHitsEveryEnemyInsideForMagicEveryTickHiddenOnesIncludedAndNoneOutside() {
-        PulseTower tower = this.pulseWith();
+        ComposedTower<PulseTower> tower = this.pulseWith();
         FakeEnemyMob visible = FakeEnemyMob.at(tower.getX(), tower.getY());
         FakeEnemyMob hidden = FakeEnemyMob.ghostAt(tower.getX(), tower.getY());
         FakeEnemyMob outside = FakeEnemyMob.at(tower.getX() + cells(3f), tower.getY());
@@ -87,7 +87,7 @@ class PulseTowerTest {
         tower.doTick(1);
         tower.doTick(2);
 
-        Damage tick = Damage.magic(Math.round(tower.published().stats().damage() / TickRate.TICKS_PER_SECOND));
+        Damage tick = Damage.magic(Math.round(tower.parts().published().stats().damage() / TickRate.TICKS_PER_SECOND));
         assertThat(visible.hits()).containsExactly(tick, tick);
         assertThat(hidden.hits()).containsExactly(tick, tick);
         assertThat(outside.hits()).isEmpty();
@@ -95,13 +95,13 @@ class PulseTowerTest {
 
     @Test
     void aChargeIsDealtByTheOneShotThatSpendsItThoughTwoShotsFallInOneTick() {
-        PulseTower tower = TowerFixtures.buffed(this.pulseWith(), this.board, TowerModifiers.attackSpeed(1f));
+        ComposedTower<PulseTower> tower = TowerFixtures.buffed(this.pulseWith(), this.board, TowerModifiers.attackSpeed(1f));
         FakeEnemyMob enemy = FakeEnemyMob.at(tower.getX(), tower.getY());
         this.spawn(enemy);
         tower.doTick(1);
-        int plain = tower.published().stats().damage();
-        tower.statuses().grant(TowerStatus.nextShots(TowerTerm.HASTE, 1, TowerModifiers.damageTimes(3f)));
-        int charged = tower.published().stats().damage();
+        int plain = tower.parts().published().stats().damage();
+        tower.parts().statuses().grant(TowerStatus.nextShots(TowerTerm.HASTE, 1, TowerModifiers.damageTimes(3f)));
+        int charged = tower.parts().published().stats().damage();
 
         tower.doTick(2);
 
@@ -114,10 +114,10 @@ class PulseTowerTest {
 
     @Test
     void anEnemyInsideBuildsAStackOfTollEachPaceUpToTheFieldsCap() {
-        PulseTower tower = this.pulseWith();
+        ComposedTower<PulseTower> tower = this.pulseWith();
         FakeEnemyMob enemy = FakeEnemyMob.at(tower.getX(), tower.getY());
         this.spawn(enemy);
-        int pace = Math.round(tower.published().stats().value(TowerStat.TOLL_PACE));
+        int pace = Math.round(tower.parts().published().stats().value(TowerStat.TOLL_PACE));
 
         run(1, pace, List.of(tower), enemy);
         int afterOnePace = enemy.effectStacks(EffectKind.TOLL);
@@ -129,9 +129,9 @@ class PulseTowerTest {
 
     @Test
     void aQuickerTollPaceBuildsTheFirstStackSooner() {
-        PulseTower plain = this.pulseWith();
-        int pace = Math.round(plain.published().stats().value(TowerStat.TOLL_PACE));
-        PulseTower quick = TowerFixtures.buffed(TowerFixtures.pulse(this.board, 12, 12), this.board,
+        ComposedTower<PulseTower> plain = this.pulseWith();
+        int pace = Math.round(plain.parts().published().stats().value(TowerStat.TOLL_PACE));
+        ComposedTower<PulseTower> quick = TowerFixtures.buffed(TowerFixtures.pulse(this.board, 12, 12), this.board,
                 TowerModifiers.tollPace(-pace / 2));
         FakeEnemyMob enemy = FakeEnemyMob.at(quick.getX(), quick.getY());
         this.spawn(enemy);
@@ -143,11 +143,11 @@ class PulseTowerTest {
 
     @Test
     void twoFieldsOverAnEnemyBuildOneTollNotTwo() {
-        PulseTower first = this.pulseWith();
-        PulseTower second = TowerFixtures.pulse(this.board, 5, 5);
+        ComposedTower<PulseTower> first = this.pulseWith();
+        ComposedTower<PulseTower> second = TowerFixtures.pulse(this.board, 5, 5);
         FakeEnemyMob enemy = FakeEnemyMob.at(first.getX(), first.getY());
         this.spawn(enemy);
-        int pace = Math.round(first.published().stats().value(TowerStat.TOLL_PACE));
+        int pace = Math.round(first.parts().published().stats().value(TowerStat.TOLL_PACE));
 
         run(1, pace, List.of(first, second), enemy);
 
@@ -156,10 +156,10 @@ class PulseTowerTest {
 
     @Test
     void deepTollBuildsTollPastAPlainFieldsCap() {
-        PulseTower tower = this.pulseWith("Deep Toll");
+        ComposedTower<PulseTower> tower = this.pulseWith("Deep Toll");
         FakeEnemyMob enemy = FakeEnemyMob.at(tower.getX(), tower.getY());
         this.spawn(enemy);
-        int pace = Math.round(tower.published().stats().value(TowerStat.TOLL_PACE));
+        int pace = Math.round(tower.parts().published().stats().value(TowerStat.TOLL_PACE));
 
         run(1, pace * (PulseSpec.deepestToll() + 2), List.of(tower), enemy);
 
@@ -168,7 +168,7 @@ class PulseTowerTest {
 
     @Test
     void theDragDeepensByItsShareForEveryStackOfToll() {
-        PulseTower tower = this.pulseWith();
+        ComposedTower<PulseTower> tower = this.pulseWith();
         FakeEnemyMob fresh = FakeEnemyMob.at(tower.getX(), tower.getY());
         FakeEnemyMob tolled = FakeEnemyMob.at(tower.getX(), tower.getY());
         tolled.applyEffect(Effect.toll(3));
@@ -177,14 +177,14 @@ class PulseTowerTest {
         tower.doTick(1);
 
         assertThat(dragOn(tolled) - dragOn(fresh))
-                .isCloseTo(3 * tower.published().stats().value(TowerStat.DRAG_PER_TOLL), within(0.0001f));
+                .isCloseTo(3 * tower.parts().published().stats().value(TowerStat.DRAG_PER_TOLL), within(0.0001f));
         assertThat(dragOn(fresh)).isPositive();
     }
 
     @Test
     void theDragStopsAtTheFieldsCapAndBurdenLetsItGoDeeper() {
-        PulseTower plain = TowerFixtures.buffed(this.pulseWith(), this.board, TowerModifiers.dragPerToll(1f));
-        PulseTower burden = TowerFixtures.buffed(TowerFixtures.pulse(this.board, 12, 12), this.board,
+        ComposedTower<PulseTower> plain = TowerFixtures.buffed(this.pulseWith(), this.board, TowerModifiers.dragPerToll(1f));
+        ComposedTower<PulseTower> burden = TowerFixtures.buffed(TowerFixtures.pulse(this.board, 12, 12), this.board,
                 TowerModifiers.dragPerToll(1f));
         UpgradePaths.buy(burden, this.board, "Burden");
         FakeEnemyMob atPlain = FakeEnemyMob.at(plain.getX(), plain.getY());
@@ -202,7 +202,7 @@ class PulseTowerTest {
 
     @Test
     void wardSilencesEveryEnemyInsideAndNoOther() {
-        PulseTower tower = this.pulseWith("Ward");
+        ComposedTower<PulseTower> tower = this.pulseWith("Ward");
         FakeEnemyMob inside = FakeEnemyMob.at(tower.getX(), tower.getY());
         FakeEnemyMob outside = FakeEnemyMob.at(tower.getX() + cells(3f), tower.getY());
         this.spawn(inside, outside);
@@ -215,7 +215,7 @@ class PulseTowerTest {
 
     @Test
     void gravityDazesAnEnemyOnceAVisitABeatAfterItWalksIn() {
-        PulseTower tower = this.pulseWith("Gravity");
+        ComposedTower<PulseTower> tower = this.pulseWith("Gravity");
         FakeEnemyMob enemy = FakeEnemyMob.at(tower.getX(), tower.getY());
         this.spawn(enemy);
 
@@ -235,7 +235,7 @@ class PulseTowerTest {
 
     @Test
     void theSundialTurnsOnceHittingEveryVisibleEnemyItPassesOnceWithAStackOfToll() {
-        PulseTower tower = this.pulseWith("Sundial");
+        ComposedTower<PulseTower> tower = this.pulseWith("Sundial");
         List<FakeEnemyMob> around = IntStream.range(0, 4)
                 .mapToObj(i -> FakeEnemyMob.at(tower.getX() + cells(2.5f) * Math.cos(i * Math.PI / 2),
                         tower.getY() + cells(2.5f) * Math.sin(i * Math.PI / 2)))
@@ -259,14 +259,14 @@ class PulseTowerTest {
 
     @Test
     void theShadowTurnsAtOnceWhenAnEnemyComesInReachThenWaitsItsPeriod() {
-        PulseTower tower = this.pulseWith("Sundial");
+        ComposedTower<PulseTower> tower = this.pulseWith("Sundial");
         FakeEnemyMob enemy = FakeEnemyMob.at(tower.getX() + cells(2.5f), tower.getY());
         this.spawn();
         run(1, 100, List.of(tower));
         this.spawn(enemy);
 
         run(101, 101 + 2 * SECOND, List.of(tower));
-        boolean waiting = !tower.isCastingShadow();
+        boolean waiting = !tower.kind().isCastingShadow();
         int firstTurn = hitsOf(enemy, Delivery.HIT).size();
         run(102 + 2 * SECOND, 101 + 4 * SECOND, List.of(tower));
 
@@ -277,25 +277,25 @@ class PulseTowerTest {
 
     @Test
     void aTurnOfTheShadowStartsAtTheSameHeadingThoughTheLastWaveEndedMidTurn() {
-        PulseTower tower = this.pulseWith("Sundial");
+        ComposedTower<PulseTower> tower = this.pulseWith("Sundial");
         this.spawn(FakeEnemyMob.at(tower.getX() + cells(2.5f), tower.getY()));
         tower.doTick(1);
-        double first = tower.shadowRadians(0);
+        double first = tower.kind().shadowRadians(0);
         run(2, SECOND / 3, List.of(tower));
-        boolean cutMidTurn = tower.isCastingShadow();
+        boolean cutMidTurn = tower.kind().isCastingShadow();
 
         tower.endWave();
         tower.readyForWave();
         tower.doTick(SECOND);
 
         assertThat(cutMidTurn).isTrue();
-        assertThat(tower.isCastingShadow()).isTrue();
-        assertThat(tower.shadowRadians(0)).isCloseTo(first, within(1e-9));
+        assertThat(tower.kind().isCastingShadow()).isTrue();
+        assertThat(tower.kind().shadowRadians(0)).isCloseTo(first, within(1e-9));
     }
 
     @Test
     void umbraDoublesTheShadowsHitOnAnEnemyInTheField() {
-        PulseTower tower = this.pulseWith("Sundial", "Umbra");
+        ComposedTower<PulseTower> tower = this.pulseWith("Sundial", "Umbra");
         FakeEnemyMob inside = FakeEnemyMob.at(tower.getX() + cells(0.5f), tower.getY());
         FakeEnemyMob outside = FakeEnemyMob.at(tower.getX() - cells(2.5f), tower.getY());
         this.spawn(inside, outside);
@@ -308,7 +308,7 @@ class PulseTowerTest {
 
     @Test
     void deepShadowsHitGoesPastShields() {
-        PulseTower tower = this.pulseWith("Sundial", "Deep Shadow");
+        ComposedTower<PulseTower> tower = this.pulseWith("Sundial", "Deep Shadow");
         FakeEnemyMob enemy = FakeEnemyMob.at(tower.getX() + cells(2.5f), tower.getY());
         this.spawn(enemy);
 
@@ -320,7 +320,7 @@ class PulseTowerTest {
 
     @Test
     void knellRingsOnceASecondWhileAnEnemyAtFullTollIsInsideHittingEveryoneInside() {
-        PulseTower tower = this.pulseWith("Knell");
+        ComposedTower<PulseTower> tower = this.pulseWith("Knell");
         FakeEnemyMob full = FakeEnemyMob.at(tower.getX(), tower.getY());
         full.applyEffect(Effect.toll(PulseSpec.TOLL_CAP));
         FakeEnemyMob fresh = FakeEnemyMob.at(tower.getX(), tower.getY());
@@ -334,7 +334,7 @@ class PulseTowerTest {
 
     @Test
     void knellStaysSilentWhileNobodyInsideHasFullToll() {
-        PulseTower tower = this.pulseWith("Knell");
+        ComposedTower<PulseTower> tower = this.pulseWith("Knell");
         FakeEnemyMob enemy = FakeEnemyMob.at(tower.getX(), tower.getY());
         enemy.applyEffect(Effect.toll(PulseSpec.TOLL_CAP - 1));
         this.spawn(enemy);

@@ -1,6 +1,7 @@
 package td.tower;
 
 import td.tower.cinder.CinderUpgrades;
+import td.tower.pulse.PulseUpgrades;
 import td.world.GameWorld;
 
 /**
@@ -17,12 +18,18 @@ public class TowerFactory {
         return switch (t) {
             case SNIPER -> new SniperTower(c, x, y, paid);
             case SPLASH -> new SplashTower(c, x, y, paid);
-            case PULSE -> new PulseTower(c, x, y, paid);
+            case PULSE -> pulse(c, x, y, paid);
             case AURA -> new AuraTower(c, x, y, paid);
             case MORTAR -> new MortarTower(c, x, y, paid);
             case SEEKER -> new SeekerTower(c, x, y, paid);
             case CINDER -> cinder(c, x, y, paid);
         };
+    }
+
+    public static ComposedTower<PulseTower> pulse(GameWorld c, int x, int y, int paid) {
+        return new ComposedTower<>(new TowerBlueprint<>(Type.PULSE, PulseUpgrades.TREE, PulseTower.BASE,
+                parts -> new PulseTower(parts.site(), parts.published(), parts.arming(), parts.hits(), c.enemies(),
+                        c.waves())), c, x, y, paid);
     }
 
     public static ComposedTower<CinderTower> cinder(GameWorld c, int x, int y, int paid) {

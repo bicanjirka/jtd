@@ -116,7 +116,7 @@ public final class MortarTower extends AbstractTower {
         }
 
         @Override
-        public Optional<MortarTower> visitPulseTower(PulseTower tower) {
+        public Optional<MortarTower> visitPulseTower(Tower tower, PulseTower pulse) {
             return Optional.empty();
         }
 

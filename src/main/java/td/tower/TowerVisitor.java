@@ -9,7 +9,7 @@ public interface TowerVisitor<R> {
 
     R visitSplashTower(SplashTower tower);
 
-    R visitPulseTower(PulseTower tower);
+    R visitPulseTower(Tower tower, PulseTower pulse);
 
     R visitAuraTower(AuraTower tower);
 

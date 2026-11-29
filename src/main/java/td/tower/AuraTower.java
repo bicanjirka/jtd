@@ -71,7 +71,7 @@ public final class AuraTower extends AbstractTower {
         }
 
         @Override
-        public Optional<PrismMark> visitPulseTower(PulseTower tower) {
+        public Optional<PrismMark> visitPulseTower(Tower tower, PulseTower pulse) {
             return Optional.of(PrismMark.TOLL);
         }
 
@@ -108,7 +108,7 @@ public final class AuraTower extends AbstractTower {
         }
 
         @Override
-        public Optional<AuraTower> visitPulseTower(PulseTower tower) {
+        public Optional<AuraTower> visitPulseTower(Tower tower, PulseTower pulse) {
             return Optional.empty();
         }
 

@@ -60,7 +60,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
             return bodyLookOf(tower);
         }
 
-        public TowerLook visitPulseTower(PulseTower tower) {
+        public TowerLook visitPulseTower(Tower tower, PulseTower pulse) {
             return bodyLookOf(tower);
         }
 
@@ -343,8 +343,8 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         return null;
     }
 
-    public Void visitPulseTower(PulseTower tower) {
-        this.sprite(tower, bodyLookOf(tower), poseOf(tower, this.gameTime));
+    public Void visitPulseTower(Tower tower, PulseTower pulse) {
+        this.sprite(tower, bodyLookOf(tower), poseOf(pulse, this.gameTime));
         return null;
     }
 

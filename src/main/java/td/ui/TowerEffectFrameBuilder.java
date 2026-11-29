@@ -697,23 +697,23 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     }
 
     /** The field itself is a ground patch; over it a Ward's rune circle, the knell's ring and the Sundial's veil. */
-    public Void visitPulseTower(PulseTower tower) {
+    public Void visitPulseTower(Tower tower, PulseTower pulse) {
         float x = tower.getX();
         float y = tower.getY();
         float field = tower.getRangeReal();
-        if (tower.silences()) {
+        if (pulse.silences()) {
             this.wards.add(new ZoneDraw(x, y, field - this.scale * WARD_INSET_CELLS, 1f, 0f));
         }
-        int rang = tower.ticksSinceKnell(this.gameTime);
+        int rang = pulse.ticksSinceKnell(this.gameTime);
         if (rang < KNELL_RING_TICKS) {
             float progress = Math.min(1f, (rang + (float) this.interpolationAlpha) / KNELL_RING_TICKS);
-            this.add(new RingDraw(ZoneFrameBuilder.fieldPaletteFor(tower.stoneLook()), x, y, field * progress,
+            this.add(new RingDraw(ZoneFrameBuilder.fieldPaletteFor(pulse.stoneLook()), x, y, field * progress,
                     1f - progress));
         }
-        if (tower.isCastingShadow()) {
-            float alpha = Math.min(1f, tower.shadowShareLeft() / SHADOW_FADE_SHARE);
-            this.add(new ShadowDraw(x, y, (float) tower.shadowRadians(this.interpolationAlpha),
-                    tower.shadowReach(), this.scale, alpha, field, tower.stoneLook() == StoneLook.UMBRA));
+        if (pulse.isCastingShadow()) {
+            float alpha = Math.min(1f, pulse.shadowShareLeft() / SHADOW_FADE_SHARE);
+            this.add(new ShadowDraw(x, y, (float) pulse.shadowRadians(this.interpolationAlpha),
+                    pulse.shadowReach(), this.scale, alpha, field, pulse.stoneLook() == StoneLook.UMBRA));
         }
         return null;
     }
