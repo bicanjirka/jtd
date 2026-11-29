@@ -11,6 +11,21 @@ decided to keep: do not re-open "Kept" rows).
 **Harness:** every phase from 2 on touches per-tick code. Run `td.PerformanceHarness` and its `beacons` loadout
 before phase 1 and after each phase.
 
+## The beacons tail after composition
+
+- The `beacons` loadout's tick p99 rose over its 1.0 ms budget as the parts left the base class; p50 held. No needless
+  recompute came back: a scratch counter counts 15.681 stat publications per tick before (594fb5d5) and after alike,
+  and no tick-phase fan-out fires. The slow ticks are tier rises that republish the board several times, each
+  publication folding what all 181 towers give (700 to 850 publications in each tick over 1 ms). GC is not the tail.
+- What grew was the cost of one fold: `ComposedTower.emitsBuffs` and `buffFor` called `kind().emitter()`, whose
+  receiver class varies by kind, so the compiler stopped inlining the fold (JFR, samples under the publication: 736
+  before, 844 after, of them 347 in `emitsBuffs` alone).
+- Bent: `ComposedTower` holds the `BuffEmitter` its kind hands out once, as it is built (`TowerKind.emitter()` is asked
+  only then). Samples under the publication 608. Beacons tick p99 1.065/1.049 -> 0.871/0.885 ms (594fb5d5 in the same
+  session: 0.932/0.948), p50 0.155; default 0.678/0.651 (before 0.702/0.713); zones 0.255/0.251 (0.259/0.262). Frame
+  build and allocation unchanged.
+- Tried and dropped: `BeaconLight.given` without its `Optional` chain moved the number within noise, so it is not bent.
+
 ## Kinds under their limits, as carried out
 
 - Each kind gave up the jobs it already did apart, as package-private parts in its package: the Aerie its sheet,
