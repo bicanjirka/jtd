@@ -16,8 +16,8 @@ import java.util.List;
 
 /**
  * The pieces that fire, smoke, ice and tar are drawn with, for a blast, a payload's ground and a spell alike: puffs and
- * banks of cloud lit from the top left, flames, shards, glints and gobs. Each is a function of what it is given; nothing
- * is stored.
+ * banks of cloud lit from the top left, flames, shards, glints, gobs, rings, and the ramps their colours run through.
+ * Each is a function of what it is given; nothing is stored.
  */
 final class ParticleArt {
 
@@ -31,6 +31,8 @@ final class ParticleArt {
     static final Color RED_FIRE = new Color(0xe2402a);
     static final Tones TAR = new Tones(new Color(0x2a2134), new Color(0x54436a), new Color(0x9a86c2));
     static final Tones ICE = Tones.of(new Color(170, 225, 255));
+    static final Color SCORCH = new Color(0x120c08);
+    static final Color SHOCK = new Color(0xfffbe8);
     private static final Color TAR_GLINT = new Color(0xf0eaff);
 
     private ParticleArt() {
@@ -249,5 +251,24 @@ final class ParticleArt {
         }
         puffs(g2, lumps);
         g2.setClip(clip);
+    }
+
+    /** A ramp through {@code stops} at {@code t} 0, 1/(n-1), .. 1, held past its ends. */
+    static Color ramp(double t, Color... stops) {
+        double at = Easing.clamp01(t) * (stops.length - 1);
+        int i = Math.min(stops.length - 2, (int) Math.floor(at));
+        return mix(stops[i], stops[i + 1], at - i);
+    }
+
+    /** A ring on the ground. */
+    static void ring(Graphics2D g2, double x, double y, double r, double width, Color color, double alpha) {
+        if (r <= 0 || alpha <= 0) {
+            return;
+        }
+        Stroke stroke = g2.getStroke();
+        g2.setStroke(new BasicStroke((float) Math.max(1, width)));
+        g2.setColor(faded(color, alpha));
+        g2.draw(disc(x, y, r));
+        g2.setStroke(stroke);
     }
 }

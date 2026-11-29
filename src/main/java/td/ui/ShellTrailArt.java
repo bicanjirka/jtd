@@ -38,7 +38,7 @@ final class ShellTrailArt {
             case TAR -> new TrailTones(TAR_TRAIL_GLOW, ParticleArt.TAR.body(), ParticleArt.TAR.highlight());
             case CRYO -> new TrailTones(CRYO_GLOW, CRYO_GLOW, Color.WHITE);
             case FLARE -> new TrailTones(FLARE_GLOW, FLARE_GLOW, new Color(0xfffbe0));
-            case NUKE -> new TrailTones(BlastArt.NUKE_GLOW, new Color(0xe8f4b0), ParticleArt.WHITE_HOT);
+            case NUKE -> new TrailTones(NukeBlastArt.NUKE_GLOW, new Color(0xe8f4b0), ParticleArt.WHITE_HOT);
             case STORM -> new TrailTones(SpellArt.STORM_GLOW, SpellArt.STORM_BODY, Color.WHITE);
             case ARCANE -> new TrailTones(SpellArt.ARCANE_GLOW, SpellArt.ARCANE_BODY, SpellArt.ARCANE_HOT);
             case DOOM -> hexTones(Palette.STATUS_MARKER_DOOM);
