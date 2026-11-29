@@ -116,6 +116,20 @@ This is the one phase with a real design choice. Write the record first, with th
 - `tower.md`: starts after phase 1; its phase 4.5 (the price parameter) then touches `TowerFixtures` only.
 - `enemy.md` phase 3 and `tower.md` phase 5 drive phase 2's pace.
 - `engine.md`, `balance.md`: the visitor-as-cast sites, after phase 5.
+- Phase 4 (package 21, without the IDE): the whole-project *Unused declaration* inspection is still owed; the word
+  sweep finds only members whose name is unique. Found and left to their module:
+  - `tower.md`: no caller in `src/main` for `LowestHealthSelector`, `Reach.withQuery` and `widenedBy`,
+    `UpgradeRemoval.paid`, `TowerHits.potencyOfHit`, `TowerUse.allUnused`, `VolleySpec.isVolley`,
+    `PulseSpec.deepToll`, `SniperShot.withBonusDamage`, `UpgradeState.countInTier`, `Proc.onCrit`, the
+    `HitCondition` records `FreshTarget`, `FocusAtLeast`, `TargetRankAtLeast`, `TargetHealthBelow` and
+    `BeyondRangeShare`, `HitScaling.PerRangeShare` and `PerStackOf`, the `TowerModifiers` factories
+    `rangePercent`, `buffDuration`, `minimumRange`, `projectileSize`, `chainLoad`, `payloadLoad`, `heavyLoad` and
+    `nukeLoad`, and `UpgradeTree.withCluster`, `withFork` and `withTiers` (only tests build trees with them).
+    `PathPlanner.isOnBranch`'s walk through a branch behind a branch is untested (three nested clusters).
+  - `balance.md`: no production play builds any `Rules` but `standard()`; `LevelPlay.saveBefore` and the play from
+    a save are reached only from `LevelPlayTest`; no report reads `PlayRecord.Watch.towers`.
+  - `enemy.md`/`tower.md`: `AttackProfile.withGlancingPenetration` and `withCritsPierceShields` are mechanics no
+    content uses.
 
 ## Done
 

@@ -79,19 +79,6 @@ unnecessary, and every mutation lands on a deterministic tick boundary.
 - **Approach:** `docs/quality/ui.md` phase 1: the two panels talk upward through a setter as `ui/CLAUDE.md` asks,
   and the single-class allow under `ui` is deleted.
 
-### `EnemyMob`/`Tower`/`Projectile` use Visitor, not a sealed type + switch
-
-Sealing would drop the `accept()` methods and the visitor interfaces, but `permits` cannot name
-test classes, so the hand-written `EnemyMob` and `TowerKind` fakes would stop compiling.
-
-- **Where:** `EnemyMobVisitor`, `TowerVisitor`, `ProjectileVisitor` and their `td.ui` frame
-  builders.
-- **Approach:** only if the fakes go away first (tests built on real mobs/towers from
-  `td.fixtures`). `Projectile` has no fakes but alone would leave two dispatch styles.
-- **Where the visitor is still a cast:** `DevControls` (observing, clearing effects, healing) and the balance
-  tools' `RunRecorder` and `TowerWorkTally` (definition id, abilities cast) visit an `EnemyMob` only to reach
-  `DefinedEnemyMob`. Each needs the real mob, not a query every mob should answer, so they stay until sealing.
-
 ### Nothing finds production code that only tests call
 
 No build check finds it, and IntelliJ's on-the-fly inspection counts a test's call as a use.
