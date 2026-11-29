@@ -117,6 +117,11 @@ final class ReportPage {
         write(FOLDER.resolve(name + ".html"), html.toString());
     }
 
+    /** Writes {@code target/balance/<name>.html} as {@code html}, a page that is not a list of tables. */
+    static void page(String name, String html) {
+        write(FOLDER.resolve(name + ".html"), html);
+    }
+
     private static String cell(String text, boolean heat) {
         String upper = text.toUpperCase(Locale.ROOT);
         if (upper.contains("BREACH") || upper.contains("DOMINANT") || upper.contains("FAIL")) {

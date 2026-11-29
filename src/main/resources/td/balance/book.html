@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jTD Balance Book</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+html{color-scheme:light dark}body{margin:0}[hidden]{display:none!important}img{max-width:100%}
+/* Layout: a workbench. One sticky tab bar, one column of sections; charts sit in pairs on the same scale so two
+   curves can be compared by eye. Sprites always stand on a dark board tile, as in the game. */
+:root{
+  --bg:#f3f4f1; --panel:#ffffff; --ink:#1b1e1c; --ink2:#5d645f; --line:#dcdfd8; --grid:#e8eae4; --axis:#b9beb5;
+  --board:#23272b; --accent:#2f6f4f; --accent-ink:#ffffff; --warn:#a15c00; --bad:#b3261e; --good:#1c6b2a; --chip:#e9ece5;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; --s8:#ec4647;
+  --display:"Chakra Petch","Segoe UI",sans-serif; --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif; --mono:"IBM Plex Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#141615; --panel:#1c1f1d; --ink:#ecefe9; --ink2:#9aa39c; --line:#2f3431; --grid:#272b28; --axis:#4a504c;
+  --board:#0e1011; --accent:#6fc79a; --accent-ink:#0f1a14; --warn:#f0b24a; --bad:#f2867f; --good:#6fd07f; --chip:#262a27;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#141615; --panel:#1c1f1d; --ink:#ecefe9; --ink2:#9aa39c; --line:#2f3431; --grid:#272b28; --axis:#4a504c;
+  --board:#0e1011; --accent:#6fc79a; --accent-ink:#0f1a14; --warn:#f0b24a; --bad:#f2867f; --good:#6fd07f; --chip:#262a27;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263; color-scheme:dark }
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 60px}
+h1{font-family:var(--display);font-size:1.9rem;margin:0;letter-spacing:.01em}
+h2{font-family:var(--display);font-size:1.3rem;margin:0 0 4px;text-wrap:balance}
+h3{font-family:var(--display);font-size:1.02rem;margin:0 0 2px;text-wrap:balance}
+p{margin:0;max-width:72ch} .lede{color:var(--ink2);margin-top:4px}
+.sub{color:var(--ink2);font-size:.86rem}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;gap:4px;flex-wrap:wrap;padding-block:10px;margin-top:14px;border-bottom:1px solid var(--line)}
+nav a,.seg button{font:600 .86rem var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);background:none;border:1px solid transparent;border-radius:4px;padding:6px 12px;text-decoration:none;cursor:pointer}
+nav a.on,.seg button.on{background:var(--accent);color:var(--accent-ink)}
+nav a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,tr:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:4px} .seg button{border-color:var(--line)}
+section.view{display:flex;flex-direction:column;gap:26px;margin-top:24px}
+.block{display:flex;flex-direction:column;gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.verdict{background:var(--panel);border-left:4px solid var(--accent);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.verdict p{max-width:80ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px}
+.kpi b{font:600 1.7rem var(--display);display:block;line-height:1.1} .kpi span{color:var(--ink2);font-size:.84rem}
+ol.find{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:20px;counter-reset:f}
+ol.find>li{counter-increment:f;display:flex;flex-direction:column;gap:10px}
+ol.find>li>h3::before{content:counter(f) ". ";color:var(--accent)}
+ul{margin:0;padding-left:1.1rem;max-width:76ch;display:flex;flex-direction:column;gap:4px}
+table{border-collapse:collapse;width:100%;font-size:.86rem;font-variant-numeric:tabular-nums}
+th{font:600 .72rem var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);text-align:right;padding:6px 8px;border-bottom:1px solid var(--axis);white-space:nowrap}
+td{padding:5px 8px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+th:first-child,td:first-child,th.l,td.l{text-align:left} td.wrapc{white-space:normal;min-width:220px}
+th.sort{cursor:pointer} th.sort.on{color:var(--accent)}
+tr.pick{cursor:pointer} tr.pick:hover td{background:var(--chip)} tr.sel td{background:var(--chip)}
+.scroll{overflow-x:auto} .num{font-family:var(--mono)}
+.tag{display:inline-block;font:500 .72rem var(--mono);padding:1px 6px;border-radius:3px;background:var(--chip);color:var(--ink2)}
+.tag.bad{color:var(--bad)} .tag.warn{color:var(--warn)} .tag.good{color:var(--good)}
+.sprite{background:var(--board);border-radius:4px;display:inline-block;overflow:hidden;line-height:0}
+.sprite img{image-rendering:auto}
+.s-enemy{width:34px;height:34px} .s-enemy img{width:68px;height:68px;max-width:none;margin:-17px}
+.s-big{width:96px;height:96px} .s-big img{width:192px;height:192px;max-width:none;margin:-48px}
+.s-tower{width:72px;height:72px} .s-tower img{width:96px;height:96px;max-width:none;margin:-12px}
+.tiers{display:flex;gap:10px;flex-wrap:wrap} .tiers figure{margin:0;text-align:center;font:500 .72rem var(--mono);color:var(--ink2)}
+.chart{position:relative} .chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font:11px var(--mono);fill:var(--ink2)} .chart .lab{fill:var(--ink);font-size:11px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem;color:var(--ink2)} .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--axis);border-radius:4px;padding:6px 8px;font:12px var(--mono);z-index:3;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.tip b{font-family:var(--display)} .tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+select,input[type=search],input[type=number]{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--axis);border-radius:4px;padding:5px 8px}
+label{font-size:.86rem;color:var(--ink2);display:flex;gap:6px;align-items:center}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px 18px}
+.calc label{justify-content:space-between} .calc input[type=range]{flex:1;max-width:130px}
+.big{font:600 1.5rem var(--display)} .bar{height:8px;border-radius:2px;background:var(--s1);display:inline-block;vertical-align:middle;margin-right:6px}
+code{font-family:var(--mono);font-size:.88em;background:var(--chip);padding:0 4px;border-radius:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>jTD Balance Book</h1>
+  <p class="lede">Everything the balance pipeline stored and everything the content defines, drawn from <code>target/balance/</code>. Written by the balance book script; rerun it after any stage.</p>
+  <nav id="nav">
+    <a href="#overview">Overview</a><a href="#scaling">Scaling</a><a href="#towers">Towers</a><a href="#teams">Teams</a><a href="#enemies">Enemies</a><a href="#affixes">Affixes</a><a href="#levels">Levels</a>
+  </nav>
+
+  <section class="view" id="v-overview">
+    <div class="kpis" id="kpis"></div>
+    <div class="grid2">
+      <div class="panel"><h3>Towers: what a credit holds in the team, by tier</h3><div class="sub">one of every judged tower together, Walkers held per credit, bare team = 1</div><div id="c-stackcr"></div></div>
+      <div class="panel"><h3>Enemies: health per credit of bounty, by rank</h3><div class="sub">Walker ladder, Grunt = 1, on the same scale</div><div id="c-enemycr"></div></div>
+    </div>
+    <div class="panel"><h3>Verdicts that break a rule</h3><div class="sub">gathered from every sheet; the stage pages hold the full tables</div><div class="scroll" id="t-findings"></div></div>
+  </section>
+
+  <section class="view" id="v-scaling" hidden>
+    <div class="block"><h2>Scaling functions</h2><p class="lede">The curves the game is built on, from the code and the sheets as they stand.</p></div>
+    <div class="grid2">
+      <div class="panel"><h3>The Walker ladder</h3><div class="sub">health, bounty and health per credit, Grunt = 1</div><div id="c-ladder"></div><div class="scroll" id="t-ladder"></div></div>
+      <div class="panel"><h3>Tower cost and power, by tier</h3><div class="sub">median of the judged towers bought whole, bare = 1</div><div id="c-towercurve"></div></div>
+      <div class="panel"><h3>Copy surcharge</h3><div class="sub">price of the n-th copy of a tower, first copy = 1; an upgrade stays at 1</div><div id="c-copy"></div></div>
+      <div class="panel"><h3>Armor and magic resist</h3><div class="sub">share of a hit that lands: 100 ÷ (100 + points)</div><div id="c-armor"></div></div>
+      <div class="panel"><h3>XP by round</h3><div class="controls"><label>Level <select id="xp-level"></select></label></div><div class="sub">what a tower standing since round 1 has earned before each round, per lane, against the gates</div><div id="c-xp"></div></div>
+      <div class="panel"><h3>What a round pays for its strength</h3><div class="sub">credits of bounty and bonus per Walker of strength, by round</div><div id="c-pays"></div></div>
+    </div>
+    <div class="panel">
+      <h3>Debuff stack calculator</h3>
+      <div class="sub">How much more a hit deals to an enemy carrying the marks, against the same enemy with none: mitigation, then damage taken; crits and plating left out.</div>
+      <div class="controls"><label>Enemy <select id="k-enemy"></select></label><label>Rank <select id="k-rank"></select></label><button id="k-max" class="tag" style="cursor:pointer;border:1px solid var(--axis)">Full stack</button><button id="k-none" class="tag" style="cursor:pointer;border:1px solid var(--axis)">Clear</button></div>
+      <div class="calc" id="k-inputs"></div>
+      <div class="grid3">
+        <div><div class="sub">Physical hit</div><div class="big" id="k-phys"></div><div class="sub" id="k-physd"></div></div>
+        <div><div class="sub">Magic hit</div><div class="big" id="k-mag"></div><div class="sub" id="k-magd"></div></div>
+        <div><div class="sub">Crit bonus</div><div class="big" id="k-crit"></div><div class="sub" id="k-critd"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-towers" hidden>
+    <div class="block"><h2>Towers</h2><p class="lede">Each tower as the bench measured it alone: power is the Walkers of a mixed wave it adds beside a bare Sniper and Burst; value is worth over cost, 1 being the average bare tower.</p></div>
+    <div class="panel"><h3>All towers, bought whole to each tier</h3><div class="controls"><div class="seg" id="tw-metric"></div></div><div id="c-towers"></div></div>
+    <div class="panel"><h3>Price against worth, per tier</h3><div class="sub">sum of node prices as written ÷ sum of measured worth</div><div class="scroll" id="t-pricegap"></div></div>
+    <div class="seg" id="tw-pick"></div>
+    <div id="tw-detail" class="block"></div>
+  </section>
+
+  <section class="view" id="v-teams" hidden>
+    <div class="block"><h2>Teams</h2><p class="lede">One of every tower round one stretch of lane, each bought whole to the tier, its builds searched in the team; and each named strategy. Synergy is what the team holds over what its towers hold each alone.</p></div>
+    <div class="grid2">
+      <div class="panel"><h3>Synergy by tier</h3><div class="controls"><div class="seg" id="tm-pick"></div></div><div id="c-syn"></div></div>
+      <div class="panel"><h3>What a credit holds, by tier</h3><div class="sub">Walkers of a mixed wave per credit, every team</div><div id="c-teamcr"></div></div>
+    </div>
+    <div class="panel"><h3>Team strategies, bought whole</h3><div class="scroll" id="t-strats"></div></div>
+    <div class="panel"><h3>Every team at every tier</h3><div class="scroll" id="t-teams"></div></div>
+  </section>
+
+  <section class="view" id="v-enemies" hidden>
+    <div class="block"><h2>Enemies</h2><p class="lede">Every enemy at the rank picked. Blind is its power against an unprepared mixed defence in Walkers of its rank; countered is its power against its best answer; fair is the bounty that power asks at the Walker's rate.</p></div>
+    <div class="controls">
+      <div class="seg" id="en-rank"></div>
+      <label>From <select id="en-level"></select></label>
+      <label>Find <input type="search" id="en-find" placeholder="name"></label>
+    </div>
+    <div class="panel"><div class="scroll" id="en-table"></div></div>
+    <div id="en-detail" class="block"></div>
+  </section>
+
+  <section class="view" id="v-affixes" hidden>
+    <div class="block"><h2>Affixes</h2><p class="lede">Every adjective a wave script can put before an enemy, by family. A stat affix is written with its tier (<code>armored3</code>).</p></div>
+    <div class="controls"><div class="seg" id="af-family"></div></div>
+    <div class="panel"><div class="scroll" id="af-table"></div></div>
+  </section>
+
+  <section class="view" id="v-levels" hidden>
+    <div class="block"><h2>Levels</h2><p class="lede">Each round weighed with no tower. Need is the cost of the cheapest defence that holds the round, built of the average member of the bench's team of every tower; room is bank over need, and the target is 1.4 falling to 1.0.</p></div>
+    <div class="seg" id="lv-pick"></div>
+    <div class="grid2">
+      <div class="panel"><h3>Room by round</h3><div class="sub">bank ÷ need, against the line from 1.4 to 1.0</div><div id="c-room"></div></div>
+      <div class="panel"><h3>Bank and need</h3><div class="sub">credits before each round, log scale</div><div id="c-bank"></div></div>
+    </div>
+    <div class="panel"><div class="scroll" id="lv-table"></div></div>
+    <div class="panel" id="playbox" hidden><h3>Play check</h3><div class="sub" id="playsub"></div><div class="scroll" id="t-play"></div><div class="scroll" id="t-playrounds"></div></div>
+  </section>
+</div>
+<script>
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f=(v,d=2)=>v==null||!isFinite(v)?'–':(Math.abs(v)>=100?v.toFixed(0):v.toFixed(d));
+const RANKS=['GRUNT','SOLDIER','VETERAN','ELITE','BOSS'], cap=s=>s[0]+s.slice(1).toLowerCase();
+const STAGES=['Bare','Tier 0','Tier I','Tier II','Tier III','Tier IV','Tier V'];
+const TCOL={SNIPER:'--s1',BURST:'--s2',MORTAR:'--s3',SCORCHER:'--s4',AERIE:'--s5',OBELISK:'--s6',BEACON:'--s7'};
+const median=a=>{const s=[...a].sort((x,y)=>x-y);return s.length%2?s[(s.length-1)/2]:(s[s.length/2-1]+s[s.length/2])/2};
+
+/* One line chart: categorical x, any number of series, linear or log y, crosshair tooltip, legend for two or more. */
+function chart(el,o){
+  el=typeof el==='string'?$(el):el; el.innerHTML=''; el.className='chart';
+  const W=560,H=o.h||250,m={l:46,r:o.endLabels===false?14:74,t:10,b:28},n=o.x.length;
+  const all=o.series.flatMap(s=>s.vals).filter(v=>v!=null&&isFinite(v)&&(!o.log||v>0));
+  let lo=o.min!=null?o.min:(o.log?Math.min(...all):Math.min(0,...all)),hi=o.max!=null?o.max:Math.max(...all);
+  if(hi===lo)hi=lo+1;
+  const ty=v=>o.log?Math.log(v):v, X=i=>m.l+(n===1?0:(W-m.l-m.r)*i/(n-1));
+  const Y=v=>H-m.b-(H-m.t-m.b)*(ty(v)-ty(lo))/(ty(hi)-ty(lo));
+  let ticks=[];
+  if(o.log){for(let p=Math.floor(Math.log10(lo));p<=Math.ceil(Math.log10(hi));p++)for(const k of[1,2,5]){const v=k*10**p;if(v>=lo*0.999&&v<=hi*1.001)ticks.push(v)}}
+  else{const raw=(hi-lo)/5,p=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].map(k=>k*p).find(s=>s>=raw);for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)ticks.push(+v.toFixed(6))}
+  const fmt=o.fmt||(v=>f(v,v<10?2:1));
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label||'chart')}">`;
+  for(const t of ticks)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--grid)"/><text x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${+t.toPrecision(3)}</text>`;
+  const every=Math.ceil(n/12);
+  o.x.forEach((l,i)=>{if(i%every===0||i===n-1&&n<13)s+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${esc(l)}</text>`});
+  s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${H-m.b}" y2="${H-m.b}" stroke="var(--axis)"/>`;
+  const ends=[];
+  o.series.forEach(se=>{
+    let d='',pen=false,last=null;
+    se.vals.forEach((v,i)=>{if(v==null||!isFinite(v)||(o.log&&v<=0)){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);pen=true;last=[i,v]});
+    s+=`<path d="${d}" fill="none" stroke="var(${se.color})" stroke-width="2" ${se.dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round"/>`;
+    if(n<=16&&!se.dash)se.vals.forEach((v,i)=>{if(v!=null&&isFinite(v)&&(!o.log||v>0))s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="var(${se.color})" stroke="var(--panel)" stroke-width="1.5"/>`});
+    if(last)ends.push({y:Y(last[1]),x:X(last[0]),name:se.short||se.name,v:last[1]});
+  });
+  if(o.endLabels!==false){ends.sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<12)ends[i].y=ends[i-1].y+12;
+    const shown=ends.length<=7?ends:[];shown.forEach(e=>s+=`<text class="lab" x="${e.x+8}" y="${e.y+4}">${esc(e.name)}</text>`)}
+  s+=`<line class="cross" y1="${m.t}" y2="${H-m.b}" stroke="var(--axis)" visibility="hidden"/><rect x="${m.l-8}" y="0" width="${W-m.l-m.r+16}" height="${H}" fill="transparent"/></svg>`;
+  if(o.series.length>1)s=`<div class="legend">${o.series.map(se=>`<span><i style="background:var(${se.color})"></i>${esc(se.name)}</span>`).join('')}</div>`+s;
+  el.innerHTML=s+'<div class="tip" hidden></div>';
+  const svg=el.querySelector('svg'),tip=el.querySelector('.tip'),cross=el.querySelector('.cross');
+  const move=ev=>{const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*W;let i=Math.round((px-m.l)/((W-m.l-m.r)/Math.max(1,n-1)));i=Math.max(0,Math.min(n-1,i));
+    cross.setAttribute('x1',X(i));cross.setAttribute('x2',X(i));cross.setAttribute('visibility','visible');
+    tip.innerHTML=`<b>${esc(o.xName?o.xName+' ':'')}${esc(o.x[i])}</b><br>`+o.series.filter(se=>se.vals[i]!=null).sort((a,b)=>b.vals[i]-a.vals[i]).map(se=>`<i style="background:var(${se.color})"></i>${esc(se.name)} ${fmt(se.vals[i])}`).join('<br>');
+    tip.hidden=false;const er=el.getBoundingClientRect();let left=ev.clientX-er.left+14;if(left+tip.offsetWidth>er.width)left=ev.clientX-er.left-tip.offsetWidth-14;tip.style.left=Math.max(0,left)+'px';tip.style.top=(ev.clientY-er.top+12)+'px'};
+  svg.addEventListener('pointermove',move);svg.addEventListener('pointerdown',move);svg.addEventListener('pointerleave',()=>{tip.hidden=true;cross.setAttribute('visibility','hidden')});
+}
+function table(el,cols,rows,o={}){
+  el=typeof el==='string'?$(el):el;
+  el.innerHTML=`<table><thead><tr>${cols.map((c,i)=>`<th class="${c.l?'l ':''}${o.sort?'sort ':''}${o.sortBy===i?'on':''}" data-i="${i}">${esc(c.h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r,ri)=>`<tr ${o.pick?`class="pick ${o.sel===r.__id?'sel':''}" tabindex="0" data-id="${esc(r.__id)}"`:''}>${cols.map(c=>`<td class="${c.l?'l ':''}${c.wrap?'wrapc':''}">${c.html?c.html(r):esc(c.v(r))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function seg(el,items,cur,on){el=$(el);el.innerHTML=items.map(([k,l])=>`<button type="button" data-k="${esc(k)}" class="${k===cur?'on':''}" aria-pressed="${k===cur}">${esc(l)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b)on(b.dataset.k)}}
+const vtag=v=>{if(!v)return'';const c=/DOMINANT|BREACH|FAIL/.test(v)?'bad':/WARN|gate/.test(v)?'warn':/^ok/.test(v)?'good':'';return`<span class="tag ${c}">${esc(v)}</span>`};
+
+
+const D="__DATA__";
+const num=s=>{const v=parseFloat(s);return isFinite(v)?v:null};
+const sheet=n=>{const t=D.sheets[n];if(!t)return[];const h=t[0];return t.slice(1).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]])))};
+const VIEWS=['overview','scaling','towers','teams','enemies','affixes','levels'];
+const SCENARIOS=Object.keys(D.weights),SCOL=['--s1','--s2','--s3','--s4','--s5','--s7','--s6','--s8'];
+const pic=k=>D.pictures[k]||'';
+
+/* Join the sheets onto the definitions once. */
+(function join(){
+  const power={};sheet('enemy-power').forEach(r=>power[r.kind+'|'+r.rank.toUpperCase()]=r);
+  D.enemies.forEach(e=>{e.img=pic(e.id);e.ranks.forEach(r=>{const p=power[e.id+'|'+r.rank];if(p){['shot','bolt','blast','burn','blind','countered','fair'].forEach(k=>r[k]=num(p[k]));r.verdict=p.verdict}})});
+  const stages=sheet('tower-stages'),prices=sheet('tower-prices'),rounds=sheet('tower-rounds');
+  D.towers.forEach(t=>{
+    t.stages=stages.filter(r=>r.tower===t.type).map(r=>({stage:+r.stage,label:r['bought to'],build:r.build,cost:+r.cost,power:num(r.power),worth:num(r.worth),value:num(r.value),rivals:num(r['vs rivals']),verdict:r.verdict}));
+    const own=prices.filter(r=>r.tower===t.type),bare=own.find(r=>r.node==='')||{};
+    t.bare={suggested:num(bare.suggested),verdict:bare.verdict};
+    t.nodes.forEach(n=>{const p=own.find(r=>r.node===n.id);if(p){n.worth=num(p.worth);n.suggested=num(p.suggested);n.verdict=p.verdict}});
+    const rr=rounds.find(r=>r.tower===t.type);if(rr){t.rounds=Object.keys(rr).filter(k=>/^r\d+$/.test(k)).map(k=>num(rr[k]));t.roundVerdict=rr.verdict}
+  });
+  const waves=sheet('wave-power');
+  D.levels.forEach(l=>l.waves=waves.filter(w=>w.level===l.name).map(w=>({round:+w.round,walkers:num(w.walkers),bounty:num(w.bounty),bonus:num(w.bonus)||0,pays:num(w.pays),bank:num(w.bank),need:num(w.need),room:num(w.room),even:num(w.even),xp:w.xp.split('|').map(num),opens:w.opens,asks:w['asks for'],verdict:w.verdict,lanes:w.lanes})));
+  const wsum=SCENARIOS.reduce((a,s)=>a+D.weights[s],0);
+  D.teams=sheet('tower-teams').map(r=>{const held={},syn={};SCENARIOS.forEach(s=>{held[s]=num(r[s])||0;syn[s]=num(r[s+' synergy'])});
+    const holds=SCENARIOS.reduce((a,s)=>a+D.weights[s]*held[s],0)/wsum,sv=SCENARIOS.map(s=>syn[s]).filter(v=>v>0);
+    return{team:r.team,stage:+r.stage,members:r.members.split(' '),cost:+r.cost,held,syn,holds,credit:holds/+r.cost,mean:sv.length?Math.exp(sv.reduce((a,v)=>a+Math.log(v),0)/sv.length):null,builds:r.builds||''}});
+  D.teamNames=[...new Set(D.teams.map(t=>t.team))];
+})();
+const climb=name=>D.teams.filter(t=>t.team===name);
+const walker=()=>D.enemies.find(e=>e.id==='walker');
+const judged=()=>D.towers.filter(t=>t.judged&&t.stages.length);
+const stageNames=n=>STAGES.slice(0,n);
+
+function boot(){overview();scaling();towers();teams();enemies();affixes();levels();route();addEventListener('hashchange',route)}
+function route(){const v=(location.hash||'#overview').slice(1),ok=VIEWS.includes(v)?v:'overview';
+  document.querySelectorAll('section.view').forEach(s=>s.hidden=s.id!=='v-'+ok);document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+ok))}
+
+function findings(){
+  const rows=[];
+  judged().forEach(t=>t.stages.forEach(s=>{if(s.verdict&&!/^ok/.test(s.verdict))rows.push(['Tower stage',t.name+' at '+s.label,s.verdict])}));
+  judged().forEach(t=>{for(let i=1;i<t.stages.length;i++){const r=t.stages[i].value/t.stages[i-1].value;if(i>1&&r>1.25)rows.push(['Climb',t.name+' at '+t.stages[i].label,'WARN cheap tier: a credit buys ×'+f(r)+' the tier below'])}});
+  D.teamNames.filter(n=>n!=='with support').forEach(n=>{const c=climb(n);for(let i=1;i<c.length;i++){const r=c[i].credit/c[i-1].credit;if(r>2)rows.push(['Team',n+' at '+STAGES[c[i].stage+1],'WARN runaway: a credit holds ×'+f(r)+' the tier below'])}});
+  D.towers.forEach(t=>{const n=t.nodes.filter(n=>/^WARN price/.test(n.verdict||'')).length;if(n)rows.push(['Node prices',t.name,'WARN '+n+' node prices off their suggestion'])});
+  D.levels.forEach(l=>{const far=l.waves.filter(w=>/^WARN/.test(w.verdict));if(far.length)rows.push(['Level',l.name,'WARN rounds '+far.map(w=>w.round).join(', ')+' far off the line'])});
+  D.enemies.forEach(e=>e.ranks.forEach(r=>{if(/^BREACH/.test(r.verdict||''))rows.push(['Enemy',cap(r.rank)+' '+e.name,r.verdict])}));
+  sheet('play').forEach(p=>{if(!/^ok/.test(p.verdict))rows.push(['Play check',p.player,p.verdict])});
+  return rows;
+}
+function overview(){
+  const j=climb('judged'),w=walker().ranks,hpc=w.map(r=>r.health/r.bounty),tiles=[];
+  if(j.length){const top=j[j.length-1],per=s=>j.map(x=>x.held[s]/x.cost/(j[0].held[s]/j[0].cost));
+    const hi=Math.max(14,...SCENARIOS.flatMap(per).filter(isFinite))*1.15;
+    chart('c-stackcr',{x:stageNames(j.length),log:true,min:0.8,max:hi,series:SCENARIOS.map((s,i)=>({name:s,color:SCOL[i%8],vals:per(s)})),fmt:v=>'×'+f(v)});
+    chart('c-enemycr',{x:RANKS.map(cap),log:true,min:0.8,max:hi,series:[{name:'Walker health per credit',short:'health/credit',color:'--s8',vals:hpc.map(v=>v/hpc[0])}],fmt:v=>'×'+f(v)});
+    tiles.push(['×'+f(top.mean,1),'what the team of every judged tower holds over the sum of its towers, bought whole'],['×'+f(top.credit/j[0].credit,1),'what a credit holds in that team, against the bare team'],[j.slice(1).map((x,i)=>'×'+f(x.credit/j[i].credit,1)).join(' '),'how a credit in the team climbs, tier by tier'])}
+  tiles.push(['×'+f(hpc[2]/hpc[0],1)+' / ×'+f(hpc[3]/hpc[0],1),'Veteran and Elite health per bounty credit, against the Grunt']);
+  const rows=findings();tiles.push([String(rows.length),'verdicts that break a rule, listed below']);
+  $('kpis').innerHTML=tiles.map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+  table('t-findings',[{h:'Where',l:1,v:r=>r[0]},{h:'What',l:1,v:r=>r[1]},{h:'Verdict',l:1,html:r=>vtag(r[2])}],rows);
+}
+
+function scaling(){
+  const w=walker().ranks,h0=w[0].health,b0=w[0].bounty;
+  chart('c-ladder',{x:RANKS.map(cap),log:true,series:[{name:'health',color:'--s8',vals:w.map(r=>r.health/h0)},{name:'bounty',color:'--s4',vals:w.map(r=>r.bounty/b0)},{name:'health per credit',short:'health/credit',color:'--s1',vals:w.map(r=>r.health/r.bounty/(h0/b0))}],fmt:v=>'×'+f(v)});
+  table('t-ladder',[{h:'Rank',l:1,v:r=>cap(r.rank)},{h:'Health',v:r=>r.health},{h:'Bounty',v:r=>r.bounty},{h:'Health / credit',v:r=>f(r.health/r.bounty,1)}],w);
+  const js=judged(),n=Math.min(...js.map(t=>t.stages.length)),ix=[...Array(n).keys()];
+  if(js.length)chart('c-towercurve',{x:stageNames(n),log:true,series:[{name:'power',color:'--s1',vals:ix.map(i=>median(js.map(t=>t.stages[i].power/t.stages[0].power)))},{name:'cost',color:'--s4',vals:ix.map(i=>median(js.map(t=>t.stages[i].cost/t.stages[0].cost)))}],fmt:v=>'×'+f(v)});
+  const ns=[...Array(12).keys()];
+  chart('c-copy',{x:ns.map(i=>String(i+1)),xName:'copy',series:[{name:'new tower',color:'--s2',vals:ns.map(i=>D.copyGrowth**i)},{name:'upgrade',color:'--s1',vals:ns.map(()=>1)}],fmt:v=>'×'+f(v)});
+  const ar=[...Array(21).keys()].map(i=>i*10);
+  chart('c-armor',{x:ar.map(String),xName:'points',min:0,max:1,endLabels:false,series:[{name:'share of the hit that lands',color:'--s3',vals:ar.map(a=>100/(100+a))}],fmt:v=>(v*100).toFixed(0)+'%'});
+  const ls=D.levels.filter(l=>l.waves.length>3);
+  $('xp-level').innerHTML=ls.map(l=>`<option${l.name==='Iron Crossing'?' selected':''}>${esc(l.name)}</option>`).join('');
+  const gates=D.towers[0].gates.filter(g=>g>0),xp=()=>{const l=ls.find(l=>l.name===$('xp-level').value);if(!l)return;const top=Math.max(...gates)*2.6,lc=['--s1','--s2','--s3'];
+    chart('c-xp',{x:l.waves.map(r=>String(r.round)),xName:'round',min:0,max:top,series:[...l.waves[0].xp.map((_,i)=>({name:'lane '+(i+1),color:lc[i%3],vals:l.waves.map(r=>Math.min(r.xp[i],top))})),...gates.map((g,i)=>({name:STAGES[i+2]+' '+g,short:STAGES[i+2].replace('Tier ',''),color:'--s6',dash:1,vals:l.waves.map(()=>g)}))],fmt:v=>v>=top?f(top,0)+'+':f(v,0)})};
+  $('xp-level').oninput=xp;xp();
+  const cols=['--s1','--s2','--s3','--s5','--s7','--s4'],mx=Math.max(1,...ls.map(l=>l.waves.length));
+  chart('c-pays',{x:[...Array(mx).keys()].map(i=>String(i+1)),xName:'round',min:0,series:ls.map((l,i)=>({name:l.name,short:l.name.replace('The ',''),color:cols[i%6],vals:[...Array(mx).keys()].map(k=>l.waves[k]?l.waves[k].pays:null)}))});
+  const ens=D.enemies.filter(e=>e.ranks.length===5);
+  $('k-enemy').innerHTML=ens.map(e=>`<option value="${esc(e.id)}"${e.id==='knight'?' selected':''}>${esc(e.name)}</option>`).join('');
+  $('k-rank').innerHTML=RANKS.map(r=>`<option${r==='ELITE'?' selected':''} value="${r}">${cap(r)}</option>`).join('');
+  const K=[['sunder','Sunder (−5 armor)',20],['unravel','Unravel (−5 magic resist)',20],['vuln','Vulnerable (+15%)',3],['prio','Priority (+15%)',1],['toll','Toll (+4%)',10],['expose','Expose (−25 resilience)',3]];
+  $('k-inputs').innerHTML=K.map(([id,l,mx])=>`<label>${l}<input type="range" id="k-${id}" min="0" max="${mx}" value="0"><span class="num" id="k-${id}v">0</span></label>`).join('');
+  const run=()=>{const e=ens.find(e=>e.id===$('k-enemy').value),r=e.ranks.find(r=>r.rank===$('k-rank').value),g=id=>+$('k-'+id).value;K.forEach(([id])=>$('k-'+id+'v').textContent=g(id));
+    const A=r.stats['Armor']||0,M=r.stats['Magic resist']||0,R=r.stats['Resilience']||0,taken=1+0.15*g('vuln')+0.15*g('prio')+0.04*g('toll');
+    const a2=Math.max(0,A-5*g('sunder')),m2=Math.max(0,M-5*g('unravel')),r2=Math.max(-100,R-25*g('expose'));
+    $('k-phys').textContent='×'+f((100/(100+a2))*taken/(100/(100+A)));$('k-physd').textContent=`armor ${A} → ${a2}, damage taken +${((taken-1)*100).toFixed(0)}%`;
+    $('k-mag').textContent='×'+f((100/(100+m2))*taken/(100/(100+M)));$('k-magd').textContent=`magic resist ${M} → ${m2}, damage taken +${((taken-1)*100).toFixed(0)}%`;
+    const cb=x=>x>=100?0:(1-x/100);$('k-crit').textContent=R>=100&&r2>=100?'immune':R>=100?'opens':'×'+f(cb(r2)/cb(R));$('k-critd').textContent=`resilience ${R} → ${r2}; at 100 nothing crits`};
+  ['k-enemy','k-rank',...K.map(k=>'k-'+k[0])].forEach(id=>$(id).addEventListener('input',run));
+  $('k-max').onclick=()=>{K.forEach(([id,,mx])=>$('k-'+id).value=mx);run()};$('k-none').onclick=()=>{K.forEach(([id])=>$('k-'+id).value=0);run()};
+  $('k-max').onclick();
+}
+
+let twMetric='power',twPick=D.towers[0].type;
+function towers(){
+  const measured=D.towers.filter(t=>t.stages.length),n=Math.min(...measured.map(t=>t.stages.length));
+  seg('tw-metric',[['power','Power'],['cost','Cost'],['value','Value per credit'],['rounds','Against the median, by round']],twMetric,k=>{twMetric=k;towers()});
+  if(twMetric==='rounds'){const rs=judged().filter(t=>t.rounds);if(rs.length)chart('c-towers',{x:rs[0].rounds.map((_,i)=>String(i+1)),xName:'round',min:0,series:rs.map(t=>({name:t.name,color:TCOL[t.type],vals:t.rounds}))});else $('c-towers').innerHTML='<p class="sub">Run WavePowerReport and TowerReport for the rounds.</p>'}
+  else chart('c-towers',{x:stageNames(n),log:twMetric!=='value',min:twMetric==='value'?0:undefined,series:measured.filter(t=>twMetric==='cost'||t.judged).map(t=>({name:t.name,color:TCOL[t.type],vals:t.stages.map(s=>s[twMetric])}))});
+  const tiers=[...new Set(D.towers.flatMap(t=>t.nodes.map(n=>n.tier)))].sort();
+  table('t-pricegap',[{h:'Tower',l:1,v:t=>t.name},...tiers.map(k=>({h:STAGES[k+1],html:t=>{const ns=t.nodes.filter(n=>n.tier===k&&n.worth!=null&&!n.granted),p=ns.reduce((a,n)=>a+n.price,0),w=ns.reduce((a,n)=>a+n.worth,0);if(!w)return'–';const r=p/w;return`<span class="${r<0.75?'tag bad':r>1.25?'tag warn':''}">${(r*100).toFixed(0)}%</span> <span class="sub">${p} / ${f(w,0)}</span>`}}))],judged());
+  seg('tw-pick',D.towers.map(t=>[t.type,t.name]),twPick,k=>{twPick=k;towers()});
+  const t=D.towers.find(t=>t.type===twPick),b=t.stages[0];
+  if(!b){$('tw-detail').innerHTML='<p class="sub">Not measured yet: run TowerBench and TowerReport.</p>';return}
+  const note=t.judged?'':'<span class="tag">support: not judged</span>';
+  $('tw-detail').innerHTML=`<div class="grid2"><div class="panel"><h3>${esc(t.name)} ${note}</h3><div class="sub">price ${t.price}, fair ${f(t.bare.suggested,0)} ${vtag(t.bare.verdict)}</div>
+    <div class="tiers">${t.gates.map((g,i)=>`<figure><span class="sprite s-tower"><img src="${pic(t.type+':'+i)}" alt="${esc(t.name)} at ${STAGES[i+1]}"></span><br>${STAGES[i+1]}${g?' · '+g+' XP':''}</figure>`).join('')}</div>
+    <div class="scroll" id="tw-stages"></div></div>
+    <div class="panel"><h3>Power and cost, bare = 1</h3><div id="c-tw1"></div></div></div>
+    <div class="panel"><h3>Nodes</h3><div class="sub">worth is the node's share of what its tier and the whole tree add, in credits at the going rate; fair is the price the report suggests</div><div class="scroll" id="tw-nodes"></div></div>`;
+  table('tw-stages',[{h:'Bought to',l:1,v:s=>s.label},{h:'Cost',v:s=>s.cost},{h:'Power',v:s=>f(s.power)},{h:'× bare',v:s=>b.power?'×'+f(s.power/b.power,1):'–'},{h:'Worth',v:s=>f(s.worth,0)},{h:'Value',v:s=>f(s.value)},{h:'vs tier below',v:(s)=>{const i=t.stages.indexOf(s);return i>0&&t.stages[i-1].value?'×'+f(s.value/t.stages[i-1].value):'–'}},{h:'vs rivals',v:s=>f(s.rivals)},{h:'Verdict',l:1,html:s=>vtag(s.verdict)}],t.stages);
+  chart('c-tw1',{x:stageNames(t.stages.length),log:true,series:[{name:'power',color:TCOL[t.type],vals:t.stages.map(s=>b.power?s.power/b.power:null)},{name:'cost',color:'--s8',vals:t.stages.map(s=>s.cost/b.cost)}],fmt:v=>'×'+f(v)});
+  table('tw-nodes',[{h:'Tier',l:1,v:n=>STAGES[n.tier+1]},{h:'Node',l:1,html:n=>esc(n.name)+(n.granted?' <span class="tag">free with the tier</span>':'')},{h:'Cluster',l:1,v:n=>n.cluster},{h:'Price',v:n=>n.granted?'–':n.price},{h:'Worth',v:n=>f(n.worth,0)},{h:'Fair',v:n=>n.suggested==null?'–':f(n.suggested,0)},{h:'Price ÷ worth',html:n=>n.worth>0&&!n.granted?`<span class="bar" style="width:${Math.min(80,n.price/n.worth*40).toFixed(0)}px;background:var(${n.price/n.worth<0.75?'--s8':'--s1'})"></span>${(n.price/n.worth*100).toFixed(0)}%`:'–'},{h:'Verdict',l:1,html:n=>vtag(n.verdict)}],[...t.nodes].sort((a,b)=>a.tier-b.tier));
+}
+
+let tmPick='judged';
+function teams(){
+  if(!D.teams.length){$('c-syn').innerHTML='<p class="sub">No team sheet yet: run TowerBench.</p>';return}
+  seg('tm-pick',D.teamNames.map(n=>[n,n]),tmPick,k=>{tmPick=k;teams()});
+  const c=climb(tmPick);
+  chart('c-syn',{x:stageNames(c.length),min:0,series:SCENARIOS.map((s,i)=>({name:s,color:SCOL[i%8],vals:c.map(x=>x.syn[s])})),fmt:v=>'×'+f(v)});
+  const n=Math.max(...D.teamNames.map(t=>climb(t).length));
+  chart('c-teamcr',{x:stageNames(n),log:true,series:D.teamNames.map((t,i)=>({name:t,color:SCOL[i%8],vals:climb(t).map(x=>x.credit)})),fmt:v=>f(v,3)});
+  const tops=D.teamNames.filter(t=>t!=='with support').map(t=>climb(t).slice(-1)[0]),best=Math.max(...tops.map(t=>t.credit));
+  const leads=t=>SCENARIOS.filter(s=>{const own=t.held[s]/t.cost,most=Math.max(...tops.filter(o=>o!==t).map(o=>o.held[s]/o.cost));return own>0&&own>=most*0.95});
+  table('t-strats',[{h:'Team',l:1,v:t=>t.team},{h:'Towers',l:1,v:t=>t.members.map(cap).join(', ')},{h:'Cost',v:t=>t.cost},{h:'Holds',v:t=>f(t.holds,0)},{h:'A credit holds',html:t=>`<span class="bar" style="width:${(t.credit/best*90).toFixed(0)}px"></span>${f(t.credit,3)}`},{h:'Synergy',v:t=>'×'+f(t.mean,1)},{h:'Leads at',l:1,wrap:1,v:t=>leads(t).join(', ')||'–'},{h:'Builds',l:1,wrap:1,v:t=>t.builds.replace(/full:/g,'').replace(/=/g,' ')}],tops);
+  table('t-teams',[{h:'Team',l:1,v:t=>t.team},{h:'Bought to',l:1,v:t=>STAGES[t.stage+1]},{h:'Cost',v:t=>t.cost},...SCENARIOS.map(s=>({h:s,v:t=>t.syn[s]==null?'–':'×'+f(t.syn[s])})),{h:'Mean',v:t=>'×'+f(t.mean)},{h:'Holds',v:t=>f(t.holds,1)},{h:'A credit holds',v:t=>f(t.credit,3)},{h:'vs tier below',html:t=>{const c=climb(t.team),i=c.indexOf(t);if(i<1)return'–';const r=t.credit/c[i-1].credit;return`<span class="${r>2?'tag bad':''}">×${f(r)}</span>`}}],D.teams);
+}
+
+let enRank='VETERAN',enSort=3,enDir=-1,enSel='';
+function enemies(){
+  seg('en-rank',RANKS.map(r=>[r,cap(r)]),enRank,k=>{enRank=k;enemies()});
+  if(!$('en-level').options.length){$('en-level').innerHTML=['All','Every level',...D.levels.map(l=>l.name)].map(n=>`<option>${esc(n)}</option>`).join('');$('en-level').oninput=enemies;$('en-find').oninput=enemies}
+  const lv=$('en-level').value,q=$('en-find').value.toLowerCase(),wr=walker().ranks.find(r=>r.rank===enRank);
+  let rows=D.enemies.filter(e=>(lv==='All'||(lv==='Every level'?e.level==='':e.level===lv))&&e.name.toLowerCase().includes(q)).map(e=>{const r=e.ranks.find(r=>r.rank===enRank)||(e.ranks.length===1?e.ranks[0]:null);return r?{__id:e.id,e,r,only:e.ranks.length===1}:null}).filter(Boolean);
+  const st=k=>({h:k[0],v:x=>x.r.stats[k[1]]??'',n:x=>x.r.stats[k[1]]??0});
+  const cols=[{h:'',l:1,html:x=>`<span class="sprite s-enemy"><img src="${x.e.img}" alt=""></span>`,n:()=>0},{h:'Enemy',l:1,html:x=>esc(x.e.name)+(x.only?` <span class="tag">${cap(x.r.rank)} only</span>`:''),n:x=>x.e.name},{h:'From',l:1,v:x=>x.e.level.replace('The ','')||'–',n:x=>x.e.level},
+    {h:'Health',v:x=>x.r.health,n:x=>x.r.health},{h:'× Walker',v:x=>'×'+f(x.r.health/wr.health),n:x=>x.r.health},{h:'Bounty',v:x=>x.r.bounty,n:x=>x.r.bounty},{h:'Health/credit',v:x=>x.r.bounty?f(x.r.health/x.r.bounty,0):'–',n:x=>x.r.bounty?x.r.health/x.r.bounty:0},{h:'Speed',v:x=>f(x.r.speed),n:x=>x.r.speed},
+    {h:'Blind',v:x=>f(x.r.blind),n:x=>x.r.blind??-1},{h:'Countered',v:x=>f(x.r.countered),n:x=>x.r.countered??-1},{h:'Fair bounty',v:x=>f(x.r.fair,1),n:x=>x.r.fair??-1},
+    ...[['Armor','Armor'],['Magic res','Magic resist'],['Plating','Plating'],['Insul','Insulation'],['Resil','Resilience'],['Agility','Agility'],['Tenacity','Tenacity'],['Spirit','Spirit']].map(st)];
+  rows.sort((a,b)=>{const x=cols[enSort].n(a),y=cols[enSort].n(b);return(typeof x==='string'?x.localeCompare(y):x-y)*enDir});
+  table('en-table',cols,rows,{sort:1,sortBy:enSort,pick:1,sel:enSel});
+  $('en-table').querySelectorAll('th').forEach(th=>th.onclick=()=>{const i=+th.dataset.i;if(i===enSort)enDir=-enDir;else{enSort=i;enDir=-1}enemies()});
+  const open=id=>{enSel=id;enemies();$('en-detail').scrollIntoView({block:'nearest',behavior:'smooth'})};
+  $('en-table').querySelectorAll('tr.pick').forEach(tr=>{tr.onclick=()=>open(tr.dataset.id);tr.onkeydown=e=>{if(e.key==='Enter')open(tr.dataset.id)}});
+  const e=D.enemies.find(e=>e.id===enSel);
+  if(!e){$('en-detail').innerHTML='<p class="sub">Pick a row for the enemy\'s whole ladder.</p>';return}
+  const w=walker().ranks,keys=[...new Set(e.ranks.flatMap(r=>Object.keys(r.stats)))];
+  $('en-detail').innerHTML=`<div class="panel"><div class="controls"><span class="sprite s-big"><img src="${e.img}" alt="${esc(e.name)}"></span><div style="min-width:0;flex:1"><h3>${esc(e.name)}</h3><div class="sub">${esc(e.level||'every level')} · <code>${esc(e.id)}</code></div><p class="sub">${esc(e.ranks[e.ranks.length-1].text||'')}</p></div></div>
+    ${e.ranks.length>1?'<div class="grid2"><div><div class="sub">health and bounty against the Walker of the same rank</div><div id="c-en1"></div></div><div><div class="sub">power in Walkers of its rank: unprepared and against its best answer</div><div id="c-en2"></div></div></div>':''}
+    <div class="scroll" id="en-ranks"></div></div>`;
+  if(e.ranks.length>1){const wk=r=>w.find(x=>x.rank===r.rank);
+    chart('c-en1',{x:e.ranks.map(r=>cap(r.rank)),min:0,h:200,series:[{name:'health',color:'--s8',vals:e.ranks.map(r=>r.health/wk(r).health)},{name:'bounty',color:'--s4',vals:e.ranks.map(r=>r.bounty/wk(r).bounty)}],fmt:v=>'×'+f(v)});
+    chart('c-en2',{x:e.ranks.map(r=>cap(r.rank)),min:0,h:200,series:[{name:'blind',color:'--s1',vals:e.ranks.map(r=>r.blind)},{name:'countered',color:'--s3',vals:e.ranks.map(r=>r.countered)}]})}
+  table('en-ranks',[{h:'Rank',l:1,v:r=>cap(r.rank)},{h:'Health',v:r=>r.health},{h:'Bounty',v:r=>r.bounty},{h:'Fair',v:r=>f(r.fair,1)},{h:'Speed',v:r=>f(r.speed)},{h:'Shot',v:r=>f(r.shot)},{h:'Bolt',v:r=>f(r.bolt)},{h:'Blast',v:r=>f(r.blast)},{h:'Burn',v:r=>f(r.burn)},{h:'Blind',v:r=>f(r.blind)},...keys.map(k=>({h:k,v:r=>r.stats[k]??''})),{h:'Traits',v:r=>r.traits},{h:'Abilities',v:r=>r.abilities},{h:'Verdict',l:1,html:r=>vtag(r.verdict)}],e.ranks);
+}
+
+let afFamily='all';
+function affixes(){
+  const fams=[...new Set(D.affixes.map(a=>a.family))];
+  seg('af-family',[['all','All'],...fams.map(x=>[x,cap(x.toUpperCase())])],afFamily,k=>{afFamily=k;affixes()});
+  table('af-table',[{h:'Family',l:1,v:a=>cap(a.family.toUpperCase())},{h:'Affix',l:1,v:a=>a.name},{h:'Written',l:1,html:a=>`<code>${esc(a.word)}${a.tiers.length?'1–'+a.tiers.length:''}</code>`},{h:'What it does',l:1,wrap:1,v:a=>a.text},{h:'By tier',l:1,wrap:1,html:a=>a.tiers.map((t,i)=>`<div><span class="tag">${['I','II','III'][i]||i+1}</span> ${esc(t)}</div>`).join('')}],D.affixes.filter(a=>afFamily==='all'||a.family===afFamily));
+}
+
+let lvPick=(D.levels.find(l=>l.name==='Iron Crossing')||D.levels[0]).name;
+function levels(){
+  seg('lv-pick',D.levels.map(l=>[l.name,l.name]),lvPick,k=>{lvPick=k;levels()});
+  const l=D.levels.find(l=>l.name===lvPick),x=l.waves.map(w=>String(w.round)),n=l.waves.length;
+  if(!n){$('c-room').innerHTML='<p class="sub">No wave sheet yet: run WavePowerReport.</p>';return}
+  chart('c-room',{x,xName:'round',min:0,series:[{name:'room',color:'--s1',vals:l.waves.map(w=>w.room)},{name:'the line',short:'line',color:'--s6',dash:1,vals:l.waves.map((_,i)=>1.4-0.4*(n>1?i/(n-1):0))}]});
+  chart('c-bank',{x,xName:'round',log:true,series:[{name:'bank',color:'--s1',vals:l.waves.map(w=>w.bank)},{name:'need',color:'--s8',vals:l.waves.map(w=>w.need)},{name:'round pays',short:'pays',color:'--s4',vals:l.waves.map(w=>w.bounty+w.bonus)}],fmt:v=>f(v,0)});
+  table('lv-table',[{h:'Round',l:1,v:w=>w.round},{h:'Walkers',v:w=>f(w.walkers,1)},{h:'Pays',v:w=>w.bounty+(w.bonus?'+'+w.bonus:'')},{h:'Per Walker',v:w=>f(w.pays)},{h:'Bank',v:w=>w.bank},{h:'Need',v:w=>w.need},{h:'Room',v:w=>f(w.room)},{h:'Even',v:w=>f(w.even)},{h:'Opens',l:1,v:w=>w.opens},{h:'Asks for',l:1,v:w=>w.asks},{h:'Verdict',l:1,html:w=>vtag(w.verdict)},{h:'Waves',l:1,wrap:1,v:w=>w.lanes}],l.waves);
+  const plays=sheet('play');$('playbox').hidden=!plays.length;
+  if(plays.length){$('playsub').textContent='The last play the pipeline stored; it plays one level, whichever was asked for.';
+    table('t-play',[{h:'Player',l:1,v:r=>r.player},{h:'Leaks',v:r=>r.leaks},{h:'First leak',v:r=>r['first leak']},{h:'Towers',v:r=>r.towers},{h:'On towers',v:r=>r['on towers']},{h:'On upgrades',v:r=>r['on upgrades']},{h:'Unspent',v:r=>r.unspent},{h:'Verdict',l:1,html:r=>vtag(r.verdict)}],plays);
+    table('t-playrounds',[{h:'Round',l:1,v:r=>r.round},{h:'Unspent',v:r=>r.unspent},{h:'Idle',v:r=>r.idle},{h:'Leaks',v:r=>r.leaks},{h:'Room',v:r=>r.room},{h:'Bought',l:1,wrap:1,v:r=>r.bought}],sheet('play-rounds').filter(r=>r.player===plays[0].player))}
+}
+boot();
+</script>
+</body>
+</html>

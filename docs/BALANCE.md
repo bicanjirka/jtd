@@ -13,6 +13,15 @@ mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerPriceWriter   # writes
 mvn -q compile exec:java -Dexec.mainClass=td.balance.PlayCheck          # one level played by players that try before they buy; twenty minutes
 ```
 
+The balance book, one page of every sheet and the content with charts and pictures, is written by a script beside
+the balance skill (seconds; `target/runtime-classpath.txt` comes from `mvn -q dependency:build-classpath
+-Dmdep.outputFile=target/runtime-classpath.txt`):
+
+```bash
+javac -cp "target/classes;$(cat target/runtime-classpath.txt)" -d target/balance-book .claude/skills/jtd-balance-tools/td/ui/tower/BalanceBook.java
+java -cp "target/classes;target/balance-book;$(cat target/runtime-classpath.txt)" td.ui.tower.BalanceBook
+```
+
 `EnemyPowerReport` takes `--kinds golem,yeti`, `--ranks grunt,elite` and `--fit golem=1.7,yeti=1.7`;
 `WavePowerReport` takes `--levels rift,hive`; `TowerBench` takes `--towers sniper,burst`, `--scenarios stream,group`
 and `--quick`; `TowerReport` reads what the bench stored, and with `--tower <it>` prints only that tower's rows
@@ -35,6 +44,13 @@ person (`ReportPage` writes both).
 | 3 Towers, judged | `TowerReport` (reads the bench's three sheets; rerun it after every bench run) | `tower-prices.tsv`: one row per tower and node, its price, worth, fair and suggested price and verdict; `tower-stages.tsv`: each tower bought whole to each tier, its cost, power, worth and value; `tower-rounds.tsv`: each tower against the median before each round of Iron Crossing (reads `wave-power.tsv` when it exists) | `towers.html` |
 | 4 Waves | `WavePowerReport` (a full run; reads `towers.tsv` and `tower-scenarios.tsv`) | `wave-power.tsv`: one row per level and round, its strength, pay, bank, need, room, the experience a tower has by then, what it asks for and its verdict | `waves.html` |
 | 5 Play | `PlayCheck` (a full run; reads `wave-power.tsv` only to show each round's room beside the play) | `play.tsv`: one row per player, its leaks, spending and verdict; `play-rounds.tsv`: every round of every player; `play-script.tsv`: every purchase, in the words a play script replays | `play.html` |
+
+The balance book is no stage: it measures and judges nothing. `BookPage` writes `book.html`, one page for a person, from
+whatever sheets are stored and from the content as defined: the scaling curves, every tower with its tiers, nodes
+and prices, the teams and team strategies, every enemy at every rank with its picture, every affix, every level's
+rounds and the last play. It embeds its data, so it opens from disk. Rerun it after any stage. The pictures are
+drawn with the board's painters, which the balance tools may not know, so a script outside the sources draws them
+and hands them to `BookPage`.
 
 ## The probe rig
 

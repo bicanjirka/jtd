@@ -19,3 +19,15 @@ mvn -q compile exec:java -Dexec.mainClass=td.balance.PlayCheck          # --leve
   `TowerBench` and `TowerReport`, then `WavePowerReport`; a wave change by `WavePowerReport`, then `PlayCheck`.
 - A run narrowed by `--kinds`, `--levels` or `--players` stores nothing for the next stage; a full run does.
 - Each stage writes a tab-separated sheet for the next and an HTML page for a person (`target/balance/*.html`).
+
+## The balance book
+
+`target/balance/book.html` is one page of every stored sheet and the content as defined: scaling curves, towers with
+tiers, nodes and prices, teams and team strategies, enemies with their pictures, affixes, levels and the last play.
+It measures nothing; rerun it after any stage and open the file.
+
+```bash
+mvn -q compile dependency:build-classpath -Dmdep.outputFile=target/runtime-classpath.txt
+javac -cp "target/classes;$(cat target/runtime-classpath.txt)" -d target/balance-book .claude/skills/jtd-balance-tools/td/ui/tower/BalanceBook.java
+java -cp "target/classes;target/balance-book;$(cat target/runtime-classpath.txt)" td.ui.tower.BalanceBook
+```
