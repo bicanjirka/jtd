@@ -1212,7 +1212,7 @@ class GameEngineTest {
         placeSniper(engine, 0, 0);
         Tower secondCopy = placeSniper(engine, 1, 0);
         int creditsBeforeUpgrade = engine.getGameWorld().economy().getCredits();
-        UpgradeNode second = secondCopy.offeredUpgrades(engine.getGameWorld()).get(1);
+        UpgradeNode second = secondCopy.offeredUpgrades().get(1);
 
         secondCopy.buyUpgrade(second);
 

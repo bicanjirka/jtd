@@ -155,7 +155,7 @@ public final class Turn {
 
     /** Offered nodes {@code tower} could buy right now, price aside. */
     public List<UpgradeNode> buyable(Tower tower) {
-        return tower.offeredUpgrades(this.engine.getGameWorld());
+        return tower.offeredUpgrades();
     }
 
     /** Whether {@code tower} has the XP of {@code node}'s tier, whether or not the node is offered yet. */

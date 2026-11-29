@@ -87,18 +87,18 @@ class UpgradeOwnershipTest {
 
         tower.downgrade(A1);
 
-        assertThat(tower.offeredUpgrades(this.context)).contains(A1, B1);
+        assertThat(tower.offeredUpgrades()).contains(A1, B1);
     }
 
     @Test
     void whatATowerOffersFollowsEachPurchaseAndDowngradeAfterBeingAsked() {
         ComposedTower<FakeTower> tower = this.towerOwning();
-        List<UpgradeNode> before = tower.offeredUpgrades(this.context);
+        List<UpgradeNode> before = tower.offeredUpgrades();
 
         tower.buyUpgrade(A1);
-        List<UpgradeNode> bought = tower.offeredUpgrades(this.context);
+        List<UpgradeNode> bought = tower.offeredUpgrades();
         tower.downgrade(A1);
-        List<UpgradeNode> downgraded = tower.offeredUpgrades(this.context);
+        List<UpgradeNode> downgraded = tower.offeredUpgrades();
 
         assertThat(before).contains(A1, B1).doesNotContain(A2);
         assertThat(bought).contains(A2).doesNotContain(A1, B1);

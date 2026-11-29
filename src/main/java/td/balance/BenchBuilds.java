@@ -212,7 +212,7 @@ final class BenchBuilds {
         boolean bought = true;
         while (bought) {
             bought = false;
-            for (UpgradeNode node : tower.offeredUpgrades(engine.getGameWorld())) {
+            for (UpgradeNode node : tower.offeredUpgrades()) {
                 if (wanted.contains(node.id()) && tower.buyUpgrade(node)) {
                     bought = true;
                     break;

@@ -36,7 +36,7 @@ class UpgradeTreeCatalogueTest {
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
             Tower tower = TowerFixtures.tower(type, this.context, 0, 0);
 
-            List<UpgradeNode> offered = tower.offeredUpgrades(this.context);
+            List<UpgradeNode> offered = tower.offeredUpgrades();
 
             assertThat(offered).as("%s's initially offered nodes", type).isNotEmpty()
                     .allMatch(node -> node.tier() == 0);

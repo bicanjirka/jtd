@@ -110,7 +110,7 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
     }
 
     @Override
-    public List<UpgradeNode> offeredUpgrades(GameWorld world) {
+    public List<UpgradeNode> offeredUpgrades() {
         return this.made.upgrades().offered();
     }
 
@@ -263,11 +263,6 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
     @Override
     public float xpBonusFor(Tower earner) {
         return this.made.kind().emitter().xpBonusFor(earner);
-    }
-
-    @Override
-    public List<Tower> xpSharedWith(List<Tower> earners) {
-        return this.made.kind().emitter().xpSharedWith(earners);
     }
 
     @Override

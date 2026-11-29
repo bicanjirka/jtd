@@ -27,7 +27,7 @@ public final class ExperienceAwarder implements WalkEndListener {
     public void walkEnded(EnemyWalk walk) {
         List<Tower> all = this.towers.all();
         List<Tower> reached = new ArrayList<>();
-        // Only an emitter buffs, adds a bonus or shares, and a board holds few next to the towers they serve.
+        // Only an emitter buffs or adds a bonus, and a board holds few next to the towers they serve.
         List<Tower> emitters = new ArrayList<>();
         for (Tower tower : all) {
             if (tower.reached(walk)) {
@@ -46,7 +46,6 @@ public final class ExperienceAwarder implements WalkEndListener {
             if (buffsAny(emitter, reached)) {
                 earning.add(emitter);
             }
-            earning.addAll(emitter.xpSharedWith(reached));
         }
         for (Tower tower : all) {
             if (earning.contains(tower)) {

@@ -125,8 +125,7 @@
   `TowerStats.reachReal()` (range before disruption). A tower with no reach on the path (the Beacon)
   returns `false` and earns through the towers it lights.
 - What a tower adds to another's XP is derived like a buff: `Tower.xpBonusFor(earner)` summed over every
-  tower at award time (Kinship, Mentor), and `Tower.xpSharedWith(earners)` names the towers a
-  tower makes earn what those did. The fraction XP cannot hold carries in the earner
+  tower at award time (Kinship, Mentor). The fraction XP cannot hold carries in the earner
   (`earnXp(bounty, bonus)`), so a small bonus is never rounded away.
 - `ExperienceAwarder` runs on a tick for every finished walk, so it stays a pass or two over the towers, never
   a pass over towers inside a pass over towers inside a pass over the reached ones.

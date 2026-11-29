@@ -69,8 +69,8 @@ class ComposedTowerTest {
     void sellPriceRefundsSeventyFivePercentOfEveryUpgradeBoughtToo() {
         this.context.economy().startEconomy(1000, 5);
         Tower tower = TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0);
-        UpgradeNode first = tower.offeredUpgrades(this.context).get(0);
-        UpgradeNode second = tower.offeredUpgrades(this.context).get(1);
+        UpgradeNode first = tower.offeredUpgrades().get(0);
+        UpgradeNode second = tower.offeredUpgrades().get(1);
 
         tower.buyUpgrade(first);
         tower.buyUpgrade(second);
@@ -84,7 +84,7 @@ class ComposedTowerTest {
     void aTowerNoWaveHasRunWithSellsBackEverythingPaidForItAndItsUpgrades() {
         this.context.economy().startEconomy(1000, 5);
         Tower tower = TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0);
-        UpgradeNode first = tower.offeredUpgrades(this.context).get(0);
+        UpgradeNode first = tower.offeredUpgrades().get(0);
 
         tower.buyUpgrade(first);
 
@@ -97,7 +97,7 @@ class ComposedTowerTest {
         this.context.economy().startEconomy(1000, 5);
         Tower tower = TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0);
         WorldFixtures.passAWave(this.context);
-        UpgradeNode fresh = tower.offeredUpgrades(this.context).get(0);
+        UpgradeNode fresh = tower.offeredUpgrades().get(0);
 
         tower.buyUpgrade(fresh);
 
@@ -111,7 +111,7 @@ class ComposedTowerTest {
         this.context.economy().startEconomy(1000, 5);
         Tower tower = TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0);
         WorldFixtures.passAWave(this.context);
-        UpgradeNode fresh = tower.offeredUpgrades(this.context).get(0);
+        UpgradeNode fresh = tower.offeredUpgrades().get(0);
         tower.buyUpgrade(fresh);
         int before = this.context.economy().getCredits();
 

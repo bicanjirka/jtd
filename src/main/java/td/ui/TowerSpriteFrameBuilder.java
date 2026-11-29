@@ -275,7 +275,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
 
     /** Whether {@code tower} can buy an upgrade now. */
     private boolean upgradeReady(Tower tower) {
-        List<UpgradeNode> offered = tower.offeredUpgrades(this.world);
+        List<UpgradeNode> offered = tower.offeredUpgrades();
         for (int i = 0; i < offered.size(); i++) {
             if (this.world.economy().canPay(offered.get(i).price())) {
                 return true;

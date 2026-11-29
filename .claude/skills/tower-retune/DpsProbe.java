@@ -59,7 +59,7 @@ public class DpsProbe {
             Tower tower = Turn.place(engine, type, SUBJECT).orElseThrow();
             boolean bought = true;
             while (bought) { bought = false;
-                for (UpgradeNode node : tower.offeredUpgrades(engine.getGameWorld())) if (wanted.contains(node.id()) && tower.buyUpgrade(node)) { bought = true; break; } }
+                for (UpgradeNode node : tower.offeredUpgrades()) if (wanted.contains(node.id()) && tower.buyUpgrade(node)) { bought = true; break; } }
             tower.earnXp(1_000_000);
             engine.requestNextWave();
             int tick = 1; engine.doTick(tick);

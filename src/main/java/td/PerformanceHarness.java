@@ -16,7 +16,6 @@ import td.util.RandomSource;
 import td.util.ThreadConfined;
 import td.util.TickRate;
 import td.world.GameHost;
-import td.world.GameWorld;
 
 import java.lang.management.ManagementFactory;
 import java.util.Arrays;
@@ -150,14 +149,14 @@ public final class PerformanceHarness {
         if (this.beacons) {
             engine.getGameWorld().playtestRules().setUpgradeGatesIgnored(true);
             engine.getTowers().stream().filter(tower -> tower.getType() == TowerFactory.Type.AURA)
-                    .forEach(tower -> buyEverything(tower, engine.getGameWorld()));
+                    .forEach(PerformanceHarness::buyEverything);
         }
 
         Tower inspected = engine.getTowers().getFirst();
         engine.getGameWorld().playtestRules().setUpgradeGatesIgnored(true);
-        List<UpgradeNode> offered = inspected.offeredUpgrades(engine.getGameWorld());
+        List<UpgradeNode> offered = inspected.offeredUpgrades();
         while (!offered.isEmpty() && inspected.buyUpgrade(offered.getFirst())) {
-            offered = inspected.offeredUpgrades(engine.getGameWorld());
+            offered = inspected.offeredUpgrades();
         }
         engine.mouseClicked(inspected.getX(), inspected.getY());
 
@@ -224,10 +223,10 @@ public final class PerformanceHarness {
         return Arrays.stream(engine.getGameWorld().enemies().getEnemies()).filter(EnemyMob::validTarget).findFirst();
     }
 
-    private static void buyEverything(Tower tower, GameWorld world) {
-        List<UpgradeNode> offered = tower.offeredUpgrades(world);
+    private static void buyEverything(Tower tower) {
+        List<UpgradeNode> offered = tower.offeredUpgrades();
         while (!offered.isEmpty() && tower.buyUpgrade(offered.getFirst())) {
-            offered = tower.offeredUpgrades(world);
+            offered = tower.offeredUpgrades();
         }
     }
 
