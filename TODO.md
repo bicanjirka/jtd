@@ -70,15 +70,6 @@ unnecessary, and every mutation lands on a deterministic tick boundary.
   the same way while the EDT mutates the world directly. If recorded human sessions become a goal,
   this stops being indirection and starts being the feature - do it then, and not before.
 
-### The outside layer is one cycle: `td.ui` imports `td`
-
-`td.ui` is meant to observe the engine, yet two of its panels import the frame, which builds them. So `td` and
-`td.ui` are one cycle, and the layer map (ADR 0030) names `td.TowerDefense` under `ui`.
-
-- **Where:** `td.ui.GameBoard` and `PanelTowerSelector` (import `td.TowerDefense`).
-- **Approach:** `docs/quality/ui.md` phase 1: the two panels talk upward through a setter as `ui/CLAUDE.md` asks,
-  and the single-class allow under `ui` is deleted.
-
 ### Nothing finds production code that only tests call
 
 No build check finds it, and IntelliJ's on-the-fly inspection counts a test's call as a use.

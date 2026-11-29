@@ -170,7 +170,6 @@
         <allow pkg="java.awt"/>
         <allow pkg="td.ui"/>
         <allow pkg="td.dev"/>
-        <allow class="td.TowerDefense"/>
         <subpackage name="render">
             <disallow pkg="javax.swing"/>
             <disallow pkg="java.awt"/>

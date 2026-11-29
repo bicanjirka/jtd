@@ -1,7 +1,7 @@
 package td.ui;
 
-import td.TowerDefense;
 import td.board.BoardGeometry;
+import td.util.ThreadConfined;
 import td.world.GameWorld;
 
 import javax.swing.GroupLayout;
@@ -14,23 +14,30 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.event.MouseEvent;
 import java.io.Serial;
+import java.util.function.Consumer;
 
 /**
  * The board component, drawn at the zoom its size allows. {@link #paint} skips
  * {@code super.paint()} and hands the graphics to the frame painter, whose background fill clears
  * the previous frame.
  */
+@ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public class GameBoard extends JPanel {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private final TowerDefense game;
     private final GameWorld context;
+    private Consumer<Graphics2D> onPaint = _ -> {
+    };
 
-    public GameBoard(TowerDefense game, GameWorld context) {
-        this.game = game;
+    public GameBoard(GameWorld context) {
         this.context = context;
         initComponents();
+    }
+
+    /** What paints the frame, at board pixels, once the zoom is applied. */
+    public void onPaint(Consumer<Graphics2D> painter) {
+        this.onPaint = painter;
     }
 
     public void paint(Graphics g) {
@@ -41,7 +48,7 @@ public class GameBoard extends JPanel {
         try {
             double factor = this.zoom().factor();
             g2.scale(factor, factor);
-            this.game.paintBoard(g2);
+            this.onPaint.accept(g2);
         } finally {
             g2.dispose();
         }

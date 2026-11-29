@@ -1,11 +1,11 @@
 package td.ui;
 
-import td.TowerDefense;
 import td.economy.EconomyListener;
 import td.economy.EconomyState;
 import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.tower.TowerInspection;
+import td.ui.render.InfoSheet;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
 import td.ui.render.TowerLook;
@@ -26,6 +26,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 /**
  * The tower toolbar: one tile per {@link TowerFactory.Type}, in enum order, bordered in the tower's colour with its
@@ -43,7 +45,10 @@ public class PanelTowerSelector extends JPanel implements EconomyListener {
     private final float[] towerRanges;
     private final List<TowerFactory.Type> towerTypes;
     private GameWorld context;
-    private TowerDefense mainApp;
+    private BiConsumer<TowerFactory.Type, Float> onStartPlacing = (_, _) -> {
+    };
+    private Consumer<InfoSheet> onShowSheet = _ -> {
+    };
     private TooltipLayer tooltips;
     private OptionalInt placing = OptionalInt.empty();
 
@@ -80,9 +85,8 @@ public class PanelTowerSelector extends JPanel implements EconomyListener {
         }
     }
 
-    public void doInit(GameWorld c, TowerDefense mainApp) {
+    public void doInit(GameWorld c) {
         this.context = c;
-        this.mainApp = mainApp;
 
         this.makeButtons();
 
@@ -117,8 +121,14 @@ public class PanelTowerSelector extends JPanel implements EconomyListener {
         }
     }
 
-    public void startPlacing(TowerFactory.Type t, float r) {
-        this.mainApp.startPlacing(t, r);
+    /** What starts placing a tower of a type, with the range its ghost shows. */
+    public void onStartPlacing(BiConsumer<TowerFactory.Type, Float> start) {
+        this.onStartPlacing = start;
+    }
+
+    /** What shows the sheet of the tower being placed in the Info pane. */
+    public void onShowSheet(Consumer<InfoSheet> show) {
+        this.onShowSheet = show;
     }
 
     public void stopPlacing() {
@@ -128,7 +138,7 @@ public class PanelTowerSelector extends JPanel implements EconomyListener {
 
     /** Shows the sheet of the tower being placed again, at today's price. */
     public void showPlacingSheet() {
-        this.placing.ifPresent(i -> this.mainApp.showInfoSheet(TowerSheetText.shop(this.priced(i))));
+        this.placing.ifPresent(i -> this.onShowSheet.accept(TowerSheetText.shop(this.priced(i))));
     }
 
     /** May run on the game-loop thread. */
@@ -161,8 +171,8 @@ public class PanelTowerSelector extends JPanel implements EconomyListener {
         this.untoggleAll();
         this.placing = OptionalInt.of(i);
         this.buttons[i].setSelected(true);
-        this.mainApp.showInfoSheet(TowerSheetText.shop(this.priced(i)));
-        this.startPlacing(this.towerTypes.get(i), this.towerRanges[i]);
+        this.onShowSheet.accept(TowerSheetText.shop(this.priced(i)));
+        this.onStartPlacing.accept(this.towerTypes.get(i), this.towerRanges[i]);
     }
 
     /** The tower at the price the next copy costs now. */

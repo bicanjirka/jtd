@@ -9,7 +9,6 @@ import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
 import td.level.LevelOutcome;
 import td.save.GameSave;
-import td.tower.TowerFactory;
 import td.ui.BoardRenderer;
 import td.ui.GameBoard;
 import td.ui.GameKey;
@@ -110,7 +109,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                 this.engine::isWaveReady, this.engine::requestNextWave);
         this.gameWorld.economy().addEconomyListener(this);
         this.gameWorld.playtestHooks().add(this.devControls::doTick);
-        this.gameBoard = new GameBoard(this, this.gameWorld);
+        this.gameBoard = new GameBoard(this.gameWorld);
+        this.gameBoard.onPaint(this::paintBoard);
         this.screen = new GameScreen(this, this.gameBoard, new BuiltInLevelCatalog().levels(), this::startSelectedLevel,
                 this::onBoardClicked, this::onBoardMouseMoved);
         this.addFrameKeyListener();
@@ -136,7 +136,9 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.overlays().onBackToMenu(this::requestReturnToMenu);
         this.screen.header().onRestart(this::requestRestartWave);
         this.screen.overlays().onPlayAgain(this::requestRestartWave);
-        this.screen.shop().doInit(this.gameWorld, this);
+        this.screen.shop().doInit(this.gameWorld);
+        this.screen.shop().onStartPlacing(this.engine::startPlacing);
+        this.screen.shop().onShowSheet(this::showInfoSheet);
         this.screen.shop().setTooltips(this.screen.tooltips());
         this.screen.dev().setGameWorld(this.gameWorld, this.devControls);
         this.screen.dev().onSkipWave(this.devSession::skipWave);
@@ -305,7 +307,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.console().getTowerInfo().setExternalText(s);
     }
 
-    public void showInfoSheet(InfoSheet sheet) {
+    private void showInfoSheet(InfoSheet sheet) {
         this.unSelectTower();
         this.screen.console().getTowerInfo().showSheet(sheet);
     }
@@ -426,16 +428,12 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     }
 
     /** Paints the last published frame; reads no simulation state. */
-    public void paintBoard(Graphics2D g2) {
+    private void paintBoard(Graphics2D g2) {
         this.driver.frame().ifPresent(frame -> {
             this.painting = true;
             this.frameRenderer.paint(g2, frame);
             this.painting = false;
         });
-    }
-
-    public void startPlacing(TowerFactory.Type t, float r) {
-        this.engine.startPlacing(t, r);
     }
 
     /** The shop and the selection let go of a placing the player cancelled. */
