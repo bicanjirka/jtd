@@ -84,7 +84,7 @@ Fixed numbers, readable before the wave; none of them adapt to the damage mix.
 | Plating | Plated | `plated` | +10 / +20 / +40 plating at Boss (points per physical hit) | yes | big hits, Crack, flat penetration, magic, Bleed |
 | Insulation | Insulated | `insulated` | +10 / +20 / +40 insulation at Boss (points per magic hit) | yes | physical, Singe, Shadow damage, big magic hits |
 | Resilience | Resilient | `resilient` | +25 / +50 / +100 resilience (crit immune at III) | no | Scorch, Expose, damage that doesn't lean on crits |
-| Agility | Agile (was Elusive) | `agile` | +25 / +50 / +100 agility | no | area damage, damage over time, missiles, Freeze and Daze, Expose, accuracy |
+| Agility | Agile (was Elusive) | `agile` | +25 / +50 / +100 agility | no | area damage, damage over time, Freeze and Daze, Expose, accuracy |
 | Tenacity | Stubborn | `stubborn` | +25 / +50 / +100 tenacity | no | hits |
 | Spirit | Blessed | `blessed` | +25 / +50 / +100 spirit | no | Sicken, Dead Zone, Backlash |
 | Regeneration | Regenerating | `regenerating` | 1% / 2% / 4% of its health a second | no | Wither, Radiation, Dead Zone, Backlash, burst |
@@ -137,11 +137,11 @@ effect); Shielded, Taunting, Exalted, Rich and Poor stay. New:
 
 | Affix | Keyword | What it does | Player answer |
 |---|---|---|---|
-| Adapting | `adapting` | Takes over the damage-mix behaviour Armored and Plated drop: armor or magic resist against whichever damage type the level dealt most, nothing at an even split, up to +400 at Boss (on the rank ladder) for a one-sided defence | a mixed defence |
+| Adapting | `adapting` | Takes over the damage-mix behaviour Armored and Plated drop, against whichever damage type the level dealt most: armor and plating against physical, or magic resist and insulation against magic. Nothing at an even split, growing with how one-sided the damage was, up to +400 armor or magic resist and +40 plating or insulation at Boss for a defence of one type (on the rank ladder: +100 and +10 at Grunt) | a mixed defence |
 | Invisible | `invisible` | Always invisible: towers can't aim at it until something reveals it | Reveal (a Beacon's Lantern, a Flare), Burn and Soulfire, area damage, the Scorcher's cone, the Obelisk's field |
 | Enraged | `enraged` | Moves faster the more it is hurt, up to x1.5 near death, the same at every rank | burst, executes, slows |
 | Blinding | `blinding` | As it dies, leaves a field 2 cells wide for 6 s in which towers miss 75% of their hits | kill it away from the defence; a Beacon's light |
-| United | `united` | Armor and magic resist for every ally beside it, up to ten: +2 each at Grunt, +8 at Boss (on the rank ladder) | area damage, kill order |
+| United | `united` | Armor and magic resist for every ally beside it, up to ten: +5 each at Grunt, +20 at Boss (on the rank ladder: 5, 8, 12, 16, 20), so up to +200 in a full pack at Boss | area damage, kill order |
 
 ### How an invisible enemy looks
 
@@ -213,10 +213,12 @@ rechecked with `WavePowerReport`. Old keywords are removed, not kept as aliases.
   times a second, the Obelisk's field hits every tick), so even Insulated I takes nearly all of an Obelisk's field
   and of a small burn until Singe strips it. Insulated is close to a proof against those; its tiers differ mostly
   against real hits.
-- Only a hit aimed at one enemy can be dodged, so Agile and Slippery ask something of the Sniper and almost nothing of
-  the other towers.
-- Much of the Aerie hangs on a Freeze that lands (Rime's Unravel, the count toward a Release, Ice Wake, Shatter); what
-  of it still happens on a Frostproof enemy has to be checked, since Ruby ice is the only answer named.
+- Only a hit aimed at one enemy can be dodged: the Sniper's shot and its ricochet, the Aerie's missile (a dodged
+  missile deals nothing and does not freeze) and the Obelisk's Sundial shadow. Burst, Mortar, Scorcher, fields and
+  zones never miss, so Agile and Slippery ask nothing of them. `docs/GAMEPLAY.md` ("missiles are never dodged") and
+  `docs/CONTENT.md` (the Aerie's missile "never misses") say otherwise today and are wrong against the code.
+- Much of the Aerie hangs on a Freeze that lands (Rime's Unravel, the count toward a Release, Ice Wake, Shatter). A
+  Frostproof enemy is to the Aerie what the freeze-immune Yeti is today; nothing about the tower changes for it.
 - United counts the allies beside every enemy that carries it; a swarm of United members has to stay inside the tick
   budget.
 - The silhouette is painted for every hidden enemy every frame; it has to stay inside the paint budget, and the art
@@ -227,6 +229,8 @@ rechecked with `WavePowerReport`. Old keywords are removed, not kept as aliases.
 ## Decisions made
 
 - Five families: Stat, Kind, Proof, Aura, Trick.
+- The word stays "affix", though every one stands before the name: it is the genre's word for a modifier on an
+  enemy, and the code, the script grammar and the docs already use it.
 - Only Stat affixes are tiered. Tiers are written as a number suffix (`armored3`); the name stays plain, the pip shows
   notches and the sheet a numeral ("Armored III"). No tier word in the name: no pair of words reads well before every
   affix.
@@ -234,7 +238,8 @@ rechecked with `WavePowerReport`. Old keywords are removed, not kept as aliases.
   speed, regeneration) follow the tier only, at +25 / +50 / +100 for the four stats.
 - Kinds have no tier: one strength, one fixed weakness, one Kind per slot.
 - Stat and Kind affixes give fixed numbers; the damage-mix behaviour lives only in Adapting, which may be combined
-  with any of them.
+  with any of them and gives plating or insulation as well as armor or magic resist, so a defence of one damage type
+  meets the strongest of both.
 - At most three affixes per slot, Rich and Poor not counted, no stat changed twice, one Aura per slot.
 - Unbreakable stays a full immunity, guarded by never standing beside an affix that raises a defence by a fixed
   amount.
@@ -242,7 +247,8 @@ rechecked with `WavePowerReport`. Old keywords are removed, not kept as aliases.
 - Stealth is one permanent **Invisible** in the Trick family, not a tiered timed affix; the Dark Kind keeps a timed
   invisibility.
 - Every invisible enemy is a ghost-like silhouette with its badge and pips, clickable, the same for every source.
-- New tricks: Enraged, Blinding (a 6 s field, never on a swarm), United (allowed on a swarm). Splitting, Deadly,
+- New tricks: Enraged, Blinding (a 6 s field, never on a swarm), United (allowed on a swarm; +5 to +20 armor and
+  magic resist per ally). Splitting, Deadly,
   Harmless and new auras are left out.
 - The name has a fixed order: Rich or Poor, Aura, Trick, Stat, Proof, Kind, enemy.
 - Hover text never names an answer, on old and new affixes alike; this document and `docs/WAVE-SCRIPTS.md` do.
