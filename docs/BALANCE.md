@@ -175,7 +175,7 @@ round; the other levels, tuned on the paper reference tower, stand at 1.3 to 2.6
 | Level | Gates (round: what it checks) |
 | --- | --- |
 | Iron Crossing | 6: the first Veteran on the long lane · 10: armor and plating · 13: an Elite Magma under a commander, with Templars: magic resist · 15: the Colossus |
-| The Storm Ridge | 6: the first jamming Raincloud · 8: a mending cloud over a column · 10: an Elite cloud and Gale-pushed Knights · 12: the twins |
+| The Storm Ridge | 6: the first jamming Raincloud · 8: a healing cloud over a column · 10: an Elite cloud and Gale-pushed Knights · 12: the twins |
 | The Amber Hive | 5: a Veteran larva rush · 9: swarms round an Elite Brood Nurse · 12: Elite Hive Guards and Elite drones · 16: the Warden |
 | The Rift | 5: the third lane opens · 9: jamming Ghosts behind a Juggernaut · 12: all three lanes at once |
 | The Last Hour | 4: Soldiers on three lanes · 8: Timekeepers on every lane · 11: an Elite on every lane · 12: the Keeper |
@@ -224,7 +224,7 @@ time it buys, a kill for what it triggers, a miss for the leak it causes.
 | group | twelve Soldier Walkers in a tight column | area damage |
 | boss | one Boss Walker | one target with a boss's defences |
 | armored, plated, resist, hidden, fast | a stream of Veteran Knights, Juggernauts, Templars, Ghosts, Runners | each defence and trick |
-| elusive | a stream of Elusive Veteran Walkers | aimed hits that miss: the Elusive affix dodges them |
+| elusive | a stream of Agile I Veteran Walkers | aimed hits that miss: the Agile affix dodges them |
 | regen | a stream of Regenerating Veteran Walkers | enemies that heal themselves: a Regenerating enemy restores a share of its health every second, which Backlash turns into damage |
 | tank | a stream of Veteran Walkers at a third of their speed, fought beside five bare Snipers | what a hex or a mark adds to focused fire; the stream's kills feed what a tower earns by killing |
 | controlled | a stream of Veteran Walkers, fought beside a bare Obelisk, Sniper and Aerie | enemies slowed and frozen by other towers, as on most boards: a bleed that runs on cells walked is worth less, a stop that lengthens another is worth more |

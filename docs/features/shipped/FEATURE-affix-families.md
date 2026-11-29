@@ -1,5 +1,7 @@
 # Feature Request: Affix families
 
+**Status: implemented.**
+
 ## Summary
 
 Rebuild the enemy affixes into five families with one structure, simple English names and three tiers for the

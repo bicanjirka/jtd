@@ -73,72 +73,110 @@ spreads the wave out, a smaller one packs it tighter.
 
 An affix is an adjective a wave script writes right before the enemy id, after its rank and spawn shape (`3 elite
 swarm 4 armored1 mite`), or before a bracket for every slot in it (`soldier armored1 (8 walker)`). Each gives the
-enemy one twist on top of its type and rank, and its name reads in front of the enemy's ("Armored Knight"). The name
-lists them in a fixed order, whatever order the script wrote: Rich or Poor, then auras, tricks, stat affixes, proofs
-and kinds ("Rich Warding Taunting Armored Fireproof Iron Knight").
+enemy one twist on top of its type and rank, and its name reads in front of the enemy's ("Armored Knight").
 
-A stat affix (Armored to Tough below) has three tiers, written as a number right after its word: `armored1` (weak),
-`armored2`, `armored3` (strong). Its word without the number fails the load, and so does a number on any other affix
-or one outside 1 to 3. Tier III gives the value in the table, tier II half of it and tier I a quarter. Armor, magic
-resist, plating and insulation also climb with rank: a Grunt gets 25% of the tier's value, a Soldier 40%, a Veteran
-60%, an Elite 80% and a Boss all of it, so `armored3` reads +100 at Grunt and +400 at Boss. The name stays the plain
-word at every tier; the board's pip shows the tier as one to three notches, and the sheet reads "Armored III".
-A slot carries at most three, its brackets' included, none twice; Rich and Poor don't count toward the three. No two
-affixes on a slot change the same stat (health and speed count), so Huge and Tough, Huge and Fast, or Rotting
-and Regenerating never go together; Exalted and Adapting, which read the enemy's sheet or the level, change none. A
-slot takes at most one aura and one kind, and Rich never goes with Poor. A kind's weakness counts as changing its
-stat, so Iron never goes with Armored. A unique enemy such as a boss chain takes no affix. An
-affix that cannot work on its enemy fails the load, which says why. An affix that acts on what is
-near it (Commanding, Screaming, Warding, Healing, Jamming, Blinding) never goes on a swarm, whose every member would cast
-it; United, which only counts its allies, does. No affix changes the
-bounty. An affix that measures health measures what one member of the slot is sent with, so a swarm
-member's share is its own; Huge counts first, so the others measure its extra health.
+Affixes come in five families, each answering one question the player asks when a wave names one: a **stat** affix
+says where it is tougher, a **kind** what to bring, a **proof** which tower stops working, an **aura** what it does to
+the others, and a **trick** how it plays differently. The name lists them in a fixed order, whatever order the script
+wrote: Rich or Poor, then auras, tricks, stat affixes, proofs and kinds ("Rich Warding Taunting Armored Fireproof Iron
+Knight"). The board's pips and the sheet keep the order the script wrote.
 
-| Affix   | Keyword   | What it does                                                                     |
-|---------|-----------|----------------------------------------------------------------------------------|
-| Huge | `huge` | x2.5 health but 75% of its speed, and a bigger body |
-| Exalted | `exalted` | Stronger in every stat it has off its default (not speed): a strength twice as far from it, a weakness half as far; a load fails if it has none |
-| Armored | `armored1`-`3` | +400 armor at Boss, climbing with rank |
-| Resistant | `resistant1`-`3` | +400 magic resist at Boss, climbing with rank |
-| Plated | `plated1`-`3` | +40 plating at Boss (points off every physical hit), climbing with rank |
-| Insulated | `insulated1`-`3` | +40 insulation at Boss (points off every magic hit), climbing with rank |
-| Resilient | `resilient1`-`3` | +100 resilience (immune to crits at tier III) |
-| Agile | `agile1`-`3` | +100 agility: dodges aimed shots |
-| Stubborn | `stubborn1`-`3` | +100 tenacity: what doesn't help it ends sooner |
-| Blessed | `blessed1`-`3` | +100 spirit: its regeneration and shields are worth more |
-| Regenerating | `regenerating1`-`3` | Restores 4% of its health every second |
-| Fast | `fast1`-`3` | x1.6 its speed |
-| Tough | `tough1`-`3` | x2 health; counts first, as Huge does |
-| Adapting | `adapting` | Armor and plating against physical, or magic resist and insulation against magic, against whichever type the level dealt most: nothing at an even split, up to +400 and +40 at Boss for a defence of one type, climbing with rank |
-| Shielded | `shielded` | A shield worth 30% of its health once below half of it |
-| Rotting | `rotting` | 130% of its speed, but loses 2% of its health every second, so what holds it back kills it |
+### Tiers
+
+Only a stat affix has tiers, written as a number right after its word: `armored1` (weak), `armored2`, `armored3`
+(strong). Its word without the number fails the load, and so does a number on any other affix or one outside 1 to 3.
+Tier III gives the value in the table, tier II half of it and tier I a quarter. Armor, magic resist, plating and
+insulation also climb with rank: a Grunt gets 25% of the tier's value, a Soldier 40%, a Veteran 60%, an Elite 80% and
+a Boss all of it, so `armored3` reads +100 at Grunt and +400 at Boss. A kind's armor, magic resist, plating and
+insulation climb the same ladder. Every other value is the same at every rank. The name stays the plain word at every
+tier; the board's pip shows the tier as one to three notches, and the sheet reads "Armored III".
+
+### Combining them
+
+- A slot carries at most three, its brackets' included, none twice; Rich and Poor don't count toward the three.
+- At most one aura and one kind on a slot.
+- No two affixes on a slot change the same stat (health and speed count): Huge and Tough, Enraged and Fast, United and
+  Armored, Rotting and anything that regenerates, Invisible and Dark never go together. A kind's weakness counts as
+  changing its stat, so Iron never goes with Armored. Exalted and Adapting, which read the enemy's sheet or the level,
+  change none.
+- Rich never goes with Poor; Unstoppable never with Frostproof or Dazeproof, so something still stops it; Unbreakable
+  never with an affix that raises armor, magic resist, plating or insulation by a fixed amount (Armored, Resistant,
+  Plated, Insulated, Iron, Holy, United). Adapting may go with it.
+- An affix that acts on what is near it (Commanding, Screaming, Warding, Healing, Jamming, Blinding) never goes on a
+  swarm, whose every member would cast it; United, which only counts its allies, does.
+- A unique enemy such as a boss chain takes no affix. An affix that changes nothing on its enemy still loads
+  (Fireproof on an enemy that never burns); only Exalted on an enemy with nothing to strengthen and Jamming on one
+  that cannot jam fail the load, which says why.
+- Only Rich and Poor change the bounty. An affix that measures health measures what one member of the slot is sent
+  with, so a swarm member's share is its own; Huge and Tough count first, so the others measure the extra health.
+
+### Stat affixes
+
+| Affix | Keyword | What it does (tier III) | What gets past it |
+|---|---|---|---|
+| Armored | `armored1`-`3` | +400 armor at Boss, climbing with rank | magic, Sunder, armor penetration, Bleed, Meltdown |
+| Resistant | `resistant1`-`3` | +400 magic resist at Boss, climbing with rank | physical, Unravel, magic penetration |
+| Plated | `plated1`-`3` | +40 plating at Boss (points off every physical hit), climbing with rank | big hits, Crack, flat penetration, magic, Bleed |
+| Insulated | `insulated1`-`3` | +40 insulation at Boss (points off every magic hit), climbing with rank | physical, Singe, Shadow damage, big magic hits |
+| Resilient | `resilient1`-`3` | +100 resilience (immune to crits at tier III) | Scorch, Expose, damage that doesn't lean on crits |
+| Agile | `agile1`-`3` | +100 agility: dodges aimed shots | area damage, damage over time, Freeze and Daze, Expose, accuracy |
+| Stubborn | `stubborn1`-`3` | +100 tenacity: what doesn't help it ends sooner | hits |
+| Blessed | `blessed1`-`3` | +100 spirit: its regeneration and shields are worth more | Sicken, Dead Zone, Backlash |
+| Regenerating | `regenerating1`-`3` | Restores 4% of its health every second | Wither, Radiation, Dead Zone, Backlash, burst |
+| Fast | `fast1`-`3` | x1.6 its speed | slows, Freeze, Daze |
+| Tough | `tough1`-`3` | x2 health | more damage, Vulnerable, Toll |
+
+### Kinds
+
+| Kind | Keyword | Strengths (armor-like values at Boss) | Weakness | What gets past it |
+|---|---|---|---|---|
+| Iron | `iron` | +250 armor and +25 plating, climbing with rank (+62 armor at Grunt) | +25% magic damage taken | magic |
+| Holy | `holy` | +250 magic resist and +25 insulation, climbing with rank; +50 spirit | +25% physical damage taken | physical |
+| Stone | `stone` | -30% physical and magic damage taken, +60 resilience | 80% of its speed | time in range, damage over time |
+| Hardy | `hardy` | -50% damage over time taken, +60 tenacity, restores 1% of its health a second | -50 resilience, so crits hit harder | big hits, crits |
+| Slippery | `slippery` | +60 agility, +60 tenacity | 80% of its health | area damage |
+| Dark | `dark` | Invisible for 2 s of every 8 s, +40 agility | +25% magic damage taken | Reveal, area damage |
+| Wild | `wild` | x1.3 its speed, restores 2% of its health a second | -50 agility, so it never dodges and crits come more often | crits, burst |
+
+### Proofs
+
+| Affix | Keyword | Immune to | What gets past it |
+|---|---|---|---|
+| Fireproof | `fireproof` | Burn, so it never builds Scorch from one | Soulfire still burns it |
+| Frostproof | `frostproof` | Freeze | Ruby ice holds the freeze-immune; Daze and slows |
+| Dazeproof | `dazeproof` | Daze | Freeze still stops it |
+| Poisonproof | `poisonproof` | Poison and Blight | other damage over time |
+| Bleedproof | `bleedproof` | Bleed | the hit itself |
+| Hexproof | `hexproof` | Doom, Blight and Backlash | the Stormcaller and other towers |
+| Unstoppable | `unstoppable` | Every slow: Chill, Tar, Drag and Anchor | Freeze and Daze still stop it |
+| Unbreakable | `unbreakable` | Sunder, Crack, Unravel and Singe | penetration, Vulnerable, Toll, Expose, Bleed, Meltdown |
+
+### Auras
+
+| Affix | Keyword | What it does |
+|---|---|---|
 | Commanding | `commanding` | While it lives, the allies near it have Resolve: 10% less damage taken at Grunt, up to 30% at Boss; it fades soon after the Commander falls |
 | Screaming | `screaming` | As it dies, the allies near it Sprint: 1.5 s at Grunt, up to 4 s at Boss |
-| Warding | `warding` | Every 5 s, the allies near it get a Shield against physical hits only: 40 points at Grunt, up to 640 at Boss |
+| Warding | `warding` | Every 5 s, the allies near it get a Shield against physical hits only: 40 points at Grunt, up to 640 at Boss; magic goes straight through |
 | Healing | `healing` | While it lives, the allies near it Heal, more with rank; less than a Mender heals |
 | Jamming | `jamming` | Jams the towers near it: they fire 30% slower and see 0.6 cells less far at Grunt, up to 50% and a cell at Boss |
-| Taunting | `taunting` | Every tower that picks one target aims at it while it is in range; an enemy carrying Priority still comes first |
-| Invisible | `invisible` | Never seen: no tower can aim at it until a reveal shows it, and it hides again once the reveal ends |
-| Enraged | `enraged` | Faster as it is hurt, up to x1.5 its speed near death |
-| Blinding | `blinding` | As it dies, blinds the towers within 2 cells for 6 s: 75% miss chance |
-| United | `united` | Tougher for every ally beside it, up to ten: up to +20 armor and magic resist each at Boss, climbing with rank |
-| Fireproof | `fireproof` | Immune to Burn, so it never builds Scorch from one; Soulfire still burns it |
-| Frostproof | `frostproof` | Immune to Freeze |
-| Dazeproof | `dazeproof` | Immune to Daze |
-| Poisonproof | `poisonproof` | Immune to Poison and Blight |
-| Bleedproof | `bleedproof` | Immune to Bleed |
-| Hexproof | `hexproof` | Immune to Doom, Blight and Backlash |
-| Unstoppable | `unstoppable` | Immune to every slow: Chill, Tar, Drag and Anchor; a Freeze or a Daze still stops it, so it never goes with Frostproof or Dazeproof |
-| Unbreakable | `unbreakable` | Immune to Sunder, Crack, Unravel and Singe; never with an affix that raises armor, magic resist, plating or insulation by a fixed amount |
-| Iron | `iron` | +250 armor and +25 plating at Boss, climbing with rank (+62 armor at Grunt); +25% magic damage taken |
-| Holy | `holy` | +250 magic resist and +25 insulation at Boss, climbing with rank; +50 spirit; +25% physical damage taken |
-| Stone | `stone` | -30% physical and magic damage taken, +60 resilience; 80% of its speed |
-| Hardy | `hardy` | -50% damage over time taken, +60 tenacity, restores 1% of its health a second; -50 resilience, so crits hit harder |
-| Slippery | `slippery` | +60 agility, +60 tenacity; 80% of its health |
-| Dark | `dark` | Invisible for 2 s of every 8 s, +40 agility; +25% magic damage taken |
-| Wild | `wild` | x1.3 its speed, restores 2% of its health a second; -50 agility, so it never dodges and crits come more often |
-| Poor | `poor` | Pays half its bounty, rounded once over the whole slot; never with Rich |
-| Rich | `rich` | Pays double its bounty; never with Poor |
+
+### Tricks
+
+| Affix | Keyword | What it does | What gets past it |
+|---|---|---|---|
+| Huge | `huge` | x2.5 health but 75% of its speed, and a bigger body | |
+| Exalted | `exalted` | Stronger in every stat it has off its default (not speed): a strength twice as far from it, a weakness half as far | |
+| Shielded | `shielded` | A shield worth 30% of its health once below half of it | |
+| Rotting | `rotting` | 130% of its speed, but loses 2% of its health every second, so what holds it back kills it | |
+| Taunting | `taunting` | Every tower that picks one target aims at it while it is in range | an enemy carrying Priority still comes first |
+| Adapting | `adapting` | Armor and plating against physical, or magic resist and insulation against magic, against whichever type the level dealt most: nothing at an even split, up to +400 and +40 at Boss for a defence of one type, climbing with rank | a mixed defence |
+| Invisible | `invisible` | Never seen: no tower can aim at it until something reveals it, and it hides again once the reveal ends | Reveal (a Beacon's Lantern, a Flare), Burn and Soulfire, area damage, the Scorcher's cone, the Obelisk's field |
+| Enraged | `enraged` | Faster as it is hurt, up to x1.5 its speed near death, the same at every rank | burst, executes, slows |
+| Blinding | `blinding` | As it dies, blinds the towers within 2 cells for 6 s: 75% miss chance | kill it away from the defence; a Beacon's light |
+| United | `united` | Armor and magic resist for every ally beside it, up to ten: +5 each at Grunt, up to +20 at Boss, climbing with rank | area damage, kill order |
+| Poor | `poor` | Pays half its bounty, rounded once over the whole slot | |
+| Rich | `rich` | Pays double its bounty | |
 
 ## Enemy ids
 

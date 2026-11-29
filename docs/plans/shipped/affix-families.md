@@ -1,6 +1,6 @@
-# Plan: Affix families (`docs/features/FEATURE-affix-families.md`)
+# Plan: Affix families (`docs/features/shipped/FEATURE-affix-families.md`)
 
-**Status:** planned 2026-11-29. Not started.
+**Status:** done 2026-11-29, in phases 1 to 8.
 
 ## How to use this plan
 

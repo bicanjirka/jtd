@@ -20,6 +20,12 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
   the board, clickable for what will come and when, with a bar to the next call and a count of the calls left.
   Idea only.
 
+- **More affixes** (`docs/features/shipped/FEATURE-affix-families.md`, "Out of scope"), each an idea only:
+  - Splitting: dies into two smaller copies of itself.
+  - Deadly (a leak costs more lives) and Harmless (a leak costs none).
+  - The auras Hiding (allies near it are invisible) and Hurrying (allies near it Sprint).
+- **An affix sheet in the enemy power report**: each affix's power, unprepared and against its best answer. Idea only.
+- **A round's shared affix in the Waves panel**: the affix a round's enemies share, shown on its row. Idea only.
 - **A tenacity debuff**: a debuff that lowers tenacity; it lengthens every debuff applied afterwards and multiplies
   pool damage, so it belongs on a crowd-control tower, with small per-stack values. Idea only.
 
@@ -76,7 +82,7 @@ worked on, not as a job of its own. The delegates' findings are in `docs/plans/s
 
 **Where and approach,** each small enough to do in passing when its file is open:
 - `td.stat.DisruptionAura.radius` is pixels divided by the cell size where every other radius is held in cells: about
-  twenty sites (`Affix`, `KeeperEnemy`, `StormTwinsEnemy`, `LabyrinthLevel`, `DevEffects`, `AbilityText`,
+  twenty sites (`AuraAffix`, `KeeperEnemy`, `StormTwinsEnemy`, `LabyrinthLevel`, `DevEffects`, `AbilityText`,
   `EnemyFrameBuilder`, `DisruptionField`, nine test literals). Convert as the enemy's radii were
   (`docs/plans/shipped/quality/reports/Package_32F.md`).
 - Frame builders read the painting side's geometry (`ZoneFrameBuilder.placeStanding` reads `GroundArt.pieces`;
@@ -189,7 +195,7 @@ be asked now, since it leaks in round 1 (the entry above).
 - **Where:** `IronCrossingLevel` rounds 8 to 15; the room line in `docs/BALANCE.md` ("The targets");
   `WavePowerReport` (the line the `even` column follows); `PlayJudge.slackVerdict` is the judge.
 - **Approach:** after the enemy retune below, harder for the same pay: rank (Veteran to Elite) and affixes
-  (warding, armored, steadfast, unstoppable) in place of counts, about 1.6 to 1.8 times the strength of rounds 8
+  (warding, armored2, dazeproof, unstoppable) in place of counts, about 1.6 to 1.8 times the strength of rounds 8
   to 15 as they stand, and more where the room says so. Loop `WavePowerReport --levels iron`, then
   `PlayCheck --players best --verbose`, until room follows the line, the best effort still clears with no leak and
   its `idle` column stays under about 0.1 from round 8 on and under 0.05 at the last round. Then run the full
@@ -413,11 +419,13 @@ tower-upgrade and new-tower-numbers entries above were in before their own balan
 
 ### Affix numbers are unbalanced placeholders
 
-Every affix number (Hulking's health, speed and size, Elusive's agility per rank, the health shares of
-Regenerating, Shielded and Withered, Commanding's Resolve per rank and reach, Vengeful's Sprint per rank)
-is a starting value, and the built-in waves that carry one were never rebalanced for it.
+Every affix number (each stat affix's strongest value and how its tiers and the rank ladder share it, Huge's
+health, speed and size, the Kinds' strengths and weaknesses, the health shares of Shielded and Rotting, the auras'
+values per rank and reach, Enraged's top speed, Blinding's field, United's armor per ally) is a starting value. The
+built-in waves were only kept near their old strength when the families came in, never balanced for the new rows.
 
-- **Where:** `td.enemy.Affix` (each affix's row: its numbers, a value for each rank where they grow with rank).
+- **Where:** the family enums beside `td.enemy.Affix` (`AuraAffix`, `TrickAffix`, `StatAffix`, `ProofAffix`,
+  `KindAffix`): each row holds its numbers, a value for each rank where they grow with rank.
 - **Approach:** tune the numbers and the affixed waves together with `EnemyPowerReport` and `WavePowerReport`.
 
 ### Critical-damage numbers are unbalanced placeholders

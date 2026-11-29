@@ -251,6 +251,10 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 
 Stacks wear off one per second once nothing adds more, and every other debuff runs out on its own clock, whatever the enemy's spirit. Effects don't change one another, with two exceptions: a pool earns its marks while it lasts, and a Reveal keeps Invisibility out.
 
+However it came to be invisible (the Invisibility effect, the Invisible affix, a Dark enemy's phase), a hidden enemy
+is drawn the same way: a pale silhouette of its own shape, with its rank badge and affix pips faint over it and no
+health bar or effect dots. You can still click it to inspect it.
+
 ## Ground zones
 
 A tower can leave a patch of ground that keeps working after the shot that made it. A zone pulses
@@ -279,9 +283,10 @@ own Crit damage (150% unless an upgrade raises it). A guaranteed crit lands when
 resilience is below 100; at 100 nothing crits. Negative resilience makes crits hit harder, and negative agility multiplies their chance (-50 turns 20% into 30%);
 Each stack of Expose takes 25 agility and 25 resilience. Armor and magic resist never go below 0.
 
-An enemy with agility can dodge a hit aimed at it alone: the Sniper's shot and its Ricochet bounces.
+An enemy with agility can dodge a hit aimed at it alone: the Sniper's shot and its Ricochet bounces, the Aerie's
+missiles and the Sundial's shadow.
 The chance is `agility / (agility + 100)` (25 dodges 20%, 100 dodges 50%),
 after the tower's accuracy, which cancels agility point for point. A dodged hit deals nothing, can't
 crit and sets off nothing a hit would. Area damage,
-damage over time, arcs and missiles are never dodged, and neither is a
+damage over time, arcs and the Mortar's shells are never dodged, and neither is a
 guaranteed crit, so a Marked enemy can't dodge. A frozen or Dazed enemy can't dodge at all.
