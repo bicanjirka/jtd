@@ -26,11 +26,11 @@ class TowerAbilitiesTest {
     private final GameWorld world = WorldFixtures.newWorld();
 
     /** A tower owning Bolt (2 Sparks), then Storm (3 Sparks), bought in that order. */
-    private FakeTower withBoltThenStorm() {
+    private ComposedTower<FakeTower> withBoltThenStorm() {
         MechanicCatalogue<Mechanic> mechanics = MechanicCatalogue.of(
                 entry(BOLT.id(), () -> FakeAbilityMechanic.costing("Bolt", 2)),
                 entry(STORM.id(), () -> FakeAbilityMechanic.costing("Storm", 3)));
-        FakeTower tower = FakeTower.offering(this.world, 0, 0, UpgradeTree.none().with(BOLT, STORM), mechanics);
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.world, 0, 0, UpgradeTree.none().with(BOLT, STORM), mechanics);
         this.world.economy().startEconomy(1000, 5);
         tower.buyUpgrade(BOLT);
         tower.buyUpgrade(STORM);
@@ -47,20 +47,20 @@ class TowerAbilitiesTest {
 
     @Test
     void whatTheTowerEarnsGoesIntoEveryAbilitysBarAtOnce() {
-        FakeTower tower = this.withBoltThenStorm();
+        ComposedTower<FakeTower> tower = this.withBoltThenStorm();
 
-        tower.earn(AbilityUnits.of(0.5f));
+        tower.kind().earn(AbilityUnits.of(0.5f));
 
         assertThat(fills(tower)).containsExactly(AbilityUnits.of(1.5f), AbilityUnits.of(1.5f));
     }
 
     @Test
     void abilitiesFullOnOneTryCastInTheOrderTheyWereBoughtAndEachPaysItsOwnCost() {
-        FakeTower tower = this.withBoltThenStorm();
-        tower.earn(AbilityUnits.whole(2));
+        ComposedTower<FakeTower> tower = this.withBoltThenStorm();
+        tower.kind().earn(AbilityUnits.whole(2));
         List<String> cast = new ArrayList<>();
 
-        tower.castReady(mechanic -> cast.add(titleOf(mechanic)));
+        tower.kind().castReady(mechanic -> cast.add(titleOf(mechanic)));
 
         assertThat(cast).containsExactly("Bolt", "Storm");
         assertThat(fills(tower)).containsExactly(AbilityUnits.whole(1), AbilityUnits.none());
@@ -68,11 +68,11 @@ class TowerAbilitiesTest {
 
     @Test
     void anAbilityWithNoTargetWaitsFullAndOneWithoutItsCostIsNotTried() {
-        FakeTower tower = this.withBoltThenStorm();
-        tower.earn(AbilityUnits.whole(1));
+        ComposedTower<FakeTower> tower = this.withBoltThenStorm();
+        tower.kind().earn(AbilityUnits.whole(1));
         List<String> tried = new ArrayList<>();
 
-        tower.castReady(mechanic -> !tried.add(titleOf(mechanic)));
+        tower.kind().castReady(mechanic -> !tried.add(titleOf(mechanic)));
 
         assertThat(tried).containsExactly("Bolt");
         assertThat(fills(tower)).containsExactly(AbilityUnits.whole(2), AbilityUnits.whole(2));
@@ -80,8 +80,8 @@ class TowerAbilitiesTest {
 
     @Test
     void everyWaveStartsEachAbilityBarAtOneUnit() {
-        FakeTower tower = this.withBoltThenStorm();
-        tower.earn(AbilityUnits.of(1.75f));
+        ComposedTower<FakeTower> tower = this.withBoltThenStorm();
+        tower.kind().earn(AbilityUnits.of(1.75f));
 
         tower.readyForWave();
 
@@ -90,7 +90,7 @@ class TowerAbilitiesTest {
 
     @Test
     void theAbilitiesAreListedInTheOrderTheyWereBought() {
-        FakeTower tower = this.withBoltThenStorm();
+        ComposedTower<FakeTower> tower = this.withBoltThenStorm();
 
         List<String> titles = tower.abilities().stream().map(AbilityState::ability)
                 .map(ability -> ability.term().title()).toList();

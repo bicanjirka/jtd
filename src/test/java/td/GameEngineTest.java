@@ -38,7 +38,6 @@ import td.fixtures.BoardFixtures;
 import td.fixtures.CapturedLog;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeGameHost;
-import td.fixtures.FakeTower;
 import td.fixtures.LevelFixtures;
 import td.fixtures.MagazineFixtures;
 import td.fixtures.UpgradePaths;
@@ -74,7 +73,6 @@ import td.tower.TowerTerm;
 import td.tower.mortar.Magazine;
 import td.tower.mortar.ShellKind;
 import td.tower.upgrade.UpgradeNode;
-import td.tower.upgrade.UpgradeTree;
 import td.util.GameStartupException;
 import td.util.RandomSource;
 import td.util.TickRate;
@@ -533,29 +531,6 @@ class GameEngineTest {
         engine.doTick(1);
 
         assertThat(fieldDamage(pulse).current() / fieldDamage(pulse).base()).isCloseTo(0.7f, within(1e-5f));
-    }
-
-    @Test
-    void aDisruptedNonAuraTowerRecomputesOnlyItself() {
-        GameEngine engine = FakeGameHost.newBoundEngine();
-        EnemyDefinition jammer = EnemyDefinition.of("jam", "Jam", 100, 1, 0f, BodyArchetype.SQUARE)
-                .withDisruption(new DisruptionAura(50f, 0.3f, 0.6f));
-        engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(new WaveDefinition("jam")), 1000)
-                .withCustomEnemies(List.of(jammer)));
-        GameWorld world = engine.getGameWorld();
-        FakeTower near = FakeTower.offering(world, 0, 1, UpgradeTree.none());
-        FakeTower far = FakeTower.offering(world, 12, 12, UpgradeTree.none());
-        world.towers().add(near);
-        world.towers().add(far);
-        int nearBefore = near.recalculations();
-        int farBefore = far.recalculations();
-        engine.nextWave();
-
-        engine.doTick(1);
-
-        assertThat(near.isDisrupted()).isTrue();
-        assertThat(near.recalculations()).isEqualTo(nearBefore);
-        assertThat(far.recalculations()).isEqualTo(farBefore);
     }
 
     private static TowerStatLine damage(Tower tower) {

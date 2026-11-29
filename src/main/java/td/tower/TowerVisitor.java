@@ -1,8 +1,8 @@
 package td.tower;
 
 /**
- * Double dispatch over the concrete {@link Tower} types, so rendering needs no type checks. Adding
- * a method forces every visitor to handle the new tower.
+ * Double dispatch over the kinds of tower, so rendering needs no type checks: each method is handed the tower and
+ * its kind's behaviour, whose own state it reads. Adding a method forces every visitor to handle the new kind.
  */
 public interface TowerVisitor<R> {
     R visitSniperTower(Tower tower, SniperTower sniper);

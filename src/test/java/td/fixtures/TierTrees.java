@@ -1,6 +1,6 @@
 package td.fixtures;
 
-import td.tower.Tower;
+import td.tower.UpgradeHolder;
 import td.tower.upgrade.UpgradeCluster;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeState;
@@ -48,9 +48,7 @@ public final class TierTrees {
         return new UpgradeState(List.of(owned));
     }
 
-    public static Tower towerOwning(GameWorld world, int xp, UpgradeNode... owned) {
-        Tower tower = FakeTower.owning(world, 0, 0, state(owned));
-        tower.earnXp(xp);
-        return tower;
+    public static UpgradeHolder towerOwning(GameWorld world, int xp, UpgradeNode... owned) {
+        return OwnedUpgrades.of(world, xp, state(owned));
     }
 }

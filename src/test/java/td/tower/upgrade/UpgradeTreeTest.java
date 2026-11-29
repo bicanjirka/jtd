@@ -1,11 +1,11 @@
 package td.tower.upgrade;
 
 import org.junit.jupiter.api.Test;
-import td.fixtures.FakeTower;
+import td.fixtures.OwnedUpgrades;
 import td.fixtures.TierTrees;
 import td.fixtures.WorldFixtures;
-import td.tower.Tower;
 import td.tower.TowerModifiers;
+import td.tower.UpgradeHolder;
 import td.world.GameWorld;
 
 import java.util.List;
@@ -33,7 +33,7 @@ class UpgradeTreeTest {
 
     @Test
     void aNewTowerIsOfferedTierZeroAndNothingAbove() {
-        Tower tower = towerOwning(this.context, 0);
+        UpgradeHolder tower = towerOwning(this.context, 0);
 
         assertThat(TREE.offered(tower, this.context)).containsExactly(A1, B1, LONE);
     }
@@ -41,9 +41,9 @@ class UpgradeTreeTest {
     @Test
     void aPaidTierOffersItsUnlockOnceItsXpIsMetAndItsNodesOnlyOnceTheUnlockIsBought() {
         int xp = UpgradeTier.standard().get(1).xp();
-        Tower short1 = towerOwning(this.context, xp - 1, A1);
-        Tower ready = towerOwning(this.context, xp, A1);
-        Tower unlocked = towerOwning(this.context, xp, A1, TIER_ONE);
+        UpgradeHolder short1 = towerOwning(this.context, xp - 1, A1);
+        UpgradeHolder ready = towerOwning(this.context, xp, A1);
+        UpgradeHolder unlocked = towerOwning(this.context, xp, A1, TIER_ONE);
 
         assertThat(TREE.offered(short1, this.context)).doesNotContain(TIER_ONE, A2, MID);
         assertThat(TREE.offered(ready, this.context)).contains(TIER_ONE).doesNotContain(A2, MID);
@@ -53,8 +53,8 @@ class UpgradeTreeTest {
     @Test
     void aFreeTierOpensByItselfOnceItsXpIsMet() {
         int xp = UpgradeTier.standard().get(2).xp();
-        Tower before = towerOwning(this.context, xp - 1, A1, TIER_ONE, A2);
-        Tower after = towerOwning(this.context, xp, A1, TIER_ONE, A2);
+        UpgradeHolder before = towerOwning(this.context, xp - 1, A1, TIER_ONE, A2);
+        UpgradeHolder after = towerOwning(this.context, xp, A1, TIER_ONE, A2);
 
         assertThat(TREE.isOpen(2, before, this.context)).isFalse();
         assertThat(TREE.isOpen(2, after, this.context)).isTrue();
@@ -63,7 +63,7 @@ class UpgradeTreeTest {
 
     @Test
     void aTierAboveAClosedTierStaysClosedWhateverTheXp() {
-        Tower tower = towerOwning(this.context, ALL_XP, A1);
+        UpgradeHolder tower = towerOwning(this.context, ALL_XP, A1);
 
         assertThat(TREE.highestOpenTier(tower, this.context)).isZero();
         assertThat(TREE.isOpen(3, tower, this.context)).isFalse();
@@ -72,14 +72,14 @@ class UpgradeTreeTest {
     @Test
     void ignoredGatesWaiveTheXpButNotTheUnlock() {
         this.context.playtestRules().setUpgradeGatesIgnored(true);
-        Tower tower = towerOwning(this.context, 0, A1);
+        UpgradeHolder tower = towerOwning(this.context, 0, A1);
 
         assertThat(TREE.offered(tower, this.context)).contains(TIER_ONE).doesNotContain(A2);
     }
 
     @Test
     void owningAClusterMemberTakesTheOtherOutOfTheOffer() {
-        Tower tower = towerOwning(this.context, 0, A1);
+        UpgradeHolder tower = towerOwning(this.context, 0, A1);
 
         assertThat(TREE.offered(tower, this.context)).containsExactly(LONE);
         assertThat(TREE.isLockedOut(B1, tower.upgrades())).isTrue();
@@ -102,9 +102,9 @@ class UpgradeTreeTest {
     @Test
     void orReconvergesFromEitherBranch() {
         UpgradeCondition reachableFromEither = UpgradeCondition.owns(A1.id()).or(UpgradeCondition.owns(B1.id()));
-        Tower viaA = FakeTower.owning(this.context, 0, 0, UpgradeState.none().with(A1));
-        Tower viaB = FakeTower.owning(this.context, 1, 0, UpgradeState.none().with(B1));
-        Tower viaNeither = FakeTower.owning(this.context, 2, 0, UpgradeState.none());
+        UpgradeHolder viaA = OwnedUpgrades.of(this.context, 0, UpgradeState.none().with(A1));
+        UpgradeHolder viaB = OwnedUpgrades.of(this.context, 0, UpgradeState.none().with(B1));
+        UpgradeHolder viaNeither = OwnedUpgrades.of(this.context, 0, UpgradeState.none());
 
         assertThat(reachableFromEither.isSatisfied(viaA, this.context)).isTrue();
         assertThat(reachableFromEither.isSatisfied(viaB, this.context)).isTrue();
@@ -172,7 +172,7 @@ class UpgradeTreeTest {
 
     @Test
     void anOwnedNodeIsNeverOfferedAgain() {
-        Tower tower = towerOwning(this.context, 0, LONE);
+        UpgradeHolder tower = towerOwning(this.context, 0, LONE);
 
         assertThat(TREE.offered(tower, this.context)).doesNotContain(LONE);
     }

@@ -2,10 +2,10 @@
 
 ## Towers
 
-- `AbstractTower` holds where a tower stands, its parts and the order of its turn; leaves are `final`, constructed
-  only via `TowerFactory`, and their constructor just calls `super(...)`. A leaf takes each part it uses into a
-  `private final` field (`published()`, `hits()`, `statuses()`, `arming()`, `abilityBars()`) and calls the part: a job
-  that has a part gets no method on the base.
+- Every tower is one `ComposedTower`: the parts `TowerAssembly` wires and one `TowerKind`, the behaviour of its kind
+  (`SniperTower`, ...). No class here extends another (ADR 0031). A kind is built only by `TowerFactory`, its
+  constructor names the parts it uses (never `TowerParts` whole) and it never knows the tower it is built into: a job
+  every tower shares is a part, never a method added to `ComposedTower` for a kind's sake.
 - A tower's class name names the behaviour, not the shape. Its UI name is `TowerFactory.Type.displayName()`, chosen
   separately and display only: the constant, the class, the node ids and the hotkey keep the class's word.
 - Every hit goes through the `TowerHits` a tower is handed (`hits.deal`, `hits.land`), never `enemy.doDamage`. It accumulates the
@@ -14,16 +14,16 @@
   hits from another's.
 - After `doCleanup` (sell or teardown), nothing lands through `TowerHits`, because a burn the tower applied
   keeps ticking. A tower that subscribes to anything unsubscribes in `doCleanup`.
-- A tower's turn is `act(gameTime)`; what its turn reaches reads the tick through `tickNow()`, never a tick field of
-  its own. A projectile lands before the towers act, so its hook (`PointImpact`, `MissileGuide.land`) takes the tick
+- A kind's turn is `act(gameTime)`; what its turn reaches reads the tick through the `TurnClock` it is handed, never
+  a tick field of its own. A projectile lands before the towers act, so its hook (`PointImpact`, `MissileGuide.land`) takes the tick
   it is passed.
 - What a tower has in flight (bullets, stones, hops, curses) lands through `Arrivals.takeDue`, never by popping the
   head of its list: a shot fired later may land sooner.
 - What the renderer reads of a tower's shots, traces and marks is a record in the tower's sub-package, never one nested
   in the tower class, and a point in it is a `Vec2`; a record only the tower reads stays private in it.
-- What every tower measures from comes from `AbstractTower`: `cellPixels()` for the board scale, `viewpoint()` for its
-  spec's reach, `bearingTo` and `turnTurret` for a turret, `reachesPastItsBase()`. A leaf never reads
-  `getBoard().scale()` or builds a `Viewpoint` of its own.
+- What every tower measures from comes from its `TowerSite`: `cellPixels()` for the board scale, `viewpoint(range)` for
+  its spec's reach, `bearingTo` and `turn` for a turret. A kind never reads `getBoard().scale()` or builds a
+  `Viewpoint` of its own.
 - Range checks compare squared distances (`rangeReal2()`); no `Math.sqrt` in per-tick scans.
 - A tower that hits every tick passes `coolDownMax = 0`; one whose cadence is not a cooldown also builds its own
   cadence row in `attackRows`.
@@ -33,15 +33,15 @@
   longer or shorter than the base spends more or less than one period. No counter that carries an attack rate
   may round to a tick.
 - Every wave starts with every tower ready (ADR 0021): `endWave()` at the clear and `readyForWave()` at the send drop
-  what the wave built up. Shared state resets in `AbstractTower`, mechanics are renewed, and each tower's own fight state
+  what the wave built up. Shared state resets in `ComposedTower.endWave`, mechanics are renewed, and each kind's own fight state
   (its `FireClock`, targets, counters, stores) is one `*Fight` holder that `endFight()` replaces whole. Ready is
   what waiting with nothing in reach leaves (a full nest), never what the wait's length leaves.
-- A turret or beam starts at `restHeading()` (toward the nearest path point) and, between waves with nothing to aim at,
+- A turret or beam starts at `TowerSite.restHeading()` (toward the nearest path point) and, between waves with nothing to aim at,
   `settle()`s back to it; `takeRestPose()` snaps it there as a wave starts. A beat on a clock counts
   `waves().tickOfWave(gameTime)`, never the bare game time, so a loaded game beats on the same ticks.
 - Each tower's own constraints are in its sub-package's `CLAUDE.md` (`splash/`,
-  `seeker/`, `pulse/`, `mortar/`, `cinder/`, `aura/`, `sniper/`): read it before editing that tower's leaf class here.
-- A tower whose fork renames it overrides `displayName()`; the id and `TowerFactory.Type` stay.
+  `seeker/`, `pulse/`, `mortar/`, `cinder/`, `aura/`, `sniper/`): read it before editing that tower's kind class here.
+- A tower whose fork renames it says so in its kind's `displayName()`; the id and `TowerFactory.Type` stay.
 - A missile's speed and size are tower stats: `TowerStat.PROJECTILE_SPEED` in cells a second, so it holds at any
   board scale, turned into pixels a tick only through `pixelsPerTick`, and `PROJECTILE_SIZE`. Shown as
   `TowerStatRow.PROJECTILE_SPEED` and `PROJECTILE_SIZE`, and drawn from the same `ProjectileStats`.
@@ -178,7 +178,7 @@
   a dodge is never reported nor settled by mechanics that answer a landed hit.
 - Never check `owns(...)` in tower code; Checkstyle rejects it.
 - A node that adds a mechanic brings a `*Mechanic` class, in the tower's own package. A static `MechanicCatalogue`
-  says which mechanics each node brings, and the tower's `OwnedMechanics`, which it hands over through
+  says which mechanics each node brings, and the kind's `OwnedMechanics`, which it hands over through
   `ownedMechanics()`, builds its own as tiers are earned and nodes are bought and downgraded. Mechanics run in
   `heldNodes` order (earned tiers', then purchase order) through `refineSpec` (and the tower's per-hit hooks); they are pure (no tower, no
   `GameWorld`).
@@ -190,22 +190,23 @@
 
 ## Adding a tower
 
-1. A `final` leaf composing `td.tower.targeting` pieces, passing a `TowerBaseStats` that sets every
-   non-universal stat the tower reads to `super(...)` (`withCritChance`/`withCritMultiplier` for
-   innate crit). A passive tower
-   overrides `isPassive()`.
-2. A `TowerFactory.Type` constant and its `createTower` branch.
+1. A `final` `TowerKind` composing `td.tower.targeting` pieces, with a `BASE` (`TowerBaseStats`) that sets every
+   non-universal stat the tower reads (`withCritChance`/`withCritMultiplier` for innate crit), and a constructor
+   that names the parts it uses.
+2. A `TowerFactory.Type` constant, its typed factory there (the `TowerBlueprint` and which parts the kind is handed),
+   its `createTower` branch, and its typed factory in `TowerFixtures`.
 3. A `TowerVisitor` method; the compiler then leads to `TowerSpriteFrameBuilder` and
    `TowerEffectFrameBuilder`.
 4. A `TowerLook`, its row in `TowerLooks` (colour, a colour per tier), in `TowerIcons` (its toolbar mark) and in
    `TowerFoundations` (a foundation per tier and pose, a head if it aims), the cases in
    `TowerSpriteFrameBuilder.lookFor` and `bodyPaletteFor`, and that tone's `Palette` constant, whose
    `colorFor` case reads the row.
-5. Its tree, handed to `super(...)`: one static `UpgradeTree.of(tier 0 nodes)`, then `.with(...)` the later tiers'
+5. Its tree, named in its blueprint: one static `UpgradeTree.of(tier 0 nodes)`, then `.with(...)` the later tiers'
    nodes and `.withCluster`/`.withFork` its clusters, in a content class of the tower's package (`*Upgrades`) beside
    the `MechanicCatalogue` of what its nodes bring. The tower reads the few nodes it needs from there by name. Anything the tower does beyond its basic attack is a tier 0 node, never
    built into the bare tower.
 6. Its `TowerSheetContent` answers, a "none" included: `attackRows`, `unlistedRows`, `baseApplies`, `readout`, and a
-   `heading()` whose targeting says whom it aims at and whose description, for the shop only, what no row does.
+   `heading()` whose targeting says whom it aims at and whose description, for the shop only, what no row does. A
+   sheet that reads none of the kind's fight state is a `*Sheet` class in the tower's package, which `sheet()` hands over.
 7. `docs/CONTENT.md`'s tower table.
 8. A `CLAUDE.md` in the tower's sub-package for its own constraints, and its name in this file's pointer.

@@ -5,6 +5,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import td.fixtures.FakeTower;
 import td.fixtures.WorldFixtures;
 import td.term.TermText;
+import td.tower.ComposedTower;
 import td.tower.upgrade.UpgradeTree;
 import td.ui.render.InfoSheet;
 import td.ui.render.SheetLine;
@@ -20,7 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class PanelTowerInfoTest {
 
     private final GameWorld world = WorldFixtures.newWorld();
-    private final FakeTower tower = FakeTower.offering(this.world, 2, 3, UpgradeTree.none());
+    private final ComposedTower<FakeTower> tower = FakeTower.offering(this.world, 2, 3, UpgradeTree.none());
     private final PanelTowerInfo info = new PanelTowerInfo();
 
     private static InfoSheet sheet(String text) {

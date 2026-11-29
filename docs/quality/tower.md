@@ -31,6 +31,28 @@ Steps 1 to 8 are done. What the code holds now, where it differs from the text b
 - Still over a limit after their content left: `MortarTower` (769 lines, 63 types), `SplashTower` (756, 53),
   `SniperTower` (42 types), `AuraTower` (39), `SeekerTower` (36).
 
+## Phases 5 and 5b as carried out
+
+- `Tower` declares nothing: it extends fifteen interfaces of two to five methods (`TowerPosition`, `TowerIdentity`,
+  `TowerReach`, `UpgradeHolder`, `UpgradeOffers`, `UpgradeBuyer`, `TowerRefunds`, `SheetSource`, `TowerAppearance`,
+  `TowerLifecycle`, `BuffEmitter`, `BuffReceiver`, `XpEarner`, `TowerRecordKeeper`, `DamageReadout`). `td.tower.upgrade`
+  takes `UpgradeHolder`. `td.ui`, `td.balance`, `td.dev` and the engine still take `Tower`: narrowing them is theirs.
+- `AbstractTower` is gone. `ComposedTower<K>` holds a `TowerAssembly` (the parts, wired) and answers `Tower` by asking
+  a part or its kind `K`; the type parameter is what lets a test read a kind's own queries without a cast. A kind
+  (`SniperTower`, ...) implements `TowerKind` (with `TowerTurn` and `KindWording`) and is built by `TowerFactory`
+  from the parts it names.
+- `ComposedTower` reaches its parts through the assembly (`made.parts().published()`) instead of one field per part:
+  a class that implements all of `Tower` names two dozen types in its signatures alone, so one field per part would
+  put it over the fan-out limit.
+- `TowerVisitor` hands each method the tower and the kind. The frame builders were edited where they stood; they
+  still take `Tower`.
+- The five larger kinds still owe their `fanOut` lines, and `MortarTower` and `SplashTower` their `fileLength`
+  lines: naming its parts raised each kind's fan-out by about five. The Scorcher's and the Obelisk's sheets moved to
+  `CinderSheet` and `PulseSheet`; the same cut (a `*Sheet` per kind) is the first one for the other five, and a
+  second is needed after it (the Mortar's magazine and shell profiles, the Burst's spell casting, the Sniper's shot
+  chain, the Beacon's lit towers and Prism, the Aerie's nest and wakes).
+- `TowerRecord.paid` is still not read by `restore`: splitting the record changes `td.save.TowerSave`.
+
 ## What is wrong
 
 ### `AbstractTower` is eleven jobs in one class

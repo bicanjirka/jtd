@@ -32,9 +32,9 @@ class ShareOfHitWordsTest {
 
     @Test
     void aCritsBleedFigureFollowsTheTowersDamageAndItsCritMultiplier() {
-        FakeTower tower = this.towerWith(HemorrhageMechanic::new);
+        ComposedTower<FakeTower> tower = this.towerWith(HemorrhageMechanic::new);
         float before = this.figures(tower).getFirst();
-        float multiplier = tower.published().stats().attack().critMultiplier();
+        float multiplier = tower.parts().published().stats().attack().critMultiplier();
 
         TowerFixtures.buffed(tower, this.world, TowerModifiers.damageTimes(2f).plus(TowerModifiers.critMultiplier(1f)));
 
@@ -43,7 +43,7 @@ class ShareOfHitWordsTest {
 
     @Test
     void aHeavysBleedFigureFollowsTheTowersDamageAtFullDamageAndAtTheEdge() {
-        FakeTower tower = this.towerWith(ShrapnelMechanic::new);
+        ComposedTower<FakeTower> tower = this.towerWith(ShrapnelMechanic::new);
         float before = this.figures(tower).getFirst();
 
         TowerFixtures.buffed(tower, this.world, TowerModifiers.damageTimes(2f));
@@ -53,15 +53,15 @@ class ShareOfHitWordsTest {
         assertThat(after.get(1)).isCloseTo(after.getFirst() * ShellKind.HEAVY.blast().edgeShare(), within(0.05f));
     }
 
-    private FakeTower towerWith(Supplier<? extends Mechanic> mechanic) {
-        FakeTower tower = FakeTower.offering(this.world, 0, 0, UpgradeTree.of(this.node),
+    private ComposedTower<FakeTower> towerWith(Supplier<? extends Mechanic> mechanic) {
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.world, 0, 0, UpgradeTree.of(this.node),
                 MechanicCatalogue.of(MechanicCatalogue.entry(this.node.id(), mechanic)));
         this.world.towers().add(tower);
         return tower;
     }
 
     /** The points the node's words quote, in the order they say them. */
-    private List<Float> figures(FakeTower tower) {
+    private List<Float> figures(ComposedTower<FakeTower> tower) {
         String words = String.join(" ", TowerFixtures.plain(tower.wordsOf(this.node).sentences()));
         Matcher matcher = FIGURE.matcher(words);
         List<Float> found = new ArrayList<>();

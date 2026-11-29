@@ -13,7 +13,6 @@ import td.tower.SplashTower;
 import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.tower.TowerStat;
-import td.tower.upgrade.UpgradeTree;
 import td.world.GameWorld;
 
 import java.util.List;
@@ -65,7 +64,7 @@ public final class TowerFixtures {
      * the node that changes it in the game.
      */
     public static <T extends Tower> T buffed(T tower, GameWorld world, StatModifiers<TowerStat> buff) {
-        world.towers().add(FakeTower.offering(world, 0, 0, UpgradeTree.none()).giving(buff));
+        world.towers().add(FakeTower.giving(world, 0, 0, buff));
         tower.recalculateStats();
         return tower;
     }

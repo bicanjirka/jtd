@@ -98,10 +98,6 @@ class TowerStatCatalogueTest {
     private record Checked(Tower tower, TowerBaseStats base, MechanicCatalogue<? extends Mechanic> catalogue,
                            boolean passive) {
 
-        static Checked of(AbstractTower tower) {
-            return new Checked(tower, tower.baseStats(), tower.mechanicCatalogue(), tower.isPassive());
-        }
-
         static Checked of(Tower tower, TowerKind kind, TowerBaseStats base) {
             return new Checked(tower, base, kind.ownedMechanics().catalogue(), kind.isPassive());
         }

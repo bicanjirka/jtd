@@ -13,6 +13,7 @@ import td.fixtures.WorldFixtures;
 import td.stat.DisruptionAura;
 import td.term.TermNumbers;
 import td.term.TermText;
+import td.tower.ComposedTower;
 import td.tower.MortarTower;
 import td.tower.NodeProgress;
 import td.tower.Tower;
@@ -109,8 +110,7 @@ class TowerSheetTextTest {
     @Test
     void aStatAReceivedBuffRaisesReadsBaseToCurrentInTheBetterColourAndTheBuffIsABuff() {
         Tower sniper = this.place(TowerFactory.Type.SNIPER, 0, 0);
-        this.world.towers().add(FakeTower.offering(this.world, 1, 0, UpgradeTree.none())
-                .giving(TowerModifiers.damagePercent(0.2f)));
+        this.world.towers().add(FakeTower.giving(this.world, 1, 0, TowerModifiers.damagePercent(0.2f)));
         sniper.recalculateStats();
 
         InfoSheet sheet = liveStatus(sniper);
@@ -152,8 +152,8 @@ class TowerSheetTextTest {
 
     @Test
     void theStatusCountsKillsAndDamageDealtOnOneRow() {
-        FakeTower tower = FakeTower.offering(this.world, 0, 0, UpgradeTree.none());
-        tower.setKillCount(3);
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.world, 0, 0, UpgradeTree.none());
+        FakeTower.setKillCount(tower, 3);
 
         InfoSheet sheet = TowerSheetText.status(tower.inspect());
 
@@ -162,7 +162,7 @@ class TowerSheetTextTest {
 
     @Test
     void theStatusShowsTheTowersXp() {
-        FakeTower tower = FakeTower.offering(this.world, 0, 0, UpgradeTree.none());
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.world, 0, 0, UpgradeTree.none());
         tower.earnXp(160);
 
         InfoSheet sheet = TowerSheetText.status(tower.inspect());
@@ -195,12 +195,12 @@ class TowerSheetTextTest {
     @Test
     void eachAbilityShowsItsBarOneUnitLongerThanItsCostAndItsHoverReadsTheFillInUnits() {
         UpgradeNode bolt = UpgradeNode.of("test.bolt", "Bolt", 0);
-        FakeTower tower = FakeTower.offering(this.world, 0, 0, UpgradeTree.none().with(bolt),
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.world, 0, 0, UpgradeTree.none().with(bolt),
                 MechanicCatalogue.of(
                         entry(bolt.id(), () -> FakeAbilityMechanic.of(TowerTerm.HOLLOW_POINT, EffectKind.EXPOSED, 2))));
         this.world.economy().startEconomy(100, 5);
         tower.buyUpgrade(bolt);
-        tower.earn(AbilityUnits.of(0.25f));
+        tower.kind().earn(AbilityUnits.of(0.25f));
 
         InfoSheet sheet = TowerSheetText.status(tower.inspect().withConditions(tower.liveReadout().conditions())
                 .withProgress(tower.liveReadout().progress()).withAbilities(tower.abilities()));

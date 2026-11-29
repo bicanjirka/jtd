@@ -35,7 +35,7 @@ class BuyingSinglesTest {
 
     @Test
     void buyingEachGoesInOrderAndPassesOverWhatTheCreditsCannotPayFor() {
-        FakeTower tower = this.towerWith(20);
+        ComposedTower<FakeTower> tower = this.towerWith(20);
 
         int bought = tower.buyEach(List.of(CHEAP, DEAR, LAST));
 
@@ -46,7 +46,7 @@ class BuyingSinglesTest {
 
     @Test
     void aSingleWhoseNodeBeforeIsNotOwnedIsPassedOver() {
-        FakeTower tower = this.towerWith(1_000);
+        ComposedTower<FakeTower> tower = this.towerWith(1_000);
 
         tower.buyEach(TREE.singlesIn(0));
 
@@ -55,7 +55,7 @@ class BuyingSinglesTest {
 
     @Test
     void aLockedTiersSinglesBuyNothing() {
-        FakeTower tower = this.towerWith(1_000);
+        ComposedTower<FakeTower> tower = this.towerWith(1_000);
 
         int bought = tower.buyEach(TREE.singlesIn(1));
 
@@ -65,7 +65,7 @@ class BuyingSinglesTest {
 
     @Test
     void aTierWhoseSinglesAreAllOwnedBuysNothingMore() {
-        FakeTower tower = this.towerWith(1_000);
+        ComposedTower<FakeTower> tower = this.towerWith(1_000);
         tower.buyEach(TREE.singlesIn(0));
         int credits = this.context.economy().getCredits();
 
@@ -75,7 +75,7 @@ class BuyingSinglesTest {
         assertThat(this.context.economy().getCredits()).isEqualTo(credits);
     }
 
-    private FakeTower towerWith(int credits) {
+    private ComposedTower<FakeTower> towerWith(int credits) {
         this.context.economy().startEconomy(credits, 5);
         return FakeTower.offering(this.context, 0, 0, TREE);
     }

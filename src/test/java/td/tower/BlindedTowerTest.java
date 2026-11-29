@@ -15,7 +15,7 @@ import td.zone.ZoneOwner;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** In the package of {@code AbstractTower} so it can land hits directly. */
+/** In the tower's package so it can land hits through its parts. */
 class BlindedTowerTest {
 
     private static final float MISS_CHANCE = 0.75f;

@@ -1,6 +1,6 @@
 # 0031. Actors are composed: a base class is not how code is shared
 
-- Status: Accepted, not yet implemented
+- Status: Accepted (towers composed 2026-11-29; the two small bases still stand)
 - Date: 2026-11-28
 
 ## Context

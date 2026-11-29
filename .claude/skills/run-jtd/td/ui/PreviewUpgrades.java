@@ -11,7 +11,7 @@ import td.enemy.Affix;
 import td.enemy.TraitTerm;
 import td.level.BuiltInLevelCatalog;
 import td.term.Term;
-import td.tower.AbstractTower;
+import td.tower.ComposedTower;
 import td.tower.NodeWords;
 import td.tower.Tower;
 import td.tower.TowerFactory;
@@ -452,11 +452,9 @@ public final class PreviewUpgrades {
 
     Ledger ledger(Map<TowerFactory.Type, Spec> specs) throws ReflectiveOperationException {
         Ledger ledger = new Ledger();
-        Method owned = AbstractTower.class.getDeclaredMethod("ownedMechanics");
-        owned.setAccessible(true);
         for (Tower tower : this.towers.values()) {
             Spec spec = specs.get(tower.getType());
-            OwnedMechanics<?> mechanics = (OwnedMechanics<?>) owned.invoke(tower);
+            OwnedMechanics<?> mechanics = ((ComposedTower<?>) tower).kind().ownedMechanics();
             UpgradeTree tree = tower.upgradeTree();
             for (UpgradeNode node : tree.nodes()) {
                 boolean retired = spec != null && !spec.replaced.contains(node.id());

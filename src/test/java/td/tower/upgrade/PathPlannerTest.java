@@ -3,7 +3,7 @@ package td.tower.upgrade;
 import org.junit.jupiter.api.Test;
 import td.fixtures.TierTrees;
 import td.fixtures.WorldFixtures;
-import td.tower.Tower;
+import td.tower.UpgradeHolder;
 import td.world.GameWorld;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -25,7 +25,7 @@ class PathPlannerTest {
 
     @Test
     void aPathGathersTheUnlocksAndTheLineBeforeItsTargetInAnOrderThatCanBeBought() {
-        Tower tower = towerOwning(this.context, ALL_XP);
+        UpgradeHolder tower = towerOwning(this.context, ALL_XP);
 
         UpgradePath path = TREE.planPath(A3, tower, this.context);
 

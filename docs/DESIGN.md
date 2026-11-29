@@ -230,8 +230,8 @@ or a set of strategies.
 **Interface segregation.** Depend on the narrowest type that does the job. A consumer that only aims
 takes `EnemyTarget`; one that only reads the roster takes `EnemyRegistry`. Stop narrowing where every
 implementation would have to carry arguments it never uses for the sake of one of them:
-`UpgradeCondition` takes the whole world on purpose (record 0004). The wide domain
-interfaces listed in `TODO.md` are known exceptions; don't widen them further.
+`UpgradeCondition` takes the whole world on purpose (record 0004). The wide interfaces
+listed in `checkstyle-debts.xml` are known exceptions; don't widen them further.
 
 **Dependency inversion.** The engine depends on what it needs, never on Swing: `GameHost` is its
 port to the UI, `RandomSource` its only source of chance, and every collaborator arrives through
@@ -335,7 +335,7 @@ Some work can cause more of itself in the same tick: a kill hook that kills, an 
 effects, a listener that changes what it listens to. Every such chain **stops in code**, and a test
 pins the stop. Choose one of:
 
-- a guard (a kill made from inside the kill hook triggers nothing);
+- a guard (work started from inside the hook it would trigger again triggers nothing);
 - deferral to the next tick (a hex pays out at the start of its caster's tick, never inside the hit
   that caused it);
 - a once-per-target ledger;

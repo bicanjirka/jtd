@@ -3,6 +3,7 @@ package td.ui;
 import org.junit.jupiter.api.Test;
 import td.fixtures.FakeTower;
 import td.fixtures.WorldFixtures;
+import td.tower.ComposedTower;
 import td.tower.upgrade.UpgradeTier;
 import td.ui.UpgradeNodeState.Look;
 import td.world.GameWorld;
@@ -23,7 +24,7 @@ class UpgradeNodeStateTest {
 
     @Test
     void aNodeOfATierNotYetOpenIsTierLockedAndSoIsTheUnlockShortOfItsXp() {
-        FakeTower tower = this.tower();
+        ComposedTower<FakeTower> tower = this.tower();
 
         assertThat(UpgradeNodeState.of(MID, tower, this.world).look()).isEqualTo(Look.TIER_LOCKED);
         assertThat(UpgradeNodeState.of(TIER_ONE, tower, this.world).look()).isEqualTo(Look.TIER_LOCKED);
@@ -31,7 +32,7 @@ class UpgradeNodeStateTest {
 
     @Test
     void aTiersUnlockIsBuyableOnceItsXpIsMet() {
-        FakeTower tower = this.tower();
+        ComposedTower<FakeTower> tower = this.tower();
         tower.earnXp(UpgradeTier.standard().get(1).xp());
 
         assertThat(UpgradeNodeState.of(TIER_ONE, tower, this.world).look()).isEqualTo(Look.BUYABLE);
@@ -39,7 +40,7 @@ class UpgradeNodeStateTest {
 
     @Test
     void aNodeWhoseLineIsNotYetBoughtNeedsThePreviousOne() {
-        FakeTower tower = this.tower();
+        ComposedTower<FakeTower> tower = this.tower();
         tower.earnXp(UpgradeTier.standard().get(1).xp());
         tower.buyPath(TIER_ONE);
 
@@ -48,7 +49,7 @@ class UpgradeNodeStateTest {
 
     @Test
     void anOpenNodeIsBuyableOrShortOfCashByWhatTheCreditsCover() {
-        FakeTower tower = this.tower();
+        ComposedTower<FakeTower> tower = this.tower();
 
         Look covered = UpgradeNodeState.of(LONE, tower, this.world).look();
         this.world.economy().startEconomy(LONE.price() - 1, 5);
@@ -60,7 +61,7 @@ class UpgradeNodeStateTest {
 
     @Test
     void aPickIsOwnedItsRivalSwitchableAndTheRivalsFollowUpLockedOut() {
-        FakeTower tower = this.tower();
+        ComposedTower<FakeTower> tower = this.tower();
         tower.earnXp(UpgradeTier.standard().get(1).xp());
         tower.buyPath(A1);
         tower.buyPath(TIER_ONE);
@@ -70,7 +71,7 @@ class UpgradeNodeStateTest {
         assertThat(UpgradeNodeState.of(B2, tower, this.world).look()).isEqualTo(Look.LOCKED_OUT);
     }
 
-    private FakeTower tower() {
+    private ComposedTower<FakeTower> tower() {
         this.world.economy().startEconomy(1_000, 5);
         return FakeTower.offering(this.world, 0, 0, TREE);
     }

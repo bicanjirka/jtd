@@ -3,7 +3,7 @@ import td.enemy.AbilityTerm;
 import td.enemy.Affix;
 import td.enemy.TraitTerm;
 import td.term.Term;
-import td.tower.AbstractTower;
+import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.tower.TowerTerm;
 import td.tower.upgrade.UpgradeNode;
@@ -64,7 +64,7 @@ public class PreviewIcons {
     private static Section lines() {
         List<Entry> entries = new ArrayList<>();
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
-            AbstractTower tower = (AbstractTower) TowerFactory.createTower(type, new GameWorld(GameHost.noOp()), 0, 0, type.price);
+            Tower tower = TowerFactory.createTower(type, new GameWorld(GameHost.noOp()), 0, 0, type.price);
             for (UpgradeNode node : tower.upgradeTree().nodes()) {
                 if (tower.upgradeTree().artNodeOf(node).equals(node)) {
                     entries.add(new Entry(node.displayName(), TermLooks.faceOfLine(type, node, 1)));

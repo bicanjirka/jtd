@@ -5,6 +5,7 @@ import td.fixtures.FakeTower;
 import td.fixtures.WorldFixtures;
 import td.term.TermNumbers;
 import td.term.TermText;
+import td.tower.ComposedTower;
 import td.tower.TowerModifiers;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradePath;
@@ -37,26 +38,26 @@ class UpgradeSheetTextTest {
     private static final int TIER_ONE_XP = UpgradeTier.standard().get(1).xp();
 
     private final GameWorld world = WorldFixtures.newWorld();
-    private final FakeTower tower = FakeTower.offering(this.world, 0, 0, UpgradeTree.of(RANGE, VETERAN));
+    private final ComposedTower<FakeTower> tower = FakeTower.offering(this.world, 0, 0, UpgradeTree.of(RANGE, VETERAN));
 
     /** As the Upgrades panel reads it for a hover. */
     private UpgradeOffer offer(UpgradeNode node) {
         return offer(this.tower, node);
     }
 
-    private UpgradeOffer offer(FakeTower offering, UpgradeNode node) {
+    private UpgradeOffer offer(ComposedTower<FakeTower> offering, UpgradeNode node) {
         return UpgradeOffer.of(node, offering, this.world);
     }
 
     /** The hover sheet as the panel builds it: the node, then what a click on it does. */
-    private InfoSheet sheet(FakeTower tower, UpgradeNode node) {
+    private InfoSheet sheet(ComposedTower<FakeTower> tower, UpgradeNode node) {
         return UpgradeSheetText.hover(this.offer(tower, node), UpgradeHover.of(node, tower, this.world), TREE);
     }
 
     /** A tower on the shared tiered tree with {@code xp}, that bought {@code targets} and their paths. */
-    private FakeTower choosing(int xp, UpgradeNode... targets) {
+    private ComposedTower<FakeTower> choosing(int xp, UpgradeNode... targets) {
         this.world.economy().startEconomy(1000, 5);
-        FakeTower choosing = FakeTower.offering(this.world, 1, 1, TREE);
+        ComposedTower<FakeTower> choosing = FakeTower.offering(this.world, 1, 1, TREE);
         choosing.earnXp(xp);
         for (UpgradeNode target : targets) {
             assertThat(choosing.buyPath(target)).as(target.displayName()).isTrue();
@@ -66,7 +67,7 @@ class UpgradeSheetTextTest {
 
     @Test
     void aClosedTiersNodeIsACrossNamingWhatTheTierLacksAndAnOpenOneHasNoGateRow() {
-        FakeTower fresh = this.choosing(0);
+        ComposedTower<FakeTower> fresh = this.choosing(0);
 
         InfoSheet closed = UpgradeSheetText.hover(this.offer(fresh, MID));
         InfoSheet open = UpgradeSheetText.hover(this.offer(fresh, LONE));
@@ -79,7 +80,7 @@ class UpgradeSheetTextTest {
 
     @Test
     void aTierWhoseXpIsMetButUnlockIsNotSaysToUnlockIt() {
-        FakeTower ready = this.choosing(TIER_ONE_XP);
+        ComposedTower<FakeTower> ready = this.choosing(TIER_ONE_XP);
 
         InfoSheet sheet = UpgradeSheetText.hover(this.offer(ready, MID));
 
@@ -89,7 +90,7 @@ class UpgradeSheetTextTest {
 
     @Test
     void aPathsHoverListsItsStepsAndTotalAndSaysAClickBuysThem() {
-        FakeTower fresh = this.choosing(TIER_ONE_XP);
+        ComposedTower<FakeTower> fresh = this.choosing(TIER_ONE_XP);
 
         InfoSheet sheet = this.sheet(fresh, A2);
 
@@ -107,7 +108,7 @@ class UpgradeSheetTextTest {
 
     @Test
     void aPathTheCashDoesNotCoverSaysHowMuchIsShort() {
-        FakeTower fresh = this.choosing(TIER_ONE_XP);
+        ComposedTower<FakeTower> fresh = this.choosing(TIER_ONE_XP);
         this.world.economy().startEconomy(1, 5);
 
         InfoSheet sheet = this.sheet(fresh, MID);
@@ -119,7 +120,7 @@ class UpgradeSheetTextTest {
 
     @Test
     void duringFreeBuildAPathTheCashDoesNotCoverIsStillOneClickBuys() {
-        FakeTower fresh = this.choosing(TIER_ONE_XP);
+        ComposedTower<FakeTower> fresh = this.choosing(TIER_ONE_XP);
         this.world.economy().startEconomy(1, 5);
         this.world.economy().setFreeBuild(true);
 
@@ -131,7 +132,7 @@ class UpgradeSheetTextTest {
 
     @Test
     void aBlockedPathNamesTheStepThatStopsIt() {
-        FakeTower novice = this.choosing(0);
+        ComposedTower<FakeTower> novice = this.choosing(0);
 
         InfoSheet sheet = this.sheet(novice, A2);
 
@@ -141,7 +142,7 @@ class UpgradeSheetTextTest {
 
     @Test
     void downgradingWhatNoWaveHasUsedRefundsItInFull() {
-        FakeTower fresh = this.choosing(0, LONE);
+        ComposedTower<FakeTower> fresh = this.choosing(0, LONE);
         UpgradeHover.Downgrading downgrading = (UpgradeHover.Downgrading) UpgradeHover.of(LONE, fresh, this.world);
 
         InfoSheet sheet = UpgradeSheetText.downgradeConfirmation(downgrading, TREE);
@@ -153,7 +154,7 @@ class UpgradeSheetTextTest {
 
     @Test
     void aDowngradeTakingUsedAndUnusedNodesListsEachRefundApart() {
-        FakeTower used = this.choosing(TIER_ONE_XP, A1);
+        ComposedTower<FakeTower> used = this.choosing(TIER_ONE_XP, A1);
         WorldFixtures.passAWave(this.world);
         used.buyPath(A2);
         UpgradeHover.Downgrading downgrading = (UpgradeHover.Downgrading) UpgradeHover.of(A1, used, this.world);
@@ -167,7 +168,7 @@ class UpgradeSheetTextTest {
 
     @Test
     void anOwnedNodesHoverListsWhatADowngradeTakesAndRefundsAndWhatReopens() {
-        FakeTower chosen = this.choosing(0, A1);
+        ComposedTower<FakeTower> chosen = this.choosing(0, A1);
         WorldFixtures.passAWave(this.world);
         UpgradeHover.Downgrading downgrading = (UpgradeHover.Downgrading) UpgradeHover.of(A1, chosen, this.world);
 
@@ -184,7 +185,7 @@ class UpgradeSheetTextTest {
 
     @Test
     void aSwitchsHoverNamesTheMemberItReplacesAndWhatItSellsBack() {
-        FakeTower picked = this.choosing(TIER_ONE_XP, A2);
+        ComposedTower<FakeTower> picked = this.choosing(TIER_ONE_XP, A2);
         WorldFixtures.passAWave(this.world);
 
         InfoSheet sheet = this.sheet(picked, B1);
@@ -198,7 +199,7 @@ class UpgradeSheetTextTest {
 
     @Test
     void whileAWaveIsOutASwitchAndADowngradeSayTheyWait() {
-        FakeTower picked = this.choosing(0, A1);
+        ComposedTower<FakeTower> picked = this.choosing(0, A1);
         this.world.waves().announce(0);
 
         SheetLine waits = SheetLine.Sentence.marked(Glyph.CROSS, Palette.UPGRADE_GATE_UNMET,

@@ -565,7 +565,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
 
     /** How high over its centre on the ground a tower's crowning ball is, in pixels. */
     private float crownHeight(Tower tower, SplashTower splash, int tier) {
-        return tower.getY() - TowerSprites.crown(TowerSpriteFrameBuilder.bodyLookOf(tower), tier,
+        return tower.getY() - TowerSprites.crown(TowerSpriteFrameBuilder.bodyLookOf(splash), tier,
                 TowerSpriteFrameBuilder.poseOf(splash), tower.getX(), tower.getY(), this.scale).y;
     }
 
@@ -625,7 +625,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     private void stone(Tower tower, SplashTower splash, int tier, Stone stone) {
         double flown = this.flown(stone.flight());
         double heading = Math.atan2(stone.to().y() - tower.getY(), stone.to().x() - tower.getX());
-        Point2D.Float muzzle = TowerSprites.muzzle(TowerSpriteFrameBuilder.bodyLookOf(tower), tier,
+        Point2D.Float muzzle = TowerSprites.muzzle(TowerSpriteFrameBuilder.bodyLookOf(splash), tier,
                 TowerSpriteFrameBuilder.poseOf(splash), tower.getX(), tower.getY(), this.scale, heading);
         float x = (float) (muzzle.x + (stone.to().x() - muzzle.x) * flown);
         float y = (float) (tower.getY() + (stone.to().y() - tower.getY()) * flown);
@@ -977,7 +977,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         List<LoadedMissile> missiles = seeker.nestMissiles().stream()
                 .map(kind -> ProjectileFrameBuilder.loadedMissileOf(kind.look())).toList();
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
-        Point2D.Float top = TowerSprites.nestCentre(TowerSpriteFrameBuilder.bodyLookOf(tower), tier,
+        Point2D.Float top = TowerSprites.nestCentre(TowerSpriteFrameBuilder.bodyLookOf(seeker), tier,
                 TowerSpriteFrameBuilder.poseOf(seeker), tower.getX(), tower.getY(), this.scale);
         this.nestLifts.put(new Vec2(tower.getX(), tower.getY()), tower.getY() - top.y);
         float lifeSeconds = TowerSpriteFrameBuilder.lifeSeconds(tower, this.animationSeconds);

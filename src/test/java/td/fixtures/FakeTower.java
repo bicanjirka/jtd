@@ -5,17 +5,20 @@ import td.enemy.EnemyMob;
 import td.stat.StatBreakdown;
 import td.stat.StatModifiers;
 import td.stat.StatPart;
-import td.term.TermText;
-import td.tower.AbstractTower;
 import td.tower.AppliedEffect;
 import td.tower.AttackRows;
+import td.tower.BuffEmitter;
+import td.tower.ComposedTower;
 import td.tower.FightReadout;
-import td.tower.NodeWords;
 import td.tower.SheetHeading;
 import td.tower.Tower;
 import td.tower.TowerBaseStats;
+import td.tower.TowerBlueprint;
 import td.tower.TowerFactory;
+import td.tower.TowerKind;
+import td.tower.TowerParts;
 import td.tower.TowerRecord;
+import td.tower.TowerSheetContent;
 import td.tower.TowerStat;
 import td.tower.TowerStatLine;
 import td.tower.TowerStats;
@@ -28,86 +31,106 @@ import td.tower.proc.Proc;
 import td.tower.upgrade.Mechanic;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.OwnedMechanics;
-import td.tower.upgrade.UpgradeNode;
-import td.tower.upgrade.UpgradeState;
 import td.tower.upgrade.UpgradeTree;
 import td.world.GameWorld;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-/** A tower with test-supplied upgrades, for testing the upgrade mechanism apart from real content. */
-public final class FakeTower extends AbstractTower {
+/**
+ * The behaviour of a tower that does nothing on its turn, built into a real tower with test-supplied upgrades: for
+ * testing what every tower shares apart from real content. A test holds the tower and reaches this through
+ * {@code kind()}.
+ */
+public final class FakeTower implements TowerKind, TowerSheetContent, BuffEmitter {
+
+    private static final TowerBaseStats BASE = new TowerBaseStats(10, 3f, 20);
 
     private final GameWorld world;
-    private final int cellX;
-    private final int cellY;
-    private final Optional<UpgradeState> ownedUpgrades;
+    private final TowerParts parts;
     private final OwnedMechanics<Mechanic> mechanics;
     private StatModifiers<TowerStat> given = StatModifiers.none();
-    private int recalculations;
-    private List<TermText> mechanicSentences = List.of();
 
-    private FakeTower(GameWorld context, int x, int y, UpgradeTree tree, Optional<UpgradeState> ownedUpgrades,
-                      MechanicCatalogue<Mechanic> mechanics) {
-        super(TowerFactory.Type.SNIPER, tree, new TowerBaseStats(10, 3f, 20), context, x, y,
-                context.towers().priceOf(TowerFactory.Type.SNIPER));
-        this.world = context;
-        this.cellX = x;
-        this.cellY = y;
-        this.ownedUpgrades = ownedUpgrades;
+    private FakeTower(GameWorld world, TowerParts parts, MechanicCatalogue<Mechanic> mechanics) {
+        this.world = world;
+        this.parts = parts;
         this.mechanics = new OwnedMechanics<>(mechanics);
     }
 
     /** Buys from {@code tree} through the real upgrade mechanism. */
-    public static FakeTower offering(GameWorld context, int x, int y, UpgradeTree tree) {
-        return new FakeTower(context, x, y, tree, Optional.empty(), MechanicCatalogue.empty());
+    public static ComposedTower<FakeTower> offering(GameWorld context, int x, int y, UpgradeTree tree) {
+        return offering(context, x, y, tree, MechanicCatalogue.empty());
     }
 
     /** Buys from {@code tree}, each node bringing what {@code mechanics} says it brings. */
-    public static FakeTower offering(GameWorld context, int x, int y, UpgradeTree tree,
-                                     MechanicCatalogue<Mechanic> mechanics) {
-        return new FakeTower(context, x, y, tree, Optional.empty(), mechanics);
+    public static ComposedTower<FakeTower> offering(GameWorld context, int x, int y, UpgradeTree tree,
+                                                    MechanicCatalogue<Mechanic> mechanics) {
+        TowerFactory.Type type = TowerFactory.Type.SNIPER;
+        return new ComposedTower<>(new TowerBlueprint<>(type, tree, BASE, parts -> new FakeTower(context, parts, mechanics)),
+                context, x, y, context.towers().priceOf(type));
     }
 
-    /** Reports {@code upgrades} as owned without buying them, and offers none. */
-    public static FakeTower owning(GameWorld context, int x, int y, UpgradeState upgrades) {
-        return new FakeTower(context, x, y, UpgradeTree.none(), Optional.of(upgrades), MechanicCatalogue.empty());
+    /** A tower with no upgrades that gives every other tower {@code buff}, as an Aura would. */
+    public static ComposedTower<FakeTower> giving(GameWorld context, int x, int y, StatModifiers<TowerStat> buff) {
+        ComposedTower<FakeTower> tower = offering(context, x, y, UpgradeTree.none());
+        tower.kind().given = buff;
+        return tower;
+    }
+
+    /** A tower with no upgrades and {@code procs} of its own, as if born with them. */
+    public static ComposedTower<FakeTower> bornWith(GameWorld context, int x, int y, List<Proc> procs) {
+        ComposedTower<FakeTower> tower = offering(context, x, y, UpgradeTree.none());
+        tower.kind().parts.arming().bornWith(procs);
+        return tower;
+    }
+
+    /** Sets {@code tower}'s kill count directly, skipping real damage, the way a loaded game brings it back. */
+    public static void setKillCount(Tower tower, int killCount) {
+        TowerRecord now = tower.record();
+        TowerTally tally = TowerTally.of(now.tally().xp(), now.tally().damageDealt(), killCount);
+        tower.restore(new TowerRecord(tally, now.paid(), now.use()));
     }
 
     @Override
-    protected OwnedMechanics<Mechanic> ownedMechanics() {
+    public OwnedMechanics<Mechanic> ownedMechanics() {
         return this.mechanics;
     }
 
-    /** Earns {@code units} of its currency, as its attack would. */
-    public void earn(AbilityUnits units) {
-        this.abilityBars().earn(units);
-    }
-
-    /** Tries every ability whose cost is in, as its tick would; {@code cast} says whether one found a target. */
-    public void castReady(Predicate<Mechanic> cast) {
-        this.abilityBars().castReady(this.mechanics.all(), cast);
-    }
-
     @Override
-    public UpgradeState upgrades() {
-        return this.ownedUpgrades.orElseGet(super::upgrades);
-    }
-
-    /** This tower itself, now giving every other tower {@code buff}, as an Aura would. */
-    public FakeTower giving(StatModifiers<TowerStat> buff) {
-        this.given = buff;
+    public TowerSheetContent sheet() {
         return this;
     }
 
     @Override
+    public BuffEmitter emitter() {
+        return this;
+    }
+
+    @Override
+    public boolean isPassive() {
+        return false;
+    }
+
+    @Override
+    public String displayName() {
+        return TowerFactory.Type.SNIPER.displayName();
+    }
+
+    /** Earns {@code units} of its currency, as its attack would. */
+    public void earn(AbilityUnits units) {
+        this.parts.abilityBars().earn(units);
+    }
+
+    /** Tries every ability whose cost is in, as its tick would; {@code cast} says whether one found a target. */
+    public void castReady(Predicate<Mechanic> cast) {
+        this.parts.abilityBars().castReady(this.mechanics.all(), cast);
+    }
+
+    @Override
     public StatModifiers<TowerStat> buffFor(Tower other) {
-        return other == this ? StatModifiers.none() : this.given;
+        return other.origin() == this.parts.hits().origin() ? StatModifiers.none() : this.given;
     }
 
     @Override
@@ -115,61 +138,27 @@ public final class FakeTower extends AbstractTower {
         return !this.given.isNone();
     }
 
-    /** This tower, now with {@code procs} of its own, as if born with them. Set it before it attacks. */
-    public FakeTower withBaseProcs(List<Proc> procs) {
-        this.arming().bornWith(procs);
-        return this;
-    }
-
-    /** This tower, every node of which now ends its words with {@code sentences}, as a mechanic's would. */
-    public FakeTower describing(List<TermText> sentences) {
-        this.mechanicSentences = List.copyOf(sentences);
-        return this;
-    }
-
-    @Override
-    public NodeWords wordsOf(UpgradeNode node) {
-        NodeWords words = super.wordsOf(node);
-        List<TermText> sentences = new ArrayList<>(words.sentences());
-        sentences.addAll(this.mechanicSentences);
-        return NodeWords.of(words.name(), words.stats(), sentences);
-    }
-
-    /** How many times {@link #recalculateStats()} has run. */
-    public int recalculations() {
-        return this.recalculations;
-    }
-
-    @Override
-    public void recalculateStats() {
-        this.recalculations++;
-        super.recalculateStats();
-    }
-
-    /** Sets the kill count directly, skipping real damage, the way a loaded game brings it back. */
-    public void setKillCount(int killCount) {
-        TowerRecord now = this.record();
-        TowerTally tally = TowerTally.of(now.tally().xp(), now.tally().damageDealt(), killCount);
-        this.restore(new TowerRecord(tally, now.paid(), now.use()));
-    }
-
     /** Its focus now stands at {@code steps}, as its attacks would have built it. */
     public void focusOn(int steps) {
-        this.published().holdFocus(steps);
+        this.parts.published().holdFocus(steps);
     }
 
     /** What its hit bonuses add to a plain hit on {@code target} fired under {@code focus}. */
     public HitAdjustment hitOn(EnemyMob target, int focus) {
-        return this.arming().adjustment(target, HitKind.DIRECT, 1f, this.published().stats(), focus, false);
+        return this.parts.arming().adjustment(target, HitKind.DIRECT, 1f, this.parts.published().stats(), focus, false);
     }
 
     /** Tells its procs it landed a plain hit on {@code target}, as an attack would. */
     public void reportHit(EnemyMob target) {
-        this.arming().report(target, HitKind.DIRECT, false, false);
+        this.parts.arming().report(target, HitKind.DIRECT, false, false);
     }
 
     @Override
-    protected void act(int gameTime) {
+    public void act(int gameTime) {
+    }
+
+    @Override
+    public void endFight() {
     }
 
     @Override
@@ -199,7 +188,9 @@ public final class FakeTower extends AbstractTower {
 
     /** Visited as a plain tower of the type it reports, standing in its cell. */
     @Override
-    public <R> R accept(TowerVisitor<R> visitor) {
-        return TowerFixtures.tower(this.getType(), this.world, this.cellX, this.cellY).accept(visitor);
+    public <R> R accept(Tower tower, TowerVisitor<R> visitor) {
+        int cell = this.parts.site().cellPixels();
+        return TowerFixtures.tower(tower.getType(), this.world, tower.getBoardX() / cell, tower.getBoardY() / cell)
+                .accept(visitor);
     }
 }

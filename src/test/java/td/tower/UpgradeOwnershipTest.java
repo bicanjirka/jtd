@@ -35,7 +35,7 @@ class UpgradeOwnershipTest {
     @Test
     void buyingAPathOwnsEveryStepAndChargesTheirTotal() {
         this.context.economy().startEconomy(1_000, 5);
-        FakeTower tower = this.tower();
+        ComposedTower<FakeTower> tower = this.tower();
         tower.earnXp(1_000);
         int total = TREE.planPath(A2, tower, this.context).total();
 
@@ -49,7 +49,7 @@ class UpgradeOwnershipTest {
 
     @Test
     void aPathTheCashDoesNotCoverBuysNothingAndSpendsNothing() {
-        FakeTower tower = this.tower();
+        ComposedTower<FakeTower> tower = this.tower();
         tower.earnXp(1_000);
         int total = TREE.planPath(A2, tower, this.context).total();
         this.context.economy().startEconomy(total - 1, 5);
@@ -64,7 +64,7 @@ class UpgradeOwnershipTest {
     @Test
     void aPathWithAStepShortOfXpBuysNothingAndSpendsNothing() {
         this.context.economy().startEconomy(1_000, 5);
-        FakeTower tower = this.tower();
+        ComposedTower<FakeTower> tower = this.tower();
 
         boolean bought = tower.buyPath(A2);
 
@@ -75,7 +75,7 @@ class UpgradeOwnershipTest {
 
     @Test
     void downgradingANodeRemovesEveryOwnedNodeThatDependsOnIt() {
-        FakeTower tower = this.towerOwning(A2);
+        ComposedTower<FakeTower> tower = this.towerOwning(A2);
 
         boolean downgraded = tower.downgrade(A1);
 
@@ -85,7 +85,7 @@ class UpgradeOwnershipTest {
 
     @Test
     void downgradingAPickReopensItsRival() {
-        FakeTower tower = this.towerOwning(A1);
+        ComposedTower<FakeTower> tower = this.towerOwning(A1);
 
         tower.downgrade(A1);
 
@@ -94,7 +94,7 @@ class UpgradeOwnershipTest {
 
     @Test
     void whatATowerOffersFollowsEachPurchaseAndDowngradeAfterBeingAsked() {
-        FakeTower tower = this.towerOwning(TREE.unlockOf(1).orElseThrow());
+        ComposedTower<FakeTower> tower = this.towerOwning(TREE.unlockOf(1).orElseThrow());
         List<UpgradeNode> before = tower.offeredUpgrades(this.context);
 
         tower.buyUpgrade(A1);
@@ -109,7 +109,7 @@ class UpgradeOwnershipTest {
 
     @Test
     void aDowngradeRefundsWhatSellingWouldPayLess() {
-        FakeTower tower = this.towerOwning(A2);
+        ComposedTower<FakeTower> tower = this.towerOwning(A2);
         int sellBefore = tower.getSellPrice();
         int credits = this.context.economy().getCredits();
 
@@ -122,7 +122,7 @@ class UpgradeOwnershipTest {
 
     @Test
     void downgradingANodeTheTowerDoesNotOwnChangesNothing() {
-        FakeTower tower = this.towerOwning(A1);
+        ComposedTower<FakeTower> tower = this.towerOwning(A1);
         int credits = this.context.economy().getCredits();
 
         boolean downgraded = tower.downgrade(A2);
@@ -134,30 +134,30 @@ class UpgradeOwnershipTest {
 
     @Test
     void aStatusARemovedNodeGrantedEndsAtTheTowersNextTurn() {
-        FakeTower tower = this.towerOwning(HASTY);
-        tower.arming().beginShot();
-        double hasted = tower.published().stats().attackRate();
+        ComposedTower<FakeTower> tower = this.towerOwning(HASTY);
+        tower.parts().arming().beginShot();
+        double hasted = tower.parts().published().stats().attackRate();
 
         tower.downgrade(HASTY);
         tower.beginTick(1);
 
         assertThat(hasted).isGreaterThan(1.0);
-        assertThat(tower.published().stats().attackRate()).isEqualTo(1.0);
+        assertThat(tower.parts().published().stats().attackRate()).isEqualTo(1.0);
     }
 
     /** A tower that bought {@code targets} and their paths, gates waived. */
-    private FakeTower towerOwning(UpgradeNode... targets) {
+    private ComposedTower<FakeTower> towerOwning(UpgradeNode... targets) {
         this.context.economy().startEconomy(10_000, 5);
         this.context.playtestRules().setUpgradeGatesIgnored(true);
-        FakeTower tower = this.tower();
+        ComposedTower<FakeTower> tower = this.tower();
         for (UpgradeNode target : targets) {
             assertThat(tower.buyPath(target)).as(target.displayName()).isTrue();
         }
         return tower;
     }
 
-    private FakeTower tower() {
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, TREE);
+    private ComposedTower<FakeTower> tower() {
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, TREE);
         this.context.towers().add(tower);
         return tower;
     }

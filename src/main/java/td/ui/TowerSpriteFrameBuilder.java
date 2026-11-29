@@ -57,11 +57,11 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         }
 
         public TowerLook visitSplashTower(Tower tower, SplashTower splash) {
-            return bodyLookOf(tower);
+            return bodyLookOf(splash);
         }
 
         public TowerLook visitPulseTower(Tower tower, PulseTower pulse) {
-            return bodyLookOf(tower);
+            return bodyLookOf(pulse);
         }
 
         public TowerLook visitAuraTower(Tower tower, AuraTower aura) {
@@ -73,7 +73,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         }
 
         public TowerLook visitSeekerTower(Tower tower, SeekerTower seeker) {
-            return bodyLookOf(tower);
+            return bodyLookOf(seeker);
         }
 
         public TowerLook visitCinderTower(Tower tower, CinderTower cinder) {
@@ -339,12 +339,12 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
 
     /** The body takes the look of what the fork made it. */
     public Void visitSplashTower(Tower tower, SplashTower splash) {
-        this.sprite(tower, bodyLookOf(tower), poseOf(splash));
+        this.sprite(tower, bodyLookOf(splash), poseOf(splash));
         return null;
     }
 
     public Void visitPulseTower(Tower tower, PulseTower pulse) {
-        this.sprite(tower, bodyLookOf(tower), poseOf(pulse, this.gameTime));
+        this.sprite(tower, bodyLookOf(pulse), poseOf(pulse, this.gameTime));
         return null;
     }
 
@@ -359,7 +359,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     }
 
     public Void visitSeekerTower(Tower tower, SeekerTower seeker) {
-        this.sprite(tower, bodyLookOf(tower), poseOf(seeker));
+        this.sprite(tower, bodyLookOf(seeker), poseOf(seeker));
         return null;
     }
 

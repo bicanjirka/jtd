@@ -47,7 +47,6 @@
     <suppress id="fanOut" files="[\\/]td[\\/]TowerDefense\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]balance[\\/]RunRecorder\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]enemy[\\/]DefinedEnemyMob\.java$"/>
-    <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]AbstractTower\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]AuraTower\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]MortarTower\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]SeekerTower\.java$"/>
@@ -66,8 +65,6 @@
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]UpgradeTreePainter\.java$"/>
 
     <!-- A base class that shares code by inheritance, and state its subclasses can reach. -->
-    <suppress id="baseClass" files="[\\/]td[\\/]tower[\\/]AbstractTower\.java$"/>
-    <suppress id="protectedField" files="[\\/]td[\\/]tower[\\/]AbstractTower\.java$"/>
 
     <!-- A frame builder that imports AWT: it runs on the game loop and describes, never paints. -->
     <suppress checks="ImportControl" files="[\\/]td[\\/]ui[\\/]TowerEffectFrameBuilder\.java$"/>

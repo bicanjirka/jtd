@@ -47,9 +47,9 @@ Every mutation originating on the EDT (placing or selling a tower, buying an upg
 downgrading one, loading a level, requesting a wave) currently reaches the simulation by one of three ad-hoc
 routes: a volatile flag `doTick` consumes (`requestNextWave`), direct mutation under a stopped
 loop (`loadLevel`), or direct mutation while the loop runs (tower placement). Each is
-individually safe, but there are three of them, and the third is why `AbstractTower`,
+individually safe, but there are three of them, and the third is why `TowerStatPublisher`,
 `Cell` and `GameWorld` all carry publication rules of their own. A downgrade already hands
-what the tower holds for a removed node to the tick thread (`AbstractTower.removedSinceTick`).
+what the tower holds for a removed node to the tick thread (`TowerUpgrades.takeRemoved`).
 
 The second route is now genuinely guaranteed rather than best-effort: `GameLoop.stop()` joins
 without bound and `LevelLifecycle.stopLoopThen` runs it off the EDT, so `loadLevel` provably has
@@ -82,7 +82,7 @@ unnecessary, and every mutation lands on a deterministic tick boundary.
 ### `EnemyMob`/`Tower`/`Projectile` use Visitor, not a sealed type + switch
 
 Sealing would drop the `accept()` methods and the visitor interfaces, but `permits` cannot name
-test classes, so the hand-written `EnemyMob` and `AbstractTower` fakes would stop compiling.
+test classes, so the hand-written `EnemyMob` and `TowerKind` fakes would stop compiling.
 
 - **Where:** `EnemyMobVisitor`, `TowerVisitor`, `ProjectileVisitor` and their `td.ui` frame
   builders.
@@ -354,7 +354,7 @@ either stat to its floor from any enemy. They hold while a pool is active, then 
 under two minutes.
 
 - Crack and Singe take a flat 5 points of plating or insulation a stack (their `EffectKind` rows), starting values.
-- **Where:** the named constants in `td.effect.ActiveEffects`, `td.effect.PoolBurner`, `AbstractTower` and each tower.
+- **Where:** the named constants in `td.effect.ActiveEffects`, `td.effect.PoolBurner` and each tower.
 - **Approach:** tune through play or the balance pipeline with the other placeholder entries; decide
   whether a long burn's resilience loss (crit damage up to double at the floor) is too strong.
 

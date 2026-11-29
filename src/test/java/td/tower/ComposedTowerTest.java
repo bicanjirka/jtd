@@ -47,8 +47,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 import static td.tower.upgrade.MechanicCatalogue.entry;
 
-/** In {@code AbstractTower}'s package so it can read protected stats directly. */
-class AbstractTowerTest {
+/** What every tower shares, on a tower whose kind does nothing. In the tower's package so it can read its parts. */
+class ComposedTowerTest {
 
     /** A tree whose tier I opens for free at 150 XP. */
     private static final List<UpgradeTier> FREE_AT_150 = List.of(UpgradeTier.open(), UpgradeTier.gated(150, 0));
@@ -121,8 +121,7 @@ class AbstractTowerTest {
 
     @Test
     void anEmissionReachesATowerBuiltAfterItsEmitter() {
-        this.context.towers().add(FakeTower.offering(this.context, 0, 0, UpgradeTree.none())
-                .giving(TowerModifiers.damagePercent(0.2f)));
+        this.context.towers().add(FakeTower.giving(this.context, 0, 0, TowerModifiers.damagePercent(0.2f)));
 
         ComposedTower<SniperTower> tower = TowerFixtures.sniper(this.context, 0, 0);
         this.context.towers().add(tower);
@@ -161,8 +160,7 @@ class AbstractTowerTest {
         this.context.economy().startEconomy(100, 5);
         ComposedTower<SniperTower> tower = TowerFixtures.sniper(this.context, 0, 0);
         this.context.towers().add(tower);
-        FakeTower emitter = FakeTower.offering(this.context, 0, 0, UpgradeTree.none())
-                .giving(TowerModifiers.damagePercent(0.2f));
+        ComposedTower<FakeTower> emitter = FakeTower.giving(this.context, 0, 0, TowerModifiers.damagePercent(0.2f));
         this.context.towers().add(emitter);
 
         this.context.towers().sell(emitter);
@@ -172,10 +170,10 @@ class AbstractTowerTest {
 
     @Test
     void dealDamageTracksDamageDealtWithoutKillingTheTarget() {
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.none());
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.none());
         EnemyMob enemy = EnemyFixtures.plainMob(this.context, 1000, 3);
 
-        tower.hits().deal(enemy, Damage.physical(4000));
+        tower.parts().hits().deal(enemy, Damage.physical(4000));
 
         assertThat(tower.getDamageDealt()).isEqualTo(4000);
         assertThat(tower.getKillCount()).isZero();
@@ -187,17 +185,17 @@ class AbstractTowerTest {
 
     @Test
     void hitsAndDamageOverTimeInAWaveShowAsWhatItDealtASecondUntilTheNextWaveStarts() {
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.none());
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.none());
         EnemyMob enemy = EnemyFixtures.plainMob(this.context, 1000, 3);
         int second = Math.round(TickRate.TICKS_PER_SECOND);
         this.context.waves().announce(0);
 
         tower.beginTick(1);
-        tower.hits().deal(enemy, Damage.physical(4000));
+        tower.parts().hits().deal(enemy, Damage.physical(4000));
         tower.beginTick(1 + second);
-        tower.hits().deal(enemy, Damage.physical(4000));
+        tower.parts().hits().deal(enemy, Damage.physical(4000));
         tower.beginTick(1 + 2 * second);
-        tower.hits().dealPeriodic(enemy, Damage.physical(4000));
+        tower.parts().hits().dealPeriodic(enemy, Damage.physical(4000));
 
         assertThat(waveDpsRows(tower)).singleElement().satisfies(row -> assertThat(row.current())
                 .isCloseTo(DamageUnits.inPoints(8000) / 2f, within(0.01f)));
@@ -209,13 +207,13 @@ class AbstractTowerTest {
 
     @Test
     void theRosterHearsWhatALethalHitTookAndWhatWentPastTheHealthLeft() {
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.none());
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.none());
         EnemyMob enemy = EnemyFixtures.plainMob(this.context, 10, 3);
         int healthBefore = enemy.getHealth();
         List<HitResult> heard = new ArrayList<>();
         this.context.towers().addHitListener((who, whom, result) -> heard.add(result));
 
-        tower.hits().deal(enemy, Damage.physical(4000));
+        tower.parts().hits().deal(enemy, Damage.physical(4000));
 
         assertThat(heard).singleElement().satisfies(result -> {
             assertThat(result.credited()).isEqualTo(healthBefore);
@@ -264,12 +262,12 @@ class AbstractTowerTest {
 
     @Test
     void damageDealtAgainstAResistantEnemyMatchesTheHealthItActuallyLost() {
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.none());
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.none());
         EnemyMob armored = EnemyFixtures.liveMob(this.context,
                 EnemyFixtures.simpleDefinition("armored").withHealthAndPrice(1000, 3).withArmor(50f));
         long healthBefore = armored.getHealth();
 
-        tower.hits().deal(armored, Damage.physical(4000));
+        tower.parts().hits().deal(armored, Damage.physical(4000));
 
         long healthLost = healthBefore - armored.getHealth();
         assertThat(healthLost).isLessThan(4000);
@@ -278,11 +276,11 @@ class AbstractTowerTest {
 
     @Test
     void multipleHitsAccumulateDamageDealt() {
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.none());
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.none());
         EnemyMob enemy = EnemyFixtures.plainMob(this.context, 1000, 3);
 
-        tower.hits().deal(enemy, Damage.physical(1000));
-        tower.hits().deal(enemy, Damage.physical(500));
+        tower.parts().hits().deal(enemy, Damage.physical(1000));
+        tower.parts().hits().deal(enemy, Damage.physical(500));
 
         assertThat(tower.getDamageDealt()).isEqualTo(1500);
         assertThat(tower.getKillCount()).isZero();
@@ -293,14 +291,14 @@ class AbstractTowerTest {
         this.context.economy().startEconomy(100, 5);
         UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 40)
                 .withModifiers(TowerModifiers.damagePercent(0.5f).plus(TowerModifiers.rangePercent(0.25f)));
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(node));
-        int base = tower.published().stats().damage();
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(node));
+        int base = tower.parts().published().stats().damage();
 
         boolean chosen = tower.buyUpgrade(node);
 
         assertThat(chosen).isTrue();
         assertThat(this.context.economy().getCredits()).isEqualTo(60);
-        assertThat(tower.published().stats().damage()).isEqualTo((int) (base * 1.5f));
+        assertThat(tower.parts().published().stats().damage()).isEqualTo((int) (base * 1.5f));
         assertThat(tower.upgrades().owned()).containsExactly(node);
     }
 
@@ -309,7 +307,7 @@ class AbstractTowerTest {
         this.context.economy().startEconomy(100, 5);
         UpgradeNode first = UpgradeNode.of("first", "Veteran", 10)
                 .withModifiers(TowerModifiers.damagePercent(0.2f).plus(TowerModifiers.rangePercent(0.2f)));
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(first));
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(first));
         tower.buyUpgrade(first);
 
         boolean chosenAgain = tower.buyUpgrade(first);
@@ -324,7 +322,7 @@ class AbstractTowerTest {
         this.context.economy().startEconomy(100, 5);
         UpgradeNode chosen = UpgradeNode.of("chosen", "Chosen", 10);
         UpgradeNode rival = UpgradeNode.of("rival", "Rival", 10);
-        FakeTower tower = FakeTower.offering(this.context, 0, 0,
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0,
                 UpgradeTree.of(chosen, rival).withCluster(UpgradeCluster.of("Pick", chosen, rival)));
         tower.buyUpgrade(chosen);
 
@@ -341,7 +339,7 @@ class AbstractTowerTest {
                 .withModifiers(TowerModifiers.damagePercent(0.2f).plus(TowerModifiers.rangePercent(0.2f)));
         UpgradeNode foreign = UpgradeNode.of("foreign", "Not mine", 10)
                 .withModifiers(TowerModifiers.damagePercent(0.2f).plus(TowerModifiers.rangePercent(0.2f)));
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(offered));
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(offered));
 
         boolean chosen = tower.buyUpgrade(foreign);
 
@@ -354,7 +352,7 @@ class AbstractTowerTest {
         this.context.economy().startEconomy(5, 5);
         UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 40)
                 .withModifiers(TowerModifiers.damagePercent(0.2f).plus(TowerModifiers.rangePercent(0.2f)));
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(node));
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(node));
 
         boolean chosen = tower.buyUpgrade(node);
 
@@ -368,14 +366,14 @@ class AbstractTowerTest {
         this.context.economy().startEconomy(100, 5);
         UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 10)
                 .withModifiers(TowerModifiers.damagePercent(0.2f).plus(TowerModifiers.rangePercent(0.2f)));
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(node));
-        int base = tower.published().stats().damage();
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(node));
+        int base = tower.parts().published().stats().damage();
         this.context.towers().add(tower);
         TowerFixtures.buffed(tower, this.context, TowerModifiers.damagePercent(0.3f));
 
         tower.buyUpgrade(node);
 
-        assertThat(tower.published().stats().damage()).isEqualTo((int) (base * (1f + 0.2f + 0.3f)));
+        assertThat(tower.parts().published().stats().damage()).isEqualTo((int) (base * (1f + 0.2f + 0.3f)));
     }
 
     @Test
@@ -383,11 +381,11 @@ class AbstractTowerTest {
         this.context.economy().startEconomy(100, 5);
         UpgradeNode node = UpgradeNode.of("overclock", "Overclock", 10)
                 .withModifiers(TowerModifiers.attackSpeed(0.5f));
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(node));
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(node));
 
         tower.buyUpgrade(node);
 
-        assertThat(tower.published().stats().attackRate()).isEqualTo(1.5);
+        assertThat(tower.parts().published().stats().attackRate()).isEqualTo(1.5);
     }
 
     @Test
@@ -395,7 +393,7 @@ class AbstractTowerTest {
         this.context.economy().startEconomy(100, 5);
         UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 10).inTier(1)
                 .withModifiers(TowerModifiers.damagePercent(0.2f).plus(TowerModifiers.rangePercent(0.2f)));
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(node).withTiers(FREE_AT_150));
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(node).withTiers(FREE_AT_150));
 
         boolean chosen = tower.buyUpgrade(node);
 
@@ -408,7 +406,7 @@ class AbstractTowerTest {
     void aNodeBecomesBuyableTheMomentTheTowerEarnsItsTiersXp() {
         this.context.economy().startEconomy(100, 5);
         UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 10).inTier(1);
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(node).withTiers(FREE_AT_150));
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(node).withTiers(FREE_AT_150));
         tower.earnXp(149);
         boolean atOneShort = tower.buyUpgrade(node);
         tower.earnXp(1);
@@ -424,7 +422,7 @@ class AbstractTowerTest {
         this.context.economy().startEconomy(100, 5);
         UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 10).inTier(1);
         UpgradeTree tree = UpgradeTree.of(node).withTiers(List.of(UpgradeTier.open(), UpgradeTier.gated(0, 25)));
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, tree);
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, tree);
         boolean beforeUnlock = tower.buyUpgrade(node);
 
         boolean bought = tower.buyPath(node);
@@ -441,7 +439,7 @@ class AbstractTowerTest {
         UpgradeNode old = UpgradeNode.of("old", "Old", 20);
         UpgradeNode next = UpgradeNode.of("next", "Next", 20);
         UpgradeNode follow = UpgradeNode.of("follow", "Follow", 40).after(old);
-        FakeTower tower = FakeTower.offering(this.context, 0, 0,
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0,
                 UpgradeTree.of(old, next, follow).withCluster(UpgradeCluster.of("Pick", old, next)));
         tower.buyUpgrade(old);
         tower.buyUpgrade(follow);
@@ -459,7 +457,7 @@ class AbstractTowerTest {
         this.context.economy().startEconomy(100, 5);
         UpgradeNode old = UpgradeNode.of("old", "Old", 20);
         UpgradeNode next = UpgradeNode.of("next", "Next", 20);
-        FakeTower tower = FakeTower.offering(this.context, 0, 0,
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0,
                 UpgradeTree.of(old, next).withCluster(UpgradeCluster.of("Pick", old, next)));
         tower.buyUpgrade(old);
         this.context.waves().announce(0);
@@ -491,13 +489,13 @@ class AbstractTowerTest {
         this.context.economy().startEconomy(100, 5);
         UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 10)
                 .withModifiers(TowerModifiers.bounty(0.5f));
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(node));
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(node));
         tower.buyUpgrade(node);
         int creditsAfterBuying = this.context.economy().getCredits();
         int scoreBefore = this.context.economy().getScore();
         EnemyMob enemy = EnemyFixtures.plainMob(this.context, 1, 20);
 
-        tower.hits().deal(enemy, Damage.physical(4000));
+        tower.parts().hits().deal(enemy, Damage.physical(4000));
 
         // base kill bounty (20 credits, 20 score) plus 50% bonus credits (10) - no extra score
         assertThat(this.context.economy().getCredits()).isEqualTo(creditsAfterBuying + 20 + 10);
@@ -510,11 +508,11 @@ class AbstractTowerTest {
         alwaysCrits.economy().startEconomy(100, 5);
         UpgradeNode node = UpgradeNode.of("precision", "Precision", 10)
                 .withModifiers(TowerModifiers.critChance(0.5f));
-        FakeTower tower = FakeTower.offering(alwaysCrits, 0, 0, UpgradeTree.of(node));
+        ComposedTower<FakeTower> tower = FakeTower.offering(alwaysCrits, 0, 0, UpgradeTree.of(node));
         tower.buyUpgrade(node);
         EnemyMob enemy = EnemyFixtures.plainMob(alwaysCrits, 100000, 3);
 
-        tower.hits().deal(enemy, Damage.physical(1000));
+        tower.parts().hits().deal(enemy, Damage.physical(1000));
 
         assertThat(tower.getDamageDealt()).isEqualTo(Math.round(1000 * AttackProfile.DEFAULT_CRIT_MULTIPLIER));
     }
@@ -525,11 +523,11 @@ class AbstractTowerTest {
         neverCrits.economy().startEconomy(100, 5);
         UpgradeNode node = UpgradeNode.of("precision", "Precision", 10)
                 .withModifiers(TowerModifiers.critChance(0.5f));
-        FakeTower tower = FakeTower.offering(neverCrits, 0, 0, UpgradeTree.of(node));
+        ComposedTower<FakeTower> tower = FakeTower.offering(neverCrits, 0, 0, UpgradeTree.of(node));
         tower.buyUpgrade(node);
         EnemyMob enemy = EnemyFixtures.plainMob(neverCrits, 100000, 3);
 
-        tower.hits().deal(enemy, Damage.physical(1000));
+        tower.parts().hits().deal(enemy, Damage.physical(1000));
 
         assertThat(tower.getDamageDealt()).isEqualTo(1000);
     }
@@ -537,10 +535,10 @@ class AbstractTowerTest {
     @Test
     void aTowerWithNoCritChanceNeverRollsACriticalHitEvenWithAnAlwaysSucceedingRandomSource() {
         GameWorld alwaysCrits = WorldFixtures.newWorld(() -> 0.0);
-        FakeTower tower = FakeTower.offering(alwaysCrits, 0, 0, UpgradeTree.none());
+        ComposedTower<FakeTower> tower = FakeTower.offering(alwaysCrits, 0, 0, UpgradeTree.none());
         EnemyMob enemy = EnemyFixtures.plainMob(alwaysCrits, 100000, 3);
 
-        tower.hits().deal(enemy, Damage.physical(1000));
+        tower.parts().hits().deal(enemy, Damage.physical(1000));
 
         assertThat(tower.getDamageDealt()).isEqualTo(1000);
     }
@@ -552,12 +550,12 @@ class AbstractTowerTest {
         world.economy().startEconomy(100, 5);
         UpgradeNode node = UpgradeNode.of("precision", "Precision", 10)
                 .withModifiers(TowerModifiers.critChance(0.2f));
-        FakeTower tower = FakeTower.offering(world, 0, 0, UpgradeTree.of(node));
+        ComposedTower<FakeTower> tower = FakeTower.offering(world, 0, 0, UpgradeTree.of(node));
         tower.buyUpgrade(node);
         EnemyMob burning = EnemyFixtures.plainMob(world, 100000, 3);
         burning.applyEffect(Effect.burn(Damage.magic(1), DamageSink.none()));
 
-        tower.hits().deal(burning, Damage.physical(1000));
+        tower.parts().hits().deal(burning, Damage.physical(1000));
 
         assertThat(tower.getDamageDealt()).isEqualTo(1000);
     }
@@ -568,11 +566,11 @@ class AbstractTowerTest {
         alwaysCrits.economy().startEconomy(100, 5);
         UpgradeNode node = UpgradeNode.of("precision", "Precision", 10)
                 .withModifiers(TowerModifiers.critChance(1f));
-        FakeTower tower = FakeTower.offering(alwaysCrits, 0, 0, UpgradeTree.of(node));
+        ComposedTower<FakeTower> tower = FakeTower.offering(alwaysCrits, 0, 0, UpgradeTree.of(node));
         tower.buyUpgrade(node);
         EnemyMob enemy = EnemyFixtures.plainMob(alwaysCrits, 100000, 3);
 
-        boolean critical = tower.hits().dealPeriodic(enemy, Damage.magic(1000));
+        boolean critical = tower.parts().hits().dealPeriodic(enemy, Damage.magic(1000));
 
         assertThat(critical).isFalse();
         assertThat(tower.getDamageDealt()).isEqualTo(1000);
@@ -584,12 +582,12 @@ class AbstractTowerTest {
         world.economy().startEconomy(100, 5);
         UpgradeNode node = UpgradeNode.of("sharp", "Sharp", 10)
                 .withModifiers(TowerModifiers.critMultiplier(0.5f));
-        FakeTower tower = FakeTower.offering(world, 0, 0, UpgradeTree.of(node));
+        ComposedTower<FakeTower> tower = FakeTower.offering(world, 0, 0, UpgradeTree.of(node));
         tower.buyUpgrade(node);
         EnemyMob enemy = EnemyFixtures.plainMob(world, 100000, 3);
 
-        assertThat(tower.hits().potencyOfHit(enemy, true)).isEqualTo(AttackProfile.DEFAULT_CRIT_MULTIPLIER + 0.5f);
-        assertThat(tower.hits().potencyOfHit(enemy, false)).isEqualTo(1f);
+        assertThat(tower.parts().hits().potencyOfHit(enemy, true)).isEqualTo(AttackProfile.DEFAULT_CRIT_MULTIPLIER + 0.5f);
+        assertThat(tower.parts().hits().potencyOfHit(enemy, false)).isEqualTo(1f);
     }
 
     @Test
@@ -597,17 +595,17 @@ class AbstractTowerTest {
         UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 10).inTier(1);
         UpgradeTree tree = UpgradeTree.of(node).withTiers(List.of(UpgradeTier.open(),
                 UpgradeTier.gated(150, 0).withBonus(TowerModifiers.range(1f))));
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, tree);
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, tree);
         this.context.towers().add(tower);
-        float base = tower.published().stats().range();
+        float base = tower.parts().published().stats().range();
         int sellBare = tower.getSellPrice();
         tower.earnXp(149);
-        float oneShort = tower.published().stats().range();
+        float oneShort = tower.parts().published().stats().range();
 
         tower.earnXp(1);
 
         assertThat(oneShort).isEqualTo(base);
-        assertThat(tower.published().stats().range()).isEqualTo(base + 1f);
+        assertThat(tower.parts().published().stats().range()).isEqualTo(base + 1f);
         assertThat(tower.getSellPrice()).isEqualTo(sellBare);
     }
 
@@ -617,15 +615,15 @@ class AbstractTowerTest {
         UpgradeNode focused = UpgradeNode.of("focused", "Focused", 1).withHitBonus(HitBonus.per(
                 new HitScaling.PerFocus(TowerTerm.STEADY_AIM, 0), HitAdjustment.critChance(0.1f)
                         .plus(HitAdjustment.range(0.5f))));
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(List.of(focused)));
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(List.of(focused)));
         tower.buyUpgrade(focused);
-        TowerStats unfocused = tower.published().stats();
+        TowerStats unfocused = tower.parts().published().stats();
 
-        tower.focusOn(3);
-        TowerStats built = tower.published().stats();
-        HitAdjustment onAHit = tower.hitOn(FakeEnemyMob.at(0, 0), 3);
-        tower.focusOn(1);
-        TowerStats faded = tower.published().stats();
+        tower.kind().focusOn(3);
+        TowerStats built = tower.parts().published().stats();
+        HitAdjustment onAHit = tower.kind().hitOn(FakeEnemyMob.at(0, 0), 3);
+        tower.kind().focusOn(1);
+        TowerStats faded = tower.parts().published().stats();
 
         assertThat(built.critChance()).isCloseTo(unfocused.critChance() + 0.3f, within(1e-6f));
         assertThat(built.range()).isCloseTo(unfocused.range() + 1.5f, within(1e-6f));
@@ -639,7 +637,7 @@ class AbstractTowerTest {
         UpgradeTree tree = UpgradeTree.of(node).withTiers(List.of(UpgradeTier.open(),
                 UpgradeTier.gated(150, 0).withBonus(TowerModifiers.range(1f))));
         this.context.economy().startEconomy(100, 5);
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, tree);
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, tree);
         this.context.towers().add(tower);
         UpgradeNode granted = tree.tierNodeOf(1).orElseThrow();
         tower.earnXp(150);
@@ -658,14 +656,14 @@ class AbstractTowerTest {
         UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 10).inTier(1);
         UpgradeTree tree = UpgradeTree.of(node).withTiers(List.of(UpgradeTier.open(),
                 UpgradeTier.gated(150, 0).withPerk("Mark", Proc.onHit(new ProcPayload.ApplyStacks(StackingDebuff.SUNDERED, 2)))));
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, tree);
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, tree);
         this.context.towers().add(tower);
         FakeEnemyMob before = FakeEnemyMob.at(0, 0);
-        tower.reportHit(before);
+        tower.kind().reportHit(before);
         FakeEnemyMob after = FakeEnemyMob.at(0, 0);
 
         tower.earnXp(150);
-        tower.reportHit(after);
+        tower.kind().reportHit(after);
 
         assertThat(before.effectStacks(EffectKind.SUNDERED)).isZero();
         assertThat(after.effectStacks(EffectKind.SUNDERED)).isEqualTo(2);
@@ -674,20 +672,20 @@ class AbstractTowerTest {
     }
 
     /** A tower whose tier I, free at 150 XP, brings a Bolt ability through its mechanic catalogue. */
-    private FakeTower withBoltOnTierOne(int x) {
+    private ComposedTower<FakeTower> withBoltOnTierOne(int x) {
         UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 10).inTier(1);
         UpgradeTree tree = UpgradeTree.of(node).withTiers(List.of(UpgradeTier.open(),
                 UpgradeTier.gated(150, 0).withMechanics()));
         MechanicCatalogue<Mechanic> mechanics = MechanicCatalogue.of(
                 entry(UpgradeTree.tierNodeId(1), () -> FakeAbilityMechanic.costing("Bolt", 2)));
-        FakeTower tower = FakeTower.offering(this.context, x, 0, tree, mechanics);
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, x, 0, tree, mechanics);
         this.context.towers().add(tower);
         return tower;
     }
 
     @Test
     void aFreeTiersMechanicActsOnlyOnceItsXpOpensTheTier() {
-        FakeTower tower = this.withBoltOnTierOne(0);
+        ComposedTower<FakeTower> tower = this.withBoltOnTierOne(0);
         tower.earnXp(149);
         List<AbilityState> oneShort = tower.abilities();
 
@@ -700,10 +698,10 @@ class AbstractTowerTest {
 
     @Test
     void aFreeTiersMechanicIsRenewedWithTheOthersAndNotDropped() {
-        FakeTower tower = this.withBoltOnTierOne(0);
+        ComposedTower<FakeTower> tower = this.withBoltOnTierOne(0);
         tower.earnXp(150);
         AbilityUnits fresh = tower.abilities().getFirst().bar().fill();
-        tower.earn(AbilityUnits.of(0.5f));
+        tower.kind().earn(AbilityUnits.of(0.5f));
 
         tower.endWave();
 
@@ -712,9 +710,9 @@ class AbstractTowerTest {
 
     @Test
     void aLoadedGameHoldsAFreeTiersMechanicOnceFromItsXpWithoutSavingTheTiersNode() {
-        FakeTower built = this.withBoltOnTierOne(0);
+        ComposedTower<FakeTower> built = this.withBoltOnTierOne(0);
         built.earnXp(150);
-        FakeTower loaded = this.withBoltOnTierOne(1);
+        ComposedTower<FakeTower> loaded = this.withBoltOnTierOne(1);
 
         loaded.restore(built.record());
         loaded.beginTick(10);
@@ -725,7 +723,7 @@ class AbstractTowerTest {
 
     @Test
     void aFreeTiersNodeSaysWhatItsMechanicsAdd() {
-        FakeTower tower = this.withBoltOnTierOne(0);
+        ComposedTower<FakeTower> tower = this.withBoltOnTierOne(0);
 
         NodeWords words = tower.wordsOf(tower.upgradeTree().tierNodeOf(1).orElseThrow());
 
@@ -738,13 +736,13 @@ class AbstractTowerTest {
         UpgradeTree tree = UpgradeTree.of(node).withTiers(List.of(UpgradeTier.open(),
                 UpgradeTier.gated(0, 25).withBonus(TowerModifiers.range(1f))));
         this.context.economy().startEconomy(100, 5);
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, tree);
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, tree);
         this.context.towers().add(tower);
-        float base = tower.published().stats().range();
+        float base = tower.parts().published().stats().range();
 
         tower.buyUpgrade(tree.unlockOf(1).orElseThrow());
 
-        assertThat(tower.published().stats().range()).isEqualTo(base + 1f);
+        assertThat(tower.parts().published().stats().range()).isEqualTo(base + 1f);
     }
 
     @Test
@@ -752,7 +750,7 @@ class AbstractTowerTest {
         UpgradeNode node = UpgradeNode.of("veteran", "Veteran", 10).inTier(1);
         UpgradeTree tree = UpgradeTree.of(node).withTiers(List.of(UpgradeTier.open(),
                 UpgradeTier.gated(150, 0).withBonus(TowerModifiers.range(1f))));
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, tree);
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, tree);
         this.context.towers().add(tower);
         tower.earnXp(150);
 
@@ -784,9 +782,9 @@ class AbstractTowerTest {
 
     @Test
     void inspectCountsKillsAndTheDamageThatLanded() {
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.none());
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.none());
 
-        tower.hits().deal(EnemyFixtures.plainMob(this.context, 1, 1), Damage.physical(1_000_000));
+        tower.parts().hits().deal(EnemyFixtures.plainMob(this.context, 1, 1), Damage.physical(1_000_000));
 
         assertThat(tower.inspect().kills()).isEqualTo(1);
         assertThat(tower.inspect().damageDealt()).isEqualTo(tower.getDamageDealt()).isPositive();
@@ -795,7 +793,7 @@ class AbstractTowerTest {
     @Test
     void aNodeNotYetOwnedPreviewsTheRowItMovesOnTheLastingStats() {
         UpgradeNode range = UpgradeNode.of("test.range", "Range", 1).withModifiers(TowerModifiers.range(1f));
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(List.of(range)));
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(List.of(range)));
         this.context.towers().add(tower);
 
         UpgradeBonus bonus = tower.wordsOf(range).stats().getFirst();
@@ -803,7 +801,7 @@ class AbstractTowerTest {
         assertThat(bonus.stat()).isEqualTo(TowerStat.RANGE);
         assertThat(bonus.preview()).hasValueSatisfying(preview -> {
             assertThat(preview.stat()).isEqualTo(TowerStat.RANGE);
-            assertThat(preview.before()).isEqualTo(tower.published().stats().range());
+            assertThat(preview.before()).isEqualTo(tower.parts().published().stats().range());
             assertThat(preview.after()).isGreaterThan(preview.before());
         });
     }
@@ -813,8 +811,8 @@ class AbstractTowerTest {
         UpgradeNode near = UpgradeNode.of("test.near", "Near", 1).withModifiers(TowerModifiers.range(1f));
         UpgradeNode far = UpgradeNode.of("test.far", "Far", 1).withModifiers(TowerModifiers.range(2f));
         UpgradeTree tree = UpgradeTree.of(List.of(near, far)).withCluster(UpgradeCluster.of("Reach", near, far));
-        FakeTower switching = FakeTower.offering(this.context, 0, 0, tree);
-        FakeTower farOnly = FakeTower.offering(this.context, 0, 0, tree);
+        ComposedTower<FakeTower> switching = FakeTower.offering(this.context, 0, 0, tree);
+        ComposedTower<FakeTower> farOnly = FakeTower.offering(this.context, 0, 0, tree);
         this.context.towers().add(switching);
         this.context.towers().add(farOnly);
         UpgradePaths.buy(switching, this.context, "Near");
@@ -823,8 +821,8 @@ class AbstractTowerTest {
         UpgradeBonus bonus = switching.wordsOf(far).stats().getFirst();
 
         assertThat(bonus.preview()).hasValueSatisfying(preview -> {
-            assertThat(preview.before()).isEqualTo(switching.published().stats().range());
-            assertThat(preview.after()).isEqualTo(farOnly.published().stats().range());
+            assertThat(preview.before()).isEqualTo(switching.parts().published().stats().range());
+            assertThat(preview.after()).isEqualTo(farOnly.parts().published().stats().range());
         });
     }
 
@@ -843,21 +841,21 @@ class AbstractTowerTest {
         alwaysCrits.economy().startEconomy(100, 5);
         UpgradeNode node = UpgradeNode.of("precision", "Precision", 10)
                 .withModifiers(TowerModifiers.critChance(0.5f));
-        FakeTower crittingTower = FakeTower.offering(alwaysCrits, 0, 0, UpgradeTree.of(node));
+        ComposedTower<FakeTower> crittingTower = FakeTower.offering(alwaysCrits, 0, 0, UpgradeTree.of(node));
         crittingTower.buyUpgrade(node);
         EnemyMob crittingTarget = EnemyFixtures.plainMob(alwaysCrits, 100000, 3);
 
-        boolean wasCritical = crittingTower.hits().deal(crittingTarget, Damage.physical(1000));
+        boolean wasCritical = crittingTower.parts().hits().deal(crittingTarget, Damage.physical(1000));
 
         assertThat(wasCritical).isTrue();
 
         GameWorld neverCrits = WorldFixtures.newWorld(() -> 0.99);
         neverCrits.economy().startEconomy(100, 5);
-        FakeTower nonCrittingTower = FakeTower.offering(neverCrits, 0, 0, UpgradeTree.of(node));
+        ComposedTower<FakeTower> nonCrittingTower = FakeTower.offering(neverCrits, 0, 0, UpgradeTree.of(node));
         nonCrittingTower.buyUpgrade(node);
         EnemyMob nonCrittingTarget = EnemyFixtures.plainMob(neverCrits, 100000, 3);
 
-        boolean wasNotCritical = nonCrittingTower.hits().deal(nonCrittingTarget, Damage.physical(1000));
+        boolean wasNotCritical = nonCrittingTower.parts().hits().deal(nonCrittingTarget, Damage.physical(1000));
 
         assertThat(wasNotCritical).isFalse();
     }
@@ -865,11 +863,11 @@ class AbstractTowerTest {
     @Test
     void aBurningTargetAgainstATowerWithNoCritChanceStillNeverCrits() {
         GameWorld alwaysCrits = WorldFixtures.newWorld(() -> 0.0);
-        FakeTower tower = FakeTower.offering(alwaysCrits, 0, 0, UpgradeTree.none());
+        ComposedTower<FakeTower> tower = FakeTower.offering(alwaysCrits, 0, 0, UpgradeTree.none());
         EnemyMob burning = EnemyFixtures.plainMob(alwaysCrits, 100000, 3);
         burning.applyEffect(Effect.burn(Damage.magic(1), DamageSink.none()));
 
-        tower.hits().deal(burning, Damage.physical(1000));
+        tower.parts().hits().deal(burning, Damage.physical(1000));
 
         assertThat(tower.getDamageDealt()).isEqualTo(1000);
     }
@@ -906,21 +904,21 @@ class AbstractTowerTest {
     void aStatusAnEveryNthShotProcGrantsIsInThatShotsStats() {
         Proc everySecond = Proc.everyNthShot(2, new ProcPayload.GrantStatus(
                 TowerStatus.nextShots(TowerTerm.FOURTH_SHOT, 1, TowerModifiers.critChance(0.5f))));
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.none()).withBaseProcs(List.of(everySecond));
+        ComposedTower<FakeTower> tower = FakeTower.bornWith(this.context, 0, 0, List.of(everySecond));
 
-        TowerStats first = tower.arming().beginShot();
-        TowerStats second = tower.arming().beginShot();
+        TowerStats first = tower.parts().arming().beginShot();
+        TowerStats second = tower.parts().arming().beginShot();
 
         assertThat(first.critChance()).isZero();
         assertThat(second.critChance()).isEqualTo(0.5f);
-        assertThat(tower.published().stats().critChance()).isZero();
+        assertThat(tower.parts().published().stats().critChance()).isZero();
     }
 
     @Test
     void aTowerThatDealsMagicReportsItsDamageRowAsMagic() {
         UpgradeNode arcane = UpgradeNode.of("arcane", "Arcane", 10)
                 .withCapability(TowerCapability.MAGIC_DAMAGE);
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(arcane));
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(arcane));
         StatTerm before = tower.inspect().stats().get(1).stat();
 
         UpgradePaths.buy(tower, this.context, "Arcane");
@@ -931,21 +929,20 @@ class AbstractTowerTest {
 
     @Test
     void anOnHitProcThatAppliesStacksPutsThemOnTheEnemyHit() {
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.none())
-                .withBaseProcs(List.of(Proc.onHit(new ProcPayload.ApplyStacks(StackingDebuff.SUNDERED, 2))));
+        ComposedTower<FakeTower> tower = FakeTower.bornWith(this.context, 0, 0, List.of(Proc.onHit(new ProcPayload.ApplyStacks(StackingDebuff.SUNDERED, 2))));
         FakeEnemyMob target = FakeEnemyMob.at(0, 0);
 
-        tower.reportHit(target);
+        tower.kind().reportHit(target);
 
         assertThat(target.effectStacks(EffectKind.SUNDERED)).isEqualTo(2);
     }
 
     @Test
     void aTowerWithNoBonusesAdjustsNothing() {
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.none());
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.none());
 
-        HitAdjustment adjustment = tower.arming().adjustment(FakeEnemyMob.at(0, 0),
-                HitKind.DIRECT, 0.5f, tower.published().stats());
+        HitAdjustment adjustment = tower.parts().arming().adjustment(FakeEnemyMob.at(0, 0),
+                HitKind.DIRECT, 0.5f, tower.parts().published().stats());
 
         assertThat(adjustment).isSameAs(HitAdjustment.none());
     }
@@ -953,7 +950,7 @@ class AbstractTowerTest {
     @Test
     void aTierThatXpOpensBetweenTwoTurnsIsStampedAsARiseAtTheSecond() {
         UpgradeNode node = UpgradeNode.of("n", "N", 5).inTier(1);
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(node).withTiers(FREE_AT_150));
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(node).withTiers(FREE_AT_150));
         tower.beginTick(10);
         tower.earnXp(150);
 
@@ -967,7 +964,7 @@ class AbstractTowerTest {
     @Test
     void aTowerWhoseTierIsAlreadyOpenAtItsFirstTurnHasNotRisen() {
         UpgradeNode node = UpgradeNode.of("n", "N", 5).inTier(1);
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(node).withTiers(FREE_AT_150));
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(node).withTiers(FREE_AT_150));
         tower.earnXp(150);
 
         tower.beginTick(10);
@@ -977,7 +974,7 @@ class AbstractTowerTest {
 
     @Test
     void aTowerPlacedInPlayCountsItsTicksFromItsFirstTurnUntilTheWindowCloses() {
-        FakeTower tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.none());
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.none());
 
         OptionalInt before = tower.ticksSincePlaced(10, 5);
         tower.beginTick(10);
@@ -990,8 +987,8 @@ class AbstractTowerTest {
 
     @Test
     void aTowerASaveBroughtBackWasNotPlacedNow() {
-        FakeTower built = FakeTower.offering(this.context, 0, 0, UpgradeTree.none());
-        FakeTower loaded = FakeTower.offering(this.context, 1, 0, UpgradeTree.none());
+        ComposedTower<FakeTower> built = FakeTower.offering(this.context, 0, 0, UpgradeTree.none());
+        ComposedTower<FakeTower> loaded = FakeTower.offering(this.context, 1, 0, UpgradeTree.none());
 
         loaded.restore(built.record());
         loaded.beginTick(10);

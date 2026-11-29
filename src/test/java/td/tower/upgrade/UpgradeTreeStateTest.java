@@ -3,7 +3,7 @@ package td.tower.upgrade;
 import org.junit.jupiter.api.Test;
 import td.fixtures.TierTrees;
 import td.fixtures.WorldFixtures;
-import td.tower.Tower;
+import td.tower.UpgradeHolder;
 import td.world.GameWorld;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -50,7 +50,7 @@ class UpgradeTreeStateTest {
 
     @Test
     void aConditionIsJudgedOnTheStateItIsGivenRatherThanTheTowersOwn() {
-        Tower fresh = towerOwning(this.context, 0);
+        UpgradeHolder fresh = towerOwning(this.context, 0);
 
         assertThat(UpgradeCondition.owns(A1.id()).isSatisfied(fresh, state(A1), this.context)).isTrue();
         assertThat(UpgradeCondition.owns(A1.id()).isSatisfied(fresh, this.context)).isFalse();
@@ -58,7 +58,7 @@ class UpgradeTreeStateTest {
 
     @Test
     void aSwitchPutsTheNewMemberInTheOldOnesPlaceAndSellsWhatCameAfterTheOldOne() {
-        Tower tower = towerOwning(this.context, ALL_XP, A1, TIER_ONE, A2, MID);
+        UpgradeHolder tower = towerOwning(this.context, ALL_XP, A1, TIER_ONE, A2, MID);
 
         UpgradeSwitch change = TREE.switchFor(B1, tower, this.context).orElseThrow();
 
@@ -70,7 +70,7 @@ class UpgradeTreeStateTest {
     @Test
     void aForksSidesSwitchAsAClustersMembersDo() {
         UpgradeTree forked = UpgradeTree.of(A1, B1, LONE, A2, B2, MID).withFork(TierTrees.ROOTS);
-        Tower tower = towerOwning(this.context, ALL_XP, A1, A2, MID);
+        UpgradeHolder tower = towerOwning(this.context, ALL_XP, A1, A2, MID);
 
         UpgradeSwitch change = forked.switchFor(B1, tower, this.context).orElseThrow();
 
@@ -81,7 +81,7 @@ class UpgradeTreeStateTest {
 
     @Test
     void thereIsNoSwitchToAMemberOfAClusterTheTowerHasNoPickIn() {
-        Tower tower = towerOwning(this.context, ALL_XP, LONE);
+        UpgradeHolder tower = towerOwning(this.context, ALL_XP, LONE);
 
         assertThat(TREE.switchFor(B1, tower, this.context)).isEmpty();
         assertThat(TREE.switchFor(LONE, tower, this.context)).isEmpty();
@@ -89,7 +89,7 @@ class UpgradeTreeStateTest {
 
     @Test
     void downgradingATiersUnlockTakesEveryNodeOfThatTierAndAbove() {
-        Tower tower = towerOwning(this.context, ALL_XP, A1, TIER_ONE, A2, S1, LONE);
+        UpgradeHolder tower = towerOwning(this.context, ALL_XP, A1, TIER_ONE, A2, S1, LONE);
 
         UpgradeRemoval removal = TREE.removalFor(TIER_ONE, tower, this.context);
 

@@ -49,10 +49,9 @@ final class TowerUpgrades implements InspectedUpgrades {
         this.offering = _ -> List.copyOf(owner.upgradeTree().offered(owner, world));
     }
 
-    /** Asked of the tower, the one every other reader of its nodes asks. */
     @Override
     public UpgradeState upgrades() {
-        return this.owner.upgrades();
+        return this.published.upgrades();
     }
 
     @Override
