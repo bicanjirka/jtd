@@ -94,13 +94,13 @@ test classes, so the hand-written `EnemyMob` and `TowerKind` fakes would stop co
 
 ### Nothing finds production code that only tests call
 
-The build has no dead-code check, and IntelliJ's on-the-fly inspection counts a test's call as a use, so
-a method only its own test calls looks alive.
+No build check finds it, and IntelliJ's on-the-fly inspection counts a test's call as a use.
 
 - **Where:** the whole of `src/main/java`.
-- **Approach:** to find such members, run IntelliJ's
-  whole-project inspection *Unused declaration* with its entry point option "When entry points are in test sources, mark callees as used" unchecked; most of what
-  it lists are read-only seams tests watch a tower through (`getSplashRadius`, `spotOf`), which stay.
+- **Approach:** in the IDE, run the whole-project inspection *Unused declaration* with its entry point option "When
+  entry points are in test sources, mark callees as used" unchecked, and also grep `.claude/skills`, whose tools are
+  compiled by hand. Delete what is dead with the test that alone calls it. The read-only seams a test watches the game
+  through stay; the last run's list of them is in the body of the commit "Rewrite the dead-code entry as its recipe".
 
 ## Design follow-ups, each done with the change that touches it
 
