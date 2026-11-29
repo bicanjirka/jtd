@@ -227,7 +227,7 @@ rune glowing hotter while it holds an enemy past a plain field's Toll. The stone
 the Toll ring all draw.
 
 - **Where:** `td.ui.EnemyFrameBuilder` (the Toll ring), `td.ui.TowerEffectFrameBuilder.visitPulseTower`,
-  `td.ui.TowerSpriteFrameBuilder.poseOf(PulseTower, int)`, `td.ui.TowerFoundations.obelisk`.
+  `td.ui.TowerSpriteFrameBuilder.poseOf(PulseTower, int)`, `td.ui.PulseFoundation.obelisk`.
 - **Approach:** the ripple and the flash follow the timed-visual idiom: the enemy records the tick it last gained a
   stack and the tower the tick and place of each shadow hit, answered as an `OptionalInt`; Deep Toll's glow is a
   `TowerCue` the pose sends when the tower's `PulseSpec.deepToll()` and the field holds an enemy past the plain cap.
