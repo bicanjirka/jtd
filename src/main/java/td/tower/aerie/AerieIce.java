@@ -89,7 +89,10 @@ final class AerieIce {
         }
     }
 
-    /** The ice bursts: every other enemy close by takes the Shatter's own damage, as the missile that froze it. */
+    /**
+     * The ice bursts: every other enemy close by takes the Shatter's own damage, flat from the freeze's stats, as the
+     * missile that froze it. What the missile dealt never reaches it.
+     */
     private void shatter(FrozenLedger.Freeze freeze) {
         Damage damage = Damage.magic(Math.round(freeze.stats().value(TowerStat.SHATTER_DAMAGE)));
         AttackProfile profile = freeze.kind().profileOf(freeze.stats(), HitAdjustment.none());

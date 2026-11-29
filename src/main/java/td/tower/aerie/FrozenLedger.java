@@ -22,7 +22,7 @@ final class FrozenLedger {
 
     /**
      * {@code enemy}'s freeze, held already, is now of {@code kind}'s ice, fired with {@code stats}: it ends as it would
-     * have, but what it does then is that kind's.
+     * have, but what it does then is that kind's. It is no new freeze.
      */
     public void retake(EnemyMob enemy, MissileKind kind, TowerStats stats) {
         this.record(enemy, kind, stats);

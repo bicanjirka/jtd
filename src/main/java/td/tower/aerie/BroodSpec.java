@@ -4,7 +4,8 @@ import java.util.Optional;
 
 /**
  * How the Aerie's nest makes each new missile: Frost alone, or with a second kind in a fixed order, every third or,
- * rich, every second. Two specs that make alike are equal.
+ * rich, every second. Every missile the tower makes, a load, a hatch or a Volley's, takes the next place in that order,
+ * which starts over each wave. Two specs that make alike are equal.
  *
  * @param second the second kind, when one is owned
  * @param rich   whether the second kind comes every second missile

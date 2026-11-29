@@ -299,7 +299,7 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
         this.specBefore = spec;
     }
 
-    /** Head Start: a Lit tower under the floor earns what it lacks. */
+    /** Head Start: a Lit tower under the floor earns what it lacks, every tick, so one built or lit later is lifted too. */
     private void liftToFloor(int floor, List<Tower> lit) {
         for (Tower tower : lit) {
             int lacking = floor - tower.experience().xp();
@@ -321,7 +321,10 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
         this.fight.held = next;
     }
 
-    /** Breakthrough: a Lit tower whose tier rose this tick, beyond what Head Start gives, teaches every other Lit tower. */
+    /**
+     * Breakthrough: a Lit tower whose tier rose this tick, beyond what Head Start gives, teaches every other Lit tower.
+     * Each tower opens each tier once, so the chain ends by itself.
+     */
     private void teachBreakthroughs(int gameTime, List<Tower> lit) {
         int floor = this.light.spec().xpFloor();
         for (Tower opener : lit) {

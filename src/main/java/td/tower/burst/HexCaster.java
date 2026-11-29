@@ -6,7 +6,7 @@ import td.enemy.EnemyRegistry;
 
 /**
  * Whoever casts hexes, as its {@link HexKeeper} sees it: what the hexes pay out is credited to it, and a hex that
- * jumps on is its to send.
+ * jumps on is its to send. A caster with no tower behind it pays out by the same rules.
  */
 interface HexCaster {
 
