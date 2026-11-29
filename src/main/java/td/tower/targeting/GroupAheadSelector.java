@@ -1,6 +1,7 @@
 package td.tower.targeting;
 
 import td.enemy.EnemyMob;
+import td.enemy.EnemyTarget;
 
 import java.util.Comparator;
 import java.util.List;
@@ -25,7 +26,7 @@ public final class GroupAheadSelector implements TargetSelector {
                 .thenComparingInt(EnemyMob::getProgression));
     }
 
-    private float weightOf(EnemyMob enemy, List<EnemyMob> candidates) {
+    private float weightOf(EnemyTarget enemy, List<EnemyMob> candidates) {
         float radius2 = this.radius * this.radius;
         int group = 0;
         for (EnemyMob other : candidates) {

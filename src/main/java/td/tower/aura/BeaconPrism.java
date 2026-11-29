@@ -3,6 +3,7 @@ package td.tower.aura;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.effect.StackingDebuff;
+import td.enemy.EffectStatus;
 import td.enemy.EnemyMob;
 import td.tower.PrismMark;
 import td.tower.Tower;
@@ -97,7 +98,7 @@ final class BeaconPrism {
     }
 
     /** A stacking mark lands as the enemy enters, and again while it stays once the mark has worn off it. */
-    private static boolean landsAgain(EnemyMob enemy, EffectKind mark, boolean entered) {
+    private static boolean landsAgain(EffectStatus enemy, EffectKind mark, boolean entered) {
         return entered || enemy.effectStacks(mark) == 0;
     }
 

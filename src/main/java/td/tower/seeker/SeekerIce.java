@@ -7,6 +7,7 @@ import td.effect.EffectKind;
 import td.effect.IceKind;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
+import td.enemy.HeldEffects;
 import td.path.Vec2;
 import td.tower.MomentMemory;
 import td.tower.TowerHits;
@@ -43,7 +44,7 @@ final class SeekerIce {
     }
 
     /** The ice {@code enemy} is frozen in, if it is frozen. */
-    static Optional<IceKind> iceOn(EnemyMob enemy) {
+    static Optional<IceKind> iceOn(HeldEffects enemy) {
         return enemy.activeEffect(EffectKind.FREEZE).map(Effect::ice);
     }
 

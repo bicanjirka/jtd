@@ -1,6 +1,7 @@
 package td.tower.mortar;
 
 import td.enemy.EnemyMob;
+import td.enemy.EnemyPosition;
 import td.enemy.EnemyRegistry;
 import td.path.Path;
 import td.path.Vec2;
@@ -51,7 +52,7 @@ final class MortarAim {
      * Where a shell of {@code kind} is sent: the enemy where it stands, or with Predictive Fire where it will be when
      * that shell lands.
      */
-    Vec2 aimPoint(EnemyMob target, MortarSpec spec, ShellKind kind) {
+    Vec2 aimPoint(EnemyPosition target, MortarSpec spec, ShellKind kind) {
         Vec2 aim = target.position();
         if (!spec.leadsTarget()) {
             return aim;
@@ -65,7 +66,7 @@ final class MortarAim {
     }
 
     /** Where each shell of a volley lands with Carpet Bombing, centred on the target along the path; empty to aim. */
-    List<Optional<Vec2>> laidAlongThePath(EnemyMob target, VolleySpec volley, int shells) {
+    List<Optional<Vec2>> laidAlongThePath(EnemyPosition target, VolleySpec volley, int shells) {
         List<Optional<Vec2>> laid = new ArrayList<>();
         if (!volley.alongPath()) {
             for (int i = 0; i < shells; i++) {

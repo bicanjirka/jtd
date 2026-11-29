@@ -1,8 +1,8 @@
 package td.tower.targeting;
 
 import td.enemy.EnemyMob;
+import td.enemy.EnemyPosition;
 import td.enemy.EnemyRegistry;
-import td.enemy.EnemyTarget;
 import td.path.Bearing;
 
 import java.util.ArrayList;
@@ -40,7 +40,7 @@ public final class InWedgeTargetQuery implements TargetQuery {
         return matches;
     }
 
-    private boolean withinWedge(EnemyTarget e) {
+    private boolean withinWedge(EnemyPosition e) {
         double bearing = Bearing.between(this.x, this.y, e.getX(), e.getY());
         double diff = Bearing.normalized(bearing - this.headingRadians);
         return Math.abs(diff) <= this.halfWidthRadians;
