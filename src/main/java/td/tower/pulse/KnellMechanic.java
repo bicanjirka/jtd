@@ -5,7 +5,7 @@ import td.term.TermNumbers;
 import td.term.TermText;
 
 /** Knell: while anyone at full Toll is inside, the stone rings once a second and hits everyone in the field. */
-public final class KnellMechanic implements PulseMechanic {
+final class KnellMechanic implements PulseMechanic {
 
     private static final float DAMAGE_POINTS = 20f;
 

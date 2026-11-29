@@ -2,7 +2,6 @@ package td.ui;
 
 import td.tower.AuraTower;
 import td.tower.MortarTower;
-import td.tower.PulseTower;
 import td.tower.SeekerTower;
 import td.tower.SniperTower;
 import td.tower.SplashTower;
@@ -14,6 +13,7 @@ import td.tower.TowerVisitor;
 import td.tower.TurretAim;
 import td.tower.cinder.CinderTower;
 import td.tower.mortar.ShellKind;
+import td.tower.pulse.PulseTower;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
 import td.ui.render.LoadedShell;

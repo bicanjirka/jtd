@@ -4,7 +4,7 @@ import td.effect.EffectKind;
 import td.term.TermText;
 
 /** Ward: an enemy in the field is Silenced while inside. */
-public final class WardMechanic implements PulseMechanic {
+final class WardMechanic implements PulseMechanic {
 
     @Override
     public PulseSpec refineSpec(PulseSpec spec) {

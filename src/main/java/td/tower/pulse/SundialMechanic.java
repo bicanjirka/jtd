@@ -7,7 +7,7 @@ import td.tower.TowerTerm;
 import td.util.TickRate;
 
 /** The Sundial: the stone's shadow turns once around it now and then, hitting every enemy it passes. */
-public final class SundialMechanic implements PulseMechanic {
+final class SundialMechanic implements PulseMechanic {
 
     private static final int PERIOD_TICKS = Math.round(3 * TickRate.TICKS_PER_SECOND);
     private static final int TURN_TICKS = Math.round(TickRate.TICKS_PER_SECOND);

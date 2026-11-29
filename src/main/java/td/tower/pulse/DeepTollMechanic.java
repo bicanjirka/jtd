@@ -4,7 +4,7 @@ import td.effect.EffectKind;
 import td.term.TermText;
 
 /** Deep Toll: this field builds Toll as deep as Toll goes. */
-public final class DeepTollMechanic implements PulseMechanic {
+final class DeepTollMechanic implements PulseMechanic {
 
     @Override
     public PulseSpec refineSpec(PulseSpec spec) {

@@ -8,7 +8,7 @@ package td.tower.pulse;
  * @param inFieldFactor what the hit is multiplied by on an enemy inside the field
  * @param shadow        whether the hit is Shadow damage
  */
-public record SundialSpec(int periodTicks, int turnTicks, float reachCells, float damagePoints, float inFieldFactor,
+record SundialSpec(int periodTicks, int turnTicks, float reachCells, float damagePoints, float inFieldFactor,
                           boolean shadow) {
 
     private static final SundialSpec NONE = new SundialSpec(0, 0, 0f, 0f, 1f, false);

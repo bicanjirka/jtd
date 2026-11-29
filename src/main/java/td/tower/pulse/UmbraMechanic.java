@@ -5,7 +5,7 @@ import td.term.TermText;
 import td.tower.TowerTerm;
 
 /** Umbra: the shadow bites harder inside the field. */
-public final class UmbraMechanic implements PulseMechanic {
+final class UmbraMechanic implements PulseMechanic {
 
     private static final float IN_FIELD_FACTOR = 2f;
 

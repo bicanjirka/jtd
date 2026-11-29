@@ -5,7 +5,6 @@ import td.term.TermText;
 import td.tower.AuraTower;
 import td.tower.ComposedTower;
 import td.tower.MortarTower;
-import td.tower.PulseTower;
 import td.tower.SeekerTower;
 import td.tower.SniperTower;
 import td.tower.SplashTower;
@@ -15,6 +14,7 @@ import td.tower.TowerRecord;
 import td.tower.TowerStat;
 import td.tower.TowerTally;
 import td.tower.cinder.CinderTower;
+import td.tower.pulse.PulseTower;
 import td.world.GameWorld;
 
 import java.util.List;

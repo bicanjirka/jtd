@@ -6,7 +6,7 @@ import td.tower.TowerTerm;
 import td.util.TickRate;
 
 /** Swift Shadow: the shadow turns more often. */
-public final class SwiftShadowMechanic implements PulseMechanic {
+final class SwiftShadowMechanic implements PulseMechanic {
 
     private static final int PERIOD_TICKS = Math.round(2 * TickRate.TICKS_PER_SECOND);
 

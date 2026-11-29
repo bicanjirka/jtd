@@ -1,4 +1,4 @@
-package td.tower;
+package td.tower.pulse;
 
 import td.damage.AttackProfile;
 import td.damage.Damage;
@@ -8,16 +8,23 @@ import td.effect.EffectKind;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
 import td.enemy.HitResult;
+import td.tower.BuffEmitter;
+import td.tower.FireClock;
+import td.tower.ShotArming;
+import td.tower.Tower;
+import td.tower.TowerBaseStats;
+import td.tower.TowerBlueprint;
+import td.tower.TowerFactory;
+import td.tower.TowerHits;
+import td.tower.TowerKind;
+import td.tower.TowerSheetContent;
+import td.tower.TowerSite;
+import td.tower.TowerStat;
+import td.tower.TowerStatPublisher;
+import td.tower.TowerStats;
+import td.tower.TowerVisitor;
 import td.tower.proc.HitAdjustment;
 import td.tower.proc.HitKind;
-import td.tower.pulse.GravitySpec;
-import td.tower.pulse.PulseMechanic;
-import td.tower.pulse.PulseSheet;
-import td.tower.pulse.PulseSpec;
-import td.tower.pulse.PulseUpgrades;
-import td.tower.pulse.SonarSweep;
-import td.tower.pulse.StoneLook;
-import td.tower.pulse.SundialSpec;
 import td.tower.targeting.InRangeTargetQuery;
 import td.tower.upgrade.OwnedMechanics;
 import td.util.ThreadConfined;
@@ -65,7 +72,7 @@ public final class PulseTower implements TowerKind {
      */
     private static final double SHADOW_START_RADIANS = Math.PI / 4;
 
-    static final TowerBaseStats BASE = new TowerBaseStats(DAMAGE_POINTS, RANGE, 0)
+    public static final TowerBaseStats BASE = new TowerBaseStats(DAMAGE_POINTS, RANGE, 0)
             .with(TowerStat.TOLL_PACE, TOLL_PACE_TICKS).with(TowerStat.DRAG_PER_TOLL, DRAG_PER_TOLL);
 
     private final TowerSite site;
@@ -88,6 +95,12 @@ public final class PulseTower implements TowerKind {
         this.hits = hits;
         this.enemies = enemies;
         this.waves = waves;
+    }
+
+    /** What it is built from: it strikes at {@code enemies} and keeps time by the waves {@code waves} sends. */
+    public static TowerBlueprint<PulseTower> blueprint(EnemyRegistry enemies, WaveAnnouncer waves) {
+        return new TowerBlueprint<>(TowerFactory.Type.PULSE, PulseUpgrades.TREE, BASE,
+                parts -> new PulseTower(parts.site(), parts.published(), parts.arming(), parts.hits(), enemies, waves));
     }
 
     @Override

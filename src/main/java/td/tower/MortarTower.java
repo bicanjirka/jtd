@@ -38,6 +38,7 @@ import td.tower.mortar.ShrapnelMechanic;
 import td.tower.mortar.VolleySpec;
 import td.tower.proc.HitAdjustment;
 import td.tower.proc.HitKind;
+import td.tower.pulse.PulseTower;
 import td.tower.targeting.FurthestAlongPathSelector;
 import td.tower.targeting.InRangeTargetQuery;
 import td.tower.targeting.PickContext;

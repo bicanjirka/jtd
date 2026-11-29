@@ -6,6 +6,7 @@ import td.fixtures.BoardFixtures;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
+import td.tower.pulse.PulseTower;
 import td.world.GameWorld;
 
 import static org.assertj.core.api.Assertions.assertThat;

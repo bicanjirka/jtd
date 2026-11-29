@@ -91,7 +91,7 @@ public final class CinderTower implements TowerKind {
         this.streamStats = published.stats();
     }
 
-    /** What a Scorcher is built from: it pours into {@code enemies}. */
+    /** What it is built from: it pours into {@code enemies}. */
     public static TowerBlueprint<CinderTower> blueprint(EnemyRegistry enemies) {
         return new TowerBlueprint<>(TowerFactory.Type.CINDER, CinderUpgrades.TREE, BASE,
                 parts -> new CinderTower(parts.site(), parts.published(), parts.arming(), parts.hits(), enemies));

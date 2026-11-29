@@ -21,7 +21,7 @@ import java.util.Set;
 import java.util.function.Function;
 
 /** What an Obelisk's sheet says of it: its field's damage, and the Toll and the drag it holds enemies under. */
-public final class PulseSheet implements TowerSheetContent {
+final class PulseSheet implements TowerSheetContent {
 
     private static final SheetHeading HEADING = SheetHeading.of("Holds every enemy in its field: the longer one "
             + "stays, the slower it goes and the harder every tower hits it.", "all in range");

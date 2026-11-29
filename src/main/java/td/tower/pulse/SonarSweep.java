@@ -15,7 +15,7 @@ import td.util.ThreadConfined;
  * {@link #advance()} moves one tick, so the scan follows simulation speed.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
-public final class SonarSweep {
+final class SonarSweep {
 
     private static final double TWO_PI = Math.PI * 2;
 

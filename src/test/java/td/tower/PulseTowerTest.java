@@ -13,6 +13,7 @@ import td.fixtures.TowerFixtures;
 import td.fixtures.UpgradePaths;
 import td.fixtures.WorldFixtures;
 import td.tower.pulse.PulseSpec;
+import td.tower.pulse.PulseTower;
 import td.util.TickRate;
 import td.world.GameWorld;
 

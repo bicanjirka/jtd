@@ -3,7 +3,7 @@ package td.tower;
 import td.tower.aura.AuraUpgrades;
 import td.tower.cinder.CinderTower;
 import td.tower.mortar.MortarUpgrades;
-import td.tower.pulse.PulseUpgrades;
+import td.tower.pulse.PulseTower;
 import td.tower.seeker.SeekerUpgrades;
 import td.tower.sniper.SniperUpgrades;
 import td.tower.splash.SplashUpgrades;
@@ -62,9 +62,7 @@ public class TowerFactory {
     }
 
     public static ComposedTower<PulseTower> pulse(GameWorld c, int x, int y, int paid) {
-        return new ComposedTower<>(new TowerBlueprint<>(Type.PULSE, PulseUpgrades.TREE, PulseTower.BASE,
-                parts -> new PulseTower(parts.site(), parts.published(), parts.arming(), parts.hits(), c.enemies(),
-                        c.waves())), c, x, y, paid);
+        return new ComposedTower<>(PulseTower.blueprint(c.enemies(), c.waves()), c, x, y, paid);
     }
 
     public static ComposedTower<CinderTower> cinder(GameWorld c, int x, int y, int paid) {

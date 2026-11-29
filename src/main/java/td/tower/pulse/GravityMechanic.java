@@ -6,7 +6,7 @@ import td.term.TermText;
 import td.util.TickRate;
 
 /** Gravity: the hard stop, a Daze for an enemy a beat inside, once a visit. */
-public final class GravityMechanic implements PulseMechanic {
+final class GravityMechanic implements PulseMechanic {
 
     private static final int AFTER_TICKS = Math.round(TickRate.TICKS_PER_SECOND);
     private static final int DAZE_TICKS = Math.round(0.75f * TickRate.TICKS_PER_SECOND);

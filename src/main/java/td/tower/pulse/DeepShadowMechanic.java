@@ -4,7 +4,7 @@ import td.term.TermText;
 import td.tower.TowerTerm;
 
 /** Deep Shadow: the shadow's hit is Shadow damage. */
-public final class DeepShadowMechanic implements PulseMechanic {
+final class DeepShadowMechanic implements PulseMechanic {
 
     @Override
     public PulseSpec refineSpec(PulseSpec spec) {

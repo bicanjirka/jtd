@@ -5,7 +5,7 @@ import td.term.TermNumbers;
 import td.term.TermText;
 
 /** Burden: the steady weight, a drag that may go deeper. */
-public final class BurdenMechanic implements PulseMechanic {
+final class BurdenMechanic implements PulseMechanic {
 
     private static final float DRAG_CAP = 0.75f;
 
