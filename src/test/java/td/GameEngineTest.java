@@ -966,20 +966,6 @@ class GameEngineTest {
     }
 
     @Test
-    void eachCopyOfATowerAlreadyOnTheBoardRaisesTheNextOnesPriceByAQuarterOfThePrevious() {
-        GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
-
-        placeSniper(engine, 0, 0);
-        placeSniper(engine, 1, 0);
-        placeSniper(engine, 2, 0);
-
-        assertThat(engine.getGameWorld().economy().getCredits()).isEqualTo(100 - copyPrice(0) - copyPrice(1) - copyPrice(2));
-        assertThat(engine.getGameWorld().towers().priceOf(TowerFactory.Type.SNIPER)).isEqualTo(copyPrice(3));
-        assertThat(engine.getGameWorld().towers().priceOf(TowerFactory.Type.BURST)).isEqualTo(BurstTower.PRICE);
-    }
-
-    @Test
     void sellingATowerRefundsThreeQuartersOfThePriceItWasBoughtFor() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));

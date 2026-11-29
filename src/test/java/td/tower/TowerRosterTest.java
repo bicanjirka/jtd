@@ -45,6 +45,20 @@ class TowerRosterTest {
     }
 
     @Test
+    void eachCopyOnTheBoardRaisesTheNextOnesPriceByTheSameGrowthAndLeavesOtherTypesAlone() {
+        int firstCopy = this.roster.priceOf(TowerFactory.Type.SNIPER);
+        int otherType = this.roster.priceOf(TowerFactory.Type.BURST);
+
+        for (int copies = 0; copies < 3; copies++) {
+            this.roster.add(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, copies, 0));
+        }
+
+        assertThat(this.roster.priceOf(TowerFactory.Type.SNIPER))
+                .isEqualTo((int) Math.round(firstCopy * Math.pow(TowerFactory.Type.COPY_PRICE_GROWTH, 3)));
+        assertThat(this.roster.priceOf(TowerFactory.Type.BURST)).isEqualTo(otherType);
+    }
+
+    @Test
     void sellingATowerRefundsCreditsAndClearsItsCell() {
         Tower tower = aTower();
         this.roster.add(tower);
