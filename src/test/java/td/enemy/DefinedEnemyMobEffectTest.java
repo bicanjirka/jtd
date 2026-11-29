@@ -26,8 +26,96 @@ import static org.assertj.core.api.Assertions.within;
 
 class DefinedEnemyMobEffectTest {
 
+    private int clock;
+
     private static GameWorld newContext() {
         return WorldFixtures.newWorldOnBoard(1, 1001, 1001);
+    }
+
+    /** A mob of {@code rank} with no speed of its own: it counts as walking whenever nothing stops it. */
+    private static DefinedEnemyMob stillMob(Rank rank) {
+        return EnemyFixtures.liveMob(newContext(), EnemyDefinition.of("still", "Still", 100, 1, 0f, BodyArchetype.CIRCLE),
+                rank);
+    }
+
+    private void walk(EnemyMob enemy, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            enemy.doTick(++this.clock);
+        }
+    }
+
+    /** Ticks {@code enemy} until {@code kind} ends and returns how many ticks it lasted. */
+    private int ticksUnder(EnemyMob enemy, EffectKind kind) {
+        int held = 0;
+        while (enemy.activeEffectKinds().contains(kind)) {
+            enemy.doTick(++this.clock);
+            held++;
+        }
+        return held;
+    }
+
+    private int freezeFor(EnemyMob enemy, int durationTicks) {
+        enemy.applyEffect(Effect.freeze(durationTicks, DamageSink.none()));
+        return this.ticksUnder(enemy, EffectKind.FREEZE);
+    }
+
+    @Test
+    void timeFrozenShortensTheNextFreeze() {
+        DefinedEnemyMob enemy = stillMob(Rank.GRUNT);
+        int oneSecond = Math.round(TickRate.TICKS_PER_SECOND);
+
+        int first = this.freezeFor(enemy, oneSecond);
+        int second = this.freezeFor(enemy, oneSecond);
+
+        assertThat(first).isEqualTo(oneSecond);
+        assertThat(second).isEqualTo(oneSecond / 2);
+    }
+
+    @Test
+    void walkingWinsTheTimeFrozenBackAtItsRanksDrain() {
+        DefinedEnemyMob enemy = stillMob(Rank.GRUNT);
+        int oneSecond = Math.round(TickRate.TICKS_PER_SECOND);
+        this.freezeFor(enemy, oneSecond);
+
+        this.walk(enemy, (int) Math.ceil(oneSecond / Rank.GRUNT.freezeDrain()));
+
+        assertThat(this.freezeFor(enemy, oneSecond)).isEqualTo(oneSecond);
+    }
+
+    @Test
+    void aFreezeReappliedWhileFrozenIsNotRenewed() {
+        DefinedEnemyMob enemy = stillMob(Rank.GRUNT);
+        enemy.applyEffect(Effect.freeze(20, DamageSink.none()));
+        this.walk(enemy, 5);
+
+        enemy.applyEffect(Effect.freeze(20, DamageSink.none()));
+
+        assertThat(this.ticksUnder(enemy, EffectKind.FREEZE)).isEqualTo(15);
+    }
+
+    @Test
+    void underFreezesEveryTickAnEnemyStaysFrozenNoLongerThanItsRankAllows() {
+        int authored = 10;
+        for (Rank rank : Rank.values()) {
+            DefinedEnemyMob enemy = stillMob(rank);
+            int frozen = 0;
+            int walked = 0;
+
+            for (int t = 1; t <= 40_000; t++) {
+                enemy.applyEffect(Effect.freeze(authored, DamageSink.none()));
+                boolean isFrozen = enemy.activeEffectKinds().contains(EffectKind.FREEZE);
+                enemy.doTick(t);
+                frozen += isFrozen ? 1 : 0;
+                walked += isFrozen ? 0 : 1;
+
+                // What the meter holds can't outgrow the point where a freeze would last under a tick.
+                assertThat(frozen).isLessThanOrEqualTo(Math.round(
+                        rank.freezeDrain() * walked + authored * TickRate.TICKS_PER_SECOND) + authored);
+            }
+
+            float cap = rank.freezeDrain() / (1f + rank.freezeDrain());
+            assertThat((float) frozen / (frozen + walked)).isLessThan(cap + 0.02f).isGreaterThan(cap / 2f);
+        }
     }
 
     @Test
