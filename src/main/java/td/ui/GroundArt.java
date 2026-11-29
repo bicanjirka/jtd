@@ -102,8 +102,8 @@ final class GroundArt {
             for (int i = 0; i < EMBERS; i++) {
                 double[] at = spot(zone, seed, i, EMBERS, 0.9);
                 double glow = 0.5 + 0.5 * Math.sin(zone.phase() * (3 + ParticleArt.hash(seed, i) * 4) + i);
-                ParticleArt.flat(g2, at[0], at[1], unit * 0.022, ParticleArt.mix(ParticleArt.RED_FIRE, ParticleArt.YELLOW_FIRE,
-                        glow), (0.4 + 0.6 * glow) * fade);
+                ParticleArt.flat(g2, at[0], at[1], unit * 0.022, ParticleArt.mix(ParticleArt.RED_FIRE,
+                        ParticleArt.YELLOW_FIRE, glow), (0.4 + 0.6 * glow) * fade);
             }
         }
         for (ZoneDraw zone : patch.discs()) {
@@ -225,7 +225,8 @@ final class GroundArt {
             double h = ParticleArt.hash(seed, 400 + i);
             double flicker = 0.75 + 0.25 * Math.sin(zone.phase() * (9 + 3 * h) + i * 1.7)
                     + 0.08 * Math.sin(zone.phase() * 23 + i);
-            ParticleArt.flame(g2, at[0], at[1], unit * (0.12 + 0.05 * h), unit * (0.32 + 0.22 * h) * flicker * fade, fade);
+            ParticleArt.flame(g2, at[0], at[1], unit * (0.12 + 0.05 * h), unit * (0.32 + 0.22 * h) * flicker * fade,
+                    fade);
         } else {
             boolean middle = i == 0;
             double h = ParticleArt.hash(seed, 800 + i);

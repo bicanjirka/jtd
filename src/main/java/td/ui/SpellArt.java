@@ -185,7 +185,7 @@ final class SpellArt {
     static void curse(Graphics2D g2, CurseDraw curse) {
         Color color = hexColor(curse.glyph());
         double r = curse.radius();
-        BlastArt.trail(g2, curse.trail(), r);
+        ShellTrailArt.trail(g2, curse.trail(), r);
         TowerLifeArt.glow(g2, curse.x(), curse.y(), r * 3, color, 0.7);
         g2.setColor(TowerLifeArt.faded(ParticleArt.mix(RUNE_BACK, color, 0.25), 0.92));
         g2.fill(ParticleArt.disc(curse.x(), curse.y(), r));
@@ -202,7 +202,7 @@ final class SpellArt {
         double x = orb.x();
         double y = orb.y() - orb.lift();
         ParticleArt.flat(g2, orb.x(), orb.y(), r * 0.9, SHOCK_BLACK, 0.28);
-        BlastArt.trail(g2, orb.trail(), r);
+        ShellTrailArt.trail(g2, orb.trail(), r);
         switch (orb.look()) {
             case BALL_LIGHTNING -> ballLightning(g2, x, y, r, orb.seconds());
             case ARCANE_ORB -> arcaneOrb(g2, x, y, r, orb.seconds());
