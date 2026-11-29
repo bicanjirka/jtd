@@ -89,7 +89,8 @@ Tier III gives the value in the table, tier II half of it and tier I a quarter. 
 insulation also climb with rank: a Grunt gets 25% of the tier's value, a Soldier 40%, a Veteran 60%, an Elite 80% and
 a Boss all of it, so `armored3` reads +100 at Grunt and +400 at Boss. A kind's armor, magic resist, plating and
 insulation climb the same ladder. Every other value is the same at every rank. The name stays the plain word at every
-tier; the board's pip shows the tier as one to three notches, and the sheet reads "Armored III".
+tier; the board's pip shows the tier as one to three notches, and the sheet reads "Armored III" with what that tier
+adds ("+400 at Boss").
 
 ### Combining them
 

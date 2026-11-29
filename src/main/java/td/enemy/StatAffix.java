@@ -32,8 +32,9 @@ public enum StatAffix implements Affix {
         }
 
         @Override
-        public TermText describe() {
-            return TermText.of("restores up to " + TermNumbers.percent(this.strong()) + " of its health every second");
+        TermText sentence(float value, boolean atMost) {
+            return TermText.of("restores " + (atMost ? "up to " : "") + TermNumbers.percent(value)
+                    + " of its health every second");
         }
     },
     FAST("Fast", EnemyStat.MOVE_SPEED, 0.6f, Growth.FLAT) {
@@ -43,8 +44,9 @@ public enum StatAffix implements Affix {
         }
 
         @Override
-        public TermText describe() {
-            return TermText.of("moves faster, up to " + TermNumbers.times(1f + this.strong()) + " its speed");
+        TermText sentence(float value, boolean atMost) {
+            return TermText.of(atMost ? "moves faster, up to " + TermNumbers.times(1f + value) + " its speed"
+                    : "moves " + TermNumbers.percent(value) + " faster");
         }
     },
     TOUGH("Tough", 1f) {
@@ -60,8 +62,9 @@ public enum StatAffix implements Affix {
         }
 
         @Override
-        public TermText describe() {
-            return TermText.of("has more health, up to " + TermNumbers.times(1f + this.strong()) + " as much");
+        TermText sentence(float value, boolean atMost) {
+            return TermText.of(atMost ? "has more health, up to " + TermNumbers.times(1f + value) + " as much"
+                    : "has " + TermNumbers.percent(value) + " more health");
         }
     };
 
@@ -118,12 +121,26 @@ public enum StatAffix implements Affix {
                 new FixedStatTrait(this, raised, StatModifier.flat(stored(raised, points))))));
     }
 
+    /** What it does at any tier: the most tier III gives. */
     @Override
     public TermText describe() {
-        String most = TermNumbers.signed(Math.round(this.strong));
-        return TermText.format(this.growth == Growth.CLIMBS
-                ? "raises its {} by up to " + most + " at Boss, less at a lower rank or tier"
-                : "raises its {} by up to " + most + ", less at a lower tier", this.stat.orElseThrow());
+        return this.sentence(this.strong, true);
+    }
+
+    /** What it does at {@code tier}, the number that tier gives. */
+    public TermText describe(AffixTier tier) {
+        return this.sentence(this.strong * tier.share(), false);
+    }
+
+    /**
+     * What it does at {@code value}, its value at Boss for a row that climbs; {@code atMost} when that is only the most
+     * any tier gives.
+     */
+    TermText sentence(float value, boolean atMost) {
+        String amount = (atMost ? "up to " : "") + TermNumbers.signed(Math.round(value));
+        String less = atMost ? "less at a lower rank or tier" : "less at a lower rank";
+        return TermText.format(this.growth == Growth.CLIMBS ? "raises its {} by " + amount + " at Boss, " + less
+                : "raises its {} by " + amount + (atMost ? ", less at a lower tier" : ""), this.stat.orElseThrow());
     }
 
     float strong() {

@@ -1,5 +1,7 @@
 package td.enemy;
 
+import td.term.TermText;
+
 import java.util.Optional;
 
 /**
@@ -28,6 +30,14 @@ public record CarriedAffix(Affix affix, Optional<AffixTier> tier) {
     /** The share of its strong values it gives: its tier's, or all of them for an untiered affix. */
     public float share() {
         return this.tier.map(AffixTier::share).orElse(1f);
+    }
+
+    /** What it does as carried: a tiered affix gives its own tier's number, not the most a tier gives. */
+    public TermText describe() {
+        return switch (this.affix) {
+            case StatAffix stat -> this.tier.map(stat::describe).orElseGet(stat::describe);
+            case AuraAffix _, TrickAffix _, ProofAffix _, KindAffix _ -> this.affix.describe();
+        };
     }
 
     /** Its title, then its tier's numeral when it has one: {@code "Armored III"}. */

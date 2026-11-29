@@ -124,7 +124,7 @@ public final class EnemyStatText {
             Affix affix = entry.carried().affix();
             IconFace face = TermLooks.faceOf(affix);
             icons.add(new SheetIcon(face, TooltipKey.ofTerm("affix", affix),
-                    TermSheets.headed(face, entry.carried().heading(), affix.describe(), more)));
+                    TermSheets.headed(face, entry.carried().heading(), entry.carried().describe(), more)));
         }
         List<TraitEntry> traits = inspection.traitEntries();
         icons.addAll(entryIcons(traits, inspection.abilityEntries()));

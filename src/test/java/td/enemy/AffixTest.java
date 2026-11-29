@@ -3,12 +3,14 @@ package td.enemy;
 import org.junit.jupiter.api.Test;
 import td.damage.Damage;
 import td.damage.DamageMix;
+import td.damage.DamageUnits;
 import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.stat.EnemyStat;
+import td.term.TermNumbers;
 import td.util.TickRate;
 import td.world.GameWorld;
 
@@ -298,5 +300,33 @@ class AffixTest {
         assertThat(hiddenAtFirst).isTrue();
         assertThat(aimableWhileRevealed).isTrue();
         assertThat(mob.canBeTargeted()).isFalse();
+    }
+
+    @Test
+    void aCarriedStatAffixNamesWhatItsOwnTierAddsAtBoss() {
+        AffixContext boss = new AffixContext(Rank.BOSS, 1f);
+        DefinedEnemyMob plain = EnemyFixtures.liveMob(this.world, this.grub);
+        List<String> unnamed = new ArrayList<>();
+
+        for (StatAffix affix : StatAffix.values()) {
+            // Health, speed and regeneration are told as shares of the enemy's own, not as points.
+            Optional<EnemyStat> points = affix.changedStats().stream()
+                    .filter(stat -> stat != EnemyStat.MOVE_SPEED && stat != EnemyStat.REGENERATION).findFirst();
+            for (AffixTier tier : AffixTier.values()) {
+                CarriedAffix carried = affix.at(tier);
+                DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, this.grub.withAffixes(List.of(carried), boss));
+                points.ifPresent(stat -> {
+                    float added = mob.stats().value(stat) - plain.stats().value(stat);
+                    float shown = stat == EnemyStat.PLATING || stat == EnemyStat.INSULATION
+                            ? DamageUnits.inPoints(added) : added;
+                    String number = TermNumbers.signed(Math.round(shown));
+                    if (!(carried.describe().plain() + " ").contains(number + " ")) {
+                        unnamed.add(carried.heading() + " adds " + number + ": " + carried.describe().plain());
+                    }
+                });
+            }
+        }
+
+        assertThat(unnamed).isEmpty();
     }
 }
