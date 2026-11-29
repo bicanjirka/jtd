@@ -62,7 +62,7 @@ section.tower { margin-top: 44px; scroll-margin-top: 70px; }
 .thead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
 .thead .tag { font-size: 12px; color: var(--gold); font-family: var(--mono); }
 .thead .tag.off { color: var(--gloss); }
-.bench { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 372px), 1fr)); gap: 22px; margin-top: 16px; align-items: start; }
+.bench { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--pw, 372px)), 1fr)); gap: 22px; margin-top: 16px; align-items: start; }
 .col { min-width: 0; display: grid; gap: 10px; align-content: start; }
 .cap { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .cap small { color: var(--gloss); font-size: 12px; }
@@ -74,7 +74,7 @@ section.tower { margin-top: 44px; scroll-margin-top: 70px; }
 .hot.round { border-radius: 50%; }
 .hot:hover, .hot.flag { box-shadow: 0 0 0 2px var(--gold); }
 
-.grid6 { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 372px), 1fr)); gap: 30px 22px; margin-top: 16px; }
+.grid6 { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--pw, 372px)), 1fr)); gap: 30px 22px; margin-top: 16px; }
 
 /* tooltip, the game's look */
 #tip, #sub { position: fixed; z-index: 60; display: none; }
@@ -257,6 +257,8 @@ const OLD = /*OLD*/null;
 const G = /*GLYPHS*/null;
 const TERMS = /*TERMS*/null;
 const K = 1.2;
+// A column holds the widest panel the game paints, whatever size the panel is today.
+document.documentElement.style.setProperty('--pw', Math.max(...OLD.map(t => t.w)) * K + 12 + 'px');
 
 const DESIGNS = /*DESIGNS*/null;
 for (const d of Object.values(DESIGNS)) {
@@ -1132,7 +1134,7 @@ function paintAbilities(type) {
 }
 
 /* ---------- page ---------- */
-const order = ['sniper', 'splash', 'mortar', 'cinder', 'seeker', 'sonar', 'pulse', 'aura'];
+const order = OLD.map(t => t.type);
 const byType = Object.fromEntries(OLD.map(t => [t.type, t]));
 const nav = document.getElementById('nav');
 for (const k of order) {
@@ -1191,7 +1193,7 @@ for (const k of order) {
     if (!restGrid) {
       const s = document.createElement('section');
       s.className = 'tower'; s.id = 'rest';
-      s.innerHTML = `<div class="thead"><h2>Not refined yet</h2><span class="tag off">current panel only</span></div>`;
+      s.innerHTML = `<div class="thead">${Object.keys(DESIGNS).length ? '<h2>Not refined yet</h2><span class="tag off">current panel only</span>' : '<h2>Towers</h2>'}</div>`;
       restGrid = document.createElement('div'); restGrid.className = 'grid6';
       s.appendChild(restGrid); host.appendChild(s);
     }
