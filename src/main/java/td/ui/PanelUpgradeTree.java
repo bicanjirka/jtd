@@ -129,27 +129,24 @@ public class PanelUpgradeTree extends JPanel implements EconomyListener {
 
     /** The tooltip of the numeral strip under {@code point}, while it buys singles. */
     private Optional<TooltipSpot> stripSpot(Point point) {
-        OptionalInt tier = this.buttonAt(point);
-        if (tier.isEmpty()) {
-            return Optional.empty();
-        }
-        List<UpgradeNode> offered = this.offeredSingles(tier.getAsInt());
-        Band band = this.layout.orElseThrow().bandOf(tier.getAsInt());
-        return Optional.of(new TooltipSpot(new SheetTooltip(TooltipKey.of("upgrade-singles",
-                String.valueOf(tier.getAsInt())), UpgradeSheetText.singles(offered,
-                String.valueOf(GameKey.singlesKey(tier.getAsInt())), !this.anyAffordable(offered))),
-                this.anchorAt((band.top() + band.bottom()) / 2, band.bottom() - band.top())));
+        return this.buttonAt(point).stream().mapToObj(this::stripSpotOf).findFirst();
+    }
+
+    /** The tooltip of {@code tier}'s numeral strip. */
+    private TooltipSpot stripSpotOf(int tier) {
+        List<UpgradeNode> offered = this.offeredSingles(tier);
+        Band band = this.layout.orElseThrow().bandOf(tier);
+        return new TooltipSpot(new SheetTooltip(TooltipKey.of("upgrade-singles", String.valueOf(tier)),
+                UpgradeSheetText.singles(offered, String.valueOf(GameKey.singlesKey(tier)), !this.anyAffordable(offered))),
+                this.anchorAt((band.top() + band.bottom()) / 2, band.bottom() - band.top()));
     }
 
     /** A locked tier's gate line, or its numeral strip: the gate's numbers, which the line has no room to write. */
     private Optional<TooltipSpot> gateSpot(Point point) {
-        if (this.layout.isEmpty()) {
-            return Optional.empty();
-        }
         float x = point.x - this.originX();
         float y = point.y - this.getInsets().top;
         UpgradeTree tree = this.tower.upgradeTree();
-        return this.layout.get().bands().stream()
+        return this.layout.stream().flatMap(laid -> laid.bands().stream())
                 .filter(band -> !tree.isOpen(band.tier(), this.tower, this.context))
                 .filter(band -> UpgradeTreePainter.gateBox(band).contains(x, y)
                         || UpgradeTreePainter.stripBox(band).contains(x, y))
@@ -237,14 +234,18 @@ public class PanelUpgradeTree extends JPanel implements EconomyListener {
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-        if (this.tower == null || this.states.isEmpty() || this.layout.isEmpty()) {
+        if (this.tower == null || this.states.isEmpty()) {
             return;
         }
+        this.layout.ifPresent(laid -> this.paintTree(g, laid));
+    }
+
+    private void paintTree(Graphics g, UpgradeTreeLayout laid) {
         Graphics2D g2 = (Graphics2D) g.create();
         try {
             g2.translate(this.originX(), this.getInsets().top);
             UpgradeTree tree = this.tower.upgradeTree();
-            new UpgradeTreePainter(this.layout.get(), tree, TowerSpriteFrameBuilder.bodyLookOf(this.tower),
+            new UpgradeTreePainter(laid, tree, TowerSpriteFrameBuilder.bodyLookOf(this.tower),
                     this.tower.getType()).paint(g2, this.states, this.highlight(), this.showing(),
                     tree.highestOpenTier(this.tower, this.context), this.floors());
         } finally {
@@ -289,7 +290,7 @@ public class PanelUpgradeTree extends JPanel implements EconomyListener {
             List<UpgradeNode> offered = this.offeredSingles(tier);
             if (!offered.isEmpty()) {
                 floors.add(new Floor.Singles(!this.anyAffordable(offered),
-                        this.hoveredTier.isPresent() && this.hoveredTier.getAsInt() == tier));
+                        this.hoveredTier.equals(OptionalInt.of(tier))));
             } else if (this.allOwned(tree.singlesIn(tier))) {
                 floors.add(new Floor.Bought());
             } else {
@@ -318,16 +319,22 @@ public class PanelUpgradeTree extends JPanel implements EconomyListener {
     }
 
     private Highlight highlight() {
-        if (this.hoveredTier.isPresent() && !this.levelEnded) {
-            Map<UpgradeNode, Mark> marks = new HashMap<>();
-            this.offeredSingles(this.hoveredTier.getAsInt()).forEach(node -> marks.put(node, Mark.PATH));
-            return new Highlight(Optional.empty(), marks, Optional.empty());
-        }
-        if (this.hovered.isEmpty() || this.hover.isEmpty()) {
-            return new Highlight(Optional.empty(), Map.of(), this.hoveredSlot);
-        }
+        return this.hoveredTier.stream().filter(_ -> !this.levelEnded).mapToObj(this::singlesHighlight).findFirst()
+                .or(() -> this.hover.filter(_ -> this.hovered.isPresent()).map(this::nodeHighlight))
+                .orElseGet(() -> new Highlight(Optional.empty(), Map.of(), this.hoveredSlot));
+    }
+
+    /** What the singles of {@code tier}'s strip would buy. */
+    private Highlight singlesHighlight(int tier) {
         Map<UpgradeNode, Mark> marks = new HashMap<>();
-        switch (this.hover.get()) {
+        this.offeredSingles(tier).forEach(node -> marks.put(node, Mark.PATH));
+        return new Highlight(Optional.empty(), marks, Optional.empty());
+    }
+
+    /** What a click on the hovered node, which would do {@code hover}, changes. */
+    private Highlight nodeHighlight(UpgradeHover hover) {
+        Map<UpgradeNode, Mark> marks = new HashMap<>();
+        switch (hover) {
             case UpgradeHover.Buying buying -> {
                 buying.path().locksOut().forEach(locked -> marks.put(locked, Mark.CRACK));
                 buying.path().steps().forEach(step -> marks.put(step, Mark.PATH));
@@ -370,24 +377,22 @@ public class PanelUpgradeTree extends JPanel implements EconomyListener {
     }
 
     private void clicked(MouseEvent event) {
-        OptionalInt tier = this.buttonAt(event.getPoint());
-        if (tier.isPresent() && SwingUtilities.isLeftMouseButton(event)) {
-            this.buySingles(tier.getAsInt());
-            return;
-        }
-        Optional<UpgradeNode> node = this.nodeAt(event.getPoint());
-        if (node.filter(this::clickable).isEmpty()) {
-            return;
-        }
-        UpgradeNodeState.Look look = this.states.get(node.get()).look();
+        OptionalInt strip = SwingUtilities.isLeftMouseButton(event) ? this.buttonAt(event.getPoint()) : OptionalInt.empty();
+        strip.ifPresentOrElse(this::buySingles,
+                () -> this.nodeAt(event.getPoint()).filter(this::clickable).ifPresent(node -> this.clicked(event, node)));
+    }
+
+    /** A click on {@code node}: a downgrade or a switch asks first, a purchase buys. */
+    private void clicked(MouseEvent event, UpgradeNode node) {
+        UpgradeNodeState.Look look = this.states.get(node).look();
         boolean allowed = UpgradeTree.changesAllowed(this.context);
         boolean settled = look == UpgradeNodeState.Look.OWNED || look == UpgradeNodeState.Look.SWITCHABLE;
         if (SwingUtilities.isRightMouseButton(event) && look == UpgradeNodeState.Look.OWNED && allowed) {
-            this.askToDowngrade(node.get());
+            this.askToDowngrade(node);
         } else if (SwingUtilities.isLeftMouseButton(event) && look == UpgradeNodeState.Look.SWITCHABLE && allowed) {
-            this.askToSwitch(node.get());
+            this.askToSwitch(node);
         } else if (SwingUtilities.isLeftMouseButton(event) && !settled) {
-            this.tower.buyPath(node.get());
+            this.tower.buyPath(node);
             this.refresh();
         }
     }
@@ -503,19 +508,16 @@ public class PanelUpgradeTree extends JPanel implements EconomyListener {
 
     /** The tier whose singles' button is under {@code point}, while it shows. */
     private OptionalInt buttonAt(Point point) {
-        if (this.tower == null || this.layout.isEmpty() || this.levelEnded) {
+        if (this.tower == null || this.levelEnded) {
             return OptionalInt.empty();
         }
         float x = point.x - this.originX();
         float y = point.y - this.getInsets().top;
-        for (Band band : this.layout.get().bands()) {
-            if (UpgradeTreePainter.stripBox(band).contains(x, y)
-                    && this.tower.upgradeTree().isOpen(band.tier(), this.tower, this.context)
-                    && !this.offeredSingles(band.tier()).isEmpty()) {
-                return OptionalInt.of(band.tier());
-            }
-        }
-        return OptionalInt.empty();
+        return this.layout.stream().flatMap(laid -> laid.bands().stream())
+                .filter(band -> UpgradeTreePainter.stripBox(band).contains(x, y)
+                        && this.tower.upgradeTree().isOpen(band.tier(), this.tower, this.context)
+                        && !this.offeredSingles(band.tier()).isEmpty())
+                .mapToInt(Band::tier).findFirst();
     }
 
     /**
@@ -533,13 +535,11 @@ public class PanelUpgradeTree extends JPanel implements EconomyListener {
     }
 
     private Rectangle boundsOf(UpgradeNode node) {
-        Optional<Spot> spot = this.layout.flatMap(laid -> laid.spotOf(node));
-        if (spot.isEmpty()) {
-            return new Rectangle(0, this.getHeight() / 2, 0, 0);
-        }
-        float size = spot.get().size();
-        return new Rectangle(Math.round(this.originX() + spot.get().x() - size / 2),
-                Math.round(this.getInsets().top + spot.get().y() - size / 2), Math.round(size), Math.round(size));
+        return this.layout.flatMap(laid -> laid.spotOf(node)).map(spot -> {
+            float size = spot.size();
+            return new Rectangle(Math.round(this.originX() + spot.x() - size / 2),
+                    Math.round(this.getInsets().top + spot.y() - size / 2), Math.round(size), Math.round(size));
+        }).orElseGet(() -> new Rectangle(0, this.getHeight() / 2, 0, 0));
     }
 
     /** The tree's left edge: centred, on a whole pixel so its lines stay sharp. */

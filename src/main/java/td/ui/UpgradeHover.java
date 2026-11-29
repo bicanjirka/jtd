@@ -50,12 +50,12 @@ sealed interface UpgradeHover {
         UpgradeState owned = tower.upgrades();
         boolean allowed = UpgradeTree.changesAllowed(world);
         if (!owned.owns(node.id())) {
-            Optional<UpgradeSwitch> change = tree.switchFor(node, tower, world);
-            if (change.isPresent()) {
-                return new Switching(change.get(), tower.refundFor(change.get()), allowed);
-            }
-            UpgradePath path = tree.planPath(node, tower, world);
-            return new Buying(path, world.economy().shortOf(path.total()));
+            Optional<UpgradeHover> switching = tree.switchFor(node, tower, world)
+                    .map(change -> new Switching(change, tower.refundFor(change), allowed));
+            return switching.orElseGet(() -> {
+                UpgradePath path = tree.planPath(node, tower, world);
+                return new Buying(path, world.economy().shortOf(path.total()));
+            });
         }
         UpgradeRemoval removal = tree.removalFor(node, tower, world);
         return new Downgrading(removal, tower.refundFor(removal), tree.newlyLockedOut(removal.kept(), owned), allowed);

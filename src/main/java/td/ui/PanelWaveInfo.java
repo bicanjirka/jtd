@@ -235,9 +235,9 @@ public class PanelWaveInfo extends JPanel {
             g2.fillRect(0, 0, getWidth(), getHeight());
             int x = 0;
             Optional<WavesReadout.Skull> skull = this.heading.skull();
+            skull.ifPresent(shown -> StatusIcon.paintStillSkull(g2, shown.kind(), shown.state(), 0,
+                    (HEIGHT - SKULL_SIZE) / 2f, SKULL_SIZE));
             if (skull.isPresent()) {
-                StatusIcon.paintStillSkull(g2, skull.get().kind(), skull.get().state(), 0,
-                        (HEIGHT - SKULL_SIZE) / 2f, SKULL_SIZE);
                 x = SKULL_SIZE + GAP;
             }
             g2.setFont(skull.isPresent() ? TITLE_FONT : Hud.LABEL_FONT);

@@ -168,10 +168,9 @@ final class EnemySprites {
         float farEdge = Math.max(1f / device, scale * FAR_EDGE_SHARE);
         boolean grounded = form.hover() == 0f;
 
-        Rectangle2D reach = top.getBounds2D();
-        if (row.detail().isPresent()) {
-            reach = reach.createUnion(turn.createTransformedShape(row.detail().get().shape().at(scale)).getBounds2D());
-        }
+        Rectangle2D reach = row.detail()
+                .map(detail -> top.getBounds2D().createUnion(turn.createTransformedShape(detail.shape().at(scale)).getBounds2D()))
+                .orElseGet(top::getBounds2D);
         double left = reach.getMinX() - rim;
         double right = reach.getMaxX() + (grounded ? scale * SHADOW_SIDEWAYS : 0);
         double up = reach.getMinY() - detailLift - rim;
@@ -200,8 +199,7 @@ final class EnemySprites {
             side(g, cap, toward(tones.shade(), tones.body(), 0.35f), 0f, -capLift, device);
             face(g, cap, capTones, -capLift, rim, farEdge * form.capShare());
         }
-        if (row.detail().isPresent()) {
-            EnemyLooks.Detail detail = row.detail().get();
+        row.detail().ifPresent(detail -> {
             Shape shape = turn.createTransformedShape(detail.shape().at(scale));
             Tones detailTones = light.on(Tones.of(detail.color()));
             if (form.detailHeight() > 0f) {
@@ -211,7 +209,7 @@ final class EnemySprites {
                 g.setColor(detail.color());
                 g.fill(moved(shape, 0, -capLift));
             }
-        }
+        });
         if (form.glossy()) {
             float spread = form.capShare() > 0f ? form.capShare() : 1f;
             Shape glint = AffineTransform.getRotateInstance(-0.7).createTransformedShape(

@@ -362,22 +362,13 @@ final class TowerSheetText {
     }
 
     private static SheetIcon conditionIcon(TowerBuffState state) {
-        IconFace face = TermLooks.faceOf(state.term());
-        if (state.stacks() > 0) {
-            face = face.withCorner(Integer.toString(state.stacks()));
-        }
+        IconFace plain = TermLooks.faceOf(state.term());
+        IconFace counted = state.stacks() > 0 ? plain.withCorner(Integer.toString(state.stacks())) : plain;
+        IconFace face = state.remainingTicks().stream().mapToObj(remaining -> timed(counted, remaining, state.clockTicks()))
+                .findFirst().orElse(counted);
         List<SheetLine> rows = new ArrayList<>();
-        if (state.remainingTicks().isPresent()) {
-            int remaining = state.remainingTicks().getAsInt();
-            if (state.clockTicks() > 0) {
-                face = face.withElapsed(1f - (float) remaining / state.clockTicks());
-            }
-            if (remaining < TIME_LABEL_BELOW_TICKS) {
-                face = face.withBelow((int) Math.ceil(remaining / (double) TickRate.TICKS_PER_SECOND) + "s");
-            }
-            rows.add(Row.plain(Glyph.DOT, "Time left", TermNumbers.number(remaining / (float) TickRate.TICKS_PER_SECOND))
-                    .withGloss("s", ""));
-        }
+        state.remainingTicks().ifPresent(remaining -> rows.add(Row.plain(Glyph.DOT, "Time left",
+                TermNumbers.number(remaining / (float) TickRate.TICKS_PER_SECOND)).withGloss("s", "")));
         if (state.stacks() > 0) {
             rows.add(Row.plain(Glyph.DOT, "Stacks", TermNumbers.number(state.stacks())));
         }
@@ -385,6 +376,13 @@ final class TowerSheetText {
         rows.addAll(StatRowText.live(state.stats(), WORDING));
         return new SheetIcon(face, TooltipKey.ofTerm("condition", state.term()),
                 TermSheets.of(state.term(), state.detail(), rows));
+    }
+
+    /** {@code face} with the share of its clock gone, and the seconds left under it once they run low. */
+    private static IconFace timed(IconFace face, int remaining, int clockTicks) {
+        IconFace elapsed = clockTicks > 0 ? face.withElapsed(1f - (float) remaining / clockTicks) : face;
+        return remaining < TIME_LABEL_BELOW_TICKS
+                ? elapsed.withBelow((int) Math.ceil(remaining / (double) TickRate.TICKS_PER_SECOND) + "s") : elapsed;
     }
 
     private static List<SheetIcon> appliesIcons(List<AppliedEffect> applies) {

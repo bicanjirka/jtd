@@ -46,16 +46,18 @@ final class JustifiedLineBreaker {
                 used += gap + pieceWidth;
                 continue;
             }
-            Optional<Cut> cut = this.lastCutThatFits(piece, width - used - gap);
-            if (cut.isPresent()) {
-                line.add(piece.headBefore(cut.get()));
-                pieces.push(piece.tailAfter(cut.get()));
-            } else if (line.isEmpty()) {
-                // Wider than a whole line and unbreakable: it overflows rather than vanishing.
-                line.add(piece.text());
-            } else {
-                pieces.push(piece);
-            }
+            List<String> full = line;
+            this.lastCutThatFits(piece, width - used - gap).ifPresentOrElse(cut -> {
+                full.add(piece.headBefore(cut));
+                pieces.push(piece.tailAfter(cut));
+            }, () -> {
+                if (full.isEmpty()) {
+                    // Wider than a whole line and unbreakable: it overflows rather than vanishing.
+                    full.add(piece.text());
+                } else {
+                    pieces.push(piece);
+                }
+            });
             lines.add(TextLine.stretched(line));
             line = new ArrayList<>();
             used = 0;

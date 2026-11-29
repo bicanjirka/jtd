@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /**
  * Where every node of a tree sits on the Upgrades panel, in pixels, {@value #WIDTH} wide, from the tower's
@@ -316,12 +317,13 @@ record UpgradeTreeLayout(List<Band> bands, Map<UpgradeNode, Spot> spots, List<Fr
             Map<UpgradeNode, UpgradeNode> bySide = new LinkedHashMap<>();
             Set<UpgradeCluster> clusters = new HashSet<>();
             for (UpgradeNode node : nodes) {
-                Optional<UpgradeNode> side = this.tree.branchOf(node);
-                if (side.isEmpty() || bySide.putIfAbsent(side.get(), node) != null) {
-                    throw new IllegalArgumentException(sharers(nodes) + " share a slot but don't each come after a"
-                            + " different member of one cluster");
+                Supplier<IllegalArgumentException> unshared = () -> new IllegalArgumentException(sharers(nodes)
+                        + " share a slot but don't each come after a different member of one cluster");
+                UpgradeNode side = this.tree.branchOf(node).orElseThrow(unshared);
+                if (bySide.putIfAbsent(side, node) != null) {
+                    throw unshared.get();
                 }
-                clusters.add(this.tree.clusterOf(side.get()).orElseThrow());
+                clusters.add(this.tree.clusterOf(side).orElseThrow());
             }
             if (clusters.size() != 1) {
                 throw new IllegalArgumentException(sharers(nodes) + " share a slot but come after different clusters");
@@ -404,13 +406,9 @@ record UpgradeTreeLayout(List<Band> bands, Map<UpgradeNode, Spot> spots, List<Fr
                         .map(this::endOf).orElseGet(() -> this.endOf(node));
                 boolean either = node.requires().requiredNodes().size() < mentioned.size();
                 Optional<UpgradeCluster> named = either ? this.clusterOfAll(mentioned) : Optional.empty();
-                if (named.isPresent()) {
-                    needs.add(new Need(this.endOf(named.get()), to));
-                    continue;
-                }
-                mentioned.stream().map(id -> this.tree.node(id).orElseThrow()).filter(this.spots::containsKey)
+                named.ifPresentOrElse(cluster -> needs.add(new Need(this.endOf(cluster), to)), () -> mentioned.stream().map(id -> this.tree.node(id).orElseThrow()).filter(this.spots::containsKey)
                         .sorted(Comparator.comparingDouble(before -> this.spots.get(before).x()))
-                        .forEach(before -> needs.add(new Need(this.endOf(before), to)));
+                        .forEach(before -> needs.add(new Need(this.endOf(before), to))));
             }
             return List.copyOf(needs);
         }
@@ -450,11 +448,10 @@ record UpgradeTreeLayout(List<Band> bands, Map<UpgradeNode, Spot> spots, List<Fr
                 return List.of(new Point(rightward ? from.right() : from.left(), from.y()),
                         new Point(rightward ? to.left() : to.right(), to.y()));
             }
-            float x = from.x();
-            if (from.cluster().isPresent()) {
-                float clear = from.left() + from.cluster().get().name().length() * LABEL_LETTER + LABEL_PAD;
-                x = Math.clamp(to.x(), Math.min(clear, from.right() - 8f), from.right() - 8f);
-            }
+            float x = from.cluster().map(cluster -> {
+                float clear = from.left() + cluster.name().length() * LABEL_LETTER + LABEL_PAD;
+                return Math.clamp(to.x(), Math.min(clear, from.right() - 8f), from.right() - 8f);
+            }).orElse(from.x());
             if (Math.abs(x - to.x()) < 0.5f) {
                 return List.of(new Point(x, from.top()), new Point(x, to.bottom()));
             }

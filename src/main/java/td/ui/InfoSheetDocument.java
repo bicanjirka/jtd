@@ -217,10 +217,8 @@ final class InfoSheetDocument {
         StyleConstants.setBold(name, true);
         this.insert(" " + header.name() + "\t", name);
         Optional<Color> badgeColor = Java2DFrameRenderer.rankBadgePalette(header.badge()).map(Java2DFrameRenderer::colorFor);
-        if (badgeColor.isPresent()) {
-            this.icon(new PaintedIcon(GLYPH_BOX, GLYPH_BOX,
-                    g2 -> this.renderer.paintRankBadgeGlyph(g2, header.badge(), BADGE_SIZE)));
-        }
+        badgeColor.ifPresent(_ -> this.icon(new PaintedIcon(GLYPH_BOX, GLYPH_BOX,
+                g2 -> this.renderer.paintRankBadgeGlyph(g2, header.badge(), BADGE_SIZE))));
         SimpleAttributeSet rank = colored(badgeColor.orElse(PROSE_COLOR));
         StyleConstants.setFontSize(rank, RANK_FONT_SIZE);
         this.insert(" " + header.rank(), rank);
@@ -271,8 +269,8 @@ final class InfoSheetDocument {
             }));
         }
         this.insert("\t", new SimpleAttributeSet());
+        bar.fate().ifPresent(fate -> this.insert(fate, colored(GONE_COLOR)));
         if (gone) {
-            this.insert(bar.fate().get(), colored(GONE_COLOR));
             return;
         }
         for (int i = 0; i < bar.tallies().size(); i++) {
@@ -368,13 +366,10 @@ final class InfoSheetDocument {
 
     /** A face where there is one, else the glyph in its tone. */
     private void mark(SheetLine.Glyph glyph, Optional<Palette> tone, Optional<IconFace> face) {
-        if (face.isPresent()) {
-            IconFace shown = face.get();
-            this.icon(new PaintedIcon(TermIconPainter.MENTION, TermIconPainter.MENTION,
-                    g2 -> paintFace(g2, shown, TermIconPainter.MENTION)));
-            return;
-        }
-        this.icon(new PaintedIcon(GLYPH_BOX, GLYPH_BOX, g2 -> this.renderer.paintRowGlyph(g2, glyph, tone, GLYPH_SIZE)));
+        this.icon(face.map(shown -> new PaintedIcon(TermIconPainter.MENTION, TermIconPainter.MENTION,
+                        g2 -> paintFace(g2, shown, TermIconPainter.MENTION)))
+                .orElseGet(() -> new PaintedIcon(GLYPH_BOX, GLYPH_BOX,
+                        g2 -> this.renderer.paintRowGlyph(g2, glyph, tone, GLYPH_SIZE))));
     }
 
     private static void paintArrow(Graphics2D g2, boolean up, Color color) {
@@ -389,12 +384,11 @@ final class InfoSheetDocument {
     }
 
     private void sentence(SheetLine.Sentence sentence) {
-        if (sentence.glyph().isPresent()) {
-            SheetLine.Glyph glyph = sentence.glyph().get();
-            Optional<Palette> tone = sentence.tone();
+        Optional<Palette> tone = sentence.tone();
+        sentence.glyph().ifPresent(glyph -> {
             this.icon(new PaintedIcon(GLYPH_BOX, GLYPH_BOX, g2 -> this.renderer.paintRowGlyph(g2, glyph, tone, GLYPH_SIZE)));
             this.insert(" ", new SimpleAttributeSet());
-        }
+        });
         this.spans(sentence.text(), colored(Hud.FOREGROUND));
     }
 
@@ -406,16 +400,15 @@ final class InfoSheetDocument {
                 case TermText.Mention mention -> {
                     this.hover = Optional.of(new HoverRun.MentionRun(mention));
                     SimpleAttributeSet title = new SimpleAttributeSet(plain);
-                    Optional<StatLooks.StatLook> stat = StatLooks.statOf(mention.term()).map(StatLooks::of);
-                    if (stat.isPresent()) {
-                        this.mark(stat.get().glyph(), stat.get().tone(), stat.get().face());
-                        StyleConstants.setForeground(title, stat.get().word());
-                    } else {
+                    StatLooks.statOf(mention.term()).map(StatLooks::of).ifPresentOrElse(stat -> {
+                        this.mark(stat.glyph(), stat.tone(), stat.face());
+                        StyleConstants.setForeground(title, stat.word());
+                    }, () -> {
                         IconFace face = TermLooks.faceOf(mention.term());
                         this.icon(new PaintedIcon(TermIconPainter.MENTION, TermIconPainter.MENTION,
                                 g2 -> paintFace(g2, face, TermIconPainter.MENTION)));
                         StyleConstants.setForeground(title, TermIconPainter.ink(face.tone()));
-                    }
+                    });
                     this.insert(" " + mention.term().title(), title);
                     this.hover = Optional.empty();
                 }

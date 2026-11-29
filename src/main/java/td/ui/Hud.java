@@ -299,7 +299,7 @@ public final class Hud {
 
     static Color borderFor(ControlFace face, ButtonModel model, boolean enabled) {
         boolean hot = model.isRollover() || model.isPressed();
-        if (face.accent().isEmpty()) {
+        return face.accent().map(accent -> accentBorderFor(face, accent, model, enabled, hot)).orElseGet(() -> {
             if (!enabled) {
                 return BORDER_DISABLED;
             }
@@ -307,8 +307,10 @@ public final class Hud {
                 return face.selectedColor().orElse(FOREGROUND);
             }
             return hot ? BORDER_HOVER : BORDER_IDLE;
-        }
-        Color accent = face.accent().get();
+        });
+    }
+
+    private static Color accentBorderFor(ControlFace face, Color accent, ButtonModel model, boolean enabled, boolean hot) {
         if (!enabled) {
             return withAlpha(accent, DIM_BORDER / 2);
         }

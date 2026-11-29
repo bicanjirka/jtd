@@ -16,7 +16,6 @@ import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
-import java.util.Optional;
 
 /**
  * Paints a term's icon: its pictogram on a tinted tile inside its frame, with the live state an {@link IconFace}
@@ -94,17 +93,17 @@ public final class TermIconPainter {
     }
 
     private static void paintSymbol(Graphics2D g, IconFace face, float k, Color ink, Color fill) {
-        Optional<Pictogram> pictogram = PictogramCatalogue.of(face.pictogram());
-        if (pictogram.isEmpty()) {
-            paintMonogram(g, face.monogram(), k, ink);
-            return;
-        }
+        PictogramCatalogue.of(face.pictogram()).ifPresentOrElse(pictogram -> paintPictogram(g, pictogram, k, ink, fill),
+                () -> paintMonogram(g, face.monogram(), k, ink));
+    }
+
+    private static void paintPictogram(Graphics2D g, Pictogram pictogram, float k, Color ink, Color fill) {
         Graphics2D s = (Graphics2D) g.create();
         try {
             s.translate(2.75 * k, 2.75 * k);
             float scale = 14.5f * k / Pictogram.UNIT;
             s.scale(scale, scale);
-            paintLayers(s, pictogram.get(), ink, fill);
+            paintLayers(s, pictogram, ink, fill);
         } finally {
             s.dispose();
         }
@@ -175,14 +174,13 @@ public final class TermIconPainter {
     }
 
     private static void paintBar(Graphics2D g, IconFace face, float k, int size, Color ink) {
-        if (face.bar().isEmpty()) {
-            return;
-        }
-        float width = size - 5f * k;
-        g.setColor(new Color(0, 0, 0, 170));
-        g.fill(new Rectangle2D.Float(2.5f * k, size - 4.6f * k, width, 2.2f * k));
-        g.setColor(ink);
-        g.fill(new Rectangle2D.Float(2.5f * k, size - 4.6f * k, (float) (width * face.bar().getAsDouble()), 2.2f * k));
+        face.bar().ifPresent(bar -> {
+            float width = size - 5f * k;
+            g.setColor(new Color(0, 0, 0, 170));
+            g.fill(new Rectangle2D.Float(2.5f * k, size - 4.6f * k, width, 2.2f * k));
+            g.setColor(ink);
+            g.fill(new Rectangle2D.Float(2.5f * k, size - 4.6f * k, (float) (width * bar), 2.2f * k));
+        });
     }
 
     private static void paintWard(Graphics2D g, IconFace face, float k, int size, Color fill) {

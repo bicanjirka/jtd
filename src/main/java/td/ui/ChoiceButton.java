@@ -20,7 +20,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.OptionalInt;
 
 /**
  * A button showing the chosen item's icon and title in its colours; a click opens the list of every item, all of it
@@ -101,12 +100,8 @@ final class ChoiceButton<T> {
     }
 
     private Optional<TooltipSpot> spotAt(Point point) {
-        OptionalInt row = this.list.rowAt(point);
-        if (row.isEmpty()) {
-            return Optional.empty();
-        }
-        return this.choices.tooltipAt(row.getAsInt())
-                .map(tooltip -> new TooltipSpot(tooltip, this.list.rowBounds(row.getAsInt())));
+        return this.list.rowAt(point).stream().mapToObj(row -> this.choices.tooltipAt(row)
+                .map(tooltip -> new TooltipSpot(tooltip, this.list.rowBounds(row)))).flatMap(Optional::stream).findFirst();
     }
 
     JComponent component() {

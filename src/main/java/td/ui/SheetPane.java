@@ -1,7 +1,6 @@
 package td.ui;
 
 import td.ui.render.InfoSheet;
-import td.ui.render.SheetIcon;
 import td.ui.render.SheetLine;
 import td.util.ThreadConfined;
 
@@ -21,7 +20,6 @@ import java.io.Serial;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.OptionalInt;
 
 /**
  * Shows an {@link InfoSheet} and finds what its pointer rests on. Mentions, icon rows and rows that open a
@@ -163,27 +161,30 @@ final class SheetPane extends JTextPane {
     private Optional<HoverTarget> iconAt(Point point, Element element, HoverRun.IconRowRun run)
             throws BadLocationException {
         Rectangle box = this.modelToView2D(element.getStartOffset()).getBounds();
-        OptionalInt index = run.layout().iconAt(point.x - box.x, point.y - box.y);
-        if (index.isEmpty()) {
-            return Optional.empty();
-        }
-        SheetIcon icon = run.row().icons().get(index.getAsInt());
-        Point cell = run.layout().cell(index.getAsInt());
-        Rectangle bounds = new Rectangle(box.x + cell.x, box.y + cell.y, TermIconPainter.ROW, TermIconPainter.ROW);
-        return Optional.of(new HoverTarget.Icon(icon, bounds));
+        return run.layout().iconAt(point.x - box.x, point.y - box.y).stream()
+                .mapToObj(index -> iconTarget(run, box, index)).findFirst();
+    }
+
+    /** Icon {@code index} of {@code run}, laid out in {@code box}. */
+    private static HoverTarget iconTarget(HoverRun.IconRowRun run, Rectangle box, int index) {
+        Point cell = run.layout().cell(index);
+        return new HoverTarget.Icon(run.row().icons().get(index),
+                new Rectangle(box.x + cell.x, box.y + cell.y, TermIconPainter.ROW, TermIconPainter.ROW));
     }
 
     private Optional<HoverTarget> slotAt(Point point, Element element, HoverRun.SlotRowRun run)
             throws BadLocationException {
         Rectangle box = this.modelToView2D(element.getStartOffset()).getBounds();
         List<SheetLine.MagazineSlot> slots = run.row().slots();
-        OptionalInt index = run.layout().slotAt(point.x - box.x, point.y - box.y, slots.size());
-        if (index.isEmpty()) {
-            return Optional.empty();
-        }
+        return run.layout().slotAt(point.x - box.x, point.y - box.y, slots.size()).stream()
+                .mapToObj(index -> slotTarget(run, box, index)).flatMap(Optional::stream).findFirst();
+    }
+
+    /** Slot {@code index} of {@code run}, laid out in {@code box}, if it has a tooltip. */
+    private static Optional<HoverTarget> slotTarget(HoverRun.SlotRowRun run, Rectangle box, int index) {
         int slot = run.layout().slot();
-        Rectangle bounds = new Rectangle(box.x + run.layout().left(index.getAsInt()), box.y, slot, slot);
-        return slots.get(index.getAsInt()).tooltip().map(tooltip -> new HoverTarget.Row(tooltip, bounds));
+        Rectangle bounds = new Rectangle(box.x + run.layout().left(index), box.y, slot, slot);
+        return run.row().slots().get(index).tooltip().map(tooltip -> new HoverTarget.Row(tooltip, bounds));
     }
 
     /**

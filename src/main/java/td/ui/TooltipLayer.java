@@ -188,28 +188,18 @@ public final class TooltipLayer {
             if (offer == null) {
                 continue;
             }
-            Optional<SheetTooltip> now = offer.get();
-            if (now.isPresent()) {
-                open.panel().show(now.get().sheet());
-            } else {
-                this.closeFrom(open.depth());
-            }
+            offer.get().ifPresentOrElse(now -> open.panel().show(now.sheet()), () -> this.closeFrom(open.depth()));
         }
     }
 
     /** {@code source} now shows {@code sheet}: a tooltip it opened takes its key's new content, or shows Expired. */
     void sheetChanged(SheetPane source, InfoSheet sheet) {
         for (Open open : new ArrayList<>(this.opened)) {
-            Optional<InfoSheet> from = this.sheetOf(open.source(), source, sheet);
-            if (from.isEmpty() || open.key().id().startsWith(TERM_KIND)) {
+            if (open.key().id().startsWith(TERM_KIND)) {
                 continue;
             }
-            Optional<InfoSheet> next = from.get().tooltipFor(open.key());
-            if (next.isPresent()) {
-                open.panel().show(next.get());
-            } else {
-                open.panel().showExpired();
-            }
+            this.sheetOf(open.source(), source, sheet).ifPresent(from -> from.tooltipFor(open.key())
+                    .ifPresentOrElse(open.panel()::show, open.panel()::showExpired));
         }
     }
 
@@ -239,16 +229,19 @@ public final class TooltipLayer {
     /** The pointer rests on {@code spot} of {@code source}, a source at {@code depth}, or on none of its spots. */
     private void pointerOn(Component source, int depth, Optional<TooltipSpot> spot) {
         this.watchChild(depth + 1, spot.map(on -> on.tooltip().key()));
-        if (spot.isEmpty()) {
+        spot.ifPresentOrElse(on -> this.pend(source, depth, on), () -> {
             this.openTimer.stop();
             this.pending = null;
-            return;
-        }
-        SheetTooltip tooltip = spot.get().tooltip();
+        });
+    }
+
+    /** Opens {@code spot}'s tooltip a moment from now, unless it is the one already waiting to open. */
+    private void pend(Component source, int depth, TooltipSpot spot) {
+        SheetTooltip tooltip = spot.tooltip();
         if (this.pending != null && this.pending.source() == source && this.pending.tooltip().key().equals(tooltip.key())) {
             return;
         }
-        Rectangle anchor = SwingUtilities.convertRectangle(source, spot.get().bounds(), this.layer);
+        Rectangle anchor = SwingUtilities.convertRectangle(source, spot.bounds(), this.layer);
         this.pending = new Pending(depth, tooltip, source, anchor);
         this.openTimer.restart();
     }
@@ -259,8 +252,8 @@ public final class TooltipLayer {
      */
     private void watchChild(int depth, Optional<TooltipKey> target) {
         boolean open = this.opened.stream().anyMatch(shown -> shown.depth() == depth);
-        boolean onIt = target.isPresent() && this.opened.stream()
-                .anyMatch(shown -> shown.depth() == depth && shown.key().equals(target.get()));
+        boolean onIt = target.map(key -> this.opened.stream()
+                .anyMatch(shown -> shown.depth() == depth && shown.key().equals(key))).orElse(false);
         if (!open || onIt) {
             this.childCloseTimer.stop();
         } else if (!this.childCloseTimer.isRunning()) {
@@ -275,13 +268,11 @@ public final class TooltipLayer {
     }
 
     private void buttonEntered(Component button) {
-        Optional<SheetTooltip> offer = this.buttons.get(button).get();
-        if (offer.isEmpty()) {
-            return;
-        }
-        Rectangle anchor = SwingUtilities.convertRectangle(button.getParent(), button.getBounds(), this.layer);
-        this.pending = new Pending(0, offer.get(), button, anchor);
-        this.openTimer.restart();
+        this.buttons.get(button).get().ifPresent(offer -> {
+            Rectangle anchor = SwingUtilities.convertRectangle(button.getParent(), button.getBounds(), this.layer);
+            this.pending = new Pending(0, offer, button, anchor);
+            this.openTimer.restart();
+        });
     }
 
     void openPending() {
@@ -289,17 +280,18 @@ public final class TooltipLayer {
         if (request == null) {
             return;
         }
-        Optional<TooltipChain> next = this.chain.open(request.depth(), request.tooltip().key());
-        if (next.isEmpty()) {
-            return;
-        }
+        this.chain.open(request.depth(), request.tooltip().key()).ifPresent(next -> this.open(request, next));
+    }
+
+    /** Opens {@code request}'s tooltip, which makes {@code next} the open chain. */
+    private void open(Pending request, TooltipChain next) {
         this.closeFrom(request.depth() + 1);
         // The idle tooltips this one replaces are closed already; their grace must not close it too.
         if (this.idleDepth > request.depth()) {
             this.childCloseTimer.stop();
             this.idleDepth = NOTHING_IDLE;
         }
-        this.chain = next.get();
+        this.chain = next;
         TooltipPanel panel = new TooltipPanel();
         // Position 0 is the top of the layer; the default, -1, would put a chained tooltip under the one it came from.
         this.layer.add(panel, JLayeredPane.POPUP_LAYER, 0);

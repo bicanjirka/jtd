@@ -202,9 +202,9 @@ public class PanelHeader extends JPanel {
                 "The fastest speed. Sends the next wave if it is waiting."));
         tooltips.watchBelow(this.menu, () -> tooltip("Menu",
                 "Back to the level select. Asks first while the level is still being played."));
-        tooltips.watchBelow(this.restart, () -> this.restartWave.isPresent()
-                ? tooltip("Restart wave " + this.restartWave.getAsInt(), "Back to how it was sent.")
-                : tooltip("Restart wave", "Puts a wave back as it was sent, once one has been sent."));
+        tooltips.watchBelow(this.restart, () -> this.restartWave.stream()
+                .mapToObj(wave -> tooltip("Restart wave " + wave, "Back to how it was sent.")).findFirst()
+                .orElseGet(() -> tooltip("Restart wave", "Puts a wave back as it was sent, once one has been sent.")));
         this.tooltips = tooltips;
     }
 

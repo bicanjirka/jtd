@@ -20,7 +20,6 @@ import java.awt.event.KeyEvent;
 import java.io.Serial;
 import java.util.List;
 import java.util.Optional;
-import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
@@ -102,12 +101,8 @@ final class FieldCompleter {
     }
 
     private Optional<TooltipSpot> spotAt(Point point) {
-        OptionalInt row = this.list.rowAt(point);
-        if (row.isEmpty()) {
-            return Optional.empty();
-        }
-        return this.looks.tooltip(this.shown.get(row.getAsInt()))
-                .map(tooltip -> new TooltipSpot(tooltip, this.list.rowBounds(row.getAsInt())));
+        return this.list.rowAt(point).stream().mapToObj(row -> this.looks.tooltip(this.shown.get(row))
+                .map(tooltip -> new TooltipSpot(tooltip, this.list.rowBounds(row)))).flatMap(Optional::stream).findFirst();
     }
 
     /** Puts a handler before whatever the key did, which runs when the handler leaves the key alone. */
@@ -189,12 +184,8 @@ final class FieldCompleter {
         if (this.open) {
             return this.acceptSelected();
         }
-        Optional<Candidate> best = this.result.best();
-        if (this.typedBeforeCaret().isEmpty() || best.isEmpty()) {
-            this.field.transferFocus();
-        } else {
-            this.take(best.get());
-        }
+        this.result.best().filter(_ -> !this.typedBeforeCaret().isEmpty())
+                .ifPresentOrElse(this::take, this.field::transferFocus);
         return true;
     }
 

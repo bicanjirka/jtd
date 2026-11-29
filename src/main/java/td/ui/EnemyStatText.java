@@ -125,14 +125,10 @@ final class EnemyStatText {
         icons.addAll(entryIcons(traits, inspection.abilityEntries()));
         for (EnemyInspection.Immunity immunity : inspection.immunities()) {
             boolean shown = traits.stream().anyMatch(entry -> entry.immune() && entry.term() == immunity.kind());
-            if (immunity.keptOutBy().isEmpty() || shown) {
-                continue;
-            }
             EffectKind kind = immunity.kind();
-            icons.add(new SheetIcon(TermLooks.faceOf(kind).withWard(IconFace.Ward.IMMUNE),
-                    TooltipKey.ofTerm("immune", kind),
-                    TermSheets.of(kind, TermText.format("immune to {} while it has {}", kind,
-                            immunity.keptOutBy().get()), List.of())));
+            immunity.keptOutBy().filter(_ -> !shown).ifPresent(keptOutBy -> icons.add(new SheetIcon(
+                    TermLooks.faceOf(kind).withWard(IconFace.Ward.IMMUNE), TooltipKey.ofTerm("immune", kind),
+                    TermSheets.of(kind, TermText.format("immune to {} while it has {}", kind, keptOutBy), List.of()))));
         }
         return icons;
     }
@@ -175,23 +171,32 @@ final class EnemyStatText {
         } else if (kind.maxStacks() > 0 && effect.stacks() > 1) {
             face = face.withCorner(Integer.toString(effect.stacks()));
         }
-        if (effect.remainingTicks().isPresent() && effect.clockTicks().isPresent() && effect.clockTicks().getAsInt() > 0) {
-            int remaining = effect.remainingTicks().getAsInt();
-            face = face.withElapsed(1f - (float) remaining / effect.clockTicks().getAsInt());
-        }
-        if (effect.remainingTicks().isPresent() && effect.remainingTicks().getAsInt() < TIME_LABEL_BELOW_TICKS) {
-            face = face.withBelow((int) Math.ceil(effect.remainingTicks().getAsInt() / (double) TickRate.TICKS_PER_SECOND)
-                    + "s");
-        }
-        if (effect.fullness().isPresent()) {
-            face = face.withBar(effect.fullness().getAsDouble());
-        } else if (kind == EffectKind.SHIELD) {
+        return new SheetIcon(barred(timed(face, effect), effect), TooltipKey.ofTerm("effect", kind),
+                TermSheets.of(kind, kind.describe(), effectRows(effect)));
+    }
+
+    /** {@code face} with the share of its clock gone, and the seconds left under it once they run low. */
+    private static IconFace timed(IconFace face, EnemyInspection.EffectState effect) {
+        IconFace elapsed = effect.clockTicks().stream().filter(clock -> clock > 0).boxed()
+                .flatMap(clock -> effect.remainingTicks().stream()
+                        .mapToObj(remaining -> face.withElapsed(1f - (float) remaining / clock)))
+                .findFirst().orElse(face);
+        return effect.remainingTicks().stream().filter(remaining -> remaining < TIME_LABEL_BELOW_TICKS)
+                .mapToObj(remaining -> elapsed.withBelow(
+                        (int) Math.ceil(remaining / (double) TickRate.TICKS_PER_SECOND) + "s"))
+                .findFirst().orElse(elapsed);
+    }
+
+    /** {@code face} with the bar of how full its effect is, or on a shield of what its shares hold. */
+    private static IconFace barred(IconFace face, EnemyInspection.EffectState effect) {
+        return effect.fullness().stream().mapToObj(face::withBar).findFirst().orElseGet(() -> {
+            if (effect.kind() != EffectKind.SHIELD) {
+                return face;
+            }
             float max = (float) effect.shares().stream().mapToDouble(EnemyInspection.ShareState::max).sum();
             float left = (float) effect.shares().stream().mapToDouble(EnemyInspection.ShareState::amount).sum();
-            face = max > 0f ? face.withBar(left / max) : face;
-        }
-        return new SheetIcon(face, TooltipKey.ofTerm("effect", kind),
-                TermSheets.of(kind, kind.describe(), effectRows(effect)));
+            return max > 0f ? face.withBar(left / max) : face;
+        });
     }
 
     private static List<SheetLine> effectRows(EnemyInspection.EffectState effect) {
@@ -212,10 +217,9 @@ final class EnemyStatText {
                 : effect.sources() > 0 ? "Next share ends in" : "Time left");
         if (effect.phase().equals(Optional.of(EnemyInspection.CountPhase.HELD))) {
             rows.add(Row.plain(Glyph.DOT, timeLabel, "while its source lasts"));
-        } else if (effect.remainingTicks().isPresent()) {
-            rows.add(Row.plain(Glyph.DOT, timeLabel,
-                    TermNumbers.number(effect.remainingTicks().getAsInt() / TickRate.TICKS_PER_SECOND))
-                    .withGloss("s", ""));
+        } else {
+            effect.remainingTicks().ifPresent(remaining -> rows.add(Row.plain(Glyph.DOT, timeLabel,
+                    TermNumbers.number(remaining / TickRate.TICKS_PER_SECOND)).withGloss("s", "")));
         }
         for (EnemyInspection.ShareState share : effect.shares()) {
             rows.add(kind == EffectKind.SHIELD ? shieldShareRow(share) : healShareRow(share));
@@ -244,9 +248,9 @@ final class EnemyStatText {
     }
 
     private static String timeLeft(EnemyInspection.ShareState share) {
-        return share.remainingTicks().isPresent()
-                ? TermNumbers.number(share.remainingTicks().getAsInt() / TickRate.TICKS_PER_SECOND) + " s"
-                : "until broken";
+        return share.remainingTicks().stream()
+                .mapToObj(remaining -> TermNumbers.number(remaining / TickRate.TICKS_PER_SECOND) + " s")
+                .findFirst().orElse("until broken");
     }
 
     /** What the enemy's shields hold, by the damage they take, for the strip under its health. */
@@ -261,7 +265,7 @@ final class EnemyStatText {
             for (EnemyInspection.ShareState share : effect.shares()) {
                 if (share.restrictedTo().isEmpty()) {
                     any += share.amount();
-                } else if (share.restrictedTo().get() == DamageType.PHYSICAL) {
+                } else if (share.restrictedTo().equals(Optional.of(DamageType.PHYSICAL))) {
                     physical += share.amount();
                 } else {
                     magic += share.amount();

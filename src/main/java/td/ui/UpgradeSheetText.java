@@ -173,18 +173,14 @@ final class UpgradeSheetText {
             }
             lines.add(Row.plain(Glyph.CHEVRON, "Total", TermNumbers.cash(path.total())));
         }
-        if (path.block().isPresent()) {
-            UpgradePath.Block block = path.block().get();
-            lines.add(SheetLine.Sentence.marked(Glyph.CROSS, Palette.UPGRADE_GATE_UNMET,
-                    TermText.of("Blocked: " + block.choices().stream().map(UpgradeNode::displayName)
-                            .collect(Collectors.joining(" or ")) + " " + reasonPhrase(block.reason()))));
-        } else if (!buying.affordable()) {
-            lines.add(SheetLine.Sentence.marked(Glyph.CROSS, Palette.UPGRADE_GATE_UNMET,
-                    TermText.of("Short $" + buying.shortBy())));
-        } else {
-            lines.add(SheetLine.Sentence.marked(Glyph.CHECK, Palette.UPGRADE_GATE_MET,
-                    TermText.of(path.steps().size() == 1 ? "Click to buy" : "Click to buy all " + path.steps().size())));
-        }
+        lines.add(path.block().map(block -> SheetLine.Sentence.marked(Glyph.CROSS, Palette.UPGRADE_GATE_UNMET,
+                TermText.of("Blocked: " + block.choices().stream().map(UpgradeNode::displayName)
+                        .collect(Collectors.joining(" or ")) + " " + reasonPhrase(block.reason()))))
+                .orElseGet(() -> buying.affordable()
+                        ? SheetLine.Sentence.marked(Glyph.CHECK, Palette.UPGRADE_GATE_MET, TermText.of(
+                                path.steps().size() == 1 ? "Click to buy" : "Click to buy all " + path.steps().size()))
+                        : SheetLine.Sentence.marked(Glyph.CROSS, Palette.UPGRADE_GATE_UNMET,
+                                TermText.of("Short $" + buying.shortBy()))));
         List<String> lockedLines = lineNames(path.locksOut(), tree);
         if (!lockedLines.isEmpty()) {
             lines.add(Row.toned(Glyph.LOCK, Palette.UPGRADE_GATE_UNMET, "Locks out", ""));

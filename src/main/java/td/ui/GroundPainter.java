@@ -70,10 +70,10 @@ final class GroundPainter {
 
     /** The image of {@code layout}: the one it already has, unless the layout changed. */
     BufferedImage imageFor(Layout layout, GraphicsConfiguration configuration) {
-        if (this.painted.isEmpty() || !this.painted.get().layout().equals(layout)) {
-            this.painted = Optional.of(new Painted(layout, render(layout, configuration)));
-        }
-        return this.painted.get().image();
+        Painted kept = this.painted.filter(painted -> painted.layout().equals(layout))
+                .orElseGet(() -> new Painted(layout, render(layout, configuration)));
+        this.painted = Optional.of(kept);
+        return kept.image();
     }
 
     private static BufferedImage render(Layout layout, GraphicsConfiguration configuration) {

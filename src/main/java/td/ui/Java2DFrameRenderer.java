@@ -943,11 +943,10 @@ public final class Java2DFrameRenderer {
         EnemyLooks.Row row = EnemyLooks.of(body);
         g2.setColor(row.color());
         g2.fill(row.body().at(size));
-        if (row.detail().isPresent()) {
-            EnemyLooks.Detail detail = row.detail().get();
+        row.detail().ifPresent(detail -> {
             g2.setColor(detail.color());
             g2.fill(detail.shape().at(size));
-        }
+        });
     }
 
     /** A tower's icon as an info-panel glyph, centred on the origin and reaching {@code size} from it. */
@@ -1505,10 +1504,12 @@ public final class Java2DFrameRenderer {
             g2.draw(new Line2D.Float(shell.tailX(), shell.tailY(), x, y));
             g2.setStroke(defaultStroke);
         }
-        if (shell.kind().isPresent()) {
-            TowerSprites.paintShell(g2, shell.kind().get(), x, y, radius);
-            return;
-        }
+        shell.kind().ifPresentOrElse(kind -> TowerSprites.paintShell(g2, kind, x, y, radius),
+                () -> paintBall(g2, shell, x, y, radius));
+    }
+
+    /** A shell of no kind of its own: a lit ball in its colour. */
+    private static void paintBall(Graphics2D g2, CannonballDraw shell, float x, float y, float radius) {
         Tones tones = Tones.of(colorFor(shell.palette()));
         g2.setColor(tones.shade());
         g2.fill(new Ellipse2D.Float(x - radius, y - radius, radius * 2, radius * 2));

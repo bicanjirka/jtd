@@ -194,15 +194,16 @@ final class SuggestionList extends JComponent {
 
     /** Highlights the row at ({@code x}, {@code y}), and answers whether one that can be taken is there. */
     private boolean highlightAt(int x, int y) {
-        OptionalInt index = this.rowAt(new Point(x, y));
-        if (index.isEmpty() || !this.usable.test(index.getAsInt())) {
-            return false;
-        }
-        if (index.getAsInt() != this.selected) {
-            this.selected = index.getAsInt();
+        OptionalInt index = this.rowAt(new Point(x, y)).stream().filter(this.usable::test).findFirst();
+        index.ifPresent(this::moveSelectionTo);
+        return index.isPresent();
+    }
+
+    private void moveSelectionTo(int row) {
+        if (row != this.selected) {
+            this.selected = row;
             repaint();
         }
-        return true;
     }
 
     /** The row shown at {@code point}, whether or not it can be taken; empty off every row. */

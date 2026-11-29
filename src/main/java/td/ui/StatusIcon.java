@@ -18,7 +18,6 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Ellipse2D;
 import java.io.Serial;
-import java.util.OptionalInt;
 
 /**
  * One status bar entry: the term's framed face, then what it counts. The round is a skull per round, as many as fit,
@@ -306,16 +305,15 @@ final class StatusIcon extends JComponent {
             this.paintValue(g2, x, INFINITY_FONT, Java2DFrameRenderer.colorFor(Palette.TERM_STATUS_LIVES));
             return;
         }
-        OptionalInt hearts = this.readout.hearts();
-        if (hearts.isEmpty()) {
-            this.paintNumber(g2, x);
-            return;
-        }
+        this.readout.hearts().ifPresentOrElse(hearts -> this.paintHearts(g2, x, hearts), () -> this.paintNumber(g2, x));
+    }
+
+    private void paintHearts(Graphics2D g2, int x, int hearts) {
         Pictogram heart = PictogramCatalogue.of(this.term.key()).orElseThrow();
         g2.setColor(Java2DFrameRenderer.colorFor(Palette.TERM_STATUS_LIVES));
         double y = (this.getHeight() - HEART_SIZE) / 2.0;
         double scale = HEART_SIZE / (double) Pictogram.UNIT;
-        for (int i = 0; i < hearts.getAsInt(); i++) {
+        for (int i = 0; i < hearts; i++) {
             Graphics2D one = (Graphics2D) g2.create();
             one.translate(x + i * (HEART_SIZE + HEART_GAP), y);
             one.scale(scale, scale);
