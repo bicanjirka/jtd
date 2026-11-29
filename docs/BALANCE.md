@@ -91,6 +91,8 @@ marked `estimate`: one enemy alone on a test lane says little about a boss fight
 | Elite | a miniboss | everything, stronger, with stats an un-upgraded tower barely dents |
 | Boss | massive | everything at its strongest; only estimated |
 
+Every enemy gains something of its identity from Elite on.
+
 ### Health and bounty
 
 The Walker sets the ladder: 75, 138, 458, 1175 and 2400 health, so an Elite is worth more than two Veterans and a
@@ -104,7 +106,7 @@ The report's `fair` column is **the Walker's bounty at that rank × blind power 
 it is linear in power; up the ranks it is sublinear because the Walker's is. A bounty is written against it, not to
 it: the higher ranks pay less than their power asks, so a late round is harder without paying more. A bounty never
 falls as rank rises, so the Relay, whose calls pay more of its share the higher it stands, holds its Soldier bounty. Reinforcements a
-caller sends on a timer pay nothing, so what a round pays is bounded; the Warden's Drones still pay.
+caller sends on a timer pay nothing (`AbilitySpawnShape.unpaid()`), so what a round pays is bounded; the Warden's Drones still pay.
 
 ### Where the table stands
 
