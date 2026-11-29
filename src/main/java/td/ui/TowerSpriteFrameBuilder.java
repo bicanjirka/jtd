@@ -244,11 +244,11 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
 
     /** A Mortar's moment: a frame of the shot while one runs, else where the pump is since the shell dropped in. */
     static int strideOf(MortarTower tower, int gameTime) {
-        OptionalInt shot = tower.ticksSinceFired(gameTime, TowerFoundations.STRIDE_SHOT_FRAMES - 1);
+        OptionalInt shot = tower.ticksSinceFired(gameTime, MortarFoundation.STRIDE_SHOT_FRAMES - 1);
         if (shot.isPresent()) {
-            return TowerFoundations.strideShot(shot.getAsInt());
+            return MortarFoundation.strideShot(shot.getAsInt());
         }
-        return TowerFoundations.stridePump(ticksSinceLoaded(tower));
+        return MortarFoundation.stridePump(ticksSinceLoaded(tower));
     }
 
     /**
@@ -260,7 +260,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         if (coolDown <= 0f) {
             return Double.POSITIVE_INFINITY;
         }
-        return (1f - TowerFoundations.MORTAR_LOADED_AT - coolDown) * tower.reloadTicks();
+        return (1f - MortarFoundation.MORTAR_LOADED_AT - coolDown) * tower.reloadTicks();
     }
 
     private static List<LoadedShell> shellsOf(List<ShellKind> kinds) {

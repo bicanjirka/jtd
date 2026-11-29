@@ -153,18 +153,18 @@ final class TowerMomentArt {
         int tier = carry.tier();
         double u = (reload - from) / length;
         double s = Easing.inOut(u);
-        double[] a = TowerFoundations.mortarPiece(tier, TowerFoundations.mortarPlace(carry.stock(), kind),
+        double[] a = MortarFoundation.mortarPiece(tier, MortarFoundation.mortarPlace(carry.stock(), kind),
                 carry.stock().size());
-        double[] m = TowerFoundations.mortarMouth(tier, TowerPose.idle().with(TowerCue.LONG_BARREL,
+        double[] m = MortarFoundation.mortarMouth(tier, TowerPose.idle().with(TowerCue.LONG_BARREL,
                 carry.longBarrel()));
-        double endZ = m[2] + TowerFoundations.MORTAR_SHELL * 0.4;
+        double endZ = m[2] + MortarFoundation.MORTAR_SHELL * 0.4;
         double x = a[0] + (m[0] - a[0]) * s;
         double y = a[1] + (m[1] - a[1]) * s;
         double peak = Math.max(a[2], endZ) + MORTAR_ARC_PEAK;
         double z = (1 - s) * (1 - s) * a[2] + 2 * (1 - s) * s * (2 * peak - (a[2] + endZ) / 2) + s * s * endZ;
         double scale = carry.cellPixels();
-        double radius = TowerFoundations.MORTAR_SHELL * scale;
-        double floor = TowerFoundations.mortarFloor(tier);
+        double radius = MortarFoundation.MORTAR_SHELL * scale;
+        double floor = MortarFoundation.mortarFloor(tier);
         double cx = carry.centerX();
         double cy = carry.centerY();
         g2.setColor(TowerLifeArt.faded(Color.BLACK, 0.30 * (1 - 0.5 * Math.sin(Math.PI * s))));
@@ -219,8 +219,8 @@ final class TowerMomentArt {
             return;
         }
         double scale = dust.cellPixels();
-        for (int i = 0; i < TowerFoundations.mortarFeet(); i++) {
-            double[] foot = TowerFoundations.mortarFoot(dust.tier(), i);
+        for (int i = 0; i < MortarFoundation.mortarFeet(); i++) {
+            double[] foot = MortarFoundation.mortarFoot(dust.tier(), i);
             double bearing = Math.toRadians(foot[3]);
             double x = foot[0] + Math.cos(bearing) * 0.05 * age;
             double y = foot[1] + Math.sin(bearing) * 0.04 * age - TowerFoundations.LIFT * (foot[2] + 0.02 + 0.04 * age);

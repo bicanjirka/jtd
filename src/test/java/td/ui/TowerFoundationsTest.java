@@ -118,7 +118,7 @@ class TowerFoundationsTest {
         poses.add(TowerPose.idle().withStacks(3));
         poses.add(TowerPose.idle().withStacks(SniperFoundation.FOCUS_STACKS));
         poses.add(TowerPose.idle().with(TowerCue.FRENZY).withBeat(1));
-        for (int beat = 0; beat <= TowerFoundations.STRIDE_COCKED; beat++) {
+        for (int beat = 0; beat <= MortarFoundation.STRIDE_COCKED; beat++) {
             poses.add(TowerPose.idle().withBeat(beat).with(TowerCue.LONG_BARREL));
         }
         poses.add(TowerPose.idle().withStock(List.of(LoadedShell.values())).withLoad(List.of(LoadedShell.values()))

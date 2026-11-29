@@ -820,7 +820,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
                 .with(TowerCue.LONG_BARREL, mortar.reachesPastItsBase());
         if (shot.isPresent()) {
             int since = shot.getAsInt();
-            double[] mouth = TowerFoundations.mortarMouth(tier, pose);
+            double[] mouth = MortarFoundation.mortarMouth(tier, pose);
             this.add(new MuzzleBlastDraw((float) (tower.getX() + mouth[0] * this.scale),
                     (float) (tower.getY() + (mouth[1] - TowerFoundations.LIFT * mouth[2]) * this.scale), this.scale,
                     this.progressOf(since, TowerMomentArt.MUZZLE_SMOKE_TICKS)));
@@ -830,7 +830,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
             }
         }
         if (steam >= 0f) {
-            double[] pump = TowerFoundations.mortarPump(tier, pose);
+            double[] pump = MortarFoundation.mortarPump(tier, pose);
             this.add(new PumpSteamDraw((float) (tower.getX() + pump[0] * this.scale),
                     (float) (tower.getY() + (pump[1] - TowerFoundations.LIFT * pump[2]) * this.scale), this.scale,
                     steam));
@@ -844,7 +844,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     private float pumpSteam(Tower tower, MortarTower mortar) {
         double loaded = TowerSpriteFrameBuilder.ticksSinceLoaded(mortar);
         if (Double.isFinite(loaded)) {
-            double since = loaded + this.interpolationAlpha - (TowerFoundations.STRIDE_PUMP_TICKS - 1);
+            double since = loaded + this.interpolationAlpha - (MortarFoundation.STRIDE_PUMP_TICKS - 1);
             return since >= 0 && since < TowerMomentArt.PUMP_STEAM_TICKS
                     ? (float) (since / TowerMomentArt.PUMP_STEAM_TICKS) : -1f;
         }
@@ -856,7 +856,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     private void shellCarry(Tower tower, MortarTower mortar) {
         float coolDown = mortar.getCoolDownFraction();
         if (coolDown <= 0f
-                || mortar.ticksSinceFired(this.gameTime, TowerFoundations.STRIDE_SHOT_FRAMES - 1).isPresent()) {
+                || mortar.ticksSinceFired(this.gameTime, MortarFoundation.STRIDE_SHOT_FRAMES - 1).isPresent()) {
             return;
         }
         TowerPose pose = TowerSpriteFrameBuilder.poseOf(mortar, this.gameTime);
