@@ -33,11 +33,14 @@ final class TowerEffectPainter {
     private final TowerStrokePainter strokes;
     private final TowerMomentPainter moments;
     private final SpellPainter spells;
+    private final ProjectilePainter projectiles;
 
-    TowerEffectPainter(TowerStrokePainter strokes, TowerMomentPainter moments, SpellPainter spells) {
+    TowerEffectPainter(TowerStrokePainter strokes, TowerMomentPainter moments, SpellPainter spells,
+            ProjectilePainter projectiles) {
         this.strokes = strokes;
         this.moments = moments;
         this.spells = spells;
+        this.projectiles = projectiles;
     }
 
     void paint(Graphics2D g2, TowerEffectDraw effect) {
@@ -46,8 +49,8 @@ final class TowerEffectPainter {
             case LightEdgeDraw edge -> BeaconLightArt.edge(g2, edge);
             case LitEnemyDraw lit -> BeaconLightArt.litEnemy(g2, lit);
             case TracerDraw tracer -> this.strokes.paintTracer(g2, tracer);
-            case CannonballDraw stone -> Java2DFrameRenderer.paintShell(g2, stone);
-            case SplashDraw splash -> Java2DFrameRenderer.paintFilledCircle(g2, splash.palette(), splash.centerX(),
+            case CannonballDraw stone -> this.projectiles.paintShell(g2, stone);
+            case SplashDraw splash -> this.projectiles.paintFilledCircle(g2, splash.palette(), splash.centerX(),
                     splash.centerY(), splash.radius());
             case ShadowDraw shadow -> TowerMomentArt.sundial(g2, shadow, Java2DFrameRenderer.colorFor(Palette.TOWER_SUNDIAL),
                     Java2DFrameRenderer.colorFor(Palette.TOWER_SUNDIAL_UMBRA));

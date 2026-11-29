@@ -3,19 +3,16 @@ package td.ui;
 import td.board.BoardLight;
 import td.ui.render.BlastGroundDraw;
 import td.ui.render.BoardDraw;
-import td.ui.render.CannonballDraw;
 import td.ui.render.CellDraw;
 import td.ui.render.CritSparkDraw;
 import td.ui.render.EnemyDraw;
 import td.ui.render.EnemyLook;
 import td.ui.render.EnemyOverlayDraw;
-import td.ui.render.MissileDraw;
 import td.ui.render.Palette;
 import td.ui.render.PathMarkerDraw;
 import td.ui.render.ProjectileDraw;
 import td.ui.render.RenderFrame;
 import td.ui.render.SheetLine;
-import td.ui.render.SmokeDraw;
 import td.ui.render.TowerEffectDraw;
 import td.ui.render.TowerGroundDraw;
 import td.ui.render.TowerLook;
@@ -29,7 +26,6 @@ import td.util.ThreadConfined;
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
-import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.Shape;
@@ -66,20 +62,13 @@ public final class Java2DFrameRenderer {
     /** How far a tower's icon reaches from its centre, in its own cells. */
     private static final float ICON_REACH_CELLS = 0.40f;
 
-    private static final float PROJECTILE_SIZE = 5f;
-    private static final float SHELL_STREAK_ALPHA = 0.5f;
-    /** How much of a shell's radius the lit part keeps; the rest is its shaded edge, bottom right. */
-    private static final float SHELL_LIT_SHARE = 0.78f;
-    private static final float SHELL_GLINT_SHARE = 0.28f;
-    /** A shell's shadow on the ground, as wide as this many of the shell's radius and this much as tall. */
-    private static final float SHELL_SHADOW_WIDTH = 1.4f;
-    private static final float SHELL_SHADOW_FLATTENING = 0.55f;
 
     private final GroundPainter groundPainter = new GroundPainter();
     private final EnemyPainter enemies = new EnemyPainter(new EnemyMarkPainter());
     private final GroundMarkPainter groundMarks = new GroundMarkPainter();
+    private final ProjectilePainter projectiles = new ProjectilePainter();
     private final TowerEffectPainter towerEffects = new TowerEffectPainter(new TowerStrokePainter(),
-            new TowerMomentPainter(), new SpellPainter());
+            new TowerMomentPainter(), new SpellPainter(), this.projectiles);
     private final TowerGroundPainter towerGround = new TowerGroundPainter();
     private final ZonePainter zones = new ZonePainter(new KeptPatches());
     private SceneLight light = SceneLight.none();
@@ -397,7 +386,7 @@ public final class Java2DFrameRenderer {
             case TowerSpriteDraw sprite -> TowerSprites.paint(g2, sprite, scale, this.light);
             case UpgradeArrowDraw arrow -> this.towerGround.paintUpgradeArrow(g2, arrow.sprite(), scale);
             case TowerEffectDraw effect -> this.towerEffects.paint(g2, effect);
-            case ProjectileDraw projectile -> this.paintProjectile(g2, projectile);
+            case ProjectileDraw projectile -> this.projectiles.paint(g2, projectile);
         }
     }
 
@@ -564,69 +553,4 @@ public final class Java2DFrameRenderer {
         g2.dispose();
         return image;
     }
-
-    static void paintFilledCircle(Graphics2D g2, Palette palette, float centerX, float centerY, float radius) {
-        g2.setColor(colorFor(palette));
-        g2.fill(new Ellipse2D.Float(centerX - radius, centerY - radius, radius * 2, radius * 2));
-    }
-
-    private void paintProjectile(Graphics2D g2, ProjectileDraw projectile) {
-        switch (projectile) {
-            case CannonballDraw shell ->
-                    paintShell(g2, shell);
-            case MissileDraw missile -> this.paintMissile(g2, missile);
-            case SmokeDraw smoke -> this.paintSmoke(g2, smoke);
-        }
-    }
-
-    /** The shadow on the ground, then the shell over it, lifted along its arc, in its kind's drawing if it has one. */
-    static void paintShell(Graphics2D g2, CannonballDraw shell) {
-        float radius = PROJECTILE_SIZE * shell.size();
-        float shadowX = radius * SHELL_SHADOW_WIDTH * shell.shadowScale();
-        float shadowY = shadowX * SHELL_SHADOW_FLATTENING;
-        g2.setColor(colorFor(Palette.PROJECTILE_SHADOW));
-        g2.fill(new Ellipse2D.Float(shell.x() - shadowX, shell.y() - shadowY, shadowX * 2, shadowY * 2));
-        float x = shell.x();
-        float y = shell.y() - shell.lift();
-        shell.trail().ifPresent(trail -> BlastArt.trail(g2, trail, PROJECTILE_SIZE));
-        if (shell.tailX() != x || shell.tailY() != y) {
-            Stroke defaultStroke = g2.getStroke();
-            g2.setColor(ColorAlpha.scaleAlpha(colorFor(shell.palette()), SHELL_STREAK_ALPHA));
-            g2.setStroke(new BasicStroke(radius, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-            g2.draw(new Line2D.Float(shell.tailX(), shell.tailY(), x, y));
-            g2.setStroke(defaultStroke);
-        }
-        shell.kind().ifPresentOrElse(kind -> TowerSprites.paintShell(g2, kind, x, y, radius),
-                () -> paintBall(g2, shell, x, y, radius));
-    }
-
-    /** A shell of no kind of its own: a lit ball in its colour. */
-    private static void paintBall(Graphics2D g2, CannonballDraw shell, float x, float y, float radius) {
-        Tones tones = Tones.of(colorFor(shell.palette()));
-        g2.setColor(tones.shade());
-        g2.fill(new Ellipse2D.Float(x - radius, y - radius, radius * 2, radius * 2));
-        float lit = radius * SHELL_LIT_SHARE;
-        float shift = radius - lit;
-        g2.setColor(tones.body());
-        g2.fill(new Ellipse2D.Float(x - radius, y - radius, lit * 2 + shift, lit * 2 + shift));
-        float glint = radius * SHELL_GLINT_SHARE;
-        g2.setColor(tones.highlight());
-        g2.fill(new Ellipse2D.Float(x - radius * 0.62f, y - radius * 0.62f, glint * 2, glint * 2));
-    }
-
-    private void paintMissile(Graphics2D g2, MissileDraw missile) {
-        AffineTransform save = g2.getTransform();
-        g2.translate(missile.x(), missile.y());
-        g2.rotate(missile.facingRadians());
-        MissileArt.paint(g2, missile.kind(), missile.length(), false);
-        g2.setTransform(save);
-    }
-
-    private void paintSmoke(Graphics2D g2, SmokeDraw smoke) {
-        Composite save = g2.getComposite();
-        g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.clamp(smoke.alpha(), 0f, 1f)));
-        paintFilledCircle(g2, smoke.palette(), smoke.x(), smoke.y(), smoke.radius());
-        g2.setComposite(save);
-    }
-
 }
