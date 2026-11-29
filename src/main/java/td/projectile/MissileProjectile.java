@@ -133,11 +133,6 @@ public final class MissileProjectile implements Projectile {
     }
 
     @Override
-    public <R> R accept(ProjectileVisitor<R> visitor) {
-        return visitor.visitMissile(this);
-    }
-
-    @Override
     public boolean isFinished() {
         return this.flight.finished();
     }

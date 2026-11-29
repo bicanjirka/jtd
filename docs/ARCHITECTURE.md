@@ -118,7 +118,7 @@ Records: [0004](adr/0004-gameworld-hands-out-collaborators.md),
 
 ```
 BoardRenderer.buildFrame(gameTime, interpolationAlpha, animationSeconds)   on game-loop
-    -> one frame builder per domain type, through that type's visitor
+    -> one frame builder per domain type, through that type's visitor or its sealed switch
     -> RenderFrame (immutable, AWT-free draw records in td.ui.render)
     -> BoardRenderer sorts everything over the ground into one scene: by height, then depth (ADR 0029)
         -> Java2DFrameRenderer.paint(g2, frame)   pixels, on the EDT
@@ -132,7 +132,7 @@ BoardRenderer.buildFrame(gameTime, interpolationAlpha, animationSeconds)   on ga
 | `EnemyFrameBuilder` | bodies, death fades, overlays | `EnemyMobVisitor` |
 | `TowerSpriteFrameBuilder` | tower look, tier, head heading, upgrade arrow | `TowerVisitor` |
 | `TowerEffectFrameBuilder` | beams, blasts, pulses, auras, cones | `TowerVisitor` |
-| `ProjectileFrameBuilder` | shells and missiles in flight | `ProjectileVisitor` |
+| `ProjectileFrameBuilder` | shells and missiles in flight | a `switch` over the sealed `Projectile` |
 | `PathMarkerFrameBuilder` | the path trail and moving chevrons | geometry only |
 
 - All art is vector, keyed by a role: `EnemyLook` for enemy bodies, `TowerLook` for towers, `Palette` for the rest.

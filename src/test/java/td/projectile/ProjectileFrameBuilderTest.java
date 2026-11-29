@@ -21,7 +21,7 @@ class ProjectileFrameBuilderTest {
         shell.doTick(1); // prevX/Y = (0,0), x/y = (10,0)
 
         ProjectileFrameBuilder builder = new ProjectileFrameBuilder(0, 0.5, BoardFixtures.SCALE, Map.of());
-        shell.accept(builder);
+        builder.add(shell);
         List<ProjectileDraw> draws = builder.build();
 
         assertThat(draws).hasSize(1);

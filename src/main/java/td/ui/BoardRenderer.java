@@ -98,7 +98,7 @@ public final class BoardRenderer {
         ProjectileFrameBuilder projectileFrameBuilder = new ProjectileFrameBuilder(gameTime, interpolationAlpha,
                 level.board().scale(), effectFrameBuilder.nestLifts());
         for (Projectile projectile : this.world.projectiles().getProjectiles()) {
-            projectile.accept(projectileFrameBuilder);
+            projectileFrameBuilder.add(projectile);
         }
 
         BoardGeometry board = level.board();

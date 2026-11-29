@@ -110,9 +110,4 @@ public final class CannonballProjectile implements Projectile {
     public double getPrevY() {
         return this.flight.prevY();
     }
-
-    @Override
-    public <R> R accept(ProjectileVisitor<R> visitor) {
-        return visitor.visitCannonball(this);
-    }
 }

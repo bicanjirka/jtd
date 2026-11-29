@@ -4,7 +4,7 @@ import td.path.Vec2;
 import td.projectile.CannonballProjectile;
 import td.projectile.MissileLook;
 import td.projectile.MissileProjectile;
-import td.projectile.ProjectileVisitor;
+import td.projectile.Projectile;
 import td.projectile.ShellLook;
 import td.ui.render.CannonballDraw;
 import td.ui.render.LoadedMissile;
@@ -22,7 +22,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /** Describes each projectile, interpolated between ticks. */
-public final class ProjectileFrameBuilder implements ProjectileVisitor<Void> {
+public final class ProjectileFrameBuilder {
 
     /** A puff's radius in pixels when fresh, and how opaque it starts. */
     private static final float SMOKE_RADIUS = 2f;
@@ -66,6 +66,14 @@ public final class ProjectileFrameBuilder implements ProjectileVisitor<Void> {
         this.interpolationAlpha = interpolationAlpha;
         this.scale = scale;
         this.nestLifts = Map.copyOf(nestLifts);
+    }
+
+    /** Describes {@code projectile} as it is drawn this frame. */
+    public void add(Projectile projectile) {
+        switch (projectile) {
+            case CannonballProjectile cannonball -> this.addCannonball(cannonball);
+            case MissileProjectile missile -> this.addMissile(missile);
+        }
     }
 
     private static float lerp(double from, double to, double alpha) {
@@ -157,8 +165,7 @@ public final class ProjectileFrameBuilder implements ProjectileVisitor<Void> {
         return lobLift(SHELL_LAUNCH_CELLS * this.scale, peak, flownShare(projectile, x, y));
     }
 
-    @Override
-    public Void visitCannonball(CannonballProjectile projectile) {
+    private void addCannonball(CannonballProjectile projectile) {
         float x = lerp(projectile.getPrevX(), projectile.getX(), this.interpolationAlpha);
         float y = lerp(projectile.getPrevY(), projectile.getY(), this.interpolationAlpha);
         float peak = this.peakOf(projectile);
@@ -174,7 +181,6 @@ public final class ProjectileFrameBuilder implements ProjectileVisitor<Void> {
                 - this.liftAt(projectile, peak, projectile.getPrevX(), projectile.getPrevY()) : y - lift;
         this.draws.add(new CannonballDraw(paletteFor(projectile.look()), x, y, lift, shadowScale,
                 projectile.stats().size(), tailX, tailY, Optional.of(kind), trail));
-        return null;
     }
 
     /**
@@ -204,8 +210,7 @@ public final class ProjectileFrameBuilder implements ProjectileVisitor<Void> {
         return lift * (float) Math.max(0.0, 1.0 - away);
     }
 
-    @Override
-    public Void visitMissile(MissileProjectile projectile) {
+    private void addMissile(MissileProjectile projectile) {
         float x = lerp(projectile.getPrevX(), projectile.getX(), this.interpolationAlpha);
         float y = lerp(projectile.getPrevY(), projectile.getY(), this.interpolationAlpha);
         List<MissileProjectile.TrailPoint> trail = projectile.trail();
@@ -221,6 +226,5 @@ public final class ProjectileFrameBuilder implements ProjectileVisitor<Void> {
         this.draws.add(new MissileDraw(loadedMissileOf(projectile.stats().look()), x,
                 y - this.nestLiftAt(projectile, x, y), projectile.headingRadians(),
                 MISSILE_LENGTH_CELLS * this.scale * projectile.stats().size()));
-        return null;
     }
 }

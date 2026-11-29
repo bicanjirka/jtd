@@ -243,7 +243,7 @@ out rather than wrapping them, so each call site shows what it uses.
 | Situation | Choose | Avoid |
 |---|---|---|
 | Variants differ only in numbers or wording | A data row (`EffectRule`, a definition) | A class per variant |
-| A closed set of domain variants, decided in many places | A sealed type and exhaustive `switch`, or the domain visitor (`TowerVisitor`) when the set is a class hierarchy | `instanceof`, casts, a `default` branch |
+| A closed set of domain variants, decided in many places | A sealed type and exhaustive `switch` (`Projectile`); the domain visitor (`TowerVisitor`) only where a test fake must stand in for a member (record 0032) | `instanceof`, casts, a `default` branch |
 | Behaviour the variant owns and only it needs | A method on the variant (polymorphism) | A switch elsewhere that re-decides it |
 | A new behaviour bought or added at runtime | A small strategy object composed in (a `Mechanic`, a `Proc`, a `TargetQuery`) | A flag on the owner |
 | A visitor with a single visit method over a single class | Nothing: call the class | A visitor used as a cast |

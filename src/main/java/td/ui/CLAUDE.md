@@ -12,8 +12,8 @@ frame building onto the EDT. `AsciiBoardRenderer` is a real second backend (DEBU
 keeps the seam honest.
 
 - One frame builder per domain type, dispatching through that type's visitor (`EnemyFrameBuilder`,
-  `TowerSpriteFrameBuilder`, `TowerEffectFrameBuilder`, `ProjectileFrameBuilder`, ...). Builders
-  return `null` for "nothing to draw".
+  `TowerSpriteFrameBuilder`, `TowerEffectFrameBuilder`, ...) or, for the sealed `Projectile`, an exhaustive
+  `switch` (`ProjectileFrameBuilder`). Builders return `null` for "nothing to draw".
 - The board paints by height, then depth (ADR 0029): over the floor, path marks, cell highlight and zone patches,
   `RenderFrame.scene` holds every other visual sorted once by its `DrawHeight` and its foot, the screen row of the
   ground it stands on; ties keep build order. A new draw kind gets a case in `DrawHeight.of`. What belongs to an enemy
@@ -48,7 +48,7 @@ keeps the seam honest.
   `paintEnemies`) rather than drawing their own copy.
 - Exhaustive switches with no `default` (`lookFor`, `bodyPaletteFor`, `colorFor`, the sealed draw
   switches): fix a compile error by adding the case, never a `default`. Switching on these
-  sealed draw records is fine; switching on `EnemyMob`/`Tower`/`Cell` is not.
+  sealed draw records or `Projectile` is fine; switching on `EnemyMob`/`Tower`/`Cell` is not.
 - Rank badges are painted upright (not rotated with facing). A rank badge is one size on
   every enemy.
 - An effect with no picture of its own earns at most one dot, by `EnemyFrameBuilder.dotFor`; a dot says only its group,
