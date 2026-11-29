@@ -75,7 +75,6 @@ import td.tower.sniper.SniperTower;
 import td.tower.upgrade.UpgradeNode;
 import td.util.GameStartupException;
 import td.util.RandomSource;
-import td.util.TickRate;
 import td.wave.PathDefinition;
 import td.wave.RoundPay;
 import td.wave.RoundSummary;
@@ -199,80 +198,6 @@ class GameEngineTest {
         engine.loadLevel(LevelFixtures.levelWith(List.of(), 100).withCustomEnemies(List.of(still)));
         GameWorld world = engine.getGameWorld();
         return world.getEnemyCatalog().spawn("still", world, 0, 100, 1, rank);
-    }
-
-    /** Ticks {@code enemy} until it thaws and returns how many ticks it stayed frozen. */
-    private static int ticksFrozen(EnemyMob enemy, int[] clock) {
-        int frozen = 0;
-        while (enemy.activeEffectKinds().contains(EffectKind.FREEZE)) {
-            enemy.doTick(++clock[0]);
-            frozen++;
-        }
-        return frozen;
-    }
-
-    private static int freezeFor(EnemyMob enemy, int durationTicks, int[] clock) {
-        enemy.applyEffect(Effect.freeze(durationTicks, DamageSink.none()));
-        return ticksFrozen(enemy, clock);
-    }
-
-    @Test
-    void aDazeHasNoLimitOnHowOftenItLands() {
-        EnemyMob enemy = spawnStill(FakeGameHost.newBoundEngine(), Rank.GRUNT);
-        int[] clock = {0};
-
-        List<Integer> durations = new ArrayList<>();
-        for (int i = 0; i < 6; i++) {
-            durations.add(dazeFor(enemy, 20, clock));
-        }
-
-        assertThat(durations).containsOnly(20);
-    }
-
-    @Test
-    void aDazeRefreshesKeepingTheLonger() {
-        EnemyMob enemy = spawnStill(FakeGameHost.newBoundEngine(), Rank.GRUNT);
-        int[] clock = {0};
-        enemy.applyEffect(Effect.dazed(5, DamageSink.none()));
-
-        assertThat(dazeFor(enemy, 20, clock)).isEqualTo(20);
-    }
-
-    @Test
-    void aDazeNeitherFillsNorDrainsTheFreezeMeter() {
-        EnemyMob enemy = spawnStill(FakeGameHost.newBoundEngine(), Rank.GRUNT);
-        int[] clock = {0};
-        int authored = Math.round(TickRate.TICKS_PER_SECOND);
-        freezeFor(enemy, authored, clock);
-
-        dazeFor(enemy, 4 * authored, clock);
-
-        assertThat(freezeFor(enemy, authored, clock)).isEqualTo(authored / 2);
-    }
-
-
-
-    /** Dazes {@code enemy} and returns how many ticks it stayed Dazed. */
-    private static int dazeFor(EnemyMob enemy, int durationTicks, int[] clock) {
-        enemy.applyEffect(Effect.dazed(durationTicks, DamageSink.none()));
-        int dazed = 0;
-        while (enemy.activeEffectKinds().contains(EffectKind.DAZED)) {
-            enemy.doTick(++clock[0]);
-            dazed++;
-        }
-        return dazed;
-    }
-
-    @Test
-    void aDazedEnemyStopsButKeepsItsBurnAndItsChill() {
-        EnemyMob enemy = spawnOnly(FakeGameHost.newBoundEngine(), WEAKLING);
-        enemy.applyEffect(Effect.burn(Damage.magic(1), DamageSink.none()));
-        enemy.applyEffect(Effect.chill(0.3f, 40, DamageSink.none()));
-
-        enemy.applyEffect(Effect.dazed(20, DamageSink.none()));
-
-        assertThat(enemy.activeEffectKinds()).contains(EffectKind.BURN, EffectKind.CHILL, EffectKind.DAZED);
-        assertThat(enemy.getSpeed()).isZero();
     }
 
     private static int totalBurnDamage(EnemyMob enemy) {

@@ -19,6 +19,7 @@ import td.term.TermText;
 import td.util.TickRate;
 import td.world.GameWorld;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -116,6 +117,56 @@ class DefinedEnemyMobEffectTest {
             float cap = rank.freezeDrain() / (1f + rank.freezeDrain());
             assertThat((float) frozen / (frozen + walked)).isLessThan(cap + 0.02f).isGreaterThan(cap / 2f);
         }
+    }
+
+    private int dazeFor(EnemyMob enemy, int durationTicks) {
+        enemy.applyEffect(Effect.dazed(durationTicks, DamageSink.none()));
+        return this.ticksUnder(enemy, EffectKind.DAZED);
+    }
+
+    @Test
+    void aDazeHasNoLimitOnHowOftenItLands() {
+        DefinedEnemyMob enemy = stillMob(Rank.GRUNT);
+
+        List<Integer> durations = new ArrayList<>();
+        for (int i = 0; i < 6; i++) {
+            durations.add(this.dazeFor(enemy, 20));
+        }
+
+        assertThat(durations).containsOnly(20);
+    }
+
+    @Test
+    void aDazeRefreshesKeepingTheLonger() {
+        DefinedEnemyMob enemy = stillMob(Rank.GRUNT);
+        enemy.applyEffect(Effect.dazed(5, DamageSink.none()));
+
+        int dazed = this.dazeFor(enemy, 20);
+
+        assertThat(dazed).isEqualTo(20);
+    }
+
+    @Test
+    void aDazeNeitherFillsNorDrainsTheFreezeMeter() {
+        DefinedEnemyMob enemy = stillMob(Rank.GRUNT);
+        int oneSecond = Math.round(TickRate.TICKS_PER_SECOND);
+        this.freezeFor(enemy, oneSecond);
+
+        this.dazeFor(enemy, 4 * oneSecond);
+
+        assertThat(this.freezeFor(enemy, oneSecond)).isEqualTo(oneSecond / 2);
+    }
+
+    @Test
+    void aDazedEnemyStopsButKeepsItsBurnAndItsChill() {
+        EnemyMob enemy = EnemyFixtures.plainMob(newContext(), 100, 3);
+        enemy.applyEffect(Effect.burn(Damage.magic(1), DamageSink.none()));
+        enemy.applyEffect(Effect.chill(0.3f, 40, DamageSink.none()));
+
+        enemy.applyEffect(Effect.dazed(20, DamageSink.none()));
+
+        assertThat(enemy.activeEffectKinds()).contains(EffectKind.BURN, EffectKind.CHILL, EffectKind.DAZED);
+        assertThat(enemy.getSpeed()).isZero();
     }
 
     @Test
