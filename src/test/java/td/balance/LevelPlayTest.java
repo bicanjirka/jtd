@@ -12,7 +12,6 @@ import td.wave.WaveDefinition;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -96,17 +95,20 @@ class LevelPlayTest {
     }
 
     @Test
-    void aPlayLoadedFromASaveBeforeARoundPlaysOnlyThatRoundAndTheRestWithTheSavedTowers() {
+    void aRoundPlayedFromTheSaveTheRoundBeforeLeftPlaysOnlyThatRoundWithTheSavedTowers() {
         BoardSurvey survey = twoLanes();
-        PlayRecord played = LevelPlay.play(survey, NaivePlayer.spec(), SEED, LevelPlay.Pacing.standard());
-        GameSave save = LevelPlay.saveBefore(survey, played.actions(), SEED, 5);
+        Optional<GameSave> after = Optional.empty();
+        for (int round = 1; round <= 4; round++) {
+            after = LevelPlay.playRound(survey, NaivePlayer.spec(), SEED, LevelPlay.Pacing.standard(), after, round)
+                    .after();
+        }
+        GameSave save = after.orElseThrow();
 
-        PlayRecord fromSave = LevelPlay.play(survey, ScriptedPlayer.spec("idle", List.of()), SEED,
-                LevelPlay.Pacing.standard(), Optional.of(save));
+        PlayRecord fromSave = LevelPlay.playRound(survey, ScriptedPlayer.spec("idle", List.of()), SEED,
+                LevelPlay.Pacing.standard(), Optional.of(save), 5).record();
 
         assertThat(save.towers()).isNotEmpty();
-        assertThat(fromSave.rounds()).extracting(PlayRecord.Round::number)
-                .containsExactlyElementsOf(IntStream.rangeClosed(5, played.rounds().size()).boxed().toList());
+        assertThat(fromSave.rounds()).extracting(PlayRecord.Round::number).containsExactly(5);
         assertThat(fromSave.towers()).hasSameSizeAs(save.towers());
     }
 

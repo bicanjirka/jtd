@@ -8,7 +8,6 @@ import td.util.RandomSource;
 import td.util.ThreadConfined;
 import td.world.GameHost;
 
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -50,11 +49,6 @@ public final class LevelPlay {
                 .record();
     }
 
-    /** {@link #play(BoardSurvey, PlayerSpec, long, Pacing)} from {@code from}, if any, to the end. */
-    static PlayRecord play(BoardSurvey survey, PlayerSpec spec, long seed, Pacing pacing, Optional<GameSave> from) {
-        return play(survey, spec.createFor(survey, seed), spec.name(), seed, pacing, new Span(from, 0)).record();
-    }
-
     /**
      * One round of a play taken round by round: what it left, and the game to start the next round from, none once
      * the level is over.
@@ -73,21 +67,9 @@ public final class LevelPlay {
         return new Segment(played.record(), played.engine().save());
     }
 
-    /** The game {@code actions} leave just before round {@code wave}, its own purchases before it not made. */
-    static GameSave saveBefore(BoardSurvey survey, List<PlayRecord.TimedAction> actions, long seed, int wave) {
-        Player player = new ScriptedPlayer(actions.stream().filter(action -> action.round() < wave).toList());
-        Played played = play(survey, player, "save", seed, Pacing.standard(), new Span(Optional.empty(), wave - 1));
-        return realLives(played.engine().save().orElseThrow(), survey.level().startingLives());
-    }
-
     /** {@code save} with the economy's lives set to {@code lives}. */
     private static GameSave withLives(GameSave save, int lives) {
         return save.withEconomy(new EconomyState(save.economy().credits(), save.economy().score(), lives));
-    }
-
-    /** A save of a play whose lives never run out, with the lives the real play would have left of {@code lives}. */
-    private static GameSave realLives(GameSave save, int lives) {
-        return withLives(save, Math.max(0, lives - (UNLIMITED_LIVES - save.economy().lives())));
     }
 
     /**
