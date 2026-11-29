@@ -261,6 +261,29 @@
             </file>
         </subpackage>
         <!--
+          How a tower's tree is shown and bought from: its plan, layout, node states, painter and panel. Only the
+          panel is Swing; of a tower's look it reads the one that names its body.
+        -->
+        <subpackage name="upgrade">
+            <allow pkg="td.ui.upgrade"/>
+            <allow pkg="td.ui.sheet"/>
+            <allow pkg="td.ui.control"/>
+            <allow pkg="td.ui.paint"/>
+            <allow pkg="td.ui.render"/>
+            <allow class="td.ui.tower.TowerSpriteFrameBuilder"/>
+            <disallow pkg="td.ui"/>
+            <disallow pkg="td.dev"/>
+            <disallow pkg="javax.swing"/>
+            <file name="PanelUpgradeTree">
+                <allow pkg="javax.swing"/>
+            </file>
+            <file name=".*SheetText|UpgradeTreeLayout|UpgradeTreePlans?|UpgradeHover|UpgradeNodeState|UpgradeOffer"
+                  regex="true">
+                <disallow pkg="javax.swing"/>
+                <disallow pkg="java.awt"/>
+            </file>
+        </subpackage>
+        <!--
           A frame is described on the game loop and painted on the EDT: what builds one never touches AWT. A sheet's
           text and the layout math a painter is placed by are values too.
         -->

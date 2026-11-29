@@ -1,17 +1,10 @@
-package td.ui;
+package td.ui.upgrade;
 
 import td.economy.EconomyListener;
 import td.economy.EconomyState;
 import td.tower.Tower;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
-import td.ui.UpgradeTreeLayout.Band;
-import td.ui.UpgradeTreeLayout.Shared;
-import td.ui.UpgradeTreeLayout.Showing;
-import td.ui.UpgradeTreeLayout.Spot;
-import td.ui.UpgradeTreePainter.Floor;
-import td.ui.UpgradeTreePainter.Highlight;
-import td.ui.UpgradeTreePainter.Mark;
 import td.ui.control.GameKey;
 import td.ui.control.HudControls;
 import td.ui.paint.Hud;
@@ -22,6 +15,13 @@ import td.ui.sheet.ConfirmPopup;
 import td.ui.sheet.TooltipLayer;
 import td.ui.sheet.TooltipSpot;
 import td.ui.tower.TowerSpriteFrameBuilder;
+import td.ui.upgrade.UpgradeTreeLayout.Band;
+import td.ui.upgrade.UpgradeTreeLayout.Shared;
+import td.ui.upgrade.UpgradeTreeLayout.Showing;
+import td.ui.upgrade.UpgradeTreeLayout.Spot;
+import td.ui.upgrade.UpgradeTreePainter.Floor;
+import td.ui.upgrade.UpgradeTreePainter.Highlight;
+import td.ui.upgrade.UpgradeTreePainter.Mark;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 

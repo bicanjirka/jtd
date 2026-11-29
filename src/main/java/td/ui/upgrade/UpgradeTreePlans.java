@@ -1,11 +1,11 @@
-package td.ui;
+package td.ui.upgrade;
 
 import td.tower.TowerFactory;
 
-import static td.ui.UpgradeTreePlan.cluster;
-import static td.ui.UpgradeTreePlan.node;
-import static td.ui.UpgradeTreePlan.row;
-import static td.ui.UpgradeTreePlan.tier;
+import static td.ui.upgrade.UpgradeTreePlan.cluster;
+import static td.ui.upgrade.UpgradeTreePlan.node;
+import static td.ui.upgrade.UpgradeTreePlan.row;
+import static td.ui.upgrade.UpgradeTreePlan.tier;
 
 /**
  * Every tower's hand-placed Upgrades panel. Where a tree holds two builds, one build's nodes lean left, the other's

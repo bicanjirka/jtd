@@ -1,19 +1,9 @@
-package td.ui;
+package td.ui.upgrade;
 
 import td.tower.TowerFactory;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
-import td.ui.UpgradeNodeState.Look;
-import td.ui.UpgradeTreeLayout.Badge;
-import td.ui.UpgradeTreeLayout.Band;
-import td.ui.UpgradeTreeLayout.End;
-import td.ui.UpgradeTreeLayout.Frame;
-import td.ui.UpgradeTreeLayout.Link;
-import td.ui.UpgradeTreeLayout.Point;
-import td.ui.UpgradeTreeLayout.Shared;
-import td.ui.UpgradeTreeLayout.Showing;
-import td.ui.UpgradeTreeLayout.Spot;
 import td.ui.control.BuyTileLook;
 import td.ui.control.GameKey;
 import td.ui.paint.CashMark;
@@ -23,6 +13,16 @@ import td.ui.paint.TowerLooks;
 import td.ui.render.IconFace;
 import td.ui.render.TowerLook;
 import td.ui.sheet.TermLooks;
+import td.ui.upgrade.UpgradeNodeState.Look;
+import td.ui.upgrade.UpgradeTreeLayout.Badge;
+import td.ui.upgrade.UpgradeTreeLayout.Band;
+import td.ui.upgrade.UpgradeTreeLayout.End;
+import td.ui.upgrade.UpgradeTreeLayout.Frame;
+import td.ui.upgrade.UpgradeTreeLayout.Link;
+import td.ui.upgrade.UpgradeTreeLayout.Point;
+import td.ui.upgrade.UpgradeTreeLayout.Shared;
+import td.ui.upgrade.UpgradeTreeLayout.Showing;
+import td.ui.upgrade.UpgradeTreeLayout.Spot;
 import td.util.ThreadConfined;
 
 import java.awt.AlphaComposite;

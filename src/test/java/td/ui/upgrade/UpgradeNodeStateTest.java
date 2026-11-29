@@ -1,11 +1,11 @@
-package td.ui;
+package td.ui.upgrade;
 
 import org.junit.jupiter.api.Test;
 import td.fixtures.FakeTower;
 import td.fixtures.WorldFixtures;
 import td.tower.ComposedTower;
 import td.tower.upgrade.UpgradeTier;
-import td.ui.UpgradeNodeState.Look;
+import td.ui.upgrade.UpgradeNodeState.Look;
 import td.world.GameWorld;
 
 import static org.assertj.core.api.Assertions.assertThat;

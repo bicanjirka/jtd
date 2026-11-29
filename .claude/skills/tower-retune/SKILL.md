@@ -165,7 +165,7 @@ Each of these fails `mvn verify` or misleads a player when forgotten:
 
 ## Live check, once per tower
 
-After the tower's last step, one look at its Upgrades panel: `td.ui.PreviewUpgrades` (headless, `run-jtd`) for the
+After the tower's last step, one look at its Upgrades panel: `td.ui.upgrade.PreviewUpgrades` (headless, `run-jtd`) for the
 layout of every tier and each changed node's sheet; the `Driver` only for what that can't show. Never per step.
 
 The shop button's mark (`TowerIcons`) is drawn apart from the board art and may still show a tower's earlier design:
@@ -174,7 +174,7 @@ moving part lighter, a seam). The Burst's and the Mortar's are redrawn; the rest
 
 ## Info texts, once per tower
 
-After the tower's last step, review everything the player reads about it, in pictures (`td.ui.PreviewUpgrades`,
+After the tower's last step, review everything the player reads about it, in pictures (`td.ui.upgrade.PreviewUpgrades`,
 `run-jtd` shots): the tower info panel, the shop button's buy hover popup and every upgrade node's hover sheet. Then
 suggest changes and wait.
 - **A node's text describes it accurately and names its key terms first.** The hover sheet lists the terms a text
@@ -192,7 +192,7 @@ stat between the panel and a popup (code).
 
 After the tower's last step, review every node's name and glyph against the tower's look on the board and its lore,
 then suggest changes and wait. Judge from pictures, not path strings: `PreviewIcons` (each face at 40 and 20 px) and
-`td.ui.PreviewUpgrades` (the panel and every node's sheet), both from `run-jtd`. Look for:
+`td.ui.upgrade.PreviewUpgrades` (the panel and every node's sheet), both from `run-jtd`. Look for:
 - a name that fights the look or lore, or that another term already uses (enemy abilities in `AbilityTerm`, other
   towers' nodes and `TowerTerm`s): one name for two things misleads the player;
 - one face on two nodes of the tree (a fork node reusing its passive's face, a tier 0 and a tier III node alike);

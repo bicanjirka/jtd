@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.upgrade;
 
 import td.economy.Refund;
 import td.economy.SellRefund;

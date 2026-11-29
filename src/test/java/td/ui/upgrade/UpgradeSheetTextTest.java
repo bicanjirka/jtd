@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.upgrade;
 
 import org.junit.jupiter.api.Test;
 import td.fixtures.FakeTower;

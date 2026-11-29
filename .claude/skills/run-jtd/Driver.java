@@ -691,8 +691,8 @@ public class Driver {
     private static void clickNode(String id) throws Exception {
         Point[] at = new Point[1];
         onEventDispatchThread(() -> {
-            td.ui.PanelUpgradeTree panel = findTree(game.getContentPane());
-            Field towerField = td.ui.PanelUpgradeTree.class.getDeclaredField("tower");
+            td.ui.upgrade.PanelUpgradeTree panel = findTree(game.getContentPane());
+            Field towerField = td.ui.upgrade.PanelUpgradeTree.class.getDeclaredField("tower");
             towerField.setAccessible(true);
             td.tower.Tower tower = (td.tower.Tower) towerField.get(panel);
             if (tower == null || !panel.isShowing()) {
@@ -700,7 +700,7 @@ public class Driver {
             }
             td.tower.upgrade.UpgradeNode node = tower.upgradeTree().nodes().stream()
                     .filter(n -> n.id().equals(id)).findFirst().orElseThrow();
-            Method bounds = td.ui.PanelUpgradeTree.class.getDeclaredMethod("boundsOf", td.tower.upgrade.UpgradeNode.class);
+            Method bounds = td.ui.upgrade.PanelUpgradeTree.class.getDeclaredMethod("boundsOf", td.tower.upgrade.UpgradeNode.class);
             bounds.setAccessible(true);
             java.awt.Rectangle r = (java.awt.Rectangle) bounds.invoke(panel, node);
             Point loc = panel.getLocationOnScreen();
@@ -719,13 +719,13 @@ public class Driver {
         System.out.println("OK node " + id);
     }
 
-    private static td.ui.PanelUpgradeTree findTree(Container container) {
+    private static td.ui.upgrade.PanelUpgradeTree findTree(Container container) {
         for (Component c : container.getComponents()) {
-            if (c instanceof td.ui.PanelUpgradeTree tree) {
+            if (c instanceof td.ui.upgrade.PanelUpgradeTree tree) {
                 return tree;
             }
             if (c instanceof Container inner) {
-                td.ui.PanelUpgradeTree found = findTree(inner);
+                td.ui.upgrade.PanelUpgradeTree found = findTree(inner);
                 if (found != null) {
                     return found;
                 }

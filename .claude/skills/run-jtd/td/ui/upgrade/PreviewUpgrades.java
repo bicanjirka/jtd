@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.upgrade;
 
 import td.ui.sheet.TermLooks;
 import td.ui.sheet.TooltipPanel;
@@ -71,7 +71,7 @@ import java.util.regex.Pattern;
  * {@code sheets/<type>.png} and {@code ledger.md} (what retiring the nodes no table carries over leaves unused).
  * <p>
  * In package {@code td.ui} for the panel's package-private pieces. Run from the repository root:
- * {@code java -Djava.awt.headless=true -cp "$CP" td.ui.PreviewUpgrades [outDir]} (default
+ * {@code java -Djava.awt.headless=true -cp "$CP" td.ui.upgrade.PreviewUpgrades [outDir]} (default
  * {@code target/upgrade-board}). A table it can't read stops it with the file, row and reason.
  */
 public final class PreviewUpgrades {

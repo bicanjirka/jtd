@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.upgrade;
 
 import td.tower.upgrade.UpgradeCluster;
 import td.tower.upgrade.UpgradeNode;
@@ -35,10 +35,10 @@ import java.util.function.Supplier;
  * @param shared every slot more than one node shares
  * @param height the whole design's height
  */
-record UpgradeTreeLayout(List<Band> bands, Map<UpgradeNode, Spot> spots, List<Frame> frames, List<Link> links,
+public record UpgradeTreeLayout(List<Band> bands, Map<UpgradeNode, Spot> spots, List<Frame> frames, List<Link> links,
                          List<Badge> badges, List<Shared> shared, float height) {
 
-    static final int WIDTH = 400;
+    public static final int WIDTH = 400;
     /** The height the panel asks for before it knows its tree: five one-row tiers fit it. */
     static final int HEIGHT = 400;
     static final float NODE = BuyTileLook.SIZE;
@@ -185,7 +185,7 @@ record UpgradeTreeLayout(List<Band> bands, Map<UpgradeNode, Spot> spots, List<Fr
         }
     }
 
-    UpgradeTreeLayout {
+    public UpgradeTreeLayout {
         bands = List.copyOf(bands);
         spots = Map.copyOf(spots);
         frames = List.copyOf(frames);

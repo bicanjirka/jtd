@@ -192,7 +192,7 @@ new pictogram or look; the live states (stacks, time sweep, bar, ward) are cover
 
 ## PreviewUpgrades - the upgrade review board
 
-`java -Djava.awt.headless=true -cp "$CP" td.ui.PreviewUpgrades [outDir]` (default `target/upgrade-board`), from the
+`java -Djava.awt.headless=true -cp "$CP" td.ui.upgrade.PreviewUpgrades [outDir]` (default `target/upgrade-board`), from the
 repository root. It is in package `td.ui` to reach the Upgrades panel's package-private parts. It writes three things:
 
 - `index.html` (from `upgrade-board.html` here) shows every tower's Upgrades panel, painted by the game on a fresh

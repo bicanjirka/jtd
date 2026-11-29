@@ -4,6 +4,8 @@ import td.tower.Tower;
 import td.ui.control.HudControls;
 import td.ui.paint.Hud;
 import td.ui.sheet.TooltipLayer;
+import td.ui.upgrade.PanelUpgradeTree;
+import td.ui.upgrade.UpgradeTreeLayout;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 

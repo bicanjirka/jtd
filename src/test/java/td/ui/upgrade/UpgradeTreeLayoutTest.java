@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.upgrade;
 
 import org.junit.jupiter.api.Test;
 import td.fixtures.TowerFixtures;
@@ -8,9 +8,9 @@ import td.tower.upgrade.UpgradeCluster;
 import td.tower.upgrade.UpgradeCondition;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
-import td.ui.UpgradeTreeLayout.Link;
-import td.ui.UpgradeTreeLayout.Point;
-import td.ui.UpgradeTreeLayout.Spot;
+import td.ui.upgrade.UpgradeTreeLayout.Link;
+import td.ui.upgrade.UpgradeTreeLayout.Point;
+import td.ui.upgrade.UpgradeTreeLayout.Spot;
 import td.world.GameWorld;
 
 import java.util.ArrayList;
@@ -20,10 +20,10 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static td.ui.UpgradeTreePlan.cluster;
-import static td.ui.UpgradeTreePlan.node;
-import static td.ui.UpgradeTreePlan.row;
-import static td.ui.UpgradeTreePlan.tier;
+import static td.ui.upgrade.UpgradeTreePlan.cluster;
+import static td.ui.upgrade.UpgradeTreePlan.node;
+import static td.ui.upgrade.UpgradeTreePlan.row;
+import static td.ui.upgrade.UpgradeTreePlan.tier;
 
 class UpgradeTreeLayoutTest {
 

@@ -28,7 +28,7 @@
 
     <!-- An Optional turned back into null. -->
     <suppress id="orElseNull" files="[\\/]td[\\/]ui[\\/]ChoiceButtonTest\.java$"/>
-    <suppress id="orElseNull" files="[\\/]td[\\/]ui[\\/]UpgradeTreeLayoutTest\.java$"/>
+    <suppress id="orElseNull" files="[\\/]td[\\/]ui[\\/]upgrade[\\/]UpgradeTreeLayoutTest\.java$"/>
 
     <!-- Coupling: a class that knows more than thirty other types. -->
     <suppress id="fanOut" files="[\\/]td[\\/]TowerDefense\.java$"/>
@@ -40,9 +40,9 @@
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]enemy[\\/]EnemyFrameBuilder\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]sheet[\\/]InfoSheetDocument\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]PanelDev\.java$"/>
-    <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]PanelUpgradeTree\.java$"/>
+    <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]upgrade[\\/]PanelUpgradeTree\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]sheet[\\/]TowerSheetText\.java$"/>
-    <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]UpgradeTreePainter\.java$"/>
+    <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]upgrade[\\/]UpgradeTreePainter\.java$"/>
 
     <!-- A base class that shares code by inheritance, and state its subclasses can reach. -->
 

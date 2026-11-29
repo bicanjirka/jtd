@@ -1,4 +1,4 @@
-package td.ui;
+package td.ui.upgrade;
 
 import td.tower.Tower;
 import td.tower.upgrade.UpgradeNode;
