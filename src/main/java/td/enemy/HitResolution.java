@@ -150,15 +150,6 @@ public final class HitResolution {
         return 1f + (attacker.critMultiplier() - 1f) * (1f - stats.value(EnemyStat.RESILIENCE) / 100f);
     }
 
-    /**
-     * The share of a {@code type} hit that mitigation and damage taken remove, before plating or insulation and with
-     * no penetration: {@code 0} for none, negative when the enemy takes extra.
-     */
-    public static float reductionAgainst(DamageType type, StatView stats) {
-        return 1f - mitigationMultiplier(stats.value(EnemyStat.mitigationFor(type)))
-                * stats.value(EnemyStat.damageTakenFor(type));
-    }
-
     /** {@code 100 / (100 + armor)}: each point matters less than the one before. */
     public static float mitigationMultiplier(float armor) {
         return StatCurves.mitigationMultiplier(armor);
