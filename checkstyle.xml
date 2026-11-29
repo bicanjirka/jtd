@@ -42,6 +42,11 @@
         <property name="id" value="sealedSwitchDefault"/>
         <property name="files" value="[\\/]src[\\/]test[\\/]"/>
     </module>
+    <!-- The one place a random number is made. -->
+    <module name="SuppressionSingleFilter">
+        <property name="id" value="randomSource"/>
+        <property name="files" value="[\\/]td[\\/]util[\\/]RandomSource\.java$"/>
+    </module>
     <module name="SuppressionSingleFilter">
         <property name="id" value="fileLength"/>
         <property name="files" value="[\\/]src[\\/]test[\\/]"/>
@@ -144,9 +149,15 @@
         </module>
 
         <module name="RegexpSinglelineJava">
-            <property name="format" value="Math\.random\s*\("/>
+            <property name="id" value="randomSource"/>
+            <property name="format" value="Math\.random\s*\(|new\s+(java\.util\.)?Random\s*\(|\b(ThreadLocal|Splittable|Secure)Random\b"/>
             <property name="ignoreComments" value="true"/>
-            <property name="message" value="Inject td.util.RandomSource instead of Math.random()."/>
+            <property name="message" value="Randomness comes from an injected td.util.RandomSource (GameWorld.random()), so headless runs reproduce."/>
+        </module>
+        <module name="MatchXpath">
+            <property name="query"
+                      value="//VARIABLE_DEF[./IDENT[@text='serialVersionUID']][not(./MODIFIERS/ANNOTATION/IDENT[@text='Serial'])]"/>
+            <message key="matchxpath.match" value="@Serial on serialVersionUID."/>
         </module>
         <module name="RegexpSinglelineJava">
             <property name="format" value="createEtchedBorder"/>
@@ -296,6 +307,20 @@
             <property name="format" value="@(DisplayName|Nested)\b"/>
             <property name="ignoreComments" value="true"/>
             <property name="message" value="A test's name is its method name, and its class is flat."/>
+        </module>
+        <module name="RegexpSinglelineJava">
+            <property name="id" value="testOnly"/>
+            <property name="format" value="\borg\.mockito\b"/>
+            <property name="message" value="Hand-written fakes, named by role: no Mockito."/>
+        </module>
+        <module name="MatchXpath">
+            <property name="id" value="testOnly"/>
+            <property name="query"
+                      value="//CLASS_DEF[.//METHOD_DEF/MODIFIERS/ANNOTATION/IDENT[@text='Test' or @text='ParameterizedTest']]
+                             /MODIFIERS/LITERAL_PUBLIC
+                             | //METHOD_DEF[./MODIFIERS/ANNOTATION/IDENT[@text='Test' or @text='ParameterizedTest']]
+                             /MODIFIERS/LITERAL_PUBLIC"/>
+            <message key="matchxpath.match" value="A test class and its tests are package-private."/>
         </module>
         <module name="MatchXpath">
             <property name="id" value="testOnly"/>

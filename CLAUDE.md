@@ -125,8 +125,6 @@ frame build reads them.
 - A record with 5+ components has a narrow factory and grows by fluent `withX` copies, never a
   wider constructor (`PathDefinition`, `EnemyDefinition`). `td.ui.render` draw records are
   exempt.
-- Randomness comes from an injected `RandomSource` (`GameWorld.random()`), never
-  `Math.random()`, so headless balance runs reproduce.
 - What the simulation iterates keeps a fixed order (`List`, `LinkedHashMap`, `EnumMap`). A `HashSet`, `HashMap` or
   `IdentityHashMap` of objects or enums only answers membership: its order moves with changes that play no part in
   the game, and order reaches who is hit and so the shared random.
@@ -142,7 +140,6 @@ frame build reads them.
 - New accessors take the record style (`x()`, `radius()`); never rename an existing `getX()` in
   passing.
 - Field order: constants, collaborators, mutable state.
-  `@Serial` on `serialVersionUID`.
 - Never expose an internal array or live collection; offer the queries callers need, or return a
   fresh copy.
 - Catch `Exception`, never `Throwable`/`Error`, and never an unchecked exception as control
@@ -171,10 +168,8 @@ What gets a test (ADR 0025):
 
 How a test is written:
 
-- Package-private classes and methods.
 - Method names are behaviour sentences (`placingOnAPathCellIsRejectedAndCostsNothing`).
-- Hand-written fakes, no Mockito. Name them by role (`FakeGameHost`, `FakeEnemyMob`), one per
-  role: beside its tests, or in `td.fixtures` once a second package needs it. The same for
+- Name fakes by role (`FakeGameHost`, `FakeEnemyMob`), one per role: beside its tests, or in `td.fixtures` once a second package needs it. The same for
   helpers. Reuse, never copy.
 - Headless and clock-free: drive the public API and call `doTick(t)` with explicit ticks.
 - A test that builds a Swing component runs on the EDT (`@ExtendWith(EventDispatchThreadExtension.class)`):
