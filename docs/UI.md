@@ -91,6 +91,7 @@ the tower's own board sprite.
 | Head slot | `#FFC83C` | 12.5:1 | Upgrades in the Head slot |
 | Special slot | `#C864FF` | 6.2:1 | Upgrades in the Special slot. A border and shape colour, not for small text |
 | Affixed | `#00C391` | 8.5:1 | An enemy's affixes: its pips on the board and their icons. One colour for all of them; the pictogram says which. Nearest is the Mender, 10.2 |
+| Hidden | `#C4CCE0` | 12.0:1 | An invisible enemy's ghost, whatever made it invisible: one pale tone for every body, so the shape says what it is and the tone says towers can't see it. 6.5:1 on the lightest floor stop |
 
 ## 5. Identities
 

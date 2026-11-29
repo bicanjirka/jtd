@@ -9,6 +9,7 @@ import td.enemy.SpawnParameters;
 import td.path.Path;
 import td.path.Vec2;
 import td.stat.StatWording;
+import td.ui.enemy.EnemyBadgeFrameBuilder;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.enemy.EnemyPainter;
 import td.ui.paint.Hud;
@@ -141,8 +142,8 @@ public class PanelEnemy extends JPanel {
     /** The biggest body of {@code definition}'s shape that fits with its badge row under the top of the strip. */
     private static float roomUnderTheTop(EnemyDefinition definition, float body) {
         float height = MOB_SIZE - BASELINE_GAP;
-        float row = EnemyFrameBuilder.badgeRowTop(definition.archetype(), 0f);
-        float needed = body + EnemyFrameBuilder.badgeRowTop(definition.archetype(), body);
+        float row = EnemyBadgeFrameBuilder.badgeRowTop(definition.archetype(), 0f);
+        float needed = body + EnemyBadgeFrameBuilder.badgeRowTop(definition.archetype(), body);
         // What a body needs grows in step with it, past the row's own height.
         return needed <= height ? body : body * (height - row) / (needed - row);
     }

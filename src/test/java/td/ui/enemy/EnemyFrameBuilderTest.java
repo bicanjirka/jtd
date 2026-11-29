@@ -14,6 +14,7 @@ import td.enemy.EnemyDefinition;
 import td.enemy.EnemyMob;
 import td.enemy.Rank;
 import td.enemy.StatAffix;
+import td.enemy.TrickAffix;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.path.Path;
@@ -155,11 +156,17 @@ class EnemyFrameBuilderTest {
     }
 
     @Test
-    void aHiddenEnemyShowsNoPips() {
-        EnemyMob enemy = EnemyFixtures.liveMob(contextWithStraightPath(), withAffixes(StatAffix.ARMORED.at(AffixTier.I)));
-        enemy.applyEffect(Effect.invisible(100, DamageSink.none()));
+    void anEnemyHiddenByAStealthOfItsOwnIsCloakedAtOnceAndStillShowsItsPipsFaintly() {
+        EnemyMob enemy = EnemyFixtures.liveMob(contextWithStraightPath(),
+                withAffixes(TrickAffix.INVISIBLE.plain(), StatAffix.ARMORED.at(AffixTier.I)));
 
-        assertThat(pipsOf(enemy)).isEmpty();
+        float cloak = bodyDrawAt(enemy, 0, 0.0).cloakProgress();
+
+        assertThat(cloak).isEqualTo(1f);
+        assertThat(pipsOf(enemy)).singleElement().satisfies(pips -> {
+            assertThat(pips.affixes()).hasSize(2);
+            assertThat(pips.alpha()).isBetween(0.01f, 0.99f);
+        });
     }
 
     @Test
@@ -178,9 +185,9 @@ class EnemyFrameBuilderTest {
         enemy.doTick(1); // captures the gain at tick 1
 
         assertThat(bodyDrawAt(enemy, 1, 0.0).cloakProgress()).isZero();
-        assertThat(bodyDrawAt(enemy, 1 + EnemyFrameBuilder.CLOAK_FADE_DURATION_TICKS / 2, 0.0).cloakProgress())
+        assertThat(bodyDrawAt(enemy, 1 + EnemyBadgeFrameBuilder.CLOAK_FADE_DURATION_TICKS / 2, 0.0).cloakProgress())
                 .isCloseTo(0.5f, within(0.01f));
-        assertThat(bodyDrawAt(enemy, 1 + EnemyFrameBuilder.CLOAK_FADE_DURATION_TICKS, 0.0).cloakProgress())
+        assertThat(bodyDrawAt(enemy, 1 + EnemyBadgeFrameBuilder.CLOAK_FADE_DURATION_TICKS, 0.0).cloakProgress())
                 .isEqualTo(1f);
     }
 
@@ -194,9 +201,9 @@ class EnemyFrameBuilderTest {
         enemy.doTick(3); // the effect expires on this tick
 
         assertThat(bodyDrawAt(enemy, 3, 0.0).cloakProgress()).isEqualTo(1f);
-        assertThat(bodyDrawAt(enemy, 3 + EnemyFrameBuilder.CLOAK_FADE_DURATION_TICKS / 2, 0.0).cloakProgress())
+        assertThat(bodyDrawAt(enemy, 3 + EnemyBadgeFrameBuilder.CLOAK_FADE_DURATION_TICKS / 2, 0.0).cloakProgress())
                 .isCloseTo(0.5f, within(0.01f));
-        assertThat(bodyDrawAt(enemy, 3 + EnemyFrameBuilder.CLOAK_FADE_DURATION_TICKS, 0.0).cloakProgress())
+        assertThat(bodyDrawAt(enemy, 3 + EnemyBadgeFrameBuilder.CLOAK_FADE_DURATION_TICKS, 0.0).cloakProgress())
                 .isZero();
     }
 
@@ -283,7 +290,7 @@ class EnemyFrameBuilderTest {
         enemy.applyEffect(Effect.shield(DamageUnits.ofPoints(1), 100, DamageSink.none()));
         enemy.doTick(0);
 
-        int cloaked = EnemyFrameBuilder.CLOAK_FADE_DURATION_TICKS;
+        int cloaked = EnemyBadgeFrameBuilder.CLOAK_FADE_DURATION_TICKS;
 
         assertThat(eggOf(enemy, cloaked).alpha()).isZero();
         assertThat(overlaysOf(enemy, cloaked)).filteredOn(EnemyEmissionDraw.class::isInstance)
@@ -297,7 +304,7 @@ class EnemyFrameBuilderTest {
         enemy.applyEffect(Effect.burn(Damage.magic(10000), DamageSink.none()));
         enemy.doTick(0);
 
-        List<EnemyOverlayDraw> overlays = overlaysOf(enemy, EnemyFrameBuilder.CLOAK_FADE_DURATION_TICKS);
+        List<EnemyOverlayDraw> overlays = overlaysOf(enemy, EnemyBadgeFrameBuilder.CLOAK_FADE_DURATION_TICKS);
 
         assertThat(overlays).filteredOn(EnemyEmissionDraw.class::isInstance).map(EnemyEmissionDraw.class::cast)
                 .singleElement().satisfies(flames -> assertThat(flames.alpha()).isEqualTo(1f));

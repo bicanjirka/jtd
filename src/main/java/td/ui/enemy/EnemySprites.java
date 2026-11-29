@@ -6,12 +6,14 @@ import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyLook;
 
 import java.awt.AlphaComposite;
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.Shape;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
@@ -22,7 +24,8 @@ import java.util.concurrent.atomic.AtomicLong;
 /**
  * Paints an enemy body as a small stack of lit parts, as a tower is built: a side that falls down the screen, a top with
  * a lit rim and a shaded far edge, a cap or a raised detail on it, a cast shadow and a glint. A body is many fills, so
- * each is drawn once into a picture and kept; only what moves with every step is painted live.
+ * each is drawn once into a picture and kept; only what moves with every step is painted live. A hidden body is a
+ * second kept picture, its ghost: the same shape in one pale tone, which the body fades into as it is cloaked.
  */
 public final class EnemySprites {
 
@@ -50,6 +53,10 @@ public final class EnemySprites {
     private static final float STRIDE_SCALES = 2.4f;
     private static final float HOVER_SWAY_SHARE = 0.07f;
     private static final float GLOW_ALPHA = 0.3f;
+    /** How much of a ghost's side and top is filled; its rim is drawn whole. */
+    private static final int GHOST_SIDE_ALPHA = 70;
+    private static final int GHOST_TOP_ALPHA = 105;
+    private static final float GHOST_RIM_SHARE = 0.12f;
 
     private static final Map<Key, Sprite> SPRITES = new ConcurrentHashMap<>();
     private static final AtomicLong KEPT_PIXELS = new AtomicLong();
@@ -61,7 +68,11 @@ public final class EnemySprites {
     private record Size(int scaleSteps, int deviceSteps) {
     }
 
-    private record Key(EnemyLook look, Size size, int facing, SceneLight light) {
+    /** Which way a picture faces, and whether it is the body or its ghost. */
+    private record View(int facing, boolean ghost) {
+    }
+
+    private record Key(EnemyLook look, Size size, View view, SceneLight light) {
     }
 
     /** A body's picture and where its centre sits in it, in device pixels. */
@@ -97,25 +108,35 @@ public final class EnemySprites {
         boolean plain = board.getShearX() == 0 && board.getShearY() == 0 && board.getScaleX() > 0
                 && Math.abs(board.getScaleX() - board.getScaleY()) < 1e-6;
         float device = plain ? Math.round((float) board.getScaleX() * DEVICE_STEPS_PER_UNIT) / DEVICE_STEPS_PER_UNIT : 1f;
-        Sprite sprite = sprite(body, row, Math.max(device, 1f / DEVICE_STEPS_PER_UNIT), light);
-        Composite composite = g2.getComposite();
+        float kept = Math.max(device, 1f / DEVICE_STEPS_PER_UNIT);
+        if (visibility > 0f) {
+            place(g2, sprite(body, row, kept, light, false), body.x(), body.y() - lift, plain, visibility);
+        }
         if (visibility < 1f) {
-            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.clamp(visibility, 0f, 1f)));
+            place(g2, sprite(body, row, kept, light, true), body.x(), body.y() - lift, plain, 1f - visibility);
+        }
+        if (form.glowing()) {
+            paintGlow(g2, body, row, lift, visibility);
+        }
+    }
+
+    private static void place(Graphics2D g2, Sprite sprite, float x, float y, boolean plain, float alpha) {
+        Composite composite = g2.getComposite();
+        if (alpha < 1f) {
+            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.clamp(alpha, 0f, 1f)));
         }
         if (plain) {
             // Device pixel for device pixel, so the picture stays as sharp as the shapes it was drawn from.
-            long deviceX = Math.round(board.getTranslateX() + board.getScaleX() * body.x());
-            long deviceY = Math.round(board.getTranslateY() + board.getScaleY() * (body.y() - lift));
+            AffineTransform board = g2.getTransform();
+            long deviceX = Math.round(board.getTranslateX() + board.getScaleX() * x);
+            long deviceY = Math.round(board.getTranslateY() + board.getScaleY() * y);
             g2.setTransform(new AffineTransform());
             g2.drawImage(sprite.image(), (int) deviceX - sprite.centreX(), (int) deviceY - sprite.centreY(), null);
             g2.setTransform(board);
         } else {
-            g2.drawImage(sprite.image(), Math.round(body.x()) - sprite.centreX(), Math.round(body.y() - lift) - sprite.centreY(), null);
+            g2.drawImage(sprite.image(), Math.round(x) - sprite.centreX(), Math.round(y) - sprite.centreY(), null);
         }
         g2.setComposite(composite);
-        if (form.glowing()) {
-            paintGlow(g2, body, row, lift, visibility);
-        }
     }
 
     /** A flyer's shadow lies on the ground under it. The floors are near-black, so it is a pale veil, not a dark one. */
@@ -140,10 +161,11 @@ public final class EnemySprites {
         return new Color(color.getRed(), color.getGreen(), color.getBlue(), Math.round(Math.clamp(alpha, 0f, 1f) * 255f));
     }
 
-    private static Sprite sprite(EnemyBodyDraw body, EnemyLooks.Row row, float device, SceneLight light) {
+    private static Sprite sprite(EnemyBodyDraw body, EnemyLooks.Row row, float device, SceneLight light, boolean ghost) {
         int scaleSteps = Math.max(1, Math.round(body.scale() * SCALE_STEPS_PER_PIXEL));
         int facing = Math.floorMod(Math.round((float) (body.facingRadians() / (2 * Math.PI) * FACINGS)), FACINGS);
-        Key key = new Key(body.look(), new Size(scaleSteps, Math.round(device * DEVICE_STEPS_PER_UNIT)), facing, light);
+        Key key = new Key(body.look(), new Size(scaleSteps, Math.round(device * DEVICE_STEPS_PER_UNIT)), new View(facing, ghost),
+                light);
         Sprite kept = SPRITES.get(key);
         if (kept != null) {
             return kept;
@@ -152,14 +174,15 @@ public final class EnemySprites {
             SPRITES.clear();
             KEPT_PIXELS.set(0);
         }
-        Sprite drawn = draw(row, scaleSteps / SCALE_STEPS_PER_PIXEL, facing * 2 * Math.PI / FACINGS, device, light);
+        Sprite drawn = draw(row, scaleSteps / SCALE_STEPS_PER_PIXEL, facing * 2 * Math.PI / FACINGS, device, light, ghost);
         if (SPRITES.putIfAbsent(key, drawn) == null) {
             KEPT_PIXELS.addAndGet((long) drawn.image().getWidth() * drawn.image().getHeight());
         }
         return drawn;
     }
 
-    private static Sprite draw(EnemyLooks.Row row, float scale, double facing, float device, SceneLight light) {
+    private static Sprite draw(EnemyLooks.Row row, float scale, double facing, float device, SceneLight light,
+            boolean ghost) {
         EnemyLooks.Form form = row.form();
         AffineTransform turn = AffineTransform.getRotateInstance(facing);
         Shape top = turn.createTransformedShape(row.body().at(scale));
@@ -188,6 +211,11 @@ public final class EnemySprites {
         g.translate(centreX, centreY);
         g.scale(device, device);
 
+        if (ghost) {
+            ghost(g, top, height, device, Math.max(1f / device, scale * GHOST_RIM_SHARE));
+            g.dispose();
+            return new Sprite(image, centreX, centreY);
+        }
         if (grounded) {
             g.setColor(light.shadowOf(CAST_SHADOW_ALPHA));
             g.fill(moved(top, scale * SHADOW_SIDEWAYS, height + scale * SHADOW_DOWN));
@@ -221,6 +249,30 @@ public final class EnemySprites {
         }
         g.dispose();
         return new Sprite(image, centreX, centreY);
+    }
+
+    /** A hidden body: its outline swept down its side and its top, all in one pale tone, with no light or shadow. */
+    private static void ghost(Graphics2D g, Shape top, float height, float device, float rim) {
+        Color tone = EnemyLooks.hiddenTone();
+        // One area, filled once: a translucent tone filled step by step would stack up to solid.
+        Area swept = new Area();
+        int steps = Math.max(1, (int) Math.ceil(height * device));
+        for (int step = 0; step <= steps; step++) {
+            swept.add(new Area(moved(top, 0, height * step / steps)));
+        }
+        swept.subtract(new Area(top));
+        g.setColor(withAlpha(tone, GHOST_SIDE_ALPHA));
+        g.fill(swept);
+        g.setColor(withAlpha(tone, GHOST_TOP_ALPHA));
+        g.fill(top);
+        g.setColor(tone);
+        g.setStroke(new BasicStroke(rim, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.draw(top);
+        g.draw(moved(top, 0, height));
+    }
+
+    private static Color withAlpha(Color color, int alpha) {
+        return new Color(color.getRed(), color.getGreen(), color.getBlue(), alpha);
     }
 
     /** A part's side: its outline swept between two heights, a device pixel at a time. */

@@ -3,9 +3,7 @@ package td.ui.enemy;
 import td.effect.EffectCategory;
 import td.effect.EffectKind;
 import td.effect.IceKind;
-import td.enemy.AffixTier;
 import td.enemy.BodyArchetype;
-import td.enemy.CarriedAffix;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyMobVisitor;
@@ -13,8 +11,6 @@ import td.enemy.MobMoments.Moment;
 import td.enemy.Rank;
 import td.enemy.SupportAura;
 import td.ui.paint.MomentLength;
-import td.ui.render.AffixPip;
-import td.ui.render.AffixPipsDraw;
 import td.ui.render.BoardDraw;
 import td.ui.render.CritSparkDraw;
 import td.ui.render.EffectPulseDraw;
@@ -42,8 +38,6 @@ import td.ui.render.IceLook;
 import td.ui.render.MarkerLook;
 import td.ui.render.MissMarkDraw;
 import td.ui.render.PlacedDraw;
-import td.ui.render.RankBadge;
-import td.ui.render.RankBadgeDraw;
 import td.ui.render.SilenceMarkDraw;
 import td.ui.render.TollMarkDraw;
 import td.util.ThreadConfined;
@@ -82,7 +76,6 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     }
 
     static final int MISS_MARK_DURATION_TICKS = MomentLength.BEAT.ticks();
-    static final int CLOAK_FADE_DURATION_TICKS = MomentLength.SHORT.ticks();
     static final int SHIELD_FLASH_DURATION_TICKS = MomentLength.BLINK.ticks();
     static final int SHIELD_POP_DURATION_TICKS = MomentLength.SHORT.ticks();
     static final int ICE_SHARDS_DURATION_TICKS = MomentLength.SHORT.ticks();
@@ -142,16 +135,6 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     /** A dot's centre below the body's art, and the bars' top below the dots' centre when there are dots. */
     private static final float DOT_GAP = 3f;
     private static final float DOT_TO_BAR_GAP = 3.3f;
-    /** The same on every enemy: a big body's size already says what its rank would. */
-    private static final float RANK_BADGE_SIZE = 3.6f;
-    private static final float RANK_BADGE_GAP = 5f;
-    private static final float AFFIX_PIP_SIZE = RANK_BADGE_SIZE;
-    private static final float AFFIX_PIP_STEP = 8.4f;
-    /** Pips shrink with a body smaller than this, so a swarm's members aren't buried under them. */
-    private static final float AFFIX_PIP_FULL_BODY_SCALE = 6f;
-    private static final float AFFIX_PIP_LEAST_SHARE = 0.5f;
-    /** A long tail or antenna shouldn't lift the badge off the body it belongs to. */
-    private static final float RANK_BADGE_REACH_LIMIT = 1.3f;
     private final List<EnemyDraw> draws = new ArrayList<>();
     private final List<EnemyOverlayDraw> overlayDraws = new ArrayList<>();
     /** Read last, so every enemy's badge, runes, dots and bars stay readable over every enemy's effects. */
@@ -221,16 +204,6 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         };
     }
 
-    /** How far over a body of {@code scale} and {@code archetype} the top of its badge row stands, from its centre. */
-    public static float badgeRowTop(BodyArchetype archetype, float scale) {
-        // A pip's radius and a badge's reach are both at most the badge size.
-        return badgeLift(scale * EnemyLooks.of(lookFor(archetype)).reach(), scale) + RANK_BADGE_GAP + RANK_BADGE_SIZE;
-    }
-
-    private static float badgeLift(float reach, float scale) {
-        return Math.min(reach, scale * RANK_BADGE_REACH_LIMIT);
-    }
-
     public static EnemyLook lookFor(BodyArchetype archetype) {
         return switch (archetype) {
             case CIRCLE -> EnemyLook.CIRCLE;
@@ -277,16 +250,6 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             case NURSE -> EnemyLook.NURSE;
             case HIVE_GUARD -> EnemyLook.HIVE_GUARD;
             case DRONE -> EnemyLook.DRONE;
-        };
-    }
-
-    public static RankBadge badgeFor(Rank rank) {
-        return switch (rank) {
-            case GRUNT -> RankBadge.NONE;
-            case SOLDIER -> RankBadge.ONE_CHEVRON;
-            case VETERAN -> RankBadge.TWO_CHEVRON;
-            case ELITE -> RankBadge.STAR;
-            case BOSS -> RankBadge.SKULL;
         };
     }
 
@@ -366,7 +329,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         float x = lerp(mob.getPrevX(), mob.getX(), this.interpolationAlpha);
         float y = lerp(mob.getPrevY(), mob.getY(), this.interpolationAlpha);
         this.foot = y;
-        float visibility = 1f - this.cloakProgress(mob);
+        float visibility = 1f - EnemyBadgeFrameBuilder.cloakProgress(mob, this.gameTime);
         Set<EffectKind> active = mob.activeEffectKinds();
         float reach = scale * EnemyLooks.of(look).reach();
         float seed = mob.id() % SEED_WRAP * SEED_SPREAD + 1f;
@@ -376,7 +339,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         float iceScale = hull <= ICE_FULL_GROWTH_RADIUS ? hull
                 : ICE_FULL_GROWTH_RADIUS + (hull - ICE_FULL_GROWTH_RADIUS) * ICE_LATER_GROWTH;
         EnemyLooks.Form form = EnemyLooks.of(look).form();
-        float above = badgeLift(reach + scale * form.rise(), scale);
+        float above = EnemyBadgeFrameBuilder.badgeLift(reach + scale * form.rise(), scale);
         float beneath = reach + scale * form.height();
         float ringRadius = scale * SELECTION_RING_SCALE_FRACTION;
         double facing = active.contains(EffectKind.DAZED)
@@ -449,12 +412,17 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
                     stacks >= TOLL_SEGMENTS, visibility));
         }
         if (active.contains(EffectKind.SILENCED)) {
-            float top = Math.max(above + RANK_BADGE_GAP + RANK_BADGE_SIZE, ringRadius + TOLL_RING_MARGIN);
+            float top = Math.max(above + EnemyBadgeFrameBuilder.RANK_BADGE_GAP + EnemyBadgeFrameBuilder.RANK_BADGE_SIZE,
+                    ringRadius + TOLL_RING_MARGIN);
             this.add(this.markDraws, new SilenceMarkDraw(x, y - top - SILENCE_MARK_GAP - SILENCE_MARK_SIZE / 2f,
                     SILENCE_MARK_SIZE, visibility));
         }
         this.pulses(mob, x, y, scale);
-        this.badge(mob, scale, x, y - above - RANK_BADGE_GAP, visibility);
+        int badged = EnemyBadgeFrameBuilder.addRow(mob, scale, x, y - above - EnemyBadgeFrameBuilder.RANK_BADGE_GAP,
+                visibility, this.badgeDraws);
+        for (int i = this.badgeDraws.size() - badged; i < this.badgeDraws.size(); i++) {
+            this.place(this.badgeDraws.get(i));
+        }
         this.runes(active, x, y - scale * RUNE_ROW_OFFSET_FRACTION);
         this.missMark(mob, x + scale, y);
         float below = y + beneath;
@@ -502,37 +470,6 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     private float shieldFlash(DefinedEnemyMob mob) {
         OptionalInt hit = mob.moments().ticksSince(Moment.SHIELD_HIT, this.gameTime);
         return within(hit, SHIELD_FLASH_DURATION_TICKS) ? 1f - (float) hit.getAsInt() / SHIELD_FLASH_DURATION_TICKS : 0f;
-    }
-
-    /**
-     * The rank badge and the affix pips as one row centred over the body; a hidden enemy shows no affixes. The badge
-     * keeps its size on every body, the pips shrink with a small one.
-     */
-    private void badge(DefinedEnemyMob mob, float scale, float x, float y, float visibility) {
-        RankBadge badge = badgeFor(mob.getRank());
-        List<CarriedAffix> affixes = mob.isHidden() ? List.of() : mob.definition().affixes();
-        float share = Math.clamp(scale / AFFIX_PIP_FULL_BODY_SCALE, AFFIX_PIP_LEAST_SHARE, 1f);
-        float pipStep = AFFIX_PIP_STEP * share;
-        boolean ranked = badge != RankBadge.NONE;
-        float badgeToPips = ranked && !affixes.isEmpty() ? (AFFIX_PIP_STEP + pipStep) / 2f : 0f;
-        float width = badgeToPips + Math.max(0, affixes.size() - 1) * pipStep;
-        float left = x - width / 2f;
-        if (ranked) {
-            this.add(this.badgeDraws, new RankBadgeDraw(badge, left, y, RANK_BADGE_SIZE, visibility));
-        }
-        if (!affixes.isEmpty()) {
-            this.add(this.badgeDraws, new AffixPipsDraw(left + badgeToPips, y, AFFIX_PIP_SIZE * share, pipStep, visibility,
-                    pipsOf(affixes)));
-        }
-    }
-
-    private static List<AffixPip> pipsOf(List<CarriedAffix> affixes) {
-        List<AffixPip> pips = new ArrayList<>(affixes.size());
-        for (CarriedAffix carried : affixes) {
-            Optional<AffixTier> tier = carried.tier();
-            pips.add(new AffixPip(carried.affix(), tier.isPresent() ? tier.get().number() : 0));
-        }
-        return pips;
     }
 
     /** One dot per kind of dot the enemy's effects call for, in a fixed order; whether it drew any. */
@@ -612,26 +549,6 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
      */
     private static boolean within(OptionalInt since, int ticks) {
         return since.isPresent() && since.getAsInt() <= ticks;
-    }
-
-    /**
-     * 0 (solid) to 1 (cloaked): ramps up after invisibility is gained, holds, and ramps down after
-     * it is lost.
-     * <p>
-     * Clamped at 0 because an ability can apply invisibility after this tick's transitions were
-     * observed, leaving the gain unrecorded for one tick; unclamped, that produced an invalid
-     * alpha.
-     */
-    private float cloakProgress(DefinedEnemyMob mob) {
-        if (mob.activeEffectKinds().contains(EffectKind.REVEALED)) {
-            return 0f;
-        }
-        if (mob.activeEffectKinds().contains(EffectKind.INVISIBLE)) {
-            int ticksSinceGained = mob.moments().ticksSinceEffectGained(EffectKind.INVISIBLE, this.gameTime).orElse(0);
-            return Math.min(1f, (float) ticksSinceGained / CLOAK_FADE_DURATION_TICKS);
-        }
-        OptionalInt lost = mob.moments().effectLostWithin(EffectKind.INVISIBLE, this.gameTime, CLOAK_FADE_DURATION_TICKS - 1);
-        return lost.isPresent() ? 1f - (float) lost.getAsInt() / CLOAK_FADE_DURATION_TICKS : 0f;
     }
 
     /** A rune for each hex on {@code mob}, in a row centred on {@code (x, y)}. */

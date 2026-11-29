@@ -6,7 +6,7 @@ import td.path.Path;
 import td.stat.StatWording;
 import td.term.Term;
 import td.ui.control.PaintedIcon;
-import td.ui.enemy.EnemyFrameBuilder;
+import td.ui.enemy.EnemyBadgeFrameBuilder;
 import td.ui.enemy.RankBadgeArt;
 import td.ui.paint.Hud;
 import td.ui.paint.ScriptPictograms;
@@ -76,7 +76,7 @@ final class CandidateLooks {
 
     /** A rank shows its badge, in the badge's colour; a grunt has none. */
     RowLook rank(Rank rank) {
-        RankBadge badge = EnemyFrameBuilder.badgeFor(rank);
+        RankBadge badge = EnemyBadgeFrameBuilder.badgeFor(rank);
         Color color = RankBadgeArt.color(badge)
                 .orElse(Hud.FOREGROUND);
         return new RowLook(new PaintedIcon(GLYPH_ICON, GLYPH_ICON,

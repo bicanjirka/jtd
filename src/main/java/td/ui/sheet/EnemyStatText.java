@@ -14,6 +14,7 @@ import td.stat.StatWording;
 import td.term.Side;
 import td.term.TermNumbers;
 import td.term.TermText;
+import td.ui.enemy.EnemyBadgeFrameBuilder;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.render.IconFace;
 import td.ui.render.InfoSheet;
@@ -78,7 +79,7 @@ public final class EnemyStatText {
 
     private static SheetLine.EnemyHeader header(EnemyInspection inspection) {
         return new SheetLine.EnemyHeader(EnemyFrameBuilder.lookFor(inspection.archetype()),
-                EnemyFrameBuilder.badgeFor(inspection.rank()), inspection.name(),
+                EnemyBadgeFrameBuilder.badgeFor(inspection.rank()), inspection.name(),
                 TermNumbers.titleCase(inspection.rank()));
     }
 

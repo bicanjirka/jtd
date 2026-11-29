@@ -1,0 +1,124 @@
+package td.ui.enemy;
+
+import td.effect.EffectKind;
+import td.enemy.AffixTier;
+import td.enemy.BodyArchetype;
+import td.enemy.CarriedAffix;
+import td.enemy.DefinedEnemyMob;
+import td.enemy.Rank;
+import td.stat.EnemyStat;
+import td.ui.paint.MomentLength;
+import td.ui.render.AffixPip;
+import td.ui.render.AffixPipsDraw;
+import td.ui.render.EnemyOverlayDraw;
+import td.ui.render.RankBadge;
+import td.ui.render.RankBadgeDraw;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalInt;
+
+/**
+ * What an enemy shows of what it is, and how much of its body shows: the rank badge and affix pips over it, and how far
+ * it is cloaked. A hidden enemy keeps a faint badge row, so the player still reads what walks past unseen.
+ */
+public final class EnemyBadgeFrameBuilder {
+
+    static final int CLOAK_FADE_DURATION_TICKS = MomentLength.SHORT.ticks();
+    /** The same on every enemy: a big body's size already says what its rank would. */
+    static final float RANK_BADGE_SIZE = 3.6f;
+    static final float RANK_BADGE_GAP = 5f;
+    private static final float AFFIX_PIP_SIZE = RANK_BADGE_SIZE;
+    private static final float AFFIX_PIP_STEP = 8.4f;
+    /** Pips shrink with a body smaller than this, so a swarm's members aren't buried under them. */
+    private static final float AFFIX_PIP_FULL_BODY_SCALE = 6f;
+    private static final float AFFIX_PIP_LEAST_SHARE = 0.5f;
+    /** A long tail or antenna shouldn't lift the badge off the body it belongs to. */
+    private static final float RANK_BADGE_REACH_LIMIT = 1.3f;
+    /** What a hidden enemy's badge row keeps of itself. */
+    private static final float HIDDEN_ROW_ALPHA = 0.45f;
+
+    private EnemyBadgeFrameBuilder() {
+    }
+
+    /** How far over a body of {@code scale} and {@code archetype} the top of its badge row stands, from its centre. */
+    public static float badgeRowTop(BodyArchetype archetype, float scale) {
+        // A pip's radius and a badge's reach are both at most the badge size.
+        return badgeLift(scale * EnemyLooks.of(EnemyFrameBuilder.lookFor(archetype)).reach(), scale) + RANK_BADGE_GAP
+                + RANK_BADGE_SIZE;
+    }
+
+    static float badgeLift(float reach, float scale) {
+        return Math.min(reach, scale * RANK_BADGE_REACH_LIMIT);
+    }
+
+    public static RankBadge badgeFor(Rank rank) {
+        return switch (rank) {
+            case GRUNT -> RankBadge.NONE;
+            case SOLDIER -> RankBadge.ONE_CHEVRON;
+            case VETERAN -> RankBadge.TWO_CHEVRON;
+            case ELITE -> RankBadge.STAR;
+            case BOSS -> RankBadge.SKULL;
+        };
+    }
+
+    /**
+     * The rank badge and the affix pips as one row centred over the body, added to {@code into}; how many draws it added.
+     * The badge keeps its size on every body, the pips shrink with a small one.
+     */
+    static int addRow(DefinedEnemyMob mob, float scale, float x, float y, float visibility, List<EnemyOverlayDraw> into) {
+        RankBadge badge = badgeFor(mob.getRank());
+        List<CarriedAffix> affixes = mob.definition().affixes();
+        float alpha = Math.max(visibility, HIDDEN_ROW_ALPHA);
+        float share = Math.clamp(scale / AFFIX_PIP_FULL_BODY_SCALE, AFFIX_PIP_LEAST_SHARE, 1f);
+        float pipStep = AFFIX_PIP_STEP * share;
+        boolean ranked = badge != RankBadge.NONE;
+        float badgeToPips = ranked && !affixes.isEmpty() ? (AFFIX_PIP_STEP + pipStep) / 2f : 0f;
+        float width = badgeToPips + Math.max(0, affixes.size() - 1) * pipStep;
+        float left = x - width / 2f;
+        int added = 0;
+        if (ranked) {
+            into.add(new RankBadgeDraw(badge, left, y, RANK_BADGE_SIZE, alpha));
+            added++;
+        }
+        if (!affixes.isEmpty()) {
+            into.add(new AffixPipsDraw(left + badgeToPips, y, AFFIX_PIP_SIZE * share, pipStep, alpha, pipsOf(affixes)));
+            added++;
+        }
+        return added;
+    }
+
+    private static List<AffixPip> pipsOf(List<CarriedAffix> affixes) {
+        List<AffixPip> pips = new ArrayList<>(affixes.size());
+        for (CarriedAffix carried : affixes) {
+            Optional<AffixTier> tier = carried.tier();
+            pips.add(new AffixPip(carried.affix(), tier.isPresent() ? tier.get().number() : 0));
+        }
+        return pips;
+    }
+
+    /**
+     * 0 (solid) to 1 (cloaked), from whether towers can see it, so every way of hiding and every reveal reads alike. It
+     * ramps as an invisibility comes or goes, and snaps for what has no such moment: a reveal, or a stealth of its own.
+     * <p>
+     * Clamped at 0 because an ability can apply invisibility after this tick's transitions were observed, leaving the
+     * gain unrecorded for one tick; unclamped, that produced an invalid alpha.
+     */
+    static float cloakProgress(DefinedEnemyMob mob, int gameTime) {
+        if (mob.isHidden()) {
+            boolean fades = mob.activeEffectKinds().contains(EffectKind.INVISIBLE)
+                    && mob.definition().baseStats().value(EnemyStat.STEALTH) < 1f;
+            if (!fades) {
+                return 1f;
+            }
+            int gained = mob.moments().ticksSinceEffectGained(EffectKind.INVISIBLE, gameTime).orElse(0);
+            return Math.clamp((float) gained / CLOAK_FADE_DURATION_TICKS, 0f, 1f);
+        }
+        if (mob.activeEffectKinds().contains(EffectKind.REVEALED)) {
+            return 0f;
+        }
+        OptionalInt lost = mob.moments().effectLostWithin(EffectKind.INVISIBLE, gameTime, CLOAK_FADE_DURATION_TICKS - 1);
+        return lost.isPresent() ? 1f - (float) lost.getAsInt() / CLOAK_FADE_DURATION_TICKS : 0f;
+    }
+}
