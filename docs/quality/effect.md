@@ -133,6 +133,7 @@ unnecessary (a kind with existing dynamics should need a row and nothing else).
 - `enemy.md` phase 2 (effect admission) starts when phases 1 and 2 here are committed.
 - `tower.md` phase 1.2: one constant for how long a bleed lasts, beside `Effect.bleeding`. If asked, add it.
 - `ui.md`: `EnemyFrameBuilder` and `Java2DFrameRenderer` reference kinds by constant; phase 4 deletes cases there.
+- Phase 5: one retime on `Effect` that scales a pool's fuel and any other kind's time, so `td.enemy.EffectAdmission.retimed` makes one call instead of picking `withFuelScaledBy` or `withDurationScaledBy` (`reportsRetiming` keeps its pool test). Not done: `Effect.java` sits at its length limit, and today `withDurationScaledBy` returns a lasting pool as it is, so the pool case must come before that early return.
 
 ## Done
 
