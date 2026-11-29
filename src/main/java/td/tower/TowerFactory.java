@@ -1,7 +1,7 @@
 package td.tower;
 
 import td.tower.aerie.AerieTower;
-import td.tower.aura.AuraTower;
+import td.tower.beacon.BeaconTower;
 import td.tower.burst.BurstTower;
 import td.tower.mortar.MortarTower;
 import td.tower.obelisk.ObeliskTower;
@@ -25,7 +25,7 @@ public class TowerFactory {
             case SNIPER -> sniper(c, x, y, paid);
             case BURST -> burst(c, x, y, paid);
             case OBELISK -> obelisk(c, x, y, paid);
-            case AURA -> aura(c, x, y, paid);
+            case BEACON -> beacon(c, x, y, paid);
             case MORTAR -> mortar(c, x, y, paid);
             case AERIE -> aerie(c, x, y, paid);
             case SCORCHER -> scorcher(c, x, y, paid);
@@ -40,8 +40,8 @@ public class TowerFactory {
         return new ComposedTower<>(AerieTower.blueprint(c.enemies(), c.projectiles()), c, x, y, paid);
     }
 
-    public static ComposedTower<AuraTower> aura(GameWorld c, int x, int y, int paid) {
-        return new ComposedTower<>(AuraTower.blueprint(c.towers(), c.daylight(), c.enemies()), c, x, y, paid);
+    public static ComposedTower<BeaconTower> beacon(GameWorld c, int x, int y, int paid) {
+        return new ComposedTower<>(BeaconTower.blueprint(c.towers(), c.daylight(), c.enemies()), c, x, y, paid);
     }
 
     public static ComposedTower<MortarTower> mortar(GameWorld c, int x, int y, int paid) {
@@ -69,7 +69,7 @@ public class TowerFactory {
         SCORCHER(ScorcherTower.PRICE, 'r', "Scorcher"),
         AERIE(AerieTower.PRICE, 't', "Aerie"),
         OBELISK(ObeliskTower.PRICE, 'y', "Obelisk"),
-        AURA(AuraTower.PRICE, 'u', "Beacon");
+        BEACON(BeaconTower.PRICE, 'u', "Beacon");
 
         public static final double COPY_PRICE_GROWTH = 1.25;
 
@@ -84,7 +84,7 @@ public class TowerFactory {
             this.displayName = displayName;
         }
 
-        /** What the shop calls it. Display only: the constant, the class and every node id keep the old name. */
+        /** What the shop calls it: the constant, the class and every node id carry the same word. */
         public String displayName() {
             return this.displayName;
         }

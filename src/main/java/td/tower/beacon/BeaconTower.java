@@ -1,4 +1,4 @@
-package td.tower.aura;
+package td.tower.beacon;
 
 import td.effect.Effect;
 import td.enemy.EnemyMob;
@@ -46,7 +46,7 @@ import java.util.Set;
  * stack, each as if it stood alone.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class AuraTower implements TowerKind, BuffEmitter {
+public final class BeaconTower implements TowerKind, BuffEmitter {
 
     public static final int PRICE = 30;
     public static final float DAMAGE_POINTS = 0f;
@@ -66,20 +66,20 @@ public final class AuraTower implements TowerKind, BuffEmitter {
     private final EnemyRegistry enemies;
     private final TowerStatPublisher published;
     private final TowerHits hits;
-    private final OwnedMechanics<AuraMechanic> mechanics = new OwnedMechanics<>(AuraUpgrades.MECHANICS);
+    private final OwnedMechanics<BeaconMechanic> mechanics = new OwnedMechanics<>(BeaconUpgrades.MECHANICS);
     private final BeaconLight light;
     private final BeaconPrism prism;
     private final BeaconSheet sheet;
     /** The Lit towers with what they were derived from; the roster is compared by identity, since it publishes anew. */
     private volatile LitTowers lit = new LitTowers(List.of(), 0f, false, List.of());
-    private volatile AuraFight fight = AuraFight.ready();
+    private volatile BeaconFight fight = BeaconFight.ready();
     /** The tick the light last stirred: it was built, or the towers it lights or what its nodes make it do changed. */
     private volatile OptionalInt stirredAt = OptionalInt.empty();
     private List<Tower> litBefore = List.of();
     private LightSpec specBefore = LightSpec.bare();
 
-    AuraTower(TowerSite site, TowerStatPublisher published, TowerHits hits, TowerRoster towers, DaylightField daylight,
-              EnemyRegistry enemies) {
+    BeaconTower(TowerSite site, TowerStatPublisher published, TowerHits hits, TowerRoster towers, DaylightField daylight,
+                EnemyRegistry enemies) {
         this.site = site;
         this.published = published;
         this.hits = hits;
@@ -92,13 +92,13 @@ public final class AuraTower implements TowerKind, BuffEmitter {
     }
 
     /** What it is built from: it lights {@code towers}, adds to {@code daylight} and shines on {@code enemies}. */
-    public static TowerBlueprint<AuraTower> blueprint(TowerRoster towers, DaylightField daylight, EnemyRegistry enemies) {
-        return new TowerBlueprint<>(TowerFactory.Type.AURA, AuraUpgrades.TREE, BASE,
-                parts -> new AuraTower(parts.site(), parts.published(), parts.hits(), towers, daylight, enemies));
+    public static TowerBlueprint<BeaconTower> blueprint(TowerRoster towers, DaylightField daylight, EnemyRegistry enemies) {
+        return new TowerBlueprint<>(TowerFactory.Type.BEACON, BeaconUpgrades.TREE, BASE,
+                parts -> new BeaconTower(parts.site(), parts.published(), parts.hits(), towers, daylight, enemies));
     }
 
     @Override
-    public OwnedMechanics<AuraMechanic> ownedMechanics() {
+    public OwnedMechanics<BeaconMechanic> ownedMechanics() {
         return this.mechanics;
     }
 
@@ -114,7 +114,7 @@ public final class AuraTower implements TowerKind, BuffEmitter {
 
     @Override
     public String displayName() {
-        return TowerFactory.Type.AURA.displayName();
+        return TowerFactory.Type.BEACON.displayName();
     }
 
     @Override
@@ -142,7 +142,7 @@ public final class AuraTower implements TowerKind, BuffEmitter {
         if (other.origin() == this.hits.origin()) {
             return this.light.spec().litsSelf();
         }
-        if (other.getType() == TowerFactory.Type.AURA) {
+        if (other.getType() == TowerFactory.Type.BEACON) {
             return false;
         }
         int dx = this.site.centerX() - other.getX();
@@ -341,12 +341,12 @@ public final class AuraTower implements TowerKind, BuffEmitter {
     /** The beam lets go and the light's tags are dropped; what an enemy carries is its own. */
     @Override
     public void endFight() {
-        this.fight = AuraFight.ready();
+        this.fight = BeaconFight.ready();
     }
 
     @Override
     public <R> R accept(Tower tower, TowerVisitor<R> visitor) {
-        return visitor.visitAuraTower(tower, this);
+        return visitor.visitBeaconTower(tower, this);
     }
 
     private record LitTowers(List<Tower> roster, float reach2, boolean litsSelf, List<Tower> towers) {
@@ -354,7 +354,7 @@ public final class AuraTower implements TowerKind, BuffEmitter {
 
     /** What a fight changes, as {@link #ready()} builds it; a wave's end replaces it whole, through a volatile field. */
     @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-    private static final class AuraFight {
+    private static final class BeaconFight {
         /** The enemy the Spotlight holds; seen by the frame build, so published. */
         private volatile Optional<EnemyMob> held = Optional.empty();
         /** The hidden enemies the light revealed in the last moment, for the reveal ray; published whole. */
@@ -366,8 +366,8 @@ public final class AuraTower implements TowerKind, BuffEmitter {
         /** The enemies inside at the last tick: one entering gets Prism's stacks. Membership only. */
         private Set<EnemyMob> lastInside = Collections.newSetFromMap(new IdentityHashMap<>());
 
-        static AuraFight ready() {
-            return new AuraFight();
+        static BeaconFight ready() {
+            return new BeaconFight();
         }
     }
 }

@@ -9,7 +9,7 @@ import td.tower.TowerRecord;
 import td.tower.TowerStat;
 import td.tower.TowerTally;
 import td.tower.aerie.AerieTower;
-import td.tower.aura.AuraTower;
+import td.tower.beacon.BeaconTower;
 import td.tower.burst.BurstTower;
 import td.tower.mortar.MortarTower;
 import td.tower.obelisk.ObeliskTower;
@@ -57,8 +57,8 @@ public final class TowerFixtures {
         return TowerFactory.scorcher(world, x, y, world.towers().priceOf(TowerFactory.Type.SCORCHER));
     }
 
-    public static ComposedTower<AuraTower> aura(GameWorld world, int x, int y) {
-        return TowerFactory.aura(world, x, y, world.towers().priceOf(TowerFactory.Type.AURA));
+    public static ComposedTower<BeaconTower> beacon(GameWorld world, int x, int y) {
+        return TowerFactory.beacon(world, x, y, world.towers().priceOf(TowerFactory.Type.BEACON));
     }
 
     /**

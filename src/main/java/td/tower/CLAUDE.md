@@ -1,4 +1,4 @@
-# `td.tower` (+ `targeting`, `upgrade`, `proc`, `ability`, `aura`, `scorcher`, `mortar`, `obelisk`, `aerie`, `sniper`, `burst`)
+# `td.tower` (+ `targeting`, `upgrade`, `proc`, `ability`, `beacon`, `scorcher`, `mortar`, `obelisk`, `aerie`, `sniper`, `burst`)
 
 ## Towers
 
@@ -6,8 +6,9 @@
   (`SniperTower`, ...). No class here extends another (ADR 0031). A kind is built only by `TowerFactory`, its
   constructor names the parts it uses (never `TowerParts` whole) and it never knows the tower it is built into: a job
   every tower shares is a part, never a method added to `ComposedTower` for a kind's sake.
-- A tower's class name names the behaviour, not the shape. Its UI name is `TowerFactory.Type.displayName()`, chosen
-  separately and display only: the constant, the class, the node ids and the hotkey keep the class's word.
+- A tower's class, package, `TowerFactory.Type` constant and node id prefix carry the name the game shows
+  (`TowerFactory.Type.displayName()`): `BurstTower` in `td.tower.burst`, `BURST`, `burst.hex_of_doom`. Renaming a tower
+  renames all four and raises `GameSaveText.FORMAT`.
 - Every hit goes through the `TowerHits` a tower is handed (`hits.deal`, `hits.land`), never `enemy.doDamage`. It accumulates the
   damage that *landed* (what `doDamage` returns) and won't count a kill on an already-dead mob,
   and it stamps the tower's own `AttackOrigin` on the attack, so an effect can tell this tower's
@@ -42,7 +43,7 @@
   `settle()`s back to it; `takeRestPose()` snaps it there as a wave starts. A beat on a clock counts
   `waves().tickOfWave(gameTime)`, never the bare game time, so a loaded game beats on the same ticks.
 - Each tower's own constraints are in its sub-package's `CLAUDE.md` (`burst/`,
-  `aerie/`, `obelisk/`, `mortar/`, `scorcher/`, `aura/`, `sniper/`).
+  `aerie/`, `obelisk/`, `mortar/`, `scorcher/`, `beacon/`, `sniper/`).
 - A tower whose fork renames it says so in its kind's `displayName()`; the id and `TowerFactory.Type` stay.
 - A missile's speed and size are tower stats: `TowerStat.PROJECTILE_SPEED` in cells a second, so it holds at any
   board scale, turned into pixels a tick only through `pixelsPerTick`, and `PROJECTILE_SIZE`. Shown as
@@ -51,7 +52,7 @@
   through a `TowerModifiers` factory that takes points (as `HEAVY_DAMAGE`); never a field added to `stats.damage()`,
   which is in damage units.
 - Never `instanceof`/cast a tower. Use `TowerVisitor`, or ask the tower (`Tower.buffFor`, `Tower.prismMark`).
-  `AuraTower.lights`' single "is this a Beacon" check stays the only type check; a kind finds a tower of its own kind
+  `BeaconTower.lights`' single "is this a Beacon" check stays the only type check; a kind finds a tower of its own kind
   only through `TowerVisitor.beaconOf`/`mortarOf`, never a visitor of its own (it would name every kind).
 
 ## Targeting
@@ -118,7 +119,7 @@
 
 ## Experience
 
-- XP comes only from `ExperienceAwarder` (and a Beacon's Breakthrough, `aura/`), once per finished walk (`WalkEndListener`): the bounty
+- XP comes only from `ExperienceAwarder` (and a Beacon's Breakthrough, `beacon/`), once per finished walk (`WalkEndListener`): the bounty
   to every tower that `reached` the mob, and once to every tower buffing one of those. Never per
   hit, per kill or per tick.
 - `reached` is decided at walk end, never tracked per tick: the mob went live after the tower was

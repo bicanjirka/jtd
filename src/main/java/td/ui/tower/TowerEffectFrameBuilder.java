@@ -4,7 +4,7 @@ import td.path.Vec2;
 import td.tower.Tower;
 import td.tower.TowerVisitor;
 import td.tower.aerie.AerieTower;
-import td.tower.aura.AuraTower;
+import td.tower.beacon.BeaconTower;
 import td.tower.burst.BurstTower;
 import td.tower.mortar.MortarTower;
 import td.tower.obelisk.ObeliskTower;
@@ -34,7 +34,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
 
     private final SharedEffectFrameBuilder frame;
     private final ObeliskEffectFrameBuilder obelisk;
-    private final AuraEffectFrameBuilder aura;
+    private final BeaconEffectFrameBuilder beacon;
     private final ScorcherEffectFrameBuilder scorcher;
     private final AerieEffectFrameBuilder aerie;
     private final MortarEffectFrameBuilder mortar;
@@ -46,7 +46,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         this.frame = new SharedEffectFrameBuilder(world.level().board().scale(), gameTime, interpolationAlpha,
                 animationSeconds);
         this.obelisk = new ObeliskEffectFrameBuilder(this.frame);
-        this.aura = new AuraEffectFrameBuilder(this.frame, selection);
+        this.beacon = new BeaconEffectFrameBuilder(this.frame, selection);
         this.scorcher = new ScorcherEffectFrameBuilder(this.frame, world);
         this.aerie = new AerieEffectFrameBuilder(this.frame, world);
         this.mortar = new MortarEffectFrameBuilder(this.frame, world);
@@ -94,8 +94,8 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         return null;
     }
 
-    public Void visitAuraTower(Tower tower, AuraTower aura) {
-        this.aura.add(tower, aura);
+    public Void visitBeaconTower(Tower tower, BeaconTower beacon) {
+        this.beacon.add(tower, beacon);
         return null;
     }
 

@@ -65,7 +65,7 @@ import td.tower.TowerStatRow;
 import td.tower.TowerStatus;
 import td.tower.TowerTally;
 import td.tower.TowerTerm;
-import td.tower.aura.AuraTower;
+import td.tower.beacon.BeaconTower;
 import td.tower.burst.BurstTower;
 import td.tower.mortar.Magazine;
 import td.tower.mortar.MortarTower;
@@ -357,7 +357,7 @@ class GameEngineTest {
                 .withDisruption(new DisruptionAura(1000f, 0.3f, 0.2f));
         engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("jam")), 1000)
                 .withCustomEnemies(List.of(jammer)));
-        engine.startPlacing(TowerFactory.Type.AURA, AuraTower.RANGE);
+        engine.startPlacing(TowerFactory.Type.BEACON, BeaconTower.RANGE);
         engine.mouseClicked(BoardFixtures.cellCenter(2), BoardFixtures.cellCenter(1));
         Tower tower = engine.getGameWorld().towers().all().getFirst();
         float fullRange = tower.getRangeReal();
@@ -370,7 +370,7 @@ class GameEngineTest {
         engine.doTick(2);
 
         assertThat(disruptedWhileAlive).isTrue();
-        assertThat(disruptedRange).isCloseTo(fullRange * (AuraTower.RANGE - 0.2f) / AuraTower.RANGE, within(0.01f));
+        assertThat(disruptedRange).isCloseTo(fullRange * (BeaconTower.RANGE - 0.2f) / BeaconTower.RANGE, within(0.01f));
         assertThat(tower.isDisrupted()).isFalse();
         assertThat(tower.getRangeReal()).isEqualTo(fullRange);
     }
@@ -465,10 +465,10 @@ class GameEngineTest {
                 .withCustomEnemies(List.of(jammer)));
         engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
         engine.mouseClicked(BoardFixtures.cellCenter(7), BoardFixtures.cellCenter(5));
-        engine.startPlacing(TowerFactory.Type.AURA, AuraTower.RANGE);
+        engine.startPlacing(TowerFactory.Type.BEACON, BeaconTower.RANGE);
         engine.mouseClicked(BoardFixtures.cellCenter(5), BoardFixtures.cellCenter(5));
         Tower sniper = towerOfType(engine, TowerFactory.Type.SNIPER);
-        UpgradePaths.buy(towerOfType(engine, TowerFactory.Type.AURA), engine.getGameWorld(), "Lantern");
+        UpgradePaths.buy(towerOfType(engine, TowerFactory.Type.BEACON), engine.getGameWorld(), "Lantern");
         boolean litBefore = sniper.liveReadout().conditions().stream().anyMatch(state -> state.term() == TowerTerm.LIT);
         engine.nextWave();
 
@@ -1268,31 +1268,31 @@ class GameEngineTest {
     }
 
     @Test
-    void anAuraEarnsAnEnemysXpOnceWhenTheTowersItBuffsEarnIt() {
+    void aBeaconEarnsAnEnemysXpOnceWhenTheTowersItBuffsEarnIt() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(new WaveDefinition("walker")), 1000));
         placeTower(engine, TowerFactory.Type.SNIPER, 1, 1);
         placeTower(engine, TowerFactory.Type.SNIPER, 2, 1);
-        Tower aura = placeTower(engine, TowerFactory.Type.AURA, 1, 0);
+        Tower beacon = placeTower(engine, TowerFactory.Type.BEACON, 1, 0);
         engine.nextWave();
         int bounty = engine.getGameWorld().enemies().getEnemies()[0].getBounty();
 
         tickUntilWaveCleared(engine);
 
-        assertThat(aura.experience().xp()).isEqualTo(bounty);
+        assertThat(beacon.experience().xp()).isEqualTo(bounty);
     }
 
     @Test
-    void anAuraWithNoTowerToBuffEarnsNothingFromEnemiesPassingItsRange() {
+    void aBeaconWithNoTowerToBuffEarnsNothingFromEnemiesPassingItsRange() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(new WaveDefinition("boss (walker)")), 1000)
                 .withStartingLives(50));
-        Tower aura = placeTower(engine, TowerFactory.Type.AURA, 1, 1);
+        Tower beacon = placeTower(engine, TowerFactory.Type.BEACON, 1, 1);
         engine.nextWave();
 
         tickUntilWaveCleared(engine);
 
-        assertThat(aura.experience().xp()).isZero();
+        assertThat(beacon.experience().xp()).isZero();
     }
 
     private static final List<WaveDefinition> CHECKPOINT_WAVES = List.of(new WaveDefinition("6 walker"),
@@ -1312,7 +1312,7 @@ class GameEngineTest {
         placeTower(engine, TowerFactory.Type.AERIE, 3, 1);
         placeTower(engine, TowerFactory.Type.OBELISK, 4, 1);
         placeTower(engine, TowerFactory.Type.SCORCHER, 1, 3);
-        placeTower(engine, TowerFactory.Type.AURA, 2, 3);
+        placeTower(engine, TowerFactory.Type.BEACON, 2, 3);
         engine.nextWave();
         tickUntilWaveCleared(engine);
         return engine;

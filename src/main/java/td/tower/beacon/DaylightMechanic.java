@@ -1,10 +1,10 @@
-package td.tower.aura;
+package td.tower.beacon;
 
 import td.term.TermText;
 import td.tower.TowerTerm;
 
 /** Daylight: an aura stops at the light's edge. */
-final class DaylightMechanic implements AuraMechanic {
+final class DaylightMechanic implements BeaconMechanic {
 
     @Override
     public LightSpec refineSpec(LightSpec spec) {

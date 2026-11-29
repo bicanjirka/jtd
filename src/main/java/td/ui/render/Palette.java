@@ -13,7 +13,7 @@ public enum Palette implements ColorRole {
     /** A Burst forked to Hex. */
     TOWER_HEXER_BODY,
     TOWER_OBELISK_BODY,
-    TOWER_AURA_BODY,
+    TOWER_BEACON_BODY,
     TOWER_MORTAR_BODY,
     TOWER_AERIE_BODY,
     TOWER_SCORCHER_BODY,
@@ -109,8 +109,8 @@ public enum Palette implements ColorRole {
     /** Nuke Shell's tone. */
     TERM_NUKE_SHELL,
     /** Event Horizon's tone. */
-    /** Aura's and Kinship's tone. */
-    TERM_AURA,
+    /** Lit's and Kinship's tone. */
+    TERM_BEACON,
     /** Ley Line's tone. */
     /** Interference's tone. */
     /** The magazine's and the Volleys' tone. */

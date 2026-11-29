@@ -43,7 +43,7 @@ class CapacityMeterTest {
         CapacityMeter meter = new CapacityMeter(new CapacitySearch(1, 0.1), List.of(STREAM), WalkerWeights.plain());
 
         double held = meter.threshold(STREAM,
-                List.of(new BenchLane.Stand(TowerFactory.Type.AURA, new Point(6, 0), List.of())), 60);
+                List.of(new BenchLane.Stand(TowerFactory.Type.BEACON, new Point(6, 0), List.of())), 60);
 
         assertThat(held).isZero();
     }

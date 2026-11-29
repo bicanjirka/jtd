@@ -104,14 +104,14 @@ public final class TermLooks {
             case SHADE -> new TermLook(EffectLook.SHADE, Palette.TERM_FRAME_TOWER_BUFF);
             case VOLLEY, HATCHING -> new TermLook(Palette.TOWER_AERIE_BODY, Palette.TERM_FRAME_TOWER_BUFF);
             case ICE_WAKE -> new TermLook(Palette.FREEZE_CRYSTAL, Palette.TERM_FRAME_MECHANIC);
-            case LIT -> new TermLook(Palette.TERM_AURA, Palette.TERM_FRAME_TOWER_BUFF);
-            case LIGHT, SPOTLIGHT, DAYLIGHT, PRISM -> new TermLook(Palette.TERM_AURA, Palette.TERM_FRAME_MECHANIC);
+            case LIT -> new TermLook(Palette.TERM_BEACON, Palette.TERM_FRAME_TOWER_BUFF);
+            case LIGHT, SPOTLIGHT, DAYLIGHT, PRISM -> new TermLook(Palette.TERM_BEACON, Palette.TERM_FRAME_MECHANIC);
             case NEST -> new TermLook(Palette.TOWER_AERIE_BODY, Palette.TERM_FRAME_TOWER_BUFF);
             case JAMMED -> new TermLook(MarkerLook.DISRUPTION, Palette.TERM_FRAME_TOWER_DEBUFF);
             case FLAME, STREAM, CORE, DRAGONS_BREATH, HEATSTROKE, THERMAL_SHOCK, MELTDOWN ->
                     new TermLook(Palette.TOWER_STREAM_MIDDLE, Palette.TERM_FRAME_MECHANIC);
             case SUNDIAL, FRAILTY, SHADOW -> new TermLook(Palette.TOWER_OBELISK_BODY, Palette.TERM_FRAME_MECHANIC);
-            case KINSHIP, MENTOR, BREAKTHROUGH -> new TermLook(Palette.TERM_AURA, Palette.TERM_FRAME_MECHANIC);
+            case KINSHIP, MENTOR, BREAKTHROUGH -> new TermLook(Palette.TERM_BEACON, Palette.TERM_FRAME_MECHANIC);
             case SHATTER -> new TermLook(Palette.FREEZE_CRYSTAL, Palette.TERM_FRAME_MECHANIC);
             case ARC -> new TermLook(EffectLook.ARC, Palette.TERM_FRAME_MECHANIC);
             case HEX -> new TermLook(Palette.HEX_RUNE, Palette.TERM_FRAME_MECHANIC);

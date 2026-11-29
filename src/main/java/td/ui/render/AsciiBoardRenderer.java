@@ -26,7 +26,7 @@ public final class AsciiBoardRenderer {
             case SNIPER -> '1';
             case BURST, STORMCALLER, HEXER -> '2';
             case OBELISK, BURDEN, GRAVITY, UMBRA -> '4';
-            case AURA -> 'A';
+            case BEACON -> 'A';
             case MORTAR -> 'M';
             case AERIE, RUBY, SHADE, WHITE -> 'K';
             case SCORCHER, SOULFIRE -> 'N';

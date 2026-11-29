@@ -1,10 +1,10 @@
-package td.tower.aura;
+package td.tower.beacon;
 
 import td.term.TermText;
 import td.tower.TowerTerm;
 
 /** Breakthrough: towers pushing their tiers teach the others. */
-public final class BreakthroughMechanic implements AuraMechanic {
+public final class BreakthroughMechanic implements BeaconMechanic {
 
     /** What every other Lit tower gains when one opens a tier. */
     public static final int XP = 10;

@@ -34,7 +34,7 @@ public final class LookChecks {
     /** Tower identities are the band's ceiling: nothing that persists is more saturated than the most saturated one. */
     private static final List<TowerLook> IDENTITIES = List.of(TowerLook.SNIPER, TowerLook.BURST,
             TowerLook.STORMCALLER, TowerLook.HEXER, TowerLook.MORTAR, TowerLook.SCORCHER, TowerLook.AERIE,
-            TowerLook.OBELISK, TowerLook.AURA);
+            TowerLook.OBELISK, TowerLook.BEACON);
     private static final List<ZoneLook> FIELDS = List.of(ZoneLook.BURNING, ZoneLook.TAR, ZoneLook.FROST,
             ZoneLook.FALLOUT, ZoneLook.FLARE, ZoneLook.HEALING, ZoneLook.HASTE, ZoneLook.WARD,
             ZoneLook.BLINDING, ZoneLook.FIELD, ZoneLook.FIELD_BURDEN, ZoneLook.FIELD_GRAVITY,

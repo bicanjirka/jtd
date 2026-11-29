@@ -1,10 +1,10 @@
-package td.tower.aura;
+package td.tower.beacon;
 
 import td.term.TermText;
 import td.tower.TowerTerm;
 
 /** Head Start: Tier III's own node. A Lit tower with less XP than this is lifted to it. */
-public final class HeadStartMechanic implements AuraMechanic {
+public final class HeadStartMechanic implements BeaconMechanic {
 
     /** The XP the light lifts a Lit tower to. */
     public static final int XP = 100;

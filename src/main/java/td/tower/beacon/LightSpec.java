@@ -1,4 +1,4 @@
-package td.tower.aura;
+package td.tower.beacon;
 
 /**
  * What the Beacon's light does, as its owned mechanics make it. Each {@code withX} is a copy.

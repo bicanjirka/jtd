@@ -1,4 +1,4 @@
-package td.tower.aura;
+package td.tower.beacon;
 
 import td.effect.EffectKind;
 import td.term.Term;
@@ -8,7 +8,7 @@ import td.tower.TowerTerm;
 import java.util.Set;
 
 /** Last Light: the beam holds the enemy about to leak. */
-final class LastLightMechanic implements AuraMechanic {
+final class LastLightMechanic implements BeaconMechanic {
 
     @Override
     public LightSpec refineSpec(LightSpec spec) {

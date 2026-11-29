@@ -3,9 +3,9 @@ package td.ui.tower;
 import td.enemy.EnemyMob;
 import td.tower.PrismMark;
 import td.tower.Tower;
-import td.tower.aura.AuraTower;
-import td.tower.aura.PrismArc;
-import td.tower.aura.RevealedEnemy;
+import td.tower.beacon.BeaconTower;
+import td.tower.beacon.PrismArc;
+import td.tower.beacon.RevealedEnemy;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.paint.MomentLength;
 import td.ui.render.BeamDraw;
@@ -30,7 +30,7 @@ import java.util.Set;
  * it and the marks on the towers it lights.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
-final class AuraEffectFrameBuilder {
+final class BeaconEffectFrameBuilder {
 
     /** How far above its cell's centre the Beacon's lantern hangs, where its rays start. */
     private static final float LANTERN_LIFT_CELLS = 0.4f;
@@ -53,7 +53,7 @@ final class AuraEffectFrameBuilder {
     /** The enemies a light has lit this frame, so overlapping lights light one once; membership only. */
     private final Set<EnemyMob> litDrawn = Collections.newSetFromMap(new IdentityHashMap<>());
 
-    AuraEffectFrameBuilder(SharedEffectFrameBuilder frame, TowerSelection selection) {
+    BeaconEffectFrameBuilder(SharedEffectFrameBuilder frame, TowerSelection selection) {
         this.frame = frame;
         this.selection = selection;
         this.scale = frame.scale();
@@ -62,10 +62,10 @@ final class AuraEffectFrameBuilder {
         this.animationSeconds = frame.animationSeconds();
     }
 
-    void add(Tower tower, AuraTower aura) {
+    void add(Tower tower, BeaconTower beacon) {
         float lanternX = tower.getX();
         float lanternY = tower.getY() - this.scale * LANTERN_LIFT_CELLS;
-        for (RevealedEnemy reveal : aura.reveals()) {
+        for (RevealedEnemy reveal : beacon.reveals()) {
             float progress = (this.gameTime - reveal.atTick() + (float) this.interpolationAlpha) / REVEAL_RAY_TICKS;
             if (progress >= 0f && progress < 1f) {
                 EnemyMob enemy = reveal.enemy();
@@ -73,12 +73,12 @@ final class AuraEffectFrameBuilder {
                         (float) enemy.getY(), this.scale * REVEAL_RAY_WIDTH_CELLS, 1f - progress));
             }
         }
-        aura.heldEnemy().ifPresent(enemy -> this.frame.add(BeamDraw.solid(EffectLook.SPOTLIGHT, lanternX,
+        beacon.heldEnemy().ifPresent(enemy -> this.frame.add(BeamDraw.solid(EffectLook.SPOTLIGHT, lanternX,
                 lanternY, (float) enemy.getX(), (float) enemy.getY(), this.scale * SPOTLIGHT_WIDTH_CELLS)));
-        this.lightEdge(tower, aura);
-        this.litEnemies(tower, aura);
+        this.lightEdge(tower, beacon);
+        this.litEnemies(tower, beacon);
         if (this.selection.isOn(tower)) {
-            for (Tower lit : aura.litTowers()) {
+            for (Tower lit : beacon.litTowers()) {
                 this.frame.add(new TowerStatusDraw(MarkerLook.LIT, lit.getBoardX() + this.scale * 0.15f,
                         lit.getBoardY() + this.scale * 0.85f, this.scale * TowerEffectFrameBuilder.STATUS_MARKER_SCALE_FRACTION));
             }
@@ -86,8 +86,8 @@ final class AuraEffectFrameBuilder {
     }
 
     /** The edge of the light, for a moment each time it stirs: the Beacon is built, or what it lights changes. */
-    private void lightEdge(Tower tower, AuraTower aura) {
-        OptionalInt stirred = aura.stirredAt();
+    private void lightEdge(Tower tower, BeaconTower beacon) {
+        OptionalInt stirred = beacon.stirredAt();
         if (stirred.isEmpty()) {
             return;
         }
@@ -95,19 +95,19 @@ final class AuraEffectFrameBuilder {
         if (progress < 0f || progress >= 1f) {
             return;
         }
-        List<LightArc> arcs = aura.prismArcs().stream()
+        List<LightArc> arcs = beacon.prismArcs().stream()
                 .map(arc -> new LightArc(arc.angleRadians(), markLook(arc.mark()))).toList();
         this.frame.add(new LightEdgeDraw(tower.getX(), tower.getY(), tower.getRangeReal(), progress, arcs));
     }
 
     /** Every enemy standing in the light, lit from the top left; with Prism the light splits into its marks. */
-    private void litEnemies(Tower tower, AuraTower aura) {
-        List<EnemyMob> inside = aura.enemiesInLight();
+    private void litEnemies(Tower tower, BeaconTower beacon) {
+        List<EnemyMob> inside = beacon.enemiesInLight();
         if (inside.isEmpty()) {
             return;
         }
-        List<MarkerLook> fringe = aura.prismArcs().stream().map(PrismArc::mark).distinct()
-                .sorted(Comparator.naturalOrder()).map(AuraEffectFrameBuilder::markLook).toList();
+        List<MarkerLook> fringe = beacon.prismArcs().stream().map(PrismArc::mark).distinct()
+                .sorted(Comparator.naturalOrder()).map(BeaconEffectFrameBuilder::markLook).toList();
         float edge = LIT_ENEMY_EDGE_CELLS * this.scale;
         int index = 0;
         for (EnemyMob enemy : inside) {

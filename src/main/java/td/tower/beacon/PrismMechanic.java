@@ -1,11 +1,11 @@
-package td.tower.aura;
+package td.tower.beacon;
 
 import td.effect.EffectKind;
 import td.term.TermText;
 import td.tower.TowerTerm;
 
 /** Prism: the light carries the mark of every kind of tower it lights. */
-final class PrismMechanic implements AuraMechanic {
+final class PrismMechanic implements BeaconMechanic {
 
     @Override
     public LightSpec refineSpec(LightSpec spec) {

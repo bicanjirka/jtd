@@ -1,4 +1,4 @@
-package td.tower.aura;
+package td.tower.beacon;
 
 import td.enemy.EnemyMob;
 import td.tower.targeting.MostNeighboursSelector;

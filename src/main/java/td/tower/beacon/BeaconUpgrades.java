@@ -1,4 +1,4 @@
-package td.tower.aura;
+package td.tower.beacon;
 
 import td.tower.TowerModifiers;
 import td.tower.upgrade.MechanicCatalogue;
@@ -13,28 +13,28 @@ import java.util.List;
 import static td.tower.upgrade.MechanicCatalogue.entry;
 
 /** The Beacon's upgrade tree and the mechanics its nodes bring: content the tower reads. */
-public final class AuraUpgrades {
+public final class BeaconUpgrades {
 
     private static final int AFTERGLOW_TICKS = Math.round(2f * TickRate.TICKS_PER_SECOND);
 
-    private static final UpgradeNode LANTERN = UpgradeNode.of("aura.lantern", "Lantern", 10);
-    private static final UpgradeNode AFTERGLOW = UpgradeNode.of("aura.afterglow", "Afterglow", 5)
+    private static final UpgradeNode LANTERN = UpgradeNode.of("beacon.lantern", "Lantern", 10);
+    private static final UpgradeNode AFTERGLOW = UpgradeNode.of("beacon.afterglow", "Afterglow", 5)
             .withModifiers(TowerModifiers.revealTime(AFTERGLOW_TICKS));
 
-    private static final UpgradeNode SEARCHLIGHT = UpgradeNode.of("aura.searchlight", "Searchlight", 5).inTier(1);
-    private static final UpgradeNode LAST_LIGHT = UpgradeNode.of("aura.last_light", "Last Light", 5).inTier(1);
-    private static final UpgradeNode RINGLEADER = UpgradeNode.of("aura.ringleader", "Ringleader", 5).inTier(1);
-    private static final UpgradeNode KINSHIP = UpgradeNode.of("aura.kinship", "Kinship", 5).inTier(1);
-    private static final UpgradeNode MENTOR = UpgradeNode.of("aura.mentor", "Mentor", 5).inTier(1);
-    private static final UpgradeNode BREAKTHROUGH = UpgradeNode.of("aura.breakthrough", "Breakthrough", 5).inTier(1);
+    private static final UpgradeNode SEARCHLIGHT = UpgradeNode.of("beacon.searchlight", "Searchlight", 5).inTier(1);
+    private static final UpgradeNode LAST_LIGHT = UpgradeNode.of("beacon.last_light", "Last Light", 5).inTier(1);
+    private static final UpgradeNode RINGLEADER = UpgradeNode.of("beacon.ringleader", "Ringleader", 5).inTier(1);
+    private static final UpgradeNode KINSHIP = UpgradeNode.of("beacon.kinship", "Kinship", 5).inTier(1);
+    private static final UpgradeNode MENTOR = UpgradeNode.of("beacon.mentor", "Mentor", 5).inTier(1);
+    private static final UpgradeNode BREAKTHROUGH = UpgradeNode.of("beacon.breakthrough", "Breakthrough", 5).inTier(1);
 
-    private static final UpgradeNode DAYLIGHT = UpgradeNode.of("aura.daylight", "Daylight", 10).inTier(2);
-    private static final UpgradeNode GLARE = UpgradeNode.of("aura.glare", "Glare", 10).inTier(2);
+    private static final UpgradeNode DAYLIGHT = UpgradeNode.of("beacon.daylight", "Daylight", 10).inTier(2);
+    private static final UpgradeNode GLARE = UpgradeNode.of("beacon.glare", "Glare", 10).inTier(2);
 
-    private static final UpgradeNode SANCTUARY = UpgradeNode.of("aura.sanctuary", "Sanctuary", 15)
+    private static final UpgradeNode SANCTUARY = UpgradeNode.of("beacon.sanctuary", "Sanctuary", 15)
             .withEmission(TowerModifiers.disruptionTaken(0f))
             .inTier(3);
-    private static final UpgradeNode PRISM = UpgradeNode.of("aura.prism", "Prism", 20).inTier(3);
+    private static final UpgradeNode PRISM = UpgradeNode.of("beacon.prism", "Prism", 20).inTier(3);
 
     public static final UpgradeTree TREE = UpgradeTree.of(
             List.of(UpgradeTier.open(),
@@ -49,7 +49,7 @@ public final class AuraUpgrades {
                     UpgradeCluster.of("Lessons", KINSHIP, MENTOR, BREAKTHROUGH),
                     UpgradeCluster.of("Edge of light", DAYLIGHT, GLARE)));
 
-    public static final MechanicCatalogue<AuraMechanic> MECHANICS = MechanicCatalogue.of(
+    public static final MechanicCatalogue<BeaconMechanic> MECHANICS = MechanicCatalogue.of(
             entry(LANTERN.id(), LanternMechanic::new),
             entry(UpgradeTree.tierNodeId(1), SteadyLightMechanic::new),
             entry(UpgradeTree.tierNodeId(2), SelfLightMechanic::new),
@@ -64,6 +64,6 @@ public final class AuraUpgrades {
             entry(GLARE.id(), GlareMechanic::new),
             entry(PRISM.id(), PrismMechanic::new));
 
-    private AuraUpgrades() {
+    private BeaconUpgrades() {
     }
 }

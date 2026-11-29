@@ -23,17 +23,17 @@ import static td.ui.tower.TowerFoundations.sin;
 import static td.ui.tower.TowerFoundations.stone;
 
 /** The Beacon's foundation: a post with a lantern that rises to a lighthouse. */
-final class AuraFoundation {
+final class BeaconFoundation {
 
     private static final Color LANTERN_LIGHT = new Color(0xffe9a8);
     private static final Color DAYLIGHT = new Color(0xfffdf0);
 
-    private AuraFoundation() {
+    private BeaconFoundation() {
     }
 
     /** A post with a lantern, rising to a lighthouse with eight panes; a pane takes the colour of a look it is lit by. */
     static Build beacon(int tier, TowerPose pose) {
-        Color beacon = colour(TowerLook.AURA);
+        Color beacon = colour(TowerLook.BEACON);
         Tones gold = Tones.of(beacon);
         Tones stone = stone(beacon);
         boolean day = pose.has(TowerCue.DAYLIGHT);

@@ -1,4 +1,4 @@
-package td.tower.aura;
+package td.tower.beacon;
 
 import td.stat.StatModifiers;
 import td.tower.KeptAnswer;
@@ -17,14 +17,14 @@ import java.util.Optional;
  */
 final class BeaconLight {
 
-    private final OwnedMechanics<AuraMechanic> mechanics;
+    private final OwnedMechanics<BeaconMechanic> mechanics;
     private final TowerStatPublisher published;
     // The fold is kept per mechanic list, which a purchase replaces whole.
-    private final KeptAnswer<List<AuraMechanic>, LightSpec> folded = KeptAnswer.byIdentity();
+    private final KeptAnswer<List<BeaconMechanic>, LightSpec> folded = KeptAnswer.byIdentity();
     /** What the light gives, with the spec and upgrades it was made from: every tower asks for it when stats republish. */
     private volatile Optional<GivenLight> given = Optional.empty();
 
-    BeaconLight(OwnedMechanics<AuraMechanic> mechanics, TowerStatPublisher published) {
+    BeaconLight(OwnedMechanics<BeaconMechanic> mechanics, TowerStatPublisher published) {
         this.mechanics = mechanics;
         this.published = published;
     }
@@ -34,9 +34,9 @@ final class BeaconLight {
         return this.folded.get(this.mechanics.all(), BeaconLight::fold);
     }
 
-    private static LightSpec fold(List<AuraMechanic> owned) {
+    private static LightSpec fold(List<BeaconMechanic> owned) {
         LightSpec spec = LightSpec.bare();
-        for (AuraMechanic mechanic : owned) {
+        for (BeaconMechanic mechanic : owned) {
             spec = mechanic.refineSpec(spec);
         }
         return spec;

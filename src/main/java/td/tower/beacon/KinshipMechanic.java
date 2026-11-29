@@ -1,11 +1,11 @@
-package td.tower.aura;
+package td.tower.beacon;
 
 import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.TowerTerm;
 
 /** Kinship: a mixed cluster learns faster. */
-public final class KinshipMechanic implements AuraMechanic {
+public final class KinshipMechanic implements BeaconMechanic {
 
     /** The XP share each other tower type in the light adds. */
     public static final float XP_PER_TYPE = 0.05f;

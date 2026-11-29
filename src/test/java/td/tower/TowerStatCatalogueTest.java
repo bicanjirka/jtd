@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.tower.aerie.AerieTower;
-import td.tower.aura.AuraTower;
+import td.tower.beacon.BeaconTower;
 import td.tower.burst.BurstTower;
 import td.tower.mortar.MortarTower;
 import td.tower.obelisk.ObeliskTower;
@@ -128,8 +128,8 @@ class TowerStatCatalogueTest {
         }
 
         @Override
-        public Checked visitAuraTower(Tower tower, AuraTower aura) {
-            return Checked.of(tower, aura, AuraTower.BASE);
+        public Checked visitBeaconTower(Tower tower, BeaconTower beacon) {
+            return Checked.of(tower, beacon, BeaconTower.BASE);
         }
 
         @Override

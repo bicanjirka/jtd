@@ -76,7 +76,7 @@ public final class MarkerLooks {
         colors.put(MarkerLook.RANK_CHEVRON, Color.WHITE);
         colors.put(MarkerLook.RANK_ELITE, new Color(230, 190, 60));
         colors.put(MarkerLook.RANK_BOSS, new Color(210, 210, 220));
-        colors.put(MarkerLook.LIT, TowerLooks.color(TowerLook.AURA));
+        colors.put(MarkerLook.LIT, TowerLooks.color(TowerLook.BEACON));
         return colors;
     }
 }

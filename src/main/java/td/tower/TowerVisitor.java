@@ -1,7 +1,7 @@
 package td.tower;
 
 import td.tower.aerie.AerieTower;
-import td.tower.aura.AuraTower;
+import td.tower.beacon.BeaconTower;
 import td.tower.burst.BurstTower;
 import td.tower.mortar.MortarTower;
 import td.tower.obelisk.ObeliskTower;
@@ -21,7 +21,7 @@ public interface TowerVisitor<R> {
 
     R visitObeliskTower(Tower tower, ObeliskTower obelisk);
 
-    R visitAuraTower(Tower tower, AuraTower aura);
+    R visitBeaconTower(Tower tower, BeaconTower beacon);
 
     R visitMortarTower(Tower tower, MortarTower mortar);
 
@@ -30,7 +30,7 @@ public interface TowerVisitor<R> {
     R visitScorcherTower(Tower tower, ScorcherTower scorcher);
 
     /** {@code tower}'s kind, when it is a Beacon. */
-    static Optional<AuraTower> beaconOf(Tower tower) {
+    static Optional<BeaconTower> beaconOf(Tower tower) {
         return tower.accept(KindOf.BEACON);
     }
 
@@ -41,39 +41,39 @@ public interface TowerVisitor<R> {
 
     /** The visitors that find one kind among towers, made once. */
     final class KindOf {
-        private static final TowerVisitor<Optional<AuraTower>> BEACON = new TowerVisitor<>() {
+        private static final TowerVisitor<Optional<BeaconTower>> BEACON = new TowerVisitor<>() {
             @Override
-            public Optional<AuraTower> visitSniperTower(Tower tower, SniperTower sniper) {
+            public Optional<BeaconTower> visitSniperTower(Tower tower, SniperTower sniper) {
                 return Optional.empty();
             }
 
             @Override
-            public Optional<AuraTower> visitBurstTower(Tower tower, BurstTower burst) {
+            public Optional<BeaconTower> visitBurstTower(Tower tower, BurstTower burst) {
                 return Optional.empty();
             }
 
             @Override
-            public Optional<AuraTower> visitObeliskTower(Tower tower, ObeliskTower obelisk) {
+            public Optional<BeaconTower> visitObeliskTower(Tower tower, ObeliskTower obelisk) {
                 return Optional.empty();
             }
 
             @Override
-            public Optional<AuraTower> visitAuraTower(Tower tower, AuraTower aura) {
-                return Optional.of(aura);
+            public Optional<BeaconTower> visitBeaconTower(Tower tower, BeaconTower beacon) {
+                return Optional.of(beacon);
             }
 
             @Override
-            public Optional<AuraTower> visitMortarTower(Tower tower, MortarTower mortar) {
+            public Optional<BeaconTower> visitMortarTower(Tower tower, MortarTower mortar) {
                 return Optional.empty();
             }
 
             @Override
-            public Optional<AuraTower> visitAerieTower(Tower tower, AerieTower aerie) {
+            public Optional<BeaconTower> visitAerieTower(Tower tower, AerieTower aerie) {
                 return Optional.empty();
             }
 
             @Override
-            public Optional<AuraTower> visitScorcherTower(Tower tower, ScorcherTower scorcher) {
+            public Optional<BeaconTower> visitScorcherTower(Tower tower, ScorcherTower scorcher) {
                 return Optional.empty();
             }
         };
@@ -95,7 +95,7 @@ public interface TowerVisitor<R> {
             }
 
             @Override
-            public Optional<MortarTower> visitAuraTower(Tower tower, AuraTower aura) {
+            public Optional<MortarTower> visitBeaconTower(Tower tower, BeaconTower beacon) {
                 return Optional.empty();
             }
 

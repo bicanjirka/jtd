@@ -1,4 +1,4 @@
-package td.tower.aura;
+package td.tower.beacon;
 
 import td.effect.EffectKind;
 import td.term.Term;
@@ -7,7 +7,7 @@ import td.term.TermText;
 import java.util.Set;
 
 /** Glare: nothing in the light dodges as well, and crits find it. */
-final class GlareMechanic implements AuraMechanic {
+final class GlareMechanic implements BeaconMechanic {
 
     @Override
     public LightSpec refineSpec(LightSpec spec) {

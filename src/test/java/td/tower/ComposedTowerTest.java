@@ -786,9 +786,9 @@ class ComposedTowerTest {
 
     @Test
     void aPassiveTowerReportsNoDamageNoCadenceAndNoCritChance() {
-        Tower aura = TowerFixtures.tower(TowerFactory.Type.AURA, this.context, 0, 0);
+        Tower beacon = TowerFixtures.tower(TowerFactory.Type.BEACON, this.context, 0, 0);
 
-        assertThat(aura.inspect().stats()).extracting(TowerStatLine::stat)
+        assertThat(beacon.inspect().stats()).extracting(TowerStatLine::stat)
                 .doesNotContain(TowerStatRow.PHYSICAL_DAMAGE, TowerStatRow.MAGIC_DAMAGE, TowerStatRow.FIRE_RATE,
                         TowerStatRow.PHYSICAL_DPS, TowerStatRow.MAGIC_DPS, TowerStat.CRIT_CHANCE);
     }

@@ -1,4 +1,4 @@
-package td.tower.aura;
+package td.tower.beacon;
 
 import td.effect.EffectKind;
 import td.term.Term;
@@ -8,7 +8,7 @@ import td.tower.TowerTerm;
 import java.util.Set;
 
 /** Searchlight: the beam holds the strongest enemy in the light. */
-final class SearchlightMechanic implements AuraMechanic {
+final class SearchlightMechanic implements BeaconMechanic {
 
     @Override
     public LightSpec refineSpec(LightSpec spec) {

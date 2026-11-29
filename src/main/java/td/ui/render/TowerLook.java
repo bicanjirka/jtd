@@ -16,7 +16,7 @@ public enum TowerLook {
     GRAVITY,
     /** An Obelisk whose stone carries the rune of an eclipsed disc. */
     UMBRA,
-    AURA,
+    BEACON,
     MORTAR,
     AERIE,
     /** An Aerie of red crystal. */

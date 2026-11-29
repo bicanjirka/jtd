@@ -28,7 +28,7 @@ final class TowerSheet {
      * Towers that hold nothing alone: judged on what they add to the partners, but never a rival, in the going
      * rate or in a median, and their tower price is set by hand.
      */
-    private static final Set<String> SUPPORT = Set.of("AURA");
+    private static final Set<String> SUPPORT = Set.of("BEACON");
     private static final String SEPARATOR = ":";
     private static final int FIRST_SCENARIO = 9;
 

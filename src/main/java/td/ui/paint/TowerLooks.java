@@ -67,7 +67,7 @@ public final class TowerLooks {
         rows.put(TowerLook.BURDEN, obelisk);
         rows.put(TowerLook.GRAVITY, obelisk);
         rows.put(TowerLook.UMBRA, obelisk);
-        rows.put(TowerLook.AURA, new Row(new Color(0xd8b866), ramp(0xd8b866, 0xecd48c, 0xf2e3b3, 0xf8ecc2)));
+        rows.put(TowerLook.BEACON, new Row(new Color(0xd8b866), ramp(0xd8b866, 0xecd48c, 0xf2e3b3, 0xf8ecc2)));
         rows.put(TowerLook.MORTAR, new Row(new Color(0xc39062), ramp(0xc39062, 0xe0b070, 0xebcba1, 0xf5e0b8)));
         List<Color> aerie = ramp(0x5cc4e2, 0x8fd0f2, 0xb5e0f6, 0xdaeae3);
         rows.put(TowerLook.AERIE, new Row(new Color(0x5cc4e2), aerie));

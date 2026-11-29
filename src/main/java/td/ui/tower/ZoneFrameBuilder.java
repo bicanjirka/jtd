@@ -3,7 +3,7 @@ package td.ui.tower;
 import td.tower.Tower;
 import td.tower.TowerVisitor;
 import td.tower.aerie.AerieTower;
-import td.tower.aura.AuraTower;
+import td.tower.beacon.BeaconTower;
 import td.tower.burst.BurstTower;
 import td.tower.mortar.MortarTower;
 import td.tower.obelisk.ObeliskTower;
@@ -48,7 +48,7 @@ public final class ZoneFrameBuilder {
                     tower.getRangeReal()));
         }
 
-        public Optional<Field> visitAuraTower(Tower tower, AuraTower aura) {
+        public Optional<Field> visitBeaconTower(Tower tower, BeaconTower beacon) {
             return Optional.empty();
         }
 

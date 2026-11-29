@@ -69,11 +69,11 @@ final class UpgradeTreePlans {
                     node("base.range.2", 6.4f))),
             tier(row(node("obelisk.swift_shadow", 1.3f), cluster("Payoff", 2.6f), node("obelisk.deep_pull_2", 5.7f))));
 
-    private static final UpgradeTreePlan AURA = UpgradeTreePlan.of(
-            tier(row(node("aura.lantern", 2.5f), node("aura.afterglow", 3.5f))),
+    private static final UpgradeTreePlan BEACON = UpgradeTreePlan.of(
+            tier(row(node("beacon.lantern", 2.5f), node("beacon.afterglow", 3.5f))),
             tier(row(node("tier.1", 0f), cluster("Spotlight", 1.2f), cluster("Lessons", 4.35f))),
             tier(row(node("tier.2", 0f), cluster("Edge of light", 1.2f))),
-            tier(row(node("tier.3", 0f), node("aura.sanctuary", 2.5f), node("aura.prism", 3.5f))));
+            tier(row(node("tier.3", 0f), node("beacon.sanctuary", 2.5f), node("beacon.prism", 3.5f))));
 
     private UpgradeTreePlans() {
     }
@@ -86,7 +86,7 @@ final class UpgradeTreePlans {
             case SCORCHER -> SCORCHER;
             case AERIE -> AERIE;
             case OBELISK -> OBELISK;
-            case AURA -> AURA;
+            case BEACON -> BEACON;
         };
     }
 }

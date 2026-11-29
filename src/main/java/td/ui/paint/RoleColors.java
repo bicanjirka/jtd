@@ -31,7 +31,7 @@ public final class RoleColors {
             case TOWER_STORMCALLER_BODY -> TowerLooks.color(TowerLook.STORMCALLER);
             case TOWER_HEXER_BODY -> TowerLooks.color(TowerLook.HEXER);
             case TOWER_OBELISK_BODY -> TowerLooks.color(TowerLook.OBELISK);
-            case TOWER_AURA_BODY -> TowerLooks.color(TowerLook.AURA);
+            case TOWER_BEACON_BODY -> TowerLooks.color(TowerLook.BEACON);
             case TOWER_MORTAR_BODY -> TowerLooks.color(TowerLook.MORTAR);
             case TOWER_AERIE_BODY -> TowerLooks.color(TowerLook.AERIE);
             case TOWER_SCORCHER_BODY -> TowerLooks.color(TowerLook.SCORCHER);
@@ -86,7 +86,7 @@ public final class RoleColors {
             case TERM_FOURTH_SHOT -> new Color(255, 90, 90);
             case TERM_TAR_SHELL -> new Color(130, 110, 150);
             case TERM_NUKE_SHELL -> new Color(230, 240, 150);
-            case TERM_AURA -> new Color(255, 235, 170);
+            case TERM_BEACON -> new Color(255, 235, 170);
             case TERM_MAGAZINE -> new Color(190, 160, 120);
             case TERM_BASE_PERK -> new Color(231, 231, 236);
             case UPGRADE_GATE_MET -> Hud.FOREGROUND;

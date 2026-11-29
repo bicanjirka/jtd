@@ -103,7 +103,7 @@ public final class TowerIcons {
         icons.put(TowerLook.BURDEN, obelisk);
         icons.put(TowerLook.GRAVITY, obelisk);
         icons.put(TowerLook.UMBRA, obelisk);
-        icons.put(TowerLook.AURA, beacon());
+        icons.put(TowerLook.BEACON, beacon());
         return icons;
     }
 

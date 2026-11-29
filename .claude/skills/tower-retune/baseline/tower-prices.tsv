@@ -123,16 +123,16 @@ OBELISK	obelisk.knell	Knell	3	152	42.56	45	60	WARN price 152 -> 60
 OBELISK	obelisk.deep_toll	Deep Toll	3	152	57.66	60	60	WARN price 152 -> 60
 OBELISK	obelisk.deep_pull_2	Deep Pull II	3	102	34.01	35	35	WARN price 102 -> 35
 OBELISK	obelisk.swift_shadow	Swift Shadow	3	46	14.38	15	15	WARN price 46 -> 15
-AURA		Beacon		15	0.72	1	15	not judged
-AURA	aura.steady_light	Steady Light	0	11	0.10	5	5	not judged
-AURA	aura.afterglow	Afterglow	0	1	0.05	5	5	not judged
-AURA	aura.searchlight	Searchlight	1	35	4.09	5	5	not judged
-AURA	aura.last_light	Last Light	1	35	4.53	5	5	not judged
-AURA	aura.ringleader	Ringleader	1	35	4.09	5	5	not judged
-AURA	aura.kinship	Kinship	1	21	0.12	5	5	not judged
-AURA	aura.mentor	Mentor	1	21	0.12	5	5	not judged
-AURA	aura.breakthrough	Breakthrough	1	21	0.12	5	5	not judged
-AURA	aura.daylight	Daylight	2	69	-0.15	-	5	not judged
-AURA	aura.glare	Glare	2	69	0.34	5	5	not judged
-AURA	aura.sanctuary	Sanctuary	3	50	-0.14	-	5	not judged
-AURA	aura.prism	Prism	3	89	0.62	5	5	not judged
+BEACON		Beacon		15	0.72	1	15	not judged
+BEACON	beacon.steady_light	Steady Light	0	11	0.10	5	5	not judged
+BEACON	beacon.afterglow	Afterglow	0	1	0.05	5	5	not judged
+BEACON	beacon.searchlight	Searchlight	1	35	4.09	5	5	not judged
+BEACON	beacon.last_light	Last Light	1	35	4.53	5	5	not judged
+BEACON	beacon.ringleader	Ringleader	1	35	4.09	5	5	not judged
+BEACON	beacon.kinship	Kinship	1	21	0.12	5	5	not judged
+BEACON	beacon.mentor	Mentor	1	21	0.12	5	5	not judged
+BEACON	beacon.breakthrough	Breakthrough	1	21	0.12	5	5	not judged
+BEACON	beacon.daylight	Daylight	2	69	-0.15	-	5	not judged
+BEACON	beacon.glare	Glare	2	69	0.34	5	5	not judged
+BEACON	beacon.sanctuary	Sanctuary	3	50	-0.14	-	5	not judged
+BEACON	beacon.prism	Prism	3	89	0.62	5	5	not judged

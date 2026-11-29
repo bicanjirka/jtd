@@ -68,7 +68,7 @@ public final class FakeTower implements TowerKind, TowerSheetContent, BuffEmitte
                 context, x, y, context.towers().priceOf(type));
     }
 
-    /** A tower with no upgrades that gives every other tower {@code buff}, as an Aura would. */
+    /** A tower with no upgrades that gives every other tower {@code buff}, as an aura would. */
     public static ComposedTower<FakeTower> giving(GameWorld context, int x, int y, StatModifiers<TowerStat> buff) {
         ComposedTower<FakeTower> tower = offering(context, x, y, UpgradeTree.none());
         tower.kind().given = buff;

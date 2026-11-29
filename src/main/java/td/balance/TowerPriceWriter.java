@@ -2,7 +2,7 @@ package td.balance;
 
 import td.tower.TowerFactory;
 import td.tower.aerie.AerieUpgrades;
-import td.tower.aura.AuraUpgrades;
+import td.tower.beacon.BeaconUpgrades;
 import td.tower.burst.BurstUpgrades;
 import td.tower.mortar.MortarUpgrades;
 import td.tower.obelisk.ObeliskUpgrades;
@@ -64,7 +64,7 @@ public final class TowerPriceWriter {
             case SCORCHER -> ScorcherUpgrades.class;
             case AERIE -> AerieUpgrades.class;
             case OBELISK -> ObeliskUpgrades.class;
-            case AURA -> AuraUpgrades.class;
+            case BEACON -> BeaconUpgrades.class;
         };
     }
 

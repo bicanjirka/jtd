@@ -254,7 +254,7 @@ final class TowerFoundations {
         rows.put(TowerLook.BURDEN, Row.posed((tier, pose) -> ObeliskFoundation.obelisk(tier, pose, Rune.BURDEN)));
         rows.put(TowerLook.GRAVITY, Row.posed((tier, pose) -> ObeliskFoundation.obelisk(tier, pose, Rune.GRAVITY)));
         rows.put(TowerLook.UMBRA, Row.posed((tier, pose) -> ObeliskFoundation.obelisk(tier, pose, Rune.UMBRA)));
-        rows.put(TowerLook.AURA, Row.posed(AuraFoundation::beacon));
+        rows.put(TowerLook.BEACON, Row.posed(BeaconFoundation::beacon));
         return rows;
     }
 

@@ -242,7 +242,7 @@ Feature 7's balance pass sets the final numbers.
 
 - **Where:** `UpgradeTier.standard()`, and the `private static final UpgradeNode` constants in every
   leaf under `td.tower` (`SniperTower`/`BurstTower`/`ObeliskTower`/`MortarTower`/`AerieTower`/
-  `ScorcherTower`/`AuraTower`).
+  `ScorcherTower`/`BeaconTower`).
 - **Approach:** play each of the built-in levels with every node bought at least once, and adjust price and stat-bonus
   values until each node feels like a meaningful, roughly-comparable-in-power choice rather than
   a strictly-better-or-worse one. No code or architecture change needed — every number here is already a named

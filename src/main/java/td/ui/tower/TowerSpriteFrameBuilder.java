@@ -7,7 +7,7 @@ import td.tower.TowerTerm;
 import td.tower.TowerVisitor;
 import td.tower.TurretAim;
 import td.tower.aerie.AerieTower;
-import td.tower.aura.AuraTower;
+import td.tower.beacon.BeaconTower;
 import td.tower.burst.BurstTower;
 import td.tower.mortar.MortarTower;
 import td.tower.mortar.ShellKind;
@@ -65,8 +65,8 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
             return kindLookOf(obelisk);
         }
 
-        public TowerLook visitAuraTower(Tower tower, AuraTower aura) {
-            return TowerLook.AURA;
+        public TowerLook visitBeaconTower(Tower tower, BeaconTower beacon) {
+            return TowerLook.BEACON;
         }
 
         public TowerLook visitMortarTower(Tower tower, MortarTower mortar) {
@@ -106,7 +106,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
             case SNIPER -> TowerLook.SNIPER;
             case BURST -> TowerLook.BURST;
             case OBELISK -> TowerLook.OBELISK;
-            case AURA -> TowerLook.AURA;
+            case BEACON -> TowerLook.BEACON;
             case MORTAR -> TowerLook.MORTAR;
             case AERIE -> TowerLook.AERIE;
             case SCORCHER -> TowerLook.SCORCHER;
@@ -122,7 +122,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     }
 
     /** A Beacon's lantern: whiter in Daylight, and a pane for each tower type its light holds while it reads them. */
-    static TowerPose poseOf(AuraTower tower) {
+    static TowerPose poseOf(BeaconTower tower) {
         TowerPose pose = TowerPose.idle().with(TowerCue.DAYLIGHT, tower.givesDaylight());
         if (!tower.readsTowerTypes()) {
             return pose;
@@ -191,7 +191,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
             case SNIPER -> Palette.TOWER_SNIPER_BODY;
             case BURST -> Palette.TOWER_BURST_BODY;
             case OBELISK -> Palette.TOWER_OBELISK_BODY;
-            case AURA -> Palette.TOWER_AURA_BODY;
+            case BEACON -> Palette.TOWER_BEACON_BODY;
             case MORTAR -> Palette.TOWER_MORTAR_BODY;
             case AERIE -> Palette.TOWER_AERIE_BODY;
             case SCORCHER -> Palette.TOWER_SCORCHER_BODY;
@@ -352,8 +352,8 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         return null;
     }
 
-    public Void visitAuraTower(Tower tower, AuraTower aura) {
-        this.sprite(tower, TowerLook.AURA, poseOf(aura));
+    public Void visitBeaconTower(Tower tower, BeaconTower beacon) {
+        this.sprite(tower, TowerLook.BEACON, poseOf(beacon));
         return null;
     }
 

@@ -9,7 +9,7 @@ import td.stat.StatWording;
 import td.tower.FightReadout;
 import td.tower.Tower;
 import td.tower.TowerInspection;
-import td.tower.aura.AuraTower;
+import td.tower.beacon.BeaconTower;
 import td.tower.mortar.MortarTower;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.render.BoardDraw;
@@ -181,7 +181,7 @@ public final class BoardRenderer {
     public static TowerInspection liveInspection(Tower tower) {
         FightReadout live = tower.liveReadout();
         TowerInspection found = tower.inspect().withConditions(live.conditions()).withProgress(live.progress())
-                .withAbilities(tower.abilities()).withCarries(AuraTower.carriedBy(tower));
+                .withAbilities(tower.abilities()).withCarries(BeaconTower.carriedBy(tower));
         return MortarTower.magazineViewOf(tower).map(found::withMagazine).orElse(found);
     }
 }

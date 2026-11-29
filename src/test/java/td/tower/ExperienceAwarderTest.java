@@ -7,9 +7,9 @@ import td.fixtures.FakeEnemyWalk;
 import td.fixtures.TowerFixtures;
 import td.fixtures.UpgradePaths;
 import td.fixtures.WorldFixtures;
-import td.tower.aura.AuraTower;
-import td.tower.aura.KinshipMechanic;
-import td.tower.aura.MentorMechanic;
+import td.tower.beacon.BeaconTower;
+import td.tower.beacon.KinshipMechanic;
+import td.tower.beacon.MentorMechanic;
 import td.world.GameWorld;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -24,11 +24,11 @@ class ExperienceAwarderTest {
         return tower;
     }
 
-    private ComposedTower<AuraTower> auraWith(int x, int y, String... nodes) {
-        ComposedTower<AuraTower> aura = this.place(TowerFixtures.aura(this.world, x, y));
-        UpgradePaths.buy(aura, this.world, "Lantern");
-        UpgradePaths.buy(aura, this.world, nodes);
-        return aura;
+    private ComposedTower<BeaconTower> beaconWith(int x, int y, String... nodes) {
+        ComposedTower<BeaconTower> beacon = this.place(TowerFixtures.beacon(this.world, x, y));
+        UpgradePaths.buy(beacon, this.world, "Lantern");
+        UpgradePaths.buy(beacon, this.world, nodes);
+        return beacon;
     }
 
     @Test
@@ -44,17 +44,17 @@ class ExperienceAwarderTest {
 
     @Test
     void aBeaconEarnsWhatTheTowersItLightsEarnWithoutAnyBonusOfItsOwn() {
-        Tower aura = this.place(TowerFixtures.tower(TowerFactory.Type.AURA, this.world, 3, 3));
+        Tower beacon = this.place(TowerFixtures.tower(TowerFactory.Type.BEACON, this.world, 3, 3));
         Tower near = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.world, 3, 2));
 
         this.awarder.walkEnded(FakeEnemyWalk.killed(100).reaching(near));
 
-        assertThat(aura.experience().xp()).isEqualTo(100);
+        assertThat(beacon.experience().xp()).isEqualTo(100);
     }
 
     @Test
     void kinshipPaysItsShareForEachOtherTowerTypeInTheLight() {
-        this.auraWith(3, 3, "Kinship");
+        this.beaconWith(3, 3, "Kinship");
         Tower sniper = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.world, 3, 2));
         this.place(TowerFixtures.tower(TowerFactory.Type.BURST, this.world, 3, 4));
         this.place(TowerFixtures.tower(TowerFactory.Type.MORTAR, this.world, 2, 3));
@@ -66,7 +66,7 @@ class ExperienceAwarderTest {
 
     @Test
     void mentorDoublesWhatTheLitTowerWithTheLeastXpEarns() {
-        this.auraWith(3, 3, "Mentor");
+        this.beaconWith(3, 3, "Mentor");
         Tower veteran = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.world, 3, 2));
         Tower novice = this.place(TowerFixtures.tower(TowerFactory.Type.BURST, this.world, 3, 4));
         veteran.earnXp(500);
@@ -79,7 +79,7 @@ class ExperienceAwarderTest {
 
     @Test
     void theFractionOfXpABonusCannotHoldCarriesToTheNextWalk() {
-        this.auraWith(3, 3, "Kinship");
+        this.beaconWith(3, 3, "Kinship");
         Tower sniper = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.world, 3, 2));
         this.place(TowerFixtures.tower(TowerFactory.Type.BURST, this.world, 3, 4));
         EnemyWalk walk = FakeEnemyWalk.killed(5).reaching(sniper);
