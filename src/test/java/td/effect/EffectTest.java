@@ -30,6 +30,14 @@ class EffectTest {
     }
 
     @Test
+    void anImmunityToBurningKeepsABurnOffButNotASoulfire() {
+        Set<EffectKind> immunities = Set.of(EffectKind.BURN);
+
+        assertThat(Effect.burn(Damage.magic(100), DamageSink.none()).isKeptOffBy(immunities)).isTrue();
+        assertThat(Effect.soulfire(Damage.magic(100), DamageSink.none()).isKeptOffBy(immunities)).isFalse();
+    }
+
+    @Test
     void aChillIsASlowOfTheStrengthItCameWith() {
         Effect chill = Effect.chill(0.4f, 100, DamageSink.none());
 

@@ -26,12 +26,10 @@ import td.enemy.EnemyInspection;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyObservation;
 import td.enemy.IdentifiedTrait;
-import td.enemy.ImmunityTrait;
 import td.enemy.OnceTrigger;
 import td.enemy.Rank;
 import td.enemy.RankedEnemy;
 import td.enemy.SpawnEnemiesAction;
-import td.enemy.Trait;
 import td.fixtures.BoardFixtures;
 import td.fixtures.CapturedLog;
 import td.fixtures.EnemyFixtures;
@@ -144,16 +142,6 @@ class GameEngineTest {
         assertThat(plainCrits).isZero();
         // 20% over half resilience, grown half again by the agility it lost: 300 of 2000.
         assertThat(exposedCrits).isBetween(220, 380);
-    }
-
-
-
-    private static EnemyMob spawnStill(GameEngine engine, Rank rank, Trait... traits) {
-        EnemyDefinition still = EnemyDefinition.of("still", "Still", 100, 1, 0f, BodyArchetype.CIRCLE)
-                .withTraits(List.of(traits));
-        engine.loadLevel(LevelFixtures.levelWith(List.of(), 100).withCustomEnemies(List.of(still)));
-        GameWorld world = engine.getGameWorld();
-        return world.getEnemyCatalog().spawn("still", world, 0, 100, 1, rank);
     }
 
     private static int totalBurnDamage(EnemyMob enemy) {
@@ -1804,18 +1792,6 @@ class GameEngineTest {
         assertThat(engine.getGameWorld().enemies().getEnemies())
                 .extracting(EnemyMob::getHealth)
                 .containsOnly(DamageUnits.ofPoints(Math.round(EnemyCatalog.builtIn().get("walker").baseHealth() * 1.5f)));
-    }
-
-    @Test
-    void soulfireBurnsAnEnemyThatIsImmuneToBurn() {
-        EnemyMob enemy = spawnStill(FakeGameHost.newBoundEngine(), Rank.GRUNT, new ImmunityTrait(EffectKind.BURN));
-
-        enemy.applyEffect(Effect.burn(Damage.magic(100), DamageSink.none()));
-        boolean burned = enemy.activeEffectKinds().contains(EffectKind.BURN);
-        enemy.applyEffect(Effect.soulfire(Damage.magic(100), DamageSink.none()));
-
-        assertThat(burned).isFalse();
-        assertThat(enemy.activeEffectKinds()).contains(EffectKind.SOULFIRE);
     }
 
     @Test
