@@ -1,10 +1,8 @@
 package td.balance;
 
-import td.enemy.Affix;
 import td.enemy.EnemyCatalog;
 import td.enemy.Rank;
 import td.enemy.RankedEnemy;
-import td.enemy.StatAffix;
 import td.level.LevelDefinition;
 import td.path.Point;
 import td.tower.TowerFactory;
@@ -82,8 +80,8 @@ final class BenchScenarios {
                 Scenario.stream("resist", "templar").testing("magic resist"),
                 Scenario.stream("hidden", "ghost").testing("enemies that fade out of sight"),
                 Scenario.stream("fast", "runner").testing("enemies that run faster the more they are hurt"),
-                Scenario.stream("elusive", PLAIN).with(StatAffix.ELUSIVE).testing("plain enemies that dodge aimed hits"),
-                Scenario.stream("regen", PLAIN).with(StatAffix.REGENERATING)
+                Scenario.stream("elusive", PLAIN).with("agile1").testing("plain enemies that dodge aimed hits"),
+                Scenario.stream("regen", PLAIN).with("regenerating2")
                         .testing("plain enemies that heal themselves, for what turns a heal against them"),
                 Scenario.stream("tank", PLAIN).slowedTo(TANK_SPEED).besideTeam(FOCUS)
                         .testing("slow plain enemies under focused fire, for the damage a hex or a mark adds to what "
@@ -106,12 +104,12 @@ final class BenchScenarios {
      * @param count   how many it sends
      * @param beside  whether the partners stand beside the subject
      * @param tests   what it is there to show
-     * @param affix   what each of its enemies carries, if anything
+     * @param affix   the affix word each of its enemies carries, as a script writes it, if any
      * @param speed   how fast they walk, a share of their kind's speed
      * @param team    who stands beside the subject when {@code beside}, the two partners if empty
      */
     record Scenario(String name, String kind, Rank rank, int spacing, int count, boolean beside, String tests,
-                    Optional<Affix> affix, double speed, List<BenchLane.Stand> team) {
+                    Optional<String> affix, double speed, List<BenchLane.Stand> team) {
 
         private static final int STREAM = 8;
         private static final int STREAM_SPACING = 100;
@@ -146,7 +144,7 @@ final class BenchScenarios {
         }
 
         /** Each of its enemies carrying {@code added}. */
-        Scenario with(Affix added) {
+        Scenario with(String added) {
             return new Scenario(this.name, this.kind, this.rank, this.spacing, this.count, this.beside, this.tests,
                     Optional.of(added), this.speed, this.team);
         }
@@ -180,7 +178,7 @@ final class BenchScenarios {
 
         /** The wave as a script of {@code id}, numbered when its enemies differ. */
         String script(String id) {
-            String carried = this.affix.map(added -> added.word() + " ").orElse("");
+            String carried = this.affix.map(added -> added + " ").orElse("");
             String slots = this.count == 1 ? carried + id
                     : IntStream.range(0, this.count).mapToObj(i -> carried + id + i).collect(Collectors.joining(" "));
             return "w" + this.spacing + " " + WaveScript.underRank(this.rank, slots);

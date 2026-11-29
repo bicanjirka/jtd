@@ -28,8 +28,13 @@ public final class TermSheets {
 
     /** The same, headed by {@code face}. */
     public static InfoSheet of(IconFace face, Term term, TermText meaning, List<SheetLine> more) {
+        return headed(face, term.title(), meaning, more);
+    }
+
+    /** The same, titled {@code heading} rather than a term's title. */
+    public static InfoSheet headed(IconFace face, String heading, TermText meaning, List<SheetLine> more) {
         List<SheetLine> lines = new ArrayList<>();
-        lines.add(new SheetLine.IconTitle(face, term.title(), face.tone(), ""));
+        lines.add(new SheetLine.IconTitle(face, heading, face.tone(), ""));
         lines.add(SheetLine.Sentence.of(meaning.asSentence()));
         lines.addAll(more);
         return new InfoSheet(lines);

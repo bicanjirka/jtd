@@ -128,6 +128,25 @@ public enum TrickAffix implements Affix {
                     + "enemy there carries {}", EffectKind.PRIORITY);
         }
     },
+    ADAPTING("Adapting") {
+        private final float armor = 400f;
+        private final float perHit = 40f;
+
+        @Override
+        public EnemyDefinition applyTo(EnemyDefinition definition, AffixContext context) {
+            return definition.withAdditionalTraits(List.of(
+                    IdentifiedTrait.of(this, AdaptiveResist.againstDominant(context.climbing(this.armor))),
+                    IdentifiedTrait.of(this, AdaptiveResist.perHitAgainstDominant(context.climbing(this.perHit)))));
+        }
+
+        @Override
+        public TermText describe() {
+            return TermText.of("settles on armor and plating, or magic resist and insulation, against whichever damage"
+                    + " type this level has dealt most, more the more one-sided it was: up to "
+                    + TermNumbers.signed(Math.round(this.armor)) + " and " + TermNumbers.signed(Math.round(this.perHit))
+                    + " a hit at Boss");
+        }
+    },
     POOR("Poor") {
         private final float bounty = 0.5f;
 

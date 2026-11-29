@@ -4,6 +4,7 @@ import td.damage.DamageType;
 import td.economy.StatusTerm;
 import td.effect.EffectKind;
 import td.enemy.AbilityEntry;
+import td.enemy.Affix;
 import td.enemy.EnemyInspection;
 import td.enemy.StatRows;
 import td.enemy.TraitEntry;
@@ -119,8 +120,10 @@ public final class EnemyStatText {
         for (EnemyInspection.AffixEntry entry : inspection.affixes()) {
             List<SheetIcon> added = entryIcons(entry.traits(), entry.abilities());
             List<SheetLine> more = added.isEmpty() ? List.of() : List.of(new SheetLine.IconRow("Adds", added));
-            icons.add(new SheetIcon(TermLooks.faceOf(entry.affix()), TooltipKey.ofTerm("affix", entry.affix()),
-                    TermSheets.of(entry.affix(), entry.affix().describe(), more)));
+            Affix affix = entry.carried().affix();
+            IconFace face = TermLooks.faceOf(affix);
+            icons.add(new SheetIcon(face, TooltipKey.ofTerm("affix", affix),
+                    TermSheets.headed(face, entry.carried().heading(), affix.describe(), more)));
         }
         List<TraitEntry> traits = inspection.traitEntries();
         icons.addAll(entryIcons(traits, inspection.abilityEntries()));

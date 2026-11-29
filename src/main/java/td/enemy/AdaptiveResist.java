@@ -31,6 +31,11 @@ public record AdaptiveResist(Defence defence, Optional<DamageType> resisted, flo
         return new AdaptiveResist(Defence.ARMOR, Optional.empty(), 0f, fullArmor);
     }
 
+    /** Takes a fixed amount off every hit of whichever type dominates, more the more one-sided the mix. */
+    public static AdaptiveResist perHitAgainstDominant(float fullPoints) {
+        return new AdaptiveResist(Defence.PER_HIT, Optional.empty(), 0f, fullPoints);
+    }
+
     /** Always resists {@code type}, harder the more of the landed damage was {@code type}. */
     public static AdaptiveResist against(DamageType type, float evenArmor, float fullArmor) {
         return new AdaptiveResist(Defence.ARMOR, Optional.of(type), evenArmor, fullArmor);

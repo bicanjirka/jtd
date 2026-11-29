@@ -21,7 +21,7 @@ class WaveContentTest {
     @Test
     void anAffixsBountyMultiplierScalesTheSlotsBountyRoundedOnceOverItsMembers() {
         EnemyDefinition poor = EnemyFixtures.simpleDefinition("grub")
-                .withAffixes(List.of(TrickAffix.POOR), new AffixContext(Rank.GRUNT, 1f));
+                .withAffixes(List.of(TrickAffix.POOR.plain()), new AffixContext(Rank.GRUNT, 1f));
         int members = 5;
         WaveContent content = new WaveContent(List.of(new EnemySlot(poor, Rank.GRUNT, SpawnShape.line(members), false)));
 

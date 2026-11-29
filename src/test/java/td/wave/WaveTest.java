@@ -2,6 +2,7 @@ package td.wave;
 
 import org.junit.jupiter.api.Test;
 import td.board.BoardGeometry;
+import td.enemy.AffixTier;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
@@ -95,9 +96,9 @@ class WaveTest {
 
     @Test
     void anAffixedSlotSpawnsItsAffixedDefinition() {
-        DefinedEnemyMob affixed = (DefinedEnemyMob) wave("armored walker").spawn()[0];
+        DefinedEnemyMob affixed = (DefinedEnemyMob) wave("armored1 walker").spawn()[0];
 
-        assertThat(affixed.definition().affixes()).containsExactly(StatAffix.ARMORED);
+        assertThat(affixed.definition().affixes()).containsExactly(StatAffix.ARMORED.at(AffixTier.I));
     }
 
     @Test

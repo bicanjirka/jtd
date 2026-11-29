@@ -138,7 +138,7 @@ final class BenchPage {
             Scenario scenario = capacity.scenario();
             return List.of(scenario.name(),
                     "w" + scenario.spacing() + " " + WaveScript.underRank(scenario.rank(), scenario.count() + " "
-                            + scenario.affix().map(added -> added.word() + " ").orElse("") + scenario.kind()),
+                            + scenario.affix().map(added -> added + " ").orElse("") + scenario.kind()),
                     scenario.kind(), scenario.rank().name().toLowerCase(Locale.ROOT), String.valueOf(scenario.count()),
                     ReportPage.number(capacity.walkSeconds()), ReportPage.number(this.weights.toughnessOf(scenario)),
                     String.format(Locale.ROOT, "%.4f", this.weights.walkersAPoint(scenario)),

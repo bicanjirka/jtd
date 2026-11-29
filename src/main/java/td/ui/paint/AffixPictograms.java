@@ -16,8 +16,24 @@ final class AffixPictograms {
             Map.entry("affix.exalted", "F M2.6 19L3.8 6.6L8.6 11.6L12 4L15.4 11.6L20.2 6.6L21.4 19Z"),
             // Armored: a breastplate
             Map.entry("affix.armored", "F M4 4.4L8.2 3C9.6 5.2 14.4 5.2 15.8 3L20 4.4L19 10.4C19 15.8 16.2 19.6 12 21.2C7.8 19.6 5 15.8 5 10.4Z ; X M12 7.4V17.8"),
-            // Elusive: a shot through where it stood
-            Map.entry("affix.elusive", "=trait.skittish"),
+            // Agile: a shot through where it stood
+            Map.entry("affix.agile", "=trait.skittish"),
+            // Resistant: a breastplate with a star cut into it
+            Map.entry("affix.resistant", "F M4 4.4L8.2 3C9.6 5.2 14.4 5.2 15.8 3L20 4.4L19 10.4C19 15.8 16.2 19.6 12 21.2C7.8 19.6 5 15.8 5 10.4Z ; X M12 8L13.2 11.2L16.4 11.4L13.9 13.4L14.8 16.6L12 14.8L9.2 16.6L10.1 13.4L7.6 11.4L10.8 11.2Z"),
+            // Insulated: a plate with a wave across it
+            Map.entry("affix.insulated", "F M12 2.5L20 5.5V11C20 16 16.5 19.8 12 21.5C7.5 19.8 4 16 4 11V5.5Z ; X M5.4 12C7.4 9.6 9.2 9.6 12 12C14.8 14.4 16.6 14.4 18.6 12"),
+            // Resilient: a ring that a blow glances off
+            Map.entry("affix.resilient", "S O12 12 7.6 ; F M12 7.2L13.6 10.4L16.8 12L13.6 13.6L12 16.8L10.4 13.6L7.2 12L10.4 10.4Z"),
+            // Stubborn: a heavy block set on the ground
+            Map.entry("affix.stubborn", "F M4.4 9.2H19.6V19.6H4.4Z ; F M2 20.6H22V22.4H2Z ; X M8.4 9.2V5.2H15.6V9.2"),
+            // Blessed: a halo over a body
+            Map.entry("affix.blessed", "S O12 4.8 3.4 ; F M5.6 21.4C5.6 14.4 8.4 11 12 11C15.6 11 18.4 14.4 18.4 21.4Z"),
+            // Fast: two chevrons forward
+            Map.entry("affix.fast", "F M3 4H8.6L16.6 12L8.6 20H3L11 12Z ; D M11 4H16.6L24 12L16.6 20H11L18.4 12Z"),
+            // Tough: a heart
+            Map.entry("affix.tough", "F M12 21L3.6 12.6C1.2 10.2 1.6 6 4.8 4.6C7.4 3.4 10 4.6 12 7C14 4.6 16.6 3.4 19.2 4.6C22.4 6 22.8 10.2 20.4 12.6Z"),
+            // Adapting: settles on whatever hits it most
+            Map.entry("affix.adapting", "=trait.adaptation"),
             // Regenerating: health coming back
             Map.entry("affix.regenerating", "=trait.regeneration"),
             // Shielded: a shield's outline

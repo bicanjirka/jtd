@@ -129,7 +129,7 @@ final class StormRidgeLevel {
                             new WaveDefinition("veteran (gale 4 runner e drip 3 courier)"),
                             new WaveDefinition("veteran (swarm 12 raindrop e gale e swarm 12 raindrop e 3 runner)"),
                             new WaveDefinition("veteran (line 3 skirmisher e 2 raincloud e drip 4 courier)"),
-                            new WaveDefinition("veteran (gale 4 runner e gale 4 elusive runner)"),
+                            new WaveDefinition("veteran (gale 4 runner e gale 4 agile1 runner)"),
                             new WaveDefinition("veteran (drip 5 courier e swarm 12 raindrop e line 3 skirmisher)"),
                             new WaveDefinition("veteran (elite runner e gale 4 courier e swarm 12 mite e line 3 skirmisher)"),
                             new WaveDefinition("veteran (24 e lightning e swarm 10 raindrop)")),

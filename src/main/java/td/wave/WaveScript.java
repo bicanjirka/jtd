@@ -1,6 +1,5 @@
 package td.wave;
 
-import td.enemy.Affix;
 import td.enemy.EnemyCatalog;
 import td.enemy.Rank;
 import td.enemy.SpawnParameters;
@@ -19,7 +18,7 @@ import java.util.stream.Stream;
  * <strong>A count applies to the token right after it.</strong> Before an id or {@code e} it
  * repeats the slot; before a rank or shape keyword it repeats the whole slot. After a shape keyword
  * it sets that slot's member count: required for {@code swarm}, {@code line}, {@code column} and
- * {@code drip}, rejected for {@code flank}. {@link Affix} words go right before the id.
+ * {@code drip}, rejected for {@code flank}. {@code td.enemy.Affix} words go right before the id.
  * <p>
  * Brackets group items ({@code 3 elite regenerating (3 walker e knight)}). A count before them repeats the group, a
  * rank is what every slot inside takes unless it or an inner group names one, and affixes are carried by every slot
@@ -52,7 +51,7 @@ public final class WaveScript {
                     Stream.of(EMPTY_TOKEN),
                     Stream.of(RankKeyword.values()).map(RankKeyword::token),
                     Stream.of(ShapeKeyword.values()).map(ShapeKeyword::token),
-                    Affix.all().stream().map(Affix::word))
+                    AffixWords.reserved())
             .flatMap(tokens -> tokens).collect(Collectors.toUnmodifiableSet());
 
     /** How many affixes one slot may carry, its brackets' included. */

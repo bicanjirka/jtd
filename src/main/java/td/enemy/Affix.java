@@ -57,6 +57,11 @@ public sealed interface Affix extends Term permits AuraAffix, TrickAffix, StatAf
         return "affix." + this.word();
     }
 
+    /** This affix carried with no tier, as every affix but a {@link StatAffix} is. */
+    default CarriedAffix plain() {
+        return new CarriedAffix(this, Optional.empty());
+    }
+
     /** What it scales the enemy's body by. */
     default float sizeMultiplier() {
         return 1f;

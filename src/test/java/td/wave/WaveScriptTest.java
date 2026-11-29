@@ -1,6 +1,7 @@
 package td.wave;
 
 import org.junit.jupiter.api.Test;
+import td.enemy.AffixTier;
 import td.enemy.AuraAffix;
 import td.enemy.BodyArchetype;
 import td.enemy.EnemyCatalog;
@@ -105,12 +106,12 @@ class WaveScriptTest {
         WaveContent content = WaveScript.parse("withered (hulking walker (knight)) ghost", Rank.GRUNT, this.catalog);
 
         assertThat(content.spawnSequence()).extracting(slot -> ((EnemySlot) slot).definition().affixes())
-                .containsExactly(List.of(TrickAffix.WITHERED, TrickAffix.HULKING), List.of(TrickAffix.WITHERED), List.of());
+                .containsExactly(List.of(TrickAffix.WITHERED.plain(), TrickAffix.HULKING.plain()), List.of(TrickAffix.WITHERED.plain()), List.of());
     }
 
     @Test
     void anAffixAlreadyOnTheBracketsFailsInside() {
-        assertThatThrownBy(() -> WaveScript.parse("armored (armored walker)", Rank.GRUNT, this.catalog))
+        assertThatThrownBy(() -> WaveScript.parse("armored1 (armored1 walker)", Rank.GRUNT, this.catalog))
                 .isInstanceOf(GameStartupException.class)
                 .hasMessageContaining("token 3")
                 .hasMessageContaining("already");
@@ -118,7 +119,7 @@ class WaveScriptTest {
 
     @Test
     void aThirdAffixAcrossBracketsFailsAtItsToken() {
-        assertThatThrownBy(() -> WaveScript.parse("hulking (armored (withered walker))", Rank.GRUNT, this.catalog))
+        assertThatThrownBy(() -> WaveScript.parse("hulking (armored1 (withered walker))", Rank.GRUNT, this.catalog))
                 .isInstanceOf(GameStartupException.class)
                 .hasMessageContaining("»withered«")
                 .hasMessageContaining("at most");
@@ -126,7 +127,7 @@ class WaveScriptTest {
 
     @Test
     void aSpacerStandsInsideRankedAndAffixedBrackets() {
-        WaveContent content = WaveScript.parse("elite armored (walker e)", Rank.GRUNT, this.catalog);
+        WaveContent content = WaveScript.parse("elite armored1 (walker e)", Rank.GRUNT, this.catalog);
 
         assertThat(content.spawnSequence()).hasSize(2).last().isEqualTo(new EmptySlot());
     }
@@ -140,7 +141,7 @@ class WaveScriptTest {
 
     @Test
     void aUniqueEnemyInAffixedBracketsFails() {
-        assertThatThrownBy(() -> WaveScript.parse("armored (walker warlord)", Rank.GRUNT, this.catalog))
+        assertThatThrownBy(() -> WaveScript.parse("armored1 (walker warlord)", Rank.GRUNT, this.catalog))
                 .isInstanceOf(GameStartupException.class)
                 .hasMessageContaining("»warlord«")
                 .hasMessageContaining("no affix");
@@ -303,16 +304,50 @@ class WaveScriptTest {
 
     @Test
     void anAffixRightBeforeTheIdGoesOnTheSlotsDefinition() {
-        WaveContent content = WaveScript.parse("elite flank armored walker", Rank.GRUNT, this.catalog);
+        WaveContent content = WaveScript.parse("elite flank armored1 walker", Rank.GRUNT, this.catalog);
 
         EnemySlot slot = (EnemySlot) content.spawnSequence().getFirst();
-        assertThat(slot.definition().affixes()).containsExactly(StatAffix.ARMORED);
+        assertThat(slot.definition().affixes()).containsExactly(StatAffix.ARMORED.at(AffixTier.I));
         assertThat(slot.rank()).isEqualTo(Rank.ELITE);
     }
 
     @Test
+    void aTieredAffixTakesTheTierItsNumberNames() {
+        WaveContent content = WaveScript.parse("armored3 walker", Rank.GRUNT, this.catalog);
+
+        EnemySlot slot = (EnemySlot) content.spawnSequence().getFirst();
+        assertThat(slot.definition().affixes()).containsExactly(StatAffix.ARMORED.at(AffixTier.III));
+    }
+
+    @Test
+    void aTieredAffixWithoutItsNumberFailsAndNamesTheWordsItTakes() {
+        assertThatThrownBy(() -> WaveScript.parse("armored walker", Rank.GRUNT, this.catalog))
+                .isInstanceOf(GameStartupException.class)
+                .hasMessageContaining("»armored«")
+                .hasMessageContaining("armored1, armored2 or armored3");
+    }
+
+    @Test
+    void aNumberOnAnUntieredAffixFails() {
+        assertThatThrownBy(() -> WaveScript.parse("fireproof2 walker", Rank.GRUNT, this.catalog))
+                .isInstanceOf(GameStartupException.class)
+                .hasMessageContaining("»fireproof2«")
+                .hasMessageContaining("no tier");
+    }
+
+    @Test
+    void aNumberNamingNoTierFails() {
+        for (String word : new String[] {"armored0", "armored4", "armored99999999999"}) {
+            assertThatThrownBy(() -> WaveScript.parse(word + " walker", Rank.GRUNT, this.catalog))
+                    .isInstanceOf(GameStartupException.class)
+                    .hasMessageContaining("»" + word + "«")
+                    .hasMessageContaining("armored1, armored2 or armored3");
+        }
+    }
+
+    @Test
     void anAffixOnAUniqueEnemyFails() {
-        assertThatThrownBy(() -> WaveScript.parse("armored warlord", Rank.GRUNT, this.catalog))
+        assertThatThrownBy(() -> WaveScript.parse("armored1 warlord", Rank.GRUNT, this.catalog))
                 .isInstanceOf(GameStartupException.class)
                 .hasMessageContaining("»warlord«")
                 .hasMessageContaining("no affix");
@@ -320,24 +355,24 @@ class WaveScriptTest {
 
     @Test
     void aRankOrShapeAfterAnAffixFails() {
-        assertThatThrownBy(() -> WaveScript.parse("armored elite walker", Rank.GRUNT, this.catalog))
+        assertThatThrownBy(() -> WaveScript.parse("armored1 elite walker", Rank.GRUNT, this.catalog))
                 .isInstanceOf(GameStartupException.class)
                 .hasMessageContaining("»elite«");
-        assertThatThrownBy(() -> WaveScript.parse("armored swarm 3 walker", Rank.GRUNT, this.catalog))
+        assertThatThrownBy(() -> WaveScript.parse("armored1 swarm 3 walker", Rank.GRUNT, this.catalog))
                 .isInstanceOf(GameStartupException.class)
                 .hasMessageContaining("»swarm«");
     }
 
     @Test
     void aSpacerAfterAnAffixFails() {
-        assertThatThrownBy(() -> WaveScript.parse("armored e walker", Rank.GRUNT, this.catalog))
+        assertThatThrownBy(() -> WaveScript.parse("armored1 e walker", Rank.GRUNT, this.catalog))
                 .isInstanceOf(GameStartupException.class)
                 .hasMessageContaining("»e«");
     }
 
     @Test
     void twoAffixesThatUndoEachOtherFail() {
-        assertThatThrownBy(() -> WaveScript.parse("regenerating withered walker", Rank.GRUNT, this.catalog))
+        assertThatThrownBy(() -> WaveScript.parse("regenerating2 withered walker", Rank.GRUNT, this.catalog))
                 .isInstanceOf(GameStartupException.class)
                 .hasMessageContaining("»withered«");
     }
@@ -362,7 +397,7 @@ class WaveScriptTest {
         WaveContent content = WaveScript.parse("line 4 commanding walker", Rank.GRUNT, this.catalog);
 
         assertThat(content.enemySet()).allSatisfy(definition ->
-                assertThat(definition.affixes()).containsExactly(AuraAffix.COMMANDING));
+                assertThat(definition.affixes()).containsExactly(AuraAffix.COMMANDING.plain()));
     }
 
     @Test

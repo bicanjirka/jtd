@@ -6,8 +6,9 @@ import td.damage.Damage;
 import td.damage.DamageUnits;
 import td.effect.DamageSink;
 import td.effect.Effect;
-import td.enemy.Affix;
 import td.enemy.AffixContext;
+import td.enemy.AffixTier;
+import td.enemy.CarriedAffix;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyDefinition;
 import td.enemy.EnemyMob;
@@ -149,13 +150,13 @@ class EnemyFrameBuilderTest {
                 .toList();
     }
 
-    private static EnemyDefinition withAffixes(Affix... affixes) {
+    private static EnemyDefinition withAffixes(CarriedAffix... affixes) {
         return EnemyFixtures.simpleDefinition("plain").withAffixes(List.of(affixes), new AffixContext(Rank.GRUNT, 1f));
     }
 
     @Test
     void aHiddenEnemyShowsNoPips() {
-        EnemyMob enemy = EnemyFixtures.liveMob(contextWithStraightPath(), withAffixes(StatAffix.ARMORED));
+        EnemyMob enemy = EnemyFixtures.liveMob(contextWithStraightPath(), withAffixes(StatAffix.ARMORED.at(AffixTier.I)));
         enemy.applyEffect(Effect.invisible(100, DamageSink.none()));
 
         assertThat(pipsOf(enemy)).isEmpty();

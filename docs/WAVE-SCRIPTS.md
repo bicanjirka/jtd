@@ -8,7 +8,7 @@ ids, and what a load refuses. What a rank means is in [`GAMEPLAY.md`](GAMEPLAY.m
 
 A script is words separated by spaces, blank ones skipped: a spacing may stand first, then slots and brackets follow
 in the order they spawn. A slot is, in this order, a count, a rank, a spawn shape with its member count, affixes, and
-the enemy id or the spacer `e`; only the last is required (`3 elite swarm 4 armored mite`). A bracket takes the same
+the enemy id or the spacer `e`; only the last is required (`3 elite swarm 4 armored1 mite`). A bracket takes the same
 words before it, but no shape:
 
 ```
@@ -55,9 +55,9 @@ Brackets group slots (`3 (3 walker e 2 line 2 knight 2 e)`). What stands before 
 | A rank | Every slot inside takes it, unless it or an inner bracket names its own |
 | Affixes | Every slot inside carries them, besides its own |
 
-They combine in that order (`3 elite regenerating (3 walker e 2 knight)`). A spawn shape can't go on a bracket, and a
+They combine in that order (`3 elite regenerating2 (3 walker e 2 knight)`). A spawn shape can't go on a bracket, and a
 bracket needs no space beside it. Brackets nest (`veteran (4 walker e 3 elite (knight 2 walker))`), and a bracket
-round the whole script gives the wave its rank or affixes (`soldier armored (8 walker)`). The counts of nested
+round the whole script gives the wave its rank or affixes (`soldier armored1 (8 walker)`). The counts of nested
 brackets multiply, and a wave holds at most 1000 slots, repeats expanded.
 
 ## Spacing
@@ -72,8 +72,15 @@ spreads the wave out, a smaller one packs it tighter.
 ## Affixes
 
 An affix is an adjective a wave script writes right before the enemy id, after its rank and spawn shape (`3 elite
-swarm 4 armored mite`), or before a bracket for every slot in it (`soldier armored (8 walker)`). Each gives the enemy
-one twist on top of its type and rank, and its name reads in front of the enemy's ("Armored Knight").
+swarm 4 armored1 mite`), or before a bracket for every slot in it (`soldier armored1 (8 walker)`). Each gives the
+enemy one twist on top of its type and rank, and its name reads in front of the enemy's ("Armored Knight").
+
+A stat affix (Armored to Tough below) has three tiers, written as a number right after its word: `armored1` (weak),
+`armored2`, `armored3` (strong). Its word without the number fails the load, and so does a number on any other affix
+or one outside 1 to 3. Tier III gives the value in the table, tier II half of it and tier I a quarter. Armor, magic
+resist, plating and insulation also climb with rank: a Grunt gets 25% of the tier's value, a Soldier 40%, a Veteran
+60%, an Elite 80% and a Boss all of it, so `armored3` reads +100 at Grunt and +400 at Boss. The name stays the plain
+word at every tier; the board's pip shows the tier as one to three notches, and the sheet reads "Armored III".
 A slot carries at most two, its brackets' included, none twice, and a unique enemy such as a boss chain takes none. An
 affix that cannot work on its enemy fails the load, which says why. An affix that works on the allies
 near it (Commanding, Vengeful, Warding, Mending, Jamming) never goes on a swarm, whose every member would cast it. No affix changes the
@@ -84,9 +91,18 @@ member's share is its own; Hulking counts first, so the others measure its extra
 |---------|-----------|----------------------------------------------------------------------------------|
 | Hulking | `hulking` | x2.5 health but 75% of its speed, and a bigger body |
 | Exalted | `exalted` | Stronger in every stat it has off its default (not speed): a strength twice as far from it, a weakness half as far; a load fails if it has none |
-| Armored | `armored` | Armor against physical damage on top of its own: +25, rising to +400 as the level's landed damage leans physical; never with Plated |
-| Elusive | `elusive` | Dodges aimed shots: +15 agility at Grunt, rising to +40 at Boss |
-| Regenerating | `regenerating` | Restores 2% of its health every second |
+| Armored | `armored1`-`3` | +400 armor at Boss, climbing with rank; never with Plated |
+| Resistant | `resistant1`-`3` | +400 magic resist at Boss, climbing with rank |
+| Plated | `plated1`-`3` | +40 plating at Boss (points off every physical hit), climbing with rank; never with Armored |
+| Insulated | `insulated1`-`3` | +40 insulation at Boss (points off every magic hit), climbing with rank |
+| Resilient | `resilient1`-`3` | +100 resilience (immune to crits at tier III) |
+| Agile | `agile1`-`3` | +100 agility: dodges aimed shots |
+| Stubborn | `stubborn1`-`3` | +100 tenacity: what doesn't help it ends sooner |
+| Blessed | `blessed1`-`3` | +100 spirit: its regeneration and shields are worth more |
+| Regenerating | `regenerating1`-`3` | Restores 4% of its health every second |
+| Fast | `fast1`-`3` | x1.6 its speed |
+| Tough | `tough1`-`3` | x2 health; counts first, as Hulking does |
+| Adapting | `adapting` | Armor and plating against physical, or magic resist and insulation against magic, against whichever type the level dealt most: nothing at an even split, up to +400 and +40 at Boss for a defence of one type, climbing with rank |
 | Shielded | `shielded` | A shield worth 30% of its health once below half of it |
 | Withered | `withered` | 130% of its speed, but loses 2% of its health every second, so what holds it back kills it; never with Regenerating |
 | Commanding | `commanding` | While it lives, the allies near it have Resolve: 10% less damage taken at Grunt, up to 30% at Boss; it fades soon after the Commander falls |
@@ -99,7 +115,6 @@ member's share is its own; Hulking counts first, so the others measure its extra
 | Steadfast | `steadfast` | A Daze on it lasts a third as long |
 | Fireproof | `fireproof` | Immune to Burn, so it never builds Scorch from one; Soulfire still burns it |
 | Unstoppable | `unstoppable` | Immune to every slow: Chill, Tar, Drag and Anchor; a Freeze or a Daze still stops it; never with Coldblooded |
-| Plated | `plated` | Plating on top of its own, a fixed loss on every physical hit: +5, rising to +30 as the level's landed damage leans physical; never with Armored |
 | Poor | `poor` | Pays half its bounty, rounded once over the whole slot; never with Rich |
 | Rich | `rich` | Pays double its bounty; never with Poor |
 
@@ -144,4 +159,5 @@ refuses:
 - a bracket never closed or closing none, a bracket with no slot in it, a spawn shape on a bracket;
 - a rank after a spawn shape, two ranks in a row, a rank, shape or affix right before `e`;
 - a count out of place or left over, a missing or refused member count, a repeat over 100, more than 1000 slots;
+- a stat affix without its tier, a tier on any other affix, a tier outside 1 to 3;
 - an affix the rules above refuse, and a rank other than `boss` on a unique enemy.

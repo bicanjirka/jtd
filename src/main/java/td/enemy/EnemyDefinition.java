@@ -8,6 +8,7 @@ import td.stat.DisruptionAura;
 import td.stat.EnemyStat;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
@@ -49,7 +50,7 @@ public record EnemyDefinition(
         BaseStats<EnemyStat> baseStats,
         Optional<DisruptionAura> disruption,
         int livesOnLeak,
-        List<Affix> affixes) {
+        List<CarriedAffix> affixes) {
 
     /**
      * A {@code livesOnLeak} that ends the level: more than any level starts with, yet finite, so a play given lives
@@ -76,14 +77,14 @@ public record EnemyDefinition(
 
     /** The affixes' titles in the order written, then the noun: {@code "Hulking Taunting Walker"}. */
     public String title() {
-        return Stream.concat(this.affixes.stream().map(Affix::title), Stream.of(this.displayName))
+        return Stream.concat(this.affixes.stream().map(carried -> carried.affix().title()), Stream.of(this.displayName))
                 .collect(Collectors.joining(" "));
     }
 
     /** Whether one of its affixes draws every single-target tower's aim; asked for every enemy in range each tick. */
     public boolean taunts() {
-        for (Affix affix : this.affixes) {
-            if (affix.taunts()) {
+        for (CarriedAffix carried : this.affixes) {
+            if (carried.affix().taunts()) {
                 return true;
             }
         }
@@ -92,22 +93,23 @@ public record EnemyDefinition(
 
     /** What its affixes scale its body by. */
     public float sizeMultiplier() {
-        return this.affixes.stream().map(Affix::sizeMultiplier).reduce(1f, (a, b) -> a * b);
+        return this.affixes.stream().map(carried -> carried.affix().sizeMultiplier()).reduce(1f, (a, b) -> a * b);
     }
 
     /** What one member sent at full health pays: its price as its affixes scale it, rounded only once a slot is summed. */
     public float bounty() {
-        return this.affixes.stream().map(Affix::bountyMultiplier).reduce((float) this.price, (a, b) -> a * b);
+        return this.affixes.stream().map(carried -> carried.affix().bountyMultiplier()).reduce((float) this.price, (a, b) -> a * b);
     }
 
     /**
      * Applies {@code written} and records it. The affixes apply in {@link Affix#applicationOrder()}, whatever the order
      * written, so one that measures health measures what an earlier one added; the title keeps the written order.
      */
-    public EnemyDefinition withAffixes(List<Affix> written, AffixContext context) {
-        EnemyDefinition applied = written.stream().sorted(Affix.applicationOrder())
-                .reduce(this, (definition, affix) -> affix.applyTo(definition, context), (_, b) -> b);
-        List<Affix> affixes = new ArrayList<>(this.affixes);
+    public EnemyDefinition withAffixes(List<CarriedAffix> written, AffixContext context) {
+        EnemyDefinition applied = written.stream().sorted(Comparator.comparing(CarriedAffix::affix, Affix.applicationOrder()))
+                .reduce(this, (definition, carried) -> carried.affix().applyTo(definition, context.applying(carried)),
+                        (_, b) -> b);
+        List<CarriedAffix> affixes = new ArrayList<>(this.affixes);
         affixes.addAll(written);
         return new EnemyDefinition(applied.id, applied.displayName, applied.description, applied.baseHealth,
                 applied.price, applied.baseSpeed, applied.healthDivisor, applied.archetype, applied.movement,

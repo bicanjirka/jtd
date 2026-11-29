@@ -1,6 +1,7 @@
 package td.wave;
 
 import td.enemy.Affix;
+import td.enemy.CarriedAffix;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
 import td.enemy.Rank;
@@ -154,7 +155,9 @@ public final class WaveScriptSuggestions {
             }
         }
         for (Affix affix : next.affixes()) {
-            all.add(Candidate.token(affix.word(), "affix", new Subject.TermSubject(affix)));
+            for (CarriedAffix way : AffixWords.ways(affix)) {
+                all.add(Candidate.token(AffixWords.word(way), "affix", new Subject.TermSubject(affix)));
+            }
         }
         for (String id : catalog.ids()) {
             RankedEnemy enemy = catalog.ranked(id);

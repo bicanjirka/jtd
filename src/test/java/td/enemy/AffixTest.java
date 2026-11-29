@@ -11,8 +11,10 @@ import td.util.TickRate;
 import td.world.GameWorld;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
 class AffixTest {
@@ -29,16 +31,16 @@ class AffixTest {
         EnemyDefinition named = this.grub
                 .withIdentifiedTraits(List.of(IdentifiedTrait.named("armor", new RegenerationTrait(1f))));
 
-        EnemyDefinition affixed = named.withAffixes(List.of(StatAffix.ARMORED), WHOLE);
+        EnemyDefinition affixed = named.withAffixes(List.of(StatAffix.ARMORED.at(AffixTier.II)), WHOLE);
 
         assertThat(affixed.traitsFor(DamageMix.none())).hasSize(2);
     }
 
     @Test
     void aDefinitionRecordsItsAffixesAndItsTitleNamesThemBeforeTheNoun() {
-        EnemyDefinition affixed = this.grub.withAffixes(List.of(StatAffix.ARMORED), WHOLE);
+        EnemyDefinition affixed = this.grub.withAffixes(List.of(StatAffix.ARMORED.at(AffixTier.II)), WHOLE);
 
-        assertThat(affixed.affixes()).containsExactly(StatAffix.ARMORED);
+        assertThat(affixed.affixes()).containsExactly(StatAffix.ARMORED.at(AffixTier.II));
         assertThat(affixed.title()).isEqualTo(StatAffix.ARMORED.title() + " Grub");
         assertThat(affixed.displayName()).isEqualTo("Grub");
         assertThat(this.grub.title()).isEqualTo("Grub");
@@ -46,14 +48,14 @@ class AffixTest {
 
     @Test
     void theTitleKeepsTheWrittenOrderWhateverOrderTheAffixesApplyIn() {
-        EnemyDefinition affixed = this.grub.withAffixes(List.of(TrickAffix.WITHERED, TrickAffix.HULKING), WHOLE);
+        EnemyDefinition affixed = this.grub.withAffixes(List.of(TrickAffix.WITHERED.plain(), TrickAffix.HULKING.plain()), WHOLE);
 
         assertThat(affixed.title()).isEqualTo(TrickAffix.WITHERED.title() + " " + TrickAffix.HULKING.title() + " Grub");
     }
 
     @Test
     void aTraceNamesTheEnemyWithItsAffixes() {
-        EnemyDefinition affixed = this.grub.withAffixes(List.of(StatAffix.ARMORED), WHOLE);
+        EnemyDefinition affixed = this.grub.withAffixes(List.of(StatAffix.ARMORED.at(AffixTier.II)), WHOLE);
 
         DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, affixed);
 
@@ -62,8 +64,8 @@ class AffixTest {
 
     @Test
     void onlyATauntingAffixMakesAnEnemyTaunt() {
-        EnemyDefinition taunting = this.grub.withAffixes(List.of(StatAffix.ARMORED, TrickAffix.TAUNTING), WHOLE);
-        EnemyDefinition armored = this.grub.withAffixes(List.of(StatAffix.ARMORED), WHOLE);
+        EnemyDefinition taunting = this.grub.withAffixes(List.of(StatAffix.ARMORED.at(AffixTier.II), TrickAffix.TAUNTING.plain()), WHOLE);
+        EnemyDefinition armored = this.grub.withAffixes(List.of(StatAffix.ARMORED.at(AffixTier.II)), WHOLE);
 
         assertThat(EnemyFixtures.liveMob(this.world, taunting).taunts()).isTrue();
         assertThat(EnemyFixtures.liveMob(this.world, armored).taunts()).isFalse();
@@ -71,7 +73,7 @@ class AffixTest {
 
     @Test
     void hulkingRaisesHealthLowersSpeedAndGrowsTheBodyButNotTheBounty() {
-        EnemyDefinition hulking = this.grub.withAffixes(List.of(TrickAffix.HULKING), WHOLE);
+        EnemyDefinition hulking = this.grub.withAffixes(List.of(TrickAffix.HULKING.plain()), WHOLE);
 
         assertThat(hulking.baseHealth()).isGreaterThan(this.grub.baseHealth());
         assertThat(hulking.baseSpeed()).isLessThan(this.grub.baseSpeed());
@@ -81,8 +83,8 @@ class AffixTest {
 
     @Test
     void aShareOfHealthAffixMeasuresTheHealthOneMemberIsSentWith() {
-        float whole = regeneration(this.grub.withAffixes(List.of(StatAffix.REGENERATING), WHOLE));
-        float quarter = regeneration(this.grub.withAffixes(List.of(StatAffix.REGENERATING),
+        float whole = regeneration(this.grub.withAffixes(List.of(StatAffix.REGENERATING.at(AffixTier.II)), WHOLE));
+        float quarter = regeneration(this.grub.withAffixes(List.of(StatAffix.REGENERATING.at(AffixTier.II)),
                 new AffixContext(Rank.GRUNT, 0.25f)));
 
         assertThat(quarter).isCloseTo(whole / 4f, within(0.01f));
@@ -90,10 +92,10 @@ class AffixTest {
 
     @Test
     void hulkingAppliesFirstSoAShareOfHealthMeasuresTheHulkingHealth() {
-        EnemyDefinition hulking = this.grub.withAffixes(List.of(TrickAffix.HULKING), WHOLE);
-        float plain = regeneration(this.grub.withAffixes(List.of(StatAffix.REGENERATING), WHOLE));
+        EnemyDefinition hulking = this.grub.withAffixes(List.of(TrickAffix.HULKING.plain()), WHOLE);
+        float plain = regeneration(this.grub.withAffixes(List.of(StatAffix.REGENERATING.at(AffixTier.II)), WHOLE));
 
-        float both = regeneration(this.grub.withAffixes(List.of(StatAffix.REGENERATING, TrickAffix.HULKING), WHOLE));
+        float both = regeneration(this.grub.withAffixes(List.of(StatAffix.REGENERATING.at(AffixTier.II), TrickAffix.HULKING.plain()), WHOLE));
 
         assertThat(both).isCloseTo(plain * hulking.baseHealth() / this.grub.baseHealth(), within(0.01f));
     }
@@ -103,7 +105,7 @@ class AffixTest {
         EnemyDefinition sheet = this.grub.withArmor(10f).withAgility(-20f).withBase(EnemyStat.PHYSICAL_DAMAGE_TAKEN, 1.2f)
                 .withBase(EnemyStat.MAGIC_DAMAGE_TAKEN, 0.8f);
 
-        EnemyDefinition exalted = sheet.withAffixes(List.of(TrickAffix.EXALTED), WHOLE);
+        EnemyDefinition exalted = sheet.withAffixes(List.of(TrickAffix.EXALTED.plain()), WHOLE);
 
         assertThat(exalted.baseStats().value(EnemyStat.ARMOR)).isEqualTo(20f);
         assertThat(exalted.baseStats().value(EnemyStat.AGILITY)).isEqualTo(-10f);
@@ -121,7 +123,7 @@ class AffixTest {
 
     @Test
     void shieldedRaisesAShieldOnceBelowHalfItsHealth() {
-        DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, this.grub.withAffixes(List.of(TrickAffix.SHIELDED), WHOLE));
+        DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, this.grub.withAffixes(List.of(TrickAffix.SHIELDED.plain()), WHOLE));
 
         mob.doDamage(Damage.physical(mob.getHealth() * 6 / 10));
         mob.doTick(1);
@@ -131,7 +133,7 @@ class AffixTest {
 
     @Test
     void witheredMovesFasterAndComesApartOnItsOwn() {
-        EnemyDefinition withered = this.grub.withAffixes(List.of(TrickAffix.WITHERED), WHOLE);
+        EnemyDefinition withered = this.grub.withAffixes(List.of(TrickAffix.WITHERED.plain()), WHOLE);
         DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, withered);
         int before = mob.getHealth();
 
@@ -143,7 +145,7 @@ class AffixTest {
 
     @Test
     void anAllyBesideACommanderIsGivenResolveAndLosesItAStackAtATimeAfterTheCommanderFalls() {
-        DefinedEnemyMob commander = EnemyFixtures.liveMob(this.world, this.grub.withAffixes(List.of(AuraAffix.COMMANDING), WHOLE));
+        DefinedEnemyMob commander = EnemyFixtures.liveMob(this.world, this.grub.withAffixes(List.of(AuraAffix.COMMANDING.plain()), WHOLE));
         DefinedEnemyMob ally = EnemyFixtures.liveMob(this.world, this.grub);
 
         EnemyFixtures.tickEnemies(this.world, 1, SECONDS_3);
@@ -158,7 +160,7 @@ class AffixTest {
 
     @Test
     void anAllyBesideAVengefulEnemySprintsAsItDiesAndOneOutOfReachDoesNot() {
-        DefinedEnemyMob vengeful = EnemyFixtures.liveMob(this.world, this.grub.withAffixes(List.of(AuraAffix.VENGEFUL), WHOLE));
+        DefinedEnemyMob vengeful = EnemyFixtures.liveMob(this.world, this.grub.withAffixes(List.of(AuraAffix.VENGEFUL.plain()), WHOLE));
         DefinedEnemyMob near = EnemyFixtures.liveMob(this.world, this.grub);
         DefinedEnemyMob far = EnemyFixtures.liveMob(this.world, this.grub.withBaseSpeed(20f));
         EnemyFixtures.tickEnemies(this.world, 1, 20);
@@ -172,7 +174,7 @@ class AffixTest {
 
     @Test
     void anAllyBesideAWardingEnemyIsShieldedAgainstPhysicalHitsOnly() {
-        EnemyFixtures.liveMob(this.world, this.grub.withAffixes(List.of(AuraAffix.WARDING), WHOLE));
+        EnemyFixtures.liveMob(this.world, this.grub.withAffixes(List.of(AuraAffix.WARDING.plain()), WHOLE));
         DefinedEnemyMob ally = EnemyFixtures.liveMob(this.world, this.grub);
         EnemyFixtures.tickEnemies(this.world, 1, 2 * SECONDS_3);
         int before = ally.getHealth();
@@ -185,7 +187,7 @@ class AffixTest {
 
     @Test
     void anAllyBesideAMendingEnemyIsHealed() {
-        EnemyFixtures.liveMob(this.world, this.grub.withAffixes(List.of(AuraAffix.MENDING), WHOLE));
+        EnemyFixtures.liveMob(this.world, this.grub.withAffixes(List.of(AuraAffix.MENDING.plain()), WHOLE));
         DefinedEnemyMob ally = EnemyFixtures.liveMob(this.world, this.grub);
 
         EnemyFixtures.tickEnemies(this.world, 1, SECONDS_3);
@@ -195,7 +197,7 @@ class AffixTest {
 
     @Test
     void jammingGivesTheEnemyAJamUnlessItJamsAlready() {
-        EnemyDefinition jamming = this.grub.withAffixes(List.of(AuraAffix.JAMMING), WHOLE);
+        EnemyDefinition jamming = this.grub.withAffixes(List.of(AuraAffix.JAMMING.plain()), WHOLE);
 
         assertThat(jamming.disruption()).isPresent();
         assertThat(AuraAffix.JAMMING.problemWith(this.grub)).isEmpty();
@@ -204,9 +206,9 @@ class AffixTest {
 
     @Test
     void aCommandersAndAVengefulEnemysReachIsTheRingTheBoardDraws() {
-        assertThat(this.grub.withAffixes(List.of(AuraAffix.COMMANDING), WHOLE).supportAura())
+        assertThat(this.grub.withAffixes(List.of(AuraAffix.COMMANDING.plain()), WHOLE).supportAura())
                 .hasValueSatisfying(aura -> assertThat(aura.kind()).isEqualTo(EffectKind.RESOLVE));
-        assertThat(this.grub.withAffixes(List.of(AuraAffix.VENGEFUL), WHOLE).supportAura())
+        assertThat(this.grub.withAffixes(List.of(AuraAffix.VENGEFUL.plain()), WHOLE).supportAura())
                 .hasValueSatisfying(aura -> assertThat(aura.kind()).isEqualTo(EffectKind.SPRINTING));
     }
 
@@ -215,5 +217,38 @@ class AffixTest {
                 .filter(RegenerationTrait.class::isInstance)
                 .map(trait -> ((RegenerationTrait) trait).pointsPerSecond())
                 .findFirst().orElseThrow();
+    }
+
+    @Test
+    void aTierGivesItsShareOfAStrongValueAndAClimbingValueAlsoTheRanksShareOfItsBossValue() {
+        AffixContext veteran = new AffixContext(Rank.VETERAN, 1f);
+
+        AffixContext weakest = veteran.applying(StatAffix.ARMORED.at(AffixTier.I));
+        AffixContext middle = veteran.applying(StatAffix.ARMORED.at(AffixTier.II));
+        AffixContext untiered = veteran.applying(TrickAffix.TAUNTING.plain());
+
+        assertThat(weakest.tiered(200f)).isEqualTo(50f);
+        assertThat(middle.tiered(200f)).isEqualTo(100f);
+        assertThat(untiered.tiered(200f)).isEqualTo(200f);
+        assertThat(middle.climbing(200f)).isCloseTo(60f, within(1e-4f));
+        assertThat(new AffixContext(Rank.BOSS, 1f).applying(StatAffix.ARMORED.at(AffixTier.III)).climbing(200f))
+                .isEqualTo(200f);
+    }
+
+    @Test
+    void aTieredAffixCannotBeCarriedWithoutATierNorAnUntieredOneWithOne() {
+        assertThatThrownBy(StatAffix.ARMORED::plain).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new CarriedAffix(TrickAffix.TAUNTING, Optional.of(AffixTier.I)))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void aStatAffixRaisesItsStatOnTheMobButLeavesTheEnemysOwnBase() {
+        EnemyDefinition agile = this.grub.withAffixes(List.of(StatAffix.AGILE.at(AffixTier.I)), WHOLE);
+
+        DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, agile);
+
+        assertThat(agile.baseStats().value(EnemyStat.AGILITY)).isEqualTo(this.grub.baseStats().value(EnemyStat.AGILITY));
+        assertThat(mob.stats().value(EnemyStat.AGILITY)).isGreaterThan(this.grub.baseStats().value(EnemyStat.AGILITY));
     }
 }

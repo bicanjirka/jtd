@@ -101,8 +101,8 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
                 id -> catalog.contains(id) ? catalog.get(id).displayName() : id);
         List<AbilityEntry> abilityEntries = abilityEntries(definition, ownSlot, words);
         List<AffixEntry> affixes = definition.affixes().stream()
-                .map(affix -> new AffixEntry(affix, traitEntries(definition, TraitId.of(affix)::equals),
-                        abilityEntries(definition, TraitId.of(affix)::equals, words))).toList();
+                .map(carried -> new AffixEntry(carried, traitEntries(definition, TraitId.of(carried.affix())::equals),
+                        abilityEntries(definition, TraitId.of(carried.affix())::equals, words))).toList();
         return new EnemyInspection(definition.title(), definition.description(), mob.getRank(), mob.archetype(),
                 (mob.getHealth() + DamageUnits.PER_POINT - 1) / DamageUnits.PER_POINT, mob.getMaxHealthPoints(), mob.getBounty(), stats, effects,
                 mob.fate(), mob.dodges(), baseStats, immunities, affixes, traitEntries,
@@ -180,7 +180,7 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
 
 
     /** An affix, with the traits and abilities it added to this enemy and what they do at its rank. */
-    public record AffixEntry(Affix affix, List<TraitEntry> traits, List<AbilityEntry> abilities) {
+    public record AffixEntry(CarriedAffix carried, List<TraitEntry> traits, List<AbilityEntry> abilities) {
 
         public AffixEntry {
             traits = List.copyOf(traits);

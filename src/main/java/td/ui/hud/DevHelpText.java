@@ -23,8 +23,10 @@ final class DevHelpText {
                 script, as in "3 elite swarm
                 4 walker". Brackets repeat a
                 group and give it a rank and
-                affixes, as in "soldier armored
-                (2 shielded knight)". The
+                affixes, as in "soldier armored2
+                (2 shielded knight)"; a number
+                after a stat affix is its tier,
+                1 to 3. The
                 preview updates as you type;
                 hover it to inspect.
                 The script field suggests the

@@ -160,24 +160,24 @@ class EnemyInspectionTest {
     @Test
     void anInspectionCarriesTheAffixesInTheOrderWritten() {
         EnemyDefinition affixed = EnemyFixtures.simpleDefinition("grub")
-                .withAffixes(List.of(TrickAffix.WITHERED, TrickAffix.HULKING), new AffixContext(Rank.GRUNT, 1f));
+                .withAffixes(List.of(TrickAffix.WITHERED.plain(), TrickAffix.HULKING.plain()), new AffixContext(Rank.GRUNT, 1f));
 
         EnemyInspection inspection = EnemyFixtures.liveMob(this.world, affixed).inspect();
 
-        assertThat(inspection.affixes()).extracting(EnemyInspection.AffixEntry::affix).containsExactly(TrickAffix.WITHERED, TrickAffix.HULKING);
+        assertThat(inspection.affixes()).extracting(entry -> entry.carried().affix()).containsExactly(TrickAffix.WITHERED, TrickAffix.HULKING);
     }
 
     @Test
     void whatAnAffixAddsIsListedUnderTheAffixNotBesideTheEnemysOwnEntries() {
         EnemyDefinition affixed = EnemyFixtures.simpleDefinition("grub")
                 .withTraits(List.of(new ImmunityTrait(EffectKind.FREEZE)))
-                .withAffixes(List.of(StatAffix.REGENERATING, TrickAffix.SHIELDED), new AffixContext(Rank.GRUNT, 1f));
+                .withAffixes(List.of(StatAffix.REGENERATING.at(AffixTier.II), TrickAffix.SHIELDED.plain()), new AffixContext(Rank.GRUNT, 1f));
 
         EnemyInspection inspection = EnemyFixtures.liveMob(this.world, affixed).inspect();
 
         assertThat(inspection.traitEntries()).extracting(TraitEntry::term).containsExactly(EffectKind.FREEZE);
         assertThat(inspection.abilityEntries()).isEmpty();
-        assertThat(inspection.affixes()).extracting(EnemyInspection.AffixEntry::affix)
+        assertThat(inspection.affixes()).extracting(entry -> entry.carried().affix())
                 .containsExactly(StatAffix.REGENERATING, TrickAffix.SHIELDED);
         assertThat(inspection.affixes().getFirst().traits()).extracting(TraitEntry::term)
                 .containsExactly(TraitTerm.REGENERATION);

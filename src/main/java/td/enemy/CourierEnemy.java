@@ -18,7 +18,7 @@ final class CourierEnemy {
     static void registerIn(EnemyCatalog catalog) {
         catalog.register(RankedEnemy
                 .startingAt(EnemyDefinition.of("courier", "Courier", 29, 4, 3.0f, BodyArchetype.COURIER)
-                                .withDescription("Fast and fragile, it slips past slow towers.")
+                                .withDescription("Quick and fragile, it slips past slow towers.")
                                 .withAgility(25f)
                                 .withTenacity(15f),
                         RankGrowth.stepped(47, 196, 649, 1155).paying(6, 9, 13, 17))

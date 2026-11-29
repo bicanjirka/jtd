@@ -72,4 +72,18 @@ class AdaptiveResistTest {
         assertThat(EnemyFixtures.landedThrough(full, Damage.physical(100))).isEqualTo(Damage.physical(20));
         assertThat(EnemyFixtures.landedThrough(full, Damage.magic(100))).isEqualTo(Damage.magic(100));
     }
+
+    @Test
+    void aPerHitResistAgainstTheDominantTypeTakesItsPointsOffThatTypesHitsOnlyAndNothingAtAnEvenMix() {
+        AdaptiveResist adaptive = AdaptiveResist.perHitAgainstDominant(5f);
+        DamageMix even = DamageMix.of(Damage.magic(10)).plus(DamageMix.of(Damage.physical(10)));
+
+        Trait resist = adaptive.resolvedFor(DamageMix.of(Damage.magic(10))).orElseThrow();
+
+        assertThat(EnemyFixtures.landedThrough(resist, Damage.magic(DamageUnits.ofPoints(100))))
+                .isEqualTo(Damage.magic(DamageUnits.ofPoints(95)));
+        assertThat(EnemyFixtures.landedThrough(resist, Damage.physical(DamageUnits.ofPoints(100))))
+                .isEqualTo(Damage.physical(DamageUnits.ofPoints(100)));
+        assertThat(adaptive.resolvedFor(even)).isEmpty();
+    }
 }

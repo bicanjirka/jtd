@@ -3,16 +3,17 @@ package td.ui.enemy;
 import td.effect.EffectCategory;
 import td.effect.EffectKind;
 import td.effect.IceKind;
-import td.enemy.Affix;
+import td.enemy.AffixTier;
 import td.enemy.BodyArchetype;
+import td.enemy.CarriedAffix;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyMobVisitor;
 import td.enemy.MobMoments.Moment;
 import td.enemy.Rank;
 import td.enemy.SupportAura;
-import td.term.Term;
 import td.ui.paint.MomentLength;
+import td.ui.render.AffixPip;
 import td.ui.render.AffixPipsDraw;
 import td.ui.render.BoardDraw;
 import td.ui.render.CritSparkDraw;
@@ -509,7 +510,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
      */
     private void badge(DefinedEnemyMob mob, float scale, float x, float y, float visibility) {
         RankBadge badge = badgeFor(mob.getRank());
-        List<Affix> affixes = mob.isHidden() ? List.of() : mob.definition().affixes();
+        List<CarriedAffix> affixes = mob.isHidden() ? List.of() : mob.definition().affixes();
         float share = Math.clamp(scale / AFFIX_PIP_FULL_BODY_SCALE, AFFIX_PIP_LEAST_SHARE, 1f);
         float pipStep = AFFIX_PIP_STEP * share;
         boolean ranked = badge != RankBadge.NONE;
@@ -521,8 +522,17 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         }
         if (!affixes.isEmpty()) {
             this.add(this.badgeDraws, new AffixPipsDraw(left + badgeToPips, y, AFFIX_PIP_SIZE * share, pipStep, visibility,
-                    List.<Term>copyOf(affixes)));
+                    pipsOf(affixes)));
         }
+    }
+
+    private static List<AffixPip> pipsOf(List<CarriedAffix> affixes) {
+        List<AffixPip> pips = new ArrayList<>(affixes.size());
+        for (CarriedAffix carried : affixes) {
+            Optional<AffixTier> tier = carried.tier();
+            pips.add(new AffixPip(carried.affix(), tier.isPresent() ? tier.get().number() : 0));
+        }
+        return pips;
     }
 
     /** One dot per kind of dot the enemy's effects call for, in a fixed order; whether it drew any. */

@@ -7,6 +7,7 @@ import td.ui.paint.MarkerLooks;
 import td.ui.paint.Pictogram;
 import td.ui.paint.PictogramCatalogue;
 import td.ui.paint.TermIconPainter;
+import td.ui.render.AffixPip;
 import td.ui.render.AffixPipsDraw;
 import td.ui.render.EnemyBarsDraw;
 import td.ui.render.EnemyDotsDraw;
@@ -48,6 +49,11 @@ final class EnemyMarkPainter {
     /** Opaque, so a pictogram's knock-outs read as holes rather than tinted ink. */
     private static final Color AFFIX_PIP_DISC = new Color(13, 14, 16);
     private static final float AFFIX_PIP_SYMBOL_SHARE = 0.8f;
+    /** A tier notch sticks out of the disc's lower rim, these shares of its radius from the centre. */
+    private static final float AFFIX_NOTCH_INNER = 0.85f;
+    private static final float AFFIX_NOTCH_OUTER = 1.45f;
+    private static final float AFFIX_NOTCH_WIDTH = 0.3f;
+    private static final double AFFIX_NOTCH_SPREAD_RADIANS = Math.toRadians(34);
     private static final int TOLL_SEGMENT_DEGREES = 60;
     private static final int TOLL_SEGMENT_STEP = 72;
     private static final float TOLL_STROKE = 1.3f;
@@ -88,7 +94,11 @@ final class EnemyMarkPainter {
             float cx = pips.x() + i * pips.step();
             g2.setColor(disc);
             g2.fill(new Ellipse2D.Float(cx - radius, pips.y() - radius, radius * 2, radius * 2));
-            Term affix = pips.affixes().get(i);
+            AffixPip pip = pips.affixes().get(i);
+            Term affix = pip.affix();
+            if (pip.notches() > 0) {
+                paintNotches(g2, cx, pips.y(), radius, pip.notches(), ink);
+            }
             Graphics2D symbol = (Graphics2D) g2.create();
             try {
                 float side = radius * AFFIX_PIP_SYMBOL_SHARE * 2;
@@ -99,6 +109,21 @@ final class EnemyMarkPainter {
                 symbol.dispose();
             }
         }
+    }
+
+    /** {@code notches} short ticks out of the disc's lower rim, side by side, so a pip reads its tier at a glance. */
+    private static void paintNotches(Graphics2D g2, float cx, float cy, float radius, int notches, Color ink) {
+        Stroke before = g2.getStroke();
+        g2.setStroke(new BasicStroke(radius * AFFIX_NOTCH_WIDTH, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.setColor(ink);
+        for (int n = 0; n < notches; n++) {
+            double angle = Math.PI / 2 + (n - (notches - 1) / 2.0) * AFFIX_NOTCH_SPREAD_RADIANS;
+            float cos = (float) Math.cos(angle);
+            float sin = (float) Math.sin(angle);
+            g2.draw(new Line2D.Float(cx + cos * radius * AFFIX_NOTCH_INNER, cy + sin * radius * AFFIX_NOTCH_INNER,
+                    cx + cos * radius * AFFIX_NOTCH_OUTER, cy + sin * radius * AFFIX_NOTCH_OUTER));
+        }
+        g2.setStroke(before);
     }
 
     /** One segment of the ring per stack, lit as each lands, from the top round clockwise. */

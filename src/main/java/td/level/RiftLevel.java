@@ -138,13 +138,13 @@ final class RiftLevel {
                             new WaveDefinition("column 4 knight e 2 golem e 6 walker"),
                             new WaveDefinition("mirage e relay 4 walker e mirage e 3 knight"),
                             new WaveDefinition("soldier (eclipse column 6 walker e golem e 2 yeti)"),
-                            new WaveDefinition("soldier (warding armored knight column 4 knight e eclipse ghost e 4 walker)"),
+                            new WaveDefinition("soldier (warding armored1 knight column 4 knight e eclipse ghost e 4 walker)"),
                             new WaveDefinition("soldier (2 mirage e magma e eclipse column 6 walker e juggernaut)").withClearBonus(10),
                             new WaveDefinition("e"),
-                            new WaveDefinition("veteran (eclipse 2 ghost e juggernaut warding armored knight e golem e jamming ghost)").withClearBonus(60),
-                            new WaveDefinition("veteran (line 3 elusive mirage e eclipse column 4 knight e magma e relay)"),
-                            new WaveDefinition("soldier (eclipse column 4 ghost e 2 juggernaut warding armored knight e veteran exalted golem e column 10 walker)").withClearBonus(95),
-                            new WaveDefinition("veteran (eclipse column 4 knight e warding armored knight e 2 mirage e jamming ghost e column 8 walker)")),
+                            new WaveDefinition("veteran (eclipse 2 ghost e juggernaut warding armored1 knight e golem e jamming ghost)").withClearBonus(60),
+                            new WaveDefinition("veteran (line 3 agile1 mirage e eclipse column 4 knight e magma e relay)"),
+                            new WaveDefinition("soldier (eclipse column 4 ghost e 2 juggernaut warding armored1 knight e veteran exalted golem e column 10 walker)").withClearBonus(95),
+                            new WaveDefinition("veteran (eclipse column 4 knight e warding armored1 knight e 2 mirage e jamming ghost e column 8 walker)")),
                     SMOOTHING)
             .withColor(VIOLET_COLOR);
 
@@ -183,8 +183,8 @@ final class RiftLevel {
                             new WaveDefinition("soldier (2 yeti e golem)"),
                             new WaveDefinition("e"),
                             new WaveDefinition("soldier (2 salamander e magma)"),
-                            new WaveDefinition("soldier (juggernaut warding armored knight e mender 2 knight)"),
-                            new WaveDefinition("veteran (eclipse 2 ghost e 2 regenerating yeti)"),
+                            new WaveDefinition("soldier (juggernaut warding armored1 knight e mender 2 knight)"),
+                            new WaveDefinition("veteran (eclipse 2 ghost e 2 regenerating2 yeti)"),
                             new WaveDefinition("veteran (eclipse column 4 knight e templar)")),
                     SMOOTHING)
             .withColor(GOLD_COLOR)

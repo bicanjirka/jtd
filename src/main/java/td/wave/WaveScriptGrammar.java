@@ -2,6 +2,7 @@ package td.wave;
 
 import td.enemy.Affix;
 import td.enemy.AffixContext;
+import td.enemy.CarriedAffix;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
 import td.enemy.Rank;
@@ -126,7 +127,7 @@ final class WaveScriptGrammar {
         afterShape.refuse(shape.value().filter(_ -> isShape(afterShape))
                 .map(keyword -> "Spawn-type token '" + afterShape.peek() + "' follows '" + keyword.token()
                         + "' with no enemy id between them"));
-        Parsed<List<Affix>> affixes = affixes(afterShape, defaults.affixes());
+        Parsed<List<CarriedAffix>> affixes = affixes(afterShape, defaults.affixes());
         Cursor target = affixes.rest();
         if (!affixes.value().isEmpty() && (isRank(target) || isShape(target))) {
             throw target.fail("'" + target.peek() + "' follows an affix - affixes go right before the enemy id or the"
@@ -140,11 +141,14 @@ final class WaveScriptGrammar {
      * The affix words from here on, each checked against {@code held} (the open groups') and the ones read before it;
      * the result holds only the ones read here.
      */
-    private static Parsed<List<Affix>> affixes(Cursor at, List<Affix> held) throws ScriptFault {
-        Parsed<List<Affix>> read = at.many(Affix::of);
-        List<Affix> carried = new ArrayList<>(held);
+    private static Parsed<List<CarriedAffix>> affixes(Cursor at, List<CarriedAffix> held) throws ScriptFault {
+        Parsed<List<AffixWords.Written>> read = at.many(AffixWords::read);
+        List<Affix> carried = new ArrayList<>(held.stream().map(CarriedAffix::affix).toList());
+        List<CarriedAffix> written = new ArrayList<>();
         Cursor here = at;
-        for (Affix affix : read.value()) {
+        for (AffixWords.Written word : read.value()) {
+            here.refuse(word.problem());
+            Affix affix = word.affix();
             if (carried.contains(affix)) {
                 throw here.fail("Affix '" + affix.word() + "' is on this slot already");
             }
@@ -157,16 +161,18 @@ final class WaveScriptGrammar {
                 }
             }
             carried.add(affix);
+            written.add(word.carried());
             here = here.next();
         }
-        return read;
+        return new Parsed<>(written, read.rest());
     }
 
     /** The affixes {@link #affixes} would still accept on a slot that carries {@code carried}. */
-    private static List<Affix> allowedAffixes(List<Affix> carried) {
-        if (carried.size() >= WaveScript.MAX_AFFIXES) {
+    private static List<Affix> allowedAffixes(List<CarriedAffix> written) {
+        if (written.size() >= WaveScript.MAX_AFFIXES) {
             return List.of();
         }
+        List<Affix> carried = written.stream().map(CarriedAffix::affix).toList();
         return Affix.all().stream()
                 .filter(affix -> !carried.contains(affix) && carried.stream().noneMatch(affix::excludes))
                 .toList();
@@ -206,7 +212,7 @@ final class WaveScriptGrammar {
                     + shape.keyword().token() + "'"));
             at.refuse(words.rank().map(rank -> "The spacer 'e' cannot follow rank token '" + rank + "'"));
             if (!words.affixes().isEmpty()) {
-                throw at.fail("The spacer 'e' cannot follow affix '" + words.affixes().getLast().word() + "'");
+                throw at.fail("The spacer 'e' cannot follow affix '" + AffixWords.word(words.affixes().getLast()) + "'");
             }
             return new Parsed<>(new EmptySlot(), at.next());
         }
@@ -221,7 +227,7 @@ final class WaveScriptGrammar {
     /** What {@code words} leave hanging when nothing they could describe follows them. */
     private static String leftOver(Words words) {
         if (!words.affixes().isEmpty()) {
-            return "affix '" + words.affixes().getLast().word() + "' and no enemy id";
+            return "affix '" + AffixWords.word(words.affixes().getLast()) + "' and no enemy id";
         }
         return words.shape().map(shape -> "spawn-type token '" + shape.keyword().token() + "' and no enemy id")
                 .or(() -> words.rank().map(rank -> "rank token '" + rank + "' and no enemy id"))
@@ -234,7 +240,7 @@ final class WaveScriptGrammar {
         if (shape.filter(ShapeWords::awaitsMembers).isPresent()) {
             return new NextWords(EnumSet.of(NextWords.Kind.MEMBER_COUNT), List.of());
         }
-        List<Affix> carried = Stream.concat(defaults.affixes().stream(), words.affixes().stream()).toList();
+        List<CarriedAffix> carried = Stream.concat(defaults.affixes().stream(), words.affixes().stream()).toList();
         Set<NextWords.Kind> kinds = EnumSet.of(NextWords.Kind.ENEMY);
         boolean bare = words.affixes().isEmpty() && shape.isEmpty();
         if (bare && words.rank().isEmpty()) {
@@ -259,7 +265,7 @@ final class WaveScriptGrammar {
         RankedEnemy enemy = this.catalog.ranked(at.peek());
         at.refuse(words.rank().filter(rank -> enemy.isUnique() && rank != Rank.BOSS)
                 .map(rank -> "'" + at.peek() + "' is unique and comes only at Boss rank, not " + rank));
-        List<Affix> affixes = Stream.concat(defaults.affixes().stream(), words.affixes().stream()).toList();
+        List<CarriedAffix> affixes = Stream.concat(defaults.affixes().stream(), words.affixes().stream()).toList();
         if (enemy.isUnique() && !affixes.isEmpty()) {
             throw at.fail("'" + at.peek() + "' is unique and takes no affix");
         }
@@ -267,7 +273,8 @@ final class WaveScriptGrammar {
         Rank rank = enemy.effectiveRank(requested);
         EnemyDefinition definition = enemy.definitionFor(requested);
         boolean swarm = words.shape().filter(shape -> shape.keyword() == ShapeKeyword.SWARM).isPresent();
-        for (Affix affix : affixes) {
+        for (CarriedAffix carried : affixes) {
+            Affix affix = carried.affix();
             if (swarm && affix.refusedOnSwarm()) {
                 throw at.fail("Affix '" + affix.word() + "' works on the allies near it, so it cannot go on a swarm,"
                         + " whose every member would cast it");
@@ -364,7 +371,7 @@ final class WaveScriptGrammar {
     }
 
     /** What the brackets round an item give it: the rank it takes unless it names one, and affixes it carries. */
-    private record Defaults(Rank rank, List<Affix> affixes) {
+    private record Defaults(Rank rank, List<CarriedAffix> affixes) {
 
         /** The defaults inside a group that {@code words} stand before. */
         Defaults within(Words words) {
@@ -434,7 +441,7 @@ final class WaveScriptGrammar {
 
     /** What an item says before the token it spawns or the bracket it opens. */
     private record Words(Optional<Integer> repeat, Optional<Rank> rank, Optional<ShapeWords> shape,
-            List<Affix> affixes) {
+            List<CarriedAffix> affixes) {
 
         static Words none() {
             return new Words(Optional.empty(), Optional.empty(), Optional.empty(), List.of());

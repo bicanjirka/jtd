@@ -31,19 +31,19 @@ final class IronCrossingLevel {
                     List.of(
                             new WaveDefinition("3 walker e knight e 3 walker"),
                             new WaveDefinition("soldier (knight e 3 walker)"),
-                            new WaveDefinition("soldier (column 2 knight e warding armored knight 2 walker)"),
+                            new WaveDefinition("soldier (column 2 knight e warding armored1 knight 2 walker)"),
                             new WaveDefinition("veteran (golem e 3 knight)"),
                             new WaveDefinition("veteran (2 steadfast knight e templar e 2 walker)"),
-                            new WaveDefinition("veteran (magma e warding armored knight 3 knight e column 4 walker)"),
+                            new WaveDefinition("veteran (magma e warding armored1 knight 3 knight e column 4 walker)"),
                             new WaveDefinition("veteran (fireproof juggernaut e line 3 knight e 2 yeti e column 4 walker)"),
                             new WaveDefinition("veteran (2 golem e mender 2 knight e relay e yeti e column 6 walker)"),
-                            new WaveDefinition("veteran (magma e warding armored knight column 3 knight e 2 coldblooded salamander e 2 golem e elite knight)"),
-                            new WaveDefinition("veteran (2 plated golem e 2 juggernaut e 2 armored knight e 2 elite walker e column 6 walker e elite knight e 2 knight)"),
+                            new WaveDefinition("veteran (magma e warding armored1 knight column 3 knight e 2 coldblooded salamander e 2 golem e elite knight)"),
+                            new WaveDefinition("veteran (2 plated1 golem e 2 juggernaut e 2 armored1 knight e 2 elite walker e column 6 walker e elite knight e 2 knight)"),
                             new WaveDefinition("veteran (2 elite juggernaut e relay e line 3 knight e templar mender e 2 juggernaut)"),
-                            new WaveDefinition("veteran (2 elite yeti e warding armored knight armored knight e 2 elite golem e column 6 walker)"),
+                            new WaveDefinition("veteran (2 elite yeti e warding armored1 knight armored1 knight e 2 elite golem e column 6 walker)"),
                             new WaveDefinition("veteran (elite magma e commanding knight column 3 knight e mender e 4 templar e elite templar e 3 elite knight e 2 elite golem)"),
-                            new WaveDefinition("veteran (2 elite unstoppable juggernaut warding armored knight e 3 elite golem e 2 elite armored knight e column 10 walker)"),
-                            new WaveDefinition("veteran (ironColossus 2 e 2 elite juggernaut warding armored knight mender e elite knight e 2 elite golem e column 6 walker)")),
+                            new WaveDefinition("veteran (2 elite unstoppable juggernaut warding armored1 knight e 3 elite golem e 2 elite armored1 knight e column 10 walker)"),
+                            new WaveDefinition("veteran (ironColossus 2 e 2 elite juggernaut warding armored1 knight mender e elite knight e 2 elite golem e column 6 walker)")),
                     SMOOTHING)
             .withColor(STEEL_COLOR);
 
