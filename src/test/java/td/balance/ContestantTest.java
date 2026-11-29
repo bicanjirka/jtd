@@ -17,7 +17,9 @@ class ContestantTest {
         assertThat(contestants.stream().skip(1)).allSatisfy(other -> {
             assertThat(other.expect()).isEqualTo(Contestant.Expect.LOSES);
             assertThat(best.limits().types()).containsAll(other.limits().types());
-            assertThat(other.limits().upgrades() && other.limits().types().equals(best.limits().types())).isFalse();
+            assertThat(best.limits().upgradable()).containsAll(other.limits().upgradable());
+            assertThat(other.limits().upgradable().equals(best.limits().upgradable())
+                    && other.limits().types().equals(best.limits().types())).isFalse();
         });
     }
 }

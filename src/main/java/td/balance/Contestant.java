@@ -31,12 +31,12 @@ record Contestant(String name, String mayBuy, SearchingPlayer.Limits limits, Exp
         Arrays.stream(TowerFactory.Type.values()).filter(type -> TowerSheet.isRival(type.name())).forEach(judged::add);
         List<Contestant> contestants = new ArrayList<>();
         contestants.add(new Contestant(BEST, "every judged tower, every node",
-                new SearchingPlayer.Limits(judged, true, ahead), Expect.CLEARS));
+                new SearchingPlayer.Limits(judged, judged, ahead), Expect.CLEARS));
         contestants.add(new Contestant(BARE, "every judged tower, no node",
-                new SearchingPlayer.Limits(judged, false, ahead), Expect.LOSES));
+                new SearchingPlayer.Limits(judged, Set.of(), ahead), Expect.LOSES));
         for (TowerFactory.Type type : judged) {
             contestants.add(new Contestant(type.displayName() + " only", "the " + type.displayName() + " and its nodes",
-                    new SearchingPlayer.Limits(EnumSet.of(type), true, ahead), Expect.LOSES));
+                    new SearchingPlayer.Limits(EnumSet.of(type), EnumSet.of(type), ahead), Expect.LOSES));
         }
         return contestants;
     }

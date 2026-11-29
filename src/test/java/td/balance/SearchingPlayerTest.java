@@ -10,6 +10,7 @@ import td.wave.WaveDefinition;
 
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -75,7 +76,7 @@ class SearchingPlayerTest {
                                 List.of(new WaveDefinition("walker")), CornerSmoothing.arc(0.4, 10))))
                 .withStartingCredits(200)
                 .withStartingLives(3));
-        SearchingPlayer.Limits limits = new SearchingPlayer.Limits(EnumSet.of(TowerFactory.Type.SNIPER), false, 0);
+        SearchingPlayer.Limits limits = new SearchingPlayer.Limits(EnumSet.of(TowerFactory.Type.SNIPER), Set.of(), 0);
 
         PlayRecord play = LevelPlay.play(survey, SearchingPlayer.spec("searching", limits,
                 SearchingPlayer.Policy.BEST_RATE), 3L, LevelPlay.Pacing.standard());

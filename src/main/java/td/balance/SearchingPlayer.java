@@ -37,14 +37,15 @@ final class SearchingPlayer implements Player {
     /**
      * What a player may buy and how far it looks.
      *
-     * @param types    the towers it may build
-     * @param upgrades whether it may buy upgrade nodes
-     * @param ahead    rounds after the coming one a purchase is also held to
+     * @param types      the towers it may build
+     * @param upgradable the towers whose upgrade nodes it may buy
+     * @param ahead      rounds after the coming one a purchase is also held to
      */
-    record Limits(Set<TowerFactory.Type> types, boolean upgrades, int ahead) {
+    record Limits(Set<TowerFactory.Type> types, Set<TowerFactory.Type> upgradable, int ahead) {
 
         Limits {
             types = Set.copyOf(types);
+            upgradable = Set.copyOf(upgradable);
         }
     }
 
@@ -260,25 +261,26 @@ final class SearchingPlayer implements Player {
                 bestCells(turn, type).forEach(cell -> options.add(Option.of(new PlayerAction.Build(type, cell), price)));
             }
         }
-        if (this.limits.upgrades()) {
-            // Towers alike in type, lane and nodes are one choice: the node goes to the one that has done the most.
-            Map<String, Option> byKind = new LinkedHashMap<>();
-            Map<String, Long> busiest = new LinkedHashMap<>();
-            for (Tower tower : turn.towers()) {
-                Point cell = turn.cellOf(tower);
-                String kind = tower.getType() + "@" + laneOf(turn.survey(), tower.getType(), cell) + " "
-                        + tower.upgrades().owned().stream().map(UpgradeNode::id).sorted().collect(Collectors.joining(","));
-                for (UpgradeNode node : turn.buyable(tower)) {
-                    String key = kind + " + " + node.id();
-                    if (node.price() <= credits && turn.gateMet(tower, node)
-                            && tower.getDamageDealt() >= busiest.getOrDefault(key, -1L)) {
-                        busiest.put(key, tower.getDamageDealt());
-                        byKind.put(key, Option.of(new PlayerAction.Upgrade(cell, node.id()), node.price()));
-                    }
+        // Towers alike in type, lane and nodes are one choice: the node goes to the one that has done the most.
+        Map<String, Option> byKind = new LinkedHashMap<>();
+        Map<String, Long> busiest = new LinkedHashMap<>();
+        for (Tower tower : turn.towers()) {
+            if (!this.limits.upgradable().contains(tower.getType())) {
+                continue;
+            }
+            Point cell = turn.cellOf(tower);
+            String kind = tower.getType() + "@" + laneOf(turn.survey(), tower.getType(), cell) + " "
+                    + tower.upgrades().owned().stream().map(UpgradeNode::id).sorted().collect(Collectors.joining(","));
+            for (UpgradeNode node : turn.buyable(tower)) {
+                String key = kind + " + " + node.id();
+                if (node.price() <= credits && turn.gateMet(tower, node)
+                        && tower.getDamageDealt() >= busiest.getOrDefault(key, -1L)) {
+                    busiest.put(key, tower.getDamageDealt());
+                    byKind.put(key, Option.of(new PlayerAction.Upgrade(cell, node.id()), node.price()));
                 }
             }
-            options.addAll(byKind.values());
         }
+        options.addAll(byKind.values());
         return options;
     }
 
@@ -288,12 +290,12 @@ final class SearchingPlayer implements Player {
      */
     private List<Option> deeperOptions(Turn turn) {
         List<Option> options = new ArrayList<>();
-        if (!this.limits.upgrades()) {
-            return options;
-        }
         int credits = turn.credits();
         Map<String, Option> byKind = new LinkedHashMap<>();
         for (Tower tower : turn.towers()) {
+            if (!this.limits.upgradable().contains(tower.getType())) {
+                continue;
+            }
             Point cell = turn.cellOf(tower);
             List<UpgradeNode> owned = tower.upgrades().owned();
             String kind = tower.getType() + "@" + laneOf(turn.survey(), tower.getType(), cell) + " "
@@ -312,7 +314,7 @@ final class SearchingPlayer implements Player {
         }
         options.addAll(byKind.values());
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
-            if (!this.limits.types().contains(type)) {
+            if (!this.limits.types().contains(type) || !this.limits.upgradable().contains(type)) {
                 continue;
             }
             UpgradeTree tree = TREES.computeIfAbsent(type, BenchLane::treeOf);
