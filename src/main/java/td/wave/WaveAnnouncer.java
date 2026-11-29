@@ -1,12 +1,8 @@
 package td.wave;
 
-import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
-
-/** The wave out: its start, broadcast to whoever listens, and the {@link WaveClock} it moves. */
+/** The wave out: its start and the {@link WaveClock} it moves. */
 public final class WaveAnnouncer {
 
-    private final List<WaveStartListener> listeners = new CopyOnWriteArrayList<>();
     // Moved on the game loop, read wherever a tower is inspected or a refund worked out.
     private volatile WaveClock clock = WaveClock.first();
 
@@ -30,14 +26,6 @@ public final class WaveAnnouncer {
         return gameTime - this.clock.startTick();
     }
 
-    public void addListener(WaveStartListener l) {
-        this.listeners.add(l);
-    }
-
-    public void removeListener(WaveStartListener l) {
-        this.listeners.remove(l);
-    }
-
     /** The wave out is over, or the board was cleared of it. */
     public void ended() {
         this.clock = this.clock.end();
@@ -51,8 +39,5 @@ public final class WaveAnnouncer {
     /** A wave starts on tick {@code gameTime}. */
     public void announce(int gameTime) {
         this.clock = this.clock.start(gameTime);
-        for (WaveStartListener l : this.listeners) {
-            l.waveStarted();
-        }
     }
 }

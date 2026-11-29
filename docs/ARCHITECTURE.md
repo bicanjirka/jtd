@@ -104,7 +104,7 @@ collaborators it hands out:
 | `TowerRoster` | `tower` | the towers; buying, selling and clearing |
 | `ProjectileRoster` | `projectile` | shells and missiles in flight |
 | `ZoneRoster` | `zone` | ground zones and mines |
-| `WaveAnnouncer` | `wave` | the wave-start hub (the Pulse's Event Horizon listens) |
+| `WaveAnnouncer` | `wave` | where the game is in its waves (`WaveClock`) |
 | `DisruptionField` | `stat` | the enemies' disruption, which towers sample |
 
 `GameWorld`, `GameHost` and `LoadedLevel` live in `td.world`; `td.util` holds only thread, tick and

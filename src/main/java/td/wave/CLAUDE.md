@@ -77,6 +77,5 @@ world: each mob it builds holds the whole `GameWorld`, so `Wave` holds it too, n
 - `EnemyMob.getProgression()` is a fraction of the mob's own path length, so "furthest along"
   compares correctly across paths.
 
-`WaveAnnouncer`/`WaveStartListener` is the wave-start hub (`CopyOnWriteArrayList`, fired on
-`game-loop`). Where the game is in its waves (the count started, whether one is out, its start tick) is one
+`WaveAnnouncer` starts and ends waves on `game-loop`. Where the game is in its waves (the count started, whether one is out, its start tick) is one
 `WaveClock` behind one `volatile`; a reader needing two of them reads `clock()` once.
