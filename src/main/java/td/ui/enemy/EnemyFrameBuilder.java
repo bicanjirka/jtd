@@ -1,5 +1,6 @@
 package td.ui.enemy;
 
+import td.effect.EffectCategory;
 import td.effect.EffectKind;
 import td.effect.IceKind;
 import td.enemy.Affix;
@@ -70,6 +71,15 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     private static final float GLINT_SIZE_SHARE = 0.45f;
     private static final Map<EffectKind, HexGlyph> RUNES = Map.of(
             EffectKind.DOOM, HexGlyph.DOOM, EffectKind.BLIGHT, HexGlyph.BLIGHT, EffectKind.BACKLASH, HexGlyph.BACKLASH);
+
+    static {
+        for (EffectKind kind : EffectKind.values()) {
+            if (kind.category() == EffectCategory.HEX && !RUNES.containsKey(kind)) {
+                throw new IllegalStateException("No rune for the hex " + kind);
+            }
+        }
+    }
+
     static final int MISS_MARK_DURATION_TICKS = MomentLength.BEAT.ticks();
     static final int CLOAK_FADE_DURATION_TICKS = MomentLength.SHORT.ticks();
     static final int SHIELD_FLASH_DURATION_TICKS = MomentLength.BLINK.ticks();
