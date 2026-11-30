@@ -2,18 +2,134 @@ package td.ui.enemy;
 
 import td.ui.render.EnemyLook;
 
+import java.awt.Color;
 import java.util.Map;
 
 /**
- * The natives of the forge, in iron and fire: {@link EnemyLook#COLOSSUS}, {@link EnemyLook#MOLTEN_CORE}, {@link
- * EnemyLook#EMBER}. Until a look's being is here, it keeps its outline.
+ * The natives of the forge, in iron and fire: dark blue-grey iron, furnace orange and a white-hot heart, dark eyes on
+ * whatever burns. Its members: {@link EnemyLook#COLOSSUS}, {@link EnemyLook#MOLTEN_CORE}, {@link EnemyLook#EMBER}.
  */
 final class ForgeBeings {
+
+    private static final Color IRON = new Color(95, 105, 128);
+    private static final Color IRON_DARK = new Color(62, 70, 90);
+    private static final Color IRON_PALE = new Color(128, 138, 160);
+    private static final Color FURNACE = new Color(255, 140, 40);
+    private static final Color WHITE_HOT = new Color(255, 240, 160);
+    private static final Color SOOT = new Color(58, 34, 26);
 
     private ForgeBeings() {
     }
 
     static Map<EnemyLook, BeingDesign> designs() {
-        return Map.of();
+        return Map.of(
+                EnemyLook.COLOSSUS, ForgeBeings::colossus,
+                EnemyLook.MOLTEN_CORE, ForgeBeings::moltenCore,
+                EnemyLook.EMBER, ForgeBeings::ember);
+    }
+
+    /**
+     * A giant in an iron shell: a huge round body under a helm whose face is a furnace slit, heavy fists, a few rivets.
+     * It sways as it strides; as it casts, its fists rise and the furnace flares. It dies by its shell falling apart
+     * round a fire that goes out.
+     */
+    private static Being colossus(BeingPose pose) {
+        double step = pose.step();
+        double sway = 0.07 * step;
+        double bob = 0.04 * Math.abs(step);
+        double cast = pose.cast();
+        double gone = pose.death();
+        BeingSketch b = new BeingSketch();
+        if (gone > 0) {
+            double[][] plates = {{0.2, 0.45, 0.2, 0.28}, {0.2, -0.45, 0.2, 0.28}, {0.1, 0.5, 0.95, 0.5}, {0.1, -0.5, 0.95, 0.5},
+                {-0.4, 0, 0.9, 0.55}, {0.35, 1.0, 0.55, 0.34}, {0.35, -1.0, 0.55, 0.34}, {0.15, 0, 1.75, 0.46}};
+            b.lamp(0.1, 0, 0.7 * (1 - gone) + 0.3, 0.5 * (1 - gone) + 0.05, BeingPainter.mix(FURNACE, SOOT, gone))
+                    .halo(0.1, 0, 0.8, 1.6 * (1 - gone), FURNACE, 0.6 * (1 - gone));
+            for (double[] p : plates) {
+                double far = Math.max(0.3, Math.hypot(p[0], p[1]));
+                double away = 1 + 0.7 * gone / far;
+                b.ball(p[0] * away, p[1] * away, Math.max(p[3] * 0.6, p[2] * (1 - 0.8 * gone)), p[3] * (1 - 0.2 * gone),
+                        p[3] > 0.4 ? IRON : IRON_DARK);
+            }
+            return b.shadow(1.0 + 0.4 * gone).done();
+        }
+        double lift = cast;
+        double reach = 0.25 * cast;
+        b.ball(0.2 + 0.24 * step, 0.48, 0.2, 0.3, IRON_DARK)
+                .ball(0.2 - 0.24 * step, -0.48, 0.2, 0.3, IRON_DARK)
+                .limb(0, 0, 0.8, 0.64, 0, sway, 1.28 + bob, 0.84, IRON);
+        for (int side = -1; side <= 1; side += 2) {
+            double swing = -side * 0.24 * step;
+            double fx = 0.3 + swing + reach;
+            double fy = side * (0.92 + reach) + sway;
+            double fz = 0.7 + bob + lift;
+            b.limb(0, side * 0.66 + sway, 1.5 + bob, 0.3, fx, fy, fz, 0.24, IRON)
+                    .ball(fx, fy, fz, 0.36, IRON_DARK);
+        }
+        double hx = 0.2;
+        double hy = sway * 1.3;
+        double hz = 1.94 + bob;
+        double hr = 0.5;
+        b.ball(hx, hy, hz, hr, IRON_PALE);
+        for (int i = -1; i <= 1; i++) {
+            b.ball(0.8, 0.3 * i + sway, 1.1 + bob - 0.04 * Math.abs(i), 0.065, IRON_PALE);
+        }
+        double[] front = {1, 0, 0.2};
+        double sx = hx + hr * 0.84;
+        double half = 0.26;
+        b.mark(FURNACE, 0.2 + 0.06 * cast, front, sx, hy - half, hz - 0.02, sx + 0.02, hy, hz - 0.02, sx, hy + half, hz - 0.02)
+                .mark(WHITE_HOT, 0.07 + 0.05 * cast, front, sx + 0.01, hy - half * 0.6, hz - 0.02, sx + 0.03, hy, hz - 0.02, sx + 0.01,
+                        hy + half * 0.6, hz - 0.02)
+                .halo(sx, hy, hz, 0.7 + 0.8 * cast, FURNACE, 0.45 + 0.35 * cast)
+                .shadow(1.05);
+        return b.done();
+    }
+
+    /**
+     * What the Colossus melts into: a round blazing body with tongues of flame flickering up from it, its white-hot heart
+     * at the front with two dark eyes in it, pulsing as it goes. It dies by going out: the flames sink and it cools to a
+     * dark crust as it settles.
+     */
+    private static Being moltenCore(BeingPose pose) {
+        double gait = pose.gait();
+        double gone = pose.death();
+        double live = 1 - gone;
+        double pulse = 1 + 0.06 * Math.cos(2 * Math.PI * gait);
+        Color blaze = BeingPainter.mix(new Color(235, 126, 74), SOOT, 0.8 * gone);
+        Color flame = BeingPainter.mix(new Color(255, 186, 78), SOOT, gone);
+        Color heart = BeingPainter.mix(WHITE_HOT, FURNACE, gone);
+        BeingSketch b = new BeingSketch();
+        double bz = 0.8;
+        // Each tongue: where it rises from (x, y, height over the middle), how tall it stands, its phase in the flicker.
+        double[][] tongues = {{-0.16, 0, 0.36, 1.5, 0}, {0, 0.44, 0.24, 0.95, 0.33}, {0, -0.44, 0.24, 0.95, 0.66}};
+        for (double[] t : tongues) {
+            double flicker = Math.sin(2 * Math.PI * (gait + t[4]));
+            double tall = (t[3] + 0.18 * flicker) * live;
+            double tx = t[0] - 0.1 - 0.08 * flicker;
+            b.limb(t[0], t[1], bz + t[2], 0.34, tx, t[1] * 1.3, bz + t[2] + tall, 0.03, blaze)
+                    .limb(t[0] + 0.04, t[1], bz + t[2] + 0.12, 0.17, (t[0] + tx) / 2, t[1] * 1.15, bz + t[2] + tall * 0.6, 0.02, flame);
+        }
+        b.ball(0, 0, bz, 0.74 * pulse, blaze)
+                .head(0.32, 0, bz + 0.02, 0.44 * pulse, heart, Face.bare(Face.Eyes.dark(0.12, 0.45, 0.45, SOOT)))
+                .halo(0.2, 0, bz + 0.2, 1.5 * live, FURNACE, 0.4 * live);
+        return b.shadow(0.9).sinking(gone);
+    }
+
+    /** A tiny flame sprite with two dark eyes, its tip trailing up behind it as it darts; it dies by going out. */
+    private static Being ember(BeingPose pose) {
+        double gait = pose.gait();
+        double gone = pose.death();
+        double live = 1 - gone;
+        double wave = Math.sin(2 * Math.PI * gait);
+        Color body = BeingPainter.mix(new Color(251, 177, 63), new Color(70, 62, 60), gone);
+        Color tip = BeingPainter.mix(new Color(240, 112, 44), new Color(60, 54, 52), gone);
+        return new BeingSketch()
+                .hover((0.42 + 0.08 * wave) * (1 - 0.6 * gone))
+                .limb(-0.16, 0, 0.72, 0.38, -0.3, 0.2 * wave, (2.9 + 0.25 * Math.cos(2 * Math.PI * gait)) * (1 - 0.6 * gone), 0.01,
+                        tip)
+                .head(0.06, 0, 0.55, 0.5 * (1 - 0.3 * gone), body, Face.bare(Face.Eyes.dark(0.15, 0.48, 0.15, SOOT)))
+                .halo(0, 0, 0.6, 1.3 * live, FURNACE, 0.5 * live)
+                .shadow(0.55)
+                .done();
     }
 }
