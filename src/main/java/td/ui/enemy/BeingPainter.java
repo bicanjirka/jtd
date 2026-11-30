@@ -18,7 +18,6 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
@@ -34,11 +33,6 @@ final class BeingPainter {
     /** How far up the screen a height shows, as a share of itself. */
     static final double LIFT = BoardProjection.LIFT;
     private static final double VIEW_LENGTH = Math.hypot(LIFT, 1);
-    /** How many points go round a mass's outline before it is smoothed. */
-    private static final int ROUND = 28;
-    private static final double TAU = 2 * Math.PI;
-    private static final double SOFT_WOBBLE = 0.025;
-    private static final double STONE_WOBBLE = 0.075;
     private static final int SOFT_DABS = 5;
     private static final int STONE_DABS = 7;
     private static final double GROUND_SHADOW_ALPHA = 0.6;
@@ -74,7 +68,7 @@ final class BeingPainter {
         for (int i = 0; i < being.parts().size(); i++) {
             BeingPart part = being.parts().get(i).turned(cos, sin, being.hover());
             long partSeed = seed * 104_729L + 7919L * (i + 1);
-            placed.add(new Placed(part, outline(part, radius, facing, partSeed), partSeed, depth(part)));
+            placed.add(new Placed(part, BeingOutlines.outline(part, radius, facing, partSeed), partSeed, depth(part)));
         }
         placed.sort(Comparator.comparingDouble(Placed::depth));
         return placed;
@@ -117,6 +111,20 @@ final class BeingPainter {
             }
         }
         return all;
+    }
+
+    /**
+     * Everything {@code being} covers facing {@code facing}, as one contour merged a mass at a time: merged all at once,
+     * curves that run together leave seams inside it that a stroke round it would draw.
+     */
+    static Area contour(Being being, double facing, double radius, long seed) {
+        Area whole = new Area();
+        for (Placed mass : placed(being, facing, radius, seed)) {
+            if (mass.outline() != null) {
+                whole.add(new Area(mass.outline()));
+            }
+        }
+        return whole;
     }
 
     /** What a picture of {@code being} must hold: its silhouette, its shadow and its halos. */
@@ -170,81 +178,6 @@ final class BeingPainter {
             case BeingPart.Mark mark -> mark.path().stream().mapToDouble(point -> point.y() + point.z()).max().orElse(0)
                     + MARK_LEAD;
         };
-    }
-
-    /** A mass's outline on the screen; none for a halo, which is light, or a mark, which lies on a mass. */
-    private static Shape outline(BeingPart part, double radius, double facing, long seed) {
-        return switch (part) {
-            case BeingPart.Ball ball -> ballOutline(ball, radius, facing, seed);
-            case BeingPart.Limb limb -> limbOutline(limb, radius);
-            case BeingPart.Plate plate -> ovalOutline(plate.middle(), plate.across(), plate.up(), plate.squareness(), radius);
-            case BeingPart.Veil veil -> ovalOutline(veil.middle(), veil.across(), veil.up(), 1, radius);
-            case BeingPart.Halo _, BeingPart.Mark _ -> null;
-        };
-    }
-
-    private static Shape ballOutline(BeingPart.Ball ball, double radius, double facing, long seed) {
-        double cx = ball.at().x() * radius;
-        double cy = ball.at().screenY() * radius;
-        double r = ball.radius() * radius;
-        boolean stone = ball.material() == BeingPart.Material.STONE;
-        double wobble = switch (ball.material()) {
-            case SOFT -> SOFT_WOBBLE;
-            case STONE -> STONE_WOBBLE;
-            case LAMP, SHEER -> 0;
-        };
-        // A stone's lumps turn with it; a soft mass's wobble stays put, as paint on a picture would.
-        double turn = stone ? facing : 0;
-        double p1 = unit(seed, 0) * TAU;
-        double p2 = unit(seed, 1) * TAU;
-        double p3 = unit(seed, 2) * TAU;
-        List<double[]> points = new ArrayList<>(ROUND);
-        for (int i = 0; i < ROUND; i++) {
-            double a = TAU * i / ROUND;
-            double lumpy = Math.sin(2 * (a - turn) + p1) + 0.7 * Math.sin(3 * (a - turn) + p2)
-                    + (stone ? 0.8 * Math.sin(5 * (a - turn) + p3) : 0);
-            double rr = r * (1 + wobble * lumpy);
-            points.add(new double[] {cx + rr * Math.cos(a), cy + rr * Math.sin(a)});
-        }
-        Shape whole = smooth(points);
-        return ball.bite().<Shape>map(bite -> {
-            double bx = bite.at().x() * radius;
-            double by = bite.at().screenY() * radius;
-            double br = bite.radius() * radius;
-            Area left = new Area(whole);
-            left.subtract(new Area(new Ellipse2D.Double(bx - br, by - br, br * 2, br * 2)));
-            return left;
-        }).orElse(whole);
-    }
-
-    private static Shape limbOutline(BeingPart.Limb limb, double radius) {
-        double ax = limb.from().x() * radius;
-        double ay = limb.from().screenY() * radius;
-        double bx = limb.to().x() * radius;
-        double by = limb.to().screenY() * radius;
-        double ar = limb.fromRadius() * radius;
-        double br = limb.toRadius() * radius;
-        List<double[]> points = new ArrayList<>(ROUND * 2);
-        for (int i = 0; i < ROUND; i++) {
-            double a = TAU * i / ROUND;
-            points.add(new double[] {ax + ar * Math.cos(a), ay + ar * Math.sin(a)});
-            points.add(new double[] {bx + br * Math.cos(a), by + br * Math.sin(a)});
-        }
-        return smooth(hull(points));
-    }
-
-    private static Shape ovalOutline(BeingPoint middle, BeingPoint across, BeingPoint up, double squareness, double radius) {
-        List<double[]> points = new ArrayList<>(ROUND);
-        for (int i = 0; i < ROUND; i++) {
-            double a = TAU * i / ROUND;
-            double c = Math.signum(Math.cos(a)) * Math.pow(Math.abs(Math.cos(a)), squareness);
-            double s = Math.signum(Math.sin(a)) * Math.pow(Math.abs(Math.sin(a)), squareness);
-            double px = middle.x() + across.x() * c + up.x() * s;
-            double py = middle.y() + across.y() * c + up.y() * s;
-            double pz = middle.z() + across.z() * c + up.z() * s;
-            points.add(new double[] {px * radius, (py - LIFT * pz) * radius});
-        }
-        return smooth(points);
     }
 
     /** Where a limb's paint is centred, weighted toward its thicker end, and how far it reaches from there. */
@@ -474,15 +407,15 @@ final class BeingPainter {
 
     /** An uneven round patch of paint. */
     private static Shape blob(double cx, double cy, double rx, double ry, long seed, int k, double wobble) {
-        double p1 = unit(seed, k) * TAU;
-        double p2 = unit(seed, k + 1) * TAU;
-        List<double[]> points = new ArrayList<>(ROUND);
-        for (int i = 0; i < ROUND; i++) {
-            double a = TAU * i / ROUND;
+        double p1 = unit(seed, k) * BeingOutlines.TAU;
+        double p2 = unit(seed, k + 1) * BeingOutlines.TAU;
+        List<double[]> points = new ArrayList<>(BeingOutlines.ROUND);
+        for (int i = 0; i < BeingOutlines.ROUND; i++) {
+            double a = BeingOutlines.TAU * i / BeingOutlines.ROUND;
             double lumpy = 1 + wobble * (Math.sin(2 * a + p1) + Math.sin(3 * a + p2));
             points.add(new double[] {cx + rx * lumpy * Math.cos(a), cy + ry * lumpy * Math.sin(a)});
         }
-        return smooth(points);
+        return BeingOutlines.smooth(points);
     }
 
     static void glow(Graphics2D g, double x, double y, double radius, Color color, double strength) {
@@ -502,61 +435,6 @@ final class BeingPainter {
     /** How squarely a direction faces the eye: one straight at it, zero edge-on, below zero turned away. */
     private static double seen(double[] direction) {
         return (direction[1] * LIFT + direction[2]) / VIEW_LENGTH;
-    }
-
-    /** A closed curve through the middles of a ring of points, rounding every corner, always wound the same way. */
-    private static Shape smooth(List<double[]> ring) {
-        List<double[]> points = clockwise(ring);
-        Path2D.Double path = new Path2D.Double(Path2D.WIND_NON_ZERO);
-        int n = points.size();
-        double[] last = points.get(n - 1);
-        double[] first = points.get(0);
-        path.moveTo((last[0] + first[0]) / 2, (last[1] + first[1]) / 2);
-        for (int i = 0; i < n; i++) {
-            double[] p = points.get(i);
-            double[] next = points.get((i + 1) % n);
-            path.quadTo(p[0], p[1], (p[0] + next[0]) / 2, (p[1] + next[1]) / 2);
-        }
-        path.closePath();
-        return path;
-    }
-
-    /** The ring as it is or reversed, so that every outline winds one way and a union of them fills without holes. */
-    private static List<double[]> clockwise(List<double[]> ring) {
-        double area = 0;
-        for (int i = 0; i < ring.size(); i++) {
-            double[] p = ring.get(i);
-            double[] q = ring.get((i + 1) % ring.size());
-            area += p[0] * q[1] - q[0] * p[1];
-        }
-        if (area >= 0) {
-            return ring;
-        }
-        List<double[]> reversed = new ArrayList<>(ring);
-        Collections.reverse(reversed);
-        return reversed;
-    }
-
-    private static List<double[]> hull(List<double[]> points) {
-        List<double[]> sorted = new ArrayList<>(points);
-        sorted.sort(Comparator.<double[]>comparingDouble(p -> p[0]).thenComparingDouble(p -> p[1]));
-        List<double[]> out = new ArrayList<>();
-        for (int pass = 0; pass < 2; pass++) {
-            int start = out.size();
-            for (double[] p : sorted) {
-                while (out.size() >= start + 2 && turn(out.get(out.size() - 2), out.get(out.size() - 1), p) <= 0) {
-                    out.removeLast();
-                }
-                out.add(p);
-            }
-            out.removeLast();
-            Collections.reverse(sorted);
-        }
-        return out;
-    }
-
-    private static double turn(double[] a, double[] b, double[] c) {
-        return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
     }
 
     /** A number from 0 to 1 that only {@code seed} and {@code k} decide. */

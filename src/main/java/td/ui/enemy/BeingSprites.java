@@ -12,6 +12,8 @@ import java.awt.RenderingHints;
 import java.awt.Shape;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Area;
+import java.awt.geom.Path2D;
+import java.awt.geom.PathIterator;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.Map;
@@ -42,6 +44,12 @@ final class BeingSprites {
     private static final long PIXEL_BUDGET = 12_000_000L;
     /** Past this many kept outlines every one is dropped. */
     private static final int OUTLINE_BUDGET = 4096;
+    /**
+     * A kept outline is a polygon this close to its curves, its corners at least {@link #OUTLINE_STEP} apart, in board
+     * pixels: a rim stroked round a being every frame costs its corners, and finer than this it looks no different.
+     */
+    private static final double OUTLINE_FLATNESS = 0.2;
+    private static final double OUTLINE_STEP = 0.5;
     private static final int PADDING = 2;
     private static final int GHOST_FILL_ALPHA = 90;
     private static final float GHOST_RIM_SHARE = 0.1f;
@@ -98,9 +106,36 @@ final class BeingSprites {
         }
         // One contour, not its parts: what strokes it rims the outside only, and it is merged once, not every frame.
         Shape outline = OUTLINES.computeIfAbsent(new Outline(art, scaleSteps, facing),
-                kept -> new Area(BeingPainter.silhouette(ARTS.get(kept.art()), facingRadians(kept.facing()),
+                kept -> traced(BeingPainter.contour(ARTS.get(kept.art()), facingRadians(kept.facing()),
                         kept.scaleSteps() / SCALE_STEPS_PER_PIXEL, body.look().ordinal())));
         return AffineTransform.getTranslateInstance(body.x(), body.y()).createTransformedShape(outline);
+    }
+
+    /** {@code contour} as a polygon of corners no closer than {@link #OUTLINE_STEP}. */
+    private static Shape traced(Area contour) {
+        PathIterator path = contour.getPathIterator(null, OUTLINE_FLATNESS);
+        Path2D.Float traced = new Path2D.Float(path.getWindingRule());
+        float[] point = new float[6];
+        float lastX = 0f;
+        float lastY = 0f;
+        for (; !path.isDone(); path.next()) {
+            switch (path.currentSegment(point)) {
+                case PathIterator.SEG_MOVETO -> traced.moveTo(point[0], point[1]);
+                case PathIterator.SEG_LINETO -> {
+                    if (Math.hypot(point[0] - lastX, point[1] - lastY) < OUTLINE_STEP) {
+                        continue;
+                    }
+                    traced.lineTo(point[0], point[1]);
+                }
+                default -> {
+                    traced.closePath();
+                    continue;
+                }
+            }
+            lastX = point[0];
+            lastY = point[1];
+        }
+        return traced;
     }
 
     /** The art at {@code body}: {@code visibility} of it solid and the rest its ghost, all {@code alpha} opaque. */
@@ -191,7 +226,7 @@ final class BeingSprites {
         g.translate(centreX, centreY);
         g.scale(device, device);
         if (key.ghost()) {
-            ghost(g, silhouette, Math.max(1f / device, scale * GHOST_RIM_SHARE));
+            ghost(g, BeingPainter.contour(being, facing, scale, seed), Math.max(1f / device, scale * GHOST_RIM_SHARE));
         } else {
             BeingPainter.paint(g, being, facing, scale, key.light(), seed);
         }
@@ -200,9 +235,8 @@ final class BeingSprites {
     }
 
     /** A hidden being: its silhouette in one pale tone, no light or shadow, its edge drawn whole. */
-    private static void ghost(Graphics2D g, Shape silhouette, float rim) {
+    private static void ghost(Graphics2D g, Area whole, float rim) {
         Color tone = EnemyLooks.hiddenTone();
-        Area whole = new Area(silhouette);
         g.setColor(new Color(tone.getRed(), tone.getGreen(), tone.getBlue(), GHOST_FILL_ALPHA));
         g.fill(whole);
         g.setColor(tone);
