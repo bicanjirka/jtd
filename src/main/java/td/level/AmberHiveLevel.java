@@ -12,23 +12,19 @@ import td.enemy.BodyArchetype;
 import td.enemy.CastTime;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
-import td.enemy.FixedMovement;
 import td.enemy.HivemindTrait;
 import td.enemy.HurtSpeedTrait;
 import td.enemy.IdentifiedAbility;
 import td.enemy.IdentifiedTrait;
 import td.enemy.OnDodgeTrigger;
 import td.enemy.OnceTrigger;
-import td.enemy.PathDirectionalMovement;
 import td.enemy.PeriodicTrigger;
-import td.enemy.PulseMovement;
 import td.enemy.RadiusTarget;
 import td.enemy.Rank;
 import td.enemy.RankGrowth;
 import td.enemy.RankedEnemy;
 import td.enemy.SelfTarget;
 import td.enemy.SpawnEnemiesAction;
-import td.enemy.StrideMovement;
 import td.path.PathColor;
 import td.path.Point;
 import td.path.smoothing.CornerSmoothing;
@@ -57,7 +53,6 @@ final class AmberHiveLevel {
                     .withDisplayName("Drone")
                     .withArchetype(BodyArchetype.DRONE)
                     .withDescription("A worker of the hive. Never alone, and never as weak as it looks.")
-                    .withMovement(new StrideMovement((float) Math.toRadians(16.0), 4))
                     .withAdditionalTraits(List.of(IdentifiedTrait.named("hivemind", new HivemindTrait(4f, 10)))));
 
     /** A slow, thick-shelled drone that hardens far more in company. */
@@ -66,7 +61,6 @@ final class AmberHiveLevel {
                     .withDisplayName("Hive Guard")
                     .withArchetype(BodyArchetype.HIVE_GUARD)
                     .withDescription("A beetle in amber chitin. Alone it is slow; in a crowd it is a wall.")
-                    .withMovement(new StrideMovement((float) Math.toRadians(5.0), 20))
                     .withHealthAndPrice(Math.round(simple.baseHealth() * 2.8f), simple.price() * 2)
                     .withBaseSpeed(simple.baseSpeed() / 2f)
                     .withPlating(5f)
@@ -94,7 +88,6 @@ final class AmberHiveLevel {
     private static final RankedEnemy HORNET = RankedEnemy
             .startingAt(EnemyDefinition.of("hornet", "Hornet", 69, 3, 2.0f, BodyArchetype.HORNET)
                     .withDescription("What the cocoon was keeping. It does not walk the coil; it flies it.")
-                    .withMovement(new PathDirectionalMovement())
                     .withAgility(30f)
                     .withTenacity(10f)
                     .withResilience(-20f)
@@ -116,7 +109,6 @@ final class AmberHiveLevel {
     private static final RankedEnemy COCOON = RankedEnemy
             .startingAt(EnemyDefinition.of("cocoon", "Cocoon", 240, 3, 0f, BodyArchetype.COCOON)
                     .withDescription("Silk wound round something that is still changing. It will not be still for long.")
-                    .withMovement(new FixedMovement())
                     .withStats(30f, 0f, 4f, 0f, -20f, -20f, -40f, 0f)
                     .withIdentifiedAbilities(List.of(IdentifiedAbility.named("hatch", new Ability(AbilityTerm.HATCH,
                             new OnceTrigger(120), new SpawnEnemiesAction("hornet", 1, true))))),
@@ -132,7 +124,6 @@ final class AmberHiveLevel {
                     .withDisplayName("Larva")
                     .withArchetype(BodyArchetype.LARVA)
                     .withDescription("Soft, slow and nothing to fear - if it dies before it spins.")
-                    .withMovement(new PulseMovement(0.3f, 14, 6))
                     .withHealthAndPrice(Math.round(simple.baseHealth() * 0.9f), simple.price())
                     .withBaseSpeed(simple.baseSpeed() * 0.7f)
                     .withAdditionalAbilities(List.of(IdentifiedAbility.named("pupate", new Ability(AbilityTerm.PUPATE,

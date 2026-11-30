@@ -21,7 +21,6 @@ final class RunnerEnemy {
         catalog.register(RankedEnemy
                 .startingAt(EnemyDefinition.of("runner", "Runner", 90, 2, 1.28f, BodyArchetype.TRIANGLE)
                                 .withDescription("Driven: the more it is hurt, the faster it runs.")
-                                .withMovement(new RotorMovement((float) Math.toRadians(-5.0)))
                                 .withAgility(5f)
                                 .withIdentifiedTraits(List.of(hurtSpeed(1.4f))),
                         RankGrowth.stepped(150, 245, 760, 2500).paying(4, 6, 12, 17))
@@ -40,7 +39,6 @@ final class RunnerEnemy {
                 .thenAt(Rank.BOSS, e -> e
                         .withStats(15f, 15f, 0f, 0f, 40f, 33.33f, 100f, 20f)
                         .withAdditionalTraits(List.of(hurtSpeed(2.5f)))
-                        .withMovement(new RotorMovement((float) Math.toRadians(-10.0)))
                         .withoutAbility("haste")
                         .withAdditionalAbilities(List.of(
                                 IdentifiedAbility.anonymous(new Ability(AbilityTerm.SWARM, new HealthThresholdTrigger(0.5f),

@@ -282,19 +282,18 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         return this.badgeDraws;
     }
 
-    private Void body(EnemyLook look, DefinedEnemyMob mob, float scale, double facingRadians,
-            Optional<SupportAura> supportAura) {
+    private Void body(EnemyLook look, DefinedEnemyMob mob, float scale, Optional<SupportAura> supportAura) {
         if (mob.isDead()) {
             this.foot = (float) mob.getY();
             int age = mob.moments().ticksSince(Moment.DEATH, this.gameTime).orElse(0);
             if (age <= fadeDurationTicks(mob.getRank())) {
                 float fadeProgress = fadeProgress(mob.getRank(), age);
-                EnemyBodyDraw corpse = EnemyBodyFrameBuilder.drawn(look, mob, (float) mob.getX(), (float) mob.getY(), facingRadians,
+                EnemyBodyDraw corpse = EnemyBodyFrameBuilder.drawn(look, mob, (float) mob.getX(), (float) mob.getY(),
                         mob.appearance().headingRadians(), scale, 0f, 1.0);
                 this.add(this.draws, new EnemyFadeDraw(corpse, fadeProgress));
             }
         } else if (!mob.isInactive()) {
-            this.liveBody(look, mob, scale, facingRadians, supportAura);
+            this.liveBody(look, mob, scale, supportAura);
         }
         return null;
     }
@@ -324,7 +323,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     }
 
     /** Adds what is drawn on a live enemy, back to front; a later layer never hides what an earlier one reports. */
-    private void liveBody(EnemyLook look, DefinedEnemyMob mob, float scale, double facingRadians, Optional<SupportAura> supportAura) {
+    private void liveBody(EnemyLook look, DefinedEnemyMob mob, float scale, Optional<SupportAura> supportAura) {
         float x = lerp(mob.appearance().prevX(), mob.getX(), this.interpolationAlpha);
         float y = lerp(mob.appearance().prevY(), mob.getY(), this.interpolationAlpha);
         this.foot = y;
@@ -346,7 +345,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         double sway = active.contains(EffectKind.DAZED)
                 ? Math.sin(this.animationSeconds * DAZE_SWAY_RATE + seed) * DAZE_SWAY_RADIANS
                 : 0.0;
-        EnemyBodyDraw body = EnemyBodyFrameBuilder.drawn(look, mob, x, y, facingRadians + sway, mob.appearance().headingRadians() + sway,
+        EnemyBodyDraw body = EnemyBodyFrameBuilder.drawn(look, mob, x, y, mob.appearance().headingRadians() + sway,
                 scale, 1f - visibility, this.interpolationAlpha);
 
         if (active.contains(EffectKind.BLEEDING) && (mob.getX() != mob.appearance().prevX() || mob.getY() != mob.appearance().prevY())) {
@@ -552,13 +551,13 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             boolean dead = mob.isDead();
             float x = dead ? (float) mob.getX() : lerp(mob.appearance().prevX(), mob.getX(), interpolationAlpha);
             float y = dead ? (float) mob.getY() : lerp(mob.appearance().prevY(), mob.getY(), interpolationAlpha);
-            return EnemyBodyFrameBuilder.drawn(lookFor(mob.definition().archetype()), mob, x, y, mob.appearance().facingRadians(),
+            return EnemyBodyFrameBuilder.drawn(lookFor(mob.definition().archetype()), mob, x, y,
                     mob.appearance().headingRadians(), mob.getBodyScale(), mob.isHidden() ? 1f : 0f,
                     dead ? 1.0 : interpolationAlpha);
         });
     }
 
     public Void visitDefined(DefinedEnemyMob mob) {
-        return this.body(lookFor(mob.definition().archetype()), mob, mob.getBodyScale(), mob.appearance().facingRadians(), mob.definition().supportAura());
+        return this.body(lookFor(mob.definition().archetype()), mob, mob.getBodyScale(), mob.definition().supportAura());
     }
 }

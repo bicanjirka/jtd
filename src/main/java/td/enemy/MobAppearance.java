@@ -8,7 +8,7 @@ import td.util.ThreadConfined;
 import java.util.OptionalDouble;
 
 /**
- * How one mob appears between the last tick and this one: where it stood a tick ago, how its body is posed, and the
+ * How one mob appears between the last tick and this one: where it stood a tick ago, its heading and stride, and the
  * levels drawn on it.
  * <p>
  * The mob hands this part out for the frame build, which reads it for every enemy: each query answers from what the
@@ -17,17 +17,12 @@ import java.util.OptionalDouble;
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class MobAppearance {
 
-    private final BodyPose pose;
-    private final float bodyScale;
     private final PathMotion motion;
     private final MobLife life;
     private final MobEffects effects;
     private final MobRecovery recovery;
 
-    MobAppearance(MovementBehavior movement, float bodyScale, PathMotion motion, MobLife life, MobEffects effects,
-                  MobRecovery recovery) {
-        this.pose = new BodyPose(movement);
-        this.bodyScale = bodyScale;
+    MobAppearance(PathMotion motion, MobLife life, MobEffects effects, MobRecovery recovery) {
         this.motion = motion;
         this.life = life;
         this.effects = effects;
@@ -43,12 +38,7 @@ public final class MobAppearance {
         return this.motion.prevY();
     }
 
-    /** The way its movement turns it: a spin, a swing, or along its path. */
-    public double facingRadians() {
-        return this.pose.facingRadians(this.life.ticksLived(), this.motion.facingRadians());
-    }
-
-    /** The way its path runs where it stands, whatever its movement does to its facing. */
+    /** The way its path runs where it stands. */
     public double headingRadians() {
         return this.motion.facingRadians();
     }
@@ -56,11 +46,6 @@ public final class MobAppearance {
     /** How far it has walked along its path, {@code interpolationAlpha} of the way from the previous tick to now. */
     public double walked(double interpolationAlpha) {
         return this.motion.walked(interpolationAlpha);
-    }
-
-    /** The size it is drawn at: its body scale, swollen if its movement pulses. */
-    public float drawScale() {
-        return this.pose.drawScale(this.bodyScale, this.life.ticksLived());
     }
 
     /** How full a fading level or pool is, from 0 to 1; empty for any other kind, or when it isn't active. */

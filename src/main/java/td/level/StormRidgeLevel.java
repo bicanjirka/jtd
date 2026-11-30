@@ -12,13 +12,10 @@ import td.enemy.EnemyDefinition;
 import td.enemy.IdentifiedAbility;
 import td.enemy.LeaveZoneAction;
 import td.enemy.OnDeathTrigger;
-import td.enemy.PathDirectionalMovement;
 import td.enemy.PeriodicTrigger;
-import td.enemy.PulseMovement;
 import td.enemy.Rank;
 import td.enemy.RankGrowth;
 import td.enemy.RankedEnemy;
-import td.enemy.RotorMovement;
 import td.enemy.ShoveAlliesAction;
 import td.enemy.SpawnEnemiesAction;
 import td.path.PathColor;
@@ -46,7 +43,6 @@ final class StormRidgeLevel {
     /** What a cloud bursts into: tiny, quick and a little nimble. */
     private static final EnemyDefinition RAINDROP = EnemyDefinition.of("raindrop", "Raindrop", 30, 1, 2.0f, BodyArchetype.RAINDROP)
             .withDescription("One drop of a burst cloud. There are always more.")
-            .withMovement(new PathDirectionalMovement())
             .withAgility(40f);
 
     /**
@@ -56,7 +52,6 @@ final class StormRidgeLevel {
     private static final RankedEnemy RAINCLOUD = RankedEnemy
             .startingAt(EnemyDefinition.of("raincloud", "Raincloud", 100, 2, 0.9f, BodyArchetype.RAINCLOUD)
                     .withDescription("Heavy with rain. Burst it, and the rain still comes down the lane.")
-                    .withMovement(new PulseMovement(0.1f, 30, 10))
                     .withMagicResist(30f)
                     .withIdentifiedAbilities(List.of(downpour(2))),
                     RankGrowth.stepped(200, 800, 2000, 6000).paying(2, 3, 7, 9))
@@ -77,7 +72,6 @@ final class StormRidgeLevel {
     private static final RankedEnemy GALE = RankedEnemy
             .startingAt(EnemyDefinition.of("gale", "Gale", 120, 3, 1.4f, BodyArchetype.GALE)
                     .withDescription("The wind at the storm's back. Whatever walks beside it walks faster than it should.")
-                    .withMovement(new RotorMovement((float) Math.toRadians(9.0)))
                     .withAgility(15f)
                     .withIdentifiedAbilities(List.of(gust(1.5f, 1.2f))),
                     RankGrowth.stepped(130, 400, 800, 1500).paying(5, 5, 24, 30))

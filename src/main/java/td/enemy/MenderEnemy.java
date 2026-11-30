@@ -23,7 +23,6 @@ final class MenderEnemy {
                 .startingAt(EnemyDefinition.of("mender", "Mender", 67, 3, 1.28f, BodyArchetype.MENDER)
                         // "other" is load-bearing: a radius target excludes the caster.
                         .withDescription("Keeps the rest of its wave on its feet.")
-                        .withMovement(new SwingMovement())
                         .withSpirit(20f)
                         .withIdentifiedAbilities(List.of(heal(0.15f, 40))), RankGrowth.stepped(95, 230, 520, 1050).paying(5, 8, 17, 28))
                 .thenAt(Rank.SOLDIER, e -> e

@@ -42,8 +42,7 @@ class EnemyCatalogTest {
     @Test
     void aCloneRegisteredUnderANewIdLeavesTheOriginalUntouched() {
         EnemyCatalog catalog = new EnemyCatalog();
-        EnemyDefinition square = EnemyDefinition.of("s", "Square", 100, 5, 1.28f, BodyArchetype.SQUARE)
-                .withMovement(new RotorMovement(0.1f));
+        EnemyDefinition square = EnemyDefinition.of("s", "Square", 100, 5, 1.28f, BodyArchetype.SQUARE);
         catalog.register(square);
 
         RankedEnemy tankySquare = catalog.ranked("s").cloneAs("tankySquare",

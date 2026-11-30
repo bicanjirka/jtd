@@ -189,7 +189,7 @@ public final class EnemyRosterSheets {
     private static EnemyBodyDraw body(EnemyLook look, RankLook rank, double facing, int gait, float cast, float cloak) {
         float r = radius(look, rank);
         float walked = (gait + 0.5f) / GAIT_POSES * r * STRIDE_RADII;
-        return new EnemyBodyDraw(look, 0f, 0f, facing, facing, r, cloak, rank, walked, cast);
+        return new EnemyBodyDraw(look, 0f, 0f, facing, r, cloak, rank, walked, cast);
     }
 
     private static Art drawn(EnemyDraw draw, double zoom) {
@@ -329,7 +329,7 @@ public final class EnemyRosterSheets {
             double turn = 2 * Math.PI * ((double) frame / frames + (double) i / shown);
             double heading = turn + Math.PI / 2;
             float walked = (float) (turn * radius / zoom);
-            EnemyBodyDraw body = new EnemyBodyDraw(look, 0f, 0f, heading, heading, radius(look, RankLook.GRUNT), 0f, RankLook.GRUNT,
+            EnemyBodyDraw body = new EnemyBodyDraw(look, 0f, 0f, heading, radius(look, RankLook.GRUNT), 0f, RankLook.GRUNT,
                     walked, 0f);
             walkers.add(new Walker(body, cx + radius * Math.cos(turn), cy + radius * Math.sin(turn)));
         }

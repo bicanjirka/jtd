@@ -9,18 +9,18 @@ import td.ui.render.RankLook;
 
 import java.util.Optional;
 
-/** An enemy's body as its art reads it: where it stands, its turn and heading, its rank, its stride and its cast. */
+/** An enemy's body as its art reads it: where it stands, its heading, its rank, its stride and its cast. */
 final class EnemyBodyFrameBuilder {
 
     private EnemyBodyFrameBuilder() {
     }
 
     /** {@code mob}'s body at ({@code x}, {@code y}), its stride {@code interpolationAlpha} of the way into this tick. */
-    static EnemyBodyDraw drawn(EnemyLook look, DefinedEnemyMob mob, float x, float y, double facing, double heading,
+    static EnemyBodyDraw drawn(EnemyLook look, DefinedEnemyMob mob, float x, float y, double heading,
             float scale, float cloak, double interpolationAlpha) {
         Optional<CastWindUp> windUp = mob.casting().windUp();
         float cast = windUp.isPresent() ? windUp.get().fill() : 0f;
-        return new EnemyBodyDraw(look, x, y, facing, heading, scale, cloak, rankOf(mob.getRank()),
+        return new EnemyBodyDraw(look, x, y, heading, scale, cloak, rankOf(mob.getRank()),
                 (float) mob.appearance().walked(interpolationAlpha), cast);
     }
 

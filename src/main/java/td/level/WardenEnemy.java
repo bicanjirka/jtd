@@ -21,7 +21,6 @@ import td.enemy.PeriodicTrigger;
 import td.enemy.RadiusTarget;
 import td.enemy.Rank;
 import td.enemy.RankedEnemy;
-import td.enemy.RotorMovement;
 import td.enemy.SelfTarget;
 import td.enemy.SpawnEnemiesAction;
 import td.enemy.TimeSinceLastHitTrigger;
@@ -118,7 +117,6 @@ final class WardenEnemy {
                 new SpawnEnemiesAction(eggId, 1, false))));
         return EnemyDefinition.of(id, name, health, 100, 0.64f, BodyArchetype.WARDEN)
                 .withDescription("A " + lead + ".")
-                .withMovement(new RotorMovement((float) Math.toRadians(2.0)))
                 .withStats(shell.resist(), shell.resist(), shell.plating(), 0f, -30f, 0f, shell.resilience(), 0f)
                 .withTraits(List.of(
                         new HivemindTrait(5f, 10),

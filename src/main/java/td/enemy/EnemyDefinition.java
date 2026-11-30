@@ -44,7 +44,6 @@ public record EnemyDefinition(
         float baseSpeed,
         float healthDivisor,
         BodyArchetype archetype,
-        MovementBehavior movement,
         List<IdentifiedTrait> traitSlots,
         List<IdentifiedAbility> abilitySlots,
         BaseStats<EnemyStat> baseStats,
@@ -65,13 +64,13 @@ public record EnemyDefinition(
     }
 
     /**
-     * The required shape: no description, fixed movement, no divisor, traits or
+     * The required shape: no description, no divisor, traits or
      * abilities. Add the rest with the {@code withX} copies.
      */
     public static EnemyDefinition of(String id, String displayName, int baseHealth, int price, float baseSpeed,
             BodyArchetype archetype) {
         return new EnemyDefinition(id, displayName, "", baseHealth, price, baseSpeed, 1f,
-                archetype, new FixedMovement(), List.of(), List.of(), BaseStats.defaults(EnemyStat.class), Optional.empty(),
+                archetype, List.of(), List.of(), BaseStats.defaults(EnemyStat.class), Optional.empty(),
                 1, List.of());
     }
 
@@ -112,7 +111,7 @@ public record EnemyDefinition(
         List<CarriedAffix> affixes = new ArrayList<>(this.affixes);
         affixes.addAll(written);
         return new EnemyDefinition(applied.id, applied.displayName, applied.description, applied.baseHealth,
-                applied.price, applied.baseSpeed, applied.healthDivisor, applied.archetype, applied.movement,
+                applied.price, applied.baseSpeed, applied.healthDivisor, applied.archetype,
                 applied.traitSlots, applied.abilitySlots, applied.baseStats, applied.disruption, applied.livesOnLeak,
                 affixes);
     }
@@ -226,73 +225,67 @@ public record EnemyDefinition(
     /** Authors the base of {@code stat} before any trait or effect modifies it; a later step replaces it. */
     EnemyDefinition withBase(EnemyStat stat, float base) {
         return new EnemyDefinition(this.id, this.displayName, this.description, this.baseHealth, this.price,
-                this.baseSpeed, this.healthDivisor, this.archetype, this.movement, this.traitSlots,
+                this.baseSpeed, this.healthDivisor, this.archetype, this.traitSlots,
                 this.abilitySlots, this.baseStats.with(stat, base), this.disruption, this.livesOnLeak, this.affixes);
     }
 
     /** Weakens every tower within the aura's radius while this enemy is alive on the board. */
     public EnemyDefinition withDisruption(DisruptionAura aura) {
         return new EnemyDefinition(this.id, this.displayName, this.description, this.baseHealth, this.price,
-                this.baseSpeed, this.healthDivisor, this.archetype, this.movement, this.traitSlots,
+                this.baseSpeed, this.healthDivisor, this.archetype, this.traitSlots,
                 this.abilitySlots, this.baseStats, Optional.of(aura), this.livesOnLeak, this.affixes);
     }
 
     /** Takes {@code lives} if it reaches the end of the path; {@link #ALL_LIVES} ends the level. */
     public EnemyDefinition withLivesOnLeak(int lives) {
         return new EnemyDefinition(this.id, this.displayName, this.description, this.baseHealth, this.price,
-                this.baseSpeed, this.healthDivisor, this.archetype, this.movement, this.traitSlots,
+                this.baseSpeed, this.healthDivisor, this.archetype, this.traitSlots,
                 this.abilitySlots, this.baseStats, this.disruption, lives, this.affixes);
     }
 
     /** A rank step's usual change: new health and bounty, everything else kept. */
     public EnemyDefinition withHealthAndPrice(int baseHealth, int price) {
         return new EnemyDefinition(this.id, this.displayName, this.description, baseHealth, price,
-                this.baseSpeed, this.healthDivisor, this.archetype, this.movement, this.traitSlots,
+                this.baseSpeed, this.healthDivisor, this.archetype, this.traitSlots,
                 this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes);
     }
 
     /** The same enemy under another wave-script id; a clone starts here. */
     public EnemyDefinition withId(String id) {
         return new EnemyDefinition(id, this.displayName, this.description, this.baseHealth, this.price,
-                this.baseSpeed, this.healthDivisor, this.archetype, this.movement, this.traitSlots,
+                this.baseSpeed, this.healthDivisor, this.archetype, this.traitSlots,
                 this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes);
     }
 
     public EnemyDefinition withDisplayName(String displayName) {
         return new EnemyDefinition(this.id, displayName, this.description, this.baseHealth, this.price,
-                this.baseSpeed, this.healthDivisor, this.archetype, this.movement, this.traitSlots,
+                this.baseSpeed, this.healthDivisor, this.archetype, this.traitSlots,
                 this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes);
     }
 
     /** Pixels per tick; {@code 0} never moves. */
     public EnemyDefinition withBaseSpeed(float baseSpeed) {
         return new EnemyDefinition(this.id, this.displayName, this.description, this.baseHealth, this.price,
-                baseSpeed, this.healthDivisor, this.archetype, this.movement, this.traitSlots,
+                baseSpeed, this.healthDivisor, this.archetype, this.traitSlots,
                 this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes);
     }
 
     public EnemyDefinition withDescription(String description) {
         return new EnemyDefinition(this.id, this.displayName, description, this.baseHealth, this.price,
-                this.baseSpeed, this.healthDivisor, this.archetype, this.movement, this.traitSlots,
+                this.baseSpeed, this.healthDivisor, this.archetype, this.traitSlots,
                 this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes);
     }
 
     public EnemyDefinition withHealthDivisor(float healthDivisor) {
         return new EnemyDefinition(this.id, this.displayName, this.description, this.baseHealth, this.price,
-                this.baseSpeed, healthDivisor, this.archetype, this.movement, this.traitSlots,
+                this.baseSpeed, healthDivisor, this.archetype, this.traitSlots,
                 this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes);
     }
 
     /** The body it is drawn as; a clone wears its own look this way. */
     public EnemyDefinition withArchetype(BodyArchetype archetype) {
         return new EnemyDefinition(this.id, this.displayName, this.description, this.baseHealth, this.price,
-                this.baseSpeed, this.healthDivisor, archetype, this.movement, this.traitSlots,
-                this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes);
-    }
-
-    public EnemyDefinition withMovement(MovementBehavior movement) {
-        return new EnemyDefinition(this.id, this.displayName, this.description, this.baseHealth, this.price,
-                this.baseSpeed, this.healthDivisor, this.archetype, movement, this.traitSlots,
+                this.baseSpeed, this.healthDivisor, archetype, this.traitSlots,
                 this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes);
     }
 
@@ -306,7 +299,7 @@ public record EnemyDefinition(
 
     public EnemyDefinition withIdentifiedTraits(List<IdentifiedTrait> traitSlots) {
         return new EnemyDefinition(this.id, this.displayName, this.description, this.baseHealth, this.price,
-                this.baseSpeed, this.healthDivisor, this.archetype, this.movement, traitSlots,
+                this.baseSpeed, this.healthDivisor, this.archetype, traitSlots,
                 this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes);
     }
 
@@ -324,7 +317,7 @@ public record EnemyDefinition(
 
     public EnemyDefinition withIdentifiedAbilities(List<IdentifiedAbility> abilitySlots) {
         return new EnemyDefinition(this.id, this.displayName, this.description, this.baseHealth, this.price,
-                this.baseSpeed, this.healthDivisor, this.archetype, this.movement, this.traitSlots,
+                this.baseSpeed, this.healthDivisor, this.archetype, this.traitSlots,
                 abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes);
     }
 

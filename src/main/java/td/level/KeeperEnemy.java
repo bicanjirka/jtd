@@ -13,8 +13,6 @@ import td.enemy.RankedEnemy;
 import td.enemy.RewindAction;
 import td.enemy.SelfTarget;
 import td.enemy.SpawnEnemiesAction;
-import td.enemy.SwingCurve;
-import td.enemy.SwingMovement;
 import td.stat.DisruptionAura;
 
 import java.util.List;
@@ -34,7 +32,6 @@ final class KeeperEnemy {
     static RankedEnemy keeper() {
         return RankedEnemy.unique(EnemyDefinition.of("keeperOfHours", "The Keeper of Hours", 6000, 50, 0.45f, BodyArchetype.KEEPER)
                 .withDescription("It has turned the glass before. It will turn it again - unless the sand is held still.")
-                .withMovement(new SwingMovement((float) Math.toRadians(14.0), 50, SwingCurve.SMOOTH))
                 .withStats(50f, 50f, 12f, 12f, 0f, 0f, 40f, 40f)
                 .withDisruption(new DisruptionAura(3.4375f, 0.25f, 0.4f))
                 .withAbilities(List.of(

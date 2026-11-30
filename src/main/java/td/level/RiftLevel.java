@@ -23,14 +23,12 @@ import td.enemy.ImmunityTrait;
 import td.enemy.LeaveZoneAction;
 import td.enemy.OnDodgeTrigger;
 import td.enemy.OnFirstDamageTakenTrigger;
-import td.enemy.PathDirectionalMovement;
 import td.enemy.PeriodicTrigger;
 import td.enemy.RadiusTarget;
 import td.enemy.Rank;
 import td.enemy.RankGrowth;
 import td.enemy.RankedEnemy;
 import td.enemy.RegenerationTrait;
-import td.enemy.RotorMovement;
 import td.enemy.SelfTarget;
 import td.enemy.SpawnEnemiesAction;
 import td.enemy.TimeSinceLastHitTrigger;
@@ -76,7 +74,6 @@ final class RiftLevel {
             courier -> courier
                     .withDisplayName("Herald")
                     .withArchetype(BodyArchetype.HERALD)
-                    .withMovement(new PathDirectionalMovement())
                     .withDescription("Runs ahead of the others, and raises the alarm the moment it is hurt.")
                     .withAdditionalAbilities(List.of(IdentifiedAbility.named("alarm", new Ability(AbilityTerm.HASTE_FIELD,
                             new OnFirstDamageTakenTrigger(), LeaveZoneAction.hasteGround(1.2f, Zone.UNTIL_WAVE_END))))));
@@ -85,7 +82,6 @@ final class RiftLevel {
     private static final RankedEnemy ECLIPSE = RankedEnemy
             .startingAt(EnemyDefinition.of("eclipse", "Eclipse", 140, 2, 1.1f, BodyArchetype.ECLIPSE)
                     .withDescription("A shard of the dark inside the rift. Its company keeps vanishing.")
-                    .withMovement(new RotorMovement((float) Math.toRadians(4.0)))
                     .withMagicResist(20f)
                     .withIdentifiedAbilities(List.of(eclipse(30))),
                     RankGrowth.stepped(173, 600, 1192, 2257).paying(4, 5, 12, 20))

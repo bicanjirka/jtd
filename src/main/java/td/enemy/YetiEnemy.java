@@ -19,7 +19,6 @@ final class YetiEnemy {
     static void registerIn(EnemyCatalog catalog) {
         catalog.register(RankedEnemy
                 .startingAt(EnemyDefinition.of("yeti", "Yeti", 125, 3, 1.1f, BodyArchetype.YETI)
-                        .withMovement(new SwingMovement((float) Math.toRadians(15.0), 30, SwingCurve.SMOOTH))
                         .withDescription("Thick fur against cold and blows alike.")
                         .withArmor(15f)
                         .withMagicResist(5f)

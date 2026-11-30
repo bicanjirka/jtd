@@ -22,9 +22,6 @@ import td.enemy.OnceTrigger;
 import td.enemy.PeriodicTrigger;
 import td.enemy.RankedEnemy;
 import td.enemy.SelfTarget;
-import td.enemy.StrideMovement;
-import td.enemy.SwingCurve;
-import td.enemy.SwingMovement;
 import td.path.PathColor;
 import td.path.Point;
 import td.stat.DisruptionAura;
@@ -53,7 +50,6 @@ final class LabyrinthLevel {
             fast -> fast
                     .withDisplayName("Bronze Bull")
                     .withArchetype(BodyArchetype.BRONZE_BULL)
-                    .withMovement(new StrideMovement((float) Math.toRadians(15.0), 12))
                     .withDescription("A bull cast in bronze, faster the more it is dented.")
                     .withHealthAndPrice((int) (fast.baseHealth() / 1.5f), fast.price())
                     .withPlating(fast.baseStats().value(EnemyStat.PLATING) + 10f)
@@ -69,7 +65,6 @@ final class LabyrinthLevel {
             EnemyDefinition.of("talos", "Talos", 3000, 60, 0.35f, BodyArchetype.TALOS)
                     .withDescription("The bronze guardian of the island. One vein of ichor runs through it, "
                             + "and the shield never stops.")
-                    .withMovement(new SwingMovement((float) Math.toRadians(8.0), 40, SwingCurve.SMOOTH))
                     .withStats(75f, 75f, 0f, 0f, -25f, 0f, -60f, 25f)
                     .withTraits(List.of(new ImmunityTrait(EffectKind.DAZED), new ImmunityTrait(EffectKind.FREEZE)))
                     .withAbilities(List.of(
@@ -85,7 +80,6 @@ final class LabyrinthLevel {
     private static final RankedEnemy MINOTAUR = RankedEnemy.unique(
             EnemyDefinition.of("minotaur", "The Minotaur", 12000, 0, 0.5f, BodyArchetype.MINOTAUR)
                     .withDescription("Born of a queen and a bull, kept at the heart of the maze. It knows every turn.")
-                    .withMovement(new StrideMovement((float) Math.toRadians(12.0), 18))
                     .withStats(90f, 60f, 8f, 0f, 0f, 100f, 60f, 50f)
                     .withDisruption(new DisruptionAura(3.4375f, 0.65f, 1.5f))
                     .withTraits(List.of(new HurtSpeedTrait(2.05f), new ImmunityTrait(EffectKind.FREEZE)))

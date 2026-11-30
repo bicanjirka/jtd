@@ -19,18 +19,14 @@ import td.enemy.IdentifiedAbility;
 import td.enemy.IdentifiedTrait;
 import td.enemy.ImmunityTrait;
 import td.enemy.OnDeathTrigger;
-import td.enemy.PathDirectionalMovement;
 import td.enemy.PeriodicTrigger;
 import td.enemy.RadiusTarget;
 import td.enemy.Rank;
 import td.enemy.RankGrowth;
 import td.enemy.RankedEnemy;
 import td.enemy.RewindAction;
-import td.enemy.RotorMovement;
 import td.enemy.SelfTarget;
 import td.enemy.SpawnEnemiesAction;
-import td.enemy.SwingCurve;
-import td.enemy.SwingMovement;
 import td.path.PathColor;
 import td.path.Point;
 import td.path.smoothing.CornerSmoothing;
@@ -60,7 +56,6 @@ final class LastHourLevel {
     private static final RankedEnemy SANDLING = RankedEnemy
             .startingAt(EnemyDefinition.of("sandling", "Sandling", 70, 1, 1.5f, BodyArchetype.SANDLING)
                     .withDescription("A handful of the hour's sand, running down the glass. Hold it back and it is gone.")
-                    .withMovement(new PathDirectionalMovement())
                     .withAgility(25f)
                     .withIdentifiedTraits(List.of(crumble(4f))), RankGrowth.of(14f))
             .thenAt(Rank.SOLDIER, e -> e.withAdditionalTraits(List.of(crumble(7f))))
@@ -83,7 +78,6 @@ final class LastHourLevel {
     private static final RankedEnemy SAND_GRAIN = RankedEnemy
             .startingAt(EnemyDefinition.of("sandGrain", "Sand Grain", 25, 0, 1.7f, BodyArchetype.SANDLING)
                     .withDescription("A fistful of a Sandling, still running.")
-                    .withMovement(new PathDirectionalMovement())
                     .withAgility(25f)
                     .withIdentifiedTraits(List.of(crumble(4f))), RankGrowth.of(12f))
             .thenAt(Rank.BOSS, e -> e.withAdditionalTraits(List.of(crumble(15f))))
@@ -93,7 +87,6 @@ final class LastHourLevel {
     private static final RankedEnemy TIMEKEEPER = RankedEnemy
             .startingAt(EnemyDefinition.of("timekeeper", "Timekeeper", 130, 3, 1.0f, BodyArchetype.TIMEKEEPER)
                     .withDescription("Keeps the hour for the others: whatever they lose, it gives back.")
-                    .withMovement(new RotorMovement((float) Math.toRadians(5.0)))
                     .withIdentifiedAbilities(List.of(rewindAround(50))),
                     RankGrowth.stepped(210, 600, 1300, 2400).paying(4, 10, 26, 40))
             .thenAt(Rank.SOLDIER, e -> e.withAdditionalAbilities(List.of(rewindAround(40))))
@@ -114,7 +107,6 @@ final class LastHourLevel {
     private static final RankedEnemy GLASS_SENTINEL = RankedEnemy
             .startingAt(EnemyDefinition.of("glassSentinel", "Glass Sentinel", 156, 4, 0.8f, BodyArchetype.GLASS_SENTINEL)
                     .withDescription("Cut from the glass itself. A small hit only rings on it; a hard one shatters it.")
-                    .withMovement(new SwingMovement((float) Math.toRadians(6.0), 40, SwingCurve.SMOOTH))
                     .withStats(0f, 0f, 8f, 8f, 0f, -10f, -70f, 5f),
                     RankGrowth.stepped(230, 680, 2578, 4332).paying(5, 9, 24, 40))
             .thenAt(Rank.SOLDIER, e -> e.withPlating(15f).withInsulation(15f))
@@ -128,7 +120,6 @@ final class LastHourLevel {
             .startingAt(EnemyDefinition.of("sandReaver", "Sand Reaver", 110, 6, 1.28f, BodyArchetype.REAVER)
                     .withDescription("Sand packed hard into a brute. It runs faster as it is hurt, and when it falls, "
                             + "it falls apart.")
-                    .withMovement(new PathDirectionalMovement())
                     .withHealthDivisor(0.8f)
                     .withPlating(1f)
                     .withInsulation(1f)

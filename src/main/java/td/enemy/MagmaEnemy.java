@@ -28,7 +28,6 @@ final class MagmaEnemy {
         catalog.register(RankedEnemy
                 .startingAt(EnemyDefinition.of("magma", "Magma", 163, 3, 0.73f, BodyArchetype.MAGMA)
                                 .withDescription("A slow, fire-proof hulk of molten rock.")
-                                .withMovement(new PulseMovement(0.3f, 40, 20))
                                 .withMagicResist(50f)
                                 .withAgility(10f)
                                 .withResilience(70f)

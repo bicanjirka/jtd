@@ -18,7 +18,6 @@ final class TemplarEnemy {
         catalog.register(RankedEnemy
                 .startingAt(EnemyDefinition.of("templar", "Templar", 114, 3, 1.28f, BodyArchetype.TEMPLAR)
                         .withDescription("Spells slide off its ward; a blade does not.")
-                        .withMovement(new SwingMovement((float) Math.toRadians(6.0), 40, SwingCurve.SMOOTH))
                         .withMagicResist(50f),
                         RankGrowth.stepped(179, 502, 1367, 3349).paying(5, 8, 16, 26))
                 .thenAt(Rank.SOLDIER, e -> e

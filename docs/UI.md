@@ -204,7 +204,7 @@ are in `docs/features/shipped/FEATURE-board-look-revamp.md`.
 **Fixed looks.** What stands on the board is lit from the top left and shows its side down the screen; what lies on
 the ground (zone patches, path marks, range circles, a tower's shadow) stays flat. A tower's foundation never turns:
 only a head aims, and the Mortar has none, its barrel part of its posed body. A painted being faces along its path
-and steps as it walks, holding still when it stands; a spin or swing of its movement never turns it. The nest, its birds and missiles are in
+and steps as it walks, holding still when it stands. The nest, its birds and missiles are in
 the high air, so no missile is drawn behind a tower. A rank badge is painted upright, not turned with its enemy, and is
 one size on every enemy.
 

@@ -16,8 +16,6 @@ import td.enemy.ImmunityTrait;
 import td.enemy.KinFallenTrigger;
 import td.enemy.LeaveZoneAction;
 import td.enemy.OnDodgeTrigger;
-import td.enemy.PathDirectionalMovement;
-import td.enemy.PulseMovement;
 import td.enemy.RankedEnemy;
 import td.enemy.SelfTarget;
 import td.enemy.SpawnEnemiesAction;
@@ -48,7 +46,6 @@ final class StormTwinsEnemy {
     private static EnemyDefinition thunder() {
         return EnemyDefinition.of("thunder", "The Thunder", 4200, 40, 0.6f, BodyArchetype.THUNDER)
                 .withDescription("The slow half of the storm. It shakes the towers near it, and it never comes alone.")
-                .withMovement(new PulseMovement(0.06f, 40, 20))
                 .withStats(70f, 25f, 12f, 0f, 0f, 100f, 60f, 0f)
                 .withDisruption(new DisruptionAura(3.75f, 0.3f, 0.6f))
                 .withTraits(List.of(new ImmunityTrait(EffectKind.DAZED)))
@@ -61,7 +58,6 @@ final class StormTwinsEnemy {
     private static EnemyDefinition lightning() {
         return EnemyDefinition.of("lightning", "The Lightning", 2400, 40, 1.6f, BodyArchetype.LIGHTNING)
                 .withDescription("The quick half of the storm. Strike it where it will be, not where it is.")
-                .withMovement(new PathDirectionalMovement())
                 .withStats(0f, 60f, 0f, 5f, 50f, 100f, 0f, 0f)
                 .withTraits(List.of(
                         new HurtSpeedTrait(1.4f),
@@ -75,7 +71,6 @@ final class StormTwinsEnemy {
     private static EnemyDefinition thunderReborn() {
         return EnemyDefinition.of("thunderReborn", "The Thunder Reborn", 2600, 0, 0.7f, BodyArchetype.THUNDER)
                 .withDescription("Called back by the Lightning, louder than before.")
-                .withMovement(new PulseMovement(0.1f, 30, 10))
                 .withStats(90f, 35f, 16f, 0f, 0f, 100f, 60f, 0f)
                 .withDisruption(new DisruptionAura(4.375f, 0.45f, 0.8f))
                 .withTraits(List.of(new ImmunityTrait(EffectKind.DAZED)));
@@ -84,7 +79,6 @@ final class StormTwinsEnemy {
     private static EnemyDefinition lightningReborn() {
         return EnemyDefinition.of("lightningReborn", "The Lightning Reborn", 1500, 0, 2.0f, BodyArchetype.LIGHTNING)
                 .withDescription("Called back by the Thunder, quicker than before.")
-                .withMovement(new PathDirectionalMovement())
                 .withStats(0f, 80f, 0f, 7f, 65f, 100f, 0f, 0f)
                 .withTraits(List.of(
                         new HurtSpeedTrait(1.5f),

@@ -18,7 +18,6 @@ final class RelayEnemy {
         catalog.register(RankedEnemy
                 .startingAt(EnemyDefinition.of("relay", "Relay", 59, 1, 1.1f, BodyArchetype.RELAY)
                                 .withDescription("Calls for help when hurt; kill it in one blow.")
-                                .withMovement(new RotorMovement((float) Math.toRadians(2.0)))
                                 .withInsulation(15f)
                                 .withIdentifiedAbilities(List.of(alarm(1, Rank.GRUNT))),
                         RankGrowth.stepped(128, 405, 1184, 2731).paying(2, 2, 3, 3))

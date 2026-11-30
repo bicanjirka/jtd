@@ -21,7 +21,6 @@ final class GolemEnemy {
         catalog.register(RankedEnemy
                 .startingAt(EnemyDefinition.of("golemite", "Golemite", 50, 1, 0.9f, BodyArchetype.GOLEM)
                                 .withDescription("A chunk of a broken Golem: as hard, but far easier to break.")
-                                .withMovement(new SwingMovement((float) Math.toRadians(15.0), 30, SwingCurve.SMOOTH))
                                 .withArmor(35f)
                                 .withResilience(40f),
                         RankGrowth.of(18f))
@@ -34,7 +33,6 @@ final class GolemEnemy {
         catalog.register(RankedEnemy
                 .startingAt(EnemyDefinition.of("golem", "Golem", 222, 3, 0.65f, BodyArchetype.GOLEM)
                                 .withDescription("Slow, stone-skinned and hard to crack.")
-                                .withMovement(new SwingMovement((float) Math.toRadians(25.0), 50, SwingCurve.SMOOTH))
                                 .withArmor(35f)
                                 .withResilience(40f)
                                 .withIdentifiedAbilities(List.of(stoneSkin(80))),

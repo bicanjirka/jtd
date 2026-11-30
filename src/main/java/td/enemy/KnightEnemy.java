@@ -21,7 +21,6 @@ final class KnightEnemy {
         catalog.register(RankedEnemy
                 .startingAt(EnemyDefinition.of("knight", "Knight", 91, 3, 1.28f, BodyArchetype.SQUARE)
                         .withDescription("Heavy plates blunt physical hits; magic goes through.")
-                        .withMovement(new RotorMovement((float) Math.toRadians(5.0)))
                         .withArmor(25f)
                         .withMagicResist(25f)
                         .withPlating(2f)
@@ -45,7 +44,6 @@ final class KnightEnemy {
                 .build());
         catalog.register(EnemyDefinition.of("squire", "Squire", 300, 1, 1.28f, BodyArchetype.SQUARE)
                 .withDescription("Called in by a Knight boss to hold the line.")
-                .withMovement(new RotorMovement((float) Math.toRadians(5.0)))
                 .withArmor(35f)
                 .withMagicResist(25f)
                 .withPlating(8f));

@@ -36,7 +36,7 @@ final class TowerArtSheets5 {
             float x = (i % columns) * cellW + cellW / 2f;
             float y = (i / columns) * cellH + 15f;
             double facing = i % 2 == 0 ? 0 : Math.toRadians(140);
-            draws.add(new EnemyBodyDraw(looks[i], x, y, facing, facing, 9f, i == looks.length - 1 ? 0.6f : 0f,
+            draws.add(new EnemyBodyDraw(looks[i], x, y, facing, 9f, i == looks.length - 1 ? 0.6f : 0f,
                     td.ui.render.RankLook.GRUNT, 0f, 0f));
         }
         g.scale(zoom, zoom);
