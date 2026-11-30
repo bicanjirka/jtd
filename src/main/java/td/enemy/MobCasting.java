@@ -107,11 +107,6 @@ public final class MobCasting {
         return now == null ? Optional.empty() : Optional.of(now.shown());
     }
 
-    /** How its last cast ended, released or broken. */
-    Optional<CastEnd> lastEnd() {
-        return Optional.ofNullable(this.lastEnd);
-    }
-
     /** How its last cast ended, if no more than {@code ticks} before {@code gameTime}. */
     public Optional<CastEnd> endedWithin(int gameTime, int ticks) {
         CastEnd end = this.lastEnd;

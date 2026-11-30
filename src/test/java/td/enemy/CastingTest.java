@@ -56,7 +56,7 @@ class CastingTest {
 
         assertThat(shieldedEarly).isFalse();
         assertThat(shielded(mob)).isTrue();
-        assertThat(mob.casting().lastEnd()).map(CastEnd::outcome).contains(CastOutcome.RELEASED);
+        assertThat(mob.casting().endedWithin(RELEASE_TICK, RELEASE_TICK)).map(CastEnd::outcome).contains(CastOutcome.RELEASED);
     }
 
     @Test
@@ -94,7 +94,7 @@ class CastingTest {
         mob.clearEffects();
         EnemyFixtures.tickEnemies(this.world, PERIOD + 4, 2 * PERIOD + 2);
 
-        assertThat(mob.casting().lastEnd()).map(CastEnd::outcome).contains(CastOutcome.BROKEN);
+        assertThat(mob.casting().endedWithin(2 * PERIOD + 2, 2 * PERIOD + 2)).map(CastEnd::outcome).contains(CastOutcome.BROKEN);
         assertThat(mob.casting().windUp()).isEmpty();
         assertThat(shielded(mob)).isFalse();
     }
@@ -128,7 +128,7 @@ class CastingTest {
 
         assertThat(castingAfterOrdinaryHit).isTrue();
         assertThat(mob.casting().windUp()).isEmpty();
-        assertThat(mob.casting().lastEnd()).map(CastEnd::outcome).contains(CastOutcome.BROKEN);
+        assertThat(mob.casting().endedWithin(PERIOD + 3, PERIOD + 3)).map(CastEnd::outcome).contains(CastOutcome.BROKEN);
     }
 
     @Test

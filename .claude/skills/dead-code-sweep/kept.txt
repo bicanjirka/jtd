@@ -68,6 +68,9 @@ td/tower/TowerModifiers.flatPenetration
 td/tower/TowerModifiers.bounty
 td/stat/StatModifiers.flat
 
+# The hit that breaks a cast, until a tower node lands it (TODO.md, "A tower node that breaks casts by hitting").
+td/damage/AttackProfile.interrupting
+
 # Fixtures many tests build on.
 td/tower/upgrade/UpgradeTree.none
 td/tower/upgrade/UpgradeTree.of
