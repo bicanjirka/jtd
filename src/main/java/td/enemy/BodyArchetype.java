@@ -2,7 +2,7 @@ package td.enemy;
 
 /**
  * The closed set of body shapes an {@link EnemyDefinition} is drawn as, and the size of each: what a hit and a
- * selection measure. The UI's look table owns every shape and colour.
+ * selection measure. The UI's beings own every shape and colour.
  */
 public enum BodyArchetype {
     CIRCLE,
@@ -84,7 +84,9 @@ public enum BodyArchetype {
             case SQUARE, TRIANGLE, GHOST, COURIER, SKIRMISHER, RELAY, TEMPLAR, REAVER, MIRAGE, HERALD, DRONE, NURSE, MENDER ->
                     radiusAtRank(rank, 8.7f, 9.6f, 10.7f, 12.5f, 16f);
             case HORNET, TIMEKEEPER -> radiusAtRank(rank, 8.1f, 8.8f, 9.9f, 12.2f, 16.9f);
-            case JUGGERNAUT, BRONZE_BULL, GALE -> radiusAtRank(rank, 9.5f, 10.3f, 11.6f, 14.9f, 21.6f);
+            case JUGGERNAUT, GALE -> radiusAtRank(rank, 9.5f, 10.3f, 11.6f, 14.9f, 21.6f);
+            // The small cousin of a bigger beast: even as a Boss it stands clearly below it.
+            case BRONZE_BULL -> radiusAtRank(rank, 9.2f, 9.9f, 10.8f, 12.4f, 14.5f);
         };
     }
 
