@@ -16,6 +16,11 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **The White tower** (`docs/features/shipped/FEATURE-tower-visual-polish.md`): a third Aerie identity, pure and white; its
   look (`TowerLook.WHITE`, eagles for birds) comes with the visual polish, unused on purpose. It needs a name, a node
   and a missile of its own. Idea only.
+- **Enemy casting** (`docs/features/FEATURE-enemy-casting.md`): wind-ups with a cast bar, focused casts that stand,
+  interrupts, cast speed, release flourishes. Request written.
+- **A tower node that breaks casts by hitting**: the hit interrupt from enemy casting, adopted by an upgrade node.
+  Idea only.
+- **Casts that shorten with rank**: a Boss winds up faster than a Grunt. Idea only.
 - **Call-to-arms banner**: wherever an enemy will call reinforcements (a Relay, a Knight boss, a Keeper), a banner on
   the board, clickable for what will come and when, with a bar to the next call and a count of the calls left.
   Idea only.
