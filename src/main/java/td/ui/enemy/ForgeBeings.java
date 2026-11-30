@@ -122,7 +122,7 @@ final class ForgeBeings {
         double live = 1 - gone;
         double wave = Math.sin(2 * Math.PI * gait);
         Color body = BeingPainter.mix(new Color(251, 177, 63), new Color(70, 62, 60), gone);
-        Color tip = BeingPainter.mix(new Color(240, 112, 44), new Color(60, 54, 52), gone);
+        Color tip = BeingPainter.mix(new Color(234, 128, 72), new Color(60, 54, 52), gone);
         return new BeingSketch()
                 .hover((0.42 + 0.08 * wave) * (1 - 0.6 * gone))
                 .limb(-0.16, 0, 0.72, 0.38, -0.3, 0.2 * wave, (2.9 + 0.25 * Math.cos(2 * Math.PI * gait)) * (1 - 0.6 * gone), 0.01,
