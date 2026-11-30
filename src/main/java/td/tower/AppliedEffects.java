@@ -7,6 +7,7 @@ import td.tower.upgrade.Mechanic;
 import td.tower.upgrade.UpgradeNode;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,7 +39,8 @@ final class AppliedEffects {
                         .add(new AppliedEffect.Source(node.displayName(), proc.describe())));
             }
             for (Mechanic mechanic : this.upgrades.mechanics().catalogue().mechanicsOf(node)) {
-                for (Term term : mechanic.applies()) {
+                // A set has no order of its own; the sheet lists them the same way every run.
+                for (Term term : mechanic.applies().stream().sorted(Comparator.comparing(Term::key)).toList()) {
                     byTerm.computeIfAbsent(term, _ -> new ArrayList<>())
                             .add(new AppliedEffect.Source(node.displayName(), mechanic.describe(now)));
                 }
