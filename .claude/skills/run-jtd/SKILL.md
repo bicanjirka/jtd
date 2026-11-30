@@ -184,6 +184,14 @@ Both previews reach only `EnemyCatalog.builtIn()` ids. For a level's own or a ma
 write a scratch class that registers a `RankedEnemy.cloneAs` copy with `EnemyCatalog.register` and renders like
 `PreviewBoard.render`.
 
+## EnemyRosterSheets - the beings' art, for iterating on it and reviewing it
+
+`java -Djava.awt.headless=true -cp "$CP" EnemyRosterSheets <outDir> <LOOK,LOOK,...|all> [gif] [floor=<level index>]`
+(`EnemyLook` names). Painted through the game's own painter, at each look's real body radius on its level's floor
+(`floor=` picks another): one `<look>.png` each with eight facings at 1x and 3x, the five ranks, six stride poses, a
+cast winding up, a death and the cloaked ghost; `line-up.png`, every given look as Grunt and Boss at 1x and 2x side by
+side; with `gif`, `walk.gif`, the first eight walking a ring. A look still drawn as one outline renders too.
+
 ## PreviewIcons - every term's face
 
 `java -cp "$CP" PreviewIcons [out.png]` (default `shots/icons.png`). A contact sheet of every effect, tower

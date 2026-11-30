@@ -4,6 +4,7 @@ import td.ui.tower.SpellPainter;
 
 import td.ui.enemy.EnemyPainter;
 
+import td.ui.paint.SceneLight;
 import td.ui.render.EnemyDraw;
 import td.ui.render.EnemyOverlayDraw;
 
@@ -16,11 +17,18 @@ import java.util.List;
  */
 public final class EnemyArtGame {
 
+    private static final EnemyPainter PAINTER = new EnemyPainter(SpellPainter::paintRune);
+
     private EnemyArtGame() {
     }
 
     /** Enemy bodies, then their rank badges and affix pips, as the wave preview paints them. */
     public static void paintEnemies(Graphics2D g, List<EnemyDraw> enemies, List<EnemyOverlayDraw> badges) {
-        new EnemyPainter(SpellPainter::paintRune).paintEnemies(g, enemies, badges);
+        PAINTER.paintEnemies(g, enemies, badges);
+    }
+
+    /** One body, fade or emission under a level's light, as the board paints it. */
+    public static void paintEnemy(Graphics2D g, EnemyDraw enemy, SceneLight light) {
+        PAINTER.paintEnemy(g, enemy, light);
     }
 }

@@ -13,13 +13,6 @@ code, not by the game. Two concepts, the second made after the first was reviewe
 | `*-motion.png` | One stride in six poses, a cast winding up, a death by material |
 | `*-walk.gif` | The pilots walking a ring at 2.5x and 1x: gait and turning together |
 
-The lab is in `.claude/skills/run-jtd`: `td/ui/enemy/EnemyPainterly.java` (the painted beings),
-`td/ui/enemy/EnemyConcepts.java` (the pilots, poses and the built figures) and `EnemyConceptSheets.java` (the sheets).
-From the repository root, after `mvn -q compile` and with `target/runtime-classpath.txt` in place (run-jtd's
-`SKILL.md`):
-
-```bash
-CP="target/classes;.claude/skills/run-jtd;$(cat target/runtime-classpath.txt)"
-javac -cp "$CP" -d target/enemy-lab .claude/skills/run-jtd/td/ui/enemy/EnemyConcepts.java .claude/skills/run-jtd/td/ui/enemy/EnemyPainterly.java .claude/skills/run-jtd/Film.java .claude/skills/run-jtd/EnemyConceptSheets.java
-java -Djava.awt.headless=true -cp "target/enemy-lab;$CP" EnemyConceptSheets docs/features/enemy-visual-revamp-art painted gif   # or: figures gif
-```
+These PNGs are history: the lab code that drew them is gone, and the painted beings are now the game's own
+(`src/main/java/td/ui/enemy`). The game's beings are rendered by the roster sheet tool, `EnemyRosterSheets` in
+`.claude/skills/run-jtd`; its command is in run-jtd's `SKILL.md`.
