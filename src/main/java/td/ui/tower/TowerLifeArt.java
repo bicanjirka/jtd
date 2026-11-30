@@ -10,6 +10,7 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Shape;
+import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Arc2D;
 import java.awt.geom.Ellipse2D;
@@ -274,7 +275,8 @@ final class TowerLifeArt {
     /**
      * The birds circling a quiet Aerie's top. Each keeps its own ring, height, speed and wing beat, all from the seed,
      * so two towers never fly alike; they come in one after another from far and high, and scatter, climbing and
-     * beating faster, once the tower fights.
+     * beating faster, once the tower fights. They circle wider and higher than the nest, so its missiles and the birds
+     * read as two rings, not one crowd.
      */
     static void birds(Graphics2D g2, FlockDraw birds) {
         Flock flock = flockOf(birds.look());
@@ -295,10 +297,10 @@ final class TowerLifeArt {
             double far = 1 - Easing.inOut(in);
             double away = Math.pow(out, 1.6);
             double wander = 1 + BIRD_WANDER * Math.sin(seconds * (0.25 + 0.2 * h1) + h3 * 6.28);
-            double ring = (0.36 + 0.16 * h1) * wander * (1 + BIRD_COME_FROM * far + BIRD_FLEE_TO * away) * scale;
+            double ring = (0.70 + 0.25 * h1) * wander * (1 + BIRD_COME_FROM * far + BIRD_FLEE_TO * away) * scale;
             int turn = flock.ragged() && i % 3 == 2 ? -flock.turn() : flock.turn();
             double a = turn * seconds * flock.speed() * (0.8 + 0.4 * h2) + h3 * 2 * Math.PI;
-            double rise = 0.10 + 0.24 * h2 + 0.03 * Math.sin(seconds * 0.9 + i * 2.1) + BIRD_COME_HIGH * far
+            double rise = 0.55 + 0.35 * h2 + 0.03 * Math.sin(seconds * 0.9 + i * 2.1) + BIRD_COME_HIGH * far
                     + BIRD_FLEE_HIGH * Math.pow(out, 1.3);
             double x = birds.centerX() + Math.cos(a) * ring;
             double y = birds.centerY() + Math.sin(a) * ring * ORBIT_SQUASH - TowerFoundations.LIFT * rise * scale;
@@ -322,31 +324,35 @@ final class TowerLifeArt {
         return from + d * share;
     }
 
+    /**
+     * One bird with open wings drawn as strokes and a slim body, so it never reads as one of the nest's filled darts; a
+     * ragged bird's wing tips fray into a second, shorter feather.
+     */
     private static void bird(Graphics2D g2, Flock flock, double x, double y, double heading, double beat, double span,
                              double alpha) {
         AffineTransform save = g2.getTransform();
+        Stroke stroke = g2.getStroke();
         g2.translate(x, y);
         g2.rotate(heading);
         if (flock.trail() > 0) {
             glow(g2, -span * 0.5, 0, span * flock.trail(), flock.color(), 0.5 * alpha);
         }
-        double reach = span / 2 * (0.62 + 0.38 * Math.abs(beat));
-        double sweep = span * (-0.16 + 0.14 * beat);
+        double reach = span / 2 * (0.70 + 0.30 * Math.abs(beat));
+        double sweep = span * (0.10 + 0.22 * beat);
         g2.setColor(faded(flock.color(), alpha));
+        g2.setStroke(new BasicStroke((float) (span * 0.10), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         for (int side = -1; side <= 1; side += 2) {
             Path2D.Double wing = new Path2D.Double();
-            wing.moveTo(span * 0.14, 0);
-            wing.quadTo(span * 0.16, side * reach * 0.6, sweep, side * reach);
+            wing.moveTo(0, 0);
+            wing.quadTo(span * 0.10, side * reach * 0.5, -sweep, side * reach);
             if (flock.ragged()) {
-                wing.lineTo(sweep - span * 0.05, side * reach * 0.70);
-                wing.lineTo(sweep - span * 0.16, side * reach * 0.62);
+                wing.moveTo(-sweep * 0.6, side * reach * 0.72);
+                wing.lineTo(-sweep * 0.6 - span * 0.14, side * reach * 0.78);
             }
-            wing.lineTo(-span * 0.14, side * reach * 0.30);
-            wing.lineTo(-span * 0.10, 0);
-            wing.closePath();
-            g2.fill(wing);
+            g2.draw(wing);
         }
-        g2.fill(new Ellipse2D.Double(-span * 0.26, -span * 0.09, span * 0.52, span * 0.18));
+        g2.fill(new Ellipse2D.Double(-span * 0.16, -span * 0.06, span * 0.30, span * 0.12));
+        g2.setStroke(stroke);
         g2.setTransform(save);
     }
 }
