@@ -159,7 +159,7 @@ final class SniperEffectFrameBuilder {
     private record Body(float feet, float lift) {
 
         static Body of(EnemyMob enemy) {
-            EnemyLook look = enemy.accept(mob -> EnemyFrameBuilder.lookFor(mob.archetype()));
+            EnemyLook look = enemy.accept(mob -> EnemyFrameBuilder.lookFor(mob.definition().archetype()));
             EnemyLooks.Form form = EnemyLooks.of(look).form();
             float height = form.height() * enemy.getBodyScale();
             float hover = form.hover() * enemy.getBodyScale();
@@ -194,8 +194,8 @@ final class SniperEffectFrameBuilder {
                 + (Math.sin(aim) * LENS_ALONG_CELLS + Math.cos(aim) * LENS_ACROSS_CELLS) * this.scale
                 - TowerAnchors.LIFT * (anchors.top() + LENS_ABOVE_CELLS) * this.scale);
         DefinedEnemyMob mob = target.accept(defined -> defined);
-        float atX = this.frame.lerp(mob.getPrevX(), mob.getX());
-        float atY = this.frame.lerp(mob.getPrevY(), mob.getY());
+        float atX = this.frame.lerp(mob.appearance().prevX(), mob.getX());
+        float atY = this.frame.lerp(mob.appearance().prevY(), mob.getY());
         Body body = Body.of(target);
         this.frame.add(new LaserDraw(lensX, lensY, atX, atY + body.feet() - body.lift(), this.scale,
                 (float) this.animationSeconds));

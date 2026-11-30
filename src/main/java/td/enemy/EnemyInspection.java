@@ -67,7 +67,7 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
      * {@code mob} as it is now, read from its parts, so a new field adds no public query to the mob;
      * {@link DefinedEnemyMob#inspect()} is the way in.
      */
-    static EnemyInspection of(DefinedEnemyMob mob) {
+    static EnemyInspection of(DefinedEnemyMob mob, EnemyCatalog catalog) {
         ActiveEffects live = mob.liveEffects();
         EnemyDefinition definition = mob.definition();
         Map<EnemyStat, Float> stats = new EnumMap<>(EnemyStat.class);
@@ -95,14 +95,13 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
         List<TraitEntry> traitEntries = new ArrayList<>(traitEntries(definition, ownSlot));
         definition.disruption().ifPresent(aura -> traitEntries
                 .add(TraitEntry.of(TraitTerm.JAM, AbilityText.jam(aura))));
-        EnemyCatalog catalog = mob.enemyCatalog();
         AbilityText.Words words = new AbilityText.Words(
                 id -> catalog.contains(id) ? catalog.get(id).displayName() : id);
         List<AbilityEntry> abilityEntries = abilityEntries(definition, ownSlot, words);
         List<AffixEntry> affixes = definition.affixes().stream()
                 .map(carried -> new AffixEntry(carried, traitEntries(definition, TraitId.of(carried.affix())::equals),
                         abilityEntries(definition, TraitId.of(carried.affix())::equals, words))).toList();
-        return new EnemyInspection(definition.title(), definition.description(), mob.getRank(), mob.archetype(),
+        return new EnemyInspection(definition.title(), definition.description(), mob.getRank(), definition.archetype(),
                 (mob.getHealth() + DamageUnits.PER_POINT - 1) / DamageUnits.PER_POINT, mob.getMaxHealthPoints(), mob.credits(), stats, effects,
                 mob.fate(), mob.dodges(), baseStats, immunities, affixes, traitEntries,
                 abilityEntries, breakdowns, definition.livesOnLeak());

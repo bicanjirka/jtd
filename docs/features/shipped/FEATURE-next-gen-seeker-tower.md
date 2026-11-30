@@ -134,7 +134,7 @@ the Stormcaller. There is no turning head: the moving part is the nest. Drawn in
 - **A missile** is a `LoadedMissile`, drawn by `MissileArt` alike in the nest, in flight (`MissileDraw`, on the
   missile's own heading) and in the pane's nest row. A missile leaves from the tower's centre on the ring's tangent.
 - The Release cue's halo on each missile belongs to the nest (`NestDraw.releaseReady`), not to the pose.
-- **The freeze** is coloured by its `IceKind` (`DefinedEnemyMob.lastIce`): `EnemyIceDraw` carries an `IceLook`, and the
+- **The freeze** is coloured by its `IceKind` (`MobAppearance.lastIce`): `EnemyIceDraw` carries an `IceLook`, and the
   tint and thaw shards have a look per ice. **Ice Wake** is an `IceWakeDraw` round each enemy in
   `SeekerTower.iceWakes()`, **Shatter** shard streaks from `SeekerTower.shatterMarks()`.
 

@@ -7,8 +7,6 @@ import td.damage.DamageUnits;
 import td.effect.ActiveEffects;
 import td.effect.Effect;
 import td.effect.EffectKind;
-import td.effect.IceKind;
-import td.effect.ShieldGauge;
 import td.enemy.MobMoments.Moment;
 import td.path.Vec2;
 import td.stat.EnemyStat;
@@ -17,7 +15,6 @@ import td.world.GameWorld;
 
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Set;
@@ -45,13 +42,13 @@ public final class DefinedEnemyMob implements EnemyMob {
     // The one live set: its effects change it, its stats and every query read it.
     private final ActiveEffects activeEffects;
     private final PathMotion motion;
-    private final BodyPose pose;
     private final MobMoments moments = new MobMoments();
     private final MobLife life;
     private final MobTrace trace;
     private final MobHealth health;
     private final HitLanding landing;
     private final MobRecovery recovery;
+    private final MobAppearance appearance;
     private final MobStats stats;
     private final long id;
 
@@ -83,9 +80,10 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.recovery = new MobRecovery(this.health, this.effects, this.moments, this.stats, this::kill);
         this.bodyScale = definition.archetype().radiusOn(gameWorld.getBoard().scale(), rank) * spawnParameters.sizeMultiplier();
         this.motion = new PathMotion(gameWorld.level().pathAt(this.pathIndex), spawnParameters.localOffset(), gameWorld::getBoard);
-        this.pose = new BodyPose(definition.movement());
         this.life = new MobLife(spawnParameters.delayTicks(), gameWorld.enemies(), this.moments);
         this.trace = new MobTrace(this.id, definition, rank, this.health, this.stats, this.activeEffects, this.life);
+        this.appearance = new MobAppearance(definition.movement(), this.bodyScale, this.motion, this.life, this.effects,
+                this.recovery);
     }
 
     public <R> R accept(EnemyMobVisitor<R> visitor) {
@@ -95,6 +93,11 @@ public final class DefinedEnemyMob implements EnemyMob {
     /** When each thing last happened to it, for the frame build and its own triggers to read. */
     public MobMoments moments() {
         return this.moments;
+    }
+
+    /** How it appears between the last tick and this one, for the frame build. */
+    public MobAppearance appearance() {
+        return this.appearance;
     }
 
     /** What it is casting and how its last cast ended, for the frame build. */
@@ -195,41 +198,12 @@ public final class DefinedEnemyMob implements EnemyMob {
         return this.bodyScale;
     }
 
-    public BodyArchetype archetype() {
-        return this.definition.archetype();
-    }
-
-    public Optional<SupportAura> supportAura() {
-        return this.definition.supportAura();
-    }
-
     public double getX() {
         return this.motion.x();
     }
 
     public double getY() {
         return this.motion.y();
-    }
-
-    /**
-     * Position as of the previous tick, the interpolation source; equal to the current position at
-     * spawn.
-     */
-    public double getPrevX() {
-        return this.motion.prevX();
-    }
-
-    public double getPrevY() {
-        return this.motion.prevY();
-    }
-
-    /** The size it is drawn at: its body scale, swollen if its movement pulses. */
-    public float getDrawScale() {
-        return this.pose.drawScale(this.bodyScale, this.life.ticksLived());
-    }
-
-    public double getFacingRadians() {
-        return this.pose.facingRadians(this.life.ticksLived(), this.motion.facingRadians());
     }
 
     public int getProgression() {
@@ -291,10 +265,6 @@ public final class DefinedEnemyMob implements EnemyMob {
     /** The board's cell size in pixels. */
     public float cellSize() {
         return this.gameWorld.getBoard().scale();
-    }
-
-    EnemyCatalog enemyCatalog() {
-        return this.gameWorld.getEnemyCatalog();
     }
 
     /**
@@ -371,11 +341,6 @@ public final class DefinedEnemyMob implements EnemyMob {
         return this.activeEffects.has(kind);
     }
 
-    /** The active shield's pool, in points. */
-    public ShieldGauge shieldGauge() {
-        return this.activeEffects.shieldGauge();
-    }
-
     @Override
     public List<Effect> activeEffects() {
         return this.activeEffects.effects();
@@ -408,16 +373,11 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     @Override
     public EnemyInspection inspect() {
-        return EnemyInspection.of(this);
+        return EnemyInspection.of(this, this.gameWorld.getEnemyCatalog());
     }
 
     public Set<EffectKind> activeEffectKinds() {
         return this.activeEffects.activeKinds();
-    }
-
-    /** What its freeze is made of, or the last one's once it thawed. */
-    public IceKind lastIce() {
-        return this.effects.lastIce();
     }
 
     /** Spawned, on the board and alive. */
@@ -547,25 +507,11 @@ public final class DefinedEnemyMob implements EnemyMob {
         if (this.life.ticksLived() % MobHealth.SAMPLE_TICKS == 0) {
             this.health.record();
         }
-        this.pose.turn();
         if (this.isSilenced()) {
             this.abilities.breakCast(this, gameTime);
         } else {
             this.abilities.evaluate(this, this.gameWorld, gameTime);
         }
-    }
-
-    /**
-     * The share of its full health coming back each second, whatever the source; {@code 0} once dead, and whenever
-     * {@link MobRecovery#healingPerSecond} says nothing comes back.
-     */
-    public float healingPerSecond() {
-        return this.isDead() ? 0f : this.recovery.healingPerSecond();
-    }
-
-    /** How full a fading level or pool is, from 0 to 1; empty for any other kind, or when it isn't active. */
-    public OptionalDouble effectFullness(EffectKind kind) {
-        return this.activeEffects.fullness(kind);
     }
 
     /** What spirit makes its recovery worth: regeneration restores this many times itself, a shield holds as much. */

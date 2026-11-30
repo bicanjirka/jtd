@@ -79,7 +79,7 @@ class EnemyZoneTest {
         walker.jumpToDistance(mine.x());
         this.world.zones().doTick(armed + 2);
 
-        assertThat(walker.shieldGauge().max()).isEqualTo(20f);
+        assertThat(walker.appearance().shield().max()).isEqualTo(20f);
         assertThat(miner.hasEffect(EffectKind.SHIELD)).isFalse();
         assertThat(this.world.zones().zones()).doesNotContain(mine);
     }

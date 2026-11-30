@@ -232,15 +232,15 @@ class DefinedEnemyMobTest {
         context.setPath(LevelFixtures.straightPath(10, 0, 10));
         DefinedEnemyMob mob = EnemyFixtures.plainMob(context, 50, 3);
 
-        assertThat(mob.getPrevX()).isEqualTo(mob.getX());
-        assertThat(mob.getPrevY()).isEqualTo(mob.getY());
+        assertThat(mob.appearance().prevX()).isEqualTo(mob.getX());
+        assertThat(mob.appearance().prevY()).isEqualTo(mob.getY());
         double spawnX = mob.getX();
         double spawnY = mob.getY();
 
         mob.doTick(1);
 
-        assertThat(mob.getPrevX()).isEqualTo(spawnX);
-        assertThat(mob.getPrevY()).isEqualTo(spawnY);
+        assertThat(mob.appearance().prevX()).isEqualTo(spawnX);
+        assertThat(mob.appearance().prevY()).isEqualTo(spawnY);
         assertThat(mob.getX()).isNotEqualTo(spawnX);
     }
 
@@ -258,8 +258,8 @@ class DefinedEnemyMobTest {
         }
 
         // wrapping to the start is a teleport; prev must not span the board
-        assertThat(mob.getPrevX()).isEqualTo(mob.getX());
-        assertThat(mob.getPrevY()).isEqualTo(mob.getY());
+        assertThat(mob.appearance().prevX()).isEqualTo(mob.getX());
+        assertThat(mob.appearance().prevY()).isEqualTo(mob.getY());
     }
 
     @Test

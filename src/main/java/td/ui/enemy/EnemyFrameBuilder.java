@@ -323,8 +323,8 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
 
     /** Adds what is drawn on a live enemy, back to front; a later layer never hides what an earlier one reports. */
     private void liveBody(EnemyLook look, DefinedEnemyMob mob, float scale, double facingRadians, Optional<SupportAura> supportAura) {
-        float x = lerp(mob.getPrevX(), mob.getX(), this.interpolationAlpha);
-        float y = lerp(mob.getPrevY(), mob.getY(), this.interpolationAlpha);
+        float x = lerp(mob.appearance().prevX(), mob.getX(), this.interpolationAlpha);
+        float y = lerp(mob.appearance().prevY(), mob.getY(), this.interpolationAlpha);
         this.foot = y;
         float visibility = 1f - EnemyBadgeFrameBuilder.cloakProgress(mob, this.gameTime);
         Set<EffectKind> active = mob.activeEffectKinds();
@@ -342,9 +342,9 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         double facing = active.contains(EffectKind.DAZED)
                 ? facingRadians + Math.sin(this.animationSeconds * DAZE_SWAY_RATE + seed) * DAZE_SWAY_RADIANS
                 : facingRadians;
-        float drawScale = mob.getDrawScale();
+        float drawScale = mob.appearance().drawScale();
 
-        if (active.contains(EffectKind.BLEEDING) && (mob.getX() != mob.getPrevX() || mob.getY() != mob.getPrevY())) {
+        if (active.contains(EffectKind.BLEEDING) && (mob.getX() != mob.appearance().prevX() || mob.getY() != mob.appearance().prevY())) {
             this.add(this.draws, new EnemyEmissionDraw(EnemyEmissionLook.BLEED, x, y, hull, 1f, seed, this.animationSeconds, visibility));
         }
         this.add(this.draws, new EnemyBodyDraw(look, x, y, facing, drawScale, 1f - visibility));
@@ -358,7 +358,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             this.emit(EnemyEmissionLook.CHILL, x, y, hull, level, seed, visibility);
         }
         int iceVariant = (int) Math.floorMod(mob.id(), EnemyEffects.iceVariants());
-        IceKind ice = mob.lastIce();
+        IceKind ice = mob.appearance().lastIce();
         if (active.contains(EffectKind.FREEZE)) {
             this.add(this.overlayDraws, new EnemyTintDraw(look, x, y, facing, drawScale, tintOf(ice), 1f, visibility));
             this.add(this.overlayDraws, new EnemyIceDraw(iceLookOf(ice), x, y, iceScale, iceVariant, seed, this.animationSeconds,
@@ -434,7 +434,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     }
 
     private float fullness(DefinedEnemyMob mob, EffectKind kind) {
-        return (float) mob.effectFullness(kind).orElse(0.0);
+        return (float) mob.appearance().fullness(kind).orElse(0.0);
     }
 
     /** How strongly plus signs rise, from {@code 0} for none: at the most for a while after health is turned back. */
@@ -442,7 +442,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         if (EnemyMomentFrameBuilder.within(mob.moments().ticksSince(Moment.REWIND, this.gameTime), REWIND_HEAL_DURATION_TICKS)) {
             return 1f;
         }
-        return Math.min(1f, mob.healingPerSecond() / MOST_HEALING_PER_SECOND);
+        return Math.min(1f, mob.appearance().healingPerSecond() / MOST_HEALING_PER_SECOND);
     }
 
 
@@ -543,14 +543,14 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     public static EnemyBodyDraw bodyOf(EnemyMob enemy, double interpolationAlpha) {
         return enemy.accept(mob -> {
             boolean dead = mob.isDead();
-            float x = dead ? (float) mob.getX() : lerp(mob.getPrevX(), mob.getX(), interpolationAlpha);
-            float y = dead ? (float) mob.getY() : lerp(mob.getPrevY(), mob.getY(), interpolationAlpha);
-            return new EnemyBodyDraw(lookFor(mob.archetype()), x, y, mob.getFacingRadians(), mob.getDrawScale(),
+            float x = dead ? (float) mob.getX() : lerp(mob.appearance().prevX(), mob.getX(), interpolationAlpha);
+            float y = dead ? (float) mob.getY() : lerp(mob.appearance().prevY(), mob.getY(), interpolationAlpha);
+            return new EnemyBodyDraw(lookFor(mob.definition().archetype()), x, y, mob.appearance().facingRadians(), mob.appearance().drawScale(),
                     mob.isHidden() ? 1f : 0f);
         });
     }
 
     public Void visitDefined(DefinedEnemyMob mob) {
-        return this.body(lookFor(mob.archetype()), mob, mob.getBodyScale(), mob.getFacingRadians(), mob.supportAura());
+        return this.body(lookFor(mob.definition().archetype()), mob, mob.getBodyScale(), mob.appearance().facingRadians(), mob.definition().supportAura());
     }
 }

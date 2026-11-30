@@ -57,7 +57,7 @@ final class EnemyBarsFrameBuilder {
 
     /** All its shields on the health bar's scale, so the two compare directly. */
     private static EnemyBarsDraw.Bar shieldBar(DefinedEnemyMob mob) {
-        float share = mob.shieldGauge().remaining() / mob.getMaxHealthPoints();
+        float share = mob.appearance().shield().remaining() / mob.getMaxHealthPoints();
         return new EnemyBarsDraw.Bar(EnemyBarLook.SHIELD, Math.clamp(share, SHIELD_BAR_MIN_FILL, 1f));
     }
 

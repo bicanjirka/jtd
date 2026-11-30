@@ -114,8 +114,8 @@ class EnemyFrameBuilderTest {
 
         EnemyBodyDraw draw = bodyDrawAt(enemy, 1, 0.0);
 
-        assertThat(draw.x()).isEqualTo((float) mob.getPrevX());
-        assertThat(draw.y()).isEqualTo((float) mob.getPrevY());
+        assertThat(draw.x()).isEqualTo((float) mob.appearance().prevX());
+        assertThat(draw.y()).isEqualTo((float) mob.appearance().prevY());
     }
 
     @Test
@@ -137,8 +137,8 @@ class EnemyFrameBuilderTest {
         EnemyMob enemy = EnemyFixtures.plainMob(context, 50, 3);
         DefinedEnemyMob mob = (DefinedEnemyMob) enemy;
         enemy.doTick(1);
-        float expectedX = (float) ((mob.getPrevX() + mob.getX()) / 2.0);
-        float expectedY = (float) ((mob.getPrevY() + mob.getY()) / 2.0);
+        float expectedX = (float) ((mob.appearance().prevX() + mob.getX()) / 2.0);
+        float expectedY = (float) ((mob.appearance().prevY() + mob.getY()) / 2.0);
 
         EnemyBodyDraw draw = bodyDrawAt(enemy, 1, 0.5);
 
