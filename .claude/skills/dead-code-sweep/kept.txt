@@ -1,0 +1,87 @@
+# What the sweep finds but jTD keeps on purpose. One entry a line: a class (td/pkg/Name, $ for a nested one) keeps
+# every candidate in it; class.member keeps that member under any descriptor (<init> for a constructor).
+# An entry leaves when what it waits for lands or the plan is dropped; never add one to quiet a member nothing needs.
+
+# Entry points and classes reached only through constants, nested types or annotations.
+td/Main
+td/tower/TowerFactory.<init>
+td/balance/DefencePricer
+td/tower/upgrade/RangeNodes
+td/util/ThreadConfined
+td/util/TickRate
+
+# Called by the skill tools, which compile against target/classes by hand.
+td/balance/BookPage.publish
+td/board/BoardGround.farFloorRgb
+td/ui/render/TowerSpriteDraw.still
+td/ui/tower/TowerSprites.paint
+td/ui/tower/TowerSprites.paintStill
+td/enemy/EnemyCatalog.spawn
+td/ui/render/TowerPose.fired
+
+# Read-only seams a test watches the game through.
+td/ui/enemy/EnemyFrameBuilder.buildOverlays
+td/ui/hud/PanelTowerInfo.shownSheet
+td/world/LoadedLevel.withCatalog
+td/ui/hud/StatusIcon.readout
+td/ui/hud/DevFieldSlots.labels
+td/tower/mortar/MortarTower.shellProfiles
+td/tower/mortar/ShellKind.extraPoints
+td/tower/obelisk/SonarSweep.radiansPerTick
+td/tower/TowerUse.allUnused
+td/balance/PlayRecord$Result.livesLost
+td/balance/PlayRecord$Result.won
+
+# Catalogue checks: a test walks every entry through them.
+td/ui/sheet/StatLooks.all
+td/ui/paint/PictogramCatalogue.keys
+td/tower/TowerStat.universal
+td/tower/upgrade/MechanicCatalogue.describe
+td/tower/upgrade/MechanicCatalogue.empty
+
+# Value and mechanic vocabulary no content uses yet (TODO.md, "Tower stats and modifiers wait for a node").
+td/economy/EconomyDelta.kill
+td/economy/EconomyDelta.leak
+td/economy/EconomyDelta.none
+td/economy/EconomyDelta.plus
+td/damage/Damage.plus
+td/enemy/AdaptiveResist.perHitAgainst
+td/enemy/SpawnParameters.of
+td/tower/proc/HitAdjustment.critMultiplier
+td/tower/proc/HitAdjustment.damage
+td/tower/proc/HitBonus.when
+td/tower/proc/HitCondition$All
+td/tower/proc/HitCondition$HitKindIn
+td/tower/proc/HitCondition$TargetHasAnyOf
+td/tower/proc/ProcCondition$HitKindIn
+td/tower/proc/ProcPayload$BreakShield
+td/tower/proc/ProcPayload$Dispel
+td/tower/targeting/TargetQuery.all
+td/tower/targeting/TargetQuery.none
+td/tower/upgrade/UpgradeNode.withCapability
+td/tower/upgrade/UpgradeNode.withNote
+td/zone/ZonePulse.withFreeze
+td/zone/ZonePulse.withSlow
+td/tower/ShotArming.bornWith
+td/tower/TowerModifiers.armorPenetration
+td/tower/TowerModifiers.flatPenetration
+td/tower/TowerModifiers.bounty
+td/stat/StatModifiers.flat
+
+# Fixtures many tests build on.
+td/tower/upgrade/UpgradeTree.none
+td/tower/upgrade/UpgradeTree.of
+td/tower/upgrade/UpgradeTree.withCluster
+td/tower/upgrade/UpgradeTree.withFork
+td/tower/upgrade/UpgradeTree.withTiers
+td/tower/TowerHits.deal
+td/balance/LevelPlay.play
+td/balance/ScriptedPlayer.spec
+td/balance/PlayRecord$TimedAction.parse
+td/enemy/TraitContext.<init>
+td/enemy/HitResolution.resolve
+td/projectile/CannonballProjectile.<init>
+td/wave/WaveContent.<init>
+td/board/BoardGround.floor
+td/ui/tower/TowerSelection.none
+td/ui/hud/Choices.ofTerms
