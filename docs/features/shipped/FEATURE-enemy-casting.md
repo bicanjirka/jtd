@@ -1,5 +1,7 @@
 # Feature Request: Enemy casting
 
+**Status: implemented.**
+
 ## Summary
 
 Enemy abilities stop being invisible, instant events. An ability can take time to cast: during the wind-up a cast
@@ -134,6 +136,11 @@ Rules every cast keeps:
 
 ## Open questions
 
-- The family colours of the cast bar, and the mark at its end.
-- Whether a save mid-cast restores the wind-up or restarts it.
-- The exact wind-up per ability: a content pass judged by the balance pipeline.
+None left. As built:
+
+- The cast bar takes its family's colour, the colour of what that family does on the board (a heal's green, a
+  ward's shield blue). Past its end, a hollow diamond marks a cast on the move and a filled one a cast that stands.
+- A save is taken only between rounds, so there is no mid-cast save to restore.
+- Wind-ups by rule: reactions stay instant. Summons, a rewind of the caster's own health and a boss's signature move
+  stand the enemy still. Shields, heals and boosts are cast on the move: a support that stood still would be left
+  behind by the allies it serves.

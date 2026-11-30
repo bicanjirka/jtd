@@ -16,8 +16,6 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **The White tower** (`docs/features/shipped/FEATURE-tower-visual-polish.md`): a third Aerie identity, pure and white; its
   look (`TowerLook.WHITE`, eagles for birds) comes with the visual polish, unused on purpose. It needs a name, a node
   and a missile of its own. Idea only.
-- **Enemy casting** (`docs/features/FEATURE-enemy-casting.md`): wind-ups with a cast bar, focused casts that stand,
-  interrupts, cast speed, release flourishes. Request written.
 - **A tower node that breaks casts by hitting**: the hit interrupt from enemy casting, adopted by an upgrade node.
   Idea only.
 - **Casts that shorten with rank**: a Boss winds up faster than a Grunt. Idea only.
@@ -44,7 +42,7 @@ is wrong, the document says in which order it is paid.
 **Where:** `checkstyle-debts.xml`. No line may be added; each is paid by the change named here, when that code is next
 worked on, not as a job of its own. The delegates' findings are in `docs/plans/shipped/quality/reports/`.
 **Approach:**
-- **With the next enemy feature:** `td.enemy.DefinedEnemyMob` (`fileLength` 683 of 600, `fanOut` 41 of 30). It composes
+- **With the next enemy feature:** `td.enemy.DefinedEnemyMob` (`fileLength` 714 of 600, `fanOut` 43 of 30). It composes
   thirteen parts and answers 26 interface methods, plus read forwarders only the frame builders call (`getPrevX/Y`,
   `getDrawScale`, `getFacingRadians`, `lastIce`, `effectFullness`, `healingPerSecond`, `shieldGauge`, `archetype`,
   `inDaylight`). Give the frame builders a part that answers the interpolated pose and the drawn gauges, handed out
