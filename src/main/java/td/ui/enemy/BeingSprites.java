@@ -16,6 +16,8 @@ import java.awt.geom.Path2D;
 import java.awt.geom.PathIterator;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -40,9 +42,12 @@ final class BeingSprites {
     /** One stride covers this many body radii walked. */
     private static final float STRIDE_RADII = 2.4f;
     private static final float SCALE_STEPS_PER_PIXEL = 4f;
-    /** Past this many kept pixels every picture is dropped and drawn again as it is needed. */
+    /**
+     * Past this many kept pixels the pictures shown least lately are dropped, one at a time: dropping them all at once
+     * would draw every body on the board again in one frame.
+     */
     private static final long PIXEL_BUDGET = 12_000_000L;
-    /** Past this many kept outlines every one is dropped. */
+    /** Past this many kept outlines the one used least lately is dropped. */
     private static final int OUTLINE_BUDGET = 4096;
     /**
      * A kept outline is a polygon this close to its curves, its corners at least {@link #OUTLINE_STEP} apart, in board
@@ -58,8 +63,15 @@ final class BeingSprites {
     private static final Map<Being, Integer> ART_IDS = new ConcurrentHashMap<>();
     private static final Map<Integer, Being> ARTS = new ConcurrentHashMap<>();
     private static final AtomicInteger NEXT_ART = new AtomicInteger();
-    private static final Map<Key, EnemySprites.Sprite> PICTURES = new ConcurrentHashMap<>();
-    private static final Map<Outline, Shape> OUTLINES = new ConcurrentHashMap<>();
+    /** The kept pictures, the one shown least lately first; guarded by itself. */
+    private static final Map<Key, EnemySprites.Sprite> PICTURES = new LinkedHashMap<>(256, 0.75f, true);
+    /** The kept outlines, the one used least lately first; guarded by itself. */
+    private static final Map<Outline, Shape> OUTLINES = new LinkedHashMap<>(256, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Outline, Shape> eldest) {
+            return this.size() > OUTLINE_BUDGET;
+        }
+    };
     private static final AtomicLong KEPT_PIXELS = new AtomicLong();
 
     private BeingSprites() {
@@ -101,13 +113,19 @@ final class BeingSprites {
         int art = art(design, body.look(), body.rank(), gaitStep(body) + GAIT_POSES * castStep(body));
         int scaleSteps = scaleSteps(body.scale());
         int facing = facing(body.headingRadians());
-        if (OUTLINES.size() > OUTLINE_BUDGET) {
-            OUTLINES.clear();
+        Outline key = new Outline(art, scaleSteps, facing);
+        Shape outline;
+        synchronized (OUTLINES) {
+            outline = OUTLINES.get(key);
         }
-        // One contour, not its parts: what strokes it rims the outside only, and it is merged once, not every frame.
-        Shape outline = OUTLINES.computeIfAbsent(new Outline(art, scaleSteps, facing),
-                kept -> traced(BeingPainter.contour(ARTS.get(kept.art()), facingRadians(kept.facing()),
-                        kept.scaleSteps() / SCALE_STEPS_PER_PIXEL, body.look().ordinal())));
+        if (outline == null) {
+            // One contour, not its parts: what strokes it rims the outside only, and it is merged once, not every frame.
+            outline = traced(BeingPainter.contour(ARTS.get(art), facingRadians(facing), scaleSteps / SCALE_STEPS_PER_PIXEL,
+                    body.look().ordinal()));
+            synchronized (OUTLINES) {
+                OUTLINES.putIfAbsent(key, outline);
+            }
+        }
         return AffineTransform.getTranslateInstance(body.x(), body.y()).createTransformedShape(outline);
     }
 
@@ -195,19 +213,32 @@ final class BeingSprites {
     }
 
     private static EnemySprites.Sprite picture(Key key, float device, long seed) {
-        EnemySprites.Sprite kept = PICTURES.get(key);
-        if (kept != null) {
-            return kept;
-        }
-        if (KEPT_PIXELS.get() > PIXEL_BUDGET) {
-            PICTURES.clear();
-            KEPT_PIXELS.set(0);
+        synchronized (PICTURES) {
+            EnemySprites.Sprite kept = PICTURES.get(key);
+            if (kept != null) {
+                return kept;
+            }
         }
         EnemySprites.Sprite drawn = draw(ARTS.get(key.art()), key, device, seed);
-        if (PICTURES.putIfAbsent(key, drawn) == null) {
-            KEPT_PIXELS.addAndGet((long) drawn.image().getWidth() * drawn.image().getHeight());
+        synchronized (PICTURES) {
+            if (PICTURES.putIfAbsent(key, drawn) == null) {
+                KEPT_PIXELS.addAndGet(pixels(drawn));
+                Iterator<EnemySprites.Sprite> eldest = PICTURES.values().iterator();
+                while (KEPT_PIXELS.get() > PIXEL_BUDGET && eldest.hasNext()) {
+                    EnemySprites.Sprite dropped = eldest.next();
+                    if (dropped == drawn) {
+                        break;
+                    }
+                    KEPT_PIXELS.addAndGet(-pixels(dropped));
+                    eldest.remove();
+                }
+            }
         }
         return drawn;
+    }
+
+    private static long pixels(EnemySprites.Sprite sprite) {
+        return (long) sprite.image().getWidth() * sprite.image().getHeight();
     }
 
     private static EnemySprites.Sprite draw(Being being, Key key, float device, long seed) {
