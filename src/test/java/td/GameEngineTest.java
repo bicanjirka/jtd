@@ -351,9 +351,10 @@ class GameEngineTest {
     void aClickOutsideTheGenerousRadiusSelectsNothing() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         EnemyMob[] walkers = twoWalkers(engine);
+        double reach = Math.max(1.5 * walkers[0].getBodyScale(), 12);
 
-        Optional<EnemyInspection> near = clickAndInspect(engine, walkers[0].getX(), walkers[0].getY() + 11);
-        Optional<EnemyInspection> far = clickAndInspect(engine, walkers[0].getX(), walkers[0].getY() + 14);
+        Optional<EnemyInspection> near = clickAndInspect(engine, walkers[0].getX(), walkers[0].getY() + reach - 1);
+        Optional<EnemyInspection> far = clickAndInspect(engine, walkers[0].getX(), walkers[0].getY() + reach + 2);
 
         assertThat(near).map(EnemyInspection::name).contains("Walker A");
         assertThat(far).isEmpty();

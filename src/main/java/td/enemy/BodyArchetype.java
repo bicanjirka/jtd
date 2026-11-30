@@ -58,28 +58,33 @@ public enum BodyArchetype {
         return this.radiusAt(rank) * scale / BODY_RADIUS_BOARD_SCALE;
     }
 
-    /** The body's radius on a board of {@link #BODY_RADIUS_BOARD_SCALE}, chosen per body by eye. */
+    /**
+     * The body's radius on a board of {@link #BODY_RADIUS_BOARD_SCALE}, chosen per body by eye: the art of a being is
+     * drawn to fill it, so a click, a hit's mark and what wraps a body all measure what is seen.
+     */
     private float radiusAt(Rank rank) {
         return switch (this) {
-            case MITE -> 4.5f;
-            case EMBER, RAINDROP, MIRROR_IMAGE, SANDLING -> 5f;
-            case CIRCLE, SALAMANDER, LARVA -> 6.5f;
-            case YETI, MAGMA, GOLEM, ECLIPSE -> 8f;
-            case HIVE_GUARD, RAINCLOUD, GLASS_SENTINEL -> 8.5f;
-            case COCOON -> 10f;
-            case WARDEN_EGG -> 11f;
-            case MOLTEN_CORE -> 13f;
-            case COLOSSUS, TALOS, LIGHTNING -> 15f;
-            case MONOLITH -> 16.5f;
-            case KEEPER -> 17f;
-            case THUNDER -> 18f;
-            case MINOTAUR -> 19f;
+            case MITE -> 6f;
+            case EMBER, RAINDROP, MIRROR_IMAGE, SANDLING -> 6.8f;
+            case SALAMANDER, LARVA -> 8.8f;
+            case CIRCLE -> 9.4f;
+            case GOLEM -> 9.6f;
+            case YETI, MAGMA, ECLIPSE -> 10.5f;
+            case HIVE_GUARD, RAINCLOUD, GLASS_SENTINEL -> 11f;
+            case COCOON -> 12f;
+            case WARDEN_EGG -> 13f;
+            case MOLTEN_CORE -> 15f;
+            case COLOSSUS, TALOS, LIGHTNING -> 17f;
+            case MONOLITH -> 18.5f;
+            case KEEPER -> 19f;
+            case THUNDER -> 20f;
+            case MINOTAUR -> 21f;
             // So it always reads as the biggest thing on the board.
-            case WARDEN -> 22f;
+            case WARDEN -> 23f;
             case SQUARE, TRIANGLE, GHOST, COURIER, SKIRMISHER, RELAY, TEMPLAR, REAVER, MIRAGE, HERALD, DRONE, NURSE, MENDER ->
-                    radiusAtRank(rank, 6f, 6.6f, 7.4f, 8.6f, 11f);
-            case HORNET, TIMEKEEPER -> radiusAtRank(rank, 6.2f, 6.8f, 7.6f, 9.4f, 13f);
-            case JUGGERNAUT, BRONZE_BULL, GALE -> radiusAtRank(rank, 7f, 7.6f, 8.6f, 11f, 16f);
+                    radiusAtRank(rank, 8.7f, 9.6f, 10.7f, 12.5f, 16f);
+            case HORNET, TIMEKEEPER -> radiusAtRank(rank, 8.1f, 8.8f, 9.9f, 12.2f, 16.9f);
+            case JUGGERNAUT, BRONZE_BULL, GALE -> radiusAtRank(rank, 9.5f, 10.3f, 11.6f, 14.9f, 21.6f);
         };
     }
 
