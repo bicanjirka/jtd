@@ -190,7 +190,7 @@ write a scratch class that registers a `RankedEnemy.cloneAs` copy with `EnemyCat
 (`EnemyLook` names). Painted through the game's own painter, at each look's real body radius on its level's floor
 (`floor=` picks another): one `<look>.png` each with eight facings at 1x and 3x, the five ranks, six stride poses, a
 cast winding up, a death and the cloaked ghost; `line-up.png`, every given look as Grunt and Boss at 1x and 2x side by
-side; with `gif`, `walk.gif`, the first eight walking a ring. A look still drawn as one outline renders too.
+side; with `gif`, `walk.gif`, the first eight walking a ring.
 
 ## PreviewIcons - every term's face
 

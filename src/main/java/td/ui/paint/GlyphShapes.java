@@ -1,7 +1,6 @@
 package td.ui.paint;
 
 import java.awt.Shape;
-import java.awt.geom.AffineTransform;
 import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.GeneralPath;
@@ -9,7 +8,7 @@ import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
 
-/** The small shapes the board's marks, the enemies' bodies and the sheets' glyphs are cut from, centred on the origin. */
+/** The small shapes the board's marks, the enemies' badges and the sheets' glyphs are cut from, centred on the origin. */
 public final class GlyphShapes {
 
     private GlyphShapes() {
@@ -45,30 +44,9 @@ public final class GlyphShapes {
         return skull;
     }
 
-
-    /** A carved rune down a slab's face. */
-    public static Shape runeShape(float scale) {
-        Area rune = new Area(new Rectangle2D.Float(-scale * 0.06f, -scale * 0.6f, scale * 0.12f, scale * 1.3f));
-        rune.add(new Area(new Rectangle2D.Float(-scale * 0.28f, -scale * 0.3f, scale * 0.56f, scale * 0.1f)));
-        rune.add(new Area(new Rectangle2D.Float(-scale * 0.2f, scale * 0.2f, scale * 0.4f, scale * 0.1f)));
-        return rune;
-    }
-
     public static Shape circleShape(float scale) {
         return new Ellipse2D.Float(-scale, -scale, scale * 2, scale * 2);
     }
-
-    public static Shape triangleShape(float scale, boolean up) {
-        int u = up ? 1 : -1;
-        double point = (Math.sqrt(3) * scale) / 2;
-        GeneralPath p = new GeneralPath();
-        p.moveTo(0.0f, -scale * u);
-        p.lineTo(-point * u, scale / 2 * u);
-        p.lineTo(point * u, scale / 2 * u);
-        p.closePath();
-        return p;
-    }
-
 
     /** A rotated square. */
     public static Shape diamondShape(float size) {
@@ -79,26 +57,6 @@ public final class GlyphShapes {
         p.lineTo(-size, 0);
         p.closePath();
         return p;
-    }
-
-    /** One angular shard, a part of {@link #crystalShape}. */
-    public static Shape shardShape(float size, double rotationRadians) {
-        GeneralPath p = new GeneralPath();
-        p.moveTo(0, -size);
-        p.lineTo(size * 0.35f, -size * 0.2f);
-        p.lineTo(size * 0.15f, size);
-        p.lineTo(-size * 0.15f, size);
-        p.lineTo(-size * 0.35f, -size * 0.2f);
-        p.closePath();
-        return AffineTransform.getRotateInstance(rotationRadians).createTransformedShape(p);
-    }
-
-    /** Three overlapping shards, faceted so ice reads unlike any smooth body. */
-    public static Shape crystalShape(float size) {
-        Area crystal = new Area(shardShape(size, 0));
-        crystal.add(new Area(shardShape(size * 0.75f, 2.1)));
-        crystal.add(new Area(shardShape(size * 0.6f, -2.4)));
-        return crystal;
     }
 
     /** A ring with {@code innerFraction} of {@code size} cut out. */

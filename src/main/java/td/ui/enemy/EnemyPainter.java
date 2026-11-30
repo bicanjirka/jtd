@@ -28,11 +28,9 @@ import td.ui.render.SilenceMarkDraw;
 import td.ui.render.TollMarkDraw;
 
 import java.awt.Graphics2D;
-import java.awt.Shape;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
 import java.util.List;
-import java.util.Optional;
 
 /** Paints the enemies: their bodies and fades, what lies on or over them, and where a hit sparked. */
 public final class EnemyPainter {
@@ -95,23 +93,8 @@ public final class EnemyPainter {
         g2.setTransform(save);
     }
 
-    /** A being dies as its design says; a body of one outline bursts into outlines that grow as they fade. */
     private static void paintEnemyFade(Graphics2D g2, EnemyFadeDraw fade, SceneLight light) {
-        EnemyBodyDraw body = fade.body();
-        Optional<BeingDesign> being = EnemyBeings.of(body.look());
-        if (being.isPresent()) {
-            BeingSprites.paintDeath(g2, body, being.get(), light, fade.fadeProgress());
-            return;
-        }
-        EnemyLooks.Row row = EnemyLooks.of(body.look());
-        AffineTransform save = g2.getTransform();
-        g2.translate(body.x(), body.y());
-        g2.rotate(body.facingRadians());
-        g2.setColor(ColorAlpha.withAlpha(row.color(), Math.round((1f - fade.fadeProgress()) * 255f)));
-        for (Shape outline : row.fade().at(body.scale(), body.scale() + fade.growth())) {
-            g2.draw(outline);
-        }
-        g2.setTransform(save);
+        BeingSprites.paintDeath(g2, fade.body(), EnemyBeings.of(fade.body().look()), light, fade.fadeProgress());
     }
 
     /** A thin ring around an enemy: its selection or an aura's reach. */

@@ -4,7 +4,7 @@ This guide is for the moment you choose how something looks: above all, a colour
 level or control. It says what colours mean in this game, what is already taken, and how to pick. Components and layout
 join it when they need a written choice.
 
-The code holds the live values: `Hud`, `RoleColors.colorFor` and the look tables it reads, `EnemyLooks` and each level's `PathColor` and
+The code holds the live values: `Hud`, `RoleColors.colorFor` and the look tables it reads, the enemies' beings and each level's `PathColor` and
 `BoardGround`. A table here is for deciding. When a table and the code disagree on a value, the code is right and the
 table gets fixed.
 
@@ -209,6 +209,6 @@ the high air, so no missile is drawn behind a tower. A rank badge is painted upr
 one size on every enemy.
 
 What a tool can measure is measured, not tested (ADR 0025): `TowerArtSheets docs/art looks` prints `LookChecks`'
-report: rule 6 for towers, enemies and lane chevrons on every level, rule 5 for enemy bodies and zone colours, and
+report: rule 6 for towers, enemies (each by its being's base coat) and lane chevrons on every level, rule 5 for enemy bodies and zone colours, and
 rule 7 for towers. The rest of rules 5 and 7 (idle life, what stands on a zone, effects) is judged by eye. Read the
 report after any change to a colour, a floor or a light.

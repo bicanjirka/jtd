@@ -291,7 +291,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
                 float fadeProgress = fadeProgress(mob.getRank(), age);
                 EnemyBodyDraw corpse = EnemyBodyFrameBuilder.drawn(look, mob, (float) mob.getX(), (float) mob.getY(), facingRadians,
                         mob.appearance().headingRadians(), scale, 0f, 1.0);
-                this.add(this.draws, new EnemyFadeDraw(corpse, age, fadeProgress));
+                this.add(this.draws, new EnemyFadeDraw(corpse, fadeProgress));
             }
         } else if (!mob.isInactive()) {
             this.liveBody(look, mob, scale, facingRadians, supportAura);
@@ -347,7 +347,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
                 ? Math.sin(this.animationSeconds * DAZE_SWAY_RATE + seed) * DAZE_SWAY_RADIANS
                 : 0.0;
         EnemyBodyDraw body = EnemyBodyFrameBuilder.drawn(look, mob, x, y, facingRadians + sway, mob.appearance().headingRadians() + sway,
-                mob.appearance().drawScale(), 1f - visibility, this.interpolationAlpha);
+                scale, 1f - visibility, this.interpolationAlpha);
 
         if (active.contains(EffectKind.BLEEDING) && (mob.getX() != mob.appearance().prevX() || mob.getY() != mob.appearance().prevY())) {
             this.add(this.draws, new EnemyEmissionDraw(EnemyEmissionLook.BLEED, x, middle, hull, 1f, seed, this.animationSeconds,
@@ -553,7 +553,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             float x = dead ? (float) mob.getX() : lerp(mob.appearance().prevX(), mob.getX(), interpolationAlpha);
             float y = dead ? (float) mob.getY() : lerp(mob.appearance().prevY(), mob.getY(), interpolationAlpha);
             return EnemyBodyFrameBuilder.drawn(lookFor(mob.definition().archetype()), mob, x, y, mob.appearance().facingRadians(),
-                    mob.appearance().headingRadians(), mob.appearance().drawScale(), mob.isHidden() ? 1f : 0f,
+                    mob.appearance().headingRadians(), mob.getBodyScale(), mob.isHidden() ? 1f : 0f,
                     dead ? 1.0 : interpolationAlpha);
         });
     }

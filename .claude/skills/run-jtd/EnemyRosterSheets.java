@@ -257,7 +257,7 @@ public final class EnemyRosterSheets {
         }
         float[] gone = {0.1f, 0.3f, 0.5f, 0.7f, 0.9f};
         for (float d : gone) {
-            EnemyFadeDraw fade = new EnemyFadeDraw(body(look, RankLook.GRUNT, facing, 0, 0f, 0f), d * 12f, d);
+            EnemyFadeDraw fade = new EnemyFadeDraw(body(look, RankLook.GRUNT, facing, 0, 0f, 0f), d);
             moments.add(new Cell("death " + Math.round(d * 100) + "%", three[0], place, drawn(fade, 3)));
         }
         moments.add(new Cell("half cloaked", three[0], place, drawn(body(look, RankLook.GRUNT, facing, 1, 0f, 0.5f), 3)));
@@ -268,7 +268,7 @@ public final class EnemyRosterSheets {
             small.add(new Cell("1x", one[0], place, drawn(body(look, RankLook.GRUNT, facing, 1, c, 0f), 1)));
         }
         for (float d : gone) {
-            small.add(new Cell("", one[0], place, drawn(new EnemyFadeDraw(body(look, RankLook.GRUNT, facing, 0, 0f, 0f), d * 12f, d), 1)));
+            small.add(new Cell("", one[0], place, drawn(new EnemyFadeDraw(body(look, RankLook.GRUNT, facing, 0, 0f, 0f), d), 1)));
         }
         small.add(new Cell("", one[0], place, drawn(body(look, RankLook.GRUNT, facing, 1, 0f, 0.5f), 1)));
         small.add(new Cell("", one[0], place, drawn(body(look, RankLook.GRUNT, facing, 1, 0f, 1f), 1)));

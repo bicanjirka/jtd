@@ -32,7 +32,7 @@
 ## Painting
 
 - Every colour, shape and stroke of board content is keyed by a role, never by a domain type: its row in its role's
-  table (`EnemyLooks`, `TowerLooks`, `MarkerLooks`, `ZoneLooks`, `EffectLooks`). `Palette` holds only interface tones.
+  table (`EnemyBeings`, `TowerLooks`, `MarkerLooks`, `ZoneLooks`, `EffectLooks`). `Palette` holds only interface tones.
   Before choosing a colour, read `docs/UI.md`.
 - Painting is gated in the performance harness: what many things draw alike every frame is a kept picture (`Stamps`,
   `Glows`, `KeptPatches`, the sprites' pictures), keyed by everything its drawing reads, the level's `SceneLight`

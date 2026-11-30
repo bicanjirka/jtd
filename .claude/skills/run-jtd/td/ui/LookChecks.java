@@ -1,6 +1,6 @@
 package td.ui;
 
-import td.ui.enemy.EnemyLooks;
+import td.ui.enemy.EnemyCoats;
 
 import td.ui.paint.RoleColors;
 import td.ui.paint.SceneLight;
@@ -80,7 +80,7 @@ public final class LookChecks {
         }
         double weakestEnemy = Double.MAX_VALUE;
         for (EnemyLook look : EnemyLook.values()) {
-            Tones tones = light.on(EnemyLooks.of(look).tones());
+            Tones tones = light.on(Tones.of(EnemyCoats.coatOf(look)));
             double best = Math.max(contrast(tones.body(), lightest), contrast(tones.highlight(), lightest));
             weakestEnemy = Math.min(weakestEnemy, best);
             if (best < READABLE) {
@@ -107,7 +107,7 @@ public final class LookChecks {
         out.append("\nSaturation of what persists:\n");
         int failures = 0;
         for (EnemyLook look : EnemyLook.values()) {
-            double c = chroma(EnemyLooks.of(look).tones().body());
+            double c = chroma(EnemyCoats.coatOf(look));
             if (c > band + 1e-3) {
                 out.append(String.format(Locale.ROOT, "  FAIL enemy %s chroma %.3f%n", look, c));
                 failures++;

@@ -9,8 +9,7 @@ import java.util.Map;
 /**
  * The hive's natives: a brood in amber, crimson and cream, with small wings and big dark eyes. Its members:
  * {@link EnemyLook#WARDEN}, {@link EnemyLook#HORNET}, {@link EnemyLook#WARDEN_EGG}, {@link EnemyLook#DRONE},
- * {@link EnemyLook#HIVE_GUARD}, {@link EnemyLook#NURSE}, {@link EnemyLook#LARVA}, {@link EnemyLook#COCOON}. Until a
- * look's being is here, it keeps its outline.
+ * {@link EnemyLook#HIVE_GUARD}, {@link EnemyLook#NURSE}, {@link EnemyLook#LARVA}, {@link EnemyLook#COCOON}.
  */
 final class HiveBeings {
 

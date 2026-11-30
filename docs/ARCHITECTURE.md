@@ -151,7 +151,8 @@ A builder and the painter of what it describes sit in one package and meet only 
 | `ProjectileFrameBuilder` | shells and missiles in flight | a `switch` over the sealed `Projectile` |
 | `PathMarkerFrameBuilder` | the path trail and moving chevrons | geometry only |
 
-- All art is vector, keyed by a role, each role a table of rows: `EnemyLook` for enemy bodies (`EnemyLooks`),
+- All art is vector, keyed by a role, each role a table of rows: `EnemyLook` for enemy bodies (a being per look,
+  `EnemyBeings`, and `EnemyLooks` for what every look shares),
   `TowerLook` for towers (`TowerLooks`, `TowerIcons`, `TowerFoundations`), `MarkerLook` for marks on and round them
   (`MarkerLooks`), `ZoneLook` for zones and fields (`ZoneLooks`, and `ZoneDetails` beside their painter), `EffectLook` for
   what towers send and do (`EffectLooks`), and `Palette` for interface tones.

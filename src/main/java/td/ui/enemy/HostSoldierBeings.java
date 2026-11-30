@@ -11,7 +11,7 @@ import java.util.Map;
  * one face, two warm eyes glowing in the dark of a hood or a visor. Rank adds to the figure from Veteran on. Its
  * members: {@link EnemyLook#CIRCLE}, {@link EnemyLook#SQUARE}, {@link EnemyLook#MENDER}, {@link EnemyLook#TRIANGLE},
  * {@link EnemyLook#JUGGERNAUT}, {@link EnemyLook#COURIER}, {@link EnemyLook#SKIRMISHER}, {@link EnemyLook#TEMPLAR},
- * {@link EnemyLook#RELAY}. Until a look's being is here, it keeps its outline.
+ * {@link EnemyLook#RELAY}.
  */
 final class HostSoldierBeings {
 
