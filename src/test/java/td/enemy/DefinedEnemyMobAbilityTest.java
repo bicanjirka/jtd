@@ -108,7 +108,7 @@ class DefinedEnemyMobAbilityTest {
     }
 
     @Test
-    void aCastIsRecordedWithItsKindRadiusAndTickAndASelfCastHasNoRadius() {
+    void aCastIsRecordedWithItsFamilyRadiusAndTickAndASelfCastHasNoRadius() {
         DefinedEnemyMob aroundCaster = EnemyFixtures.liveMob(this.world,
                 casting("warder", new PeriodicTrigger(CAST_TICK), new ApplyEffectAction(new ShieldTemplate(10f, 100),
                         new RadiusTarget(RADIUS_CELLS))));
@@ -119,8 +119,8 @@ class DefinedEnemyMobAbilityTest {
         EnemyFixtures.tickEnemies(this.world, 1, CAST_TICK);
 
         assertThat(recordedBeforeCasting).isFalse();
-        assertThat(aroundCaster.moments().lastAbilityCast()).contains(new AbilityCast(EffectKind.SHIELD, RADIUS, CAST_TICK));
-        assertThat(selfCaster.moments().lastAbilityCast()).contains(new AbilityCast(EffectKind.INVISIBLE, 0f, CAST_TICK));
+        assertThat(aroundCaster.moments().lastAbilityCast()).contains(new AbilityCast(CastFamily.WARD, RADIUS, CAST_TICK));
+        assertThat(selfCaster.moments().lastAbilityCast()).contains(new AbilityCast(CastFamily.BOON, 0f, CAST_TICK));
     }
 
     @Test

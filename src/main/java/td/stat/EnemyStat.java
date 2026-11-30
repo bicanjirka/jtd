@@ -57,6 +57,9 @@ public enum EnemyStat implements StatKey, StatTerm {
     /** Scales how long everything that doesn't help the enemy lasts on it: see {@link StatCurves#durationFactor}. */
     TENACITY(0f, -100f, Float.MAX_VALUE, "Tenacity", "Tenacity", StatUnit.POINTS, StatDirection.LOWER, StatGroup.RESISTS,
             "positive value: its debuffs end sooner; negative value: they last longer"),
+    /** How fast it winds up a cast: a wind-up's ticks pass this many times as fast. */
+    CAST_SPEED(1f, 0f, Float.MAX_VALUE, "Cast speed", "Cast speed", StatUnit.PERCENT, StatDirection.LOWER, StatGroup.SPEED,
+            "how fast it winds up a spell that takes time to cast"),
     /** At {@code 1} towers cannot target the enemy. */
     STEALTH(0f, 0f, 1f, "Stealth", "Stealth", StatUnit.PERCENT, StatDirection.LOWER, StatGroup.RESISTS,
             "at full, towers can't aim at it");
@@ -167,7 +170,7 @@ public enum EnemyStat implements StatKey, StatTerm {
             case TENACITY -> value == 0f ? Optional.empty()
                     : Optional.of("debuff time " + TermNumbers.percent(StatCurves.durationFactor(value)));
             case PLATING, INSULATION, MOVE_SPEED, PHYSICAL_DAMAGE_TAKEN, MAGIC_DAMAGE_TAKEN, PERIODIC_DAMAGE_TAKEN,
-                 REGENERATION, STEALTH -> Optional.empty();
+                 REGENERATION, STEALTH, CAST_SPEED -> Optional.empty();
         };
     }
 

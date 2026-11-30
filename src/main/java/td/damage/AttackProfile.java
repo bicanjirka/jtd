@@ -20,16 +20,17 @@ package td.damage;
  * @param origin                  who attacks; the tower that lands the hit stamps it
  * @param accuracy                agility points of the target the hit ignores
  * @param aimed                   whether the hit is aimed at one enemy, so that enemy's agility may dodge it
+ * @param interrupts              whether a hit that lands breaks what the enemy is casting
  */
 public record AttackProfile(float critChance, float critMultiplier, float armorPenetration,
                             float armorPenetrationFlat, float magicPenetration, float magicPenetrationFlat,
                             float flatPenetration, Delivery delivery, boolean guaranteedCrit,
                             ShieldPiercing shieldPiercing, AttackOrigin origin,
-                            float accuracy, boolean aimed) {
+                            float accuracy, boolean aimed, boolean interrupts) {
 
     public static final float DEFAULT_CRIT_MULTIPLIER = 2f;
 
-    private static final AttackProfile NONE = new AttackProfile(0f, DEFAULT_CRIT_MULTIPLIER, 0f, 0f, 0f, 0f, 0f, Delivery.HIT, false, ShieldPiercing.NONE, AttackOrigin.none(), 0f, false);
+    private static final AttackProfile NONE = new AttackProfile(0f, DEFAULT_CRIT_MULTIPLIER, 0f, 0f, 0f, 0f, 0f, Delivery.HIT, false, ShieldPiercing.NONE, AttackOrigin.none(), 0f, false, false);
 
     /** Never crits and penetrates nothing. */
     public static AttackProfile none() {
@@ -44,35 +45,35 @@ public record AttackProfile(float critChance, float critMultiplier, float armorP
         return new AttackProfile(critChance, this.critMultiplier, this.armorPenetration, this.armorPenetrationFlat,
                 this.magicPenetration, this.magicPenetrationFlat, this.flatPenetration, this.delivery, this.guaranteedCrit,
                 this.shieldPiercing, this.origin,
-                this.accuracy, this.aimed);
+                this.accuracy, this.aimed, this.interrupts);
     }
 
     public AttackProfile withCritMultiplier(float critMultiplier) {
         return new AttackProfile(this.critChance, critMultiplier, this.armorPenetration, this.armorPenetrationFlat,
                 this.magicPenetration, this.magicPenetrationFlat, this.flatPenetration, this.delivery, this.guaranteedCrit,
                 this.shieldPiercing, this.origin,
-                this.accuracy, this.aimed);
+                this.accuracy, this.aimed, this.interrupts);
     }
 
     public AttackProfile withArmorPenetration(float fraction, float flat) {
         return new AttackProfile(this.critChance, this.critMultiplier, fraction, flat, this.magicPenetration,
                 this.magicPenetrationFlat, this.flatPenetration, this.delivery, this.guaranteedCrit,
                 this.shieldPiercing, this.origin,
-                this.accuracy, this.aimed);
+                this.accuracy, this.aimed, this.interrupts);
     }
 
     public AttackProfile withMagicPenetration(float fraction, float flat) {
         return new AttackProfile(this.critChance, this.critMultiplier, this.armorPenetration,
                 this.armorPenetrationFlat, fraction, flat, this.flatPenetration, this.delivery, this.guaranteedCrit,
                 this.shieldPiercing, this.origin,
-                this.accuracy, this.aimed);
+                this.accuracy, this.aimed, this.interrupts);
     }
 
     public AttackProfile withFlatPenetration(float fraction) {
         return new AttackProfile(this.critChance, this.critMultiplier, this.armorPenetration,
                 this.armorPenetrationFlat, this.magicPenetration, this.magicPenetrationFlat, fraction, this.delivery, this.guaranteedCrit,
                 this.shieldPiercing, this.origin,
-                this.accuracy, this.aimed);
+                this.accuracy, this.aimed, this.interrupts);
     }
 
     /** The same attack, ignoring all of the target's armor and plating. */
@@ -85,7 +86,7 @@ public record AttackProfile(float critChance, float critMultiplier, float armorP
         return new AttackProfile(this.critChance, this.critMultiplier, this.armorPenetration,
                 this.armorPenetrationFlat, this.magicPenetration, this.magicPenetrationFlat, this.flatPenetration,
                 Delivery.PERIODIC, this.guaranteedCrit, this.shieldPiercing, this.origin,
-                this.accuracy, this.aimed);
+                this.accuracy, this.aimed, this.interrupts);
     }
 
     /** A hit that crits whenever the target is not crit-immune; its size still shrinks with resilience. */
@@ -93,14 +94,14 @@ public record AttackProfile(float critChance, float critMultiplier, float armorP
         return new AttackProfile(this.critChance, this.critMultiplier, this.armorPenetration,
                 this.armorPenetrationFlat, this.magicPenetration, this.magicPenetrationFlat, this.flatPenetration,
                 this.delivery, true, this.shieldPiercing, this.origin,
-                this.accuracy, this.aimed);
+                this.accuracy, this.aimed, this.interrupts);
     }
 
     /** The same attack, unable to crit however it was primed. */
     public AttackProfile withoutCrits() {
         return new AttackProfile(0f, this.critMultiplier, this.armorPenetration,
                 this.armorPenetrationFlat, this.magicPenetration, this.magicPenetrationFlat, this.flatPenetration,
-                this.delivery, false, this.shieldPiercing, this.origin, this.accuracy, this.aimed);
+                this.delivery, false, this.shieldPiercing, this.origin, this.accuracy, this.aimed, this.interrupts);
     }
 
     /** Adds {@code bonus} to the crit multiplier, so several sources stack instead of overwriting. */
@@ -112,7 +113,7 @@ public record AttackProfile(float critChance, float critMultiplier, float armorP
     public AttackProfile withOrigin(AttackOrigin origin) {
         return new AttackProfile(this.critChance, this.critMultiplier, this.armorPenetration,
                 this.armorPenetrationFlat, this.magicPenetration, this.magicPenetrationFlat, this.flatPenetration,
-                this.delivery, this.guaranteedCrit, this.shieldPiercing, origin, this.accuracy, this.aimed);
+                this.delivery, this.guaranteedCrit, this.shieldPiercing, origin, this.accuracy, this.aimed, this.interrupts);
     }
 
     /**
@@ -123,7 +124,7 @@ public record AttackProfile(float critChance, float critMultiplier, float armorP
         return new AttackProfile(this.critChance, this.critMultiplier, this.armorPenetration,
                 this.armorPenetrationFlat, this.magicPenetration, this.magicPenetrationFlat, 1f,
                 this.delivery, this.guaranteedCrit, ShieldPiercing.ALL, this.origin,
-                this.accuracy, this.aimed);
+                this.accuracy, this.aimed, this.interrupts);
     }
 
     /** Whether a hit from this attack goes through a shield to health. */
@@ -135,7 +136,7 @@ public record AttackProfile(float critChance, float critMultiplier, float armorP
         return new AttackProfile(this.critChance, this.critMultiplier, this.armorPenetration,
                 this.armorPenetrationFlat, this.magicPenetration, this.magicPenetrationFlat, this.flatPenetration,
                 this.delivery, this.guaranteedCrit, this.shieldPiercing, this.origin, accuracy,
-                this.aimed);
+                this.aimed, this.interrupts);
     }
 
     /** The same hit aimed at one enemy, which that enemy's agility may dodge. */
@@ -143,7 +144,14 @@ public record AttackProfile(float critChance, float critMultiplier, float armorP
         return new AttackProfile(this.critChance, this.critMultiplier, this.armorPenetration,
                 this.armorPenetrationFlat, this.magicPenetration, this.magicPenetrationFlat, this.flatPenetration,
                 this.delivery, this.guaranteedCrit, this.shieldPiercing, this.origin,
-                this.accuracy, true);
+                this.accuracy, true, this.interrupts);
+    }
+
+    /** The same attack, whose hits break what the enemy they land on is casting. */
+    public AttackProfile interrupting() {
+        return new AttackProfile(this.critChance, this.critMultiplier, this.armorPenetration,
+                this.armorPenetrationFlat, this.magicPenetration, this.magicPenetrationFlat, this.flatPenetration,
+                this.delivery, this.guaranteedCrit, this.shieldPiercing, this.origin, this.accuracy, this.aimed, true);
     }
 
     /** {@code mitigation} after this attacker's penetration for {@code type}. */

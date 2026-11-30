@@ -51,8 +51,8 @@ public final class MobMoments {
         this.lastTick.put(moment, gameTime);
     }
 
-    void recordAbilityCast(EffectKind kind, float radius, int gameTime) {
-        this.lastAbilityCast = new AbilityCast(kind, radius, gameTime);
+    void recordAbilityCast(CastFamily family, float radius, int gameTime) {
+        this.lastAbilityCast = new AbilityCast(family, radius, gameTime);
     }
 
     /** Stamps every kind gained or lost since the last call; once per live tick, after expired effects are gone. */

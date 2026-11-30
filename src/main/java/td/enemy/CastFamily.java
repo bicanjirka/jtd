@@ -1,0 +1,54 @@
+package td.enemy;
+
+import td.effect.EffectTemplate;
+import td.effect.HealTemplate;
+import td.effect.InvisibleTemplate;
+import td.effect.ResolveTemplate;
+import td.effect.ShieldTemplate;
+import td.effect.SpellproofTemplate;
+import td.effect.SprintTemplate;
+import td.effect.UnyieldingTemplate;
+
+/** What kind of thing an ability does, as the player reads its wind-up and its release. */
+public enum CastFamily {
+    /** Gives health back. */
+    HEAL,
+    /** Protects: a shield, a ward, a proofing. */
+    WARD,
+    /** Speeds or hides: a sprint, haste, invisibility. */
+    BOON,
+    /** Calls or becomes other enemies. */
+    SUMMON,
+    /** Pushes its allies along. */
+    SHOVE,
+    /** Turns health back in time. */
+    REWIND,
+    /** Strikes at the towers. */
+    HEX;
+
+    /** The family of what {@code action} does. */
+    public static CastFamily of(AbilityAction action) {
+        return switch (action) {
+            case ApplyEffectAction apply -> of(apply.template());
+            case SpawnEnemiesAction _ -> SUMMON;
+            case ShoveAlliesAction _ -> SHOVE;
+            case RewindAction _ -> REWIND;
+            case LeaveZoneAction zone -> switch (zone.kind()) {
+                case HEALING_GROUND -> HEAL;
+                case HASTE_GROUND -> BOON;
+                case WARD_MINE -> WARD;
+                case BLINDING_FIELD -> HEX;
+                case BURNING_GROUND, TAR, FROST_GROUND, FALLOUT, FLARE -> throw new IllegalArgumentException(
+                        zone.kind() + " is a tower zone, not an enemy one");
+            };
+        };
+    }
+
+    private static CastFamily of(EffectTemplate template) {
+        return switch (template) {
+            case HealTemplate _ -> HEAL;
+            case ShieldTemplate _, SpellproofTemplate _, ResolveTemplate _, UnyieldingTemplate _ -> WARD;
+            case SprintTemplate _, InvisibleTemplate _ -> BOON;
+        };
+    }
+}

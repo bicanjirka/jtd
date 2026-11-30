@@ -28,7 +28,7 @@ final class EffectSentences {
             case BURN -> pool().plus("; it adds a stack of ")
                     .plus(earned(kind)).plus(" every " + seconds(Effect.STACK_INTERVAL_TICKS)
                             + " while it lasts, and every tower can see and aim at it");
-            case FREEZE -> TermText.of("stops it where it stands and keeps its abilities from firing; ")
+            case FREEZE -> TermText.of("stops it where it stands, keeps its abilities from firing and breaks what it is casting; ")
                     .plus(stoppedAgility()).plus("; time under it shortens the next one, and walking wins that back, "
                             + "more slowly at higher rank");
             case SHIELD -> TermText.of("takes a hit before armor does, until its amount is spent or it runs out; more ")
@@ -58,7 +58,7 @@ final class EffectSentences {
             case PRIORITY -> changes(TermNumbers.signedPercent(perStack(kind, EnemyStat.PHYSICAL_DAMAGE_TAKEN)),
                     EnemyStat.PHYSICAL_DAMAGE_TAKEN, EnemyStat.MAGIC_DAMAGE_TAKEN)
                     .plus(", and a tower that picks one target picks it");
-            case DAZED -> TermText.of("stops it and keeps its abilities from firing, like ").plus(EffectKind.FREEZE)
+            case DAZED -> TermText.of("stops it, keeps its abilities from firing and breaks what it is casting, like ").plus(EffectKind.FREEZE)
                     .plus("; ").plus(stoppedAgility());
             case DOOM -> TermText.of("when it ends, it takes a share of all the damage it took while it lasted, as shadow damage");
             case BLIGHT -> TermText.of("it has ").plus(EffectKind.POISON)
@@ -66,7 +66,7 @@ final class EffectSentences {
             case BACKLASH -> TermText.of("its ").plus(EnemyStat.REGENERATION)
                     .plus(" deals it damage instead of restoring health, and a ").plus(EffectKind.HEAL)
                     .plus(" or a ").plus(EffectKind.SHIELD).plus(" strikes it at once with all it would give instead");
-            case SILENCED -> TermText.of("its abilities don't fire; abilities on death and auras still do");
+            case SILENCED -> TermText.of("its abilities don't fire and what it is casting breaks; abilities on death and auras still do");
             case ANCHORED -> TermText.of("holds ").plus(EnemyStat.MOVE_SPEED)
                     .plus(" to at most " + TermNumbers.percent(1f - kind.rule().slowPerStack())
                             + " of its base, whatever raises it, and it comes back over its last "
@@ -77,7 +77,7 @@ final class EffectSentences {
                             EnemyStat.PHYSICAL_DAMAGE_TAKEN, EnemyStat.MAGIC_DAMAGE_TAKEN))
                     .plus(counted(kind));
             case DRAGGED -> TermText.of("slows by as much as the field gives, deeper with every stack of ")
-                    .plus(EffectKind.TOLL).plus("; only the strongest slow counts, and speed comes back over its last "
+                    .plus(EffectKind.TOLL).plus(", and stretches what it casts as much; only the strongest slow counts, and speed comes back over its last "
                             + seconds(ActiveEffects.SLOW_FADE_TICKS));
             case DEAD_ZONE -> changes(TermNumbers.signed(kind.rule().perStack().get(EnemyStat.SPIRIT).setTo()), EnemyStat.SPIRIT)
                     .plus(", so ").plus(EffectKind.HEAL).plus(" and ").plus(EffectKind.SHIELD).plus(" are worth nothing");
@@ -109,7 +109,7 @@ final class EffectSentences {
                     changes(TermNumbers.signed(perStack(kind, EnemyStat.SPIRIT)), EnemyStat.SPIRIT),
                     changes(TermNumbers.signed(perStack(kind, EnemyStat.MAGIC_RESIST)), EnemyStat.MAGIC_RESIST)));
             case HASTENED -> changes(TermNumbers.times(kind.rule().perStack().get(EnemyStat.MOVE_SPEED).multiply()),
-                    EnemyStat.MOVE_SPEED).plus("; ").plus(EffectKind.FREEZE).plus(" and ")
+                    EnemyStat.MOVE_SPEED).plus(" and ").plus(EnemyStat.CAST_SPEED).plus("; ").plus(EffectKind.FREEZE).plus(" and ")
                     .plus(EffectKind.DAZED).plus(" still stop it");
         };
     }

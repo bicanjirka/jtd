@@ -20,7 +20,10 @@ import td.zone.Zone;
 import java.util.Optional;
 import java.util.function.Function;
 
-/** What an ability says: when it fires, a colon, and what it does, every number from its own data. */
+/**
+ * What an ability says: when it fires, how long it takes to cast, a colon, and what it does, every number from its own
+ * data.
+ */
 final class AbilityText {
 
     /** What a sentence needs from the world: enemy names by id. */
@@ -31,7 +34,7 @@ final class AbilityText {
     }
 
     static TermText of(Ability ability, Words words) {
-        return TermText.of(when(ability.trigger(), words) + ": ").plus(what(ability.action(), words));
+        return TermText.of(when(ability.trigger(), words) + CastText.of(ability.cast()) + ": ").plus(what(ability.action(), words));
     }
 
     /** A Jammer's disruption, as the trait the player sees. */

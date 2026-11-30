@@ -8,6 +8,8 @@ public enum EffectTag {
     NOT_RENEWED,
     /** Its slow is a ceiling on speed against base, not a share of the speed it finds. */
     SPEED_CEILING,
+    /** Its slow stretches the wind-up of a cast as well as the walk. */
+    SLOWS_CASTS,
     /** A fire: a pool that reveals its carrier. */
     BURNING
 }

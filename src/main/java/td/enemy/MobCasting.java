@@ -1,0 +1,135 @@
+package td.enemy;
+
+import td.util.ThreadConfined;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalInt;
+
+/**
+ * One mob's casts: the one it is winding up, the ones whose trigger held meanwhile, in the order they held, and how
+ * its last cast ended. Abilities are named by their place in the mob's list.
+ * <p>
+ * The mob hands this part out as it is: readers outside the package see only what the frame build reads.
+ */
+@ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
+public final class MobCasting {
+
+    private final Deque<Integer> waiting = new ArrayDeque<>();
+
+    // Null while it casts nothing; never exposed as null.
+    private Running running;
+    // Null until a cast first ends; never exposed as null.
+    private CastEnd lastEnd;
+    private boolean breakPending;
+
+    MobCasting() {
+    }
+
+    /** Whether ability {@code index} is being cast or waits its turn. */
+    boolean holds(int index) {
+        return this.running != null && this.running.index == index || this.waiting.contains(index);
+    }
+
+    /** Ability {@code index} casts once those that held before it have. */
+    void await(int index) {
+        this.waiting.addLast(index);
+    }
+
+    /** Ability {@code index} casts before anything else that waits. */
+    void awaitFirst(int index) {
+        this.waiting.addFirst(index);
+    }
+
+    /** Starts the cast that waits longest, if nothing is being cast; which one it started. */
+    OptionalInt startNext(List<Ability> abilities) {
+        if (this.running != null || this.waiting.isEmpty()) {
+            return OptionalInt.empty();
+        }
+        int index = this.waiting.removeFirst();
+        this.running = new Running(index, abilities.get(index));
+        return OptionalInt.of(index);
+    }
+
+    /** Winds the running cast up by {@code ticks}; whether it is now wound up. */
+    boolean windUp(float ticks) {
+        if (this.running == null) {
+            return false;
+        }
+        this.running.progressTicks += ticks;
+        return this.running.progressTicks >= this.running.ability.cast().windUpTicks();
+    }
+
+    /** Ends the running cast as released at {@code gameTime}; which ability it was. */
+    int release(int gameTime) {
+        return this.end(CastOutcome.RELEASED, gameTime);
+    }
+
+    /** Ends the running cast, if any, as broken at {@code gameTime}; which ability it was. */
+    OptionalInt breakRunning(int gameTime) {
+        this.breakPending = false;
+        return this.running == null ? OptionalInt.empty() : OptionalInt.of(this.end(CastOutcome.BROKEN, gameTime));
+    }
+
+    private int end(CastOutcome outcome, int gameTime) {
+        Running ended = this.running;
+        this.running = null;
+        this.lastEnd = new CastEnd(ended.shown(), outcome, gameTime);
+        return ended.index;
+    }
+
+    /** A hit asked to break the running cast; it breaks on the mob's next tick, which knows the time. */
+    void requestBreak() {
+        this.breakPending = this.running != null;
+    }
+
+    boolean isBreakPending() {
+        return this.breakPending;
+    }
+
+    /** Forgets every cast, as a mob that died does; nothing is said to have ended. */
+    void drop() {
+        this.running = null;
+        this.waiting.clear();
+        this.breakPending = false;
+    }
+
+    /** Whether it stands still to cast. */
+    boolean isFocused() {
+        return this.running != null && this.running.stance() == CastStance.FOCUSED;
+    }
+
+    /** The cast it is winding up now. */
+    public Optional<CastWindUp> windUp() {
+        Running now = this.running;
+        return now == null ? Optional.empty() : Optional.of(now.shown());
+    }
+
+    /** How its last cast ended, released or broken. */
+    public Optional<CastEnd> lastEnd() {
+        return Optional.ofNullable(this.lastEnd);
+    }
+
+    private static final class Running {
+
+        private final int index;
+        private final Ability ability;
+        private float progressTicks;
+
+        private Running(int index, Ability ability) {
+            this.index = index;
+            this.ability = ability;
+        }
+
+        private CastStance stance() {
+            return this.ability.cast().stance();
+        }
+
+        private CastWindUp shown() {
+            return new CastWindUp(CastFamily.of(this.ability.action()), this.stance(),
+                    Math.min(1f, this.progressTicks / this.ability.cast().windUpTicks()));
+        }
+    }
+}

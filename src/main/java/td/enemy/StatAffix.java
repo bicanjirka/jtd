@@ -152,7 +152,7 @@ public enum StatAffix implements Affix {
         return switch (stat) {
             case PLATING, INSULATION -> DamageUnits.ofPoints(points);
             case ARMOR, MAGIC_RESIST, MOVE_SPEED, PHYSICAL_DAMAGE_TAKEN, MAGIC_DAMAGE_TAKEN, RESILIENCE, AGILITY,
-                 PERIODIC_DAMAGE_TAKEN, SPIRIT, REGENERATION, TENACITY, STEALTH -> points;
+                 PERIODIC_DAMAGE_TAKEN, SPIRIT, REGENERATION, TENACITY, STEALTH, CAST_SPEED -> points;
         };
     }
 

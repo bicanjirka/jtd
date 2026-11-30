@@ -14,6 +14,7 @@ import td.path.Vec2;
 import td.stat.BaseStats;
 import td.stat.EnemyStat;
 import td.stat.StatAccumulator;
+import td.stat.StatModifier;
 import td.stat.StatSheet;
 import td.stat.StatView;
 import td.util.ThreadConfined;
@@ -36,6 +37,8 @@ import java.util.Set;
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class DefinedEnemyMob implements EnemyMob {
+
+    private static final StatModifier STANDING_STILL = StatModifier.setTo(0f);
 
     private final GameWorld gameWorld;
     private final EnemyDefinition definition;
@@ -89,6 +92,8 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.pathIndex = spawnParameters.pathIndex();
         this.base = definition.baseStats()
                 .with(EnemyStat.MOVE_SPEED, definition.baseSpeed() * spawnParameters.speedMultiplier());
+        // Before the stats: they read whether it stands still to cast.
+        this.abilities = new MobAbilities(definition.abilities());
         this.stats = new StatSheet(this.base, this::contributeStats);
         this.effects = new MobEffects(this.traits, rank, this.stats);
         this.activeEffects = this.effects.live();
@@ -96,7 +101,6 @@ public final class DefinedEnemyMob implements EnemyMob {
                 gameWorld.damageTally());
         this.recovery = new MobRecovery(this.health, this.effects, this.moments, this.stats, this::kill);
         this.bodyScale = definition.archetype().radiusOn(gameWorld.getBoard().scale(), rank) * spawnParameters.sizeMultiplier();
-        this.abilities = new MobAbilities(definition.abilities());
         this.motion = new PathMotion(gameWorld.level().pathAt(this.pathIndex), spawnParameters.localOffset(), gameWorld::getBoard);
         this.pose = new BodyPose(definition.movement());
         this.delay = spawnParameters.delayTicks();
@@ -114,6 +118,16 @@ public final class DefinedEnemyMob implements EnemyMob {
     /** When each thing last happened to it, for the frame build and its own triggers to read. */
     public MobMoments moments() {
         return this.moments;
+    }
+
+    /** What it is casting and how its last cast ended, for the frame build. */
+    public MobCasting casting() {
+        return this.abilities.casting();
+    }
+
+    /** It began or stopped standing still to cast, which its speed follows. */
+    void castStanceChanged() {
+        this.stats.invalidate();
     }
 
     /** Unique among the mobs built in its world, from the moment it is built. */
@@ -365,6 +379,9 @@ public final class DefinedEnemyMob implements EnemyMob {
             trait.modifiers(context).applyTo(accumulator);
         }
         this.activeEffects.contributeTo(accumulator);
+        if (this.abilities.isFocused()) {
+            accumulator.add(EnemyStat.MOVE_SPEED, STANDING_STILL);
+        }
     }
 
     /** Applies what {@link EffectAdmission} makes of the effect; a heal it had when Backlash lands strikes at once. */
@@ -519,6 +536,9 @@ public final class DefinedEnemyMob implements EnemyMob {
         }
         this.ticksSinceLastHit = 0;
         HitResult result = this.land(damage, attacker);
+        if (attacker.interrupts()) {
+            this.abilities.requestBreak();
+        }
         // Health-dependent traits re-derive from the new health.
         this.stats.invalidate();
         return result;
@@ -604,7 +624,9 @@ public final class DefinedEnemyMob implements EnemyMob {
             this.health.record();
         }
         this.pose.turn();
-        if (!this.isSilenced()) {
+        if (this.isSilenced()) {
+            this.abilities.breakCast(this, gameTime);
+        } else {
             this.abilities.evaluate(this, this.gameWorld, gameTime);
         }
     }

@@ -64,6 +64,14 @@ public sealed interface MobEvent {
     record ZoneLeft(ZoneKind kind, float radiusCells) implements MobEvent {
     }
 
+    /** It began to wind up {@code ability}, which takes effect once {@code cast} says it is wound up. */
+    record CastStarted(AbilityTerm ability, CastTime cast) implements MobEvent {
+    }
+
+    /** What it was winding up was broken by {@code by}, and lost. */
+    record CastBroken(AbilityTerm ability, String by) implements MobEvent {
+    }
+
     /** It spawned these enemies, or hatched into the one. */
     record Spawned(List<Long> ids, boolean hatched) implements MobEvent {
 

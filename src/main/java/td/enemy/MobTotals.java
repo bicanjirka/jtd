@@ -39,7 +39,8 @@ public record MobTotals(Map<String, Integer> landed, int absorbed, int dodges, i
                     this.overkill + killed.overkill());
             case MobEvent.Started _, MobEvent.Snapshot _, MobEvent.EffectRequested _, MobEvent.EffectRetimed _,
                  MobEvent.EffectBlocked _, MobEvent.EffectTurned _, MobEvent.EffectChanged _, MobEvent.HealthChanged _,
-                 MobEvent.Cast _, MobEvent.ZoneLeft _, MobEvent.Spawned _, MobEvent.Ended _ -> this;
+                 MobEvent.Cast _, MobEvent.ZoneLeft _, MobEvent.CastStarted _, MobEvent.CastBroken _, MobEvent.Spawned _,
+                 MobEvent.Ended _ -> this;
         };
     }
 }

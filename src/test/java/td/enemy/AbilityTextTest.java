@@ -50,6 +50,15 @@ class AbilityTextTest {
     }
 
     @Test
+    void aCastThatWindsUpSaysForHowLongAndWhetherItStandsStill() {
+        Ability mend = new Ability(AbilityTerm.MEND, new PeriodicTrigger(20),
+                new ApplyEffectAction(new HealTemplate(1f, 40), new RadiusTarget(2f)));
+
+        assertThat(this.plain(mend.withCast(CastTime.walking(30)))).startsWith("every 1 s, casting for 1.5 s: ");
+        assertThat(this.plain(mend.withCast(CastTime.focused(30)))).startsWith("every 1 s, standing still to cast for 1.5 s: ");
+    }
+
+    @Test
     void aSpawnNamesWhatItCalls() {
         Ability brood = new Ability(AbilityTerm.BROOD, new OnDeathTrigger(), new SpawnEnemiesAction("broodling", 3, false));
 

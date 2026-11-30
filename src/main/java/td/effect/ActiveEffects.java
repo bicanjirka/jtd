@@ -383,7 +383,8 @@ public final class ActiveEffects {
 
     /**
      * Adds every active effect's stat modifiers: each kind's {@link EffectKind#modifiersAt} for its
-     * stacks, a ceiling on speed, the strongest slow's share of speed and a heal's regeneration. Nothing here
+     * stacks, a ceiling on speed, the strongest slow's share of speed (and of cast speed, of a kind that slows
+     * casts) and a heal's regeneration. Nothing here
      * allocates.
      * <p>
      * A slow takes a share of the speed its carrier has, gains included, and only the strongest counts, across kinds
@@ -391,14 +392,21 @@ public final class ActiveEffects {
      */
     public void contributeTo(StatAccumulator<EnemyStat> accumulator) {
         float strongestSlow = 0f;
+        float strongestCastSlow = 0f;
         for (Map.Entry<EffectKind, Effect> entry : this.active.entrySet()) {
             this.contribute(entry.getKey(), entry.getValue(), accumulator);
             if (!entry.getKey().isSpeedCeiling()) {
                 strongestSlow = Math.max(strongestSlow, slowNow(entry.getValue()));
             }
+            if (entry.getKey().slowsCasts()) {
+                strongestCastSlow = Math.max(strongestCastSlow, slowNow(entry.getValue()));
+            }
         }
         if (strongestSlow > 0f) {
             accumulator.multiply(EnemyStat.MOVE_SPEED, 1f - strongestSlow);
+        }
+        if (strongestCastSlow > 0f) {
+            accumulator.multiply(EnemyStat.CAST_SPEED, 1f - strongestCastSlow);
         }
     }
 
@@ -439,6 +447,9 @@ public final class ActiveEffects {
         contribute(kind, effect, accumulator);
         this.strongestSlow().filter(effect::equals)
                 .ifPresent(slow -> accumulator.multiply(EnemyStat.MOVE_SPEED, 1f - slowNow(slow)));
+        if (kind.slowsCasts()) {
+            accumulator.multiply(EnemyStat.CAST_SPEED, 1f - slowNow(effect));
+        }
     }
 
     /** {@link #tick(float)} for an enemy that did not move. */

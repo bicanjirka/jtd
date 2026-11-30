@@ -69,7 +69,7 @@ public enum EffectKind implements Term {
     TOLL("Toll", EffectRule.of(EffectCategory.DEBUFF).countingUpTo(10)
             .perStack(EnemyStat.PHYSICAL_DAMAGE_TAKEN, 0.04f).perStack(EnemyStat.MAGIC_DAMAGE_TAKEN, 0.04f)),
     /** The field's slow, as strong as the field that gives it; of two fields the deeper holds. */
-    DRAGGED("Drag", EffectRule.of(EffectCategory.SOFT_CC)),
+    DRAGGED("Drag", EffectRule.of(EffectCategory.SOFT_CC).tagged(EffectTag.SLOWS_CASTS)),
     /** Spirit at its lowest while it lasts, so heals, shields and rewinds are worth nothing. */
     DEAD_ZONE("Dead Zone", EffectRule.of(EffectCategory.DEBUFF)
             .perStack(EnemyStat.SPIRIT, StatModifier.setTo(-100f))),
@@ -89,7 +89,8 @@ public enum EffectKind implements Term {
     /** A short burst of speed an enemy gives itself. */
     SPRINTING("Sprint", EffectRule.of(EffectCategory.BUFF).perStack(EnemyStat.MOVE_SPEED, StatModifier.percent(0.6f)).helpsCarrier()),
     /** Twice the speed; a freeze or daze still stops it. */
-    HASTENED("Hasten", EffectRule.of(EffectCategory.BUFF).perStack(EnemyStat.MOVE_SPEED, StatModifier.times(2f)).helpsCarrier()),
+    HASTENED("Hasten", EffectRule.of(EffectCategory.BUFF).perStack(EnemyStat.MOVE_SPEED, StatModifier.times(2f))
+            .perStack(EnemyStat.CAST_SPEED, StatModifier.times(2f)).helpsCarrier()),
     /** Magic resist that stacks, a point a stack. */
     SPELLPROOF("Spellproof", EffectRule.of(EffectCategory.BUFF).countingUpTo(200)
             .perStack(EnemyStat.MAGIC_RESIST, 1f).helpsCarrier()),
@@ -174,6 +175,11 @@ public enum EffectKind implements Term {
     /** Whether this kind's slow holds speed to a share of base instead of taking a share of what it finds. */
     public boolean isSpeedCeiling() {
         return this.rule.tags().contains(EffectTag.SPEED_CEILING);
+    }
+
+    /** Whether this kind's slow stretches the wind-up of a cast as well as the walk. */
+    public boolean slowsCasts() {
+        return this.rule.tags().contains(EffectTag.SLOWS_CASTS);
     }
 
     /** Whether this kind stops the enemy where it stands and keeps it from casting. */

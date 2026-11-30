@@ -90,7 +90,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
             case SelfTarget ignored -> 0f;
             case RadiusTarget radiusTarget -> radiusTarget.radiusCells();
         };
-        this.caster.moments().recordAbilityCast(template.kind(), castCells * this.world.getBoard().scale(), this.gameTime);
+        this.released(new ApplyEffectAction(template, target), castCells * this.world.getBoard().scale());
         MobObserver observer = this.caster.observer();
         if (observer.isOn()) {
             observer.report(new MobEvent.Cast(template.kind(), castCells, targets));
@@ -145,6 +145,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
                     action.kind() + " is a tower zone, not an enemy one");
         };
         this.world.zones().add(zone);
+        this.released(action, radius);
         MobObserver observer = this.caster.observer();
         if (observer.isOn()) {
             observer.report(new MobEvent.ZoneLeft(action.kind(), action.radiusCells()));
@@ -170,8 +171,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
                 reached++;
             }
         }
-        // Drawn as a burst of speed, which is what a shove looks like on the board.
-        this.caster.moments().recordAbilityCast(EffectKind.HASTENED, shove.radiusCells() * scale, this.gameTime);
+        this.released(shove, shove.radiusCells() * scale);
         MobObserver observer = this.caster.observer();
         if (observer.isOn()) {
             observer.report(new MobEvent.Cast(EffectKind.HASTENED, shove.radiusCells(), reached));
@@ -191,8 +191,12 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
                 yield reach;
             }
         };
-        // Drawn as a heal, which is what a rewind gives back.
-        this.caster.moments().recordAbilityCast(EffectKind.HEAL, radius, this.gameTime);
+        this.released(rewind, radius);
+    }
+
+    /** Records that {@code action} took effect here, reaching {@code radius} pixels, for the frame build to show. */
+    private void released(AbilityAction action, float radius) {
+        this.caster.moments().recordAbilityCast(CastFamily.of(action), radius, this.gameTime);
     }
 
     private void rewindOthersWithin(int windowTicks, float radius) {
@@ -217,6 +221,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
     public void spawnEnemies(SpawnEnemiesAction spawn) {
         EnemySpawner roster = this.world.enemies();
         List<DefinedEnemyMob> built = AbilitySpawnFactory.build(this.world, this.caster, spawn, this.gameTime);
+        this.released(spawn, 0f);
         for (DefinedEnemyMob spawned : built) {
             if (spawn.consumesSelf()) {
                 this.caster.markHatched();

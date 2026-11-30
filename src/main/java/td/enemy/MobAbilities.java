@@ -1,27 +1,49 @@
 package td.enemy;
 
+import td.effect.EffectKind;
+import td.stat.EnemyStat;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 
 import java.util.List;
+import java.util.OptionalInt;
 
 /**
- * One mob's abilities and the state each keeps between ticks: each tick it draws each one's moment, then fires each
- * whose trigger holds, in the order the definition lists them. While anything is observed, what they put on others is
- * named after the mob.
+ * One mob's abilities and the state each keeps between ticks: each tick it draws each one's moment, then, in the order
+ * the definition lists them, fires each instant one whose trigger holds and lines up the rest to be cast one at a
+ * time. While anything is observed, what they put on others is named after the mob.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class MobAbilities {
 
     private final List<Ability> abilities;
     private final List<AbilityState> states;
+    private final MobCasting casting = new MobCasting();
 
     MobAbilities(List<Ability> abilities) {
         this.abilities = abilities;
         this.states = abilities.stream().map(a -> AbilityState.forTrigger(a.trigger())).toList();
     }
 
-    /** Evaluates every ability of {@code caster} at {@code gameTime}. */
+    /** What it is casting and how its last cast ended, for the frame build. */
+    MobCasting casting() {
+        return this.casting;
+    }
+
+    /** Whether it stands still to cast. */
+    boolean isFocused() {
+        return this.casting.isFocused();
+    }
+
+    /** Breaks what it is casting on its next tick, as a hit that interrupts does. */
+    void requestBreak() {
+        this.casting.requestBreak();
+    }
+
+    /**
+     * Evaluates every ability of {@code caster} at {@code gameTime}, then winds up what it casts; a dead caster only
+     * fires what answers its death, and loses its casts.
+     */
     void evaluate(DefinedEnemyMob caster, GameWorld world, int gameTime) {
         EnemyObservation observation = world.enemyObservation();
         if (observation.anyObserved() && !this.abilities.isEmpty()) {
@@ -31,15 +53,90 @@ final class MobAbilities {
         }
     }
 
+    /**
+     * Breaks what {@code caster} is casting, as a Freeze, a Daze or a Silence does. A periodic ability waits a full
+     * interval again; one that fires only once starts its wind-up over once the caster is free; one that waits on the
+     * caster being left alone waits for that again.
+     */
+    void breakCast(DefinedEnemyMob caster, int gameTime) {
+        OptionalInt broken = this.casting.breakRunning(gameTime);
+        if (broken.isEmpty()) {
+            return;
+        }
+        int index = broken.getAsInt();
+        Ability ability = this.abilities.get(index);
+        if (ability.cast().stance() == CastStance.FOCUSED) {
+            caster.castStanceChanged();
+        }
+        switch (ability.trigger()) {
+            case PeriodicTrigger periodic -> this.states.get(index).resetTicks(periodic.intervalTicks());
+            case OnceTrigger _, HealthThresholdTrigger _, KinFallenTrigger _ -> this.casting.awaitFirst(index);
+            case TimeSinceLastHitTrigger _, OnDeathTrigger _, OnDodgeTrigger _, OnCriticalHitTakenTrigger _,
+                 OnFirstDamageTakenTrigger _ -> {
+            }
+        }
+        MobObserver observer = caster.observer();
+        if (observer.isOn()) {
+            observer.report(new MobEvent.CastBroken(ability.term(), breaker(caster)));
+        }
+    }
+
+    /** What broke a cast, for a trace: what stops or silences the caster, else a hit. */
+    private static String breaker(DefinedEnemyMob caster) {
+        for (EffectKind kind : EffectKind.stopping()) {
+            if (caster.hasEffect(kind)) {
+                return kind.title();
+            }
+        }
+        return caster.hasEffect(EffectKind.SILENCED) ? EffectKind.SILENCED.title() : "a hit";
+    }
+
     private void evaluateEach(DefinedEnemyMob caster, GameWorld world, int gameTime) {
+        if (this.casting.isBreakPending()) {
+            this.breakCast(caster, gameTime);
+        }
+        boolean alive = !caster.isDead();
         for (int i = 0; i < this.abilities.size(); i++) {
             Ability ability = this.abilities.get(i);
             AbilityState state = this.states.get(i);
             state.drawMoment(ability.trigger(), world.random());
             MobAbilityContext context = new MobAbilityContext(caster, world, gameTime, state.source());
             if (AbilityEvaluator.shouldFire(ability.trigger(), state, context)) {
-                AbilityEvaluator.execute(ability.action(), context);
+                if (ability.cast().isInstant()) {
+                    AbilityEvaluator.execute(ability.action(), context);
+                } else if (alive && !this.casting.holds(i)) {
+                    this.casting.await(i);
+                }
             }
+        }
+        if (alive) {
+            this.cast(caster, world, gameTime);
+        } else {
+            this.casting.drop();
+        }
+    }
+
+    /** Starts the next cast if it is free to, and releases the running one once it is wound up. */
+    private void cast(DefinedEnemyMob caster, GameWorld world, int gameTime) {
+        OptionalInt started = this.casting.startNext(this.abilities);
+        if (started.isPresent()) {
+            Ability ability = this.abilities.get(started.getAsInt());
+            if (ability.cast().stance() == CastStance.FOCUSED) {
+                caster.castStanceChanged();
+            }
+            MobObserver observer = caster.observer();
+            if (observer.isOn()) {
+                observer.report(new MobEvent.CastStarted(ability.term(), ability.cast()));
+            }
+        }
+        if (this.casting.windUp(caster.stats().value(EnemyStat.CAST_SPEED))) {
+            int index = this.casting.release(gameTime);
+            Ability ability = this.abilities.get(index);
+            if (ability.cast().stance() == CastStance.FOCUSED) {
+                caster.castStanceChanged();
+            }
+            AbilityEvaluator.execute(ability.action(),
+                    new MobAbilityContext(caster, world, gameTime, this.states.get(index).source()));
         }
     }
 }

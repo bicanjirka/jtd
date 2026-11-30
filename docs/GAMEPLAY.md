@@ -122,7 +122,14 @@ An enemy is made of four kinds of thing, and each belongs to exactly one:
   regeneration, a stat that follows its state (faster or harder to hit when hurt) or adapts to how the
   level is played.
 - **Abilities** are what it does at a moment: a trigger (a timer, a threshold, a hit, a dodge, its death)
-  and an action (put an effect on itself or its allies, or spawn enemies).
+  and an action (put an effect on itself or its allies, or spawn enemies). An ability is instant, or it is cast: a
+  wind-up first, while a bar under the enemy's health fills in the colour of what it will do. Some casts need the enemy
+  to focus, and it stands where it is until it lets go; their bar ends in a filled mark, a cast on the move in a hollow
+  one. An enemy casts one thing at a time, and what comes due meanwhile waits its turn; one that answers an event (its
+  death, a dodge, a crit, the first hit) is always instant. A Freeze, a Daze or a Silence breaks a cast, and the cast
+  is lost: a timed one waits its full time again, one that comes only once starts its wind-up over when the enemy is
+  free. Dying mid-cast loses it too. The Obelisk's Drag stretches a wind-up as it slows the walk, and Hasten hurries
+  it. Every ability, instant or cast, shows the moment it takes effect.
 - **Effects** are timed statuses on an enemy, from a tower or an ability. The main ones are drawn on the enemy; others show as a small dot under it.
 
 From Elite every enemy carries some of each stat, small where it is off its identity; the exceptions are
@@ -158,7 +165,7 @@ that sets it up for another tower, or a buff. Selecting an enemy shows each effe
 |---|---|---|---|
 | Chill | Control | Debuff | Slows by what its source gives; only the strongest slow counts, and speed comes back over its last 0.5 s. |
 | Burn | Affliction | Debuff | A pool of fuel that it deals in full, faster the more it holds: 100 in 4 s, four times that in twice the time; fuel adds up whoever gives it, with no cap, and Tenacity shrinks it as it comes in; it adds a stack of Scorch every 0.5 s while it lasts, and every tower can see and aim at it. |
-| Freeze | Control | Debuff | Stops it where it stands and keeps its abilities from firing; it can't dodge: its Agility counts as none unless it is lower still; time under it shortens the next one, and walking wins that back, more slowly at higher rank. |
+| Freeze | Control | Debuff | Stops it where it stands, keeps its abilities from firing and breaks what it is casting; it can't dodge: its Agility counts as none unless it is lower still; time under it shortens the next one, and walking wins that back, more slowly at higher rank. |
 | Shield | Boon | Buff | Takes a hit before armor does, until its amount is spent or it runs out; more Spirit makes it hold more, shields from different sources add up, and damage over time goes past it. |
 | Invisibility | Boon | Buff | Towers can't aim at it, though damage on an area still reaches it. |
 | Heal | Boon | Buff | Adds to its Regeneration while it lasts; heals from different sources add up. |
@@ -171,16 +178,16 @@ that sets it up for another tower, or a buff. Selecting an enemy shows each effe
 | Sunder | Weakness | Debuff | Each stack: Armor -5, up to 20 stacks; what adds stacks holds them 5 s, and what builds them over time holds them while it lasts; after that it loses a stack every 1 s. |
 | Expose | Mark | Debuff | Each stack: Agility and Resilience -25, more and stronger crits on it, up to 3 stacks; each tower keeps its own share for as long as it keeps it up. |
 | Priority | Mark | Debuff | Physical damage taken and Magic damage taken +15%, and a tower that picks one target picks it. |
-| Daze | Control | Debuff | Stops it and keeps its abilities from firing, like Freeze; it can't dodge: its Agility counts as none unless it is lower still. |
+| Daze | Control | Debuff | Stops it, keeps its abilities from firing and breaks what it is casting, like Freeze; it can't dodge: its Agility counts as none unless it is lower still. |
 | Doom | Hex | Debuff | When it ends, it takes a share of all the damage it took while it lasted, as shadow damage. |
 | Blight | Hex | Debuff | It has Poison for as long as this lasts, and a slow that grows to its strongest as it ends. |
 | Backlash | Hex | Debuff | Its Regeneration deals it damage instead of restoring health, and a Heal or a Shield strikes it at once with all it would give instead (a Heal it already had too); a renewed Heal strikes only what it adds. |
 | Reckoning | Hex | Debuff | When it dies, each Doom from the same tower near it releases at once and starts again. |
-| Silence | Control | Debuff | Its abilities don't fire; abilities on death and auras still do. |
+| Silence | Control | Debuff | Its abilities don't fire and what it is casting breaks; abilities on death and auras still do. |
 | Anchor | Control | Debuff | Holds Move speed to at most 75% of its base, whatever raises it, and it comes back over its last 0.5 s. |
 | Unravel | Weakness | Debuff | Each stack: Magic resist -5, up to 20 stacks; what adds stacks holds them 5 s, and what builds them over time holds them while it lasts; after that it loses a stack every 1 s. |
 | Toll | Weakness | Debuff | Time spent in an Obelisk's field, a stack a second; each stack: Physical damage taken and Magic damage taken +4%, up to 10 stacks; what adds stacks holds them 5 s, and what builds them over time holds them while it lasts; after that it loses a stack every 1 s. |
-| Drag | Control | Debuff | Slows by as much as the field gives, deeper with every stack of Toll; only the strongest slow counts, and speed comes back over its last 0.5 s. |
+| Drag | Control | Debuff | Slows by as much as the field gives, deeper with every stack of Toll, and stretches what it casts as much; only the strongest slow counts, and speed comes back over its last 0.5 s. |
 | Wither | Weakness | Debuff | While it lasts its Regeneration can't rise above 0, so a Heal restores nothing. |
 | Dead Zone | Weakness | Debuff | Spirit -100, so Heal and Shield are worth nothing. |
 | Crack | Weakness | Debuff | Each stack: Plating -5, up to 10 stacks; each tower keeps its own share for as long as it keeps it up. |
@@ -189,7 +196,7 @@ that sets it up for another tower, or a buff. Selecting an enemy shows each effe
 | Bleed | Affliction | Debuff | Physical damage for every cell it travels, ignoring Armor and Plating; standing still, it takes none. |
 | Soulfire | Affliction | Debuff | A pool of fuel that it deals in full, faster the more it holds: 100 in 4 s, four times that in twice the time; fuel adds up whoever gives it, with no cap, and Tenacity shrinks it as it comes in, its own beside Burn and Poison; it adds a stack of Scorch and Sicken every 0.5 s while it lasts, and every tower can see and aim at it. |
 | Sprint | Boon | Buff | Move speed +60%. |
-| Hasten | Boon | Buff | Move speed x2; Freeze and Daze still stop it. |
+| Hasten | Boon | Buff | Move speed and Cast speed x2; Freeze and Daze still stop it. |
 | Resolve | Boon | Buff | Each stack: Physical damage taken and Magic damage taken -1%, held at as many stacks as the ally that gives it has to give; away from it, it loses a stack every 1 s. |
 
 ### Tower terms

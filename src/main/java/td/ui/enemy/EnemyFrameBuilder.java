@@ -4,6 +4,7 @@ import td.effect.EffectCategory;
 import td.effect.EffectKind;
 import td.effect.IceKind;
 import td.enemy.BodyArchetype;
+import td.enemy.CastFamily;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyMobVisitor;
@@ -201,6 +202,16 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             case SPRINTING, HASTENED -> MarkerLook.SPRINTING;
             case SPELLPROOF -> MarkerLook.SPELLPROOF;
             case UNYIELDING, RESOLVE -> MarkerLook.UNYIELDING;
+        };
+    }
+
+    private static MarkerLook releaseLookFor(CastFamily family) {
+        return switch (family) {
+            case HEAL, REWIND -> MarkerLook.HEAL;
+            case WARD -> MarkerLook.SHIELD;
+            case BOON, SHOVE -> MarkerLook.SPRINTING;
+            case SUMMON -> MarkerLook.SPAWN_BURST;
+            case HEX -> MarkerLook.DISRUPTION;
         };
     }
 
@@ -511,7 +522,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
                 float progress = (float) ticksSince / EFFECT_PULSE_DURATION_TICKS;
                 // A zero radius would draw an invisible ring.
                 float ringRadius = cast.radius() > 0 ? cast.radius() : scale * CAST_PULSE_RADIUS_FRACTION;
-                this.add(this.overlayDraws, new EffectPulseDraw(markerLookFor(cast.kind()), x, y, ringRadius, progress));
+                this.add(this.overlayDraws, new EffectPulseDraw(releaseLookFor(cast.family()), x, y, ringRadius, progress));
             }
         });
         OptionalInt spawned = mob.moments().ticksSince(Moment.ABILITY_SPAWN, this.gameTime);
