@@ -24,7 +24,7 @@ final class MortarMagazine {
     /** The frame reads the kinds every frame and they change only with the mechanics, so they are kept until then. */
     private final KeptAnswer<List<MortarMechanic>, List<ShellKind>> loadable = KeptAnswer.byEquality();
     private final Function<List<MortarMechanic>, List<ShellKind>> loadableWith = this::kindsLoadedWith;
-    private volatile Magazine magazine = Magazine.opener();
+    private volatile Sent sent = new Sent(Magazine.opener(), 0);
     private volatile int loading = 1;
 
     MortarMagazine(MortarRules rules, RandomSource random) {
@@ -34,7 +34,8 @@ final class MortarMagazine {
 
     /** Drops the kinds {@code spec} no longer draws and draws behind; one firing now loads its volley's shells. */
     void keepTo(MortarSpec spec) {
-        this.magazine = this.magazine.keptTo(spec.magazine(), this.random);
+        Sent now = this.sent;
+        this.sent = new Sent(now.magazine().keptTo(spec.magazine(), this.random), now.count());
         this.loading = spec.volley().shells();
     }
 
@@ -44,23 +45,30 @@ final class MortarMagazine {
      */
     double take(List<HeldShell> front, MortarSpec spec, TowerStats stats) {
         VolleySpec volley = spec.volley();
-        this.magazine = this.magazine.fired(front.size(), spec.magazine(), this.random);
-        return volley.reloadFactor() * loadTime(front.getLast().kind(), this.magazine.front(volley.shells()), stats);
+        Sent now = this.sent;
+        Magazine left = now.magazine().fired(front.size(), spec.magazine(), this.random);
+        this.sent = new Sent(left, now.count() + front.size());
+        return volley.reloadFactor() * loadTime(front.getLast().kind(), left.front(volley.shells()), stats);
     }
 
     /** The shells it has ready, front first. Any thread. */
     Magazine magazine() {
-        return this.magazine;
+        return this.sent.magazine();
+    }
+
+    /** The shells it has ready and how many it has fired so far. Any thread. */
+    Sent sent() {
+        return this.sent;
     }
 
     /** Loads {@code magazine} as a save kept it: only while no tick runs. */
     void load(Magazine magazine) {
-        this.magazine = magazine;
+        this.sent = new Sent(magazine, this.sent.count());
     }
 
     /** Draws it full from what {@code spec} draws, the shells it held before let go. Only while no tick runs. */
     void drawAfresh(MortarSpec spec) {
-        this.magazine = Magazine.drawn(spec.magazine(), this.random);
+        this.sent = new Sent(Magazine.drawn(spec.magazine(), this.random), this.sent.count());
     }
 
     /** How many front shells one firing loads: one, or a volley's. Any thread. */
@@ -115,6 +123,13 @@ final class MortarMagazine {
     private static double loadTimeOf(ShellKind before, ShellKind kind, TowerStats stats) {
         float own = stats.value(kind.loadStat());
         return before.isLight() && kind.isLight() ? own * stats.value(TowerStat.CHAIN_LOAD) : own;
+    }
+
+    /**
+     * The shells it has ready and how many shells it has fired since it was built, as one: the pane tells a firing
+     * from any other change of the magazine by the count. No save keeps it.
+     */
+    record Sent(Magazine magazine, long count) {
     }
 
     private record ShellOdds(Map<ShellKind, Float> chances, float chained) {

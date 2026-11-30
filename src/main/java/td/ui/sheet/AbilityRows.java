@@ -1,6 +1,7 @@
 package td.ui.sheet;
 
 import td.ui.control.PaintedIcon;
+import td.ui.paint.Easing;
 import td.ui.paint.Hud;
 import td.ui.paint.TermIconPainter;
 import td.ui.render.IconFace;
@@ -15,6 +16,8 @@ import java.awt.Graphics2D;
 import java.awt.Stroke;
 import java.awt.geom.Line2D;
 import java.awt.geom.Rectangle2D;
+import java.util.Optional;
+import java.util.OptionalInt;
 
 /** Writes what a tower has loaded: an ability with the bar it charges, and a magazine's shells in their slots. */
 final class AbilityRows {
@@ -32,13 +35,19 @@ final class AbilityRows {
     private static final float SLOT_SHELL_SHARE = 0.27f;
     private static final Color SLOT_BACKGROUND = new Color(28, 28, 29);
     /** A volley's sneaked Normal: framed in dashes over no slot, since the magazine doesn't hold it. */
+    /** Of a magazine's move after a firing, the sent shells fade out over this first share, the new fade in over the last. */
+    private static final double SENT_FADE_SHARE = 0.5;
+    private static final double NEW_FADE_SHARE = 0.5;
     private static final BasicStroke SNEAKED_SLOT = new BasicStroke(1f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f,
             new float[]{2f, 2f}, 0f);
 
     private final SheetDocumentWriter writer;
+    private final Optional<MagazineShift> shift;
 
-    AbilityRows(SheetDocumentWriter writer) {
+    /** @param shift the move a magazine's row is making after a firing, if it is making one */
+    AbilityRows(SheetDocumentWriter writer, Optional<MagazineShift> shift) {
         this.writer = writer;
+        this.shift = shift;
     }
 
     /** One embedded icon as wide as the pane, the face and name, the bar at the right edge; the line's end hovers too. */
@@ -58,13 +67,15 @@ final class AbilityRows {
     /**
      * One embedded icon as wide as its slots, so a scrollbar never pushes it past the pane: a slot per shell in the
      * order they are sent, the next firing's in a bright border and a volley's sneaked Normals framed in dashes over no
-     * slot, each shell drawn as it is in the bore. Each slot opens its tooltip.
+     * slot, each shell drawn as it is in the bore. Each slot opens its tooltip. Right after a firing the shells move
+     * on: what it sent fades out, what the magazine kept slides up and what is new fades in.
      */
     void magazine(SheetLine.MagazineRow magazine) {
         int count = Math.max(1, magazine.slots().size());
         int room = this.writer.width() - SheetDocumentWriter.EDGE_MARGIN * 2 - SHELL_SLOT_GAP * (count - 1);
         int slot = Math.max(1, Math.min(SHELL_SLOT_MAX, room / count));
         int rowWidth = count * (slot + SHELL_SLOT_GAP) - SHELL_SLOT_GAP;
+        Optional<MagazineShift> moving = this.shift.filter(shift -> shift.after().equals(magazine));
         this.writer.hovering(new HoverRun.SlotRowRun(magazine, new SlotRowLayout(slot, SHELL_SLOT_GAP)));
         this.writer.icon(new PaintedIcon(rowWidth, slot, g2 -> {
             g2.translate(-rowWidth / 2.0, -slot / 2.0);
@@ -80,11 +91,54 @@ final class AbilityRows {
                 g2.setColor(i < magazine.loading() ? Hud.FOREGROUND : Hud.BORDER_IDLE);
                 g2.draw(new Rectangle2D.Float(x + 0.5f, 0.5f, slot - 1, slot - 1));
                 g2.setStroke(solid);
-                TowerSprites.paintShell(g2, shell.shell(), shell.carried(), x + slot / 2f, slot / 2f,
-                        slot * SLOT_SHELL_SHARE);
             }
+            double progress = moving.map(shift -> shift.progress(System.nanoTime())).orElse(1.0);
+            moving.filter(_ -> progress < 1.0).ifPresentOrElse(shift -> paintMoving(g2, shift, slot, progress),
+                    () -> paintShells(g2, magazine, slot));
         }));
         this.writer.hoverEnds();
+    }
+
+    private static void paintShells(Graphics2D g2, SheetLine.MagazineRow magazine, int slot) {
+        for (int i = 0; i < magazine.slots().size(); i++) {
+            paintShell(g2, magazine.slots().get(i), slotCentre(i, slot), slot, 1f);
+        }
+    }
+
+    /** {@code shift}'s shells {@code progress} of the way through their move. */
+    private static void paintMoving(Graphics2D g2, MagazineShift shift, int slot, double progress) {
+        SheetLine.MagazineRow before = shift.before();
+        float leaving = (float) (1 - Easing.out(progress / SENT_FADE_SHARE));
+        for (int i = 0; i < Math.min(before.loading(), before.slots().size()); i++) {
+            paintShell(g2, before.slots().get(i), slotCentre(i, slot), slot, leaving);
+        }
+        float arriving = (float) Easing.inOut(1 - NEW_FADE_SHARE, 1, progress);
+        double slide = Easing.inOut(progress);
+        for (int i = 0; i < shift.after().slots().size(); i++) {
+            SheetLine.MagazineSlot shell = shift.after().slots().get(i);
+            float to = slotCentre(i, slot);
+            OptionalInt from = shift.from().get(i);
+            if (from.isPresent()) {
+                float start = slotCentre(from.getAsInt(), slot);
+                paintShell(g2, shell, (float) (start + (to - start) * slide), slot, 1f);
+            } else {
+                paintShell(g2, shell, to, slot, arriving);
+            }
+        }
+    }
+
+    private static float slotCentre(int index, int slot) {
+        return index * (slot + SHELL_SLOT_GAP) + slot / 2f;
+    }
+
+    private static void paintShell(Graphics2D g2, SheetLine.MagazineSlot shell, float x, int slot, float alpha) {
+        if (alpha <= 0f) {
+            return;
+        }
+        Graphics2D faded = (Graphics2D) g2.create();
+        faded.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.min(1f, alpha)));
+        TowerSprites.paintShell(faded, shell.shell(), shell.carried(), x, slot / 2f, slot * SLOT_SHELL_SHARE);
+        faded.dispose();
     }
 
     /**

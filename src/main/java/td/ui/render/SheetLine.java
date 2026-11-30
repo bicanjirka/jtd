@@ -181,8 +181,9 @@ public sealed interface SheetLine {
      *
      * @param slots   the shells, in the order they are sent
      * @param loading how many front shells the next firing sends
+     * @param sent    how many shells the magazine has fired so far: the row moves its shells as it rises
      */
-    record MagazineRow(List<MagazineSlot> slots, int loading) implements SheetLine {
+    record MagazineRow(List<MagazineSlot> slots, int loading, long sent) implements SheetLine {
 
         public MagazineRow {
             slots = List.copyOf(slots);

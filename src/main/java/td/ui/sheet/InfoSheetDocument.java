@@ -8,6 +8,7 @@ import javax.swing.text.StyledDocument;
 import java.awt.FontMetrics;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Lays an {@link InfoSheet} out as a styled document: one paragraph per line, written by the line's family of rows.
@@ -27,24 +28,27 @@ final class InfoSheetDocument {
     private final AbilityRows abilities;
     private final boolean wide;
 
-    private InfoSheetDocument(SheetDocumentWriter writer, GlyphPainter renderer, boolean wide) {
+    private InfoSheetDocument(SheetDocumentWriter writer, GlyphPainter renderer, boolean wide,
+            Optional<MagazineShift> shift) {
         SheetMarks marks = new SheetMarks(writer, renderer);
         this.writer = writer;
         this.headings = new HeadingRows(writer, marks, renderer);
         this.stats = new StatRows(writer, marks);
         this.health = new HealthRows(writer, marks);
         this.terms = new TermRows(writer, marks);
-        this.abilities = new AbilityRows(writer);
+        this.abilities = new AbilityRows(writer, shift);
         this.wide = wide;
     }
 
     /**
      * @param width   the text width, where values align
      * @param metrics the pane's font, to size the health bar beside its value
+     * @param shift   the move its magazine's row is making after a firing, if it is making one
      */
-    static StyledDocument of(InfoSheet sheet, GlyphPainter renderer, int width, FontMetrics metrics) {
+    static StyledDocument of(InfoSheet sheet, GlyphPainter renderer, int width, FontMetrics metrics,
+            Optional<MagazineShift> shift) {
         SheetDocumentWriter writer = new SheetDocumentWriter(width, metrics);
-        InfoSheetDocument document = new InfoSheetDocument(writer, renderer, width >= TWO_COLUMN_WIDTH);
+        InfoSheetDocument document = new InfoSheetDocument(writer, renderer, width >= TWO_COLUMN_WIDTH, shift);
         List<SheetLine> lines = sheet.lines();
         int i = 0;
         while (i < lines.size()) {

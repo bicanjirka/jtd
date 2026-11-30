@@ -7,6 +7,7 @@ import td.ui.render.SheetLine;
 import td.util.ThreadConfined;
 
 import javax.swing.JTextPane;
+import javax.swing.Timer;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Element;
 import javax.swing.text.Position;
@@ -33,12 +34,18 @@ public final class SheetPane extends JTextPane {
 
     private static final Color HIGHLIGHT = new Color(255, 255, 255, 36);
     private static final int HIGHLIGHT_ARC = 6;
+    /** How often a magazine's row is painted again while its shells move. */
+    private static final int MOTION_FRAME_MS = 16;
 
     @Serial
     private static final long serialVersionUID = 1L;
 
+    private final Timer motion = new Timer(MOTION_FRAME_MS, _ -> this.moveMagazine());
+
     private Optional<Point> lastPoint = Optional.empty();
     private Optional<HoverTarget> highlighted = Optional.empty();
+    private Optional<SheetLine.MagazineRow> lastMagazine = Optional.empty();
+    private Optional<MagazineShift> shift = Optional.empty();
 
     public SheetPane() {
         this.setEditable(false);
@@ -51,9 +58,39 @@ public final class SheetPane extends JTextPane {
 
     /** Lays {@code sheet} out for {@code width}; a pointer at rest keeps its highlight on the new sheet. */
     public void show(InfoSheet sheet, GlyphPainter renderer, int width) {
-        this.setStyledDocument(InfoSheetDocument.of(sheet, renderer, width, this.getFontMetrics(this.getFont())));
+        this.followMagazine(sheet);
+        this.setStyledDocument(InfoSheetDocument.of(sheet, renderer, width, this.getFontMetrics(this.getFont()),
+                this.shift));
         this.setCaretPosition(0);
         this.highlight(this.lastPoint.flatMap(this::hoverAt));
+    }
+
+    /**
+     * Starts the move of {@code sheet}'s magazine row when it is the last one shown a firing on; keeps a move under way
+     * while the row stays the same; drops it for any other row.
+     */
+    private void followMagazine(InfoSheet sheet) {
+        long now = System.nanoTime();
+        Optional<SheetLine.MagazineRow> row = sheet.lines().stream()
+                .filter(SheetLine.MagazineRow.class::isInstance).map(SheetLine.MagazineRow.class::cast).findFirst();
+        Optional<MagazineShift> started = this.lastMagazine
+                .flatMap(before -> row.flatMap(after -> MagazineShift.between(before, after, now)));
+        this.shift = started.or(() -> this.shift.filter(shift -> row.equals(Optional.of(shift.after()))
+                && shift.running(now)));
+        this.lastMagazine = row;
+        if (this.shift.isEmpty()) {
+            this.motion.stop();
+        } else {
+            this.motion.start();
+        }
+    }
+
+    private void moveMagazine() {
+        if (this.shift.filter(shift -> shift.running(System.nanoTime())).isEmpty()) {
+            this.shift = Optional.empty();
+            this.motion.stop();
+        }
+        this.repaint();
     }
 
     /** Forgets where the pointer was, as it has left the pane. */

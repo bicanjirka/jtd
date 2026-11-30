@@ -43,13 +43,14 @@ final class MortarProfiles {
     /** Its magazine as the pane shows it. */
     MagazineView view() {
         MortarSpec spec = this.rules.now();
-        List<HeldShell> held = this.magazine.magazine().held();
+        MortarMagazine.Sent sent = this.magazine.sent();
+        List<HeldShell> held = sent.magazine().held();
         int loads = Math.min(spec.volley().shells(), held.size());
         List<LinedUpShell> next = spec.volley().sequence(held.subList(0, loads));
         List<LinedUpShell> lined = new ArrayList<>(next);
         held.subList(loads, held.size()).forEach(shell -> lined.add(LinedUpShell.held(shell)));
-        return new MagazineView(lined.stream().map(shell -> shell.withShell(MortarShells.asFired(shell.shell(), spec))).toList(),
-                next.size(), this.magazine.chances(), this.profiles());
+        return MagazineView.of(lined.stream().map(shell -> shell.withShell(MortarShells.asFired(shell.shell(), spec))).toList(),
+                next.size(), this.magazine.chances(), this.profiles()).withSent(sent.count());
     }
 
     /** What each kind it can load does as it would fire it now; worked out again only as its stats or nodes change. */

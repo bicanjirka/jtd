@@ -58,7 +58,7 @@ final class MagazineText {
                 .toList();
         List<SheetLine> lines = new ArrayList<>();
         lines.add(new SheetLine.Gap());
-        lines.add(new SheetLine.MagazineRow(slots, magazine.loading()));
+        lines.add(new SheetLine.MagazineRow(slots, magazine.loading(), magazine.sent()));
         magazine.chances().forEach((kind, share) -> {
             Row row = Row.toned(Glyph.DOT, shareTone(kind), kind.title(), TermNumbers.percent(share));
             lines.add(Optional.ofNullable(sheets.get(new HeldShell(kind, Optional.empty())))

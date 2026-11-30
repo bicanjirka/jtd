@@ -27,6 +27,7 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.image.BufferedImage;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -36,7 +37,7 @@ class InfoSheetDocumentTest {
     private static StyledDocument layOut(Row... rows) {
         FontMetrics metrics = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB).createGraphics()
                 .getFontMetrics(new Font(Font.DIALOG, Font.PLAIN, 12));
-        return InfoSheetDocument.of(new InfoSheet(List.of(rows)), new GlyphPainter(), 170, metrics);
+        return InfoSheetDocument.of(new InfoSheet(List.of(rows)), new GlyphPainter(), 170, metrics, Optional.empty());
     }
 
     private static Color colourOf(StyledDocument doc, String text) throws BadLocationException {
@@ -59,7 +60,7 @@ class InfoSheetDocumentTest {
     private static StyledDocument layOutLines(SheetLine... lines) {
         FontMetrics metrics = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB).createGraphics()
                 .getFontMetrics(new Font(Font.DIALOG, Font.PLAIN, 12));
-        return InfoSheetDocument.of(new InfoSheet(List.of(lines)), new GlyphPainter(), 170, metrics);
+        return InfoSheetDocument.of(new InfoSheet(List.of(lines)), new GlyphPainter(), 170, metrics, Optional.empty());
     }
 
     @Test
@@ -70,7 +71,7 @@ class InfoSheetDocumentTest {
                 new SheetLine.Gap(), Row.plain(Glyph.CHEVRON, "Fire rate", "2")));
 
         StyledDocument wide = InfoSheetDocument.of(sheet, new GlyphPainter(),
-                InfoSheetDocument.TWO_COLUMN_WIDTH, metrics);
+                InfoSheetDocument.TWO_COLUMN_WIDTH, metrics, Optional.empty());
         StyledDocument narrow = layOutLines(sheet.lines().toArray(SheetLine[]::new));
 
         List<String> wideLines = wide.getText(0, wide.getLength()).lines().toList();
