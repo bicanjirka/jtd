@@ -26,9 +26,4 @@ public interface TargetQuery {
     default TargetQuery and(TargetQuery other) {
         return new IntersectingTargetQuery(this, other);
     }
-
-    /** Whatever either query matches. */
-    default TargetQuery or(TargetQuery other) {
-        return new UnionTargetQuery(this, other);
-    }
 }

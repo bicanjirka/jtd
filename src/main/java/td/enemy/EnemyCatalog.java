@@ -9,8 +9,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.BiFunction;
-import java.util.function.UnaryOperator;
 
 /**
  * The string-keyed source of buildable enemy types. {@link #builtIn()} returns a fresh catalog of
@@ -66,27 +64,6 @@ public final class EnemyCatalog {
         }
         this.rankedEnemies.put(id, rankedEnemy);
         this.checkAcyclic(id);
-    }
-
-    /**
-     * Registers a copy of {@code baseId}'s whole ladder under {@code newId}, with {@code adjust}
-     * run over every authored rank. The original is untouched.
-     */
-    public RankedEnemy cloneAndAdjust(String baseId, String newId, UnaryOperator<EnemyDefinition> adjust) {
-        RankedEnemy cloned = this.ranked(baseId).cloneAs(newId, adjust);
-        this.register(cloned);
-        return cloned;
-    }
-
-    /**
-     * Like {@link #cloneAndAdjust(String, String, UnaryOperator)}, but {@code adjust} also sees
-     * each rank.
-     */
-    public RankedEnemy cloneAndAdjust(String baseId, String newId,
-            BiFunction<Rank, EnemyDefinition, EnemyDefinition> adjust) {
-        RankedEnemy cloned = this.ranked(baseId).cloneAs(newId, adjust);
-        this.register(cloned);
-        return cloned;
     }
 
     public boolean contains(String id) {

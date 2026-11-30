@@ -236,16 +236,6 @@ final class UpgradeSheetText {
         };
     }
 
-    private static String reasonWord(UpgradePath.Reason reason) {
-        return switch (reason) {
-            case OWNED -> "owned";
-            case LOCKED_OUT -> "locked out";
-            case CHOOSE_FIRST -> "choose first";
-            case UNREACHABLE -> "unreachable";
-            case XP -> "XP";
-        };
-    }
-
     private static SheetLine gate(boolean met, TermText progress) {
         return met ? SheetLine.Sentence.marked(Glyph.CHECK, Palette.UPGRADE_GATE_MET, progress)
                 : SheetLine.Sentence.marked(Glyph.CROSS, Palette.UPGRADE_GATE_UNMET, progress);

@@ -22,12 +22,6 @@ public interface HitTaker {
         return this.doDamage(damage, AttackProfile.none());
     }
 
-    /**
-     * What a crit from {@code attacker} would multiply damage by against this enemy right now,
-     * {@code 1} if it is crit-immune. Lets a hit's crit scale the damage over time it starts.
-     */
-    float critFactorFor(AttackProfile attacker);
-
     /** Its armor and its plating now, together, in points. */
     float armorAndPlating();
 }

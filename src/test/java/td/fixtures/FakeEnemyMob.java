@@ -308,11 +308,6 @@ public final class FakeEnemyMob implements EnemyMob {
     }
 
     @Override
-    public float critFactorFor(AttackProfile attacker) {
-        return attacker.critMultiplier();
-    }
-
-    @Override
     public void applyEffect(Effect effect) {
         if (!effect.isKeptOffBy(this.immunities)) {
             this.appliedEffects.add(effect);

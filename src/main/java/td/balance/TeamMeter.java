@@ -68,11 +68,6 @@ final class TeamMeter {
     record TeamCapacity(String team, int stage, List<Side> members, List<PairHold> holds) {
     }
 
-    /** The scenarios teams of towers fight, of those the meter measures. */
-    List<Scenario> fought() {
-        return this.fought;
-    }
-
     /**
      * The judged team at every stage, that team bought whole less each of its towers in turn, the same with the
      * support towers, then every strategy's team, each at every stage. A tower stands on the same cell in every team,

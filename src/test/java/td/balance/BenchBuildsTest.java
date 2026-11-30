@@ -25,7 +25,7 @@ class BenchBuildsTest {
                 List<String> roles = BenchBuilds.STRATEGY_ONLY.contains(node.id()) ? List.of(BenchBuilds.LINE)
                         : List.of(BenchBuilds.LINE, BenchBuilds.WITHOUT, BenchBuilds.WITHOUT_AT_TOP);
                 for (String role : roles) {
-                    assertThat(BenchBuilds.weighing(builds, role, node.id())).as(role + " " + node.id()).isNotEmpty();
+                    assertThat(builds).filteredOn(build -> build.role().equals(role) && build.node().equals(node.id())).as(role + " " + node.id()).isNotEmpty();
                 }
             }
         }

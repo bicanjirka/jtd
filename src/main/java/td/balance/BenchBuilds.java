@@ -226,11 +226,6 @@ final class BenchBuilds {
         }
     }
 
-    /** Every build label of {@code builds} that weighs {@code node} in the role {@code role}. */
-    static Stream<Build> weighing(List<Build> builds, String role, String node) {
-        return builds.stream().filter(build -> build.role().equals(role) && build.node().equals(node));
-    }
-
     /** The tier a full build is bought up to, which ends its label. */
     private static int tierOf(Build full) {
         return Integer.parseInt(full.label().substring(full.label().lastIndexOf(SEPARATOR) + 1));

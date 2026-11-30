@@ -173,11 +173,6 @@ public enum TowerStat implements StatKey, StatTerm {
         return BOARDLESS.change(this, modifier);
     }
 
-    /** {@code value} in this stat's unit: {@code "4.5 cells"}. */
-    public String value(float value) {
-        return BOARDLESS.value(this, value);
-    }
-
     /** The stat named, then what {@code modifier} does to it: "Fire rate +25%". */
     public TermText changeText(StatModifier modifier) {
         return TermText.of(this).plus(" " + this.change(modifier));

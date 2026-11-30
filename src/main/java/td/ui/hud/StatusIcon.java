@@ -147,15 +147,6 @@ final class StatusIcon extends JComponent {
         }
     }
 
-    RoundStrip rounds() {
-        return this.rounds;
-    }
-
-    /** The skull of round {@code round} cracking now: from 0 as it cracks to 1 once settled. */
-    float crack(int round) {
-        return this.cracks.progress(round, this.nowMillis);
-    }
-
     /** The next strip is a baseline, cracking nothing. */
     void resetRounds() {
         this.cracks.reset();

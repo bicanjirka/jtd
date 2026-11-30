@@ -411,10 +411,6 @@ public final class DefinedEnemyMob implements EnemyMob {
         return this.activeEffects.has(kind);
     }
 
-    public float critFactorFor(AttackProfile attacker) {
-        return this.landing.critFactor(attacker);
-    }
-
     /** The active shield's pool, in points. */
     public ShieldGauge shieldGauge() {
         return this.activeEffects.shieldGauge();

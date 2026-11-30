@@ -181,7 +181,7 @@ EOF
 use `PreviewBoard` for those.
 
 Both previews reach only `EnemyCatalog.builtIn()` ids. For a level's own or a made-up enemy,
-write a scratch class that registers it with `EnemyCatalog.cloneAndAdjust` and renders like
+write a scratch class that registers a `RankedEnemy.cloneAs` copy with `EnemyCatalog.register` and renders like
 `PreviewBoard.render`.
 
 ## PreviewIcons - every term's face

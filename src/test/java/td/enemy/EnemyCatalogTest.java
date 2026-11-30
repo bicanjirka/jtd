@@ -40,14 +40,15 @@ class EnemyCatalogTest {
     }
 
     @Test
-    void cloneAndAdjustRegistersAnIndependentSingleRankLadderUnderTheNewIdWithoutMutatingTheOriginal() {
+    void aCloneRegisteredUnderANewIdLeavesTheOriginalUntouched() {
         EnemyCatalog catalog = new EnemyCatalog();
         EnemyDefinition square = EnemyDefinition.of("s", "Square", 100, 5, 1.28f, BodyArchetype.SQUARE)
                 .withMovement(new RotorMovement(0.1f));
         catalog.register(square);
 
-        RankedEnemy tankySquare = catalog.cloneAndAdjust("s", "tankySquare",
+        RankedEnemy tankySquare = catalog.ranked("s").cloneAs("tankySquare",
                 d -> d.withHealthDivisor(d.healthDivisor() / 2f));
+        catalog.register(tankySquare);
 
         assertThat(catalog.get("s").healthDivisor()).isEqualTo(1f);
         assertThat(catalog.get("tankySquare")).isEqualTo(tankySquare.definitionFor(Rank.GRUNT));
@@ -56,14 +57,14 @@ class EnemyCatalogTest {
     }
 
     @Test
-    void cloneAndAdjustAppliesTheAdjustmentToEveryRankTheOriginalLadderAuthored() {
+    void aCloneAppliesTheAdjustmentToEveryRankTheOriginalLadderAuthored() {
         EnemyCatalog catalog = new EnemyCatalog();
         RankedEnemy square = RankedEnemy.startingAt(EnemyDefinition.of("s", "Square", 100, 5, 1.28f, BodyArchetype.SQUARE))
                 .thenAt(Rank.SOLDIER, d -> d.withHealthAndPrice(200, 8))
                 .build();
         catalog.register(square);
 
-        RankedEnemy tankySquare = catalog.cloneAndAdjust("s", "tankySquare",
+        RankedEnemy tankySquare = catalog.ranked("s").cloneAs("tankySquare",
                 d -> d.withHealthAndPrice(d.baseHealth() * 2, d.price()));
 
         assertThat(tankySquare.definitionFor(Rank.GRUNT).baseHealth()).isEqualTo(200);
@@ -80,7 +81,7 @@ class EnemyCatalogTest {
                 .thenAt(Rank.VETERAN, d -> d)
                 .build());
 
-        RankedEnemy adjusted = catalog.cloneAndAdjust("square", "adjusted",
+        RankedEnemy adjusted = catalog.ranked("square").cloneAs("adjusted",
                 (rank, d) -> rank == Rank.VETERAN ? d : d.withHealthAndPrice(1000 + rank.ordinal(), d.price()));
 
         assertThat(adjusted.definitionFor(Rank.GRUNT).baseHealth()).isEqualTo(1000 + Rank.GRUNT.ordinal());

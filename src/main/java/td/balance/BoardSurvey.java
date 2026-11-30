@@ -144,11 +144,6 @@ public final class BoardSurvey {
         return total;
     }
 
-    /** The on-board stretch of path {@code pathIndex}, sampled along its length. */
-    public List<Vec2> samples(int pathIndex) {
-        return this.samples.get(pathIndex);
-    }
-
     private static double square(double v) {
         return v * v;
     }
