@@ -79,7 +79,7 @@ public final class TowerArtSheets {
         java.util.List<td.ui.render.EnemyDraw> bodies = new java.util.ArrayList<>();
         td.ui.render.EnemyLook[] enemies = td.ui.render.EnemyLook.values();
         for (int i = 0; i < 300; i++) {
-            bodies.add(new td.ui.render.EnemyBodyDraw(enemies[i % enemies.length], 16 + (i % 18) * 32, 16 + (i / 18) * 24, i * 0.7, 9f, 0f));
+            bodies.add(td.ui.render.EnemyBodyDraw.standing(enemies[i % enemies.length], 16 + (i % 18) * 32, 16 + (i / 18) * 24, i * 0.7, 9f));
         }
         BufferedImage ground = image(576, 416, FLOOR);
         Graphics2D eg = pen(ground);

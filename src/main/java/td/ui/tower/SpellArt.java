@@ -1,6 +1,5 @@
 package td.ui.tower;
 
-import td.ui.enemy.EnemyLooks;
 import td.ui.enemy.EnemySprites;
 import td.ui.paint.Easing;
 import td.ui.paint.MarkerLooks;
@@ -263,15 +262,7 @@ final class SpellArt {
             return;
         }
         boolean dark = ((int) Math.floor(p * SHOCK_FLICKERS * 2)) % 2 == 0;
-        EnemyLooks.Row row = EnemyLooks.of(body.look());
-        float lift = EnemySprites.lift(body.look(), body.x(), body.y(), body.scale());
-        float side = row.form().height() * body.scale();
-        AffineTransform place = AffineTransform.getTranslateInstance(body.x(), body.y() - lift);
-        place.rotate(body.facingRadians());
-        Shape top = place.createTransformedShape(row.body().at(body.scale()));
-        Area silhouette = new Area(top);
-        silhouette.add(new Area(AffineTransform.getTranslateInstance(0, side).createTransformedShape(top)));
-        silhouette.add(new Area(AffineTransform.getTranslateInstance(0, side / 2).createTransformedShape(top)));
+        Area silhouette = new Area(EnemySprites.silhouette(body));
         Rectangle2D bounds = silhouette.getBounds2D();
         double reach = Math.max(bounds.getWidth(), bounds.getHeight()) / 2;
         TowerLifeArt.glow(g2, bounds.getCenterX(), bounds.getCenterY(), reach * 2.2, STORM_GLOW, 0.8 * alpha);

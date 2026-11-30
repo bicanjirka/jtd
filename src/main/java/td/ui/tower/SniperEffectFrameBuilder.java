@@ -17,7 +17,7 @@ import td.ui.render.BulletDraw;
 import td.ui.render.BulletRound;
 import td.ui.render.CasingDraw;
 import td.ui.render.EmbersDraw;
-import td.ui.render.EnemyLook;
+import td.ui.render.EnemyBodyDraw;
 import td.ui.render.ExecutionDraw;
 import td.ui.render.LaserDraw;
 import td.ui.render.TowerLook;
@@ -152,18 +152,15 @@ final class SniperEffectFrameBuilder {
     }
 
     /**
-     * Where {@code enemy}'s body stands round its point: its top is drawn there, lifted by any hover, and its sides hang
-     * below it. {@code feet} is how far below its point they reach the ground, {@code lift} how far above its feet its
-     * body's middle is, in pixels.
+     * Where {@code enemy}'s body stands round its point: {@code feet} is how far below its point its ground is,
+     * {@code lift} how far above its feet the middle of its art is, in pixels.
      */
     private record Body(float feet, float lift) {
 
         static Body of(EnemyMob enemy) {
-            EnemyLook look = enemy.accept(mob -> EnemyFrameBuilder.lookFor(mob.definition().archetype()));
-            EnemyLooks.Form form = EnemyLooks.of(look).form();
-            float height = form.height() * enemy.getBodyScale();
-            float hover = form.hover() * enemy.getBodyScale();
-            return new Body(height - hover, hover + height / 2f);
+            EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(enemy, 1.0);
+            float feet = EnemyLooks.extent(body.look(), body.rank()).feet() * enemy.getBodyScale();
+            return new Body(feet, feet + EnemyLooks.extent(body.look(), body.rank()).centre() * enemy.getBodyScale());
         }
     }
 

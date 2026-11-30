@@ -1,6 +1,5 @@
 package td.ui.tower;
 
-import td.ui.enemy.EnemyLooks;
 import td.ui.enemy.EnemySprites;
 import td.ui.paint.Easing;
 import td.ui.paint.Tones;
@@ -19,7 +18,6 @@ import java.awt.GradientPaint;
 import java.awt.Graphics2D;
 import java.awt.Shape;
 import java.awt.Stroke;
-import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
@@ -211,9 +209,6 @@ public final class NukeBlastArt {
         if (alpha <= 0) {
             return;
         }
-        EnemyLooks.Row row = EnemyLooks.of(body.look());
-        float lift = EnemySprites.lift(body.look(), body.x(), body.y(), body.scale());
-        float side = row.form().height() * body.scale();
         double away = Math.atan2(body.y() - flash.y(), body.x() - flash.x());
         double reach = body.scale() * 3;
         double endX = body.x() + Math.cos(away) * reach;
@@ -224,12 +219,7 @@ public final class NukeBlastArt {
                 (float) endY, ParticleArt.faded(SILHOUETTE, 0)));
         g2.draw(new Line2D.Double(body.x(), body.y(), endX, endY));
         g2.setStroke(stroke);
-        AffineTransform place = AffineTransform.getTranslateInstance(body.x(), body.y() - lift);
-        place.rotate(body.facingRadians());
-        Shape top = place.createTransformedShape(row.body().at(body.scale()));
         g2.setColor(ParticleArt.faded(SILHOUETTE, alpha));
-        g2.fill(AffineTransform.getTranslateInstance(0, side).createTransformedShape(top));
-        g2.fill(AffineTransform.getTranslateInstance(0, side / 2).createTransformedShape(top));
-        g2.fill(top);
+        g2.fill(EnemySprites.silhouette(body));
     }
 }

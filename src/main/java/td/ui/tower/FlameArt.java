@@ -1,6 +1,5 @@
 package td.ui.tower;
 
-import td.ui.enemy.EnemyLooks;
 import td.ui.enemy.EnemySprites;
 import td.ui.render.FlameDraw;
 
@@ -12,6 +11,7 @@ import java.awt.Shape;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
+import java.awt.geom.Rectangle2D;
 
 /**
  * The Scorchers' flame. Every stream of the frame is painted in one pass, layer by layer, so where two cones of one
@@ -361,15 +361,14 @@ final class FlameArt {
      * off its flanks.
      */
     private static void silhouette(Graphics2D g2, FlameDraw.Caught c, double scale, double seconds) {
-        double x = c.x();
-        double y = c.y() - EnemySprites.lift(c.look(), c.x(), c.y(), c.bodyScale());
-        AffineTransform place = AffineTransform.getTranslateInstance(x, y);
-        place.rotate(c.facingRadians());
-        Shape outline = place.createTransformedShape(EnemyLooks.of(c.look()).body().at(c.bodyScale()));
+        Shape outline = EnemySprites.silhouette(c.body());
+        Rectangle2D bounds = outline.getBounds2D();
+        double x = bounds.getCenterX();
+        double y = bounds.getCenterY();
         double toNozzle = Math.atan2(c.nozzleY() - y, c.nozzleX() - x);
         double down = toNozzle + Math.PI;
-        double size = Math.max(outline.getBounds2D().getWidth(), outline.getBounds2D().getHeight()) / 2;
-        int seed = (int) Math.round(c.x() * 7 + c.y() * 13);
+        double size = Math.max(bounds.getWidth(), bounds.getHeight()) / 2;
+        int seed = (int) Math.round(c.body().x() * 7 + c.body().y() * 13);
         Color hot = rim(c.heat(), c.soulfire());
         Color flame = c.soulfire() ? FLAME_SOUL : FLAME;
         double across = toNozzle + Math.PI / 2;

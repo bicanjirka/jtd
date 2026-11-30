@@ -9,6 +9,7 @@ td/balance/DefencePricer
 td/tower/upgrade/RangeNodes
 td/util/ThreadConfined
 td/util/TickRate
+td/ui/paint/BoardProjection
 
 # Called by the skill tools, which compile against target/classes by hand.
 td/balance/BookPage.publish

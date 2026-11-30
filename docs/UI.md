@@ -182,8 +182,8 @@ are in `docs/features/shipped/FEATURE-board-look-revamp.md`.
    as separate bands of value.
 3. **The floor is a mid-dark ground in the level's hue**, lighter and hazier toward the far (north) edge, where it
    leans toward the level's air colour. Its lightest stop is capped by rule 6.
-4. **Light has colour.** A thing's top face keeps its exact identity colour, so the board, the toolbar and the Info pane
-   agree. Its shaded side leans toward the level's shadow colour and its rim toward the key light (`SceneLight`). Cast
+4. **Light has colour.** A thing's top face (a painted being's base coat) keeps its exact identity colour, so the
+   board, the toolbar and the Info pane agree. Its shaded side leans toward the level's shadow colour and its rim toward the key light (`SceneLight`). Cast
    shadows take the shadow colour. Panels and the art sheets paint unlit.
 5. **Saturation is spent.** What persists (bodies, idle life, a tower's field, what stands on a zone) stays at or under
    the most saturated tower's OKLCH chroma. A moment (what runs on the tick clock and ends), a signal and the selection
@@ -203,7 +203,8 @@ are in `docs/features/shipped/FEATURE-board-look-revamp.md`.
 
 **Fixed looks.** What stands on the board is lit from the top left and shows its side down the screen; what lies on
 the ground (zone patches, path marks, range circles, a tower's shadow) stays flat. A tower's foundation never turns:
-only a head aims, and the Mortar has none, its barrel part of its posed body. The nest, its birds and missiles are in
+only a head aims, and the Mortar has none, its barrel part of its posed body. A painted being faces along its path
+and steps as it walks, holding still when it stands; a spin or swing of its movement never turns it. The nest, its birds and missiles are in
 the high air, so no missile is drawn behind a tower. A rank badge is painted upright, not turned with its enemy, and is
 one size on every enemy.
 

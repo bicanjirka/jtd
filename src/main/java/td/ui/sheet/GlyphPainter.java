@@ -1,6 +1,6 @@
 package td.ui.sheet;
 
-import td.ui.enemy.EnemyLooks;
+import td.ui.enemy.EnemySprites;
 import td.ui.paint.CashMark;
 import td.ui.paint.GlyphShapes;
 import td.ui.paint.Hud;
@@ -43,13 +43,7 @@ public final class GlyphPainter {
 
     /** An enemy's body centred on the origin, upright and at full health. */
     void paintEnemyGlyph(Graphics2D g2, EnemyLook body, float size) {
-        EnemyLooks.Row row = EnemyLooks.of(body);
-        g2.setColor(row.color());
-        g2.fill(row.body().at(size));
-        row.detail().ifPresent(detail -> {
-            g2.setColor(detail.color());
-            g2.fill(detail.shape().at(size));
-        });
+        EnemySprites.paintIcon(g2, body, size);
     }
 
     /** A tower's icon as an info-panel glyph, centred on the origin and reaching {@code size} from it. */

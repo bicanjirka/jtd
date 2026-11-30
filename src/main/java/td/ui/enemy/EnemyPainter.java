@@ -32,6 +32,7 @@ import java.awt.Shape;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
 import java.util.List;
+import java.util.Optional;
 
 /** Paints the enemies: their bodies and fades, what lies on or over them, and where a hit sparked. */
 public final class EnemyPainter {
@@ -56,7 +57,7 @@ public final class EnemyPainter {
     public void paintEnemy(Graphics2D g2, EnemyDraw enemy, SceneLight light) {
         switch (enemy) {
             case EnemyBodyDraw body -> EnemySprites.paint(g2, body, light);
-            case EnemyFadeDraw fade -> paintEnemyFade(g2, fade);
+            case EnemyFadeDraw fade -> paintEnemyFade(g2, fade, light);
             case EnemyEmissionDraw emission -> EnemyEffects.paintEmission(g2, emission);
         }
     }
@@ -94,13 +95,20 @@ public final class EnemyPainter {
         g2.setTransform(save);
     }
 
-    private static void paintEnemyFade(Graphics2D g2, EnemyFadeDraw fade) {
-        EnemyLooks.Row row = EnemyLooks.of(fade.look());
+    /** A being dies as its design says; a body of one outline bursts into outlines that grow as they fade. */
+    private static void paintEnemyFade(Graphics2D g2, EnemyFadeDraw fade, SceneLight light) {
+        EnemyBodyDraw body = fade.body();
+        Optional<BeingDesign> being = EnemyBeings.of(body.look());
+        if (being.isPresent()) {
+            BeingSprites.paintDeath(g2, body, being.get(), light, fade.fadeProgress());
+            return;
+        }
+        EnemyLooks.Row row = EnemyLooks.of(body.look());
         AffineTransform save = g2.getTransform();
-        g2.translate(fade.x(), fade.y());
-        g2.rotate(fade.facingRadians());
+        g2.translate(body.x(), body.y());
+        g2.rotate(body.facingRadians());
         g2.setColor(ColorAlpha.withAlpha(row.color(), Math.round((1f - fade.fadeProgress()) * 255f)));
-        for (Shape outline : row.fade().at(fade.scale(), fade.scale() + fade.growth())) {
+        for (Shape outline : row.fade().at(body.scale(), body.scale() + fade.growth())) {
             g2.draw(outline);
         }
         g2.setTransform(save);

@@ -413,12 +413,8 @@ final class EnemyEffects {
     }
 
     static void paintTint(Graphics2D g2, EnemyTintDraw tint) {
-        AffineTransform save = g2.getTransform();
         Stroke stroke = g2.getStroke();
-        // The tint lies on the body's top, which hops and hovers with it.
-        g2.translate(tint.x(), tint.y() - EnemySprites.lift(tint.body(), tint.x(), tint.y(), tint.scale()));
-        g2.rotate(tint.facingRadians());
-        Shape body = EnemyLooks.of(tint.body()).body().at(tint.scale());
+        Shape body = EnemySprites.silhouette(tint.body());
         switch (tint.tint()) {
             case POISON -> {
                 g2.setColor(faded(POISON_TINT, POISON_TINT_ALPHA * tint.alpha()));
@@ -445,7 +441,6 @@ final class EnemyEffects {
             }
         }
         g2.setStroke(stroke);
-        g2.setTransform(save);
     }
 
     /** A translucent block lit from above, with facets from one hub and a glint that moves around its corners. */

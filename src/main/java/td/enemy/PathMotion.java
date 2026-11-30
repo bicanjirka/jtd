@@ -41,6 +41,9 @@ final class PathMotion {
     private double prevX;
     private double prevY;
     private double facingRadians = 0;
+    /** How far it has moved along its path in all, and as of the previous advance: what its stride follows. */
+    private double walked = 0;
+    private double prevWalked = 0;
 
     /** @param localOffset relative to the spawn-point facing: {@code x} forward, {@code y} lateral */
     PathMotion(Path path, Vec2 localOffset, Supplier<BoardGeometry> board) {
@@ -80,6 +83,11 @@ final class PathMotion {
      */
     double facingRadians() {
         return this.facingRadians;
+    }
+
+    /** How far it has moved in all, {@code interpolationAlpha} of the way from the previous advance to now. */
+    double walked(double interpolationAlpha) {
+        return this.prevWalked + (this.walked - this.prevWalked) * interpolationAlpha;
     }
 
     double distanceIntoLap() {
@@ -151,6 +159,7 @@ final class PathMotion {
         this.updatePosition();
         this.prevX = this.x;
         this.prevY = this.y;
+        this.prevWalked = this.walked;
     }
 
     /**
@@ -161,7 +170,9 @@ final class PathMotion {
         switch (this.course) {
             case Course.Along(ArcLengthPath path) -> {
                 double end = path.totalLength();
+                double before = this.distanceIntoLap;
                 this.distanceIntoLap = Math.min(this.distanceIntoLap + distance, Math.max(this.distanceIntoLap, end - 1));
+                this.walked += this.distanceIntoLap - before;
                 this.updatePosition();
             }
             case Course.Standing _ -> {
@@ -177,9 +188,11 @@ final class PathMotion {
     boolean advance(double distance) {
         this.prevX = this.x;
         this.prevY = this.y;
+        this.prevWalked = this.walked;
         boolean reachedEnd = switch (this.course) {
             case Course.Along(ArcLengthPath path) -> {
                 this.distanceIntoLap += distance;
+                this.walked += distance;
                 yield this.distanceIntoLap >= path.totalLength();
             }
             case Course.Standing _ -> false;

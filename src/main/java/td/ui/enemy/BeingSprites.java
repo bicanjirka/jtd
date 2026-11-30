@@ -1,0 +1,212 @@
+package td.ui.enemy;
+
+import td.ui.paint.SceneLight;
+import td.ui.render.EnemyBodyDraw;
+import td.ui.render.EnemyLook;
+import td.ui.render.RankLook;
+
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.Shape;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Area;
+import java.awt.geom.Rectangle2D;
+import java.awt.image.BufferedImage;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
+
+/**
+ * Keeps the pictures of the painted beings. A being is many fills, so each pose of it is drawn once per size, zoom,
+ * facing and light and kept: its stride in a few poses chosen by the distance walked, a cast's wind-up in a few steps,
+ * its death in a few more. Poses a design draws alike (a rank that adds nothing, a stride of something that never
+ * steps) share one picture. A hidden being is a second picture, its ghost: its silhouette in one pale tone.
+ */
+final class BeingSprites {
+
+    /** A being turns in this many steps; between two of them it shows the nearer. */
+    static final int FACINGS = 32;
+    /** One stride is this many poses. */
+    static final int GAIT_POSES = 6;
+    /** A cast's wind-up shows in this many steps past none. */
+    static final int CAST_STEPS = 3;
+    /** A death shows in this many steps before it is gone. */
+    static final int DEATH_STEPS = 4;
+    /** One stride covers this many body radii walked. */
+    private static final float STRIDE_RADII = 2.4f;
+    private static final float SCALE_STEPS_PER_PIXEL = 4f;
+    /** Past this many kept pixels every picture is dropped and drawn again as it is needed. */
+    private static final long PIXEL_BUDGET = 12_000_000L;
+    /** Past this many kept outlines every one is dropped. */
+    private static final int OUTLINE_BUDGET = 4096;
+    private static final int PADDING = 2;
+    private static final int GHOST_FILL_ALPHA = 90;
+    private static final float GHOST_RIM_SHARE = 0.1f;
+
+    private static final Map<Pose, Integer> ARTS_BY_POSE = new ConcurrentHashMap<>();
+    private static final Map<Being, Integer> ART_IDS = new ConcurrentHashMap<>();
+    private static final Map<Integer, Being> ARTS = new ConcurrentHashMap<>();
+    private static final AtomicInteger NEXT_ART = new AtomicInteger();
+    private static final Map<Key, EnemySprites.Sprite> PICTURES = new ConcurrentHashMap<>();
+    private static final Map<Outline, Shape> OUTLINES = new ConcurrentHashMap<>();
+    private static final AtomicLong KEPT_PIXELS = new AtomicLong();
+
+    private BeingSprites() {
+    }
+
+    /** One pose of one look's being: its rank, and its stride, cast and death steps packed into one number. */
+    private record Pose(EnemyLook look, RankLook rank, int steps) {
+    }
+
+    /** A picture's size: the body's size and the zoom, each in steps. */
+    private record Size(int scaleSteps, int deviceSteps) {
+    }
+
+    private record Key(int art, Size size, int facing, boolean ghost, SceneLight light) {
+
+        static Key of(int art, Size size, int facing, boolean ghost, SceneLight light) {
+            return new Key(art, size, facing, ghost, light);
+        }
+    }
+
+    private record Outline(int art, int scaleSteps, int facing) {
+    }
+
+    /** The live {@code body} as {@code design} draws it, ghosted by its cloak. */
+    static void paint(Graphics2D g2, EnemyBodyDraw body, BeingDesign design, SceneLight light) {
+        int art = art(design, body.look(), body.rank(), gaitStep(body) + GAIT_POSES * castStep(body));
+        paintArt(g2, body, art, light, 1f - body.cloakProgress(), 1f);
+    }
+
+    /** {@code body} {@code gone} of the way through dying (0 to 1), fading as it goes. */
+    static void paintDeath(Graphics2D g2, EnemyBodyDraw body, BeingDesign design, SceneLight light, float gone) {
+        int step = Math.clamp((int) (gone * DEATH_STEPS) + 1, 1, DEATH_STEPS);
+        int art = art(design, body.look(), body.rank(), GAIT_POSES * (CAST_STEPS + 1) * step);
+        paintArt(g2, body, art, light, 1f, 1f - gone * gone);
+    }
+
+    /** What {@code body} covers on the board, in board pixels, for what is laid over it. */
+    static Shape silhouette(EnemyBodyDraw body, BeingDesign design) {
+        int art = art(design, body.look(), body.rank(), gaitStep(body) + GAIT_POSES * castStep(body));
+        int scaleSteps = scaleSteps(body.scale());
+        int facing = facing(body.headingRadians());
+        if (OUTLINES.size() > OUTLINE_BUDGET) {
+            OUTLINES.clear();
+        }
+        // One contour, not its parts: what strokes it rims the outside only, and it is merged once, not every frame.
+        Shape outline = OUTLINES.computeIfAbsent(new Outline(art, scaleSteps, facing),
+                kept -> new Area(BeingPainter.silhouette(ARTS.get(kept.art()), facingRadians(kept.facing()),
+                        kept.scaleSteps() / SCALE_STEPS_PER_PIXEL, body.look().ordinal())));
+        return AffineTransform.getTranslateInstance(body.x(), body.y()).createTransformedShape(outline);
+    }
+
+    /** The art at {@code body}: {@code visibility} of it solid and the rest its ghost, all {@code alpha} opaque. */
+    private static void paintArt(Graphics2D g2, EnemyBodyDraw body, int art, SceneLight light, float visibility, float alpha) {
+        AffineTransform board = g2.getTransform();
+        boolean plain = EnemySprites.plain(board);
+        float device = EnemySprites.keptDevice(board, plain);
+        Size size = new Size(scaleSteps(body.scale()), Math.round(device * EnemySprites.DEVICE_STEPS_PER_UNIT));
+        int facing = facing(body.headingRadians());
+        long seed = body.look().ordinal();
+        if (visibility > 0f) {
+            EnemySprites.place(g2, picture(Key.of(art, size, facing, false, light), device, seed), body.x(), body.y(), plain,
+                    visibility * alpha);
+        }
+        if (visibility < 1f) {
+            EnemySprites.place(g2, picture(Key.of(art, size, facing, true, light), device, seed), body.x(), body.y(), plain,
+                    (1f - visibility) * alpha);
+        }
+    }
+
+    private static int scaleSteps(float scale) {
+        return Math.max(1, Math.round(scale * SCALE_STEPS_PER_PIXEL));
+    }
+
+    private static int facing(double radians) {
+        return Math.floorMod(Math.round((float) (radians / (2 * Math.PI) * FACINGS)), FACINGS);
+    }
+
+    private static double facingRadians(int facing) {
+        return facing * 2 * Math.PI / FACINGS;
+    }
+
+    /** Where in its stride {@code body} is, as a step: a function of how far it has walked, so standing holds it. */
+    private static int gaitStep(EnemyBodyDraw body) {
+        double strides = body.walked() / (Math.max(body.scale(), 1f) * STRIDE_RADII);
+        return Math.floorMod((int) Math.floor(strides * GAIT_POSES), GAIT_POSES);
+    }
+
+    private static int castStep(EnemyBodyDraw body) {
+        return Math.clamp(Math.round(body.cast() * CAST_STEPS), 0, CAST_STEPS);
+    }
+
+    /** The one id of the art {@code design} draws in this pose, shared by every pose it draws alike. */
+    private static int art(BeingDesign design, EnemyLook look, RankLook rank, int steps) {
+        return ARTS_BY_POSE.computeIfAbsent(new Pose(look, rank, steps), pose -> {
+            int gait = pose.steps() % GAIT_POSES;
+            int cast = pose.steps() / GAIT_POSES % (CAST_STEPS + 1);
+            int death = pose.steps() / (GAIT_POSES * (CAST_STEPS + 1));
+            Being being = design.drawn(BeingPose.standing(rank).withGait((double) gait / GAIT_POSES)
+                    .withCast((double) cast / CAST_STEPS).withDeath((double) death / (DEATH_STEPS + 1)));
+            return ART_IDS.computeIfAbsent(being, drawn -> {
+                int id = NEXT_ART.getAndIncrement();
+                ARTS.put(id, drawn);
+                return id;
+            });
+        });
+    }
+
+    private static EnemySprites.Sprite picture(Key key, float device, long seed) {
+        EnemySprites.Sprite kept = PICTURES.get(key);
+        if (kept != null) {
+            return kept;
+        }
+        if (KEPT_PIXELS.get() > PIXEL_BUDGET) {
+            PICTURES.clear();
+            KEPT_PIXELS.set(0);
+        }
+        EnemySprites.Sprite drawn = draw(ARTS.get(key.art()), key, device, seed);
+        if (PICTURES.putIfAbsent(key, drawn) == null) {
+            KEPT_PIXELS.addAndGet((long) drawn.image().getWidth() * drawn.image().getHeight());
+        }
+        return drawn;
+    }
+
+    private static EnemySprites.Sprite draw(Being being, Key key, float device, long seed) {
+        float scale = key.size().scaleSteps() / SCALE_STEPS_PER_PIXEL;
+        double facing = facingRadians(key.facing());
+        Shape silhouette = BeingPainter.silhouette(being, facing, scale, seed);
+        Rectangle2D reach = BeingPainter.bounds(being, silhouette, facing, scale);
+        int centreX = (int) Math.ceil(-reach.getMinX() * device) + PADDING;
+        int centreY = (int) Math.ceil(-reach.getMinY() * device) + PADDING;
+        int width = centreX + (int) Math.ceil(reach.getMaxX() * device) + PADDING;
+        int height = centreY + (int) Math.ceil(reach.getMaxY() * device) + PADDING;
+        BufferedImage image = new BufferedImage(Math.max(1, width), Math.max(1, height), BufferedImage.TYPE_INT_ARGB_PRE);
+        Graphics2D g = image.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
+        g.translate(centreX, centreY);
+        g.scale(device, device);
+        if (key.ghost()) {
+            ghost(g, silhouette, Math.max(1f / device, scale * GHOST_RIM_SHARE));
+        } else {
+            BeingPainter.paint(g, being, facing, scale, key.light(), seed);
+        }
+        g.dispose();
+        return new EnemySprites.Sprite(image, centreX, centreY);
+    }
+
+    /** A hidden being: its silhouette in one pale tone, no light or shadow, its edge drawn whole. */
+    private static void ghost(Graphics2D g, Shape silhouette, float rim) {
+        Color tone = EnemyLooks.hiddenTone();
+        Area whole = new Area(silhouette);
+        g.setColor(new Color(tone.getRed(), tone.getGreen(), tone.getBlue(), GHOST_FILL_ALPHA));
+        g.fill(whole);
+        g.setColor(tone);
+        g.setStroke(new BasicStroke(rim, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.draw(whole);
+    }
+}

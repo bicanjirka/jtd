@@ -82,10 +82,8 @@ final class ScorcherEffectFrameBuilder {
     /** {@code enemy} standing in the flame, as hot as {@code fire} burns it, lit from its hottest cone's nozzle. */
     private FlameDraw.Caught caught(EnemyMob enemy, Burning fire) {
         Cone hottest = fire.hottest();
-        return enemy.accept(mob -> new FlameDraw.Caught(EnemyFrameBuilder.lookFor(mob.definition().archetype()),
-                this.frame.lerp(mob.appearance().prevX(), mob.getX()), this.frame.lerp(mob.appearance().prevY(), mob.getY()), mob.getBodyScale(),
-                (float) mob.appearance().facingRadians(), fire.heat(), (float) hottest.nozzle().x(), (float) hottest.nozzle().y(),
-                hottest.soulfire()));
+        return new FlameDraw.Caught(EnemyFrameBuilder.bodyOf(enemy, this.frame.interpolationAlpha()), fire.heat(),
+                (float) hottest.nozzle().x(), (float) hottest.nozzle().y(), hottest.soulfire());
     }
 
     /** One cone's fuel into an enemy, a second, and the nozzle and fire it came from. */

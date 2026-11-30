@@ -8,6 +8,7 @@ import td.ui.render.EnemyBarLook;
 import td.ui.render.EnemyDotLook;
 import td.ui.render.EnemyLook;
 import td.ui.render.MarkerLook;
+import td.ui.render.RankLook;
 
 import java.awt.Color;
 import java.awt.Shape;
@@ -29,6 +30,7 @@ public final class EnemyLooks {
     /** How closely a curve is followed when measuring a shape's reach at scale one; read while the table builds. */
     private static final double REACH_FLATNESS = 0.001;
     private static final Map<EnemyLook, Row> ROWS = checkedComplete(rows());
+    private static final Map<EnemyLook, BodyExtent[]> EXTENTS = measured();
     private static final Color SHIELD_BAR = new Color(0xFF, 0xDC, 0x78);
     private static final Color HEALTH_BAR = new Color(0xE8, 0xE4, 0xDA);
     /** A summons has no effect of its own to borrow a colour from: the violet of a portal. */
@@ -143,6 +145,30 @@ public final class EnemyLooks {
 
     public static Row of(EnemyLook look) {
         return ROWS.get(look);
+    }
+
+    /** How far {@code look}'s art reaches round its point at {@code rank}, whichever way it faces. */
+    public static BodyExtent extent(EnemyLook look, RankLook rank) {
+        return EXTENTS.get(look)[rank.ordinal()];
+    }
+
+    private static Map<EnemyLook, BodyExtent[]> measured() {
+        Map<EnemyLook, BodyExtent[]> extents = new EnumMap<>(EnemyLook.class);
+        for (EnemyLook look : EnemyLook.values()) {
+            BodyExtent[] byRank = new BodyExtent[RankLook.values().length];
+            for (RankLook rank : RankLook.values()) {
+                byRank[rank.ordinal()] = EnemyBeings.of(look).map(design -> design.drawn(BeingPose.standing(rank)).extent())
+                        .orElseGet(() -> outlineExtent(ROWS.get(look)));
+            }
+            extents.put(look, byRank);
+        }
+        return extents;
+    }
+
+    /** A body of one outline: its top at its point, its side hanging below, any cap or detail risen over it. */
+    private static BodyExtent outlineExtent(Row row) {
+        Form form = row.form();
+        return BodyExtent.of(row.reach(), row.reach() + form.rise(), row.reach() + form.height(), form.height() - form.hover(), 0);
     }
 
     /** The one tone every hidden enemy's ghost is drawn in, whatever its own colour. */

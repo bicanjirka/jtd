@@ -43,8 +43,19 @@ public final class MobAppearance {
         return this.motion.prevY();
     }
 
+    /** The way its movement turns it: a spin, a swing, or along its path. */
     public double facingRadians() {
         return this.pose.facingRadians(this.life.ticksLived(), this.motion.facingRadians());
+    }
+
+    /** The way its path runs where it stands, whatever its movement does to its facing. */
+    public double headingRadians() {
+        return this.motion.facingRadians();
+    }
+
+    /** How far it has walked along its path, {@code interpolationAlpha} of the way from the previous tick to now. */
+    public double walked(double interpolationAlpha) {
+        return this.motion.walked(interpolationAlpha);
     }
 
     /** The size it is drawn at: its body scale, swollen if its movement pulses. */

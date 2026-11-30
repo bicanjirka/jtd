@@ -4,6 +4,7 @@ import td.ui.paint.SceneLight;
 import td.ui.paint.Tones;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyLook;
+import td.ui.render.RankLook;
 
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
@@ -18,6 +19,7 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -32,7 +34,7 @@ public final class EnemySprites {
     /** A body turns in this many steps; between two of them it reuses the nearer picture. */
     private static final int FACINGS = 64;
     private static final float SCALE_STEPS_PER_PIXEL = 4f;
-    private static final float DEVICE_STEPS_PER_UNIT = 16f;
+    static final float DEVICE_STEPS_PER_UNIT = 16f;
     /** Past this many kept pixels every picture is dropped and drawn again as it is needed. */
     private static final long PIXEL_BUDGET = 6_000_000L;
     private static final int PADDING = 2;
@@ -58,6 +60,9 @@ public final class EnemySprites {
     private static final int GHOST_TOP_ALPHA = 105;
     private static final float GHOST_RIM_SHARE = 0.12f;
 
+    /** An icon's being turns its face toward the eye, a little to the side so its figure shows. */
+    private static final double ICON_FACING = Math.PI / 3;
+
     private static final Map<Key, Sprite> SPRITES = new ConcurrentHashMap<>();
     private static final AtomicLong KEPT_PIXELS = new AtomicLong();
 
@@ -76,39 +81,60 @@ public final class EnemySprites {
     }
 
     /** A body's picture and where its centre sits in it, in device pixels. */
-    private record Sprite(BufferedImage image, int centreX, int centreY) {
+    record Sprite(BufferedImage image, int centreX, int centreY) {
     }
 
     /**
-     * How far above its place on the ground a body is drawn right now, in board pixels: a flyer's hover, a walker's
-     * hop. It follows the place itself, so a body that stands still holds still and the game's pause holds it too.
+     * How far above its place on the ground a body of one outline is drawn right now, in board pixels: a flyer's hover, a
+     * walker's hop. It follows how far the body has walked, so a body that stands still holds still and the game's pause
+     * holds it too. A being is drawn whole round its point, so it lifts nothing.
      */
-    public static float lift(EnemyLook look, float x, float y, float scale) {
-        EnemyLooks.Form form = EnemyLooks.of(look).form();
-        double stride = stride(x, y, scale);
-        if (form.hover() > 0f) {
-            return scale * (form.hover() + HOVER_SWAY_SHARE * (float) Math.sin(stride * 0.5));
+    public static float lift(EnemyBodyDraw body) {
+        if (EnemyBeings.of(body.look()).isPresent()) {
+            return 0f;
         }
-        return scale * HOP_SHARE * (float) Math.abs(Math.sin(stride));
+        EnemyLooks.Form form = EnemyLooks.of(body.look()).form();
+        double stride = stride(body.walked(), body.scale());
+        if (form.hover() > 0f) {
+            return body.scale() * (form.hover() + HOVER_SWAY_SHARE * (float) Math.sin(stride * 0.5));
+        }
+        return body.scale() * HOP_SHARE * (float) Math.abs(Math.sin(stride));
     }
 
-    private static double stride(float x, float y, float scale) {
-        return (x * 0.71 + y * 1.13) / (scale * STRIDE_SCALES) * Math.PI;
+    /**
+     * What {@code body} covers on the board, in board pixels, as it is drawn now: for what is laid over it or put in its
+     * place (a tint, a flame's dark figure, a flash's silhouette).
+     */
+    public static Shape silhouette(EnemyBodyDraw body) {
+        Optional<BeingDesign> being = EnemyBeings.of(body.look());
+        if (being.isPresent()) {
+            return BeingSprites.silhouette(body, being.get());
+        }
+        AffineTransform place = AffineTransform.getTranslateInstance(body.x(), body.y() - lift(body));
+        place.rotate(body.facingRadians());
+        return place.createTransformedShape(EnemyLooks.of(body.look()).body().at(body.scale()));
+    }
+
+    private static double stride(float walked, float scale) {
+        return walked / (Math.max(scale, 1f) * STRIDE_SCALES) * Math.PI;
     }
 
     static void paint(Graphics2D g2, EnemyBodyDraw body, SceneLight light) {
+        Optional<BeingDesign> being = EnemyBeings.of(body.look());
+        if (being.isPresent()) {
+            BeingSprites.paint(g2, body, being.get(), light);
+            return;
+        }
         EnemyLooks.Row row = EnemyLooks.of(body.look());
         EnemyLooks.Form form = row.form();
         float visibility = 1f - body.cloakProgress();
-        float lift = lift(body.look(), body.x(), body.y(), body.scale());
+        float lift = lift(body);
         if (form.hover() > 0f) {
             paintHoverShadow(g2, body, row, visibility);
         }
         AffineTransform board = g2.getTransform();
-        boolean plain = board.getShearX() == 0 && board.getShearY() == 0 && board.getScaleX() > 0
-                && Math.abs(board.getScaleX() - board.getScaleY()) < 1e-6;
-        float device = plain ? Math.round((float) board.getScaleX() * DEVICE_STEPS_PER_UNIT) / DEVICE_STEPS_PER_UNIT : 1f;
-        float kept = Math.max(device, 1f / DEVICE_STEPS_PER_UNIT);
+        boolean plain = plain(board);
+        float kept = keptDevice(board, plain);
         if (visibility > 0f) {
             place(g2, sprite(body, row, kept, light, false), body.x(), body.y() - lift, plain, visibility);
         }
@@ -120,7 +146,41 @@ public final class EnemySprites {
         }
     }
 
-    private static void place(Graphics2D g2, Sprite sprite, float x, float y, boolean plain, float alpha) {
+    /**
+     * {@code look} as an icon centred on the origin, reaching about {@code size} from it, unlit: a body of one outline
+     * flat in its colours, a being standing turned toward the eye.
+     */
+    public static void paintIcon(Graphics2D g2, EnemyLook look, float size) {
+        Optional<BeingDesign> being = EnemyBeings.of(look);
+        if (being.isPresent()) {
+            BodyExtent extent = EnemyLooks.extent(look, RankLook.GRUNT);
+            float scale = size / extent.reach();
+            BeingSprites.paint(g2, EnemyBodyDraw.standing(look, 0f, scale * extent.centre(), ICON_FACING, scale), being.get(),
+                    SceneLight.none());
+            return;
+        }
+        EnemyLooks.Row row = EnemyLooks.of(look);
+        g2.setColor(row.color());
+        g2.fill(row.body().at(size));
+        row.detail().ifPresent(detail -> {
+            g2.setColor(detail.color());
+            g2.fill(detail.shape().at(size));
+        });
+    }
+
+    /** Whether the board's transform is a plain zoom and shift, so a kept picture can be placed pixel for pixel. */
+    static boolean plain(AffineTransform board) {
+        return board.getShearX() == 0 && board.getShearY() == 0 && board.getScaleX() > 0
+                && Math.abs(board.getScaleX() - board.getScaleY()) < 1e-6;
+    }
+
+    /** The zoom a kept picture is drawn at for this board, in steps. */
+    static float keptDevice(AffineTransform board, boolean plain) {
+        float device = plain ? Math.round((float) board.getScaleX() * DEVICE_STEPS_PER_UNIT) / DEVICE_STEPS_PER_UNIT : 1f;
+        return Math.max(device, 1f / DEVICE_STEPS_PER_UNIT);
+    }
+
+    static void place(Graphics2D g2, Sprite sprite, float x, float y, boolean plain, float alpha) {
         Composite composite = g2.getComposite();
         if (alpha < 1f) {
             g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.clamp(alpha, 0f, 1f)));
@@ -150,7 +210,7 @@ public final class EnemySprites {
     /** A hot core breathes as its body moves. */
     private static void paintGlow(Graphics2D g2, EnemyBodyDraw body, EnemyLooks.Row row, float lift, float visibility) {
         Color color = row.detail().map(EnemyLooks.Detail::color).orElse(row.tones().highlight());
-        double breath = Math.sin(stride(body.x(), body.y(), body.scale()) * 0.7);
+        double breath = Math.sin(stride(body.walked(), body.scale()) * 0.7);
         float radius = body.scale() * (0.55f + 0.12f * (float) breath);
         float centreY = body.y() - lift - body.scale() * (row.form().capHeight() + row.form().detailHeight());
         g2.setColor(faded(color, GLOW_ALPHA * (0.75f + 0.25f * (float) breath) * visibility));

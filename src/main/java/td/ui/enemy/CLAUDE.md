@@ -1,8 +1,17 @@
 # `td.ui.enemy`
 
-- `EnemySprites` alone paints a body, from its `EnemyLooks.Form`: a new part goes into the kept picture, never
-  painted live. What changes with every step is a function of the body's place, never of a clock; whatever sits on a
-  body's top follows `EnemySprites.lift`.
+- `EnemySprites` alone paints a body: a painted being through `BeingSprites`, a look not yet redrawn from its
+  `EnemyLooks.Form`. A new part goes into the kept picture, never painted live. What changes with every step is a
+  function of the distance walked (`EnemyBodyDraw.walked`), never of a clock. What lies over a body takes its outline
+  from `EnemySprites.silhouette`, what is centred on it or stacked above it from `EnemyLooks.extent`, for both kinds.
+- A being is drawn by its family's file (`HostSoldierBeings`, `HiveBeings`, ...): one entry in its `designs()` map
+  and one design method. `EnemyBeings` lists the families once; a look drawn by two throws at start-up.
+- A design is a pure function of its `BeingPose` (rank, stride, cast wind-up, death): no clock, no random, no state.
+  It is drawn in body radii round its ground centre facing `+x`, sized so the body radius (`BodyArchetype`) is what
+  is seen. Every pose it draws differently is another set of kept pictures (32 facings each): what a rank, stride or
+  cast changes must be visible, and a pose it draws alike must build an equal `Being`.
+- A being dies by its material (stones apart, a soft body sinking, wings fading), within its own pose: no outline
+  burst, no live drawing.
 - `EnemyEffects` alone paints what an effect draws on an enemy, one draw record per effect.
 - A bar under an enemy is a row in `EnemyBarsFrameBuilder.bars` and a colour in `EnemyLooks.barColor`, with no
   drawing of its own beyond the `BarMark` past its end.

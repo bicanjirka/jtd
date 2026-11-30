@@ -13,6 +13,7 @@ import td.ui.render.AffixPipsDraw;
 import td.ui.render.EnemyOverlayDraw;
 import td.ui.render.RankBadge;
 import td.ui.render.RankBadgeDraw;
+import td.ui.render.RankLook;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,8 +46,8 @@ public final class EnemyBadgeFrameBuilder {
     /** How far over a body of {@code scale} and {@code archetype} the top of its badge row stands, from its centre. */
     public static float badgeRowTop(BodyArchetype archetype, float scale) {
         // A pip's radius and a badge's reach are both at most the badge size.
-        return badgeLift(scale * EnemyLooks.of(EnemyFrameBuilder.lookFor(archetype)).reach(), scale) + RANK_BADGE_GAP
-                + RANK_BADGE_SIZE;
+        return badgeLift(scale * EnemyLooks.extent(EnemyFrameBuilder.lookFor(archetype), RankLook.GRUNT).above(), scale)
+                + RANK_BADGE_GAP + RANK_BADGE_SIZE;
     }
 
     static float badgeLift(float reach, float scale) {

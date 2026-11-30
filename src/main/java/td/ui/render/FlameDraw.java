@@ -27,11 +27,9 @@ public record FlameDraw(List<Stream> streams, List<Caught> caught, float cellPix
     }
 
     /**
-     * An enemy of {@code look} standing in a stream at ({@code x}, {@code y}), its body {@code bodyScale} big and
-     * facing {@code facingRadians}, as hot as {@code heat} from what it is fed, facing the nozzle at ({@code nozzleX},
-     * {@code nozzleY}).
+     * An enemy's {@code body} standing in a stream, as hot as {@code heat} from what it is fed, facing the nozzle at
+     * ({@code nozzleX}, {@code nozzleY}).
      */
-    public record Caught(EnemyLook look, float x, float y, float bodyScale, float facingRadians, float heat,
-                         float nozzleX, float nozzleY, boolean soulfire) {
+    public record Caught(EnemyBodyDraw body, float heat, float nozzleX, float nozzleY, boolean soulfire) {
     }
 }

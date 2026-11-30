@@ -289,7 +289,9 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             int age = mob.moments().ticksSince(Moment.DEATH, this.gameTime).orElse(0);
             if (age <= fadeDurationTicks(mob.getRank())) {
                 float fadeProgress = fadeProgress(mob.getRank(), age);
-                this.add(this.draws, new EnemyFadeDraw(look, (float) mob.getX(), (float) mob.getY(), facingRadians, scale, age, fadeProgress));
+                EnemyBodyDraw corpse = EnemyBodyFrameBuilder.drawn(look, mob, (float) mob.getX(), (float) mob.getY(), facingRadians,
+                        mob.appearance().headingRadians(), scale, 0f, 1.0);
+                this.add(this.draws, new EnemyFadeDraw(corpse, age, fadeProgress));
             }
         } else if (!mob.isInactive()) {
             this.liveBody(look, mob, scale, facingRadians, supportAura);
@@ -328,40 +330,44 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.foot = y;
         float visibility = 1f - EnemyBadgeFrameBuilder.cloakProgress(mob, this.gameTime);
         Set<EffectKind> active = mob.activeEffectKinds();
-        float reach = scale * EnemyLooks.of(look).reach();
+        BodyExtent extent = EnemyLooks.extent(look, EnemyBodyFrameBuilder.rankOf(mob.getRank()));
+        float reach = scale * extent.reach();
+        // What wraps the body, or bursts from it, is centred on its art, which may stand above its point.
+        float middle = y - scale * extent.centre();
         float seed = mob.id() % SEED_WRAP * SEED_SPREAD + 1f;
         float hull = Math.max(scale, reach / HULL_REACH);
         float eggX = hull + Math.min(hull * EGG_WIDTH_SHARE, EGG_MOST_WIDTH) + EGG_MARGIN;
         float eggY = hull + Math.min(hull * EGG_HEIGHT_SHARE, EGG_MOST_HEIGHT) + EGG_MARGIN;
         float iceScale = hull <= ICE_FULL_GROWTH_RADIUS ? hull
                 : ICE_FULL_GROWTH_RADIUS + (hull - ICE_FULL_GROWTH_RADIUS) * ICE_LATER_GROWTH;
-        EnemyLooks.Form form = EnemyLooks.of(look).form();
-        float above = EnemyBadgeFrameBuilder.badgeLift(reach + scale * form.rise(), scale);
-        float beneath = reach + scale * form.height();
+        float above = EnemyBadgeFrameBuilder.badgeLift(scale * extent.above(), scale);
+        float beneath = scale * extent.beneath();
         float ringRadius = scale * SELECTION_RING_SCALE_FRACTION;
-        double facing = active.contains(EffectKind.DAZED)
-                ? facingRadians + Math.sin(this.animationSeconds * DAZE_SWAY_RATE + seed) * DAZE_SWAY_RADIANS
-                : facingRadians;
-        float drawScale = mob.appearance().drawScale();
+        double sway = active.contains(EffectKind.DAZED)
+                ? Math.sin(this.animationSeconds * DAZE_SWAY_RATE + seed) * DAZE_SWAY_RADIANS
+                : 0.0;
+        EnemyBodyDraw body = EnemyBodyFrameBuilder.drawn(look, mob, x, y, facingRadians + sway, mob.appearance().headingRadians() + sway,
+                mob.appearance().drawScale(), 1f - visibility, this.interpolationAlpha);
 
         if (active.contains(EffectKind.BLEEDING) && (mob.getX() != mob.appearance().prevX() || mob.getY() != mob.appearance().prevY())) {
-            this.add(this.draws, new EnemyEmissionDraw(EnemyEmissionLook.BLEED, x, y, hull, 1f, seed, this.animationSeconds, visibility));
+            this.add(this.draws, new EnemyEmissionDraw(EnemyEmissionLook.BLEED, x, middle, hull, 1f, seed, this.animationSeconds,
+                    visibility));
         }
-        this.add(this.draws, new EnemyBodyDraw(look, x, y, facing, drawScale, 1f - visibility));
+        this.add(this.draws, body);
         if (active.contains(EffectKind.POISON)) {
-            this.add(this.overlayDraws, new EnemyTintDraw(look, x, y, facing, drawScale, EnemyTintLook.POISON, 1f, visibility));
-            this.emit(EnemyEmissionLook.POISON, x, y, hull, this.fullness(mob, EffectKind.POISON), seed, visibility);
+            this.add(this.overlayDraws, new EnemyTintDraw(body, EnemyTintLook.POISON, 1f, visibility));
+            this.emit(EnemyEmissionLook.POISON, x, middle, hull, this.fullness(mob, EffectKind.POISON), seed, visibility);
         }
         if (active.contains(EffectKind.CHILL)) {
             float level = this.fullness(mob, EffectKind.CHILL);
-            this.add(this.overlayDraws, new EnemyTintDraw(look, x, y, facing, drawScale, EnemyTintLook.CHILL, level, visibility));
-            this.emit(EnemyEmissionLook.CHILL, x, y, hull, level, seed, visibility);
+            this.add(this.overlayDraws, new EnemyTintDraw(body, EnemyTintLook.CHILL, level, visibility));
+            this.emit(EnemyEmissionLook.CHILL, x, middle, hull, level, seed, visibility);
         }
         int iceVariant = (int) Math.floorMod(mob.id(), EnemyEffects.iceVariants());
         IceKind ice = mob.appearance().lastIce();
         if (active.contains(EffectKind.FREEZE)) {
-            this.add(this.overlayDraws, new EnemyTintDraw(look, x, y, facing, drawScale, tintOf(ice), 1f, visibility));
-            this.add(this.overlayDraws, new EnemyIceDraw(iceLookOf(ice), x, y, iceScale, iceVariant, seed, this.animationSeconds,
+            this.add(this.overlayDraws, new EnemyTintDraw(body, tintOf(ice), 1f, visibility));
+            this.add(this.overlayDraws, new EnemyIceDraw(iceLookOf(ice), x, middle, iceScale, iceVariant, seed, this.animationSeconds,
                     visibility));
             above = Math.max(above, EnemyEffects.iceAbove(iceVariant, iceScale));
             beneath = Math.max(beneath, EnemyEffects.iceBeneath(iceVariant, iceScale));
@@ -369,38 +375,39 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         }
         // A burn reveals, so its art never fades with the cloak.
         if (active.contains(EffectKind.BURN)) {
-            this.emit(EnemyEmissionLook.BURN, x, y, hull, this.fullness(mob, EffectKind.BURN), seed, 1f);
+            this.emit(EnemyEmissionLook.BURN, x, middle, hull, this.fullness(mob, EffectKind.BURN), seed, 1f);
         }
         if (active.contains(EffectKind.SOULFIRE)) {
-            this.emit(EnemyEmissionLook.SOULFIRE, x, y, hull, this.fullness(mob, EffectKind.SOULFIRE), seed, 1f);
+            this.emit(EnemyEmissionLook.SOULFIRE, x, middle, hull, this.fullness(mob, EffectKind.SOULFIRE), seed, 1f);
         }
         float healing = this.healingAmount(mob);
         if (healing > 0f) {
-            this.emit(EnemyEmissionLook.HEAL, x, y, hull, healing, seed, visibility);
+            this.emit(EnemyEmissionLook.HEAL, x, middle, hull, healing, seed, visibility);
         }
         if (active.contains(EffectKind.DAZED)) {
-            this.emit(EnemyEmissionLook.DAZE, x, y, hull, 1f, seed, visibility);
+            this.emit(EnemyEmissionLook.DAZE, x, middle, hull, 1f, seed, visibility);
         }
         if (active.contains(EffectKind.SHIELD)) {
-            this.add(this.overlayDraws, new EnemyEggDraw(x, y, eggX, eggY, this.shieldFlash(mob), seed, this.animationSeconds, visibility));
+            this.add(this.overlayDraws, new EnemyEggDraw(x, middle, eggX, eggY, this.shieldFlash(mob), seed, this.animationSeconds,
+                    visibility));
             above = Math.max(above, eggY);
             beneath = Math.max(beneath, eggY * EGG_BOTTOM_SHARE);
             ringRadius = Math.max(ringRadius, Math.max(eggX, eggY) + SELECTION_RING_MARGIN);
         }
         OptionalInt broken = mob.moments().ticksSince(Moment.SHIELD_BROKEN, this.gameTime);
         if (EnemyMomentFrameBuilder.within(broken, SHIELD_POP_DURATION_TICKS)) {
-            this.add(this.overlayDraws, new EnemyBurstDraw(EnemyBurstLook.SHIELD_POP, x, y, eggX, eggY,
+            this.add(this.overlayDraws, new EnemyBurstDraw(EnemyBurstLook.SHIELD_POP, x, middle, eggX, eggY,
                     (float) broken.getAsInt() / SHIELD_POP_DURATION_TICKS, seed, visibility));
         }
         OptionalInt thawed = mob.moments().effectLostWithin(EffectKind.FREEZE, this.gameTime, ICE_SHARDS_DURATION_TICKS);
         if (thawed.isPresent() && !active.contains(EffectKind.FREEZE)) {
-            this.add(this.overlayDraws, new EnemyBurstDraw(shardsOf(ice), x, y, eggX, eggY,
+            this.add(this.overlayDraws, new EnemyBurstDraw(shardsOf(ice), x, middle, eggX, eggY,
                     (float) thawed.getAsInt() / ICE_SHARDS_DURATION_TICKS, seed, visibility));
         }
-        this.placeIfAny(EnemyMomentFrameBuilder.critSpark(mob, x, y, this.gameTime));
+        this.placeIfAny(EnemyMomentFrameBuilder.critSpark(mob, x, middle, this.gameTime));
         if (active.contains(EffectKind.EXPOSED)) {
             this.place(new CritSparkDraw(MarkerLook.EXPOSED_GLINT, x + scale * GLINT_OFFSET_SHARE,
-                    y - scale * GLINT_OFFSET_SHARE, scale * GLINT_SIZE_SHARE, 0f, 0f));
+                    middle - scale * GLINT_OFFSET_SHARE, scale * GLINT_SIZE_SHARE, 0f, 0f));
         }
         this.overlays(mob, x, y, ringRadius, supportAura);
         if (active.contains(EffectKind.TOLL)) {
@@ -414,15 +421,15 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             this.add(this.markDraws, new SilenceMarkDraw(x, y - top - SILENCE_MARK_GAP - SILENCE_MARK_SIZE / 2f,
                     SILENCE_MARK_SIZE, visibility));
         }
-        this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.release(mob, x, y, scale, this.gameTime));
-        this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.spawnBurst(mob, x, y, scale, this.gameTime));
+        this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.release(mob, x, middle, scale, this.gameTime));
+        this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.spawnBurst(mob, x, middle, scale, this.gameTime));
         int badged = EnemyBadgeFrameBuilder.addRow(mob, scale, x, y - above - EnemyBadgeFrameBuilder.RANK_BADGE_GAP,
                 visibility, this.badgeDraws);
         for (int i = this.badgeDraws.size() - badged; i < this.badgeDraws.size(); i++) {
             this.place(this.badgeDraws.get(i));
         }
-        this.runes(active, x, y - scale * RUNE_ROW_OFFSET_FRACTION);
-        this.addIfAny(this.markDraws, EnemyMomentFrameBuilder.missMark(mob, x + scale, y, this.gameTime));
+        this.runes(active, x, middle - scale * RUNE_ROW_OFFSET_FRACTION);
+        this.addIfAny(this.markDraws, EnemyMomentFrameBuilder.missMark(mob, x + scale, middle, this.gameTime));
         float below = y + beneath;
         boolean dotted = this.dots(active, x, below + DOT_GAP, visibility);
         this.addIfAny(this.markDraws, EnemyBarsFrameBuilder.bars(mob, x,
@@ -545,8 +552,9 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             boolean dead = mob.isDead();
             float x = dead ? (float) mob.getX() : lerp(mob.appearance().prevX(), mob.getX(), interpolationAlpha);
             float y = dead ? (float) mob.getY() : lerp(mob.appearance().prevY(), mob.getY(), interpolationAlpha);
-            return new EnemyBodyDraw(lookFor(mob.definition().archetype()), x, y, mob.appearance().facingRadians(), mob.appearance().drawScale(),
-                    mob.isHidden() ? 1f : 0f);
+            return EnemyBodyFrameBuilder.drawn(lookFor(mob.definition().archetype()), mob, x, y, mob.appearance().facingRadians(),
+                    mob.appearance().headingRadians(), mob.appearance().drawScale(), mob.isHidden() ? 1f : 0f,
+                    dead ? 1.0 : interpolationAlpha);
         });
     }
 

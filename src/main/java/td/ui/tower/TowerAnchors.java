@@ -1,6 +1,7 @@
 package td.ui.tower;
 
 import td.path.Vec2;
+import td.ui.paint.BoardProjection;
 import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
 
@@ -12,7 +13,7 @@ import td.ui.render.TowerPose;
 record TowerAnchors(double top, double nest, double muzzle, double muzzleHeight) {
 
     /** How far up the screen a part's top is lifted, as a share of its height: the board is seen from the south. */
-    static final double LIFT = 0.42;
+    static final double LIFT = BoardProjection.LIFT;
     /** How far below a look's very top its crowning ball's middle is, in cells. */
     private static final double CROWN_DROP = 0.05;
 
