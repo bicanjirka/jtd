@@ -144,7 +144,7 @@ final class RiftLevel {
                             new WaveDefinition("veteran (eclipse 2 ghost e juggernaut warding armored1 knight e golem e jamming ghost)").withClearBonus(60),
                             new WaveDefinition("veteran (line 3 agile1 mirage e eclipse column 4 knight e magma e relay)"),
                             new WaveDefinition("soldier (eclipse column 4 ghost e 2 juggernaut warding armored1 knight e veteran exalted golem e column 10 walker)").withClearBonus(95),
-                            new WaveDefinition("veteran (eclipse column 4 knight e warding armored1 knight e 2 mirage e jamming ghost e column 8 walker)")),
+                            new WaveDefinition("veteran (eclipse column 4 knight e warding armored1 knight e 2 mirage e jamming ghost e column 8 walker)").withPay(0f)),
                     SMOOTHING)
             .withColor(VIOLET_COLOR);
 
@@ -164,7 +164,7 @@ final class RiftLevel {
                             new WaveDefinition("veteran (swarm 12 mite e drip 2 herald)"),
                             new WaveDefinition("veteran (mirage e eclipse 3 runner)"),
                             new WaveDefinition("soldier (drip 5 herald e veteran runner e swarm 12 mite)"),
-                            new WaveDefinition("veteran (2 herald e elite runner e mirage)")),
+                            new WaveDefinition("veteran (2 herald e elite runner e mirage)").withPay(0f)),
                     SMOOTHING)
             .withColor(CYAN_COLOR)
             .withSpeed(1.1f);
@@ -185,7 +185,7 @@ final class RiftLevel {
                             new WaveDefinition("soldier (2 salamander e magma)"),
                             new WaveDefinition("soldier (juggernaut warding armored1 knight e mender 2 knight)"),
                             new WaveDefinition("veteran (eclipse 2 ghost e 2 regenerating2 yeti)"),
-                            new WaveDefinition("veteran (eclipse column 4 knight e templar)")),
+                            new WaveDefinition("veteran (eclipse column 4 knight e templar)").withPay(0f)),
                     SMOOTHING)
             .withColor(GOLD_COLOR)
             .withSpeed(0.85f);

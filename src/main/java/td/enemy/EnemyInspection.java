@@ -103,7 +103,7 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
                 .map(carried -> new AffixEntry(carried, traitEntries(definition, TraitId.of(carried.affix())::equals),
                         abilityEntries(definition, TraitId.of(carried.affix())::equals, words))).toList();
         return new EnemyInspection(definition.title(), definition.description(), mob.getRank(), mob.archetype(),
-                (mob.getHealth() + DamageUnits.PER_POINT - 1) / DamageUnits.PER_POINT, mob.getMaxHealthPoints(), mob.getBounty(), stats, effects,
+                (mob.getHealth() + DamageUnits.PER_POINT - 1) / DamageUnits.PER_POINT, mob.getMaxHealthPoints(), mob.credits(), stats, effects,
                 mob.fate(), mob.dodges(), baseStats, immunities, affixes, traitEntries,
                 abilityEntries, breakdowns, definition.livesOnLeak());
     }

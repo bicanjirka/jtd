@@ -3,8 +3,11 @@ package td.enemy;
 /** What a mob's walk tells the towers and the economy once it ends: what it was worth and where it went. */
 public interface EnemyWalk extends WalkReach {
 
-    /** The bounty a kill pays, whether this walk ended in a kill or a leak. */
+    /** Its bounty, which weighs its score and a tower's experience, whether this walk ended in a kill or a leak. */
     int getBounty();
+
+    /** The credits a kill pays: its bounty, less where its wave pays only a share of it. */
+    int credits();
 
     /** Its rank, which weighs the score a kill earns. Inherited by an ability spawn. */
     Rank getRank();

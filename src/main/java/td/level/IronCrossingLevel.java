@@ -43,7 +43,7 @@ final class IronCrossingLevel {
                             new WaveDefinition("veteran (2 elite yeti e warding armored1 knight armored1 knight e 2 elite golem e column 6 walker)"),
                             new WaveDefinition("veteran (elite magma e commanding knight column 3 knight e mender e 4 templar e elite templar e 3 elite knight e 2 elite golem)"),
                             new WaveDefinition("veteran (2 elite unstoppable juggernaut warding armored1 knight e 3 elite golem e 2 elite armored1 knight e column 10 walker)"),
-                            new WaveDefinition("veteran (ironColossus 2 e 2 elite juggernaut warding armored1 knight mender e elite knight e 2 elite golem e column 6 walker)")),
+                            new WaveDefinition("veteran (ironColossus 2 e 2 elite juggernaut warding armored1 knight mender e elite knight e 2 elite golem e column 6 walker)").withPay(0f)),
                     SMOOTHING)
             .withColor(STEEL_COLOR);
 
@@ -66,7 +66,7 @@ final class IronCrossingLevel {
                             new WaveDefinition("veteran (line 3 skirmisher e elite ghost e swarm 12 mite e 3 runner e 2 elite runner)"),
                             new WaveDefinition("veteran (drip 6 courier e 2 elite rotting runner e line 3 skirmisher e 2 elite skirmisher)"),
                             new WaveDefinition("veteran (swarm 12 mite elite screaming ghost swarm 12 mite e line 4 skirmisher e 3 elite runner)"),
-                            new WaveDefinition("veteran (boss runner e elite swarm 12 mite e elite skirmisher e elite ghost e 2 elite runner)")),
+                            new WaveDefinition("veteran (boss runner e elite swarm 12 mite e elite skirmisher e elite ghost e 2 elite runner)").withPay(0f)),
                     SMOOTHING)
             .withColor(RUSH_COLOR);
 

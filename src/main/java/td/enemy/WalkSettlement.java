@@ -5,7 +5,7 @@ import td.economy.EconomyLedger;
 import td.world.PlaytestRules;
 
 /**
- * Settles a finished walk with the economy: a kill pays its bounty and a score its rank weighs, a leak costs that
+ * Settles a finished walk with the economy: a kill pays its credits and a score its bounty and rank weigh, a leak costs that
  * bounty in score and the lives it takes. A mob never settles its own walk: it sets its fate and reports the walk
  * ended.
  */
@@ -22,7 +22,7 @@ public final class WalkSettlement implements WalkEndListener {
     @Override
     public void walkEnded(EnemyWalk walk) {
         this.economy.apply(switch (walk.fate()) {
-            case KILLED -> EconomyDelta.kill(walk.getBounty(), Math.round(walk.getBounty() * walk.getRank().scoreMultiplier()));
+            case KILLED -> EconomyDelta.kill(walk.credits(), Math.round(walk.getBounty() * walk.getRank().scoreMultiplier()));
             case LEAKED -> EconomyDelta.leak(walk.getBounty(), this.livesTaken(walk));
             case ALIVE, HATCHED -> throw new IllegalArgumentException("A walk ends killed or leaked, not " + walk.fate());
         });

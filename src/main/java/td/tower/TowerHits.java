@@ -102,7 +102,7 @@ public final class TowerHits {
             if (killed) {
                 float bountyBonus = this.published.stats().bountyBonus();
                 if (bountyBonus != 0f) {
-                    this.economy.apply(EconomyDelta.credits(Math.round(enemy.getBounty() * bountyBonus)));
+                    this.economy.apply(EconomyDelta.credits(Math.round(enemy.credits() * bountyBonus)));
                 }
             }
         }

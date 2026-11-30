@@ -824,6 +824,32 @@ class GameEngineTest {
     }
 
     @Test
+    void aWavePayingNothingPaysNoCreditsForItsKillsOrTheirSpawnsButStillScoresThem() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        EnemyDefinition mother = EnemyDefinition.of("mother", "Mother", 1, 7, 1.28f, BodyArchetype.CIRCLE)
+                .withAbilities(EnemyFixtures.definitionThatSpawns("mother", "child").abilities());
+        EnemyDefinition child = EnemyDefinition.of("child", "Child", 1, 5, 1.28f, BodyArchetype.CIRCLE);
+        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("mother").withPay(0f)), 100)
+                .withCustomEnemies(List.of(mother, child)));
+        engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
+        engine.mouseClicked(BoardFixtures.cellCenter(2), BoardFixtures.cellCenter(1));
+        EconomyLedger economy = engine.getGameWorld().economy();
+        int creditsBefore = economy.getCredits();
+        int scoreBefore = economy.getScore();
+
+        engine.nextWave();
+        for (int t = 1; t <= 600 && !engine.outcome().isOver(); t++) {
+            engine.doTick(t);
+        }
+
+        float scoreMultiplier = Rank.GRUNT.scoreMultiplier();
+        assertThat(engine.outcome()).isEqualTo(LevelOutcome.WON);
+        assertThat(economy.getCredits()).isEqualTo(creditsBefore);
+        assertThat(economy.getScore())
+                .isEqualTo(scoreBefore + Math.round(7 * scoreMultiplier) + Math.round(5 * scoreMultiplier));
+    }
+
+    @Test
     void startingARoundSpawnsBothPathsWavesInOneCall() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.twoPathLevelWith(

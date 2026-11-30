@@ -43,6 +43,7 @@ public final class DefinedEnemyMob implements EnemyMob {
     private final boolean readsAllies;
     private final Rank rank;
     private final int price;
+    private final float pay;
     private final int pathIndex;
     private final float bodyScale;
     private final MobAbilities abilities;
@@ -80,6 +81,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.readsAllies = this.traits.stream().anyMatch(Trait::readsAllies);
         this.rank = rank;
         this.price = spawnParameters.price();
+        this.pay = spawnParameters.pay();
         // Divided after the spawn shape's multiplier, which the wave already applied to the health.
         int healthPoints = Math.round(spawnParameters.health() / definition.healthDivisor()
                 * gameWorld.playtestRules().enemyHealthScale());
@@ -167,6 +169,16 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     public int getBounty() {
         return this.price;
+    }
+
+    @Override
+    public int credits() {
+        return Math.round(this.price * this.pay);
+    }
+
+    /** The share of its bounty a kill pays in credits, which what it spawns inherits. */
+    float pay() {
+        return this.pay;
     }
 
     @Override

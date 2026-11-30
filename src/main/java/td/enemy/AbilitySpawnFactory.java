@@ -10,7 +10,7 @@ import java.util.stream.IntStream;
 /**
  * Builds the mobs a spawn ability creates: at the caster's position, on its path and at its rank unless the ability
  * fixes one, each member delayed by the shape's spacing so they don't stack. A caster that takes no lives on a leak
- * spawns ones that take none either.
+ * spawns ones that take none either, and its wave's pay holds for what it spawns.
  */
 final class AbilitySpawnFactory {
 
@@ -28,7 +28,8 @@ final class AbilitySpawnFactory {
         return IntStream.range(0, shape.members())
                 .mapToObj(i -> {
                     SpawnParameters spawnParameters = SpawnParameters.of(i * shape.delaySpacingSlots(), definition.baseSpeed(),
-                            health, price, shape.sizeMultiplier(), 1f, new Vec2(0, 0), caster.pathIndex());
+                            health, price, shape.sizeMultiplier(), 1f, new Vec2(0, 0), caster.pathIndex())
+                            .withPay(caster.pay());
                     DefinedEnemyMob spawned = new DefinedEnemyMob(definition, world, spawnParameters, rank);
                     spawned.spawnAtSamePositionAs(caster);
                     spawned.moments().record(Moment.ABILITY_SPAWN, gameTime);

@@ -181,6 +181,7 @@ where they cross. Whether a level at these rooms is won and by whom is the play 
   its strength grows by Elites.
 - A **clear bonus** is paid only where kills alone leave the next round short, and is never more than 0.6 of that
   round's bounty. A level whose rooms hold the line on bounties has none.
+- A level's **last round pays nothing** (`WaveDefinition.withPay(0f)`): no round is left to spend it on.
 
 Only Iron Crossing's opening is tuned to these on the team yardstick: 80 credits, rooms 1.2 to 1.6 through round
 8. From there its rooms climb to about 4 at its last round; the other levels, tuned on the paper reference tower,

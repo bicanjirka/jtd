@@ -124,7 +124,7 @@ final class LabyrinthLevel {
                                     "e talos e " +
                                     "exalted rich bronzeBull unstoppable bronzeBull exalted rich bronzeBull unstoppable bronzeBull " +
                                     "2 regenerating2 huge golem commanding golem 2 screaming magma)"),
-                            new WaveDefinition("elite (4 unstoppable bronzeBull e golem e minotaur 3 e 4 screaming exalted bronzeBull)")))
+                            new WaveDefinition("elite (4 unstoppable bronzeBull e golem e minotaur 3 e 4 screaming exalted bronzeBull)").withPay(0f)))
             .withColor(STONE_COLOR);
 
     static final LevelDefinition DEFINITION = LevelDefinition

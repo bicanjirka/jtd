@@ -66,7 +66,7 @@ final class LevelBuilder {
                                     + e.getMessage(), e);
                 }
                 pathWaves.add(new Wave(world, content, scatterSeed).withPath(pathIndex, speedMultiplier)
-                        .withClearBonus(wd.clearBonus()));
+                        .withClearBonus(wd.clearBonus()).withPay(wd.pay()));
             }
             pathRuntimes.add(new PathRuntime(path, pathWaves, pathDefinition.color()));
         }

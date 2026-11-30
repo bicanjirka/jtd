@@ -114,7 +114,7 @@ final class RunRecorder {
 
     private static PlayRecord.Foe foeOf(EnemyMob mob) {
         return mob.accept(defined -> new PlayRecord.Foe(defined.definition().id(), defined.getRank(),
-                defined.getMaxHealthPoints(), defined.getBounty()));
+                defined.getMaxHealthPoints(), defined.credits()));
     }
 
     private void end(EnemyMob mob, PlayRecord.Foe foe, boolean leak) {

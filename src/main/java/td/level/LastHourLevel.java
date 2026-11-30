@@ -178,7 +178,7 @@ final class LastHourLevel {
                             new WaveDefinition("veteran (elite timekeeper column 6 walker e swarm 12 sandling)").withClearBonus(60),
                             new WaveDefinition("veteran (drip 6 courier e 2 timekeeper 2 glassSentinel)").withClearBonus(100),
                             new WaveDefinition("veteran (swarm 12 sandling e elite timekeeper column 6 knight)").withClearBonus(95),
-                            new WaveDefinition("veteran (6 e elite timekeeper swarm 12 sandling e 2 elite glassSentinel)")),
+                            new WaveDefinition("veteran (6 e elite timekeeper swarm 12 sandling e 2 elite glassSentinel)").withPay(0f)),
                     SMOOTHING)
             .withColor(GLASS_COLOR);
 
@@ -200,7 +200,7 @@ final class LastHourLevel {
                             new WaveDefinition("veteran (swarm 12 sandling e 2 glassSentinel)"),
                             new WaveDefinition("veteran (elite glassSentinel e swarm 12 sandling)"),
                             new WaveDefinition("veteran (elite glassSentinel 2 glassSentinel e timekeeper swarm 12 sandling)"),
-                            new WaveDefinition("veteran (8 e swarm 12 sandling e elite timekeeper 4 knight)")),
+                            new WaveDefinition("veteran (8 e swarm 12 sandling e elite timekeeper 4 knight)").withPay(0f)),
                     SMOOTHING)
             .withColor(SAND_COLOR);
 
@@ -222,7 +222,7 @@ final class LastHourLevel {
                             new WaveDefinition("veteran (2 sandReaver e swarm 12 sandling)"),
                             new WaveDefinition("veteran (timekeeper column 4 knight)"),
                             new WaveDefinition("veteran (elite sandReaver e swarm 12 sandling)"),
-                            new WaveDefinition("keeperOfHours e 2 elite timekeeper")),
+                            new WaveDefinition("keeperOfHours e 2 elite timekeeper").withPay(0f)),
                     SMOOTHING)
             .withColor(DUSK_COLOR);
 

@@ -17,6 +17,7 @@ tree — four tiers, drawn whole as rows climbing from the bottom.
 Start each wave yourself when you are ready — waves do not auto-advance. A level may pay bonus credits, scored
 alike, for each round cleared with no enemy leaked: the Waves panel marks a round's bounty and bonus (`24+5`), and the
 cash icon flashes when the bonus pays. Hover that mark, or a round's skull in the Wave popup, for what each one means.
+A level's last round pays no credits for its kills, since nothing is left to buy; they still score.
 
 ## Controls
 

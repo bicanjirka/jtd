@@ -4,12 +4,12 @@ import td.path.Vec2;
 
 /**
  * A mob's birth parameters: spawn delay in ticks, health, bounty, size and speed multipliers,
- * formation offset and path index. {@link #atSlot(double, float, int, int)} is the plain form.
+ * formation offset, path index and the share of its bounty a kill pays in credits. {@link #atSlot(double, float, int, int)} is the plain form.
  * <p>
  * {@code localOffset} is relative to the spawn-point facing: {@code x} forward, {@code y} lateral.
  */
 public record SpawnParameters(int delayTicks, int health, int price, float sizeMultiplier, float speedMultiplier,
-                               Vec2 localOffset, int pathIndex) {
+                               Vec2 localOffset, int pathIndex, float pay) {
 
     /**
      * Ticks one slot of spacing is worth to an enemy of speed 1, unless a wave says otherwise: a slot is a distance,
@@ -47,6 +47,12 @@ public record SpawnParameters(int delayTicks, int health, int price, float sizeM
     public static SpawnParameters afterTicks(double delayTicks, int health, int price, float sizeMultiplier,
                                              float speedMultiplier, Vec2 localOffset, int pathIndex) {
         int ticks = delayTicks <= 0 ? 0 : (int) Math.round(delayTicks);
-        return new SpawnParameters(ticks, health, price, sizeMultiplier, speedMultiplier, localOffset, pathIndex);
+        return new SpawnParameters(ticks, health, price, sizeMultiplier, speedMultiplier, localOffset, pathIndex, 1f);
+    }
+
+    /** A kill paying {@code pay} of its bounty in credits. */
+    public SpawnParameters withPay(float pay) {
+        return new SpawnParameters(this.delayTicks, this.health, this.price, this.sizeMultiplier, this.speedMultiplier,
+                this.localOffset, this.pathIndex, pay);
     }
 }

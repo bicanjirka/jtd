@@ -164,7 +164,7 @@ final class AmberHiveLevel {
                             new WaveDefinition("w12 veteran (line 4 hornet e elite line 4 hornet e 2 elite hornet e swarm 12 mite e line 4 hornet e elite line 4 hornet)"),
                             new WaveDefinition("w12 elite (column 3 hiveGuard 2 broodNurse e column 12 drone e drip 8 larva e line 4 hornet)"),
                             new WaveDefinition("w12 elite (column 12 drone e boss commanding broodNurse 2 hiveGuard e 8 hornet e drip 8 larva e swarm 12 mite)"),
-                            new WaveDefinition("elite (warden 8 e column 10 drone e broodNurse e column 10 drone)")),
+                            new WaveDefinition("elite (warden 8 e column 10 drone e broodNurse e column 10 drone)").withPay(0f)),
                     SMOOTHING)
             .withColor(HONEY_COLOR);
 

@@ -38,30 +38,40 @@ public class Wave {
     private final int pathIndex;
     private final float speedMultiplier;
     private final int clearBonus;
+    private final float pay;
 
-    /** On path 0 at normal speed, with no clear bonus. */
+    /** On path 0 at normal speed, with no clear bonus, paying every bounty in full. */
     public Wave(GameWorld gameWorld, WaveContent content, long scatterSeed) {
-        this(gameWorld, content, scatterSeed, 0, 1f, 0);
+        this(gameWorld, content, scatterSeed, 0, 1f, 0, 1f);
     }
 
     private Wave(GameWorld gameWorld, WaveContent content, long scatterSeed, int pathIndex, float speedMultiplier,
-                 int clearBonus) {
+                 int clearBonus, float pay) {
         this.gameWorld = gameWorld;
         this.content = content;
         this.scatterSeed = scatterSeed;
         this.pathIndex = pathIndex;
         this.speedMultiplier = speedMultiplier;
         this.clearBonus = clearBonus;
+        this.pay = pay;
     }
 
     /** This wave on path {@code pathIndex}, its enemies' speed times {@code speedMultiplier}. */
     public Wave withPath(int pathIndex, float speedMultiplier) {
-        return new Wave(this.gameWorld, this.content, this.scatterSeed, pathIndex, speedMultiplier, this.clearBonus);
+        return new Wave(this.gameWorld, this.content, this.scatterSeed, pathIndex, speedMultiplier, this.clearBonus,
+                this.pay);
     }
 
     /** This wave paying {@code bonus} credits when its round clears with no enemy leaked. */
     public Wave withClearBonus(int bonus) {
-        return new Wave(this.gameWorld, this.content, this.scatterSeed, this.pathIndex, this.speedMultiplier, bonus);
+        return new Wave(this.gameWorld, this.content, this.scatterSeed, this.pathIndex, this.speedMultiplier, bonus,
+                this.pay);
+    }
+
+    /** This wave's kills paying {@code pay} of their bounty in credits, its enemies' spawns included. */
+    public Wave withPay(float pay) {
+        return new Wave(this.gameWorld, this.content, this.scatterSeed, this.pathIndex, this.speedMultiplier,
+                this.clearBonus, pay);
     }
 
     /**
@@ -118,7 +128,7 @@ public class Wave {
             Vec2 localOffset = shape.spread().offsetFor(i, shape.members(), maxRadius, scatter);
             SpawnParameters spawnParameters = SpawnParameters.afterTicks(delayTicks, health, bountyShares[i],
                     shape.sizeMultiplier() * definition.sizeMultiplier(), shape.speedMultiplier() * this.speedMultiplier,
-                    localOffset, this.pathIndex);
+                    localOffset, this.pathIndex).withPay(this.pay);
             members.add(new DefinedEnemyMob(definition, this.gameWorld, spawnParameters, rank));
         }
         return List.copyOf(members);
@@ -149,9 +159,9 @@ public class Wave {
         return this.content.hasUnique();
     }
 
-    /** What every enemy of this wave's script pays when killed, before anything they spawn in play. */
+    /** The credits every enemy of this wave's script pays when killed, before anything they spawn in play. */
     public int bounty() {
-        return this.content.bounty();
+        return Math.round(this.content.bounty() * this.pay);
     }
 
     /**

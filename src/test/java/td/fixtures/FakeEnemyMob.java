@@ -424,6 +424,11 @@ public final class FakeEnemyMob implements EnemyMob {
         return 0;
     }
 
+    @Override
+    public int credits() {
+        return 0;
+    }
+
     /** Entered after every tower, so only its position decides whether a tower reached it. */
     @Override
     public long entryOrdinal() {
