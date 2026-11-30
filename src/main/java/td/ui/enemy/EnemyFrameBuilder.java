@@ -4,7 +4,6 @@ import td.effect.EffectCategory;
 import td.effect.EffectKind;
 import td.effect.IceKind;
 import td.enemy.BodyArchetype;
-import td.enemy.CastFamily;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyMobVisitor;
@@ -14,9 +13,6 @@ import td.enemy.SupportAura;
 import td.ui.paint.MomentLength;
 import td.ui.render.BoardDraw;
 import td.ui.render.CritSparkDraw;
-import td.ui.render.EffectPulseDraw;
-import td.ui.render.EnemyBarLook;
-import td.ui.render.EnemyBarsDraw;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyBurstDraw;
 import td.ui.render.EnemyBurstLook;
@@ -37,7 +33,6 @@ import td.ui.render.HexGlyph;
 import td.ui.render.HexRuneDraw;
 import td.ui.render.IceLook;
 import td.ui.render.MarkerLook;
-import td.ui.render.MissMarkDraw;
 import td.ui.render.PlacedDraw;
 import td.ui.render.SilenceMarkDraw;
 import td.ui.render.TollMarkDraw;
@@ -59,9 +54,6 @@ import java.util.Set;
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
 
-    static final int CRIT_SPARK_DURATION_TICKS = MomentLength.SHORT.ticks();
-    /** Fixed, so a crit looks the same on every enemy. */
-    private static final float CRIT_SPARK_FIXED_SCALE = 12f;
     /** Where Exposed's glint sits off the body's centre, and its size, as shares of the body. */
     private static final float GLINT_OFFSET_SHARE = 0.75f;
     private static final float GLINT_SIZE_SHARE = 0.45f;
@@ -76,7 +68,6 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         }
     }
 
-    static final int MISS_MARK_DURATION_TICKS = MomentLength.BEAT.ticks();
     static final int SHIELD_FLASH_DURATION_TICKS = MomentLength.BLINK.ticks();
     static final int SHIELD_POP_DURATION_TICKS = MomentLength.SHORT.ticks();
     static final int ICE_SHARDS_DURATION_TICKS = MomentLength.SHORT.ticks();
@@ -105,7 +96,6 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     /** How close the selection ring keeps to what it snaps around. */
     private static final float SELECTION_RING_MARGIN = 2f;
     /** The least of its width a shield's bar shows, so even a sliver of shield can be seen. */
-    private static final float SHIELD_BAR_MIN_FILL = 0.08f;
     /** Enemies on one board can have nearby ids; the multiplier spreads their particle timing apart. */
     private static final float SEED_SPREAD = 3.7f;
     private static final int SEED_WRAP = 4096;
@@ -114,7 +104,6 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     private static final float SELECTION_RING_ALPHA = 0.9f;
     // Always on and only a few enemies have it, so it can stay faint: it says which towers are being harmed.
     private static final float DISRUPTION_RING_ALPHA = 0.2f;
-    static final int EFFECT_PULSE_DURATION_TICKS = MomentLength.SHORT.ticks();
     /** Runes sit in a row over the body; their size is fixed. */
     private static final float RUNE_ROW_OFFSET_FRACTION = 0.6f;
     private static final float RUNE_FIXED_SCALE = 2.75f;
@@ -124,13 +113,6 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     private static final float TOLL_RING_MARGIN = 2f;
     private static final float SILENCE_MARK_SIZE = 7f;
     private static final float SILENCE_MARK_GAP = 4f;
-    /** How far a cast with no reach of its own rings out, relative to the body. */
-    private static final float CAST_PULSE_RADIUS_FRACTION = 1.6f;
-    /** Larger than a cast's: it marks a new mob, not a change on an existing one. */
-    private static final float SPAWN_BURST_RADIUS_FRACTION = 2.2f;
-    /** A bar's width against the body's scale, and the least it may be: a bar under a tiny body must still read. */
-    private static final float BAR_WIDTH_SCALE_FRACTION = 1.8f;
-    private static final float BAR_MIN_WIDTH = 8.2f;
     /** Under the furthest the body's art reaches, with room left for a pulsing body. */
     private static final float BAR_GAP = 3f;
     /** A dot's centre below the body's art, and the bars' top below the dots' centre when there are dots. */
@@ -205,15 +187,6 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         };
     }
 
-    private static MarkerLook releaseLookFor(CastFamily family) {
-        return switch (family) {
-            case HEAL, REWIND -> MarkerLook.HEAL;
-            case WARD -> MarkerLook.SHIELD;
-            case BOON, SHOVE -> MarkerLook.SPRINTING;
-            case SUMMON -> MarkerLook.SPAWN_BURST;
-            case HEX -> MarkerLook.DISRUPTION;
-        };
-    }
 
     public static EnemyLook lookFor(BodyArchetype archetype) {
         return switch (archetype) {
@@ -272,6 +245,19 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     private <T extends BoardDraw> void add(List<T> list, T draw) {
         list.add(draw);
         this.place(draw);
+    }
+
+    /** Adds {@code draw} unless a builder had nothing to draw. */
+    private <T extends BoardDraw> void addIfAny(List<T> list, T draw) {
+        if (draw != null) {
+            this.add(list, draw);
+        }
+    }
+
+    private void placeIfAny(BoardDraw draw) {
+        if (draw != null) {
+            this.place(draw);
+        }
     }
 
     /** Places {@code draw} at the foot of the enemy being visited. */
@@ -402,7 +388,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             ringRadius = Math.max(ringRadius, Math.max(eggX, eggY) + SELECTION_RING_MARGIN);
         }
         OptionalInt broken = mob.moments().ticksSince(Moment.SHIELD_BROKEN, this.gameTime);
-        if (within(broken, SHIELD_POP_DURATION_TICKS)) {
+        if (EnemyMomentFrameBuilder.within(broken, SHIELD_POP_DURATION_TICKS)) {
             this.add(this.overlayDraws, new EnemyBurstDraw(EnemyBurstLook.SHIELD_POP, x, y, eggX, eggY,
                     (float) broken.getAsInt() / SHIELD_POP_DURATION_TICKS, seed, visibility));
         }
@@ -411,7 +397,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             this.add(this.overlayDraws, new EnemyBurstDraw(shardsOf(ice), x, y, eggX, eggY,
                     (float) thawed.getAsInt() / ICE_SHARDS_DURATION_TICKS, seed, visibility));
         }
-        this.critSpark(mob, x, y);
+        this.placeIfAny(EnemyMomentFrameBuilder.critSpark(mob, x, y, this.gameTime));
         if (active.contains(EffectKind.EXPOSED)) {
             this.place(new CritSparkDraw(MarkerLook.EXPOSED_GLINT, x + scale * GLINT_OFFSET_SHARE,
                     y - scale * GLINT_OFFSET_SHARE, scale * GLINT_SIZE_SHARE, 0f, 0f));
@@ -428,17 +414,19 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             this.add(this.markDraws, new SilenceMarkDraw(x, y - top - SILENCE_MARK_GAP - SILENCE_MARK_SIZE / 2f,
                     SILENCE_MARK_SIZE, visibility));
         }
-        this.pulses(mob, x, y, scale);
+        this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.release(mob, x, y, scale, this.gameTime));
+        this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.spawnBurst(mob, x, y, scale, this.gameTime));
         int badged = EnemyBadgeFrameBuilder.addRow(mob, scale, x, y - above - EnemyBadgeFrameBuilder.RANK_BADGE_GAP,
                 visibility, this.badgeDraws);
         for (int i = this.badgeDraws.size() - badged; i < this.badgeDraws.size(); i++) {
             this.place(this.badgeDraws.get(i));
         }
         this.runes(active, x, y - scale * RUNE_ROW_OFFSET_FRACTION);
-        this.missMark(mob, x + scale, y);
+        this.addIfAny(this.markDraws, EnemyMomentFrameBuilder.missMark(mob, x + scale, y, this.gameTime));
         float below = y + beneath;
         boolean dotted = this.dots(active, x, below + DOT_GAP, visibility);
-        this.bars(mob, x, dotted ? below + DOT_GAP + DOT_TO_BAR_GAP : below + BAR_GAP, scale, visibility);
+        this.addIfAny(this.markDraws, EnemyBarsFrameBuilder.bars(mob, x,
+                dotted ? below + DOT_GAP + DOT_TO_BAR_GAP : below + BAR_GAP, scale, visibility, this.gameTime));
     }
 
     private void emit(EnemyEmissionLook look, float x, float y, float hull, float amount, float seed, float alpha) {
@@ -451,36 +439,17 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
 
     /** How strongly plus signs rise, from {@code 0} for none: at the most for a while after health is turned back. */
     private float healingAmount(DefinedEnemyMob mob) {
-        if (within(mob.moments().ticksSince(Moment.REWIND, this.gameTime), REWIND_HEAL_DURATION_TICKS)) {
+        if (EnemyMomentFrameBuilder.within(mob.moments().ticksSince(Moment.REWIND, this.gameTime), REWIND_HEAL_DURATION_TICKS)) {
             return 1f;
         }
         return Math.min(1f, mob.healingPerSecond() / MOST_HEALING_PER_SECOND);
     }
 
-    /** The one place that decides which bars an enemy shows and where, at its still scale, so they ignore a pulse. */
-    private void bars(DefinedEnemyMob mob, float x, float top, float scale, float visibility) {
-        float health = mob.getHealthFraction();
-        boolean hurt = health < 1f;
-        boolean shielded = mob.hasEffect(EffectKind.SHIELD);
-        if (!hurt && !shielded) {
-            return;
-        }
-        EnemyBarsDraw.Bar healthBar = new EnemyBarsDraw.Bar(EnemyBarLook.HEALTH, health);
-        List<EnemyBarsDraw.Bar> bars = !shielded ? List.of(healthBar)
-                : hurt ? List.of(this.shieldBar(mob), healthBar) : List.of(this.shieldBar(mob));
-        this.add(this.markDraws, new EnemyBarsDraw(x, top, Math.max(BAR_MIN_WIDTH, scale * BAR_WIDTH_SCALE_FRACTION),
-                visibility, bars));
-    }
 
-    /** All its shields on the health bar's scale, so the two compare directly. */
-    private EnemyBarsDraw.Bar shieldBar(DefinedEnemyMob mob) {
-        float share = mob.shieldGauge().remaining() / mob.getMaxHealthPoints();
-        return new EnemyBarsDraw.Bar(EnemyBarLook.SHIELD, Math.clamp(share, SHIELD_BAR_MIN_FILL, 1f));
-    }
 
     private float shieldFlash(DefinedEnemyMob mob) {
         OptionalInt hit = mob.moments().ticksSince(Moment.SHIELD_HIT, this.gameTime);
-        return within(hit, SHIELD_FLASH_DURATION_TICKS) ? 1f - (float) hit.getAsInt() / SHIELD_FLASH_DURATION_TICKS : 0f;
+        return EnemyMomentFrameBuilder.within(hit, SHIELD_FLASH_DURATION_TICKS) ? 1f - (float) hit.getAsInt() / SHIELD_FLASH_DURATION_TICKS : 0f;
     }
 
     /** One dot per kind of dot the enemy's effects call for, in a fixed order; whether it drew any. */
@@ -514,54 +483,10 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
                         DISRUPTION_RING_ALPHA)));
     }
 
-    /** A ring wherever the mob just cast an effect or arrived by an ability spawn. */
-    private void pulses(DefinedEnemyMob mob, float x, float y, float scale) {
-        mob.moments().lastAbilityCast().ifPresent(cast -> {
-            int ticksSince = this.gameTime - cast.tick();
-            if (ticksSince >= 0 && ticksSince <= EFFECT_PULSE_DURATION_TICKS) {
-                float progress = (float) ticksSince / EFFECT_PULSE_DURATION_TICKS;
-                // A zero radius would draw an invisible ring.
-                float ringRadius = cast.radius() > 0 ? cast.radius() : scale * CAST_PULSE_RADIUS_FRACTION;
-                this.add(this.overlayDraws, new EffectPulseDraw(releaseLookFor(cast.family()), x, y, ringRadius, progress));
-            }
-        });
-        OptionalInt spawned = mob.moments().ticksSince(Moment.ABILITY_SPAWN, this.gameTime);
-        if (within(spawned, EFFECT_PULSE_DURATION_TICKS)) {
-            float progress = (float) spawned.getAsInt() / EFFECT_PULSE_DURATION_TICKS;
-            this.add(this.overlayDraws, new EffectPulseDraw(MarkerLook.SPAWN_BURST, x, y, scale * SPAWN_BURST_RADIUS_FRACTION, progress));
-        }
-    }
 
-    private void critSpark(DefinedEnemyMob mob, float x, float y) {
-        OptionalInt crit = mob.moments().ticksSince(Moment.CRITICAL_HIT, this.gameTime);
-        if (within(crit, CRIT_SPARK_DURATION_TICKS)) {
-            float fadeProgress = (float) crit.getAsInt() / CRIT_SPARK_DURATION_TICKS;
-            this.place(new CritSparkDraw(MarkerLook.CRIT_SPARK, x, y, CRIT_SPARK_FIXED_SCALE,
-                    sparkRotation(mob.id(), this.gameTime - crit.getAsInt()), fadeProgress));
-        }
-    }
 
-    /** How a crit's star is turned, from the enemy and the moment alone, so no draw of it can touch a game's results. */
-    private static float sparkRotation(long id, int tick) {
-        long mixed = (id * 0x9E3779B97F4A7C15L) ^ (tick * 0xC2B2AE3D27D4EB4FL);
-        return ((mixed ^ (mixed >>> 29)) & Long.MAX_VALUE) % 628 / 100f;
-    }
 
-    /** Beside the body, since the badge and whatever an effect draws fill the space above it. */
-    private void missMark(DefinedEnemyMob mob, float rightOfBody, float y) {
-        OptionalInt dodged = mob.moments().ticksSince(Moment.DODGE, this.gameTime);
-        if (within(dodged, MISS_MARK_DURATION_TICKS)) {
-            this.add(this.markDraws, new MissMarkDraw(rightOfBody, y, (float) dodged.getAsInt() / MISS_MARK_DURATION_TICKS));
-        }
-    }
 
-    /**
-     * Whether {@code since} happened no more than {@code ticks} ago. Plain branches, not a lambda per query: a
-     * capturing lambda is built even when nothing happened, for every enemy every frame.
-     */
-    private static boolean within(OptionalInt since, int ticks) {
-        return since.isPresent() && since.getAsInt() <= ticks;
-    }
 
     /** A rune for each hex on {@code mob}, in a row centred on {@code (x, y)}. */
     private void runes(Set<EffectKind> active, float x, float y) {

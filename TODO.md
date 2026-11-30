@@ -39,7 +39,7 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 The structural entries below are scheduled in `docs/quality/`, one document per module; an entry here says what
 is wrong, the document says in which order it is paid.
 
-### Thirteen files still owe a Checkstyle rule
+### Eleven files still owe a Checkstyle rule
 
 **Where:** `checkstyle-debts.xml`. No line may be added; each is paid by the change named here, when that code is next
 worked on, not as a job of its own. The delegates' findings are in `docs/plans/shipped/quality/reports/`.
@@ -49,10 +49,6 @@ worked on, not as a job of its own. The delegates' findings are in `docs/plans/s
   `getDrawScale`, `getFacingRadians`, `lastIce`, `effectFullness`, `healingPerSecond`, `shieldGauge`, `archetype`,
   `inDaylight`). Give the frame builders a part that answers the interpolated pose and the drawn gauges, handed out
   like `moments()`; the forwarders and their types leave the mob. `reports/Package_15.md`.
-- **With the next change to how an enemy is drawn:** `td.ui.enemy.EnemyFrameBuilder` (`fileLength` 619, `fanOut` 34).
-  The badge row and the cloak are out (`EnemyBadgeFrameBuilder`); split the rest by overlay family (bars and gauges;
-  effect marks and dots; moments such as crit sparks, miss marks, shield flashes), each a builder the body builder
-  calls, as the towers' `*EffectFrameBuilder` are.
 - **With the next change to the info pane:** `td.ui.sheet.InfoSheetDocument` (`fileLength` 640, `fanOut` 53) and
   `td.ui.sheet.TowerSheetText` (`fanOut` 45). Split by row family (heading, stat rows, term and ability entries); a
   class per family that turns its rows into document parts.

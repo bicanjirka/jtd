@@ -46,6 +46,9 @@ final class EnemyMarkPainter {
     private static final float ENEMY_BAR_GAP = 0.82f;
     private static final float ENEMY_BAR_TRACK_MARGIN = 0.82f;
     private static final Color ENEMY_BAR_TRACK = new Color(0, 0, 0, 191);
+    private static final float BAR_MARK_RADIUS = 1.9f;
+    private static final float BAR_MARK_GAP = 0.8f;
+    private static final float BAR_MARK_STROKE = 0.7f;
     /** Opaque, so a pictogram's knock-outs read as holes rather than tinted ink. */
     private static final Color AFFIX_PIP_DISC = new Color(13, 14, 16);
     private static final float AFFIX_PIP_SYMBOL_SHARE = 0.8f;
@@ -179,8 +182,36 @@ final class EnemyMarkPainter {
         for (int i = 0; i < rows; i++) {
             EnemyBarsDraw.Bar bar = bars.bars().get(i);
             g2.setColor(ColorAlpha.scaleAlpha(EnemyLooks.barColor(bar.look()), bars.alpha()));
-            g2.fill(new Rectangle2D.Float(left, bars.y() + i * (ENEMY_BAR_HEIGHT + ENEMY_BAR_GAP),
-                    bars.width() * bar.fill(), ENEMY_BAR_HEIGHT));
+            float top = bars.y() + i * (ENEMY_BAR_HEIGHT + ENEMY_BAR_GAP);
+            g2.fill(new Rectangle2D.Float(left, top, bars.width() * bar.fill(), ENEMY_BAR_HEIGHT));
+            paintBarMark(g2, bar, left + bars.width() + ENEMY_BAR_TRACK_MARGIN + BAR_MARK_RADIUS + BAR_MARK_GAP,
+                    top + ENEMY_BAR_HEIGHT / 2f);
+        }
+    }
+
+    /** A diamond past the bar's end, hollow or filled; the colour the bar has just been given. */
+    private static void paintBarMark(Graphics2D g2, EnemyBarsDraw.Bar bar, float x, float y) {
+        if (bar.mark() == EnemyBarsDraw.BarMark.NONE) {
+            return;
+        }
+        Path2D diamond = new Path2D.Float();
+        diamond.moveTo(x, y - BAR_MARK_RADIUS);
+        diamond.lineTo(x + BAR_MARK_RADIUS, y);
+        diamond.lineTo(x, y + BAR_MARK_RADIUS);
+        diamond.lineTo(x - BAR_MARK_RADIUS, y);
+        diamond.closePath();
+        Color ink = g2.getColor();
+        g2.setColor(ColorAlpha.scaleAlpha(ENEMY_BAR_TRACK, ink.getAlpha() / 255f));
+        g2.fill(new Ellipse2D.Float(x - BAR_MARK_RADIUS - ENEMY_BAR_TRACK_MARGIN, y - BAR_MARK_RADIUS - ENEMY_BAR_TRACK_MARGIN,
+                (BAR_MARK_RADIUS + ENEMY_BAR_TRACK_MARGIN) * 2, (BAR_MARK_RADIUS + ENEMY_BAR_TRACK_MARGIN) * 2));
+        g2.setColor(ink);
+        if (bar.mark() == EnemyBarsDraw.BarMark.FILLED) {
+            g2.fill(diamond);
+        } else {
+            Stroke saved = g2.getStroke();
+            g2.setStroke(new BasicStroke(BAR_MARK_STROKE));
+            g2.draw(diamond);
+            g2.setStroke(saved);
         }
     }
 

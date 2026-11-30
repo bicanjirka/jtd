@@ -12,7 +12,19 @@ import java.util.List;
  */
 public record EnemyBarsDraw(float x, float y, float width, float alpha, List<Bar> bars) implements EnemyOverlayDraw {
 
-    /** One bar: what it measures, and how full it is from {@code 0} to {@code 1}. */
-    public record Bar(EnemyBarLook look, float fill) {
+    /** One bar: what it measures, how full it is from {@code 0} to {@code 1}, and the mark past its end. */
+    public record Bar(EnemyBarLook look, float fill, BarMark mark) {
+
+        /** A bar with no mark. */
+        public Bar(EnemyBarLook look, float fill) {
+            this(look, fill, BarMark.NONE);
+        }
+    }
+
+    /** The mark past a bar's end: a cast's, hollow on the move, filled while the enemy stands to cast. */
+    public enum BarMark {
+        NONE,
+        HOLLOW,
+        FILLED
     }
 }

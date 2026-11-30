@@ -1,0 +1,103 @@
+package td.ui.enemy;
+
+import td.effect.EffectKind;
+import td.enemy.CastEnd;
+import td.enemy.CastFamily;
+import td.enemy.CastStance;
+import td.enemy.CastWindUp;
+import td.enemy.DefinedEnemyMob;
+import td.ui.paint.MomentLength;
+import td.ui.render.EnemyBarLook;
+import td.ui.render.EnemyBarsDraw;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Describes the bars under an enemy: what its shields hold, its health once hurt, and what it is casting, with the
+ * moment a cast was released or broken.
+ */
+final class EnemyBarsFrameBuilder {
+
+    static final int CAST_FLASH_TICKS = MomentLength.BLINK.ticks();
+    static final int CAST_DRAIN_TICKS = MomentLength.BEAT.ticks();
+    private static final float SHIELD_BAR_MIN_FILL = 0.08f;
+    /** A bar's width against the body's scale, and the least it may be: a bar under a tiny body must still read. */
+    private static final float BAR_WIDTH_SCALE_FRACTION = 1.8f;
+    private static final float BAR_MIN_WIDTH = 8.2f;
+
+    private EnemyBarsFrameBuilder() {
+    }
+
+    /**
+     * The one place that decides which bars an enemy shows, at its still scale so they ignore a pulse; {@code null}
+     * when it shows none.
+     */
+    static EnemyBarsDraw bars(DefinedEnemyMob mob, float x, float top, float scale, float visibility, int gameTime) {
+        float health = mob.getHealthFraction();
+        boolean hurt = health < 1f;
+        boolean shielded = mob.hasEffect(EffectKind.SHIELD);
+        EnemyBarsDraw.Bar cast = castBar(mob, gameTime);
+        if (!hurt && !shielded && cast == null) {
+            return null;
+        }
+        List<EnemyBarsDraw.Bar> bars = new ArrayList<>(3);
+        if (shielded) {
+            bars.add(shieldBar(mob));
+        }
+        if (hurt) {
+            bars.add(new EnemyBarsDraw.Bar(EnemyBarLook.HEALTH, health));
+        }
+        if (cast != null) {
+            bars.add(cast);
+        }
+        return new EnemyBarsDraw(x, top, Math.max(BAR_MIN_WIDTH, scale * BAR_WIDTH_SCALE_FRACTION), visibility, bars);
+    }
+
+    /** All its shields on the health bar's scale, so the two compare directly. */
+    private static EnemyBarsDraw.Bar shieldBar(DefinedEnemyMob mob) {
+        float share = mob.shieldGauge().remaining() / mob.getMaxHealthPoints();
+        return new EnemyBarsDraw.Bar(EnemyBarLook.SHIELD, Math.clamp(share, SHIELD_BAR_MIN_FILL, 1f));
+    }
+
+    /** What it is winding up; else, for a moment, its last cast flashing as it lets go or draining as it breaks. */
+    private static EnemyBarsDraw.Bar castBar(DefinedEnemyMob mob, int gameTime) {
+        Optional<CastWindUp> now = mob.casting().windUp();
+        if (now.isPresent()) {
+            CastWindUp windUp = now.get();
+            return new EnemyBarsDraw.Bar(lookFor(windUp.family()), windUp.fill(), markFor(windUp.stance()));
+        }
+        Optional<CastEnd> ended = mob.casting().endedWithin(gameTime, CAST_DRAIN_TICKS);
+        if (ended.isEmpty()) {
+            return null;
+        }
+        CastEnd end = ended.get();
+        int since = gameTime - end.tick();
+        EnemyBarsDraw.BarMark mark = markFor(end.windUp().stance());
+        return switch (end.outcome()) {
+            case RELEASED -> since <= CAST_FLASH_TICKS ? new EnemyBarsDraw.Bar(EnemyBarLook.CAST_RELEASED, 1f, mark) : null;
+            case BROKEN -> new EnemyBarsDraw.Bar(EnemyBarLook.CAST_BROKEN,
+                    end.windUp().fill() * (1f - (float) since / CAST_DRAIN_TICKS), mark);
+        };
+    }
+
+    private static EnemyBarsDraw.BarMark markFor(CastStance stance) {
+        return switch (stance) {
+            case WALKING -> EnemyBarsDraw.BarMark.HOLLOW;
+            case FOCUSED -> EnemyBarsDraw.BarMark.FILLED;
+        };
+    }
+
+    private static EnemyBarLook lookFor(CastFamily family) {
+        return switch (family) {
+            case HEAL -> EnemyBarLook.CAST_HEAL;
+            case WARD -> EnemyBarLook.CAST_WARD;
+            case BOON -> EnemyBarLook.CAST_BOON;
+            case SUMMON -> EnemyBarLook.CAST_SUMMON;
+            case SHOVE -> EnemyBarLook.CAST_SHOVE;
+            case REWIND -> EnemyBarLook.CAST_REWIND;
+            case HEX -> EnemyBarLook.CAST_HEX;
+        };
+    }
+}

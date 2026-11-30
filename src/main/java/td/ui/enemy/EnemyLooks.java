@@ -1,10 +1,13 @@
 package td.ui.enemy;
 
 import td.ui.paint.GlyphShapes;
+import td.ui.paint.MarkerLooks;
 import td.ui.paint.Tones;
+import td.ui.render.CastLook;
 import td.ui.render.EnemyBarLook;
 import td.ui.render.EnemyDotLook;
 import td.ui.render.EnemyLook;
+import td.ui.render.MarkerLook;
 
 import java.awt.Color;
 import java.awt.Shape;
@@ -28,6 +31,8 @@ public final class EnemyLooks {
     private static final Map<EnemyLook, Row> ROWS = checkedComplete(rows());
     private static final Color SHIELD_BAR = new Color(0xFF, 0xDC, 0x78);
     private static final Color HEALTH_BAR = new Color(0xE8, 0xE4, 0xDA);
+    /** A summons has no effect of its own to borrow a colour from: the violet of a portal. */
+    private static final Color CAST_SUMMON = new Color(0xC8, 0x96, 0xFF);
     private static final Color DEBUFF_DOT = new Color(0xE8, 0xA0, 0xC8);
     private static final Color SPOTTED_DOT = new Color(0xF0, 0xD0, 0x60);
     private static final Color BUFF_DOT = new Color(0xA8, 0xC8, 0xFF);
@@ -148,7 +153,26 @@ public final class EnemyLooks {
     static Color barColor(EnemyBarLook look) {
         return switch (look) {
             case SHIELD -> SHIELD_BAR;
-            case HEALTH -> HEALTH_BAR;
+            case HEALTH, CAST_RELEASED -> HEALTH_BAR;
+            case CAST_HEAL -> castColor(CastLook.HEAL);
+            case CAST_WARD -> castColor(CastLook.WARD);
+            case CAST_BOON -> castColor(CastLook.BOON);
+            case CAST_SUMMON -> castColor(CastLook.SUMMON);
+            case CAST_SHOVE -> castColor(CastLook.SHOVE);
+            case CAST_REWIND -> castColor(CastLook.REWIND);
+            case CAST_HEX -> castColor(CastLook.HEX);
+            case CAST_BROKEN -> MarkerLooks.color(MarkerLook.DEAD_ZONE);
+        };
+    }
+
+    /** A cast takes the colour of the effect it gives, a ward the shield bar's. */
+    static Color castColor(CastLook look) {
+        return switch (look) {
+            case HEAL, REWIND -> MarkerLooks.color(MarkerLook.HEAL);
+            case WARD -> SHIELD_BAR;
+            case BOON, SHOVE -> MarkerLooks.color(MarkerLook.SPRINTING);
+            case SUMMON -> CAST_SUMMON;
+            case HEX -> MarkerLooks.color(MarkerLook.DISRUPTION);
         };
     }
 

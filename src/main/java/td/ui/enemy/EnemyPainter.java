@@ -6,6 +6,7 @@ import td.ui.paint.MarkerLooks;
 import td.ui.paint.SceneLight;
 import td.ui.paint.SoftLine;
 import td.ui.render.AffixPipsDraw;
+import td.ui.render.CastReleaseDraw;
 import td.ui.render.CritSparkDraw;
 import td.ui.render.EffectPulseDraw;
 import td.ui.render.EnemyBarsDraw;
@@ -26,19 +27,14 @@ import td.ui.render.RankBadgeDraw;
 import td.ui.render.SilenceMarkDraw;
 import td.ui.render.TollMarkDraw;
 
-import java.awt.BasicStroke;
 import java.awt.Graphics2D;
 import java.awt.Shape;
-import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
 import java.util.List;
 
 /** Paints the enemies: their bodies and fades, what lies on or over them, and where a hit sparked. */
 public final class EnemyPainter {
-
-    private static final int EFFECT_PULSE_ALPHA = 130;
-    private static final float EFFECT_PULSE_STROKE_WIDTH = 0.9f;
 
     private final EnemyMarkPainter marks = new EnemyMarkPainter();
     private final HexRunePainter hexRunes;
@@ -68,7 +64,7 @@ public final class EnemyPainter {
     public void paintOverlay(Graphics2D g2, EnemyOverlayDraw overlay) {
         switch (overlay) {
             case EnemyRingDraw ring -> paintEnemyRing(g2, ring);
-            case EffectPulseDraw pulse -> paintEffectPulse(g2, pulse);
+            case EffectPulseDraw pulse -> EnemyPulsePainter.paint(g2, pulse);
             case EnemyIceDraw ice -> EnemyEffects.paintIce(g2, ice);
             case HexRuneDraw rune -> this.hexRunes.paint(g2, rune);
             case MissMarkDraw miss -> this.marks.paintMissMark(g2, miss);
@@ -82,6 +78,7 @@ public final class EnemyPainter {
             case EnemyTintDraw tint -> EnemyEffects.paintTint(g2, tint);
             case TollMarkDraw toll -> this.marks.paintTollMark(g2, toll);
             case SilenceMarkDraw silence -> this.marks.paintSilenceMark(g2, silence);
+            case CastReleaseDraw release -> EnemyPulsePainter.paint(g2, release);
         }
     }
 
@@ -117,19 +114,5 @@ public final class EnemyPainter {
         SoftLine.paint(g2, new Ellipse2D.Float(ring.centerX() - ring.radius(), ring.centerY() - ring.radius(),
                 ring.radius() * 2, ring.radius() * 2),
                 ColorAlpha.withAlpha(MarkerLooks.color(ring.look()), Math.round(ring.alpha() * 255)));
-    }
-
-    /** A ring growing from nothing as it fades, for a cast or a spawn; quiet, since many can fire at once. */
-    private static void paintEffectPulse(Graphics2D g2, EffectPulseDraw pulse) {
-        float radius = pulse.radius() * pulse.progress();
-        if (radius <= 0) {
-            return;
-        }
-        Stroke defaultStroke = g2.getStroke();
-        g2.setColor(ColorAlpha.withAlpha(MarkerLooks.color(pulse.look()),
-                Math.round((1f - pulse.progress()) * EFFECT_PULSE_ALPHA)));
-        g2.setStroke(new BasicStroke(EFFECT_PULSE_STROKE_WIDTH));
-        g2.draw(new Ellipse2D.Float(pulse.centerX() - radius, pulse.centerY() - radius, radius * 2, radius * 2));
-        g2.setStroke(defaultStroke);
     }
 }
