@@ -74,6 +74,22 @@ class PowerBenchTest {
     }
 
     @Test
+    void aRoundCutOutOfALevelPaysTheShareOfItsBountiesTheLevelPays() {
+        LevelDefinition twoLanes = LevelDefinition.of("Two", 3, 5, List.of(
+                        PathDefinition.of(List.of(new Point(-1, 1), new Point(3, 1)),
+                                List.of(new WaveDefinition("plain").withPay(0.5f))),
+                        PathDefinition.of(List.of(new Point(-1, 3), new Point(3, 3)),
+                                List.of(new WaveDefinition("plain").withPay(0f)))))
+                .withCustomEnemies(List.of(PLAIN));
+
+        LevelDefinition round = PowerBench.oneRound(twoLanes, 0);
+        LevelDefinition lane = PowerBench.oneLane(twoLanes, 0, 0);
+
+        assertThat(round.paths()).extracting(path -> path.waves().getFirst().pay()).containsExactly(0.5f, 0f);
+        assertThat(lane.paths().getFirst().waves().getFirst().pay()).isEqualTo(0.5f);
+    }
+
+    @Test
     void twiceTheHealthTakesAboutTwiceTheShot() {
         double one = shotFor("plain");
         double two = PowerBench.threshold(lane("plain", PLAIN.baseHealth() * 2, PLAIN),

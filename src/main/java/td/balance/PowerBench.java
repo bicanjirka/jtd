@@ -61,7 +61,7 @@ final class PowerBench {
     /** {@code level} with only its round {@code round}, on every lane it has. */
     static LevelDefinition oneRound(LevelDefinition level, int round) {
         return rebuilt(level, level.paths().stream()
-                .map(path -> path.withWaves(List.of(new WaveDefinition(path.waves().get(round).enemies()))))
+                .map(path -> path.withWaves(List.of(paidLike(path.waves().get(round)))))
                 .toList());
     }
 
@@ -70,9 +70,14 @@ final class PowerBench {
         List<PathDefinition> paths = new ArrayList<>();
         for (int i = 0; i < level.paths().size(); i++) {
             PathDefinition path = level.paths().get(i);
-            paths.add(path.withWaves(List.of(new WaveDefinition(i == lane ? path.waves().get(round).enemies() : NOTHING))));
+            paths.add(path.withWaves(List.of(i == lane ? paidLike(path.waves().get(round)) : new WaveDefinition(NOTHING))));
         }
         return rebuilt(level, paths);
+    }
+
+    /** {@code wave}'s enemies, paying the share of their bounties it pays; its clear bonus is counted apart. */
+    private static WaveDefinition paidLike(WaveDefinition wave) {
+        return new WaveDefinition(wave.enemies()).withPay(wave.pay());
     }
 
     private static LevelDefinition rebuilt(LevelDefinition level, List<PathDefinition> paths) {
