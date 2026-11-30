@@ -96,7 +96,7 @@ final class EffectAdmission {
         if (factor == 1f) {
             return effect;
         }
-        return effect.kind().isFuelPool() ? effect.withFuelScaledBy(factor) : effect.withDurationScaledBy(factor);
+        return effect.retimedBy(factor);
     }
 
     /** Whether a retiming is one the trace reports: a pool's fuel changes, not its time. */

@@ -89,8 +89,6 @@ worked on, not as a job of its own. The delegates' findings are in `docs/plans/s
   `MortarEffectFrameBuilder`, `ScorcherEffectFrameBuilder`, `AerieEffectFrameBuilder`, `TowerSpriteFrameBuilder` and
   `EnemyFrameBuilder` read `*Foundation`, `*Art` and `EnemyEffects` constants). An AWT-free geometry table both sides
   read would let the rule say a builder never touches the painting side.
-- One retime method on `Effect` that scales a pool's fuel and any other kind's time, so `EffectAdmission.retimed` makes
-  one call (`docs/plans/shipped/quality/effect.md`, hand-offs).
 - `FakeEnemyMob` (462 lines) stays whole until `TargetSelector.selectFrom`, `TargetQuery.matching`,
   `HitContext.target` and `ProcPayload.run` take the enemy's narrow interfaces (reports `Package_20.md`, and
   `Package_23B.md` section 4).

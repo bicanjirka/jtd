@@ -531,11 +531,12 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
     }
 
     /**
-     * This pool with {@code factor} of its fuel: what tenacity makes of fuel as it comes in, so the time it burns and
-     * what it deals both shrink.
+     * This effect at {@code factor}, as tenacity makes it come in: a pool's fuel, so the time it burns and what it
+     * deals both shrink; any other kind's time.
      */
-    public Effect withFuelScaledBy(float factor) {
-        return this.withDynamics(this.poolFamily().scaledBy(factor));
+    public Effect retimedBy(float factor) {
+        return this.kind.isFuelPool() ? this.withDynamics(this.poolFamily().scaledBy(factor))
+                : this.withDurationScaledBy(factor);
     }
 
     /** This pool holding the marks it earns with a fade step of {@code fadeTicks}. */
