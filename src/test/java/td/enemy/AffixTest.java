@@ -24,6 +24,9 @@ import static org.assertj.core.api.Assertions.within;
 
 class AffixTest {
 
+    /** Long enough for any wind-up an affix's ability may have. */
+    private static final int WIND_UP_ALLOWANCE = 100;
+
     private static final AffixContext WHOLE = new AffixContext(Rank.GRUNT, 1f);
     private static final Damage LETHAL = Damage.physical(1_000_000_000);
     private static final int SECONDS_3 = Math.round(3 * TickRate.TICKS_PER_SECOND);
@@ -124,7 +127,7 @@ class AffixTest {
         DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, this.grub.withAffixes(List.of(TrickAffix.SHIELDED.plain()), WHOLE));
 
         mob.doDamage(Damage.physical(mob.getHealth() * 6 / 10));
-        mob.doTick(1);
+        EnemyFixtures.tickEnemies(this.world, 1, WIND_UP_ALLOWANCE);
 
         assertThat(mob.hasEffect(EffectKind.SHIELD)).isTrue();
     }

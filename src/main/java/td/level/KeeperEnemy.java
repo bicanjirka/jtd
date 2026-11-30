@@ -4,6 +4,7 @@ import td.enemy.Ability;
 import td.enemy.AbilitySpawnShape;
 import td.enemy.AbilityTerm;
 import td.enemy.BodyArchetype;
+import td.enemy.CastTime;
 import td.enemy.EnemyDefinition;
 import td.enemy.HealthThresholdTrigger;
 import td.enemy.PeriodicTrigger;
@@ -38,13 +39,13 @@ final class KeeperEnemy {
                 .withDisruption(new DisruptionAura(3.4375f, 0.25f, 0.4f))
                 .withAbilities(List.of(
                         new Ability(AbilityTerm.REWIND, new PeriodicTrigger(120),
-                                new RewindAction(60, new SelfTarget())),
+                                new RewindAction(60, new SelfTarget())).withCast(CastTime.focused(30)),
                         new Ability(AbilityTerm.REINFORCE, new PeriodicTrigger(100),
-                                new SpawnEnemiesAction("timekeeper", AbilitySpawnShape.normal().unpaid(), false).atRank(Rank.VETERAN)),
+                                new SpawnEnemiesAction("timekeeper", AbilitySpawnShape.normal().unpaid(), false).atRank(Rank.VETERAN)).withCast(CastTime.focused(20)),
                         new Ability(AbilityTerm.SWARM, new HealthThresholdTrigger(0.5f),
                                 new SpawnEnemiesAction("sandling", AbilitySpawnShape.brood(6, 1f, 0f), false)
-                                        .atRank(Rank.SOLDIER)),
+                                        .atRank(Rank.SOLDIER)).withCast(CastTime.focused(30)),
                         new Ability(AbilityTerm.REWIND, new HealthThresholdTrigger(0.15f),
-                                new RewindAction(160, new SelfTarget())))));
+                                new RewindAction(160, new SelfTarget())).withCast(CastTime.focused(30)))));
     }
 }

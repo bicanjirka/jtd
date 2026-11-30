@@ -57,13 +57,13 @@ final class GolemEnemy {
     /** Once hurt: a shield around itself that only damage takes down, so it has to be broken. */
     private static IdentifiedAbility stoneSkin(float points) {
         return IdentifiedAbility.named("stoneSkin", new Ability(AbilityTerm.STONE_SKIN, new HealthThresholdTrigger(0.666f),
-                new ApplyEffectAction(ShieldTemplate.untilBroken(points), new SelfTarget())));
+                new ApplyEffectAction(ShieldTemplate.untilBroken(points), new SelfTarget())).withCast(CastTime.walking(10)));
     }
 
     /** The same once badly hurt, the last layer of stone. */
     private static IdentifiedAbility lastStoneSkin(float points) {
         return IdentifiedAbility.named("lastStoneSkin", new Ability(AbilityTerm.STONE_SKIN, new HealthThresholdTrigger(0.333f),
-                new ApplyEffectAction(ShieldTemplate.untilBroken(points), new SelfTarget())));
+                new ApplyEffectAction(ShieldTemplate.untilBroken(points), new SelfTarget())).withCast(CastTime.walking(10)));
     }
 
     private static IdentifiedAbility split() {

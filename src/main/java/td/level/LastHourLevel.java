@@ -10,6 +10,7 @@ import td.enemy.AbilitySpawnShape;
 import td.enemy.AbilityTerm;
 import td.enemy.ApplyEffectAction;
 import td.enemy.BodyArchetype;
+import td.enemy.CastTime;
 import td.enemy.CrumbleTrait;
 import td.enemy.EnemyDefinition;
 import td.enemy.HealthThresholdTrigger;
@@ -106,7 +107,7 @@ final class LastHourLevel {
                     .withStats(20f, 30f, 0f, 4f, 10f, 25f, 20f, 30f)
                     .withAdditionalAbilities(List.of(rewindAround(80), IdentifiedAbility.anonymous(new Ability(
                             AbilityTerm.REWIND, new HealthThresholdTrigger(0.25f),
-                            new RewindAction(40, new SelfTarget()))))))
+                            new RewindAction(40, new SelfTarget())).withCast(CastTime.focused(20))))))
             .build();
 
     /** Glass: thick against every small hit, either type, and shattering under a crit. */
@@ -155,7 +156,7 @@ final class LastHourLevel {
     /** A shield that holds until broken, once it is badly wounded. */
     private static IdentifiedAbility panicShield(float points) {
         return IdentifiedAbility.named("panicShield", new Ability(AbilityTerm.PANIC, new HealthThresholdTrigger(0.25f),
-                new ApplyEffectAction(ShieldTemplate.untilBroken(points), new SelfTarget())));
+                new ApplyEffectAction(ShieldTemplate.untilBroken(points), new SelfTarget())).withCast(CastTime.walking(10)));
     }
 
     private static final CornerSmoothing SMOOTHING = CornerSmoothing.quadraticBezier(0.28, 12);
@@ -248,6 +249,6 @@ final class LastHourLevel {
     /** Every seven seconds, turns the health of the allies near it back {@code windowTicks}. */
     private static IdentifiedAbility rewindAround(int windowTicks) {
         return IdentifiedAbility.named("rewind", new Ability(AbilityTerm.REWIND, new PeriodicTrigger(140),
-                new RewindAction(windowTicks, new RadiusTarget(2.8125f))));
+                new RewindAction(windowTicks, new RadiusTarget(2.8125f))).withCast(CastTime.walking(30)));
     }
 }

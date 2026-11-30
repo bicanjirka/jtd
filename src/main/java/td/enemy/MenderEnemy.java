@@ -53,7 +53,7 @@ final class MenderEnemy {
     /** Its own mending, which a single hit interrupts. */
     private static IdentifiedAbility selfHeal(float perTick) {
         return IdentifiedAbility.named("selfHeal", new Ability(AbilityTerm.RECOVER, new TimeSinceLastHitTrigger(100),
-                new ApplyEffectAction(new HealTemplate(perTick, 100), new SelfTarget())));
+                new ApplyEffectAction(new HealTemplate(perTick, 100), new SelfTarget())).withCast(CastTime.walking(10)));
     }
 
     /** The heal it leaves on the allies around it as it dies. */

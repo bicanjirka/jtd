@@ -7,6 +7,7 @@ import td.enemy.Ability;
 import td.enemy.AbilitySpawnShape;
 import td.enemy.AbilityTerm;
 import td.enemy.BodyArchetype;
+import td.enemy.CastTime;
 import td.enemy.EnemyDefinition;
 import td.enemy.IdentifiedAbility;
 import td.enemy.LeaveZoneAction;
@@ -164,6 +165,6 @@ final class StormRidgeLevel {
     /** Every four seconds, shoves the enemies within {@code reachCells} {@code distanceCells} further along. */
     private static IdentifiedAbility gust(float reachCells, float distanceCells) {
         return IdentifiedAbility.named("gust", new Ability(AbilityTerm.GUST, new PeriodicTrigger(80),
-                new ShoveAlliesAction(reachCells, distanceCells)));
+                new ShoveAlliesAction(reachCells, distanceCells)).withCast(CastTime.walking(20)));
     }
 }

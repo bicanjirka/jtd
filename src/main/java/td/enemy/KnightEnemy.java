@@ -55,7 +55,7 @@ final class KnightEnemy {
     private static IdentifiedAbility callSquires() {
         return IdentifiedAbility.anonymous(new Ability(AbilityTerm.REINFORCE,
                 new PeriodicTrigger(Math.round(3 * TickRate.TICKS_PER_SECOND)),
-                new SpawnEnemiesAction("squire", AbilitySpawnShape.brood(3, 1f, 1f).unpaid(), false)));
+                new SpawnEnemiesAction("squire", AbilitySpawnShape.brood(3, 1f, 1f).unpaid(), false)).withCast(CastTime.focused(15)));
     }
 
     /** A mine left on the path for a while, that shields the first enemy to step on it. */
@@ -68,6 +68,6 @@ final class KnightEnemy {
     /** The physical shield it raises once badly hurt. */
     private static IdentifiedAbility brace(float points) {
         return IdentifiedAbility.named("brace", new Ability(AbilityTerm.BRACE, new HealthThresholdTrigger(0.5f),
-                new ApplyEffectAction(ShieldTemplate.physicalOnly(points, 100), new SelfTarget())));
+                new ApplyEffectAction(ShieldTemplate.physicalOnly(points, 100), new SelfTarget())).withCast(CastTime.walking(10)));
     }
 }

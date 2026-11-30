@@ -92,7 +92,7 @@ public enum TrickAffix implements Affix {
             return definition.withAdditionalAbilities(List.of(IdentifiedAbility.of(this, new Ability(AbilityTerm.PANIC,
                     new HealthThresholdTrigger(this.below),
                     new ApplyEffectAction(ShieldTemplate.untilBroken(context.memberHealthPoints(definition) * this.share),
-                            new SelfTarget())))));
+                            new SelfTarget())).withCast(CastTime.walking(10)))));
         }
 
         @Override

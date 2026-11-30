@@ -5,6 +5,7 @@ import td.enemy.Ability;
 import td.enemy.AbilitySpawnShape;
 import td.enemy.AbilityTerm;
 import td.enemy.BodyArchetype;
+import td.enemy.CastTime;
 import td.enemy.EnemyDefinition;
 import td.enemy.HealthThresholdTrigger;
 import td.enemy.HurtSpeedTrait;
@@ -55,9 +56,9 @@ final class ColossusEnemy {
                         new Ability(AbilityTerm.WARD_MINE, new PeriodicTrigger(60),
                                 LeaveZoneAction.wardMine(0.6f, 240, 300f)),
                         new Ability(AbilityTerm.REINFORCE, new PeriodicTrigger(300),
-                                new SpawnEnemiesAction("knight", new AbilitySpawnShape(2, 0.0).unpaid(), false).atRank(Rank.VETERAN)),
+                                new SpawnEnemiesAction("knight", new AbilitySpawnShape(2, 0.0).unpaid(), false).atRank(Rank.VETERAN)).withCast(CastTime.focused(30)),
                         new Ability(AbilityTerm.REFORGE, new HealthThresholdTrigger(0.5f),
-                                new SpawnEnemiesAction("moltenCore", 1, true))));
+                                new SpawnEnemiesAction("moltenCore", 1, true)).withCast(CastTime.focused(30))));
     }
 
     private static EnemyDefinition moltenCore() {

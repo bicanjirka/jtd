@@ -36,7 +36,7 @@ final class RunnerEnemy {
                         .withAdditionalAbilities(List.of(hasteGround(0.75f, 1f),
                                 IdentifiedAbility.anonymous(new Ability(AbilityTerm.SECOND_WIND,
                                         new HealthThresholdTrigger(0.5f),
-                                        new ApplyEffectAction(new SprintTemplate(40), new SelfTarget()))))))
+                                        new ApplyEffectAction(new SprintTemplate(40), new SelfTarget())).withCast(CastTime.walking(10))))))
                 .thenAt(Rank.BOSS, e -> e
                         .withStats(15f, 15f, 0f, 0f, 40f, 33.33f, 100f, 20f)
                         .withAdditionalTraits(List.of(hurtSpeed(2.5f)))
@@ -44,9 +44,9 @@ final class RunnerEnemy {
                         .withoutAbility("haste")
                         .withAdditionalAbilities(List.of(
                                 IdentifiedAbility.anonymous(new Ability(AbilityTerm.SWARM, new HealthThresholdTrigger(0.5f),
-                                        new SpawnEnemiesAction("frenzySpawnling", AbilitySpawnShape.brood(3, 1f, 1f), false))),
+                                        new SpawnEnemiesAction("frenzySpawnling", AbilitySpawnShape.brood(3, 1f, 1f), false)).withCast(CastTime.focused(20))),
                                 IdentifiedAbility.anonymous(new Ability(AbilityTerm.RECOVER, new TimeSinceLastHitTrigger(200),
-                                        new ApplyEffectAction(new HealTemplate(3f, 200), new SelfTarget()))))))
+                                        new ApplyEffectAction(new HealTemplate(3f, 200), new SelfTarget())).withCast(CastTime.walking(10))))))
                 .build());
         catalog.register(EnemyDefinition.of("frenzySpawnling", "Frenzy Spawnling", 440, 1, 1.28f, BodyArchetype.TRIANGLE)
                 .withDescription("Born of an enraged Runner boss; it tends its kin as it dies.")
@@ -64,6 +64,6 @@ final class RunnerEnemy {
     private static IdentifiedAbility hasteGround(float hurtFraction, float radiusCells) {
         return IdentifiedAbility.named("haste", new Ability(AbilityTerm.HASTE_FIELD,
                 new HealthThresholdTrigger(hurtFraction),
-                LeaveZoneAction.hasteGround(radiusCells, Zone.UNTIL_WAVE_END)));
+                LeaveZoneAction.hasteGround(radiusCells, Zone.UNTIL_WAVE_END)).withCast(CastTime.walking(10)));
     }
 }

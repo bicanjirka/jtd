@@ -28,7 +28,7 @@ public enum AuraAffix implements Affix {
 
         @Override
         public EnemyDefinition applyTo(EnemyDefinition definition, AffixContext context) {
-            return this.castOnAllies(definition, AbilityTerm.COMMAND, new PeriodicTrigger(this.intervalTicks),
+            return this.castOnAllies(definition, AbilityTerm.COMMAND, new PeriodicTrigger(this.intervalTicks), CastTime.instant(),
                     new ResolveTemplate(this.stacks.at(context.rank()), this.holdTicks), this.reachCells);
         }
 
@@ -45,7 +45,7 @@ public enum AuraAffix implements Affix {
 
         @Override
         public EnemyDefinition applyTo(EnemyDefinition definition, AffixContext context) {
-            return this.castOnAllies(definition, AbilityTerm.VENGEANCE, new OnDeathTrigger(),
+            return this.castOnAllies(definition, AbilityTerm.VENGEANCE, new OnDeathTrigger(), CastTime.instant(),
                     new SprintTemplate(this.ticks(context.rank())), this.reachCells);
         }
 
@@ -69,7 +69,7 @@ public enum AuraAffix implements Affix {
 
         @Override
         public EnemyDefinition applyTo(EnemyDefinition definition, AffixContext context) {
-            return this.castOnAllies(definition, AbilityTerm.SHIELD_WALL, new PeriodicTrigger(this.intervalTicks),
+            return this.castOnAllies(definition, AbilityTerm.SHIELD_WALL, new PeriodicTrigger(this.intervalTicks), CastTime.walking(10),
                     ShieldTemplate.physicalOnly(this.points.at(context.rank()), this.holdTicks), this.reachCells);
         }
 
@@ -91,7 +91,7 @@ public enum AuraAffix implements Affix {
 
         @Override
         public EnemyDefinition applyTo(EnemyDefinition definition, AffixContext context) {
-            return this.castOnAllies(definition, AbilityTerm.MEND, new PeriodicTrigger(this.intervalTicks),
+            return this.castOnAllies(definition, AbilityTerm.MEND, new PeriodicTrigger(this.intervalTicks), CastTime.instant(),
                     new HealTemplate(this.perTick.at(context.rank()), this.holdTicks), this.reachCells);
         }
 
@@ -143,10 +143,13 @@ public enum AuraAffix implements Affix {
         return true;
     }
 
-    /** {@code definition} casting {@code template} on every ally within {@code reachCells} cells when {@code trigger} fires. */
-    EnemyDefinition castOnAllies(EnemyDefinition definition, AbilityTerm term, AbilityTrigger trigger,
+    /**
+     * {@code definition} casting {@code template} on every ally within {@code reachCells} cells when {@code trigger}
+     * fires, as {@code cast} says.
+     */
+    EnemyDefinition castOnAllies(EnemyDefinition definition, AbilityTerm term, AbilityTrigger trigger, CastTime cast,
             EffectTemplate template, float reachCells) {
         return definition.withAdditionalAbilities(List.of(IdentifiedAbility.of(this,
-                new Ability(term, trigger, new ApplyEffectAction(template, new RadiusTarget(reachCells))))));
+                new Ability(term, trigger, new ApplyEffectAction(template, new RadiusTarget(reachCells)), cast))));
     }
 }

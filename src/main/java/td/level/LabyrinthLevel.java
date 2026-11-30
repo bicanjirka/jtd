@@ -11,6 +11,7 @@ import td.enemy.Ability;
 import td.enemy.AbilityTerm;
 import td.enemy.ApplyEffectAction;
 import td.enemy.BodyArchetype;
+import td.enemy.CastTime;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
 import td.enemy.HealthThresholdTrigger;
@@ -75,7 +76,7 @@ final class LabyrinthLevel {
                             new Ability(AbilityTerm.BRONZE_SHELL, new OnceTrigger(1),
                                     new ApplyEffectAction(ShieldTemplate.untilBroken(6000f), new SelfTarget())),
                             new Ability(AbilityTerm.BRONZE_SHELL, new PeriodicTrigger(240),
-                                    new ApplyEffectAction(ShieldTemplate.untilBroken(3000f), new SelfTarget())))));
+                                    new ApplyEffectAction(ShieldTemplate.untilBroken(3000f), new SelfTarget())).withCast(CastTime.walking(20)))));
 
     /**
      * The Minotaur: thick-hided and hard to slow, bellowing so the towers near it falter, charging from time to
@@ -92,13 +93,13 @@ final class LabyrinthLevel {
                             new Ability(AbilityTerm.OXHIDE_SHIELD, new OnceTrigger(1),
                                     new ApplyEffectAction(ShieldTemplate.untilBroken(1500), new SelfTarget())),
                             new Ability(AbilityTerm.CHARGE, new PeriodicTrigger(100),
-                                    new ApplyEffectAction(new SprintTemplate(30), new SelfTarget())),
+                                    new ApplyEffectAction(new SprintTemplate(30), new SelfTarget())).withCast(CastTime.focused(20)),
                             new Ability(AbilityTerm.BLOODLUST, new HealthThresholdTrigger(0.666f),
-                                    new ApplyEffectAction(new SprintTemplate(80), new SelfTarget())),
+                                    new ApplyEffectAction(new SprintTemplate(80), new SelfTarget())).withCast(CastTime.walking(10)),
                             new Ability(AbilityTerm.BLOODLUST, new HealthThresholdTrigger(0.333f),
-                                    new ApplyEffectAction(new HealTemplate(10f, 200), new SelfTarget())),
+                                    new ApplyEffectAction(new HealTemplate(10f, 200), new SelfTarget())).withCast(CastTime.walking(10)),
                             new Ability(AbilityTerm.BLOODLUST, new HealthThresholdTrigger(0.333f),
-                                    new ApplyEffectAction(new SprintTemplate(160), new SelfTarget())))));
+                                    new ApplyEffectAction(new SprintTemplate(160), new SelfTarget())).withCast(CastTime.walking(10)))));
 
     /** Square corners, as a maze's are: a rounded one would leave a corner cell buildable. */
     private static final PathColor STONE_COLOR = PathColor.of(200, 170, 120);

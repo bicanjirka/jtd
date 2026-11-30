@@ -66,7 +66,7 @@ final class MagmaEnemy {
         return IdentifiedAbility.named("spellWard", new Ability(AbilityTerm.SPELL_WARD, new HealthThresholdTrigger(0.65f),
                 new ApplyEffectAction(
                         new SpellproofTemplate(stacks),
-                        new RadiusTarget(SPELL_WARD_RADIUS_CELLS))));
+                        new RadiusTarget(SPELL_WARD_RADIUS_CELLS))).withCast(CastTime.walking(15)));
     }
 
     /** Once nearly dead: far harder to hurt, to crit or to hold back for a while. */
@@ -74,6 +74,6 @@ final class MagmaEnemy {
         return IdentifiedAbility.named("lastStand", new Ability(AbilityTerm.LAST_STAND, new HealthThresholdTrigger(0.1f),
                 new ApplyEffectAction(
                         new UnyieldingTemplate(Math.round(LAST_STAND_SECONDS * TickRate.TICKS_PER_SECOND)),
-                        new SelfTarget())));
+                        new SelfTarget())).withCast(CastTime.walking(10)));
     }
 }

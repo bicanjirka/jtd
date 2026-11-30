@@ -52,6 +52,6 @@ final class RelayEnemy {
     /** The call it sends once badly hurt: Walkers tougher than their rank, paying nothing. */
     private static IdentifiedAbility distress(int walkers, Rank rank) {
         return IdentifiedAbility.named("distress", new Ability(AbilityTerm.REINFORCE, new HealthThresholdTrigger(0.25f),
-                new SpawnEnemiesAction("walker", AbilitySpawnShape.brood(walkers, 1.5f, 0f), false).atRank(rank)));
+                new SpawnEnemiesAction("walker", AbilitySpawnShape.brood(walkers, 1.5f, 0f), false).atRank(rank)).withCast(CastTime.focused(20)));
     }
 }

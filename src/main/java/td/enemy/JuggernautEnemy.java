@@ -44,7 +44,7 @@ final class JuggernautEnemy {
     private static IdentifiedAbility bulwark(float healthFraction) {
         return IdentifiedAbility.anonymous(new Ability(AbilityTerm.BULWARK,
                 new HealthThresholdTrigger(healthFraction),
-                new ApplyEffectAction(ShieldTemplate.magicOnlyUntilBroken(1000f), new SelfTarget())));
+                new ApplyEffectAction(ShieldTemplate.magicOnlyUntilBroken(1000f), new SelfTarget())).withCast(CastTime.walking(10)));
     }
 
     /** The field of blinded towers it leaves where it dies. */

@@ -7,6 +7,7 @@ import td.enemy.AbilitySpawnShape;
 import td.enemy.AbilityTerm;
 import td.enemy.ApplyEffectAction;
 import td.enemy.BodyArchetype;
+import td.enemy.CastTime;
 import td.enemy.EnemyDefinition;
 import td.enemy.HealthThresholdTrigger;
 import td.enemy.HurtSpeedTrait;
@@ -54,7 +55,7 @@ final class StormTwinsEnemy {
                 .withIdentifiedAbilities(List.of(
                         bond("lightning", "lightningReborn"),
                         IdentifiedAbility.anonymous(new Ability(AbilityTerm.THUNDERCLAP, new HealthThresholdTrigger(0.5f),
-                                LeaveZoneAction.blindingField(2.5f, 0.35f)))));
+                                LeaveZoneAction.blindingField(2.5f, 0.35f)).withCast(CastTime.walking(20)))));
     }
 
     private static EnemyDefinition lightning() {
@@ -93,6 +94,6 @@ final class StormTwinsEnemy {
     /** Calls {@code rebornId} back where this twin stands, worth no bounty, once its kin has been down long enough. */
     private static IdentifiedAbility bond(String kinId, String rebornId) {
         return IdentifiedAbility.anonymous(new Ability(AbilityTerm.BOND, new KinFallenTrigger(kinId, BOND_TICKS),
-                new SpawnEnemiesAction(rebornId, new AbilitySpawnShape(1, 1f, 1f, 0f, 0.0), false)));
+                new SpawnEnemiesAction(rebornId, new AbilitySpawnShape(1, 1f, 1f, 0f, 0.0), false)).withCast(CastTime.focused(40)));
     }
 }

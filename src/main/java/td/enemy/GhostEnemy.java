@@ -54,12 +54,12 @@ final class GhostEnemy {
     /** The shield it gathers once nearly gone, so the last of it has to be broken twice. */
     private static IdentifiedAbility ectoplasm(float points) {
         return IdentifiedAbility.named("ectoplasm", new Ability(AbilityTerm.ECTOPLASM, new HealthThresholdTrigger(0.15f),
-                new ApplyEffectAction(ShieldTemplate.untilBroken(points), new SelfTarget())));
+                new ApplyEffectAction(ShieldTemplate.untilBroken(points), new SelfTarget())).withCast(CastTime.walking(10)));
     }
 
     private static IdentifiedAbility phase() {
         return IdentifiedAbility.anonymous(new Ability(AbilityTerm.PHASE, new PeriodicTrigger(200),
-                new ApplyEffectAction(new InvisibleTemplate(60), new SelfTarget())));
+                new ApplyEffectAction(new InvisibleTemplate(60), new SelfTarget())).withCast(CastTime.walking(10)));
     }
 
     private static IdentifiedAbility shroud() {
@@ -67,7 +67,7 @@ final class GhostEnemy {
                 // A tick longer than the interval, so an ally that stays in radius never flickers
                 // visible, while a reveal holds until the next cast.
                 new PeriodicTrigger(SHROUD_TICKS),
-                new ApplyEffectAction(new InvisibleTemplate(SHROUD_TICKS + 1), new RadiusTarget(3.125f))));
+                new ApplyEffectAction(new InvisibleTemplate(SHROUD_TICKS + 1), new RadiusTarget(3.125f))).withCast(CastTime.walking(10)));
     }
 
     /** Its vanishing act; a hit that also freezes suppresses the cast outright, since a frozen mob cannot cast. */

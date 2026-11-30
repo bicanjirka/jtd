@@ -14,6 +14,7 @@ import td.enemy.AbilityTerm;
 import td.enemy.AdaptiveResist;
 import td.enemy.ApplyEffectAction;
 import td.enemy.BodyArchetype;
+import td.enemy.CastTime;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
 import td.enemy.HealthThresholdTrigger;
@@ -116,13 +117,13 @@ final class RiftLevel {
                             new ImmunityTrait(EffectKind.DAZED)))
                     .withAbilities(List.of(
                             new Ability(AbilityTerm.RECOVER, new TimeSinceLastHitTrigger(40),
-                                    new ApplyEffectAction(new HealTemplate(8f, 40), new SelfTarget())),
+                                    new ApplyEffectAction(new HealTemplate(8f, 40), new SelfTarget())).withCast(CastTime.walking(10)),
                             new Ability(AbilityTerm.STONE_SKIN, new HealthThresholdTrigger(0.66f),
-                                    new ApplyEffectAction(ShieldTemplate.untilBroken(1200f), new SelfTarget())),
+                                    new ApplyEffectAction(ShieldTemplate.untilBroken(1200f), new SelfTarget())).withCast(CastTime.walking(10)),
                             new Ability(AbilityTerm.STONE_SKIN, new HealthThresholdTrigger(0.33f),
-                                    new ApplyEffectAction(ShieldTemplate.untilBroken(1800f), new SelfTarget())),
+                                    new ApplyEffectAction(ShieldTemplate.untilBroken(1800f), new SelfTarget())).withCast(CastTime.walking(10)),
                             new Ability(AbilityTerm.LAST_STAND, new HealthThresholdTrigger(0.08f),
-                                    new ApplyEffectAction(new UnyieldingTemplate(100), new SelfTarget())))));
+                                    new ApplyEffectAction(new UnyieldingTemplate(100), new SelfTarget())).withCast(CastTime.walking(10)))));
 
     private static final CornerSmoothing SMOOTHING = CornerSmoothing.arc(0.3, 10);
 
@@ -221,6 +222,6 @@ final class RiftLevel {
 
     private static IdentifiedAbility eclipse(int ticks, float radiusCells) {
         return IdentifiedAbility.named("eclipse", new Ability(AbilityTerm.SHROUD, new PeriodicTrigger(100),
-                new ApplyEffectAction(new InvisibleTemplate(ticks), new RadiusTarget(radiusCells))));
+                new ApplyEffectAction(new InvisibleTemplate(ticks), new RadiusTarget(radiusCells))).withCast(CastTime.walking(15)));
     }
 }

@@ -9,6 +9,7 @@ import td.enemy.Ability;
 import td.enemy.AbilityTerm;
 import td.enemy.ApplyEffectAction;
 import td.enemy.BodyArchetype;
+import td.enemy.CastTime;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
 import td.enemy.FixedMovement;
@@ -135,7 +136,7 @@ final class AmberHiveLevel {
                     .withHealthAndPrice(Math.round(simple.baseHealth() * 0.9f), simple.price())
                     .withBaseSpeed(simple.baseSpeed() * 0.7f)
                     .withAdditionalAbilities(List.of(IdentifiedAbility.named("pupate", new Ability(AbilityTerm.PUPATE,
-                            OnceTrigger.within(120, 280), new SpawnEnemiesAction("cocoon", 1, true))))));
+                            OnceTrigger.within(120, 280), new SpawnEnemiesAction("cocoon", 1, true)).withCast(CastTime.focused(20))))));
 
     private static final CornerSmoothing SMOOTHING = CornerSmoothing.arc(0.22, 8);
 
@@ -184,6 +185,6 @@ final class AmberHiveLevel {
 
     private static EnemyDefinition warding(EnemyDefinition nurse, float points) {
         return nurse.withAdditionalAbilities(List.of(IdentifiedAbility.named("ward", new Ability(AbilityTerm.WARD,
-                new PeriodicTrigger(100), new ApplyEffectAction(new ShieldTemplate(points, 60), new RadiusTarget(2.5f))))));
+                new PeriodicTrigger(100), new ApplyEffectAction(new ShieldTemplate(points, 60), new RadiusTarget(2.5f))).withCast(CastTime.walking(15)))));
     }
 }

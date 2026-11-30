@@ -46,6 +46,6 @@ final class TemplarEnemy {
     /** The shield against magic it raises once badly hurt. */
     private static IdentifiedAbility bulwark(float points) {
         return IdentifiedAbility.named("bulwark", new Ability(AbilityTerm.BULWARK, new HealthThresholdTrigger(0.333f),
-                new ApplyEffectAction(ShieldTemplate.magicOnlyUntilBroken(points), new SelfTarget())));
+                new ApplyEffectAction(ShieldTemplate.magicOnlyUntilBroken(points), new SelfTarget())).withCast(CastTime.walking(10)));
     }
 }

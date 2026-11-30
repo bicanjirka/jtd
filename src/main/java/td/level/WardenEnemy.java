@@ -7,6 +7,7 @@ import td.enemy.Ability;
 import td.enemy.AbilityTerm;
 import td.enemy.ApplyEffectAction;
 import td.enemy.BodyArchetype;
+import td.enemy.CastTime;
 import td.enemy.EnemyDefinition;
 import td.enemy.HealthThresholdTrigger;
 import td.enemy.HivemindTrait;
@@ -102,15 +103,15 @@ final class WardenEnemy {
     private static EnemyDefinition warden(String id, String name, int health, String lead, Shell shell, String eggId) {
         List<IdentifiedAbility> abilities = new ArrayList<>(List.of(
                 IdentifiedAbility.anonymous(new Ability(AbilityTerm.REINFORCE, new PeriodicTrigger(100),
-                        new SpawnEnemiesAction("drone", 2, false).atRank(Rank.ELITE))),
+                        new SpawnEnemiesAction("drone", 2, false).atRank(Rank.ELITE)).withCast(CastTime.focused(30))),
                 // Its plating only answers physical hits, so its own shield covers the other type.
                 IdentifiedAbility.anonymous(new Ability(AbilityTerm.ARCANE_WARD, new PeriodicTrigger(200),
-                        new ApplyEffectAction(ShieldTemplate.magicOnly(health * 0.075f, 200), new SelfTarget()))),
+                        new ApplyEffectAction(ShieldTemplate.magicOnly(health * 0.075f, 200), new SelfTarget())).withCast(CastTime.walking(15))),
                 IdentifiedAbility.anonymous(new Ability(AbilityTerm.AEGIS, new HealthThresholdTrigger(0.5f),
-                        new ApplyEffectAction(ShieldTemplate.untilBroken(1000), new RadiusTarget(4.6875f)))),
+                        new ApplyEffectAction(ShieldTemplate.untilBroken(1000), new RadiusTarget(4.6875f))).withCast(CastTime.walking(20))),
                 // Re-arms after each hit, so it fires every time it is left alone, not just once.
                 IdentifiedAbility.anonymous(new Ability(AbilityTerm.RECOVER, new TimeSinceLastHitTrigger(200),
-                        new ApplyEffectAction(new HealTemplate(health * 0.001f, 100), new SelfTarget()))),
+                        new ApplyEffectAction(new HealTemplate(health * 0.001f, 100), new SelfTarget())).withCast(CastTime.walking(10))),
                 IdentifiedAbility.anonymous(new Ability(AbilityTerm.HARDEN, new OnCriticalHitTakenTrigger(),
                         new ApplyEffectAction(new ShieldTemplate(100f, 40), new SelfTarget())))));
         abilities.add(IdentifiedAbility.anonymous(new Ability(AbilityTerm.LAY_EGG, new OnDeathTrigger(),

@@ -211,7 +211,7 @@ public enum KindAffix implements Affix {
         public EnemyDefinition reshape(EnemyDefinition definition, AffixContext context, KindAffix kind) {
             return definition.withAdditionalAbilities(List.of(IdentifiedAbility.of(kind, new Ability(AbilityTerm.PHASE,
                     new PeriodicTrigger(ticks(this.everySeconds)),
-                    new ApplyEffectAction(new InvisibleTemplate(ticks(this.seconds)), new SelfTarget())))));
+                    new ApplyEffectAction(new InvisibleTemplate(ticks(this.seconds)), new SelfTarget())).withCast(CastTime.walking(10)))));
         }
 
         @Override
