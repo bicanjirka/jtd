@@ -305,19 +305,6 @@ sweep finds them again; they stay until the node lands or the plan is dropped.
   with the tests that alone reach it. The load stats and the buff duration then leave the sheet rows and
   `td/tower/CLAUDE.md` too.
 
-### Coated Shells may be meant for the Normals behind a payload, not every Normal
-
-With Coated Shells every Normal shell carries the loaded payload, and the magazine bands every Normal to match. A
-narrower rule, a Normal carrying it only when it follows a payload shell in the magazine, may read better: the band
-would then tell shells apart rather than mark them all. It would weaken the node, which was priced on every Normal
-carrying.
-
-- **Where:** `MortarTower.carriedPayload` (the rule, read at firing, at impact and for `profileOf`),
-  `TowerSheetText.magazineLines` (which slots are banded).
-- **Approach:** measure first: the node's worth under each rule with the tuning harnesses, at today's price. Change the
-  rule only if the narrower one is still worth its price or the price moves with it; the carry then follows the
-  shell, decided when it is drawn, so the pane and the shot agree.
-
 ### The Obelisk's smallest cues are not drawn
 
 The feature doc's look has three cues the board does not show yet: a thin ripple from an enemy each time it gains a
