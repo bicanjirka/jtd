@@ -343,18 +343,6 @@ the Toll ring all draw.
   stack and the tower the tick and place of each shadow hit, answered as an `OptionalInt`; Deep Toll's glow is a
   `TowerCue` the pose sends when the tower's `ObeliskSpec.deepToll()` and the field holds an enemy past the plain cap.
 
-### Dragon's Breath streams in the Scorcher's own cone
-
-The feature doc draws Dragon's Breath as a cone a third as wide and half again as long, with a short breath between
-streams; the node lengthens the stream and shortens the reload, but the cone it pours into and the one drawn are the
-tower's own.
-
-- **Where:** `td.tower.scorcher.DragonsBreathMechanic`, `ScorcherTower.halfWidthRadians` and its reach,
-  `td.ui.tower.FlameArt.tongue`.
-- **Approach:** a cone and reach factor on `ScorcherSpec` from the mechanic, read by the cone test and the stream's
-  look alike, so what is drawn is what pours; then measure it again with `TowerBench --towers scorcher`, since a narrower
-  cone reaches fewer enemies.
-
 ### No tower denies heals or shields along a whole lane
 
 No wave needs anti-sustain yet. On The Amber Hive (8 seeds) the strong player brings no anti-sustain node to the Brood

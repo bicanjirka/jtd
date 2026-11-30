@@ -146,7 +146,6 @@ Drawn in the art pass (2026-11-13), in the raised view with a footprint that gro
 - **The flame** is one `FlameDraw` of every stream of the frame from its posed muzzle, painted in one pass so cones
   that cross merge, each enemy it burns one silhouette standing in it however many cones hold it (`FlameArt`); a
   Flashover's small tongue is a `StreamDraw` from `flashover`. Steam leaves the nozzle as a stream ends (`SteamDraw`).
-  Dragon's Breath's own flame shape is not drawn yet (`TODO.md`).
 
 | Tier | Foundation |
 |---|---|
@@ -168,7 +167,8 @@ Drawn in the art pass (2026-11-13), in the raised view with a footprint that gro
 - **Soulfire** changes the whole look from the same shapes: the metal turns violet-black `#3d3650` with a pale
   violet edge, the plinth takes a violet tint, the hot parts turn pale violet `#b9a0ff`, and the flame is dark violet
   with a pale, soul-coloured core.
-- **Dragon's Breath**: a cone a third as wide and half again as long, with a short breath between.
+- **Dragon's Breath**: the tower's own cone, in deep red with a rolling front and a faint halo past it, with a short
+  breath between.
 - **A burning enemy** keeps today's burn marker; a Soulfire enemy its own.
 - **Flashover**: a tongue of flame leaps from a hot enemy in the stream to each one beside it.
 
