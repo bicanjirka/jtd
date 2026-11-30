@@ -25,8 +25,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Turns a {@link TowerInspection} into the tower pane: stat rows, what it gives, then icon rows (Perks, Buffs,
- * Debuffs, Applies) with the abilities and their bars after the Perks, then its record. The shop shows the tower as authored; the status shows it as it is now.
+ * Turns a {@link TowerInspection} into the tower pane, a gap between its groups: stat rows and what it gives; its
+ * Perks with the abilities and their bars; the icon rows of what it is under and what it applies; under a rule, its
+ * record. The shop shows the tower as authored; the status shows it as it is now.
  * No Swing, no live tower; pure but for the cache a sheet built every frame keeps its parts in.
  */
 public final class TowerSheetText {
@@ -56,7 +57,7 @@ public final class TowerSheetText {
         lines.addAll(TowerStatText.catalog(tower));
         lines.addAll(TowerStatText.gives(tower));
         targets(tower).ifPresent(lines::add);
-        iconRow("Applies", appliesIcons(tower.applies())).ifPresent(lines::add);
+        section(lines, iconRow("Applies", appliesIcons(tower.applies())).stream().toList());
         if (!tower.description().isEmpty()) {
             lines.add(new SheetLine.Gap());
             lines.add(new SheetLine.Prose(TermText.of(tower.description())));
@@ -84,18 +85,33 @@ public final class TowerSheetText {
         lines.addAll(cache.statRows().of(TowerStatText.breakdowns(tower), TowerStatText::live));
         lines.addAll(TowerStatText.gives(tower));
         targets(tower).ifPresent(lines::add);
-        iconRow("Perks", cache.perks().of(PerkIconText.PerkBasis.of(tower), PerkIconText::icons)).ifPresent(lines::add);
-        tower.abilities().forEach(ability -> lines.add(abilityRow(ability)));
+        List<SheetLine> loaded = new ArrayList<>();
+        iconRow("Perks", cache.perks().of(PerkIconText.PerkBasis.of(tower), PerkIconText::icons)).ifPresent(loaded::add);
+        tower.abilities().forEach(ability -> loaded.add(abilityRow(ability)));
+        section(lines, loaded);
         tower.magazine().ifPresent(magazine -> lines.addAll(MagazineText.lines(magazine)));
-        iconRow("Buffs", ConditionIconText.icons(tower, Side.BUFF)).ifPresent(lines::add);
-        iconRow("Debuffs", ConditionIconText.icons(tower, Side.DEBUFF)).ifPresent(lines::add);
-        iconRow("Applies", cache.applies().of(tower.applies(), TowerSheetText::appliesIcons)).ifPresent(lines::add);
-        iconRow("Carries", tower.carries().stream().map(TowerSheetText::carriedIcon).toList())
-                .ifPresent(lines::add);
+        List<SheetLine> held = new ArrayList<>();
+        iconRow("Buffs", ConditionIconText.icons(tower, Side.BUFF)).ifPresent(held::add);
+        iconRow("Debuffs", ConditionIconText.icons(tower, Side.DEBUFF)).ifPresent(held::add);
+        iconRow("Applies", cache.applies().of(tower.applies(), TowerSheetText::appliesIcons)).ifPresent(held::add);
+        iconRow("Carries", tower.carries().stream().map(TowerSheetText::carriedIcon).toList()).ifPresent(held::add);
+        section(lines, held);
+        lines.add(new SheetLine.Divider());
         lines.add(Row.plain(Glyph.FILLED_DIAMOND, "XP", TermNumbers.number(tower.xp())));
         lines.add(Row.plain(Glyph.SKULL, "Kills", TermNumbers.number(tower.kills()) + " · "
                 + TermNumbers.number(DamageUnits.inPoints(tower.damageDealt()))).withGloss("dmg", ""));
         return new InfoSheet(lines);
+    }
+
+    /** {@code group} after what is there, set apart from it by a gap; nothing for an empty group. */
+    private static void section(List<SheetLine> lines, List<SheetLine> group) {
+        if (group.isEmpty()) {
+            return;
+        }
+        if (!lines.getLast().equals(new SheetLine.Gap())) {
+            lines.add(new SheetLine.Gap());
+        }
+        lines.addAll(group);
     }
 
     private static SheetLine.TowerHeader title(TowerInspection tower, String value) {
