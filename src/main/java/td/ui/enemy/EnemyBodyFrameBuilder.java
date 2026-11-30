@@ -20,7 +20,9 @@ final class EnemyBodyFrameBuilder {
             float scale, float cloak, double interpolationAlpha) {
         Optional<CastWindUp> windUp = mob.casting().windUp();
         float cast = windUp.isPresent() ? windUp.get().fill() : 0f;
-        return new EnemyBodyDraw(look, x, y, facing, heading, scale, cloak, rankOf(mob.getRank()),
+        // A being swells and turns within its stride: a size that moved with every tick would be a picture kept per tick.
+        float size = EnemyBeings.of(look).isPresent() ? mob.getBodyScale() : scale;
+        return new EnemyBodyDraw(look, x, y, facing, heading, size, cloak, rankOf(mob.getRank()),
                 (float) mob.appearance().walked(interpolationAlpha), cast);
     }
 

@@ -9,7 +9,8 @@
 - A design is a pure function of its `BeingPose` (rank, stride, cast wind-up, death): no clock, no random, no state.
   It is drawn in body radii round its ground centre facing `+x`, sized so the body radius (`BodyArchetype`) is what
   is seen. Every pose it draws differently is another set of kept pictures (32 facings each): what a rank, stride or
-  cast changes must be visible, and a pose it draws alike must build an equal `Being`.
+  cast changes must be visible, and a pose it draws alike must build an equal `Being`. What spun, swung or pulsed as
+  an outline is a part moving within the stride; a being is drawn at its body radius, whatever its movement says.
 - A being dies by its material (stones apart, a soft body sinking, wings fading), within its own pose: no outline
   burst, no live drawing.
 - `EnemyEffects` alone paints what an effect draws on an enemy, one draw record per effect.
