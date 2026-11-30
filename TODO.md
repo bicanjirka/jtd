@@ -34,22 +34,6 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 The structural entries below are scheduled in `docs/quality/`, one document per module; an entry here says what
 is wrong, the document says in which order it is paid.
 
-### The quality run was never seen in the live window
-
-**Where:** the cleanup of November 2026 (`docs/quality/PROGRESS.md`) changed about a thousand files and was checked by
-tests, the harness, the balance sheets and headless pictures only. The live `Driver` (`.claude/skills/run-jtd`) reaches
-the window by reflection and was repaired blind twice; four class names it reads moved to `td.ui.hud` and
-`td.ui.upgrade`.
-**Approach:** one `run-jtd` pass; its first run tests the `Driver` itself. Then: keys (menu digit starts a level; in
-play digits buy singles, tower letters place, Esc cancels, Space/P pause or send, D/F/G speeds, Del sells; no game key
-acts with a question open; level over: M, Z, Esc only; dev panel with a field focused: Alt chips, Ctrl+Shift+D); level
-start, a fast double-click on two level cards, back to menu through the confirm and Cancel, restart from button, key
-and overlay; board clicks (select, build, build short of cash, empty ground inspects an enemy); tooltips on header,
-console, dev panel and shop; won and lost overlays; the dev panel's six rows, its shortcuts, Enter and Esc on a field,
-Observe, step and nudge, save and load; the Upgrades panel. A regression found here is bisected on the fine history;
-never bisect onto `d911ffc1`, `6c084c4d` or `7a061207` (green in verify, but the frame build recurses; fixed in
-`30862c67`). Delete this entry after the pass.
-
 ### Thirteen files still owe a Checkstyle rule
 
 **Where:** `checkstyle-debts.xml`. No line may be added; each is paid by the change named here, when that code is next
@@ -161,7 +145,8 @@ No build check finds it, and IntelliJ's on-the-fly inspection counts a test's ca
   entry points are in test sources, mark callees as used" unchecked, and also grep `.claude/skills`, whose tools are
   compiled by hand. Without the IDE, a bytecode sweep finds methods: every method and constructor in `target/classes`
   whose name and descriptor no `javap -v` constant pool of `target/classes` references (compile-time constants are
-  inlined, so it cannot judge fields). Delete what is dead with the test that alone calls it. The read-only seams a
+  inlined, so it cannot judge fields). Delete what is dead with the test that alone calls it, then compile the skill
+  tools as `run-jtd` and `jtd-balance-tools` build them: a name grep misses an overload they call. The read-only seams a
   test watches the game through stay; the last run's list of them is in the body of the commit "Delete production
   code only tests call".
 
