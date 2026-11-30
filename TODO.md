@@ -10,6 +10,8 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 
 - **An enemy in the fire as a silhouette** (`docs/features/shipped/FEATURE-board-draw-layers.md`, "Still wanted"):
   an enemy deep in a burning ground darkens to a silhouette among the flames. Not started.
+- **Towers in the beings' hand** (`docs/features/shipped/FEATURE-enemy-visual-revamp.md`, "Still open"): enemies are
+  round, painted beings and towers flat-toned prisms; whether the towers are repainted to match. Not decided.
 - **Balance after the next-gen towers** (`docs/features/FEATURE-balance-after-next-gen-towers.md`): the second pass,
   played by the built towers: the game's absolute difficulty, the floor and ceiling in play, lives, the bosses.
   Request written; the towers are built.
@@ -74,6 +76,14 @@ patch's key; one third is the payload grounds `GroundArt` paints live. The rest 
 trails, blast rings). What is left is a look decision: shrink an ending disc in steps, so a kept patch lasts several
 ticks, or keep a payload ground's still layer (fill, edge, rime, sheen) and accept its new pixels; judge either with
 a `PreviewBoard` render against `docs/UI.md`.
+
+### A seam shows across the Lightning's outline
+
+**Where:** `BeingOutlines` merges a being's masses into one contour; the Lightning's tapering bolt, built from many
+short beams in `StormBeings`, leaves a faint seam at some facings, which the rim round a burning or tinted body draws
+as a line.
+**Approach:** a tapering lit limb in `BeingSketch` would replace the beams with one mass a segment; or close the seams
+in the merged contour before it is kept.
 
 Findings from the architecture audits of 2026-09-17, highest-severity first. The threading
 group and the external audit's critical/high/moderate findings have landed; what remains is
