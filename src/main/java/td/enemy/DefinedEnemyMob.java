@@ -47,19 +47,13 @@ public final class DefinedEnemyMob implements EnemyMob {
     private final PathMotion motion;
     private final BodyPose pose;
     private final MobMoments moments = new MobMoments();
+    private final MobLife life;
     private final MobHealth health;
     private final HitLanding landing;
     private final MobRecovery recovery;
     private final MobStats stats;
     private final long id;
 
-    private EnemyInspection.Fate fate = EnemyInspection.Fate.ALIVE;
-    private LifeStage stage;
-    // Only meaningful while LIVE: off-board mobs walk in from and out to off-screen untargetable.
-    private boolean onBoard;
-    private int delay;
-    private long entryOrdinal;
-    private int ticksSinceSpawn;
     // Counts from spawn, so a fresh mob does not trivially satisfy an idle threshold.
     private int ticksSinceLastHit;
     private int dodges;
@@ -90,12 +84,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.bodyScale = definition.archetype().radiusOn(gameWorld.getBoard().scale(), rank) * spawnParameters.sizeMultiplier();
         this.motion = new PathMotion(gameWorld.level().pathAt(this.pathIndex), spawnParameters.localOffset(), gameWorld::getBoard);
         this.pose = new BodyPose(definition.movement());
-        this.delay = spawnParameters.delayTicks();
-        // From the rounded tick count, not the slot position: a fractional delay can round to zero
-        // ticks, and an inactive mob with no delay to count down would never activate.
-        this.stage = this.delay > 0 ? LifeStage.WAITING : LifeStage.LIVE;
-        this.entryOrdinal = this.stage == LifeStage.LIVE ? gameWorld.enemies().recordEntry() : 0;
-        this.onBoard = true;
+        this.life = new MobLife(spawnParameters.delayTicks(), gameWorld.enemies(), this.moments);
     }
 
     public <R> R accept(EnemyMobVisitor<R> visitor) {
@@ -144,7 +133,7 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     /** The last line of its trace, then no more; nothing if it isn't observed. */
     void endObservation(String how) {
-        this.observer = this.observer.end(how, this.ticksSinceSpawn, this.activeEffects);
+        this.observer = this.observer.end(how, this.life.ticksLived(), this.activeEffects);
     }
 
     void reportSnapshot() {
@@ -184,7 +173,7 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     @Override
     public long entryOrdinal() {
-        return this.entryOrdinal;
+        return this.life.entryOrdinal();
     }
 
     @Override
@@ -199,11 +188,11 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     @Override
     public boolean isInactive() {
-        return this.stage == LifeStage.WAITING;
+        return this.life.isWaiting();
     }
 
     public boolean isDead() {
-        return this.stage == LifeStage.DEAD;
+        return this.life.isDead();
     }
 
     /** Inherited by an ability spawn. */
@@ -261,11 +250,11 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     /** The size it is drawn at: its body scale, swollen if its movement pulses. */
     public float getDrawScale() {
-        return this.pose.drawScale(this.bodyScale, this.ticksSinceSpawn);
+        return this.pose.drawScale(this.bodyScale, this.life.ticksLived());
     }
 
     public double getFacingRadians() {
-        return this.pose.facingRadians(this.ticksSinceSpawn, this.motion.facingRadians());
+        return this.pose.facingRadians(this.life.ticksLived(), this.motion.facingRadians());
     }
 
     public int getProgression() {
@@ -429,7 +418,7 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     @Override
     public EnemyInspection.Fate fate() {
-        return this.fate;
+        return this.life.fate();
     }
 
     @Override
@@ -439,7 +428,7 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     /** This mob was replaced by its own spawn: it is gone, but neither killed nor leaked. */
     void markHatched() {
-        this.fate = EnemyInspection.Fate.HATCHED;
+        this.life.hatched();
     }
 
     @Override
@@ -458,7 +447,7 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     /** Spawned, on the board and alive. */
     public boolean validTarget() {
-        return this.stage == LifeStage.LIVE && this.onBoard;
+        return this.life.isReachable();
     }
 
     @Override
@@ -520,11 +509,8 @@ public final class DefinedEnemyMob implements EnemyMob {
         return result;
     }
 
-    /** Pays the bounty and its score, then starts the fade. */
     private void kill() {
-        this.die();
-        this.fate = EnemyInspection.Fate.KILLED;
-        this.gameWorld.enemies().reportEnded(this);
+        this.life.killed(this);
     }
 
     /** How many hits it has dodged. */
@@ -544,8 +530,10 @@ public final class DefinedEnemyMob implements EnemyMob {
     public void doTick(int gameTime) {
         // doDamage() has no game time, and a hit can land in another phase of the same tick.
         this.moments.capturePending(gameTime);
-        if (this.stage == LifeStage.WAITING) {
-            this.countDownSpawnDelay(gameTime);
+        if (this.life.isWaiting()) {
+            if (this.life.countDown()) {
+                this.doTick(gameTime);
+            }
             return;
         }
         if (this.isDead()) {
@@ -553,7 +541,7 @@ public final class DefinedEnemyMob implements EnemyMob {
             // doTick already ran this tick.
             if (this.moments.ticksSince(Moment.DEATH, gameTime).equals(OptionalInt.of(0))) {
                 this.abilities.evaluate(this, this.gameWorld, gameTime);
-                this.endObservation(this.fate == EnemyInspection.Fate.LEAKED ? "leaked" : "killed");
+                this.endObservation(this.life.fate() == EnemyInspection.Fate.LEAKED ? "leaked" : "killed");
             }
             return;
         }
@@ -572,13 +560,16 @@ public final class DefinedEnemyMob implements EnemyMob {
             return;
         }
         if (this.motion.advance(speed)) {
-            this.leak();
+            this.life.leaked(this);
             return;
         }
-        this.trackBoardPresence();
+        this.life.liveTick(this.motion.isOnBoard());
+        this.jamFromTheBoard();
         this.countAlliesNearby();
-        this.countLiveTick();
-        if (this.ticksSinceSpawn % MobHealth.SAMPLE_TICKS == 0) {
+        if (this.ticksSinceLastHit < Integer.MAX_VALUE) {
+            this.ticksSinceLastHit++;
+        }
+        if (this.life.ticksLived() % MobHealth.SAMPLE_TICKS == 0) {
             this.health.record();
         }
         this.pose.turn();
@@ -607,61 +598,21 @@ public final class DefinedEnemyMob implements EnemyMob {
         return this.recovery.restoreFactor();
     }
 
-    private void countDownSpawnDelay(int gameTime) {
-        this.delay--;
-        if (this.delay == 0) {
-            this.stage = LifeStage.LIVE;
-            this.entryOrdinal = this.gameWorld.enemies().recordEntry();
-            this.doTick(gameTime);
-        }
-    }
-
-    private void trackBoardPresence() {
-        this.onBoard = this.motion.isOnBoard();
-        if (this.onBoard) {
-            if (!this.inDaylight()) {
-                this.definition.disruption().ifPresent(aura -> this.gameWorld.disruptions().add(this.getX(), this.getY(), aura,
-                        this.cellSize()));
-            }
+    /** Its disruption reaches the towers only from the board, and not out of daylight. */
+    private void jamFromTheBoard() {
+        if (this.life.isOnBoard() && !this.inDaylight()) {
+            this.definition.disruption().ifPresent(aura -> this.gameWorld.disruptions().add(this.getX(), this.getY(), aura,
+                    this.cellSize()));
         }
     }
 
     /** Only for a mob whose traits read it. */
     private void countAlliesNearby() {
         if (this.stats.readsAllies()) {
-            this.stats.countAllies(this.onBoard
+            this.stats.countAllies(this.life.isOnBoard()
                     ? this.gameWorld.enemies().liveNear(this, TraitContext.ALLY_REACH_CELLS * this.gameWorld.getBoard().scale())
                     : 0);
         }
     }
 
-    private void countLiveTick() {
-        this.ticksSinceSpawn++;
-        if (this.ticksSinceLastHit < Integer.MAX_VALUE) {
-            this.ticksSinceLastHit++;
-        }
-    }
-
-    /**
-     * Costs a life and the score this mob's bounty would have paid, then kills it through the
-     * normal fade path. It does not loop back, so no tower gets a second chance at its bounty.
-     */
-    private void leak() {
-        this.die();
-        this.fate = EnemyInspection.Fate.LEAKED;
-        this.gameWorld.enemies().reportEnded(this);
-    }
-
-    private void die() {
-        this.stage = LifeStage.DEAD;
-        this.moments.markPending(Moment.DEATH);
-    }
-
-    private enum LifeStage {
-        /** Counting down its spawn delay: not on the board yet. */
-        WAITING,
-        LIVE,
-        /** Fading out; stays in the roster until the fade completes. */
-        DEAD
-    }
 }

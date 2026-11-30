@@ -1,0 +1,115 @@
+package td.enemy;
+
+import td.enemy.EnemyInspection.Fate;
+import td.enemy.MobMoments.Moment;
+import td.util.ThreadConfined;
+
+/**
+ * Where one mob is in its life: waiting out its spawn delay, live on or off the board, or dead and fading, and what
+ * became of it. It enters when its delay runs out, and its end goes to the roster once, as the death moment its fade
+ * and what fires on death follow.
+ */
+@ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
+final class MobLife {
+
+    private final EnemyRoster roster;
+    private final MobMoments moments;
+
+    private Stage stage;
+    private Fate fate = Fate.ALIVE;
+    // Only meaningful while LIVE: off-board mobs walk in from and out to off-screen untargetable.
+    private boolean onBoard = true;
+    private int delay;
+    private long entryOrdinal;
+    private int ticksLived;
+
+    MobLife(int delayTicks, EnemyRoster roster, MobMoments moments) {
+        this.roster = roster;
+        this.moments = moments;
+        this.delay = delayTicks;
+        // From the rounded tick count, not the slot position: a fractional delay can round to zero
+        // ticks, and an inactive mob with no delay to count down would never activate.
+        this.stage = delayTicks > 0 ? Stage.WAITING : Stage.LIVE;
+        this.entryOrdinal = this.stage == Stage.LIVE ? roster.recordEntry() : 0;
+    }
+
+    boolean isWaiting() {
+        return this.stage == Stage.WAITING;
+    }
+
+    boolean isDead() {
+        return this.stage == Stage.DEAD;
+    }
+
+    /** Spawned, on the board and alive. */
+    boolean isReachable() {
+        return this.stage == Stage.LIVE && this.onBoard;
+    }
+
+    boolean isOnBoard() {
+        return this.onBoard;
+    }
+
+    Fate fate() {
+        return this.fate;
+    }
+
+    long entryOrdinal() {
+        return this.entryOrdinal;
+    }
+
+    /** The live ticks it has had since it entered. */
+    int ticksLived() {
+        return this.ticksLived;
+    }
+
+    /** A tick of its spawn delay; whether it entered with it. */
+    boolean countDown() {
+        this.delay--;
+        if (this.delay != 0) {
+            return false;
+        }
+        this.stage = Stage.LIVE;
+        this.entryOrdinal = this.roster.recordEntry();
+        return true;
+    }
+
+    /** A live tick that left it on the board, or off it. */
+    void liveTick(boolean nowOnBoard) {
+        this.onBoard = nowOnBoard;
+        this.ticksLived++;
+    }
+
+    /** {@code walk} died to damage: the roster pays its bounty and its score, and the fade starts. */
+    void killed(EnemyWalk walk) {
+        this.end(Fate.KILLED, walk);
+    }
+
+    /**
+     * {@code walk} reached the end: the roster takes a life and the score its bounty would have paid, and it fades
+     * like a kill. It does not loop back, so no tower gets a second chance at its bounty.
+     */
+    void leaked(EnemyWalk walk) {
+        this.end(Fate.LEAKED, walk);
+    }
+
+    /** It was replaced by its own spawn: it is gone, but neither killed nor leaked. */
+    void hatched() {
+        this.fate = Fate.HATCHED;
+    }
+
+    private void end(Fate how, EnemyWalk walk) {
+        this.stage = Stage.DEAD;
+        this.moments.markPending(Moment.DEATH);
+        this.fate = how;
+        this.roster.reportEnded(walk);
+    }
+
+    private enum Stage {
+        /** Counting down its spawn delay: not on the board yet. */
+        WAITING,
+        LIVE,
+        /** Fading out; stays in the roster until the fade completes. */
+        DEAD
+    }
+}
