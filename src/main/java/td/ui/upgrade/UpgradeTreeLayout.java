@@ -6,6 +6,7 @@ import td.tower.upgrade.UpgradeTree;
 import td.ui.control.BuyTileLook;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -187,7 +188,9 @@ public record UpgradeTreeLayout(List<Band> bands, Map<UpgradeNode, Spot> spots, 
 
     public UpgradeTreeLayout {
         bands = List.copyOf(bands);
-        spots = Map.copyOf(spots);
+        // In the order they were laid, which is the order they are painted in: where two marks overlap, the same one
+        // is on top every run.
+        spots = Collections.unmodifiableMap(new LinkedHashMap<>(spots));
         frames = List.copyOf(frames);
         links = List.copyOf(links);
         badges = List.copyOf(badges);
