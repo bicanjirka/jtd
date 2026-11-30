@@ -91,7 +91,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
             case RadiusTarget radiusTarget -> radiusTarget.radiusCells();
         };
         this.released(new ApplyEffectAction(template, target), castCells * this.world.getBoard().scale());
-        MobObserver observer = this.caster.observer();
+        MobObserver observer = this.caster.trace().observer();
         if (observer.isOn()) {
             observer.report(new MobEvent.Cast(template.kind(), castCells, targets));
         }
@@ -146,7 +146,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
         };
         this.world.zones().add(zone);
         this.released(action, radius);
-        MobObserver observer = this.caster.observer();
+        MobObserver observer = this.caster.trace().observer();
         if (observer.isOn()) {
             observer.report(new MobEvent.ZoneLeft(action.kind(), action.radiusCells()));
         }
@@ -172,7 +172,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
             }
         }
         this.released(shove, shove.radiusCells() * scale);
-        MobObserver observer = this.caster.observer();
+        MobObserver observer = this.caster.trace().observer();
         if (observer.isOn()) {
             observer.report(new MobEvent.Cast(EffectKind.HASTENED, shove.radiusCells(), reached));
         }
@@ -238,11 +238,11 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
     /** What an observed enemy spawns is observed too; one that hatches ends its own trace in its hatchling. */
     private void passObservationOn(List<DefinedEnemyMob> built, boolean hatched) {
         List<Long> ids = built.stream().map(DefinedEnemyMob::id).toList();
-        this.caster.observer().report(new MobEvent.Spawned(ids, hatched));
+        this.caster.trace().observer().report(new MobEvent.Spawned(ids, hatched));
         String via = (hatched ? "hatched-from:#" : "spawned-by:#") + this.caster.id();
         built.forEach(spawned -> this.world.enemyObservation().observe(spawned, via));
         if (hatched) {
-            this.caster.endObservation("hatched-into:" + ids.stream().map(id -> "#" + id).collect(Collectors.joining(",")));
+            this.caster.trace().end("hatched-into:" + ids.stream().map(id -> "#" + id).collect(Collectors.joining(",")));
         }
     }
 }

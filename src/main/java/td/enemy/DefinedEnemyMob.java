@@ -48,6 +48,7 @@ public final class DefinedEnemyMob implements EnemyMob {
     private final BodyPose pose;
     private final MobMoments moments = new MobMoments();
     private final MobLife life;
+    private final MobTrace trace;
     private final MobHealth health;
     private final HitLanding landing;
     private final MobRecovery recovery;
@@ -57,7 +58,6 @@ public final class DefinedEnemyMob implements EnemyMob {
     // Counts from spawn, so a fresh mob does not trivially satisfy an idle threshold.
     private int ticksSinceLastHit;
     private int dodges;
-    private MobObserver observer = MobObserver.off();
 
     public DefinedEnemyMob(EnemyDefinition definition, GameWorld gameWorld, SpawnParameters spawnParameters, Rank rank) {
         this.gameWorld = gameWorld;
@@ -85,6 +85,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.motion = new PathMotion(gameWorld.level().pathAt(this.pathIndex), spawnParameters.localOffset(), gameWorld::getBoard);
         this.pose = new BodyPose(definition.movement());
         this.life = new MobLife(spawnParameters.delayTicks(), gameWorld.enemies(), this.moments);
+        this.trace = new MobTrace(this.id, definition, rank, this.health, this.stats, this.activeEffects, this.life);
     }
 
     public <R> R accept(EnemyMobVisitor<R> visitor) {
@@ -113,38 +114,12 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     /** Whether the dev panel observes it: every event it goes through is written to the log. */
     public boolean isObserved() {
-        return this.observer.isOn();
+        return this.trace.isOn();
     }
 
-    MobLabel label() {
-        return new MobLabel(this.id, this.definition.title(), this.rank, this.health.max());
-    }
-
-    /** Its health, every stat, its traits and its effects, for its trace. */
-    private MobSnapshot snapshot() {
-        return MobSnapshot.of(this.health.current(), this.stats.base(), this.stats, this.stats.traits(), this.activeEffects);
-    }
-
-    /** Hands its events to {@code observer} from now on, starting with a full snapshot. */
-    void startObservation(MobObserver observer, String via) {
-        this.observer = observer;
-        observer.start(via, this.snapshot(), this.activeEffects);
-    }
-
-    /** The last line of its trace, then no more; nothing if it isn't observed. */
-    void endObservation(String how) {
-        this.observer = this.observer.end(how, this.life.ticksLived(), this.activeEffects);
-    }
-
-    void reportSnapshot() {
-        if (this.observer.isOn()) {
-            this.observer.snapshot(this.snapshot());
-        }
-    }
-
-    /** Where what its abilities do is reported. */
-    MobObserver observer() {
-        return this.observer;
+    /** Its trace: where what happens to it is reported, and how an observation of it starts and ends. */
+    MobTrace trace() {
+        return this.trace;
     }
 
     public int getHealth() {
@@ -284,7 +259,7 @@ public final class DefinedEnemyMob implements EnemyMob {
     /** Turns health back towards what it was {@code windowTicks} ago, as {@link MobRecovery#rewind} says. */
     void rewind(int windowTicks) {
         if (!this.isDead()) {
-            this.recovery.rewind(windowTicks, this.observer);
+            this.recovery.rewind(windowTicks, this.trace.observer());
         }
     }
 
@@ -347,7 +322,7 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     @Override
     public void applyEffect(Effect effect, AttackOrigin from) {
-        this.effects.apply(effect, from, this.observer);
+        this.effects.apply(effect, from, this.trace.observer());
     }
 
     /** The share of its authored time the next freeze would last, while the time already spent frozen tells. */
@@ -357,7 +332,7 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     /** Ends every effect at once, a lasting mark included. */
     public void clearEffects() {
-        this.effects.clear(this.gameWorld.enemyObservation().causeOr("cleared"), this.observer);
+        this.effects.clear(this.gameWorld.enemyObservation().causeOr("cleared"), this.trace.observer());
     }
 
     /** Back to full health at once. Nothing is credited, and a dead mob stays dead. */
@@ -366,8 +341,8 @@ public final class DefinedEnemyMob implements EnemyMob {
             int before = this.health.current();
             this.health.restore();
             this.stats.invalidate();
-            if (this.observer.isOn()) {
-                this.observer.healthChanged(this.gameWorld.enemyObservation().causeOr("restored"), before,
+            if (this.trace.isOn()) {
+                this.trace.observer().healthChanged(this.gameWorld.enemyObservation().causeOr("restored"), before,
                         this.health.current());
             }
         }
@@ -375,7 +350,7 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     @Override
     public void dispelRestoratives() {
-        this.effects.dispelRestoratives(this.observer);
+        this.effects.dispelRestoratives(this.trace.observer());
     }
 
     @Override
@@ -389,7 +364,7 @@ public final class DefinedEnemyMob implements EnemyMob {
     }
 
     public void breakShield(float fraction) {
-        this.effects.breakShield(fraction, this.observer);
+        this.effects.breakShield(fraction, this.trace.observer());
     }
 
     public boolean hasEffect(EffectKind kind) {
@@ -483,7 +458,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         if (this.validTarget() && this.landing.dodges(attacker)) {
             this.dodges++;
             this.moments.markPending(Moment.DODGE);
-            this.observer.dodged(attacker.origin(), damage);
+            this.trace.observer().dodged(attacker.origin(), damage);
             return HitResult.dodge();
         }
         this.ticksSinceLastHit = 0;
@@ -501,9 +476,9 @@ public final class DefinedEnemyMob implements EnemyMob {
         if (this.isDead()) {
             return HitResult.none();
         }
-        HitResult result = this.validTarget() ? this.landing.land(damage, attacker, this.observer) : HitResult.none();
+        HitResult result = this.validTarget() ? this.landing.land(damage, attacker, this.trace.observer()) : HitResult.none();
         if (this.health.depleted()) {
-            this.observer.killed(attacker.origin(), result.overkill());
+            this.trace.observer().killed(attacker.origin(), result.overkill());
             this.kill();
         }
         return result;
@@ -541,17 +516,17 @@ public final class DefinedEnemyMob implements EnemyMob {
             // doTick already ran this tick.
             if (this.moments.ticksSince(Moment.DEATH, gameTime).equals(OptionalInt.of(0))) {
                 this.abilities.evaluate(this, this.gameWorld, gameTime);
-                this.endObservation(this.life.fate() == EnemyInspection.Fate.LEAKED ? "leaked" : "killed");
+                this.trace.end(this.life.fate() == EnemyInspection.Fate.LEAKED ? "leaked" : "killed");
             }
             return;
         }
         // Read before tick(): an effect in its last tick must still slow this tick's movement.
         float speed = this.stats.speed();
         this.effects.tickFreezeMeter();
-        boolean healthChanged = this.recovery.regenerate(this.observer);
+        boolean healthChanged = this.recovery.regenerate(this.trace.observer());
         this.effects.tickTurnedHeals();
         if (healthChanged || !this.activeEffects.isEmpty()) {
-            this.effects.tick(speed, this.gameWorld.getBoard().scale(), this.observer);
+            this.effects.tick(speed, this.gameWorld.getBoard().scale(), this.trace.observer());
         }
         // After tick() so an expiry is seen the tick it happens; before the dead-return so a lethal
         // damage-over-time tick still records the loss.

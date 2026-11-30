@@ -60,7 +60,7 @@ class AffixTest {
 
         DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, affixed);
 
-        assertThat(mob.label().name()).isEqualTo(affixed.title());
+        assertThat(mob.trace().label().name()).isEqualTo(affixed.title());
     }
 
     @Test

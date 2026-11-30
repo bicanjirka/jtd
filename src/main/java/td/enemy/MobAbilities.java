@@ -75,7 +75,7 @@ final class MobAbilities {
                  OnFirstDamageTakenTrigger _ -> {
             }
         }
-        MobObserver observer = caster.observer();
+        MobObserver observer = caster.trace().observer();
         if (observer.isOn()) {
             observer.report(new MobEvent.CastBroken(ability.term(), breaker(caster)));
         }
@@ -124,7 +124,7 @@ final class MobAbilities {
             if (ability.cast().stance() == CastStance.FOCUSED) {
                 caster.castStanceChanged();
             }
-            MobObserver observer = caster.observer();
+            MobObserver observer = caster.trace().observer();
             if (observer.isOn()) {
                 observer.report(new MobEvent.CastStarted(ability.term(), ability.cast()));
             }

@@ -62,7 +62,7 @@ public final class EnemyObservation {
      * @param via how observation began, as its START line says
      */
     public void observe(DefinedEnemyMob mob, String via) {
-        this.observe(mob, new LoggedMobEvents(this.log, this::tick, mob.label()), via);
+        this.observe(mob, new LoggedMobEvents(this.log, this::tick, mob.trace().label()), via);
     }
 
     /** {@link #observe(DefinedEnemyMob, String)}, its events going to {@code sink} instead of the log. */
@@ -70,19 +70,19 @@ public final class EnemyObservation {
         if (mob.isObserved()) {
             return;
         }
-        mob.startObservation(MobObserver.reportingTo(sink, this::nameOf), via);
+        mob.trace().start(MobObserver.reportingTo(sink, this::nameOf), via);
         this.observed.add(mob);
     }
 
     /** Ends {@code mob}'s trace with {@code how}; nothing if it isn't observed. */
     public void end(DefinedEnemyMob mob, String how) {
-        mob.endObservation(how);
+        mob.trace().end(how);
     }
 
     /** Ends every trace with {@code how}, such as the level ending under them. */
     public void endAll(String how) {
         for (DefinedEnemyMob mob : this.observed) {
-            mob.endObservation(how);
+            mob.trace().end(how);
         }
         this.observed.clear();
     }
@@ -94,7 +94,7 @@ public final class EnemyObservation {
             this.log.write(MobEventText.note(this.tick, "SNAPSHOT nothing observed"));
             return;
         }
-        this.observed.forEach(DefinedEnemyMob::reportSnapshot);
+        this.observed.forEach(mob -> mob.trace().reportSnapshot());
     }
 
     /**
@@ -109,7 +109,7 @@ public final class EnemyObservation {
         Collections.addAll(present, roster.getEnemies());
         for (DefinedEnemyMob mob : this.observed) {
             if (mob.isObserved() && !present.contains(mob)) {
-                mob.endObservation("removed");
+                mob.trace().end("removed");
             }
         }
         this.observed.removeIf(mob -> !mob.isObserved());
