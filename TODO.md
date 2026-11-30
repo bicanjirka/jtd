@@ -144,8 +144,9 @@ No build check finds it, and IntelliJ's on-the-fly inspection counts a test's ca
 - **Approach:** in the IDE, run the whole-project inspection *Unused declaration* with its entry point option "When
   entry points are in test sources, mark callees as used" unchecked, and also grep `.claude/skills`, whose tools are
   compiled by hand. Without the IDE, a bytecode sweep finds methods: every method and constructor in `target/classes`
-  whose name and descriptor no `javap -v` constant pool of `target/classes` references (compile-time constants are
-  inlined, so it cannot judge fields). Delete what is dead with the test that alone calls it, then compile the skill
+  whose name and descriptor no `javap -v` constant pool of `target/classes` references, and every field no `Fieldref`
+  reads; a compile-time constant is inlined, so a `static final` is judged by how often its name occurs in
+  `src/main` and `.claude/skills` besides its declaration. Delete what is dead with the test that alone calls it, then compile the skill
   tools as `run-jtd` and `jtd-balance-tools` build them: a name grep misses an overload they call. The read-only seams a
   test watches the game through stay; the last run's list of them is in the body of the commit "Delete production
   code only tests call".

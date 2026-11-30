@@ -43,7 +43,6 @@ public final class NukeBlastArt {
     private static final int NUKE_CAP_TOP = 7;
     private static final int NUKE_STEM = 10;
     private static final int NUKE_SKIRT = 7;
-    private static final int NUKE_SURGE = 30;
 
     private NukeBlastArt() {
     }

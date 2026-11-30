@@ -37,7 +37,6 @@ public final class DevEffects {
     private static final DevField DAMAGE_PER_SECOND = new DevField("Dmg/s", 8f, 0.1f, 100_000f);
     private static final DevField HALF_LIFE = new DevField("Half-life", 2f, 0.05f, 600f);
     private static final DevField ATTACK_SPEED = new DevField("Speed %", 50f, 1f, 900f);
-    private static final DevField DAMAGE_TIMES = new DevField("Damage ×", 3f, 1f, 100f);
     private static final DevField MAGIC_IGNORED = new DevField("Ignored", 50f, 1f, 500f);
     private static final DevField DAMAGE_PERCENT = new DevField("Damage +%", 33f, 1f, 1000f);
     private static final DevField ATTACK_SPEED_LOST = new DevField("Slow %", 30f, 1f, 75f);
