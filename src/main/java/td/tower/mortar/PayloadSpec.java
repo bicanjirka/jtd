@@ -14,10 +14,6 @@ record PayloadSpec(float extraCells, int extraTicks, float normalsCarry) {
         return new PayloadSpec(0f, 0, 0f);
     }
 
-    public PayloadSpec wider(float cells) {
-        return new PayloadSpec(this.extraCells + cells, this.extraTicks, this.normalsCarry);
-    }
-
     public PayloadSpec longer(int ticks) {
         return new PayloadSpec(this.extraCells, this.extraTicks + ticks, this.normalsCarry);
     }

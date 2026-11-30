@@ -70,10 +70,6 @@ final class UpgradeTreePainter {
             marks = Map.copyOf(marks);
         }
 
-        static Highlight none() {
-            return new Highlight(Optional.empty(), Map.of(), Optional.empty());
-        }
-
         boolean is(UpgradeNode node, Mark mark) {
             return this.marks.get(node) == mark;
         }

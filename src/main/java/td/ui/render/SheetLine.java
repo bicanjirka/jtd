@@ -92,16 +92,6 @@ public sealed interface SheetLine {
     record Row(Glyph glyph, Optional<ColorRole> tone, Optional<IconFace> face, String label, String value, String unit,
                String meaning, Trend trend, Arrow arrow, Optional<SheetTooltip> tooltip) implements SheetLine {
 
-        /** A permanent trait: a hollow diamond, as under the enemy on the board. */
-        public static Row trait(ColorRole tone, String label, String value) {
-            return toned(Glyph.HOLLOW_DIAMOND, tone, label, value);
-        }
-
-        /** A timed effect: a filled diamond, as above the enemy on the board. */
-        public static Row effect(ColorRole tone, String label, String value) {
-            return toned(Glyph.FILLED_DIAMOND, tone, label, value);
-        }
-
         /** A row nothing on the board marks. */
         public static Row plain(Glyph glyph, String label, String value) {
             return new Row(glyph, Optional.empty(), Optional.empty(), label, value, "", "", Trend.NONE, Arrow.NONE,

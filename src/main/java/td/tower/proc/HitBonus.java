@@ -31,10 +31,6 @@ public record HitBonus(HitCondition when, HitScaling scaling, HitAdjustment adju
         return new HitBonus(new HitCondition.Always(), scaling, adjustment);
     }
 
-    public static HitBonus of(HitCondition condition, HitScaling scaling, HitAdjustment adjustment) {
-        return new HitBonus(condition, scaling, adjustment);
-    }
-
     /** {@link HitAdjustment#none()} when the condition fails, else the adjustment times the scaling. */
     public HitAdjustment adjustmentFor(HitContext context) {
         if (!this.when.holds(context)) {

@@ -44,10 +44,6 @@ public record TowerBaseStats(BaseStats<TowerStat> stats, int coolDownMax) {
         return this.value(TowerStat.RANGE);
     }
 
-    public float critChanceBase() {
-        return this.value(TowerStat.CRIT_CHANCE);
-    }
-
     public float critMultiplier() {
         return this.value(TowerStat.CRIT_MULTIPLIER);
     }

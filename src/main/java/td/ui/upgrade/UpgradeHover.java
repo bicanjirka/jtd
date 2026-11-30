@@ -25,11 +25,6 @@ sealed interface UpgradeHover {
         boolean affordable() {
             return this.shortBy == 0;
         }
-
-        /** Whether a click buys it now. */
-        boolean buys() {
-            return this.path.isOpen() && this.affordable();
-        }
     }
 
     /** What a left click on a cluster's other member does: the member it replaces, and what is sold back with it. */
