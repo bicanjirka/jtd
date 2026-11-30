@@ -13,6 +13,7 @@ import java.awt.RadialGradientPaint;
 import java.awt.Shape;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Arc2D;
+import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
@@ -53,6 +54,10 @@ final class BeingPainter {
     /** Below this, an eye or a patch is turned too far from the eye to show. */
     private static final double EYE_SEEN = 0.15;
     private static final double PATCH_SEEN = -0.22;
+    /** Below this, a mark's surface is turned too far from the eye to show it. */
+    private static final double MARK_SEEN = 0.08;
+    /** A mark is sorted just in front of the nearest point it is painted through, so its own surface never covers it. */
+    private static final double MARK_LEAD = 0.05;
 
     private BeingPainter() {
     }
@@ -83,11 +88,12 @@ final class BeingPainter {
             switch (mass.part()) {
                 case BeingPart.Ball ball -> ball(g, ball, mass, radius, facing, light);
                 case BeingPart.Limb limb -> form(g, mass.outline(), middleOf(limb, radius), limb.color(), limb.material(),
-                        mass.seed(), light);
+                        limb.alpha(), mass.seed(), light);
                 case BeingPart.Plate plate -> form(g, mass.outline(), middleOf(plate.middle(), radius),
-                        facesTheEye(plate.across(), plate.up()) ? plate.front() : plate.back(), BeingPart.Material.SOFT,
+                        facesTheEye(plate.across(), plate.up()) ? plate.front() : plate.back(), BeingPart.Material.SOFT, 1,
                         mass.seed(), light);
                 case BeingPart.Veil veil -> veil(g, mass.outline(), veil, radius);
+                case BeingPart.Mark mark -> mark(g, mark, radius);
                 case BeingPart.Halo _ -> {
                 }
             }
@@ -96,7 +102,7 @@ final class BeingPainter {
             switch (mass.part()) {
                 case BeingPart.Halo halo -> glow(g, halo.at().x() * radius, halo.at().screenY() * radius, halo.radius() * radius,
                         halo.color(), halo.alpha());
-                case BeingPart.Ball _, BeingPart.Limb _, BeingPart.Plate _, BeingPart.Veil _ -> {
+                case BeingPart.Ball _, BeingPart.Limb _, BeingPart.Plate _, BeingPart.Veil _, BeingPart.Mark _ -> {
                 }
             }
         }
@@ -128,7 +134,7 @@ final class BeingPainter {
                     reach.add(new Rectangle2D.Double(halo.at().x() * radius - out, halo.at().screenY() * radius - out, out * 2,
                             out * 2));
                 }
-                case BeingPart.Ball _, BeingPart.Limb _, BeingPart.Plate _, BeingPart.Veil _ -> {
+                case BeingPart.Ball _, BeingPart.Limb _, BeingPart.Plate _, BeingPart.Veil _, BeingPart.Mark _ -> {
                 }
             }
         }
@@ -161,17 +167,19 @@ final class BeingPainter {
             case BeingPart.Plate plate -> plate.middle().y() + plate.middle().z();
             case BeingPart.Veil veil -> veil.middle().y() + veil.middle().z();
             case BeingPart.Halo halo -> halo.at().y() + halo.at().z();
+            case BeingPart.Mark mark -> mark.path().stream().mapToDouble(point -> point.y() + point.z()).max().orElse(0)
+                    + MARK_LEAD;
         };
     }
 
-    /** A mass's outline on the screen; none for a halo, which is light, not a mass. */
+    /** A mass's outline on the screen; none for a halo, which is light, or a mark, which lies on a mass. */
     private static Shape outline(BeingPart part, double radius, double facing, long seed) {
         return switch (part) {
             case BeingPart.Ball ball -> ballOutline(ball, radius, facing, seed);
             case BeingPart.Limb limb -> limbOutline(limb, radius);
             case BeingPart.Plate plate -> ovalOutline(plate.middle(), plate.across(), plate.up(), plate.squareness(), radius);
             case BeingPart.Veil veil -> ovalOutline(veil.middle(), veil.across(), veil.up(), 1, radius);
-            case BeingPart.Halo _ -> null;
+            case BeingPart.Halo _, BeingPart.Mark _ -> null;
         };
     }
 
@@ -183,7 +191,7 @@ final class BeingPainter {
         double wobble = switch (ball.material()) {
             case SOFT -> SOFT_WOBBLE;
             case STONE -> STONE_WOBBLE;
-            case LAMP -> 0;
+            case LAMP, SHEER -> 0;
         };
         // A stone's lumps turn with it; a soft mass's wobble stays put, as paint on a picture would.
         double turn = stone ? facing : 0;
@@ -198,7 +206,15 @@ final class BeingPainter {
             double rr = r * (1 + wobble * lumpy);
             points.add(new double[] {cx + rr * Math.cos(a), cy + rr * Math.sin(a)});
         }
-        return smooth(points);
+        Shape whole = smooth(points);
+        return ball.bite().<Shape>map(bite -> {
+            double bx = bite.at().x() * radius;
+            double by = bite.at().screenY() * radius;
+            double br = bite.radius() * radius;
+            Area left = new Area(whole);
+            left.subtract(new Area(new Ellipse2D.Double(bx - br, by - br, br * 2, br * 2)));
+            return left;
+        }).orElse(whole);
     }
 
     private static Shape limbOutline(BeingPart.Limb limb, double radius) {
@@ -258,7 +274,7 @@ final class BeingPainter {
         double cx = ball.at().x() * radius;
         double cy = ball.at().screenY() * radius;
         double r = ball.radius() * radius;
-        form(g, mass.outline(), new double[] {cx, cy, r}, ball.color(), ball.material(), mass.seed(), light);
+        form(g, mass.outline(), new double[] {cx, cy, r}, ball.color(), ball.material(), ball.alpha(), mass.seed(), light);
         ball.face().ifPresent(face -> face(g, face, mass.outline(), cx, cy, r, ball.radius(), facing));
     }
 
@@ -317,12 +333,78 @@ final class BeingPainter {
         g.setComposite(composite);
     }
 
+    /** Paints one mass in its material, {@code alpha} opaque: a sheer one keeps its lit edge and glint whole. */
+    private static void form(Graphics2D g, Shape shape, double[] middle, Color color, BeingPart.Material material, double alpha,
+            long seed, SceneLight light) {
+        if (material == BeingPart.Material.SHEER) {
+            sheer(g, shape, middle, color, alpha, seed, light);
+            return;
+        }
+        Composite composite = g.getComposite();
+        if (alpha < 1) {
+            g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) Math.clamp(alpha, 0, 1)));
+        }
+        gouache(g, shape, middle, color, material, seed, light);
+        g.setComposite(composite);
+    }
+
+    /**
+     * A see-through mass: a pale tone {@code alpha} opaque with one plane of shade, then at full strength a lit edge
+     * toward the light, a faint shaded one, a glint and a small dab of light thrown back from below.
+     */
+    private static void sheer(Graphics2D g, Shape shape, double[] middle, Color color, double alpha, long seed,
+            SceneLight light) {
+        double cx = middle[0];
+        double cy = middle[1];
+        Rectangle2D around = shape.getBounds2D();
+        double r = middle[2] > 0 ? middle[2] : Math.max(around.getWidth(), around.getHeight()) / 2;
+        Tones tones = light.on(Tones.of(color));
+        Color lit = mix(color, tones.highlight(), 0.8);
+        Color shade = tones.shade();
+        long dabSeed = seed * 31 + 17;
+        Shape clip = g.getClip();
+        g.clip(shape);
+        g.setColor(alpha(color, alpha));
+        g.fill(shape);
+        g.setColor(alpha(shade, alpha * 0.6));
+        g.fill(outside(blob(cx - r * 0.25, cy - r * 0.3, r * 1.05, r * 1.05, dabSeed, 0, 0.05), around));
+        double rim = Math.max(0.6, r * 0.1);
+        g.setColor(alpha(lit, 0.75));
+        g.fill(outside(moved(shape, rim, rim), around));
+        g.setColor(alpha(shade, 0.3));
+        g.fill(outside(moved(shape, -rim * 0.7, -rim * 0.7), around));
+        g.setColor(alpha(mix(lit, Color.WHITE, 0.5), 0.85));
+        g.fill(blob(cx - r * 0.38, cy - r * 0.42, r * 0.2, r * 0.13, dabSeed, 2, 0.1));
+        g.setColor(alpha(lit, 0.45));
+        g.fill(blob(cx + r * 0.3, cy + r * 0.36, r * 0.13, r * 0.07, dabSeed, 4, 0.1));
+        g.setClip(clip);
+    }
+
+    /** A flat mark on a surface, in one tone, while its surface faces the eye. */
+    private static void mark(Graphics2D g, BeingPart.Mark mark, double radius) {
+        BeingPoint normal = mark.normal();
+        if ((normal.y() * LIFT + normal.z()) / (normal.length() * VIEW_LENGTH) < MARK_SEEN) {
+            return;
+        }
+        Path2D.Double line = new Path2D.Double();
+        for (BeingPoint point : mark.path()) {
+            if (line.getCurrentPoint() == null) {
+                line.moveTo(point.x() * radius, point.screenY() * radius);
+            } else {
+                line.lineTo(point.x() * radius, point.screenY() * radius);
+            }
+        }
+        g.setColor(mark.color());
+        g.setStroke(new BasicStroke((float) Math.max(0.5, mark.width() * radius), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.draw(line);
+    }
+
     /**
      * Paints one mass as gouache round its middle ({@code middle}: x, y and how far it reaches): its colour, two planes
      * of shade toward the bottom right, two of light toward the top left, a few dabs that follow its roundness, and a
      * lit and a shaded edge. Every plane is flat.
      */
-    private static void form(Graphics2D g, Shape shape, double[] middle, Color color, BeingPart.Material material, long seed,
+    private static void gouache(Graphics2D g, Shape shape, double[] middle, Color color, BeingPart.Material material, long seed,
             SceneLight light) {
         g.setColor(color);
         g.fill(shape);

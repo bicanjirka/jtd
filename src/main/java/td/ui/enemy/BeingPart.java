@@ -1,16 +1,22 @@
 package td.ui.enemy;
 
 import java.awt.Color;
+import java.util.List;
 import java.util.Optional;
 
 /** One mass of a being, in its own space ({@link BeingPoint}); a being is a handful of them. */
-sealed interface BeingPart permits BeingPart.Ball, BeingPart.Limb, BeingPart.Plate, BeingPart.Veil, BeingPart.Halo {
+sealed interface BeingPart permits BeingPart.Ball, BeingPart.Limb, BeingPart.Plate, BeingPart.Veil, BeingPart.Halo,
+        BeingPart.Mark {
 
-    /** How a part's paint takes the light: soft and round, lumpy stone, or a light that shines in one flat tone. */
+    /**
+     * How a part's paint takes the light: soft and round, lumpy stone, a light that shines in one flat tone, or sheer (a
+     * pale see-through tone, a lit edge and a glint: glass, a cloud, a sheet).
+     */
     enum Material {
         SOFT,
         STONE,
-        LAMP
+        LAMP,
+        SHEER
     }
 
     /** This part with the being turned {@code cos, sin} in plan and raised {@code by}. */
@@ -19,50 +25,72 @@ sealed interface BeingPart permits BeingPart.Ball, BeingPart.Limb, BeingPart.Pla
     /** This part with every height the being has scaled by {@code height}, and every length in plan by {@code width}. */
     BeingPart squashed(double height, double width);
 
-    /** A round mass of {@code radius}, with a face if it is a head. */
-    record Ball(BeingPoint at, double radius, Color color, Material material, Optional<Face> face) implements BeingPart {
+    /**
+     * A round mass of {@code radius}, with a face if it is a head, {@code alpha} opaque, and with a round {@code bite}
+     * taken out of it if it is a crescent.
+     */
+    record Ball(BeingPoint at, double radius, Color color, Material material, Optional<Face> face, double alpha,
+            Optional<Bite> bite) implements BeingPart {
 
         static Ball of(BeingPoint at, double radius, Color color, Material material) {
-            return new Ball(at, radius, color, material, Optional.empty());
+            return new Ball(at, radius, color, material, Optional.empty(), 1, Optional.empty());
         }
 
         Ball withFace(Face shown) {
-            return new Ball(this.at, this.radius, this.color, this.material, Optional.of(shown));
+            return new Ball(this.at, this.radius, this.color, this.material, Optional.of(shown), this.alpha, this.bite);
+        }
+
+        Ball withAlpha(double opacity) {
+            return new Ball(this.at, this.radius, this.color, this.material, this.face, opacity, this.bite);
+        }
+
+        Ball withBite(Bite taken) {
+            return new Ball(this.at, this.radius, this.color, this.material, this.face, this.alpha, Optional.of(taken));
         }
 
         @Override
         public Ball turned(double cos, double sin, double by) {
-            return new Ball(this.at.turned(cos, sin, by), this.radius, this.color, this.material, this.face);
+            return new Ball(this.at.turned(cos, sin, by), this.radius, this.color, this.material, this.face, this.alpha,
+                    this.bite.map(taken -> new Bite(taken.at().turned(cos, sin, by), taken.radius())));
         }
 
         @Override
         public Ball squashed(double height, double width) {
-            return new Ball(this.at.squashed(height, width), this.radius, this.color, this.material, this.face);
+            return new Ball(this.at.squashed(height, width), this.radius, this.color, this.material, this.face, this.alpha,
+                    this.bite.map(taken -> new Bite(taken.at().squashed(height, width), taken.radius())));
         }
     }
 
+    /** A round piece missing from a ball, as the eye sees it: a disc of {@code radius} round {@code at}. */
+    record Bite(BeingPoint at, double radius) {
+    }
+
     /** A ball swept from one place to another, changing its radius on the way: a body, an arm, a tail, a hood's tip. */
-    record Limb(BeingPoint from, double fromRadius, BeingPoint to, double toRadius, Color color, Material material)
-            implements BeingPart {
+    record Limb(BeingPoint from, double fromRadius, BeingPoint to, double toRadius, Color color, Material material,
+            double alpha) implements BeingPart {
 
         static Limb soft(BeingPoint from, double fromRadius, BeingPoint to, double toRadius, Color color) {
-            return new Limb(from, fromRadius, to, toRadius, color, Material.SOFT);
+            return new Limb(from, fromRadius, to, toRadius, color, Material.SOFT, 1);
         }
 
         Limb as(Material other) {
-            return new Limb(this.from, this.fromRadius, this.to, this.toRadius, this.color, other);
+            return new Limb(this.from, this.fromRadius, this.to, this.toRadius, this.color, other, this.alpha);
+        }
+
+        Limb withAlpha(double opacity) {
+            return new Limb(this.from, this.fromRadius, this.to, this.toRadius, this.color, this.material, opacity);
         }
 
         @Override
         public Limb turned(double cos, double sin, double by) {
             return new Limb(this.from.turned(cos, sin, by), this.fromRadius, this.to.turned(cos, sin, by), this.toRadius,
-                    this.color, this.material);
+                    this.color, this.material, this.alpha);
         }
 
         @Override
         public Limb squashed(double height, double width) {
             return new Limb(this.from.squashed(height, width), this.fromRadius, this.to.squashed(height, width), this.toRadius,
-                    this.color, this.material);
+                    this.color, this.material, this.alpha);
         }
     }
 
@@ -130,6 +158,29 @@ sealed interface BeingPart permits BeingPart.Ball, BeingPart.Limb, BeingPart.Pla
         @Override
         public Halo squashed(double height, double width) {
             return new Halo(this.at.squashed(height, width), this.radius, this.color, this.alpha);
+        }
+    }
+
+    /**
+     * A flat mark painted on a surface (a clock's hands, a rune, a cross): a line {@code width} wide through
+     * {@code path}, shown only while {@code normal}, the way its surface faces, is turned toward the eye.
+     */
+    record Mark(List<BeingPoint> path, BeingPoint normal, double width, Color color) implements BeingPart {
+
+        public Mark {
+            path = List.copyOf(path);
+        }
+
+        @Override
+        public Mark turned(double cos, double sin, double by) {
+            return new Mark(this.path.stream().map(point -> point.turned(cos, sin, by)).toList(), this.normal.spun(cos, sin),
+                    this.width, this.color);
+        }
+
+        @Override
+        public Mark squashed(double height, double width) {
+            return new Mark(this.path.stream().map(point -> point.squashed(height, width)).toList(), this.normal, this.width,
+                    this.color);
         }
     }
 }
