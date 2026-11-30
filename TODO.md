@@ -37,14 +37,11 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 The structural entries below are scheduled in `docs/quality/`, one document per module; an entry here says what
 is wrong, the document says in which order it is paid.
 
-### Six files still owe a Checkstyle rule
+### Four files still owe a Checkstyle rule
 
 **Where:** `checkstyle-debts.xml`. No line may be added; each is paid by the change named here, when that code is next
 worked on, not as a job of its own. The delegates' findings are in `docs/plans/shipped/quality/reports/`.
 **Approach:**
-- **With the next change to the Upgrades panel:** `td.ui.upgrade.PanelUpgradeTree` (`fanOut` 38) and
-  `UpgradeTreePainter` (`fanOut` 36). Split the painter by what it draws (links, nodes, tier headers); the panel
-  keeps input and layout.
 - **With the next Burst or Mortar work:** `td.tower.burst.BurstTower` (`fanOut` 37) and `td.tower.mortar.MortarTower`
   (43). What is left is the kind's fixed surface: the records `td.ui` reads, the statics the save and the bench call,
   the collaborators its blueprint hands over. They fall when the UI and the save read a part's records from the part

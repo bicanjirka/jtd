@@ -2,209 +2,116 @@ package td.ui.upgrade;
 
 import td.tower.TowerFactory;
 import td.tower.upgrade.UpgradeNode;
-import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
-import td.ui.control.BuyTileLook;
-import td.ui.control.GameKey;
-import td.ui.paint.CashMark;
 import td.ui.paint.Hud;
-import td.ui.paint.TermIconPainter;
 import td.ui.paint.TowerLooks;
-import td.ui.render.IconFace;
 import td.ui.render.TowerLook;
-import td.ui.sheet.TermLooks;
 import td.ui.upgrade.UpgradeNodeState.Look;
-import td.ui.upgrade.UpgradeTreeLayout.Badge;
 import td.ui.upgrade.UpgradeTreeLayout.Band;
-import td.ui.upgrade.UpgradeTreeLayout.End;
 import td.ui.upgrade.UpgradeTreeLayout.Frame;
 import td.ui.upgrade.UpgradeTreeLayout.Link;
-import td.ui.upgrade.UpgradeTreeLayout.Point;
 import td.ui.upgrade.UpgradeTreeLayout.Shared;
 import td.ui.upgrade.UpgradeTreeLayout.Showing;
-import td.ui.upgrade.UpgradeTreeLayout.Spot;
-import td.util.ThreadConfined;
 
 import java.awt.AlphaComposite;
-import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Composite;
-import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
-import java.awt.Shape;
-import java.awt.Stroke;
-import java.awt.geom.Ellipse2D;
-import java.awt.geom.Line2D;
-import java.awt.geom.Path2D;
-import java.awt.geom.Rectangle2D;
-import java.awt.geom.RoundRectangle2D;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 /**
- * Paints one tower's upgrade tree at the pixels of {@link UpgradeTreeLayout}: each tier's band with its numeral
- * strip, whose key chip buys the tier's singles, a locked tier's gate line in the gap under its band (its numbers are
- * the line's hover), the links and badges,
- * the cluster frames, and every node in its look with its price tag. A node that changes a number is a
- * circle, one that adds an ability a square. Glyphs take the tower's colour; prices stay neutral.
+ * Paints one tower's upgrade tree at the pixels of {@link UpgradeTreeLayout}, bottom layer first: each tier's band
+ * and a locked tier's gate, the links, the cluster frames, the empty shared slots, every node, the frames' names and
+ * the badges. A locked tier's layers are faded.
  */
-@ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class UpgradeTreePainter {
 
-    /** What the hovered node marks on other nodes. */
-    enum Mark {
-        /** A step of the path a click buys, or the member a switch takes. */
-        PATH,
-        /** A node a downgrade or a switch takes away. */
-        DROP,
-        /** A node the hovered path would lock out. */
-        CRACK
-    }
-
-    /** The hovered node and what it marks, or the hovered empty slot. */
-    record Highlight(Optional<UpgradeNode> hovered, Map<UpgradeNode, Mark> marks, Optional<Shared> slot) {
-
-        Highlight {
-            marks = Map.copyOf(marks);
-        }
-
-        boolean is(UpgradeNode node, Mark mark) {
-            return this.marks.get(node) == mark;
-        }
-
-        /** {@code mark} on any of {@code end}'s nodes. */
-        boolean any(End end, Mark mark) {
-            return end.nodes().stream().anyMatch(node -> this.is(node, mark));
-        }
-    }
-
-    /** What a tier's numeral strip and the gap under its band show. */
-    sealed interface Floor {
-
-        /** A locked tier: the tower's XP toward the gate's, in the gap under its band. */
-        record Gate(int xp, int needed) implements Floor {
-        }
-
-        /** The strip buys the tier's singles, with its key. */
-        record Singles(boolean shortOfCash, boolean hovered) implements Floor {
-        }
-
-        /** Every single of the tier is owned. */
-        record Bought() implements Floor {
-        }
-
-        /** Nothing: no single, or none on offer now. */
-        record Empty() implements Floor {
-        }
-    }
-
-
-    private static final Color FOREGROUND = new Color(234, 234, 239);
-    private static final Color DIM = new Color(169, 169, 172);
-    private static final Color GLOSS = new Color(141, 141, 144);
-    private static final Color WHITE = Color.WHITE;
-    private static final Color DROP = new Color(255, 90, 90);
-    private static final Color SHORT = Hud.SHORT;
-    private static final Color BAND_FILL = new Color(24, 24, 26);
-    private static final Color BAND_LINE = new Color(42, 42, 44);
-    private static final Color LOCKED_STRIP = new Color(21, 21, 23);
-    private static final Color TRACK = new Color(42, 42, 44);
-    private static final Color NODE_FILL = new Color(22, 22, 24);
-    private static final Color TAG_FILL = new Color(16, 16, 18);
-    private static final Color LOCKED_BORDER = new Color(58, 58, 61);
-    private static final Color LOCKED_INK = new Color(78, 78, 82);
-    private static final Color NEED_BORDER = new Color(88, 88, 92);
-    private static final Color NEED_INK = new Color(119, 119, 123);
-    private static final Color BUY_BORDER = new Color(163, 163, 167);
-    private static final Color SHORT_BORDER = new Color(122, 122, 126);
-    private static final Color OTHER_BORDER = new Color(74, 74, 77);
-    private static final Color OTHER_INK = new Color(102, 102, 106);
-    private static final Color HATCH = new Color(35, 35, 37);
-    private static final Color HATCH_FILL = new Color(22, 22, 23);
-    private static final Color LINK_IDLE = new Color(74, 74, 78);
-    private static final Color LINK_LIT = new Color(163, 163, 167);
-    private static final Color LINK_OUT = new Color(46, 46, 48);
-    private static final Color FRAME_IDLE = new Color(88, 88, 92);
-    private static final Color FRAME_TAKEN = new Color(142, 142, 146);
     private static final float LOCKED_ALPHA = 0.55f;
-    private static final float HOVER_BORDER = 0.35f;
-    private static final Font NUMERAL_FONT = Hud.font(Font.BOLD, Hud.TITLE);
-    private static final Font SMALL_NUMERAL_FONT = Hud.font(Font.BOLD, Hud.CAPTION);
-    /** A cluster's name, titling its frame as a panel's title does its border. */
-    private static final Font FRAME_FONT = Hud.CAPTION_FONT;
-    private static final Font LINE_NUMERAL_FONT = Hud.font(Font.BOLD, Hud.MICRO);
-    /** The key chip at the foot of a numeral strip: its height, and its gap to the strip's bottom. */
-    private static final float CHIP_HEIGHT = Hud.CHIP_SIZE;
-    private static final float CHIP_BOTTOM = 5f;
-    private static final float CASH_BADGE = 13f;
 
     private final UpgradeTreeLayout layout;
     private final UpgradeTree tree;
-    private final TowerLook look;
-    private final TowerFactory.Type type;
+    private final TierBandPainter bands;
+    private final TreeNodePainter nodes;
 
     UpgradeTreePainter(UpgradeTreeLayout layout, UpgradeTree tree, TowerLook look, TowerFactory.Type type) {
+        Color tower = TowerLooks.color(look);
         this.layout = layout;
         this.tree = tree;
-        this.look = look;
-        this.type = type;
-    }
-
-    /** The numeral strip of {@code band}: a click on it buys the tier's singles. */
-    static Rectangle2D.Float stripBox(Band band) {
-        return new Rectangle2D.Float(UpgradeTreeLayout.BAND_X, band.top(), UpgradeTreeLayout.NUMERAL_WIDTH,
-                band.bottom() - band.top());
+        this.bands = new TierBandPainter(tower);
+        this.nodes = new TreeNodePainter(tree, type, tower);
     }
 
     /**
      * Paints the whole tree: the tiers up to {@code openTier} are open, {@code floors} says each tier's strip and gate
      * by tier, {@code showing} what the shared slots show.
      */
-    void paint(Graphics2D g, Map<UpgradeNode, UpgradeNodeState> states, Highlight highlight, Showing showing,
-               int openTier, List<Floor> floors) {
+    void paint(Graphics2D g, Map<UpgradeNode, UpgradeNodeState> states, UpgradeHighlight highlight, Showing showing,
+               int openTier, List<TierFloor> floors) {
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
         List<Link> links = this.layout.links().stream()
                 .filter(link -> showing.shows(link.from()) && showing.shows(link.to())).toList();
         for (Band band : this.layout.bands()) {
-            Floor floor = floors.get(band.tier());
-            this.faded(g, band.tier() > openTier, () -> this.paintBand(g, band, band.tier() <= openTier, floor));
+            TierFloor floor = floors.get(band.tier());
+            faded(g, band.tier() > openTier, () -> this.bands.paintBand(g, band, band.tier() <= openTier, floor));
             switch (floor) {
-                case Floor.Gate gate -> paintGate(g, band, gate);
-                case Floor.Singles _, Floor.Bought _, Floor.Empty _ -> {
+                case TierFloor.Gate gate -> TierBandPainter.paintGate(g, band, gate);
+                case TierFloor.Singles _, TierFloor.Bought _, TierFloor.Empty _ -> {
                 }
             }
         }
-        links.forEach(link -> this.paintLink(g, link, states, highlight));
+        links.forEach(link -> TreeLinkPainter.paintLink(g, link, states, highlight));
         List<Frame> frames = this.layout.frames().stream().filter(frame -> frame.cluster().memberIds().stream()
                 .anyMatch(id -> showing.shows(this.tree.node(id).orElseThrow()))).toList();
         for (Frame frame : frames) {
-            int tier = this.tree.node(frame.cluster().memberIds().getFirst()).orElseThrow().tier();
-            this.faded(g, tier > openTier, () -> this.paintFrame(g, frame, states));
+            faded(g, this.tierOf(frame) > openTier, () -> TreeLinkPainter.paintFrame(g, frame, this.taken(frame, states)));
         }
         for (Shared slot : showing.empty()) {
             int tier = slot.bySide().values().iterator().next().tier();
             boolean hovered = highlight.slot().filter(slot::equals).isPresent();
-            this.faded(g, tier > openTier, () -> paintEmptySlot(g, slot.spot(), hovered));
+            faded(g, tier > openTier, () -> TreeNodePainter.paintEmptySlot(g, slot.spot(), hovered));
         }
         this.layout.spots().forEach((node, spot) -> {
             if (showing.shows(node)) {
-                this.paintNode(g, node, spot, states.get(node), highlight);
+                this.nodes.paintNode(g, node, spot, states.get(node), highlight);
             }
         });
         for (Frame frame : frames) {
-            int tier = this.tree.node(frame.cluster().memberIds().getFirst()).orElseThrow().tier();
-            this.faded(g, tier > openTier, () -> paintFrameName(g, frame));
+            faded(g, this.tierOf(frame) > openTier, () -> TreeLinkPainter.paintFrameName(g, frame));
         }
         this.layout.badges().stream().filter(badge -> showing.shows(badge.from()) && showing.shows(badge.to()))
-                .forEach(badge -> this.paintBadge(g, badge, states, highlight));
+                .forEach(badge -> this.nodes.paintBadge(g, badge, states, highlight));
+    }
+
+    /** The tower's XP on the panel's title line, ending at {@code right}, over the border it interrupts. */
+    static void paintTitleXp(Graphics2D g, String xp, int right) {
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        g.setFont(Hud.CAPTION_FONT);
+        FontMetrics metrics = g.getFontMetrics();
+        int width = metrics.stringWidth(xp);
+        int x = right - width;
+        g.setColor(Hud.BACKGROUND);
+        g.fillRect(x - 4, 0, width + 8, metrics.getHeight());
+        g.setColor(Hud.TEXT_DIM);
+        g.drawString(xp, x, metrics.getAscent());
+    }
+
+    private int tierOf(Frame frame) {
+        return this.tree.node(frame.cluster().memberIds().getFirst()).orElseThrow().tier();
+    }
+
+    /** Whether one of the cluster's members is owned. */
+    private boolean taken(Frame frame, Map<UpgradeNode, UpgradeNodeState> states) {
+        return frame.cluster().memberIds().stream().map(id -> this.tree.node(id).orElseThrow())
+                .anyMatch(member -> states.get(member).look() == Look.OWNED);
     }
 
     /** {@code paint} at the locked tiers' alpha when {@code locked}. */
-    private void faded(Graphics2D g, boolean locked, Runnable paint) {
+    private static void faded(Graphics2D g, boolean locked, Runnable paint) {
         if (!locked) {
             paint.run();
             return;
@@ -216,334 +123,5 @@ final class UpgradeTreePainter {
         } finally {
             g.setComposite(was);
         }
-    }
-
-    /** The band's ground and its numeral strip: the numeral, and at its foot the key chip that buys its singles. */
-    private void paintBand(Graphics2D g, Band band, boolean open, Floor floor) {
-        Color tower = this.towerColor();
-        float left = UpgradeTreeLayout.BAND_X;
-        float right = UpgradeTreeLayout.WIDTH - UpgradeTreeLayout.BAND_X;
-        float height = band.bottom() - band.top();
-        boolean hovered = switch (floor) {
-            case Floor.Singles singles -> singles.hovered();
-            case Floor.Gate _, Floor.Bought _, Floor.Empty _ -> false;
-        };
-        Color edge = open ? Hud.mix(tower, BAND_FILL, 0.55f) : BAND_LINE;
-        Shape ground = new RoundRectangle2D.Float(left + 0.5f, band.top() + 0.5f, right - left - 1f, height - 1f, 8f,
-                8f);
-        g.setColor(BAND_FILL);
-        g.fill(ground);
-        Color strip = open ? Hud.mix(tower, BAND_FILL, 0.82f) : LOCKED_STRIP;
-        g.setColor(hovered ? Hud.mix(strip, WHITE, 0.1f) : strip);
-        g.fill(new RoundRectangle2D.Float(left + 0.5f, band.top() + 0.5f, UpgradeTreeLayout.NUMERAL_WIDTH,
-                height - 1f, 7f, 7f));
-        g.setStroke(new BasicStroke(1f));
-        g.setColor(edge);
-        g.draw(ground);
-        float numeralEdge = left + UpgradeTreeLayout.NUMERAL_WIDTH + 0.5f;
-        g.draw(new Line2D.Float(numeralEdge, band.top(), numeralEdge, band.bottom()));
-        String numeral = UpgradeTier.numeralOf(band.tier());
-        float centre = left + UpgradeTreeLayout.NUMERAL_WIDTH / 2;
-        g.setColor(open ? tower : GLOSS);
-        centred(g, numeral, numeral.length() > 2 ? SMALL_NUMERAL_FONT : NUMERAL_FONT, centre,
-                band.top() + (height - CHIP_HEIGHT - CHIP_BOTTOM) / 2 + 5.5f);
-        this.paintKeyChip(g, band, floor, centre, hovered);
-    }
-
-    /**
-     * The tier's digit key in the one chip: plain while it buys singles (red ink when the credits cover none), a tick
-     * in the tower's colour once they are all owned, disabled while the tier is locked, and absent when there is
-     * nothing to buy.
-     */
-    private void paintKeyChip(Graphics2D g, Band band, Floor floor, float centre, boolean hovered) {
-        String key = String.valueOf(GameKey.singlesKey(band.tier()));
-        Color border;
-        Color ink;
-        switch (floor) {
-            case Floor.Gate _ -> {
-                border = Hud.BORDER_DISABLED;
-                ink = Hud.TEXT_DISABLED;
-            }
-            case Floor.Singles singles -> {
-                border = hovered ? Hud.BORDER_HOVER : Hud.CHIP_BORDER;
-                ink = singles.shortOfCash() ? SHORT : FOREGROUND;
-            }
-            case Floor.Bought _ -> {
-                border = this.towerColor();
-                ink = this.towerColor();
-                key = "✓";
-            }
-            case Floor.Empty _ -> {
-                return;
-            }
-        }
-        Hud.paintChipCentred(g, key, Math.round(centre), band.bottom() - CHIP_BOTTOM - CHIP_HEIGHT, border, ink);
-    }
-
-    /** A locked tier's gate in the gap under its band: a track across, filled as far as the tower's XP has come. */
-    private static void paintGate(Graphics2D g, Band band, Floor.Gate gate) {
-        float y = band.gateY();
-        float left = UpgradeTreeLayout.BAND_X + 2f;
-        float right = UpgradeTreeLayout.WIDTH - UpgradeTreeLayout.BAND_X - 2f;
-        float share = gate.needed() == 0 ? 1f : Math.min(1f, gate.xp() / (float) gate.needed());
-        g.setColor(TRACK);
-        g.fill(new RoundRectangle2D.Float(left, y - 1f, right - left, 2f, 2f, 2f));
-        g.setColor(DIM);
-        g.fill(new RoundRectangle2D.Float(left, y - 1f, (right - left) * share, 2f, 2f, 2f));
-    }
-
-    /** The gap under {@code band}, where its gate line runs: hovering it tells the gate's numbers. */
-    static Rectangle2D.Float gateBox(Band band) {
-        return new Rectangle2D.Float(UpgradeTreeLayout.BAND_X, band.bottom(),
-                UpgradeTreeLayout.WIDTH - 2 * UpgradeTreeLayout.BAND_X, UpgradeTreeLayout.GAP);
-    }
-
-    private void paintFrame(Graphics2D g, Frame frame, Map<UpgradeNode, UpgradeNodeState> states) {
-        boolean taken = frame.cluster().memberIds().stream().map(id -> this.tree.node(id).orElseThrow())
-                .anyMatch(member -> states.get(member).look() == Look.OWNED);
-        Shape box = new RoundRectangle2D.Float(frame.box().left(), frame.box().top(), frame.box().right() - frame.box().left(),
-                frame.box().bottom() - frame.box().top(), 16f, 16f);
-        g.setColor(BAND_FILL);
-        g.fill(box);
-        g.setColor(taken ? FRAME_TAKEN : FRAME_IDLE);
-        g.setStroke(taken ? new BasicStroke(1f) : dashed(1f, 4f, 3f));
-        g.draw(box);
-    }
-
-    /** The frame's name over its top edge, painted after the nodes so a member's corner mark never hides it. */
-    private static void paintFrameName(Graphics2D g, Frame frame) {
-        g.setFont(FRAME_FONT);
-        String name = frame.cluster().name();
-        float width = g.getFontMetrics().stringWidth(name);
-        g.setColor(BAND_FILL);
-        g.fill(new Rectangle2D.Float(frame.box().left() + 5f, frame.box().top() - 6f, width + 6f, 11f));
-        g.setColor(GLOSS);
-        g.drawString(name, frame.box().left() + 8f, frame.box().top() + 4f);
-    }
-
-    private void paintLink(Graphics2D g, Link link, Map<UpgradeNode, UpgradeNodeState> states, Highlight highlight) {
-        Path2D.Float path = new Path2D.Float();
-        List<Point> points = link.path();
-        path.moveTo(points.getFirst().x(), points.getFirst().y());
-        points.subList(1, points.size()).forEach(point -> path.lineTo(point.x(), point.y()));
-        g.setColor(BAND_FILL);
-        g.setStroke(new BasicStroke(4f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
-        g.draw(path);
-        Color color = LINK_IDLE;
-        Stroke stroke = new BasicStroke(2f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND);
-        if (highlight.any(link.to(), Mark.DROP)) {
-            color = DROP;
-            stroke = dashed(2f, 4f, 4f);
-        } else if (highlight.any(link.to(), Mark.PATH)) {
-            color = WHITE;
-            stroke = new BasicStroke(2f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND);
-        } else if (owns(link.from(), states)) {
-            color = LINK_LIT;
-        } else if (link.to().nodes().stream().allMatch(node -> isOut(states.get(node).look()))) {
-            color = LINK_OUT;
-        }
-        g.setColor(color);
-        g.setStroke(stroke);
-        g.draw(path);
-    }
-
-    /** The need's glyph in a small circle on the needing node's corner, lit as a link would be. */
-    private void paintBadge(Graphics2D g, Badge badge, Map<UpgradeNode, UpgradeNodeState> states,
-                            Highlight highlight) {
-        boolean met = owns(badge.from(), states);
-        Color ring = met ? this.towerColor() : NEED_INK;
-        if (highlight.any(badge.to(), Mark.DROP) || highlight.any(badge.from(), Mark.DROP)) {
-            ring = DROP;
-        } else if (highlight.any(badge.to(), Mark.PATH) || highlight.any(badge.from(), Mark.PATH)) {
-            ring = WHITE;
-        }
-        float r = UpgradeTreeLayout.BADGE;
-        Shape circle = new Ellipse2D.Float(badge.x() - r, badge.y() - r, 2 * r, 2 * r);
-        g.setColor(TAG_FILL);
-        g.fill(circle);
-        g.setColor(ring);
-        g.setStroke(new BasicStroke(ring == WHITE ? 2f : 1f));
-        g.draw(circle);
-        UpgradeNode source = badge.from().nodes().stream().filter(node -> states.get(node).look() == Look.OWNED)
-                .findFirst().orElse(badge.from().nodes().getFirst());
-        this.paintGlyph(g, source, badge.x() - 5.5f, badge.y() - 5.5f, 11f, met ? this.towerColor() : NEED_INK,
-                TAG_FILL);
-    }
-
-    private void paintNode(Graphics2D g, UpgradeNode node, Spot spot, UpgradeNodeState state, Highlight highlight) {
-        Look look = state.look();
-        Color tower = this.towerColor();
-        boolean hovered = highlight.hovered().filter(node::equals).isPresent();
-        boolean round = !state.ability();
-        Shape box = shapeOf(spot, 0f, round);
-        Color fill = look == Look.OWNED ? Hud.mix(NODE_FILL, tower, Hud.SELECTED_TINT) : NODE_FILL;
-        g.setColor(fill);
-        g.fill(box);
-        if (look == Look.SWITCHABLE) {
-            paintHatch(g, box, spot);
-        }
-        float inset = round ? 8.5f : 6f;
-        float size = spot.size() - 2 * inset;
-        Color ink = inkOf(look, tower);
-        boolean tierNode = this.tree.tierNodeOf(node.tier()).filter(node::equals).isPresent();
-        if (tierNode) {
-            g.setColor(ink);
-            centred(g, UpgradeTier.numeralOf(node.tier()), NUMERAL_FONT, spot.x(), spot.y() + 5.5f);
-        } else {
-            this.paintGlyph(g, node, spot.x() - size / 2, spot.y() - size / 2, size, ink,
-                    look == Look.SWITCHABLE ? HATCH_FILL : fill);
-        }
-        IconFace face = TermLooks.faceOfLine(this.type, this.tree.artNodeOf(node), this.tree.levelOf(node));
-        if (!tierNode && !face.numeral().isEmpty()) {
-            g.setColor(ink);
-            g.setFont(LINE_NUMERAL_FONT);
-            float right = spot.x() + spot.size() / 2 - (round ? 8f : 4f);
-            g.drawString(face.numeral(), right - g.getFontMetrics().stringWidth(face.numeral()),
-                    spot.y() - spot.size() / 2 + 10.5f);
-        }
-        Color border = borderOf(look, tower);
-        g.setColor(hovered ? Hud.mix(border, WHITE, HOVER_BORDER) : border);
-        float width = look == Look.OWNED ? BuyTileLook.BORDER_TAKEN : BuyTileLook.BORDER;
-        g.setStroke(new BasicStroke(width));
-        g.draw(shapeOf(spot, -width / 2, round));
-        if (highlight.is(node, Mark.PATH) || highlight.is(node, Mark.DROP)) {
-            Color edge = highlight.is(node, Mark.PATH) ? WHITE : DROP;
-            g.setColor(Hud.withAlpha(edge, 0.35f));
-            g.setStroke(new BasicStroke(5f));
-            g.draw(shapeOf(spot, 3.5f, round));
-            g.setColor(edge);
-            g.setStroke(new BasicStroke(2f));
-            g.draw(shapeOf(spot, 3f, round));
-        }
-        if (highlight.is(node, Mark.CRACK)) {
-            paintCracks(g, spot);
-        }
-        if (state.unused()) {
-            CashMark.paint(g, spot.x() + spot.size() / 2 - 1f, spot.y() - spot.size() / 2 + 1f, CASH_BADGE);
-        }
-        if (look == Look.OWNED || node.price() > 0) {
-            this.paintTag(node, g, spot, look);
-        }
-    }
-
-    /** A shared slot before its cluster's pick: a dashed outline holding a question mark. */
-    private static void paintEmptySlot(Graphics2D g, Spot spot, boolean hovered) {
-        Shape box = shapeOf(spot, -0.5f, false);
-        g.setColor(NODE_FILL);
-        g.fill(box);
-        g.setColor(hovered ? Hud.mix(NEED_BORDER, WHITE, HOVER_BORDER) : NEED_BORDER);
-        g.setStroke(dashed(1f, 4f, 3f));
-        g.draw(box);
-        g.setColor(hovered ? NEED_INK.brighter() : NEED_INK);
-        centred(g, "?", NUMERAL_FONT, spot.x(), spot.y() + 5.5f);
-    }
-
-    /** The price on the node's bottom edge, or a tick once owned. */
-    private void paintTag(UpgradeNode node, Graphics2D g, Spot spot, Look look) {
-        BuyTileLook.paintTag(g, spot.x(), spot.y() + spot.size() / 2, node.price(), switch (look) {
-            case OWNED -> BuyTileLook.Tone.OWNED;
-            case BUYABLE -> BuyTileLook.Tone.BUYABLE;
-            case SHORT_OF_CASH -> BuyTileLook.Tone.SHORT_OF_CASH;
-            case NEEDS_PREVIOUS, SWITCHABLE, TIER_LOCKED, LOCKED_OUT -> BuyTileLook.Tone.UNAVAILABLE;
-        }, this.towerColor());
-    }
-
-    private void paintGlyph(Graphics2D g, UpgradeNode node, float x, float y, float size, Color ink, Color fill) {
-        IconFace face = TermLooks.faceOfLine(this.type, this.tree.artNodeOf(node), this.tree.levelOf(node));
-        Graphics2D symbol = (Graphics2D) g.create();
-        try {
-            symbol.translate(x, y);
-            float k = size / TermIconPainter.ROW;
-            symbol.scale(k, k);
-            TermIconPainter.paintBareSymbol(symbol, face, TermIconPainter.ROW, ink, fill);
-        } finally {
-            symbol.dispose();
-        }
-    }
-
-    private Color towerColor() {
-        return TowerLooks.color(this.look);
-    }
-
-    private static boolean owns(End end, Map<UpgradeNode, UpgradeNodeState> states) {
-        return end.nodes().stream().anyMatch(node -> states.get(node).look() == Look.OWNED);
-    }
-
-    private static boolean isOut(Look look) {
-        return look == Look.LOCKED_OUT || look == Look.SWITCHABLE;
-    }
-
-    private static void paintHatch(Graphics2D g, Shape box, Spot spot) {
-        Graphics2D hatch = (Graphics2D) g.create();
-        try {
-            hatch.clip(box);
-            hatch.setColor(HATCH_FILL);
-            hatch.fill(box);
-            hatch.setColor(HATCH);
-            hatch.setStroke(new BasicStroke(2.5f));
-            float left = spot.x() - spot.size() / 2;
-            float top = spot.y() - spot.size() / 2;
-            for (float d = -spot.size(); d < spot.size(); d += 5f) {
-                hatch.draw(new Line2D.Float(left + d, top + spot.size(), left + d + spot.size(), top));
-            }
-        } finally {
-            hatch.dispose();
-        }
-    }
-
-    private static void paintCracks(Graphics2D g, Spot spot) {
-        float left = spot.x() - spot.size() / 2;
-        float top = spot.y() - spot.size() / 2;
-        float size = spot.size();
-        g.setColor(DROP);
-        g.setStroke(new BasicStroke(2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        Path2D.Float crack = new Path2D.Float();
-        crack.moveTo(left + size * 0.15f, top + size * 0.05f);
-        crack.lineTo(left + size * 0.45f, top + size * 0.45f);
-        crack.lineTo(left + size * 0.35f, top + size * 0.6f);
-        crack.lineTo(left + size * 0.7f, top + size * 0.95f);
-        crack.moveTo(left + size * 0.45f, top + size * 0.45f);
-        crack.lineTo(left + size * 0.85f, top + size * 0.3f);
-        g.draw(crack);
-    }
-
-    private static void centred(Graphics2D g, String text, Font font, float x, float baseline) {
-        g.setFont(font);
-        g.drawString(text, x - g.getFontMetrics().stringWidth(text) / 2f, baseline);
-    }
-
-    /** The node's outline grown by {@code grow} on every side: a circle for a stat, a square for an ability. */
-    private static Shape shapeOf(Spot spot, float grow, boolean round) {
-        float size = spot.size() + 2 * grow;
-        float left = spot.x() - size / 2;
-        float top = spot.y() - size / 2;
-        float corner = BuyTileLook.CORNER + grow;
-        return round ? new Ellipse2D.Float(left, top, size, size)
-                : new RoundRectangle2D.Float(left, top, size, size, corner, corner);
-    }
-
-    private static Color borderOf(Look look, Color tower) {
-        return switch (look) {
-            case OWNED -> tower;
-            case BUYABLE -> BUY_BORDER;
-            case SHORT_OF_CASH -> SHORT_BORDER;
-            case NEEDS_PREVIOUS -> NEED_BORDER;
-            case SWITCHABLE -> OTHER_BORDER;
-            case TIER_LOCKED, LOCKED_OUT -> LOCKED_BORDER;
-        };
-    }
-
-    private static Color inkOf(Look look, Color tower) {
-        return switch (look) {
-            case OWNED, BUYABLE -> tower;
-            case SHORT_OF_CASH -> Hud.mix(tower, NODE_FILL, 0.35f);
-            case NEEDS_PREVIOUS -> NEED_INK;
-            case SWITCHABLE -> OTHER_INK;
-            case TIER_LOCKED, LOCKED_OUT -> LOCKED_INK;
-        };
-    }
-
-    private static Stroke dashed(float width, float on, float off) {
-        return new BasicStroke(width, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND, 1f, new float[]{on, off}, 0f);
     }
 }

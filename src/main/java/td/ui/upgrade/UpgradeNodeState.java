@@ -6,6 +6,9 @@ import td.tower.upgrade.UpgradeState;
 import td.tower.upgrade.UpgradeTree;
 import td.world.GameWorld;
 
+import java.util.List;
+import java.util.Map;
+
 /**
  * How the Upgrades panel shows one node now, read once per refresh.
  *
@@ -45,6 +48,11 @@ record UpgradeNodeState(UpgradeNode node, Look look, boolean ability, boolean un
                 : lookOf(node, tower, world, tree, owned);
         return new UpgradeNodeState(node, look, ability,
                 look == Look.OWNED && !tree.isGranted(node) && tower.use().isUnused(node));
+    }
+
+    /** Whether any of {@code nodes} is owned in {@code states}. */
+    static boolean anyOwned(List<UpgradeNode> nodes, Map<UpgradeNode, UpgradeNodeState> states) {
+        return nodes.stream().anyMatch(node -> states.get(node).look() == Look.OWNED);
     }
 
     private static Look lookOf(UpgradeNode node, Tower tower, GameWorld world, UpgradeTree tree, UpgradeState owned) {

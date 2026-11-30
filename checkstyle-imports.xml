@@ -277,7 +277,7 @@
             <file name="PanelUpgradeTree">
                 <allow pkg="javax.swing"/>
             </file>
-            <file name=".*SheetText|UpgradeTreeLayout|UpgradeTreePlans?|UpgradeHover|UpgradeNodeState|UpgradeOffer"
+            <file name=".*SheetText|UpgradeTreeLayout|UpgradeTreePlans?|UpgradeHover|UpgradeHighlight|UpgradeNodeState|UpgradeOffer|TierFloors?"
                   regex="true">
                 <disallow pkg="javax.swing"/>
                 <disallow pkg="java.awt"/>

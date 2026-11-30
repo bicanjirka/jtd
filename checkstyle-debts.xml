@@ -6,7 +6,7 @@
 <!--
   Files that owed a rule on the day the rule was written. The list only shrinks: paying a debt deletes its line in
   the same commit, and no line is ever added. What each file owes and how to pay it is in TODO.md
-  ("Six files still owe a Checkstyle rule").
+  ("Four files still owe a Checkstyle rule").
 -->
 <suppressions>
     <!-- Coupling: a class that knows more than thirty other types. -->
@@ -14,6 +14,4 @@
     <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]mortar[\\/]MortarTower\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]tower[\\/]burst[\\/]BurstTower\.java$"/>
     <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]render[\\/]DrawHeight\.java$"/>
-    <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]upgrade[\\/]PanelUpgradeTree\.java$"/>
-    <suppress id="fanOut" files="[\\/]td[\\/]ui[\\/]upgrade[\\/]UpgradeTreePainter\.java$"/>
 </suppressions>
