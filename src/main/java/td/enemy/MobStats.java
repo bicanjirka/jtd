@@ -1,0 +1,110 @@
+package td.enemy;
+
+import td.damage.DamageUnits;
+import td.effect.ActiveEffects;
+import td.stat.BaseStats;
+import td.stat.EnemyStat;
+import td.stat.StatAccumulator;
+import td.stat.StatModifier;
+import td.stat.StatSheet;
+import td.stat.StatView;
+import td.util.ThreadConfined;
+
+import java.util.List;
+
+/**
+ * What one mob's stats resolve to: what it was born with, changed by its traits as they read it now, by the effects on
+ * it and by standing still to cast. A value is kept until something it follows changes, which whoever changes it says
+ * with {@link #invalidate()}.
+ * <p>
+ * The mob hands this part out as it is: readers outside the package see only a stat's value.
+ */
+@ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
+public final class MobStats implements StatView {
+
+    private static final StatModifier STANDING_STILL = StatModifier.setTo(0f);
+
+    private final BaseStats<EnemyStat> base;
+    private final List<Trait> traits;
+    private final boolean readsAllies;
+    private final MobHealth health;
+    private final MobCasting casting;
+    private final ActiveEffects effects;
+    private final StatSheet sheet;
+
+    private int alliesNearby;
+
+    MobStats(BaseStats<EnemyStat> base, List<Trait> traits, MobHealth health, MobCasting casting, ActiveEffects effects) {
+        this.base = base;
+        this.traits = traits;
+        this.readsAllies = traits.stream().anyMatch(Trait::readsAllies);
+        this.health = health;
+        this.casting = casting;
+        this.effects = effects;
+        this.sheet = new StatSheet(base, this::contribute);
+    }
+
+    @Override
+    public float value(EnemyStat stat) {
+        return this.sheet.value(stat);
+    }
+
+    /** Something a stat follows changed: its health, an effect, its cast stance. */
+    void invalidate() {
+        this.sheet.invalidate();
+    }
+
+    /** What it was born with, before any trait or effect. */
+    BaseStats<EnemyStat> base() {
+        return this.base;
+    }
+
+    List<Trait> traits() {
+        return this.traits;
+    }
+
+    /** What its traits read of it now. */
+    TraitContext traitContext() {
+        return new TraitContext(this.health.fraction(), this.alliesNearby);
+    }
+
+    /** Whether any trait reads the allies near it, so they are worth counting. */
+    boolean readsAllies() {
+        return this.readsAllies;
+    }
+
+    /** How many allies stand near it now; a change re-derives the stats that follow it. */
+    void countAllies(int near) {
+        if (near != this.alliesNearby) {
+            this.alliesNearby = near;
+            this.sheet.invalidate();
+        }
+    }
+
+    float speed() {
+        return this.sheet.value(EnemyStat.MOVE_SPEED);
+    }
+
+    /**
+     * Fully stealthed. The one place that reads the stat, so whatever lowers stealth (a reveal)
+     * shows through to every tower and to selection at once.
+     */
+    boolean isHidden() {
+        return this.sheet.value(EnemyStat.STEALTH) >= 1f;
+    }
+
+    float armorAndPlating() {
+        return this.sheet.value(EnemyStat.ARMOR) + DamageUnits.inPoints(this.sheet.value(EnemyStat.PLATING));
+    }
+
+    private void contribute(StatAccumulator<EnemyStat> accumulator) {
+        TraitContext context = this.traitContext();
+        for (Trait trait : this.traits) {
+            trait.modifiers(context).applyTo(accumulator);
+        }
+        this.effects.contributeTo(accumulator);
+        if (this.casting.isFocused()) {
+            accumulator.add(EnemyStat.MOVE_SPEED, STANDING_STILL);
+        }
+    }
+}

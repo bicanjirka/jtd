@@ -77,8 +77,8 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
         Map<EnemyStat, Float> baseStats = new EnumMap<>(EnemyStat.class);
         Map<EnemyStat, StatBreakdown> breakdowns = new EnumMap<>(EnemyStat.class);
         for (EnemyStat stat : EnemyStat.values()) {
-            baseStats.put(stat, mob.baseStat(stat));
-            if (StatRows.shows(stat, mob.baseStat(stat), stats.get(stat))) {
+            baseStats.put(stat, mob.stats().base().value(stat));
+            if (StatRows.shows(stat, mob.stats().base().value(stat), stats.get(stat))) {
                 breakdowns.put(stat, breakdown(mob, stat));
             }
         }
@@ -113,10 +113,10 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
      * result; for regeneration, also what spirit makes it worth, so the result is what a tick restores.
      */
     private static StatBreakdown breakdown(DefinedEnemyMob mob, EnemyStat stat) {
-        TraitContext context = mob.traitContext();
+        TraitContext context = mob.stats().traitContext();
         ActiveEffects live = mob.liveEffects();
         List<StatPart> parts = new ArrayList<>();
-        for (Trait trait : mob.traits()) {
+        for (Trait trait : mob.stats().traits()) {
             StatModifier modifier = trait.modifiers(context).get(stat);
             if (!modifier.equals(StatModifier.none())) {
                 parts.add(new StatPart(TermText.of(trait.entry().term()), 1, stat, modifier));
@@ -134,7 +134,7 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
             parts.add(new StatPart(TermText.of(EnemyStat.SPIRIT), 1, stat, StatModifier.times(worth)));
             current = current * worth;
         }
-        return StatBreakdown.resolved(stat, mob.baseStat(stat), parts, current);
+        return StatBreakdown.resolved(stat, mob.stats().base().value(stat), parts, current);
     }
 
     private static List<TraitEntry> traitEntries(EnemyDefinition definition, Predicate<TraitId> slotsBy) {

@@ -11,12 +11,7 @@ import td.effect.IceKind;
 import td.effect.ShieldGauge;
 import td.enemy.MobMoments.Moment;
 import td.path.Vec2;
-import td.stat.BaseStats;
 import td.stat.EnemyStat;
-import td.stat.StatAccumulator;
-import td.stat.StatModifier;
-import td.stat.StatSheet;
-import td.stat.StatView;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 
@@ -38,12 +33,8 @@ import java.util.Set;
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class DefinedEnemyMob implements EnemyMob {
 
-    private static final StatModifier STANDING_STILL = StatModifier.setTo(0f);
-
     private final GameWorld gameWorld;
     private final EnemyDefinition definition;
-    private final List<Trait> traits;
-    private final boolean readsAllies;
     private final Rank rank;
     private final int price;
     private final float pay;
@@ -51,7 +42,7 @@ public final class DefinedEnemyMob implements EnemyMob {
     private final float bodyScale;
     private final MobAbilities abilities;
     private final MobEffects effects;
-    // The effects' own live set, read on every query and by the sheet.
+    // The one live set: its effects change it, its stats and every query read it.
     private final ActiveEffects activeEffects;
     private final PathMotion motion;
     private final BodyPose pose;
@@ -59,8 +50,7 @@ public final class DefinedEnemyMob implements EnemyMob {
     private final MobHealth health;
     private final HitLanding landing;
     private final MobRecovery recovery;
-    private final StatSheet stats;
-    private final BaseStats<EnemyStat> base;
+    private final MobStats stats;
     private final long id;
 
     private EnemyInspection.Fate fate = EnemyInspection.Fate.ALIVE;
@@ -73,15 +63,12 @@ public final class DefinedEnemyMob implements EnemyMob {
     // Counts from spawn, so a fresh mob does not trivially satisfy an idle threshold.
     private int ticksSinceLastHit;
     private int dodges;
-    private int alliesNearby;
     private MobObserver observer = MobObserver.off();
 
     public DefinedEnemyMob(EnemyDefinition definition, GameWorld gameWorld, SpawnParameters spawnParameters, Rank rank) {
         this.gameWorld = gameWorld;
         this.id = gameWorld.enemies().recordBirth();
         this.definition = definition;
-        this.traits = definition.traitsFor(gameWorld.damageTally().mix());
-        this.readsAllies = this.traits.stream().anyMatch(Trait::readsAllies);
         this.rank = rank;
         this.price = spawnParameters.price();
         this.pay = spawnParameters.pay();
@@ -90,13 +77,13 @@ public final class DefinedEnemyMob implements EnemyMob {
                 * gameWorld.playtestRules().enemyHealthScale());
         this.health = new MobHealth(DamageUnits.ofPoints(healthPoints));
         this.pathIndex = spawnParameters.pathIndex();
-        this.base = definition.baseStats()
-                .with(EnemyStat.MOVE_SPEED, definition.baseSpeed() * spawnParameters.speedMultiplier());
-        // Before the stats: they read whether it stands still to cast.
         this.abilities = new MobAbilities(definition.abilities());
-        this.stats = new StatSheet(this.base, this::contributeStats);
-        this.effects = new MobEffects(this.traits, rank, this.stats);
-        this.activeEffects = this.effects.live();
+        // Made here because the stats read the effects and the effects read the stats.
+        this.activeEffects = new ActiveEffects();
+        this.stats = new MobStats(
+                definition.baseStats().with(EnemyStat.MOVE_SPEED, definition.baseSpeed() * spawnParameters.speedMultiplier()),
+                definition.traitsFor(gameWorld.damageTally().mix()), this.health, this.abilities.casting(), this.activeEffects);
+        this.effects = new MobEffects(this.activeEffects, this.stats, rank);
         this.landing = new HitLanding(this.health, this.activeEffects, this.moments, this.stats, gameWorld.random(),
                 gameWorld.damageTally());
         this.recovery = new MobRecovery(this.health, this.effects, this.moments, this.stats, this::kill);
@@ -146,7 +133,7 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     /** Its health, every stat, its traits and its effects, for its trace. */
     private MobSnapshot snapshot() {
-        return MobSnapshot.of(this.health.current(), this.base, this.stats, this.traits, this.activeEffects);
+        return MobSnapshot.of(this.health.current(), this.stats.base(), this.stats, this.stats.traits(), this.activeEffects);
     }
 
     /** Hands its events to {@code observer} from now on, starting with a full snapshot. */
@@ -252,10 +239,6 @@ public final class DefinedEnemyMob implements EnemyMob {
         return this.definition.supportAura();
     }
 
-    public List<Trait> traits() {
-        return this.traits;
-    }
-
     public double getX() {
         return this.motion.x();
     }
@@ -328,7 +311,7 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     /** Resolved {@link EnemyStat#MOVE_SPEED}, after traits and effects. */
     public float getSpeed() {
-        return this.stats.value(EnemyStat.MOVE_SPEED);
+        return this.stats.speed();
     }
 
     @Override
@@ -336,14 +319,9 @@ public final class DefinedEnemyMob implements EnemyMob {
         return this.motion.positionAfter(this.getSpeed() * ticks);
     }
 
-    /** This mob's resolved stats. */
-    public StatView stats() {
+    /** What its stats resolve to now, and for the inspection what they are made of. */
+    public MobStats stats() {
         return this.stats;
-    }
-
-    /** What {@code stat} is before any trait or effect. */
-    float baseStat(EnemyStat stat) {
-        return this.base.value(stat);
     }
 
     /** The board's cell size in pixels. */
@@ -371,17 +349,6 @@ public final class DefinedEnemyMob implements EnemyMob {
     /** The effects on it, for the inspection to read in place of a forward per query. */
     ActiveEffects liveEffects() {
         return this.activeEffects;
-    }
-
-    private void contributeStats(StatAccumulator<EnemyStat> accumulator) {
-        TraitContext context = this.traitContext();
-        for (Trait trait : this.traits) {
-            trait.modifiers(context).applyTo(accumulator);
-        }
-        this.activeEffects.contributeTo(accumulator);
-        if (this.abilities.isFocused()) {
-            accumulator.add(EnemyStat.MOVE_SPEED, STANDING_STILL);
-        }
     }
 
     /** Applies what {@link EffectAdmission} makes of the effect; a heal it had when Backlash lands strikes at once. */
@@ -429,7 +396,7 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     @Override
     public float armorAndPlating() {
-        return this.stats.value(EnemyStat.ARMOR) + DamageUnits.inPoints(this.stats.value(EnemyStat.PLATING));
+        return this.stats.armorAndPlating();
     }
 
     public void breakShield(float fraction) {
@@ -494,13 +461,9 @@ public final class DefinedEnemyMob implements EnemyMob {
         return this.stage == LifeStage.LIVE && this.onBoard;
     }
 
-    /**
-     * Fully stealthed. The one place that reads the stat, so whatever lowers stealth (a reveal)
-     * shows through to every tower and to selection at once.
-     */
     @Override
     public boolean isHidden() {
-        return this.stats.value(EnemyStat.STEALTH) >= 1f;
+        return this.stats.isHidden();
     }
 
     @Override
@@ -564,11 +527,6 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.gameWorld.enemies().reportEnded(this);
     }
 
-    /** What its traits read of it now. */
-    TraitContext traitContext() {
-        return new TraitContext(this.getHealthFraction(), this.alliesNearby);
-    }
-
     /** How many hits it has dodged. */
     int dodges() {
         return this.dodges;
@@ -600,7 +558,7 @@ public final class DefinedEnemyMob implements EnemyMob {
             return;
         }
         // Read before tick(): an effect in its last tick must still slow this tick's movement.
-        float speed = this.stats.value(EnemyStat.MOVE_SPEED);
+        float speed = this.stats.speed();
         this.effects.tickFreezeMeter();
         boolean healthChanged = this.recovery.regenerate(this.observer);
         this.effects.tickTurnedHeals();
@@ -668,17 +626,12 @@ public final class DefinedEnemyMob implements EnemyMob {
         }
     }
 
-    /** Only for a mob whose traits read it; a change re-derives the stats that follow it. */
+    /** Only for a mob whose traits read it. */
     private void countAlliesNearby() {
-        if (!this.readsAllies) {
-            return;
-        }
-        int near = this.onBoard
-                ? this.gameWorld.enemies().liveNear(this, TraitContext.ALLY_REACH_CELLS * this.gameWorld.getBoard().scale())
-                : 0;
-        if (near != this.alliesNearby) {
-            this.alliesNearby = near;
-            this.stats.invalidate();
+        if (this.stats.readsAllies()) {
+            this.stats.countAllies(this.onBoard
+                    ? this.gameWorld.enemies().liveNear(this, TraitContext.ALLY_REACH_CELLS * this.gameWorld.getBoard().scale())
+                    : 0);
         }
     }
 

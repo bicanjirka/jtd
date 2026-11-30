@@ -4,7 +4,6 @@ import td.effect.EffectKind;
 import td.enemy.MobMoments.Moment;
 import td.stat.EnemyStat;
 import td.stat.StatCurves;
-import td.stat.StatSheet;
 import td.util.ThreadConfined;
 
 /**
@@ -18,11 +17,11 @@ final class MobRecovery {
     private final MobHealth health;
     private final MobEffects effects;
     private final MobMoments moments;
-    private final StatSheet stats;
+    private final MobStats stats;
     private final Runnable crumbledAway;
 
     /** @param crumbledAway how the mob dies when a crumble takes the last of its health */
-    MobRecovery(MobHealth health, MobEffects effects, MobMoments moments, StatSheet stats, Runnable crumbledAway) {
+    MobRecovery(MobHealth health, MobEffects effects, MobMoments moments, MobStats stats, Runnable crumbledAway) {
         this.health = health;
         this.effects = effects;
         this.moments = moments;

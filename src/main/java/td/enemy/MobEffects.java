@@ -10,10 +10,8 @@ import td.effect.IceKind;
 import td.effect.TurnedHeals;
 import td.stat.EnemyStat;
 import td.stat.StatCurves;
-import td.stat.StatSheet;
 import td.util.ThreadConfined;
 
-import java.util.List;
 import java.util.OptionalDouble;
 
 /**
@@ -25,17 +23,21 @@ import java.util.OptionalDouble;
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class MobEffects {
 
-    private final ActiveEffects live = new ActiveEffects();
+    private final ActiveEffects live;
     private final TurnedHeals turnedHeals = new TurnedHeals();
     private final EffectAdmission admission;
     private final FreezeMeter freezeMeter;
-    private final StatSheet stats;
+    private final MobStats stats;
 
     private IceKind lastIce = IceKind.FROST;
 
-    /** @param stats the mob's sheet, which reads these effects and is marked stale by each change */
-    MobEffects(List<Trait> traits, Rank rank, StatSheet stats) {
-        this.admission = new EffectAdmission(traits);
+    /**
+     * @param live  the set these effects are kept in, empty and shared with {@code stats}
+     * @param stats the mob's stats, which read {@code live} and are marked stale by each change
+     */
+    MobEffects(ActiveEffects live, MobStats stats, Rank rank) {
+        this.live = live;
+        this.admission = new EffectAdmission(stats.traits());
         this.freezeMeter = new FreezeMeter(rank.freezeDrain());
         this.stats = stats;
     }

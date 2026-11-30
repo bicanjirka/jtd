@@ -129,7 +129,7 @@ class EnemyInspectionTest {
     @Test
     void theArmorBreakdownListsBaseEachSourceAndResult() {
         DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("armored").withArmor(30f));
-        float base = mob.baseStat(EnemyStat.ARMOR);
+        float base = mob.stats().base().value(EnemyStat.ARMOR);
         mob.applyEffect(Effect.sundered(2));
 
         StatBreakdown armor = mob.inspect().breakdowns().get(EnemyStat.ARMOR);
