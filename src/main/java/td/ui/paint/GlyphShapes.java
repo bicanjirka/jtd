@@ -59,13 +59,6 @@ public final class GlyphShapes {
         return p;
     }
 
-    /** A ring with {@code innerFraction} of {@code size} cut out. */
-    public static Shape ringShape(float size, float innerFraction) {
-        Area ring = new Area(circleShape(size));
-        ring.subtract(new Area(circleShape(size * innerFraction)));
-        return ring;
-    }
-
     public static Shape starShape(int points, float outerRadius, float innerRadius) {
         GeneralPath p = new GeneralPath();
         for (int i = 0; i < points * 2; i++) {
