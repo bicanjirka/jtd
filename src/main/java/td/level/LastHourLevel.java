@@ -133,23 +133,23 @@ final class LastHourLevel {
                     .withInsulation(1f)
                     .withIdentifiedTraits(List.of(IdentifiedTrait.named("hurtSpeed", new HurtSpeedTrait(1.3f))))
                     .withIdentifiedAbilities(List.of(
-                            panicShield(70f),
+                            panicShield(34f),
                             IdentifiedAbility.named("splitOnDeath",
                                     new Ability(AbilityTerm.SPLIT, new OnDeathTrigger(), new SpawnEnemiesAction("sandling", 2, false))))),
                     RankGrowth.stepped(190, 560, 1250, 2100).paying(10, 15, 18, 18))
             .thenAt(Rank.SOLDIER, e -> e
-                    .withAdditionalAbilities(List.of(panicShield(126f))))
+                    .withAdditionalAbilities(List.of(panicShield(59f))))
             .thenAt(Rank.VETERAN, e -> e
                     .withStats(10f, 10f, 2f, 2f, 10f, 0f, 50f, 20f)
-                    .withAdditionalAbilities(List.of(panicShield(224f))))
+                    .withAdditionalAbilities(List.of(panicShield(175f))))
             .thenAt(Rank.ELITE, e -> e
                     .withStats(25f, 25f, 6f, 6f, 25f, 0f, 100f, 30f)
                     .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.DAZED))))
-                    .withAdditionalAbilities(List.of(panicShield(400f))))
+                    .withAdditionalAbilities(List.of(panicShield(390f))))
             .thenAt(Rank.BOSS, e -> e
                     .withStats(55f, 40f, 10f, 6f, 25f, 0f, 100f, 50f)
                     .withAdditionalTraits(List.of(IdentifiedTrait.named("hurtSpeed", new HurtSpeedTrait(1.9f))))
-                    .withAdditionalAbilities(List.of(panicShield(740f))))
+                    .withAdditionalAbilities(List.of(panicShield(656f))))
             .build();
 
     /** A shield that holds until broken, once it is badly wounded. */

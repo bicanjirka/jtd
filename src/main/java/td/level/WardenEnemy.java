@@ -110,7 +110,7 @@ final class WardenEnemy {
                         new ApplyEffectAction(ShieldTemplate.untilBroken(1000), new RadiusTarget(4.6875f)))),
                 // Re-arms after each hit, so it fires every time it is left alone, not just once.
                 IdentifiedAbility.anonymous(new Ability(AbilityTerm.RECOVER, new TimeSinceLastHitTrigger(200),
-                        new ApplyEffectAction(new HealTemplate(health * 0.004f, 100), new SelfTarget()))),
+                        new ApplyEffectAction(new HealTemplate(health * 0.001f, 100), new SelfTarget()))),
                 IdentifiedAbility.anonymous(new Ability(AbilityTerm.HARDEN, new OnCriticalHitTakenTrigger(),
                         new ApplyEffectAction(new ShieldTemplate(100f, 40), new SelfTarget())))));
         abilities.add(IdentifiedAbility.anonymous(new Ability(AbilityTerm.LAY_EGG, new OnDeathTrigger(),

@@ -398,26 +398,21 @@ under two minutes.
 
 ## Enemy features
 
-### Enemy traits/abilities numbers are unbalanced placeholders
+### The bosses' ability numbers are only estimated
 
-Every number introduced by the data-driven enemy model - `HurtSpeedTrait`'s factors, and the
-Warden/egg chain's health, price, ability intervals, shield percentages/radii and
-`EGG_HATCH_DELAY_TICKS` - was chosen to be plausible, not tuned, the same situation the
-tower-upgrade and new-tower-numbers entries above were in before their own balance passes.
+The heals and shields of the ranked enemies and the Warding affix are set as shares of the same rank's Walker (an
+ally heal about 4% of it a second, a death heal about 40%, a cast or death shield about 30%) or of the enemy's own
+health (a self-heal about a fifth a second, a panic shield a quarter), and weighed with `EnemyPowerReport`. What the
+report cannot weigh is a boss's: one enemy alone on a test lane says little about a boss fight, and an idle heal
+never fires against the rig, which never leaves an enemy alone.
 
-- Heals are starting values, meant to be visibly significant: the Mender's ally heal, self-heal and last rites,
-  the Warden's neglect heal, the Runner boss's idle heal and the Frenzy Spawnling's death heal.
-- Shields are absorb pools with starting values: the Warden's magic self-shield, its ally shield and crit-survived
-  shield, the Warding affix's ally shield and the Reaver's panic shield.
-- Every ranked enemy's health and bounty are no longer placeholders: they are weighed against the Walker
-  (`docs/BALANCE.md`). The numbers inside a trait or an ability, and every unique boss's, still are.
-- **Where:** the enemy classes (`WardenEnemy` and the others in `td.enemy`), `HurtSpeedTrait`.
-- **Approach:** play The Amber Hive through to the Warden encounter (and the other two levels,
-  once they get their own late-game content) repeatedly, adjusting values until the chain and
-  the migrated traits feel meaningfully tuned rather than placeholder guesses - no code or
-  architecture change needed, every number here is already a named constant. `EnemyPowerReport --kinds <it>`
-  and the dev panel (`README.md`) make this cheap to actually do: its wave script box spawns the Warden chain's
-  stages on demand without playing up to them first.
+- **Where:** `WardenEnemy` (Recover, Harden, Arcane Ward, Aegis, the Drones it calls, the eggs' hatch and health),
+  the Runner boss's Recover and the Frenzy Spawnling in `RunnerEnemy`, the other unique enemies under `td.level`.
+- **Approach:** `PlayCheck --level hive` on several seeds for the Warden encounter, reading the last round's leaks
+  and how close the best effort comes; the dev panel's wave script box spawns a stage on demand. Harden measured
+  as a share of health (1% to 3%) made the Warden far tougher against crits in the enemy report, so it stays a flat
+  shield. Separately, the Mortar alone survives The Amber Hive on some seeds (seed 2, before and after this tuning),
+  which the play check's rule forbids.
 
 ### Affix numbers are unbalanced placeholders
 

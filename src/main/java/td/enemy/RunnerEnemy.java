@@ -46,7 +46,7 @@ final class RunnerEnemy {
                                 IdentifiedAbility.anonymous(new Ability(AbilityTerm.SWARM, new HealthThresholdTrigger(0.5f),
                                         new SpawnEnemiesAction("frenzySpawnling", AbilitySpawnShape.brood(3, 1f, 1f), false))),
                                 IdentifiedAbility.anonymous(new Ability(AbilityTerm.RECOVER, new TimeSinceLastHitTrigger(200),
-                                        new ApplyEffectAction(new HealTemplate(4f, 200), new SelfTarget()))))))
+                                        new ApplyEffectAction(new HealTemplate(3f, 200), new SelfTarget()))))))
                 .build());
         catalog.register(EnemyDefinition.of("frenzySpawnling", "Frenzy Spawnling", 440, 1, 1.28f, BodyArchetype.TRIANGLE)
                 .withDescription("Born of an enraged Runner boss; it tends its kin as it dies.")

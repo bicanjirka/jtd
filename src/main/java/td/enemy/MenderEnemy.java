@@ -25,22 +25,22 @@ final class MenderEnemy {
                         .withDescription("Keeps the rest of its wave on its feet.")
                         .withMovement(new SwingMovement())
                         .withSpirit(20f)
-                        .withIdentifiedAbilities(List.of(heal(0.3f, 40))), RankGrowth.stepped(95, 230, 520, 1050).paying(5, 8, 17, 28))
+                        .withIdentifiedAbilities(List.of(heal(0.15f, 40))), RankGrowth.stepped(95, 230, 520, 1050).paying(5, 8, 17, 28))
                 .thenAt(Rank.SOLDIER, e -> e
-                        .withAdditionalAbilities(List.of(heal(0.4f, 40), selfHeal(2f))))
+                        .withAdditionalAbilities(List.of(heal(0.28f, 40), selfHeal(1f))))
                 .thenAt(Rank.VETERAN, e -> e
                         .withSpirit(50f)
-                        .withAdditionalAbilities(List.of(heal(1f, 40), selfHeal(4f), lastRites(6f, 40),
-                                lastWard(250f))))
+                        .withAdditionalAbilities(List.of(heal(0.9f, 40), selfHeal(2.3f), lastRites(4.6f, 40),
+                                lastWard(140f))))
                 .thenAt(Rank.ELITE, e -> e
                         .withStats(25f, 25f, 0f, 2f, 5f, 0f, 25f, 100f)
                         .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(AdaptiveResist.againstDominant(100f))))
-                        .withAdditionalAbilities(List.of(heal(2f, 80), selfHeal(5f), lastRites(10f, 40),
-                                lastWard(333f))))
+                        .withAdditionalAbilities(List.of(heal(2f, 80), selfHeal(5f), lastRites(11.75f, 40),
+                                lastWard(350f))))
                 .thenAt(Rank.BOSS, e -> e
                         .withStats(40f, 40f, 0f, 5f, 5f, 0f, 40f, 100f)
                         .withoutAbility("lastWard")
-                        .withAdditionalAbilities(List.of(heal(3f, 80), selfHeal(10f), lastRites(12f, 100))))
+                        .withAdditionalAbilities(List.of(heal(4.8f, 80), selfHeal(10f), lastRites(9.6f, 100))))
                 .build());
     }
 

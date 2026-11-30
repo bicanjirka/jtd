@@ -62,7 +62,7 @@ public enum AuraAffix implements Affix {
         }
     },
     WARDING("Warding") {
-        private final RankValues<Float> points = RankValues.of(40f, 80f, 160f, 320f, 640f);
+        private final RankValues<Float> points = RankValues.of(22f, 41f, 137f, 352f, 720f);
         private final float reachCells = 3.125f;
         private final int intervalTicks = Math.round(5 * TickRate.TICKS_PER_SECOND);
         private final int holdTicks = Math.round(3 * TickRate.TICKS_PER_SECOND);

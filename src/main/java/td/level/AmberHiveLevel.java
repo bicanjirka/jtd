@@ -83,9 +83,9 @@ final class AmberHiveLevel {
                         .withDescription("Tends the brood on the march: heals it, and from Veteran wards it.");
                 return switch (rank) {
                     case GRUNT, SOLDIER -> nurse;
-                    case VETERAN -> warding(nurse, 150f);
-                    case ELITE -> warding(nurse, 250f);
-                    case BOSS -> warding(nurse, 700f);
+                    case VETERAN -> warding(nurse, 140f);
+                    case ELITE -> warding(nurse, 350f);
+                    case BOSS -> warding(nurse, 720f);
                 };
             });
 
