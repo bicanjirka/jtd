@@ -252,7 +252,7 @@
             <disallow pkg="td.ui"/>
             <disallow pkg="td.dev"/>
             <disallow pkg="javax.swing"/>
-            <file name="InfoSheetDocument|SheetPane|TooltipLayer|TooltipPanel|ConfirmPopup" regex="true">
+            <file name="InfoSheetDocument|SheetDocumentWriter|SheetPane|TooltipLayer|TooltipPanel|ConfirmPopup" regex="true">
                 <allow pkg="javax.swing"/>
             </file>
             <file name=".*Text|TermLooks|TermSheets|SlotRowLayout|TooltipChain" regex="true">

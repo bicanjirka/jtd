@@ -14,7 +14,7 @@ import td.ui.render.SheetLine;
 import td.ui.render.SheetLine.Glyph;
 import td.ui.render.SheetLine.Row;
 import td.ui.sheet.StatRowText;
-import td.ui.sheet.TowerSheetText;
+import td.ui.sheet.TowerStatText;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -84,8 +84,8 @@ final class UpgradeSheetText {
         lines.add(new SheetLine.Gap());
         offer.addsTo().ifPresent(first -> lines.add(SheetLine.Sentence.of(TermText.of("Adds to " + first + ":"))));
         offer.words().stats().forEach(bonus -> lines.add(bonus.preview()
-                .map(preview -> StatRowText.change(bonus.stat(), bonus.change(), preview, TowerSheetText.WORDING))
-                .orElseGet(() -> TowerSheetText.bonusRow(bonus))));
+                .map(preview -> StatRowText.change(bonus.stat(), bonus.change(), preview, TowerStatText.WORDING))
+                .orElseGet(() -> TowerStatText.bonusRow(bonus))));
         offer.words().sentences().forEach(text -> lines.add(SheetLine.Sentence.of(text.asSentence())));
         // What the line comes to in all stands apart from what this node adds to it.
         offer.words().totals().forEach(text -> {

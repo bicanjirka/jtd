@@ -284,7 +284,7 @@ class TowerSheetTextTest {
         ShellProfile heavy = ShellProfile.of(ShellKind.HEAVY, Damage.physical(DamageUnits.ofPoints(77)), 3f,
                 new ShellProfile.Blast(1f, 2f, 0.5f, List.of(EffectKind.CRACKED, EffectKind.DAZED)));
 
-        InfoSheet sheet = TowerSheetText.shellSheet(heavy, 0.25f);
+        InfoSheet sheet = MagazineText.shellSheet(heavy, 0.25f);
 
         assertThat(row(sheet, TowerStatRow.PHYSICAL_DAMAGE.shortName()).value()).isEqualTo("77");
         assertThat(row(sheet, "Speed").value()).isEqualTo("3");
@@ -300,7 +300,7 @@ class TowerSheetTextTest {
                 new ShellProfile.Blast(1f, 2f, 0.5f, List.of(EffectKind.BURN))).withGround(
                 new ShellProfile.Ground(ZoneKind.BURNING_GROUND, 1f, 60, ZonePulse.of(DamageUnits.ofPoints(37))));
 
-        InfoSheet sheet = TowerSheetText.shellSheet(napalm, 0.25f);
+        InfoSheet sheet = MagazineText.shellSheet(napalm, 0.25f);
 
         assertThat(row(sheet, EffectKind.BURN.title()).value()).isEqualTo("37");
     }

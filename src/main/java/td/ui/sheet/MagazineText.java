@@ -1,0 +1,179 @@
+package td.ui.sheet;
+
+import td.damage.DamageType;
+import td.damage.DamageUnits;
+import td.effect.EffectKind;
+import td.term.TermNumbers;
+import td.term.TermText;
+import td.tower.TowerStatRow;
+import td.tower.TowerTerm;
+import td.tower.mortar.HeldShell;
+import td.tower.mortar.MagazineView;
+import td.tower.mortar.ShellKind;
+import td.tower.mortar.ShellProfile;
+import td.ui.render.ColorRole;
+import td.ui.render.EffectLook;
+import td.ui.render.InfoSheet;
+import td.ui.render.LoadedShell;
+import td.ui.render.Palette;
+import td.ui.render.SheetLine;
+import td.ui.render.SheetLine.Glyph;
+import td.ui.render.SheetLine.Row;
+import td.ui.render.SheetTooltip;
+import td.ui.render.TooltipKey;
+import td.ui.render.ZoneLook;
+import td.ui.tower.ProjectileFrameBuilder;
+import td.util.TickRate;
+import td.zone.Zone;
+import td.zone.ZoneKind;
+import td.zone.ZonePulse;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/** A magazine as lines: the shells it holds, each kind's share of the shots, and the sheet of what a kind does. */
+final class MagazineText {
+
+    private MagazineText() {
+    }
+
+    /**
+     * The shells it holds, front first, then a row per kind it can load with its share of the shots; a shell and a
+     * kind's row both open what that kind does.
+     */
+    static List<SheetLine> lines(MagazineView magazine) {
+        Map<HeldShell, SheetTooltip> sheets = new LinkedHashMap<>();
+        magazine.profiles().forEach(profile -> sheets.put(new HeldShell(profile.kind(), profile.carried()),
+                new SheetTooltip(TooltipKey.of("shell", profile.kind().name()
+                        + profile.carried().map(payload -> "+" + payload.name()).orElse("")),
+                        shellSheet(profile, magazine.chances().getOrDefault(profile.kind(), 0f)))));
+        List<SheetLine.MagazineSlot> slots = magazine.shells().stream()
+                .map(lined -> new SheetLine.MagazineSlot(shellOf(lined.shell().kind()),
+                        lined.shell().carried().map(MagazineText::shellOf), lined.fromMagazine(),
+                        lined.fromMagazine() ? Optional.ofNullable(sheets.get(lined.shell()))
+                                : magazine.profileOf(lined.shell()).map(MagazineText::sneakedSheet)))
+                .toList();
+        List<SheetLine> lines = new ArrayList<>();
+        lines.add(new SheetLine.Gap());
+        lines.add(new SheetLine.MagazineRow(slots, magazine.loading()));
+        magazine.chances().forEach((kind, share) -> {
+            Row row = Row.toned(Glyph.DOT, shareTone(kind), kind.title(), TermNumbers.percent(share));
+            lines.add(Optional.ofNullable(sheets.get(new HeldShell(kind, Optional.empty())))
+                    .map(sheet -> row.withTooltip(sheet.key(), sheet.sheet())).orElse(row));
+        });
+        lines.add(new SheetLine.Gap());
+        return lines;
+    }
+
+    /** What one kind of shell does: its hit, flight and blast, its share of the shots, and the effects it leaves. */
+    static InfoSheet shellSheet(ShellProfile profile, float share) {
+        return shellSheet(profile, Optional.of(share));
+    }
+
+    /** A sneaked Normal's sheet: a Normal's with no share of the draws, and that no draw put it there. */
+    private static SheetTooltip sneakedSheet(ShellProfile normal) {
+        List<SheetLine> lines = new ArrayList<>(shellSheet(normal, Optional.empty()).lines());
+        lines.add(SheetLine.Sentence.of(TermText.of(TowerTerm.CARPET_BOMBING)
+                .plus(" sneaks it between the shells it loads; it isn't drawn from the magazine").asSentence()));
+        return new SheetTooltip(TooltipKey.of("shell", normal.kind().name()
+                + normal.carried().map(payload -> "+" + payload.name()).orElse("") + "+sneaked"), new InfoSheet(lines));
+    }
+
+    /** {@link #shellSheet(ShellProfile, float)}, with no share row for a shell no draw puts in the magazine. */
+    private static InfoSheet shellSheet(ShellProfile profile, Optional<Float> share) {
+        ShellKind kind = profile.kind();
+        ShellProfile.Blast blast = profile.blast();
+        List<SheetLine> rows = new ArrayList<>();
+        rows.add(Row.plain(Glyph.DOT, damageLabel(profile.hit().type()), TermNumbers.number(DamageUnits.inPoints(profile.hit().amount())))
+                .withGloss("/hit", ""));
+        rows.add(Row.plain(Glyph.DOT, "Speed", TermNumbers.number(profile.cellsPerSecond())).withGloss("cells/s", ""));
+        rows.add(Row.plain(Glyph.DOT, "Blast radius", TermNumbers.number(blast.coreCells()))
+                .withGloss(blast.coreCells() == 1f ? "cell" : "cells", ""));
+        if (blast.hasEdge()) {
+            rows.add(Row.plain(Glyph.DOT, "Blast edge", TermNumbers.number(blast.edgeCells()))
+                    .withGloss("cells", TermNumbers.percent(blast.edgeShare()) + " dmg"));
+        }
+        profile.ground().ifPresent(ground -> {
+            rows.add(Row.plain(Glyph.DOT, "Ground", TermNumbers.number(ground.radiusCells()))
+                    .withGloss(ground.radiusCells() == 1f ? "cell" : "cells", ground.lifetimeTicks() == Zone.UNTIL_WAVE_END
+                            ? "until the wave ends" : seconds(ground.lifetimeTicks())));
+            pulseRows(rows, ground.kind(), ground.pulse(), "/pulse");
+        });
+        share.ifPresent(drawn -> rows.add(Row.toned(Glyph.DOT, shareTone(kind), "Share", TermNumbers.percent(drawn))));
+        profile.carry().ifPresent(carry -> {
+            rows.add(SheetLine.Sentence.of(TermText.of("Carries some ").plus(carry.payload().mention()).asSentence()));
+            pulseRows(rows, carry.ground(), carry.share(), "/hit");
+        });
+        if (!blast.applies().isEmpty()) {
+            TermText applies = TermText.of("Applies ");
+            for (int i = 0; i < blast.applies().size(); i++) {
+                applies = (i == 0 ? applies : applies.plus(", ")).plus(blast.applies().get(i));
+            }
+            rows.add(SheetLine.Sentence.of(applies.asSentence()));
+        }
+        return kind.term().map(term -> TermSheets.of(term, term.describe(), rows)).orElseGet(() -> {
+            List<SheetLine> lines = new ArrayList<>();
+            lines.add(new SheetLine.Title(Glyph.DOT, shareTone(kind), kind.title(), ""));
+            lines.add(SheetLine.Sentence.of(TermText.of("a plain shell, the one every other kind is measured against")
+                    .asSentence()));
+            lines.addAll(rows);
+            return new InfoSheet(lines);
+        });
+    }
+
+    /**
+     * What {@code pulse} of {@code ground} does, a row each: its fuel for a pool or its magic hit, {@code per} pulse or
+     * hit, the slow it holds and the freeze it gives an enemy that stays.
+     */
+    private static void pulseRows(List<SheetLine> rows, ZoneKind ground, ZonePulse pulse, String per) {
+        String points = TermNumbers.number(DamageUnits.inPoints(pulse.strength()));
+        if (pulse.strength() > 0) {
+            ground.fuels().ifPresent(pool -> rows.add(Row.faced(TermLooks.faceOf(pool), pool.title(), points)
+                    .withGloss(per, "")));
+            if (ground.hitsDirectly()) {
+                rows.add(Row.plain(Glyph.DOT, damageLabel(DamageType.MAGIC), points).withGloss(per, ""));
+            }
+        }
+        ZonePulse.Slow slow = pulse.slow();
+        if (slow.slows()) {
+            ground.slows().ifPresent(by -> rows.add(Row.faced(TermLooks.faceOf(by), by.title(),
+                    TermNumbers.percent(slow.strength())).withGloss("slow", seconds(slow.holdTicks()))));
+        }
+        ZonePulse.Freeze freeze = pulse.freeze();
+        if (freeze.freezes()) {
+            rows.add(Row.faced(TermLooks.faceOf(EffectKind.FREEZE), EffectKind.FREEZE.title(), seconds(freeze.ticks()))
+                    .withGloss("", "after " + seconds(freeze.ticksInside()) + " inside"));
+        }
+    }
+
+    private static String seconds(int ticks) {
+        return TermNumbers.seconds(ticks / TickRate.TICKS_PER_SECOND);
+    }
+
+    private static String damageLabel(DamageType type) {
+        return switch (type) {
+            case PHYSICAL -> TowerStatRow.PHYSICAL_DAMAGE.shortName();
+            case MAGIC -> TowerStatRow.MAGIC_DAMAGE.shortName();
+        };
+    }
+
+    private static LoadedShell shellOf(ShellKind kind) {
+        return ProjectileFrameBuilder.loadedShellOf(kind.look());
+    }
+
+    /** A kind's colour in the magazine's strip: the colour its shell is drawn in. */
+    private static ColorRole shareTone(ShellKind kind) {
+        return switch (kind) {
+            case NORMAL -> Palette.SHELL_NORMAL;
+            case HEAVY -> EffectLook.HEAVY;
+            case NUKE -> Palette.BLAST_NUKE_RING;
+            case NAPALM -> EffectLook.NAPALM;
+            case TAR -> ZoneLook.TAR;
+            case CRYO -> EffectLook.FROST;
+            case FLARE -> ZoneLook.FLARE;
+        };
+    }
+}

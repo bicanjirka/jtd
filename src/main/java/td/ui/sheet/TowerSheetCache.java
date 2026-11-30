@@ -17,14 +17,14 @@ import java.util.List;
 public final class TowerSheetCache {
 
     private final LastBuiltMemo<List<StatBreakdown>, List<SheetLine>> statRows = new LastBuiltMemo<>();
-    private final LastBuiltMemo<TowerSheetText.PerkBasis, List<SheetIcon>> perks = new LastBuiltMemo<>();
+    private final LastBuiltMemo<PerkIconText.PerkBasis, List<SheetIcon>> perks = new LastBuiltMemo<>();
     private final LastBuiltMemo<List<AppliedEffect>, List<SheetIcon>> applies = new LastBuiltMemo<>();
 
     LastBuiltMemo<List<StatBreakdown>, List<SheetLine>> statRows() {
         return this.statRows;
     }
 
-    LastBuiltMemo<TowerSheetText.PerkBasis, List<SheetIcon>> perks() {
+    LastBuiltMemo<PerkIconText.PerkBasis, List<SheetIcon>> perks() {
         return this.perks;
     }
 

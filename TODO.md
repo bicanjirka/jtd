@@ -37,14 +37,11 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 The structural entries below are scheduled in `docs/quality/`, one document per module; an entry here says what
 is wrong, the document says in which order it is paid.
 
-### Eight files still owe a Checkstyle rule
+### Six files still owe a Checkstyle rule
 
 **Where:** `checkstyle-debts.xml`. No line may be added; each is paid by the change named here, when that code is next
 worked on, not as a job of its own. The delegates' findings are in `docs/plans/shipped/quality/reports/`.
 **Approach:**
-- **With the next change to the info pane:** `td.ui.sheet.InfoSheetDocument` (`fileLength` 640, `fanOut` 53) and
-  `td.ui.sheet.TowerSheetText` (`fanOut` 45). Split by row family (heading, stat rows, term and ability entries); a
-  class per family that turns its rows into document parts.
 - **With the next change to the Upgrades panel:** `td.ui.upgrade.PanelUpgradeTree` (`fanOut` 38) and
   `UpgradeTreePainter` (`fanOut` 36). Split the painter by what it draws (links, nodes, tier headers); the panel
   keeps input and layout.
