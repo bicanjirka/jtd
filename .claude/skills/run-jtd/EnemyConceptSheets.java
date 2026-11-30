@@ -29,6 +29,8 @@ public final class EnemyConceptSheets {
     private static final String[] RANKS = {"Grunt", "Soldier", "Veteran", "Elite", "Boss"};
     private static final double EAST = 0;
     private static final double SOUTH_WEST = Math.toRadians(135);
+    /** Which concept the sheets show: the built figures, or the painted beings. */
+    private static Shading style = Shading.FACETS;
 
     /** A floor and the light over it. */
     private record Place(Color floor, Color lane, SceneLight light) {
@@ -122,17 +124,20 @@ public final class EnemyConceptSheets {
 
     public static void main(String[] args) throws Exception {
         File out = new File(args.length > 0 ? args[0] : "target/enemy-concepts");
-        pilots(new File(out, "pilots.png"));
-        turning(new File(out, "turning.png"));
-        motion(new File(out, "motion.png"));
-        if (args.length > 1) {
-            walk(new File(out, "walk.gif"));
+        boolean painted = args.length > 1 && args[1].equals("painted");
+        style = painted ? Shading.PAINTED : Shading.FACETS;
+        String prefix = painted ? "painted-" : "figures-";
+        pilots(new File(out, prefix + "pilots.png"));
+        turning(new File(out, prefix + "turning.png"));
+        motion(new File(out, prefix + "motion.png"));
+        if (args.length > 2) {
+            walk(new File(out, prefix + "walk.gif"));
         }
     }
 
     private static void pilots(File file) throws Exception {
         Sheet sheet = new Sheet(1180, 1800);
-        sheet.title("Enemy visual revamp, concept: today's body and the proposed being");
+        sheet.title((style == Shading.PAINTED ? "Enemy visual revamp, painted concept" : "Enemy visual revamp, built-figure concept") + ": today's body and the proposed being");
         sheet.note("Each row: today at 1x and 3x, the being at 1x and 3x walking east, then walking south-west. 1x is the board at 32 px a cell.");
         for (Pilot pilot : Pilot.values()) {
             Place place = placeOf(pilot);
@@ -146,10 +151,10 @@ public final class EnemyConceptSheets {
             List<Cell> cells = new ArrayList<>();
             cells.add(new Cell(name(pilot) + ", today 1x", 110, place, today(pilot, rank, EAST, 1)));
             cells.add(new Cell("today " + zoom, wide, place, today(pilot, rank, EAST, big)));
-            cells.add(new Cell("proposed 1x", 110, place, being(pilot, rank, pose, EAST, 1, Shading.FACETS)));
-            cells.add(new Cell("proposed " + zoom, wide, place, being(pilot, rank, pose, EAST, big, Shading.FACETS)));
-            cells.add(new Cell("south-west 1x", 110, place, being(pilot, rank, pose, SOUTH_WEST, 1, Shading.FACETS)));
-            cells.add(new Cell("south-west " + zoom, wide, place, being(pilot, rank, pose, SOUTH_WEST, big, Shading.FACETS)));
+            cells.add(new Cell("proposed 1x", 110, place, being(pilot, rank, pose, EAST, 1, style)));
+            cells.add(new Cell("proposed " + zoom, wide, place, being(pilot, rank, pose, EAST, big, style)));
+            cells.add(new Cell("south-west 1x", 110, place, being(pilot, rank, pose, SOUTH_WEST, 1, style)));
+            cells.add(new Cell("south-west " + zoom, wide, place, being(pilot, rank, pose, SOUTH_WEST, big, style)));
             sheet.row(height, foot, cells);
         }
         sheet.title("A wave on the lane at 1x, and at the default window's zoom");
@@ -163,7 +168,7 @@ public final class EnemyConceptSheets {
                     for (int i = 0; i < wave.length; i++) {
                         double at = x - 235 + i * 36;
                         if (proposed) {
-                            being(wave[i], ranks[i], Pose.walking(i * 0.23 % 1), EAST, zoom, Shading.FACETS).paint(g, at, y);
+                            being(wave[i], ranks[i], Pose.walking(i * 0.23 % 1), EAST, zoom, style).paint(g, at, y);
                         } else {
                             today(wave[i], ranks[i], EAST, zoom).paint(g, at, y);
                         }
@@ -173,42 +178,53 @@ public final class EnemyConceptSheets {
             sheet.row(64, 44, cells);
         }
         sheet.title("Rank in the body: the Knight, Grunt to Boss, at the sizes the game gives each rank");
-        sheet.note("Soldier is the Grunt with a badge. Veteran: a pale band on the shield. Elite: a crest and wider shoulders. Boss: gold band and a banner.");
+        sheet.note(style == Shading.PAINTED
+                ? "Soldier is the Grunt with a badge. Veteran: a pale rim round the shield. Elite: a plume and pauldrons. Boss: a gold rim, a cape and a bigger plume."
+                : "Soldier is the Grunt with a badge. Veteran: a pale band on the shield. Elite: a crest and wider shoulders. Boss: gold band and a banner.");
         for (double zoom : new double[] {3, 1}) {
             List<Cell> cells = new ArrayList<>();
             for (int rank = 0; rank < 5; rank++) {
                 int r = rank;
                 cells.add(new Cell(RANKS[rank] + (zoom == 1 ? " 1x" : " 3x"), zoom == 1 ? 110 : 170, IRON,
                         (g, x, y) -> {
-                            being(Pilot.KNIGHT, r, Pose.walking(0.12), EAST, zoom, Shading.FACETS).paint(g, x - 30 * zoom / 3, y);
+                            being(Pilot.KNIGHT, r, Pose.walking(0.12), EAST, zoom, style).paint(g, x - 30 * zoom / 3, y);
                         }));
                 if (zoom == 3) {
                     cells.set(cells.size() - 1, new Cell(RANKS[rank] + " 3x, east and south", 210, IRON, (g, x, y) -> {
-                        being(Pilot.KNIGHT, r, Pose.walking(0.12), EAST, zoom, Shading.FACETS).paint(g, x - 50, y);
-                        being(Pilot.KNIGHT, r, Pose.walking(0.12), Math.PI / 2, zoom, Shading.FACETS).paint(g, x + 50, y);
+                        being(Pilot.KNIGHT, r, Pose.walking(0.12), EAST, zoom, style).paint(g, x - 50, y);
+                        being(Pilot.KNIGHT, r, Pose.walking(0.12), Math.PI / 2, zoom, style).paint(g, x + 50, y);
                     }));
                 }
             }
-            sheet.row(zoom == 3 ? 170 : 64, zoom == 3 ? 132 : 46, cells);
+            sheet.row(zoom == 3 ? 210 : 70, zoom == 3 ? 150 : 48, cells);
         }
         sheet.write(file);
     }
 
     private static void turning(File file) throws Exception {
-        Sheet sheet = new Sheet(1180, 1400);
+        Sheet sheet = new Sheet(1180, 1900);
         sheet.title("Turning: eight of the 64 kept facings, east first, clockwise");
-        sheet.note("Top of each pair: every side one shade and tops rimmed (how bodies are lit today). Bottom: each face toned by the way it faces the light.");
-        for (Pilot pilot : new Pilot[] {Pilot.KNIGHT, Pilot.WALKER, Pilot.HORNET, Pilot.GOLEM}) {
-            for (Shading shading : Shading.values()) {
-                for (double zoom : new double[] {3, 1}) {
+        boolean painted = style == Shading.PAINTED;
+        if (!painted) {
+            sheet.note("Top of each pair: every side one shade and tops rimmed (how bodies are lit today). Bottom: each face toned by the way it faces the light.");
+        }
+        Pilot[] cast = painted ? new Pilot[] {Pilot.WALKER, Pilot.KNIGHT, Pilot.MENDER, Pilot.GOLEM, Pilot.HORNET, Pilot.WARDEN}
+                : new Pilot[] {Pilot.KNIGHT, Pilot.WALKER, Pilot.HORNET, Pilot.GOLEM};
+        Shading[] shadings = painted ? new Shading[] {Shading.PAINTED} : new Shading[] {Shading.ONE_SHADE, Shading.FACETS};
+        for (Pilot pilot : cast) {
+            double big = pilot == Pilot.WARDEN ? 1.6 : 3;
+            for (Shading shading : shadings) {
+                for (double zoom : new double[] {big, 1}) {
                     List<Cell> cells = new ArrayList<>();
                     for (int i = 0; i < 8; i++) {
                         double facing = i * Math.PI / 4;
-                        String label = i == 0 ? name(pilot) + (shading == Shading.FACETS ? ", by facing" : ", one shade") + (zoom == 1 ? " 1x" : " 3x") : "";
-                        cells.add(new Cell(label, zoom == 1 ? 60 : 124, placeOf(pilot),
+                        String how = painted ? "" : shading == Shading.FACETS ? ", by facing" : ", one shade";
+                        String label = i == 0 ? name(pilot) + how + " " + zoom + "x" : "";
+                        cells.add(new Cell(label, zoom == 1 ? (pilot == Pilot.WARDEN ? 80 : 60) : 124, placeOf(pilot),
                                 being(pilot, 0, Pose.walking(0.12), facing, zoom, shading)));
                     }
-                    sheet.row(zoom == 1 ? 44 : 100, zoom == 1 ? 30 : 68, cells);
+                    boolean small = zoom == 1 && pilot != Pilot.WARDEN;
+                    sheet.row(small ? 44 : 100, small ? 30 : 68, cells);
                 }
             }
         }
@@ -222,17 +238,17 @@ public final class EnemyConceptSheets {
             List<Cell> cells = new ArrayList<>();
             for (int i = 0; i < 6; i++) {
                 cells.add(new Cell(i == 0 ? name(pilot) + " 3x" : "", 124, placeOf(pilot),
-                        being(pilot, 0, Pose.walking(i / 6.0), EAST, 3, Shading.FACETS)));
+                        being(pilot, 0, Pose.walking(i / 6.0), EAST, 3, style)));
             }
             for (int i = 0; i < 6; i++) {
                 cells.add(new Cell(i == 0 ? "1x" : "", 50, placeOf(pilot),
-                        being(pilot, 0, Pose.walking(i / 6.0), EAST, 1, Shading.FACETS)));
+                        being(pilot, 0, Pose.walking(i / 6.0), EAST, 1, style)));
             }
             sheet.row(100, 68, cells);
         }
         List<Cell> queen = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
-            queen.add(new Cell(i == 0 ? "Warden 2x" : "", 190, HIVE, being(Pilot.WARDEN, 0, Pose.walking(i / 4.0), EAST, 2, Shading.FACETS)));
+            queen.add(new Cell(i == 0 ? "Warden 2x" : "", 190, HIVE, being(Pilot.WARDEN, 0, Pose.walking(i / 4.0), EAST, 2, style)));
         }
         sheet.row(140, 92, queen);
 
@@ -242,11 +258,11 @@ public final class EnemyConceptSheets {
         for (int i = 0; i < wind.length; i++) {
             double c = wind[i];
             cast.add(new Cell(i == 0 ? "Mender: walking" : "wind-up " + Math.round(c * 100) + "%", 150, IRON,
-                    being(Pilot.MENDER, 0, new Pose(0.12, c, 0), EAST, 3, Shading.FACETS)));
+                    being(Pilot.MENDER, 0, new Pose(0.12, c, 0), EAST, 3, style)));
         }
         for (int i = 0; i < wind.length; i++) {
             double c = wind[i];
-            cast.add(new Cell(i == 0 ? "1x" : "", 60, IRON, being(Pilot.MENDER, 0, new Pose(0.12, c, 0), EAST, 1, Shading.FACETS)));
+            cast.add(new Cell(i == 0 ? "1x" : "", 60, IRON, being(Pilot.MENDER, 0, new Pose(0.12, c, 0), EAST, 1, style)));
         }
         sheet.row(120, 86, cast);
         List<Cell> death = new ArrayList<>();
@@ -254,11 +270,11 @@ public final class EnemyConceptSheets {
         for (int i = 0; i < gone.length; i++) {
             double d = gone[i];
             death.add(new Cell(i == 0 ? "Golem: alive" : "falling apart " + Math.round(d * 100) + "%", 150, IRON,
-                    being(Pilot.GOLEM, 0, new Pose(0.12, 0, d), EAST, 3, Shading.FACETS)));
+                    being(Pilot.GOLEM, 0, new Pose(0.12, 0, d), EAST, 3, style)));
         }
         for (int i = 0; i < gone.length; i++) {
             double d = gone[i];
-            death.add(new Cell(i == 0 ? "1x" : "", 60, IRON, being(Pilot.GOLEM, 0, new Pose(0.12, 0, d), EAST, 1, Shading.FACETS)));
+            death.add(new Cell(i == 0 ? "1x" : "", 60, IRON, being(Pilot.GOLEM, 0, new Pose(0.12, 0, d), EAST, 1, style)));
         }
         sheet.row(110, 76, death);
         sheet.write(file);
@@ -299,7 +315,7 @@ public final class EnemyConceptSheets {
         walkers.sort(java.util.Comparator.comparingDouble(Walker::y));
         for (Walker w : walkers) {
             EnemyConcepts.paint(g, w.pilot, w.pilot == Pilot.KNIGHT ? 3 : 0, Pose.walking(w.gait), w.x, w.y, w.facing,
-                    w.pilot.radius(w.pilot == Pilot.KNIGHT ? 3 : 0) * zoom, IRON.light(), Shading.FACETS);
+                    w.pilot.radius(w.pilot == Pilot.KNIGHT ? 3 : 0) * zoom, IRON.light(), style);
         }
     }
 

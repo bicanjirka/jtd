@@ -1,8 +1,8 @@
 # Feature Request: Enemy visual revamp
 
-> **Status: direction accepted (2026-11-30), concept sheet awaiting review.** Nothing in the game has changed yet.
-> Concept art: [`enemy-visual-revamp-art/`](enemy-visual-revamp-art/) (`pilots.png`, `turning.png`, `motion.png`,
-> `walk.gif`).
+> **Status: direction accepted (2026-11-30), second concept awaiting review.** Nothing in the game has changed yet.
+> Concept art: [`enemy-visual-revamp-art/`](enemy-visual-revamp-art/): the painted beings (`painted-*`, the current
+> concept) and the built figures before them (`figures-*`).
 
 ## Summary
 
@@ -33,8 +33,9 @@ and dies as what it is, in a minimalist style like The Witness has. Rules, numbe
 
 1. **One language: every enemy is a being.** The enemies of every level are an invading host: soldiers and their
    beasts. Each level's own enemies are that place's natives. A being keeps its enemy's hue and rough shape.
-2. **Standing figures built from a few solids.** Three to six clean masses per being, flat tones, no stripes, rivets,
-   texture or line detail. A being stands taller than it is wide, as a tower does.
+2. **Small, soft, cute beings, painted.** A being is a few round masses with a face: a head larger than its body,
+   two eyes, small feet. It is painted as gouache is: flat planes of light and shade and a few brush dabs, no outline
+   and no mathematical shape. It stands taller than it is wide, as a tower does.
 3. **Gait.** Feet, wings, fists and tails move through a stride chosen by the distance walked; a standing enemy holds
    still and the game's pause holds it.
 4. **Rank in the body.** Additive layers on a ladder's being: a trim from Veteran, a crest or heavier armour from
@@ -58,14 +59,18 @@ and dots; the HUD and panels beyond showing the new art where an enemy is shown 
 
 - **A being has 12 to 16 px at 1x.** At that size it is a silhouette and two or three values; the concept sheet
   shows every pilot at 1x beside today's body.
-- **A standing figure is narrower than a lying token.** At the same body radius it looks smaller, so the concept
-  draws the art 1.15 to 1.3 times the body radius. Hits, selection and spacing still read the body radius.
-- **A figure is mostly side, not top.** With every side in one shade (today's lighting) a standing figure loses its
-  identity colour: `turning.png` shows both lightings.
-- **Towers and enemies would be lit by two rules** if enemies tone faces by the way they face and towers keep one
-  shade for every side.
-- **Vertical faces turned east or west are edge-on** in this projection: a thin upright plate (a shield, a banner)
-  vanishes at some facings unless it leans.
+- **A standing being is narrower than a lying token.** At the same body radius it looks smaller, so the painted
+  concept draws the art 1.05 to 1.45 times the body radius. Hits, selection and spacing still read the body radius.
+- **A being is mostly side, not top.** With every side in one shade (today's lighting) a standing figure loses its
+  identity colour: `figures-turning.png` shows both lightings.
+- **Towers and enemies would be two looks.** Towers are flat-toned prisms with rimmed tops; painted beings are round
+  and brushed. How far apart that reads is only seen on a real board.
+- **`docs/UI.md` section 8 and ADR 0003 say what stands stays in flat tones.** The painted planes are flat, but a
+  being's ground shadow and its lights (a lantern, a gem, glowing eyes) are soft.
+- **A face is a dark patch with two bright eyes**, a few pixels at 1x. It must not eat the identity colour: the
+  concept keeps the patch to about a third of the head.
+- **A thin upright plate is edge-on at some facings** in this projection: the Knight's shield shows as a line from
+  behind.
 - **Kept pictures multiply.** A stride of several poses times 64 facings times sizes and lights, against
   `EnemySprites`' pixel budget and the paint gate (p99 at most 10 ms).
 - **Swarms.** A dozen small beings overlapping must stay readable; taller figures cover those behind them more.
@@ -78,8 +83,10 @@ and dots; the HUD and panels beyond showing the new art where an enemy is shown 
 ## Decisions made
 
 - **The host of beings**, all six points above (2026-11-30).
-- **Minimalist like The Witness**: few clean masses, flat tones, calm motion. A material is a colour and a way of
-  dying, not a surface.
+- **Minimalist like The Witness**: few clean masses, calm motion. A material is a colour and a way of dying, not a
+  surface.
+- **Cuter, less like mathematical shapes, and more painterly** (2026-11-30, after the built figures): the concept was
+  redone from scratch as painted beings. An enemy's identity and lore stay: its hue, what it is and what it carries.
 - **The towers' perspective**: ground true to plan, a height rising 0.42 of itself up the screen, light from the top
   left.
 - **Rotation as today**: a being's parts turn in plan and it is kept in 64 facings.
@@ -91,16 +98,17 @@ and dots; the HUD and panels beyond showing the new art where an enemy is shown 
 
 ## Open questions
 
-Each is shown on the concept sheets; the first option is the one the concept takes.
+Each is shown on the concept sheets; the first option is the one the painted concept takes.
 
-1. **Standing figures or lying tokens.** A: beings stand as pawns do (`pilots.png`). B: beings stay as flat as
-   today's bodies and gain only a head, feet and motion.
-2. **How a face takes the light.** A: each face toned by the way it faces, in flat bands (`turning.png`, lower rows).
-   B: every side one shade, as towers and bodies are lit today (upper rows).
-3. **Art larger than the body radius.** A: 1.15 to 1.3 times, so a figure holds a token's presence. B: art inside the
-   radius, and figures look smaller than today's bodies.
-4. **Towers under the same light rule.** A: decide after the first batch is seen on a real board. B: towers move to
-   toned faces as part of this feature.
+1. **Which concept.** A: the painted beings (`painted-pilots.png`). B: the built figures (`figures-pilots.png`).
+2. **The host's face.** A: a dark hood or visor with two glowing eyes, the same on every soldier of the host; beasts
+   and natives have eyes of their own. B: a face per enemy.
+3. **Art larger than the body radius.** A: 1.05 to 1.45 times, so a being holds a token's presence. B: art inside the
+   radius, and beings look smaller than today's bodies.
+4. **Towers beside painted enemies.** A: decide after the first batch is seen on a real board. B: towers are
+   repainted in the same hand as part of this feature.
+5. **Additions the concept made up.** The Walker's tan pack, the Golem's moss and the Warden's small wings are not in
+   any enemy's description. A: keep them. B: drop any of them.
 
 ---
 

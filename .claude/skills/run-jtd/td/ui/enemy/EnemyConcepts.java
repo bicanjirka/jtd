@@ -66,7 +66,7 @@ public final class EnemyConcepts {
     }
 
     /** How a face takes the light: every side one shade and tops rimmed, as today, or each face by the way it faces. */
-    public enum Shading { ONE_SHADE, FACETS }
+    public enum Shading { ONE_SHADE, FACETS, PAINTED }
 
     /** Where a being is in its stride (0 to 1, one full cycle), how far through a cast's wind-up, how far gone. */
     public record Pose(double gait, double cast, double death) {
@@ -141,6 +141,10 @@ public final class EnemyConcepts {
     /** The proposed being, its ground centre at {@code x, y}, {@code radius} pixels to a body radius. */
     public static void paint(Graphics2D g, Pilot pilot, int rank, Pose pose, double x, double y, double facing, double bodyRadius,
             SceneLight light, Shading shading) {
+        if (shading == Shading.PAINTED) {
+            EnemyPainterly.paint(g, pilot, rank, pose, x, y, facing, bodyRadius, light);
+            return;
+        }
         double radius = bodyRadius * pilot.art;
         Body body = build(pilot, rank, pose);
         double cos = Math.cos(facing);
@@ -251,7 +255,7 @@ public final class EnemyConcepts {
             boolean isTop = face.normal[2] > 0.999;
             Color color = switch (s.kind) {
                 case GLOW, WING -> s.color;
-                case LIT -> shading == Shading.FACETS ? facet(tones, face.normal)
+                case LIT -> shading != Shading.ONE_SHADE ? facet(tones, face.normal)
                         : face.normal[2] >= 0.5 ? tones.body() : tones.shade();
             };
             if (s.kind == Kind.LIT && shading == Shading.ONE_SHADE && isTop) {
