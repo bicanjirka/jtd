@@ -18,8 +18,10 @@ public final class DisruptionField {
         this.zones.clear();
     }
 
-    public void add(double x, double y, DisruptionAura aura) {
-        this.zones.add(new Zone(x, y, aura));
+    /** Adds {@code aura}'s zone around {@code (x, y)}, on a board {@code cellSize} pixels a cell. */
+    public void add(double x, double y, DisruptionAura aura, float cellSize) {
+        float radius = aura.radiusCells() * cellSize;
+        this.zones.add(new Zone(x, y, radius * radius, aura));
     }
 
     /** Every zone reaching {@code (x, y)}, summed; {@link DisruptionPenalty#none()} if none does. */
@@ -28,7 +30,7 @@ public final class DisruptionField {
         for (Zone zone : this.zones) {
             double dx = zone.x() - x;
             double dy = zone.y() - y;
-            if (dx * dx + dy * dy <= zone.aura().radius2()) {
+            if (dx * dx + dy * dy <= zone.radius2()) {
                 total = total.plus(new DisruptionPenalty(zone.aura().attackSpeedPenalty(),
                         zone.aura().rangePenaltyCells()));
             }
@@ -36,6 +38,6 @@ public final class DisruptionField {
         return total;
     }
 
-    private record Zone(double x, double y, DisruptionAura aura) {
+    private record Zone(double x, double y, float radius2, DisruptionAura aura) {
     }
 }

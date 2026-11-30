@@ -73,7 +73,7 @@ public final class DevEffects {
      * fields}, in order. Its damage goes through {@code sink}.
      */
     public static List<Effect> enemyEffects(EffectKind kind, List<Float> values, DamageSink sink) {
-        return offer(kind).build(new Inputs(values, sink, 0)).orElse(List.of());
+        return offer(kind).build(new Inputs(values, sink)).orElse(List.of());
     }
 
     /** Every tower term, the ones the panel can't grant among them. */
@@ -92,11 +92,11 @@ public final class DevEffects {
     }
 
     /**
-     * What granting {@code term} does to a tower on a board {@code scale} pixels a cell, from {@code values} that fill
+     * What granting {@code term} does to a tower, from {@code values} that fill
      * its {@link #towerFields fields} in order; empty for a term the panel can't grant.
      */
-    public static Optional<TowerGrant> towerGrant(TowerTerm term, List<Float> values, int scale) {
-        return grant(term).build(new Inputs(values, DamageSink.none(), scale));
+    public static Optional<TowerGrant> towerGrant(TowerTerm term, List<Float> values) {
+        return grant(term).build(new Inputs(values, DamageSink.none()));
     }
 
     private static Offer<List<Effect>> offer(EffectKind kind) {
@@ -157,7 +157,7 @@ public final class DevEffects {
             case HOLLOW_POINT -> status(List.of(SHOTS, DAMAGE_PERCENT), in -> TowerStatus.nextShots(term, in.whole(0),
                     TowerModifiers.damagePercent(in.value(1) / 100f)));
             case JAMMED -> new Builds<>(List.of(SECONDS, ATTACK_SPEED_LOST, RANGE_LOST), in -> new TowerGrant.Jam(in.ticks(0),
-                    new DisruptionAura(JAM_REACH_CELLS * in.scale(), in.value(1) / 100f, in.value(2))));
+                    new DisruptionAura(JAM_REACH_CELLS, in.value(1) / 100f, in.value(2))));
             case STEADY_AIM, NEST -> new Refuses<>(KEPT_BY_THE_TOWER);
             case FLAME, STREAM, CORE, DRAGONS_BREATH, HEATSTROKE, THERMAL_SHOCK, MELTDOWN,
                  HEAVY_SHELL, NUKE_SHELL, PAYLOAD, NAPALM_SHELL, TAR_SHELL, CRYO_SHELL, FLARE, BARRAGE, CARPET_BOMBING,
@@ -205,8 +205,8 @@ public final class DevEffects {
         }
     }
 
-    /** What the panel was given for one application: its fields' values, in order, and the board's scale. */
-    private record Inputs(List<Float> values, DamageSink sink, int scale) {
+    /** What the panel was given for one application: its fields' values, in order, and where their damage is counted. */
+    private record Inputs(List<Float> values, DamageSink sink) {
 
         float value(int field) {
             return this.values.get(field);

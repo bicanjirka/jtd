@@ -93,9 +93,8 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
                 .map(kind -> new Immunity(kind, live.keptOutBy(kind))).toList();
         Predicate<TraitId> ownSlot = id -> !id.fromAffix();
         List<TraitEntry> traitEntries = new ArrayList<>(traitEntries(definition, ownSlot));
-        float cellSize = mob.cellSize();
         definition.disruption().ifPresent(aura -> traitEntries
-                .add(TraitEntry.of(TraitTerm.JAM, AbilityText.jam(aura, cellSize))));
+                .add(TraitEntry.of(TraitTerm.JAM, AbilityText.jam(aura))));
         EnemyCatalog catalog = mob.enemyCatalog();
         AbilityText.Words words = new AbilityText.Words(
                 id -> catalog.contains(id) ? catalog.get(id).displayName() : id);

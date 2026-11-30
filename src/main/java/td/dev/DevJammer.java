@@ -34,7 +34,7 @@ final class DevJammer {
         }
         this.held.keySet().retainAll(this.world.towers().all());
         this.held.replaceAll((tower, jam) -> {
-            this.world.disruptions().add(tower.getX(), tower.getY(), jam.aura());
+            this.world.disruptions().add(tower.getX(), tower.getY(), jam.aura(), this.world.getBoard().scale());
             return new Held(jam.ticksLeft() - 1, jam.aura());
         });
         this.held.values().removeIf(jam -> jam.ticksLeft() <= 0);

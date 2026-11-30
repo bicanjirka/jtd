@@ -61,9 +61,9 @@ class BeaconTowerTest {
         this.beaconWith();
         ComposedTower<SniperTower> lit = this.place(TowerFixtures.sniper(this.context, 0, 0));
         ComposedTower<SniperTower> dark = this.place(TowerFixtures.sniper(this.context, (int) this.outside(), 0));
-        DisruptionAura jammer = new DisruptionAura(20f, 0.4f, 0.2f);
-        this.context.disruptions().add(lit.getX(), lit.getY(), jammer);
-        this.context.disruptions().add(dark.getX(), dark.getY(), jammer);
+        DisruptionAura jammer = new DisruptionAura(0.625f, 0.4f, 0.2f);
+        this.context.disruptions().add(lit.getX(), lit.getY(), jammer, 32f);
+        this.context.disruptions().add(dark.getX(), dark.getY(), jammer, 32f);
 
         lit.beginTick(1);
         dark.beginTick(1);
@@ -319,7 +319,7 @@ class BeaconTowerTest {
     void aLitTowerCarriesLitAndAJammedOneJammedAfterIt() {
         this.beaconWith();
         Tower jammed = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
-        this.context.disruptions().add(jammed.getX(), jammed.getY(), new DisruptionAura(20f, 0.4f, 0.2f));
+        this.context.disruptions().add(jammed.getX(), jammed.getY(), new DisruptionAura(0.625f, 0.4f, 0.2f), 32f);
         jammed.beginTick(1);
 
         assertThat(jammed.liveReadout().conditions()).extracting(TowerBuffState::term)

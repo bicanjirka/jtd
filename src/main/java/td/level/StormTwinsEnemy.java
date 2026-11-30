@@ -49,7 +49,7 @@ final class StormTwinsEnemy {
                 .withDescription("The slow half of the storm. It shakes the towers near it, and it never comes alone.")
                 .withMovement(new PulseMovement(0.06f, 40, 20))
                 .withStats(70f, 25f, 12f, 0f, 0f, 100f, 60f, 0f)
-                .withDisruption(new DisruptionAura(120f, 0.3f, 0.6f))
+                .withDisruption(new DisruptionAura(3.75f, 0.3f, 0.6f))
                 .withTraits(List.of(new ImmunityTrait(EffectKind.DAZED)))
                 .withIdentifiedAbilities(List.of(
                         bond("lightning", "lightningReborn"),
@@ -76,7 +76,7 @@ final class StormTwinsEnemy {
                 .withDescription("Called back by the Lightning, louder than before.")
                 .withMovement(new PulseMovement(0.1f, 30, 10))
                 .withStats(90f, 35f, 16f, 0f, 0f, 100f, 60f, 0f)
-                .withDisruption(new DisruptionAura(140f, 0.45f, 0.8f))
+                .withDisruption(new DisruptionAura(4.375f, 0.45f, 0.8f))
                 .withTraits(List.of(new ImmunityTrait(EffectKind.DAZED)));
     }
 

@@ -157,7 +157,7 @@ class GameEngineTest {
     void aDisruptingEnemyShrinksANearbyTowersRangeOnlyWhileItLives() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         EnemyDefinition jammer = EnemyDefinition.of("jam", "Jam", 100, 1, 0f, BodyArchetype.SQUARE)
-                .withDisruption(new DisruptionAura(1000f, 0.3f, 0.2f));
+                .withDisruption(new DisruptionAura(31.25f, 0.3f, 0.2f));
         engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("jam")), 1000)
                 .withCustomEnemies(List.of(jammer)));
         engine.startPlacing(TowerFactory.Type.BEACON, BeaconTower.RANGE);
@@ -241,7 +241,7 @@ class GameEngineTest {
     void aDisruptingEnemyLengthensANearbyTowersCooldownOnlyWhileItLives() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         EnemyDefinition jammer = EnemyDefinition.of("jam", "Jam", 100, 1, 0f, BodyArchetype.SQUARE)
-                .withDisruption(new DisruptionAura(1000f, 0.3f, 0.2f));
+                .withDisruption(new DisruptionAura(31.25f, 0.3f, 0.2f));
         engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("jam")), 1000)
                 .withCustomEnemies(List.of(jammer)));
         engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
@@ -263,7 +263,7 @@ class GameEngineTest {
     void aJammedBeaconStopsLightingATowerItNoLongerReachesInTheSameTick() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         EnemyDefinition jammer = EnemyDefinition.of("jam", "Jam", 100, 1, 0f, BodyArchetype.SQUARE)
-                .withDisruption(new DisruptionAura(1000f, 0.3f, 0.6f));
+                .withDisruption(new DisruptionAura(31.25f, 0.3f, 0.6f));
         engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(new WaveDefinition("jam")), 1000)
                 .withCustomEnemies(List.of(jammer)));
         engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
@@ -285,7 +285,7 @@ class GameEngineTest {
     void aJammerSlowsAnObelisksHitsByThirtyPercent() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         EnemyDefinition jammer = EnemyDefinition.of("jam", "Jam", 100, 1, 0f, BodyArchetype.SQUARE)
-                .withDisruption(new DisruptionAura(1000f, 0.3f, 0.6f));
+                .withDisruption(new DisruptionAura(31.25f, 0.3f, 0.6f));
         engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(new WaveDefinition("jam")), 1000)
                 .withCustomEnemies(List.of(jammer)));
         engine.startPlacing(TowerFactory.Type.OBELISK, ObeliskTower.RANGE);

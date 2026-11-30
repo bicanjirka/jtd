@@ -37,7 +37,7 @@ class DevEffectsTest {
     void everyGrantableTowerTermBuiltFromItsStartingValuesGrantsSomethingAndAStatusCarriesItsOwnTerm() {
         for (TowerTerm term : DevEffects.towerTerms()) {
             if (DevEffects.whyUngrantable(term).isEmpty()) {
-                assertThat(DevEffects.towerGrant(term, initials(DevEffects.towerFields(term)), 40)).get()
+                assertThat(DevEffects.towerGrant(term, initials(DevEffects.towerFields(term)))).get()
                         .satisfies(grant -> {
                             switch (grant) {
                                 case DevEffects.TowerGrant.Status status -> assertThat(status.status().term()).isEqualTo(term);
@@ -54,7 +54,7 @@ class DevEffectsTest {
                 .findFirst().orElseThrow();
 
         assertThat(DevEffects.towerFields(ungrantable)).isEmpty();
-        assertThat(DevEffects.towerGrant(ungrantable, List.of(), 40)).isEmpty();
+        assertThat(DevEffects.towerGrant(ungrantable, List.of())).isEmpty();
     }
 
     private static List<Float> initials(List<DevField> fields) {

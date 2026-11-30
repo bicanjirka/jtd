@@ -86,7 +86,7 @@ final class LabyrinthLevel {
                     .withDescription("Born of a queen and a bull, kept at the heart of the maze. It knows every turn.")
                     .withMovement(new StrideMovement((float) Math.toRadians(12.0), 18))
                     .withStats(90f, 60f, 8f, 0f, 0f, 100f, 60f, 50f)
-                    .withDisruption(new DisruptionAura(110f, 0.65f, 1.5f))
+                    .withDisruption(new DisruptionAura(3.4375f, 0.65f, 1.5f))
                     .withTraits(List.of(new HurtSpeedTrait(2.05f), new ImmunityTrait(EffectKind.FREEZE)))
                     .withAbilities(List.of(
                             new Ability(AbilityTerm.OXHIDE_SHIELD, new OnceTrigger(1),

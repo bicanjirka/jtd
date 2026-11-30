@@ -499,7 +499,8 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
                             SUPPORT_AURA_RING_ALPHA)));
         }
         mob.definition().disruption().filter(_ -> leads).ifPresent(aura -> this.add(this.overlayDraws,
-                new EnemyRingDraw(MarkerLook.DISRUPTION, x, y, aura.radius(), DISRUPTION_RING_ALPHA)));
+                new EnemyRingDraw(MarkerLook.DISRUPTION, x, y, aura.radiusCells() * mob.cellSize(),
+                        DISRUPTION_RING_ALPHA)));
     }
 
     /** A ring wherever the mob just cast an effect or arrived by an ability spawn. */

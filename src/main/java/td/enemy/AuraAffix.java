@@ -101,9 +101,9 @@ public enum AuraAffix implements Affix {
         }
     },
     JAMMING("Jamming") {
-        private final RankValues<DisruptionAura> jam = RankValues.of(new DisruptionAura(100f, 0.3f, 0.6f),
-                new DisruptionAura(100f, 0.3f, 0.6f), new DisruptionAura(115f, 0.35f, 0.7f),
-                new DisruptionAura(125f, 0.4f, 0.8f), new DisruptionAura(140f, 0.5f, 1f));
+        private final RankValues<DisruptionAura> jam = RankValues.of(new DisruptionAura(3.125f, 0.3f, 0.6f),
+                new DisruptionAura(3.125f, 0.3f, 0.6f), new DisruptionAura(3.59375f, 0.35f, 0.7f),
+                new DisruptionAura(3.90625f, 0.4f, 0.8f), new DisruptionAura(4.375f, 0.5f, 1f));
 
         @Override
         public EnemyDefinition applyTo(EnemyDefinition definition, AffixContext context) {

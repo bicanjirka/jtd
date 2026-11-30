@@ -282,7 +282,7 @@ public final class DevControls {
 
     private String grantSelectedTower(TowerTerm term, List<Float> values) {
         this.pending.add(() -> this.selectedTower().ifPresent(tower -> DevEffects
-                .towerGrant(term, values, this.world.getBoard().scale()).ifPresent(grant -> {
+                .towerGrant(term, values).ifPresent(grant -> {
                     switch (grant) {
                         case DevEffects.TowerGrant.Status status -> tower.receiveStatus(status.status());
                         case DevEffects.TowerGrant.Jam jam -> this.jammer.jam(tower, jam.ticks(), jam.aura());

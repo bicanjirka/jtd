@@ -81,10 +81,6 @@ worked on, not as a job of its own. The delegates' findings are in `docs/plans/s
 ### Small structural leftovers of the quality run
 
 **Where and approach,** each small enough to do in passing when its file is open:
-- `td.stat.DisruptionAura.radius` is pixels divided by the cell size where every other radius is held in cells: about
-  twenty sites (`AuraAffix`, `KeeperEnemy`, `StormTwinsEnemy`, `LabyrinthLevel`, `DevEffects`, `AbilityText`,
-  `EnemyFrameBuilder`, `DisruptionField`, nine test literals). Convert as the enemy's radii were
-  (`docs/plans/shipped/quality/reports/Package_32F.md`).
 - Frame builders read the painting side's geometry (`ZoneFrameBuilder.placeStanding` reads `GroundArt.pieces`;
   `MortarEffectFrameBuilder`, `ScorcherEffectFrameBuilder`, `AerieEffectFrameBuilder`, `TowerSpriteFrameBuilder` and
   `EnemyFrameBuilder` read `*Foundation`, `*Art` and `EnemyEffects` constants). An AWT-free geometry table both sides

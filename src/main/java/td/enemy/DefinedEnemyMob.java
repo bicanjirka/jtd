@@ -632,7 +632,8 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.onBoard = this.motion.isOnBoard();
         if (this.onBoard) {
             if (!this.inDaylight()) {
-                this.definition.disruption().ifPresent(aura -> this.gameWorld.disruptions().add(this.getX(), this.getY(), aura));
+                this.definition.disruption().ifPresent(aura -> this.gameWorld.disruptions().add(this.getX(), this.getY(), aura,
+                        this.cellSize()));
             }
         }
     }

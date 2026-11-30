@@ -80,7 +80,7 @@ class EnemyFrameBuilderTest {
     void aJammerStandingInDaylightShowsNoJammingRing() {
         GameWorld context = contextWithStraightPath();
         DefinedEnemyMob jammer = EnemyFixtures.liveMob(context,
-                EnemyFixtures.simpleDefinition("jammer").withDisruption(new DisruptionAura(50f, 0.3f, 0.2f)));
+                EnemyFixtures.simpleDefinition("jammer").withDisruption(new DisruptionAura(1.5625f, 0.3f, 0.2f)));
         boolean ringedInTheDark = overlaysOf(jammer, 0).stream().anyMatch(EnemyFrameBuilderTest::isJammingRing);
 
         context.daylight().add(jammer.getX(), jammer.getY(), 100f);
@@ -230,7 +230,7 @@ class EnemyFrameBuilderTest {
     void aJammerDrawsADisruptionRingAsWideAsItsReach() {
         GameWorld context = contextWithStraightPath();
         DefinedEnemyMob jammer = EnemyFixtures.liveMob(context,
-                EnemyFixtures.simpleDefinition("jammer").withDisruption(new DisruptionAura(100f, 0.3f, 0.6f)));
+                EnemyFixtures.simpleDefinition("jammer").withDisruption(new DisruptionAura(3.125f, 0.3f, 0.6f)));
 
         List<EnemyOverlayDraw> overlays = overlaysOf(jammer, 0);
 
@@ -238,7 +238,7 @@ class EnemyFrameBuilderTest {
                 .singleElement()
                 .satisfies(ring -> {
                     assertThat(ring.look()).isEqualTo(MarkerLook.DISRUPTION);
-                    assertThat(ring.radius()).isEqualTo(jammer.definition().disruption().orElseThrow().radius());
+                    assertThat(ring.radius()).isEqualTo(3.125f * jammer.cellSize());
                 });
     }
 

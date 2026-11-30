@@ -139,7 +139,7 @@ class TowerSheetTextTest {
     @Test
     void aJammedTowersStatusShowsADebuffAndTheLostRangeAndRateInTheWorseColour() {
         Tower sniper = this.place(TowerFactory.Type.SNIPER, 0, 0);
-        this.world.disruptions().add(sniper.getX(), sniper.getY(), new DisruptionAura(20f, 0.3f, 0.2f));
+        this.world.disruptions().add(sniper.getX(), sniper.getY(), new DisruptionAura(0.625f, 0.3f, 0.2f), 32f);
         sniper.beginTick(0);
 
         InfoSheet sheet = liveStatus(sniper);

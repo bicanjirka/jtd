@@ -37,7 +37,7 @@ class TowerEffectFrameBuilderTest {
         GameWorld context = WorldFixtures.newWorld();
         Tower jammed = TowerFixtures.tower(TowerFactory.Type.SNIPER, context, 0, 0);
         Tower clear = TowerFixtures.tower(TowerFactory.Type.SNIPER, context, 10, 10);
-        context.disruptions().add(jammed.getX(), jammed.getY(), new DisruptionAura(20f, 0.3f, 0.2f));
+        context.disruptions().add(jammed.getX(), jammed.getY(), new DisruptionAura(0.625f, 0.3f, 0.2f), 32f);
         WorldFixtures.passAWave(context);
         jammed.beginTick(0);
         clear.beginTick(0);
