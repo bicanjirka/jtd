@@ -21,6 +21,7 @@ import td.term.Term;
 import td.tower.ComposedTower;
 import td.tower.NodeWords;
 import td.tower.Tower;
+import td.tower.TowerBlueprint;
 import td.tower.TowerFactory;
 import td.tower.TowerTerm;
 import td.tower.proc.HitBonus;
@@ -29,6 +30,7 @@ import td.tower.upgrade.Mechanic;
 import td.tower.upgrade.OwnedMechanics;
 import td.tower.upgrade.UpgradeBonus;
 import td.tower.upgrade.UpgradeNode;
+import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
 import td.ui.render.IconFace;
 import td.ui.render.Palette;
@@ -81,6 +83,9 @@ public final class PreviewUpgrades {
     private static final int GLYPH = 40;
     private static final Path FEATURES = Path.of("docs", "features");
     private static final Path TEMPLATE = Path.of(".claude", "skills", "run-jtd", "upgrade-board.html");
+    /** The tier the tower visual revamp adds: its gate, and how many tiers a tree has once it is in. */
+    private static final int TIER_IV_XP = 500;
+    private static final int TIERS_WITH_IV = 5;
 
     private final GameWorld world;
     private final Map<TowerFactory.Type, Tower> towers = new LinkedHashMap<>();
@@ -124,7 +129,20 @@ public final class PreviewUpgrades {
 
         List<Object> old = new ArrayList<>();
         for (Tower tower : board.towers.values()) {
-            old.add(board.dumpPanel(tower, out));
+            old.add(board.dumpPanel(tower, out, key(tower.getType())));
+        }
+        // Until the game's trees reach Tier IV, each panel is painted again on a copy of its tree with an empty
+        // Tier IV on top: fresh, and with the XP that opens it, so the page shows the panel meeting an empty tier.
+        Map<String, Object> tierIv = new LinkedHashMap<>();
+        for (Tower tower : board.towers.values()) {
+            if (tower.upgradeTree().tiers().size() < TIERS_WITH_IV) {
+                Map<String, Object> pair = new LinkedHashMap<>();
+                pair.put("fresh", board.dumpPanel(withTierIv(tower, world), out, key(tower.getType()) + "-iv"));
+                Tower grown = withTierIv(tower, world);
+                grown.earnXp(TIER_IV_XP);
+                pair.put("open", board.dumpPanel(grown, out, key(tower.getType()) + "-iv-open"));
+                tierIv.put(key(tower.getType()), pair);
+            }
         }
         Map<String, Object> designs = new LinkedHashMap<>();
         Map<TowerFactory.Type, Spec> specs = new LinkedHashMap<>();
@@ -142,15 +160,35 @@ public final class PreviewUpgrades {
 
         String html = Files.readString(TEMPLATE, StandardCharsets.UTF_8)
                 .replace("/*OLD*/null", Json.write(old))
+                .replace("/*TIER_IV*/null", tierIv.isEmpty() ? "null"
+                        : Json.write(Map.of("xp", TIER_IV_XP, "panels", tierIv)))
                 .replace("/*DESIGNS*/null", Json.write(designs))
                 .replace("/*TERMS*/null", Json.write(terms))
-                .replace("/*GLYPHS*/null", Json.write(board.glyphs));
+                .replace("/*GLYPHS*/null", Json.write(board.glyphs))
+                .replace("/*MADE*/null", "\"" + LocalDate.now() + "\"");
         Files.writeString(out.toPath().resolve("index.html"), html, StandardCharsets.UTF_8);
         Files.writeString(out.toPath().resolve("ledger.md"), ledger.markdown(specs), StandardCharsets.UTF_8);
         System.out.println("OK " + old.size() + " panels, " + designs.size() + " next-gen trees ("
-                + String.join(", ", designs.keySet()) + "), " + ledger.retiredCount() + " retired nodes -> "
+                + String.join(", ", designs.keySet()) + "), " + tierIv.size() + " Tier IV previews, "
+                + ledger.retiredCount() + " retired nodes -> "
                 + out.getPath());
         return 0;
+    }
+
+    /**
+     * A tower like {@code tower}, off the board, whose tree has an empty Tier IV above its last tier: no node and
+     * nothing given as it opens, as the tower visual revamp adds it.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static Tower withTierIv(Tower tower, GameWorld world) throws ReflectiveOperationException {
+        java.lang.reflect.Field field = ComposedTower.class.getDeclaredField("blueprint");
+        field.setAccessible(true);
+        TowerBlueprint blueprint = (TowerBlueprint) field.get(tower);
+        List<UpgradeTier> tiers = new ArrayList<>(blueprint.tree().tiers());
+        tiers.add(UpgradeTier.gated(TIER_IV_XP));
+        TowerBlueprint next = new TowerBlueprint(blueprint.type(), blueprint.tree().withTiers(tiers), blueprint.base(),
+                blueprint.kind());
+        return new ComposedTower(next, world, 0, 0, tower.getType().price);
     }
 
     static String key(TowerFactory.Type type) {
@@ -178,10 +216,28 @@ public final class PreviewUpgrades {
     }
 
     /** The panel and every hover sheet on one image; returns the panel's nodes with where each sits. */
-    private Map<String, Object> dumpPanel(Tower tower, File out) throws IOException, ReflectiveOperationException {
+    private Map<String, Object> dumpPanel(Tower tower, File out, String sheetName) throws IOException, ReflectiveOperationException {
         PanelUpgradeTree panel = new PanelUpgradeTree();
         panel.setGameWorld(this.world);
-        panel.setTower(tower);
+        UpgradeTreePlan plan = UpgradeTreePlans.of(tower.getType());
+        if (plan.tiers().size() < tower.upgradeTree().tiers().size()) {
+            // The panel lays a tower out by its type's plan, which has no row for a tier the game lacks yet: lay it
+            // out by that plan with one empty row on top.
+            List<UpgradeTreePlan.Tier> tiers = new ArrayList<>(plan.tiers());
+            while (tiers.size() < tower.upgradeTree().tiers().size()) {
+                tiers.add(UpgradeTreePlan.tier(UpgradeTreePlan.row()));
+            }
+            java.lang.reflect.Field towerField = PanelUpgradeTree.class.getDeclaredField("tower");
+            java.lang.reflect.Field layoutField = PanelUpgradeTree.class.getDeclaredField("layout");
+            towerField.setAccessible(true);
+            layoutField.setAccessible(true);
+            towerField.set(panel, tower);
+            layoutField.set(panel, Optional.of(UpgradeTreeLayout.of(tower.upgradeTree(), new UpgradeTreePlan(tiers))));
+            panel.revalidate();
+            panel.refresh();
+        } else {
+            panel.setTower(tower);
+        }
         int w = panel.getPreferredSize().width;
         int h = panel.getPreferredSize().height;
         panel.setSize(w, h);
@@ -240,7 +296,7 @@ public final class PreviewUpgrades {
             sg.drawImage(tips.get(i), places.get(i)[0], places.get(i)[1], null);
         }
         sg.dispose();
-        ImageIO.write(sheet, "png", new File(out, "sheets/" + key(tower.getType()) + ".png"));
+        ImageIO.write(sheet, "png", new File(out, "sheets/" + sheetName + ".png"));
 
         List<Object> nodes = new ArrayList<>();
         for (int i = 0; i < shown.size(); i++) {
@@ -268,6 +324,8 @@ public final class PreviewUpgrades {
         }
         Map<String, Object> t = new LinkedHashMap<>();
         t.put("type", key(tower.getType()));
+        t.put("sheet", sheetName);
+        t.put("xp", tower.experience().xp());
         t.put("name", tower.getType().displayName());
         t.put("price", tower.getType().price);
         t.put("w", w);
@@ -275,7 +333,7 @@ public final class PreviewUpgrades {
         t.put("sw", sheet.getWidth() / ZOOM);
         t.put("sh", sheet.getHeight() / ZOOM);
         t.put("nodes", nodes);
-        System.out.println("OK " + key(tower.getType()) + " " + shown.size() + " nodes");
+        System.out.println("OK " + sheetName + " " + shown.size() + " nodes");
         return t;
     }
 

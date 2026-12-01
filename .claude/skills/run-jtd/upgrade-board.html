@@ -1,4 +1,4 @@
-<title>Next-gen Upgrade Panels</title>
+<title>jTD Upgrade Panels</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -25,6 +25,7 @@
   --game: Arial, "Helvetica Neue", Helvetica, sans-serif;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { background: var(--bg); color: var(--fg); font: 14px/1.5 var(--body); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
 .wrap { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 64px; }
@@ -216,20 +217,26 @@ section.tower { margin-top: 44px; scroll-margin-top: 70px; }
 </style>
 
 <div class="wrap" style="padding-block:28px 0">
-  <h1>Next-gen Upgrade Panels</h1>
-  <p class="lede">Every tower's Upgrades panel as the game paints it today, with each node's real hover sheet. A tower with a next-gen feature doc also gets its new tree, read from that doc's tables: tiers that climb from the bottom, each opened by a gate. The mock is live. Click a node to buy it, right-click to downgrade it, and use <em>Meet gate</em> to open the next tier.</p>
+  <h1>Upgrade Panels</h1>
+  <p class="lede">Every tower's Upgrades panel as the game paints it on a fresh tower, tiers climbing from Tier 0 at the bottom. Hover a node, a tier node or a tier band for the sheet the game shows.<span id="lede-iv" hidden> <em>Tier IV</em> in the bar paints each panel again with the empty Tier IV the tower visual revamp adds, on a fresh tower or with the XP that opens it.</span><span id="lede-mock" hidden> A tower with a next-gen feature doc also gets its new tree, read from that doc's tables: tiers that climb from the bottom, each opened by a gate. The mock is live. Click a node to buy it, right-click to downgrade it, and use <em>Meet gate</em> to open the next tier.</span></p>
 </div>
 
 <div class="bar">
   <div class="wrap bar-in" style="padding-block:10px">
     <nav class="towers" id="nav" aria-label="Towers"></nav>
     <div class="toggles">
-      <div class="seg" role="group" aria-label="Tier unlock">
+      <div class="seg" role="group" aria-label="Tier IV" id="seg-iv" hidden>
+        <span>Tier IV</span>
+        <button data-iv="today" aria-pressed="true">Today</button>
+        <button data-iv="fresh" aria-pressed="false">Empty, fresh tower</button>
+        <button data-iv="open" aria-pressed="false">Empty, opened</button>
+      </div>
+      <div class="seg mock" role="group" aria-label="Tier unlock">
         <span>Tier unlock</span>
         <button id="unlock-auto" aria-pressed="true">Free, automatic</button>
         <button id="unlock-paid" aria-pressed="false">Paid click</button>
       </div>
-      <div class="seg" role="group" aria-label="Game phase">
+      <div class="seg mock" role="group" aria-label="Game phase">
         <span>Phase</span>
         <button id="phase-between" aria-pressed="true">Between waves</button>
         <button id="phase-wave" aria-pressed="false">Wave running</button>
@@ -240,20 +247,23 @@ section.tower { margin-top: 44px; scroll-margin-top: 70px; }
 
 <div class="wrap" style="padding-block:0 64px">
   <div class="legend">
-    <div><span class="sw"></span><p><strong style="color:var(--fg)">Square: a stat node.</strong> It changes a number or improves something the tower already has.</p></div>
-    <div><span class="sw round"></span><p><strong style="color:var(--fg)">Round: an ability node.</strong> It adds a new ability or skill and takes the tier's colour, so shape and colour both say it.</p></div>
-    <div><span class="sw cl"></span><p><strong style="color:var(--fg)">Dashed frame: a cluster.</strong> Bought once, you keep one member. Switching is free between waves.</p></div>
-    <div><span class="sw lock"></span><p><strong style="color:var(--fg)">Grey band: a locked tier.</strong> Its gate sits on the tier's floor and shows what is missing.</p></div>
+    <div><span class="sw round" style="border-color:var(--border);background:var(--fill)"></span><p><strong style="color:var(--fg)">Round: a stat node.</strong> It changes a number.</p></div>
+    <div><span class="sw"></span><p><strong style="color:var(--fg)">Square: an ability node.</strong> It adds an ability or a mechanic.</p></div>
+    <div><span class="sw cl"></span><p><strong style="color:var(--fg)">Dashed frame: a cluster.</strong> The tower keeps one member active, switched for free between waves.</p></div>
+    <div><span class="sw" style="width:30px;border-radius:3px"></span><p><strong style="color:var(--fg)">Tier band.</strong> Its numeral and tier node come first; a locked tier fills with XP toward its gate, then its upgrades cost only credits.</p></div>
   </div>
   <div id="towers"></div>
 
-  <p class="foot-note">Generated by <code>td.ui.upgrade.PreviewUpgrades</code> (run-jtd). Current panels come from a fresh tower on The Amber Hive with gates on, painted headless by the game's own <code>PanelUpgradeTree</code> and <code>TooltipPanel</code>. Each next-gen tree is read from the tables in <code>docs/features/FEATURE-next-gen-&lt;tower&gt;-tower.md</code>; the full dead-code list is in <code>ledger.md</code> beside this page.</p>
+  <p class="foot-note">Generated by <code>td.ui.upgrade.PreviewUpgrades</code> (run-jtd) on <span id="made"></span>: each panel and sheet is painted headless by the game's own <code>PanelUpgradeTree</code> and <code>TooltipPanel</code>, from a fresh tower on The Amber Hive with gates on.<span id="foot-iv" hidden> The Tier IV panels add an empty fifth tier to a copy of each tree, and a row with no node to its panel plan.</span> Each next-gen tree is read from the tables in <code>docs/features/FEATURE-next-gen-&lt;tower&gt;-tower.md</code>; the full dead-code list is in <code>ledger.md</code> beside this page.</p>
 </div>
 
 <div id="tip" role="tooltip"></div>
 
 <script>
 const OLD = /*OLD*/null;
+// Each tower's panel again with an empty Tier IV ({xp, panels: {type: {fresh, open}}}); null once the game has it.
+const TIER_IV = /*TIER_IV*/null;
+const MADE = /*MADE*/null;
 const G = /*GLYPHS*/null;
 const TERMS = /*TERMS*/null;
 const K = 1.2;
@@ -459,7 +469,7 @@ function withTerms(book, mainHtml, found) {
 function oldPanel(t) {
   const el = document.createElement('div');
   el.className = 'old';
-  const url = `sheets/${t.type}.png`;
+  const url = `sheets/${t.sheet || t.type}.png`;
   el.style.backgroundImage = `url(${url})`;
   el.style.backgroundSize = `${t.sw * K}px ${t.sh * K}px`;
   el.style.backgroundPosition = '0 0';
@@ -469,7 +479,7 @@ function oldPanel(t) {
   el.setAttribute('aria-label', `${t.name} upgrade panel today`);
   for (const n of t.nodes) {
     const h = document.createElement('div');
-    h.className = 'hot' + (n.r ? ' round' : '');
+    h.className = 'hot' + (n.r ? '' : ' round');
     h.tabIndex = 0;
     h.dataset.node = n.id;
     h.setAttribute('aria-label', `${n.name}: ${n.alt}`);
@@ -1157,7 +1167,7 @@ for (const k of order) {
     const bench = document.createElement('div'); bench.className = 'bench';
     const c1 = document.createElement('div'); c1.className = 'col';
     c1.innerHTML = `<div class="cap"><h3>Today</h3><small>${t.nodes.length} nodes · hover any node</small></div>`;
-    const f1 = document.createElement('div'); f1.className = 'frame'; f1.appendChild(oldPanel(t)); c1.appendChild(f1);
+    const f1 = document.createElement('div'); f1.className = 'frame'; f1.dataset.panel = k; f1.appendChild(oldPanel(t)); c1.appendChild(f1);
     const c2 = document.createElement('div'); c2.className = 'col';
     c2.innerHTML = `<div class="cap"><h3>Next-gen</h3><small>click to buy · right-click to downgrade</small></div>`;
     const f2 = document.createElement('div'); f2.className = 'frame'; f2.style.paddingTop = '10px'; f2.appendChild(newPanel(k, d)); c2.appendChild(f2);
@@ -1200,10 +1210,33 @@ for (const k of order) {
     const c = document.createElement('div'); c.className = 'col'; c.id = k;
     c.style.scrollMarginTop = '70px';
     c.innerHTML = `<div class="cap"><h3 style="color:var(--fg)">${t.name}</h3><small>${t.nodes.length} nodes · $${t.price}</small></div>`;
-    const f = document.createElement('div'); f.className = 'frame'; f.appendChild(oldPanel(t)); c.appendChild(f);
+    const f = document.createElement('div'); f.className = 'frame'; f.dataset.panel = k; f.appendChild(oldPanel(t)); c.appendChild(f);
     restGrid.appendChild(c);
   }
 }
+
+/* ---------- Tier IV ---------- */
+// Swaps every panel for the same tower's panel with an empty Tier IV; the next-gen mocks stay as they are.
+function showTierIv(view) {
+  document.querySelectorAll('#seg-iv button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.iv === view)));
+  hideTip(true);
+  document.querySelectorAll('.frame[data-panel]').forEach(f => {
+    const k = f.dataset.panel;
+    const t = view === 'today' ? byType[k] : TIER_IV.panels[k] && TIER_IV.panels[k][view];
+    if (t) f.replaceChildren(oldPanel(t));
+  });
+}
+if (TIER_IV) {
+  document.getElementById('seg-iv').hidden = false;
+  document.getElementById('lede-iv').hidden = false;
+  document.getElementById('foot-iv').hidden = false;
+  document.querySelectorAll('#seg-iv button').forEach(b => b.onclick = () => showTierIv(b.dataset.iv));
+  const open = document.querySelector('#seg-iv [data-iv="open"]');
+  open.textContent = `Empty, opened (${TIER_IV.xp} XP)`;
+}
+if (!Object.keys(DESIGNS).length) document.querySelectorAll('.seg.mock').forEach(x => x.hidden = true);
+else document.getElementById('lede-mock').hidden = false;
+document.getElementById('made').textContent = MADE;
 
 function setToggle(on, off, key, val) {
   document.getElementById(on).setAttribute('aria-pressed', 'true');
