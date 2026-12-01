@@ -284,7 +284,8 @@ final class SpellArt {
         if (shock.skeleton()) {
             Shape clip = g2.getClip();
             g2.clip(silhouette);
-            skeleton(g2, bounds, (dark ? 1 : 0.6) * alpha);
+            g2.setColor(TowerLifeArt.faded(BONE, (dark ? 1 : 0.6) * alpha));
+            g2.fill(EnemySprites.skeleton(body));
             g2.setClip(clip);
         }
         Stroke stroke = g2.getStroke();
@@ -340,48 +341,6 @@ final class SpellArt {
         double y = corners[index * 2 + 1];
         double distance = Math.max(1e-6, Math.hypot(x - cx, y - cy));
         return new double[] {x + (x - cx) / distance * by, y + (y - cy) / distance * by};
-    }
-
-    /** A cartoon skeleton standing in {@code bounds}: skull, spine, ribs, pelvis, arms and legs. */
-    private static void skeleton(Graphics2D g2, Rectangle2D bounds, double alpha) {
-        double h = Math.min(bounds.getHeight(), bounds.getWidth() * 1.4) * 0.92;
-        double cx = bounds.getCenterX();
-        double top = bounds.getCenterY() - h / 2;
-        double u = h / 10;
-        Stroke stroke = g2.getStroke();
-        g2.setColor(TowerLifeArt.faded(BONE, alpha));
-        g2.setStroke(new BasicStroke((float) Math.max(0.8, u * 0.55), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        Path2D.Double bones = new Path2D.Double();
-        bones.moveTo(cx, top + u * 2.4);
-        bones.lineTo(cx, top + u * 6.4);
-        for (int i = 0; i < 3; i++) {
-            double y = top + u * (3.3 + i * 0.9);
-            double w = u * (1.7 - i * 0.25);
-            bones.moveTo(cx - w, y + u * 0.3);
-            bones.quadTo(cx, y - u * 0.35, cx + w, y + u * 0.3);
-        }
-        bones.moveTo(cx - u * 1.9, top + u * 2.9);
-        bones.lineTo(cx - u * 2.6, top + u * 5.2);
-        bones.lineTo(cx - u * 2.2, top + u * 6.6);
-        bones.moveTo(cx + u * 1.9, top + u * 2.9);
-        bones.lineTo(cx + u * 2.6, top + u * 5.2);
-        bones.lineTo(cx + u * 2.2, top + u * 6.6);
-        bones.moveTo(cx - u * 1.9, top + u * 2.9);
-        bones.lineTo(cx + u * 1.9, top + u * 2.9);
-        bones.moveTo(cx - u * 0.8, top + u * 6.8);
-        bones.lineTo(cx - u * 1.1, top + u * 8.4);
-        bones.lineTo(cx - u * 1.0, top + u * 9.8);
-        bones.moveTo(cx + u * 0.8, top + u * 6.8);
-        bones.lineTo(cx + u * 1.1, top + u * 8.4);
-        bones.lineTo(cx + u * 1.0, top + u * 9.8);
-        g2.draw(bones);
-        g2.fill(new Ellipse2D.Double(cx - u * 1.2, top + u * 6.2, u * 2.4, u * 1.1));
-        Area skull = new Area(new Ellipse2D.Double(cx - u * 1.05, top, u * 2.1, u * 1.9));
-        skull.add(new Area(new Rectangle2D.Double(cx - u * 0.62, top + u * 1.3, u * 1.24, u * 0.8)));
-        skull.subtract(new Area(new Ellipse2D.Double(cx - u * 0.7, top + u * 0.7, u * 0.55, u * 0.55)));
-        skull.subtract(new Area(new Ellipse2D.Double(cx + u * 0.15, top + u * 0.7, u * 0.55, u * 0.55)));
-        g2.fill(skull);
-        g2.setStroke(stroke);
     }
 
     // ---- the Thunderstrike -----------------------------------------------------------------------------------------

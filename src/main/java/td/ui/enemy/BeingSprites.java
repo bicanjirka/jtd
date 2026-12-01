@@ -72,6 +72,13 @@ final class BeingSprites {
             return this.size() > OUTLINE_BUDGET;
         }
     };
+    /** The kept skeletons, keyed as the outlines are, the one used least lately first; guarded by itself. */
+    private static final Map<Outline, Shape> SKELETONS = new LinkedHashMap<>(256, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Outline, Shape> eldest) {
+            return this.size() > OUTLINE_BUDGET;
+        }
+    };
     private static final AtomicLong KEPT_PIXELS = new AtomicLong();
 
     private BeingSprites() {
@@ -127,6 +134,25 @@ final class BeingSprites {
             }
         }
         return AffineTransform.getTranslateInstance(body.x(), body.y()).createTransformedShape(outline);
+    }
+
+    /** {@code body}'s bones as an x-ray shows them, in board pixels, facing as its picture does. */
+    static Shape skeleton(EnemyBodyDraw body, BeingDesign design) {
+        int art = art(design, body.look(), body.rank(), gaitStep(body) + GAIT_POSES * castStep(body));
+        int scaleSteps = scaleSteps(body.scale());
+        int facing = facing(body.headingRadians());
+        Outline key = new Outline(art, scaleSteps, facing);
+        Shape bones;
+        synchronized (SKELETONS) {
+            bones = SKELETONS.get(key);
+        }
+        if (bones == null) {
+            bones = BeingSkeleton.of(ARTS.get(art), facingRadians(facing), scaleSteps / SCALE_STEPS_PER_PIXEL);
+            synchronized (SKELETONS) {
+                SKELETONS.putIfAbsent(key, bones);
+            }
+        }
+        return AffineTransform.getTranslateInstance(body.x(), body.y()).createTransformedShape(bones);
     }
 
     /** {@code contour} as a polygon of corners no closer than {@link #OUTLINE_STEP}. */

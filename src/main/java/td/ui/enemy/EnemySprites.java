@@ -38,6 +38,11 @@ public final class EnemySprites {
         return BeingSprites.silhouette(body, EnemyBeings.of(body.look()));
     }
 
+    /** {@code body}'s bones as an x-ray shows them, in board pixels, turned as it is drawn now. */
+    public static Shape skeleton(EnemyBodyDraw body) {
+        return BeingSprites.skeleton(body, EnemyBeings.of(body.look()));
+    }
+
     static void paint(Graphics2D g2, EnemyBodyDraw body, SceneLight light) {
         BeingSprites.paint(g2, body, EnemyBeings.of(body.look()), light);
     }
