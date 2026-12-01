@@ -2,6 +2,7 @@ package td.ui.enemy;
 
 import java.awt.Color;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
@@ -22,6 +23,7 @@ final class TowerConcepts {
     static final Color BRASS = new Color(0xd0a85c);
     static final Color GOLD = new Color(0xf6d070);
     static final Color BORE = new Color(0x15161a);
+    static final Color BARREL = new Color(0x3c414e);
 
     static final Color SNIPER = new Color(0xa6d674);
     static final Color BURST = new Color(0xe2746c);
@@ -63,8 +65,8 @@ final class TowerConcepts {
         // a Nuke loaded in the bore
         NUKE,
         // nodes with no look today that the review proposes one for
-        EXECUTIONER, EXECUTABLE, DEEP_FOCUS, RIFLING, HEAVY_ROUNDS, FLINT_STONES, SHARP_STONES, HARD_STONES, ARC_PRIMED,
-        PREDICTIVE, COATED, WIDE_NOZZLE, SEARCHLIGHT, LAST_LIGHT, RINGLEADER, HIGH_PERCH, RELEASE_COUNT, HATCHING,
+        EXECUTIONER, EXECUTABLE, DEEP_FOCUS, FLINT_STONES, SHARP_STONES, HARD_STONES, ARC_PRIMED,
+        WIDE_NOZZLE, SEARCHLIGHT, LAST_LIGHT, RINGLEADER, HIGH_PERCH, RELEASE_COUNT, HATCHING,
         // the Aerie's nest: five or seven places as the tree widens it (three without), its first egg sending its
         // missile, its first two places spent, and Rich Brood (the second kind every second missile)
         NEST_FIVE, NEST_SEVEN, SENDING, SPENT, RICH_BROOD
@@ -72,6 +74,11 @@ final class TowerConcepts {
 
     /** The last tier that makes a tower taller. */
     private static final int TALLEST = 3;
+    /**
+     * The widest an idle lamp's halo reaches, in cells: a glow wider than this out-shines the enemies. Only an act's
+     * single beat and a charged or ready cue glow wider.
+     */
+    private static final double IDLE_HALO = 0.3;
 
     private TowerConcepts() {
     }
@@ -282,7 +289,8 @@ final class TowerConcepts {
          */
         Works block(double x, double y, double z0, double z1, double half, Color wall, Color top) {
             double mid = (z0 + z1) / 2;
-            this.plate(x, y + half, mid, new double[] {half, 0, 0}, new double[] {0, 0, (z1 - z0) / 2}, 0.12, wall,
+            // across runs right to left so the wall's face turns toward the eye and is painted in its own colour
+            this.plate(x, y + half, mid, new double[] {-half, 0, 0}, new double[] {0, 0, (z1 - z0) / 2}, 0.12, wall,
                     mix(wall, Color.BLACK, 0.3));
             this.plate(x, y, z1, new double[] {half, 0, 0}, new double[] {0, half, 0}, 0.12, top, top);
             return this;
@@ -327,6 +335,41 @@ final class TowerConcepts {
             return this.parts.size();
         }
 
+        /**
+         * The parts added since {@code from} grown {@code by} round the point (0, 0, {@code base}), their masses with
+         * them: a tier's larger work on its footing. Halos keep their reach.
+         */
+        Works grow(int from, double by, double base) {
+            for (int i = from; i < this.parts.size(); i++) {
+                this.parts.set(i, grown(this.parts.get(i), by, base));
+            }
+            return this;
+        }
+
+        private static BeingPoint grown(BeingPoint point, double by, double base) {
+            return new BeingPoint(point.x() * by, point.y() * by, base + (point.z() - base) * by);
+        }
+
+        private static BeingPoint scaled(BeingPoint vector, double by) {
+            return new BeingPoint(vector.x() * by, vector.y() * by, vector.z() * by);
+        }
+
+        private static BeingPart grown(BeingPart part, double by, double base) {
+            return switch (part) {
+                case BeingPart.Ball b -> new BeingPart.Ball(grown(b.at(), by, base), b.radius() * by, b.color(), b.material(),
+                        b.face(), b.alpha(), b.bite());
+                case BeingPart.Limb l -> new BeingPart.Limb(grown(l.from(), by, base), l.fromRadius() * by, grown(l.to(), by, base),
+                        l.toRadius() * by, l.color(), l.material(), l.alpha(), l.upright());
+                case BeingPart.Plate p -> new BeingPart.Plate(grown(p.middle(), by, base), scaled(p.across(), by),
+                        scaled(p.up(), by), p.squareness(), p.front(), p.back());
+                case BeingPart.Veil v -> new BeingPart.Veil(grown(v.middle(), by, base), scaled(v.across(), by), scaled(v.up(), by),
+                        v.color(), v.alpha());
+                case BeingPart.Halo h -> new BeingPart.Halo(grown(h.at(), by, base), h.radius(), h.color(), h.alpha());
+                case BeingPart.Mark m -> new BeingPart.Mark(m.path().stream().map(point -> grown(point, by, base)).toList(),
+                        m.normal(), m.width() * by, m.color());
+            };
+        }
+
         /** The work as it stands {@code risen} of the way up: squat and wide while it rises, a little tall as it lands. */
         Being done(double risen) {
             if (risen >= 1) {
@@ -345,6 +388,11 @@ final class TowerConcepts {
         return t >= 1 ? 1 : t < 0.7 ? 0.25 + 0.9 * (t / 0.7) : 1.15 - 0.15 * ((t - 0.7) / 0.3);
     }
 
+    /** An idle halo's reach, no wider than {@link #IDLE_HALO}. */
+    static double idle(double reach) {
+        return Math.min(reach, IDLE_HALO);
+    }
+
     static Color mix(Color a, Color b, double share) {
         return BeingPainter.mix(a, b, share);
     }
@@ -354,14 +402,20 @@ final class TowerConcepts {
      * tier a wider foot with a lit ring and four studs. Returns the height of its top.
      */
     private static double footing(Works w, int tier, Color tower) {
-        Color top = mix(STONE, tower, 0.24);
+        return footing(w, tier, tower, tower);
+    }
+
+    /** The same footing with its inlay and ring in {@code inlaid}, a pick's colour, instead of the tower's. */
+    private static double footing(Works w, int tier, Color tower, Color inlaid) {
+        // The top step takes the tower's colour, the step under it less: still stone, but a tower's at 1x.
+        Color top = mix(STONE, tower, 0.42);
         Color side = mix(top, Color.BLACK, 0.34);
-        Color low = mix(top, Color.BLACK, 0.16);
+        Color low = mix(mix(STONE, tower, 0.2), Color.BLACK, 0.16);
         Color lowSide = mix(low, Color.BLACK, 0.34);
-        Color inlay = mix(top, tower, 0.6);
+        Color inlay = mix(top, inlaid, inlaid.equals(tower) ? 0.6 : 0.8);
         switch (tier) {
             case 0 -> {
-                w.lamp(0, 0, 0.002, 0.27, mix(top, Color.BLACK, 0.5));
+                w.lamp(0, 0, 0.002, 0.27, mix(top, Color.BLACK, 0.4));
                 w.shadow(0.3);
                 return 0.005;
             }
@@ -393,7 +447,7 @@ final class TowerConcepts {
                 w.drum(0, 0, 0.072, 0.17, 0.38, 0.37, side, top);
                 w.lamp(0, 0, 0.176, 0.33, mix(inlay, Color.WHITE, 0.25));
                 w.lamp(0, 0, 0.178, 0.27, top);
-                w.halo(0, 0, 0.176, 0.5, tower, 0.16);
+                w.halo(0, 0, 0.176, IDLE_HALO, inlaid, 0.16);
                 w.shadow(0.52);
                 return 0.18;
             }
@@ -402,10 +456,11 @@ final class TowerConcepts {
 
     // ---------------------------------------------------------------- Sniper
 
-    /** A long rifle under a green hood on a tripod; its lens is its eye. */
+    /** A long rifle under a green hood on a tripod; its lens a lit sliver in the hood's flank. */
     static Being sniper(Pose p) {
         Works w = new Works();
         double z = footing(w, p.tier(), SNIPER);
+        int work = w.count();
         double k = p.thick();
         double tall = 0.3 + 0.05 * p.tall();
         double h = z + tall + 0.08 - 0.03 * (1 - p.wake());
@@ -429,7 +484,7 @@ final class TowerConcepts {
         double wave = (frenzy ? 0.08 : 0.04) * Math.sin(p.seconds() * (frenzy ? 9 : 3.1));
         double hy = shakeY;
         w.turned(p.aim(), head -> {
-            head.limb(-0.1 - back, hy, h + 0.04, 0.085 * k, -0.36 - back, hy + wave, h - 0.03 + wave, 0.02, ribbon);
+            head.limb(-0.12 - back, hy, h + 0.04, 0.045 * k, -0.38 - back, hy + wave, h - 0.03 + wave, 0.034 * k, ribbon);
             double tipZ = h + 0.05 - droop;
             head.limb(0.04 - back, hy, h, 0.07 * k, reach - back, hy, tipZ, 0.043 * k, barrel);
             if (p.has(Pick.SILVER_ROUND)) {
@@ -443,23 +498,6 @@ final class TowerConcepts {
                 // An orange band round the barrel's middle: the next round is hollow.
                 head.limb(reach * 0.44 - back, hy, h + 0.03 - droop * 0.44, 0.075 * k, reach * 0.6 - back, hy,
                         h + 0.033 - droop * 0.6, 0.075 * k, new Color(0xf09a40));
-            }
-            if (p.has(Pick.RIFLING)) {
-                // Rifling: a spiral groove running down the barrel.
-                double[] up = {0, 0.3, 1};
-                double[] path = new double[3 * 17];
-                for (int i = 0; i < 17; i++) {
-                    double t = i / 16.0;
-                    double twist = 6 * Math.PI * t;
-                    path[3 * i] = 0.1 + (reach - 0.14) * t - back;
-                    path[3 * i + 1] = hy + 0.04 * k * Math.sin(twist);
-                    path[3 * i + 2] = h + 0.01 + (tipZ - h - 0.01) * t + 0.04 * k * Math.cos(twist);
-                }
-                head.mark(mix(IRON_DARK, Color.WHITE, 0.45), 0.008, up, path);
-            }
-            if (p.has(Pick.HEAVY_ROUNDS)) {
-                // Heavy rounds: a muzzle brake, a squat block slotted at the barrel's end.
-                head.block(reach - 0.03 - back, hy, tipZ - 0.045, tipZ + 0.045, 0.05 * k, IRON, mix(IRON, Color.WHITE, 0.25));
             }
             if (p.has(Pick.KEEN_FOCUS)) {
                 // Keen Eye at full focus: a gold line down the barrel.
@@ -485,26 +523,28 @@ final class TowerConcepts {
                 head.ball(-0.02 - back, hy - 0.17, h, 0.085, mix(SNIPER, IRON_DARK, 0.45));
                 head.ball(-0.02 - back, hy + 0.17, h, 0.085, mix(SNIPER, IRON_DARK, 0.45));
             }
-            double eye = h + 0.2 * k;
-            double lensX = 0.165 - back;
-            double lensZ = eye + 0.008 - droop * 0.3;
-            head.limb(-0.05 - back, hy, eye, 0.055 * k, 0.12 - back, hy, eye + 0.005 - droop * 0.3, 0.062 * k, IRON_DARK);
+            // The scope's lens: a lit sliver set flush into the hood's flank, along the aim; never a dark eye on top.
+            double lensX = 0.05 - back;
+            double lensY = hy + 0.13 * k;
+            double lensZ = h + 0.1 * k - droop * 0.3;
             boolean keen = p.has(Pick.KEEN_FOCUS);
             boolean focus = p.has(Pick.FOCUS) || p.has(Pick.DEEP_FOCUS);
             boolean doom = p.has(Pick.EXECUTABLE);
             Color lens = doom ? new Color(0xff3030) : keen ? KEEN_GOLD : focus ? FOCUS_GREEN
                     : p.tier() >= TALLEST ? GOLD : new Color(0xe8ffd0);
             double lensR = (keen ? 0.07 : focus ? 0.06 : 0.05) * k;
-            head.lamp(lensX, hy, lensZ, lensR, jammed ? mix(lens, Color.BLACK, 0.6) : lens);
+            head.flow(lensX - 0.045, lensY, lensZ + 0.01, lensR * 0.45, lensX + 0.05, lensY, lensZ - 0.012, lensR * 0.38,
+                    jammed ? mix(lens, Color.BLACK, 0.6) : lens);
             if (keen) {
-                head.lamp(lensX + 0.004, hy, lensZ + 0.004, lensR * 0.35, new Color(0x2a1a04));
+                head.lamp(lensX + 0.01, lensY + 0.004, lensZ + 0.002, lensR * 0.22, new Color(0x2a1a04));
             }
-            head.halo(lensX, hy, lensZ, (keen ? 0.32 : focus ? 0.28 : 0.2) * k, lens,
+
+            head.halo(lensX, lensY, lensZ, (keen ? 0.32 : focus ? 0.28 : 0.2) * k, lens,
                     jammed ? 0.05 : p.glow() + (keen || focus ? 0.35 : 0));
             if (p.has(Pick.DEEP_FOCUS)) {
                 // Focus held past the first five stacks: rings stacked round the lens, one for each five more.
                 for (int ring = 1; ring <= 2; ring++) {
-                    head.halo(lensX, hy, lensZ, (0.28 + 0.12 * ring) * k, FOCUS_GREEN, 0.35);
+                    head.halo(lensX, lensY, lensZ, (0.28 + 0.12 * ring) * k, FOCUS_GREEN, 0.35);
                 }
             }
             if (p.has(Pick.EXECUTIONER)) {
@@ -522,11 +562,11 @@ final class TowerConcepts {
                 for (int i = 0; i < 13; i++) {
                     double t = 2 * Math.PI * i / 12;
                     ring[3 * i] = lensX + lensR * 1.9 * Math.cos(t);
-                    ring[3 * i + 1] = hy + lensR * 1.9 * Math.sin(t);
+                    ring[3 * i + 1] = lensY + lensR * 1.9 * Math.sin(t);
                     ring[3 * i + 2] = lensZ + 0.01;
                 }
                 head.mark(HUNT, 0.016, up, ring);
-                head.mark(HUNT, 0.012, up, lensX - lensR * 2.6, hy, lensZ + 0.01, lensX + lensR * 2.6, hy, lensZ + 0.01);
+                head.mark(HUNT, 0.012, up, lensX - lensR * 2.6, lensY, lensZ + 0.01, lensX + lensR * 2.6, lensY, lensZ + 0.01);
             }
             if (p.tier() >= 2) {
                 head.ball(reach - back - 0.02, hy, tipZ, 0.058 * k, p.trim());
@@ -535,9 +575,10 @@ final class TowerConcepts {
                 head.ball(reach * 0.55 - back, hy, h + 0.03 - droop * 0.5, 0.075, GOLD);
             }
             if (p.has(Pick.FOURTH_SHOT)) {
-                // The fourth shot is loaded: the muzzle burns white in a red glow.
+                // The fourth shot is loaded: the muzzle burns white-hot. Not red: on this tower red already says
+                // Headhunter, Executioner and frenzy.
                 head.lamp(reach - back + 0.02, hy, tipZ + 0.01, 0.045 * k, Color.WHITE);
-                head.halo(reach - back + 0.02, hy, tipZ + 0.01, 0.26, new Color(0xff5a5a), 0.85);
+                head.halo(reach - back + 0.02, hy, tipZ + 0.01, 0.26, new Color(0xfff0c8), 0.85);
             }
             if (frenzy) {
                 // Frenzy: red sparks thrown off the shaking head.
@@ -554,31 +595,40 @@ final class TowerConcepts {
                 head.halo(reach + 0.08, hy, h + 0.055, 0.34, new Color(0xfff2c0), 0.7);
             }
         });
-        return w.done(p.risen());
+        return w.grow(work, tierGrowth(p), z).done(p.risen());
     }
 
     // ---------------------------------------------------------------- Burst and its forks
 
+    /** How far back the Burst's arm leans at rest, in degrees from the throw's direction: high enough to stand out. */
+    private static final double REST = 110;
+
+    /** The arm's pale ash, a step lighter than the red sled so the rising arm reads over it. */
+    private static final Color ARM_WOOD = new Color(0xead6b4);
+
     /**
      * An onager: a sled of two side rails and two crossbeams, a coral skein twisted between the rails, two uprights
-     * with a padded bar across their tops, and the arm out of the skein with a stone in its cup. Cocked, the arm lies
-     * back along the sled; thrown, it stands up against the bar.
+     * with a padded bar across their tops, and the arm out of the skein with a stone in its cup. Cocked, the arm leans
+     * back high over the sled, so the rising arm is the silhouette; thrown, it stands up against the bar.
      */
     static Being burst(Pose p) {
         Works w = new Works();
         double z = footing(w, p.tier(), BURST);
+        int work = w.count();
         double k = p.thick();
         double grown = 1 + 0.05 * p.tall();
         double thrown = Math.clamp(p.recoil() * 1.4, 0, 1);
-        double lean = Math.toRadians(166 - 92 * thrown);
-        double arm = (p.has(Pick.LONG_BARREL) ? 0.42 : 0.33) * grown;
-        Color rail = p.great() ? IRON : WOOD_DARK;
+        double lean = Math.toRadians(REST - (REST - 74) * thrown);
+        double arm = (p.has(Pick.LONG_BARREL) ? 0.48 : 0.38) * grown;
+        // The sled, its biggest mass, is painted in the tower's red; iron-shod at the fifth tier.
+        Color rail = p.great() ? mix(BURST, IRON_DARK, 0.45) : mix(BURST, WOOD_DARK, 0.3);
+        Color beam = mix(BURST, WOOD, 0.2);
         w.turned(Math.toRadians(-32), frame -> {
             double half = 0.15 * grown * (p.great() ? 1.1 : 1);
             double length = 0.29 * grown;
             for (int side = -1; side <= 1; side += 2) {
                 frame.limb(-length, half * side, z + 0.05, 0.045 * k, length, half * side, z + 0.05, 0.045 * k, rail);
-                frame.limb(length * side, -half, z + 0.06, 0.035 * k, length * side, half, z + 0.06, 0.035 * k, WOOD);
+                frame.limb(length * side, -half, z + 0.06, 0.035 * k, length * side, half, z + 0.06, 0.035 * k, beam);
             }
             if (p.great()) {
                 for (int side = -1; side <= 1; side += 2) {
@@ -601,8 +651,8 @@ final class TowerConcepts {
             frame.limb(skeinX, -half * 0.85, skeinZ, 0.055 * k, skeinX, half * 0.85, skeinZ, 0.055 * k, mix(BURST, WOOD_DARK, 0.25));
             double tipX = skeinX + arm * Math.cos(lean);
             double tipZ = skeinZ + 0.02 + arm * Math.sin(lean);
-            frame.limb(skeinX, 0, skeinZ + 0.02, 0.045 * k, tipX, 0, tipZ, 0.035 * k, WOOD);
-            frame.ball(tipX, 0, tipZ + 0.02, 0.07 * k, WOOD_DARK);
+            frame.limb(skeinX, 0, skeinZ + 0.02, 0.045 * k, tipX, 0, tipZ, 0.035 * k, ARM_WOOD);
+            frame.ball(tipX, 0, tipZ + 0.02, 0.07 * k, mix(ARM_WOOD, WOOD, 0.35));
             if (thrown < 0.2) {
                 double r = 0.075 * k * (p.tier() >= 2 ? 1.1 : 1);
                 if (p.has(Pick.FLINT_STONES)) {
@@ -612,7 +662,7 @@ final class TowerConcepts {
                     // Hard Stones: a larger, darker stone.
                     frame.stone(tipX, 0, tipZ + r * 1.25, r * 1.3, new Color(0x6a6e78));
                 } else {
-                    frame.stone(tipX, 0, tipZ + r, r, new Color(0xd4d7de));
+                    frame.stone(tipX, 0, tipZ + r, r, new Color(0xeef0f4));
                     if (p.has(Pick.SHARP_STONES)) {
                         // Sharp Stones: spikes set in the stone.
                         for (int i = 0; i < 3; i++) {
@@ -624,7 +674,12 @@ final class TowerConcepts {
                 }
             }
         });
-        return w.done(p.risen());
+        return w.grow(work, tierGrowth(p), z).done(p.risen());
+    }
+
+    /** How much larger a work stands at its tier than at Tier 0, for the works whose tiers add no height of their own. */
+    private static double tierGrowth(Pose p) {
+        return 1 + 0.08 * p.tall();
     }
 
     /** A copper coil under a ball of pale light. */
@@ -667,7 +722,7 @@ final class TowerConcepts {
             // A full ability waits: the ball pale and steady, a bright ring round it.
             w.halo(0, 0, top, 0.55 * k, new Color(0xdfe6ff), 0.75);
         }
-        w.halo(0, 0, top, 0.4 * k, STORMCALLER, p.glow() + 0.25 + 0.3 * gather);
+        w.halo(0, 0, top, idle(0.28 * k) + 0.14 * gather, STORMCALLER, p.glow() + 0.15 + 0.3 * gather);
         if (p.recoil() > 0.75) {
             w.lamp(0, 0, top, 0.2 * k, Color.WHITE);
             w.halo(0, 0, top, 0.75 * k, STORMCALLER, 0.9);
@@ -708,10 +763,13 @@ final class TowerConcepts {
             // A small storm hangs over the rod, lit from below: the bolt it calls comes out of it.
             double cloud = tip + 0.22;
             double drift = 0.02 * Math.sin(p.seconds() * 0.7);
-            Color cloudy = new Color(0x343a52);
+            // A pale cloud with its underside lit blue by the bolt it holds: dark, it was a grey smudge at 1x.
+            Color cloudy = new Color(0x8e96b8);
+            Color under = mix(STORMCALLER, Color.WHITE, 0.35);
+            w.lamp(drift, 0.03, cloud - 0.1, 0.15 * k, under);
             w.ball(-0.11 + drift, 0, cloud, 0.085 * k, cloudy);
             w.ball(0.1 + drift, 0.01, cloud - 0.01, 0.08 * k, cloudy);
-            w.ball(drift, -0.01, cloud + 0.04, 0.11 * k, mix(cloudy, Color.WHITE, 0.08));
+            w.ball(drift, -0.01, cloud + 0.04, 0.11 * k, mix(cloudy, Color.WHITE, 0.25));
             w.halo(drift, 0.02, cloud - 0.07, 0.16, STORMCALLER, 0.25 + 0.25 * p.glow());
         }
         if (p.great()) {
@@ -772,10 +830,10 @@ final class TowerConcepts {
             w.halo(0, 0, top, 0.5 * k, new Color(0xf0e0ff), 0.7);
         }
         w.glass(0, 0, top, ball, glass, 0.42, 0.3);
-        w.halo(0, 0, top, (0.4 + 0.25 * p.recoil()) * k, hexes.isEmpty() ? HEXER : hexes.getFirst(),
-                p.glow() + 0.12 + 0.5 * p.recoil());
+        w.halo(0, 0, top, idle(0.28 * k) + 0.3 * p.recoil(), hexes.isEmpty() ? HEXER : hexes.getFirst(),
+                p.glow() + 0.06 + 0.5 * p.recoil());
         if (p.has(Pick.BACKLASH)) {
-            w.halo(0, ball * 0.5, top - ball * 0.6, 0.36 * k, BACKLASH, 0.2 + p.glow());
+            w.halo(0, ball * 0.5, top - ball * 0.6, idle(0.24 * k), BACKLASH, 0.15 + 0.8 * p.glow());
         }
         if (p.great()) {
             for (int i = 0; i < 5; i++) {
@@ -828,9 +886,10 @@ final class TowerConcepts {
         double mouthX = bx + reach;
         double mouthZ = bz + rise;
         w.turned(p.aim(), head -> {
-            head.limb(bx - 0.04, 0, bz - 0.04, wide * 1.12, mouthX, 0, mouthZ, wide * 0.92, MORTAR);
+            // The barrel is cast dark iron so it separates by value on warm floors as on grey; brass is only its bands.
+            head.limb(bx - 0.04, 0, bz - 0.04, wide * 1.12, mouthX, 0, mouthZ, wide * 0.92, BARREL);
             head.limb(mouthX - 0.012, 0, mouthZ - 0.02, wide * 1.05, mouthX + 0.004, 0, mouthZ + 0.008, wide * 1.05,
-                    mix(MORTAR, Color.BLACK, 0.25));
+                    mix(BARREL, Color.WHITE, 0.14));
             if (p.tier() >= 2) {
                 head.limb(bx + reach * 0.42, 0, bz + rise * 0.42, wide * 1.08, bx + reach * 0.5, 0, bz + rise * 0.5, wide * 1.06,
                         p.trim());
@@ -843,18 +902,10 @@ final class TowerConcepts {
             if (p.has(Pick.NUKE)) {
                 head.halo(mouthX, 0, mouthZ + 0.03, 0.34 * k, SHELL_NUKE, 0.8);
             }
-            if (p.has(Pick.PREDICTIVE)) {
-                // Predictive Fire: a sight on the barrel's side, a lens leading the aim.
-                head.limb(bx + reach * 0.3, wide * 1.05, bz + rise * 0.3, 0.02, bx + reach * 0.62, wide * 1.05, bz + rise * 0.62,
-                        0.02, IRON_DARK);
-                head.lamp(bx + reach * 0.64, wide * 1.05, bz + rise * 0.64, 0.024, new Color(0x9cff8a));
-            }
             if (p.has(Pick.VOLLEY)) {
-                // Three rounds loaded for one firing: their noses show in the bore.
-                for (int i = 0; i < 3; i++) {
-                    double a = Math.toRadians(90 + 120 * i);
-                    head.ball(mouthX + wide * 0.3 * Math.cos(a), wide * 0.3 * Math.sin(a), mouthZ + 0.02, wide * 0.24, p.trim());
-                }
+                // Three rounds loaded for one firing: their noses packed in the bore as one bright band across it.
+                head.flow(mouthX + 0.006, -wide * 0.36, mouthZ + 0.02, wide * 0.25, mouthX + 0.006, wide * 0.36, mouthZ + 0.02,
+                        wide * 0.25, mix(p.trim(), Color.WHITE, 0.3));
             }
             if (p.recoil() > 0.75) {
                 head.lamp(mouthX + 0.05, 0, mouthZ + 0.1, 0.12 * k, new Color(0xffe6a8));
@@ -901,15 +952,34 @@ final class TowerConcepts {
             }
         }
         if (p.has(Pick.QUICK_LOAD)) {
-            // A brass hopper on a post, shells heaped in it, a chute down to the breech: the next one is always falling.
-            double hx = -0.25;
-            double hy = 0.1;
-            w.limb(hx, hy, z + 0.03, 0.04, hx, hy, hip + 0.24, 0.035, IRON);
-            w.limb(hx, hy, hip + 0.22, 0.05, hx, hy, hip + 0.38, 0.12 * k, BRASS);
-            w.lamp(hx, hy, hip + 0.39, 0.1 * k, BORE);
-            w.ball(hx - 0.035, hy, hip + 0.42, 0.052, mix(shell, Color.WHITE, 0.3));
-            w.ball(hx + 0.045, hy + 0.01, hip + 0.44, 0.052, p.trim());
-            w.limb(hx + 0.03, hy - 0.02, hip + 0.24, 0.035, -0.06, 0.02, hip + 0.1, 0.03, BRASS);
+            // An open hopper on a post, wider than the barrel, three shells standing nose up in a row in it, their tops
+            // over its pale lip, and a chute angled into the breech: the next one is always falling. Round dark openings
+            // or round dots in it read as eyes or a die; upright shells in a row read as ammunition.
+            double hx = -0.31;
+            double hy = 0.16;
+            double half = 0.15 * k;
+            double low = hip + 0.13;
+            double high = hip + 0.34;
+            Color box = mix(BRASS, IRON_DARK, 0.5);
+            Color mouth = mix(BRASS, IRON_DARK, 0.78);
+            Color lip = mix(BRASS, Color.WHITE, 0.3);
+            w.limb(hx, hy, z + 0.03, 0.04, hx, hy, low + 0.02, 0.035, IRON);
+            // the box's front wall
+            w.plate(hx, hy + half, (low + high) / 2, new double[] {-half, 0, 0}, new double[] {0, 0, (high - low) / 2}, 0.12, box,
+                    mix(box, Color.BLACK, 0.3));
+            // the open top: a pale lip round the dark inside, both painted under the shells that stand in it
+            double back = 0.08;
+            w.plate(hx, hy - back, high - back / BeingPainter.LIFT, new double[] {half, 0, 0}, new double[] {0, half, 0}, 0.12,
+                    lip, lip);
+            back = 0.07;
+            w.plate(hx, hy - back, high + 0.002 - back / BeingPainter.LIFT, new double[] {half * 0.78, 0, 0},
+                    new double[] {0, half * 0.78, 0}, 0.12, mouth, mouth);
+            for (int i = 0; i < 3; i++) {
+                double x = hx + (i - 1) * 0.088 * k;
+                Color tone = mix(BRASS, Color.WHITE, 0.52 - 0.08 * (i % 2));
+                w.limb(x, hy, high - 0.03, 0.042 * k, x, hy, high + 0.14, 0.024 * k, tone);
+            }
+            w.limb(hx + half * 0.85, hy + half * 0.2, high - 0.04, 0.034, -0.1, 0.08, hip + 0.06, 0.03, box);
         } else {
             // The rack, as today's: one shell for each kind it can load, in that kind's colour, on a tray at its feet.
             List<Color> kinds = p.lit().isEmpty() ? List.of(shell, SHELL_HEAVY) : p.lit();
@@ -932,12 +1002,13 @@ final class TowerConcepts {
     /** A pot-bellied tank feeding a nozzle with a pilot flame; with the dragon's breath, a dragon's head. */
     static Being scorcher(Pose p, boolean soul, boolean dragon) {
         Works w = new Works();
-        Color body = soul ? new Color(0x5a5676) : SCORCHER;
-        Color flame = soul ? new Color(0xc8a8ff) : p.has(Pick.HEATSTROKE) ? new Color(0xfff6b8)
+        Color body = soul ? new Color(0x3e3a4e) : SCORCHER;
+        Color flame = soul ? new Color(0xece2ff) : p.has(Pick.HEATSTROKE) ? new Color(0xfff6b8)
                 : p.has(Pick.THERMAL_SHOCK) ? new Color(0xd8f0ff) : p.has(Pick.MELTDOWN) ? new Color(0xff9a48)
                 : new Color(0xffc860);
         Color metal = soul ? IRON : BRASS;
         double z = footing(w, p.tier(), soul ? SOULFIRE : SCORCHER);
+        int work = w.count();
         double k = p.thick();
         double grown = 1 + 0.05 * p.tall();
         double belly = 0.21 * grown * k * (1 + 0.08 * p.recoil());
@@ -964,7 +1035,7 @@ final class TowerConcepts {
                 w.limb(0.11 * k * Math.cos(a), 0.11 * k * Math.sin(a), cap + 0.01, 0.034 * k, 0.24 * k * Math.cos(a),
                         0.24 * k * Math.sin(a), cap + 0.03, 0.008, GOLD);
             }
-            w.halo(0, 0, cap, 0.34 * k, new Color(0xfff0a0), 0.28 + 0.3 * p.glow());
+            w.halo(0, 0, cap, idle(0.3 * k), new Color(0xfff0a0), 0.22 + 0.3 * p.glow());
         }
         if (p.has(Pick.MELTDOWN)) {
             // A band of the tank glowing red, and slag run down to a pool at its foot: metal that melts.
@@ -980,11 +1051,16 @@ final class TowerConcepts {
             w.ball(-0.22 * k, 0.14, z + 0.13, 0.115 * k, FROST);
             w.lamp(-0.22 * k, 0.14, z + 0.25 * k, 0.045 * k, new Color(0xf0fbff));
             w.limb(-0.2 * k, 0.12, z + 0.2, 0.03, -0.08, 0.04, cap, 0.028, mix(FROST, Color.WHITE, 0.3));
-            w.halo(-0.22 * k, 0.14, z + 0.18, 0.26 * k, FROST, 0.2 + 0.3 * p.glow());
+            w.halo(-0.22 * k, 0.14, z + 0.18, idle(0.24 * k), FROST, 0.2 + 0.3 * p.glow());
         }
         double h = z + belly * 1.75 + 0.14 * k;
         double flicker = 0.014 * Math.sin(p.seconds() * 9) + 0.01 * Math.sin(p.seconds() * 14.3);
-        w.turned(p.aim(), head -> {
+        // Aimed up the screen, a level nozzle would stand on the tank like a candle's wick or a bomb's fuse: it is drawn
+        // turned aside and shorter the further it aims away, and its stream keeps the true aim.
+        double north = dragon ? 0 : Math.max(0, -Math.sin(p.aim()));
+        double aside = 0.65 * north * north * (Math.cos(p.aim()) < 0 ? -1 : 1);
+        double drawn = p.aim() + aside;
+        w.turned(drawn, head -> {
             if (dragon) {
                 Color hide = mix(body, new Color(0xa02c20), 0.45);
                 Color horn = new Color(0xf0e0c0);
@@ -999,40 +1075,57 @@ final class TowerConcepts {
                     head.lamp(0.15, 0.11 * side * k, h + 0.1, 0.036 * k, flame);
                 }
                 head.lamp(0.47 + snout, 0, h - 0.055, 0.046 * k + flicker, flame);
-                head.halo(0.47 + snout, 0, h - 0.055, 0.24 * k, flame, p.glow() + 0.15);
-                pour(head, 0.47 + snout, h - 0.055, k, p.has(Pick.STREAMING) ? 1 : p.recoil(), flame);
+                head.halo(0.47 + snout, 0, h - 0.055, idle(0.22 * k), flame, p.glow() + 0.1);
+                pour(head, 0.47 + snout, h - 0.055, k, p.has(Pick.STREAMING) ? 1 : p.recoil(), flame, 0);
             } else {
                 head.ball(-0.02, 0, h - 0.03, 0.1 * k, IRON);
-                double tip = p.has(Pick.LONG_BARREL) ? 0.6 : 0.47;
-                head.limb(0.04, 0, h, 0.075 * k, tip - 0.17, 0, h, 0.058 * k, IRON_DARK);
+                double tip = (p.has(Pick.LONG_BARREL) ? 0.6 : 0.47) * (1 - 0.3 * north);
+                double drop = 0.06 * north;
+                double hm = h - drop * (tip - 0.17) / tip;
+                double hf = h - drop * (tip - 0.07) / tip;
+                double ht = h - drop;
+                head.limb(0.04, 0, h, 0.075 * k, tip - 0.17, 0, hm, 0.058 * k, IRON_DARK);
                 if (p.has(Pick.WIDE_NOZZLE)) {
                     // Wide Nozzle: a flat fan mouth, broad across, thin up and down.
-                    head.limb(tip - 0.17, 0, h, 0.058 * k, tip - 0.07, 0, h, 0.07 * k, metal);
-                    head.plate(tip - 0.04, 0, h, new double[] {0.07, 0, 0}, new double[] {0, 0.16 * k, 0}, 0.4, metal,
+                    head.limb(tip - 0.17, 0, hm, 0.058 * k, tip - 0.07, 0, hf, 0.07 * k, metal);
+                    head.plate(tip - 0.04, 0, hf, new double[] {0.07, 0, 0}, new double[] {0, 0.16 * k, 0}, 0.4, metal,
                             mix(metal, Color.BLACK, 0.3));
                 } else {
-                    head.limb(tip - 0.17, 0, h, 0.058 * k, tip - 0.07, 0, h, 0.092 * k, metal);
+                    head.limb(tip - 0.17, 0, hm, 0.058 * k, tip - 0.07, 0, hf, 0.092 * k, metal);
                 }
-                head.lamp(tip, 0, h + 0.005 + flicker, 0.046 * k + flicker, p.has(Pick.STREAMING) ? Color.WHITE : flame);
-                head.halo(tip, 0, h, 0.22 * k, flame, p.glow() + 0.15);
-                pour(head, tip, h, k, p.has(Pick.STREAMING) ? 1 : p.recoil(), flame);
+                if (p.has(Pick.STREAMING)) {
+                    head.lamp(tip, 0, ht + 0.005 + flicker, 0.046 * k + flicker, Color.WHITE);
+                } else {
+                    // The pilot: a small flame standing up off the nozzle's lip, never a round ball of glow.
+                    head.flow(tip + 0.03, 0, ht + 0.03, 0.028 * k, tip + 0.05, 0, ht + 0.13 * k + 2 * flicker, 0.004, flame);
+                    head.flow(tip + 0.03, 0, ht + 0.035, 0.014 * k, tip + 0.04, 0, ht + 0.08 * k + flicker, 0.003,
+                            mix(flame, Color.WHITE, 0.6));
+                }
+                head.halo(tip + 0.04, 0, ht + 0.07, idle(0.14 * k), flame, 0.6 * p.glow() + 0.06);
+                pour(head, tip, ht, k, p.has(Pick.STREAMING) ? 1 : p.recoil(), flame, -aside);
                 if (soul) {
                     head.lamp(-0.02, 0.0, h + 0.13 * k, 0.04, flame);
                 }
             }
         });
-        return w.done(p.risen());
+        return w.grow(work, tierGrowth(p), z).done(p.risen());
     }
 
-    /** The stream a Scorcher pours from its nozzle at {@code x}, as long as {@code pouring} says, white at its root. */
-    private static void pour(Works head, double x, double h, double k, double pouring, Color flame) {
+    /**
+     * The stream a Scorcher pours from its nozzle at {@code x}, as long as {@code pouring} says, white at its root,
+     * turned {@code turn} from the nozzle toward the true aim.
+     */
+    private static void pour(Works head, double x, double h, double k, double pouring, Color flame, double turn) {
         if (pouring <= 0.05) {
             return;
         }
         double reach = 0.42 * pouring;
-        head.flow(x, 0, h, 0.05 * k, x + reach, 0, h - 0.04, 0.11 * k * pouring, mix(flame, new Color(0xff6a20), 0.35));
-        head.flow(x, 0, h, 0.03 * k, x + reach * 0.6, 0, h - 0.02, 0.05 * k, mix(flame, Color.WHITE, 0.5));
-        head.halo(x + reach * 0.6, 0, h - 0.03, 0.3 * pouring + 0.1, flame, 0.6 * pouring);
+        double dx = Math.cos(turn);
+        double dy = Math.sin(turn);
+        head.flow(x, 0, h, 0.05 * k, x + reach * dx, reach * dy, h - 0.04, 0.11 * k * pouring,
+                mix(flame, new Color(0xff6a20), 0.35));
+        head.flow(x, 0, h, 0.03 * k, x + reach * 0.6 * dx, reach * 0.6 * dy, h - 0.02, 0.05 * k, mix(flame, Color.WHITE, 0.5));
+        head.halo(x + reach * 0.6 * dx, reach * 0.6 * dy, h - 0.03, 0.3 * pouring + 0.1, flame, 0.6 * pouring);
     }
 
     // ---------------------------------------------------------------- Aerie and its crystals
@@ -1041,88 +1134,220 @@ final class TowerConcepts {
     record Nest(double top, String missile, String flock) {
     }
 
-    private static final Color FROST_EGG = new Color(0xcfeefc);
+    private static final Color FROST_EGG = new Color(0xa6dcf6);
     private static final Color RUBY_EGG = new Color(0xe24a62);
     private static final Color SHADE_EGG = new Color(0x86c4ac);
-
-    /** What a design lays under each egg: its cradle at ({@code x}, {@code y}, {@code z}) for an egg {@code e} round, facing {@code a}. */
-    interface Cradle {
-        void lay(Works w, double x, double y, double z, double e, double a);
-    }
 
     /** How many places the nest of {@code p} holds: three, five or seven as the tree widens it, {@code more} on top. */
     static int places(Pose p, int more) {
         return (p.has(Pick.NEST_SEVEN) ? 7 : p.has(Pick.NEST_FIVE) ? 5 : 3) + more;
     }
 
+    /** A piece of a nest bowl's rim from ({@code x0}, {@code y0}) to ({@code x1}, {@code y1}), the {@code i}th round it. */
+    interface Rim {
+        void lay(Works w, double x0, double y0, double x1, double y1, double z, double e, int i);
+    }
+
     /**
-     * The nest: one egg per place, lying still in a horseshoe round the front of the tower's foot, {@code r} out at
-     * height {@code z}, open behind where the tower stands so none hides behind it; each egg on the cradle its design
-     * lays. Every egg is Frost but the second kinds' places: every third, or every second with Rich Brood, taking
-     * {@code second} in turn (none, one, or the blend's two). The first place sends first: an empty place is a dark
-     * hollow; a sending egg splits and its missile climbs out. While a Release waits every egg is haloed; Hatching
-     * glows in a crack across each.
+     * What a design lays the clutch in: one bowl, its floor {@code lining} inside a {@code lip} of its material, its rim
+     * laid piece by piece round the eggs.
+     */
+    record Cradle(Color lining, Color lip, Rim rim) {
+    }
+
+    /** Where the clutch lies round the foot: in front, to the right, where nothing of the tower stands before it. */
+    private static final double CLUTCH_BEARING = Math.toRadians(62);
+    /**
+     * Where each egg of a clutch lies, in egg radii from the first: a heap that grows unevenly as places are added, so
+     * three, seven or eleven eggs make one irregular mass, never a ring or a row.
+     */
+    private static final double[][] CLUTCH = {
+        {0, 0}, {1.75, 0.35}, {0.7, 1.5}, {-1.0, 1.2}, {2.4, 1.85}, {-1.6, -0.3}, {1.2, -1.3}, {-0.35, 2.85}, {3.35, 0.2},
+        {-0.65, -1.6}, {1.75, 3.1}
+    };
+    /** Each egg's size against the clutch's, and which way it leans, in degrees: no two alike side by side. */
+    private static final double[] EGG_SIZE = {1.06, 0.92, 1.1, 0.94, 0.86, 1.02, 0.9, 0.97, 0.88, 1.0, 0.93};
+    /** The sizes of the eggs at the heap's front, nearest the eye first, against the clutch's. */
+    private static final double[] FRONT_EGGS = {1.34, 1.24, 1.16};
+    private static final double[] EGG_LEAN = {200, 20, 120, 250, 60, 160, 330, 100, 10, 230, 80};
+    /** How far each piece of the rim stands out past the eggs, in egg radii: the bowl's uneven edge. */
+    private static final double[] RIM_OUT = {1.3, 1.6, 1.2, 1.5, 1.75, 1.25, 1.45, 1.15, 1.6, 1.35, 1.5, 1.2, 1.7, 1.3, 1.4, 1.55, 1.25,
+        1.45};
+
+    /**
+     * The nest: one clutch of eggs heaped together in one bowl at the front of the tower's foot, {@code r} out at
+     * height {@code z}, to one side, where nothing of the tower stands before it; the bowl is the cradle its design
+     * lays. The eggs touch, lean and differ a little in size; the clutch packs tighter as places are added. Every egg
+     * is Frost but the second kinds' places: every third, or every second with Rich Brood, taking {@code second} in
+     * turn (none, one, or the blend's two). An empty place is a dark hollow in the bowl, where the eye finds it first,
+     * at the clutch's front; the sending egg, at its back, splits and its missile climbs out over the clutch. While a
+     * Release waits every egg is haloed; Hatching glows in a crack across each.
      */
     static void nest(Works w, Pose p, double r, double z, int places, List<Color> second, Cradle cradle) {
-        double spread = Math.toRadians(places > 5 ? 236 : places > 3 ? 210 : 170);
-        double spacing = r * spread / Math.max(1, places - 1);
-        double e = Math.max(0.03, Math.min(0.056, spacing * 0.37));
+        int n = Math.min(places, CLUTCH.length);
+        // a low footing is small: the clutch shrinks to stay on it
+        double e = (places <= 3 ? 0.05 : places <= 5 ? 0.047 : places <= 7 ? 0.044 : places <= 9 ? 0.04 : 0.037)
+                * (p.tier() <= 1 ? 0.8 : 1);
+        double mx = 0;
+        double my = 0;
+        for (int i = 0; i < n; i++) {
+            mx += CLUTCH[i][0] / n;
+            my += CLUTCH[i][1] / n;
+        }
+        double[] dx = new double[n];
+        double[] dy = new double[n];
+        for (int i = 0; i < n; i++) {
+            dx[i] = (CLUTCH[i][0] - mx) * e;
+            dy[i] = (CLUTCH[i][1] - my) * e;
+        }
+        Integer[] order = new Integer[n];
+        for (int i = 0; i < n; i++) {
+            order[i] = i;
+        }
+        Arrays.sort(order, (a, b) -> Double.compare(dy[b] - 0.4 * dx[b], dy[a] - 0.4 * dx[a]));
+        // the few eggs at the heap's front are the largest, so a clutch still shows egg shapes when it is small
+        double[] size = new double[n];
+        for (int rank = 0; rank < n; rank++) {
+            int i = order[rank];
+            size[i] = e * (rank < FRONT_EGGS.length ? FRONT_EGGS[rank] : EGG_SIZE[i] * 0.86);
+            double grow = (size[i] / e - 1) * 0.8;
+            dx[i] += dx[i] * grow;
+            dy[i] += dy[i] * grow;
+        }
+        double reach = 0;
+        for (int i = 0; i < n; i++) {
+            reach = Math.max(reach, Math.hypot(dx[i], dy[i]) + 1.6 * e);
+        }
+        double at = Math.min(r, footingReach(p.tier()) - reach);
+        double cx = at * Math.cos(CLUTCH_BEARING);
+        double cy = at * Math.sin(CLUTCH_BEARING);
+        double[] xs = new double[n];
+        double[] ys = new double[n];
+        for (int i = 0; i < n; i++) {
+            xs[i] = cx + dx[i];
+            ys[i] = cy + dy[i];
+        }
+        bowl(w, xs, ys, size, cx, cy, z, e, cradle);
         int oneIn = p.has(Pick.RICH_BROOD) ? 2 : 3;
         boolean ready = p.has(Pick.RELEASE_READY);
-        for (int i = 0; i < places; i++) {
-            double a = Math.PI / 2 + spread / 2 - spread * i / Math.max(1, places - 1);
-            double x = r * Math.cos(a);
-            double y = r * Math.sin(a);
+        for (int rank = 0; rank < n; rank++) {
+            int i = order[rank];
+            double x = xs[i];
+            double y = ys[i];
+            double s = size[i];
             int made = i + 1;
             Color kind = second.isEmpty() || made % oneIn != 0 ? FROST_EGG : second.get((made / oneIn - 1) % second.size());
-            cradle.lay(w, x, y, z, e, a);
-            boolean spent = p.has(Pick.SPENT) && i < 2;
-            if (spent) {
-                w.lamp(x, y, z + 0.006, e * 0.9, new Color(0x0c1018));
+            if (p.has(Pick.SPENT) && rank < 2) {
+                w.lamp(x, y, z + 0.008, s * 0.85, new Color(0x080a10));
                 continue;
             }
-            w.lamp(x + e * 0.15, y + e * 0.25, z + 0.004, e * 1.05, new Color(0x0e1014));
-            if (p.has(Pick.SENDING) && i == 0) {
-                // the egg split in two halves, its missile climbing out of it
-                double tx = -Math.sin(a);
-                double ty = Math.cos(a);
+            double lean = Math.toRadians(EGG_LEAN[i]);
+            double lx = Math.cos(lean) * s * 0.4;
+            double ly = Math.sin(lean) * s * 0.4;
+            if (p.has(Pick.SENDING) && rank == n - 1) {
+                // the egg split in two halves, its missile climbing out of it on a short wake of light
+                w.lamp(x, y, z + 0.008, s * 0.8, new Color(0x080a10));
                 for (int side = -1; side <= 1; side += 2) {
-                    w.limb(x + side * tx * e * 0.55, y + side * ty * e * 0.55, z + e * 0.5, e * 0.7,
-                            x + side * tx * e * 1.05, y + side * ty * e * 1.05, z + e * 1.1, e * 0.42, mix(kind, Color.BLACK, 0.1));
+                    w.limb(x + side * s * 0.6, y, z + s * 0.5, s * 0.66, x + side * s * 1.2, y + s * 0.2, z + s * 1.05, s * 0.4,
+                            mix(kind, Color.BLACK, 0.1));
                 }
-                w.shard(x, y, z + e * 1.6, 0.16, 0.03, 0, 0, mix(kind, Color.WHITE, 0.3), 1);
-                w.halo(x, y, z + e * 2.2, e * 3.2, kind, 0.7);
+                double rise = z + 0.2;
+                w.flow(x, y, z + s, 0.014, x, y, rise + 0.04, 0.05, mix(kind, Color.WHITE, 0.55));
+                w.halo(x, y, rise - 0.04, s * 2.6, kind, 0.55);
+                w.halo(x, y, rise + 0.3, s * 3.2, kind, 0.45);
+                w.shard(x, y, rise, 0.66, 0.085, 0, 0, mix(kind, Color.BLACK, 0.3), 2);
+                w.lamp(x, y + 0.02, rise + 0.66, 0.03, Color.WHITE);
                 continue;
             }
             Color shell = ready ? mix(kind, Color.WHITE, 0.35) : kind;
-            w.limb(x, y, z + e * 0.6, e, x, y, z + e * 1.5, e * 0.64, shell);
-            w.lamp(x - e * 0.34, y - e * 0.12, z + e * 1.55, e * 0.27, mix(shell, Color.WHITE, 0.8));
+            // the underside turned from the light, darker: it keeps touching eggs apart by value
+            w.ball(x + s * 0.18, y + s * 0.22, z + s * 0.62, s * 0.98, mix(shell, new Color(0x10141c), 0.55));
+            w.limb(x - lx * 0.3, y - ly * 0.3, z + s * 0.68, s * 0.9, x + lx, y + ly, z + s * 1.45, s * 0.6, shell);
+            // the light on the egg is painted with the egg, never over what lies in front of it
+            sunk(w, x + lx - s * 0.3, y + ly - s * 0.12, z + s * 1.5, y + z + s * 1.02, s * 0.24, mix(shell, Color.WHITE, 0.8));
             if (p.has(Pick.HATCHING)) {
                 double[] up = {0, 0.25, 1};
-                double t = z + e * 1.62;
-                w.mark(Color.WHITE, e * 0.42, up, x - e * 0.62, y + e * 0.05, t, x - e * 0.2, y - e * 0.25, t, x + e * 0.15,
-                        y + e * 0.2, t, x + e * 0.6, y - e * 0.08, t);
-                w.halo(x, y, z + e * 1.2, e * 2.2, Color.WHITE, 0.45);
+                double t = z + s * 1.58;
+                w.mark(Color.WHITE, s * 0.42, up, x + lx - s * 0.6, y + ly + s * 0.05, t, x + lx - s * 0.2, y + ly - s * 0.25, t,
+                        x + lx + s * 0.15, y + ly + s * 0.2, t, x + lx + s * 0.6, y + ly - s * 0.08, t);
+                w.halo(x, y, z + s * 1.2, s * 2.2, Color.WHITE, 0.45);
             }
             if (ready) {
-                w.halo(x, y, z + e * 1.1, e * 2.8, kind, 0.75);
+                w.halo(x, y, z + s * 1.1, s * 2.8, kind, 0.75);
             }
         }
     }
 
-    /** The plain Aerie's cradle: crystal twigs laid round the hollow, crossed under each egg. */
-    private static void twigs(Works w, double x, double y, double z, double e, double a) {
-        double tx = -Math.sin(a);
-        double ty = Math.cos(a);
-        double nx = Math.cos(a);
-        double ny = Math.sin(a);
-        Color twig = mix(AERIE, new Color(0x10202c), 0.45);
-        Color dark = mix(AERIE, new Color(0x10202c), 0.7);
-        w.limb(x - tx * e * 1.6 - nx * e * 0.4, y - ty * e * 1.6 - ny * e * 0.4, z + 0.012, 0.013, x + tx * e * 1.6 + nx * e * 0.3,
-                y + ty * e * 1.6 + ny * e * 0.3, z + 0.02, 0.01, twig);
-        w.limb(x - tx * e * 1.5 + nx * e * 0.5, y - ty * e * 1.5 + ny * e * 0.5, z + 0.02, 0.011, x + tx * e * 1.5 - nx * e * 0.45,
-                y + ty * e * 1.5 - ny * e * 0.45, z + 0.012, 0.012, dark);
+    /** How far out a footing of {@code tier} gives a nest room, its top step's edge. */
+    private static double footingReach(int tier) {
+        return switch (tier) {
+            case 0 -> 0.28;
+            case 1 -> 0.31;
+            case 2 -> 0.4;
+            case 3 -> 0.46;
+            default -> 0.5;
+        };
     }
+
+    /**
+     * The bowl under a clutch at ({@code xs}, {@code ys}): its floor a flat lining under every egg, sunk in the depth
+     * order so it lies under the eggs behind it too, inside its lip; then its rim laid round the eggs' outline.
+     */
+    private static void bowl(Works w, double[] xs, double[] ys, double[] size, double cx, double cy, double z, double e,
+            Cradle cradle) {
+        double nearest = Double.MAX_VALUE;
+        for (double y : ys) {
+            nearest = Math.min(nearest, y);
+        }
+        // a flat disc is painted over everything of lower depth it covers: the lining is sunk to lie under the eggs
+        // and the rim's back, but over the tower's foot
+        double floor = nearest + z - 1.9 * e;
+        for (int i = 0; i < xs.length; i++) {
+            sunk(w, xs[i], ys[i], z + 0.004, floor - 0.004, size[i] + e * 0.75, cradle.lip());
+        }
+        for (int i = 0; i < xs.length; i++) {
+            sunk(w, xs[i], ys[i], z + 0.006, floor, size[i] + e * 0.45, cradle.lining());
+        }
+        // each egg's shadow, down and right of it: the dark seam that keeps touching eggs apart in the heap
+        for (int i = 0; i < xs.length; i++) {
+            double s = size[i];
+            sunk(w, xs[i] + s * 0.3, ys[i] + s * 0.35, z + 0.008, floor + 0.002, s * 1.08, new Color(0x07080c));
+        }
+        int pieces = Math.min(RIM_OUT.length, 8 + xs.length);
+        double[] rx = new double[pieces];
+        double[] ry = new double[pieces];
+        for (int j = 0; j < pieces; j++) {
+            double a = 2 * Math.PI * j / pieces + 0.3;
+            double ux = Math.cos(a);
+            double uy = Math.sin(a);
+            double reach = -Double.MAX_VALUE;
+            for (int i = 0; i < xs.length; i++) {
+                reach = Math.max(reach, (xs[i] - cx) * ux + (ys[i] - cy) * uy + size[i]);
+            }
+            reach += (RIM_OUT[j] - 1) * e;
+            rx[j] = cx + reach * ux;
+            ry[j] = cy + reach * uy;
+        }
+        for (int j = 0; j < pieces; j++) {
+            int next = (j + 1) % pieces;
+            cradle.rim().lay(w, rx[j], ry[j], rx[next], ry[next], z, e, j);
+        }
+    }
+
+    /** A flat disc that shows at ({@code x}, {@code y}, {@code z}) but is painted at {@code depth} in the depth order. */
+    private static void sunk(Works w, double x, double y, double z, double depth, double r, Color c) {
+        double back = (y + z - depth) / (1 + 1 / BeingPainter.LIFT);
+        w.lamp(x, y - back, z - back / BeingPainter.LIFT, r, c);
+    }
+
+    /** The plain Aerie's nest bowl: crystal twigs laid round the clutch, crossing one another, on a dark hollow. */
+    private static final Cradle TWIGS = new Cradle(new Color(0x0b1a2c), mix(AERIE, new Color(0x10202c), 0.62),
+            (w, x0, y0, x1, y1, z, e, i) -> {
+                Color twig = i % 2 == 0 ? mix(AERIE, Color.WHITE, 0.15) : mix(AERIE, new Color(0x10202c), 0.35);
+                double dx = (x1 - x0) * 0.3;
+                double dy = (y1 - y0) * 0.3;
+                w.limb(x0 - dx, y0 - dy, z + 0.014 + 0.01 * (i % 2), 0.017, x1 + dx, y1 + dy, z + 0.024 - 0.01 * (i % 2), 0.013, twig);
+            });
 
     /** How tall the plain Aerie's spire stands at {@code p}: the tallest thing on the board. */
     private static double spireHeight(Pose p) {
@@ -1144,7 +1369,7 @@ final class TowerConcepts {
         double k = p.thick();
         Color deep = mix(AERIE, new Color(0x10202c), 0.55);
         w.lamp(0, 0, z + 0.004, 0.19 * k, new Color(0x0b1a2c));
-        nest(w, p, 0.27 * k, z, places(p, 0), List.of(), TowerConcepts::twigs);
+        nest(w, p, 0.27 * k, z, places(p, 0), List.of(), TWIGS);
         w.drum(0, 0, z, z + 0.07, 0.15 * k, 0.13 * k, deep, mix(deep, Color.WHITE, 0.12));
         z += 0.07;
         if (p.has(Pick.RELEASE_COUNT)) {
@@ -1167,7 +1392,8 @@ final class TowerConcepts {
         }
         if (p.great()) {
             for (int i = 0; i < 4; i++) {
-                double a = Math.toRadians(45 + 90 * i);
+                // turned off the diagonals so none stands in the clutch at the front right
+                double a = Math.toRadians(20 + 90 * i);
                 w.shard(0.33 * Math.cos(a), 0.33 * Math.sin(a), z - 0.05, 0.62, 0.065, -0.28, a, mix(AERIE, deep, 0.25), 2);
             }
         }
@@ -1180,7 +1406,7 @@ final class TowerConcepts {
         w.shard(tx * 0.62, ty * 0.62, z + h * 0.62, h * 0.4, 0.06 * k, sway, back, mix(AERIE, Color.WHITE, 0.45), 1);
         boolean flash = p.recoil() > 0.6 || p.has(Pick.RELEASE_READY);
         w.lamp(tx, ty, z + h + 0.02, (flash ? 0.07 : 0.04) * k, flash ? Color.WHITE : new Color(0xeaffff));
-        w.halo(tx, ty, z + h + 0.02, (flash ? 0.4 : 0.26) * k, AERIE, p.glow() + 0.15 + (flash ? 0.4 : 0));
+        w.halo(tx, ty, z + h + 0.02, flash ? 0.4 * k : idle(0.2 * k), AERIE, p.glow() + (flash ? 0.55 : 0.08));
         return w.done(p.risen());
     }
 
@@ -1220,7 +1446,7 @@ final class TowerConcepts {
         double z = footing(w, p.tier(), RUBY);
         double k = p.thick();
         rubyGeode(w, z, k, p, 3 + p.tall() * 2);
-        nest(w, p, 0.3 * k, z, places(p, 0), List.of(RUBY_EGG), TowerConcepts::rubble);
+        nest(w, p, 0.34 * k, z, places(p, 0), List.of(RUBY_EGG), RUBBLE);
         double h = rubyHeight(p);
         double floor = z + 0.035;
         if (p.tier() >= 2) {
@@ -1276,20 +1502,20 @@ final class TowerConcepts {
         }
     }
 
-    /** The geode's cradle: a nook of broken rock round each egg, a ruby point beside it. */
-    private static void rubble(Works w, double x, double y, double z, double e, double a) {
-        double tx = -Math.sin(a);
-        double ty = Math.cos(a);
-        w.stone(x + Math.cos(a) * e * 0.9, y + Math.sin(a) * e * 0.9, z + 0.02, e * 0.75, mix(RUBY_ROCK, Color.WHITE, 0.08));
-        w.shard(x + tx * e * 1.25, y + ty * e * 1.25, z + 0.01, 0.07, 0.016, 0.3, a, mix(RUBY, RUBY_ROSE, 0.2), 1);
-    }
+    /** The geode's nest bowl: a ring of broken dark rock round the clutch, a ruby point standing out of it here and there. */
+    private static final Cradle RUBBLE = new Cradle(RUBY_CUP, RUBY_ROCK, (w, x0, y0, x1, y1, z, e, i) -> {
+        w.stone(x0, y0, z + 0.015, e * (0.62 + 0.12 * (i % 3)), mix(RUBY_ROCK, Color.WHITE, 0.05 * (i % 3)));
+        if (i % 4 == 1) {
+            w.shard((x0 + x1) / 2, (y0 + y1) / 2, z + 0.01, 0.075, 0.017, 0.3, Math.atan2(y0 - y1, x1 - x0), mix(RUBY, RUBY_ROSE, 0.2), 1);
+        }
+    });
 
     // ---- Shade: a dark tower
 
-    private static final Color SHADE_DARK = new Color(0x2a2d38);
+    private static final Color SHADE_DARK = new Color(0x2e3240);
     private static final Color SHADE_DARKER = new Color(0x1a1c24);
-    private static final Color SHADE_TOP = new Color(0x363a48);
-    private static final Color SHADE_LIGHT = new Color(0xa6e8c8);
+    private static final Color SHADE_TOP = new Color(0x5e6479);
+    private static final Color SHADE_LIGHT = new Color(0xc8fadf);
 
     private static double shadeHeight(Pose p) {
         return 0.86 + 0.32 * p.tall();
@@ -1309,7 +1535,7 @@ final class TowerConcepts {
         double z = footing(w, p.tier(), SHADE);
         double k = p.thick();
         shadeFins(w, z, k, p.great() ? 0.3 : 0.24);
-        nest(w, p, 0.3 * k, z, places(p, 0), List.of(SHADE_EGG), TowerConcepts::cups);
+        nest(w, p, 0.3 * k, z, places(p, 0), List.of(SHADE_EGG), IRON_BOWL);
         z += 0.1;
         double top = shadeShaft(w, z, k, shadeHeight(p), p.tier() >= 2, p);
         shadeHorns(w, top, k, p, SHADE_LIGHT);
@@ -1318,16 +1544,16 @@ final class TowerConcepts {
         if (ready) {
             w.halo(0, 0.02, top + 0.06, 0.42 * k, SHADE_LIGHT, 0.85);
         }
-        w.halo(0, 0.02, top + 0.06, 0.24 * k, SHADE_LIGHT, p.glow());
+        w.halo(0, 0.02, top + 0.06, idle(0.22 * k), SHADE_LIGHT, p.glow());
         return w.done(p.risen());
     }
 
-    /** The dark tower's cradle: a dark iron cup under each egg, rimmed in its pale green. */
-    private static void cups(Works w, double x, double y, double z, double e, double a) {
-        w.drum(x, y, z, z + 0.035, e * 1.05, e * 1.2, SHADE_DARKER, SHADE_DARK);
-        w.lamp(x, y, z + 0.037, e * 1.22, mix(SHADE_DARK, SHADE_LIGHT, 0.25));
-        w.lamp(x, y, z + 0.038, e * 1.05, SHADE_DARKER);
-    }
+    /** The dark tower's nest bowl: dark iron round the clutch, its lip lit pale green. */
+    private static final Cradle IRON_BOWL = new Cradle(SHADE_DARKER, mix(SHADE_DARK, SHADE_LIGHT, 0.3),
+            (w, x0, y0, x1, y1, z, e, i) -> {
+                w.limb(x0, y0, z + 0.016, e * 0.42, x1, y1, z + 0.016, e * 0.42, i % 2 == 0 ? SHADE_DARK : mix(SHADE_DARK, SHADE_DARKER, 0.4));
+                w.flow(x0, y0, z + 0.016 + e * 0.4, 0.007, x1, y1, z + 0.016 + e * 0.4, 0.007, mix(SHADE_DARK, SHADE_LIGHT, 0.55));
+            });
 
     /** Four dark fins on the diagonals, leaning out of the tower's foot. */
     private static void shadeFins(Works w, double z, double k, double reach) {
@@ -1342,14 +1568,14 @@ final class TowerConcepts {
 
     /** The square shaft in three steps from {@code z}, {@code height} tall; spikes on its ledges. Returns its top. */
     private static double shadeShaft(Works w, double z, double k, double height, boolean spikes, Pose p) {
-        double[] half = {0.12, 0.092, 0.068};
+        double[] half = {0.13, 0.096, 0.064};
         double[] share = {0.46, 0.32, 0.22};
         for (int i = 0; i < 3; i++) {
             double z1 = z + height * share[i];
             double hw = half[i] * k;
             w.block(0, 0, z, z1, hw, mix(SHADE_DARK, Color.WHITE, 0.04 * i), SHADE_TOP);
             double[] normal = {0, 1, 0.1};
-            w.mark(SHADE_LIGHT, 0.018 * k, normal, 0, hw + 0.002, z + (z1 - z) * 0.3, 0, hw + 0.002, z + (z1 - z) * 0.72);
+            w.mark(SHADE_LIGHT, 0.024 * k, normal, 0, hw + 0.002, z + (z1 - z) * 0.3, 0, hw + 0.002, z + (z1 - z) * 0.72);
             if (spikes && i < 2) {
                 for (int c = 0; c < 4; c++) {
                     double a = Math.toRadians(45 + 90 * c);
@@ -1376,7 +1602,8 @@ final class TowerConcepts {
 
     // ---- White and the blend: looks of Tier IV nodes
 
-    private static final Color MARBLE = new Color(0xe6eaf2);
+    private static final Color MARBLE = new Color(0xd8d6cc);
+
     private static final Color WHITE_ROOF = new Color(0x8fa9d6);
     private static final Color WHITE_LIGHT = new Color(0xfff4d6);
 
@@ -1395,16 +1622,18 @@ final class TowerConcepts {
         double z = footing(w, p.tier(), MARBLE);
         double k = p.thick();
         Color shadow = mix(MARBLE, new Color(0x5a6480), 0.35);
-        w.drum(0, 0, z, z + 0.08, 0.27 * k, 0.25 * k, shadow, MARBLE);
-        nest(w, p, 0.335 * k, z, places(p, 4), List.of(), (u, x, y, h, e, a) -> {
-            u.drum(x, y, h, h + 0.03, e * 1.05, e * 1.2, shadow, GOLD);
-            u.lamp(x, y, h + 0.032, e * 1.02, mix(MARBLE, shadow, 0.5));
-        });
+        // the base and its turrets keep the slender width of the shaft's tier, leaving the footing room for the clutch
+        w.drum(0, 0, z, z + 0.08, 0.27, 0.25, shadow, MARBLE);
+        // the eggs lie on a darker marble band, so white eggs never melt into the white tower
+        Color band = mix(shadow, IRON_DARK, 0.3);
+        nest(w, p, 0.33, z, places(p, 4), List.of(), new Cradle(mix(shadow, IRON_DARK, 0.55), GOLD,
+                (u, x0, y0, x1, y1, h, e, i) -> u.limb(x0, y0, h + 0.02, e * 0.5, x1, y1, h + 0.02, e * 0.5,
+                        i % 2 == 0 ? band : mix(band, MARBLE, 0.2))));
         z += 0.08;
         for (int i = 0; i < 6; i++) {
             double a = Math.toRadians(30 + 60 * i);
-            double x = 0.205 * k * Math.cos(a);
-            double y = 0.205 * k * Math.sin(a);
+            double x = 0.205 * Math.cos(a);
+            double y = 0.205 * Math.sin(a);
             w.limb(x, y, z, 0.036, x, y, z + 0.34, 0.032, MARBLE);
             w.limb(x, y, z + 0.33, 0.044, x, y, z + 0.52, 0.003, WHITE_ROOF);
         }
@@ -1444,86 +1673,145 @@ final class TowerConcepts {
         double z = footing(w, p.tier(), mix(RUBY, SHADE, 0.5));
         double k = p.thick();
         rubyGeode(w, z, k * 1.05, p, 4);
-        nest(w, p, 0.32 * k, z, places(p, 0), List.of(RUBY_EGG, SHADE_EGG), TowerConcepts::rubble);
+        nest(w, p, 0.35 * k, z, places(p, 0), List.of(RUBY_EGG, SHADE_EGG), RUBBLE);
         double top = shadeShaft(w, z + 0.035, k * 0.9, shadeHeight(p), false, p);
         shadeHorns(w, top, k, p, RUBY_ROSE);
         w.shard(0, 0.01, top - 0.02, 0.24 * k, 0.05 * k, 0, 0, RUBY, 1);
         boolean ready = p.has(Pick.RELEASE_READY);
         w.lamp(0, 0.01, top + 0.22 * k, (ready ? 0.055 : 0.03) * k, ready ? Color.WHITE : RUBY_ROSE);
-        w.halo(0, 0.01, top + 0.14, (ready ? 0.42 : 0.26) * k, RUBY, p.glow() + (ready ? 0.5 : 0.1));
+        w.halo(0, 0.01, top + 0.14, ready ? 0.42 * k : idle(0.24 * k), RUBY, p.glow() + (ready ? 0.5 : 0.1));
         return w.done(p.risen());
     }
 
     // ---------------------------------------------------------------- Obelisk
 
-    /** A leaning menhir with a lit rune on its face, small stones afloat round it. */
+    private static final Color BURDEN_FIELD = new Color(0xa08a60);
+    private static final Color GRAVITY_FIELD = new Color(0x6a7ac0);
+    private static final Color UMBRA_FIELD = new Color(0x494366);
+    private static final Color SLATE = new Color(0x373b48);
+    private static final Color SLATE_LIT = new Color(0x4a4f5f);
+    private static final Color SLATE_SHADE = new Color(0x23262f);
+    private static final Color SLATE_TOP = new Color(0x6c7284);
+
+    /**
+     * A cut stone: a square shaft of slate standing straight, turned so one broad face lit from the left meets the eye
+     * beside a narrow shaded one, cut flat across its top with a bevel; its rune on the broad face, small slate chips
+     * afloat round it. Violet is only in its rune, its glow and the footing's inlay.
+     */
     static Being obelisk(Pose p) {
         Works w = new Works();
-        double z = footing(w, p.tier(), OBELISK);
+        // Its inlay takes the colour of the field its rune pick lays, so the three picks part at 1x.
+        Color field = p.has(Pick.BURDEN) ? BURDEN_FIELD : p.has(Pick.GRAVITY) ? GRAVITY_FIELD : p.has(Pick.UMBRA) ? UMBRA_FIELD
+                : OBELISK;
+        double z = footing(w, p.tier(), OBELISK, field);
         double k = p.thick();
-        double tall = 0.56 + 0.1 * p.tall();
-        double r = (0.155 + 0.008 * p.tall()) * k;
+        double tall = 0.7 + 0.12 * p.tall();
+        double half = (0.1 + 0.004 * p.tall()) * k;
         double shake = p.recoil() * 0.014 * Math.sin(p.seconds() * 60);
         if (p.great()) {
             for (int i = 0; i < 4; i++) {
                 double a = Math.toRadians(20 + 90 * i);
-                w.stoneLimb(0.31 * Math.cos(a), 0.31 * Math.sin(a), z + 0.02, 0.075, 0.3 * Math.cos(a), 0.3 * Math.sin(a), z + 0.24,
-                        0.055, mix(OBELISK, Color.BLACK, 0.12));
+                prism(w, 0.32 * Math.cos(a), 0.32 * Math.sin(a), z, z + 0.2, 0.04, 0.35);
             }
         }
-        w.stoneLimb(shake, 0, z + 0.05, r, 0.03 + shake, -0.01, z + tall, r * 0.74, OBELISK);
-        Color rune = p.has(Pick.CHARGED) ? Color.WHITE : new Color(0xece6ff);
-        double face = r * 0.9;
+        double turn = Math.toRadians(20);
+        prism(w, shake, 0, z + 0.02, z + tall, half, turn);
+        // the broad face: across it along u, out of it along n, its centre at m
+        double na = turn + Math.toRadians(90);
+        double[] n = {Math.cos(na), Math.sin(na)};
+        double[] u = {Math.cos(turn), Math.sin(turn)};
+        double[] m = {shake + n[0] * (half + 0.004), n[1] * (half + 0.004)};
+        double[] normal = {n[0], n[1], 0.25};
+        Color rune = p.has(Pick.CHARGED) ? Color.WHITE : new Color(0xd6c8ff);
         double mid = z + tall * 0.55;
-        double[] normal = {0, 1, 0.25};
-        double stroke = (p.has(Pick.CHARGED) ? 0.042 : 0.03) * k;
+        double stroke = (p.has(Pick.CHARGED) ? 0.04 : 0.028) * k;
+        double s = 0.82 * k;
+        java.util.function.Function<double[], double[]> on = sz -> {
+            double[] path = new double[sz.length / 2 * 3];
+            for (int i = 0; i < sz.length / 2; i++) {
+                path[3 * i] = m[0] + u[0] * sz[2 * i];
+                path[3 * i + 1] = m[1] + u[1] * sz[2 * i];
+                path[3 * i + 2] = sz[2 * i + 1];
+            }
+            return path;
+        };
         if (p.has(Pick.BURDEN)) {
             // A bar over a chevron: a weight laid on.
-            w.mark(rune, stroke, normal, -0.075 * k, face, mid + 0.12, 0.095 * k, face, mid + 0.12);
-            w.mark(rune, stroke, normal, -0.07 * k, face, mid + 0.04, 0.012, face, mid - 0.08, 0.09 * k, face, mid + 0.04);
+            w.mark(rune, stroke, normal, on.apply(new double[] {-0.07 * s, mid + 0.12, 0.07 * s, mid + 0.12}));
+            w.mark(rune, stroke, normal, on.apply(new double[] {-0.065 * s, mid + 0.04, 0, mid - 0.08, 0.065 * s, mid + 0.04}));
         } else if (p.has(Pick.GRAVITY)) {
             // A spiral drawn inward.
-            double[] path = new double[3 * 15];
+            double[] sz = new double[2 * 15];
             for (int i = 0; i < 15; i++) {
                 double a = i * 0.62;
-                double out = (0.095 - 0.0055 * i) * k;
-                path[3 * i] = 0.012 + out * Math.cos(a);
-                path[3 * i + 1] = face;
-                path[3 * i + 2] = mid + 0.03 + out * 1.3 * Math.sin(a);
+                double out = (0.075 - 0.0045 * i) * s;
+                sz[2 * i] = out * Math.cos(a);
+                sz[2 * i + 1] = mid + 0.03 + out * 1.5 * Math.sin(a);
             }
-            w.mark(rune, stroke * 0.85, normal, path);
+            w.mark(rune, stroke * 0.85, normal, on.apply(sz));
         } else if (p.has(Pick.UMBRA)) {
             // An eclipsed disc: a ring of light round a dark one.
-            double[] ring = new double[3 * 13];
+            double[] sz = new double[2 * 13];
             for (int i = 0; i < 13; i++) {
                 double a = 2 * Math.PI * i / 12;
-                ring[3 * i] = 0.012 + 0.085 * k * Math.cos(a);
-                ring[3 * i + 1] = face;
-                ring[3 * i + 2] = mid + 0.03 + 0.11 * k * Math.sin(a);
+                sz[2 * i] = 0.065 * s * Math.cos(a);
+                sz[2 * i + 1] = mid + 0.03 + 0.1 * s * Math.sin(a);
             }
-            w.mark(rune, stroke, normal, ring);
-            w.mark(new Color(0x2a2440), stroke * 2.6, normal, 0.03, face, mid + 0.05, 0.031, face, mid + 0.051);
+            w.mark(rune, stroke, normal, on.apply(sz));
+            w.mark(new Color(0x1e2030), stroke * 2.4, normal, on.apply(new double[] {0.012, mid + 0.05, 0.013, mid + 0.051}));
         } else {
-            w.mark(rune, stroke, normal, 0.012, face, mid + 0.14, 0.012, face, mid - 0.1);
-            w.mark(rune, stroke, normal, -0.065 * k, face, mid + 0.05, 0.012, face, mid + 0.12, 0.09 * k, face, mid + 0.05);
+            w.mark(rune, stroke, normal, on.apply(new double[] {0, mid + 0.14, 0, mid - 0.1}));
+            w.mark(rune, stroke, normal, on.apply(new double[] {-0.06 * s, mid + 0.05, 0, mid + 0.12, 0.06 * s, mid + 0.05}));
         }
         if (p.tier() >= 2) {
-            w.mark(rune, stroke, normal, -0.055 * k, face, mid - 0.17, 0.08 * k, face, mid - 0.17);
+            w.mark(rune, stroke, normal, on.apply(new double[] {-0.055 * s, mid - 0.17, 0.055 * s, mid - 0.17}));
         }
         if (p.great()) {
-            w.mark(rune, stroke, normal, -0.055 * k, face, mid - 0.25, 0.012, face, mid - 0.3, 0.08 * k, face, mid - 0.25);
+            w.mark(rune, stroke, normal, on.apply(new double[] {-0.055 * s, mid - 0.25, 0, mid - 0.3, 0.055 * s, mid - 0.25}));
         }
-        w.halo(0.012, face, mid, (0.26 + 0.3 * p.recoil() + (p.has(Pick.CHARGED) ? 0.12 : 0)) * k, new Color(0xb9a8ff),
-                p.glow() + 0.12 + 0.5 * p.recoil() + (p.has(Pick.CHARGED) ? 0.45 : 0));
+        w.halo(m[0], m[1], mid, (0.2 + 0.36 * p.recoil() + (p.has(Pick.CHARGED) ? 0.16 : 0)) * k, new Color(0xb9a8ff),
+                0.6 * p.glow() + 0.06 + 0.6 * p.recoil() + (p.has(Pick.CHARGED) ? 0.45 : 0));
         int floating = p.great() ? 5 : 1 + p.tall();
         for (int i = 0; i < floating; i++) {
             double a = p.seconds() * 0.6 + 2 * Math.PI * i / floating + 0.5;
             double bob = 0.03 * Math.sin(p.seconds() * 1.4 + i * 1.7);
             double ring = p.great() ? 0.38 : 0.3;
-            w.stone(ring * Math.cos(a), ring * 0.8 * Math.sin(a), z + 0.36 + 0.1 * (i % 2) + bob, (0.05 + 0.008 * (i % 3)) * k,
-                    mix(OBELISK, Color.WHITE, 0.14));
+            w.stone(ring * Math.cos(a), ring * 0.8 * Math.sin(a), z + 0.36 + 0.1 * (i % 2) + bob, (0.042 + 0.006 * (i % 3)) * k,
+                    SLATE_LIT);
         }
         return w.done(p.risen());
+    }
+
+    /**
+     * A square shaft of slate from {@code z0} to {@code z1}, {@code half} wide each way, turned {@code turn} in plan: the
+     * faces that meet the eye, lit on the left and shaded on the right, and a flat top cut with a bevel round it.
+     */
+    private static void prism(Works w, double x, double y, double z0, double z1, double half, double turn) {
+        double r = half * Math.sqrt(2);
+        double bevel = Math.min(0.016, half * 0.16);
+        double rise = (z1 - bevel - z0) / 2;
+        for (int i = 0; i < 4; i++) {
+            double a0 = turn + Math.toRadians(45 + 90 * i);
+            double a1 = a0 + Math.toRadians(90);
+            double na = turn + Math.toRadians(90 * (i + 1));
+            double ny = Math.sin(na);
+            if (ny <= 0.05) {
+                continue;
+            }
+            boolean lit = Math.cos(na) < 0.3;
+            double mx = x + half * Math.cos(na);
+            double my = y + half * Math.sin(na);
+            double[] across = {r * (Math.cos(a1) - Math.cos(a0)) / 2, r * (Math.sin(a1) - Math.sin(a0)) / 2, 0};
+            w.plate(mx, my, z0 + rise, across, new double[] {0, 0, rise}, 0.08, lit ? SLATE : SLATE_SHADE, SLATE_SHADE);
+            // the bevel: a narrow face leaning back from the wall's top edge to the cut top
+            w.plate(mx - Math.cos(na) * bevel * 0.5, my - Math.sin(na) * bevel * 0.5, z1 - bevel * 0.5,
+                    new double[] {across[0] * (1 - bevel / half * 0.5), across[1] * (1 - bevel / half * 0.5), 0},
+                    new double[] {-Math.cos(na) * bevel * 0.5, -Math.sin(na) * bevel * 0.5, bevel * 0.5}, 0.08,
+                    lit ? SLATE_LIT : SLATE, SLATE);
+        }
+        double inner = half - bevel;
+        w.plate(x, y, z1, new double[] {inner * Math.cos(turn), inner * Math.sin(turn), 0},
+                new double[] {-inner * Math.sin(turn), inner * Math.cos(turn), 0}, 0.08, SLATE_TOP, SLATE_TOP);
     }
 
     // ---------------------------------------------------------------- Beacon
@@ -1537,7 +1825,9 @@ final class TowerConcepts {
     static Being beacon(Pose p) {
         Works w = new Works();
         double z = footing(w, p.tier(), BEACON);
+        int work = w.count();
         double k = p.thick();
+
         double tall = 0.62 + 0.13 * p.tall();
         Color stone = mix(new Color(0xc8c0ac), BEACON, 0.25);
         Color bronze = new Color(0x5a4030);
@@ -1572,7 +1862,7 @@ final class TowerConcepts {
         for (int i = -1; i <= 1; i += 2) {
             w.limb(i * room * 0.55, room * 0.84, gallery + 0.03, 0.008, i * room * 0.55, room * 0.84, roomTop, 0.008, bronze);
         }
-        w.halo(0, 0, gallery + 0.1, (0.3 + 0.03 * p.tall() + 0.6 * p.recoil()) * k,
+        w.halo(0, 0, gallery + 0.1, (p.great() ? 0.25 : idle(0.22 + 0.02 * p.tall())) + 0.6 * p.recoil() * k,
                 p.has(Pick.DAYLIGHT) ? new Color(0xf4f8ff) : new Color(0xffe2a0),
                 p.glow() * 0.6 + 0.1 + 0.4 * p.recoil());
         Color beam = p.has(Pick.SEARCHLIGHT) ? new Color(0xe8f0ff) : p.has(Pick.LAST_LIGHT) ? new Color(0xff8a5a)
@@ -1607,7 +1897,7 @@ final class TowerConcepts {
         if (p.has(Pick.DAYLIGHT)) {
             // Daylight: the lantern burns white and floods the ground round it.
             w.lamp(0, 0, gallery + 0.1, room * 0.8, Color.WHITE);
-            w.halo(0, 0, gallery + 0.1, 0.6 * k, new Color(0xf4f8ff), 0.75);
+            w.halo(0, 0, gallery + 0.1, 0.3 * k, new Color(0xf4f8ff), 0.75);
         }
         if (p.has(Pick.RINGLEADER)) {
             w.ball(0, 0, roomTop + 0.17, 0.032 * k, GOLD);
@@ -1633,9 +1923,9 @@ final class TowerConcepts {
                 double y = 0.36 * Math.sin(a);
                 w.limb(x, y, z - 0.08, 0.035, x, y, z + 0.08, 0.03, mix(stone, Color.BLACK, 0.25));
                 w.lamp(x, y, z + 0.12, 0.04, warm);
-                w.halo(x, y, z + 0.12, 0.14, new Color(0xffe2a0), 0.5);
+                w.halo(x, y, z + 0.12, 0.07, new Color(0xffe2a0), 0.4);
             }
         }
-        return w.done(p.risen());
+        return w.grow(work, tierGrowth(p), z).done(p.risen());
     }
 }

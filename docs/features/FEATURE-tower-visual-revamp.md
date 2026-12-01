@@ -1,7 +1,8 @@
 # Feature Request: Tower visual revamp
 
 Status: **ready for implementation** (fourth review 2026-12-01: every visual regression and proposed look in section 5
-approved, the Aerie family redrawn with its nest of eggs, the blend of Ruby and Shade named Bloodstone). Concept art, drawn by lab code through the game's
+approved, the Aerie family redrawn with its nest of eggs, the blend of Ruby and Shade named Bloodstone; a final art
+review raised it to 8/10, see "Decisions made"). Concept art, drawn by lab code through the game's
 own being painter: [`tower-visual-revamp-art/`](tower-visual-revamp-art/). Nothing in the game is changed yet.
 
 ## Summary
@@ -15,6 +16,10 @@ fifth tier comes into the game with this feature, as a gate with nothing to buy 
 other rule and number stay.
 
 ![Today and proposed beside the game's enemies](tower-visual-revamp-art/lineup.png)
+
+A full board as a player sees it, many towers of every look and tier among the levels' enemies, at 1x and in a 2x crop:
+
+![A full board on Iron Crossing and The Amber Hive](tower-visual-revamp-art/board.png)
 
 ## Current state (what exists today)
 
@@ -63,39 +68,43 @@ The kept pictures are cheap. What costs is what is filled fresh every frame, and
 1. **The beings' masses, the beings' painter.** A tower is built from balls, limbs, stones, lamps, glass and marks and
    painted as gouache with a soft shadow under the level's light. The concept sheets are painted by `BeingPainter`
    itself.
-2. **A work, not a being.** No face, no feet, nothing that walks. A face on this board means an enemy. A tower stands
-   on stone and is made of wood, stone, iron, brass and glass; a material is a colour, never a texture.
+2. **A work, not a being.** No face, no feet, nothing that walks. A face on this board means an enemy: no dark lens
+   under a brow, no dots or holes that pair up as eyes. A tower stands on stone and is made of wood, stone, iron, brass
+   and glass; a material is a colour, never a texture.
 3. **Few big masses.** 6 to 20 masses up to Tier III (today 4 to 110 parts). Line detail goes: no struts, spokes,
    rivets or slits. The one flat mark kept is a rune.
 4. **The lamp.** Every tower has exactly one light in its own colour, on the part that does its work. It is the
    tower's counterpart of a being's eyes and the one place its state shows: low asleep, breathing awake, bright as it
-   gathers, white as it acts, guttering when jammed or blinded.
+   gathers, white as it acts, guttering when jammed or blinded. **An idle lamp's glow reaches no wider than about 0.6
+   of a cell**, so a board of towers never out-shines its enemies: only an act's single beat (a discharge, a cast, a
+   Knell) and a charged or ready cue glow wider. The Scorcher's pilot is a small flame standing off its nozzle, not a
+   round ball of glow.
 5. **Identity kept.** Each tower's colour (`docs/UI.md` section 5) is the colour of its biggest mass, and what a
    player knows it by stays:
 
 | Tower | Today | Proposed work | Its lamp |
 |---|---|---|---|
-| Sniper | Flat triangle, a line for a barrel | A long rifle under a green hood on a tripod, a ribbon streaming behind | The scope's lens |
-| Burst | Onager on a disc | The onager: a sled of two rails and two crossbeams, a coral skein between the rails, two posts with a padded bar, the arm with its stone | None of its own: the stone in the cup is its sign |
+| Sniper | Flat triangle, a line for a barrel | A long rifle under a green hood on a tripod, a ribbon streaming behind | The scope's lens: a lit sliver set flush into the hood's flank along the barrel, never a dark lens on top of the hood (which read as a bird's eye) |
+| Burst | Onager on a disc | The onager: a sled of two rails and two crossbeams painted in its red, a coral skein between the rails, two posts with a padded bar, the arm in pale ash with its light stone, a step lighter than the sled | None of its own: the stone in the cup is its sign |
 | Stormcaller | Coil with rings | A copper coil with blue collars under a ball of pale light | The ball |
 | Hexer | Ball on a spoked plate | A violet glass ball in brass claws, a mote turning inside | The mote |
-| Mortar | Strider with struts and a rack | A steep barrel on three braced legs, turned to where it aims; today's rack of the shell kinds it loads at its feet, today's pump rod and gauge on its hip | The glow in its bore |
-| Scorcher | Disc with a nozzle | A pot-bellied tank under an iron turret and a brass-mouthed nozzle | The pilot flame |
+| Mortar | Strider with struts and a rack | A steep barrel of dark iron, brass only in its bands, on a body in its tan and three braced legs, turned to where it aims (a tan barrel dissolved into warm floors); today's rack of the shell kinds it loads at its feet, today's pump rod and gauge on its hip | The glow in its bore |
+| Scorcher | Disc with a nozzle | A pot-bellied tank under an iron turret and a brass-mouthed nozzle; aimed up the screen the nozzle is drawn turned aside and shorter, never upright (a candle or a bomb's fuse), while its flame keeps the true aim | The pilot flame |
 | Dragon's Breath | Dragon head | The same tank under a dragon's head: horns, lit eyes, a jaw that opens | The fire in its mouth |
-| Soulfire | Dark metal, violet | The tank in dark iron, a violet flame | The violet flame |
+| Soulfire | Dark metal, violet | The tank in dark iron, darker than the Scorcher's by a wide step, its pilot and flame violet-white: value, not hue, sets it apart | The violet-white flame |
 | Aerie | Crystal spire | A faceted spire of pale blue crystal out of a dark socket, the tallest thing on the board; small shards ring its foot from Tier II | The tip |
 | Ruby | A geode broken open | The same: dark rock split round an ember glowing in its crack, ruby crystals leaning out round one great shard; the cluster is the silhouette | The great shard's tip |
-| Shade | A dark tower | The same: four fins at its foot, a square shaft stepping in with spikes on its ledges, two horns with nothing between them, pale green slits down its face | The horns' tips and the slits |
-| Obelisk | Stone on a square slab | A leaning menhir with a lit rune, small stones afloat round it | The rune |
-| Burden, Gravity, Umbra | The stone's rune | The same menhir, each with its own rune: a bar over a chevron, a spiral, an eclipsed disc | The rune |
+| Shade | A dark tower | The same: four fins at its foot, a square shaft stepping in with spikes on its ledges, two horns with nothing between them, pale green slits down its face; the ledges' tops lit a step above its walls, so the dark tower still holds on a dark floor at 1x | The horns' tips and the slits |
+| Obelisk | Stone on a square slab | A cut stone: a square shaft of dark slate standing straight, its top cut flat with a bevel, a lit violet rune on its broad face, small slate chips afloat round it. Violet only in the rune, its glow and the footing's inlay, so it stays apart from the Monolith enemy's round lilac stone and from the Hexer | The rune |
+| Burden, Gravity, Umbra | The stone's rune | The same stone, each with its own rune: a bar over a chevron, a spiral, an eclipsed disc | The rune |
 | Beacon | Lantern on an octagon | A small lighthouse: a tapering stone tower, a gallery, a warm light in glass under a cap | The light |
 
 ![Forks](tower-visual-revamp-art/forks.png)
 
-**The nest is a ring of eggs** (fourth review, 2026-12-01). Today the missiles an Aerie holds circle its top on a ring,
-among its birds, and the two read as one crowd. Instead they lie still at its foot as crystal eggs in a nest, seen
-from above as a ring round the tower, one egg per place: on the plain Aerie a ring of crystal twigs in the dark hollow
-round the spire's foot. Each egg is its missile's kind (frost, ruby, shade); an empty place is a dark hollow until it
+**The nest is a clutch of eggs** (fourth review, 2026-12-01; the ring reopened by the owner, 2026-12-01). Today the
+missiles an Aerie holds circle its top on a ring, among its birds, and the two read as one crowd. Instead they lie
+still at its foot as crystal eggs heaped in one nest, one egg per place: on the plain Aerie a bowl of crystal twigs
+at the spire's foot. Each egg is its missile's kind (frost, ruby, shade); an empty place is a dark hollow until it
 loads; while a Release waits every egg is haloed. Sending one, its egg splits and the missile leaves upward; Hatching's
 missiles hatch from eggs where they lie and leave first. The nest holds **3, 5 or 7** places as the tree widens it,
 the **White tower 4 more: 7, 9 or 11**. Chosen from three concepts drawn in the effects lab (eggs at the foot, the
@@ -112,14 +121,22 @@ stood in one place (the Shade's tower on the Ruby's rocks, two great shards out 
 - **Bloodstone, the blend, is one work:** the Shade's stepped shaft grows out of the geode's cup, the ember's light at its root;
   between its horns the Ruby's heart, a small shard glowing rose. No fins, no ledge spikes, no great shards round it:
   the geode is its foot, and it is lighter to paint than before.
-- **The nest on every look** (`nests.png`). The eggs lie in a horseshoe round the front of the foot, open behind where
-  the tower stands, so no egg hides behind it and every one is countable at 1x; the horseshoe widens and the eggs
-  shrink a little as places are added. Each design lays its own cradle: crystal twigs round the plain Aerie's dark
-  hollow, nooks of broken rock with a ruby point beside each egg round the geode (the Ruby and the blend), dark iron
-  cups rimmed pale green round the Shade's foot, marble cups rimmed gold on the White tower's footing. Eggs are Frost,
-  pale; the second kind's (every third place, every second with Rich Brood) are ruby or pale green, and the blend's
-  nest holds both in turn. The plain Aerie's socket is smaller so the eggs keep clear of it, and the Release count's
-  notches stay round the socket inside the eggs.
+- **The nest on every look** (`nests.png`; reopened by the owner, 2026-12-01: "cluster more eggs together, no
+  symmetry"). The eggs lie heaped together in one clutch, in one bowl at the front right of the foot, where nothing of
+  the tower stands before them: they touch and overlap a little, lean each its own way and differ in size, the few
+  at the heap's front the largest so that two or three egg shapes still read at 1x; the heap grows unevenly as places
+  are added, the eggs a little smaller, and reads as one mass, a clutch, apart from the Tier IV studs at the footing's
+  corners. Each egg's underside, turned from the light, is a darker plane, and a thin dark seam parts eggs that touch,
+  so they separate by value. On a low footing (Tiers 0 and I) the clutch shrinks to stay on it. The layout is fixed for
+  a look and a count. Each design lays its own bowl: crystal twigs crossing round a dark hollow on the plain Aerie,
+  broken dark rock with a ruby point standing out of it here and there round the geode (the Ruby and the blend), dark
+  iron lit pale green along its lip on the Shade, a band of darker marble on the White tower's footing, in front of its
+  base and clear of its turrets, so its eggs never melt into the white tower. Eggs are Frost, pale blue a step bluer
+  than the bowl's lights; the second kind's (every third place, every second with Rich Brood) are ruby or pale green,
+  and the blend's nest holds both in turn. Spent places are dark hollows at the clutch's front; the sending egg, at its
+  back, splits and its missile, a crystal as tall as the tower's first step, climbs out over the clutch on a short wake
+  of light. The plain Aerie's socket stays small, and the Release count's notches stay round it; at Tier IV its four
+  buttresses turn off the diagonals so none stands in the clutch.
 
 ![The Aerie family with its nest of eggs](tower-visual-revamp-art/aeries.png)
 
@@ -128,23 +145,22 @@ stood in one place (the Shade's tower on the Ruby's rocks, two great shards out 
 `nests.png` shows each look at Tier III (the White tower and the blend at IV) with three, five and seven places,
 sending one, two spent, Rich Brood, a Release ready and Hatching, and at 1x.
 
-
 **What a pick shows.** A pick that changes what a tower does also changes how it looks, on the body, from the tier it
 is bought in:
 
 | Tower | Pick | What shows |
 |---|---|---|
 | Stormcaller | Shockwave | The coil itself changes: its collars become more and thinner rings of light, widening toward its foot, so from above they lie round the ball as rings running out from it: it lets go all round. Nothing is added round the ball or on the ground (rings round the ball read as a mushroom's cap from above) |
-| Stormcaller | Thunderstrike | A gold rod above the ball, forked at its tip, under a small dark storm lit from below: it calls the bolt down out of it |
+| Stormcaller | Thunderstrike | A gold rod above the ball, forked at its tip, under a small pale storm cloud, its underside lit blue: it calls the bolt down out of it (a dark storm was a grey smudge at 1x) |
 | Hexer | Doom, Blight | Each hex it owns flows in the glass as wisps of its colour (Doom violet, Blight teal), tinting the glass |
 | Hexer | Backlash | Rose wisps thread the other way through the others, and the claws' tips glow rose |
 | Mortar | Barrage, Carpet Bombing | Nothing: the plain barrel and the rack (a drum and a flared mouth were drawn and dropped) |
-| Mortar | Quick Load | A brass hopper on a post, shells heaped in it, a chute down to the breech |
+| Mortar | Quick Load | A hopper on a post beside the barrel: an open dark brass box wider than the barrel, a pale brass lip, three pale brass shells standing nose up in a row with their tops over the lip, a short chute angled into the breech; no round dark opening or round dots, so it never reads as a pair of eyes (reopened by the owner, 2026-12-01) |
 | Scorcher | Heatstroke | A sun's crown of gold rays round the tank's cap; a pale yellow flame |
 | Scorcher | Meltdown | A band of the tank glowing red, slag run down to a pool at its foot; an orange flame |
 | Scorcher | Thermal Shock | A canister of cold strapped to the tank, frost on its cap; a pale blue flame |
 | Beacon | Prism | A clear crystal on the glass with a mote turning in it for each tower type its light carries, and a bead on the footing per type, lit in that type's colour |
-| Obelisk | Burden, Gravity, Umbra | The stone's rune (above) |
+| Obelisk | Burden, Gravity, Umbra | The stone's rune (above), and from Tier III its footing's inlay in the colour of the field it lays (the effects request's zones): Burden ochre, Gravity blue, Umbra a dark violet shadow, so the three part at 1x |
 
 A Burning pick combines with Dragon's Breath and Soulfire: the head and its flame are the fork's, the crown, band or
 canister the pick's.
@@ -153,12 +169,14 @@ canister the pick's.
 
 ### 2. Tiers in the body, and a fifth tier
 
-A tier shows the way an enemy's rank does: in the body, not on a badge.
+A tier shows the way an enemy's rank does: in the body, not on a badge. Every footing is stone whose top step is tinted
+toward its tower's colour from Tier 0, the step under it less, so a tower is known by its foot at 1x as well as by its
+work.
 
 | Tier | The footing | The work |
 |---|---|---|
 | 0 | Bare paving | The work alone |
-| I | One stone step | A little larger |
+| I | One stone step | A little larger: the Sniper, the Burst, the Scorcher and the Beacon, whose tiers add no height of their own, grow about 8% a tier to Tier III |
 | II | Two steps | Brass trim on one part (a muzzle, a band, a finial) |
 | III | Two wider steps with an inlay in the tower's colour | Its tallest; the trim turns gold |
 | **IV** (new, 500 XP) | The widest foot, a lit ring and four gold studs | **No taller.** Every mass about a quarter thicker, pieces added, a brighter lamp |
@@ -175,7 +193,7 @@ Its nodes are a later feature.
 
 **Aerie at Tier IV.** The plain Aerie, the Ruby and the Shade each carry on into a Tier IV look of their own. Two more
 Tier IV looks are drawn for nodes still to come, and nothing wears them until those nodes exist: the **White tower**,
-a slender marble tower over a ring of pointed turrets, a balcony banded in gold, a lit lantern room under a tall
+a slender tower of ivory marble (never the pure white of the Ghost enemy) over a ring of pointed turrets, a balcony banded in gold, a lit lantern room under a tall
 silver-blue roof with a gold needle and a pennant, and **Bloodstone, the blend of Ruby and Shade**, named for the dark
 stone flecked with blood red, as its two lights are. The Shade's dark horned tower grows out of the Ruby's broken geode
 and, between its horns where the Shade holds nothing, a ruby shard glows rose: green slits below, rose light above.
@@ -208,7 +226,7 @@ stateDiagram-v2
 | Tower | Asleep, between waves | Awake, nothing to shoot |
 |---|---|---|
 | Sniper | Barrel hangs, lens dark, ribbon limp | Scans its lane slowly, the lens glints, the ribbon streams |
-| Burst | Arm cocked, still | The arm creaks a hair against its rope |
+| Burst | Arm cocked, still: cocked, it leans back high over the sled with its stone, pale against the red, so the rising arm, not the sled's box, is the silhouette at 1x | The arm creaks a hair against its rope |
 | Stormcaller | Ball dim, no arcs | Arcs jump (today's), the prongs turn |
 | Hexer | The mote lies at the bottom of the glass | The mote turns (today's swirl) |
 | Mortar | Bore dark | The bore glows, a breath of steam now and then |
@@ -316,15 +334,15 @@ proposed tower:
 | Steady Aim stacks | The lens brightens a step per stack, a star from three, green at full focus with sight marks | The same steps on the lamp of the scope; at full focus a green glow and a bigger lens |
 | Keen Eye at full focus | A golden eye, rays, a gold line down the barrel | A gold lens with a dark pupil, the gold line |
 | Headhunter | A ring and a line on the lens, the laser | A red-orange reticle round the lens, the laser |
-| Fourth Shot loaded | The muzzle burns white in red | The same |
+| Fourth Shot loaded | The muzzle burns white in red | The muzzle burns white-hot, its glow white, not red: on the Sniper red already says Headhunter, Executioner and frenzy |
 | Silver Round / Hollow Point next | A silver front third / an orange band | The same, bolder |
 | Frenzy | The head shakes a step a beat, red sparks, embers | The same, and the ribbon red |
 | Reach past its base | A longer barrel (Sniper), a sixth ring (Mortar), a longer pipe (Scorcher) | A longer barrel or nozzle on each, a longer arm on the Burst |
-| Volley loaded | The bore fills a shell per quarter of the reload | Three rounds' noses in the bore |
+| Volley loaded | The bore fills a shell per quarter of the reload | The three rounds' noses packed in the bore as one bright band across it (three dots read as a face) |
 | Streaming | A white-hot tip, no pilot, vents glowing at Tier III | A white-hot tip, the stream, vents glowing at every tier |
 | Charged (Stormcaller, Hexer, Obelisk) | The ball pale and steady; the runes bright | The ball or glass white and ringed; the rune bold and white |
 | Release ready | The tip white and glowing, the nest's missiles haloed | The tip the same, every egg in the nest haloed |
-| Daylight | A whiter lantern | A white lantern flooding the ground round it |
+| Daylight | A whiter lantern | A white lantern, its glow wider than the idle lamp's but held to its cell |
 
 **Visual regressions, approved.** What today's towers show that the proposal drops or changes.
 
@@ -333,14 +351,14 @@ proposed tower:
 | R1 | Mortar | The Strider: a stack of rings on struts, a plank deck from Tier I, an iron rim at II, posts and a rail at III | A steep barrel on braced legs; the tier shows as height, trim and the footing | approved |
 | R2 | Mortar | Its stride on a shot: it stretches, slams onto its knees and bounces | The pump: a squat on spread legs while the barrel slides back, then it stands | approved |
 | R3 | Mortar | A powder keg beside it at Tier 0 | No keg | approved |
-| R4 | Mortar | The loaded shell's top shows in the mouth, in its kind's drawing (Napalm, Tar, Cryo, Flare, Heavy, Nuke) | Kept: the loaded kind's top in the mouth; the lab draws only the Nuke's glow and a volley's three noses | approved |
+| R4 | Mortar | The loaded shell's top shows in the mouth, in its kind's drawing (Napalm, Tar, Cryo, Flare, Heavy, Nuke) | Kept: the loaded kind's top in the mouth; the lab draws only the Nuke's glow and a volley's band of noses | approved |
 | R5 | Mortar | Never turns: Predictive Fire and every aim are invisible | Turns to its aim (approved in the second review) | approved |
 | R6 | Sniper | Recoil in four pose steps | The kept head slides and swells (section 4, rule 4) | approved |
 | R7 | Burst | A basket of stones by the onager | No basket: the stone in the cup is its sign | approved |
 | R8 | Scorcher | Tiers as parts: a reserve tank, a firebox, an armoured furnace | One tank that grows; trim and footing by tier | approved |
 | R9 | Scorcher | The tip cools from white to iron over the reload | Kept: the lab does not draw it, the implementation does | approved |
 | R10 | Aerie | A star crystal on its body at Tier III | Shards round its foot at Tiers II and III, no star | approved |
-| R11 | Obelisk | A square plinth with studs, a stone per tier; eight floating stones at Tier III | A menhir on round steps; up to four floating stones at Tier III, five at IV | approved |
+| R11 | Obelisk | A square plinth with studs, a stone per tier; eight floating stones at Tier III | A cut slate stone on round steps (a leaning menhir until the final art review found it the Monolith enemy's double); up to four floating stones at Tier III, five at IV | approved |
 | R12 | Obelisk | The idle rune climb stops while it holds a full Toll | Kept: the rune turns white and bold instead | approved |
 | R13 | Beacon | Eight panes from Tier I, a collar and a white core at Tier III | A slim lighthouse; Kinship's panes on its lantern room in the lit types' colours | approved |
 | R14 | Every tower | A tier's rise: a flash, a ring in the tier's colour, sparks | The work drops squat, rises past its height and settles, a ring of dust, the lamp flares | approved |
@@ -350,7 +368,7 @@ Fourth review (2026-12-01): the Aerie family redrawn with its nest of eggs (`aer
 
 | # | Tower | Today | Proposed | Owner |
 |---|---|---|---|---|
-| R16 | Aerie family | The held missiles circle the top on a ring, among the birds; up to five shown | Still eggs in a horseshoe round the front of the foot, one per place (3, 5 or 7; the White tower 7, 9 or 11), each on its design's cradle; an empty place a dark hollow; a sending egg splits as its missile climbs out | approved 2026-12-01 |
+| R16 | Aerie family | The held missiles circle the top on a ring, among the birds; up to five shown | Still eggs heaped in one clutch in a bowl at the front right of the foot, touching, leaning and uneven in size, one per place (3, 5 or 7; the White tower 7, 9 or 11), the bowl in its design's material; an empty place a dark hollow; a sending egg splits as its missile climbs out (reopened by the owner, 2026-12-01) | approved 2026-12-01; redrawn as one clutch in the final art review the owner reopened (2026-12-01) |
 | R17 | Ruby | A ruby crystal cluster; the third review's geode read as fire | A geode broken open from above: a dark rock bowl, its back jagged shell, a cup of small ruby points round a held ember, one great shard (two at II, three at III) | approved 2026-12-01 |
 | R18 | Bloodstone | (the third review) the Shade's tower on the Ruby's rocks, great shards out like wings | The dark shaft growing out of the geode's cup, the rose heart between its horns; no fins, spikes or great shards | approved 2026-12-01 |
 | R19 | Aerie | High Perch: the nest's ring circles higher | Nothing: the nest no longer circles, and a crossbar on the spire was drawn and dropped | approved 2026-12-01 |
@@ -367,8 +385,8 @@ their own. Each is drawn in `nodes.png` (without on the left, with on the right)
 | Sniper | Executioner | A dark red sash for the ribbon, and a tally of red notches on the hood, one for each execution |
 | Sniper | Executioner's target can be executed | The lens turns red while it aims at it |
 | Sniper | Deep Breath, Unbroken Aim | Rings stacked round the lens, one for each five stacks past the first five |
-| Sniper | Rifling | A spiral groove down the barrel |
-| Sniper | Hard Rounds, Heavy Rounds | A muzzle brake at the barrel's end |
+| Sniper | Rifling | Nothing: a spiral groove down the barrel (line detail) was drawn and dropped as invisible at play size (final art review) |
+| Sniper | Hard Rounds, Heavy Rounds | Nothing: a muzzle brake at the barrel's end was drawn and dropped as invisible at play size (final art review) |
 | Sniper | Fourth Shot owned | A box magazine of four under the barrel: after the fourth shot it drops out and a fresh one slides in (`motion.png`) |
 | Burst | Long Throw, Long Throw II | A longer arm |
 | Burst | Flint Stones, Sharp Stones, Hard Stones | The stone in the cup: a dark knapped shard, a stone set with spikes, a larger darker stone |
@@ -378,8 +396,8 @@ their own. Each is drawn in `nodes.png` (without on the left, with on the right)
 | Mortar | Pumped | Today's pump rod and gauge, kept: the needle swings red as it cocks |
 | Mortar | Reloading | An arm on the hip lifts the shell off the rack and drops it into the mouth (`motion.png`); in the game it stays the carried shell drawn round the tower |
 | Mortar | A Nuke loaded | The bore glows the hazard colour |
-| Mortar | Predictive Fire | A sight with a green lens on the barrel |
-| Mortar | Coated Shells | The rack's shells wear a band of the payload's colour, as the info sheet draws them today |
+| Mortar | Predictive Fire | Nothing beyond the barrel turning to its aim: a sight with a green lens on the barrel was drawn and dropped as invisible at play size (final art review) |
+| Mortar | Coated Shells | Nothing: bands of the payload's colour on the rack's shells were proposed and dropped as invisible at play size (final art review) |
 | Scorcher | Wide Nozzle | A flat fan mouth |
 | Aerie | The freezes toward a Release | Notches round the socket, lit one per freeze |
 | Aerie | Hatching | Its eggs glow as they hatch where they lie, and their missiles leave first |
@@ -423,20 +441,26 @@ enemy they tag.
 - **The beings' painter belongs to `td.ui.enemy`** and is not visible to `td.ui.tower`. Sharing it is a structural
   choice (`docs/DESIGN.md`, the import map).
 - **A level flat face is not a being's mass.** The lab draws a drum's top as a lamp-toned ball, which only makes round
-  tops; the Obelisk's square slab and the Sniper's hexagon became round in the concept.
+  tops; the Sniper's hexagon became round in the concept. The Obelisk's cut stone is built of flat plates, as the
+  Shade's shaft is.
+
 - **Standing rules:** vector only (ADR 0003), looks in role tables (ADR 0018), the presentation times its moments (ADR
   0027), the board paints by height then depth (ADR 0029), the two clocks and kept pictures (`td/ui/CLAUDE.md`), the
   readability and sibling floors (`docs/UI.md` sections 7 and 8).
 - **A Tier IV foot fills its cell**: neighbours touch, and the upgrade arrow, the cash mark and the selection sit
   where the foot now is.
 - **Paint has no headroom**, and the ground-zone loadout is over budget already (`TODO.md`).
-- **Weak spots of the concept,** for the implementation to settle in the game: the step from Tier 0 to II is faint on
-  the Scorcher and the Beacon; Bloodstone is still the busiest picture and the dearest to paint; the wake in
-  `life.gif` is timed roughly. Redrawn in the second review: the Mortar (its barrel turns to its aim), the Burst (a sled
-  that reads as an onager), the Beacon (a slim lighthouse), the Aerie (a faceted crystal spire), the Ruby and the
-  Shade (today's geode and dark tower, painted), the White tower, the blend, the Thunderstrike storm. Redrawn in the
-  fourth: the Aerie family with its nest of eggs, the Ruby as a geode seen from above, Bloodstone as one work, the
-  Shockwave (its coil turned to rings of light, no longer a cap), the Spotlight beams (from the lantern itself).
+- **Weak spots of the concept,** for the implementation to settle in the game: Bloodstone is still the busiest picture
+  and the dearest to paint; the wake in `life.gif` is timed roughly. Redrawn in the second review: the Mortar (its
+  barrel turns to its aim), the Burst (a sled that reads as an onager), the Beacon (a slim lighthouse), the Aerie (a
+  faceted crystal spire), the Ruby and the Shade (today's geode and dark tower, painted), the White tower, the blend,
+  the Thunderstrike storm. Redrawn in the fourth: the Aerie family with its nest of eggs, the Ruby as a geode seen
+  from above, Bloodstone as one work, the Shockwave (its coil turned to rings of light, no longer a cap), the
+  Spotlight beams (from the lantern itself). Redrawn after the final art review (judged on a full board, `board.png`):
+  the Obelisk as a cut slate stone, the Sniper's lens and the volley cue (no faces), the idle glows, the footings'
+  tint, the Burst's red sled and the growth of the works whose tiers add no height, the Thunderstrike's storm made
+  pale, the Fourth Shot white-hot; the node looks too small to see at play size dropped (Rifling, Hard and Heavy
+  Rounds, Predictive Fire, Coated Shells).
 
 ## Decisions made
 
@@ -456,7 +480,7 @@ All 2026-12-01.
 - **Nodes and abilities give visual feedback:** every node, ability and state is inventoried in section 5; what
   shows nothing today gets a look unless it only changes a number.
 - **Ruby and Shade keep their lore and feel:** the Ruby a geode broken open, the Shade a dark horned tower.
-- **The Aerie keeps its nest and its birds; the nest becomes a ring of eggs** at its foot, 3, 5 or 7 places and the
+- **The Aerie keeps its nest and its birds; the nest becomes a clutch of eggs** at its foot, 3, 5 or 7 places and the
   White tower's 7, 9 or 11, never circling among the birds (fourth review). The birds are the effects request's.
 - **The Aerie family is redrawn,** the Ruby and the blend most, with the eggs on every look (fourth review).
 - **The blend of Ruby and Shade is Bloodstone:** one tower, whichever pick came first, not two named by the order.
@@ -476,6 +500,15 @@ All 2026-12-01.
   round and not objected to in the review.
 - **Minimalist like The Witness**, vector only, the towers' identities and colours kept: carried over from the enemy
   revamp.
+- **Final art review** (an independent critic, scored against an 8/10 bar for beauty, one hand with the enemies, clarity
+  at 1x, meaning and calm; from 7 to 8): a full-board sheet added (`board.png`); the Obelisk cut as a slate stone, apart
+  from the Monolith enemy; no accidental faces (the Sniper's lens, the Mortar's volley); idle glows held to about 0.6
+  of a cell; footings tinted toward their tower's colour; the Sniper, Burst, Scorcher and Beacon growing by tier; the
+  Mortar's barrel in dark iron; the Shade lifted on dark floors; the Scorcher's nozzle never upright; the Obelisk's
+  inlay tinted by rune; the Burst's arm raised and pale against its sled; the Soulfire set apart by value; Rifling, the
+  muzzle brake, Predictive Fire's sight and Coated Shells dropped as invisible at play size; the Fourth Shot white-hot;
+  the nest's eggs gathered into one clutch and the Quick Load hopper an open box of upright shells, no longer read as
+  goggles (both reopened by the owner, 2026-12-01). Left as the owner chose them: the Ruby.
 
 ## Open questions
 

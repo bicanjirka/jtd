@@ -34,7 +34,7 @@ import java.util.function.Function;
 
 /**
  * Renders the tower revamp's concept sheets:
- * {@code TowerConceptSheets <outDir> [lineup] [tiers] [forks] [picks] [motion] [gif] [bench]}.
+ * {@code TowerConceptSheets <outDir> [lineup] [board] [tiers] [forks] [picks] [motion] [gif] [bench]}.
  * Lab code: the proposed towers are sketches painted by the game's being painter; today's towers and the enemies are
  * the game's own.
  */
@@ -116,6 +116,9 @@ public final class TowerConceptSheets {
         List<String> wanted = List.of(args).subList(1, args.length);
         if (wanted.isEmpty() || wanted.contains("lineup")) {
             ImageIO.write(lineup(), "png", new File(out, "lineup.png"));
+        }
+        if (wanted.isEmpty() || wanted.contains("board")) {
+            ImageIO.write(board(), "png", new File(out, "board.png"));
         }
         if (wanted.isEmpty() || wanted.contains("tiers")) {
             ImageIO.write(tiers(), "png", new File(out, "tiers.png"));
@@ -239,6 +242,188 @@ public final class TowerConceptSheets {
                 today(g, entry.today(), tier, cx, row, cell, Math.toDegrees(aim));
             }
         }
+    }
+
+    /** A tower on a board: its cell, its look, its tier, the picks it shows, and whether it is firing. */
+    private record Stand(int col, int row, Entry entry, int tier, boolean firing, Pick... picks) {
+    }
+
+    /** An enemy on a board: its look and rank, which lane it walks, and how far along it (0 to 1). */
+    private record Walker(EnemyLook look, RankLook rank, double radius, int lane, double along) {
+    }
+
+    /** A level's board as the lab draws it: its size in cells, its lanes through cell centres, its towers and enemies. */
+    private record Board(Place place, int cols, int rows, List<double[][]> lanes, List<Stand> stands, List<Walker> walkers) {
+    }
+
+    private static Entry look(String name) {
+        return java.util.stream.Stream.concat(SEVEN.stream(), FORKS.stream()).filter(e -> e.name().startsWith(name)).findFirst()
+                .orElseThrow();
+    }
+
+    private static final Board IRON_BOARD = new Board(IRON, 18, 13,
+            List.of(new double[][] {{-1, 1}, {15, 1}, {16, 2}, {16, 5}, {15, 6}, {3, 6}, {2, 7}, {2, 10}, {3, 11}, {18, 11}},
+                    new double[][] {{8, -1}, {8, 3}, {11, 8}, {11, 13}}),
+            List.of(new Stand(3, 2, look("Sniper"), 2, false), new Stand(5, 2, look("Mortar"), 1, false),
+                    new Stand(6, 0, look("Burst"), 0, false), new Stand(10, 2, look("Aerie"), 3, false),
+                    new Stand(13, 2, look("Scorcher"), 2, true), new Stand(15, 4, look("Beacon"), 3, false),
+                    new Stand(6, 4, look("Obelisk"), 2, false), new Stand(12, 4, look("Stormcaller"), 3, false),
+                    new Stand(4, 4, look("Sniper"), 4, false), new Stand(14, 3, look("Hexer"), 2, false, Pick.DOOM),
+                    new Stand(1, 8, look("Mortar"), 3, true), new Stand(4, 8, look("Dragon"), 3, false),
+                    new Stand(6, 7, look("Sniper"), 1, false), new Stand(8, 8, look("Ruby"), 3, false),
+                    new Stand(13, 8, look("Mortar"), 4, false, Pick.QUICK_LOAD), new Stand(15, 9, look("Shade"), 3, false),
+                    new Stand(5, 10, look("Beacon"), 1, false), new Stand(9, 10, look("Burst"), 3, false),
+                    new Stand(13, 10, look("Soulfire"), 3, false), new Stand(16, 8, look("Aerie"), 1, false),
+                    new Stand(7, 12, look("Sniper"), 0, false), new Stand(15, 12, look("Burst"), 2, false),
+                    new Stand(10, 4, look("Obelisk"), 4, false)),
+            List.of(new Walker(EnemyLook.CIRCLE, RankLook.SOLDIER, 0.3, 0, 0.05), new Walker(EnemyLook.SQUARE, RankLook.SOLDIER, 0.34, 0, 0.11),
+                    new Walker(EnemyLook.CIRCLE, RankLook.VETERAN, 0.3, 0, 0.16), new Walker(EnemyLook.GOLEM, RankLook.SOLDIER, 0.42, 0, 0.26),
+                    new Walker(EnemyLook.TEMPLAR, RankLook.VETERAN, 0.34, 0, 0.36), new Walker(EnemyLook.JUGGERNAUT, RankLook.ELITE, 0.4, 0, 0.47),
+                    new Walker(EnemyLook.MENDER, RankLook.SOLDIER, 0.32, 0, 0.55), new Walker(EnemyLook.SQUARE, RankLook.ELITE, 0.34, 0, 0.66),
+                    new Walker(EnemyLook.YETI, RankLook.VETERAN, 0.4, 0, 0.8), new Walker(EnemyLook.CIRCLE, RankLook.SOLDIER, 0.3, 0, 0.9),
+                    new Walker(EnemyLook.TRIANGLE, RankLook.SOLDIER, 0.3, 1, 0.12), new Walker(EnemyLook.GHOST, RankLook.SOLDIER, 0.3, 1, 0.3),
+                    new Walker(EnemyLook.TRIANGLE, RankLook.ELITE, 0.3, 1, 0.5), new Walker(EnemyLook.COURIER, RankLook.SOLDIER, 0.3, 1, 0.68),
+                    new Walker(EnemyLook.MITE, RankLook.SOLDIER, 0.2, 1, 0.82), new Walker(EnemyLook.MITE, RankLook.SOLDIER, 0.2, 1, 0.86)));
+
+    private static final Board HIVE_BOARD = new Board(HIVE, 20, 13,
+            List.<double[][]>of(new double[][] {{-1, 10}, {2, 10}, {3, 9}, {3, 2}, {2, 1}, {1, 2}, {1, 9}, {2, 10}, {11, 10}, {13, 11},
+                {15, 11}, {17, 10}, {18, 8}, {18, 6}, {17, 4}, {15, 3}, {13, 3}, {11, 4}, {10, 6}, {10, 8}, {6, 8}, {6, 3}, {7, 2},
+                {11, 2}, {11, -1}}),
+            List.of(new Stand(2, 4, look("Sniper"), 3, false), new Stand(2, 7, look("Burst"), 1, false),
+                    new Stand(4, 3, look("Mortar"), 2, false), new Stand(5, 6, look("Hexer"), 3, false, Pick.BLIGHT),
+                    new Stand(4, 9, look("Beacon"), 2, false), new Stand(8, 4, look("Aerie"), 4, false),
+                    new Stand(8, 6, look("Scorcher"), 1, false), new Stand(13, 6, look("Stormcaller"), 2, false),
+                    new Stand(15, 6, look("Obelisk"), 3, false), new Stand(14, 8, look("Sniper"), 1, false),
+                    new Stand(16, 8, look("Mortar"), 3, true, Pick.QUICK_LOAD), new Stand(12, 8, look("Burst"), 4, false),
+                    new Stand(5, 12, look("Scorcher"), 3, false), new Stand(9, 12, look("Sniper"), 2, true),
+                    new Stand(14, 12, look("Ruby"), 4, false), new Stand(9, 0, look("Beacon"), 0, false),
+                    new Stand(13, 1, look("Mortar"), 0, false), new Stand(16, 1, look("Shade"), 4, false),
+                    new Stand(19, 4, look("Sniper"), 3, false), new Stand(19, 9, look("Aerie"), 2, false),
+                    new Stand(0, 5, look("Obelisk"), 1, false)),
+            List.of(new Walker(EnemyLook.DRONE, RankLook.SOLDIER, 0.28, 0, 0.04), new Walker(EnemyLook.DRONE, RankLook.SOLDIER, 0.28, 0, 0.08),
+                    new Walker(EnemyLook.LARVA, RankLook.SOLDIER, 0.3, 0, 0.15), new Walker(EnemyLook.HIVE_GUARD, RankLook.VETERAN, 0.38, 0, 0.24),
+                    new Walker(EnemyLook.DRONE, RankLook.SOLDIER, 0.28, 0, 0.33), new Walker(EnemyLook.NURSE, RankLook.SOLDIER, 0.34, 0, 0.42),
+                    new Walker(EnemyLook.DRONE, RankLook.VETERAN, 0.28, 0, 0.5), new Walker(EnemyLook.HORNET, RankLook.SOLDIER, 0.3, 0, 0.58),
+                    new Walker(EnemyLook.MITE, RankLook.SOLDIER, 0.2, 0, 0.64), new Walker(EnemyLook.MITE, RankLook.SOLDIER, 0.2, 0, 0.66),
+                    new Walker(EnemyLook.HIVE_GUARD, RankLook.ELITE, 0.38, 0, 0.74), new Walker(EnemyLook.COCOON, RankLook.SOLDIER, 0.32, 0, 0.82),
+                    new Walker(EnemyLook.LARVA, RankLook.SOLDIER, 0.3, 0, 0.9), new Walker(EnemyLook.DRONE, RankLook.SOLDIER, 0.28, 0, 0.96)));
+
+    /**
+     * Full boards as a player sees them: many towers of mixed looks and tiers on the cells of two levels at 1x, the
+     * levels' enemies walking between them, and a 2x crop, to judge whether a full board is calm or busy.
+     */
+    private static BufferedImage board() {
+        BufferedImage image = canvas(1300, 1112);
+        Graphics2D g = pen(image);
+        title(g, "A full board at 1x: Iron Crossing and The Amber Hive (Tiers 0 to IV, forks; shots, birds and rings left out)", 20, 26);
+        label(g, "Iron Crossing, 1x", 20, 46);
+        drawBoard(g, IRON_BOARD, 20, 52, 1);
+        label(g, "The Amber Hive, 1x", 640, 46);
+        drawBoard(g, HIVE_BOARD, 640, 52, 1);
+        label(g, "Iron Crossing at 2x: columns 0 to 15, rows 0 to 8", 20, 500);
+        BufferedImage big = new BufferedImage(IRON_BOARD.cols() * CELL * 2, IRON_BOARD.rows() * CELL * 2, BufferedImage.TYPE_INT_RGB);
+        Graphics2D b = pen(big);
+        drawBoard(b, IRON_BOARD, 0, 0, 2);
+        b.dispose();
+        g.drawImage(big.getSubimage(0, 0, 16 * CELL * 2, 9 * CELL * 2 + 16), 20, 506, null);
+        g.dispose();
+        return image;
+    }
+
+    /** One level's board at {@code zoom}: its floor in cells, its lanes, then its towers and enemies back to front. */
+    private static void drawBoard(Graphics2D g, Board board, int x, int y, double zoom) {
+        double cell = CELL * zoom;
+        int w = (int) (board.cols() * cell);
+        int h = (int) (board.rows() * cell);
+        java.awt.Shape clip = g.getClip();
+        g.clipRect(x, y, w, h);
+        g.setColor(board.place().floor());
+        g.fillRect(x, y, w, h);
+        for (int c = 0; c < board.cols(); c++) {
+            for (int r = 0; r < board.rows(); r++) {
+                if ((c + r) % 2 == 0) {
+                    g.setColor(TowerConcepts.mix(board.place().floor(), board.place().far(), 0.18));
+                    g.fillRect((int) (x + c * cell), (int) (y + r * cell), (int) Math.ceil(cell), (int) Math.ceil(cell));
+                }
+            }
+        }
+        java.awt.BasicStroke band = new java.awt.BasicStroke((float) (cell * 0.84), java.awt.BasicStroke.CAP_ROUND,
+                java.awt.BasicStroke.JOIN_ROUND);
+        java.awt.BasicStroke dash = new java.awt.BasicStroke((float) (cell * 0.07), java.awt.BasicStroke.CAP_ROUND,
+                java.awt.BasicStroke.JOIN_ROUND, 1, new float[] {(float) (cell * 0.22), (float) (cell * 0.3)}, 0);
+        for (double[][] lane : board.lanes()) {
+            java.awt.geom.Path2D.Double line = new java.awt.geom.Path2D.Double();
+            for (int i = 0; i < lane.length; i++) {
+                double px = x + (lane[i][0] + 0.5) * cell;
+                double py = y + (lane[i][1] + 0.5) * cell;
+                if (i == 0) {
+                    line.moveTo(px, py);
+                } else {
+                    line.lineTo(px, py);
+                }
+            }
+            g.setStroke(band);
+            g.setColor(TowerConcepts.mix(board.place().floor(), Color.WHITE, 0.07));
+            g.draw(line);
+            g.setStroke(dash);
+            g.setColor(new Color(board.place().lane().getRed(), board.place().lane().getGreen(), board.place().lane().getBlue(), 70));
+            g.draw(line);
+        }
+        g.setStroke(new java.awt.BasicStroke(1));
+        record Thing(double depth, Runnable paint) {
+        }
+        List<Thing> things = new ArrayList<>();
+        List<double[]> enemies = new ArrayList<>();
+        int seed = 0;
+        for (Walker walker : board.walkers()) {
+            double[] at = along(board.lanes().get(walker.lane()), walker.along());
+            double ex = x + (at[0] + 0.5) * cell;
+            double ey = y + (at[1] + 0.5) * cell;
+            enemies.add(new double[] {ex, ey});
+            int s = seed++;
+            Being being = EnemyBeings.of(walker.look()).drawn(BeingPose.standing(walker.rank()).withGait(0.37 * s));
+            things.add(new Thing(ey, () -> {
+                AffineTransform before = g.getTransform();
+                g.translate(ex, ey);
+                BeingPainter.paint(g, being, at[2], walker.radius() * cell, board.place().light(), 77 + s);
+                g.setTransform(before);
+            }));
+        }
+        for (Stand stand : board.stands()) {
+            double cx = x + (stand.col() + 0.5) * cell;
+            double cy = y + (stand.row() + 0.5) * cell;
+            double[] near = enemies.stream().min(java.util.Comparator.comparingDouble(e -> Math.hypot(e[0] - cx, e[1] - cy)))
+                    .orElse(new double[] {cx + 1, cy});
+            double aim = Math.atan2(near[1] - cy, near[0] - cx);
+            int s = seed++;
+            Pose pose = Pose.at(stand.tier()).aiming(aim).after(0.7 * s).thrown(stand.firing() ? 1 : 0);
+            Pose shown = stand.picks().length == 0 ? pose : pose.with(stand.picks()[0], stand.picks());
+            things.add(new Thing(cy + cell * 0.2, () -> stand.entry().draw(g, shown, cx, cy + cell * 0.2, cell, board.place().light(),
+                    11 + s, false)));
+        }
+        things.sort(java.util.Comparator.comparingDouble(Thing::depth));
+        things.forEach(thing -> thing.paint().run());
+        g.setClip(clip);
+    }
+
+    /** The point {@code share} of the way along {@code lane}, in cells, and the heading there. */
+    private static double[] along(double[][] lane, double share) {
+        double total = 0;
+        for (int i = 1; i < lane.length; i++) {
+            total += Math.hypot(lane[i][0] - lane[i - 1][0], lane[i][1] - lane[i - 1][1]);
+        }
+        double left = share * total;
+        for (int i = 1; i < lane.length; i++) {
+            double dx = lane[i][0] - lane[i - 1][0];
+            double dy = lane[i][1] - lane[i - 1][1];
+            double step = Math.hypot(dx, dy);
+            if (left <= step) {
+                return new double[] {lane[i - 1][0] + dx * left / step, lane[i - 1][1] + dy * left / step, Math.atan2(dy, dx)};
+            }
+            left -= step;
+        }
+        double[] end = lane[lane.length - 1];
+        return new double[] {end[0], end[1], 0};
     }
 
     /** Every proposed tower at Tiers 0 to III, with today's above it. */
@@ -499,8 +684,6 @@ public final class TowerConceptSheets {
                         plain.with(Pick.EXECUTIONER, Pick.EXECUTABLE)),
                 new NodeLook("Sniper: Deep Breath / Unbroken Aim at full focus", sniper, plain.with(Pick.FOCUS),
                         plain.with(Pick.DEEP_FOCUS)),
-                new NodeLook("Sniper: Rifling (a spiral groove)", sniper, plain, plain.with(Pick.RIFLING)),
-                new NodeLook("Sniper: Hard / Heavy Rounds (a muzzle brake)", sniper, plain, plain.with(Pick.HEAVY_ROUNDS)),
                 new NodeLook("Sniper: Fourth Shot owned (a magazine of four)", sniper, plain, plain.with(Pick.MAGAZINE)),
                 new NodeLook("Burst: Long Throw (a longer arm)", burst, plain, plain.with(Pick.LONG_BARREL)),
                 new NodeLook("Burst: Flint Stones (a knapped shard)", burst, plain, plain.with(Pick.FLINT_STONES)),
@@ -512,7 +695,6 @@ public final class TowerConceptSheets {
                                 TowerConcepts.SHELL_FLARE, TowerConcepts.SHELL_NUKE)),
                 new NodeLook("Mortar: pumping (needle swings red) as it reloads", mortar, plain.reloading(0.2), plain),
                 new NodeLook("Mortar: a Nuke loaded (the bore glows)", mortar, plain, plain.with(Pick.NUKE)),
-                new NodeLook("Mortar: Predictive Fire (a sight on the barrel)", mortar, plain, plain.with(Pick.PREDICTIVE)),
                 new NodeLook("Scorcher: Wide Nozzle (a fan mouth)", scorcher, plain, plain.with(Pick.WIDE_NOZZLE)),
                 new NodeLook("Aerie: freezes toward a Release (notches lit)", aerie, plain, plain.with(Pick.RELEASE_COUNT)),
                 new NodeLook("Beacon: Kinship (today's panes, in the lit types' colours)", beacon, plain,

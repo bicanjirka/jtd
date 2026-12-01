@@ -7,6 +7,7 @@ game's own.
 | File | Shows |
 |---|---|
 | `lineup.png` | Today's towers, the proposed ones at Tier II and at Tier IV, under the same enemies, at 1x on two floors and at 2.5x |
+| `board.png` | Full boards as a player sees them: many towers of mixed looks, Tiers 0 to IV and forks, on the cells of Iron Crossing and The Amber Hive at 1x with the levels' enemies walking between them, and a 2x crop; to judge whether a full board is calm or busy |
 | `tiers.png` | Every tower at today's Tiers 0 to III and the proposed 0 to IV |
 | `forks.png` | The looks a fork gives, at today's Tier III and the proposed III and IV; the White tower and the blend of Ruby and Shade, looks of Tier IV nodes |
 | `picks.png` | What a pick shows on its tower (the Storm and Loading and Burning picks, the Hexer's hexes, the Prism, the Obelisk's runes) at Tier III with its 1x picture, and at Tier IV |
@@ -21,8 +22,8 @@ The lab is `TowerConcepts` (the designs) and `TowerConceptSheets` (the sheets) i
 `.claude/skills/run-jtd/td/ui/enemy`. With run-jtd's `$CP` (its `SKILL.md`):
 
 ```bash
-java -Djava.awt.headless=true -cp "$CP" td.ui.enemy.TowerConceptSheets docs/features/tower-visual-revamp-art [lineup] [tiers] [forks] [aeries] [nests] [picks] [cues] [nodes] [motion] [gif] [bench] [close]
+java -Djava.awt.headless=true -cp "$CP" td.ui.enemy.TowerConceptSheets docs/features/tower-visual-revamp-art [lineup] [board] [tiers] [forks] [aeries] [nests] [picks] [cues] [nodes] [motion] [gif] [bench] [close]
 ```
 
-No name renders the nine sheets; `gif` adds `life.gif`; `bench` prints each look's masses by tier and what painting
+No name renders the ten sheets; `gif` adds `life.gif`; `bench` prints each look's masses by tier and what painting
 its picture once costs; `close` writes a working sheet of every look at Tiers III and IV at 5x, not kept here.
