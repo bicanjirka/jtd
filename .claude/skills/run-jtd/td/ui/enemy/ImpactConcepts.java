@@ -153,11 +153,19 @@ final class ImpactConcepts {
             case CONCUSSION -> {
                 EffectConcepts.ring(g, cx, cy, reach * cell * (0.3 + 0.7 * o), Color.WHITE, 0.8 * fade);
                 EffectConcepts.ring(g, cx, cy, reach * cell * (0.15 + 0.55 * o), new Color(0xd8d0c0), 0.6 * fade);
-                EffectConcepts.paint(g, cx, cy, cell, light, 7, 0.85 * fade, w -> {
-                    for (int i = 0; i < 9; i++) {
-                        double a = i * Math.PI * 2 / 9;
-                        double d = reach * (0.2 + 0.75 * o);
-                        EffectConcepts.puff(w, Math.cos(a) * d, Math.sin(a) * d * 0.62, 0, 0.07 + 0.05 * o, DUST);
+                // one low wall of dust: a flat band on the ground, and puffs along it close enough to join, never lumps
+                double d = reach * (0.2 + 0.75 * o);
+                double band = (0.12 + 0.06 * o) * cell;
+                g.setStroke(new java.awt.BasicStroke((float) band, java.awt.BasicStroke.CAP_ROUND,
+                        java.awt.BasicStroke.JOIN_ROUND));
+                g.setColor(EffectConcepts.alpha(mix(DUST, Color.BLACK, 0.2), 0.6 * fade));
+                g.draw(new java.awt.geom.Ellipse2D.Double(cx - d * cell, cy - d * cell, d * cell * 2, d * cell * 2));
+                EffectConcepts.paint(g, cx, cy, cell, light, 7, 0.7 * fade, w -> {
+                    int n = 28;
+                    for (int i = 0; i < n; i++) {
+                        double a = i * Math.PI * 2 / n;
+                        double r = 0.055 + 0.03 * o;
+                        w.ball(Math.cos(a) * d, Math.sin(a) * d, r * 0.1, r, mix(DUST, Color.WHITE, 0.1));
                     }
                 });
             }
@@ -212,7 +220,7 @@ final class ImpactConcepts {
                 });
             }
             case CRYO -> {
-                EffectConcepts.field(g, cx, cy, reach * cell * Math.min(1, f * 2.5), new Color(0xbfe8f8), 0.6);
+                EffectConcepts.field(g, cx, cy, reach * cell * Math.min(1, f * 2.5), new Color(0x62869a), 0.5);
                 reachRings(g, f, cx, cy, reach * cell, Color.WHITE);
                 EffectConcepts.paint(g, cx, cy, cell, light, 11, 1, w -> {
                     for (int i = 0; i < 7; i++) {
@@ -370,6 +378,11 @@ final class ImpactConcepts {
     /** A stand-in for the game's walker, as a work: the impacts that land on an enemy are drawn on one. */
     private static void walker(Works w) {
         // nothing: the sheet paints the game's own walker under these moments
+    }
+
+    /** The shock on the walker at {@code f} through it, for a sheet that lays more over it. */
+    static void shockOn(Graphics2D g, double f, double cx, double cy, double cell, SceneLight light, boolean bones) {
+        shock(g, f, cx, cy, cell, light, bones);
     }
 
     private static void shock(Graphics2D g, double f, double cx, double cy, double cell, SceneLight light, boolean bones) {

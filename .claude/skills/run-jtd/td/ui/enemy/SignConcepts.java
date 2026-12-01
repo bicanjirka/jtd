@@ -57,7 +57,7 @@ final class SignConcepts {
         CRACKED("Cracked", Place.BELT, new Color(210, 170, 120), 10),
         UNRAVELED("Unraveled", Place.BELT, new Color(220, 120, 255), 20),
         SINGED("Singed", Place.BELT, new Color(235, 120, 60), 10),
-        SCORCHED("Scorched", Place.BELT, new Color(170, 80, 40), 200),
+        SCORCHED("Scorched", Place.BELT, new Color(62, 46, 42), 200),
         SICKENED("Sickened", Place.BELT, new Color(110, 140, 70), 200),
         WITHERED("Withered", Place.BELT, new Color(150, 120, 80), 0),
         DEAD_ZONE("Dead Zone", Place.BELT, new Color(172, 172, 178), 0),
@@ -65,10 +65,10 @@ final class SignConcepts {
         REVEALED("Revealed", Place.BELT, new Color(235, 240, 255), 0),
         SPRINTING("Sprinting", Place.BOON, new Color(130, 240, 180), 0),
         HASTENED("Hastened", Place.BOON, new Color(120, 230, 230), 0),
-        SPELLPROOF("Spellproof", Place.BOON, new Color(170, 120, 255), 0),
-        UNYIELDING("Unyielding", Place.BOON, new Color(255, 200, 60), 0),
-        RESOLVE("Resolve", Place.BOON, new Color(250, 225, 150), 10),
-        HEALING("Healing", Place.RISING, new Color(120, 220, 140), 0),
+        SPELLPROOF("Spellproof", Place.BOON, new Color(196, 158, 255), 0),
+        UNYIELDING("Unyielding", Place.BOON, new Color(245, 160, 40), 0),
+        RESOLVE("Resolve", Place.BOON, new Color(228, 228, 228), 10),
+        HEALING("Healing", Place.RISING, new Color(150, 222, 96), 0),
         DOOM("Doom", Place.KEPT, new Color(190, 90, 255), 0),
         BLIGHT("Blight", Place.KEPT, new Color(70, 214, 168), 0),
         BACKLASH("Backlash", Place.KEPT, new Color(255, 70, 120), 0);
@@ -172,9 +172,6 @@ final class SignConcepts {
         for (Sign sign : shown) {
             ground(g, sign, cx, cy, cell, wide, t, dimmed(sign, focus));
         }
-        // the boon rim, under the body
-        shown.stream().filter(s -> s.status().place == Place.BOON).findFirst()
-                .ifPresent(boon -> rim(g, outline, cx, cy, boon, t, cell, dimmed(boon, focus)));
         // a hastened enemy's after-image
         if (has(shown, Status.HASTENED)) {
             AffineTransform before = g.getTransform();
@@ -211,17 +208,31 @@ final class SignConcepts {
         }
         g.setTransform(before);
         g.setComposite(was);
+        // the boon rim, on the outline: over the body's edge, under what rises off it
+        double unveiled = 1 - 0.6 * cloak;
+        shown.stream().filter(s -> s.status().place == Place.BOON).findFirst()
+                .ifPresent(boon -> rim(g, outline, cx, cy, boon, t, cell, dimmed(boon, focus) * unveiled));
         // what stands on it and rises off it; on a hidden enemy every sign goes faint but a fire, which reveals it
         for (Sign sign : shown) {
             double dim = dimmed(sign, focus) * veil(sign, cloak);
             switch (sign.status().place) {
-                case BODY -> bodySign(g, sign, cx, cy, cell, light, fit, t, dim);
+                case BODY -> bodySign(g, sign, cx, cy, cell, light, fit, t, dim, hexes(shown).isEmpty());
                 case RISING -> rising(g, sign, cx, cy, cell, light, fit.beside(), wide, top, t, dim);
-                case KEPT -> kept(g, sign, cx, cy, cell, fit, t, dim);
                 case BOON -> boonSign(g, sign, cx, cy, cell, light, facing, wide, top, t, dim);
                 case OVER -> SymbolConcepts.silenced(g, cx + (fit.beside() + fit.wide() + 0.08) * cell,
                         cy + EffectConcepts.up(fit.top() + 0.1, cell), Math.max(9, 0.11 * cell), sign.status().color, dim);
-                case BELT, HOLD -> {
+                case BELT, HOLD, KEPT -> {
+                }
+            }
+        }
+        // the hexes' aura, outside everything, over the fire's flames too
+        List<Sign> hexes = hexes(shown);
+        if (!hexes.isEmpty()) {
+            auras(g, outline, cx, cy, radius, hexes, (1 - cloak) * dimmed(hexes.get(0), focus));
+            // a block of ice encloses the aura as it encloses the body: drawn over it, so its facets stay crisp
+            for (Sign sign : shown) {
+                if (isIce(sign)) {
+                    bodySign(g, sign, cx, cy, cell, light, fit, t, dimmed(sign, focus) * veil(sign, cloak), true);
                 }
             }
         }
@@ -232,6 +243,12 @@ final class SignConcepts {
         belt(g, shown.stream().filter(s -> s.status().place == Place.BELT).toList(), cx, cy, cell, light, wide, t, detail,
                 focus);
         g.setComposite(beforeBelt);
+    }
+
+    /** The outline {@link #enemy} draws for a walking enemy of {@code look} at {@code t}, round its ground point. */
+    static Shape contour(EnemyLook look, RankLook rank, double radius, double facing, double t) {
+        return BeingPainter.contour(EnemyBeings.of(look).drawn(BeingPose.standing(rank).withGait((t * 1.3) % 1)), facing, radius,
+                77);
     }
 
     /** The hidden tone, as today's. */
@@ -302,13 +319,23 @@ final class SignConcepts {
         double gy = cy + 0.06 * cell;
         switch (sign.status()) {
             case BLEEDING -> {
-                for (int i = 0; i < 4; i++) {
-                    double x = cx - (0.14 + 0.17 * i) * cell;
-                    EffectConcepts.scorch(g, x, gy + (i % 2 == 0 ? 0.04 : -0.03) * cell, (0.05 - 0.008 * i) * cell,
-                            EffectConcepts.BLOOD, 0.85 * a);
+                for (int i = 0; i < 2; i++) {
+                    double x = cx - (0.18 + 0.24 * i) * cell;
+                    EffectConcepts.scorch(g, x, gy + (i == 0 ? 0.04 : -0.02) * cell, (0.085 - 0.02 * i) * cell,
+                            EffectConcepts.BLOOD, 0.95 * a);
                 }
             }
-            case TARRED -> EffectConcepts.scorch(g, cx, gy, (wide + 0.1) * cell, EffectConcepts.TAR, 0.75 * a);
+            case TARRED -> {
+                // one dark glossy pool at its feet, a light caught on it: dark on a dark floor, the light is what finds it
+                double rx = (wide + 0.16) * cell;
+                double ry = rx * 0.48;
+                EffectConcepts.flat(g, new java.awt.geom.Ellipse2D.Double(cx - rx, gy - ry, rx * 2, ry * 2),
+                        new Color(0x4a3a5c), 0.8 * a);
+                EffectConcepts.flat(g, new java.awt.geom.Ellipse2D.Double(cx - rx * 0.93, gy - ry * 0.88, rx * 1.86, ry * 1.8),
+                        new Color(0x1a1420), 0.95 * a);
+                EffectConcepts.flat(g, new java.awt.geom.Ellipse2D.Double(cx + rx * 0.12, gy + ry * 0.3, rx * 0.56,
+                        Math.max(1.4, ry * 0.32)), new Color(0xc8b8e0), 0.75 * a);
+            }
             case DRAGGED -> {
                 // scuffs where its feet drag
                 for (int i = 0; i < 3; i++) {
@@ -321,19 +348,46 @@ final class SignConcepts {
         }
     }
 
-    /** One faint rim of the boon's colour round the body, under it, so it shows only at the edge. */
+    /**
+     * A thin crisp rim of the boon's colour on the body's edge, only along its lit top: an open crest. Never a soft glow
+     * outside the outline, which is a hex's aura alone.
+     */
+    private static final double SPELLPROOF_LIFT = 0.35;
+
     private static void rim(Graphics2D g, Shape outline, double cx, double cy, Sign boon, double t, double cell, double a) {
         AffineTransform before = g.getTransform();
         g.translate(cx, cy);
-        Color c = boon.status().color;
-        double breathe = 0.8 + 0.2 * Math.sin(t * 2.2);
-        g.setStroke(new BasicStroke((float) (0.09 * cell), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g.setColor(alpha(c, 0.18 * a * breathe));
-        g.draw(outline);
-        g.setStroke(new BasicStroke((float) (0.045 * cell), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g.setColor(alpha(mix(c, Color.WHITE, 0.3), 0.75 * a * breathe));
-        g.draw(outline);
+        // Spellproof's lilac sits inside a Doom's violet aura: lifted toward white, it stays the palest stroke there,
+        // its hue still apart from Resolve's steel-white
+        Color c = boon.status() == Status.SPELLPROOF ? mix(boon.status().color, Color.WHITE, SPELLPROOF_LIFT)
+                : boon.status().color;
+        crest(g, outline, c, a * (0.9 + 0.1 * Math.sin(t * 2.2)), cell);
         g.setTransform(before);
+    }
+
+    /**
+     * A crisp line of {@code c} on the lit top of {@code outline}, over its edge: strongest at its top left, gone before
+     * its flanks turn down, so it reads as a lit edge and never as a ring; no soft glow outside it.
+     */
+    static void crest(Graphics2D g, Shape outline, Color c, double a, double cell) {
+        Rectangle2D b = outline.getBounds2D();
+        // from the lit top over the brow, gone well before the flanks turn down: the brightest value on the enemy
+        java.awt.geom.Point2D from = new java.awt.geom.Point2D.Double(b.getMinX() + b.getWidth() * 0.4, b.getMinY());
+        java.awt.geom.Point2D to = new java.awt.geom.Point2D.Double(b.getMinX() + b.getWidth() * 0.5,
+                b.getMinY() + b.getHeight() * 0.62);
+        float[] stops = {0f, 0.7f, 1f};
+        // the boon's hue at full brightness, then lifted toward white: lighter and more saturated than anything on the body
+        double up = 255.0 / Math.max(1, Math.max(c.getRed(), Math.max(c.getGreen(), c.getBlue())));
+        Color lit = mix(new Color((int) Math.min(255, c.getRed() * up), (int) Math.min(255, c.getGreen() * up),
+                (int) Math.min(255, c.getBlue() * up)), Color.WHITE, 0.35);
+        // on the outline's inner edge: the hex aura's glow lies just outside it, so the two never overlap
+        Shape clip = g.getClip();
+        g.clip(outline);
+        g.setStroke(new BasicStroke((float) Math.max(4, 0.11 * cell), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.setPaint(new java.awt.LinearGradientPaint(from, to, stops, new Color[] {alpha(lit, a), alpha(lit, a),
+                alpha(lit, 0)}));
+        g.draw(outline);
+        g.setClip(clip);
     }
 
     /** A cold or sick wash over the body. */
@@ -361,9 +415,21 @@ final class SignConcepts {
         }
     }
 
+    private static boolean isIce(Sign sign) {
+        return sign.status() == Status.FROZEN || sign.status() == Status.FROZEN_RUBY || sign.status() == Status.FROZEN_SHADE;
+    }
+
+    private static List<Sign> hexes(List<Sign> shown) {
+        return shown.stream().filter(s -> s.status().place == Place.KEPT).toList();
+    }
+
+    /** A sign on the body; {@code withIce} false leaves the ice to be drawn over a hex's aura. */
     private static void bodySign(Graphics2D g, Sign sign, double cx, double cy, double cell, SceneLight light, Fit fit, double t,
-            double a) {
+            double a, boolean withIce) {
         Color c = sign.status().color;
+        if (isIce(sign) && !withIce) {
+            return;
+        }
         switch (sign.status()) {
             case FROZEN, FROZEN_RUBY, FROZEN_SHADE -> ice(g, cx + fit.beside() * cell, cy + EffectConcepts.up(fit.mid(), cell),
                     fit.round() * 1.22 * cell, c, a);
@@ -373,7 +439,7 @@ final class SignConcepts {
                 for (int i = 0; i < 3; i++) {
                     double ang = t * 2.4 + i * Math.PI * 2 / 3;
                     EffectConcepts.bead(w, fit.beside() + Math.cos(ang) * fit.wide() * 0.8, Math.sin(ang) * 0.1,
-                            fit.top() + 0.04, 0.03, c);
+                            fit.top() + 0.04, 0.042, c);
                 }
             });
             default -> {
@@ -557,13 +623,11 @@ final class SignConcepts {
                 }
             });
             case BLEEDING -> EffectConcepts.paint(g, cx, cy, cell, light, 11, a, w -> {
-                for (int i = 0; i < 2; i++) {
-                    double fall = (t * 1.1 + i * 0.5) % 1;
-                    double z = top * 0.5 * (1 - fall);
-                    w.ball(beside - wide * (0.5 + 0.3 * i), 0.1, z, 0.022 * pop, EffectConcepts.BLOOD);
-                    w.limb(beside - wide * (0.5 + 0.3 * i), 0.1, z + 0.005, 0.02 * pop, beside - wide * (0.5 + 0.3 * i), 0.1,
-                            z + 0.06, 0.004, EffectConcepts.BLOOD);
-                }
+                double fall = (t * 1.1) % 1;
+                double z = top * 0.5 * (1 - fall);
+                w.ball(beside - wide * 0.6, 0.1, z, 0.04 * pop, EffectConcepts.BLOOD);
+                w.limb(beside - wide * 0.6, 0.1, z + 0.01, 0.036 * pop, beside - wide * 0.6, 0.1, z + 0.1, 0.006,
+                        EffectConcepts.BLOOD);
             });
             case HEALING -> {
                 // plus signs rising, more as the heal is faster: a symbol, flat and in the fixed light
@@ -576,10 +640,13 @@ final class SignConcepts {
                 }
             }
             case IRRADIATED -> EffectConcepts.paint(g, cx, cy, cell, light, 12, a, w -> {
-                for (int i = 0; i < 3; i++) {
-                    double rise = (t * 0.3 + i / 3.0) % 1;
-                    EffectConcepts.bead(w, beside + (i - 1) * wide * 0.7 + 0.03 * Math.sin(t * 2 + i), 0.05,
-                            top * 0.3 + rise * (top * 0.9), 0.018 * pop, c);
+                // two motes of the hazard colour, each a lamp in a soft halo, so they are found at 1x
+                for (int i = 0; i < 2; i++) {
+                    double rise = (t * 0.3 + i / 2.0) % 1;
+                    double x = beside + (i == 0 ? -0.6 : 0.55) * wide + 0.03 * Math.sin(t * 2 + i);
+                    double z = top * 0.4 + rise * (top * 0.8);
+                    w.lamp(x, 0.05, z, 0.032 * pop, mix(c, Color.WHITE, 0.35));
+                    w.halo(x, 0.05, z, 0.16 * pop, c, 0.75 * (1 - 0.5 * rise));
                 }
             });
             default -> {
@@ -598,20 +665,11 @@ final class SignConcepts {
                     EffectConcepts.shard(w, (i - 1) * wide * 1.1, 0.12, top * (1.1 - 0.9 * fall), 0.08, 0.035, 0.5, t + i,
                             mix(c, Color.WHITE, 0.45));
                 }
-                // rime on its feet and a cold breath round it
+                // rime on its feet; no cold breath round it, since a soft glow round the outline is a hex's alone
                 for (int i = 0; i < 3; i++) {
                     double ang = Math.PI * (0.2 + 0.3 * i);
                     w.lamp(Math.cos(ang) * wide * 0.8, Math.sin(ang) * 0.1 + 0.02, 0.03, 0.04, mix(c, Color.WHITE, 0.7));
                 }
-                w.halo(0, 0.04, top * 0.4, wide * 2.2, c, 0.25);
-            });
-            case TARRED -> EffectConcepts.paint(g, cx, cy, cell, light, 14, a, w -> {
-                for (int i = 0; i < 4; i++) {
-                    double ang = Math.PI * (0.15 + 0.23 * i);
-                    w.ball(Math.cos(ang) * wide * 0.85, Math.sin(ang) * 0.12 + 0.03, 0.03, 0.07, EffectConcepts.TAR);
-                }
-                w.lamp(-wide * 0.3, 0.1, 0.09, 0.018, new Color(0x9a8ab0));
-                w.limb(wide * 0.2, 0.08, top * 0.35, 0.025, wide * 0.25, 0.1, 0.05, 0.035, EffectConcepts.TAR);
             });
             case ANCHORED -> EffectConcepts.paint(g, cx, cy, cell, light, 15, a, w -> {
                 // a heavy iron ball on a short chain from a shackle at its foot, dragged along the ground
@@ -679,14 +737,467 @@ final class SignConcepts {
         }
     }
 
-    /** The hexes keep the auras they shipped with: drawn here as a stand-in of their colour round the body. */
-    private static void kept(Graphics2D g, Sign sign, double cx, double cy, double cell, Fit fit, double t, double a) {
-        double y = cy + EffectConcepts.up(fit.mid(), cell);
-        double r = (fit.round() * 1.3 + 0.02 * Math.sin(t * 2 + sign.status().ordinal())) * cell;
-        EffectConcepts.glow(g, cx + fit.beside() * cell, y, r, sign.status().color, 0.3 * a);
-        g.setStroke(new BasicStroke((float) Math.max(1, 0.015 * cell)));
-        g.setColor(alpha(sign.status().color, 0.5 * a));
-        g.draw(new java.awt.geom.Ellipse2D.Double(cx + fit.beside() * cell - r * 0.9, y - r * 0.9, r * 1.8, r * 1.8));
+    /** A hex's aura, as the game paints it: how far it reaches out of the outline, in body radii, weakest to strongest. */
+    private static final float AURA_REACH_LEAST = 0.55f;
+    private static final float AURA_REACH_MOST = 0.85f;
+    private static final int AURA_REACH_STEPS = 2;
+    private static final float AURA_ALPHA_LEAST = 0.3f;
+    private static final float BACKLASH_STEADY = 0.45f;
+    private static final float FLARE_REACH_MORE = 0.8f;
+    private static final float FLARE_EDGE_REACH = 0.3f;
+    private static final Color FLARE_EDGE = new Color(0xffdce8);
+    /** The game's halo: soft strokes of the outline, widest faintest, each its share of the reach and its opacity. */
+    private static final float[][] HALO_LAYERS = {{1f, 0.2f}, {0.65f, 0.4f}, {0.38f, 0.82f}};
+
+    /**
+     * The hexes as they shipped: a soft glow round the outline in each hex's colour, never over the body, wider and more
+     * solid the stronger the hex (a sign's strength), an equal sector each when there are several; a Backlash glows
+     * steadily and flares wider with a pale edge as it strikes (its pop). Mirrors the game's hex aura.
+     */
+    static void auras(Graphics2D g, Shape outline, double cx, double cy, double radius, List<Sign> hexes, double a) {
+        if (a <= 0.01) {
+            return;
+        }
+        Shape body = AffineTransform.getTranslateInstance(cx, cy).createTransformedShape(outline);
+        Rectangle2D box = body.getBounds2D();
+        double reach = Math.max(box.getWidth(), box.getHeight()) * 2;
+        Shape clip = g.getClip();
+        for (int i = 0; i < hexes.size(); i++) {
+            Sign hex = hexes.get(i);
+            if (hexes.size() > 1) {
+                g.clip(new java.awt.geom.Arc2D.Double(box.getCenterX() - reach, box.getCenterY() - reach, reach * 2, reach * 2,
+                        90 + 360.0 * i / hexes.size(), 360.0 / hexes.size(), java.awt.geom.Arc2D.PIE));
+            }
+            Color c = hex.status().color;
+            boolean backlash = hex.status() == Status.BACKLASH;
+            float strength = backlash ? BACKLASH_STEADY : (float) hex.strength();
+            float widest = AURA_REACH_LEAST + (AURA_REACH_MOST - AURA_REACH_LEAST)
+                    * Math.round(strength * AURA_REACH_STEPS) / AURA_REACH_STEPS;
+            halo(g, body, radius, c, widest, (AURA_ALPHA_LEAST + (1 - AURA_ALPHA_LEAST) * strength) * a);
+            double flare = backlash ? hex.pop() : 0;
+            if (flare > 0) {
+                halo(g, body, radius, c, AURA_REACH_MOST + FLARE_REACH_MORE * (float) flare, 0.5 * flare * a);
+                halo(g, body, radius, FLARE_EDGE, FLARE_EDGE_REACH, flare * a);
+            }
+            g.setClip(clip);
+        }
+    }
+
+    /**
+     * The game's halo: soft strokes of {@code body}'s edge {@code reach} body radii wide, widest faintest, with the body
+     * cut out, laid down as one picture {@code alpha} opaque, so it never covers the body.
+     */
+    static void halo(Graphics2D g, Shape body, double radius, Color c, double reach, double alpha) {
+        halo(g, body, radius, c, reach, alpha, null);
+    }
+
+    /** The game's halo, faded out where {@code mask} (a paint in board space, or null) is clear. */
+    static void halo(Graphics2D g, Shape body, double radius, Color c, double reach, double alpha, java.awt.Paint mask) {
+        AffineTransform board = g.getTransform();
+        double width = reach * radius;
+        Rectangle2D out = board.createTransformedShape(body).getBounds2D();
+        double pad = width * Math.max(Math.abs(board.getScaleX()), Math.abs(board.getScaleY())) + 2;
+        int x0 = (int) Math.floor(out.getMinX() - pad);
+        int y0 = (int) Math.floor(out.getMinY() - pad);
+        int w = (int) Math.ceil(out.getWidth() + 2 * pad);
+        int h = (int) Math.ceil(out.getHeight() + 2 * pad);
+        if (w <= 0 || h <= 0) {
+            return;
+        }
+        java.awt.image.BufferedImage picture = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        Graphics2D p = picture.createGraphics();
+        p.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+        p.setRenderingHint(java.awt.RenderingHints.KEY_STROKE_CONTROL, java.awt.RenderingHints.VALUE_STROKE_PURE);
+        p.translate(-x0, -y0);
+        p.transform(board);
+        for (float[] layer : HALO_LAYERS) {
+            p.setStroke(new BasicStroke((float) (width * layer[0]), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            p.setColor(new Color(c.getRed(), c.getGreen(), c.getBlue(), Math.round(layer[1] * 255)));
+            p.draw(body);
+        }
+        p.setComposite(AlphaComposite.DstOut);
+        p.setColor(Color.BLACK);
+        p.fill(body);
+        if (mask != null) {
+            p.setComposite(AlphaComposite.DstIn);
+            p.setPaint(mask);
+            Rectangle2D bb = body.getBounds2D();
+            p.fill(new Rectangle2D.Double(bb.getX() - 2 * width, bb.getY() - 2 * width, bb.getWidth() + 4 * width,
+                    bb.getHeight() + 4 * width));
+        }
+        p.dispose();
+        Composite was = g.getComposite();
+        g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) Math.clamp(alpha, 0, 1)));
+        g.setTransform(new AffineTransform());
+        g.drawImage(picture, x0, y0, null);
+        g.setTransform(board);
+        g.setComposite(was);
+    }
+
+    // ------------------------------------------------------------------ the Doom's bite
+
+    /** The Doom's head as it shipped: its dark mass, its eyes, and where in its life the jaws close. */
+    static final Color DEMON = new Color(0x2b1842);
+    static final Color DEMON_EYE = new Color(0xebc8ff);
+    static final double BITE = 0.8;
+
+    /**
+     * A Doom's bite as it shipped: a demon's head diving from above, its jaw opening as it comes so that the enemy stands
+     * in its mouth, snapping shut over the body as the Doom pays out, flashing, then fading; a quick bite has no dive,
+     * only the closed head fading. {@code body} is the enemy's outline in board pixels, {@code radius} its body radius,
+     * {@code seen} 1 less its cloak. Mirrors the game's head, which the lab cannot call: drawn after everything round
+     * the enemy, as the game draws it. Kept beside the painted proposal ({@link #doomHead}) for the owner to compare.
+     */
+    static void shippedDoomHead(Graphics2D g, Shape body, double radius, double cx, double strength, double p, boolean quick,
+            double seen) {
+        double fade = seen * (quick ? 1 - p
+                : p > BITE + 0.04 ? Math.max(0, 1 - (p - BITE - 0.04) / (1 - BITE - 0.04)) : Math.min(1, p / 0.25));
+        if (fade <= 0) {
+            return;
+        }
+        Rectangle2D box = body.getBounds2D();
+        double r = radius;
+        double level = strength;
+        double dive = quick ? 1 : Math.min(1, p / (BITE - 0.1));
+        double ease = 1 - Math.pow(1 - dive, 3);
+        double size = Math.max(box.getWidth(), r * 1.7) * (0.95 + 0.35 * level) * (0.55 + 0.45 * ease);
+        double meet = box.getCenterY();
+        double cy = meet - (1 - ease) * r * 4.5;
+        double gap = (box.getHeight() + r * 0.4) * (quick ? 0 : jawOpen(p));
+        double upper = cy - gap / 2;
+        java.awt.geom.Area shape = new java.awt.geom.Area(demonHead(cx, upper, size));
+        shape.add(new java.awt.geom.Area(demonJaw(cx, cy + gap / 2, size)));
+        Color doom = Status.DOOM.color;
+        java.awt.Stroke stroke = g.getStroke();
+        g.setStroke(new BasicStroke((float) (r * 0.5), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.setColor(alpha(doom, 0.16 * fade * (0.5 + 0.5 * level)));
+        g.draw(shape);
+        g.setStroke(new BasicStroke((float) (r * 0.26), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.setColor(alpha(doom, 0.35 * fade * (0.5 + 0.5 * level)));
+        g.draw(shape);
+        g.setStroke(stroke);
+        g.setColor(alpha(DEMON, 0.94 * fade));
+        g.fill(shape);
+        double hw = size * 0.5;
+        for (int side = -1; side <= 1; side += 2) {
+            td.ui.paint.Glows.paint(g, cx + side * hw * 0.38, upper - size * 0.27, size * 0.22, doom,
+                    (0.5 + 0.5 * level) * fade);
+            g.setColor(alpha(DEMON_EYE, fade));
+            g.fill(demonEye(cx, upper, size, side));
+        }
+        boolean flash = quick ? p < 0.35 : p >= BITE - 0.02 && p < BITE + 0.1;
+        if (flash) {
+            td.ui.paint.Glows.paint(g, cx, meet, r * (0.8 + 0.7 * level), doom, (0.45 + 0.35 * level) * fade);
+        }
+    }
+
+    /** The painted head's tones: a near-black violet base, darker than any tower's purple; a light plane; a shade. */
+    static final Color DEMON_BASE = new Color(0x1a0d29);
+    static final Color DEMON_LIT = new Color(0x543380);
+    static final Color DEMON_SHADE = new Color(0x0d0616);
+    /** The tallest a head is drawn, in the body's heights: strength shows in the eyes and the flash, not in size. */
+    private static final double HEAD_TALLEST = 1.6;
+    /** How tall a shut head is against its size, horns left out: from its brow to the bottom of its jaw. */
+    private static final double HEAD_HEIGHT = 0.92;
+
+    /**
+     * A Doom's bite, proposed in the beings' hand: the shipped head's masses, dive and jaw (brow, two swept horns, jaw,
+     * two slit eyes), painted as a being is, a dark base with one dusky light plane on the brow and the top-left horn
+     * and one deeper shade plane bottom-right on the jaw, uneven fangs, and a soft uneven glow behind it, widest at the
+     * jaw and the mouth, none at the horn tips. At the bite the head stays dark: its eyes flare and a short burst of
+     * violet behind it fades. A stronger Doom brighter eyes and a bigger flash, its size near the same.
+     */
+    static void doomHead(Graphics2D g, Shape body, double radius, double cx, double strength, double p, boolean quick,
+            double seen) {
+        double fade = seen * (quick ? 1 - p
+                : p > BITE + 0.04 ? Math.max(0, 1 - (p - BITE - 0.04) / (1 - BITE - 0.04)) : Math.min(1, p / 0.25));
+        if (fade <= 0) {
+            return;
+        }
+        Rectangle2D box = body.getBounds2D();
+        double r = radius;
+        double level = strength;
+        double dive = quick ? 1 : Math.min(1, p / (BITE - 0.1));
+        double ease = 1 - Math.pow(1 - dive, 3);
+        double full = Math.min(Math.max(box.getWidth(), r * 1.7) * (1.0 + 0.12 * level),
+                HEAD_TALLEST * box.getHeight() / HEAD_HEIGHT);
+        double size = full * (0.55 + 0.45 * ease);
+        double meet = box.getCenterY();
+        double cy = meet - (1 - ease) * r * 4.5;
+        double gap = (box.getHeight() + r * 0.4) * (quick ? 0 : jawOpen(p));
+        double upper = cy - gap / 2;
+        double lower = cy + gap / 2;
+        Color doom = Status.DOOM.color;
+        // the steady bloom, a breath from the jaw and the mouth, none round the brow or the horns: nearly the same for
+        // every Doom, a lethal one reaching a quarter further at most, since the flash carries the strength
+        double glow = 0.55 * fade;
+        double reach = 1 + 0.25 * level;
+        td.ui.paint.Glows.paint(g, cx, (upper + lower) / 2 + size * 0.1, (size * 0.3 + gap * 0.25) * reach, doom, 0.2 * glow);
+        td.ui.paint.Glows.paint(g, cx + size * 0.04, lower + size * 0.18, size * 0.36 * reach, doom, 0.5 * glow);
+        // the bite: a short burst behind the head that fades, the head itself staying dark
+        double burst = quick ? Math.max(0, 1 - p / 0.3) : p >= BITE - 0.02 && p < BITE + 0.1 ? 1 - (p - BITE + 0.02) / 0.12 : 0;
+        if (burst > 0) {
+            td.ui.paint.Glows.paint(g, cx, meet, r * (1.1 + 0.9 * level) * (1.25 - 0.25 * burst), doom,
+                    (0.4 + 0.45 * level) * burst * fade);
+        }
+        Shape head = paintedHead(cx, upper, size);
+        Shape jaw = paintedJaw(cx, lower, size);
+        Rectangle2D bounds = head.getBounds2D().createUnion(jaw.getBounds2D());
+        offscreen(g, bounds, fade, p2 -> {
+            for (Shape mass : List.of(head, jaw)) {
+                p2.setColor(DEMON_BASE);
+                p2.fill(mass);
+            }
+            Shape clip = p2.getClip();
+            double hw = size * 0.5;
+            // each horn its own mass: a lit plane on its top-left edge (wide on the left horn, which faces the light, a
+            // sliver on the right) and a shade plane along its underside
+            for (int side = -1; side <= 1; side += 2) {
+                Shape horn = paintedHorn(cx, upper, size, side);
+                p2.clip(horn);
+                p2.setColor(alpha(DEMON_SHADE, 0.85));
+                p2.fill(outsideOf(horn, -size * 0.05, -size * 0.07));
+                p2.setColor(side < 0 ? DEMON_LIT : alpha(DEMON_LIT, 0.7));
+                p2.fill(outsideOf(horn, size * (side < 0 ? 0.07 : 0.035), size * (side < 0 ? 0.06 : 0.03)));
+                p2.setClip(clip);
+            }
+            // one dusky light plane over the brow
+            p2.clip(paintedBrow(cx, upper, size));
+            p2.setColor(DEMON_LIT);
+            p2.fill(lump(cx - hw * 0.55, upper - size * 0.72, size * 0.52, size * 0.3, 3));
+            p2.setColor(mix(DEMON_LIT, doom, 0.18));
+            p2.fill(lump(cx - hw * 0.62, upper - size * 0.78, size * 0.2, size * 0.1, 5));
+            p2.setClip(clip);
+            // the jaw's upper edge lit, so the open jaw reads as a solid mass against a dark floor
+            p2.clip(jaw);
+            p2.setColor(mix(DEMON_LIT, doom, 0.4));
+            p2.fill(outsideOf(jaw, size * 0.02, size * 0.06));
+            p2.setClip(clip);
+            // one deeper shade plane, bottom right, on the jaw and under the brow's right
+            p2.clip(jaw);
+            p2.setColor(DEMON_SHADE);
+            p2.fill(lump(cx + hw * 0.5, lower + size * 0.3, size * 0.48, size * 0.24, 7));
+            p2.setClip(clip);
+            p2.clip(head);
+            p2.setColor(alpha(DEMON_SHADE, 0.7));
+            p2.fill(lump(cx + hw * 0.85, upper - size * 0.02, size * 0.3, size * 0.2, 9));
+            p2.setClip(clip);
+        });
+        // the eyes: pale slits in a glow, brighter the stronger; flaring at the bite
+        double hw = size * 0.5;
+        for (int side = -1; side <= 1; side += 2) {
+            double ex = cx + side * hw * 0.38;
+            double ey = upper - size * 0.27;
+            td.ui.paint.Glows.paint(g, ex, ey, size * (0.08 + 0.04 * level), doom,
+                    Math.min(1, (0.4 + 0.6 * level) * (1 + 0.6 * burst)) * fade);
+            g.setColor(alpha(mix(DEMON_EYE, Color.WHITE, 0.6 * burst), fade));
+            g.fill(demonEye(cx, upper, size, side));
+        }
+    }
+
+    /**
+     * {@code signs} as a Doom's bite at {@code p} leaves them: the shield's egg, larger than the shut head, fades toward
+     * it for the bite's few frames, so no lip of it shows under the jaw, and comes back as the head fades.
+     */
+    static List<Sign> underBite(List<Sign> signs, double p, boolean quick) {
+        double covered = quick ? (p < 0.35 ? 1 : Math.max(0, 1 - (p - 0.35) / 0.2))
+                : p < BITE - 0.06 ? 0 : p < BITE - 0.02 ? (p - BITE + 0.06) / 0.04
+                : p < BITE + 0.06 ? 1 : Math.max(0, 1 - (p - BITE - 0.06) / 0.1);
+        if (covered <= 0) {
+            return signs;
+        }
+        // a sign ending fades over the last quarter of what it has left
+        return signs.stream().map(s -> s.status() == Status.SHIELDED ? s.ending(0.25 * (1 - covered)) : s).toList();
+    }
+
+    /** An uneven lump of paint round ({@code x}, {@code y}). */
+    private static Shape lump(double x, double y, double rx, double ry, int k) {
+        java.awt.geom.Path2D.Double path = new java.awt.geom.Path2D.Double();
+        int n = 24;
+        for (int i = 0; i <= n; i++) {
+            double a = 2 * Math.PI * i / n;
+            double l = 1 + 0.08 * (Math.sin(2 * a + k) + Math.sin(3 * a + 2 * k));
+            double px = x + rx * l * Math.cos(a);
+            double py = y + ry * l * Math.sin(a);
+            if (i == 0) {
+                path.moveTo(px, py);
+            } else {
+                path.lineTo(px, py);
+            }
+        }
+        path.closePath();
+        return path;
+    }
+
+    /** Paints {@code paint} at full strength in a picture over {@code bounds}, then lays the picture down {@code alpha} opaque. */
+    private static void offscreen(Graphics2D g, Rectangle2D bounds, double alpha, java.util.function.Consumer<Graphics2D> paint) {
+        AffineTransform board = g.getTransform();
+        Rectangle2D out = board.createTransformedShape(bounds).getBounds2D();
+        int x0 = (int) Math.floor(out.getMinX()) - 2;
+        int y0 = (int) Math.floor(out.getMinY()) - 2;
+        int w = (int) Math.ceil(out.getWidth()) + 4;
+        int h = (int) Math.ceil(out.getHeight()) + 4;
+        if (w <= 0 || h <= 0) {
+            return;
+        }
+        java.awt.image.BufferedImage picture = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        Graphics2D p = picture.createGraphics();
+        p.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+        p.translate(-x0, -y0);
+        p.transform(board);
+        paint.accept(p);
+        p.dispose();
+        Composite was = g.getComposite();
+        g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) Math.clamp(alpha, 0, 1)));
+        g.setTransform(new AffineTransform());
+        g.drawImage(picture, x0, y0, null);
+        g.setTransform(board);
+        g.setComposite(was);
+    }
+
+    /** The painted head's upper part: its brow and its two horns. */
+    static Shape paintedHead(double cx, double upper, double size) {
+        java.awt.geom.Area all = new java.awt.geom.Area(paintedBrow(cx, upper, size));
+        for (int side = -1; side <= 1; side += 2) {
+            all.add(new java.awt.geom.Area(paintedHorn(cx, upper, size, side)));
+        }
+        return all;
+    }
+
+    /** The painted head's brow: the shipped dome, its edge set with three uneven fangs hanging down. */
+    static Shape paintedBrow(double cx, double upper, double size) {
+        double hw = size * 0.5;
+        double top = upper - size * 0.62;
+        java.awt.geom.Path2D.Double head = new java.awt.geom.Path2D.Double();
+        head.moveTo(cx - hw * 0.84, upper);
+        head.curveTo(cx - hw * 1.05, upper - size * 0.25, cx - hw * 0.8, top, cx, top);
+        head.curveTo(cx + hw * 0.8, top, cx + hw * 1.05, upper - size * 0.25, cx + hw * 0.84, upper);
+        head.quadTo(cx, upper - size * 0.05, cx - hw * 0.84, upper);
+        head.closePath();
+        java.awt.geom.Area all = new java.awt.geom.Area(head);
+        // three fangs down: a long one each side, uneven, and a stub between
+        all.add(new java.awt.geom.Area(fang(cx - hw * 0.5, upper - size * 0.02, hw * 0.22, size * 0.3, 1)));
+        all.add(new java.awt.geom.Area(fang(cx + hw * 0.55, upper - size * 0.02, hw * 0.19, size * 0.23, 1)));
+        all.add(new java.awt.geom.Area(fang(cx + hw * 0.08, upper - size * 0.03, hw * 0.11, size * 0.1, 1)));
+        return all;
+    }
+
+    /**
+     * One of the painted head's horns, {@code side} -1 left or 1 right: a mass a third of the brow wide at its root on
+     * the brow's top, tapering as it sweeps out and up past the brow, as the shipped horns do.
+     */
+    static Shape paintedHorn(double cx, double upper, double size, int side) {
+        double hw = size * 0.5;
+        double top = upper - size * 0.62;
+        java.awt.geom.Path2D.Double horn = new java.awt.geom.Path2D.Double();
+        horn.moveTo(cx + side * hw * 0.12, top + size * 0.06);
+        horn.quadTo(cx + side * hw * 0.85, top - size * 0.05, cx + side * hw * 1.22, top - size * 0.44);
+        horn.quadTo(cx + side * hw * 1.3, top - size * 0.05, cx + side * hw * 0.86, top + size * 0.2);
+        horn.closePath();
+        return horn;
+    }
+
+    /** {@code shape} less itself moved by ({@code dx}, {@code dy}): the plane of it on the side opposite the move. */
+    private static Shape outsideOf(Shape shape, double dx, double dy) {
+        java.awt.geom.Area rest = new java.awt.geom.Area(shape);
+        rest.subtract(new java.awt.geom.Area(AffineTransform.getTranslateInstance(dx, dy).createTransformedShape(shape)));
+        return rest;
+    }
+
+    /** The painted head's jaw hanging from {@code lower}: a deep solid bowl, three uneven fangs up. */
+    static Shape paintedJaw(double cx, double lower, double size) {
+        double jw = size * 0.5;
+        java.awt.geom.Path2D.Double bowl = new java.awt.geom.Path2D.Double();
+        bowl.moveTo(cx - jw, lower);
+        bowl.quadTo(cx, lower + size * 0.6, cx + jw, lower);
+        bowl.quadTo(cx, lower - size * 0.03, cx - jw, lower);
+        bowl.closePath();
+        java.awt.geom.Area jaw = new java.awt.geom.Area(bowl);
+        jaw.add(new java.awt.geom.Area(fang(cx - jw * 0.45, lower + size * 0.02, jw * 0.2, size * 0.21, -1)));
+        jaw.add(new java.awt.geom.Area(fang(cx + jw * 0.5, lower + size * 0.02, jw * 0.16, size * 0.16, -1)));
+        jaw.add(new java.awt.geom.Area(fang(cx + jw * 0.02, lower + size * 0.01, jw * 0.1, size * 0.07, -1)));
+        return jaw;
+    }
+
+    /** A fang from a root {@code wide} across at ({@code x}, {@code y}), {@code tall} long, pointing down (1) or up (-1). */
+    private static Shape fang(double x, double y, double wide, double tall, int down) {
+        java.awt.geom.Path2D.Double f = new java.awt.geom.Path2D.Double();
+        f.moveTo(x - wide, y);
+        f.quadTo(x - wide * 0.4, y + down * tall * 0.6, x + wide * 0.15, y + down * tall);
+        f.quadTo(x + wide * 0.5, y + down * tall * 0.45, x + wide, y);
+        f.closePath();
+        return f;
+    }
+
+    /** How far the head's jaw is open at {@code p}: opening as it dives, wide just before the bite, shut at it. */
+    private static double jawOpen(double p) {
+        if (p < 0.4) {
+            return p / 0.4 * 0.3;
+        }
+        if (p < BITE - 0.1) {
+            return 0.3 + (p - 0.4) / (BITE - 0.5) * 0.7;
+        }
+        return p < BITE ? (BITE - p) / 0.1 : 0;
+    }
+
+    /** One of the head's slit eyes, {@code side} -1 left or 1 right, on a head {@code size} across. */
+    static Shape demonEye(double cx, double upper, double size, int side) {
+        double hw = size * 0.5;
+        double ex = cx + side * hw * 0.38;
+        double ey = upper - size * 0.27;
+        java.awt.geom.Path2D.Double eye = new java.awt.geom.Path2D.Double();
+        eye.moveTo(ex - side * hw * 0.22, ey - size * 0.07);
+        eye.lineTo(ex + side * hw * 0.2, ey + size * 0.02);
+        eye.lineTo(ex - side * hw * 0.12, ey + size * 0.05);
+        eye.closePath();
+        return eye;
+    }
+
+    /** A demon's head {@code size} across, its upper teeth along {@code upper}: a broad brow and two horns swept up. */
+    static Shape demonHead(double cx, double upper, double size) {
+        double hw = size * 0.5;
+        double top = upper - size * 0.62;
+        java.awt.geom.Path2D.Double head = new java.awt.geom.Path2D.Double();
+        head.moveTo(cx - hw * 0.84, upper);
+        head.curveTo(cx - hw * 1.05, upper - size * 0.25, cx - hw * 0.8, top, cx, top);
+        head.curveTo(cx + hw * 0.8, top, cx + hw * 1.05, upper - size * 0.25, cx + hw * 0.84, upper);
+        int teeth = 4;
+        double half = hw * 0.84 / teeth;
+        for (int i = teeth - 1; i >= 0; i--) {
+            double x = cx - hw * 0.84 + 2 * half * (i + 0.5);
+            head.lineTo(x + half, upper);
+            head.lineTo(x, upper + size * (i == 0 || i == teeth - 1 ? 0.2 : 0.12));
+            head.lineTo(x - half, upper);
+        }
+        head.closePath();
+        for (int side = -1; side <= 1; side += 2) {
+            double bx = cx + side * hw * 0.55;
+            double by = top + size * 0.12;
+            java.awt.geom.Path2D.Double horn = new java.awt.geom.Path2D.Double();
+            horn.moveTo(bx - side * hw * 0.15, by + size * 0.04);
+            horn.quadTo(bx + side * hw * 0.55, by - size * 0.05, bx + side * hw * 0.62, by - size * 0.36);
+            horn.quadTo(bx + side * hw * 0.35, by - size * 0.12, bx + side * hw * 0.3, by + size * 0.1);
+            horn.closePath();
+            head.append(horn, false);
+        }
+        return head;
+    }
+
+    /** A demon's lower jaw hanging from {@code lower}: a shallow bowl with three teeth up. */
+    static Shape demonJaw(double cx, double lower, double size) {
+        double jw = size * 0.42;
+        int teeth = 3;
+        java.awt.geom.Path2D.Double jaw = new java.awt.geom.Path2D.Double();
+        jaw.moveTo(cx - jw, lower);
+        jaw.quadTo(cx, lower + size * 0.5, cx + jw, lower);
+        for (int i = teeth - 1; i >= 0; i--) {
+            double x = cx - jw + 2 * jw * (i + 0.5) / teeth;
+            jaw.lineTo(x + jw / (2 * teeth), lower);
+            jaw.lineTo(x, lower - size * 0.14);
+            jaw.lineTo(x - jw / (2 * teeth), lower);
+        }
+        jaw.closePath();
+        return jaw;
     }
 
     // ------------------------------------------------------------------ the belt
@@ -712,7 +1223,7 @@ final class SignConcepts {
             double a = dimmed(sign, focus);
             double size = h * (1 + 0.6 * sign.pop());
             if (detail == Detail.BEADS && !focus.contains(sign.status())) {
-                SymbolConcepts.bead(g, x, row, bead, sign.status().color, a);
+                SymbolConcepts.bead(g, x, row, bead, sign.status(), a);
             } else {
                 if (sign.pop() > 0) {
                     SymbolConcepts.halo(g, x, row, size * 1.2, sign.status().color, 0.5 * sign.pop());
@@ -723,7 +1234,7 @@ final class SignConcepts {
         for (int i = n; i < belt.size(); i++) {
             double ang = (i - n) * 2.1;
             SymbolConcepts.bead(g, cx + ((n - 1) / 2.0) * step + h * 0.9 + Math.cos(ang) * bead * 1.3,
-                    row + Math.sin(ang) * bead, bead, belt.get(i).status().color, 1);
+                    row + Math.sin(ang) * bead, bead, belt.get(i).status(), 1);
         }
     }
 }

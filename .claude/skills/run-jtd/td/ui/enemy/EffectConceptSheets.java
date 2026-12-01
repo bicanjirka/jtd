@@ -85,6 +85,9 @@ public final class EffectConceptSheets {
         if (wanted.isEmpty() || wanted.contains("shots")) {
             ImageIO.write(BoardSheets.shots(), "png", new File(out, "shots.png"));
         }
+        if (wanted.isEmpty() || wanted.contains("wave")) {
+            ImageIO.write(WaveConcepts.wave(), "png", new File(out, "wave.png"));
+        }
     }
 
     // ------------------------------------------------------------------ statuses
@@ -98,7 +101,7 @@ public final class EffectConceptSheets {
         int h = 150;
         Status[] all = Status.values();
         int rows = (all.length + columns - 1) / columns;
-        BufferedImage image = canvas(20 + columns * (w + 6) + 14, 70 + rows * (h + 24) + 220 + 330 + 2 * (h + 40));
+        BufferedImage image = canvas(20 + columns * (w + 6) + 14, 70 + rows * (h + 24) + 220 + 330 + 4 * (h + 40) + 90 + 572 + 222);
         Graphics2D g = pen(image);
         title(g, "Every status as a sign of its own, on the game's walker (3.5x, Iron Crossing). Place: body, rising, hold, belt, boon rim", 20, 26);
         label(g, "A stacked status is one sign drawn stronger as it stacks: light, some, heavy, at the cap (here each at half its cap).", 20, 44);
@@ -107,7 +110,7 @@ public final class EffectConceptSheets {
             int x = 20 + (i % columns) * (w + 6);
             int y = 56 + (i / columns) * (h + 24);
             label(g, status.title + "  (" + status.place.name().toLowerCase() + ")" + (status.place == SignConcepts.Place.KEPT
-                    ? ", shipped: stand-in" : ""), x, y + 12);
+                    ? ", as shipped" : ""), x, y + 12);
             floor(g, x, y + 16, w, h, IRON);
             lane(g, x, y + 16, w, h, cell, IRON);
             SignConcepts.enemy(g, EnemyLook.CIRCLE, RankLook.GRUNT, WALKER, x + w * 0.5, y + 16 + h * 0.66, cell, IRON.light(), 0,
@@ -125,7 +128,7 @@ public final class EffectConceptSheets {
         }
         y += 200;
         label(g, "The belt's signs up close, symbols drawn flat in a fixed light (not the board's): a stacked one light, some, heavy"
-                + " and at its cap", 20, y + 12);
+                + " and at its cap; under each, its true size at 2.5x, then at 1.5x and 1x", 20, y + 12);
         floor(g, 20, y + 16, image.getWidth() - 40, 300, IRON);
         List<Status> belt = java.util.Arrays.stream(all).filter(s -> s.place == SignConcepts.Place.BELT).toList();
         double big = CELL * 6;
@@ -140,6 +143,9 @@ public final class EffectConceptSheets {
                 int n = steps[k];
                 double px = x + k * 56;
                 SymbolConcepts.sign(g, status, Sign.of(status, n).level(), px, by - 14, 30, 1.3, 1);
+                // the same at its true size on the board: 2.5x, then 1.5x and 1x
+                SymbolConcepts.sign(g, status, Sign.of(status, n).level(), px, by + 13, CELL * 2.5 * 0.18, 1.3, 1);
+                SymbolConcepts.sign(g, status, Sign.of(status, n).level(), px, by + 30, 10, 1.3, 1);
             }
         }
         y += 320;
@@ -157,6 +163,90 @@ public final class EffectConceptSheets {
             }
         }
         y += h + 40;
+        // the hexes as they shipped: a glow round the outline, its strength in its width and opacity
+        label(g, "The hexes as they shipped: a soft glow round the outline in the hex's colour, wider and more solid the"
+                + " stronger; an equal sector each when several; Backlash flares as it strikes; over the fire. 3.5x", 20, y + 12);
+        List<List<Sign>> hexed = List.of(List.of(Sign.of(Status.DOOM, 1)), List.of(Sign.of(Status.DOOM, 3)),
+                List.of(Sign.of(Status.BLIGHT, 3)), List.of(Sign.of(Status.BACKLASH)),
+                List.of(Sign.of(Status.BACKLASH).popping(1)), List.of(Sign.of(Status.DOOM, 3), Sign.of(Status.BLIGHT, 1)),
+                List.of(Sign.of(Status.DOOM, 2), Sign.of(Status.BLIGHT, 2), Sign.of(Status.BACKLASH)),
+                List.of(Sign.of(Status.BURN, 3), Sign.of(Status.DOOM, 2)));
+        String[] hexNames = {"Doom, weak", "Doom, lethal", "Blight, full slow", "Backlash, steady", "Backlash, striking",
+                "Doom and Blight", "Three hexes", "Burning, Doom"};
+        for (int i = 0; i < hexed.size(); i++) {
+            int x = 20 + i * (w * 3 / 4 + 4);
+            floor(g, x, y + 18, w * 3 / 4, h, IRON);
+            label(g, hexNames[i], x + 4, y + 32);
+            SignConcepts.enemy(g, EnemyLook.CIRCLE, RankLook.GRUNT, WALKER, x + w * 3 / 8.0, y + 18 + h * 0.7, cell,
+                    IRON.light(), 0, 1.4 + i * 0.3, hexed.get(i), Detail.CAPPED, List.of());
+        }
+        y += h + 40;
+        // a hex beside every other border, each in the game's order: the aura last, outside everything
+        label(g, "A hex beside every other border, in the game's order (washes inside, rims and arcs on the outline, egg and"
+                + " ice round the body, the aura outside everything). 3.5x, then 1x", 20, y + 12);
+        String[] borderNames = {"Doom, Unyielding", "Blight, Chilled", "Backlash, in the fire", "Doom, Shielded", "Doom, Frozen",
+                "Doom, hidden", "Doom, crit shock", "Doom, lit", "Three hexes, boon, shield"};
+        Art[] borders = borders();
+        int bw = 134;
+        for (int i = 0; i < borders.length; i++) {
+            int x = 20 + i * (bw + 4);
+            floor(g, x, y + 18, bw, h, IRON);
+            label(g, borderNames[i], x + 4, y + 32);
+            borders[i].paint(g, x + bw / 2.0, y + 18 + h * 0.7, cell, IRON.light(), 1.4 + i * 0.3);
+        }
+        y += h + 26;
+        floor(g, 20, y, borders.length * (bw + 4) - 4, 64, IRON);
+        for (int i = 0; i < borders.length; i++) {
+            borders[i].paint(g, 20 + i * (bw + 4) + bw / 2.0, y + 42, CELL, IRON.light(), 1.4 + i * 0.3);
+        }
+        y += 90;
+        // the Doom's bite, its head painted (proposed), over everything the revamp draws round an enemy
+        label(g, "A Doom's bite beside the revamp: the head painted in the beings' hand (R68, proposed), over everything round"
+                + " the enemy, the ice included; jaws open just before the bite, then the bite (the Doom's aura gone with it). 3.5x, then 1x",
+                20, y + 12);
+        String[] biteNames = {"Plain", "Frozen", "Shielded (the egg)", "Burning", "A boon rim, Blight and Backlash",
+                "A quick bite (a Doom ended early)"};
+        List<List<Sign>> bitten = List.of(List.of(), List.of(Sign.of(Status.FROZEN)), List.of(Sign.of(Status.SHIELDED)),
+                List.of(Sign.of(Status.BURN, 3)),
+                List.of(Sign.of(Status.UNYIELDING), Sign.of(Status.BLIGHT, 2), Sign.of(Status.BACKLASH)), List.of());
+        int biteW = (image.getWidth() - 40 - 2 * 6) / 3;
+        int biteH = 200;
+        for (int i = 0; i < bitten.size(); i++) {
+            int x = 20 + (i % 3) * (biteW + 6);
+            int top = y + 18 + (i / 3) * (biteH + 22);
+            floor(g, x, top, biteW, biteH, IRON);
+            label(g, biteNames[i], x + 4, top + 14);
+            boolean quick = i == bitten.size() - 1;
+            for (int k = 0; k < 2; k++) {
+                g.setColor(new Color(0x80848c));
+                g.drawString(quick ? (k == 0 ? "appears shut, flashing" : "fading") : (k == 0 ? "jaws open" : "the bite"),
+                        x + 4 + k * biteW / 2, top + biteH - 6);
+                bite(bitten.get(i), quick, k).paint(g, x + biteW * (0.27 + 0.46 * k), top + biteH * 0.74, cell, IRON.light(),
+                        1.4 + i * 0.3);
+            }
+        }
+        // strength by the eyes and the flash, and the head as it shipped beside the proposal
+        String[] lastNames = {"Weak, then lethal: jaws open", "Weak, then lethal: the bite", "As shipped: jaws open, the bite"};
+        for (int i = 0; i < 3; i++) {
+            int x = 20 + i * (biteW + 6);
+            int top = y + 18 + 2 * (biteH + 22);
+            floor(g, x, top, biteW, biteH, IRON);
+            label(g, lastNames[i], x + 4, top + 14);
+            for (int k = 0; k < 2; k++) {
+                Art art = i < 2 ? bite(List.of(), false, i, k == 0 ? 0.15 : 1.0) : biteAt(List.of(), false,
+                        k == 0 ? 0.7 : SignConcepts.BITE + 0.02, BITE_STRENGTH, true);
+                art.paint(g, x + biteW * (0.27 + 0.46 * k), top + biteH * 0.74, cell, IRON.light(), 1.4);
+            }
+        }
+        y += 18 + 3 * (biteH + 22);
+        floor(g, 20, y, image.getWidth() - 40, 84, IRON);
+        for (int i = 0; i < bitten.size(); i++) {
+            for (int k = 0; k < 2; k++) {
+                double x = 20 + 40 + (i * 2 + k) * ((image.getWidth() - 100) / 11.0);
+                bite(bitten.get(i), i == bitten.size() - 1, k).paint(g, x, y + 60, CELL, IRON.light(), 1.4 + i * 0.3);
+            }
+        }
+        y += 110;
         // what the body carries at once
         label(g, "All at once, as today: ice, a shield and a daze together; a shield on a hidden enemy; every fire, poison and"
                 + " bleed it carries; silenced over the head. 3.5x", 20, y + 12);
@@ -180,6 +270,86 @@ public final class EffectConceptSheets {
         return image;
     }
 
+    /**
+     * Each hex beside another border round the game's walker, painted in the game's order: what stands (tints, egg,
+     * ice, the ghost, the lit beam), then what flies low (the fire's heat rim and licks, the shock), the aura last.
+     */
+    private static Art[] borders() {
+        Art signs1 = signed(List.of(Sign.of(Status.UNYIELDING), Sign.of(Status.DOOM, 2)));
+        Art signs2 = signed(List.of(Sign.of(Status.CHILLED, 3), Sign.of(Status.BLIGHT, 2)));
+        Art fire = (g, cx, cy, cell, light, t) -> {
+            SignConcepts.enemy(g, EnemyLook.CIRCLE, RankLook.GRUNT, WALKER, cx, cy, cell, light, 0, t, List.of(), Detail.CAPPED,
+                    List.of());
+            java.awt.Shape outline = SignConcepts.contour(EnemyLook.CIRCLE, RankLook.GRUNT, WALKER * cell, 0, t);
+            FireConcepts.burning(g, java.awt.geom.AffineTransform.getTranslateInstance(cx, cy).createTransformedShape(outline),
+                    cx - 1.2 * cell, cy - 0.2 * cell, cell, light, 0.8, 0.64, FireConcepts.FLAME, true, t);
+            SignConcepts.auras(g, outline, cx, cy, WALKER * cell, List.of(Sign.of(Status.BACKLASH)), 1);
+        };
+        Art shield = signed(List.of(Sign.of(Status.SHIELDED), Sign.of(Status.DOOM, 2)));
+        Art frozen = signed(List.of(Sign.of(Status.FROZEN), Sign.of(Status.DOOM, 2)));
+        Art hidden = signed(List.of(Sign.of(Status.INVISIBLE), Sign.of(Status.DOOM, 2)));
+        Art shock = (g, cx, cy, cell, light, t) -> {
+            ImpactConcepts.shockOn(g, 0.25, cx, cy, cell, light, true);
+            SignConcepts.auras(g, walkerOutline(cell), cx, cy, WALKER * cell, List.of(Sign.of(Status.DOOM, 2)), 1);
+        };
+        Art lit = (g, cx, cy, cell, light, t) -> {
+            ZoneConcepts.prismLit(g, cx, cy, cell, light, 1, List.of());
+            SignConcepts.auras(g, walkerOutline(cell), cx, cy, WALKER * cell, List.of(Sign.of(Status.DOOM, 2)), 1);
+        };
+        Art all = signed(List.of(Sign.of(Status.SHIELDED), Sign.of(Status.UNYIELDING), Sign.of(Status.DOOM, 2),
+                Sign.of(Status.BLIGHT, 2), Sign.of(Status.BACKLASH)));
+        return new Art[] {signs1, signs2, fire, shield, frozen, hidden, shock, lit, all};
+    }
+
+    /** How strong the Doom of the bites drawn beside the revamp is: most of the way to lethal. */
+    private static final double BITE_STRENGTH = 0.7;
+
+    /**
+     * A Doom's bite on the walker carrying {@code signs}: {@code frame} 0 the jaws open just before it (a quick bite's
+     * head appearing shut and flashing), 1 the bite (a quick bite's head fading). The Doom's aura shows until the bite;
+     * the head is drawn last, over everything round the enemy, as shipped.
+     */
+    static Art bite(List<Sign> signs, boolean quick, int frame) {
+        return bite(signs, quick, frame, BITE_STRENGTH);
+    }
+
+    static Art bite(List<Sign> signs, boolean quick, int frame, double strength) {
+        double p = quick ? (frame == 0 ? 0.12 : 0.55) : (frame == 0 ? 0.7 : SignConcepts.BITE + 0.02);
+        return biteAt(signs, quick, p, strength, false);
+    }
+
+    /** A Doom's bite at {@code p} of the head's life on the walker carrying {@code signs}; the proposed head, or as shipped. */
+    static Art biteAt(List<Sign> signs, boolean quick, double p, double strength, boolean shipped) {
+        List<Sign> shown = new ArrayList<>(shipped ? signs : SignConcepts.underBite(signs, p, quick));
+        if (!quick && p < SignConcepts.BITE) {
+            shown.add(Sign.of(Status.DOOM, (int) Math.max(1, Math.round(strength * 3))));
+        }
+        boolean still = signs.stream().anyMatch(s -> s.status() == Status.FROZEN);
+        return (g, cx, cy, cell, light, t) -> {
+            SignConcepts.enemy(g, EnemyLook.CIRCLE, RankLook.GRUNT, WALKER, cx, cy, cell, light, 0, t, shown, Detail.CAPPED,
+                    List.of());
+            java.awt.Shape outline = BeingPainter.contour(EnemyBeings.of(EnemyLook.CIRCLE)
+                    .drawn(BeingPose.standing(RankLook.GRUNT).withGait(still ? 0 : (t * 1.3) % 1)), 0, WALKER * cell, 77);
+            java.awt.Shape body = java.awt.geom.AffineTransform.getTranslateInstance(cx, cy).createTransformedShape(outline);
+            if (shipped) {
+                SignConcepts.shippedDoomHead(g, body, WALKER * cell, cx, strength, p, quick, 1);
+            } else {
+                SignConcepts.doomHead(g, body, WALKER * cell, cx, strength, p, quick, 1);
+            }
+        };
+    }
+
+    private static Art signed(List<Sign> signs) {
+        return (g, cx, cy, cell, light, t) -> SignConcepts.enemy(g, EnemyLook.CIRCLE, RankLook.GRUNT, WALKER, cx, cy, cell,
+                light, 0, t, signs, Detail.CAPPED, List.of());
+    }
+
+    /** The outline of the walker the impacts and the light are drawn on, round its ground point. */
+    private static java.awt.Shape walkerOutline(double cell) {
+        return BeingPainter.contour(EnemyBeings.of(EnemyLook.CIRCLE).drawn(BeingPose.standing(RankLook.GRUNT).withGait(0.3)),
+                Math.PI, WALKER * cell, 77);
+    }
+
     // ------------------------------------------------------------------ signs
 
     /** Many signs on one enemy: the places, the worst case, a crowd at 1x, focus, stacks and the landing pop. */
@@ -193,15 +363,17 @@ public final class EffectConceptSheets {
                 Sign.of(Status.TOLL, 10), Sign.of(Status.SUNDERED, 8), Sign.of(Status.BURN), Sign.of(Status.EXPOSED, 2),
                 Sign.of(Status.VULNERABLE, 1), Sign.of(Status.CHILLED), Sign.of(Status.POISON), Sign.of(Status.SPRINTING));
         label(g, "The places (6x): the body (what it is), rising off it (what hurts over time), what holds it, the belt (marks and"
-                + " weaknesses), the rim (a boon); over the head stays the rank badge and the affix pips", 20, y + 12);
+                + " weaknesses), the rim (a boon), the hex's aura round it all; over the head the rank badge and the pips", 20, y + 12);
         floor(g, 20, y + 18, 1200, 300, IRON);
         double six = CELL * 6;
         List<Sign> places = List.of(Sign.of(Status.DAZED), Sign.of(Status.BURN), Sign.of(Status.ANCHORED),
-                Sign.of(Status.TOLL, 6), Sign.of(Status.SUNDERED, 20), Sign.of(Status.PRIORITY), Sign.of(Status.UNYIELDING));
+                Sign.of(Status.TOLL, 6), Sign.of(Status.SUNDERED, 20), Sign.of(Status.PRIORITY), Sign.of(Status.UNYIELDING),
+                Sign.of(Status.DOOM, 2));
         SignConcepts.enemy(g, EnemyLook.CIRCLE, RankLook.GRUNT, WALKER, 330, y + 18 + 215, six, IRON.light(), 0, 1.4, places,
                 Detail.ALL, List.of());
         String[] notes = {"body: dazed, its stars (every state shows)", "rising: burning (every one shows)", "hold: anchored (a chain to a weight)",
-                "belt: Toll some, Sunder full, Priority (three, then beads)", "rim: unyielding (the strongest boon)"};
+                "belt: Toll some, Sunder full, Priority (three, then beads)", "rim: unyielding (the strongest boon)",
+                "round it: Doom's aura, as shipped (outside everything, over the fire)"};
         for (int i = 0; i < notes.length; i++) {
             label(g, notes[i], 640, y + 80 + i * 40);
         }
@@ -578,7 +750,7 @@ public final class EffectConceptSheets {
     private static BufferedImage abilities() {
         AbilityConcepts.Cast[] casts = AbilityConcepts.Cast.values();
         int strip = 140;
-        BufferedImage image = canvas(1240, 60 + (casts.length + 2) * (strip + 24));
+        BufferedImage image = canvas(1240, 60 + (casts.length + 3) * (strip + 24));
         Graphics2D g = pen(image);
         title(g, "Enemy abilities, proposed (2x): every caster winds up, the release keeps its family ring shape, and what it did shows on whoever"
                 + " it reaches", 20, 26);
@@ -601,6 +773,35 @@ public final class EffectConceptSheets {
             g.setClip(clip);
             y += strip + 24;
         }
+        // every family's colour side by side at play size, beside the player's own cool grounds
+        label(g, "Each cast family in the colour of what it gives, at the release, 1x: then the player's own Frost ground, Ice Wake"
+                + " and Haste ground to tell them from", 20, y + 12);
+        floor(g, 20, y + 18, 1200, strip, IRON);
+        AbilityConcepts.Cast[] side = {AbilityConcepts.Cast.HEAL_ALLIES, AbilityConcepts.Cast.WARD_ALLIES,
+                AbilityConcepts.Cast.BOON_SELF, AbilityConcepts.Cast.BOON_ALLIES, AbilityConcepts.Cast.HIDE,
+                AbilityConcepts.Cast.SUMMON, AbilityConcepts.Cast.SHOVE, AbilityConcepts.Cast.REWIND,
+                AbilityConcepts.Cast.HEX_TOWERS};
+        String[] names = {"Heal", "Ward", "Boon: Sprint", "Boon: Hasten", "Hide", "Summon", "Shove", "Rewind", "Hex"};
+        java.awt.Shape sideClip = g.getClip();
+        g.clipRect(20, y + 18, 1200, strip);
+        for (int i = 0; i < side.length; i++) {
+            double cx = 20 + 50 + i * 92;
+            g.setColor(new Color(0x80848c));
+            g.setFont(LABEL_FONT);
+            g.drawString(names[i], (int) cx - 40, y + 32);
+            AbilityConcepts.paint(g, side[i], 0.44, cx, y + 18 + strip * 0.62, CELL, IRON.light(), 1.3);
+        }
+        ZoneConcepts.Zone[] own = {ZoneConcepts.Zone.FROST, ZoneConcepts.Zone.ICE_WAKE, ZoneConcepts.Zone.HASTE};
+        String[] ownNames = {"Frost ground", "Ice Wake", "Haste ground"};
+        for (int i = 0; i < own.length; i++) {
+            double cx = 20 + 50 + (side.length + i) * 92 + 20;
+            g.setColor(new Color(0x80848c));
+            g.setFont(LABEL_FONT);
+            g.drawString(ownNames[i], (int) cx - 40, y + 32);
+            ZoneConcepts.paint(g, own[i], cx, y + 18 + strip * 0.62, 1.0, CELL, IRON.light(), 1.3);
+        }
+        g.setClip(sideClip);
+        y += strip + 24;
         label(g, "A support aura breathes now and then, like the Beacon's light: it swells to its reach and lights its allies' rims;"
                 + " steady while its caster is selected (last frame). 1.5x", 20, y + 12);
         int tall = 2 * strip;
@@ -671,7 +872,7 @@ public final class EffectConceptSheets {
                 double h = Math.max(2.4, 0.05 * cell);
                 SignalConcepts.bars(g, cx + x * cell, cy - HEAD * cell, cell, 0.8, 0, 0, Color.WHITE);
                 SignalConcepts.castBar(g, cx + x * cell - w / 2, cy - HEAD * cell + h + Math.max(2, h * 0.9), w, h, shares[i],
-                        AbilityConcepts.HEAL, states[i]);
+                        AbilityConcepts.HEAL, states[i], cell);
             }
         }));
         all.add(new Panel("Selected enemy", "a hairline at its feet over a faint halo, tilted with the board", (g, cx, cy, cell, light, t) -> {
@@ -736,14 +937,25 @@ public final class EffectConceptSheets {
                 }
             }
         }));
-        all.add(new Panel("Upgrade, refund, jammed", "symbols: an arrow over it, a coin at its foot; pink sparks",
+        all.add(new Panel("Upgrade, refund", "symbols: an arrow over it, a coin at its foot",
                 (g, cx, cy, cell, light, t) -> {
                     tower(g, TowerConcepts.burst(TowerConcepts.Pose.at(1)), cx, cy, 0.9, -0.4, cell, light);
                     SignalConcepts.upgradeArrow(g, cx + 0.9 * cell, cy - 1.25 * cell, Math.max(11, 0.24 * cell), t);
                     tower(g, TowerConcepts.sniper(TowerConcepts.Pose.at(1)), cx, cy, 2.6, -0.4, cell, light);
                     SignalConcepts.refund(g, cx + 2.95 * cell, cy - 0.15 * cell, Math.max(9, 0.18 * cell), 1);
-                    tower(g, TowerConcepts.mortar(TowerConcepts.Pose.at(1)), cx, cy, 4.3, -0.4, cell, light);
-                    SignalConcepts.jammed(g, cx + 4.3 * cell, cy - 0.4 * cell, cell, t);
+                }));
+        all.add(new Panel("Jammed  (R14)", "light (lamp low), hard (lamp flaring); beside a Backlash Hexer",
+                (g, cx, cy, cell, light, t) -> {
+                    double[] strengths = {0.25, 1};
+                    for (int i = 0; i < strengths.length; i++) {
+                        Being jammed = TowerConcepts.sniper(SignalConcepts.guttering(TowerConcepts.Pose.at(1), t + i));
+                        tower(g, jammed, cx, cy, 0.9 + 1.7 * i, -0.4, cell, light);
+                        SignalConcepts.jammed(g, java.awt.geom.AffineTransform.getTranslateInstance(cx + (0.9 + 1.7 * i) * cell,
+                                cy - 0.4 * cell).createTransformedShape(BeingPainter.contour(jammed, 0, cell, 11)),
+                                cx + (0.9 + 1.7 * i) * cell, cell, strengths[i], i, t + i);
+                    }
+                    tower(g, TowerConcepts.hexer(TowerConcepts.Pose.at(2).with(TowerConcepts.Pick.BACKLASH).after(t)), cx, cy,
+                            4.3, -0.4, cell, light);
                 }));
         return panels("Signals, proposed (2x, Iron Crossing). The Toll ring and the silence mark are signs (see signs.png);"
                 + " the crit and the miss are moments (see impacts.png)", 2, 380, 200, 3, all);

@@ -290,18 +290,19 @@ final class FireConcepts {
             double r = d[2] * cell;
             patch.append(new java.awt.geom.Ellipse2D.Double(cx + d[0] * cell - r, cy + d[1] * cell - r, r * 2, r * 2), false);
         }
-        Color field = mix(tones.outer(), new Color(0x401810), 0.35);
-        g.setColor(alpha(field, 0.4));
+        // a lasting state: a dark ember field in the saturation band; the flames standing on it carry the hot colour
+        Color field = mix(tones.outer(), new Color(0x24120c), 0.74);
+        g.setColor(alpha(field, 0.62));
         g.fill(patch);
         java.awt.geom.Area edge = new java.awt.geom.Area(patch);
         g.setStroke(new BasicStroke((float) Math.max(1, 0.06 * cell)));
         g.setColor(alpha(field, 0.25));
         g.draw(edge);
         g.setStroke(new BasicStroke(1.2f));
-        g.setColor(alpha(mix(field, Color.WHITE, 0.3), 0.6));
+        g.setColor(alpha(mix(field, tones.outer(), 0.4), 0.5));
         g.draw(edge);
         for (double[] d : discs) {
-            EffectConcepts.glow(g, cx + d[0] * cell, cy + d[1] * cell, d[2] * cell * 0.9, tones.outer(), 0.2);
+            EffectConcepts.glow(g, cx + d[0] * cell, cy + d[1] * cell, d[2] * cell * 0.7, tones.outer(), 0.1);
         }
         double[][] at = {{-0.45, -0.25, 0.4}, {0.2, -0.4, 0.3}, {0.5, 0.05, 0.36}, {-0.15, 0.3, 0.46}, {-0.6, 0.25, 0.26}};
         EffectConcepts.paint(g, cx, cy, cell, light, 83, 1, w -> {

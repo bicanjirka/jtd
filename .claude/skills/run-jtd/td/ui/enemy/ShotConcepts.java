@@ -41,7 +41,7 @@ final class ShotConcepts {
         HEAVY(new Color(0x3e4048), new Color(0xf2d28a), new Color(0x6a6a70)),
         NUKE(new Color(0x3a4030), new Color(0xc8f04a), new Color(0x8a9a60)),
         NAPALM(new Color(0x5a3a2a), new Color(0xff7a2a), new Color(0x4a3a36)),
-        TAR(new Color(0x2a2230), new Color(0x6a5a80), new Color(0x2a2230)),
+        TAR(new Color(0x2a2230), new Color(0xc4b4dc), new Color(0x2a2230)),
         CRYO(new Color(0x4a6070), new Color(0xaae6ff), new Color(0xd8f0ff)),
         FLARE(new Color(0x6a6050), new Color(0xfff2a8), new Color(0xffe08a));
 
@@ -153,14 +153,16 @@ final class ShotConcepts {
                             x + Math.cos(a) * 0.11, y + Math.sin(a) * 0.06, z + Math.sin(a) * 0.09, 0.002, new Color(0xc8c0b0));
                 }
             }
-            case "hard" -> w.stone(x, y, z, 0.09, new Color(0x55525a));
+            case "hard" -> w.stone(x, y, z, 0.09, new Color(0x55525a)).lamp(x - 0.025, y, z + 0.055, 0.04,
+                    new Color(0x9a98a4));
             case "charged" -> {
                 w.stone(x, y, z, 0.07, new Color(0x8a8aa0));
                 w.halo(x, y, z, 0.22, new Color(0x8496ff), 0.7);
                 w.lamp(x + 0.05, y, z + 0.05, 0.012, new Color(0xe0e8ff));
                 w.lamp(x - 0.04, y, z - 0.04, 0.01, new Color(0xe0e8ff));
             }
-            default -> w.stone(x, y, z, 0.07, new Color(0x8a8070));
+            // a light top plane, so a grey stone still reads on a grey floor
+            default -> w.stone(x, y, z, 0.07, new Color(0x8a8070)).lamp(x - 0.02, y, z + 0.04, 0.032, new Color(0xd8cfbc));
         }
         return w;
     }
@@ -203,50 +205,97 @@ final class ShotConcepts {
 
     /**
      * A curse in flight: a tail of beads of its hex's colour, a dark kernel with the hex's glyph in it, ringed by six
-     * rune strokes that turn as it flies, so the hex reads by its glyph as well as its colour.
+     * rune strokes that turn as it flies, so the hex reads by its glyph as well as its colour. A Doom carries the head
+     * that will bite, drawn as the bite draws it, its horns breaking out through the ring. Below 2x the ring is
+     * dropped and the kernel and its glyph take its room, so the glyph keeps its pixels.
      */
     static void curse(Graphics2D g, Hex hex, Color c, double x, double y, double z, double ux, double turn, double a,
             double cx, double cy, double cell, SceneLight light, long seed) {
+        boolean ringed = cell >= RING_FROM * EffectConceptSheets.CELL;
+        double grow = ringed ? 1 : SMALL_GROWTH;
         EffectConcepts.paint(g, cx, cy, cell, light, seed, a, w -> {
             for (int i = 1; i <= 3; i++) {
                 EffectConcepts.bead(w, x - ux * 0.1 * i, y, z + 0.015 * i, 0.017 - 0.003 * i, c);
             }
             w.halo(x, y, z, 0.28, c, 0.55);
-            w.ball(x, y, z, 0.075, mix(new Color(0x140a1e), c, 0.25));
+            w.ball(x, y, z, 0.075 * grow, mix(new Color(0x140a1e), c, 0.25));
         });
         double sx = cx + x * cell;
         double sy = cy + y * cell + EffectConcepts.up(z, cell);
-        double r = 0.11 * cell;
-        java.awt.geom.Ellipse2D.Double whole = new java.awt.geom.Ellipse2D.Double(sx - r, sy - r, r * 2, r * 2);
-        g.setStroke(new BasicStroke((float) (0.035 * cell), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g.setColor(alpha(c, 0.18 * a));
-        g.draw(whole);
-        g.setStroke(new BasicStroke((float) Math.max(1.1, 0.012 * cell), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g.setColor(alpha(mix(c, Color.WHITE, 0.3), 0.95 * a));
-        double start = Math.toDegrees(turn);
-        for (int i = 0; i < 6; i++) {
-            g.draw(new java.awt.geom.Arc2D.Double(sx - r, sy - r, r * 2, r * 2, start + i * 60, 38, java.awt.geom.Arc2D.OPEN));
-            double t = Math.toRadians(start + i * 60 + 49);
-            g.draw(new java.awt.geom.Line2D.Double(sx + Math.cos(t) * r * 0.84, sy - Math.sin(t) * r * 0.84,
-                    sx + Math.cos(t) * r * 1.16, sy - Math.sin(t) * r * 1.16));
+        if (ringed) {
+            double r = 0.11 * cell;
+            java.awt.geom.Ellipse2D.Double whole = new java.awt.geom.Ellipse2D.Double(sx - r, sy - r, r * 2, r * 2);
+            g.setStroke(new BasicStroke((float) (0.035 * cell), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g.setColor(alpha(c, 0.18 * a));
+            g.draw(whole);
+            g.setStroke(new BasicStroke((float) Math.max(1.1, 0.012 * cell), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g.setColor(alpha(mix(c, Color.WHITE, 0.3), 0.95 * a));
+            double start = Math.toDegrees(turn);
+            for (int i = 0; i < 6; i++) {
+                g.draw(new java.awt.geom.Arc2D.Double(sx - r, sy - r, r * 2, r * 2, start + i * 60, 38,
+                        java.awt.geom.Arc2D.OPEN));
+                double t = Math.toRadians(start + i * 60 + 49);
+                g.draw(new java.awt.geom.Line2D.Double(sx + Math.cos(t) * r * 0.84, sy - Math.sin(t) * r * 0.84,
+                        sx + Math.cos(t) * r * 1.16, sy - Math.sin(t) * r * 1.16));
+            }
+        }
+        double s = 0.058 * cell * grow;
+        if (hex == Hex.DOOM) {
+            // the head that will bite, as it bites: a dark mass rimmed in the hex's colour, its slit eyes glowing pale
+            double size = DEMON_SIZE * s;
+            java.awt.geom.Area head = new java.awt.geom.Area(glyph(hex, sx, sy, s));
+            if (!ringed) {
+                // at play size the horns splay out from their roots past the kernel, a wide V apart from a drop or a heart
+                // by shape: the brow and the shut jaw, with the horns turned out in place of their own
+                double upper = sy + DEMON_UPPER * size;
+                head = new java.awt.geom.Area(SignConcepts.paintedBrow(sx, upper, size));
+                head.add(new java.awt.geom.Area(SignConcepts.paintedJaw(sx, upper, size)));
+                for (int side = -1; side <= 1; side += 2) {
+                    double rx = sx + side * size * 0.25;
+                    double ry = upper - size * 0.5;
+                    java.awt.geom.AffineTransform grown = java.awt.geom.AffineTransform.getTranslateInstance(rx, ry);
+                    grown.rotate(side * SMALL_SPLAY);
+                    grown.scale(SMALL_HORNS, SMALL_HORNS);
+                    grown.translate(-rx, -ry);
+                    head.add(new java.awt.geom.Area(grown.createTransformedShape(SignConcepts.paintedHorn(sx, upper, size, side))));
+                }
+            }
+            g.setStroke(new BasicStroke((float) Math.max(1, 0.018 * cell), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g.setColor(alpha(mix(c, Color.WHITE, 0.2), a));
+            g.draw(head);
+            g.setColor(alpha(SignConcepts.DEMON_BASE, a));
+            g.fill(head);
+            g.setColor(alpha(mix(c, Color.WHITE, 0.85), a));
+            for (int side = -1; side <= 1; side += 2) {
+                g.fill(SignConcepts.demonEye(sx, sy + DEMON_UPPER * size, size, side));
+            }
+            return;
         }
         g.setColor(alpha(mix(c, Color.WHITE, 0.55), a));
-        g.fill(glyph(hex, sx, sy, 0.058 * cell));
+        g.fill(glyph(hex, sx, sy, s));
     }
+
+    /** The Doom's head as a glyph: how wide against the glyph's reach, and where its teeth lie below its middle. */
+    private static final double DEMON_SIZE = 2.3;
+    private static final double DEMON_UPPER = 0.37;
+    /** From what zoom a curse wears its rune ring, and how much its kernel and glyph grow into the room below it. */
+    private static final double RING_FROM = 2;
+    private static final double SMALL_GROWTH = 1.35;
+    /** How much the Doom glyph's horns grow from their roots below 2x. */
+    private static final double SMALL_HORNS = 1.6;
+    /** How far below 2x the Doom glyph's horns turn out from their roots, in radians: a wide V, unlike a heart's lobes. */
+    private static final double SMALL_SPLAY = 0.45;
 
     /** A hex's glyph centred on ({@code x}, {@code y}), {@code s} pixels from its centre to its edge: flat, no outline. */
     static java.awt.Shape glyph(Hex hex, double x, double y, double s) {
         java.awt.geom.Area shape;
         switch (hex) {
             case DOOM -> {
-                // a skull: a dome and a jaw, two eyes cut out
-                shape = new java.awt.geom.Area(new Ellipse2D.Double(x - s * 0.85, y - s, s * 1.7, s * 1.45));
-                shape.add(new java.awt.geom.Area(new java.awt.geom.RoundRectangle2D.Double(x - s * 0.5, y + 0.1 * s, s, s * 0.85,
-                        s * 0.3, s * 0.3)));
-                shape.subtract(new java.awt.geom.Area(new Ellipse2D.Double(x - s * 0.55, y - s * 0.35, s * 0.42, s * 0.46)));
-                shape.subtract(new java.awt.geom.Area(new Ellipse2D.Double(x + s * 0.13, y - s * 0.35, s * 0.42, s * 0.46)));
-                shape.subtract(new java.awt.geom.Area(new java.awt.geom.Rectangle2D.Double(x - s * 0.06, y + s * 0.55, s * 0.12,
-                        s * 0.45)));
+                // the Doom's own head with its jaw shut: the brow and two swept horns
+                double size = DEMON_SIZE * s;
+                double upper = y + DEMON_UPPER * size;
+                shape = new java.awt.geom.Area(SignConcepts.paintedHead(x, upper, size));
+                shape.add(new java.awt.geom.Area(SignConcepts.paintedJaw(x, upper, size)));
             }
             case BLIGHT -> {
                 // a drop
@@ -365,7 +414,7 @@ final class ShotConcepts {
         return w;
     }
 
-    /** What a shell leaves behind it in flight, {@code back} cells along the arc behind it. */
+    /** What a shell leaves behind it in flight: each point {x, z} behind it on its arc, or {x, z, y} off its line. */
     static void trail(Graphics2D g, Shell shell, double[][] behind, double cx, double cy, double cell, SceneLight light,
             double t) {
         trail(g, shell, behind, cx, cy, cell, light, t, 1);
@@ -378,36 +427,37 @@ final class ShotConcepts {
             int i = k;
             double x = behind[i][0];
             double z = behind[i][1];
+            double y = behind[i].length > 2 ? behind[i][2] : 0;
             double age = (i + 1) / (double) (behind.length + 1);
             double fade = 1 - age;
             switch (shell) {
                 case NORMAL, HEAVY -> {
                     if (i < 2) {
                         EffectConcepts.paint(g, cx, cy, cell, light, 60 + i, 0.45 * fade,
-                                w -> EffectConcepts.puff(w, x, 0, z - 0.05, (0.05 + 0.03 * age) * wide, shell.trail));
+                                w -> EffectConcepts.puff(w, x, y, z - 0.05, (0.05 + 0.03 * age) * wide, shell.trail));
                     }
                 }
                 case NUKE, CRYO -> EffectConcepts.paint(g, cx, cy, cell, light, 60 + i, 0.75 * fade,
-                        w -> EffectConcepts.puff(w, x, 0, z - 0.05, (0.05 + 0.05 * age) * wide, shell.trail));
+                        w -> EffectConcepts.puff(w, x, y, z - 0.05, (0.05 + 0.05 * age) * wide, shell.trail));
                 case NAPALM -> EffectConcepts.paint(g, cx, cy, cell, light, 60 + i, 0.9 * fade, w -> {
                     if (i < 2) {
-                        EffectConcepts.tongue(w, x, 0, z - 0.04, (0.17 - 0.04 * i) * wide, 0.055 * wide, -0.12 * wide, EffectConcepts.FIRE,
+                        EffectConcepts.tongue(w, x, y, z - 0.04, (0.17 - 0.04 * i) * wide, 0.055 * wide, -0.12 * wide, EffectConcepts.FIRE,
                                 EffectConcepts.FIRE_HOT, EffectConcepts.FIRE_CORE);
                     } else {
-                        EffectConcepts.puff(w, x, 0, z - 0.04, (0.045 + 0.045 * age) * wide, EffectConcepts.SMOKE);
+                        EffectConcepts.puff(w, x, y, z - 0.04, (0.045 + 0.045 * age) * wide, EffectConcepts.SMOKE);
                     }
                 });
                 case TAR -> EffectConcepts.paint(g, cx, cy, cell, light, 60 + i, fade, w -> {
                     double drop = age * 0.25;
-                    w.ball(x, 0, z - drop, (0.03 - 0.008 * age) * wide, EffectConcepts.TAR);
+                    w.ball(x, y, z - drop, (0.03 - 0.008 * age) * wide, EffectConcepts.TAR);
                     w.lamp(x - 0.006, 0, z - drop + 0.012, 0.005 * wide, new Color(0x9a8ab0));
                 });
                 case FLARE -> EffectConcepts.paint(g, cx, cy, cell, light, 60 + i, fade,
-                        w -> EffectConcepts.bead(w, x, 0, z, (0.012 * fade + 0.004) * wide, shell.band));
+                        w -> EffectConcepts.bead(w, x, y, z, (0.012 * fade + 0.004) * wide, shell.band));
             }
             if (shell == Shell.CRYO && i % 2 == 1) {
                 EffectConcepts.paint(g, cx, cy, cell, light, 70 + i, fade,
-                        w -> EffectConcepts.shard(w, x + 0.02, 0.02, z - 0.08, 0.04 * wide, 0.018 * wide, 0.4, t + i, new Color(0xd8f4ff)));
+                        w -> EffectConcepts.shard(w, x + 0.02, y + 0.02, z - 0.08, 0.04 * wide, 0.018 * wide, 0.4, t + i, new Color(0xd8f4ff)));
             }
         }
     }

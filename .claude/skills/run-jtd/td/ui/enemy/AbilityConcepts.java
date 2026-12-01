@@ -22,9 +22,17 @@ import static td.ui.enemy.EffectConcepts.mix;
  */
 final class AbilityConcepts {
 
-    static final Color HEAL = new Color(120, 220, 140);
+    static final Color HEAL = new Color(150, 222, 96);
     static final Color WARD = new Color(0xe8dc8a);
-    static final Color BOON = new Color(130, 240, 180);
+    /** A cast takes the colour of the effect it gives: a boon its boon's (Sprint's mint unless it says otherwise). */
+    static final Color BOON = SignConcepts.Status.SPRINTING.color;
+    static final Color HASTEN = SignConcepts.Status.HASTENED.color;
+    /** Hiding gives the ghost: its pale grey. */
+    static final Color HIDE = SignConcepts.HIDDEN;
+    /** A shove is wind: the Gale's white-teal. */
+    static final Color SHOVE = new Color(200, 240, 232);
+    /** A rewind is the sands' glass: the Timekeeper's blue, deeper and more violet than the player's frost. */
+    static final Color REWIND = new Color(146, 186, 238);
     static final Color SUMMON = new Color(0xc896ff);
     static final Color HEX = new Color(235, 90, 200);
 
@@ -35,11 +43,12 @@ final class AbilityConcepts {
         WARD_SELF("Ward, on itself (Brace, Bulwark, Stone Skin)", EnemyLook.SQUARE, WARD),
         WARD_ALLIES("Ward, on allies (Aegis, Ward, Shield Wall)", EnemyLook.WARDEN, WARD),
         BOON_SELF("Boon, on itself (Bolt, Sidestep, Charge)", EnemyLook.COURIER, BOON),
-        BOON_ALLIES("Boon, on allies (Haste Field, Spell Ward, Command)", EnemyLook.HERALD, BOON),
-        HIDE("Hide (Fade, Shroud, Phase, Vanish)", EnemyLook.GHOST, BOON),
+        BOON_ALLIES("Boon, on allies (Haste Field, Spell Ward, Command): here a haste, in Hasten's colour", EnemyLook.HERALD,
+                HASTEN),
+        HIDE("Hide (Fade, Shroud, Phase, Vanish): the ghost's grey", EnemyLook.GHOST, AbilityConcepts.HIDE),
         SUMMON("Summon (Reinforce, Swarm, Bond)", EnemyLook.KEEPER, AbilityConcepts.SUMMON),
-        SHOVE("Shove (Gust): its allies pushed along", EnemyLook.GALE, BOON),
-        REWIND("Rewind", EnemyLook.TIMEKEEPER, HEAL),
+        SHOVE("Shove (Gust): its allies pushed along, in the wind's white-teal", EnemyLook.GALE, AbilityConcepts.SHOVE),
+        REWIND("Rewind, in the sands' glass", EnemyLook.TIMEKEEPER, AbilityConcepts.REWIND),
         HEX_TOWERS("Hex on towers (Thunderclap, Blinding Burst)", EnemyLook.THUNDER, HEX),
         SPLIT("On death: Split, Brood (no release today)", EnemyLook.GOLEM, AbilityConcepts.SUMMON),
         LAST_WARD("On death: Last Ward, Vengeance (no release today)", EnemyLook.MENDER, WARD),
@@ -197,14 +206,12 @@ final class AbilityConcepts {
         path.append(new java.awt.geom.Ellipse2D.Double(cx - r, cy - r * squash, r * 2, r * 2 * squash), false);
     }
 
-    /** A rim of {@code c} round an outline, under nothing: the sign that something reached it. */
+    /**
+     * Light of {@code c} along an outline's lit top, over it: the sign that something reached it. A crisp rim on the
+     * outline, as a boon's, since a soft glow round the outline is a hex's aura.
+     */
     static void rim(Graphics2D g, Shape outline, Color c, double a, double cell) {
-        g.setStroke(new BasicStroke((float) (0.05 * cell), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g.setColor(alpha(c, 0.25 * a));
-        g.draw(outline);
-        g.setStroke(new BasicStroke((float) Math.max(1, 0.018 * cell), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g.setColor(alpha(mix(c, Color.WHITE, 0.35), 0.9 * a));
-        g.draw(outline);
+        SignConcepts.crest(g, outline, c, a, cell);
     }
 
     /**
@@ -217,7 +224,7 @@ final class AbilityConcepts {
         boolean deathCast = cast == Cast.SPLIT || cast == Cast.LAST_WARD || cast == Cast.HATCH;
         double windUp = deathCast ? 0 : Math.min(1, f / 0.4);
         double after = Math.max(0, (f - 0.4) / 0.6);
-        double mid = 0.32;
+        double mid = MID;
         // the allies
         Shape[] near = new Shape[2];
         boolean withAllies = cast == Cast.HEAL_ALLIES || cast == Cast.WARD_ALLIES || cast == Cast.BOON_ALLIES || cast == Cast.SHOVE
@@ -248,19 +255,10 @@ final class AbilityConcepts {
                 casterAlpha, Math.PI);
         // the wind-up: motes of its colour drawn in, a glow gathering at its middle
         if (windUp > 0 && f < 0.42) {
-            EffectConcepts.paint(g, cx, cy, cell, light, 1, 1, w -> {
-                for (int i = 0; i < 5; i++) {
-                    double a = i * Math.PI * 2 / 5 + t;
-                    double d = 0.55 * (1 - windUp) + 0.05;
-                    EffectConcepts.bead(w, Math.cos(a) * d, Math.sin(a) * d * 0.5, mid + Math.sin(a) * 0.1, 0.018, c);
-                }
-                w.halo(0, 0.05, mid, 0.15 + 0.25 * windUp, c, 0.6 * windUp);
-            });
+            windUp(g, cx, cy, cell, light, c, windUp, t);
         }
         // the release: a bloom in its colour and its family's ring shape, kept from today, for every cast
-        if (f >= 0.4 && f < 0.75) {
-            double r = (f - 0.4) / 0.35;
-            EffectConcepts.glow(g, cx, cy + EffectConcepts.up(mid, cell), (0.3 + 0.3 * r) * cell, c, 0.55 * (1 - r));
+        if (f >= 0.4 && f < 0.6) {
             // the ring grows to the ability's own reach, as today's
             double reach = switch (cast) {
                 case HEAL_ALLIES -> 1.5;
@@ -271,7 +269,7 @@ final class AbilityConcepts {
                 case SUMMON, SPLIT -> 0.8;
                 default -> 0.45;
             };
-            familyRing(g, cast.family, cx, cy, (0.3 + reach * r) * cell, c, 0.9 * (1 - r), r, cell);
+            release(g, cast.family, c, (f - 0.4) / 0.2, reach, cx, cy, cell);
         }
         switch (cast) {
             case HEAL_SELF, HEAL_ALLIES, REWIND -> {
@@ -386,23 +384,17 @@ final class AbilityConcepts {
             case HEX_TOWERS -> {
                 double tx = cx + 1.6 * cell;
                 double ty = cy + 0.2 * cell;
-                EffectConceptSheets.tower(g, TowerConcepts.sniper(TowerConcepts.Pose.at(2).aiming(Math.PI)), tx, ty, 0, 0, cell, light);
+                TowerConcepts.Pose aimed = TowerConcepts.Pose.at(2).aiming(Math.PI);
+                Being struck = TowerConcepts.sniper(after > 0 ? SignalConcepts.guttering(aimed, t) : aimed);
+                EffectConceptSheets.tower(g, struck, tx, ty, 0, 0, cell, light);
                 if (after > 0) {
                     if (after < 0.4) {
                         ShotConcepts.lightning(g, cx, cy + EffectConcepts.up(0.5, cell), tx, ty + EffectConcepts.up(0.7, cell), c,
                                 0.025 * cell, 9, 1 - after / 0.4);
                     }
-                    EffectConcepts.field(g, tx, ty, 0.6 * cell * Math.min(1, after * 2), new Color(0xe8dcb0), 0.4);
-                    EffectConcepts.paint(g, tx, ty, cell, light, 11, 1, w -> {
-                        for (int k = 0; k < 4; k++) {
-                            double a = k * 1.6 + t;
-                            double s = 0.04 * Math.max(0.3, Math.sin(t * 3 + k));
-                            w.plate(Math.cos(a) * 0.3, Math.sin(a) * 0.15, 0.5 + 0.1 * k, new double[] {s * 0.3, 0, 0},
-                                    new double[] {0, 0, s}, 2, Color.WHITE, Color.WHITE);
-                        }
-                        w.lamp(0.12, 0.05, 0.85, 0.035, c);
-                        w.halo(0.12, 0.05, 0.85, 0.12, c, 0.7);
-                    });
+                    // what it did: the struck tower jammed, as on the board
+                    SignalConcepts.jammed(g, AffineTransform.getTranslateInstance(tx, ty).createTransformedShape(
+                            BeingPainter.contour(struck, 0, cell, 11)), tx, cell, Math.min(1, after * 2) * 0.8, 0, t);
                 }
             }
             case SPLIT -> {
@@ -435,6 +427,41 @@ final class AbilityConcepts {
         }
     }
 
+    /** Where on a caster its cast gathers, in cells above its ground point. */
+    static final double MID = 0.32;
+
+    /** A caster winding up {@code windUp} of the way (0 to 1): motes of its colour drawn in, a glow gathering at its middle. */
+    static void windUp(Graphics2D g, double cx, double cy, double cell, SceneLight light, Color c, double windUp, double t) {
+        EffectConcepts.paint(g, cx, cy, cell, light, 1, 1, w -> {
+            for (int i = 0; i < 5; i++) {
+                double a = i * Math.PI * 2 / 5 + t;
+                double d = 0.32 * (1 - windUp) + 0.05;
+                EffectConcepts.bead(w, Math.cos(a) * d, Math.sin(a) * d * 0.5, MID + Math.sin(a) * 0.1, 0.018, c);
+            }
+            // under a cell wide: a gathering on the caster, not a reach; the release is what goes out
+            w.halo(0, 0.05, MID, 0.1 + 0.12 * windUp, c, 0.6 * windUp);
+        });
+    }
+
+    /** A release {@code r} of the way out (0 to 1): a bloom in its colour and its family's ring growing to {@code reach}. */
+    static void release(Graphics2D g, Family family, Color c, double r, double reach, double cx, double cy, double cell) {
+        // the whole of it inside the release's beat: out to its reach early, gone by the beat's end, so no ring lingers
+        // over what the cast did
+        double grown = ImpactConcepts.out(r);
+        EffectConcepts.glow(g, cx, cy + EffectConcepts.up(MID, cell), (0.3 + 0.3 * grown) * cell, c, 0.55 * (1 - r));
+        familyRing(g, family, cx, cy, (0.3 + reach * grown) * cell, c, 0.9 * (1 - r), r, cell);
+    }
+
+    /** A support aura's swell at {@code f} of a breath, {@code reach} cells: a soft field and a hairline going out. */
+    static void aura(Graphics2D g, double f, boolean selected, double cx, double cy, double reach, double cell, Color c) {
+        if (selected) {
+            EffectConcepts.ring(g, cx, cy, reach * cell, c, 0.7);
+        } else if (f > 0.02 && f < 0.98) {
+            EffectConcepts.glow(g, cx, cy, reach * cell * f, c, 0.08 * (1 - f));
+            EffectConcepts.ring(g, cx, cy, reach * cell * f, c, 0.53 * Math.sin(f * Math.PI));
+        }
+    }
+
     /** A support aura breathing: a hairline swelling out to its reach, lighting the rims of the allies it covers. */
     static void breath(Graphics2D g, double f, boolean selected, double cx, double cy, double cell, SceneLight light, double t) {
         Color c = WARD;
@@ -442,12 +469,7 @@ final class AbilityConcepts {
         double[][] allies = {{-1.2, 0.1}, {0.9, -0.35}, {1.35, 0.3}, {-2.3, 0}};
         double swell = selected ? 1 : f;
         double lit = selected ? 0.6 : Math.max(0, Math.sin(Math.min(1, f * 1.25) * Math.PI));
-        if (selected) {
-            EffectConcepts.ring(g, cx, cy, reach * cell, c, 0.7);
-        } else if (f > 0.02 && f < 0.98) {
-            EffectConcepts.glow(g, cx, cy, reach * cell * swell, c, 0.12 * (1 - f));
-            EffectConcepts.ring(g, cx, cy, reach * cell * swell, c, 0.8 * Math.sin(f * Math.PI));
-        }
+        aura(g, f, selected, cx, cy, reach, cell, c);
         for (double[] a : allies) {
             Shape s = enemy(g, EnemyLook.CIRCLE, cx + a[0] * cell, cy + a[1] * cell, cell, light, 0, 0, 1, Math.PI);
             boolean covered = Math.hypot(a[0], a[1]) <= reach;

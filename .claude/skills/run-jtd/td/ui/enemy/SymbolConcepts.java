@@ -150,6 +150,17 @@ final class SymbolConcepts {
         at(g, x, y, r * 2, a, u -> solid(u, disc(0, 0, 0.5), c));
     }
 
+    /** A belt status's bead: its colour, and a char's ember edge where it has one. */
+    static void bead(Graphics2D g, double x, double y, double r, Status status, double a) {
+        bead(g, x, y, r, status.color, a);
+        ember(status).ifPresent(e -> at(g, x, y, r * 2, a, u -> line(u, disc(0, 0, 0.36), e, 0.2)));
+    }
+
+    /** The ember a charred sign glows with at its edge: char alone is too dark to find on a dark floor. */
+    private static java.util.Optional<Color> ember(Status status) {
+        return status == Status.SCORCHED ? java.util.Optional.of(new Color(0xe0682a)) : java.util.Optional.empty();
+    }
+
     /** The silenced mark over the head: a speech bubble struck through. */
     static void silenced(Graphics2D g, double x, double y, double h, Color c, double a) {
         at(g, x, y, h, a, u -> {
@@ -199,8 +210,11 @@ final class SymbolConcepts {
 
     // ------------------------------------------------------------------ the belt's signs
 
-    /** What the unfilled part of a stacking sign is mixed toward: its own colour, dimmed, so its hue still tells it. */
-    private static final Color EMPTY = new Color(0x2a2c30);
+    /**
+     * What the unfilled part of a stacking sign is mixed toward: near black, its hue only a trace, so the filled part
+     * stands out of it at the smallest sizes.
+     */
+    private static final Color EMPTY = new Color(0x111214);
 
     /**
      * One belt sign of {@code status} at {@code level} (1 light, 2 some, 3 heavy, 4 at its cap). Every sign is one bold
@@ -222,17 +236,25 @@ final class SymbolConcepts {
             java.awt.geom.Rectangle2D b = shape.getBounds2D();
             u.setColor(alpha(Color.BLACK, 0.32));
             u.fill(AffineTransform.getTranslateInstance(0.03, 0.06).createTransformedShape(shape));
-            u.setColor(mix(c, EMPTY, 0.6));
+            u.setColor(mix(c, EMPTY, 0.82));
             u.fill(shape);
             Area full = new Area(shape);
             double line = b.getMaxY() - b.getHeight() * fill;
             full.intersect(new Area(new java.awt.geom.Rectangle2D.Double(b.getMinX() - 1, line, b.getWidth() + 2, 2)));
-            u.setPaint(new GradientPaint(0, (float) b.getMinY(), mix(c, Color.WHITE, capped ? 0.5 : 0.25), 0,
-                    (float) b.getMaxY(), mix(c, Color.BLACK, 0.15)));
+            // the filled part bright from top to bottom, so even a quarter of it reads against the dark rest
+            u.setPaint(new GradientPaint(0, (float) b.getMinY(), mix(c, Color.WHITE, capped ? 0.6 : 0.45), 0,
+                    (float) b.getMaxY(), mix(c, Color.WHITE, 0.12)));
             u.fill(full);
             u.setStroke(new BasicStroke(0.09f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
             u.setColor(capped ? alpha(Color.WHITE, 0.95) : alpha(mix(c, EDGE, 0.8), 0.95));
             u.draw(shape);
+            ember(status).ifPresent(e -> {
+                // the char's ember, a line just inside its dark edge
+                java.awt.Shape clip = u.getClip();
+                u.clip(shape);
+                line(u, shape, e, 0.12);
+                u.setClip(clip);
+            });
         });
     }
 
@@ -278,10 +300,16 @@ final class SymbolConcepts {
                 yield a;
             }
             case UNRAVELED -> {
-                // a spool of thread: two flanges and the thread wound between them
-                Area a = new Area(new RoundRectangle2D.Double(-0.42, -0.5, 0.84, 0.2, 0.1, 0.1));
-                a.add(new Area(new RoundRectangle2D.Double(-0.42, 0.3, 0.84, 0.2, 0.1, 0.1)));
-                a.add(new Area(new RoundRectangle2D.Double(-0.24, -0.34, 0.48, 0.68, 0.08, 0.08)));
+                // a spool, its thread wound fat between two flanges and one loose end curling off it, so it never
+                // reads as a letter
+                Area a = new Area(new RoundRectangle2D.Double(-0.36, -0.5, 0.58, 0.16, 0.08, 0.08));
+                a.add(new Area(new RoundRectangle2D.Double(-0.36, 0.34, 0.58, 0.16, 0.08, 0.08)));
+                a.add(new Area(new Ellipse2D.Double(-0.3, -0.38, 0.46, 0.76)));
+                Path2D.Double loose = new Path2D.Double();
+                loose.moveTo(0.1, 0.12);
+                loose.curveTo(0.38, 0.0, 0.5, 0.2, 0.42, 0.36);
+                loose.curveTo(0.36, 0.48, 0.5, 0.56, 0.56, 0.48);
+                a.add(new Area(new BasicStroke(0.11f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND).createStrokedShape(loose)));
                 yield a;
             }
             case SINGED -> {

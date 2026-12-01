@@ -96,16 +96,18 @@ final class NukeConcepts {
         double lobe = (0.14 + 0.2 * o) * cell * (1 - 0.35 * cool);
         Color groundOuter = mix(EffectConcepts.FIRE_DEEP, new Color(0x4a2420), cool);
         Color groundMid = mix(EffectConcepts.FIRE, new Color(0x8a3020), cool);
+        // the mound is what lies widest on the board, so it goes well before the cap does
+        double ground = Math.clamp(1 - (f - 0.4) / 0.3, 0, 1);
         if (f > 0.04) {
             Path2D.Double mound = surgeRing(cx, cy, surge, lobe, 1, f * 40);
             mound.append(new Ellipse2D.Double(cx - surge, cy - surge * 0.55 - lobe * 0.4, surge * 2, surge * 1.1), false);
-            fill(g, mound, groundOuter, 0.9);
+            fill(g, mound, groundOuter, 0.9 * ground);
             Path2D.Double inner = surgeRing(cx, cy - lobe * 0.3, surge * 0.62, lobe * 0.8, 1, f * 40 + 2);
             inner.append(new Ellipse2D.Double(cx - surge * 0.62, cy - surge * 0.34 - lobe * 0.6, surge * 1.24, surge * 0.68),
                     false);
-            fill(g, inner, groundMid, 0.92);
+            fill(g, inner, groundMid, 0.92 * ground);
             fill(g, new Ellipse2D.Double(cx - surge * 0.3, cy - surge * 0.18 - lobe * 0.7, surge * 0.6, surge * 0.36),
-                    EffectConcepts.FIRE_HOT, 0.9 * (1 - cool));
+                    EffectConcepts.FIRE_HOT, 0.9 * (1 - cool) * ground);
         }
         // the pillar: a white-hot streak rising from the ground while the stem forms
         double pillar = Math.clamp(1 - Math.abs(f - 0.2) / 0.2, 0, 1);
@@ -182,7 +184,7 @@ final class NukeConcepts {
             before.append(new Ellipse2D.Double(cx + Math.cos(a) * surge * 0.9 - r * 1.4, cy + Math.sin(a) * surge * 0.5 - r * 0.7,
                     r * 2.8, r * 1.4), false);
         }
-        fill(g, before, mix(groundOuter, new Color(0x1a1214), 0.5), 0.9);
+        fill(g, before, mix(groundOuter, new Color(0x1a1214), 0.5), 0.9 * ground);
         g.setComposite(was);
     }
 

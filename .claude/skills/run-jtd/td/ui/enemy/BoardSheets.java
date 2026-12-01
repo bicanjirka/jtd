@@ -83,7 +83,7 @@ final class BoardSheets {
         for (ShotConcepts.Hex hex : ShotConcepts.Hex.values()) {
             String name = hex.name().charAt(0) + hex.name().substring(1).toLowerCase();
             String glyph = switch (hex) {
-                case DOOM -> "a skull";
+                case DOOM -> "the head that bites (R51)";
                 case BLIGHT -> "a drop";
                 case BACKLASH -> "a broken heart";
             };
@@ -96,12 +96,25 @@ final class BoardSheets {
                         }
                     }));
         }
-        all.add(new Panel("Curses without their colour  (R36)", "the glyph tells the hex where the colour can't",
+        all.add(new Panel("Curses without their colour  (R36)", "the glyph tells the hex where the colour can't; 3.5x, then 1x",
                 (g, cx, cy, cell, light, t) -> {
                     ShotConcepts.Hex[] all3 = ShotConcepts.Hex.values();
                     for (int i = 0; i < all3.length; i++) {
-                        ShotConcepts.curse(g, all3[i], new Color(0xa8a8b0), 0.75 + i * 0.95, -0.3, 0.55, 1, t * 2.4 + i, 1, cx,
+                        ShotConcepts.curse(g, all3[i], new Color(0xa8a8b0), 0.75 + i * 0.95, -0.3, 0.75, 1, t * 2.4 + i, 1, cx,
                                 cy, cell, light, 43);
+                        ShotConcepts.curse(g, all3[i], new Color(0xa8a8b0), 2.6 + i * 0.9, -0.2, 0.3, 1, t * 2.4 + i, 1, cx,
+                                cy, EffectConceptSheets.CELL, light, 43);
+                    }
+                }));
+        all.add(new Panel("The three curses, 3.5x then 1x  (R51)", "Doom, Blight, Backlash side by side at both sizes",
+                (g, cx, cy, cell, light, t) -> {
+                    ShotConcepts.Hex[] all3 = ShotConcepts.Hex.values();
+                    for (int i = 0; i < all3.length; i++) {
+                        ShotConcepts.curse(g, all3[i], all3[i].color, 0.75 + i * 0.95, -0.3, 0.75, 1, t * 2.4 + i, 1, cx, cy,
+                                cell, light, 43);
+                        double small = EffectConceptSheets.CELL;
+                        ShotConcepts.curse(g, all3[i], all3[i].color, 2.6 + i * 0.9, -0.2, 0.3, 1, t * 2.4 + i, 1, cx, cy,
+                                small, light, 43);
                     }
                 }));
         all.add(new Panel("Sparks and souls flying home", "a lamp bead with a short tail", (g, cx, cy, cell, light, t) -> {
@@ -272,9 +285,17 @@ final class BoardSheets {
             if (zone == ZoneConcepts.Zone.FIELD) {
                 all.add("The Obelisk's fields, the Aerie's Ice Wake and the Beacon's light, in the same hand");
             }
-            all.add(new Panel(zone.title, zone.note, (g, cx, cy, cell, light, t) ->
-                    ZoneConcepts.paint(g, zone, cx + 1.8 * cell, cy - 0.45 * cell, zone.ordinal() >= ZoneConcepts.Zone.FIELD.ordinal()
-                            ? 1.25 : 0.95, cell, light, t)));
+            all.add(new Panel(zone.title, zone.note, (g, cx, cy, cell, light, t) -> {
+                ZoneConcepts.paint(g, zone, cx + 1.8 * cell, cy - 0.45 * cell, zone.ordinal() >= ZoneConcepts.Zone.FIELD.ordinal()
+                        ? 1.25 : 0.95, cell, light, t);
+                if (zone == ZoneConcepts.Zone.BLINDING) {
+                    // a tower standing in it: its lamp gutters
+                    Being blinded = TowerConcepts.sniper(SignalConcepts.guttering(TowerConcepts.Pose.at(1), t));
+                    EffectConceptSheets.tower(g, blinded, cx + 1.8 * cell, cy - 0.45 * cell, 0.25, 0.1, cell, light);
+                    SignalConcepts.gutter(g, java.awt.geom.AffineTransform.getTranslateInstance(cx + 2.05 * cell, cy - 0.35 * cell)
+                            .createTransformedShape(BeingPainter.contour(blinded, 0, cell, 11)), cell, SignalConcepts.flare(t));
+                }
+            }));
         }
         all.add("Sundial  (R38): a plain stone with the Sundial node; the shadow shows only while the stone casts it, reaches past the field, fades as its share runs out");
         all.add(new Panel("Sundial, quiet", "not casting: no shadow at all", (g, cx, cy, cell, light, t) ->

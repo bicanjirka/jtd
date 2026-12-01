@@ -26,7 +26,7 @@ final class ZoneConcepts {
         HEALING("Healing ground", "Mender: threads of green light rising off it"),
         HASTE("Haste ground", "Runner: streaks of wind running along it"),
         WARD("Ward mine  (R34)", "Knight: a rune stone glowing slow, today's blue"),
-        BLINDING("Blinding field  (R34)", "Juggernaut: a dazzle of glints, today's violet haze"),
+        BLINDING("Blinding field  (R34)", "Juggernaut: a few big magenta-white glints over a quiet field; a tower in it gutters"),
         FIELD("Obelisk's field", "a field round each stone"),
         BURDEN("Burden", "denser and lower: a weight on it"),
         GRAVITY("Gravity", "darker toward the stone, motes drawn in"),
@@ -47,6 +47,8 @@ final class ZoneConcepts {
     }
 
     static final Color OBELISK = new Color(0x8f86b8);
+    /** Frost lying on the ground: a value step under the ice, as a lasting state stays calm. */
+    static final Color FROST = new Color(0x7ca4b8);
 
     private ZoneConcepts() {
     }
@@ -68,7 +70,7 @@ final class ZoneConcepts {
                 });
             }
             case FROST -> {
-                EffectConcepts.field(g, cx, cy, px, new Color(0xbfe8f8), 0.55);
+                EffectConcepts.field(g, cx, cy, px, FROST, 0.5);
                 EffectConcepts.paint(g, cx, cy, cell, light, 91, 0.22, w -> {
                     for (int i = 0; i < 3; i++) {
                         double a = i * 2.1 + t * 0.2;
@@ -107,7 +109,7 @@ final class ZoneConcepts {
                 });
             }
             case HEALING -> {
-                Color c = new Color(120, 220, 140);
+                Color c = new Color(150, 222, 96);
                 EffectConcepts.field(g, cx, cy, px, c, 0.45);
                 EffectConcepts.paint(g, cx, cy, cell, light, 95, 1, w -> {
                     for (int i = 0; i < 6; i++) {
@@ -147,19 +149,23 @@ final class ZoneConcepts {
                 });
             }
             case BLINDING -> {
-                Color c = new Color(0xf4e8ff);
-                Color violet = new Color(176, 111, 204);
-                EffectConcepts.field(g, cx, cy, px, violet, 0.45);
-                EffectConcepts.glow(g, cx, cy + EffectConcepts.up(0.2, cell), px * 0.9, mix(violet, Color.WHITE, 0.35), 0.25);
+                // the enemies' strike at towers: the disruption colour, as a jam and the hex casts, apart from the player's violets
+                Color c = mix(SignalConcepts.DISRUPTION, Color.WHITE, 0.7);
+                // the disc is only the background, quiet and in the band; the dazzle of a few big glints is the sign
+                Color field = mix(SignalConcepts.DISRUPTION, new Color(0x8a7a88), 0.4);
+                EffectConcepts.field(g, cx, cy, px, field, 0.2);
                 EffectConcepts.paint(g, cx, cy, cell, light, 97, 1, w -> {
-                    for (int i = 0; i < 6; i++) {
-                        double a = i * 2.3;
-                        double d = r * (0.2 + 0.55 * ((i * 0.53) % 1));
-                        double tw = Math.max(0, Math.sin(t * 3 + i * 1.7));
-                        double s = 0.03 + 0.04 * tw;
-                        w.plate(Math.cos(a) * d, Math.sin(a) * d * 0.7, 0.2 + 0.15 * (i % 3), new double[] {s * 0.3, 0, 0},
-                                new double[] {0, 0, s}, 2, Color.WHITE, Color.WHITE);
-                        w.halo(Math.cos(a) * d, Math.sin(a) * d * 0.7, 0.2 + 0.15 * (i % 3), s * 3, c, 0.6 * tw);
+                    for (int i = 0; i < 4; i++) {
+                        double a = i * Math.PI / 2 + 0.6;
+                        double d = r * (0.66 + 0.12 * ((i * 0.53) % 1));
+                        double tw = 0.55 + 0.45 * Math.sin(t * 2.2 + i * 1.7);
+                        double s = 0.12 + 0.05 * tw;
+                        double x = Math.cos(a) * d;
+                        double y = Math.sin(a) * d * 0.7;
+                        double z = 0.22 + 0.1 * (i % 2);
+                        w.halo(x, y, z, s * 1.8, c, 0.8 * tw);
+                        w.plate(x, y, z, new double[] {s * 0.22, 0, 0}, new double[] {0, 0, s}, 2, Color.WHITE, Color.WHITE);
+                        w.plate(x, y, z, new double[] {s * 0.7, 0, 0}, new double[] {0, 0, s * 0.12}, 2, Color.WHITE, Color.WHITE);
                     }
                 });
             }

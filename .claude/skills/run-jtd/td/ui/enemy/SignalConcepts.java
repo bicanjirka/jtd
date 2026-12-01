@@ -48,7 +48,7 @@ final class SignalConcepts {
             EffectConcepts.glow(g, left + w * shown, y - h * 0.3, h * 2, SHIELD, 0.5);
         }
         if (cast > 0) {
-            castBar(g, left, y + h + Math.max(2, h * 0.9), w, h, cast, castColor, Cast.WALKING);
+            castBar(g, left, y + h + Math.max(2, h * 0.9), w, h, cast, castColor, Cast.WALKING, cell);
         }
     }
 
@@ -60,10 +60,12 @@ final class SignalConcepts {
     /**
      * The cast thread under the bars: its wind-up in the cast's colour with a bead at its end; past its end a diamond,
      * hollow while the caster walks as it casts and filled while it stands; white for a moment on release; drained grey
-     * when the cast is broken.
+     * when the cast is broken. The thread is never under about two pixels, and the diamond shows only from 1.5x: at
+     * play size it is too small to tell hollow from filled and only crowds the bar.
      */
-    static void castBar(Graphics2D g, double left, double cy, double w, double h, double share, Color castColor, Cast state) {
-        double t = h * 0.6;
+    static void castBar(Graphics2D g, double left, double cy, double w, double h, double share, Color castColor, Cast state,
+            double cell) {
+        double t = Math.max(2.1, h * 0.6);
         Color c = switch (state) {
             case RELEASED -> Color.WHITE;
             case BROKEN -> new Color(0x8a8c90);
@@ -79,6 +81,9 @@ final class SignalConcepts {
             EffectConcepts.glow(g, left + w / 2, cy + t / 2, w * 0.6, Color.WHITE, 0.6);
         } else if (state != Cast.BROKEN) {
             EffectConcepts.glow(g, left + w * share, cy + t / 2, h * 2.2, castColor, 0.8);
+        }
+        if (cell < 1.5 * EffectConceptSheets.CELL) {
+            return;
         }
         double d = Math.max(2.6, h * 1.1);
         double dx = left + w + d * 1.1;
@@ -207,14 +212,63 @@ final class SignalConcepts {
         SymbolConcepts.coin(g, x, y, h, t);
     }
 
-    /** A jammed tower: a few pink sparks crackling over it (its lamp gutters in the tower revamp). */
-    static void jammed(Graphics2D g, double x, double y, double cell, double t) {
-        for (int i = 0; i < 3; i++) {
-            double a = t * 3 + i * 2.1;
-            double px = x + Math.cos(a) * 0.22 * cell;
-            double py = y - (0.9 + 0.1 * Math.sin(a * 1.3)) * cell * 0.42 * 1.6;
-            ShotConcepts.lightning(g, px, py, px + 0.12 * cell, py + 0.06 * cell, new Color(235, 90, 200), 0.012 * cell, 40 + i, 0.9);
+    /** The colour of what the enemies do against towers: the HEX cast family's, a jam's, a blinding's. */
+    static final Color DISRUPTION = new Color(235, 90, 200);
+
+    /** How far the jam's glow may reach from the tower's middle, in cells: about 1.3 times its footing. */
+    private static final double JAM_REACH = 0.55;
+    private static final Color LAMP_FLARE = new Color(0xfff4dc);
+
+    /**
+     * A tower jammed {@code strength} hard (0 to 1), in the hex aura's grammar: a soft glow of the disruption colour
+     * hugging the tower's outline, wider and more solid the harder it is jammed, breathing slowly, never further from its
+     * middle {@code cx} than about 1.3 times its footing; its lamp guttering ({@link #gutter}); one small pale spark.
+     * {@code outline} is in board pixels.
+     */
+    static void jammed(Graphics2D g, java.awt.Shape outline, double cx, double cell, double strength, double flare, double t) {
+        double breath = 0.85 + 0.15 * Math.sin(t * 2.1);
+        java.awt.geom.Rectangle2D box = outline.getBounds2D();
+        // faded out sideways past about 1.3 times the footing, so a long barrel never drags the glow along it
+        java.awt.Paint mask = new java.awt.LinearGradientPaint((float) (cx - JAM_REACH * cell), 0f,
+                (float) (cx + JAM_REACH * cell), 0f, new float[] {0f, 0.25f, 0.75f, 1f},
+                new Color[] {alpha(Color.BLACK, 0), Color.BLACK, Color.BLACK, alpha(Color.BLACK, 0)});
+        SignConcepts.halo(g, outline, cell, DISRUPTION, 0.2 + 0.18 * strength, (0.25 + 0.55 * strength) * breath, mask);
+        gutter(g, outline, cell, flare);
+        double flick = (t * 0.9) % 1;
+        double px = box.getMinX() + box.getWidth() * (0.25 + 0.5 * ((Math.floor(t * 0.9) * 0.618) % 1));
+        double py = box.getMinY() + box.getHeight() * 0.18;
+        ShotConcepts.lightning(g, px, py, px + 0.07 * cell, py + 0.035 * cell, mix(DISRUPTION, Color.WHITE, 0.65),
+                Math.max(0.8, 0.008 * cell), 40 + (long) (t * 0.9), 0.7 * (1 - flick));
+    }
+
+    /** How far through a flare a guttering lamp is at {@code t}: mostly dim (0), a short flare now and then (to 1). */
+    static double flare(double t) {
+        double phase = (t * 0.8) % 1;
+        return phase > 0.78 ? Math.sin((phase - 0.78) / 0.22 * Math.PI) : 0;
+    }
+
+    /**
+     * A tower whose lamp gutters, jammed or blinded: dimmed whole while the lamp is low, then a short flare of light at
+     * its head. Lab stand-in: the tower lab's own lamps don't gutter yet.
+     */
+    static void gutter(Graphics2D g, java.awt.Shape outline, double cell, double flare) {
+        java.awt.geom.Rectangle2D box = outline.getBounds2D();
+        g.setColor(alpha(new Color(0x0c0e14), 0.3 * (1 - flare)));
+        g.fill(outline);
+        if (flare > 0) {
+            double x = box.getCenterX();
+            double y = box.getMinY() + box.getHeight() * 0.22;
+            EffectConcepts.glow(g, x, y, 0.26 * cell, LAMP_FLARE, 0.85 * flare);
+            g.setColor(alpha(Color.WHITE, flare));
+            double r = Math.max(1.5, 0.05 * cell);
+            g.fill(new Ellipse2D.Double(x - r, y - r, 2 * r, 2 * r));
         }
+    }
+
+    /** A jammed tower's pose: its lamp guttering, low and unsteady, and its head sagging where it has one. */
+    static TowerConcepts.Pose guttering(TowerConcepts.Pose pose, double t) {
+        double flicker = Math.max(0, Math.sin(t * 7.3) * Math.sin(t * 3.1));
+        return pose.awake(0.12 + 0.18 * flicker).with(TowerConcepts.Pick.JAMMED, pose.picks().toArray(new TowerConcepts.Pick[0]));
     }
 
     static EnemyLook walker() {
