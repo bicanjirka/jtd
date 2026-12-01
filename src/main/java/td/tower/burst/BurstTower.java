@@ -245,6 +245,21 @@ public final class BurstTower implements TowerKind {
         return this.hexes.cursesInFlight();
     }
 
+    /** Each hex it holds on a living enemy, and how strong it is now. */
+    public List<HexHold> heldHexes() {
+        return this.hexes.held(this.spec(this.mechanics.all()).hexes());
+    }
+
+    /** The Dooms that paid out in the last second. */
+    public List<DoomBite> recentDoomBites() {
+        return this.hexes.recentBites();
+    }
+
+    /** The Backlash strikes of the last second. */
+    public List<BacklashStrike> recentBacklashStrikes() {
+        return this.hexes.recentStrikes();
+    }
+
     /** The souls and sparks flying home. */
     public List<Wisp> wispsInFlight() {
         return this.passive.wispsInFlight();

@@ -11,9 +11,10 @@ sealed interface HexEvent {
     /**
      * A hex ran out on a living enemy.
      *
-     * @param stored the damage the enemy took while it lasted, in units
+     * @param stored   the damage the enemy took while it lasted, in units
+     * @param ranItsTime whether it ran its time out, so its end could be seen coming; else something ended it early
      */
-    record Ended(EnemyMob enemy, EffectKind kind, long stored) implements HexEvent {
+    record Ended(EnemyMob enemy, EffectKind kind, long stored, boolean ranItsTime) implements HexEvent {
     }
 
     /**

@@ -20,7 +20,7 @@ public final class BlightHex implements Hex {
 
     private static final float SECONDS = 4f;
     /** The slow it has grown to when it ends, as it was cast. */
-    private static final float SLOW_AT_END = 0.3f;
+    static final float SLOW_AT_END = 0.3f;
     /** The poison's fuel, in points of magic damage. */
     private static final float POISON_POINTS = 21f;
     /** How much its slow grows a tick, as cast. */

@@ -40,8 +40,26 @@ class HexLedgerTest {
 
         enemy.expire(EffectKind.DOOM);
 
-        assertThat(ledger.settle()).containsExactly(new HexEvent.Ended(enemy, EffectKind.DOOM, 500));
+        assertThat(ledger.settle()).containsExactly(new HexEvent.Ended(enemy, EffectKind.DOOM, 500, false));
         assertThat(ledger.isEmpty()).isTrue();
+    }
+
+    @Test
+    void aHexWatchedDownToItsLastTickRanItsTimeAndOneEndedSoonerDidNot() {
+        HexLedger ledger = new HexLedger();
+        FakeEnemyMob ranOut = FakeEnemyMob.at(0, 0);
+        ranOut.applyEffect(Effect.hex(EffectKind.DOOM, 2, DamageSink.none()));
+        FakeEnemyMob cutShort = doomed();
+        ledger.record(ranOut, EffectKind.DOOM, 2);
+        ledger.record(cutShort, EffectKind.DOOM, 80);
+        ranOut.tickEffects();
+        ledger.settle();
+
+        ranOut.tickEffects();
+        cutShort.expire(EffectKind.DOOM);
+
+        assertThat(ledger.settle()).containsExactly(new HexEvent.Ended(ranOut, EffectKind.DOOM, 0, true),
+                new HexEvent.Ended(cutShort, EffectKind.DOOM, 0, false));
     }
 
     @Test
@@ -69,7 +87,7 @@ class HexLedgerTest {
 
         enemy.expire(EffectKind.DOOM);
 
-        assertThat(ledger.settle()).containsExactly(new HexEvent.Ended(enemy, EffectKind.DOOM, 100));
+        assertThat(ledger.settle()).containsExactly(new HexEvent.Ended(enemy, EffectKind.DOOM, 100, false));
     }
 
     @Test
@@ -82,7 +100,7 @@ class HexLedgerTest {
 
         enemy.expire(EffectKind.DOOM);
 
-        assertThat(ledger.settle()).containsExactly(new HexEvent.Ended(enemy, EffectKind.DOOM, 350));
+        assertThat(ledger.settle()).containsExactly(new HexEvent.Ended(enemy, EffectKind.DOOM, 350, false));
     }
 
     @Test
@@ -96,6 +114,6 @@ class HexLedgerTest {
 
         enemy.expire(EffectKind.DOOM);
 
-        assertThat(ledger.settle()).containsExactly(new HexEvent.Ended(enemy, EffectKind.DOOM, 750));
+        assertThat(ledger.settle()).containsExactly(new HexEvent.Ended(enemy, EffectKind.DOOM, 750, false));
     }
 }

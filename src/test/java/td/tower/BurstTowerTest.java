@@ -16,8 +16,10 @@ import td.fixtures.TowerFixtures;
 import td.fixtures.UpgradePaths;
 import td.fixtures.WorldFixtures;
 import td.tower.burst.ArcSpec;
+import td.tower.burst.BacklashStrike;
 import td.tower.burst.BurstTower;
 import td.tower.burst.Curse;
+import td.tower.burst.DoomBite;
 import td.tower.burst.HexSpec;
 import td.tower.burst.SoulbrandMechanic;
 import td.tower.burst.StaticMechanic;
@@ -392,6 +394,37 @@ class BurstTowerTest {
         assertThat(enemy.hits().get(hitsBeforeEnd)).isEqualTo(Damage.magic(Math.round(10_000 * HexSpec.DOOM_SHARE)));
         assertThat(enemy.attackers().get(hitsBeforeEnd).piercesShields()).isTrue();
         assertThat(enemy.attackers().get(hitsBeforeEnd).delivery().name()).isEqualTo("HIT");
+    }
+
+    @Test
+    void aDoomIsAsStrongAsItsPayoutAgainstTheEnemysMaximumHealthAndBitesForThat() {
+        ComposedTower<BurstTower> tower = this.casting("Hex of Doom");
+        FakeEnemyMob enemy = near(tower, 1, 0).withMaxHealthPoints(1000);
+        this.enemies(enemy);
+        this.runUntil(tower, () -> enemy.hasEffect(EffectKind.DOOM));
+        enemy.doDamage(Damage.physical(10_000), AttackProfile.none());
+        float share = Math.round(10_000 * HexSpec.DOOM_SHARE) / 100_000f;
+
+        float held = tower.kind().heldHexes().getFirst().strength();
+        enemy.expire(EffectKind.DOOM);
+        this.run(tower, 1);
+
+        assertThat(held).isEqualTo(share);
+        assertThat(tower.kind().recentDoomBites()).singleElement()
+                .extracting(DoomBite::enemy, DoomBite::strength).containsExactly(enemy, share);
+    }
+
+    @Test
+    void aBacklashStrikeIsToldAsItsShareOfTheEnemysMaximumHealth() {
+        ComposedTower<BurstTower> tower = this.casting("Hex of Backlash");
+        FakeEnemyMob enemy = near(tower, 1, 0).withMaxHealthPoints(1000).thatRegenerates();
+        this.enemies(enemy);
+        this.runUntil(tower, () -> enemy.hasEffect(EffectKind.BACKLASH));
+
+        enemy.activeEffect(EffectKind.BACKLASH).orElseThrow().sink().apply(Damage.magic(5_000));
+
+        assertThat(tower.kind().recentBacklashStrikes()).singleElement()
+                .extracting(BacklashStrike::enemy, BacklashStrike::share).containsExactly(enemy, 0.05f);
     }
 
     @Test

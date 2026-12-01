@@ -41,7 +41,7 @@ public final class TowerlessHexCaster implements HexCaster {
     }
 
     @Override
-    public void dealShadowHit(EnemyMob target, Damage damage) {
+    public void payDoom(EnemyMob target, Damage damage, boolean ranItsTime) {
         target.doDamage(damage, this.attack.asShadow());
     }
 

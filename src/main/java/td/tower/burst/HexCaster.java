@@ -10,8 +10,8 @@ import td.enemy.EnemyRegistry;
  */
 interface HexCaster {
 
-    /** A hex's payout: a shadow hit that never crits. */
-    void dealShadowHit(EnemyMob target, Damage damage);
+    /** A Doom's payout: a shadow hit that never crits; {@code ranItsTime} unless something ended the Doom early. */
+    void payDoom(EnemyMob target, Damage damage, boolean ranItsTime);
 
     /** {@code cells} in pixels. */
     float distance(float cells);

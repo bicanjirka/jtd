@@ -47,7 +47,7 @@ final class HexKeeper {
             switch (event) {
                 case HexEvent.Ended ended -> {
                     if (ended.kind() == EffectKind.DOOM) {
-                        this.payDoom(ended.enemy(), ended.stored(), spec);
+                        this.payDoom(ended.enemy(), ended.stored(), ended.ranItsTime(), spec);
                     }
                 }
                 case HexEvent.Gone gone -> {
@@ -62,11 +62,16 @@ final class HexKeeper {
     }
 
     /** Doom's payout: its share of the {@code stored} damage, as one shadow hit that never crits. */
-    private void payDoom(EnemyMob enemy, long stored, HexSpec spec) {
+    private void payDoom(EnemyMob enemy, long stored, boolean ranItsTime, HexSpec spec) {
         int payout = Math.round(stored * spec.doomShare());
         if (payout > 0) {
-            this.caster.dealShadowHit(enemy, Damage.magic(payout));
+            this.caster.payDoom(enemy, Damage.magic(payout), ranItsTime);
         }
+    }
+
+    /** Each hex it watches on a living enemy, with the damage it has recorded. */
+    public List<HexLedger.Watched> watched() {
+        return this.ledger.watched();
     }
 
     /**
