@@ -36,8 +36,8 @@ Checkstyle, not into a `CLAUDE.md` (`docs/DESIGN.md` §15).
 - A test of a figure a panel shows builds its input the way the panel does, not through a
   convenient factory.
 - Performance budget (p99, the built-in level with the most buildable cells, every one a tower): tick ≤ 1 ms,
-  frame build ≤ 1 ms, ≤ 512 KB allocated per frame build, paint ≤ 10 ms (headless at 1x). `td.PerformanceHarness`
-  exits non-zero when over; run it after changing per-tick, per-frame or painting code. Tests: 5 s each, 60 s per fork.
+  frame build ≤ 2 ms, ≤ 1 MB allocated per frame build, paint ≤ 12 ms headless at 1x and ≤ 16 ms at 2x.
+  `td.PerformanceHarness` exits non-zero when over; run it after changing per-tick, per-frame or painting code. Tests: 5 s each, 60 s per fork.
 - Feature requests live in `docs/features/`, one doc per feature. Content tables (towers,
   enemies, levels) live in `docs/CONTENT.md`, the rules and controls in `docs/GAMEPLAY.md`, the
   wave-script tables in `docs/WAVE-SCRIPTS.md`; `README.md` is the landing page.

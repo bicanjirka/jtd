@@ -3,6 +3,8 @@
 Status: **ready for implementation**: every look and regression approved (2026-12-01, five reviews), then raised to
 8/10 by a final art review ("Decisions made"). The owner reopened what that review left open (2026-12-01); the
 redrawn looks were decided in the same review, and the owner approved the review of the Doom's bite (2026-12-02).
+The paint shares were moved onto the 2x paint and the zones simplified after a live measurement (2026-12-02,
+section 5).
 
 ## Summary
 
@@ -225,7 +227,7 @@ whatever the speed. The EDT paints the last frame built and skips a repaint whil
 that runs long drops frames and never slows the game. The two threads run side by side: each frame's 16.7 ms is spent
 once on each.
 
-**The budgets today** (`PerformanceHarness`, p99, on the built-in level with the most buildable cells, every one a
+**The budgets before this request** (`PerformanceHarness`, p99, on the built-in level with the most buildable cells, every one a
 tower): tick 1 ms, frame build 1 ms, 512 KB allocated per frame build, paint 10 ms headless at 1x.
 
 **Measured on 2026-12-01** (at `e34bf604`, a 20-thread machine):
@@ -256,19 +258,81 @@ the Aerie's birds 9.5%, rings 7%.
 
 **The budgets, approved 2026-12-01:**
 
-| Budget | Today | Approved | Why |
+| Budget | Before | Approved | Why |
 |---|---|---|---|
 | Tick | 1 ms | 1 ms | It decides the game, and at super-fast a tick comes every 3 ms; no visual needs it |
 | Frame build | 1 ms | **2 ms** | Effects are records built every frame, and this adds many (a sign for each status, puffs, pieces standing on zones). 2 ms keeps the game-loop thread under half busy at super-fast |
 | Allocation per build | 512 KB | **1 MB** | 60 MB a second, still young garbage; the full board is at 89% before a single new effect |
 | Paint, headless | 10 ms at 1x | **12 ms at 1x, and the same frames at 2x within 16 ms** | 12 ms leaves 4.7 ms of a 60 fps frame to Swing at 1x. The 2x gate measures what the player sees on a large window, which the 1x figure hides; 16 ms is one 60 fps frame |
-| Paint by family | one total | **Each family within a share** (below) | The flame alone is a third of the paint today; shares keep one family from eating another's room |
+| Paint by family | one total | **Each family within a share of the 2x paint** (below; revised 2026-12-02) | The flame alone is a third of the paint today; shares keep one family from eating another's room |
 
-**Shares of the 1x paint** (12 ms in all): the ground and zone fields 1.5 ms; what stands on zones 1.5 ms; towers and
-their life 3 ms; enemies and their signs 3 ms; shots, impacts and fire 2.5 ms; signals 0.5 ms.
+**Shares of the 2x paint** (16 ms in all; revised 2026-12-02 from shares of the 1x paint, which the 2x gate makes
+too generous, see "Measured live" below): the ground and zone fields 2 ms; what stands on zones 2 ms; towers and their
+life 4 ms; enemies and their signs 4 ms; shots, impacts and fire 3.5 ms; signals 0.5 ms. The 1x gate stays at 12 ms and
+no longer binds.
 
 The tick and build figures come from the game's own clock; the paint figures are judgement on top of the measures
 above, and the live game at real zoom stays the tiebreaker (`run-jtd`, a live JFR).
+
+**In the harness since 2026-12-01**, before any of the revamp's code: the tick, build and allocation budgets and both
+paint gates. There, at 2x, the full board paints at 17.0 ms and the `zones` loadout at 26.6 ms, over the 16 ms the
+revamp is to bring them under (`TODO.md`); at 1x every loadout is within 12 ms. The shares are not gated yet: they need
+the paint timed by family, which the implementation adds.
+
+**Measured live on 2026-12-02**, to see whether the headless 2x gate is too strict: the real window on a 1920 × 1080
+screen at Windows' 100% scale, the harness's loadouts at super-fast with a wave sent as soon as one may go, the board's
+own paint timed on the EDT for 15 to 20 s at a time, once the pictures a zoom needs were painted (the first seconds
+after a resize paint them, and read higher):
+
+| Loadout | Board zoom | Paint p50 | Paint p99 | Frames a second |
+|---|---|---|---|---|
+| Every tower | 1.05x | 5.5 ms | 11.2 ms | 60 |
+| Every tower | 1.99x | 9.7 to 10.8 ms | 17.7 to 24.2 ms | 58.7 to 60 |
+| Ground zones | 1.05x | 5.5 ms | 13.0 ms | 60 |
+| Ground zones | 1.99x | 12.8 to 15.2 ms | 28.6 to 31.9 ms | 53.5 to 59.9 |
+
+- **The gate is not too strict.** At the same zoom the live paint's p99 is 1.0 to 1.4 times the harness's (17.7 to
+  24.2 ms against 17.0 on the full board, 28.6 to 31.9 against 26.6 to 27.6 in zones), as the waves on the board vary:
+  the game-loop thread and Swing run beside it, and live waves overlap more (up to 156 zones at peak against 106). What
+  the harness measures is the least a player sees.
+- **No switch makes zoom cheap.** With Java's Direct3D pipeline off (`-Dsun.java2d.d3d=false`) every figure is the same
+  within noise: the board's antialiased fills and translucent pictures are drawn by the CPU either way, and what is
+  drawn costs the square of the zoom. Less live fill is the only cure.
+- **2x is the usual case, not the worst.** A maximized window draws the board at 2.16x on a 1920 × 1080 screen and at
+  about 3x on 2560 × 1440.
+- **The 2x gate binds.** The 2x paint is 2.1 times the 1x on the full board and 2.6 times in zones (2.1 and 2.7 live),
+  so 16 ms at 2x means about 7.6 ms at 1x on the full board and 6.1 ms in zones, far under the 12 ms 1x gate. The family
+  shares are therefore set on the 2x paint.
+
+**Where the zones loadout's 2x paint goes**, live (Flight Recorder profiles of 20 s of play at 1.99x, the board's
+paint only, before the revamp; a range where two stretches of play differ):
+
+| Share | What | Family |
+|---|---|---|
+| 12 to 21% | Blast rings, each a soft line | Shots, impacts and fire |
+| 10 to 20% | Puffs | Shots, impacts and fire |
+| 9 to 13% | Shell trails | Shots, impacts and fire |
+| 15 to 17% | A zone's patch painted anew: a disc in its last share shrinks every tick, so its kept patch never lasts | Ground and zone fields |
+| 6 to 7% | The pieces lying on burning ground, painted live | What stands on zones |
+| 0 to 8% | The Flare's sparks, a glow each, and the glows on burning ground | What stands on zones |
+| about 5% | Tower and being pictures painted on first sight: a tier opened, an enemy look new to the game, a new zoom | Towers; enemies |
+| 3 to 4% | Enemies burning | Enemies |
+
+The loadout needs about 42% off. The zone grounds and what stands on them are 22 to 32% of this paint, so the zones
+simplified (below) cannot carry it alone: the Mortar's blasts, puffs and trails, 31 to 54%, are the larger part, and
+the shots and impacts must fit their share by how they are drawn.
+
+**The zones simplified for the 2x paint** (the owner, 2026-12-02: the zones' look may give way to the budget; R69 to
+R71):
+
+- **A zone running out shrinks in steps**, a few across its last share, not every tick: each step's patch is kept and
+  placed until the next.
+- **A payload ground's still layer is kept**: its field, edge, rime, sheen and the pieces that lie on it are painted
+  once into a kept patch and placed. A kept picture composites translucent fills slightly differently from painting
+  them in place, and that change is accepted.
+- **What stands on a zone is few and kept**: flames, bubbles, motes, ice and the Flare's light are `Stamps` or
+  `Glows`, capped per patch by its area, and overlapping patches don't add up their pieces. The Flare's light is a
+  handful of glints a patch, not a glow per spark.
 
 ### 6. The Nuke's flash, softened
 
@@ -435,6 +499,15 @@ drawn beside the revamp.
 |---|---|---|---|---|
 | R68 | Enemy statuses | The Doom's head as shipped: one flat near-black fill inside an even violet stroke that reads as an outline, a regular saw of teeth, bigger the stronger the Doom, and at the bite a violet flash over it that turns it lilac | The same masses, dive, jaw timing and quick bite, painted as a being is: a near-black violet base, darker than any tower's purple, so its swept horns are the only such points among the purple shapes, one dusky-violet light plane on the brow, one deeper shade plane bottom-right on the jaw; each horn a mass a third of the brow wide at its root, tapering as it sweeps out and up as the shipped horns do, with a lit top-left plane (wide on the left horn) and a shade plane, so the horns draw the head's outline with no outline round it; with its jaws open the upper fangs hang over the enemy and the lower jaw, a solid mass with a lit upper rim and its fangs up, sits under its feet, so the enemy stands in its mouth; three uneven fangs above and three below; a soft uneven glow behind it, a breath from the jaw and the mouth, none round the brow or at the horn tips, its reach about a third shorter, a lethal Doom's at most a quarter further than a weak one's; brow to jaw never taller than about 1.6 times the body, the horns past it; a stronger Doom shows in brighter eyes and a bigger flash, not in its steady glow or its size; at the bite the shut head is the open head with its jaw closed, its horns and its brow's light plane kept, dark, its eyes flaring and a short violet burst behind it fading (`statuses.png`, "A Doom's bite beside the revamp", the shipped head in its last panel; `wave.png`) | approved 2026-12-02 (final art review of the Doom's bite) |
 
+Taken by the owner for the 2x paint (2026-12-02, section 5): the zones may give way to the budget. Each is judged on a
+`PreviewBoard` render as it is built.
+
+| # | Family | Today | Proposed | Approval |
+|---|---|---|---|---|
+| R69 | Ground zones | A zone shrinks smoothly over its last quarter as it runs out (R41) | It shrinks in a few steps over the same time | approved 2026-12-02 |
+| R70 | Ground zones | A payload ground's field, edge, rime and sheen are painted in place every frame | Kept as one patch and placed; its translucent fill composites slightly differently | approved 2026-12-02 |
+| R71 | Ground zones | Every piece standing on a zone is drawn, overlapping patches each adding theirs; the Flare a glow for every spark | A cap of pieces per patch by its area, none added where patches overlap; the Flare's light a handful of glints a patch | approved 2026-12-02 |
+
 ### Out of scope
 
 - Tower bodies and enemy bodies: their own features.
@@ -449,9 +522,9 @@ drawn beside the revamp.
   keeps every `TowerEffectDraw` as today (the casing, the carried shell, the embers and the birds among them);
   this request is where those change, and it draws them on the revamp's towers. The nest is the exception: its eggs
   round the tower's foot are the revamp's, and the birds here circle clear of them. Its paint budget (the kept pictures)
-  shares the towers' 3 ms share here.
-- **The zones loadout over budget** (`TODO.md`): the zone paint is a look decision (kept patches that last several
-  ticks, or a payload ground's still layer kept); this request repaints those grounds, so it settles that entry.
+  shares the towers' 4 ms share of the 2x paint here.
+- **The board over budget at 2x** (`TODO.md`): the owner took both of that entry's look decisions (section 5, "The
+  zones simplified for the 2x paint"), and this request repaints those grounds, so it settles that entry.
 - **An enemy in the fire as a silhouette** (`TODO.md`): an enemy standing in burning ground burns as one in a stream
   does (section 2's fire), which settles that entry.
 - **The Obelisk's missing cues** (`TODO.md`): a ripple per Toll stack, a flash where the Sundial's shadow hits, Deep
@@ -466,7 +539,7 @@ drawn beside the revamp.
 - **The flame is a third of the paint today**, and most of that is the enemies burning in it. The burning look is
   kept (the second review), and now also on Napalm's enemies, so its cost must come from how it is drawn: the outline
   from the body's kept picture, two licks an enemy, one fill per layer of the stream. Whether it fits the fire's
-  2.5 ms share is measured in the harness, and a miss is the owner's call, not a quiet cut.
+  share of the 2x paint is measured in the harness, and a miss is the owner's call, not a quiet cut.
 - **A kept picture composites translucent fills differently from painting them in place** (`TODO.md`, the zones
   entry): moving a live fill into a kept picture changes its pixels, so it is a look change to judge, not a free
   speed-up.
@@ -480,7 +553,8 @@ drawn beside the revamp.
 - **Vector only** (ADR 0003): no image files.
 - **Visual regressions need the owner's approval**: anything shown today that this drops or shows less is listed
   and approved before it ships, as the tower revamp did.
-- **The harness sees only 1x headless**; zoom, HiDPI and Swing's own cost show only in the live game.
+- **The harness paints headless at 1x and 2x**; it misses the threads beside the paint (1.0 to 1.4 times its p99
+  live, section 5), larger zooms and HiDPI scaling, which only the live game shows.
 
 ## Decisions made
 
@@ -535,6 +609,11 @@ drawn beside the revamp.
   flight carries the demon's silhouette, not a skull, and below 2x every curse drops its ring (R51); the shipped
   head is repainted in the beings' hand and capped in size (R68), so implementing it changes the shipped hex auras'
   head; it is drawn above everything round its enemy, the ice included, the shield's egg fading under the bite.
+- **The paint shares are set on the 2x paint** (2026-12-02): measured live, the headless 2x gate is no stricter than
+  the game (section 5), so the 16 ms at 2x stays and binds; the shares move from 12 ms at 1x to 16 ms at 2x, and the
+  1x gate stays at 12 ms.
+- **The zones simplify for the paint** (2026-12-02, the owner): a zone running out shrinks in steps, a payload
+  ground's still layer is kept, and what stands on a zone is few and kept (section 5; R69 to R71).
 
 ## Open questions
 

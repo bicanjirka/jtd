@@ -12,6 +12,7 @@ import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.tower.upgrade.UpgradeNode;
 import td.ui.board.BoardRenderer;
+import td.ui.hud.BoardZoom;
 import td.ui.hud.FramePaintTimer;
 import td.ui.render.RenderFrame;
 import td.util.RandomSource;
@@ -30,8 +31,8 @@ import java.util.Set;
 /**
  * Headless performance run: fills every buildable cell of the built-in level with the most of them with towers,
  * plays it to the end several times, and reports tick time, frame-build time and allocation per
- * frame, and paints every tenth frame it builds at 1x on the event dispatch thread, as the live board would, to time
- * the paint. Each measured pass plays the same seeded game, so its passes differ only by what else the machine does:
+ * frame, and paints every tenth frame it builds at 1x and again at 2x on the event dispatch thread, as the live board
+ * would, to time the paint. Each measured pass plays the same seeded game, so its passes differ only by what else the machine does:
  * a figure is judged by the median of the passes' p99, printed with their spread. A tool run on demand, not a test. The argument {@code zones} fills the board with only the
  * towers that leave ground zones, each with the upgrades that make the most of them; {@code beacons} fills it with
  * Beacons among the towers they light, each Beacon with every node; {@code hexes} fills it with Hexers casting every
@@ -51,13 +52,17 @@ public final class PerformanceHarness {
     private static final int GRANTED_CREDITS = 10_000_000;
     private static final double NANOS_PER_MILLI = 1_000_000.0;
     private static final int BYTES_PER_KB = 1024;
-    // Budgets: about 3x the measured p99, and one tick at super-fast speed is 3 ms.
+    // A tick decides the game and comes every 3 ms at super-fast speed. The game-loop thread builds one frame in each
+    // 60 fps frame beside those ticks, and the build budget keeps it under half busy.
     private static final double TICK_P99_BUDGET_MILLIS = 1.0;
-    private static final double FRAME_P99_BUDGET_MILLIS = 1.0;
-    private static final long FRAME_ALLOC_P99_BUDGET_KB = 512;
-    // Painting is measured headless at 1x; this leaves the rest of a 60 fps frame's 16 ms to Swing, the panels and a
-    // zoomed board.
-    private static final double PAINT_P99_BUDGET_MILLIS = 10.0;
+    private static final double FRAME_P99_BUDGET_MILLIS = 2.0;
+    // Still young garbage at 60 frames a second.
+    private static final long FRAME_ALLOC_P99_BUDGET_KB = 1024;
+    // At 1x the paint leaves the rest of a 60 fps frame to Swing and the panels; at 2x, what a large window shows, it
+    // fits in one 60 fps frame.
+    private static final double PAINT_P99_BUDGET_MILLIS = 12.0;
+    private static final BoardZoom LARGE_WINDOW_ZOOM = new BoardZoom(2);
+    private static final double LARGE_WINDOW_PAINT_P99_BUDGET_MILLIS = 16.0;
     // Painting is slower than building; a sample of the frames shows its spread without a run of minutes.
     private static final int PAINT_EVERY = 10;
 
@@ -67,6 +72,7 @@ public final class PerformanceHarness {
     private final long[] frameNanos = new long[TICKS_PER_PASS * MEASURED_PASSES];
     private final long[] frameBytes = new long[TICKS_PER_PASS * MEASURED_PASSES];
     private final long[] paintNanos = new long[TICKS_PER_PASS * MEASURED_PASSES / PAINT_EVERY];
+    private final long[] largeWindowPaintNanos = new long[TICKS_PER_PASS * MEASURED_PASSES / PAINT_EVERY];
     private final int[] measuredEnds = new int[MEASURED_PASSES];
     private final int[] paintedEnds = new int[MEASURED_PASSES];
     private int painted = 0;
@@ -139,14 +145,17 @@ public final class PerformanceHarness {
                 "Frame alloc", percentile(bytes, 0.50) / BYTES_PER_KB, allocP99Kb, passKb[0], passKb[passKb.length - 1],
                 bytes[bytes.length - 1] / BYTES_PER_KB, FRAME_ALLOC_P99_BUDGET_KB, verdict(allocOk));
         boolean paintOk = printMillis("Paint (1x)", this.paintNanos, this.paintedEnds, PAINT_P99_BUDGET_MILLIS);
+        boolean largeWindowPaintOk = printMillis("Paint (2x)", this.largeWindowPaintNanos, this.paintedEnds,
+                LARGE_WINDOW_PAINT_P99_BUDGET_MILLIS);
         recording.ifPresent(ProfileRecording::stopAndReport);
-        return tickOk && frameOk && allocOk && paintOk;
+        return tickOk && frameOk && allocOk && paintOk && largeWindowPaintOk;
     }
 
     private void playPass(LevelDefinition level, boolean record) {
         GameEngine engine = new GameEngine(GameHost.noOp(), RandomSource.seeded(RANDOM_SEED));
         BoardRenderer renderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight);
-        FramePaintTimer painter = new FramePaintTimer();
+        FramePaintTimer painter = new FramePaintTimer(BoardZoom.natural());
+        FramePaintTimer largeWindowPainter = new FramePaintTimer(LARGE_WINDOW_ZOOM);
         engine.loadLevel(level);
         engine.getGameWorld().economy().apply(EconomyDelta.credits(GRANTED_CREDITS));
         this.towerCount = fillBoard(engine, switch (this.loadout) {
@@ -190,8 +199,11 @@ public final class PerformanceHarness {
             long bytesAfter = this.threads.getCurrentThreadAllocatedBytes();
             if (t % PAINT_EVERY == 0) {
                 long paintNanos = painter.paint(frame);
+                long largeWindowPaintNanos = largeWindowPainter.paint(frame);
                 if (record && this.painted < this.paintNanos.length) {
-                    this.paintNanos[this.painted++] = paintNanos;
+                    this.paintNanos[this.painted] = paintNanos;
+                    this.largeWindowPaintNanos[this.painted] = largeWindowPaintNanos;
+                    this.painted++;
                 }
             }
             if (record) {
