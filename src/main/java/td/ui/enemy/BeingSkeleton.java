@@ -4,6 +4,7 @@ import java.awt.BasicStroke;
 import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
+import java.awt.geom.PathIterator;
 import java.util.Comparator;
 import java.util.Optional;
 
@@ -11,7 +12,8 @@ import java.util.Optional;
  * A being's bones as an x-ray shows them, read off its own masses so each being gets its own anatomy and it turns with
  * the being: a head is a skull with its sockets on the side it faces, the largest other mass a ribcage round a spine,
  * a thick limb a spine with ribs, a thin one a bone ending in a knuckle, a wing its veins, and a light a bright core.
- * A sheer mass, a plate (armour, a shield), a halo, a mark or a faint part shows nothing.
+ * A sheer mass, a plate (armour, a shield), a halo, a mark or a faint part shows nothing, and a being with next to no
+ * bones shows a core in its middle instead.
  */
 final class BeingSkeleton {
 
@@ -25,6 +27,8 @@ final class BeingSkeleton {
     private static final double MAX_SKULL = 0.4;
     private static final double CORE_SHARE = 0.45;
     private static final double MAX_CORE = 0.35;
+    /** Bones covering less than this share of the body's disc read as none. */
+    private static final double BARE = 0.05;
     private static final int RIBS = 3;
     private static final double RIB_WIDTH = 0.62;
     private static final double VEIN_FAN = 0.6;
@@ -57,6 +61,10 @@ final class BeingSkeleton {
         }
         bones.add(new Area(stroke(radius * BONE_WIDTH).createStrokedShape(lines)));
         bones.add(new Area(stroke(radius * VEIN_WIDTH).createStrokedShape(veins)));
+        if (covered(bones) < BARE * Math.PI * radius * radius) {
+            // A being of glass, water or mist: a core in its middle, so a shock that bares bones still shows inside it.
+            bones.add(core(new BeingPoint(0, 0, being.extent().centre() / BeingPainter.LIFT), MAX_CORE, radius));
+        }
         return bones;
     }
 
@@ -176,6 +184,38 @@ final class BeingSkeleton {
             veins.moveTo(root.x() * radius, root.screenY() * radius);
             veins.lineTo(tip.x() * radius, tip.screenY() * radius);
         }
+    }
+
+    /** How much of the board {@code shape} covers, in square pixels. */
+    private static double covered(Area shape) {
+        double twice = 0;
+        double[] point = new double[6];
+        double startX = 0;
+        double startY = 0;
+        double lastX = 0;
+        double lastY = 0;
+        for (PathIterator path = shape.getPathIterator(null, 0.25); !path.isDone(); path.next()) {
+            switch (path.currentSegment(point)) {
+                case PathIterator.SEG_MOVETO -> {
+                    startX = point[0];
+                    startY = point[1];
+                    lastX = startX;
+                    lastY = startY;
+                }
+                case PathIterator.SEG_LINETO -> {
+                    twice += lastX * point[1] - point[0] * lastY;
+                    lastX = point[0];
+                    lastY = point[1];
+                }
+                default -> {
+                    twice += lastX * startY - startX * lastY;
+                    lastX = startX;
+                    lastY = startY;
+                }
+            }
+        }
+        // An area's holes wind against its outlines, so the signed sum is what it covers.
+        return Math.abs(twice) / 2;
     }
 
     private static Area knuckle(BeingPoint at, double size, double radius) {
