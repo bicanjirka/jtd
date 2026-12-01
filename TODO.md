@@ -85,6 +85,14 @@ as a line.
 **Approach:** a tapering lit limb in `BeingSketch` would replace the beams with one mass a segment; or close the seams
 in the merged contour before it is kept.
 
+### A hex the dev panel lays shows no aura
+
+**Where:** a hex's aura is built from what its Hexer holds (`BurstTower.heldHexes`, read by
+`BurstEffectFrameBuilder`); the dev panel's effects go through `TowerlessHexCaster`, which no frame builder reads, so
+the enemy carries the hex with nothing on it.
+**Approach:** have the frame read the towerless caster's holds as it reads a Hexer's, or give the dev panel's hex a
+Hexer of its own.
+
 Findings from the architecture audits of 2026-09-17, highest-severity first. The threading
 group and the external audit's critical/high/moderate findings have landed; what remains is
 listed below.
