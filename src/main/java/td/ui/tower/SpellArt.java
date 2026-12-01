@@ -24,7 +24,9 @@ import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
+import java.awt.geom.PathIterator;
 import java.awt.geom.Rectangle2D;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -49,6 +51,16 @@ final class SpellArt {
     private static final double CRACKLE_HZ = 6;
     /** A shock flickers between black and lit this many times over its length. */
     private static final int SHOCK_FLICKERS = 4;
+    /**
+     * A shock's glow and its arcs, in body radii: the arcs crawl along its outline, standing off it only a little, so a
+     * shock stays on the enemy it hit and leaves its neighbours in a crowd alone.
+     */
+    private static final double SHOCK_GLOW_RADII = 1.6;
+    private static final double SHOCK_GLOW_ALPHA = 0.45;
+    private static final int SHOCK_ARCS = 3;
+    private static final double SHOCK_ARC_SPAN = 1.0 / 6;
+    private static final double SHOCK_ARC_LIFT_RADII = 0.15;
+    private static final double SHOCK_ARC_SWING_RADII = 0.14;
     /** The share of a moment its first flash lasts. */
     private static final double FLASH_SHARE = 0.25;
     /** A spell's blast: its inner ring runs out over this share of it, its outer one starts here. */
@@ -251,7 +263,7 @@ final class SpellArt {
     // ---- the shock -------------------------------------------------------------------------------------------------
 
     /**
-     * An enemy shocked as in a cartoon: it flickers black inside an electric rim, sparks jumping off it, and with
+     * An enemy shocked as in a cartoon: it flickers black inside an electric rim, arcs crawling along it, and with
      * {@code skeleton} its bones show through.
      */
     static void shock(Graphics2D g2, ShockDraw shock) {
@@ -264,8 +276,9 @@ final class SpellArt {
         boolean dark = ((int) Math.floor(p * SHOCK_FLICKERS * 2)) % 2 == 0;
         Area silhouette = new Area(EnemySprites.silhouette(body));
         Rectangle2D bounds = silhouette.getBounds2D();
-        double reach = Math.max(bounds.getWidth(), bounds.getHeight()) / 2;
-        TowerLifeArt.glow(g2, bounds.getCenterX(), bounds.getCenterY(), reach * 2.2, STORM_GLOW, 0.8 * alpha);
+        double radius = body.scale();
+        TowerLifeArt.glow(g2, bounds.getCenterX(), bounds.getCenterY(), radius * SHOCK_GLOW_RADII, STORM_GLOW,
+                SHOCK_GLOW_ALPHA * alpha);
         g2.setColor(TowerLifeArt.faded(SHOCK_BLACK, (dark ? 0.95 : 0.55) * alpha));
         g2.fill(silhouette);
         if (shock.skeleton()) {
@@ -283,17 +296,50 @@ final class SpellArt {
         g2.setColor(TowerLifeArt.faded(dark ? Color.WHITE : SHOCK_RIM, alpha));
         g2.draw(silhouette);
         int frame = (int) Math.floor(p * SHOCK_FLICKERS * 4);
-        g2.setStroke(new BasicStroke((float) Math.max(0.8, rim * 0.8), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        for (int k = 0; k < 4; k++) {
-            double a = ParticleArt.hash(shock.seed() + frame, k) * Math.PI * 2;
+        g2.setStroke(new BasicStroke((float) Math.max(0.7, rim * 0.6), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        double[] corners = corners(silhouette);
+        int count = corners.length / 2;
+        if (count > 1) {
             double cx = bounds.getCenterX();
             double cy = bounds.getCenterY();
-            g2.setColor(TowerLifeArt.faded(k % 2 == 0 ? Color.WHITE : SHOCK_RIM, alpha));
-            g2.draw(zigzag(cx + Math.cos(a) * reach * 0.8, cy + Math.sin(a) * reach * 0.8,
-                    cx + Math.cos(a) * reach * 1.6, cy + Math.sin(a) * reach * 1.6, 3, reach * 0.25,
-                    shock.seed() * 7 + frame * 13 + k));
+            for (int k = 0; k < SHOCK_ARCS; k++) {
+                int from = (int) (ParticleArt.hash(shock.seed() + frame, k) * count);
+                int to = (from + Math.max(1, (int) (count * SHOCK_ARC_SPAN))) % count;
+                double lift = radius * SHOCK_ARC_LIFT_RADII;
+                double[] start = outward(corners, from, cx, cy, lift);
+                double[] end = outward(corners, to, cx, cy, lift * 1.5);
+                g2.setColor(TowerLifeArt.faded(k == 0 ? Color.WHITE : SHOCK_RIM, 0.9 * alpha));
+                g2.draw(zigzag(start[0], start[1], end[0], end[1], 3, radius * SHOCK_ARC_SWING_RADII,
+                        shock.seed() * 7 + frame * 13 + k));
+            }
         }
         g2.setStroke(stroke);
+    }
+
+    /** The corners of {@code outline}, as x, y pairs. */
+    private static double[] corners(Shape outline) {
+        double[] corners = new double[64];
+        int size = 0;
+        double[] point = new double[6];
+        for (PathIterator path = outline.getPathIterator(null); !path.isDone(); path.next()) {
+            int segment = path.currentSegment(point);
+            if (segment == PathIterator.SEG_MOVETO || segment == PathIterator.SEG_LINETO) {
+                if (size + 2 > corners.length) {
+                    corners = Arrays.copyOf(corners, corners.length * 2);
+                }
+                corners[size++] = point[0];
+                corners[size++] = point[1];
+            }
+        }
+        return Arrays.copyOf(corners, size);
+    }
+
+    /** The {@code index}th corner, pushed {@code by} further from {@code cx, cy}. */
+    private static double[] outward(double[] corners, int index, double cx, double cy, double by) {
+        double x = corners[index * 2];
+        double y = corners[index * 2 + 1];
+        double distance = Math.max(1e-6, Math.hypot(x - cx, y - cy));
+        return new double[] {x + (x - cx) / distance * by, y + (y - cy) / distance * by};
     }
 
     /** A cartoon skeleton standing in {@code bounds}: skull, spine, ribs, pelvis, arms and legs. */
