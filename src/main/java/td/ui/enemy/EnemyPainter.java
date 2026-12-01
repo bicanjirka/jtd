@@ -21,7 +21,6 @@ import td.ui.render.EnemyIceDraw;
 import td.ui.render.EnemyOverlayDraw;
 import td.ui.render.EnemyRingDraw;
 import td.ui.render.EnemyTintDraw;
-import td.ui.render.HexRuneDraw;
 import td.ui.render.MissMarkDraw;
 import td.ui.render.RankBadgeDraw;
 import td.ui.render.SilenceMarkDraw;
@@ -36,11 +35,6 @@ import java.util.List;
 public final class EnemyPainter {
 
     private final EnemyMarkPainter marks = new EnemyMarkPainter();
-    private final HexRunePainter hexRunes;
-
-    public EnemyPainter(HexRunePainter hexRunes) {
-        this.hexRunes = hexRunes;
-    }
 
     /** Draws enemy bodies and their rank badges and affix pips alone, for the wave preview. */
     public void paintEnemies(Graphics2D g2, List<EnemyDraw> enemies, List<EnemyOverlayDraw> badges) {
@@ -65,7 +59,6 @@ public final class EnemyPainter {
             case EnemyRingDraw ring -> paintEnemyRing(g2, ring);
             case EffectPulseDraw pulse -> EnemyPulsePainter.paint(g2, pulse);
             case EnemyIceDraw ice -> EnemyEffects.paintIce(g2, ice);
-            case HexRuneDraw rune -> this.hexRunes.paint(g2, rune);
             case MissMarkDraw miss -> this.marks.paintMissMark(g2, miss);
             case EnemyBarsDraw bars -> this.marks.paintEnemyBars(g2, bars);
             case EnemyDotsDraw dots -> this.marks.paintEnemyDots(g2, dots);

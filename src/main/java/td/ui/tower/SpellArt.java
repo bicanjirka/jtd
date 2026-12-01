@@ -6,7 +6,6 @@ import td.ui.paint.MarkerLooks;
 import td.ui.render.CurseDraw;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.HexGlyph;
-import td.ui.render.HexRuneDraw;
 import td.ui.render.MarkerLook;
 import td.ui.render.ShockDraw;
 import td.ui.render.SpellBlastDraw;
@@ -163,22 +162,6 @@ final class SpellArt {
     }
 
     // ---- runes and curses ------------------------------------------------------------------------------------------
-
-    /**
-     * A hex's rune over its enemy: its glyph in the hex's colour on a dark seal, breathing, inside a ring of rune
-     * strokes that turns.
-     */
-    static void rune(Graphics2D g2, HexRuneDraw rune) {
-        Color color = hexColor(rune.glyph());
-        double s = rune.scale();
-        double breath = 0.5 + 0.5 * Math.sin(rune.seconds() * 3.2 + rune.glyph().ordinal() * 2.1);
-        TowerLifeArt.glow(g2, rune.x(), rune.y(), s * 2.6, color, 0.35 + 0.2 * breath);
-        g2.setColor(TowerLifeArt.faded(RUNE_BACK, 0.6));
-        g2.fill(ParticleArt.disc(rune.x(), rune.y(), s * 1.45));
-        runeRing(g2, rune.x(), rune.y(), s * 1.55, s * 0.16, rune.seconds() * 0.9, color, 0.9);
-        g2.setColor(ParticleArt.mix(color, Color.WHITE, 0.25 * breath));
-        g2.fill(glyph(rune.glyph(), rune.x(), rune.y(), s));
-    }
 
     /** A ring of six rune strokes, turned {@code turn} radians, with the gaps between them. */
     private static void runeRing(Graphics2D g2, double x, double y, double r, double width, double turn, Color color,

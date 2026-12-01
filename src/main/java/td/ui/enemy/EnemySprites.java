@@ -6,6 +6,7 @@ import td.ui.render.EnemyLook;
 import td.ui.render.RankLook;
 
 import java.awt.AlphaComposite;
+import java.awt.Color;
 import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.Shape;
@@ -41,6 +42,14 @@ public final class EnemySprites {
     /** {@code body}'s bones as an x-ray shows them, in board pixels, turned as it is drawn now. */
     public static Shape skeleton(EnemyBodyDraw body) {
         return BeingSprites.skeleton(body, EnemyBeings.of(body.look()));
+    }
+
+    /**
+     * A soft glow of {@code color} round {@code body}'s outline as it is drawn now, never over it, reaching {@code reach}
+     * body radii out and {@code alpha} opaque; kept as a picture, so it costs one picture to draw.
+     */
+    public static void paintHalo(Graphics2D g2, EnemyBodyDraw body, Color color, float reach, float alpha) {
+        BeingSprites.paintHalo(g2, body, EnemyBeings.of(body.look()), color, reach, alpha);
     }
 
     static void paint(Graphics2D g2, EnemyBodyDraw body, SceneLight light) {

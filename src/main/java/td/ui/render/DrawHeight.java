@@ -22,17 +22,17 @@ enum DrawHeight {
             // The kinds every frame holds most of come first: the switch tries its cases in turn.
             case TowerGroundDraw _ -> GROUND;
             case TowerSpriteDraw _, EnemyBodyDraw _ -> STANDING;
-            case EnemyBarsDraw _, EnemyDotsDraw _, RankBadgeDraw _, AffixPipsDraw _, HexRuneDraw _, MissMarkDraw _,
+            case EnemyBarsDraw _, EnemyDotsDraw _, RankBadgeDraw _, AffixPipsDraw _, MissMarkDraw _,
                  TollMarkDraw _, SilenceMarkDraw _, TowerStatusDraw _, RefundMarkDraw _, UpgradeArrowDraw _ -> SIGNAL;
             case EnemyRingDraw ring -> ring.look() == MarkerLook.SELECTION ? SIGNAL : GROUND;
             case BlastGroundDraw _, SplashDraw _, RingDraw _, ShadowDraw _, WardOutlineDraw _, IceWakeDraw _,
                  SpellBlastDraw _, LightEdgeDraw _ -> GROUND;
             case ZoneDetailDraw _, ZoneGroundPieceDraw _, EnemyFadeDraw _, EnemyEmissionDraw _, EnemyTintDraw _,
-                 EnemyIceDraw _, EnemyEggDraw _, EnemyBurstDraw _, EffectPulseDraw _, CastReleaseDraw _, CritSparkDraw _, ShockDraw _,
+                 EnemyIceDraw _, EnemyEggDraw _, EnemyBurstDraw _, EffectPulseDraw _, CastReleaseDraw _, CritSparkDraw _,
                  ExecutionDraw _, LitEnemyDraw _, CasingDraw _, SteamDraw _, ShellCarryDraw _, MuzzleBlastDraw _,
                  FootDustDraw _, PumpSteamDraw _, EmbersDraw _ -> STANDING;
             case BeamDraw _, TracerDraw _, BulletDraw _, LaserDraw _, FlameDraw _, CannonballDraw _,
-                 SpellOrbDraw _, CurseDraw _ -> LOW_AIR;
+                 SpellOrbDraw _, CurseDraw _, ShockDraw _, HexAuraDraw _, DoomHeadDraw _ -> LOW_AIR;
             case BlastDraw blast -> blast.look() == BlastLook.NUKE ? HIGH_AIR : LOW_AIR;
             case NestDraw _, FlockDraw _, MissileDraw _, SmokeDraw _, ThunderboltDraw _ -> HIGH_AIR;
         };

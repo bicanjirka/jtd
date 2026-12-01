@@ -2,5 +2,5 @@ package td.ui.render;
 
 /** A spellcasting Burst's spell, from the orb in flight to what it does where it lands. */
 public sealed interface SpellDraw extends TowerEffectDraw permits SpellOrbDraw, CurseDraw, ShockDraw, ThunderboltDraw,
-        SpellBlastDraw {
+        SpellBlastDraw, HexAuraDraw, DoomHeadDraw {
 }

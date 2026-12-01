@@ -158,7 +158,9 @@ at all at an even split up to full strength against a one-type defence.
 ### Status effects
 
 Towers and enemy abilities put timed effects on enemies. A burning enemy burns, a frozen one is inside ice and a
-shielded one is inside a bubble. Effects with no picture show as one small dot per group under the enemy: a debuff, a mark
+shielded one is inside a bubble. A hexed enemy glows round its outline in each hex's colour, brighter the stronger
+the hex: a Doom by what it will deal against the enemy's full health, a Blight by its slow; a Backlash flares as it
+strikes. A demon's head dives onto an enemy as its Doom comes due and bites as it deals. Effects with no picture show as one small dot per group under the enemy: a debuff, a mark
 that sets it up for another tower, or a buff. Selecting an enemy shows each effect as an icon whose tooltip says what it does.
 
 | Effect | Group | Side | What it does |

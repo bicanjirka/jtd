@@ -24,7 +24,6 @@ import td.ui.tower.BlastArt;
 import td.ui.tower.GroundArt;
 import td.ui.tower.NukeBlastArt;
 import td.ui.tower.ProjectilePainter;
-import td.ui.tower.SpellPainter;
 import td.ui.tower.TowerEffectPainter;
 import td.ui.tower.TowerGroundPainter;
 import td.ui.tower.TowerSprites;
@@ -47,7 +46,7 @@ import java.awt.RenderingHints;
 public final class Java2DFrameRenderer {
 
     private final GroundPainter groundPainter = new GroundPainter();
-    private final EnemyPainter enemies = new EnemyPainter(SpellPainter::paintRune);
+    private final EnemyPainter enemies = new EnemyPainter();
     private final GroundMarkPainter groundMarks = new GroundMarkPainter();
     private final ProjectilePainter projectiles = new ProjectilePainter();
     private final TowerEffectPainter towerEffects = new TowerEffectPainter(this.projectiles);

@@ -76,6 +76,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     public List<PlacedDraw> build() {
         this.obelisk.finish();
         this.scorcher.finish();
+        this.burst.finish();
         return this.frame.draws();
     }
 

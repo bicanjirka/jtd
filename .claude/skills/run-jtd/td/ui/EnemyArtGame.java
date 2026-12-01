@@ -1,6 +1,5 @@
 package td.ui;
 
-import td.ui.tower.SpellPainter;
 
 import td.ui.enemy.EnemyPainter;
 
@@ -17,7 +16,7 @@ import java.util.List;
  */
 public final class EnemyArtGame {
 
-    private static final EnemyPainter PAINTER = new EnemyPainter(SpellPainter::paintRune);
+    private static final EnemyPainter PAINTER = new EnemyPainter();
 
     private EnemyArtGame() {
     }

@@ -5,6 +5,7 @@ import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyLook;
 import td.ui.render.RankLook;
 
+import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -56,6 +57,9 @@ final class BeingSprites {
     private static final double OUTLINE_FLATNESS = 0.2;
     private static final double OUTLINE_STEP = 0.5;
     private static final int PADDING = 2;
+    private static final float HALO_STEPS_PER_RADIUS = 8f;
+    /** A halo's soft layers, widest first: each its share of the halo's reach and its opacity. */
+    private static final float[][] HALO_LAYERS = {{1f, 0.2f}, {0.65f, 0.4f}, {0.38f, 0.82f}};
     private static final int GHOST_FILL_ALPHA = 90;
     private static final float GHOST_RIM_SHARE = 0.1f;
 
@@ -92,10 +96,36 @@ final class BeingSprites {
     private record Size(int scaleSteps, int deviceSteps) {
     }
 
-    private record Key(int art, Size size, int facing, boolean ghost, SceneLight light) {
+    private record Key(int art, Size size, int facing, Coat coat, SceneLight light) {
 
-        static Key of(int art, Size size, int facing, boolean ghost, SceneLight light) {
-            return new Key(art, size, facing, ghost, light);
+        static Key of(int art, Size size, int facing, Coat coat, SceneLight light) {
+            return new Key(art, size, facing, coat, light);
+        }
+    }
+
+    /** What a picture shows of its being. */
+    private sealed interface Coat permits Skin, Halo {
+
+        /** How far past the being's outline the picture reaches, in body radii. */
+        float reach();
+    }
+
+    /** The being itself, solid or as its ghost. */
+    private enum Skin implements Coat {
+        SOLID, GHOST;
+
+        @Override
+        public float reach() {
+            return 0f;
+        }
+    }
+
+    /** A soft glow of colour {@code rgb} round the being's outline, reaching {@code reachSteps} out from it. */
+    private record Halo(int rgb, int reachSteps) implements Coat {
+
+        @Override
+        public float reach() {
+            return this.reachSteps / HALO_STEPS_PER_RADIUS;
         }
     }
 
@@ -113,6 +143,21 @@ final class BeingSprites {
         int step = Math.clamp((int) (gone * DEATH_STEPS) + 1, 1, DEATH_STEPS);
         int art = art(design, body.look(), body.rank(), GAIT_POSES * (CAST_STEPS + 1) * step);
         paintArt(g2, body, art, light, 1f, 1f - gone * gone);
+    }
+
+    /**
+     * A soft glow of {@code color} round {@code body}'s outline and never over it, reaching {@code reach} body radii out,
+     * {@code alpha} opaque.
+     */
+    static void paintHalo(Graphics2D g2, EnemyBodyDraw body, BeingDesign design, Color color, float reach, float alpha) {
+        int art = art(design, body.look(), body.rank(), gaitStep(body) + GAIT_POSES * castStep(body));
+        AffineTransform board = g2.getTransform();
+        boolean plain = EnemySprites.plain(board);
+        float device = EnemySprites.keptDevice(board, plain);
+        Size size = new Size(scaleSteps(body.scale()), Math.round(device * EnemySprites.DEVICE_STEPS_PER_UNIT));
+        Halo halo = new Halo(color.getRGB() & 0xffffff, Math.max(1, Math.round(reach * HALO_STEPS_PER_RADIUS)));
+        EnemySprites.place(g2, picture(Key.of(art, size, facing(body.headingRadians()), halo, SceneLight.none()), device,
+                body.look().ordinal()), body.x(), body.y(), plain, alpha);
     }
 
     /** What {@code body} covers on the board, in board pixels, for what is laid over it. */
@@ -191,11 +236,11 @@ final class BeingSprites {
         int facing = facing(body.headingRadians());
         long seed = body.look().ordinal();
         if (visibility > 0f) {
-            EnemySprites.place(g2, picture(Key.of(art, size, facing, false, light), device, seed), body.x(), body.y(), plain,
+            EnemySprites.place(g2, picture(Key.of(art, size, facing, Skin.SOLID, light), device, seed), body.x(), body.y(), plain,
                     visibility * alpha);
         }
         if (visibility < 1f) {
-            EnemySprites.place(g2, picture(Key.of(art, size, facing, true, light), device, seed), body.x(), body.y(), plain,
+            EnemySprites.place(g2, picture(Key.of(art, size, facing, Skin.GHOST, light), device, seed), body.x(), body.y(), plain,
                     (1f - visibility) * alpha);
         }
     }
@@ -272,6 +317,11 @@ final class BeingSprites {
         double facing = facingRadians(key.facing());
         Shape silhouette = BeingPainter.silhouette(being, facing, scale, seed);
         Rectangle2D reach = BeingPainter.bounds(being, silhouette, facing, scale);
+        if (key.coat().reach() > 0f) {
+            double out = key.coat().reach() * scale / 2 + 1;
+            reach = new Rectangle2D.Double(reach.getX() - out, reach.getY() - out, reach.getWidth() + out * 2,
+                    reach.getHeight() + out * 2);
+        }
         int centreX = (int) Math.ceil(-reach.getMinX() * device) + PADDING;
         int centreY = (int) Math.ceil(-reach.getMinY() * device) + PADDING;
         int width = centreX + (int) Math.ceil(reach.getMaxX() * device) + PADDING;
@@ -282,13 +332,27 @@ final class BeingSprites {
         g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
         g.translate(centreX, centreY);
         g.scale(device, device);
-        if (key.ghost()) {
-            ghost(g, BeingPainter.contour(being, facing, scale, seed), Math.max(1f / device, scale * GHOST_RIM_SHARE));
-        } else {
-            BeingPainter.paint(g, being, facing, scale, key.light(), seed);
+        switch (key.coat()) {
+            case Skin.SOLID -> BeingPainter.paint(g, being, facing, scale, key.light(), seed);
+            case Skin.GHOST -> ghost(g, BeingPainter.contour(being, facing, scale, seed),
+                    Math.max(1f / device, scale * GHOST_RIM_SHARE));
+            case Halo halo -> halo(g, BeingPainter.contour(being, facing, scale, seed), new Color(halo.rgb()),
+                    halo.reach() * scale);
         }
         g.dispose();
         return new EnemySprites.Sprite(image, centreX, centreY);
+    }
+
+    /** Soft strokes of {@code whole}'s edge, widest faintest, {@code reach} pixels out, then its inside cut away. */
+    private static void halo(Graphics2D g, Area whole, Color color, float reach) {
+        for (float[] layer : HALO_LAYERS) {
+            g.setStroke(new BasicStroke(reach * layer[0], BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g.setColor(new Color(color.getRed(), color.getGreen(), color.getBlue(), Math.round(layer[1] * 255)));
+            g.draw(whole);
+        }
+        g.setComposite(AlphaComposite.DstOut);
+        g.setColor(Color.BLACK);
+        g.fill(whole);
     }
 
     /** A hidden being: its silhouette in one pale tone, no light or shadow, its edge drawn whole. */

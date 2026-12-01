@@ -37,7 +37,7 @@ public final class MarkerLooks {
         colors.put(MarkerLook.FREEZE, new Color(150, 220, 255));
         colors.put(MarkerLook.DAZED, new Color(255, 235, 120));
         colors.put(MarkerLook.DOOM, new Color(190, 90, 255));
-        colors.put(MarkerLook.BLIGHT, new Color(140, 200, 60));
+        colors.put(MarkerLook.BLIGHT, new Color(70, 214, 168));
         colors.put(MarkerLook.BACKLASH, new Color(255, 70, 120));
         colors.put(MarkerLook.SILENCED, new Color(170, 120, 255));
         colors.put(MarkerLook.ANCHORED, new Color(150, 150, 170));

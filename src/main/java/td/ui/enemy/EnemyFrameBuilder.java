@@ -30,7 +30,6 @@ import td.ui.render.EnemyRingDraw;
 import td.ui.render.EnemyTintDraw;
 import td.ui.render.EnemyTintLook;
 import td.ui.render.HexGlyph;
-import td.ui.render.HexRuneDraw;
 import td.ui.render.IceLook;
 import td.ui.render.MarkerLook;
 import td.ui.render.PlacedDraw;
@@ -63,7 +62,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     static {
         for (EffectKind kind : EffectKind.values()) {
             if (kind.category() == EffectCategory.HEX && !RUNES.containsKey(kind)) {
-                throw new IllegalStateException("No rune for the hex " + kind);
+                throw new IllegalStateException("No glyph for the hex " + kind);
             }
         }
     }
@@ -104,10 +103,6 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     private static final float SELECTION_RING_ALPHA = 0.9f;
     // Always on and only a few enemies have it, so it can stay faint: it says which towers are being harmed.
     private static final float DISRUPTION_RING_ALPHA = 0.2f;
-    /** Runes sit in a row over the body; their size is fixed. */
-    private static final float RUNE_ROW_OFFSET_FRACTION = 0.6f;
-    private static final float RUNE_FIXED_SCALE = 2.75f;
-    private static final float RUNE_SPACING = 9.5f;
     /** Toll's ring has a segment for each stack a plain field builds, just outside the selection ring. */
     private static final int TOLL_SEGMENTS = 5;
     private static final float TOLL_RING_MARGIN = 2f;
@@ -427,7 +422,6 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         for (int i = this.badgeDraws.size() - badged; i < this.badgeDraws.size(); i++) {
             this.place(this.badgeDraws.get(i));
         }
-        this.runes(active, x, middle - scale * RUNE_ROW_OFFSET_FRACTION);
         this.addIfAny(this.markDraws, EnemyMomentFrameBuilder.missMark(mob, x + scale, middle, this.gameTime));
         float below = y + beneath;
         boolean dotted = this.dots(active, x, below + DOT_GAP, visibility);
@@ -494,23 +488,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
 
 
 
-    /** A rune for each hex on {@code mob}, in a row centred on {@code (x, y)}. */
-    private void runes(Set<EffectKind> active, float x, float y) {
-        if (active.isEmpty()) {
-            return;
-        }
-        List<HexGlyph> glyphs = active.stream()
-                .map(EnemyFrameBuilder::runeFor)
-                .flatMap(Optional::stream)
-                .toList();
-        float left = x - RUNE_SPACING * (glyphs.size() - 1) / 2f;
-        for (int i = 0; i < glyphs.size(); i++) {
-            this.add(this.markDraws, new HexRuneDraw(glyphs.get(i), left + RUNE_SPACING * i, y, RUNE_FIXED_SCALE,
-                    this.animationSeconds));
-        }
-    }
-
-    /** The rune a hex is drawn as; empty for every other kind. */
+    /** The glyph a hex is drawn as, its curse's rune and its aura's colour; empty for every other kind. */
     public static Optional<HexGlyph> runeFor(EffectKind kind) {
         return Optional.ofNullable(RUNES.get(kind));
     }
@@ -525,7 +503,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             // Drawn on the enemy.
             case BURN, SOULFIRE, POISON, BLEEDING, HEAL, SHIELD, CHILL, FREEZE, DAZED, INVISIBLE, TOLL,
                  SILENCED, EXPOSED -> Optional.empty();
-            // A rune.
+            // Its aura, which its Hexer draws.
             case DOOM, BLIGHT, BACKLASH -> Optional.empty();
             // The Info pane's, or the field on the ground says it.
             case SCORCHED, SICKENED, REVEALED, ANCHORED, DRAGGED, DEAD_ZONE -> Optional.empty();
