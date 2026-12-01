@@ -2,6 +2,7 @@ package td;
 
 import td.cell.CellGrid;
 import td.economy.EconomyDelta;
+import td.effect.EffectCategory;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyObservation;
@@ -33,7 +34,8 @@ import java.util.Set;
  * the paint. Each measured pass plays the same seeded game, so its passes differ only by what else the machine does:
  * a figure is judged by the median of the passes' p99, printed with their spread. A tool run on demand, not a test. The argument {@code zones} fills the board with only the
  * towers that leave ground zones, each with the upgrades that make the most of them; {@code beacons} fills it with
- * Beacons among the towers they light, each Beacon with every node; {@code observe=one}
+ * Beacons among the towers they light, each Beacon with every node; {@code hexes} fills it with Hexers casting every
+ * hex among towers that burn and shoot; {@code observe=one}
  * keeps one enemy observed and {@code observe=all} every enemy, each writing its trace to the log as the
  * dev panel's Observe does. Only unobserved play must keep the budget: an observed run shows what a trace costs.
  * {@code --jfr} records the measured passes with Flight Recorder and prints where the time and allocations go.
@@ -70,23 +72,27 @@ public final class PerformanceHarness {
     private int painted = 0;
     private int measured = 0;
     private int passesMeasured = 0;
-    private final boolean zonesOnly;
-    private final boolean beacons;
+    private final Loadout loadout;
     private final Observed observed;
     private final boolean profiled;
     private int peakEnemies = 0;
     private int peakZones = 0;
+    private int peakHexed = 0;
     private int towerCount = 0;
 
     private static final List<TowerFactory.Type> ZONE_TOWERS = List.of(TowerFactory.Type.MORTAR);
     private static final List<TowerFactory.Type> BEACON_TOWERS = List.of(TowerFactory.Type.BEACON, TowerFactory.Type.SNIPER,
             TowerFactory.Type.BURST, TowerFactory.Type.MORTAR);
+    private static final List<TowerFactory.Type> HEX_TOWERS = List.of(TowerFactory.Type.BURST, TowerFactory.Type.SCORCHER,
+            TowerFactory.Type.BURST, TowerFactory.Type.SNIPER, TowerFactory.Type.BURST, TowerFactory.Type.MORTAR);
     // Barrage, Napalm and Flare for the Mortar.
     private static final Set<String> ZONE_UPGRADES = Set.of("mortar.barrage", "mortar.napalm", "mortar.flare");
+    // Every hex, two at a cast, and jumping on as their carriers die.
+    private static final Set<String> HEX_UPGRADES = Set.of("burst.hex_of_doom", "burst.hex_of_blight",
+            "burst.hex_of_backlash", "burst.twin_hex", "burst.contagion");
 
-    private PerformanceHarness(boolean zonesOnly, boolean beacons, Observed observed, boolean profiled) {
-        this.zonesOnly = zonesOnly;
-        this.beacons = beacons;
+    private PerformanceHarness(Loadout loadout, Observed observed, boolean profiled) {
+        this.loadout = loadout;
         this.observed = observed;
         this.profiled = profiled;
     }
@@ -101,7 +107,9 @@ public final class PerformanceHarness {
         }
         LevelDefinition level = new BuiltInLevelCatalog().levels().stream()
                 .max(Comparator.comparingInt(PerformanceHarness::buildableCells)).orElseThrow();
-        if (!new PerformanceHarness(given.contains("zones"), given.contains("beacons"), observed, given.contains("--jfr")).run(level)) {
+        Loadout loadout = given.contains("zones") ? Loadout.ZONES : given.contains("beacons") ? Loadout.BEACONS
+                : given.contains("hexes") ? Loadout.HEXES : Loadout.EVERY_TOWER;
+        if (!new PerformanceHarness(loadout, observed, given.contains("--jfr")).run(level)) {
             System.exit(1);
         }
     }
@@ -118,7 +126,7 @@ public final class PerformanceHarness {
 
         System.out.println("=== Performance report: " + level.name() + " ===");
         System.out.println("Towers: " + this.towerCount + ", peak alive enemies: " + this.peakEnemies
-                + ", peak zones: " + this.peakZones + ", measured ticks: " + this.measured + ", observed: "
+                + ", peak zones: " + this.peakZones + ", peak hexed: " + this.peakHexed + ", measured ticks: " + this.measured + ", observed: "
                 + this.observed.name().toLowerCase(Locale.ROOT));
         boolean tickOk = printMillis("Tick", this.tickNanos, this.measuredEnds, TICK_P99_BUDGET_MILLIS);
         boolean frameOk = printMillis("Frame build", this.frameNanos, this.measuredEnds, FRAME_P99_BUDGET_MILLIS);
@@ -141,20 +149,24 @@ public final class PerformanceHarness {
         FramePaintTimer painter = new FramePaintTimer();
         engine.loadLevel(level);
         engine.getGameWorld().economy().apply(EconomyDelta.credits(GRANTED_CREDITS));
-        this.towerCount = fillBoard(engine, this.zonesOnly ? ZONE_TOWERS
-                : this.beacons ? BEACON_TOWERS : List.of(TowerFactory.Type.values()));
-        if (this.zonesOnly) {
-            engine.getGameWorld().playtestRules().setUpgradeGatesIgnored(true);
-            engine.getTowers().forEach(PerformanceHarness::buyZoneUpgrades);
-        }
-        if (this.beacons) {
-            engine.getGameWorld().playtestRules().setUpgradeGatesIgnored(true);
-            engine.getTowers().stream().filter(tower -> tower.getType() == TowerFactory.Type.BEACON)
+        this.towerCount = fillBoard(engine, switch (this.loadout) {
+            case EVERY_TOWER -> List.of(TowerFactory.Type.values());
+            case ZONES -> ZONE_TOWERS;
+            case BEACONS -> BEACON_TOWERS;
+            case HEXES -> HEX_TOWERS;
+        });
+        engine.getGameWorld().playtestRules().setUpgradeGatesIgnored(true);
+        switch (this.loadout) {
+            case EVERY_TOWER -> {
+            }
+            case ZONES -> engine.getTowers().forEach(tower -> buyUpgrades(tower, ZONE_UPGRADES));
+            case BEACONS -> engine.getTowers().stream().filter(tower -> tower.getType() == TowerFactory.Type.BEACON)
                     .forEach(PerformanceHarness::buyEverything);
+            case HEXES -> engine.getTowers().stream().filter(tower -> tower.getType() == TowerFactory.Type.BURST)
+                    .forEach(tower -> buyUpgrades(tower, HEX_UPGRADES));
         }
 
         Tower inspected = engine.getTowers().getFirst();
-        engine.getGameWorld().playtestRules().setUpgradeGatesIgnored(true);
         List<UpgradeNode> offered = inspected.offeredUpgrades();
         while (!offered.isEmpty() && inspected.buyUpgrade(offered.getFirst())) {
             offered = inspected.offeredUpgrades();
@@ -189,6 +201,10 @@ public final class PerformanceHarness {
                 this.measured++;
                 this.peakEnemies = Math.max(this.peakEnemies, engine.getGameWorld().enemies().aliveCount());
                 this.peakZones = Math.max(this.peakZones, engine.getGameWorld().zones().zones().size());
+                this.peakHexed = Math.max(this.peakHexed, (int) Arrays.stream(engine.getGameWorld().enemies().getEnemies())
+                        .filter(enemy -> enemy.activeEffectKinds().stream()
+                                .anyMatch(kind -> kind.category() == EffectCategory.HEX))
+                        .count());
             }
         }
         if (record) {
@@ -219,6 +235,11 @@ public final class PerformanceHarness {
         NONE, ONE, ALL
     }
 
+    /** What fills the board: one of every tower, or a set that stresses one kind of visual. */
+    private enum Loadout {
+        EVERY_TOWER, ZONES, BEACONS, HEXES
+    }
+
     /** The first enemy still alive, which a click would select. */
     private static Optional<EnemyMob> firstAlive(GameEngine engine) {
         return Arrays.stream(engine.getGameWorld().enemies().getEnemies()).filter(EnemyMob::validTarget).findFirst();
@@ -231,9 +252,10 @@ public final class PerformanceHarness {
         }
     }
 
-    private static void buyZoneUpgrades(Tower tower) {
+    /** Buys each of {@code ids} the tower has, with the nodes on the way to it. */
+    private static void buyUpgrades(Tower tower, Set<String> ids) {
         for (UpgradeNode node : tower.upgradeTree().nodes()) {
-            if (ZONE_UPGRADES.contains(node.id())) {
+            if (ids.contains(node.id())) {
                 tower.upgradeTree().pathTo(node).forEach(tower::buyUpgrade);
             }
         }
