@@ -10,14 +10,16 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 
 - **An enemy in the fire as a silhouette** (`docs/features/shipped/FEATURE-board-draw-layers.md`, "Still wanted"):
   an enemy deep in a burning ground darkens to a silhouette among the flames. Not started.
-- **Towers in the beings' hand** (`docs/features/shipped/FEATURE-enemy-visual-revamp.md`, "Still open"): enemies are
-  round, painted beings and towers flat-toned prisms; whether the towers are repainted to match. Not decided.
+- **Towers in the beings' hand** (`docs/features/FEATURE-tower-visual-revamp.md`): towers repainted as painted works
+  with a lamp, a life of their own, a look for each pick and node, and a fifth tier (500 XP, no nodes yet). Reviewed;
+  ready for implementation.
 - **Balance after the next-gen towers** (`docs/features/FEATURE-balance-after-next-gen-towers.md`): the second pass,
   played by the built towers: the game's absolute difficulty, the floor and ceiling in play, lives, the bosses.
   Request written; the towers are built.
 - **The White tower** (`docs/features/shipped/FEATURE-tower-visual-polish.md`): a third Aerie identity, pure and white; its
-  look (`TowerLook.WHITE`, eagles for birds) comes with the visual polish, unused on purpose. It needs a name, a node
-  and a missile of its own. Idea only.
+  look (`TowerLook.WHITE`, eagles for birds) comes with the visual polish, unused on purpose. It will be a Tier IV
+  node, as will Bloodstone, a blend of Ruby and Shade (`docs/features/FEATURE-tower-visual-revamp.md`); each needs
+  its node and a missile of its own, and the White tower a name. Idea only.
 - **A tower node that breaks casts by hitting**: the hit interrupt from enemy casting, adopted by an upgrade node.
   Idea only.
 - **Casts that shorten with rank**: a Boss winds up faster than a Grunt. Idea only.

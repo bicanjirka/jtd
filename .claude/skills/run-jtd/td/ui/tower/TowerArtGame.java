@@ -43,6 +43,32 @@ public final class TowerArtGame {
                 java.util.Collections.nCopies(count, missile(kind)), Math.toRadians(phaseDegrees), 0.12f, bright));
     }
 
+    /**
+     * The game's birds of {@code flock} ("terns", "embers", "crows", "eagles") circling ({@code x}, {@code y}) in pixels,
+     * a cell {@code cellPixels} wide, settled in, at {@code seconds} on the wall clock.
+     */
+    public static void paintBirds(Graphics2D g, String flock, int count, double x, double y, double cellPixels,
+                                  double seconds, int seed) {
+        td.ui.render.FlockLook look = switch (flock) {
+            case "embers" -> td.ui.render.FlockLook.EMBERS;
+            case "crows" -> td.ui.render.FlockLook.CROWS;
+            case "eagles" -> td.ui.render.FlockLook.EAGLES;
+            default -> td.ui.render.FlockLook.TERNS;
+        };
+        TowerLifeArt.birds(g, new td.ui.render.FlockDraw(look, count, (float) x, (float) y, (float) cellPixels,
+                (float) seconds, seed, 1f, 0f));
+    }
+
+    /** How many birds of {@code flock} the game sends to a tower of {@code tier}. */
+    public static int birdCount(String flock, int tier) {
+        return TowerLifeArt.birdCount(switch (flock) {
+            case "embers" -> td.ui.render.FlockLook.EMBERS;
+            case "crows" -> td.ui.render.FlockLook.CROWS;
+            case "eagles" -> td.ui.render.FlockLook.EAGLES;
+            default -> td.ui.render.FlockLook.TERNS;
+        }, tier);
+    }
+
     /** The "an upgrade is ready" arrow round the pen's origin. */
     public static void paintUpgradeArrow(Graphics2D g) {
         TowerGroundPainter.paintUpgradeArrow(g, 1, EffectLooks.color(EffectLook.UPGRADE_READY));
