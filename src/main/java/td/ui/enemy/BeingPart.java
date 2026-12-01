@@ -65,32 +65,50 @@ sealed interface BeingPart permits BeingPart.Ball, BeingPart.Limb, BeingPart.Pla
     record Bite(BeingPoint at, double radius) {
     }
 
-    /** A ball swept from one place to another, changing its radius on the way: a body, an arm, a tail, a hood's tip. */
+    /**
+     * A ball swept from one place to another, changing its radius on the way: a body, an arm, a tail, a hood's tip. An
+     * {@code upright} one is held square to the eye whichever way the being faces: it goes where the being goes but never
+     * turns with it, as a sign is held up to be read.
+     */
     record Limb(BeingPoint from, double fromRadius, BeingPoint to, double toRadius, Color color, Material material,
-            double alpha) implements BeingPart {
+            double alpha, boolean upright) implements BeingPart {
 
         static Limb soft(BeingPoint from, double fromRadius, BeingPoint to, double toRadius, Color color) {
-            return new Limb(from, fromRadius, to, toRadius, color, Material.SOFT, 1);
+            return new Limb(from, fromRadius, to, toRadius, color, Material.SOFT, 1, false);
         }
 
         Limb as(Material other) {
-            return new Limb(this.from, this.fromRadius, this.to, this.toRadius, this.color, other, this.alpha);
+            return new Limb(this.from, this.fromRadius, this.to, this.toRadius, this.color, other, this.alpha, this.upright);
         }
 
         Limb withAlpha(double opacity) {
-            return new Limb(this.from, this.fromRadius, this.to, this.toRadius, this.color, this.material, opacity);
+            return new Limb(this.from, this.fromRadius, this.to, this.toRadius, this.color, this.material, opacity,
+                    this.upright);
+        }
+
+        Limb heldUpright() {
+            return new Limb(this.from, this.fromRadius, this.to, this.toRadius, this.color, this.material, this.alpha, true);
         }
 
         @Override
         public Limb turned(double cos, double sin, double by) {
-            return new Limb(this.from.turned(cos, sin, by), this.fromRadius, this.to.turned(cos, sin, by), this.toRadius,
-                    this.color, this.material, this.alpha);
+            if (!this.upright) {
+                return new Limb(this.from.turned(cos, sin, by), this.fromRadius, this.to.turned(cos, sin, by), this.toRadius,
+                        this.color, this.material, this.alpha, false);
+            }
+            double hx = (this.to.x() - this.from.x()) / 2;
+            double hy = (this.to.y() - this.from.y()) / 2;
+            double hz = (this.to.z() - this.from.z()) / 2;
+            BeingPoint middle = new BeingPoint(this.from.x() + hx, this.from.y() + hy, this.from.z() + hz).turned(cos, sin, by);
+            return new Limb(new BeingPoint(middle.x() - hx, middle.y() - hy, middle.z() - hz), this.fromRadius,
+                    new BeingPoint(middle.x() + hx, middle.y() + hy, middle.z() + hz), this.toRadius, this.color, this.material,
+                    this.alpha, true);
         }
 
         @Override
         public Limb squashed(double height, double width) {
             return new Limb(this.from.squashed(height, width), this.fromRadius, this.to.squashed(height, width), this.toRadius,
-                    this.color, this.material, this.alpha);
+                    this.color, this.material, this.alpha, this.upright);
         }
     }
 

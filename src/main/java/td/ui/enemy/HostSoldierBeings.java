@@ -155,8 +155,8 @@ final class HostSoldierBeings {
         if (pose.atLeast(RankLook.ELITE)) {
             b.lamp(px, py, top - 0.42, 0.08, GOLD);
         }
-        b.beam(px - arm, py, top, px + arm, py, top, 0.1, lamp)
-                .beam(px, py - arm, top, px, py + arm, top, 0.1, lamp)
+        b.uprightBeam(px - arm, py, top, px + arm, py, top, 0.1, lamp)
+                .beam(px, py, top - arm / BeingPainter.LIFT, px, py, top + arm / BeingPainter.LIFT, 0.1, lamp)
                 .halo(px, py, top, 0.7 + 1.0 * cast, robe, 0.45 + 0.3 * cast)
                 .shadow(0.76);
         return b.sinking(pose.death());
@@ -234,15 +234,15 @@ final class HostSoldierBeings {
         return b.shadow(0.95).sinking(pose.death());
     }
 
-    /** A tiny messenger at a sprint in a small green cap, its satchel bouncing at its hip. */
+    /** A tiny messenger at a sprint in a small lime cap, its satchel bouncing at its hip. */
     private static Being courier(BeingPose pose) {
         double step = pose.step();
         double bob = 0.1 * Math.abs(step);
         double sway = 0.04 * step;
-        Color coat = new Color(189, 247, 139);
-        Color cloth = new Color(136, 200, 96);
-        Color boot = new Color(62, 104, 46);
-        Color dark = new Color(32, 62, 28);
+        Color coat = new Color(208, 236, 120);
+        Color cloth = new Color(160, 198, 90);
+        Color boot = new Color(84, 108, 34);
+        Color dark = new Color(44, 60, 18);
         Color leather = new Color(176, 124, 76);
         BeingSketch b = new BeingSketch()
                 .ball(0.14 + 0.44 * step, 0.18, 0.12 + 0.12 * Math.max(0, step), 0.13, boot)
@@ -309,7 +309,10 @@ final class HostSoldierBeings {
         return b.shadow(0.66).sinking(pose.death());
     }
 
-    /** A paladin in ivory under a tall great helm, its pointed heater shield bearing a violet diamond. */
+    /**
+     * A paladin in ivory under a tall great helm, two eyes glowing in the dark of its visor slit, its pointed heater shield
+     * bearing a violet diamond.
+     */
     private static Being templar(BeingPose pose) {
         double step = pose.step();
         double cast = pose.cast();
@@ -332,7 +335,8 @@ final class HostSoldierBeings {
             b.ball(-0.06, 0.48 + sway, 1.08 + bob, 0.22, ivory).ball(-0.06, -0.48 + sway, 1.08 + bob, 0.22, ivory);
         }
         b.limb(-0.02, sway * 1.4, 1.26 + bob, 0.48, -0.02, sway * 1.6, 1.86 + bob, 0.48, ivory)
-                .head(0.01, sway * 1.5, 1.6 + bob, 0.48, ivory, hostFace(visor, 0.5, 0.12, 0.42, 0.12));
+                .head(0.01, sway * 1.5, 1.6 + bob, 0.48, ivory,
+                        Face.slit(visor, 0.5, Face.Eyes.glowing(0.085, 0.42, 0.62, HOST_EYES)));
         if (pose.atLeast(RankLook.ELITE)) {
             double plume = pose.atLeast(RankLook.BOSS) ? 1.3 : 1;
             b.limb(-0.04, sway * 1.8, 2.3 + bob, 0.15 * plume, -0.46 * plume, sway * 2.4, 2.5 + bob + 0.1 * plume, 0.06, violet);

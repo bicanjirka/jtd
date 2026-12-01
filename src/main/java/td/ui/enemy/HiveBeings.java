@@ -37,7 +37,10 @@ final class HiveBeings {
                 EnemyLook.WARDEN_EGG, HiveBeings::wardenEgg);
     }
 
-    /** A plump hornet: one dark band round its middle, a big-eyed head, wings a blur over its shadow. */
+    /**
+     * A sleek hornet: a thin waist, then one long orange abdomen tapering to a point with a single dark band across it,
+     * a big-eyed head, small faint wings blurring over its back.
+     */
     private static Being hornet(BeingPose pose) {
         double gone = pose.death();
         double beat = gone > 0 ? 0.6 : Math.cos(4 * Math.PI * pose.gait());
@@ -45,23 +48,25 @@ final class HiveBeings {
         Color head = new Color(246, 176, 76);
         Color dark = new Color(64, 40, 28);
         Color eye = new Color(40, 24, 18);
+        double z = 0.42;
         BeingSketch b = new BeingSketch()
                 .hover((0.5 + 0.08 * Math.sin(2 * Math.PI * pose.gait())) * (1 - gone))
-                .limb(-0.9, 0, 0.36, 0.11, -1.26, 0, 0.3, 0.02, dark)
-                .limb(-0.18, 0, 0.4, 0.42, -0.74, 0, 0.36, 0.27, shell)
-                .limb(-0.4, 0, 0.4, 0.4, -0.56, 0, 0.39, 0.35, dark);
+                .limb(0.1, 0, z + 0.02, 0.1, -0.3, 0, z, 0.1, shell)
+                .limb(-0.52, 0, z, 0.34, -0.8, 0, z - 0.02, 0.38, shell)
+                .limb(-0.8, 0, z - 0.02, 0.38, -1.48, 0, z - 0.1, 0.03, shell);
+        ring(b, dark, 0.2, -0.78, z - 0.02, 1, 0, 0.37);
         if (pose.atLeast(RankLook.ELITE)) {
-            b.limb(-0.62, 0, 0.42, 0.3, -0.7, 0, 0.41, 0.26, dark);
+            ring(b, dark, 0.1, -1.08, z - 0.05, 1, 0, 0.24);
         }
-        b.ball(0.14, 0, 0.44, 0.35, dark)
+        b.ball(0.24, 0, z + 0.04, 0.28, shell)
                 .limb(0.72, 0.14, 0.72, 0.04, 1.0, 0.3, 0.92, 0.055, dark)
                 .limb(0.72, -0.14, 0.72, 0.04, 1.0, -0.3, 0.92, 0.055, dark)
-                .head(0.56, 0, 0.46, 0.36, head, Face.bare(Face.Eyes.dark(0.13, 0.62, 0.5, eye)));
+                .head(0.58, 0, 0.46, 0.36, head, Face.bare(Face.Eyes.dark(0.13, 0.62, 0.5, eye)));
         double tilt = Math.toRadians(18 + 30 * beat);
         for (int side = -1; side <= 1; side += 2) {
-            double[] out = {-0.18, side * 0.46 * Math.cos(tilt), 0.46 * Math.sin(tilt)};
-            double[] along = {0.24, side * 0.08, 0};
-            b.wing(0.02 + out[0], side * 0.3 + out[1], 0.78 + out[2], out, along, WAX, 0.6 * (1 - gone));
+            double[] out = {-0.12, side * 0.28 * Math.cos(tilt), 0.28 * Math.sin(tilt)};
+            double[] along = {0.15, side * 0.05, 0};
+            b.wing(0.02 + out[0], side * 0.26 + out[1], 0.84 + out[2], out, along, WAX, 0.38 * (1 - gone));
         }
         return b.shadow(0.6).done();
     }
@@ -90,13 +95,14 @@ final class HiveBeings {
         double hx = 0.4;
         double hz = 0.66 + bob;
         b.head(hx, 0, hz, 0.52, red, Face.bare(Face.Eyes.glowing(0.085, 0.5, 0.36, eyes)));
-        for (int i = 0; i < 8; i++) {
-            double a = 2 * Math.PI * i / 8;
-            b.limb(hx + 0.3 * Math.cos(a), 0.3 * Math.sin(a), hz + 0.36, 0.11, hx + 0.66 * Math.cos(a), 0.66 * Math.sin(a), hz + 0.66,
-                    0.02, lite);
+        // A crown: thorns standing upright in a ring round the gem, none leaning out, so the head reads as a queen's.
+        for (int i = 0; i < 5; i++) {
+            double a = 2 * Math.PI * i / 5;
+            b.limb(hx + 0.3 * Math.cos(a), 0.3 * Math.sin(a), hz + 0.36, 0.12, hx + 0.32 * Math.cos(a), 0.32 * Math.sin(a), hz + 1.05,
+                    0.025, lite);
         }
-        b.lamp(hx, 0, hz + 0.56, 0.15, gold)
-                .halo(hx, 0, hz + 0.56, 0.45, gold, 0.5)
+        b.lamp(hx, 0, hz + 0.58, 0.17, gold)
+                .halo(hx, 0, hz + 0.58, 0.5, gold, 0.55)
                 .shadow(1.0);
         return b.sinking(pose.death());
     }
@@ -132,15 +138,18 @@ final class HiveBeings {
         return b.shadow(0.62).done();
     }
 
-    /** A big glossy beetle in amber: a domed shell split down its middle, a small horned head, six short legs striding. */
+    /**
+     * A big beetle in bright amber: a domed shell split down its middle, a small head with a dark horn, six short dark
+     * legs striding.
+     */
     private static Being hiveGuard(BeingPose pose) {
         double step = pose.step();
         double bob = 0.03 * Math.abs(step);
-        Color shell = new Color(178, 110, 38);
-        Color under = new Color(104, 60, 22);
-        Color head = new Color(150, 92, 34);
-        Color seam = new Color(70, 40, 12);
-        Color horns = new Color(222, 168, 88);
+        Color shell = new Color(240, 168, 64);
+        Color under = new Color(150, 92, 34);
+        Color head = new Color(206, 128, 48);
+        Color seam = new Color(92, 54, 20);
+        Color horns = DARK;
         BeingSketch b = new BeingSketch();
         for (int i = 0; i < 3; i++) {
             double swing = 0.12 * step * (i % 2 == 0 ? 1 : -1);
@@ -213,8 +222,8 @@ final class HiveBeings {
         if (pose.atLeast(RankLook.ELITE)) {
             b.lamp(px, py, top - 0.42, 0.08, pose.atLeast(RankLook.BOSS) ? QUEEN : GOLD);
         }
-        b.beam(px - arm, py, top, px + arm, py, top, 0.11, cross)
-                .beam(px, py - arm, top, px, py + arm, top, 0.11, cross)
+        b.uprightBeam(px - arm, py, top, px + arm, py, top, 0.11, cross)
+                .beam(px, py, top - arm / BeingPainter.LIFT, px, py, top + arm / BeingPainter.LIFT, 0.11, cross)
                 .halo(px, py, top, 0.7 + 1.0 * cast, AMBER, 0.45 + 0.3 * cast)
                 .shadow(0.8);
         return b.sinking(gone);

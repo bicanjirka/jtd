@@ -4,19 +4,30 @@ import java.awt.Color;
 import java.util.Optional;
 
 /**
- * What a head shows on the side it faces: a dark patch (a hood's opening, a visor) of {@code patchSize} of the head, if
- * it has one, and a pair of eyes.
+ * What a head shows on the side it faces: a dark patch of {@code patchSize} of the head, if it has one, in the shape of
+ * its {@code opening}, and a pair of eyes.
  */
-record Face(Optional<Color> patch, double patchSize, Eyes eyes) {
+record Face(Optional<Color> patch, double patchSize, Opening opening, Eyes eyes) {
+
+    /** The patch's shape: a hood's round opening, or a helm's slit running round the head through both eyes. */
+    enum Opening {
+        ROUND,
+        SLIT
+    }
 
     /** Eyes in the dark of a hood or a visor. */
     static Face hooded(Color patch, double patchSize, Eyes eyes) {
-        return new Face(Optional.of(patch), patchSize, eyes);
+        return new Face(Optional.of(patch), patchSize, Opening.ROUND, eyes);
+    }
+
+    /** Eyes in the dark of a helm's slit, {@code height} of the head tall. */
+    static Face slit(Color patch, double height, Eyes eyes) {
+        return new Face(Optional.of(patch), height, Opening.SLIT, eyes);
     }
 
     /** Eyes on the head itself. */
     static Face bare(Eyes eyes) {
-        return new Face(Optional.empty(), 0, eyes);
+        return new Face(Optional.empty(), 0, Opening.ROUND, eyes);
     }
 
     /**

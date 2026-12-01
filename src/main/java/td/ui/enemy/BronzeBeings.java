@@ -117,10 +117,11 @@ final class BronzeBeings {
         b.head(hx, hy, hz, 0.58, hide, Face.bare(Face.Eyes.glowing(0.09, 0.55, 0.38, RED_EYES)))
                 .ball(hx + 0.44, hy, hz - 0.18, 0.3, muzzle)
                 .ball(hx + 0.62, hy, hz - 0.36, 0.1, GOLD);
+        // Horns kept nearly level, swept out and forward: seen from above they stay a pair in every facing.
         for (int side = -1; side <= 1; side += 2) {
-            double tipX = hx + 0.12 + 0.3 * cast;
-            b.limb(hx - 0.02, hy + side * 0.42, hz + 0.24, 0.17, hx + 0.02, hy + side * 0.94, hz + 0.4, 0.11, HORN)
-                    .limb(hx + 0.02, hy + side * 0.94, hz + 0.4, 0.11, tipX, hy + side * 1.0, hz + 1.2 - 0.3 * cast, 0.03, HORN);
+            double tipX = hx + 0.42 + 0.2 * cast;
+            b.limb(hx - 0.04, hy + side * 0.4, hz + 0.24, 0.17, hx + 0.02, hy + side * 0.92, hz + 0.26, 0.11, HORN)
+                    .limb(hx + 0.02, hy + side * 0.92, hz + 0.26, 0.11, tipX, hy + side * 1.14, hz + 0.34 - 0.2 * cast, 0.035, HORN);
         }
         if (cast > 0) {
             for (int side = -1; side <= 1; side += 2) {
@@ -141,8 +142,9 @@ final class BronzeBeings {
         double gone = pose.death();
         double sway = 0.08 * step;
         double bob = 0.05 * Math.abs(step);
-        Color bronze = new Color(205, 135, 60);
-        Color deep = new Color(150, 92, 40);
+        Color bronze = new Color(238, 186, 84);
+        Color deep = new Color(184, 128, 52);
+        Color crest = new Color(214, 48, 40);
         Color visor = new Color(52, 30, 16);
         Color eyes = new Color(255, 226, 160);
         BeingSketch b = new BeingSketch();
@@ -167,12 +169,12 @@ final class BronzeBeings {
         double hz = 3.56 + bob;
         b.limb(0.03, hy, hz - 0.65, 0.21, 0.05, hy, hz - 0.26, 0.18, deep)
                 .head(0.08, hy, hz, 0.44, bronze, Face.hooded(visor, 0.5, Face.Eyes.glowing(0.12, 0.42, 0.1, eyes)))
-                .limb(0.34, hy, hz + 0.31, 0.08, -0.05, hy, hz + 0.73, 0.14, deep)
-                .limb(-0.05, hy, hz + 0.73, 0.14, -0.6, hy, hz + 0.26, 0.07, deep);
+                .limb(0.3, hy, hz + 0.34, 0.12, -0.05, hy, hz + 1.05, 0.24, crest)
+                .limb(-0.05, hy, hz + 1.05, 0.24, -0.6, hy, hz + 0.4, 0.1, crest);
         double vein = 1 - gone;
-        Color ichor = BeingPainter.mix(BeingPainter.mix(RED, new Color(255, 150, 110), 0.6 * cast), deep, 0.5 * gone);
-        b.mark(ichor, 0.12 + 0.05 * cast, new double[] {1, 0, 0.25}, veinPath(sway, bob, vein))
-                .halo(0.57, sway, 2.16 + bob, 0.65 + 0.9 * cast, RED, (0.25 + 0.35 * cast) * vein);
+        Color ichor = BeingPainter.mix(BeingPainter.mix(RED, new Color(255, 150, 110), 0.25 + 0.5 * cast), deep, 0.5 * gone);
+        b.mark(ichor, 0.18 + 0.05 * cast, new double[] {1, 0, 0.25}, veinPath(sway, bob, vein))
+                .halo(0.57, sway, 2.16 + bob, 0.85 + 0.9 * cast, RED, (0.4 + 0.3 * cast) * vein);
         return b.shadow(1.1).sinking(0.7 * gone);
     }
 

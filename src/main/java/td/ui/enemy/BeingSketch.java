@@ -10,9 +10,9 @@ import java.util.List;
  * A being under construction, one pose of it: a design adds its masses here in its own space (in body radii, facing
  * {@code +x}, {@code z} up from the ground) and takes the finished {@link Being}.
  *
- * <p>The masses: {@link #ball}, {@link #stone}, {@link #lamp}, {@link #limb}, {@link #beam} and {@link #plate} are
- * solid; {@link #sheer}, {@link #sheerLimb} and {@link #sheerHead} are see-through (glass, a cloud, a ghost's sheet, a
- * mirror image); {@link #wing} is a see-through oval; {@link #head} and {@link #stoneHead} carry a face;
+ * <p>The masses: {@link #ball}, {@link #stone}, {@link #lamp}, {@link #limb}, {@link #beam}, {@link #uprightBeam} and
+ * {@link #plate} are solid; {@link #sheer}, {@link #sheerLimb} and {@link #sheerHead} are see-through (glass, a cloud, a
+ * ghost's sheet, a mirror image); {@link #wing} is a see-through oval; {@link #head} and {@link #stoneHead} carry a face;
  * {@link #crescent} is a ball with a round bite out of it; {@link #mark} paints a flat line on a surface (a clock's
  * hands, a rune, a cross); {@link #halo} is light over everything. Each is depth-sorted with the rest; a part never
  * needs to be faked from others.
@@ -92,6 +92,15 @@ final class BeingSketch {
     /** A bar of light of one radius, from one place to another. */
     BeingSketch beam(double x0, double y0, double z0, double x1, double y1, double z1, double r, Color color) {
         return this.add(BeingPart.Limb.soft(at(x0, y0, z0), r, at(x1, y1, z1), r, color).as(BeingPart.Material.LAMP));
+    }
+
+    /**
+     * A bar of light held square to the eye whichever way the being faces: it goes where the being goes but never turns
+     * with it, so a sign on it always reads the same. Give it its length along {@code x}, which shows across the screen.
+     */
+    BeingSketch uprightBeam(double x0, double y0, double z0, double x1, double y1, double z1, double r, Color color) {
+        return this.add(BeingPart.Limb.soft(at(x0, y0, z0), r, at(x1, y1, z1), r, color).as(BeingPart.Material.LAMP)
+                .heldUpright());
     }
 
     /**

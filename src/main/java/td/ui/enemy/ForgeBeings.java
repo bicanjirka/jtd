@@ -6,14 +6,16 @@ import java.awt.Color;
 import java.util.Map;
 
 /**
- * The natives of the forge, in iron and fire: dark blue-grey iron, furnace orange and a white-hot heart, dark eyes on
+ * The natives of the forge, in iron and fire: dark cast iron, furnace orange and a white-hot heart, dark eyes on
  * whatever burns. Its members: {@link EnemyLook#COLOSSUS}, {@link EnemyLook#MOLTEN_CORE}, {@link EnemyLook#EMBER}.
  */
 final class ForgeBeings {
 
-    private static final Color IRON = new Color(95, 105, 128);
-    private static final Color IRON_DARK = new Color(62, 70, 90);
-    private static final Color IRON_PALE = new Color(128, 138, 160);
+    private static final Color IRON = new Color(60, 56, 62);
+    private static final Color IRON_DARK = new Color(42, 39, 44);
+    private static final Color IRON_HELM = new Color(74, 68, 74);
+    /** The fire inside the iron, where it shows through the seam of the shell. */
+    private static final Color EMBER_SEAM = new Color(200, 84, 36);
     private static final Color FURNACE = new Color(255, 140, 40);
     private static final Color WHITE_HOT = new Color(255, 240, 160);
     private static final Color SOOT = new Color(58, 34, 26);
@@ -29,9 +31,9 @@ final class ForgeBeings {
     }
 
     /**
-     * A giant in an iron shell: a huge round body under a helm whose face is a furnace slit, heavy fists, a few rivets.
-     * It sways as it strides; as it casts, its fists rise and the furnace flares. It dies by its shell falling apart
-     * round a fire that goes out.
+     * A giant in a shell of dark cast iron, the fire inside showing at the seam between its halves, under a helm whose
+     * face is a furnace slit, heavy fists. It sways as it strides; as it casts, its fists rise and the furnace flares. It dies
+     * by its shell falling apart round a fire that goes out.
      */
     private static Being colossus(BeingPose pose) {
         double step = pose.step();
@@ -57,7 +59,9 @@ final class ForgeBeings {
         double reach = 0.25 * cast;
         b.ball(0.2 + 0.24 * step, 0.48, 0.2, 0.3, IRON_DARK)
                 .ball(0.2 - 0.24 * step, -0.48, 0.2, 0.3, IRON_DARK)
-                .limb(0, 0, 0.8, 0.64, 0, sway, 1.28 + bob, 0.84, IRON);
+                .ball(0, 0, 0.72, 0.62, IRON_DARK)
+                .lamp(0, sway * 0.5, 0.96 + bob, 0.8, BeingPainter.mix(EMBER_SEAM, FURNACE, cast))
+                .limb(0, sway, 1.26 + bob, 0.78, 0, sway, 1.38 + bob, 0.82, IRON);
         for (int side = -1; side <= 1; side += 2) {
             double swing = -side * 0.24 * step;
             double fx = 0.3 + swing + reach;
@@ -70,10 +74,7 @@ final class ForgeBeings {
         double hy = sway * 1.3;
         double hz = 1.94 + bob;
         double hr = 0.5;
-        b.ball(hx, hy, hz, hr, IRON_PALE);
-        for (int i = -1; i <= 1; i++) {
-            b.ball(0.8, 0.3 * i + sway, 1.1 + bob - 0.04 * Math.abs(i), 0.065, IRON_PALE);
-        }
+        b.ball(hx, hy, hz, hr, IRON_HELM);
         double[] front = {1, 0, 0.2};
         double sx = hx + hr * 0.84;
         double half = 0.26;

@@ -48,6 +48,9 @@ final class BeingPainter {
     /** Below this, an eye or a patch is turned too far from the eye to show. */
     private static final double EYE_SEEN = 0.15;
     private static final double PATCH_SEEN = -0.22;
+    /** How far round the head a slit runs past each eye, in eye spreads, and in how many steps either side. */
+    private static final double SLIT_REACH = 1.35;
+    private static final int SLIT_STEPS = 8;
     /** Below this, a mark's surface is turned too far from the eye to show it. */
     private static final double MARK_SEEN = 0.08;
     /** A mark is sorted just in front of the nearest point it is painted through, so its own surface never covers it. */
@@ -215,7 +218,8 @@ final class BeingPainter {
         double[] toward = direction(facing, 0.1);
         Shape clip = g.getClip();
         g.clip(head);
-        face.patch().filter(_ -> seen(toward) > PATCH_SEEN).ifPresent(patch -> {
+        face.patch().filter(_ -> face.opening() == Face.Opening.SLIT).ifPresent(patch -> slit(g, face, patch, cx, cy, r, facing));
+        face.patch().filter(_ -> face.opening() == Face.Opening.ROUND && seen(toward) > PATCH_SEEN).ifPresent(patch -> {
             double px = cx + toward[0] * r * 0.5;
             double py = cy + (toward[1] - LIFT * toward[2]) * r * 0.5;
             double pr = r * face.patchSize();
@@ -252,6 +256,31 @@ final class BeingPainter {
             }
         }
         g.setClip(clip);
+    }
+
+    /** A helm's slit: a dark band round the head at the height of its eyes, through both, on the side the eye sees. */
+    private static void slit(Graphics2D g, Face face, Color patch, double cx, double cy, double r, double facing) {
+        Face.Eyes eyes = face.eyes();
+        Path2D.Double band = new Path2D.Double();
+        for (int k = -SLIT_STEPS; k <= SLIT_STEPS; k++) {
+            double[] at = direction(facing + SLIT_REACH * eyes.spread() * k / SLIT_STEPS, eyes.lift());
+            if (seen(at) < 0) {
+                continue;
+            }
+            double x = cx + at[0] * r;
+            double y = cy + (at[1] - LIFT * at[2]) * r;
+            if (band.getCurrentPoint() == null) {
+                band.moveTo(x, y);
+            } else {
+                band.lineTo(x, y);
+            }
+        }
+        if (band.getCurrentPoint() == null) {
+            return;
+        }
+        g.setColor(patch);
+        g.setStroke(new BasicStroke((float) (r * face.patchSize()), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.draw(band);
     }
 
     private static void veil(Graphics2D g, Shape shape, BeingPart.Veil veil, double radius) {

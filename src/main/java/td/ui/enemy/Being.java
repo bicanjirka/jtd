@@ -34,6 +34,8 @@ record Being(List<BeingPart> parts, double hover, double shadow) {
     private static List<BeingPoint> corners(BeingPart part) {
         return switch (part) {
             case BeingPart.Ball ball -> List.of(ball.at());
+            // An upright limb turns round its middle, reaching its half length from there whichever way it faces.
+            case BeingPart.Limb limb when limb.upright() -> List.of(middleOf(limb, limb.from()), middleOf(limb, limb.to()));
             case BeingPart.Limb limb -> List.of(limb.from(), limb.to());
             case BeingPart.Plate plate -> spread(plate.middle(), plate.across(), plate.up());
             case BeingPart.Veil veil -> spread(veil.middle(), veil.across(), veil.up());
@@ -46,9 +48,16 @@ record Being(List<BeingPart> parts, double hover, double shadow) {
     private static double radiusOf(BeingPart part) {
         return switch (part) {
             case BeingPart.Ball ball -> ball.radius();
+            case BeingPart.Limb limb when limb.upright() -> Math.max(limb.fromRadius(), limb.toRadius())
+                    + Math.hypot(limb.to().x() - limb.from().x(), limb.to().y() - limb.from().y()) / 2;
             case BeingPart.Limb limb -> Math.max(limb.fromRadius(), limb.toRadius());
             case BeingPart.Plate _, BeingPart.Veil _, BeingPart.Halo _, BeingPart.Mark _ -> 0;
         };
+    }
+
+    /** The middle of a limb in plan, at the height of one of its ends. */
+    private static BeingPoint middleOf(BeingPart.Limb limb, BeingPoint end) {
+        return new BeingPoint((limb.from().x() + limb.to().x()) / 2, (limb.from().y() + limb.to().y()) / 2, end.z());
     }
 
     private static List<BeingPoint> spread(BeingPoint middle, BeingPoint across, BeingPoint up) {

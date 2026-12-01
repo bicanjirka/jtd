@@ -126,7 +126,7 @@ final class SandsBeings {
         double cast = pose.cast();
         double bob = 0.05 * Math.abs(step) + 0.1 * cast;
         Color body = new Color(176, 136, 70);
-        Color dialGlass = new Color(214, 240, 246);
+        Color face = new Color(250, 248, 238);
         BeingSketch b = new BeingSketch();
         for (int side = -1; side <= 1; side += 2) {
             b.ball(0.14 + side * 0.22 * step, side * 0.27, 0.13, 0.18, BRASS_DEEP);
@@ -140,14 +140,14 @@ final class SandsBeings {
                 .ball(-0.02, 0, 0.58 + bob, 0.44, body);
         double hx = 0.06;
         double hz = 1.24 + bob;
-        double hr = 0.6;
+        double hr = 0.64;
         b.head(hx, 0, hz, hr, BRASS, sandsFace(0.14, 0.44, 0.16));
         double tilt = Math.toRadians(-12);
         double[] normal = {Math.sin(tilt), 0, Math.cos(tilt)};
         double[] forward = {Math.cos(tilt), 0, -Math.sin(tilt)};
         double dx = hx - 0.1;
         double dz = hz + hr * 0.82;
-        double dial = 0.38;
+        double dial = 0.54;
         if (pose.atLeast(RankLook.ELITE)) {
             Color bell = pose.atLeast(RankLook.BOSS) ? GOLD : BRASS;
             b.ball(hx - 0.3, -0.42, hz + 0.4, 0.2, bell).ball(hx - 0.3, 0.42, hz + 0.4, 0.2, bell)
@@ -157,11 +157,11 @@ final class SandsBeings {
             Color rim = pose.atLeast(RankLook.BOSS) ? GOLD : new Color(240, 214, 150);
             b.plate(dx, 0, dz - 0.01, new double[] {0, dial * 1.2, 0}, scaled(forward, dial * 1.2), 1, rim, rim);
         }
-        b.plate(dx, 0, dz, new double[] {0, dial, 0}, scaled(forward, dial), 1, dialGlass, dialGlass);
+        b.plate(dx, 0, dz, new double[] {0, dial, 0}, scaled(forward, dial), 1, face, face);
         double minute = 2 * Math.PI * pose.gait() - 4 * Math.PI * cast;
         double hour = minute / 12 - 1.1;
-        hand(b, dx, dz, normal, forward, minute, 0.28, 0.07);
-        hand(b, dx, dz, normal, forward, hour, 0.18, 0.09);
+        hand(b, dx, dz, normal, forward, minute, 0.4, 0.08);
+        hand(b, dx, dz, normal, forward, hour, 0.26, 0.1);
         if (cast > 0) {
             b.halo(dx, 0, dz, 0.6 + 0.9 * cast, GLASS, 0.3 + 0.35 * cast);
         }

@@ -222,10 +222,9 @@ final class StormBeings {
     }
 
     /**
-     * The quick twin, a spark spirit shaped like a comet: a big round head of white-hot yellow leading, with eyes of the
-     * slow twin's slate, and behind it one bolt for a body that streams back along the path in a zigzag, narrowing to a
-     * point and flipping through the stride. Its tail flicks up and its light whitens as it casts; its light goes out as
-     * it dies.
+     * The quick twin, a bolt of lightning come alive: its body one thick zigzag of yellow with a white-hot core, from a
+     * small round head with eyes of the slow twin's slate back to a point, flipping through the stride. Its tail flicks up
+     * and its light whitens as it casts; its light goes out as it dies.
      */
     private static Being lightning(BeingPose pose) {
         double gone = pose.death();
@@ -240,21 +239,34 @@ final class StormBeings {
         double fade = 1 - 0.4 * gone;
         BeingSketch b = new BeingSketch().hover(0.5 + 0.06 * step);
         double flick = 0.45 * cast;
-        double[][] body = {{0.15, 0, 1.15}, {-0.38, 0.3 * side, 1.4}, {-0.82, -0.24 * side, 1.0 + 0.2 * flick},
-            {-1.32, 0.12 * side, 1.3 + flick}};
-        tapered(b, body, 0.36 * fade, 0.02, light);
-        if (pose.atLeast(RankLook.VETERAN)) {
-            double[][] inner = {{0.0, 0, 1.24}, {body[1][0], body[1][1], body[1][2] + 0.04}, {body[2][0], body[2][1], body[2][2] + 0.04}};
-            tapered(b, inner, 0.13 * fade, 0.03, core);
+        // The bolt's glyph: a stroke back and aside, a jog straight across, a second stroke back and aside to a point.
+        double[][] bolt = {{0.45, -0.34 * side, 1.2}, {-0.25, 0.36 * side, 1.22}, {-0.25, -0.22 * side, 1.22 + 0.2 * flick},
+            {-1.2, 0.5 * side, 1.25 + flick}};
+        double thick = 0.27 * fade;
+        double inner = (pose.atLeast(RankLook.VETERAN) ? 0.12 : 0.085) * fade;
+        for (int i = 0; i < 2; i++) {
+            double[] p = bolt[i];
+            double[] q = bolt[i + 1];
+            b.beam(p[0], p[1], p[2], q[0], q[1], q[2], thick, light);
         }
-        double hx = 0.42;
+        tapered(b, new double[][] {bolt[2], bolt[3]}, thick, 0.03, light);
+        for (int i = 0; i < 2; i++) {
+            double[] p = bolt[i];
+            double[] q = bolt[i + 1];
+            b.beam(p[0], p[1], p[2] + 0.08, q[0], q[1], q[2] + 0.08, inner, core);
+        }
+        double[] end = {bolt[2][0] + 0.6 * (bolt[3][0] - bolt[2][0]), bolt[2][1] + 0.6 * (bolt[3][1] - bolt[2][1]),
+            bolt[2][2] + 0.6 * (bolt[3][2] - bolt[2][2]) + 0.08};
+        tapered(b, new double[][] {{bolt[2][0], bolt[2][1], bolt[2][2] + 0.08}, end}, inner, 0.02, core);
+        double hx = 0.56;
         double hz = 1.25;
-        double hr = 0.6 * (1 - 0.15 * gone);
+        double hr = 0.4 * (1 - 0.15 * gone);
         b.head(hx, 0, hz, hr, light, Face.bare(Face.Eyes.dark(0.12, 0.42, 0.4, eye)));
         if (pose.atLeast(RankLook.ELITE)) {
             double tip = 0.06 * side;
-            b.beam(hx - 0.2, 0, hz + 0.5, hx - 0.46, tip, hz + 0.74, 0.06 * fade, core)
-                    .beam(hx - 0.46, tip, hz + 0.74, hx - 0.38, -tip, hz + 0.92, 0.04 * fade, core);
+            Color crest = BeingPainter.mix(SLATE, light, 0.3);
+            b.limb(hx - 0.05, 0, hz + hr * 0.8, 0.1 * fade, hx - 0.3, tip, hz + hr + 0.4, 0.07 * fade, crest)
+                    .limb(hx - 0.3, tip, hz + hr + 0.4, 0.07 * fade, hx - 0.18, -tip, hz + hr + 0.7, 0.03 * fade, crest);
         }
         double glow = (pose.atLeast(RankLook.BOSS) ? 0.45 : 0.3) * (1 - gone) + 0.25 * cast;
         b.halo(-0.1, 0, 1.2, 1.35 + 0.6 * cast, light, glow);
