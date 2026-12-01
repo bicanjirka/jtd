@@ -13,6 +13,10 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **Towers in the beings' hand** (`docs/features/FEATURE-tower-visual-revamp.md`): towers repainted as painted works
   with a lamp, a life of their own, a look for each pick and node, and a fifth tier (500 XP, no nodes yet). Reviewed;
   ready for implementation.
+- **Effects in the painted hand** (`docs/features/FEATURE-effects-visual-revamp.md`): shots, impacts, fire, zones,
+  every enemy status and ability and the signals repainted in the beings' hand, each status and ability with a sign
+  of its own, and the performance budgets raised from the game's own timing. Every look and regression
+  approved; ready for implementation.
 - **Balance after the next-gen towers** (`docs/features/FEATURE-balance-after-next-gen-towers.md`): the second pass,
   played by the built towers: the game's absolute difficulty, the floor and ceiling in play, lives, the bosses.
   Request written; the towers are built.

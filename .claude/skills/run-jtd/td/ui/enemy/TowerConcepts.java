@@ -164,9 +164,28 @@ final class TowerConcepts {
 
         private final List<BeingPart> parts = new ArrayList<>();
         private double shadow = 0.36;
+        private double baseZ;
+        private double stretch = 1;
 
-        private static BeingPoint at(double x, double y, double z) {
-            return new BeingPoint(x, y, z);
+        private BeingPoint at(double x, double y, double z) {
+            return new BeingPoint(x, y, this.baseZ + (z - this.baseZ) * this.stretch);
+        }
+
+        private BeingPoint vec(double x, double y, double z) {
+            return new BeingPoint(x, y, z * this.stretch);
+        }
+
+        /**
+         * What {@code head} builds with its heights above {@code base} stretched by {@code by}: a token that must stand
+         * with its true shape on screen, though the board shows heights shortened by its lift.
+         */
+        Works upright(double base, double by, Consumer<Works> head) {
+            Works built = new Works();
+            built.baseZ = base;
+            built.stretch = by;
+            head.accept(built);
+            this.parts.addAll(built.parts);
+            return this;
         }
 
         Works ball(double x, double y, double z, double r, Color c) {
@@ -219,7 +238,7 @@ final class TowerConcepts {
          * crystal's facet), 1 an oval, near 0 a square (a wall). {@code front} where it faces the eye.
          */
         Works plate(double x, double y, double z, double[] across, double[] up, double squareness, Color front, Color back) {
-            this.parts.add(BeingPart.Plate.of(at(x, y, z), at(across[0], across[1], across[2]), at(up[0], up[1], up[2]), front,
+            this.parts.add(BeingPart.Plate.of(at(x, y, z), vec(across[0], across[1], across[2]), vec(up[0], up[1], up[2]), front,
                     back).withSquareness(squareness));
             return this;
         }
@@ -280,7 +299,7 @@ final class TowerConcepts {
             for (int i = 0; i + 2 < path.length; i += 3) {
                 points.add(at(path[i], path[i + 1], path[i + 2]));
             }
-            this.parts.add(new BeingPart.Mark(points, at(normal[0], normal[1], normal[2]), width, c));
+            this.parts.add(new BeingPart.Mark(points, vec(normal[0], normal[1], normal[2]), width, c));
             return this;
         }
 
