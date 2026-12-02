@@ -35,7 +35,9 @@
   table (`EnemyBeings`, `TowerLooks`, `MarkerLooks`, `ZoneLooks`, `EffectLooks`). `Palette` holds only interface tones.
   Before choosing a colour, read `docs/UI.md`.
 - Painting is gated in the performance harness: what many things draw alike every frame is a kept picture (`Stamps`,
-  `Glows`, `KeptPatches`, the sprites' pictures), keyed by everything its drawing reads, the level's `SceneLight`
+  `Glows`, `KeptPatches`, a `BeingPictures`), keyed by everything its drawing reads, the level's `SceneLight`
   included. Only what moves is filled live.
+- A loop that paints the board frame after frame opens each paint with `beginPaint` and closes it with `endPaint`
+  (`EnemySprites`), so pictures seen for the first time share one allowance; a still render opens none.
 - A live stroke or size is a share of `scale`, never a pixel constant: the art sheets paint at a scale of 1.
 - After a change to a look, render the art sheets in `docs/art` again and explain every sheet that changed.

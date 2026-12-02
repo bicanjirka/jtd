@@ -13,7 +13,7 @@ import java.awt.Color;
 import java.util.EnumMap;
 import java.util.Map;
 
-/** What every enemy look shares: how far its being reaches at each rank, and the tones of its bars, casts, dots and ghost. */
+/** What every enemy look shares: how far its being reaches at each rank, and the tones of its bars, casts and dots. */
 public final class EnemyLooks {
 
     private static final Map<EnemyLook, BodyExtent[]> EXTENTS = measured();
@@ -24,7 +24,6 @@ public final class EnemyLooks {
     private static final Color DEBUFF_DOT = new Color(0xE8, 0xA0, 0xC8);
     private static final Color SPOTTED_DOT = new Color(0xF0, 0xD0, 0x60);
     private static final Color BUFF_DOT = new Color(0xA8, 0xC8, 0xFF);
-    private static final Color HIDDEN = new Color(0xC4, 0xCC, 0xE0);
 
     private EnemyLooks() {
     }
@@ -44,11 +43,6 @@ public final class EnemyLooks {
             extents.put(look, byRank);
         }
         return extents;
-    }
-
-    /** The one tone every hidden enemy's ghost is drawn in, whatever its own colour. */
-    static Color hiddenTone() {
-        return HIDDEN;
     }
 
     static Color barColor(EnemyBarLook look) {

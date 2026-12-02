@@ -1,6 +1,7 @@
 package td.ui.hud;
 
 import td.ui.board.Java2DFrameRenderer;
+import td.ui.enemy.EnemySprites;
 import td.ui.render.RenderFrame;
 import td.util.ThreadConfined;
 
@@ -39,7 +40,9 @@ public final class FramePaintTimer {
                 Graphics2D g2 = this.canvas.createGraphics();
                 g2.scale(this.zoom.factor(), this.zoom.factor());
                 long start = System.nanoTime();
+                EnemySprites.beginPaint();
                 this.painter.paint(g2, frame);
+                EnemySprites.endPaint();
                 this.lastNanos[0] = System.nanoTime() - start;
                 g2.dispose();
             });

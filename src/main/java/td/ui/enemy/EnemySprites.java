@@ -6,13 +6,9 @@ import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyLook;
 import td.ui.render.RankLook;
 
-import java.awt.AlphaComposite;
 import java.awt.Color;
-import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.Shape;
-import java.awt.geom.AffineTransform;
-import java.awt.image.BufferedImage;
 
 /**
  * Paints an enemy body: its being, through the pictures {@link BeingSprites} keeps, and answers what it covers on the
@@ -20,16 +16,20 @@ import java.awt.image.BufferedImage;
  */
 public final class EnemySprites {
 
-    static final float DEVICE_STEPS_PER_UNIT = 16f;
-
     /** An icon's being turns its face toward the eye, a little to the side so its figure shows. */
     private static final double ICON_FACING = Math.PI / 3;
 
     private EnemySprites() {
     }
 
-    /** A body's picture and where its centre sits in it, in device pixels. */
-    record Sprite(BufferedImage image, int centreX, int centreY) {
+    /** Opens a paint of the board: the bodies it shows for the first time may take only so long to paint. */
+    public static void beginPaint() {
+        BeingSprites.beginPaint();
+    }
+
+    /** Ends the paint {@link #beginPaint} opened. */
+    public static void endPaint() {
+        BeingSprites.endPaint();
     }
 
     /**
@@ -63,36 +63,5 @@ public final class EnemySprites {
         float scale = size / extent.reach();
         BeingSprites.paint(g2, EnemyBodyDraw.standing(look, 0f, scale * extent.centre(), ICON_FACING, scale), EnemyBeings.of(look),
                 SceneLight.none());
-    }
-
-    /** Whether the board's transform is a plain zoom and shift, so a kept picture can be placed pixel for pixel. */
-    static boolean plain(AffineTransform board) {
-        return board.getShearX() == 0 && board.getShearY() == 0 && board.getScaleX() > 0
-                && Math.abs(board.getScaleX() - board.getScaleY()) < 1e-6;
-    }
-
-    /** The zoom a kept picture is drawn at for this board, in steps. */
-    static float keptDevice(AffineTransform board, boolean plain) {
-        float device = plain ? Math.round((float) board.getScaleX() * DEVICE_STEPS_PER_UNIT) / DEVICE_STEPS_PER_UNIT : 1f;
-        return Math.max(device, 1f / DEVICE_STEPS_PER_UNIT);
-    }
-
-    static void place(Graphics2D g2, Sprite sprite, float x, float y, boolean plain, float alpha) {
-        Composite composite = g2.getComposite();
-        if (alpha < 1f) {
-            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.clamp(alpha, 0f, 1f)));
-        }
-        if (plain) {
-            // Device pixel for device pixel, so the picture stays as sharp as the shapes it was drawn from.
-            AffineTransform board = g2.getTransform();
-            long deviceX = Math.round(board.getTranslateX() + board.getScaleX() * x);
-            long deviceY = Math.round(board.getTranslateY() + board.getScaleY() * y);
-            g2.setTransform(new AffineTransform());
-            g2.drawImage(sprite.image(), (int) deviceX - sprite.centreX(), (int) deviceY - sprite.centreY(), null);
-            g2.setTransform(board);
-        } else {
-            g2.drawImage(sprite.image(), Math.round(x) - sprite.centreX(), Math.round(y) - sprite.centreY(), null);
-        }
-        g2.setComposite(composite);
     }
 }

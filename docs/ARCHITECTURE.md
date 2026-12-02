@@ -165,7 +165,8 @@ A builder and the painter of what it describes sit in one package and meet only 
   published. `AsciiBoardRenderer` is a real second backend, which keeps the seam honest.
 - The live enemy info sheet is built with the frame and travels in it.
 - Records: [0003](adr/0003-frames-are-described-then-painted.md),
-  [0018](adr/0018-board-looks-are-role-tables.md) (looks as tables per role), [0026](adr/0026-each-level-has-its-own-light.md), [0027](adr/0027-the-presentation-times-its-moments.md).
+  [0018](adr/0018-board-looks-are-role-tables.md) (looks as tables per role), [0026](adr/0026-each-level-has-its-own-light.md), [0027](adr/0027-the-presentation-times-its-moments.md),
+  [0033](adr/0033-beings-are-painted-by-one-hand.md) (one painter and kept pictures for every being).
 
 ## 6. Levels and paths
 

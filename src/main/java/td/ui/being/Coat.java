@@ -1,0 +1,8 @@
+package td.ui.being;
+
+/** What a kept picture shows of its being: the being itself, or a light or a rim baked onto it once. */
+public sealed interface Coat permits Skin, Halo, Rimmed, Heat, Lit {
+
+    /** How far past the being's outline the picture reaches, in body radii. */
+    float reach();
+}

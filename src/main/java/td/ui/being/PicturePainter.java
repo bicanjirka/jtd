@@ -1,0 +1,119 @@
+package td.ui.being;
+
+import java.awt.AlphaComposite;
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.Shape;
+import java.awt.geom.Area;
+import java.awt.geom.Rectangle2D;
+import java.awt.image.BufferedImage;
+import java.awt.image.Raster;
+
+/** Paints one picture of a being, in its coat, at the size and zoom its key names, cropped to what it painted. */
+final class PicturePainter {
+
+    private static final int PADDING = 2;
+    /** A picture keeps this much clear edge when it is cropped, so a scaled one still blends into nothing at its rim. */
+    private static final int CROP_MARGIN = 1;
+    /** A halo's soft layers, widest first: each its share of the halo's reach and its opacity. */
+    private static final float[][] HALO_LAYERS = {{1f, 0.2f}, {0.65f, 0.4f}, {0.38f, 0.82f}};
+    /** The one tone every ghost is drawn in, whatever the being's own colours. */
+    private static final Color GHOST_TONE = new Color(0xC4, 0xCC, 0xE0);
+    private static final int GHOST_FILL_ALPHA = 90;
+    private static final float GHOST_RIM_SHARE = 0.1f;
+
+    private PicturePainter() {
+    }
+
+    static Picture painted(Being being, PictureKey key, float device, long seed) {
+        float scale = BeingPictures.keptScale(key.scaleSteps());
+        double facing = BeingPictures.facingRadians(key.facing(), key.facings());
+        Shape silhouette = BeingPainter.silhouette(being, facing, scale, seed);
+        Rectangle2D reach = BeingPainter.bounds(being, silhouette, facing, scale);
+        if (key.coat().reach() > 0f) {
+            double out = key.coat().reach() * scale / 2 + 1;
+            reach = new Rectangle2D.Double(reach.getX() - out, reach.getY() - out, reach.getWidth() + out * 2,
+                    reach.getHeight() + out * 2);
+        }
+        int centreX = (int) Math.ceil(-reach.getMinX() * device) + PADDING;
+        int centreY = (int) Math.ceil(-reach.getMinY() * device) + PADDING;
+        int width = centreX + (int) Math.ceil(reach.getMaxX() * device) + PADDING;
+        int height = centreY + (int) Math.ceil(reach.getMaxY() * device) + PADDING;
+        BufferedImage image = new BufferedImage(Math.max(1, width), Math.max(1, height), BufferedImage.TYPE_INT_ARGB_PRE);
+        Graphics2D g = image.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
+        g.translate(centreX, centreY);
+        g.scale(device, device);
+        switch (key.coat()) {
+            case Skin.SOLID -> BeingPainter.paint(g, being, facing, scale, key.light(), seed);
+            case Skin.GHOST -> ghost(g, BeingPainter.contour(being, facing, scale, seed),
+                    Math.max(1f / device, scale * GHOST_RIM_SHARE));
+            case Halo halo -> halo(g, BeingPainter.contour(being, facing, scale, seed), new Color(halo.rgb()),
+                    halo.reach() * scale);
+            // Until their looks are drawn, a rim, a burning and a light from one side show the being as it is.
+            case Rimmed _, Heat _, Lit _ -> BeingPainter.paint(g, being, facing, scale, key.light(), seed);
+        }
+        g.dispose();
+        return cropped(image, centreX, centreY);
+    }
+
+    /** {@code image} without the clear rows and columns round what was painted in it. */
+    private static Picture cropped(BufferedImage image, int centreX, int centreY) {
+        Raster raster = image.getRaster();
+        int width = image.getWidth();
+        int height = image.getHeight();
+        int[] row = new int[width];
+        int left = width;
+        int right = -1;
+        int top = height;
+        int bottom = -1;
+        for (int y = 0; y < height; y++) {
+            raster.getDataElements(0, y, width, 1, row);
+            for (int x = 0; x < width; x++) {
+                if (row[x] >>> 24 != 0) {
+                    left = Math.min(left, x);
+                    right = Math.max(right, x);
+                    top = Math.min(top, y);
+                    bottom = y;
+                }
+            }
+        }
+        if (right < 0) {
+            return new Picture(image, centreX, centreY);
+        }
+        left = Math.max(0, left - CROP_MARGIN);
+        top = Math.max(0, top - CROP_MARGIN);
+        int keptWidth = Math.min(width - 1, right + CROP_MARGIN) - left + 1;
+        int keptHeight = Math.min(height - 1, bottom + CROP_MARGIN) - top + 1;
+        if (keptWidth == width && keptHeight == height) {
+            return new Picture(image, centreX, centreY);
+        }
+        BufferedImage kept = new BufferedImage(keptWidth, keptHeight, BufferedImage.TYPE_INT_ARGB_PRE);
+        kept.getRaster().setDataElements(0, 0, raster.createChild(left, top, keptWidth, keptHeight, 0, 0, null));
+        return new Picture(kept, centreX - left, centreY - top);
+    }
+
+    /** Soft strokes of {@code whole}'s edge, widest faintest, {@code reach} pixels out, then its inside cut away. */
+    private static void halo(Graphics2D g, Area whole, Color color, float reach) {
+        for (float[] layer : HALO_LAYERS) {
+            g.setStroke(new BasicStroke(reach * layer[0], BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g.setColor(new Color(color.getRed(), color.getGreen(), color.getBlue(), Math.round(layer[1] * 255)));
+            g.draw(whole);
+        }
+        g.setComposite(AlphaComposite.DstOut);
+        g.setColor(Color.BLACK);
+        g.fill(whole);
+    }
+
+    /** A hidden being: its silhouette in one pale tone, no light or shadow, its edge drawn whole. */
+    private static void ghost(Graphics2D g, Area whole, float rim) {
+        g.setColor(new Color(GHOST_TONE.getRed(), GHOST_TONE.getGreen(), GHOST_TONE.getBlue(), GHOST_FILL_ALPHA));
+        g.fill(whole);
+        g.setColor(GHOST_TONE);
+        g.setStroke(new BasicStroke(rim, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.draw(whole);
+    }
+}
