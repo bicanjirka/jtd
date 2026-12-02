@@ -21,14 +21,11 @@ final class EnemyRimFrameBuilder {
     private EnemyRimFrameBuilder() {
     }
 
-    /**
-     * The rim of the strongest boon {@code mob} holds. It is part of the body's solid picture, so it shows as much as the
-     * solid body does: none of it on a hidden enemy's ghost.
-     */
+    /** The rim of the strongest boon {@code mob} holds: faint on a hidden enemy's ghost, as its other signs, never gone. */
     static EnemyRimDraw rim(DefinedEnemyMob mob, Set<EffectKind> active, EnemyBodyDraw body, EnemyStatusSpot at) {
         for (EffectKind boon : BOONS_STRONGEST_FIRST) {
             if (active.contains(boon)) {
-                return new EnemyRimDraw(body, EnemyFrameBuilder.markerLookFor(boon), at.visibility(), true);
+                return new EnemyRimDraw(body, EnemyFrameBuilder.markerLookFor(boon), at.signAlpha(), true);
             }
         }
         return null;

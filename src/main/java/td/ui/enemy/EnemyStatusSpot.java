@@ -26,6 +26,11 @@ record EnemyStatusSpot(float x, float middle, float hull, float seed, float seco
 
     /** How strongly a sign on it shows: in full in full view, faint while it hides, never gone. */
     float signAlpha() {
-        return Math.max(this.visibility, HIDDEN_SIGN_ALPHA);
+        return signAlpha(this.visibility);
+    }
+
+    /** How strongly a sign shows on an enemy seen {@code visibility} of the way. */
+    static float signAlpha(float visibility) {
+        return Math.max(visibility, HIDDEN_SIGN_ALPHA);
     }
 }

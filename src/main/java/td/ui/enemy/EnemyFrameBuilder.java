@@ -176,25 +176,31 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         private final Map<EnemyMob, Lit> lit = new IdentityHashMap<>();
         private final EnemyMob[] enemies;
         private final Optional<EnemyMob> selected;
+        private final int gameTime;
         private final double interpolationAlpha;
         private final double seconds;
 
-        private AuraBreaths(EnemyMob[] enemies, Optional<EnemyMob> selected, double interpolationAlpha, double seconds) {
+        private AuraBreaths(EnemyMob[] enemies, Optional<EnemyMob> selected, int gameTime, double interpolationAlpha,
+                double seconds) {
             this.enemies = enemies;
             this.selected = selected;
+            this.gameTime = gameTime;
             this.interpolationAlpha = interpolationAlpha;
             this.seconds = seconds;
         }
 
         /** No aura lights anyone. */
         public static AuraBreaths none() {
-            return new AuraBreaths(new EnemyMob[0], Optional.empty(), 0.0, 0.0);
+            return new AuraBreaths(new EnemyMob[0], Optional.empty(), 0, 0.0, 0.0);
         }
 
-        /** What the auras of {@code enemies} light at {@code seconds}, {@code selected}'s steadily. */
-        public static AuraBreaths of(EnemyMob[] enemies, Optional<EnemyMob> selected, double interpolationAlpha,
-                double seconds) {
-            AuraBreaths breaths = new AuraBreaths(enemies, selected, interpolationAlpha, seconds);
+        /**
+         * What the auras of {@code enemies} light at {@code gameTime} and {@code seconds}, {@code selected}'s steadily; a
+         * hidden caster's as faintly as its other signs show.
+         */
+        public static AuraBreaths of(EnemyMob[] enemies, Optional<EnemyMob> selected, int gameTime,
+                double interpolationAlpha, double seconds) {
+            AuraBreaths breaths = new AuraBreaths(enemies, selected, gameTime, interpolationAlpha, seconds);
             for (EnemyMob enemy : enemies) {
                 enemy.accept(breaths);
             }
@@ -213,7 +219,8 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             if (progress < 0f) {
                 return null;
             }
-            float light = chosen ? SELECTED_LIGHT : (float) Math.sin(Math.min(1f, progress * LIGHT_RISE) * Math.PI);
+            float light = (chosen ? SELECTED_LIGHT : (float) Math.sin(Math.min(1f, progress * LIGHT_RISE) * Math.PI))
+                    * EnemyStatusSpot.signAlpha(1f - EnemyBadgeFrameBuilder.cloakProgress(caster, this.gameTime));
             float swell = aura.get().radiusCells() * caster.cellSize() * progress;
             double x = lerp(caster.appearance().prevX(), caster.getX(), this.interpolationAlpha);
             double y = lerp(caster.appearance().prevY(), caster.getY(), this.interpolationAlpha);
@@ -227,10 +234,10 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             return null;
         }
 
-        /** The light on {@code ally}'s {@code body}, as strong as {@code visibility} lets it show, or {@code null}. */
-        private EnemyRimDraw rimOn(EnemyMob ally, EnemyBodyDraw body, float visibility) {
+        /** The light on {@code ally}'s {@code body}, as strongly as a sign on it shows ({@code seen}), or {@code null}. */
+        private EnemyRimDraw rimOn(EnemyMob ally, EnemyBodyDraw body, float seen) {
             Lit on = this.lit.get(ally);
-            return on == null ? null : new EnemyRimDraw(body, on.look(), on.strength() * visibility, false);
+            return on == null ? null : new EnemyRimDraw(body, on.look(), on.strength() * seen, false);
         }
     }
 
@@ -403,7 +410,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             // What it cast as it died is released where it fell, for as long as a release lasts.
             float middle = (float) mob.getY() - scale * EnemyLooks.extent(look, EnemyBodyFrameBuilder.rankOf(mob.getRank())).centre();
             this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.release(mob, (float) mob.getX(), middle, scale,
-                    this.gameTime));
+                    this.gameTime, 1f));
         } else if (!mob.isInactive()) {
             this.liveBody(look, mob, scale, supportAura);
         }
@@ -443,7 +450,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         }
         this.add(this.draws, body);
         this.addIfAny(this.overlayDraws, EnemyRimFrameBuilder.rim(mob, active, body, at));
-        this.addIfAny(this.overlayDraws, this.breaths.rimOn(mob, body, at.visibility()));
+        this.addIfAny(this.overlayDraws, this.breaths.rimOn(mob, body, at.signAlpha()));
         this.addIfAny(this.overlayDraws, this.burning(mob, body));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.poisoned(active, body, at));
         this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.poison(mob, active, at));
@@ -462,12 +469,13 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.thaw(mob, active, at, eggWidth, eggHeight, this.gameTime));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.tollRipple(mob, at, y, this.gameTime));
         this.placeIfAny(EnemyMomentFrameBuilder.critSpark(mob, x, middle, this.gameTime));
-        this.overlays(mob, x, y, ringRadius, supportAura);
+        this.overlays(mob, x, y, ringRadius, supportAura, at.signAlpha());
         this.addIfAny(this.markDraws, EnemySignFrameBuilder.silence(active, x, y, above, mob.cellSize(), visibility));
         this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.shoved(mob, x, middle, scale, body.headingRadians(),
                 this.gameTime));
         this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.gather(mob, at));
-        this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.release(mob, x, middle, scale, this.gameTime));
+        this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.release(mob, x, middle, scale, this.gameTime,
+                at.signAlpha()));
         this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.spawnBurst(mob, x, middle, scale, this.gameTime));
         int badged = EnemyBadgeFrameBuilder.addRow(mob, scale, x, y - above - EnemyBadgeFrameBuilder.RANK_BADGE_GAP,
                 visibility, this.badgeDraws);
@@ -498,9 +506,11 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
 
     /**
      * The rings around an enemy: its selection, and its support aura and disruption steady while selected; unselected,
-     * each aura breathes now and then.
+     * each aura breathes now and then. An aura shows as strongly as {@code seen}: a hidden caster's as faint as its
+     * other signs.
      */
-    private void overlays(DefinedEnemyMob mob, float x, float y, float selectionRadius, Optional<SupportAura> aura) {
+    private void overlays(DefinedEnemyMob mob, float x, float y, float selectionRadius, Optional<SupportAura> aura,
+            float seen) {
         // A caster in daylight gives its allies nothing, so it shows no aura either.
         boolean dark = !mob.inDaylight();
         Optional<SupportAura> supportAura = dark ? aura : Optional.empty();
@@ -509,21 +519,21 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             this.add(this.overlayDraws, new EnemyRingDraw(MarkerLook.SELECTION, x, y, selectionRadius, SELECTION_RING_ALPHA));
             if (supportAura.isPresent()) {
                 this.add(this.overlayDraws, new EnemyRingDraw(markerLookFor(supportAura.get().kind()), x, y,
-                        supportAura.get().radiusCells() * mob.cellSize(), SUPPORT_AURA_RING_ALPHA));
+                        supportAura.get().radiusCells() * mob.cellSize(), SUPPORT_AURA_RING_ALPHA * seen));
             }
             if (disruption.isPresent()) {
                 this.add(this.overlayDraws, new EnemyRingDraw(MarkerLook.DISRUPTION, x, y,
-                        disruption.get().radiusCells() * mob.cellSize(), DISRUPTION_RING_ALPHA));
+                        disruption.get().radiusCells() * mob.cellSize(), DISRUPTION_RING_ALPHA * seen));
             }
             return;
         }
         if (supportAura.isPresent()) {
             this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.breath(markerLookFor(supportAura.get().kind()), x, y,
-                    supportAura.get().radiusCells() * mob.cellSize(), mob.id(), this.animationSeconds));
+                    supportAura.get().radiusCells() * mob.cellSize(), mob.id(), this.animationSeconds, seen));
         }
         if (disruption.isPresent()) {
             this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.breath(MarkerLook.DISRUPTION, x, y,
-                    disruption.get().radiusCells() * mob.cellSize(), mob.id(), this.animationSeconds));
+                    disruption.get().radiusCells() * mob.cellSize(), mob.id(), this.animationSeconds, seen));
         }
     }
 

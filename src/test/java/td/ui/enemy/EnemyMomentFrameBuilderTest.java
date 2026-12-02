@@ -30,12 +30,15 @@ import td.stat.DisruptionAura;
 import td.ui.render.AuraBreathDraw;
 import td.ui.render.CastGatherDraw;
 import td.ui.render.CastReleaseDraw;
+import td.ui.render.EnemyBeltDraw;
 import td.ui.render.EnemyOverlayDraw;
+import td.ui.render.EnemyRimDraw;
 import td.ui.render.EnemyRingDraw;
 import td.ui.render.MarkerLook;
 import td.world.GameWorld;
 
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -51,6 +54,11 @@ class EnemyMomentFrameBuilderTest {
     private static final int WIND_UP_TICKS = 10;
     private static final float RADIUS_CELLS = 2.5f;
     private static final Damage LETHAL = Damage.physical(1_000_000_000);
+    private static final String BELT = "belt";
+    private static final String STEADY_AURA = "steady aura";
+    private static final String STEADY_DISRUPTION = "steady disruption";
+    private static final String BOON_RIM = "boon rim";
+    private static final String ALLY_LIT = "ally lit by its aura";
 
     private final GameWorld world = WorldFixtures.newWorldOnStraightPath();
 
@@ -181,5 +189,69 @@ class EnemyMomentFrameBuilderTest {
                 .satisfies(release -> assertThat(release.radius()).isEqualTo(nearCells * BoardFixtures.SCALE));
         assertThat(drawsOf(far, CAST_TICK, CastReleaseDraw.class)).singleElement()
                 .satisfies(release -> assertThat(release.radius()).isEqualTo(farCells * BoardFixtures.SCALE));
+    }
+
+    @Test
+    void nothingAHiddenCastersCastsAurasAndBoonsDrawIsStrongerThanItsOtherSignsLetShow() {
+        Map<String, Float> inView = this.strongestOfACaster(false);
+        Map<String, Float> hidden = this.strongestOfACaster(true);
+        float faintness = hidden.get(BELT) / inView.get(BELT);
+
+        assertThat(faintness).isLessThan(1f);
+        assertThat(inView).containsKeys(CastGatherDraw.class.getSimpleName(), CastReleaseDraw.class.getSimpleName(),
+                AuraBreathDraw.class.getSimpleName(), STEADY_AURA, STEADY_DISRUPTION, BOON_RIM, ALLY_LIT);
+        inView.forEach((drawn, strongest) -> assertThat(hidden.getOrDefault(drawn, 0f)).as(drawn)
+                .isLessThanOrEqualTo(faintness * strongest + 1e-6f));
+    }
+
+    /**
+     * The strongest each kind of draw of a caster's casts, auras and boons shows over two of its casts and a whole breath
+     * of its aura, selected and not, and the strength of its belt: hidden, or in full view.
+     */
+    private Map<String, Float> strongestOfACaster(boolean hidden) {
+        GameWorld board = WorldFixtures.newWorldOnStraightPath();
+        DefinedEnemyMob caster = EnemyFixtures.liveMob(board, windingUp("caster", healAround(RADIUS_CELLS), WIND_UP_TICKS)
+                .withDisruption(new DisruptionAura(RADIUS_CELLS, 0.3f, 0.2f)).withBaseSpeed(0f));
+        DefinedEnemyMob ally = EnemyFixtures.liveMob(board, EnemyFixtures.simpleDefinition("ally").withBaseSpeed(0f));
+        caster.applyEffect(Effect.sprinting(100_000, DamageSink.none()));
+        caster.applyEffect(Effect.vulnerable(1, 100_000, DamageSink.none()));
+        if (hidden) {
+            caster.applyEffect(Effect.invisible(100_000, DamageSink.none()));
+        }
+        int settled = EnemyBadgeFrameBuilder.CLOAK_FADE_DURATION_TICKS + 1;
+        EnemyFixtures.tickEnemies(board, 1, settled);
+        Map<String, Float> strongest = new LinkedHashMap<>();
+        for (int t = settled + 1; t <= settled + 2 * INTERVAL_TICKS; t++) {
+            EnemyFixtures.tickEnemies(board, t, t);
+            double seconds = (t - settled) * 0.1;
+            for (Optional<EnemyMob> selected : List.of(Optional.<EnemyMob>empty(), Optional.<EnemyMob>of(caster))) {
+                EnemyFrameBuilder.AuraBreaths breaths = EnemyFrameBuilder.AuraBreaths.of(board.enemies().getEnemies(),
+                        selected, t, 0.0, seconds);
+                for (DefinedEnemyMob drawn : List.of(caster, ally)) {
+                    EnemyFrameBuilder frame = new EnemyFrameBuilder(t, 0.0, selected, Set.of(), seconds,
+                            new EnemyFrameBuilder.HeatSources(), breaths, new EnemyFrameBuilder.EggCovers());
+                    drawn.accept(frame);
+                    frame.buildOverlays().forEach(draw -> record(strongest, draw, drawn == ally));
+                }
+            }
+        }
+        return strongest;
+    }
+
+    private static void record(Map<String, Float> strongest, EnemyOverlayDraw draw, boolean onTheAlly) {
+        switch (draw) {
+            case CastGatherDraw gather -> strongest.merge(CastGatherDraw.class.getSimpleName(), gather.alpha(), Math::max);
+            case CastReleaseDraw release -> strongest.merge(CastReleaseDraw.class.getSimpleName(), release.alpha(), Math::max);
+            case AuraBreathDraw breath -> strongest.merge(AuraBreathDraw.class.getSimpleName(), breath.alpha(), Math::max);
+            case EnemyRingDraw ring when ring.look() == MarkerLook.DISRUPTION ->
+                    strongest.merge(STEADY_DISRUPTION, ring.alpha(), Math::max);
+            case EnemyRingDraw ring when ring.look() != MarkerLook.SELECTION ->
+                    strongest.merge(STEADY_AURA, ring.alpha(), Math::max);
+            case EnemyRimDraw rim when onTheAlly -> strongest.merge(ALLY_LIT, rim.alpha(), Math::max);
+            case EnemyRimDraw rim -> strongest.merge(BOON_RIM, rim.alpha(), Math::max);
+            case EnemyBeltDraw belt when !onTheAlly -> strongest.merge(BELT, belt.alpha(), Math::max);
+            default -> {
+            }
+        }
     }
 }

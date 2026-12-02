@@ -137,7 +137,7 @@ final class CastArt {
      */
     static void paintRelease(Graphics2D g2, CastReleaseDraw release, int scale) {
         float progress = Math.clamp(release.progress(), 0f, 1f);
-        float strength = RELEASE_ALPHA * (1f - progress);
+        float strength = RELEASE_ALPHA * (1f - progress) * release.alpha();
         if (strength <= 0f) {
             return;
         }
@@ -145,7 +145,8 @@ final class CastArt {
         float x = release.centerX();
         float y = release.centerY();
         float grown = eased(progress);
-        Glows.paint(g2, x, y, scale * (BLOOM_FROM + BLOOM_GROWTH * grown), color, BLOOM_ALPHA * (1f - progress));
+        Glows.paint(g2, x, y, scale * (BLOOM_FROM + BLOOM_GROWTH * grown), color,
+                BLOOM_ALPHA * (1f - progress) * release.alpha());
         // In steps, so a ring that grows walks a few kept pictures.
         float stepped = eased((float) Math.round(progress * GROWTH_STEPS) / GROWTH_STEPS);
         float from = Math.min(release.radius(), scale * RING_FROM);
@@ -206,7 +207,7 @@ final class CastArt {
         }
         Color color = MarkerLooks.color(breath.color());
         GroundMarks.ring(g2, breath.centerX(), breath.centerY(), breath.radius() * stepped / scale, scale, color,
-                BREATH_RING_ALPHA * (float) Math.sin(stepped * Math.PI));
+                BREATH_RING_ALPHA * (float) Math.sin(stepped * Math.PI) * breath.alpha());
     }
 
     /**

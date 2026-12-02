@@ -48,9 +48,10 @@ final class EnemyMomentFrameBuilder {
 
     /**
      * The ring of an ability it just released, in the colour of what it gave and shaped by its family; drawn where it
-     * stood when it released it, a corpse or the enemy that replaced it included.
+     * stood when it released it, a corpse or the enemy that replaced it included, as strongly as {@code alpha}: a hidden
+     * caster's as faint as its other signs.
      */
-    static CastReleaseDraw release(DefinedEnemyMob mob, float x, float y, float scale, int gameTime) {
+    static CastReleaseDraw release(DefinedEnemyMob mob, float x, float y, float scale, int gameTime, float alpha) {
         Optional<AbilityCast> last = mob.moments().lastAbilityCast();
         if (last.isEmpty()) {
             return null;
@@ -64,7 +65,7 @@ final class EnemyMomentFrameBuilder {
         float radius = onAllies ? cast.radius() : scale * SELF_RELEASE_RADIUS_FRACTION;
         CastLook look = lookFor(cast.family());
         return new CastReleaseDraw(look, x, y, radius, scale, (float) since / CAST_RELEASE_DURATION_TICKS,
-                colorOf(cast.gives(), look), onAllies);
+                colorOf(cast.gives(), look), onAllies, alpha);
     }
 
     /** The gathering on a caster winding up an ability, faint while it hides. */
@@ -80,11 +81,11 @@ final class EnemyMomentFrameBuilder {
 
     /**
      * A breath of an aura {@code radius} pixels round {@code x, y} in {@code look}, if one is breathing at
-     * {@code seconds}; each caster, by its {@code id}, keeps its own phase.
+     * {@code seconds}, as strongly as {@code alpha}; each caster, by its {@code id}, keeps its own phase.
      */
-    static AuraBreathDraw breath(MarkerLook look, float x, float y, float radius, long id, float seconds) {
+    static AuraBreathDraw breath(MarkerLook look, float x, float y, float radius, long id, float seconds, float alpha) {
         float progress = breathProgress(id, seconds);
-        return progress < 0f ? null : new AuraBreathDraw(look, x, y, radius, progress);
+        return progress < 0f ? null : new AuraBreathDraw(look, x, y, radius, progress, alpha);
     }
 
     /** How far through a breath the aura of the caster {@code id} is at {@code seconds}, 0 to 1; negative between. */

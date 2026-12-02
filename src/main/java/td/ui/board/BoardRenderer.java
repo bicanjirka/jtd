@@ -108,7 +108,7 @@ public final class BoardRenderer {
         EnemyMob[] enemies = this.world.enemies().getEnemies();
         EnemyFrameBuilder enemyFrameBuilder = new EnemyFrameBuilder(gameTime, interpolationAlpha, selected, focus,
                 animationSeconds, effectFrameBuilder.heat(zones),
-                EnemyFrameBuilder.AuraBreaths.of(enemies, selected, interpolationAlpha, animationSeconds),
+                EnemyFrameBuilder.AuraBreaths.of(enemies, selected, gameTime, interpolationAlpha, animationSeconds),
                 effectFrameBuilder.eggCovers());
         for (EnemyMob enemy : enemies) {
             enemy.accept(enemyFrameBuilder);
