@@ -121,13 +121,6 @@ final class EnemyStateFrameBuilder {
                 : null;
     }
 
-    static EnemyTintDraw chilled(DefinedEnemyMob mob, Set<EffectKind> active, EnemyBodyDraw body, EnemyStatusSpot at) {
-        return active.contains(EffectKind.CHILL)
-                ? new EnemyTintDraw(body, EnemyTintLook.CHILL, EnemyRisingFrameBuilder.fullness(mob, EffectKind.CHILL),
-                        at.signAlpha() * (1f - SignNews.ending(mob, EffectKind.CHILL)))
-                : null;
-    }
-
     /** The tint the ice lays on the body it holds. */
     static EnemyTintDraw frozen(DefinedEnemyMob mob, Set<EffectKind> active, EnemyBodyDraw body, EnemyStatusSpot at) {
         return active.contains(EffectKind.FREEZE)

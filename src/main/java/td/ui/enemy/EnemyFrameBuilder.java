@@ -455,8 +455,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.addIfAny(this.overlayDraws, this.burning(mob, body));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.poisoned(mob, active, body, at));
         this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.poison(mob, active, at, this.gameTime));
-        this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.chilled(mob, active, body, at));
-        this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.chill(mob, active, at, this.gameTime));
+        this.addIfAny(this.overlayDraws, EnemyHoldFrameBuilder.chill(mob, active, body, at, this.gameTime));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.frozen(mob, active, body, at));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.ice(mob, active, at, iceVariant, iceScale));
         this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.burn(mob, active, at, this.gameTime));

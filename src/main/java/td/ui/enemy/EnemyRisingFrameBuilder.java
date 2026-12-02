@@ -40,13 +40,6 @@ final class EnemyRisingFrameBuilder {
                 : null;
     }
 
-    static EnemyEmissionDraw chill(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at, int gameTime) {
-        return active.contains(EffectKind.CHILL)
-                ? emission(EnemyEmissionLook.CHILL, mob, EffectKind.CHILL, at, fullness(mob, EffectKind.CHILL),
-                        at.signAlpha(), gameTime)
-                : null;
-    }
-
     /** A burn reveals, so its flames never fade with the cloak. */
     static EnemyEmissionDraw burn(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at, int gameTime) {
         return active.contains(EffectKind.BURN)

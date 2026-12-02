@@ -6,7 +6,6 @@ public enum EnemyEmissionLook {
     SOULFIRE,
     POISON,
     BLEED,
-    CHILL,
     HEAL,
     DAZE,
     IRRADIATED

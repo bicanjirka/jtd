@@ -58,16 +58,8 @@ final class EnemyStateArt {
     private static final float POP_GROWTH = 0.7f;
 
     private static final Color POISON_TINT = new Color(0x8F, 0xC2, 0x1F);
-    private static final Color CHILL_TINT = new Color(140, 190, 255);
-    private static final Color CHILL_RIM = new Color(0xD8, 0xEC, 0xFF);
     /** How strong a poison tint is: enough to read as sick, little enough to keep the body's own colour. */
     private static final float POISON_TINT_ALPHA = 0.22f;
-    /** The chill's wash and its pale rim, the least and what the deepest slow adds; the rim's width a share of the body. */
-    private static final double CHILL_WASH_LEAST = 0.08;
-    private static final double CHILL_WASH_MORE = 0.3;
-    private static final double CHILL_RIM_LEAST = 0.25;
-    private static final double CHILL_RIM_MORE = 0.6;
-    private static final float CHILL_RIM_SHARE = 0.16f;
     /** The tint the ice lays on the body seen through it: pale ice adds little, dark ice more. */
     private static final float FROST_TINT_ALPHA = 0.25f;
     private static final float DARK_ICE_TINT_ALPHA = 0.34f;
@@ -499,14 +491,6 @@ final class EnemyStateArt {
             case POISON -> {
                 g2.setColor(EnemyEffects.faded(POISON_TINT, POISON_TINT_ALPHA * tint.alpha()));
                 g2.fill(body);
-            }
-            case CHILL -> {
-                g2.setColor(EnemyEffects.faded(CHILL_TINT, (CHILL_WASH_LEAST + tint.strength() * CHILL_WASH_MORE) * tint.alpha()));
-                g2.fill(body);
-                g2.setColor(EnemyEffects.faded(CHILL_RIM, (CHILL_RIM_LEAST + tint.strength() * CHILL_RIM_MORE) * tint.alpha()));
-                g2.setStroke(new BasicStroke(Math.max(EnemyEffects.BOARD_PIXELS_PER_SCREEN_PIXEL,
-                        tint.body().scale() * CHILL_RIM_SHARE * tint.strength()), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-                g2.draw(body);
             }
             case FREEZE -> {
                 g2.setColor(EnemyEffects.faded(FROST, FROST_TINT_ALPHA * tint.alpha()));

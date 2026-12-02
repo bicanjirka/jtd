@@ -2,12 +2,10 @@ package td.ui.enemy;
 
 import td.ui.being.Being;
 import td.ui.being.BeingPainter;
-import td.ui.being.BeingStamps;
 import td.ui.paint.MarkerLooks;
 import td.ui.paint.SceneLight;
 import td.ui.paint.Stamps;
 import td.ui.paint.Symbols;
-import td.ui.render.EffectLook;
 import td.ui.render.EnemyEmissionDraw;
 import td.ui.render.MarkerLook;
 
@@ -18,7 +16,7 @@ import java.awt.Graphics2D;
 import java.awt.geom.Ellipse2D;
 
 /**
- * Paints what rises off an enemy, or falls from it, while a status runs: flames, bubbles, hazard motes, drops, frost,
+ * Paints what rises off an enemy, or falls from it, while a status runs: flames, bubbles, hazard motes, drops,
  * plus signs and the beads of a daze, few and large enough to find at 1x. Each is a small painted mass kept as a picture
  * and placed whole, a pure function of the clock and the enemy's seed, so nothing is stored. A wash or a light on the
  * body itself is not drawn here.
@@ -35,7 +33,6 @@ final class EnemyRisingArt {
     private static final Color SPLAT = BeingPainter.mix(BLOOD, Color.BLACK, 0.2);
     private static final float SPLAT_SQUASH = 0.45f;
     private static final float SPLAT_STEPS_PER_PIXEL = 2f;
-    private static final Color RIME = BeingPainter.mix(MarkerLooks.color(MarkerLook.CHILL), Color.WHITE, 0.7);
 
     /** The tongues of one flame: where each stands across and toward the eye and how tall, as shares of the flame. */
     private static final double[][] TONGUES = {{0, 0, 1}, {-0.38, 0.05, 0.62}, {0.36, 0.04, 0.7}, {-0.12, 0.1, 0.5}};
@@ -47,8 +44,6 @@ final class EnemyRisingArt {
     private static final float[][] FLAMES = {{-0.2f, -0.35f, 1.0f}, {0.55f, 0.05f, 0.65f}, {-0.7f, 0.0f, 0.58f}};
     private static final int MOST_BUBBLES = 4;
     private static final int MOST_PLUS_SIGNS = 3;
-    private static final int MOST_FROST = 3;
-    private static final int RIME_BEADS = 3;
     private static final int DAZE_BEADS = 3;
     private static final int MOTES = 2;
 
@@ -68,7 +63,6 @@ final class EnemyRisingArt {
         BUBBLE,
         DROP,
         MOTE,
-        RIME,
         DAZE_BEAD
     }
 
@@ -87,7 +81,7 @@ final class EnemyRisingArt {
     }
 
     /** How many of {@code most} show at {@code amount} (0 to 1) on a body of {@code r}: at least one. */
-    private static int count(int most, float amount, float r) {
+    static int count(int most, float amount, float r) {
         return Math.max(1, Math.round((1 + (most - 1) * Math.clamp(amount, 0f, 1f)) * sizeShare(r)));
     }
 
@@ -98,7 +92,6 @@ final class EnemyRisingArt {
             case SOULFIRE -> flames(g2, emission, r, true, light);
             case POISON -> bubbles(g2, emission, r, light);
             case BLEED -> blood(g2, emission, r, light);
-            case CHILL -> frost(g2, emission, r, light);
             case HEAL -> plusSigns(g2, emission, r);
             case DAZE -> dazeBeads(g2, emission, r, light);
             case IRRADIATED -> motes(g2, emission, r, light);
@@ -185,25 +178,6 @@ final class EnemyRisingArt {
     /** A drop: a ball with its tail drawn up behind it. */
     private static Being drop() {
         return new StatusMasses.Sketch().ball(0, 0, 0, 1, BLOOD).limb(0, 0, 0.25, 0.9, 0, 0, 2.5, 0.15, BLOOD).done();
-    }
-
-    /** Frost shards falling round the body, more as the slow is deeper, and rime on its feet. */
-    private static void frost(Graphics2D g2, EnemyEmissionDraw e, float r, SceneLight light) {
-        int shards = count(MOST_FROST, e.amount(), r);
-        for (int i = 0; i < shards; i++) {
-            double fall = EnemyEffects.frac(e.seconds() * 0.35 + i / 3.0 + e.seed());
-            float x = e.x() + (i - 1) * r * 1.15f;
-            float y = (float) (e.y() + r * (-1.1 + 1.9 * fall));
-            float fade = (float) Math.sin(fall * Math.PI);
-            BeingStamps.paint(g2, BeingStamps.Motif.SHARD, EffectLook.FROST, 0, x, y, r * 0.45f, 1,
-                    light, e.alpha() * fade, Math.floorMod(i + (int) e.seed(), BeingStamps.POSES));
-        }
-        for (int i = 0; i < RIME_BEADS; i++) {
-            double angle = Math.PI * (0.2 + 0.3 * i);
-            StatusMasses.paint(g2, new Look(Mass.RIME, 0), () -> new StatusMasses.Sketch().lamp(0, 0, 0, 1, RIME).done(),
-                    e.x() + (float) (Math.cos(angle) * r * 0.8), e.y() + r * 0.85f + (float) (Math.sin(angle) * r * 0.2),
-                    r * 0.13, light, e.alpha());
-        }
     }
 
     /** Plus signs rising and fading, more as it heals faster; symbols, flat in their own light. */

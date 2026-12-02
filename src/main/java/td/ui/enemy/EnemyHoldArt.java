@@ -2,6 +2,7 @@ package td.ui.enemy;
 
 import td.ui.being.Being;
 import td.ui.being.BeingPainter;
+import td.ui.being.BeingStamps;
 import td.ui.paint.EffectLooks;
 import td.ui.paint.MarkerLooks;
 import td.ui.paint.SceneLight;
@@ -11,17 +12,21 @@ import td.ui.render.EnemyHoldDraw;
 import td.ui.render.MarkerLook;
 
 import java.awt.AlphaComposite;
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Composite;
 import java.awt.Graphics2D;
+import java.awt.Shape;
+import java.awt.Stroke;
 import java.awt.geom.Ellipse2D;
 import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * Paints what grips an enemy from outside, behind it and at its feet: one dark glossy pool of tar with a light caught on
- * it, a heavy iron ball on a short chain from a shackle at its foot, tendrils of a field rising from a glow on the ground
- * behind it to clutch it. Each is kept as a picture and placed whole.
+ * Paints what grips an enemy from outside, behind it and at its feet: frost on a chilled body, one dark glossy pool of
+ * tar with a light caught on it, a heavy iron ball on a short chain from a shackle at its foot, tendrils of a field
+ * rising from a glow on the ground behind it to clutch it. Each is kept as a picture and placed whole, but the chill's
+ * wash and pale rim, which follow the body's outline.
  */
 final class EnemyHoldArt {
 
@@ -32,6 +37,17 @@ final class EnemyHoldArt {
     private static final float TAR_REACH = 1.65f;
     private static final float TAR_SQUASH = 0.48f;
     private static final float TAR_STEPS_PER_PIXEL = 2f;
+    private static final Color CHILL_WASH = new Color(140, 190, 255);
+    private static final Color CHILL_RIM = new Color(0xD8, 0xEC, 0xFF);
+    private static final Color RIME = BeingPainter.mix(MarkerLooks.color(MarkerLook.CHILL), Color.WHITE, 0.7);
+    /** The chill's wash and its pale rim, the least and what the deepest slow adds; the rim's width a share of the body. */
+    private static final double CHILL_WASH_LEAST = 0.08;
+    private static final double CHILL_WASH_MORE = 0.3;
+    private static final double CHILL_RIM_LEAST = 0.25;
+    private static final double CHILL_RIM_MORE = 0.6;
+    private static final float CHILL_RIM_SHARE = 0.16f;
+    private static final int MOST_FROST = 3;
+    private static final int RIME_BEADS = 3;
     private static final Color IRON = new Color(0x3c404a);
     private static final Color IRON_LIGHT = new Color(0xb8bcc8);
     /** Where a body's top stands, in heights of its masses: tendrils arc over it. */
@@ -41,13 +57,14 @@ final class EnemyHoldArt {
     private static final int SWAYS = 2;
     private static final double SWAYS_PER_SECOND = 0.6;
     /** Which grip each hold's look shows. */
-    private static final Map<MarkerLook, Grip> GRIPS = new EnumMap<>(Map.of(MarkerLook.TARRED, Grip.POOL,
-            MarkerLook.ANCHORED, Grip.CHAIN, MarkerLook.DRAGGED, Grip.TENDRILS));
+    private static final Map<MarkerLook, Grip> GRIPS = new EnumMap<>(Map.of(MarkerLook.CHILL, Grip.FROST,
+            MarkerLook.TARRED, Grip.POOL, MarkerLook.ANCHORED, Grip.CHAIN, MarkerLook.DRAGGED, Grip.TENDRILS));
 
     private EnemyHoldArt() {
     }
 
     private enum Grip {
+        FROST,
         POOL,
         CHAIN,
         TENDRILS
@@ -73,6 +90,7 @@ final class EnemyHoldArt {
             return;
         }
         switch (grip) {
+            case FROST -> frost(g2, hold, light);
             case POOL -> tar(g2, x, y, r, hold.alpha());
             case CHAIN -> StatusMasses.paint(g2, new Look(Grip.CHAIN, side, 0), () -> chain(side), x, y, r, light,
                     hold.alpha());
@@ -81,6 +99,39 @@ final class EnemyHoldArt {
                 StatusMasses.paint(g2, new Look(Grip.TENDRILS, side, shape), () -> tendrils(side, shape), x, y, r, light,
                         hold.alpha());
             }
+        }
+    }
+
+    /**
+     * A cold wash over the body and a pale rim on its outline, frost shards falling past it and rime at its feet, all
+     * deeper as the slow is.
+     */
+    private static void frost(Graphics2D g2, EnemyHoldDraw hold, SceneLight light) {
+        Shape body = EnemySprites.silhouette(hold.body());
+        Stroke stroke = g2.getStroke();
+        g2.setColor(EnemyEffects.faded(CHILL_WASH, (CHILL_WASH_LEAST + hold.level() * CHILL_WASH_MORE) * hold.alpha()));
+        g2.fill(body);
+        g2.setColor(EnemyEffects.faded(CHILL_RIM, (CHILL_RIM_LEAST + hold.level() * CHILL_RIM_MORE) * hold.alpha()));
+        g2.setStroke(new BasicStroke(Math.max(EnemyEffects.BOARD_PIXELS_PER_SCREEN_PIXEL,
+                hold.body().scale() * CHILL_RIM_SHARE * hold.level()), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.draw(body);
+        g2.setStroke(stroke);
+        float r = hold.hull();
+        float x = hold.body().x();
+        float y = hold.middle();
+        int shards = EnemyRisingArt.count(MOST_FROST, hold.level(), r);
+        for (int i = 0; i < shards; i++) {
+            double fall = EnemyEffects.frac(hold.seconds() * 0.35 + i / 3.0 + hold.seed());
+            float fade = (float) Math.sin(fall * Math.PI);
+            BeingStamps.paint(g2, BeingStamps.Motif.SHARD, EffectLook.FROST, 0, x + (i - 1) * r * 1.15f,
+                    (float) (y + r * (-1.1 + 1.9 * fall)), r * 0.45f, 1, light, hold.alpha() * fade,
+                    Math.floorMod(i + (int) hold.seed(), BeingStamps.POSES));
+        }
+        for (int i = 0; i < RIME_BEADS; i++) {
+            double angle = Math.PI * (0.2 + 0.3 * i);
+            StatusMasses.paint(g2, new Look(Grip.FROST, 0, 0), () -> new StatusMasses.Sketch().lamp(0, 0, 0, 1, RIME).done(),
+                    x + (float) (Math.cos(angle) * r * 0.8), y + r * 0.85f + (float) (Math.sin(angle) * r * 0.2),
+                    r * 0.13, light, hold.alpha());
         }
     }
 
