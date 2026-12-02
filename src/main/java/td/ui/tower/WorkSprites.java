@@ -3,6 +3,7 @@ package td.ui.tower;
 import td.ui.being.Being;
 import td.ui.being.BeingPainter;
 import td.ui.being.BeingPictures;
+import td.ui.being.Halo;
 import td.ui.being.Placement;
 import td.ui.being.Skin;
 import td.ui.paint.SceneLight;
@@ -112,6 +113,20 @@ final class WorkSprites {
         if ((paints + tower.boardX() * 31L + tower.boardY()) % WANTING_EVERY == 0) {
             want(tower, design, pose, work, head, light);
         }
+    }
+
+    /**
+     * A glow of colour {@code rgb} reaching {@code reachSteps} of a halo round {@code tower}'s body and footing, never over
+     * them: only the body, so a long barrel never drags it along.
+     */
+    static void paintGlow(Graphics2D g2, TowerSpriteDraw tower, WorkDesign design, int rgb, int reachSteps, float alpha,
+            int scale) {
+        Work work = TowerWorks.of(WorkPose.of(tower, design));
+        Squash squash = Squash.of(tower);
+        Placement body = Placement.at(tower.centerX(), tower.centerY(), scale, 0, 1, SEED)
+                .squashed(squash.wide(), squash.high());
+        PICTURES.paint(g2, artOf(work.body()), body, new Halo(rgb, reachSteps), SceneLight.none(),
+                alpha * squash.alpha());
     }
 
     /** The soft shadow a work casts on the ground, as wide as its footing, spreading as a placed tower lands. */

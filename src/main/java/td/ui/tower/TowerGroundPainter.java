@@ -1,86 +1,85 @@
 package td.ui.tower;
 
+import td.ui.being.BeingPainter;
+import td.ui.paint.ColorAlpha;
 import td.ui.paint.EffectLooks;
+import td.ui.paint.Glows;
+import td.ui.paint.GroundMarks;
 import td.ui.paint.SceneLight;
-import td.ui.paint.Stamps;
+import td.ui.paint.Symbols;
+import td.ui.paint.TowerLooks;
 import td.ui.render.EffectLook;
+import td.ui.render.RefundMarkDraw;
 import td.ui.render.TowerSpriteDraw;
 
-import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.Stroke;
-import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
-import java.awt.geom.Path2D;
 
-/** Paints what a tower lays on the ground and over its cell's corner: its range rings, its shadow, its upgrade arrow. */
+/**
+ * Paints what a tower lays on the ground and the symbols over it: a selected tower's lit footing, its reach a hairline in
+ * its own colour and its dead zone a darker field, its shadow, the upgrade arrow over it and the refund coin at its foot.
+ */
 public final class TowerGroundPainter {
 
-    /** The upgrade arrow, as shares of a cell: its size, and its centre's inset from the cell's top-left corner. */
-    private static final float UPGRADE_ARROW_SIZE = 0.085f;
-    private static final float UPGRADE_ARROW_INSET = 0.15f;
-    private static final float UPGRADE_ARROW_OUTLINE = 0.045f;
-    private static final Color UPGRADE_ARROW_EDGE = new Color(13, 14, 16);
-    private static final float[] DEAD_ZONE_DASH = {5f, 4f};
-    /** The minimum-range ring's line, a share of a cell: thinner than the range ring, so it reads as a hint. */
-    private static final float DEAD_ZONE_STROKE_CELLS = 0.014f;
+    /** The upgrade arrow's height as a share of a cell, the least it may be, and how high over the ground it floats. */
+    private static final float UPGRADE_ARROW_HEIGHT = 0.24f;
+    private static final float UPGRADE_ARROW_LEAST = 5.5f;
+    private static final float UPGRADE_ARROW_LIFT = 0.85f;
+    /** It bobs this share of its height, at this pace in radians a second. */
+    private static final float UPGRADE_ARROW_BOB = 0.06f;
+    private static final float UPGRADE_ARROW_PACE = 3f;
+    /** The lit footing of a selected tower: as far as a share of a cell, how strong, how pale. */
+    private static final float FOOTING_LIGHT_REACH = 0.75f;
+    private static final float FOOTING_LIGHT_ALPHA = 0.3f;
+    private static final float FOOTING_LIGHT_PALE = 0.5f;
+    private static final float REACH_PALE = 0.25f;
+    private static final float REACH_ALPHA = 0.95f;
+    private static final Color DEAD_ZONE_FLOOR = new Color(0x0a0c10);
+    private static final float DEAD_ZONE_ALPHA = 0.22f;
+    private static final float DEAD_ZONE_EDGE_DARK = 0.2f;
+    private static final float DEAD_ZONE_EDGE_ALPHA = 0.35f;
 
-    /** What a tower lays on the ground: its range ring when selected, and its shadow. */
+    /** What a tower lays on the ground: when selected its lit footing, its reach and its dead zone; its shadow. */
     public void paintTowerGround(Graphics2D g2, TowerSpriteDraw sprite, int scale, SceneLight light) {
         if (sprite.selected()) {
-            float r = sprite.rangeReal();
-            g2.setColor(Color.PINK);
-            g2.draw(new Ellipse2D.Float(sprite.centerX() - r, sprite.centerY() - r, r * 2, r * 2));
-            paintDeadZone(g2, sprite, scale);
+            Color identity = TowerLooks.color(sprite.look());
+            Glows.paint(g2, sprite.centerX(), sprite.centerY(), scale * FOOTING_LIGHT_REACH,
+                    BeingPainter.mix(identity, Color.WHITE, FOOTING_LIGHT_PALE), FOOTING_LIGHT_ALPHA);
+            paintDeadZone(g2, sprite, scale, identity);
+            GroundMarks.ring(g2, sprite.centerX(), sprite.centerY(), sprite.rangeReal() / scale, scale,
+                    BeingPainter.mix(identity, Color.WHITE, REACH_PALE), REACH_ALPHA);
         }
         TowerSprites.paintShadow(g2, sprite, scale, light);
     }
 
-    /** A dashed ring for what a selected tower cannot reach close to itself. */
-    private static void paintDeadZone(Graphics2D g2, TowerSpriteDraw sprite, int scale) {
+    /** What a selected tower cannot reach close to itself: the ground there darker, edged in its colour. */
+    private static void paintDeadZone(Graphics2D g2, TowerSpriteDraw sprite, int scale, Color identity) {
         float r = sprite.minimumRangeReal();
         if (r <= 0f) {
             return;
         }
-        Stroke saved = g2.getStroke();
-        g2.setStroke(new BasicStroke(scale * DEAD_ZONE_STROKE_CELLS, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f,
-                DEAD_ZONE_DASH, 0f));
-        g2.draw(new Ellipse2D.Float(sprite.centerX() - r, sprite.centerY() - r, r * 2, r * 2));
-        g2.setStroke(saved);
+        g2.setColor(ColorAlpha.withAlpha(DEAD_ZONE_FLOOR, Math.round(255 * DEAD_ZONE_ALPHA)));
+        g2.fill(new Ellipse2D.Float(sprite.centerX() - r, sprite.centerY() - r, r * 2, r * 2));
+        GroundMarks.ring(g2, sprite.centerX(), sprite.centerY(), r / scale, scale,
+                BeingPainter.mix(identity, Color.BLACK, DEAD_ZONE_EDGE_DARK), DEAD_ZONE_EDGE_ALPHA);
     }
 
-    /** One green up arrow in the cell's top-left corner, the same whichever tier the upgrade is in. */
+    /** The arrow over a tower that can buy its next upgrade, bobbing gently, the same whichever tier it is in. */
     public void paintUpgradeArrow(Graphics2D g2, TowerSpriteDraw sprite, int scale) {
-        Color fill = EffectLooks.color(EffectLook.UPGRADE_READY);
-        Stamps.paint(g2, new UpgradeArrowLook(scale, fill), sprite.centerX() - scale * (0.5f - UPGRADE_ARROW_INSET),
-                sprite.centerY() - scale * (0.5f - UPGRADE_ARROW_INSET), scale * UPGRADE_ARROW_SIZE * 1.5,
-                g -> paintUpgradeArrow(g, scale, fill));
-    }
-
-    private record UpgradeArrowLook(int scale, Color fill) {
+        float h = Math.max(UPGRADE_ARROW_LEAST, scale * UPGRADE_ARROW_HEIGHT);
+        float bob = (float) (UPGRADE_ARROW_BOB * h * Math.sin(sprite.lifeSeconds() * UPGRADE_ARROW_PACE));
+        Symbols.arrow(g2, EffectLooks.color(EffectLook.UPGRADE_READY), sprite.centerX(),
+                sprite.centerY() - scale * UPGRADE_ARROW_LIFT + bob, h);
     }
 
     /** The arrow round the pen's origin, {@code scale} pixels to a cell; the art sheets draw it with a scale of 1. */
     static void paintUpgradeArrow(Graphics2D g2, int scale, Color fill) {
-        AffineTransform save = g2.getTransform();
-        g2.scale(scale, scale);
-        float a = UPGRADE_ARROW_SIZE;
-        float shaft = a * 0.36f;
-        Path2D arrow = new Path2D.Float();
-        arrow.moveTo(0, -a);
-        arrow.lineTo(a * 0.9f, 0);
-        arrow.lineTo(shaft, 0);
-        arrow.lineTo(shaft, a * 0.9f);
-        arrow.lineTo(-shaft, a * 0.9f);
-        arrow.lineTo(-shaft, 0);
-        arrow.lineTo(-a * 0.9f, 0);
-        arrow.closePath();
-        g2.setStroke(new BasicStroke(UPGRADE_ARROW_OUTLINE, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.setColor(UPGRADE_ARROW_EDGE);
-        g2.draw(arrow);
-        g2.setColor(fill);
-        g2.fill(arrow);
-        g2.setTransform(save);
+        Symbols.arrow(g2, fill, 0f, 0f, scale * UPGRADE_ARROW_HEIGHT);
+    }
+
+    /** The gold coin at the foot of a tower that still sells back in full. */
+    static void paintRefundCoin(Graphics2D g2, RefundMarkDraw mark) {
+        Symbols.coin(g2, EffectLooks.color(EffectLook.REFUND_COIN), mark.x(), mark.y(), mark.height(), 0f);
     }
 }

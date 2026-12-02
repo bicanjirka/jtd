@@ -157,6 +157,16 @@ public final class TowerSprites {
                 () -> paintFoundationShadow(g2, tower, scale, light));
     }
 
+    /**
+     * A glow of colour {@code rgb} reaching {@code reachSteps} of a halo round the outline of {@code tower}'s work, at
+     * {@code alpha}; whether it has one, since a look still on its foundation has no outline to hug.
+     */
+    static boolean paintGlow(Graphics2D g2, TowerSpriteDraw tower, int rgb, int reachSteps, float alpha, int scale) {
+        Optional<WorkDesign> design = TowerWorks.designOf(tower.look());
+        design.ifPresent(work -> WorkSprites.paintGlow(g2, tower, work, rgb, reachSteps, alpha, scale));
+        return design.isPresent();
+    }
+
     private static void paintFoundationShadow(Graphics2D g2, TowerSpriteDraw tower, int scale, SceneLight light) {
         double footprint = TowerFoundations.footprint(tower.tier()) * scale * settled(tower.buildProgress());
         Color colour = light.shadowOf(SHADOW_ALPHA);

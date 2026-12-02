@@ -13,10 +13,8 @@ import td.tower.scorcher.ScorcherTower;
 import td.tower.sniper.SniperTower;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.render.BoardLightDraw;
-import td.ui.render.MarkerLook;
 import td.ui.render.PlacedDraw;
 import td.ui.render.RefundMarkDraw;
-import td.ui.render.TowerStatusDraw;
 import td.ui.render.ZonePatchDraw;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
@@ -33,7 +31,11 @@ import java.util.Optional;
 public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
 
     static final float STATUS_MARKER_SCALE_FRACTION = 0.12f;
-    private static final float REFUND_MARK_SCALE_FRACTION = 0.3f;
+    /** The refund coin: its height as a share of a cell, the least it may be, and its place on the cell. */
+    private static final float REFUND_MARK_SCALE_FRACTION = 0.18f;
+    private static final float REFUND_MARK_LEAST = 4.5f;
+    private static final float REFUND_MARK_X = 0.84f;
+    private static final float REFUND_MARK_Y = 0.78f;
 
     private final GameWorld world;
     private final SharedEffectFrameBuilder frame;
@@ -60,15 +62,12 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         this.burst = new BurstEffectFrameBuilder(this.frame, world);
     }
 
-    /** A marker in the tower's top-right corner while an enemy disrupts it. */
+    /** The refund coin at the tower's foot while some of it still sells back in full; a jam shows as its glow. */
     public void addStatus(Tower tower) {
-        float x = tower.getBoardX() + this.frame.scale() * 0.85f;
-        float y = tower.getBoardY() + this.frame.scale() * 0.15f;
-        if (tower.isDisrupted()) {
-            this.frame.add(new TowerStatusDraw(MarkerLook.DISRUPTION, x, y,
-                    this.frame.scale() * STATUS_MARKER_SCALE_FRACTION));
-        } else if (tower.use().anyUnused()) {
-            this.frame.add(new RefundMarkDraw(x, y, this.frame.scale() * REFUND_MARK_SCALE_FRACTION));
+        if (tower.use().anyUnused()) {
+            this.frame.add(new RefundMarkDraw(tower.getBoardX() + this.frame.scale() * REFUND_MARK_X,
+                    tower.getBoardY() + this.frame.scale() * REFUND_MARK_Y,
+                    Math.max(REFUND_MARK_LEAST, this.frame.scale() * REFUND_MARK_SCALE_FRACTION)));
         }
     }
 

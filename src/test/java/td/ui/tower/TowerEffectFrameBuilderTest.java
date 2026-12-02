@@ -13,12 +13,11 @@ import td.tower.TowerFactory;
 import td.tower.mortar.BlastMark;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.render.EnemyHeatDraw;
-import td.ui.render.MarkerLook;
 import td.ui.render.PlacedDraw;
 import td.ui.render.RefundMarkDraw;
-import td.ui.render.TowerStatusDraw;
 import td.world.GameWorld;
 
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
@@ -66,7 +65,7 @@ class TowerEffectFrameBuilderTest {
     }
 
     @Test
-    void aDisruptedTowerWearsAMarkerInTheDisruptionColourAndAnUndisruptedOneNone() {
+    void aDisruptedTowerGlowsAndAnUndisruptedOneDoesNot() {
         GameWorld context = WorldFixtures.newWorld();
         Tower jammed = TowerFixtures.tower(TowerFactory.Type.SNIPER, context, 0, 0);
         Tower clear = TowerFixtures.tower(TowerFactory.Type.SNIPER, context, 10, 10);
@@ -75,11 +74,11 @@ class TowerEffectFrameBuilderTest {
         jammed.beginTick(0);
         clear.beginTick(0);
 
-        TowerEffectFrameBuilder builder = new TowerEffectFrameBuilder(context, TowerSelection.none(), 0, 0.0, 0.0);
-        builder.addStatus(jammed);
-        builder.addStatus(clear);
+        TowerSpriteFrameBuilder sprites = new TowerSpriteFrameBuilder(context, TowerSelection.none(), 0, 0.0, 0.0);
+        jammed.accept(sprites);
+        clear.accept(sprites);
 
-        assertThat(builder.build()).extracting(PlacedDraw::draw).singleElement().isInstanceOfSatisfying(TowerStatusDraw.class,
-                marker -> assertThat(marker.look()).isEqualTo(MarkerLook.DISRUPTION));
+        assertThat(sprites.build()).extracting(TowerGlowFrameBuilder::glowOf).filteredOn(Objects::nonNull)
+                .singleElement().satisfies(glow -> assertThat(glow.sprite().boardX()).isEqualTo(jammed.getBoardX()));
     }
 }

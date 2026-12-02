@@ -1,6 +1,5 @@
 package td.ui.tower;
 
-import td.ui.paint.CashMark;
 import td.ui.paint.SceneLight;
 import td.ui.render.BeamDraw;
 import td.ui.render.BlastDraw;
@@ -61,7 +60,7 @@ public final class TowerEffectPainter {
             case SpellDraw spell -> this.spells.paint(g2, spell, scale, light);
             case IceWakeDraw wake -> this.strokes.paintIceWake(g2, wake);
             case TowerStatusDraw status -> this.strokes.paintTowerStatus(g2, status);
-            case RefundMarkDraw mark -> CashMark.paint(g2, mark.x(), mark.y(), mark.height());
+            case RefundMarkDraw mark -> TowerGroundPainter.paintRefundCoin(g2, mark);
         }
     }
 }

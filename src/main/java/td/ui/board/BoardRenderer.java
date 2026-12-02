@@ -35,6 +35,7 @@ import td.ui.sheet.TowerSheetCache;
 import td.ui.sheet.TowerSheetText;
 import td.ui.tower.ProjectileFrameBuilder;
 import td.ui.tower.TowerEffectFrameBuilder;
+import td.ui.tower.TowerGlowFrameBuilder;
 import td.ui.tower.TowerSelection;
 import td.ui.tower.TowerSpriteFrameBuilder;
 import td.ui.tower.ZoneFrameBuilder;
@@ -152,6 +153,7 @@ public final class BoardRenderer {
         placed.addAll(enemies);
         for (TowerSpriteDraw sprite : sprites) {
             placed.add(PlacedDraw.of(sprite, sprite.centerY()));
+            TowerGlowFrameBuilder.addGlow(sprite, placed);
             if (sprite.upgradeReady()) {
                 placed.add(PlacedDraw.of(new UpgradeArrowDraw(sprite), sprite.centerY()));
             }
