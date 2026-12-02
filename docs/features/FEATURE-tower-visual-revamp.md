@@ -382,6 +382,9 @@ Fourth review (2026-12-01): the Aerie family redrawn with its nest of eggs (`aer
 | R27 | Every tower | A fork: the old head sinks as the new one rises | The whole old work sinks, footing too, while the new one rises from a squash | decided 2026-12-02 by the orchestrator under the owner's delegation |
 | R28 | Every tower | A jammed tower's head sags | Only works with a head sag: the Burst, the Aerie family, a Beacon without a Spotlight and a Stormcaller below Tier III or with a storm pick show the jam by its glow alone | decided 2026-12-02 by the orchestrator under the owner's delegation |
 | R29 | Stormcaller | The prongs turn while it is awake | They turn asleep too, on the wall clock | decided 2026-12-02 by the orchestrator under the owner's delegation |
+| R30 | Stormcaller | The prongs stop before an ability, and a cast gathers before its flash (T§3) | No gather: a cast fires on the tick its ability fills, so the board has nothing to foretell; storm picks draw no prongs | decided 2026-12-02 by the orchestrator under the owner's delegation |
+| R31 | Obelisk | Gravity's chips snap on the Daze's beat | They snap on a steady wall-clock beat: the game keeps no Daze moment the board could read | decided 2026-12-02 by the orchestrator under the owner's delegation |
+| R32 | Scorcher | The Burning picks colour the flames, and the stream and its pilot lean with the one gust | The pick's colour shows on the pilot flame alone; the stream keeps the fire's tones, and neither the stream nor the pilot (baked into the head picture) leans | decided 2026-12-02 by the orchestrator under the owner's delegation |
 
 **New looks for what shows nothing today, approved.** The inventory found these nodes and states with no visual of
 their own. Each is drawn in `nodes.png` (without on the left, with on the right), and new moments are in
