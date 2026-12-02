@@ -45,7 +45,7 @@ public final class TowerEffectPainter {
             case LightEdgeDraw edge -> BeaconLightArt.edge(g2, edge);
             case LitEnemyDraw lit -> BeaconLightArt.litEnemy(g2, lit);
             case TracerDraw tracer -> this.strokes.paintTracer(g2, tracer);
-            case CannonballDraw stone -> this.projectiles.paintShell(g2, stone);
+            case CannonballDraw stone -> this.projectiles.paintShell(g2, stone, scale, light);
             case SplashDraw splash -> this.projectiles.paintFilledCircle(g2, splash.look(), splash.centerX(),
                     splash.centerY(), splash.radius());
             case ShadowDraw shadow -> ObeliskGroundArt.sundial(g2, shadow);

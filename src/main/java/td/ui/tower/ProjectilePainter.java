@@ -28,12 +28,10 @@ public final class ProjectilePainter {
     private static final float STREAK_BAND_ALPHA = 0.35f;
     private static final float STREAK_CORE_WIDTH = 0.5f;
     private static final float STREAK_PALER = 0.4f;
-    /** Stamps are sized in board pixels: a cell of one pixel. */
-    private static final int PIXELS = 1;
     /** A stone's step down its tone's ramp: greyer than fresh. */
     private static final int STONE_TONE = 5;
     /** A painted puff covers less than a flat disc of its radius, so it is placed this much stronger. */
-    private static final float SMOKE_STRENGTH = 1.8f;
+    private static final float SMOKE_STRENGTH = 2.4f;
     /** A charged stone's halo and its sparks, in the stone's radius. */
     private static final float CHARGE_HALO = 3.4f;
     private static final float CHARGE_HALO_ALPHA = 0.6f;
@@ -45,16 +43,17 @@ public final class ProjectilePainter {
     private static final float SHELL_SHADOW_WIDTH = 1.4f;
     private static final float SHELL_SHADOW_FLATTENING = 0.55f;
 
-    public void paint(Graphics2D g2, ProjectileDraw projectile) {
+    /** Paints {@code projectile} on a board of {@code scale} pixels a cell under its level's {@code light}. */
+    public void paint(Graphics2D g2, ProjectileDraw projectile, int scale, SceneLight light) {
         switch (projectile) {
-            case CannonballDraw shell -> paintShell(g2, shell);
+            case CannonballDraw shell -> paintShell(g2, shell, scale, light);
             case MissileDraw missile -> paintMissile(g2, missile);
-            case SmokeDraw smoke -> paintSmoke(g2, smoke);
+            case SmokeDraw smoke -> paintSmoke(g2, smoke, scale, light);
         }
     }
 
     /** The shadow on the ground, then the shell over it, lifted along its arc, in its kind's drawing if it has one. */
-    void paintShell(Graphics2D g2, CannonballDraw shell) {
+    void paintShell(Graphics2D g2, CannonballDraw shell, int scale, SceneLight light) {
         float radius = PROJECTILE_SIZE * shell.size();
         float shadowX = radius * SHELL_SHADOW_WIDTH * shell.shadowScale();
         float shadowY = shadowX * SHELL_SHADOW_FLATTENING;
@@ -62,12 +61,12 @@ public final class ProjectilePainter {
         g2.fill(new Ellipse2D.Float(shell.x() - shadowX, shell.y() - shadowY, shadowX * 2, shadowY * 2));
         float x = shell.x();
         float y = shell.y() - shell.lift();
-        shell.trail().ifPresent(trail -> ShellTrailArt.trail(g2, trail, PROJECTILE_SIZE));
+        shell.trail().ifPresent(trail -> ShellTrailArt.trail(g2, trail, PROJECTILE_SIZE, scale, light));
         if (shell.tailX() != x || shell.tailY() != y) {
             streak(g2, shell, x, y, radius);
         }
         shell.kind().ifPresentOrElse(kind -> TowerSprites.paintShell(g2, kind, x, y, radius),
-                () -> paintStone(g2, shell.look(), x, y, radius));
+                () -> paintStone(g2, shell.look(), x, y, radius, scale, light));
     }
 
     /** A fast shell's soft streak along its arc: a faint wide band round a thinner, paler one. */
@@ -88,18 +87,19 @@ public final class ProjectilePainter {
      * A thrown stone: a lit stone with a light top plane, so it reads on a grey floor; a charged one wears a blue halo
      * and two sparks.
      */
-    private static void paintStone(Graphics2D g2, EffectLook look, float x, float y, float radius) {
+    private static void paintStone(Graphics2D g2, EffectLook look, float x, float y, float radius, int scale,
+                                   SceneLight light) {
         boolean charged = look == EffectLook.ARC;
         if (charged) {
             Glows.paint(g2, x, y, radius * CHARGE_HALO, EffectLooks.color(EffectLook.ARC), CHARGE_HALO_ALPHA);
         }
-        BeingStamps.paint(g2, BeingStamps.Motif.CHIP, EffectLook.STONE, STONE_TONE, x, y, radius, PIXELS,
-                SceneLight.none(), 1f);
+        BeingStamps.paint(g2, BeingStamps.Motif.CHIP, EffectLook.STONE, STONE_TONE, x, y, radius / scale, scale,
+                light, 1f);
         if (charged) {
             BeingStamps.paint(g2, BeingStamps.Motif.BEAD, EffectLook.ARC, 0, x + radius * 0.7f, y - radius * 0.6f,
-                    radius * CHARGE_SPARK, PIXELS, SceneLight.none(), 1f);
+                    radius * CHARGE_SPARK / scale, scale, light, 1f);
             BeingStamps.paint(g2, BeingStamps.Motif.BEAD, EffectLook.ARC, 0, x - radius * 0.6f, y + radius * 0.5f,
-                    radius * CHARGE_SPARK * 0.8f, PIXELS, SceneLight.none(), 1f);
+                    radius * CHARGE_SPARK * 0.8f / scale, scale, light, 1f);
         }
     }
 
@@ -110,9 +110,9 @@ public final class ProjectilePainter {
     }
 
     /** One puff of a missile's smoke: a painted puff, fading as it spreads. */
-    private static void paintSmoke(Graphics2D g2, SmokeDraw smoke) {
-        BeingStamps.paint(g2, BeingStamps.Motif.PUFF, smoke.look(), 0, smoke.x(), smoke.y(), smoke.radius(),
-                PIXELS, SceneLight.none(), Math.clamp(smoke.alpha() * SMOKE_STRENGTH, 0f, 1f));
+    private static void paintSmoke(Graphics2D g2, SmokeDraw smoke, int scale, SceneLight light) {
+        BeingStamps.paint(g2, BeingStamps.Motif.PUFF, smoke.look(), 0, smoke.x(), smoke.y(), smoke.radius() / scale,
+                scale, light, Math.clamp(smoke.alpha() * SMOKE_STRENGTH, 0f, 1f));
     }
 
     /** A flat disc in its colour: a splash's or a puff's. */

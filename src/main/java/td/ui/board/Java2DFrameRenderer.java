@@ -120,7 +120,7 @@ public final class Java2DFrameRenderer {
             case TowerSpriteDraw sprite -> TowerSprites.paint(g2, sprite, scale, this.light);
             case UpgradeArrowDraw arrow -> this.towerGround.paintUpgradeArrow(g2, arrow.sprite(), scale);
             case TowerEffectDraw effect -> this.towerEffects.paint(g2, effect, scale, this.light);
-            case ProjectileDraw projectile -> this.projectiles.paint(g2, projectile);
+            case ProjectileDraw projectile -> this.projectiles.paint(g2, projectile, scale, this.light);
         }
     }
 

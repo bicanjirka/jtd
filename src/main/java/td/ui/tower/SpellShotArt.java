@@ -1,7 +1,6 @@
 package td.ui.tower;
 
 import td.ui.being.BeingStamps;
-import td.ui.paint.Easing;
 import td.ui.paint.SceneLight;
 import td.ui.paint.Stamps;
 import td.ui.render.CurseDraw;
@@ -18,7 +17,6 @@ import java.awt.Shape;
 import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Arc2D;
-import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 
@@ -30,16 +28,19 @@ final class SpellShotArt {
 
     private static final Color STORM_DEEP = new Color(0x1c3c9a);
     /** The small storm a Thunderstrike falls from: how high over its enemy, how far it may drift aside, in cells. */
-    private static final double STORM_HEIGHT = 2.6;
+    private static final double STORM_HEIGHT = 2.2;
+    /** The strike's glow on the ground and its white flash where the bolt lands, in cells, and how strong. */
+    private static final double STRIKE_GLOW = 0.6;
+    private static final double STRIKE_GLOW_ALPHA = 0.55;
+    private static final double STRIKE_FLASH = 0.3;
+    private static final double STRIKE_FLASH_ALPHA = 0.6;
     private static final double STORM_DRIFT = 0.6;
     /** The storm's puffs round its middle, each its x, y and size in cells. */
-    private static final double[][] STORM_PUFFS = {{-0.28, -0.04, 0.26}, {0.26, -0.02, 0.24}, {0, -0.16, 0.32}};
+    private static final double[][] STORM_PUFFS = {{-0.2, -0.03, 0.18}, {0.18, -0.02, 0.17}, {0, -0.12, 0.22}};
     private static final int BOLT_JOINTS = 5;
     private static final Color KERNEL = new Color(0x140a1e);
     private static final Color DEMON = new Color(0x1a0d29);
 
-    /** Stamps are sized in board pixels: a cell of one pixel. */
-    private static final int PIXELS = 1;
     /** How often a crackle takes new joints, a second. */
     private static final double CRACKLE_HZ = 6;
     /** An orb's lamp and its halo, in its radius; how fast the arcane orb's motes circle it, a second. */
@@ -80,10 +81,10 @@ final class SpellShotArt {
      * ringed by six rune strokes that turn as it flies. The Doom carries the head that will bite. Below
      * {@link #RING_FROM_ZOOM} the ring is dropped and the kernel and glyph take its room, so the glyph keeps its pixels.
      */
-    static void curse(Graphics2D g2, CurseDraw curse) {
+    static void curse(Graphics2D g2, CurseDraw curse, int scale, SceneLight light) {
         Color color = SpellArt.hexColor(curse.glyph());
         double r = curse.radius();
-        ShellTrailArt.trail(g2, curse.trail(), r);
+        ShellTrailArt.trail(g2, curse.trail(), r, scale, light);
         TowerLifeArt.glow(g2, curse.x(), curse.y(), r * CURSE_HALO, color, CURSE_HALO_ALPHA);
         boolean ringed = g2.getTransform().getScaleX() >= RING_FROM_ZOOM;
         double sixth = Math.PI / 3;
@@ -143,25 +144,25 @@ final class SpellShotArt {
     // ---- orbs ------------------------------------------------------------------------------------------------------
 
     /** A spell in flight: its shadow, a few beads behind it, then a lamp-toned ball in its halo. */
-    static void orb(Graphics2D g2, SpellOrbDraw orb) {
+    static void orb(Graphics2D g2, SpellOrbDraw orb, int scale, SceneLight light) {
         double r = orb.radius();
         double x = orb.x();
         double y = orb.y() - orb.lift();
         ParticleArt.flat(g2, orb.x(), orb.y(), r * 0.9, SpellArt.SHOCK_BLACK, 0.28);
-        ShellTrailArt.trail(g2, orb.trail(), r);
+        ShellTrailArt.trail(g2, orb.trail(), r, scale, light);
         boolean lightning = orb.look() == SpellOrbLook.BALL_LIGHTNING;
         EffectLook tone = lightning ? EffectLook.ARC : EffectLook.CAST;
         TowerLifeArt.glow(g2, x, y, r * ORB_HALO, lightning ? SpellArt.STORM_GLOW : SpellArt.ARCANE_GLOW,
                 ORB_HALO_ALPHA);
-        BeingStamps.paint(g2, BeingStamps.Motif.BEAD, tone, 0, (float) x, (float) y, (float) r * ORB_LAMP, PIXELS,
-                SceneLight.none(), 1f);
+        BeingStamps.paint(g2, BeingStamps.Motif.BEAD, tone, 0, (float) x, (float) y, (float) r * ORB_LAMP / scale, scale,
+                light, 1f);
         if (lightning) {
             crackle(g2, x, y, r, orb.seconds());
         } else {
             for (int k = 0; k < 2; k++) {
                 double a = orb.seconds() * MOTE_TURN + k * Math.PI;
                 BeingStamps.paint(g2, BeingStamps.Motif.BEAD, tone, 0, (float) (x + Math.cos(a) * r * 1.4),
-                        (float) (y + Math.sin(a) * r * 0.65), (float) r * MOTE, PIXELS, SceneLight.none(), 1f);
+                        (float) (y + Math.sin(a) * r * 0.65), (float) r * MOTE / scale, scale, light, 1f);
             }
         }
     }
@@ -184,9 +185,9 @@ final class SpellShotArt {
 
     /**
      * A Thunderstrike: one broad painted stroke from a small storm over its enemy down onto it, a glow round a lit core
-     * with its shaded side down the screen, striking twice as it fades, over a flash and a ring on the ground.
+     * with its shaded side down the screen, striking twice as it fades, and a modest glow where it lands.
      */
-    static void thunderbolt(Graphics2D g2, ThunderboltDraw bolt) {
+    static void thunderbolt(Graphics2D g2, ThunderboltDraw bolt, int scale, SceneLight light) {
         double p = bolt.progress();
         double cell = bolt.scale();
         double restrike = p > 0.32 && p < 0.42 ? 1 : 0;
@@ -194,30 +195,25 @@ final class SpellShotArt {
         double x = bolt.x();
         double y = bolt.y();
         double ground = 1 - p;
-        TowerLifeArt.glow(g2, x, y, cell * (1.4 + p * 1.6), SpellArt.STORM_GLOW, 0.8 * ground);
-        ParticleArt.flat(g2, x, y, cell * 0.55, Color.WHITE, 0.6 * strength * ground);
-        Stroke stroke = g2.getStroke();
-        double ring = cell * (0.4 + 1.8 * Easing.out(p));
-        g2.setStroke(new BasicStroke((float) Math.max(1, cell * 0.08)));
-        g2.setColor(TowerLifeArt.faded(SpellArt.STORM_BODY, 0.8 * ground));
-        g2.draw(new Ellipse2D.Double(x - ring, y - ring * 0.5, ring * 2, ring));
+        TowerLifeArt.glow(g2, x, y, cell * STRIKE_GLOW, SpellArt.STORM_GLOW, STRIKE_GLOW_ALPHA * ground);
         double stormY = y - cell * STORM_HEIGHT;
         double stormX = x + (ParticleArt.hash(bolt.seed(), 99) - 0.5) * cell * STORM_DRIFT;
         if (strength > 0.02) {
+            Stroke stroke = g2.getStroke();
             Path2D.Double main = boltPath(stormX, stormY, x, y, cell, bolt.seed() + (p > 0.32 ? 1 : 0));
-            SpellArt.stroke(g2, main, cell * 0.32, SpellArt.STORM_GLOW, 0.25 * strength);
-            AffineTransform shade = AffineTransform.getTranslateInstance(cell * 0.04, cell * 0.035);
-            SpellArt.stroke(g2, shade.createTransformedShape(main), cell * 0.11, STORM_DEEP, 0.85 * strength);
-            SpellArt.stroke(g2, main, cell * 0.11, SpellArt.STORM_BODY, strength);
-            SpellArt.stroke(g2, main, cell * 0.045, Color.WHITE, strength);
-            TowerLifeArt.glow(g2, x, y - cell * 0.3, cell * 1.2, Color.WHITE, 0.7 * strength);
+            SpellArt.stroke(g2, main, cell * 0.22, SpellArt.STORM_GLOW, 0.25 * strength);
+            AffineTransform shade = AffineTransform.getTranslateInstance(cell * 0.03, cell * 0.025);
+            SpellArt.stroke(g2, shade.createTransformedShape(main), cell * 0.09, STORM_DEEP, 0.85 * strength);
+            SpellArt.stroke(g2, main, cell * 0.08, SpellArt.STORM_BODY, strength);
+            SpellArt.stroke(g2, main, cell * 0.035, Color.WHITE, strength);
+            TowerLifeArt.glow(g2, x, y, cell * STRIKE_FLASH, Color.WHITE, STRIKE_FLASH_ALPHA * strength);
+            g2.setStroke(stroke);
         }
-        g2.setStroke(stroke);
         float storm = (float) Math.min(1, ground * 2.5);
         for (int k = 0; k < STORM_PUFFS.length; k++) {
             BeingStamps.paint(g2, BeingStamps.Motif.PUFF, EffectLook.STORM_CLOUD, 0, (float) (stormX + STORM_PUFFS[k][0] * cell),
-                    (float) (stormY + STORM_PUFFS[k][1] * cell), (float) (STORM_PUFFS[k][2] * cell), PIXELS,
-                    SceneLight.none(), storm, k);
+                    (float) (stormY + STORM_PUFFS[k][1] * cell), (float) STORM_PUFFS[k][2], scale,
+                    light, storm, k);
         }
     }
 

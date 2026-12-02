@@ -2,7 +2,7 @@ package td.ui.render;
 
 /**
  * The glowing tail a shot draws behind it in flight: a shell's burning, tarry, freezing, a flare's sparks or a nuke's
- * glow; a spell's crackle or shimmer; a curse's in its hex's colour.
+ * glow; a spell's crackle or shimmer; a curse's in its hex's colour; a plain shell's faint puff or two.
  */
 public enum TrailLook {
     NAPALM,
@@ -14,5 +14,6 @@ public enum TrailLook {
     ARCANE,
     DOOM,
     BLIGHT,
-    BACKLASH
+    BACKLASH,
+    SMOKE
 }

@@ -119,7 +119,10 @@ public final class ProjectileFrameBuilder {
         };
     }
 
-    /** The tail a shell of {@code look} draws in flight: every payload's, a flare's and a nuke's glow. */
+    /**
+     * The tail a shell of {@code look} draws in flight: every payload's, a flare's and a nuke's glow. A plain shell's
+     * faint smoke is drawn only when it carries no payload and does not streak.
+     */
     private static Optional<TrailLook> trailOf(ShellLook look) {
         return switch (look) {
             case NAPALM -> Optional.of(TrailLook.NAPALM);
@@ -182,6 +185,9 @@ public final class ProjectileFrameBuilder {
                 .or(() -> projectile.carried().flatMap(ProjectileFrameBuilder::trailOf)
                         .map(look -> this.trail(projectile, peak, x, y, look, CARRIED_TRAIL_WIDTH)));
         boolean streak = projectile.stats().streak() && trail.isEmpty();
+        if (!streak && trail.isEmpty()) {
+            trail = Optional.of(this.trail(projectile, peak, x, y, TrailLook.SMOKE, 1f));
+        }
         float tailX = streak ? (float) projectile.getPrevX() : x;
         float tailY = streak ? (float) projectile.getPrevY()
                 - this.liftAt(projectile, peak, projectile.getPrevX(), projectile.getPrevY()) : y - lift;
