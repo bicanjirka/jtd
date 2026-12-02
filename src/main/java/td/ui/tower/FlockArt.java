@@ -32,14 +32,17 @@ final class FlockArt {
     /** How far a bird's ring breathes in and out as it circles, a share of the ring. */
     private static final double BIRD_WANDER = 0.10;
     private static final int HEADINGS = 16;
+    /** A ring is read in this many arcs for the heading along it, far finer than the heading steps. */
+    private static final int RING_BINS = 256;
+    private static final int[][] ALONG_STEPS = alongSteps();
     /** A bird nearer the eye is drawn larger; its span is kept in this many steps. */
     private static final int SIZE_STEPS = 4;
     private static final double NEAR_SWING = 0.15;
     /** A bird's picture reaches this share of its span round its middle. */
     private static final double REACH = 0.85;
     private static final Color DUSK = new Color(0x141820);
-    private static final Color SHADOW = new Color(0, 0, 0);
-    private static final float SHADOW_ALPHA = 0.16f;
+    /** The shadow's darkest, at its middle: a soft patch, kept faint so it never reads as a hole. */
+    private static final Color SHADOW = new Color(0, 0, 0, 41);
     private static final Color EMBER_GLOW = new Color(0xff7a2a);
     private static final Color EMBER_HOT = new Color(0xffd07a);
     private static final Color EMBER_DEEP = new Color(0xc8401c);
@@ -153,9 +156,7 @@ final class FlockArt {
             double ground = Math.sin(a) * ring * TowerLifeArt.ORBIT_SQUASH;
             float x = (float) (birds.centerX() + Math.cos(a) * ring);
             float y = (float) (birds.centerY() + ground - TowerAnchors.LIFT * rise * scale);
-            double along = Math.atan2(turn * Math.cos(a) * TowerLifeArt.ORBIT_SQUASH, -turn * Math.sin(a));
-            double inward = Math.atan2(-Math.sin(a) * TowerLifeArt.ORBIT_SQUASH, -Math.cos(a));
-            double heading = turnToward(along, inward, 0.6 * far);
+            int heading = far > 0 ? stepOf(turnToward(along(a, turn), inward(a), 0.6 * far)) : alongStep(a, turn);
             Wing wing = wingAt(flock, seconds, i, h1);
             int size = Math.clamp(Math.round((float) ((Math.sin(a) + 1) / 2 * (SIZE_STEPS - 1))), 0, SIZE_STEPS - 1);
             float alpha = (float) Math.min(1, in * 4);
@@ -173,6 +174,36 @@ final class FlockArt {
         return BEAT[(int) Math.floorMod((long) Math.floor(beats * BEAT.length), BEAT.length)];
     }
 
+    /** The heading of a bird circling {@code turn}-wise at {@code a} round its ring, along the squashed ring. */
+    private static double along(double a, int turn) {
+        return Math.atan2(turn * Math.cos(a) * TowerLifeArt.ORBIT_SQUASH, -turn * Math.sin(a));
+    }
+
+    /** The heading toward the ring's middle from {@code a} round it. */
+    private static double inward(double a) {
+        return Math.atan2(-Math.sin(a) * TowerLifeArt.ORBIT_SQUASH, -Math.cos(a));
+    }
+
+    private static int stepOf(double heading) {
+        return Math.floorMod((int) Math.round(heading / (2 * Math.PI) * HEADINGS), HEADINGS);
+    }
+
+    /** {@link #along} as a heading step, read from a table: a settled flock asks it for every bird every frame. */
+    private static int alongStep(double a, int turn) {
+        int bin = Math.floorMod((int) Math.floor(a / (2 * Math.PI) * RING_BINS), RING_BINS);
+        return ALONG_STEPS[turn > 0 ? 0 : 1][bin];
+    }
+
+    private static int[][] alongSteps() {
+        int[][] steps = new int[2][RING_BINS];
+        for (int bin = 0; bin < RING_BINS; bin++) {
+            double a = (bin + 0.5) * 2 * Math.PI / RING_BINS;
+            steps[0][bin] = stepOf(along(a, 1));
+            steps[1][bin] = stepOf(along(a, -1));
+        }
+        return steps;
+    }
+
     /** {@code from} turned {@code share} of the short way toward {@code to}. */
     private static double turnToward(double from, double to, double share) {
         double d = Math.atan2(Math.sin(to - from), Math.cos(to - from));
@@ -186,7 +217,9 @@ final class FlockArt {
     private static void shadow(Graphics2D g2, float x, float y, Flock flock, int size, int scale, float alpha) {
         double r = spanOf(flock, size, scale) * 0.35;
         Composite composite = g2.getComposite();
-        g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, SHADOW_ALPHA * alpha));
+        if (alpha < 1f) {
+            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
+        }
         Stamps.paint(g2, new ShadowLook((int) Math.round(r * 8), scale), x, y, r * 1.6, g -> {
             float[] stops = {0f, 1f};
             Color[] tones = {SHADOW, new Color(0, 0, 0, 0)};
@@ -197,9 +230,8 @@ final class FlockArt {
         g2.setComposite(composite);
     }
 
-    private static void bird(Graphics2D g2, FlockLook look, Flock flock, float x, float y, double heading, Wing wing,
+    private static void bird(Graphics2D g2, FlockLook look, Flock flock, float x, float y, int step, Wing wing,
                              int size, int scale, float alpha) {
-        int step = Math.floorMod((int) Math.round(heading / (2 * Math.PI) * HEADINGS), HEADINGS);
         double span = spanOf(flock, size, scale);
         Composite composite = g2.getComposite();
         if (alpha < 1f) {
