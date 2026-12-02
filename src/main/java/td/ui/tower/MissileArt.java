@@ -2,6 +2,7 @@ package td.ui.tower;
 
 import td.ui.paint.EffectLooks;
 import td.ui.paint.Glows;
+import td.ui.paint.Stamps;
 import td.ui.render.EffectLook;
 import td.ui.render.LoadedMissile;
 
@@ -20,6 +21,9 @@ final class MissileArt {
 
     /** How far the halo of a missile that waits on a Release reaches, as a share of its length. */
     private static final float HALO = 0.8f;
+    /** Kept pictures turn in this many steps a full turn, and their lengths in this many steps a pixel. */
+    private static final int HEADINGS = 64;
+    private static final float LENGTH_STEPS = 2f;
     private static final Color KERNEL = new Color(0x2a2c38);
     /** A wisp's veils, from the front back: how many, how far apart and how fast they shrink and fade. */
     private static final int VEILS = 4;
@@ -38,6 +42,23 @@ final class MissileArt {
             case RUBY -> EffectLook.RUBY;
             case SHADE -> EffectLook.SHADE;
         };
+    }
+
+    /**
+     * A missile {@code length} pixels long at {@code x, y} heading {@code heading} radians, placed as a kept picture per
+     * kind, heading step and length; with a halo when {@code bright}.
+     */
+    static void place(Graphics2D g2, LoadedMissile kind, float x, float y, double heading, float length,
+                      boolean bright) {
+        int step = Math.floorMod((int) Math.round(heading / (Math.PI * 2) * HEADINGS), HEADINGS);
+        float kept = Math.max(1, Math.round(length * LENGTH_STEPS)) / LENGTH_STEPS;
+        Stamps.paint(g2, new Look(kind, step, kept, bright), x, y, kept * (bright ? HALO : 0.7f), g -> {
+            g.rotate(Math.PI * 2 * step / HEADINGS);
+            paint(g, kind, kept, bright);
+        });
+    }
+
+    private record Look(LoadedMissile kind, int heading, float length, boolean bright) {
     }
 
     /** A missile {@code length} pixels long at the pen's origin, heading along the pen's {@code +X}; with a halo when {@code bright}. */

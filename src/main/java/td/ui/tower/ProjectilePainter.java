@@ -15,7 +15,6 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Stroke;
-import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 
@@ -105,13 +104,9 @@ public final class ProjectilePainter {
     }
 
     private static void paintMissile(Graphics2D g2, MissileDraw missile) {
-        AffineTransform save = g2.getTransform();
-        g2.translate(missile.x(), missile.y());
-        g2.rotate(missile.facingRadians());
-        Glows.paint(g2, 0, 0, missile.length() * MISSILE_HALO, EffectLooks.color(MissileArt.lookOf(missile.kind())),
-                MISSILE_HALO_ALPHA);
-        MissileArt.paint(g2, missile.kind(), missile.length(), false);
-        g2.setTransform(save);
+        Glows.paint(g2, missile.x(), missile.y(), missile.length() * MISSILE_HALO,
+                EffectLooks.color(MissileArt.lookOf(missile.kind())), MISSILE_HALO_ALPHA);
+        MissileArt.place(g2, missile.kind(), missile.x(), missile.y(), missile.facingRadians(), missile.length(), false);
     }
 
     /** One puff of a missile's smoke: a painted puff, fading as it spreads. */
