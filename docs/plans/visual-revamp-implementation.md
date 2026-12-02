@@ -271,7 +271,7 @@ written and read on the game-loop thread.
   hands it the Nuke blasts first seen this frame; `next(blasts, nowSeconds)` starts a brightening only if the last
   began ≥ 1.0 s ago, else the blast shares the running one. `strength(nowSeconds)`: `Easing.out` up over 0.12 s,
   `Easing.inOut` down to 0 at 0.6 s; peak far-board brightening 0.25. `RenderFrame.boardFlash` becomes
-  `Optional<BoardLightDraw>` (section 2.2). Silhouettes, `Lit` rims and thrown shadows only for bodies within 6 cells
+  `Optional<BoardLightDraw>` (section 2.2). Silhouettes, `Lit` rims and thrown shadows only for bodies within 4.5 cells
   of the blast, at most 24.
 - **Deviation from ADR 0027**, which rejected the frame builder remembering moments: this is one value in the
   long-lived renderer, for a rule defined on the wall clock that no tick stamp can carry. ADR 0036 records it.
@@ -1067,7 +1067,7 @@ p99 on a machine where four other agents compile is noise. So:
 | 6 | Tower blits at 2x | 186 bodies of about 130 × 130 px are near 3 ms of the 4 ms share before heads and lamps | cropped pictures; the lamp is an unscaled stamp in 8 alpha steps, never a scaled glow; shadow stays a stamp; at most 5 placements a still tower | WP-10's `only=SNIPER` gate; B2 |
 | 7 | Birds | 9.5% of paint, filled live; the lab does two `Area.subtract` a bird a frame | one stamp per flock, wing pose (4) and heading step (16) | WP-29's 2% gate |
 | 8 | Hex aura, jam glow, Doom head | the lab uses a scratch image, `DstOut`/`DstIn` and clips per frame | `Halo` coat (shipped) for aura and jam; the head a stamp per size, jaw and eyes step | hexes loadout at B2, B3 |
-| 9 | The Nuke's light | a full-board translucent fill at 2x is 1.5 to 2.5 ms; rims on 101 bodies would be 101 first sights in one frame | one flat fill + one kept glow; `Lit` rims and thrown shadows for ≤ 24 bodies within 6 cells; rims fall under the first-sight allowance | WP-27's `nukes` loadout |
+| 9 | The Nuke's light | a full-board translucent fill at 2x is 1.5 to 2.5 ms; rims on 101 bodies would be 101 first sights in one frame | one flat fill + one kept glow; `Lit` rims and thrown shadows for ≤ 24 bodies within 4.5 cells; rims fall under the first-sight allowance | WP-27's `nukes` loadout |
 | 10 | Signals in 0.5 ms | bars, badge and pips for 101 enemies are about 300 small draws | bars as stamps in sixteenths of fill; badge and pips stamps | B0 shows today's figure; open question 3 |
 
 What the lab does that production must not copy: `BeingPainter.contour` per frame (use `BeingPictures.outline`),

@@ -23,9 +23,9 @@ final class BoardLightClock {
     static final double FALL_ENDS_SECONDS = 0.6;
     static final double ONCE_EVERY_SECONDS = 1.0;
     /** How far from the blast, in cells, the light's falloff ends; past it the board brightens evenly and least. */
-    static final float FALLOFF_CELLS = 6f;
+    static final float FALLOFF_CELLS = 4.5f;
     /** The light's share over the board, at full strength, from the blast out to where its falloff ends. */
-    private static final float[] FALLOFF_AT = {0f, 0.6f, 2f, 4f, FALLOFF_CELLS};
+    private static final float[] FALLOFF_AT = {0f, 0.6f, 2f, 3.2f, FALLOFF_CELLS};
     private static final float[] FALLOFF_SHARE = {0.9f, 0.62f, 0.32f, 0.2f, 0.14f};
 
     private Optional<Brightening> running = Optional.empty();
