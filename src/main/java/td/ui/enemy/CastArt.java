@@ -76,7 +76,6 @@ final class CastArt {
     private static final float GATHER_GLOW_ALPHA = 0.6f;
     private static final float GATHER_REACH = MOTE_FAR + MOTE_NEAR + MOTE_RADIUS;
     private static final float MOTE_PALE = 0.45f;
-    private static final float BREATH_FIELD_ALPHA = 0.08f;
     private static final float BREATH_RING_ALPHA = 0.53f;
 
     private record GatherLook(int rgb, int step, int scale) {
@@ -181,7 +180,10 @@ final class CastArt {
         stroke(g2, marks, scale, line, strength);
     }
 
-    /** An aura swelling from its caster to its reach: a faint field and a hairline going out, quiet beside a release. */
+    /**
+     * An aura swelling from its caster to its reach: a hairline going out, quiet beside a release. No field under it: a
+     * lane of auras would fill the board with it.
+     */
     static void paintBreath(Graphics2D g2, AuraBreathDraw breath, int scale) {
         float swell = Math.clamp(breath.progress(), 0f, 1f);
         float stepped = (float) Math.round(swell * GROWTH_STEPS) / GROWTH_STEPS;
@@ -189,7 +191,6 @@ final class CastArt {
             return;
         }
         Color color = MarkerLooks.color(breath.color());
-        Glows.paint(g2, breath.centerX(), breath.centerY(), breath.radius() * swell, color, BREATH_FIELD_ALPHA * (1f - swell));
         GroundMarks.ring(g2, breath.centerX(), breath.centerY(), breath.radius() * stepped / scale, scale, color,
                 BREATH_RING_ALPHA * (float) Math.sin(stepped * Math.PI));
     }
