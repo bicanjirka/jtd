@@ -152,7 +152,7 @@ final class EnemyStateArt {
         if (rim.alpha() <= 0f) {
             return;
         }
-        if (rim.boon() == MarkerLook.HASTENED) {
+        if (rim.held() && rim.boon() == MarkerLook.HASTENED) {
             double heading = rim.body().headingRadians();
             float behind = rim.body().scale() * ECHO_BEHIND;
             EnemySprites.paintEcho(g2, rim.body(), (float) -Math.cos(heading) * behind,
@@ -161,7 +161,7 @@ final class EnemyStateArt {
         Color boon = MarkerLooks.color(rim.boon());
         Color lit = rim.boon() == MarkerLook.SPELLPROOF ? BeingPainter.mix(boon, Color.WHITE, SPELLPROOF_LIFT) : boon;
         EnemySprites.paintRimmed(g2, rim.body(), lit, light, rim.alpha());
-        if (rim.boon() == MarkerLook.SPRINTING) {
+        if (rim.held() && rim.boon() == MarkerLook.SPRINTING) {
             streaks(g2, rim, boon);
         }
     }

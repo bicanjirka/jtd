@@ -19,6 +19,7 @@ import td.ui.render.EnemyFadeDraw;
 import td.ui.render.EnemyHeatDraw;
 import td.ui.render.EnemyLook;
 import td.ui.render.EnemyOverlayDraw;
+import td.ui.render.EnemyRimDraw;
 import td.ui.render.EnemyRingDraw;
 import td.ui.render.HexGlyph;
 import td.ui.render.MarkerLook;
@@ -82,25 +83,28 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     private final Set<EffectKind> focus;
     private final float animationSeconds;
     private final HeatSources heat;
+    private final AuraBreaths breaths;
     /** The foot of the enemy being visited. */
     private float foot;
 
     public EnemyFrameBuilder(int gameTime, double interpolationAlpha) {
-        this(gameTime, interpolationAlpha, Optional.empty(), Set.of(), 0.0, new HeatSources());
+        this(gameTime, interpolationAlpha, Optional.empty(), Set.of(), 0.0, new HeatSources(), AuraBreaths.none());
     }
 
     /**
      * Also rings {@code selected}, the enemy the player is inspecting, brings {@code focus}, what the selected tower
-     * applies, forward on every belt, and burns each enemy {@code heat} names; emissions run on {@code animationSeconds}.
+     * applies, forward on every belt, burns each enemy {@code heat} names and lights the allies {@code breaths} names;
+     * emissions run on {@code animationSeconds}.
      */
     public EnemyFrameBuilder(int gameTime, double interpolationAlpha, Optional<EnemyMob> selected, Set<EffectKind> focus,
-            double animationSeconds, HeatSources heat) {
+            double animationSeconds, HeatSources heat, AuraBreaths breaths) {
         this.gameTime = gameTime;
         this.interpolationAlpha = interpolationAlpha;
         this.selected = selected;
         this.focus = Set.copyOf(focus);
         this.animationSeconds = (float) animationSeconds;
         this.heat = heat;
+        this.breaths = breaths;
     }
 
     /**
@@ -130,6 +134,87 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
 
         private Heat of(EnemyMob enemy) {
             return this.burning.get(enemy);
+        }
+    }
+
+    /**
+     * The allies each support aura lights, gathered before the enemies are visited: a breath lights the top of every
+     * ally it has swelled past, briefly, and a selected caster's aura lights every ally it covers while it is selected.
+     * Of several lights on one ally, the strongest shows.
+     */
+    @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
+    public static final class AuraBreaths implements EnemyMobVisitor<Void> {
+
+        private static final float SELECTED_LIGHT = 0.6f;
+        /** A breath lights an ally a little before it swells to its reach, and lets it go as it fades. */
+        private static final float LIGHT_RISE = 1.25f;
+
+        private final Map<EnemyMob, Lit> lit = new IdentityHashMap<>();
+        private final EnemyMob[] enemies;
+        private final Optional<EnemyMob> selected;
+        private final double interpolationAlpha;
+        private final double seconds;
+
+        private AuraBreaths(EnemyMob[] enemies, Optional<EnemyMob> selected, double interpolationAlpha, double seconds) {
+            this.enemies = enemies;
+            this.selected = selected;
+            this.interpolationAlpha = interpolationAlpha;
+            this.seconds = seconds;
+        }
+
+        /** No aura lights anyone. */
+        public static AuraBreaths none() {
+            return new AuraBreaths(new EnemyMob[0], Optional.empty(), 0.0, 0.0);
+        }
+
+        /** What the auras of {@code enemies} light at {@code seconds}, {@code selected}'s steadily. */
+        public static AuraBreaths of(EnemyMob[] enemies, Optional<EnemyMob> selected, double interpolationAlpha,
+                double seconds) {
+            AuraBreaths breaths = new AuraBreaths(enemies, selected, interpolationAlpha, seconds);
+            for (EnemyMob enemy : enemies) {
+                enemy.accept(breaths);
+            }
+            return breaths;
+        }
+
+        @Override
+        public Void visitDefined(DefinedEnemyMob caster) {
+            Optional<SupportAura> aura = caster.definition().supportAura();
+            // A caster in daylight gives its allies nothing, so its aura lights no one either.
+            if (aura.isEmpty() || caster.isDead() || caster.isInactive() || caster.inDaylight()) {
+                return null;
+            }
+            boolean chosen = this.selected.isPresent() && this.selected.get() == caster;
+            float progress = chosen ? 1f : EnemyMomentFrameBuilder.breathProgress(caster.id(), this.seconds);
+            if (progress < 0f) {
+                return null;
+            }
+            float light = chosen ? SELECTED_LIGHT : (float) Math.sin(Math.min(1f, progress * LIGHT_RISE) * Math.PI);
+            float swell = aura.get().radiusCells() * caster.cellSize() * progress;
+            double x = lerp(caster.appearance().prevX(), caster.getX(), this.interpolationAlpha);
+            double y = lerp(caster.appearance().prevY(), caster.getY(), this.interpolationAlpha);
+            Lit by = new Lit(markerLookFor(aura.get().kind()), light);
+            for (EnemyMob ally : this.enemies) {
+                if (ally != caster && !ally.isDead() && !ally.isInactive()
+                        && Math.hypot(ally.getX() - x, ally.getY() - y) <= swell) {
+                    this.lit.merge(ally, by, Lit::stronger);
+                }
+            }
+            return null;
+        }
+
+        /** The light on {@code ally}'s {@code body}, as strong as {@code visibility} lets it show, or {@code null}. */
+        private EnemyRimDraw rimOn(EnemyMob ally, EnemyBodyDraw body, float visibility) {
+            Lit on = this.lit.get(ally);
+            return on == null ? null : new EnemyRimDraw(body, on.look(), on.strength() * visibility, false);
+        }
+    }
+
+    /** An aura's light on an ally. */
+    private record Lit(MarkerLook look, float strength) {
+
+        Lit stronger(Lit other) {
+            return other.strength() > this.strength() ? other : this;
         }
     }
 
@@ -334,6 +419,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         }
         this.add(this.draws, body);
         this.addIfAny(this.overlayDraws, EnemyRimFrameBuilder.rim(mob, active, body, at));
+        this.addIfAny(this.overlayDraws, this.breaths.rimOn(mob, body, at.visibility()));
         this.addIfAny(this.overlayDraws, this.burning(mob, body));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.poisoned(active, body, at));
         this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.poison(mob, active, at));

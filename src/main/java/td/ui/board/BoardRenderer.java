@@ -104,9 +104,11 @@ public final class BoardRenderer {
         List<ZonePatchDraw> zones = ZoneFrameBuilder.build(this.world.zones(), this.world.towers().all(), animationSeconds);
         Optional<EnemyMob> selected = inspection.isPresent() ? this.world.enemySelection().selectedAlive() : Optional.empty();
         Set<EffectKind> focus = selection.among(this.world.towers().all()).map(BoardRenderer::appliedKinds).orElse(Set.of());
+        EnemyMob[] enemies = this.world.enemies().getEnemies();
         EnemyFrameBuilder enemyFrameBuilder = new EnemyFrameBuilder(gameTime, interpolationAlpha, selected, focus,
-                animationSeconds, effectFrameBuilder.heat(zones));
-        for (EnemyMob enemy : this.world.enemies().getEnemies()) {
+                animationSeconds, effectFrameBuilder.heat(zones),
+                EnemyFrameBuilder.AuraBreaths.of(enemies, selected, interpolationAlpha, animationSeconds));
+        for (EnemyMob enemy : enemies) {
             enemy.accept(enemyFrameBuilder);
         }
 

@@ -83,12 +83,15 @@ final class EnemyMomentFrameBuilder {
      * {@code seconds}; each caster, by its {@code id}, keeps its own phase.
      */
     static AuraBreathDraw breath(MarkerLook look, float x, float y, float radius, long id, float seconds) {
+        float progress = breathProgress(id, seconds);
+        return progress < 0f ? null : new AuraBreathDraw(look, x, y, radius, progress);
+    }
+
+    /** How far through a breath the aura of the caster {@code id} is at {@code seconds}, 0 to 1; negative between. */
+    static float breathProgress(long id, double seconds) {
         double phase = id * BREATH_PHASE_SPREAD % 1.0 * BREATH_PERIOD_SECONDS;
         float into = (float) ((seconds + phase) % BREATH_PERIOD_SECONDS);
-        if (into < 0f || into >= BREATH_SECONDS) {
-            return null;
-        }
-        return new AuraBreathDraw(look, x, y, radius, into / BREATH_SECONDS);
+        return into < 0f || into >= BREATH_SECONDS ? -1f : into / BREATH_SECONDS;
     }
 
     /** Streaks of wind behind it where an ally's gust just carried it, its art's centre at {@code x, middle}. */

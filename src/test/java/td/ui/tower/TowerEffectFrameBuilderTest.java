@@ -53,7 +53,8 @@ class TowerEffectFrameBuilderTest {
 
         MortarEffectFrameBuilder.catchFire(BlastMark.of(new Vec2(caught.getX(), caught.getY()), edge / 2, edge, 0,
                 ShellLook.NAPALM), 0f, context.enemies().getEnemies(), heat);
-        EnemyFrameBuilder enemies = new EnemyFrameBuilder(0, 1.0, Optional.empty(), Set.of(), 0.0, heat);
+        EnemyFrameBuilder enemies = new EnemyFrameBuilder(0, 1.0, Optional.empty(), Set.of(), 0.0, heat,
+                EnemyFrameBuilder.AuraBreaths.none());
         caught.accept(enemies);
         outside.accept(enemies);
 
