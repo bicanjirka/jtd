@@ -133,7 +133,7 @@ The UI is one package per subject, each importing only those above it in this ta
 | `td.ui.paint` | what every painter shares: role colours, tones and type, light, kept pictures, pictograms |
 | `td.ui.being` | the beings' painter: a being's masses, how they are painted, and the pictures kept of them |
 | `td.ui.enemy` | an enemy's frame builder, looks, sprites and painters |
-| `td.ui.tower` | a tower's builders, works, sprites and art (and the foundations of looks not yet ported); its projectiles and zones |
+| `td.ui.tower` | a tower's builders, works, sprites and art; its projectiles, effects and zones |
 | `td.ui.control` | the controls panels are made of |
 | `td.ui.sheet` | an info sheet's text, layout and pane; tooltips and the question popup |
 | `td.ui.upgrade` | the upgrade tree: plan, layout, painter and panel |
@@ -154,10 +154,25 @@ A builder and the painter of what it describes sit in one package and meet only 
 
 - All art is vector, keyed by a role, each role a table of rows: `EnemyLook` for enemy bodies (a being per look,
   `EnemyBeings`, and `EnemyLooks` for what every look shares),
-  `TowerLook` for towers (`TowerLooks`, `TowerIcons`, a family's works listed in `TowerWorks`, and `TowerFoundations`
-  for a look no family draws yet), `MarkerLook` for marks on and round them
+  `TowerLook` for towers (`TowerLooks`, `TowerIcons`, and `TowerWorks`, which names the one family that draws each
+  look), `MarkerLook` for marks on and round them
   (`MarkerLooks`), `ZoneLook` for zones and fields (`ZoneLooks`, and `ZoneDetails` beside their painter), `EffectLook` for
   what towers send and do (`EffectLooks`), and `Palette` for interface tones.
+- **A tower is a work.** `TowerWorks` names one family per look, checked when it loads; the family's `WorkDesign`
+  builds the `Work` of each `WorkPose` (tier, stance, the cues it has bought), and `WorkSprites` paints it in layers of
+  kept pictures: shadow, body with its footing, the head turned to its aim, cue marks, lamps. A moment moves a picture
+  rather than making one. `TowerAnchors` places what moves round a tower (muzzle, top, nest), and `TowerLives` derives
+  its life in the frame build: awake by the wave clock, drained, lit.
+- **Kept pictures.** What is drawn alike again and again is drawn once into an image and placed whole: beings and the
+  effects' motifs per pose, tone and light (`BeingStamps`), shared small pictures and symbols (`Stamps`), still ground
+  patches (`KeptPatches`), the floor (`GroundPainter`). A picture is keyed by what it shows, never by how strongly it
+  shows: a fade is the composite's. Every first drawing in a paint takes from one allowance that `BoardPaint` opens
+  once per paint.
+- **Light.** Each level has its own light (`SceneLight`); the one value the frame build keeps from frame to frame is
+  `BoardLightClock`, a Nuke's brightening on the wall clock, at most one beginning a second.
+- **Order and families.** `DrawHeight.of` places every board draw in the paint order (height by height, far edge to near)
+  and `PaintFamily.of` charges it to one family, both exhaustive over the sealed draws; the performance harness times
+  the paint by family against each family's share.
 - Positions interpolate between the last two ticks. Cosmetics run on the wall clock.
 - A timed visual starts in the domain, which records the tick something happened (an enemy's `moments()`:
   `ticksSince`, `effectLostWithin`), answered as an `OptionalInt` that is empty when it never happened; the frame
@@ -170,7 +185,8 @@ A builder and the painter of what it describes sit in one package and meet only 
 - Records: [0003](adr/0003-frames-are-described-then-painted.md),
   [0018](adr/0018-board-looks-are-role-tables.md) (looks as tables per role), [0026](adr/0026-each-level-has-its-own-light.md), [0027](adr/0027-the-presentation-times-its-moments.md),
   [0033](adr/0033-beings-are-painted-by-one-hand.md) (one painter and kept pictures for every being),
-  [0034](adr/0034-a-tower-is-a-painted-work.md) (a tower as a work in kept layers, its life derived in the frame build).
+  [0034](adr/0034-a-tower-is-a-painted-work.md) (a tower as a work in kept layers, its life derived in the frame build),
+  [0036](adr/0036-the-nuke-light-is-kept-on-the-wall-clock.md), [0037](adr/0037-paint-is-timed-by-family.md).
 
 ## 6. Levels and paths
 
