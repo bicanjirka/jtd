@@ -114,14 +114,17 @@ final class EnemyStateFrameBuilder {
         return ringRadius;
     }
 
-    static EnemyTintDraw poisoned(Set<EffectKind> active, EnemyBodyDraw body, EnemyStatusSpot at) {
-        return active.contains(EffectKind.POISON) ? new EnemyTintDraw(body, EnemyTintLook.POISON, 1f, at.signAlpha()) : null;
+    static EnemyTintDraw poisoned(DefinedEnemyMob mob, Set<EffectKind> active, EnemyBodyDraw body, EnemyStatusSpot at) {
+        return active.contains(EffectKind.POISON)
+                ? new EnemyTintDraw(body, EnemyTintLook.POISON, 1f,
+                        at.signAlpha() * (1f - SignNews.ending(mob, EffectKind.POISON)))
+                : null;
     }
 
     static EnemyTintDraw chilled(DefinedEnemyMob mob, Set<EffectKind> active, EnemyBodyDraw body, EnemyStatusSpot at) {
         return active.contains(EffectKind.CHILL)
                 ? new EnemyTintDraw(body, EnemyTintLook.CHILL, EnemyRisingFrameBuilder.fullness(mob, EffectKind.CHILL),
-                        at.signAlpha())
+                        at.signAlpha() * (1f - SignNews.ending(mob, EffectKind.CHILL)))
                 : null;
     }
 
@@ -143,8 +146,9 @@ final class EnemyStateFrameBuilder {
     static EnemyEggDraw egg(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at, float eggWidth,
                             float eggHeight, int gameTime, float covered) {
         return active.contains(EffectKind.SHIELD) && covered < 1f
-                ? new EnemyEggDraw(at.x(), at.middle(), eggWidth, eggHeight, shieldFlash(mob, gameTime), at.seed(),
-                        at.seconds(), at.signAlpha() * (1f - covered))
+                ? new EnemyEggDraw(at.x(), at.middle(), eggWidth, eggHeight,
+                        Math.max(shieldFlash(mob, gameTime), SignNews.landing(mob, EffectKind.SHIELD, gameTime)), at.seed(),
+                        at.seconds(), at.signAlpha() * (1f - covered) * (1f - SignNews.ending(mob, EffectKind.SHIELD)))
                 : null;
     }
 

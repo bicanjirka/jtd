@@ -30,14 +30,17 @@ final class EnemySignFrameBuilder {
      * Over the head, clear of the badge row: its height is a share of the cell, which the painter raises to its least
      * size on screen.
      */
-    static SilenceMarkDraw silence(Set<EffectKind> active, float x, float y, float above, float cell, float visibility) {
+    static SilenceMarkDraw silence(DefinedEnemyMob mob, Set<EffectKind> active, float x, float y, float above,
+            float visibility, int gameTime) {
         if (!active.contains(EffectKind.SILENCED)) {
             return null;
         }
+        float cell = mob.cellSize();
         float top = above + EnemyBadgeFrameBuilder.RANK_BADGE_GAP + EnemyBadgeFrameBuilder.RANK_BADGE_SIZE;
         float laidOut = BeltDetail.symbolHeight(cell, LAYOUT_ZOOM);
         return new SilenceMarkDraw(x, y - top - SILENCE_MARK_GAP - laidOut / 2f, BeltDetail.symbolHeightInCells(cell),
-                seen(visibility));
+                SignNews.swell(SignNews.landing(mob, EffectKind.SILENCED, gameTime)),
+                seen(visibility) * (1f - SignNews.ending(mob, EffectKind.SILENCED)));
     }
 
     /**

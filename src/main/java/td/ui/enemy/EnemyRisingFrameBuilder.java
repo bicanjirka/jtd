@@ -11,7 +11,8 @@ import java.util.Set;
 
 /**
  * Describes what rises off a live enemy, or falls from it, while a status runs: one emission each, as strong as the
- * status is. Each returns {@code null} when there is nothing to draw.
+ * status is, swelling for a moment as the status lands and fading as it runs out. Each returns {@code null} when there
+ * is nothing to draw.
  */
 final class EnemyRisingFrameBuilder {
 
@@ -24,57 +25,69 @@ final class EnemyRisingFrameBuilder {
     }
 
     /** Drops falling while it walks, drawn behind the body. */
-    static EnemyEmissionDraw bleeding(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at) {
+    static EnemyEmissionDraw bleeding(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at, int gameTime) {
         if (active.contains(EffectKind.BLEEDING)
                 && (mob.getX() != mob.appearance().prevX() || mob.getY() != mob.appearance().prevY())) {
-            return emission(EnemyEmissionLook.BLEED, at, 1f, at.signAlpha());
+            return emission(EnemyEmissionLook.BLEED, mob, EffectKind.BLEEDING, at, 1f, at.signAlpha(), gameTime);
         }
         return null;
     }
 
-    static EnemyEmissionDraw poison(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at) {
+    static EnemyEmissionDraw poison(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at, int gameTime) {
         return active.contains(EffectKind.POISON)
-                ? emission(EnemyEmissionLook.POISON, at, fullness(mob, EffectKind.POISON), at.signAlpha())
+                ? emission(EnemyEmissionLook.POISON, mob, EffectKind.POISON, at, fullness(mob, EffectKind.POISON),
+                        at.signAlpha(), gameTime)
                 : null;
     }
 
-    static EnemyEmissionDraw chill(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at) {
+    static EnemyEmissionDraw chill(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at, int gameTime) {
         return active.contains(EffectKind.CHILL)
-                ? emission(EnemyEmissionLook.CHILL, at, fullness(mob, EffectKind.CHILL), at.signAlpha())
+                ? emission(EnemyEmissionLook.CHILL, mob, EffectKind.CHILL, at, fullness(mob, EffectKind.CHILL),
+                        at.signAlpha(), gameTime)
                 : null;
     }
 
     /** A burn reveals, so its flames never fade with the cloak. */
-    static EnemyEmissionDraw burn(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at) {
+    static EnemyEmissionDraw burn(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at, int gameTime) {
         return active.contains(EffectKind.BURN)
-                ? emission(EnemyEmissionLook.BURN, at, fullness(mob, EffectKind.BURN), 1f)
+                ? emission(EnemyEmissionLook.BURN, mob, EffectKind.BURN, at, fullness(mob, EffectKind.BURN), 1f, gameTime)
                 : null;
     }
 
-    static EnemyEmissionDraw soulfire(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at) {
+    static EnemyEmissionDraw soulfire(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at, int gameTime) {
         return active.contains(EffectKind.SOULFIRE)
-                ? emission(EnemyEmissionLook.SOULFIRE, at, fullness(mob, EffectKind.SOULFIRE), 1f)
+                ? emission(EnemyEmissionLook.SOULFIRE, mob, EffectKind.SOULFIRE, at, fullness(mob, EffectKind.SOULFIRE), 1f,
+                        gameTime)
                 : null;
     }
 
     /** Hazard motes rising, as strong as the dose left. */
-    static EnemyEmissionDraw irradiated(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at) {
+    static EnemyEmissionDraw irradiated(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at, int gameTime) {
         return active.contains(EffectKind.IRRADIATED)
-                ? emission(EnemyEmissionLook.IRRADIATED, at, fullness(mob, EffectKind.IRRADIATED), at.signAlpha())
+                ? emission(EnemyEmissionLook.IRRADIATED, mob, EffectKind.IRRADIATED, at,
+                        fullness(mob, EffectKind.IRRADIATED), at.signAlpha(), gameTime)
                 : null;
     }
 
     static EnemyEmissionDraw healing(DefinedEnemyMob mob, EnemyStatusSpot at, int gameTime) {
         float healing = healingAmount(mob, gameTime);
-        return healing > 0f ? emission(EnemyEmissionLook.HEAL, at, healing, at.signAlpha()) : null;
+        return healing > 0f
+                ? emission(EnemyEmissionLook.HEAL, mob, EffectKind.HEAL, at, healing, at.signAlpha(), gameTime)
+                : null;
     }
 
-    static EnemyEmissionDraw daze(Set<EffectKind> active, EnemyStatusSpot at) {
-        return active.contains(EffectKind.DAZED) ? emission(EnemyEmissionLook.DAZE, at, 1f, at.signAlpha()) : null;
+    static EnemyEmissionDraw daze(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at, int gameTime) {
+        return active.contains(EffectKind.DAZED)
+                ? emission(EnemyEmissionLook.DAZE, mob, EffectKind.DAZED, at, 1f, at.signAlpha(), gameTime)
+                : null;
     }
 
-    private static EnemyEmissionDraw emission(EnemyEmissionLook look, EnemyStatusSpot at, float amount, float alpha) {
-        return new EnemyEmissionDraw(look, at.x(), at.middle(), at.hull(), amount, at.seed(), at.seconds(), alpha);
+    /** {@code kind}'s emission, swollen while it lands and fading as it runs out. */
+    private static EnemyEmissionDraw emission(EnemyEmissionLook look, DefinedEnemyMob mob, EffectKind kind,
+            EnemyStatusSpot at, float amount, float alpha, int gameTime) {
+        float scale = at.hull() * SignNews.swell(SignNews.landing(mob, kind, gameTime));
+        return new EnemyEmissionDraw(look, at.x(), at.middle(), scale, amount, at.seed(), at.seconds(),
+                alpha * (1f - SignNews.ending(mob, kind)));
     }
 
     /** How full {@code kind}'s pool on {@code mob} is, from {@code 0} for none. */

@@ -8,6 +8,7 @@ import td.effect.DamageSink;
 import td.effect.Effect;
 import td.enemy.EnemyMob;
 import td.fixtures.EnemyFixtures;
+import td.ui.paint.MomentLength;
 import td.ui.render.EnemyEggDraw;
 import td.ui.render.EnemyEmissionDraw;
 import td.ui.render.EnemyHoldDraw;
@@ -25,14 +26,18 @@ class EnemyStateFrameBuilderTest {
 
     private static final int SHIELD_POINTS = 100;
 
+    /** The egg the tick after a hit of {@code points} on a shield that has settled since it landed. */
     private static EnemyEggDraw eggAfterHitOf(float points) {
         EnemyMob enemy = EnemyFixtures.plainMob(contextWithStraightPath(), 50000, 3);
         enemy.applyEffect(Effect.shield(DamageUnits.ofPoints(SHIELD_POINTS), 100, DamageSink.none()));
-        enemy.doTick(0);
+        int settled = MomentLength.QUICK.ticks();
+        for (int t = 0; t <= settled; t++) {
+            enemy.doTick(t);
+        }
         enemy.takeHit(Damage.physical(DamageUnits.ofPoints(points)), AttackProfile.none());
-        enemy.doTick(1);
+        enemy.doTick(settled + 1);
 
-        return overlaysOf(enemy, 1).stream().filter(EnemyEggDraw.class::isInstance).map(EnemyEggDraw.class::cast)
+        return overlaysOf(enemy, settled + 1).stream().filter(EnemyEggDraw.class::isInstance).map(EnemyEggDraw.class::cast)
                 .findFirst().orElseThrow();
     }
 

@@ -1,7 +1,6 @@
 package td.ui.enemy;
 
 import td.effect.EffectKind;
-import td.ui.paint.MomentLength;
 import td.ui.paint.Symbols;
 import td.ui.render.BeltSign;
 
@@ -24,8 +23,6 @@ record SignBelt(List<BeltSign> signs, int piled) {
 
     /** What a row holds before the rest are piled, unless the selected tower's own signs need more. */
     static final int ROOM = 3;
-    /** The share of its clock left at which a sign starts fading out. */
-    private static final float FADING_SHARE = 0.25f;
     /** A sign with nothing to count is drawn full, as a stacking sign is at no step of its own. */
     private static final int UNCOUNTED = 0;
 
@@ -76,7 +73,8 @@ record SignBelt(List<BeltSign> signs, int piled) {
                 forward++;
             }
             signs.add(new BeltSign(EnemyFrameBuilder.markerLookFor(w.kind()), strengthOf(w.stacks(), w.kind().maxStacks()),
-                    focused, !focus.isEmpty() && !focused, pop(w.sinceGained()), fade(w)));
+                    focused, !focus.isEmpty() && !focused, SignNews.settled(w.sinceGained()),
+                    SignNews.ending(w.kind(), w.stacks(), w.timeLeftShare())));
         }
         int room = uncapped ? signs.size() : Math.max(ROOM, forward);
         return new SignBelt(signs, Math.max(0, signs.size() - room));
@@ -99,19 +97,5 @@ record SignBelt(List<BeltSign> signs, int piled) {
         }
         int below = Symbols.CAPPED - 1;
         return Math.min(below, 1 + below * Math.max(0, stacks - 1) / Math.max(1, most - 1));
-    }
-
-    /** How far a sign's landing has run: it pops for a moment as the status lands, then settles at 1. */
-    private static float pop(OptionalInt sinceGained) {
-        float quick = MomentLength.QUICK.ticks();
-        return sinceGained.isPresent() ? Math.clamp(sinceGained.getAsInt() / quick, 0f, 1f) : 1f;
-    }
-
-    /** How far its going has run: a sign about to end fades out; a stack about to drop off a count that goes on does not. */
-    private static float fade(Worn worn) {
-        if (worn.kind().maxStacks() > 0 && worn.stacks() > 1) {
-            return 0f;
-        }
-        return worn.timeLeftShare() >= FADING_SHARE ? 0f : 1f - Math.max(0f, worn.timeLeftShare()) / FADING_SHARE;
     }
 }

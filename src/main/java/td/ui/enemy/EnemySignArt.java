@@ -64,17 +64,18 @@ final class EnemySignArt {
             BeltSign sign = signs.get(i);
             float x = belt.x() + (i - (row - 1) / 2f) * step;
             float alpha = strength(belt, sign);
-            if (detail.asBead(sign)) {
-                Symbols.bead(g2, sign.look(), x, belt.y(), bead, alpha);
-                continue;
-            }
             float landing = 1f - sign.pop();
-            float size = h * (1f + POP_SWELL * landing);
+            boolean asBead = detail.asBead(sign);
+            float size = (asBead ? bead : h) * (1f + POP_SWELL * landing);
             if (landing > 0f) {
                 Glows.paint(g2, x, belt.y(), size * POP_GLOW_REACH, MarkerLooks.color(sign.look()),
                         POP_GLOW_ALPHA * landing * alpha);
             }
-            Symbols.sign(g2, sign.look(), sign.strength(), x, belt.y(), size, alpha);
+            if (asBead) {
+                Symbols.bead(g2, sign.look(), x, belt.y(), size, alpha);
+            } else {
+                Symbols.sign(g2, sign.look(), sign.strength(), x, belt.y(), size, alpha);
+            }
         }
         float pileX = belt.x() + (row - 1) / 2f * step + h * PILE_OFFSET;
         for (int i = row; i < signs.size(); i++) {
@@ -109,7 +110,7 @@ final class EnemySignArt {
     static void paintSilenceMark(Graphics2D g2, SilenceMarkDraw silence) {
         double zoom = Math.max(MIN_ZOOM, g2.getTransform().getScaleX());
         Symbols.silenced(g2, MarkerLooks.color(MarkerLook.SILENCED), silence.x(), silence.y(),
-                BeltDetail.onScreen(silence.size(), zoom), silence.alpha());
+                BeltDetail.onScreen(silence.size(), zoom) * silence.swell(), silence.alpha());
     }
 
     static void paintEnemyDots(Graphics2D g2, EnemyDotsDraw dots) {
