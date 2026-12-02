@@ -2,93 +2,78 @@ package td.ui.enemy;
 
 import td.effect.EffectKind;
 import td.enemy.DefinedEnemyMob;
-import td.ui.render.CritSparkDraw;
-import td.ui.render.EnemyDotLook;
-import td.ui.render.EnemyDotsDraw;
-import td.ui.render.EnemyOverlayDraw;
-import td.ui.render.MarkerLook;
+import td.ui.render.EnemyBeltDraw;
 import td.ui.render.SilenceMarkDraw;
-import td.ui.render.TollMarkDraw;
 
-import java.util.EnumSet;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
 /**
- * Describes the signs of a live enemy's statuses that are symbols rather than art on its body: the dots under it, the
- * Toll ring, the Silence mark over its head and Exposed's glint. Each returns {@code null} when there is nothing to
- * draw.
+ * Describes the signs of a live enemy's statuses that are symbols rather than art on its body: the belt before its
+ * feet and the Silence mark over its head. Each returns {@code null} when there is nothing to draw.
  */
 final class EnemySignFrameBuilder {
 
-    /** Where Exposed's glint sits off the body's centre, and its size, as shares of the body. */
-    private static final float GLINT_OFFSET_SHARE = 0.75f;
-    private static final float GLINT_SIZE_SHARE = 0.45f;
-    /** Toll's ring has a segment for each stack a plain field builds, just outside the selection ring. */
-    private static final int TOLL_SEGMENTS = 5;
-    private static final float TOLL_RING_MARGIN = 2f;
-    private static final float SILENCE_MARK_SIZE = 7f;
+    /** The belt's row stands before the feet, at least this share of a symbol below them so it never hides them. */
+    private static final float ROW_BELOW_SYMBOL_SHARE = 0.8f;
+    private static final float ROW_BELOW_BODY_SHARE = 0.6f;
+    private static final float ROW_BELOW_CELL_SHARE = 0.05f;
     private static final float SILENCE_MARK_GAP = 4f;
+    /** The zoom a frame is laid out for: a symbol is no larger at any other, so nothing it makes room for overlaps. */
+    private static final double LAYOUT_ZOOM = 1.0;
 
     private EnemySignFrameBuilder() {
     }
 
-    static CritSparkDraw exposedGlint(Set<EffectKind> active, float x, float middle, float scale) {
-        return active.contains(EffectKind.EXPOSED)
-                ? new CritSparkDraw(MarkerLook.EXPOSED_GLINT, x + scale * GLINT_OFFSET_SHARE,
-                        middle - scale * GLINT_OFFSET_SHARE, scale * GLINT_SIZE_SHARE, 0f, 0f)
-                : null;
-    }
-
-    static TollMarkDraw toll(DefinedEnemyMob mob, Set<EffectKind> active, float x, float y, float ringRadius,
-                             float visibility) {
-        if (!active.contains(EffectKind.TOLL)) {
-            return null;
-        }
-        int stacks = mob.effectStacks(EffectKind.TOLL);
-        return new TollMarkDraw(x, y, ringRadius + TOLL_RING_MARGIN, Math.min(stacks, TOLL_SEGMENTS),
-                stacks >= TOLL_SEGMENTS, visibility);
-    }
-
-    /** Over the head, clear of the badge row and of the Toll ring. */
-    static SilenceMarkDraw silence(Set<EffectKind> active, float x, float y, float above, float ringRadius,
-                                   float visibility) {
+    /**
+     * Over the head, clear of the badge row: its height is a share of the cell, which the painter raises to its least
+     * size on screen.
+     */
+    static SilenceMarkDraw silence(Set<EffectKind> active, float x, float y, float above, float cell, float visibility) {
         if (!active.contains(EffectKind.SILENCED)) {
             return null;
         }
-        float top = Math.max(above + EnemyBadgeFrameBuilder.RANK_BADGE_GAP + EnemyBadgeFrameBuilder.RANK_BADGE_SIZE,
-                ringRadius + TOLL_RING_MARGIN);
-        return new SilenceMarkDraw(x, y - top - SILENCE_MARK_GAP - SILENCE_MARK_SIZE / 2f, SILENCE_MARK_SIZE,
-                visibility);
+        float top = above + EnemyBadgeFrameBuilder.RANK_BADGE_GAP + EnemyBadgeFrameBuilder.RANK_BADGE_SIZE;
+        float laidOut = BeltDetail.symbolHeight(cell, LAYOUT_ZOOM);
+        return new SilenceMarkDraw(x, y - top - SILENCE_MARK_GAP - laidOut / 2f, BeltDetail.symbolHeightInCells(cell),
+                seen(visibility));
     }
 
-    /** The row of signs under the body: one dot per kind of dot the enemy's effects call for, in a fixed order. */
-    static EnemyOverlayDraw belt(DefinedEnemyMob mob, Set<EffectKind> active, float x, float y, float visibility) {
-        if (active.isEmpty()) {
+    /**
+     * The belt of {@code mob}'s marks and weaknesses, its row centred before the feet at {@code x, y}; {@code focus} is
+     * what the selected tower applies and {@code uncapped} whether the player inspects this enemy.
+     */
+    static EnemyBeltDraw belt(DefinedEnemyMob mob, Set<EffectKind> active, Set<EffectKind> focus, boolean uncapped,
+            float x, float y, float visibility, int gameTime) {
+        List<SignBelt.Worn> worn = new ArrayList<>(0);
+        for (EffectKind kind : active) {
+            if (SignPlace.of(kind) == SignPlace.BELT) {
+                worn.add(new SignBelt.Worn(kind, mob.effectStacks(kind), mob.moments().ticksSinceEffectGained(kind, gameTime),
+                        mob.appearance().timeLeftShare(kind)));
+            }
+        }
+        if (worn.isEmpty()) {
             return null;
         }
-        Set<EnemyDotLook> dots = EnumSet.noneOf(EnemyDotLook.class);
-        for (EffectKind kind : active) {
-            dotFor(kind).ifPresent(dots::add);
-        }
-        return dots.isEmpty() ? null : new EnemyDotsDraw(x, y, visibility, List.copyOf(dots));
+        SignBelt belt = SignBelt.of(worn, focus, uncapped);
+        return new EnemyBeltDraw(x, y + rowBelow(mob.getBodyScale(), mob.cellSize()), seen(visibility), belt.signs(),
+                belt.piled(), uncapped);
     }
 
-    /** The dot an effect with no picture of its own earns, if it earns one; every kind is decided here. */
-    static Optional<EnemyDotLook> dotFor(EffectKind kind) {
-        return switch (kind) {
-            case VULNERABLE, SUNDERED, CRACKED, SINGED, TARRED,
-                 UNRAVELED, IRRADIATED, WITHERED -> Optional.of(EnemyDotLook.DEBUFF);
-            case PRIORITY -> Optional.of(EnemyDotLook.SPOTTED);
-            case SPRINTING, HASTENED, SPELLPROOF, UNYIELDING, RESOLVE -> Optional.of(EnemyDotLook.BUFF);
-            // Drawn on the enemy.
-            case BURN, SOULFIRE, POISON, BLEEDING, HEAL, SHIELD, CHILL, FREEZE, DAZED, INVISIBLE, TOLL,
-                 SILENCED, EXPOSED -> Optional.empty();
-            // Its aura, which its Hexer draws.
-            case DOOM, BLIGHT, BACKLASH -> Optional.empty();
-            // The Info pane's, or the field on the ground says it.
-            case SCORCHED, SICKENED, REVEALED, ANCHORED, DRAGGED, DEAD_ZONE -> Optional.empty();
-        };
+    /** How far the belt's row lies below the feet of a body of {@code scale} on a board of {@code cell}. */
+    private static float rowBelow(float scale, float cell) {
+        return Math.max(ROW_BELOW_SYMBOL_SHARE * BeltDetail.symbolHeight(cell, LAYOUT_ZOOM),
+                ROW_BELOW_BODY_SHARE * scale + ROW_BELOW_CELL_SHARE * cell);
+    }
+
+    /** How far below the feet the belt reaches, for what is laid out under it. */
+    static float beltBottom(DefinedEnemyMob mob) {
+        return rowBelow(mob.getBodyScale(), mob.cellSize()) + BeltDetail.symbolHeight(mob.cellSize(), LAYOUT_ZOOM) / 2f;
+    }
+
+    /** A hidden enemy's signs stay faint, as its badge row does, never gone: nothing new is told by them. */
+    private static float seen(float visibility) {
+        return Math.max(visibility, EnemyBadgeFrameBuilder.HIDDEN_ROW_ALPHA);
     }
 }

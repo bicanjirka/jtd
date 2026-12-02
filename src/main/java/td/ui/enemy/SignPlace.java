@@ -17,20 +17,19 @@ enum SignPlace {
     /** A mark over the head. */
     OVER_HEAD,
     /** The aura its caster draws round it. */
-    AURA,
-    /** Nowhere on the board: the Info pane, or the field on the ground, says it. */
-    NONE;
+    AURA;
 
     /** Where {@code kind} shows; every kind is decided here. */
     static SignPlace of(EffectKind kind) {
         return switch (kind) {
-            case FREEZE, SHIELD, INVISIBLE, DAZED, CHILL -> BODY;
-            case BURN, SOULFIRE, POISON, BLEEDING, HEAL -> RISING;
-            case VULNERABLE, SUNDERED, CRACKED, SINGED, TARRED, UNRAVELED, IRRADIATED, WITHERED, PRIORITY,
-                 SPRINTING, HASTENED, SPELLPROOF, UNYIELDING, RESOLVE, TOLL, EXPOSED -> BELT;
+            case FREEZE, SHIELD, INVISIBLE, DAZED -> BODY;
+            case BURN, SOULFIRE, POISON, BLEEDING, IRRADIATED, HEAL -> RISING;
+            case CHILL, TARRED, ANCHORED, DRAGGED -> HOLD;
+            case TOLL, EXPOSED, VULNERABLE, PRIORITY, SUNDERED, CRACKED, UNRAVELED, SINGED, SCORCHED, SICKENED, WITHERED,
+                 DEAD_ZONE, REVEALED -> BELT;
+            case SPRINTING, HASTENED, SPELLPROOF, UNYIELDING, RESOLVE -> RIM;
             case SILENCED -> OVER_HEAD;
             case DOOM, BLIGHT, BACKLASH -> AURA;
-            case SCORCHED, SICKENED, REVEALED, ANCHORED, DRAGGED, DEAD_ZONE -> NONE;
         };
     }
 }

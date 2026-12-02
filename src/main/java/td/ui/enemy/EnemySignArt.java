@@ -1,8 +1,11 @@
 package td.ui.enemy;
 
 import td.ui.paint.ColorAlpha;
+import td.ui.paint.Glows;
 import td.ui.paint.MarkerLooks;
 import td.ui.paint.SceneLight;
+import td.ui.paint.Symbols;
+import td.ui.render.BeltSign;
 import td.ui.render.EnemyBeltDraw;
 import td.ui.render.EnemyDotsDraw;
 import td.ui.render.MarkerLook;
@@ -14,13 +17,10 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Stroke;
 import java.awt.geom.Arc2D;
-import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
-import java.awt.geom.Line2D;
-import java.awt.geom.Path2D;
-import java.awt.geom.RoundRectangle2D;
+import java.util.List;
 
-/** Paints the signs of an enemy's statuses that are symbols: its dots, the Toll ring and the Silence mark. */
+/** Paints the signs of an enemy's statuses that are symbols: its belt and the Silence mark over its head. */
 final class EnemySignArt {
 
     private static final float ENEMY_DOT_RADIUS = 1.3f;
@@ -30,13 +30,62 @@ final class EnemySignArt {
     private static final float TOLL_STROKE = 1.3f;
     private static final float TOLL_FULL_STROKE = 1.9f;
     private static final float TOLL_UNLIT_SHARE = 0.22f;
-    private static final Color SILENCE_INK = new Color(0x0d0e10);
+    /** A paint with no zoom of its own, such as a preview's, is laid out as at 1x. */
+    private static final double MIN_ZOOM = 1e-3;
+    /** From one sign's centre to the next, in symbol heights. */
+    private static final float SIGN_STEP = 1.3f;
+    /** How much larger a sign is at the moment it lands, and how far and strong its glow then. */
+    private static final float POP_SWELL = 0.6f;
+    private static final float POP_GLOW_REACH = 1.2f;
+    private static final float POP_GLOW_ALPHA = 0.5f;
+    /** What a sign keeps of itself while the selected tower's own come forward. */
+    private static final float DIMMED_ALPHA = 0.3f;
+    /** The pile beside the row: its first bead's offset in symbol heights, then each turned on round it. */
+    private static final float PILE_OFFSET = 0.9f;
+    private static final double PILE_TURN = 2.1;
+    private static final float PILE_SPREAD = 0.65f;
 
     private EnemySignArt() {
     }
 
-    /** The belt of signs under an enemy; none is drawn yet. */
+    /**
+     * The belt before an enemy's feet: its row of symbols, or of beads where a crowd is too small for them, then the
+     * pile beside it. A sign landing swells and glows for a moment; one stepping back or ending fades.
+     */
     static void paintBelt(Graphics2D g2, EnemyBeltDraw belt, int scale, SceneLight light) {
+        double zoom = Math.max(MIN_ZOOM, g2.getTransform().getScaleX());
+        float h = BeltDetail.symbolHeight(scale, zoom);
+        float bead = BeltDetail.beadRadius(scale, zoom) * 2f;
+        BeltDetail detail = BeltDetail.at(zoom, belt.uncapped());
+        List<BeltSign> signs = belt.signs();
+        int row = signs.size() - belt.piled();
+        float step = h * SIGN_STEP;
+        for (int i = 0; i < row; i++) {
+            BeltSign sign = signs.get(i);
+            float x = belt.x() + (i - (row - 1) / 2f) * step;
+            float alpha = strength(belt, sign);
+            if (detail.asBead(sign)) {
+                Symbols.bead(g2, sign.look(), x, belt.y(), bead, alpha);
+                continue;
+            }
+            float landing = 1f - sign.pop();
+            float size = h * (1f + POP_SWELL * landing);
+            if (landing > 0f) {
+                Glows.paint(g2, x, belt.y(), size * POP_GLOW_REACH, MarkerLooks.color(sign.look()),
+                        POP_GLOW_ALPHA * landing * alpha);
+            }
+            Symbols.sign(g2, sign.look(), sign.strength(), x, belt.y(), size, alpha);
+        }
+        float pileX = belt.x() + (row - 1) / 2f * step + h * PILE_OFFSET;
+        for (int i = row; i < signs.size(); i++) {
+            double angle = (i - row) * PILE_TURN;
+            Symbols.bead(g2, signs.get(i).look(), pileX + (float) Math.cos(angle) * bead * PILE_SPREAD,
+                    belt.y() + (float) Math.sin(angle) * bead / 2f, bead, strength(belt, signs.get(i)));
+        }
+    }
+
+    private static float strength(EnemyBeltDraw belt, BeltSign sign) {
+        return belt.alpha() * (sign.dimmed() ? DIMMED_ALPHA : 1f) * (1f - sign.fade());
     }
 
     /** One segment of the ring per stack, lit as each lands, from the top round clockwise. */
@@ -56,29 +105,11 @@ final class EnemySignArt {
         g2.setStroke(defaultStroke);
     }
 
-    /** A speech mark in Silence's colour, outlined dark and struck through. */
+    /** Silence's struck speech bubble, a symbol raised to its least size on screen. */
     static void paintSilenceMark(Graphics2D g2, SilenceMarkDraw silence) {
-        float s = silence.size();
-        float x = silence.x();
-        float y = silence.y();
-        Area bubble = new Area(new RoundRectangle2D.Float(x - s * 0.5f, y - s * 0.41f, s, s * 0.68f, s * 0.36f,
-                s * 0.36f));
-        Path2D.Float tail = new Path2D.Float();
-        tail.moveTo(x - s * 0.23f, y + s * 0.23f);
-        tail.lineTo(x - s * 0.05f, y + s * 0.23f);
-        tail.lineTo(x - s * 0.27f, y + s * 0.5f);
-        tail.closePath();
-        bubble.add(new Area(tail));
-        Stroke defaultStroke = g2.getStroke();
-        g2.setColor(ColorAlpha.scaleAlpha(SILENCE_INK, silence.alpha()));
-        g2.setStroke(new BasicStroke(s * 0.18f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.draw(bubble);
-        g2.setColor(ColorAlpha.scaleAlpha(MarkerLooks.color(MarkerLook.SILENCED), silence.alpha()));
-        g2.fill(bubble);
-        g2.setColor(ColorAlpha.scaleAlpha(SILENCE_INK, silence.alpha()));
-        g2.setStroke(new BasicStroke(s * 0.16f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.draw(new Line2D.Float(x - s * 0.34f, y + s * 0.16f, x + s * 0.34f, y - s * 0.34f));
-        g2.setStroke(defaultStroke);
+        double zoom = Math.max(MIN_ZOOM, g2.getTransform().getScaleX());
+        Symbols.silenced(g2, MarkerLooks.color(MarkerLook.SILENCED), silence.x(), silence.y(),
+                BeltDetail.onScreen(silence.size(), zoom), silence.alpha());
     }
 
     static void paintEnemyDots(Graphics2D g2, EnemyDotsDraw dots) {

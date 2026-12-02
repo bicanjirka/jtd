@@ -64,15 +64,12 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     private static final float SELECTION_RING_ALPHA = 0.9f;
     // Always on and only a few enemies have it, so it can stay faint: it says which towers are being harmed.
     private static final float DISRUPTION_RING_ALPHA = 0.2f;
-    /** Under the furthest the body's art reaches, with room left for a pulsing body. */
+    /** Under the furthest the body's art or its belt reaches, with room left for a pulsing body. */
     private static final float BAR_GAP = 3f;
-    /** A dot's centre below the body's art, and the bars' top below the dots' centre when there are dots. */
-    private static final float DOT_GAP = 3f;
-    private static final float DOT_TO_BAR_GAP = 3.3f;
 
     private final List<EnemyDraw> draws = new ArrayList<>();
     private final List<EnemyOverlayDraw> overlayDraws = new ArrayList<>();
-    /** Read last, so every enemy's badge, runes, dots and bars stay readable over every enemy's effects. */
+    /** Read last, so every enemy's badge, runes, belt and bars stay readable over every enemy's effects. */
     private final List<EnemyOverlayDraw> markDraws = new ArrayList<>();
     private final List<EnemyOverlayDraw> badgeDraws = new ArrayList<>();
     /** Everything above, in the order it was added, each at the foot of the enemy it belongs to. */
@@ -80,24 +77,27 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     private final int gameTime;
     private final double interpolationAlpha;
     private final Optional<EnemyMob> selected;
+    /** What the selected tower applies: these come forward on every belt. */
+    private final Set<EffectKind> focus;
     private final float animationSeconds;
     private final HeatSources heat;
     /** The foot of the enemy being visited. */
     private float foot;
 
     public EnemyFrameBuilder(int gameTime, double interpolationAlpha) {
-        this(gameTime, interpolationAlpha, Optional.empty(), 0.0, new HeatSources());
+        this(gameTime, interpolationAlpha, Optional.empty(), Set.of(), 0.0, new HeatSources());
     }
 
     /**
-     * Also rings {@code selected}, the enemy the player is inspecting, and burns each enemy {@code heat} names; emissions
-     * run on {@code animationSeconds}.
+     * Also rings {@code selected}, the enemy the player is inspecting, brings {@code focus}, what the selected tower
+     * applies, forward on every belt, and burns each enemy {@code heat} names; emissions run on {@code animationSeconds}.
      */
-    public EnemyFrameBuilder(int gameTime, double interpolationAlpha, Optional<EnemyMob> selected, double animationSeconds,
-            HeatSources heat) {
+    public EnemyFrameBuilder(int gameTime, double interpolationAlpha, Optional<EnemyMob> selected, Set<EffectKind> focus,
+            double animationSeconds, HeatSources heat) {
         this.gameTime = gameTime;
         this.interpolationAlpha = interpolationAlpha;
         this.selected = selected;
+        this.focus = Set.copyOf(focus);
         this.animationSeconds = (float) animationSeconds;
         this.heat = heat;
     }
@@ -346,10 +346,8 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.thaw(mob, active, at, eggWidth, eggHeight, this.gameTime));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.tollRipple(mob, at, y, this.gameTime));
         this.placeIfAny(EnemyMomentFrameBuilder.critSpark(mob, x, middle, this.gameTime));
-        this.placeIfAny(EnemySignFrameBuilder.exposedGlint(active, x, middle, scale));
         this.overlays(mob, x, y, ringRadius, supportAura);
-        this.addIfAny(this.markDraws, EnemySignFrameBuilder.toll(mob, active, x, y, ringRadius, visibility));
-        this.addIfAny(this.markDraws, EnemySignFrameBuilder.silence(active, x, y, above, ringRadius, visibility));
+        this.addIfAny(this.markDraws, EnemySignFrameBuilder.silence(active, x, y, above, mob.cellSize(), visibility));
         this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.release(mob, x, middle, scale, this.gameTime));
         this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.spawnBurst(mob, x, middle, scale, this.gameTime));
         int badged = EnemyBadgeFrameBuilder.addRow(mob, scale, x, y - above - EnemyBadgeFrameBuilder.RANK_BADGE_GAP,
@@ -358,11 +356,13 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             this.place(this.badgeDraws.get(i));
         }
         this.addIfAny(this.markDraws, EnemyMomentFrameBuilder.missMark(mob, x + scale, middle, this.gameTime));
-        float below = y + beneath;
-        EnemyOverlayDraw belt = EnemySignFrameBuilder.belt(mob, active, x, below + DOT_GAP, visibility);
+        boolean inspected = this.selected.filter(chosen -> chosen == mob).isPresent();
+        EnemyOverlayDraw belt = EnemySignFrameBuilder.belt(mob, active, this.focus, inspected, x, y, visibility,
+                this.gameTime);
         this.addIfAny(this.markDraws, belt);
-        this.addIfAny(this.markDraws, EnemyBarsFrameBuilder.bars(mob, x,
-                belt != null ? below + DOT_GAP + DOT_TO_BAR_GAP : below + BAR_GAP, scale, visibility, this.gameTime));
+        float below = belt != null ? Math.max(beneath, EnemySignFrameBuilder.beltBottom(mob)) : beneath;
+        this.addIfAny(this.markDraws, EnemyBarsFrameBuilder.bars(mob, x, y + below + BAR_GAP, scale, visibility,
+                this.gameTime));
     }
 
     /** {@code body} burning in the hottest fire that reaches {@code mob}, or {@code null} when none does. */

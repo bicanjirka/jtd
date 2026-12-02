@@ -44,7 +44,7 @@ public final class MarkerLooks {
         colors.put(MarkerLook.UNRAVELED, new Color(220, 120, 255));
         colors.put(MarkerLook.TOLL, new Color(255, 170, 70));
         colors.put(MarkerLook.DRAGGED, new Color(110, 120, 200));
-        colors.put(MarkerLook.DEAD_ZONE, new Color(130, 130, 130));
+        colors.put(MarkerLook.DEAD_ZONE, new Color(172, 172, 178));
         colors.put(MarkerLook.WITHERED, new Color(150, 120, 80));
         colors.put(MarkerLook.CRACKED, new Color(210, 170, 120));
         colors.put(MarkerLook.SINGED, new Color(235, 120, 60));
@@ -60,14 +60,14 @@ public final class MarkerLooks {
         colors.put(MarkerLook.RESOLVE, new Color(228, 228, 228));
         colors.put(MarkerLook.HEAL, new Color(150, 222, 96));
         colors.put(MarkerLook.VULNERABLE, new Color(235, 80, 150));
-        colors.put(MarkerLook.REVEALED, new Color(200, 160, 255));
+        colors.put(MarkerLook.REVEALED, new Color(235, 240, 255));
         colors.put(MarkerLook.POISON, new Color(170, 210, 40));
         colors.put(MarkerLook.IRRADIATED, new Color(225, 240, 60));
-        colors.put(MarkerLook.SCORCHED, new Color(170, 80, 40));
+        colors.put(MarkerLook.SCORCHED, new Color(62, 46, 42));
         colors.put(MarkerLook.SICKENED, new Color(110, 140, 70));
         colors.put(MarkerLook.SUNDERED, new Color(190, 190, 200));
         colors.put(MarkerLook.EXPOSED, new Color(255, 215, 80));
-        colors.put(MarkerLook.PRIORITY, new Color(255, 150, 60));
+        colors.put(MarkerLook.PRIORITY, new Color(230, 62, 52));
         colors.put(MarkerLook.SELECTION, new Color(255, 255, 255));
         colors.put(MarkerLook.DISRUPTION, new Color(235, 90, 200));
         colors.put(MarkerLook.SPAWN_BURST, Color.WHITE);

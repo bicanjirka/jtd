@@ -9,6 +9,7 @@ import td.world.GameWorld;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /** Builds one enemy's frame the way the board does, for the tests of what each place on it shows. */
 final class EnemyFrameBuilds {
@@ -27,7 +28,7 @@ final class EnemyFrameBuilds {
     }
 
     static EnemyFrameBuilder builtAt(EnemyMob enemy, int gameTime, double seconds) {
-        EnemyFrameBuilder builder = new EnemyFrameBuilder(gameTime, 0.0, Optional.empty(), seconds,
+        EnemyFrameBuilder builder = new EnemyFrameBuilder(gameTime, 0.0, Optional.empty(), Set.of(), seconds,
                 new EnemyFrameBuilder.HeatSources());
         enemy.accept(builder);
         return builder;

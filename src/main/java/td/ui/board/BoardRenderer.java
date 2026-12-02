@@ -2,10 +2,12 @@ package td.ui.board;
 
 import td.board.BoardGeometry;
 import td.cell.CellHighlight;
+import td.effect.EffectKind;
 import td.enemy.EnemyInspection;
 import td.enemy.EnemyMob;
 import td.projectile.Projectile;
 import td.stat.StatWording;
+import td.tower.AppliedEffect;
 import td.tower.FightReadout;
 import td.tower.Tower;
 import td.tower.TowerInspection;
@@ -43,7 +45,9 @@ import td.world.PathRuntime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * Describes one frame of the board as an AWT-free {@link RenderFrame}, owning the dispatch to each
@@ -99,8 +103,9 @@ public final class BoardRenderer {
         // What burns is known only once every tower and zone is: the enemies are visited after them.
         List<ZonePatchDraw> zones = ZoneFrameBuilder.build(this.world.zones(), this.world.towers().all(), animationSeconds);
         Optional<EnemyMob> selected = inspection.isPresent() ? this.world.enemySelection().selectedAlive() : Optional.empty();
-        EnemyFrameBuilder enemyFrameBuilder = new EnemyFrameBuilder(gameTime, interpolationAlpha, selected, animationSeconds,
-                effectFrameBuilder.heat(zones));
+        Set<EffectKind> focus = selection.among(this.world.towers().all()).map(BoardRenderer::appliedKinds).orElse(Set.of());
+        EnemyFrameBuilder enemyFrameBuilder = new EnemyFrameBuilder(gameTime, interpolationAlpha, selected, focus,
+                animationSeconds, effectFrameBuilder.heat(zones));
         for (EnemyMob enemy : this.world.enemies().getEnemies()) {
             enemy.accept(enemyFrameBuilder);
         }
@@ -165,6 +170,12 @@ public final class BoardRenderer {
             case MissileDraw missile -> missile.y();
             case SmokeDraw smoke -> smoke.y();
         };
+    }
+
+    /** The statuses {@code tower} puts on enemies, which its selection brings forward on every enemy's belt. */
+    private static Set<EffectKind> appliedKinds(Tower tower) {
+        return tower.applies().stream().map(AppliedEffect::term).filter(EffectKind.class::isInstance)
+                .map(EffectKind.class::cast).collect(Collectors.toUnmodifiableSet());
     }
 
     /** Blocked means unbuildable with no tower on it: a path covers the cell. */

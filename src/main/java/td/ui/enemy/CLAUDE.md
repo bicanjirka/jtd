@@ -19,6 +19,7 @@
   place's art, one draw record per effect.
 - A bar under an enemy is a row in `EnemyBarsFrameBuilder.bars` and a colour in `EnemyLooks.barColor`, with no
   drawing of its own beyond the `BarMark` past its end.
-- An effect kind's look: a `MarkerLook` (its case in `EnemyFrameBuilder.markerLookFor`, its row in
-  `td.ui.paint.MarkerLooks`) if it has a picture of its own, else at most one dot by `EnemySignFrameBuilder.dotFor`, which
-  says only its group (the Info pane says which effect); its icon a row in `td.ui.paint.EffectPictograms`.
+- An effect kind's look: its place in `SignPlace.of`, its case in `EnemyFrameBuilder.markerLookFor`, its row in
+  `td.ui.paint.MarkerLooks` and its icon a row in `td.ui.paint.EffectPictograms`. A kind on the belt also takes its
+  place in `SignBelt`'s order and its silhouette in `td.ui.paint.SignShapes`; which signs show, in what order, dimmed or
+  piled, is `SignBelt`'s, decided in the frame build; symbols or beads at a zoom is `BeltDetail`'s, decided by the painter.

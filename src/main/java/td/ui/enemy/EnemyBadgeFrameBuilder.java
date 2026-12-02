@@ -38,7 +38,7 @@ public final class EnemyBadgeFrameBuilder {
     /** A long tail or antenna shouldn't lift the badge off the body it belongs to. */
     private static final float RANK_BADGE_REACH_LIMIT = 1.3f;
     /** What a hidden enemy's badge row keeps of itself. */
-    private static final float HIDDEN_ROW_ALPHA = 0.45f;
+    static final float HIDDEN_ROW_ALPHA = 0.45f;
 
     private EnemyBadgeFrameBuilder() {
     }
