@@ -70,3 +70,47 @@ Read: every tower is inside the 16 ms gate (B0 17.7, now that the board read und
 Zones are over by 0.9 ms, all of it the zone fill in ground and fields; WP-24b (union of discs, kept per cluster)
 owns it. The Nuke flash still makes `nukes` five times the budget (WP-12/27). The zones and nukes loadouts allocate
 11 MB in their worst frame build, at p99 well inside: a patch buffer made fresh, to look at with WP-24b.
+
+## B2, after wave 4 (main `8c42a616`, 2026-12-02, calm)
+
+Every tower family is a work now (WP-10 to WP-16), with the belt, the abilities, the signals and the zones' paint work
+(WP-21, 22, 28, 24b) in. No agent ran. Every run with `--shares` (the 1x and 2x gates still judge the untimed paints);
+the suite took 14 minutes for eleven loadouts. Shares as amended (plan A3: signals 1.0, on zones 1.5).
+
+| Loadout | Tick | Build | Alloc | Paint 1x | Paint 2x | 2x max |
+|---|---|---|---|---|---|---|
+| Every tower (186 towers, 101 enemies) | 0.70 | 0.56 | 578 KB | 6.9 | 13.4 | 33 |
+| Ground zones (50 towers, 106 zones) | 0.28 | 0.39 | 426 KB | 5.1 | 9.4 | 19 |
+| Hexes (106 towers, 61 hexed) | 0.43 | 0.40 | 467 KB | 6.5 | 11.8 | 20 |
+| Beacons (181 towers) | 0.89 | 0.53 | 591 KB | 6.1 | 13.5 | 76 |
+| Nukes (50 Mortars) | 0.25 | 0.35 | 413 KB | **27.0** | **81.7** | 151 |
+| Only Sniper (51) | 0.18 | 0.28 | 347 KB | 3.6 | 5.8 | 14 |
+| Only Burst (53) | 0.21 | 0.29 | 384 KB | 10.3 | **21.2** | 35 |
+| Only Mortar (50) | 0.37 | 0.39 | 529 KB | 7.3 | **21.5** | 25 |
+| Only Scorcher (52) | 0.55 | 0.31 | 463 KB | 5.0 | 8.6 | 17 |
+| Only Aerie (52) | 0.76 | 0.41 | 577 KB | 5.7 | 9.3 | 13 |
+| Only Obelisk (53) | 0.39 | 0.58 | 482 KB | 10.7 | **24.9** | 36 |
+
+Paint 2x by family (over its share in bold):
+
+| Loadout | Ground and fields (2.0) | On zones (1.5) | Towers (4.0) | Enemies (4.0) | Shots (3.5) | Signals (1.0) |
+|---|---|---|---|---|---|---|
+| Every tower | **2.69** | 0 | **6.33** | 3.65 | 1.82 | **1.04** |
+| Ground zones | **2.50** | 0.38 | 2.52 | 2.87 | 3.02 | 0.69 |
+| Hexes | 0.47 | 0 | **4.07** | **4.88** | 2.65 | 0.79 |
+| Beacons | **2.36** | 0 | **7.80** | 1.03 | 2.10 | 0.92 |
+| Only Sniper | 0.43 | 0 | 3.32 | 2.02 | 0.51 | 0.60 |
+| Only Burst | 0.55 | 0 | 2.31 | 0.61 | **18.26** | 0.55 |
+| Only Mortar | **2.41** | 0.32 | 2.33 | 2.06 | **14.16** | 0.58 |
+| Only Scorcher | 0.45 | 0 | 1.94 | **4.62** | 2.24 | 0.63 |
+| Only Aerie | 1.34 | 0 | 3.01 | **4.77** | 0.50 | 0.68 |
+| Only Obelisk | **22.82** | 0.01 | 1.97 | 0.78 | 0.70 | 0.61 |
+
+Read:
+- The 16 ms gate holds on the full board, zones, hexes, beacons and five single-tower boards. Zones fell from 16.9
+  (B1) to 9.4 (WP-24b). Four loadouts are over, each from one family: the Nuke flash (nukes), the Burst's shots
+  (18.3), the Mortar's shots (14.2) and the Obelisk's Sundial shadow (ground and fields 22.8; a `--jfr` of WP-24b puts
+  88% of that paint in `ObeliskGroundArt.sundial`, live gradient wedges).
+- The busy-machine doubts of wave 4 are settled: towers is within 4.0 on every single-tower board, so WP-10, 12, 14
+  and 15 stand. The Beacon is the one real tower over (beacons 7.8, and it lifts the full board to 6.3).
+- Enemies sit at 4.6 to 4.9 on hexes, Scorcher and Aerie boards (hex auras, heat coats, many enemies alive).
