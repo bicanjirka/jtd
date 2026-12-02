@@ -32,6 +32,8 @@ final class CastArt {
 
     /** Every growing ring walks this many radii from the caster to its reach. */
     private static final int GROWTH_STEPS = 16;
+    /** The share of its beat a release ring takes to reach its reach: early, so the rest of the beat it fades there. */
+    private static final float REACHED_BY = 0.4f;
     private static final int GATHER_STEPS = 8;
     private static final float RELEASE_ALPHA = 0.9f;
     /** Where a ring starts from, in cells: round the caster, not at a point. */
@@ -53,7 +55,7 @@ final class CastArt {
     private static final float SPOKE_FROM = 1.06f;
     private static final float SPOKE_TO = 1.25f;
     private static final float SUMMON_FROM = 1.2f;
-    private static final float SUMMON_DRAW_IN = 0.5f;
+    private static final float SUMMON_DRAW_IN = 0.8f;
     private static final int SUMMON_TICKS = 6;
     private static final float SUMMON_TICK_OUTER = 1.25f;
     private static final float SUMMON_TICK_INNER = 1.05f;
@@ -78,7 +80,8 @@ final class CastArt {
     private static final float GATHER_GLOW_ALPHA = 0.6f;
     private static final float GATHER_REACH = MOTE_FAR + MOTE_NEAR + MOTE_RADIUS;
     private static final float MOTE_PALE = 0.45f;
-    private static final float BREATH_RING_ALPHA = 0.53f;
+    /** Well under a release ring's, so a lane of auras stays quiet. */
+    private static final float BREATH_RING_ALPHA = 0.3f;
 
     /** A shoved enemy's streaks, in body radii. */
     private static final int STREAKS = 4;
@@ -133,7 +136,8 @@ final class CastArt {
 
     /**
      * A release: a bloom in the colour of what it gave and its family's ring, grown to its reach early in the beat and
-     * gone by its end, so no ring lingers over what the cast did.
+     * gone by its end, so no ring lingers over what the cast did. A summons' ring draws in instead, from its reach
+     * toward the caster.
      */
     static void paintRelease(Graphics2D g2, CastReleaseDraw release, int scale) {
         float progress = Math.clamp(release.progress(), 0f, 1f);
@@ -148,7 +152,8 @@ final class CastArt {
         Glows.paint(g2, x, y, scale * (BLOOM_FROM + BLOOM_GROWTH * grown), color,
                 BLOOM_ALPHA * (1f - progress) * release.alpha());
         // In steps, so a ring that grows walks a few kept pictures.
-        float stepped = eased((float) Math.round(progress * GROWTH_STEPS) / GROWTH_STEPS);
+        float reaching = Math.min(1f, progress / REACHED_BY);
+        float stepped = eased((float) Math.round(reaching * GROWTH_STEPS) / GROWTH_STEPS);
         float from = Math.min(release.radius(), scale * RING_FROM);
         float radius = from + (release.radius() - from) * stepped;
         Color line = pale(color, HAIRLINE_PALE);
@@ -170,7 +175,7 @@ final class CastArt {
                 spokes(marks, x, y, radius * SPOKE_FROM, radius * SPOKE_TO, BOON_SPOKES, 0.0);
             }
             case SUMMON -> {
-                float in = radius * (SUMMON_FROM - SUMMON_DRAW_IN * stepped);
+                float in = release.radius() * (SUMMON_FROM - SUMMON_DRAW_IN * stepped);
                 ring(g2, x, y, in, scale, line, strength);
                 spokes(marks, x, y, in * SUMMON_TICK_OUTER, in * SUMMON_TICK_INNER, SUMMON_TICKS, SUMMON_TICK_TURN);
             }
