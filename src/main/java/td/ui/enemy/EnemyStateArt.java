@@ -158,7 +158,7 @@ final class EnemyStateArt {
             EnemySprites.paintEcho(g2, rim.body(), (float) -Math.cos(heading) * behind,
                     (float) -Math.sin(heading) * behind, light, ECHO_ALPHA * rim.alpha());
         }
-        Color boon = MarkerLooks.color(rim.boon());
+        Color boon = EnemyLooks.givenColor(rim.boon());
         Color lit = rim.boon() == MarkerLook.SPELLPROOF ? BeingPainter.mix(boon, Color.WHITE, SPELLPROOF_LIFT) : boon;
         EnemySprites.paintRimmed(g2, rim.body(), lit, light, rim.alpha());
         if (rim.held() && rim.boon() == MarkerLook.SPRINTING) {

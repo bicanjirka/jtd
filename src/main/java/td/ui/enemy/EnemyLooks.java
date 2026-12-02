@@ -23,6 +23,8 @@ public final class EnemyLooks {
     private static final Color HEALTH_BAR = new Color(0xE8, 0xE4, 0xDA);
     /** The health a bar has lost: a faint warm groove, not a second bar. */
     private static final Color BAR_GROOVE = new Color(0x8A, 0x4A, 0x42);
+    /** What a ward gives, the shield, as a cast and an aura show it: its cream, paler than the egg it lays. */
+    private static final Color CAST_WARD = new Color(0xE8, 0xDC, 0x8A);
     /** A summons has no effect of its own to borrow a colour from: the violet of a portal. */
     private static final Color CAST_SUMMON = new Color(0xC8, 0x96, 0xFF);
     /** A shove gives no status either: the wind's white-teal. */
@@ -91,7 +93,7 @@ public final class EnemyLooks {
     static Color castColor(CastLook look) {
         return switch (look) {
             case HEAL -> MarkerLooks.color(MarkerLook.HEAL);
-            case WARD -> MarkerLooks.color(MarkerLook.SHIELD);
+            case WARD -> CAST_WARD;
             case BOON -> MarkerLooks.color(MarkerLook.SPRINTING);
             case SUMMON -> CAST_SUMMON;
             case SHOVE -> CAST_SHOVE;
@@ -106,9 +108,14 @@ public final class EnemyLooks {
      */
     static Color castColor(CastLook look, MarkerLook given) {
         return switch (look) {
-            case HEAL, WARD, BOON -> MarkerLooks.color(given);
+            case HEAL, WARD, BOON -> givenColor(given);
             case SUMMON, SHOVE, REWIND, HEX -> castColor(look);
         };
+    }
+
+    /** The colour a cast or an aura that gives {@code given} shows: a shield's cream, else the status's own. */
+    static Color givenColor(MarkerLook given) {
+        return given == MarkerLook.SHIELD ? CAST_WARD : MarkerLooks.color(given);
     }
 
     static Color dotColor(EnemyDotLook look) {

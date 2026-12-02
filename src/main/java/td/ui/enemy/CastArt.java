@@ -3,7 +3,6 @@ package td.ui.enemy;
 import td.ui.paint.ColorAlpha;
 import td.ui.paint.Glows;
 import td.ui.paint.GroundMarks;
-import td.ui.paint.MarkerLooks;
 import td.ui.paint.Stamps;
 import td.ui.render.AuraBreathDraw;
 import td.ui.render.CastGatherDraw;
@@ -210,7 +209,7 @@ final class CastArt {
         if (stepped <= 0f || stepped >= 1f) {
             return;
         }
-        Color color = MarkerLooks.color(breath.color());
+        Color color = EnemyLooks.givenColor(breath.color());
         GroundMarks.ring(g2, breath.centerX(), breath.centerY(), breath.radius() * stepped / scale, scale, color,
                 BREATH_RING_ALPHA * (float) Math.sin(stepped * Math.PI) * breath.alpha());
     }
