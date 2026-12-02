@@ -12,8 +12,10 @@ import td.fixtures.FakeEnemyMob;
 import td.fixtures.TowerFixtures;
 import td.fixtures.UpgradePaths;
 import td.fixtures.WorldFixtures;
+import td.path.Vec2;
 import td.tower.obelisk.ObeliskSpec;
 import td.tower.obelisk.ObeliskTower;
+import td.tower.obelisk.ShadowHit;
 import td.util.TickRate;
 import td.world.GameWorld;
 
@@ -343,5 +345,48 @@ class ObeliskTowerTest {
         run(1, 2 * SECOND, List.of(tower));
 
         assertThat(hitsOf(enemy, Delivery.HIT)).isEmpty();
+    }
+
+    @Test
+    void aShadowHitIsRememberedWithItsPlace() {
+        ComposedTower<ObeliskTower> tower = this.obeliskWith("Sundial");
+        FakeEnemyMob east = FakeEnemyMob.at(tower.getX() + cells(2.5f), tower.getY());
+        FakeEnemyMob south = FakeEnemyMob.at(tower.getX(), tower.getY() + cells(2.5f));
+        this.spawn(east, south);
+
+        run(1, SECOND, List.of(tower));
+        List<ShadowHit> struck = tower.kind().shadowStrikes().recent();
+        int lastStruck = struck.stream().mapToInt(ShadowHit::atTick).max().orElseThrow();
+        this.spawn();
+        run(SECOND + 1, lastStruck + MomentMemory.TICKS, List.of(tower));
+
+        assertThat(struck).extracting(ShadowHit::at)
+                .containsExactlyInAnyOrder(new Vec2(east.getX(), east.getY()), new Vec2(south.getX(), south.getY()));
+        assertThat(struck).allSatisfy(hit -> assertThat(hit.atTick()).isBetween(1, SECOND));
+        assertThat(tower.kind().shadowStrikes().recent()).isEmpty();
+    }
+
+    @Test
+    void itHoldsPastThePlainTollOnlyWithDeepToll() {
+        ComposedTower<ObeliskTower> plain = this.obeliskWith();
+        ComposedTower<ObeliskTower> deep = TowerFixtures.obelisk(this.board, 15, 15);
+        UpgradePaths.buy(deep, this.board, "Deep Toll");
+        FakeEnemyMob pastPlain = FakeEnemyMob.at(plain.getX(), plain.getY());
+        pastPlain.applyEffect(Effect.toll(ObeliskSpec.TOLL_CAP + 1));
+        FakeEnemyMob pastDeep = FakeEnemyMob.at(deep.getX(), deep.getY());
+        pastDeep.applyEffect(Effect.toll(ObeliskSpec.TOLL_CAP + 1));
+        this.spawn(pastPlain, pastDeep);
+
+        plain.doTick(1);
+        deep.doTick(1);
+        boolean deepHeldPast = deep.kind().holdsPastPlainToll();
+        FakeEnemyMob atPlainCap = FakeEnemyMob.at(deep.getX(), deep.getY());
+        atPlainCap.applyEffect(Effect.toll(ObeliskSpec.TOLL_CAP));
+        this.spawn(atPlainCap);
+        deep.doTick(2);
+
+        assertThat(plain.kind().holdsPastPlainToll()).isFalse();
+        assertThat(deepHeldPast).isTrue();
+        assertThat(deep.kind().holdsPastPlainToll()).isFalse();
     }
 }
