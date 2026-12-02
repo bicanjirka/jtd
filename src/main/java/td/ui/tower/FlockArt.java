@@ -1,103 +1,118 @@
 package td.ui.tower;
 
+import td.ui.being.BeingPainter;
 import td.ui.paint.Easing;
+import td.ui.paint.Stamps;
 import td.ui.render.FlockDraw;
 import td.ui.render.FlockLook;
 
+import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Composite;
 import java.awt.Graphics2D;
-import java.awt.Stroke;
+import java.awt.RadialGradientPaint;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
+import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 
 /**
- * The birds over a quiet Aerie, painted live in board pixels: a pure function of the wall clock, the tick clock for
- * their coming and going, and a seed, so nothing is kept between frames.
+ * The birds over an Aerie, seen from above and turned along their heading: wings of two flat tones, the trailing
+ * feathers darker, a body, a head and a tail of their kind, and a soft shadow on the ground below. Each bird is a kept
+ * picture per flock, wing pose, heading step and size step, placed whole; where it flies is a pure function of the wall
+ * clock, the tick clock for its coming in, and a seed.
  */
 final class FlockArt {
 
-    /** Birds come in from this many rings out and this many cells higher, and flee to these. */
+    /** Birds come in from this many rings out and this many cells higher. */
     private static final double BIRD_COME_FROM = 5.0;
     private static final double BIRD_COME_HIGH = 1.2;
-    private static final double BIRD_FLEE_TO = 7.0;
-    private static final double BIRD_FLEE_HIGH = 1.8;
     /** How far a bird's ring breathes in and out as it circles, a share of the ring. */
     private static final double BIRD_WANDER = 0.10;
+    private static final int HEADINGS = 16;
+    /** A bird nearer the eye is drawn larger; its span is kept in this many steps. */
+    private static final int SIZE_STEPS = 4;
+    private static final double NEAR_SWING = 0.15;
+    /** A bird's picture reaches this share of its span round its middle. */
+    private static final double REACH = 0.85;
+    private static final Color DUSK = new Color(0x141820);
+    private static final Color SHADOW = new Color(0, 0, 0);
+    private static final float SHADOW_ALPHA = 0.16f;
+    private static final Color EMBER_GLOW = new Color(0xff7a2a);
+    private static final Color EMBER_HOT = new Color(0xffd07a);
+    private static final Color EMBER_DEEP = new Color(0xc8401c);
+    private static final Color EMBER_CORE = new Color(0xfff4d8);
+
+    /** Up, level, down, and gliding: seen from above a raised or lowered wing is shorter. */
+    private enum Wing {
+        UP(1),
+        LEVEL(0),
+        DOWN(-1),
+        GLIDE(0.15);
+
+        private final double beat;
+
+        Wing(double beat) {
+            this.beat = beat;
+        }
+    }
+
+    /** One beat of the wings walks these poses. */
+    private static final Wing[] BEAT = {Wing.UP, Wing.LEVEL, Wing.DOWN, Wing.LEVEL};
+
+    /** How a flock looks and flies: its colour, its span in cells, its head, how fast it beats and circles. */
+    private enum Flock {
+        TERNS(new Color(0xe8f4f8), 0.24, 0.13, new Color(0x23272e), 3.2, 0.85, 1, false, false),
+        EMBERS(new Color(0xff8a52), 0.19, 0.15, EMBER_CORE, 5.0, 1.35, 1, false, false),
+        CROWS(new Color(0x7c8696), 0.26, 0.18, new Color(0x30343c), 2.4, 0.7, -1, true, false),
+        EAGLES(new Color(0xd8b878), 0.38, 0.24, new Color(0xf4f0e6), 1.1, 0.45, 1, true, true);
+
+        private final Color color;
+        private final double span;
+        private final double chord;
+        private final Color head;
+        private final double flapHz;
+        private final double speed;
+        private final int turn;
+        private final boolean fingered;
+        private final boolean glides;
+
+        Flock(Color color, double span, double chord, Color head, double flapHz, double speed, int turn, boolean fingered,
+              boolean glides) {
+            this.color = color;
+            this.span = span;
+            this.chord = chord;
+            this.head = head;
+            this.flapHz = flapHz;
+            this.speed = speed;
+            this.turn = turn;
+            this.fingered = fingered;
+            this.glides = glides;
+        }
+    }
+
+    /** {@code turned} holds the heading step and the size step. */
+    private record BirdLook(FlockLook look, Wing wing, int turned, int scale) {
+    }
+
+    private record ShadowLook(int size, int scale) {
+    }
 
     private FlockArt() {
     }
 
-    /** How many birds of {@code look} circle a tower of {@code tier}: more as it grows. */
+    /**
+     * How many birds of {@code look} circle a tower of {@code tier}: few, since each is large, one more as it grows;
+     * eagles one, two on a tower of the last tier.
+     */
     static int birdCount(FlockLook look, int tier) {
-        int base = switch (look) {
-            case EAGLES -> 1;
-            case CROWS -> 3;
-            case TERNS, EMBERS -> 2;
+        return switch (look) {
+            case EAGLES -> tier >= WorkPose.TIERS - 1 ? 2 : 1;
+            case CROWS -> 2 + (tier >= 2 ? 1 : 0) + (tier >= 3 ? 1 : 0);
+            case TERNS, EMBERS -> 1 + (tier >= 2 ? 1 : 0) + (tier >= 3 ? 1 : 0);
         };
-        return base + (tier >= 2 ? 1 : 0) + (tier >= 3 ? 1 : 0);
-    }
-
-    /** How a flock looks and flies. */
-    private enum Flock {
-        TERNS(new Color(0xe4f6fc), 0.14, 3.2, 0.85, 1, false, 0, false),
-        EMBERS(new Color(0xff9a6a), 0.10, 5.0, 1.35, 1, false, 0.9, false),
-        CROWS(new Color(0x8f9aa8), 0.15, 2.4, 0.7, -1, true, 0, false),
-        EAGLES(new Color(0xfff3d0), 0.22, 1.1, 0.45, 1, false, 0, true);
-
-        private final Color color;
-        private final double span;
-        private final double flapHz;
-        private final double speed;
-        private final int turn;
-        private final boolean ragged;
-        private final double trail;
-        private final boolean glides;
-
-        Flock(Color color, double span, double flapHz, double speed, int turn, boolean ragged, double trail,
-              boolean glides) {
-            this.color = color;
-            this.span = span;
-            this.flapHz = flapHz;
-            this.speed = speed;
-            this.turn = turn;
-            this.ragged = ragged;
-            this.trail = trail;
-            this.glides = glides;
-        }
-
-        Color color() {
-            return this.color;
-        }
-
-        double span() {
-            return this.span;
-        }
-
-        double flapHz() {
-            return this.flapHz;
-        }
-
-        double speed() {
-            return this.speed;
-        }
-
-        int turn() {
-            return this.turn;
-        }
-
-        boolean ragged() {
-            return this.ragged;
-        }
-
-        double trail() {
-            return this.trail;
-        }
-
-        boolean glides() {
-            return this.glides;
-        }
     }
 
     private static Flock flockOf(FlockLook look) {
@@ -110,49 +125,52 @@ final class FlockArt {
     }
 
     /**
-     * The birds circling a quiet Aerie's top. Each keeps its own ring, height, speed and wing beat, all from the seed,
-     * so two towers never fly alike; they come in one after another from far and high, and scatter, climbing and
-     * beating faster, once the tower fights. They circle wider and higher than the nest, so its missiles and the birds
-     * read as two rings, not one crowd.
+     * The birds circling an Aerie's top, wide and high, clear of the nest at its foot. Each keeps its own ring, height,
+     * speed and wing beat, all from the seed, so two towers never fly alike; they come in one after another from far
+     * and high once the tower is placed, and stay.
      */
     static void birds(Graphics2D g2, FlockDraw birds) {
         Flock flock = flockOf(birds.look());
-        double scale = birds.cellPixels();
+        int scale = Math.max(1, Math.round(birds.cellPixels()));
         double seconds = birds.seconds();
         int seed = birds.seed();
-        FlockPresence presence = new FlockPresence(birds.arrived(), birds.leaving());
+        FlockPresence presence = new FlockPresence(birds.arrived());
         int count = birds.count();
         for (int i = 0; i < count; i++) {
+            double in = presence.in(i, count);
+            if (in <= 0) {
+                continue;
+            }
             double h1 = TowerLifeArt.hash(seed, i);
             double h2 = TowerLifeArt.hash(seed + 7L, i);
             double h3 = TowerLifeArt.hash(seed + 13L, i);
-            double in = presence.in(i, count);
-            double out = presence.out(TowerLifeArt.hash(seed + 29L, i));
-            if (in <= 0 || out >= 1) {
-                continue;
-            }
             double far = 1 - Easing.inOut(in);
-            double away = Math.pow(out, 1.6);
             double wander = 1 + BIRD_WANDER * Math.sin(seconds * (0.25 + 0.2 * h1) + h3 * 6.28);
-            double ring = (0.70 + 0.25 * h1) * wander * (1 + BIRD_COME_FROM * far + BIRD_FLEE_TO * away) * scale;
-            int turn = flock.ragged() && i % 3 == 2 ? -flock.turn() : flock.turn();
-            double a = turn * seconds * flock.speed() * (0.8 + 0.4 * h2) + h3 * 2 * Math.PI;
-            double rise = 0.55 + 0.35 * h2 + 0.03 * Math.sin(seconds * 0.9 + i * 2.1) + BIRD_COME_HIGH * far
-                    + BIRD_FLEE_HIGH * Math.pow(out, 1.3);
-            double x = birds.centerX() + Math.cos(a) * ring;
-            double y = birds.centerY() + Math.sin(a) * ring * TowerLifeArt.ORBIT_SQUASH - TowerFoundations.LIFT * rise * scale;
+            double ring = (0.70 + 0.25 * h1) * wander * (1 + BIRD_COME_FROM * far) * scale;
+            int turn = flock.fingered && !flock.glides && i % 3 == 2 ? -flock.turn : flock.turn;
+            double a = turn * seconds * flock.speed * (0.8 + 0.4 * h2) + h3 * 2 * Math.PI + i * 2 * Math.PI / count;
+            double rise = 0.55 + 0.35 * h2 + 0.03 * Math.sin(seconds * 0.9 + i * 2.1) + BIRD_COME_HIGH * far;
+            double ground = Math.sin(a) * ring * TowerLifeArt.ORBIT_SQUASH;
+            float x = (float) (birds.centerX() + Math.cos(a) * ring);
+            float y = (float) (birds.centerY() + ground - TowerAnchors.LIFT * rise * scale);
             double along = Math.atan2(turn * Math.cos(a) * TowerLifeArt.ORBIT_SQUASH, -turn * Math.sin(a));
-            double outward = Math.atan2(Math.sin(a) * TowerLifeArt.ORBIT_SQUASH - TowerFoundations.LIFT * 0.6, Math.cos(a));
-            double inward = outward + Math.PI;
-            double heading = turnToward(turnToward(along, inward, 0.6 * far), outward, Math.min(1, out * 2.5));
-            double beat = Math.sin(2 * Math.PI * flock.flapHz() * (1 + out * 1.5) * seconds + h1 * 6.28);
-            if (flock.glides() && out == 0 && Math.sin(seconds * 0.8 + i * 1.9) < 0.55) {
-                beat = 0.25;
-            }
-            double near = 0.85 + 0.15 * Math.sin(a);
-            double alpha = Math.min(1, in * 4) * Math.min(1, (1 - out) * 3.5);
-            bird(g2, flock, x, y, heading, beat, flock.span() * scale * near, alpha);
+            double inward = Math.atan2(-Math.sin(a) * TowerLifeArt.ORBIT_SQUASH, -Math.cos(a));
+            double heading = turnToward(along, inward, 0.6 * far);
+            Wing wing = wingAt(flock, seconds, i, h1);
+            int size = Math.clamp(Math.round((float) ((Math.sin(a) + 1) / 2 * (SIZE_STEPS - 1))), 0, SIZE_STEPS - 1);
+            float alpha = (float) Math.min(1, in * 4);
+            shadow(g2, x, (float) (birds.centerY() + ground), flock, size, scale, alpha);
+            bird(g2, birds.look(), flock, x, y, heading, wing, size, scale, alpha);
         }
+    }
+
+    /** The pose of bird {@code i}'s wings: beating, or for a flock that glides mostly spread. */
+    private static Wing wingAt(Flock flock, double seconds, int i, double h1) {
+        if (flock.glides && Math.sin(seconds * 0.8 + i * 1.9) < 0.55) {
+            return Wing.GLIDE;
+        }
+        double beats = flock.flapHz * seconds + h1;
+        return BEAT[(int) Math.floorMod((long) Math.floor(beats * BEAT.length), BEAT.length)];
     }
 
     /** {@code from} turned {@code share} of the short way toward {@code to}. */
@@ -161,35 +179,112 @@ final class FlockArt {
         return from + d * share;
     }
 
-    /**
-     * One bird with open wings drawn as strokes and a slim body, so it never reads as one of the nest's filled darts; a
-     * ragged bird's wing tips fray into a second, shorter feather.
-     */
-    private static void bird(Graphics2D g2, Flock flock, double x, double y, double heading, double beat, double span,
-                             double alpha) {
-        AffineTransform save = g2.getTransform();
-        Stroke stroke = g2.getStroke();
-        g2.translate(x, y);
-        g2.rotate(heading);
-        if (flock.trail() > 0) {
-            TowerLifeArt.glow(g2, -span * 0.5, 0, span * flock.trail(), flock.color(), 0.5 * alpha);
+    private static double spanOf(Flock flock, int size, int scale) {
+        return flock.span * scale * (1 - NEAR_SWING + 2 * NEAR_SWING * size / (SIZE_STEPS - 1));
+    }
+
+    private static void shadow(Graphics2D g2, float x, float y, Flock flock, int size, int scale, float alpha) {
+        double r = spanOf(flock, size, scale) * 0.35;
+        Composite composite = g2.getComposite();
+        g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, SHADOW_ALPHA * alpha));
+        Stamps.paint(g2, new ShadowLook((int) Math.round(r * 8), scale), x, y, r * 1.6, g -> {
+            float[] stops = {0f, 1f};
+            Color[] tones = {SHADOW, new Color(0, 0, 0, 0)};
+            g.setPaint(new RadialGradientPaint(0f, 0f, (float) (r * 1.4), stops, tones));
+            g.scale(1, 0.4);
+            g.fill(new Ellipse2D.Double(-r * 1.4, -r * 1.4, r * 2.8, r * 2.8));
+        });
+        g2.setComposite(composite);
+    }
+
+    private static void bird(Graphics2D g2, FlockLook look, Flock flock, float x, float y, double heading, Wing wing,
+                             int size, int scale, float alpha) {
+        int step = Math.floorMod((int) Math.round(heading / (2 * Math.PI) * HEADINGS), HEADINGS);
+        double span = spanOf(flock, size, scale);
+        Composite composite = g2.getComposite();
+        if (alpha < 1f) {
+            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
         }
-        double reach = span / 2 * (0.70 + 0.30 * Math.abs(beat));
-        double sweep = span * (0.10 + 0.22 * beat);
-        g2.setColor(TowerLifeArt.faded(flock.color(), alpha));
-        g2.setStroke(new BasicStroke((float) (span * 0.10), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        Stamps.paint(g2, new BirdLook(look, wing, step * SIZE_STEPS + size, scale), x, y, span * REACH, g -> {
+            g.rotate(step * 2 * Math.PI / HEADINGS);
+            draw(g, flock, wing.beat, span);
+        });
+        g2.setComposite(composite);
+    }
+
+    /** One bird along {@code +x}, {@code s} pixels across, its wings at {@code beat} (1 up, 0 level, -1 down). */
+    private static void draw(Graphics2D g, Flock flock, double beat, double s) {
+        Color dark = BeingPainter.mix(flock.color, DUSK, 0.42);
+        if (flock == Flock.EMBERS) {
+            TowerLifeArt.glow(g, -0.1 * s, 0, 0.7 * s, EMBER_GLOW, 0.55);
+            for (int i = 1; i <= 3; i++) {
+                g.setColor(TowerLifeArt.faded(BeingPainter.mix(EMBER_HOT, EMBER_DEEP, i / 3.0), 1 - 0.25 * i));
+                double r = s * (0.05 - 0.01 * i);
+                g.fill(new Ellipse2D.Double(-0.3 * s - 0.17 * s * i - r, Math.sin(i * 2.1) * 0.05 * s - r, r * 2, r * 2));
+            }
+        }
+        double chord = s * flock.chord;
+        double reach = s / 2 * (1 - 0.38 * Math.abs(beat));
+        double sweep = s * (0.05 + 0.13 * beat);
         for (int side = -1; side <= 1; side += 2) {
             Path2D.Double wing = new Path2D.Double();
-            wing.moveTo(0, 0);
-            wing.quadTo(span * 0.10, side * reach * 0.5, -sweep, side * reach);
-            if (flock.ragged()) {
-                wing.moveTo(-sweep * 0.6, side * reach * 0.72);
-                wing.lineTo(-sweep * 0.6 - span * 0.14, side * reach * 0.78);
+            wing.moveTo(0.08 * s, side * 0.035 * s);
+            wing.quadTo(0.07 * s, side * reach * 0.55, -sweep, side * reach);
+            wing.quadTo(-sweep * 0.4 - chord * 0.95, side * reach * 0.5, -0.06 * s - chord * 0.35, side * 0.035 * s);
+            wing.closePath();
+            Area trailing = new Area(wing);
+            trailing.subtract(new Area(AffineTransform.getTranslateInstance(chord * 0.42, 0).createTransformedShape(wing)));
+            g.setColor(flock.color);
+            g.fill(wing);
+            g.setColor(dark);
+            g.fill(trailing);
+            if (flock.fingered) {
+                g.setStroke(new BasicStroke((float) (0.035 * s), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                for (int f = 0; f < 3; f++) {
+                    double fx = -sweep - f * 0.035 * s;
+                    double fy = side * (reach - f * 0.03 * s);
+                    g.draw(new Line2D.Double(fx, fy, fx - 0.04 * s, fy + side * (0.035 - 0.015 * f) * s));
+                }
             }
-            g2.draw(wing);
         }
-        g2.fill(new Ellipse2D.Double(-span * 0.16, -span * 0.06, span * 0.30, span * 0.12));
-        g2.setStroke(stroke);
-        g2.setTransform(save);
+        g.setColor(dark);
+        g.fill(tail(flock, s));
+        g.setColor(flock == Flock.EMBERS ? EMBER_HOT : BeingPainter.mix(flock.color, Color.WHITE, 0.12));
+        g.fill(new Ellipse2D.Double(-0.2 * s, -0.05 * s, 0.38 * s, 0.1 * s));
+        g.setColor(flock.head);
+        g.fill(new Ellipse2D.Double(0.15 * s, -0.05 * s, 0.1 * s, 0.1 * s));
+    }
+
+    /** A tern's forked tail, an eagle's fan, a crow's wedge, an ember's spike. */
+    private static Path2D tail(Flock flock, double s) {
+        Path2D.Double tail = new Path2D.Double();
+        switch (flock) {
+            case TERNS -> {
+                tail.moveTo(-0.15 * s, -0.035 * s);
+                tail.lineTo(-0.4 * s, -0.1 * s);
+                tail.lineTo(-0.27 * s, 0);
+                tail.lineTo(-0.4 * s, 0.1 * s);
+                tail.lineTo(-0.15 * s, 0.035 * s);
+            }
+            case EAGLES -> {
+                tail.moveTo(-0.15 * s, -0.05 * s);
+                tail.lineTo(-0.34 * s, -0.1 * s);
+                tail.quadTo(-0.38 * s, 0, -0.34 * s, 0.1 * s);
+                tail.lineTo(-0.15 * s, 0.05 * s);
+            }
+            case CROWS -> {
+                tail.moveTo(-0.15 * s, -0.04 * s);
+                tail.lineTo(-0.33 * s, -0.07 * s);
+                tail.quadTo(-0.36 * s, 0, -0.33 * s, 0.07 * s);
+                tail.lineTo(-0.15 * s, 0.04 * s);
+            }
+            case EMBERS -> {
+                tail.moveTo(-0.15 * s, -0.03 * s);
+                tail.lineTo(-0.3 * s, 0);
+                tail.lineTo(-0.15 * s, 0.03 * s);
+            }
+        }
+        tail.closePath();
+        return tail;
     }
 }

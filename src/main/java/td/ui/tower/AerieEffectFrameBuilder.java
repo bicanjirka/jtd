@@ -18,7 +18,6 @@ import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
 import td.ui.render.TracerDraw;
 import td.util.ThreadConfined;
-import td.util.TickRate;
 import td.world.GameWorld;
 
 import java.util.LinkedHashMap;
@@ -65,7 +64,7 @@ final class AerieEffectFrameBuilder {
 
     /**
      * The frost round every enemy an Ice Wake holds, the shards of ice that just burst, the nest at its foot, and the
-     * birds over it while it is quiet; the missile in flight is a projectile.
+     * birds over it; the missile in flight is a projectile.
      */
     void add(Tower tower, AerieTower aerie) {
         for (Vec2 held : aerie.iceWakes()) {
@@ -144,27 +143,17 @@ final class AerieEffectFrameBuilder {
         return held;
     }
 
-    /** The birds over an Aerie: they come once it has been quiet a while and scatter when it fights. */
+    /** The birds over an Aerie: they come in once, as it is placed, and circle on whatever it does. */
     private void flock(Tower tower, AerieTower aerie, int tier, Vec2 top, float lifeSeconds) {
-        OptionalInt quiet = aerie.ticksQuiet(this.gameTime);
-        if (quiet.isEmpty()) {
-            return;
-        }
-        OptionalInt fighting = aerie.ticksFighting(this.gameTime);
-        float alpha = (float) this.interpolationAlpha;
-        FlockPresence presence = FlockPresence.of(
-                (quiet.getAsInt() + (fighting.isPresent() ? 0f : alpha)) / TickRate.TICKS_PER_SECOND,
-                fighting.isPresent(), (fighting.orElse(0) + alpha) / TickRate.TICKS_PER_SECOND);
-        if (presence.empty()) {
-            return;
-        }
+        FlockPresence presence = FlockPresence.of(tower.ticksSincePlaced(this.gameTime, FlockPresence.ARRIVE_TICKS),
+                this.interpolationAlpha);
         FlockLook look = aerie.secondMissile().map(kind -> switch (kind) {
             case FROST -> FlockLook.TERNS;
             case RUBY -> FlockLook.EMBERS;
             case SHADE -> FlockLook.CROWS;
         }).orElse(FlockLook.TERNS);
-        this.frame.add(new FlockDraw(look, FlockArt.birdCount(look, tier), (float) top.x(), (float) top.y(), this.scale, lifeSeconds,
-                TowerSpriteFrameBuilder.seedOf(tower), (float) presence.arrived(), (float) presence.leaving()));
+        this.frame.add(new FlockDraw(look, FlockArt.birdCount(look, tier), (float) top.x(), (float) top.y(), this.scale,
+                lifeSeconds, TowerSpriteFrameBuilder.seedOf(tower), (float) presence.arrived()));
     }
 
     /** Shards of the ice thrown out over every enemy the burst reaches, in the colour of the missile that froze it. */

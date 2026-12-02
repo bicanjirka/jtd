@@ -9,6 +9,7 @@ import td.fixtures.WorldFixtures;
 import td.tower.ComposedTower;
 import td.tower.TowerModifiers;
 import td.tower.aerie.AerieTower;
+import td.ui.render.FlockDraw;
 import td.ui.render.NestDraw;
 import td.ui.render.NestEgg;
 import td.ui.render.PlacedDraw;
@@ -30,6 +31,21 @@ class AerieEffectFrameBuilderTest {
         frame.add(tower);
         return frame.build().stream().map(PlacedDraw::draw).filter(NestDraw.class::isInstance).map(NestDraw.class::cast)
                 .findFirst().orElseThrow();
+    }
+
+    /** The birds the board draws over {@code tower} this tick. */
+    private FlockDraw flockOf(ComposedTower<AerieTower> tower) {
+        TowerEffectFrameBuilder frame = new TowerEffectFrameBuilder(this.world, TowerSelection.none(), this.tick, 0.0,
+                0.0);
+        frame.add(tower);
+        return frame.build().stream().map(PlacedDraw::draw).filter(FlockDraw.class::isInstance)
+                .map(FlockDraw.class::cast).findFirst().orElseThrow();
+    }
+
+    /** One turn of {@code tower}, begun as the engine begins it. */
+    private void turn(ComposedTower<AerieTower> tower) {
+        tower.beginTick(this.tick);
+        tower.doTick(this.tick++);
     }
 
     private static long count(NestDraw nest, NestEgg.State state) {
@@ -78,5 +94,33 @@ class AerieEffectFrameBuilderTest {
         assertThat(count(spent, NestEgg.State.HELD)).isEqualTo(held);
         assertThat(count(loaded, NestEgg.State.EMPTY)).isZero();
         assertThat(count(loaded, NestEgg.State.HELD)).isEqualTo(capacityOf(tower));
+    }
+
+    @Test
+    void aFlockArrivesOnceAndStaysWhileItsTowerFights() {
+        ComposedTower<AerieTower> tower = TowerFixtures.aerie(this.world, 3, 3);
+        tower.readyForWave();
+        this.turn(tower);
+        FlockDraw coming = this.flockOf(tower);
+        while (this.tick <= FlockPresence.ARRIVE_TICKS + 1) {
+            this.turn(tower);
+        }
+        FlockDraw settled = this.flockOf(tower);
+        this.world.enemies().setEnemies(new EnemyMob[] {FakeEnemyMob.at(tower.getX() + 2 * SCALE, tower.getY()).movingAt(1f)});
+        int fightUntil = this.tick + FlockPresence.ARRIVE_TICKS;
+        boolean fought = false;
+        while (this.tick < fightUntil) {
+            this.turn(tower);
+            fought |= !this.world.projectiles().getProjectiles().isEmpty();
+        }
+        this.world.enemies().setEnemies(new EnemyMob[0]);
+
+        FlockDraw fighting = this.flockOf(tower);
+
+        assertThat(coming.arrived()).isLessThan(1f);
+        assertThat(settled.arrived()).isEqualTo(1f);
+        assertThat(fought).isTrue();
+        assertThat(fighting.arrived()).isEqualTo(1f);
+        assertThat(fighting.count()).isEqualTo(settled.count());
     }
 }
