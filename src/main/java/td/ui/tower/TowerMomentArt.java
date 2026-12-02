@@ -8,28 +8,22 @@ import td.ui.render.FootDustDraw;
 import td.ui.render.LoadedShell;
 import td.ui.render.MuzzleBlastDraw;
 import td.ui.render.PumpSteamDraw;
-import td.ui.render.ShadowDraw;
 import td.ui.render.ShellCarryDraw;
 import td.ui.render.SteamDraw;
 import td.ui.render.TowerCue;
 import td.ui.render.TowerPose;
 
-import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.LinearGradientPaint;
-import java.awt.Shape;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
-import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
 
 /**
  * A tower's moments, painted live in board pixels on the tick clock: a rifle's spent cartridge, a nozzle's steam, a
  * shell carried into a mortar, a mortar's spit, the dust at its feet and the steam off its pump, a frenzied turret's
- * embers and the Sundial's shadow. Each is a pure function of its
- * draw's progress, so nothing is kept between frames.
+ * embers. Each is a pure function of its draw's progress, so nothing is kept between frames.
  */
 final class TowerMomentArt {
 
@@ -66,24 +60,6 @@ final class TowerMomentArt {
     private static final double FRENZY_EMBER_RISE = 1.0;
     private static final Color FRENZY_RED = new Color(0xff3a2a);
     private static final Color FRENZY_HOT = new Color(0xffe0a0);
-
-    /**
-     * The Sundial: the band of sun-lit ground and the shadow in it, as half-widths in cells at the stone's foot and at
-     * the shadow's tip. Each soft edge is drawn as this many nested layers.
-     */
-    private static final double SUNDIAL_LIGHT_ROOT = 0.26;
-    private static final double SUNDIAL_LIGHT_TIP = 0.56;
-    private static final double SUNDIAL_UMBRA_ROOT = 0.10;
-    private static final double SUNDIAL_UMBRA_TIP = 0.04;
-    private static final double SUNDIAL_PENUMBRA_ROOT = 0.13;
-    private static final double SUNDIAL_PENUMBRA_TIP = 0.34;
-    private static final int SUNDIAL_SOFT_STEPS = 6;
-    private static final Color SUNDIAL_DARK = new Color(0x050309);
-    private static final float SUNDIAL_DARK_ALPHA = 0.92f;
-    private static final float SUNDIAL_LIGHT_ALPHA = 0.62f;
-    private static final float SUNDIAL_LIGHT_TIP_ALPHA = 0.12f;
-    private static final float SUNDIAL_EDGE_ALPHA = 0.45f;
-    private static final double SUNDIAL_EDGE_CELLS = 0.02;
 
     private TowerMomentArt() {
     }
@@ -275,76 +251,5 @@ final class TowerMomentArt {
         return new Color((int) Math.round(a.getRed() + (b.getRed() - a.getRed()) * share),
                 (int) Math.round(a.getGreen() + (b.getGreen() - a.getGreen()) * share),
                 (int) Math.round(a.getBlue() + (b.getBlue() - a.getBlue()) * share));
-    }
-
-    /**
-     * The Sundial as a real shadow. The floors are near black, so a shadow alone would not show: the low sun lights a
-     * band of the ground along the shadow's line, and the stone's shadow lies dark down the middle of it, sharp and as
-     * wide as the stone at its foot, narrowing toward the stone's top while its blurred edge widens and pales with
-     * distance. The leading side, where the hit lands, carries a faint lit line.
-     */
-    static void sundial(Graphics2D g2, ShadowDraw shadow, Color veil, Color umbra) {
-        AffineTransform save = g2.getTransform();
-        Shape clip = g2.getClip();
-        g2.translate(shadow.originX(), shadow.originY());
-        g2.rotate(shadow.headingRadians());
-        double scale = shadow.cellPixels();
-        double reach = shadow.reach();
-        double alpha = shadow.alpha();
-        lightBand(g2, reach, scale, alpha, veil);
-        if (shadow.inFieldUmbra()) {
-            float r = shadow.fieldRadius();
-            g2.clip(new Ellipse2D.Float(-r, -r, r * 2, r * 2));
-            lightBand(g2, reach, scale, alpha, umbra);
-            g2.setClip(clip);
-        }
-        float end = (float) Math.max(1, reach);
-        for (int i = 0; i < SUNDIAL_SOFT_STEPS; i++) {
-            double t = (double) i / (SUNDIAL_SOFT_STEPS - 1);
-            Shape shade = wedge(reach, scale * (SUNDIAL_UMBRA_ROOT + (SUNDIAL_PENUMBRA_ROOT - SUNDIAL_UMBRA_ROOT) * t),
-                    scale * (SUNDIAL_UMBRA_TIP + (SUNDIAL_PENUMBRA_TIP - SUNDIAL_UMBRA_TIP) * t));
-            double a = alpha / SUNDIAL_SOFT_STEPS * 2;
-            g2.setPaint(new LinearGradientPaint(0f, 0f, end, 0f, new float[] {0f, 0.55f, 1f}, new Color[] {
-                TowerLifeArt.faded(SUNDIAL_DARK, SUNDIAL_DARK_ALPHA * a),
-                TowerLifeArt.faded(SUNDIAL_DARK, SUNDIAL_DARK_ALPHA * 0.75 * a),
-                TowerLifeArt.faded(SUNDIAL_DARK, SUNDIAL_DARK_ALPHA * 0.30 * a)}));
-            g2.fill(shade);
-        }
-        Color edge = new Color((veil.getRed() + 510) / 3, (veil.getGreen() + 510) / 3, (veil.getBlue() + 510) / 3);
-        g2.setPaint(new LinearGradientPaint(0f, 0f, end, 0f, new float[] {0f, 1f}, new Color[] {
-            TowerLifeArt.faded(edge, SUNDIAL_EDGE_ALPHA * alpha), TowerLifeArt.faded(edge, 0)}));
-        g2.setStroke(new BasicStroke((float) (SUNDIAL_EDGE_CELLS * scale), BasicStroke.CAP_ROUND,
-                BasicStroke.JOIN_ROUND));
-        double rim = (SUNDIAL_UMBRA_ROOT + SUNDIAL_PENUMBRA_ROOT) / 2 * scale;
-        double rimTip = (SUNDIAL_UMBRA_TIP + SUNDIAL_PENUMBRA_TIP) / 2 * scale;
-        g2.draw(new Line2D.Double(scale * 0.12, -rim, reach, -rimTip));
-        g2.setTransform(save);
-    }
-
-    /** The band of sun-lit ground along the shadow's line, soft at its edges, fading toward its end. */
-    private static void lightBand(Graphics2D g2, double reach, double scale, double alpha, Color light) {
-        float end = (float) Math.max(1, reach);
-        for (int i = 0; i < SUNDIAL_SOFT_STEPS; i++) {
-            double t = (double) i / (SUNDIAL_SOFT_STEPS - 1);
-            Shape band = wedge(reach, scale * SUNDIAL_LIGHT_ROOT * (1 - 0.45 * t),
-                    scale * SUNDIAL_LIGHT_TIP * (1 - 0.45 * t));
-            double a = alpha / SUNDIAL_SOFT_STEPS * 2;
-            g2.setPaint(new LinearGradientPaint(0f, 0f, end, 0f, new float[] {0f, 1f}, new Color[] {
-                TowerLifeArt.faded(light, SUNDIAL_LIGHT_ALPHA * a),
-                TowerLifeArt.faded(light, SUNDIAL_LIGHT_TIP_ALPHA * a)}));
-            g2.fill(band);
-        }
-    }
-
-    /** A wedge along +x from 0 to {@code reach}, {@code root} either side at its foot and {@code tip} at its end. */
-    private static Shape wedge(double reach, double root, double tip) {
-        Path2D.Double p = new Path2D.Double();
-        p.moveTo(0, -root);
-        p.lineTo(reach, -tip);
-        p.quadTo(reach + tip * 0.6, 0, reach, tip);
-        p.lineTo(0, root);
-        p.quadTo(-root * 0.6, 0, 0, -root);
-        p.closePath();
-        return p;
     }
 }

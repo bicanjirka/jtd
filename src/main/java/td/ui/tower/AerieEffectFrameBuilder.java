@@ -108,7 +108,7 @@ final class AerieEffectFrameBuilder {
             case RUBY -> FlockLook.EMBERS;
             case SHADE -> FlockLook.CROWS;
         }).orElse(FlockLook.TERNS);
-        this.frame.add(new FlockDraw(look, TowerLifeArt.birdCount(look, tier), (float) top.x(), (float) top.y(), this.scale, lifeSeconds,
+        this.frame.add(new FlockDraw(look, FlockArt.birdCount(look, tier), (float) top.x(), (float) top.y(), this.scale, lifeSeconds,
                 TowerSpriteFrameBuilder.seedOf(tower), (float) presence.arrived(), (float) presence.leaving()));
     }
 

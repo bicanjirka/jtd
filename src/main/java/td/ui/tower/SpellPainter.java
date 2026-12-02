@@ -16,11 +16,11 @@ public final class SpellPainter {
 
     void paint(Graphics2D g2, SpellDraw spell) {
         switch (spell) {
-            case SpellOrbDraw orb -> SpellArt.orb(g2, orb);
-            case CurseDraw curse -> SpellArt.curse(g2, curse);
-            case ShockDraw shock -> SpellArt.shock(g2, shock);
-            case ThunderboltDraw bolt -> SpellArt.thunderbolt(g2, bolt);
-            case SpellBlastDraw blast -> SpellArt.blast(g2, blast);
+            case SpellOrbDraw orb -> SpellShotArt.orb(g2, orb);
+            case CurseDraw curse -> SpellShotArt.curse(g2, curse);
+            case ShockDraw shock -> SpellBlastArt.shock(g2, shock);
+            case ThunderboltDraw bolt -> SpellShotArt.thunderbolt(g2, bolt);
+            case SpellBlastDraw blast -> SpellBlastArt.blast(g2, blast);
             case HexAuraDraw aura -> HexArt.aura(g2, aura);
             case DoomHeadDraw head -> HexArt.doomHead(g2, head);
         }

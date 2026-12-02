@@ -39,7 +39,7 @@ public final class TowerArtGame {
     /** The nest's {@code count} missiles round the pen's origin, as the game circles them over a tower's top. */
     public static void paintNest(Graphics2D g, int count, double phaseDegrees, double ringRadius, String kind,
                                  boolean bright) {
-        TowerLifeArt.nest(g, new td.ui.render.NestDraw(0f, 0f, (float) ringRadius,
+        NestArt.nest(g, new td.ui.render.NestDraw(0f, 0f, (float) ringRadius,
                 java.util.Collections.nCopies(count, missile(kind)), Math.toRadians(phaseDegrees), 0.12f, bright));
     }
 
@@ -55,13 +55,13 @@ public final class TowerArtGame {
             case "eagles" -> td.ui.render.FlockLook.EAGLES;
             default -> td.ui.render.FlockLook.TERNS;
         };
-        TowerLifeArt.birds(g, new td.ui.render.FlockDraw(look, count, (float) x, (float) y, (float) cellPixels,
+        FlockArt.birds(g, new td.ui.render.FlockDraw(look, count, (float) x, (float) y, (float) cellPixels,
                 (float) seconds, seed, 1f, 0f));
     }
 
     /** How many birds of {@code flock} the game sends to a tower of {@code tier}. */
     public static int birdCount(String flock, int tier) {
-        return TowerLifeArt.birdCount(switch (flock) {
+        return FlockArt.birdCount(switch (flock) {
             case "embers" -> td.ui.render.FlockLook.EMBERS;
             case "crows" -> td.ui.render.FlockLook.CROWS;
             case "eagles" -> td.ui.render.FlockLook.EAGLES;

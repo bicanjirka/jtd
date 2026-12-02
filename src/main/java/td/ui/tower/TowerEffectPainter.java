@@ -1,12 +1,10 @@
 package td.ui.tower;
 
 import td.ui.paint.CashMark;
-import td.ui.paint.EffectLooks;
 import td.ui.render.BeamDraw;
 import td.ui.render.BlastDraw;
 import td.ui.render.BulletDraw;
 import td.ui.render.CannonballDraw;
-import td.ui.render.EffectLook;
 import td.ui.render.ExecutionDraw;
 import td.ui.render.FlameDraw;
 import td.ui.render.FlockDraw;
@@ -50,16 +48,15 @@ public final class TowerEffectPainter {
             case CannonballDraw stone -> this.projectiles.paintShell(g2, stone);
             case SplashDraw splash -> this.projectiles.paintFilledCircle(g2, splash.look(), splash.centerX(),
                     splash.centerY(), splash.radius());
-            case ShadowDraw shadow -> TowerMomentArt.sundial(g2, shadow, EffectLooks.color(EffectLook.SUNDIAL),
-                    EffectLooks.color(EffectLook.SUNDIAL_UMBRA));
-            case WardOutlineDraw ward -> this.strokes.paintWardOutline(g2, ward);
+            case ShadowDraw shadow -> ObeliskGroundArt.sundial(g2, shadow);
+            case WardOutlineDraw ward -> ObeliskGroundArt.wardOutline(g2, ward);
             case RingDraw ring -> this.strokes.paintRing(g2, ring);
-            case NestDraw nest -> TowerLifeArt.nest(g2, nest);
-            case FlockDraw flock -> TowerLifeArt.birds(g2, flock);
+            case NestDraw nest -> NestArt.nest(g2, nest);
+            case FlockDraw flock -> FlockArt.birds(g2, flock);
             case TowerMomentDraw moment -> this.moments.paint(g2, moment);
             case BulletDraw bullet -> SniperShotArt.bullet(g2, bullet);
             case LaserDraw laser -> SniperShotArt.laser(g2, laser);
-            case ExecutionDraw execution -> SniperShotArt.execution(g2, execution);
+            case ExecutionDraw execution -> SniperHitArt.execution(g2, execution);
             case FlameDraw flame -> FlameArt.paint(g2, flame);
             case BlastDraw blast -> BlastArt.paint(g2, blast);
             case SpellDraw spell -> this.spells.paint(g2, spell);
