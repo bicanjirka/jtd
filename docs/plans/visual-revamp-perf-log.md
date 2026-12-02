@@ -34,3 +34,12 @@ Paint 2x by family:
 Read: ground and fields is 5 ms on the full board with no zone at all, two and a half times its share before any
 field is added; nothing in the plan owned that cost, so SP-1 profiles it too. Signals are at 0.63 ms before the
 revamp (open question 3 of the plan: decided at B0.5). The Nuke flash makes the `nukes` loadout 7.6 times the budget.
+
+## B0.5, after wave 1 (main `edaab574`)
+
+Not taken as a separate quiet run, to keep the waves moving: wave 1 changed no look, and WP-02's interleaved A/B
+(default and hexes, three pairs) and WP-06's A/B were within noise on the totals. Hexes reference from WP-02's base
+runs: 2x 15.9 ms, enemies 3.9 to 4.2, shots 8.9, towers 3.5, signals 0.53. WP-02's head read enemies +0.5 ms on hexes
+in every pair with an equal total and no JFR hotspot: accepted as attribution drift of the new dispatch layer, to be
+watched at B1. Beacons and nukes: their WPs (16, 27) A/B against their own base. Signals' share (open question 3): today
+0.53 to 0.65 ms, mostly path marks and cells; decided after WP-28 measures the repainted signals, not now.
