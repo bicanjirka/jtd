@@ -83,6 +83,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         this.obelisk.finish();
         this.scorcher.finish();
         this.burst.finish();
+        HexReleaseFrameBuilder.add(this.frame, this.world);
         return this.frame.draws();
     }
 

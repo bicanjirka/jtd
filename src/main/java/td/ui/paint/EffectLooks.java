@@ -167,6 +167,7 @@ public final class EffectLooks {
         colors.put(EffectLook.HASTE_WIND, Tones.toward(ZoneLooks.color(ZoneLook.HASTE), Color.WHITE, 0.4f));
         colors.put(EffectLook.RUNE_STONE, new Color(0x6a6a78));
         colors.put(EffectLook.WARD_RUNE, Tones.toward(ZoneLooks.color(ZoneLook.WARD), Color.WHITE, 0.5f));
+        colors.put(EffectLook.HEX_BOLT, Tones.toward(MarkerLooks.color(MarkerLook.DISRUPTION), Color.WHITE, 0.25f));
         colors.put(EffectLook.BLINDING_GLINT, Tones.toward(MarkerLooks.color(MarkerLook.DISRUPTION), Color.WHITE, 0.7f));
         colors.put(EffectLook.GRAVITY_MOTE, Tones.toward(ZoneLooks.color(ZoneLook.FIELD_GRAVITY), Color.WHITE, 0.45f));
         colors.put(EffectLook.FIRE, new Color(0xe0521e));

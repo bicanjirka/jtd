@@ -132,5 +132,7 @@ public enum EffectLook implements ColorRole {
     REFUND_COIN,
     /** The beam of a Spotlight that holds the one about to leak, and of one that holds the leader. */
     SPOTLIGHT_EMBER,
-    SPOTLIGHT_GOLD
+    SPOTLIGHT_GOLD,
+    /** The bolt a caster's strike at the towers sends to each tower it blinds. */
+    HEX_BOLT
 }

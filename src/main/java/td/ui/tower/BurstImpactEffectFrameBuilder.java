@@ -82,7 +82,7 @@ final class BurstImpactEffectFrameBuilder {
             float progress = (this.gameTime - bolt.tick()) / DETONATION_TICKS;
             if (progress < 1f) {
                 float lift = bolt.kind() == BoltKind.SHOCKWAVE ? crownHeight : 0f;
-                this.lightning((float) bolt.from().x(), (float) bolt.from().y() - lift, (float) bolt.to().x(),
+                lightning(this.frame, EffectLook.ARC, (float) bolt.from().x(), (float) bolt.from().y() - lift, (float) bolt.to().x(),
                         (float) bolt.to().y(), order, 1f - progress);
             }
         }
@@ -96,8 +96,12 @@ final class BurstImpactEffectFrameBuilder {
         }
     }
 
-    /** One bolt as a zigzag; which way each segment swings alternates, starting by the bolt's order. */
-    private void lightning(float fromX, float fromY, float toX, float toY, int order, float alpha) {
+    /**
+     * One bolt as a zigzag in {@code look}, {@code alpha} opaque; which way each segment swings alternates, starting by
+     * the bolt's {@code order}.
+     */
+    static void lightning(SharedEffectFrameBuilder frame, EffectLook look, float fromX, float fromY, float toX, float toY,
+            int order, float alpha) {
         float dx = toX - fromX;
         float dy = toY - fromY;
         float length = (float) Math.hypot(dx, dy);
@@ -114,7 +118,7 @@ final class BurstImpactEffectFrameBuilder {
             float side = i == ARC_SEGMENTS ? 0f : ((i + order) % 2 == 0 ? 1f : -1f);
             float nextX = fromX + dx * t + normalX * side;
             float nextY = fromY + dy * t + normalY * side;
-            this.frame.add(new BeamDraw(EffectLook.ARC, x, y, nextX, nextY, 2f, alpha));
+            frame.add(new BeamDraw(look, x, y, nextX, nextY, 2f, alpha));
             x = nextX;
             y = nextY;
         }
