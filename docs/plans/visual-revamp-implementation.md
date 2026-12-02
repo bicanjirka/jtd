@@ -1271,3 +1271,10 @@ enemy. The steady state fits the `ENEMIES` share; p99 and first sight do not, fo
   port so far, while what stands on zones read 0.4 ms on the zones loadout at B1. The total stays 16 ms.
 - The family pass times every draw, so a family of many cheap draws reads higher than its untimed cost. A share is a
   check on the family pass, never on the untimed 2x paint.
+
+### A4. A zone's ground stays whole to its end (2026-12-02, the owner's request)
+
+- The engine never shrinks a zone, so the stepped shrink showed less ground than pulsed. The board now draws every zone
+  at its whole reach until it ends, and what stands on it dies down over its last share (effects request R74).
+  `ENDING_STEPS` and `anEndingZoneShrinksInSteps` named above are gone; `aZoneIsDrawnAtItsWholeReachForAsLongAsItWorks`
+  holds the drawn disc to the engine's.

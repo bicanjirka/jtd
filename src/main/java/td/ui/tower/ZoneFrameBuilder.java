@@ -33,10 +33,8 @@ import java.util.Optional;
  */
 public final class ZoneFrameBuilder {
 
-    /** The last share of a zone's life, over which it shrinks away: a fade would stack where it overlaps its kind. */
+    /** The last share of a zone's life, over which what stands on it dies down. */
     private static final float ENDING_SHARE = 0.25f;
-    /** It shrinks in this many steps, so each step's patch is kept until the next rather than drawn anew each tick. */
-    private static final int ENDING_STEPS = 4;
 
     private static final TowerVisitor<Optional<Field>> FIELD = new TowerVisitor<>() {
         public Optional<Field> visitSniperTower(Tower tower, SniperTower sniper) {
@@ -75,10 +73,7 @@ public final class ZoneFrameBuilder {
     public static List<ZonePatchDraw> build(ZoneRoster roster, List<Tower> towers, double animationSeconds) {
         Map<ZoneLook, List<ZoneDraw>> discsByLook = new EnumMap<>(ZoneLook.class);
         for (Zone zone : roster.zones()) {
-            ZoneDraw disc = discOf(zone, animationSeconds);
-            if (disc.radius() > 0f) {
-                discsByLook.computeIfAbsent(lookFor(zone), _ -> new ArrayList<>()).add(disc);
-            }
+            discsByLook.computeIfAbsent(lookFor(zone), _ -> new ArrayList<>()).add(discOf(zone, animationSeconds));
         }
         for (Tower tower : towers) {
             tower.accept(FIELD).ifPresent(field -> discsByLook.computeIfAbsent(field.look(), _ -> new ArrayList<>())
@@ -116,11 +111,13 @@ public final class ZoneFrameBuilder {
         return false;
     }
 
-    /** A zone's disc as drawn: in its last share it shrinks a step at a time, never past its own radius. */
+    /**
+     * A zone's disc as drawn: its whole reach for as long as it works, which is to its end, so the ground shown is the
+     * ground that pulses. Its end is told by what stands on it dying down.
+     */
     private static ZoneDraw discOf(Zone zone, double animationSeconds) {
-        float left = Math.min(1f, zone.lifeLeft() / ENDING_SHARE);
-        float fade = (float) Math.ceil(left * ENDING_STEPS) / ENDING_STEPS;
-        return new ZoneDraw((float) zone.x(), (float) zone.y(), zone.radius() * fade, fade, (float) animationSeconds);
+        float fade = Math.min(1f, zone.lifeLeft() / ENDING_SHARE);
+        return new ZoneDraw((float) zone.x(), (float) zone.y(), zone.radius(), fade, (float) animationSeconds);
     }
 
     /** The ground an Obelisk's field lies on: each stone its own patch. */

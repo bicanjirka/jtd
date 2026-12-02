@@ -325,10 +325,11 @@ simplified (below) cannot carry it alone: the Mortar's blasts, puffs and trails,
 the shots and impacts must fit their share by how they are drawn.
 
 **The zones simplified for the 2x paint** (the owner, 2026-12-02: the zones' look may give way to the budget; R69 to
-R71):
+R74):
 
-- **A zone running out shrinks in steps**, a few across its last share, not every tick: each step's patch is kept and
-  placed until the next.
+- **A zone running out keeps its ground to its end** (R74, over R69's steps): a zone works on its whole disc until it
+  ends, so the ground drawn is the ground that pulses, and what stands on it dies down over its last share to say the
+  end is near. A patch then changes only when a zone lands on it or one ends.
 - **A payload ground's still layer is kept**: its field, edge, rime, sheen and the pieces that lie on it are painted
   once into a kept patch and placed. A kept picture composites translucent fills slightly differently from painting
   them in place, and that change is accepted.
@@ -511,6 +512,7 @@ Taken by the owner for the 2x paint (2026-12-02, section 5): the zones may give 
 | R71 | Ground zones | Every piece standing on a zone is drawn, overlapping patches each adding theirs; the Flare a glow for every spark | A cap of pieces per patch by its area, none added where patches overlap; the Flare's light a handful of glints a patch | approved 2026-12-02 |
 | R72 | Ground zones | Burning ground glows and throws embers over its field | Burning ground is its field alone, no glow or embers over it: a draw over a field forces its patch back to a whole refill on every change (measured 0.4 ms at 2x on the zones loadout) | decided by the orchestrator under the owner's delegation, 2026-12-02 |
 | R73 | Ground zones | Overlapping Flare pools and Gravity wells add up their light | A field's pools are part of its one union of discs: where pools overlap the nearest heart decides the depth (zones 2x p99 13.4 to 9.0 ms) | decided by the orchestrator under the owner's delegation, 2026-12-02 |
+| R74 | Ground zones | A zone's ground shrinks in a few steps over its last quarter (R41, R69), while it still works on its whole disc | Its ground stays whole until it ends; what stands on it dies down over the last quarter (`zones.png` "A zone running out" still shows the shrink) | decided 2026-12-02 by the orchestrator at the owner's request |
 
 ### Out of scope
 
@@ -618,6 +620,10 @@ Taken by the owner for the 2x paint (2026-12-02, section 5): the zones may give 
   1x gate stays at 12 ms.
 - **The zones simplify for the paint** (2026-12-02, the owner): a zone running out shrinks in steps, a payload
   ground's still layer is kept, and what stands on a zone is few and kept (section 5; R69 to R71).
+- **A zone's ground stays whole to its end** (2026-12-02, the owner's request: a zone need
+  not shrink, and the board should show what the engine does): the engine never shrank a zone, so the shrinking
+  ground showed less than the ground that pulsed, and each step drew the cluster's patch again. The ground now holds
+  its reach until the zone ends and what stands on it dies down instead (R74, over R41's shrink and R69's steps).
 
 ## Open questions
 

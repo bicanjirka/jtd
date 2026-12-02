@@ -271,6 +271,8 @@ health bar or effect dots. You can still click it to inspect it.
 A tower can leave a patch of ground that keeps working after the shot that made it. A zone pulses
 twice a second on every enemy inside (hidden ones too), credited to the tower that made it, and the
 pulse never crits. Two zones of one kind never stack: an enemy standing in both takes one pulse.
+A zone works on its whole disc until it ends, and its ground is drawn whole until then; what stands on
+it dies down over its last quarter.
 Zones combine only through what they leave on the enemy: only the strongest slow counts, and a burn keeps
 burning through a freeze. Selling a tower fades out every zone it left, as a wave's clear does.
 
