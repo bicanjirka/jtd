@@ -373,6 +373,15 @@ Fourth review (2026-12-01): the Aerie family redrawn with its nest of eggs (`aer
 | R18 | Bloodstone | (the third review) the Shade's tower on the Ruby's rocks, great shards out like wings | The dark shaft growing out of the geode's cup, the rose heart between its horns; no fins, spikes or great shards | approved 2026-12-01 |
 | R19 | Aerie | High Perch: the nest's ring circles higher | Nothing: the nest no longer circles, and a crossbar on the spire was drawn and dropped | approved 2026-12-01 |
 | R20 | Aerie family | Release ready: the circling missiles haloed; Hatching: an egg on the ring cracks | Every egg in the nest haloed; Hatching: a crack of light across each egg | approved 2026-12-01 |
+| R21 | Aerie family | The spire sways back off a launch; on Release it dips and springs (T§3) | Nothing moves: the works carry no head to turn | decided 2026-12-02 by the orchestrator under the owner's delegation |
+| R22 | Mortar | Quick Load: a hopper beside the barrel, today's rack kept | The hopper takes the rack's place | decided 2026-12-02 by the orchestrator under the owner's delegation |
+| R23 | Sniper | Deep Breath and Unbroken Aim: rings stacked round the lens, one per five stacks | One green glow that widens, in at most two steps | decided 2026-12-02 by the orchestrator under the owner's delegation |
+| R24 | Sniper | Executioner: a red notch for each execution | At most five notches | decided 2026-12-02 by the orchestrator under the owner's delegation |
+| R25 | Sniper | The lens glints while awake; its lamp breathes and gutters | The lens is part of the kept head picture: no glint, and no lamp on a Sniper at rest, so a jammed one at rest shows its jam by the glow alone | decided 2026-12-02 by the orchestrator under the owner's delegation |
+| R26 | Every tower | A lamp's glow as large as its moment calls for | Every lamp glow at most 0.6 cell | decided 2026-12-02 by the orchestrator under the owner's delegation |
+| R27 | Every tower | A fork: the old head sinks as the new one rises | The whole old work sinks, footing too, while the new one rises from a squash | decided 2026-12-02 by the orchestrator under the owner's delegation |
+| R28 | Every tower | A jammed tower's head sags | Only works with a head sag: the Burst, the Aerie family, a Beacon without a Spotlight and a Stormcaller below Tier III or with a storm pick show the jam by its glow alone | decided 2026-12-02 by the orchestrator under the owner's delegation |
+| R29 | Stormcaller | The prongs turn while it is awake | They turn asleep too, on the wall clock | decided 2026-12-02 by the orchestrator under the owner's delegation |
 
 **New looks for what shows nothing today, approved.** The inventory found these nodes and states with no visual of
 their own. Each is drawn in `nodes.png` (without on the left, with on the right), and new moments are in

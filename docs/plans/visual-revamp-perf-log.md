@@ -3,8 +3,8 @@
 The orchestrator's authoritative measurements for `visual-revamp-implementation.md` (section 5.4): `td.PerformanceHarness`
 on merged `main`, no agent running. Figures are the harness's median of its passes' p99. A family figure is the p99 of
 that family alone, so families do not add up to the 2x total. Budgets: tick 1 ms, build 2 ms, 1 MB, paint 12 ms at 1x
-and 16 ms at 2x; shares of the 2x paint: ground and fields 2, on zones 2, towers 4, enemies 4, shots/impacts/fire 3.5,
-signals 0.5.
+and 16 ms at 2x; shares of the 2x paint: ground and fields 2, on zones 1.5 (2 before plan A3), towers 4, enemies 4, shots/impacts/fire 3.5,
+signals 1 (0.5 before plan A3).
 
 ## B0, after wave 0 (main `e6cecbac`, 2026-12-02)
 
