@@ -56,7 +56,7 @@ public final class TowerArtGame {
             default -> td.ui.render.FlockLook.TERNS;
         };
         FlockArt.birds(g, new td.ui.render.FlockDraw(look, count, (float) x, (float) y, (float) cellPixels,
-                (float) seconds, seed, 1f));
+                (float) seconds, seed, 1f, 0f));
     }
 
     /** How many birds of {@code flock} the game sends to a tower of {@code tier}. */

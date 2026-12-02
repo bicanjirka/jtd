@@ -29,6 +29,10 @@ final class FlockArt {
     /** Birds come in from this many rings out and this many cells higher. */
     private static final double BIRD_COME_FROM = 5.0;
     private static final double BIRD_COME_HIGH = 1.2;
+    /** How far a full gust carries a bird downwind, in cells for each cell it flies high. */
+    private static final double WIND_DRIFT = 0.12;
+    /** A gust this strong or stronger bends a beating bird's heading a step. */
+    private static final float WIND_BENDS = 0.5f;
     /** How far a bird's ring breathes in and out as it circles, a share of the ring. */
     private static final double BIRD_WANDER = 0.10;
     private static final int HEADINGS = 16;
@@ -154,15 +158,31 @@ final class FlockArt {
             double a = turn * seconds * flock.speed * (0.8 + 0.4 * h2) + h3 * 2 * Math.PI + i * 2 * Math.PI / count;
             double rise = 0.55 + 0.35 * h2 + 0.03 * Math.sin(seconds * 0.9 + i * 2.1) + BIRD_COME_HIGH * far;
             double ground = Math.sin(a) * ring * TowerLifeArt.ORBIT_SQUASH;
-            float x = (float) (birds.centerX() + Math.cos(a) * ring);
+            float x = (float) (birds.centerX() + Math.cos(a) * ring + birds.wind() * WIND_DRIFT * rise * scale);
             float y = (float) (birds.centerY() + ground - TowerAnchors.LIFT * rise * scale);
             int heading = far > 0 ? stepOf(turnToward(along(a, turn), inward(a), 0.6 * far)) : alongStep(a, turn);
             Wing wing = wingAt(flock, seconds, i, h1);
+            if (wing != Wing.GLIDE) {
+                heading = bentByWind(heading, birds.wind());
+            }
             int size = Math.clamp(Math.round((float) ((Math.sin(a) + 1) / 2 * (SIZE_STEPS - 1))), 0, SIZE_STEPS - 1);
             float alpha = (float) Math.min(1, in * 4);
             shadow(g2, x, (float) (birds.centerY() + ground), flock, size, scale, alpha);
             bird(g2, birds.look(), flock, x, y, heading, wing, size, scale, alpha);
         }
+    }
+
+    /**
+     * A beating bird's heading {@code step} bent one step toward where a strong gust blows ({@code wind} -1 west, 1
+     * east), as it crabs into it or is carried with it; a bird already flying with or against it keeps its heading.
+     */
+    private static int bentByWind(int step, float wind) {
+        if (Math.abs(wind) < WIND_BENDS) {
+            return step;
+        }
+        int toward = wind > 0 ? 0 : HEADINGS / 2;
+        int off = Math.floorMod(toward - step + HEADINGS / 2, HEADINGS) - HEADINGS / 2;
+        return off == 0 || Math.abs(off) == HEADINGS / 2 ? step : Math.floorMod(step + Integer.signum(off), HEADINGS);
     }
 
     /** The pose of bird {@code i}'s wings: beating, or for a flock that glides mostly spread. */

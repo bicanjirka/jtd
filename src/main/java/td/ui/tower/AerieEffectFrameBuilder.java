@@ -153,7 +153,8 @@ final class AerieEffectFrameBuilder {
             case SHADE -> FlockLook.CROWS;
         }).orElse(FlockLook.TERNS);
         this.frame.add(new FlockDraw(look, FlockArt.birdCount(look, tier), (float) top.x(), (float) top.y(), this.scale,
-                lifeSeconds, TowerSpriteFrameBuilder.seedOf(tower), (float) presence.arrived()));
+                lifeSeconds, TowerSpriteFrameBuilder.seedOf(tower), (float) presence.arrived(),
+                TowerMomentArt.windOver(tower, this.scale, this.animationSeconds)));
     }
 
     /** Shards of the ice thrown out over every enemy the burst reaches, in the colour of the missile that froze it. */
