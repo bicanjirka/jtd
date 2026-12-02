@@ -5,6 +5,7 @@ import td.ui.paint.KeptPatches;
 import td.ui.paint.ZoneLooks;
 import td.ui.render.ZoneLook;
 
+import java.awt.Color;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.Map;
@@ -15,6 +16,14 @@ import java.util.Set;
  * this class loads. A look's colour is its {@link ZoneLooks} row; what stands on a patch is its {@link ZonePieces} row.
  */
 final class ZoneDetails {
+
+    /** A flare's field is a pool of its light. */
+    private static final double FLARE_POOL_STRENGTH = 0.3;
+    private static final double FLARE_POOL_REACH = 0.9;
+    /** A Gravity field darkens toward its stone. */
+    private static final Color GRAVITY_WELL = new Color(0x1c2c5c);
+    private static final double GRAVITY_WELL_STRENGTH = 0.84;
+    private static final double GRAVITY_WELL_REACH = 0.8;
 
     private static final Map<ZoneLook, KeptPatches.Layer> ROWS = checkedComplete(rows());
 
@@ -41,14 +50,16 @@ final class ZoneDetails {
         rows.put(ZoneLook.TAR, KeptPatches.Layer.of(GroundArt.TAR, GroundArt::tar));
         rows.put(ZoneLook.FROST, KeptPatches.Layer.of(GroundArt.FROST));
         rows.put(ZoneLook.FALLOUT, KeptPatches.Layer.of(plain(ZoneLook.FALLOUT)));
-        rows.put(ZoneLook.FLARE, KeptPatches.Layer.of(plain(ZoneLook.FLARE), ZonePainter::paintFlarePool));
+        rows.put(ZoneLook.FLARE, KeptPatches.Layer.of(
+                plain(ZoneLook.FLARE).withPool(ZoneLooks.color(ZoneLook.FLARE), FLARE_POOL_STRENGTH, FLARE_POOL_REACH)));
         rows.put(ZoneLook.HEALING, KeptPatches.Layer.of(plain(ZoneLook.HEALING)));
         rows.put(ZoneLook.HASTE, KeptPatches.Layer.of(plain(ZoneLook.HASTE)));
         rows.put(ZoneLook.WARD, KeptPatches.Layer.of(plain(ZoneLook.WARD)));
         rows.put(ZoneLook.BLINDING, KeptPatches.Layer.of(plain(ZoneLook.BLINDING)));
         rows.put(ZoneLook.FIELD, KeptPatches.Layer.of(plain(ZoneLook.FIELD)));
         rows.put(ZoneLook.FIELD_BURDEN, KeptPatches.Layer.of(plain(ZoneLook.FIELD_BURDEN)));
-        rows.put(ZoneLook.FIELD_GRAVITY, KeptPatches.Layer.of(plain(ZoneLook.FIELD_GRAVITY), ZonePainter::paintGravityWell));
+        rows.put(ZoneLook.FIELD_GRAVITY, KeptPatches.Layer.of(
+                plain(ZoneLook.FIELD_GRAVITY).withPool(GRAVITY_WELL, GRAVITY_WELL_STRENGTH, GRAVITY_WELL_REACH)));
         rows.put(ZoneLook.FIELD_UMBRA, KeptPatches.Layer.of(plain(ZoneLook.FIELD_UMBRA)));
         return rows;
     }

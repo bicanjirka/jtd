@@ -3,11 +3,9 @@ package td.ui.tower;
 import td.ui.being.BeingStamps;
 import td.ui.paint.ColorAlpha;
 import td.ui.paint.EffectLooks;
-import td.ui.paint.Glows;
 import td.ui.paint.KeptPatches;
 import td.ui.paint.SceneLight;
 import td.ui.paint.Stamps;
-import td.ui.paint.ZoneLooks;
 import td.ui.render.EffectLook;
 import td.ui.render.StandingMotif;
 import td.ui.render.ZoneDraw;
@@ -22,8 +20,6 @@ import java.awt.Color;
 import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.LinearGradientPaint;
-import java.awt.RadialGradientPaint;
-import java.awt.geom.Ellipse2D;
 import java.awt.geom.QuadCurve2D;
 import java.util.Arrays;
 
@@ -34,11 +30,6 @@ import java.util.Arrays;
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class ZonePainter {
 
-    private static final Color GRAVITY_WELL = new Color(0x1c2c5c);
-    private static final int GRAVITY_WELL_ALPHA = 215;
-    private static final float GRAVITY_WELL_SHARE = 0.8f;
-    private static final float FLARE_POOL_SHARE = 0.9f;
-    private static final float FLARE_POOL_ALPHA = 0.3f;
     /** A tar bubble swells over this share of its cycle and pops over the rest; it never starts smaller than this. */
     private static final float SWELL_SHARE = 0.8f;
     private static final float SWELL_LEAST = 0.3f;
@@ -146,23 +137,5 @@ public final class ZonePainter {
 
     /** What names a kept streak: its tone, its length in steps and a cell's pixels. */
     private record Streak(EffectLook tone, int toneStep, int lengthSteps, int scale) {
-    }
-
-    /** A flare's field is a pool of its light. */
-    static void paintFlarePool(Graphics2D g2, ZonePatchDraw patch, int unit) {
-        Color light = ZoneLooks.color(patch.look());
-        for (ZoneDraw zone : patch.discs()) {
-            Glows.paint(g2, zone.centerX(), zone.centerY(), zone.radius() * FLARE_POOL_SHARE, light, FLARE_POOL_ALPHA);
-        }
-    }
-
-    /** A Gravity field darkens toward its stone. */
-    static void paintGravityWell(Graphics2D g2, ZonePatchDraw patch, int unit) {
-        for (ZoneDraw zone : patch.discs()) {
-            float r = zone.radius() * GRAVITY_WELL_SHARE;
-            g2.setPaint(new RadialGradientPaint(zone.centerX(), zone.centerY(), r, new float[]{0f, 1f},
-                    new Color[]{ColorAlpha.withAlpha(GRAVITY_WELL, GRAVITY_WELL_ALPHA), ColorAlpha.withAlpha(GRAVITY_WELL, 0)}));
-            g2.fill(new Ellipse2D.Float(zone.centerX() - r, zone.centerY() - r, r * 2, r * 2));
-        }
     }
 }
