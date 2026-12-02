@@ -16,6 +16,7 @@ import td.ui.render.TowerSpriteDraw;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.geom.Rectangle2D;
 
 /**
  * Paints what a tower lays on the ground and the symbols over it: a selected tower's lit footing, its reach a hairline in
@@ -55,6 +56,15 @@ public final class TowerGroundPainter {
         if (ground.castsShadow()) {
             TowerSprites.paintShadow(g2, sprite, scale, light);
         }
+    }
+
+    /** What a settled tower's shadow holds, in board pixels. */
+    public static Rectangle2D settledShadowBounds(TowerShadowDraw shadow, int scale) {
+        Rectangle2D box = TowerWorks.designOf(shadow.look()).isPresent()
+                ? WorkSprites.shadowBounds(shadow.tier(), shadow.sanctuary(), scale)
+                : TowerSprites.foundationShadowBounds(shadow.tier(), scale);
+        box.setRect(box.getX() + shadow.centerX(), box.getY() + shadow.centerY(), box.getWidth(), box.getHeight());
+        return box;
     }
 
     /** A settled tower's shadow, laid once into the ground's kept picture. */

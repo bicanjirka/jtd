@@ -209,4 +209,28 @@ class GroundPainterTest {
         assertThat(relit).isNotEqualTo(first);
         assertThat(back).isEqualTo(first);
     }
+
+    @Test
+    void aGroundLaidAnewWhereShadowsChangedMatchesOneLaidWhole() {
+        GameWorld world = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 6, 6);
+        world.towers().add(TowerFixtures.tower(TowerFactory.Type.SNIPER, world, 2, 2));
+        TowerShadowDraw shadow = new BoardRenderer(world, CellHighlight::none).buildFrame(0, 0.0, 0.0).shadows()
+                .getFirst();
+        GraphicsConfiguration configuration = configurationOf(canvas(1, 1));
+        GroundPainter.Layout layout = GroundPainter.Layout.of(PALE, BoardFixtures.SCALE, 192, 192).withZoom(2.5, 2.5);
+        SceneLight light = SceneLight.of(PALE.light());
+        List<TowerShadowDraw> row = List.of(at(shadow, 48, false), at(shadow, 80, false), at(shadow, 112, true),
+                at(shadow, 144, false));
+        List<TowerShadowDraw> changed = List.of(at(shadow, 48, false), at(shadow, 80, true), at(shadow, 144, false));
+        this.painter.imageFor(layout, row, light, configuration);
+
+        int[] inPart = pixelsOf(this.painter.imageFor(layout, changed, light, configuration));
+        int[] whole = pixelsOf(new GroundPainter().imageFor(layout, changed, light, configuration));
+
+        assertThat(inPart).isEqualTo(whole);
+    }
+
+    private static TowerShadowDraw at(TowerShadowDraw shadow, float x, boolean sanctuary) {
+        return new TowerShadowDraw(shadow.look(), shadow.tier(), x, shadow.centerY(), sanctuary);
+    }
 }

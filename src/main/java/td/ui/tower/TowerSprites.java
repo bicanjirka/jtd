@@ -41,6 +41,8 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 public final class TowerSprites {
 
+    /** How far a foundation's shadow picture reaches, as a share of its footprint. */
+    private static final double SHADOW_REACH = 1.3;
     private static final double LIFT = TowerFoundations.LIFT;
     /** The lit rim along a part's top-left edge, in cells. */
     private static final double RIM = 0.024;
@@ -171,6 +173,12 @@ public final class TowerSprites {
         paintFoundationShadow(g2, tower.centerX(), tower.centerY(), tower.tier(), tower.buildProgress(), scale, light);
     }
 
+    /** What the settled shadow of a look still on its foundation of {@code tier} holds, in board pixels round its centre. */
+    static Rectangle2D foundationShadowBounds(int tier, int scale) {
+        double reach = TowerFoundations.footprint(tier) * scale * SHADOW_REACH;
+        return new Rectangle2D.Double(-reach, -reach, 2 * reach, 2 * reach);
+    }
+
     /** The shadow of a look still on its foundation, {@code build} of the way settled onto its cell. */
     static void paintFoundationShadow(Graphics2D g2, float x, float y, int tier, float build, int scale,
                                       SceneLight light) {
@@ -181,7 +189,7 @@ public final class TowerSprites {
             shadow(g2, footprint, colour);
             g2.translate(-x, -y);
         } else {
-            Stamps.paint(g2, new ShadowLook(tier, scale, colour), x, y, footprint * 1.3, g -> shadow(g, footprint, colour));
+            Stamps.paint(g2, new ShadowLook(tier, scale, colour), x, y, footprint * SHADOW_REACH, g -> shadow(g, footprint, colour));
         }
     }
 

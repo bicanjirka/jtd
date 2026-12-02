@@ -4,7 +4,6 @@ import td.board.BoardGround;
 import td.board.GroundMotif;
 import td.ui.paint.SceneLight;
 import td.ui.render.TowerShadowDraw;
-import td.ui.tower.TowerGroundPainter;
 import td.util.ThreadConfined;
 
 import java.awt.BasicStroke;
@@ -32,8 +31,8 @@ public final class GroundPainter {
 
     private static final Stroke MOTIF_STROKE = new BasicStroke(1f);
 
+    private final GroundShadowLayer shadowLayer = new GroundShadowLayer();
     private Optional<Painted> painted = Optional.empty();
-    private Optional<Shadowed> shadowed = Optional.empty();
 
     /** Everything the image of a ground depends on. */
     record Layout(BoardGround ground, int scale, int width, int height, double zoomX, double zoomY) {
@@ -57,14 +56,6 @@ public final class GroundPainter {
     }
 
     private record Painted(Layout layout, BufferedImage image) {
-    }
-
-    /** The ground of {@code layout} with {@code shadows} laid on it. */
-    private record Shadowed(Layout layout, List<TowerShadowDraw> shadows, BufferedImage image) {
-
-        boolean holds(Layout layout, List<TowerShadowDraw> shadows) {
-            return this.layout.equals(layout) && this.shadows.equals(shadows);
-        }
     }
 
     /**
@@ -100,31 +91,7 @@ public final class GroundPainter {
         if (shadows.isEmpty()) {
             return this.imageFor(layout, configuration);
         }
-        return this.shadowed.filter(kept -> kept.holds(layout, shadows)).map(Shadowed::image)
-                .orElseGet(() -> this.layShadows(layout, shadows, light, configuration));
-    }
-
-    private BufferedImage layShadows(Layout layout, List<TowerShadowDraw> shadows, SceneLight light,
-                                     GraphicsConfiguration configuration) {
-        BufferedImage ground = this.imageFor(layout, configuration);
-        BufferedImage image = this.shadowed.map(Shadowed::image)
-                .filter(kept -> kept.getWidth() == ground.getWidth() && kept.getHeight() == ground.getHeight())
-                .orElseGet(() -> configuration.createCompatibleImage(ground.getWidth(), ground.getHeight()));
-        Graphics2D g2 = image.createGraphics();
-        try {
-            g2.drawImage(ground, 0, 0, null);
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setRenderingHint(RenderingHints.KEY_ALPHA_INTERPOLATION, RenderingHints.VALUE_ALPHA_INTERPOLATION_QUALITY);
-            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-            g2.scale(layout.zoomX(), layout.zoomY());
-            for (TowerShadowDraw shadow : shadows) {
-                TowerGroundPainter.paintSettledShadow(g2, shadow, layout.scale(), light);
-            }
-        } finally {
-            g2.dispose();
-        }
-        this.shadowed = Optional.of(new Shadowed(layout, shadows, image));
-        return image;
+        return this.shadowLayer.over(this.imageFor(layout, configuration), layout, shadows, light, configuration);
     }
 
     private static BufferedImage render(Layout layout, GraphicsConfiguration configuration) {

@@ -158,6 +158,12 @@ final class WorkSprites {
                 });
     }
 
+    /** What the settled shadow of a work on {@code tier} holds at {@code scale}, in board pixels round its centre. */
+    static Rectangle2D shadowBounds(int tier, boolean sanctuary, int scale) {
+        int spread = (int) Math.round(WorkFooting.footprint(tier) * ShadowLook.STEPS);
+        return (Rectangle2D) shadowBox(spread, scale, sanctuary).clone();
+    }
+
     /**
      * What a shadow spreading {@code spread} steps holds at {@code scale}, a sheltering ring with it or not, in board
      * pixels round the tower's centre: only the flat ellipse it is, so placing it blends no empty square round it.
