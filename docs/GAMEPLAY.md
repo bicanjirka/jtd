@@ -14,7 +14,9 @@ cell to place it; hovering a toolbar button opens a tooltip of the tower, and th
 it in full while you place it. The click that builds a tower selects it, as does clicking a placed
 tower later: the side panel shows its stats and its own upgrade
 tree — five tiers, drawn whole as rows climbing from the bottom.
-Start each wave yourself when you are ready — waves do not auto-advance. A level may pay bonus credits, scored
+Start each wave yourself when you are ready — waves do not auto-advance. Between waves the towers sleep: barrels hang,
+lights are low, birds perch. As a wave starts they wake, a ripple across the board, and they fall asleep again as it
+ends, so a glance tells whether a wave runs. A level may pay bonus credits, scored
 alike, for each round cleared with no enemy leaked: the Waves panel marks a round's bounty and bonus (`24+5`), and the
 cash icon flashes when the bonus pays. Hover that mark, or a round's skull in the Wave popup, for what each one means.
 A level's last round pays no credits for its kills, since nothing is left to buy; they still score.
@@ -132,7 +134,7 @@ An enemy is made of four kinds of thing, and each belongs to exactly one:
   is lost: a timed one waits its full time again, one that comes only once starts its wind-up over when the enemy is
   free. Dying mid-cast loses it too. The Obelisk's Drag stretches a wind-up as it slows the walk, and Hasten hurries
   it. Every ability, instant or cast, shows the moment it takes effect.
-- **Effects** are timed statuses on an enemy, from a tower or an ability. The main ones are drawn on the enemy; others show as a small dot under it.
+- **Effects** are timed statuses on an enemy, from a tower or an ability. Each shows in a fixed place on the enemy (below).
 
 From Elite every enemy carries some of each stat, small where it is off its identity; the exceptions are
 plating and insulation (only the enemies built around them), agility on the heaviest (below zero on the Juggernaut, the
@@ -162,8 +164,21 @@ at all at an even split up to full strength against a one-type defence.
 Towers and enemy abilities put timed effects on enemies. A burning enemy burns, a frozen one is inside ice and a
 shielded one is inside a bubble. A hexed enemy glows round its outline in each hex's colour, brighter the stronger
 the hex: a Doom by what it will deal against the enemy's full health, a Blight by its slow; a Backlash flares as it
-strikes. A demon's head dives onto an enemy as its Doom comes due and bites as it deals. Effects with no picture show as one small dot per group under the enemy: a debuff, a mark
-that sets it up for another tower, or a buff. Selecting an enemy shows each effect as an icon whose tooltip says what it does.
+strikes. A demon's head dives onto an enemy as its Doom comes due and bites as it deals. Every other effect has its own place:
+
+- **Rising off it**: what hurts or heals over time — flames for a burn, bubbles for poison, drops for bleeding, plus
+  signs for healing — each as strong as it is.
+- **Gripping it**: what holds it back — frost for a Chill, a pool of tar, chains for an anchor, tendrils for the
+  Obelisk's drag.
+- **A belt at its feet**: weaknesses and marks (Toll, Expose, Vulnerable, Priority, Sunder, Crack and the like) as
+  symbols in a fixed order, three in a row and the rest piled. A stacking mark fills from below as it stacks and is
+  full, edged white, at its cap. At low zoom on a crowded lane the belt shows as coloured beads.
+- **A rim of light** on the outline: its strongest boon (sprinting, hastened, spellproof, unyielding, resolve).
+- **Over its head**: the rank badge, the affix pips, and Silenced's struck speech bubble.
+
+A sign pops briefly as its status lands and fades as it runs out. Selecting a tower brings forward the statuses it
+puts on enemies: they come first on every belt, past its cap, and the other belt signs dim. Selecting an enemy shows
+every sign uncapped, and each effect as an icon whose tooltip says what it does.
 
 | Effect | Group | Side | What it does |
 |---|---|---|---|
@@ -264,7 +279,7 @@ Stacks wear off one per second once nothing adds more, and every other debuff ru
 
 However it came to be invisible (the Invisibility effect, the Invisible affix, a Dark enemy's phase), a hidden enemy
 is drawn the same way: a pale silhouette of its own shape, with its rank badge and affix pips faint over it and no
-health bar or effect dots. You can still click it to inspect it.
+health bar, and its signs show faint. You can still click it to inspect it.
 
 ## Ground zones
 
