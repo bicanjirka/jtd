@@ -6,7 +6,7 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 
@@ -19,10 +19,19 @@ public final class Stamps {
 
     private static final float DEVICE_STEPS_PER_UNIT = 16f;
     private static final int PADDING = 2;
-    // Looks are few; a run past this many means a key that changes every frame, which keeping would only leak.
+    /**
+     * Past this many kept pictures the one shown least lately is dropped, one at a time: a key that changes every frame
+     * must not leak, and dropping them all at once would paint every stamp on the board again in one frame.
+     */
     private static final int MOST_KEPT = 4096;
 
-    private static final Map<Key, Stamp> KEPT = new HashMap<>();
+    /** The one shown least lately first. */
+    private static final Map<Key, Stamp> KEPT = new LinkedHashMap<>(256, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Key, Stamp> eldest) {
+            return this.size() > MOST_KEPT;
+        }
+    };
 
     private record Key(Object look, int deviceSteps) {
     }
@@ -50,9 +59,6 @@ public final class Stamps {
         int deviceSteps = Math.max(1, Math.round((float) board.getScaleX() * DEVICE_STEPS_PER_UNIT));
         Stamp stamp = KEPT.get(new Key(look, deviceSteps));
         if (stamp == null) {
-            if (KEPT.size() >= MOST_KEPT) {
-                KEPT.clear();
-            }
             stamp = draw(deviceSteps / DEVICE_STEPS_PER_UNIT, reach, drawing);
             KEPT.put(new Key(look, deviceSteps), stamp);
         }
