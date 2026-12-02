@@ -137,7 +137,7 @@ final class ScorcherEffectFrameBuilder {
     /** Every stream of the frame as one flame; the enemies in it burn as enemies. */
     void finish() {
         if (!this.streams.isEmpty()) {
-            this.frame.addAt(new FlameDraw(this.streams, List.of(), this.scale, this.frame.tickSeconds()), 0f);
+            this.frame.addAt(new FlameDraw(this.streams, this.scale, this.frame.tickSeconds()), 0f);
         }
     }
 }

@@ -3,15 +3,13 @@ package td.ui.render;
 import java.util.List;
 
 /**
- * Every stream of the frame, painted in one pass so cones that cross merge into one flame, and every enemy caught in
- * one; {@code cellPixels} is a cell's size on the board, {@code seconds} the tick clock its tongues waver on.
+ * Every stream of the frame, painted in one pass so cones that cross merge into one flame; {@code cellPixels} is a cell's size on the board, {@code seconds} the tick clock its tongues waver on.
  */
-public record FlameDraw(List<Stream> streams, List<Caught> caught, float cellPixels, float seconds)
+public record FlameDraw(List<Stream> streams, float cellPixels, float seconds)
         implements TowerEffectDraw {
 
     public FlameDraw {
         streams = List.copyOf(streams);
-        caught = List.copyOf(caught);
     }
 
     /**
@@ -24,12 +22,5 @@ public record FlameDraw(List<Stream> streams, List<Caught> caught, float cellPix
     public record Stream(float x, float y, float headingRadians, float inner, float reach, float halfWidthRadians,
                          float heat, float middleHalfWidthRadians, float coreHalfWidthRadians, float coreHeat,
                          boolean soulfire, boolean dragon, int flicker) {
-    }
-
-    /**
-     * An enemy's {@code body} standing in a stream, as hot as {@code heat} from what it is fed, facing the nozzle at
-     * ({@code nozzleX}, {@code nozzleY}).
-     */
-    public record Caught(EnemyBodyDraw body, float heat, float nozzleX, float nozzleY, boolean soulfire) {
     }
 }
