@@ -548,10 +548,10 @@ Taken by the owner for the 2x paint (2026-12-02, section 5): the zones may give 
   shares the towers' 4 ms share of the 2x paint here.
 - **The board over budget at 2x** (`TODO.md`): the owner took both of that entry's look decisions (section 5, "The
   zones simplified for the 2x paint"), and this request repaints those grounds, so it settles that entry.
-- **An enemy in the fire as a silhouette** (`TODO.md`): an enemy standing in burning ground burns as one in a stream
-  does (section 2's fire), which settles that entry.
-- **The Obelisk's missing cues** (`TODO.md`): a ripple per Toll stack, a flash where the Sundial's shadow hits, Deep
-  Toll's rune glowing past the plain cap; section 3's stacks and the Obelisk's field are where they land.
+- **An enemy in the fire as a silhouette** (a `TODO.md` entry, closed when the fire shipped): an enemy standing in
+  burning ground burns as one in a stream does (section 2's fire).
+- **The Obelisk's missing cues** (a `TODO.md` entry, closed when the Obelisk's works shipped): a ripple per Toll
+  stack, a flash where the Sundial's shadow hits, Deep Toll's rune glowing past the plain cap; section 3's stacks and the Obelisk's field are where they land.
 - **The enemy beings** (the shipped enemy revamp): a wind-up for every caster means a cast pose on the beings that
   have none today, which is their designs' work, done in their hand.
 - **The hex auras**, shipped 2026-12-01, are already a sign that shows as itself; they set the pattern for section 3
