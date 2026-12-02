@@ -1,6 +1,7 @@
 package td.ui.enemy;
 
 import td.ui.being.BodyExtent;
+import td.ui.being.Heat;
 import td.ui.paint.SceneLight;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyLook;
@@ -51,6 +52,11 @@ public final class EnemySprites {
      */
     public static void paintHalo(Graphics2D g2, EnemyBodyDraw body, Color color, float reach, float alpha) {
         BeingSprites.paintHalo(g2, body, EnemyBeings.of(body.look()), color, reach, alpha);
+    }
+
+    /** {@code body} burning in {@code heat}: darkened and rimmed, in its still pose. */
+    static void paintHeat(Graphics2D g2, EnemyBodyDraw body, Heat heat, SceneLight light) {
+        BeingSprites.paintHeat(g2, body, EnemyBeings.of(body.look()), heat, light);
     }
 
     static void paint(Graphics2D g2, EnemyBodyDraw body, SceneLight light) {

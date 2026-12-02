@@ -100,5 +100,23 @@ public enum EffectLook implements ColorRole {
     WARD_RUNE,
     /** ...a blinding field's glints, and the motes a Gravity field draws in. */
     BLINDING_GLINT,
-    GRAVITY_MOTE
+    GRAVITY_MOTE,
+    /** A stream's fire by kind, from its outer tongues to its middle: the Scorcher's, Dragon's Breath and Soulfire. */
+    FIRE,
+    DRAGON_FIRE,
+    SOUL_FIRE,
+    /** A stream's core as it heats, from warm to white to blue, and its middle under Blue Flame; Soulfire's apart. */
+    FIRE_CORE,
+    SOUL_FIRE_CORE,
+    FIRE_WHITE,
+    SOUL_FIRE_WHITE,
+    /** The rim of a body burning, as hot as the fire in it, and the char it darkens by. */
+    HEAT,
+    SOUL_HEAT,
+    CHAR,
+    /** Embers shed off a fire, hot to spent, and the smoke off a stream's front. */
+    EMBER,
+    SOUL_EMBER,
+    FIRE_SMOKE,
+    SOUL_SMOKE
 }

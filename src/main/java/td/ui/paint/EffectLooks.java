@@ -64,6 +64,20 @@ public final class EffectLooks {
         ramps.put(EffectLook.BLAST_FIRE, ramp(color(EffectLook.BLAST_FIRE), new Color(0xf07a2a), new Color(0x5a5a62)));
         ramps.put(EffectLook.CONCUSSION_DUST, ramp(color(EffectLook.CONCUSSION_DUST), new Color(0x7b6e5d)));
         ramps.put(EffectLook.NAPALM_SMOKE, ramp(color(EffectLook.NAPALM_SMOKE), new Color(0x1e1a1a)));
+        ramps.put(EffectLook.FIRE, ramp(color(EffectLook.FIRE), new Color(0xffa23a)));
+        ramps.put(EffectLook.DRAGON_FIRE, ramp(color(EffectLook.DRAGON_FIRE), new Color(0xff7a28)));
+        ramps.put(EffectLook.SOUL_FIRE, ramp(color(EffectLook.SOUL_FIRE), new Color(0x8ab0ff)));
+        ramps.put(EffectLook.FIRE_CORE, ramp(color(EffectLook.FIRE_CORE), new Color(0xfff6d8), new Color(0xfffcf4),
+                new Color(0x62b2f5)));
+        ramps.put(EffectLook.SOUL_FIRE_CORE, ramp(color(EffectLook.SOUL_FIRE_CORE), new Color(0xfff6d8),
+                new Color(0xfffcf4), new Color(0x5fd8f5)));
+        ramps.put(EffectLook.HEAT, ramp(color(EffectLook.HEAT), new Color(0xffd040), Color.WHITE, new Color(0x9cd0ff)));
+        ramps.put(EffectLook.SOUL_HEAT, ramp(color(EffectLook.SOUL_HEAT), new Color(0xe0d0ff), Color.WHITE,
+                new Color(0xa8f0ff)));
+        ramps.put(EffectLook.EMBER, ramp(color(EffectLook.EMBER), new Color(0xff8a2a), color(EffectLook.FIRE)));
+        ramps.put(EffectLook.SOUL_EMBER, ramp(color(EffectLook.SOUL_EMBER), new Color(0x8ab0ff), color(EffectLook.SOUL_FIRE)));
+        ramps.put(EffectLook.FIRE_SMOKE, ramp(color(EffectLook.FIRE_SMOKE), new Color(0x58545a)));
+        ramps.put(EffectLook.SOUL_SMOKE, ramp(color(EffectLook.SOUL_SMOKE), new Color(0x4a4a68)));
         return ramps;
     }
 
@@ -153,6 +167,20 @@ public final class EffectLooks {
         colors.put(EffectLook.WARD_RUNE, Tones.toward(ZoneLooks.color(ZoneLook.WARD), Color.WHITE, 0.5f));
         colors.put(EffectLook.BLINDING_GLINT, Tones.toward(MarkerLooks.color(MarkerLook.DISRUPTION), Color.WHITE, 0.7f));
         colors.put(EffectLook.GRAVITY_MOTE, Tones.toward(ZoneLooks.color(ZoneLook.FIELD_GRAVITY), Color.WHITE, 0.45f));
+        colors.put(EffectLook.FIRE, new Color(0xe0521e));
+        colors.put(EffectLook.DRAGON_FIRE, new Color(0xb8281a));
+        colors.put(EffectLook.SOUL_FIRE, new Color(0x4a5ae0));
+        colors.put(EffectLook.FIRE_CORE, new Color(0xffe27a));
+        colors.put(EffectLook.SOUL_FIRE_CORE, new Color(0xc8d6ff));
+        colors.put(EffectLook.FIRE_WHITE, new Color(0xfff6e6));
+        colors.put(EffectLook.SOUL_FIRE_WHITE, new Color(0xf0eaff));
+        colors.put(EffectLook.HEAT, new Color(0xe04a20));
+        colors.put(EffectLook.SOUL_HEAT, new Color(0xa47cff));
+        colors.put(EffectLook.CHAR, new Color(0x1c1210));
+        colors.put(EffectLook.EMBER, new Color(0xfff0a0));
+        colors.put(EffectLook.SOUL_EMBER, new Color(0xeef4ff));
+        colors.put(EffectLook.FIRE_SMOKE, new Color(0x4a4448));
+        colors.put(EffectLook.SOUL_SMOKE, new Color(0x3a3a58));
         return colors;
     }
 }

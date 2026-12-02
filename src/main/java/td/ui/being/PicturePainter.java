@@ -1,5 +1,10 @@
 package td.ui.being;
 
+import td.ui.paint.ColorAlpha;
+import td.ui.paint.EffectLooks;
+import td.ui.paint.SceneLight;
+import td.ui.render.EffectLook;
+
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -23,6 +28,13 @@ final class PicturePainter {
     private static final Color GHOST_TONE = new Color(0xC4, 0xCC, 0xE0);
     private static final int GHOST_FILL_ALPHA = 90;
     private static final float GHOST_RIM_SHARE = 0.1f;
+    /** How dark char lies over a body just touched by fire and over one as hot as fire gets. */
+    private static final float CHAR_COOL = 0.5f;
+    private static final float CHAR_HOT = 0.72f;
+    /** A burning body's crisp rim, in body radii at its coolest, and how opaque each of its rims is out of 255. */
+    private static final float HEAT_RIM = 0.1f;
+    private static final int HEAT_RIM_ALPHA = 230;
+    private static final int SOFT_RIM_ALPHA = 64;
 
     private PicturePainter() {
     }
@@ -53,8 +65,9 @@ final class PicturePainter {
                     Math.max(1f / device, scale * GHOST_RIM_SHARE));
             case Halo halo -> halo(g, BeingPainter.contour(being, facing, scale, seed), new Color(halo.rgb()),
                     halo.reach() * scale);
-            // Until their looks are drawn, a rim, a burning and a light from one side show the being as it is.
-            case Rimmed _, Heat _, Lit _ -> BeingPainter.paint(g, being, facing, scale, key.light(), seed);
+            case Heat heat -> heat(g, being, facing, scale, key.light(), seed, heat);
+            // Until their looks are drawn, a rim and a light from one side show the being as it is.
+            case Rimmed _, Lit _ -> BeingPainter.paint(g, being, facing, scale, key.light(), seed);
         }
         g.dispose();
         return cropped(image, centreX, centreY);
@@ -106,6 +119,27 @@ final class PicturePainter {
         g.setComposite(AlphaComposite.DstOut);
         g.setColor(Color.BLACK);
         g.fill(whole);
+    }
+
+    /**
+     * A burning being: the being darkened by char, the hotter the darker, and ringed by its heat's rim, a soft wide
+     * stroke under a crisp one that thickens as it heats.
+     */
+    private static void heat(Graphics2D g, Being being, double facing, float scale, SceneLight light, long seed, Heat heat) {
+        BeingPainter.paint(g, being, facing, scale, light, seed);
+        Area whole = BeingPainter.contour(being, facing, scale, seed);
+        float share = heat.share();
+        g.setColor(ColorAlpha.withAlpha(EffectLooks.color(EffectLook.CHAR),
+                Math.round((CHAR_COOL + (CHAR_HOT - CHAR_COOL) * share) * 255)));
+        g.fill(whole);
+        Color rim = heat.rim();
+        g.setStroke(new BasicStroke(Heat.SOFT_RIM * scale, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.setColor(ColorAlpha.withAlpha(rim, SOFT_RIM_ALPHA));
+        g.draw(whole);
+        g.setStroke(new BasicStroke(Math.max(1f, HEAT_RIM * scale * (1 + share)), BasicStroke.CAP_ROUND,
+                BasicStroke.JOIN_ROUND));
+        g.setColor(ColorAlpha.withAlpha(rim, HEAT_RIM_ALPHA));
+        g.draw(whole);
     }
 
     /** A hidden being: its silhouette in one pale tone, no light or shadow, its edge drawn whole. */

@@ -3,6 +3,7 @@ package td.ui.enemy;
 import td.ui.being.Being;
 import td.ui.being.BeingPictures;
 import td.ui.being.Halo;
+import td.ui.being.Heat;
 import td.ui.being.Placement;
 import td.ui.being.Skin;
 import td.ui.paint.SceneLight;
@@ -94,6 +95,15 @@ final class BeingSprites {
     static void paintHalo(Graphics2D g2, EnemyBodyDraw body, BeingDesign design, Color color, float reach, float alpha) {
         int art = art(design, body.look(), body.rank(), gaitStep(body) + GAIT_POSES * castStep(body));
         PICTURES.paint(g2, art, placement(body), Halo.of(color, reach), SceneLight.none(), alpha);
+    }
+
+    /**
+     * {@code body} burning in {@code heat}, laid over its own picture. Kept in its still pose, whatever its stride, so a
+     * crowd in a fire walks a sixth of the pictures it would.
+     */
+    static void paintHeat(Graphics2D g2, EnemyBodyDraw body, BeingDesign design, Heat heat, SceneLight light) {
+        int art = art(design, body.look(), body.rank(), GAIT_POSES * castStep(body));
+        PICTURES.paint(g2, art, placement(body), heat, light, 1f);
     }
 
     /** What {@code body} covers on the board, in board pixels, for what is laid over it. */

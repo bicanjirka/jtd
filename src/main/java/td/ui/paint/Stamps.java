@@ -37,6 +37,16 @@ public final class Stamps {
      * draw the same. The drawing draws in board pixels round its own centre, within {@code reach} pixels of it.
      */
     public static void paint(Graphics2D g2, Object look, float x, float y, double reach, Consumer<Graphics2D> drawing) {
+        paint(g2, look, x, y, -reach, -reach, reach, reach, drawing);
+    }
+
+    /**
+     * Paints {@code drawing} at {@code x, y}, which it draws round, within the box from ({@code left}, {@code top}) to
+     * ({@code right}, {@code bottom}) of it in board pixels: for a stamp longer one way than the other, whose picture a
+     * square round it would mostly leave clear.
+     */
+    public static void paint(Graphics2D g2, Object look, float x, float y, double left, double top, double right,
+            double bottom, Consumer<Graphics2D> drawing) {
         AffineTransform board = g2.getTransform();
         boolean plain = board.getShearX() == 0 && board.getShearY() == 0 && board.getScaleX() > 0
                 && Math.abs(board.getScaleX() - board.getScaleY()) < 1e-6;
@@ -48,7 +58,7 @@ public final class Stamps {
         }
         int deviceSteps = Math.max(1, Math.round((float) board.getScaleX() * DEVICE_STEPS_PER_UNIT));
         Key key = new Key(look, deviceSteps);
-        StampShelf.Stamp stamp = KEPT.shown(key).orElseGet(() -> firstSight(key, reach, drawing));
+        StampShelf.Stamp stamp = KEPT.shown(key).orElseGet(() -> firstSight(key, left, top, right, bottom, drawing));
         long deviceX = Math.round(board.getTranslateX() + board.getScaleX() * x);
         long deviceY = Math.round(board.getTranslateY() + board.getScaleY() * y);
         g2.setTransform(new AffineTransform());
@@ -60,24 +70,29 @@ public final class Stamps {
      * Draws a stamp not kept and keeps it. Nothing can stand in for a stamp, so it is drawn even past the paint's
      * allowance, but counted against it, so the pictures after it wait instead.
      */
-    private static StampShelf.Stamp firstSight(Key key, double reach, Consumer<Graphics2D> drawing) {
+    private static StampShelf.Stamp firstSight(Key key, double left, double top, double right, double bottom,
+            Consumer<Graphics2D> drawing) {
         long start = System.nanoTime();
-        StampShelf.Stamp stamp = draw(key.deviceSteps() / DEVICE_STEPS_PER_UNIT, reach, drawing);
+        StampShelf.Stamp stamp = draw(key.deviceSteps() / DEVICE_STEPS_PER_UNIT, left, top, right, bottom, drawing);
         FirstSightAllowance.board().spend(System.nanoTime() - start);
         KEPT.keep(key, stamp);
         return stamp;
     }
 
-    private static StampShelf.Stamp draw(float device, double reach, Consumer<Graphics2D> drawing) {
-        int centre = (int) Math.ceil(reach * device) + PADDING;
-        BufferedImage image = new BufferedImage(centre * 2, centre * 2, BufferedImage.TYPE_INT_ARGB_PRE);
+    private static StampShelf.Stamp draw(float device, double left, double top, double right, double bottom,
+            Consumer<Graphics2D> drawing) {
+        int centreX = (int) Math.ceil(-left * device) + PADDING;
+        int centreY = (int) Math.ceil(-top * device) + PADDING;
+        int width = Math.max(1, centreX + (int) Math.ceil(right * device) + PADDING);
+        int height = Math.max(1, centreY + (int) Math.ceil(bottom * device) + PADDING);
+        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB_PRE);
         Graphics2D g = image.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
-        g.translate(centre, centre);
+        g.translate(centreX, centreY);
         g.scale(device, device);
         drawing.accept(g);
         g.dispose();
-        return new StampShelf.Stamp(image, centre, centre);
+        return new StampShelf.Stamp(image, centreX, centreY);
     }
 }
