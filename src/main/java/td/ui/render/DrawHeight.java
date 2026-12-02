@@ -26,7 +26,7 @@ enum DrawHeight {
                  SilenceMarkDraw _, RefundMarkDraw _, UpgradeArrowDraw _,
                  EnemyBeltDraw _ -> SIGNAL;
             case EnemyRingDraw ring -> ring.look() == MarkerLook.SELECTION ? SIGNAL : GROUND;
-            case BlastGroundDraw _, SplashDraw _, RingDraw _, ShadowDraw _, WardOutlineDraw _, IceWakeDraw _,
+            case BlastGroundDraw _, RingDraw _, ShadowDraw _, WardOutlineDraw _, IceWakeDraw _,
                  SpellBlastDraw _, LightEdgeDraw _, AuraBreathDraw _ -> GROUND;
             // A daze's beads circle over the ice that may enclose the body, as the egg round both does.
             case EnemyEmissionDraw emission -> emission.look() == EnemyEmissionLook.DAZE ? LOW_AIR : STANDING;

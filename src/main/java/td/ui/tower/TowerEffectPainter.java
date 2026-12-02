@@ -15,7 +15,6 @@ import td.ui.render.RefundMarkDraw;
 import td.ui.render.RingDraw;
 import td.ui.render.ShadowDraw;
 import td.ui.render.SpellDraw;
-import td.ui.render.SplashDraw;
 import td.ui.render.TowerEffectDraw;
 import td.ui.render.TowerLifeDraw;
 import td.ui.render.TowerMomentDraw;
@@ -44,8 +43,6 @@ public final class TowerEffectPainter {
             case LitEnemyDraw lit -> BeaconLightArt.litEnemy(g2, lit);
             case TracerDraw tracer -> this.strokes.paintTracer(g2, tracer);
             case CannonballDraw stone -> this.projectiles.paintShell(g2, stone, scale, light);
-            case SplashDraw splash -> this.projectiles.paintFilledCircle(g2, splash.look(), splash.centerX(),
-                    splash.centerY(), splash.radius());
             case ShadowDraw shadow -> ObeliskGroundArt.sundial(g2, shadow);
             case WardOutlineDraw ward -> ObeliskGroundArt.wardOutline(g2, ward);
             case RingDraw ring -> this.strokes.paintRing(g2, ring, scale);

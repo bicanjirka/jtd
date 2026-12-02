@@ -154,9 +154,4 @@ public final class ProjectilePainter {
                 scale, light, Math.clamp(smoke.alpha() * SMOKE_STRENGTH, 0f, 1f));
     }
 
-    /** A flat disc in its colour: a splash's or a puff's. */
-    void paintFilledCircle(Graphics2D g2, EffectLook look, float centerX, float centerY, float radius) {
-        g2.setColor(EffectLooks.color(look));
-        g2.fill(new Ellipse2D.Float(centerX - radius, centerY - radius, radius * 2, radius * 2));
-    }
 }
