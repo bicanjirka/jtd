@@ -21,10 +21,11 @@ public final class Stamps {
     private static final int PADDING = 2;
     private static final int MOST_KEPT = 4096;
     /**
-     * Room for every stamp a crowded board shows at the largest zoom, licks of flame on burning bodies the largest
-     * share, with as much again to spare: past it a stamp is painted again when next shown.
+     * Room for every stamp the most crowded board shows over a whole game at two zooms at once, rings on the ground and
+     * licks of flame the largest shares, with a third again to spare. Past it a stamp is painted again when next shown,
+     * and a board that needs more than the shelf holds paints its stamps again all game long.
      */
-    private static final long PIXEL_BUDGET = 10_000_000L;
+    private static final long PIXEL_BUDGET = 24_000_000L;
 
     private static final StampShelf<Key> KEPT = new StampShelf<>(MOST_KEPT, PIXEL_BUDGET);
 
