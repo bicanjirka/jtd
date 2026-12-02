@@ -15,14 +15,34 @@ control has an `Alt` shortcut.
 
 ## Performance harness
 
-`td.PerformanceHarness` fills the level that has the most buildable cells with towers and exits with an error when
-the 99th-percentile tick or frame build goes over budget, a frame build allocates too much, or headless painting is
-too slow; the budget is in `CLAUDE.md`.
+`td.PerformanceHarness` fills the level that has the most buildable cells with towers, plays it to the end several
+times with the same seed, and exits with an error when the 99th-percentile tick or frame build goes over budget, a
+frame build allocates too much, or headless painting is too slow at 1x or 2x; the budget is in `CLAUDE.md`. Each
+figure is the median of the measured passes' p99, printed with their spread.
 
 ```bash
-mvn -q compile exec:java -Dexec.mainClass=td.PerformanceHarness                    # the budget check
-mvn -q compile exec:java -Dexec.mainClass=td.PerformanceHarness -Dexec.args=--jfr  # profile it to target/perf.jfr
+mvn -q compile exec:java -Dexec.mainClass=td.PerformanceHarness                           # the budget check
+mvn -q compile exec:java -Dexec.mainClass=td.PerformanceHarness -Dexec.args="zones --shares"  # a loadout, with flags
 ```
+
+What fills the board (one loadout a run; none is every tower type):
+
+| Argument | Loadout |
+|---|---|
+| `zones` | only the towers that leave ground zones, each with the upgrades that make the most of them |
+| `beacons` | Beacons among the towers they light, each Beacon with every node |
+| `hexes` | Hexers casting every hex among towers that burn and shoot |
+| `nukes` | Mortars that fire Barrages and fuse Heavies into Nukes |
+| `only=<TYPE>` | one tower type (a `TowerFactory.Type` name), each with every node |
+
+Flags, with any loadout:
+
+| Flag | What it adds |
+|---|---|
+| `--shares` | paints each painted frame a third time at 2x, timed family by family (`td.ui.render.PaintFamily`: ground and fields, what stands on zones, towers, enemies, shots with impacts and fire, signals), and reports each family's p99 against its share of the 2x budget (`PerformanceHarness.shareMillis`); the gated paints stay untimed inside |
+| `--gate-shares` | as `--shares`, and fails the run on a family over its share |
+| `--jfr` | records the measured passes with Flight Recorder to `target/perf.jfr` and prints the top CPU and allocation per phase; for the EDT's stacks, `jfr print --stack-depth 300` |
+| `observe=one`, `observe=all` | keeps one enemy, or every enemy, observed as the dev panel's Observe does, each writing its trace to the log: what a trace costs, never held to the budget |
 
 ## Logging
 
