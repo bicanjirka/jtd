@@ -43,3 +43,30 @@ runs: 2x 15.9 ms, enemies 3.9 to 4.2, shots 8.9, towers 3.5, signals 0.53. WP-02
 in every pair with an equal total and no JFR hotspot: accepted as attribution drift of the new dispatch layer, to be
 watched at B1. Beacons and nukes: their WPs (16, 27) A/B against their own base. Signals' share (open question 3): today
 0.53 to 0.65 ms, mostly path marks and cells; decided after WP-28 measures the repainted signals, not now.
+
+## B1, after waves 2 and 3 in part (main `92356df8`, 2026-12-02, calm)
+
+Taken with no agent running, one run per loadout, on the shortened harness (`92356df8`: the family pass only with
+`--shares`, a paint sample every 20th frame). The whole suite took 6 minutes (default 81 s, zones 36, hexes 42,
+beacons 76, nukes 114); with `--shares` a run is about 30% longer. A second run of default and zones, with shares,
+read 11.8 against 13.9 ms and 17.3 against 16.9 ms at 2x.
+
+| Loadout | Tick | Build | Alloc | Paint 1x | Paint 2x | 2x max |
+|---|---|---|---|---|---|---|
+| Every tower (186 towers, 101 enemies) | 0.74 | 0.50 | 467 KB | 6.2 | 13.9 | 36 |
+| Ground zones (50 towers, 106 zones) | 0.28 | 0.66 | 389 KB | 6.3 | **16.9** | 19 |
+| Hexes (106 towers, 61 hexed) | 0.45 | 0.33 | 370 KB | 6.7 | 11.8 | 21 |
+| Beacons (181 towers) | 0.89 | 0.38 | 399 KB | 4.2 | 9.4 | 36 |
+| Nukes (50 Mortars) | 0.25 | 0.33 | 325 KB | **26.4** | **81.7** | 104 |
+
+Paint 2x by family (the `--shares` runs):
+
+| Loadout | Ground and fields | On zones | Towers | Enemies | Shots, impacts, fire | Signals |
+|---|---|---|---|---|---|---|
+| Every tower | 2.66 | 0 | 4.99 | 2.90 | 1.97 | 0.63 |
+| Ground zones | **13.89** | 0.40 | 1.74 | 1.33 | 3.00 | 0.45 |
+
+Read: every tower is inside the 16 ms gate (B0 17.7, now that the board read under load is gone and WP-20/23/24 are in).
+Zones are over by 0.9 ms, all of it the zone fill in ground and fields; WP-24b (union of discs, kept per cluster)
+owns it. The Nuke flash still makes `nukes` five times the budget (WP-12/27). The zones and nukes loadouts allocate
+11 MB in their worst frame build, at p99 well inside: a patch buffer made fresh, to look at with WP-24b.
