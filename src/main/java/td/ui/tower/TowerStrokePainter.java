@@ -3,10 +3,10 @@ package td.ui.tower;
 import td.ui.paint.ColorAlpha;
 import td.ui.paint.EffectLooks;
 import td.ui.paint.GlyphShapes;
+import td.ui.paint.GroundMarks;
 import td.ui.paint.Hud;
 import td.ui.paint.MarkerLooks;
 import td.ui.paint.RoleColors;
-import td.ui.paint.SoftLine;
 import td.ui.render.BeamDraw;
 import td.ui.render.EffectLook;
 import td.ui.render.IceWakeDraw;
@@ -48,13 +48,14 @@ final class TowerStrokePainter {
         g2.setStroke(defaultStroke);
     }
 
-    void paintRing(Graphics2D g2, RingDraw ring) {
+    /** A ring on the ground, kept as a picture per radius step, a cell of {@code scale} pixels. */
+    void paintRing(Graphics2D g2, RingDraw ring, int scale) {
         if (ring.radius() <= 0) {
             return;
         }
-        SoftLine.paint(g2, new Ellipse2D.Float(ring.centerX() - ring.radius(), ring.centerY() - ring.radius(),
-                ring.radius() * 2, ring.radius() * 2),
-                ColorAlpha.withAlpha(RoleColors.colorFor(ring.role()), Math.round(ring.alpha() * 255)));
+        Color color = RoleColors.colorFor(ring.role());
+        GroundMarks.ring(g2, ring.centerX(), ring.centerY(), ring.radius() / scale, scale, color,
+                ring.alpha() * color.getAlpha() / 255f);
     }
 
     void paintBeam(Graphics2D g2, BeamDraw beam) {

@@ -1,111 +1,117 @@
 package td.ui.tower;
 
+import td.ui.being.BeingPainter;
+import td.ui.being.BeingStamps.Motif;
 import td.ui.enemy.EnemySprites;
 import td.ui.paint.Easing;
+import td.ui.paint.EffectLooks;
+import td.ui.paint.SceneLight;
+import td.ui.paint.Stamps;
+import td.ui.render.EffectLook;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.ShockDraw;
 import td.ui.render.SpellBlastDraw;
 
-import java.awt.BasicStroke;
+import java.awt.AlphaComposite;
 import java.awt.Color;
+import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.Shape;
 import java.awt.Stroke;
-import java.awt.geom.Area;
-import java.awt.geom.Ellipse2D;
-import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.PathIterator;
 import java.awt.geom.Rectangle2D;
 import java.util.Arrays;
 
-/** Where a spell lands: the Stormcaller's shock on an enemy, and either fork's blast. */
+/** Where a Burst's shot lands: a stone's crack, either fork's blast, and the Stormcaller's shock on an enemy. */
 final class SpellBlastArt {
-
-    private static final Color SHOCK_RIM = new Color(0x78c8ff);
-    private static final Color BONE = new Color(0xeef6ff);
 
     /** A shock flickers between black and lit this many times over its length. */
     private static final int SHOCK_FLICKERS = 4;
-    /**
-     * A shock's glow and its arcs, in body radii: the arcs crawl along its outline, standing off it only a little, so a
-     * shock stays on the enemy it hit and leaves its neighbours in a crowd alone.
-     */
-    private static final double SHOCK_GLOW_RADII = 1.6;
-    private static final double SHOCK_GLOW_ALPHA = 0.45;
+    /** The shock's rim and arcs, in cells and body radii: the arcs crawl along the outline, standing off it a little. */
+    private static final double SHOCK_RIM_CELLS = 0.025;
+    private static final double SHOCK_ARC_CELLS = 0.015;
     private static final int SHOCK_ARCS = 3;
     private static final double SHOCK_ARC_SPAN = 1.0 / 6;
     private static final double SHOCK_ARC_LIFT_RADII = 0.15;
     private static final double SHOCK_ARC_SWING_RADII = 0.14;
+    /** The shock's arcs crawl over this share of it, its body stays dark until this share, then lightens. */
+    private static final double SHOCK_ARCS_END = 0.6;
+    private static final double SHOCK_DARK_END = 0.7;
 
     /** A spell's blast: its inner ring runs out over this share of it, its outer one starts here. */
     private static final double INNER_RING_SHARE = 0.45;
     private static final double OUTER_RING_START = 0.3;
-    /** The Stormcaller's arcs leap out over this share of its blast. */
-    private static final double ARC_SHARE = 0.35;
-    private static final int STORM_ARCS = 4;
-    /** The Hexer's star: each line is drawn over this share of its blast and fades over the next, a frame or two. */
-    private static final int PENTAGRAM_LINES = 5;
-    private static final double PENTAGRAM_LINE_SHARE = 0.13;
-    private static final double PENTAGRAM_LINE_LINGER = 0.08;
+    private static final double FLASH_CELLS = 0.18;
+    private static final double FLASH_HEIGHT = 0.15;
+    /** The storm's forks leap out over this share of its blast. */
+    private static final double FORK_SHARE = 0.6;
+    private static final int STORM_FORKS = 4;
+    /** A crackling ring is kept in this many shapes of its crackle, which it changes this many times over its blast. */
+    private static final int CRACKLES = 4;
+    private static final int CRACKLE_CHANGES = 10;
+    private static final int RING_STEPS_PER_CELL = 16;
+    private static final int HEX_MOTES = 5;
+    private static final int STONE_CHIPS = 4;
+    private static final int LAST_TONE = EffectLooks.TONE_STEPS - 1;
+    private static final Color HEX_RING = BeingPainter.mix(EffectLooks.color(EffectLook.HEXER_DETONATION), Color.WHITE,
+            0.3);
+    private static final Color STORM_LINE = BeingPainter.mix(EffectLooks.color(EffectLook.STORM_BLAST), Color.WHITE,
+            0.6);
+
     private SpellBlastArt() {
     }
 
     // ---- the shock -------------------------------------------------------------------------------------------------
 
     /**
-     * An enemy shocked as in a cartoon: it flickers black inside an electric rim, arcs crawling along it, and with
-     * {@code skeleton} its bones show through.
+     * An enemy shocked as in a cartoon: its body gone dark inside a lit rim, flickering, arcs crawling along it, and with
+     * {@code skeleton} its bones showing pale through it.
      */
-    static void shock(Graphics2D g2, ShockDraw shock) {
+    static void shock(Graphics2D g2, ShockDraw shock, int scale) {
         EnemyBodyDraw body = shock.body();
         double p = shock.progress();
-        double alpha = (1 - body.cloakProgress()) * (p < 0.7 ? 1 : 1 - (p - 0.7) / 0.3);
-        if (alpha <= 0) {
+        double flicker = ((int) Math.floor(p * SHOCK_FLICKERS * 2)) % 2 == 0 ? 1 : 0.6;
+        double dark = (1 - body.cloakProgress())
+                * (p < SHOCK_DARK_END ? flicker : 1 - (p - SHOCK_DARK_END) / (1 - SHOCK_DARK_END));
+        if (dark <= 0) {
             return;
         }
-        boolean dark = ((int) Math.floor(p * SHOCK_FLICKERS * 2)) % 2 == 0;
-        Area silhouette = new Area(EnemySprites.silhouette(body));
-        Rectangle2D bounds = silhouette.getBounds2D();
-        double radius = body.scale();
-        TowerLifeArt.glow(g2, bounds.getCenterX(), bounds.getCenterY(), radius * SHOCK_GLOW_RADII, SpellArt.STORM_GLOW,
-                SHOCK_GLOW_ALPHA * alpha);
-        g2.setColor(TowerLifeArt.faded(SpellArt.SHOCK_BLACK, (dark ? 0.95 : 0.55) * alpha));
-        g2.fill(silhouette);
+        Shape outline = EnemySprites.silhouette(body);
+        g2.setColor(TowerLifeArt.faded(EffectLooks.color(EffectLook.SHOCK_DARK), 0.85 * dark));
+        g2.fill(outline);
         if (shock.skeleton()) {
-            Shape clip = g2.getClip();
-            g2.clip(silhouette);
-            g2.setColor(TowerLifeArt.faded(BONE, (dark ? 1 : 0.6) * alpha));
+            g2.setColor(TowerLifeArt.faded(EffectLooks.color(EffectLook.SHOCK_BONE), dark));
             g2.fill(EnemySprites.skeleton(body));
-            g2.setClip(clip);
         }
         Stroke stroke = g2.getStroke();
-        double rim = Math.max(1, body.scale() * 0.14);
-        g2.setStroke(new BasicStroke((float) (rim * 2.2), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.setColor(TowerLifeArt.faded(SHOCK_RIM, 0.55 * alpha));
-        g2.draw(silhouette);
-        g2.setStroke(new BasicStroke((float) rim, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.setColor(TowerLifeArt.faded(dark ? Color.WHITE : SHOCK_RIM, alpha));
-        g2.draw(silhouette);
-        int frame = (int) Math.floor(p * SHOCK_FLICKERS * 4);
-        g2.setStroke(new BasicStroke((float) Math.max(0.7, rim * 0.6), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        double[] corners = corners(silhouette);
-        int count = corners.length / 2;
-        if (count > 1) {
-            double cx = bounds.getCenterX();
-            double cy = bounds.getCenterY();
-            for (int k = 0; k < SHOCK_ARCS; k++) {
-                int from = (int) (ParticleArt.hash(shock.seed() + frame, k) * count);
-                int to = (from + Math.max(1, (int) (count * SHOCK_ARC_SPAN))) % count;
-                double lift = radius * SHOCK_ARC_LIFT_RADII;
-                double[] start = outward(corners, from, cx, cy, lift);
-                double[] end = outward(corners, to, cx, cy, lift * 1.5);
-                g2.setColor(TowerLifeArt.faded(k == 0 ? Color.WHITE : SHOCK_RIM, 0.9 * alpha));
-                g2.draw(SpellArt.zigzag(start[0], start[1], end[0], end[1], 3, radius * SHOCK_ARC_SWING_RADII,
-                        shock.seed() * 7 + frame * 13 + k));
-            }
+        SpellArt.stroke(g2, outline, scale * SHOCK_RIM_CELLS, EffectLooks.color(EffectLook.SHOCK_RIM), 0.8 * dark);
+        if (p < SHOCK_ARCS_END) {
+            arcs(g2, shock, outline, scale, 1 - p / SHOCK_ARCS_END);
         }
         g2.setStroke(stroke);
+    }
+
+    /** Arcs crawling along {@code outline}, each from one of its corners to one a little further round. */
+    private static void arcs(Graphics2D g2, ShockDraw shock, Shape outline, int scale, double alpha) {
+        double[] corners = corners(outline);
+        int count = corners.length / 2;
+        if (count < 2) {
+            return;
+        }
+        Rectangle2D bounds = outline.getBounds2D();
+        double radius = shock.body().scale();
+        int frame = (int) Math.floor(shock.progress() * SHOCK_FLICKERS * 4);
+        Color arc = EffectLooks.color(EffectLook.STORM_BLAST);
+        for (int k = 0; k < SHOCK_ARCS; k++) {
+            int from = (int) (ParticleArt.hash(shock.seed() + frame, k) * count);
+            int to = (from + Math.max(1, (int) (count * SHOCK_ARC_SPAN))) % count;
+            double lift = radius * SHOCK_ARC_LIFT_RADII;
+            double[] start = outward(corners, from, bounds.getCenterX(), bounds.getCenterY(), lift);
+            double[] end = outward(corners, to, bounds.getCenterX(), bounds.getCenterY(), lift * 1.5);
+            SpellArt.stroke(g2, SpellArt.zigzag(start[0], start[1], end[0], end[1], 3, radius * SHOCK_ARC_SWING_RADII,
+                    shock.seed() * 7 + frame * 13 + k), scale * SHOCK_ARC_CELLS, k == 0 ? Color.WHITE : arc, alpha);
+        }
     }
 
     /** The corners of {@code outline}, as x, y pairs. */
@@ -136,11 +142,29 @@ final class SpellBlastArt {
 
     // ---- blasts ----------------------------------------------------------------------------------------------------
 
-    /** A spellcasting Burst's blast, marking where its full damage ends and where its edge does. */
-    static void blast(Graphics2D g2, SpellBlastDraw blast) {
+    /** A Burst's blast, marking where its full damage ends and where its edge does. */
+    static void blast(Graphics2D g2, SpellBlastDraw blast, SceneLight light) {
+        ImpactSite site = new ImpactSite(g2, blast.x(), blast.y(), blast.scale(), light);
         switch (blast.look()) {
-            case STORM -> stormBlast(g2, blast);
-            case HEX -> hexBlast(g2, blast);
+            case STONE -> stone(site, blast);
+            case STORM -> stormBlast(site, blast);
+            case HEX -> hexBlast(site, blast);
+        }
+    }
+
+    /** A stone cracking into chunks that bounce out, a puff of dust, and a hairline ring for its reach. */
+    private static void stone(ImpactSite site, SpellBlastDraw blast) {
+        double p = blast.progress();
+        double o = Easing.out(p);
+        double fade = 1 - p;
+        site.ring(blast.edge() * ImpactSite.stepped(0.6 + 0.4 * o), EffectLook.STONE_RING, 0.7 * fade);
+        site.stand(Motif.PUFF, EffectLook.STONE, LAST_TONE, 0, 0, 0.02 + 0.1 * o, 0.12 + 0.12 * o, 0.7 * fade, 0);
+        double d = 0.06 + 0.4 * o;
+        double z = Math.abs(Math.sin(o * Math.PI * 1.6)) * 0.22 * (1 - o) + 0.03;
+        for (int i = 0; i < STONE_CHIPS; i++) {
+            double a = i * 1.7 + 0.4 + blast.seed();
+            site.stand(Motif.CHIP, EffectLook.STONE, LAST_TONE, Math.cos(a) * d, Math.sin(a) * d * 0.6, z,
+                    0.035 - 0.004 * i, Math.min(1, 4 * fade), 0);
         }
     }
 
@@ -153,11 +177,12 @@ final class SpellBlastArt {
         double p = blast.progress();
         double inner = Easing.clamp01(p / INNER_RING_SHARE);
         if (inner < 1) {
-            ring.paint(blast.core() * Easing.outStrong(inner), 1 - inner);
+            ring.paint(blast.core() * ImpactSite.stepped(Easing.out(inner)), 1 - inner * inner);
         }
         double outer = Easing.clamp01((p - OUTER_RING_START) / (1 - OUTER_RING_START));
         if (blast.edge() > blast.core() && outer > 0 && outer < 1) {
-            ring.paint(blast.core() + (blast.edge() - blast.core()) * Easing.outStrong(outer), 1 - outer);
+            ring.paint(blast.core() + (blast.edge() - blast.core()) * ImpactSite.stepped(Easing.out(outer)),
+                    0.8 * (1 - outer));
         }
     }
 
@@ -166,94 +191,89 @@ final class SpellBlastArt {
         void paint(double radius, double strength);
     }
 
-    /** A brief flash where a spell lands. */
-    private static void blastFlash(Graphics2D g2, SpellBlastDraw blast, Color color) {
+    /**
+     * A storm's blast: its glow on the ground, a white flash shape with a few short forks leaping out of it, and
+     * crackling rings running out to the core and then the edge.
+     */
+    private static void stormBlast(ImpactSite site, SpellBlastDraw blast) {
         double p = blast.progress();
-        if (p < SpellArt.FLASH_SHARE) {
-            TowerLifeArt.glow(g2, blast.x(), blast.y(), blast.core() * 0.9, color, 0.7 * (1 - p / SpellArt.FLASH_SHARE));
+        double fade = 1 - p;
+        site.scorch(blast.edge() * 0.8, EffectLook.STORM_BLAST, 0.4 * fade);
+        int crackle = Math.floorMod(blast.seed() + (int) Math.floor(p * CRACKLE_CHANGES), CRACKLES);
+        blastRings(blast, (r, strength) -> crackling(site, r, crackle, strength));
+        if (p < FORK_SHARE) {
+            double a = 1 - p / FORK_SHARE;
+            double cell = site.cell();
+            double reach = blast.edge() * (0.35 + 0.35 * Easing.out(p));
+            double fromY = blast.y() - BeingPainter.LIFT * FLASH_HEIGHT * cell;
+            int seed = blast.seed() * 17 + (int) Math.floor(p * CRACKLE_CHANGES);
+            Graphics2D g2 = site.graphics();
+            Stroke stroke = g2.getStroke();
+            for (int i = 0; i < STORM_FORKS; i++) {
+                double angle = i * Math.PI / 2 + 0.5;
+                Shape fork = SpellArt.zigzag(blast.x(), fromY, blast.x() + Math.cos(angle) * reach,
+                        blast.y() + Math.sin(angle) * reach * 0.6, 3, reach * 0.15, seed + i);
+                SpellArt.stroke(g2, fork, cell * 0.06, EffectLooks.color(EffectLook.STORM_BLAST), 0.45 * a);
+                SpellArt.stroke(g2, fork, cell * 0.02, Color.WHITE, a);
+            }
+            g2.setStroke(stroke);
+            site.stand(Motif.FLASH, EffectLook.STORM_BLAST, 0, 0, 0, FLASH_HEIGHT, FLASH_CELLS, a, 0);
         }
+    }
+
+    private record CrackleLook(int radiusSteps, int crackle, int scale) {
+    }
+
+    /** A ring that crackles, kept as a picture per radius step and shape of its crackle. */
+    private static void crackling(ImpactSite site, double radius, int crackle, double strength) {
+        double cell = site.cell();
+        int scale = Math.max(1, (int) Math.round(cell));
+        int steps = (int) Math.round(radius / cell * RING_STEPS_PER_CELL);
+        if (steps <= 0 || strength <= 0) {
+            return;
+        }
+        float r = (float) steps / RING_STEPS_PER_CELL * scale;
+        Graphics2D g2 = site.graphics();
+        Composite composite = g2.getComposite();
+        g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) Math.min(1, strength)));
+        Stamps.paint(g2, new CrackleLook(steps, crackle, scale), (float) site.x(), (float) site.y(), r + scale * 0.15,
+                g -> {
+                    Shape ring = jaggedRing(r, scale * 0.04, crackle);
+                    SpellArt.stroke(g, ring, scale * 0.1, EffectLooks.color(EffectLook.STORM_BLAST), 0.35);
+                    SpellArt.stroke(g, ring, scale * 0.03, STORM_LINE, 0.9);
+                });
+        g2.setComposite(composite);
     }
 
     /**
-     * An electric blast: a flash, a few arcs of lightning leaping out of the landing, and crackling rings running out to
-     * the core and then the edge, their crackle changing every few frames.
+     * A hex's blast: a soft bloom in its colour, its motes rising once, and plain rings running out to the core and then
+     * the edge.
      */
-    private static void stormBlast(Graphics2D g2, SpellBlastDraw blast) {
+    private static void hexBlast(ImpactSite site, SpellBlastDraw blast) {
         double p = blast.progress();
-        double x = blast.x();
-        double y = blast.y();
-        double cell = blast.scale();
-        int frame = blast.seed() * 17 + (int) Math.floor(p * 10);
-        blastFlash(g2, blast, Color.WHITE);
-        Stroke stroke = g2.getStroke();
-        blastRings(blast, (r, strength) -> {
-            Shape ring = jaggedRing(x, y, r, cell * 0.04, frame);
-            SpellArt.stroke(g2, ring, cell * 0.1, SpellArt.STORM_GLOW, 0.35 * strength);
-            SpellArt.stroke(g2, ring, cell * 0.03, Color.WHITE, 0.85 * strength);
-        });
-        double arcs = p / ARC_SHARE;
-        if (arcs < 1) {
-            double reach = blast.core() * (0.4 + 0.6 * Easing.outStrong(arcs));
-            for (int k = 0; k < STORM_ARCS; k++) {
-                double a = (k + ParticleArt.hash(frame, k)) * 2 * Math.PI / STORM_ARCS;
-                Shape arc = SpellArt.zigzag(x, y, x + Math.cos(a) * reach, y + Math.sin(a) * reach, 2, reach * 0.2, frame + k);
-                SpellArt.stroke(g2, arc, cell * 0.08, SpellArt.STORM_GLOW, 0.4 * (1 - arcs));
-                SpellArt.stroke(g2, arc, cell * 0.03, Color.WHITE, 1 - arcs);
-            }
+        double o = Easing.out(p);
+        double fade = 1 - p;
+        site.scorch(blast.edge() * ImpactSite.stepped(0.5 + 0.5 * o), EffectLook.HEXER_DETONATION, 0.55 * fade);
+        blastRings(blast, (r, strength) -> site.ring(r, HEX_RING, strength));
+        site.stand(Motif.FLASH, EffectLook.HEXER_DETONATION, 0, 0, 0, FLASH_HEIGHT, 0.16 * (1 - 0.5 * o), 0.5 * fade, 0);
+        for (int i = 0; i < HEX_MOTES; i++) {
+            double a = i * Math.PI * 2 / HEX_MOTES + p;
+            site.stand(Motif.BEAD, EffectLook.HEXER_DETONATION, 0, Math.cos(a) * 0.2 * (0.5 + o),
+                    Math.sin(a) * 0.1 * (0.5 + o), 0.15 + 0.4 * o, 0.022, fade, 0);
         }
-        g2.setStroke(stroke);
     }
 
-    /**
-     * A briefly summoned pentagram: a flash, its star drawn line by line, each line fading a moment after the next
-     * starts, and rings running out to the core and then the edge.
-     */
-    private static void hexBlast(Graphics2D g2, SpellBlastDraw blast) {
-        double p = blast.progress();
-        double x = blast.x();
-        double y = blast.y();
-        double cell = blast.scale();
-        blastFlash(g2, blast, SpellArt.ARCANE_HOT);
-        Stroke stroke = g2.getStroke();
-        blastRings(blast, (r, strength) -> {
-            Shape ring = new Ellipse2D.Double(x - r, y - r, r * 2, r * 2);
-            SpellArt.stroke(g2, ring, cell * 0.1, SpellArt.ARCANE_GLOW, 0.35 * strength);
-            SpellArt.stroke(g2, ring, cell * 0.03, SpellArt.ARCANE_HOT, 0.85 * strength);
-        });
-        double turn = ParticleArt.hash(blast.seed(), 0) * 2 * Math.PI;
-        double r = blast.core() * 0.85;
-        for (int i = 0; i < PENTAGRAM_LINES; i++) {
-            double start = i * PENTAGRAM_LINE_SHARE;
-            double drawn = Easing.clamp01((p - start) / PENTAGRAM_LINE_SHARE);
-            double gone = (p - start - PENTAGRAM_LINE_SHARE) / PENTAGRAM_LINE_LINGER;
-            if (drawn <= 0 || gone >= 1) {
-                continue;
-            }
-            double a = turn + i * 4 * Math.PI / 5;
-            double b = turn + (i + 1) * 4 * Math.PI / 5;
-            double fromX = x + Math.cos(a) * r;
-            double fromY = y + Math.sin(a) * r;
-            double toX = fromX + (x + Math.cos(b) * r - fromX) * drawn;
-            double toY = fromY + (y + Math.sin(b) * r - fromY) * drawn;
-            Shape line = new Line2D.Double(fromX, fromY, toX, toY);
-            double strength = 1 - Easing.clamp01(gone);
-            SpellArt.stroke(g2, line, cell * 0.12, SpellArt.ARCANE_GLOW, 0.45 * strength);
-            SpellArt.stroke(g2, line, cell * 0.04, SpellArt.ARCANE_HOT, strength);
-        }
-        g2.setStroke(stroke);
-    }
-
-    /** A circle of {@code r} round {@code x, y} whose points swing in and out by up to {@code jitter}. */
-    private static Path2D.Double jaggedRing(double x, double y, double r, double jitter, int seed) {
+    /** A circle of {@code r} round its middle whose points swing in and out by up to {@code jitter}. */
+    private static Path2D.Double jaggedRing(double r, double jitter, int seed) {
         int points = Math.max(16, (int) Math.ceil(r * 1.2));
         Path2D.Double ring = new Path2D.Double();
         for (int i = 0; i < points; i++) {
             double a = i * Math.PI * 2 / points;
             double rr = r + (ParticleArt.hash(seed, i) - 0.5) * 2 * jitter;
             if (i == 0) {
-                ring.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+                ring.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
             } else {
-                ring.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+                ring.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
             }
         }
         ring.closePath();

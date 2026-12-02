@@ -1,115 +1,66 @@
 package td.ui.tower;
 
-import td.ui.being.BeingPainter;
-import td.ui.paint.Easing;
+import td.ui.paint.EffectLooks;
+import td.ui.paint.Stamps;
+import td.ui.render.EffectLook;
 import td.ui.render.ExecutionDraw;
 
+import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
-import java.awt.Color;
+import java.awt.Composite;
 import java.awt.Graphics2D;
-import java.awt.geom.Ellipse2D;
-import java.awt.geom.Line2D;
-import java.awt.geom.Path2D;
+import java.awt.geom.Arc2D;
 
-/** Where the Sniper's shot lands: the headsman's cut of an execution, a pure function of its progress and a seed. */
+/**
+ * Where the Sniper's shot lands: an execution's blade, a crescent of light that sweeps down over the body; the body then
+ * breaks as its material dies, as every death does.
+ */
 final class SniperHitArt {
 
-    /** The execution: the cut's share of it, its length and slope, its shards and its red. */
-    private static final double EXECUTION_STRIKE = 0.18;
-    private static final double EXECUTION_CUT_CELLS = 0.62;
-    private static final double EXECUTION_CUT_DEGREES = 62;
-    private static final int EXECUTION_SHARDS = 10;
-    private static final Color EXECUTION_RED = new Color(0xe0202a);
-    private static final Color EXECUTION_STAIN = new Color(0x2a0508);
-    private static final Color EXECUTION_PALE = new Color(0xffb0a0);
-    private static final Color EXECUTION_HOT = new Color(0xffe8c0);
-    /** How flat the ring and stain lie on the ground: as flat as a lobbed shell's shadow. */
-    private static final double EXECUTION_GROUND_SQUASH = 0.55;
+    /** The blade sweeps over this share of the execution, then fades out by this one. */
+    private static final double SWEEP_SHARE = 0.35;
+    private static final double GONE_SHARE = 0.55;
+    /** How many places of its sweep the blade is kept in. */
+    private static final int SWEEP_STEPS = 12;
+    /** The circle the blade runs along, its arc, where it starts and how far it sweeps, in cells and degrees. */
+    private static final float RADIUS_CELLS = 0.42f;
+    private static final float ARC_DEGREES = 70;
+    private static final float START_DEGREES = 160;
+    private static final float SWEEP_DEGREES = 150;
+    private static final float GLOW_CELLS = 0.07f;
+    private static final float EDGE_CELLS = 0.025f;
+    private static final float GLOW_ALPHA = 0.25f;
+    private static final float EDGE_ALPHA = 0.95f;
+
+    private record Blade(int sweep, int scale) {
+    }
 
     private SniperHitArt() {
     }
 
-    private static BasicStroke round(double width) {
-        return new BasicStroke((float) width, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
-    }
-
-    /**
-     * The headsman's cut. A blade of white light slashes down across the body in the first instant, red at its edges.
-     * Under it, on the ground, a dark stain spreads and a crimson ring snaps out round the enemy's feet. Red-hot shards
-     * burst off both sides of the cut, fall, and go out where they land.
-     */
+    /** The blade's crescent, round the body's middle, while it sweeps and fades. */
     static void execution(Graphics2D g2, ExecutionDraw execution) {
-        double progress = execution.progress();
-        if (progress < 0 || progress >= 1) {
+        double p = execution.progress();
+        if (p < 0 || p >= GONE_SHARE) {
             return;
         }
-        double scale = execution.cellPixels();
-        double x = execution.x();
-        double groundY = execution.groundY();
-        double bodyLift = execution.bodyLift();
-        int seed = execution.seed();
-        double fade = progress < EXECUTION_STRIKE ? 1 : 1 - (progress - EXECUTION_STRIKE) / (1 - EXECUTION_STRIKE);
-        double spread = Math.sqrt(progress);
-        double stain = scale * (0.10 + 0.20 * spread);
-        g2.setColor(TowerLifeArt.faded(EXECUTION_STAIN, 0.55 * fade));
-        g2.fill(new Ellipse2D.Double(x - stain, groundY - stain * EXECUTION_GROUND_SQUASH, stain * 2,
-                stain * 2 * EXECUTION_GROUND_SQUASH));
-        double ring = scale * (0.14 + 0.40 * spread);
-        Ellipse2D ground = new Ellipse2D.Double(x - ring, groundY - ring * EXECUTION_GROUND_SQUASH, ring * 2,
-                ring * 2 * EXECUTION_GROUND_SQUASH);
-        g2.setStroke(new BasicStroke((float) (scale * (0.05 * (1 - progress) + 0.008))));
-        g2.setColor(TowerLifeArt.faded(EXECUTION_RED, 0.35 * fade));
-        g2.draw(ground);
-        g2.setStroke(new BasicStroke((float) (scale * (0.022 * (1 - progress) + 0.006))));
-        g2.setColor(TowerLifeArt.faded(BeingPainter.mix(EXECUTION_RED, EXECUTION_PALE, 0.3 * (1 - progress)), 0.9 * fade));
-        g2.draw(ground);
-        double y = groundY - bodyLift;
-        double cut = Math.toRadians(EXECUTION_CUT_DEGREES);
-        double cx = Math.cos(cut);
-        double cy = Math.sin(cut);
-        double half = scale * EXECUTION_CUT_CELLS / 2;
-        double drawn = Math.min(1, progress / EXECUTION_STRIKE);
-        double ax = x - cx * half;
-        double ay = y - cy * half;
-        Line2D.Double blade = new Line2D.Double(ax, ay, ax + cx * half * 2 * drawn, ay + cy * half * 2 * drawn);
-        TowerLifeArt.glow(g2, x, y, scale * 0.26 * (0.6 + 0.4 * drawn), EXECUTION_RED, 0.5 * fade);
-        g2.setStroke(round(scale * 0.075));
-        g2.setColor(TowerLifeArt.faded(EXECUTION_RED, 0.75 * fade));
-        g2.draw(blade);
-        g2.setStroke(round(scale * 0.030));
-        g2.setColor(TowerLifeArt.faded(Color.WHITE, fade));
-        g2.draw(blade);
-        if (progress < EXECUTION_STRIKE) {
-            return;
-        }
-        double flight = (progress - EXECUTION_STRIKE) / (1 - EXECUTION_STRIKE);
-        double out = Easing.out(flight);
-        for (int i = 0; i < EXECUTION_SHARDS; i++) {
-            double side = i % 2 == 0 ? 1 : -1;
-            double along = (TowerLifeArt.hash(seed, i) - 0.5) * 1.6;
-            double turn = (TowerLifeArt.hash(seed + 5L, i) - 0.5) * 0.9;
-            double nx = -cy * side + cx * turn;
-            double ny = cx * side + cy * turn;
-            double norm = Math.hypot(nx, ny);
-            nx /= norm;
-            ny /= norm;
-            double reach = scale * (0.12 + 0.42 * out) * (0.7 + 0.5 * TowerLifeArt.hash(seed + 9L, i));
-            double start = bodyLift - cy * half * along;
-            double toss = scale * 0.10 * TowerLifeArt.hash(seed + 13L, i);
-            double height = Math.max(0, start * (1 - flight) + toss * 4 * flight * (1 - flight));
-            double px = x + cx * half * along + nx * reach;
-            double py = groundY + ny * reach * EXECUTION_GROUND_SQUASH - height;
-            double landed = height <= 0 ? 1 : 0;
-            double size = scale * 0.05 * (1 - 0.5 * flight);
-            g2.setColor(TowerLifeArt.faded(BeingPainter.mix(EXECUTION_HOT, EXECUTION_RED, Math.min(1, flight * 1.8)),
-                    (1 - flight) * (1 - 0.3 * landed)));
-            Path2D.Double shard = new Path2D.Double();
-            shard.moveTo(px + nx * size * 1.8, py + ny * size * 1.8);
-            shard.lineTo(px - ny * size * 0.6, py + nx * size * 0.6);
-            shard.lineTo(px - nx * size, py - ny * size);
-            shard.lineTo(px + ny * size * 0.6, py - nx * size * 0.6);
-            shard.closePath();
-            g2.fill(shard);
-        }
+        int scale = Math.max(1, Math.round(execution.cellPixels()));
+        int sweep = (int) Math.round(Math.min(1, p / SWEEP_SHARE) * SWEEP_STEPS);
+        float alpha = (float) (1 - Math.max(0, (p - SWEEP_SHARE) / (GONE_SHARE - SWEEP_SHARE)));
+        float radius = RADIUS_CELLS * scale;
+        Composite composite = g2.getComposite();
+        g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.clamp(alpha, 0f, 1f)));
+        Stamps.paint(g2, new Blade(sweep, scale), execution.x(), execution.groundY() - execution.bodyLift(),
+                radius + GLOW_CELLS * scale, g -> {
+                    Arc2D.Float blade = new Arc2D.Float(-radius, -radius, radius * 2, radius * 2,
+                            START_DEGREES - SWEEP_DEGREES * sweep / SWEEP_STEPS, ARC_DEGREES, Arc2D.OPEN);
+                    g.setStroke(new BasicStroke(GLOW_CELLS * scale, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                    g.setColor(TowerLifeArt.faded(EffectLooks.color(EffectLook.EXECUTION_GLOW), GLOW_ALPHA));
+                    g.draw(blade);
+                    g.setStroke(new BasicStroke(EDGE_CELLS * scale, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                    g.setColor(TowerLifeArt.faded(EffectLooks.color(EffectLook.EXECUTION_EDGE), EDGE_ALPHA));
+                    g.draw(blade);
+                });
+        g2.setComposite(composite);
     }
 }

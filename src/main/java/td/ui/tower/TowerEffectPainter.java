@@ -50,15 +50,15 @@ public final class TowerEffectPainter {
                     splash.centerY(), splash.radius());
             case ShadowDraw shadow -> ObeliskGroundArt.sundial(g2, shadow);
             case WardOutlineDraw ward -> ObeliskGroundArt.wardOutline(g2, ward);
-            case RingDraw ring -> this.strokes.paintRing(g2, ring);
+            case RingDraw ring -> this.strokes.paintRing(g2, ring, scale);
             case TowerLifeDraw life -> TowerLifePainter.paint(g2, life, scale, light);
             case TowerMomentDraw moment -> this.moments.paint(g2, moment);
             case BulletDraw bullet -> SniperShotArt.bullet(g2, bullet);
             case LaserDraw laser -> SniperShotArt.laser(g2, laser);
             case ExecutionDraw execution -> SniperHitArt.execution(g2, execution);
             case FlameDraw flame -> FlameArt.paint(g2, flame);
-            case BlastDraw blast -> BlastArt.paint(g2, blast);
-            case SpellDraw spell -> this.spells.paint(g2, spell);
+            case BlastDraw blast -> BlastArt.paint(g2, blast, light);
+            case SpellDraw spell -> this.spells.paint(g2, spell, scale, light);
             case IceWakeDraw wake -> this.strokes.paintIceWake(g2, wake);
             case TowerStatusDraw status -> this.strokes.paintTowerStatus(g2, status);
             case RefundMarkDraw mark -> CashMark.paint(g2, mark.x(), mark.y(), mark.height());

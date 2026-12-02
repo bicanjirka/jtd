@@ -5,8 +5,10 @@ import td.ui.paint.Stamps;
 import td.ui.paint.Tones;
 import td.ui.render.BlastDraw;
 
+import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.Shape;
 import java.awt.Stroke;
@@ -84,15 +86,26 @@ final class ParticleArt {
         }
         Tones tones = Tones.of(p.color());
         double r = stepped(p.r());
-        double a = Math.round(p.alpha() * ALPHA_STEPS) / (double) ALPHA_STEPS;
-        Stamps.paint(g2, new PuffLook(r, p.color().getRGB(), a), (float) p.x(), (float) p.y(), r * 1.3, g -> {
-            g.setColor(faded(tones.shade(), a));
+        Composite composite = fading(g2, p.alpha());
+        Stamps.paint(g2, new PuffLook(r, p.color().getRGB()), (float) p.x(), (float) p.y(), r * 1.3, g -> {
+            g.setColor(tones.shade());
             g.fill(disc(r * PUFF_LIT_SHIFT, r * PUFF_SHADE_DROP, r));
-            g.setColor(faded(tones.highlight(), a));
+            g.setColor(tones.highlight());
             g.fill(disc(-r * PUFF_LIT_SHIFT * 0.5, -r * PUFF_LIT_SHIFT, r * 0.94));
-            g.setColor(faded(p.color(), a));
+            g.setColor(p.color());
             g.fill(disc(r * PUFF_LIT_SHIFT * 0.5, r * PUFF_LIT_SHIFT * 0.4, r * 0.86));
         });
+        g2.setComposite(composite);
+    }
+
+    /**
+     * Sets {@code g2} to paint at {@code alpha} (set, not multiplied), and returns the composite to put back: how strong
+     * a kept picture shows is the composite's, never part of its key.
+     */
+    private static Composite fading(Graphics2D g2, double alpha) {
+        Composite composite = g2.getComposite();
+        g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) Math.clamp(alpha, 0, 1)));
+        return composite;
     }
 
     /** Puffs back to front. */
@@ -122,25 +135,25 @@ final class ParticleArt {
         }
         double w = stepped(width);
         double h = stepped(height);
-        double a = Math.round(alpha * ALPHA_STEPS) / (double) ALPHA_STEPS;
-        Stamps.paint(g2, new FlameLook(w, h, a), (float) x, (float) baseY, Math.max(w, h) * 1.2, g -> {
-            g.setColor(faded(RED_FIRE, a * 0.9));
+        Composite composite = fading(g2, alpha);
+        Stamps.paint(g2, new FlameLook(w, h), (float) x, (float) baseY, Math.max(w, h) * 1.2, g -> {
+            g.setColor(faded(RED_FIRE, 0.9));
             g.fill(tongue(0, 0, w, h));
-            g.setColor(faded(ORANGE_FIRE, a));
+            g.setColor(ORANGE_FIRE);
             g.fill(tongue(0, 0, w * 0.68, h * 0.74));
-            g.setColor(faded(YELLOW_FIRE, a));
+            g.setColor(YELLOW_FIRE);
             g.fill(tongue(0, w * 0.05, w * 0.38, h * 0.45));
         });
+        g2.setComposite(composite);
     }
 
-    // Flames and puffs flicker every frame; their sizes and strengths come in steps, so their pictures are kept.
+    // Flames and puffs flicker every frame; their sizes come in steps, so their pictures are kept.
     private static final double SIZE_STEPS = 2;
-    private static final int ALPHA_STEPS = 16;
 
-    private record FlameLook(double width, double height, double alpha) {
+    private record FlameLook(double width, double height) {
     }
 
-    private record PuffLook(double r, int rgb, double alpha) {
+    private record PuffLook(double r, int rgb) {
     }
 
     private static double stepped(double size) {

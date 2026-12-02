@@ -58,6 +58,9 @@ public final class EffectLooks {
                 ramp(color(EffectLook.STORMCALLER_DETONATION), color(EffectLook.STORMCALLER_DETONATION_DARK)));
         ramps.put(EffectLook.HEXER_DETONATION,
                 ramp(color(EffectLook.HEXER_DETONATION), color(EffectLook.HEXER_DETONATION_DARK)));
+        ramps.put(EffectLook.BLAST_FIRE, ramp(color(EffectLook.BLAST_FIRE), new Color(0xf07a2a), new Color(0x5a5a62)));
+        ramps.put(EffectLook.CONCUSSION_DUST, ramp(color(EffectLook.CONCUSSION_DUST), new Color(0x7b6e5d)));
+        ramps.put(EffectLook.NAPALM_SMOKE, ramp(color(EffectLook.NAPALM_SMOKE), new Color(0x1e1a1a)));
         return ramps;
     }
 
@@ -116,6 +119,24 @@ public final class EffectLooks {
         colors.put(EffectLook.RUBY, new Color(0xd0, 0x40, 0x5a));
         colors.put(EffectLook.SHADE, new Color(0x9c, 0xa6, 0xb8));
         colors.put(EffectLook.SMOKE, new Color(190, 200, 210));
+        colors.put(EffectLook.BLAST_FIRE, new Color(0xffb84a));
+        colors.put(EffectLook.BLAST_CLOD, new Color(0x5a4a3c));
+        colors.put(EffectLook.BLAST_SCORCH, new Color(0x2a2220));
+        colors.put(EffectLook.SHRAPNEL_IRON, new Color(0x8a90a0));
+        colors.put(EffectLook.CONCUSSION_DUST, new Color(0xa49682));
+        colors.put(EffectLook.NAPALM_SMOKE, new Color(0xc8401c));
+        colors.put(EffectLook.NAPALM_RING, new Color(0xfff1c8));
+        colors.put(EffectLook.TAR_POOL, new Color(0x2a2236));
+        colors.put(EffectLook.TAR_GLOSS, new Color(0xa898c0));
+        colors.put(EffectLook.TAR_RING, new Color(0xc8b8e0));
+        colors.put(EffectLook.CRYO_FIELD, new Color(0x62869a));
+        colors.put(EffectLook.STONE_RING, new Color(0xd8d0c0));
+        colors.put(EffectLook.STORM_BLAST, new Color(0x8496ff));
+        colors.put(EffectLook.SHOCK_DARK, new Color(0x101418));
+        colors.put(EffectLook.SHOCK_RIM, new Color(0xc8d4ff));
+        colors.put(EffectLook.SHOCK_BONE, new Color(0xf0f0e8));
+        colors.put(EffectLook.EXECUTION_GLOW, new Color(0xff5a4a));
+        colors.put(EffectLook.EXECUTION_EDGE, new Color(0xfff0e8));
         return colors;
     }
 }

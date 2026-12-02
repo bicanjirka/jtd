@@ -52,5 +52,33 @@ public enum EffectLook implements ColorRole {
     MISSILE,
     RUBY,
     SHADE,
-    SMOKE
+    SMOKE,
+    /** A shell's fireball, hot as it bursts and cooling to smoke as it rises; the clods it throws; its scorch. */
+    BLAST_FIRE,
+    BLAST_CLOD,
+    BLAST_SCORCH,
+    /** Iron a shrapnel shell throws wide. */
+    SHRAPNEL_IRON,
+    /** A concussion's wall of dust, its lumps pale and its band dark. */
+    CONCUSSION_DUST,
+    /** Napalm's smoke rolling up from deep fire to black, and the hot rings of its reach. */
+    NAPALM_SMOKE,
+    NAPALM_RING,
+    /** A tar shell's pool, the gloss on it and the rings of its reach. */
+    TAR_POOL,
+    TAR_GLOSS,
+    TAR_RING,
+    /** A cryo shell's frost on the ground. */
+    CRYO_FIELD,
+    /** The hairline ring of a stone's reach. */
+    STONE_RING,
+    /** The Stormcaller's blast. */
+    STORM_BLAST,
+    /** A shocked body gone dark, its lit rim and its bones. */
+    SHOCK_DARK,
+    SHOCK_RIM,
+    SHOCK_BONE,
+    /** An execution's blade: its glow and its edge. */
+    EXECUTION_GLOW,
+    EXECUTION_EDGE
 }
