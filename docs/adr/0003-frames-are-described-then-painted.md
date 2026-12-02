@@ -36,6 +36,9 @@ build or check without a display.
   since painting is gated by the harness; image files still are not. Gradients go on fields and the ground only; what
   stands stays in flat tones.
 
+- Amended 2026-12-02 by [0034](0034-a-tower-is-a-painted-work.md): a tower is a painted work kept in layers, its
+  icon its board picture; foundations paint only the looks not yet ported.
+
 ## Consequences
 - A frame can be built and checked headless (`PreviewBoard`, `td.PerformanceHarness`).
 - Art changes are code changes, and they are reviewed and diffed like code.

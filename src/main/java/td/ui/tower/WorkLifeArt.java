@@ -1,0 +1,187 @@
+package td.ui.tower;
+
+import td.ui.being.BeingStamps;
+import td.ui.being.Placement;
+import td.ui.paint.RoleColors;
+import td.ui.paint.SceneLight;
+import td.ui.render.EffectLook;
+import td.ui.render.Palette;
+import td.ui.render.TowerLife;
+import td.ui.render.TowerPose;
+import td.ui.render.TowerSpriteDraw;
+
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.util.List;
+
+/**
+ * The life a work shows round its kept pictures, all of it stamps: its lamps breathing awake and low asleep, brighter as
+ * it gathers and on its act's beat, guttering while it is jammed; the dust of a tower placed or a tier bought; the glint
+ * over the part a node changed; a shot's flash at the muzzle.
+ */
+final class WorkLifeArt {
+
+    private static final double LIFT = TowerAnchors.LIFT;
+    /** A lamp asleep, and how much brighter it is awake, how far it breathes awake, and Tier IV's brighter lamp. */
+    private static final double LAMP_ASLEEP = 0.02;
+    private static final double LAMP_AWAKE = 0.38;
+    private static final double LAMP_BREATH = 0.06;
+    private static final double LAMP_BREATH_RATE = 2.1;
+    private static final double LAMP_GREAT = 0.15;
+    /** Over the last part of its reload an awake work gathers: its lamp brightens by up to this much. */
+    private static final double GATHER_FROM = 0.75;
+    private static final double GATHER = 0.3;
+    private static final double ACT = 0.3;
+    private static final double RISE_FLARE = 0.5;
+    /** A tier open and not bought beats the lamp twice, slowly, once a cycle of this many seconds. */
+    private static final double OPEN_CYCLE_SECONDS = 4;
+    private static final double OPEN_BEAT_SECONDS = 0.6;
+    private static final double OPEN_SECOND_BEAT_AT = 0.8;
+    private static final double OPEN_BEAT = 0.25;
+    /** A jammed lamp loses up to this much, flickering. */
+    private static final double GUTTER = 0.85;
+    private static final float BLINDED_DRAIN = 0.6f;
+    /** Dust puffs round a work landing on its cell or into a tier, spreading from its footprint out by this share. */
+    private static final int PUFFS = 5;
+    private static final double PUFF_SPREAD = 0.6;
+    private static final float PUFF_CELLS = 0.12f;
+    private static final float PUFF_ALPHA = 0.55f;
+    private static final double PUFF_SQUASH = 0.55;
+    /** The ring in the footing that lights once round when Tier IV opens. */
+    private static final double RING_REACH = 0.5;
+    private static final Color RING = WorkFooting.GOLD;
+    private static final double GLINT_REACH = 0.3;
+    private static final double GLINT_STRENGTH = 0.9;
+    private static final float FLASH_CELLS = 0.1f;
+
+    private WorkLifeArt() {
+    }
+
+    /** How much the part a node changed swells now: once, over its moment. */
+    static float glintSwell(TowerLife life) {
+        return life.glint() < 1f ? (float) Math.sin(Math.PI * life.glint()) : 0f;
+    }
+
+    /** {@code lamps} of {@code tower}'s work, a head's where {@code head} places it. */
+    static void lamps(Graphics2D g2, TowerSpriteDraw tower, Work work, List<Lamp> lamps, Placement head, int scale) {
+        double breathing = glow(tower);
+        double steady = tower.life().wake() * guttered(tower, 1);
+        double heading = tower.headingRadians();
+        double cos = Math.cos(heading);
+        double sin = Math.sin(heading);
+        for (int i = 0; i < lamps.size(); i++) {
+            Lamp lamp = lamps.get(i);
+            double strength = lamp.flame() == Lamp.Flame.GLOW ? breathing : steady;
+            if (lamp.onHead()) {
+                LampArt.glow(g2, lamp.color(), (float) (tower.centerX() + head.slideX() + (lamp.x() * cos - lamp.y() * sin)
+                        * scale), (float) (tower.centerY() + head.slideY() + (lamp.x() * sin + lamp.y() * cos
+                        - LIFT * lamp.z() * head.scaleY()) * scale), lamp.radius(), scale, strength);
+            } else {
+                LampArt.glow(g2, lamp.color(), (float) (tower.centerX() + lamp.x() * scale),
+                        (float) (tower.centerY() + (lamp.y() - LIFT * lamp.z()) * scale), lamp.radius(), scale, strength);
+            }
+        }
+    }
+
+    /** The moments round the work: dust as it lands, the Tier IV ring, a node's glint and a shot's flash. */
+    static void moments(Graphics2D g2, TowerSpriteDraw tower, Work work, Placement head, int scale, SceneLight light) {
+        float landing = Math.min(tower.buildProgress(), tower.riseProgress());
+        if (landing < 1f) {
+            dust(g2, tower, work, landing, scale, light);
+            if (tower.riseProgress() < 1f && tower.tier() == WorkPose.TIERS - 1) {
+                LampArt.glow(g2, RING, tower.centerX(), (float) (tower.centerY() - LIFT * work.anchors().top() * 0.5 * scale),
+                        RING_REACH, scale, 1 - tower.riseProgress());
+            }
+        }
+        TowerLife life = tower.life();
+        if (life.glint() < 1f) {
+            glint(g2, tower, work, head, life, scale);
+        }
+        TowerPose pose = tower.pose();
+        if (pose.flash() && work.anchors().muzzle() > 0) {
+            double heading = tower.headingRadians();
+            double along = work.anchors().muzzle();
+            BeingStamps.paint(g2, BeingStamps.Motif.FLASH, EffectLook.LIGHT_HIGH, 0,
+                    (float) (tower.centerX() + head.slideX() + Math.cos(heading) * along * scale),
+                    (float) (tower.centerY() + head.slideY() + (Math.sin(heading) * along
+                            - LIFT * work.anchors().muzzleHeight()) * scale), FLASH_CELLS, scale, light,
+                    Math.clamp(pose.recoil(), 0f, 1f));
+        }
+    }
+
+    /** How strong a work's breathing lamp burns now, 0..1. */
+    private static double glow(TowerSpriteDraw tower) {
+        TowerLife life = tower.life();
+        TowerPose pose = tower.pose();
+        double wake = life.wake();
+        double s = tower.lifeSeconds();
+        double glow = LAMP_ASLEEP + LAMP_AWAKE * wake + LAMP_BREATH * wake * Math.sin(s * LAMP_BREATH_RATE)
+                + (tower.tier() == WorkPose.TIERS - 1 ? LAMP_GREAT : 0);
+        if (wake > 0.5 && pose.reload() > GATHER_FROM && pose.reload() < 1f) {
+            glow += GATHER * (pose.reload() - GATHER_FROM) / (1 - GATHER_FROM);
+        }
+        if (pose.flash()) {
+            glow += ACT;
+        }
+        glow += RISE_FLARE * (1 - tower.riseProgress());
+        if (tower.upgradeReady()) {
+            double phase = s % OPEN_CYCLE_SECONDS;
+            double beat = phase < OPEN_BEAT_SECONDS ? phase : phase - OPEN_SECOND_BEAT_AT;
+            if (beat >= 0 && beat < OPEN_BEAT_SECONDS) {
+                glow += OPEN_BEAT * Math.sin(Math.PI * beat / OPEN_BEAT_SECONDS);
+            }
+        }
+        return Math.clamp(guttered(tower, glow), 0, 1);
+    }
+
+    /** {@code strength} as a jam or blinding leaves it: low, and flickering. */
+    private static double guttered(TowerSpriteDraw tower, double strength) {
+        TowerLife life = tower.life();
+        double drained = Math.max(life.drained(), life.blinded() ? BLINDED_DRAIN : 0f);
+        if (drained <= 0) {
+            return strength;
+        }
+        double s = tower.lifeSeconds();
+        double flicker = 0.6 + 0.4 * Math.abs(Math.sin(s * 23) * Math.sin(s * 7.3));
+        return strength * (1 - GUTTER * drained * flicker);
+    }
+
+    private static void dust(Graphics2D g2, TowerSpriteDraw tower, Work work, float landing, int scale,
+                             SceneLight light) {
+        double ring = work.footprint() * (1 + PUFF_SPREAD * landing) * scale;
+        float alpha = PUFF_ALPHA * (1f - landing);
+        for (int i = 0; i < PUFFS; i++) {
+            double bearing = 2 * Math.PI * (i + 0.5) / PUFFS;
+            BeingStamps.paint(g2, BeingStamps.Motif.PUFF, EffectLook.STONE, 0,
+                    (float) (tower.centerX() + Math.cos(bearing) * ring),
+                    (float) (tower.centerY() + Math.sin(bearing) * ring * PUFF_SQUASH), PUFF_CELLS, scale, light, alpha,
+                    i % BeingStamps.POSES);
+        }
+    }
+
+    /** A glint in the node's slot colour over the part it changed. */
+    private static void glint(Graphics2D g2, TowerSpriteDraw tower, Work work, Placement head, TowerLife life, int scale) {
+        WorkAnchors anchors = work.anchors();
+        double z = switch (life.glintPart()) {
+            case FOOTING -> WorkFooting.top(tower.tier()) / 2;
+            case BODY -> anchors.pivotHeight() / 2;
+            case HEAD -> anchors.pivotHeight();
+            case LAMP -> anchors.top();
+        };
+        boolean onHead = life.glintPart() == TowerLife.GlintPart.HEAD;
+        float x = tower.centerX() + (onHead ? head.slideX() : 0f);
+        float y = tower.centerY() + (onHead ? head.slideY() : 0f);
+        LampArt.glow(g2, slotColour(life.glintPart()), x, (float) (y - LIFT * z * scale), GLINT_REACH, scale,
+                GLINT_STRENGTH * Math.sin(Math.PI * life.glint()));
+    }
+
+    /** The colour of the slot a part's nodes sit in: Base the footing, Head the head, Core the body, Special the lamp. */
+    private static Color slotColour(TowerLife.GlintPart part) {
+        return RoleColors.colorFor(switch (part) {
+            case FOOTING -> Palette.TOWER_UPGRADE_TIER_0;
+            case HEAD -> Palette.TOWER_UPGRADE_TIER_1;
+            case LAMP -> Palette.TOWER_UPGRADE_TIER_2;
+            case BODY -> Palette.TOWER_UPGRADE_TIER_3;
+        });
+    }
+}

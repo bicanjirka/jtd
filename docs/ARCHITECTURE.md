@@ -133,7 +133,7 @@ The UI is one package per subject, each importing only those above it in this ta
 | `td.ui.paint` | what every painter shares: role colours, tones and type, light, kept pictures, pictograms |
 | `td.ui.being` | the beings' painter: a being's masses, how they are painted, and the pictures kept of them |
 | `td.ui.enemy` | an enemy's frame builder, looks, sprites and painters |
-| `td.ui.tower` | a tower's builders, foundations, sprites and art; its projectiles and zones |
+| `td.ui.tower` | a tower's builders, works, sprites and art (and the foundations of looks not yet ported); its projectiles and zones |
 | `td.ui.control` | the controls panels are made of |
 | `td.ui.sheet` | an info sheet's text, layout and pane; tooltips and the question popup |
 | `td.ui.upgrade` | the upgrade tree: plan, layout, painter and panel |
@@ -147,14 +147,15 @@ A builder and the painter of what it describes sit in one package and meet only 
 | `CellFrameBuilder` | the placement or selection highlight | one `CellHighlight` and its cell |
 | `ZoneFrameBuilder` | ground zones as one patch per kind, under everything that stands | — |
 | `EnemyFrameBuilder` | bodies, death fades, overlays | `EnemyMobVisitor` |
-| `TowerSpriteFrameBuilder` | tower look, tier, head heading, upgrade arrow | `TowerVisitor` |
+| `TowerSpriteFrameBuilder` | tower look, tier, pose, head heading, upgrade arrow, life (wake, drained, glint, change); towers sinking away | `TowerVisitor` |
 | `TowerEffectFrameBuilder` | beams, blasts, pulses, auras, cones, each through its kind's `*EffectFrameBuilder` | `TowerVisitor` |
 | `ProjectileFrameBuilder` | shells and missiles in flight | a `switch` over the sealed `Projectile` |
 | `PathMarkerFrameBuilder` | the path trail and moving chevrons | geometry only |
 
 - All art is vector, keyed by a role, each role a table of rows: `EnemyLook` for enemy bodies (a being per look,
   `EnemyBeings`, and `EnemyLooks` for what every look shares),
-  `TowerLook` for towers (`TowerLooks`, `TowerIcons`, `TowerFoundations`), `MarkerLook` for marks on and round them
+  `TowerLook` for towers (`TowerLooks`, `TowerIcons`, a family's works listed in `TowerWorks`, and `TowerFoundations`
+  for a look no family draws yet), `MarkerLook` for marks on and round them
   (`MarkerLooks`), `ZoneLook` for zones and fields (`ZoneLooks`, and `ZoneDetails` beside their painter), `EffectLook` for
   what towers send and do (`EffectLooks`), and `Palette` for interface tones.
 - Positions interpolate between the last two ticks. Cosmetics run on the wall clock.
@@ -166,7 +167,8 @@ A builder and the painter of what it describes sit in one package and meet only 
 - The live enemy info sheet is built with the frame and travels in it.
 - Records: [0003](adr/0003-frames-are-described-then-painted.md),
   [0018](adr/0018-board-looks-are-role-tables.md) (looks as tables per role), [0026](adr/0026-each-level-has-its-own-light.md), [0027](adr/0027-the-presentation-times-its-moments.md),
-  [0033](adr/0033-beings-are-painted-by-one-hand.md) (one painter and kept pictures for every being).
+  [0033](adr/0033-beings-are-painted-by-one-hand.md) (one painter and kept pictures for every being),
+  [0034](adr/0034-a-tower-is-a-painted-work.md) (a tower as a work in kept layers, its life derived in the frame build).
 
 ## 6. Levels and paths
 

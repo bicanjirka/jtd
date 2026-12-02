@@ -169,10 +169,6 @@ final class TowerFoundations {
     /** A look's builder; {@code stillBody} when its body is the same in every pose, so only its head is built again. */
     private record Row(Builder builder, boolean stillBody) {
 
-        static Row aiming(Builder builder) {
-            return new Row(builder, true);
-        }
-
         static Row posed(Builder builder) {
             return new Row(builder, false);
         }
@@ -219,8 +215,9 @@ final class TowerFoundations {
     static <V> Map<TowerLook, V> checkedComplete(Map<TowerLook, V> rows) {
         Set<TowerLook> missing = EnumSet.allOf(TowerLook.class);
         missing.removeAll(rows.keySet());
+        missing.removeIf(look -> TowerWorks.designOf(look).isPresent());
         if (!missing.isEmpty()) {
-            throw new IllegalStateException("Tower looks without a foundation: " + missing);
+            throw new IllegalStateException("Tower looks without a foundation or a work: " + missing);
         }
         return rows;
     }
@@ -239,7 +236,6 @@ final class TowerFoundations {
 
     private static Map<TowerLook, Row> rows() {
         Map<TowerLook, Row> rows = new EnumMap<>(TowerLook.class);
-        rows.put(TowerLook.SNIPER, Row.aiming(SniperFoundation::sniper));
         rows.put(TowerLook.BURST, Row.posed(BurstFoundation::thrower));
         rows.put(TowerLook.STORMCALLER, Row.posed((tier, pose) -> BurstFoundation.stormcaller(Math.max(1, tier), pose)));
         rows.put(TowerLook.HEXER, Row.posed((tier, pose) -> BurstFoundation.hexer(Math.max(1, tier), pose)));

@@ -1,0 +1,365 @@
+package td.ui.tower;
+
+import td.ui.being.Being;
+import td.ui.being.BeingPainter;
+import td.ui.being.BeingPictures;
+import td.ui.being.Placement;
+import td.ui.being.Skin;
+import td.ui.paint.SceneLight;
+import td.ui.paint.Stamps;
+import td.ui.render.TowerLife;
+import td.ui.render.TowerLook;
+import td.ui.render.TowerPose;
+import td.ui.render.TowerSpriteDraw;
+import td.util.ThreadConfined;
+
+import java.awt.Graphics2D;
+import java.awt.Rectangle;
+import java.awt.RenderingHints;
+import java.awt.geom.AffineTransform;
+import java.awt.image.BufferedImage;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Paints a tower drawn as a {@link Work}, in layers of kept pictures: its shadow on the ground, its body (the footing
+ * in it), the head turned to its aim, the marks of the cues it holds now, and its lamps as stamps. A moment moves a
+ * picture rather than making one: a shot slides the head back and swells it, a tower placed or a tier bought squashes
+ * the whole and lets it rise, a jam sags the head and gutters the lamp. Between the two stances it fades from the one
+ * asleep to the one awake.
+ */
+@ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
+final class WorkSprites {
+
+    private static final BeingPictures PICTURES = new BeingPictures(16_000_000L);
+    /** Every work's picture is painted from one seed: pictures are kept without one, so the first would win anyway. */
+    private static final long SEED = 7;
+    /** Past this many beings known by their identity the memo starts over. */
+    private static final int KNOWN_BEINGS = 4096;
+    private static final Map<Being, Integer> ARTS = new IdentityHashMap<>();
+    /** A paint that took less than this has time left to paint pictures wanted soon. */
+    private static final long WARM_BELOW_NANOS = 8_000_000L;
+    private static final long WARM_NANOS = 2_000_000L;
+    /** One tower in this many asks in a paint for the pictures its head will want next. */
+    private static final int WANTING_EVERY = 8;
+
+    /** The head settles past where it rests by this share of its slide before it comes back. */
+    private static final double SETTLE_OVERSHOOT = 0.12;
+    /** A jammed head sags this far, in cells. */
+    private static final double SAG = 0.035;
+    /** A head whose pick changed a cue dips this far and rises, in cells. */
+    private static final double DIP = 0.12;
+    /** A part a node changed swells this much once. */
+    private static final double GLINT_SWELL = 0.06;
+    /** Between the stances only a wake this far from either end is painted as both. */
+    private static final float FADE_EDGE = 0.02f;
+    private static final float FULL = 1f;
+
+    /** An icon shows the tower at this tier, a step under it, so it reads as standing; its ground lies this far down. */
+    private static final int ICON_TIER = 1;
+    private static final double ICON_GROUND = 0.62;
+    private static final double ICON_CELL = 0.62;
+    /** What fainter than this at an icon's edge is a soft rim, cropped away. */
+    private static final int ICON_EDGE_ALPHA = 40;
+    private static final int KEPT_ICONS = 64;
+    private static final Map<IconKey, BufferedImage> ICONS = new LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<IconKey, BufferedImage> eldest) {
+            return this.size() > KEPT_ICONS;
+        }
+    };
+
+    private static long paintStart;
+    private static long paints;
+
+    private WorkSprites() {
+    }
+
+    /** Opens a paint of the board: notes when it started. The board's allowance is opened by its one bracket. */
+    static void beginPaint() {
+        paintStart = System.nanoTime();
+        paints++;
+    }
+
+    /** Ends the paint: paints pictures wanted soon while the paint left time, and closes the board's allowance. */
+    static void endPaint() {
+        PICTURES.warm(System.nanoTime() - paintStart < WARM_BELOW_NANOS ? WARM_NANOS : 0L);
+    }
+
+    /** {@code tower}, which {@code design} draws, as it stands this frame. */
+    static void paint(Graphics2D g2, TowerSpriteDraw tower, WorkDesign design, int scale, SceneLight light) {
+        TowerLife life = tower.life();
+        WorkPose pose = WorkPose.of(tower, design);
+        Work work = TowerWorks.of(pose);
+        WorkDress dress = design.dressed(work, pose, tower);
+        Squash squash = Squash.of(tower);
+        float alpha = squash.alpha();
+        float glint = WorkLifeArt.glintSwell(life);
+        float bodySwell = (float) (1 + GLINT_SWELL * (life.glintPart() == TowerLife.GlintPart.HEAD ? 0 : glint));
+        Placement body = Placement.at(tower.centerX(), tower.centerY(), scale, 0, 1, SEED)
+                .squashed(squash.wide() * bodySwell, squash.high() * bodySwell);
+        PICTURES.paint(g2, artOf(work.body()), body, Skin.SOLID, light, alpha);
+        Placement head = headPlacement(tower, work, dress, squash, scale);
+        boolean facesViewer = Math.sin(tower.headingRadians()) > 0;
+        paintMarks(g2, dress.marks(), head, light, alpha, facesViewer, true);
+        work.head().ifPresent(turning -> paintHead(g2, tower, pose, turning, head, light, alpha));
+        paintMarks(g2, dress.marks(), head, light, alpha, facesViewer, false);
+        work.front().ifPresent(standing -> PICTURES.paint(g2, artOf(standing), body, Skin.SOLID, light, alpha));
+        WorkLifeArt.lamps(g2, tower, work, dress.lamps(), head, scale);
+        WorkLifeArt.moments(g2, tower, work, head, scale, light);
+        if ((paints + tower.boardX() * 31L + tower.boardY()) % WANTING_EVERY == 0) {
+            want(tower, design, pose, work, head, light);
+        }
+    }
+
+    /** The soft shadow a work casts on the ground, as wide as its footing, spreading as a placed tower lands. */
+    static void paintShadow(Graphics2D g2, TowerSpriteDraw tower, int scale, SceneLight light) {
+        Squash squash = Squash.of(tower);
+        int spread = (int) Math.round(WorkFooting.footprint(tower.tier()) * squash.wide() * ShadowLook.STEPS);
+        double footprint = spread / (double) ShadowLook.STEPS;
+        Stamps.paint(g2, new ShadowLook(spread, scale, light), tower.centerX(), tower.centerY(),
+                (footprint * 1.6 + 0.2) * scale,
+                g -> BeingPainter.paint(g, new Being(List.of(), 0, footprint), 0, scale, light, SEED));
+    }
+
+    /** One kept shadow: how far it spreads in steps, the board's scale, and the light it falls in. */
+    private record ShadowLook(int spread, int scale, SceneLight light) {
+
+        static final int STEPS = 32;
+    }
+
+    /**
+     * {@code look} at {@code tier} at rest, its head turned to {@code heading}, its ground centre at the pen's origin,
+     * a cell a unit: what a panel or a sheet shows. Painted whole, not kept: a panel paints it into a picture it keeps.
+     */
+    static void paintStill(Graphics2D g2, TowerLook look, WorkDesign design, int tier, double heading, SceneLight light) {
+        Work work = TowerWorks.of(WorkPose.of(look, tier, TowerPose.idle(), WorkPose.Stance.AWAKE, design));
+        AffineTransform pen = g2.getTransform();
+        // A being is painted at its size in pixels, not drawn small and blown up, so its edges stay fine.
+        double cell = Math.max(1e-6, Math.hypot(pen.getScaleX(), pen.getShearY()));
+        g2.scale(1 / cell, 1 / cell);
+        BeingPainter.paint(g2, new Being(List.of(), 0, work.footprint()), 0, cell, light, SEED);
+        paintStanding(g2, work, heading, cell, light);
+        g2.setTransform(pen);
+    }
+
+    /** {@code work}'s body, its head turned to {@code heading}, and what stands before them, at a cell {@code cell} wide. */
+    private static void paintStanding(Graphics2D g2, Work work, double heading, double cell, SceneLight light) {
+        BeingPainter.paint(g2, work.body(), 0, cell, light, SEED);
+        work.head().ifPresent(turning -> BeingPainter.paint(g2, turning, facingOf(heading, work.headFacings())
+                * 2 * Math.PI / work.headFacings(), cell, light, SEED));
+        work.front().ifPresent(standing -> BeingPainter.paint(g2, standing, 0, cell, light, SEED));
+    }
+
+    /**
+     * {@code look}'s board picture as an icon, centred on the pen and fitted into a square {@code box} wide: what the
+     * toolbar's tile and the Info pane show. Kept per look and size, since a panel paints it again and again.
+     */
+    static void paintIcon(Graphics2D g2, TowerLook look, WorkDesign design, double box) {
+        AffineTransform pen = g2.getTransform();
+        double device = box * Math.max(1.0, Math.hypot(pen.getScaleX(), pen.getShearY()));
+        IconKey key = new IconKey(look, (int) Math.ceil(device));
+        BufferedImage icon;
+        synchronized (ICONS) {
+            icon = ICONS.computeIfAbsent(key, k -> drawnIcon(look, design, k.side()));
+        }
+        double fit = box / Math.max(icon.getWidth(), icon.getHeight());
+        g2.scale(fit, fit);
+        g2.drawImage(icon, -icon.getWidth() / 2, -icon.getHeight() / 2, null);
+        g2.setTransform(pen);
+    }
+
+    private record IconKey(TowerLook look, int side) {
+    }
+
+    /** The still picture of {@code look} cropped to what it paints, about {@code side} device pixels across. */
+    private static BufferedImage drawnIcon(TowerLook look, WorkDesign design, int side) {
+        int room = side * 2;
+        BufferedImage canvas = new BufferedImage(room, room, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = canvas.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.translate(room / 2.0, room * ICON_GROUND);
+        Work work = TowerWorks.of(WorkPose.of(look, ICON_TIER, TowerPose.idle(), WorkPose.Stance.AWAKE, design));
+        paintStanding(g, work, TowerSprites.STILL_HEADING, side * ICON_CELL, SceneLight.none());
+        g.dispose();
+        Rectangle painted = paintedBounds(canvas);
+        return painted.isEmpty() ? canvas
+                : canvas.getSubimage(painted.x, painted.y, painted.width, painted.height);
+    }
+
+    private static Rectangle paintedBounds(BufferedImage image) {
+        int left = image.getWidth();
+        int right = -1;
+        int top = image.getHeight();
+        int bottom = -1;
+        for (int y = 0; y < image.getHeight(); y++) {
+            for (int x = 0; x < image.getWidth(); x++) {
+                if (image.getRGB(x, y) >>> 24 > ICON_EDGE_ALPHA) {
+                    left = Math.min(left, x);
+                    right = Math.max(right, x);
+                    top = Math.min(top, y);
+                    bottom = y;
+                }
+            }
+        }
+        return right < 0 ? new Rectangle() : new Rectangle(left, top, right - left + 1, bottom - top + 1);
+    }
+
+    /**
+     * {@code look} at {@code tier} sinking into its footing {@code gone} of the way (0 standing, 1 gone), centred at
+     * {@code x, y}, its head turned to {@code heading}: a tower sold, or the look a pick left.
+     */
+    static void paintSinking(Graphics2D g2, TowerLook look, WorkDesign design, int tier, float x, float y, double heading,
+                             float gone, int scale, SceneLight light) {
+        Work work = TowerWorks.of(WorkPose.of(look, tier, TowerPose.idle(), WorkPose.Stance.AWAKE, design));
+        float alpha = Math.clamp(1.6f * (1f - gone), 0f, 1f);
+        float wide = 1f + 0.25f * gone;
+        float high = 1f - 0.6f * gone;
+        PICTURES.paint(g2, artOf(work.body()), Placement.at(x, y, scale, 0, 1, SEED).squashed(wide, high), Skin.SOLID,
+                light, alpha);
+        work.head().ifPresent(turning -> PICTURES.paint(g2, artOf(turning), Placement.at(x, y, scale,
+                facingOf(heading, work.headFacings()), work.headFacings(), SEED).squashed(wide, high), Skin.SOLID, light,
+                alpha));
+    }
+
+    /**
+     * The head as this frame places it: turned to its aim; slid back and swelled by a shot, settling with one small
+     * overshoot; shaken, sagged by a jam, dipped by a pick; squashed with the whole.
+     */
+    private static Placement headPlacement(TowerSpriteDraw tower, Work work, WorkDress dress, Squash squash, int scale) {
+        TowerPose pose = tower.pose();
+        TowerLife life = tower.life();
+        double heading = tower.headingRadians();
+        double settle = pose.reload() < 1f
+                ? SETTLE_OVERSHOOT * Math.sin(Math.PI * Math.clamp((pose.reload() - 0.2) / 0.5, 0, 1)) : 0;
+        double back = (pose.recoil() - settle) * dress.kick() * work.anchors().recoilSlide();
+        double along = dress.shakeAlong() - back;
+        double across = dress.shakeAcross();
+        double down = SAG * Math.max(life.drained(), life.blinded() ? 1f : 0f)
+                + (life.changedFrom().isEmpty() ? DIP * Math.sin(Math.PI * life.change()) : 0);
+        // A recoil only slides the head: a swollen picture is a scaled blit, many times dearer than a placed one.
+        float swell = (float) (1 + GLINT_SWELL * (life.glintPart() == TowerLife.GlintPart.HEAD
+                ? WorkLifeArt.glintSwell(life) : 0));
+        double cos = Math.cos(heading);
+        double sin = Math.sin(heading);
+        return Placement.at(tower.centerX(), tower.centerY(), scale, facingOf(heading, work.headFacings()),
+                        work.headFacings(), SEED)
+                .squashed(squash.wide() * swell, squash.high() * swell)
+                .slid((float) ((along * cos - across * sin) * scale),
+                        (float) ((along * sin + across * cos + down) * scale));
+    }
+
+    /** The head in its stance; while it wakes or falls asleep, the one asleep under the one awake fading in. */
+    private static void paintHead(Graphics2D g2, TowerSpriteDraw tower, WorkPose pose, Being turning, Placement at,
+                                  SceneLight light, float alpha) {
+        float wake = tower.life().wake();
+        if (wake <= FADE_EDGE || wake >= FULL - FADE_EDGE) {
+            PICTURES.paint(g2, artOf(turning), at, Skin.SOLID, light, alpha);
+            return;
+        }
+        TowerWorks.of(pose.in(WorkPose.Stance.ASLEEP)).head()
+                .ifPresent(asleep -> PICTURES.paint(g2, artOf(asleep), at, Skin.SOLID, light, alpha));
+        TowerWorks.of(pose.in(WorkPose.Stance.AWAKE)).head()
+                .ifPresent(awake -> PICTURES.paint(g2, artOf(awake), at, Skin.SOLID, light, alpha * wake));
+    }
+
+    /**
+     * The marks under the head ({@code under}: those that trail behind it while it faces the viewer) or over it (every
+     * other).
+     */
+    private static void paintMarks(Graphics2D g2, List<WorkMark> marks, Placement at, SceneLight light, float alpha,
+                                   boolean facesViewer, boolean under) {
+        for (int i = 0; i < marks.size(); i++) {
+            WorkMark mark = marks.get(i);
+            if (mark.beneath(facesViewer) == under) {
+                PICTURES.paint(g2, artOf(mark.being()), at, Skin.SOLID, light, alpha);
+            }
+        }
+    }
+
+    /** Asks for the head's neighbouring turns, and near a new tier for its body and head, before they are shown. */
+    private static void want(TowerSpriteDraw tower, WorkDesign design, WorkPose pose, Work work, Placement head,
+                             SceneLight light) {
+        work.head().ifPresent(turning -> {
+            int art = artOf(turning);
+            PICTURES.want(art, turned(head, 1), Skin.SOLID, light);
+            PICTURES.want(art, turned(head, -1), Skin.SOLID, light);
+        });
+        if (tower.life().nextTierNear() && pose.tier() < WorkPose.TIERS - 1) {
+            Work next = TowerWorks.of(WorkPose.of(tower.look(), pose.tier() + 1, tower.pose(), pose.stance(), design));
+            PICTURES.want(artOf(next.body()), Placement.at(head.x(), head.y(), head.scale(), 0, 1, SEED), Skin.SOLID,
+                    light);
+            next.head().ifPresent(turning -> PICTURES.want(artOf(turning), head, Skin.SOLID, light));
+        }
+    }
+
+    private static Placement turned(Placement at, int by) {
+        return Placement.at(at.x(), at.y(), at.scale(), Math.floorMod(at.facing() + by, at.facings()), at.facings(), SEED);
+    }
+
+    /** The step of {@code facings} nearest {@code heading}. */
+    static int facingOf(double heading, int facings) {
+        return Math.floorMod((int) Math.round(heading / (2 * Math.PI) * facings), facings);
+    }
+
+    private static int artOf(Being being) {
+        Integer known = ARTS.get(being);
+        if (known != null) {
+            return known;
+        }
+        if (ARTS.size() > KNOWN_BEINGS) {
+            ARTS.clear();
+        }
+        int art = PICTURES.art(being);
+        ARTS.put(being, art);
+        return art;
+    }
+
+    /**
+     * How a moment squashes the whole work round its ground centre ({@code wide} across, {@code high} up) and how
+     * opaque it is: a tower placed lands squat and wide, rises past its height and settles; a tier bought does the
+     * same; a pick that changed the look rises out of the footing.
+     */
+    record Squash(float wide, float high, float alpha) {
+
+        private static final Squash NONE = new Squash(1f, 1f, 1f);
+        /** A landing's shape at its start and at its peak, and where its peak falls. */
+        private static final float LANDED_WIDE = 1.12f;
+        private static final float LANDED_HIGH = 0.72f;
+        private static final float PEAK_WIDE = 0.96f;
+        private static final float PEAK_HIGH = 1.08f;
+        private static final float PEAK_AT = 0.55f;
+        /** A tower placed is fully there by this share of its landing. */
+        private static final float FADE_IN = 0.2f;
+
+        static Squash of(TowerSpriteDraw tower) {
+            if (tower.buildProgress() < 1f) {
+                return landing(tower.buildProgress(), Math.min(1f, tower.buildProgress() / FADE_IN));
+            }
+            if (tower.riseProgress() < 1f) {
+                return landing(tower.riseProgress(), 1f);
+            }
+            TowerLife life = tower.life();
+            if (life.changedFrom().isPresent() && life.change() < 1f) {
+                return new Squash(1f, 0.3f + 0.7f * life.change(), 1f);
+            }
+            return NONE;
+        }
+
+        private static Squash landing(float t, float alpha) {
+            if (t < PEAK_AT) {
+                float s = smooth(t / PEAK_AT);
+                return new Squash(LANDED_WIDE + (PEAK_WIDE - LANDED_WIDE) * s, LANDED_HIGH + (PEAK_HIGH - LANDED_HIGH) * s,
+                        alpha);
+            }
+            float s = smooth((t - PEAK_AT) / (1f - PEAK_AT));
+            return new Squash(PEAK_WIDE + (1f - PEAK_WIDE) * s, PEAK_HIGH + (1f - PEAK_HIGH) * s, alpha);
+        }
+
+        private static float smooth(float t) {
+            return t * t * (3f - 2f * t);
+        }
+    }
+}

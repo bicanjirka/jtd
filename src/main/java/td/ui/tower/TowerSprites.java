@@ -32,10 +32,12 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Paints a tower in the raised view: a body of lit parts, the head it aims, a soft shadow on the ground and the lights
- * that keep it alive while it idles. A body is tens of parts, so each is drawn once into a picture per tier, pose and
- * zoom and kept; a head is kept per heading step too. Placing a picture is all a still tower costs a frame; only its
- * lights, a tier's rise and a tower settling onto its cell are painted live.
+ * Paints a tower in the raised view. A look a family draws as a work ({@link TowerWorks}) is painted in its layers by
+ * {@link WorkSprites}; every other look is painted here by its foundation, as before the works, at its tier up to
+ * Tier III, until its family is ported. A foundation is a body of lit parts, the head it aims, a soft shadow on the
+ * ground and the lights that keep it alive while it idles; each part list is drawn once into a picture per tier, pose
+ * and zoom and kept, a head per heading step too. Only its lights, a tier's rise and a tower settling onto its cell are
+ * painted live.
  */
 public final class TowerSprites {
 
@@ -85,10 +87,12 @@ public final class TowerSprites {
     private static final Color BUILD_DUST = new Color(0xb9bcc8);
 
     /** Where a head points in a still picture, and the room a tower takes in one, in cells. */
-    private static final double STILL_HEADING = Math.toRadians(-35);
+    static final double STILL_HEADING = Math.toRadians(-35);
     private static final double STILL_ROOM_CELLS = 2.0;
     private static final double DRAINED_LIGHT = 0.62;
     private static final double DRAINED_ALPHA = 0.75;
+    /** A foundation sinking away shrinks by this share of its size. */
+    private static final float SINK_SHRINK = 0.5f;
 
     private static final Map<Key, Sprite> SPRITES = new ConcurrentHashMap<>();
     /** Every shell kind's drawing at the bore's size, built once: the kinds are few and never change. */
@@ -137,8 +141,23 @@ public final class TowerSprites {
         }
     }
 
-    /** The soft shadow a foundation casts on the ground, down and to the right; it grows as a placed tower settles. */
+    /** Opens a paint of the board; the board's one bracket calls it with the enemies' own. */
+    public static void beginPaint() {
+        WorkSprites.beginPaint();
+    }
+
+    /** Ends the paint {@link #beginPaint} opened: what time it left goes to pictures wanted soon. */
+    public static void endPaint() {
+        WorkSprites.endPaint();
+    }
+
+    /** The soft shadow a tower casts on the ground, down and to the right; it grows as a placed tower settles. */
     static void paintShadow(Graphics2D g2, TowerSpriteDraw tower, int scale, SceneLight light) {
+        TowerWorks.designOf(tower.look()).ifPresentOrElse(_ -> WorkSprites.paintShadow(g2, tower, scale, light),
+                () -> paintFoundationShadow(g2, tower, scale, light));
+    }
+
+    private static void paintFoundationShadow(Graphics2D g2, TowerSpriteDraw tower, int scale, SceneLight light) {
         double footprint = TowerFoundations.footprint(tower.tier()) * scale * settled(tower.buildProgress());
         Color colour = light.shadowOf(SHADOW_ALPHA);
         if (tower.buildProgress() < 1f) {
@@ -166,6 +185,33 @@ public final class TowerSprites {
      * colour that runs out past the cell's edge, and sparks. A tower just placed grows out of its cell and settles.
      */
     public static void paint(Graphics2D g2, TowerSpriteDraw tower, int scale, SceneLight light) {
+        TowerWorks.designOf(tower.look()).ifPresentOrElse(design -> paintWork(g2, tower, design, scale, light),
+                () -> paintFoundation(g2, tower, scale, light));
+    }
+
+    /** A work; while a pick changes its look, the look it leaves sinks into the footing under the one that rises. */
+    private static void paintWork(Graphics2D g2, TowerSpriteDraw tower, WorkDesign design, int scale, SceneLight light) {
+        float change = tower.life().change();
+        if (change < 1f) {
+            tower.life().changedFrom().ifPresent(left -> paintSinking(g2, left, tower.tier(), tower.centerX(),
+                    tower.centerY(), tower.headingRadians(), change, scale, light));
+        }
+        WorkSprites.paint(g2, tower, design, scale, light);
+    }
+
+    /**
+     * {@code look} at {@code tier} sinking into its footing {@code gone} of the way (0 standing, 1 gone) at {@code x, y},
+     * its head to {@code heading}: a tower sold, or the look a pick left.
+     */
+    static void paintSinking(Graphics2D g2, TowerLook look, int tier, float x, float y, double heading, float gone,
+                             int scale, SceneLight light) {
+        TowerWorks.designOf(look).ifPresentOrElse(
+                design -> WorkSprites.paintSinking(g2, look, design, tier, x, y, heading, gone, scale, light),
+                () -> paintTower(g2, Posture.shown(look, tier, TowerPose.idle()), x, y, scale, heading,
+                        1f - SINK_SHRINK * gone, 1f - gone, light));
+    }
+
+    private static void paintFoundation(Graphics2D g2, TowerSpriteDraw tower, int scale, SceneLight light) {
         float build = tower.buildProgress();
         float rise = tower.riseProgress();
         if (build < 1f) {
@@ -182,8 +228,15 @@ public final class TowerSprites {
 
     /** {@code posture} still at the pen's origin, a cell a unit, its head to {@code heading}: no lights, no rise. */
     static void paint(Graphics2D g2, Posture posture, double heading) {
-        paintTower(g2, Posture.shown(posture.look(), posture.tier(), posture.pose()), 0f, 0f, 1, heading, 1f, 1f,
-                SceneLight.none());
+        TowerWorks.designOf(posture.look()).ifPresentOrElse(
+                design -> WorkSprites.paintStill(g2, posture.look(), design, posture.tier(), heading, SceneLight.none()),
+                () -> paintTower(g2, Posture.shown(posture.look(), posture.tier(), posture.pose()), 0f, 0f, 1, heading,
+                        1f, 1f, SceneLight.none()));
+    }
+
+    /** {@code look} at {@code tier} at rest at the pen's origin, a cell a unit, its head turned as a panel shows it. */
+    private static void paintStill(Graphics2D g2, TowerLook look, int tier) {
+        paint(g2, new Posture(look, tier, TowerPose.idle()), STILL_HEADING);
     }
 
     /**
@@ -194,8 +247,7 @@ public final class TowerSprites {
         AffineTransform pen = g2.getTransform();
         if (!drained) {
             g2.scale(cell, cell);
-            paintTower(g2, Posture.shown(look, tier, TowerPose.idle()), 0f, 0f, 1, STILL_HEADING, 1f, 1f,
-                    SceneLight.none());
+            paintStill(g2, look, tier);
             g2.setTransform(pen);
             return;
         }
@@ -205,7 +257,7 @@ public final class TowerSprites {
         Graphics2D g = picture.createGraphics();
         g.translate(side / 2.0, side / 2.0);
         g.scale(device, device);
-        paintTower(g, Posture.shown(look, tier, TowerPose.idle()), 0f, 0f, 1, STILL_HEADING, 1f, 1f, SceneLight.none());
+        paintStill(g, look, tier);
         g.dispose();
         drain(picture);
         g2.scale(cell / device, cell / device);

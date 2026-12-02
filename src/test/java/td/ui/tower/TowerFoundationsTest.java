@@ -7,6 +7,7 @@ import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -31,7 +32,7 @@ class TowerFoundationsTest {
 
     @Test
     void everyLooksFoundationNeverShrinksAndEndsWiderThanItStarts() {
-        for (TowerLook look : TowerLook.values()) {
+        for (TowerLook look : drawnByFoundations()) {
             for (int tier = 1; tier < TowerFoundations.TIERS; tier++) {
                 TowerFoundations.Foundation lower = TowerFoundations.of(look, tier - 1);
                 TowerFoundations.Foundation upper = TowerFoundations.of(look, tier);
@@ -46,7 +47,7 @@ class TowerFoundationsTest {
 
     @Test
     void aLookWhoseBodyIsStillBuildsTheSameBodyWhateverItHolds() {
-        for (TowerLook look : TowerLook.values()) {
+        for (TowerLook look : drawnByFoundations()) {
             if (!TowerFoundations.stillBody(look)) {
                 continue;
             }
@@ -65,7 +66,7 @@ class TowerFoundationsTest {
 
     @Test
     void everyLookIsBuiltAtEveryTierInEveryPose() {
-        for (TowerLook look : TowerLook.values()) {
+        for (TowerLook look : drawnByFoundations()) {
             for (int tier = 0; tier < TowerFoundations.TIERS; tier++) {
                 for (TowerPose pose : poses()) {
                     assertThat(TowerFoundations.of(look, tier, pose).parts()).as("%s tier %d in %s", look, tier, pose)
@@ -77,7 +78,7 @@ class TowerFoundationsTest {
 
     @Test
     void aLookThatAimsShootsFromPastItsCentreAndOneThatDoesNotFromItsTop() {
-        for (TowerLook look : TowerLook.values()) {
+        for (TowerLook look : drawnByFoundations()) {
             TowerFoundations.Foundation built = TowerFoundations.of(look, 0);
             if (built.aims()) {
                 assertThat(built.anchors().muzzle()).as(look.name()).isPositive();
@@ -98,9 +99,14 @@ class TowerFoundationsTest {
 
     @Test
     void aTierAboveTheLastWearsTheLastsFoundation() {
-        TowerFoundations.Foundation last = TowerFoundations.of(TowerLook.SNIPER, TowerFoundations.TIERS - 1);
+        TowerFoundations.Foundation last = TowerFoundations.of(TowerLook.MORTAR, TowerFoundations.TIERS - 1);
 
-        assertThat(TowerFoundations.of(TowerLook.SNIPER, TowerFoundations.TIERS + 2)).isSameAs(last);
+        assertThat(TowerFoundations.of(TowerLook.MORTAR, TowerFoundations.TIERS + 2)).isSameAs(last);
+    }
+
+    /** The looks no family draws as a work yet: the foundations paint them. */
+    private static List<TowerLook> drawnByFoundations() {
+        return Arrays.stream(TowerLook.values()).filter(look -> TowerWorks.designOf(look).isEmpty()).toList();
     }
 
     /** One pose per cue, every shell, a full rack, and the moments of a shot. */
@@ -116,7 +122,7 @@ class TowerFoundationsTest {
         poses.add(TowerPose.idle().refilling(0f));
         poses.add(TowerPose.idle().reloading(0.5f));
         poses.add(TowerPose.idle().withStacks(3));
-        poses.add(TowerPose.idle().withStacks(SniperFoundation.FOCUS_STACKS));
+        poses.add(TowerPose.idle().withStacks(5));
         poses.add(TowerPose.idle().with(TowerCue.FRENZY).withBeat(1));
         for (int beat = 0; beat <= MortarFoundation.STRIDE_COCKED; beat++) {
             poses.add(TowerPose.idle().withBeat(beat).with(TowerCue.LONG_BARREL));

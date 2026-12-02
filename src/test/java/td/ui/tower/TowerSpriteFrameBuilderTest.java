@@ -1,0 +1,65 @@
+package td.ui.tower;
+
+import org.junit.jupiter.api.Test;
+import td.fixtures.TowerFixtures;
+import td.fixtures.WorldFixtures;
+import td.stat.DisruptionAura;
+import td.tower.Tower;
+import td.tower.TowerFactory;
+import td.ui.render.TowerLife;
+import td.world.GameWorld;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** What a tower shows of its life: whether a wave runs, and how hard it is jammed, are figures the player reads off it. */
+class TowerSpriteFrameBuilderTest {
+
+    /** Long past any tower's waking or falling asleep. */
+    private static final int LONG_AFTER = 300;
+
+    private static TowerLife lifeAt(GameWorld world, Tower tower, int gameTime) {
+        TowerSpriteFrameBuilder builder = new TowerSpriteFrameBuilder(world, TowerSelection.none(), gameTime, 0.0, 0.0);
+        tower.accept(builder);
+        return builder.build().getFirst().life();
+    }
+
+    @Test
+    void aTowerSleepsBetweenWavesAndWakesWhenOneStarts() {
+        GameWorld world = WorldFixtures.newWorld();
+        Tower tower = TowerFixtures.tower(TowerFactory.Type.SNIPER, world, 2, 2);
+        world.waves().announce(0);
+        world.waves().ended(10);
+        float between = lifeAt(world, tower, 10 + LONG_AFTER).wake();
+
+        world.waves().announce(1000);
+        float during = lifeAt(world, tower, 1000 + LONG_AFTER).wake();
+
+        assertThat(between).isZero();
+        assertThat(during).isEqualTo(1f);
+    }
+
+    @Test
+    void aTowerPlacedMidWaveIsAwake() {
+        GameWorld world = WorldFixtures.newWorld();
+        world.waves().announce(0);
+
+        Tower placed = TowerFixtures.tower(TowerFactory.Type.SNIPER, world, 2, 2);
+
+        assertThat(lifeAt(world, placed, LONG_AFTER).wake()).isEqualTo(1f);
+    }
+
+    @Test
+    void aJammedTowerIsDrainedByHowHardItIsJammed() {
+        GameWorld world = WorldFixtures.newWorld();
+        Tower jammed = TowerFixtures.tower(TowerFactory.Type.SNIPER, world, 0, 0);
+        Tower clear = TowerFixtures.tower(TowerFactory.Type.SNIPER, world, 10, 10);
+        world.disruptions().add(jammed.getX(), jammed.getY(), new DisruptionAura(0.625f, 0.3f, 0.2f), 32f);
+        jammed.beginTick(0);
+        clear.beginTick(0);
+
+        float drained = lifeAt(world, jammed, 0).drained();
+
+        assertThat(drained).isPositive().isEqualTo(jammed.disruptionStrength());
+        assertThat(lifeAt(world, clear, 0).drained()).isZero();
+    }
+}

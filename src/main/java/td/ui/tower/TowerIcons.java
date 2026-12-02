@@ -58,8 +58,16 @@ public final class TowerIcons {
         return ICONS.get(look);
     }
 
-    /** {@code look}'s mark centred on the pen, a cell {@code cell} wide. */
+    /**
+     * {@code look}'s icon centred on the pen, a cell {@code cell} wide: its board picture, fitted to the cell, for a
+     * look a family draws as a work; its flat mark for every other.
+     */
     public static void paint(Graphics2D g2, TowerLook look, double cell) {
+        TowerWorks.designOf(look).ifPresentOrElse(design -> WorkSprites.paintIcon(g2, look, design, cell),
+                () -> paintMark(g2, look, cell));
+    }
+
+    private static void paintMark(Graphics2D g2, TowerLook look, double cell) {
         Icon icon = of(look);
         Color body = TowerLooks.color(look);
         AffineTransform pen = g2.getTransform();

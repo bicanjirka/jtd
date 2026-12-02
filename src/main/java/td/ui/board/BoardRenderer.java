@@ -125,7 +125,7 @@ public final class BoardRenderer {
                         this.sheetCache)));
 
         List<BoardDraw> scene = scene(board.scale(), spriteFrameBuilder.build(), enemyFrameBuilder.placed(), zones,
-                effectFrameBuilder.build(), projectileFrameBuilder.build());
+                effectFrameBuilder.build(), spriteFrameBuilder.departures(), projectileFrameBuilder.build());
         return new RenderFrame(board.scale(), board.maxX(), board.maxY(), cells, zones, pathMarkers, scene,
                 enemySheet, towerSheet, this.cellGrid(level), level.ground(), effectFrameBuilder.boardFlash());
     }
@@ -135,9 +135,10 @@ public final class BoardRenderer {
      * tower's ground before an enemy's ring, an enemy before what a tower does to it, a tower before what moves at it.
      */
     private static List<BoardDraw> scene(int scale, List<TowerSpriteDraw> sprites, List<PlacedDraw> enemies,
-            List<ZonePatchDraw> zones, List<PlacedDraw> effects, List<ProjectileDraw> projectiles) {
+            List<ZonePatchDraw> zones, List<PlacedDraw> effects, List<PlacedDraw> departures,
+            List<ProjectileDraw> projectiles) {
         List<PlacedDraw> placed = new ArrayList<>(sprites.size() * 3 + enemies.size() + effects.size()
-                + projectiles.size());
+                + departures.size() + projectiles.size());
         for (TowerSpriteDraw sprite : sprites) {
             placed.add(PlacedDraw.of(new TowerGroundDraw(sprite), sprite.centerY()));
         }
@@ -150,6 +151,7 @@ public final class BoardRenderer {
         }
         ZoneFrameBuilder.placeStanding(zones, scale, placed);
         placed.addAll(effects);
+        placed.addAll(departures);
         for (ProjectileDraw projectile : projectiles) {
             placed.add(PlacedDraw.of(projectile, footOf(projectile)));
         }
