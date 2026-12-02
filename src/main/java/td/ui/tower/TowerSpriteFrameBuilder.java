@@ -15,6 +15,7 @@ import td.tower.mortar.MortarTower;
 import td.tower.mortar.ShellKind;
 import td.tower.obelisk.ObeliskTower;
 import td.tower.scorcher.ScorcherTower;
+import td.tower.scorcher.StreamLook;
 import td.tower.sniper.SniperTower;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTier;
@@ -65,6 +66,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     private static final float NEAR_SHARE = 0.8f;
     private static final int SNIPER_CUES = 10;
     private static final int MORTAR_CUES = 4;
+    private static final int SCORCHER_CUES = 6;
     /** Neighbours' lights run this far apart, a cell to the next, so a row of towers never breathes as one. */
     private static final float LIFE_OFFSET_SECONDS = 0.83f;
     /** The life clock starts over this often, so it keeps its precision in a float through a long game. */
@@ -101,7 +103,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         }
 
         public TowerLook visitScorcherTower(Tower tower, ScorcherTower scorcher) {
-            return scorcher.streamLook().soulfire() ? TowerLook.SOULFIRE : TowerLook.SCORCHER;
+            return kindLookOf(scorcher.streamLook());
         }
     };
     private static final Palette[] TIER_PALETTES = {Palette.TOWER_UPGRADE_TIER_0, Palette.TOWER_UPGRADE_TIER_1,
@@ -259,11 +261,42 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         }
     }
 
-    /** The pose a Scorcher's nozzle is in: where it draws its tip is where its stream leaves from. */
-    static TowerPose poseOf(ScorcherTower tower) {
-        return poseOfReload(tower.reloadLeft()).with(TowerCue.STREAMING, tower.isStreaming())
-                .with(TowerCue.DRAGONS_BREATH, tower.streamLook().dragonsBreath())
+    /** A Scorcher's look: the Soulfire's dark tank once its stream burns as Soulfire. */
+    static TowerLook kindLookOf(StreamLook look) {
+        return look.soulfire() ? TowerLook.SOULFIRE : TowerLook.SCORCHER;
+    }
+
+    /**
+     * The pose a Scorcher's nozzle is in, its stream looking as {@code look} and aimed at {@code heading}: the reload
+     * it cools over, with no throw and no flash; its beat how far a nozzle aimed up the screen is turned aside; its
+     * nozzle, fire and Burning pick.
+     */
+    static TowerPose poseOf(ScorcherTower tower, StreamLook look, double heading) {
+        float left = tower.reloadLeft();
+        TowerPose reload = left <= 0f ? TowerPose.idle() : TowerPose.idle().refilling(1f - left);
+        List<TowerCue> held = new ArrayList<>(SCORCHER_CUES);
+        hold(held, TowerCue.STREAMING, tower.isStreaming());
+        hold(held, TowerCue.DRAGONS_BREATH, look.dragonsBreath());
+        hold(held, TowerCue.BLUE_FLAME, look.blueFlame());
+        hold(held, TowerCue.LONG_BARREL, tower.reachesPastItsBase());
+        hold(held, TowerCue.WIDE_NOZZLE, tower.wideNozzle());
+        switch (tower.burningPick()) {
+            case HEATSTROKE -> held.add(TowerCue.HEATSTROKE);
+            case MELTDOWN -> held.add(TowerCue.MELTDOWN);
+            case THERMAL_SHOCK -> held.add(TowerCue.THERMAL_SHOCK);
+            case NONE -> {
+            }
+        }
+        return new TowerPose(Set.copyOf(held), 0, ScorcherWorks.northStep(heading, look.dragonsBreath()), List.of(),
+                List.of(), List.of(), reload.recoil(), reload.flash(), reload.reload(), 0);
+    }
+
+    /** The anchors of a Scorcher's nozzle aimed at {@code heading}, which move with its tier, reach and head. */
+    static TowerAnchors anchorsOf(ScorcherTower tower, StreamLook look, int tier, double heading) {
+        TowerPose nozzle = TowerPose.idle().withBeat(ScorcherWorks.northStep(heading, look.dragonsBreath()))
+                .with(TowerCue.DRAGONS_BREATH, look.dragonsBreath())
                 .with(TowerCue.LONG_BARREL, tower.reachesPastItsBase());
+        return TowerAnchors.of(kindLookOf(look), tier, nozzle);
     }
 
     /**
@@ -495,8 +528,12 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         return null;
     }
 
+    /** The nozzle is drawn where it is turned, which aimed up the screen is aside from where its stream goes. */
     public Void visitScorcherTower(Tower tower, ScorcherTower scorcher) {
-        this.aimed(tower, poseOf(scorcher), scorcher.getTurretAim(), false);
+        StreamLook look = scorcher.streamLook();
+        double heading = scorcher.getTurretAim().radiansAt(this.interpolationAlpha);
+        this.sprite(tower, kindLookOf(look), poseOf(scorcher, look, heading),
+                ScorcherWorks.drawnHeading(heading, look.dragonsBreath()));
         return null;
     }
 }

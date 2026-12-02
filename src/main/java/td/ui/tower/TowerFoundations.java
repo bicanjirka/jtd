@@ -232,8 +232,6 @@ final class TowerFoundations {
 
     private static Map<TowerLook, Row> rows() {
         Map<TowerLook, Row> rows = new EnumMap<>(TowerLook.class);
-        rows.put(TowerLook.SCORCHER, Row.posed((tier, pose) -> ScorcherFoundation.scorcher(tier, pose, false)));
-        rows.put(TowerLook.SOULFIRE, Row.posed((tier, pose) -> ScorcherFoundation.scorcher(tier, pose, true)));
         rows.put(TowerLook.AERIE, Row.posed(AerieFoundation::aerie));
         rows.put(TowerLook.RUBY, Row.posed(AerieFoundation::ruby));
         rows.put(TowerLook.SHADE, Row.posed(AerieFoundation::shade));
