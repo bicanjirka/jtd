@@ -8,20 +8,13 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 
 ## Feature ideas
 
-- **Towers in the beings' hand** (`docs/features/FEATURE-tower-visual-revamp.md`): towers repainted as painted works
-  with a lamp, a life of their own, a look for each pick and node, and a fifth tier (500 XP, no nodes yet). Reviewed;
-  ready for implementation.
-- **Effects in the painted hand** (`docs/features/FEATURE-effects-visual-revamp.md`): shots, impacts, fire, zones,
-  every enemy status and ability and the signals repainted in the beings' hand, each status and ability with a sign
-  of its own, and the performance budgets raised from the game's own timing. Every look and regression
-  approved; ready for implementation.
 - **Balance after the next-gen towers** (`docs/features/FEATURE-balance-after-next-gen-towers.md`): the second pass,
   played by the built towers: the game's absolute difficulty, the floor and ceiling in play, lives, the bosses.
   Request written; the towers are built.
-- **The White tower** (`docs/features/shipped/FEATURE-tower-visual-polish.md`): a third Aerie identity, pure and white; its
-  look (`TowerLook.WHITE`, eagles for birds) comes with the visual polish, unused on purpose. It will be a Tier IV
-  node, as will Bloodstone, a blend of Ruby and Shade (`docs/features/FEATURE-tower-visual-revamp.md`); each needs
-  its node and a missile of its own, and the White tower a name. Idea only.
+- **The White tower and Bloodstone** (`docs/features/FEATURE-tower-visual-revamp.md`): two Aerie identities that are
+  drawn but no node buys yet: the White tower, pure and white, with eagles for birds and four more places in its nest,
+  and Bloodstone, a blend of Ruby and Shade (`TowerLook.WHITE`, `TowerLook.BLOODSTONE`). Each will be a Tier IV node
+  and needs its node and a missile of its own, and the White tower a name. Idea only.
 - **A tower node that breaks casts by hitting**: the hit interrupt from enemy casting, adopted by an upgrade node.
   Idea only.
 - **Casts that shorten with rank**: a Boss winds up faster than a Grunt. Idea only.
@@ -59,9 +52,9 @@ worked on, not as a job of its own. The delegates' findings are in `docs/plans/s
 ### Small structural leftovers of the quality run
 
 **Where and approach,** each small enough to do in passing when its file is open:
-- Frame builders read the painting side's geometry (`ZoneFrameBuilder.placeStanding` reads `GroundArt.pieces`;
-  `MortarEffectFrameBuilder`, `ScorcherEffectFrameBuilder`, `AerieEffectFrameBuilder`, `TowerSpriteFrameBuilder` and
-  `EnemyStateFrameBuilder` read `*Foundation`, `*Art` and `EnemyStateArt` constants). An AWT-free geometry table both sides
+- Frame builders read the painting side's geometry and timings (the tower effects' builders and
+  `TowerSpriteFrameBuilder` read `*Works`, `*Art` and `TowerAnchors` constants; `EnemyStateFrameBuilder` reads
+  `EnemyStateArt`). An AWT-free geometry table both sides
   read would let the rule say a builder never touches the painting side.
 - `FakeEnemyMob` (462 lines) stays whole until `TargetSelector.selectFrom`, `TargetQuery.matching`,
   `HitContext.target` and `ProcPayload.run` take the enemy's narrow interfaces (reports `Package_20.md`, and
