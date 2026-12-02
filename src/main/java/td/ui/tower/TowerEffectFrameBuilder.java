@@ -46,7 +46,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     private final EnemyFrameBuilder.HeatSources heat = new EnemyFrameBuilder.HeatSources();
     private final EnemyFrameBuilder.EggCovers covers = new EnemyFrameBuilder.EggCovers();
 
-    public TowerEffectFrameBuilder(GameWorld world, TowerSelection selection, int gameTime, double interpolationAlpha,
+    public TowerEffectFrameBuilder(GameWorld world, int gameTime, double interpolationAlpha,
             double animationSeconds) {
         this.world = world;
         this.frame = new SharedEffectFrameBuilder(world.level().board().scale(), gameTime, interpolationAlpha,

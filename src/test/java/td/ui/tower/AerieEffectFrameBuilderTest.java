@@ -26,7 +26,7 @@ class AerieEffectFrameBuilderTest {
 
     /** The nest the board draws at {@code tower}'s foot this tick. */
     private NestDraw nestOf(ComposedTower<AerieTower> tower) {
-        TowerEffectFrameBuilder frame = new TowerEffectFrameBuilder(this.world, TowerSelection.none(), this.tick, 0.0,
+        TowerEffectFrameBuilder frame = new TowerEffectFrameBuilder(this.world, this.tick, 0.0,
                 0.0);
         frame.add(tower);
         return frame.build().stream().map(PlacedDraw::draw).filter(NestDraw.class::isInstance).map(NestDraw.class::cast)
@@ -35,7 +35,7 @@ class AerieEffectFrameBuilderTest {
 
     /** The birds the board draws over {@code tower} this tick. */
     private FlockDraw flockOf(ComposedTower<AerieTower> tower) {
-        TowerEffectFrameBuilder frame = new TowerEffectFrameBuilder(this.world, TowerSelection.none(), this.tick, 0.0,
+        TowerEffectFrameBuilder frame = new TowerEffectFrameBuilder(this.world, this.tick, 0.0,
                 0.0);
         frame.add(tower);
         return frame.build().stream().map(PlacedDraw::draw).filter(FlockDraw.class::isInstance)
