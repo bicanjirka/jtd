@@ -104,29 +104,6 @@ class AerieTowerTest {
     }
 
     @Test
-    void aFightRunsWhileAnEnemyIsInReachAndTheQuietBeforeItIsKept() {
-        ComposedTower<AerieTower> tower = this.towerWith();
-        boolean quietBeforeTheFirstTick = tower.kind().ticksQuiet(this.tick).isPresent();
-        for (int i = 0; i < 5; i++) {
-            tower.doTick(this.tick++);
-        }
-        this.enemies(this.enemyAt(tower, OUT, 0));
-        for (int i = 0; i < 3; i++) {
-            tower.doTick(this.tick++);
-        }
-        int fighting = tower.kind().ticksFighting(this.tick).orElseThrow();
-        int quietBefore = tower.kind().ticksQuiet(this.tick).orElseThrow();
-        this.enemies();
-        tower.doTick(this.tick++);
-
-        assertThat(quietBeforeTheFirstTick).isFalse();
-        assertThat(fighting).isEqualTo(3);
-        assertThat(quietBefore).isEqualTo(5);
-        assertThat(tower.kind().ticksFighting(this.tick)).isEmpty();
-        assertThat(tower.kind().ticksQuiet(this.tick)).hasValue(1);
-    }
-
-    @Test
     void theNestLoadsWithNoEnemyInRangeUpToItsSize() {
         ComposedTower<AerieTower> tower = this.towerWith();
 

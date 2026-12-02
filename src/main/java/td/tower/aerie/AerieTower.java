@@ -81,11 +81,6 @@ public final class AerieTower implements TowerKind {
     private final AerieIce ice;
     private final AerieImpact impact;
     private final AerieSheet sheet;
-    // Its quiet and its fight are measured across a wave's end, so they stay outside the fight state.
-    /** The tick its present quiet, or the quiet before its present fight, began; empty before its first tick. */
-    private OptionalInt quietSince = OptionalInt.empty();
-    /** The tick its present fight began; empty while it is quiet. */
-    private OptionalInt fightingSince = OptionalInt.empty();
     /** The tick its last missile left, and the kind it was, for the nest the board draws. */
     private OptionalInt launchedAt = OptionalInt.empty();
     private Optional<MissileKind> launchedKind = Optional.empty();
@@ -156,7 +151,6 @@ public final class AerieTower implements TowerKind {
         this.ice.settle(spec);
         this.brood.keepOnly(spec);
         List<EnemyMob> inReach = spec.reach().matching(this.enemies);
-        this.noteFight(!inReach.isEmpty(), gameTime);
         if (this.brood.takeReleaseDue()) {
             this.release(spec, inReach);
         }
@@ -169,19 +163,6 @@ public final class AerieTower implements TowerKind {
             }
         }
         this.brood.advance();
-    }
-
-    /** A fight begins when an enemy comes into its reach and ends when none is left there. */
-    private void noteFight(boolean fighting, int gameTime) {
-        if (this.quietSince.isEmpty()) {
-            this.quietSince = OptionalInt.of(gameTime);
-        }
-        if (fighting && this.fightingSince.isEmpty()) {
-            this.fightingSince = OptionalInt.of(gameTime);
-        } else if (!fighting && this.fightingSince.isPresent()) {
-            this.quietSince = OptionalInt.of(gameTime);
-            this.fightingSince = OptionalInt.empty();
-        }
     }
 
     /** A nest that waited with nothing in reach is full, so every wave starts with it full and the count at none. */
@@ -246,19 +227,6 @@ public final class AerieTower implements TowerKind {
     /** The ice that burst lately, for the shards the board draws. */
     public List<ShatterMark> shatterMarks() {
         return this.ice.shatterMarks();
-    }
-
-    /**
-     * How long it has been quiet, or, while it fights, how long the quiet before this fight lasted; empty before its
-     * first tick.
-     */
-    public OptionalInt ticksQuiet(int gameTime) {
-        return this.quietSince.stream().map(since -> this.fightingSince.orElse(gameTime) - since).findFirst();
-    }
-
-    /** How long its present fight has run, an enemy in its reach all along; empty while it is quiet. */
-    public OptionalInt ticksFighting(int gameTime) {
-        return this.fightingSince.stream().map(since -> gameTime - since).findFirst();
     }
 
     /** Whether the next freeze it lands sets off a Release. */
