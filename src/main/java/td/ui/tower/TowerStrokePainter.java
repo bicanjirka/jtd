@@ -2,6 +2,7 @@ package td.ui.tower;
 
 import td.ui.paint.ColorAlpha;
 import td.ui.paint.EffectLooks;
+import td.ui.paint.Glows;
 import td.ui.paint.GlyphShapes;
 import td.ui.paint.GroundMarks;
 import td.ui.paint.Hud;
@@ -21,18 +22,59 @@ import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
+import java.awt.geom.Path2D;
+import java.util.EnumMap;
+import java.util.Map;
 
-/** Paints the tower effects that are plain strokes and fills: beams, tracers, rings and status marks. */
+/** Paints the tower effects drawn as strokes and fills: beams, rays and arcs, what flies short, rings and status marks. */
 final class TowerStrokePainter {
 
-    /** A tracer is drawn in this many pieces; its back end at this share of the opacity and width of its head. */
-    private static final int TRACER_PIECES = 6;
-    private static final float TRACER_TAIL_ALPHA = 0.25f;
-    private static final float TRACER_TAIL_WIDTH = 0.65f;
+    /** How a beam of a look is drawn: a plain line unless its look is listed here. */
+    private static final Map<EffectLook, BeamStyle> BEAM_STYLES = new EnumMap<>(Map.of(EffectLook.REVEAL_RAY, BeamStyle.RAY,
+            EffectLook.SPOTLIGHT, BeamStyle.SPOTLIGHT, EffectLook.ARC, BeamStyle.LIGHTNING));
+    /** The thinnest line drawn, in board pixels. */
+    private static final float HAIRLINE = 1f;
+    /** A reveal ray's halo and hairline, in its stroke's width, and the faint light where it lands. */
+    private static final float RAY_HALO_WIDTH = 1.5f;
+    private static final float RAY_HALO_ALPHA = 0.2f;
+    private static final float RAY_LINE_WIDTH = 0.35f;
+    private static final float RAY_POOL = 7f;
+    private static final float RAY_POOL_ALPHA = 0.5f;
+    /** The Spotlight's band, in its stroke's width at the lantern and at the enemy; where its brighter part starts. */
+    private static final float SPOTLIGHT_NEAR = 0.17f;
+    private static final float SPOTLIGHT_FAR = 0.57f;
+    private static final float SPOTLIGHT_ALPHA = 0.14f;
+    private static final float SPOTLIGHT_BRIGHT_FROM = 0.45f;
+    private static final float SPOTLIGHT_THREAD_ALPHA = 0.4f;
+    private static final float SPOTLIGHT_POOL = 2.5f;
+    private static final float SPOTLIGHT_POOL_ALPHA = 0.45f;
+    /** An arc's halo, its body and its white core, in its stroke's width, and how strong each is. */
+    private static final float ARC_HALO_WIDTH = 3.5f;
+    private static final float ARC_HALO_ALPHA = 0.16f;
+    private static final float ARC_BODY_WIDTH = 1.4f;
+    private static final float ARC_BODY_ALPHA = 0.75f;
+    private static final float ARC_CORE_WIDTH = 0.55f;
+    private static final float ARC_CORE_ALPHA = 0.95f;
+    /** A bead flying home: its tail's strength, its halo and its lamp, in its stroke's width. */
+    private static final float BEAD_TAIL_ALPHA = 0.45f;
+    private static final float BEAD_HALO = 4f;
+    private static final float BEAD_HALO_ALPHA = 0.6f;
+    private static final float BEAD_SIZE = 0.9f;
+    /** A fragment's sliver: its half-width in its stroke's width, and how far back from its head it is widest. */
+    private static final float SLIVER_WIDTH = 0.7f;
+    private static final float SLIVER_WAIST = 0.3f;
     /** An Ice Wake's frost ring: faint, thin and broken into short dashes, in cells. */
     private static final int ICE_WAKE_ALPHA = 120;
     private static final float ICE_WAKE_STROKE_CELLS = 0.035f;
     private static final float[] ICE_WAKE_DASH_CELLS = {0.08f, 0.07f};
+
+    /** How a beam is drawn: a plain line, a ray over a halo, a widening beam of light, or a ribbon of lightning. */
+    private enum BeamStyle {
+        LINE,
+        RAY,
+        SPOTLIGHT,
+        LIGHTNING
+    }
 
     void paintIceWake(Graphics2D g2, IceWakeDraw wake) {
         float[] dash = new float[ICE_WAKE_DASH_CELLS.length];
@@ -58,33 +100,130 @@ final class TowerStrokePainter {
                 ring.alpha() * color.getAlpha() / 255f);
     }
 
+    /**
+     * A line a tower draws to an enemy, in its look's hand: a Beacon's reveal ray a hairline over a faint halo, its
+     * Spotlight a soft band widening onto the enemy it holds, a Stormcaller's arc a flat ribbon of lightning with a
+     * halo, white at its core; any other a plain line.
+     */
     void paintBeam(Graphics2D g2, BeamDraw beam) {
         Stroke defaultStroke = g2.getStroke();
-        g2.setColor(ColorAlpha.scaleAlpha(EffectLooks.color(beam.look()), beam.alpha()));
-        g2.setStroke(new BasicStroke(beam.strokeWidth(), BasicStroke.CAP_ROUND, BasicStroke.JOIN_BEVEL));
-        g2.draw(new Line2D.Float(beam.fromX(), beam.fromY(), beam.toX(), beam.toY()));
+        Line2D.Float line = new Line2D.Float(beam.fromX(), beam.fromY(), beam.toX(), beam.toY());
+        Color color = EffectLooks.color(beam.look());
+        float width = beam.strokeWidth();
+        float alpha = beam.alpha();
+        switch (BEAM_STYLES.getOrDefault(beam.look(), BeamStyle.LINE)) {
+            case RAY -> {
+                stroke(g2, line, width * RAY_HALO_WIDTH, EffectLooks.color(EffectLook.LIGHT), RAY_HALO_ALPHA * alpha);
+                stroke(g2, line, Math.max(HAIRLINE, width * RAY_LINE_WIDTH), color, alpha);
+                Glows.paint(g2, beam.toX(), beam.toY(), width * RAY_POOL, EffectLooks.color(EffectLook.LIGHT_HIGH),
+                        RAY_POOL_ALPHA * alpha);
+            }
+            case SPOTLIGHT -> spotlight(g2, beam, color);
+            case LIGHTNING -> {
+                stroke(g2, line, width * ARC_HALO_WIDTH, color, ARC_HALO_ALPHA * alpha);
+                stroke(g2, line, width * ARC_BODY_WIDTH, Hud.mix(color, Color.WHITE, 0.3f), ARC_BODY_ALPHA * alpha);
+                stroke(g2, line, Math.max(HAIRLINE, width * ARC_CORE_WIDTH), Color.WHITE, ARC_CORE_ALPHA * alpha);
+            }
+            case LINE -> stroke(g2, line, width, color, alpha);
+        }
         g2.setStroke(defaultStroke);
     }
 
-    /** The streak in short pieces, each brighter, wider and nearer the head colour than the one behind it. */
+    /** A line {@code width} across in {@code color}, its own opacity scaled by {@code alpha}. */
+    private static void stroke(Graphics2D g2, Line2D.Float line, float width, Color color, float alpha) {
+        if (alpha <= 0f) {
+            return;
+        }
+        g2.setColor(ColorAlpha.scaleAlpha(color, Math.min(1f, alpha)));
+        g2.setStroke(new BasicStroke(width, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.draw(line);
+    }
+
+    /**
+     * The Spotlight's beam: a soft band from the lantern widening onto the enemy, brighter in its far part, a paler
+     * thread down its middle and a lit pool round the enemy; steady while it holds.
+     */
+    private static void spotlight(Graphics2D g2, BeamDraw beam, Color color) {
+        float dx = beam.toX() - beam.fromX();
+        float dy = beam.toY() - beam.fromY();
+        float length = (float) Math.hypot(dx, dy);
+        if (length < 1f) {
+            return;
+        }
+        float nx = -dy / length;
+        float ny = dx / length;
+        float near = beam.strokeWidth() * SPOTLIGHT_NEAR;
+        float far = beam.strokeWidth() * SPOTLIGHT_FAR;
+        Color opaque = new Color(color.getRGB() & 0xffffff);
+        g2.setColor(ColorAlpha.scaleAlpha(opaque, SPOTLIGHT_ALPHA));
+        g2.fill(band(beam.fromX(), beam.fromY(), beam.toX(), beam.toY(), nx, ny, near, far));
+        float midX = beam.fromX() + dx * SPOTLIGHT_BRIGHT_FROM;
+        float midY = beam.fromY() + dy * SPOTLIGHT_BRIGHT_FROM;
+        float midWidth = near + (far - near) * SPOTLIGHT_BRIGHT_FROM;
+        g2.fill(band(midX, midY, beam.toX(), beam.toY(), nx, ny, midWidth, far));
+        stroke(g2, new Line2D.Float(beam.fromX(), beam.fromY(), beam.toX(), beam.toY()), HAIRLINE,
+                Hud.mix(opaque, Color.WHITE, 0.5f), SPOTLIGHT_THREAD_ALPHA);
+        Glows.paint(g2, beam.toX(), beam.toY(), far * SPOTLIGHT_POOL, opaque, SPOTLIGHT_POOL_ALPHA);
+    }
+
+    /** A band from one point to another, {@code near} to each side at its start and {@code far} at its end. */
+    private static Path2D.Float band(float x0, float y0, float x1, float y1, float nx, float ny, float near, float far) {
+        Path2D.Float band = new Path2D.Float();
+        band.moveTo(x0 + nx * near, y0 + ny * near);
+        band.lineTo(x1 + nx * far, y1 + ny * far);
+        band.lineTo(x1 - nx * far, y1 - ny * far);
+        band.lineTo(x0 - nx * near, y0 - ny * near);
+        band.closePath();
+        return band;
+    }
+
+    /**
+     * What flies straight and short: a spark or a soul flying home (one look at both ends) a lamp bead with a short
+     * tail; a fragment of shrapnel or shatter a sliver of its material, lit along one side, tapering to its back.
+     */
     void paintTracer(Graphics2D g2, TracerDraw tracer) {
-        Stroke defaultStroke = g2.getStroke();
-        Color tail = EffectLooks.color(tracer.tail());
-        Color head = EffectLooks.color(tracer.head());
+        float alpha = Math.clamp(tracer.alpha(), 0f, 1f);
+        if (alpha <= 0f) {
+            return;
+        }
         float dx = tracer.toX() - tracer.fromX();
         float dy = tracer.toY() - tracer.fromY();
-        for (int i = 0; i < TRACER_PIECES; i++) {
-            float share = i / (TRACER_PIECES - 1f);
-            float a = (float) i / TRACER_PIECES;
-            float b = (i + 1f) / TRACER_PIECES;
-            g2.setColor(ColorAlpha.scaleAlpha(Hud.mix(tail, head, share),
-                    tracer.alpha() * (TRACER_TAIL_ALPHA + (1f - TRACER_TAIL_ALPHA) * share)));
-            g2.setStroke(new BasicStroke(tracer.strokeWidth() * (TRACER_TAIL_WIDTH + (1f - TRACER_TAIL_WIDTH) * share),
-                    BasicStroke.CAP_ROUND, BasicStroke.JOIN_BEVEL));
-            g2.draw(new Line2D.Float(tracer.fromX() + dx * a, tracer.fromY() + dy * a,
-                    tracer.fromX() + dx * b, tracer.fromY() + dy * b));
+        float length = (float) Math.hypot(dx, dy);
+        if (length < 0.5f) {
+            return;
         }
-        g2.setStroke(defaultStroke);
+        float ux = dx / length;
+        float uy = dy / length;
+        Color head = EffectLooks.color(tracer.head());
+        float width = tracer.strokeWidth();
+        if (tracer.tail() == tracer.head()) {
+            g2.setColor(ColorAlpha.scaleAlpha(head, BEAD_TAIL_ALPHA * alpha));
+            g2.fill(band(tracer.fromX(), tracer.fromY(), tracer.toX(), tracer.toY(), -uy, ux, 0f, width * 0.5f));
+            Glows.paint(g2, tracer.toX(), tracer.toY(), width * BEAD_HALO, head, BEAD_HALO_ALPHA * alpha);
+            float bead = width * BEAD_SIZE;
+            g2.setColor(ColorAlpha.scaleAlpha(Hud.mix(head, Color.WHITE, 0.5f), alpha));
+            g2.fill(new Ellipse2D.Float(tracer.toX() - bead, tracer.toY() - bead, bead * 2, bead * 2));
+            return;
+        }
+        Color tail = EffectLooks.color(tracer.tail());
+        float side = width * SLIVER_WIDTH;
+        g2.setColor(ColorAlpha.scaleAlpha(Hud.mix(tail, Color.BLACK, 0.2f), alpha));
+        g2.fill(sliver(tracer, -uy, ux, side, -side));
+        g2.setColor(ColorAlpha.scaleAlpha(Hud.mix(head, Color.WHITE, 0.25f), alpha));
+        g2.fill(sliver(tracer, -uy, ux, side, 0f));
+    }
+
+    /** A sliver from the tracer's back to its head, widest a third of the way from its head, between two sides. */
+    private static Path2D.Float sliver(TracerDraw tracer, float nx, float ny, float left, float right) {
+        float waistX = tracer.toX() + (tracer.fromX() - tracer.toX()) * SLIVER_WAIST;
+        float waistY = tracer.toY() + (tracer.fromY() - tracer.toY()) * SLIVER_WAIST;
+        Path2D.Float sliver = new Path2D.Float();
+        sliver.moveTo(tracer.fromX(), tracer.fromY());
+        sliver.lineTo(waistX - nx * left, waistY - ny * left);
+        sliver.lineTo(tracer.toX(), tracer.toY());
+        sliver.lineTo(waistX - nx * right, waistY - ny * right);
+        sliver.closePath();
+        return sliver;
     }
 
     /** A small filled diamond beside a tower for a status it carries. */
