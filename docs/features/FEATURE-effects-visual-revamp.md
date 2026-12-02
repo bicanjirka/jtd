@@ -546,7 +546,8 @@ Taken by the owner for the 2x paint (2026-12-02, section 5): the zones may give 
   this request is where those change, and it draws them on the revamp's towers. The nest is the exception: its eggs
   round the tower's foot are the revamp's, and the birds here circle clear of them. Its paint budget (the kept pictures)
   shares the towers' 4 ms share of the 2x paint here.
-- **The board over budget at 2x** (`TODO.md`): the owner took both of that entry's look decisions (section 5, "The
+- **The board over budget at 2x** (a `TODO.md` entry, closed when the revamp met every gate; what is left is "Paint
+  families over their share at 2x"): the owner took both of that entry's look decisions (section 5, "The
   zones simplified for the 2x paint"), and this request repaints those grounds, so it settles that entry.
 - **An enemy in the fire as a silhouette** (a `TODO.md` entry, closed when the fire shipped): an enemy standing in
   burning ground burns as one in a stream does (section 2's fire).

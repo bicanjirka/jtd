@@ -60,24 +60,17 @@ worked on, not as a job of its own. The delegates' findings are in `docs/plans/s
   `HitContext.target` and `ProcPayload.run` take the enemy's narrow interfaces (reports `Package_20.md`, and
   `Package_23B.md` section 4).
 
-### The board paints over budget at 2x
+### Paint families over their share at 2x
 
-**Where:** `td.PerformanceHarness` paints each sampled frame at 2x too, the board a large window shows, against 16 ms.
-Measured on 2026-12-01 before the effects revamp's code, the full board paints at a p99 of 17.0 ms and the `zones`
-loadout at 26.6 ms, so the harness fails in both; `hexes` and `beacons` pass. At 1x every loadout is within 12 ms.
-The effects revamp (`docs/features/FEATURE-effects-visual-revamp.md`, section 5) is to bring them under.
-**Approach:** what is filled live costs the square of the zoom, so the cure is less live fill. On the full board the
-flame and the enemies in it are a third of the paint (section 5 of the request). For `zones`, a `--jfr` profile at 1x
-found nothing alike every frame that is still painted live and could be kept without
-changing pixels: a kept picture composites translucent fills differently from painting them in place (a payload
-ground's fill and edge, kept and placed, moves about 5% of its pixels by up to 36 levels a channel), and flames and
-puffs are already `Stamps`. Of the paint's CPU samples about a fifth is the zone patches: two thirds of that is
-`KeptPatches` drawing a Flare patch anew, since a disc in its last share shrinks every tick and so changes the
-patch's key; one third is the payload grounds `GroundArt` paints live. The rest is what moves (blasts, puffs, shell
-trails, blast rings). The owner took both look decisions on 2026-12-02 (request section 5, R69 to R71): an ending
-disc shrinks in steps, so a kept patch lasts several ticks, and a payload ground's still layer is kept with its new
-pixels. Measured live the same day, the window's paint is 1.0 to 1.4 times the harness's p99 at 2x, and the Direct3D
-pipeline changes nothing, so the gate stays.
+**Where:** `td.PerformanceHarness --shares` times the 2x paint by family against shares that add up to the 16 ms gate
+(ADR 0037). Every gate holds on every loadout (`docs/plans/visual-revamp-perf-log.md`, B3), but some families take
+more than their share: the Nuke's fire (9.7 of 3.5 on `nukes`), the Stormcaller's shock with its three live arcs a
+shocked enemy (shots 6.8 on `only=BURST`), the Mortar's shells and blasts (4.8), heat coats and crowds on the
+Scorcher's and Aerie's boards (enemies 4.1 and 4.9 of 4.0), and ground and fields about 0.5 ms over wherever zones or
+a crowded floor lie, the Obelisk's board most (4.8 of 2.0: `GroundPainter`, path marks, zone patches).
+**Approach:** keep what does not change from frame to frame as a picture: the shock's arcs as pictures per still-pose
+body outline in a few sets (about a third off the Burst's shots), the path marks into the ground's kept picture.
+Profile each with `--jfr` first. Once every family is within its share, make `--gate-shares` the default.
 
 ### A seam shows across the Lightning's outline
 

@@ -114,3 +114,53 @@ Read:
 - The busy-machine doubts of wave 4 are settled: towers is within 4.0 on every single-tower board, so WP-10, 12, 14
   and 15 stand. The Beacon is the one real tower over (beacons 7.8, and it lifts the full board to 6.3).
 - Enemies sit at 4.6 to 4.9 on hexes, Scorcher and Aerie boards (hex auras, heat coats, many enemies alive).
+
+## B3, the revamp complete (main `9899720e`, 2026-12-03, calm)
+
+Every work package is in: waves 5 (the Nuke, the moments and birds, the Doom's bite), the shots and ground perf work
+(WP-26b), the Beacon trim and the kept tower-shadow layer (WP-16b, WP-16c), the closing polish (WP-40e, WP-40t) and the
+clean-up (WP-41). No agent ran. Every run with `--shares`; eleven loadouts in 11 minutes.
+
+| Loadout | Tick | Build | Alloc | Paint 1x | Paint 2x | 2x at B2 | 2x max |
+|---|---|---|---|---|---|---|---|
+| Every tower | 0.69 | 0.56 | 565 KB | 5.7 | 11.4 | 13.4 | 36 |
+| Ground zones | 0.28 | 0.41 | 427 KB | 4.3 | 8.5 | 9.4 | 19 |
+| Hexes | 0.45 | 0.41 | 471 KB | 5.3 | 9.2 | 11.8 | 26 |
+| Beacons | 0.87 | 0.50 | 590 KB | 4.1 | 9.2 | 13.5 | 31 |
+| Nukes | 0.24 | 0.35 | 412 KB | 4.4 | 13.7 | 81.7 | 16 |
+| Only Sniper | 0.19 | 0.29 | 354 KB | 3.7 | 5.1 | 5.8 | 16 |
+| Only Burst | 0.19 | 0.28 | 355 KB | 4.0 | 10.2 | 21.2 | 20 |
+| Only Mortar | 0.36 | 0.39 | 530 KB | 3.8 | 8.6 | 21.5 | 18 |
+| Only Scorcher | 0.54 | 0.31 | 468 KB | 4.7 | 7.7 | 8.6 | 20 |
+| Only Aerie | 0.78 | 0.44 | 571 KB | 5.8 | 9.0 | 9.3 | 15 |
+| Only Obelisk | 0.37 | 0.30 | 408 KB | 3.2 | 7.1 | 24.9 | 22 |
+
+Every gate holds on every loadout: tick ≤ 1, build ≤ 2, alloc ≤ 1 MB, paint ≤ 12 at 1x and ≤ 16 at 2x.
+
+Paint 2x by family, the ones over their share in bold:
+
+| Loadout | Ground and fields (2.0) | On zones (1.5) | Towers (4.0) | Enemies (4.0) | Shots (3.5) | Signals (1.0) |
+|---|---|---|---|---|---|---|
+| Every tower | **2.66** | 0 | 3.41 | 3.85 | 1.74 | **1.02** |
+| Ground zones | **2.49** | 0.36 | 1.19 | 2.12 | 3.09 | 0.67 |
+| Hexes | 0.46 | 0 | 2.26 | 3.43 | 2.88 | 0.81 |
+| Beacons | **2.35** | 0 | 3.51 | 1.07 | 2.05 | 0.90 |
+| Nukes | 1.89 | 0.06 | 1.24 | 0.95 | **9.67** | 0.68 |
+| Only Sniper | 0.41 | 0 | 2.10 | 2.01 | 0.52 | 0.57 |
+| Only Burst | 0.48 | 0 | 1.31 | 0.58 | **6.76** | 0.52 |
+| Only Mortar | **2.18** | 0.29 | 1.16 | 1.61 | **4.81** | 0.55 |
+| Only Scorcher | 0.42 | 0 | 0.91 | **4.06** | 2.27 | 0.61 |
+| Only Aerie | 1.42 | 0 | 1.73 | **4.86** | 0.50 | 0.70 |
+| Only Obelisk | **4.82** | 0.01 | 1.01 | 0.74 | 0.62 | 0.56 |
+
+Read:
+- The revamp closes inside the budget: the largest 2x paint is the Nukes board's 13.7 ms. Towers are within their
+  share on every board now (the Beacon's 7.8 at B2 is 3.5: the shadow box, the baked glows, the kept shadow layer).
+- Shares over, none of them a gate: the Nuke's own fire on its board; the shock's crawling arcs on the Burst's
+  (three live strokes a shocked enemy); the Mortar's shells and blasts; heat coats and many enemies on the Scorcher's
+  and Aerie's boards; and ground and fields about half a millisecond over wherever zones or a crowded floor lie, the
+  Obelisk's board most (the board's own ground and path marks, its zone patches). Kept as the TODO entry's work.
+- `--gate-shares` stays opt-in: with these overs it would fail the harness on looks the owner approved, while every
+  real gate holds.
+- The 2x max of 16-36 ms is a first sight on most loadouts (the first frame of a pass draws its pictures); the
+  first-sight allowance spreads that work, and no p99 shows it.
