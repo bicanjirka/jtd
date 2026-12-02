@@ -9,6 +9,7 @@ import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.LinearGradientPaint;
 import java.awt.RenderingHints;
 import java.awt.Shape;
 import java.awt.geom.Area;
@@ -35,6 +36,19 @@ final class PicturePainter {
     private static final float HEAT_RIM = 0.1f;
     private static final int HEAT_RIM_ALPHA = 230;
     private static final int SOFT_RIM_ALPHA = 64;
+    /**
+     * A rim's stroke as a share of the body radius, and at least this many device pixels: half of it lies inside the
+     * outline, which is all that shows.
+     */
+    private static final float RIM_SHARE = 0.4f;
+    private static final float RIM_LEAST = 3f;
+    /** Where along the outline's box a rim runs: from the lit top over the brow, gone before the flanks turn down. */
+    private static final float RIM_FROM_ACROSS = 0.4f;
+    private static final float RIM_TO_ACROSS = 0.5f;
+    private static final float RIM_TO_DOWN = 0.62f;
+    private static final float[] RIM_STOPS = {0f, 0.7f, 1f};
+    /** How far a rim's hue, at full brightness, is lifted toward white: brighter than anything on the body. */
+    private static final double RIM_LIFT = 0.35;
 
     private PicturePainter() {
     }
@@ -66,8 +80,13 @@ final class PicturePainter {
             case Halo halo -> halo(g, BeingPainter.contour(being, facing, scale, seed), new Color(halo.rgb()),
                     halo.reach() * scale);
             case Heat heat -> heat(g, being, facing, scale, key.light(), seed, heat);
-            // Until their looks are drawn, a rim and a light from one side show the being as it is.
-            case Rimmed _, Lit _ -> BeingPainter.paint(g, being, facing, scale, key.light(), seed);
+            case Rimmed rimmed -> {
+                BeingPainter.paint(g, being, facing, scale, key.light(), seed);
+                crest(g, BeingPainter.contour(being, facing, scale, seed), new Color(rimmed.rgb()),
+                        Math.max(RIM_LEAST / device, scale * RIM_SHARE));
+            }
+            // Until its look is drawn, a light from one side shows the being as it is.
+            case Lit _ -> BeingPainter.paint(g, being, facing, scale, key.light(), seed);
         }
         g.dispose();
         return cropped(image, centreX, centreY);
@@ -140,6 +159,28 @@ final class PicturePainter {
                 BasicStroke.JOIN_ROUND));
         g.setColor(ColorAlpha.withAlpha(rim, HEAT_RIM_ALPHA));
         g.draw(whole);
+    }
+
+    /**
+     * A crisp line of {@code color} on the lit top of {@code whole}, on the inner edge of its outline so a glow round the
+     * outline never covers it: strongest at its top, gone before the flanks turn down, so it reads as a lit edge, never
+     * a ring.
+     */
+    private static void crest(Graphics2D g, Area whole, Color color, float width) {
+        Rectangle2D box = whole.getBounds2D();
+        double up = 255.0 / Math.max(1, Math.max(color.getRed(), Math.max(color.getGreen(), color.getBlue())));
+        Color full = new Color((int) Math.min(255, color.getRed() * up), (int) Math.min(255, color.getGreen() * up),
+                (int) Math.min(255, color.getBlue() * up));
+        Color lit = BeingPainter.mix(full, Color.WHITE, RIM_LIFT);
+        Shape clip = g.getClip();
+        g.clip(whole);
+        g.setStroke(new BasicStroke(width, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.setPaint(new LinearGradientPaint((float) (box.getMinX() + box.getWidth() * RIM_FROM_ACROSS), (float) box.getMinY(),
+                (float) (box.getMinX() + box.getWidth() * RIM_TO_ACROSS),
+                (float) (box.getMinY() + box.getHeight() * RIM_TO_DOWN), RIM_STOPS,
+                new Color[] {lit, lit, new Color(lit.getRed(), lit.getGreen(), lit.getBlue(), 0)}));
+        g.draw(whole);
+        g.setClip(clip);
     }
 
     /** A hidden being: its silhouette in one pale tone, no light or shadow, its edge drawn whole. */

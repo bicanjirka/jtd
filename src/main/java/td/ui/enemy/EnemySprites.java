@@ -59,6 +59,16 @@ public final class EnemySprites {
         BeingSprites.paintHeat(g2, body, EnemyBeings.of(body.look()), heat, light);
     }
 
+    /** {@code body} with a crisp rim of {@code color} on its outline's lit top, laid over its own picture. */
+    static void paintRimmed(Graphics2D g2, EnemyBodyDraw body, Color color, SceneLight light, float alpha) {
+        BeingSprites.paintRimmed(g2, body, EnemyBeings.of(body.look()), color.getRGB() & 0xffffff, light, alpha);
+    }
+
+    /** {@code body} again, shifted {@code dx, dy} and {@code alpha} opaque: an after-image as it speeds on. */
+    static void paintEcho(Graphics2D g2, EnemyBodyDraw body, float dx, float dy, SceneLight light, float alpha) {
+        BeingSprites.paintEcho(g2, body, EnemyBeings.of(body.look()), dx, dy, light, alpha);
+    }
+
     static void paint(Graphics2D g2, EnemyBodyDraw body, SceneLight light) {
         BeingSprites.paint(g2, body, EnemyBeings.of(body.look()), light);
     }

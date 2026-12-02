@@ -5,6 +5,7 @@ import td.ui.being.BeingPictures;
 import td.ui.being.Halo;
 import td.ui.being.Heat;
 import td.ui.being.Placement;
+import td.ui.being.Rimmed;
 import td.ui.being.Skin;
 import td.ui.paint.SceneLight;
 import td.ui.render.EnemyBodyDraw;
@@ -131,6 +132,22 @@ final class BeingSprites {
             }
         }
         return AffineTransform.getTranslateInstance(body.x(), body.y()).createTransformedShape(bones);
+    }
+
+    /**
+     * {@code body} in the pose it is drawn in now, its solid picture with a rim of {@code rgb} on its outline, laid over
+     * its own picture {@code alpha} opaque.
+     */
+    static void paintRimmed(Graphics2D g2, EnemyBodyDraw body, BeingDesign design, int rgb, SceneLight light, float alpha) {
+        int art = art(design, body.look(), body.rank(), gaitStep(body) + GAIT_POSES * castStep(body));
+        PICTURES.paint(g2, art, placement(body), new Rimmed(rgb), light, alpha);
+    }
+
+    /** {@code body} as it is drawn now, shifted {@code dx, dy}: a picture of it left behind as it moves. */
+    static void paintEcho(Graphics2D g2, EnemyBodyDraw body, BeingDesign design, float dx, float dy, SceneLight light,
+            float alpha) {
+        int art = art(design, body.look(), body.rank(), gaitStep(body) + GAIT_POSES * castStep(body));
+        PICTURES.paint(g2, art, placement(body).slid(dx, dy), Skin.SOLID, light, alpha);
     }
 
     /** The art at {@code body}: {@code visibility} of it solid and the rest its ghost, all {@code alpha} opaque. */
