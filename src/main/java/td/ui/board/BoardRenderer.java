@@ -25,6 +25,7 @@ import td.ui.render.ProjectileDraw;
 import td.ui.render.RenderFrame;
 import td.ui.render.SmokeDraw;
 import td.ui.render.TowerGroundDraw;
+import td.ui.render.TowerShadowDraw;
 import td.ui.render.TowerSheet;
 import td.ui.render.TowerSpriteDraw;
 import td.ui.render.UpgradeArrowDraw;
@@ -133,12 +134,14 @@ public final class BoardRenderer {
                 .map(tower -> new TowerSheet(tower.getX(), tower.getY(), TowerSheetText.status(liveInspection(tower),
                         this.sheetCache)));
 
-        List<BoardDraw> scene = scene(board.scale(), spriteFrameBuilder.build(), enemyFrameBuilder.placed(), zones,
+        List<TowerSpriteDraw> sprites = spriteFrameBuilder.build();
+        List<BoardDraw> scene = scene(board.scale(), sprites, enemyFrameBuilder.placed(), zones,
                 effectFrameBuilder.build(), spriteFrameBuilder.departures(), projectileFrameBuilder.build());
         return new RenderFrame(board.scale(), board.maxX(), board.maxY(), cells, zones, pathMarkers, scene,
                 enemySheet, towerSheet, CellFrameBuilder.grid(level.cells(), this.cellGridShown), level.ground(),
-                this.lightClock.next(effectFrameBuilder.nukeFlashes(), animationSeconds));
+                shadowsOf(sprites), this.lightClock.next(effectFrameBuilder.nukeFlashes(), animationSeconds));
     }
+
 
     /**
      * Everything over the ground in paint order. Within a height and a foot, what is added first is painted first: a
@@ -150,7 +153,9 @@ public final class BoardRenderer {
         List<PlacedDraw> placed = new ArrayList<>(sprites.size() * 3 + enemies.size() + effects.size()
                 + departures.size() + projectiles.size());
         for (TowerSpriteDraw sprite : sprites) {
-            placed.add(PlacedDraw.of(new TowerGroundDraw(sprite), sprite.centerY()));
+            if (sprite.selected() || !sprite.settled()) {
+                placed.add(PlacedDraw.of(new TowerGroundDraw(sprite, !sprite.settled()), sprite.centerY()));
+            }
         }
         placed.addAll(enemies);
         for (TowerSpriteDraw sprite : sprites) {
@@ -167,6 +172,11 @@ public final class BoardRenderer {
             placed.add(PlacedDraw.of(projectile, footOf(projectile)));
         }
         return PlacedDraw.inOrder(placed);
+    }
+
+    /** The settled towers' shadows, which the painter lays once into its kept picture of the ground. */
+    private static List<TowerShadowDraw> shadowsOf(List<TowerSpriteDraw> sprites) {
+        return sprites.stream().filter(TowerSpriteDraw::settled).map(TowerShadowDraw::of).toList();
     }
 
     /** The screen row of the ground under a shot in flight. */

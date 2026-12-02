@@ -22,4 +22,9 @@ public record TowerSpriteDraw(TowerLook look, int tier, TowerPose pose, int boar
         return new TowerSpriteDraw(look, tier, TowerPose.idle(), boardX, boardY, false, centerX, centerY, rangeReal, 0f, 0f,
                 false, tier, 1f, 1f, 0f, TowerLife.awake());
     }
+
+    /** Whether it stands as it will: neither landing on its cell nor rising to its tier, so its shadow holds still. */
+    public boolean settled() {
+        return this.buildProgress >= 1f && this.riseProgress >= 1f;
+    }
 }

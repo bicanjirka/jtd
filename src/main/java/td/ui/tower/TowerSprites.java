@@ -168,15 +168,20 @@ public final class TowerSprites {
     }
 
     private static void paintFoundationShadow(Graphics2D g2, TowerSpriteDraw tower, int scale, SceneLight light) {
-        double footprint = TowerFoundations.footprint(tower.tier()) * scale * settled(tower.buildProgress());
+        paintFoundationShadow(g2, tower.centerX(), tower.centerY(), tower.tier(), tower.buildProgress(), scale, light);
+    }
+
+    /** The shadow of a look still on its foundation, {@code build} of the way settled onto its cell. */
+    static void paintFoundationShadow(Graphics2D g2, float x, float y, int tier, float build, int scale,
+                                      SceneLight light) {
+        double footprint = TowerFoundations.footprint(tier) * scale * settled(build);
         Color colour = light.shadowOf(SHADOW_ALPHA);
-        if (tower.buildProgress() < 1f) {
-            g2.translate(tower.centerX(), tower.centerY());
+        if (build < 1f) {
+            g2.translate(x, y);
             shadow(g2, footprint, colour);
-            g2.translate(-tower.centerX(), -tower.centerY());
+            g2.translate(-x, -y);
         } else {
-            Stamps.paint(g2, new ShadowLook(tower.tier(), scale, colour), tower.centerX(), tower.centerY(), footprint * 1.3,
-                    g -> shadow(g, footprint, colour));
+            Stamps.paint(g2, new ShadowLook(tier, scale, colour), x, y, footprint * 1.3, g -> shadow(g, footprint, colour));
         }
     }
 

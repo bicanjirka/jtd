@@ -73,8 +73,8 @@ public final class Java2DFrameRenderer {
         g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER));
         // paint() skips super.paint(), so the ground's fill is what clears the previous frame.
         this.clock.enter(PaintFamily.GROUND_AND_FIELDS);
-        this.groundPainter.paint(g2, frame.ground(), frame.scale(), frame.maxX(), frame.maxY());
         this.light = this.lightOf(frame.ground().light());
+        this.groundPainter.paint(g2, frame.ground(), frame.shadows(), this.light, frame.scale(), frame.maxX(), frame.maxY());
         frame.cellGrid().ifPresent(grid -> this.groundMarks.paintCellGrid(g2, grid, frame));
         this.clock.leave();
 
@@ -114,7 +114,7 @@ public final class Java2DFrameRenderer {
 
     private void paintDraw(Graphics2D g2, BoardDraw draw, int scale) {
         switch (draw) {
-            case TowerGroundDraw ground -> this.towerGround.paintTowerGround(g2, ground.sprite(), scale, this.light);
+            case TowerGroundDraw ground -> this.towerGround.paintTowerGround(g2, ground, scale, this.light);
             case BlastGroundDraw ground -> BlastArt.ground(g2, ground.blast());
             case ZoneDetailDraw detail -> this.zones.paintDetail(g2, detail.look(), detail.zone(), this.light);
             case ZoneGroundPieceDraw piece -> GroundArt.piece(g2, piece, scale);

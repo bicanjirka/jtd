@@ -9,8 +9,8 @@ import java.util.Optional;
  * Everything needed to draw one frame of the board, without AWT, plus the selected enemy's
  * inspector sheet, so the EDT never reads a live mob. {@code cellGrid} is present only while the
  * dev panel's grid is on. Over the ground, the path marks, the cell highlight and the zone patches, {@code scene} holds
- * everything else already in paint order. {@code boardFlash} is present while a Nuke's light lies over the board, over
- * everything else.
+ * everything else already in paint order. {@code shadows} are the settled towers' shadows, which lie in the ground's kept
+ * picture. {@code boardFlash} is present while a Nuke's light lies over the board, over everything else.
  */
 public record RenderFrame(int scale, int maxX, int maxY,
                           List<CellDraw> cells,
@@ -21,6 +21,7 @@ public record RenderFrame(int scale, int maxX, int maxY,
                           Optional<TowerSheet> towerSheet,
                           Optional<CellGridDraw> cellGrid,
                           BoardGround ground,
+                          List<TowerShadowDraw> shadows,
                           Optional<BoardLightDraw> boardFlash) {
 
     /** The towers in the scene, back to front. */

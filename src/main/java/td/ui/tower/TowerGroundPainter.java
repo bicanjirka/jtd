@@ -10,6 +10,8 @@ import td.ui.paint.Symbols;
 import td.ui.paint.TowerLooks;
 import td.ui.render.EffectLook;
 import td.ui.render.RefundMarkDraw;
+import td.ui.render.TowerGroundDraw;
+import td.ui.render.TowerShadowDraw;
 import td.ui.render.TowerSpriteDraw;
 
 import java.awt.Color;
@@ -39,8 +41,9 @@ public final class TowerGroundPainter {
     private static final float DEAD_ZONE_EDGE_DARK = 0.2f;
     private static final float DEAD_ZONE_EDGE_ALPHA = 0.35f;
 
-    /** What a tower lays on the ground: when selected its lit footing, its reach and its dead zone; its shadow. */
-    public void paintTowerGround(Graphics2D g2, TowerSpriteDraw sprite, int scale, SceneLight light) {
+    /** What a tower lays on the ground: when selected its lit footing, its reach and its dead zone; its moving shadow. */
+    public void paintTowerGround(Graphics2D g2, TowerGroundDraw ground, int scale, SceneLight light) {
+        TowerSpriteDraw sprite = ground.sprite();
         if (sprite.selected()) {
             Color identity = TowerLooks.color(sprite.look());
             Glows.paint(g2, sprite.centerX(), sprite.centerY(), scale * FOOTING_LIGHT_REACH,
@@ -49,7 +52,19 @@ public final class TowerGroundPainter {
             GroundMarks.reach(g2, sprite.centerX(), sprite.centerY(), sprite.rangeReal() / scale, scale,
                     BeingPainter.mix(identity, Color.WHITE, REACH_PALE), REACH_ALPHA);
         }
-        TowerSprites.paintShadow(g2, sprite, scale, light);
+        if (ground.castsShadow()) {
+            TowerSprites.paintShadow(g2, sprite, scale, light);
+        }
+    }
+
+    /** A settled tower's shadow, laid once into the ground's kept picture. */
+    public static void paintSettledShadow(Graphics2D g2, TowerShadowDraw shadow, int scale, SceneLight light) {
+        if (TowerWorks.designOf(shadow.look()).isPresent()) {
+            WorkSprites.paintShadow(g2, shadow.centerX(), shadow.centerY(), shadow.tier(), 1f, shadow.sanctuary(), scale,
+                    light);
+        } else {
+            TowerSprites.paintFoundationShadow(g2, shadow.centerX(), shadow.centerY(), shadow.tier(), 1f, scale, light);
+        }
     }
 
     /** What a selected tower cannot reach close to itself: the ground there darker, edged in its colour. */

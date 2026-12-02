@@ -2,17 +2,33 @@ package td.ui.board;
 
 import org.junit.jupiter.api.Test;
 import td.board.BoardGround;
+import td.board.BoardLight;
 import td.board.GroundMotif;
+import td.cell.CellHighlight;
+import td.fixtures.BoardFixtures;
+import td.fixtures.TowerFixtures;
+import td.fixtures.WorldFixtures;
+import td.tower.ComposedTower;
+import td.tower.Tower;
+import td.tower.TowerFactory;
+import td.tower.sniper.SniperTower;
+import td.ui.paint.SceneLight;
+import td.ui.render.RenderFrame;
+import td.ui.render.TowerGroundDraw;
+import td.ui.render.TowerShadowDraw;
+import td.world.GameWorld;
 
 import java.awt.Graphics2D;
 import java.awt.GraphicsConfiguration;
 import java.awt.image.BufferedImage;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class GroundPainterTest {
 
     private static final int FLOOR = 0x102030;
+    private static final BoardGround PALE = BoardGround.floor(0xC0C0C0);
     private static final BoardGround COMB = BoardGround.of(FLOOR, GroundMotif.COMB, 0xA0B0C0);
 
     private final GroundPainter painter = new GroundPainter();
@@ -40,7 +56,7 @@ class GroundPainterTest {
         try {
             g2.translate(shift, shift);
             g2.scale(zoom, zoom);
-            this.painter.paint(g2, ground, 32, 64, 64);
+            this.painter.paint(g2, ground, List.of(), SceneLight.none(), 32, 64, 64);
         } finally {
             g2.dispose();
         }
@@ -88,7 +104,7 @@ class GroundPainterTest {
         g2.scale(1.5, 1.5);
         var before = g2.getTransform();
 
-        this.painter.paint(g2, COMB, 32, 64, 64);
+        this.painter.paint(g2, COMB, List.of(), SceneLight.none(), 32, 64, 64);
 
         assertThat(g2.getTransform()).isEqualTo(before);
         g2.dispose();
@@ -107,5 +123,90 @@ class GroundPainterTest {
             }
         }
         assertThat(anyMark).isTrue();
+    }
+
+    /** The board as a pale floor and a frame's settled towers' shadows paint it, through this test's one painter. */
+    private BufferedImage groundOf(RenderFrame frame) {
+        BufferedImage canvas = canvas(frame.maxX(), frame.maxY());
+        Graphics2D g2 = canvas.createGraphics();
+        try {
+            this.painter.paint(g2, PALE, frame.shadows(), SceneLight.of(PALE.light()), frame.scale(), frame.maxX(),
+                    frame.maxY());
+        } finally {
+            g2.dispose();
+        }
+        return canvas;
+    }
+
+    private static int[] pixelsOf(BufferedImage image) {
+        return image.getRGB(0, 0, image.getWidth(), image.getHeight(), null, 0, image.getWidth());
+    }
+
+    @Test
+    void aPlacedTowersShadowJoinsTheKeptGroundAndASoldOnesLeavesIt() {
+        GameWorld world = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 6, 6);
+        BoardRenderer renderer = new BoardRenderer(world, CellHighlight::none);
+        int foot = BoardFixtures.cellCenter(2);
+        int bare = rgb(this.groundOf(renderer.buildFrame(0, 0.0, 0.0)), foot, foot);
+        Tower tower = TowerFixtures.tower(TowerFactory.Type.SNIPER, world, 2, 2);
+
+        world.towers().add(tower);
+        int placed = rgb(this.groundOf(renderer.buildFrame(0, 0.0, 0.0)), foot, foot);
+        world.towers().sell(tower);
+        int sold = rgb(this.groundOf(renderer.buildFrame(0, 0.0, 0.0)), foot, foot);
+
+        assertThat(placed).isNotEqualTo(bare);
+        assertThat(sold).isEqualTo(bare);
+    }
+
+    @Test
+    void aTowerCastsOneShadowWhileItLandsAndOnceItHasSettled() {
+        GameWorld world = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 6, 6);
+        BoardRenderer renderer = new BoardRenderer(world, CellHighlight::none);
+        ComposedTower<SniperTower> tower = TowerFixtures.sniper(world, 2, 2);
+        world.towers().add(tower);
+        tower.beginTick(1);
+
+        RenderFrame landing = renderer.buildFrame(1, 0.0, 0.0);
+        RenderFrame settled = renderer.buildFrame(1_000, 0.0, 0.0);
+
+        assertThat(shadowsCast(landing)).isEqualTo(1);
+        assertThat(shadowsCast(settled)).isEqualTo(1);
+        assertThat(landing.shadows()).isEmpty();
+    }
+
+    /** The shadows a frame has painted: those its towers' ground lays as they move, and those the kept ground holds. */
+    private static long shadowsCast(RenderFrame frame) {
+        return frame.scene().stream().filter(TowerGroundDraw.class::isInstance).map(TowerGroundDraw.class::cast)
+                .filter(TowerGroundDraw::castsShadow).count() + frame.shadows().size();
+    }
+
+    @Test
+    void everyChangeToWhatAShadowReadsLaysTheGroundAnew() {
+        GameWorld world = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 6, 6);
+        world.towers().add(TowerFixtures.tower(TowerFactory.Type.SNIPER, world, 2, 2));
+        TowerShadowDraw shadow = new BoardRenderer(world, CellHighlight::none).buildFrame(0, 0.0, 0.0).shadows()
+                .getFirst();
+        GraphicsConfiguration configuration = configurationOf(canvas(1, 1));
+        GroundPainter.Layout layout = GroundPainter.Layout.of(BoardGround.floor(FLOOR), BoardFixtures.SCALE, 192, 192);
+        GroundPainter.Layout otherLight = GroundPainter.Layout.of(new BoardGround(FLOOR, GroundMotif.NONE, FLOOR,
+                BoardLight.of(0xffffff, 0x400000, 0), 0f), BoardFixtures.SCALE, 192, 192);
+        SceneLight light = SceneLight.of(layout.ground().light());
+        int[] first = pixelsOf(this.painter.imageFor(layout, List.of(shadow), light, configuration));
+        List<List<TowerShadowDraw>> changes = List.of(
+                List.of(new TowerShadowDraw(shadow.look(), shadow.tier() + 1, shadow.centerX(), shadow.centerY(), false)),
+                List.of(new TowerShadowDraw(shadow.look(), shadow.tier(), shadow.centerX(), shadow.centerY(), true)),
+                List.of(new TowerShadowDraw(shadow.look(), shadow.tier(), shadow.centerX() + 32, shadow.centerY(), false)),
+                List.of(shadow, new TowerShadowDraw(shadow.look(), shadow.tier(), 144, 144, false)));
+
+        List<int[]> changed = changes.stream()
+                .map(shadows -> pixelsOf(this.painter.imageFor(layout, shadows, light, configuration))).toList();
+        int[] relit = pixelsOf(this.painter.imageFor(otherLight, List.of(shadow),
+                SceneLight.of(otherLight.ground().light()), configuration));
+        int[] back = pixelsOf(this.painter.imageFor(layout, List.of(shadow), light, configuration));
+
+        assertThat(changed).allSatisfy(pixels -> assertThat(pixels).isNotEqualTo(first));
+        assertThat(relit).isNotEqualTo(first);
+        assertThat(back).isEqualTo(first);
     }
 }

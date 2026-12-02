@@ -2,6 +2,9 @@ package td.ui.board;
 
 import td.board.BoardGround;
 import td.board.GroundMotif;
+import td.ui.paint.SceneLight;
+import td.ui.render.TowerShadowDraw;
+import td.ui.tower.TowerGroundPainter;
 import td.util.ThreadConfined;
 
 import java.awt.BasicStroke;
@@ -17,6 +20,7 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.GeneralPath;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -29,6 +33,7 @@ public final class GroundPainter {
     private static final Stroke MOTIF_STROKE = new BasicStroke(1f);
 
     private Optional<Painted> painted = Optional.empty();
+    private Optional<Shadowed> shadowed = Optional.empty();
 
     /** Everything the image of a ground depends on. */
     record Layout(BoardGround ground, int scale, int width, int height, double zoomX, double zoomY) {
@@ -54,14 +59,23 @@ public final class GroundPainter {
     private record Painted(Layout layout, BufferedImage image) {
     }
 
+    /** The ground of {@code layout} with {@code shadows} laid on it. */
+    private record Shadowed(Layout layout, List<TowerShadowDraw> shadows, BufferedImage image) {
+
+        boolean holds(Layout layout, List<TowerShadowDraw> shadows) {
+            return this.layout.equals(layout) && this.shadows.equals(shadows);
+        }
+    }
+
     /**
      * Fills the whole board, so it is also what clears the previous frame. A motif is too many marks to draw again for
      * every frame, so they are drawn once into an image the size of the board on screen, which lands on whole pixels.
      */
-    void paint(Graphics2D g2, BoardGround ground, int scale, int width, int height) {
+    void paint(Graphics2D g2, BoardGround ground, List<TowerShadowDraw> shadows, SceneLight light, int scale, int width,
+               int height) {
         AffineTransform view = g2.getTransform();
         Layout layout = Layout.of(ground, scale, width, height).withZoom(view.getScaleX(), view.getScaleY());
-        BufferedImage image = this.imageFor(layout, g2.getDeviceConfiguration());
+        BufferedImage image = this.imageFor(layout, shadows, light, g2.getDeviceConfiguration());
         g2.setTransform(AffineTransform.getTranslateInstance(Math.round(view.getTranslateX()),
                 Math.round(view.getTranslateY())));
         g2.drawImage(image, 0, 0, null);
@@ -74,6 +88,43 @@ public final class GroundPainter {
                 .orElseGet(() -> new Painted(layout, render(layout, configuration)));
         this.painted = Optional.of(kept);
         return kept.image();
+    }
+
+    /**
+     * The image of {@code layout} with the settled towers' {@code shadows} laid on it in {@code light}, which is the
+     * ground's own: the one it already has, unless the layout or a shadow changed. A shadow only darkens the ground, so
+     * it is laid once here rather than on every frame.
+     */
+    BufferedImage imageFor(Layout layout, List<TowerShadowDraw> shadows, SceneLight light,
+                           GraphicsConfiguration configuration) {
+        if (shadows.isEmpty()) {
+            return this.imageFor(layout, configuration);
+        }
+        return this.shadowed.filter(kept -> kept.holds(layout, shadows)).map(Shadowed::image)
+                .orElseGet(() -> this.layShadows(layout, shadows, light, configuration));
+    }
+
+    private BufferedImage layShadows(Layout layout, List<TowerShadowDraw> shadows, SceneLight light,
+                                     GraphicsConfiguration configuration) {
+        BufferedImage ground = this.imageFor(layout, configuration);
+        BufferedImage image = this.shadowed.map(Shadowed::image)
+                .filter(kept -> kept.getWidth() == ground.getWidth() && kept.getHeight() == ground.getHeight())
+                .orElseGet(() -> configuration.createCompatibleImage(ground.getWidth(), ground.getHeight()));
+        Graphics2D g2 = image.createGraphics();
+        try {
+            g2.drawImage(ground, 0, 0, null);
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_ALPHA_INTERPOLATION, RenderingHints.VALUE_ALPHA_INTERPOLATION_QUALITY);
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            g2.scale(layout.zoomX(), layout.zoomY());
+            for (TowerShadowDraw shadow : shadows) {
+                TowerGroundPainter.paintSettledShadow(g2, shadow, layout.scale(), light);
+            }
+        } finally {
+            g2.dispose();
+        }
+        this.shadowed = Optional.of(new Shadowed(layout, shadows, image));
+        return image;
     }
 
     private static BufferedImage render(Layout layout, GraphicsConfiguration configuration) {

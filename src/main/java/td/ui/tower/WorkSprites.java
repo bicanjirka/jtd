@@ -139,12 +139,17 @@ final class WorkSprites {
 
     /** The soft shadow a work casts on the ground, as wide as its footing, spreading as a placed tower lands. */
     static void paintShadow(Graphics2D g2, TowerSpriteDraw tower, int scale, SceneLight light) {
-        Squash squash = Squash.of(tower);
-        int spread = (int) Math.round(WorkFooting.footprint(tower.tier()) * squash.wide() * ShadowLook.STEPS);
+        paintShadow(g2, tower.centerX(), tower.centerY(), tower.tier(), Squash.of(tower).wide(), tower.life().sanctuary(),
+                scale, light);
+    }
+
+    /** The shadow of a work on {@code tier} at ({@code x}, {@code y}), {@code wide} of its settled width. */
+    static void paintShadow(Graphics2D g2, float x, float y, int tier, float wide, boolean sanctuary, int scale,
+                            SceneLight light) {
+        int spread = (int) Math.round(WorkFooting.footprint(tier) * wide * ShadowLook.STEPS);
         double footprint = spread / (double) ShadowLook.STEPS;
-        boolean sanctuary = tower.life().sanctuary();
         Rectangle2D box = shadowBox(spread, scale, sanctuary);
-        Stamps.paint(g2, new ShadowLook(spread, scale, light, sanctuary), tower.centerX(), tower.centerY(), box.getMinX(),
+        Stamps.paint(g2, new ShadowLook(spread, scale, light, sanctuary), x, y, box.getMinX(),
                 box.getMinY(), box.getMaxX(), box.getMaxY(), g -> {
                     BeingPainter.paint(g, new Being(List.of(), 0, footprint), 0, scale, light, SEED);
                     if (sanctuary) {
