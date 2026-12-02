@@ -82,23 +82,27 @@ final class SpellBlastArt {
         if (dark <= 0) {
             return;
         }
-        Shape outline = EnemySprites.silhouette(body);
-        Rectangle2D bounds = outline.getBounds2D();
-        double room = scale * SHOCK_RIM_CELLS;
         Composite composite = g2.getComposite();
         g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) Math.min(1, dark)));
         Stamps.paint(g2, new ShockLook(EnemySprites.pictureId(body), shock.skeleton(), scale), body.x(), body.y(),
-                bounds.getMinX() - body.x() - room, bounds.getMinY() - body.y() - room,
-                bounds.getMaxX() - body.x() + room, bounds.getMaxY() - body.y() + room, g -> {
+                () -> roomRound(body, scale), g -> {
                     g.translate(-body.x(), -body.y());
-                    darkened(g, body, outline, shock.skeleton(), scale);
+                    darkened(g, body, EnemySprites.silhouette(body), shock.skeleton(), scale);
                 });
         g2.setComposite(composite);
         if (p < SHOCK_ARCS_END) {
             Stroke stroke = g2.getStroke();
-            arcs(g2, shock, outline, scale, 1 - p / SHOCK_ARCS_END);
+            arcs(g2, shock, EnemySprites.silhouette(body), scale, 1 - p / SHOCK_ARCS_END);
             g2.setStroke(stroke);
         }
+    }
+
+    /** The box round {@code body}'s outline and its rim, from its own place. */
+    private static Rectangle2D roomRound(EnemyBodyDraw body, int scale) {
+        Rectangle2D bounds = EnemySprites.silhouette(body).getBounds2D();
+        double room = scale * SHOCK_RIM_CELLS;
+        return new Rectangle2D.Double(bounds.getMinX() - body.x() - room, bounds.getMinY() - body.y() - room,
+                bounds.getWidth() + 2 * room, bounds.getHeight() + 2 * room);
     }
 
     /** What names a kept shocked body: the picture it darkens, whether its bones show, and a cell's pixels. */

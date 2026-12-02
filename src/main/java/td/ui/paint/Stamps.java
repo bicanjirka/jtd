@@ -5,8 +5,10 @@ import td.util.ThreadConfined;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * Small pictures that many things on the board draw alike every frame (a shadow, a mark), drawn once per look and
@@ -47,6 +49,15 @@ public final class Stamps {
      */
     public static void paint(Graphics2D g2, Object look, float x, float y, double left, double top, double right,
             double bottom, Consumer<Graphics2D> drawing) {
+        paint(g2, look, x, y, () -> new Rectangle2D.Double(left, top, right - left, bottom - top), drawing);
+    }
+
+    /**
+     * Paints {@code drawing} at {@code x, y} within a {@code box} round that point which is asked for only when the
+     * picture is first drawn: for a box that costs something to find, as one round an outline does.
+     */
+    public static void paint(Graphics2D g2, Object look, float x, float y, Supplier<Rectangle2D> box,
+            Consumer<Graphics2D> drawing) {
         AffineTransform board = g2.getTransform();
         if (!isPlain(board)) {
             g2.translate(x, y);
@@ -55,7 +66,10 @@ public final class Stamps {
             return;
         }
         Key key = new Key(look, deviceStepsOf(board));
-        StampShelf.Stamp stamp = KEPT.shown(key).orElseGet(() -> firstSight(key, left, top, right, bottom, drawing));
+        StampShelf.Stamp stamp = KEPT.shown(key).orElseGet(() -> {
+            Rectangle2D within = box.get();
+            return firstSight(key, within.getMinX(), within.getMinY(), within.getMaxX(), within.getMaxY(), drawing);
+        });
         long deviceX = Math.round(board.getTranslateX() + board.getScaleX() * x);
         long deviceY = Math.round(board.getTranslateY() + board.getScaleY() * y);
         g2.setTransform(new AffineTransform());
