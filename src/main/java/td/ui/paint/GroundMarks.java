@@ -22,10 +22,14 @@ public final class GroundMarks {
 
     /** Radius steps a cell: a reach drawn to a step is within half a step of the figure it shows. */
     private static final int STEPS_PER_CELL = 16;
-    private static final float HALO_WIDTH = 0.15f;
-    private static final float HAIRLINE_WIDTH = 0.035f;
+    private static final float HALO_WIDTH = 0.06f;
+    private static final float HAIRLINE_WIDTH = 0.014f;
+    /** In device pixels: a hairline thinner than one breaks up at a low zoom. */
     private static final float HAIRLINE_LEAST = 1f;
+    private static final float HALO_LEAST = 2.5f;
     private static final float HALO_ALPHA = 0.14f;
+    /** Room round a mark's radius for its halo at any zoom, in cells. */
+    private static final float HALO_PAD = 0.1f;
     private static final float HAIRLINE_ALPHA = 0.85f;
     private static final float FIELD_RIM = 0.96f;
     private static final float FIELD_RIM_ALPHA = 0.7f;
@@ -73,7 +77,7 @@ public final class GroundMarks {
         if (alpha < 1f) {
             g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
         }
-        Stamps.paint(g2, new Look(kind, color.getRGB() & 0xffffff, steps, scale), x, y, radius + scale * HALO_WIDTH,
+        Stamps.paint(g2, new Look(kind, color.getRGB() & 0xffffff, steps, scale), x, y, radius + scale * HALO_PAD,
                 g -> draw(g, kind, radius, scale, new Color(color.getRGB() & 0xffffff)));
         g2.setComposite(composite);
     }
@@ -95,10 +99,11 @@ public final class GroundMarks {
     }
 
     private static void hairline(Graphics2D g, float radius, int scale, Color color, float alpha) {
-        g.setStroke(new BasicStroke(scale * HALO_WIDTH));
+        double device = Math.max(1e-6, g.getTransform().getScaleX());
+        g.setStroke(new BasicStroke((float) Math.max(HALO_LEAST / device, scale * HALO_WIDTH)));
         g.setColor(ColorAlpha.withAlpha(color, Math.round(255 * alpha * HALO_ALPHA)));
         g.draw(disc(radius));
-        g.setStroke(new BasicStroke(Math.max(HAIRLINE_LEAST, scale * HAIRLINE_WIDTH)));
+        g.setStroke(new BasicStroke((float) Math.max(HAIRLINE_LEAST / device, scale * HAIRLINE_WIDTH)));
         g.setColor(ColorAlpha.withAlpha(color, Math.round(255 * alpha * HAIRLINE_ALPHA)));
         g.draw(disc(radius));
     }

@@ -96,7 +96,7 @@ public final class BlastArt {
             case CRYO -> {
                 site.field(b.edge() * ImpactSite.stepped(p * 2.5), EffectLook.CRYO_FIELD,
                         0.5 * (1 - Easing.inOut(0.8, 1, p)));
-                reachRings(site, b, EffectLook.BLAST_RING);
+                reachRings(site, b, EffectLook.BLAST_SHOCK_RING);
             }
             case NUKE -> NukeBlastArt.ground(g2, b);
         }
@@ -121,11 +121,11 @@ public final class BlastArt {
         double p = b.progress();
         double toCore = Easing.clamp01(p / 0.5);
         if (toCore < 1) {
-            site.ring(b.core() * ImpactSite.stepped(Easing.out(toCore)), EffectLook.BLAST_RING, 0.95 * (1 - toCore * 0.6));
+            site.ring(b.core() * ImpactSite.stepped(Easing.out(toCore)), EffectLook.BLAST_SHOCK_RING, 0.95 * (1 - toCore * 0.6));
         }
         double wave = Easing.clamp01((p - 0.1) / 0.9);
         if (wave > 0 && wave < 1 && b.edge() > b.core()) {
-            site.ring(b.core() + (b.edge() - b.core()) * ImpactSite.stepped(Easing.out(wave)), EffectLook.BLAST_RING,
+            site.ring(b.core() + (b.edge() - b.core()) * ImpactSite.stepped(Easing.out(wave)), EffectLook.BLAST_SHOCK_RING,
                     0.4 * (1 - wave));
         }
     }
@@ -143,7 +143,7 @@ public final class BlastArt {
         double p = b.progress();
         double o = Easing.out(p);
         boolean heavy = k > 1;
-        flash(site, heavy ? EffectLook.BLAST_RING : EffectLook.BLAST_FIRE, p / 0.35);
+        flash(site, heavy ? EffectLook.BLAST_SHOCK_RING : EffectLook.BLAST_FIRE, p / 0.35);
         clods(site, b, k, true);
         double grey = Math.min(1, p * 1.6);
         double alpha = Math.min(1, 1.6 * (1 - p));
@@ -221,7 +221,7 @@ public final class BlastArt {
         double p = b.progress();
         double o = Easing.out(p);
         double fade = 1 - p;
-        site.ring(b.edge() * ImpactSite.stepped(0.3 + 0.7 * o), EffectLook.BLAST_RING, 0.8 * fade);
+        site.ring(b.edge() * ImpactSite.stepped(0.3 + 0.7 * o), EffectLook.BLAST_SHOCK_RING, 0.8 * fade);
         site.ring(b.edge() * ImpactSite.stepped(0.15 + 0.55 * o), EffectLook.STONE_RING, 0.6 * fade);
         double u = b.unit();
         int scale = Math.max(1, (int) Math.round(u));

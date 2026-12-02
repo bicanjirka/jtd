@@ -106,7 +106,7 @@ public final class EffectLooks {
         colors.put(EffectLook.CAST, new Color(200, 120, 255));
         colors.put(EffectLook.SUNDIAL, TowerLooks.color(TowerLook.OBELISK));
         colors.put(EffectLook.SUNDIAL_UMBRA, new Color(0x6a58b0));
-        colors.put(EffectLook.BLAST_RING, new Color(255, 255, 255));
+        colors.put(EffectLook.BLAST_RING, new Color(0xffeacd));
         colors.put(EffectLook.CANNONBALL, new Color(139, 90, 43));
         colors.put(EffectLook.HEAVY, new Color(242, 210, 138));
         colors.put(EffectLook.NAPALM, new Color(255, 130, 30));
@@ -137,6 +137,7 @@ public final class EffectLooks {
         colors.put(EffectLook.SHOCK_BONE, new Color(0xf0f0e8));
         colors.put(EffectLook.EXECUTION_GLOW, new Color(0xff5a4a));
         colors.put(EffectLook.EXECUTION_EDGE, new Color(0xfff0e8));
+        colors.put(EffectLook.BLAST_SHOCK_RING, new Color(255, 255, 255));
         return colors;
     }
 }

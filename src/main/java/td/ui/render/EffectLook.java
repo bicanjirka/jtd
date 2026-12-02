@@ -80,5 +80,7 @@ public enum EffectLook implements ColorRole {
     SHOCK_BONE,
     /** An execution's blade: its glow and its edge. */
     EXECUTION_GLOW,
-    EXECUTION_EDGE
+    EXECUTION_EDGE,
+    /** A Heavy's shock rings and a cryo shell's rings: white, where a fire shell's rings are warm. */
+    BLAST_SHOCK_RING
 }
