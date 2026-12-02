@@ -528,6 +528,8 @@ Taken by the owner for the 2x paint (2026-12-02, section 5): the zones may give 
 | R87 | Enemy abilities | An aura breathes when it first covers an ally (E§4) | Not drawn: the game keeps no moment an aura begins to cover an ally, and the board shows only what the game knows | decided 2026-12-02 by the orchestrator under the owner's delegation |
 | R88 | Enemy abilities | A support aura shows steadily while its caster is selected or hovered (E§4) | While it is selected only: the frame knows no enemy under the mouse, and the engine's channel to the board is not widened for a look | decided 2026-12-02 by the orchestrator under the owner's delegation |
 | R89 | Enemy statuses | The shield's egg and a daze's beads sit under a frozen enemy's ice | They draw over the ice, as `statuses.png` shows; a back enemy's egg may paint over a front enemy's body, the trade the ice made over a hex's aura | decided 2026-12-02 by the orchestrator under the owner's delegation |
+| R90 | Ground zones | The Sundial's shadow painted live: a crisp lit leading line, its fade in the layers' own steps | One kept picture turned to its heading: the lit line a touch softer, the fade smoother | decided 2026-12-02 by the orchestrator under the owner's delegation |
+| R91 | Impacts | A shock's dark body, bones and rim fade each on its own; lightning and the storm's forks drawn from each blast's own seed | Body, bones and rim fade as one layer from one stamp; lightning fades as one; the forks come from four kept sets and reach out in the crackle's steps | decided 2026-12-02 by the orchestrator under the owner's delegation |
 
 ### Out of scope
 
