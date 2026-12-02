@@ -145,18 +145,18 @@ class BoardRendererTest {
     }
 
     @Test
-    void aPlacementHoverIsAffordableOnlyWhileTheCreditsCoverItsPrice() {
+    void theHoverIsAmberWhereCreditsFallShort() {
         GameEngine engine = newEngine();
         GameWorld context = engine.getGameWorld();
         int credits = context.economy().getCredits();
 
-        boolean shortOfCash = rendererFor(context, CellHighlight.place(0, 0, 1f, credits + 1))
-                .buildFrame(0, 0.0, 0.0).cells().getFirst().affordable();
-        boolean covered = rendererFor(context, CellHighlight.place(0, 0, 1f, credits))
-                .buildFrame(0, 0.0, 0.0).cells().getFirst().affordable();
+        Placing shortOfCash = Placing.of(rendererFor(context, CellHighlight.place(0, 0, 1f, credits + 1))
+                .buildFrame(0, 0.0, 0.0).cells().getFirst());
+        Placing covered = Placing.of(rendererFor(context, CellHighlight.place(0, 0, 1f, credits))
+                .buildFrame(0, 0.0, 0.0).cells().getFirst());
 
-        assertThat(shortOfCash).isFalse();
-        assertThat(covered).isTrue();
+        assertThat(shortOfCash).isEqualTo(Placing.SHORT);
+        assertThat(covered).isEqualTo(Placing.BUILD);
     }
 
 }

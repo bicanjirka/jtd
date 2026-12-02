@@ -118,7 +118,7 @@ final class PathWaveRow extends JPanel {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             float size = Math.min(getWidth(), getHeight()) * 0.6f;
             PathMarkerDraw chevron = new PathMarkerDraw(PathMarkerShape.CHEVRON, PathMarkerBrightness.MOVING, this.color,
-                    getWidth() / 2f, getHeight() / 2f, 0.0, size);
+                    getWidth() / 2f, getHeight() / 2f, 0.0, size, 1f);
             this.marks.paintPathMarkers(g2, List.of(chevron));
             g2.dispose();
         }
