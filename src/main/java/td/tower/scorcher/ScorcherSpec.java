@@ -75,6 +75,17 @@ record ScorcherSpec(Reach reach, EffectKind fire, FlameBand core, FlameBand midd
         return 1f + this.core.moreAt(offAxis, halfWidth) + this.middle.moreAt(offAxis, halfWidth);
     }
 
+    /** The Burning pick its rules carry: the first of them it holds, as only one is ever owned. */
+    public BurningPick burningPick() {
+        if (this.heatstroke) {
+            return BurningPick.HEATSTROKE;
+        }
+        if (this.meltdown != 0f) {
+            return BurningPick.MELTDOWN;
+        }
+        return this.thermalShock != 1f ? BurningPick.THERMAL_SHOCK : BurningPick.NONE;
+    }
+
     /** Whether its fire is Soulfire. */
     public boolean soulfire() {
         return this.fire == EffectKind.SOULFIRE;

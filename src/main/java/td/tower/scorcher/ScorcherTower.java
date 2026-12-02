@@ -133,6 +133,16 @@ public final class ScorcherTower implements TowerKind {
         return this.published.reachesPastItsBase();
     }
 
+    /** Whether its cone is wider than its base cone, which a wide nozzle shows. */
+    public boolean wideNozzle() {
+        return this.published.stats().value(TowerStat.CONE_WIDTH) > BASE.value(TowerStat.CONE_WIDTH);
+    }
+
+    /** Which Burning pick it owns, or none. */
+    public BurningPick burningPick() {
+        return this.spec(this.mechanics.all()).burningPick();
+    }
+
     /** Whom it aims at and what it pours, as the mechanics in {@code owned} make it. */
     private ScorcherSpec spec(List<ScorcherMechanic> owned) {
         ScorcherSpec spec = ScorcherSpec.from(this.site.viewpoint(this.published.stats().rangeReal()));

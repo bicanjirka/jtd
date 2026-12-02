@@ -129,6 +129,19 @@ class ScorcherTowerTest {
     }
 
     @Test
+    void itsNozzleIsWideOnlyWhileItsConeIsWiderThanItsBase() {
+        ComposedTower<ScorcherTower> bare = this.tower();
+        ComposedTower<ScorcherTower> widened = TowerFixtures.buffed(TowerFixtures.scorcher(this.context, 6, 6),
+                this.context, TowerFixtures.flat(TowerStat.CONE_WIDTH, 0.2f));
+        ComposedTower<ScorcherTower> narrowed = TowerFixtures.buffed(TowerFixtures.scorcher(this.context, 9, 9),
+                this.context, TowerFixtures.flat(TowerStat.CONE_WIDTH, -0.2f));
+
+        assertThat(bare.kind().wideNozzle()).isFalse();
+        assertThat(widened.kind().wideNozzle()).isTrue();
+        assertThat(narrowed.kind().wideNozzle()).isFalse();
+    }
+
+    @Test
     void aWaveStartsWithTheStreamReadyThoughTheLastWaveEndedInItsReload() {
         ComposedTower<ScorcherTower> tower = this.tower();
         this.enemies(FakeEnemyMob.at(150, 112));
