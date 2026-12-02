@@ -398,10 +398,11 @@ public final class PerformanceHarness {
     /** The share of the 2x paint budget {@code family} may take. */
     private static double shareMillis(PaintFamily family) {
         return switch (family) {
-            case GROUND_AND_FIELDS, ON_ZONES -> 2.0;
+            case GROUND_AND_FIELDS -> 2.0;
+            case ON_ZONES -> 1.5;
             case TOWERS, ENEMIES -> 4.0;
             case SHOTS_IMPACTS_FIRE -> 3.5;
-            case SIGNALS -> 0.5;
+            case SIGNALS -> 1.0;
         };
     }
 

@@ -267,8 +267,10 @@ the Aerie's birds 9.5%, rings 7%.
 | Paint by family | one total | **Each family within a share of the 2x paint** (below; revised 2026-12-02) | The flame alone is a third of the paint today; shares keep one family from eating another's room |
 
 **Shares of the 2x paint** (16 ms in all; revised 2026-12-02 from shares of the 1x paint, which the 2x gate makes
-too generous, see "Measured live" below): the ground and zone fields 2 ms; what stands on zones 2 ms; towers and their
-life 4 ms; enemies and their signs 4 ms; shots, impacts and fire 3.5 ms; signals 0.5 ms. The 1x gate stays at 12 ms and
+too generous, see "Measured live" below): the ground and zone fields 2 ms; what stands on zones 1.5 ms; towers and their
+life 4 ms; enemies and their signs 4 ms; shots, impacts and fire 3.5 ms; signals 1 ms (moved from what stands on zones
+on 2026-12-02, decided by the orchestrator under the owner's delegation: signals are some 800 cheap placements a
+frame, while what stands on zones measured 0.4 ms on the zones loadout). The 1x gate stays at 12 ms and
 no longer binds.
 
 The tick and build figures come from the game's own clock; the paint figures are judgement on top of the measures

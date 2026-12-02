@@ -1262,3 +1262,12 @@ enemy. The steady state fits the `ENEMIES` share; p99 and first sight do not, fo
   frame's start. Decided: the share stays 2 ms and includes the ground's blit; WPs touching this family are judged by
   their A/B delta, not its absolute figure; **WP-16 keeps the light edges as stamps** (one picture per radius step and
   colour). The 16 ms total gate is what binds.
+
+### A3. The signals share (2026-12-02, open question 3)
+
+- WP-28 repainted the signals as kept stamps and measured them at 1.04 ms at 2x on the full board (`--jfr`: about 2% of
+  the paint's samples; the figure is some 800 placements a frame, each timed by the family pass). **Decided: signals
+  1.0 ms, what stands on zones 1.5 ms**, not the towers' 3.5 the question recommended: towers read about 4 ms in every
+  port so far, while what stands on zones read 0.4 ms on the zones loadout at B1. The total stays 16 ms.
+- The family pass times every draw, so a family of many cheap draws reads higher than its untimed cost. A share is a
+  check on the family pass, never on the untimed 2x paint.
