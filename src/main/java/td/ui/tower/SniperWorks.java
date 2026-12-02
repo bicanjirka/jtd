@@ -74,6 +74,9 @@ final class SniperWorks implements WorkDesign {
     private static final double JAMMED_LENS = 0.6;
     /** A Sniper jammed this hard has a dark lens. */
     private static final float JAMMED = 0.5f;
+    /** A shot swells the hood this much while it has thrown the rifle back past this far. */
+    private static final double HOOD_SWELL = 0.08;
+    private static final float SWOLLEN_PAST = 0.35f;
     /** A shot that is the Fourth throws the head back this many times as far. */
     private static final double FOURTH_KICK = 2;
     /** Frenzy shakes the head this far along and across the barrel, in cells, on the wall clock. */
@@ -97,7 +100,8 @@ final class SniperWorks implements WorkDesign {
         KEEN_LINE,
         FOURTH,
         MAGAZINE,
-        NOTCHES
+        NOTCHES,
+        HOOD
     }
 
     /** A mark as it is kept: its kind, the rifle it lies on, and its variant (a colour, a pose). */
@@ -189,10 +193,13 @@ final class SniperWorks implements WorkDesign {
         if (pose.has(TowerCue.MAGAZINE)) {
             on.add(this.mark(MarkKind.MAGAZINE, pose, magazineStep(live)));
         }
+        if (live.recoil() > SWOLLEN_PAST) {
+            on.add(this.mark(MarkKind.HOOD, pose, 0));
+        }
         if (pose.has(TowerCue.EXECUTIONER) && live.tally() > 0) {
             on.add(this.mark(MarkKind.NOTCHES, pose, Math.min(live.tally(), MOST_NOTCHES)));
         }
-        Color lens = lensOf(pose, live, tower.life().drained());
+        Color lens = lensOf(pose, live, tower.life().drained(), tower.life().blinded());
         List<Lamp> lamps = new ArrayList<>(3);
         if (pose.stance() == WorkPose.Stance.AWAKE) {
             // A lens at rest is in the head's picture and casts no glow: a lamp costs a stamp a frame.
@@ -266,9 +273,10 @@ final class SniperWorks implements WorkDesign {
 
     /**
      * What the lens shows now: red on an enemy it can execute; else gold at a keen focus, green at focus, a step
-     * whiter for each stack below it, wound toward white over the rounds before a Fourth Shot; dark while jammed.
+     * whiter for each stack below it, wound toward white over the rounds before a Fourth Shot; dark while jammed or
+     * blinded.
      */
-    private static Color lensOf(WorkPose pose, TowerPose live, float drained) {
+    private static Color lensOf(WorkPose pose, TowerPose live, float drained, boolean blinded) {
         Color lens;
         if (live.has(TowerCue.EXECUTABLE)) {
             lens = DOOMED;
@@ -282,7 +290,13 @@ final class SniperWorks implements WorkDesign {
         if (pose.has(TowerCue.MAGAZINE) && !live.has(TowerCue.EXECUTABLE)) {
             lens = BeingPainter.mix(lens, Color.WHITE, WIND_UP * Math.min(live.beat(), MAGAZINE_ROUNDS) / MAGAZINE_ROUNDS);
         }
-        return drained >= JAMMED ? BeingPainter.mix(lens, Color.BLACK, JAMMED_LENS) : lens;
+        return drained >= JAMMED || blinded ? BeingPainter.mix(lens, Color.BLACK, JAMMED_LENS) : lens;
+    }
+
+    /** The lens as the head's picture holds it: dark asleep. */
+    private static Color lensAtRest(int tier, WorkPose.Stance stance) {
+        Color resting = restingLens(tier);
+        return stance == WorkPose.Stance.ASLEEP ? BeingPainter.mix(resting, Color.BLACK, ASLEEP_LENS) : resting;
     }
 
     private static Color restingLens(int tier) {
@@ -350,6 +364,10 @@ final class SniperWorks implements WorkDesign {
                 return WorkMark.trailing(grown(m, r));
             }
             case NOTCHES -> notches(m, r, key.variant());
+            case HOOD -> {
+                m.ball(-0.03, 0, r.h + 0.03, 0.165 * r.k * (1 + HOOD_SWELL), SNIPER);
+                lens(m, r, 0.05 * r.k, lensAtRest(key.tier(), key.stance()));
+            }
         }
         return WorkMark.over(grown(m, r));
     }
@@ -427,9 +445,7 @@ final class SniperWorks implements WorkDesign {
             head.ball(-0.02, -0.17, r.h, 0.085, shoulder);
             head.ball(-0.02, 0.17, r.h, 0.085, shoulder);
         }
-        Color resting = restingLens(pose.tier());
-        lens(head, r, 0.05 * r.k, pose.stance() == WorkPose.Stance.ASLEEP
-                ? BeingPainter.mix(resting, Color.BLACK, ASLEEP_LENS) : resting);
+        lens(head, r, 0.05 * r.k, lensAtRest(pose.tier(), pose.stance()));
         if (pose.tier() >= 2) {
             head.ball(r.reach - 0.02, 0, r.tipZ, 0.058 * r.k, WorkFooting.trim(pose.tier()));
         }
