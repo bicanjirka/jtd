@@ -3,6 +3,8 @@ package td.tower.sniper;
 import td.enemy.EnemyMob;
 import td.tower.upgrade.Mechanic;
 
+import java.util.Optional;
+
 
 /**
  * What one owned node does to the Sniper. A mechanic may reshape a shot before it is fired, change how it counts
@@ -26,6 +28,11 @@ public interface SniperMechanic extends Mechanic {
     }
 
     default void react(ShotResult result, ShotActions actions) {
+    }
+
+    /** The execute it owns and how many it has killed, for the rifle to show; empty for a mechanic that executes none. */
+    default Optional<ExecutionTally> executions() {
+        return Optional.empty();
     }
 
 }

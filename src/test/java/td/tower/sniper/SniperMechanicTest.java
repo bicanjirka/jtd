@@ -52,6 +52,36 @@ class SniperMechanicTest {
     }
 
     @Test
+    void executionsAreCountedForItsTally() {
+        ExecutionerMechanic mechanic = new ExecutionerMechanic();
+        EnemyMob wounded = FakeEnemyMob.at(0, 0).atHealthFraction(0.1f);
+        mechanic.settle(new ShotResult(wounded, true, false), this.actions);
+        mechanic.settle(new ShotResult(wounded, false, false), this.actions);
+        this.actions.executionKills = false;
+        mechanic.settle(new ShotResult(wounded, true, false), this.actions);
+        this.actions.executionKills = true;
+
+        mechanic.settle(new ShotResult(wounded, true, false), this.actions);
+
+        assertThat(mechanic.executions()).map(ExecutionTally::count).contains(2);
+        assertThat(new HeadhunterMechanic().executions()).isEmpty();
+    }
+
+    @Test
+    void theTargetIsExecutableOnlyUnderItsThreshold() {
+        ExecutionTally tally = new ExecutionerMechanic().executions().orElseThrow();
+        float line = tally.line().below();
+
+        assertThat(tally.canExecute(FakeEnemyMob.at(0, 0).ranked(Rank.VETERAN).atHealthFraction(line * 0.9f))).isTrue();
+        assertThat(tally.canExecute(FakeEnemyMob.at(0, 0).atHealthFraction(line))).isFalse();
+        assertThat(tally.canExecute(FakeEnemyMob.at(0, 0).ranked(tally.line().sparedFrom()).atHealthFraction(line * 0.5f)))
+                .isFalse();
+        FakeEnemyMob dead = FakeEnemyMob.at(0, 0).atHealthFraction(line * 0.5f);
+        dead.invalidate();
+        assertThat(tally.canExecute(dead)).isFalse();
+    }
+
+    @Test
     void ricochetHopsOnACritButNotOnAPlainHitOrAKill() {
         RicochetMechanic mechanic = new RicochetMechanic();
         EnemyMob plain = FakeEnemyMob.at(0, 0);

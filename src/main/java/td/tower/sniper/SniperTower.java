@@ -200,6 +200,37 @@ public final class SniperTower implements TowerKind {
                 .isPresent();
     }
 
+    /** How many enemies its execute has killed, while it owns one; empty while it owns none. */
+    public OptionalInt executions() {
+        return this.executionTally().map(tally -> OptionalInt.of(tally.count())).orElse(OptionalInt.empty());
+    }
+
+    /** Whether a crit on the enemy it aims at now would execute it. */
+    public boolean targetIsExecutable() {
+        return this.executionTally().flatMap(tally -> this.fight.target.filter(tally::canExecute)).isPresent();
+    }
+
+    /** The tally of the mechanic it executes by, if it owns one; asked every frame, so walked without a stream. */
+    private Optional<ExecutionTally> executionTally() {
+        for (SniperMechanic mechanic : this.mechanics.all()) {
+            Optional<ExecutionTally> tally = mechanic.executions();
+            if (tally.isPresent()) {
+                return tally;
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** Whether a node it owns makes every so many shots a Fourth Shot. */
+    public boolean ownsFourthShot() {
+        return this.arming.shotsToward(TowerTerm.FOURTH_SHOT).isPresent();
+    }
+
+    /** How many shots it has fired toward its next Fourth Shot; 0 while it owns none. */
+    public int fourthShotCount() {
+        return this.arming.shotsToward(TowerTerm.FOURTH_SHOT).orElse(0);
+    }
+
     /** The bullets on their way, oldest first. */
     public List<Bullet> bulletsInFlight() {
         return this.flights.bullets();
