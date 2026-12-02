@@ -350,7 +350,7 @@ final class TowerArtSheets4 {
             TowerArtSheets.text(g, names[i] + "  [" + keys[i] + "]", x, 178, TowerArtSheets.DIM, 11, false);
         }
         double y = 226;
-        TowerArtSheets.label(g, "The one upgrade mark: a green up arrow in the cell's top-left corner (the Jammed marker keeps the top-right). 1x, 0.5x, 3x", 20, y);
+        TowerArtSheets.label(g, "The one upgrade mark: a green up arrow in the cell's top-left corner. 1x, 0.5x, 3x", 20, y);
         double[] zooms = {1, 0.5, 3};
         double x = 20;
         for (double zoom : zooms) {
@@ -360,22 +360,8 @@ final class TowerArtSheets4 {
             TowerArtSheets.cell(g, x + px * 0.16, y + 10 + px * 0.16, px, () -> TowerArt.upgradeArrow(g));
             x += px + 14;
         }
-        TowerArtSheets.label(g, "Lit by a selected Beacon: a small gold lantern mark in the bottom-left corner. 1x, 3x", 420, y + 24);
-        double lx = 420;
-        for (double zoom : new double[] {1, 3}) {
-            double px = 32 * zoom;
-            TowerArtSheets.tile(g, lx, y + 34, px, px);
-            TowerArtSheets.tower(g, "sniper", 1, TowerArt.State.idle(), lx + px / 2, y + 34 + px / 2, px);
-            TowerArtSheets.cell(g, lx + px * 0.14, y + 34 + px * 0.86, px, () -> {
-                g.setColor(TowerArt.PAPER_GAP);
-                g.fill(TowerArt.ngon(0, 0, 4, 0.095, 0));
-                g.setColor(TowerArt.col(0xffe9a8));
-                g.fill(TowerArt.ngon(0, 0, 4, 0.065, 0));
-            });
-            lx += px + 14;
-        }
         y += 140;
-        TowerArtSheets.label(g, "Upgrades panel, one row per tier: the tier's foundation as a thumbnail and the tier colour. "
+        TowerArtSheets.label(g, "Upgrades panel, one row per tier: the tower at that tier, still, as a thumbnail and the tier colour. "
                 + "A locked tier's thumbnail is grey. Shown: every tower with Tiers 0 and I open, II and III locked.", 20, y);
         y += 14;
         int[] tierRow = {0, 1, 4, 5, 6, 7, 8};

@@ -4,19 +4,19 @@ The living sheets of the board's art: every tower, enemy, mark and ground as the
 view. What the look must keep (palette, light, values, saturation, motion) is in `docs/UI.md`, "The board's look".
 The sheets under `docs/features/shipped/` are the record of what each feature shipped and are never rendered again.
 
-Every tower on a sheet is painted by the game: its tower's `td.ui.tower.*Foundation` class builds it (from its row in
-`td.ui.tower.TowerFoundations`) and `td.ui.tower.TowerSprites` paints it.
+Every tower on a sheet is painted by the game: its family's work (`td.ui.tower.TowerWorks` names the family that
+draws each look) builds it and `td.ui.tower.WorkSprites` paints it.
 The sheets hold no tower drawing of their own, so a sheet cannot show a tower the game would draw differently.
 
 | Sheet | Shows |
 |---|---|
 | `board.png` | All seven towers at Tiers 0 to III and every identity look on Iron Crossing, over the game's own frame, at 0.5x, 1x and 2.5x |
-| `catalogue.png` | Every tower and identity at each tier: 3.5x, 1x and 0.5x, with its part count |
+| `catalogue.png` | Every tower and identity at each tier: 3.5x, 1x and 0.5x, with its mass count |
 | `heads.png` | Moving parts: idle, firing, reloading, every cue; then the tier unlock, a placed tower settling and idle life, frame by frame |
 | `shots.png` | Shots and casts in flight |
 | `marks.png` | Enemy marks, on the game's own enemies |
 | `grounds.png` | The Obelisk's field patches and Sundial, the payload grounds, the flare, Ice Wake |
-| `icons.png` | Toolbar icons, the upgrade arrow, the Lit mark, the panel's tier thumbnails, the tier colours |
+| `icons.png` | Toolbar icons, the upgrade arrow, the panel's tier thumbnails, the tier colours |
 | `theme.png` | What the game itself paints in the same look: every enemy look, every ground zone, the towers at Tier I |
 
 Motion is judged from a recording, not a sheet: `PreviewBoard`'s `record` (run-jtd `SKILL.md`).

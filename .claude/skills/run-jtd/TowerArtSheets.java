@@ -245,7 +245,7 @@ public final class TowerArtSheets {
                 tower(g, id, t, TowerArt.State.idle(), x + big + 24, y + tall - 88, 32);
                 tile(g, x + big + 8, y + tall - 64, 16, 40);
                 tower(g, id, t, TowerArt.State.idle(), x + big + 16, y + tall - 32, 16);
-                label(g, TowerArt.build(id, t, TowerArt.State.idle()).count() + " parts", x + big + 8, y + tall - 6);
+                label(g, TowerArt.build(id, t, TowerArt.State.idle()).count() + " masses", x + big + 8, y + tall - 6);
             }
         }
         g.dispose();
