@@ -25,8 +25,8 @@ final class EnemyMomentFrameBuilder {
     static final int MISS_MARK_DURATION_TICKS = MomentLength.BEAT.ticks();
     static final int CAST_RELEASE_DURATION_TICKS = MomentLength.BEAT.ticks();
     static final int SPAWN_BURST_DURATION_TICKS = MomentLength.SHORT.ticks();
-    /** Fixed, so a crit looks the same on every enemy. */
-    private static final float CRIT_SPARK_FIXED_SCALE = 12f;
+    /** A share of a cell, the same on every enemy, so a crit grows and shrinks with the board. */
+    private static final float CRIT_SPARK_CELLS = 0.25f;
     /** How far a release with no reach of its own rings out, relative to the body. */
     private static final float SELF_RELEASE_RADIUS_FRACTION = 1.6f;
     /** Larger than a release's: it marks a new mob, not a change on an existing one. */
@@ -68,7 +68,7 @@ final class EnemyMomentFrameBuilder {
         if (!within(crit, CRIT_SPARK_DURATION_TICKS)) {
             return null;
         }
-        return new CritSparkDraw(MarkerLook.CRIT_SPARK, x, y, CRIT_SPARK_FIXED_SCALE,
+        return new CritSparkDraw(MarkerLook.CRIT_SPARK, x, y, mob.cellSize() * CRIT_SPARK_CELLS,
                 sparkRotation(mob.id(), gameTime - crit.getAsInt()), (float) crit.getAsInt() / CRIT_SPARK_DURATION_TICKS);
     }
 
