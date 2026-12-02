@@ -87,10 +87,10 @@ final class ObeliskEffectFrameBuilder {
         }
     }
 
-    /** The rune circles of every Ward, traced as one outline over the ground. */
+    /** The rune circles of every Ward, for one line round them all over the ground. */
     void finish() {
         if (!this.wards.isEmpty()) {
-            this.frame.addAt(new WardOutlineDraw(ZoneOutlineTracer.trace(this.wards), this.scale), 0f);
+            this.frame.addAt(new WardOutlineDraw(this.wards, this.scale), 0f);
         }
     }
 }

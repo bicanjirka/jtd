@@ -48,22 +48,60 @@ public final class Stamps {
     public static void paint(Graphics2D g2, Object look, float x, float y, double left, double top, double right,
             double bottom, Consumer<Graphics2D> drawing) {
         AffineTransform board = g2.getTransform();
-        boolean plain = board.getShearX() == 0 && board.getShearY() == 0 && board.getScaleX() > 0
-                && Math.abs(board.getScaleX() - board.getScaleY()) < 1e-6;
-        if (!plain) {
+        if (!isPlain(board)) {
             g2.translate(x, y);
             drawing.accept(g2);
             g2.setTransform(board);
             return;
         }
-        int deviceSteps = Math.max(1, Math.round((float) board.getScaleX() * DEVICE_STEPS_PER_UNIT));
-        Key key = new Key(look, deviceSteps);
+        Key key = new Key(look, deviceStepsOf(board));
         StampShelf.Stamp stamp = KEPT.shown(key).orElseGet(() -> firstSight(key, left, top, right, bottom, drawing));
         long deviceX = Math.round(board.getTranslateX() + board.getScaleX() * x);
         long deviceY = Math.round(board.getTranslateY() + board.getScaleY() * y);
         g2.setTransform(new AffineTransform());
         g2.drawImage(stamp.image(), (int) deviceX - stamp.centreX(), (int) deviceY - stamp.centreY(), null);
         g2.setTransform(board);
+    }
+
+    /**
+     * Paints {@code drawing} at {@code x, y} turned by {@code radians} round that point: one kept picture of it, drawn
+     * unturned within the box, placed turned. For what turns too smoothly to keep a picture of every heading, and is
+     * soft enough to be turned as a picture.
+     */
+    public static void paintTurned(Graphics2D g2, Object look, float x, float y, double radians, double left,
+            double top, double right, double bottom, Consumer<Graphics2D> drawing) {
+        AffineTransform board = g2.getTransform();
+        if (!isPlain(board)) {
+            g2.translate(x, y);
+            g2.rotate(radians);
+            drawing.accept(g2);
+            g2.setTransform(board);
+            return;
+        }
+        Key key = new Key(look, deviceStepsOf(board));
+        StampShelf.Stamp stamp = KEPT.shown(key).orElseGet(() -> firstSight(key, left, top, right, bottom, drawing));
+        AffineTransform turned = AffineTransform.getTranslateInstance(board.getTranslateX() + board.getScaleX() * x,
+                board.getTranslateY() + board.getScaleY() * y);
+        turned.rotate(radians);
+        turned.translate(-stamp.centreX(), -stamp.centreY());
+        Object interpolation = g2.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
+        g2.setTransform(new AffineTransform());
+        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        g2.drawImage(stamp.image(), turned, null);
+        if (interpolation != null) {
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, interpolation);
+        }
+        g2.setTransform(board);
+    }
+
+    /** Whether pictures can be kept for {@code board}: it only moves the board and scales it evenly. */
+    private static boolean isPlain(AffineTransform board) {
+        return board.getShearX() == 0 && board.getShearY() == 0 && board.getScaleX() > 0
+                && Math.abs(board.getScaleX() - board.getScaleY()) < 1e-6;
+    }
+
+    private static int deviceStepsOf(AffineTransform board) {
+        return Math.max(1, Math.round((float) board.getScaleX() * DEVICE_STEPS_PER_UNIT));
     }
 
     /**
