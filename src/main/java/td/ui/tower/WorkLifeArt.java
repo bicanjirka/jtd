@@ -89,6 +89,8 @@ final class WorkLifeArt {
     private static final float SANCTUARY_ALPHA = 0.55f;
     private static final double SANCTUARY_HALO = 0.05;
     private static final double SANCTUARY_LINE = 0.016;
+    /** The ring lies on the ground as the shadow does, seen from the south: as flat as the shadow is. */
+    static final double SANCTUARY_SQUASH = 0.55;
 
     private WorkLifeArt() {
     }
@@ -143,7 +145,7 @@ final class WorkLifeArt {
      */
     static void sanctuary(Graphics2D g, double footprint, int scale) {
         double r = footprint * SANCTUARY_SHARE * scale;
-        Ellipse2D.Double ring = new Ellipse2D.Double(-r, -r, 2 * r, 2 * r);
+        Ellipse2D.Double ring = new Ellipse2D.Double(-r, -r * SANCTUARY_SQUASH, 2 * r, 2 * r * SANCTUARY_SQUASH);
         g.setStroke(new BasicStroke((float) (SANCTUARY_HALO * scale)));
         g.setColor(ColorAlpha.withAlpha(SANCTUARY, Math.round(255 * SANCTUARY_ALPHA * 0.25f)));
         g.draw(ring);

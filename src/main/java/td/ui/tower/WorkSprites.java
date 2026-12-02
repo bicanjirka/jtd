@@ -172,7 +172,8 @@ final class WorkSprites {
         Rectangle2D box = BeingPainter.bounds(new Being(List.of(), 0, footprint), new Rectangle2D.Double(), 0, scale);
         if (sanctuary) {
             double ring = WorkLifeArt.sanctuaryReach(footprint) * scale;
-            box.add(new Rectangle2D.Double(-ring, -ring, 2 * ring, 2 * ring));
+            double high = ring * WorkLifeArt.SANCTUARY_SQUASH;
+            box.add(new Rectangle2D.Double(-ring, -high, 2 * ring, 2 * high));
         }
         SHADOW_BOXES[sanctuary ? 1 : 0][at] = box;
         return box;
