@@ -31,7 +31,7 @@ final class ZonePieces {
     /** How far a piece's size wanders round its row's, either way. */
     private static final float SIZE_SPREAD = 0.2f;
     /** How far a wind streak runs across, and how far a drawn-in mote starts and ends, in shares of the radius. */
-    private static final float RUN_SHARE = 0.5f;
+    private static final float RUN_SHARE = 0.8f;
     private static final float INWARD_FROM = 0.95f;
     private static final float INWARD_TO = 0.15f;
     private static final float INWARD_TURN = 2.5f;
@@ -55,7 +55,7 @@ final class ZonePieces {
         RISE,
         /** It brightens and dims. */
         TWINKLE,
-        /** It runs across the disc, fading in and out. */
+        /** It runs across the disc, one below another, fading in and out. */
         RUN,
         /** It spirals in toward the middle. */
         INWARD,
@@ -175,7 +175,7 @@ final class ZonePieces {
             double y;
             if (piece.motion() == Motion.RUN) {
                 x = disc.centerX() + (phase - 0.5f) * RUN_SHARE * disc.radius();
-                y = disc.centerY() + (2 * hash(seed, k) - 1) * scattered.spread() * disc.radius();
+                y = disc.centerY() + (2 * (k + 0.5) / count - 1) * scattered.spread() * disc.radius();
             } else {
                 double angle = k * TURN + hash(seed, k) * Math.TAU;
                 double out = disc.radius() * scattered.spread() * Math.sqrt((k + 0.5) / count);
@@ -249,7 +249,8 @@ final class ZonePieces {
         rows.put(ZoneLook.HEALING, Row.scattered(
                 Piece.of(StandingMotif.TONGUE, EffectLook.HEALING_LIGHT, 0.34f, new Moving(Motion.RISE, 0.35f, 0.45f)), 0.7f, 6));
         rows.put(ZoneLook.HASTE, Row.scattered(
-                Piece.of(StandingMotif.SLIVER, EffectLook.HASTE_WIND, 0.45f, new Moving(Motion.RUN, 0.8f, 0f)), 0.55f, 4));
+                Piece.of(StandingMotif.SLIVER, EffectLook.HASTE_WIND, 0.55f, new Moving(Motion.RUN, 0.8f, 0f)).faint(0.7f),
+                0.64f, 4));
         rows.put(ZoneLook.WARD, Row.centred(
                 Piece.of(StandingMotif.CHIP, EffectLook.RUNE_STONE, 0.17f, Moving.still()),
                 Piece.of(StandingMotif.BEAD, EffectLook.WARD_RUNE, 0.05f, new Moving(Motion.PULSE, 0.25f, 0.2f))));
