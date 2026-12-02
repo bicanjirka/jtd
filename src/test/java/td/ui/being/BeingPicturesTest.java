@@ -34,12 +34,13 @@ class BeingPicturesTest {
 
     @Test
     void aMissPastTheAllowanceIsAnsweredByTheNearestKeptFacing() {
-        BeingPictures pictures = new BeingPictures(ROOMY, ROOMY, new FirstSightAllowance());
+        FirstSightAllowance allowance = new FirstSightAllowance();
+        BeingPictures pictures = new BeingPictures(ROOMY, ROOMY, allowance);
         int art = pictures.art(LOPSIDED);
-        pictures.beginPaint(Long.MAX_VALUE);
+        allowance.open(Long.MAX_VALUE);
         paintedAt(pictures, art, 3);
         paintedAt(pictures, art, 12);
-        pictures.beginPaint(0L);
+        allowance.open(0L);
 
         int[] answered = paintedAt(pictures, art, 5);
 
@@ -48,11 +49,13 @@ class BeingPicturesTest {
 
     @Test
     void aPictureThatWouldPassTheAllowanceWaits() {
-        BeingPictures pictures = new BeingPictures(ROOMY, ROOMY, new FirstSightAllowance());
+        FirstSightAllowance allowance = new FirstSightAllowance();
+        BeingPictures pictures = new BeingPictures(ROOMY, ROOMY, allowance);
         int art = pictures.art(LOPSIDED);
-        pictures.beginPaint(Long.MAX_VALUE);
+        allowance.open(Long.MAX_VALUE);
         paintedAt(pictures, art, 3);
-        pictures.beginPaint(1L);
+        allowance.open(2L);
+        allowance.spend(1L);
 
         int[] answered = paintedAt(pictures, art, 5);
 
@@ -61,11 +64,12 @@ class BeingPicturesTest {
 
     @Test
     void aCoatedPictureMissedPastTheAllowanceFallsBackToTheSolidPicture() {
-        BeingPictures pictures = new BeingPictures(ROOMY, ROOMY, new FirstSightAllowance());
+        FirstSightAllowance allowance = new FirstSightAllowance();
+        BeingPictures pictures = new BeingPictures(ROOMY, ROOMY, allowance);
         int art = pictures.art(LOPSIDED);
-        pictures.beginPaint(Long.MAX_VALUE);
+        allowance.open(Long.MAX_VALUE);
         paintedAt(pictures, art, 3);
-        pictures.beginPaint(0L);
+        allowance.open(0L);
 
         int[] answered = paintedAt(pictures, art, 5, new Rimmed(0xFFD040));
 
@@ -74,15 +78,16 @@ class BeingPicturesTest {
 
     @Test
     void coatedPicturesNeverEvictAnUncoatedOne() {
-        BeingPictures pictures = new BeingPictures(1L, 1L, new FirstSightAllowance());
+        FirstSightAllowance allowance = new FirstSightAllowance();
+        BeingPictures pictures = new BeingPictures(1L, 1L, allowance);
         int art = pictures.art(LOPSIDED);
-        pictures.beginPaint(Long.MAX_VALUE);
+        allowance.open(Long.MAX_VALUE);
         paintedAt(pictures, art, 3);
         for (int facing = 0; facing < FACINGS; facing++) {
             paintedAt(pictures, art, facing, new Rimmed(0xFFD040));
             paintedAt(pictures, art, facing, new Halo(0x40D0FF, 2));
         }
-        pictures.beginPaint(0L);
+        allowance.open(0L);
 
         int[] answered = paintedAt(pictures, art, 5);
 

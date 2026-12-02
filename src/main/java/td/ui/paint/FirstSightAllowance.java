@@ -13,6 +13,7 @@ public final class FirstSightAllowance {
     private static final FirstSightAllowance BOARD = new FirstSightAllowance();
 
     private boolean open;
+    private long openedNanos;
     private long leftNanos;
 
     /** The allowance of the board's paint, the one every kept picture on the board draws from. */
@@ -23,6 +24,7 @@ public final class FirstSightAllowance {
     /** Opens a paint that may spend {@code nanos} on first sights. */
     public void open(long nanos) {
         this.open = true;
+        this.openedNanos = nanos;
         this.leftNanos = nanos;
     }
 
@@ -31,9 +33,13 @@ public final class FirstSightAllowance {
         this.open = false;
     }
 
-    /** Whether a first sight estimated to take {@code nanos} may be painted now without passing the allowance. */
+    /**
+     * Whether a first sight estimated to take {@code nanos} may be painted now without passing the allowance. A paint
+     * that has spent nothing yet affords one of any size: one larger than the whole allowance would otherwise wait in
+     * every paint.
+     */
     public boolean affords(long nanos) {
-        return !this.open || this.leftNanos > 0 && nanos <= this.leftNanos;
+        return !this.open || this.leftNanos > 0 && (nanos <= this.leftNanos || this.leftNanos == this.openedNanos);
     }
 
     /** Counts {@code nanos} spent on a first sight, whether or not it was afforded. */

@@ -115,11 +115,7 @@ public final class BeingPictures {
 
     /** Opens a paint: from now until {@link #warm} the pictures it paints anew may take only so long. */
     public void beginPaint() {
-        this.beginPaint(FIRST_SIGHT_NANOS);
-    }
-
-    void beginPaint(long nanos) {
-        this.allowance.open(nanos);
+        this.allowance.open(FIRST_SIGHT_NANOS);
     }
 
     /**
