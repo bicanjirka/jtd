@@ -26,7 +26,7 @@ The lab is `TowerConcepts` (the designs) and `TowerConceptSheets` (the sheets) i
 `.claude/skills/run-jtd/td/ui/enemy`. With run-jtd's `$CP` (its `SKILL.md`):
 
 ```bash
-java -Djava.awt.headless=true -cp "$CP" td.ui.enemy.TowerConceptSheets docs/features/tower-visual-revamp-art [lineup] [board] [tiers] [forks] [aeries] [nests] [picks] [cues] [nodes] [motion] [gif] [bench] [close]
+java -Djava.awt.headless=true -cp "$CP" td.ui.enemy.TowerConceptSheets docs/features/shipped/tower-visual-revamp-art [lineup] [board] [tiers] [forks] [aeries] [nests] [picks] [cues] [nodes] [motion] [gif] [bench] [close]
 ```
 
 No name renders the ten sheets; `gif` adds `life.gif`; `bench` prints each look's masses by tier and what painting

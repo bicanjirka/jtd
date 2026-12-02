@@ -11,7 +11,7 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **Balance after the next-gen towers** (`docs/features/FEATURE-balance-after-next-gen-towers.md`): the second pass,
   played by the built towers: the game's absolute difficulty, the floor and ceiling in play, lives, the bosses.
   Request written; the towers are built.
-- **The White tower and Bloodstone** (`docs/features/FEATURE-tower-visual-revamp.md`): two Aerie identities that are
+- **The White tower and Bloodstone** (`docs/features/shipped/FEATURE-tower-visual-revamp.md`): two Aerie identities that are
   drawn but no node buys yet: the White tower, pure and white, with eagles for birds and four more places in its nest,
   and Bloodstone, a blend of Ruby and Shade (`TowerLook.WHITE`, `TowerLook.BLOODSTONE`). Each will be a Tier IV node
   and needs its node and a missile of its own, and the White tower a name. Idea only.
@@ -63,7 +63,7 @@ worked on, not as a job of its own. The delegates' findings are in `docs/plans/s
 ### Paint families over their share at 2x
 
 **Where:** `td.PerformanceHarness --shares` times the 2x paint by family against shares that add up to the 16 ms gate
-(ADR 0037). Every gate holds on every loadout (`docs/plans/visual-revamp-perf-log.md`, B3), but some families take
+(ADR 0037). Every gate holds on every loadout (`docs/plans/shipped/visual-revamp-perf-log.md`, B3), but some families take
 more than their share: the Nuke's fire (9.7 of 3.5 on `nukes`), the Stormcaller's shock with its three live arcs a
 shocked enemy (shots 6.8 on `only=BURST`), the Mortar's shells and blasts (4.8), heat coats and crowds on the
 Scorcher's and Aerie's boards (enemies 4.1 and 4.9 of 4.0), and ground and fields about 0.5 ms over wherever zones or

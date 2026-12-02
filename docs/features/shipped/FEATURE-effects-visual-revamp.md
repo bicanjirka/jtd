@@ -15,9 +15,9 @@ enemy casts as rings. This request repaints all of it in the same minimalist, pa
 place, and gives every status and every enemy ability a visible sign, so the player sees what is happening and why. It
 also raises the performance budgets this needs, from the game's own timing.
 
-![Today's shots and casts](../art/shots.png)
+![Today's shots and casts](../../art/shots.png)
 
-![Today's grounds](../art/grounds.png)
+![Today's grounds](../../art/grounds.png)
 
 ## Current state (what exists today)
 

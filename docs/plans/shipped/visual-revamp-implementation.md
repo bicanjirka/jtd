@@ -1,7 +1,7 @@
 # Implementation plan: the tower and effects visual revamps
 
-Plan for `docs/features/FEATURE-tower-visual-revamp.md` (below **T**) and
-`docs/features/FEATURE-effects-visual-revamp.md` (below **E**). A reference such as `T§3` or `E R31` points at a
+Plan for `docs/features/shipped/FEATURE-tower-visual-revamp.md` (below **T**) and
+`docs/features/shipped/FEATURE-effects-visual-revamp.md` (below **E**). A reference such as `T§3` or `E R31` points at a
 section or a regression row of the request; looks are not restated here. The lab in
 `.claude/skills/run-jtd/td/ui/enemy/` (+ `td/ui/tower/TowerArtGame.java`) is the reference for every shape, colour and
 proportion. It is not production code: port what it draws, never how it draws it (section 5.5 lists why).
@@ -1009,7 +1009,7 @@ Where the zones loadout's paint goes (`zones --jfr`, 1x and 2x samples together,
 
 **B0** (after wave 0) repeats this table with family shares, for all four loadouts plus `nukes`, three runs each on a
 quiet machine; it is the reference every later gate is read against. Stored in
-`docs/plans/visual-revamp-perf-log.md`, one table per baseline, appended by the orchestrator only.
+`docs/plans/shipped/visual-revamp-perf-log.md`, one table per baseline, appended by the orchestrator only.
 
 ### 5.3 Gates per work package
 
@@ -1150,11 +1150,11 @@ Each check names what no test and no `PreviewBoard` render can assert.
 ## 7. Brief template for an implementor
 
 ```text
-You implement work package <WP-id> "<title>" of docs/plans/visual-revamp-implementation.md in jTD.
+You implement work package <WP-id> "<title>" of docs/plans/shipped/visual-revamp-implementation.md in jTD.
 Worktree: <path>, branch <wp-branch>, based on main at <commit>. Effort: <low|medium|high>.
 
 READ FIRST, in this order
-- CLAUDE.md (root); docs/plans/visual-revamp-implementation.md sections 1, 2 and your WP in section 3.
+- CLAUDE.md (root); docs/plans/shipped/visual-revamp-implementation.md sections 1, 2 and your WP in section 3.
 - The request sections and R-rows your WP names: <list>. Look at the sheets: <png list>.
 - The package CLAUDE.md of every package you edit: <list>. docs/DESIGN.md before any structure the plan does not
   already fix. docs/UI.md before any colour.

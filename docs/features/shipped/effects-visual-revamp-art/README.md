@@ -31,7 +31,7 @@ the sheets, `WaveConcepts` the busy wave. It also needs the tower lab (`TowerCon
 `TowerArtGame`). With run-jtd's `$CP` (its `SKILL.md`):
 
 ```bash
-java -Djava.awt.headless=true -cp "$CP" td.ui.enemy.EffectConceptSheets docs/features/effects-visual-revamp-art [statuses] [signs] [shots] [impacts] [fire] [zones] [nuke] [abilities] [signals] [moments] [birds] [wave]
+java -Djava.awt.headless=true -cp "$CP" td.ui.enemy.EffectConceptSheets docs/features/shipped/effects-visual-revamp-art [statuses] [signs] [shots] [impacts] [fire] [zones] [nuke] [abilities] [signals] [moments] [birds] [wave]
 ```
 
 With no name, it renders all twelve sheets.
