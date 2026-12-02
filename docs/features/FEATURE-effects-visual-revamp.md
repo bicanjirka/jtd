@@ -526,6 +526,8 @@ Taken by the owner for the 2x paint (2026-12-02, section 5): the zones may give 
 | R85 | Ground zones | A field's band is a hard second ring inside its edge | The band eases in from the edge; a patch drawn under a transform is painted as plain shapes | decided 2026-12-02 by the orchestrator under the owner's delegation |
 | R86 | Enemy statuses | A breaking shield cracks into panes that fall and fade (`impacts.png`) | Today's pop, rim arcs flying out and a flash, as R66 keeps it | decided 2026-12-02 by the orchestrator under the owner's delegation |
 | R87 | Enemy abilities | An aura breathes when it first covers an ally (E§4) | Not drawn: the game keeps no moment an aura begins to cover an ally, and the board shows only what the game knows | decided 2026-12-02 by the orchestrator under the owner's delegation |
+| R88 | Enemy abilities | A support aura shows steadily while its caster is selected or hovered (E§4) | While it is selected only: the frame knows no enemy under the mouse, and the engine's channel to the board is not widened for a look | decided 2026-12-02 by the orchestrator under the owner's delegation |
+| R89 | Enemy statuses | The shield's egg and a daze's beads sit under a frozen enemy's ice | They draw over the ice, as `statuses.png` shows; a back enemy's egg may paint over a front enemy's body, the trade the ice made over a hex's aura | decided 2026-12-02 by the orchestrator under the owner's delegation |
 
 ### Out of scope
 
