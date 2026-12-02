@@ -63,11 +63,10 @@ final class EnemyMomentFrameBuilder {
         if (since < 0 || since > CAST_RELEASE_DURATION_TICKS) {
             return null;
         }
-        boolean onAllies = cast.radius() > 0;
-        float radius = onAllies ? cast.radius() : scale * SELF_RELEASE_RADIUS_FRACTION;
+        float radius = cast.radius() > 0 ? cast.radius() : scale * SELF_RELEASE_RADIUS_FRACTION;
         CastLook look = lookFor(cast.family());
         return new CastReleaseDraw(look, x, y, radius, scale, (float) since / CAST_RELEASE_DURATION_TICKS,
-                colorOf(cast.gives(), look), onAllies, alpha);
+                colorOf(cast.gives(), look), alpha);
     }
 
     /** The gathering on a caster winding up an ability, faint while it hides. */
