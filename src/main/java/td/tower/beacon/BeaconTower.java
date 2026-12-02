@@ -76,6 +76,8 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
     private volatile BeaconFight fight = BeaconFight.ready();
     /** The tick the light last stirred: it was built, or the towers it lights or what its nodes make it do changed. */
     private volatile OptionalInt stirredAt = OptionalInt.empty();
+    /** The tick its light last taught the towers it lights: Breakthrough's lesson or Head Start's lift. */
+    private volatile OptionalInt pulsedAt = OptionalInt.empty();
     private List<Tower> litBefore = List.of();
     private LightSpec specBefore = LightSpec.bare();
 
@@ -205,9 +207,24 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
         return spec.lesson() == LightSpec.Lesson.KINSHIP || spec.prism();
     }
 
+    /** Whether its light carries every Lit type's mark: Prism. */
+    public boolean carriesPrism() {
+        return this.light.spec().prism();
+    }
+
     /** Whether its light carries Daylight, where an enemy gives its allies no aura. */
     public boolean givesDaylight() {
         return this.light.spec().edge() == LightSpec.Edge.DAYLIGHT;
+    }
+
+    /** Which Spotlight pick it owns, or none. */
+    public SpotlightPick spotlightPick() {
+        return this.light.spec().spotlight().pick();
+    }
+
+    /** The ticks since its light last taught the towers it lights, while within {@code window}. */
+    public OptionalInt ticksSincePulse(int gameTime, int window) {
+        return MomentMemory.ticksSince(this.pulsedAt, gameTime, window);
     }
 
     /** The enemy the Spotlight holds now, if any. */
@@ -286,12 +303,10 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
         this.fight.inLight = this.touchesEnemies(spec) ? List.copyOf(inside) : List.of();
         this.fight.reveals = List.copyOf(revealed);
         this.hold(spec.spotlight(), inside);
-        if (spec.lesson() == LightSpec.Lesson.BREAKTHROUGH) {
-            this.teachBreakthroughs(gameTime, lit);
-        }
+        boolean taught = spec.lesson() == LightSpec.Lesson.BREAKTHROUGH && this.teachBreakthroughs(gameTime, lit);
         this.fight.arcs = this.prism.arcs(spec, lit);
-        if (spec.xpFloor() > 0) {
-            this.liftToFloor(spec.xpFloor(), lit);
+        if ((spec.xpFloor() > 0 && this.liftToFloor(spec.xpFloor(), lit)) || taught) {
+            this.pulsedAt = OptionalInt.of(gameTime);
         }
         if (this.stirredAt.isEmpty() || !lit.equals(this.litBefore) || !spec.equals(this.specBefore)) {
             this.stirredAt = OptionalInt.of(gameTime);
@@ -300,14 +315,20 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
         this.specBefore = spec;
     }
 
-    /** Head Start: a Lit tower under the floor earns what it lacks, every tick, so one built or lit later is lifted too. */
-    private void liftToFloor(int floor, List<Tower> lit) {
+    /**
+     * Head Start: a Lit tower under the floor earns what it lacks, every tick, so one built or lit later is lifted too.
+     * Whether it lifted any.
+     */
+    private boolean liftToFloor(int floor, List<Tower> lit) {
+        boolean lifted = false;
         for (Tower tower : lit) {
             int lacking = floor - tower.experience().xp();
             if (lacking > 0) {
                 tower.earnXp(lacking);
+                lifted = true;
             }
         }
+        return lifted;
     }
 
     /** The beam keeps its enemy while it lives and stays in the light, then picks again. */
@@ -325,9 +346,11 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
     /**
      * Breakthrough: a Lit tower whose tier rose this tick, beyond what Head Start gives, teaches every other Lit tower.
      * Only a tier that gives or holds a node teaches. Each tower opens each tier once, so the chain ends by itself.
+     * Whether any taught.
      */
-    private void teachBreakthroughs(int gameTime, List<Tower> lit) {
+    private boolean teachBreakthroughs(int gameTime, List<Tower> lit) {
         int floor = this.light.spec().xpFloor();
+        boolean any = false;
         for (Tower opener : lit) {
             TierRise rise = opener.tierRise();
             UpgradeTree tree = opener.upgradeTree();
@@ -335,8 +358,10 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
             // A tier the light's own XP floor opens teaches no one, or building and selling towers would farm XP.
             if (rise.ticksSince(gameTime, 0).isPresent() && taught > rise.from() && tree.tiers().get(taught).xp() > floor) {
                 lit.stream().filter(tower -> tower != opener).forEach(tower -> tower.earnXp(BreakthroughMechanic.XP));
+                any = true;
             }
         }
+        return any;
     }
 
     /** Whether the light does anything to an enemy in it, which is what shows it lit. */

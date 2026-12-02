@@ -28,6 +28,16 @@ enum Spotlight {
         return this != NONE;
     }
 
+    /** The pick that gives this beam. */
+    public SpotlightPick pick() {
+        return switch (this) {
+            case NONE -> SpotlightPick.NONE;
+            case SEARCHLIGHT -> SpotlightPick.SEARCHLIGHT;
+            case LAST_LIGHT -> SpotlightPick.LAST_LIGHT;
+            case RINGLEADER -> SpotlightPick.RINGLEADER;
+        };
+    }
+
     /** What picks the held enemy among those in the light, on a board of {@code cellPixels}. */
     public TargetSelector selector(float cellPixels) {
         return switch (this) {

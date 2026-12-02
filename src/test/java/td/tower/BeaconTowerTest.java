@@ -18,6 +18,7 @@ import td.tower.beacon.HeadStartMechanic;
 import td.tower.beacon.KinshipMechanic;
 import td.tower.beacon.MentorMechanic;
 import td.tower.beacon.RevealedEnemy;
+import td.tower.beacon.SpotlightPick;
 import td.tower.sniper.SniperTower;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTier;
@@ -189,6 +190,14 @@ class BeaconTowerTest {
 
         assertThat(beacon.kind().heldEnemy()).isEmpty();
         assertThat(enemy.hasEffect(EffectKind.PRIORITY)).isFalse();
+    }
+
+    @Test
+    void theSpotlightPickIsTheOneBought() {
+        assertThat(this.beaconWith().kind().spotlightPick()).isEqualTo(SpotlightPick.NONE);
+        assertThat(this.beaconWith("Searchlight").kind().spotlightPick()).isEqualTo(SpotlightPick.SEARCHLIGHT);
+        assertThat(this.beaconWith("Last Light").kind().spotlightPick()).isEqualTo(SpotlightPick.LAST_LIGHT);
+        assertThat(this.beaconWith("Ringleader").kind().spotlightPick()).isEqualTo(SpotlightPick.RINGLEADER);
     }
 
     @Test
