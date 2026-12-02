@@ -118,5 +118,9 @@ public enum EffectLook implements ColorRole {
     EMBER,
     SOUL_EMBER,
     FIRE_SMOKE,
-    SOUL_SMOKE
+    SOUL_SMOKE,
+    /** A Burst's stone in flight as its stone nodes make it: a dark knapped shard, set with spikes, larger and darker. */
+    FLINT_STONE,
+    SHARP_STONE,
+    HARD_STONE
 }

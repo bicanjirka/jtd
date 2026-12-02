@@ -3,10 +3,12 @@ package td.tower.burst;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
 import td.path.Vec2;
+import td.term.Term;
 import td.tower.AbilityBars;
 import td.tower.Arrivals;
 import td.tower.BuffEmitter;
 import td.tower.FireClock;
+import td.tower.MomentMemory;
 import td.tower.PrismMark;
 import td.tower.ShotArming;
 import td.tower.Tower;
@@ -35,6 +37,7 @@ import td.util.ThreadConfined;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 
 
 /**
@@ -159,7 +162,8 @@ public final class BurstTower implements TowerKind {
         if (ready || casting) {
             List<EnemyMob> inReach = spec.reach().matching(this.enemies);
             if (!inReach.isEmpty()) {
-                this.casts.castReady(owned, spec, inReach);
+                this.casts.castReady(owned, spec, inReach)
+                        .ifPresent(cast -> this.fight.lastCast = Optional.of(new CastMoment(cast, this.clock.now())));
                 if (ready) {
                     this.randomAim.selectFrom(inReach).ifPresent(this::throwAt);
                 }
@@ -284,12 +288,62 @@ public final class BurstTower implements TowerKind {
         return BurstCasts.anyReady(this.mechanics.all());
     }
 
+    /** The stone the stone node it bought last makes it throw. */
+    public StoneKind stoneKind() {
+        return StoneKind.lastBought(this.published.upgrades().owned(), BurstUpgrades.STONES);
+    }
+
+    /** The whole Sparks the fullest of its abilities that charge with them holds; 0 with none. */
+    public int sparksHeld() {
+        return BurstCasts.held(this.mechanics.all(), TowerTerm.SPARK);
+    }
+
+    /** The whole Souls the fullest of its abilities that charge with them holds; 0 with none. */
+    public int soulsHeld() {
+        return BurstCasts.held(this.mechanics.all(), TowerTerm.SOUL);
+    }
+
+    /** Whether its next stone carries an Arc. */
+    public boolean arcPrimed() {
+        return this.statuses.holds(TowerTerm.ARC);
+    }
+
+    /** Whether it owns an ability that is {@code ability}: a hex, a Shockwave, a Thunderstrike. */
+    public boolean casts(Term ability) {
+        for (BurstMechanic mechanic : this.mechanics.all()) {
+            if (mechanic.ability().filter(charge -> charge.ability().term().equals(ability)).isPresent()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether a range upgrade carries it past its base range, which a longer arm shows. */
+    public boolean reachesPastItsBase() {
+        return this.published.reachesPastItsBase();
+    }
+
+    /** The ticks since its last cast, if it was no more than {@code window} ticks before {@code gameTime}. */
+    public OptionalInt ticksSinceCast(int gameTime, int window) {
+        return this.fight.lastCast.map(cast -> MomentMemory.ticksSince(OptionalInt.of(cast.atTick()), gameTime, window))
+                .orElse(OptionalInt.empty());
+    }
+
+    /** The ability it cast last this fight, if any. */
+    public Optional<Term> lastCast() {
+        return this.fight.lastCast.map(CastMoment::ability);
+    }
+
     @Override
     public <R> R accept(Tower tower, TowerVisitor<R> visitor) {
         return visitor.visitBurstTower(tower, this);
     }
 
     private record ForkedBy(List<BurstMechanic> mechanics, Fork fork) {
+    }
+
+    /** The ability it cast last, and the tick it cast on. */
+    private record CastMoment(Term ability, int atTick) {
     }
 
     /** What the fork has made the Burst. */
@@ -304,6 +358,7 @@ public final class BurstTower implements TowerKind {
     private static final class BurstFight {
         private final FireClock clock = new FireClock(COOLDOWN_MAX);
         private final List<Stone> stones = new ArrayList<>();
+        private Optional<CastMoment> lastCast = Optional.empty();
 
         static BurstFight ready() {
             return new BurstFight();

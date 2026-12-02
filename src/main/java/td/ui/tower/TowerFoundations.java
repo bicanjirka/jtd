@@ -75,10 +75,6 @@ final class TowerFoundations {
         GLINT,
         /** A pale ray that turns round its centre. */
         SWEEP,
-        /** Arcs that jump from a ball now and then, crackling. */
-        SPARKS,
-        /** Motes and wisps that turn inside a glass ball. */
-        SWIRL,
         /** A rune's glow, lit by a wave that climbs the stone. */
         RUNE
     }
@@ -236,9 +232,6 @@ final class TowerFoundations {
 
     private static Map<TowerLook, Row> rows() {
         Map<TowerLook, Row> rows = new EnumMap<>(TowerLook.class);
-        rows.put(TowerLook.BURST, Row.posed(BurstFoundation::thrower));
-        rows.put(TowerLook.STORMCALLER, Row.posed((tier, pose) -> BurstFoundation.stormcaller(Math.max(1, tier), pose)));
-        rows.put(TowerLook.HEXER, Row.posed((tier, pose) -> BurstFoundation.hexer(Math.max(1, tier), pose)));
         rows.put(TowerLook.MORTAR, Row.posed(MortarFoundation::striderMortar));
         rows.put(TowerLook.SCORCHER, Row.posed((tier, pose) -> ScorcherFoundation.scorcher(tier, pose, false)));
         rows.put(TowerLook.SOULFIRE, Row.posed((tier, pose) -> ScorcherFoundation.scorcher(tier, pose, true)));
@@ -473,18 +466,6 @@ final class TowerFoundations {
                     this.front.add(p);
                 }
             }
-            return this;
-        }
-
-        /**
-         * As {@link #around}, for a ring round a column: the ring's far half goes in under the column's parts, which
-         * start at {@code column}, so the column hides it; its near half stands in front.
-         */
-        Build aroundColumn(int column, int from) {
-            this.around(from);
-            List<Part> far = new ArrayList<>(this.parts.subList(from, this.parts.size()));
-            this.parts.subList(from, this.parts.size()).clear();
-            this.parts.addAll(column, far);
             return this;
         }
 

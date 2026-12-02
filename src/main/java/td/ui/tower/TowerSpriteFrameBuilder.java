@@ -160,11 +160,6 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         return pose.withPanes(panes);
     }
 
-    /** The pose a Burst is in: its arm reloading, and charged while an ability is full and waits. */
-    static TowerPose poseOf(BurstTower tower) {
-        return poseOfReload(tower.getCoolDownFraction()).with(TowerCue.CHARGED, tower.holdsAFullAbility());
-    }
-
     /** The crystal its second missile made it. */
     static TowerLook kindLookOf(AerieTower tower) {
         return tower.secondMissile().map(kind -> switch (kind) {
@@ -257,7 +252,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
                 ? TowerPose.idle().with(TowerCue.LONG_BARREL) : TowerPose.idle());
     }
 
-    private static void hold(List<TowerCue> held, TowerCue cue, boolean holds) {
+    static void hold(List<TowerCue> held, TowerCue cue, boolean holds) {
         if (holds) {
             held.add(cue);
         }
@@ -467,9 +462,10 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         return null;
     }
 
-    /** The body takes the look of what the fork made it. */
+    /** The body takes the look of what the fork made it; a fork's top turns slowly on the tower's own clock. */
     public Void visitBurstTower(Tower tower, BurstTower burst) {
-        this.sprite(tower, kindLookOf(burst), poseOf(burst));
+        TowerLook look = kindLookOf(burst);
+        this.sprite(tower, look, BurstPoses.poseOf(burst, this.gameTime), BurstWorks.turnOf(look, this.lifeSeconds(tower)));
         return null;
     }
 

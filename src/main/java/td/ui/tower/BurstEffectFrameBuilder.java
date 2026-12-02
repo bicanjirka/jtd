@@ -239,8 +239,8 @@ final class BurstEffectFrameBuilder {
 
     /** How high over its centre on the ground a tower's crowning ball is, in pixels. */
     private float crownHeight(Tower tower, BurstTower burst, int tier) {
-        return tower.getY() - (float) TowerAnchors.of(TowerSpriteFrameBuilder.kindLookOf(burst), tier,
-                TowerSpriteFrameBuilder.poseOf(burst)).crownAt(tower.getX(), tower.getY(), this.scale).y();
+        return tower.getY() - (float) BurstPoses.anchorsOf(burst, tier)
+                .crownAt(tower.getX(), tower.getY(), this.scale).y();
     }
 
     /**
@@ -299,15 +299,16 @@ final class BurstEffectFrameBuilder {
     private void stone(Tower tower, BurstTower burst, int tier, Stone stone) {
         double flown = this.flown(stone.flight());
         double heading = Math.atan2(stone.to().y() - tower.getY(), stone.to().x() - tower.getX());
-        Vec2 muzzle = TowerAnchors.of(TowerSpriteFrameBuilder.kindLookOf(burst), tier,
-                TowerSpriteFrameBuilder.poseOf(burst)).muzzleAt(tower.getX(), tower.getY(), this.scale, heading);
+        Vec2 muzzle = BurstPoses.anchorsOf(burst, tier).muzzleAt(tower.getX(), tower.getY(), this.scale,
+                heading);
         float x = (float) (muzzle.x() + (stone.to().x() - muzzle.x()) * flown);
         float y = (float) (tower.getY() + (stone.to().y() - tower.getY()) * flown);
         float launch = tower.getY() - (float) muzzle.y();
         float peak = ProjectileFrameBuilder.lobPeak(Math.hypot(stone.to().x() - tower.getX(),
                 stone.to().y() - tower.getY()) / this.scale, this.scale);
         float lift = ProjectileFrameBuilder.lobLift(launch, peak, flown);
-        EffectLook tone = stone.charged() ? EffectLook.ARC : EffectLook.STONE;
+        // A charged stone shows its charge over its kind: the Arc it carries is what the player must see.
+        EffectLook tone = stone.charged() ? EffectLook.ARC : BurstPoses.stoneLookOf(burst);
         this.frame.addAt(new CannonballDraw(tone, x, y, lift, ProjectileFrameBuilder.lobShadowScale(flown), STONE_SIZE, x,
                 y - lift, Optional.empty(), Optional.empty()), y);
     }

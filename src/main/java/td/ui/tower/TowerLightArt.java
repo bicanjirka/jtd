@@ -38,7 +38,6 @@ final class TowerLightArt {
         double cos = Math.cos(tower.headingRadians());
         double sin = Math.sin(tower.headingRadians());
         double seconds = tower.lifeSeconds();
-        int seed = tower.boardX() * 31 + tower.boardY();
         for (int i = 0; i < lights.size(); i++) {
             TowerFoundations.Light light = lights.get(i);
             double lx = light.turning() ? light.x() * cos - light.y() * sin : light.x();
@@ -72,8 +71,6 @@ final class TowerLightArt {
                     g2.fill(ray(x, y, radius, turn));
                     g2.fill(ray(x, y, radius, turn + Math.PI));
                 }
-                case SPARKS -> TowerLifeArt.sparks(g2, x, y, radius, scale, light.color(), seconds, seed);
-                case SWIRL -> TowerLifeArt.swirl(g2, x, y, radius, light.color(), seconds, seed);
                 case RUNE -> TowerLifeArt.rune(g2, x, y, radius, light.color(), seconds,
                         (tower.centerY() - y) / (double) scale);
             }

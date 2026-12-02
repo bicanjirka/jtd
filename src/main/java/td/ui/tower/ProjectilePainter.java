@@ -36,6 +36,11 @@ public final class ProjectilePainter {
     private static final float CHARGE_HALO = 3.4f;
     private static final float CHARGE_HALO_ALPHA = 0.6f;
     private static final float CHARGE_SPARK = 0.22f;
+    /** A flint shard, a hard stone and a stone's spikes, in a plain stone's radius. */
+    private static final float FLINT_SIZE = 4.4f;
+    private static final float HARD_SIZE = 1.3f;
+    private static final float SPIKE_SIZE = 2.2f;
+    private static final int SPIKES = 3;
     /** A missile's halo in flight, in its length. */
     private static final float MISSILE_HALO = 0.45f;
     private static final float MISSILE_HALO_ALPHA = 0.45f;
@@ -84,8 +89,8 @@ public final class ProjectilePainter {
     }
 
     /**
-     * A thrown stone: a lit stone with a light top plane, so it reads on a grey floor; a charged one wears a blue halo
-     * and two sparks.
+     * A thrown stone: a lit stone with a light top plane, so it reads on a grey floor, or the stone its node made it (a
+     * dark shard, a stone set with spikes, a larger darker one); a charged one wears a blue halo and two sparks.
      */
     private static void paintStone(Graphics2D g2, EffectLook look, float x, float y, float radius, int scale,
                                    SceneLight light) {
@@ -93,8 +98,23 @@ public final class ProjectilePainter {
         if (charged) {
             Glows.paint(g2, x, y, radius * CHARGE_HALO, EffectLooks.color(EffectLook.ARC), CHARGE_HALO_ALPHA);
         }
-        BeingStamps.paint(g2, BeingStamps.Motif.CHIP, EffectLook.STONE, STONE_TONE, x, y, radius / scale, scale,
-                light, 1f);
+        if (look == EffectLook.FLINT_STONE) {
+            BeingStamps.paint(g2, BeingStamps.Motif.SHARD, look, 0, x, y, radius * FLINT_SIZE / scale,
+                    scale, light, 1f);
+        } else if (look == EffectLook.HARD_STONE || look == EffectLook.SHARP_STONE) {
+            BeingStamps.paint(g2, BeingStamps.Motif.CHIP, look, 0, x, y,
+                    radius * (look == EffectLook.HARD_STONE ? HARD_SIZE : 1) / scale, scale, light, 1f);
+        } else {
+            BeingStamps.paint(g2, BeingStamps.Motif.CHIP, EffectLook.STONE, STONE_TONE, x, y, radius / scale, scale,
+                    light, 1f);
+        }
+        if (look == EffectLook.SHARP_STONE) {
+            for (int i = 0; i < SPIKES; i++) {
+                double a = Math.toRadians(-90 + 360.0 * i / SPIKES);
+                BeingStamps.paint(g2, BeingStamps.Motif.SHARD, look, 0, (float) (x + radius * 0.7 * Math.cos(a)),
+                        (float) (y + radius * 0.7 * Math.sin(a)), radius * SPIKE_SIZE / scale, scale, light, 1f, i);
+            }
+        }
         if (charged) {
             BeingStamps.paint(g2, BeingStamps.Motif.BEAD, EffectLook.ARC, 0, x + radius * 0.7f, y - radius * 0.6f,
                     radius * CHARGE_SPARK / scale, scale, light, 1f);

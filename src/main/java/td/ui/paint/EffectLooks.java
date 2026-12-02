@@ -181,6 +181,9 @@ public final class EffectLooks {
         colors.put(EffectLook.SOUL_EMBER, new Color(0xeef4ff));
         colors.put(EffectLook.FIRE_SMOKE, new Color(0x4a4448));
         colors.put(EffectLook.SOUL_SMOKE, new Color(0x3a3a58));
+        colors.put(EffectLook.FLINT_STONE, new Color(0x4a4e5a));
+        colors.put(EffectLook.SHARP_STONE, new Color(0xf0f0f4));
+        colors.put(EffectLook.HARD_STONE, new Color(0x6a6e78));
         return colors;
     }
 }

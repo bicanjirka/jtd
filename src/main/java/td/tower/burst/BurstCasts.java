@@ -2,14 +2,18 @@ package td.tower.burst;
 
 import td.enemy.EnemyMob;
 import td.stat.StatModifiers;
+import td.term.Term;
 import td.tower.AbilityBars;
 import td.tower.TowerStatPublisher;
 import td.tower.TowerStatus;
 import td.tower.TowerStatuses;
 import td.tower.TowerTerm;
 import td.tower.ability.AbilityCharge;
+import td.tower.upgrade.Mechanic;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * What a Burst's abilities do when their bars are full: prime the next stone with an Arc, strike with the
@@ -43,11 +47,35 @@ final class BurstCasts {
         return false;
     }
 
-    /** Every full ability in {@code owned} casts, in purchase order, on {@code inReach} as {@code spec} makes it. */
-    void castReady(List<BurstMechanic> owned, BurstSpec spec, List<EnemyMob> inReach) {
-        this.abilityBars.castReady(owned, mechanic -> mechanic.cast(new Casting(spec, inReach,
-                spec.spellsMark() && mechanic.ability().map(AbilityCharge::ability)
-                        .filter(SpellMarkMechanic::isSpell).isPresent())));
+    /**
+     * The most whole units of {@code currency} any ability in {@code owned} that charges with it holds now; 0 when none
+     * does.
+     */
+    static int held(List<? extends Mechanic> owned, Term currency) {
+        int most = 0;
+        for (Mechanic mechanic : owned) {
+            most = Math.max(most, mechanic.ability().filter(charge -> charge.ability().currency().equals(currency))
+                    .map(charge -> (int) Math.floor(charge.state().bar().fill().inUnits())).orElse(0));
+        }
+        return most;
+    }
+
+    /**
+     * Every full ability in {@code owned} casts, in purchase order, on {@code inReach} as {@code spec} makes it; the
+     * ability that cast last, if one did.
+     */
+    Optional<Term> castReady(List<BurstMechanic> owned, BurstSpec spec, List<EnemyMob> inReach) {
+        List<Term> cast = new ArrayList<>(1);
+        this.abilityBars.castReady(owned, mechanic -> {
+            boolean casts = mechanic.cast(new Casting(spec, inReach,
+                    spec.spellsMark() && mechanic.ability().map(AbilityCharge::ability)
+                            .filter(SpellMarkMechanic::isSpell).isPresent()));
+            if (casts) {
+                mechanic.ability().ifPresent(charge -> cast.add(charge.ability().term()));
+            }
+            return casts;
+        });
+        return cast.isEmpty() ? Optional.empty() : Optional.of(cast.getLast());
     }
 
     /** What one ability may make the tower do, on the enemies in range this tick. */

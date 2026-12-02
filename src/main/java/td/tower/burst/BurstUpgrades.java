@@ -10,6 +10,7 @@ import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
 
 import java.util.List;
+import java.util.Map;
 
 import static td.tower.upgrade.MechanicCatalogue.entry;
 
@@ -145,6 +146,12 @@ public final class BurstUpgrades {
             entry(HIGH_VOLTAGE.id(), HighVoltageMechanic::new),
             entry(FEEDBACK.id(), FeedbackMechanic::new),
             entry(UpgradeTree.tierNodeId(2), SpellMarkMechanic::new));
+
+    /** The stone each stone node makes the Burst throw; the one bought last is the one it throws. */
+    static final Map<String, StoneKind> STONES = Map.of(
+            FLINT_STONES.id(), StoneKind.FLINT,
+            SHARP_STONES.id(), StoneKind.SHARP,
+            HARD_STONES.id(), StoneKind.HARD);
 
     private BurstUpgrades() {
     }
