@@ -3,7 +3,6 @@ package td.ui.board;
 import td.ui.enemy.EnemySprites;
 import td.ui.paint.ColorAlpha;
 import td.ui.paint.EffectLooks;
-import td.ui.paint.SceneLight;
 import td.ui.paint.Stamps;
 import td.ui.render.BoardLightDraw;
 import td.ui.render.EffectLook;
@@ -82,7 +81,7 @@ final class BoardLightPainter {
     }
 
     /** The rims and silhouettes of what stands near the blast, and the light over the board, over the scene. */
-    static void paintLight(Graphics2D g2, RenderFrame frame, SceneLight sceneLight) {
+    static void paintLight(Graphics2D g2, RenderFrame frame) {
         frame.boardFlash().ifPresent(light -> {
             Composite composite = g2.getComposite();
             Color dark = EffectLooks.color(EffectLook.NUKE_THROWN_SHADOW);
@@ -91,7 +90,7 @@ final class BoardLightPainter {
                 float solid = 1f - body.cloakProgress();
                 double toward = Math.atan2(light.y() - body.y(), light.x() - body.x());
                 float share = (float) Math.hypot(body.x() - light.x(), body.y() - light.y()) / reach;
-                EnemySprites.paintLit(g2, body, toward, sceneLight,
+                EnemySprites.paintLit(g2, body, toward,
                         RIM_ALPHA * light.strength() * (1f - share * share) * solid);
                 float cells = share * NEAR_CELLS;
                 if (cells < BLIND_CELLS) {

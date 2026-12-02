@@ -144,10 +144,10 @@ final class BeingSprites {
         PICTURES.paint(g2, art, placement(body), new Rimmed(rgb), light, alpha);
     }
 
-    /** {@code body} as it is drawn now, its side toward a light at {@code lit} lit, laid over its own picture. */
-    static void paintLit(Graphics2D g2, EnemyBodyDraw body, BeingDesign design, Lit lit, SceneLight light, float alpha) {
+    /** The rim of {@code body} as it is drawn now on its side toward a light at {@code lit}, laid over its own picture. */
+    static void paintLit(Graphics2D g2, EnemyBodyDraw body, BeingDesign design, Lit lit, float alpha) {
         int art = art(design, body.look(), body.rank(), gaitStep(body) + GAIT_POSES * castStep(body));
-        PICTURES.paint(g2, art, placement(body), lit, light, alpha);
+        PICTURES.paint(g2, art, placement(body), lit, SceneLight.none(), alpha);
     }
 
     /** {@code body} as it is drawn now, shifted {@code dx, dy}: a picture of it left behind as it moves. */

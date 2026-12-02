@@ -106,7 +106,7 @@ public final class Java2DFrameRenderer {
         }
         if (frame.boardFlash().isPresent()) {
             this.clock.enter(PaintFamily.SHOTS_IMPACTS_FIRE);
-            BoardLightPainter.paintLight(g2, frame, this.light);
+            BoardLightPainter.paintLight(g2, frame);
             this.clock.leave();
         }
         this.zones.endFrame();

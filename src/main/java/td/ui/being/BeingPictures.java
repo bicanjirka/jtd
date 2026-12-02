@@ -194,9 +194,9 @@ public final class BeingPictures {
      */
     private Optional<Picture> waiting(PictureKey key, float device, long seed) {
         return switch (key.coat()) {
-            case Halo _ -> Optional.empty();
+            case Halo _, Lit _ -> Optional.empty();
             case Skin _ -> Optional.of(this.drawn(key, device, seed));
-            case Rimmed _, Heat _, Lit _ -> {
+            case Rimmed _, Heat _ -> {
                 PictureKey plain = key.coated(Skin.SOLID);
                 yield this.kept(plain).or(() -> this.nearestFacing(plain)).or(() -> Optional.of(this.drawn(key, device, seed)));
             }
@@ -230,7 +230,11 @@ public final class BeingPictures {
      */
     private Picture drawn(PictureKey key, float device, long seed) {
         long start = System.nanoTime();
-        Picture drawn = PicturePainter.painted(this.arts.get(key.art()), key, device, seed);
+        Picture drawn = switch (key.coat()) {
+            case Lit lit -> PicturePainter.lit(this.outline(key.art(), key.scaleSteps(), key.facing(), key.facings(), seed),
+                    lit, keptScale(key.scaleSteps()), device);
+            case Skin _, Halo _, Rimmed _, Heat _ -> PicturePainter.painted(this.arts.get(key.art()), key, device, seed);
+        };
         long took = System.nanoTime() - start;
         this.allowance.spend(took);
         this.nanosPerPixel = took / this.area(key, device);

@@ -89,14 +89,31 @@ final class PicturePainter {
                 crest(g, BeingPainter.contour(being, facing, scale, seed), new Color(rimmed.rgb()),
                         Math.max(RIM_LEAST / device, scale * RIM_SHARE));
             }
-            case Lit lit -> {
-                BeingPainter.paint(g, being, facing, scale, key.light(), seed);
-                litSide(g, BeingPainter.contour(being, facing, scale, seed), lit.towardRadians(),
-                        Math.max(RIM_LEAST / device, scale * LIT_RIM_SHARE));
-            }
+            case Lit lit -> litSide(g, BeingPainter.contour(being, facing, scale, seed), lit.towardRadians(),
+                    Math.max(RIM_LEAST / device, scale * LIT_RIM_SHARE));
         }
         g.dispose();
         return cropped(image, centreX, centreY);
+    }
+
+    /**
+     * The lit side alone of a being whose kept {@code outline} is in board pixels round its ground centre, at a body
+     * radius of {@code scale}: laid over the being's own picture, it needs none of the being's painting.
+     */
+    static Picture lit(Shape outline, Lit lit, float scale, float device) {
+        Rectangle2D reach = outline.getBounds2D();
+        int centreX = (int) Math.ceil(-reach.getMinX() * device) + PADDING;
+        int centreY = (int) Math.ceil(-reach.getMinY() * device) + PADDING;
+        int width = centreX + (int) Math.ceil(reach.getMaxX() * device) + PADDING;
+        int height = centreY + (int) Math.ceil(reach.getMaxY() * device) + PADDING;
+        BufferedImage image = new BufferedImage(Math.max(1, width), Math.max(1, height), BufferedImage.TYPE_INT_ARGB_PRE);
+        Graphics2D g = image.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.translate(centreX, centreY);
+        g.scale(device, device);
+        litSide(g, new Area(outline), lit.towardRadians(), Math.max(RIM_LEAST / device, scale * LIT_RIM_SHARE));
+        g.dispose();
+        return new Picture(image, centreX, centreY);
     }
 
     /** {@code image} without the clear rows and columns round what was painted in it. */

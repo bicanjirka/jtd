@@ -66,11 +66,11 @@ public final class EnemySprites {
     }
 
     /**
-     * {@code body} with its side toward a light {@code towardRadians} from it lit, laid over its own picture
+     * The rim of {@code body}'s side toward a light {@code towardRadians} from it, laid over its own picture
      * {@code alpha} opaque: what stands near a Nuke as it goes off.
      */
-    public static void paintLit(Graphics2D g2, EnemyBodyDraw body, double towardRadians, SceneLight light, float alpha) {
-        BeingSprites.paintLit(g2, body, EnemyBeings.of(body.look()), Lit.toward(towardRadians), light, alpha);
+    public static void paintLit(Graphics2D g2, EnemyBodyDraw body, double towardRadians, float alpha) {
+        BeingSprites.paintLit(g2, body, EnemyBeings.of(body.look()), Lit.toward(towardRadians), alpha);
     }
 
     /** {@code body} again, shifted {@code dx, dy} and {@code alpha} opaque: an after-image as it speeds on. */
