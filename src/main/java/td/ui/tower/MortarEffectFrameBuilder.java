@@ -57,12 +57,13 @@ final class MortarEffectFrameBuilder {
     /** A cocked mortar waiting for a target hisses about this often. */
     private static final int HISS_TICKS = Math.round(1.5f * TickRate.TICKS_PER_SECOND);
     /**
-     * A Napalm blast's heat on what it catches: the share of the blast its flash lasts, how hot its rim flashes at most and
-     * how hot it settles, and how strong a flash still licks flames round it.
+     * A Napalm blast's heat on what it catches: the share of the blast its flash lasts, how hot it settles and how much
+     * hotter its rim flashes at most (white, never the blue past it: a Napalm is fire, not a soul's), and how strong a
+     * flash still licks flames round it.
      */
     private static final float NAPALM_FLASH_SHARE = 0.45f;
-    private static final float NAPALM_FLASH_HEAT = 0.8f;
     private static final float NAPALM_SETTLED_HEAT = 0.1f;
+    private static final float NAPALM_FLASH_HEAT = 2f / 3f - NAPALM_SETTLED_HEAT;
     private static final float NAPALM_LICKING_FLASH = 0.3f;
 
     private final SharedEffectFrameBuilder frame;
