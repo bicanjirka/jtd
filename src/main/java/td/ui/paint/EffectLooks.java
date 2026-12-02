@@ -76,6 +76,8 @@ public final class EffectLooks {
                 new Color(0xa8f0ff)));
         ramps.put(EffectLook.EMBER, ramp(color(EffectLook.EMBER), new Color(0xff8a2a), color(EffectLook.FIRE)));
         ramps.put(EffectLook.SOUL_EMBER, ramp(color(EffectLook.SOUL_EMBER), new Color(0x8ab0ff), color(EffectLook.SOUL_FIRE)));
+        ramps.put(EffectLook.STEAM, ramp(color(EffectLook.STEAM), new Color(0xaab0ba)));
+        ramps.put(EffectLook.TOWER_DUST, ramp(color(EffectLook.TOWER_DUST), new Color(0x7e7260)));
         ramps.put(EffectLook.FIRE_SMOKE, ramp(color(EffectLook.FIRE_SMOKE), new Color(0x58545a)));
         ramps.put(EffectLook.SOUL_SMOKE, ramp(color(EffectLook.SOUL_SMOKE), new Color(0x4a4a68)));
         return ramps;
@@ -206,6 +208,9 @@ public final class EffectLooks {
         colors.put(EffectLook.SHADOW_STRIKE_DEEP, new Color(0xb79cff));
         colors.put(EffectLook.MISS_DUST, new Color(0xc8c2b4));
         colors.put(EffectLook.REFUND_COIN, new Color(0xf2c660));
+        colors.put(EffectLook.CASING_BRASS, new Color(0xd8b05a));
+        colors.put(EffectLook.STEAM, new Color(0xeef2f6));
+        colors.put(EffectLook.TOWER_DUST, new Color(0xb0a288));
         return colors;
     }
 }

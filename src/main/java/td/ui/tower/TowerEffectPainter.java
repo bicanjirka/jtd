@@ -51,7 +51,7 @@ public final class TowerEffectPainter {
             case WardOutlineDraw ward -> ObeliskGroundArt.wardOutline(g2, ward);
             case RingDraw ring -> this.strokes.paintRing(g2, ring, scale);
             case TowerLifeDraw life -> TowerLifePainter.paint(g2, life, scale, light);
-            case TowerMomentDraw moment -> this.moments.paint(g2, moment);
+            case TowerMomentDraw moment -> this.moments.paint(g2, moment, scale, light);
             case BulletDraw bullet -> SniperShotArt.bullet(g2, bullet);
             case LaserDraw laser -> SniperShotArt.laser(g2, laser);
             case ExecutionDraw execution -> SniperHitArt.execution(g2, execution);

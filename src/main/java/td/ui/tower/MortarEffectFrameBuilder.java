@@ -153,7 +153,8 @@ final class MortarEffectFrameBuilder {
         TowerPose pose = TowerSpriteFrameBuilder.poseOf(mortar, this.gameTime);
         int tier = Math.clamp(tower.upgradeTree().highestOpenTier(tower, this.world), 0, WorkPose.TIERS - 1);
         this.frame.add(new ShellCarryDraw(tier, pose.has(TowerCue.LONG_BARREL), tower.getX(), tower.getY(), this.scale,
-                1f - coolDown, pose.has(TowerCue.VOLLEY), pose.stock(), pose.load()));
+                1f - coolDown, pose.has(TowerCue.VOLLEY), pose.stock(), pose.load(),
+                (float) mortar.getTurretAim().radiansAt(this.interpolationAlpha), pose.has(TowerCue.QUICK_LOAD)));
     }
 
     /** The detonation a blast goes off in, a Heavy's as its pick marks it; a flare goes off as a Normal shell. */

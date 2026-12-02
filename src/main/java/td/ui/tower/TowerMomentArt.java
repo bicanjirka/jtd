@@ -1,9 +1,13 @@
 package td.ui.tower;
 
 import td.ui.being.BeingPoint;
+import td.ui.being.BeingStamps;
 import td.ui.paint.Easing;
+import td.ui.paint.EffectLooks;
 import td.ui.paint.MomentLength;
+import td.ui.paint.SceneLight;
 import td.ui.render.CasingDraw;
+import td.ui.render.EffectLook;
 import td.ui.render.EmbersDraw;
 import td.ui.render.FootDustDraw;
 import td.ui.render.LoadedShell;
@@ -12,32 +16,24 @@ import td.ui.render.PumpSteamDraw;
 import td.ui.render.ShellCarryDraw;
 import td.ui.render.SteamDraw;
 
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.geom.AffineTransform;
+import java.awt.Stroke;
 import java.awt.geom.Ellipse2D;
-import java.awt.geom.Path2D;
-import java.awt.geom.Rectangle2D;
+import java.awt.geom.Line2D;
 
 /**
- * A tower's moments, painted live in board pixels on the tick clock: a rifle's spent cartridge, a nozzle's steam, a
- * shell carried into a mortar, a mortar's spit, the dust at its feet and the steam off its pump, a frenzied turret's
- * embers. Each is a pure function of its draw's progress, so nothing is kept between frames.
+ * A tower's moments on the tick clock, in the beings' hand: a brass casing tumbling from a rifle, steam off a nozzle, a
+ * shell carried in the loader's arm into a mortar, a mortar's spit, the dust at its feet and the steam off its pump, a
+ * frenzied turret's ember flecks. Each is a few kept {@link BeingStamps} placed by its draw's progress, so nothing is
+ * kept between frames and nothing is filled live but a shadow and the loader's arm.
  */
 final class TowerMomentArt {
 
     /** A spent cartridge flies for this long, and steam is let off for this long once a reload starts. */
     static final MomentLength CASING_LENGTH = MomentLength.SHORT;
     static final MomentLength STEAM_LENGTH = MomentLength.LONG;
-    private static final Color CASING_BRASS = new Color(0xe8c060);
-    private static final int STEAM_PUFFS = 5;
-    private static final Color STEAM = new Color(0xdfe6ee);
-
-    /** A carried shell rises this far (cells) above the higher of its two ends. */
-    private static final double MORTAR_ARC_PEAK = 0.26;
-    /** A volley's shells each fly a quarter of the reload, a single load its middle half. */
-    private static final double VOLLEY_SHARE = 0.25;
-
     /**
      * A mortar's moments, in ticks: the smoke off its mouth after a shot (the flash shows on the first of them), the
      * dust at its feet from the slam, and a puff of steam off its pump.
@@ -45,58 +41,66 @@ final class TowerMomentArt {
     static final int MUZZLE_SMOKE_TICKS = MomentLength.SHORT.ticks();
     static final int FOOT_DUST_TICKS = MomentLength.BLINK.ticks();
     static final int PUMP_STEAM_TICKS = MomentLength.BLINK.ticks();
-    private static final Color MUZZLE_FLASH = new Color(0xffe0a0);
-    private static final Color MUZZLE_PUFF = new Color(0xb4b7c0);
-    private static final Color MUZZLE_RING = new Color(0xc9ccd4);
-    private static final int MUZZLE_PUFFS = 5;
-    /** The side puffs are gone once the ring has run this share of its rise. */
-    private static final double MUZZLE_PUFF_SHARE = 0.45;
-    private static final Color FOOT_DUST = new Color(0xa89a80);
-    private static final Color PUMP_STEAM = new Color(0xdfe3ea);
 
-    private static final int FRENZY_EMBERS = 7;
+    private static final int LAST_TONE = EffectLooks.TONE_STEPS - 1;
+
+    /** The casing flies this share of its moment, then lies still, fading over the last share. */
+    private static final double CASING_FLIGHT = 0.6;
+    private static final double CASING_FADE = 0.2;
+    private static final double CASING_OUT = 0.35;
+    private static final double CASING_HOP = 0.22;
+    private static final float CASING_LENGTH_CELLS = 0.1f;
+    private static final int CASING_TURNS = 3;
+
+    private static final int STEAM_PUFFS = 5;
+
+    /** A carried shell rises this far (cells) above the higher of its two ends. */
+    private static final double MORTAR_ARC_PEAK = 0.26;
+    /** A volley's shells each fly a quarter of the reload, a single load its middle half. */
+    private static final double VOLLEY_SHARE = 0.25;
+    /** The loader's shoulder on the Strider's near flank, in cells round its ground centre over the footing. */
+    private static final BeingPoint LOADER_SHOULDER = new BeingPoint(0.2, 0.14, 0.2);
+    private static final double LOADER_ARM_CELLS = 0.025;
+    private static final Color LOADER_ARM = new Color(0x5a5048);
+
+    private static final int MUZZLE_PUFFS = 3;
+    private static final Color SHADOW = Color.BLACK;
+
+    private static final int FRENZY_EMBERS = 5;
     private static final double FRENZY_EMBER_SECONDS = 0.9;
-    private static final double FRENZY_EMBER_RISE = 1.0;
-    private static final Color FRENZY_RED = new Color(0xff3a2a);
-    private static final Color FRENZY_HOT = new Color(0xffe0a0);
+    private static final double FRENZY_EMBER_RISE = 0.7;
 
     private TowerMomentArt() {
     }
 
-    /** Out to the rifle's right, up and over, spinning, down to the ground, gone. */
-    static void casing(Graphics2D g2, CasingDraw casing) {
+    /** Kicked out to the rifle's right, tumbling up and over, lying a moment where it lands, gone. */
+    static void casing(Graphics2D g2, CasingDraw casing, int scale, SceneLight light) {
         double progress = casing.progress();
         if (progress < 0 || progress >= 1) {
             return;
         }
-        double scale = casing.cellPixels();
         double heading = casing.headingRadians();
-        double breech = casing.breechCells();
         double side = heading + Math.PI / 2;
-        double out = 0.30 * Easing.out(progress);
-        double high = breech + 0.9 * progress - (breech + 0.9) * progress * progress;
-        double x = casing.centerX() + (Math.cos(side) * out - Math.cos(heading) * 0.06 * progress) * scale;
-        double groundY = casing.centerY() + (Math.sin(side) * out - Math.sin(heading) * 0.06 * progress) * scale;
-        double alpha = progress < 0.8 ? 1 : (1 - progress) / 0.2;
-        g2.setColor(TowerLifeArt.faded(Color.BLACK, 0.35 * alpha));
-        g2.fill(new Ellipse2D.Double(x - scale * 0.025, groundY - scale * 0.012, scale * 0.05, scale * 0.024));
-        AffineTransform save = g2.getTransform();
-        g2.translate(x, groundY - TowerFoundations.LIFT * high * scale);
-        g2.rotate(progress * 2.5 * 2 * Math.PI);
-        g2.setColor(TowerLifeArt.faded(CASING_BRASS, alpha));
-        g2.fill(new Rectangle2D.Double(-scale * 0.032, -scale * 0.013, scale * 0.064, scale * 0.026));
-        g2.setColor(TowerLifeArt.faded(Color.WHITE, 0.7 * alpha));
-        g2.fill(new Rectangle2D.Double(-scale * 0.032, -scale * 0.013, scale * 0.064, scale * 0.009));
-        g2.setTransform(save);
+        double flown = Math.min(1, progress / CASING_FLIGHT);
+        double out = CASING_OUT * Easing.out(flown);
+        double back = 0.08 * flown;
+        double high = casing.breechCells() * (1 - flown) + CASING_HOP * Math.sin(Math.PI * flown);
+        float x = (float) (casing.centerX() + (Math.cos(side) * out - Math.cos(heading) * back) * scale);
+        float groundY = (float) (casing.centerY() + (Math.sin(side) * out - Math.sin(heading) * back) * scale);
+        float alpha = (float) Math.min(1, (1 - progress) / CASING_FADE);
+        g2.setColor(TowerLifeArt.faded(SHADOW, 0.3 * alpha));
+        g2.fill(new Ellipse2D.Double(x - scale * 0.03, groundY - scale * 0.012, scale * 0.06, scale * 0.024));
+        int pose = flown < 1 ? (int) (flown * CASING_TURNS * BeingStamps.POSES) % BeingStamps.POSES : 0;
+        BeingStamps.paint(g2, BeingStamps.Motif.SLIVER, EffectLook.CASING_BRASS, 0, x,
+                (float) (groundY - TowerAnchors.LIFT * high * scale), CASING_LENGTH_CELLS, scale, light, alpha, pose);
     }
 
-    /** Puffs that leave one after another, rise, drift, swell and thin out. */
-    static void steam(Graphics2D g2, SteamDraw steam) {
+    /** Puffs that leave one after another, rise, drift, swell, grey and thin out. */
+    static void steam(Graphics2D g2, SteamDraw steam, int scale, SceneLight light) {
         double progress = steam.progress();
         if (progress < 0 || progress >= 1) {
             return;
         }
-        double scale = steam.cellPixels();
         for (int i = 0; i < STEAM_PUFFS; i++) {
             double age = (progress - i * 0.11) / 0.55;
             if (age <= 0 || age >= 1) {
@@ -105,18 +109,17 @@ final class TowerMomentArt {
             double px = steam.x() + scale * (0.035 * Math.sin(i * 2.4 + age * 3)
                     + (TowerLifeArt.hash(steam.seed(), i) - 0.5) * 0.06);
             double py = steam.y() - scale * (0.03 + 0.30 * age);
-            double alpha = 0.62 * (1 - age) * Math.min(1, age * 6);
-            TowerLifeArt.glow(g2, px, py, scale * (0.05 + 0.085 * age), STEAM, alpha);
-            TowerLifeArt.glow(g2, px, py, scale * (0.025 + 0.04 * age), Color.WHITE, alpha * 0.6);
+            puff(g2, EffectLook.STEAM, age, px, py, 0.04 + 0.06 * age, scale, light,
+                    0.7 * (1 - age) * Math.min(1, age * 6), i);
         }
     }
 
     /**
-     * A shell lifted off its kind's place on the rack and carried on a smooth parabola into the muzzle, drawn as the
-     * shell in flight is at the rack's size, its small shadow running under it. A volley's shells go in back to front,
-     * so the one fired first goes in last.
+     * A shell lifted off its kind's place on the rack, or out of the hopper, and swung in the loader's arm on a smooth
+     * arc into the turned mouth, its small shadow running under it. A volley's shells go in back to front, so the one
+     * fired first goes in last.
      */
-    static void shellCarry(Graphics2D g2, ShellCarryDraw carry) {
+    static void shellCarry(Graphics2D g2, ShellCarryDraw carry, int scale) {
         double reload = carry.reload();
         boolean volley = carry.volley();
         double length = volley ? VOLLEY_SHARE : 2 * VOLLEY_SHARE;
@@ -128,96 +131,92 @@ final class TowerMomentArt {
         }
         LoadedShell kind = volley ? carry.load().get(carry.load().size() - 1 - slot) : carry.load().getFirst();
         int tier = carry.tier();
-        double u = (reload - from) / length;
-        double s = Easing.inOut(u);
-        BeingPoint a = MortarWorks.rackAt(tier, Math.max(0, carry.stock().indexOf(kind)), carry.stock().size());
+        double s = Easing.inOut((reload - from) / length);
+        BeingPoint a = carry.quickLoads() ? MortarWorks.hopperAt(tier)
+                : MortarWorks.rackAt(tier, Math.max(0, carry.stock().indexOf(kind)), carry.stock().size());
+        double reach = MortarWorks.mouthReach(tier, carry.longBarrel());
+        double endX = Math.cos(carry.headingRadians()) * reach;
+        double endY = Math.sin(carry.headingRadians()) * reach;
         double endZ = MortarWorks.mouthHeight(tier, carry.longBarrel()) + MortarWorks.RACK_SHELL * 0.4;
-        double x = a.x() * (1 - s);
-        double y = a.y() * (1 - s);
+        double x = a.x() + (endX - a.x()) * s;
+        double y = a.y() + (endY - a.y()) * s;
         double peak = Math.max(a.z(), endZ) + MORTAR_ARC_PEAK;
         double z = (1 - s) * (1 - s) * a.z() + 2 * (1 - s) * s * (2 * peak - (a.z() + endZ) / 2) + s * s * endZ;
-        double scale = carry.cellPixels();
         double radius = MortarWorks.RACK_SHELL * scale;
         double floor = MortarWorks.floor(tier);
         double cx = carry.centerX();
         double cy = carry.centerY();
-        g2.setColor(TowerLifeArt.faded(Color.BLACK, 0.30 * (1 - 0.5 * Math.sin(Math.PI * s))));
+        g2.setColor(TowerLifeArt.faded(SHADOW, 0.30 * (1 - 0.5 * Math.sin(Math.PI * s))));
         g2.fill(new Ellipse2D.Double(cx + x * scale - radius,
-                cy + (y - TowerFoundations.LIFT * floor) * scale - radius * 0.45, radius * 2, radius * 0.9));
-        TowerSprites.paintShell(g2, kind, (float) (cx + x * scale),
-                (float) (cy + (y - TowerFoundations.LIFT * z) * scale), (float) radius);
+                cy + (y - TowerAnchors.LIFT * floor) * scale - radius * 0.45, radius * 2, radius * 0.9));
+        float shellX = (float) (cx + x * scale);
+        float shellY = (float) (cy + (y - TowerAnchors.LIFT * z) * scale);
+        Stroke stroke = g2.getStroke();
+        g2.setStroke(new BasicStroke((float) (LOADER_ARM_CELLS * scale), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.setColor(LOADER_ARM);
+        g2.draw(new Line2D.Double(cx + LOADER_SHOULDER.x() * scale,
+                cy + (LOADER_SHOULDER.y() - TowerAnchors.LIFT * (floor + LOADER_SHOULDER.z())) * scale, shellX, shellY));
+        g2.setStroke(stroke);
+        TowerSprites.paintShell(g2, kind, shellX, shellY, (float) radius);
     }
 
     /**
-     * A mortar's spit: a warm flash with a white heart over the mouth on the shot's first tick, puffs of smoke bursting
-     * out sideways round the mouth, and a smoke ring rising off it, widening and thinning out.
+     * A mortar's spit: a warm flash over the mouth on the shot's first tick, then three puffs of smoke leaving it, fresh,
+     * rising and thinning.
      */
-    static void muzzleBlast(Graphics2D g2, MuzzleBlastDraw blast) {
+    static void muzzleBlast(Graphics2D g2, MuzzleBlastDraw blast, int scale, SceneLight light) {
         double age = blast.progress();
         if (age < 0 || age >= 1) {
             return;
         }
-        double scale = blast.cellPixels();
-        double x = blast.x();
-        double y = blast.y();
-        double lift = TowerFoundations.LIFT * scale;
+        float x = blast.x();
+        float y = blast.y();
+        double lift = TowerAnchors.LIFT * scale;
         if (age < 1.0 / MUZZLE_SMOKE_TICKS) {
-            TowerLifeArt.glow(g2, x, y - lift * 0.06, scale * 0.30, MUZZLE_FLASH, 0.95);
-            TowerLifeArt.glow(g2, x, y - lift * 0.06, scale * 0.14, Color.WHITE, 0.95);
+            BeingStamps.paint(g2, BeingStamps.Motif.FLASH, EffectLook.EMBER, 0, x, (float) (y - lift * 0.04), 0.12f,
+                    scale, light, 0.95f);
         }
-        if (age < MUZZLE_PUFF_SHARE) {
-            double puff = age / MUZZLE_PUFF_SHARE;
-            for (int i = 0; i < MUZZLE_PUFFS; i++) {
-                double bearing = Math.toRadians(-150 + i * 30);
-                double out = (0.10 + 0.16 * puff) * scale;
-                TowerLifeArt.glow(g2, x + Math.cos(bearing) * out,
-                        y + Math.sin(bearing) * out * 0.5 - lift * (0.02 + 0.10 * puff), scale * (0.07 + 0.06 * puff),
-                        MUZZLE_PUFF, 0.7 * (1 - puff));
+        for (int i = 0; i < MUZZLE_PUFFS; i++) {
+            double own = Math.clamp(age * (1 + 0.25 * i) - 0.08 * i, 0, 1);
+            if (own <= 0 || own >= 1) {
+                continue;
             }
+            double px = x + scale * (0.04 * (i - 1) + 0.05 * own * (i - 1));
+            double py = y - lift * (0.03 * i + 0.45 * Math.sqrt(own));
+            puff(g2, EffectLook.SMOKE, own, px, py, 0.05 + 0.035 * i + 0.05 * own, scale, light,
+                    0.8 * (1 - own) * Math.min(1, own * 8), i);
         }
-        double ringY = y - lift * (0.06 + 0.55 * Math.sqrt(age));
-        double outer = (0.13 + 0.13 * age) * scale;
-        double inner = outer * 0.55;
-        Path2D.Double ring = new Path2D.Double(Path2D.WIND_EVEN_ODD);
-        ring.append(new Ellipse2D.Double(x - outer, ringY - outer, outer * 2, outer * 2), false);
-        ring.append(new Ellipse2D.Double(x - inner, ringY - inner, inner * 2, inner * 2), false);
-        g2.setColor(TowerLifeArt.faded(MUZZLE_RING, 0.8 * (1 - age)));
-        g2.fill(ring);
-        TowerLifeArt.glow(g2, x, ringY, outer * 1.2, MUZZLE_RING, 0.25 * (1 - age));
     }
 
     /** Dust kicked up at every foot of a Strider as it slams down, spreading outward and settling. */
-    static void footDust(Graphics2D g2, FootDustDraw dust) {
+    static void footDust(Graphics2D g2, FootDustDraw dust, int scale, SceneLight light) {
         double age = dust.progress();
         if (age < 0 || age >= 1) {
             return;
         }
-        double scale = dust.cellPixels();
         for (int i = 0; i < MortarWorks.FEET; i++) {
             BeingPoint foot = MortarWorks.footAt(dust.tier(), i);
             double bearing = MortarWorks.footBearing(i);
-            double x = foot.x() + Math.cos(bearing) * 0.05 * age;
-            double y = foot.y() + Math.sin(bearing) * 0.04 * age - TowerFoundations.LIFT * (foot.z() + 0.02 + 0.04 * age);
-            TowerLifeArt.glow(g2, dust.centerX() + x * scale, dust.centerY() + y * scale, scale * (0.05 + 0.07 * age),
-                    FOOT_DUST, 0.6 * (1 - age));
+            double x = foot.x() + Math.cos(bearing) * 0.06 * age;
+            double y = foot.y() + Math.sin(bearing) * 0.05 * age - TowerAnchors.LIFT * foot.z();
+            puff(g2, EffectLook.TOWER_DUST, age, dust.centerX() + x * scale, dust.centerY() + y * scale,
+                    0.04 + 0.05 * age, scale, light, 0.7 * (1 - age), i);
         }
     }
 
-    /** One puff of steam drifting up and away east from the foot of a pump, swelling and fading. */
-    static void pumpSteam(Graphics2D g2, PumpSteamDraw steam) {
+    /** One puff of steam drifting up and away east from the foot of a pump, swelling, greying and fading. */
+    static void pumpSteam(Graphics2D g2, PumpSteamDraw steam, int scale, SceneLight light) {
         double age = steam.progress();
         if (age < 0 || age >= 1) {
             return;
         }
-        double scale = steam.cellPixels();
-        TowerLifeArt.glow(g2, steam.x() + scale * (0.03 + 0.04 * age),
-                steam.y() - scale * (0.01 + TowerFoundations.LIFT * (0.05 + 0.12 * age)), scale * (0.05 + 0.05 * age),
-                PUMP_STEAM, 0.75 * (1 - age));
+        puff(g2, EffectLook.STEAM, age, steam.x() + scale * (0.03 + 0.04 * age),
+                steam.y() - scale * TowerAnchors.LIFT * (0.03 + 0.12 * age), 0.04 + 0.04 * age, scale, light,
+                0.8 * (1 - age), 0);
     }
 
-    /** Red sparks that leave the turret one after another, rise, waver and go out. */
-    static void embers(Graphics2D g2, EmbersDraw embers) {
-        double scale = embers.cellPixels();
+    /** A few ember flecks that leave the turret one after another, rise, cool and go out. */
+    static void embers(Graphics2D g2, EmbersDraw embers, int scale, SceneLight light) {
         int seed = embers.seed();
         for (int i = 0; i < FRENZY_EMBERS; i++) {
             double t = embers.seconds() / FRENZY_EMBER_SECONDS + (double) i / FRENZY_EMBERS
@@ -228,24 +227,17 @@ final class TowerMomentArt {
             double out = scale * 0.16 * (0.4 + 0.6 * TowerLifeArt.hash(life * 7 + i, seed + 3L));
             double px = embers.x() + Math.cos(bearing) * out + Math.sin(age * 7 + i) * scale * 0.025;
             double py = embers.y() + Math.sin(bearing) * out * 0.5
-                    - TowerFoundations.LIFT * FRENZY_EMBER_RISE * age * scale;
-            double alpha = Math.min(1, age * 5) * (1 - age);
-            double size = scale * (0.036 - 0.014 * age);
-            TowerLifeArt.glow(g2, px, py, size * 3.0, FRENZY_RED, 0.75 * alpha);
-            g2.setColor(TowerLifeArt.faded(mixed(FRENZY_HOT, FRENZY_RED, Math.min(1, age * 1.6)), alpha));
-            Path2D.Double spark = new Path2D.Double();
-            spark.moveTo(px, py - size * 1.6);
-            spark.lineTo(px + size * 0.7, py);
-            spark.lineTo(px, py + size * 1.1);
-            spark.lineTo(px - size * 0.7, py);
-            spark.closePath();
-            g2.fill(spark);
+                    - TowerAnchors.LIFT * FRENZY_EMBER_RISE * age * scale;
+            float alpha = (float) (Math.min(1, age * 5) * (1 - age));
+            BeingStamps.paint(g2, BeingStamps.Motif.BEAD, EffectLook.EMBER, (int) Math.round(age * LAST_TONE),
+                    (float) px, (float) py, (float) (0.02 * (1 - 0.4 * age)), scale, light, alpha);
         }
     }
 
-    private static Color mixed(Color a, Color b, double share) {
-        return new Color((int) Math.round(a.getRed() + (b.getRed() - a.getRed()) * share),
-                (int) Math.round(a.getGreen() + (b.getGreen() - a.getGreen()) * share),
-                (int) Math.round(a.getBlue() + (b.getBlue() - a.getBlue()) * share));
+    /** A painted puff {@code age} through its life: its tone walks the ramp as it ages. */
+    private static void puff(Graphics2D g2, EffectLook tone, double age, double x, double y, double sizeCells, int scale,
+                             SceneLight light, double alpha, int pose) {
+        BeingStamps.paint(g2, BeingStamps.Motif.PUFF, tone, (int) Math.round(age * LAST_TONE), (float) x, (float) y,
+                (float) sizeCells, scale, light, (float) alpha, pose % 2);
     }
 }

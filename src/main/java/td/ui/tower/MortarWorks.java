@@ -33,6 +33,11 @@ final class MortarWorks implements WorkDesign {
     static final int FEET = 3;
     /** The radius, in cells, of a shell on its rack: the size of every shell it shows round the tower. */
     static final double RACK_SHELL = 0.05;
+    /** Where Quick Load's hopper stands in plan, how high its lip is over the hip, and how far its shells stand out. */
+    private static final double HOPPER_X = -0.31;
+    private static final double HOPPER_Y = 0.16;
+    private static final double HOPPER_TOP = 0.34;
+    private static final double HOPPER_SHELL = 0.14;
 
     private static final Color MORTAR = TowerLooks.color(TowerLook.MORTAR);
     private static final Color IRON = new Color(0x667084);
@@ -316,11 +321,11 @@ final class MortarWorks implements WorkDesign {
     private static Being hopper(WorkPose pose, Strider s) {
         BeingSketch f = new BeingSketch();
         double k = s.k();
-        double hx = -0.31;
-        double hy = 0.16;
+        double hx = HOPPER_X;
+        double hy = HOPPER_Y;
         double half = 0.15 * k;
         double low = s.hip() + 0.13;
-        double high = s.hip() + 0.34;
+        double high = s.hip() + HOPPER_TOP;
         f.limb(hx, hy, s.z() + 0.03, 0.04, hx, hy, low + 0.02, 0.035, IRON);
         f.plate(hx, hy + half, (low + high) / 2, new double[] {-half, 0, 0}, new double[] {0, 0, (high - low) / 2}, 0.12,
                 HOPPER, BeingPainter.mix(HOPPER, Color.BLACK, 0.3));
@@ -334,7 +339,7 @@ final class MortarWorks implements WorkDesign {
         for (int i = 0; i < VOLLEY_SHELLS; i++) {
             double x = hx + (i - 1) * 0.088 * k;
             Color tone = BeingPainter.mix(WorkFooting.BRASS, Color.WHITE, 0.52 - 0.08 * (i % 2));
-            f.limb(x, hy, high - 0.03, 0.042 * k, x, hy, high + 0.14, 0.024 * k, tone);
+            f.limb(x, hy, high - 0.03, 0.042 * k, x, hy, high + HOPPER_SHELL, 0.024 * k, tone);
         }
         f.limb(hx + half * 0.85, hy + half * 0.2, high - 0.04, 0.034, -0.1, 0.08, s.hip() + 0.06, 0.03, HOPPER);
         return f.shadow(WorkFooting.UNSHADOWED).done();
@@ -389,6 +394,17 @@ final class MortarWorks implements WorkDesign {
     static BeingPoint rackAt(int tier, int place, int count) {
         int shown = Math.max(1, count) + (tier == WorkPose.TIERS - 1 ? 1 : 0);
         return rackPlace(Strider.of(tier, false), place, shown);
+    }
+
+    /** How far out in plan the mouth of a Mortar of {@code tier} at rest stands from its centre, in cells. */
+    static double mouthReach(int tier, boolean longBarrel) {
+        return Strider.of(tier, longBarrel).mouthX();
+    }
+
+    /** The top of the middle shell in Quick Load's hopper on a Mortar of {@code tier}, in cells. */
+    static BeingPoint hopperAt(int tier) {
+        Strider s = Strider.of(tier, false);
+        return new BeingPoint(HOPPER_X, HOPPER_Y, s.hip() + HOPPER_TOP + HOPPER_SHELL);
     }
 
     /** The height of the mouth of a Mortar of {@code tier} at rest, in cells. */

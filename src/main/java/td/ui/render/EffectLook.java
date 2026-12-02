@@ -153,5 +153,11 @@ public enum EffectLook implements ColorRole {
     NUKE_SCORCH,
     /** A Nuke's light over the board, and the shadows it throws. */
     NUKE_LIGHT,
-    NUKE_THROWN_SHADOW
+    NUKE_THROWN_SHADOW,
+    /** A rifle's spent brass casing. */
+    CASING_BRASS,
+    /** Steam let off by a tower, white as it leaves and greying as it thins. */
+    STEAM,
+    /** The dust a tower's feet kick up. */
+    TOWER_DUST
 }
