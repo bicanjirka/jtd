@@ -36,7 +36,7 @@ import java.util.stream.Collectors;
 /**
  * Headless performance run: fills every buildable cell of the built-in level with the most of them with towers,
  * plays it to the end several times, and reports tick time, frame-build time and allocation per
- * frame, and paints every tenth frame it builds at 1x and again at 2x on the event dispatch thread, as the live board
+ * frame, and paints every twentieth frame it builds at 1x and again at 2x on the event dispatch thread, as the live board
  * would, to time the paint. Each measured pass plays the same seeded game, so its passes differ only by what else the machine does:
  * a figure is judged by the median of the passes' p99, printed with their spread. A tool run on demand, not a test. The argument {@code zones} fills the board with only the
  * towers that leave ground zones, each with the upgrades that make the most of them; {@code beacons} fills it with
@@ -47,9 +47,9 @@ import java.util.stream.Collectors;
  * dev panel's Observe does. Only unobserved play must keep the budget: an observed run shows what a trace costs.
  * {@code --jfr} records the measured passes with Flight Recorder and prints where the time and allocations go.
  * <p>
- * Each painted frame is painted a third time at 2x, timed family by family, and each family's p99 is reported against
- * its share of the 2x budget. The gated paints are not timed inside, so the third pass's clock costs them nothing.
- * {@code --gate-shares} fails the run on a family over its share; by default the shares are only reported.
+ * {@code --shares} paints each painted frame a third time at 2x, timed family by family, and reports each family's p99
+ * against its share of the 2x budget. The gated paints are not timed inside, so the third pass's clock costs them
+ * nothing. {@code --gate-shares} does the same and fails the run on a family over its share.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 public final class PerformanceHarness {
@@ -73,8 +73,9 @@ public final class PerformanceHarness {
     private static final double PAINT_P99_BUDGET_MILLIS = 12.0;
     private static final BoardZoom LARGE_WINDOW_ZOOM = new BoardZoom(2);
     private static final double LARGE_WINDOW_PAINT_P99_BUDGET_MILLIS = 16.0;
-    // Painting is slower than building; a sample of the frames shows its spread without a run of minutes.
-    private static final int PAINT_EVERY = 10;
+    // Painting is slower than building, and the run's length is the paint's; a pass's p99 still rests on its ten
+    // slowest painted frames.
+    private static final int PAINT_EVERY = 20;
 
     private final com.sun.management.ThreadMXBean threads =
             (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
@@ -94,7 +95,7 @@ public final class PerformanceHarness {
     private final Loadout loadout;
     private final Observed observed;
     private final boolean profiled;
-    private final boolean sharesGated;
+    private final Shares shares;
     private int peakEnemies = 0;
     private int peakZones = 0;
     private int peakHexed = 0;
@@ -115,11 +116,11 @@ public final class PerformanceHarness {
             "mortar.fusion");
     private static final String ONLY = "only=";
 
-    private PerformanceHarness(Loadout loadout, Observed observed, boolean profiled, boolean sharesGated) {
+    private PerformanceHarness(Loadout loadout, Observed observed, boolean profiled, Shares shares) {
         this.loadout = loadout;
         this.observed = observed;
         this.profiled = profiled;
-        this.sharesGated = sharesGated;
+        this.shares = shares;
     }
 
     public static void main(String[] args) {
@@ -132,7 +133,7 @@ public final class PerformanceHarness {
         }
         LevelDefinition level = new BuiltInLevelCatalog().levels().stream()
                 .max(Comparator.comparingInt(PerformanceHarness::buildableCells)).orElseThrow();
-        if (!new PerformanceHarness(Loadout.of(given), observed, given.contains("--jfr"), given.contains("--gate-shares"))
+        if (!new PerformanceHarness(Loadout.of(given), observed, given.contains("--jfr"), Shares.of(given))
                 .run(level)) {
             System.exit(1);
         }
@@ -165,9 +166,9 @@ public final class PerformanceHarness {
         boolean paintOk = printMillis("Paint (1x)", this.paintNanos, this.paintedEnds, PAINT_P99_BUDGET_MILLIS);
         boolean largeWindowPaintOk = printMillis("Paint (2x)", this.largeWindowPaintNanos, this.paintedEnds,
                 LARGE_WINDOW_PAINT_P99_BUDGET_MILLIS);
-        boolean sharesOk = this.printFamilies();
+        boolean sharesOk = this.shares == Shares.UNTIMED || this.printFamilies();
         recording.ifPresent(ProfileRecording::stopAndReport);
-        return tickOk && frameOk && allocOk && paintOk && largeWindowPaintOk && (sharesOk || !this.sharesGated);
+        return tickOk && frameOk && allocOk && paintOk && largeWindowPaintOk && (sharesOk || this.shares != Shares.GATED);
     }
 
     private void playPass(LevelDefinition level, boolean record) {
@@ -207,7 +208,9 @@ public final class PerformanceHarness {
             if (t % PAINT_EVERY == 0) {
                 long paintNanos = painter.paint(frame);
                 long largeWindowPaintNanos = largeWindowPainter.paint(frame);
-                familyPainter.paint(frame);
+                if (this.shares != Shares.UNTIMED) {
+                    familyPainter.paint(frame);
+                }
                 if (record && this.painted < this.paintNanos.length) {
                     this.paintNanos[this.painted] = paintNanos;
                     this.largeWindowPaintNanos[this.painted] = largeWindowPaintNanos;
@@ -256,6 +259,15 @@ public final class PerformanceHarness {
 
     private enum Observed {
         NONE, ONE, ALL
+    }
+
+    /** Whether the paint is also timed family by family, and whether a family over its share fails the run. */
+    private enum Shares {
+        UNTIMED, REPORTED, GATED;
+
+        static Shares of(List<String> given) {
+            return given.contains("--gate-shares") ? GATED : given.contains("--shares") ? REPORTED : UNTIMED;
+        }
     }
 
     /**
