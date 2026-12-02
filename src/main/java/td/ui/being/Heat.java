@@ -26,10 +26,13 @@ public record Heat(int step, boolean soul) implements Coat {
         return this.step / (float) (STEPS - 1);
     }
 
-    /** The colour of its rim, which every light the heat gives off shares. */
+    /**
+     * The colour of its rim, which every light the heat gives off shares: never past its own step's colour on the ramp,
+     * so a white heat stays fire and only the hottest turns blue.
+     */
     public Color rim() {
         return EffectLooks.tone(this.soul ? EffectLook.SOUL_HEAT : EffectLook.HEAT,
-                Math.round(this.share() * (EffectLooks.TONE_STEPS - 1)));
+                (int) (this.share() * (EffectLooks.TONE_STEPS - 1)));
     }
 
     @Override
