@@ -3,8 +3,10 @@ package td.ui.tower;
 import org.junit.jupiter.api.Test;
 import td.cell.CellHighlight;
 import td.fixtures.TowerFixtures;
+import td.fixtures.UpgradePaths;
 import td.fixtures.WorldFixtures;
 import td.stat.DisruptionAura;
+import td.tower.ComposedTower;
 import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.tower.beacon.BeaconTower;
@@ -89,5 +91,28 @@ class TowerSpriteFrameBuilderTest {
         assertThat(unselected).isTrue();
         assertThat(selected).isTrue();
         assertThat(lifeAt(world, dark, 0).lit()).isFalse();
+    }
+
+    @Test
+    void theApprenticeIsMarkedTaughtOnlyWhileItsMentorLightsIt() {
+        GameWorld world = WorldFixtures.newWorld();
+        int outside = (int) (3 * BeaconTower.RANGE * world.level().board().scale());
+        ComposedTower<BeaconTower> beacon = TowerFixtures.beacon(world, 0, 0);
+        Tower veteran = TowerFixtures.tower(TowerFactory.Type.SNIPER, world, 1, 0);
+        Tower novice = TowerFixtures.tower(TowerFactory.Type.SNIPER, world, 0, 1);
+        Tower dark = TowerFixtures.tower(TowerFactory.Type.SNIPER, world, outside, 0);
+        world.towers().add(beacon);
+        world.towers().add(veteran);
+        world.towers().add(novice);
+        world.towers().add(dark);
+        veteran.earnXp(50);
+        boolean beforeMentor = lifeAt(world, novice, 0).taught();
+
+        UpgradePaths.buy(beacon, world, "Mentor");
+
+        assertThat(beforeMentor).isFalse();
+        assertThat(lifeAt(world, novice, 0).taught()).isTrue();
+        assertThat(lifeAt(world, veteran, 0).taught()).isFalse();
+        assertThat(lifeAt(world, dark, 0).taught()).isFalse();
     }
 }

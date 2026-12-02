@@ -1,7 +1,6 @@
 package td.ui.tower;
 
 import td.tower.Departure;
-import td.tower.NodeBought;
 import td.tower.TierRise;
 import td.tower.Tower;
 import td.tower.TowerFactory;
@@ -18,16 +17,13 @@ import td.tower.scorcher.ScorcherTower;
 import td.tower.scorcher.StreamLook;
 import td.tower.sniper.SniperTower;
 import td.tower.upgrade.UpgradeNode;
-import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
 import td.ui.paint.MomentLength;
-import td.ui.paint.Wind;
 import td.ui.render.LoadedShell;
 import td.ui.render.Palette;
 import td.ui.render.PlacedDraw;
 import td.ui.render.TowerCue;
 import td.ui.render.TowerDepartDraw;
-import td.ui.render.TowerLife;
 import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
 import td.ui.render.TowerSpriteDraw;
@@ -36,8 +32,6 @@ import td.world.GameWorld;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 
@@ -55,18 +49,10 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     private static final int RISE_TICKS = MomentLength.BEAT.ticks();
     /** A placed tower settles onto its cell a little faster than a tier rises. */
     private static final int SETTLE_TICKS = MomentLength.SHORT.ticks();
-    /** A tower wakes as a wave starts and falls asleep as one ends over this long, neighbours a step apart. */
-    private static final int WAKE_TICKS = MomentLength.LONG.ticks();
-    private static final int RIPPLE_STEPS = 8;
-    private static final int RIPPLE_TICKS = Math.max(1, MomentLength.FLICKER.ticks() / 2);
-    /** A node's glint, and a pick's change of look, run this long. */
-    private static final int GLINT_TICKS = MomentLength.LONG.ticks();
     /** A tower sold sinks away over this long. */
     private static final int DEPART_TICKS = MomentLength.BEAT.ticks();
     /** A missile leaving throws an Aerie's tip back for this long. */
     private static final int LAUNCH_TICKS = MomentLength.BEAT.ticks();
-    /** A tower this far toward its next tier's XP has that tier near. */
-    private static final float NEAR_SHARE = 0.8f;
     private static final int SNIPER_CUES = 10;
     private static final int MORTAR_CUES = 4;
     private static final int SCORCHER_CUES = 6;
@@ -118,8 +104,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     private final int gameTime;
     private final double interpolationAlpha;
     private final double animationSeconds;
-    /** The towers a Beacon lights this frame, with how far each has answered its last pulse. */
-    private final Map<Tower, Float> lit;
+    private final TowerLives lives;
 
     public TowerSpriteFrameBuilder(GameWorld world, TowerSelection selection, int gameTime, double interpolationAlpha,
             double animationSeconds) {
@@ -128,7 +113,8 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         this.gameTime = gameTime;
         this.interpolationAlpha = interpolationAlpha;
         this.animationSeconds = animationSeconds;
-        this.lit = BeaconPoses.litAmong(world.towers().all(), gameTime, interpolationAlpha);
+        this.lives = new TowerLives(world, gameTime, interpolationAlpha, animationSeconds,
+                BeaconPoses.litAmong(world.towers().all(), gameTime, interpolationAlpha));
     }
 
     /** A tower type's look. No {@code default}, so a new type fails to compile here. */
@@ -382,73 +368,9 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         this.draws.add(new TowerSpriteDraw(body, tier, pose, tower.getBoardX(),
                 tower.getBoardY(), this.selection.isOn(tower), tower.getX(), tower.getY(), tower.getRangeReal(), tower.getMinimumRangeReal(),
                 (float) headingRadians, this.upgradeReady(tower), rise.from(),
-                this.progress(rise.ticksSince(this.gameTime, RISE_TICKS), RISE_TICKS),
-                this.progress(tower.ticksSincePlaced(this.gameTime, SETTLE_TICKS), SETTLE_TICKS), lifeSeconds,
-                this.lifeOf(tower, body, tier)));
-    }
-
-    /**
-     * What {@code tower}, wearing {@code body} at {@code tier}, shows of its life: how awake the wave clock has made
-     * it, how hard it is jammed, whether a Beacon lights it and how far it has answered the Beacon's pulse, the glint
-     * of a node it bought and the change of look a pick made, whether its next tier is near, and the wind where it
-     * stands.
-     */
-    private TowerLife lifeOf(Tower tower, TowerLook body, int tier) {
-        int scale = this.world.level().board().scale();
-        TowerLife rest = new TowerLife(this.wakeOf(tower), tower.disruptionStrength(), tower.isBlinded(),
-                this.lit.containsKey(tower), this.lit.getOrDefault(tower, 1f), 1f,
-                TowerLife.GlintPart.FOOTING, 1f, Optional.empty(), nextTierNear(tower, tier),
-                Wind.at(tower.getX() / scale, tower.getY() / scale, this.animationSeconds));
-        return tower.nodeBought().map(bought -> this.withNode(rest, tower, body, bought)).orElse(rest);
-    }
-
-    /**
-     * How awake the wave clock has made {@code tower}: it wakes as a wave starts and falls asleep as one ends, a step
-     * after or before its neighbours, so a row of towers wakes as a ripple, never as one.
-     */
-    private float wakeOf(Tower tower) {
-        int ripple = seedOf(tower) % RIPPLE_STEPS * RIPPLE_TICKS;
-        OptionalInt sinceEnd = this.world.waves().ticksSinceWaveEnded(this.gameTime);
-        if (sinceEnd.isEmpty()) {
-            return this.ramp(this.world.waves().tickOfWave(this.gameTime) - ripple, WAKE_TICKS);
-        }
-        return 1f - this.ramp(sinceEnd.getAsInt() - ripple, WAKE_TICKS);
-    }
-
-    /** How far a moment {@code ticks} in has run over {@code window}, 0..1; 0 before it begins. */
-    private float ramp(int ticks, int window) {
-        return Math.clamp((ticks + (float) this.interpolationAlpha) / window, 0f, 1f);
-    }
-
-    /** {@code rest} with the moment of the node {@code tower} bought last, while it runs. */
-    private TowerLife withNode(TowerLife rest, Tower tower, TowerLook body, NodeBought bought) {
-        OptionalInt since = bought.ticksSince(this.gameTime, GLINT_TICKS);
-        if (since.isEmpty()) {
-            return rest;
-        }
-        float glint = this.progress(since, GLINT_TICKS);
-        boolean pick = bought.kind() == NodeBought.Kind.PICK;
-        TowerLook base = lookFor(tower.getType());
-        Optional<TowerLook> changedFrom = pick && body != base && tower.upgradeTree().isForkSide(bought.node())
-                ? Optional.of(base) : Optional.empty();
-        return new TowerLife(rest.wake(), rest.drained(), rest.blinded(), rest.lit(), rest.answer(), glint,
-                partOf(bought.kind()), pick ? glint : 1f, changedFrom, rest.nextTierNear(), rest.wind());
-    }
-
-    /** The part a node's glint runs over: a tier's step the footing, a pick the head, a mechanic the lamp. */
-    private static TowerLife.GlintPart partOf(NodeBought.Kind kind) {
-        return switch (kind) {
-            case TIER -> TowerLife.GlintPart.FOOTING;
-            case PICK -> TowerLife.GlintPart.HEAD;
-            case MECHANIC -> TowerLife.GlintPart.LAMP;
-            case NODE -> TowerLife.GlintPart.BODY;
-        };
-    }
-
-    /** Whether {@code tower}, open to {@code tier}, has most of the XP of the tier after it. */
-    private static boolean nextTierNear(Tower tower, int tier) {
-        List<UpgradeTier> tiers = tower.upgradeTree().tiers();
-        return tier + 1 < tiers.size() && tower.experience().xp() >= tiers.get(tier + 1).xp() * NEAR_SHARE;
+                this.lives.progress(rise.ticksSince(this.gameTime, RISE_TICKS), RISE_TICKS),
+                this.lives.progress(tower.ticksSincePlaced(this.gameTime, SETTLE_TICKS), SETTLE_TICKS), lifeSeconds,
+                this.lives.of(tower, body, tier)));
     }
 
     /** Each tower sold, sinking into its footing; one not yet seen by a tick has not begun to sink. */
@@ -460,7 +382,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         List<PlacedDraw> going = new ArrayList<>(departed.size());
         for (Departure departure : departed) {
             OptionalInt at = departure.atTick();
-            float gone = at.isPresent() ? this.ramp(this.gameTime - at.getAsInt(), DEPART_TICKS) : 0f;
+            float gone = at.isPresent() ? this.lives.ramp(this.gameTime - at.getAsInt(), DEPART_TICKS) : 0f;
             if (gone < 1f) {
                 Tower tower = departure.tower();
                 going.add(PlacedDraw.of(new TowerDepartDraw(bodyLookOf(tower),
@@ -469,11 +391,6 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
             }
         }
         return going;
-    }
-
-    /** How far a moment that began {@code ticks} ago has run, 0..1; 1 when it is over or never began. */
-    private float progress(OptionalInt ticks, int window) {
-        return ticks.isPresent() ? Math.min(1f, (ticks.getAsInt() + (float) this.interpolationAlpha) / window) : 1f;
     }
 
     /** The wall clock {@code tower}'s own lights and idle motion run on. */

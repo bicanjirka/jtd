@@ -197,7 +197,7 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
     }
 
     /** The Lit tower with the least XP, the earliest built on a tie; empty when the light holds none. */
-    private Optional<Tower> apprentice() {
+    public Optional<Tower> apprentice() {
         return this.litTowers().stream().min(Comparator.comparingInt(tower -> tower.experience().xp()));
     }
 
@@ -205,6 +205,16 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
     public boolean readsTowerTypes() {
         LightSpec spec = this.light.spec();
         return spec.lesson() == LightSpec.Lesson.KINSHIP || spec.prism();
+    }
+
+    /** Whether Mentor's lesson goes to its apprentice. */
+    public boolean mentors() {
+        return this.light.spec().lesson() == LightSpec.Lesson.MENTOR;
+    }
+
+    /** Whether its light lets none of the jam and the blinding reach a Lit tower: Sanctuary. */
+    public boolean givesSanctuary() {
+        return this.light().get(TowerStat.DISRUPTION_TAKEN).applyTo(1f) <= 0f;
     }
 
     /** Whether its light carries every Lit type's mark: Prism. */

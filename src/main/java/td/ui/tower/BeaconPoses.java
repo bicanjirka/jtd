@@ -13,13 +13,14 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 
 /**
  * What a Beacon's work shows, from what the Beacon publishes: its lantern's picks and panes, a pulse of its light, where
- * its lit side turns; and, once a frame, which towers stand in a Beacon's light and how far each has answered its
- * last pulse.
+ * its lit side turns. An instance is one frame's lights: which towers stand in a Beacon's light, how far each has
+ * answered its last pulse, and whether one teaches or shelters it.
  */
 final class BeaconPoses {
 
@@ -28,10 +29,35 @@ final class BeaconPoses {
     /** A Lit tower's lamp blinks in answer over this long, once the pulse reaches it. */
     private static final int ANSWER_TICKS = MomentLength.SHORT.ticks();
     private static final int BEACON_CUES = 3;
-    /** A Lit tower's answer at rest, one instance, so a frame boxes no answer for a tower no pulse has reached. */
-    private static final Float AT_REST = 1f;
+    /** A Lit tower at rest, sheltered or not: one instance each, so a frame builds none for a tower nothing reaches. */
+    private static final LitBy AT_REST = new LitBy(1f, false, false);
+    private static final LitBy AT_REST_SHELTERED = new LitBy(1f, false, true);
 
-    private BeaconPoses() {
+    /**
+     * What the lights that light a tower show on it.
+     *
+     * @param answer    how far its lamp has answered the last pulse that reached it: 1 at rest
+     * @param taught    whether one teaches it as Mentor's apprentice
+     * @param sanctuary whether one keeps every jam and blinding off it
+     */
+    record LitBy(float answer, boolean taught, boolean sanctuary) {
+
+        /** What a tower no light reaches shows: nothing. */
+        static final LitBy DARK = new LitBy(1f, false, false);
+
+        /** What two lights show together: the answer further from rest, either's lesson and shelter. */
+        LitBy and(LitBy other) {
+            LitBy both = new LitBy(Math.min(this.answer, other.answer), this.taught || other.taught,
+                    this.sanctuary || other.sanctuary);
+            return both.equals(this) ? this : both;
+        }
+    }
+
+    /** The towers the Beacons light in one frame, and what the lights show on each. */
+    private final Map<Tower, LitBy> lit;
+
+    private BeaconPoses(Map<Tower, LitBy> lit) {
+        this.lit = lit;
     }
 
     /**
@@ -87,30 +113,45 @@ final class BeaconPoses {
     }
 
     /**
-     * Every tower in a Beacon's light among {@code roster}, with how far its lamp has answered the last pulse that
-     * reached it: 1 at rest. A pulse reaches a tower later the farther out it stands.
+     * Every tower in a Beacon's light among {@code roster}, with what the lights show on it. A pulse reaches a tower
+     * later the farther out it stands.
      */
-    static Map<Tower, Float> litAmong(List<Tower> roster, int gameTime, double interpolationAlpha) {
-        Map<Tower, Float> lit = new IdentityHashMap<>();
+    static BeaconPoses litAmong(List<Tower> roster, int gameTime, double interpolationAlpha) {
+        Map<Tower, LitBy> lit = new IdentityHashMap<>();
         for (int i = 0; i < roster.size(); i++) {
             Tower source = roster.get(i);
             TowerVisitor.beaconOf(source).ifPresent(beacon -> light(lit, source, beacon, gameTime, interpolationAlpha));
         }
-        return lit;
+        return new BeaconPoses(lit);
     }
 
-    private static void light(Map<Tower, Float> lit, Tower source, BeaconTower beacon, int gameTime,
+    /** Whether a Beacon lights {@code tower} this frame. */
+    boolean lights(Tower tower) {
+        return this.lit.containsKey(tower);
+    }
+
+    /** What the lights show on {@code tower} this frame; nothing when none lights it. */
+    LitBy on(Tower tower) {
+        return this.lit.getOrDefault(tower, LitBy.DARK);
+    }
+
+    private static void light(Map<Tower, LitBy> lit, Tower source, BeaconTower beacon, int gameTime,
                               double interpolationAlpha) {
         OptionalInt pulse = beacon.ticksSincePulse(gameTime, PULSE_TICKS + ANSWER_TICKS);
         float reach = Math.max(1f, source.getRangeReal());
+        LitBy rest = beacon.givesSanctuary() ? AT_REST_SHELTERED : AT_REST;
+        Optional<Tower> apprentice = beacon.mentors() ? beacon.apprentice() : Optional.empty();
         for (Tower each : beacon.litTowers()) {
-            if (pulse.isEmpty()) {
-                lit.putIfAbsent(each, AT_REST);
-                continue;
+            float answer = 1f;
+            if (pulse.isPresent()) {
+                double out = Math.hypot(each.getX() - source.getX(), each.getY() - source.getY()) / reach;
+                float since = pulse.getAsInt() + (float) interpolationAlpha
+                        - (float) (PULSE_TICKS * Math.min(1.0, out));
+                answer = since < 0f ? 1f : Math.min(1f, since / ANSWER_TICKS);
             }
-            double out = Math.hypot(each.getX() - source.getX(), each.getY() - source.getY()) / reach;
-            float since = pulse.getAsInt() + (float) interpolationAlpha - (float) (PULSE_TICKS * Math.min(1.0, out));
-            lit.merge(each, since < 0f ? AT_REST : Math.min(1f, since / ANSWER_TICKS), Math::min);
+            boolean taught = apprentice.filter(one -> one == each).isPresent();
+            LitBy by = answer >= 1f && !taught ? rest : new LitBy(answer, taught, rest.sanctuary());
+            lit.merge(each, by, LitBy::and);
         }
     }
 }

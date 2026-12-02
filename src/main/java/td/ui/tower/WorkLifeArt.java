@@ -2,6 +2,7 @@ package td.ui.tower;
 
 import td.ui.being.BeingStamps;
 import td.ui.being.Placement;
+import td.ui.paint.GroundMarks;
 import td.ui.paint.RoleColors;
 import td.ui.paint.SceneLight;
 import td.ui.render.EffectLook;
@@ -58,6 +59,16 @@ final class WorkLifeArt {
     private static final double LIT_RIM_REACH = 0.17;
     private static final double LIT_RIM_STRENGTH = 0.8;
     private static final double ANSWER_REACH = 0.32;
+    /** The gold glint over a light's apprentice: how far it stands over the top, its size, how it twinkles. */
+    private static final Color TAUGHT = WorkFooting.GOLD;
+    private static final double TAUGHT_ABOVE = 0.3;
+    private static final double TAUGHT_REACH = 0.15;
+    private static final double TAUGHT_LOW = 0.7;
+    private static final double TAUGHT_RATE = 2.6;
+    /** The faint ring of a sheltering light on the footing, a share of the footing's reach and as strong as this. */
+    private static final Color SANCTUARY = new Color(0xfff0c8);
+    private static final float SANCTUARY_SHARE = 0.82f;
+    private static final float SANCTUARY_ALPHA = 0.55f;
 
     private WorkLifeArt() {
     }
@@ -80,8 +91,19 @@ final class WorkLifeArt {
             LampArt.glow(g2, lamp.color(), lampX(tower, lamp, head, cos, sin, scale),
                     lampY(tower, lamp, head, cos, sin, scale), lamp.radius(), scale, strength);
         }
-        if (tower.life().lit()) {
+        TowerLife life = tower.life();
+        if (life.lit()) {
             lit(g2, tower, work, lamps, head, scale);
+        }
+        if (life.sanctuary()) {
+            GroundMarks.ring(g2, tower.centerX(), (float) (tower.centerY() - LIFT * WorkFooting.top(tower.tier()) * scale),
+                    (float) (WorkFooting.footprint(tower.tier()) * SANCTUARY_SHARE), scale, SANCTUARY, SANCTUARY_ALPHA);
+        }
+        if (life.taught()) {
+            double twinkle = TAUGHT_LOW + (1 - TAUGHT_LOW) * Math.abs(Math.sin(tower.lifeSeconds() * TAUGHT_RATE));
+            LampArt.star(g2, TAUGHT, tower.centerX(),
+                    (float) (tower.centerY() - LIFT * (work.anchors().top() + TAUGHT_ABOVE) * scale), TAUGHT_REACH, scale,
+                    twinkle);
         }
     }
 
