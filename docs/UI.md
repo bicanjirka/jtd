@@ -91,6 +91,7 @@ the tower's own board sprite.
 | Head slot | `#FFC83C` | 12.5:1 | Upgrades in the Head slot |
 | Special slot | `#C864FF` | 6.2:1 | Upgrades in the Special slot. A border and shape colour, not for small text |
 | Affixed | `#00C391` | 8.5:1 | An enemy's affixes: its pips on the board and their icons. One colour for all of them; the pictogram says which. Nearest is the Mender, 10.2 |
+| Disruption | `#EB5AC8` | 6.3:1 | Something hostile working on a tower: a jammed or blinded tower's glow round its body (wider the stronger, never a corner mark), a jamming enemy's aura and a hex cast. 3.4:1 on the lightest floor stop |
 | Hidden | `#C4CCE0` | 12.0:1 | An invisible enemy's ghost, whatever made it invisible: one pale tone for every body, so the shape says what it is and the tone says towers can't see it. 6.5:1 on the lightest floor stop |
 
 ## 5. Identities
@@ -112,6 +113,11 @@ the tower's own board sprite.
 The weakest bodies (Obelisk, Burst) also read by their lit rim; section 8's report measures body and rim under each
 level's light. The three misses against text colours (Burst, Mortar, Scorcher) are accepted: a tower's art and a line
 of text are never read against each other.
+
+**Casts.** An enemy's ability shows its family by shape (seven ring shapes, one per family) and what it does by colour:
+the wind-up's gathering and the release take the colour of the status the ability gives (its sign's colour), and an
+ability that gives none takes its family's: a heal the healing green, a ward the shield's yellow, a boon Sprinting's
+mint, a hex Disruption, and a summon, shove or rewind plain white. A new ability needs no colour of its own.
 
 **Levels.** Each level has one card colour, from its own lanes (`withCardColor`, the first lane's by default), and its floor.
 Text on the card uses the text tint, which `TextTint` computes: the lane colour lightened only as far as 7:1.
@@ -200,12 +206,19 @@ are in `docs/features/shipped/FEATURE-board-look-revamp.md`.
    picture); image files and grain are not.
 10. **One motion vocabulary.** A new or changed timed visual eases through `Easing` and lasts a `MomentLength` step;
     older timings move onto the scale when they are next touched.
+11. **Symbols are for the player, not things on the board.** Bars, the cast thread, the rank badge, affix pips, the
+    belt's signs and beads, Silenced's bubble, plus signs, the upgrade arrow and the refund coin are drawn by
+    `td.ui.paint.Symbols`: flat and facing the viewer, never through the camera angle, in one fixed light of their own
+    with a crisp dark edge, the same on every level. Each is one bold silhouette told by outline and hue at its
+    smallest; a stacking sign fills from below, a quarter a step, full and edged white at its cap. What stands in the
+    world (bodies, fire, towers) takes the angle and the level's light; a Freeze's ice and a shield's egg face the
+    viewer too.
 
 **Fixed looks.** What stands on the board is lit from the top left and shows its side down the screen; what lies on
-the ground (zone patches, path marks, range circles, a tower's shadow) stays flat. A tower's foundation never turns:
+the ground (zone patches, path marks, range circles, a tower's shadow) stays flat. A tower's footing and body never turn:
 only a head aims, and the Mortar has none, its barrel part of its posed body. A painted being faces along its path
-and steps as it walks, holding still when it stands. The nest, its birds and missiles are in
-the high air, so no missile is drawn behind a tower. A rank badge is painted upright, not turned with its enemy, and is
+and steps as it walks, holding still when it stands. An Aerie's
+nest lies at its foot; its birds and the missiles in flight are in the high air, so no missile is drawn behind a tower. A rank badge is painted upright, not turned with its enemy, and is
 one size on every enemy.
 
 **One vocabulary for effects.** What stands is built from `BeingStamps`' motifs (puff, tongue, fire, flash, bead,
