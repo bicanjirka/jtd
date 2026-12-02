@@ -82,20 +82,19 @@ public final class TowerArtGame {
     /** The tower with its shadow, its head turned to {@code aimDegrees} (0 east, -90 north). */
     public static void paint(Graphics2D g, TowerLook look, int tier, TowerPose pose, double aimDegrees) {
         TowerSpriteDraw draw = new TowerSpriteDraw(look, tier, pose, 0, 0, false, 0f, 0f, 0f, 0f,
-                (float) Math.toRadians(aimDegrees), false, tier, 1f, 1f, 0f, td.ui.render.TowerLife.awake());
+                (float) Math.toRadians(aimDegrees), false, 1f, 1f, 0f, td.ui.render.TowerLife.awake());
         TowerSprites.paintShadow(g, draw, 1, SceneLight.none());
         TowerSprites.paint(g, draw, 1, SceneLight.none());
     }
 
     /**
-     * One frame of the game's own moving picture of a tower: {@code rise} of the way from {@code fromTier} up to
-     * {@code tier}, {@code build} of the way through settling onto its cell (1 for neither), its lights at
+     * One frame of the game's own moving picture of a tower: {@code rise} of the way up to {@code tier}, {@code build} of the way through settling onto its cell (1 for neither), its lights at
      * {@code seconds} on the wall clock.
      */
-    public static void paintLive(Graphics2D g, TowerLook look, int fromTier, int tier, TowerPose pose, double aimDegrees,
+    public static void paintLive(Graphics2D g, TowerLook look, int tier, TowerPose pose, double aimDegrees,
                                  double rise, double build, double seconds) {
         TowerSpriteDraw draw = new TowerSpriteDraw(look, tier, pose, 0, 0, false, 0f, 0f, 0f, 0f,
-                (float) Math.toRadians(aimDegrees), false, fromTier, (float) rise, (float) build, (float) seconds,
+                (float) Math.toRadians(aimDegrees), false, (float) rise, (float) build, (float) seconds,
                 td.ui.render.TowerLife.awake());
         TowerSprites.paintShadow(g, draw, 1, SceneLight.none());
         TowerSprites.paint(g, draw, 1, SceneLight.none());

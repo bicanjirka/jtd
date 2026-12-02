@@ -402,7 +402,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
                 : headingRadians;
         this.draws.add(new TowerSpriteDraw(body, tier, pose, tower.getBoardX(),
                 tower.getBoardY(), this.selection.isOn(tower), tower.getX(), tower.getY(), tower.getRangeReal(), tower.getMinimumRangeReal(),
-                (float) heading, this.upgradeReady(offered), rise.from(),
+                (float) heading, this.upgradeReady(offered),
                 this.lives.progress(rise.ticksSince(this.gameTime, RISE_TICKS), RISE_TICKS),
                 this.lives.progress(tower.ticksSincePlaced(this.gameTime, SETTLE_TICKS), SETTLE_TICKS), lifeSeconds, life));
     }
