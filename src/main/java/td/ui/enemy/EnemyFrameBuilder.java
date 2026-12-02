@@ -441,7 +441,8 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         float ringRadius = EnemyStateFrameBuilder.ringRadius(active, scale * SELECTION_RING_SCALE_FRACTION, iceVariant,
                 iceScale, eggWidth, eggHeight);
         EnemyBodyDraw body = EnemyBodyFrameBuilder.drawn(look, mob, x, y,
-                mob.appearance().headingRadians() + EnemyStateFrameBuilder.sway(active, at), scale, 1f - visibility,
+                mob.appearance().headingRadians() + EnemyStateFrameBuilder.sway(active, at)
+                        + EnemyMomentFrameBuilder.missLean(mob, this.gameTime), scale, 1f - visibility,
                 this.interpolationAlpha);
 
         this.addIfAny(this.draws, EnemyRisingFrameBuilder.bleeding(mob, active, at, this.gameTime));

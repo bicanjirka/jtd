@@ -40,6 +40,8 @@ final class EnemyMomentFrameBuilder {
     private static final float BREATH_SECONDS = 1.6f;
     /** Spreads neighbouring ids' breaths over the period, so a lane of auras never breathes in step. */
     private static final double BREATH_PHASE_SPREAD = 0.618034;
+    /** How far a body that dodged turns away, at the most. */
+    private static final double MISS_LEAN_RADIANS = 0.25;
     /** Larger than a release's: it marks a new mob, not a change on an existing one. */
     private static final float SPAWN_BURST_RADIUS_FRACTION = 2.2f;
 
@@ -130,6 +132,16 @@ final class EnemyMomentFrameBuilder {
             return null;
         }
         return new MissMarkDraw(rightOfBody, y, mob.cellSize(), (float) dodged.getAsInt() / MISS_MARK_DURATION_TICKS);
+    }
+
+    /** How far its body turns away from a hit it dodged: out and back within the first half of the miss's moment. */
+    static double missLean(DefinedEnemyMob mob, int gameTime) {
+        OptionalInt dodged = mob.moments().ticksSince(Moment.DODGE, gameTime);
+        if (!within(dodged, MISS_MARK_DURATION_TICKS)) {
+            return 0.0;
+        }
+        double progress = (double) dodged.getAsInt() / MISS_MARK_DURATION_TICKS;
+        return Math.sin(Math.min(1.0, progress * 2) * Math.PI) * MISS_LEAN_RADIANS;
     }
 
     /** How a crit's star is turned, from the enemy and the moment alone, so no draw of it can touch a game's results. */
