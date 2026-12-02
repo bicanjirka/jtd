@@ -352,15 +352,9 @@ final class TowerArt {
         }
     }
 
-    /** The nest, as the game draws it: {@code half} 1 paints it, -1 nothing, since no missile is drawn behind a tower. */
-    static void nest(Graphics2D g, int count, double phaseDeg, double ringRadius, String kind, boolean bright, int half) {
-        if (half >= 0) {
-            td.ui.tower.TowerArtGame.paintNest(g, count, phaseDeg, ringRadius, kind, bright);
-        }
-    }
-
-    static void nest(Graphics2D g, int count, double phaseDeg, double ringRadius, String kind, boolean bright) {
-        nest(g, count, phaseDeg, ringRadius, kind, bright, 0);
+    /** The nest at a tower's foot, as the game draws it, {@code count} places each holding a missile of {@code kind}. */
+    static void nest(Graphics2D g, TowerLook look, int tier, int count, String kind, boolean bright) {
+        td.ui.tower.TowerArtGame.paintNest(g, look, tier, count, kind, bright);
     }
 
     static Color missileColour(String kind) {

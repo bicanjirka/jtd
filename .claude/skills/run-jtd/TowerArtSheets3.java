@@ -500,7 +500,7 @@ final class TowerArtSheets3 {
             gg.translate(-1.5, 0.3);
             TowerArt.Build b = TowerArt.build("aerie", 2, st());
             TowerArt.paintCell(gg, b, px);
-            TowerArt.nest(gg, 1, 150, b.footprint() + 0.06, "frost", false);
+            TowerArt.nest(gg, b.look(), b.tier(), 1, "frost", false);
             gg.translate(1.5, -0.3);
             dummy(gg, 1.8, -0.5);
             flight(gg, "frost", new double[] {-1.5, -0.12, -0.6, -0.75, 0.8, -0.2, 1.8, -0.5}, 4);

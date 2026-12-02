@@ -198,13 +198,9 @@ public final class TowerArtSheets {
         boolean nest = id.equals("aerie") || id.equals("ruby") || id.equals("shade");
         int count = s.has("swarm") ? 7 : s.stacks > 0 ? s.stacks : tier <= 1 ? 1 : tier;
         String kind = id.equals("aerie") ? "frost" : id;
-        double lift = TowerArt.LIFT * b.nest() * px;
-        if (nest) {
-            cell(g, cx, cy + lift, px, () -> TowerArt.nest(g, count, -60, b.footprint() + 0.06, kind, s.has("release"), -1));
-        }
         TowerArt.paint(g, b, cx, cy, px);
         if (nest) {
-            cell(g, cx, cy + lift, px, () -> TowerArt.nest(g, count, -60, b.footprint() + 0.06, kind, s.has("release"), 1));
+            cell(g, cx, cy, px, () -> TowerArt.nest(g, b.look(), b.tier(), count, kind, s.has("release")));
         }
     }
 

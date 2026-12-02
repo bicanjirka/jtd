@@ -3,10 +3,7 @@
 - A tower is a painted work (ADR 0034): a pure `WorkDesign` builds a `Work` (body, head, front, lamps, anchors) from a
   `WorkPose`, and `WorkSprites` paints it from kept pictures in fixed layers. A look's family is one `*Works` file
   (`SniperWorks`, `BurstWorks`, ...) whose `designs()` maps its `TowerLook`s to designs; `TowerWorks` lists the
-  families, one line each, and a look in two throws at start-up.
-- A look no family draws yet is painted by its `*Foundation` through `TowerFoundations`, clamped to Tier III: the
-  bridge, which goes once every family is ported. `TowerSprites`, `TowerAnchors` and `TowerIcons` dispatch on
-  `TowerWorks.designOf`; nothing else asks which hand draws a look.
+  families, one line each, and a look drawn by none or by two throws at start-up.
 - A look also has its `*EffectFrameBuilder` here, its rows in `td.ui.render.TowerLook`, `td.ui.paint.TowerLooks`,
   `td.ui.paint.TowerTermPictograms` and `td.ui.upgrade.UpgradeTreePlans`.
 - A `WorkPose` holds only what a picture shows: look, tier, stance, the cues bought once, a family's motion step,
@@ -29,13 +26,12 @@
 - How high a lobbed shot is drawn comes from the one arc in `ProjectileFrameBuilder`, never from the shot or its
   tower.
 
-## Porting a family
+## Drawing a look
 
-1. Fill its `*Works.designs()` with one `WorkDesign` per look. `built(pose)` lays `WorkFooting.lay` first, then the
+1. Fill its family's `*Works.designs()` with one `WorkDesign` per look. `built(pose)` lays `WorkFooting.lay` first, then the
    work; it returns `Work.of(body, anchors, WorkFooting.footprint(tier))`, `withHead` for what aims (its facings),
    `withFront`, `withLamps`. Grow Tiers I-III taller and Tier IV thicker (`pose.tall()`, `pose.great()`).
 2. Override `stepOf` for a motion drawn in a few kept steps, and `dressed` for the marks and lamps of its toggling
    cues; keep each mark one stable instance per kind and variant.
 3. In `TowerSpriteFrameBuilder`, its `poseOf` sets the cues, beat, stacks, tally; its `*EffectFrameBuilder` places by
    `TowerAnchors`.
-4. Delete its `*Foundation`, its `TowerFoundations` row and what only they used, in the same commit.

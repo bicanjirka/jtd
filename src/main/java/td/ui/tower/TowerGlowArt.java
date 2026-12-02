@@ -2,7 +2,6 @@ package td.ui.tower;
 
 import td.ui.being.BeingPainter;
 import td.ui.being.Halo;
-import td.ui.paint.Glows;
 import td.ui.paint.MarkerLooks;
 import td.ui.paint.SceneLight;
 import td.ui.render.MarkerLook;
@@ -29,8 +28,6 @@ final class TowerGlowArt {
     private static final float ALPHA_GROWTH = 0.55f;
     private static final float BREATH = 0.15f;
     private static final double BREATH_PACE = 2.1;
-    /** A glow with no outline starts this far from the middle, in cells: about a footing. */
-    private static final float FOOTING_REACH = 0.35f;
     private static final double LIFT = TowerAnchors.LIFT;
     private static final Color SPARK = BeingPainter.mix(MarkerLooks.color(MarkerLook.DISRUPTION), Color.WHITE, 0.65);
     /** How many sparks strike a second. */
@@ -62,10 +59,7 @@ final class TowerGlowArt {
     static void paint(Graphics2D g2, TowerGlowDraw glow, int scale, SceneLight light) {
         JamGlow jam = JamGlow.of(glow.strength());
         float breath = (float) (1 - BREATH + BREATH * Math.sin(glow.sprite().lifeSeconds() * BREATH_PACE));
-        if (!TowerSprites.paintGlow(g2, glow.sprite(), jam.coat().rgb(), jam.coat().reachSteps(), jam.alpha() * breath,
-                scale)) {
-            paintRound(g2, glow.sprite(), jam, jam.alpha() * breath, scale);
-        }
+        TowerSprites.paintGlow(g2, glow.sprite(), jam.coat().rgb(), jam.coat().reachSteps(), jam.alpha() * breath, scale);
         if (!glow.blinded()) {
             spark(g2, glow.sprite(), scale);
         }
@@ -76,9 +70,8 @@ final class TowerGlowArt {
         double strikes = tower.lifeSeconds() * SPARK_PACE;
         double flick = strikes - Math.floor(strikes);
         double place = Math.floor(strikes) * SPARK_STEP % 1.0;
-        double top = TowerWorks.designOf(tower.look())
-                .map(design -> TowerWorks.anchorsOf(design, tower.look(), tower.tier(), tower.pose()).top())
-                .orElseGet(() -> WorkFooting.top(tower.tier()));
+        double top = TowerWorks.anchorsOf(TowerWorks.designOf(tower.look()), tower.look(), tower.tier(), tower.pose())
+                .top();
         float x = (float) (tower.centerX() + (place * 2 - 1) * SPARK_WANDER * scale);
         float y = (float) (tower.centerY() - LIFT * (top - SPARK_UNDER_TOP) * scale);
         float length = SPARK_LENGTH * scale;
@@ -95,11 +88,5 @@ final class TowerGlowArt {
                 Math.round(255 * SPARK_ALPHA * (float) (1 - flick))));
         g2.draw(tick);
         g2.setStroke(stroke);
-    }
-
-    /** The glow round the middle of a tower that has no outline of its own to hug, as wide as its footing. */
-    private static void paintRound(Graphics2D g2, TowerSpriteDraw tower, JamGlow jam, float alpha, int scale) {
-        Glows.paint(g2, tower.centerX(), tower.centerY(), scale * (FOOTING_REACH + jam.coat().reach()),
-                new Color(jam.coat().rgb()), alpha);
     }
 }

@@ -37,7 +37,7 @@ import java.util.OptionalInt;
 import java.util.Set;
 
 /**
- * Describes each tower: its look, the tier its foundation shows, the pose its moving part is in, where its head aims,
+ * Describes each tower: its look, the tier its footing shows, the pose its moving part is in, where its head aims,
  * whether it can upgrade, and its life (awake or asleep, jammed, a node's glint, a pick's change); and each tower sold
  * as it sinks away. A tower's pose is built in its own {@code poseOf} and its look in its own {@code kindLookOf}, from
  * what that tower publishes; its visit method sends them on.

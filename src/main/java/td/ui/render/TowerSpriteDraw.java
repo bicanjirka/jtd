@@ -1,12 +1,12 @@
 package td.ui.render;
 
 /**
- * A tower: its look standing on the foundation of {@code tier} in {@code pose}, its head (for a look that aims) turned
+ * A tower: its look standing on the footing of {@code tier} in {@code pose}, its head (for a look that aims) turned
  * to {@code headingRadians} ({@code 0} along {@code +X}, toward {@code +Y}), its range ring when {@code selected}, with
  * a ring for its dead zone of {@code minimumRangeReal} (0 for none), and
  * the upgrade arrow when {@code upgradeReady}: it can buy an upgrade now.
  * <p>
- * {@code riseProgress} runs 0..1 as the new tier's foundation grows out of the one of {@code risenFrom}, and
+ * {@code riseProgress} runs 0..1 as the new tier rises out of {@code risenFrom}, and
  * {@code buildProgress} 0..1 as a tower just placed settles onto its cell; both rest at 1. {@code lifeSeconds} is the
  * wall clock the tower's own lights breathe on, offset so neighbours never breathe as one. {@code life} is what it
  * shows of its life.

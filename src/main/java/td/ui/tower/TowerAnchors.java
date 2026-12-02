@@ -7,8 +7,8 @@ import td.ui.render.TowerPose;
 
 /**
  * Where a look, at a tier and in a pose, has the points its transients start from, in cells: how high its top stands,
- * how high a ring round it circles, and how far out along its aim and how high a shot leaves it. A work's design or a
- * foundation measures it as it builds a look; a frame builder places shots, spells and nests by it, in board pixels,
+ * how high a ring round it circles, and how far out along its aim and how high a shot leaves it. A work's design
+ * measures it as it builds a look; a frame builder places shots, spells and nests by it, in board pixels,
  * without a painter.
  */
 record TowerAnchors(double top, double nest, double muzzle, double muzzleHeight) {
@@ -18,10 +18,9 @@ record TowerAnchors(double top, double nest, double muzzle, double muzzleHeight)
     /** How far below a look's very top its crowning ball's middle is, in cells. */
     private static final double CROWN_DROP = 0.05;
 
-    /** {@code look} at {@code tier} in {@code pose}: its work's anchors, or its foundation's while no family draws it. */
+    /** {@code look} at {@code tier} in {@code pose}: its work's anchors. */
     static TowerAnchors of(TowerLook look, int tier, TowerPose pose) {
-        return TowerWorks.designOf(look).map(design -> of(TowerWorks.anchorsOf(design, look, tier, pose)))
-                .orElseGet(() -> TowerFoundations.of(look, tier, pose).anchors());
+        return of(TowerWorks.anchorsOf(TowerWorks.designOf(look), look, tier, pose));
     }
 
     /** A work's anchors, a ring round it circling its top. */

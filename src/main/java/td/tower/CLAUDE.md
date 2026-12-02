@@ -83,8 +83,8 @@ Each kind's own constraints are in its package's `CLAUDE.md`.
 2. A `TowerFactory.Type` constant, its typed factory and `createTower` case; its factory in `TowerFixtures`; the
    package in the tower lists of `checkstyle.xml` and `checkstyle-imports.xml`.
 3. A `TowerVisitor` method; the compiler leads to every visitor.
-4. In `td.ui.tower` a `*Foundation`, named in its `TowerFoundations` row, a `*EffectFrameBuilder` that
-   `TowerEffectFrameBuilder` hands it to, and its `TowerIcons` row; a `td.ui.render.TowerLook` constant and its row in
+4. In `td.ui.tower` a `*Works` family with its designs, listed in `TowerWorks`, and a `*EffectFrameBuilder` that
+   `TowerEffectFrameBuilder` hands it to; a `td.ui.render.TowerLook` constant and its row in
    `td.ui.paint.TowerLooks`; a `Palette` tone read by `RoleColors.colorFor`; a `td.ui.paint.TowerTermPictograms` row
    per new `TowerTerm`; its `td.ui.upgrade.UpgradeTreePlans` row. The switches with no `default` name the rest.
 5. `docs/CONTENT.md`'s tower table, and a `CLAUDE.md` in its package.

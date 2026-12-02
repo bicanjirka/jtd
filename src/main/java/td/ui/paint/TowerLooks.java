@@ -21,7 +21,7 @@ public final class TowerLooks {
 
     /**
      * A tower's colour. {@code tiers} colours its upgrade tiers from the bottom; a tier above the last takes the
-     * last's. Its board look is its {@code TowerFoundations} row, its icon its {@code TowerIcons} row.
+     * last's. Its board look and its icon are its work's, from its family in {@code TowerWorks}.
      */
     record Row(Color color, List<Color> tiers) {
 

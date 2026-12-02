@@ -16,13 +16,10 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Shape;
 import java.awt.geom.AffineTransform;
-import java.awt.geom.PathIterator;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /**
- * The art sheets' way into the game's own tower art (TowerFoundations, TowerSprites, TowerLooks), which is
+ * The art sheets' way into the game's own tower art (TowerWorks, TowerSprites, TowerLooks), which is
  * package-private: the sheets draw every tower through here, so a sheet shows what the game paints.
  * Everything is in cell units: the pen stands at the tower's cell centre, one unit to a cell.
  */
@@ -36,11 +33,11 @@ public final class TowerArtGame {
         MissileArt.paint(g, missile(kind), (float) length, bright);
     }
 
-    /** The nest's {@code count} missiles round the pen's origin, as the game circles them over a tower's top. */
-    public static void paintNest(Graphics2D g, int count, double phaseDegrees, double ringRadius, String kind,
-                                 boolean bright) {
-        NestArt.missileRing(g, new td.ui.render.MissileRingDraw(0f, 0f, (float) ringRadius,
-                java.util.Collections.nCopies(count, missile(kind)), Math.toRadians(phaseDegrees), 0.12f, bright));
+    /** The nest at the foot of {@code look} at {@code tier} on the pen's origin, {@code count} places each holding one. */
+    public static void paintNest(Graphics2D g, TowerLook look, int tier, int count, String kind, boolean bright) {
+        NestArt.paint(g, new td.ui.render.NestDraw(look, tier, 0f, 0f, java.util.Collections.nCopies(count,
+                new td.ui.render.NestEgg(missile(kind), td.ui.render.NestEgg.State.HELD, 0f)), bright, 0f), 1,
+                SceneLight.none());
     }
 
     /**
@@ -84,8 +81,10 @@ public final class TowerArtGame {
 
     /** The tower with its shadow, its head turned to {@code aimDegrees} (0 east, -90 north). */
     public static void paint(Graphics2D g, TowerLook look, int tier, TowerPose pose, double aimDegrees) {
-        TowerSprites.paintShadow(g, TowerSpriteDraw.still(look, tier, 0, 0, 0f, 0f, 0f), 1, SceneLight.none());
-        TowerSprites.paint(g, new TowerSprites.Posture(look, tier, pose), Math.toRadians(aimDegrees));
+        TowerSpriteDraw draw = new TowerSpriteDraw(look, tier, pose, 0, 0, false, 0f, 0f, 0f, 0f,
+                (float) Math.toRadians(aimDegrees), false, tier, 1f, 1f, 0f, td.ui.render.TowerLife.awake());
+        TowerSprites.paintShadow(g, draw, 1, SceneLight.none());
+        TowerSprites.paint(g, draw, 1, SceneLight.none());
     }
 
     /**
@@ -114,7 +113,7 @@ public final class TowerArtGame {
 
     /** A shell of {@code kind} on its own, {@code r} across, at the pen's origin. */
     public static void paintShell(Graphics2D g, LoadedShell kind, double r, double pixels) {
-        TowerSprites.paintParts(g, ShellTops.shell(kind, r), pixels);
+        ShellTops.paint(g, kind, r, pixels);
     }
 
     /**
@@ -132,31 +131,47 @@ public final class TowerArtGame {
 
     /** One lit part: {@code shape} standing {@code height} tall in the three tones of {@code body}. */
     public static void paintSolid(Graphics2D g, Shape shape, double height, Color body, double pixels) {
-        TowerSprites.paintParts(g, List.of(TowerFoundations.Part.solid(shape, 0, height, Tones.of(body))), pixels);
+        Tones tones = Tones.of(body);
+        double top = -TowerAnchors.LIFT * height;
+        int steps = Math.max(1, (int) Math.ceil(Math.abs(top) * pixels / 0.5));
+        g.setColor(tones.shade());
+        for (int i = 0; i <= steps; i++) {
+            g.fill(AffineTransform.getTranslateInstance(0, top * i / steps).createTransformedShape(shape));
+        }
+        Shape lid = AffineTransform.getTranslateInstance(0, top).createTransformedShape(shape);
+        g.setColor(tones.highlight());
+        g.fill(lid);
+        Shape clip = g.getClip();
+        g.clip(lid);
+        g.setColor(tones.body());
+        g.fill(AffineTransform.getTranslateInstance(0.024, 0.024).createTransformedShape(lid));
+        g.setClip(clip);
     }
 
+    /** How many masses the game's work of {@code look} at {@code tier} in {@code pose} is built from. */
     public static int partCount(TowerLook look, int tier, TowerPose pose) {
-        TowerFoundations.Foundation f = TowerFoundations.of(look, tier, pose);
-        return f.parts().size() + f.head().size() + f.front().size();
+        Work work = TowerWorks.of(WorkPose.of(look, tier, pose, WorkPose.Stance.AWAKE, TowerWorks.designOf(look)));
+        return work.body().parts().size() + work.head().map(head -> head.parts().size()).orElse(0)
+                + work.front().map(front -> front.parts().size()).orElse(0);
     }
 
     public static double footprint(int tier) {
-        return TowerFoundations.footprint(tier);
+        return WorkFooting.footprint(tier);
     }
 
     /** How high the tower's top stands, in cells of height. */
     public static double top(TowerLook look, int tier) {
-        return TowerFoundations.of(look, tier).anchors().top();
+        return TowerAnchors.of(look, tier, TowerPose.idle()).top();
     }
 
     /** How high the ring round the tower circles, in cells of height. */
     public static double nest(TowerLook look, int tier) {
-        return TowerFoundations.of(look, tier).anchors().nest();
+        return TowerAnchors.of(look, tier, TowerPose.idle()).nest();
     }
 
     /** How far out along its aim a shot leaves the head, in cells. */
     public static double muzzle(TowerLook look, int tier, TowerPose pose) {
-        return TowerFoundations.of(look, tier, pose).anchors().muzzle();
+        return TowerAnchors.of(look, tier, pose).muzzle();
     }
 
     public static Color color(TowerLook look) {
@@ -165,53 +180,5 @@ public final class TowerArtGame {
 
     public static Color tierColor(TowerLook look, int tier) {
         return TowerLooks.tierColor(look, tier);
-    }
-
-    /**
-     * Every part in paint order as one line of text (kind, heights, colours, outline), the head turned to
-     * {@code aimDegrees}: what two builds of the same tower are compared by.
-     */
-    public static List<String> dump(TowerLook look, int tier, TowerPose pose, double aimDegrees) {
-        TowerFoundations.Foundation f = TowerFoundations.of(look, tier, pose);
-        AffineTransform turn = AffineTransform.getRotateInstance(Math.toRadians(aimDegrees));
-        List<String> lines = new ArrayList<>();
-        for (TowerFoundations.Part part : f.parts()) {
-            lines.add(line(part, part.shape()));
-        }
-        for (TowerFoundations.Part part : f.head()) {
-            lines.add(line(part, turn.createTransformedShape(part.shape())));
-        }
-        for (TowerFoundations.Part part : f.front()) {
-            lines.add(line(part, part.shape()));
-        }
-        return lines;
-    }
-
-    private static String line(TowerFoundations.Part part, Shape shape) {
-        String paint = part.tones() != null
-                ? hex(part.tones().shade()) + "/" + hex(part.tones().body()) + "/" + hex(part.tones().highlight())
-                : hex(part.color());
-        return String.format(Locale.ROOT, "%s z=%.5f h=%.5f w=%.5f %s %s", part.kind(), part.z0(), part.height(),
-                part.width(), paint, outline(shape));
-    }
-
-    public static String hex(Color c) {
-        return String.format("%08x", c.getRGB());
-    }
-
-    public static String outline(Shape shape) {
-        StringBuilder out = new StringBuilder();
-        double[] c = new double[6];
-        for (PathIterator it = shape.getPathIterator(null); !it.isDone(); it.next()) {
-            int type = it.currentSegment(c);
-            int n = type == PathIterator.SEG_CLOSE ? 0 : type == PathIterator.SEG_QUADTO ? 4
-                    : type == PathIterator.SEG_CUBICTO ? 6 : 2;
-            out.append(type);
-            for (int i = 0; i < n; i++) {
-                out.append(String.format(Locale.ROOT, ",%.4f", c[i]));
-            }
-            out.append(';');
-        }
-        return out.toString();
     }
 }
