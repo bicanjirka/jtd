@@ -58,6 +58,20 @@ final class BeaconWorks implements WorkDesign {
     /** How strong a halo baked into the body burns awake, and asleep. */
     private static final double HALO_AWAKE = 0.5;
     private static final double HALO_ASLEEP = 0.15;
+    /** Daylight's glow reaches this far round the lantern, in cells before Tier IV thickens it. */
+    private static final double DAY_REACH = 0.42;
+    /**
+     * The lantern's wide glow stands in the body's picture; the lamp that breathes, gathers and gutters over it is this
+     * share of it across, so a breath costs a small stamp, not one as wide as the glow.
+     */
+    private static final double BREATH_SHARE = 0.5;
+    /** How strong the lantern's baked glow burns awake and asleep, and how much more at Tier IV, as a lamp would. */
+    private static final double LANTERN_AWAKE = 0.4;
+    private static final double LANTERN_ASLEEP = 0.03;
+    private static final double LANTERN_GREAT = 0.15;
+    /** The inner of the two halos a baked glow is, its share of the outer's reach and how much stronger it is. */
+    private static final double CORE_SHARE = 0.4;
+    private static final double CORE_STRENGTH = 1.4;
     /** A pulse swells the lantern's glow out by this much at its height, in cells. */
     private static final double PULSE_REACH = 0.35;
 
@@ -120,16 +134,14 @@ final class BeaconWorks implements WorkDesign {
         double seconds = tower.lifeSeconds();
         boolean day = pose.has(TowerCue.DAYLIGHT);
         List<Lamp> lamps = new ArrayList<>(4 + pose.panes().size());
-        double idle = pose.great() ? 0.25 : 0.22 + 0.02 * pose.tall();
-        lamps.add(Lamp.glow(0, 0, lantern, day ? 0.42 * h.k : idle, day ? DAY_GLOW : WARM_GLOW));
+        double idle = idleReach(pose);
+        lamps.add(Lamp.glow(0, 0, lantern, (day ? DAY_REACH * h.k : idle) * BREATH_SHARE, day ? DAY_GLOW : WARM_GLOW));
         float pulse = tower.pose().recoil();
         if (pulse > 0f) {
             lamps.add(Lamp.glow(0, 0, lantern, idle + PULSE_REACH * pulse * h.k,
                     strength(day ? DAY_GLOW : WARM_GLOW, Math.round(255 * pulse))).withFlame(Lamp.Flame.PILOT));
         }
         if (pose.has(TowerCue.PRISM)) {
-            double crown = h.grown(h.crown + 0.1);
-            lamps.add(Lamp.glow(0, 0, crown, 0.26 * h.k, strength(Color.WHITE, CROWN_STRENGTH)));
             List<TowerLook> carried = pose.panes();
             for (int i = 0; i < carried.size(); i++) {
                 double a = seconds * 0.7 + 2 * Math.PI * i / carried.size();
@@ -200,6 +212,12 @@ final class BeaconWorks implements WorkDesign {
         if (day) {
             body.lamp(0, 0, h.lantern(), room * 0.8, Color.WHITE);
         }
+        double lit = (pose.stance() == WorkPose.Stance.AWAKE ? LANTERN_AWAKE : LANTERN_ASLEEP)
+                + (pose.great() ? LANTERN_GREAT : 0);
+        glow(body, h.lantern(), day ? DAY_REACH * k : idleReach(pose), day ? DAY_GLOW : WARM_GLOW, lit);
+        if (pose.has(TowerCue.PRISM) && pose.stance() == WorkPose.Stance.AWAKE) {
+            glow(body, h.crown + 0.1, 0.26 * k, Color.WHITE, CROWN_STRENGTH / 255.0);
+        }
         if (pose.has(TowerCue.RINGLEADER)) {
             body.ball(0, 0, roomTop + 0.17, 0.032 * k, WorkFooting.GOLD);
         }
@@ -220,6 +238,20 @@ final class BeaconWorks implements WorkDesign {
             }
         }
         return body.grow(work, h.g, z).shadow(WorkFooting.UNSHADOWED).done();
+    }
+
+    /** How far the lantern's own glow reaches round it, in cells, when Daylight does not whiten it. */
+    private static double idleReach(WorkPose pose) {
+        return pose.great() ? 0.25 : 0.22 + 0.02 * pose.tall();
+    }
+
+    /**
+     * A steady glow {@code reach} cells round the lantern's axis at {@code height}, baked into the body's picture: a
+     * wide faint halo over a brighter core, as a lamp's glow falls off.
+     */
+    private static void glow(BeingSketch body, double height, double reach, Color colour, double strength) {
+        body.halo(0, 0, height, reach, colour, strength * 0.45);
+        body.halo(0, 0, height, reach * CORE_SHARE, colour, Math.min(1, strength * CORE_STRENGTH));
     }
 
     /** Prism's beads round the footing, one per tower type, lit in the colour of each its light carries. */
