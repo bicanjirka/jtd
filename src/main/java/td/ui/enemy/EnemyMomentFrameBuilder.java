@@ -1,5 +1,6 @@
 package td.ui.enemy;
 
+import td.effect.EffectKind;
 import td.enemy.AbilityCast;
 import td.enemy.CastFamily;
 import td.enemy.CastWindUp;
@@ -60,8 +61,8 @@ final class EnemyMomentFrameBuilder {
         boolean onAllies = cast.radius() > 0;
         float radius = onAllies ? cast.radius() : scale * SELF_RELEASE_RADIUS_FRACTION;
         CastLook look = lookFor(cast.family());
-        MarkerLook color = cast.gives().isPresent() ? EnemyFrameBuilder.markerLookFor(cast.gives().get()) : colorOf(look);
-        return new CastReleaseDraw(look, x, y, radius, scale, (float) since / CAST_RELEASE_DURATION_TICKS, color, onAllies);
+        return new CastReleaseDraw(look, x, y, radius, scale, (float) since / CAST_RELEASE_DURATION_TICKS,
+                colorOf(cast.gives(), look), onAllies);
     }
 
     /** The gathering on a caster winding up an ability, faint while it hides. */
@@ -71,7 +72,8 @@ final class EnemyMomentFrameBuilder {
             return null;
         }
         CastWindUp windUp = now.get();
-        return new CastGatherDraw(lookFor(windUp.family()), at.x(), at.middle(), windUp.fill(), at.signAlpha());
+        CastLook look = lookFor(windUp.family());
+        return new CastGatherDraw(look, colorOf(windUp.gives(), look), at.x(), at.middle(), windUp.fill(), at.signAlpha());
     }
 
     /**
@@ -130,10 +132,13 @@ final class EnemyMomentFrameBuilder {
     }
 
     /**
-     * The status a family's cast gives when its cast names none. Only a family that gives a status reads it: the others
-     * have a colour of their own.
+     * The status a cast gives, whose colour it takes; for one that gives none, a stand-in that only a family that gives
+     * a status would read, the others having a colour of their own.
      */
-    private static MarkerLook colorOf(CastLook look) {
+    private static MarkerLook colorOf(Optional<EffectKind> gives, CastLook look) {
+        if (gives.isPresent()) {
+            return EnemyFrameBuilder.markerLookFor(gives.get());
+        }
         return switch (look) {
             case HEAL -> MarkerLook.HEAL;
             case WARD -> MarkerLook.SHIELD;

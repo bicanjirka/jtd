@@ -90,7 +90,7 @@ final class CastArt {
         if (step == 0 || gather.alpha() <= 0f) {
             return;
         }
-        Color color = EnemyLooks.castColor(gather.look());
+        Color color = EnemyLooks.castColor(gather.look(), gather.color());
         Composite composite = g2.getComposite();
         if (gather.alpha() < 1f) {
             g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, gather.alpha()));

@@ -23,7 +23,7 @@ public record AbilityCast(CastFamily family, Optional<EffectKind> gives, float r
     }
 
     /** The effect {@code action} puts on whoever it reaches. */
-    private static Optional<EffectKind> givenBy(AbilityAction action) {
+    static Optional<EffectKind> givenBy(AbilityAction action) {
         return switch (action) {
             case ApplyEffectAction apply -> Optional.of(apply.template().kind());
             case LeaveZoneAction zone -> switch (zone.kind()) {

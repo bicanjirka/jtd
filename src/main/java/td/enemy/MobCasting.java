@@ -129,7 +129,7 @@ public final class MobCasting {
         }
 
         private CastWindUp shown() {
-            return new CastWindUp(CastFamily.of(this.ability.action()), this.stance(),
+            return new CastWindUp(CastFamily.of(this.ability.action()), AbilityCast.givenBy(this.ability.action()), this.stance(),
                     Math.min(1f, this.progressTicks / this.ability.cast().windUpTicks()));
         }
     }
