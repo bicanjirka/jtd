@@ -7,19 +7,70 @@ import td.ui.render.ZoneLook;
 import java.awt.Color;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.IntStream;
 
-/** The table of effect looks: one colour per {@link EffectLook}, checked complete when this class loads. */
+/**
+ * The table of effect looks: one colour per {@link EffectLook}, checked complete when this class loads, and the ramp of
+ * tones a painted effect walks as it ages, from fresh to spent.
+ */
 public final class EffectLooks {
 
+    /**
+     * How many tones a ramp holds. A kept picture is keyed by its step, so an effect that changes colour as it ages walks
+     * this many pictures rather than one a frame.
+     */
+    public static final int TONE_STEPS = 8;
+
     private static final Map<EffectLook, Color> COLORS = checkedComplete(colors());
+    private static final Map<EffectLook, List<Color>> RAMPS = ramps();
 
     private EffectLooks() {
     }
 
     public static Color color(EffectLook look) {
         return COLORS.get(look);
+    }
+
+    /**
+     * Step {@code step} of {@code look}'s ramp, opaque: 0 fresh, {@link #TONE_STEPS} less one spent. A look with no ramp of
+     * its own keeps its colour at every step.
+     */
+    public static Color tone(EffectLook look, int step) {
+        return RAMPS.get(look).get(Math.clamp(step, 0, TONE_STEPS - 1));
+    }
+
+    private static Map<EffectLook, List<Color>> ramps() {
+        Map<EffectLook, List<Color>> ramps = new EnumMap<>(EffectLook.class);
+        for (EffectLook look : EffectLook.values()) {
+            ramps.put(look, ramp(new Color(color(look).getRGB() & 0xffffff)));
+        }
+        ramps.put(EffectLook.NAPALM, ramp(new Color(0xffc45a), new Color(0xf07a2a), new Color(0xc8401c)));
+        ramps.put(EffectLook.SMOKE, ramp(color(EffectLook.SMOKE), new Color(0x8a8c94), new Color(0x5a5a62)));
+        ramps.put(EffectLook.FROST, ramp(new Color(0xd8f4ff), new Color(0x9fdcf2)));
+        ramps.put(EffectLook.STONE, ramp(color(EffectLook.STONE), new Color(0x9a8a74)));
+        ramps.put(EffectLook.TAR, ramp(color(EffectLook.TAR), new Color(0x2a2230)));
+        ramps.put(EffectLook.BURST_DETONATION,
+                ramp(color(EffectLook.BURST_DETONATION), color(EffectLook.BURST_DETONATION_DARK)));
+        ramps.put(EffectLook.STORMCALLER_DETONATION,
+                ramp(color(EffectLook.STORMCALLER_DETONATION), color(EffectLook.STORMCALLER_DETONATION_DARK)));
+        ramps.put(EffectLook.HEXER_DETONATION,
+                ramp(color(EffectLook.HEXER_DETONATION), color(EffectLook.HEXER_DETONATION_DARK)));
+        return ramps;
+    }
+
+    /** {@link #TONE_STEPS} tones through {@code stops}, spaced evenly, the first fresh and the last spent. */
+    private static List<Color> ramp(Color... stops) {
+        if (stops.length == 1) {
+            return IntStream.range(0, TONE_STEPS).mapToObj(_ -> stops[0]).toList();
+        }
+        return IntStream.range(0, TONE_STEPS).mapToObj(step -> {
+            float along = (float) step / (TONE_STEPS - 1) * (stops.length - 1);
+            int from = Math.min((int) along, stops.length - 2);
+            return Tones.toward(stops[from], stops[from + 1], along - from);
+        }).toList();
     }
 
     private static Map<EffectLook, Color> checkedComplete(Map<EffectLook, Color> colors) {
