@@ -10,7 +10,7 @@ enum DrawHeight {
     GROUND,
     /** Towers, enemies and what is on them or moves at them. */
     STANDING,
-    /** What flies or rises a little: shots, beams, flames, a shell's blast. */
+    /** What flies or rises a little: shots, beams, a shell's blast. */
     LOW_AIR,
     /** What the player reads off an enemy or a tower: bars, badges, marks. */
     SIGNAL,
@@ -32,8 +32,9 @@ enum DrawHeight {
                  EnemyIceDraw _, EnemyEggDraw _, EnemyBurstDraw _, EffectPulseDraw _, CastReleaseDraw _, CritSparkDraw _,
                  ExecutionDraw _, LitEnemyDraw _, CasingDraw _, SteamDraw _, ShellCarryDraw _, MuzzleBlastDraw _,
                  FootDustDraw _, PumpSteamDraw _, EmbersDraw _, TowerDepartDraw _, TowerGlowDraw _, NestDraw _,
-                 ZoneStandingDraw _, EnemyHoldDraw _, EnemyHeatDraw _, EnemyRimDraw _, CastGatherDraw _ -> STANDING;
-            case BeamDraw _, TracerDraw _, BulletDraw _, LaserDraw _, FlameDraw _, CannonballDraw _,
+                 ZoneStandingDraw _, EnemyHoldDraw _, EnemyHeatDraw _, EnemyRimDraw _, CastGatherDraw _,
+                 FlameDraw _ -> STANDING;
+            case BeamDraw _, TracerDraw _, BulletDraw _, LaserDraw _, CannonballDraw _,
                  SpellOrbDraw _, CurseDraw _, ShockDraw _, HexAuraDraw _, DoomHeadDraw _ -> LOW_AIR;
             case BlastDraw blast -> blast.look() == BlastLook.NUKE ? HIGH_AIR : LOW_AIR;
             case MissileRingDraw _, FlockDraw _, MissileDraw _, SmokeDraw _, ThunderboltDraw _ -> HIGH_AIR;

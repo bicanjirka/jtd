@@ -106,7 +106,7 @@ final class FlameArt {
     }
 
     /** Every stream, each fire's layers merged across its streams, then what each stream casts and throws off. */
-    static void paint(Graphics2D g2, FlameDraw flame) {
+    static void paint(Graphics2D g2, FlameDraw flame, SceneLight light) {
         double cell = flame.cellPixels();
         double t = flame.seconds();
         for (FlameDraw.Stream s : flame.streams()) {
@@ -144,7 +144,7 @@ final class FlameArt {
             g2.fill(core);
         }
         for (FlameDraw.Stream s : flame.streams()) {
-            thrownOff(g2, s, fireOf(s), (int) Math.round(cell), t);
+            thrownOff(g2, s, fireOf(s), (int) Math.round(cell), t, light);
         }
     }
 
@@ -224,7 +224,7 @@ final class FlameArt {
     }
 
     /** A glow on its nozzle, embers flying along it and cooling, and smoke off its front. */
-    private static void thrownOff(Graphics2D g2, FlameDraw.Stream s, Fire fire, int cell, double t) {
+    private static void thrownOff(Graphics2D g2, FlameDraw.Stream s, Fire fire, int cell, double t, SceneLight light) {
         double cos = Math.cos(s.headingRadians());
         double sin = Math.sin(s.headingRadians());
         double fromX = s.x() + cos * s.inner();
@@ -240,7 +240,7 @@ final class FlameArt {
             BeingStamps.paint(g2, BeingStamps.Motif.BEAD, fire.ember, (int) Math.round(flown * (EffectLooks.TONE_STEPS - 1)),
                     (float) (fromX + cos * along - sin * aside), (float) (fromY + sin * along + cos * aside
                             - (0.1 + EMBER_RISE * flown) * lift), (float) (EMBER_CELLS * (1 - 0.5 * flown)), cell,
-                    SceneLight.none(), (float) Math.min(1, (1 - flown) * 4));
+                    light, (float) Math.min(1, (1 - flown) * 4));
         }
         double endX = fromX + cos * length;
         double endY = fromY + sin * length;
@@ -248,7 +248,7 @@ final class FlameArt {
             double[] puff = SMOKE[i];
             BeingStamps.paint(g2, BeingStamps.Motif.PUFF, fire.smoke, i * 2, (float) (endX + puff[0] * cell),
                     (float) (endY + (puff[1] - puff[2] * BoardProjection.LIFT) * cell), (float) puff[3], cell,
-                    SceneLight.none(), SMOKE_ALPHA, i % BeingStamps.POSES);
+                    light, SMOKE_ALPHA, i % BeingStamps.POSES);
         }
     }
 }
