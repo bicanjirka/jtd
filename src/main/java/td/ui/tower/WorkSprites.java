@@ -98,7 +98,9 @@ final class WorkSprites {
         Squash squash = Squash.of(tower);
         float alpha = squash.alpha();
         float glint = WorkLifeArt.glintSwell(life);
-        float bodySwell = (float) (1 + GLINT_SWELL * (life.glintPart() == TowerLife.GlintPart.HEAD ? 0 : glint));
+        // A head the node changed swells on its own; a work with no head swells whole.
+        boolean headSwells = life.glintPart() == TowerLife.GlintPart.HEAD && work.head().isPresent();
+        float bodySwell = (float) (1 + GLINT_SWELL * (headSwells ? 0 : glint));
         Placement body = Placement.at(tower.centerX(), tower.centerY(), scale, 0, 1, SEED)
                 .squashed(squash.wide() * bodySwell, squash.high() * bodySwell);
         PICTURES.paint(g2, artOf(work.body()), body, Skin.SOLID, light, alpha);

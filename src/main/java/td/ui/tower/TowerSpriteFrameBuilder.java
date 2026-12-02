@@ -24,6 +24,7 @@ import td.ui.render.Palette;
 import td.ui.render.PlacedDraw;
 import td.ui.render.TowerCue;
 import td.ui.render.TowerDepartDraw;
+import td.ui.render.TowerLife;
 import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
 import td.ui.render.TowerSpriteDraw;
@@ -339,11 +340,35 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         return TIER_PALETTES[Math.min(tier, TIER_PALETTES.length - 1)];
     }
 
-    /** Whether {@code tower} can buy an upgrade now. */
-    private boolean upgradeReady(Tower tower) {
-        List<UpgradeNode> offered = tower.offeredUpgrades();
+    /** Whether a tower {@code offered} these upgrades can buy one now. */
+    private boolean upgradeReady(List<UpgradeNode> offered) {
         for (int i = 0; i < offered.size(); i++) {
             if (this.world.economy().canPay(offered.get(i).price())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Whether a tier above the first that {@code tower}'s XP has opened, up to {@code tier}, holds upgrades while the
+     * tower has bought none of them: money aside, which the upgrade arrow says.
+     */
+    static boolean tierWaiting(Tower tower, int tier) {
+        List<UpgradeNode> nodes = tower.upgradeTree().nodes();
+        List<UpgradeNode> owned = tower.upgrades().owned();
+        for (int open = 1; open <= tier; open++) {
+            if (holdsTier(nodes, open) && !holdsTier(owned, open)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether one of {@code nodes} lies in {@code tier}. */
+    private static boolean holdsTier(List<UpgradeNode> nodes, int tier) {
+        for (int i = 0; i < nodes.size(); i++) {
+            if (nodes.get(i).tier() == tier) {
                 return true;
             }
         }
@@ -361,16 +386,25 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     }
 
     private void sprite(Tower tower, TowerLook body, TowerPose pose, double headingRadians) {
+        this.sprite(tower, body, pose, headingRadians, false);
+    }
+
+    /** {@code scanning}: a head with nothing to aim at, which scans slowly about its heading while it is awake. */
+    private void sprite(Tower tower, TowerLook body, TowerPose pose, double headingRadians, boolean scanning) {
         UpgradeTree tree = tower.upgradeTree();
         TierRise rise = tower.tierRise();
         float lifeSeconds = this.lifeSeconds(tower);
         int tier = tree.highestOpenTier(tower, this.world);
+        List<UpgradeNode> offered = tower.offeredUpgrades();
+        TowerLife life = this.lives.of(tower, body, tier, tierWaiting(tower, tier));
+        double heading = scanning
+                ? headingRadians + life.wake() * SCAN_RADIANS * Math.sin(2 * Math.PI * lifeSeconds / SCAN_SECONDS)
+                : headingRadians;
         this.draws.add(new TowerSpriteDraw(body, tier, pose, tower.getBoardX(),
                 tower.getBoardY(), this.selection.isOn(tower), tower.getX(), tower.getY(), tower.getRangeReal(), tower.getMinimumRangeReal(),
-                (float) headingRadians, this.upgradeReady(tower), rise.from(),
+                (float) heading, this.upgradeReady(offered), rise.from(),
                 this.lives.progress(rise.ticksSince(this.gameTime, RISE_TICKS), RISE_TICKS),
-                this.lives.progress(tower.ticksSincePlaced(this.gameTime, SETTLE_TICKS), SETTLE_TICKS), lifeSeconds,
-                this.lives.of(tower, body, tier)));
+                this.lives.progress(tower.ticksSincePlaced(this.gameTime, SETTLE_TICKS), SETTLE_TICKS), lifeSeconds, life));
     }
 
     /** Each tower sold, sinking into its footing; one not yet seen by a tick has not begun to sink. */
@@ -409,10 +443,9 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         return tower.getBoardX() * 31 + tower.getBoardY();
     }
 
-    /** {@code resting} is a head with nothing to aim at: it scans slowly about its heading until it has. */
+    /** {@code resting} is a head with nothing to aim at: awake, it scans slowly about its heading until it has. */
     private void aimed(Tower tower, TowerPose pose, TurretAim aim, boolean resting) {
-        double scan = resting ? SCAN_RADIANS * Math.sin(2 * Math.PI * this.lifeSeconds(tower) / SCAN_SECONDS) : 0.0;
-        this.sprite(tower, bodyLookOf(tower), pose, aim.radiansAt(this.interpolationAlpha) + scan);
+        this.sprite(tower, bodyLookOf(tower), pose, aim.radiansAt(this.interpolationAlpha), resting);
     }
 
     public Void visitSniperTower(Tower tower, SniperTower sniper) {

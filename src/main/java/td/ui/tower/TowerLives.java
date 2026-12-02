@@ -47,9 +47,9 @@ final class TowerLives {
      * What {@code tower}, wearing {@code body} at {@code tier}, shows of its life: how awake the wave clock has made
      * it, how hard it is jammed, whether a Beacon lights it, teaches it or shelters it and how far it has answered the
      * Beacon's pulse, the glint of a node it bought and the change of look a pick made, whether its next tier is near,
-     * and the wind where it stands.
+     * the wind where it stands, and whether a tier it opened waits ({@code tierWaiting}).
      */
-    TowerLife of(Tower tower, TowerLook body, int tier) {
+    TowerLife of(Tower tower, TowerLook body, int tier, boolean tierWaiting) {
         int scale = this.world.level().board().scale();
         boolean lit = this.lights.lights(tower);
         float answer = this.lights.on(tower).answer();
@@ -57,7 +57,8 @@ final class TowerLives {
         boolean sanctuary = this.lights.on(tower).sanctuary();
         TowerLife rest = new TowerLife(this.wakeOf(tower), tower.disruptionStrength(), tower.isBlinded(), lit,
                 answer, 1f, TowerLife.GlintPart.FOOTING, 1f, Optional.empty(), nextTierNear(tower, tier),
-                Wind.at(tower.getX() / scale, tower.getY() / scale, this.animationSeconds), taught, sanctuary);
+                Wind.at(tower.getX() / scale, tower.getY() / scale, this.animationSeconds), taught, sanctuary,
+                tierWaiting);
         return tower.nodeBought().map(bought -> this.withNode(rest, tower, body, bought)).orElse(rest);
     }
 
@@ -92,7 +93,7 @@ final class TowerLives {
                 ? Optional.of(base) : Optional.empty();
         return new TowerLife(rest.wake(), rest.drained(), rest.blinded(), rest.lit(), rest.answer(), glint,
                 partOf(bought.kind()), pick ? glint : 1f, changedFrom, rest.nextTierNear(), rest.wind(), rest.taught(),
-                rest.sanctuary());
+                rest.sanctuary(), rest.tierWaiting());
     }
 
     /** The part a node's glint runs over: a tier's step the footing, a pick the head, a mechanic the lamp. */

@@ -32,6 +32,10 @@ final class WorkFooting {
     private static final double RING_REACH = 0.3;
     private static final double RING_ALPHA = 0.16;
     private static final int STUDS = 4;
+    /** Tier IV's lit ring lies between the inlay's edge and the top step's. */
+    private static final double RING_OUTER = 0.33;
+    private static final double RING_INNER = 0.27;
+    private static final double RING_MIDDLE = (RING_OUTER + RING_INNER) / 2;
 
     private WorkFooting() {
     }
@@ -71,12 +75,17 @@ final class WorkFooting {
                     sketch.ball(0.41 * Math.cos(a), 0.41 * Math.sin(a), 0.1, 0.05, GOLD);
                 }
                 sketch.drum(0, 0, 0.072, 0.17, 0.38, 0.37, side, top);
-                sketch.lamp(0, 0, 0.176, 0.33, BeingPainter.mix(inlaid, Color.WHITE, RING_LIGHT));
-                sketch.lamp(0, 0, 0.178, 0.27, top);
+                sketch.lamp(0, 0, 0.176, RING_OUTER, BeingPainter.mix(inlaid, Color.WHITE, RING_LIGHT));
+                sketch.lamp(0, 0, 0.178, RING_INNER, top);
                 sketch.halo(0, 0, 0.176, RING_REACH, inlay, RING_ALPHA);
             }
         }
         return TOP[laid];
+    }
+
+    /** How far out the middle of the lit ring in Tier IV's footing lies, in cells. */
+    static double ringReach() {
+        return RING_MIDDLE;
     }
 
     /** How high the footing of {@code tier} stands, in cells: where the work on it starts. */

@@ -1,5 +1,6 @@
 package td.ui.tower;
 
+import td.ui.being.BeingPainter;
 import td.ui.being.BeingStamps;
 import td.ui.being.Placement;
 import td.ui.paint.GroundMarks;
@@ -23,9 +24,12 @@ import java.util.List;
 final class WorkLifeArt {
 
     private static final double LIFT = TowerAnchors.LIFT;
-    /** A lamp asleep, and how much brighter it is awake, how far it breathes awake, and Tier IV's brighter lamp. */
-    private static final double LAMP_ASLEEP = 0.02;
-    private static final double LAMP_AWAKE = 0.38;
+    /**
+     * A lamp asleep, at its lowest step that still shows; how bright it is awake, how far it breathes awake, and Tier
+     * IV's brighter lamp.
+     */
+    private static final double LAMP_ASLEEP = 1.0 / (LampArt.STRENGTH_STEPS - 1);
+    private static final double LAMP_AWAKE = 0.4;
     private static final double LAMP_BREATH = 0.06;
     private static final double LAMP_BREATH_RATE = 2.1;
     private static final double LAMP_GREAT = 0.15;
@@ -33,14 +37,19 @@ final class WorkLifeArt {
     private static final double GATHER_FROM = 0.75;
     private static final double GATHER = 0.3;
     private static final double ACT = 0.3;
+    /** On its act's beat a lamp burns this far toward white. */
+    private static final double ACT_WHITE = 0.75;
     private static final double RISE_FLARE = 0.5;
     /** A tier open and not bought beats the lamp twice, slowly, once a cycle of this many seconds. */
     private static final double OPEN_CYCLE_SECONDS = 4;
     private static final double OPEN_BEAT_SECONDS = 0.6;
     private static final double OPEN_SECOND_BEAT_AT = 0.8;
     private static final double OPEN_BEAT = 0.25;
-    /** A jammed lamp loses up to this much, flickering. */
-    private static final double GUTTER = 0.85;
+    /** A jammed lamp burns this much lower, short of out; now and then it flares back up by this share of its loss. */
+    private static final double GUTTER = 0.7;
+    private static final double GUTTER_FLARE = 0.7;
+    private static final double GUTTER_CYCLE_SECONDS = 2.9;
+    private static final double GUTTER_FLARE_SECONDS = 0.45;
     private static final float BLINDED_DRAIN = 0.6f;
     /** Dust puffs round a work landing on its cell or into a tier, spreading from its footprint out by this share. */
     private static final int PUFFS = 5;
@@ -48,10 +57,13 @@ final class WorkLifeArt {
     private static final float PUFF_CELLS = 0.12f;
     private static final float PUFF_ALPHA = 0.55f;
     private static final double PUFF_SQUASH = 0.55;
-    /** The ring in the footing that lights once round when Tier IV opens. */
-    private static final double RING_REACH = 0.5;
+    /** The light that runs once round the ring in the footing as Tier IV opens, and the trail it draws behind it. */
+    private static final double RING_REACH = 0.14;
     private static final Color RING = WorkFooting.GOLD;
-    private static final double GLINT_REACH = 0.3;
+    private static final int RING_TRAIL = 3;
+    private static final double RING_TRAIL_STEP = 0.35;
+    /** A node's glint: a star this wide, running over the part from one end to the other. */
+    private static final double GLINT_REACH = 0.16;
     private static final double GLINT_STRENGTH = 0.9;
     private static final float FLASH_CELLS = 0.1f;
     /** A tower a Beacon lights wears a warm rim on its lamp, this far out and this strong; brighter as it answers. */
@@ -87,8 +99,10 @@ final class WorkLifeArt {
         double sin = Math.sin(heading);
         for (int i = 0; i < lamps.size(); i++) {
             Lamp lamp = lamps.get(i);
-            double strength = lamp.flame() == Lamp.Flame.GLOW ? breathing : steady;
-            LampArt.glow(g2, lamp.color(), lampX(tower, lamp, head, cos, sin, scale),
+            boolean glows = lamp.flame() == Lamp.Flame.GLOW;
+            double strength = glows ? breathing : steady;
+            LampArt.glow(g2, glows && tower.pose().flash() ? whitened(lamp.color()) : lamp.color(),
+                    lampX(tower, lamp, head, cos, sin, scale),
                     lampY(tower, lamp, head, cos, sin, scale), lamp.radius(), scale, strength);
         }
         TowerLife life = tower.life();
@@ -105,6 +119,12 @@ final class WorkLifeArt {
                     (float) (tower.centerY() - LIFT * (work.anchors().top() + TAUGHT_ABOVE) * scale), TAUGHT_REACH, scale,
                     twinkle);
         }
+    }
+
+    /** {@code colour} burnt toward white on an act's beat, as strong as it was. */
+    private static Color whitened(Color colour) {
+        Color white = BeingPainter.mix(colour, Color.WHITE, ACT_WHITE);
+        return new Color(white.getRed(), white.getGreen(), white.getBlue(), colour.getAlpha());
     }
 
     private static float lampX(TowerSpriteDraw tower, Lamp lamp, Placement head, double cos, double sin, int scale) {
@@ -150,8 +170,7 @@ final class WorkLifeArt {
         if (landing < 1f) {
             dust(g2, tower, work, landing, scale, light);
             if (tower.riseProgress() < 1f && tower.tier() == WorkPose.TIERS - 1) {
-                LampArt.glow(g2, RING, tower.centerX(), (float) (tower.centerY() - LIFT * work.anchors().top() * 0.5 * scale),
-                        RING_REACH, scale, 1 - tower.riseProgress());
+                ringRound(g2, tower, scale);
             }
         }
         TowerLife life = tower.life();
@@ -176,7 +195,7 @@ final class WorkLifeArt {
         TowerPose pose = tower.pose();
         double wake = life.wake();
         double s = tower.lifeSeconds();
-        double glow = LAMP_ASLEEP + LAMP_AWAKE * wake + LAMP_BREATH * wake * Math.sin(s * LAMP_BREATH_RATE)
+        double glow = LAMP_ASLEEP + (LAMP_AWAKE - LAMP_ASLEEP) * wake + LAMP_BREATH * wake * Math.sin(s * LAMP_BREATH_RATE)
                 + (tower.tier() == WorkPose.TIERS - 1 ? LAMP_GREAT : 0);
         if (wake > 0.5 && pose.reload() > GATHER_FROM && pose.reload() < 1f) {
             glow += GATHER * (pose.reload() - GATHER_FROM) / (1 - GATHER_FROM);
@@ -185,7 +204,7 @@ final class WorkLifeArt {
             glow += ACT;
         }
         glow += RISE_FLARE * (1 - tower.riseProgress());
-        if (tower.upgradeReady()) {
+        if (life.tierWaiting()) {
             double phase = s % OPEN_CYCLE_SECONDS;
             double beat = phase < OPEN_BEAT_SECONDS ? phase : phase - OPEN_SECOND_BEAT_AT;
             if (beat >= 0 && beat < OPEN_BEAT_SECONDS) {
@@ -195,16 +214,31 @@ final class WorkLifeArt {
         return Math.clamp(guttered(tower, glow), 0, 1);
     }
 
-    /** {@code strength} as a jam or blinding leaves it: low, and flickering. */
+    /** {@code strength} as a jam or blinding leaves it: low, flaring back up now and then. */
     private static double guttered(TowerSpriteDraw tower, double strength) {
         TowerLife life = tower.life();
         double drained = Math.max(life.drained(), life.blinded() ? BLINDED_DRAIN : 0f);
         if (drained <= 0) {
             return strength;
         }
-        double s = tower.lifeSeconds();
-        double flicker = 0.6 + 0.4 * Math.abs(Math.sin(s * 23) * Math.sin(s * 7.3));
-        return strength * (1 - GUTTER * drained * flicker);
+        double phase = tower.lifeSeconds() % GUTTER_CYCLE_SECONDS;
+        double flare = phase < GUTTER_FLARE_SECONDS ? Math.sin(Math.PI * phase / GUTTER_FLARE_SECONDS) : 0;
+        return strength * (1 - GUTTER * drained * (1 - GUTTER_FLARE * flare));
+    }
+
+    /**
+     * The light running once round the ring in the footing as Tier IV opens, from the footing's back round its front,
+     * a fading trail behind it.
+     */
+    private static void ringRound(Graphics2D g2, TowerSpriteDraw tower, int scale) {
+        float risen = tower.riseProgress();
+        double reach = WorkFooting.ringReach();
+        double y = tower.centerY() - LIFT * WorkFooting.top(tower.tier()) * scale;
+        for (int i = 0; i < RING_TRAIL; i++) {
+            double a = -Math.PI / 2 + 2 * Math.PI * risen - i * RING_TRAIL_STEP;
+            LampArt.glow(g2, RING, (float) (tower.centerX() + Math.cos(a) * reach * scale),
+                    (float) (y + Math.sin(a) * reach * scale), RING_REACH, scale, Math.sin(Math.PI * risen) / (1 + i));
+        }
     }
 
     private static void dust(Graphics2D g2, TowerSpriteDraw tower, Work work, float landing, int scale,
@@ -220,20 +254,38 @@ final class WorkLifeArt {
         }
     }
 
-    /** A glint in the node's slot colour over the part it changed. */
+    /**
+     * A glint in the node's slot colour running over the part it changed: round the footing's front, up the body, out
+     * along the head to its muzzle (up it, for a head that has none), up over the lamp.
+     */
     private static void glint(Graphics2D g2, TowerSpriteDraw tower, Work work, Placement head, TowerLife life, int scale) {
         WorkAnchors anchors = work.anchors();
-        double z = switch (life.glintPart()) {
-            case FOOTING -> WorkFooting.top(tower.tier()) / 2;
-            case BODY -> anchors.pivotHeight() / 2;
-            case HEAD -> anchors.pivotHeight();
-            case LAMP -> anchors.top();
-        };
-        boolean onHead = life.glintPart() == TowerLife.GlintPart.HEAD;
-        float x = tower.centerX() + (onHead ? head.slideX() : 0f);
-        float y = tower.centerY() + (onHead ? head.slideY() : 0f);
-        LampArt.glow(g2, slotColour(life.glintPart()), x, (float) (y - LIFT * z * scale), GLINT_REACH, scale,
-                GLINT_STRENGTH * Math.sin(Math.PI * life.glint()));
+        double run = life.glint();
+        double footing = WorkFooting.top(tower.tier());
+        double x = 0;
+        double y = 0;
+        double z = 0;
+        switch (life.glintPart()) {
+            case FOOTING -> {
+                double a = Math.PI * (1 - run);
+                double reach = WorkFooting.footprint(tower.tier());
+                x = Math.cos(a) * reach;
+                y = Math.sin(a) * reach;
+                z = footing;
+            }
+            case BODY -> z = footing + (anchors.pivotHeight() - footing) * run;
+            case HEAD -> {
+                double along = anchors.muzzle() * run;
+                x = head.slideX() / scale + Math.cos(tower.headingRadians()) * along;
+                y = head.slideY() / scale + Math.sin(tower.headingRadians()) * along;
+                z = anchors.muzzle() > 0 ? anchors.pivotHeight() + (anchors.muzzleHeight() - anchors.pivotHeight()) * run
+                        : anchors.pivotHeight() + (anchors.top() - anchors.pivotHeight()) * run;
+            }
+            case LAMP -> z = anchors.top() * (0.8 + 0.3 * run);
+        }
+        LampArt.star(g2, slotColour(life.glintPart()), (float) (tower.centerX() + x * scale),
+                (float) (tower.centerY() + (y - LIFT * z) * scale), GLINT_REACH, scale,
+                GLINT_STRENGTH * Math.sin(Math.PI * run));
     }
 
     /** The colour of the slot a part's nodes sit in: Base the footing, Head the head, Core the body, Special the lamp. */

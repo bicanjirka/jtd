@@ -18,13 +18,14 @@ import java.util.Optional;
  * @param wind         how hard the wind pulls at what hangs off it: 0 still
  * @param taught       whether a light that lights it teaches it as its apprentice
  * @param sanctuary    whether a light that lights it keeps every jam and blinding off it
+ * @param tierWaiting  whether a tier it has opened waits with nothing bought in it
  */
 public record TowerLife(float wake, float drained, boolean blinded, boolean lit, float answer, float glint,
                         GlintPart glintPart, float change, Optional<TowerLook> changedFrom, boolean nextTierNear,
-                        float wind, boolean taught, boolean sanctuary) {
+                        float wind, boolean taught, boolean sanctuary, boolean tierWaiting) {
 
     private static final TowerLife AWAKE = new TowerLife(1f, 0f, false, false, 1f, 1f, GlintPart.FOOTING, 1f,
-            Optional.empty(), false, 0f, false, false);
+            Optional.empty(), false, 0f, false, false, false);
 
     /** A tower awake and at rest: nothing runs. */
     public static TowerLife awake() {

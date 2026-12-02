@@ -10,6 +10,7 @@ import td.tower.ComposedTower;
 import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.tower.beacon.BeaconTower;
+import td.tower.upgrade.UpgradeNode;
 import td.ui.render.TowerLife;
 import td.world.GameWorld;
 
@@ -91,6 +92,24 @@ class TowerSpriteFrameBuilderTest {
         assertThat(unselected).isTrue();
         assertThat(selected).isTrue();
         assertThat(lifeAt(world, dark, 0).lit()).isFalse();
+    }
+
+    @Test
+    void aTierItsXpOpenedWaitsUntilTheTowerBuysSomethingInIt() {
+        GameWorld world = WorldFixtures.newWorld();
+        world.economy().startEconomy(1_000_000, 5);
+        Tower tower = TowerFixtures.tower(TowerFactory.Type.SNIPER, world, 2, 2);
+        boolean beforeTheTier = lifeAt(world, tower, 0).tierWaiting();
+        tower.earnXp(tower.upgradeTree().tiers().get(1).xp());
+        boolean opened = lifeAt(world, tower, 0).tierWaiting();
+        UpgradeNode inTheTier = tower.upgradeTree().nodes().stream().filter(node -> node.tier() == 1).findFirst()
+                .orElseThrow();
+
+        tower.buyPath(inTheTier);
+
+        assertThat(beforeTheTier).isFalse();
+        assertThat(opened).isTrue();
+        assertThat(lifeAt(world, tower, 0).tierWaiting()).isFalse();
     }
 
     @Test
