@@ -62,6 +62,16 @@ final class MortarWorks implements WorkDesign {
     private static final Color SHELL_TAR = new Color(0x6a5a80);
     private static final Color SHELL_CRYO = new Color(0xaae6ff);
     private static final Color SHELL_FLARE = new Color(0xfff2a8);
+    private static final Color NAPALM_SPOT = new Color(0xffd34d);
+    private static final Color NUKE_TOP = new Color(0xe8e8dc);
+    private static final Color NUKE_SIGN = new Color(0x2a2a20);
+    /** A shell top's drawing, as shares of its radius: a Heavy's larger top, its band's and the signs' strokes. */
+    private static final double HEAVY_TOP = 1.2;
+    private static final double TOP_STROKE = 0.26;
+    private static final double STAR = 0.75;
+    private static final double FLARE_STAR = 1.3;
+    private static final double FLARE_GLOW = 2.2;
+    private static final double FLARE_GLOW_ALPHA = 0.7;
     /** A loaded Nuke's glow in the bore: its colour carries how strong it burns, as its alpha. */
     private static final Color NUKE_GLOW = new Color(0xc8, 0xf0, 0x4a, 210);
     private static final double NUKE_REACH = 0.24;
@@ -209,17 +219,67 @@ final class MortarWorks implements WorkDesign {
         double x = s.mouthX() + 0.006;
         double z = s.mouthZ() + 0.016;
         switch (key.kind()) {
-            case SHELL -> {
-                Color kind = shellColour(LoadedShell.values()[key.variant()]);
-                m.lamp(x, 0, z, s.wide() * 0.34, kind);
-                m.lamp(x - s.wide() * 0.1, -s.wide() * 0.1, z + 0.004, s.wide() * 0.11,
-                        BeingPainter.mix(kind, Color.WHITE, 0.55));
-            }
+            case SHELL -> shellTop(m, LoadedShell.values()[key.variant()], x, z, s.wide() * 0.34);
             case VOLLEY -> m.flow(x, -s.wide() * 0.36, z + 0.004, s.wide() * 0.25, x, s.wide() * 0.36, z + 0.004,
                     s.wide() * 0.25, BeingPainter.mix(WorkFooting.trim(key.tier()), Color.WHITE, 0.3));
             case NUKE -> m.lamp(x, 0, z - 0.002, s.wide() * 0.62, BeingPainter.mix(SHELL_NUKE, BORE, 0.35));
         }
         return WorkMark.over(m.shadow(WorkFooting.UNSHADOWED).done());
+    }
+
+    /**
+     * The top of a shell of {@code kind} in the bore, {@code r} round at {@code x, z}, in that kind's own drawing: a
+     * Heavy's gold band, a Cryo's white star, a Flare's pale star in its glow, a Nuke's dark sign, else a light spot.
+     */
+    private static void shellTop(BeingSketch m, LoadedShell kind, double x, double z, double r) {
+        Color colour = shellColour(kind);
+        double[] up = {0, 0, 1};
+        switch (kind) {
+            case HEAVY -> {
+                m.lamp(x, 0, z, r * HEAVY_TOP, SHELL_NORMAL);
+                m.mark(BeingPainter.mix(colour, Color.WHITE, 0.4), r * TOP_STROKE * 2, up, x, -r * HEAVY_TOP * 0.9, z + 0.004, x, r * HEAVY_TOP * 0.9,
+                        z + 0.004);
+            }
+            case CRYO -> {
+                m.lamp(x, 0, z, r, colour);
+                star(m, x, z + 0.004, r * STAR, 0, Color.WHITE);
+            }
+            case FLARE -> {
+                m.halo(x, 0, z, r * FLARE_GLOW, colour, FLARE_GLOW_ALPHA);
+                m.lamp(x, 0, z, r * 0.6, colour);
+                star(m, x, z + 0.004, r * STAR * FLARE_STAR, Math.PI / 4, BeingPainter.mix(colour, Color.WHITE, 0.6));
+            }
+            case NUKE -> {
+                m.lamp(x, 0, z, r, NUKE_TOP);
+                double[] sign = new double[3 * 4];
+                for (int i = 0; i <= 3; i++) {
+                    double a = -Math.PI / 2 + 2 * Math.PI * i / 3;
+                    sign[3 * i] = x + r * 0.55 * Math.cos(a);
+                    sign[3 * i + 1] = r * 0.55 * Math.sin(a);
+                    sign[3 * i + 2] = z + 0.004;
+                }
+                m.mark(NUKE_SIGN, r * TOP_STROKE * 0.6, up, sign);
+            }
+            case NORMAL, NAPALM, TAR -> {
+                m.lamp(x, 0, z, r, colour);
+                m.lamp(x - r * 0.3, -r * 0.3, z + 0.004, r * 0.32, spotOf(kind));
+            }
+        }
+    }
+
+    /** A four-point star of two crossed strokes, {@code reach} out, turned {@code turn}. */
+    private static void star(BeingSketch m, double x, double z, double reach, double turn, Color colour) {
+        double[] up = {0, 0, 1};
+        for (int i = 0; i < 2; i++) {
+            double a = turn + Math.PI / 2 * i;
+            m.mark(colour, reach * 0.35, up, x - reach * Math.cos(a), -reach * Math.sin(a), z, x + reach * Math.cos(a),
+                    reach * Math.sin(a), z);
+        }
+    }
+
+    /** The light spot on a plain top: a Napalm's yellow, a Tar's pale lilac, a Normal's pale grey. */
+    private static Color spotOf(LoadedShell kind) {
+        return kind == LoadedShell.NAPALM ? NAPALM_SPOT : BeingPainter.mix(shellColour(kind), Color.WHITE, 0.6);
     }
 
     /** The colour a shell of {@code kind} is known by: on its rack, in the bore. */
