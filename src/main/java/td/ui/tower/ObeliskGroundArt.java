@@ -8,6 +8,7 @@ import td.ui.render.MarkerLook;
 import td.ui.render.ShadowDraw;
 import td.ui.render.WardOutlineDraw;
 import td.ui.render.ZoneArcDraw;
+import td.ui.render.ZoneDraw;
 
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
@@ -15,8 +16,8 @@ import java.awt.Color;
 import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.LinearGradientPaint;
+import java.awt.RenderingHints;
 import java.awt.Shape;
-import java.awt.Stroke;
 import java.awt.geom.Arc2D;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
@@ -50,7 +51,6 @@ final class ObeliskGroundArt {
     private static final float WARD_RUNE_APART_CELLS = 1.6f;
     private static final float WARD_RUNE_CELLS = 0.09f;
     private static final float WARD_RUNE_ALPHA = 0.9f;
-    private static final WardRuneLine WARDS = new WardRuneLine();
 
     private ObeliskGroundArt() {
     }
@@ -158,33 +158,54 @@ final class ObeliskGroundArt {
 
     /**
      * The Ward's rune line in Silence's colour, round every warded field at once: a hairline over a faint halo, with
-     * runes glowing along it.
+     * runes glowing along it. The wards stand from frame to frame, so the line is one kept picture of them all, traced
+     * and stroked again only when a ward comes, goes or changes.
      */
     static void wardOutline(Graphics2D g2, WardOutlineDraw ward) {
+        float left = Float.MAX_VALUE;
+        float top = Float.MAX_VALUE;
+        float right = -Float.MAX_VALUE;
+        float bottom = -Float.MAX_VALUE;
+        for (ZoneDraw disc : ward.wards()) {
+            left = Math.min(left, disc.centerX() - disc.radius());
+            top = Math.min(top, disc.centerY() - disc.radius());
+            right = Math.max(right, disc.centerX() + disc.radius());
+            bottom = Math.max(bottom, disc.centerY() + disc.radius());
+        }
+        float room = (WARD_HALO_CELLS + WARD_RUNE_CELLS) * ward.unit();
+        float x = Math.round((left + right) / 2);
+        float y = Math.round((top + bottom) / 2);
+        Stamps.paint(g2, ward, x, y, left - x - room, top - y - room, right - x + room, bottom - y + room, g -> {
+            g.translate(-x, -y);
+            // Stroked as the board strokes, so the kept line lies on the pixels a live one would.
+            g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_DEFAULT);
+            runeLine(g, ZoneOutlineTracer.trace(ward.wards()), ward.unit());
+        });
+    }
+
+    /** The rune line along {@code arcs}, the stretches of the wards' rims that no other ward covers. */
+    private static void runeLine(Graphics2D g2, List<ZoneArcDraw> arcs, float unit) {
         Color silence = MarkerLooks.color(MarkerLook.SILENCED);
-        Stroke defaultStroke = g2.getStroke();
-        List<ZoneArcDraw> arcs = WARDS.round(ward.wards());
         Path2D edge = new Path2D.Float(Path2D.WIND_NON_ZERO);
         for (ZoneArcDraw arc : arcs) {
             float r = arc.radius();
             edge.append(new Arc2D.Float(arc.centerX() - r, arc.centerY() - r, r * 2, r * 2,
                     (float) -Math.toDegrees(arc.startRadians()), (float) -Math.toDegrees(arc.sweepRadians()), Arc2D.OPEN), false);
         }
-        g2.setStroke(new BasicStroke(WARD_HALO_CELLS * ward.unit(), BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
+        g2.setStroke(new BasicStroke(WARD_HALO_CELLS * unit, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
         g2.setColor(TowerLifeArt.faded(silence, WARD_HALO_ALPHA));
         g2.draw(edge);
-        g2.setStroke(new BasicStroke(Math.max(1f, WARD_STROKE_CELLS * ward.unit()), BasicStroke.CAP_ROUND,
+        g2.setStroke(new BasicStroke(Math.max(1f, WARD_STROKE_CELLS * unit), BasicStroke.CAP_ROUND,
                 BasicStroke.JOIN_ROUND));
         g2.setColor(TowerLifeArt.faded(silence, WARD_LINE_ALPHA));
         g2.draw(edge);
-        g2.setStroke(defaultStroke);
-        float apart = WARD_RUNE_APART_CELLS * ward.unit();
+        float apart = WARD_RUNE_APART_CELLS * unit;
         for (ZoneArcDraw arc : arcs) {
             int runes = (int) (Math.abs(arc.sweepRadians()) * arc.radius() / apart);
             for (int i = 0; i < runes; i++) {
                 double angle = arc.startRadians() + arc.sweepRadians() * (i + 0.5) / runes;
                 TowerLifeArt.glow(g2, arc.centerX() + Math.cos(angle) * arc.radius(),
-                        arc.centerY() + Math.sin(angle) * arc.radius(), WARD_RUNE_CELLS * ward.unit(), silence,
+                        arc.centerY() + Math.sin(angle) * arc.radius(), WARD_RUNE_CELLS * unit, silence,
                         WARD_RUNE_ALPHA);
             }
         }
