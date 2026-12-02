@@ -6,8 +6,6 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.function.Consumer;
 
 /**
@@ -19,24 +17,16 @@ public final class Stamps {
 
     private static final float DEVICE_STEPS_PER_UNIT = 16f;
     private static final int PADDING = 2;
-    /**
-     * Past this many kept pictures the one shown least lately is dropped, one at a time: a key that changes every frame
-     * must not leak, and dropping them all at once would paint every stamp on the board again in one frame.
-     */
     private static final int MOST_KEPT = 4096;
+    /**
+     * Room for every stamp a crowded board shows at the largest zoom, licks of flame on burning bodies the largest
+     * share, with as much again to spare: past it a stamp is painted again when next shown.
+     */
+    private static final long PIXEL_BUDGET = 10_000_000L;
 
-    /** The one shown least lately first. */
-    private static final Map<Key, Stamp> KEPT = new LinkedHashMap<>(256, 0.75f, true) {
-        @Override
-        protected boolean removeEldestEntry(Map.Entry<Key, Stamp> eldest) {
-            return this.size() > MOST_KEPT;
-        }
-    };
+    private static final StampShelf<Key> KEPT = new StampShelf<>(MOST_KEPT, PIXEL_BUDGET);
 
     private record Key(Object look, int deviceSteps) {
-    }
-
-    private record Stamp(BufferedImage image, int centreX, int centreY) {
     }
 
     private Stamps() {
@@ -57,11 +47,8 @@ public final class Stamps {
             return;
         }
         int deviceSteps = Math.max(1, Math.round((float) board.getScaleX() * DEVICE_STEPS_PER_UNIT));
-        Stamp stamp = KEPT.get(new Key(look, deviceSteps));
-        if (stamp == null) {
-            stamp = draw(deviceSteps / DEVICE_STEPS_PER_UNIT, reach, drawing);
-            KEPT.put(new Key(look, deviceSteps), stamp);
-        }
+        Key key = new Key(look, deviceSteps);
+        StampShelf.Stamp stamp = KEPT.shown(key).orElseGet(() -> firstSight(key, reach, drawing));
         long deviceX = Math.round(board.getTranslateX() + board.getScaleX() * x);
         long deviceY = Math.round(board.getTranslateY() + board.getScaleY() * y);
         g2.setTransform(new AffineTransform());
@@ -69,7 +56,19 @@ public final class Stamps {
         g2.setTransform(board);
     }
 
-    private static Stamp draw(float device, double reach, Consumer<Graphics2D> drawing) {
+    /**
+     * Draws a stamp not kept and keeps it. Nothing can stand in for a stamp, so it is drawn even past the paint's
+     * allowance, but counted against it, so the pictures after it wait instead.
+     */
+    private static StampShelf.Stamp firstSight(Key key, double reach, Consumer<Graphics2D> drawing) {
+        long start = System.nanoTime();
+        StampShelf.Stamp stamp = draw(key.deviceSteps() / DEVICE_STEPS_PER_UNIT, reach, drawing);
+        FirstSightAllowance.board().spend(System.nanoTime() - start);
+        KEPT.keep(key, stamp);
+        return stamp;
+    }
+
+    private static StampShelf.Stamp draw(float device, double reach, Consumer<Graphics2D> drawing) {
         int centre = (int) Math.ceil(reach * device) + PADDING;
         BufferedImage image = new BufferedImage(centre * 2, centre * 2, BufferedImage.TYPE_INT_ARGB_PRE);
         Graphics2D g = image.createGraphics();
@@ -79,6 +78,6 @@ public final class Stamps {
         g.scale(device, device);
         drawing.accept(g);
         g.dispose();
-        return new Stamp(image, centre, centre);
+        return new StampShelf.Stamp(image, centre, centre);
     }
 }

@@ -38,6 +38,7 @@
   `Glows`, `KeptPatches`, a `BeingPictures`), keyed by everything its drawing reads, the level's `SceneLight`
   included. Only what moves is filled live.
 - A loop that paints the board frame after frame opens each paint with `beginPaint` and closes it with `endPaint`
-  (`EnemySprites`), so pictures seen for the first time share one allowance; a still render opens none.
+  (`EnemySprites`), so pictures seen for the first time, stamps included, share one allowance
+  (`FirstSightAllowance`); a still render opens none.
 - A live stroke or size is a share of `scale`, never a pixel constant: the art sheets paint at a scale of 1.
 - After a change to a look, render the art sheets in `docs/art` again and explain every sheet that changed.

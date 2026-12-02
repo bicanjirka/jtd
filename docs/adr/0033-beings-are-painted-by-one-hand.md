@@ -35,6 +35,12 @@ one frame.
 - Two budgets: a wave of new enemies cannot evict tower pictures.
 - The first frame of a crowd shows a few bodies one facing step off for a frame or two instead of a hitch.
 - Lab code in package `td.ui.enemy` imports `td.ui.being` to keep compiling.
+- Amended with the coats spike: every kept picture first seen in a paint draws from one allowance
+  (`td.ui.paint.FirstSightAllowance`), stamps included. A picture expected to pass what is left (its area times what
+  the last one took per pixel) waits; a stamp, which nothing can stand in for, is painted anyway but counted, so the
+  pictures after it wait. A body in a coat that waits shows its plain picture, so it never vanishes; only what lies
+  over a being waits a frame. Coated pictures are kept on a shelf of their own, so a crowd in coats never evicts
+  bodies, and `Stamps` is bounded by pixels as well as by count: more memory at worst, no hitch from either.
 
 ## Rejected
 - *Into `td.ui.paint`*: no new block, but some thirty files there would see the painter's internals, and the shared

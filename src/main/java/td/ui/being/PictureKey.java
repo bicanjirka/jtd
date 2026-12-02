@@ -18,4 +18,8 @@ record PictureKey(int art, int scaleSteps, int deviceSteps, int facing, int faci
         return new PictureKey(this.art, this.scaleSteps, this.deviceSteps, Math.floorMod(other, this.facings), this.facings,
                 this.coat, this.light);
     }
+
+    PictureKey coated(Coat other) {
+        return new PictureKey(this.art, this.scaleSteps, this.deviceSteps, this.facing, this.facings, other, this.light);
+    }
 }
