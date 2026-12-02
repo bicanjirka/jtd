@@ -201,6 +201,21 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
     }
 
     @Override
+    public float disruptionStrength() {
+        return this.made.parts().published().stats().disruptionStrength();
+    }
+
+    @Override
+    public boolean isBlinded() {
+        return this.made.parts().published().stats().missChance() > 0f;
+    }
+
+    @Override
+    public Optional<NodeBought> nodeBought() {
+        return this.made.growth().nodeBought();
+    }
+
+    @Override
     public TierRise tierRise() {
         return this.made.growth().tierRise();
     }

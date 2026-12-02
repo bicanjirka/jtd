@@ -3,17 +3,21 @@ package td.tower;
 import td.enemy.WalkReach;
 import td.tower.upgrade.Mechanic;
 import td.tower.upgrade.OwnedMechanics;
+import td.tower.upgrade.UpgradeNode;
+import td.tower.upgrade.UpgradeState;
 import td.tower.upgrade.UpgradeTree;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.Supplier;
 
 /**
  * How a tower grows: the XP it earns, with the fraction XP cannot hold carried to the next earning, the mechanics
- * its earned tiers bring, and the tick its highest open tier last rose. The highest open tier is watched each turn,
- * since playtesting's waiver opens tiers from the EDT; the earned tiers move only with XP.
+ * its earned tiers bring, the tick its highest open tier last rose and the last node it bought. The highest open tier
+ * and the owned nodes are watched each turn, since playtesting's waiver opens tiers and purchases come from the EDT;
+ * the earned tiers move only with XP.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class TowerGrowth {
@@ -28,6 +32,9 @@ final class TowerGrowth {
     // The tick of the tower's first turn when it was placed in play; empty for one a save brought back.
     private volatile OptionalInt placedAtTick = OptionalInt.empty();
     private volatile boolean restored;
+    private volatile Optional<NodeBought> nodeBought = Optional.empty();
+    // The owned nodes at the tower's last turn.
+    private UpgradeState seenOwned = UpgradeState.none();
     // The highest open tier at the tower's last turn; -1 before its first, so a tower built or loaded high has not risen.
     private int seenTier = -1;
     // The tiers held when their own nodes' mechanics were last granted.
@@ -54,11 +61,42 @@ final class TowerGrowth {
         if (this.seenTier >= 0 && open > this.seenTier) {
             this.tierRise = new TierRise(this.seenTier, open, gameTime);
         }
-        if (this.seenTier < 0 && !this.restored) {
+        boolean firstTurn = this.seenTier < 0;
+        if (firstTurn && !this.restored) {
             this.placedAtTick = OptionalInt.of(gameTime);
         }
         this.seenTier = open;
+        this.noteBought(gameTime, firstTurn && this.restored);
         this.grantEarnedTiers();
+    }
+
+    /**
+     * Stamps the newest owned node if the last turn did not own it. What a save brought back was bought before, so the
+     * first turn of a restored tower only takes note of it.
+     */
+    private void noteBought(int gameTime, boolean restoredNow) {
+        UpgradeState owned = this.owner.upgrades();
+        UpgradeState seen = this.seenOwned;
+        this.seenOwned = owned;
+        if (owned == seen || owned.owned().isEmpty() || restoredNow) {
+            return;
+        }
+        UpgradeNode newest = owned.owned().getLast();
+        if (!seen.owns(newest.id())) {
+            this.nodeBought = Optional.of(new NodeBought(newest, this.kindOf(newest, owned), gameTime));
+        }
+    }
+
+    private NodeBought.Kind kindOf(UpgradeNode node, UpgradeState owned) {
+        UpgradeTree tree = this.owner.upgradeTree();
+        if (tree.clusterOf(node).isPresent()) {
+            return NodeBought.Kind.PICK;
+        }
+        if (node.tier() > 0 && owned.owned().stream().noneMatch(other -> other != node && other.tier() == node.tier())) {
+            return NodeBought.Kind.TIER;
+        }
+        return this.mechanics.get().catalogue().mechanicsOf(node).isEmpty() ? NodeBought.Kind.NODE
+                : NodeBought.Kind.MECHANIC;
     }
 
     /**
@@ -94,6 +132,11 @@ final class TowerGrowth {
     /** The last rise of its highest open tier. */
     TierRise tierRise() {
         return this.tierRise;
+    }
+
+    /** The last node it bought, stamped on its first turn after the purchase; empty before one, and for a save's. */
+    Optional<NodeBought> nodeBought() {
+        return this.nodeBought;
     }
 
     /** Ticks since its first turn after it was placed, within {@code window}; empty for one a save brought back. */

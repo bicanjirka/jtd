@@ -1,5 +1,7 @@
 package td.wave;
 
+import java.util.OptionalInt;
+
 /** The wave out: its start and the {@link WaveClock} it moves. */
 public final class WaveAnnouncer {
 
@@ -26,9 +28,18 @@ public final class WaveAnnouncer {
         return gameTime - this.clock.startTick();
     }
 
-    /** The wave out is over, or the board was cleared of it. */
-    public void ended() {
-        this.clock = this.clock.end();
+    /**
+     * Ticks from the end of the last wave to {@code gameTime} while no wave is out; empty while one is. Before the first
+     * wave, and after a level starts over, the count runs from tick 0.
+     */
+    public OptionalInt ticksSinceWaveEnded(int gameTime) {
+        WaveClock now = this.clock;
+        return now.out() ? OptionalInt.empty() : OptionalInt.of(Math.max(0, gameTime - now.endTick()));
+    }
+
+    /** The wave out is over on tick {@code gameTime}, or the board was cleared of it. */
+    public void ended(int gameTime) {
+        this.clock = this.clock.end(gameTime);
     }
 
     /** A level starts over. */

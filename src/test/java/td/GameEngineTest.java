@@ -51,6 +51,7 @@ import td.save.GameSave;
 import td.save.GameSaveText;
 import td.save.TowerSave;
 import td.stat.DisruptionAura;
+import td.tower.Departure;
 import td.tower.Tower;
 import td.tower.TowerBuffState;
 import td.tower.TowerFactory;
@@ -88,6 +89,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -1004,6 +1006,27 @@ class GameEngineTest {
         engine.getGameWorld().towers().sell(engine.cells().at(1, 0).tower().orElseThrow());
 
         assertThat(engine.getGameWorld().economy().getCredits()).isEqualTo(creditsAfterBuilds + Math.round(copyPrice(1) * 0.75f));
+    }
+
+    @Test
+    void aSaleAndAWavesEndReachTheRosterAndTheWaveClockOnTheTickThatSeesThem() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("walker")), 100));
+        Tower sold = placeSniper(engine, 0, 0);
+        engine.getGameWorld().towers().sell(sold);
+        engine.nextWave();
+        for (EnemyMob enemy : engine.getGameWorld().enemies().getEnemies()) {
+            enemy.doDamage(Damage.physical(1_000_000_000));
+        }
+
+        int tick = 1;
+        engine.doTick(tick);
+        while (engine.getGameWorld().waves().clock().out() && tick < 20) {
+            engine.doTick(++tick);
+        }
+
+        assertThat(engine.getGameWorld().towers().departed()).containsExactly(new Departure(sold, OptionalInt.of(1)));
+        assertThat(engine.getGameWorld().waves().clock().endTick()).isEqualTo(tick);
     }
 
     @Test

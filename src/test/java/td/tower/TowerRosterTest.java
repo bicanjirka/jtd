@@ -11,7 +11,11 @@ import td.tower.sniper.SniperTower;
 import td.world.GameWorld;
 import td.world.RecordingGameHost;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalInt;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -78,6 +82,68 @@ class TowerRosterTest {
         this.roster.sell(tower);
 
         assertThat(tower.parts().hits().zoneOwner().isGone()).isTrue();
+    }
+
+    @Test
+    void aSoldTowerIsKeptAsADepartureUntilItsMomentIsForgotten() {
+        Tower tower = aTower();
+        this.roster.add(tower);
+        this.roster.sell(tower);
+        this.roster.noteDepartures(10);
+
+        this.roster.noteDepartures(10 + MomentMemory.TICKS - 1);
+        List<Departure> kept = this.roster.departed();
+        this.roster.noteDepartures(10 + MomentMemory.TICKS);
+
+        assertThat(kept).containsExactly(new Departure(tower, OptionalInt.of(10)));
+        assertThat(this.roster.departed()).isEmpty();
+    }
+
+    @Test
+    void aDepartureSoldWhileNoTickRunsIsStampedByTheNextTick() {
+        Tower tower = aTower();
+        this.roster.add(tower);
+
+        this.roster.sell(tower);
+        List<Departure> unstamped = this.roster.departed();
+        this.roster.noteDepartures(7);
+
+        assertThat(unstamped).containsExactly(new Departure(tower, OptionalInt.empty()));
+        assertThat(this.roster.departed()).containsExactly(new Departure(tower, OptionalInt.of(7)));
+    }
+
+    @Test
+    void noSaleIsLostToATowersPhaseRunningOnAnotherThread() throws InterruptedException {
+        List<Tower> towers = new ArrayList<>();
+        for (int i = 0; i < 200; i++) {
+            Tower tower = TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, i % 10, i / 10);
+            this.roster.add(tower);
+            towers.add(tower);
+        }
+        CountDownLatch start = new CountDownLatch(1);
+        AtomicBoolean selling = new AtomicBoolean(true);
+        Thread phase = Thread.ofPlatform().start(() -> {
+            awaitQuietly(start);
+            while (selling.get()) {
+                this.roster.noteDepartures(5);
+            }
+        });
+
+        start.countDown();
+        towers.forEach(this.roster::sell);
+        selling.set(false);
+        phase.join();
+        this.roster.noteDepartures(5);
+
+        assertThat(this.roster.departed()).extracting(Departure::tower).containsExactlyElementsOf(towers);
+    }
+
+    private static void awaitQuietly(CountDownLatch latch) {
+        try {
+            latch.await();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     @Test

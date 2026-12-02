@@ -22,7 +22,7 @@ public final class WorldFixtures {
     /** A wave starts and ends: everything bought before it has now been used. */
     public static void passAWave(GameWorld world) {
         world.waves().announce(0);
-        world.waves().ended();
+        world.waves().ended(0);
     }
 
     public static GameWorld newWorld() {

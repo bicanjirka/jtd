@@ -246,6 +246,7 @@ public class GameEngine {
         this.gameWorld.zones().doTick(time);
         this.gameWorld.playtestHooks().doTick(time);
         List<Tower> towers = this.gameWorld.towers().all();
+        this.gameWorld.towers().noteDepartures(time);
         this.gameWorld.daylight().clear();
         boolean emissionChanged = false;
         for (Tower tower : towers) {
@@ -293,7 +294,7 @@ public class GameEngine {
         if (roundCleared) {
             this.gameWorld.zones().endWave();
             this.gameWorld.towers().all().forEach(Tower::endWave);
-            this.gameWorld.waves().ended();
+            this.gameWorld.waves().ended(this.tickTime);
             if (bonus > 0) {
                 this.gameWorld.economy().apply(EconomyDelta.clearBonus(bonus));
                 LOG.info("Round {} cleared with no leak, {} bonus credits", after.wave(), bonus);
@@ -516,6 +517,6 @@ public class GameEngine {
         this.gameWorld.projectiles().clear();
         this.gameWorld.zones().clear();
         this.gameWorld.towers().all().forEach(Tower::readyForWave);
-        this.gameWorld.waves().ended();
+        this.gameWorld.waves().ended(this.tickTime);
     }
 }

@@ -99,6 +99,20 @@ public record TowerStats(ResolvedStats<TowerStat> values, float rangeReal, float
         return this.disruption.missChance() * this.value(TowerStat.DISRUPTION_TAKEN);
     }
 
+    /**
+     * How hard enemies disrupt the tower, from 0 to 1, after what reaches it: the largest of the share of its attack speed
+     * taken, the share of its reach taken and the chance its hits miss.
+     */
+    public float disruptionStrength() {
+        if (this.disruption.isNone()) {
+            return 0f;
+        }
+        float taken = this.value(TowerStat.DISRUPTION_TAKEN);
+        float reachLost = this.reachReal > 0f ? 1f - this.rangeReal / this.reachReal : 0f;
+        float strongest = Math.max(this.disruption.attackSpeed() * taken, Math.max(reachLost, this.missChance()));
+        return Math.clamp(strongest, 0f, 1f);
+    }
+
     /** The share of a kill's bounty paid on top in credits. */
     public float bountyBonus() {
         return this.value(TowerStat.BOUNTY);

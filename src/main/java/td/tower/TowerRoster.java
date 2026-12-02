@@ -11,6 +11,7 @@ import td.world.GameHost;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
 /**
@@ -30,6 +31,11 @@ public class TowerRoster {
      * thread; readers take it without the lock.
      */
     private volatile List<Tower> towers = List.of();
+    /**
+     * Towers sold while their moment lasts, replaced whole: a sale appends one, on whichever thread sells, and the towers
+     * phase stamps and forgets, so both swap it by compare-and-set and neither loses the other's change.
+     */
+    private final AtomicReference<List<Departure>> departed = new AtomicReference<>(List.of());
 
     public TowerRoster(GameHost host, EconomyLedger economy, Supplier<BoardGeometry> board) {
         this.host = host;
@@ -40,6 +46,42 @@ public class TowerRoster {
     /** A snapshot; later additions and removals don't show in it. */
     public List<Tower> all() {
         return this.towers;
+    }
+
+    /** The towers sold whose moment is not yet forgotten, oldest first, as one snapshot. */
+    public List<Departure> departed() {
+        return this.departed.get();
+    }
+
+    /**
+     * The towers phase at {@code gameTime}: stamps the towers sold since the last one, and forgets those sold too long
+     * ago. Changes nothing, and builds nothing, while no departure needs it.
+     */
+    public void noteDepartures(int gameTime) {
+        List<Departure> before = this.departed.get();
+        List<Departure> after = stamped(before, gameTime);
+        while (after != before && !this.departed.compareAndSet(before, after)) {
+            before = this.departed.get();
+            after = stamped(before, gameTime);
+        }
+    }
+
+    private static List<Departure> stamped(List<Departure> list, int gameTime) {
+        boolean changes = false;
+        for (Departure departure : list) {
+            changes |= departure.atTick().isEmpty() || MomentMemory.forgets(departure.atTick().getAsInt(), gameTime);
+        }
+        if (!changes) {
+            return list;
+        }
+        return list.stream().map(departure -> departure.stampedAt(gameTime))
+                .filter(departure -> !MomentMemory.forgets(departure.atTick().getAsInt(), gameTime)).toList();
+    }
+
+    private static List<Departure> plus(List<Departure> list, Departure departure) {
+        List<Departure> grown = new ArrayList<>(list);
+        grown.add(departure);
+        return List.copyOf(grown);
     }
 
     /** The tower whose hits and effects come from {@code origin}, as its name and cell: {@code Sniper@7,4}. */
@@ -88,16 +130,19 @@ public class TowerRoster {
 
     public void sell(Tower t) {
         BoardGeometry geometry = this.takeOffBoard(t);
+        this.departed.updateAndGet(list -> plus(list, Departure.unstamped(t)));
         this.recalculateAllStats();
         this.economy.apply(EconomyDelta.credits(t.getSellPrice()));
         LOG.info("Tower sold: {} at ({},{}), refund={}", t.getType(), geometry.cellX(t.getX()), geometry.cellY(t.getY()),
                 t.getSellPrice());
     }
 
+    /** Takes every tower off the board, and forgets the sold ones: nothing of the level stays to be drawn. */
     public void clear() {
         for (Tower t : this.towers) {
             this.takeOffBoard(t);
         }
+        this.departed.set(List.of());
     }
 
     /** Frees {@code t}'s cell and drops it; returns the board it stood on. */
