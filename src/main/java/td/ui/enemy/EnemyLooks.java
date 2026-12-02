@@ -19,6 +19,8 @@ public final class EnemyLooks {
     private static final Map<EnemyLook, BodyExtent[]> EXTENTS = measured();
     private static final Color SHIELD_BAR = new Color(0xFF, 0xDC, 0x78);
     private static final Color HEALTH_BAR = new Color(0xE8, 0xE4, 0xDA);
+    /** The health a bar has lost: a faint warm groove, not a second bar. */
+    private static final Color BAR_GROOVE = new Color(0x8A, 0x4A, 0x42);
     /** A summons has no effect of its own to borrow a colour from: the violet of a portal. */
     private static final Color CAST_SUMMON = new Color(0xC8, 0x96, 0xFF);
     /** A shove gives no status either: the wind's white-teal. */
@@ -47,6 +49,10 @@ public final class EnemyLooks {
             extents.put(look, byRank);
         }
         return extents;
+    }
+
+    static Color barGroove() {
+        return BAR_GROOVE;
     }
 
     static Color barColor(EnemyBarLook look) {

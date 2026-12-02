@@ -128,7 +128,7 @@ final class EnemyMomentFrameBuilder {
         if (!within(dodged, MISS_MARK_DURATION_TICKS)) {
             return null;
         }
-        return new MissMarkDraw(rightOfBody, y, (float) dodged.getAsInt() / MISS_MARK_DURATION_TICKS);
+        return new MissMarkDraw(rightOfBody, y, mob.cellSize(), (float) dodged.getAsInt() / MISS_MARK_DURATION_TICKS);
     }
 
     /** How a crit's star is turned, from the enemy and the moment alone, so no draw of it can touch a game's results. */

@@ -9,5 +9,5 @@ public enum RankBadge {
     ONE_CHEVRON,
     TWO_CHEVRON,
     STAR,
-    SKULL
+    CROWN
 }

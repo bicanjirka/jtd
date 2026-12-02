@@ -1,7 +1,6 @@
 package td.ui.enemy;
 
 import td.ui.paint.ColorAlpha;
-import td.ui.paint.GlyphShapes;
 import td.ui.paint.MarkerLooks;
 import td.ui.paint.SceneLight;
 import td.ui.paint.SoftLine;
@@ -30,7 +29,6 @@ import td.ui.render.SilenceMarkDraw;
 import td.ui.render.TollMarkDraw;
 
 import java.awt.Graphics2D;
-import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
 import java.util.List;
 
@@ -83,16 +81,9 @@ public final class EnemyPainter {
         }
     }
 
-    /** A fading four-point sparkle where a critical hit landed, distinct from the five-point star, turned its own way. */
+    /** Four shards of light bursting off where a critical hit landed. */
     public void paintCritSpark(Graphics2D g2, CritSparkDraw spark) {
-        AffineTransform save = g2.getTransform();
-        g2.translate(spark.x(), spark.y());
-        g2.setColor(ColorAlpha.withAlpha(MarkerLooks.color(spark.look()),
-                Math.round((1f - spark.fadeProgress()) * 255f)));
-        float sparkScale = spark.scale() * (1f + spark.fadeProgress());
-        g2.rotate(spark.rotation());
-        g2.fill(GlyphShapes.starShape(4, sparkScale, sparkScale * 0.25f));
-        g2.setTransform(save);
+        HitMomentArt.crit(g2, spark);
     }
 
     private static void paintEnemyFade(Graphics2D g2, EnemyFadeDraw fade, SceneLight light) {

@@ -230,4 +230,14 @@ class EnemyFrameBuilderTest {
         assertThat(barsOf(enemy, 0).getFirst().bars()).extracting(EnemyBarsDraw.Bar::look)
                 .containsExactly(EnemyBarLook.SHIELD, EnemyBarLook.HEALTH);
     }
+
+    @Test
+    void aSliverOfShieldStillFillsALittleOfItsBar() {
+        EnemyMob enemy = shielded(1, 100);
+
+        EnemyBarsDraw.Bar shield = barsOf(enemy, 0).getFirst().bars().stream()
+                .filter(bar -> bar.look() == EnemyBarLook.SHIELD).findFirst().orElseThrow();
+
+        assertThat(EnemyBarArt.filledSteps(shield.fill())).isPositive();
+    }
 }

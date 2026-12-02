@@ -51,11 +51,9 @@ public enum MarkerLook implements ColorRole {
     CRIT_SPARK,
     /** The glint on an Exposed enemy. */
     EXPOSED_GLINT,
-    /** The word beside an enemy that dodged. */
-    MISS,
     /** Every affix: its pips over an enemy and its icon. */
     AFFIXED,
-    /** Rank badges: the two chevron ranks share one; star and skull each have their own. */
+    /** Rank badges: the two chevron ranks share one; star and crown each have their own. */
     RANK_CHEVRON,
     RANK_ELITE,
     RANK_BOSS,

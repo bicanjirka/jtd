@@ -186,6 +186,8 @@ public final class EffectLooks {
         colors.put(EffectLook.HARD_STONE, new Color(0x6a6e78));
         colors.put(EffectLook.SHADOW_STRIKE, new Color(0xd8ccff));
         colors.put(EffectLook.SHADOW_STRIKE_DEEP, new Color(0xb79cff));
+        colors.put(EffectLook.MISS_DUST, new Color(0xc8c2b4));
+        colors.put(EffectLook.REFUND_COIN, new Color(0xf2c660));
         return colors;
     }
 }

@@ -125,5 +125,9 @@ public enum EffectLook implements ColorRole {
     HARD_STONE,
     /** Where the Sundial's shadow strikes an enemy, and where a field deepens the strike. */
     SHADOW_STRIKE,
-    SHADOW_STRIKE_DEEP
+    SHADOW_STRIKE_DEEP,
+    /** A dodged shot whipping past, and the dust it raises where it lands. */
+    MISS_DUST,
+    /** The coin at the foot of a tower that still sells back in full. */
+    REFUND_COIN
 }

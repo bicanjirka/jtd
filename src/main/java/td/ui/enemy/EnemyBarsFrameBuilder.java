@@ -15,8 +15,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Describes the bars under an enemy: what its shields hold, its health once hurt, and what it is casting, with the
- * moment a cast was released or broken.
+ * Describes the bars under an enemy: what its shields hold, its health once hurt or shielded, and what it is casting,
+ * with the moment a cast was released or broken.
  */
 final class EnemyBarsFrameBuilder {
 
@@ -46,7 +46,8 @@ final class EnemyBarsFrameBuilder {
         if (shielded) {
             bars.add(shieldBar(mob));
         }
-        if (hurt) {
+        if (hurt || shielded) {
+            // a shield's sheath lies along the health it guards
             bars.add(new EnemyBarsDraw.Bar(EnemyBarLook.HEALTH, health));
         }
         if (cast != null) {
