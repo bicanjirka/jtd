@@ -13,9 +13,9 @@ import td.effect.UnyieldingTemplate;
 public enum CastFamily {
     /** Gives health back. */
     HEAL,
-    /** Protects: a shield, a ward, a proofing. */
+    /** Protects with a shield. */
     WARD,
-    /** Speeds or hides: a sprint, haste, invisibility. */
+    /** Gives a boon or hides: a sprint, haste, a proofing, resolve, invisibility. */
     BOON,
     /** Calls or becomes other enemies. */
     SUMMON,
@@ -47,8 +47,8 @@ public enum CastFamily {
     private static CastFamily of(EffectTemplate template) {
         return switch (template) {
             case HealTemplate _ -> HEAL;
-            case ShieldTemplate _, SpellproofTemplate _, ResolveTemplate _, UnyieldingTemplate _ -> WARD;
-            case SprintTemplate _, InvisibleTemplate _ -> BOON;
+            case ShieldTemplate _ -> WARD;
+            case SprintTemplate _, SpellproofTemplate _, ResolveTemplate _, UnyieldingTemplate _, InvisibleTemplate _ -> BOON;
         };
     }
 }
