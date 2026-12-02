@@ -9,6 +9,7 @@ import td.ui.render.CannonballDraw;
 import td.ui.render.EffectLook;
 import td.ui.render.MissileDraw;
 import td.ui.render.ProjectileDraw;
+import td.ui.render.ShellTrail;
 import td.ui.render.SmokeDraw;
 
 import java.awt.BasicStroke;
@@ -70,8 +71,26 @@ public final class ProjectilePainter {
         if (shell.tailX() != x || shell.tailY() != y) {
             streak(g2, shell, x, y, radius);
         }
-        shell.kind().ifPresentOrElse(kind -> TowerSprites.paintShell(g2, kind, x, y, radius),
-                () -> paintStone(g2, shell.look(), x, y, radius, scale, light));
+        if (shell.kind().isPresent()) {
+            ShellArt.paint(g2, shell.kind().get(), x, y, radius, headingOf(shell, x, y), light);
+        } else {
+            paintStone(g2, shell.look(), x, y, radius, scale, light);
+        }
+    }
+
+    /**
+     * Which way a shell drawn at {@code x, y} points on screen: from where its tail or its trail had it a moment ago; up,
+     * as it leaves the barrel, before it has moved.
+     */
+    private static double headingOf(CannonballDraw shell, float x, float y) {
+        float fromX = shell.tailX();
+        float fromY = shell.tailY();
+        if (shell.trail().isPresent() && shell.trail().get().points().size() > 1) {
+            ShellTrail.Point behind = shell.trail().get().points().get(1);
+            fromX = behind.x();
+            fromY = behind.y();
+        }
+        return fromX == x && fromY == y ? -Math.PI / 2 : Math.atan2(y - fromY, x - fromX);
     }
 
     /** A fast shell's soft streak along its arc: a faint wide band round a thinner, paler one. */
