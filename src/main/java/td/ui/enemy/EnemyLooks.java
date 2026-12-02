@@ -5,7 +5,6 @@ import td.ui.paint.MarkerLooks;
 import td.ui.render.CastLook;
 import td.ui.render.EnemyBarLook;
 import td.ui.render.EnemyBarsDraw;
-import td.ui.render.EnemyDotLook;
 import td.ui.render.EnemyLook;
 import td.ui.render.MarkerLook;
 import td.ui.render.RankLook;
@@ -31,9 +30,6 @@ public final class EnemyLooks {
     private static final Color CAST_SHOVE = new Color(200, 240, 232);
     /** Nor does a rewind: the sands' clear glass, deeper and more violet than the player's frost. */
     private static final Color CAST_REWIND = new Color(146, 186, 238);
-    private static final Color DEBUFF_DOT = new Color(0xE8, 0xA0, 0xC8);
-    private static final Color SPOTTED_DOT = new Color(0xF0, 0xD0, 0x60);
-    private static final Color BUFF_DOT = new Color(0xA8, 0xC8, 0xFF);
 
     private EnemyLooks() {
     }
@@ -116,13 +112,5 @@ public final class EnemyLooks {
     /** The colour a cast or an aura that gives {@code given} shows: a shield's cream, else the status's own. */
     static Color givenColor(MarkerLook given) {
         return given == MarkerLook.SHIELD ? CAST_WARD : MarkerLooks.color(given);
-    }
-
-    static Color dotColor(EnemyDotLook look) {
-        return switch (look) {
-            case DEBUFF -> DEBUFF_DOT;
-            case SPOTTED -> SPOTTED_DOT;
-            case BUFF -> BUFF_DOT;
-        };
     }
 }

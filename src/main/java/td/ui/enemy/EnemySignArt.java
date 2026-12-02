@@ -1,35 +1,20 @@
 package td.ui.enemy;
 
-import td.ui.paint.ColorAlpha;
 import td.ui.paint.Glows;
 import td.ui.paint.MarkerLooks;
 import td.ui.paint.SceneLight;
 import td.ui.paint.Symbols;
 import td.ui.render.BeltSign;
 import td.ui.render.EnemyBeltDraw;
-import td.ui.render.EnemyDotsDraw;
 import td.ui.render.MarkerLook;
 import td.ui.render.SilenceMarkDraw;
-import td.ui.render.TollMarkDraw;
 
-import java.awt.BasicStroke;
-import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.Stroke;
-import java.awt.geom.Arc2D;
-import java.awt.geom.Ellipse2D;
 import java.util.List;
 
 /** Paints the signs of an enemy's statuses that are symbols: its belt and the Silence mark over its head. */
 final class EnemySignArt {
 
-    private static final float ENEMY_DOT_RADIUS = 1.3f;
-    private static final float ENEMY_DOT_SPACING = 4.1f;
-    private static final int TOLL_SEGMENT_DEGREES = 60;
-    private static final int TOLL_SEGMENT_STEP = 72;
-    private static final float TOLL_STROKE = 1.3f;
-    private static final float TOLL_FULL_STROKE = 1.9f;
-    private static final float TOLL_UNLIT_SHARE = 0.22f;
     /** A paint with no zoom of its own, such as a preview's, is laid out as at 1x. */
     private static final double MIN_ZOOM = 1e-3;
     /** From one sign's centre to the next, in symbol heights. */
@@ -89,36 +74,10 @@ final class EnemySignArt {
         return belt.alpha() * (sign.dimmed() ? DIMMED_ALPHA : 1f) * (1f - sign.fade());
     }
 
-    /** One segment of the ring per stack, lit as each lands, from the top round clockwise. */
-    static void paintTollMark(Graphics2D g2, TollMarkDraw toll) {
-        Stroke defaultStroke = g2.getStroke();
-        Color lit = MarkerLooks.color(MarkerLook.TOLL);
-        g2.setStroke(new BasicStroke(toll.full() ? TOLL_FULL_STROKE : TOLL_STROKE, BasicStroke.CAP_BUTT,
-                BasicStroke.JOIN_ROUND));
-        float r = toll.radius();
-        int segments = 360 / TOLL_SEGMENT_STEP;
-        for (int i = 0; i < segments; i++) {
-            float alpha = i < toll.filled() ? toll.alpha() : toll.alpha() * TOLL_UNLIT_SHARE;
-            g2.setColor(ColorAlpha.scaleAlpha(lit, alpha));
-            int start = 90 - i * TOLL_SEGMENT_STEP - (TOLL_SEGMENT_STEP - TOLL_SEGMENT_DEGREES) / 2;
-            g2.draw(new Arc2D.Float(toll.x() - r, toll.y() - r, r * 2, r * 2, start, -TOLL_SEGMENT_DEGREES, Arc2D.OPEN));
-        }
-        g2.setStroke(defaultStroke);
-    }
-
     /** Silence's struck speech bubble, a symbol raised to its least size on screen. */
     static void paintSilenceMark(Graphics2D g2, SilenceMarkDraw silence) {
         double zoom = Math.max(MIN_ZOOM, g2.getTransform().getScaleX());
         Symbols.silenced(g2, MarkerLooks.color(MarkerLook.SILENCED), silence.x(), silence.y(),
                 BeltDetail.onScreen(silence.size(), zoom) * silence.swell(), silence.alpha());
-    }
-
-    static void paintEnemyDots(Graphics2D g2, EnemyDotsDraw dots) {
-        float left = dots.x() - ENEMY_DOT_SPACING * (dots.dots().size() - 1) / 2f;
-        for (int i = 0; i < dots.dots().size(); i++) {
-            g2.setColor(ColorAlpha.scaleAlpha(EnemyLooks.dotColor(dots.dots().get(i)), dots.alpha()));
-            g2.fill(new Ellipse2D.Float(left + ENEMY_DOT_SPACING * i - ENEMY_DOT_RADIUS, dots.y() - ENEMY_DOT_RADIUS,
-                    ENEMY_DOT_RADIUS * 2, ENEMY_DOT_RADIUS * 2));
-        }
     }
 }
