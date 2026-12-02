@@ -232,11 +232,6 @@ final class TowerFoundations {
 
     private static Map<TowerLook, Row> rows() {
         Map<TowerLook, Row> rows = new EnumMap<>(TowerLook.class);
-        rows.put(TowerLook.AERIE, Row.posed(AerieFoundation::aerie));
-        rows.put(TowerLook.RUBY, Row.posed(AerieFoundation::ruby));
-        rows.put(TowerLook.SHADE, Row.posed(AerieFoundation::shade));
-        rows.put(TowerLook.WHITE, Row.posed(AerieFoundation::white));
-        rows.put(TowerLook.BLOODSTONE, Row.posed(AerieFoundation::ruby));
         rows.put(TowerLook.OBELISK, Row.posed((tier, pose) -> ObeliskFoundation.obelisk(tier, pose, Rune.OBELISK)));
         rows.put(TowerLook.BURDEN, Row.posed((tier, pose) -> ObeliskFoundation.obelisk(tier, pose, Rune.BURDEN)));
         rows.put(TowerLook.GRAVITY, Row.posed((tier, pose) -> ObeliskFoundation.obelisk(tier, pose, Rune.GRAVITY)));

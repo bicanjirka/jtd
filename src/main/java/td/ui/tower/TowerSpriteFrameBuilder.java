@@ -62,6 +62,8 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     private static final int GLINT_TICKS = MomentLength.LONG.ticks();
     /** A tower sold sinks away over this long. */
     private static final int DEPART_TICKS = MomentLength.BEAT.ticks();
+    /** A missile leaving throws an Aerie's tip back for this long. */
+    private static final int LAUNCH_TICKS = MomentLength.BEAT.ticks();
     /** A tower this far toward its next tier's XP has that tier near. */
     private static final float NEAR_SHARE = 0.8f;
     private static final int SNIPER_CUES = 10;
@@ -172,9 +174,16 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         }).orElse(TowerLook.AERIE);
     }
 
-    /** An Aerie brightens while the next freeze sets off a Release. */
-    static TowerPose poseOf(AerieTower tower) {
-        return TowerPose.idle().with(TowerCue.RELEASE_READY, tower.releaseReady());
+    /**
+     * The pose an Aerie is in: thrown back for a moment as a missile leaves, bright while the next freeze sets off a
+     * Release; its tally the freezes a Release needs (none without one), its stacks those it counted toward it.
+     */
+    static TowerPose poseOf(AerieTower tower, int gameTime) {
+        OptionalInt launch = tower.ticksSinceLaunch(gameTime, LAUNCH_TICKS);
+        TowerPose moment = launch.isPresent() ? TowerPose.idle().reloading(launch.getAsInt() / (float) LAUNCH_TICKS)
+                : TowerPose.idle();
+        return moment.with(TowerCue.RELEASE_READY, tower.releaseReady()).withStacks(tower.freezesTowardRelease())
+                .withTally(tower.releaseNeeds());
     }
 
     /** The stone the identity pick made it, which its rune shows. */
@@ -524,7 +533,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     }
 
     public Void visitAerieTower(Tower tower, AerieTower aerie) {
-        this.sprite(tower, kindLookOf(aerie), poseOf(aerie));
+        this.sprite(tower, kindLookOf(aerie), poseOf(aerie, this.gameTime));
         return null;
     }
 

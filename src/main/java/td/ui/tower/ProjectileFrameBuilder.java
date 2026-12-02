@@ -56,22 +56,24 @@ public final class ProjectileFrameBuilder {
     /** A Normal carrying a share of a payload draws a thinner tail than the payload shell itself. */
     private static final float CARRIED_TRAIL_WIDTH = 0.6f;
 
-    /** A missile drops from its nest to its flight, and climbs back into it, over this many cells round its tower. */
+    /** A missile leaves its nest for its flight, and comes back into it, over this many cells round its tower. */
     private static final float NEST_DROP_CELLS = 1f;
 
     private final List<ProjectileDraw> draws = new ArrayList<>();
     private final double interpolationAlpha;
     private final int scale;
     private final int tick;
-    private final Map<Vec2, Float> nestLifts;
+    private final Map<Vec2, Vec2> nestLaunches;
 
-    /** A builder for the frame at {@code tick}, which a tail's flicker follows. */
-    /** {@code nestLifts} says how high each Aerie's nest circles over the centre it is keyed by, in pixels. */
-    public ProjectileFrameBuilder(int tick, double interpolationAlpha, int scale, Map<Vec2, Float> nestLifts) {
+    /**
+     * A builder for the frame at {@code tick}, which a tail's flicker follows. {@code nestLaunches} says where each
+     * Aerie's missiles leave its nest, in board pixels, by the centre they fly from.
+     */
+    public ProjectileFrameBuilder(int tick, double interpolationAlpha, int scale, Map<Vec2, Vec2> nestLaunches) {
         this.tick = tick;
         this.interpolationAlpha = interpolationAlpha;
         this.scale = scale;
-        this.nestLifts = Map.copyOf(nestLifts);
+        this.nestLaunches = Map.copyOf(nestLaunches);
     }
 
     /** Describes {@code projectile} as it is drawn this frame. */
@@ -215,28 +217,37 @@ public final class ProjectileFrameBuilder {
         return new ShellTrail(look, width * projectile.stats().size(), List.copyOf(points), this.tick);
     }
 
-    /** How high a missile at ({@code x}, {@code y}) is drawn: its nest's height at home, none a cell away. */
-    private float nestLiftAt(MissileProjectile projectile, double x, double y) {
-        float lift = this.nestLifts.getOrDefault(new Vec2(projectile.homeX(), projectile.homeY()), 0f);
+    /** How far from its home a missile's nest sends it off, in board pixels: none for a missile with no nest. */
+    private Vec2 launchOffset(MissileProjectile projectile) {
+        Vec2 home = new Vec2(projectile.homeX(), projectile.homeY());
+        Vec2 launch = this.nestLaunches.get(home);
+        return launch == null ? new Vec2(0, 0) : new Vec2(launch.x() - home.x(), launch.y() - home.y());
+    }
+
+    /** How much of its nest's offset a missile at ({@code x}, {@code y}) is drawn with: all of it at home, none a cell away. */
+    private float nestShareAt(MissileProjectile projectile, double x, double y) {
         double away = Math.hypot(x - projectile.homeX(), y - projectile.homeY()) / (NEST_DROP_CELLS * this.scale);
-        return lift * (float) Math.max(0.0, 1.0 - away);
+        return (float) Math.max(0.0, 1.0 - away);
     }
 
     private void addMissile(MissileProjectile projectile) {
         float x = lerp(projectile.getPrevX(), projectile.getX(), this.interpolationAlpha);
         float y = lerp(projectile.getPrevY(), projectile.getY(), this.interpolationAlpha);
         List<MissileProjectile.TrailPoint> trail = projectile.trail();
+        Vec2 launch = this.launchOffset(projectile);
         for (int i = Math.floorMod(trail.size() - 1, MISSILE_PUFF_STRIDE); i < trail.size(); i += MISSILE_PUFF_STRIDE) {
             // The oldest puff is the faintest and the widest, as it has had longest to spread.
             float age = (trail.size() - i) / (float) (trail.size() + 1);
             double px = trail.get(i).x();
             double py = trail.get(i).y();
-            this.draws.add(new SmokeDraw(EffectLook.SMOKE, (float) px,
-                    (float) py - this.nestLiftAt(projectile, px, py),
+            float share = this.nestShareAt(projectile, px, py);
+            this.draws.add(new SmokeDraw(EffectLook.SMOKE, (float) (px + launch.x() * share),
+                    (float) (py + launch.y() * share),
                     SMOKE_RADIUS * (1f + age) * projectile.stats().size(), SMOKE_ALPHA * (1f - age)));
         }
-        this.draws.add(new MissileDraw(loadedMissileOf(projectile.stats().look()), x,
-                y - this.nestLiftAt(projectile, x, y), projectile.headingRadians(),
+        float share = this.nestShareAt(projectile, x, y);
+        this.draws.add(new MissileDraw(loadedMissileOf(projectile.stats().look()), (float) (x + launch.x() * share),
+                (float) (y + launch.y() * share), projectile.headingRadians(),
                 MISSILE_LENGTH_CELLS * this.scale * projectile.stats().size()));
     }
 }

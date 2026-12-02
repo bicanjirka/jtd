@@ -3,6 +3,7 @@ package td.ui.tower;
 import td.path.Vec2;
 import td.tower.Tower;
 import td.tower.aerie.AerieTower;
+import td.tower.aerie.MissileKind;
 import td.tower.aerie.ShatterMark;
 import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
@@ -11,7 +12,10 @@ import td.ui.render.FlockDraw;
 import td.ui.render.FlockLook;
 import td.ui.render.IceWakeDraw;
 import td.ui.render.LoadedMissile;
-import td.ui.render.MissileRingDraw;
+import td.ui.render.NestDraw;
+import td.ui.render.NestEgg;
+import td.ui.render.TowerLook;
+import td.ui.render.TowerPose;
 import td.ui.render.TracerDraw;
 import td.util.ThreadConfined;
 import td.util.TickRate;
@@ -20,21 +24,21 @@ import td.world.GameWorld;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
- * Builds what an Aerie shows round itself: the frost an Ice Wake holds, the shards of a shatter, the nest and its
- * missiles, and the birds over it.
+ * Builds what an Aerie shows round itself: the frost an Ice Wake holds, the shards of a shatter, the nest of eggs at
+ * its foot, and the birds over it.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class AerieEffectFrameBuilder {
 
-    /**
-     * The nest's ring round an Aerie's top: its radius in cells, so its far half passes above the tip, and how fast it
-     * turns on the wall clock, in radians a second, also while the tower idles.
-     */
-    private static final float NEST_RADIUS_CELLS = 0.30f;
-    private static final double NEST_TURN = 0.6;
+    /** An egg splits as its missile leaves over this long. */
+    private static final int SENDING_TICKS = MomentLength.FLICKER.ticks();
+    /** A place that holds a missile of each kind, and an empty one: the same every frame. */
+    private static final NestEgg[] HELD = held();
+    private static final NestEgg EMPTY = new NestEgg(LoadedMissile.FROST, NestEgg.State.EMPTY, 1f);
     private static final int SHATTER_TICKS = MomentLength.BEAT.ticks();
     /** A Shatter throws this many shards, each this long and this thick, in cells. */
     private static final int SHATTER_SHARDS = 10;
@@ -47,8 +51,8 @@ final class AerieEffectFrameBuilder {
     private final int gameTime;
     private final double interpolationAlpha;
     private final double animationSeconds;
-    /** How high each Aerie's nest circles over its centre, by that centre, for the missiles that leave and come home. */
-    private final Map<Vec2, Float> nestLifts = new LinkedHashMap<>();
+    /** Where each Aerie's missiles leave its nest and come home to it, in board pixels, by the Aerie's centre. */
+    private final Map<Vec2, Vec2> nestLaunches = new LinkedHashMap<>();
 
     AerieEffectFrameBuilder(SharedEffectFrameBuilder frame, GameWorld world) {
         this.frame = frame;
@@ -60,8 +64,8 @@ final class AerieEffectFrameBuilder {
     }
 
     /**
-     * The frost round every enemy an Ice Wake holds, the shards of ice that just burst, the missiles held in the nest,
-     * circling the tower's top, and the birds over it while it is quiet; the missile in flight is a projectile.
+     * The frost round every enemy an Ice Wake holds, the shards of ice that just burst, the nest at its foot, and the
+     * birds over it while it is quiet; the missile in flight is a projectile.
      */
     void add(Tower tower, AerieTower aerie) {
         for (Vec2 held : aerie.iceWakes()) {
@@ -74,19 +78,70 @@ final class AerieEffectFrameBuilder {
                 this.shatter(mark, progress);
             }
         }
-        List<LoadedMissile> missiles = aerie.nestMissiles().stream()
-                .map(kind -> ProjectileFrameBuilder.loadedMissileOf(kind.look())).toList();
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
-        Vec2 top = TowerAnchors.of(TowerSpriteFrameBuilder.kindLookOf(aerie), tier,
-                TowerSpriteFrameBuilder.poseOf(aerie)).nestAt(tower.getX(), tower.getY(), this.scale);
-        this.nestLifts.put(new Vec2(tower.getX(), tower.getY()), tower.getY() - (float) top.y());
-        float lifeSeconds = TowerSpriteFrameBuilder.lifeSeconds(tower, this.animationSeconds);
-        if (!missiles.isEmpty()) {
-            this.frame.add(new MissileRingDraw((float) top.x(), (float) top.y(), NEST_RADIUS_CELLS * this.scale, missiles,
-                    aerie.ringRadians() + lifeSeconds * NEST_TURN,
-                    ProjectileFrameBuilder.MISSILE_LENGTH_CELLS * this.scale, aerie.releaseReady()));
+        TowerLook look = TowerSpriteFrameBuilder.kindLookOf(aerie);
+        this.nest(tower, aerie, look, tier);
+        Vec2 top = TowerAnchors.of(look, tier, TowerPose.idle()).nestAt(tower.getX(), tower.getY(), this.scale);
+        this.flock(tower, aerie, tier, top, TowerSpriteFrameBuilder.lifeSeconds(tower, this.animationSeconds));
+    }
+
+    /**
+     * The nest at an Aerie's foot, a place for every missile its own nest holds when full, and where its missiles leave
+     * it: the egg sending one, or the egg whose missile leaves next.
+     */
+    private void nest(Tower tower, AerieTower aerie, TowerLook look, int tier) {
+        int places = Math.clamp(aerie.nestPlaces(), 1, NestClutch.MOST_PLACES);
+        OptionalInt sent = aerie.ticksSinceLaunch(this.gameTime, SENDING_TICKS);
+        Optional<MissileKind> kind = aerie.lastLaunched();
+        Optional<NestEgg> sending = sent.isPresent() && kind.isPresent()
+                ? Optional.of(new NestEgg(ProjectileFrameBuilder.loadedMissileOf(kind.get().look()),
+                        NestEgg.State.SENDING, Math.min(1f, this.frame.progressOf(sent.getAsInt(), SENDING_TICKS))))
+                : Optional.empty();
+        NestEgg[] eggs = placesOf(places, aerie.nestMissiles(), sending);
+        float x = tower.getX();
+        float y = tower.getY();
+        this.frame.add(new NestDraw(look, tier, x, y, List.of(eggs), aerie.releaseReady(), aerie.hatching() ? 1f : 0f));
+        NestClutch clutch = NestClutch.of(look, tier, places);
+        NestClutch.Egg leaving = clutch.eggs().get(leavingRank(eggs));
+        this.nestLaunches.put(new Vec2(x, y), new Vec2(x + leaving.x() * this.scale,
+                y + (leaving.y() - TowerAnchors.LIFT * (clutch.z() + NestClutch.CLIMB)) * this.scale));
+    }
+
+    /**
+     * Each of the nest's {@code places}, the clutch's front first: the missiles it holds at the back, the next to leave
+     * foremost, so the eggs behind stay where they lie as it leaves; the places spent in front of them, where the eye
+     * finds them first, the one just {@code sending} its missile nearest the eggs.
+     */
+    static NestEgg[] placesOf(int places, List<MissileKind> held, Optional<NestEgg> sending) {
+        int holding = Math.min(held.size(), places);
+        int empty = places - holding;
+        NestEgg[] eggs = new NestEgg[places];
+        for (int rank = 0; rank < places; rank++) {
+            eggs[rank] = rank < empty ? EMPTY
+                    : HELD[ProjectileFrameBuilder.loadedMissileOf(held.get(rank - empty).look()).ordinal()];
         }
-        this.flock(tower, aerie, tier, top, lifeSeconds);
+        if (empty > 0 && sending.isPresent()) {
+            eggs[empty - 1] = sending.get();
+        }
+        return eggs;
+    }
+
+    /** The place the nest's missiles leave from: the egg sending one, else the one whose missile leaves next. */
+    private static int leavingRank(NestEgg[] eggs) {
+        for (int rank = 0; rank < eggs.length; rank++) {
+            if (eggs[rank].state() != NestEgg.State.EMPTY) {
+                return rank;
+            }
+        }
+        return eggs.length - 1;
+    }
+
+    private static NestEgg[] held() {
+        NestEgg[] held = new NestEgg[LoadedMissile.values().length];
+        for (LoadedMissile kind : LoadedMissile.values()) {
+            held[kind.ordinal()] = new NestEgg(kind, NestEgg.State.HELD, 1f);
+        }
+        return held;
     }
 
     /** The birds over an Aerie: they come once it has been quiet a while and scatter when it fights. */
@@ -128,8 +183,8 @@ final class AerieEffectFrameBuilder {
         }
     }
 
-    /** How high each Aerie's nest circles over its centre, in pixels, keyed by that centre. */
-    Map<Vec2, Float> nestLifts() {
-        return Map.copyOf(this.nestLifts);
+    /** Where each Aerie's missiles leave its nest, in board pixels, keyed by the Aerie's centre. */
+    Map<Vec2, Vec2> nestLaunches() {
+        return Map.copyOf(this.nestLaunches);
     }
 }

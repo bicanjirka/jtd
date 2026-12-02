@@ -103,6 +103,11 @@ final class AerieBrood {
         return spec.release() != Release.NONE && this.brood.freezes == ReleaseMechanic.EVERY - 1;
     }
 
+    /** Whether a Hatching still has missiles to hatch. */
+    boolean hatching() {
+        return this.brood.nest.hatching();
+    }
+
     /** Freezes toward the next Release. */
     int freezes() {
         return this.brood.freezes;

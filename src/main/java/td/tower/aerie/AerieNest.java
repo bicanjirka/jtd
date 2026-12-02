@@ -74,6 +74,11 @@ final class AerieNest {
         this.hatchLeft += count;
     }
 
+    /** Whether missiles are left to hatch. */
+    public boolean hatching() {
+        return this.hatchLeft > 0;
+    }
+
     /** Whether a missile hatches this tick, one every {@code gapTicks} while any are left to hatch. */
     public boolean hatchesNow(int gapTicks) {
         if (this.hatchLeft == 0) {

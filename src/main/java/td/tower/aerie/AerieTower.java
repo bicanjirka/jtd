@@ -8,6 +8,7 @@ import td.projectile.MissileGuide;
 import td.projectile.MissileProjectile;
 import td.projectile.ProjectileRoster;
 import td.tower.BuffEmitter;
+import td.tower.MomentMemory;
 import td.tower.PrismMark;
 import td.tower.ShotArming;
 import td.tower.Tower;
@@ -85,6 +86,9 @@ public final class AerieTower implements TowerKind {
     private OptionalInt quietSince = OptionalInt.empty();
     /** The tick its present fight began; empty while it is quiet. */
     private OptionalInt fightingSince = OptionalInt.empty();
+    /** The tick its last missile left, and the kind it was, for the nest the board draws. */
+    private OptionalInt launchedAt = OptionalInt.empty();
+    private Optional<MissileKind> launchedKind = Optional.empty();
 
     AerieTower(TowerSite site, TurnClock clock, TowerStatPublisher published, ShotArming arming, TowerHits hits,
                EnemyRegistry enemies, ProjectileRoster projectiles) {
@@ -218,6 +222,8 @@ public final class AerieTower implements TowerKind {
     /** A missile of {@code kind} at {@code target}, leaving the ring at {@code slotRadians} along its orbit. */
     private void launch(MissileKind kind, EnemyMob target, double slotRadians) {
         Shot shot = new Shot(kind, this.arming.beginShot());
+        this.launchedAt = OptionalInt.of(this.clock.now());
+        this.launchedKind = Optional.of(kind);
         this.projectiles.add(new MissileProjectile(this.site.centerX(), this.site.centerY(), slotRadians + Math.PI / 2,
                 target, kind.flight(shot.stats(), this.site), new Guide(shot, target)));
     }
@@ -242,11 +248,6 @@ public final class AerieTower implements TowerKind {
         return this.ice.shatterMarks();
     }
 
-    /** Where the ring its nest sits on has turned to, in radians. */
-    public double ringRadians() {
-        return this.brood.ringRadians();
-    }
-
     /**
      * How long it has been quiet, or, while it fights, how long the quiet before this fight lasted; empty before its
      * first tick.
@@ -263,6 +264,36 @@ public final class AerieTower implements TowerKind {
     /** Whether the next freeze it lands sets off a Release. */
     public boolean releaseReady() {
         return this.brood.releaseReady(this.spec());
+    }
+
+    /** How many missiles its own nest holds when full, hatched ones apart. */
+    public int nestPlaces() {
+        return this.brood.capacity();
+    }
+
+    /** The ticks since its last missile left, while they are within {@code window}. */
+    public OptionalInt ticksSinceLaunch(int gameTime, int window) {
+        return MomentMemory.ticksSince(this.launchedAt, gameTime, window);
+    }
+
+    /** The kind of the last missile that left; empty before the first. */
+    public Optional<MissileKind> lastLaunched() {
+        return this.launchedKind;
+    }
+
+    /** Whether a Hatching still has missiles to hatch. */
+    public boolean hatching() {
+        return this.brood.hatching();
+    }
+
+    /** The freezes it counted toward its next Release. */
+    public int freezesTowardRelease() {
+        return this.brood.freezes();
+    }
+
+    /** How many freezes set off a Release; none while it owns no Release. */
+    public int releaseNeeds() {
+        return this.spec().release() == Release.NONE ? 0 : ReleaseMechanic.EVERY;
     }
 
     /** The second kind of missile its nest draws, its identity, once it took one. */

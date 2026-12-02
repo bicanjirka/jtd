@@ -23,11 +23,12 @@ class TowerFoundationsTest {
         for (TowerLook look : TowerLook.values()) {
             rows.put(look, look.name());
         }
-        rows.remove(TowerLook.AERIE);
+        TowerLook missing = drawnByFoundations().getFirst();
+        rows.remove(missing);
 
         assertThatThrownBy(() -> TowerFoundations.checkedComplete(rows))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining(TowerLook.AERIE.name());
+                .hasMessageContaining(missing.name());
     }
 
     @Test

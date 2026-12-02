@@ -130,9 +130,9 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         return this.mortar.boardFlash();
     }
 
-    /** How high each Aerie's nest circles over its centre, in pixels, keyed by that centre. */
-    public Map<Vec2, Float> nestLifts() {
-        return this.aerie.nestLifts();
+    /** Where each Aerie's missiles leave its nest, in board pixels, keyed by the Aerie's centre. */
+    public Map<Vec2, Vec2> nestLaunches() {
+        return this.aerie.nestLaunches();
     }
 
     public Void visitAerieTower(Tower tower, AerieTower aerie) {
