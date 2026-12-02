@@ -70,10 +70,20 @@ public final class Stamps {
      */
     public static void paintTurned(Graphics2D g2, Object look, float x, float y, double radians, double left,
             double top, double right, double bottom, Consumer<Graphics2D> drawing) {
+        paintTurned(g2, look, x, y, radians, 1.0, left, top, right, bottom, drawing);
+    }
+
+    /**
+     * Paints {@code drawing} turned as {@link #paintTurned} does and stretched by {@code stretch} along the way it is
+     * turned to: for what is kept in a few lengths and must end on a point.
+     */
+    public static void paintTurned(Graphics2D g2, Object look, float x, float y, double radians, double stretch,
+            double left, double top, double right, double bottom, Consumer<Graphics2D> drawing) {
         AffineTransform board = g2.getTransform();
         if (!isPlain(board)) {
             g2.translate(x, y);
             g2.rotate(radians);
+            g2.scale(stretch, 1.0);
             drawing.accept(g2);
             g2.setTransform(board);
             return;
@@ -83,6 +93,7 @@ public final class Stamps {
         AffineTransform turned = AffineTransform.getTranslateInstance(board.getTranslateX() + board.getScaleX() * x,
                 board.getTranslateY() + board.getScaleY() * y);
         turned.rotate(radians);
+        turned.scale(stretch, 1.0);
         turned.translate(-stamp.centreX(), -stamp.centreY());
         Object interpolation = g2.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
         g2.setTransform(new AffineTransform());

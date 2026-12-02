@@ -8,6 +8,7 @@ import td.ui.paint.GroundMarks;
 import td.ui.paint.Hud;
 import td.ui.paint.MarkerLooks;
 import td.ui.paint.RoleColors;
+import td.ui.paint.Stamps;
 import td.ui.render.BeamDraw;
 import td.ui.render.EffectLook;
 import td.ui.render.IceWakeDraw;
@@ -15,8 +16,10 @@ import td.ui.render.RingDraw;
 import td.ui.render.TowerStatusDraw;
 import td.ui.render.TracerDraw;
 
+import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
@@ -56,6 +59,8 @@ final class TowerStrokePainter {
     private static final float ARC_BODY_ALPHA = 0.75f;
     private static final float ARC_CORE_WIDTH = 0.55f;
     private static final float ARC_CORE_ALPHA = 0.95f;
+    /** A stretch of lightning is kept in lengths this many board pixels apart. */
+    private static final float ARC_LENGTH_STEP = 2f;
     /** A bead flying home: its tail's strength, its halo and its lamp, in its stroke's width. */
     private static final float BEAD_TAIL_ALPHA = 0.45f;
     private static final float BEAD_HALO = 4f;
@@ -106,14 +111,48 @@ final class TowerStrokePainter {
                         RAY_POOL_ALPHA * alpha);
             }
             case SPOTLIGHT -> spotlight(g2, beam, color);
-            case LIGHTNING -> {
-                stroke(g2, line, width * ARC_HALO_WIDTH, color, ARC_HALO_ALPHA * alpha);
-                stroke(g2, line, width * ARC_BODY_WIDTH, Hud.mix(color, Color.WHITE, 0.3f), ARC_BODY_ALPHA * alpha);
-                stroke(g2, line, Math.max(HAIRLINE, width * ARC_CORE_WIDTH), Color.WHITE, ARC_CORE_ALPHA * alpha);
-            }
+            case LIGHTNING -> lightning(g2, beam, color);
             case LINE -> stroke(g2, line, width, color, alpha);
         }
         g2.setStroke(defaultStroke);
+    }
+
+    /** What names a kept stretch of lightning: its colour, its stroke's width and its length in steps. */
+    private record ArcLook(int rgb, float width, int lengthSteps) {
+    }
+
+    /**
+     * A stretch of lightning from end to end: a picture kept per length step, turned and stretched onto its ends, since
+     * three strokes for each stretch of every bolt every frame was a quarter of a storm's paint. Its layers lie over one
+     * another, so it fades by the strength of its core.
+     */
+    private static void lightning(Graphics2D g2, BeamDraw beam, Color color) {
+        float alpha = Math.min(1f, beam.alpha());
+        float dx = beam.toX() - beam.fromX();
+        float dy = beam.toY() - beam.fromY();
+        float length = (float) Math.hypot(dx, dy);
+        if (alpha <= 0f || length <= 0f) {
+            return;
+        }
+        float width = beam.strokeWidth();
+        int steps = Math.max(1, Math.round(length / ARC_LENGTH_STEP));
+        float kept = steps * ARC_LENGTH_STEP;
+        float half = width * ARC_HALO_WIDTH / 2 + 1;
+        Composite composite = g2.getComposite();
+        g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, arcStrength(alpha) / arcStrength(1f)));
+        Stamps.paintTurned(g2, new ArcLook(color.getRGB(), width, steps), beam.fromX(), beam.fromY(), Math.atan2(dy, dx),
+                length / kept, -half, -half, kept + half, half, g -> {
+                    Line2D.Float line = new Line2D.Float(0f, 0f, kept, 0f);
+                    stroke(g, line, width * ARC_HALO_WIDTH, color, ARC_HALO_ALPHA);
+                    stroke(g, line, width * ARC_BODY_WIDTH, Hud.mix(color, Color.WHITE, 0.3f), ARC_BODY_ALPHA);
+                    stroke(g, line, Math.max(HAIRLINE, width * ARC_CORE_WIDTH), Color.WHITE, ARC_CORE_ALPHA);
+                });
+        g2.setComposite(composite);
+    }
+
+    /** How opaque an arc's core is where its halo, body and core lie over one another, each at {@code alpha}. */
+    private static float arcStrength(float alpha) {
+        return 1f - (1f - ARC_HALO_ALPHA * alpha) * (1f - ARC_BODY_ALPHA * alpha) * (1f - ARC_CORE_ALPHA * alpha);
     }
 
     /** A line {@code width} across in {@code color}, its own opacity scaled by {@code alpha}. */
