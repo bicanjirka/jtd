@@ -49,6 +49,8 @@ final class AerieWorks implements WorkDesign {
 
     /** How high the plain Aerie's socket stands over its footing. */
     private static final double SOCKET = 0.07;
+    /** The socket's lip is the tier's trim from Tier II. */
+    private static final int TRIM_FROM = 2;
     /** A tip flashes while a shot has thrown it back this far: the first moments after a missile left. */
     private static final float FLASH_RECOIL = 0.6f;
     /** A tip that flashes or waits on a Release glows this far, and its white core is this wide, in cells. */
@@ -179,6 +181,9 @@ final class AerieWorks implements WorkDesign {
         Color deep = mix(AERIE, AERIE_DEEP, 0.55);
         w.lamp(0, 0, z + 0.004, 0.19 * k, HOLLOW);
         w.drum(0, 0, z, z + SOCKET, 0.15 * k, 0.13 * k, deep, mix(deep, Color.WHITE, 0.12));
+        if (p.tier() >= TRIM_FROM) {
+            w.limb(0, 0, z + SOCKET - 0.012, 0.134 * k, 0, 0, z + SOCKET + 0.004, 0.132 * k, WorkFooting.trim(p.tier()));
+        }
         z += SOCKET;
         if (p.tier() >= 2) {
             int ring = p.tier() >= 3 ? 6 : 4;

@@ -68,6 +68,8 @@ final class ScorcherWorks implements WorkDesign {
     /** How strong a halo baked into the body burns awake, and asleep. */
     private static final double HALO_AWAKE = 0.32;
     private static final double HALO_ASLEEP = 0.1;
+    /** The nozzle's mouth is the tier's trim from Tier II. */
+    private static final int TRIM_FROM = 2;
 
     private final boolean soul;
 
@@ -281,7 +283,7 @@ final class ScorcherWorks implements WorkDesign {
         BeingSketch head = new BeingSketch();
         double k = t.k;
         double h = t.h;
-        Color metal = this.metalOf();
+        Color metal = pose.tier() >= TRIM_FROM ? WorkFooting.trim(pose.tier()) : this.metalOf();
         Nozzle n = Nozzle.of(pose.has(TowerCue.LONG_BARREL), northOf(pose));
         double tip = n.tip;
         double hm = h - n.drop * (tip - 0.17) / tip;
