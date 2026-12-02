@@ -11,8 +11,8 @@ import java.awt.geom.Path2D;
 import java.util.List;
 
 /**
- * A tower's idle lights, the only part of a still tower painted live: each breathes, flickers, glints, sweeps, sparks,
- * swirls or climbs as a rune on the wall clock, where its look's foundation puts it.
+ * A tower's idle lights, the only part of a still tower painted live: each breathes, flickers, glints, sweeps, sparks
+ * or swirls on the wall clock, where its look's foundation puts it.
  */
 final class TowerLightArt {
 
@@ -71,8 +71,6 @@ final class TowerLightArt {
                     g2.fill(ray(x, y, radius, turn));
                     g2.fill(ray(x, y, radius, turn + Math.PI));
                 }
-                case RUNE -> TowerLifeArt.rune(g2, x, y, radius, light.color(), seconds,
-                        (tower.centerY() - y) / (double) scale);
             }
         }
     }

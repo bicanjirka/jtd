@@ -2,8 +2,10 @@ package td.ui.tower;
 
 import td.tower.Tower;
 import td.tower.obelisk.ObeliskTower;
+import td.tower.obelisk.ShadowHit;
 import td.tower.obelisk.StoneLook;
 import td.ui.paint.MomentLength;
+import td.ui.render.EffectLook;
 import td.ui.render.RingDraw;
 import td.ui.render.ShadowDraw;
 import td.ui.render.WardOutlineDraw;
@@ -12,8 +14,12 @@ import td.util.ThreadConfined;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalInt;
 
-/** Builds what an Obelisk shows over its field: a Ward's rune circle, the knell's ring and the Sundial's veil. */
+/**
+ * Builds what an Obelisk shows over its field: a Ward's rune circle, the knell's ring, the Sundial's veil and a flash
+ * where the shadow strikes, wider where a field deepens the strike.
+ */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class ObeliskEffectFrameBuilder {
 
@@ -23,6 +29,11 @@ final class ObeliskEffectFrameBuilder {
     private static final int KNELL_RING_TICKS = MomentLength.BEAT.ticks();
     /** The veil keeps its strength for most of its turn and fades over the rest. */
     private static final float SHADOW_FADE_SHARE = 0.3f;
+    /** A strike's flash opens from this share of its reach to all of it as it fades. */
+    private static final int STRIKE_TICKS = MomentLength.QUICK.ticks();
+    private static final float STRIKE_CELLS = 0.42f;
+    private static final float DEEP_STRIKE_CELLS = 0.68f;
+    private static final float STRIKE_OPENS_FROM = 0.35f;
 
     private final SharedEffectFrameBuilder frame;
     private final int scale;
@@ -55,6 +66,24 @@ final class ObeliskEffectFrameBuilder {
             float alpha = Math.min(1f, obelisk.shadowShareLeft() / SHADOW_FADE_SHARE);
             this.frame.add(new ShadowDraw(x, y, (float) obelisk.shadowRadians(this.interpolationAlpha),
                     obelisk.shadowReach(), this.scale, alpha, field, obelisk.stoneLook() == StoneLook.UMBRA));
+        }
+        this.strikes(obelisk.shadowStrikes().recent());
+    }
+
+    /** A flash round each enemy the shadow struck a moment ago, opening and fading. */
+    private void strikes(List<ShadowHit> hits) {
+        for (int i = 0; i < hits.size(); i++) {
+            ShadowHit hit = hits.get(i);
+            OptionalInt since = hit.ticksSince(this.gameTime, STRIKE_TICKS);
+            if (since.isEmpty()) {
+                continue;
+            }
+            float progress = Math.min(1f, (since.getAsInt() + (float) this.interpolationAlpha) / STRIKE_TICKS);
+            boolean deep = hit.factor() > 1f;
+            float reach = this.scale * (deep ? DEEP_STRIKE_CELLS : STRIKE_CELLS);
+            float opened = (float) ImpactSite.stepped(STRIKE_OPENS_FROM + (1f - STRIKE_OPENS_FROM) * progress);
+            this.frame.add(new RingDraw(deep ? EffectLook.SHADOW_STRIKE_DEEP : EffectLook.SHADOW_STRIKE, (float) hit.at().x(),
+                    (float) hit.at().y(), reach * opened, 1f - progress));
         }
     }
 

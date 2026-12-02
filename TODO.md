@@ -320,19 +320,6 @@ sweep finds them again; they stay until the node lands or the plan is dropped.
   with the tests that alone reach it. The load stats and the buff duration then leave the sheet rows and
   `td/tower/CLAUDE.md` too.
 
-### The Obelisk's smallest cues are not drawn
-
-The feature doc's look has three cues the board does not show yet: a thin ripple from an enemy each time it gains a
-stack of Toll, a small flash on an enemy the Sundial's shadow hits (larger inside an Umbra field), and Deep Toll's
-rune glowing hotter while it holds an enemy past a plain field's Toll. The stone, its field, the veil, the knell and
-the Toll ring all draw.
-
-- **Where:** `td.ui.enemy.EnemySignFrameBuilder` (the Toll ring), `td.ui.tower.ObeliskEffectFrameBuilder.add`,
-  `td.ui.tower.TowerSpriteFrameBuilder.poseOf(ObeliskTower, int)`, `td.ui.tower.ObeliskFoundation.obelisk`.
-- **Approach:** the ripple and the flash follow the timed-visual idiom: the enemy records the tick it last gained a
-  stack and the tower the tick and place of each shadow hit, answered as an `OptionalInt`; Deep Toll's glow is a
-  `TowerCue` the pose sends when the tower's `ObeliskSpec.deepToll()` and the field holds an enemy past the plain cap.
-
 ### No tower denies heals or shields along a whole lane
 
 No wave needs anti-sustain yet. On The Amber Hive (8 seeds) the strong player brings no anti-sustain node to the Brood

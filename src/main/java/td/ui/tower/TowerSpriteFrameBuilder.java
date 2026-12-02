@@ -197,11 +197,15 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     }
 
     /**
-     * The pose an Obelisk is in: its runes bright while it holds an enemy at full Toll; as it rings, thrown about and
-     * settling over the knell's moment.
+     * The pose an Obelisk is in: its rune bright while it holds an enemy at full Toll, hotter past a plain field's; its
+     * beat while its shadow turns; as it rings, thrown about and settling over the knell's moment.
      */
     static TowerPose poseOf(ObeliskTower tower, int gameTime) {
-        TowerPose pose = TowerPose.idle().with(TowerCue.CHARGED, tower.holdsFullToll());
+        TowerPose pose = TowerPose.idle().with(TowerCue.CHARGED, tower.holdsFullToll())
+                .with(TowerCue.DEEP_TOLL, tower.holdsPastPlainToll());
+        if (tower.isCastingShadow()) {
+            pose = pose.withBeat(ObeliskWorks.SHADOW_BEAT);
+        }
         int since = tower.ticksSinceKnell(gameTime);
         return since < KNELL_TICKS ? pose.reloading(since / (float) KNELL_TICKS) : pose;
     }
@@ -517,8 +521,10 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         return null;
     }
 
+    /** While its shadow turns, the stone faces where the shadow falls. */
     public Void visitObeliskTower(Tower tower, ObeliskTower obelisk) {
-        this.sprite(tower, kindLookOf(obelisk), poseOf(obelisk, this.gameTime));
+        this.sprite(tower, kindLookOf(obelisk), poseOf(obelisk, this.gameTime),
+                obelisk.isCastingShadow() ? obelisk.shadowRadians(this.interpolationAlpha) : 0.0);
         return null;
     }
 

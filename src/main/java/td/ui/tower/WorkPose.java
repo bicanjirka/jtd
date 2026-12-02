@@ -29,7 +29,7 @@ public record WorkPose(TowerLook look, int tier, Stance stance, Set<TowerCue> cu
     private static final Set<TowerCue> TOGGLING = Set.of(TowerCue.SILVER_ROUND, TowerCue.HOLLOW_POINT,
             TowerCue.FOURTH_SHOT, TowerCue.EXECUTABLE, TowerCue.CHARGED, TowerCue.ARC_PRIMED, TowerCue.KEEN_FOCUS,
             TowerCue.HEADHUNTER, TowerCue.RELEASE_READY, TowerCue.STREAMING, TowerCue.NUKE_LOADED, TowerCue.VOLLEY,
-            TowerCue.FRENZY);
+            TowerCue.FRENZY, TowerCue.DEEP_TOLL);
 
     /** Asleep between waves, awake while one runs. */
     public enum Stance {

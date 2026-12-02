@@ -184,6 +184,8 @@ public final class EffectLooks {
         colors.put(EffectLook.FLINT_STONE, new Color(0x4a4e5a));
         colors.put(EffectLook.SHARP_STONE, new Color(0xf0f0f4));
         colors.put(EffectLook.HARD_STONE, new Color(0x6a6e78));
+        colors.put(EffectLook.SHADOW_STRIKE, new Color(0xd8ccff));
+        colors.put(EffectLook.SHADOW_STRIKE_DEEP, new Color(0xb79cff));
         return colors;
     }
 }

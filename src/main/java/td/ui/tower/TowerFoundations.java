@@ -4,7 +4,6 @@ import td.ui.paint.Tones;
 import td.ui.paint.TowerLooks;
 import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
-import td.ui.tower.ObeliskFoundation.Rune;
 import td.util.ThreadConfined;
 
 import java.awt.Color;
@@ -74,9 +73,7 @@ final class TowerFoundations {
         /** A four-point star that flashes once in a while. */
         GLINT,
         /** A pale ray that turns round its centre. */
-        SWEEP,
-        /** A rune's glow, lit by a wave that climbs the stone. */
-        RUNE
+        SWEEP
     }
 
     /** One part: a shape whose foot stands {@code z0} up, {@code height} tall, in its three tones or one colour. */
@@ -232,10 +229,6 @@ final class TowerFoundations {
 
     private static Map<TowerLook, Row> rows() {
         Map<TowerLook, Row> rows = new EnumMap<>(TowerLook.class);
-        rows.put(TowerLook.OBELISK, Row.posed((tier, pose) -> ObeliskFoundation.obelisk(tier, pose, Rune.OBELISK)));
-        rows.put(TowerLook.BURDEN, Row.posed((tier, pose) -> ObeliskFoundation.obelisk(tier, pose, Rune.BURDEN)));
-        rows.put(TowerLook.GRAVITY, Row.posed((tier, pose) -> ObeliskFoundation.obelisk(tier, pose, Rune.GRAVITY)));
-        rows.put(TowerLook.UMBRA, Row.posed((tier, pose) -> ObeliskFoundation.obelisk(tier, pose, Rune.UMBRA)));
         rows.put(TowerLook.BEACON, Row.posed(BeaconFoundation::beacon));
         return rows;
     }

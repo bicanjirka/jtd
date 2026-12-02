@@ -267,15 +267,17 @@ final class WorkSprites {
     }
 
     /**
-     * The marks under the head ({@code under}: those that trail behind it while it faces the viewer) or over it (every
-     * other).
+     * The marks under the head ({@code under}: those beyond it, and those that trail behind it while it faces the
+     * viewer) or over it (every other), each moved off the head's place as far as it stands off it.
      */
     private static void paintMarks(Graphics2D g2, List<WorkMark> marks, Placement at, SceneLight light, float alpha,
                                    boolean facesViewer, boolean under) {
         for (int i = 0; i < marks.size(); i++) {
             WorkMark mark = marks.get(i);
             if (mark.beneath(facesViewer) == under) {
-                PICTURES.paint(g2, artOf(mark.being()), at, Skin.SOLID, light, alpha);
+                Placement placed = mark.moved() ? at.slid((float) (mark.x() * at.scale()),
+                        (float) ((mark.y() - TowerAnchors.LIFT * mark.z() * at.scaleY()) * at.scale())) : at;
+                PICTURES.paint(g2, artOf(mark.being()), placed, Skin.SOLID, light, alpha);
             }
         }
     }
