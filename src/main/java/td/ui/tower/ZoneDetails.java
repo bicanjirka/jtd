@@ -1,5 +1,6 @@
 package td.ui.tower;
 
+import td.ui.paint.FieldRule;
 import td.ui.paint.KeptPatches;
 import td.ui.paint.ZoneLooks;
 import td.ui.render.ZoneLook;
@@ -15,17 +16,17 @@ import java.util.Set;
  */
 final class ZoneDetails {
 
-    private static final Map<ZoneLook, KeptPatches.Drawing> ROWS = checkedComplete(rows());
+    private static final Map<ZoneLook, KeptPatches.Layer> ROWS = checkedComplete(rows());
 
     private ZoneDetails() {
     }
 
     /** How a patch of {@code look} lies on the ground. */
-    static KeptPatches.Drawing of(ZoneLook look) {
+    static KeptPatches.Layer of(ZoneLook look) {
         return ROWS.get(look);
     }
 
-    private static Map<ZoneLook, KeptPatches.Drawing> checkedComplete(Map<ZoneLook, KeptPatches.Drawing> rows) {
+    private static Map<ZoneLook, KeptPatches.Layer> checkedComplete(Map<ZoneLook, KeptPatches.Layer> rows) {
         Set<ZoneLook> missing = EnumSet.allOf(ZoneLook.class);
         missing.removeAll(rows.keySet());
         if (!missing.isEmpty()) {
@@ -34,21 +35,27 @@ final class ZoneDetails {
         return rows;
     }
 
-    private static Map<ZoneLook, KeptPatches.Drawing> rows() {
-        Map<ZoneLook, KeptPatches.Drawing> rows = new EnumMap<>(ZoneLook.class);
-        rows.put(ZoneLook.BURNING, GroundArt::burning);
-        rows.put(ZoneLook.TAR, GroundArt::tar);
-        rows.put(ZoneLook.FROST, GroundArt::frost);
-        rows.put(ZoneLook.FALLOUT, ZonePainter::paintField);
-        rows.put(ZoneLook.FLARE, ZonePainter::paintFlarePool);
-        rows.put(ZoneLook.HEALING, ZonePainter::paintField);
-        rows.put(ZoneLook.HASTE, ZonePainter::paintField);
-        rows.put(ZoneLook.WARD, ZonePainter::paintField);
-        rows.put(ZoneLook.BLINDING, ZonePainter::paintField);
-        rows.put(ZoneLook.FIELD, ZonePainter::paintField);
-        rows.put(ZoneLook.FIELD_BURDEN, ZonePainter::paintField);
-        rows.put(ZoneLook.FIELD_GRAVITY, ZonePainter::paintGravityField);
-        rows.put(ZoneLook.FIELD_UMBRA, ZonePainter::paintField);
+    private static Map<ZoneLook, KeptPatches.Layer> rows() {
+        Map<ZoneLook, KeptPatches.Layer> rows = new EnumMap<>(ZoneLook.class);
+        rows.put(ZoneLook.BURNING, KeptPatches.Layer.of(GroundArt.BURNING, GroundArt::burning));
+        rows.put(ZoneLook.TAR, KeptPatches.Layer.of(GroundArt.TAR, GroundArt::tar));
+        rows.put(ZoneLook.FROST, KeptPatches.Layer.of(GroundArt.FROST, GroundArt::frost));
+        rows.put(ZoneLook.FALLOUT, KeptPatches.Layer.of(plain(ZoneLook.FALLOUT)));
+        rows.put(ZoneLook.FLARE, KeptPatches.Layer.of(plain(ZoneLook.FLARE), ZonePainter::paintFlarePool));
+        rows.put(ZoneLook.HEALING, KeptPatches.Layer.of(plain(ZoneLook.HEALING)));
+        rows.put(ZoneLook.HASTE, KeptPatches.Layer.of(plain(ZoneLook.HASTE)));
+        rows.put(ZoneLook.WARD, KeptPatches.Layer.of(plain(ZoneLook.WARD)));
+        rows.put(ZoneLook.BLINDING, KeptPatches.Layer.of(plain(ZoneLook.BLINDING)));
+        rows.put(ZoneLook.FIELD, KeptPatches.Layer.of(plain(ZoneLook.FIELD)));
+        rows.put(ZoneLook.FIELD_BURDEN, KeptPatches.Layer.of(plain(ZoneLook.FIELD_BURDEN)));
+        rows.put(ZoneLook.FIELD_GRAVITY, KeptPatches.Layer.of(plain(ZoneLook.FIELD_GRAVITY), ZonePainter::paintGravityWell));
+        rows.put(ZoneLook.FIELD_UMBRA, KeptPatches.Layer.of(plain(ZoneLook.FIELD_UMBRA)));
         return rows;
+    }
+
+    /** A plain field in its look's colour. */
+    private static FieldRule plain(ZoneLook look) {
+        ZoneLooks.Row row = ZoneLooks.of(look);
+        return FieldRule.of(row.color(), row.fillAlpha());
     }
 }

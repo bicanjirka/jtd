@@ -1,7 +1,6 @@
 package td.ui.tower;
 
-import td.ui.paint.ColorAlpha;
-import td.ui.render.ZoneArcDraw;
+import td.ui.paint.FieldRule;
 import td.ui.render.ZoneDraw;
 import td.ui.render.ZoneGroundPieceDraw;
 import td.ui.render.ZonePatchDraw;
@@ -9,30 +8,16 @@ import td.ui.render.ZonePatchDraw;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.RenderingHints;
 import java.awt.Stroke;
-import java.awt.geom.Arc2D;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
-import java.awt.geom.Path2D;
 
 /**
- * What lies on a zone's ground, drawn once into its kept patch: every field's rule (fainter in its middle, a soft band
- * inside its edge and a hairline on it, one even fill however many discs overlap), and the still layer of a Mortar's
- * payload grounds: burning jelly glowing, a glossy pool of tar, a sheet of rimed frost. Nothing here moves: what moves
- * on a zone stands on it ({@link ZonePieces}).
+ * The still layer of a Mortar's payload grounds, drawn once into its kept patch: each one's field, and what lies on it:
+ * burning jelly glowing, a glossy pool of tar, a sheet of rimed frost. Nothing here moves: what moves on a zone stands
+ * on it ({@link ZonePieces}).
  */
 public final class GroundArt {
-
-    /**
-     * A patch is fainter in its middle than at its edge: the fill is this share of the patch's alpha, and the rest lies
-     * in a soft band inside the outline, so the patch reads as soft while its thin edge line still says where it ends.
-     */
-    private static final float CENTRE_SHARE = 0.55f;
-    private static final float BAND_CELLS = 0.3f;
-    private static final float HAIRLINE_CELLS = 0.025f;
-    private static final float HAIRLINE_LEAST = 0.8f;
-    private static final int EDGE_ALPHA = 95;
 
     private static final Color BURNING_FIELD = new Color(0x592d14);
     private static final Color BURNING_EDGE = new Color(0x954c1d);
@@ -46,70 +31,18 @@ public final class GroundArt {
     private static final Color FROST_EDGE = new Color(0xe6f8ff);
     private static final Color RIME = new Color(0xf0faff);
 
+    static final FieldRule BURNING = FieldRule.of(BURNING_FIELD, 158).withRim(BURNING_EDGE, 128);
+    static final FieldRule TAR = FieldRule.of(TAR_FIELD, 225).withRim(TAR_EDGE, 150);
+    static final FieldRule FROST = FieldRule.of(FROST_FIELD, 128).withRim(FROST_EDGE, 150);
+
     private static final int EMBERS = 6;
     private static final int FERNS = 6;
 
     private GroundArt() {
     }
 
-    /**
-     * The field's rule for one patch in {@code color} at {@code alpha}, its hairline in {@code edge} at {@code edgeAlpha},
-     * {@code unit} pixels to a cell. The band is stroked inside each arc of the outline, not clipped to the patch, so it
-     * stays within its own disc and so within the patch.
-     */
-    static void ground(Graphics2D g2, ZonePatchDraw patch, int unit, Color color, int alpha, Color edge, int edgeAlpha) {
-        Path2D discs = new Path2D.Float(Path2D.WIND_NON_ZERO);
-        for (ZoneDraw zone : patch.discs()) {
-            float r = zone.radius();
-            discs.append(new Ellipse2D.Float(zone.centerX() - r, zone.centerY() - r, r * 2, r * 2), false);
-        }
-        // The fill and the band are faint and the hairline lies over their edge, so they are filled without
-        // antialiasing: a patch is drawn again whenever one of its discs changes, and the coverage is its dearest part.
-        Object antialiasing = g2.getRenderingHint(RenderingHints.KEY_ANTIALIASING);
-        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
-        g2.setColor(ColorAlpha.withAlpha(color, Math.round(alpha * CENTRE_SHARE)));
-        g2.fill(discs);
-        Stroke stroke = g2.getStroke();
-        float band = BAND_CELLS * unit;
-        for (ZoneArcDraw arc : patch.edge()) {
-            band = Math.min(band, arc.radius());
-        }
-        g2.setStroke(new BasicStroke(band, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
-        g2.setColor(ColorAlpha.withAlpha(color, Math.round(alpha * (1 - CENTRE_SHARE))));
-        g2.draw(outline(patch, band / 2));
-        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, antialiasing);
-        g2.setStroke(new BasicStroke(Math.max(HAIRLINE_LEAST, HAIRLINE_CELLS * unit), BasicStroke.CAP_ROUND,
-                BasicStroke.JOIN_ROUND));
-        g2.setColor(ColorAlpha.withAlpha(edge, edgeAlpha));
-        g2.draw(outline(patch, 0f));
-        g2.setStroke(stroke);
-    }
-
-    /** {@link #ground} in one colour, its hairline at the board's usual strength. */
-    static void ground(Graphics2D g2, ZonePatchDraw patch, int unit, Color color, int alpha) {
-        ground(g2, patch, unit, color, alpha, color, EDGE_ALPHA);
-    }
-
-    /**
-     * The patch's outline, {@code inset} pixels inside each arc. An inset arc runs on past each end, still within its own
-     * disc, so where two rims meet their bands overlap instead of leaving a notch between them.
-     */
-    private static Path2D outline(ZonePatchDraw patch, float inset) {
-        Path2D edge = new Path2D.Float(Path2D.WIND_NON_ZERO);
-        for (ZoneArcDraw arc : patch.edge()) {
-            float r = Math.max(0f, arc.radius() - inset);
-            double past = r > 0f ? inset / r : 0;
-            double sweep = Math.min(Math.TAU, arc.sweepRadians() + 2 * past);
-            double start = arc.startRadians() - (sweep - arc.sweepRadians()) / 2;
-            edge.append(new Arc2D.Float(arc.centerX() - r, arc.centerY() - r, r * 2, r * 2, (float) -Math.toDegrees(start),
-                    (float) -Math.toDegrees(sweep), Arc2D.OPEN), false);
-        }
-        return edge;
-    }
-
     /** Burning jelly: a dark ember field glowing faintly from within, a few embers lying in it. */
     static void burning(Graphics2D g2, ZonePatchDraw patch, int unit) {
-        ground(g2, patch, unit, BURNING_FIELD, 158, BURNING_EDGE, 128);
         for (ZoneDraw zone : patch.discs()) {
             TowerLifeArt.glow(g2, zone.centerX(), zone.centerY(), zone.radius() * 0.75, BURNING_GLOW, 0.16);
             int seed = seedOf(zone);
@@ -122,7 +55,6 @@ public final class GroundArt {
 
     /** A thick, glossy pool: a sheen on its lit side. */
     static void tar(Graphics2D g2, ZonePatchDraw patch, int unit) {
-        ground(g2, patch, unit, TAR_FIELD, 225, TAR_EDGE, 150);
         for (ZoneDraw zone : patch.discs()) {
             double r = zone.radius();
             g2.setColor(ParticleArt.faded(TAR_SHEEN, 0.28));
@@ -134,7 +66,6 @@ public final class GroundArt {
 
     /** A sheet of frost: fern-like rime grown out from where the shell landed. */
     static void frost(Graphics2D g2, ZonePatchDraw patch, int unit) {
-        ground(g2, patch, unit, FROST_FIELD, 128, FROST_EDGE, 150);
         Stroke stroke = g2.getStroke();
         g2.setStroke(new BasicStroke(Math.max(1f, unit * 0.02f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.setColor(ParticleArt.faded(RIME, 0.18));

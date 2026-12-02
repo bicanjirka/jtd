@@ -31,9 +31,6 @@ public final class ZonePainter {
     private static final float GRAVITY_WELL_SHARE = 0.8f;
     private static final float FLARE_POOL_SHARE = 0.9f;
     private static final float FLARE_POOL_ALPHA = 0.3f;
-    /** How far past its discs a patch's picture reaches, in cells: its hairline's width. */
-    private static final float EDGE_REACH_CELLS = 0.05f;
-    private static final float EDGE_REACH_LEAST = 1.5f;
     /** A tar bubble swells over this share of its cycle and pops over the rest; it never starts smaller than this. */
     private static final float SWELL_SHARE = 0.8f;
     private static final float SWELL_LEAST = 0.3f;
@@ -56,8 +53,7 @@ public final class ZonePainter {
 
     /** One patch on the floor, from its kept picture of what lies on it. */
     public void paintPatch(Graphics2D g2, ZonePatchDraw patch, int scale, SceneLight light) {
-        this.keptPatches.paint(g2, patch, scale, Math.max(EDGE_REACH_LEAST, EDGE_REACH_CELLS * scale),
-                ZoneDetails.of(patch.look()));
+        this.keptPatches.paint(g2, patch, scale, ZoneDetails.of(patch.look()));
     }
 
     /** Forgets the kept pictures this frame didn't paint. Call once a frame is painted. */
@@ -109,25 +105,16 @@ public final class ZonePainter {
                 standing.y() - lift * scale, size, scale, light, alpha, pose);
     }
 
-    /** A plain field in its look's colour. */
-    static void paintField(Graphics2D g2, ZonePatchDraw patch, int unit) {
-        ZoneLooks.Row row = ZoneLooks.of(patch.look());
-        GroundArt.ground(g2, patch, unit, row.color(), row.fillAlpha());
-    }
-
     /** A flare's field is a pool of its light. */
     static void paintFlarePool(Graphics2D g2, ZonePatchDraw patch, int unit) {
-        paintField(g2, patch, unit);
         Color light = ZoneLooks.color(patch.look());
         for (ZoneDraw zone : patch.discs()) {
-            Glows.paint(g2, zone.centerX(), zone.centerY(), zone.radius() * FLARE_POOL_SHARE, light,
-                    FLARE_POOL_ALPHA * zone.fade());
+            Glows.paint(g2, zone.centerX(), zone.centerY(), zone.radius() * FLARE_POOL_SHARE, light, FLARE_POOL_ALPHA);
         }
     }
 
     /** A Gravity field darkens toward its stone. */
-    static void paintGravityField(Graphics2D g2, ZonePatchDraw patch, int unit) {
-        paintField(g2, patch, unit);
+    static void paintGravityWell(Graphics2D g2, ZonePatchDraw patch, int unit) {
         for (ZoneDraw zone : patch.discs()) {
             float r = zone.radius() * GRAVITY_WELL_SHARE;
             g2.setPaint(new RadialGradientPaint(zone.centerX(), zone.centerY(), r, new float[]{0f, 1f},

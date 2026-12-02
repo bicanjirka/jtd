@@ -1,29 +1,32 @@
 package td.ui.paint;
 
-import td.ui.render.ZoneArcDraw;
 import td.ui.render.ZoneDraw;
+import td.ui.render.ZoneLook;
 import td.ui.render.ZonePatchDraw;
 import td.util.ThreadConfined;
 
-import java.awt.AlphaComposite;
+import java.awt.BasicStroke;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
+import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Area;
+import java.awt.geom.Ellipse2D;
 import java.awt.image.BufferedImage;
+import java.nio.FloatBuffer;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
-import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.Optional;
 
 /**
  * Pictures of the ground patches that stay as they are from frame to frame, each drawn once into an image the size of
- * the patch on screen and placed whole while it stays the same. A patch is kept only while frames still draw it. What
- * its drawing reads of a disc's clock is drawn as it was when kept, so only what lies still may be drawn into it.
+ * the patch on screen and placed whole while it stays the same. A patch is kept only while frames still draw it. A
+ * picture is kept by its discs' places and radii alone, so only what lies still, and is told by those, may be drawn
+ * into it.
  * <p>
  * A patch that changes is drawn again into the picture of one that has gone, when one is large enough: a fresh image
  * the size of a patch every time one changes would cost more than drawing into it.
@@ -31,27 +34,64 @@ import java.util.Set;
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class KeptPatches {
 
-    private static final int PADDING = 3;
+    private static final int PADDING = 2;
     private static final long TRANSLATE_STEPS = 16;
+    /** Pictures come in sizes of this many pixels a side, so a patch that grew a little still fits one let go. */
+    private static final int SIZE_STEP = 64;
     /** A spare picture is taken for a patch only if it is at most this many times the patch's area. */
-    private static final int SPARE_WASTE = 2;
+    private static final int SPARE_WASTE = 3;
     /** Spare pictures not taken within this many frames are let go, and never more than this many pixels are spare. */
     private static final int SPARE_FRAMES = 30;
     private static final long SPARE_PIXELS = 8_000_000L;
 
-    private Map<Key, Kept> kept = new HashMap<>();
-    private Map<Key, Kept> drawn = new HashMap<>();
+    private final DiscUnionRasterizer rasterizer = new DiscUnionRasterizer();
     private final List<Spare> spares = new ArrayList<>();
 
-    /** Draws a patch's still layer: what lies on it, {@code unit} pixels to a cell. */
+    private Map<Key, Kept> kept = new HashMap<>();
+    private Map<Key, Kept> drawn = new HashMap<>();
+
+    /** Draws what lies on a patch's field, {@code unit} pixels to a cell. It may read only where the discs lie. */
     @FunctionalInterface
     public interface Drawing {
         void draw(Graphics2D g2, ZonePatchDraw patch, int unit);
     }
 
-    /** A patch without its discs' clock: a kept picture holds only what lies still. */
-    /** {@code steps} holds where in its pixel the board starts, across and down, in steps of a pixel. */
-    private record Key(ZonePatchDraw still, int unit, double scale, long steps) {
+    /** A patch's still layer: its field, and what lies on it if anything does. */
+    public record Layer(FieldRule field, Optional<Drawing> lying) {
+
+        public static Layer of(FieldRule field) {
+            return new Layer(field, Optional.empty());
+        }
+
+        public static Layer of(FieldRule field, Drawing lying) {
+            return new Layer(field, Optional.of(lying));
+        }
+    }
+
+    /**
+     * What a kept picture shows: a look's discs at a zoom. {@code discs} holds each disc's centre and radius, three
+     * numbers a disc, in a buffer because a buffer is equal to another by its numbers.
+     */
+    private record Key(ZoneLook look, FloatBuffer discs, View view) {
+
+        static Key of(ZonePatchDraw patch, View view) {
+            List<ZoneDraw> discs = patch.discs();
+            float[] numbers = new float[discs.size() * 3];
+            for (int i = 0; i < discs.size(); i++) {
+                ZoneDraw disc = discs.get(i);
+                numbers[i * 3] = disc.centerX();
+                numbers[i * 3 + 1] = disc.centerY();
+                numbers[i * 3 + 2] = disc.radius();
+            }
+            return new Key(patch.look(), FloatBuffer.wrap(numbers), view);
+        }
+    }
+
+    /**
+     * How the board is seen: a cell's pixels, the zoom, and in {@code steps} where in its pixel the board starts,
+     * across and down, in steps of a pixel.
+     */
+    private record View(int unit, double scale, long steps) {
     }
 
     /** A picture and the part of it the patch fills, placed at {@code deviceX, deviceY}. */
@@ -61,24 +101,26 @@ public final class KeptPatches {
     private record Spare(BufferedImage image, int sinceFrames) {
     }
 
-    /** Paints {@code patch} as {@code drawing} draws it, from its kept picture when it has one. */
-    public void paint(Graphics2D g2, ZonePatchDraw patch, int unit, double reach, Drawing drawing) {
+    /** Paints {@code patch} as {@code layer} has it, from its kept picture when it has one. */
+    public void paint(Graphics2D g2, ZonePatchDraw patch, int unit, Layer layer) {
+        if (patch.discs().isEmpty()) {
+            return;
+        }
         AffineTransform board = g2.getTransform();
         boolean plain = board.getShearX() == 0 && board.getShearY() == 0 && board.getScaleX() > 0
                 && Math.abs(board.getScaleX() - board.getScaleY()) < 1e-6;
-        if (!plain || patch.discs().isEmpty()) {
-            drawing.draw(g2, patch, unit);
+        if (!plain) {
+            paintUnkept(g2, patch, unit, layer);
             return;
         }
-        double scale = board.getScaleX();
         long steps = Math.round(fraction(board.getTranslateX()) * TRANSLATE_STEPS) * (TRANSLATE_STEPS + 1)
                 + Math.round(fraction(board.getTranslateY()) * TRANSLATE_STEPS);
-        Key key = new Key(still(patch), unit, scale, steps);
+        Key key = Key.of(patch, new View(unit, board.getScaleX(), steps));
         Kept picture = this.drawn.get(key);
         if (picture == null) {
             picture = this.kept.get(key);
             if (picture == null) {
-                picture = this.draw(board, key.still(), unit, reach, drawing);
+                picture = this.draw(board, patch, unit, layer);
             }
             this.drawn.put(key, picture);
         }
@@ -90,8 +132,6 @@ public final class KeptPatches {
 
     /** Forgets the pictures this frame didn't draw, keeping their images to draw changed patches into. */
     public void endFrame() {
-        Set<Kept> stillDrawn = Collections.newSetFromMap(new IdentityHashMap<>());
-        stillDrawn.addAll(this.drawn.values());
         List<Spare> aged = new ArrayList<>(this.spares.size());
         for (Spare spare : this.spares) {
             if (spare.sinceFrames() < SPARE_FRAMES) {
@@ -99,11 +139,11 @@ public final class KeptPatches {
             }
         }
         this.spares.clear();
-        for (Kept gone : this.kept.values()) {
-            if (!stillDrawn.contains(gone)) {
+        this.kept.forEach((key, gone) -> {
+            if (!this.drawn.containsKey(key)) {
                 this.spares.add(new Spare(gone.image(), 0));
             }
-        }
+        });
         this.spares.addAll(aged);
         long pixels = 0;
         for (Iterator<Spare> it = this.spares.iterator(); it.hasNext(); ) {
@@ -117,15 +157,7 @@ public final class KeptPatches {
         this.drawn = new HashMap<>();
     }
 
-    private static ZonePatchDraw still(ZonePatchDraw patch) {
-        List<ZoneDraw> discs = new ArrayList<>(patch.discs().size());
-        for (ZoneDraw zone : patch.discs()) {
-            discs.add(zone.phase() == 0f ? zone : new ZoneDraw(zone.centerX(), zone.centerY(), zone.radius(), zone.fade(), 0f));
-        }
-        return new ZonePatchDraw(patch.look(), discs, patch.edge());
-    }
-
-    private Kept draw(AffineTransform board, ZonePatchDraw patch, int unit, double reach, Drawing drawing) {
+    private Kept draw(AffineTransform board, ZonePatchDraw patch, int unit, Layer layer) {
         float minX = Float.MAX_VALUE;
         float minY = Float.MAX_VALUE;
         float maxX = -Float.MAX_VALUE;
@@ -137,30 +169,34 @@ public final class KeptPatches {
             maxX = Math.max(maxX, zone.centerX() + r);
             maxY = Math.max(maxY, zone.centerY() + r);
         }
-        for (ZoneArcDraw arc : patch.edge()) {
-            float r = arc.radius();
-            minX = Math.min(minX, arc.centerX() - r);
-            minY = Math.min(minY, arc.centerY() - r);
-            maxX = Math.max(maxX, arc.centerX() + r);
-            maxY = Math.max(maxY, arc.centerY() + r);
-        }
         double scale = board.getScaleX();
-        int deviceX = (int) Math.floor(board.getTranslateX() + scale * (minX - reach)) - PADDING;
-        int deviceY = (int) Math.floor(board.getTranslateY() + scale * (minY - reach)) - PADDING;
-        int width = Math.max(1, (int) Math.ceil(scale * (maxX - minX + reach * 2)) + PADDING * 2 + 1);
-        int height = Math.max(1, (int) Math.ceil(scale * (maxY - minY + reach * 2)) + PADDING * 2 + 1);
+        int deviceX = (int) Math.floor(board.getTranslateX() + scale * minX) - PADDING;
+        int deviceY = (int) Math.floor(board.getTranslateY() + scale * minY) - PADDING;
+        int width = Math.max(1, (int) Math.ceil(scale * (maxX - minX)) + PADDING * 2 + 1);
+        int height = Math.max(1, (int) Math.ceil(scale * (maxY - minY)) + PADDING * 2 + 1);
+        double originX = board.getTranslateX() - deviceX;
+        double originY = board.getTranslateY() - deviceY;
+        List<ZoneDraw> discs = patch.discs();
+        float[] placed = new float[discs.size() * 3];
+        for (int i = 0; i < discs.size(); i++) {
+            ZoneDraw disc = discs.get(i);
+            placed[i * 3] = (float) (originX + scale * disc.centerX());
+            placed[i * 3 + 1] = (float) (originY + scale * disc.centerY());
+            placed[i * 3 + 2] = (float) (scale * disc.radius());
+        }
         BufferedImage image = this.spareFor(width, height);
-        Graphics2D g = image.createGraphics();
-        g.setComposite(AlphaComposite.Clear);
-        g.fillRect(0, 0, width, height);
-        g.setComposite(AlphaComposite.SrcOver);
-        g.clipRect(0, 0, width, height);
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
-        g.translate(board.getTranslateX() - deviceX, board.getTranslateY() - deviceY);
-        g.scale(scale, scale);
-        drawing.draw(g, patch, unit);
-        g.dispose();
+        image.getRaster().setDataElements(0, 0, width, height,
+                this.rasterizer.fill(width, height, placed, discs.size(), layer.field().ramp(unit, scale)));
+        layer.lying().ifPresent(lying -> {
+            Graphics2D g = image.createGraphics();
+            g.clipRect(0, 0, width, height);
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
+            g.translate(originX, originY);
+            g.scale(scale, scale);
+            lying.draw(g, patch, unit);
+            g.dispose();
+        });
         return new Kept(image, new Rectangle(deviceX, deviceY, width, height));
     }
 
@@ -178,7 +214,33 @@ public final class KeptPatches {
                 bestArea = spareArea;
             }
         }
-        return best < 0 ? new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB_PRE) : this.spares.remove(best).image();
+        return best < 0 ? new BufferedImage(sized(width), sized(height), BufferedImage.TYPE_INT_ARGB_PRE)
+                : this.spares.remove(best).image();
+    }
+
+    private static int sized(int pixels) {
+        return (pixels + SIZE_STEP - 1) / SIZE_STEP * SIZE_STEP;
+    }
+
+    /**
+     * Under a transform no picture can be kept for, the patch is painted as shapes: the union of its discs filled
+     * evenly with its rim round it, without the soft band.
+     */
+    private static void paintUnkept(Graphics2D g2, ZonePatchDraw patch, int unit, Layer layer) {
+        Area union = new Area();
+        for (ZoneDraw zone : patch.discs()) {
+            float r = zone.radius();
+            union.add(new Area(new Ellipse2D.Float(zone.centerX() - r, zone.centerY() - r, r * 2, r * 2)));
+        }
+        FieldRule field = layer.field();
+        g2.setColor(field.centre());
+        g2.fill(union);
+        Stroke stroke = g2.getStroke();
+        g2.setStroke(new BasicStroke(field.rimWidth(unit), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.setColor(ColorAlpha.withAlpha(field.rim(), field.rimAlpha()));
+        g2.draw(union);
+        g2.setStroke(stroke);
+        layer.lying().ifPresent(lying -> lying.draw(g2, patch, unit));
     }
 
     private static double fraction(double value) {
