@@ -15,10 +15,12 @@ td/ui/paint/BoardProjection
 td/balance/BookPage.publish
 td/board/BoardGround.farFloorRgb
 td/ui/render/TowerSpriteDraw.still
-td/ui/tower/TowerSprites.paint
 td/ui/tower/TowerSprites.paintStill
 td/enemy/EnemyCatalog.spawn
 td/ui/render/TowerPose.fired
+td/ui/render/TowerPose.withLoad
+td/ui/render/TowerPose.withPanes
+td/ui/paint/TowerLooks.tierColor
 
 # Read-only seams a test watches the game through.
 td/ui/enemy/EnemyFrameBuilder.buildOverlays
@@ -32,6 +34,8 @@ td/tower/obelisk/SonarSweep.radiansPerTick
 td/tower/TowerUse.allUnused
 td/balance/PlayRecord$Result.livesLost
 td/balance/PlayRecord$Result.won
+td/tower/ComposedTower.isDisrupted
+td/tower/TowerAppearance.isDisrupted
 
 # Catalogue checks: a test walks every entry through them.
 td/ui/sheet/StatLooks.all

@@ -48,8 +48,6 @@ public final class BlastArt {
     private static final double THROWN_DEPTH = 0.6;
     private static final int LAST_TONE = EffectLooks.TONE_STEPS - 1;
 
-    static final Color TAR_SMOKE = new Color(0x4a4256);
-
     private BlastArt() {
     }
 

@@ -62,7 +62,6 @@ final class SniperWorks implements WorkDesign {
     private static final Color FRENZY = new Color(0xff4a3a);
     private static final Color SPARK = new Color(0xff6a3a);
     /** A lamp's colour carries how strong it burns at full wake, as its alpha. */
-    private static final int FOCUS_STRENGTH = 255;
     private static final int RING_STRENGTH = 90;
     private static final int FOURTH_STRENGTH = 215;
     private static final int FRENZY_STRENGTH = 115;

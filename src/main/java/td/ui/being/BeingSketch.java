@@ -242,17 +242,6 @@ public final class BeingSketch {
         return this;
     }
 
-    /**
-     * What {@code part} builds with its heights above {@code base} stretched by {@code by}: a token that must stand with
-     * its true shape on screen, though the board shows heights shortened by its lift.
-     */
-    public BeingSketch upright(double base, double by, Consumer<BeingSketch> part) {
-        BeingSketch built = this.inner(by, base);
-        part.accept(built);
-        this.parts.addAll(built.parts);
-        return this;
-    }
-
     /** How many masses it has so far: where {@link #grow} starts from. */
     public int count() {
         return this.parts.size();
@@ -267,12 +256,6 @@ public final class BeingSketch {
             this.parts.set(i, grown(this.parts.get(i), by, base));
         }
         return this;
-    }
-
-    /** The being squashed {@code height} up and {@code width} across round its ground centre, its shadow with it. */
-    public Being squashed(double height, double width) {
-        return new Being(this.parts.stream().map(part -> part.squashed(height, width)).toList(), this.hover * height,
-                this.shadow * width);
     }
 
     /** Floats this far over its shadow. */

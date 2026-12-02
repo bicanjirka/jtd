@@ -65,7 +65,6 @@ public final class Symbols {
 
     private enum Kind {
         RANK,
-        PIP,
         BEAD,
         SILENCED,
         PLUS,
@@ -115,20 +114,6 @@ public final class Symbols {
                     solid(u, poly(-0.55, 0.38, -0.6, -0.32, -0.27, 0.02, 0, -0.48, 0.27, 0.02, 0.6, -0.32, 0.55, 0.38), metal);
                     solid(u, disc(0, 0.16, 0.12), JEWEL);
                 }
-            }
-        });
-    }
-
-    /** An affix pip, {@code h} pixels across: a coin of {@code color}, its mark on it, a dot per tier. */
-    public static void pip(Graphics2D g2, Color color, int tier, float x, float y, float h) {
-        paintKept(g2, new Look(Kind.PIP, color.getRGB(), tier, steps(h)), x, y, h, 1f, u -> {
-            solid(u, disc(0, 0, 0.5), color);
-            Color mark = ColorAlpha.withAlpha(Color.WHITE, 230);
-            line(u, new Line2D.Double(-0.22, 0.08, 0, -0.18), mark, 0.12f);
-            line(u, new Line2D.Double(0, -0.18, 0.22, 0.08), mark, 0.12f);
-            u.setColor(Color.WHITE);
-            for (int i = 0; i < tier; i++) {
-                u.fill(disc(-0.2 + i * 0.2, 0.26, 0.06));
             }
         });
     }

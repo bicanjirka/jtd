@@ -14,15 +14,7 @@ final class EnemyEffects {
     static final float BOARD_PIXELS_PER_SCREEN_PIXEL = 0.82f;
     static final double TAU = Math.PI * 2;
 
-    static final Color FLAKE = new Color(0xD6, 0xF1, 0xFF);
-
     private EnemyEffects() {
-    }
-
-    /** A stable number from 0 to 1 for a seed, so a particle keeps its place and timing for its enemy's whole life. */
-    static double hash(double n) {
-        double x = Math.sin(n * 127.1 + 11.7) * 43758.5453;
-        return x - Math.floor(x);
     }
 
     static Color faded(Color color, double alpha) {

@@ -35,16 +35,6 @@ public record WorkMark(Being being, Layer layer, double x, double y, double z) {
         return new WorkMark(being, Layer.TRAILING, 0, 0, 0);
     }
 
-    /** A mark beyond the head from the viewer. */
-    public static WorkMark behind(Being being) {
-        return new WorkMark(being, Layer.BEHIND, 0, 0, 0);
-    }
-
-    /** This mark moved {@code across} and {@code down} the board and {@code up} off the head's place, in cells. */
-    public WorkMark moved(double across, double down, double up) {
-        return new WorkMark(this.being, this.layer, across, down, up);
-    }
-
     /** Whether it is painted before the head, while the head faces the viewer or not. */
     boolean beneath(boolean facesViewer) {
         return switch (this.layer) {

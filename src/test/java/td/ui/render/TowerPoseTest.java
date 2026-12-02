@@ -50,19 +50,4 @@ class TowerPoseTest {
         assertThat(refilling.reload()).isEqualTo(0.2f);
     }
 
-    @Test
-    void snappingMovesRecoilAndReloadToTheNearestStepSoNearbyPosesAreEqual() {
-        TowerPose one = TowerPose.idle().refilling(0.52f).snapped(4);
-        TowerPose other = TowerPose.idle().refilling(0.46f).snapped(4);
-
-        assertThat(one).isEqualTo(other);
-        assertThat(one.reload()).isEqualTo(0.5f);
-    }
-
-    @Test
-    void aPoseAlreadyOnAStepIsItsOwnSnap() {
-        TowerPose pose = TowerPose.idle().with(TowerCue.CHARGED);
-
-        assertThat(pose.snapped(4)).isSameAs(pose);
-    }
 }

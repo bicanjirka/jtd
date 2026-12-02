@@ -19,12 +19,6 @@ public final class Easing {
         return 1 - s * s;
     }
 
-    /** Starts faster and settles longer than {@link #out}: a blast or a burst. */
-    public static double outStrong(double t) {
-        double s = 1 - clamp01(t);
-        return 1 - s * s * s;
-    }
-
     /** Starts and ends slowly: what is moved on purpose. */
     public static double inOut(double t) {
         double s = clamp01(t);

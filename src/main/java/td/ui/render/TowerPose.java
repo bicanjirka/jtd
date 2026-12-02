@@ -72,11 +72,6 @@ public record TowerPose(Set<TowerCue> cues, int stacks, int beat, List<LoadedShe
                 this.flash, this.reload, this.tally);
     }
 
-    public TowerPose withStock(List<LoadedShell> kinds) {
-        return new TowerPose(this.cues, this.stacks, this.beat, this.load, kinds, this.panes, this.recoil, this.flash,
-                this.reload, this.tally);
-    }
-
     public TowerPose withPanes(List<TowerLook> lit) {
         return new TowerPose(this.cues, this.stacks, this.beat, this.load, this.stock, lit, this.recoil, this.flash,
                 this.reload, this.tally);
@@ -109,16 +104,4 @@ public record TowerPose(Set<TowerCue> cues, int stacks, int beat, List<LoadedShe
                 Math.clamp(reloaded, 0f, 1f), this.tally);
     }
 
-    /**
-     * This pose with its recoil and reload moved to the nearest of {@code steps} even steps, so a painter that keeps a
-     * picture per pose keeps few.
-     */
-    public TowerPose snapped(int steps) {
-        float back = Math.round(this.recoil * steps) / (float) steps;
-        float done = Math.round(this.reload * steps) / (float) steps;
-        if (back == this.recoil && done == this.reload) {
-            return this;
-        }
-        return new TowerPose(this.cues, this.stacks, this.beat, this.load, this.stock, this.panes, back, this.flash, done, this.tally);
-    }
 }
