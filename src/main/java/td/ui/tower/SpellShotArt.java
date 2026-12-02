@@ -47,6 +47,8 @@ final class SpellShotArt {
     private static final float ORB_LAMP = 0.5f;
     private static final double ORB_HALO = 2.2;
     private static final double ORB_HALO_ALPHA = 0.55;
+    /** An orb's shadow is kept in radii this many to a pixel. */
+    private static final double SHADOW_STEPS = 4;
     private static final double MOTE_TURN = 2.5;
     private static final float MOTE = 0.13f;
 
@@ -148,7 +150,9 @@ final class SpellShotArt {
         double r = orb.radius();
         double x = orb.x();
         double y = orb.y() - orb.lift();
-        ParticleArt.flat(g2, orb.x(), orb.y(), r * 0.9, SpellArt.SHOCK_BLACK, 0.28);
+        int shadow = Math.max(1, (int) Math.round(r * 0.9 * SHADOW_STEPS));
+        Stamps.paint(g2, new OrbShadow(shadow), orb.x(), orb.y(), (double) shadow / SHADOW_STEPS,
+                g -> ParticleArt.flat(g, 0, 0, (double) shadow / SHADOW_STEPS, SpellArt.SHOCK_BLACK, 0.28));
         ShellTrailArt.trail(g2, orb.trail(), r, scale, light);
         boolean lightning = orb.look() == SpellOrbLook.BALL_LIGHTNING;
         EffectLook tone = lightning ? EffectLook.ARC : EffectLook.CAST;
@@ -165,6 +169,10 @@ final class SpellShotArt {
                         (float) (y + Math.sin(a) * r * 0.65), (float) r * MOTE / scale, scale, light, 1f);
             }
         }
+    }
+
+    /** What names an orb's kept shadow: its radius in steps of a pixel. */
+    private record OrbShadow(int radiusSteps) {
     }
 
     /** Two short white forks off a ball of lightning, new ones a few times a second. */
