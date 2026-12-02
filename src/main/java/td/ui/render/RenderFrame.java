@@ -21,7 +21,7 @@ public record RenderFrame(int scale, int maxX, int maxY,
                           Optional<TowerSheet> towerSheet,
                           Optional<CellGridDraw> cellGrid,
                           BoardGround ground,
-                          Optional<BoardFlashDraw> boardFlash) {
+                          Optional<BoardLightDraw> boardFlash) {
 
     /** The towers in the scene, back to front. */
     public List<TowerSpriteDraw> towerSprites() {

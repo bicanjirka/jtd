@@ -54,8 +54,10 @@ public final class MarkerLooks {
         colors.put(MarkerLook.SHIELD, new Color(220, 220, 100));
         colors.put(MarkerLook.INVISIBLE, new Color(180, 180, 180));
         colors.put(MarkerLook.SPRINTING, new Color(130, 240, 180));
+        colors.put(MarkerLook.HASTENED, new Color(130, 240, 180));
         colors.put(MarkerLook.SPELLPROOF, new Color(170, 120, 255));
         colors.put(MarkerLook.UNYIELDING, new Color(255, 200, 60));
+        colors.put(MarkerLook.RESOLVE, new Color(255, 200, 60));
         colors.put(MarkerLook.HEAL, new Color(120, 220, 140));
         colors.put(MarkerLook.VULNERABLE, new Color(235, 80, 150));
         colors.put(MarkerLook.REVEALED, new Color(200, 160, 255));

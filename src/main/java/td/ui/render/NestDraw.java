@@ -3,15 +3,13 @@ package td.ui.render;
 import java.util.List;
 
 /**
- * The missiles an Aerie holds, one for one, spread evenly on a ring of {@code ringRadius} round
- * ({@code centerX}, {@code centerY}), the ring already lifted to the height it circles at; the first at
- * {@code phaseRadians}, each {@code missileLength} pixels long. While {@code releaseReady}, the ring's path shows and
- * every missile wears a halo.
+ * An Aerie's nest at its foot: one place for each missile it can hold, each holding one, empty or sending one off.
+ * While {@code releaseReady} the release waits; {@code hatching} runs 0 to 1 as a new missile grows.
  */
-public record NestDraw(float centerX, float centerY, float ringRadius, List<LoadedMissile> missiles,
-                       double phaseRadians, float missileLength, boolean releaseReady) implements TowerEffectDraw {
+public record NestDraw(TowerLook look, int tier, float centerX, float centerY, List<NestEgg> places,
+                       boolean releaseReady, float hatching) implements TowerLifeDraw {
 
     public NestDraw {
-        missiles = List.copyOf(missiles);
+        places = List.copyOf(places);
     }
 }

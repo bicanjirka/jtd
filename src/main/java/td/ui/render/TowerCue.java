@@ -30,5 +30,30 @@ public enum TowerCue {
     /** A release that waits: the tip turns white and glows. */
     RELEASE_READY,
     /** A whiter light. */
-    DAYLIGHT
+    DAYLIGHT,
+    SHOCKWAVE,
+    THUNDERSTRIKE,
+    HEX_DOOM,
+    HEX_BLIGHT,
+    HEX_BACKLASH,
+    QUICK_LOAD,
+    HEATSTROKE,
+    MELTDOWN,
+    THERMAL_SHOCK,
+    BLUE_FLAME,
+    PRISM,
+    MAGAZINE,
+    EXECUTIONER,
+    EXECUTABLE,
+    FLINT_STONES,
+    SHARP_STONES,
+    HARD_STONES,
+    ARC_PRIMED,
+    NUKE_LOADED,
+    WIDE_NOZZLE,
+    HATCHING,
+    SEARCHLIGHT,
+    LAST_LIGHT,
+    RINGLEADER,
+    DEEP_TOLL
 }

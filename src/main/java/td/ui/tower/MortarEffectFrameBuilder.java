@@ -8,7 +8,7 @@ import td.ui.paint.MomentLength;
 import td.ui.render.BlastDraw;
 import td.ui.render.BlastGroundDraw;
 import td.ui.render.BlastLook;
-import td.ui.render.BoardFlashDraw;
+import td.ui.render.BoardLightDraw;
 import td.ui.render.EffectLook;
 import td.ui.render.FootDustDraw;
 import td.ui.render.MuzzleBlastDraw;
@@ -58,7 +58,7 @@ final class MortarEffectFrameBuilder {
     private final int scale;
     private final int gameTime;
     private final double interpolationAlpha;
-    private final List<BoardFlashDraw> flashes = new ArrayList<>();
+    private final List<BoardLightDraw> flashes = new ArrayList<>();
 
     MortarEffectFrameBuilder(SharedEffectFrameBuilder frame, GameWorld world) {
         this.frame = frame;
@@ -191,12 +191,12 @@ final class MortarEffectFrameBuilder {
 
     /** A nuke's flash over the whole board. */
     private void whiteOut(BlastMark mark, float strength) {
-        this.flashes.add(new BoardFlashDraw((float) mark.at().x(), (float) mark.at().y(), strength));
+        this.flashes.add(new BoardLightDraw((float) mark.at().x(), (float) mark.at().y(), strength));
     }
 
     /** A nuke's flash whitening the board, while one is going off; of two at once, the stronger shows. */
-    Optional<BoardFlashDraw> boardFlash() {
-        return this.flashes.stream().max(Comparator.comparingDouble(BoardFlashDraw::strength));
+    Optional<BoardLightDraw> boardFlash() {
+        return this.flashes.stream().max(Comparator.comparingDouble(BoardLightDraw::strength));
     }
 
     /** A white ring round a blast's full-damage core, a fainter one round its edge. */

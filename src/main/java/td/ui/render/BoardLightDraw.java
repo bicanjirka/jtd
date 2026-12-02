@@ -5,5 +5,5 @@ package td.ui.render;
  * from 1 as it does to 0 as the board clears. While it is strong, every enemy shows only as its silhouette, its shadow
  * thrown away from the flash.
  */
-public record BoardFlashDraw(float x, float y, float strength) {
+public record BoardLightDraw(float x, float y, float strength) {
 }

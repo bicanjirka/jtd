@@ -1,5 +1,7 @@
 package td.ui.tower;
 
+import td.ui.paint.SceneLight;
+import td.ui.render.MissileRingDraw;
 import td.ui.render.NestDraw;
 
 import java.awt.Graphics2D;
@@ -14,11 +16,15 @@ final class NestArt {
     private NestArt() {
     }
 
+    /** The nest at an Aerie's foot, its places and what each holds; none is drawn yet. */
+    static void paint(Graphics2D g2, NestDraw nest, int scale, SceneLight light) {
+    }
+
     /**
      * The nest's missiles spread evenly on a flattened level ring round the tower's top, the first at the draw's phase,
      * each turned along the ring and drawn a little longer on its near side.
      */
-    static void nest(Graphics2D g2, NestDraw nest) {
+    static void missileRing(Graphics2D g2, MissileRingDraw nest) {
         AffineTransform save = g2.getTransform();
         float r = nest.ringRadius();
         int count = nest.missiles().size();

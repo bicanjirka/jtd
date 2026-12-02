@@ -4,7 +4,7 @@ import td.ui.enemy.EnemySprites;
 import td.ui.paint.Easing;
 import td.ui.paint.Tones;
 import td.ui.render.BlastDraw;
-import td.ui.render.BoardFlashDraw;
+import td.ui.render.BoardLightDraw;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyDraw;
 import td.ui.render.EnemyEmissionDraw;
@@ -187,7 +187,7 @@ public final class NukeBlastArt {
      * A nuke's flash over the whole board: a white wash, whitest round the blast, and while it is strong every enemy
      * shows only as a dark silhouette, its shadow thrown away from the flash.
      */
-    public static void whiteOut(Graphics2D g2, BoardFlashDraw flash, List<EnemyDraw> enemies, int width, int height) {
+    public static void whiteOut(Graphics2D g2, BoardLightDraw flash, List<EnemyDraw> enemies, int width, int height) {
         double s = flash.strength();
         g2.setColor(ParticleArt.faded(FLASH_LIGHT, FLASH_ALPHA * s));
         g2.fillRect(0, 0, width + 1, height + 1);
@@ -205,7 +205,7 @@ public final class NukeBlastArt {
         }
     }
 
-    private static void silhouette(Graphics2D g2, BoardFlashDraw flash, EnemyBodyDraw body, double alpha) {
+    private static void silhouette(Graphics2D g2, BoardLightDraw flash, EnemyBodyDraw body, double alpha) {
         if (alpha <= 0) {
             return;
         }

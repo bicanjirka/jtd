@@ -98,6 +98,7 @@ public final class TowerIcons {
         icons.put(TowerLook.RUBY, aerie);
         icons.put(TowerLook.SHADE, aerie);
         icons.put(TowerLook.WHITE, aerie);
+        icons.put(TowerLook.BLOODSTONE, aerie);
         Icon obelisk = obelisk();
         icons.put(TowerLook.OBELISK, obelisk);
         icons.put(TowerLook.BURDEN, obelisk);

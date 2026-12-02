@@ -20,6 +20,7 @@ import td.ui.paint.MomentLength;
 import td.ui.render.LoadedShell;
 import td.ui.render.Palette;
 import td.ui.render.TowerCue;
+import td.ui.render.TowerLife;
 import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
 import td.ui.render.TowerSpriteDraw;
@@ -306,7 +307,8 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
                 tower.getBoardY(), this.selection.isOn(tower), tower.getX(), tower.getY(), tower.getRangeReal(), tower.getMinimumRangeReal(),
                 (float) headingRadians, this.upgradeReady(tower), rise.from(),
                 this.progress(rise.ticksSince(this.gameTime, RISE_TICKS), RISE_TICKS),
-                this.progress(tower.ticksSincePlaced(this.gameTime, SETTLE_TICKS), SETTLE_TICKS), lifeSeconds));
+                this.progress(tower.ticksSincePlaced(this.gameTime, SETTLE_TICKS), SETTLE_TICKS), lifeSeconds,
+                TowerLife.awake()));
     }
 
     /** How far a moment that began {@code ticks} ago has run, 0..1; 1 when it is over or never began. */

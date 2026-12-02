@@ -11,6 +11,7 @@ import td.ui.render.ZoneArcDraw;
 import td.ui.render.ZoneDraw;
 import td.ui.render.ZoneLook;
 import td.ui.render.ZonePatchDraw;
+import td.ui.render.ZoneStandingDraw;
 import td.util.ThreadConfined;
 
 import java.awt.AlphaComposite;
@@ -125,6 +126,10 @@ public final class ZonePainter {
     /** What lies or stands on one disc of a zone of {@code look}; most zones have nothing. */
     public void paintDetail(Graphics2D g2, ZoneLook look, ZoneDraw zone, SceneLight light) {
         ZoneDetails.of(look).detail().paint(g2, zone, light);
+    }
+
+    /** One motif standing on a zone; none is drawn yet. */
+    public void paintStanding(Graphics2D g2, ZoneStandingDraw standing, int scale, SceneLight light) {
     }
 
     /** A Gravity field darkens toward its stone. */

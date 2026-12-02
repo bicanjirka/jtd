@@ -6,10 +6,9 @@ import td.ui.paint.MarkerLooks;
 import td.ui.paint.SceneLight;
 import td.ui.paint.SoftLine;
 import td.ui.render.AffixPipsDraw;
-import td.ui.render.CastReleaseDraw;
 import td.ui.render.CritSparkDraw;
-import td.ui.render.EffectPulseDraw;
 import td.ui.render.EnemyBarsDraw;
+import td.ui.render.EnemyBeltDraw;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyBurstDraw;
 import td.ui.render.EnemyDotsDraw;
@@ -17,8 +16,12 @@ import td.ui.render.EnemyDraw;
 import td.ui.render.EnemyEggDraw;
 import td.ui.render.EnemyEmissionDraw;
 import td.ui.render.EnemyFadeDraw;
+import td.ui.render.EnemyHeatDraw;
+import td.ui.render.EnemyHoldDraw;
 import td.ui.render.EnemyIceDraw;
 import td.ui.render.EnemyOverlayDraw;
+import td.ui.render.EnemyPulseDraw;
+import td.ui.render.EnemyRimDraw;
 import td.ui.render.EnemyRingDraw;
 import td.ui.render.EnemyTintDraw;
 import td.ui.render.MissMarkDraw;
@@ -34,6 +37,9 @@ import java.util.List;
 /** Paints the enemies: their bodies and fades, what lies on or over them, and where a hit sparked. */
 public final class EnemyPainter {
 
+    /** A preview's badges are sized by their own draws, so no board's cell size reaches them. */
+    private static final int PREVIEW_SCALE = 1;
+
     private final EnemyMarkPainter marks = new EnemyMarkPainter();
 
     /** Draws enemy bodies and their rank badges and affix pips alone, for the wave preview. */
@@ -42,7 +48,7 @@ public final class EnemyPainter {
             this.paintEnemy(g2, enemy, SceneLight.none());
         }
         for (EnemyOverlayDraw badge : badges) {
-            this.paintOverlay(g2, badge);
+            this.paintOverlay(g2, badge, PREVIEW_SCALE, SceneLight.none());
         }
     }
 
@@ -54,10 +60,10 @@ public final class EnemyPainter {
         }
     }
 
-    public void paintOverlay(Graphics2D g2, EnemyOverlayDraw overlay) {
+    public void paintOverlay(Graphics2D g2, EnemyOverlayDraw overlay, int scale, SceneLight light) {
         switch (overlay) {
             case EnemyRingDraw ring -> paintEnemyRing(g2, ring);
-            case EffectPulseDraw pulse -> EnemyPulsePainter.paint(g2, pulse);
+            case EnemyPulseDraw pulse -> EnemyPulsePainter.paint(g2, pulse, scale, light);
             case EnemyIceDraw ice -> EnemyStateArt.paintIce(g2, ice);
             case MissMarkDraw miss -> this.marks.paintMissMark(g2, miss);
             case EnemyBarsDraw bars -> this.marks.paintEnemyBars(g2, bars);
@@ -70,7 +76,10 @@ public final class EnemyPainter {
             case EnemyTintDraw tint -> EnemyStateArt.paintTint(g2, tint);
             case TollMarkDraw toll -> EnemySignArt.paintTollMark(g2, toll);
             case SilenceMarkDraw silence -> EnemySignArt.paintSilenceMark(g2, silence);
-            case CastReleaseDraw release -> EnemyPulsePainter.paint(g2, release);
+            case EnemyBeltDraw belt -> EnemySignArt.paintBelt(g2, belt, scale, light);
+            case EnemyRimDraw rim -> EnemyStateArt.paintRim(g2, rim, scale, light);
+            case EnemyHoldDraw hold -> EnemyHoldArt.paint(g2, hold, scale, light);
+            case EnemyHeatDraw heat -> EnemyHeatArt.paint(g2, heat, scale, light);
         }
     }
 

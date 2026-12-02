@@ -74,6 +74,7 @@ public final class TowerLooks {
         rows.put(TowerLook.RUBY, new Row(new Color(0xd0405a), aerie));
         rows.put(TowerLook.SHADE, new Row(new Color(0xa6e8c8), aerie));
         rows.put(TowerLook.WHITE, new Row(new Color(0xe6eaf2), aerie));
+        rows.put(TowerLook.BLOODSTONE, new Row(new Color(0xd0405a), aerie));
         List<Color> scorcher = ramp(0xea862a, 0xf0a040, 0xf5c081, 0xfadaa8);
         rows.put(TowerLook.SCORCHER, new Row(new Color(0xea862a), scorcher));
         rows.put(TowerLook.SOULFIRE, new Row(new Color(0xb9a0ff), scorcher));

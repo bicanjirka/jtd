@@ -7,5 +7,5 @@ package td.ui.render;
  * {@code seed} keeps one tower's birds flying their own way.
  */
 public record FlockDraw(FlockLook look, int count, float centerX, float centerY, float cellPixels, float seconds,
-                        int seed, float arrived, float leaving) implements TowerEffectDraw {
+                        int seed, float arrived, float leaving) implements TowerLifeDraw {
 }

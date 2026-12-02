@@ -5,6 +5,7 @@ import td.enemy.DefinedEnemyMob;
 import td.ui.render.CritSparkDraw;
 import td.ui.render.EnemyDotLook;
 import td.ui.render.EnemyDotsDraw;
+import td.ui.render.EnemyOverlayDraw;
 import td.ui.render.MarkerLook;
 import td.ui.render.SilenceMarkDraw;
 import td.ui.render.TollMarkDraw;
@@ -62,8 +63,8 @@ final class EnemySignFrameBuilder {
                 visibility);
     }
 
-    /** One dot per kind of dot the enemy's effects call for, in a fixed order. */
-    static EnemyDotsDraw dots(Set<EffectKind> active, float x, float y, float visibility) {
+    /** The row of signs under the body: one dot per kind of dot the enemy's effects call for, in a fixed order. */
+    static EnemyOverlayDraw belt(DefinedEnemyMob mob, Set<EffectKind> active, float x, float y, float visibility) {
         if (active.isEmpty()) {
             return null;
         }

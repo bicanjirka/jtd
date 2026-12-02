@@ -11,7 +11,7 @@ import td.ui.render.FlockDraw;
 import td.ui.render.FlockLook;
 import td.ui.render.IceWakeDraw;
 import td.ui.render.LoadedMissile;
-import td.ui.render.NestDraw;
+import td.ui.render.MissileRingDraw;
 import td.ui.render.TracerDraw;
 import td.util.ThreadConfined;
 import td.util.TickRate;
@@ -82,7 +82,7 @@ final class AerieEffectFrameBuilder {
         this.nestLifts.put(new Vec2(tower.getX(), tower.getY()), tower.getY() - (float) top.y());
         float lifeSeconds = TowerSpriteFrameBuilder.lifeSeconds(tower, this.animationSeconds);
         if (!missiles.isEmpty()) {
-            this.frame.add(new NestDraw((float) top.x(), (float) top.y(), NEST_RADIUS_CELLS * this.scale, missiles,
+            this.frame.add(new MissileRingDraw((float) top.x(), (float) top.y(), NEST_RADIUS_CELLS * this.scale, missiles,
                     aerie.ringRadians() + lifeSeconds * NEST_TURN,
                     ProjectileFrameBuilder.MISSILE_LENGTH_CELLS * this.scale, aerie.releaseReady()));
         }

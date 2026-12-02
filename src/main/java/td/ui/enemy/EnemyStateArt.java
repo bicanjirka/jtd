@@ -2,9 +2,11 @@ package td.ui.enemy;
 
 import td.ui.paint.Easing;
 import td.ui.paint.GlyphShapes;
+import td.ui.paint.SceneLight;
 import td.ui.render.EnemyBurstDraw;
 import td.ui.render.EnemyEggDraw;
 import td.ui.render.EnemyIceDraw;
+import td.ui.render.EnemyRimDraw;
 import td.ui.render.EnemyTintDraw;
 import td.ui.render.IceLook;
 
@@ -66,6 +68,10 @@ final class EnemyStateArt {
             new Color(0x3C, 0x40, 0x50), new Color(0xA6, 0xE8, 0xC8));
 
     private EnemyStateArt() {
+    }
+
+    /** The rim a boon lays along an enemy's edge; none is drawn yet. */
+    static void paintRim(Graphics2D g2, EnemyRimDraw rim, int scale, SceneLight light) {
     }
 
     /**

@@ -27,7 +27,7 @@ public enum PaintFamily {
             case EnemyOverlayDraw overlay -> OverlayFamilies.of(overlay);
             case TowerEffectDraw effect -> TowerEffectFamilies.of(effect);
             case UpgradeArrowDraw _ -> SIGNALS;
-            case ZoneDetailDraw _, ZoneGroundPieceDraw _ -> ON_ZONES;
+            case ZoneDetailDraw _, ZoneGroundPieceDraw _, ZoneStandingDraw _ -> ON_ZONES;
             case ProjectileDraw _, CritSparkDraw _, BlastGroundDraw _ -> SHOTS_IMPACTS_FIRE;
         };
     }
@@ -43,7 +43,9 @@ public enum PaintFamily {
                 case EnemyBarsDraw _, RankBadgeDraw _, AffixPipsDraw _, SilenceMarkDraw _ -> SIGNALS;
                 case EnemyRingDraw ring -> ring.look() == MarkerLook.SELECTION ? SIGNALS : ENEMIES;
                 case EnemyEmissionDraw _, EnemyTintDraw _, EnemyIceDraw _, EnemyEggDraw _, EnemyBurstDraw _,
-                     EnemyDotsDraw _, TollMarkDraw _, EffectPulseDraw _, CastReleaseDraw _ -> ENEMIES;
+                     EnemyDotsDraw _, TollMarkDraw _, EffectPulseDraw _, CastReleaseDraw _, EnemyBeltDraw _,
+                     EnemyRimDraw _, EnemyHoldDraw _, EnemyHeatDraw _, CastGatherDraw _ -> ENEMIES;
+                case AuraBreathDraw _ -> GROUND_AND_FIELDS;
                 case MissMarkDraw _ -> SHOTS_IMPACTS_FIRE;
             };
         }
@@ -57,7 +59,8 @@ public enum PaintFamily {
 
         static PaintFamily of(TowerEffectDraw effect) {
             return switch (effect) {
-                case TowerMomentDraw _, TowerStatusDraw _, NestDraw _, FlockDraw _ -> TOWERS;
+                case TowerMomentDraw _, TowerStatusDraw _, MissileRingDraw _, NestDraw _, FlockDraw _, TowerDepartDraw _,
+                     TowerGlowDraw _ -> TOWERS;
                 case ShadowDraw _, WardOutlineDraw _, IceWakeDraw _, LightEdgeDraw _, LitEnemyDraw _ ->
                         GROUND_AND_FIELDS;
                 case HexAuraDraw _, DoomHeadDraw _ -> ENEMIES;

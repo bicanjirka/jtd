@@ -10,7 +10,7 @@ import td.tower.mortar.MortarTower;
 import td.tower.obelisk.ObeliskTower;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.sniper.SniperTower;
-import td.ui.render.BoardFlashDraw;
+import td.ui.render.BoardLightDraw;
 import td.ui.render.MarkerLook;
 import td.ui.render.PlacedDraw;
 import td.ui.render.RefundMarkDraw;
@@ -106,7 +106,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     }
 
     /** A nuke's flash whitening the board, while one is going off; of two at once, the stronger shows. */
-    public Optional<BoardFlashDraw> boardFlash() {
+    public Optional<BoardLightDraw> boardFlash() {
         return this.mortar.boardFlash();
     }
 

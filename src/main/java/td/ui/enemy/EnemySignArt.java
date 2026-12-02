@@ -2,6 +2,8 @@ package td.ui.enemy;
 
 import td.ui.paint.ColorAlpha;
 import td.ui.paint.MarkerLooks;
+import td.ui.paint.SceneLight;
+import td.ui.render.EnemyBeltDraw;
 import td.ui.render.EnemyDotsDraw;
 import td.ui.render.MarkerLook;
 import td.ui.render.SilenceMarkDraw;
@@ -31,6 +33,10 @@ final class EnemySignArt {
     private static final Color SILENCE_INK = new Color(0x0d0e10);
 
     private EnemySignArt() {
+    }
+
+    /** The belt of signs under an enemy; none is drawn yet. */
+    static void paintBelt(Graphics2D g2, EnemyBeltDraw belt, int scale, SceneLight light) {
     }
 
     /** One segment of the ring per stack, lit as each lands, from the top round clockwise. */

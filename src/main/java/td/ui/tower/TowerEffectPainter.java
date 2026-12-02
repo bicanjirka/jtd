@@ -1,24 +1,24 @@
 package td.ui.tower;
 
 import td.ui.paint.CashMark;
+import td.ui.paint.SceneLight;
 import td.ui.render.BeamDraw;
 import td.ui.render.BlastDraw;
 import td.ui.render.BulletDraw;
 import td.ui.render.CannonballDraw;
 import td.ui.render.ExecutionDraw;
 import td.ui.render.FlameDraw;
-import td.ui.render.FlockDraw;
 import td.ui.render.IceWakeDraw;
 import td.ui.render.LaserDraw;
 import td.ui.render.LightEdgeDraw;
 import td.ui.render.LitEnemyDraw;
-import td.ui.render.NestDraw;
 import td.ui.render.RefundMarkDraw;
 import td.ui.render.RingDraw;
 import td.ui.render.ShadowDraw;
 import td.ui.render.SpellDraw;
 import td.ui.render.SplashDraw;
 import td.ui.render.TowerEffectDraw;
+import td.ui.render.TowerLifeDraw;
 import td.ui.render.TowerMomentDraw;
 import td.ui.render.TowerStatusDraw;
 import td.ui.render.TracerDraw;
@@ -39,7 +39,7 @@ public final class TowerEffectPainter {
         this.projectiles = projectiles;
     }
 
-    public void paint(Graphics2D g2, TowerEffectDraw effect) {
+    public void paint(Graphics2D g2, TowerEffectDraw effect, int scale, SceneLight light) {
         switch (effect) {
             case BeamDraw beam -> this.strokes.paintBeam(g2, beam);
             case LightEdgeDraw edge -> BeaconLightArt.edge(g2, edge);
@@ -51,8 +51,7 @@ public final class TowerEffectPainter {
             case ShadowDraw shadow -> ObeliskGroundArt.sundial(g2, shadow);
             case WardOutlineDraw ward -> ObeliskGroundArt.wardOutline(g2, ward);
             case RingDraw ring -> this.strokes.paintRing(g2, ring);
-            case NestDraw nest -> NestArt.nest(g2, nest);
-            case FlockDraw flock -> FlockArt.birds(g2, flock);
+            case TowerLifeDraw life -> TowerLifePainter.paint(g2, life, scale, light);
             case TowerMomentDraw moment -> this.moments.paint(g2, moment);
             case BulletDraw bullet -> SniperShotArt.bullet(g2, bullet);
             case LaserDraw laser -> SniperShotArt.laser(g2, laser);

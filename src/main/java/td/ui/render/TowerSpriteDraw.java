@@ -8,17 +8,18 @@ package td.ui.render;
  * <p>
  * {@code riseProgress} runs 0..1 as the new tier's foundation grows out of the one of {@code risenFrom}, and
  * {@code buildProgress} 0..1 as a tower just placed settles onto its cell; both rest at 1. {@code lifeSeconds} is the
- * wall clock the tower's own lights breathe on, offset so neighbours never breathe as one.
+ * wall clock the tower's own lights breathe on, offset so neighbours never breathe as one. {@code life} is what it
+ * shows of its life.
  */
 public record TowerSpriteDraw(TowerLook look, int tier, TowerPose pose, int boardX, int boardY, boolean selected,
                               float centerX, float centerY, float rangeReal, float minimumRangeReal, float headingRadians,
                               boolean upgradeReady, int risenFrom, float riseProgress, float buildProgress,
-                              float lifeSeconds) implements BoardDraw {
+                              float lifeSeconds, TowerLife life) implements BoardDraw {
 
     /** A settled tower at rest: nothing rising, nothing held. */
     public static TowerSpriteDraw still(TowerLook look, int tier, int boardX, int boardY, float centerX, float centerY,
                                         float rangeReal) {
         return new TowerSpriteDraw(look, tier, TowerPose.idle(), boardX, boardY, false, centerX, centerY, rangeReal, 0f, 0f,
-                false, tier, 1f, 1f, 0f);
+                false, tier, 1f, 1f, 0f, TowerLife.awake());
     }
 }

@@ -21,6 +21,7 @@ import td.ui.render.UpgradeArrowDraw;
 import td.ui.render.ZoneDetailDraw;
 import td.ui.render.ZoneGroundPieceDraw;
 import td.ui.render.ZonePatchDraw;
+import td.ui.render.ZoneStandingDraw;
 import td.ui.tower.BlastArt;
 import td.ui.tower.GroundArt;
 import td.ui.tower.NukeBlastArt;
@@ -112,12 +113,13 @@ public final class Java2DFrameRenderer {
             case BlastGroundDraw ground -> BlastArt.ground(g2, ground.blast());
             case ZoneDetailDraw detail -> this.zones.paintDetail(g2, detail.look(), detail.zone(), this.light);
             case ZoneGroundPieceDraw piece -> GroundArt.piece(g2, piece, scale);
+            case ZoneStandingDraw standing -> this.zones.paintStanding(g2, standing, scale, this.light);
             case EnemyDraw enemy -> this.enemies.paintEnemy(g2, enemy, this.light);
-            case EnemyOverlayDraw overlay -> this.enemies.paintOverlay(g2, overlay);
+            case EnemyOverlayDraw overlay -> this.enemies.paintOverlay(g2, overlay, scale, this.light);
             case CritSparkDraw spark -> this.enemies.paintCritSpark(g2, spark);
             case TowerSpriteDraw sprite -> TowerSprites.paint(g2, sprite, scale, this.light);
             case UpgradeArrowDraw arrow -> this.towerGround.paintUpgradeArrow(g2, arrow.sprite(), scale);
-            case TowerEffectDraw effect -> this.towerEffects.paint(g2, effect);
+            case TowerEffectDraw effect -> this.towerEffects.paint(g2, effect, scale, this.light);
             case ProjectileDraw projectile -> this.projectiles.paint(g2, projectile);
         }
     }

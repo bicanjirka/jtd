@@ -39,7 +39,7 @@ public final class TowerArtGame {
     /** The nest's {@code count} missiles round the pen's origin, as the game circles them over a tower's top. */
     public static void paintNest(Graphics2D g, int count, double phaseDegrees, double ringRadius, String kind,
                                  boolean bright) {
-        NestArt.nest(g, new td.ui.render.NestDraw(0f, 0f, (float) ringRadius,
+        NestArt.missileRing(g, new td.ui.render.MissileRingDraw(0f, 0f, (float) ringRadius,
                 java.util.Collections.nCopies(count, missile(kind)), Math.toRadians(phaseDegrees), 0.12f, bright));
     }
 
@@ -96,7 +96,8 @@ public final class TowerArtGame {
     public static void paintLive(Graphics2D g, TowerLook look, int fromTier, int tier, TowerPose pose, double aimDegrees,
                                  double rise, double build, double seconds) {
         TowerSpriteDraw draw = new TowerSpriteDraw(look, tier, pose, 0, 0, false, 0f, 0f, 0f, 0f,
-                (float) Math.toRadians(aimDegrees), false, fromTier, (float) rise, (float) build, (float) seconds);
+                (float) Math.toRadians(aimDegrees), false, fromTier, (float) rise, (float) build, (float) seconds,
+                td.ui.render.TowerLife.awake());
         TowerSprites.paintShadow(g, draw, 1, SceneLight.none());
         TowerSprites.paint(g, draw, 1, SceneLight.none());
     }

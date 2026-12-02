@@ -12,7 +12,6 @@ import td.enemy.SupportAura;
 import td.ui.being.BodyExtent;
 import td.ui.render.BoardDraw;
 import td.ui.render.EnemyBodyDraw;
-import td.ui.render.EnemyDotsDraw;
 import td.ui.render.EnemyDraw;
 import td.ui.render.EnemyFadeDraw;
 import td.ui.render.EnemyLook;
@@ -130,9 +129,11 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             case TARRED -> MarkerLook.TARRED;
             case BLEEDING -> MarkerLook.BLEEDING;
             case SOULFIRE -> MarkerLook.SOULFIRE;
-            case SPRINTING, HASTENED -> MarkerLook.SPRINTING;
+            case SPRINTING -> MarkerLook.SPRINTING;
+            case HASTENED -> MarkerLook.HASTENED;
             case SPELLPROOF -> MarkerLook.SPELLPROOF;
-            case UNYIELDING, RESOLVE -> MarkerLook.UNYIELDING;
+            case UNYIELDING -> MarkerLook.UNYIELDING;
+            case RESOLVE -> MarkerLook.RESOLVE;
         };
     }
 
@@ -275,6 +276,8 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
 
         this.addIfAny(this.draws, EnemyRisingFrameBuilder.bleeding(mob, active, at));
         this.add(this.draws, body);
+        this.addIfAny(this.overlayDraws, EnemyRimFrameBuilder.rim(mob, active, body, at));
+        this.addIfAny(this.overlayDraws, EnemyHoldFrameBuilder.hold(mob, active, body, at));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.poisoned(active, body, at));
         this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.poison(mob, active, at));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.chilled(mob, active, body, at));
@@ -302,10 +305,10 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         }
         this.addIfAny(this.markDraws, EnemyMomentFrameBuilder.missMark(mob, x + scale, middle, this.gameTime));
         float below = y + beneath;
-        EnemyDotsDraw dots = EnemySignFrameBuilder.dots(active, x, below + DOT_GAP, visibility);
-        this.addIfAny(this.markDraws, dots);
+        EnemyOverlayDraw belt = EnemySignFrameBuilder.belt(mob, active, x, below + DOT_GAP, visibility);
+        this.addIfAny(this.markDraws, belt);
         this.addIfAny(this.markDraws, EnemyBarsFrameBuilder.bars(mob, x,
-                dots != null ? below + DOT_GAP + DOT_TO_BAR_GAP : below + BAR_GAP, scale, visibility, this.gameTime));
+                belt != null ? below + DOT_GAP + DOT_TO_BAR_GAP : below + BAR_GAP, scale, visibility, this.gameTime));
     }
 
     /** The rings around an enemy: its selection and support aura while selected, and always its disruption. */

@@ -250,6 +250,7 @@ final class TowerFoundations {
         rows.put(TowerLook.RUBY, Row.posed(AerieFoundation::ruby));
         rows.put(TowerLook.SHADE, Row.posed(AerieFoundation::shade));
         rows.put(TowerLook.WHITE, Row.posed(AerieFoundation::white));
+        rows.put(TowerLook.BLOODSTONE, Row.posed(AerieFoundation::ruby));
         rows.put(TowerLook.OBELISK, Row.posed((tier, pose) -> ObeliskFoundation.obelisk(tier, pose, Rune.OBELISK)));
         rows.put(TowerLook.BURDEN, Row.posed((tier, pose) -> ObeliskFoundation.obelisk(tier, pose, Rune.BURDEN)));
         rows.put(TowerLook.GRAVITY, Row.posed((tier, pose) -> ObeliskFoundation.obelisk(tier, pose, Rune.GRAVITY)));

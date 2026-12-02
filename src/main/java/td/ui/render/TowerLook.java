@@ -25,6 +25,8 @@ public enum TowerLook {
     SHADE,
     /** An Aerie as a white marble tower: a look kept for an identity not made yet. */
     WHITE,
+    /** An Aerie of dark red stone: a look kept for an identity not made yet. */
+    BLOODSTONE,
     SCORCHER,
     /** A Scorcher of dark metal burning violet. */
     SOULFIRE

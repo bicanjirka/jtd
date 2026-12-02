@@ -48,7 +48,9 @@ final class EnemyMomentFrameBuilder {
         }
         // A zero radius would draw an invisible ring.
         float radius = cast.radius() > 0 ? cast.radius() : scale * SELF_RELEASE_RADIUS_FRACTION;
-        return new CastReleaseDraw(lookFor(cast.family()), x, y, radius, scale, (float) since / CAST_RELEASE_DURATION_TICKS);
+        CastLook look = lookFor(cast.family());
+        return new CastReleaseDraw(look, x, y, radius, scale, (float) since / CAST_RELEASE_DURATION_TICKS,
+                colorOf(look), cast.radius() > 0);
     }
 
     /** A burst where it arrived by an ability spawn. */
@@ -91,6 +93,17 @@ final class EnemyMomentFrameBuilder {
      */
     static boolean within(OptionalInt since, int ticks) {
         return since.isPresent() && since.getAsInt() <= ticks;
+    }
+
+    /** The colour a cast's release carries: the status colour nearest its own. */
+    private static MarkerLook colorOf(CastLook look) {
+        return switch (look) {
+            case HEAL, REWIND -> MarkerLook.HEAL;
+            case WARD -> MarkerLook.SHIELD;
+            case BOON, SHOVE -> MarkerLook.SPRINTING;
+            case SUMMON -> MarkerLook.SPAWN_BURST;
+            case HEX -> MarkerLook.DISRUPTION;
+        };
     }
 
     private static CastLook lookFor(CastFamily family) {

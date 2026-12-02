@@ -2,8 +2,12 @@ package td.ui.enemy;
 
 import td.ui.paint.ColorAlpha;
 import td.ui.paint.MarkerLooks;
+import td.ui.paint.SceneLight;
+import td.ui.render.AuraBreathDraw;
+import td.ui.render.CastGatherDraw;
 import td.ui.render.CastReleaseDraw;
 import td.ui.render.EffectPulseDraw;
+import td.ui.render.EnemyPulseDraw;
 
 import java.awt.BasicStroke;
 import java.awt.Graphics2D;
@@ -34,6 +38,23 @@ final class EnemyPulsePainter {
     private static final int GUST_ARC_DEGREES = 70;
 
     private EnemyPulsePainter() {
+    }
+
+    static void paint(Graphics2D g2, EnemyPulseDraw pulse, int scale, SceneLight light) {
+        switch (pulse) {
+            case EffectPulseDraw arrival -> paint(g2, arrival);
+            case CastReleaseDraw release -> paint(g2, release);
+            case CastGatherDraw gather -> paintGather(g2, gather, scale, light);
+            case AuraBreathDraw breath -> paintBreath(g2, breath, scale, light);
+        }
+    }
+
+    /** An enemy gathering an ability before it casts; none is drawn yet. */
+    static void paintGather(Graphics2D g2, CastGatherDraw gather, int scale, SceneLight light) {
+    }
+
+    /** An aura breathing out on the ground; none is drawn yet. */
+    static void paintBreath(Graphics2D g2, AuraBreathDraw breath, int scale, SceneLight light) {
     }
 
     /** A ring growing from nothing as it fades; quiet, since many can fire at once. */
