@@ -70,7 +70,7 @@ final class ObeliskEffectFrameBuilder {
         this.strikes(obelisk.shadowStrikes().recent());
     }
 
-    /** A flash round each enemy the shadow struck a moment ago, opening and fading. */
+    /** A flash round each enemy the shadow struck a moment ago, opening, holding its strength, then fading. */
     private void strikes(List<ShadowHit> hits) {
         for (int i = 0; i < hits.size(); i++) {
             ShadowHit hit = hits.get(i);
@@ -83,7 +83,7 @@ final class ObeliskEffectFrameBuilder {
             float reach = this.scale * (deep ? DEEP_STRIKE_CELLS : STRIKE_CELLS);
             float opened = (float) ImpactSite.stepped(STRIKE_OPENS_FROM + (1f - STRIKE_OPENS_FROM) * progress);
             this.frame.add(new RingDraw(deep ? EffectLook.SHADOW_STRIKE_DEEP : EffectLook.SHADOW_STRIKE, (float) hit.at().x(),
-                    (float) hit.at().y(), reach * opened, 1f - progress));
+                    (float) hit.at().y(), reach * opened, 1f - progress * progress));
         }
     }
 
