@@ -1,141 +1,138 @@
 package td.ui.tower;
 
-import td.ui.paint.MarkerLooks;
-import td.ui.render.MarkerLook;
+import td.ui.being.BeingStamps;
+import td.ui.being.BeingStamps.Motif;
+import td.ui.paint.EffectLooks;
+import td.ui.paint.SceneLight;
+import td.ui.render.EffectLook;
 import td.ui.render.ShellTrail;
-import td.ui.render.TrailLook;
 
-import java.awt.BasicStroke;
-import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.Stroke;
-import java.awt.geom.Line2D;
 import java.util.List;
 
 /**
- * A shell's tail in flight, a Mortar's or a spell's: a soft glow round a hot streak that thins and cools toward its end,
- * and what each kind sheds as it goes. Every piece is a function of the tail's points and seed; nothing is stored.
+ * A shell's tail in flight, a Mortar's or a spell's: a few painted pieces strung back along the tail's points, each
+ * further down its tone's ramp and fainter than the one before it. Every piece is a kept stamp placed whole, a function
+ * of the tail's points; nothing is stored.
  */
 final class ShellTrailArt {
 
-    private static final Color NAPALM_GLOW = new Color(0xff5a1e);
-    private static final Color TAR_TRAIL_GLOW = new Color(0x9a7ad0);
-    private static final Color CRYO_GLOW = new Color(0xaae6ff);
-    private static final Color FLARE_GLOW = new Color(0xfff2a8);
-    private static final Color FLARE_SPARK = new Color(0xffb43a);
-    private static final Color TRAIL_SMOKE = new Color(0x8a8480);
-    private static final Color FLARE_SMOKE = new Color(0xd8d4c8);
+    /** The most pieces a tail is drawn with. */
+    static final int MOST_PIECES = 5;
+    /** Stamps are sized in board pixels: a cell of one pixel. */
+    private static final int PIXELS = 1;
+    /** How many beads a spell or a curse trails, and how far back along its tail they reach. */
+    private static final int BEADS = 3;
+    private static final float BEADS_REACH = 0.45f;
+    /** How many tongues of flame a burning shell trails before its smoke. */
+    private static final int TONGUES = 2;
+    /** How far a tarry glob drops below its point by the tail's end, in head radii. */
+    private static final float TAR_DROP = 2.2f;
 
     private ShellTrailArt() {
     }
 
-    /** A tail's glow, its streak and the streak's hottest colour, at its head. */
-    private record TrailTones(Color glow, Color body, Color hot) {
-    }
-
-    private static TrailTones tonesOf(TrailLook look) {
-        return switch (look) {
-            case NAPALM -> new TrailTones(NAPALM_GLOW, ParticleArt.ORANGE_FIRE, ParticleArt.YELLOW_FIRE);
-            case TAR -> new TrailTones(TAR_TRAIL_GLOW, ParticleArt.TAR.body(), ParticleArt.TAR.highlight());
-            case CRYO -> new TrailTones(CRYO_GLOW, CRYO_GLOW, Color.WHITE);
-            case FLARE -> new TrailTones(FLARE_GLOW, FLARE_GLOW, new Color(0xfffbe0));
-            case NUKE -> new TrailTones(NukeBlastArt.NUKE_GLOW, new Color(0xe8f4b0), ParticleArt.WHITE_HOT);
-            case STORM -> new TrailTones(SpellArt.STORM_GLOW, SpellArt.STORM_BODY, Color.WHITE);
-            case ARCANE -> new TrailTones(SpellArt.ARCANE_GLOW, SpellArt.ARCANE_BODY, SpellArt.ARCANE_HOT);
-            case DOOM -> hexTones(MarkerLook.DOOM);
-            case BLIGHT -> hexTones(MarkerLook.BLIGHT);
-            case BACKLASH -> hexTones(MarkerLook.BACKLASH);
-        };
-    }
-
-    /** A curse's tail: its hex's colour, white at its head. */
-    private static TrailTones hexTones(MarkerLook hex) {
-        Color color = MarkerLooks.color(hex);
-        return new TrailTones(color, ParticleArt.mix(color, Color.WHITE, 0.3), ParticleArt.mix(color, Color.WHITE,
-                0.8));
-    }
-
     /**
-     * A shell's tail, head radius {@code radius}: a soft glow round a hot streak that thins and cools toward its end,
-     * with what each kind sheds: smoke off a burning or a tarry shell, frost off a freezing one, sparks and smoke off a
-     * flare.
+     * A shell's tail, head radius {@code radius}: a few puffs in its payload's colour, growing as they age; a burning
+     * shell's first are tongues of flame, a tarry one sheds falling globs, a freezing one a shard of ice; a spell and a
+     * curse trail a few beads of their light.
      */
     static void trail(Graphics2D g2, ShellTrail trail, double radius) {
         List<ShellTrail.Point> points = trail.points();
-        int n = points.size();
-        if (n < 2) {
+        if (points.size() < 2) {
             return;
         }
-        double r = radius * trail.width();
-        TrailTones tones = tonesOf(trail.look());
-        int seed = trail.seed();
-        for (int i = n - 1; i >= 1; i--) {
-            double s = (double) i / (n - 1);
-            ShellTrail.Point point = points.get(i);
-            switch (trail.look()) {
-                case NAPALM -> smoke(g2, point, r, s, 0.3, TRAIL_SMOKE, 0.5);
-                case TAR -> smoke(g2, point, r, s, 0.2, BlastArt.TAR_SMOKE, 0.55);
-                case CRYO -> smoke(g2, point, r, s, 0.3, Color.WHITE, 0.25);
-                case FLARE -> smoke(g2, point, r, s, 0.4, FLARE_SMOKE, 0.35);
-                case NUKE, STORM, ARCANE, DOOM, BLIGHT, BACKLASH -> {
-                }
-            }
-        }
-        Stroke stroke = g2.getStroke();
-        for (int i = n - 2; i >= 0; i--) {
-            double s = (double) i / (n - 1);
-            segment(g2, points.get(i), points.get(i + 1), r * (3.6 - 2.4 * s), tones.glow(), 0.22 * (1 - s));
-        }
-        for (int i = n - 2; i >= 0; i--) {
-            double s = (double) i / (n - 1);
-            double flicker = trail.look() == TrailLook.NAPALM ? 0.8 + 0.4 * ParticleArt.hash(seed, i) : 1;
-            segment(g2, points.get(i), points.get(i + 1), r * (1.6 - 1.3 * s) * flicker,
-                    ParticleArt.mix(tones.hot(), tones.body(), s * 1.4), 0.95 * Math.pow(1 - s, 0.6));
-        }
-        g2.setStroke(stroke);
-        for (int k = 0; k < 4; k++) {
-            int i = 1 + (int) (ParticleArt.hash(seed, k) * (n - 2));
-            ShellTrail.Point point = points.get(i);
-            double s = (double) i / (n - 1);
-            double dx = (ParticleArt.hash(seed, 10 + k) - 0.5) * r * 2;
-            double fall = r * (0.6 + 1.8 * s);
-            switch (trail.look()) {
-                case CRYO -> ParticleArt.glint(g2, point.x() + dx,
-                        point.y() + (ParticleArt.hash(seed, 20 + k) - 0.5) * r * 2, r * 0.8 * (1 - s), Color.WHITE,
-                        1 - s);
-                case FLARE -> ParticleArt.flat(g2, point.x() + dx, point.y() + fall, r * 0.24, FLARE_SPARK, 1 - s);
-                case TAR -> ParticleArt.glob(g2, point.x() + dx * 0.5, point.y() + fall, r * 0.28, 1 - s);
-                case NAPALM -> ParticleArt.flat(g2, point.x() + dx, point.y() + fall * 0.6, r * 0.2,
-                        ParticleArt.YELLOW_FIRE, 1 - s);
-                case STORM -> ParticleArt.glint(g2, point.x() + dx * 1.4,
-                        point.y() + (ParticleArt.hash(seed, 20 + k) - 0.5) * r * 2.8, r * 0.9 * (1 - s), tones.body(),
-                        1 - s);
-                case ARCANE, DOOM, BACKLASH -> ParticleArt.glint(g2, point.x() + dx, point.y() - fall * 0.5,
-                        r * 0.7 * (1 - s), tones.hot(), 1 - s);
-                case BLIGHT -> ParticleArt.flat(g2, point.x() + dx * 0.5, point.y() + fall, r * 0.26, tones.body(),
-                        1 - s);
-                case NUKE -> {
-                }
-            }
+        Tail tail = new Tail(g2, points, (float) (radius * trail.width()));
+        switch (trail.look()) {
+            case NAPALM -> tail.napalm();
+            case TAR -> tail.tar();
+            case CRYO -> tail.cryo();
+            case FLARE -> tail.beads(EffectLook.FLARE, MOST_PIECES, 1f, 0.26f, 1f);
+            case NUKE -> tail.puffs(EffectLook.NUKE_TRAIL, MOST_PIECES, 0.75f);
+            case STORM -> tail.beads(EffectLook.ARC, BEADS, BEADS_REACH, 0.3f, 0.85f);
+            case ARCANE -> tail.beads(EffectLook.CAST, BEADS, BEADS_REACH, 0.3f, 0.85f);
+            case DOOM -> tail.beads(EffectLook.CURSE_DOOM, BEADS, BEADS_REACH, 0.3f, 0.85f);
+            case BLIGHT -> tail.beads(EffectLook.CURSE_BLIGHT, BEADS, BEADS_REACH, 0.3f, 0.85f);
+            case BACKLASH -> tail.beads(EffectLook.CURSE_BACKLASH, BEADS, BEADS_REACH, 0.3f, 0.85f);
         }
     }
 
-    /** One piece of a tail between two of its points, {@code width} across, round at both ends. */
-    private static void segment(Graphics2D g2, ShellTrail.Point from, ShellTrail.Point to, double width, Color color,
-                                double alpha) {
-        if (width <= 0.2 || alpha <= 0) {
-            return;
-        }
-        g2.setStroke(new BasicStroke((float) width, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.setColor(ParticleArt.faded(color, alpha));
-        g2.draw(new Line2D.Double(from.x(), from.y(), to.x(), to.y()));
-    }
+    /** One tail being painted: its points from the head back and its radius at the head, {@code r}. */
+    private record Tail(Graphics2D g2, List<ShellTrail.Point> points, float r) {
 
-    /** Smoke shed off a tail behind its first {@code from} of it, rising and spreading as it goes. */
-    private static void smoke(Graphics2D g2, ShellTrail.Point point, double r, double s, double from, Color color,
-                              double alpha) {
-        if (s > from) {
-            ParticleArt.flat(g2, point.x(), point.y() - r * 1.2 * s, r * (0.5 + 1.1 * s), color, alpha * (1 - s));
+        /** The point of piece {@code k} of {@code count}, strung over {@code reach} of the tail. */
+        ShellTrail.Point at(int k, int count, float reach) {
+            return this.points.get(Math.round(k * (this.points.size() - 1) * reach / count));
+        }
+
+        /** How old piece {@code k} of {@code count} is, 0 new to 1 spent. */
+        static float age(int k, int count) {
+            return (float) k / (count + 1);
+        }
+
+        static int step(float age) {
+            return Math.round(age * (EffectLooks.TONE_STEPS - 1));
+        }
+
+        void place(Motif motif, EffectLook tone, int step, float x, float y, float size, float alpha, int pose) {
+            BeingStamps.paint(this.g2, motif, tone, step, x, y, size, PIXELS, SceneLight.none(), alpha, pose);
+        }
+
+        /** Puffs growing and fading as they age, the oldest painted first. */
+        void puffs(EffectLook tone, int count, float alpha) {
+            for (int k = count; k >= 1; k--) {
+                float age = age(k, count);
+                ShellTrail.Point point = this.at(k, count, 1f);
+                this.place(Motif.PUFF, tone, step(age), point.x(), point.y(), this.r * (0.5f + 0.6f * age),
+                        alpha * (1f - age), k % BeingStamps.POSES);
+            }
+        }
+
+        /** Beads shrinking and fading as they age. */
+        void beads(EffectLook tone, int count, float reach, float size, float alpha) {
+            for (int k = count; k >= 1; k--) {
+                float age = age(k, count);
+                ShellTrail.Point point = this.at(k, count, reach);
+                this.place(Motif.BEAD, tone, step(age), point.x(), point.y(), this.r * size * (1f - 0.5f * age),
+                        alpha * (1f - age), BeingStamps.POSES / 2);
+            }
+        }
+
+        /** Two tongues of flame leaning back off the shell, then smoke. */
+        void napalm() {
+            ShellTrail.Point head = this.points.getFirst();
+            ShellTrail.Point end = this.points.getLast();
+            int backward = BeingStamps.leaning(Math.signum(end.x() - head.x()) / 2);
+            for (int k = MOST_PIECES; k >= 1; k--) {
+                float age = age(k, MOST_PIECES);
+                ShellTrail.Point point = this.at(k, MOST_PIECES, 1f);
+                if (k <= TONGUES) {
+                    this.place(Motif.TONGUE, EffectLook.NAPALM, k * 2 - 2, point.x(), point.y() + this.r * 0.4f,
+                            this.r * (2.4f - 0.6f * k), 0.95f * (1f - age), backward);
+                } else {
+                    this.place(Motif.PUFF, EffectLook.SMOKE, step(age), point.x(), point.y(),
+                            this.r * (0.45f + 0.6f * age), 0.6f * (1f - age), k % BeingStamps.POSES);
+                }
+            }
+        }
+
+        /** Glossy globs dropping away as they age. */
+        void tar() {
+            int count = MOST_PIECES - 1;
+            for (int k = count; k >= 1; k--) {
+                float age = age(k, count);
+                ShellTrail.Point point = this.at(k, count, 1f);
+                this.place(Motif.CHIP, EffectLook.TAR, step(age), point.x(), point.y() + this.r * TAR_DROP * age,
+                        this.r * (0.42f - 0.18f * age), 1f - age, BeingStamps.POSES / 2);
+            }
+        }
+
+        /** Frost puffs, and a speck of ice falling off them. */
+        void cryo() {
+            this.puffs(EffectLook.FROST, MOST_PIECES - 1, 0.75f);
+            ShellTrail.Point point = this.at(2, MOST_PIECES - 1, 1f);
+            this.place(Motif.SHARD, EffectLook.FROST, 0, point.x() + this.r * 0.4f, point.y() + this.r * 1.4f,
+                    this.r * 0.9f, 1f - age(2, MOST_PIECES - 1), 2);
         }
     }
 }

@@ -82,5 +82,13 @@ public enum EffectLook implements ColorRole {
     EXECUTION_GLOW,
     EXECUTION_EDGE,
     /** A Heavy's shock rings and a cryo shell's rings: white, where a fire shell's rings are warm. */
-    BLAST_SHOCK_RING
+    BLAST_SHOCK_RING,
+    /** A curse in flight and the beads of its tail, in its hex's colour. */
+    CURSE_DOOM,
+    CURSE_BLIGHT,
+    CURSE_BACKLASH,
+    /** The puffs a Nuke shell trails. */
+    NUKE_TRAIL,
+    /** The small storm a Thunderstrike falls from. */
+    STORM_CLOUD
 }

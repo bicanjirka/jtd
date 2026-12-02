@@ -31,6 +31,8 @@ public final class ProjectileFrameBuilder {
     /** A puff's radius in pixels when fresh, and how opaque it starts. */
     private static final float SMOKE_RADIUS = 2f;
     private static final float SMOKE_ALPHA = 0.5f;
+    /** A missile trails a puff at every this many of the points it has passed, so its trail is a few puffs. */
+    private static final int MISSILE_PUFF_STRIDE = 2;
     /** How long a missile of the standard size is drawn, in cells: the same in the nest as in flight. */
     static final float MISSILE_LENGTH_CELLS = 0.22f;
     /**
@@ -48,9 +50,9 @@ public final class ProjectileFrameBuilder {
     static final float SHELL_LAUNCH_CELLS = 0.55f;
     /** At its peak the shadow is this much smaller than on the ground. */
     private static final float SHADOW_SHRINK = 0.45f;
-    /** A shell's tail runs back over the ground it flew in this many ticks, drawn through this many points. */
+    /** A shell's tail runs back over the ground it flew in this many ticks, a point for its head and each piece. */
     private static final float TRAIL_TICKS = 7f;
-    private static final int TRAIL_POINTS = 10;
+    private static final int TRAIL_POINTS = ShellTrailArt.MOST_PIECES + 1;
     /** A Normal carrying a share of a payload draws a thinner tail than the payload shell itself. */
     private static final float CARRIED_TRAIL_WIDTH = 0.6f;
 
@@ -218,7 +220,7 @@ public final class ProjectileFrameBuilder {
         float x = lerp(projectile.getPrevX(), projectile.getX(), this.interpolationAlpha);
         float y = lerp(projectile.getPrevY(), projectile.getY(), this.interpolationAlpha);
         List<MissileProjectile.TrailPoint> trail = projectile.trail();
-        for (int i = 0; i < trail.size(); i++) {
+        for (int i = (trail.size() - 1) % MISSILE_PUFF_STRIDE; i < trail.size(); i += MISSILE_PUFF_STRIDE) {
             // The oldest puff is the faintest and the widest, as it has had longest to spread.
             float age = (trail.size() - i) / (float) (trail.size() + 1);
             double px = trail.get(i).x();

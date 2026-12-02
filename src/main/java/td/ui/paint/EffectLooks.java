@@ -1,6 +1,7 @@
 package td.ui.paint;
 
 import td.ui.render.EffectLook;
+import td.ui.render.MarkerLook;
 import td.ui.render.TowerLook;
 import td.ui.render.ZoneLook;
 
@@ -52,6 +53,7 @@ public final class EffectLooks {
         ramps.put(EffectLook.FROST, ramp(new Color(0xd8f4ff), new Color(0x9fdcf2)));
         ramps.put(EffectLook.STONE, ramp(color(EffectLook.STONE), new Color(0x9a8a74)));
         ramps.put(EffectLook.TAR, ramp(color(EffectLook.TAR), new Color(0x2a2230)));
+        ramps.put(EffectLook.NUKE_TRAIL, ramp(new Color(0xc8f04a), color(EffectLook.NUKE_TRAIL), new Color(0x6a7060)));
         ramps.put(EffectLook.BURST_DETONATION,
                 ramp(color(EffectLook.BURST_DETONATION), color(EffectLook.BURST_DETONATION_DARK)));
         ramps.put(EffectLook.STORMCALLER_DETONATION,
@@ -138,6 +140,11 @@ public final class EffectLooks {
         colors.put(EffectLook.EXECUTION_GLOW, new Color(0xff5a4a));
         colors.put(EffectLook.EXECUTION_EDGE, new Color(0xfff0e8));
         colors.put(EffectLook.BLAST_SHOCK_RING, new Color(255, 255, 255));
+        colors.put(EffectLook.CURSE_DOOM, MarkerLooks.color(MarkerLook.DOOM));
+        colors.put(EffectLook.CURSE_BLIGHT, MarkerLooks.color(MarkerLook.BLIGHT));
+        colors.put(EffectLook.CURSE_BACKLASH, MarkerLooks.color(MarkerLook.BACKLASH));
+        colors.put(EffectLook.NUKE_TRAIL, new Color(0x8a9a60));
+        colors.put(EffectLook.STORM_CLOUD, new Color(0x3a4058));
         return colors;
     }
 }
