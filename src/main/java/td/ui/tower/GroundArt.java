@@ -5,16 +5,13 @@ import td.ui.render.ZoneDraw;
 import td.ui.render.ZoneGroundPieceDraw;
 import td.ui.render.ZonePatchDraw;
 
-import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.Stroke;
 import java.awt.geom.Ellipse2D;
-import java.awt.geom.Line2D;
 
 /**
  * The still layer of a Mortar's payload grounds, drawn once into its kept patch: each one's field, and what lies on it:
- * a dark field of embers under the flames, a glossy pool of tar, a sheet of rimed frost. Nothing here moves: what
+ * a dark field of embers under the flames, a glossy pool of tar, a pale sheet of frost. Nothing here moves: what
  * moves on a zone stands on it ({@link ZonePieces}).
  */
 public final class GroundArt {
@@ -27,13 +24,10 @@ public final class GroundArt {
     /** Frost lies a value step under the ice standing on it, as a lasting state stays calm. */
     private static final Color FROST_FIELD = new Color(0x7ca4b8);
     private static final Color FROST_EDGE = new Color(0xe6f8ff);
-    private static final Color RIME = new Color(0xf0faff);
 
     static final FieldRule BURNING = FieldRule.of(BURNING_FIELD, 158).withRim(BURNING_EDGE, 128);
     static final FieldRule TAR = FieldRule.of(TAR_FIELD, 225).withRim(TAR_EDGE, 150);
     static final FieldRule FROST = FieldRule.of(FROST_FIELD, 128).withRim(FROST_EDGE, 150);
-
-    private static final int FERNS = 6;
 
     private GroundArt() {
     }
@@ -49,43 +43,8 @@ public final class GroundArt {
         }
     }
 
-    /** A sheet of frost: fern-like rime grown out from where the shell landed. */
-    static void frost(Graphics2D g2, ZonePatchDraw patch, int unit) {
-        Stroke stroke = g2.getStroke();
-        g2.setStroke(new BasicStroke(Math.max(1f, unit * 0.02f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.setColor(ParticleArt.faded(RIME, 0.18));
-        for (ZoneDraw zone : patch.discs()) {
-            int seed = seedOf(zone);
-            for (int i = 0; i < FERNS; i++) {
-                double angle = i * Math.PI * 2 / FERNS + ParticleArt.hash(seed, 700) * Math.PI;
-                fern(g2, zone.centerX(), zone.centerY(), angle, zone.radius() * 0.78);
-            }
-        }
-        g2.setStroke(stroke);
-    }
-
     /** Retired: what stands on a zone is a {@code ZoneStandingDraw}, and no frame holds one of these. */
     public static void piece(Graphics2D g2, ZoneGroundPieceDraw piece, int unit) {
         // Nothing builds this draw any more; it stays until the draw itself goes.
-    }
-
-    private static int seedOf(ZoneDraw zone) {
-        return Math.round(zone.centerX() * 7 + zone.centerY() * 13);
-    }
-
-    /** A branch of rime: a line out from the centre with pairs of twigs off it. */
-    private static void fern(Graphics2D g2, double x, double y, double angle, double length) {
-        double ex = x + Math.cos(angle) * length;
-        double ey = y + Math.sin(angle) * length;
-        g2.draw(new Line2D.Double(x, y, ex, ey));
-        for (double at : new double[] {0.4, 0.65, 0.85}) {
-            double bx = x + Math.cos(angle) * length * at;
-            double by = y + Math.sin(angle) * length * at;
-            double twig = length * 0.22 * (1.1 - at);
-            for (int side = -1; side <= 1; side += 2) {
-                double a = angle + side * Math.PI / 4;
-                g2.draw(new Line2D.Double(bx, by, bx + Math.cos(a) * twig, by + Math.sin(a) * twig));
-            }
-        }
     }
 }

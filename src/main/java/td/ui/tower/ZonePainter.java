@@ -70,17 +70,16 @@ public final class ZonePainter {
     public void paintStanding(Graphics2D g2, ZoneStandingDraw standing, int scale, SceneLight light) {
         ZonePieces.Piece piece = ZonePieces.pieceOf(standing.look(), standing.motif());
         float phase = standing.phase();
-        float alpha = standing.fade();
+        float alpha = standing.fade() * piece.strength();
         float lift = piece.moving().liftCells();
         float size = standing.sizeCells();
         int pose = BeingStamps.POSES / 2;
-        int tone = 0;
+        int tone = piece.toneStep();
         switch (piece.motion()) {
-            case STILL -> {
-            }
+            case STILL -> pose = standing.variant() % BeingStamps.POSES;
             case FLICKER -> {
                 pose = pose - FLICKER_POSES / 2 + Math.min(FLICKER_POSES - 1, (int) (phase * FLICKER_POSES));
-                tone = standing.variant() % FLICKER_TONES;
+                tone += standing.variant() % FLICKER_TONES;
             }
             case SWELL -> {
                 if (phase < SWELL_SHARE) {

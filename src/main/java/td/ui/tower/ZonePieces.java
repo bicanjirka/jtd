@@ -12,7 +12,6 @@ import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -36,6 +35,8 @@ final class ZonePieces {
     private static final float INWARD_FROM = 0.95f;
     private static final float INWARD_TO = 0.15f;
     private static final float INWARD_TURN = 2.5f;
+    /** What sets a look's second scattered piece in other places than its first. */
+    private static final int KIND_SEED = 31;
 
     private static final Map<ZoneLook, Row> ROWS = checkedComplete(rows());
     private static final Map<ZoneLook, Map<StandingMotif, Piece>> BY_MOTIF = byMotif();
@@ -62,12 +63,31 @@ final class ZonePieces {
         PULSE
     }
 
-    /** One kind of piece: its motif in {@code tone}, {@code sizeCells} as the motif measures it, and how it moves. */
-    record Piece(StandingMotif motif, EffectLook tone, float sizeCells, Moving moving) {
+    /**
+     * One kind of piece: its motif in step {@code toneStep} of {@code tone}'s ramp, {@code sizeCells} as the motif
+     * measures it, how it moves, and how strongly it shows at its fullest.
+     */
+    record Piece(StandingMotif motif, EffectLook tone, int toneStep, float sizeCells, Moving moving, float strength) {
+
+        private static Piece of(StandingMotif motif, EffectLook tone, float sizeCells, Moving moving) {
+            return new Piece(motif, tone, 0, sizeCells, moving, 1f);
+        }
+
+        private Piece faint(float share) {
+            return new Piece(this.motif, this.tone, this.toneStep, this.sizeCells, this.moving, share);
+        }
+
+        private Piece deeper(int steps) {
+            return new Piece(this.motif, this.tone, this.toneStep + steps, this.sizeCells, this.moving, this.strength);
+        }
 
         Motion motion() {
             return this.moving.motion();
         }
+    }
+
+    /** A piece scattered over each disc, out to {@code spread} of its radius, at most {@code most} a disc whatever its area. */
+    record Scattered(Piece piece, float spread, int most) {
     }
 
     /** How a piece moves and how many times a second, and how high it stands or rises, in cells. */
@@ -79,21 +99,21 @@ final class ZonePieces {
     }
 
     /**
-     * One look: the piece scattered over each disc, out to {@code spread} of its radius, at most {@code most} a disc
-     * whatever its area; and the pieces standing at each disc's centre, which belong to the zone itself.
+     * One look: the pieces scattered over each disc, and the pieces standing at each disc's centre, which belong to the
+     * zone itself.
      */
-    record Row(Optional<Piece> scattered, float spread, int most, List<Piece> centre) {
+    record Row(List<Scattered> scattered, List<Piece> centre) {
 
         private static Row none() {
-            return new Row(Optional.empty(), 0f, 0, List.of());
+            return new Row(List.of(), List.of());
         }
 
         private static Row scattered(Piece piece, float spread, int most) {
-            return new Row(Optional.of(piece), spread, most, List.of());
+            return new Row(List.of(new Scattered(piece, spread, most)), List.of());
         }
 
         private static Row centred(Piece... pieces) {
-            return new Row(Optional.empty(), 0f, 0, List.of(pieces));
+            return new Row(List.of(), List.of(pieces));
         }
     }
 
@@ -108,8 +128,8 @@ final class ZonePieces {
                 standing.add(new ZoneStandingDraw(patch.look(), piece.motif(), disc.centerX(), disc.centerY(),
                         piece.sizeCells(), 0, disc.fade(), phaseOf(piece, disc, 0)));
             }
-            if (row.scattered().isPresent()) {
-                scatter(patch.look(), row, row.scattered().get(), discs, i, scale, standing);
+            for (int kind = 0; kind < row.scattered().size(); kind++) {
+                scatter(patch.look(), row.scattered().get(kind), kind, discs, i, scale, standing);
             }
         }
         return standing;
@@ -135,30 +155,32 @@ final class ZonePieces {
         Map<ZoneLook, Map<StandingMotif, Piece>> byMotif = new EnumMap<>(ZoneLook.class);
         ROWS.forEach((look, row) -> {
             Map<StandingMotif, Piece> pieces = new EnumMap<>(StandingMotif.class);
-            row.scattered().ifPresent(piece -> pieces.put(piece.motif(), piece));
+            row.scattered().forEach(scattered -> pieces.put(scattered.piece().motif(), scattered.piece()));
             row.centre().forEach(piece -> pieces.put(piece.motif(), piece));
             byMotif.put(look, pieces);
         });
         return byMotif;
     }
 
-    private static void scatter(ZoneLook look, Row row, Piece piece, List<ZoneDraw> discs, int index, int scale,
+    /** Scatters a look's {@code kind}-th scattered piece over disc {@code index}, each kind in places of its own. */
+    private static void scatter(ZoneLook look, Scattered scattered, int kind, List<ZoneDraw> discs, int index, int scale,
             List<ZoneStandingDraw> standing) {
+        Piece piece = scattered.piece();
         ZoneDraw disc = discs.get(index);
-        int count = Math.min(row.most(), capOf(disc, scale));
-        int seed = seedOf(disc);
+        int count = Math.min(scattered.most(), capOf(disc, scale));
+        int seed = seedOf(disc) + kind * KIND_SEED;
         for (int k = 0; k < count; k++) {
             float phase = phaseOf(piece, disc, k);
             double x;
             double y;
             if (piece.motion() == Motion.RUN) {
                 x = disc.centerX() + (phase - 0.5f) * RUN_SHARE * disc.radius();
-                y = disc.centerY() + (2 * hash(seed, k) - 1) * row.spread() * disc.radius();
+                y = disc.centerY() + (2 * hash(seed, k) - 1) * scattered.spread() * disc.radius();
             } else {
                 double angle = k * TURN + hash(seed, k) * Math.TAU;
-                double out = disc.radius() * row.spread() * Math.sqrt((k + 0.5) / count);
+                double out = disc.radius() * scattered.spread() * Math.sqrt((k + 0.5) / count);
                 if (piece.motion() == Motion.INWARD) {
-                    out = disc.radius() * row.spread() * (INWARD_FROM - (INWARD_FROM - INWARD_TO) * phase);
+                    out = disc.radius() * scattered.spread() * (INWARD_FROM - (INWARD_FROM - INWARD_TO) * phase);
                     angle += phase * INWARD_TURN;
                 }
                 x = disc.centerX() + Math.cos(angle) * out;
@@ -211,30 +233,33 @@ final class ZonePieces {
     private static Map<ZoneLook, Row> rows() {
         Map<ZoneLook, Row> rows = new EnumMap<>(ZoneLook.class);
         rows.put(ZoneLook.BURNING, Row.scattered(
-                new Piece(StandingMotif.FIRE, EffectLook.NAPALM, 0.5f, new Moving(Motion.FLICKER, 1.3f, 0f)), 0.72f, MOST));
+                Piece.of(StandingMotif.FIRE, EffectLook.NAPALM, 0.5f, new Moving(Motion.FLICKER, 1.3f, 0f)), 0.72f, MOST));
         rows.put(ZoneLook.TAR, Row.scattered(
-                new Piece(StandingMotif.CHIP, EffectLook.TAR, 0.15f, new Moving(Motion.SWELL, 0.4f, 0f)), 0.55f, 1));
-        rows.put(ZoneLook.FROST, Row.scattered(
-                new Piece(StandingMotif.SHARD, EffectLook.FROST, 0.7f, Moving.still()), 0.6f, 5));
+                Piece.of(StandingMotif.CHIP, EffectLook.TAR, 0.15f, new Moving(Motion.SWELL, 0.4f, 0f)), 0.55f, 1));
+        rows.put(ZoneLook.FROST, new Row(List.of(
+                new Scattered(Piece.of(StandingMotif.SHARD, EffectLook.FROST, 0.38f, Moving.still()).deeper(7), 0.62f, 5),
+                new Scattered(Piece.of(StandingMotif.PUFF, EffectLook.FROST, 0.13f, new Moving(Motion.PULSE, 0.12f, 0f))
+                        .faint(0.6f), 0.5f, 2)), List.of()));
         rows.put(ZoneLook.FALLOUT, Row.scattered(
-                new Piece(StandingMotif.BEAD, EffectLook.FALLOUT_MOTE, 0.04f, new Moving(Motion.RISE, 0.25f, 0.7f)), 0.8f, MOST));
+                Piece.of(StandingMotif.BEAD, EffectLook.FALLOUT_MOTE, 0.04f, new Moving(Motion.RISE, 0.25f, 0.7f)), 0.8f, MOST));
         rows.put(ZoneLook.FLARE, new Row(
-                Optional.of(new Piece(StandingMotif.BEAD, EffectLook.FLARE, 0.03f, new Moving(Motion.TWINKLE, 0.5f, 0.3f))), 0.7f, 3,
-                List.of(new Piece(StandingMotif.FLASH, EffectLook.FLARE, 0.16f, new Moving(Motion.PULSE, 0.4f, 0.25f)))));
+                List.of(new Scattered(
+                        Piece.of(StandingMotif.BEAD, EffectLook.FLARE, 0.03f, new Moving(Motion.TWINKLE, 0.5f, 0.3f)), 0.7f, 3)),
+                List.of(Piece.of(StandingMotif.FLASH, EffectLook.FLARE, 0.16f, new Moving(Motion.PULSE, 0.4f, 0.25f)))));
         rows.put(ZoneLook.HEALING, Row.scattered(
-                new Piece(StandingMotif.TONGUE, EffectLook.HEALING_LIGHT, 0.34f, new Moving(Motion.RISE, 0.35f, 0.45f)), 0.7f, 6));
+                Piece.of(StandingMotif.TONGUE, EffectLook.HEALING_LIGHT, 0.34f, new Moving(Motion.RISE, 0.35f, 0.45f)), 0.7f, 6));
         rows.put(ZoneLook.HASTE, Row.scattered(
-                new Piece(StandingMotif.SLIVER, EffectLook.HASTE_WIND, 0.45f, new Moving(Motion.RUN, 0.8f, 0f)), 0.55f, 4));
+                Piece.of(StandingMotif.SLIVER, EffectLook.HASTE_WIND, 0.45f, new Moving(Motion.RUN, 0.8f, 0f)), 0.55f, 4));
         rows.put(ZoneLook.WARD, Row.centred(
-                new Piece(StandingMotif.CHIP, EffectLook.RUNE_STONE, 0.17f, Moving.still()),
-                new Piece(StandingMotif.BEAD, EffectLook.WARD_RUNE, 0.05f, new Moving(Motion.PULSE, 0.25f, 0.2f))));
+                Piece.of(StandingMotif.CHIP, EffectLook.RUNE_STONE, 0.17f, Moving.still()),
+                Piece.of(StandingMotif.BEAD, EffectLook.WARD_RUNE, 0.05f, new Moving(Motion.PULSE, 0.25f, 0.2f))));
         rows.put(ZoneLook.BLINDING, Row.scattered(
-                new Piece(StandingMotif.FLASH, EffectLook.BLINDING_GLINT, 0.13f, new Moving(Motion.TWINKLE, 0.35f, 0.25f)), 0.78f, 4));
+                Piece.of(StandingMotif.FLASH, EffectLook.BLINDING_GLINT, 0.13f, new Moving(Motion.TWINKLE, 0.35f, 0.25f)), 0.78f, 4));
         rows.put(ZoneLook.FIELD, Row.none());
         rows.put(ZoneLook.FIELD_BURDEN, Row.scattered(
-                new Piece(StandingMotif.CHIP, EffectLook.STONE, 0.07f, Moving.still()), 0.6f, 3));
+                Piece.of(StandingMotif.CHIP, EffectLook.STONE, 0.07f, Moving.still()), 0.6f, 3));
         rows.put(ZoneLook.FIELD_GRAVITY, Row.scattered(
-                new Piece(StandingMotif.BEAD, EffectLook.GRAVITY_MOTE, 0.03f, new Moving(Motion.INWARD, 0.3f, 0.05f)), 1f, 6));
+                Piece.of(StandingMotif.BEAD, EffectLook.GRAVITY_MOTE, 0.03f, new Moving(Motion.INWARD, 0.3f, 0.05f)), 1f, 6));
         rows.put(ZoneLook.FIELD_UMBRA, Row.none());
         return rows;
     }
