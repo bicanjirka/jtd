@@ -174,7 +174,7 @@ final class MortarWorks implements WorkDesign {
         List<Lamp> lamps;
         if (live.has(TowerCue.NUKE_LOADED)) {
             on.add(this.mark(MarkKind.NUKE, pose, 0));
-            lamps = List.of(bore.lit(NUKE_GLOW, NUKE_REACH * s.k()).withFlame(Lamp.Flame.PILOT));
+            lamps = List.of(bore.lit(NUKE_GLOW, NUKE_REACH * s.k()).withFlame(Lamp.Flame.STEADY));
         } else {
             lamps = work.lamps();
             boolean volley = live.has(TowerCue.VOLLEY);

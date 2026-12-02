@@ -174,14 +174,14 @@ final class ScorcherWorks implements WorkDesign {
             double mouth = mouthOf(pose.has(TowerCue.LONG_BARREL));
             Lamp fire = Lamp.glow(mouth * t.g, 0, t.grown(t.h - 0.055), 0.22 * t.k,
                     strength(streaming ? BeingPainter.mix(flame, Color.WHITE, 0.5) : flame, MOUTH_STRENGTH)).carried();
-            return WorkDress.of(List.of(), List.of(streaming ? fire.withFlame(Lamp.Flame.PILOT) : fire));
+            return WorkDress.of(List.of(), List.of(streaming ? fire.withFlame(Lamp.Flame.STEADY) : fire));
         }
         Nozzle n = Nozzle.of(pose.has(TowerCue.LONG_BARREL), northOf(pose));
         double tipZ = n.tipZ(t);
         int cooling = streaming ? 0 : coolingStep(live);
         if (cooling < COOLING_STEPS) {
             return WorkDress.of(List.of(), List.of(Lamp.glow(n.tip * t.g, 0, t.grown(tipZ), (0.2 - 0.03 * cooling) * t.k,
-                    strength(COOLING[cooling], TIP_STRENGTH)).withFlame(Lamp.Flame.PILOT).carried()));
+                    strength(COOLING[cooling], TIP_STRENGTH)).withFlame(Lamp.Flame.STEADY).carried()));
         }
         int flickered = (int) Math.round(PILOT_STRENGTH * (1 - FLICKER * flicker(tower)));
         return WorkDress.of(List.of(), List.of(Lamp.glow((n.tip + 0.04) * t.g, 0, t.grown(tipZ + 0.07), 0.14 * t.k,

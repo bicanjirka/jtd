@@ -193,7 +193,7 @@ final class HexerDesign implements WorkDesign {
         List<WorkMark> on = List.of();
         if (live.has(TowerCue.CHARGED)) {
             on = List.of(BurstWorks.kept(this.charged, o.tier(), HexerDesign::chargedBuilt));
-            lamps.add(Lamp.glow(0, 0, o.top(), 0.5, CHARGED).withFlame(Lamp.Flame.PILOT));
+            lamps.add(Lamp.glow(0, 0, o.top(), 0.5, CHARGED).withFlame(Lamp.Flame.STEADY));
         }
         if (pose.stance() == WorkPose.Stance.AWAKE) {
             motes(lamps, o, live.stacks() + 1, tower.lifeSeconds());
@@ -215,7 +215,7 @@ final class HexerDesign implements WorkDesign {
         for (int i = 0; i < count; i++) {
             double a = seconds * MOTE_TURN + 2 * Math.PI * i / count;
             lamps.add(Lamp.glow(ring * Math.cos(a), ring * 0.7 * Math.sin(a), o.top() + ring * 0.4 * Math.sin(a + i),
-                    MOTE_REACH * o.k(), SOUL).withFlame(Lamp.Flame.PILOT));
+                    MOTE_REACH * o.k(), SOUL).withFlame(Lamp.Flame.STEADY));
         }
     }
 

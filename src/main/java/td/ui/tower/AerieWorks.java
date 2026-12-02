@@ -121,7 +121,7 @@ final class AerieWorks implements WorkDesign {
             double k = BurstWorks.thick(pose.tier());
             on.add(BurstWorks.kept(this.marks, new MarkKey(MarkKind.CORE, pose.tier(), 0, 0), _ -> coreBuilt(tip, k)));
             List<Lamp> lit = new ArrayList<>(lamps);
-            lit.set(0, tip.lit(BurstWorks.strength(tip.color(), 255), BRIGHT_REACH * k).withFlame(Lamp.Flame.PILOT));
+            lit.set(0, tip.lit(BurstWorks.strength(tip.color(), 255), BRIGHT_REACH * k).withFlame(Lamp.Flame.STEADY));
             lamps = lit;
         }
         return WorkDress.of(on, lamps);

@@ -6,15 +6,16 @@ import java.awt.Color;
  * A light on a work, painted over its kept pictures as a stamp: where it burns in cells ({@code x, y} in plan along
  * the head's aim when {@code onHead}, {@code z} up from the ground), how far its glow reaches and its colour.
  *
- * @param flame how it burns: a soft glow, a pilot's bead, a rune's line
+ * @param flame how it burns: breathing with the tower, or steady
  */
 public record Lamp(double x, double y, double z, double radius, Color color, boolean onHead, Flame flame) {
 
     /** How a lamp burns. */
     public enum Flame {
+        /** A soft glow that breathes while the tower stands, and lies painted in its pictures while it sleeps. */
         GLOW,
-        PILOT,
-        RUNE
+        /** A light that holds still at the strength of the tower's wake: a cue that is on, a flame, a lit rune. */
+        STEADY
     }
 
     /** A soft glow on the body, at rest. */

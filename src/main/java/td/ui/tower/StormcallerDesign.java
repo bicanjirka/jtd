@@ -205,7 +205,7 @@ final class StormcallerDesign implements WorkDesign {
         List<WorkMark> on = new ArrayList<>(1);
         Lamp ball = lamps.getFirst();
         if (live.has(TowerCue.CHARGED)) {
-            ball = ball.lit(CHARGED, 0.55 * c.k()).withFlame(Lamp.Flame.PILOT);
+            ball = ball.lit(CHARGED, 0.55 * c.k()).withFlame(Lamp.Flame.STEADY);
             if (pose.step() % PHASES == 0) {
                 on.add(BurstWorks.kept(this.charged, c.tier(), StormcallerDesign::chargedBuilt));
             }
@@ -218,7 +218,7 @@ final class StormcallerDesign implements WorkDesign {
             double s = tower.lifeSeconds();
             if (live.has(TowerCue.ARC_PRIMED)) {
                 on.add(this.arcs(c, PRIMED_ARCS, (int) (s * ARC_RATE) % ARC_POSES));
-                lamps.add(Lamp.glow(0, 0, c.top(), 0.48, ARC_GLOW).withFlame(Lamp.Flame.PILOT));
+                lamps.add(Lamp.glow(0, 0, c.top(), 0.48, ARC_GLOW).withFlame(Lamp.Flame.STEADY));
             } else if (s % JUMP_SECONDS < JUMP_SHOWS) {
                 on.add(this.arcs(c, 1, (int) (s / JUMP_SECONDS) % ARC_POSES));
             }

@@ -158,15 +158,15 @@ final class ObeliskWorks implements WorkDesign {
         lamps.add(Lamp.glow(st.faceX(), st.faceY(), st.mid(), hot ? HOT_REACH * st.k() : reach, hot ? GLOW_HOT : GLOW));
         if (charged || hot) {
             marks.add(this.boldRune(pose));
-            lamps.add(Lamp.glow(st.faceX(), st.faceY(), st.mid(), reach * 0.5, RUNE_BOLD).withFlame(Lamp.Flame.RUNE));
+            lamps.add(Lamp.glow(st.faceX(), st.faceY(), st.mid(), reach * 0.5, RUNE_BOLD).withFlame(Lamp.Flame.STEADY));
         } else if (awake) {
             double phase = seconds % CLIMB_SECONDS / CLIMB_SECONDS;
             double lit = Math.sin(Math.PI * phase);
             lamps.add(Lamp.glow(st.faceX(), st.faceY(), st.mid() + CLIMB_SPAN * (2 * phase - 1), CLIMB_REACH * st.k(),
-                    CLIMB[step(lit * lit)]).withFlame(Lamp.Flame.RUNE));
+                    CLIMB[step(lit * lit)]).withFlame(Lamp.Flame.STEADY));
         }
         if (knell > 0) {
-            lamps.add(Lamp.glow(st.faceX(), st.faceY(), st.mid(), reach, FLARE[step(knell)]).withFlame(Lamp.Flame.RUNE));
+            lamps.add(Lamp.glow(st.faceX(), st.faceY(), st.mid(), reach, FLARE[step(knell)]).withFlame(Lamp.Flame.STEADY));
         }
         if (awake) {
             floating(marks, pose, st, tower, seconds);

@@ -238,14 +238,14 @@ final class SniperWorks implements WorkDesign {
         if (live.has(TowerCue.FOURTH_SHOT)) {
             on.add(this.mark(MarkKind.FOURTH, pose, 0));
             lamps.add(Lamp.glow((rifle.reach + 0.02) * rifle.g, 0, rifle.grown(rifle.tipZ + 0.01), 0.26,
-                    strength(FOURTH_GLOW, FOURTH_STRENGTH)).withFlame(Lamp.Flame.PILOT).carried());
+                    strength(FOURTH_GLOW, FOURTH_STRENGTH)).withFlame(Lamp.Flame.STEADY).carried());
         }
         // Deeper breath widens one ring of light rather than adding one: each lamp is a stamp a frame.
         int rings = Math.clamp((live.stacks() - FOCUS_STACKS) / RING_STACKS, 0, RINGS);
         if (rings > 0) {
             lamps.add(Lamp.glow(rifle.lensX() * rifle.g, rifle.lensY() * rifle.g, rifle.grown(rifle.lensZ()),
                     (0.28 + 0.12 * rings) * rifle.k, strength(FOCUS_GREEN, RING_STRENGTH * rings))
-                    .withFlame(Lamp.Flame.PILOT).carried());
+                    .withFlame(Lamp.Flame.STEADY).carried());
         }
     }
 
@@ -253,13 +253,13 @@ final class SniperWorks implements WorkDesign {
     private static void sparks(List<Lamp> lamps, Rifle rifle, float seconds) {
         double h = rifle.grown(rifle.h);
         lamps.add(Lamp.glow(-0.03 * rifle.g, 0, h + 0.06, 0.3, strength(FRENZY, FRENZY_STRENGTH))
-                .withFlame(Lamp.Flame.PILOT).carried());
+                .withFlame(Lamp.Flame.STEADY).carried());
         for (int i = 0; i < SPARKS; i++) {
             double t = seconds * 3 + i * 1.7;
             double rise = t - Math.floor(t);
             double out = 0.16 + 0.08 * rise;
             lamps.add(Lamp.glow((-0.03 + out * Math.cos(i * 1.9)) * rifle.g, out * Math.sin(i * 1.9) * rifle.g,
-                    h + 0.12 + 0.12 * rise, 0.035, SPARK).withFlame(Lamp.Flame.PILOT).carried());
+                    h + 0.12 + 0.12 * rise, 0.035, SPARK).withFlame(Lamp.Flame.STEADY).carried());
         }
     }
 

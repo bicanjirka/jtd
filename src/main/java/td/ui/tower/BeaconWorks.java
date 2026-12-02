@@ -142,7 +142,7 @@ final class BeaconWorks implements WorkDesign {
         float pulse = tower.pose().recoil();
         if (pulse > 0f) {
             lamps.add(Lamp.glow(0, 0, lantern, idle + PULSE_REACH * pulse * h.k,
-                    strength(day ? DAY_GLOW : WARM_GLOW, Math.round(255 * pulse))).withFlame(Lamp.Flame.PILOT));
+                    strength(day ? DAY_GLOW : WARM_GLOW, Math.round(255 * pulse))).withFlame(Lamp.Flame.STEADY));
         }
         if (pose.has(TowerCue.PRISM)) {
             List<TowerLook> carried = pose.panes();
@@ -151,7 +151,7 @@ final class BeaconWorks implements WorkDesign {
                 lamps.add(Lamp.glow(0.05 * h.k * Math.cos(a), 0.035 * h.k * Math.sin(a) + 0.03,
                         h.grown(h.crown + 0.08 + 0.03 * Math.sin(a * 2)), 0.05,
                         strength(BeingPainter.mix(TowerLooks.color(carried.get(i)), Color.WHITE, 0.3), MOTE_STRENGTH))
-                        .withFlame(Lamp.Flame.PILOT));
+                        .withFlame(Lamp.Flame.STEADY));
             }
         }
         int moths = pose.tier() >= THIRD_MOTH_TIER ? 3 : 2;
@@ -159,7 +159,7 @@ final class BeaconWorks implements WorkDesign {
             double a = seconds * (1.9 + 0.37 * i) + 2.1 * i;
             double out = (0.15 + 0.04 * i) * h.k * (1 + 0.15 * Math.sin(seconds * 3.1 + i));
             lamps.add(Lamp.glow(out * Math.cos(a), out * 0.6 * Math.sin(a), lantern + 0.05 * Math.sin(seconds * 4.3 + i),
-                    0.045, strength(MOTH, MOTH_STRENGTH)).withFlame(Lamp.Flame.PILOT));
+                    0.045, strength(MOTH, MOTH_STRENGTH)).withFlame(Lamp.Flame.STEADY));
         }
         return WorkDress.of(List.of(), lamps);
     }
