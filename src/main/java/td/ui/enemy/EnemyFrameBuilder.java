@@ -84,20 +84,22 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     private final float animationSeconds;
     private final HeatSources heat;
     private final AuraBreaths breaths;
+    private final EggCovers covers;
     /** The foot of the enemy being visited. */
     private float foot;
 
     public EnemyFrameBuilder(int gameTime, double interpolationAlpha) {
-        this(gameTime, interpolationAlpha, Optional.empty(), Set.of(), 0.0, new HeatSources(), AuraBreaths.none());
+        this(gameTime, interpolationAlpha, Optional.empty(), Set.of(), 0.0, new HeatSources(), AuraBreaths.none(),
+                new EggCovers());
     }
 
     /**
      * Also rings {@code selected}, the enemy the player is inspecting, brings {@code focus}, what the selected tower
-     * applies, forward on every belt, burns each enemy {@code heat} names and lights the allies {@code breaths} names;
-     * emissions run on {@code animationSeconds}.
+     * applies, forward on every belt, burns each enemy {@code heat} names, lights the allies {@code breaths} names and fades
+     * the shield's egg {@code covers} names; emissions run on {@code animationSeconds}.
      */
     public EnemyFrameBuilder(int gameTime, double interpolationAlpha, Optional<EnemyMob> selected, Set<EffectKind> focus,
-            double animationSeconds, HeatSources heat, AuraBreaths breaths) {
+            double animationSeconds, HeatSources heat, AuraBreaths breaths, EggCovers covers) {
         this.gameTime = gameTime;
         this.interpolationAlpha = interpolationAlpha;
         this.selected = selected;
@@ -105,6 +107,28 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.animationSeconds = (float) animationSeconds;
         this.heat = heat;
         this.breaths = breaths;
+        this.covers = covers;
+    }
+
+    /**
+     * Where something drawn over an enemy covers its shield's egg, gathered before the enemies are visited: the egg
+     * fades by the share covered, so no lip of it shows from under what covers it.
+     */
+    @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
+    public static final class EggCovers {
+
+        private final Map<EnemyMob, Float> covered = new IdentityHashMap<>();
+
+        /** {@code enemy}'s egg covered by {@code share}, 0 to 1; of several covers, the fullest counts. */
+        public void cover(EnemyMob enemy, float share) {
+            if (share > 0f) {
+                this.covered.merge(enemy, share, Math::max);
+            }
+        }
+
+        private float of(EnemyMob enemy) {
+            return this.covered.getOrDefault(enemy, 0f);
+        }
     }
 
     /**
@@ -432,7 +456,8 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.irradiated(mob, active, at));
         this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.healing(mob, at, this.gameTime));
         this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.daze(active, at));
-        this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.egg(mob, active, at, eggWidth, eggHeight, this.gameTime));
+        this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.egg(mob, active, at, eggWidth, eggHeight, this.gameTime,
+                this.covers.of(mob)));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.shieldPop(mob, at, eggWidth, eggHeight, this.gameTime));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.thaw(mob, active, at, eggWidth, eggHeight, this.gameTime));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.tollRipple(mob, at, y, this.gameTime));

@@ -47,6 +47,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     private final SniperEffectFrameBuilder sniper;
     private final BurstEffectFrameBuilder burst;
     private final EnemyFrameBuilder.HeatSources heat = new EnemyFrameBuilder.HeatSources();
+    private final EnemyFrameBuilder.EggCovers covers = new EnemyFrameBuilder.EggCovers();
 
     public TowerEffectFrameBuilder(GameWorld world, TowerSelection selection, int gameTime, double interpolationAlpha,
             double animationSeconds) {
@@ -59,7 +60,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         this.aerie = new AerieEffectFrameBuilder(this.frame, world);
         this.mortar = new MortarEffectFrameBuilder(this.frame, world, this.heat);
         this.sniper = new SniperEffectFrameBuilder(this.frame, world);
-        this.burst = new BurstEffectFrameBuilder(this.frame, world);
+        this.burst = new BurstEffectFrameBuilder(this.frame, world, this.covers);
     }
 
     /** The refund coin at the tower's foot while some of it still sells back in full; a jam shows as its glow. */
@@ -122,6 +123,11 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
             }
         }
         return this.heat;
+    }
+
+    /** Where a Doom's bite covers a shield's egg, known once every tower is added. */
+    public EnemyFrameBuilder.EggCovers eggCovers() {
+        return this.covers;
     }
 
     /** A nuke's flash whitening the board, while one is going off; of two at once, the stronger shows. */

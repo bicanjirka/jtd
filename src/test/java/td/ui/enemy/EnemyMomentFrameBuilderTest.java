@@ -121,7 +121,8 @@ class EnemyMomentFrameBuilderTest {
     /** Whether over a whole breath's period, or while it is selected, any of {@code caster}'s auras shows. */
     private boolean auraShownAtSomeMoment(DefinedEnemyMob caster) {
         EnemyFrameBuilder chosen = new EnemyFrameBuilder(0, 0.0, Optional.of(caster), Set.of(), 0.0,
-                new EnemyFrameBuilder.HeatSources(), EnemyFrameBuilder.AuraBreaths.none());
+                new EnemyFrameBuilder.HeatSources(), EnemyFrameBuilder.AuraBreaths.none(),
+                new EnemyFrameBuilder.EggCovers());
         caster.accept(chosen);
         boolean steady = chosen.buildOverlays().stream()
                 .anyMatch(draw -> draw instanceof EnemyRingDraw ring && ring.look() != MarkerLook.SELECTION);

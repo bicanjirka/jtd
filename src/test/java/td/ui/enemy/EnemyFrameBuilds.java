@@ -29,7 +29,8 @@ final class EnemyFrameBuilds {
 
     static EnemyFrameBuilder builtAt(EnemyMob enemy, int gameTime, double seconds) {
         EnemyFrameBuilder builder = new EnemyFrameBuilder(gameTime, 0.0, Optional.empty(), Set.of(), seconds,
-                new EnemyFrameBuilder.HeatSources(), EnemyFrameBuilder.AuraBreaths.none());
+                new EnemyFrameBuilder.HeatSources(), EnemyFrameBuilder.AuraBreaths.none(),
+                new EnemyFrameBuilder.EggCovers());
         enemy.accept(builder);
         return builder;
     }

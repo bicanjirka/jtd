@@ -141,10 +141,10 @@ final class EnemyStateFrameBuilder {
     }
 
     static EnemyEggDraw egg(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at, float eggWidth,
-                            float eggHeight, int gameTime) {
-        return active.contains(EffectKind.SHIELD)
+                            float eggHeight, int gameTime, float covered) {
+        return active.contains(EffectKind.SHIELD) && covered < 1f
                 ? new EnemyEggDraw(at.x(), at.middle(), eggWidth, eggHeight, shieldFlash(mob, gameTime), at.seed(),
-                        at.seconds(), at.signAlpha())
+                        at.seconds(), at.signAlpha() * (1f - covered))
                 : null;
     }
 
