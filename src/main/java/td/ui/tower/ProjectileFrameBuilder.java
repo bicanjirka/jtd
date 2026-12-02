@@ -220,7 +220,7 @@ public final class ProjectileFrameBuilder {
         float x = lerp(projectile.getPrevX(), projectile.getX(), this.interpolationAlpha);
         float y = lerp(projectile.getPrevY(), projectile.getY(), this.interpolationAlpha);
         List<MissileProjectile.TrailPoint> trail = projectile.trail();
-        for (int i = (trail.size() - 1) % MISSILE_PUFF_STRIDE; i < trail.size(); i += MISSILE_PUFF_STRIDE) {
+        for (int i = Math.floorMod(trail.size() - 1, MISSILE_PUFF_STRIDE); i < trail.size(); i += MISSILE_PUFF_STRIDE) {
             // The oldest puff is the faintest and the widest, as it has had longest to spread.
             float age = (trail.size() - i) / (float) (trail.size() + 1);
             double px = trail.get(i).x();
