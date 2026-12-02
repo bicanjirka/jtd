@@ -1226,3 +1226,23 @@ HAND BACK (your final message)
 **Resolved 2026-12-02.** 2: the owner chose to delete the lab in WP-41. 1, 3, 4 and 5 and the planner's own calls (save
 format 17, no Breakthrough on an empty tier, 16 M-pixel picture caches, an overlay gathering for casters without a
 pose) were taken by the orchestrator under the owner's delegation, as recommended; 3 is settled at B0.
+
+## 9. Amendments during the run (orchestrator)
+
+### A1. SP-2, coats (2026-12-02)
+
+Measured in a scratch harness (101 enemies, 10 looks, every layer on every enemy): at 2x a `Rimmed` blit costs what a
+`Skin` blit costs (about 6 µs), the heat blit about 6 µs, two licks about 12 µs, four belt stamps about 3.5 µs an
+enemy. The steady state fits the `ENEMIES` share; p99 and first sight do not, for cache reasons. Decided:
+
+- **Heat: 4 steps, keyed on the still pose** (gait 0), never on every gait pose (p99 of the heat blit 34 → 9 µs).
+- **Licks: 2 tone steps × 2 wobble phases**, each stamp cropped to the lick, not a square round it.
+- **WP-06 (new, foundations, wave 1): kept-picture hardening**, before WP-20 and WP-23 use coats:
+  - `Stamps` gets a pixel budget besides its count (licks alone reach 18 M px at 2x keyed by heat step);
+  - a stamp painted for the first time counts against the first-sight allowance of D7;
+  - the allowance never overshoots: a picture whose estimated cost (its pixel area at that zoom, from the last cost
+    per pixel measured) would pass the remaining allowance waits;
+  - a missed coated body picture (`Rimmed`, `Heat` and `Lit` are body coats) past the allowance falls back to the
+    same pose's `Skin.SOLID` picture, else the nearest kept facing of it; an enemy never vanishes for a frame;
+  - coats get their own shelf (`BeingPictures` holds a second `PictureShelf` for coated pictures, 8 M px), so a
+    crowd of boon holders never evicts bodies and heads.
