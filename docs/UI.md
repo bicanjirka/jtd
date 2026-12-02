@@ -208,6 +208,10 @@ and steps as it walks, holding still when it stands. The nest, its birds and mis
 the high air, so no missile is drawn behind a tower. A rank badge is painted upright, not turned with its enemy, and is
 one size on every enemy.
 
+**One vocabulary for effects.** What stands is built from `BeingStamps`' motifs (puff, tongue, fire, flash, bead,
+chip, sliver, shard) in a tone of an `EffectLooks` ramp; what lies from `GroundMarks` (ring, field, scorch); a signal
+from `Symbols`, flat and in their own fixed light; what streams leans with `Wind`. A family never paints its own puff.
+
 What a tool can measure is measured, not tested (ADR 0025): `TowerArtSheets docs/art looks` prints `LookChecks`'
 report: rule 6 for towers, enemies (each by its being's base coat) and lane chevrons on every level, rule 5 for enemy bodies and zone colours, and
 rule 7 for towers. The rest of rules 5 and 7 (idle life, what stands on a zone, effects) is judged by eye. Read the
