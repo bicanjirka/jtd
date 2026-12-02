@@ -73,7 +73,7 @@ final class EnemyStateArt {
     private static final float DARK_ICE_TINT_ALPHA = 0.34f;
 
     /** How far the ice reaches from what it encases, as a share of its scale. */
-    private static final float ICE_RADIUS_SHARE = 1.25f;
+    private static final float ICE_RADIUS_SHARE = 1.0f;
     private static final int ICE_SIDES = 6;
     /** The six corners of the ice seen from above, a little uneven so it reads as ice, not a cut gem; a block each turn. */
     private static final double[] ICE_CORNERS = {1.0, 0.93, 1.05, 0.96, 1.02, 0.91};
