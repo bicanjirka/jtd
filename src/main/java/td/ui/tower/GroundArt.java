@@ -9,6 +9,7 @@ import td.ui.render.ZonePatchDraw;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.Stroke;
 import java.awt.geom.Arc2D;
 import java.awt.geom.Ellipse2D;
@@ -62,6 +63,10 @@ public final class GroundArt {
             float r = zone.radius();
             discs.append(new Ellipse2D.Float(zone.centerX() - r, zone.centerY() - r, r * 2, r * 2), false);
         }
+        // The fill and the band are faint and the hairline lies over their edge, so they are filled without
+        // antialiasing: a patch is drawn again whenever one of its discs changes, and the coverage is its dearest part.
+        Object antialiasing = g2.getRenderingHint(RenderingHints.KEY_ANTIALIASING);
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
         g2.setColor(ColorAlpha.withAlpha(color, Math.round(alpha * CENTRE_SHARE)));
         g2.fill(discs);
         Stroke stroke = g2.getStroke();
@@ -69,12 +74,10 @@ public final class GroundArt {
         for (ZoneArcDraw arc : patch.edge()) {
             band = Math.min(band, arc.radius());
         }
-        // Two bands, the narrower over the wider, so the band softens toward the middle.
-        g2.setColor(ColorAlpha.withAlpha(color, Math.round(alpha * (1 - CENTRE_SHARE) / 2)));
-        for (float width = band; width >= band / 2; width /= 2) {
-            g2.setStroke(new BasicStroke(width, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
-            g2.draw(outline(patch, width / 2));
-        }
+        g2.setStroke(new BasicStroke(band, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
+        g2.setColor(ColorAlpha.withAlpha(color, Math.round(alpha * (1 - CENTRE_SHARE))));
+        g2.draw(outline(patch, band / 2));
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, antialiasing);
         g2.setStroke(new BasicStroke(Math.max(HAIRLINE_LEAST, HAIRLINE_CELLS * unit), BasicStroke.CAP_ROUND,
                 BasicStroke.JOIN_ROUND));
         g2.setColor(ColorAlpha.withAlpha(edge, edgeAlpha));
