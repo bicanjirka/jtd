@@ -1246,3 +1246,19 @@ enemy. The steady state fits the `ENEMIES` share; p99 and first sight do not, fo
     same pose's `Skin.SOLID` picture, else the nearest kept facing of it; an enemy never vanishes for a frame;
   - coats get their own shelf (`BeingPictures` holds a second `PictureShelf` for coated pictures, 8 M px), so a
     crowd of boon holders never evicts bodies and heads.
+
+### A2. SP-1, zones and the ground (2026-12-02)
+
+- **The zone patch is redrawn nearly every frame** (`KeptPatches.draw` is 97% of `KeptPatches.paint`): a patch holds
+  every disc of its kind, so any disc that starts, steps or ends changes its key. The unclipped inset band and a
+  4-step shrink save only 10 to 20% (patch for WP-24 to start from: `C:/Users/juras/AppData/Local/Temp/claude/jtd-wt/sp1-partA.patch`).
+  Decided for WP-24: **D10 in full is needed**: keep per cluster (a change redraws only its own cluster), the band
+  and the stepped shrink, payload still layers kept (`GroundArt.paint` is 10 to 12% live), the piece caps
+  (`ON_ZONES` is about 10 ms of pieces). A miss must not allocate a fresh ARGB picture of the patch's size each
+  frame: reuse the patch's buffer when its size is unchanged. The fill is the dearest line of a redraw.
+- **GROUND_AND_FIELDS on the full board** (5 ms against 2): the ground is already one kept picture per zoom; its
+  full-board blit is a floor of about 1.2 to 1.4 ms at 2x (native, never drawn scaled), the Beacon light edges are
+  0.3 to 0.5 ms (`RadialGradientPaint` per edge), and the rest is tail that the first-timed family absorbs at the
+  frame's start. Decided: the share stays 2 ms and includes the ground's blit; WPs touching this family are judged by
+  their A/B delta, not its absolute figure; **WP-16 keeps the light edges as stamps** (one picture per radius step and
+  colour). The 16 ms total gate is what binds.
