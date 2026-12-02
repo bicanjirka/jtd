@@ -118,7 +118,7 @@ public final class ShotArming {
 
     private Armed armedNow() {
         UpgradeState owned = this.published.upgrades();
-        int tiers = this.upgrades.tiersEarned();
+        int tiers = this.upgrades.tiersHeld();
         Armed last = this.armed;
         if (owned == last.from() && tiers == last.tiers()) {
             return last;
@@ -134,10 +134,10 @@ public final class ShotArming {
         return fresh;
     }
 
-    /** What the tower is armed with, and the owned nodes and earned tiers it was read off. */
+    /** What the tower is armed with, and the owned nodes and held tiers it was read off. */
     private record Armed(UpgradeState from, int tiers, List<HitBonus> bonuses, List<Proc> procs) {
 
-        // No tower has earned a negative count of tiers, so the first attack always arms.
+        // No tower holds a negative count of tiers, so the first attack always arms.
         private static final Armed NOTHING = new Armed(UpgradeState.none(), -1, List.of(), List.of());
     }
 

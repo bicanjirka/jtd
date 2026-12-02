@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 /**
  * One tower type's upgrades as a stack of tiers that climbs from the bottom, its clusters and its fork.
@@ -36,6 +37,7 @@ public final class UpgradeTree {
     private final List<UpgradeCluster> clusters;
     private final Optional<UpgradeCluster> fork;
     private final List<Optional<UpgradeNode>> tierNodes;
+    private final int lastGivingTier;
     private final Map<String, UpgradeNode> byId;
     private final Map<String, UpgradeCluster> clusterByMember;
     private final Map<String, String> branchMember;
@@ -82,6 +84,9 @@ public final class UpgradeTree {
             });
         }
         this.byId = Map.copyOf(ids);
+        int topNode = this.nodes.stream().mapToInt(UpgradeNode::tier).max().orElse(0);
+        this.lastGivingTier = IntStream.range(0, tiers.size()).filter(t -> this.tierNodes.get(t).isPresent())
+                .reduce(topNode, Math::max);
         this.clusterByMember = this.clustersByMember();
         Set<String> acyclic = new HashSet<>();
         for (UpgradeNode node : this.nodes) {
@@ -179,6 +184,14 @@ public final class UpgradeTree {
         return tier < 0 || tier >= this.tierNodes.size() ? Optional.empty() : this.tierNodes.get(tier);
     }
 
+    /**
+     * The highest tier that gives the tower something of its own or holds a node to buy; 0 when none above tier 0 does.
+     * A tier above it opens with the tower's XP and changes nothing it holds or may buy.
+     */
+    public int lastGivingTier() {
+        return this.lastGivingTier;
+    }
+
     /** Whether {@code node} is a tier's own node, which the tower holds by its XP and never buys. */
     public boolean isGranted(UpgradeNode node) {
         return this.tierNodeOf(node.tier()).filter(node::equals).isPresent();
@@ -266,6 +279,11 @@ public final class UpgradeTree {
             earned++;
         }
         return earned;
+    }
+
+    /** {@link #tiersEarned(int)} up to {@link #lastGivingTier()}: what a tower holds by its tiers moves only with it. */
+    public int tiersHeld(int xp) {
+        return Math.min(this.tiersEarned(xp), this.lastGivingTier);
     }
 
     /**

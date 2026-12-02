@@ -96,7 +96,7 @@ final class MortarEffectFrameBuilder {
         if (shot.isEmpty() && steam < 0f) {
             return;
         }
-        int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
+        int tier = Math.clamp(tower.upgradeTree().highestOpenTier(tower, this.world), 0, TowerFoundations.TIERS - 1);
         TowerPose pose = TowerPose.idle().withBeat(TowerSpriteFrameBuilder.strideOf(mortar, this.gameTime))
                 .with(TowerCue.LONG_BARREL, mortar.reachesPastItsBase());
         if (shot.isPresent()) {
@@ -141,7 +141,7 @@ final class MortarEffectFrameBuilder {
             return;
         }
         TowerPose pose = TowerSpriteFrameBuilder.poseOf(mortar, this.gameTime);
-        int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
+        int tier = Math.clamp(tower.upgradeTree().highestOpenTier(tower, this.world), 0, TowerFoundations.TIERS - 1);
         this.frame.add(new ShellCarryDraw(tier, pose.has(TowerCue.LONG_BARREL), tower.getX(), tower.getY(), this.scale,
                 1f - coolDown, pose.has(TowerCue.VOLLEY), pose.stock(), pose.load()));
     }

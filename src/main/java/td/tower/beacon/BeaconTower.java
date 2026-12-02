@@ -24,6 +24,7 @@ import td.tower.TowerStatPublisher;
 import td.tower.TowerVisitor;
 import td.tower.targeting.InRangeTargetQuery;
 import td.tower.upgrade.OwnedMechanics;
+import td.tower.upgrade.UpgradeTree;
 import td.util.ThreadConfined;
 import td.util.TickRate;
 
@@ -323,14 +324,16 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
 
     /**
      * Breakthrough: a Lit tower whose tier rose this tick, beyond what Head Start gives, teaches every other Lit tower.
-     * Each tower opens each tier once, so the chain ends by itself.
+     * Only a tier that gives or holds a node teaches. Each tower opens each tier once, so the chain ends by itself.
      */
     private void teachBreakthroughs(int gameTime, List<Tower> lit) {
         int floor = this.light.spec().xpFloor();
         for (Tower opener : lit) {
             TierRise rise = opener.tierRise();
+            UpgradeTree tree = opener.upgradeTree();
+            int taught = Math.min(rise.to(), tree.lastGivingTier());
             // A tier the light's own XP floor opens teaches no one, or building and selling towers would farm XP.
-            if (rise.ticksSince(gameTime, 0).isPresent() && opener.upgradeTree().tiers().get(rise.to()).xp() > floor) {
+            if (rise.ticksSince(gameTime, 0).isPresent() && taught > rise.from() && tree.tiers().get(taught).xp() > floor) {
                 lit.stream().filter(tower -> tower != opener).forEach(tower -> tower.earnXp(BreakthroughMechanic.XP));
             }
         }

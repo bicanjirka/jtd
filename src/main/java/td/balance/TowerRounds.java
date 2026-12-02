@@ -2,6 +2,7 @@ package td.balance;
 
 import td.tower.TowerFactory;
 import td.tower.upgrade.UpgradeTier;
+import td.tower.upgrade.UpgradeTree;
 
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -28,7 +29,6 @@ final class TowerRounds {
     static final double WEAK = 0.8;
     /** A tower is assumed built before this round when the report says how long a late one waits for its top tier. */
     static final int LATE_BUILD = 10;
-    private static final int TIERS = 3;
     private static final double EMPTY = 0.1;
     /** Gates whose spread is this close to the least are as good: the bench moves a build by more than that. */
     private static final double TOLERANCE = 0.01;
@@ -76,14 +76,17 @@ final class TowerRounds {
     private final Map<String, Integer> prices;
     private final Map<String, List<Build>> builds;
     private final Map<String, List<Integer>> gates;
+    /** How many of each tower's gates, from tier I, open a tier that gives: the gates a proposal judges. */
+    private final Map<String, Integer> judged;
 
     TowerRounds(List<Round> rounds, Map<String, String> names, Map<String, Integer> prices, Map<String, List<Build>> builds,
-                Map<String, List<Integer>> gates) {
+                Map<String, List<Integer>> gates, Map<String, Integer> judged) {
         this.rounds = List.copyOf(rounds);
         this.names = Map.copyOf(names);
         this.prices = Map.copyOf(prices);
         this.builds = new LinkedHashMap<>(builds);
         this.gates = Map.copyOf(gates);
+        this.judged = Map.copyOf(judged);
     }
 
     /** The judged towers of {@code sheet} on the stored rounds of the reference level, or nothing before a wave run. */
@@ -99,6 +102,7 @@ final class TowerRounds {
         Map<String, Integer> prices = new LinkedHashMap<>();
         Map<String, List<Build>> builds = new LinkedHashMap<>();
         Map<String, List<Integer>> gates = new LinkedHashMap<>();
+        Map<String, Integer> judged = new LinkedHashMap<>();
         for (String tower : sheet.rivals()) {
             TowerSheet.Held bare = sheet.bare(tower);
             names.put(tower, bare.name());
@@ -112,10 +116,11 @@ final class TowerRounds {
                 }
             }
             builds.put(tower, own);
-            List<UpgradeTier> tiers = BenchLane.treeOf(TowerFactory.Type.valueOf(tower)).tiers();
-            gates.put(tower, tiers.stream().skip(1).map(UpgradeTier::xp).toList());
+            UpgradeTree tree = BenchLane.treeOf(TowerFactory.Type.valueOf(tower));
+            gates.put(tower, tree.tiers().stream().skip(1).map(UpgradeTier::xp).toList());
+            judged.put(tower, tree.lastGivingTier());
         }
-        return Optional.of(new TowerRounds(rounds, names, prices, builds, gates));
+        return Optional.of(new TowerRounds(rounds, names, prices, builds, gates, judged));
     }
 
     /** {@code level}'s rounds as the wave stage stored them; the richer lane is the one with the most XP at the end. */
@@ -288,7 +293,8 @@ final class TowerRounds {
      * its tiers whose defences stray least from the median defence of the round under today's gates. Today's median
      * anchors the pace; without it every gate would drift to never, where bare copies are all alike. Of the gates
      * within the bench's noise of the least spread, the nearest to today's rounds wins, so noise moves no gate, and no
-     * top gate makes a late tower wait longer than today's does.
+     * top gate makes a late tower wait longer than today's does. Only the gates of tiers that give are judged: a gate
+     * above them opens nothing the bench measures, so it is kept as it is.
      */
     Map<String, List<Integer>> proposed() {
         double[] reference = medians(List.copyOf(this.all(this.gates).values()), this.rounds.size());
@@ -296,19 +302,22 @@ final class TowerRounds {
         int last = this.rounds.size();
         for (String tower : this.builds.keySet()) {
             List<Integer> now = this.gates.get(tower);
+            int count = this.judged.get(tower);
+            if (count == 0) {
+                proposal.put(tower, now);
+                continue;
+            }
             int[] opens = now.stream().mapToInt(this::opening).toArray();
-            int waitLimit = this.waitOf(now.get(TIERS - 1));
+            int waitLimit = this.waitOf(now.get(count - 1));
+            List<Integer> kept = now.subList(count, now.size());
             List<List<Integer>> trials = new ArrayList<>();
             List<Double> spreads = new ArrayList<>();
-            for (int first = 1; first <= last; first++) {
-                for (int second = first; second <= last; second++) {
-                    for (int third = second; third <= last; third++) {
-                        List<Integer> trial = List.of(this.gateFor(first), this.gateFor(second), this.gateFor(third));
-                        if (this.waitOf(trial.get(TIERS - 1)) <= waitLimit) {
-                            trials.add(trial);
-                            spreads.add(spread(this.defences(tower, trial), reference));
-                        }
-                    }
+            for (List<Integer> openings : climbs(count, 1, last)) {
+                List<Integer> trial = new ArrayList<>(openings.stream().map(this::gateFor).toList());
+                trial.addAll(kept);
+                if (this.waitOf(trial.get(count - 1)) <= waitLimit) {
+                    trials.add(List.copyOf(trial));
+                    spreads.add(spread(this.defences(tower, trial), reference));
                 }
             }
             double least = spreads.stream().mapToDouble(Double::doubleValue).min().orElse(0);
@@ -319,7 +328,7 @@ final class TowerRounds {
                     continue;
                 }
                 List<Integer> trial = trials.get(i);
-                int distance = IntStream.range(0, TIERS).map(tier -> Math.abs(this.opening(trial.get(tier)) - opens[tier]))
+                int distance = IntStream.range(0, count).map(tier -> Math.abs(this.opening(trial.get(tier)) - opens[tier]))
                         .sum();
                 if (distance < nearest) {
                     nearest = distance;
@@ -329,6 +338,22 @@ final class TowerRounds {
             proposal.put(tower, this.keepingToday(now, chosen));
         }
         return proposal;
+    }
+
+    /** Every way {@code count} tiers can open, each no sooner than the one below, from round {@code from} to {@code last}. */
+    private static List<List<Integer>> climbs(int count, int from, int last) {
+        if (count == 0) {
+            return List.of(List.of());
+        }
+        List<List<Integer>> climbs = new ArrayList<>();
+        for (int round = from; round <= last; round++) {
+            for (List<Integer> rest : climbs(count - 1, round, last)) {
+                List<Integer> climb = new ArrayList<>(List.of(round));
+                climb.addAll(rest);
+                climbs.add(climb);
+            }
+        }
+        return climbs;
     }
 
     /** Rounds a tower built before {@link #LATE_BUILD} on the poorer lane waits until it has {@code xp}; past the level, one more than it has. */
@@ -353,7 +378,7 @@ final class TowerRounds {
 
     /** {@code trial}, keeping today's gate wherever the trial opens the tier in the same round. */
     private List<Integer> keepingToday(List<Integer> now, List<Integer> trial) {
-        return IntStream.range(0, TIERS)
+        return IntStream.range(0, now.size())
                 .mapToObj(tier -> this.opening(trial.get(tier)) == this.opening(now.get(tier)) ? now.get(tier) : trial.get(tier))
                 .toList();
     }
@@ -366,17 +391,19 @@ final class TowerRounds {
         for (String tower : this.builds.keySet()) {
             List<Integer> was = this.gates.get(tower);
             List<Integer> next = proposal.get(tower);
+            int top = this.judged.get(tower) - 1;
             rows.add(List.of(tower, this.names.get(tower), this.gatesText(was), this.gatesText(next),
                     ReportPage.number(spread(this.defences(tower, was), now)),
                     ReportPage.number(spread(this.defences(tower, next), then)),
-                    this.lateWait(was.get(TIERS - 1)), this.lateWait(next.get(TIERS - 1))));
+                    this.lateWait(was.get(top)), this.lateWait(next.get(top))));
         }
         return ReportPage.Table.of("Proposed gates", List.of("tower", "name", "gates now", "proposed", "spread now",
                 "spread proposed", "late wait now", "late wait proposed"), rows).noted(String.format(Locale.ROOT, """
-                Each tower's tier I / II / III gates (XP = round it opens on the richer lane) that keep its best \
+                Each tower's gates from tier I up (XP = round it opens on the richer lane) that keep its best \
                 defence closest to the median defence of each round under today's gates. spread: root mean square \
                 of the log of its defence over the median of the round, 0 = always the median. late wait: rounds a \
-                tower built before round %d on the poorer lane waits for its top tier.""", LATE_BUILD));
+                tower built before round %d on the poorer lane waits for its top tier that gives; a gate \
+                above that tier is kept as it is.""", LATE_BUILD));
     }
 
     private String lateWait(int xp) {

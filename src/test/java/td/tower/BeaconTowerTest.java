@@ -6,6 +6,7 @@ import td.effect.EffectKind;
 import td.enemy.EnemyMob;
 import td.enemy.Rank;
 import td.fixtures.FakeEnemyMob;
+import td.fixtures.FakeTower;
 import td.fixtures.TowerFixtures;
 import td.fixtures.UpgradePaths;
 import td.fixtures.WorldFixtures;
@@ -18,7 +19,12 @@ import td.tower.beacon.KinshipMechanic;
 import td.tower.beacon.MentorMechanic;
 import td.tower.beacon.RevealedEnemy;
 import td.tower.sniper.SniperTower;
+import td.tower.upgrade.UpgradeNode;
+import td.tower.upgrade.UpgradeTier;
+import td.tower.upgrade.UpgradeTree;
 import td.world.GameWorld;
+
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -290,6 +296,26 @@ class BeaconTowerTest {
         assertThat(other.experience().xp()).isEqualTo(BreakthroughMechanic.XP);
         assertThat(dark.experience().xp()).isZero();
         assertThat(opener.experience().xp()).isEqualTo(opener.upgradeTree().tiers().get(1).xp());
+    }
+
+    @Test
+    void anEmptyTierSetsOffNoBreakthrough() {
+        ComposedTower<BeaconTower> beacon = this.beaconWith("Breakthrough");
+        UpgradeTree tree = UpgradeTree.of(UpgradeNode.of("n", "N", 5).inTier(1)).withTiers(List.of(UpgradeTier.open(),
+                UpgradeTier.gated(60).withBonus(TowerModifiers.range(1f)), UpgradeTier.gated(500)));
+        Tower opener = this.place(FakeTower.offering(this.context, 0, 0, tree));
+        Tower other = this.place(FakeTower.offering(this.context, 0, 0, UpgradeTree.none()));
+        this.context.playtestRules().setUpgradeGatesIgnored(false);
+        opener.earnXp(60);
+        opener.beginTick(1);
+        opener.earnXp(440);
+        opener.beginTick(2);
+
+        beacon.doTick(2);
+        beacon.doTick(3);
+
+        assertThat(opener.tierRise()).isEqualTo(new TierRise(1, 2, 2));
+        assertThat(other.experience().xp()).isZero();
     }
 
     @Test

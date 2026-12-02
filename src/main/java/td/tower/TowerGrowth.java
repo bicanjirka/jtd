@@ -30,7 +30,7 @@ final class TowerGrowth {
     private volatile boolean restored;
     // The highest open tier at the tower's last turn; -1 before its first, so a tower built or loaded high has not risen.
     private int seenTier = -1;
-    // The tiers earned when their own nodes' mechanics were last granted.
+    // The tiers held when their own nodes' mechanics were last granted.
     private int grantedTiers;
     private float xpRemainder;
 
@@ -62,16 +62,16 @@ final class TowerGrowth {
     }
 
     /**
-     * Adds {@code bounty} plus {@code bonus} of it to its XP; a tier that opens brings its mechanics at once and lets
-     * every tower recompute.
+     * Adds {@code bounty} plus {@code bonus} of it to its XP; a tier that opens and gives brings its mechanics at once
+     * and lets every tower recompute.
      */
     void earn(int bounty, float bonus) {
         float exact = bounty * (1f + bonus) + this.xpRemainder;
         int whole = (int) Math.floor(exact + 1e-4f);
         this.xpRemainder = Math.max(0f, exact - whole);
-        int earnedBefore = this.tiersEarned();
+        int heldBefore = this.tiersHeld();
         this.experience.earn(whole);
-        if (this.tiersEarned() != earnedBefore) {
+        if (this.tiersHeld() != heldBefore) {
             this.grantEarnedTiers();
             this.world.towers().recalculateAllStats();
         }
@@ -101,17 +101,17 @@ final class TowerGrowth {
         return MomentMemory.ticksSince(this.placedAtTick, gameTime, window);
     }
 
-    private int tiersEarned() {
-        return this.owner.upgradeTree().tiersEarned(this.experience.xp());
+    private int tiersHeld() {
+        return this.owner.upgradeTree().tiersHeld(this.experience.xp());
     }
 
-    /** Holds what the own nodes of the tiers it has earned bring, whenever their count moved. */
+    /** Holds what the own nodes of the tiers it has earned bring, whenever the count of tiers it holds moved. */
     private void grantEarnedTiers() {
         UpgradeTree tree = this.owner.upgradeTree();
         int xp = this.experience.xp();
-        int earned = tree.tiersEarned(xp);
-        if (earned != this.grantedTiers) {
-            this.grantedTiers = earned;
+        int held = tree.tiersHeld(xp);
+        if (held != this.grantedTiers) {
+            this.grantedTiers = held;
             this.mechanics.get().grant(tree.earnedTierNodes(xp));
         }
     }

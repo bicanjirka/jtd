@@ -25,8 +25,8 @@ import java.util.stream.Stream;
  * The builds of a tower the bench measures, read off its upgrade tree, so a new tier, node, cluster or tower is
  * measured with no change here: the bare tower; every node alone on the nodes it needs ({@code line}) against those
  * nodes without it; every tier bought whole ({@code full}), one family for each side of a fork and one for each other
- * member of a cluster; the bare tower and every whole tier again at the XP of each higher tier ({@code raised}), as a
- * player has it who stops buying while the XP climbs; every node taken out of the whole tier it sits in
+ * member of a cluster; the bare tower and every whole tier again at the XP of each higher tier that gives ({@code raised}),
+ * as a player has it who stops buying while the XP climbs; every node taken out of the whole tier it sits in
  * ({@code without}) and out of the whole tree ({@code without-top}); and every strategy a retune names.
  */
 final class BenchBuilds {
@@ -106,7 +106,7 @@ final class BenchBuilds {
         Map<String, Build> builds = new LinkedHashMap<>();
         Build bare = Build.of(BARE, BARE, resolve(type, Set.of()));
         builds.put(BARE, bare);
-        int lastTier = tree.tiers().size() - 1;
+        int lastTier = tree.lastGivingTier();
         raise(builds, tree, bare, 0, lastTier);
         for (UpgradeNode node : tree.nodes()) {
             Set<String> line = tree.pathTo(node).stream().map(UpgradeNode::id)

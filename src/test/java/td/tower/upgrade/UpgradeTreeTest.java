@@ -26,6 +26,12 @@ import static td.fixtures.TierTrees.towerOwning;
 
 class UpgradeTreeTest {
 
+    /** Tier I gives a bonus, tier II holds a node and gives nothing, tier III neither gives nor holds a node. */
+    private static final List<UpgradeTier> EMPTY_ON_TOP = List.of(UpgradeTier.open(),
+            UpgradeTier.gated(60).withBonus(TowerModifiers.range(1f)), UpgradeTier.gated(120), UpgradeTier.gated(500));
+    private static final UpgradeTree WITH_AN_EMPTY_TOP = UpgradeTree.of(A1, UpgradeNode.of("late", "Late", 5).inTier(2))
+            .withTiers(EMPTY_ON_TOP);
+
     private final GameWorld context = WorldFixtures.newWorld();
 
     @Test
@@ -173,5 +179,30 @@ class UpgradeTreeTest {
     void aNodeInAClusterOfLaterTiersIsAMemberLikeAnyOther() {
         assertThat(TREE.clusterOf(S2)).contains(TierTrees.SPECIALS);
         assertThat(TREE.clusterOf(A2)).isEmpty();
+    }
+
+    @Test
+    void aTierThatGivesNothingHasNoNodeOfItsOwn() {
+        assertThat(WITH_AN_EMPTY_TOP.tierNodeOf(1)).isPresent();
+        assertThat(WITH_AN_EMPTY_TOP.tierNodeOf(2)).isEmpty();
+        assertThat(WITH_AN_EMPTY_TOP.tierNodeOf(3)).isEmpty();
+    }
+
+    @Test
+    void xpPastTheLastGateOpensTheLastTier() {
+        int last = EMPTY_ON_TOP.size() - 1;
+        UpgradeHolder tower = towerOwning(this.context, EMPTY_ON_TOP.getLast().xp() + 1);
+
+        assertThat(WITH_AN_EMPTY_TOP.highestOpenTier(tower, this.context)).isEqualTo(last);
+        assertThat(WITH_AN_EMPTY_TOP.tiersEarned(tower.experience().xp())).isEqualTo(last);
+    }
+
+    @Test
+    void theLastGivingTierIsTheHighestThatGivesOrHoldsANode() {
+        UpgradeTree bonusOnTop = UpgradeTree.of(A1).withTiers(List.of(UpgradeTier.open(), UpgradeTier.gated(60),
+                UpgradeTier.gated(120).withBonus(TowerModifiers.range(1f)), UpgradeTier.gated(500)));
+
+        assertThat(WITH_AN_EMPTY_TOP.lastGivingTier()).isEqualTo(2);
+        assertThat(bonusOnTop.lastGivingTier()).isEqualTo(2);
     }
 }

@@ -371,10 +371,13 @@ dearer by the copy surcharge, upgraded only as far as that tower's XP gates have
 measured it at the highest tier open (`raised`), so a cheap build holds the free bonus of every opened tier. XP is a lane's bounty since
 the tower was built, kill or leak (`ExperienceAwarder`), so a gate is a round; both come from `wave-power.tsv`, which
 no tower changes, so the tables appear once `WavePowerReport` has run. Copies add their power, which ignores overlap:
-the table ranks towers and does not size a defence. "Proposed gates" searches each tower's tier I to III opening
-rounds for the defence closest to the median of each round under today's gates; within the bench's noise of the
-best it keeps the rounds nearest today's, and no top gate may keep a tower built before round 10 on the poorer lane
-waiting longer than today's. "Rounds with the proposed gates" is the Rounds table again on them.
+the table ranks towers and does not size a defence. "Proposed gates" searches the opening rounds of each tower's
+tiers that give or hold a node (`UpgradeTree.lastGivingTier`, tiers I to III today) for the defence closest to the
+median of each round under today's gates; within the bench's noise of the best it keeps the rounds nearest today's,
+and no top gate may keep a tower built before round 10 on the poorer lane waiting longer than today's. A gate above
+them (Tier IV's, while it is empty) is never proposed and is carried through unchanged. "Rounds with the proposed
+gates" is the Rounds table again on them. The bench raises builds only to that same last tier: a build raised to an
+empty tier would measure the same as one tier below.
 
 ## Whether the level is won
 

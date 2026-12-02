@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test;
 import td.tower.TowerFactory;
 
 import java.util.List;
+import java.util.Map;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -74,5 +76,20 @@ class TowerRoundsTest {
         List<TowerRounds.Round> rounds = TowerRounds.roundsOf(sheet, "Here");
 
         assertThat(rounds).containsExactly(new TowerRounds.Round(1, 50, 0, 0), new TowerRounds.Round(2, 80, 15, 9));
+    }
+
+    @Test
+    void theGateProposalKeepsAGateItDoesNotJudge() {
+        List<TowerRounds.Round> rounds = IntStream.rangeClosed(1, 12)
+                .mapToObj(round -> new TowerRounds.Round(round, 100 * round, 20 * (round - 1), 10 * (round - 1))).toList();
+        List<Integer> gates = List.of(20, 60, 100, 500);
+        TowerRounds towers = new TowerRounds(rounds, Map.of("t", "T"), Map.of("t", PRICE),
+                Map.of("t", List.of(BARE, TowerRounds.Build.of("full:1", 1, 10, 2.0), TIER_TWO)), Map.of("t", gates),
+                Map.of("t", 3));
+
+        List<Integer> proposed = towers.proposed().get("t");
+
+        assertThat(proposed).hasSize(gates.size());
+        assertThat(proposed.getLast()).isEqualTo(gates.getLast());
     }
 }

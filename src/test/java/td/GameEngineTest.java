@@ -1240,6 +1240,24 @@ class GameEngineTest {
     }
 
     @Test
+    void aSaveOfATowerPastTheLastGateLoadsWithThatTierOpen() {
+        GameEngine saved = FakeGameHost.newBoundEngine();
+        saved.loadLevel(LevelFixtures.levelWith(CHECKPOINT_WAVES, 100_000));
+        Tower grown = placeTower(saved, TowerFactory.Type.SNIPER, 0, 1);
+        int last = grown.upgradeTree().tiers().size() - 1;
+        grown.earnXp(grown.upgradeTree().tiers().getLast().xp());
+        GameSave save = saved.save().orElseThrow();
+        GameEngine loaded = FakeGameHost.newBoundEngine();
+        loaded.loadLevel(LevelFixtures.levelWith(CHECKPOINT_WAVES, 100_000));
+
+        Optional<String> problem = loaded.restore(GameSaveText.read(GameSaveText.write(save)).save().orElseThrow());
+
+        assertThat(problem).isEmpty();
+        Tower back = loaded.getTowers().getFirst();
+        assertThat(back.upgradeTree().highestOpenTier(back, loaded.getGameWorld())).isEqualTo(last);
+    }
+
+    @Test
     void aSavedGamePutsBackEachMortarsMagazineShellByShell() {
         GameEngine saved = FakeGameHost.newBoundEngine();
         saved.loadLevel(LevelFixtures.levelWith(CHECKPOINT_WAVES, 100_000));

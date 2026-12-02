@@ -44,11 +44,13 @@ class UpgradeTreeCatalogueTest {
     }
 
     @Test
-    void everyTowerHasAnUpgradeInEveryTier() {
+    void everyTowerHasAnUpgradeInEveryTierButAnEmptyLastOne() {
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
             UpgradeTree tree = TowerFixtures.tower(type, this.context, 0, 0).upgradeTree();
+            int last = tree.tiers().size() - 1;
+            int filled = tree.tiers().get(last).gives() ? last : last - 1;
 
-            for (int tier = 0; tier < tree.tiers().size(); tier++) {
+            for (int tier = 0; tier <= filled; tier++) {
                 int t = tier;
                 assertThat(tree.nodes()).as("%s's tier %s", type, tier).anyMatch(node -> node.tier() == t);
             }

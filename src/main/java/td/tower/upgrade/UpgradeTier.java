@@ -19,7 +19,8 @@ import java.util.List;
 public record UpgradeTier(int xp, StatModifiers<TowerStat> bonus, List<Proc> perks, boolean bringsMechanics) {
 
     private static final UpgradeTier OPEN = new UpgradeTier(0, StatModifiers.none(), List.of(), false);
-    private static final List<UpgradeTier> STANDARD = List.of(OPEN, gated(60), gated(120), gated(200));
+    private static final List<UpgradeTier> STANDARD = List.of(OPEN, gated(60), gated(120), gated(200),
+            gated(500));
 
     public UpgradeTier {
         if (xp < 0) {
@@ -63,7 +64,7 @@ public record UpgradeTier(int xp, StatModifiers<TowerStat> bonus, List<Proc> per
         return !this.bonus.equals(StatModifiers.none()) || !this.perks.isEmpty() || this.bringsMechanics;
     }
 
-    /** The tiers every tower climbs: 0, then I to III. */
+    /** The tiers every tower climbs: 0, then I to IV. */
     public static List<UpgradeTier> standard() {
         return STANDARD;
     }

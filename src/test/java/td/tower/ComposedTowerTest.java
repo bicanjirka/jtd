@@ -903,6 +903,43 @@ class ComposedTowerTest {
         assertThat(tower.tierRise()).isEqualTo(new TierRise(0, 1, 11));
     }
 
+    /** A tower whose tier I, free at 60 XP, gives range and a Mark perk, under an empty tier at 500 XP. */
+    private ComposedTower<FakeTower> underAnEmptyTier() {
+        UpgradeNode node = UpgradeNode.of("n", "N", 5).inTier(1);
+        UpgradeTree tree = UpgradeTree.of(node).withTiers(List.of(UpgradeTier.open(),
+                UpgradeTier.gated(60).withBonus(TowerModifiers.range(1f))
+                        .withPerk("Mark", Proc.onHit(new ProcPayload.ApplyStacks(StackingDebuff.SUNDERED, 2))),
+                UpgradeTier.gated(500)));
+        ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, tree);
+        this.context.towers().add(tower);
+        tower.earnXp(60);
+        return tower;
+    }
+
+    @Test
+    void openingATierThatGivesNothingChangesNoShot() {
+        ComposedTower<FakeTower> tower = this.underAnEmptyTier();
+        TowerStats before = tower.parts().arming().beginShot();
+        List<Proc> armed = tower.parts().arming().procs();
+
+        tower.earnXp(440);
+
+        assertThat(tower.upgradeTree().tiersEarned(tower.experience().xp())).isEqualTo(2);
+        assertThat(tower.parts().arming().beginShot()).isSameAs(before);
+        assertThat(tower.parts().arming().procs()).isSameAs(armed);
+    }
+
+    @Test
+    void openingATierThatGivesNothingRaisesItsTierRise() {
+        ComposedTower<FakeTower> tower = this.underAnEmptyTier();
+        tower.beginTick(10);
+        tower.earnXp(440);
+
+        tower.beginTick(11);
+
+        assertThat(tower.tierRise()).isEqualTo(new TierRise(1, 2, 11));
+    }
+
     @Test
     void aTowerWhoseTierIsAlreadyOpenAtItsFirstTurnHasNotRisen() {
         UpgradeNode node = UpgradeNode.of("n", "N", 5).inTier(1);

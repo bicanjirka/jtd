@@ -13,7 +13,7 @@ Buy a tower from the toolbar (or with its key, `q`–`u`), then click a buildabl
 cell to place it; hovering a toolbar button opens a tooltip of the tower, and the side panel shows
 it in full while you place it. The click that builds a tower selects it, as does clicking a placed
 tower later: the side panel shows its stats and its own upgrade
-tree — four tiers, drawn whole as rows climbing from the bottom.
+tree — five tiers, drawn whole as rows climbing from the bottom.
 Start each wave yourself when you are ready — waves do not auto-advance. A level may pay bonus credits, scored
 alike, for each round cleared with no enemy leaked: the Waves panel marks a round's bounty and bonus (`24+5`), and the
 cash icon flashes when the bonus pays. Hover that mark, or a round's skull in the Wave popup, for what each one means.
@@ -72,8 +72,9 @@ The price is the first copy's: each copy of a tower already on the board makes t
 shop shows the current price. Selling refunds three quarters of what the tower
 and its upgrades cost.
 
-Every tower, the Beacon included, has its own upgrade tree of four tiers, shown in place of the
-wave preview once the tower is selected. A tier opens with XP alone (Tier I at 60, Tier II at 120, Tier III at 200);
+Every tower, the Beacon included, has its own upgrade tree of five tiers, shown in place of the
+wave preview once the tower is selected. A tier opens with XP alone (Tier I at 60, Tier II at 120, Tier III at 200,
+Tier IV at 500); Tier IV has no upgrades yet and gives nothing as it opens, though the tower still rises to it;
 every tower an enemy reached earns its bounty as XP when its walk ends,
 killed or leaked (a Beacon earns with the towers it lights). Once a tier is open its upgrades cost only credits, and
 a tier may give the tower stats or a perk of its own, free from the moment its XP opens it and never refunded: its tier node,
@@ -102,6 +103,7 @@ flowchart BT
     t0[Tier 0<br/>Attune, Range, the tower's own] -->|XP 60| t1[Tier I]
     t1 -->|XP 120| t2[Tier II]
     t2 -->|XP 200| t3[Tier III]
+    t3 -->|XP 500| t4[Tier IV<br/>empty for now]
 ```
 
 ## Enemies

@@ -71,7 +71,7 @@ class BenchBuildsTest {
     }
 
     @Test
-    void theBareTowerAndEveryWholeTierStandAgainAtTheXpOfEachHigherTierOwningTheSameNodes() {
+    void buildsAreRaisedOnlyToTheLastTierThatGives() {
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
             List<BenchBuilds.Build> builds = BenchBuilds.of(type);
             UpgradeTree tree = BenchLane.treeOf(type);
@@ -82,7 +82,7 @@ class BenchBuildsTest {
                 int own = build.role().equals(BenchBuilds.BARE) ? 0
                         : tree.tiers().indexOf(tree.tiers().stream().filter(tier -> tier.xp() == build.xp()).findFirst()
                         .orElseThrow());
-                for (int tier = own + 1; tier < tree.tiers().size(); tier++) {
+                for (int tier = own + 1; tier <= tree.lastGivingTier(); tier++) {
                     String label = build.label() + BenchBuilds.AT + tier;
                     BenchBuilds.Build raised = builds.stream().filter(other -> other.label().equals(label)).findFirst()
                             .orElseThrow();
@@ -90,6 +90,8 @@ class BenchBuildsTest {
                     assertThat(raised.owned()).as(label).isEqualTo(build.owned());
                     assertThat(raised.xp()).as(label).isEqualTo(tree.tiers().get(tier).xp());
                 }
+                assertThat(builds).as(build.label()).noneMatch(other -> other.label().equals(
+                        build.label() + BenchBuilds.AT + (tree.lastGivingTier() + 1)));
             }
         }
     }
@@ -103,10 +105,10 @@ class BenchBuildsTest {
             for (BenchBuilds.Build top : BenchBuilds.tops(builds)) {
                 List<BenchBuilds.Build> climb = BenchBuilds.climbTo(builds, top);
 
-                assertThat(climb).as(top.label()).hasSize(tree.tiers().size() + 1);
+                assertThat(climb).as(top.label()).hasSize(tree.lastGivingTier() + 2);
                 assertThat(climb.getFirst().role()).isEqualTo(BenchBuilds.BARE);
                 assertThat(climb.getLast()).isEqualTo(top);
-                for (int tier = 0; tier < tree.tiers().size(); tier++) {
+                for (int tier = 0; tier <= tree.lastGivingTier(); tier++) {
                     BenchBuilds.Build whole = climb.get(tier + 1);
                     assertThat(whole.xp()).as(whole.label()).isEqualTo(tree.tiers().get(tier).xp());
                     assertThat(whole.owned()).as(whole.label()).containsAll(climb.get(tier).owned());
