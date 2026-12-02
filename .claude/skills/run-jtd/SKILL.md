@@ -212,10 +212,6 @@ repository root. It is in package `td.ui.upgrade` to reach the Upgrades panel's 
   Jump to buttons that meet the gate and pick a side; from the fork's tier up, the nodes both sides share sit in a
   column of their own.
 - `sheets/<type>.png` holds each panel and its sheets. Publish them beside the page.
-- Until the game's trees have Tier IV (`UpgradeTier.standard()`), each panel is painted again on a copy of its tree
-  with an empty Tier IV at 500 XP, and its panel plan with one empty row on top: `sheets/<type>-iv.png` on a fresh
-  tower, `sheets/<type>-iv-open.png` at 500 XP. The page's Tier IV switch shows them. Once the game has the tier, the
-  generator paints none and the switch disappears.
 - `ledger.md` lists what retiring nodes leaves unused. A node is retired when its tower has a next-gen doc and no
   row's Replaces names it. For mechanics, procs, hit bonuses, capabilities, targeting, stats, terms and node
   pictograms, the ledger lists each one that only retired nodes still bring. A term the doc's text mentions counts as
