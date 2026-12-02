@@ -131,6 +131,7 @@ The UI is one package per subject, each importing only those above it in this ta
 |---|---|
 | `td.ui.render` | the frame's records and their order |
 | `td.ui.paint` | what every painter shares: role colours, tones and type, light, kept pictures, pictograms |
+| `td.ui.being` | the beings' painter: a being's masses, how they are painted, and the pictures kept of them |
 | `td.ui.enemy` | an enemy's frame builder, looks, sprites and painters |
 | `td.ui.tower` | a tower's builders, foundations, sprites and art; its projectiles and zones |
 | `td.ui.control` | the controls panels are made of |

@@ -1,5 +1,6 @@
 package td.ui.enemy;
 
+import td.ui.being.*;
 import td.ui.enemy.EffectConceptSheets.Place;
 import td.ui.enemy.SignConcepts.Detail;
 import td.ui.enemy.SignConcepts.Sign;

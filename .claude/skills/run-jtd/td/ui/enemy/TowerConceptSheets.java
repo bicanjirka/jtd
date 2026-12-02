@@ -1,14 +1,15 @@
 package td.ui.enemy;
 
 import td.board.BoardLight;
+import td.ui.being.*;
 import td.ui.enemy.TowerConcepts.Design;
 import td.ui.enemy.TowerConcepts.Pick;
 import td.ui.enemy.TowerConcepts.Pose;
 import td.ui.paint.SceneLight;
 import td.ui.render.EnemyLook;
 import td.ui.render.RankLook;
-import td.ui.render.TowerLook;
 import td.ui.render.TowerCue;
+import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
 import td.ui.tower.TowerArtGame;
 

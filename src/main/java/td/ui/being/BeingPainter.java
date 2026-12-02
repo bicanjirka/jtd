@@ -1,4 +1,4 @@
-package td.ui.enemy;
+package td.ui.being;
 
 import td.ui.paint.BoardProjection;
 import td.ui.paint.SceneLight;
@@ -28,10 +28,10 @@ import java.util.List;
  * Nothing here is a gradient but the shadow and the halos. Every measure is in board pixels round the being's ground
  * centre; whatever varies between masses is a function of a seed, so a picture is the same every time it is drawn.
  */
-final class BeingPainter {
+public final class BeingPainter {
 
     /** How far up the screen a height shows, as a share of itself. */
-    static final double LIFT = BoardProjection.LIFT;
+    public static final double LIFT = BoardProjection.LIFT;
     private static final double VIEW_LENGTH = Math.hypot(LIFT, 1);
     private static final int SOFT_DABS = 5;
     private static final int STONE_DABS = 7;
@@ -78,7 +78,7 @@ final class BeingPainter {
     }
 
     /** Paints {@code being} facing {@code facing} on its ground centre at the origin, a body radius {@code radius}. */
-    static void paint(Graphics2D g, Being being, double facing, double radius, SceneLight light, long seed) {
+    public static void paint(Graphics2D g, Being being, double facing, double radius, SceneLight light, long seed) {
         shadow(g, being, radius, light);
         List<Placed> placed = placed(being, facing, radius, seed);
         for (Placed mass : placed) {
@@ -106,7 +106,7 @@ final class BeingPainter {
     }
 
     /** Everything {@code being} covers facing {@code facing}, as one outline filled by the non-zero rule. */
-    static Shape silhouette(Being being, double facing, double radius, long seed) {
+    public static Shape silhouette(Being being, double facing, double radius, long seed) {
         Path2D.Double all = new Path2D.Double(Path2D.WIND_NON_ZERO);
         for (Placed mass : placed(being, facing, radius, seed)) {
             if (mass.outline() != null) {
@@ -120,7 +120,7 @@ final class BeingPainter {
      * Everything {@code being} covers facing {@code facing}, as one contour merged a mass at a time: merged all at once,
      * curves that run together leave seams inside it that a stroke round it would draw.
      */
-    static Area contour(Being being, double facing, double radius, long seed) {
+    public static Area contour(Being being, double facing, double radius, long seed) {
         Area whole = new Area();
         for (Placed mass : placed(being, facing, radius, seed)) {
             if (mass.outline() != null) {
@@ -131,7 +131,7 @@ final class BeingPainter {
     }
 
     /** What a picture of {@code being} must hold: its silhouette, its shadow and its halos. */
-    static Rectangle2D bounds(Being being, Shape silhouette, double facing, double radius) {
+    public static Rectangle2D bounds(Being being, Shape silhouette, double facing, double radius) {
         Rectangle2D reach = silhouette.getBounds2D();
         double wide = shadowWidth(being, radius);
         reach.add(new Rectangle2D.Double(radius * SHADOW_X - wide, radius * SHADOW_Y - wide * SHADOW_SQUASH, wide * 2,
@@ -475,7 +475,7 @@ final class BeingPainter {
         return (z >>> 11) * 0x1.0p-53;
     }
 
-    static Color mix(Color from, Color to, double share) {
+    public static Color mix(Color from, Color to, double share) {
         double t = Math.clamp(share, 0, 1);
         return new Color((int) Math.round(from.getRed() + (to.getRed() - from.getRed()) * t),
                 (int) Math.round(from.getGreen() + (to.getGreen() - from.getGreen()) * t),

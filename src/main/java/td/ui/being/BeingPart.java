@@ -1,11 +1,11 @@
-package td.ui.enemy;
+package td.ui.being;
 
 import java.awt.Color;
 import java.util.List;
 import java.util.Optional;
 
 /** One mass of a being, in its own space ({@link BeingPoint}); a being is a handful of them. */
-sealed interface BeingPart permits BeingPart.Ball, BeingPart.Limb, BeingPart.Plate, BeingPart.Veil, BeingPart.Halo,
+public sealed interface BeingPart permits BeingPart.Ball, BeingPart.Limb, BeingPart.Plate, BeingPart.Veil, BeingPart.Halo,
         BeingPart.Mark {
 
     /**
@@ -32,19 +32,19 @@ sealed interface BeingPart permits BeingPart.Ball, BeingPart.Limb, BeingPart.Pla
     record Ball(BeingPoint at, double radius, Color color, Material material, Optional<Face> face, double alpha,
             Optional<Bite> bite) implements BeingPart {
 
-        static Ball of(BeingPoint at, double radius, Color color, Material material) {
+        public static Ball of(BeingPoint at, double radius, Color color, Material material) {
             return new Ball(at, radius, color, material, Optional.empty(), 1, Optional.empty());
         }
 
-        Ball withFace(Face shown) {
+        public Ball withFace(Face shown) {
             return new Ball(this.at, this.radius, this.color, this.material, Optional.of(shown), this.alpha, this.bite);
         }
 
-        Ball withAlpha(double opacity) {
+        public Ball withAlpha(double opacity) {
             return new Ball(this.at, this.radius, this.color, this.material, this.face, opacity, this.bite);
         }
 
-        Ball withBite(Bite taken) {
+        public Ball withBite(Bite taken) {
             return new Ball(this.at, this.radius, this.color, this.material, this.face, this.alpha, Optional.of(taken));
         }
 
@@ -73,20 +73,20 @@ sealed interface BeingPart permits BeingPart.Ball, BeingPart.Limb, BeingPart.Pla
     record Limb(BeingPoint from, double fromRadius, BeingPoint to, double toRadius, Color color, Material material,
             double alpha, boolean upright) implements BeingPart {
 
-        static Limb soft(BeingPoint from, double fromRadius, BeingPoint to, double toRadius, Color color) {
+        public static Limb soft(BeingPoint from, double fromRadius, BeingPoint to, double toRadius, Color color) {
             return new Limb(from, fromRadius, to, toRadius, color, Material.SOFT, 1, false);
         }
 
-        Limb as(Material other) {
+        public Limb as(Material other) {
             return new Limb(this.from, this.fromRadius, this.to, this.toRadius, this.color, other, this.alpha, this.upright);
         }
 
-        Limb withAlpha(double opacity) {
+        public Limb withAlpha(double opacity) {
             return new Limb(this.from, this.fromRadius, this.to, this.toRadius, this.color, this.material, opacity,
                     this.upright);
         }
 
-        Limb heldUpright() {
+        public Limb heldUpright() {
             return new Limb(this.from, this.fromRadius, this.to, this.toRadius, this.color, this.material, this.alpha, true);
         }
 
@@ -120,11 +120,11 @@ sealed interface BeingPart permits BeingPart.Ball, BeingPart.Limb, BeingPart.Pla
     record Plate(BeingPoint middle, BeingPoint across, BeingPoint up, double squareness, Color front, Color back)
             implements BeingPart {
 
-        static Plate of(BeingPoint middle, BeingPoint across, BeingPoint up, Color front, Color back) {
+        public static Plate of(BeingPoint middle, BeingPoint across, BeingPoint up, Color front, Color back) {
             return new Plate(middle, across, up, 1, front, back);
         }
 
-        Plate withSquareness(double share) {
+        public Plate withSquareness(double share) {
             return new Plate(this.middle, this.across, this.up, share, this.front, this.back);
         }
 
@@ -144,11 +144,11 @@ sealed interface BeingPart permits BeingPart.Ball, BeingPart.Limb, BeingPart.Pla
     /** A see-through oval, a wing: round {@code middle}, reaching {@code across} and {@code up}, {@code alpha} opaque. */
     record Veil(BeingPoint middle, BeingPoint across, BeingPoint up, Color color, double alpha) implements BeingPart {
 
-        static Veil wing(BeingPoint middle, BeingPoint across, BeingPoint up, Color color) {
+        public static Veil wing(BeingPoint middle, BeingPoint across, BeingPoint up, Color color) {
             return new Veil(middle, across, up, color, 1);
         }
 
-        Veil withAlpha(double opacity) {
+        public Veil withAlpha(double opacity) {
             return new Veil(this.middle, this.across, this.up, this.color, opacity);
         }
 

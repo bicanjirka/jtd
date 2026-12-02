@@ -1,5 +1,7 @@
 package td.ui.enemy;
 
+import td.ui.being.Being;
+import td.ui.being.BeingPainter;
 import td.ui.paint.SceneLight;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyLook;

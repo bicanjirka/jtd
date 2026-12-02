@@ -1,4 +1,4 @@
-package td.ui.enemy;
+package td.ui.being;
 
 /**
  * How far an enemy's art reaches, in shares of its body's scale, whichever way it faces: round the middle of its art

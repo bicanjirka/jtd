@@ -164,8 +164,8 @@
         <allow pkg="td.level"/>
     </subpackage>
     <!--
-      The UI, one package per subject, each importing only those below it: render, paint, enemy, tower, control, sheet,
-      upgrade, board, hud. A frame is described on the game loop and painted on the EDT: in every package, what builds
+      The UI, one package per subject, each importing only those below it: render, paint, being, enemy, tower, control,
+      sheet, upgrade, board, hud. A frame is described on the game loop and painted on the EDT: in every package, what builds
       a frame or a sheet's text never touches AWT, and Swing is named file by file outside control and hud.
     -->
     <subpackage name="ui">
@@ -194,10 +194,21 @@
             <allow pkg="td.util"/>
             <disallow pkg="td"/>
         </subpackage>
+        <!-- How a set of painted masses is drawn and kept: the one hand of enemies, towers and effects. No actor, no Swing. -->
+        <subpackage name="being">
+            <disallow pkg="javax.swing"/>
+            <allow pkg="td.ui.being"/>
+            <allow pkg="td.ui.paint"/>
+            <allow pkg="td.ui.render"/>
+            <allow pkg="td.board"/>
+            <allow pkg="td.util"/>
+            <disallow pkg="td"/>
+        </subpackage>
         <!-- How an enemy looks. It knows no tower's art, no control and no panel. -->
         <subpackage name="enemy">
             <disallow pkg="javax.swing"/>
             <allow pkg="td.ui.enemy"/>
+            <allow pkg="td.ui.being"/>
             <allow pkg="td.ui.paint"/>
             <allow pkg="td.ui.render"/>
             <disallow pkg="td.ui"/>
@@ -215,6 +226,7 @@
         <subpackage name="tower">
             <disallow pkg="javax.swing"/>
             <allow pkg="td.ui.tower"/>
+            <allow pkg="td.ui.being"/>
             <allow pkg="td.ui.paint"/>
             <allow pkg="td.ui.render"/>
             <allow class="td.ui.enemy.EnemyFrameBuilder"/>

@@ -1,5 +1,10 @@
 package td.ui.enemy;
 
+import td.ui.being.Being;
+import td.ui.being.BeingPainter;
+import td.ui.being.BeingPart;
+import td.ui.being.BeingPoint;
+
 import java.awt.BasicStroke;
 import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;

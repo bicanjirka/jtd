@@ -1,5 +1,6 @@
 package td.ui.enemy;
 
+import td.ui.being.*;
 import td.ui.paint.SceneLight;
 import td.ui.render.EnemyLook;
 import td.ui.render.RankLook;

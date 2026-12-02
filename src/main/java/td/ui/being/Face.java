@@ -1,4 +1,4 @@
-package td.ui.enemy;
+package td.ui.being;
 
 import java.awt.Color;
 import java.util.Optional;
@@ -7,26 +7,26 @@ import java.util.Optional;
  * What a head shows on the side it faces: a dark patch of {@code patchSize} of the head, if it has one, in the shape of
  * its {@code opening}, and a pair of eyes.
  */
-record Face(Optional<Color> patch, double patchSize, Opening opening, Eyes eyes) {
+public record Face(Optional<Color> patch, double patchSize, Opening opening, Eyes eyes) {
 
     /** The patch's shape: a hood's round opening, or a helm's slit running round the head through both eyes. */
-    enum Opening {
+    public enum Opening {
         ROUND,
         SLIT
     }
 
     /** Eyes in the dark of a hood or a visor. */
-    static Face hooded(Color patch, double patchSize, Eyes eyes) {
+    public static Face hooded(Color patch, double patchSize, Eyes eyes) {
         return new Face(Optional.of(patch), patchSize, Opening.ROUND, eyes);
     }
 
     /** Eyes in the dark of a helm's slit, {@code height} of the head tall. */
-    static Face slit(Color patch, double height, Eyes eyes) {
+    public static Face slit(Color patch, double height, Eyes eyes) {
         return new Face(Optional.of(patch), height, Opening.SLIT, eyes);
     }
 
     /** Eyes on the head itself. */
-    static Face bare(Eyes eyes) {
+    public static Face bare(Eyes eyes) {
         return new Face(Optional.empty(), 0, Opening.ROUND, eyes);
     }
 
@@ -35,13 +35,13 @@ record Face(Optional<Color> patch, double patchSize, Opening opening, Eyes eyes)
      * high up the head (radians above its middle), their colour, and whether they shine as a light does or are dark
      * eyes with a glint.
      */
-    record Eyes(double size, double spread, double lift, Color color, boolean glowing) {
+    public record Eyes(double size, double spread, double lift, Color color, boolean glowing) {
 
-        static Eyes glowing(double size, double spread, double lift, Color color) {
+        public static Eyes glowing(double size, double spread, double lift, Color color) {
             return new Eyes(size, spread, lift, color, true);
         }
 
-        static Eyes dark(double size, double spread, double lift, Color color) {
+        public static Eyes dark(double size, double spread, double lift, Color color) {
             return new Eyes(size, spread, lift, color, false);
         }
     }

@@ -1,4 +1,4 @@
-package td.ui.enemy;
+package td.ui.being;
 
 import java.util.List;
 
@@ -6,14 +6,14 @@ import java.util.List;
  * A being as it stands in one pose, facing {@code +x} on its ground centre: its masses, how far it hovers over its
  * shadow, and how wide that shadow is, all in body radii.
  */
-record Being(List<BeingPart> parts, double hover, double shadow) {
+public record Being(List<BeingPart> parts, double hover, double shadow) {
 
-    Being {
+    public Being {
         parts = List.copyOf(parts);
     }
 
     /** How far this being reaches round its point, whichever way it faces, in body radii. */
-    BodyExtent extent() {
+    public BodyExtent extent() {
         double reach = this.shadow;
         double above = 0;
         double beneath = 0;

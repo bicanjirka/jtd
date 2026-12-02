@@ -10,6 +10,7 @@ import td.enemy.EnemyMobVisitor;
 import td.enemy.MobMoments.Moment;
 import td.enemy.Rank;
 import td.enemy.SupportAura;
+import td.ui.being.BodyExtent;
 import td.ui.paint.MomentLength;
 import td.ui.render.BoardDraw;
 import td.ui.render.CritSparkDraw;

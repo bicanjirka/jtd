@@ -5,7 +5,7 @@ import td.enemy.Rank;
 import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
 import td.ui.EnemyArtGame;
-import td.ui.enemy.BodyExtent;
+import td.ui.being.BodyExtent;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.enemy.EnemyLooks;
 import td.ui.paint.SceneLight;

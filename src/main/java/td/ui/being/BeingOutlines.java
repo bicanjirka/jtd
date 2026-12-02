@@ -1,4 +1,4 @@
-package td.ui.enemy;
+package td.ui.being;
 
 import java.awt.Shape;
 import java.awt.geom.Area;

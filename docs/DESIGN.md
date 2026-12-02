@@ -91,6 +91,7 @@ What each package hides today:
 | `term` | the game's vocabulary and the text that mentions it |
 | `ui.render` | what a frame contains (AWT-free) |
 | `ui.paint` | what every painter shares: role colours, tones and type, light, kept pictures, pictograms |
+| `ui.being` | how a set of painted masses is drawn and kept: the one hand of enemies, towers and effects |
 | `ui.enemy` | how an enemy looks |
 | `ui.tower` | how a tower looks, and what it sends and leaves on the ground |
 | `ui.control` | how a control looks: a button, a field, a border, a key chip |

@@ -1,4 +1,4 @@
-package td.ui.enemy;
+package td.ui.being;
 
 import td.util.ThreadConfined;
 
@@ -18,7 +18,7 @@ import java.util.List;
  * needs to be faked from others.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
-final class BeingSketch {
+public final class BeingSketch {
 
     private static final double USUAL_SHADOW = 0.8;
     private static final double SINK = 0.6;
@@ -33,37 +33,37 @@ final class BeingSketch {
     }
 
     /** A soft round mass. */
-    BeingSketch ball(double x, double y, double z, double r, Color color) {
+    public BeingSketch ball(double x, double y, double z, double r, Color color) {
         return this.add(BeingPart.Ball.of(at(x, y, z), r, color, BeingPart.Material.SOFT));
     }
 
     /** A lumpy stone, its lumps turning with the being. */
-    BeingSketch stone(double x, double y, double z, double r, Color color) {
+    public BeingSketch stone(double x, double y, double z, double r, Color color) {
         return this.add(BeingPart.Ball.of(at(x, y, z), r, color, BeingPart.Material.STONE));
     }
 
     /** A light: one flat bright tone. */
-    BeingSketch lamp(double x, double y, double z, double r, Color color) {
+    public BeingSketch lamp(double x, double y, double z, double r, Color color) {
         return this.add(BeingPart.Ball.of(at(x, y, z), r, color, BeingPart.Material.LAMP));
     }
 
     /** A soft head with a face on the side it faces. */
-    BeingSketch head(double x, double y, double z, double r, Color color, Face face) {
+    public BeingSketch head(double x, double y, double z, double r, Color color, Face face) {
         return this.add(BeingPart.Ball.of(at(x, y, z), r, color, BeingPart.Material.SOFT).withFace(face));
     }
 
     /** A stone head with a face. */
-    BeingSketch stoneHead(double x, double y, double z, double r, Color color, Face face) {
+    public BeingSketch stoneHead(double x, double y, double z, double r, Color color, Face face) {
         return this.add(BeingPart.Ball.of(at(x, y, z), r, color, BeingPart.Material.STONE).withFace(face));
     }
 
     /** A see-through ball, {@code alpha} opaque: pale, with a lit edge and a glint that stay whole. */
-    BeingSketch sheer(double x, double y, double z, double r, Color color, double alpha) {
+    public BeingSketch sheer(double x, double y, double z, double r, Color color, double alpha) {
         return this.add(BeingPart.Ball.of(at(x, y, z), r, color, BeingPart.Material.SHEER).withAlpha(alpha));
     }
 
     /** A see-through head with a face, its eyes and patch solid. */
-    BeingSketch sheerHead(double x, double y, double z, double r, Color color, double alpha, Face face) {
+    public BeingSketch sheerHead(double x, double y, double z, double r, Color color, double alpha, Face face) {
         return this.add(BeingPart.Ball.of(at(x, y, z), r, color, BeingPart.Material.SHEER).withAlpha(alpha).withFace(face));
     }
 
@@ -71,26 +71,26 @@ final class BeingSketch {
      * A soft ball with a round bite out of it, as the eye sees it: the disc of {@code biteR} round
      * ({@code biteX, biteY, biteZ}), which turns with the being. A crescent moon, a cup, a hollow.
      */
-    BeingSketch crescent(double x, double y, double z, double r, double biteX, double biteY, double biteZ, double biteR,
+    public BeingSketch crescent(double x, double y, double z, double r, double biteX, double biteY, double biteZ, double biteR,
             Color color) {
         return this.add(BeingPart.Ball.of(at(x, y, z), r, color, BeingPart.Material.SOFT)
                 .withBite(new BeingPart.Bite(at(biteX, biteY, biteZ), biteR)));
     }
 
     /** A soft mass swept from one place to another, its radius changing on the way. */
-    BeingSketch limb(double x0, double y0, double z0, double r0, double x1, double y1, double z1, double r1, Color color) {
+    public BeingSketch limb(double x0, double y0, double z0, double r0, double x1, double y1, double z1, double r1, Color color) {
         return this.add(BeingPart.Limb.soft(at(x0, y0, z0), r0, at(x1, y1, z1), r1, color));
     }
 
     /** A see-through mass swept from one place to another, {@code alpha} opaque. */
-    BeingSketch sheerLimb(double x0, double y0, double z0, double r0, double x1, double y1, double z1, double r1, Color color,
+    public BeingSketch sheerLimb(double x0, double y0, double z0, double r0, double x1, double y1, double z1, double r1, Color color,
             double alpha) {
         return this.add(BeingPart.Limb.soft(at(x0, y0, z0), r0, at(x1, y1, z1), r1, color).as(BeingPart.Material.SHEER)
                 .withAlpha(alpha));
     }
 
     /** A bar of light of one radius, from one place to another. */
-    BeingSketch beam(double x0, double y0, double z0, double x1, double y1, double z1, double r, Color color) {
+    public BeingSketch beam(double x0, double y0, double z0, double x1, double y1, double z1, double r, Color color) {
         return this.add(BeingPart.Limb.soft(at(x0, y0, z0), r, at(x1, y1, z1), r, color).as(BeingPart.Material.LAMP));
     }
 
@@ -98,7 +98,7 @@ final class BeingSketch {
      * A bar of light held square to the eye whichever way the being faces: it goes where the being goes but never turns
      * with it, so a sign on it always reads the same. Give it its length along {@code x}, which shows across the screen.
      */
-    BeingSketch uprightBeam(double x0, double y0, double z0, double x1, double y1, double z1, double r, Color color) {
+    public BeingSketch uprightBeam(double x0, double y0, double z0, double x1, double y1, double z1, double r, Color color) {
         return this.add(BeingPart.Limb.soft(at(x0, y0, z0), r, at(x1, y1, z1), r, color).as(BeingPart.Material.LAMP)
                 .heldUpright());
     }
@@ -107,13 +107,13 @@ final class BeingSketch {
      * A thin plate round its middle, reaching {@code across} and {@code up} from it ({@code x, y, z} half-axes);
      * {@code squareness} below one squares its corners.
      */
-    BeingSketch plate(double x, double y, double z, double[] across, double[] up, double squareness, Color front, Color back) {
+    public BeingSketch plate(double x, double y, double z, double[] across, double[] up, double squareness, Color front, Color back) {
         return this.add(BeingPart.Plate.of(at(x, y, z), at(across[0], across[1], across[2]), at(up[0], up[1], up[2]), front, back)
                 .withSquareness(squareness));
     }
 
     /** A see-through wing round its middle, reaching {@code across} and {@code up} from it, {@code alpha} opaque. */
-    BeingSketch wing(double x, double y, double z, double[] across, double[] up, Color color, double alpha) {
+    public BeingSketch wing(double x, double y, double z, double[] across, double[] up, Color color, double alpha) {
         return this.add(BeingPart.Veil.wing(at(x, y, z), at(across[0], across[1], across[2]), at(up[0], up[1], up[2]), color)
                 .withAlpha(alpha));
     }
@@ -122,7 +122,7 @@ final class BeingSketch {
      * A flat line {@code width} wide painted through {@code path} ({@code x, y, z} triples) on a surface that faces
      * {@code normal}: shown only while that surface is turned toward the eye. Lay it on the surface, through its middle.
      */
-    BeingSketch mark(Color color, double width, double[] normal, double... path) {
+    public BeingSketch mark(Color color, double width, double[] normal, double... path) {
         List<BeingPoint> points = new ArrayList<>(path.length / 3);
         for (int i = 0; i + 2 < path.length; i += 3) {
             points.add(at(path[i], path[i + 1], path[i + 2]));
@@ -131,23 +131,23 @@ final class BeingSketch {
     }
 
     /** The soft halo round a light, {@code radius} wide and {@code alpha} strong at its middle. */
-    BeingSketch halo(double x, double y, double z, double radius, Color color, double alpha) {
+    public BeingSketch halo(double x, double y, double z, double radius, Color color, double alpha) {
         return this.add(new BeingPart.Halo(at(x, y, z), radius, color, alpha));
     }
 
     /** Floats this far over its shadow. */
-    BeingSketch hover(double height) {
+    public BeingSketch hover(double height) {
         this.hover = height;
         return this;
     }
 
     /** Casts a shadow this wide: about as wide as its feet stand. */
-    BeingSketch shadow(double width) {
+    public BeingSketch shadow(double width) {
         this.shadow = width;
         return this;
     }
 
-    Being done() {
+    public Being done() {
         return new Being(this.parts, this.hover, this.shadow);
     }
 
@@ -155,7 +155,7 @@ final class BeingSketch {
      * The being sinking as it dies, {@code gone} of the way from standing (0) to gone (1): it settles into the ground and
      * spreads a little, its hover with it. The plain way to die for a being whose material has no death of its own.
      */
-    Being sinking(double gone) {
+    public Being sinking(double gone) {
         double height = 1 - SINK * gone;
         double width = 1 + SPREAD * gone;
         return new Being(this.parts.stream().map(part -> part.squashed(height, width)).toList(), this.hover * height,
