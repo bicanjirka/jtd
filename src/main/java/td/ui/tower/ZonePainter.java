@@ -8,8 +8,6 @@ import td.ui.paint.SceneLight;
 import td.ui.paint.Stamps;
 import td.ui.render.EffectLook;
 import td.ui.render.StandingMotif;
-import td.ui.render.ZoneDraw;
-import td.ui.render.ZoneLook;
 import td.ui.render.ZonePatchDraw;
 import td.ui.render.ZoneStandingDraw;
 import td.util.ThreadConfined;
@@ -63,11 +61,6 @@ public final class ZonePainter {
     /** Forgets the kept pictures this frame didn't paint. Call once a frame is painted. */
     public void endFrame() {
         this.keptPatches.endFrame();
-    }
-
-    /** Retired: what stands on a zone is a {@link ZoneStandingDraw}, and no frame holds a detail draw any more. */
-    public void paintDetail(Graphics2D g2, ZoneLook look, ZoneDraw zone, SceneLight light) {
-        // Nothing builds this draw any more; it stays until the draw itself goes.
     }
 
     /** One piece standing on a zone, moved as its row says by where it is in its motion. */

@@ -2,7 +2,6 @@ package td.ui.tower;
 
 import td.ui.paint.FieldRule;
 import td.ui.render.ZoneDraw;
-import td.ui.render.ZoneGroundPieceDraw;
 import td.ui.render.ZonePatchDraw;
 
 import java.awt.Color;
@@ -43,8 +42,4 @@ public final class GroundArt {
         }
     }
 
-    /** Retired: what stands on a zone is a {@code ZoneStandingDraw}, and no frame holds one of these. */
-    public static void piece(Graphics2D g2, ZoneGroundPieceDraw piece, int unit) {
-        // Nothing builds this draw any more; it stays until the draw itself goes.
-    }
 }

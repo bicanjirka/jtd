@@ -18,12 +18,9 @@ import td.ui.render.TowerEffectDraw;
 import td.ui.render.TowerGroundDraw;
 import td.ui.render.TowerSpriteDraw;
 import td.ui.render.UpgradeArrowDraw;
-import td.ui.render.ZoneDetailDraw;
-import td.ui.render.ZoneGroundPieceDraw;
 import td.ui.render.ZonePatchDraw;
 import td.ui.render.ZoneStandingDraw;
 import td.ui.tower.BlastArt;
-import td.ui.tower.GroundArt;
 import td.ui.tower.ProjectilePainter;
 import td.ui.tower.TowerEffectPainter;
 import td.ui.tower.TowerGroundPainter;
@@ -116,8 +113,6 @@ public final class Java2DFrameRenderer {
         switch (draw) {
             case TowerGroundDraw ground -> this.towerGround.paintTowerGround(g2, ground, scale, this.light);
             case BlastGroundDraw ground -> BlastArt.ground(g2, ground.blast());
-            case ZoneDetailDraw detail -> this.zones.paintDetail(g2, detail.look(), detail.zone(), this.light);
-            case ZoneGroundPieceDraw piece -> GroundArt.piece(g2, piece, scale);
             case ZoneStandingDraw standing -> this.zones.paintStanding(g2, standing, scale, this.light);
             case EnemyDraw enemy -> this.enemies.paintEnemy(g2, enemy, this.light);
             case EnemyOverlayDraw overlay -> this.enemies.paintOverlay(g2, overlay, scale, this.light);
