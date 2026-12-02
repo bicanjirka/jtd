@@ -20,8 +20,10 @@ import java.awt.geom.Ellipse2D;
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class GroundMarks {
 
-    /** Radius steps a cell: a reach drawn to a step is within half a step of the figure it shows. */
+    /** Radius steps a cell: a mark drawn to a step is within half a step of the figure it shows. */
     private static final int STEPS_PER_CELL = 16;
+    /** A reach shows a figure the player decides on, so its step is finer: within a quarter pixel at any zoom. */
+    private static final int REACH_STEPS_PER_CELL = 128;
     private static final float HALO_WIDTH = 0.06f;
     private static final float HAIRLINE_WIDTH = 0.014f;
     /** In device pixels: a hairline thinner than one breaks up at a low zoom. */
@@ -41,11 +43,15 @@ public final class GroundMarks {
 
     private enum Kind {
         RING,
+        REACH,
         FIELD,
         SCORCH
     }
 
     private record Look(Kind kind, int rgb, int radiusSteps, int scale) {
+    }
+
+    private record DeadZoneLook(int floorArgb, int edgeArgb, int radiusSteps, int scale) {
     }
 
     private GroundMarks() {
@@ -56,22 +62,27 @@ public final class GroundMarks {
         place(g2, Kind.RING, x, y, radiusCells, scale, color, alpha);
     }
 
-    /**
-     * A ring as {@link #ring} draws it, stroked live rather than kept: for the one reach a board shows at a time, whose
-     * picture would be large and is seldom placed twice.
-     */
+    /** A ring as {@link #ring} draws it, to a finer radius: for a reach, whose figure the player reads off the board. */
     public static void reach(Graphics2D g2, float x, float y, float radiusCells, int scale, Color color, float alpha) {
-        if (radiusCells <= 0f || alpha <= 0f) {
+        place(g2, Kind.REACH, x, y, radiusCells, scale, color, alpha);
+    }
+
+    /**
+     * Ground darkened by {@code floor} out to {@code radiusCells} round {@code x, y}, edged by a ring of {@code edge}: each
+     * colour's alpha is how strong it shows.
+     */
+    public static void deadZone(Graphics2D g2, float x, float y, float radiusCells, int scale, Color floor, Color edge) {
+        int steps = Math.round(radiusCells * REACH_STEPS_PER_CELL);
+        if (steps <= 0) {
             return;
         }
-        Composite composite = g2.getComposite();
-        if (alpha < 1f) {
-            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
-        }
-        g2.translate(x, y);
-        hairline(g2, radiusCells * scale, scale, new Color(color.getRGB() & 0xffffff), 1f);
-        g2.translate(-x, -y);
-        g2.setComposite(composite);
+        float radius = (float) steps / REACH_STEPS_PER_CELL * scale;
+        Stamps.paint(g2, new DeadZoneLook(floor.getRGB(), edge.getRGB(), steps, scale), x, y,
+                radius + scale * HALO_PAD, g -> {
+                    g.setColor(floor);
+                    g.fill(disc(radius));
+                    hairline(g, radius, scale, new Color(edge.getRGB() & 0xffffff), edge.getAlpha() / 255f);
+                });
     }
 
     /** A field of {@code color} {@code radiusCells} round {@code x, y}: faint in its middle, a hairline at its edge. */
@@ -86,11 +97,12 @@ public final class GroundMarks {
 
     private static void place(Graphics2D g2, Kind kind, float x, float y, float radiusCells, int scale, Color color,
             float alpha) {
-        int steps = Math.round(radiusCells * STEPS_PER_CELL);
+        int perCell = kind == Kind.REACH ? REACH_STEPS_PER_CELL : STEPS_PER_CELL;
+        int steps = Math.round(radiusCells * perCell);
         if (steps <= 0 || alpha <= 0f) {
             return;
         }
-        float radius = (float) steps / STEPS_PER_CELL * scale;
+        float radius = (float) steps / perCell * scale;
         Composite composite = g2.getComposite();
         if (alpha < 1f) {
             g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
@@ -102,7 +114,7 @@ public final class GroundMarks {
 
     private static void draw(Graphics2D g, Kind kind, float radius, int scale, Color color) {
         switch (kind) {
-            case RING -> hairline(g, radius, scale, color, 1f);
+            case RING, REACH -> hairline(g, radius, scale, color, 1f);
             case FIELD -> {
                 g.setPaint(new RadialGradientPaint(0f, 0f, radius, FIELD_STOPS, tones(color, FIELD_ALPHAS),
                         MultipleGradientPaint.CycleMethod.NO_CYCLE));

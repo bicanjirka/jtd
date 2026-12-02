@@ -14,7 +14,6 @@ import td.ui.render.TowerSpriteDraw;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.geom.Ellipse2D;
 
 /**
  * Paints what a tower lays on the ground and the symbols over it: a selected tower's lit footing, its reach a hairline in
@@ -59,10 +58,10 @@ public final class TowerGroundPainter {
         if (r <= 0f) {
             return;
         }
-        g2.setColor(ColorAlpha.withAlpha(DEAD_ZONE_FLOOR, Math.round(255 * DEAD_ZONE_ALPHA)));
-        g2.fill(new Ellipse2D.Float(sprite.centerX() - r, sprite.centerY() - r, r * 2, r * 2));
-        GroundMarks.reach(g2, sprite.centerX(), sprite.centerY(), r / scale, scale,
-                BeingPainter.mix(identity, Color.BLACK, DEAD_ZONE_EDGE_DARK), DEAD_ZONE_EDGE_ALPHA);
+        GroundMarks.deadZone(g2, sprite.centerX(), sprite.centerY(), r / scale, scale,
+                ColorAlpha.withAlpha(DEAD_ZONE_FLOOR, Math.round(255 * DEAD_ZONE_ALPHA)),
+                ColorAlpha.withAlpha(BeingPainter.mix(identity, Color.BLACK, DEAD_ZONE_EDGE_DARK),
+                        Math.round(255 * DEAD_ZONE_EDGE_ALPHA)));
     }
 
     /** The arrow over a tower that can buy its next upgrade, bobbing gently, the same whichever tier it is in. */
