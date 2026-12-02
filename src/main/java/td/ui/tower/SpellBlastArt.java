@@ -47,6 +47,11 @@ final class SpellBlastArt {
     /** The storm's forks leap out over this share of its blast. */
     private static final double FORK_SHARE = 0.6;
     private static final int STORM_FORKS = 4;
+    /** The forks are kept in this many sets of shapes; a fork swings this share of its reach, under a glow this wide. */
+    private static final int FORK_SHAPES = 4;
+    private static final double FORK_SWING = 0.15;
+    private static final double FORK_GLOW_CELLS = 0.06;
+    private static final double FORK_GLOW_ALPHA = 0.45;
     /** A crackling ring is kept in this many shapes of its crackle, which it changes this many times over its blast. */
     private static final int CRACKLES = 4;
     private static final int CRACKLE_CHANGES = 10;
@@ -225,22 +230,49 @@ final class SpellBlastArt {
         blastRings(blast, (r, strength) -> crackling(site, r, crackle, strength));
         if (p < FORK_SHARE) {
             double a = 1 - p / FORK_SHARE;
-            double cell = site.cell();
-            double reach = blast.edge() * (0.35 + 0.35 * Easing.out(p));
-            double fromY = blast.y() - BeingPainter.LIFT * FLASH_HEIGHT * cell;
-            int seed = blast.seed() * 17 + (int) Math.floor(p * CRACKLE_CHANGES);
-            Graphics2D g2 = site.graphics();
-            Stroke stroke = g2.getStroke();
-            for (int i = 0; i < STORM_FORKS; i++) {
-                double angle = i * Math.PI / 2 + 0.5;
-                Shape fork = SpellArt.zigzag(blast.x(), fromY, blast.x() + Math.cos(angle) * reach,
-                        blast.y() + Math.sin(angle) * reach * 0.6, 3, reach * 0.15, seed + i);
-                SpellArt.stroke(g2, fork, cell * 0.06, EffectLooks.color(EffectLook.STORM_BLAST), 0.45 * a);
-                SpellArt.stroke(g2, fork, cell * 0.02, Color.WHITE, a);
-            }
-            g2.setStroke(stroke);
+            forks(site, blast, a);
             site.stand(Motif.FLASH, EffectLook.STORM_BLAST, 0, 0, 0, FLASH_HEIGHT, FLASH_CELLS, a, 0);
         }
+    }
+
+    /** What names a kept set of forks: how far the blast reaches, which change of its crackle, and which shapes. */
+    private record ForkLook(int edgeSteps, int change, int shape, int scale) {
+    }
+
+    /**
+     * The storm's forks, leaping further with each change of its crackle: kept as a picture per change and shape, since
+     * they change shape only then and stroking them live for every blast was a tenth of a storm's paint. The white
+     * core lies over its glow, so they fade by the core's strength.
+     */
+    private static void forks(ImpactSite site, SpellBlastDraw blast, double alpha) {
+        int scale = Math.max(1, (int) Math.round(site.cell()));
+        int edgeSteps = (int) Math.round(blast.edge() / site.cell() * RING_STEPS_PER_CELL);
+        int change = (int) Math.floor(blast.progress() * CRACKLE_CHANGES);
+        int shape = Math.floorMod(blast.seed() * 17 + change, FORK_SHAPES);
+        double reach = (double) edgeSteps / RING_STEPS_PER_CELL * scale
+                * (0.35 + 0.35 * Easing.out((change + 0.5) / CRACKLE_CHANGES));
+        if (reach <= 0) {
+            return;
+        }
+        double lift = BeingPainter.LIFT * FLASH_HEIGHT * scale;
+        double across = reach * (1 + FORK_SWING) + scale * FORK_GLOW_CELLS;
+        double down = reach * (0.6 + FORK_SWING) + scale * FORK_GLOW_CELLS;
+        Graphics2D g2 = site.graphics();
+        Composite composite = g2.getComposite();
+        g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER,
+                (float) Math.clamp(1 - (1 - alpha) * (1 - FORK_GLOW_ALPHA * alpha), 0, 1)));
+        Stamps.paint(g2, new ForkLook(edgeSteps, change, shape, scale), (float) site.x(), (float) site.y(), -across,
+                -Math.max(down, lift + reach * FORK_SWING + scale * FORK_GLOW_CELLS), across, down, g -> {
+                    for (int i = 0; i < STORM_FORKS; i++) {
+                        double angle = i * Math.PI / 2 + 0.5;
+                        Shape fork = SpellArt.zigzag(0, -lift, Math.cos(angle) * reach, Math.sin(angle) * reach * 0.6, 3,
+                                reach * FORK_SWING, (shape * CRACKLE_CHANGES + change) * STORM_FORKS + i);
+                        SpellArt.stroke(g, fork, scale * FORK_GLOW_CELLS, EffectLooks.color(EffectLook.STORM_BLAST),
+                                FORK_GLOW_ALPHA);
+                        SpellArt.stroke(g, fork, scale * 0.02, Color.WHITE, 1);
+                    }
+                });
+        g2.setComposite(composite);
     }
 
     private record CrackleLook(int radiusSteps, int crackle, int scale) {
