@@ -3,17 +3,21 @@ package td.ui.tower;
 import td.ui.paint.EffectLooks;
 import td.ui.paint.MarkerLooks;
 import td.ui.paint.RoleColors;
+import td.ui.paint.Stamps;
 import td.ui.render.EffectLook;
 import td.ui.render.LightArc;
 import td.ui.render.LightEdgeDraw;
 import td.ui.render.LitEnemyDraw;
 import td.ui.render.MarkerLook;
 
+import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Composite;
 import java.awt.GradientPaint;
 import java.awt.Graphics2D;
 import java.awt.RadialGradientPaint;
+import java.awt.Stroke;
 import java.awt.geom.Arc2D;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
@@ -22,8 +26,9 @@ import java.awt.geom.Point2D;
 import java.util.List;
 
 /**
- * The Beacon's light, painted live in board pixels: its edge as it stirs, and an enemy standing in it, lit from the
- * top left as the board is. Each is a pure function of its draw, so nothing is kept between frames.
+ * The Beacon's light in board pixels: its edge as it stirs, and an enemy standing in it, lit from the top left as the
+ * board is. What each shows at full strength is a kept picture placed at its strength; only what travels (the
+ * highlight round the rim, the motes in a beam) is drawn live.
  */
 final class BeaconLightArt {
 
@@ -55,6 +60,17 @@ final class BeaconLightArt {
     private static final float MOTE_SECONDS = 2.2f;
     private static final float FRINGE_SECONDS = 0.5f;
 
+    /** The edge's pool and rim are kept per radius step while it grows, so a stirring light walks few pictures. */
+    private static final int GROW_STEPS = 8;
+
+    /** A kept edge: the light's full radius, the step it has grown to and the marks its Prism rim leans to. */
+    private record EdgeLook(float radius, int grown, List<LightArc> arcs) {
+    }
+
+    /** A kept lit enemy's picture: its cell, whether it shows its beam, and its fringe turned by {@code shift}. */
+    private record LitLook(float cell, boolean detailed, List<MarkerLook> fringe, int shift) {
+    }
+
     private BeaconLightArt() {
     }
 
@@ -62,8 +78,8 @@ final class BeaconLightArt {
         float progress = edge.progress();
         float envelope = progress < FADE_IN_SHARE ? progress / FADE_IN_SHARE
                 : progress < FADE_OUT_FROM ? 1f : 1f - (progress - FADE_OUT_FROM) / (1f - FADE_OUT_FROM);
-        float grown = easeOut(progress / GROW_SHARE);
-        float radius = edge.radius() * grown;
+        int grown = Math.max(1, (int) Math.ceil(easeOut(progress / GROW_SHARE) * GROW_STEPS));
+        float radius = edge.radius() * grown / GROW_STEPS;
         if (radius < 1f || envelope <= 0f) {
             return;
         }
@@ -72,47 +88,68 @@ final class BeaconLightArt {
         float cell = edge.radius() / 2.5f;
         float cx = edge.centerX();
         float cy = edge.centerY();
-        g2.setPaint(new RadialGradientPaint(new Point2D.Float(cx, cy), radius, new float[]{0f, 0.7f, 1f},
-                new Color[]{alpha(high, POOL_CENTRE_ALPHA * envelope), alpha(warm, POOL_EDGE_ALPHA * 0.6f * envelope),
-                        alpha(warm, POOL_EDGE_ALPHA * 1.8f * envelope)}));
-        g2.fill(new Ellipse2D.Float(cx - radius, cy - radius, 2 * radius, 2 * radius));
+        List<LightArc> arcs = edge.arcs();
+        Composite composite = g2.getComposite();
+        g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.min(1f, envelope)));
+        Stamps.paint(g2, new EdgeLook(edge.radius(), grown, arcs), cx, cy, radius + RIM_WIDTH_CELLS[0] * cell, g -> {
+            g.setPaint(new RadialGradientPaint(new Point2D.Float(0f, 0f), radius, new float[]{0f, 0.7f, 1f},
+                    new Color[]{alpha(high, POOL_CENTRE_ALPHA), alpha(warm, POOL_EDGE_ALPHA * 0.6f),
+                            alpha(warm, POOL_EDGE_ALPHA * 1.8f)}));
+            g.fill(new Ellipse2D.Float(-radius, -radius, 2 * radius, 2 * radius));
+            if (arcs.isEmpty()) {
+                warmRim(g, radius, cell, warm);
+            } else {
+                prismRim(g, radius, cell, arcs, warm);
+            }
+        });
+        g2.setComposite(composite);
         double sweep = -Math.PI / 2 + 2 * Math.PI * Math.min(1f, progress / SWEEP_SHARE);
         float sweeping = progress < SWEEP_SHARE ? 1f : 0.3f;
-        if (edge.arcs().isEmpty()) {
-            warmRim(g2, cx, cy, radius, cell, envelope, sweep, sweeping, warm, high);
-        } else {
-            prismRim(g2, edge, radius, cell, envelope, sweep, sweeping, warm);
-        }
+        Color glint = arcs.isEmpty() ? high : blendAt(sweep, arcs, warm);
+        sweepOf(g2, cx, cy, radius, cell, envelope * sweeping, sweep, glint);
     }
 
-    private static void warmRim(Graphics2D g2, float cx, float cy, float radius, float cell, float envelope,
-            double sweep, float sweeping, Color warm, Color high) {
+    /** The warm rim, in soft layers round the pool: kept with it. */
+    private static void warmRim(Graphics2D g, float radius, float cell, Color warm) {
         for (int pass = 0; pass < RIM_WIDTH_CELLS.length; pass++) {
-            g2.setStroke(new BasicStroke(RIM_WIDTH_CELLS[pass] * cell * 2, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-            g2.setColor(alpha(warm, RIM_ALPHA[pass] * envelope * 0.55f));
-            g2.draw(new Ellipse2D.Float(cx - radius, cy - radius, 2 * radius, 2 * radius));
-            g2.setColor(alpha(high, RIM_ALPHA[pass] * envelope * sweeping));
-            double start = Math.toDegrees(-sweep) - Math.toDegrees(SWEEP_WIDTH);
-            g2.draw(new Arc2D.Double(cx - radius, cy - radius, 2 * radius, 2 * radius, start,
-                    2 * Math.toDegrees(SWEEP_WIDTH), Arc2D.OPEN));
+            g.setStroke(new BasicStroke(RIM_WIDTH_CELLS[pass] * cell * 2, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g.setColor(alpha(warm, RIM_ALPHA[pass] * 0.55f));
+            g.draw(new Ellipse2D.Float(-radius, -radius, 2 * radius, 2 * radius));
         }
     }
 
-    private static void prismRim(Graphics2D g2, LightEdgeDraw edge, float radius, float cell, float envelope,
-            double sweep, float sweeping, Color warm) {
-        float cx = edge.centerX();
-        float cy = edge.centerY();
+    /** Prism: the rim leaning toward each Lit tower's mark at its bearing, kept with the pool. */
+    private static void prismRim(Graphics2D g, float radius, float cell, List<LightArc> arcs, Color warm) {
         double step = 2 * Math.PI / PRISM_SEGMENTS;
         for (int pass = 0; pass < RIM_WIDTH_CELLS.length; pass++) {
-            g2.setStroke(new BasicStroke(RIM_WIDTH_CELLS[pass] * cell * 2, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
+            g.setStroke(new BasicStroke(RIM_WIDTH_CELLS[pass] * cell * 2, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
             for (int i = 0; i < PRISM_SEGMENTS; i++) {
                 double a0 = step * i - Math.PI;
-                double near = Math.exp(-Math.pow(angularDistance(a0, sweep) / SWEEP_WIDTH, 2));
-                g2.setColor(alpha(blendAt(a0, edge.arcs(), warm), RIM_ALPHA[pass] * envelope * (0.55f + 0.9f * (float) near * sweeping)));
-                g2.draw(new Arc2D.Double(cx - radius, cy - radius, 2 * radius, 2 * radius, -Math.toDegrees(a0),
+                g.setColor(alpha(blendAt(a0, arcs, warm), RIM_ALPHA[pass] * 0.55f));
+                g.draw(new Arc2D.Double(-radius, -radius, 2 * radius, 2 * radius, -Math.toDegrees(a0),
                         -Math.toDegrees(step) * 1.4, Arc2D.OPEN));
             }
         }
+    }
+
+    /**
+     * The highlight travelling once round the rim, at {@code strength}: the one part of the edge drawn live, so only its
+     * two narrower layers, the wide soft one being the dear stroke.
+     */
+    private static void sweepOf(Graphics2D g2, float cx, float cy, float radius, float cell, float strength,
+            double sweep, Color glint) {
+        if (strength <= 0f) {
+            return;
+        }
+        Stroke stroke = g2.getStroke();
+        double start = Math.toDegrees(-sweep) - Math.toDegrees(SWEEP_WIDTH);
+        for (int pass = 1; pass < RIM_WIDTH_CELLS.length; pass++) {
+            g2.setStroke(new BasicStroke(RIM_WIDTH_CELLS[pass] * cell * 2, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g2.setColor(alpha(glint, RIM_ALPHA[pass] * strength));
+            g2.draw(new Arc2D.Double(cx - radius, cy - radius, 2 * radius, 2 * radius, start,
+                    2 * Math.toDegrees(SWEEP_WIDTH), Arc2D.OPEN));
+        }
+        g2.setStroke(stroke);
     }
 
     /** The rim's colour at {@code angle}: the warm light, leaning toward each Lit tower's mark the nearer it is. */
@@ -133,84 +170,105 @@ final class BeaconLightArt {
         return new Color((int) (r / weight), (int) (g / weight), (int) (b / weight));
     }
 
+    /**
+     * An enemy in the light: its beam, pool, rim and fringe are one kept picture round its feet, placed at the light's
+     * strength there; only the motes drifting down the beam are drawn live.
+     */
     static void litEnemy(Graphics2D g2, LitEnemyDraw lit) {
         float cell = lit.cellPixels();
+        float breath = 0.85f + 0.15f * (float) Math.sin(2 * Math.PI * lit.seconds() / BREATH_SECONDS + lit.phase());
+        float k = Math.min(1f, lit.light() * breath);
+        if (k <= 0f) {
+            return;
+        }
+        boolean detailed = !lit.crowded();
+        List<MarkerLook> fringe = detailed ? lit.fringe() : List.of();
+        int shift = fringe.isEmpty() ? 0 : (int) Math.floor(lit.seconds() / FRINGE_SECONDS) % fringe.size();
+        Composite composite = g2.getComposite();
+        g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, k));
+        Stamps.paint(g2, new LitLook(cell, detailed, fringe, shift), lit.x(), lit.y(), (BEAM_LENGTH_CELLS + 0.3f) * cell,
+                g -> litPicture(g, cell, detailed, fringe, shift));
+        g2.setComposite(composite);
+        if (detailed) {
+            Color high = EffectLooks.color(EffectLook.LIGHT_HIGH);
+            float length = BEAM_LENGTH_CELLS * cell;
+            float ox = -DOWN[0] * length;
+            float oy = -DOWN[1] * length;
+            for (int m = 0; m < MOTES; m++) {
+                float u = (lit.seconds() / MOTE_SECONDS + m / (float) MOTES + lit.phase() * 0.16f) % 1f;
+                float sway = (float) Math.sin(u * 9 + m * 2 + lit.phase()) * 0.09f * cell;
+                float px = lit.x() + ox * (1 - u) - DOWN[1] * sway;
+                float py = lit.y() + oy * (1 - u) + DOWN[0] * sway;
+                float a = (float) Math.sin(Math.PI * u) * 0.8f * k;
+                g2.setColor(alpha(high, 0.9f * a));
+                g2.fill(new Ellipse2D.Float(px - 0.02f * cell, py - 0.02f * cell, 0.04f * cell, 0.04f * cell));
+            }
+        }
+    }
+
+    /** The lit enemy's picture round its feet at full strength: the beam, the pool, the rim and the fringe. */
+    private static void litPicture(Graphics2D g2, float cell, boolean detailed, List<MarkerLook> marks, int shift) {
         Color warm = EffectLooks.color(EffectLook.LIGHT);
         Color high = EffectLooks.color(EffectLook.LIGHT_HIGH);
-        float breath = 0.85f + 0.15f * (float) Math.sin(2 * Math.PI * lit.seconds() / BREATH_SECONDS + lit.phase());
-        float k = lit.light() * breath;
-        float ex = lit.x();
-        float ey = lit.y();
-        boolean detailed = !lit.crowded();
         float length = BEAM_LENGTH_CELLS * cell;
-        float ox = ex - DOWN[0] * length;
-        float oy = ey - DOWN[1] * length;
+        float ox = -DOWN[0] * length;
+        float oy = -DOWN[1] * length;
         float nx = -DOWN[1];
         float ny = DOWN[0];
-        float footX = ex + 0.05f * cell;
-        float footY = ey + 0.18f * cell;
-        float top = 0.07f * cell;
-        float bottom = 0.25f * cell;
-        Path2D beam = new Path2D.Float();
-        beam.moveTo(ox + nx * top, oy + ny * top);
-        beam.lineTo(ox - nx * top, oy - ny * top);
-        beam.lineTo(footX - nx * bottom, footY - ny * bottom);
-        beam.lineTo(footX + nx * bottom, footY + ny * bottom);
-        beam.closePath();
+        float footX = 0.05f * cell;
+        float footY = 0.18f * cell;
         if (detailed) {
-            g2.setPaint(new GradientPaint(ox, oy, alpha(high, 0f), ex, ey, alpha(high, BEAM_ALPHA * k)));
+            float top = 0.07f * cell;
+            float bottom = 0.25f * cell;
+            Path2D beam = new Path2D.Float();
+            beam.moveTo(ox + nx * top, oy + ny * top);
+            beam.lineTo(ox - nx * top, oy - ny * top);
+            beam.lineTo(footX - nx * bottom, footY - ny * bottom);
+            beam.lineTo(footX + nx * bottom, footY + ny * bottom);
+            beam.closePath();
+            g2.setPaint(new GradientPaint(ox, oy, alpha(high, 0f), 0f, 0f, alpha(high, BEAM_ALPHA)));
             g2.fill(beam);
         }
         float poolX = 0.375f * cell;
         float poolY = 0.135f * cell;
         for (int layer = 0; layer < POOL_LAYERS; layer++) {
             float share = 1f - layer / (float) POOL_LAYERS;
-            g2.setColor(alpha(layer == POOL_LAYERS - 1 ? high : warm, POOL_ALPHA * 0.45f * k));
+            g2.setColor(alpha(layer == POOL_LAYERS - 1 ? high : warm, POOL_ALPHA * 0.45f));
             g2.fill(new Ellipse2D.Float(footX - poolX * share, footY - poolY * share, 2 * poolX * share, 2 * poolY * share));
         }
         float body = 0.22f * cell;
         g2.setStroke(new BasicStroke(0.06f * cell, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.setColor(alpha(warm, 0.12f * k));
-        g2.draw(new Arc2D.Float(ex - body, ey - body, 2 * body, 2 * body, 98, 84, Arc2D.OPEN));
+        g2.setColor(alpha(warm, 0.12f));
+        g2.draw(new Arc2D.Float(-body, -body, 2 * body, 2 * body, 98, 84, Arc2D.OPEN));
         g2.setStroke(new BasicStroke(0.02f * cell, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.setColor(alpha(high, RIM_LIGHT_ALPHA * k));
-        g2.draw(new Arc2D.Float(ex - body, ey - body, 2 * body, 2 * body, 98, 84, Arc2D.OPEN));
-        for (int m = 0; detailed && m < MOTES; m++) {
-            float u = (lit.seconds() / MOTE_SECONDS + m / (float) MOTES + lit.phase() * 0.16f) % 1f;
-            float sway = (float) Math.sin(u * 9 + m * 2 + lit.phase()) * 0.09f * cell;
-            float px = ox + (ex - ox) * u + nx * sway;
-            float py = oy + (ey - oy) * u + ny * sway;
-            float a = (float) Math.sin(Math.PI * u) * 0.8f * k;
-            g2.setColor(alpha(high, 0.9f * a));
-            g2.fill(new Ellipse2D.Float(px - 0.02f * cell, py - 0.02f * cell, 0.04f * cell, 0.04f * cell));
-        }
-        if (detailed && !lit.fringe().isEmpty()) {
-            fringe(g2, lit, k, ox, oy, footX, footY, nx, ny);
+        g2.setColor(alpha(high, RIM_LIGHT_ALPHA));
+        g2.draw(new Arc2D.Float(-body, -body, 2 * body, 2 * body, 98, 84, Arc2D.OPEN));
+        if (!marks.isEmpty()) {
+            fringe(g2, cell, marks, shift, ox, oy, footX, footY);
         }
     }
 
     /** Prism: the beam's lower edge and the pool's far side split into the marks the light carries. */
-    private static void fringe(Graphics2D g2, LitEnemyDraw lit, float k, float ox, float oy, float footX, float footY,
-            float nx, float ny) {
-        float cell = lit.cellPixels();
-        List<MarkerLook> marks = lit.fringe();
-        int shift = (int) Math.floor(lit.seconds() / FRINGE_SECONDS);
+    private static void fringe(Graphics2D g2, float cell, List<MarkerLook> marks, int shift, float ox, float oy,
+            float footX, float footY) {
+        float nx = -DOWN[1];
+        float ny = DOWN[0];
         g2.setStroke(new BasicStroke(0.018f * cell));
         for (int i = 0; i < marks.size(); i++) {
             Color mark = RoleColors.colorFor(marks.get((i + shift) % marks.size()));
             float off = (0.25f + i * 0.027f) * cell;
             float topOff = (0.07f + i * 0.007f) * cell;
-            g2.setColor(alpha(mark, 0.22f * k));
+            g2.setColor(alpha(mark, 0.22f));
             g2.draw(new Line2D.Float(ox + nx * topOff, oy + ny * topOff, footX + nx * off, footY + ny * off));
         }
         float poolX = 0.35f * cell;
         float poolY = 0.125f * cell;
         float span = 360f / (marks.size() * 3f);
+        g2.setStroke(new BasicStroke(0.028f * cell));
         for (int i = 0; i < marks.size(); i++) {
             Color mark = RoleColors.colorFor(marks.get((i + shift) % marks.size()));
             float start = -62 + i * (span + 2f);
-            g2.setStroke(new BasicStroke(0.028f * cell));
-            g2.setColor(alpha(mark, 0.9f * k));
+            g2.setColor(alpha(mark, 0.9f));
             g2.draw(new Arc2D.Float(footX - poolX, footY - poolY, 2 * poolX, 2 * poolY, start, span, Arc2D.OPEN));
         }
     }
