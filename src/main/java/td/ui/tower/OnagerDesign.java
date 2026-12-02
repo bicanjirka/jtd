@@ -17,8 +17,15 @@ import java.awt.Color;
  */
 final class OnagerDesign implements WorkDesign {
 
+    /** The beat its pose holds while the cocked arm creaks against its rope. */
+    static final int CREAK = 1;
     /** The arm is drawn in this many steps: cocked with its stone, winding down, thrown up against the bar. */
     private static final int ARM_STEPS = 3;
+    /** The step of a cocked arm creaking, awake: leant back a hair further. */
+    private static final int CREAKED = ARM_STEPS;
+    private static final double CREAK_DEGREES = 4;
+    /** The bar's ends are capped with trim from Tier II. */
+    private static final int TRIM_FROM = 2;
     /** How far toward the bar each step has thrown the arm. */
     private static final double[] THROWN = {0, 0.45, 1};
     /** A shot throws the arm this much faster than it throws a head back, so it reaches the bar at once. */
@@ -43,7 +50,10 @@ final class OnagerDesign implements WorkDesign {
     @Override
     public int stepOf(TowerPose pose) {
         double thrown = Math.min(1, pose.recoil() * THROW);
-        return thrown >= MOST_THROWN ? ARM_STEPS - 1 : thrown >= HALF_THROWN ? 1 : 0;
+        if (thrown < HALF_THROWN) {
+            return pose.beat() == CREAK ? CREAKED : 0;
+        }
+        return thrown >= MOST_THROWN ? ARM_STEPS - 1 : 1;
     }
 
     @Override
@@ -54,8 +64,10 @@ final class OnagerDesign implements WorkDesign {
         int work = w.count();
         double k = BurstWorks.thick(tier);
         double grown = 1 + 0.05 * pose.tall();
-        double thrown = THROWN[Math.clamp(pose.step(), 0, ARM_STEPS - 1)];
-        double lean = Math.toRadians(COCKED - (COCKED - AGAINST_THE_BAR) * thrown);
+        boolean cocked = pose.step() == 0 || pose.step() == CREAKED;
+        double thrown = cocked ? 0 : THROWN[Math.clamp(pose.step(), 0, ARM_STEPS - 1)];
+        boolean creaked = pose.step() == CREAKED && pose.stance() == WorkPose.Stance.AWAKE;
+        double lean = Math.toRadians(COCKED - (COCKED - AGAINST_THE_BAR) * thrown + (creaked ? CREAK_DEGREES : 0));
         double arm = (pose.has(TowerCue.LONG_BARREL) ? 0.48 : 0.38) * grown;
         double skeinX = -0.02;
         double skeinZ = z + 0.1;
@@ -67,13 +79,12 @@ final class OnagerDesign implements WorkDesign {
                     BeingPainter.mix(BURST, BurstWorks.WOOD_DARK, 0.25));
             frame.limb(skeinX, 0, skeinZ + 0.02, 0.045 * k, tipX, 0, tipZ, 0.035 * k, ARM_WOOD);
             frame.ball(tipX, 0, tipZ + 0.02, 0.07 * k, BeingPainter.mix(ARM_WOOD, BurstWorks.WOOD, 0.35));
-            if (pose.step() == 0) {
+            if (cocked) {
                 stone(frame, pose, tipX, tipZ, 0.075 * k * (tier >= 2 ? 1.1 : 1));
             }
         });
         double g = 1 + 0.08 * pose.tall();
-        double cocked = Math.toRadians(COCKED);
-        double cup = skeinZ + 0.02 + arm * Math.sin(cocked) + 0.08 * k;
+        double cup = skeinZ + 0.02 + arm * Math.sin(Math.toRadians(COCKED)) + 0.08 * k;
         return Work.of(BurstWorks.done(w.grow(work, g, z)), WorkAnchors.topped(z + (cup - z) * g),
                 WorkFooting.footprint(tier));
     }
@@ -105,9 +116,10 @@ final class OnagerDesign implements WorkDesign {
                     BurstWorks.WOOD);
         }
         frame.limb(posts, -half * 0.95, bar, 0.05 * k, posts, half * 0.95, bar, 0.05 * k, BURST);
-        if (pose.tier() >= WorkPose.TIERS - 2) {
-            frame.ball(posts, -half * 0.95, bar, 0.055 * k, WorkFooting.GOLD);
-            frame.ball(posts, half * 0.95, bar, 0.055 * k, WorkFooting.GOLD);
+        if (pose.tier() >= TRIM_FROM) {
+            Color trim = WorkFooting.trim(pose.tier());
+            frame.ball(posts, -half * 0.95, bar, 0.055 * k, trim);
+            frame.ball(posts, half * 0.95, bar, 0.055 * k, trim);
         }
         return half;
     }

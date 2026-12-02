@@ -22,6 +22,9 @@ final class BurstPoses {
     private static final int BURST_CUES = 7;
     /** A fork's hex or storm shows on its work for this long. */
     private static final int CAST_TICKS = MomentLength.SHORT.ticks();
+    /** The onager's arm creaks against its rope once in this many seconds, for this long. */
+    private static final double CREAK_SECONDS = 3.1;
+    private static final double CREAKS_FOR = 0.35;
 
     private BurstPoses() {
     }
@@ -30,8 +33,9 @@ final class BurstPoses {
      * The pose a Burst is in: its arm or its ball reloading, or for a beat after a fork's hex or storm the act of its
      * cast, its beat naming the hex; charged while an ability is full and waits; its next stone primed with an Arc; the
      * stone its stone nodes make it throw, its longer arm and its picks; and as its stacks the Sparks or Souls it holds.
+     * The onager's beat is its arm creaking, now and then on its own wall clock at {@code lifeSeconds}.
      */
-    static TowerPose poseOf(BurstTower tower, int gameTime) {
+    static TowerPose poseOf(BurstTower tower, int gameTime, float lifeSeconds) {
         BurstTower.Fork fork = tower.fork();
         // Its cues gathered first and the pose made once: a chain of copies per cue, per Burst, per frame adds up.
         List<TowerCue> held = new ArrayList<>(BURST_CUES);
@@ -64,7 +68,7 @@ final class BurstPoses {
         if (beat > 0 && cast.isPresent()) {
             reload = TowerPose.idle().reloading(cast.getAsInt() / (float) CAST_TICKS);
         } else {
-            beat = 0;
+            beat = fork == BurstTower.Fork.NONE && lifeSeconds % CREAK_SECONDS < CREAKS_FOR ? OnagerDesign.CREAK : 0;
         }
         return new TowerPose(Set.copyOf(held), holds, beat, List.of(), List.of(), List.of(), reload.recoil(),
                 reload.flash(), reload.reload(), 0);

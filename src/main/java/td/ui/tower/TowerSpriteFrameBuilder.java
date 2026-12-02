@@ -456,7 +456,8 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     /** The body takes the look of what the fork made it; a fork's top turns slowly on the tower's own clock. */
     public Void visitBurstTower(Tower tower, BurstTower burst) {
         TowerLook look = kindLookOf(burst);
-        this.sprite(tower, look, BurstPoses.poseOf(burst, this.gameTime), BurstWorks.turnOf(look, this.lifeSeconds(tower)));
+        float lifeSeconds = this.lifeSeconds(tower);
+        this.sprite(tower, look, BurstPoses.poseOf(burst, this.gameTime, lifeSeconds), BurstWorks.turnOf(look, lifeSeconds));
         return null;
     }
 
