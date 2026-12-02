@@ -37,7 +37,7 @@ final class ZoneDetails {
 
     private static Map<ZoneLook, KeptPatches.Layer> rows() {
         Map<ZoneLook, KeptPatches.Layer> rows = new EnumMap<>(ZoneLook.class);
-        rows.put(ZoneLook.BURNING, KeptPatches.Layer.of(GroundArt.BURNING, GroundArt::burning));
+        rows.put(ZoneLook.BURNING, KeptPatches.Layer.of(GroundArt.BURNING));
         rows.put(ZoneLook.TAR, KeptPatches.Layer.of(GroundArt.TAR, GroundArt::tar));
         rows.put(ZoneLook.FROST, KeptPatches.Layer.of(GroundArt.FROST, GroundArt::frost));
         rows.put(ZoneLook.FALLOUT, KeptPatches.Layer.of(plain(ZoneLook.FALLOUT)));
