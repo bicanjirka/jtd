@@ -27,14 +27,17 @@ final class EnemyStateFrameBuilder {
     static final int SHIELD_FLASH_DURATION_TICKS = MomentLength.BLINK.ticks();
     static final int SHIELD_POP_DURATION_TICKS = MomentLength.SHORT.ticks();
     static final int ICE_SHARDS_DURATION_TICKS = MomentLength.SHORT.ticks();
+    static final int TOLL_RIPPLE_DURATION_TICKS = MomentLength.BEAT.ticks();
+    /** A hit that takes at least this share of the shield's full amount flares its rim; the bar tells every smaller one. */
+    static final float LARGE_SHIELD_HIT = 0.25f;
     private static final float DAZE_SWAY_RADIANS = 0.09f;
     private static final float DAZE_SWAY_RATE = 5.5f;
     /** What the egg adds to a body's radius across and up: a share of it, up to a limit so a boss's doesn't cover the lane. */
-    private static final float EGG_WIDTH_SHARE = 0.5f;
-    private static final float EGG_HEIGHT_SHARE = 0.72f;
+    private static final float EGG_WIDTH_SHARE = 0.12f;
+    private static final float EGG_HEIGHT_SHARE = 0.3f;
     private static final float EGG_MOST_WIDTH = 6f;
     private static final float EGG_MOST_HEIGHT = 8.6f;
-    private static final float EGG_MARGIN = 2.5f;
+    private static final float EGG_MARGIN = 0.5f;
     /** Ice grows with a body up to this radius, then more slowly for the same reason. */
     private static final float ICE_FULL_GROWTH_RADIUS = 12f;
     private static final float ICE_LATER_GROWTH = 0.72f;
@@ -112,20 +115,20 @@ final class EnemyStateFrameBuilder {
     }
 
     static EnemyTintDraw poisoned(Set<EffectKind> active, EnemyBodyDraw body, EnemyStatusSpot at) {
-        return active.contains(EffectKind.POISON) ? new EnemyTintDraw(body, EnemyTintLook.POISON, 1f, at.visibility()) : null;
+        return active.contains(EffectKind.POISON) ? new EnemyTintDraw(body, EnemyTintLook.POISON, 1f, at.signAlpha()) : null;
     }
 
     static EnemyTintDraw chilled(DefinedEnemyMob mob, Set<EffectKind> active, EnemyBodyDraw body, EnemyStatusSpot at) {
         return active.contains(EffectKind.CHILL)
                 ? new EnemyTintDraw(body, EnemyTintLook.CHILL, EnemyRisingFrameBuilder.fullness(mob, EffectKind.CHILL),
-                        at.visibility())
+                        at.signAlpha())
                 : null;
     }
 
     /** The tint the ice lays on the body it holds. */
     static EnemyTintDraw frozen(DefinedEnemyMob mob, Set<EffectKind> active, EnemyBodyDraw body, EnemyStatusSpot at) {
         return active.contains(EffectKind.FREEZE)
-                ? new EnemyTintDraw(body, tintOf(mob.appearance().lastIce()), 1f, at.visibility())
+                ? new EnemyTintDraw(body, tintOf(mob.appearance().lastIce()), 1f, at.signAlpha())
                 : null;
     }
 
@@ -133,7 +136,7 @@ final class EnemyStateFrameBuilder {
                             float iceScale) {
         return active.contains(EffectKind.FREEZE)
                 ? new EnemyIceDraw(iceLookOf(mob.appearance().lastIce()), at.x(), at.middle(), iceScale, iceVariant,
-                        at.seed(), at.seconds(), at.visibility())
+                        at.seed(), at.seconds(), at.signAlpha())
                 : null;
     }
 
@@ -141,7 +144,7 @@ final class EnemyStateFrameBuilder {
                             float eggHeight, int gameTime) {
         return active.contains(EffectKind.SHIELD)
                 ? new EnemyEggDraw(at.x(), at.middle(), eggWidth, eggHeight, shieldFlash(mob, gameTime), at.seed(),
-                        at.seconds(), at.visibility())
+                        at.seconds(), at.signAlpha())
                 : null;
     }
 
@@ -151,25 +154,38 @@ final class EnemyStateFrameBuilder {
         OptionalInt broken = mob.moments().ticksSince(Moment.SHIELD_BROKEN, gameTime);
         if (EnemyMomentFrameBuilder.within(broken, SHIELD_POP_DURATION_TICKS)) {
             return new EnemyBurstDraw(EnemyBurstLook.SHIELD_POP, at.x(), at.middle(), eggWidth, eggHeight,
-                    (float) broken.getAsInt() / SHIELD_POP_DURATION_TICKS, at.seed(), at.visibility());
+                    (float) broken.getAsInt() / SHIELD_POP_DURATION_TICKS, at.seed(), at.signAlpha());
         }
         return null;
     }
 
-    /** The ice splintering, for a moment after it thawed. */
+    /** The ice breaking along its facets, for a moment after it thawed, its pieces falling to {@code mob}'s feet. */
     static EnemyBurstDraw thaw(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at, float eggWidth,
                                float eggHeight, int gameTime) {
         OptionalInt thawed = mob.moments().effectLostWithin(EffectKind.FREEZE, gameTime, ICE_SHARDS_DURATION_TICKS);
         if (thawed.isPresent() && !active.contains(EffectKind.FREEZE)) {
-            return new EnemyBurstDraw(shardsOf(mob.appearance().lastIce()), at.x(), at.middle(), eggWidth, eggHeight,
-                    (float) thawed.getAsInt() / ICE_SHARDS_DURATION_TICKS, at.seed(), at.visibility());
+            return new EnemyBurstDraw(shardsOf(mob.appearance().lastIce()), at.x(), at.middle(),
+                    EnemyStateArt.iceRadius(iceScale(at.hull())), (float) mob.getY() - at.middle(),
+                    (float) thawed.getAsInt() / ICE_SHARDS_DURATION_TICKS, iceVariant(mob), at.signAlpha());
         }
         return null;
     }
 
+    /** A ripple running out over the ground from {@code mob}'s feet {@code footY}, for a moment after it gained a stack of Toll. */
+    static EnemyBurstDraw tollRipple(DefinedEnemyMob mob, EnemyStatusSpot at, float footY, int gameTime) {
+        OptionalInt rang = mob.moments().ticksSinceStackGained(EffectKind.TOLL, gameTime);
+        if (EnemyMomentFrameBuilder.within(rang, TOLL_RIPPLE_DURATION_TICKS)) {
+            return new EnemyBurstDraw(EnemyBurstLook.TOLL_RIPPLE, at.x(), footY, at.hull(), at.hull(),
+                    (float) rang.getAsInt() / TOLL_RIPPLE_DURATION_TICKS, at.seed(), at.signAlpha());
+        }
+        return null;
+    }
+
+    /** How bright the egg's rim flares: only after a large hit, the bar alone telling every smaller one. */
     private static float shieldFlash(DefinedEnemyMob mob, int gameTime) {
         OptionalInt hit = mob.moments().ticksSince(Moment.SHIELD_HIT, gameTime);
-        return EnemyMomentFrameBuilder.within(hit, SHIELD_FLASH_DURATION_TICKS)
+        return mob.appearance().lastShieldHitShare() >= LARGE_SHIELD_HIT
+                && EnemyMomentFrameBuilder.within(hit, SHIELD_FLASH_DURATION_TICKS)
                 ? 1f - (float) hit.getAsInt() / SHIELD_FLASH_DURATION_TICKS
                 : 0f;
     }

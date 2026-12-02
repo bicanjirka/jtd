@@ -27,20 +27,20 @@ final class EnemyRisingFrameBuilder {
     static EnemyEmissionDraw bleeding(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at) {
         if (active.contains(EffectKind.BLEEDING)
                 && (mob.getX() != mob.appearance().prevX() || mob.getY() != mob.appearance().prevY())) {
-            return emission(EnemyEmissionLook.BLEED, at, 1f, at.visibility());
+            return emission(EnemyEmissionLook.BLEED, at, 1f, at.signAlpha());
         }
         return null;
     }
 
     static EnemyEmissionDraw poison(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at) {
         return active.contains(EffectKind.POISON)
-                ? emission(EnemyEmissionLook.POISON, at, fullness(mob, EffectKind.POISON), at.visibility())
+                ? emission(EnemyEmissionLook.POISON, at, fullness(mob, EffectKind.POISON), at.signAlpha())
                 : null;
     }
 
     static EnemyEmissionDraw chill(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at) {
         return active.contains(EffectKind.CHILL)
-                ? emission(EnemyEmissionLook.CHILL, at, fullness(mob, EffectKind.CHILL), at.visibility())
+                ? emission(EnemyEmissionLook.CHILL, at, fullness(mob, EffectKind.CHILL), at.signAlpha())
                 : null;
     }
 
@@ -57,13 +57,20 @@ final class EnemyRisingFrameBuilder {
                 : null;
     }
 
+    /** Hazard motes rising, as strong as the dose left. */
+    static EnemyEmissionDraw irradiated(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at) {
+        return active.contains(EffectKind.IRRADIATED)
+                ? emission(EnemyEmissionLook.IRRADIATED, at, fullness(mob, EffectKind.IRRADIATED), at.signAlpha())
+                : null;
+    }
+
     static EnemyEmissionDraw healing(DefinedEnemyMob mob, EnemyStatusSpot at, int gameTime) {
         float healing = healingAmount(mob, gameTime);
-        return healing > 0f ? emission(EnemyEmissionLook.HEAL, at, healing, at.visibility()) : null;
+        return healing > 0f ? emission(EnemyEmissionLook.HEAL, at, healing, at.signAlpha()) : null;
     }
 
     static EnemyEmissionDraw daze(Set<EffectKind> active, EnemyStatusSpot at) {
-        return active.contains(EffectKind.DAZED) ? emission(EnemyEmissionLook.DAZE, at, 1f, at.visibility()) : null;
+        return active.contains(EffectKind.DAZED) ? emission(EnemyEmissionLook.DAZE, at, 1f, at.signAlpha()) : null;
     }
 
     private static EnemyEmissionDraw emission(EnemyEmissionLook look, EnemyStatusSpot at, float amount, float alpha) {

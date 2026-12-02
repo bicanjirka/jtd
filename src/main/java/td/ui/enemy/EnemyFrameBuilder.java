@@ -324,10 +324,12 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
                 this.interpolationAlpha);
 
         this.addIfAny(this.draws, EnemyRisingFrameBuilder.bleeding(mob, active, at));
+        for (int i = 0; i < EnemyHoldFrameBuilder.HOLDS.size(); i++) {
+            this.addIfAny(this.overlayDraws, EnemyHoldFrameBuilder.hold(active, EnemyHoldFrameBuilder.HOLDS.get(i), body, at));
+        }
         this.add(this.draws, body);
         this.addIfAny(this.overlayDraws, EnemyRimFrameBuilder.rim(mob, active, body, at));
         this.addIfAny(this.overlayDraws, this.burning(mob, body));
-        this.addIfAny(this.overlayDraws, EnemyHoldFrameBuilder.hold(mob, active, body, at));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.poisoned(active, body, at));
         this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.poison(mob, active, at));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.chilled(mob, active, body, at));
@@ -336,11 +338,13 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.ice(mob, active, at, iceVariant, iceScale));
         this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.burn(mob, active, at));
         this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.soulfire(mob, active, at));
+        this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.irradiated(mob, active, at));
         this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.healing(mob, at, this.gameTime));
         this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.daze(active, at));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.egg(mob, active, at, eggWidth, eggHeight, this.gameTime));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.shieldPop(mob, at, eggWidth, eggHeight, this.gameTime));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.thaw(mob, active, at, eggWidth, eggHeight, this.gameTime));
+        this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.tollRipple(mob, at, y, this.gameTime));
         this.placeIfAny(EnemyMomentFrameBuilder.critSpark(mob, x, middle, this.gameTime));
         this.placeIfAny(EnemySignFrameBuilder.exposedGlint(active, x, middle, scale));
         this.overlays(mob, x, y, ringRadius, supportAura);

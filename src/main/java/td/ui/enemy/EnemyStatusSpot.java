@@ -12,6 +12,9 @@ package td.ui.enemy;
  */
 record EnemyStatusSpot(float x, float middle, float hull, float seed, float seconds, float visibility) {
 
+    /** What a sign on a hidden enemy keeps of itself: faint, never gone, as its badge row. */
+    private static final float HIDDEN_SIGN_ALPHA = 0.45f;
+
     /** In full view, its particles standing still until {@link #seenAt} sets their clock. */
     static EnemyStatusSpot of(float x, float middle, float hull, float seed) {
         return new EnemyStatusSpot(x, middle, hull, seed, 0f, 1f);
@@ -19,5 +22,10 @@ record EnemyStatusSpot(float x, float middle, float hull, float seed, float seco
 
     EnemyStatusSpot seenAt(float atSeconds, float withVisibility) {
         return new EnemyStatusSpot(this.x, this.middle, this.hull, this.seed, atSeconds, withVisibility);
+    }
+
+    /** How strongly a sign on it shows: in full in full view, faint while it hides, never gone. */
+    float signAlpha() {
+        return Math.max(this.visibility, HIDDEN_SIGN_ALPHA);
     }
 }

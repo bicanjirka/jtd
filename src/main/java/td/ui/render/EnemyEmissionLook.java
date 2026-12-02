@@ -8,5 +8,6 @@ public enum EnemyEmissionLook {
     BLEED,
     CHILL,
     HEAL,
-    DAZE
+    DAZE,
+    IRRADIATED
 }

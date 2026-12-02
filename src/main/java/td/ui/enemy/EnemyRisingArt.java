@@ -1,214 +1,250 @@
 package td.ui.enemy;
 
-import td.ui.paint.GlyphShapes;
+import td.ui.being.Being;
+import td.ui.being.BeingPainter;
+import td.ui.being.BeingStamps;
+import td.ui.paint.MarkerLooks;
+import td.ui.paint.SceneLight;
+import td.ui.paint.Stamps;
+import td.ui.paint.Symbols;
+import td.ui.render.EffectLook;
 import td.ui.render.EnemyEmissionDraw;
+import td.ui.render.MarkerLook;
 
-import java.awt.BasicStroke;
+import java.awt.AlphaComposite;
 import java.awt.Color;
+import java.awt.Composite;
 import java.awt.Graphics2D;
-import java.awt.Shape;
-import java.awt.Stroke;
-import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
-import java.awt.geom.Line2D;
-import java.awt.geom.Path2D;
-import java.awt.geom.Rectangle2D;
 
 /**
- * Paints what rises off an enemy, or falls from it, while a status runs: flames, bubbles, drops, flakes, plus signs and
- * the stars of a daze. Every particle is a pure function of the clock and the enemy's seed, so nothing is stored.
+ * Paints what rises off an enemy, or falls from it, while a status runs: flames, bubbles, hazard motes, drops, frost,
+ * plus signs and the beads of a daze, few and large enough to find at 1x. Each is a small painted mass kept as a picture
+ * and placed whole, a pure function of the clock and the enemy's seed, so nothing is stored. A wash or a light on the
+ * body itself is not drawn here.
  */
 final class EnemyRisingArt {
 
-    private static final FireColors BURN_FIRE = new FireColors(new Color(0xFF, 0x6A, 0x1A), new Color(0xFF, 0xD3, 0x4D),
-            new Color(0xFF, 0xB3, 0x47));
-    private static final FireColors SOUL_FIRE = new FireColors(new Color(0x3F, 0x7D, 0xFF), new Color(0xD5, 0xE6, 0xFF),
-            new Color(0x9F, 0xC2, 0xFF));
+    private static final Color FIRE = new Color(0xf0, 0x7a, 0x2a);
+    private static final Color FIRE_HOT = new Color(0xff, 0xb8, 0x4a);
+    private static final Color FIRE_CORE = new Color(0xff, 0xf1, 0xc8);
+    private static final Color SOUL = new Color(0x5a, 0x8c, 0xff);
+    private static final Color SOUL_HOT = new Color(0xa8, 0xc8, 0xff);
+    private static final Color SOUL_CORE = new Color(0xee, 0xf4, 0xff);
+    private static final Color BLOOD = new Color(170, 30, 46);
+    private static final Color SPLAT = BeingPainter.mix(BLOOD, Color.BLACK, 0.2);
+    private static final float SPLAT_SQUASH = 0.45f;
+    private static final float SPLAT_STEPS_PER_PIXEL = 2f;
+    private static final Color RIME = BeingPainter.mix(MarkerLooks.color(MarkerLook.CHILL), Color.WHITE, 0.7);
 
-    private static final Color BUBBLE_FILL = new Color(190, 235, 60);
-    private static final Color BUBBLE_RIM = new Color(0xC4, 0xEE, 0x4A);
-    private static final Color BLOOD_DROP = new Color(0xE3, 0x2D, 0x3C);
-    private static final Color BLOOD_SPLAT = new Color(0xB8, 0x1F, 0x2D);
-
-    private static final Color HEAL_PLUS = new Color(0x7D, 0xFF, 0xA0);
-    private static final Color DAZE_STAR = new Color(0xFF, 0xE4, 0x6A);
-
-    /** A flame grows with a body up to this radius; beyond it a bigger body burns wider, not taller, and keeps its badge clear. */
-    private static final float TALLEST_FLAME_RADIUS = 12f;
+    /** The tongues of one flame: where each stands across and toward the eye and how tall, as shares of the flame. */
+    private static final double[][] TONGUES = {{0, 0, 1}, {-0.38, 0.05, 0.62}, {0.36, 0.04, 0.7}, {-0.12, 0.1, 0.5}};
+    /** How many shapes a flame flickers through, and how many a second. */
+    private static final int FLICKERS = 3;
+    private static final double FLICKERS_PER_SECOND = 6;
+    /** Up to this many flames on a burning body, as many as the fuel left calls for; each where it stands and its size. */
+    private static final int MOST_FLAMES = 3;
+    private static final float[][] FLAMES = {{-0.2f, -0.35f, 1.0f}, {0.55f, 0.05f, 0.65f}, {-0.7f, 0.0f, 0.58f}};
+    private static final int MOST_BUBBLES = 4;
+    private static final int MOST_PLUS_SIGNS = 3;
+    private static final int MOST_FROST = 3;
+    private static final int RIME_BEADS = 3;
+    private static final int DAZE_BEADS = 3;
+    private static final int MOTES = 2;
 
     /** Below this radius on screen a body emits the least, at {@link #TINY_BODY_EMISSION} of the full amount. */
     private static final float TINY_BODY_RADIUS = 5.5f;
     private static final float FULL_EMISSION_RADIUS = 7.9f;
     private static final float TINY_BODY_EMISSION = 0.4f;
-    /** What an almost empty pool still shows, of what a full one does. */
-    private static final float EMPTY_POOL_EMISSION = 0.55f;
-    private static final int MOST_PLUS_SIGNS = 5;
-    private static final int DAZE_STARS = 3;
 
     private EnemyRisingArt() {
     }
 
-    /** One fire: its outer flame, its inner flame and its embers. */
-    private record FireColors(Color outer, Color inner, Color ember) {
+    private enum Mass {
+        FLAME,
+        SOUL_FLAME,
+        EMBER,
+        SOUL_EMBER,
+        BUBBLE,
+        DROP,
+        MOTE,
+        RIME,
+        DAZE_BEAD
     }
 
-    /** What the amount a body emits is cut to by its size, so a swarm of tiny bodies doesn't become noise. */
+    /** A drop that landed, flat on the ground, {@code steps} its radius. */
+    private record Splat(int steps) {
+    }
+
+    /** One of {@code mass}'s shapes: a flame's flicker, else 0. */
+    private record Look(Mass mass, int shape) {
+    }
+
+    /** How much of what it emits a body shows for its size, so a swarm of tiny bodies doesn't become noise. */
     private static float sizeShare(float r) {
         return Math.clamp(TINY_BODY_EMISSION + (r - TINY_BODY_RADIUS) / (FULL_EMISSION_RADIUS - TINY_BODY_RADIUS)
                 * (1f - TINY_BODY_EMISSION), TINY_BODY_EMISSION, 1f);
     }
 
-    private static Path2D teardrop(double x, double y, double w, double h) {
-        Path2D.Double drop = new Path2D.Double();
-        drop.moveTo(x, y - h);
-        drop.curveTo(x + w, y - h * 0.35, x + w, y, x, y);
-        drop.curveTo(x - w, y, x - w, y - h * 0.35, x, y - h);
-        drop.closePath();
-        return drop;
+    /** How many of {@code most} show at {@code amount} (0 to 1) on a body of {@code r}: at least one. */
+    private static int count(int most, float amount, float r) {
+        return Math.max(1, Math.round((1 + (most - 1) * Math.clamp(amount, 0f, 1f)) * sizeShare(r)));
     }
 
     static void paintEmission(Graphics2D g2, EnemyEmissionDraw emission) {
-        AffineTransform save = g2.getTransform();
-        Stroke stroke = g2.getStroke();
-        EnemyEffects.enter(g2, emission.x(), emission.y());
-        float r = EnemyEffects.toScreen(emission.scale());
+        float r = emission.scale();
         switch (emission.look()) {
-            case BURN -> paintFire(g2, emission, r, BURN_FIRE);
-            case SOULFIRE -> paintFire(g2, emission, r, SOUL_FIRE);
-            case POISON -> paintBubbles(g2, emission, r);
-            case BLEED -> paintBlood(g2, emission, r);
-            case CHILL -> paintFlakes(g2, emission, r);
-            case HEAL -> paintPlusSigns(g2, emission, r);
-            case DAZE -> paintStars(g2, emission, r);
+            case BURN -> flames(g2, emission, r, false);
+            case SOULFIRE -> flames(g2, emission, r, true);
+            case POISON -> bubbles(g2, emission, r);
+            case BLEED -> blood(g2, emission, r);
+            case CHILL -> frost(g2, emission, r);
+            case HEAL -> plusSigns(g2, emission, r);
+            case DAZE -> dazeBeads(g2, emission, r);
+            case IRRADIATED -> motes(g2, emission, r);
         }
-        g2.setStroke(stroke);
-        g2.setTransform(save);
     }
 
-    /** How much a pool emits: its fullness between a visible minimum and everything, within what the body's size allows. */
-    private static float poolEmission(float amount, float r) {
-        return sizeShare(r) * (EMPTY_POOL_EMISSION + (1f - EMPTY_POOL_EMISSION) * amount);
-    }
-
-    /** Flames licking upward and embers drifting off them. */
-    private static void paintFire(Graphics2D g2, EnemyEmissionDraw e, float r, FireColors fire) {
-        double t = e.seconds();
-        float emit = poolEmission(e.amount(), r);
-        float tall = Math.min(r, TALLEST_FLAME_RADIUS);
-        int flames = Math.max(1, Math.round((4f + r / 7f) * emit));
+    /** As many flames as the fuel left, each flickering through a few shapes, and an ember rising off them. */
+    private static void flames(Graphics2D g2, EnemyEmissionDraw e, float r, boolean soul) {
+        int flames = count(MOST_FLAMES, e.amount(), r);
+        Mass flame = soul ? Mass.SOUL_FLAME : Mass.FLAME;
         for (int i = 0; i < flames; i++) {
-            double s = e.seed() + i * 7.3;
-            double p = EnemyEffects.frac(t * (1.5 + EnemyEffects.hash(s) * 0.8) + EnemyEffects.hash(s + 1));
-            double x = (EnemyEffects.hash(s + 2) * 2 - 1) * r * 0.85 + Math.sin(t * 7 + s) * r * 0.06;
-            double y = -r * (0.05 + EnemyEffects.hash(s + 3) * 0.55) - p * tall * 1.05;
-            double size = (1 - p) * tall * 0.6 + 1;
-            g2.setColor(EnemyEffects.faded(fire.outer(), Math.min(1.0, (1 - p) * 1.5) * 0.95 * e.alpha()));
-            g2.fill(teardrop(x, y, size * 0.62, size * 1.7));
-            g2.setColor(EnemyEffects.faded(fire.inner(), Math.min(1.0, (1 - p) * 1.3) * e.alpha()));
-            g2.fill(teardrop(x, y - size * 0.05, size * 0.3, size * 0.95));
+            int shape = Math.floorMod((int) Math.floor(e.seconds() * FLICKERS_PER_SECOND + e.seed() + i * 1.3), FLICKERS);
+            float[] at = FLAMES[i];
+            StatusMasses.paint(g2, new Look(flame, shape), () -> flame(shape, soul), e.x() + at[0] * r, e.y() + at[1] * r,
+                    r * at[2], SceneLight.none(), e.alpha());
         }
-        int embers = Math.round(2f * emit);
-        for (int i = 0; i < embers; i++) {
-            double s = e.seed() + i * 3.1 + 40;
-            double p = EnemyEffects.frac(t * 0.9 + EnemyEffects.hash(s));
-            g2.setColor(EnemyEffects.faded(fire.ember(), (1 - p) * e.alpha()));
-            g2.fill(new Rectangle2D.Double((EnemyEffects.hash(s + 1) * 2 - 1) * r + Math.sin(t * 4 + s) * 2, -r * 0.8 - p * tall * 2.1, 1.4, 1.4));
-        }
+        double rise = EnemyEffects.frac(e.seconds() * 0.7 + e.seed());
+        Mass ember = soul ? Mass.SOUL_EMBER : Mass.EMBER;
+        StatusMasses.paint(g2, new Look(ember, 0), () -> bead(soul ? SOUL_HOT : FIRE_HOT), e.x() + r * 0.15f,
+                (float) (e.y() - r * (0.9 + rise * 1.4)), r * 0.06, SceneLight.none(), (float) (e.alpha() * (1 - rise)));
     }
 
-    /** Slow bubbles rising and popping: slow where fire is fast. */
-    private static void paintBubbles(Graphics2D g2, EnemyEmissionDraw e, float r) {
-        double t = e.seconds();
-        int bubbles = Math.max(1, Math.round(4f * poolEmission(e.amount(), r)));
-        g2.setStroke(new BasicStroke(1f));
+    /** A few tongues of flame of different heights round a hot core, and a soft halo; {@code shape} flickers it. */
+    private static Being flame(int shape, boolean soul) {
+        Color outer = soul ? SOUL : FIRE;
+        Color mid = soul ? SOUL_HOT : FIRE_HOT;
+        Color core = soul ? SOUL_CORE : FIRE_CORE;
+        StatusMasses.Sketch sketch = new StatusMasses.Sketch();
+        for (int i = 0; i < TONGUES.length; i++) {
+            double sway = -0.15 + 0.12 * Math.sin(shape * 5 + i * 1.7);
+            double h = 1.1 * TONGUES[i][2] * (0.9 + 0.1 * Math.sin(shape * 7 + i));
+            double x = TONGUES[i][0] * 0.42;
+            double y = TONGUES[i][1];
+            double w = 0.22 * (0.7 + 0.3 * TONGUES[i][2]);
+            double lean = sway * h;
+            sketch.flow(x, y, w * 0.4, w, x + lean, y, h, w * 0.06, outer);
+            sketch.flow(x + lean * 0.08, y + 0.01, w * 0.35, w * 0.66, x + lean * 0.72, y + 0.01, h * 0.72, w * 0.05, mid);
+            sketch.flow(x + lean * 0.1, y + 0.02, w * 0.3, w * 0.36, x + lean * 0.42, y + 0.02, h * 0.42, w * 0.05, core);
+        }
+        return sketch.halo(0, 0, 0.8, 0.9, mid, 0.35).done();
+    }
+
+    /** A bead of light: a lamp and a small halo of its colour. */
+    private static Being bead(Color color) {
+        return new StatusMasses.Sketch().lamp(0, 0, 0, 1, BeingPainter.mix(color, Color.WHITE, 0.35))
+                .halo(0, 0, 0, 3.2, color, 0.55).done();
+    }
+
+    /** See-through bubbles rising slowly off the body and shrinking as they go, more as the poison is fuller. */
+    private static void bubbles(Graphics2D g2, EnemyEmissionDraw e, float r) {
+        int bubbles = count(MOST_BUBBLES, e.amount(), r);
+        Color poison = MarkerLooks.color(MarkerLook.POISON);
         for (int i = 0; i < bubbles; i++) {
-            double s = e.seed() + i * 5.7;
-            double p = EnemyEffects.frac(t * 0.55 + EnemyEffects.hash(s));
-            double x = (EnemyEffects.hash(s + 1) * 2 - 1) * r * 0.85 + Math.sin(t * 2.4 + s) * 1.8;
-            double y = -r * 0.1 - p * r * 1.75;
-            double pop = p > 0.86 ? (p - 0.86) / 0.14 : 0;
-            double size = (1.1 + EnemyEffects.hash(s + 2) * 1.8 + p * 1.1) * (1 + pop * 0.9);
-            double alpha = (1 - pop) * Math.min(1.0, p * 6) * e.alpha();
-            Shape bubble = new Ellipse2D.Double(x - size, y - size, size * 2, size * 2);
-            g2.setColor(EnemyEffects.faded(BUBBLE_FILL, 0.35 * alpha));
-            g2.fill(bubble);
-            g2.setColor(EnemyEffects.faded(BUBBLE_RIM, alpha));
-            g2.draw(bubble);
+            double rise = EnemyEffects.frac(e.seconds() * 0.45 + i / 3.0 + e.seed());
+            double size = r * (0.15 + 0.06 * i) * (1 - 0.4 * rise);
+            float x = e.x() + (float) ((i - 1) * r * 0.55 + Math.sin(e.seconds() * 2.4 + e.seed() + i) * r * 0.08);
+            float y = (float) (e.y() - r * (0.2 + rise * 1.4));
+            StatusMasses.paint(g2, new Look(Mass.BUBBLE, 0),
+                    () -> new StatusMasses.Sketch().sheer(0, 0, 0, 1, poison, 0.75).done(), x, y, size, SceneLight.none(),
+                    (float) (e.alpha() * (1 - rise * 0.6)));
         }
     }
 
-    /** Drops falling and splatting just under the body; falling tells it apart from everything that rises. */
-    private static void paintBlood(Graphics2D g2, EnemyEmissionDraw e, float r) {
-        double t = e.seconds();
-        int drops = Math.max(1, Math.round(3f * sizeShare(r)));
-        for (int i = 0; i < drops; i++) {
-            double s = e.seed() + i * 4.4;
-            double p = EnemyEffects.frac(t * 0.85 + EnemyEffects.hash(s));
-            double x = (EnemyEffects.hash(s + 1) * 2 - 1) * r * 0.75;
-            if (p < 0.8) {
-                double q = p / 0.8;
-                g2.setColor(EnemyEffects.faded(BLOOD_DROP, e.alpha()));
-                g2.fill(teardrop(x, r * 0.75 + q * q * r * 1.15 + 1, 1.7, 4.2));
-            } else {
-                g2.setColor(EnemyEffects.faded(BLOOD_SPLAT, (1 - p) / 0.2 * 0.8 * e.alpha()));
-                g2.fill(new Ellipse2D.Double(x - 2.8, r * 1.9 - 1, 5.6, 2));
-            }
+    /** A drop or two falling from the body to the ground, and the drops it left there. */
+    private static void blood(Graphics2D g2, EnemyEmissionDraw e, float r) {
+        float ground = e.y() + r;
+        Composite composite = g2.getComposite();
+        g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.min(1f, e.alpha() * 0.95f)));
+        for (int i = 0; i < 2; i++) {
+            int steps = Math.max(1, Math.round(r * (0.32f - 0.08f * i) * SPLAT_STEPS_PER_PIXEL));
+            float radius = steps / SPLAT_STEPS_PER_PIXEL;
+            Stamps.paint(g2, new Splat(steps), e.x() - r * (0.65f + 0.9f * i), ground + r * (i == 0 ? 0.12f : -0.06f),
+                    radius + 1, g -> {
+                        g.setColor(SPLAT);
+                        g.fill(new Ellipse2D.Float(-radius, -radius * SPLAT_SQUASH, radius * 2, radius * 2 * SPLAT_SQUASH));
+                    });
+        }
+        g2.setComposite(composite);
+        double fall = EnemyEffects.frac(e.seconds() * 1.1 + e.seed());
+        StatusMasses.paint(g2, new Look(Mass.DROP, 0), EnemyRisingArt::drop, e.x() - r * 0.6f,
+                (float) (e.y() + (ground - e.y()) * fall * fall), r * 0.16, SceneLight.none(), e.alpha());
+    }
+
+    /** A drop: a ball with its tail drawn up behind it. */
+    private static Being drop() {
+        return new StatusMasses.Sketch().ball(0, 0, 0, 1, BLOOD).limb(0, 0, 0.25, 0.9, 0, 0, 2.5, 0.15, BLOOD).done();
+    }
+
+    /** Frost shards falling round the body, more as the slow is deeper, and rime on its feet. */
+    private static void frost(Graphics2D g2, EnemyEmissionDraw e, float r) {
+        int shards = count(MOST_FROST, e.amount(), r);
+        for (int i = 0; i < shards; i++) {
+            double fall = EnemyEffects.frac(e.seconds() * 0.35 + i / 3.0 + e.seed());
+            float x = e.x() + (i - 1) * r * 1.15f;
+            float y = (float) (e.y() + r * (-1.1 + 1.9 * fall));
+            float fade = (float) Math.sin(fall * Math.PI);
+            BeingStamps.paint(g2, BeingStamps.Motif.SHARD, EffectLook.FROST, 0, x, y, r * 0.45f, 1,
+                    SceneLight.none(), e.alpha() * fade, Math.floorMod(i + (int) e.seed(), BeingStamps.POSES));
+        }
+        for (int i = 0; i < RIME_BEADS; i++) {
+            double angle = Math.PI * (0.2 + 0.3 * i);
+            StatusMasses.paint(g2, new Look(Mass.RIME, 0), () -> new StatusMasses.Sketch().lamp(0, 0, 0, 1, RIME).done(),
+                    e.x() + (float) (Math.cos(angle) * r * 0.8), e.y() + r * 0.85f + (float) (Math.sin(angle) * r * 0.2),
+                    r * 0.13, SceneLight.none(), e.alpha());
         }
     }
 
-    /** Flakes falling around the body, more of them as the chill deepens. */
-    private static void paintFlakes(Graphics2D g2, EnemyEmissionDraw e, float r) {
-        double t = e.seconds();
-        int flakes = Math.max(1, Math.round((2 + Math.round(e.amount() * 4)) * sizeShare(r)));
-        g2.setStroke(new BasicStroke(0.9f));
-        for (int i = 0; i < flakes; i++) {
-            double s = e.seed() + i * 8.2;
-            double p = EnemyEffects.frac(t * 0.42 + EnemyEffects.hash(s));
-            AffineTransform save = g2.getTransform();
-            g2.translate((EnemyEffects.hash(s + 1) * 2 - 1) * r * 1.2 + Math.sin(t * 1.6 + s) * 2, -r * 1.1 + p * r * 2.5);
-            g2.rotate(t + s);
-            g2.setColor(EnemyEffects.faded(EnemyEffects.FLAKE, Math.sin(p * Math.PI) * 0.95 * e.alpha()));
-            double arm = 1.5 + EnemyEffects.hash(s + 2);
-            for (int spoke = 0; spoke < 3; spoke++) {
-                double q = spoke * Math.PI / 3;
-                g2.draw(new Line2D.Double(Math.cos(q) * arm, Math.sin(q) * arm, -Math.cos(q) * arm, -Math.sin(q) * arm));
-            }
-            g2.setTransform(save);
-        }
-    }
-
-    /** Small plus signs rising; each cycle one comes up somewhere new, so a slow heal never looks like a fixture. */
-    private static void paintPlusSigns(Graphics2D g2, EnemyEmissionDraw e, float r) {
-        double t = e.seconds();
-        int signs = Math.max(1, Math.round((1 + (MOST_PLUS_SIGNS - 1) * e.amount()) * sizeShare(r)));
+    /** Plus signs rising and fading, more as it heals faster; symbols, flat in their own light. */
+    private static void plusSigns(Graphics2D g2, EnemyEmissionDraw e, float r) {
+        int signs = count(MOST_PLUS_SIGNS, e.amount(), r);
+        Color heal = MarkerLooks.color(MarkerLook.HEAL);
+        float h = Math.max(5f, r * 0.55f);
         for (int i = 0; i < signs; i++) {
-            double s = e.seed() + i * 6.1;
-            double cycle = t * 0.7 + (double) i / signs + EnemyEffects.hash(s) * 0.2;
-            double p = EnemyEffects.frac(cycle);
-            double x = (EnemyEffects.hash(s + Math.floor(cycle)) * 2 - 1) * r * 0.95;
-            double y = -r * 0.15 - p * r * 1.9;
-            double arm = 1.5 + 1.4 * Math.sin(p * Math.PI);
-            g2.setColor(EnemyEffects.faded(HEAL_PLUS, Math.sin(p * Math.PI) * e.alpha()));
-            g2.fill(new Rectangle2D.Double(x - arm, y - arm * 0.34, arm * 2, arm * 0.68));
-            g2.fill(new Rectangle2D.Double(x - arm * 0.34, y - arm, arm * 0.68, arm * 2));
+            double rise = EnemyEffects.frac(e.seconds() * 0.4 + (double) i / signs + e.seed());
+            float x = e.x() + (i - (signs - 1) / 2f) * r * 0.8f;
+            float y = (float) (e.y() - r * (0.5 + rise * 1.3));
+            Symbols.plus(g2, heal, x, y, h, (float) (e.alpha() * (1 - rise * rise)));
         }
     }
 
-    /** Stars circling the head, nearer ones larger and brighter. */
-    private static void paintStars(Graphics2D g2, EnemyEmissionDraw e, float r) {
-        double t = e.seconds();
-        double rx = r * 0.95 + 2.5;
-        double ry = 2.8 + r * 0.12;
-        double cy = -r * 1.25 - 3;
-        for (int i = 0; i < DAZE_STARS; i++) {
-            double angle = t * 3.6 + i * EnemyEffects.TAU / DAZE_STARS;
-            double depth = (Math.sin(angle) + 1) / 2;
-            AffineTransform save = g2.getTransform();
-            g2.translate(Math.cos(angle) * rx, cy + Math.sin(angle) * ry);
-            g2.setColor(EnemyEffects.faded(DAZE_STAR, (0.45 + 0.55 * depth) * e.alpha()));
-            float size = (float) (1.7 + 1.2 * depth);
-            g2.fill(GlyphShapes.starShape(5, size, size * 0.45f));
-            g2.setTransform(save);
+    /** Beads of light circling over its head. */
+    private static void dazeBeads(Graphics2D g2, EnemyEmissionDraw e, float r) {
+        Color daze = MarkerLooks.color(MarkerLook.DAZED);
+        for (int i = 0; i < DAZE_BEADS; i++) {
+            double angle = e.seconds() * 2.4 + i * EnemyEffects.TAU / DAZE_BEADS;
+            float x = e.x() + (float) (Math.cos(angle) * r * 0.9);
+            float y = e.y() - r * 1.35f + (float) (Math.sin(angle) * r * 0.25);
+            StatusMasses.paint(g2, new Look(Mass.DAZE_BEAD, 0), () -> bead(daze), x, y, r * 0.14, SceneLight.none(),
+                    e.alpha());
         }
+    }
+
+    /** Two motes of the hazard colour rising slowly, each a lamp in a soft halo, so they are found at 1x. */
+    private static void motes(Graphics2D g2, EnemyEmissionDraw e, float r) {
+        Color hazard = MarkerLooks.color(MarkerLook.IRRADIATED);
+        for (int i = 0; i < MOTES; i++) {
+            double rise = EnemyEffects.frac(e.seconds() * 0.3 + i / 2.0 + e.seed());
+            float x = e.x() + (float) ((i == 0 ? -0.6 : 0.55) * r + Math.sin(e.seconds() * 2 + i) * r * 0.1);
+            float y = (float) (e.y() - r * (0.4 + rise * 1.1));
+            StatusMasses.paint(g2, new Look(Mass.MOTE, 0), () -> mote(hazard), x, y, r * 0.12, SceneLight.none(),
+                    (float) (e.alpha() * (1 - 0.5 * rise)));
+        }
+    }
+
+    private static Being mote(Color hazard) {
+        return new StatusMasses.Sketch().lamp(0, 0, 0, 1, BeingPainter.mix(hazard, Color.WHITE, 0.35))
+                .halo(0, 0, 0, 5, hazard, 0.75).done();
     }
 }

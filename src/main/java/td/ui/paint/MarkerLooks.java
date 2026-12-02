@@ -32,7 +32,7 @@ public final class MarkerLooks {
 
     private static Map<MarkerLook, Color> colors() {
         Map<MarkerLook, Color> colors = new EnumMap<>(MarkerLook.class);
-        colors.put(MarkerLook.CHILL, new Color(120, 120, 255));
+        colors.put(MarkerLook.CHILL, new Color(140, 170, 255));
         colors.put(MarkerLook.BURN, new Color(255, 120, 40));
         colors.put(MarkerLook.FREEZE, new Color(150, 220, 255));
         colors.put(MarkerLook.DAZED, new Color(255, 235, 120));
@@ -54,11 +54,11 @@ public final class MarkerLooks {
         colors.put(MarkerLook.SHIELD, new Color(220, 220, 100));
         colors.put(MarkerLook.INVISIBLE, new Color(180, 180, 180));
         colors.put(MarkerLook.SPRINTING, new Color(130, 240, 180));
-        colors.put(MarkerLook.HASTENED, new Color(130, 240, 180));
-        colors.put(MarkerLook.SPELLPROOF, new Color(170, 120, 255));
-        colors.put(MarkerLook.UNYIELDING, new Color(255, 200, 60));
-        colors.put(MarkerLook.RESOLVE, new Color(255, 200, 60));
-        colors.put(MarkerLook.HEAL, new Color(120, 220, 140));
+        colors.put(MarkerLook.HASTENED, new Color(120, 230, 230));
+        colors.put(MarkerLook.SPELLPROOF, new Color(196, 158, 255));
+        colors.put(MarkerLook.UNYIELDING, new Color(245, 160, 40));
+        colors.put(MarkerLook.RESOLVE, new Color(228, 228, 228));
+        colors.put(MarkerLook.HEAL, new Color(150, 222, 96));
         colors.put(MarkerLook.VULNERABLE, new Color(235, 80, 150));
         colors.put(MarkerLook.REVEALED, new Color(200, 160, 255));
         colors.put(MarkerLook.POISON, new Color(170, 210, 40));
