@@ -3,7 +3,6 @@ package td.ui.tower;
 import td.ui.being.BeingPainter;
 import td.ui.paint.Easing;
 import td.ui.paint.EffectLooks;
-import td.ui.paint.GroundMarks;
 import td.ui.paint.Stamps;
 import td.ui.render.BlastDraw;
 import td.ui.render.EffectLook;
@@ -24,6 +23,7 @@ import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * A Nuke going off: a mushroom of fire drawn as a flame is, in flat layers from a deep red foot to a white-hot core. A
@@ -31,8 +31,8 @@ import java.util.List;
  * tones, fire glowing in the gaps; a thin disc rings it while it rises; a mound of fire rolls out at its foot almost to
  * the blast's edge. It stays warm, gold on top and red beneath, and dies to a dull red.
  * <p>
- * What stands is kept whole, one picture per step of its growth, walked in steps finer while it grows fast; only its
- * fade, its glows and what lies on the ground are placed each frame.
+ * What stands and what lies are each kept whole, one picture per step of its growth, walked in steps finer while it
+ * grows fast; only its fade is set each frame, so a Nuke costs two placed pictures.
  */
 final class NukeBlastArt {
 
@@ -48,8 +48,20 @@ final class NukeBlastArt {
     private static final int DEBRIS = 12;
     private static final int MOUND_LOBES = 28;
     private static final int FRONT_LOBES = 9;
+    /** The shock's ring: a hairline over a faint halo, each a share of a cell wide and least so many device pixels. */
+    private static final float RING_HALO = 0.06f;
+    private static final float RING_HALO_LEAST = 2.5f;
+    private static final float RING_HALO_ALPHA = 0.14f;
+    private static final float RING_LINE = 0.014f;
+    private static final float RING_LINE_ALPHA = 0.85f;
 
-    private record Look(int step, int edgeSteps, int scale) {
+    /** What a kept picture of a Nuke holds: what stands over the board, or what lies on it. */
+    private enum Layer {
+        STANDING,
+        LYING
+    }
+
+    private record Look(Layer layer, int step, int edgeSteps, int scale) {
     }
 
     /** One rolled puff of the cap: where, how big, how high in the cloud (0 its foot, 1 its crown). */
@@ -101,43 +113,59 @@ final class NukeBlastArt {
     private NukeBlastArt() {
     }
 
-    /** What a Nuke throws up: its glows and the kept picture of its mushroom at its growth's step. */
+    /** What a Nuke throws up: the kept picture of its mushroom and its glows at its growth's step. */
     static void paint(Graphics2D g2, BlastDraw b) {
-        double cell = b.unit();
-        int scale = Math.max(1, (int) Math.round(cell));
-        int edgeSteps = Math.max(1, Math.round(b.edge() / (float) cell * EDGE_STEPS_PER_CELL));
-        double edge = edgeSteps * cell / EDGE_STEPS_PER_CELL;
-        int step = stepOf(b.progress());
-        Growth growth = Growth.at(progressOf(step), edge, cell);
-        float fade = fadeOf(b.progress());
-        double capY = b.y() - growth.capHeight();
-        glow(g2, b.x() + growth.lean(), capY, growth.capWidth() * 2.4, scale, color(EffectLook.NUKE_FIRE),
-                0.5 * (1 - growth.cool() * 0.8) * fade);
-        if (b.progress() < 0.14) {
-            glow(g2, b.x(), capY, cell * 1.1, scale, Color.WHITE, 0.95 * (1 - b.progress() / 0.14) * fade);
-        }
+        Growth growth = growthOf(b);
         Rectangle2D box = extent(growth);
+        place(g2, b, new Look(Layer.STANDING, stepOf(b.progress()), edgeStepsOf(b), scaleOf(b)), box,
+                g -> mushroom(g, growth));
+    }
+
+    /** What a Nuke lays on the ground, kept at its growth's step: its scorch, the heat under it and the shock running out. */
+    static void ground(Graphics2D g2, BlastDraw b) {
+        Growth growth = growthOf(b);
+        double reach = growth.edge() + growth.cell() * 0.2;
+        place(g2, b, new Look(Layer.LYING, stepOf(b.progress()), edgeStepsOf(b), scaleOf(b)),
+                new Rectangle2D.Double(-reach, -reach, reach * 2, reach * 2), g -> lying(g, growth, scaleOf(b)));
+    }
+
+    private static void place(Graphics2D g2, BlastDraw b, Look look, Rectangle2D box, Consumer<Graphics2D> drawing) {
         Composite composite = g2.getComposite();
-        g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, fade));
-        Stamps.paint(g2, new Look(step, edgeSteps, scale), b.x(), b.y(), box.getMinX(), box.getMinY(), box.getMaxX(),
-                box.getMaxY(), g -> mushroom(g, growth));
+        g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, fadeOf(b.progress())));
+        Stamps.paint(g2, look, b.x(), b.y(), box.getMinX(), box.getMinY(), box.getMaxX(), box.getMaxY(), drawing);
         g2.setComposite(composite);
     }
 
-    /** What a Nuke lays on the ground: its scorch, the heat under it and the shock running out. */
-    static void ground(Graphics2D g2, BlastDraw b) {
-        double cell = b.unit();
-        int scale = Math.max(1, (int) Math.round(cell));
-        double p = b.progress();
-        float fade = fadeOf(p);
-        double edgeCells = b.edge() / cell;
-        double o = ImpactSite.stepped(Easing.out(p));
-        double cool = Easing.clamp01((p - 0.22) / 0.55);
-        GroundMarks.scorch(g2, b.x(), b.y(), (float) (0.9 * edgeCells * ImpactSite.stepped(p * 3)), scale,
-                EffectLooks.color(EffectLook.NUKE_SCORCH), 0.7f * fade);
-        glow(g2, b.x(), b.y(), b.edge() * (0.5 + 0.5 * o), scale, color(EffectLook.NUKE_FIRE_DEEP), 0.45 * (1 - cool) * fade);
-        GroundMarks.ring(g2, b.x(), b.y(), (float) (0.3 + (edgeCells - 0.3) * o), scale, Color.WHITE,
-                (float) (0.9 * (1 - Easing.out(p)) * fade));
+    private static Growth growthOf(BlastDraw b) {
+        return Growth.at(progressOf(stepOf(b.progress())), edgeStepsOf(b) * b.unit() / EDGE_STEPS_PER_CELL, b.unit());
+    }
+
+    private static int edgeStepsOf(BlastDraw b) {
+        return Math.max(1, Math.round(b.edge() / b.unit() * EDGE_STEPS_PER_CELL));
+    }
+
+    private static int scaleOf(BlastDraw b) {
+        return Math.max(1, Math.round(b.unit()));
+    }
+
+    /** The scorch, the shock's ring and the heat's glow, round the ground point at the origin. */
+    private static void lying(Graphics2D g, Growth w, int scale) {
+        double cell = w.cell();
+        double edge = w.edge();
+        softGlow(g, 0, 0, 0.9 * edge * Math.min(1, w.f() * 3), color(EffectLook.NUKE_SCORCH), 0.7);
+        double ring = 1 - w.out();
+        if (ring > 0.01) {
+            float radius = (float) (cell * 0.3 + (edge - cell * 0.3) * w.out());
+            double device = Math.max(1e-6, g.getTransform().getScaleX());
+            Ellipse2D.Float circle = new Ellipse2D.Float(-radius, -radius, radius * 2, radius * 2);
+            g.setStroke(new BasicStroke((float) Math.max(RING_HALO_LEAST / device, scale * RING_HALO)));
+            g.setColor(alpha(Color.WHITE, 0.9 * ring * RING_HALO_ALPHA));
+            g.draw(circle);
+            g.setStroke(new BasicStroke((float) Math.max(1 / device, scale * RING_LINE)));
+            g.setColor(alpha(Color.WHITE, 0.9 * ring * RING_LINE_ALPHA));
+            g.draw(circle);
+        }
+        softGlow(g, 0, 0, edge * (0.5 + 0.5 * w.out()), color(EffectLook.NUKE_FIRE_DEEP), 0.45 * (1 - w.cool()));
     }
 
     /** The step of the mushroom's growth nearest {@code progress}. */
@@ -154,21 +182,15 @@ final class NukeBlastArt {
         return (float) (progress < 0.8 ? 1 : Math.max(0, 1 - (progress - 0.8) / 0.2));
     }
 
-    /** A soft glow on the board, its radius held to quarter cells. */
-    private static void glow(Graphics2D g2, double x, double y, double radius, int scale, Color color, double alpha) {
-        if (alpha <= 0.01) {
-            return;
-        }
-        float cells = (float) (Math.ceil(radius / scale * 4) / 4);
-        GroundMarks.scorch(g2, (float) x, (float) y, cells, scale, color, (float) Math.min(1, alpha));
-    }
-
     /** The box round the ground point the mushroom at {@code g} draws within. */
     private static Rectangle2D extent(Growth g) {
         double pad = g.cell() * 0.15;
         double debris = g.debris() < 1 ? (0.4 + 1.8 * g.debris()) * g.cell() * 1.2 + 0.4 * g.cell() : 0;
         double wide = Math.max(Math.max(g.surge() + g.lobe() * 2.2, g.capWidth() * 1.6), debris) + pad;
-        double high = Math.max(g.capHeight() + g.capThickness() + g.capWidth() * 0.6, g.capHeight() + debris * 0.8) + pad;
+        double glow = g.capWidth() * 2.4;
+        wide = Math.max(wide, glow + g.lean() + pad);
+        double high = Math.max(Math.max(g.capHeight() + g.capThickness() + g.capWidth() * 0.6, g.capHeight() + debris * 0.8),
+                g.capHeight() + Math.max(glow, g.f() < 0.14 ? g.cell() * 1.1 : 0)) + pad;
         double low = g.surge() * 0.6 + g.lobe() * 1.6 + pad;
         return new Rectangle2D.Double(-wide, -high, wide * 2 + g.lean(), high + low);
     }
@@ -182,6 +204,10 @@ final class NukeBlastArt {
         double capT = w.capThickness();
         double ccx = lean;
         double ccy = -capH;
+        softGlow(g, ccx, ccy, capW * 2.4, color(EffectLook.NUKE_FIRE), 0.5 * (1 - w.cool() * 0.8));
+        if (w.f() < 0.14) {
+            softGlow(g, 0, ccy, cell * 1.1, Color.WHITE, 0.95 * (1 - w.f() / 0.14));
+        }
         if (w.debris() < 1) {
             debris(g, w, ccx, ccy);
         }
@@ -385,6 +411,9 @@ final class NukeBlastArt {
 
     /** A soft glow drawn into the kept picture, brightest in its middle. */
     private static void softGlow(Graphics2D g, double x, double y, double r, Color c, double a) {
+        if (r <= 0.5 || a <= 0.01) {
+            return;
+        }
         g.setPaint(new RadialGradientPaint((float) x, (float) y, (float) r, new float[] {0f, 0.4f, 1f},
                 new Color[] {alpha(c, a), alpha(c, a * 0.45), alpha(c, 0)}));
         g.fill(new Ellipse2D.Double(x - r, y - r, r * 2, r * 2));
