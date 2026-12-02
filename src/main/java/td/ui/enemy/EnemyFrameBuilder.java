@@ -353,6 +353,8 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.placeIfAny(EnemyMomentFrameBuilder.critSpark(mob, x, middle, this.gameTime));
         this.overlays(mob, x, y, ringRadius, supportAura);
         this.addIfAny(this.markDraws, EnemySignFrameBuilder.silence(active, x, y, above, mob.cellSize(), visibility));
+        this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.shoved(mob, x, middle, scale, body.headingRadians(),
+                this.gameTime));
         this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.gather(mob, at));
         this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.release(mob, x, middle, scale, this.gameTime));
         this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.spawnBurst(mob, x, middle, scale, this.gameTime));

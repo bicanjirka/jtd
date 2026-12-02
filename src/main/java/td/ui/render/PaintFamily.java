@@ -44,7 +44,8 @@ public enum PaintFamily {
                 case EnemyRingDraw ring -> ring.look() == MarkerLook.SELECTION ? SIGNALS : ENEMIES;
                 case EnemyEmissionDraw _, EnemyTintDraw _, EnemyIceDraw _, EnemyEggDraw _, EnemyBurstDraw _,
                      EnemyDotsDraw _, TollMarkDraw _, EffectPulseDraw _, CastReleaseDraw _, EnemyBeltDraw _,
-                     EnemyRimDraw _, EnemyHoldDraw _, EnemyHeatDraw _, CastGatherDraw _ -> ENEMIES;
+                     EnemyRimDraw _, EnemyHoldDraw _, EnemyHeatDraw _, CastGatherDraw _,
+                     ShovedDraw _ -> ENEMIES;
                 case AuraBreathDraw _ -> GROUND_AND_FIELDS;
                 case MissMarkDraw _ -> SHOTS_IMPACTS_FIRE;
             };

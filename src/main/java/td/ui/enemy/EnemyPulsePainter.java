@@ -8,6 +8,7 @@ import td.ui.render.CastGatherDraw;
 import td.ui.render.CastReleaseDraw;
 import td.ui.render.EffectPulseDraw;
 import td.ui.render.EnemyPulseDraw;
+import td.ui.render.ShovedDraw;
 
 import java.awt.BasicStroke;
 import java.awt.Graphics2D;
@@ -32,6 +33,7 @@ final class EnemyPulsePainter {
             case CastReleaseDraw release -> CastArt.paintRelease(g2, release, scale);
             case CastGatherDraw gather -> CastArt.paintGather(g2, gather, scale);
             case AuraBreathDraw breath -> CastArt.paintBreath(g2, breath, scale);
+            case ShovedDraw shoved -> CastArt.paintShoved(g2, shoved);
         }
     }
 

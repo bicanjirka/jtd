@@ -15,6 +15,7 @@ import td.ui.render.CritSparkDraw;
 import td.ui.render.EffectPulseDraw;
 import td.ui.render.MarkerLook;
 import td.ui.render.MissMarkDraw;
+import td.ui.render.ShovedDraw;
 
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -28,6 +29,7 @@ final class EnemyMomentFrameBuilder {
     static final int CRIT_SPARK_DURATION_TICKS = MomentLength.SHORT.ticks();
     static final int MISS_MARK_DURATION_TICKS = MomentLength.BEAT.ticks();
     static final int CAST_RELEASE_DURATION_TICKS = MomentLength.BEAT.ticks();
+    static final int SHOVED_DURATION_TICKS = MomentLength.LONG.ticks();
     static final int SPAWN_BURST_DURATION_TICKS = MomentLength.SHORT.ticks();
     /** A share of a cell, the same on every enemy, so a crit grows and shrinks with the board. */
     private static final float CRIT_SPARK_CELLS = 0.25f;
@@ -87,6 +89,15 @@ final class EnemyMomentFrameBuilder {
             return null;
         }
         return new AuraBreathDraw(look, x, y, radius, into / BREATH_SECONDS);
+    }
+
+    /** Streaks of wind behind it where an ally's gust just carried it, its art's centre at {@code x, middle}. */
+    static ShovedDraw shoved(DefinedEnemyMob mob, float x, float middle, float scale, double heading, int gameTime) {
+        OptionalInt shoved = mob.moments().ticksSince(Moment.SHOVED, gameTime);
+        if (!within(shoved, SHOVED_DURATION_TICKS)) {
+            return null;
+        }
+        return new ShovedDraw(x, middle, scale, heading, (float) shoved.getAsInt() / SHOVED_DURATION_TICKS);
     }
 
     /** A burst where it arrived by an ability spawn. */

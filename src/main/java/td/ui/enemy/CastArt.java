@@ -7,7 +7,9 @@ import td.ui.paint.MarkerLooks;
 import td.ui.paint.Stamps;
 import td.ui.render.AuraBreathDraw;
 import td.ui.render.CastGatherDraw;
+import td.ui.render.CastLook;
 import td.ui.render.CastReleaseDraw;
+import td.ui.render.ShovedDraw;
 
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
@@ -77,6 +79,18 @@ final class CastArt {
     private static final float GATHER_REACH = MOTE_FAR + MOTE_NEAR + MOTE_RADIUS;
     private static final float MOTE_PALE = 0.45f;
     private static final float BREATH_RING_ALPHA = 0.53f;
+
+    /** A shoved enemy's streaks, in body radii. */
+    private static final int STREAKS = 4;
+    private static final float STREAK_ALPHA = 0.7f;
+    private static final float STREAK_FROM = 0.9f;
+    private static final float STREAK_DRIFT = 1.2f;
+    private static final float STREAK_LENGTH = 1.3f;
+    private static final float STREAK_SPREAD = 0.42f;
+    private static final float STREAK_TAPER = 0.3f;
+    private static final float STREAK_CURL = 0.12f;
+    private static final float STREAK_WIDTH = 0.08f;
+    private static final float STREAK_PALE = 0.4f;
 
     private record GatherLook(int rgb, int step, int scale) {
     }
@@ -193,6 +207,42 @@ final class CastArt {
         Color color = MarkerLooks.color(breath.color());
         GroundMarks.ring(g2, breath.centerX(), breath.centerY(), breath.radius() * stepped / scale, scale, color,
                 BREATH_RING_ALPHA * (float) Math.sin(stepped * Math.PI));
+    }
+
+    /**
+     * Wind behind an enemy a gust carried: a few curled streaks up its body, drifting back from it as they fade.
+     */
+    static void paintShoved(Graphics2D g2, ShovedDraw shoved) {
+        float progress = Math.clamp(shoved.progress(), 0f, 1f);
+        float strength = STREAK_ALPHA * (1f - progress);
+        if (strength <= 0f) {
+            return;
+        }
+        float r = shoved.scale();
+        float backX = (float) -Math.cos(shoved.heading());
+        float backY = (float) -Math.sin(shoved.heading());
+        float drift = r * (STREAK_FROM + STREAK_DRIFT * progress);
+        float length = r * STREAK_LENGTH;
+        Path2D streaks = new Path2D.Float();
+        for (int i = 0; i < STREAKS; i++) {
+            float up = r * STREAK_SPREAD * (i - (STREAKS - 1) / 2f);
+            // The streaks nearest the middle trail furthest, as wind closes behind a body.
+            float trail = length * (1f - STREAK_TAPER * Math.abs(i - (STREAKS - 1) / 2f));
+            float x0 = shoved.x() + backX * drift;
+            float y0 = shoved.y() + up + backY * drift;
+            float x1 = x0 + backX * trail;
+            float y1 = y0 + backY * trail;
+            streaks.moveTo(x0, y0);
+            streaks.quadTo((x0 + x1) / 2 - backY * r * STREAK_CURL, (y0 + y1) / 2 + backX * r * STREAK_CURL, x1, y1);
+        }
+        double device = Math.max(1e-6, g2.getTransform().getScaleX());
+        Stroke saved = g2.getStroke();
+        g2.setStroke(new BasicStroke((float) Math.max(HAIRLINE_LEAST / device, r * STREAK_WIDTH), BasicStroke.CAP_ROUND,
+                BasicStroke.JOIN_ROUND));
+        g2.setColor(ColorAlpha.withAlpha(pale(EnemyLooks.castColor(CastLook.SHOVE), STREAK_PALE),
+                Math.round(255 * strength)));
+        g2.draw(streaks);
+        g2.setStroke(saved);
     }
 
     /** The share of the way out a ring is {@code progress} through its beat: fast at first, settling at its reach. */
