@@ -1,5 +1,9 @@
 # Effects in the painted hand: concept art
 
+> **The lab is gone.** These sheets are the record of the approved design. The lab that drew them was deleted once the
+> revamp shipped (the commit "Delete the concept lab now that the revamp is in the game"); check out its parent to run
+> it again. The living sheets are `docs/art`, rendered from the game.
+
 Concepts for [`FEATURE-effects-visual-revamp.md`](../FEATURE-effects-visual-revamp.md). The effects are sketches
 drawn by lab code; the enemies and towers beside them are the game's own beings and the tower revamp's proposed
 designs, painted by the game's being painter on Iron Crossing's floor and light.

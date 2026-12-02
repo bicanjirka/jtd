@@ -1,5 +1,9 @@
 # Tower visual revamp: concept art
 
+> **The lab is gone.** These sheets are the record of the approved design. The lab that drew them was deleted once the
+> revamp shipped (the commit "Delete the concept lab now that the revamp is in the game"); check out its parent to run
+> it again. The living sheets are `docs/art`, rendered from the game.
+
 Concepts for [`FEATURE-tower-visual-revamp.md`](../FEATURE-tower-visual-revamp.md). The proposed towers are sketches
 drawn by lab code and painted by the game's own being painter; today's towers and the enemies beside them are the
 game's own.
