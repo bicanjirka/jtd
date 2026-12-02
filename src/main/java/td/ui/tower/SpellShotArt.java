@@ -111,14 +111,14 @@ final class SpellShotArt {
             double size = DEMON_SIZE * s;
             AffineTransform place = AffineTransform.getTranslateInstance(0, DEMON_UPPER * size);
             place.scale(size, size);
-            Shape head = place.createTransformedShape(look.ringed() ? CurseGlyphs.DOOM_RINGED : CurseGlyphs.DOOM_SPLAYED);
+            Shape head = place.createTransformedShape(look.ringed() ? DoomHeadShapes.CURSE_RINGED : DoomHeadShapes.CURSE_SPLAYED);
             g.setStroke(new BasicStroke((float) Math.max(0.6, r * 0.13), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
             g.setColor(ParticleArt.mix(color, Color.WHITE, 0.2));
             g.draw(head);
             g.setColor(DEMON);
             g.fill(head);
             g.setColor(ParticleArt.mix(color, Color.WHITE, 0.85));
-            g.fill(place.createTransformedShape(CurseGlyphs.DOOM_EYES));
+            g.fill(place.createTransformedShape(DoomHeadShapes.EYES));
             return;
         }
         g.setColor(ParticleArt.mix(color, Color.WHITE, 0.55));

@@ -6,38 +6,57 @@ import java.awt.geom.Area;
 import java.awt.geom.Path2D;
 
 /**
- * The Doom's head as a curse carries it in flight: the head that bites, with its jaw shut. Built once at a size of one,
- * its upper teeth along {@code y = 0}; the ringed head keeps its horns as they sweep, the bare one splays them out past
- * its kernel, so at play size it reads as a wide V.
+ * The Doom's demon head, one shape for the head that bites and the curse that carries it: a brow, two horns swept out
+ * and up, a jaw, two slit eyes. Built once at a size of one, centred on {@code x = 0}, the brow's edge along
+ * {@code y = 0}; the jaw hangs from its own edge at {@code y = 0}, to be moved down by as far as it is open.
  */
-final class CurseGlyphs {
+final class DoomHeadShapes {
 
-    /** How much the bare head's horns grow from their roots, and how far they turn out, in radians. */
+    /** How much the bare curse's horns grow from their roots, and how far they turn out, in radians. */
     private static final double SPLAYED_HORNS = 1.6;
     private static final double SPLAY = 0.45;
+    private static final double TOP = -0.62;
 
-    /** The head inside a rune ring: its brow, its horns and its shut jaw. */
-    static final Shape DOOM_RINGED = ringed();
-    /** The head without its ring: its brow, its jaw and its horns splayed. */
-    static final Shape DOOM_SPLAYED = splayed();
+    /** The brow: a dome, its edge set with three uneven fangs hanging down. */
+    static final Shape BROW = brow();
+    /** The left horn, and the right. */
+    static final Shape HORN_LEFT = sweptHorn(-1);
+    static final Shape HORN_RIGHT = sweptHorn(1);
+    /** The brow and its horns, as one mass. */
+    static final Shape HEAD = head();
+    /** The jaw: a deep bowl, three uneven fangs up. */
+    static final Shape JAW = jaw();
     /** Its two slit eyes. */
-    static final Shape DOOM_EYES = eyes();
+    static final Shape EYES = eyes();
+    /** The shut head inside a curse's rune ring: its brow, its horns and its jaw. */
+    static final Shape CURSE_RINGED = ringed();
+    /** The shut head of a curse without its ring: its horns splayed, so at play size it reads as a wide V. */
+    static final Shape CURSE_SPLAYED = splayed();
 
-    private CurseGlyphs() {
+    private DoomHeadShapes() {
+    }
+
+    /** The horn on {@code side}, -1 left or 1 right. */
+    static Shape horn(int side) {
+        return side < 0 ? HORN_LEFT : HORN_RIGHT;
+    }
+
+    private static Shape head() {
+        Area head = new Area(BROW);
+        head.add(new Area(HORN_LEFT));
+        head.add(new Area(HORN_RIGHT));
+        return head;
     }
 
     private static Shape ringed() {
-        Area head = new Area(brow());
-        head.add(new Area(jaw()));
-        for (int side = -1; side <= 1; side += 2) {
-            head.add(new Area(horn(side)));
-        }
+        Area head = new Area(HEAD);
+        head.add(new Area(JAW));
         return head;
     }
 
     private static Shape splayed() {
-        Area head = new Area(brow());
-        head.add(new Area(jaw()));
+        Area head = new Area(BROW);
+        head.add(new Area(JAW));
         for (int side = -1; side <= 1; side += 2) {
             double rootX = side * 0.25;
             double rootY = -0.5;
@@ -50,13 +69,11 @@ final class CurseGlyphs {
         return head;
     }
 
-    /** The brow: a dome, its edge set with three uneven fangs hanging down. */
     private static Shape brow() {
-        double top = -0.62;
         Path2D.Double dome = new Path2D.Double();
         dome.moveTo(-0.42, 0);
-        dome.curveTo(-0.525, -0.25, -0.4, top, 0, top);
-        dome.curveTo(0.4, top, 0.525, -0.25, 0.42, 0);
+        dome.curveTo(-0.525, -0.25, -0.4, TOP, 0, TOP);
+        dome.curveTo(0.4, TOP, 0.525, -0.25, 0.42, 0);
         dome.quadTo(0, -0.05, -0.42, 0);
         dome.closePath();
         Area brow = new Area(dome);
@@ -66,18 +83,16 @@ final class CurseGlyphs {
         return brow;
     }
 
-    /** A horn, {@code side} -1 left or 1 right: a mass a third of the brow wide at its root, sweeping out and up. */
-    private static Shape horn(int side) {
-        double top = -0.62;
+    /** A mass a third of the brow wide at its root on the brow's top, tapering as it sweeps out and up past the brow. */
+    private static Shape sweptHorn(double side) {
         Path2D.Double horn = new Path2D.Double();
-        horn.moveTo(side * 0.06, top + 0.06);
-        horn.quadTo(side * 0.425, top - 0.05, side * 0.61, top - 0.44);
-        horn.quadTo(side * 0.65, top - 0.05, side * 0.43, top + 0.2);
+        horn.moveTo(side * 0.06, TOP + 0.06);
+        horn.quadTo(side * 0.425, TOP - 0.05, side * 0.61, TOP - 0.44);
+        horn.quadTo(side * 0.65, TOP - 0.05, side * 0.43, TOP + 0.2);
         horn.closePath();
         return horn;
     }
 
-    /** The shut jaw hanging from the brow's edge: a deep bowl, three uneven fangs up. */
     private static Shape jaw() {
         Path2D.Double bowl = new Path2D.Double();
         bowl.moveTo(-0.5, 0);
