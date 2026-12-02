@@ -1,5 +1,6 @@
 package td.enemy;
 
+import td.effect.ActiveEffects;
 import td.effect.EffectKind;
 import td.effect.EffectTransitions;
 import td.util.ThreadConfined;
@@ -14,8 +15,8 @@ import java.util.OptionalInt;
 import java.util.Set;
 
 /**
- * The tick each {@link Moment} last happened to one mob, when each effect kind was last gained or lost, and its last
- * cast. A moment that happens where no game time is known (a hit lands from another phase of the tick) is marked
+ * The tick each {@link Moment} last happened to one mob, when each effect kind was last gained or lost or gained a
+ * stack, its last cast, and how much of its shield the last hit on one took. A moment that happens where no game time is known (a hit lands from another phase of the tick) is marked
  * pending and stamped by the next {@link #capturePending}. So is a death: a tower can kill a mob after the mob's own
  * tick ran, and what fires on death reads the stamp on the tick it is made, so it fires exactly once and never during
  * the fade. Until then the death moment is empty, like any moment that hasn't happened.
@@ -26,12 +27,18 @@ import java.util.Set;
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class MobMoments {
 
+    private static final EffectKind[] KINDS = EffectKind.values();
+
     private final Map<Moment, Integer> lastTick = new EnumMap<>(Moment.class);
     private final Set<Moment> pending = EnumSet.noneOf(Moment.class);
     private final EffectTransitions effects = new EffectTransitions();
+    private final Map<EffectKind, Integer> stackGainedTick = new EnumMap<>(EffectKind.class);
+    // By kind ordinal, the stacks each kind had at the last look; 0 for one that was not active.
+    private final int[] seenStacks = new int[EffectKind.values().length];
 
     // Null until the first cast; never exposed as null.
     private AbilityCast lastAbilityCast;
+    private float lastShieldHitShare;
 
     MobMoments() {
     }
@@ -51,13 +58,34 @@ public final class MobMoments {
         this.lastTick.put(moment, gameTime);
     }
 
-    void recordAbilityCast(CastFamily family, float radius, int gameTime) {
-        this.lastAbilityCast = new AbilityCast(family, radius, gameTime);
+    void recordAbilityCast(AbilityCast cast) {
+        this.lastAbilityCast = cast;
     }
 
-    /** Stamps every kind gained or lost since the last call; once per live tick, after expired effects are gone. */
-    void observeEffects(Set<EffectKind> nowActive, int gameTime) {
+    /** Takes over the cast of the caster this mob replaces, so its release shows on the replacement. */
+    void inherit(AbilityCast cast) {
+        this.lastAbilityCast = cast;
+    }
+
+    /** A hit on its shield took {@code share} of the shield's full amount. */
+    void recordShieldHit(float share) {
+        this.lastShieldHitShare = share;
+    }
+
+    /**
+     * Stamps every kind gained or lost, and every kind whose stacks rose, since the last call; once per live tick, after
+     * expired effects are gone.
+     */
+    void observeEffects(ActiveEffects live, int gameTime) {
+        Set<EffectKind> nowActive = live.activeKinds();
         this.effects.observe(nowActive, gameTime);
+        for (int i = 0; i < KINDS.length; i++) {
+            int stacks = nowActive.contains(KINDS[i]) ? live.stacks(KINDS[i]) : 0;
+            if (stacks > this.seenStacks[i]) {
+                this.stackGainedTick.put(KINDS[i], gameTime);
+            }
+            this.seenStacks[i] = stacks;
+        }
     }
 
     /** {@code kinds} ordered by the tick each was last gained, oldest first, ties in kind order. */
@@ -76,6 +104,17 @@ public final class MobMoments {
         return this.effects.ticksSinceGained(kind, gameTime);
     }
 
+    /** Empty if {@code kind} never gained a stack; a kind gained with stacks gained them then. */
+    public OptionalInt ticksSinceStackGained(EffectKind kind, int gameTime) {
+        Integer tick = this.stackGainedTick.get(kind);
+        return tick == null ? OptionalInt.empty() : OptionalInt.of(gameTime - tick);
+    }
+
+    /** The share of its shield's full amount the last hit on a shield took; {@code 0} before any. */
+    float lastShieldHitShare() {
+        return this.lastShieldHitShare;
+    }
+
     /** How long ago {@code kind} was last lost, if no more than {@code ticks} ago. */
     public OptionalInt effectLostWithin(EffectKind kind, int gameTime, int ticks) {
         return this.effects.lostWithin(kind, gameTime, ticks);
@@ -85,7 +124,10 @@ public final class MobMoments {
         return Optional.ofNullable(this.lastAbilityCast);
     }
 
-    /** What can happen to a mob at a tick. All but {@link #ABILITY_SPAWN} are captured on the mob's next tick. */
+    /**
+     * What can happen to a mob at a tick. All but {@link #ABILITY_SPAWN} and {@link #SHOVED} are captured on the mob's
+     * next tick.
+     */
     public enum Moment {
         DAMAGE_TAKEN,
         CRITICAL_HIT,
@@ -102,6 +144,8 @@ public final class MobMoments {
          */
         DEATH,
         /** Never stamped on a mob that came from a wave. */
-        ABILITY_SPAWN
+        ABILITY_SPAWN,
+        /** An ally's gust carried it along its path; stamped on the caster's tick. */
+        SHOVED
     }
 }

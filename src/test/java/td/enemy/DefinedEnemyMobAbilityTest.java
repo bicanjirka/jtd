@@ -20,6 +20,7 @@ import td.util.RandomSource;
 import td.world.GameWorld;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -119,8 +120,10 @@ class DefinedEnemyMobAbilityTest {
         EnemyFixtures.tickEnemies(this.world, 1, CAST_TICK);
 
         assertThat(recordedBeforeCasting).isFalse();
-        assertThat(aroundCaster.moments().lastAbilityCast()).contains(new AbilityCast(CastFamily.WARD, RADIUS, CAST_TICK));
-        assertThat(selfCaster.moments().lastAbilityCast()).contains(new AbilityCast(CastFamily.BOON, 0f, CAST_TICK));
+        assertThat(aroundCaster.moments().lastAbilityCast()).contains(new AbilityCast(CastFamily.WARD,
+                Optional.of(EffectKind.SHIELD), RADIUS, CAST_TICK));
+        assertThat(selfCaster.moments().lastAbilityCast()).contains(new AbilityCast(CastFamily.BOON,
+                Optional.of(EffectKind.INVISIBLE), 0f, CAST_TICK));
     }
 
     @Test
@@ -226,6 +229,31 @@ class DefinedEnemyMobAbilityTest {
                     assertThat(((DefinedEnemyMob) hatched).definition().id()).isEqualTo("hatchling");
                     assertThat(hatched.getX()).isEqualTo(egg.getX());
                 });
+    }
+
+    @Test
+    void aReplacedCasterHandsItsCastToItsReplacement() {
+        DefinedEnemyMob egg = this.eggOf("hatchling");
+
+        EnemyFixtures.tickEnemies(this.world, 1, HATCH_TICK);
+
+        DefinedEnemyMob hatched = (DefinedEnemyMob) this.world.enemies().getEnemies()[0];
+        assertThat(hatched.moments().lastAbilityCast()).isEqualTo(egg.moments().lastAbilityCast())
+                .map(AbilityCast::tick).contains(HATCH_TICK);
+    }
+
+    @Test
+    void aCastRemembersWhatItGave() {
+        DefinedEnemyMob mender = EnemyFixtures.liveMob(this.world, casting("mender", new PeriodicTrigger(CAST_TICK),
+                LeaveZoneAction.healingGround(RADIUS_CELLS, 40, 1f)));
+        DefinedEnemyMob gale = EnemyFixtures.liveMob(this.world, casting("gale", new PeriodicTrigger(CAST_TICK),
+                new ShoveAlliesAction(1f, 2f)));
+
+        EnemyFixtures.tickEnemies(this.world, 1, CAST_TICK);
+
+        assertThat(mender.moments().lastAbilityCast()).flatMap(AbilityCast::gives).contains(EffectKind.HEAL);
+        assertThat(gale.moments().lastAbilityCast()).map(AbilityCast::family).contains(CastFamily.SHOVE);
+        assertThat(gale.moments().lastAbilityCast()).flatMap(AbilityCast::gives).isEmpty();
     }
 
     @Test
@@ -378,6 +406,17 @@ class DefinedEnemyMobAbilityTest {
 
         assertThat(near.getX()).isEqualTo(2 * scale);
         assertThat(far.getX()).isEqualTo(10 * scale);
+    }
+
+    @Test
+    void aShovedAllyRemembersTheShove() {
+        EnemyFixtures.liveMob(this.world, casting("gale", new PeriodicTrigger(CAST_TICK),
+                new ShoveAlliesAction(1f, 2f)).withBaseSpeed(0f));
+        DefinedEnemyMob ally = EnemyFixtures.liveMob(this.world, ALLY.withBaseSpeed(0f));
+
+        EnemyFixtures.tickEnemies(this.world, 1, CAST_TICK);
+
+        assertThat(ally.moments().ticksSince(MobMoments.Moment.SHOVED, CAST_TICK + 2)).hasValue(2);
     }
 
     @Test

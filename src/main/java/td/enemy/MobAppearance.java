@@ -1,11 +1,13 @@
 package td.enemy;
 
+import td.effect.ActiveEffects;
 import td.effect.EffectKind;
 import td.effect.IceKind;
 import td.effect.ShieldGauge;
 import td.util.ThreadConfined;
 
 import java.util.OptionalDouble;
+import java.util.OptionalInt;
 
 /**
  * How one mob appears between the last tick and this one: where it stood a tick ago, its heading and stride, and the
@@ -21,12 +23,14 @@ public final class MobAppearance {
     private final MobLife life;
     private final MobEffects effects;
     private final MobRecovery recovery;
+    private final MobMoments moments;
 
-    MobAppearance(PathMotion motion, MobLife life, MobEffects effects, MobRecovery recovery) {
+    MobAppearance(PathMotion motion, MobLife life, MobEffects effects, MobRecovery recovery, MobMoments moments) {
         this.motion = motion;
         this.life = life;
         this.effects = effects;
         this.recovery = recovery;
+        this.moments = moments;
     }
 
     /** Where it stood as of the previous tick, the interpolation source; where it stands now at spawn. */
@@ -56,6 +60,25 @@ public final class MobAppearance {
     /** The active shield's pool, in points. */
     public ShieldGauge shield() {
         return this.effects.live().shieldGauge();
+    }
+
+    /**
+     * The share of its clock the active {@code kind} has left, from 0 to 1: how near it is to ending, or to losing its
+     * next stack. {@code 1} for a kind that runs down on no clock, and for one that isn't active.
+     */
+    public float timeLeftShare(EffectKind kind) {
+        ActiveEffects live = this.effects.live();
+        OptionalInt left = live.remainingTicks(kind);
+        OptionalInt clock = live.clockTicks(kind);
+        if (left.isEmpty() || clock.isEmpty() || clock.getAsInt() <= 0) {
+            return 1f;
+        }
+        return Math.clamp((float) left.getAsInt() / clock.getAsInt(), 0f, 1f);
+    }
+
+    /** The share of its shield's full amount the last hit on a shield took, from 0 to 1; {@code 0} before any. */
+    public float lastShieldHitShare() {
+        return this.moments.lastShieldHitShare();
     }
 
     /** What its freeze is made of, or the last one's once it thawed. */

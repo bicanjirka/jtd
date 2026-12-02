@@ -82,7 +82,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.motion = new PathMotion(gameWorld.level().pathAt(this.pathIndex), spawnParameters.localOffset(), gameWorld::getBoard);
         this.life = new MobLife(spawnParameters.delayTicks(), gameWorld.enemies(), this.moments);
         this.trace = new MobTrace(this.id, definition, rank, this.health, this.stats, this.activeEffects, this.life);
-        this.appearance = new MobAppearance(this.motion, this.life, this.effects, this.recovery);
+        this.appearance = new MobAppearance(this.motion, this.life, this.effects, this.recovery, this.moments);
     }
 
     public <R> R accept(EnemyMobVisitor<R> visitor) {
@@ -489,7 +489,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         }
         // After tick() so an expiry is seen the tick it happens; before the dead-return so a lethal
         // damage-over-time tick still records the loss.
-        this.moments.observeEffects(this.activeEffects.activeKinds(), gameTime);
+        this.moments.observeEffects(this.activeEffects, gameTime);
         if (this.isDead()) {
             return;
         }

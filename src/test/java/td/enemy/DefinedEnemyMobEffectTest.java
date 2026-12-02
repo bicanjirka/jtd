@@ -61,6 +61,18 @@ class DefinedEnemyMobEffectTest {
     }
 
     @Test
+    void aStatusReportsTheShareOfItsTimeLeft() {
+        DefinedEnemyMob enemy = stillMob(Rank.GRUNT);
+        enemy.applyEffect(Effect.withered(40, DamageSink.none()));
+        float fresh = enemy.appearance().timeLeftShare(EffectKind.WITHERED);
+
+        this.walk(enemy, 10);
+
+        assertThat(fresh).isEqualTo(1f);
+        assertThat(enemy.appearance().timeLeftShare(EffectKind.WITHERED)).isEqualTo(0.75f);
+    }
+
+    @Test
     void timeFrozenShortensTheNextFreeze() {
         DefinedEnemyMob enemy = stillMob(Rank.GRUNT);
         int oneSecond = Math.round(TickRate.TICKS_PER_SECOND);

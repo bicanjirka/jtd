@@ -3,6 +3,7 @@ package td.enemy;
 import td.damage.AttackProfile;
 import td.damage.Damage;
 import td.damage.DamageTally;
+import td.damage.DamageUnits;
 import td.damage.Delivery;
 import td.effect.ActiveEffects;
 import td.effect.EffectKind;
@@ -53,10 +54,12 @@ final class HitLanding {
         Damage raw = HitResolution.raw(damage, attacker, this.stats, this.random);
         boolean meetsShields = attacker.delivery() == Delivery.HIT && !attacker.piercesShields();
         boolean shielded = meetsShields && this.effects.has(EffectKind.SHIELD);
+        float shieldFull = shielded ? this.effects.shieldGauge().max() : 0f;
         int absorbed = meetsShields ? this.effects.absorb(raw.type(), raw.amount(), StatCurves.restoreFactor(this.stats.value(EnemyStat.SPIRIT)))
                 : 0;
         if (absorbed > 0) {
             this.moments.markPending(Moment.SHIELD_HIT);
+            this.moments.recordShieldHit(Math.min(1f, DamageUnits.inPoints(absorbed) / shieldFull));
         }
         if (shielded && !this.effects.has(EffectKind.SHIELD)) {
             this.moments.markPending(Moment.SHIELD_BROKEN);

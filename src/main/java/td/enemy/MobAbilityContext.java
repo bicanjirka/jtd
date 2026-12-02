@@ -167,7 +167,9 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
             double dx = other.getX() - selfX;
             double dy = other.getY() - selfY;
             if (dx * dx + dy * dy <= radius2) {
-                other.accept(AS_DEFINED).shoveAlong(distance);
+                DefinedEnemyMob shoved = other.accept(AS_DEFINED);
+                shoved.shoveAlong(distance);
+                shoved.moments().record(Moment.SHOVED, this.gameTime);
                 reached++;
             }
         }
@@ -196,7 +198,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
 
     /** Records that {@code action} took effect here, reaching {@code radius} pixels, for the frame build to show. */
     private void released(AbilityAction action, float radius) {
-        this.caster.moments().recordAbilityCast(CastFamily.of(action), radius, this.gameTime);
+        this.caster.moments().recordAbilityCast(AbilityCast.of(action, radius, this.gameTime));
     }
 
     private void rewindOthersWithin(int windowTicks, float radius) {
@@ -225,6 +227,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
         for (DefinedEnemyMob spawned : built) {
             if (spawn.consumesSelf()) {
                 this.caster.markHatched();
+                this.caster.moments().lastAbilityCast().ifPresent(spawned.moments()::inherit);
                 roster.replace(this.caster, spawned);
             } else {
                 roster.add(spawned);
