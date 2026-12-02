@@ -29,13 +29,14 @@ enum DrawHeight {
             case BlastGroundDraw _, SplashDraw _, RingDraw _, ShadowDraw _, WardOutlineDraw _, IceWakeDraw _,
                  SpellBlastDraw _, LightEdgeDraw _, AuraBreathDraw _ -> GROUND;
             case ZoneDetailDraw _, ZoneGroundPieceDraw _, EnemyFadeDraw _, EnemyEmissionDraw _, EnemyTintDraw _,
-                 EnemyIceDraw _, EnemyEggDraw _, EnemyBurstDraw _, EffectPulseDraw _, CastReleaseDraw _, CritSparkDraw _,
+                 EnemyEggDraw _, EnemyBurstDraw _, EffectPulseDraw _, CastReleaseDraw _, CritSparkDraw _,
                  ExecutionDraw _, LitEnemyDraw _, CasingDraw _, SteamDraw _, ShellCarryDraw _, MuzzleBlastDraw _,
                  FootDustDraw _, PumpSteamDraw _, EmbersDraw _, TowerDepartDraw _, TowerGlowDraw _, NestDraw _,
                  ZoneStandingDraw _, EnemyHoldDraw _, EnemyHeatDraw _, EnemyRimDraw _, CastGatherDraw _,
                  FlameDraw _, ShovedDraw _ -> STANDING;
             case BeamDraw _, TracerDraw _, BulletDraw _, LaserDraw _, CannonballDraw _,
-                 SpellOrbDraw _, CurseDraw _, ShockDraw _, HexAuraDraw _, DoomHeadDraw _ -> LOW_AIR;
+                 SpellOrbDraw _, CurseDraw _, ShockDraw _, HexAuraDraw _, EnemyIceDraw _,
+                 DoomHeadDraw _ -> LOW_AIR;
             case BlastDraw blast -> blast.look() == BlastLook.NUKE ? HIGH_AIR : LOW_AIR;
             case MissileRingDraw _, FlockDraw _, MissileDraw _, SmokeDraw _, ThunderboltDraw _ -> HIGH_AIR;
         };

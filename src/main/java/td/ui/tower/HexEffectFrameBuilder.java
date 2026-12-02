@@ -35,8 +35,10 @@ final class HexEffectFrameBuilder {
     private static final float FLARE_FULL_SHARE = 0.1f;
     /** However small, a strike flares this much of the way. */
     private static final float FLARE_LEAST = 0.25f;
-    /** Lifts an aura, then a head, over a shock at the same spot. */
+    /** Lifts a head over a shock and the ice at the same spot. */
     private static final float OVER_SHOCK = 0.01f;
+    /** Sinks an aura under the ice round its enemy, which stands at the enemy's own foot, so the ice keeps its facets. */
+    private static final float UNDER_ICE = 0.001f;
 
     private final SharedEffectFrameBuilder frame;
     private final EnemyFrameBuilder.EggCovers covers;
@@ -57,7 +59,7 @@ final class HexEffectFrameBuilder {
         this.auras.forEach((enemy, glows) -> {
             EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(enemy, this.interpolationAlpha);
             this.frame.addAt(new HexAuraDraw(body, glows.stream()
-                    .sorted(Comparator.comparing(HexAuraDraw.Glow::glyph)).toList()), body.y() + OVER_SHOCK);
+                    .sorted(Comparator.comparing(HexAuraDraw.Glow::glyph)).toList()), body.y() - UNDER_ICE);
         });
     }
 
