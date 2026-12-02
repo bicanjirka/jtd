@@ -1,11 +1,13 @@
 package td.ui.tower;
 
+import td.tower.Tower;
 import td.ui.being.BeingPoint;
 import td.ui.being.BeingStamps;
 import td.ui.paint.Easing;
 import td.ui.paint.EffectLooks;
 import td.ui.paint.MomentLength;
 import td.ui.paint.SceneLight;
+import td.ui.paint.Wind;
 import td.ui.render.CasingDraw;
 import td.ui.render.EffectLook;
 import td.ui.render.EmbersDraw;
@@ -43,13 +45,16 @@ final class TowerMomentArt {
     static final int PUMP_STEAM_TICKS = MomentLength.BLINK.ticks();
 
     private static final int LAST_TONE = EffectLooks.TONE_STEPS - 1;
+    /** How far a full gust carries what drifts over its life, in cells. */
+    private static final double WIND_DRIFT = 0.25;
 
     /** The casing flies this share of its moment, then lies still, fading over the last share. */
     private static final double CASING_FLIGHT = 0.6;
     private static final double CASING_FADE = 0.2;
-    private static final double CASING_OUT = 0.35;
+    private static final double CASING_OUT = 0.3;
+    private static final double CASING_AHEAD = 0.8;
     private static final double CASING_HOP = 0.22;
-    private static final float CASING_LENGTH_CELLS = 0.1f;
+    private static final float CASING_LENGTH_CELLS = 0.12f;
     private static final int CASING_TURNS = 3;
 
     private static final int STEAM_PUFFS = 5;
@@ -73,7 +78,12 @@ final class TowerMomentArt {
     private TowerMomentArt() {
     }
 
-    /** Kicked out to the rifle's right, tumbling up and over, lying a moment where it lands, gone. */
+    /** The one gust's lean over {@code tower}, which its smoke, steam, embers and dust drift with. */
+    static float windOver(Tower tower, int scale, double seconds) {
+        return Wind.at(tower.getX() / (float) scale, tower.getY() / (float) scale, seconds);
+    }
+
+    /** Kicked out ahead and to the rifle's right, tumbling up and over, lying a moment where it lands, gone. */
     static void casing(Graphics2D g2, CasingDraw casing, int scale, SceneLight light) {
         double progress = casing.progress();
         if (progress < 0 || progress >= 1) {
@@ -83,10 +93,10 @@ final class TowerMomentArt {
         double side = heading + Math.PI / 2;
         double flown = Math.min(1, progress / CASING_FLIGHT);
         double out = CASING_OUT * Easing.out(flown);
-        double back = 0.08 * flown;
+        double ahead = CASING_AHEAD * flown;
         double high = casing.breechCells() * (1 - flown) + CASING_HOP * Math.sin(Math.PI * flown);
-        float x = (float) (casing.centerX() + (Math.cos(side) * out - Math.cos(heading) * back) * scale);
-        float groundY = (float) (casing.centerY() + (Math.sin(side) * out - Math.sin(heading) * back) * scale);
+        float x = (float) (casing.centerX() + (Math.cos(side) * out + Math.cos(heading) * ahead) * scale);
+        float groundY = (float) (casing.centerY() + (Math.sin(side) * out + Math.sin(heading) * ahead) * scale);
         float alpha = (float) Math.min(1, (1 - progress) / CASING_FADE);
         g2.setColor(TowerLifeArt.faded(SHADOW, 0.3 * alpha));
         g2.fill(new Ellipse2D.Double(x - scale * 0.03, groundY - scale * 0.012, scale * 0.06, scale * 0.024));
@@ -110,7 +120,7 @@ final class TowerMomentArt {
                     + (TowerLifeArt.hash(steam.seed(), i) - 0.5) * 0.06);
             double py = steam.y() - scale * (0.03 + 0.30 * age);
             puff(g2, EffectLook.STEAM, age, px, py, 0.04 + 0.06 * age, scale, light,
-                    0.7 * (1 - age) * Math.min(1, age * 6), i);
+                    0.7 * (1 - age) * Math.min(1, age * 6), i, steam.wind());
         }
     }
 
@@ -184,7 +194,7 @@ final class TowerMomentArt {
             double px = x + scale * (0.04 * (i - 1) + 0.05 * own * (i - 1));
             double py = y - lift * (0.03 * i + 0.45 * Math.sqrt(own));
             puff(g2, EffectLook.SMOKE, own, px, py, 0.05 + 0.035 * i + 0.05 * own, scale, light,
-                    0.8 * (1 - own) * Math.min(1, own * 8), i);
+                    0.8 * (1 - own) * Math.min(1, own * 8), i, blast.wind());
         }
     }
 
@@ -200,7 +210,7 @@ final class TowerMomentArt {
             double x = foot.x() + Math.cos(bearing) * 0.06 * age;
             double y = foot.y() + Math.sin(bearing) * 0.05 * age - TowerAnchors.LIFT * foot.z();
             puff(g2, EffectLook.TOWER_DUST, age, dust.centerX() + x * scale, dust.centerY() + y * scale,
-                    0.04 + 0.05 * age, scale, light, 0.7 * (1 - age), i);
+                    0.04 + 0.05 * age, scale, light, 0.7 * (1 - age), i, dust.wind());
         }
     }
 
@@ -212,7 +222,7 @@ final class TowerMomentArt {
         }
         puff(g2, EffectLook.STEAM, age, steam.x() + scale * (0.03 + 0.04 * age),
                 steam.y() - scale * TowerAnchors.LIFT * (0.03 + 0.12 * age), 0.04 + 0.04 * age, scale, light,
-                0.8 * (1 - age), 0);
+                0.8 * (1 - age), 0, steam.wind());
     }
 
     /** A few ember flecks that leave the turret one after another, rise, cool and go out. */
@@ -225,19 +235,21 @@ final class TowerMomentArt {
             double age = t - life;
             double bearing = TowerLifeArt.hash(life * 13 + i, seed) * 2 * Math.PI;
             double out = scale * 0.16 * (0.4 + 0.6 * TowerLifeArt.hash(life * 7 + i, seed + 3L));
-            double px = embers.x() + Math.cos(bearing) * out + Math.sin(age * 7 + i) * scale * 0.025;
+            double px = embers.x() + Math.cos(bearing) * out + Math.sin(age * 7 + i) * scale * 0.025
+                    + embers.wind() * WIND_DRIFT * age * scale;
             double py = embers.y() + Math.sin(bearing) * out * 0.5
                     - TowerAnchors.LIFT * FRENZY_EMBER_RISE * age * scale;
             float alpha = (float) (Math.min(1, age * 5) * (1 - age));
             BeingStamps.paint(g2, BeingStamps.Motif.BEAD, EffectLook.EMBER, (int) Math.round(age * LAST_TONE),
-                    (float) px, (float) py, (float) (0.02 * (1 - 0.4 * age)), scale, light, alpha);
+                    (float) px, (float) py, (float) (0.028 * (1 - 0.4 * age)), scale, light, alpha);
         }
     }
 
-    /** A painted puff {@code age} through its life: its tone walks the ramp as it ages. */
+    /** A painted puff {@code age} through its life: its tone walks the ramp as it ages, and it drifts with {@code wind}. */
     private static void puff(Graphics2D g2, EffectLook tone, double age, double x, double y, double sizeCells, int scale,
-                             SceneLight light, double alpha, int pose) {
-        BeingStamps.paint(g2, BeingStamps.Motif.PUFF, tone, (int) Math.round(age * LAST_TONE), (float) x, (float) y,
+                             SceneLight light, double alpha, int pose, float wind) {
+        BeingStamps.paint(g2, BeingStamps.Motif.PUFF, tone, (int) Math.round(age * LAST_TONE),
+                (float) (x + wind * WIND_DRIFT * age * scale), (float) y,
                 (float) sizeCells, scale, light, (float) alpha, pose % 2);
     }
 }

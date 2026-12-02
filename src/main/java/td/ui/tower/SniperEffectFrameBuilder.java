@@ -93,7 +93,8 @@ final class SniperEffectFrameBuilder {
         if (sniper.frenzied()) {
             this.frame.add(new EmbersDraw(tower.getX(), (float) (tower.getY() - TowerAnchors.LIFT
                     * (anchors.top() + EMBERS_ABOVE_CELLS) * this.scale), this.scale, this.frame.tickSeconds(),
-                    TowerSpriteFrameBuilder.seedOf(tower)));
+                    TowerSpriteFrameBuilder.seedOf(tower),
+                    TowerMomentArt.windOver(tower, this.scale, this.animationSeconds)));
         }
     }
 

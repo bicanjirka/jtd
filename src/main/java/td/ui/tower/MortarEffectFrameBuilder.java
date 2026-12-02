@@ -110,21 +110,22 @@ final class MortarEffectFrameBuilder {
             return;
         }
         int tier = Math.clamp(tower.upgradeTree().highestOpenTier(tower, this.world), 0, WorkPose.TIERS - 1);
+        float wind = TowerMomentArt.windOver(tower, this.scale, this.frame.animationSeconds());
         if (shot.isPresent()) {
             int since = shot.getAsInt();
             Vec2 mouth = TowerSpriteFrameBuilder.anchorsOf(mortar, tier).muzzleAt((float) tower.getX(),
                     (float) tower.getY(), this.scale, mortar.getTurretAim().radiansAt(this.interpolationAlpha));
             this.frame.add(new MuzzleBlastDraw((float) mouth.x(), (float) mouth.y(), this.scale,
-                    this.frame.progressOf(since, TowerMomentArt.MUZZLE_SMOKE_TICKS)));
+                    this.frame.progressOf(since, TowerMomentArt.MUZZLE_SMOKE_TICKS), wind));
             if (since >= 1 && since <= TowerMomentArt.FOOT_DUST_TICKS) {
                 this.frame.add(new FootDustDraw(tier, tower.getX(), tower.getY(), this.scale,
-                        this.frame.progressOf(since - 1, TowerMomentArt.FOOT_DUST_TICKS)));
+                        this.frame.progressOf(since - 1, TowerMomentArt.FOOT_DUST_TICKS), wind));
             }
         }
         if (steam >= 0f) {
             BeingPoint rod = MortarWorks.rodTopAt(tier);
             this.frame.add(new PumpSteamDraw((float) (tower.getX() + rod.x() * this.scale),
-                    (float) (tower.getY() + (rod.y() - TowerAnchors.LIFT * rod.z()) * this.scale), this.scale, steam));
+                    (float) (tower.getY() + (rod.y() - TowerAnchors.LIFT * rod.z()) * this.scale), this.scale, steam, wind));
         }
     }
 

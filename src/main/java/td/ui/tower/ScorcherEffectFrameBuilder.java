@@ -131,7 +131,7 @@ final class ScorcherEffectFrameBuilder {
         Vec2 muzzle = TowerSpriteFrameBuilder.anchorsOf(scorcher, scorcher.streamLook(), tier, heading)
                 .muzzleAt(tower.getX(), tower.getY(), this.scale, heading);
         this.frame.add(new SteamDraw((float) muzzle.x(), (float) muzzle.y(), this.scale, this.frame.progressOf(since.getAsInt(), STEAM_TICKS),
-                TowerSpriteFrameBuilder.seedOf(tower)));
+                TowerSpriteFrameBuilder.seedOf(tower), TowerMomentArt.windOver(tower, this.scale, this.frame.animationSeconds())));
     }
 
     /** Every stream of the frame as one flame; the enemies in it burn as enemies. */
