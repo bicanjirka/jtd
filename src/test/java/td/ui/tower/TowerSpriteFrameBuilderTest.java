@@ -1,11 +1,13 @@
 package td.ui.tower;
 
 import org.junit.jupiter.api.Test;
+import td.cell.CellHighlight;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.stat.DisruptionAura;
 import td.tower.Tower;
 import td.tower.TowerFactory;
+import td.tower.beacon.BeaconTower;
 import td.ui.render.TowerLife;
 import td.world.GameWorld;
 
@@ -18,7 +20,11 @@ class TowerSpriteFrameBuilderTest {
     private static final int LONG_AFTER = 300;
 
     private static TowerLife lifeAt(GameWorld world, Tower tower, int gameTime) {
-        TowerSpriteFrameBuilder builder = new TowerSpriteFrameBuilder(world, TowerSelection.none(), gameTime, 0.0, 0.0);
+        return lifeAt(world, tower, gameTime, TowerSelection.none());
+    }
+
+    private static TowerLife lifeAt(GameWorld world, Tower tower, int gameTime, TowerSelection selection) {
+        TowerSpriteFrameBuilder builder = new TowerSpriteFrameBuilder(world, selection, gameTime, 0.0, 0.0);
         tower.accept(builder);
         return builder.build().getFirst().life();
     }
@@ -61,5 +67,27 @@ class TowerSpriteFrameBuilderTest {
 
         assertThat(drained).isPositive().isEqualTo(jammed.disruptionStrength());
         assertThat(lifeAt(world, clear, 0).drained()).isZero();
+    }
+
+    @Test
+    void aLitTowerIsMarkedLitWhetherOrNotTheBeaconIsSelected() {
+        GameWorld world = WorldFixtures.newWorld();
+        int scale = world.level().board().scale();
+        Tower beacon = TowerFixtures.tower(TowerFactory.Type.BEACON, world, 0, 0);
+        Tower lit = TowerFixtures.tower(TowerFactory.Type.SNIPER, world, 1, 0);
+        int outside = (int) (3 * BeaconTower.RANGE * scale);
+        Tower dark = TowerFixtures.tower(TowerFactory.Type.SNIPER, world, outside, 0);
+        world.towers().add(beacon);
+        world.towers().add(lit);
+        world.towers().add(dark);
+        TowerSelection onBeacon = TowerSelection.of(CellHighlight.select(beacon.getBoardX() / scale,
+                beacon.getBoardY() / scale), scale);
+
+        boolean unselected = lifeAt(world, lit, 0).lit();
+        boolean selected = lifeAt(world, lit, 0, onBeacon).lit();
+
+        assertThat(unselected).isTrue();
+        assertThat(selected).isTrue();
+        assertThat(lifeAt(world, dark, 0).lit()).isFalse();
     }
 }

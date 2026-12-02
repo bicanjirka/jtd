@@ -53,6 +53,11 @@ final class WorkLifeArt {
     private static final double GLINT_REACH = 0.3;
     private static final double GLINT_STRENGTH = 0.9;
     private static final float FLASH_CELLS = 0.1f;
+    /** A tower a Beacon lights wears a warm rim on its lamp, this far out and this strong; brighter as it answers. */
+    private static final Color LIT_RIM = new Color(0xffd890);
+    private static final double LIT_RIM_REACH = 0.17;
+    private static final double LIT_RIM_STRENGTH = 0.8;
+    private static final double ANSWER_REACH = 0.32;
 
     private WorkLifeArt() {
     }
@@ -72,14 +77,48 @@ final class WorkLifeArt {
         for (int i = 0; i < lamps.size(); i++) {
             Lamp lamp = lamps.get(i);
             double strength = lamp.flame() == Lamp.Flame.GLOW ? breathing : steady;
-            if (lamp.onHead()) {
-                LampArt.glow(g2, lamp.color(), (float) (tower.centerX() + head.slideX() + (lamp.x() * cos - lamp.y() * sin)
-                        * scale), (float) (tower.centerY() + head.slideY() + (lamp.x() * sin + lamp.y() * cos
-                        - LIFT * lamp.z() * head.scaleY()) * scale), lamp.radius(), scale, strength);
-            } else {
-                LampArt.glow(g2, lamp.color(), (float) (tower.centerX() + lamp.x() * scale),
-                        (float) (tower.centerY() + (lamp.y() - LIFT * lamp.z()) * scale), lamp.radius(), scale, strength);
-            }
+            LampArt.glow(g2, lamp.color(), lampX(tower, lamp, head, cos, sin, scale),
+                    lampY(tower, lamp, head, cos, sin, scale), lamp.radius(), scale, strength);
+        }
+        if (tower.life().lit()) {
+            lit(g2, tower, work, lamps, head, scale);
+        }
+    }
+
+    private static float lampX(TowerSpriteDraw tower, Lamp lamp, Placement head, double cos, double sin, int scale) {
+        return lamp.onHead() ? (float) (tower.centerX() + head.slideX() + (lamp.x() * cos - lamp.y() * sin) * scale)
+                : (float) (tower.centerX() + lamp.x() * scale);
+    }
+
+    private static float lampY(TowerSpriteDraw tower, Lamp lamp, Placement head, double cos, double sin, int scale) {
+        return lamp.onHead()
+                ? (float) (tower.centerY() + head.slideY() + (lamp.x() * sin + lamp.y() * cos
+                        - LIFT * lamp.z() * head.scaleY()) * scale)
+                : (float) (tower.centerY() + (lamp.y() - LIFT * lamp.z()) * scale);
+    }
+
+    /**
+     * The warm rim on the lamp of a tower a Beacon lights, at all times, on its first lamp or else its top; as the
+     * tower answers a pulse, the rim brightens and the lamp blinks once.
+     */
+    private static void lit(Graphics2D g2, TowerSpriteDraw tower, Work work, List<Lamp> lamps, Placement head,
+                            int scale) {
+        float x;
+        float y;
+        if (lamps.isEmpty()) {
+            x = tower.centerX();
+            y = (float) (tower.centerY() - LIFT * work.anchors().top() * scale);
+        } else {
+            double heading = tower.headingRadians();
+            Lamp lamp = lamps.getFirst();
+            x = lampX(tower, lamp, head, Math.cos(heading), Math.sin(heading), scale);
+            y = lampY(tower, lamp, head, Math.cos(heading), Math.sin(heading), scale);
+        }
+        float answer = tower.life().answer();
+        double blink = answer < 1f ? Math.sin(Math.PI * answer) : 0;
+        LampArt.rim(g2, LIT_RIM, x, y, LIT_RIM_REACH, scale, LIT_RIM_STRENGTH + (1 - LIT_RIM_STRENGTH) * blink);
+        if (blink > 0) {
+            LampArt.glow(g2, LIT_RIM, x, y, ANSWER_REACH, scale, blink);
         }
     }
 

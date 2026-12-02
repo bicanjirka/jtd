@@ -5,14 +5,13 @@ import td.ui.render.TowerSpriteDraw;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.RadialGradientPaint;
 import java.awt.Shape;
 import java.awt.geom.Path2D;
 import java.util.List;
 
 /**
- * A tower's idle lights, the only part of a still tower painted live: each breathes, flickers, glints, sweeps, sparks
- * or swirls on the wall clock, where its look's foundation puts it.
+ * A tower's idle lights, the only part of a still tower painted live: each breathes, flickers or glints on the wall
+ * clock, where its look's foundation puts it.
  */
 final class TowerLightArt {
 
@@ -23,9 +22,6 @@ final class TowerLightArt {
     private static final float FLICKER_ALPHA = 0.5f;
     private static final double GLINT_SECONDS = 5.5;
     private static final double GLINT_SHOWS_SECONDS = 0.45;
-    private static final double SWEEP_SECONDS = 7.0;
-    private static final float SWEEP_ALPHA = 0.75f;
-    private static final double SWEEP_HALF_WIDTH = Math.toRadians(16);
 
     private TowerLightArt() {
     }
@@ -64,13 +60,6 @@ final class TowerLightArt {
                         g2.fill(glint(x, y, radius * (0.4f + 0.6f * shine)));
                     }
                 }
-                case SWEEP -> {
-                    double turn = 2 * Math.PI * seconds / SWEEP_SECONDS;
-                    g2.setPaint(new RadialGradientPaint(x, y, radius, new float[] {0f, 1f},
-                            new Color[] {faded(light.color(), SWEEP_ALPHA), faded(light.color(), 0f)}));
-                    g2.fill(ray(x, y, radius, turn));
-                    g2.fill(ray(x, y, radius, turn + Math.PI));
-                }
             }
         }
     }
@@ -95,15 +84,6 @@ final class TowerLightArt {
         star.lineTo(x - waist, y - waist);
         star.closePath();
         return star;
-    }
-
-    private static Shape ray(float x, float y, float reach, double bearing) {
-        Path2D.Float ray = new Path2D.Float();
-        ray.moveTo(x, y);
-        ray.lineTo(x + Math.cos(bearing - SWEEP_HALF_WIDTH) * reach, y + Math.sin(bearing - SWEEP_HALF_WIDTH) * reach);
-        ray.lineTo(x + Math.cos(bearing + SWEEP_HALF_WIDTH) * reach, y + Math.sin(bearing + SWEEP_HALF_WIDTH) * reach);
-        ray.closePath();
-        return ray;
     }
 
     static Color faded(Color color, float alpha) {

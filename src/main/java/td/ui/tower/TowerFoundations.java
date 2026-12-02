@@ -71,9 +71,7 @@ final class TowerFoundations {
         /** A small flame that never holds still. */
         FLICKER,
         /** A four-point star that flashes once in a while. */
-        GLINT,
-        /** A pale ray that turns round its centre. */
-        SWEEP
+        GLINT
     }
 
     /** One part: a shape whose foot stands {@code z0} up, {@code height} tall, in its three tones or one colour. */
@@ -229,7 +227,6 @@ final class TowerFoundations {
 
     private static Map<TowerLook, Row> rows() {
         Map<TowerLook, Row> rows = new EnumMap<>(TowerLook.class);
-        rows.put(TowerLook.BEACON, Row.posed(BeaconFoundation::beacon));
         return rows;
     }
 
@@ -483,6 +480,5 @@ final class TowerFoundations {
 
     // ---- Sniper: a watchtower of triangles ---------------------------------------------------------------------------
 
-    // ---- Beacon ------------------------------------------------------------------------------------------------------
 
 }

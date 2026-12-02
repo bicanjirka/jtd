@@ -36,6 +36,7 @@ import td.world.GameWorld;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
@@ -117,6 +118,8 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     private final int gameTime;
     private final double interpolationAlpha;
     private final double animationSeconds;
+    /** The towers a Beacon lights this frame, with how far each has answered its last pulse. */
+    private final Map<Tower, Float> lit;
 
     public TowerSpriteFrameBuilder(GameWorld world, TowerSelection selection, int gameTime, double interpolationAlpha,
             double animationSeconds) {
@@ -125,6 +128,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         this.gameTime = gameTime;
         this.interpolationAlpha = interpolationAlpha;
         this.animationSeconds = animationSeconds;
+        this.lit = BeaconPoses.litAmong(world.towers().all(), gameTime, interpolationAlpha);
     }
 
     /** A tower type's look. No {@code default}, so a new type fails to compile here. */
@@ -146,23 +150,6 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
      */
     public static TowerLook bodyLookOf(Tower tower) {
         return tower.accept(BODY_LOOK);
-    }
-
-    /** A Beacon's lantern: whiter in Daylight, and a pane for each tower type its light holds while it reads them. */
-    static TowerPose poseOf(BeaconTower tower) {
-        TowerPose pose = TowerPose.idle().with(TowerCue.DAYLIGHT, tower.givesDaylight());
-        if (!tower.readsTowerTypes()) {
-            return pose;
-        }
-        // A loop rather than a distinct stream, which builds a hash set for every Beacon in every frame.
-        List<TowerLook> panes = new ArrayList<>();
-        for (Tower lit : tower.litTowers()) {
-            TowerLook look = bodyLookOf(lit);
-            if (!panes.contains(look)) {
-                panes.add(look);
-            }
-        }
-        return pose.withPanes(panes);
     }
 
     /** The crystal its second missile made it. */
@@ -402,12 +389,14 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
 
     /**
      * What {@code tower}, wearing {@code body} at {@code tier}, shows of its life: how awake the wave clock has made
-     * it, how hard it is jammed, the glint of a node it bought and the change of look a pick made, whether its next
-     * tier is near, and the wind where it stands.
+     * it, how hard it is jammed, whether a Beacon lights it and how far it has answered the Beacon's pulse, the glint
+     * of a node it bought and the change of look a pick made, whether its next tier is near, and the wind where it
+     * stands.
      */
     private TowerLife lifeOf(Tower tower, TowerLook body, int tier) {
         int scale = this.world.level().board().scale();
-        TowerLife rest = new TowerLife(this.wakeOf(tower), tower.disruptionStrength(), tower.isBlinded(), false, 1f, 1f,
+        TowerLife rest = new TowerLife(this.wakeOf(tower), tower.disruptionStrength(), tower.isBlinded(),
+                this.lit.containsKey(tower), this.lit.getOrDefault(tower, 1f), 1f,
                 TowerLife.GlintPart.FOOTING, 1f, Optional.empty(), nextTierNear(tower, tier),
                 Wind.at(tower.getX() / scale, tower.getY() / scale, this.animationSeconds));
         return tower.nodeBought().map(bought -> this.withNode(rest, tower, body, bought)).orElse(rest);
@@ -528,8 +517,10 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         return null;
     }
 
+    /** The lantern's lit side turns to the enemy its Spotlight holds. */
     public Void visitBeaconTower(Tower tower, BeaconTower beacon) {
-        this.sprite(tower, TowerLook.BEACON, poseOf(beacon));
+        this.sprite(tower, TowerLook.BEACON, BeaconPoses.poseOf(beacon, this.gameTime, this.interpolationAlpha),
+                BeaconPoses.headingOf(tower, beacon, this.lifeSeconds(tower)));
         return null;
     }
 

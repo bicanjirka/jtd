@@ -92,17 +92,17 @@ class TowerFoundationsTest {
 
     @Test
     void posesThatDifferByLessThanAStepShareOneBuild() {
-        TowerFoundations.Foundation one = TowerFoundations.of(TowerLook.BEACON, 1, TowerPose.idle().refilling(0.52f));
-        TowerFoundations.Foundation other = TowerFoundations.of(TowerLook.BEACON, 1, TowerPose.idle().refilling(0.46f));
+        TowerFoundations.Foundation one = TowerFoundations.of(TowerLook.OBELISK, 1, TowerPose.idle().refilling(0.52f));
+        TowerFoundations.Foundation other = TowerFoundations.of(TowerLook.OBELISK, 1, TowerPose.idle().refilling(0.46f));
 
         assertThat(one).isSameAs(other);
     }
 
     @Test
     void aTierAboveTheLastWearsTheLastsFoundation() {
-        TowerFoundations.Foundation last = TowerFoundations.of(TowerLook.BEACON, TowerFoundations.TIERS - 1);
+        TowerFoundations.Foundation last = TowerFoundations.of(TowerLook.OBELISK, TowerFoundations.TIERS - 1);
 
-        assertThat(TowerFoundations.of(TowerLook.BEACON, TowerFoundations.TIERS + 2)).isSameAs(last);
+        assertThat(TowerFoundations.of(TowerLook.OBELISK, TowerFoundations.TIERS + 2)).isSameAs(last);
     }
 
     /** The looks no family draws as a work yet: the foundations paint them. */

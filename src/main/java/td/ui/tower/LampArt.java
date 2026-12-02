@@ -43,6 +43,32 @@ final class LampArt {
                 g -> paintGlow(g, colour, reach, share));
     }
 
+    /** One kept rim: its colour, how far it reaches in steps, its strength step and the board's scale. */
+    private record RimLook(int rgb, int reachSteps, int strength, int scale) {
+    }
+
+    /**
+     * A soft ring in {@code colour} round {@code x, y} in board pixels, {@code reachCells} of a cell out at its edge,
+     * {@code strength} 0..1 of its colour's own alpha: a light standing on a lamp from outside.
+     */
+    static void rim(Graphics2D g2, Color colour, float x, float y, double reachCells, int scale, double strength) {
+        int step = (int) Math.round(Math.clamp(strength, 0, 1) * colour.getAlpha() / 255.0 * (STRENGTH_STEPS - 1));
+        int reachSteps = (int) Math.round(Math.min(reachCells, MOST_REACH) * REACH_STEPS_PER_CELL);
+        if (step <= 0 || reachSteps <= 0) {
+            return;
+        }
+        double reach = reachSteps / REACH_STEPS_PER_CELL * scale;
+        float share = step / (float) (STRENGTH_STEPS - 1);
+        Stamps.paint(g2, new RimLook(colour.getRGB() & 0xffffff, reachSteps, step, scale), x, y, reach,
+                g -> paintRim(g, colour, reach, share));
+    }
+
+    private static void paintRim(Graphics2D g, Color colour, double reach, float share) {
+        g.setPaint(new RadialGradientPaint(0f, 0f, (float) reach, new float[] {0f, 0.45f, 0.7f, 1f},
+                new Color[] {faded(colour, 0f), faded(colour, share * 0.25f), faded(colour, share), faded(colour, 0f)}));
+        g.fill(new Ellipse2D.Double(-reach, -reach, reach * 2, reach * 2));
+    }
+
     private static void paintGlow(Graphics2D g, Color colour, double reach, float share) {
         g.setPaint(new RadialGradientPaint(0f, 0f, (float) reach, new float[] {0f, 0.35f, 1f},
                 new Color[] {faded(colour, share), faded(colour, share * 0.45f), faded(colour, 0f)}));
