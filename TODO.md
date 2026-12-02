@@ -8,8 +8,6 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 
 ## Feature ideas
 
-- **An enemy in the fire as a silhouette** (`docs/features/shipped/FEATURE-board-draw-layers.md`, "Still wanted"):
-  an enemy deep in a burning ground darkens to a silhouette among the flames. Not started.
 - **Towers in the beings' hand** (`docs/features/FEATURE-tower-visual-revamp.md`): towers repainted as painted works
   with a lamp, a life of their own, a look for each pick and node, and a fifth tier (500 XP, no nodes yet). Reviewed;
   ready for implementation.

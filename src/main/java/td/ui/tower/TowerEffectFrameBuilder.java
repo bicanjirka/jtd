@@ -1,5 +1,6 @@
 package td.ui.tower;
 
+import td.enemy.EnemyMob;
 import td.path.Vec2;
 import td.tower.Tower;
 import td.tower.TowerVisitor;
@@ -10,11 +11,13 @@ import td.tower.mortar.MortarTower;
 import td.tower.obelisk.ObeliskTower;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.sniper.SniperTower;
+import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.render.BoardLightDraw;
 import td.ui.render.MarkerLook;
 import td.ui.render.PlacedDraw;
 import td.ui.render.RefundMarkDraw;
 import td.ui.render.TowerStatusDraw;
+import td.ui.render.ZonePatchDraw;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
 
@@ -32,6 +35,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     static final float STATUS_MARKER_SCALE_FRACTION = 0.12f;
     private static final float REFUND_MARK_SCALE_FRACTION = 0.3f;
 
+    private final GameWorld world;
     private final SharedEffectFrameBuilder frame;
     private final ObeliskEffectFrameBuilder obelisk;
     private final BeaconEffectFrameBuilder beacon;
@@ -40,16 +44,18 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     private final MortarEffectFrameBuilder mortar;
     private final SniperEffectFrameBuilder sniper;
     private final BurstEffectFrameBuilder burst;
+    private final EnemyFrameBuilder.HeatSources heat = new EnemyFrameBuilder.HeatSources();
 
     public TowerEffectFrameBuilder(GameWorld world, TowerSelection selection, int gameTime, double interpolationAlpha,
             double animationSeconds) {
+        this.world = world;
         this.frame = new SharedEffectFrameBuilder(world.level().board().scale(), gameTime, interpolationAlpha,
                 animationSeconds);
         this.obelisk = new ObeliskEffectFrameBuilder(this.frame);
         this.beacon = new BeaconEffectFrameBuilder(this.frame, selection);
-        this.scorcher = new ScorcherEffectFrameBuilder(this.frame, world);
+        this.scorcher = new ScorcherEffectFrameBuilder(this.frame, world, this.heat);
         this.aerie = new AerieEffectFrameBuilder(this.frame, world);
-        this.mortar = new MortarEffectFrameBuilder(this.frame, world);
+        this.mortar = new MortarEffectFrameBuilder(this.frame, world, this.heat);
         this.sniper = new SniperEffectFrameBuilder(this.frame, world);
         this.burst = new BurstEffectFrameBuilder(this.frame, world);
     }
@@ -103,6 +109,20 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     public Void visitMortarTower(Tower tower, MortarTower mortar) {
         this.mortar.add(tower, mortar);
         return null;
+    }
+
+    /**
+     * The enemies set burning this frame: in a stream, in a blast, or standing on burning ground in {@code zones}. Read
+     * once every tower is added, before the enemies are visited.
+     */
+    public EnemyFrameBuilder.HeatSources heat(List<ZonePatchDraw> zones) {
+        this.scorcher.feed();
+        for (EnemyMob enemy : this.world.enemies().getEnemies()) {
+            if (ZoneFrameBuilder.burningAt(zones, (float) enemy.getX(), (float) enemy.getY())) {
+                this.heat.onBurningGround(enemy);
+            }
+        }
+        return this.heat;
     }
 
     /** A nuke's flash whitening the board, while one is going off; of two at once, the stronger shows. */

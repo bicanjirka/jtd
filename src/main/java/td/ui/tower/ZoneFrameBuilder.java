@@ -102,6 +102,20 @@ public final class ZoneFrameBuilder {
         }
     }
 
+    /** Whether {@code x, y} lies on burning ground as {@code zones} draw it. */
+    public static boolean burningAt(List<ZonePatchDraw> zones, float x, float y) {
+        for (ZonePatchDraw patch : zones) {
+            if (patch.look() == ZoneLook.BURNING) {
+                for (ZoneDraw disc : patch.discs()) {
+                    if (Math.hypot(x - disc.centerX(), y - disc.centerY()) <= disc.radius()) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     /** A zone's disc as drawn: in its last share it shrinks a step at a time, never past its own radius. */
     private static ZoneDraw discOf(Zone zone, double animationSeconds) {
         float left = Math.min(1f, zone.lifeLeft() / ENDING_SHARE);

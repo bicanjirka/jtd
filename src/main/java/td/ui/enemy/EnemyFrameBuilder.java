@@ -9,11 +9,13 @@ import td.enemy.EnemyMobVisitor;
 import td.enemy.MobMoments.Moment;
 import td.enemy.Rank;
 import td.enemy.SupportAura;
+import td.path.Vec2;
 import td.ui.being.BodyExtent;
 import td.ui.render.BoardDraw;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyDraw;
 import td.ui.render.EnemyFadeDraw;
+import td.ui.render.EnemyHeatDraw;
 import td.ui.render.EnemyLook;
 import td.ui.render.EnemyOverlayDraw;
 import td.ui.render.EnemyRingDraw;
@@ -21,8 +23,10 @@ import td.ui.render.HexGlyph;
 import td.ui.render.MarkerLook;
 import td.ui.render.PlacedDraw;
 import td.util.ThreadConfined;
+import td.util.TickRate;
 
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -77,19 +81,64 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     private final double interpolationAlpha;
     private final Optional<EnemyMob> selected;
     private final float animationSeconds;
+    private final HeatSources heat;
     /** The foot of the enemy being visited. */
     private float foot;
 
     public EnemyFrameBuilder(int gameTime, double interpolationAlpha) {
-        this(gameTime, interpolationAlpha, Optional.empty(), 0.0);
+        this(gameTime, interpolationAlpha, Optional.empty(), 0.0, new HeatSources());
     }
 
-    /** Also rings {@code selected}, the enemy the player is inspecting; emissions run on {@code animationSeconds}. */
-    public EnemyFrameBuilder(int gameTime, double interpolationAlpha, Optional<EnemyMob> selected, double animationSeconds) {
+    /**
+     * Also rings {@code selected}, the enemy the player is inspecting, and burns each enemy {@code heat} names; emissions
+     * run on {@code animationSeconds}.
+     */
+    public EnemyFrameBuilder(int gameTime, double interpolationAlpha, Optional<EnemyMob> selected, double animationSeconds,
+            HeatSources heat) {
         this.gameTime = gameTime;
         this.interpolationAlpha = interpolationAlpha;
         this.selected = selected;
         this.animationSeconds = (float) animationSeconds;
+        this.heat = heat;
+    }
+
+    /**
+     * Where fire reaches the enemies of a frame, gathered before they are visited: a stream feeding one, a blast that
+     * sets it alight, burning ground under it. Of several on one enemy, the hottest shows.
+     */
+    @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
+    public static final class HeatSources {
+
+        /** Burning ground smoulders: the coolest a fire shows. */
+        private static final float GROUND_HEAT = 0f;
+
+        private final Map<EnemyMob, Heat> burning = new IdentityHashMap<>();
+
+        /**
+         * {@code enemy} in a fire {@code heat} hot (0 just touched, 1 as hot as fire gets) that comes from
+         * {@code fromX, fromY}, a soul's fire if {@code soul}, its flames licking round the enemy if {@code licks}.
+         */
+        public void add(EnemyMob enemy, float heat, float fromX, float fromY, boolean soul, boolean licks) {
+            this.burning.merge(enemy, new Heat(heat, Optional.of(new Vec2(fromX, fromY)), soul, licks), Heat::hotter);
+        }
+
+        /** {@code enemy} standing on burning ground, the fire rising from under it. */
+        public void onBurningGround(EnemyMob enemy) {
+            this.burning.merge(enemy, new Heat(GROUND_HEAT, Optional.empty(), false, false), Heat::hotter);
+        }
+
+        private Heat of(EnemyMob enemy) {
+            return this.burning.get(enemy);
+        }
+    }
+
+    /** One fire on an enemy, coming {@code from} a point, or from the ground under it wherever it walks. */
+    private record Heat(float heat, Optional<Vec2> from, boolean soul, boolean licks) {
+
+        /** The fire that shows of this and {@code other}: the hotter, and of two as hot, the one that licks. */
+        Heat hotter(Heat other) {
+            return other.heat() > this.heat() || other.heat() == this.heat() && other.licks() && !this.licks() ? other : this;
+        }
     }
 
     private static float lerp(double from, double to, double alpha) {
@@ -277,6 +326,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.addIfAny(this.draws, EnemyRisingFrameBuilder.bleeding(mob, active, at));
         this.add(this.draws, body);
         this.addIfAny(this.overlayDraws, EnemyRimFrameBuilder.rim(mob, active, body, at));
+        this.addIfAny(this.overlayDraws, this.burning(mob, body));
         this.addIfAny(this.overlayDraws, EnemyHoldFrameBuilder.hold(mob, active, body, at));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.poisoned(active, body, at));
         this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.poison(mob, active, at));
@@ -309,6 +359,18 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.addIfAny(this.markDraws, belt);
         this.addIfAny(this.markDraws, EnemyBarsFrameBuilder.bars(mob, x,
                 belt != null ? below + DOT_GAP + DOT_TO_BAR_GAP : below + BAR_GAP, scale, visibility, this.gameTime));
+    }
+
+    /** {@code body} burning in the hottest fire that reaches {@code mob}, or {@code null} when none does. */
+    private EnemyHeatDraw burning(EnemyMob mob, EnemyBodyDraw body) {
+        Heat fire = this.heat.of(mob);
+        if (fire == null) {
+            return null;
+        }
+        float seconds = (this.gameTime + (float) this.interpolationAlpha) / TickRate.TICKS_PER_SECOND;
+        // Read without a lambda: the frame build allocates nothing it can help.
+        Vec2 from = fire.from().isPresent() ? fire.from().get() : new Vec2(body.x(), body.y() + body.scale());
+        return new EnemyHeatDraw(body, fire.heat(), (float) from.x(), (float) from.y(), fire.soul(), fire.licks(), seconds);
     }
 
     /** The rings around an enemy: its selection and support aura while selected, and always its disruption. */

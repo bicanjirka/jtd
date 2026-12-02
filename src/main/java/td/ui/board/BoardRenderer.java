@@ -87,12 +87,6 @@ public final class BoardRenderer {
             cells.add(highlighted);
         }
 
-        Optional<EnemyMob> selected = inspection.isPresent() ? this.world.enemySelection().selectedAlive() : Optional.empty();
-        EnemyFrameBuilder enemyFrameBuilder = new EnemyFrameBuilder(gameTime, interpolationAlpha, selected, animationSeconds);
-        for (EnemyMob enemy : this.world.enemies().getEnemies()) {
-            enemy.accept(enemyFrameBuilder);
-        }
-
         TowerSpriteFrameBuilder spriteFrameBuilder = new TowerSpriteFrameBuilder(this.world, selection, gameTime,
                 interpolationAlpha, animationSeconds);
         TowerEffectFrameBuilder effectFrameBuilder = new TowerEffectFrameBuilder(this.world, selection, gameTime,
@@ -100,6 +94,15 @@ public final class BoardRenderer {
         for (Tower tower : this.world.towers().all()) {
             tower.accept(spriteFrameBuilder);
             effectFrameBuilder.add(tower);
+        }
+
+        // What burns is known only once every tower and zone is: the enemies are visited after them.
+        List<ZonePatchDraw> zones = ZoneFrameBuilder.build(this.world.zones(), this.world.towers().all(), animationSeconds);
+        Optional<EnemyMob> selected = inspection.isPresent() ? this.world.enemySelection().selectedAlive() : Optional.empty();
+        EnemyFrameBuilder enemyFrameBuilder = new EnemyFrameBuilder(gameTime, interpolationAlpha, selected, animationSeconds,
+                effectFrameBuilder.heat(zones));
+        for (EnemyMob enemy : this.world.enemies().getEnemies()) {
+            enemy.accept(enemyFrameBuilder);
         }
 
         ProjectileFrameBuilder projectileFrameBuilder = new ProjectileFrameBuilder(gameTime, interpolationAlpha,
@@ -121,7 +124,6 @@ public final class BoardRenderer {
                 .map(tower -> new TowerSheet(tower.getX(), tower.getY(), TowerSheetText.status(liveInspection(tower),
                         this.sheetCache)));
 
-        List<ZonePatchDraw> zones = ZoneFrameBuilder.build(this.world.zones(), this.world.towers().all(), animationSeconds);
         List<BoardDraw> scene = scene(board.scale(), spriteFrameBuilder.build(), enemyFrameBuilder.placed(), zones,
                 effectFrameBuilder.build(), projectileFrameBuilder.build());
         return new RenderFrame(board.scale(), board.maxX(), board.maxY(), cells, zones, pathMarkers, scene,

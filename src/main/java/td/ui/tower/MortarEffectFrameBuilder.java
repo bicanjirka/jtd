@@ -1,9 +1,11 @@
 package td.ui.tower;
 
+import td.enemy.EnemyMob;
 import td.projectile.ShellLook;
 import td.tower.Tower;
 import td.tower.mortar.BlastMark;
 import td.tower.mortar.MortarTower;
+import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.paint.MomentLength;
 import td.ui.render.BlastDraw;
 import td.ui.render.BlastGroundDraw;
@@ -29,8 +31,8 @@ import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
- * Builds what a Mortar shows: each blast as it goes off, a nuke's flash over the board, and the Strider's moments round
- * its body.
+ * Builds what a Mortar shows: each blast as it goes off, the enemies a Napalm blast sets alight, a nuke's flash over the
+ * board, and the Strider's moments round its body.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class MortarEffectFrameBuilder {
@@ -52,17 +54,27 @@ final class MortarEffectFrameBuilder {
     private static final int NUKE_WHITEOUT_TICKS = MomentLength.QUICK.ticks();
     /** A cocked mortar waiting for a target hisses about this often. */
     private static final int HISS_TICKS = Math.round(1.5f * TickRate.TICKS_PER_SECOND);
+    /**
+     * A Napalm blast's heat on what it catches: the share of the blast its flash lasts, how hot its rim flashes at most and
+     * how hot it settles, and how strong a flash still licks flames round it.
+     */
+    private static final float NAPALM_FLASH_SHARE = 0.45f;
+    private static final float NAPALM_FLASH_HEAT = 0.8f;
+    private static final float NAPALM_SETTLED_HEAT = 0.1f;
+    private static final float NAPALM_LICKING_FLASH = 0.3f;
 
     private final SharedEffectFrameBuilder frame;
     private final GameWorld world;
+    private final EnemyFrameBuilder.HeatSources heat;
     private final int scale;
     private final int gameTime;
     private final double interpolationAlpha;
     private final List<BoardLightDraw> flashes = new ArrayList<>();
 
-    MortarEffectFrameBuilder(SharedEffectFrameBuilder frame, GameWorld world) {
+    MortarEffectFrameBuilder(SharedEffectFrameBuilder frame, GameWorld world, EnemyFrameBuilder.HeatSources heat) {
         this.frame = frame;
         this.world = world;
+        this.heat = heat;
         this.scale = frame.scale();
         this.gameTime = frame.gameTime();
         this.interpolationAlpha = frame.interpolationAlpha();
@@ -78,6 +90,9 @@ final class MortarEffectFrameBuilder {
                 continue;
             }
             this.detonation(mark, look, progress);
+            if (look == BlastLook.NAPALM) {
+                catchFire(mark, progress, this.world.enemies().getEnemies(), this.heat);
+            }
             if (mark.look() == ShellLook.NUKE && ticks < NUKE_WHITEOUT_TICKS) {
                 this.whiteOut(mark, 1f - ticks / NUKE_WHITEOUT_TICKS);
             }
@@ -186,6 +201,21 @@ final class MortarEffectFrameBuilder {
         this.frame.addAt(blast, blast.y());
         if (look == BlastLook.SHRAPNEL) {
             this.fragments(mark, progress * blastTicks(look) / FLASH_BLAST_TICKS);
+        }
+    }
+
+    /**
+     * Sets every enemy within a Napalm blast's edge burning, {@code progress} through the blast: its rim flashes hot as
+     * the blast goes off, flames licking round it, and cools as the blast settles.
+     */
+    static void catchFire(BlastMark mark, float progress, EnemyMob[] enemies, EnemyFrameBuilder.HeatSources heat) {
+        float flash = Math.max(0f, 1f - progress / NAPALM_FLASH_SHARE);
+        float x = (float) mark.at().x();
+        float y = (float) mark.at().y();
+        for (EnemyMob enemy : enemies) {
+            if (Math.hypot(enemy.getX() - x, enemy.getY() - y) <= mark.edge()) {
+                heat.add(enemy, NAPALM_SETTLED_HEAT + NAPALM_FLASH_HEAT * flash, x, y, false, flash > NAPALM_LICKING_FLASH);
+            }
         }
     }
 

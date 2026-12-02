@@ -1,16 +1,25 @@
 package td.ui.tower;
 
 import org.junit.jupiter.api.Test;
+import td.enemy.DefinedEnemyMob;
+import td.fixtures.EnemyFixtures;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
+import td.path.Vec2;
+import td.projectile.ShellLook;
 import td.stat.DisruptionAura;
 import td.tower.Tower;
 import td.tower.TowerFactory;
+import td.tower.mortar.BlastMark;
+import td.ui.enemy.EnemyFrameBuilder;
+import td.ui.render.EnemyHeatDraw;
 import td.ui.render.MarkerLook;
 import td.ui.render.PlacedDraw;
 import td.ui.render.RefundMarkDraw;
 import td.ui.render.TowerStatusDraw;
 import td.world.GameWorld;
+
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -30,6 +39,28 @@ class TowerEffectFrameBuilderTest {
 
         assertThat(unused.build()).extracting(PlacedDraw::draw).singleElement().isInstanceOf(RefundMarkDraw.class);
         assertThat(used.build()).extracting(PlacedDraw::draw).isEmpty();
+    }
+
+    @Test
+    void anEnemyANapalmBlastCatchesBurns() {
+        GameWorld context = WorldFixtures.newWorldOnStraightPath();
+        DefinedEnemyMob caught = EnemyFixtures.plainMob(context, 1_000_000, 0);
+        EnemyFixtures.tickEnemies(context, 1, 60);
+        DefinedEnemyMob outside = EnemyFixtures.plainMob(context, 1_000_000, 0);
+        float edge = (float) (caught.getX() - outside.getX()) / 2;
+        EnemyFrameBuilder.HeatSources heat = new EnemyFrameBuilder.HeatSources();
+
+        MortarEffectFrameBuilder.catchFire(BlastMark.of(new Vec2(caught.getX(), caught.getY()), edge / 2, edge, 0,
+                ShellLook.NAPALM), 0f, context.enemies().getEnemies(), heat);
+        EnemyFrameBuilder enemies = new EnemyFrameBuilder(0, 1.0, Optional.empty(), 0.0, heat);
+        caught.accept(enemies);
+        outside.accept(enemies);
+
+        assertThat(enemies.buildOverlays()).filteredOn(EnemyHeatDraw.class::isInstance).map(EnemyHeatDraw.class::cast)
+                .singleElement().satisfies(burning -> {
+                    assertThat(burning.body().x()).isEqualTo((float) caught.getX());
+                    assertThat(burning.fromX()).isEqualTo((float) caught.getX());
+                });
     }
 
     @Test

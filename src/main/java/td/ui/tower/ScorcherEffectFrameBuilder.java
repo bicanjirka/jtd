@@ -19,8 +19,8 @@ import java.util.Map;
 import java.util.OptionalInt;
 
 /**
- * Builds what a Scorcher shows: the cone of its stream, which one flame paints with every other, the enemies it feeds,
- * and the steam as it stops.
+ * Builds what a Scorcher shows: the cone of its stream, which one flame paints with every other, the fire on the enemies
+ * it feeds, and the steam as it stops.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class ScorcherEffectFrameBuilder {
@@ -31,15 +31,17 @@ final class ScorcherEffectFrameBuilder {
 
     private final SharedEffectFrameBuilder frame;
     private final GameWorld world;
+    private final EnemyFrameBuilder.HeatSources heat;
     private final int scale;
     private final int gameTime;
     private final double interpolationAlpha;
     private final List<FlameDraw.Stream> streams = new ArrayList<>();
     private final Map<EnemyMob, Burning> burning = new LinkedHashMap<>();
 
-    ScorcherEffectFrameBuilder(SharedEffectFrameBuilder frame, GameWorld world) {
+    ScorcherEffectFrameBuilder(SharedEffectFrameBuilder frame, GameWorld world, EnemyFrameBuilder.HeatSources heat) {
         this.frame = frame;
         this.world = world;
+        this.heat = heat;
         this.scale = frame.scale();
         this.gameTime = frame.gameTime();
         this.interpolationAlpha = frame.interpolationAlpha();
@@ -79,11 +81,16 @@ final class ScorcherEffectFrameBuilder {
         }
     }
 
-    /** {@code enemy} standing in the flame, as hot as {@code fire} burns it, lit from its hottest cone's nozzle. */
-    private FlameDraw.Caught caught(EnemyMob enemy, Burning fire) {
-        Cone hottest = fire.hottest();
-        return new FlameDraw.Caught(EnemyFrameBuilder.bodyOf(enemy, this.frame.interpolationAlpha()), fire.heat(),
-                (float) hottest.nozzle().x(), (float) hottest.nozzle().y(), hottest.soulfire());
+    /**
+     * Sets every enemy a stream fed this frame burning, as hot as its cones burn it, from its hottest cone's nozzle.
+     * Called once every Scorcher is added.
+     */
+    void feed() {
+        for (Map.Entry<EnemyMob, Burning> fed : this.burning.entrySet()) {
+            Cone hottest = fed.getValue().hottest();
+            this.heat.add(fed.getKey(), fed.getValue().share(), (float) hottest.nozzle().x(), (float) hottest.nozzle().y(),
+                    hottest.soulfire(), true);
+        }
     }
 
     /** One cone's fuel into an enemy, a second, and the nozzle and fire it came from. */
@@ -106,6 +113,11 @@ final class ScorcherEffectFrameBuilder {
             return heatOf(this.hottest().fuelPerSecond()) + (float) (FlameArt.CROSSFIRE_HEAT * (this.cones() - 1))
                     + (this.inCore() ? (float) FlameArt.CORE_HEAT : 0f);
         }
+
+        /** How far its heat is toward the hottest a body burns: a full stream in the Core. */
+        float share() {
+            return (float) Math.clamp(this.heat() / (1 + FlameArt.CORE_HEAT), 0, 1);
+        }
     }
 
     /** The steam its nozzle lets off as its reload starts. */
@@ -121,12 +133,10 @@ final class ScorcherEffectFrameBuilder {
                 TowerSpriteFrameBuilder.seedOf(tower)));
     }
 
-    /** Every stream of the frame as one flame, with every enemy standing in it. */
+    /** Every stream of the frame as one flame; the enemies in it burn as enemies. */
     void finish() {
         if (!this.streams.isEmpty()) {
-            List<FlameDraw.Caught> caught = this.burning.entrySet().stream()
-                    .map(entry -> this.caught(entry.getKey(), entry.getValue())).toList();
-            this.frame.addAt(new FlameDraw(this.streams, caught, this.scale, this.frame.tickSeconds()), 0f);
+            this.frame.addAt(new FlameDraw(this.streams, List.of(), this.scale, this.frame.tickSeconds()), 0f);
         }
     }
 }

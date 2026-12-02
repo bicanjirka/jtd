@@ -3,15 +3,31 @@ package td.ui.board;
 import org.junit.jupiter.api.Test;
 import td.GameEngine;
 import td.cell.CellHighlight;
+import td.damage.DamageUnits;
+import td.enemy.DefinedEnemyMob;
+import td.fixtures.BoardFixtures;
+import td.fixtures.EnemyFixtures;
 import td.fixtures.LevelFixtures;
 import td.fixtures.TowerFixtures;
+import td.fixtures.WorldFixtures;
+import td.path.Path;
+import td.path.Vec2;
+import td.stat.StatModifiers;
+import td.tower.ComposedTower;
 import td.tower.Tower;
 import td.tower.TowerFactory;
+import td.tower.TowerStat;
+import td.tower.scorcher.ScorcherTower;
+import td.ui.render.EnemyHeatDraw;
 import td.ui.render.RenderFrame;
 import td.ui.render.SheetLine;
 import td.ui.render.TowerSheet;
 import td.world.GameWorld;
 import td.world.RecordingGameHost;
+import td.zone.Zone;
+import td.zone.ZoneKind;
+import td.zone.ZoneOwner;
+import td.zone.ZonePulse;
 
 import java.util.List;
 
@@ -31,6 +47,53 @@ class BoardRendererTest {
 
     private static BoardRenderer rendererFor(GameWorld context, CellHighlight highlight) {
         return new BoardRenderer(context, () -> highlight);
+    }
+
+    /** A world whose path starts at (150, 112), in the cone of a Scorcher on cell (3, 3), whose nozzle faces it. */
+    private static GameWorld worldAheadOfAScorcherCell() {
+        GameWorld world = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 20, 20);
+        world.setPath(new Path(List.of(new Vec2(150, 112), new Vec2(600, 112))));
+        return world;
+    }
+
+    private static List<EnemyHeatDraw> burning(RenderFrame frame) {
+        return frame.scene().stream().filter(EnemyHeatDraw.class::isInstance).map(EnemyHeatDraw.class::cast).toList();
+    }
+
+    /** The heat of the one enemy a Scorcher with {@code buff} feeds, once it has streamed a few ticks. */
+    private static float heatFedBy(StatModifiers<TowerStat> buff) {
+        GameWorld world = worldAheadOfAScorcherCell();
+        EnemyFixtures.plainMob(world, 1_000_000, 0);
+        ComposedTower<ScorcherTower> scorcher = TowerFixtures.buffed(TowerFixtures.scorcher(world, 3, 3), world, buff);
+        world.towers().add(scorcher);
+        for (int t = 1; t <= 3; t++) {
+            scorcher.doTick(t);
+        }
+
+        return burning(rendererFor(world).buildFrame(3, 0.0, 0.0)).getFirst().heat();
+    }
+
+    @Test
+    void anEnemyInAStreamBurnsAsHotAsItIsFed() {
+        float fedPlainly = heatFedBy(TowerFixtures.flat(TowerStat.DAMAGE, 0f));
+        float fedMore = heatFedBy(TowerFixtures.flat(TowerStat.DAMAGE, DamageUnits.ofPoints(40)));
+
+        assertThat(fedMore).isGreaterThan(fedPlainly);
+    }
+
+    @Test
+    void anEnemyOnBurningGroundBurns() {
+        GameWorld world = worldAheadOfAScorcherCell();
+        DefinedEnemyMob walkedOn = EnemyFixtures.plainMob(world, 1_000_000, 0);
+        EnemyFixtures.tickEnemies(world, 1, 60);
+        DefinedEnemyMob standing = EnemyFixtures.plainMob(world, 1_000_000, 0);
+        world.zones().add(new Zone(ZoneKind.BURNING_GROUND, standing.getX(), standing.getY(), BoardFixtures.SCALE / 2f,
+                Zone.UNTIL_WAVE_END, ZonePulse.of(0), ZoneOwner.nobody()));
+
+        List<EnemyHeatDraw> burning = burning(rendererFor(world).buildFrame(60, 0.0, 0.0));
+
+        assertThat(walkedOn.getX()).isGreaterThan(standing.getX() + BoardFixtures.SCALE);
+        assertThat(burning).singleElement().satisfies(heat -> assertThat(heat.body().x()).isEqualTo((float) standing.getX()));
     }
 
     @Test
