@@ -7,10 +7,59 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/** Finds the stretches of each disc's rim that no other disc covers: the outline around a set of overlapping discs. */
+/**
+ * Finds the stretches of each disc's rim that no other disc covers: the outline around a set of overlapping discs; and
+ * the clusters a set of discs falls into, each the discs that touch one another, directly or through others.
+ */
 final class ZoneOutlineTracer {
 
     private ZoneOutlineTracer() {
+    }
+
+    /**
+     * The discs grouped into clusters of touching discs, each in the order the discs came, the clusters in the order of
+     * their first disc. Discs that only touch at one point are one cluster.
+     */
+    static List<List<ZoneDraw>> clusters(List<ZoneDraw> discs) {
+        int[] root = new int[discs.size()];
+        for (int i = 0; i < root.length; i++) {
+            root[i] = i;
+            for (int earlier = 0; earlier < i; earlier++) {
+                if (touch(discs.get(i), discs.get(earlier))) {
+                    join(root, i, earlier);
+                }
+            }
+        }
+        List<List<ZoneDraw>> clusters = new ArrayList<>();
+        int[] clusterOf = new int[root.length];
+        for (int i = 0; i < root.length; i++) {
+            int top = rootOf(root, i);
+            if (top == i) {
+                clusterOf[i] = clusters.size();
+                clusters.add(new ArrayList<>());
+            }
+            clusters.get(clusterOf[top]).add(discs.get(i));
+        }
+        return clusters;
+    }
+
+    /** The earlier disc stays the root, so a cluster's root is its first disc. */
+    private static void join(int[] root, int one, int other) {
+        int a = rootOf(root, one);
+        int b = rootOf(root, other);
+        root[Math.max(a, b)] = Math.min(a, b);
+    }
+
+    private static int rootOf(int[] root, int index) {
+        int at = index;
+        while (root[at] != at) {
+            at = root[at];
+        }
+        return at;
+    }
+
+    private static boolean touch(ZoneDraw one, ZoneDraw other) {
+        return distanceBetween(one, other) <= one.radius() + other.radius();
     }
 
     static List<ZoneArcDraw> trace(List<ZoneDraw> discs) {

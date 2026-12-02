@@ -11,7 +11,7 @@
   move frame building onto the EDT.
 - One frame builder per domain type, dispatching through that type's visitor, or the sealed `Projectile`'s switch.
 - A builder and the painter of what it describes meet in `td.ui.render` records. A builder may read the painting
-  side's geometry and counts (`ZoneFrameBuilder.placeStanding` reads `GroundArt` and `ZoneDetails`), never paint; a
+  side's geometry and counts (`ZoneFrameBuilder.placeStanding` reads `ZonePieces`), never paint; a
   painter never calls a builder.
 - A new visual joins its family's sealed record (`EnemyOverlayDraw`, `TowerEffectDraw`), never a new `RenderFrame`
   list. What belongs to an enemy or a tower is added at its foot, right after it; what has a place of its own, there.

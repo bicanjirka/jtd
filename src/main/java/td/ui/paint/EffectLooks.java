@@ -54,6 +54,7 @@ public final class EffectLooks {
         ramps.put(EffectLook.STONE, ramp(color(EffectLook.STONE), new Color(0x9a8a74)));
         ramps.put(EffectLook.TAR, ramp(color(EffectLook.TAR), new Color(0x2a2230)));
         ramps.put(EffectLook.NUKE_TRAIL, ramp(new Color(0xc8f04a), color(EffectLook.NUKE_TRAIL), new Color(0x6a7060)));
+        ramps.put(EffectLook.HEALING_LIGHT, ramp(color(EffectLook.HEALING_LIGHT), ZoneLooks.color(ZoneLook.HEALING)));
         ramps.put(EffectLook.BURST_DETONATION,
                 ramp(color(EffectLook.BURST_DETONATION), color(EffectLook.BURST_DETONATION_DARK)));
         ramps.put(EffectLook.STORMCALLER_DETONATION,
@@ -145,6 +146,13 @@ public final class EffectLooks {
         colors.put(EffectLook.CURSE_BACKLASH, MarkerLooks.color(MarkerLook.BACKLASH));
         colors.put(EffectLook.NUKE_TRAIL, new Color(0x8a9a60));
         colors.put(EffectLook.STORM_CLOUD, new Color(0x3a4058));
+        colors.put(EffectLook.FALLOUT_MOTE, new Color(0xc8e860));
+        colors.put(EffectLook.HEALING_LIGHT, Tones.toward(ZoneLooks.color(ZoneLook.HEALING), Color.WHITE, 0.45f));
+        colors.put(EffectLook.HASTE_WIND, Tones.toward(ZoneLooks.color(ZoneLook.HASTE), Color.WHITE, 0.4f));
+        colors.put(EffectLook.RUNE_STONE, new Color(0x6a6a78));
+        colors.put(EffectLook.WARD_RUNE, Tones.toward(ZoneLooks.color(ZoneLook.WARD), Color.WHITE, 0.5f));
+        colors.put(EffectLook.BLINDING_GLINT, Tones.toward(MarkerLooks.color(MarkerLook.DISRUPTION), Color.WHITE, 0.7f));
+        colors.put(EffectLook.GRAVITY_MOTE, Tones.toward(ZoneLooks.color(ZoneLook.FIELD_GRAVITY), Color.WHITE, 0.45f));
         return colors;
     }
 }

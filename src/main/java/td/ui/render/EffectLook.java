@@ -90,5 +90,15 @@ public enum EffectLook implements ColorRole {
     /** The puffs a Nuke shell trails. */
     NUKE_TRAIL,
     /** The small storm a Thunderstrike falls from. */
-    STORM_CLOUD
+    STORM_CLOUD,
+    /** What stands on a zone: fallout's motes, healing ground's threads of light, haste ground's wind... */
+    FALLOUT_MOTE,
+    HEALING_LIGHT,
+    HASTE_WIND,
+    /** ...a ward mine's rune stone and its rune... */
+    RUNE_STONE,
+    WARD_RUNE,
+    /** ...a blinding field's glints, and the motes a Gravity field draws in. */
+    BLINDING_GLINT,
+    GRAVITY_MOTE
 }
