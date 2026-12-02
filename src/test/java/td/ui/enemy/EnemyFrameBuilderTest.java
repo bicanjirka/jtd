@@ -24,8 +24,6 @@ import td.ui.render.AffixPipsDraw;
 import td.ui.render.EnemyBarLook;
 import td.ui.render.EnemyBarsDraw;
 import td.ui.render.EnemyBodyDraw;
-import td.ui.render.EnemyEggDraw;
-import td.ui.render.EnemyEmissionDraw;
 import td.ui.render.EnemyOverlayDraw;
 import td.ui.render.EnemyRingDraw;
 import td.ui.render.MarkerLook;
@@ -33,29 +31,18 @@ import td.ui.render.RankBadgeDraw;
 import td.world.GameWorld;
 
 import java.util.List;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
+import static td.ui.enemy.EnemyFrameBuilds.contextWithStraightPath;
+import static td.ui.enemy.EnemyFrameBuilds.overlaysOf;
 
 class EnemyFrameBuilderTest {
-
-    private static GameWorld contextWithStraightPath() {
-        GameWorld context = WorldFixtures.newWorldOnBoard(1, 1001, 1001);
-        context.setPath(new Path(List.of(new Vec2(5, 5), new Vec2(105, 5))));
-        return context;
-    }
 
     private static EnemyBodyDraw bodyDrawAt(EnemyMob enemy, int gameTime, double alpha) {
         EnemyFrameBuilder builder = new EnemyFrameBuilder(gameTime, alpha);
         enemy.accept(builder);
         return (EnemyBodyDraw) builder.build().getFirst();
-    }
-
-    private static List<EnemyOverlayDraw> overlaysOf(EnemyMob enemy, int gameTime) {
-        EnemyFrameBuilder builder = new EnemyFrameBuilder(gameTime, 0.0);
-        enemy.accept(builder);
-        return builder.buildOverlays();
     }
 
     private static RankBadgeDraw badgeOf(EnemyMob enemy) {
@@ -248,13 +235,6 @@ class EnemyFrameBuilderTest {
         return enemy;
     }
 
-    private static EnemyEggDraw eggOf(EnemyMob enemy, int gameTime) {
-        return overlaysOf(enemy, gameTime).stream()
-                .filter(EnemyEggDraw.class::isInstance)
-                .map(EnemyEggDraw.class::cast)
-                .findFirst().orElseThrow();
-    }
-
     @Test
     void aHurtShieldedEnemyShowsItsShieldBarAboveItsHealthBar() {
         EnemyMob enemy = shielded(100, 100);
@@ -263,51 +243,4 @@ class EnemyFrameBuilderTest {
         assertThat(barsOf(enemy, 0).getFirst().bars()).extracting(EnemyBarsDraw.Bar::look)
                 .containsExactly(EnemyBarLook.SHIELD, EnemyBarLook.HEALTH);
     }
-
-    private static EnemyFrameBuilder builtAt(EnemyMob enemy, int gameTime, double seconds) {
-        EnemyFrameBuilder builder = new EnemyFrameBuilder(gameTime, 0.0, Optional.empty(), seconds);
-        enemy.accept(builder);
-        return builder;
-    }
-
-    @Test
-    void emissionsRunOnTheWallClockAndKeepToOneSeedForTheirEnemy() {
-        EnemyMob enemy = EnemyFixtures.plainMob(contextWithStraightPath(), 50000, 3);
-        enemy.applyEffect(Effect.burn(Damage.magic(100), DamageSink.none()));
-
-        EnemyEmissionDraw early = (EnemyEmissionDraw) builtAt(enemy, 0, 1.0).buildOverlays().getFirst();
-        EnemyEmissionDraw later = (EnemyEmissionDraw) builtAt(enemy, 0, 2.5).buildOverlays().getFirst();
-
-        assertThat(later.seconds()).isEqualTo(2.5f);
-        assertThat(later.seed()).isEqualTo(early.seed());
-    }
-
-    @Test
-    void aCloakedEnemysEmissionsAndEggGiveNothingAway() {
-        EnemyMob enemy = EnemyFixtures.plainMob(contextWithStraightPath(), 50000, 3);
-        enemy.applyEffect(Effect.invisible(100, DamageSink.none()));
-        enemy.applyEffect(Effect.poison(Damage.magic(1), DamageSink.none()));
-        enemy.applyEffect(Effect.shield(DamageUnits.ofPoints(1), 100, DamageSink.none()));
-        enemy.doTick(0);
-
-        int cloaked = EnemyBadgeFrameBuilder.CLOAK_FADE_DURATION_TICKS;
-
-        assertThat(eggOf(enemy, cloaked).alpha()).isZero();
-        assertThat(overlaysOf(enemy, cloaked)).filteredOn(EnemyEmissionDraw.class::isInstance)
-                .map(EnemyEmissionDraw.class::cast).allSatisfy(emission -> assertThat(emission.alpha()).isZero());
-    }
-
-    @Test
-    void aBurnStrongEnoughToRevealACloakedEnemyStillShows() {
-        EnemyMob enemy = EnemyFixtures.plainMob(contextWithStraightPath(), 50000, 3);
-        enemy.applyEffect(Effect.invisible(100, DamageSink.none()));
-        enemy.applyEffect(Effect.burn(Damage.magic(10000), DamageSink.none()));
-        enemy.doTick(0);
-
-        List<EnemyOverlayDraw> overlays = overlaysOf(enemy, EnemyBadgeFrameBuilder.CLOAK_FADE_DURATION_TICKS);
-
-        assertThat(overlays).filteredOn(EnemyEmissionDraw.class::isInstance).map(EnemyEmissionDraw.class::cast)
-                .singleElement().satisfies(flames -> assertThat(flames.alpha()).isEqualTo(1f));
-    }
-
 }

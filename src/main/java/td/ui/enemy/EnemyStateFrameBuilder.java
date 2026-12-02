@@ -1,0 +1,200 @@
+package td.ui.enemy;
+
+import td.effect.EffectKind;
+import td.effect.IceKind;
+import td.enemy.DefinedEnemyMob;
+import td.enemy.MobMoments.Moment;
+import td.ui.paint.MomentLength;
+import td.ui.render.EnemyBodyDraw;
+import td.ui.render.EnemyBurstDraw;
+import td.ui.render.EnemyBurstLook;
+import td.ui.render.EnemyEggDraw;
+import td.ui.render.EnemyIceDraw;
+import td.ui.render.EnemyTintDraw;
+import td.ui.render.EnemyTintLook;
+import td.ui.render.IceLook;
+
+import java.util.OptionalInt;
+import java.util.Set;
+
+/**
+ * Describes what a status makes of a live enemy's body: the washes over it, the ice round it, the shield's egg, either
+ * breaking, and a daze's sway; and how far what wraps the body reaches, which moves what is stacked above and below
+ * it. Each draw returns {@code null} when there is nothing to draw.
+ */
+final class EnemyStateFrameBuilder {
+
+    static final int SHIELD_FLASH_DURATION_TICKS = MomentLength.BLINK.ticks();
+    static final int SHIELD_POP_DURATION_TICKS = MomentLength.SHORT.ticks();
+    static final int ICE_SHARDS_DURATION_TICKS = MomentLength.SHORT.ticks();
+    private static final float DAZE_SWAY_RADIANS = 0.09f;
+    private static final float DAZE_SWAY_RATE = 5.5f;
+    /** What the egg adds to a body's radius across and up: a share of it, up to a limit so a boss's doesn't cover the lane. */
+    private static final float EGG_WIDTH_SHARE = 0.5f;
+    private static final float EGG_HEIGHT_SHARE = 0.72f;
+    private static final float EGG_MOST_WIDTH = 6f;
+    private static final float EGG_MOST_HEIGHT = 8.6f;
+    private static final float EGG_MARGIN = 2.5f;
+    /** Ice grows with a body up to this radius, then more slowly for the same reason. */
+    private static final float ICE_FULL_GROWTH_RADIUS = 12f;
+    private static final float ICE_LATER_GROWTH = 0.72f;
+    /** How far the egg's bottom sits from the centre, against its top. */
+    private static final float EGG_BOTTOM_SHARE = 0.92f;
+    /** How close the selection ring keeps to what it snaps around. */
+    private static final float SELECTION_RING_MARGIN = 2f;
+
+    private EnemyStateFrameBuilder() {
+    }
+
+    /** How far a daze sways the body off its heading, in radians. */
+    static double sway(Set<EffectKind> active, EnemyStatusSpot at) {
+        return active.contains(EffectKind.DAZED)
+                ? Math.sin(at.seconds() * DAZE_SWAY_RATE + at.seed()) * DAZE_SWAY_RADIANS
+                : 0.0;
+    }
+
+    /** How far the egg reaches either side of the middle of a body of {@code hull}. */
+    static float eggWidth(float hull) {
+        return hull + Math.min(hull * EGG_WIDTH_SHARE, EGG_MOST_WIDTH) + EGG_MARGIN;
+    }
+
+    /** How far the egg reaches above the middle of a body of {@code hull}. */
+    static float eggHeight(float hull) {
+        return hull + Math.min(hull * EGG_HEIGHT_SHARE, EGG_MOST_HEIGHT) + EGG_MARGIN;
+    }
+
+    /** The scale of the ice round a body of {@code hull}. */
+    static float iceScale(float hull) {
+        return hull <= ICE_FULL_GROWTH_RADIUS ? hull
+                : ICE_FULL_GROWTH_RADIUS + (hull - ICE_FULL_GROWTH_RADIUS) * ICE_LATER_GROWTH;
+    }
+
+    /** Which block of ice {@code mob} keeps. */
+    static int iceVariant(DefinedEnemyMob mob) {
+        return (int) Math.floorMod(mob.id(), EnemyStateArt.iceVariants());
+    }
+
+    /** How far above its middle what is on the body reaches, from {@code bare} without ice or egg. */
+    static float above(Set<EffectKind> active, float bare, int iceVariant, float iceScale, float eggHeight) {
+        float above = bare;
+        if (active.contains(EffectKind.FREEZE)) {
+            above = Math.max(above, EnemyStateArt.iceAbove(iceVariant, iceScale));
+        }
+        if (active.contains(EffectKind.SHIELD)) {
+            above = Math.max(above, eggHeight);
+        }
+        return above;
+    }
+
+    /** How far below its point what is on the body reaches, from {@code bare} without ice or egg. */
+    static float beneath(Set<EffectKind> active, float bare, int iceVariant, float iceScale, float eggHeight) {
+        float beneath = bare;
+        if (active.contains(EffectKind.FREEZE)) {
+            beneath = Math.max(beneath, EnemyStateArt.iceBeneath(iceVariant, iceScale));
+        }
+        if (active.contains(EffectKind.SHIELD)) {
+            beneath = Math.max(beneath, eggHeight * EGG_BOTTOM_SHARE);
+        }
+        return beneath;
+    }
+
+    /** How wide a ring round the body must be to clear its ice and its egg, from {@code bare} without them. */
+    static float ringRadius(Set<EffectKind> active, float bare, int iceVariant, float iceScale, float eggWidth,
+                            float eggHeight) {
+        float ringRadius = bare;
+        if (active.contains(EffectKind.FREEZE)) {
+            ringRadius = Math.max(ringRadius, EnemyStateArt.iceReach(iceVariant, iceScale) + SELECTION_RING_MARGIN);
+        }
+        if (active.contains(EffectKind.SHIELD)) {
+            ringRadius = Math.max(ringRadius, Math.max(eggWidth, eggHeight) + SELECTION_RING_MARGIN);
+        }
+        return ringRadius;
+    }
+
+    static EnemyTintDraw poisoned(Set<EffectKind> active, EnemyBodyDraw body, EnemyStatusSpot at) {
+        return active.contains(EffectKind.POISON) ? new EnemyTintDraw(body, EnemyTintLook.POISON, 1f, at.visibility()) : null;
+    }
+
+    static EnemyTintDraw chilled(DefinedEnemyMob mob, Set<EffectKind> active, EnemyBodyDraw body, EnemyStatusSpot at) {
+        return active.contains(EffectKind.CHILL)
+                ? new EnemyTintDraw(body, EnemyTintLook.CHILL, EnemyRisingFrameBuilder.fullness(mob, EffectKind.CHILL),
+                        at.visibility())
+                : null;
+    }
+
+    /** The tint the ice lays on the body it holds. */
+    static EnemyTintDraw frozen(DefinedEnemyMob mob, Set<EffectKind> active, EnemyBodyDraw body, EnemyStatusSpot at) {
+        return active.contains(EffectKind.FREEZE)
+                ? new EnemyTintDraw(body, tintOf(mob.appearance().lastIce()), 1f, at.visibility())
+                : null;
+    }
+
+    static EnemyIceDraw ice(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at, int iceVariant,
+                            float iceScale) {
+        return active.contains(EffectKind.FREEZE)
+                ? new EnemyIceDraw(iceLookOf(mob.appearance().lastIce()), at.x(), at.middle(), iceScale, iceVariant,
+                        at.seed(), at.seconds(), at.visibility())
+                : null;
+    }
+
+    static EnemyEggDraw egg(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at, float eggWidth,
+                            float eggHeight, int gameTime) {
+        return active.contains(EffectKind.SHIELD)
+                ? new EnemyEggDraw(at.x(), at.middle(), eggWidth, eggHeight, shieldFlash(mob, gameTime), at.seed(),
+                        at.seconds(), at.visibility())
+                : null;
+    }
+
+    /** The egg flying apart, for a moment after the shield broke. */
+    static EnemyBurstDraw shieldPop(DefinedEnemyMob mob, EnemyStatusSpot at, float eggWidth, float eggHeight,
+                                    int gameTime) {
+        OptionalInt broken = mob.moments().ticksSince(Moment.SHIELD_BROKEN, gameTime);
+        if (EnemyMomentFrameBuilder.within(broken, SHIELD_POP_DURATION_TICKS)) {
+            return new EnemyBurstDraw(EnemyBurstLook.SHIELD_POP, at.x(), at.middle(), eggWidth, eggHeight,
+                    (float) broken.getAsInt() / SHIELD_POP_DURATION_TICKS, at.seed(), at.visibility());
+        }
+        return null;
+    }
+
+    /** The ice splintering, for a moment after it thawed. */
+    static EnemyBurstDraw thaw(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at, float eggWidth,
+                               float eggHeight, int gameTime) {
+        OptionalInt thawed = mob.moments().effectLostWithin(EffectKind.FREEZE, gameTime, ICE_SHARDS_DURATION_TICKS);
+        if (thawed.isPresent() && !active.contains(EffectKind.FREEZE)) {
+            return new EnemyBurstDraw(shardsOf(mob.appearance().lastIce()), at.x(), at.middle(), eggWidth, eggHeight,
+                    (float) thawed.getAsInt() / ICE_SHARDS_DURATION_TICKS, at.seed(), at.visibility());
+        }
+        return null;
+    }
+
+    private static float shieldFlash(DefinedEnemyMob mob, int gameTime) {
+        OptionalInt hit = mob.moments().ticksSince(Moment.SHIELD_HIT, gameTime);
+        return EnemyMomentFrameBuilder.within(hit, SHIELD_FLASH_DURATION_TICKS)
+                ? 1f - (float) hit.getAsInt() / SHIELD_FLASH_DURATION_TICKS
+                : 0f;
+    }
+
+    private static IceLook iceLookOf(IceKind ice) {
+        return switch (ice) {
+            case FROST -> IceLook.FROST;
+            case RUBY -> IceLook.RUBY;
+            case SHADE -> IceLook.SHADE;
+        };
+    }
+
+    private static EnemyTintLook tintOf(IceKind ice) {
+        return switch (ice) {
+            case FROST -> EnemyTintLook.FREEZE;
+            case RUBY -> EnemyTintLook.RUBY_FREEZE;
+            case SHADE -> EnemyTintLook.SHADE_FREEZE;
+        };
+    }
+
+    private static EnemyBurstLook shardsOf(IceKind ice) {
+        return switch (ice) {
+            case FROST -> EnemyBurstLook.ICE_SHARDS;
+            case RUBY -> EnemyBurstLook.RUBY_SHARDS;
+            case SHADE -> EnemyBurstLook.SHADE_SHARDS;
+        };
+    }
+}

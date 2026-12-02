@@ -15,9 +15,10 @@
   a part moving within the stride, never a turn or size of the whole body.
 - A being dies by its material (stones apart, a soft body sinking, wings fading), within its own pose: no live
   drawing.
-- `EnemyEffects` alone paints what an effect draws on an enemy, one draw record per effect.
+- What an effect draws on an enemy is built by the frame builder of its place (`SignPlace.of`) and painted by that
+  place's art, one draw record per effect.
 - A bar under an enemy is a row in `EnemyBarsFrameBuilder.bars` and a colour in `EnemyLooks.barColor`, with no
   drawing of its own beyond the `BarMark` past its end.
 - An effect kind's look: a `MarkerLook` (its case in `EnemyFrameBuilder.markerLookFor`, its row in
-  `td.ui.paint.MarkerLooks`) if it has a picture of its own, else at most one dot by `EnemyFrameBuilder.dotFor`, which
+  `td.ui.paint.MarkerLooks`) if it has a picture of its own, else at most one dot by `EnemySignFrameBuilder.dotFor`, which
   says only its group (the Info pane says which effect); its icon a row in `td.ui.paint.EffectPictograms`.

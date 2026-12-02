@@ -63,7 +63,7 @@ worked on, not as a job of its own. The delegates' findings are in `docs/plans/s
 **Where and approach,** each small enough to do in passing when its file is open:
 - Frame builders read the painting side's geometry (`ZoneFrameBuilder.placeStanding` reads `GroundArt.pieces`;
   `MortarEffectFrameBuilder`, `ScorcherEffectFrameBuilder`, `AerieEffectFrameBuilder`, `TowerSpriteFrameBuilder` and
-  `EnemyFrameBuilder` read `*Foundation`, `*Art` and `EnemyEffects` constants). An AWT-free geometry table both sides
+  `EnemyStateFrameBuilder` read `*Foundation`, `*Art` and `EnemyStateArt` constants). An AWT-free geometry table both sides
   read would let the rule say a builder never touches the painting side.
 - `FakeEnemyMob` (462 lines) stays whole until `TargetSelector.selectFrom`, `TargetQuery.matching`,
   `HitContext.target` and `ProcPayload.run` take the enemy's narrow interfaces (reports `Package_20.md`, and
@@ -329,7 +329,7 @@ stack of Toll, a small flash on an enemy the Sundial's shadow hits (larger insid
 rune glowing hotter while it holds an enemy past a plain field's Toll. The stone, its field, the veil, the knell and
 the Toll ring all draw.
 
-- **Where:** `td.ui.enemy.EnemyFrameBuilder` (the Toll ring), `td.ui.tower.ObeliskEffectFrameBuilder.add`,
+- **Where:** `td.ui.enemy.EnemySignFrameBuilder` (the Toll ring), `td.ui.tower.ObeliskEffectFrameBuilder.add`,
   `td.ui.tower.TowerSpriteFrameBuilder.poseOf(ObeliskTower, int)`, `td.ui.tower.ObeliskFoundation.obelisk`.
 - **Approach:** the ripple and the flash follow the timed-visual idiom: the enemy records the tick it last gained a
   stack and the tower the tick and place of each shadow hit, answered as an `OptionalInt`; Deep Toll's glow is a

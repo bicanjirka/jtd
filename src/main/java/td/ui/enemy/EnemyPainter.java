@@ -50,7 +50,7 @@ public final class EnemyPainter {
         switch (enemy) {
             case EnemyBodyDraw body -> EnemySprites.paint(g2, body, light);
             case EnemyFadeDraw fade -> paintEnemyFade(g2, fade, light);
-            case EnemyEmissionDraw emission -> EnemyEffects.paintEmission(g2, emission);
+            case EnemyEmissionDraw emission -> EnemyRisingArt.paintEmission(g2, emission);
         }
     }
 
@@ -58,18 +58,18 @@ public final class EnemyPainter {
         switch (overlay) {
             case EnemyRingDraw ring -> paintEnemyRing(g2, ring);
             case EffectPulseDraw pulse -> EnemyPulsePainter.paint(g2, pulse);
-            case EnemyIceDraw ice -> EnemyEffects.paintIce(g2, ice);
+            case EnemyIceDraw ice -> EnemyStateArt.paintIce(g2, ice);
             case MissMarkDraw miss -> this.marks.paintMissMark(g2, miss);
             case EnemyBarsDraw bars -> this.marks.paintEnemyBars(g2, bars);
-            case EnemyDotsDraw dots -> this.marks.paintEnemyDots(g2, dots);
+            case EnemyDotsDraw dots -> EnemySignArt.paintEnemyDots(g2, dots);
             case RankBadgeDraw badge -> this.marks.paintRankBadge(g2, badge);
             case AffixPipsDraw pips -> this.marks.paintAffixPips(g2, pips);
-            case EnemyEggDraw egg -> EnemyEffects.paintEgg(g2, egg);
-            case EnemyBurstDraw burst -> EnemyEffects.paintBurst(g2, burst);
-            case EnemyEmissionDraw emission -> EnemyEffects.paintEmission(g2, emission);
-            case EnemyTintDraw tint -> EnemyEffects.paintTint(g2, tint);
-            case TollMarkDraw toll -> this.marks.paintTollMark(g2, toll);
-            case SilenceMarkDraw silence -> this.marks.paintSilenceMark(g2, silence);
+            case EnemyEggDraw egg -> EnemyStateArt.paintEgg(g2, egg);
+            case EnemyBurstDraw burst -> EnemyStateArt.paintBurst(g2, burst);
+            case EnemyEmissionDraw emission -> EnemyRisingArt.paintEmission(g2, emission);
+            case EnemyTintDraw tint -> EnemyStateArt.paintTint(g2, tint);
+            case TollMarkDraw toll -> EnemySignArt.paintTollMark(g2, toll);
+            case SilenceMarkDraw silence -> EnemySignArt.paintSilenceMark(g2, silence);
             case CastReleaseDraw release -> EnemyPulsePainter.paint(g2, release);
         }
     }

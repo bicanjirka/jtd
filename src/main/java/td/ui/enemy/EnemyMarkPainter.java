@@ -10,12 +10,9 @@ import td.ui.paint.TermIconPainter;
 import td.ui.render.AffixPip;
 import td.ui.render.AffixPipsDraw;
 import td.ui.render.EnemyBarsDraw;
-import td.ui.render.EnemyDotsDraw;
 import td.ui.render.MarkerLook;
 import td.ui.render.MissMarkDraw;
 import td.ui.render.RankBadgeDraw;
-import td.ui.render.SilenceMarkDraw;
-import td.ui.render.TollMarkDraw;
 
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
@@ -25,22 +22,16 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
-import java.awt.geom.Arc2D;
-import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
-import java.awt.geom.RoundRectangle2D;
 
 /**
- * Paints the signals over an enemy: its rank badge, affix pips, bars, effect dots, the Toll ring, the Silence mark
- * and a dodged hit's "miss".
+ * Paints the signals over an enemy: its rank badge, affix pips, bars and a dodged hit's "miss".
  */
 final class EnemyMarkPainter {
 
-    private static final float ENEMY_DOT_RADIUS = 1.3f;
-    private static final float ENEMY_DOT_SPACING = 4.1f;
     /** Set on screen at the default window; below that zoom a bar shrinks with the board. */
     private static final float ENEMY_BAR_HEIGHT = 1.64f;
     private static final float ENEMY_BAR_GAP = 0.82f;
@@ -57,12 +48,6 @@ final class EnemyMarkPainter {
     private static final float AFFIX_NOTCH_OUTER = 1.45f;
     private static final float AFFIX_NOTCH_WIDTH = 0.3f;
     private static final double AFFIX_NOTCH_SPREAD_RADIANS = Math.toRadians(34);
-    private static final int TOLL_SEGMENT_DEGREES = 60;
-    private static final int TOLL_SEGMENT_STEP = 72;
-    private static final float TOLL_STROKE = 1.3f;
-    private static final float TOLL_FULL_STROKE = 1.9f;
-    private static final float TOLL_UNLIT_SHARE = 0.22f;
-    private static final Color SILENCE_INK = new Color(0x0d0e10);
     private static final Font MISS_MARK_FONT = Hud.LABEL_FONT.deriveFont(10f);
     private static final String MISS_TEXT = "miss";
     private static final float MISS_MARK_RISE = 10f;
@@ -129,48 +114,6 @@ final class EnemyMarkPainter {
         g2.setStroke(before);
     }
 
-    /** One segment of the ring per stack, lit as each lands, from the top round clockwise. */
-    void paintTollMark(Graphics2D g2, TollMarkDraw toll) {
-        Stroke defaultStroke = g2.getStroke();
-        Color lit = MarkerLooks.color(MarkerLook.TOLL);
-        g2.setStroke(new BasicStroke(toll.full() ? TOLL_FULL_STROKE : TOLL_STROKE, BasicStroke.CAP_BUTT,
-                BasicStroke.JOIN_ROUND));
-        float r = toll.radius();
-        int segments = 360 / TOLL_SEGMENT_STEP;
-        for (int i = 0; i < segments; i++) {
-            float alpha = i < toll.filled() ? toll.alpha() : toll.alpha() * TOLL_UNLIT_SHARE;
-            g2.setColor(ColorAlpha.scaleAlpha(lit, alpha));
-            int start = 90 - i * TOLL_SEGMENT_STEP - (TOLL_SEGMENT_STEP - TOLL_SEGMENT_DEGREES) / 2;
-            g2.draw(new Arc2D.Float(toll.x() - r, toll.y() - r, r * 2, r * 2, start, -TOLL_SEGMENT_DEGREES, Arc2D.OPEN));
-        }
-        g2.setStroke(defaultStroke);
-    }
-
-    /** A speech mark in Silence's colour, outlined dark and struck through. */
-    void paintSilenceMark(Graphics2D g2, SilenceMarkDraw silence) {
-        float s = silence.size();
-        float x = silence.x();
-        float y = silence.y();
-        Area bubble = new Area(new RoundRectangle2D.Float(x - s * 0.5f, y - s * 0.41f, s, s * 0.68f, s * 0.36f,
-                s * 0.36f));
-        Path2D.Float tail = new Path2D.Float();
-        tail.moveTo(x - s * 0.23f, y + s * 0.23f);
-        tail.lineTo(x - s * 0.05f, y + s * 0.23f);
-        tail.lineTo(x - s * 0.27f, y + s * 0.5f);
-        tail.closePath();
-        bubble.add(new Area(tail));
-        Stroke defaultStroke = g2.getStroke();
-        g2.setColor(ColorAlpha.scaleAlpha(SILENCE_INK, silence.alpha()));
-        g2.setStroke(new BasicStroke(s * 0.18f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.draw(bubble);
-        g2.setColor(ColorAlpha.scaleAlpha(MarkerLooks.color(MarkerLook.SILENCED), silence.alpha()));
-        g2.fill(bubble);
-        g2.setColor(ColorAlpha.scaleAlpha(SILENCE_INK, silence.alpha()));
-        g2.setStroke(new BasicStroke(s * 0.16f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.draw(new Line2D.Float(x - s * 0.34f, y + s * 0.16f, x + s * 0.34f, y - s * 0.34f));
-        g2.setStroke(defaultStroke);
-    }
-
     /** One dark track behind every bar, so the stack reads as one element on any floor; each fill shrinks to the left. */
     void paintEnemyBars(Graphics2D g2, EnemyBarsDraw bars) {
         float left = bars.x() - bars.width() / 2f;
@@ -212,15 +155,6 @@ final class EnemyMarkPainter {
             g2.setStroke(new BasicStroke(BAR_MARK_STROKE));
             g2.draw(diamond);
             g2.setStroke(saved);
-        }
-    }
-
-    void paintEnemyDots(Graphics2D g2, EnemyDotsDraw dots) {
-        float left = dots.x() - ENEMY_DOT_SPACING * (dots.dots().size() - 1) / 2f;
-        for (int i = 0; i < dots.dots().size(); i++) {
-            g2.setColor(ColorAlpha.scaleAlpha(EnemyLooks.dotColor(dots.dots().get(i)), dots.alpha()));
-            g2.fill(new Ellipse2D.Float(left + ENEMY_DOT_SPACING * i - ENEMY_DOT_RADIUS, dots.y() - ENEMY_DOT_RADIUS,
-                    ENEMY_DOT_RADIUS * 2, ENEMY_DOT_RADIUS * 2));
         }
     }
 }
