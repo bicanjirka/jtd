@@ -74,8 +74,8 @@ final class WorkSprites {
         }
     };
 
-    /** Each shadow's box by its spread, for the board's scale of the last one asked. */
-    private static final Rectangle2D[] SHADOW_BOXES = new Rectangle2D[ShadowLook.STEPS * 2];
+    /** Each shadow's box, by whether it is ringed and by its spread; for the board's scale of the last one asked. */
+    private static final Rectangle2D[][] SHADOW_BOXES = new Rectangle2D[2][ShadowLook.STEPS * 2];
 
     private static int shadowBoxScale;
     private static long paintStart;
@@ -142,33 +142,47 @@ final class WorkSprites {
         Squash squash = Squash.of(tower);
         int spread = (int) Math.round(WorkFooting.footprint(tower.tier()) * squash.wide() * ShadowLook.STEPS);
         double footprint = spread / (double) ShadowLook.STEPS;
-        Rectangle2D box = shadowBox(spread, scale);
-        Stamps.paint(g2, new ShadowLook(spread, scale, light), tower.centerX(), tower.centerY(), box.getMinX(),
-                box.getMinY(), box.getMaxX(), box.getMaxY(), g -> BeingPainter.paint(g, new Being(List.of(), 0, footprint), 0, scale, light, SEED));
+        boolean sanctuary = tower.life().sanctuary();
+        Rectangle2D box = shadowBox(spread, scale, sanctuary);
+        Stamps.paint(g2, new ShadowLook(spread, scale, light, sanctuary), tower.centerX(), tower.centerY(), box.getMinX(),
+                box.getMinY(), box.getMaxX(), box.getMaxY(), g -> {
+                    BeingPainter.paint(g, new Being(List.of(), 0, footprint), 0, scale, light, SEED);
+                    if (sanctuary) {
+                        WorkLifeArt.sanctuary(g, footprint, scale);
+                    }
+                });
     }
 
     /**
-     * What a shadow spreading {@code spread} steps holds at {@code scale}, in board pixels round the tower's centre: only
-     * the flat ellipse it is, so placing it blends no empty square round it.
+     * What a shadow spreading {@code spread} steps holds at {@code scale}, a sheltering ring with it or not, in board
+     * pixels round the tower's centre: only the flat ellipse it is, so placing it blends no empty square round it.
      */
-    private static Rectangle2D shadowBox(int spread, int scale) {
+    private static Rectangle2D shadowBox(int spread, int scale, boolean sanctuary) {
         if (scale != shadowBoxScale) {
-            Arrays.fill(SHADOW_BOXES, null);
+            Arrays.fill(SHADOW_BOXES[0], null);
+            Arrays.fill(SHADOW_BOXES[1], null);
             shadowBoxScale = scale;
         }
-        int at = Math.clamp(spread, 0, SHADOW_BOXES.length - 1);
-        Rectangle2D kept = SHADOW_BOXES[at];
+        int at = Math.clamp(spread, 0, SHADOW_BOXES[0].length - 1);
+        Rectangle2D kept = SHADOW_BOXES[sanctuary ? 1 : 0][at];
         if (kept != null) {
             return kept;
         }
         double footprint = at / (double) ShadowLook.STEPS;
         Rectangle2D box = BeingPainter.bounds(new Being(List.of(), 0, footprint), new Rectangle2D.Double(), 0, scale);
-        SHADOW_BOXES[at] = box;
+        if (sanctuary) {
+            double ring = WorkLifeArt.sanctuaryReach(footprint) * scale;
+            box.add(new Rectangle2D.Double(-ring, -ring, 2 * ring, 2 * ring));
+        }
+        SHADOW_BOXES[sanctuary ? 1 : 0][at] = box;
         return box;
     }
 
-    /** One kept shadow: how far it spreads in steps, the board's scale, and the light it falls in. */
-    private record ShadowLook(int spread, int scale, SceneLight light) {
+    /**
+     * One kept shadow: how far it spreads in steps, the board's scale, the light it falls in, and whether a sheltering
+     * light rings it, which rides in the shadow's own picture so it costs no placing of its own.
+     */
+    private record ShadowLook(int spread, int scale, SceneLight light, boolean sanctuary) {
 
         static final int STEPS = 32;
     }

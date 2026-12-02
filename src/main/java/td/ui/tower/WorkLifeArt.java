@@ -6,7 +6,7 @@ import td.ui.being.BeingPart;
 import td.ui.being.BeingSketch;
 import td.ui.being.BeingStamps;
 import td.ui.being.Placement;
-import td.ui.paint.GroundMarks;
+import td.ui.paint.ColorAlpha;
 import td.ui.paint.RoleColors;
 import td.ui.paint.SceneLight;
 import td.ui.render.EffectLook;
@@ -15,8 +15,10 @@ import td.ui.render.TowerLife;
 import td.ui.render.TowerPose;
 import td.ui.render.TowerSpriteDraw;
 
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.geom.Ellipse2D;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -83,8 +85,10 @@ final class WorkLifeArt {
     private static final double TAUGHT_RATE = 2.6;
     /** The faint ring of a sheltering light on the footing, a share of the footing's reach and as strong as this. */
     private static final Color SANCTUARY = new Color(0xfff0c8);
-    private static final float SANCTUARY_SHARE = 0.82f;
+    private static final double SANCTUARY_SHARE = 1.12;
     private static final float SANCTUARY_ALPHA = 0.55f;
+    private static final double SANCTUARY_HALO = 0.05;
+    private static final double SANCTUARY_LINE = 0.016;
 
     private WorkLifeArt() {
     }
@@ -114,10 +118,6 @@ final class WorkLifeArt {
         if (life.lit()) {
             lit(g2, tower, work, lamps, head, scale);
         }
-        if (life.sanctuary()) {
-            GroundMarks.ring(g2, tower.centerX(), (float) (tower.centerY() - LIFT * WorkFooting.top(tower.tier()) * scale),
-                    (float) (WorkFooting.footprint(tower.tier()) * SANCTUARY_SHARE), scale, SANCTUARY, SANCTUARY_ALPHA);
-        }
         if (life.taught()) {
             double twinkle = TAUGHT_LOW + (1 - TAUGHT_LOW) * Math.abs(Math.sin(tower.lifeSeconds() * TAUGHT_RATE));
             LampArt.star(g2, TAUGHT, tower.centerX(),
@@ -130,6 +130,26 @@ final class WorkLifeArt {
     private static Color whitened(Color colour) {
         Color white = BeingPainter.mix(colour, Color.WHITE, ACT_WHITE);
         return new Color(white.getRed(), white.getGreen(), white.getBlue(), colour.getAlpha());
+    }
+
+    /** How far out the ring a sheltering light lays round a footing {@code footprint} cells wide reaches, in cells. */
+    static double sanctuaryReach(double footprint) {
+        return footprint * SANCTUARY_SHARE + SANCTUARY_HALO;
+    }
+
+    /**
+     * The ring a sheltering light lays on the ground round a footing {@code footprint} cells wide, in a picture at the
+     * footing's centre: a hairline over a faint halo.
+     */
+    static void sanctuary(Graphics2D g, double footprint, int scale) {
+        double r = footprint * SANCTUARY_SHARE * scale;
+        Ellipse2D.Double ring = new Ellipse2D.Double(-r, -r, 2 * r, 2 * r);
+        g.setStroke(new BasicStroke((float) (SANCTUARY_HALO * scale)));
+        g.setColor(ColorAlpha.withAlpha(SANCTUARY, Math.round(255 * SANCTUARY_ALPHA * 0.25f)));
+        g.draw(ring);
+        g.setStroke(new BasicStroke((float) Math.max(1.0, SANCTUARY_LINE * scale)));
+        g.setColor(ColorAlpha.withAlpha(SANCTUARY, Math.round(255 * SANCTUARY_ALPHA)));
+        g.draw(ring);
     }
 
     private static float lampX(TowerSpriteDraw tower, Lamp lamp, Placement head, double cos, double sin, int scale) {
