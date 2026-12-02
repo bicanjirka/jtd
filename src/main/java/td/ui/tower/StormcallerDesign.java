@@ -56,8 +56,13 @@ final class StormcallerDesign implements WorkDesign {
     private static final Color ARC_GLOW = BurstWorks.strength(new Color(0x9ab8ff), 128);
     private static final Color CLOUD = new Color(0x8e96b8);
     private static final double ASLEEP_BALL = 0.5;
+    /** A full ability waiting swells the ball white by this much. */
+    private static final double CHARGED_BALL = 1.12;
+    /** The trim capping the coil under its ball, from Tier II. */
+    private static final int TRIM_FROM = 2;
 
     private final Map<ArcKey, WorkMark> marks = BurstWorks.marks();
+    private final Map<Integer, WorkMark> charged = BurstWorks.marks();
 
     /** The coil's measures at a tier, in cells: its footing's top, how thick, how tall, its ball's height and size. */
     private record Coil(int tier, double z, double k, int tall, double height, double top, double ball) {
@@ -100,6 +105,10 @@ final class StormcallerDesign implements WorkDesign {
             rings(body, c, sparks);
         } else {
             collars(body, c, sparks);
+        }
+        if (c.tier() >= TRIM_FROM) {
+            double cap = c.z() + c.height();
+            body.limb(0, 0, cap - 0.01, 0.1 * c.k(), 0, 0, cap + 0.012, 0.098 * c.k(), WorkFooting.trim(c.tier()));
         }
         ball(body, c, pose.step() % PHASES, pose.stance());
         if (pose.has(TowerCue.THUNDERSTRIKE)) {
@@ -192,6 +201,9 @@ final class StormcallerDesign implements WorkDesign {
         Lamp ball = Lamp.glow(0, 0, c.top(), Math.min(0.28 * c.k(), BurstWorks.IDLE_REACH), STORMCALLER);
         if (live.has(TowerCue.CHARGED)) {
             ball = ball.lit(CHARGED, 0.55 * c.k()).withFlame(Lamp.Flame.PILOT);
+            if (pose.step() % PHASES == 0) {
+                on.add(BurstWorks.kept(this.charged, c.tier(), StormcallerDesign::chargedBuilt));
+            }
         }
         if (pose.step() % PHASES == LETTING_GO) {
             ball = ball.lit(STORMCALLER, LampArt.MOST_REACH);
@@ -210,6 +222,14 @@ final class StormcallerDesign implements WorkDesign {
             }
         }
         return WorkDress.of(on, lamps);
+    }
+
+    /** A full ability waiting: the ball of {@code tier} swollen white. */
+    private static WorkMark chargedBuilt(int tier) {
+        Coil c = Coil.of(tier);
+        BeingSketch m = new BeingSketch();
+        m.lamp(0, 0, c.top(), c.ball() * CHARGED_BALL, Color.WHITE);
+        return WorkMark.over(BurstWorks.done(m));
     }
 
     private WorkMark arcs(Coil c, int count, int arcPose) {

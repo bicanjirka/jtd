@@ -14,6 +14,7 @@ import td.ui.render.TowerSpriteDraw;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The Hexer's work: a ball of violet glass in brass claws on a dark drum, a mote turning inside it. The hexes it owns
@@ -37,6 +38,12 @@ final class HexerDesign implements WorkDesign {
     private static final double MOTE_RING = 0.5;
     private static final double MOTE_REACH = 0.08;
     private static final int CANDLES = 5;
+    private static final double CANDLE_GLOW = 0.1;
+    private static final double CANDLE_ALPHA = 0.4;
+    /** A cast turns the glass this far to the hex's colour. */
+    private static final double CAST_TINT = 0.8;
+    /** A full ability waiting fills the glass with a pale light this share of it wide. */
+    private static final double CHARGED_CORE = 0.55;
 
     private static final Color HEXER = TowerLooks.color(TowerLook.HEXER);
     private static final Color DARK = new Color(0x5a5072);
@@ -50,6 +57,8 @@ final class HexerDesign implements WorkDesign {
     private static final double GLASS_ALPHA = 0.42;
     private static final double GLASS_AHEAD = 0.3;
     private static final double ASLEEP_MOTE = 0.45;
+
+    private final Map<Integer, WorkMark> charged = BurstWorks.marks();
 
     /** The orb's measures at a tier, in cells: its footing's top, how thick, its drum's height, its ball and top. */
     private record Orb(int tier, double z, double k, double height, double ball, double top) {
@@ -65,9 +74,14 @@ final class HexerDesign implements WorkDesign {
         }
     }
 
+    /** Whether the claws are open, and the hex a cast flares the glass in, as one step. */
     @Override
     public int stepOf(TowerPose pose) {
-        return pose.recoil() > OPEN_PAST ? 1 : 0;
+        return (pose.recoil() > OPEN_PAST ? 1 : 0) + 2 * pose.beat();
+    }
+
+    private static int castOf(WorkPose pose) {
+        return pose.step() / 2;
     }
 
     @Override
@@ -78,7 +92,7 @@ final class HexerDesign implements WorkDesign {
         body.drum(0, 0, o.z(), o.z() + o.height(), 0.15 * o.k(), 0.12 * o.k(), DARK,
                 BeingPainter.mix(DARK, Color.WHITE, 0.16));
         int claws = pose.great() ? 4 : 3;
-        double open = pose.step();
+        double open = pose.step() % 2;
         Color trim = WorkFooting.trim(o.tier());
         for (int i = 0; i < claws; i++) {
             double a = Math.toRadians(90 + 360.0 * i / claws);
@@ -94,6 +108,7 @@ final class HexerDesign implements WorkDesign {
             for (int i = 0; i < CANDLES; i++) {
                 double a = Math.toRadians(54 + 360.0 * i / CANDLES);
                 body.lamp(0.32 * Math.cos(a), 0.32 * Math.sin(a), o.z() + 0.04, 0.035, MOTE);
+                body.halo(0.32 * Math.cos(a), 0.32 * Math.sin(a), o.z() + 0.04, CANDLE_GLOW, HEXER, CANDLE_ALPHA);
             }
         }
         return Work.of(BurstWorks.done(body), WorkAnchors.topped(o.top() + o.ball()), WorkFooting.footprint(o.tier()))
@@ -118,13 +133,13 @@ final class HexerDesign implements WorkDesign {
     }
 
     /**
-     * The glass, tinted by its first hex, the wisps of each hex it owns flowing in it, built along {@code +x}: the head
-     * that turns. Asleep with no hex in it, its mote lies at the bottom.
+     * The glass, tinted by its first hex or turned the colour of the hex it casts, the wisps of each hex it owns flowing
+     * in it, built along {@code +x}: the head that turns. Asleep, its mote lies at the bottom.
      */
     private static Being glass(WorkPose pose, Orb o) {
         BeingSketch head = new BeingSketch();
         List<Color> hexes = hexes(pose);
-        if (hexes.isEmpty() && !pose.has(TowerCue.HEX_BACKLASH) && pose.stance() == WorkPose.Stance.ASLEEP) {
+        if (pose.stance() == WorkPose.Stance.ASLEEP) {
             head.lamp(0, 0.02, o.top() - o.ball() * 0.55, 0.065 * o.k(), BeingPainter.mix(MOTE, DARK, ASLEEP_MOTE));
         }
         for (Color hex : hexes) {
@@ -133,7 +148,8 @@ final class HexerDesign implements WorkDesign {
         if (pose.has(TowerCue.HEX_BACKLASH)) {
             wisps(head, o, 1, -1, BACKLASH);
         }
-        Color tint = hexes.isEmpty() ? HEXER : BeingPainter.mix(HEXER, hexes.getFirst(), GLASS_TINT);
+        Color tint = castOf(pose) > 0 ? BeingPainter.mix(HEXER, castColour(castOf(pose)), CAST_TINT)
+                : hexes.isEmpty() ? HEXER : BeingPainter.mix(HEXER, hexes.getFirst(), GLASS_TINT);
         if (turning(pose)) {
             // Sorted ahead of what is in it only along the eye, which a turned head no longer looks along.
             head.sheer(0, 0, o.top(), o.ball(), tint, GLASS_ALPHA);
@@ -164,7 +180,7 @@ final class HexerDesign implements WorkDesign {
         List<Lamp> lamps = new ArrayList<>(4);
         Color glow = hexes.isEmpty() ? HEXER : hexes.getFirst();
         double reach = Math.min(0.28 * o.k(), BurstWorks.IDLE_REACH);
-        if (pose.step() > 0) {
+        if (pose.step() % 2 > 0) {
             reach = 0.5;
         }
         Color cast = castColour(live.beat());
@@ -176,14 +192,23 @@ final class HexerDesign implements WorkDesign {
         if (pose.has(TowerCue.HEX_BACKLASH)) {
             lamps.add(Lamp.glow(0, o.ball() * 0.5, o.top() - o.ball() * 0.6, 0.24, BACKLASH));
         }
+        List<WorkMark> on = List.of();
         if (live.has(TowerCue.CHARGED)) {
+            on = List.of(BurstWorks.kept(this.charged, o.tier(), HexerDesign::chargedBuilt));
             lamps.add(Lamp.glow(0, 0, o.top(), 0.5, CHARGED).withFlame(Lamp.Flame.PILOT));
         }
         if (pose.stance() == WorkPose.Stance.AWAKE) {
-            int motes = live.stacks() + (hexes.isEmpty() && !pose.has(TowerCue.HEX_BACKLASH) ? 1 : 0);
-            motes(lamps, o, motes, tower.lifeSeconds());
+            motes(lamps, o, live.stacks() + 1, tower.lifeSeconds());
         }
-        return WorkDress.of(List.of(), lamps);
+        return WorkDress.of(on, lamps);
+    }
+
+    /** A full ability waiting: a pale light filling the glass of {@code tier}. */
+    private static WorkMark chargedBuilt(int tier) {
+        Orb o = Orb.of(tier);
+        BeingSketch m = new BeingSketch();
+        m.lamp(0, 0, o.top(), o.ball() * CHARGED_CORE, CHARGED);
+        return WorkMark.over(BurstWorks.done(m));
     }
 
     /** {@code count} motes circling in the glass, evenly apart: the one it always holds, and one for each Soul. */
