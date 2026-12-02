@@ -36,6 +36,7 @@ td/balance/PlayRecord$Result.livesLost
 td/balance/PlayRecord$Result.won
 td/tower/ComposedTower.isDisrupted
 td/tower/TowerAppearance.isDisrupted
+td/ui/board/BoardLightClock.falloff
 
 # Catalogue checks: a test walks every entry through them.
 td/ui/sheet/StatLooks.all
