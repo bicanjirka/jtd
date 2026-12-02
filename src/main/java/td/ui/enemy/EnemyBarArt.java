@@ -52,7 +52,11 @@ final class EnemyBarArt {
     private static final float MARK_STROKE = 0.55f;
     private static final Color EDGE = new Color(0x14161a);
 
-    private record Look(EnemyBarLook look, int widthSteps, int filled, EnemyBarsDraw.BarMark mark) {
+    private record Look(EnemyBarLook look, int rgb, Steps steps, EnemyBarsDraw.BarMark mark) {
+    }
+
+    /** How wide a bar is and how much of it is filled, each in its own steps. */
+    private record Steps(int width, int filled) {
     }
 
     private EnemyBarArt() {
@@ -76,7 +80,8 @@ final class EnemyBarArt {
         float top = bars.y();
         for (EnemyBarsDraw.Bar bar : bars.bars()) {
             float height = heightOf(bar.look());
-            Look look = new Look(bar.look(), widthSteps, filledSteps(bar.fill()), bar.mark());
+            Look look = new Look(bar.look(), EnemyLooks.barColor(bar).getRGB(), new Steps(widthSteps, filledSteps(bar.fill())),
+                    bar.mark());
             float reach = reachOf(bar.look(), half);
             float middle = top + height / 2f;
             // a sheath lies right on the capsule under it
@@ -102,8 +107,8 @@ final class EnemyBarArt {
     }
 
     private static void draw(Graphics2D g, Look look, float half) {
-        float fill = look.filled() / (float) FILL_STEPS;
-        Color color = EnemyLooks.barColor(look.look());
+        float fill = look.steps().filled() / (float) FILL_STEPS;
+        Color color = new Color(look.rgb(), true);
         switch (look.look()) {
             case HEALTH -> capsule(g, half, fill, color);
             case SHIELD -> sheath(g, half, fill, color);

@@ -1,6 +1,7 @@
 package td.ui.render;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The bars under a live enemy, stacked downward on one track.
@@ -12,12 +13,22 @@ import java.util.List;
  */
 public record EnemyBarsDraw(float x, float y, float width, float alpha, List<Bar> bars) implements EnemyOverlayDraw {
 
-    /** One bar: what it measures, how full it is from {@code 0} to {@code 1}, and the mark past its end. */
-    public record Bar(EnemyBarLook look, float fill, BarMark mark) {
+    /**
+     * One bar: what it measures, how full it is from {@code 0} to {@code 1}, and the mark past its end.
+     *
+     * @param gives the status a cast gives, whose colour its thread takes; empty for every other bar and for a cast
+     *              that gives none
+     */
+    public record Bar(EnemyBarLook look, float fill, BarMark mark, Optional<MarkerLook> gives) {
 
         /** A bar with no mark. */
         public Bar(EnemyBarLook look, float fill) {
             this(look, fill, BarMark.NONE);
+        }
+
+        /** A bar that is no cast giving a status. */
+        public Bar(EnemyBarLook look, float fill, BarMark mark) {
+            this(look, fill, mark, Optional.empty());
         }
     }
 

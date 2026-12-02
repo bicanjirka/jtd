@@ -9,6 +9,7 @@ import td.enemy.DefinedEnemyMob;
 import td.ui.paint.MomentLength;
 import td.ui.render.EnemyBarLook;
 import td.ui.render.EnemyBarsDraw;
+import td.ui.render.MarkerLook;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -67,7 +68,11 @@ final class EnemyBarsFrameBuilder {
         Optional<CastWindUp> now = mob.casting().windUp();
         if (now.isPresent()) {
             CastWindUp windUp = now.get();
-            return new EnemyBarsDraw.Bar(lookFor(windUp.family()), windUp.fill(), markFor(windUp.stance()));
+            // Read without a lambda: the frame build allocates nothing it can help.
+            Optional<MarkerLook> gives = windUp.gives().isPresent()
+                    ? Optional.of(EnemyFrameBuilder.markerLookFor(windUp.gives().get()))
+                    : Optional.empty();
+            return new EnemyBarsDraw.Bar(lookFor(windUp.family()), windUp.fill(), markFor(windUp.stance()), gives);
         }
         Optional<CastEnd> ended = mob.casting().endedWithin(gameTime, CAST_DRAIN_TICKS);
         if (ended.isEmpty()) {
