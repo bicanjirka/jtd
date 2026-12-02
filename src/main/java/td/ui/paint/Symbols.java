@@ -1,0 +1,305 @@
+package td.ui.paint;
+
+import td.ui.render.MarkerLook;
+import td.util.ThreadConfined;
+
+import java.awt.AlphaComposite;
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Composite;
+import java.awt.GradientPaint;
+import java.awt.Graphics2D;
+import java.awt.RadialGradientPaint;
+import java.awt.Shape;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Area;
+import java.awt.geom.Ellipse2D;
+import java.awt.geom.Line2D;
+import java.awt.geom.Path2D;
+import java.awt.geom.Rectangle2D;
+import java.awt.geom.RoundRectangle2D;
+import java.util.function.Consumer;
+
+/**
+ * Symbols for the player rather than things on the board: drawn flat, facing the viewer, never through the board's
+ * camera angle and never under the level's light, in one fixed light of their own (lighter above, a crisp dark edge, a
+ * small soft shadow under it). Each is drawn in a unit box ({@code -0.5..0.5}) scaled to its height and kept as a
+ * picture per look and height; how strong it shows is the composite's, set here, so a sign that fades or dims walks no
+ * new pictures and is never painted under a fading composite.
+ */
+@ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
+public final class Symbols {
+
+    /** The fixed light's edge: every symbol's outline leans toward it. */
+    private static final Color EDGE = new Color(0x14161a);
+    /** The crown's jewel, the warm halo round the upgrade arrow, a char's ember and the strike through a silence. */
+    private static final Color JEWEL = new Color(0xe0503c);
+    private static final Color WARM = new Color(0xf2c660);
+    private static final Color EMBER = new Color(0xe0682a);
+    private static final Color STRIKE = new Color(0xff6a5a);
+    /** What the unfilled part of a stacking sign leans toward: its hue only a trace, so the filled part stands out. */
+    private static final Color EMPTY = new Color(0x111214);
+
+    /** Heights are kept in quarters of a board pixel. */
+    private static final float HEIGHT_STEPS = 4f;
+    private static final float SHADOW_ALPHA = 0.32f;
+    private static final double SHADOW_X = 0.03;
+    private static final double SHADOW_Y = 0.06;
+    private static final float EDGE_WIDTH = 0.07f;
+    private static final float SIGN_EDGE_WIDTH = 0.09f;
+    private static final float LIGHTER_ABOVE = 0.32f;
+    private static final float DARKER_BELOW = 0.22f;
+    private static final float EDGE_LEAN = 0.75f;
+    private static final float SIGN_EDGE_LEAN = 0.8f;
+    private static final float EMPTY_LEAN = 0.82f;
+    /** The halo round a symbol, as far as its height; a symbol's picture must hold it. */
+    private static final float HALO_REACH = 1.0f;
+    private static final float CAP_HALO_ALPHA = 0.5f;
+    private static final float ARROW_HALO_REACH = 0.9f;
+    private static final float ARROW_HALO_ALPHA = 0.3f;
+    private static final float COIN_GLINT_REACH = 0.5f;
+    private static final float COIN_GLINT_OFFSET = 0.15f;
+    private static final float COIN_GLINT_ALPHA = 0.7f;
+    /** The most strength a stacking sign shows: full, edged white, glowing. */
+    public static final int CAPPED = 4;
+
+    private enum Kind {
+        RANK,
+        PIP,
+        BEAD,
+        SILENCED,
+        PLUS,
+        ARROW,
+        COIN,
+        SIGN
+    }
+
+    /** {@code role} is the sign's look, or the colour's RGB where a symbol takes its colour from its caller. */
+    private record Look(Kind kind, Object role, int detail, int heightSteps) {
+    }
+
+    private Symbols() {
+    }
+
+    /**
+     * A solid part of a symbol in its unit box: its small shadow, a fill lighter above, a crisp dark edge, in the
+     * symbols' fixed light.
+     */
+    public static void solid(Graphics2D u, Shape shape, Color base) {
+        Rectangle2D box = shape.getBounds2D();
+        u.setColor(ColorAlpha.withAlpha(Color.BLACK, Math.round(255 * SHADOW_ALPHA)));
+        u.fill(AffineTransform.getTranslateInstance(SHADOW_X, SHADOW_Y).createTransformedShape(shape));
+        u.setPaint(new GradientPaint(0, (float) box.getMinY(), Tones.toward(base, Color.WHITE, LIGHTER_ABOVE), 0,
+                (float) box.getMaxY(), Tones.toward(base, Color.BLACK, DARKER_BELOW)));
+        u.fill(shape);
+        u.setStroke(new BasicStroke(EDGE_WIDTH, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        u.setColor(ColorAlpha.withAlpha(Tones.toward(base, EDGE, EDGE_LEAN), 242));
+        u.draw(shape);
+    }
+
+    /**
+     * The rank over a head, {@code h} pixels tall, in {@code metal}: one chevron, two, a star, a crown with its jewel.
+     */
+    public static void rank(Graphics2D g2, int rank, Color metal, float x, float y, float h) {
+        paintKept(g2, new Look(Kind.RANK, metal.getRGB(), rank, steps(h)), x, y, h, 1f, u -> {
+            switch (rank) {
+                case 1, 2 -> {
+                    for (int i = 0; i < rank; i++) {
+                        double top = (rank == 1 ? -0.18 : -0.38) + i * 0.4;
+                        solid(u, poly(-0.5, top + 0.3, 0, top, 0.5, top + 0.3, 0.5, top + 0.54, 0, top + 0.24, -0.5, top + 0.54),
+                                metal);
+                    }
+                }
+                case 3 -> solid(u, star(0.04, 0.55, 0.24, 5), metal);
+                default -> {
+                    solid(u, poly(-0.55, 0.38, -0.6, -0.32, -0.27, 0.02, 0, -0.48, 0.27, 0.02, 0.6, -0.32, 0.55, 0.38), metal);
+                    solid(u, disc(0, 0.16, 0.12), JEWEL);
+                }
+            }
+        });
+    }
+
+    /** An affix pip, {@code h} pixels across: a coin of {@code color}, its mark on it, a dot per tier. */
+    public static void pip(Graphics2D g2, Color color, int tier, float x, float y, float h) {
+        paintKept(g2, new Look(Kind.PIP, color.getRGB(), tier, steps(h)), x, y, h, 1f, u -> {
+            solid(u, disc(0, 0, 0.5), color);
+            Color mark = ColorAlpha.withAlpha(Color.WHITE, 230);
+            line(u, new Line2D.Double(-0.22, 0.08, 0, -0.18), mark, 0.12f);
+            line(u, new Line2D.Double(0, -0.18, 0.22, 0.08), mark, 0.12f);
+            u.setColor(Color.WHITE);
+            for (int i = 0; i < tier; i++) {
+                u.fill(disc(-0.2 + i * 0.2, 0.26, 0.06));
+            }
+        });
+    }
+
+    /** A plain bead of a sign, {@code h} pixels across: its colour, and a char's ember at its edge where it has one. */
+    public static void bead(Graphics2D g2, MarkerLook look, float x, float y, float h, float alpha) {
+        Color color = MarkerLooks.color(look);
+        paintKept(g2, new Look(Kind.BEAD, look, 0, steps(h)), x, y, h, alpha, u -> {
+            solid(u, disc(0, 0, 0.5), color);
+            if (look == MarkerLook.SCORCHED) {
+                line(u, disc(0, 0, 0.36), EMBER, 0.2f);
+            }
+        });
+    }
+
+    /** The silenced mark over a head, {@code h} pixels tall: a speech bubble of {@code color} struck through. */
+    public static void silenced(Graphics2D g2, Color color, float x, float y, float h, float alpha) {
+        paintKept(g2, new Look(Kind.SILENCED, color.getRGB(), 0, steps(h)), x, y, h, alpha, u -> {
+            Area bubble = new Area(new RoundRectangle2D.Double(-0.5, -0.42, 1, 0.68, 0.5, 0.5));
+            bubble.add(new Area(poly(-0.22, 0.2, -0.32, 0.48, 0.02, 0.24)));
+            solid(u, bubble, Tones.toward(color, Color.WHITE, 0.45f));
+            u.setColor(Tones.toward(color, EDGE, 0.5f));
+            for (int i = 0; i < 3; i++) {
+                u.fill(disc(-0.22 + i * 0.22, -0.08, 0.06));
+            }
+            Line2D strike = new Line2D.Double(-0.55, 0.38, 0.55, -0.5);
+            line(u, strike, EDGE, 0.2f);
+            line(u, strike, STRIKE, 0.1f);
+        });
+    }
+
+    /** A plus sign of {@code color}, {@code h} pixels tall: what rises off a healing body. */
+    public static void plus(Graphics2D g2, Color color, float x, float y, float h, float alpha) {
+        paintKept(g2, new Look(Kind.PLUS, color.getRGB(), 0, steps(h)), x, y, h, alpha, u -> {
+            Area plus = new Area(new RoundRectangle2D.Double(-0.16, -0.5, 0.32, 1, 0.14, 0.14));
+            plus.add(new Area(new RoundRectangle2D.Double(-0.5, -0.16, 1, 0.32, 0.14, 0.14)));
+            solid(u, plus, color);
+        });
+    }
+
+    /** The upgrade arrow of {@code color}, {@code h} pixels tall, in a warm halo. Its bob is the caller's. */
+    public static void arrow(Graphics2D g2, Color color, float x, float y, float h) {
+        paintKept(g2, new Look(Kind.ARROW, color.getRGB(), 0, steps(h)), x, y, h, 1f, u -> {
+            halo(u, ARROW_HALO_REACH, WARM, ARROW_HALO_ALPHA);
+            solid(u, poly(0, -0.5, 0.45, -0.02, 0.17, -0.02, 0.17, 0.5, -0.17, 0.5, -0.17, -0.02, -0.45, -0.02), color);
+        });
+    }
+
+    /** The refund coin of {@code color}, {@code h} pixels across, and its white glint at {@code glint} of its strength. */
+    public static void coin(Graphics2D g2, Color color, float x, float y, float h, float glint) {
+        paintKept(g2, new Look(Kind.COIN, color.getRGB(), 0, steps(h)), x, y, h, 1f, u -> {
+            solid(u, disc(0, 0, 0.5), color);
+            Color stamped = Tones.toward(color, EDGE, 0.5f);
+            u.setColor(ColorAlpha.withAlpha(stamped, 230));
+            u.setStroke(new BasicStroke(0.08f));
+            u.draw(disc(0, 0, 0.32));
+            line(u, new Line2D.Double(0, -0.18, 0, 0.18), stamped, 0.1f);
+        });
+        if (glint > 0f) {
+            Glows.paint(g2, x - h * COIN_GLINT_OFFSET, y - h * COIN_GLINT_OFFSET, h * COIN_GLINT_REACH, Color.WHITE,
+                    COIN_GLINT_ALPHA * glint);
+        }
+    }
+
+    /**
+     * One sign of {@code look}, {@code h} pixels tall: one bold silhouette in its colour, with no detail finer than its
+     * edge. A stacking sign fills from below a quarter a step of {@code strength} over its own colour dimmed, and at
+     * {@link #CAPPED} is full, edged white and glows; {@code strength} 0 is a sign that does not stack, shown full.
+     */
+    public static void sign(Graphics2D g2, MarkerLook look, int strength, float x, float y, float h, float alpha) {
+        int step = Math.clamp(strength, 0, CAPPED);
+        paintKept(g2, new Look(Kind.SIGN, look, step, steps(h)), x, y, h, alpha, u -> drawSign(u, look, step));
+    }
+
+    private static void drawSign(Graphics2D u, MarkerLook look, int strength) {
+        Color color = MarkerLooks.color(look);
+        boolean capped = strength == CAPPED;
+        if (capped) {
+            halo(u, HALO_REACH, color, CAP_HALO_ALPHA);
+        }
+        double fill = strength == 0 ? 1 : strength / (double) CAPPED;
+        Shape shape = SignShapes.of(look);
+        Rectangle2D box = shape.getBounds2D();
+        u.setColor(ColorAlpha.withAlpha(Color.BLACK, Math.round(255 * SHADOW_ALPHA)));
+        u.fill(AffineTransform.getTranslateInstance(SHADOW_X, SHADOW_Y).createTransformedShape(shape));
+        u.setColor(Tones.toward(color, EMPTY, EMPTY_LEAN));
+        u.fill(shape);
+        Area full = new Area(shape);
+        double level = box.getMaxY() - box.getHeight() * fill;
+        full.intersect(new Area(new Rectangle2D.Double(box.getMinX() - 1, level, box.getWidth() + 2, 2)));
+        // the filled part bright from top to bottom, so even a quarter of it reads against the dark rest
+        u.setPaint(new GradientPaint(0, (float) box.getMinY(), Tones.toward(color, Color.WHITE, capped ? 0.6f : 0.45f), 0,
+                (float) box.getMaxY(), Tones.toward(color, Color.WHITE, 0.12f)));
+        u.fill(full);
+        u.setStroke(new BasicStroke(SIGN_EDGE_WIDTH, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        u.setColor(capped ? ColorAlpha.withAlpha(Color.WHITE, 242)
+                : ColorAlpha.withAlpha(Tones.toward(color, EDGE, SIGN_EDGE_LEAN), 242));
+        u.draw(shape);
+        if (look == MarkerLook.SCORCHED) {
+            // char alone is too dark to find on a dark floor: an ember just inside its edge
+            Shape clip = u.getClip();
+            u.clip(shape);
+            line(u, shape, EMBER, 0.12f);
+            u.setClip(clip);
+        }
+    }
+
+    /**
+     * Places the kept picture of {@code look}, drawing it first in its unit box {@code h} pixels tall when it is new.
+     * {@code alpha} is its own strength: the composite is set here, not multiplied.
+     */
+    private static void paintKept(Graphics2D g2, Look look, float x, float y, float h, float alpha,
+            Consumer<Graphics2D> unit) {
+        if (alpha <= 0f || h <= 0f) {
+            return;
+        }
+        float kept = look.heightSteps() / HEIGHT_STEPS;
+        Composite composite = g2.getComposite();
+        if (alpha < 1f) {
+            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
+        }
+        Stamps.paint(g2, look, x, y, kept * HALO_REACH + 1, g -> {
+            g.scale(kept, kept);
+            unit.accept(g);
+        });
+        g2.setComposite(composite);
+    }
+
+    private static int steps(float h) {
+        return Math.max(1, Math.round(h * HEIGHT_STEPS));
+    }
+
+    private static void halo(Graphics2D u, float reach, Color color, float alpha) {
+        u.setPaint(new RadialGradientPaint(0f, 0f, reach, new float[] {0f, 0.4f, 1f},
+                new Color[] {ColorAlpha.withAlpha(color, Math.round(255 * alpha)),
+                        ColorAlpha.withAlpha(color, Math.round(255 * alpha * 0.45f)), ColorAlpha.withAlpha(color, 0)}));
+        u.fill(disc(0, 0, reach));
+    }
+
+    private static void line(Graphics2D u, Shape shape, Color color, float width) {
+        u.setStroke(new BasicStroke(width, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        u.setColor(color);
+        u.draw(shape);
+    }
+
+    static Path2D.Double poly(double... xy) {
+        Path2D.Double path = new Path2D.Double();
+        path.moveTo(xy[0], xy[1]);
+        for (int i = 2; i < xy.length; i += 2) {
+            path.lineTo(xy[i], xy[i + 1]);
+        }
+        path.closePath();
+        return path;
+    }
+
+    static Ellipse2D.Double disc(double x, double y, double r) {
+        return new Ellipse2D.Double(x - r, y - r, r * 2, r * 2);
+    }
+
+    static Path2D.Double star(double y, double outer, double inner, int points) {
+        Path2D.Double path = new Path2D.Double();
+        for (int i = 0; i < points * 2; i++) {
+            double r = i % 2 == 0 ? outer : inner;
+            double a = -Math.PI / 2 + i * Math.PI / points;
+            if (i == 0) {
+                path.moveTo(Math.cos(a) * r, y + Math.sin(a) * r);
+            } else {
+                path.lineTo(Math.cos(a) * r, y + Math.sin(a) * r);
+            }
+        }
+        path.closePath();
+        return path;
+    }
+}
