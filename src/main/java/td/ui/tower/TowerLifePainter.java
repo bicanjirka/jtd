@@ -2,7 +2,6 @@ package td.ui.tower;
 
 import td.ui.paint.SceneLight;
 import td.ui.render.FlockDraw;
-import td.ui.render.MissileRingDraw;
 import td.ui.render.NestDraw;
 import td.ui.render.TowerDepartDraw;
 import td.ui.render.TowerGlowDraw;
@@ -18,7 +17,6 @@ final class TowerLifePainter {
 
     static void paint(Graphics2D g2, TowerLifeDraw life, int scale, SceneLight light) {
         switch (life) {
-            case MissileRingDraw ring -> NestArt.missileRing(g2, ring);
             case NestDraw nest -> NestArt.paint(g2, nest, scale, light);
             case FlockDraw flock -> FlockArt.birds(g2, flock);
             case TowerDepartDraw depart -> TowerDepartureArt.paint(g2, depart, scale, light);

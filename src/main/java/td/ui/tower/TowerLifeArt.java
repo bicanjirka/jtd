@@ -9,7 +9,7 @@ import java.awt.Graphics2D;
 final class TowerLifeArt {
 
     /**
-     * How far a level circle the nest and the birds fly on is flattened on screen, so they read as circling a spire; the
+     * How far a level circle the birds fly on is flattened on screen, so they read as circling a spire; the
      * board's own projection would leave it round.
      */
     static final double ORBIT_SQUASH = 0.62;
