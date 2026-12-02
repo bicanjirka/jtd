@@ -18,7 +18,9 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
+import java.util.Arrays;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -72,6 +74,10 @@ final class WorkSprites {
         }
     };
 
+    /** Each shadow's box by its spread, for the board's scale of the last one asked. */
+    private static final Rectangle2D[] SHADOW_BOXES = new Rectangle2D[ShadowLook.STEPS * 2];
+
+    private static int shadowBoxScale;
     private static long paintStart;
     private static long paints;
 
@@ -136,9 +142,29 @@ final class WorkSprites {
         Squash squash = Squash.of(tower);
         int spread = (int) Math.round(WorkFooting.footprint(tower.tier()) * squash.wide() * ShadowLook.STEPS);
         double footprint = spread / (double) ShadowLook.STEPS;
-        Stamps.paint(g2, new ShadowLook(spread, scale, light), tower.centerX(), tower.centerY(),
-                (footprint * 1.6 + 0.2) * scale,
-                g -> BeingPainter.paint(g, new Being(List.of(), 0, footprint), 0, scale, light, SEED));
+        Rectangle2D box = shadowBox(spread, scale);
+        Stamps.paint(g2, new ShadowLook(spread, scale, light), tower.centerX(), tower.centerY(), box.getMinX(),
+                box.getMinY(), box.getMaxX(), box.getMaxY(), g -> BeingPainter.paint(g, new Being(List.of(), 0, footprint), 0, scale, light, SEED));
+    }
+
+    /**
+     * What a shadow spreading {@code spread} steps holds at {@code scale}, in board pixels round the tower's centre: only
+     * the flat ellipse it is, so placing it blends no empty square round it.
+     */
+    private static Rectangle2D shadowBox(int spread, int scale) {
+        if (scale != shadowBoxScale) {
+            Arrays.fill(SHADOW_BOXES, null);
+            shadowBoxScale = scale;
+        }
+        int at = Math.clamp(spread, 0, SHADOW_BOXES.length - 1);
+        Rectangle2D kept = SHADOW_BOXES[at];
+        if (kept != null) {
+            return kept;
+        }
+        double footprint = at / (double) ShadowLook.STEPS;
+        Rectangle2D box = BeingPainter.bounds(new Being(List.of(), 0, footprint), new Rectangle2D.Double(), 0, scale);
+        SHADOW_BOXES[at] = box;
+        return box;
     }
 
     /** One kept shadow: how far it spreads in steps, the board's scale, and the light it falls in. */
