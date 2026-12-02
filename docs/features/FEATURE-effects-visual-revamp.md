@@ -509,6 +509,8 @@ Taken by the owner for the 2x paint (2026-12-02, section 5): the zones may give 
 | R69 | Ground zones | A zone shrinks smoothly over its last quarter as it runs out (R41) | It shrinks in a few steps over the same time | approved 2026-12-02 |
 | R70 | Ground zones | A payload ground's field, edge, rime and sheen are painted in place every frame | Kept as one patch and placed; its translucent fill composites slightly differently | approved 2026-12-02 |
 | R71 | Ground zones | Every piece standing on a zone is drawn, overlapping patches each adding theirs; the Flare a glow for every spark | A cap of pieces per patch by its area, none added where patches overlap; the Flare's light a handful of glints a patch | approved 2026-12-02 |
+| R72 | Ground zones | Burning ground glows and throws embers over its field | Burning ground is its field alone, no glow or embers over it: a draw over a field forces its patch back to a whole refill on every change (measured 0.4 ms at 2x on the zones loadout) | decided by the orchestrator under the owner's delegation, 2026-12-02 |
+| R73 | Ground zones | Overlapping Flare pools and Gravity wells add up their light | A field's pools are part of its one union of discs: where pools overlap the nearest heart decides the depth (zones 2x p99 13.4 to 9.0 ms) | decided by the orchestrator under the owner's delegation, 2026-12-02 |
 
 ### Out of scope
 
