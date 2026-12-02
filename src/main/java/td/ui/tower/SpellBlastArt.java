@@ -78,18 +78,40 @@ final class SpellBlastArt {
             return;
         }
         Shape outline = EnemySprites.silhouette(body);
-        g2.setColor(TowerLifeArt.faded(EffectLooks.color(EffectLook.SHOCK_DARK), 0.85 * dark));
+        Rectangle2D bounds = outline.getBounds2D();
+        double room = scale * SHOCK_RIM_CELLS;
+        Composite composite = g2.getComposite();
+        g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) Math.min(1, dark)));
+        Stamps.paint(g2, new ShockLook(EnemySprites.pictureId(body), shock.skeleton(), scale), body.x(), body.y(),
+                bounds.getMinX() - body.x() - room, bounds.getMinY() - body.y() - room,
+                bounds.getMaxX() - body.x() + room, bounds.getMaxY() - body.y() + room, g -> {
+                    g.translate(-body.x(), -body.y());
+                    darkened(g, body, outline, shock.skeleton(), scale);
+                });
+        g2.setComposite(composite);
+        if (p < SHOCK_ARCS_END) {
+            Stroke stroke = g2.getStroke();
+            arcs(g2, shock, outline, scale, 1 - p / SHOCK_ARCS_END);
+            g2.setStroke(stroke);
+        }
+    }
+
+    /** What names a kept shocked body: the picture it darkens, whether its bones show, and a cell's pixels. */
+    private record ShockLook(long picture, boolean skeleton, int scale) {
+    }
+
+    /**
+     * The body gone dark inside its lit rim, at its full strength: kept as a picture per body picture, since the rim
+     * stroked round every shocked enemy every frame cost more than all else a storm draws.
+     */
+    private static void darkened(Graphics2D g2, EnemyBodyDraw body, Shape outline, boolean skeleton, int scale) {
+        g2.setColor(TowerLifeArt.faded(EffectLooks.color(EffectLook.SHOCK_DARK), 0.85));
         g2.fill(outline);
-        if (shock.skeleton()) {
-            g2.setColor(TowerLifeArt.faded(EffectLooks.color(EffectLook.SHOCK_BONE), dark));
+        if (skeleton) {
+            g2.setColor(EffectLooks.color(EffectLook.SHOCK_BONE));
             g2.fill(EnemySprites.skeleton(body));
         }
-        Stroke stroke = g2.getStroke();
-        SpellArt.stroke(g2, outline, scale * SHOCK_RIM_CELLS, EffectLooks.color(EffectLook.SHOCK_RIM), 0.8 * dark);
-        if (p < SHOCK_ARCS_END) {
-            arcs(g2, shock, outline, scale, 1 - p / SHOCK_ARCS_END);
-        }
-        g2.setStroke(stroke);
+        SpellArt.stroke(g2, outline, scale * SHOCK_RIM_CELLS, EffectLooks.color(EffectLook.SHOCK_RIM), 0.8);
     }
 
     /** Arcs crawling along {@code outline}, each from one of its corners to one a little further round. */

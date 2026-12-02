@@ -42,6 +42,14 @@ public final class EnemySprites {
         return BeingSprites.silhouette(body, EnemyBeings.of(body.look()));
     }
 
+    /**
+     * A number for the picture {@code body} is drawn from now, the same for every body drawn from that picture: what
+     * names a kept picture of something laid over it.
+     */
+    public static long pictureId(EnemyBodyDraw body) {
+        return BeingSprites.pictureId(body, EnemyBeings.of(body.look()));
+    }
+
     /** {@code body}'s bones as an x-ray shows them, in board pixels, turned as it is drawn now. */
     public static Shape skeleton(EnemyBodyDraw body) {
         return BeingSprites.skeleton(body, EnemyBeings.of(body.look()));

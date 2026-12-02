@@ -116,6 +116,12 @@ final class BeingSprites {
         return AffineTransform.getTranslateInstance(body.x(), body.y()).createTransformedShape(outline);
     }
 
+    /** A number for the picture {@code body} is drawn from now, the same for every body drawn from that picture. */
+    static long pictureId(EnemyBodyDraw body, BeingDesign design) {
+        long art = art(design, body.look(), body.rank(), gaitStep(body) + GAIT_POSES * castStep(body));
+        return art << 32 | (long) BeingPictures.scaleSteps(body.scale()) << 8 | facing(body.headingRadians());
+    }
+
     /** {@code body}'s bones as an x-ray shows them, in board pixels, facing as its picture does. */
     static Shape skeleton(EnemyBodyDraw body, BeingDesign design) {
         int art = art(design, body.look(), body.rank(), gaitStep(body) + GAIT_POSES * castStep(body));
