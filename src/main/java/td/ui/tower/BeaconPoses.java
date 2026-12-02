@@ -28,6 +28,8 @@ final class BeaconPoses {
     /** A Lit tower's lamp blinks in answer over this long, once the pulse reaches it. */
     private static final int ANSWER_TICKS = MomentLength.SHORT.ticks();
     private static final int BEACON_CUES = 3;
+    /** A Lit tower's answer at rest, one instance, so a frame boxes no answer for a tower no pulse has reached. */
+    private static final Float AT_REST = 1f;
 
     private BeaconPoses() {
     }
@@ -102,14 +104,13 @@ final class BeaconPoses {
         OptionalInt pulse = beacon.ticksSincePulse(gameTime, PULSE_TICKS + ANSWER_TICKS);
         float reach = Math.max(1f, source.getRangeReal());
         for (Tower each : beacon.litTowers()) {
-            float answer = 1f;
-            if (pulse.isPresent()) {
-                double out = Math.hypot(each.getX() - source.getX(), each.getY() - source.getY()) / reach;
-                float since = pulse.getAsInt() + (float) interpolationAlpha
-                        - (float) (PULSE_TICKS * Math.min(1.0, out));
-                answer = since < 0f ? 1f : Math.min(1f, since / ANSWER_TICKS);
+            if (pulse.isEmpty()) {
+                lit.putIfAbsent(each, AT_REST);
+                continue;
             }
-            lit.merge(each, answer, Math::min);
+            double out = Math.hypot(each.getX() - source.getX(), each.getY() - source.getY()) / reach;
+            float since = pulse.getAsInt() + (float) interpolationAlpha - (float) (PULSE_TICKS * Math.min(1.0, out));
+            lit.merge(each, since < 0f ? AT_REST : Math.min(1f, since / ANSWER_TICKS), Math::min);
         }
     }
 }

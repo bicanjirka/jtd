@@ -47,7 +47,7 @@ final class BeaconWorks implements WorkDesign {
     private static final List<TowerLook> TYPES = List.of(TowerLook.SNIPER, TowerLook.BURST, TowerLook.MORTAR,
             TowerLook.SCORCHER, TowerLook.AERIE, TowerLook.OBELISK);
     /** Moths circle the lantern awake: two, three from this tier. */
-    private static final int THIRD_MOTH_TIER = 2;
+    private static final int THIRD_MOTH_TIER = 3;
     private static final int MOTH_STRENGTH = 210;
     private static final int MOTE_STRENGTH = 230;
     private static final int CROWN_STRENGTH = 200;
