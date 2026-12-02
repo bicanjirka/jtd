@@ -56,6 +56,24 @@ public final class GroundMarks {
         place(g2, Kind.RING, x, y, radiusCells, scale, color, alpha);
     }
 
+    /**
+     * A ring as {@link #ring} draws it, stroked live rather than kept: for the one reach a board shows at a time, whose
+     * picture would be large and is seldom placed twice.
+     */
+    public static void reach(Graphics2D g2, float x, float y, float radiusCells, int scale, Color color, float alpha) {
+        if (radiusCells <= 0f || alpha <= 0f) {
+            return;
+        }
+        Composite composite = g2.getComposite();
+        if (alpha < 1f) {
+            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
+        }
+        g2.translate(x, y);
+        hairline(g2, radiusCells * scale, scale, new Color(color.getRGB() & 0xffffff), 1f);
+        g2.translate(-x, -y);
+        g2.setComposite(composite);
+    }
+
     /** A field of {@code color} {@code radiusCells} round {@code x, y}: faint in its middle, a hairline at its edge. */
     public static void field(Graphics2D g2, float x, float y, float radiusCells, int scale, Color color, float alpha) {
         place(g2, Kind.FIELD, x, y, radiusCells, scale, color, alpha);

@@ -96,7 +96,7 @@ public final class GroundMarkPainter {
         g2.setColor(ColorAlpha.withAlpha(tone, Math.round(255 * PLACE_FILL_ALPHA)));
         float corner = scale * PLACE_CORNER;
         g2.fill(new RoundRectangle2D.Float(cell.x(), cell.y(), scale, scale, corner, corner));
-        GroundMarks.ring(g2, cx, cy, cell.rangeCells(), scale, tone,
+        GroundMarks.reach(g2, cx, cy, cell.rangeCells(), scale, tone,
                 placing == Placing.BLOCKED ? BLOCKED_REACH_ALPHA : REACH_ALPHA);
     }
 

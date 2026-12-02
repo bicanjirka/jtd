@@ -47,7 +47,7 @@ public final class TowerGroundPainter {
             Glows.paint(g2, sprite.centerX(), sprite.centerY(), scale * FOOTING_LIGHT_REACH,
                     BeingPainter.mix(identity, Color.WHITE, FOOTING_LIGHT_PALE), FOOTING_LIGHT_ALPHA);
             paintDeadZone(g2, sprite, scale, identity);
-            GroundMarks.ring(g2, sprite.centerX(), sprite.centerY(), sprite.rangeReal() / scale, scale,
+            GroundMarks.reach(g2, sprite.centerX(), sprite.centerY(), sprite.rangeReal() / scale, scale,
                     BeingPainter.mix(identity, Color.WHITE, REACH_PALE), REACH_ALPHA);
         }
         TowerSprites.paintShadow(g2, sprite, scale, light);
@@ -61,7 +61,7 @@ public final class TowerGroundPainter {
         }
         g2.setColor(ColorAlpha.withAlpha(DEAD_ZONE_FLOOR, Math.round(255 * DEAD_ZONE_ALPHA)));
         g2.fill(new Ellipse2D.Float(sprite.centerX() - r, sprite.centerY() - r, r * 2, r * 2));
-        GroundMarks.ring(g2, sprite.centerX(), sprite.centerY(), r / scale, scale,
+        GroundMarks.reach(g2, sprite.centerX(), sprite.centerY(), r / scale, scale,
                 BeingPainter.mix(identity, Color.BLACK, DEAD_ZONE_EDGE_DARK), DEAD_ZONE_EDGE_ALPHA);
     }
 
