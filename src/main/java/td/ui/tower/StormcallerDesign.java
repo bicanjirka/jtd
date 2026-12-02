@@ -120,8 +120,13 @@ final class StormcallerDesign implements WorkDesign {
                 body.lamp(0.3 * side, 0.12, c.z() + 0.3, 0.06, LIGHT);
             }
         }
+        List<Lamp> lamps = new ArrayList<>(2);
+        lamps.add(Lamp.glow(0, 0, c.top(), Math.min(0.28 * c.k(), BurstWorks.IDLE_REACH), STORMCALLER));
+        if (pose.has(TowerCue.THUNDERSTRIKE)) {
+            lamps.add(Lamp.glow(0, 0, c.tip() + 0.04, 0.26, STORMCALLER));
+        }
         Work work = Work.of(BurstWorks.done(body), WorkAnchors.topped(c.top() + c.ball()),
-                WorkFooting.footprint(c.tier()));
+                WorkFooting.footprint(c.tier())).withLamps(lamps);
         boolean storm = pose.has(TowerCue.SHOCKWAVE) || pose.has(TowerCue.THUNDERSTRIKE);
         return c.tier() >= WorkPose.TIERS - 2 && !storm ? work.withHead(prongs(c, pose.great()), FACINGS) : work;
     }
@@ -196,9 +201,9 @@ final class StormcallerDesign implements WorkDesign {
     public WorkDress dressed(Work work, WorkPose pose, TowerSpriteDraw tower) {
         TowerPose live = tower.pose();
         Coil c = Coil.of(pose.tier());
-        List<Lamp> lamps = new ArrayList<>(3);
+        List<Lamp> lamps = new ArrayList<>(work.lamps());
         List<WorkMark> on = new ArrayList<>(1);
-        Lamp ball = Lamp.glow(0, 0, c.top(), Math.min(0.28 * c.k(), BurstWorks.IDLE_REACH), STORMCALLER);
+        Lamp ball = lamps.getFirst();
         if (live.has(TowerCue.CHARGED)) {
             ball = ball.lit(CHARGED, 0.55 * c.k()).withFlame(Lamp.Flame.PILOT);
             if (pose.step() % PHASES == 0) {
@@ -208,10 +213,7 @@ final class StormcallerDesign implements WorkDesign {
         if (pose.step() % PHASES == LETTING_GO) {
             ball = ball.lit(STORMCALLER, LampArt.MOST_REACH);
         }
-        lamps.add(ball);
-        if (pose.has(TowerCue.THUNDERSTRIKE)) {
-            lamps.add(Lamp.glow(0, 0, c.tip() + 0.04, 0.26, STORMCALLER));
-        }
+        lamps.set(0, ball);
         if (pose.stance() == WorkPose.Stance.AWAKE) {
             double s = tower.lifeSeconds();
             if (live.has(TowerCue.ARC_PRIMED)) {

@@ -22,6 +22,11 @@ public record Work(Being body, Optional<Being> head, Optional<Being> front, List
         return new Work(body, Optional.empty(), Optional.empty(), List.of(), anchors, 1, footprint);
     }
 
+    /** This work with {@code standing} as its body. */
+    public Work withBody(Being standing) {
+        return new Work(standing, this.head, this.front, this.lamps, this.anchors, this.headFacings, this.footprint);
+    }
+
     /** This work with {@code turning} as its head, turned in {@code facings} steps. */
     public Work withHead(Being turning, int facings) {
         return new Work(this.body, Optional.of(turning), this.front, this.lamps, this.anchors, facings, this.footprint);

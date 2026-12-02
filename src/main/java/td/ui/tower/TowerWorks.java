@@ -47,7 +47,8 @@ final class TowerWorks {
         if (KEPT.size() > KEPT_WORKS) {
             KEPT.clear();
         }
-        Work built = DESIGNS.get(pose.look()).orElseThrow().built(pose);
+        Work design = DESIGNS.get(pose.look()).orElseThrow().built(pose);
+        Work built = pose.stance() == WorkPose.Stance.ASLEEP ? WorkLifeArt.glowingAsleep(design, pose.tier()) : design;
         Work raced = KEPT.putIfAbsent(pose, built);
         return raced != null ? raced : built;
     }

@@ -111,8 +111,11 @@ final class HexerDesign implements WorkDesign {
                 body.halo(0.32 * Math.cos(a), 0.32 * Math.sin(a), o.z() + 0.04, CANDLE_GLOW, HEXER, CANDLE_ALPHA);
             }
         }
+        List<Color> hexes = hexes(pose);
+        Lamp glow = Lamp.glow(0, 0, o.top(), Math.min(0.28 * o.k(), BurstWorks.IDLE_REACH),
+                hexes.isEmpty() ? HEXER : hexes.getFirst());
         return Work.of(BurstWorks.done(body), WorkAnchors.topped(o.top() + o.ball()), WorkFooting.footprint(o.tier()))
-                .withHead(glass(pose, o), turning(pose) ? FACINGS : 1);
+                .withHead(glass(pose, o), turning(pose) ? FACINGS : 1).withLamps(List.of(glow));
     }
 
     /** Whether the glass turns: only hexes flowing in it show that it does. */
@@ -176,19 +179,14 @@ final class HexerDesign implements WorkDesign {
     public WorkDress dressed(Work work, WorkPose pose, TowerSpriteDraw tower) {
         TowerPose live = tower.pose();
         Orb o = Orb.of(pose.tier());
-        List<Color> hexes = hexes(pose);
         List<Lamp> lamps = new ArrayList<>(4);
-        Color glow = hexes.isEmpty() ? HEXER : hexes.getFirst();
-        double reach = Math.min(0.28 * o.k(), BurstWorks.IDLE_REACH);
-        if (pose.step() % 2 > 0) {
-            reach = 0.5;
-        }
-        Color cast = castColour(live.beat());
+        Lamp glow = work.lamps().getFirst();
         if (live.beat() > 0) {
-            glow = cast;
-            reach = LampArt.MOST_REACH;
+            glow = glow.lit(castColour(live.beat()), LampArt.MOST_REACH);
+        } else if (pose.step() % 2 > 0) {
+            glow = glow.lit(glow.color(), 0.5);
         }
-        lamps.add(Lamp.glow(0, 0, o.top(), reach, glow));
+        lamps.add(glow);
         if (pose.has(TowerCue.HEX_BACKLASH)) {
             lamps.add(Lamp.glow(0, o.ball() * 0.5, o.top() - o.ball() * 0.6, 0.24, BACKLASH));
         }

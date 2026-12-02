@@ -1,6 +1,9 @@
 package td.ui.tower;
 
+import td.ui.being.Being;
 import td.ui.being.BeingPainter;
+import td.ui.being.BeingPart;
+import td.ui.being.BeingSketch;
 import td.ui.being.BeingStamps;
 import td.ui.being.Placement;
 import td.ui.paint.GroundMarks;
@@ -14,6 +17,7 @@ import td.ui.render.TowerSpriteDraw;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -93,6 +97,7 @@ final class WorkLifeArt {
     /** {@code lamps} of {@code tower}'s work, a head's where {@code head} places it. */
     static void lamps(Graphics2D g2, TowerSpriteDraw tower, Work work, List<Lamp> lamps, Placement head, int scale) {
         double breathing = glow(tower);
+        double held = WorkPose.stanceOf(tower) == WorkPose.Stance.ASLEEP ? asleepGlow(tower.tier()) : 0;
         double steady = tower.life().wake() * guttered(tower, 1);
         double heading = tower.headingRadians();
         double cos = Math.cos(heading);
@@ -100,7 +105,7 @@ final class WorkLifeArt {
         for (int i = 0; i < lamps.size(); i++) {
             Lamp lamp = lamps.get(i);
             boolean glows = lamp.flame() == Lamp.Flame.GLOW;
-            double strength = glows ? breathing : steady;
+            double strength = glows ? breathing - (work.lamps().contains(lamp) ? held : 0) : steady;
             LampArt.glow(g2, glows && tower.pose().flash() ? whitened(lamp.color()) : lamp.color(),
                     lampX(tower, lamp, head, cos, sin, scale),
                     lampY(tower, lamp, head, cos, sin, scale), lamp.radius(), scale, strength);
@@ -187,6 +192,37 @@ final class WorkLifeArt {
                             - LIFT * work.anchors().muzzleHeight()) * scale), FLASH_CELLS, scale, light,
                     Math.clamp(pose.recoil(), 0f, 1f));
         }
+    }
+
+    /**
+     * {@code work} asleep at {@code tier} with its breathing lamps' low glow painted into its pictures, so a sleeping
+     * tower places no stamp for it; each glow as strong as the stamp it stands for.
+     */
+    static Work glowingAsleep(Work work, int tier) {
+        BeingSketch body = new BeingSketch();
+        BeingSketch head = new BeingSketch();
+        double strength = asleepGlow(tier);
+        for (Lamp lamp : work.lamps()) {
+            if (lamp.flame() == Lamp.Flame.GLOW) {
+                double steps = LampArt.STRENGTH_STEPS - 1;
+                double share = Math.round(strength * lamp.color().getAlpha() / 255.0 * steps) / steps;
+                (lamp.onHead() && work.head().isPresent() ? head : body).halo(lamp.x(), lamp.y(), lamp.z(),
+                        lamp.radius(), lamp.color(), share);
+            }
+        }
+        Work lit = work.withBody(withParts(work.body(), body.done()));
+        return work.head().map(turning -> lit.withHead(withParts(turning, head.done()), work.headFacings())).orElse(lit);
+    }
+
+    private static Being withParts(Being being, Being more) {
+        List<BeingPart> parts = new ArrayList<>(being.parts());
+        parts.addAll(more.parts());
+        return new Being(parts, being.hover(), being.shadow());
+    }
+
+    /** How strong a sleeping work's breathing lamp burns at {@code tier}, its pictures holding it. */
+    private static double asleepGlow(int tier) {
+        return LAMP_ASLEEP + (tier == WorkPose.TIERS - 1 ? LAMP_GREAT : 0);
     }
 
     /** How strong a work's breathing lamp burns now, 0..1. */

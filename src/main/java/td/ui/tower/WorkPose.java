@@ -45,8 +45,12 @@ public record WorkPose(TowerLook look, int tier, Stance stance, Set<TowerCue> cu
 
     /** {@code tower}'s work in the stance it is nearer, as {@code design} keeps its pictures. */
     static WorkPose of(TowerSpriteDraw tower, WorkDesign design) {
-        return of(tower.look(), tower.tier(), tower.pose(), tower.life().wake() < 0.5f ? Stance.ASLEEP : Stance.AWAKE,
-                design);
+        return of(tower.look(), tower.tier(), tower.pose(), stanceOf(tower), design);
+    }
+
+    /** The stance {@code tower} is nearer, whose pictures it is painted in. */
+    static Stance stanceOf(TowerSpriteDraw tower) {
+        return tower.life().wake() < 0.5f ? Stance.ASLEEP : Stance.AWAKE;
     }
 
     /** {@code look} at {@code tier} in {@code pose} and {@code stance}, as {@code design} keeps its pictures. */
