@@ -20,7 +20,7 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 
-/** What an Obelisk lays on the ground: the Sundial's shadow and the Ward's outline round its fields. */
+/** What an Obelisk lays on the ground: the Sundial's shadow and the Ward's rune line round its fields. */
 final class ObeliskGroundArt {
 
     /**
@@ -40,8 +40,13 @@ final class ObeliskGroundArt {
     private static final float SUNDIAL_LIGHT_TIP_ALPHA = 0.12f;
     private static final float SUNDIAL_EDGE_ALPHA = 0.45f;
     private static final double SUNDIAL_EDGE_CELLS = 0.02;
-    private static final float WARD_STROKE_CELLS = 0.03f;
-    private static final float[] WARD_DASH_CELLS = {0.16f, 0.05f, 0.03f, 0.05f};
+    private static final float WARD_STROKE_CELLS = 0.035f;
+    private static final float WARD_HALO_CELLS = 0.15f;
+    private static final float WARD_HALO_ALPHA = 0.14f;
+    private static final float WARD_LINE_ALPHA = 0.85f;
+    private static final float WARD_RUNE_APART_CELLS = 1.6f;
+    private static final float WARD_RUNE_CELLS = 0.09f;
+    private static final float WARD_RUNE_ALPHA = 0.9f;
 
     private ObeliskGroundArt() {
     }
@@ -119,23 +124,36 @@ final class ObeliskGroundArt {
         return p;
     }
 
-    /** The Ward's thin dashed rune line in Silence's colour, round every warded field at once. */
+    /**
+     * The Ward's rune line in Silence's colour, round every warded field at once: a hairline over a faint halo, with
+     * runes glowing along it.
+     */
     static void wardOutline(Graphics2D g2, WardOutlineDraw ward) {
-        float[] dash = new float[WARD_DASH_CELLS.length];
-        for (int i = 0; i < dash.length; i++) {
-            dash[i] = WARD_DASH_CELLS[i] * ward.unit();
-        }
+        Color silence = MarkerLooks.color(MarkerLook.SILENCED);
         Stroke defaultStroke = g2.getStroke();
-        g2.setColor(MarkerLooks.color(MarkerLook.SILENCED));
-        g2.setStroke(new BasicStroke(Math.max(1f, WARD_STROKE_CELLS * ward.unit()), BasicStroke.CAP_BUTT,
-                BasicStroke.JOIN_ROUND, 1f, dash, 0f));
         Path2D edge = new Path2D.Float(Path2D.WIND_NON_ZERO);
         for (ZoneArcDraw arc : ward.edge()) {
             float r = arc.radius();
             edge.append(new Arc2D.Float(arc.centerX() - r, arc.centerY() - r, r * 2, r * 2,
                     (float) -Math.toDegrees(arc.startRadians()), (float) -Math.toDegrees(arc.sweepRadians()), Arc2D.OPEN), false);
         }
+        g2.setStroke(new BasicStroke(WARD_HALO_CELLS * ward.unit(), BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
+        g2.setColor(TowerLifeArt.faded(silence, WARD_HALO_ALPHA));
+        g2.draw(edge);
+        g2.setStroke(new BasicStroke(Math.max(1f, WARD_STROKE_CELLS * ward.unit()), BasicStroke.CAP_ROUND,
+                BasicStroke.JOIN_ROUND));
+        g2.setColor(TowerLifeArt.faded(silence, WARD_LINE_ALPHA));
         g2.draw(edge);
         g2.setStroke(defaultStroke);
+        float apart = WARD_RUNE_APART_CELLS * ward.unit();
+        for (ZoneArcDraw arc : ward.edge()) {
+            int runes = (int) (Math.abs(arc.sweepRadians()) * arc.radius() / apart);
+            for (int i = 0; i < runes; i++) {
+                double angle = arc.startRadians() + arc.sweepRadians() * (i + 0.5) / runes;
+                TowerLifeArt.glow(g2, arc.centerX() + Math.cos(angle) * arc.radius(),
+                        arc.centerY() + Math.sin(angle) * arc.radius(), WARD_RUNE_CELLS * ward.unit(), silence,
+                        WARD_RUNE_ALPHA);
+            }
+        }
     }
 }

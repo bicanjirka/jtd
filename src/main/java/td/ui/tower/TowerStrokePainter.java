@@ -63,10 +63,6 @@ final class TowerStrokePainter {
     /** A fragment's sliver: its half-width in its stroke's width, and how far back from its head it is widest. */
     private static final float SLIVER_WIDTH = 0.7f;
     private static final float SLIVER_WAIST = 0.3f;
-    /** An Ice Wake's frost ring: faint, thin and broken into short dashes, in cells. */
-    private static final int ICE_WAKE_ALPHA = 120;
-    private static final float ICE_WAKE_STROKE_CELLS = 0.035f;
-    private static final float[] ICE_WAKE_DASH_CELLS = {0.08f, 0.07f};
 
     /** How a beam is drawn: a plain line, a ray over a halo, a widening beam of light, or a ribbon of lightning. */
     private enum BeamStyle {
@@ -77,17 +73,7 @@ final class TowerStrokePainter {
     }
 
     void paintIceWake(Graphics2D g2, IceWakeDraw wake) {
-        float[] dash = new float[ICE_WAKE_DASH_CELLS.length];
-        for (int i = 0; i < dash.length; i++) {
-            dash[i] = ICE_WAKE_DASH_CELLS[i] * wake.unit();
-        }
-        Stroke defaultStroke = g2.getStroke();
-        g2.setColor(ColorAlpha.withAlpha(EffectLooks.color(EffectLook.FROST), ICE_WAKE_ALPHA));
-        g2.setStroke(new BasicStroke(Math.max(1f, ICE_WAKE_STROKE_CELLS * wake.unit()), BasicStroke.CAP_ROUND,
-                BasicStroke.JOIN_ROUND, 1f, dash, 0f));
-        float r = wake.radius();
-        g2.draw(new Ellipse2D.Float(wake.centerX() - r, wake.centerY() - r, r * 2, r * 2));
-        g2.setStroke(defaultStroke);
+        IceWakeArt.paint(g2, wake);
     }
 
     /** A ring on the ground, kept as a picture per radius step, a cell of {@code scale} pixels. */
