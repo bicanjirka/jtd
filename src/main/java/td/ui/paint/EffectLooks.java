@@ -55,10 +55,6 @@ public final class EffectLooks {
         ramps.put(EffectLook.TAR, ramp(color(EffectLook.TAR), new Color(0x2a2230)));
         ramps.put(EffectLook.NUKE_TRAIL, ramp(new Color(0xc8f04a), color(EffectLook.NUKE_TRAIL), new Color(0x6a7060)));
         ramps.put(EffectLook.HEALING_LIGHT, ramp(color(EffectLook.HEALING_LIGHT), ZoneLooks.color(ZoneLook.HEALING)));
-        ramps.put(EffectLook.BURST_DETONATION,
-                ramp(color(EffectLook.BURST_DETONATION), color(EffectLook.BURST_DETONATION_DARK)));
-        ramps.put(EffectLook.STORMCALLER_DETONATION,
-                ramp(color(EffectLook.STORMCALLER_DETONATION), color(EffectLook.STORMCALLER_DETONATION_DARK)));
         ramps.put(EffectLook.HEXER_DETONATION,
                 ramp(color(EffectLook.HEXER_DETONATION), color(EffectLook.HEXER_DETONATION_DARK)));
         ramps.put(EffectLook.BLAST_FIRE, ramp(color(EffectLook.BLAST_FIRE), new Color(0xf07a2a), new Color(0x5a5a62)));
@@ -128,13 +124,6 @@ public final class EffectLooks {
         colors.put(EffectLook.LIGHT, new Color(255, 205, 120));
         colors.put(EffectLook.LIGHT_HIGH, new Color(255, 238, 195));
         colors.put(EffectLook.UPGRADE_READY, new Color(0x6e, 0xe0, 0x8a));
-        colors.put(EffectLook.BURST_FLASH, ColorAlpha.withAlpha(new Color(255, 245, 210), 170));
-        colors.put(EffectLook.BURST_DETONATION, new Color(255, 200, 90));
-        colors.put(EffectLook.BURST_DETONATION_DARK, new Color(120, 30, 20));
-        colors.put(EffectLook.STORMCALLER_FLASH, ColorAlpha.withAlpha(new Color(210, 230, 255), 170));
-        colors.put(EffectLook.STORMCALLER_DETONATION, new Color(130, 190, 255));
-        colors.put(EffectLook.STORMCALLER_DETONATION_DARK, new Color(20, 40, 120));
-        colors.put(EffectLook.HEXER_FLASH, ColorAlpha.withAlpha(new Color(240, 215, 255), 170));
         colors.put(EffectLook.HEXER_DETONATION, new Color(200, 130, 255));
         colors.put(EffectLook.HEXER_DETONATION_DARK, new Color(70, 20, 110));
         colors.put(EffectLook.ARC, new Color(170, 210, 255));

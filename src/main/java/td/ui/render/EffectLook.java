@@ -14,16 +14,7 @@ public enum EffectLook implements ColorRole {
     LIGHT_HIGH,
     /** The one mark on a tower that has an upgrade it can buy now. */
     UPGRADE_READY,
-    /** A Burst's blast: its first flash, its ring as it spreads, bright, and darkening as it grows. */
-    BURST_FLASH,
-    BURST_DETONATION,
-    BURST_DETONATION_DARK,
-    /** The Stormcaller's blast, in the colour of its body... */
-    STORMCALLER_FLASH,
-    STORMCALLER_DETONATION,
-    STORMCALLER_DETONATION_DARK,
-    /** ...and the Hexer's. */
-    HEXER_FLASH,
+    /** A Hexer's blast: bright, and darkening as it grows. */
     HEXER_DETONATION,
     HEXER_DETONATION_DARK,
     /** The Stormcaller's arcs, and a charged stone. */
