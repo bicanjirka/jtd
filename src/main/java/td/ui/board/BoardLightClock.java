@@ -79,11 +79,6 @@ final class BoardLightClock {
         return (float) (1 - Easing.inOut(RISE_SECONDS, FALL_ENDS_SECONDS, seconds));
     }
 
-    /** How much of the light's colour lies over the board {@code cellsAway} from the blast, at {@code strength}. */
-    static float brightening(float cellsAway, float strength) {
-        return strength * falloff(cellsAway);
-    }
-
     /** The light's share at full strength {@code cellsAway} from the blast: what the light's kept picture holds. */
     static float falloff(float cellsAway) {
         for (int i = 1; i < FALLOFF_AT.length; i++) {

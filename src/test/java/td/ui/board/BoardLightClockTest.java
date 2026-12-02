@@ -57,7 +57,7 @@ class BoardLightClockTest {
             for (int nukeEvery : NUKE_EVERY_TICKS) {
                 for (float strength : played(ticksPerFrame, nukeEvery)) {
                     for (float cellsAway = BoardLightClock.FALLOFF_CELLS * 2 / 3; cellsAway < 60f; cellsAway += 0.25f) {
-                        assertThat(BoardLightClock.brightening(cellsAway, strength)).isLessThanOrEqualTo(0.25f);
+                        assertThat(strength * BoardLightClock.falloff(cellsAway)).isLessThanOrEqualTo(0.25f);
                     }
                 }
             }
