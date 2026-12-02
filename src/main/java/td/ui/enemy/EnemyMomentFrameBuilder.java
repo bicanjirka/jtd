@@ -2,9 +2,12 @@ package td.ui.enemy;
 
 import td.enemy.AbilityCast;
 import td.enemy.CastFamily;
+import td.enemy.CastWindUp;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.MobMoments.Moment;
 import td.ui.paint.MomentLength;
+import td.ui.render.AuraBreathDraw;
+import td.ui.render.CastGatherDraw;
 import td.ui.render.CastLook;
 import td.ui.render.CastReleaseDraw;
 import td.ui.render.CritSparkDraw;
@@ -16,8 +19,8 @@ import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
- * Describes what just happened to an enemy, each for a moment: an ability it released, its arrival by a spawn, a crit
- * on it and a hit it dodged. Each returns {@code null} when there is nothing to draw.
+ * Describes what just happened to an enemy, each for a moment: an ability it gathers and releases, its aura breathing,
+ * its arrival by a spawn, a crit on it and a hit it dodged. Each returns {@code null} when there is nothing to draw.
  */
 final class EnemyMomentFrameBuilder {
 
@@ -27,15 +30,23 @@ final class EnemyMomentFrameBuilder {
     static final int SPAWN_BURST_DURATION_TICKS = MomentLength.SHORT.ticks();
     /** A share of a cell, the same on every enemy, so a crit grows and shrinks with the board. */
     private static final float CRIT_SPARK_CELLS = 0.25f;
-    /** How far a release with no reach of its own rings out, relative to the body. */
-    private static final float SELF_RELEASE_RADIUS_FRACTION = 1.6f;
+    /** How far a release with no reach of its own rings out, relative to the body: round it, not out among its allies. */
+    private static final float SELF_RELEASE_RADIUS_FRACTION = 2.4f;
+    /** How often an aura breathes, and how long one breath takes, on the wall clock. */
+    private static final float BREATH_PERIOD_SECONDS = 6f;
+    private static final float BREATH_SECONDS = 1.6f;
+    /** Spreads neighbouring ids' breaths over the period, so a lane of auras never breathes in step. */
+    private static final double BREATH_PHASE_SPREAD = 0.618034;
     /** Larger than a release's: it marks a new mob, not a change on an existing one. */
     private static final float SPAWN_BURST_RADIUS_FRACTION = 2.2f;
 
     private EnemyMomentFrameBuilder() {
     }
 
-    /** The ring of an ability it just released, shaped by what it does. */
+    /**
+     * The ring of an ability it just released, in the colour of what it gave and shaped by its family; drawn where it
+     * stood when it released it, a corpse or the enemy that replaced it included.
+     */
     static CastReleaseDraw release(DefinedEnemyMob mob, float x, float y, float scale, int gameTime) {
         Optional<AbilityCast> last = mob.moments().lastAbilityCast();
         if (last.isEmpty()) {
@@ -46,11 +57,34 @@ final class EnemyMomentFrameBuilder {
         if (since < 0 || since > CAST_RELEASE_DURATION_TICKS) {
             return null;
         }
-        // A zero radius would draw an invisible ring.
-        float radius = cast.radius() > 0 ? cast.radius() : scale * SELF_RELEASE_RADIUS_FRACTION;
+        boolean onAllies = cast.radius() > 0;
+        float radius = onAllies ? cast.radius() : scale * SELF_RELEASE_RADIUS_FRACTION;
         CastLook look = lookFor(cast.family());
-        return new CastReleaseDraw(look, x, y, radius, scale, (float) since / CAST_RELEASE_DURATION_TICKS,
-                colorOf(look), cast.radius() > 0);
+        MarkerLook color = cast.gives().isPresent() ? EnemyFrameBuilder.markerLookFor(cast.gives().get()) : colorOf(look);
+        return new CastReleaseDraw(look, x, y, radius, scale, (float) since / CAST_RELEASE_DURATION_TICKS, color, onAllies);
+    }
+
+    /** The gathering on a caster winding up an ability, faint while it hides. */
+    static CastGatherDraw gather(DefinedEnemyMob mob, EnemyStatusSpot at) {
+        Optional<CastWindUp> now = mob.casting().windUp();
+        if (now.isEmpty()) {
+            return null;
+        }
+        CastWindUp windUp = now.get();
+        return new CastGatherDraw(lookFor(windUp.family()), at.x(), at.middle(), windUp.fill(), at.signAlpha());
+    }
+
+    /**
+     * A breath of an aura {@code radius} pixels round {@code x, y} in {@code look}, if one is breathing at
+     * {@code seconds}; each caster, by its {@code id}, keeps its own phase.
+     */
+    static AuraBreathDraw breath(MarkerLook look, float x, float y, float radius, long id, float seconds) {
+        double phase = id * BREATH_PHASE_SPREAD % 1.0 * BREATH_PERIOD_SECONDS;
+        float into = (float) ((seconds + phase) % BREATH_PERIOD_SECONDS);
+        if (into < 0f || into >= BREATH_SECONDS) {
+            return null;
+        }
+        return new AuraBreathDraw(look, x, y, radius, into / BREATH_SECONDS);
     }
 
     /** A burst where it arrived by an ability spawn. */
@@ -95,13 +129,16 @@ final class EnemyMomentFrameBuilder {
         return since.isPresent() && since.getAsInt() <= ticks;
     }
 
-    /** The colour a cast's release carries: the status colour nearest its own. */
+    /**
+     * The status a family's cast gives when its cast names none. Only a family that gives a status reads it: the others
+     * have a colour of their own.
+     */
     private static MarkerLook colorOf(CastLook look) {
         return switch (look) {
-            case HEAL, REWIND -> MarkerLook.HEAL;
+            case HEAL -> MarkerLook.HEAL;
             case WARD -> MarkerLook.SHIELD;
-            case BOON, SHOVE -> MarkerLook.SPRINTING;
-            case SUMMON -> MarkerLook.SPAWN_BURST;
+            case BOON -> MarkerLook.SPRINTING;
+            case SUMMON, SHOVE, REWIND -> MarkerLook.SPAWN_BURST;
             case HEX -> MarkerLook.DISRUPTION;
         };
     }

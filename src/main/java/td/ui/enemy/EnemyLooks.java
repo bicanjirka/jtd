@@ -21,6 +21,10 @@ public final class EnemyLooks {
     private static final Color HEALTH_BAR = new Color(0xE8, 0xE4, 0xDA);
     /** A summons has no effect of its own to borrow a colour from: the violet of a portal. */
     private static final Color CAST_SUMMON = new Color(0xC8, 0x96, 0xFF);
+    /** A shove gives no status either: the wind's white-teal. */
+    private static final Color CAST_SHOVE = new Color(200, 240, 232);
+    /** Nor does a rewind: the sands' clear glass, deeper and more violet than the player's frost. */
+    private static final Color CAST_REWIND = new Color(146, 186, 238);
     private static final Color DEBUFF_DOT = new Color(0xE8, 0xA0, 0xC8);
     private static final Color SPOTTED_DOT = new Color(0xF0, 0xD0, 0x60);
     private static final Color BUFF_DOT = new Color(0xA8, 0xC8, 0xFF);
@@ -60,14 +64,27 @@ public final class EnemyLooks {
         };
     }
 
-    /** A cast takes the colour of the effect it gives, a ward the shield bar's. */
+    /** A cast of {@code look}'s family before it is known what it gives: the colour of what that family gives. */
     static Color castColor(CastLook look) {
         return switch (look) {
-            case HEAL, REWIND -> MarkerLooks.color(MarkerLook.HEAL);
-            case WARD -> SHIELD_BAR;
-            case BOON, SHOVE -> MarkerLooks.color(MarkerLook.SPRINTING);
+            case HEAL -> MarkerLooks.color(MarkerLook.HEAL);
+            case WARD -> MarkerLooks.color(MarkerLook.SHIELD);
+            case BOON -> MarkerLooks.color(MarkerLook.SPRINTING);
             case SUMMON -> CAST_SUMMON;
+            case SHOVE -> CAST_SHOVE;
+            case REWIND -> CAST_REWIND;
             case HEX -> MarkerLooks.color(MarkerLook.DISRUPTION);
+        };
+    }
+
+    /**
+     * A cast that gave {@code given}: the colour of the status it gave, where its family gives one; a family that gives
+     * none keeps its own.
+     */
+    static Color castColor(CastLook look, MarkerLook given) {
+        return switch (look) {
+            case HEAL, WARD, BOON -> MarkerLooks.color(given);
+            case SUMMON, SHOVE, REWIND, HEX -> castColor(look);
         };
     }
 

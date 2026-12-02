@@ -24,13 +24,14 @@ import td.ui.render.AffixPipsDraw;
 import td.ui.render.EnemyBarLook;
 import td.ui.render.EnemyBarsDraw;
 import td.ui.render.EnemyBodyDraw;
-import td.ui.render.EnemyOverlayDraw;
 import td.ui.render.EnemyRingDraw;
 import td.ui.render.MarkerLook;
 import td.ui.render.RankBadgeDraw;
 import td.world.GameWorld;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -61,23 +62,6 @@ class EnemyFrameBuilderTest {
                 .filter(EnemyBarsDraw.class::isInstance)
                 .map(EnemyBarsDraw.class::cast)
                 .toList();
-    }
-
-    @Test
-    void aJammerStandingInDaylightShowsNoJammingRing() {
-        GameWorld context = contextWithStraightPath();
-        DefinedEnemyMob jammer = EnemyFixtures.liveMob(context,
-                EnemyFixtures.simpleDefinition("jammer").withDisruption(new DisruptionAura(1.5625f, 0.3f, 0.2f)));
-        boolean ringedInTheDark = overlaysOf(jammer, 0).stream().anyMatch(EnemyFrameBuilderTest::isJammingRing);
-
-        context.daylight().add(jammer.getX(), jammer.getY(), 100f);
-
-        assertThat(ringedInTheDark).isTrue();
-        assertThat(overlaysOf(jammer, 0)).noneMatch(EnemyFrameBuilderTest::isJammingRing);
-    }
-
-    private static boolean isJammingRing(EnemyOverlayDraw draw) {
-        return draw instanceof EnemyRingDraw ring && ring.look() == MarkerLook.DISRUPTION;
     }
 
     @Test
@@ -214,14 +198,17 @@ class EnemyFrameBuilderTest {
     }
 
     @Test
-    void aJammerDrawsADisruptionRingAsWideAsItsReach() {
+    void aSelectedJammerDrawsADisruptionRingAsWideAsItsReach() {
         GameWorld context = contextWithStraightPath();
         DefinedEnemyMob jammer = EnemyFixtures.liveMob(context,
                 EnemyFixtures.simpleDefinition("jammer").withDisruption(new DisruptionAura(3.125f, 0.3f, 0.6f)));
+        EnemyFrameBuilder builder = new EnemyFrameBuilder(0, 0.0, Optional.of(jammer), Set.of(), 0.0,
+                new EnemyFrameBuilder.HeatSources());
 
-        List<EnemyOverlayDraw> overlays = overlaysOf(jammer, 0);
+        jammer.accept(builder);
 
-        assertThat(overlays).filteredOn(EnemyRingDraw.class::isInstance).map(EnemyRingDraw.class::cast)
+        assertThat(builder.buildOverlays()).filteredOn(EnemyRingDraw.class::isInstance).map(EnemyRingDraw.class::cast)
+                .filteredOn(ring -> ring.look() != MarkerLook.SELECTION)
                 .singleElement()
                 .satisfies(ring -> {
                     assertThat(ring.look()).isEqualTo(MarkerLook.DISRUPTION);

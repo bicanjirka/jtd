@@ -10,6 +10,7 @@ import td.enemy.MobMoments.Moment;
 import td.enemy.Rank;
 import td.enemy.SupportAura;
 import td.path.Vec2;
+import td.stat.DisruptionAura;
 import td.ui.being.BodyExtent;
 import td.ui.render.BoardDraw;
 import td.ui.render.EnemyBodyDraw;
@@ -290,6 +291,10 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
                         mob.appearance().headingRadians(), scale, 0f, 1.0);
                 this.add(this.draws, new EnemyFadeDraw(corpse, fadeProgress));
             }
+            // What it cast as it died is released where it fell, for as long as a release lasts.
+            float middle = (float) mob.getY() - scale * EnemyLooks.extent(look, EnemyBodyFrameBuilder.rankOf(mob.getRank())).centre();
+            this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.release(mob, (float) mob.getX(), middle, scale,
+                    this.gameTime));
         } else if (!mob.isInactive()) {
             this.liveBody(look, mob, scale, supportAura);
         }
@@ -348,6 +353,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.placeIfAny(EnemyMomentFrameBuilder.critSpark(mob, x, middle, this.gameTime));
         this.overlays(mob, x, y, ringRadius, supportAura);
         this.addIfAny(this.markDraws, EnemySignFrameBuilder.silence(active, x, y, above, mob.cellSize(), visibility));
+        this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.gather(mob, at));
         this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.release(mob, x, middle, scale, this.gameTime));
         this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.spawnBurst(mob, x, middle, scale, this.gameTime));
         int badged = EnemyBadgeFrameBuilder.addRow(mob, scale, x, y - above - EnemyBadgeFrameBuilder.RANK_BADGE_GAP,
@@ -377,19 +383,35 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         return new EnemyHeatDraw(body, fire.heat(), (float) from.x(), (float) from.y(), fire.soul(), fire.licks(), seconds);
     }
 
-    /** The rings around an enemy: its selection and support aura while selected, and always its disruption. */
-    private void overlays(DefinedEnemyMob mob, float x, float y, float selectionRadius, Optional<SupportAura> supportAura) {
+    /**
+     * The rings around an enemy: its selection, and its support aura and disruption steady while selected; unselected,
+     * each aura breathes now and then.
+     */
+    private void overlays(DefinedEnemyMob mob, float x, float y, float selectionRadius, Optional<SupportAura> aura) {
         // A caster in daylight gives its allies nothing, so it shows no aura either.
-        boolean leads = !mob.inDaylight();
+        boolean dark = !mob.inDaylight();
+        Optional<SupportAura> supportAura = dark ? aura : Optional.empty();
+        Optional<DisruptionAura> disruption = dark ? mob.definition().disruption() : Optional.empty();
         if (this.selected.isPresent() && this.selected.get() == mob) {
             this.add(this.overlayDraws, new EnemyRingDraw(MarkerLook.SELECTION, x, y, selectionRadius, SELECTION_RING_ALPHA));
-            supportAura.filter(_ -> leads).ifPresent(aura -> this.add(this.overlayDraws,
-                    new EnemyRingDraw(markerLookFor(aura.kind()), x, y, aura.radiusCells() * mob.cellSize(),
-                            SUPPORT_AURA_RING_ALPHA)));
+            if (supportAura.isPresent()) {
+                this.add(this.overlayDraws, new EnemyRingDraw(markerLookFor(supportAura.get().kind()), x, y,
+                        supportAura.get().radiusCells() * mob.cellSize(), SUPPORT_AURA_RING_ALPHA));
+            }
+            if (disruption.isPresent()) {
+                this.add(this.overlayDraws, new EnemyRingDraw(MarkerLook.DISRUPTION, x, y,
+                        disruption.get().radiusCells() * mob.cellSize(), DISRUPTION_RING_ALPHA));
+            }
+            return;
         }
-        mob.definition().disruption().filter(_ -> leads).ifPresent(aura -> this.add(this.overlayDraws,
-                new EnemyRingDraw(MarkerLook.DISRUPTION, x, y, aura.radiusCells() * mob.cellSize(),
-                        DISRUPTION_RING_ALPHA)));
+        if (supportAura.isPresent()) {
+            this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.breath(markerLookFor(supportAura.get().kind()), x, y,
+                    supportAura.get().radiusCells() * mob.cellSize(), mob.id(), this.animationSeconds));
+        }
+        if (disruption.isPresent()) {
+            this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.breath(MarkerLook.DISRUPTION, x, y,
+                    disruption.get().radiusCells() * mob.cellSize(), mob.id(), this.animationSeconds));
+        }
     }
 
     /** The glyph a hex is drawn as, its curse's rune and its aura's colour; empty for every other kind. */
