@@ -11,7 +11,7 @@ enum BeltDetail {
     static final double SYMBOLS_FROM_ZOOM = 1.5;
     /** A symbol is never shorter on screen than this, and grows with the cell once that is larger. */
     private static final float LEAST_SYMBOL_PIXELS = 10f;
-    private static final float SYMBOL_CELL_SHARE = 0.18f;
+    private static final float SYMBOL_CELL_SHARE = 0.2f;
     private static final float LEAST_BEAD_PIXELS = 2.2f;
     private static final float BEAD_CELL_SHARE = 0.035f;
 
