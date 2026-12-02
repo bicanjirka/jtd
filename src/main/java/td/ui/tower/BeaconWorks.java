@@ -118,14 +118,17 @@ final class BeaconWorks implements WorkDesign {
     public Work built(WorkPose pose) {
         Lighthouse h = Lighthouse.of(pose.tier());
         double lantern = h.grown(h.lantern());
+        boolean day = pose.has(TowerCue.DAYLIGHT);
         Work work = Work.of(this.body(pose, h), WorkAnchors.topped(h.grown(h.crown + 0.03))
-                .withMuzzle(h.room * h.g * PANE_OUT, lantern, lantern), WorkFooting.footprint(pose.tier()));
+                .withMuzzle(h.room * h.g * PANE_OUT, lantern, lantern), WorkFooting.footprint(pose.tier()))
+                .withLamps(List.of(Lamp.glow(0, 0, lantern, (day ? DAY_REACH * h.k : idleReach(pose)) * BREATH_SHARE,
+                        day ? DAY_GLOW : WARM_GLOW)));
         return beamOf(pose).map(beam -> work.withHead(head(pose, h, beam), FACINGS)).orElse(work);
     }
 
     /**
-     * Its lamps this frame: the lantern's glow, warm or white, swelling with a pulse; with Prism the crystal's light
-     * and its motes turning; awake, the moths circling the lantern.
+     * Its lamps this frame: the lantern's breathing lamp its work holds, warm or white, swelling with a pulse; with
+     * Prism the crystal's motes turning; awake, the moths circling the lantern.
      */
     @Override
     public WorkDress dressed(Work work, WorkPose pose, TowerSpriteDraw tower) {
@@ -133,9 +136,9 @@ final class BeaconWorks implements WorkDesign {
         double lantern = h.grown(h.lantern());
         double seconds = tower.lifeSeconds();
         boolean day = pose.has(TowerCue.DAYLIGHT);
-        List<Lamp> lamps = new ArrayList<>(4 + pose.panes().size());
+        List<Lamp> lamps = new ArrayList<>(work.lamps().size() + 3 + pose.panes().size());
+        lamps.addAll(work.lamps());
         double idle = idleReach(pose);
-        lamps.add(Lamp.glow(0, 0, lantern, (day ? DAY_REACH * h.k : idle) * BREATH_SHARE, day ? DAY_GLOW : WARM_GLOW));
         float pulse = tower.pose().recoil();
         if (pulse > 0f) {
             lamps.add(Lamp.glow(0, 0, lantern, idle + PULSE_REACH * pulse * h.k,
