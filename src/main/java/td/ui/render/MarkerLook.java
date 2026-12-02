@@ -49,14 +49,10 @@ public enum MarkerLook implements ColorRole {
     SPAWN_BURST,
     /** The spark where a critical hit landed. */
     CRIT_SPARK,
-    /** The glint on an Exposed enemy. */
-    EXPOSED_GLINT,
     /** Every affix: its pips over an enemy and its icon. */
     AFFIXED,
     /** Rank badges: the two chevron ranks share one; star and crown each have their own. */
     RANK_CHEVRON,
     RANK_ELITE,
-    RANK_BOSS,
-    /** The mark on a tower a Beacon lights. */
-    LIT
+    RANK_BOSS
 }

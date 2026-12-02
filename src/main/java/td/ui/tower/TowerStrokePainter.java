@@ -3,17 +3,14 @@ package td.ui.tower;
 import td.ui.paint.ColorAlpha;
 import td.ui.paint.EffectLooks;
 import td.ui.paint.Glows;
-import td.ui.paint.GlyphShapes;
 import td.ui.paint.GroundMarks;
 import td.ui.paint.Hud;
-import td.ui.paint.MarkerLooks;
 import td.ui.paint.RoleColors;
 import td.ui.paint.Stamps;
 import td.ui.render.BeamDraw;
 import td.ui.render.EffectLook;
 import td.ui.render.IceWakeDraw;
 import td.ui.render.RingDraw;
-import td.ui.render.TowerStatusDraw;
 import td.ui.render.TracerDraw;
 
 import java.awt.AlphaComposite;
@@ -22,7 +19,6 @@ import java.awt.Color;
 import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.Stroke;
-import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
@@ -250,14 +246,5 @@ final class TowerStrokePainter {
         sliver.lineTo(waistX - nx * right, waistY - ny * right);
         sliver.closePath();
         return sliver;
-    }
-
-    /** A small filled diamond beside a tower for a status it carries. */
-    void paintTowerStatus(Graphics2D g2, TowerStatusDraw status) {
-        AffineTransform save = g2.getTransform();
-        g2.translate(status.x(), status.y());
-        g2.setColor(MarkerLooks.color(status.look()));
-        g2.fill(GlyphShapes.diamondShape(status.scale()));
-        g2.setTransform(save);
     }
 }

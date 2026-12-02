@@ -28,7 +28,6 @@ import java.util.Map;
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
 
-    static final float STATUS_MARKER_SCALE_FRACTION = 0.12f;
     /** The refund coin: its height as a share of a cell, the least it may be, and its place on the cell. */
     private static final float REFUND_MARK_SCALE_FRACTION = 0.18f;
     private static final float REFUND_MARK_LEAST = 4.5f;

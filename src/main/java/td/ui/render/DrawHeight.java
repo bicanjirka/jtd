@@ -23,7 +23,7 @@ enum DrawHeight {
             case TowerGroundDraw _ -> GROUND;
             case TowerSpriteDraw _, EnemyBodyDraw _ -> STANDING;
             case EnemyBarsDraw _, EnemyDotsDraw _, RankBadgeDraw _, AffixPipsDraw _, MissMarkDraw _,
-                 TollMarkDraw _, SilenceMarkDraw _, TowerStatusDraw _, RefundMarkDraw _, UpgradeArrowDraw _,
+                 TollMarkDraw _, SilenceMarkDraw _, RefundMarkDraw _, UpgradeArrowDraw _,
                  EnemyBeltDraw _ -> SIGNAL;
             case EnemyRingDraw ring -> ring.look() == MarkerLook.SELECTION ? SIGNAL : GROUND;
             case BlastGroundDraw _, SplashDraw _, RingDraw _, ShadowDraw _, WardOutlineDraw _, IceWakeDraw _,

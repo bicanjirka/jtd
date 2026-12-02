@@ -1,7 +1,6 @@
 package td.ui.paint;
 
 import td.ui.render.MarkerLook;
-import td.ui.render.TowerLook;
 
 import java.awt.Color;
 import java.util.EnumMap;
@@ -72,12 +71,10 @@ public final class MarkerLooks {
         colors.put(MarkerLook.DISRUPTION, new Color(235, 90, 200));
         colors.put(MarkerLook.SPAWN_BURST, Color.WHITE);
         colors.put(MarkerLook.CRIT_SPARK, Color.WHITE);
-        colors.put(MarkerLook.EXPOSED_GLINT, new Color(255, 255, 255, 220));
         colors.put(MarkerLook.AFFIXED, new Color(0, 195, 145));
         colors.put(MarkerLook.RANK_CHEVRON, new Color(0xd2a456));
         colors.put(MarkerLook.RANK_ELITE, new Color(230, 190, 60));
         colors.put(MarkerLook.RANK_BOSS, new Color(0xf2c660));
-        colors.put(MarkerLook.LIT, TowerLooks.color(TowerLook.BEACON));
         return colors;
     }
 }

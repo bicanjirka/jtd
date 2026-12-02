@@ -77,7 +77,7 @@ final class SignShapes {
             // what has no place on the belt still has a sign, should a belt ever hold it
             case CHILL, BURN, FREEZE, DAZED, DOOM, BLIGHT, BACKLASH, SILENCED, ANCHORED, DRAGGED, TARRED, BLEEDING, SOULFIRE,
                     SHIELD, INVISIBLE, SPRINTING, SPELLPROOF, UNYIELDING, HEAL, POISON, IRRADIATED, SELECTION, DISRUPTION,
-                    SPAWN_BURST, CRIT_SPARK, EXPOSED_GLINT, AFFIXED, RANK_CHEVRON, RANK_ELITE, RANK_BOSS, LIT, HASTENED,
+                    SPAWN_BURST, CRIT_SPARK, AFFIXED, RANK_CHEVRON, RANK_ELITE, RANK_BOSS, HASTENED,
                     RESOLVE ->
                 disc(0, 0, 0.42);
         };

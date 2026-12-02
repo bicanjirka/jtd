@@ -19,7 +19,6 @@ import td.ui.render.SplashDraw;
 import td.ui.render.TowerEffectDraw;
 import td.ui.render.TowerLifeDraw;
 import td.ui.render.TowerMomentDraw;
-import td.ui.render.TowerStatusDraw;
 import td.ui.render.TracerDraw;
 import td.ui.render.WardOutlineDraw;
 
@@ -59,7 +58,6 @@ public final class TowerEffectPainter {
             case BlastDraw blast -> BlastArt.paint(g2, blast, light);
             case SpellDraw spell -> this.spells.paint(g2, spell, scale, light);
             case IceWakeDraw wake -> this.strokes.paintIceWake(g2, wake);
-            case TowerStatusDraw status -> this.strokes.paintTowerStatus(g2, status);
             case RefundMarkDraw mark -> TowerGroundPainter.paintRefundCoin(g2, mark);
         }
     }
