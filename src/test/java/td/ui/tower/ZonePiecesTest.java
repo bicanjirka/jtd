@@ -19,7 +19,7 @@ class ZonePiecesTest {
     }
 
     private static List<ZoneStandingDraw> on(ZoneDraw... discs) {
-        return ZonePieces.on(new ZonePatchDraw(ZoneLook.BURNING, List.of(discs), List.of()), CELL);
+        return ZonePieces.on(new ZonePatchDraw(ZoneLook.BURNING, List.of(discs)), CELL);
     }
 
     private static boolean inside(ZoneStandingDraw piece, ZoneDraw disc) {

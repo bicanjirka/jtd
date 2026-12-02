@@ -87,7 +87,7 @@ public final class ZoneFrameBuilder {
         List<ZonePatchDraw> patches = new ArrayList<>();
         discsByLook.forEach((look, discs) -> {
             for (List<ZoneDraw> cluster : ZoneOutlineTracer.clusters(discs)) {
-                patches.add(new ZonePatchDraw(look, List.copyOf(cluster), ZoneOutlineTracer.trace(cluster)));
+                patches.add(new ZonePatchDraw(look, List.copyOf(cluster)));
             }
         });
         return List.copyOf(patches);
