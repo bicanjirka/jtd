@@ -243,6 +243,16 @@ public final class MortarTower implements TowerKind {
         return this.magazine.loadingCount();
     }
 
+    /** Whether a Nuke is among the shells its next firing loads. Any thread. */
+    public boolean nukeLoaded() {
+        return this.magazine().front(this.loadingCount()).contains(ShellKind.NUKE);
+    }
+
+    /** Whether it loads a Normal faster than a bare Mortar does. */
+    public boolean quickLoads() {
+        return this.published.stats().value(TowerStat.NORMAL_LOAD) < BASE.value(TowerStat.NORMAL_LOAD);
+    }
+
     /** Every kind of shell it can load, in the kinds' order: each kind it draws, and the Nuke while Heavies fuse. */
     public List<ShellKind> loadableKinds() {
         return this.magazine.loadableKinds(this.mechanics.all());

@@ -311,6 +311,15 @@ class MortarTowerTest {
     }
 
     @Test
+    void aNukeAtTheFrontOfTheMagazineIsReportedLoaded() {
+        ComposedTower<MortarTower> fronted = this.loaded(List.of(ShellKind.NUKE));
+        ComposedTower<MortarTower> behind = this.loaded(List.of(ShellKind.NORMAL, ShellKind.NUKE));
+
+        assertThat(fronted.kind().nukeLoaded()).isTrue();
+        assertThat(behind.kind().nukeLoaded()).isFalse();
+    }
+
+    @Test
     void firingTakesTheFrontShellAndTheOthersMoveUpWithANewOneDrawnAtTheBack() {
         ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.NORMAL, ShellKind.HEAVY, ShellKind.NORMAL));
         List<ShellKind> before = tower.kind().magazine().shells();
