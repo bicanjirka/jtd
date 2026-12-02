@@ -105,7 +105,9 @@ public final class EffectLooks {
     private static Map<EffectLook, Color> colors() {
         Map<EffectLook, Color> colors = new EnumMap<>(EffectLook.class);
         colors.put(EffectLook.REVEAL_RAY, new Color(255, 250, 225, 200));
-        colors.put(EffectLook.SPOTLIGHT, new Color(255, 236, 170, 60));
+        colors.put(EffectLook.SPOTLIGHT, new Color(0xe8f0ff));
+        colors.put(EffectLook.SPOTLIGHT_EMBER, new Color(0xff8a5a));
+        colors.put(EffectLook.SPOTLIGHT_GOLD, new Color(0xffd040));
         colors.put(EffectLook.LIGHT, new Color(255, 205, 120));
         colors.put(EffectLook.LIGHT_HIGH, new Color(255, 238, 195));
         colors.put(EffectLook.UPGRADE_READY, new Color(0x6e, 0xe0, 0x8a));

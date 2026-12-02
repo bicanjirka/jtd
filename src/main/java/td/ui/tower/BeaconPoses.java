@@ -76,6 +76,8 @@ final class BeaconPoses {
             case NONE -> {
             }
         }
+        TowerSpriteFrameBuilder.hold(held, TowerCue.ENEMY_HELD,
+                tower.spotlightPick() != SpotlightPick.NONE && tower.heldEnemy().isPresent());
         OptionalInt pulse = tower.ticksSincePulse(gameTime, PULSE_TICKS);
         float left = pulse.isPresent()
                 ? 1f - Math.min(1f, (pulse.getAsInt() + (float) interpolationAlpha) / PULSE_TICKS) : 0f;

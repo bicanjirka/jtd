@@ -55,5 +55,7 @@ public enum TowerCue {
     SEARCHLIGHT,
     LAST_LIGHT,
     RINGLEADER,
-    DEEP_TOLL
+    DEEP_TOLL,
+    /** A Spotlight holds an enemy: its beam runs to it, and the lantern's own cone gives way to it. */
+    ENEMY_HELD
 }

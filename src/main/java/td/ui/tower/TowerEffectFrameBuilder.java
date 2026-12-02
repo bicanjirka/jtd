@@ -54,7 +54,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         this.frame = new SharedEffectFrameBuilder(world.level().board().scale(), gameTime, interpolationAlpha,
                 animationSeconds);
         this.obelisk = new ObeliskEffectFrameBuilder(this.frame);
-        this.beacon = new BeaconEffectFrameBuilder(this.frame, selection);
+        this.beacon = new BeaconEffectFrameBuilder(this.frame, world);
         this.scorcher = new ScorcherEffectFrameBuilder(this.frame, world, this.heat);
         this.aerie = new AerieEffectFrameBuilder(this.frame, world);
         this.mortar = new MortarEffectFrameBuilder(this.frame, world, this.heat);

@@ -31,7 +31,8 @@ final class TowerStrokePainter {
 
     /** How a beam of a look is drawn: a plain line unless its look is listed here. */
     private static final Map<EffectLook, BeamStyle> BEAM_STYLES = new EnumMap<>(Map.of(EffectLook.REVEAL_RAY, BeamStyle.RAY,
-            EffectLook.SPOTLIGHT, BeamStyle.SPOTLIGHT, EffectLook.ARC, BeamStyle.LIGHTNING));
+            EffectLook.SPOTLIGHT, BeamStyle.SPOTLIGHT, EffectLook.SPOTLIGHT_EMBER, BeamStyle.SPOTLIGHT,
+            EffectLook.SPOTLIGHT_GOLD, BeamStyle.SPOTLIGHT, EffectLook.ARC, BeamStyle.LIGHTNING));
     /** The thinnest line drawn, in board pixels. */
     private static final float HAIRLINE = 1f;
     /** A reveal ray's halo and hairline, in its stroke's width, and the faint light where it lands. */

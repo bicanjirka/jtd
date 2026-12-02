@@ -1,11 +1,13 @@
 package td.ui.tower;
 
 import td.enemy.EnemyMob;
+import td.path.Vec2;
 import td.tower.PrismMark;
 import td.tower.Tower;
 import td.tower.beacon.BeaconTower;
 import td.tower.beacon.PrismArc;
 import td.tower.beacon.RevealedEnemy;
+import td.tower.beacon.SpotlightPick;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.paint.MomentLength;
 import td.ui.render.BeamDraw;
@@ -14,26 +16,27 @@ import td.ui.render.LightArc;
 import td.ui.render.LightEdgeDraw;
 import td.ui.render.LitEnemyDraw;
 import td.ui.render.MarkerLook;
-import td.ui.render.TowerStatusDraw;
+import td.ui.render.TowerLook;
+import td.ui.render.TowerPose;
 import td.util.ThreadConfined;
 import td.util.TickRate;
+import td.world.GameWorld;
 
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 
 /**
- * Builds what a Beacon shows: its reveal rays and spotlight, the edge of its light as it stirs, the enemies standing in
- * it and the marks on the towers it lights.
+ * Builds what a Beacon shows: its reveal rays, its Spotlight's beam from the lantern's lit pane in the pick's colour,
+ * the edge of its light as it stirs and the enemies standing in it.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class BeaconEffectFrameBuilder {
 
-    /** How far above its cell's centre the Beacon's lantern hangs, where its rays start. */
-    private static final float LANTERN_LIFT_CELLS = 0.4f;
     private static final int REVEAL_RAY_TICKS = MomentLength.LONG.ticks();
     private static final float REVEAL_RAY_WIDTH_CELLS = 0.04f;
     private static final float SPOTLIGHT_WIDTH_CELLS = 0.3f;
@@ -45,7 +48,7 @@ final class BeaconEffectFrameBuilder {
     private static final int LIT_ENEMY_DETAIL_LIMIT = 24;
 
     private final SharedEffectFrameBuilder frame;
-    private final TowerSelection selection;
+    private final GameWorld world;
     private final int scale;
     private final int gameTime;
     private final double interpolationAlpha;
@@ -53,9 +56,9 @@ final class BeaconEffectFrameBuilder {
     /** The enemies a light has lit this frame, so overlapping lights light one once; membership only. */
     private final Set<EnemyMob> litDrawn = Collections.newSetFromMap(new IdentityHashMap<>());
 
-    BeaconEffectFrameBuilder(SharedEffectFrameBuilder frame, TowerSelection selection) {
+    BeaconEffectFrameBuilder(SharedEffectFrameBuilder frame, GameWorld world) {
         this.frame = frame;
-        this.selection = selection;
+        this.world = world;
         this.scale = frame.scale();
         this.gameTime = frame.gameTime();
         this.interpolationAlpha = frame.interpolationAlpha();
@@ -63,8 +66,11 @@ final class BeaconEffectFrameBuilder {
     }
 
     void add(Tower tower, BeaconTower beacon) {
+        TowerAnchors anchors = TowerAnchors.of(TowerLook.BEACON,
+                tower.upgradeTree().highestOpenTier(tower, this.world), TowerPose.idle());
+        Vec2 lantern = anchors.muzzleAt(tower.getX(), tower.getY(), this.scale, 0);
         float lanternX = tower.getX();
-        float lanternY = tower.getY() - this.scale * LANTERN_LIFT_CELLS;
+        float lanternY = (float) lantern.y();
         for (RevealedEnemy reveal : beacon.reveals()) {
             float progress = (this.gameTime - reveal.atTick() + (float) this.interpolationAlpha) / REVEAL_RAY_TICKS;
             if (progress >= 0f && progress < 1f) {
@@ -73,16 +79,24 @@ final class BeaconEffectFrameBuilder {
                         (float) enemy.getY(), this.scale * REVEAL_RAY_WIDTH_CELLS, 1f - progress));
             }
         }
-        beacon.heldEnemy().ifPresent(enemy -> this.frame.add(BeamDraw.solid(EffectLook.SPOTLIGHT, lanternX,
-                lanternY, (float) enemy.getX(), (float) enemy.getY(), this.scale * SPOTLIGHT_WIDTH_CELLS)));
+        spotlightOf(beacon.spotlightPick()).ifPresent(look -> beacon.heldEnemy().ifPresent(enemy -> {
+            double heading = Math.atan2(enemy.getY() - tower.getY(), enemy.getX() - tower.getX());
+            Vec2 pane = anchors.muzzleAt(tower.getX(), tower.getY(), this.scale, heading);
+            this.frame.add(BeamDraw.solid(look, (float) pane.x(), (float) pane.y(), (float) enemy.getX(),
+                    (float) enemy.getY(), this.scale * SPOTLIGHT_WIDTH_CELLS));
+        }));
         this.lightEdge(tower, beacon);
         this.litEnemies(tower, beacon);
-        if (this.selection.isOn(tower)) {
-            for (Tower lit : beacon.litTowers()) {
-                this.frame.add(new TowerStatusDraw(MarkerLook.LIT, lit.getBoardX() + this.scale * 0.15f,
-                        lit.getBoardY() + this.scale * 0.85f, this.scale * TowerEffectFrameBuilder.STATUS_MARKER_SCALE_FRACTION));
-            }
-        }
+    }
+
+    /** The colour of the beam of a Spotlight pick: none without one. */
+    private static Optional<EffectLook> spotlightOf(SpotlightPick pick) {
+        return switch (pick) {
+            case SEARCHLIGHT -> Optional.of(EffectLook.SPOTLIGHT);
+            case LAST_LIGHT -> Optional.of(EffectLook.SPOTLIGHT_EMBER);
+            case RINGLEADER -> Optional.of(EffectLook.SPOTLIGHT_GOLD);
+            case NONE -> Optional.empty();
+        };
     }
 
     /** The edge of the light, for a moment each time it stirs: the Beacon is built, or what it lights changes. */

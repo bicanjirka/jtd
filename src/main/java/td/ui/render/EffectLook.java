@@ -129,5 +129,8 @@ public enum EffectLook implements ColorRole {
     /** A dodged shot whipping past, and the dust it raises where it lands. */
     MISS_DUST,
     /** The coin at the foot of a tower that still sells back in full. */
-    REFUND_COIN
+    REFUND_COIN,
+    /** The beam of a Spotlight that holds the one about to leak, and of one that holds the leader. */
+    SPOTLIGHT_EMBER,
+    SPOTLIGHT_GOLD
 }

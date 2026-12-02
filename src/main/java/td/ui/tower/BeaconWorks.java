@@ -3,7 +3,9 @@ package td.ui.tower;
 import td.ui.being.Being;
 import td.ui.being.BeingPainter;
 import td.ui.being.BeingSketch;
+import td.ui.paint.EffectLooks;
 import td.ui.paint.TowerLooks;
+import td.ui.render.EffectLook;
 import td.ui.render.TowerCue;
 import td.ui.render.TowerLook;
 import td.ui.render.TowerSpriteDraw;
@@ -40,9 +42,11 @@ final class BeaconWorks implements WorkDesign {
     private static final Color DARK_BEAD = new Color(0x3a3c46);
     private static final Color CLEAR = BeingPainter.mix(new Color(0xf2f6ff), TowerLooks.color(TowerLook.AERIE), 0.15);
     private static final Color MOTH = new Color(0xfff6e0);
-    private static final Color SEARCHLIGHT = new Color(0xe8f0ff);
-    private static final Color LAST_LIGHT = new Color(0xff8a5a);
-    private static final Color RINGLEADER = new Color(0xffd040);
+    /** How far out of the lantern room's middle its lit pane burns, as a share of the room's radius. */
+    private static final double PANE_OUT = 0.95;
+    private static final Color SEARCHLIGHT = EffectLooks.color(EffectLook.SPOTLIGHT);
+    private static final Color LAST_LIGHT = EffectLooks.color(EffectLook.SPOTLIGHT_EMBER);
+    private static final Color RINGLEADER = EffectLooks.color(EffectLook.SPOTLIGHT_GOLD);
     /** The tower types whose beads lie round a Prism's footing, in this order. */
     private static final List<TowerLook> TYPES = List.of(TowerLook.SNIPER, TowerLook.BURST, TowerLook.MORTAR,
             TowerLook.SCORCHER, TowerLook.AERIE, TowerLook.OBELISK);
@@ -99,8 +103,9 @@ final class BeaconWorks implements WorkDesign {
     @Override
     public Work built(WorkPose pose) {
         Lighthouse h = Lighthouse.of(pose.tier());
-        Work work = Work.of(this.body(pose, h), WorkAnchors.topped(h.grown(h.crown + 0.03)),
-                WorkFooting.footprint(pose.tier()));
+        double lantern = h.grown(h.lantern());
+        Work work = Work.of(this.body(pose, h), WorkAnchors.topped(h.grown(h.crown + 0.03))
+                .withMuzzle(h.room * h.g * PANE_OUT, lantern, lantern), WorkFooting.footprint(pose.tier()));
         return beamOf(pose).map(beam -> work.withHead(head(pose, h, beam), FACINGS)).orElse(work);
     }
 
@@ -246,15 +251,16 @@ final class BeaconWorks implements WorkDesign {
 
     /**
      * The lantern's lit side along {@code +x}: the pane its light shines through, burning in {@code beam}; awake, a
-     * soft cone of that light from the pane widening to a pool on the ground, never a solid bar.
+     * soft cone of that light from the pane widening to a pool on the ground, never a solid bar, unless it holds an
+     * enemy, when its beam runs from the pane to the enemy instead.
      */
     private static Being head(WorkPose pose, Lighthouse h, Color beam) {
         BeingSketch head = new BeingSketch();
         double k = h.k;
         double room = h.room;
         double at = h.lantern();
-        head.lamp(room * 0.95, 0, at, room * 0.7, BeingPainter.mix(beam, Color.WHITE, 0.45));
-        if (pose.stance() == WorkPose.Stance.AWAKE) {
+        head.lamp(room * PANE_OUT, 0, at, room * 0.7, BeingPainter.mix(beam, Color.WHITE, 0.45));
+        if (pose.stance() == WorkPose.Stance.AWAKE && !pose.has(TowerCue.ENEMY_HELD)) {
             head.halo(room, 0, at, 0.14 * k, beam, 0.85);
             int steps = 12;
             double reach = 0.78;
