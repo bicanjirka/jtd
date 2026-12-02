@@ -226,7 +226,7 @@ final class WorkSprites {
 
     /**
      * The head as this frame places it: turned to its aim; slid back and swelled by a shot, settling with one small
-     * overshoot; shaken, sagged by a jam, dipped by a pick; squashed with the whole.
+     * overshoot; shaken, sagged by a jam, dipped by a pick, sunk as its work squats; squashed with the whole.
      */
     private static Placement headPlacement(TowerSpriteDraw tower, Work work, WorkDress dress, Squash squash, int scale) {
         TowerPose pose = tower.pose();
@@ -238,7 +238,8 @@ final class WorkSprites {
         double along = dress.shakeAlong() - back;
         double across = dress.shakeAcross();
         double down = SAG * Math.max(life.drained(), life.blinded() ? 1f : 0f)
-                + (life.changedFrom().isEmpty() ? DIP * Math.sin(Math.PI * life.change()) : 0);
+                + (life.changedFrom().isEmpty() ? DIP * Math.sin(Math.PI * life.change()) : 0)
+                + TowerAnchors.LIFT * dress.sink();
         // A recoil only slides the head: a swollen picture is a scaled blit, many times dearer than a placed one.
         float swell = (float) (1 + GLINT_SWELL * (life.glintPart() == TowerLife.GlintPart.HEAD
                 ? WorkLifeArt.glintSwell(life) : 0));

@@ -1,5 +1,6 @@
 package td.ui.tower;
 
+import td.ui.being.BeingPoint;
 import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
 import td.ui.render.CasingDraw;
@@ -10,8 +11,6 @@ import td.ui.render.MuzzleBlastDraw;
 import td.ui.render.PumpSteamDraw;
 import td.ui.render.ShellCarryDraw;
 import td.ui.render.SteamDraw;
-import td.ui.render.TowerCue;
-import td.ui.render.TowerPose;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -131,18 +130,15 @@ final class TowerMomentArt {
         int tier = carry.tier();
         double u = (reload - from) / length;
         double s = Easing.inOut(u);
-        double[] a = MortarFoundation.mortarPiece(tier, MortarFoundation.mortarPlace(carry.stock(), kind),
-                carry.stock().size());
-        double[] m = MortarFoundation.mortarMouth(tier, TowerPose.idle().with(TowerCue.LONG_BARREL,
-                carry.longBarrel()));
-        double endZ = m[2] + MortarFoundation.MORTAR_SHELL * 0.4;
-        double x = a[0] + (m[0] - a[0]) * s;
-        double y = a[1] + (m[1] - a[1]) * s;
-        double peak = Math.max(a[2], endZ) + MORTAR_ARC_PEAK;
-        double z = (1 - s) * (1 - s) * a[2] + 2 * (1 - s) * s * (2 * peak - (a[2] + endZ) / 2) + s * s * endZ;
+        BeingPoint a = MortarWorks.rackAt(tier, Math.max(0, carry.stock().indexOf(kind)), carry.stock().size());
+        double endZ = MortarWorks.mouthHeight(tier, carry.longBarrel()) + MortarWorks.RACK_SHELL * 0.4;
+        double x = a.x() * (1 - s);
+        double y = a.y() * (1 - s);
+        double peak = Math.max(a.z(), endZ) + MORTAR_ARC_PEAK;
+        double z = (1 - s) * (1 - s) * a.z() + 2 * (1 - s) * s * (2 * peak - (a.z() + endZ) / 2) + s * s * endZ;
         double scale = carry.cellPixels();
-        double radius = MortarFoundation.MORTAR_SHELL * scale;
-        double floor = MortarFoundation.mortarFloor(tier);
+        double radius = MortarWorks.RACK_SHELL * scale;
+        double floor = MortarWorks.floor(tier);
         double cx = carry.centerX();
         double cy = carry.centerY();
         g2.setColor(TowerLifeArt.faded(Color.BLACK, 0.30 * (1 - 0.5 * Math.sin(Math.PI * s))));
@@ -197,11 +193,11 @@ final class TowerMomentArt {
             return;
         }
         double scale = dust.cellPixels();
-        for (int i = 0; i < MortarFoundation.mortarFeet(); i++) {
-            double[] foot = MortarFoundation.mortarFoot(dust.tier(), i);
-            double bearing = Math.toRadians(foot[3]);
-            double x = foot[0] + Math.cos(bearing) * 0.05 * age;
-            double y = foot[1] + Math.sin(bearing) * 0.04 * age - TowerFoundations.LIFT * (foot[2] + 0.02 + 0.04 * age);
+        for (int i = 0; i < MortarWorks.FEET; i++) {
+            BeingPoint foot = MortarWorks.footAt(dust.tier(), i);
+            double bearing = MortarWorks.footBearing(i);
+            double x = foot.x() + Math.cos(bearing) * 0.05 * age;
+            double y = foot.y() + Math.sin(bearing) * 0.04 * age - TowerFoundations.LIFT * (foot.z() + 0.02 + 0.04 * age);
             TowerLifeArt.glow(g2, dust.centerX() + x * scale, dust.centerY() + y * scale, scale * (0.05 + 0.07 * age),
                     FOOT_DUST, 0.6 * (1 - age));
         }

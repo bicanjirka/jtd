@@ -1,10 +1,12 @@
 package td.ui.tower;
 
 import td.enemy.EnemyMob;
+import td.path.Vec2;
 import td.projectile.ShellLook;
 import td.tower.Tower;
 import td.tower.mortar.BlastMark;
 import td.tower.mortar.MortarTower;
+import td.ui.being.BeingPoint;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.paint.MomentLength;
 import td.ui.render.BlastDraw;
@@ -111,14 +113,12 @@ final class MortarEffectFrameBuilder {
         if (shot.isEmpty() && steam < 0f) {
             return;
         }
-        int tier = Math.clamp(tower.upgradeTree().highestOpenTier(tower, this.world), 0, TowerFoundations.TIERS - 1);
-        TowerPose pose = TowerPose.idle().withBeat(TowerSpriteFrameBuilder.strideOf(mortar, this.gameTime))
-                .with(TowerCue.LONG_BARREL, mortar.reachesPastItsBase());
+        int tier = Math.clamp(tower.upgradeTree().highestOpenTier(tower, this.world), 0, WorkPose.TIERS - 1);
         if (shot.isPresent()) {
             int since = shot.getAsInt();
-            double[] mouth = MortarFoundation.mortarMouth(tier, pose);
-            this.frame.add(new MuzzleBlastDraw((float) (tower.getX() + mouth[0] * this.scale),
-                    (float) (tower.getY() + (mouth[1] - TowerFoundations.LIFT * mouth[2]) * this.scale), this.scale,
+            Vec2 mouth = TowerSpriteFrameBuilder.anchorsOf(mortar, tier).muzzleAt((float) tower.getX(),
+                    (float) tower.getY(), this.scale, mortar.getTurretAim().radiansAt(this.interpolationAlpha));
+            this.frame.add(new MuzzleBlastDraw((float) mouth.x(), (float) mouth.y(), this.scale,
                     this.frame.progressOf(since, TowerMomentArt.MUZZLE_SMOKE_TICKS)));
             if (since >= 1 && since <= TowerMomentArt.FOOT_DUST_TICKS) {
                 this.frame.add(new FootDustDraw(tier, tower.getX(), tower.getY(), this.scale,
@@ -126,10 +126,9 @@ final class MortarEffectFrameBuilder {
             }
         }
         if (steam >= 0f) {
-            double[] pump = MortarFoundation.mortarPump(tier, pose);
-            this.frame.add(new PumpSteamDraw((float) (tower.getX() + pump[0] * this.scale),
-                    (float) (tower.getY() + (pump[1] - TowerFoundations.LIFT * pump[2]) * this.scale), this.scale,
-                    steam));
+            BeingPoint rod = MortarWorks.rodTopAt(tier);
+            this.frame.add(new PumpSteamDraw((float) (tower.getX() + rod.x() * this.scale),
+                    (float) (tower.getY() + (rod.y() - TowerAnchors.LIFT * rod.z()) * this.scale), this.scale, steam));
         }
     }
 
@@ -140,7 +139,7 @@ final class MortarEffectFrameBuilder {
     private float pumpSteam(Tower tower, MortarTower mortar) {
         double loaded = TowerSpriteFrameBuilder.ticksSinceLoaded(mortar);
         if (Double.isFinite(loaded)) {
-            double since = loaded + this.interpolationAlpha - (MortarFoundation.STRIDE_PUMP_TICKS - 1);
+            double since = loaded + this.interpolationAlpha;
             return since >= 0 && since < TowerMomentArt.PUMP_STEAM_TICKS
                     ? (float) (since / TowerMomentArt.PUMP_STEAM_TICKS) : -1f;
         }
@@ -152,11 +151,11 @@ final class MortarEffectFrameBuilder {
     private void shellCarry(Tower tower, MortarTower mortar) {
         float coolDown = mortar.getCoolDownFraction();
         if (coolDown <= 0f
-                || mortar.ticksSinceFired(this.gameTime, MortarFoundation.STRIDE_SHOT_FRAMES - 1).isPresent()) {
+                || mortar.ticksSinceFired(this.gameTime, MortarPump.SQUAT_TICKS - 1).isPresent()) {
             return;
         }
         TowerPose pose = TowerSpriteFrameBuilder.poseOf(mortar, this.gameTime);
-        int tier = Math.clamp(tower.upgradeTree().highestOpenTier(tower, this.world), 0, TowerFoundations.TIERS - 1);
+        int tier = Math.clamp(tower.upgradeTree().highestOpenTier(tower, this.world), 0, WorkPose.TIERS - 1);
         this.frame.add(new ShellCarryDraw(tier, pose.has(TowerCue.LONG_BARREL), tower.getX(), tower.getY(), this.scale,
                 1f - coolDown, pose.has(TowerCue.VOLLEY), pose.stock(), pose.load()));
     }

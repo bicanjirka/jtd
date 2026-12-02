@@ -443,7 +443,7 @@ public final class TowerSprites {
     public static void paintShell(Graphics2D g2, LoadedShell kind, Optional<LoadedShell> carried, float x, float y,
                            float radius) {
         float stepped = Math.max(1, Math.round(radius * SHELL_SIZE_STEPS)) / SHELL_SIZE_STEPS;
-        double toPixels = stepped / MortarFoundation.BORE_SHELL;
+        double toPixels = stepped / ShellTops.BORE_SHELL;
         double pixels = toPixels * Math.max(1.0, g2.getTransform().getScaleX());
         Stamps.paint(g2, new ShellLook(kind, carried, stepped), x, y, stepped * SHELL_REACH, g -> {
             g.scale(toPixels, toPixels);
@@ -458,7 +458,7 @@ public final class TowerSprites {
     private static Map<LoadedShell, List<TowerFoundations.Part>> bands() {
         Map<LoadedShell, List<TowerFoundations.Part>> bands = new EnumMap<>(LoadedShell.class);
         for (LoadedShell kind : LoadedShell.values()) {
-            bands.put(kind, MortarFoundation.carriedBand(kind, MortarFoundation.BORE_SHELL));
+            bands.put(kind, ShellTops.carriedBand(kind, ShellTops.BORE_SHELL));
         }
         return Collections.unmodifiableMap(bands);
     }
@@ -466,7 +466,7 @@ public final class TowerSprites {
     private static Map<LoadedShell, List<TowerFoundations.Part>> shells() {
         Map<LoadedShell, List<TowerFoundations.Part>> shells = new EnumMap<>(LoadedShell.class);
         for (LoadedShell kind : LoadedShell.values()) {
-            shells.put(kind, MortarFoundation.shell(kind, MortarFoundation.BORE_SHELL));
+            shells.put(kind, ShellTops.shell(kind, ShellTops.BORE_SHELL));
         }
         return Collections.unmodifiableMap(shells);
     }

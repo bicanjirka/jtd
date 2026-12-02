@@ -114,7 +114,7 @@ public final class TowerArtGame {
 
     /** A shell of {@code kind} on its own, {@code r} across, at the pen's origin. */
     public static void paintShell(Graphics2D g, LoadedShell kind, double r, double pixels) {
-        TowerSprites.paintParts(g, MortarFoundation.shell(kind, r), pixels);
+        TowerSprites.paintParts(g, ShellTops.shell(kind, r), pixels);
     }
 
     /**

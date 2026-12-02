@@ -91,17 +91,17 @@ class TowerFoundationsTest {
 
     @Test
     void posesThatDifferByLessThanAStepShareOneBuild() {
-        TowerFoundations.Foundation one = TowerFoundations.of(TowerLook.MORTAR, 1, TowerPose.idle().refilling(0.52f));
-        TowerFoundations.Foundation other = TowerFoundations.of(TowerLook.MORTAR, 1, TowerPose.idle().refilling(0.46f));
+        TowerFoundations.Foundation one = TowerFoundations.of(TowerLook.BEACON, 1, TowerPose.idle().refilling(0.52f));
+        TowerFoundations.Foundation other = TowerFoundations.of(TowerLook.BEACON, 1, TowerPose.idle().refilling(0.46f));
 
         assertThat(one).isSameAs(other);
     }
 
     @Test
     void aTierAboveTheLastWearsTheLastsFoundation() {
-        TowerFoundations.Foundation last = TowerFoundations.of(TowerLook.MORTAR, TowerFoundations.TIERS - 1);
+        TowerFoundations.Foundation last = TowerFoundations.of(TowerLook.BEACON, TowerFoundations.TIERS - 1);
 
-        assertThat(TowerFoundations.of(TowerLook.MORTAR, TowerFoundations.TIERS + 2)).isSameAs(last);
+        assertThat(TowerFoundations.of(TowerLook.BEACON, TowerFoundations.TIERS + 2)).isSameAs(last);
     }
 
     /** The looks no family draws as a work yet: the foundations paint them. */
@@ -124,9 +124,6 @@ class TowerFoundationsTest {
         poses.add(TowerPose.idle().withStacks(3));
         poses.add(TowerPose.idle().withStacks(5));
         poses.add(TowerPose.idle().with(TowerCue.FRENZY).withBeat(1));
-        for (int beat = 0; beat <= MortarFoundation.STRIDE_COCKED; beat++) {
-            poses.add(TowerPose.idle().withBeat(beat).with(TowerCue.LONG_BARREL));
-        }
         poses.add(TowerPose.idle().withStock(List.of(LoadedShell.values())).withLoad(List.of(LoadedShell.values()))
                 .reloading(0.5f));
         poses.add(TowerPose.idle().withPanes(List.of(TowerLook.SNIPER, TowerLook.MORTAR)));

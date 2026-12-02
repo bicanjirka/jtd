@@ -64,6 +64,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     /** A tower this far toward its next tier's XP has that tier near. */
     private static final float NEAR_SHARE = 0.8f;
     private static final int SNIPER_CUES = 10;
+    private static final int MORTAR_CUES = 4;
     /** Neighbours' lights run this far apart, a cell to the next, so a row of towers never breathes as one. */
     private static final float LIFE_OFFSET_SECONDS = 0.83f;
     /** The life clock starts over this often, so it keeps its precision in a float through a long game. */
@@ -266,27 +267,32 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     }
 
     /**
-     * The pose a Mortar is in: how far it has reloaded (it throws nothing back: the shot bends its body instead), the
-     * beat of its moment, the shells this reload loads, its magazine's front ones, and on its rack every kind it can
-     * load.
+     * The pose a Mortar is in: its squat from the shell that left last as its recoil (below 0 as it stands past its
+     * height), how far it has reloaded, the shells this reload loads, its magazine's front ones, and on its rack every
+     * kind it can load; whether it loads a volley or a Nuke, reaches past its base, and loads quickly.
      */
-    static TowerPose poseOf(MortarTower tower, int gameTime) {
+    static TowerPose poseOf(MortarTower tower, int gameTime, double interpolationAlpha) {
         float coolDown = tower.getCoolDownFraction();
-        TowerPose reload = coolDown <= 0f ? TowerPose.idle() : TowerPose.idle().refilling(1f - coolDown);
-        return reload.withBeat(strideOf(tower, gameTime))
-                .withLoad(shellsOf(tower.magazine().front(tower.loadingCount())))
-                .withStock(shellsOf(tower.loadableKinds()))
-                .with(TowerCue.VOLLEY, tower.loadingCount() > 1)
-                .with(TowerCue.LONG_BARREL, tower.reachesPastItsBase());
+        OptionalInt shot = tower.ticksSinceFired(gameTime, MortarPump.SQUAT_TICKS - 1);
+        float squat = shot.isPresent() ? MortarPump.squatAfter(shot.getAsInt() + interpolationAlpha) : 0f;
+        List<TowerCue> held = new ArrayList<>(MORTAR_CUES);
+        hold(held, TowerCue.VOLLEY, tower.loadingCount() > 1);
+        hold(held, TowerCue.LONG_BARREL, tower.reachesPastItsBase());
+        hold(held, TowerCue.NUKE_LOADED, tower.nukeLoaded());
+        hold(held, TowerCue.QUICK_LOAD, tower.quickLoads());
+        return new TowerPose(Set.copyOf(held), 0, 0, shellsOf(tower.magazine().front(tower.loadingCount())),
+                shellsOf(tower.loadableKinds()), List.of(), squat, false, coolDown <= 0f ? 1f : 1f - coolDown, 0);
     }
 
-    /** A Mortar's moment: a frame of the shot while one runs, else where the pump is since the shell dropped in. */
-    static int strideOf(MortarTower tower, int gameTime) {
-        OptionalInt shot = tower.ticksSinceFired(gameTime, MortarFoundation.STRIDE_SHOT_FRAMES - 1);
-        if (shot.isPresent()) {
-            return MortarFoundation.strideShot(shot.getAsInt());
-        }
-        return MortarFoundation.stridePump(ticksSinceLoaded(tower));
+    /** A Mortar's pose on the tick itself, between none. */
+    static TowerPose poseOf(MortarTower tower, int gameTime) {
+        return poseOf(tower, gameTime, 0.0);
+    }
+
+    /** The anchors of a Mortar's barrel, which move only with its tier and the length of its barrel. */
+    static TowerAnchors anchorsOf(MortarTower tower, int tier) {
+        return TowerAnchors.of(TowerLook.MORTAR, tier, tower.reachesPastItsBase()
+                ? TowerPose.idle().with(TowerCue.LONG_BARREL) : TowerPose.idle());
     }
 
     /**
@@ -298,7 +304,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         if (coolDown <= 0f) {
             return Double.POSITIVE_INFINITY;
         }
-        return (1f - MortarFoundation.MORTAR_LOADED_AT - coolDown) * tower.reloadTicks();
+        return (1f - MortarPump.LOADED_AT - coolDown) * tower.reloadTicks();
     }
 
     private static List<LoadedShell> shellsOf(List<ShellKind> kinds) {
@@ -480,7 +486,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     }
 
     public Void visitMortarTower(Tower tower, MortarTower mortar) {
-        this.sprite(tower, TowerLook.MORTAR, poseOf(mortar, this.gameTime));
+        this.aimed(tower, poseOf(mortar, this.gameTime, this.interpolationAlpha), mortar.getTurretAim(), false);
         return null;
     }
 
