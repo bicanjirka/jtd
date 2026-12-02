@@ -165,7 +165,10 @@ A builder and the painter of what it describes sit in one package and meet only 
   its life in the frame build: awake by the wave clock, drained, lit.
 - **Kept pictures.** What is drawn alike again and again is drawn once into an image and placed whole: beings and the
   effects' motifs per pose, tone and light (`BeingStamps`), shared small pictures and symbols (`Stamps`), still ground
-  patches (`KeptPatches`), the floor (`GroundPainter`). A picture is keyed by what it shows, never by how strongly it
+  patches (`KeptPatches`), and the floor with the settled towers' shadows laid on it (`GroundPainter`,
+  `GroundShadowLayer`): a settled tower's shadow travels as one of the frame's `shadows`, and the ground is laid anew
+  only where a shadow came or went, or whole when the ground changes; a tower landing or rising casts its shadow live,
+  with its ground draw. A picture is keyed by what it shows, never by how strongly it
   shows: a fade is the composite's. Every first drawing in a paint takes from one allowance that `BoardPaint` opens
   once per paint.
 - **Light.** Each level has its own light (`SceneLight`); the one value the frame build keeps from frame to frame is
@@ -180,8 +183,6 @@ A builder and the painter of what it describes sit in one package and meet only 
 - `LoopDriver` publishes each frame through one `volatile`, and `TowerDefense.paintBoard` paints only what was
   published. `AsciiBoardRenderer` is a real second backend, which keeps the seam honest.
 - The live enemy info sheet is built with the frame and travels in it.
-- A settled tower's shadow travels as one of the frame's `shadows` and lies in the ground's kept picture, laid anew
-  only when that list or the ground changes; a tower landing or rising casts its shadow live, with its ground draw.
 - Records: [0003](adr/0003-frames-are-described-then-painted.md),
   [0018](adr/0018-board-looks-are-role-tables.md) (looks as tables per role), [0026](adr/0026-each-level-has-its-own-light.md), [0027](adr/0027-the-presentation-times-its-moments.md),
   [0033](adr/0033-beings-are-painted-by-one-hand.md) (one painter and kept pictures for every being),
