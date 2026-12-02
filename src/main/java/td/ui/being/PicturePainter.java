@@ -12,6 +12,7 @@ import java.awt.Graphics2D;
 import java.awt.LinearGradientPaint;
 import java.awt.RenderingHints;
 import java.awt.Shape;
+import java.awt.geom.AffineTransform;
 import java.awt.geom.Area;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
@@ -49,6 +50,9 @@ final class PicturePainter {
     private static final float[] RIM_STOPS = {0f, 0.7f, 1f};
     /** How far a rim's hue, at full brightness, is lifted toward white: brighter than anything on the body. */
     private static final double RIM_LIFT = 0.35;
+    /** A side lit by a blast: how deep its crescent reaches in, as a share of the body radius, and how opaque it is. */
+    private static final float LIT_RIM_SHARE = 0.22f;
+    private static final int LIT_RIM_ALPHA = 235;
 
     private PicturePainter() {
     }
@@ -85,8 +89,11 @@ final class PicturePainter {
                 crest(g, BeingPainter.contour(being, facing, scale, seed), new Color(rimmed.rgb()),
                         Math.max(RIM_LEAST / device, scale * RIM_SHARE));
             }
-            // Until its look is drawn, a light from one side shows the being as it is.
-            case Lit _ -> BeingPainter.paint(g, being, facing, scale, key.light(), seed);
+            case Lit lit -> {
+                BeingPainter.paint(g, being, facing, scale, key.light(), seed);
+                litSide(g, BeingPainter.contour(being, facing, scale, seed), lit.towardRadians(),
+                        Math.max(RIM_LEAST / device, scale * LIT_RIM_SHARE));
+            }
         }
         g.dispose();
         return cropped(image, centreX, centreY);
@@ -181,6 +188,18 @@ final class PicturePainter {
                 new Color[] {lit, lit, new Color(lit.getRed(), lit.getGreen(), lit.getBlue(), 0)}));
         g.draw(whole);
         g.setClip(clip);
+    }
+
+    /**
+     * The side of {@code whole} that faces a light toward {@code towardRadians}: the crescent its outline leaves when
+     * moved {@code depth} pixels away from the light, filled in the light's colour.
+     */
+    private static void litSide(Graphics2D g, Area whole, double towardRadians, float depth) {
+        Area crescent = new Area(whole);
+        crescent.subtract(whole.createTransformedArea(AffineTransform.getTranslateInstance(-Math.cos(towardRadians) * depth,
+                -Math.sin(towardRadians) * depth)));
+        g.setColor(ColorAlpha.withAlpha(EffectLooks.color(EffectLook.NUKE_LIGHT), LIT_RIM_ALPHA));
+        g.fill(crescent);
     }
 
     /** A hidden being: its silhouette in one pale tone, no light or shadow, its edge drawn whole. */

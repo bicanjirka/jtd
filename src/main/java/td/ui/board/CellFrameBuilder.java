@@ -5,8 +5,13 @@ import td.cell.CellGrid;
 import td.cell.CellHighlight;
 import td.economy.EconomyLedger;
 import td.ui.render.CellDraw;
+import td.ui.render.CellGridDraw;
 
-/** Describes the placement or selection highlight on its cell. */
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/** Describes the placement or selection highlight on its cell, and the dev panel's cell grid. */
 final class CellFrameBuilder {
 
     private CellFrameBuilder() {
@@ -23,5 +28,19 @@ final class CellFrameBuilder {
         Cell cell = grid.at(highlight.cellX(), highlight.cellY());
         return new CellDraw(cell.getX(), cell.getY(), highlight.kind(), cell.buildable(), highlight.rangeCells(),
                 economy.canPay(highlight.price()));
+    }
+
+    /** The dev panel's cell grid while it is {@code shown}: blocked means unbuildable with no tower on it. */
+    static Optional<CellGridDraw> grid(CellGrid cells, boolean shown) {
+        if (!shown) {
+            return Optional.empty();
+        }
+        List<CellGridDraw.BlockedCell> blocked = new ArrayList<>();
+        cells.forEach(cell -> {
+            if (!cell.buildable() && !cell.hasTower()) {
+                blocked.add(new CellGridDraw.BlockedCell(cell.getX(), cell.getY()));
+            }
+        });
+        return Optional.of(new CellGridDraw(blocked));
     }
 }

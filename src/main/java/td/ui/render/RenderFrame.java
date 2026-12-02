@@ -9,7 +9,7 @@ import java.util.Optional;
  * Everything needed to draw one frame of the board, without AWT, plus the selected enemy's
  * inspector sheet, so the EDT never reads a live mob. {@code cellGrid} is present only while the
  * dev panel's grid is on. Over the ground, the path marks, the cell highlight and the zone patches, {@code scene} holds
- * everything else already in paint order. {@code boardFlash} is present while a nuke's flash whitens the board, over
+ * everything else already in paint order. {@code boardFlash} is present while a Nuke's light lies over the board, over
  * everything else.
  */
 public record RenderFrame(int scale, int maxX, int maxY,

@@ -24,7 +24,6 @@ import td.ui.render.ZonePatchDraw;
 import td.ui.render.ZoneStandingDraw;
 import td.ui.tower.BlastArt;
 import td.ui.tower.GroundArt;
-import td.ui.tower.NukeBlastArt;
 import td.ui.tower.ProjectilePainter;
 import td.ui.tower.TowerEffectPainter;
 import td.ui.tower.TowerGroundPainter;
@@ -94,16 +93,22 @@ public final class Java2DFrameRenderer {
         }
         this.clock.leave();
 
+        if (frame.boardFlash().isPresent()) {
+            this.clock.enter(PaintFamily.SHOTS_IMPACTS_FIRE);
+            BoardLightPainter.paintShadows(g2, frame);
+            this.clock.leave();
+        }
+
         for (BoardDraw draw : frame.scene()) {
             this.clock.enter(PaintFamily.of(draw));
             this.paintDraw(g2, draw, frame.scale());
             this.clock.leave();
         }
-        frame.boardFlash().ifPresent(flash -> {
+        if (frame.boardFlash().isPresent()) {
             this.clock.enter(PaintFamily.SHOTS_IMPACTS_FIRE);
-            NukeBlastArt.whiteOut(g2, flash, frame.enemies(), frame.maxX(), frame.maxY());
+            BoardLightPainter.paintLight(g2, frame, this.light);
             this.clock.leave();
-        });
+        }
         this.zones.endFrame();
     }
 

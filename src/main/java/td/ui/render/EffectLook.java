@@ -134,5 +134,24 @@ public enum EffectLook implements ColorRole {
     SPOTLIGHT_EMBER,
     SPOTLIGHT_GOLD,
     /** The bolt a caster's strike at the towers sends to each tower it blinds. */
-    HEX_BOLT
+    HEX_BOLT,
+    /** A Nuke's fire, from its deep red foot to its white-hot core, and the dull reds it cools to, foot and crown. */
+    NUKE_FIRE_DEEP,
+    NUKE_FIRE,
+    NUKE_FIRE_HOT,
+    NUKE_FIRE_CORE,
+    NUKE_COOLED_FOOT,
+    NUKE_COOLED_CROWN,
+    /** The shadowed underside of a Nuke's puffs, the disc that rings it, and the dark lobes before its mound. */
+    NUKE_UNDERSIDE,
+    NUKE_DISC,
+    NUKE_MOUND_COOLED,
+    NUKE_MOUND_MID_COOLED,
+    NUKE_MOUND_FRONT,
+    /** What a Nuke throws out, and the scorch it leaves. */
+    NUKE_DEBRIS,
+    NUKE_SCORCH,
+    /** A Nuke's light over the board, and the shadows it throws. */
+    NUKE_LIGHT,
+    NUKE_THROWN_SHADOW
 }

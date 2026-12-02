@@ -17,7 +17,6 @@ import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.render.BoardDraw;
 import td.ui.render.CannonballDraw;
 import td.ui.render.CellDraw;
-import td.ui.render.CellGridDraw;
 import td.ui.render.InfoSheet;
 import td.ui.render.MissileDraw;
 import td.ui.render.PathMarkerDraw;
@@ -62,6 +61,7 @@ public final class BoardRenderer {
     private final GameWorld world;
     private final Supplier<CellHighlight> highlight;
     private final TowerSheetCache sheetCache = new TowerSheetCache();
+    private final BoardLightClock lightClock = new BoardLightClock();
 
     private volatile boolean cellGridShown;
 
@@ -136,7 +136,8 @@ public final class BoardRenderer {
         List<BoardDraw> scene = scene(board.scale(), spriteFrameBuilder.build(), enemyFrameBuilder.placed(), zones,
                 effectFrameBuilder.build(), spriteFrameBuilder.departures(), projectileFrameBuilder.build());
         return new RenderFrame(board.scale(), board.maxX(), board.maxY(), cells, zones, pathMarkers, scene,
-                enemySheet, towerSheet, this.cellGrid(level), level.ground(), effectFrameBuilder.boardFlash());
+                enemySheet, towerSheet, CellFrameBuilder.grid(level.cells(), this.cellGridShown), level.ground(),
+                this.lightClock.next(effectFrameBuilder.nukeFlashes(), animationSeconds));
     }
 
     /**
@@ -181,20 +182,6 @@ public final class BoardRenderer {
     private static Set<EffectKind> appliedKinds(Tower tower) {
         return tower.applies().stream().map(AppliedEffect::term).filter(EffectKind.class::isInstance)
                 .map(EffectKind.class::cast).collect(Collectors.toUnmodifiableSet());
-    }
-
-    /** Blocked means unbuildable with no tower on it: a path covers the cell. */
-    private Optional<CellGridDraw> cellGrid(LoadedLevel level) {
-        if (!this.cellGridShown) {
-            return Optional.empty();
-        }
-        List<CellGridDraw.BlockedCell> blocked = new ArrayList<>();
-        level.cells().forEach(cell -> {
-            if (!cell.buildable() && !cell.hasTower()) {
-                blocked.add(new CellGridDraw.BlockedCell(cell.getX(), cell.getY()));
-            }
-        });
-        return Optional.of(new CellGridDraw(blocked));
     }
 
     /** {@code tower} as it stands this frame: what it carries (and what its light carries), how far its nodes count, its bars, its magazine. */

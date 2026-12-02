@@ -4,6 +4,7 @@ import td.ui.being.Being;
 import td.ui.being.BeingPictures;
 import td.ui.being.Halo;
 import td.ui.being.Heat;
+import td.ui.being.Lit;
 import td.ui.being.Placement;
 import td.ui.being.Rimmed;
 import td.ui.being.Skin;
@@ -141,6 +142,12 @@ final class BeingSprites {
     static void paintRimmed(Graphics2D g2, EnemyBodyDraw body, BeingDesign design, int rgb, SceneLight light, float alpha) {
         int art = art(design, body.look(), body.rank(), gaitStep(body) + GAIT_POSES * castStep(body));
         PICTURES.paint(g2, art, placement(body), new Rimmed(rgb), light, alpha);
+    }
+
+    /** {@code body} as it is drawn now, its side toward a light at {@code lit} lit, laid over its own picture. */
+    static void paintLit(Graphics2D g2, EnemyBodyDraw body, BeingDesign design, Lit lit, SceneLight light, float alpha) {
+        int art = art(design, body.look(), body.rank(), gaitStep(body) + GAIT_POSES * castStep(body));
+        PICTURES.paint(g2, art, placement(body), lit, light, alpha);
     }
 
     /** {@code body} as it is drawn now, shifted {@code dx, dy}: a picture of it left behind as it moves. */

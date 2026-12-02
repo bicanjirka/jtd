@@ -12,7 +12,6 @@ import td.tower.obelisk.ObeliskTower;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.sniper.SniperTower;
 import td.ui.enemy.EnemyFrameBuilder;
-import td.ui.render.BoardLightDraw;
 import td.ui.render.PlacedDraw;
 import td.ui.render.RefundMarkDraw;
 import td.ui.render.ZonePatchDraw;
@@ -21,7 +20,6 @@ import td.world.GameWorld;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * Describes each tower's transient effects as draw commands: it hands every tower to the builder of its kind, made once
@@ -131,9 +129,9 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         return this.covers;
     }
 
-    /** A nuke's flash whitening the board, while one is going off; of two at once, the stronger shows. */
-    public Optional<BoardLightDraw> boardFlash() {
-        return this.mortar.boardFlash();
+    /** The Nukes showing this frame, which may light the board. */
+    public List<NukeFlash> nukeFlashes() {
+        return this.mortar.nukeFlashes();
     }
 
     /** Where each Aerie's missiles leave its nest, in board pixels, keyed by the Aerie's centre. */

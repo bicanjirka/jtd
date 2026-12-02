@@ -73,4 +73,5 @@ Each alternative, with why it lost.
 | [0033](0033-beings-are-painted-by-one-hand.md) | Beings are painted by one hand: `td.ui.being`, between `paint` and the looks | Accepted |
 | [0034](0034-a-tower-is-a-painted-work.md) | A tower is a painted work, kept in layers; its life is derived in the frame build | Accepted |
 | [0035](0035-tier-iv-is-an-empty-tier.md) | Tier IV is an empty tier; the save format stays | Accepted |
+| [0036](0036-the-nuke-light-is-kept-on-the-wall-clock.md) | A Nuke's light is kept on the wall clock by the board renderer | Accepted |
 | [0037](0037-paint-is-timed-by-family.md) | Paint is timed by family in the performance harness | Accepted |

@@ -1,9 +1,9 @@
 package td.ui.render;
 
 /**
- * A nuke's flash, which whitens the whole board for a moment: it went off at {@code x, y}, and {@code strength} runs
- * from 1 as it does to 0 as the board clears. While it is strong, every enemy shows only as its silhouette, its shadow
- * thrown away from the flash.
+ * A Nuke's light over the board: it went off at {@code x, y}, and {@code strength} rises from 0 to 1 and falls back
+ * over the brightening. It is white-hot at the blast and falls off across the board; what stands near the blast takes
+ * a rim lit toward it and a shadow thrown away from it.
  */
 public record BoardLightDraw(float x, float y, float strength) {
 }

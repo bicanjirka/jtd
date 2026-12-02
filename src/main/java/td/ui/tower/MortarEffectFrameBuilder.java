@@ -2,7 +2,6 @@ package td.ui.tower;
 
 import td.enemy.EnemyMob;
 import td.path.Vec2;
-import td.projectile.ShellLook;
 import td.tower.Tower;
 import td.tower.mortar.BlastMark;
 import td.tower.mortar.MortarTower;
@@ -12,7 +11,6 @@ import td.ui.paint.MomentLength;
 import td.ui.render.BlastDraw;
 import td.ui.render.BlastGroundDraw;
 import td.ui.render.BlastLook;
-import td.ui.render.BoardLightDraw;
 import td.ui.render.EffectLook;
 import td.ui.render.FootDustDraw;
 import td.ui.render.MuzzleBlastDraw;
@@ -27,14 +25,12 @@ import td.util.TickRate;
 import td.world.GameWorld;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
- * Builds what a Mortar shows: each blast as it goes off, the enemies a Napalm blast sets alight, a nuke's flash over the
- * board, and the Strider's moments round its body.
+ * Builds what a Mortar shows: each blast as it goes off, the enemies a Napalm blast sets alight, the Nukes that may
+ * light the board, and the Strider's moments round its body.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class MortarEffectFrameBuilder {
@@ -47,13 +43,12 @@ final class MortarEffectFrameBuilder {
     private static final float FRAGMENT_STROKE_CELLS = 0.05f;
     /**
      * How long each blast is drawn, in ticks: a Normal's burst or a flare's flash, a Heavy's brief fireball, a payload's burst,
-     * a nuke's mushroom cloud for as long as its mark stays; and the first ticks of a nuke, which whiten the board.
+     * a nuke's mushroom cloud for as long as its mark stays.
      */
     private static final int FLASH_BLAST_TICKS = MomentLength.QUICK.ticks();
     private static final int HEAVY_BLAST_TICKS = MomentLength.SHORT.ticks();
     private static final int PAYLOAD_BLAST_TICKS = MomentLength.LONG.ticks();
     private static final int NUKE_BLAST_TICKS = MomentLength.LINGER.ticks();
-    private static final int NUKE_WHITEOUT_TICKS = MomentLength.QUICK.ticks();
     /** A cocked mortar waiting for a target hisses about this often. */
     private static final int HISS_TICKS = Math.round(1.5f * TickRate.TICKS_PER_SECOND);
     /**
@@ -72,7 +67,7 @@ final class MortarEffectFrameBuilder {
     private final int scale;
     private final int gameTime;
     private final double interpolationAlpha;
-    private final List<BoardLightDraw> flashes = new ArrayList<>();
+    private final List<NukeFlash> flashes = new ArrayList<>();
 
     MortarEffectFrameBuilder(SharedEffectFrameBuilder frame, GameWorld world, EnemyFrameBuilder.HeatSources heat) {
         this.frame = frame;
@@ -83,7 +78,7 @@ final class MortarEffectFrameBuilder {
         this.interpolationAlpha = frame.interpolationAlpha();
     }
 
-    /** Each blast that just went off, the strongest nuke's flash over the board; the shell is a projectile. */
+    /** Each blast that just went off, and each Nuke still showing; the shell is a projectile. */
     void add(Tower tower, MortarTower mortar) {
         for (BlastMark mark : mortar.getBlastMarks()) {
             float ticks = this.gameTime - mark.startedAtTick() + (float) this.interpolationAlpha;
@@ -96,8 +91,8 @@ final class MortarEffectFrameBuilder {
             if (look == BlastLook.NAPALM) {
                 catchFire(mark, progress, this.world.enemies().getEnemies(), this.heat);
             }
-            if (mark.look() == ShellLook.NUKE && ticks < NUKE_WHITEOUT_TICKS) {
-                this.whiteOut(mark, 1f - ticks / NUKE_WHITEOUT_TICKS);
+            if (look == BlastLook.NUKE) {
+                this.whiteOut(mark);
             }
         }
         this.shellCarry(tower, mortar);
@@ -219,14 +214,17 @@ final class MortarEffectFrameBuilder {
         }
     }
 
-    /** A nuke's flash over the whole board. */
-    private void whiteOut(BlastMark mark, float strength) {
-        this.flashes.add(new BoardLightDraw((float) mark.at().x(), (float) mark.at().y(), strength));
+    /**
+     * A Nuke that may light the board, every frame it shows: the board's light clock tells the first frame from the
+     * rest, and how much light it gives.
+     */
+    private void whiteOut(BlastMark mark) {
+        this.flashes.add(new NukeFlash((float) mark.at().x(), (float) mark.at().y(), mark.startedAtTick()));
     }
 
-    /** A nuke's flash whitening the board, while one is going off; of two at once, the stronger shows. */
-    Optional<BoardLightDraw> boardFlash() {
-        return this.flashes.stream().max(Comparator.comparingDouble(BoardLightDraw::strength));
+    /** The Nukes showing this frame. */
+    List<NukeFlash> nukeFlashes() {
+        return this.flashes;
     }
 
     /** A white ring round a blast's full-damage core, a fainter one round its edge. */
