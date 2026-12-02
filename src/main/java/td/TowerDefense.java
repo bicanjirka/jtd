@@ -11,6 +11,7 @@ import td.level.LevelOutcome;
 import td.save.GameSave;
 import td.ui.board.BoardRenderer;
 import td.ui.board.Java2DFrameRenderer;
+import td.ui.board.PaintClock;
 import td.ui.enemy.EnemySprites;
 import td.ui.hud.GameBoard;
 import td.ui.hud.GameScreen;
@@ -65,7 +66,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private final TransportControl transport;
     private final GameBoard gameBoard;
     private final BoardRenderer boardRenderer;
-    private final Java2DFrameRenderer frameRenderer = new Java2DFrameRenderer();
+    private final Java2DFrameRenderer frameRenderer = new Java2DFrameRenderer(PaintClock.none());
     private final String statusMessage = welcomeText();
 
     private final LoopDriver<RenderFrame> driver;

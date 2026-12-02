@@ -10,6 +10,7 @@ import td.ui.render.CellDraw;
 import td.ui.render.CritSparkDraw;
 import td.ui.render.EnemyDraw;
 import td.ui.render.EnemyOverlayDraw;
+import td.ui.render.PaintFamily;
 import td.ui.render.PathMarkerDraw;
 import td.ui.render.ProjectileDraw;
 import td.ui.render.RenderFrame;
@@ -41,10 +42,14 @@ import java.awt.RenderingHints;
  * <p>
  * {@code Panel*} components use AWT for layout and previews but never paint board content; they paint through the same
  * painters ({@link EnemyPainter}, {@code GlyphPainter}, {@link GroundMarkPainter}).
+ * <p>
+ * It tells its {@link PaintClock} what it paints, family by family: what comes ahead of the scene as one block each,
+ * the scene draw by draw.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class Java2DFrameRenderer {
 
+    private final PaintClock clock;
     private final GroundPainter groundPainter = new GroundPainter();
     private final EnemyPainter enemies = new EnemyPainter();
     private final GroundMarkPainter groundMarks = new GroundMarkPainter();
@@ -55,6 +60,10 @@ public final class Java2DFrameRenderer {
     private SceneLight light = SceneLight.none();
     private BoardLight lightFor = BoardLight.house();
 
+    public Java2DFrameRenderer(PaintClock clock) {
+        this.clock = clock;
+    }
+
     public void paint(Graphics2D g2, RenderFrame frame) {
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setRenderingHint(RenderingHints.KEY_ALPHA_INTERPOLATION, RenderingHints.VALUE_ALPHA_INTERPOLATION_QUALITY);
@@ -63,23 +72,37 @@ public final class Java2DFrameRenderer {
         g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
         g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER));
         // paint() skips super.paint(), so the ground's fill is what clears the previous frame.
+        this.clock.enter(PaintFamily.GROUND_AND_FIELDS);
         this.groundPainter.paint(g2, frame.ground(), frame.scale(), frame.maxX(), frame.maxY());
         this.light = this.lightOf(frame.ground().light());
-
         frame.cellGrid().ifPresent(grid -> this.groundMarks.paintCellGrid(g2, grid, frame));
+        this.clock.leave();
+
+        this.clock.enter(PaintFamily.SIGNALS);
         for (PathMarkerDraw marker : frame.pathMarkers()) {
             this.groundMarks.paintPathMarker(g2, marker);
         }
         for (CellDraw cell : frame.cells()) {
             this.groundMarks.paintCell(g2, cell, frame);
         }
+        this.clock.leave();
+
+        this.clock.enter(PaintFamily.GROUND_AND_FIELDS);
         for (ZonePatchDraw patch : frame.zones()) {
             this.zones.paintPatch(g2, patch, frame.scale(), this.light);
         }
+        this.clock.leave();
+
         for (BoardDraw draw : frame.scene()) {
+            this.clock.enter(PaintFamily.of(draw));
             this.paintDraw(g2, draw, frame.scale());
+            this.clock.leave();
         }
-        frame.boardFlash().ifPresent(flash -> NukeBlastArt.whiteOut(g2, flash, frame.enemies(), frame.maxX(), frame.maxY()));
+        frame.boardFlash().ifPresent(flash -> {
+            this.clock.enter(PaintFamily.SHOTS_IMPACTS_FIRE);
+            NukeBlastArt.whiteOut(g2, flash, frame.enemies(), frame.maxX(), frame.maxY());
+            this.clock.leave();
+        });
         this.zones.endFrame();
     }
 

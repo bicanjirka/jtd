@@ -9,6 +9,7 @@ import td.enemy.Rank;
 import td.level.BuiltInLevelCatalog;
 import td.ui.board.BoardRenderer;
 import td.ui.board.Java2DFrameRenderer;
+import td.ui.board.PaintClock;
 import td.ui.render.RenderFrame;
 import td.world.GameHost;
 import td.world.GameWorld;
@@ -69,7 +70,7 @@ final class TowerArtSheets2 {
                 (int) Math.round(frame.maxY() * zoom), TowerArtSheets.FLOOR);
         Graphics2D g = TowerArtSheets.pen(img);
         g.scale(zoom, zoom);
-        new Java2DFrameRenderer().paint(g, frame);
+        new Java2DFrameRenderer(PaintClock.none()).paint(g, frame);
         g.dispose();
         return img;
     }

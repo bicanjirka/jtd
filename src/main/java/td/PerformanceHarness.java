@@ -14,6 +14,7 @@ import td.tower.upgrade.UpgradeNode;
 import td.ui.board.BoardRenderer;
 import td.ui.hud.BoardZoom;
 import td.ui.hud.FramePaintTimer;
+import td.ui.render.PaintFamily;
 import td.ui.render.RenderFrame;
 import td.util.RandomSource;
 import td.util.ThreadConfined;
@@ -23,10 +24,14 @@ import td.world.GameHost;
 import java.lang.management.ManagementFactory;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 /**
  * Headless performance run: fills every buildable cell of the built-in level with the most of them with towers,
@@ -36,10 +41,15 @@ import java.util.Set;
  * a figure is judged by the median of the passes' p99, printed with their spread. A tool run on demand, not a test. The argument {@code zones} fills the board with only the
  * towers that leave ground zones, each with the upgrades that make the most of them; {@code beacons} fills it with
  * Beacons among the towers they light, each Beacon with every node; {@code hexes} fills it with Hexers casting every
- * hex among towers that burn and shoot; {@code observe=one}
+ * hex among towers that burn and shoot; {@code only=<TYPE>} fills it with one tower type, each with every node;
+ * {@code nukes} fills it with Mortars that fire Barrages and fuse Heavies into Nukes; {@code observe=one}
  * keeps one enemy observed and {@code observe=all} every enemy, each writing its trace to the log as the
  * dev panel's Observe does. Only unobserved play must keep the budget: an observed run shows what a trace costs.
  * {@code --jfr} records the measured passes with Flight Recorder and prints where the time and allocations go.
+ * <p>
+ * Each painted frame is painted a third time at 2x, timed family by family, and each family's p99 is reported against
+ * its share of the 2x budget. The gated paints are not timed inside, so the third pass's clock costs them nothing.
+ * {@code --gate-shares} fails the run on a family over its share; by default the shares are only reported.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 public final class PerformanceHarness {
@@ -73,6 +83,9 @@ public final class PerformanceHarness {
     private final long[] frameBytes = new long[TICKS_PER_PASS * MEASURED_PASSES];
     private final long[] paintNanos = new long[TICKS_PER_PASS * MEASURED_PASSES / PAINT_EVERY];
     private final long[] largeWindowPaintNanos = new long[TICKS_PER_PASS * MEASURED_PASSES / PAINT_EVERY];
+    private final Map<PaintFamily, long[]> familyPaintNanos = Arrays.stream(PaintFamily.values())
+            .collect(Collectors.toMap(family -> family, _ -> new long[TICKS_PER_PASS * MEASURED_PASSES / PAINT_EVERY],
+                    (first, _) -> first, () -> new EnumMap<>(PaintFamily.class)));
     private final int[] measuredEnds = new int[MEASURED_PASSES];
     private final int[] paintedEnds = new int[MEASURED_PASSES];
     private int painted = 0;
@@ -81,6 +94,7 @@ public final class PerformanceHarness {
     private final Loadout loadout;
     private final Observed observed;
     private final boolean profiled;
+    private final boolean sharesGated;
     private int peakEnemies = 0;
     private int peakZones = 0;
     private int peakHexed = 0;
@@ -96,11 +110,16 @@ public final class PerformanceHarness {
     // Every hex, two at a cast, and jumping on as their carriers die.
     private static final Set<String> HEX_UPGRADES = Set.of("burst.hex_of_doom", "burst.hex_of_blight",
             "burst.hex_of_backlash", "burst.twin_hex", "burst.contagion");
+    // Barrages of shells, Heavies drawn often, and Heavies fused into Nukes.
+    private static final Set<String> NUKE_UPGRADES = Set.of("mortar.barrage", "mortar.big_bore", "mortar.heavy_rack",
+            "mortar.fusion");
+    private static final String ONLY = "only=";
 
-    private PerformanceHarness(Loadout loadout, Observed observed, boolean profiled) {
+    private PerformanceHarness(Loadout loadout, Observed observed, boolean profiled, boolean sharesGated) {
         this.loadout = loadout;
         this.observed = observed;
         this.profiled = profiled;
+        this.sharesGated = sharesGated;
     }
 
     public static void main(String[] args) {
@@ -113,9 +132,8 @@ public final class PerformanceHarness {
         }
         LevelDefinition level = new BuiltInLevelCatalog().levels().stream()
                 .max(Comparator.comparingInt(PerformanceHarness::buildableCells)).orElseThrow();
-        Loadout loadout = given.contains("zones") ? Loadout.ZONES : given.contains("beacons") ? Loadout.BEACONS
-                : given.contains("hexes") ? Loadout.HEXES : Loadout.EVERY_TOWER;
-        if (!new PerformanceHarness(loadout, observed, given.contains("--jfr")).run(level)) {
+        if (!new PerformanceHarness(Loadout.of(given), observed, given.contains("--jfr"), given.contains("--gate-shares"))
+                .run(level)) {
             System.exit(1);
         }
     }
@@ -131,7 +149,7 @@ public final class PerformanceHarness {
         }
 
         System.out.println("=== Performance report: " + level.name() + " ===");
-        System.out.println("Towers: " + this.towerCount + ", peak alive enemies: " + this.peakEnemies
+        System.out.println("Loadout: " + this.loadout.name() + ", towers: " + this.towerCount + ", peak alive enemies: " + this.peakEnemies
                 + ", peak zones: " + this.peakZones + ", peak hexed: " + this.peakHexed + ", measured ticks: " + this.measured + ", observed: "
                 + this.observed.name().toLowerCase(Locale.ROOT));
         boolean tickOk = printMillis("Tick", this.tickNanos, this.measuredEnds, TICK_P99_BUDGET_MILLIS);
@@ -147,33 +165,22 @@ public final class PerformanceHarness {
         boolean paintOk = printMillis("Paint (1x)", this.paintNanos, this.paintedEnds, PAINT_P99_BUDGET_MILLIS);
         boolean largeWindowPaintOk = printMillis("Paint (2x)", this.largeWindowPaintNanos, this.paintedEnds,
                 LARGE_WINDOW_PAINT_P99_BUDGET_MILLIS);
+        boolean sharesOk = this.printFamilies();
         recording.ifPresent(ProfileRecording::stopAndReport);
-        return tickOk && frameOk && allocOk && paintOk && largeWindowPaintOk;
+        return tickOk && frameOk && allocOk && paintOk && largeWindowPaintOk && (sharesOk || !this.sharesGated);
     }
 
     private void playPass(LevelDefinition level, boolean record) {
         GameEngine engine = new GameEngine(GameHost.noOp(), RandomSource.seeded(RANDOM_SEED));
         BoardRenderer renderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight);
-        FramePaintTimer painter = new FramePaintTimer(BoardZoom.natural());
-        FramePaintTimer largeWindowPainter = new FramePaintTimer(LARGE_WINDOW_ZOOM);
+        FramePaintTimer painter = FramePaintTimer.whole(BoardZoom.natural());
+        FramePaintTimer largeWindowPainter = FramePaintTimer.whole(LARGE_WINDOW_ZOOM);
+        FramePaintTimer familyPainter = FramePaintTimer.byFamily(LARGE_WINDOW_ZOOM);
         engine.loadLevel(level);
         engine.getGameWorld().economy().apply(EconomyDelta.credits(GRANTED_CREDITS));
-        this.towerCount = fillBoard(engine, switch (this.loadout) {
-            case EVERY_TOWER -> List.of(TowerFactory.Type.values());
-            case ZONES -> ZONE_TOWERS;
-            case BEACONS -> BEACON_TOWERS;
-            case HEXES -> HEX_TOWERS;
-        });
+        this.towerCount = fillBoard(engine, this.loadout.towers());
         engine.getGameWorld().playtestRules().setUpgradeGatesIgnored(true);
-        switch (this.loadout) {
-            case EVERY_TOWER -> {
-            }
-            case ZONES -> engine.getTowers().forEach(tower -> buyUpgrades(tower, ZONE_UPGRADES));
-            case BEACONS -> engine.getTowers().stream().filter(tower -> tower.getType() == TowerFactory.Type.BEACON)
-                    .forEach(PerformanceHarness::buyEverything);
-            case HEXES -> engine.getTowers().stream().filter(tower -> tower.getType() == TowerFactory.Type.BURST)
-                    .forEach(tower -> buyUpgrades(tower, HEX_UPGRADES));
-        }
+        engine.getTowers().forEach(this.loadout.upgrades());
 
         Tower inspected = engine.getTowers().getFirst();
         List<UpgradeNode> offered = inspected.offeredUpgrades();
@@ -200,9 +207,13 @@ public final class PerformanceHarness {
             if (t % PAINT_EVERY == 0) {
                 long paintNanos = painter.paint(frame);
                 long largeWindowPaintNanos = largeWindowPainter.paint(frame);
+                familyPainter.paint(frame);
                 if (record && this.painted < this.paintNanos.length) {
                     this.paintNanos[this.painted] = paintNanos;
                     this.largeWindowPaintNanos[this.painted] = largeWindowPaintNanos;
+                    for (PaintFamily family : PaintFamily.values()) {
+                        this.familyPaintNanos.get(family)[this.painted] = familyPainter.lastNanos(family);
+                    }
                     this.painted++;
                 }
             }
@@ -247,9 +258,57 @@ public final class PerformanceHarness {
         NONE, ONE, ALL
     }
 
-    /** What fills the board: one of every tower, or a set that stresses one kind of visual. */
-    private enum Loadout {
-        EVERY_TOWER, ZONES, BEACONS, HEXES
+    /**
+     * What fills the board, cycling through {@code towers}, and what each tower buys once placed: one of every tower, or
+     * a set that stresses one kind of visual.
+     */
+    private record Loadout(String name, List<TowerFactory.Type> towers, Consumer<Tower> upgrades) {
+
+        static Loadout of(List<String> given) {
+            return given.stream().filter(arg -> arg.startsWith(ONLY)).findFirst()
+                    .map(arg -> only(towerType(arg.substring(ONLY.length()))))
+                    .orElseGet(() -> given.contains("zones") ? zones() : given.contains("beacons") ? beacons()
+                            : given.contains("hexes") ? hexes() : given.contains("nukes") ? nukes() : everyTower());
+        }
+
+        static Loadout everyTower() {
+            return new Loadout("every tower", List.of(TowerFactory.Type.values()), _ -> {
+            });
+        }
+
+        static Loadout zones() {
+            return new Loadout("zones", ZONE_TOWERS, tower -> buyUpgrades(tower, ZONE_UPGRADES));
+        }
+
+        static Loadout beacons() {
+            return new Loadout("beacons", BEACON_TOWERS, tower -> {
+                if (tower.getType() == TowerFactory.Type.BEACON) {
+                    buyEverything(tower);
+                }
+            });
+        }
+
+        static Loadout hexes() {
+            return new Loadout("hexes", HEX_TOWERS, tower -> {
+                if (tower.getType() == TowerFactory.Type.BURST) {
+                    buyUpgrades(tower, HEX_UPGRADES);
+                }
+            });
+        }
+
+        static Loadout only(TowerFactory.Type type) {
+            return new Loadout(ONLY + type.name(), List.of(type), PerformanceHarness::buyEverything);
+        }
+
+        static Loadout nukes() {
+            return new Loadout("nukes", List.of(TowerFactory.Type.MORTAR), tower -> buyUpgrades(tower, NUKE_UPGRADES));
+        }
+
+        private static TowerFactory.Type towerType(String name) {
+            return Arrays.stream(TowerFactory.Type.values()).filter(type -> type.name().equalsIgnoreCase(name))
+                    .findFirst().orElseThrow(() -> new IllegalArgumentException("No tower type " + name + "; one of "
+                            + Arrays.toString(TowerFactory.Type.values())));
+        }
     }
 
     /** The first enemy still alive, which a click would select. */
@@ -307,6 +366,42 @@ public final class PerformanceHarness {
             }
         }
         return placed;
+    }
+
+    /** Prints each family's p99 of the 2x paint against its share, and returns whether every one is within it. */
+    private boolean printFamilies() {
+        StringBuilder line = new StringBuilder("Paint 2x by family ");
+        boolean ok = true;
+        for (PaintFamily family : PaintFamily.values()) {
+            double p99Millis = median(passP99s(this.familyPaintNanos.get(family), this.paintedEnds)) / NANOS_PER_MILLI;
+            boolean within = p99Millis <= shareMillis(family);
+            ok &= within;
+            line.append(family.ordinal() == 0 ? " " : " | ").append(String.format(Locale.ROOT, "%s %.2f/%.1f %s",
+                    label(family), p99Millis, shareMillis(family), within ? "OK" : "OVER"));
+        }
+        System.out.println(line);
+        return ok;
+    }
+
+    /** The share of the 2x paint budget {@code family} may take. */
+    private static double shareMillis(PaintFamily family) {
+        return switch (family) {
+            case GROUND_AND_FIELDS, ON_ZONES -> 2.0;
+            case TOWERS, ENEMIES -> 4.0;
+            case SHOTS_IMPACTS_FIRE -> 3.5;
+            case SIGNALS -> 0.5;
+        };
+    }
+
+    private static String label(PaintFamily family) {
+        return switch (family) {
+            case GROUND_AND_FIELDS -> "ground+fields";
+            case ON_ZONES -> "on zones";
+            case TOWERS -> "towers";
+            case ENEMIES -> "enemies";
+            case SHOTS_IMPACTS_FIRE -> "shots";
+            case SIGNALS -> "signals";
+        };
     }
 
     /** Prints the p50 and max of every measured sample, and the median of the passes' p99 with their spread. */

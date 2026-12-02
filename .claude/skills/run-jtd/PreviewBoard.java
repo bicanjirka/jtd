@@ -14,6 +14,7 @@ import td.tower.TowerFactory;
 import td.tower.upgrade.UpgradeNode;
 import td.ui.board.BoardRenderer;
 import td.ui.board.Java2DFrameRenderer;
+import td.ui.board.PaintClock;
 import td.ui.render.RenderFrame;
 import td.world.GameHost;
 import td.world.GameWorld;
@@ -380,7 +381,7 @@ public class PreviewBoard {
         Graphics2D g2 = image.createGraphics();
         g2.scale(zoom, zoom);
         g2.translate(-x, -y);
-        new Java2DFrameRenderer().paint(g2, frame);
+        new Java2DFrameRenderer(PaintClock.none()).paint(g2, frame);
         g2.dispose();
         return squint ? Film.squint(image, zoom) : image;
     }

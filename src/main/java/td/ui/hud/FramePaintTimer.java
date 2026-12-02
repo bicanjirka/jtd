@@ -1,7 +1,9 @@
 package td.ui.hud;
 
 import td.ui.board.Java2DFrameRenderer;
+import td.ui.board.PaintClock;
 import td.ui.enemy.EnemySprites;
+import td.ui.render.PaintFamily;
 import td.ui.render.RenderFrame;
 import td.util.ThreadConfined;
 
@@ -19,13 +21,27 @@ import java.lang.reflect.InvocationTargetException;
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class FramePaintTimer {
 
-    private final Java2DFrameRenderer painter = new Java2DFrameRenderer();
     private final BoardZoom zoom;
+    private final CountingPaintClock families;
+    private final Java2DFrameRenderer painter;
     private final long[] lastNanos = new long[1];
     private BufferedImage canvas = new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB);
 
-    public FramePaintTimer(BoardZoom zoom) {
+    private FramePaintTimer(BoardZoom zoom, CountingPaintClock families, PaintClock told) {
         this.zoom = zoom;
+        this.families = families;
+        this.painter = new Java2DFrameRenderer(told);
+    }
+
+    /** Times the whole paint only, painting as the game does. */
+    public static FramePaintTimer whole(BoardZoom zoom) {
+        return new FramePaintTimer(zoom, new CountingPaintClock(), PaintClock.none());
+    }
+
+    /** Times the paint family by family as well; reading the clock around every draw adds to the whole. */
+    public static FramePaintTimer byFamily(BoardZoom zoom) {
+        CountingPaintClock families = new CountingPaintClock();
+        return new FramePaintTimer(zoom, families, families);
     }
 
     /** Paints {@code frame} and returns the nanoseconds the paint alone took. */
@@ -39,6 +55,7 @@ public final class FramePaintTimer {
                 }
                 Graphics2D g2 = this.canvas.createGraphics();
                 g2.scale(this.zoom.factor(), this.zoom.factor());
+                this.families.reset();
                 long start = System.nanoTime();
                 EnemySprites.beginPaint();
                 this.painter.paint(g2, frame);
@@ -53,5 +70,10 @@ public final class FramePaintTimer {
             throw new IllegalStateException("Painting a frame failed", e.getCause());
         }
         return this.lastNanos[0];
+    }
+
+    /** The nanoseconds the last {@link #paint} spent on {@code family}; none from a timer of the whole paint only. */
+    public long lastNanos(PaintFamily family) {
+        return this.families.nanos(family);
     }
 }
