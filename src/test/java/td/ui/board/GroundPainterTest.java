@@ -1,11 +1,13 @@
 package td.ui.board;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import td.board.BoardGround;
 import td.board.BoardLight;
 import td.board.GroundMotif;
 import td.cell.CellHighlight;
 import td.fixtures.BoardFixtures;
+import td.fixtures.KeptPicturesExtension;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.tower.ComposedTower;
@@ -25,6 +27,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@ExtendWith(KeptPicturesExtension.class)
 class GroundPainterTest {
 
     private static final int FLOOR = 0x102030;

@@ -87,7 +87,7 @@ public final class BalanceBook {
         mob.accept(frame);
         BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
         Graphics2D pen = pen(image);
-        new EnemyPainter().paintEnemies(pen, frame.build(), frame.buildBadgeRows());
+        new td.ui.paint.KeptPictures().paint(() -> new EnemyPainter().paintEnemies(pen, frame.build(), frame.buildBadgeRows()));
         pen.dispose();
         return address(image);
     }

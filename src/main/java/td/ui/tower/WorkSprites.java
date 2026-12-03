@@ -6,6 +6,7 @@ import td.ui.being.BeingPictures;
 import td.ui.being.Halo;
 import td.ui.being.Placement;
 import td.ui.being.Skin;
+import td.ui.paint.KeptPictures;
 import td.ui.paint.SceneLight;
 import td.ui.paint.Stamps;
 import td.ui.render.TowerLife;
@@ -31,20 +32,15 @@ import java.util.Map;
  * in it), the head turned to its aim, the marks of the cues it holds now, and its lamps as stamps. A moment moves a
  * picture rather than making one: a shot slides the head back and swells it, a tower placed or a tier bought squashes
  * the whole and lets it rise, a jam sags the head and gutters the lamp. Between the two stances it fades from the one
- * asleep to the one awake.
+ * asleep to the one awake. What it keeps is the painter's: a part of the {@link KeptPictures} of the paint.
  */
-@ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class WorkSprites {
 
-    private static final BeingPictures PICTURES = new BeingPictures(16_000_000L);
-    /** Every work's picture is painted from one seed: pictures are kept without one, so the first would win anyway. */
+    private static final long PIXEL_BUDGET = 16_000_000L;
+    /** Every work's picture is painted from one seed. */
     private static final long SEED = 7;
     /** Past this many beings known by their identity the memo starts over. */
     private static final int KNOWN_BEINGS = 4096;
-    private static final Map<Being, Integer> ARTS = new IdentityHashMap<>();
-    /** A paint that took less than this has time left to paint pictures wanted soon. */
-    private static final long WARM_BELOW_NANOS = 8_000_000L;
-    private static final long WARM_NANOS = 2_000_000L;
     /** One tower in this many asks in a paint for the pictures its head will want next. */
     private static final int WANTING_EVERY = 8;
 
@@ -67,32 +63,53 @@ final class WorkSprites {
     /** What fainter than this at an icon's edge is a soft rim, cropped away. */
     private static final int ICON_EDGE_ALPHA = 40;
     private static final int KEPT_ICONS = 64;
-    private static final Map<IconKey, BufferedImage> ICONS = new LinkedHashMap<>(16, 0.75f, true) {
-        @Override
-        protected boolean removeEldestEntry(Map.Entry<IconKey, BufferedImage> eldest) {
-            return this.size() > KEPT_ICONS;
-        }
-    };
 
-    /** Each shadow's box, by whether it is ringed and by its spread; for the board's scale of the last one asked. */
-    private static final Rectangle2D[][] SHADOW_BOXES = new Rectangle2D[2][ShadowLook.STEPS * 2];
-
-    private static int shadowBoxScale;
-    private static long paintStart;
-    private static long paints;
+    private static final KeptPictures.Part<Kept> KEPT = KeptPictures.Part.of(Kept::new);
 
     private WorkSprites() {
     }
 
-    /** Opens a paint of the board: notes when it started. The board's allowance is opened by its one bracket. */
-    static void beginPaint() {
-        paintStart = System.nanoTime();
-        paints++;
+    /**
+     * What a painter keeps of works: their pictures, the art of each being it has met (by identity, so a family's stable
+     * marks cost no hashing of their masses), the icons a panel shows, the one used least lately first, and each
+     * shadow's box for the board's scale of the last one asked, by whether it is ringed and by its spread.
+     */
+    @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
+    private static final class Kept {
+
+        private final BeingPictures pictures;
+        private final KeptPictures in;
+        private final Map<Being, Integer> arts = new IdentityHashMap<>();
+        private final Map<IconKey, BufferedImage> icons = new LinkedHashMap<>(16, 0.75f, true) {
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<IconKey, BufferedImage> eldest) {
+                return this.size() > KEPT_ICONS;
+            }
+        };
+        private final Rectangle2D[][] shadowBoxes = new Rectangle2D[2][ShadowLook.STEPS * 2];
+        private int shadowBoxScale;
+
+        Kept(KeptPictures in) {
+            this.in = in;
+            this.pictures = BeingPictures.keptIn(in, PIXEL_BUDGET);
+        }
+
+        int artOf(Being being) {
+            Integer known = this.arts.get(being);
+            if (known != null) {
+                return known;
+            }
+            if (this.arts.size() > KNOWN_BEINGS) {
+                this.arts.clear();
+            }
+            int art = this.pictures.art(being, SEED);
+            this.arts.put(being, art);
+            return art;
+        }
     }
 
-    /** Ends the paint: paints pictures wanted soon while the paint left time, and closes the board's allowance. */
-    static void endPaint() {
-        PICTURES.warm(System.nanoTime() - paintStart < WARM_BELOW_NANOS ? WARM_NANOS : 0L);
+    private static Kept kept() {
+        return KeptPictures.current().part(KEPT);
     }
 
     /** {@code tower}, which {@code design} draws, as it stands this frame. */
@@ -107,19 +124,21 @@ final class WorkSprites {
         // A head the node changed swells on its own; a work with no head swells whole.
         boolean headSwells = life.glintPart() == TowerLife.GlintPart.HEAD && work.head().isPresent();
         float bodySwell = (float) (1 + GLINT_SWELL * (headSwells ? 0 : glint));
-        Placement body = Placement.at(tower.centerX(), tower.centerY(), scale, 0, 1, SEED)
+        Placement body = Placement.at(tower.centerX(), tower.centerY(), scale, 0, 1)
                 .squashed(squash.wide() * bodySwell, squash.high() * bodySwell);
-        PICTURES.paint(g2, artOf(work.body()), body, Skin.SOLID, light, alpha);
+        Kept kept = kept();
+        kept.pictures.paint(g2, kept.artOf(work.body()), body, Skin.SOLID, light, alpha);
         Placement head = headPlacement(tower, work, dress, squash, scale);
         boolean facesViewer = Math.sin(tower.headingRadians()) > 0;
-        paintMarks(g2, dress.marks(), head, light, alpha, facesViewer, true);
-        work.head().ifPresent(turning -> paintHead(g2, tower, pose, turning, head, light, alpha));
-        paintMarks(g2, dress.marks(), head, light, alpha, facesViewer, false);
-        work.front().ifPresent(standing -> PICTURES.paint(g2, artOf(standing), body, Skin.SOLID, light, alpha));
+        paintMarks(g2, kept, dress.marks(), head, light, alpha, facesViewer, true);
+        work.head().ifPresent(turning -> paintHead(g2, kept, tower, pose, turning, head, light, alpha));
+        paintMarks(g2, kept, dress.marks(), head, light, alpha, facesViewer, false);
+        work.front().ifPresent(standing -> kept.pictures.paint(g2, kept.artOf(standing), body, Skin.SOLID, light,
+                alpha));
         WorkLifeArt.lamps(g2, tower, work, dress.lamps(), head, scale);
         WorkLifeArt.moments(g2, tower, work, head, scale, light);
-        if ((paints + tower.boardX() * 31L + tower.boardY()) % WANTING_EVERY == 0) {
-            want(tower, design, pose, work, head, light);
+        if ((kept.in.boardPaints() + tower.boardX() * 31L + tower.boardY()) % WANTING_EVERY == 0) {
+            want(kept, tower, design, pose, work, head, light);
         }
     }
 
@@ -131,9 +150,10 @@ final class WorkSprites {
             int scale) {
         Work work = TowerWorks.of(WorkPose.of(tower, design));
         Squash squash = Squash.of(tower);
-        Placement body = Placement.at(tower.centerX(), tower.centerY(), scale, 0, 1, SEED)
+        Placement body = Placement.at(tower.centerX(), tower.centerY(), scale, 0, 1)
                 .squashed(squash.wide(), squash.high());
-        PICTURES.paint(g2, artOf(work.body()), body, new Halo(rgb, reachSteps), SceneLight.none(),
+        Kept kept = kept();
+        kept.pictures.paint(g2, kept.artOf(work.body()), body, new Halo(rgb, reachSteps), SceneLight.none(),
                 alpha * squash.alpha());
     }
 
@@ -148,7 +168,7 @@ final class WorkSprites {
                             SceneLight light) {
         int spread = (int) Math.round(WorkFooting.footprint(tier) * wide * ShadowLook.STEPS);
         double footprint = spread / (double) ShadowLook.STEPS;
-        Rectangle2D box = shadowBox(spread, scale, sanctuary);
+        Rectangle2D box = shadowBox(kept(), spread, scale, sanctuary);
         Stamps.paint(g2, new ShadowLook(spread, scale, light, sanctuary), x, y, box.getMinX(),
                 box.getMinY(), box.getMaxX(), box.getMaxY(), g -> {
                     BeingPainter.paint(g, new Being(List.of(), 0, footprint), 0, scale, light, SEED);
@@ -161,23 +181,24 @@ final class WorkSprites {
     /** What the settled shadow of a work on {@code tier} holds at {@code scale}, in board pixels round its centre. */
     static Rectangle2D shadowBounds(int tier, boolean sanctuary, int scale) {
         int spread = (int) Math.round(WorkFooting.footprint(tier) * ShadowLook.STEPS);
-        return (Rectangle2D) shadowBox(spread, scale, sanctuary).clone();
+        return (Rectangle2D) shadowBox(kept(), spread, scale, sanctuary).clone();
     }
 
     /**
      * What a shadow spreading {@code spread} steps holds at {@code scale}, a sheltering ring with it or not, in board
      * pixels round the tower's centre: only the flat ellipse it is, so placing it blends no empty square round it.
      */
-    private static Rectangle2D shadowBox(int spread, int scale, boolean sanctuary) {
-        if (scale != shadowBoxScale) {
-            Arrays.fill(SHADOW_BOXES[0], null);
-            Arrays.fill(SHADOW_BOXES[1], null);
-            shadowBoxScale = scale;
+    private static Rectangle2D shadowBox(Kept kept, int spread, int scale, boolean sanctuary) {
+        Rectangle2D[][] boxes = kept.shadowBoxes;
+        if (scale != kept.shadowBoxScale) {
+            Arrays.fill(boxes[0], null);
+            Arrays.fill(boxes[1], null);
+            kept.shadowBoxScale = scale;
         }
-        int at = Math.clamp(spread, 0, SHADOW_BOXES[0].length - 1);
-        Rectangle2D kept = SHADOW_BOXES[sanctuary ? 1 : 0][at];
-        if (kept != null) {
-            return kept;
+        int at = Math.clamp(spread, 0, boxes[0].length - 1);
+        Rectangle2D known = boxes[sanctuary ? 1 : 0][at];
+        if (known != null) {
+            return known;
         }
         double footprint = at / (double) ShadowLook.STEPS;
         Rectangle2D box = BeingPainter.bounds(new Being(List.of(), 0, footprint), new Rectangle2D.Double(), 0, scale);
@@ -186,7 +207,7 @@ final class WorkSprites {
             double high = ring * WorkLifeArt.SANCTUARY_SQUASH;
             box.add(new Rectangle2D.Double(-ring, -high, 2 * ring, 2 * high));
         }
-        SHADOW_BOXES[sanctuary ? 1 : 0][at] = box;
+        boxes[sanctuary ? 1 : 0][at] = box;
         return box;
     }
 
@@ -230,10 +251,7 @@ final class WorkSprites {
         AffineTransform pen = g2.getTransform();
         double device = box * Math.max(1.0, Math.hypot(pen.getScaleX(), pen.getShearY()));
         IconKey key = new IconKey(look, (int) Math.ceil(device));
-        BufferedImage icon;
-        synchronized (ICONS) {
-            icon = ICONS.computeIfAbsent(key, k -> drawnIcon(look, design, k.side()));
-        }
+        BufferedImage icon = kept().icons.computeIfAbsent(key, k -> drawnIcon(look, design, k.side()));
         double fit = box / Math.max(icon.getWidth(), icon.getHeight());
         g2.scale(fit, fit);
         g2.drawImage(icon, -icon.getWidth() / 2, -icon.getHeight() / 2, null);
@@ -286,10 +304,11 @@ final class WorkSprites {
         float alpha = Math.clamp(1.6f * (1f - gone), 0f, 1f);
         float wide = 1f + 0.25f * gone;
         float high = 1f - 0.6f * gone;
-        PICTURES.paint(g2, artOf(work.body()), Placement.at(x, y, scale, 0, 1, SEED).squashed(wide, high), Skin.SOLID,
-                light, alpha);
-        work.head().ifPresent(turning -> PICTURES.paint(g2, artOf(turning), Placement.at(x, y, scale,
-                facingOf(heading, work.headFacings()), work.headFacings(), SEED).squashed(wide, high), Skin.SOLID, light,
+        Kept kept = kept();
+        kept.pictures.paint(g2, kept.artOf(work.body()), Placement.at(x, y, scale, 0, 1).squashed(wide, high),
+                Skin.SOLID, light, alpha);
+        work.head().ifPresent(turning -> kept.pictures.paint(g2, kept.artOf(turning), Placement.at(x, y, scale,
+                facingOf(heading, work.headFacings()), work.headFacings()).squashed(wide, high), Skin.SOLID, light,
                 alpha));
     }
 
@@ -315,78 +334,65 @@ final class WorkSprites {
         double cos = Math.cos(heading);
         double sin = Math.sin(heading);
         return Placement.at(tower.centerX(), tower.centerY(), scale, facingOf(heading, work.headFacings()),
-                        work.headFacings(), SEED)
+                        work.headFacings())
                 .squashed(squash.wide() * swell, squash.high() * swell)
                 .slid((float) ((along * cos - across * sin) * scale),
                         (float) ((along * sin + across * cos + down) * scale));
     }
 
     /** The head in its stance; while it wakes or falls asleep, the one asleep under the one awake fading in. */
-    private static void paintHead(Graphics2D g2, TowerSpriteDraw tower, WorkPose pose, Being turning, Placement at,
-                                  SceneLight light, float alpha) {
+    private static void paintHead(Graphics2D g2, Kept kept, TowerSpriteDraw tower, WorkPose pose, Being turning,
+                                  Placement at, SceneLight light, float alpha) {
         float wake = tower.life().wake();
         if (wake <= FADE_EDGE || wake >= FULL - FADE_EDGE) {
-            PICTURES.paint(g2, artOf(turning), at, Skin.SOLID, light, alpha);
+            kept.pictures.paint(g2, kept.artOf(turning), at, Skin.SOLID, light, alpha);
             return;
         }
         TowerWorks.of(pose.in(WorkPose.Stance.ASLEEP)).head()
-                .ifPresent(asleep -> PICTURES.paint(g2, artOf(asleep), at, Skin.SOLID, light, alpha));
+                .ifPresent(asleep -> kept.pictures.paint(g2, kept.artOf(asleep), at, Skin.SOLID, light, alpha));
         TowerWorks.of(pose.in(WorkPose.Stance.AWAKE)).head()
-                .ifPresent(awake -> PICTURES.paint(g2, artOf(awake), at, Skin.SOLID, light, alpha * wake));
+                .ifPresent(awake -> kept.pictures.paint(g2, kept.artOf(awake), at, Skin.SOLID, light, alpha * wake));
     }
 
     /**
      * The marks under the head ({@code under}: those beyond it, and those that trail behind it while it faces the
      * viewer) or over it (every other), each moved off the head's place as far as it stands off it.
      */
-    private static void paintMarks(Graphics2D g2, List<WorkMark> marks, Placement at, SceneLight light, float alpha,
-                                   boolean facesViewer, boolean under) {
+    private static void paintMarks(Graphics2D g2, Kept kept, List<WorkMark> marks, Placement at, SceneLight light,
+                                   float alpha, boolean facesViewer, boolean under) {
         for (int i = 0; i < marks.size(); i++) {
             WorkMark mark = marks.get(i);
             if (mark.beneath(facesViewer) == under) {
                 Placement placed = mark.moved() ? at.slid((float) (mark.x() * at.scale()),
                         (float) ((mark.y() - TowerAnchors.LIFT * mark.z() * at.scaleY()) * at.scale())) : at;
-                PICTURES.paint(g2, artOf(mark.being()), placed, Skin.SOLID, light, alpha);
+                kept.pictures.paint(g2, kept.artOf(mark.being()), placed, Skin.SOLID, light, alpha);
             }
         }
     }
 
     /** Asks for the head's neighbouring turns, and near a new tier for its body and head, before they are shown. */
-    private static void want(TowerSpriteDraw tower, WorkDesign design, WorkPose pose, Work work, Placement head,
-                             SceneLight light) {
+    private static void want(Kept kept, TowerSpriteDraw tower, WorkDesign design, WorkPose pose, Work work,
+                             Placement head, SceneLight light) {
         work.head().ifPresent(turning -> {
-            int art = artOf(turning);
-            PICTURES.want(art, turned(head, 1), Skin.SOLID, light);
-            PICTURES.want(art, turned(head, -1), Skin.SOLID, light);
+            int art = kept.artOf(turning);
+            kept.pictures.want(art, turned(head, 1), Skin.SOLID, light);
+            kept.pictures.want(art, turned(head, -1), Skin.SOLID, light);
         });
         if (tower.life().nextTierNear() && pose.tier() < WorkPose.TIERS - 1) {
             Work next = TowerWorks.of(WorkPose.of(tower.look(), pose.tier() + 1, tower.pose(), pose.stance(), design));
-            PICTURES.want(artOf(next.body()), Placement.at(head.x(), head.y(), head.scale(), 0, 1, SEED), Skin.SOLID,
+            kept.pictures.want(kept.artOf(next.body()), Placement.at(head.x(), head.y(), head.scale(), 0, 1), Skin.SOLID,
                     light);
-            next.head().ifPresent(turning -> PICTURES.want(artOf(turning), head, Skin.SOLID, light));
+            next.head().ifPresent(turning -> kept.pictures.want(kept.artOf(turning), head, Skin.SOLID, light));
         }
     }
 
     private static Placement turned(Placement at, int by) {
-        return Placement.at(at.x(), at.y(), at.scale(), Math.floorMod(at.facing() + by, at.facings()), at.facings(), SEED);
+        return Placement.at(at.x(), at.y(), at.scale(), Math.floorMod(at.facing() + by, at.facings()), at.facings());
     }
 
     /** The step of {@code facings} nearest {@code heading}. */
     static int facingOf(double heading, int facings) {
         return Math.floorMod((int) Math.round(heading / (2 * Math.PI) * facings), facings);
-    }
-
-    private static int artOf(Being being) {
-        Integer known = ARTS.get(being);
-        if (known != null) {
-            return known;
-        }
-        if (ARTS.size() > KNOWN_BEINGS) {
-            ARTS.clear();
-        }
-        int art = PICTURES.art(being);
-        ARTS.put(being, art);
-        return art;
     }
 
     /**

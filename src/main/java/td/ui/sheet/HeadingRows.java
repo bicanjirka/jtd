@@ -34,7 +34,7 @@ final class HeadingRows {
         this.writer.bold(" " + header.name() + "\t");
         Optional<Color> badgeColor = RankBadgeArt.color(header.badge());
         badgeColor.ifPresent(_ -> this.writer.icon(new PaintedIcon(BADGE_BOX, BADGE_BOX,
-                g2 -> RankBadgeArt.paint(g2, header.badge(), BADGE_SIZE))));
+                g2 -> this.renderer.paintRankBadge(g2, header.badge(), BADGE_SIZE))));
         this.writer.small(" " + header.rank(), badgeColor.orElse(Hud.TEXT_PROSE));
     }
 

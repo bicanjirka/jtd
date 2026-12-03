@@ -6,7 +6,6 @@ import td.ui.paint.Hud;
 import td.ui.paint.TermIconPainter;
 import td.ui.render.IconFace;
 import td.ui.render.SheetLine;
-import td.ui.tower.TowerSprites;
 
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
@@ -42,11 +41,13 @@ final class AbilityRows {
             new float[]{2f, 2f}, 0f);
 
     private final SheetDocumentWriter writer;
+    private final GlyphPainter renderer;
     private final Optional<MagazineShift> shift;
 
     /** @param shift the move a magazine's row is making after a firing, if it is making one */
-    AbilityRows(SheetDocumentWriter writer, Optional<MagazineShift> shift) {
+    AbilityRows(SheetDocumentWriter writer, GlyphPainter renderer, Optional<MagazineShift> shift) {
         this.writer = writer;
+        this.renderer = renderer;
         this.shift = shift;
     }
 
@@ -93,24 +94,24 @@ final class AbilityRows {
                 g2.setStroke(solid);
             }
             double progress = moving.map(shift -> shift.progress(System.nanoTime())).orElse(1.0);
-            moving.filter(_ -> progress < 1.0).ifPresentOrElse(shift -> paintMoving(g2, shift, slot, progress),
-                    () -> paintShells(g2, magazine, slot));
+            moving.filter(_ -> progress < 1.0).ifPresentOrElse(shift -> this.paintMoving(g2, shift, slot, progress),
+                    () -> this.paintShells(g2, magazine, slot));
         }));
         this.writer.hoverEnds();
     }
 
-    private static void paintShells(Graphics2D g2, SheetLine.MagazineRow magazine, int slot) {
+    private void paintShells(Graphics2D g2, SheetLine.MagazineRow magazine, int slot) {
         for (int i = 0; i < magazine.slots().size(); i++) {
-            paintShell(g2, magazine.slots().get(i), slotCentre(i, slot), slot, 1f);
+            this.paintShell(g2, magazine.slots().get(i), slotCentre(i, slot), slot, 1f);
         }
     }
 
     /** {@code shift}'s shells {@code progress} of the way through their move. */
-    private static void paintMoving(Graphics2D g2, MagazineShift shift, int slot, double progress) {
+    private void paintMoving(Graphics2D g2, MagazineShift shift, int slot, double progress) {
         SheetLine.MagazineRow before = shift.before();
         float leaving = (float) (1 - Easing.out(progress / SENT_FADE_SHARE));
         for (int i = 0; i < Math.min(before.loading(), before.slots().size()); i++) {
-            paintShell(g2, before.slots().get(i), slotCentre(i, slot), slot, leaving);
+            this.paintShell(g2, before.slots().get(i), slotCentre(i, slot), slot, leaving);
         }
         float arriving = (float) Easing.inOut(1 - NEW_FADE_SHARE, 1, progress);
         double slide = Easing.inOut(progress);
@@ -120,9 +121,9 @@ final class AbilityRows {
             OptionalInt from = shift.from().get(i);
             if (from.isPresent()) {
                 float start = slotCentre(from.getAsInt(), slot);
-                paintShell(g2, shell, (float) (start + (to - start) * slide), slot, 1f);
+                this.paintShell(g2, shell, (float) (start + (to - start) * slide), slot, 1f);
             } else {
-                paintShell(g2, shell, to, slot, arriving);
+                this.paintShell(g2, shell, to, slot, arriving);
             }
         }
     }
@@ -131,13 +132,13 @@ final class AbilityRows {
         return index * (slot + SHELL_SLOT_GAP) + slot / 2f;
     }
 
-    private static void paintShell(Graphics2D g2, SheetLine.MagazineSlot shell, float x, int slot, float alpha) {
+    private void paintShell(Graphics2D g2, SheetLine.MagazineSlot shell, float x, int slot, float alpha) {
         if (alpha <= 0f) {
             return;
         }
         Graphics2D faded = (Graphics2D) g2.create();
         faded.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.min(1f, alpha)));
-        TowerSprites.paintShell(faded, shell.shell(), shell.carried(), x, slot / 2f, slot * SLOT_SHELL_SHARE);
+        this.renderer.paintShell(faded, shell.shell(), shell.carried(), x, slot / 2f, slot * SLOT_SHELL_SHARE);
         faded.dispose();
     }
 

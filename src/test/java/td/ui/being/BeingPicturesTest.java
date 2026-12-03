@@ -23,7 +23,7 @@ class BeingPicturesTest {
     private static int[] paintedAt(BeingPictures pictures, int art, int facing, Coat coat) {
         BufferedImage board = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g2 = board.createGraphics();
-        pictures.paint(g2, art, Placement.at(SIZE / 2f, SIZE / 2f, 12f, facing, FACINGS, 1L), coat, SceneLight.none(), 1f);
+        pictures.paint(g2, art, Placement.at(SIZE / 2f, SIZE / 2f, 12f, facing, FACINGS), coat, SceneLight.none(), 1f);
         g2.dispose();
         return board.getRGB(0, 0, SIZE, SIZE, null, 0, SIZE);
     }
@@ -36,7 +36,7 @@ class BeingPicturesTest {
     void aMissPastTheAllowanceIsAnsweredByTheNearestKeptFacing() {
         FirstSightAllowance allowance = new FirstSightAllowance();
         BeingPictures pictures = new BeingPictures(ROOMY, ROOMY, allowance);
-        int art = pictures.art(LOPSIDED);
+        int art = pictures.art(LOPSIDED, 1L);
         allowance.open(Long.MAX_VALUE);
         paintedAt(pictures, art, 3);
         paintedAt(pictures, art, 12);
@@ -51,7 +51,7 @@ class BeingPicturesTest {
     void aPictureThatWouldPassTheAllowanceWaits() {
         FirstSightAllowance allowance = new FirstSightAllowance();
         BeingPictures pictures = new BeingPictures(ROOMY, ROOMY, allowance);
-        int art = pictures.art(LOPSIDED);
+        int art = pictures.art(LOPSIDED, 1L);
         allowance.open(Long.MAX_VALUE);
         paintedAt(pictures, art, 3);
         allowance.open(2L);
@@ -66,7 +66,7 @@ class BeingPicturesTest {
     void aCoatedPictureMissedPastTheAllowanceFallsBackToTheSolidPicture() {
         FirstSightAllowance allowance = new FirstSightAllowance();
         BeingPictures pictures = new BeingPictures(ROOMY, ROOMY, allowance);
-        int art = pictures.art(LOPSIDED);
+        int art = pictures.art(LOPSIDED, 1L);
         allowance.open(Long.MAX_VALUE);
         paintedAt(pictures, art, 3);
         allowance.open(0L);
@@ -80,7 +80,7 @@ class BeingPicturesTest {
     void coatedPicturesNeverEvictAnUncoatedOne() {
         FirstSightAllowance allowance = new FirstSightAllowance();
         BeingPictures pictures = new BeingPictures(1L, 1L, allowance);
-        int art = pictures.art(LOPSIDED);
+        int art = pictures.art(LOPSIDED, 1L);
         allowance.open(Long.MAX_VALUE);
         paintedAt(pictures, art, 3);
         for (int facing = 0; facing < FACINGS; facing++) {

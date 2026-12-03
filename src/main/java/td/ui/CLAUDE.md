@@ -37,8 +37,12 @@
 - Painting is gated in the performance harness: what many things draw alike every frame is a kept picture (`Stamps`,
   `Glows`, `KeptPatches`, a `BeingPictures`), keyed by everything its drawing reads, the level's `SceneLight`
   included. Only what moves is filled live.
-- A loop that paints the board frame after frame opens each paint with `BoardPaint.begin` and closes it with
-  `BoardPaint.end`, so pictures seen for the first time, enemies', towers' and stamps, share one allowance
-  (`FirstSightAllowance`); a still render opens none.
+- What a painter keeps from paint to paint is a `KeptPictures.Part` of the store its owner paints through (ADR 0038),
+  never a static: reach it with `KeptPictures.current()` inside the paint. A static holds only what never changes, or
+  a concurrent memo of a pure function the frame build reads too (`TowerWorks`). A new way into the board's art from
+  a panel paints through a `GlyphPainter`, which holds a store.
+- A loop that paints the board frame after frame paints through `Java2DFrameRenderer.paintBoard`, so pictures seen for
+  the first time, enemies', towers' and stamps, share one allowance (`FirstSightAllowance`); a still render
+  (`paint`) opens none.
 - A live stroke or size is a share of `scale`, never a pixel constant: the art sheets paint at a scale of 1.
 - After a change to a look, render the art sheets in `docs/art` again and explain every sheet that changed.

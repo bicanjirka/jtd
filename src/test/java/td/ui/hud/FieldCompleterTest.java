@@ -6,6 +6,7 @@ import td.fixtures.EventDispatchThreadExtension;
 import td.fixtures.TooltipFixtures;
 import td.ui.control.HudTextField;
 import td.ui.render.SheetLine;
+import td.ui.sheet.GlyphPainter;
 import td.ui.sheet.TooltipLayer;
 import td.ui.sheet.TooltipPanel;
 import td.wave.ShapeKeyword;
@@ -54,7 +55,7 @@ class FieldCompleterTest {
         this.root.getContentPane().add(this.field);
         this.field.setBounds(0, 0, 100, FIELD_HEIGHT);
         this.windowHeight(400);
-        this.completer = new FieldCompleter(this.field, FieldCompleterTest::suggest, new CandidateLooks(() -> 40));
+        this.completer = new FieldCompleter(this.field, FieldCompleterTest::suggest, new CandidateLooks(() -> 40, new GlyphPainter()));
     }
 
     private void windowHeight(int height) {

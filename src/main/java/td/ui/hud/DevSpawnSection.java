@@ -63,7 +63,7 @@ final class DevSpawnSection {
     private final Consumer<String> status;
     private final HudTextField script = new HudTextField("3 walker", 14);
     private final GlyphPainter glyphPainter = new GlyphPainter();
-    private final CandidateLooks candidateLooks = new CandidateLooks(this::cellPixels);
+    private final CandidateLooks candidateLooks = new CandidateLooks(this::cellPixels, this.glyphPainter);
     private final ChoiceButton<Rank> rankChoice = new ChoiceButton<>(new Choices<>(List.of(Rank.values()),
             Comparator.naturalOrder(), TermNumbers::titleCase, _ -> "", this.candidateLooks::rank), Rank.GRUNT, this::choiceClosed);
     private final ChoiceButton<Integer> pathChoice = new ChoiceButton<>(this.pathChoices(1), 0, this::choiceClosed);

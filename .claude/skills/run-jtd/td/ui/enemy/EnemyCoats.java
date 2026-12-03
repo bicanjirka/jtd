@@ -33,7 +33,7 @@ public final class EnemyCoats {
         Graphics2D g = image.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.translate(side / 2.0, side / 2.0);
-        EnemySprites.paintIcon(g, look, ICON_SIZE);
+        new td.ui.paint.KeptPictures().paint(() -> EnemySprites.paintIcon(g, look, ICON_SIZE));
         g.dispose();
         Map<Color, Integer> counts = new LinkedHashMap<>();
         for (int y = 0; y < side; y++) {

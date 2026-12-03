@@ -42,6 +42,20 @@ public final class Threads {
         }
     }
 
+    /**
+     * For state one thread owns whatever its name, as a painter's kept pictures are the board's on the EDT and a
+     * headless tool's on its own thread.
+     *
+     * @param owner the thread the state is confined to
+     * @param what the guarded operation, as named in the error
+     * @throws IllegalStateException on any other thread
+     */
+    public static void assertOn(Thread owner, String what) {
+        if (Thread.currentThread() != owner) {
+            throw new IllegalStateException(what + " is confined to " + owner.getName() + ", but ran on " + current());
+        }
+    }
+
     private static String current() {
         return Thread.currentThread().getName();
     }

@@ -169,8 +169,9 @@ A builder and the painter of what it describes sit in one package and meet only 
   `GroundShadowLayer`): a settled tower's shadow travels as one of the frame's `shadows`, and the ground is laid anew
   only where a shadow came or went, or whole when the ground changes; a tower landing or rising casts its shadow live,
   with its ground draw. A picture is keyed by what it shows, never by how strongly it
-  shows: a fade is the composite's. Every first drawing in a paint takes from one allowance that `BoardPaint` opens
-  once per paint.
+  shows: a fade is the composite's. What a painter keeps is its own: `Java2DFrameRenderer` owns one `KeptPictures`,
+  which the art reaches only inside the paint it opens, on the one thread that paints with it (ADR 0038); every first
+  drawing in a paint of the board takes from its one allowance.
 - **Light.** Each level has its own light (`SceneLight`); the one value the frame build keeps from frame to frame is
   `BoardLightClock`, a Nuke's brightening on the wall clock, at most one beginning a second.
 - **Order and families.** `DrawHeight.of` places every board draw in the paint order (height by height, far edge to near)
@@ -187,7 +188,8 @@ A builder and the painter of what it describes sit in one package and meet only 
   [0018](adr/0018-board-looks-are-role-tables.md) (looks as tables per role), [0026](adr/0026-each-level-has-its-own-light.md), [0027](adr/0027-the-presentation-times-its-moments.md),
   [0033](adr/0033-beings-are-painted-by-one-hand.md) (one painter and kept pictures for every being),
   [0034](adr/0034-a-tower-is-a-painted-work.md) (a tower as a work in kept layers, its life derived in the frame build),
-  [0036](adr/0036-the-nuke-light-is-kept-on-the-wall-clock.md), [0037](adr/0037-paint-is-timed-by-family.md).
+  [0036](adr/0036-the-nuke-light-is-kept-on-the-wall-clock.md), [0037](adr/0037-paint-is-timed-by-family.md),
+  [0038](adr/0038-kept-pictures-belong-to-their-painter.md) (kept pictures are the painter's).
 
 ## 6. Levels and paths
 

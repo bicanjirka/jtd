@@ -3,6 +3,7 @@ package td.ui.board;
 import td.board.BoardLight;
 import td.ui.enemy.EnemyPainter;
 import td.ui.paint.KeptPatches;
+import td.ui.paint.KeptPictures;
 import td.ui.paint.SceneLight;
 import td.ui.render.BlastGroundDraw;
 import td.ui.render.BoardDraw;
@@ -43,11 +44,15 @@ import java.util.Optional;
  * <p>
  * It tells its {@link PaintClock} what it paints, family by family: what comes ahead of the scene as one block each,
  * the scene draw by draw.
+ * <p>
+ * It owns the pictures it keeps from frame to frame ({@link KeptPictures}), with their budgets and the allowance a
+ * paint of the board spends on pictures first seen: two renderers share none of them.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class Java2DFrameRenderer {
 
     private final PaintClock clock;
+    private final KeptPictures pictures = new KeptPictures();
     private final GroundPainter groundPainter = new GroundPainter();
     private final EnemyPainter enemies = new EnemyPainter();
     private final GroundMarkPainter groundMarks = new GroundMarkPainter();
@@ -63,7 +68,20 @@ public final class Java2DFrameRenderer {
         this.clock = clock;
     }
 
+    /** Paints {@code frame} once, as a still render does: every picture it shows is painted, whatever it takes. */
     public void paint(Graphics2D g2, RenderFrame frame) {
+        this.pictures.paint(() -> this.paintFrame(g2, frame));
+    }
+
+    /**
+     * Paints {@code frame} in a loop that paints the board frame after frame: what it shows for the first time shares one
+     * allowance, and what time it leaves goes to pictures wanted soon.
+     */
+    public void paintBoard(Graphics2D g2, RenderFrame frame) {
+        this.pictures.paintBoard(() -> this.paintFrame(g2, frame));
+    }
+
+    private void paintFrame(Graphics2D g2, RenderFrame frame) {
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setRenderingHint(RenderingHints.KEY_ALPHA_INTERPOLATION, RenderingHints.VALUE_ALPHA_INTERPOLATION_QUALITY);
         // Board art is all vector; set so this Graphics2D matches icon rendering, which needs it

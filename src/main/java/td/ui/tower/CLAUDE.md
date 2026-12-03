@@ -16,8 +16,8 @@
   `TowerLife`; never a field for one tower on `TowerSpriteDraw`, a new draw record, or a painter branch for one tower.
 - Life is derived in the frame build from facts the domain stamps with a tick: wake, rise and glint run on the tick
   clock over `MomentLength` windows; lamp breath, wind, a frenzied shake and a sold tower's sinking on the wall clock.
-- Every kept picture of a work comes from `WorkSprites`' one `BeingPictures`; a board paint opens and closes it with
-  the enemies' through `td.ui.board.BoardPaint`. A lamp is a `LampArt` stamp, in strength steps, never a gradient
+- Every kept picture of a work comes from the `BeingPictures` `WorkSprites` keeps in the painter's `KeptPictures`; a
+  board paint draws first sights from one allowance with the enemies'. A lamp is a `LampArt` stamp, in strength steps, never a gradient
   per frame.
 - What moves round a tower (a nest, birds, a flame, a casing, a beam) is a `TowerEffectDraw`, placed by
   `TowerAnchors`, which reads a work's anchors.

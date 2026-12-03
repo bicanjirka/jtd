@@ -24,16 +24,6 @@ public final class EnemySprites {
     private EnemySprites() {
     }
 
-    /** Opens a paint of the board: the bodies it shows for the first time may take only so long to paint. */
-    public static void beginPaint() {
-        BeingSprites.beginPaint();
-    }
-
-    /** Ends the paint {@link #beginPaint} opened. */
-    public static void endPaint() {
-        BeingSprites.endPaint();
-    }
-
     /**
      * What {@code body} covers on the board, in board pixels, as it is drawn now: for what is laid over it or put in its
      * place (a tint, a flame's dark figure, a flash's silhouette).

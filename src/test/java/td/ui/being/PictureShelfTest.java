@@ -11,7 +11,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class PictureShelfTest {
 
     private static PictureKey keyOf(int art) {
-        return PictureKey.of(art, Placement.at(0f, 0f, 1f, 0, 32, 0L), Skin.SOLID, SceneLight.none(), 16);
+        return PictureKey.of(art, Placement.at(0f, 0f, 1f, 0, 32), Skin.SOLID, SceneLight.none(), 16);
     }
 
     private static Picture pictureOf(int pixels) {

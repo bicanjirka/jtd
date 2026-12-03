@@ -5,21 +5,14 @@ import td.util.ThreadConfined;
 /**
  * How long one paint of the board may still spend painting pictures it has not kept yet. Every kept picture seen for
  * the first time draws from it, so a crowd and its effects first seen together cost a few frames a little each, not
- * one frame a lot. Outside a paint (a still render) it limits nothing.
+ * one frame a lot. Outside a paint (a still render) it limits nothing. Each {@link KeptPictures} holds one.
  */
-@ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
+@ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 public final class FirstSightAllowance {
-
-    private static final FirstSightAllowance BOARD = new FirstSightAllowance();
 
     private boolean open;
     private long openedNanos;
     private long leftNanos;
-
-    /** The allowance of the board's paint, the one every kept picture on the board draws from. */
-    public static FirstSightAllowance board() {
-        return BOARD;
-    }
 
     /** Opens a paint that may spend {@code nanos} on first sights. */
     public void open(long nanos) {

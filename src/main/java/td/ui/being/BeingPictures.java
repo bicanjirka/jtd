@@ -1,6 +1,9 @@
 package td.ui.being;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import td.ui.paint.FirstSightAllowance;
+import td.ui.paint.KeptPictures;
 import td.ui.paint.SceneLight;
 import td.util.ThreadConfined;
 
@@ -12,12 +15,14 @@ import java.awt.geom.AffineTransform;
 import java.awt.geom.Area;
 import java.awt.geom.Path2D;
 import java.awt.geom.PathIterator;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.SequencedMap;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.SequencedSet;
 
 /**
  * Keeps the pictures of painted beings. A being is many fills, so each pose of it is painted once per size, zoom,
@@ -30,14 +35,23 @@ import java.util.concurrent.atomic.AtomicInteger;
  * only lies over a being waits a frame; a being nothing answers for is painted anyway.
  *
  * <p>Coated pictures are kept apart from plain ones, so a crowd in coats never pushes the plain bodies out.
+ *
+ * <p>Each is a part of one painter's {@link KeptPictures} and draws from its allowance; like them, it is used only on
+ * the thread that paints with them.
  */
-@ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
+@ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 public final class BeingPictures {
 
+    private static final Logger LOG = LoggerFactory.getLogger(BeingPictures.class);
     private static final float DEVICE_STEPS_PER_UNIT = 16f;
     private static final float SCALE_STEPS_PER_PIXEL = 4f;
-    private static final long FIRST_SIGHT_NANOS = 2_000_000L;
     private static final long COAT_PIXEL_BUDGET = 8_000_000L;
+    /**
+     * More arts than this means a look hands a new being for what it draws alike, one built from a value that changes
+     * every frame, so its pictures are never found again. Said once: an art is never dropped while pictures of it may be
+     * kept.
+     */
+    private static final int ARTS_EXPECTED = 16_384;
     /** Past this many kept outlines the one used least lately is dropped. */
     private static final int OUTLINE_BUDGET = 4096;
     /** Past this many wanted pictures the one wanted first is forgotten: what was wanted lately matters more. */
@@ -49,41 +63,47 @@ public final class BeingPictures {
     private static final double OUTLINE_FLATNESS = 0.2;
     private static final double OUTLINE_STEP = 0.5;
 
-    private final Map<Being, Integer> artIds = new ConcurrentHashMap<>();
-    private final Map<Integer, Being> arts = new ConcurrentHashMap<>();
-    private final AtomicInteger nextArt = new AtomicInteger();
+    /** Each art's id; asked by the art, never walked. */
+    private final Map<Art, Integer> artIds = new HashMap<>();
+    /** Each art at its id. */
+    private final List<Art> arts = new ArrayList<>();
     private final FirstSightAllowance allowance;
-    /** The plain pictures, a being's skin or its ghost; guarded by itself. */
+    /** The plain pictures, a being's skin or its ghost. */
     private final PictureShelf bodies;
-    /** The pictures with a coat over or on the being; guarded by itself. */
+    /** The pictures with a coat over or on the being. */
     private final PictureShelf coats;
-    /** The kept outlines, the one used least lately first; guarded by itself. */
+    /** The kept outlines, the one used least lately first. */
     private final Map<OutlineKey, Shape> outlines = new LinkedHashMap<>(256, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<OutlineKey, Shape> eldest) {
             return this.size() > OUTLINE_BUDGET;
         }
     };
-    /** Pictures to paint when a frame has time to spare, with their seeds, the first wanted first. */
-    private final SequencedMap<PictureKey, Long> wanted = new LinkedHashMap<>(64, 0.75f, false) {
-        @Override
-        protected boolean removeEldestEntry(Map.Entry<PictureKey, Long> eldest) {
-            return this.size() > WANTED_BUDGET;
-        }
-    };
+    /** Pictures to paint when a frame has time to spare, the first wanted first. */
+    private final SequencedSet<PictureKey> wanted = new LinkedHashSet<>();
     /** What the last picture painted took per pixel of its {@link #area}: what the next one is expected to take. */
     private double nanosPerPixel;
     /** The zoom of the last picture placed, in steps: what wanted pictures are painted at. */
     private int lastDeviceSteps = Math.round(DEVICE_STEPS_PER_UNIT);
 
-    public BeingPictures(long pixelBudget) {
-        this(pixelBudget, COAT_PIXEL_BUDGET, FirstSightAllowance.board());
-    }
-
     BeingPictures(long pixelBudget, long coatPixelBudget, FirstSightAllowance allowance) {
         this.allowance = allowance;
         this.bodies = new PictureShelf(pixelBudget);
         this.coats = new PictureShelf(coatPixelBudget);
+    }
+
+    /**
+     * New pictures of beings within {@code pixelBudget} pixels, kept in {@code kept}: they draw from its allowance, and
+     * paint what is wanted in the time its paints of the board leave.
+     */
+    public static BeingPictures keptIn(KeptPictures kept, long pixelBudget) {
+        BeingPictures pictures = new BeingPictures(pixelBudget, COAT_PIXEL_BUDGET, kept.allowance());
+        kept.warmWith(pictures::warm);
+        return pictures;
+    }
+
+    /** A being and the seed its uneven paint comes from: what one set of pictures shows. */
+    private record Art(Being being, long seed) {
     }
 
     private record OutlineKey(int art, int scaleSteps, int facing, int facings) {
@@ -99,23 +119,25 @@ public final class BeingPictures {
         return scaleSteps / SCALE_STEPS_PER_PIXEL;
     }
 
-    /** The one id of {@code being}, shared by equal beings. Any thread. */
-    public int art(Being being) {
-        return this.artIds.computeIfAbsent(being, drawn -> {
-            int id = this.nextArt.getAndIncrement();
-            this.arts.put(id, drawn);
-            return id;
-        });
+    /** The one id of {@code being} painted from {@code seed}, shared by equal beings painted from the same seed. */
+    public int art(Being being, long seed) {
+        Art art = new Art(being, seed);
+        Integer known = this.artIds.get(art);
+        if (known != null) {
+            return known;
+        }
+        int id = this.arts.size();
+        this.arts.add(art);
+        this.artIds.put(art, id);
+        if (id == ARTS_EXPECTED) {
+            LOG.warn("Over {} beings kept as pictures: a look hands a new being for what it draws alike", ARTS_EXPECTED);
+        }
+        return id;
     }
 
-    /** The being of {@code art}. Any thread. */
+    /** The being of {@code art}. */
     public Being being(int art) {
-        return this.arts.get(art);
-    }
-
-    /** Opens a paint: from now until {@link #warm} the pictures it paints anew may take only so long. */
-    public void beginPaint() {
-        this.allowance.open(FIRST_SIGHT_NANOS);
+        return this.arts.get(art).being();
     }
 
     /**
@@ -128,7 +150,7 @@ public final class BeingPictures {
         float device = keptDevice(board, plain);
         PictureKey key = PictureKey.of(art, at, coat, light, Math.round(device * DEVICE_STEPS_PER_UNIT));
         this.lastDeviceSteps = key.deviceSteps();
-        this.picture(key, device, at.seed()).ifPresent(picture -> place(g2, picture, at, plain, alpha));
+        this.picture(key, device).ifPresent(picture -> place(g2, picture, at, plain, alpha));
     }
 
     /**
@@ -136,85 +158,75 @@ public final class BeingPictures {
      * open), to be painted when a frame has time to spare.
      */
     public void want(int art, Placement at, Coat coat, SceneLight light) {
-        this.wanted.put(PictureKey.of(art, at, coat, light, this.lastDeviceSteps), at.seed());
+        this.wanted.add(PictureKey.of(art, at, coat, light, this.lastDeviceSteps));
+        if (this.wanted.size() > WANTED_BUDGET) {
+            this.wanted.removeFirst();
+        }
     }
 
-    /** After the scene: spends up to {@code nanosLeft} painting wanted pictures, the first wanted first; ends the paint. */
-    public void warm(long nanosLeft) {
-        this.allowance.close();
-        long until = System.nanoTime() + nanosLeft;
+    /** After a paint of the board: paints wanted pictures, the first wanted first, until {@code until} on the nano clock. */
+    private void warm(long until) {
         while (!this.wanted.isEmpty() && System.nanoTime() < until) {
-            Map.Entry<PictureKey, Long> next = this.wanted.pollFirstEntry();
-            PictureKey key = next.getKey();
+            PictureKey key = this.wanted.removeFirst();
             if (this.kept(key).isEmpty()) {
-                this.drawn(key, key.deviceSteps() / DEVICE_STEPS_PER_UNIT, next.getValue());
+                this.drawn(key, key.deviceSteps() / DEVICE_STEPS_PER_UNIT);
             }
         }
     }
 
     /**
      * The outline of {@code art} at a body radius of {@code scaleSteps} and turned to {@code facing} of {@code facings},
-     * as a kept polygon in board pixels round its ground centre. Any thread.
+     * as a kept polygon in board pixels round its ground centre.
      */
-    public Shape outline(int art, int scaleSteps, int facing, int facings, long seed) {
+    public Shape outline(int art, int scaleSteps, int facing, int facings) {
         OutlineKey key = new OutlineKey(art, scaleSteps, facing, facings);
-        Shape outline;
-        synchronized (this.outlines) {
-            outline = this.outlines.get(key);
-        }
+        Shape outline = this.outlines.get(key);
         if (outline == null) {
+            Art drawn = this.arts.get(art);
             // One contour, not its parts: what strokes it rims the outside only, and it is merged once, not every frame.
-            outline = traced(BeingPainter.contour(this.arts.get(art), facingRadians(facing, facings),
-                    keptScale(scaleSteps), seed));
-            synchronized (this.outlines) {
-                this.outlines.putIfAbsent(key, outline);
-            }
+            outline = traced(BeingPainter.contour(drawn.being(), facingRadians(facing, facings), keptScale(scaleSteps),
+                    drawn.seed()));
+            this.outlines.put(key, outline);
         }
         return outline;
     }
 
-    private Optional<Picture> picture(PictureKey key, float device, long seed) {
-        return this.kept(key).or(() -> this.unkept(key, device, seed));
+    private Optional<Picture> picture(PictureKey key, float device) {
+        return this.kept(key).or(() -> this.unkept(key, device));
     }
 
     /**
      * A picture not kept: painted now if the paint can afford it, else the nearest kept facing of it, else what its coat
      * allows.
      */
-    private Optional<Picture> unkept(PictureKey key, float device, long seed) {
+    private Optional<Picture> unkept(PictureKey key, float device) {
         if (this.allowance.affords(Math.round(this.nanosPerPixel * this.area(key, device)))) {
-            return Optional.of(this.drawn(key, device, seed));
+            return Optional.of(this.drawn(key, device));
         }
-        return this.nearestFacing(key).or(() -> this.waiting(key, device, seed));
+        return this.nearestFacing(key).or(() -> this.waiting(key, device));
     }
 
     /**
      * What stands in for a picture that waits and has no kept facing: nothing for what lies over a being; for a body in a
      * coat its plain picture; else the picture itself, painted anyway, since a being never vanishes for a frame.
      */
-    private Optional<Picture> waiting(PictureKey key, float device, long seed) {
+    private Optional<Picture> waiting(PictureKey key, float device) {
         return switch (key.coat()) {
             case Halo _, Lit _ -> Optional.empty();
-            case Skin _ -> Optional.of(this.drawn(key, device, seed));
+            case Skin _ -> Optional.of(this.drawn(key, device));
             case Rimmed _, Heat _ -> {
                 PictureKey plain = key.coated(Skin.SOLID);
-                yield this.kept(plain).or(() -> this.nearestFacing(plain)).or(() -> Optional.of(this.drawn(key, device, seed)));
+                yield this.kept(plain).or(() -> this.nearestFacing(plain)).or(() -> Optional.of(this.drawn(key, device)));
             }
         };
     }
 
     private Optional<Picture> kept(PictureKey key) {
-        PictureShelf shelf = this.shelfOf(key.coat());
-        synchronized (shelf) {
-            return shelf.shown(key);
-        }
+        return this.shelfOf(key.coat()).shown(key);
     }
 
     private Optional<Picture> nearestFacing(PictureKey key) {
-        PictureShelf shelf = this.shelfOf(key.coat());
-        synchronized (shelf) {
-            return shelf.nearestFacing(key);
-        }
+        return this.shelfOf(key.coat()).nearestFacing(key);
     }
 
     private PictureShelf shelfOf(Coat coat) {
@@ -228,20 +240,18 @@ public final class BeingPictures {
      * Paints and keeps the picture of {@code key}, counting what it took against the paint's allowance, and per pixel of
      * its area as what the next is expected to take.
      */
-    private Picture drawn(PictureKey key, float device, long seed) {
+    private Picture drawn(PictureKey key, float device) {
         long start = System.nanoTime();
+        Art art = this.arts.get(key.art());
         Picture drawn = switch (key.coat()) {
-            case Lit lit -> PicturePainter.lit(this.outline(key.art(), key.scaleSteps(), key.facing(), key.facings(), seed),
+            case Lit lit -> PicturePainter.lit(this.outline(key.art(), key.scaleSteps(), key.facing(), key.facings()),
                     lit, keptScale(key.scaleSteps()), device);
-            case Skin _, Halo _, Rimmed _, Heat _ -> PicturePainter.painted(this.arts.get(key.art()), key, device, seed);
+            case Skin _, Halo _, Rimmed _, Heat _ -> PicturePainter.painted(art.being(), key, device, art.seed());
         };
         long took = System.nanoTime() - start;
         this.allowance.spend(took);
         this.nanosPerPixel = took / this.area(key, device);
-        PictureShelf shelf = this.shelfOf(key.coat());
-        synchronized (shelf) {
-            shelf.keep(key, drawn);
-        }
+        this.shelfOf(key.coat()).keep(key, drawn);
         return drawn;
     }
 
@@ -250,7 +260,7 @@ public final class BeingPictures {
      * being reaches, whichever way it faces, and its coat.
      */
     private double area(PictureKey key, float device) {
-        double side = 2 * (this.arts.get(key.art()).extent().reach() + key.coat().reach()) * keptScale(key.scaleSteps())
+        double side = 2 * (this.being(key.art()).extent().reach() + key.coat().reach()) * keptScale(key.scaleSteps())
                 * device + 1;
         return side * side;
     }

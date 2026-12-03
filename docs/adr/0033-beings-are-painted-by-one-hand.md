@@ -1,6 +1,6 @@
 # 0033. Beings are painted by one hand: `td.ui.being`, between `paint` and the looks
 
-- Status: Accepted
+- Status: Accepted; amended by [0038](0038-kept-pictures-belong-to-their-painter.md) (one store per painter)
 - Date: 2026-12-02
 
 ## Context

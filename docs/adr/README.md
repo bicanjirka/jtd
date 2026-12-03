@@ -75,3 +75,4 @@ Each alternative, with why it lost.
 | [0035](0035-tier-iv-is-an-empty-tier.md) | Tier IV is an empty tier; the save format stays | Accepted |
 | [0036](0036-the-nuke-light-is-kept-on-the-wall-clock.md) | A Nuke's light is kept on the wall clock by the board renderer | Accepted |
 | [0037](0037-paint-is-timed-by-family.md) | Paint is timed by family in the performance harness | Accepted |
+| [0038](0038-kept-pictures-belong-to-their-painter.md) | Kept pictures belong to the painter that keeps them, reached through the paint it opens | Accepted |

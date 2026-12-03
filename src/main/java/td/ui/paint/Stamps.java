@@ -1,7 +1,5 @@
 package td.ui.paint;
 
-import td.util.ThreadConfined;
-
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.geom.AffineTransform;
@@ -12,9 +10,9 @@ import java.util.function.Supplier;
 
 /**
  * Small pictures that many things on the board draw alike every frame (a shadow, a mark), drawn once per look and
- * zoom into a kept image and placed whole: placing a picture costs far less than filling its shapes again.
+ * zoom into a kept image and placed whole: placing a picture costs far less than filling its shapes again. The stamps
+ * are kept in the {@link KeptPictures} of the paint that places them.
  */
-@ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class Stamps {
 
     private static final float DEVICE_STEPS_PER_UNIT = 16f;
@@ -27,7 +25,8 @@ public final class Stamps {
      */
     private static final long PIXEL_BUDGET = 24_000_000L;
 
-    private static final StampShelf<Key> KEPT = new StampShelf<>(MOST_KEPT, PIXEL_BUDGET);
+    private static final KeptPictures.Part<StampShelf<Key>> KEPT = KeptPictures.Part.of(
+            _ -> new StampShelf<>(MOST_KEPT, PIXEL_BUDGET));
 
     private record Key(Object look, int deviceSteps) {
     }
@@ -67,9 +66,11 @@ public final class Stamps {
             return;
         }
         Key key = new Key(look, deviceStepsOf(board));
-        StampShelf.Stamp stamp = KEPT.shown(key).orElseGet(() -> {
+        KeptPictures kept = KeptPictures.current();
+        StampShelf.Stamp stamp = kept.part(KEPT).shown(key).orElseGet(() -> {
             Rectangle2D within = box.get();
-            return firstSight(key, within.getMinX(), within.getMinY(), within.getMaxX(), within.getMaxY(), drawing);
+            return firstSight(kept, key, within.getMinX(), within.getMinY(), within.getMaxX(), within.getMaxY(),
+                    drawing);
         });
         long deviceX = Math.round(board.getTranslateX() + board.getScaleX() * x);
         long deviceY = Math.round(board.getTranslateY() + board.getScaleY() * y);
@@ -104,7 +105,9 @@ public final class Stamps {
             return;
         }
         Key key = new Key(look, deviceStepsOf(board));
-        StampShelf.Stamp stamp = KEPT.shown(key).orElseGet(() -> firstSight(key, left, top, right, bottom, drawing));
+        KeptPictures kept = KeptPictures.current();
+        StampShelf.Stamp stamp = kept.part(KEPT).shown(key)
+                .orElseGet(() -> firstSight(kept, key, left, top, right, bottom, drawing));
         AffineTransform turned = AffineTransform.getTranslateInstance(board.getTranslateX() + board.getScaleX() * x,
                 board.getTranslateY() + board.getScaleY() * y);
         turned.rotate(radians);
@@ -134,12 +137,12 @@ public final class Stamps {
      * Draws a stamp not kept and keeps it. Nothing can stand in for a stamp, so it is drawn even past the paint's
      * allowance, but counted against it, so the pictures after it wait instead.
      */
-    private static StampShelf.Stamp firstSight(Key key, double left, double top, double right, double bottom,
-            Consumer<Graphics2D> drawing) {
+    private static StampShelf.Stamp firstSight(KeptPictures kept, Key key, double left, double top, double right,
+            double bottom, Consumer<Graphics2D> drawing) {
         long start = System.nanoTime();
         StampShelf.Stamp stamp = draw(key.deviceSteps() / DEVICE_STEPS_PER_UNIT, left, top, right, bottom, drawing);
-        FirstSightAllowance.board().spend(System.nanoTime() - start);
-        KEPT.keep(key, stamp);
+        kept.allowance().spend(System.nanoTime() - start);
+        kept.part(KEPT).keep(key, stamp);
         return stamp;
     }
 

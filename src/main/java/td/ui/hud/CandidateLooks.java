@@ -16,6 +16,7 @@ import td.ui.render.RankBadge;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
 import td.ui.sheet.EnemyInfoText;
+import td.ui.sheet.GlyphPainter;
 import td.ui.sheet.TermLooks;
 import td.ui.sheet.TermSheets;
 import td.util.ThreadConfined;
@@ -42,10 +43,12 @@ final class CandidateLooks {
 
     private final GameWorld previewWorld = new GameWorld(GameHost.noOp());
     private final IntSupplier cellPixels;
+    private final GlyphPainter glyphs;
 
     /** {@code cellPixels} is the game board's cell size, which an enemy card's speeds read in. */
-    CandidateLooks(IntSupplier cellPixels) {
+    CandidateLooks(IntSupplier cellPixels, GlyphPainter glyphs) {
         this.cellPixels = cellPixels;
+        this.glyphs = glyphs;
         this.previewWorld.setPath(new Path(List.of()));
     }
 
@@ -80,7 +83,7 @@ final class CandidateLooks {
         Color color = RankBadgeArt.color(badge)
                 .orElse(Hud.FOREGROUND);
         return new RowLook(new PaintedIcon(GLYPH_ICON, GLYPH_ICON,
-                g2 -> RankBadgeArt.paint(g2, badge, RANK_BADGE_SIZE)), color, color);
+                g2 -> this.glyphs.paintRankBadge(g2, badge, RANK_BADGE_SIZE)), color, color);
     }
 
     /** Every enemy is written in the usual colour; the glyph only sets enemies apart from the other words. */

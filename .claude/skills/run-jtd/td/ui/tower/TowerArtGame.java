@@ -2,6 +2,7 @@ package td.ui.tower;
 
 
 import td.ui.paint.EffectLooks;
+import td.ui.paint.KeptPictures;
 import td.ui.paint.SceneLight;
 import td.ui.paint.Tones;
 import td.ui.paint.TowerLooks;
@@ -25,19 +26,22 @@ import java.util.List;
  */
 public final class TowerArtGame {
 
+    /** What the sheets' paints keep, as a renderer keeps its own: the game's art is painted only inside one. */
+    private static final KeptPictures PICTURES = new KeptPictures();
+
     private TowerArtGame() {
     }
 
     /** The missile of {@code kind} ("frost", "ruby", "shade") heading +x, {@code length} cells long. */
     public static void paintMissile(Graphics2D g, String kind, double length, boolean bright) {
-        MissileArt.paint(g, missile(kind), (float) length, bright);
+        PICTURES.paint(() -> MissileArt.paint(g, missile(kind), (float) length, bright));
     }
 
     /** The nest at the foot of {@code look} at {@code tier} on the pen's origin, {@code count} places each holding one. */
     public static void paintNest(Graphics2D g, TowerLook look, int tier, int count, String kind, boolean bright) {
-        NestArt.paint(g, new td.ui.render.NestDraw(look, tier, 0f, 0f, java.util.Collections.nCopies(count,
-                new td.ui.render.NestEgg(missile(kind), td.ui.render.NestEgg.State.HELD, 0f)), bright, 0f), 1,
-                SceneLight.none());
+        PICTURES.paint(() -> NestArt.paint(g, new td.ui.render.NestDraw(look, tier, 0f, 0f,
+                java.util.Collections.nCopies(count, new td.ui.render.NestEgg(missile(kind),
+                        td.ui.render.NestEgg.State.HELD, 0f)), bright, 0f), 1, SceneLight.none()));
     }
 
     /**
@@ -52,8 +56,8 @@ public final class TowerArtGame {
             case "eagles" -> td.ui.render.FlockLook.EAGLES;
             default -> td.ui.render.FlockLook.TERNS;
         };
-        FlockArt.birds(g, new td.ui.render.FlockDraw(look, count, (float) x, (float) y, (float) cellPixels,
-                (float) seconds, seed, 1f, 0f));
+        PICTURES.paint(() -> FlockArt.birds(g, new td.ui.render.FlockDraw(look, count, (float) x, (float) y,
+                (float) cellPixels, (float) seconds, seed, 1f, 0f)));
     }
 
     /** How many birds of {@code flock} the game sends to a tower of {@code tier}. */
@@ -68,7 +72,7 @@ public final class TowerArtGame {
 
     /** The "an upgrade is ready" arrow round the pen's origin. */
     public static void paintUpgradeArrow(Graphics2D g) {
-        TowerGroundPainter.paintUpgradeArrow(g, 1, EffectLooks.color(EffectLook.UPGRADE_READY));
+        PICTURES.paint(() -> TowerGroundPainter.paintUpgradeArrow(g, 1, EffectLooks.color(EffectLook.UPGRADE_READY)));
     }
 
     private static td.ui.render.LoadedMissile missile(String kind) {
@@ -83,8 +87,10 @@ public final class TowerArtGame {
     public static void paint(Graphics2D g, TowerLook look, int tier, TowerPose pose, double aimDegrees) {
         TowerSpriteDraw draw = new TowerSpriteDraw(look, tier, pose, 0, 0, false, 0f, 0f, 0f, 0f,
                 (float) Math.toRadians(aimDegrees), false, 1f, 1f, 0f, td.ui.render.TowerLife.awake());
-        TowerSprites.paintShadow(g, draw, 1, SceneLight.none());
-        TowerSprites.paint(g, draw, 1, SceneLight.none());
+        PICTURES.paint(() -> {
+            TowerSprites.paintShadow(g, draw, 1, SceneLight.none());
+            TowerSprites.paint(g, draw, 1, SceneLight.none());
+        });
     }
 
     /**
@@ -96,23 +102,25 @@ public final class TowerArtGame {
         TowerSpriteDraw draw = new TowerSpriteDraw(look, tier, pose, 0, 0, false, 0f, 0f, 0f, 0f,
                 (float) Math.toRadians(aimDegrees), false, (float) rise, (float) build, (float) seconds,
                 td.ui.render.TowerLife.awake());
-        TowerSprites.paintShadow(g, draw, 1, SceneLight.none());
-        TowerSprites.paint(g, draw, 1, SceneLight.none());
+        PICTURES.paint(() -> {
+            TowerSprites.paintShadow(g, draw, 1, SceneLight.none());
+            TowerSprites.paint(g, draw, 1, SceneLight.none());
+        });
     }
 
     /** The tower's icon, a cell wide, at the pen's origin. */
     public static void paintIcon(Graphics2D g, TowerLook look) {
-        TowerIcons.paint(g, look, 1);
+        PICTURES.paint(() -> TowerIcons.paint(g, look, 1));
     }
 
     /** The Upgrades panel's thumbnail of a tier: the tower at rest, {@code cell} pixels to a cell, grey when locked. */
     public static void paintThumbnail(Graphics2D g, TowerLook look, int tier, double cell, boolean locked) {
-        TowerSprites.paintStill(g, look, tier, cell, locked);
+        PICTURES.paint(() -> TowerSprites.paintStill(g, look, tier, cell, locked));
     }
 
     /** A shell of {@code kind} on its own, {@code r} across, at the pen's origin. */
     public static void paintShell(Graphics2D g, LoadedShell kind, double r, double pixels) {
-        ShellTops.paint(g, kind, r, pixels);
+        PICTURES.paint(() -> ShellTops.paint(g, kind, r, pixels));
     }
 
     /**
@@ -123,9 +131,9 @@ public final class TowerArtGame {
                                    float coreHalfWidth, int flicker) {
         float half = (float) Math.toRadians(halfDegrees);
         float heat = white ? 1f : 0f;
-        FlameArt.paint(g, new td.ui.render.FlameDraw(List.of(new td.ui.render.FlameDraw.Stream(0f, 0f, 0f, 0f,
-                (float) range, half, heat, white ? half * 0.6f : 0f, coreHalfWidth, heat, soulfire, false,
-                flicker)), 1f, 0f), SceneLight.none());
+        PICTURES.paint(() -> FlameArt.paint(g, new td.ui.render.FlameDraw(List.of(new td.ui.render.FlameDraw.Stream(0f,
+                0f, 0f, 0f, (float) range, half, heat, white ? half * 0.6f : 0f, coreHalfWidth, heat, soulfire, false,
+                flicker)), 1f, 0f), SceneLight.none()));
     }
 
     /** One lit part: {@code shape} standing {@code height} tall in the three tones of {@code body}. */

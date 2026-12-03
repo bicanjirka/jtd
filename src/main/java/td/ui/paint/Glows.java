@@ -9,13 +9,14 @@ import java.awt.RenderingHints;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
 import java.awt.image.BufferedImage;
+import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * A soft round light: its colour at full strength in the middle, fading to nothing at its edge. One picture per colour
  * is kept and placed at any size and strength, since filling a gradient again for every light every frame costs far
- * more than placing a picture. A glow sets its own strength, so it is never painted under a fading composite.
+ * more than placing a picture. A glow sets its own strength, so it is never painted under a fading composite. The
+ * pictures are kept in the {@link KeptPictures} of the paint that places them.
  */
 public final class Glows {
 
@@ -23,7 +24,7 @@ public final class Glows {
     private static final int KEPT_RADIUS = 48;
     private static final int MOST_KEPT = 256;
 
-    private static final Map<Integer, BufferedImage> KEPT = new ConcurrentHashMap<>();
+    private static final KeptPictures.Part<Map<Integer, BufferedImage>> KEPT = KeptPictures.Part.of(_ -> new HashMap<>());
 
     private Glows() {
     }
@@ -34,13 +35,14 @@ public final class Glows {
             return;
         }
         int rgb = color.getRGB() & 0xffffff;
-        BufferedImage picture = KEPT.get(rgb);
+        Map<Integer, BufferedImage> kept = KeptPictures.current().part(KEPT);
+        BufferedImage picture = kept.get(rgb);
         if (picture == null) {
-            if (KEPT.size() >= MOST_KEPT) {
-                KEPT.clear();
+            if (kept.size() >= MOST_KEPT) {
+                kept.clear();
             }
             picture = draw(rgb);
-            KEPT.put(rgb, picture);
+            kept.put(rgb, picture);
         }
         Composite composite = g2.getComposite();
         float strength = (float) Math.min(1, alpha * color.getAlpha() / 255.0);

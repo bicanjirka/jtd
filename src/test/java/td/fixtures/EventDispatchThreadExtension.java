@@ -17,11 +17,6 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 public final class EventDispatchThreadExtension implements InvocationInterceptor {
 
-    /** A step that may throw anything, as {@link Invocation#proceed} does. */
-    private interface Step<E extends Throwable> {
-        void run() throws E;
-    }
-
     @Override
     public <T> T interceptTestClassConstructor(Invocation<T> invocation,
                                                ReflectiveInvocationContext<Constructor<T>> invocationContext,
@@ -38,21 +33,13 @@ public final class EventDispatchThreadExtension implements InvocationInterceptor
     private static <T> T onEventDispatchThread(Invocation<T> invocation) throws Throwable {
         AtomicReference<T> result = new AtomicReference<>();
         try {
-            SwingUtilities.invokeAndWait(unchecked(() -> result.set(invocation.proceed())));
+            // invokeAndWait reports what the step throws as the cause of an InvocationTargetException.
+            SwingUtilities.invokeAndWait(UncheckedStep.unchecked(() -> result.set(invocation.proceed())));
         } catch (InvocationTargetException failed) {
             throw failed.getCause();
         }
         // What the test left queued runs now, not while the next test runs.
         SwingUtilities.invokeAndWait(() -> { });
         return result.get();
-    }
-
-    /**
-     * {@code step} as a {@link Runnable}. Checked exceptions exist only for the compiler, so the cast lets whatever
-     * the step throws reach {@code invokeAndWait}, which reports it as the cause of an {@link InvocationTargetException}.
-     */
-    @SuppressWarnings("unchecked")
-    private static Runnable unchecked(Step<? extends Throwable> step) {
-        return ((Step<RuntimeException>) step)::run;
     }
 }

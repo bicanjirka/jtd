@@ -4,9 +4,9 @@ import td.ui.being.Being;
 import td.ui.being.BeingPainter;
 import td.ui.being.BeingPart;
 import td.ui.being.BeingPoint;
+import td.ui.paint.KeptPictures;
 import td.ui.paint.SceneLight;
 import td.ui.paint.Stamps;
-import td.util.ThreadConfined;
 
 import java.awt.AlphaComposite;
 import java.awt.Color;
@@ -14,7 +14,7 @@ import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -24,7 +24,6 @@ import java.util.function.Supplier;
  * the beings' own hand, each kept as a picture per look, size step and light and placed whole. How strong one shows is
  * the composite's, never part of the picture.
  */
-@ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class StatusMasses {
 
     /** Sizes are kept in steps of this many to a doubling, so a small bead keeps its size as well as a large pool. */
@@ -34,8 +33,8 @@ final class StatusMasses {
     private static final double NO_SHADOW = 0.001;
     private static final long SEED = 23;
     private static final float FAINTEST = 0.01f;
-    /** Each look's frame in shares of its size: the middle of its picture and how far it reaches. */
-    private static final Map<Object, Frame> FRAMES = new LinkedHashMap<>();
+    /** Each look's frame in shares of its size, the middle of its picture and how far it reaches; asked, never walked. */
+    private static final KeptPictures.Part<Map<Object, Frame>> FRAMES = KeptPictures.Part.of(_ -> new HashMap<>());
 
     private StatusMasses() {
     }
@@ -58,7 +57,7 @@ final class StatusMasses {
         }
         int sizeStep = (int) Math.round(Math.log(size) / Math.log(2) * SIZE_STEPS_PER_DOUBLING);
         double kept = Math.pow(2, sizeStep / SIZE_STEPS_PER_DOUBLING);
-        Frame frame = FRAMES.computeIfAbsent(look, _ -> measured(masses.get()));
+        Frame frame = KeptPictures.current().part(FRAMES).computeIfAbsent(look, _ -> measured(masses.get()));
         double centreX = frame.centreX() * kept;
         double centreY = frame.centreY() * kept;
         Composite composite = g2.getComposite();

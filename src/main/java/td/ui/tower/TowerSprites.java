@@ -31,16 +31,6 @@ public final class TowerSprites {
     private TowerSprites() {
     }
 
-    /** Opens a paint of the board; the board's one bracket calls it with the enemies' own. */
-    public static void beginPaint() {
-        WorkSprites.beginPaint();
-    }
-
-    /** Ends the paint {@link #beginPaint} opened: what time it left goes to pictures wanted soon. */
-    public static void endPaint() {
-        WorkSprites.endPaint();
-    }
-
     /** The soft shadow a tower casts on the ground, down and to the right; it grows as a placed tower settles. */
     static void paintShadow(Graphics2D g2, TowerSpriteDraw tower, int scale, SceneLight light) {
         WorkSprites.paintShadow(g2, tower, scale, light);

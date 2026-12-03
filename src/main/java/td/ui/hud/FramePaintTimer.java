@@ -1,6 +1,5 @@
 package td.ui.hud;
 
-import td.ui.board.BoardPaint;
 import td.ui.board.Java2DFrameRenderer;
 import td.ui.board.PaintClock;
 import td.ui.render.PaintFamily;
@@ -57,9 +56,7 @@ public final class FramePaintTimer {
                 g2.scale(this.zoom.factor(), this.zoom.factor());
                 this.families.reset();
                 long start = System.nanoTime();
-                BoardPaint.begin();
-                this.painter.paint(g2, frame);
-                BoardPaint.end();
+                this.painter.paintBoard(g2, frame);
                 this.lastNanos[0] = System.nanoTime() - start;
                 g2.dispose();
             });

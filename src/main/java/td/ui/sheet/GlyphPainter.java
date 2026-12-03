@@ -1,15 +1,20 @@
 package td.ui.sheet;
 
 import td.ui.enemy.EnemySprites;
+import td.ui.enemy.RankBadgeArt;
 import td.ui.paint.CashMark;
 import td.ui.paint.GlyphShapes;
 import td.ui.paint.Hud;
+import td.ui.paint.KeptPictures;
 import td.ui.paint.RoleColors;
 import td.ui.render.ColorRole;
 import td.ui.render.EnemyLook;
+import td.ui.render.LoadedShell;
+import td.ui.render.RankBadge;
 import td.ui.render.SheetLine;
 import td.ui.render.TowerLook;
 import td.ui.tower.TowerIcons;
+import td.ui.tower.TowerSprites;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -24,7 +29,11 @@ import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.Optional;
 
-/** Paints the glyphs the panels show beside their words: a path's chevron, an enemy, a tower's icon, a row's mark. */
+/**
+ * Paints the glyphs the panels show beside their words: a path's chevron, an enemy, a tower's icon, a rank's badge, a
+ * shell, a row's mark. What of the board's art it keeps from one paint to the next is its own, so a panel shows the
+ * board's art through one of these.
+ */
 public final class GlyphPainter {
 
     /** An info-panel glyph for a stat nothing on the board marks. */
@@ -35,6 +44,8 @@ public final class GlyphPainter {
     /** How far a tower's icon reaches from its centre, in its own cells. */
     private static final float ICON_REACH_CELLS = 0.40f;
 
+    private final KeptPictures pictures = new KeptPictures();
+
     /** A path's chevron centred on the origin, pointing the way its markers run. */
     public void paintPathGlyph(Graphics2D g2, Color color, float size) {
         g2.setColor(color);
@@ -43,12 +54,22 @@ public final class GlyphPainter {
 
     /** An enemy's body centred on the origin, upright and at full health. */
     void paintEnemyGlyph(Graphics2D g2, EnemyLook body, float size) {
-        EnemySprites.paintIcon(g2, body, size);
+        this.pictures.paint(() -> EnemySprites.paintIcon(g2, body, size));
     }
 
     /** A tower's icon as an info-panel glyph, centred on the origin and reaching {@code size} from it. */
     void paintTowerGlyph(Graphics2D g2, TowerLook look, float size) {
-        TowerIcons.paint(g2, look, size / ICON_REACH_CELLS);
+        this.pictures.paint(() -> TowerIcons.paint(g2, look, size / ICON_REACH_CELLS));
+    }
+
+    /** A rank's badge centred on the origin, as it stands above an enemy on the board; a grunt has none. */
+    public void paintRankBadge(Graphics2D g2, RankBadge badge, float size) {
+        this.pictures.paint(() -> RankBadgeArt.paint(g2, badge, size));
+    }
+
+    /** A shell of {@code kind} centred at {@code x, y}, {@code radius} pixels round, banded in a payload it carries. */
+    void paintShell(Graphics2D g2, LoadedShell kind, Optional<LoadedShell> carried, float x, float y, float radius) {
+        this.pictures.paint(() -> TowerSprites.paintShell(g2, kind, carried, x, y, radius));
     }
 
     /**
@@ -132,7 +153,7 @@ public final class GlyphPainter {
         Graphics2D g2 = image.createGraphics();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.translate(size / 2.0, size / 2.0);
-        TowerIcons.paint(g2, look, size);
+        this.pictures.paint(() -> TowerIcons.paint(g2, look, size));
         g2.dispose();
         return image;
     }

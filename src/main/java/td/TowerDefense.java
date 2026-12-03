@@ -9,7 +9,6 @@ import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
 import td.level.LevelOutcome;
 import td.save.GameSave;
-import td.ui.board.BoardPaint;
 import td.ui.board.BoardRenderer;
 import td.ui.board.Java2DFrameRenderer;
 import td.ui.board.PaintClock;
@@ -398,11 +397,9 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
     private void paintBoard(Graphics2D g2) {
         this.driver.frame().ifPresent(frame -> {
             this.painting = true;
-            BoardPaint.begin();
             try {
-                this.frameRenderer.paint(g2, frame);
+                this.frameRenderer.paintBoard(g2, frame);
             } finally {
-                BoardPaint.end();
                 this.painting = false;
             }
         });

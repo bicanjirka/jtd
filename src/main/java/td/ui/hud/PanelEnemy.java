@@ -13,6 +13,7 @@ import td.ui.enemy.EnemyBadgeFrameBuilder;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.enemy.EnemyPainter;
 import td.ui.paint.Hud;
+import td.ui.paint.KeptPictures;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
 import td.ui.sheet.EnemyInfoText;
@@ -64,6 +65,7 @@ public class PanelEnemy extends JPanel {
     private final List<EnemyDefinition> definitions = new ArrayList<>();
     private final List<Rank> ranks = new ArrayList<>();
     private final EnemyPainter enemyPainter = new EnemyPainter();
+    private final KeptPictures pictures = new KeptPictures();
     private final GameWorld contextLocal;
     private List<Integer> enemiesCount = new ArrayList<>();
     private int slotWidth = 0;
@@ -173,7 +175,7 @@ public class PanelEnemy extends JPanel {
         for (EnemyMob e : this.enemies) {
             e.accept(frameBuilder);
         }
-        this.enemyPainter.paintEnemies(g2, frameBuilder.build(), frameBuilder.buildBadgeRows());
+        this.pictures.paint(() -> this.enemyPainter.paintEnemies(g2, frameBuilder.build(), frameBuilder.buildBadgeRows()));
 
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g2.setColor(Hud.FOREGROUND);

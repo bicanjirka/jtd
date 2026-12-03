@@ -1,6 +1,6 @@
 # 0034. A tower is a painted work, kept in layers; its life is derived in the frame build
 
-- Status: Accepted
+- Status: Accepted; amended by [0038](0038-kept-pictures-belong-to-their-painter.md) (one store per painter)
 - Date: 2026-12-02
 - Amends: [0003](0003-frames-are-described-then-painted.md)
 
