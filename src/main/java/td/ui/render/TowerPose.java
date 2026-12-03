@@ -1,5 +1,6 @@
 package td.ui.render;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
@@ -37,6 +38,12 @@ public record TowerPose(Set<TowerCue> cues, int stacks, int beat, List<LoadedShe
         return IDLE;
     }
 
+    /** A tower at rest that holds {@code cues}. */
+    public static TowerPose holding(Collection<TowerCue> cues) {
+        return cues.isEmpty() ? IDLE : new TowerPose(Set.copyOf(cues), 0, 0, List.of(), List.of(), List.of(), 0f, false,
+                1f, 0);
+    }
+
     public boolean has(TowerCue cue) {
         return this.cues.contains(cue);
     }
@@ -58,11 +65,17 @@ public record TowerPose(Set<TowerCue> cues, int stacks, int beat, List<LoadedShe
     }
 
     public TowerPose withStacks(int count) {
+        if (count == this.stacks) {
+            return this;
+        }
         return new TowerPose(this.cues, count, this.beat, this.load, this.stock, this.panes, this.recoil, this.flash,
                 this.reload, this.tally);
     }
 
     public TowerPose withBeat(int step) {
+        if (step == this.beat) {
+            return this;
+        }
         return new TowerPose(this.cues, this.stacks, step, this.load, this.stock, this.panes, this.recoil, this.flash,
                 this.reload, this.tally);
     }
@@ -72,14 +85,28 @@ public record TowerPose(Set<TowerCue> cues, int stacks, int beat, List<LoadedShe
                 this.flash, this.reload, this.tally);
     }
 
+    public TowerPose withStock(List<LoadedShell> kinds) {
+        return new TowerPose(this.cues, this.stacks, this.beat, this.load, kinds, this.panes, this.recoil, this.flash,
+                this.reload, this.tally);
+    }
+
     public TowerPose withPanes(List<TowerLook> lit) {
         return new TowerPose(this.cues, this.stacks, this.beat, this.load, this.stock, lit, this.recoil, this.flash,
                 this.reload, this.tally);
     }
 
     public TowerPose withTally(int count) {
+        if (count == this.tally) {
+            return this;
+        }
         return new TowerPose(this.cues, this.stacks, this.beat, this.load, this.stock, this.panes, this.recoil,
                 this.flash, this.reload, count);
+    }
+
+    /** This pose thrown back {@code back} of the way: below 0 as the part stands past its height. */
+    public TowerPose withRecoil(float back) {
+        return new TowerPose(this.cues, this.stacks, this.beat, this.load, this.stock, this.panes, back, this.flash,
+                this.reload, this.tally);
     }
 
     /** The tick a shot leaves: thrown all the way back, flashing, nothing reloaded. */
@@ -103,5 +130,4 @@ public record TowerPose(Set<TowerCue> cues, int stacks, int beat, List<LoadedShe
         return new TowerPose(this.cues, this.stacks, this.beat, this.load, this.stock, this.panes, 0f, false,
                 Math.clamp(reloaded, 0f, 1f), this.tally);
     }
-
 }

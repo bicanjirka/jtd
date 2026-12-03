@@ -14,7 +14,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.Set;
 
 /** What a Burst's work and its stones show of it: its pose, the anchors its spells and stones leave from, its stone. */
 final class BurstPoses {
@@ -37,11 +36,10 @@ final class BurstPoses {
      */
     static TowerPose poseOf(BurstTower tower, int gameTime, float lifeSeconds) {
         BurstTower.Fork fork = tower.fork();
-        // Its cues gathered first and the pose made once: a chain of copies per cue, per Burst, per frame adds up.
         List<TowerCue> held = new ArrayList<>(BURST_CUES);
-        TowerSpriteFrameBuilder.hold(held, TowerCue.CHARGED, tower.holdsAFullAbility());
-        TowerSpriteFrameBuilder.hold(held, TowerCue.ARC_PRIMED, tower.arcPrimed());
-        TowerSpriteFrameBuilder.hold(held, TowerCue.LONG_BARREL, tower.reachesPastItsBase());
+        TowerPoses.hold(held, TowerCue.CHARGED, tower.holdsAFullAbility());
+        TowerPoses.hold(held, TowerCue.ARC_PRIMED, tower.arcPrimed());
+        TowerPoses.hold(held, TowerCue.LONG_BARREL, tower.reachesPastItsBase());
         stoneCueOf(tower.stoneKind()).ifPresent(held::add);
         int beat = 0;
         int holds = 0;
@@ -49,29 +47,28 @@ final class BurstPoses {
             case NONE -> {
             }
             case STORMCALLER -> {
-                TowerSpriteFrameBuilder.hold(held, TowerCue.SHOCKWAVE, tower.casts(TowerTerm.SHOCKWAVE));
-                TowerSpriteFrameBuilder.hold(held, TowerCue.THUNDERSTRIKE, tower.casts(TowerTerm.THUNDERSTRIKE));
+                TowerPoses.hold(held, TowerCue.SHOCKWAVE, tower.casts(TowerTerm.SHOCKWAVE));
+                TowerPoses.hold(held, TowerCue.THUNDERSTRIKE, tower.casts(TowerTerm.THUNDERSTRIKE));
                 holds = tower.sparksHeld();
                 beat = tower.lastCast().filter(cast -> cast == TowerTerm.SHOCKWAVE || cast == TowerTerm.THUNDERSTRIKE)
                         .map(_ -> 1).orElse(0);
             }
             case HEXER -> {
-                TowerSpriteFrameBuilder.hold(held, TowerCue.HEX_DOOM, tower.casts(EffectKind.DOOM));
-                TowerSpriteFrameBuilder.hold(held, TowerCue.HEX_BLIGHT, tower.casts(EffectKind.BLIGHT));
-                TowerSpriteFrameBuilder.hold(held, TowerCue.HEX_BACKLASH, tower.casts(EffectKind.BACKLASH));
+                TowerPoses.hold(held, TowerCue.HEX_DOOM, tower.casts(EffectKind.DOOM));
+                TowerPoses.hold(held, TowerCue.HEX_BLIGHT, tower.casts(EffectKind.BLIGHT));
+                TowerPoses.hold(held, TowerCue.HEX_BACKLASH, tower.casts(EffectKind.BACKLASH));
                 holds = tower.soulsHeld();
                 beat = tower.lastCast().map(BurstPoses::hexCastOf).orElse(0);
             }
         }
-        TowerPose reload = TowerSpriteFrameBuilder.poseOfReload(tower.getCoolDownFraction());
         OptionalInt cast = tower.ticksSinceCast(gameTime, CAST_TICKS);
         if (beat > 0 && cast.isPresent()) {
-            reload = TowerPose.idle().reloading(cast.getAsInt() / (float) CAST_TICKS);
-        } else {
-            beat = fork == BurstTower.Fork.NONE && lifeSeconds % CREAK_SECONDS < CREAKS_FOR ? OnagerDesign.CREAK : 0;
+            return TowerPose.holding(held).withStacks(holds).withBeat(beat)
+                    .reloading(cast.getAsInt() / (float) CAST_TICKS);
         }
-        return new TowerPose(Set.copyOf(held), holds, beat, List.of(), List.of(), List.of(), reload.recoil(),
-                reload.flash(), reload.reload(), 0);
+        beat = fork == BurstTower.Fork.NONE && lifeSeconds % CREAK_SECONDS < CREAKS_FOR ? OnagerDesign.CREAK : 0;
+        return TowerPoses.afterShot(TowerPose.holding(held).withStacks(holds).withBeat(beat),
+                tower.getCoolDownFraction());
     }
 
     /** The cue of the stone a Burst throws; none for a plain stone. */
@@ -100,8 +97,7 @@ final class BurstPoses {
      * leave its cup, a fork's spells its ball.
      */
     static TowerAnchors anchorsOf(BurstTower tower, int tier) {
-        return TowerAnchors.of(TowerSpriteFrameBuilder.kindLookOf(tower), tier, tower.reachesPastItsBase()
-                ? TowerPose.idle().with(TowerCue.LONG_BARREL) : TowerPose.idle());
+        return TowerAnchors.of(TowerBodyLooks.kindLookOf(tower), tier, TowerPoses.barrel(tower.reachesPastItsBase()));
     }
 
     /** How the stone a Burst throws looks in flight. */

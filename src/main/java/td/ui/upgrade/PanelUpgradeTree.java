@@ -10,7 +10,7 @@ import td.ui.paint.Hud;
 import td.ui.sheet.ConfirmPopup;
 import td.ui.sheet.TooltipLayer;
 import td.ui.sheet.TooltipSpot;
-import td.ui.tower.TowerSpriteFrameBuilder;
+import td.ui.tower.TowerBodyLooks;
 import td.ui.upgrade.UpgradeTreeLayout.Band;
 import td.ui.upgrade.UpgradeTreeLayout.Shared;
 import td.ui.upgrade.UpgradeTreeLayout.Showing;
@@ -232,7 +232,7 @@ public class PanelUpgradeTree extends JPanel implements EconomyListener {
         try {
             g2.translate(this.originX(), this.getInsets().top);
             UpgradeTree tree = this.tower.upgradeTree();
-            new UpgradeTreePainter(laid, tree, TowerSpriteFrameBuilder.bodyLookOf(this.tower),
+            new UpgradeTreePainter(laid, tree, TowerBodyLooks.bodyLookOf(this.tower),
                     this.tower.getType()).paint(g2, this.states, this.highlight(), this.showing(),
                     tree.highestOpenTier(this.tower, this.context), this.floors().all(this.states, this.hoveredTier));
         } finally {

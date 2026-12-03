@@ -78,7 +78,7 @@ final class AerieEffectFrameBuilder {
             }
         }
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
-        TowerLook look = TowerSpriteFrameBuilder.kindLookOf(aerie);
+        TowerLook look = TowerBodyLooks.kindLookOf(aerie);
         this.nest(tower, aerie, look, tier);
         Vec2 top = TowerAnchors.of(look, tier, TowerPose.idle()).nestAt(tower.getX(), tower.getY(), this.scale);
         this.flock(tower, aerie, tier, top, TowerSpriteFrameBuilder.lifeSeconds(tower, this.animationSeconds));

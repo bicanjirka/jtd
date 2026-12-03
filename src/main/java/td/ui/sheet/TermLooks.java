@@ -18,7 +18,7 @@ import td.ui.render.IconFace;
 import td.ui.render.MarkerLook;
 import td.ui.render.Palette;
 import td.ui.render.ZoneLook;
-import td.ui.tower.TowerSpriteFrameBuilder;
+import td.ui.tower.TowerBodyLooks;
 import td.wave.ShapeKeyword;
 
 import java.util.Arrays;
@@ -46,7 +46,7 @@ public final class TermLooks {
     /** The face of a perk line of {@code type} whose art is {@code artNode}'s, at {@code level}; 0 shows no numeral. */
     public static IconFace faceOfLine(TowerFactory.Type type, UpgradeNode artNode, int level) {
         IconFace face = IconFace.of(artNode.id(), monogram(artNode.displayName()), perkTone(type, artNode),
-                TowerSpriteFrameBuilder.tierPaletteFor(artNode.tier()));
+                TowerBodyLooks.tierPaletteFor(artNode.tier()));
         return level > 0 ? face.withNumeral(NUMERALS[level]) : face;
     }
 
@@ -178,6 +178,6 @@ public final class TermLooks {
                 case HEXER -> Palette.TOWER_HEXER_BODY;
             };
         }
-        return TowerSpriteFrameBuilder.bodyPaletteFor(type);
+        return TowerBodyLooks.bodyPaletteFor(type);
     }
 }

@@ -10,9 +10,10 @@
   stock, panes, tally. What moves every frame (recoil, flash, wake between stances, a shake, a cue that comes and goes
   with the fight) never enters it: it is a placement, a mark from `dressed`, or a lamp's strength. A cue that toggles
   goes in `WorkPose`'s toggling set.
-- What a tower holds or is doing reaches its picture only through its `TowerPose`, built in its own `poseOf` in
-  `TowerSpriteFrameBuilder` (its look in its own `kindLookOf`, sent on by its visit method): a new cue is a `TowerCue`
-  constant, an identity a `TowerLook` row. What every tower shows (awake, jammed, a glint, a pick's change) is
+- What a tower holds or is doing reaches its picture only through its `TowerPose`, built in its family's `*Poses`
+  (`SniperPoses`, `BurstPoses`, ...) from `TowerPose.holding` and the `with` copies (its look in its own `kindLookOf` in
+  `TowerBodyLooks`, both sent on by `TowerSpriteFrameBuilder`'s visit method): a new cue is a `TowerCue` constant, an
+  identity a `TowerLook` row. What every tower shows (awake, jammed, a glint, a pick's change) is
   `TowerLife`; never a field for one tower on `TowerSpriteDraw`, a new draw record, or a painter branch for one tower.
 - Life is derived in the frame build from facts the domain stamps with a tick: wake, rise and glint run on the tick
   clock over `MomentLength` windows; lamp breath, wind, a frenzied shake and a sold tower's sinking on the wall clock.
@@ -33,5 +34,5 @@
    `withFront`, `withLamps`. Grow Tiers I-III taller and Tier IV thicker (`pose.tall()`, `pose.great()`).
 2. Override `stepOf` for a motion drawn in a few kept steps, and `dressed` for the marks and lamps of its toggling
    cues; keep each mark one stable instance per kind and variant in a `WorkMarks`. Wood and iron are `WorkMaterials`.
-3. In `TowerSpriteFrameBuilder`, its `poseOf` sets the cues, beat, stacks, tally; its `*EffectFrameBuilder` places by
+3. In its family's `*Poses`, `poseOf` sets the cues, beat, stacks, tally; its `*EffectFrameBuilder` places by
    `TowerAnchors`.

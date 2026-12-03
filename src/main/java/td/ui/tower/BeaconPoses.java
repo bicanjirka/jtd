@@ -15,7 +15,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.Set;
 
 /**
  * What a Beacon's work shows, from what the Beacon publishes: its lantern's picks and panes, a pulse of its light, where
@@ -67,8 +66,8 @@ final class BeaconPoses {
      */
     static TowerPose poseOf(BeaconTower tower, int gameTime, double interpolationAlpha) {
         List<TowerCue> held = new ArrayList<>(BEACON_CUES);
-        TowerSpriteFrameBuilder.hold(held, TowerCue.DAYLIGHT, tower.givesDaylight());
-        TowerSpriteFrameBuilder.hold(held, TowerCue.PRISM, tower.carriesPrism());
+        TowerPoses.hold(held, TowerCue.DAYLIGHT, tower.givesDaylight());
+        TowerPoses.hold(held, TowerCue.PRISM, tower.carriesPrism());
         switch (tower.spotlightPick()) {
             case SEARCHLIGHT -> held.add(TowerCue.SEARCHLIGHT);
             case LAST_LIGHT -> held.add(TowerCue.LAST_LIGHT);
@@ -76,12 +75,12 @@ final class BeaconPoses {
             case NONE -> {
             }
         }
-        TowerSpriteFrameBuilder.hold(held, TowerCue.ENEMY_HELD,
+        TowerPoses.hold(held, TowerCue.ENEMY_HELD,
                 tower.spotlightPick() != SpotlightPick.NONE && tower.heldEnemy().isPresent());
         OptionalInt pulse = tower.ticksSincePulse(gameTime, PULSE_TICKS);
         float left = pulse.isPresent()
                 ? 1f - Math.min(1f, (pulse.getAsInt() + (float) interpolationAlpha) / PULSE_TICKS) : 0f;
-        return new TowerPose(Set.copyOf(held), 0, 0, List.of(), List.of(), panesOf(tower), left, false, 1f, 0);
+        return TowerPose.holding(held).withPanes(panesOf(tower)).withRecoil(left);
     }
 
     /** The looks a Beacon's panes take, each once, in the order the towers were built. */
@@ -93,8 +92,8 @@ final class BeaconPoses {
         // A loop rather than a distinct stream, which builds a hash set for every Beacon in every frame.
         List<TowerLook> panes = new ArrayList<>();
         for (Tower lit : tower.litTowers()) {
-            TowerLook look = types ? TowerSpriteFrameBuilder.lookFor(lit.getType())
-                    : TowerSpriteFrameBuilder.bodyLookOf(lit);
+            TowerLook look = types ? TowerBodyLooks.lookFor(lit.getType())
+                    : TowerBodyLooks.bodyLookOf(lit);
             if (!panes.contains(look)) {
                 panes.add(look);
             }

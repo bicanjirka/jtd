@@ -71,7 +71,7 @@ final class SniperEffectFrameBuilder {
      */
     void add(Tower tower, SniperTower sniper) {
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
-        TowerAnchors anchors = TowerSpriteFrameBuilder.anchorsOf(sniper, tier);
+        TowerAnchors anchors = SniperPoses.anchorsOf(sniper, tier);
         for (Bullet bullet : sniper.bulletsInFlight()) {
             this.tracer(tower, anchors, (float) bullet.target().getX(), (float) bullet.target().getY(),
                     this.flown(bullet), bullet.sureCrit(), bullet.shot().rounds(), 1f);

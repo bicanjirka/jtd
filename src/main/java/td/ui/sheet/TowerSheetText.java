@@ -18,7 +18,7 @@ import td.ui.render.SheetLine.Glyph;
 import td.ui.render.SheetLine.Row;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
-import td.ui.tower.TowerSpriteFrameBuilder;
+import td.ui.tower.TowerBodyLooks;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -115,7 +115,7 @@ public final class TowerSheetText {
     }
 
     private static SheetLine.TowerHeader title(TowerInspection tower, String value) {
-        return new SheetLine.TowerHeader(TowerSpriteFrameBuilder.lookFor(tower.type()),
+        return new SheetLine.TowerHeader(TowerBodyLooks.lookFor(tower.type()),
                 tower.name() + " tower", value);
     }
 

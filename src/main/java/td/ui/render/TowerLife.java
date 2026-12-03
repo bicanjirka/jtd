@@ -3,7 +3,8 @@ package td.ui.render;
 import java.util.Optional;
 
 /**
- * What every tower shows of its life. Progress values rest at 1 when nothing runs.
+ * What every tower shows of its life. Progress values rest at 1 when nothing runs. {@link #awake()} is a tower at rest;
+ * every other life is built from it with the {@code with} copies.
  *
  * @param wake         how far the tower has woken: 0 asleep, 1 awake
  * @param drained      how much of its strength something takes from it: 0 none
@@ -30,6 +31,57 @@ public record TowerLife(float wake, float drained, boolean blinded, boolean lit,
     /** A tower awake and at rest: nothing runs. */
     public static TowerLife awake() {
         return AWAKE;
+    }
+
+    public TowerLife withWake(float woken) {
+        return woken == this.wake ? this : new TowerLife(woken, this.drained, this.blinded, this.lit, this.answer,
+                this.glint, this.glintPart, this.change, this.changedFrom, this.nextTierNear, this.wind, this.taught,
+                this.sanctuary, this.tierWaiting);
+    }
+
+    /** This life with {@code taken} of its strength drained, its sight put out when {@code blind}. */
+    public TowerLife withJam(float taken, boolean blind) {
+        return taken == this.drained && blind == this.blinded ? this : new TowerLife(this.wake, taken, blind, this.lit,
+                this.answer, this.glint, this.glintPart, this.change, this.changedFrom, this.nextTierNear, this.wind,
+                this.taught, this.sanctuary, this.tierWaiting);
+    }
+
+    /** This life as the lights that stand on it show it: lit, answering, teaching or sheltering it. */
+    public TowerLife withLight(boolean shone, float answered, boolean apprentice, boolean sheltered) {
+        return shone == this.lit && answered == this.answer && apprentice == this.taught
+                && sheltered == this.sanctuary ? this : new TowerLife(this.wake, this.drained, this.blinded, shone,
+                answered, this.glint, this.glintPart, this.change, this.changedFrom, this.nextTierNear, this.wind,
+                apprentice, sheltered, this.tierWaiting);
+    }
+
+    /** This life with a glint {@code run} of the way over {@code part}. */
+    public TowerLife withGlint(float run, GlintPart part) {
+        return new TowerLife(this.wake, this.drained, this.blinded, this.lit, this.answer, run, part, this.change,
+                this.changedFrom, this.nextTierNear, this.wind, this.taught, this.sanctuary, this.tierWaiting);
+    }
+
+    /** This life with a change of look {@code run} of the way from {@code from}, while one runs. */
+    public TowerLife withChange(float run, Optional<TowerLook> from) {
+        return new TowerLife(this.wake, this.drained, this.blinded, this.lit, this.answer, this.glint, this.glintPart,
+                run, from, this.nextTierNear, this.wind, this.taught, this.sanctuary, this.tierWaiting);
+    }
+
+    public TowerLife withNextTierNear(boolean near) {
+        return near == this.nextTierNear ? this : new TowerLife(this.wake, this.drained, this.blinded, this.lit,
+                this.answer, this.glint, this.glintPart, this.change, this.changedFrom, near, this.wind, this.taught,
+                this.sanctuary, this.tierWaiting);
+    }
+
+    public TowerLife withWind(float pull) {
+        return pull == this.wind ? this : new TowerLife(this.wake, this.drained, this.blinded, this.lit, this.answer,
+                this.glint, this.glintPart, this.change, this.changedFrom, this.nextTierNear, pull, this.taught,
+                this.sanctuary, this.tierWaiting);
+    }
+
+    public TowerLife withTierWaiting(boolean waiting) {
+        return waiting == this.tierWaiting ? this : new TowerLife(this.wake, this.drained, this.blinded, this.lit,
+                this.answer, this.glint, this.glintPart, this.change, this.changedFrom, this.nextTierNear, this.wind,
+                this.taught, this.sanctuary, waiting);
     }
 
     /** Where on a tower a glint runs. */

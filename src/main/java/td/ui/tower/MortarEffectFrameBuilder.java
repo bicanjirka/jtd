@@ -113,7 +113,7 @@ final class MortarEffectFrameBuilder {
         float wind = TowerMomentArt.windOver(tower, this.scale, this.frame.animationSeconds());
         if (shot.isPresent()) {
             int since = shot.getAsInt();
-            Vec2 mouth = TowerSpriteFrameBuilder.anchorsOf(mortar, tier).muzzleAt((float) tower.getX(),
+            Vec2 mouth = MortarPoses.anchorsOf(mortar, tier).muzzleAt((float) tower.getX(),
                     (float) tower.getY(), this.scale, mortar.getTurretAim().radiansAt(this.interpolationAlpha));
             this.frame.add(new MuzzleBlastDraw((float) mouth.x(), (float) mouth.y(), this.scale,
                     this.frame.progressOf(since, TowerMomentArt.MUZZLE_SMOKE_TICKS), wind));
@@ -134,7 +134,7 @@ final class MortarEffectFrameBuilder {
      * stands ready a hiss every so often, its own beat from its seed.
      */
     private float pumpSteam(Tower tower, MortarTower mortar) {
-        double loaded = TowerSpriteFrameBuilder.ticksSinceLoaded(mortar);
+        double loaded = MortarPoses.ticksSinceLoaded(mortar);
         if (Double.isFinite(loaded)) {
             double since = loaded + this.interpolationAlpha;
             return since >= 0 && since < TowerMomentArt.PUMP_STEAM_TICKS
@@ -151,7 +151,7 @@ final class MortarEffectFrameBuilder {
                 || mortar.ticksSinceFired(this.gameTime, MortarPump.SQUAT_TICKS - 1).isPresent()) {
             return;
         }
-        TowerPose pose = TowerSpriteFrameBuilder.poseOf(mortar, this.gameTime);
+        TowerPose pose = MortarPoses.poseOf(mortar, this.gameTime);
         int tier = Math.clamp(tower.upgradeTree().highestOpenTier(tower, this.world), 0, WorkPose.TIERS - 1);
         this.frame.add(new ShellCarryDraw(tier, pose.has(TowerCue.LONG_BARREL), tower.getX(), tower.getY(), this.scale,
                 1f - coolDown, pose.has(TowerCue.VOLLEY), pose.stock(), pose.load(),

@@ -19,7 +19,7 @@ import td.ui.render.TowerLook;
 import td.ui.sheet.GlyphPainter;
 import td.ui.sheet.TooltipLayer;
 import td.ui.sheet.TowerSheetText;
-import td.ui.tower.TowerSpriteFrameBuilder;
+import td.ui.tower.TowerBodyLooks;
 import td.util.ThreadConfined;
 import td.world.GameHost;
 import td.world.GameWorld;
@@ -110,7 +110,7 @@ public class PanelTowerSelector extends JPanel implements EconomyListener {
             this.shopTowers[i] = tower.inspect();
             this.towerRanges[i] = tower.baseRange();
 
-            TowerLook look = TowerSpriteFrameBuilder.lookFor(type);
+            TowerLook look = TowerBodyLooks.lookFor(type);
             BufferedImage icon = iconRenderer.renderTowerIcon(look, ICON_SIZE);
             this.buttons[i].setIcon(new SharpImageIcon(icon));
             this.buttons[i].setFace(ControlFace.tile(TowerLooks.color(look))

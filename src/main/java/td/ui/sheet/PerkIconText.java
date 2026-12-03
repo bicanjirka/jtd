@@ -15,7 +15,7 @@ import td.ui.render.SheetLine;
 import td.ui.render.SheetLine.Glyph;
 import td.ui.render.SheetLine.Row;
 import td.ui.render.TooltipKey;
-import td.ui.tower.TowerSpriteFrameBuilder;
+import td.ui.tower.TowerBodyLooks;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,7 +48,7 @@ final class PerkIconText {
         List<SheetLine> rows = new ArrayList<>();
         rows.add(new SheetLine.IconTitle(face, line.tip().displayName(), face.tone(), ""));
         for (UpgradeNode node : line.owned()) {
-            Palette slot = TowerSpriteFrameBuilder.tierPaletteFor(node.tier());
+            Palette slot = TowerBodyLooks.tierPaletteFor(node.tier());
             NodeWords words = tower.words().get(node.id());
             if (line.owned().size() > 1 && words != null) {
                 rows.add(Row.toned(Glyph.PIP, slot, words.name(), ""));

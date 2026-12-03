@@ -66,7 +66,7 @@ final class ScorcherEffectFrameBuilder {
         int flicker = this.gameTime / STREAM_FLICKER_TICKS;
         double heading = scorcher.getTurretAim().radiansAt(this.interpolationAlpha);
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
-        Vec2 muzzle = TowerSpriteFrameBuilder.anchorsOf(scorcher, look, tier, heading)
+        Vec2 muzzle = ScorcherPoses.anchorsOf(scorcher, look, tier, heading)
                 .muzzleAt(tower.getX(), tower.getY(), this.scale, heading);
         // The cone's apex is the tower's centre, where it pours from; it shows from the nozzle out.
         float inner = (float) Math.max(0, ((float) muzzle.x() - tower.getX()) * Math.cos(heading)
@@ -128,7 +128,7 @@ final class ScorcherEffectFrameBuilder {
         }
         int tier = tower.upgradeTree().highestOpenTier(tower, this.world);
         double heading = scorcher.getTurretAim().radiansAt(this.interpolationAlpha);
-        Vec2 muzzle = TowerSpriteFrameBuilder.anchorsOf(scorcher, scorcher.streamLook(), tier, heading)
+        Vec2 muzzle = ScorcherPoses.anchorsOf(scorcher, scorcher.streamLook(), tier, heading)
                 .muzzleAt(tower.getX(), tower.getY(), this.scale, heading);
         this.frame.add(new SteamDraw((float) muzzle.x(), (float) muzzle.y(), this.scale, this.frame.progressOf(since.getAsInt(), STEAM_TICKS),
                 TowerSpriteFrameBuilder.seedOf(tower), TowerMomentArt.windOver(tower, this.scale, this.frame.animationSeconds())));

@@ -51,14 +51,13 @@ final class TowerLives {
      */
     TowerLife of(Tower tower, TowerLook body, int tier, boolean tierWaiting) {
         int scale = this.world.level().board().scale();
-        boolean lit = this.lights.lights(tower);
-        float answer = this.lights.on(tower).answer();
-        boolean taught = this.lights.on(tower).taught();
-        boolean sanctuary = this.lights.on(tower).sanctuary();
-        TowerLife rest = new TowerLife(this.wakeOf(tower), tower.disruptionStrength(), tower.isBlinded(), lit,
-                answer, 1f, TowerLife.GlintPart.FOOTING, 1f, Optional.empty(), nextTierNear(tower, tier),
-                Wind.at(tower.getX() / scale, tower.getY() / scale, this.animationSeconds), taught, sanctuary,
-                tierWaiting);
+        BeaconPoses.LitBy light = this.lights.on(tower);
+        TowerLife rest = TowerLife.awake().withWake(this.wakeOf(tower))
+                .withJam(tower.disruptionStrength(), tower.isBlinded())
+                .withLight(this.lights.lights(tower), light.answer(), light.taught(), light.sanctuary())
+                .withNextTierNear(nextTierNear(tower, tier))
+                .withWind(Wind.at(tower.getX() / scale, tower.getY() / scale, this.animationSeconds))
+                .withTierWaiting(tierWaiting);
         return tower.nodeBought().map(bought -> this.withNode(rest, tower, body, bought)).orElse(rest);
     }
 
@@ -88,12 +87,10 @@ final class TowerLives {
         }
         float glint = this.progress(since, GLINT_TICKS);
         boolean pick = bought.kind() == NodeBought.Kind.PICK;
-        TowerLook base = TowerSpriteFrameBuilder.lookFor(tower.getType());
+        TowerLook base = TowerBodyLooks.lookFor(tower.getType());
         Optional<TowerLook> changedFrom = pick && body != base && tower.upgradeTree().isForkSide(bought.node())
                 ? Optional.of(base) : Optional.empty();
-        return new TowerLife(rest.wake(), rest.drained(), rest.blinded(), rest.lit(), rest.answer(), glint,
-                partOf(bought.kind()), pick ? glint : 1f, changedFrom, rest.nextTierNear(), rest.wind(), rest.taught(),
-                rest.sanctuary(), rest.tierWaiting());
+        return rest.withGlint(glint, partOf(bought.kind())).withChange(pick ? glint : 1f, changedFrom);
     }
 
     /** The part a node's glint runs over: a tier's step the footing, a pick the head, a mechanic the lamp. */

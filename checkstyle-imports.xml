@@ -282,7 +282,7 @@
             <allow pkg="td.ui.control"/>
             <allow pkg="td.ui.paint"/>
             <allow pkg="td.ui.render"/>
-            <allow class="td.ui.tower.TowerSpriteFrameBuilder"/>
+            <allow class="td.ui.tower.TowerBodyLooks"/>
             <disallow pkg="td.ui"/>
             <disallow pkg="td.dev"/>
             <disallow pkg="javax.swing"/>
