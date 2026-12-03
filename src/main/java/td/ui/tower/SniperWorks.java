@@ -67,7 +67,7 @@ final class SniperWorks implements WorkDesign {
     private static final int FRENZY_STRENGTH = 115;
     /** Each Steady Aim stack under focus lights the lens this much more toward white. */
     private static final double STACK_LIGHT = 0.12;
-    /** The three rounds before the Fourth Shot wind the lens this far toward white. */
+    /** The rounds that lead up to the charged shot wind the lens this far toward white. */
     private static final double WIND_UP = 0.75;
     private static final double ASLEEP_LENS = 0.55;
     private static final double JAMMED_LENS = 0.6;

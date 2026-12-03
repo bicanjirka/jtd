@@ -194,10 +194,10 @@ class GroundPainterTest {
         SceneLight light = SceneLight.of(layout.ground().light());
         int[] first = pixelsOf(this.painter.imageFor(layout, List.of(shadow), light, configuration));
         List<List<TowerShadowDraw>> changes = List.of(
-                List.of(new TowerShadowDraw(shadow.look(), shadow.tier() + 1, shadow.centerX(), shadow.centerY(), false)),
-                List.of(new TowerShadowDraw(shadow.look(), shadow.tier(), shadow.centerX(), shadow.centerY(), true)),
-                List.of(new TowerShadowDraw(shadow.look(), shadow.tier(), shadow.centerX() + 32, shadow.centerY(), false)),
-                List.of(shadow, new TowerShadowDraw(shadow.look(), shadow.tier(), 144, 144, false)));
+                List.of(new TowerShadowDraw(shadow.tier() + 1, shadow.centerX(), shadow.centerY(), false)),
+                List.of(new TowerShadowDraw(shadow.tier(), shadow.centerX(), shadow.centerY(), true)),
+                List.of(new TowerShadowDraw(shadow.tier(), shadow.centerX() + 32, shadow.centerY(), false)),
+                List.of(shadow, new TowerShadowDraw(shadow.tier(), 144, 144, false)));
 
         List<int[]> changed = changes.stream()
                 .map(shadows -> pixelsOf(this.painter.imageFor(layout, shadows, light, configuration))).toList();
@@ -231,6 +231,6 @@ class GroundPainterTest {
     }
 
     private static TowerShadowDraw at(TowerShadowDraw shadow, float x, boolean sanctuary) {
-        return new TowerShadowDraw(shadow.look(), shadow.tier(), x, shadow.centerY(), sanctuary);
+        return new TowerShadowDraw(shadow.tier(), x, shadow.centerY(), sanctuary);
     }
 }

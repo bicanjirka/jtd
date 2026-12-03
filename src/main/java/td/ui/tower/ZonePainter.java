@@ -54,7 +54,7 @@ public final class ZonePainter {
     }
 
     /** One patch on the floor, from its kept picture of what lies on it. */
-    public void paintPatch(Graphics2D g2, ZonePatchDraw patch, int scale, SceneLight light) {
+    public void paintPatch(Graphics2D g2, ZonePatchDraw patch, int scale) {
         this.keptPatches.paint(g2, patch, scale, ZoneDetails.of(patch.look()));
     }
 

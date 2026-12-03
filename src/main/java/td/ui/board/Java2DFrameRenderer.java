@@ -31,6 +31,7 @@ import td.util.ThreadConfined;
 import java.awt.AlphaComposite;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.util.Optional;
 
 /**
  * Turns a {@link RenderFrame} into {@code Graphics2D} calls: the only way board content is painted. It lays the floor,
@@ -55,7 +56,8 @@ public final class Java2DFrameRenderer {
     private final TowerGroundPainter towerGround = new TowerGroundPainter();
     private final ZonePainter zones = new ZonePainter(new KeptPatches());
     private SceneLight light = SceneLight.none();
-    private BoardLight lightFor = BoardLight.house();
+    /** Empty until the first frame, so that frame's light is made whatever it is. */
+    private Optional<BoardLight> lightFor = Optional.empty();
 
     public Java2DFrameRenderer(PaintClock clock) {
         this.clock = clock;
@@ -86,7 +88,7 @@ public final class Java2DFrameRenderer {
 
         this.clock.enter(PaintFamily.GROUND_AND_FIELDS);
         for (ZonePatchDraw patch : frame.zones()) {
-            this.zones.paintPatch(g2, patch, frame.scale(), this.light);
+            this.zones.paintPatch(g2, patch, frame.scale());
         }
         this.clock.leave();
 
@@ -126,11 +128,11 @@ public final class Java2DFrameRenderer {
 
     /** The frame's light, the same object while the level's light stays, so kept pictures find their key fast. */
     private SceneLight lightOf(BoardLight board) {
-        return this.lightFor.equals(board) ? this.light : this.keepLight(board);
+        return this.lightFor.filter(board::equals).map(_ -> this.light).orElseGet(() -> this.keepLight(board));
     }
 
     private SceneLight keepLight(BoardLight board) {
-        this.lightFor = board;
+        this.lightFor = Optional.of(board);
         return SceneLight.of(board);
     }
 }

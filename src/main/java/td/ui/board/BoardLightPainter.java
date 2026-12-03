@@ -54,8 +54,11 @@ final class BoardLightPainter {
     private record ShadowLook(int bearing, int sizeSteps) {
     }
 
-    /** One thing standing near the blast: where its foot is, how big, and how near, 1 at the blast. */
-    private record Near(float x, float y, float size, float nearness) {
+    /**
+     * One thing standing near the blast: where its foot is, how big, and how dark a shadow it throws, 1 for a solid
+     * thing at the blast.
+     */
+    private record Near(float x, float y, float size, float darkness) {
     }
 
     private BoardLightPainter() {
@@ -72,7 +75,7 @@ final class BoardLightPainter {
                 int sizeSteps = Math.max(1, Math.round(near.size() * 4));
                 float length = sizeSteps / 4f * SHADOW_LENGTH;
                 g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER,
-                        Math.min(1f, SHADOW_ALPHA * light.strength() * near.nearness())));
+                        Math.min(1f, SHADOW_ALPHA * light.strength() * near.darkness())));
                 Stamps.paint(g2, new ShadowLook(bearing, sizeSteps), near.x(), near.y(), length,
                         g -> thrown(g, bearing, length, shadow));
             }
@@ -115,10 +118,10 @@ final class BoardLightPainter {
         float reach = NEAR_CELLS * frame.scale();
         List<Near> near = new ArrayList<>();
         for (TowerSpriteDraw tower : frame.towerSprites()) {
-            add(near, tower.centerX(), tower.centerY(), TOWER_SIZE * frame.scale(), light, reach);
+            add(near, tower.centerX(), tower.centerY(), TOWER_SIZE * frame.scale(), 1f, light, reach);
         }
         for (EnemyBodyDraw body : bodiesNear(frame, light)) {
-            add(near, body.x(), body.y(), ENEMY_SIZE_RADII * body.scale(), light, reach);
+            add(near, body.x(), body.y(), ENEMY_SIZE_RADII * body.scale(), 1f - body.cloakProgress(), light, reach);
         }
         return near;
     }
@@ -141,11 +144,13 @@ final class BoardLightPainter {
         return near;
     }
 
-    private static void add(List<Near> near, float x, float y, float size, BoardLightDraw light, float reach) {
+    /** {@code solid} is how much of the thing is seen: a cloaked enemy throws as faint a shadow as it shows. */
+    private static void add(List<Near> near, float x, float y, float size, float solid, BoardLightDraw light,
+            float reach) {
         float distance = (float) Math.hypot(x - light.x(), y - light.y());
         if (near.size() < MOST_NEAR && distance < reach) {
             float share = distance / reach;
-            near.add(new Near(x, y, size, 1f - share * share));
+            near.add(new Near(x, y, size, (1f - share * share) * solid));
         }
     }
 

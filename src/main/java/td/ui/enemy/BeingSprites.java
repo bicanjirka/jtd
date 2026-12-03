@@ -101,7 +101,7 @@ final class BeingSprites {
 
     /**
      * {@code body} burning in {@code heat}, laid over its own picture. Kept in its still pose, whatever its stride, so a
-     * crowd in a fire walks a sixth of the pictures it would.
+     * crowd in a fire walks through far fewer pictures than it would.
      */
     static void paintHeat(Graphics2D g2, EnemyBodyDraw body, BeingDesign design, Heat heat, SceneLight light) {
         int art = art(design, body.look(), body.rank(), GAIT_POSES * castStep(body));
