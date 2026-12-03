@@ -27,11 +27,10 @@ import java.util.OptionalInt;
 public final class EnemyBadgeFrameBuilder {
 
     static final int CLOAK_FADE_DURATION_TICKS = MomentLength.SHORT.ticks();
-    /** The same on every enemy: a big body's size already says what its rank would. */
-    static final float RANK_BADGE_SIZE = 3.6f;
-    static final float RANK_BADGE_GAP = 5f;
-    private static final float AFFIX_PIP_SIZE = RANK_BADGE_SIZE;
-    private static final float AFFIX_PIP_STEP = 8.4f;
+    /** From the head to the bottom of the badge row. */
+    static final float RANK_BADGE_GAP = 1.5f;
+    /** From one full pip's centre to the next, against a pip's height. */
+    private static final float AFFIX_PIP_STEP_PER_HEIGHT = 1.2f;
     /** Pips shrink with a body smaller than this, so a swarm's members aren't buried under them. */
     private static final float AFFIX_PIP_FULL_BODY_SCALE = 6f;
     private static final float AFFIX_PIP_LEAST_SHARE = 0.5f;
@@ -43,11 +42,23 @@ public final class EnemyBadgeFrameBuilder {
     private EnemyBadgeFrameBuilder() {
     }
 
-    /** How far over a body of {@code scale} and {@code archetype} the top of its badge row stands, from its centre. */
-    public static float badgeRowTop(BodyArchetype archetype, float scale) {
-        // A pip's radius and a badge's reach are both at most the badge size.
+    /**
+     * How far over a body of {@code scale} and {@code archetype}, on a board of {@code cell} pixels a cell, the top of its
+     * badge row stands, from its centre.
+     */
+    public static float badgeRowTop(BodyArchetype archetype, float scale, float cell) {
         return badgeLift(scale * EnemyLooks.extent(EnemyFrameBuilder.lookFor(archetype), RankLook.GRUNT).above(), scale)
-                + RANK_BADGE_GAP + RANK_BADGE_SIZE;
+                + rowHeight(cell);
+    }
+
+    /** From the head to the top of the badge row, on a board of {@code cell} pixels a cell. */
+    static float rowHeight(float cell) {
+        return RANK_BADGE_GAP + laidOut(cell);
+    }
+
+    /** A badge's and a full pip's height as the row is laid out: a belt symbol's at 1x. */
+    private static float laidOut(float cell) {
+        return BeltDetail.laidOut(BeltDetail.symbolHeightInCells(cell));
     }
 
     static float badgeLift(float reach, float scale) {
@@ -65,26 +76,33 @@ public final class EnemyBadgeFrameBuilder {
     }
 
     /**
-     * The rank badge and the affix pips as one row centred over the body, added to {@code into}; how many draws it added.
-     * The badge keeps its size on every body, the pips shrink with a small one.
+     * The rank badge and the affix pips as one row centred over the body, its bottom at {@code bottom}, added to
+     * {@code into}; how many draws it added. The badge keeps its size on every body, the pips shrink with a small one.
+     * Both are belt symbols in size: the row is laid out for them at 1x, and the painter draws it at their size on screen.
      */
-    static int addRow(DefinedEnemyMob mob, float scale, float x, float y, float visibility, List<EnemyOverlayDraw> into) {
+    static int addRow(DefinedEnemyMob mob, float scale, float x, float bottom, float visibility,
+            List<EnemyOverlayDraw> into) {
         RankBadge badge = badgeFor(mob.getRank());
         List<CarriedAffix> affixes = mob.definition().affixes();
         float alpha = Math.max(visibility, HIDDEN_ROW_ALPHA);
         float share = Math.clamp(scale / AFFIX_PIP_FULL_BODY_SCALE, AFFIX_PIP_LEAST_SHARE, 1f);
-        float pipStep = AFFIX_PIP_STEP * share;
+        float laidOut = laidOut(mob.cellSize());
+        float fullStep = AFFIX_PIP_STEP_PER_HEIGHT * laidOut;
+        float pipStep = fullStep * share;
         boolean ranked = badge != RankBadge.NONE;
-        float badgeToPips = ranked && !affixes.isEmpty() ? (AFFIX_PIP_STEP + pipStep) / 2f : 0f;
+        float badgeToPips = ranked && !affixes.isEmpty() ? (fullStep + pipStep) / 2f : 0f;
         float width = badgeToPips + Math.max(0, affixes.size() - 1) * pipStep;
         float left = x - width / 2f;
+        float y = bottom - laidOut / 2f;
+        float height = BeltDetail.symbolHeightInCells(mob.cellSize());
         int added = 0;
         if (ranked) {
-            into.add(new RankBadgeDraw(badge, left, y, RANK_BADGE_SIZE, alpha));
+            into.add(new RankBadgeDraw(badge, left, y, x, height, alpha));
             added++;
         }
         if (!affixes.isEmpty()) {
-            into.add(new AffixPipsDraw(left + badgeToPips, y, AFFIX_PIP_SIZE * share, pipStep, alpha, pipsOf(affixes)));
+            into.add(new AffixPipsDraw(left + badgeToPips, y, x, height, share, pipStep, alpha,
+                    pipsOf(affixes)));
             added++;
         }
         return added;

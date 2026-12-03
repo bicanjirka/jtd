@@ -36,7 +36,7 @@ final class EnemySignFrameBuilder {
             return null;
         }
         float cell = mob.cellSize();
-        float top = above + EnemyBadgeFrameBuilder.RANK_BADGE_GAP + EnemyBadgeFrameBuilder.RANK_BADGE_SIZE;
+        float top = above + EnemyBadgeFrameBuilder.rowHeight(cell);
         float laidOut = BeltDetail.symbolHeight(cell, LAYOUT_ZOOM);
         return new SilenceMarkDraw(x, y - top - SILENCE_MARK_GAP - laidOut / 2f, BeltDetail.symbolHeightInCells(cell),
                 SignNews.swell(SignNews.landing(mob, EffectKind.SILENCED, gameTime)),

@@ -45,13 +45,15 @@ final class EnemyMarkPainter {
         HitMomentArt.miss(g2, miss);
     }
 
-    /** Drawn upright above the body, never rotated with it. */
+    /** Drawn upright above the body, never rotated with it, its row kept on the bottom it was laid out on. */
     void paintRankBadge(Graphics2D g2, RankBadgeDraw badge) {
         Composite composite = g2.getComposite();
         g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.clamp(badge.alpha(), 0f, 1f)));
         AffineTransform save = g2.getTransform();
-        g2.translate(badge.x(), badge.y());
-        RankBadgeArt.paint(g2, badge.badge(), badge.size());
+        float laidOut = BeltDetail.laidOut(badge.height());
+        float height = BeltDetail.onScreen(badge.height(), BeltDetail.zoomOf(g2));
+        g2.translate(badge.rowX() + (badge.x() - badge.rowX()) * height / laidOut, badge.y() + (laidOut - height) / 2f);
+        RankBadgeArt.paintOfHeight(g2, badge.badge(), height);
         g2.setTransform(save);
         g2.setComposite(composite);
     }
@@ -62,12 +64,17 @@ final class EnemyMarkPainter {
         if (pips.alpha() < 1f) {
             g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.clamp(pips.alpha(), 0f, 1f)));
         }
-        int heightSteps = Math.max(1, Math.round(pips.size() * 2 * HEIGHT_STEPS));
+        float laidOut = BeltDetail.laidOut(pips.height());
+        float full = BeltDetail.onScreen(pips.height(), BeltDetail.zoomOf(g2));
+        float kept = full / laidOut;
+        int heightSteps = Math.max(1, Math.round(full * pips.share() * HEIGHT_STEPS));
         float h = heightSteps / HEIGHT_STEPS;
+        float first = pips.rowX() + (pips.x() - pips.rowX()) * kept;
+        float y = pips.y() + (laidOut - full) / 2f;
         for (int i = 0; i < pips.affixes().size(); i++) {
             AffixPip pip = pips.affixes().get(i);
             String key = pip.affix().key();
-            Stamps.paint(g2, new PipLook(key, pip.notches(), heightSteps), pips.x() + i * pips.step(), pips.y(),
+            Stamps.paint(g2, new PipLook(key, pip.notches(), heightSteps), first + i * pips.step() * kept, y,
                     h * PIP_REACH + 1, g -> {
                         g.scale(h, h);
                         drawPip(g, key, pip.notches());

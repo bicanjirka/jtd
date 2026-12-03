@@ -3,9 +3,12 @@ package td.ui.render;
 /**
  * A rank badge over a live enemy, upright whatever the body's facing; a grunt has none.
  *
- * @param y     the badge's centre
- * @param size  the same on every enemy
+ * @param x      the badge's centre as the row is laid out, at its signs' size at 1x
+ * @param y      the badge's centre as the row is laid out
+ * @param rowX   the row's centre, about which the painter draws it at its signs' size on screen
+ * @param height its height in board pixels before the painter raises it to a symbol's least size on screen; the same
+ *               on every enemy
  * @param alpha {@code 1} in full view, fading with a cloaked body
  */
-public record RankBadgeDraw(RankBadge badge, float x, float y, float size, float alpha) implements EnemyOverlayDraw {
+public record RankBadgeDraw(RankBadge badge, float x, float y, float rowX, float height, float alpha) implements EnemyOverlayDraw {
 }

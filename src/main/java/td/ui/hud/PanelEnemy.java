@@ -126,7 +126,7 @@ public class PanelEnemy extends JPanel {
             Rank rank = this.ranks.get(nr);
             this.contextLocal.setBoard(BoardGeometry.of(cell, 0, 0));
             float body = previewMob(definition, rank, this.contextLocal).getBodyScale();
-            float room = Math.min(this.slotWidth * WIDEST_BODY_SHARE, roomUnderTheTop(definition, body));
+            float room = Math.min(this.slotWidth * WIDEST_BODY_SHARE, roomUnderTheTop(definition, body, cell));
             // A body grows with rank and wears its badge above it; past the mob line the badge is cut off, so it stops there.
             if (body > room) {
                 this.contextLocal.setBoard(BoardGeometry.of(Math.max(1, Math.round(cell * room / body)), 0, 0));
@@ -141,10 +141,10 @@ public class PanelEnemy extends JPanel {
     }
 
     /** The biggest body of {@code definition}'s shape that fits with its badge row under the top of the strip. */
-    private static float roomUnderTheTop(EnemyDefinition definition, float body) {
+    private static float roomUnderTheTop(EnemyDefinition definition, float body, float cell) {
         float height = MOB_SIZE - BASELINE_GAP;
-        float row = EnemyBadgeFrameBuilder.badgeRowTop(definition.archetype(), 0f);
-        float needed = body + EnemyBadgeFrameBuilder.badgeRowTop(definition.archetype(), body);
+        float row = EnemyBadgeFrameBuilder.badgeRowTop(definition.archetype(), 0f, cell);
+        float needed = body + EnemyBadgeFrameBuilder.badgeRowTop(definition.archetype(), body, cell);
         // What a body needs grows in step with it, past the row's own height.
         return needed <= height ? body : body * (height - row) / (needed - row);
     }

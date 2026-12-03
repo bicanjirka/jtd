@@ -2,6 +2,8 @@ package td.ui.enemy;
 
 import td.ui.render.BeltSign;
 
+import java.awt.Graphics2D;
+
 /** How much of a belt's signs shows at a zoom: their symbols, or plain beads where a crowd at that size is too small. */
 enum BeltDetail {
     SYMBOLS,
@@ -14,6 +16,7 @@ enum BeltDetail {
     private static final float SYMBOL_CELL_SHARE = 0.2f;
     private static final float LEAST_BEAD_PIXELS = 2.2f;
     private static final float BEAD_CELL_SHARE = 0.035f;
+    private static final double MIN_ZOOM = 1e-3;
 
     /** A symbol's height in board pixels on a board of {@code cell} pixels a cell seen at {@code deviceZoom}. */
     static float symbolHeight(float cell, double deviceZoom) {
@@ -28,6 +31,16 @@ enum BeltDetail {
     /** {@code height} board pixels, raised to a symbol's least size on screen at {@code deviceZoom}. */
     static float onScreen(float height, double deviceZoom) {
         return Math.max((float) (LEAST_SYMBOL_PIXELS / deviceZoom), height);
+    }
+
+    /** {@code height} board pixels as a row of symbols is laid out for them: their size at 1x, the largest in board pixels. */
+    static float laidOut(float height) {
+        return onScreen(height, 1.0);
+    }
+
+    /** The device zoom {@code g2} paints at. */
+    static double zoomOf(Graphics2D g2) {
+        return Math.max(MIN_ZOOM, g2.getTransform().getScaleX());
     }
 
     /** A bead's radius in board pixels, as {@link #symbolHeight} is measured. */

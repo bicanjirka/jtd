@@ -26,6 +26,11 @@ public final class RankBadgeArt {
         color(badge).ifPresent(metal -> Symbols.rank(g2, step(badge), metal, 0f, 0f, badgeSize * HEIGHT_PER_SIZE));
     }
 
+    /** A rank badge {@code height} tall centred on the origin. */
+    static void paintOfHeight(Graphics2D g2, RankBadge badge, float height) {
+        paint(g2, badge, height / HEIGHT_PER_SIZE);
+    }
+
     /** The colour a rank badge is drawn in; a grunt has no badge. */
     public static Optional<Color> color(RankBadge badge) {
         return look(badge).map(MarkerLooks::color);
