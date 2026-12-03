@@ -39,6 +39,8 @@ public final class TooltipLayer {
     private static final int NOTHING_IDLE = Integer.MAX_VALUE;
 
     private final JLayeredPane layer;
+    /** Paints every tooltip's and popup's glyphs, so one opens on pictures kept since the first. */
+    private final GlyphPainter glyphs = new GlyphPainter();
     private final Timer openTimer;
     private final Timer closeTimer;
     private final Timer childCloseTimer;
@@ -68,6 +70,11 @@ public final class TooltipLayer {
         this.openTimer.setRepeats(false);
         this.closeTimer.setRepeats(false);
         this.childCloseTimer.setRepeats(false);
+    }
+
+    /** What paints the glyphs of the tooltips, and of a popup that opens on the same layer. */
+    public GlyphPainter glyphs() {
+        return this.glyphs;
     }
 
     /** A pane whose sheet can change; it is the depth-0 source of the tooltips its targets open. */
@@ -292,7 +299,7 @@ public final class TooltipLayer {
             this.idleDepth = NOTHING_IDLE;
         }
         this.chain = next;
-        TooltipPanel panel = new TooltipPanel();
+        TooltipPanel panel = new TooltipPanel(this.glyphs);
         // Position 0 is the top of the layer; the default, -1, would put a chained tooltip under the one it came from.
         this.layer.add(panel, JLayeredPane.POPUP_LAYER, 0);
         // Laid out only once in the window: off it, the text is measured without the screen's font hints and wraps

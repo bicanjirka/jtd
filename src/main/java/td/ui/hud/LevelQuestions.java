@@ -78,7 +78,7 @@ public final class LevelQuestions {
         TickSpeed previousSpeed = this.speed.get();
         this.setSpeed.accept(TickSpeed.PAUSED);
         this.tooltips.closeAll();
-        this.openQuestion = Optional.of(ConfirmPopup.open(this.layer, this.boardCentre(), question, confirm,
+        this.openQuestion = Optional.of(ConfirmPopup.open(this.layer, this.tooltips.glyphs(), this.boardCentre(), question, confirm,
                 ConfirmPopup.IRREVERSIBLE, () -> onConfirm.accept(previousSpeed),
                 () -> this.setSpeed.accept(previousSpeed)));
     }

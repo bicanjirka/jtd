@@ -38,13 +38,15 @@ public final class TooltipPanel extends JPanel {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private final transient GlyphPainter renderer = new GlyphPainter();
+    private final transient GlyphPainter renderer;
     private final SheetPane pane = new SheetPane();
     private InfoSheet sheet = new InfoSheet(List.of());
     private boolean expired;
 
-    public TooltipPanel() {
+    /** A tooltip whose glyphs {@code renderer} paints, so its pictures outlive the tooltip. */
+    public TooltipPanel(GlyphPainter renderer) {
         super(new BorderLayout());
+        this.renderer = renderer;
         this.setBackground(BACKGROUND);
         this.setBorder(BorderFactory.createCompoundBorder(HudControls.outlineBorder(), new EmptyBorder(4, 6, 4, 6)));
         this.pane.setBackground(BACKGROUND);

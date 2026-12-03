@@ -52,15 +52,15 @@ public final class ConfirmPopup extends JPanel {
     private final transient KeyEventDispatcher keys = this::keyPressed;
     private boolean open = true;
 
-    private ConfirmPopup(JLayeredPane layer, InfoSheet sheet, String confirm, Color confirmColor, Runnable onConfirm,
-                         Runnable onCancel) {
+    private ConfirmPopup(JLayeredPane layer, GlyphPainter glyphs, InfoSheet sheet, String confirm, Color confirmColor,
+                         Runnable onConfirm, Runnable onCancel) {
         super(new BorderLayout(0, 6));
         this.layer = layer;
         this.onConfirm = onConfirm;
         this.onCancel = onCancel;
         this.setBackground(BACKGROUND);
         this.setBorder(BorderFactory.createCompoundBorder(HudControls.outlineBorder(), new EmptyBorder(6, 8, 6, 8)));
-        TooltipPanel content = new TooltipPanel();
+        TooltipPanel content = new TooltipPanel(glyphs);
         content.setBorder(new EmptyBorder(0, 0, 0, 0));
         content.show(sheet);
         this.add(content, BorderLayout.CENTER);
@@ -80,13 +80,13 @@ public final class ConfirmPopup extends JPanel {
     }
 
     /**
-     * Opens {@code sheet} beside {@code anchor} (in {@code layer}'s coordinates) with a {@code confirm} button
-     * written in {@code confirmColor}. {@code onConfirm} runs when it is pressed, {@code onCancel} when the popup
-     * is cancelled.
+     * Opens {@code sheet} beside {@code anchor} (in {@code layer}'s coordinates), its glyphs painted by its owner's
+     * {@code glyphs}, with a {@code confirm} button written in {@code confirmColor}. {@code onConfirm} runs when it is
+     * pressed, {@code onCancel} when the popup is cancelled.
      */
-    public static ConfirmPopup open(JLayeredPane layer, Rectangle anchor, InfoSheet sheet, String confirm, Color confirmColor,
-                             Runnable onConfirm, Runnable onCancel) {
-        ConfirmPopup popup = new ConfirmPopup(layer, sheet, confirm, confirmColor, onConfirm, onCancel);
+    public static ConfirmPopup open(JLayeredPane layer, GlyphPainter glyphs, Rectangle anchor, InfoSheet sheet,
+                                    String confirm, Color confirmColor, Runnable onConfirm, Runnable onCancel) {
+        ConfirmPopup popup = new ConfirmPopup(layer, glyphs, sheet, confirm, confirmColor, onConfirm, onCancel);
         layer.add(popup, JLayeredPane.POPUP_LAYER, 0);
         popup.setLocation(TooltipPlacement.place(anchor, popup.getSize(),
                 new Rectangle(0, 0, layer.getWidth(), layer.getHeight())));

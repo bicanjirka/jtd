@@ -24,14 +24,14 @@ class TooltipPanelTest {
     private static final StatWording WORDING = new StatWording(40f);
 
     private static TooltipPanel showing(Row row) {
-        TooltipPanel panel = new TooltipPanel();
+        TooltipPanel panel = new TooltipPanel(new GlyphPainter());
         panel.show(new InfoSheet(List.of(row)));
         return panel;
     }
 
     private static int heightOfRow(StatTerm stat, float value) {
         StatBreakdown breakdown = new StatBreakdown(stat, value, List.of(), value, List.of(), value);
-        TooltipPanel panel = new TooltipPanel();
+        TooltipPanel panel = new TooltipPanel(new GlyphPainter());
         panel.show(new InfoSheet(StatRowText.catalog(List.of(breakdown), WORDING)));
         return panel.getHeight();
     }
@@ -41,7 +41,7 @@ class TooltipPanelTest {
         Row line = Row.plain(Glyph.DOT, "Range", "4");
         InfoSheet longer = new InfoSheet(List.of(line, line, line, line));
         TooltipPanel opened = showing(line);
-        TooltipPanel fresh = new TooltipPanel();
+        TooltipPanel fresh = new TooltipPanel(new GlyphPainter());
         fresh.show(longer);
 
         opened.show(longer);

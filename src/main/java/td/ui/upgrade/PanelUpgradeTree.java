@@ -356,7 +356,7 @@ public class PanelUpgradeTree extends JPanel implements EconomyListener {
         Tower switched = this.tower;
         Rectangle anchor = SwingUtilities.convertRectangle(this, this.anchorOf(member),
                 SwingUtilities.getRootPane(this).getLayeredPane());
-        this.confirmation = Optional.of(ConfirmPopup.open(SwingUtilities.getRootPane(this).getLayeredPane(), anchor,
+        this.confirmation = Optional.of(ConfirmPopup.open(SwingUtilities.getRootPane(this).getLayeredPane(), this.tooltips.glyphs(), anchor,
                 UpgradeSheetText.switchConfirmation(switching), UpgradeSheetText.switchButton(switching),
                 ConfirmPopup.IRREVERSIBLE,
                 () -> {
@@ -377,7 +377,7 @@ public class PanelUpgradeTree extends JPanel implements EconomyListener {
         Tower downgraded = this.tower;
         Rectangle anchor = SwingUtilities.convertRectangle(this, this.anchorOf(node),
                 SwingUtilities.getRootPane(this).getLayeredPane());
-        this.confirmation = Optional.of(ConfirmPopup.open(SwingUtilities.getRootPane(this).getLayeredPane(), anchor,
+        this.confirmation = Optional.of(ConfirmPopup.open(SwingUtilities.getRootPane(this).getLayeredPane(), this.tooltips.glyphs(), anchor,
                 UpgradeSheetText.downgradeConfirmation(downgrading, downgraded.upgradeTree()),
                 UpgradeSheetText.downgradeButton(downgrading), ConfirmPopup.IRREVERSIBLE,
                 () -> {
