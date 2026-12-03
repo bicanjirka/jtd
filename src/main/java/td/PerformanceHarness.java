@@ -79,6 +79,10 @@ public final class PerformanceHarness {
 
     private final com.sun.management.ThreadMXBean threads =
             (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
+    // Each painter keeps its pictures from pass to pass, as the game's one painter keeps them through a session.
+    private final FramePaintTimer painter = FramePaintTimer.whole(BoardZoom.natural());
+    private final FramePaintTimer largeWindowPainter = FramePaintTimer.whole(LARGE_WINDOW_ZOOM);
+    private final FramePaintTimer familyPainter = FramePaintTimer.byFamily(LARGE_WINDOW_ZOOM);
     private final long[] tickNanos = new long[TICKS_PER_PASS * MEASURED_PASSES];
     private final long[] frameNanos = new long[TICKS_PER_PASS * MEASURED_PASSES];
     private final long[] frameBytes = new long[TICKS_PER_PASS * MEASURED_PASSES];
@@ -174,9 +178,6 @@ public final class PerformanceHarness {
     private void playPass(LevelDefinition level, boolean record) {
         GameEngine engine = new GameEngine(GameHost.noOp(), RandomSource.seeded(RANDOM_SEED));
         BoardRenderer renderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight);
-        FramePaintTimer painter = FramePaintTimer.whole(BoardZoom.natural());
-        FramePaintTimer largeWindowPainter = FramePaintTimer.whole(LARGE_WINDOW_ZOOM);
-        FramePaintTimer familyPainter = FramePaintTimer.byFamily(LARGE_WINDOW_ZOOM);
         engine.loadLevel(level);
         engine.getGameWorld().economy().apply(EconomyDelta.credits(GRANTED_CREDITS));
         this.towerCount = fillBoard(engine, this.loadout.towers());
@@ -206,16 +207,16 @@ public final class PerformanceHarness {
             long frameEnd = System.nanoTime();
             long bytesAfter = this.threads.getCurrentThreadAllocatedBytes();
             if (t % PAINT_EVERY == 0) {
-                long paintNanos = painter.paint(frame);
-                long largeWindowPaintNanos = largeWindowPainter.paint(frame);
+                long paintNanos = this.painter.paint(frame);
+                long largeWindowPaintNanos = this.largeWindowPainter.paint(frame);
                 if (this.shares != Shares.UNTIMED) {
-                    familyPainter.paint(frame);
+                    this.familyPainter.paint(frame);
                 }
                 if (record && this.painted < this.paintNanos.length) {
                     this.paintNanos[this.painted] = paintNanos;
                     this.largeWindowPaintNanos[this.painted] = largeWindowPaintNanos;
                     for (PaintFamily family : PaintFamily.values()) {
-                        this.familyPaintNanos.get(family)[this.painted] = familyPainter.lastNanos(family);
+                        this.familyPaintNanos.get(family)[this.painted] = this.familyPainter.lastNanos(family);
                     }
                     this.painted++;
                 }
