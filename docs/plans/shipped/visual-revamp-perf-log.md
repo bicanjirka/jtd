@@ -164,3 +164,31 @@ Read:
   real gate holds.
 - The 2x max of 16-36 ms is a first sight on most loadouts (the first frame of a pass draws its pictures); the
   first-sight allowance spreads that work, and no p99 shows it.
+
+## B4, after the code review's fixes (main `4eef1d0b`, 2026-12-03, calm)
+
+The review's fixes moved kept pictures from shared statics into one store per painter (ADR 0038). No agent ran. Every
+run with `--shares`.
+
+| Loadout | Tick | Build | Alloc | Paint 1x | Paint 2x | 2x at B3 |
+|---|---|---|---|---|---|---|
+| Every tower | 0.69 | 0.57 | 589 KB | 5.8 | 11.8 | 11.4 |
+| Ground zones | 0.27 | 0.38 | 445 KB | 4.6 | 8.0 | 8.5 |
+| Hexes | 0.45 | 0.40 | 481 KB | 5.1 | 9.4 | 9.2 |
+| Beacons | 0.92 | 0.54 | 619 KB | 4.9 | 10.1 | 9.2 |
+| Nukes | 0.24 | 0.36 | 433 KB | 4.4 | 13.3 | 13.7 |
+| Only Sniper | 0.20 | 0.29 | 352 KB | 3.4 | 5.8 | 5.1 |
+| Only Burst | 0.19 | 0.27 | 310 KB | 3.9 | 9.7 | 10.2 |
+| Only Mortar | 0.37 | 0.39 | 544 KB | 4.0 | 8.9 | 8.6 |
+| Only Scorcher | 0.55 | 0.33 | 470 KB | 4.8 | 8.8 | 7.7 |
+| Only Aerie | 0.76 | 0.41 | 570 KB | 5.6 | 9.3 | 9.0 |
+| Only Obelisk | 0.37 | 0.30 | 410 KB | 3.1 | 7.0 | 7.1 |
+
+Every gate holds on every loadout. Frame allocation rose 8-29 KB, the pose and life copies.
+
+Read:
+- The whole paint is unchanged: an A/B against `10ea80d0` back to back gave Beacons 2x 10.2 vs 9.6 and Aerie 9.2 vs
+  9.6, the 2x max lower on both.
+- The family figures rose where first sight matters (Beacons towers 3.96 to 5.08, Aerie enemies 4.83 to 6.15 in the
+  same A/B): the family-timed painter now keeps its own pictures and pays its own first sight, where before it found
+  the whole painter's. They read stricter, not slower; the TODO entry's figures are these.
