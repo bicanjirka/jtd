@@ -25,8 +25,8 @@ public final class Stamps {
      */
     private static final long PIXEL_BUDGET = 24_000_000L;
 
-    private static final KeptPictures.Part<StampShelf<Key>> KEPT = KeptPictures.Part.of(
-            _ -> new StampShelf<>(MOST_KEPT, PIXEL_BUDGET));
+    private static final KeptPictures.Part<PictureShelf<Key>> KEPT = KeptPictures.Part.of(
+            _ -> PictureShelf.of(MOST_KEPT, PIXEL_BUDGET));
 
     private record Key(Object look, int deviceSteps) {
     }
@@ -59,7 +59,7 @@ public final class Stamps {
     public static void paint(Graphics2D g2, Object look, float x, float y, Supplier<Rectangle2D> box,
             Consumer<Graphics2D> drawing) {
         AffineTransform board = g2.getTransform();
-        if (!isPlain(board)) {
+        if (!KeptPictures.plain(board)) {
             g2.translate(x, y);
             drawing.accept(g2);
             g2.setTransform(board);
@@ -67,7 +67,7 @@ public final class Stamps {
         }
         Key key = new Key(look, deviceStepsOf(board));
         KeptPictures kept = KeptPictures.current();
-        StampShelf.Stamp stamp = kept.part(KEPT).shown(key).orElseGet(() -> {
+        Picture stamp = kept.part(KEPT).shown(key).orElseGet(() -> {
             Rectangle2D within = box.get();
             return firstSight(kept, key, within.getMinX(), within.getMinY(), within.getMaxX(), within.getMaxY(),
                     drawing);
@@ -96,7 +96,7 @@ public final class Stamps {
     public static void paintTurned(Graphics2D g2, Object look, float x, float y, double radians, double stretch,
             double left, double top, double right, double bottom, Consumer<Graphics2D> drawing) {
         AffineTransform board = g2.getTransform();
-        if (!isPlain(board)) {
+        if (!KeptPictures.plain(board)) {
             g2.translate(x, y);
             g2.rotate(radians);
             g2.scale(stretch, 1.0);
@@ -106,7 +106,7 @@ public final class Stamps {
         }
         Key key = new Key(look, deviceStepsOf(board));
         KeptPictures kept = KeptPictures.current();
-        StampShelf.Stamp stamp = kept.part(KEPT).shown(key)
+        Picture stamp = kept.part(KEPT).shown(key)
                 .orElseGet(() -> firstSight(kept, key, left, top, right, bottom, drawing));
         AffineTransform turned = AffineTransform.getTranslateInstance(board.getTranslateX() + board.getScaleX() * x,
                 board.getTranslateY() + board.getScaleY() * y);
@@ -124,11 +124,6 @@ public final class Stamps {
     }
 
     /** Whether pictures can be kept for {@code board}: it only moves the board and scales it evenly. */
-    private static boolean isPlain(AffineTransform board) {
-        return board.getShearX() == 0 && board.getShearY() == 0 && board.getScaleX() > 0
-                && Math.abs(board.getScaleX() - board.getScaleY()) < 1e-6;
-    }
-
     private static int deviceStepsOf(AffineTransform board) {
         return Math.max(1, Math.round((float) board.getScaleX() * DEVICE_STEPS_PER_UNIT));
     }
@@ -137,16 +132,16 @@ public final class Stamps {
      * Draws a stamp not kept and keeps it. Nothing can stand in for a stamp, so it is drawn even past the paint's
      * allowance, but counted against it, so the pictures after it wait instead.
      */
-    private static StampShelf.Stamp firstSight(KeptPictures kept, Key key, double left, double top, double right,
+    private static Picture firstSight(KeptPictures kept, Key key, double left, double top, double right,
             double bottom, Consumer<Graphics2D> drawing) {
         long start = System.nanoTime();
-        StampShelf.Stamp stamp = draw(key.deviceSteps() / DEVICE_STEPS_PER_UNIT, left, top, right, bottom, drawing);
+        Picture stamp = draw(key.deviceSteps() / DEVICE_STEPS_PER_UNIT, left, top, right, bottom, drawing);
         kept.allowance().spend(System.nanoTime() - start);
         kept.part(KEPT).keep(key, stamp);
         return stamp;
     }
 
-    private static StampShelf.Stamp draw(float device, double left, double top, double right, double bottom,
+    private static Picture draw(float device, double left, double top, double right, double bottom,
             Consumer<Graphics2D> drawing) {
         int centreX = (int) Math.ceil(-left * device) + PADDING;
         int centreY = (int) Math.ceil(-top * device) + PADDING;
@@ -160,6 +155,6 @@ public final class Stamps {
         g.scale(device, device);
         drawing.accept(g);
         g.dispose();
-        return new StampShelf.Stamp(image, centreX, centreY);
+        return new Picture(image, centreX, centreY);
     }
 }

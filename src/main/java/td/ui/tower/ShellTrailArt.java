@@ -1,11 +1,11 @@
 package td.ui.tower;
 
 import td.ui.being.BeingStamps;
-import td.ui.being.BeingStamps.Motif;
 import td.ui.paint.EffectLooks;
 import td.ui.paint.SceneLight;
 import td.ui.render.EffectLook;
 import td.ui.render.ShellTrail;
+import td.ui.render.StandingMotif;
 
 import java.awt.Graphics2D;
 import java.util.List;
@@ -83,7 +83,7 @@ final class ShellTrailArt {
             return Math.round(age * (EffectLooks.TONE_STEPS / 2 - 1));
         }
 
-        void place(Motif motif, EffectLook tone, int step, float x, float y, float size, float alpha, int pose) {
+        void place(StandingMotif motif, EffectLook tone, int step, float x, float y, float size, float alpha, int pose) {
             BeingStamps.paint(this.g2, motif, tone, step, x, y, size / this.board.scale(), this.board.scale(),
                     this.board.light(), alpha, pose);
         }
@@ -93,7 +93,7 @@ final class ShellTrailArt {
             for (int k = count; k >= 1; k--) {
                 float age = age(k, count);
                 ShellTrail.Point point = this.at(k, count, 1f);
-                this.place(Motif.PUFF, tone, step(age), point.x(), point.y(), this.r * (0.5f + 0.6f * age),
+                this.place(StandingMotif.PUFF, tone, step(age), point.x(), point.y(), this.r * (0.5f + 0.6f * age),
                         alpha * (1f - PUFF_FADE * age), k % BeingStamps.POSES);
             }
         }
@@ -103,7 +103,7 @@ final class ShellTrailArt {
             for (int k = count; k >= 1; k--) {
                 float age = age(k, count);
                 ShellTrail.Point point = this.at(k, count, reach);
-                this.place(Motif.BEAD, tone, step(age), point.x(), point.y(), this.r * size * (1f - 0.5f * age),
+                this.place(StandingMotif.BEAD, tone, step(age), point.x(), point.y(), this.r * size * (1f - 0.5f * age),
                         alpha * (1f - age), BeingStamps.POSES / 2);
             }
         }
@@ -117,10 +117,10 @@ final class ShellTrailArt {
                 float age = age(k, MOST_PIECES);
                 ShellTrail.Point point = this.at(k, MOST_PIECES, 1f);
                 if (k <= TONGUES) {
-                    this.place(Motif.TONGUE, EffectLook.NAPALM, k * 2 - 2, point.x(), point.y() + this.r * 0.4f,
+                    this.place(StandingMotif.TONGUE, EffectLook.NAPALM, k * 2 - 2, point.x(), point.y() + this.r * 0.4f,
                             this.r * (2.4f - 0.6f * k), 0.95f * (1f - age), backward);
                 } else {
-                    this.place(Motif.PUFF, EffectLook.SMOKE, step(age), point.x(), point.y(),
+                    this.place(StandingMotif.PUFF, EffectLook.SMOKE, step(age), point.x(), point.y(),
                             this.r * (0.45f + 0.6f * age), 0.85f * (1f - PUFF_FADE * age), k % BeingStamps.POSES);
                 }
             }
@@ -132,7 +132,7 @@ final class ShellTrailArt {
             for (int k = count; k >= 1; k--) {
                 float age = age(k, count);
                 ShellTrail.Point point = this.at(k, count, 1f);
-                this.place(Motif.CHIP, EffectLook.TAR, step(age), point.x(), point.y() + this.r * TAR_DROP * age,
+                this.place(StandingMotif.CHIP, EffectLook.TAR, step(age), point.x(), point.y() + this.r * TAR_DROP * age,
                         this.r * (0.42f - 0.18f * age), 1f - age, BeingStamps.POSES / 2);
             }
         }
@@ -141,7 +141,7 @@ final class ShellTrailArt {
         void cryo() {
             this.puffs(EffectLook.FROST, MOST_PIECES - 1, 0.95f);
             ShellTrail.Point point = this.at(2, MOST_PIECES - 1, 1f);
-            this.place(Motif.SHARD, EffectLook.FROST, 0, point.x() + this.r * 0.4f, point.y() + this.r * 1.4f,
+            this.place(StandingMotif.SHARD, EffectLook.FROST, 0, point.x() + this.r * 0.4f, point.y() + this.r * 1.4f,
                     this.r * 0.9f, 1f - age(2, MOST_PIECES - 1), 2);
         }
     }

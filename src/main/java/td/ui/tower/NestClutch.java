@@ -81,7 +81,7 @@ record NestClutch(double z, double unit, double centerX, double centerY, List<Eg
         NestClutch[][][] laid = new NestClutch[out.length][WorkPose.TIERS][MOST_PLACES + 1];
         for (int design = 0; design < out.length; design++) {
             for (int tier = 0; tier < WorkPose.TIERS; tier++) {
-                double k = thickens[design] ? BurstWorks.thick(tier) : 1;
+                double k = thickens[design] ? WorkFooting.thick(tier) : 1;
                 for (int places = 1; places <= MOST_PLACES; places++) {
                     laid[design][tier][places] = lay(out[design] * k, tier, places);
                 }

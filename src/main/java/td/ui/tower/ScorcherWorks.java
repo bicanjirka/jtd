@@ -37,8 +37,6 @@ final class ScorcherWorks implements WorkDesign {
     private static final Color SCORCHER = TowerLooks.color(TowerLook.SCORCHER);
     private static final Color SOUL_TANK = new Color(0x3e3a4e);
     private static final Color SOUL_INLAY = new Color(0x8a6ad8);
-    private static final Color IRON = new Color(0x667084);
-    private static final Color IRON_DARK = new Color(0x343944);
     private static final Color FROST = new Color(0x9fdcf2);
     private static final Color FLAME = new Color(0xffc860);
     private static final Color SOUL_FLAME = new Color(0xece2ff);
@@ -107,7 +105,7 @@ final class ScorcherWorks implements WorkDesign {
         static Tank of(int tier) {
             int tall = Math.min(tier, WorkPose.TIERS - 2);
             double z = WorkFooting.top(tier);
-            double k = tier == WorkPose.TIERS - 1 ? 1.26 : 1;
+            double k = WorkFooting.thick(tier);
             double belly = 0.21 * (1 + 0.05 * tall) * k;
             double cap = z + belly * 1.75;
             return new Tank(z, k, 1 + 0.08 * tall, belly, cap, cap + 0.14 * k);
@@ -173,7 +171,7 @@ final class ScorcherWorks implements WorkDesign {
         if (pose.has(TowerCue.DRAGONS_BREATH)) {
             double mouth = mouthOf(pose.has(TowerCue.LONG_BARREL));
             Lamp fire = Lamp.glow(mouth * t.g, 0, t.grown(t.h - 0.055), 0.22 * t.k,
-                    strength(streaming ? BeingPainter.mix(flame, Color.WHITE, 0.5) : flame, MOUTH_STRENGTH)).carried();
+                    Lamp.strength(streaming ? BeingPainter.mix(flame, Color.WHITE, 0.5) : flame, MOUTH_STRENGTH)).carried();
             return WorkDress.of(List.of(), List.of(streaming ? fire.withFlame(Lamp.Flame.STEADY) : fire));
         }
         Nozzle n = Nozzle.of(pose.has(TowerCue.LONG_BARREL), northOf(pose));
@@ -181,11 +179,11 @@ final class ScorcherWorks implements WorkDesign {
         int cooling = streaming ? 0 : coolingStep(live);
         if (cooling < COOLING_STEPS) {
             return WorkDress.of(List.of(), List.of(Lamp.glow(n.tip * t.g, 0, t.grown(tipZ), (0.2 - 0.03 * cooling) * t.k,
-                    strength(COOLING[cooling], TIP_STRENGTH)).withFlame(Lamp.Flame.STEADY).carried()));
+                    Lamp.strength(COOLING[cooling], TIP_STRENGTH)).withFlame(Lamp.Flame.STEADY).carried()));
         }
         int flickered = (int) Math.round(PILOT_STRENGTH * (1 - FLICKER * flicker(tower)));
         return WorkDress.of(List.of(), List.of(Lamp.glow((n.tip + 0.04) * t.g, 0, t.grown(tipZ + 0.07), 0.14 * t.k,
-                strength(flame, flickered)).carried()));
+                Lamp.strength(flame, flickered)).carried()));
     }
 
     /** Which colour the tip has cooled to over the reload: 0 white-hot, {@link #COOLING_STEPS} back to iron. */
@@ -221,7 +219,7 @@ final class ScorcherWorks implements WorkDesign {
     }
 
     private Color metalOf() {
-        return this.soul ? IRON : WorkFooting.BRASS;
+        return this.soul ? WorkMaterials.IRON : WorkFooting.BRASS;
     }
 
     /** The tank on its footing, swollen with its vents lit while it pours, and the sign of its Burning pick. */
@@ -288,8 +286,8 @@ final class ScorcherWorks implements WorkDesign {
         double tip = n.tip;
         double hm = h - n.drop * (tip - 0.17) / tip;
         double hf = h - n.drop * (tip - 0.07) / tip;
-        head.ball(-0.02, 0, h - 0.03, 0.1 * k, IRON);
-        head.limb(0.04, 0, h, 0.075 * k, tip - 0.17, 0, hm, 0.058 * k, IRON_DARK);
+        head.ball(-0.02, 0, h - 0.03, 0.1 * k, WorkMaterials.IRON);
+        head.limb(0.04, 0, h, 0.075 * k, tip - 0.17, 0, hm, 0.058 * k, WorkMaterials.IRON_DARK);
         if (pose.has(TowerCue.WIDE_NOZZLE)) {
             head.limb(tip - 0.17, 0, hm, 0.058 * k, tip - 0.07, 0, hf, 0.07 * k, metal);
             head.plate(tip - 0.04, 0, hf, new double[] {0.07, 0, 0}, new double[] {0, 0.16 * k, 0}, 0.4, metal,
@@ -353,7 +351,4 @@ final class ScorcherWorks implements WorkDesign {
         return WorkAnchors.topped(t.grown(t.h + 0.1 * t.k)).withMuzzle(along * t.g, t.grown(high), t.grown(t.h));
     }
 
-    private static Color strength(Color colour, int alpha) {
-        return new Color(colour.getRed(), colour.getGreen(), colour.getBlue(), alpha);
-    }
 }

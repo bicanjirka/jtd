@@ -15,7 +15,6 @@ import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The Mortar's work: a steep barrel of dark iron, brass only in its bands, on a hip in its tan and three braced legs,
@@ -40,10 +39,6 @@ final class MortarWorks implements WorkDesign {
     private static final double HOPPER_SHELL = 0.14;
 
     private static final Color MORTAR = TowerLooks.color(TowerLook.MORTAR);
-    private static final Color IRON = new Color(0x667084);
-    private static final Color IRON_DARK = new Color(0x343944);
-    private static final Color WOOD = new Color(0xb5845a);
-    private static final Color WOOD_DARK = new Color(0x7a543c);
     /** The barrel is cast dark iron so it parts by value from warm floors as from grey ones. */
     private static final Color BARREL = new Color(0x3c414e);
     private static final Color MUZZLE = BeingPainter.mix(BARREL, Color.WHITE, 0.14);
@@ -52,8 +47,8 @@ final class MortarWorks implements WorkDesign {
     private static final Color GAUGE = new Color(0xe9e2cc);
     private static final Color NEEDLE = new Color(0x2a2620);
     private static final Color NEEDLE_COCKED = new Color(0xd0402a);
-    private static final Color HOPPER = BeingPainter.mix(WorkFooting.BRASS, IRON_DARK, 0.5);
-    private static final Color HOPPER_INSIDE = BeingPainter.mix(WorkFooting.BRASS, IRON_DARK, 0.78);
+    private static final Color HOPPER = BeingPainter.mix(WorkFooting.BRASS, WorkMaterials.IRON_DARK, 0.5);
+    private static final Color HOPPER_INSIDE = BeingPainter.mix(WorkFooting.BRASS, WorkMaterials.IRON_DARK, 0.78);
     private static final Color HOPPER_LIP = BeingPainter.mix(WorkFooting.BRASS, Color.WHITE, 0.3);
     private static final Color SHELL_NORMAL = new Color(0x8a90a0);
     private static final Color SHELL_HEAVY = new Color(0xf2d28a);
@@ -89,7 +84,7 @@ final class MortarWorks implements WorkDesign {
     /** A volley is shown in the bore once this many of its shells are in, of how many it holds. */
     private static final int VOLLEY_SHELLS = 3;
 
-    private final Map<MarkKey, WorkMark> marks = new ConcurrentHashMap<>();
+    private final WorkMarks<MarkKey> marks = new WorkMarks<>();
 
     /** Which mark lies in the bore: a loaded kind's top, a volley's band of noses, a Nuke's glow. */
     private enum MarkKind {
@@ -117,7 +112,7 @@ final class MortarWorks implements WorkDesign {
         static Strider of(int tier, boolean longBarrel) {
             int tall = Math.min(tier, WorkPose.TIERS - 2);
             double z = WorkFooting.top(tier);
-            double k = tier == WorkPose.TIERS - 1 ? 1.26 : 1;
+            double k = WorkFooting.thick(tier);
             double grown = 1 + 0.06 * tall;
             double hip = z + 0.22 * grown;
             double rise = (0.4 + (longBarrel ? 0.12 : 0)) * grown;
@@ -203,14 +198,8 @@ final class MortarWorks implements WorkDesign {
     }
 
     private WorkMark mark(MarkKind kind, WorkPose pose, int variant) {
-        MarkKey key = new MarkKey(kind, pose.tier(), pose.has(TowerCue.LONG_BARREL), variant);
-        WorkMark kept = this.marks.get(key);
-        if (kept != null) {
-            return kept;
-        }
-        WorkMark built = built(key);
-        WorkMark raced = this.marks.putIfAbsent(key, built);
-        return raced != null ? raced : built;
+        return this.marks.of(new MarkKey(kind, pose.tier(), pose.has(TowerCue.LONG_BARREL), variant),
+                MortarWorks::built);
     }
 
     private static WorkMark built(MarkKey key) {
@@ -310,8 +299,8 @@ final class MortarWorks implements WorkDesign {
         for (int i = 0; i < FEET; i++) {
             double a = bearing(i);
             b.limb(out * Math.cos(a), out * Math.sin(a), z + 0.04, 0.05 * k, 0.1 * Math.cos(a), 0.1 * Math.sin(a), hip,
-                    0.062 * k, IRON);
-            b.ball(out * Math.cos(a), out * Math.sin(a), z + 0.045, 0.065 * k, IRON_DARK);
+                    0.062 * k, WorkMaterials.IRON);
+            b.ball(out * Math.cos(a), out * Math.sin(a), z + 0.045, 0.065 * k, WorkMaterials.IRON_DARK);
         }
         b.ball(0, 0, hip + 0.02, 0.19 * s.grown() * k, MORTAR);
         pump(b, s, hip, MortarPump.cockedOf(pose.step()));
@@ -326,8 +315,8 @@ final class MortarWorks implements WorkDesign {
         BeingPoint rod = rodAt(hip, cocked);
         double k = s.k();
         b.limb(rod.x(), rod.y(), s.z() + 0.03, 0.04 * k, rod.x(), rod.y(), hip + 0.02, 0.036 * k, WorkFooting.BRASS);
-        b.limb(rod.x(), rod.y(), hip, 0.012, rod.x(), rod.y(), rod.z(), 0.012, IRON);
-        b.limb(rod.x() - 0.05, rod.y(), rod.z(), 0.016, rod.x() + 0.05, rod.y(), rod.z(), 0.016, WOOD_DARK);
+        b.limb(rod.x(), rod.y(), hip, 0.012, rod.x(), rod.y(), rod.z(), 0.012, WorkMaterials.IRON);
+        b.limb(rod.x() - 0.05, rod.y(), rod.z(), 0.016, rod.x() + 0.05, rod.y(), rod.z(), 0.016, WorkMaterials.WOOD_DARK);
         // The gauge sits on the hip's near face, where no aim of the barrel hides it for long.
         double gx = 0.07 * s.grown();
         double gy = 0.17 * s.grown();
@@ -350,7 +339,7 @@ final class MortarWorks implements WorkDesign {
             kinds.add(WorkFooting.GOLD);
         }
         double span = rackSpan(kinds.size());
-        b.limb(-0.08 - span / 2, 0.27, s.z() + 0.03, 0.035, span / 2, 0.27, s.z() + 0.03, 0.035, WOOD);
+        b.limb(-0.08 - span / 2, 0.27, s.z() + 0.03, 0.035, span / 2, 0.27, s.z() + 0.03, 0.035, WorkMaterials.WOOD);
         for (int i = 0; i < kinds.size(); i++) {
             Color kind = kinds.get(i);
             BeingPoint at = rackPlace(s, i, kinds.size());
@@ -386,7 +375,7 @@ final class MortarWorks implements WorkDesign {
         double half = 0.15 * k;
         double low = s.hip() + 0.13;
         double high = s.hip() + HOPPER_TOP;
-        f.limb(hx, hy, s.z() + 0.03, 0.04, hx, hy, low + 0.02, 0.035, IRON);
+        f.limb(hx, hy, s.z() + 0.03, 0.04, hx, hy, low + 0.02, 0.035, WorkMaterials.IRON);
         f.plate(hx, hy + half, (low + high) / 2, new double[] {-half, 0, 0}, new double[] {0, 0, (high - low) / 2}, 0.12,
                 HOPPER, BeingPainter.mix(HOPPER, Color.BLACK, 0.3));
         // the open top: a pale lip round the dark inside, both under the shells that stand in it

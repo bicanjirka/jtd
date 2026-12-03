@@ -6,6 +6,7 @@ import td.ui.paint.EffectLooks;
 import td.ui.paint.SceneLight;
 import td.ui.render.EffectLook;
 import td.ui.render.FlameDraw;
+import td.ui.render.StandingMotif;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -237,7 +238,7 @@ final class FlameArt {
             double flown = life - Math.floor(life);
             double along = length * (0.3 + 0.7 * flown);
             double aside = (i % 2 == 0 ? -0.18 : 0.12) * flown * cell;
-            BeingStamps.paint(g2, BeingStamps.Motif.BEAD, fire.ember, (int) Math.round(flown * (EffectLooks.TONE_STEPS - 1)),
+            BeingStamps.paint(g2, StandingMotif.BEAD, fire.ember, (int) Math.round(flown * (EffectLooks.TONE_STEPS - 1)),
                     (float) (fromX + cos * along - sin * aside), (float) (fromY + sin * along + cos * aside
                             - (0.1 + EMBER_RISE * flown) * lift), (float) (EMBER_CELLS * (1 - 0.5 * flown)), cell,
                     light, (float) Math.min(1, (1 - flown) * 4));
@@ -246,7 +247,7 @@ final class FlameArt {
         double endY = fromY + sin * length;
         for (int i = 0; i < SMOKE.length; i++) {
             double[] puff = SMOKE[i];
-            BeingStamps.paint(g2, BeingStamps.Motif.PUFF, fire.smoke, i * 2, (float) (endX + puff[0] * cell),
+            BeingStamps.paint(g2, StandingMotif.PUFF, fire.smoke, i * 2, (float) (endX + puff[0] * cell),
                     (float) (endY + (puff[1] - puff[2] * BoardProjection.LIFT) * cell), (float) puff[3], cell,
                     light, SMOKE_ALPHA, i % BeingStamps.POSES);
         }

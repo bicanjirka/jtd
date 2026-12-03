@@ -71,8 +71,8 @@ final class NestArt {
                         BeingPainter.mix(AerieWorks.SHADE_DARK, AerieWorks.SHADE_LIGHT, 0.55));
             });
     private static final Color MARBLE_SHADOW = BeingPainter.mix(AerieWorks.MARBLE, AerieWorks.MARBLE_SHADOW, 0.35);
-    private static final Color MARBLE_BAND = BeingPainter.mix(MARBLE_SHADOW, BurstWorks.IRON_DARK, 0.3);
-    private static final Cradle MARBLE_BAND_BOWL = new Cradle(BeingPainter.mix(MARBLE_SHADOW, BurstWorks.IRON_DARK, 0.55),
+    private static final Color MARBLE_BAND = BeingPainter.mix(MARBLE_SHADOW, WorkMaterials.IRON_DARK, 0.3);
+    private static final Cradle MARBLE_BAND_BOWL = new Cradle(BeingPainter.mix(MARBLE_SHADOW, WorkMaterials.IRON_DARK, 0.55),
             WorkFooting.GOLD, (w, x0, y0, x1, y1, e, i) -> w.limb(x0, y0, 0.02, e * 0.5, x1, y1, 0.02, e * 0.5,
                     i % 2 == 0 ? MARBLE_BAND : BeingPainter.mix(MARBLE_BAND, AerieWorks.MARBLE, 0.2)));
 
@@ -151,7 +151,7 @@ final class NestArt {
         float cy = (float) (y + clutch.centerY() * scale);
         Stamps.paint(g2, BowlLook.of(nest.look(), nest.tier(), clutch.places(), front, scale, light), cx, cy, -reach,
                 -reach - LIFT * 0.1 * scale, reach, reach,
-                g -> BeingPainter.paint(g, BurstWorks.done(bowlBuilt(clutch, cradleOf(nest.look()), front)), 0, scale,
+                g -> BeingPainter.paint(g, WorkFooting.finished(bowlBuilt(clutch, cradleOf(nest.look()), front)), 0, scale,
                         light, SEED));
     }
 
@@ -233,7 +233,7 @@ final class NestArt {
         double high = (shown == Shown.SENDING ? NestClutch.CLIMB + 3 * s : 1.6 * s) * LIFT * scale + reach;
         Stamps.paint(g2, new EggLook(place.kind(), shown.ordinal() | sizeStep << 4 | egg.place() << 16, scale, light), x,
                 y, -reach, -high, reach, reach,
-                g -> BeingPainter.paint(g, BurstWorks.done(eggBuilt(colourOf(place.kind()), shown, s, egg.place())), 0,
+                g -> BeingPainter.paint(g, WorkFooting.finished(eggBuilt(colourOf(place.kind()), shown, s, egg.place())), 0,
                         scale, light, SEED));
     }
 

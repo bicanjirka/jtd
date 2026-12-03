@@ -11,6 +11,7 @@ import td.ui.paint.SceneLight;
 import td.ui.render.CritSparkDraw;
 import td.ui.render.EffectLook;
 import td.ui.render.MissMarkDraw;
+import td.ui.render.StandingMotif;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -84,7 +85,7 @@ final class HitMomentArt {
         if (progress >= WHIP_SHARE * 0.8f) {
             float rise = Math.clamp((progress - WHIP_SHARE * 0.8f) / (1f - WHIP_SHARE * 0.8f), 0f, 1f);
             int step = Math.round(rise * (EffectLooks.TONE_STEPS - 1) / 2f);
-            BeingStamps.paint(g2, BeingStamps.Motif.PUFF, EffectLook.MISS_DUST, step, miss.x() + cell * DUST_AT,
+            BeingStamps.paint(g2, StandingMotif.PUFF, EffectLook.MISS_DUST, step, miss.x() + cell * DUST_AT,
                     miss.y() - cell * DUST_GROWTH * rise, DUST_SIZE + DUST_GROWTH * rise, Math.max(1, Math.round(cell)),
                     SceneLight.none(), DUST_ALPHA * (1f - rise));
         }

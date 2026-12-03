@@ -97,7 +97,7 @@ final class BeaconWorks implements WorkDesign {
         static Lighthouse of(int tier) {
             int tall = Math.min(tier, WorkPose.TIERS - 2);
             double z = WorkFooting.top(tier);
-            double k = tier == WorkPose.TIERS - 1 ? 1.26 : 1;
+            double k = WorkFooting.thick(tier);
             double gallery = z + 0.62 + 0.13 * tall;
             double roomTop = gallery + 0.195;
             return new Lighthouse(z, k, 1 + 0.08 * tall, gallery, 0.058 * k, roomTop, roomTop + 0.16);
@@ -142,7 +142,7 @@ final class BeaconWorks implements WorkDesign {
         float pulse = tower.pose().recoil();
         if (pulse > 0f) {
             lamps.add(Lamp.glow(0, 0, lantern, idle + PULSE_REACH * pulse * h.k,
-                    strength(day ? DAY_GLOW : WARM_GLOW, Math.round(255 * pulse))).withFlame(Lamp.Flame.STEADY));
+                    Lamp.strength(day ? DAY_GLOW : WARM_GLOW, Math.round(255 * pulse))).withFlame(Lamp.Flame.STEADY));
         }
         if (pose.has(TowerCue.PRISM)) {
             List<TowerLook> carried = pose.panes();
@@ -150,7 +150,7 @@ final class BeaconWorks implements WorkDesign {
                 double a = seconds * 0.7 + 2 * Math.PI * i / carried.size();
                 lamps.add(Lamp.glow(0.05 * h.k * Math.cos(a), 0.035 * h.k * Math.sin(a) + 0.03,
                         h.grown(h.crown + 0.08 + 0.03 * Math.sin(a * 2)), 0.05,
-                        strength(BeingPainter.mix(TowerLooks.color(carried.get(i)), Color.WHITE, 0.3), MOTE_STRENGTH))
+                        Lamp.strength(BeingPainter.mix(TowerLooks.color(carried.get(i)), Color.WHITE, 0.3), MOTE_STRENGTH))
                         .withFlame(Lamp.Flame.STEADY));
             }
         }
@@ -159,7 +159,7 @@ final class BeaconWorks implements WorkDesign {
             double a = seconds * (1.9 + 0.37 * i) + 2.1 * i;
             double out = (0.15 + 0.04 * i) * h.k * (1 + 0.15 * Math.sin(seconds * 3.1 + i));
             lamps.add(Lamp.glow(out * Math.cos(a), out * 0.6 * Math.sin(a), lantern + 0.05 * Math.sin(seconds * 4.3 + i),
-                    0.045, strength(MOTH, MOTH_STRENGTH)).withFlame(Lamp.Flame.STEADY));
+                    0.045, Lamp.strength(MOTH, MOTH_STRENGTH)).withFlame(Lamp.Flame.STEADY));
         }
         return WorkDress.of(List.of(), lamps);
     }
@@ -309,9 +309,5 @@ final class BeaconWorks implements WorkDesign {
             head.halo(room, 0, at, 0.08 * k, beam, 0.3);
         }
         return head.grow(0, h.g, h.z).shadow(WorkFooting.UNSHADOWED).done();
-    }
-
-    private static Color strength(Color colour, int alpha) {
-        return new Color(colour.getRed(), colour.getGreen(), colour.getBlue(), Math.clamp(alpha, 0, 255));
     }
 }

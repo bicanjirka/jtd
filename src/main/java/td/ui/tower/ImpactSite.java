@@ -6,6 +6,7 @@ import td.ui.paint.EffectLooks;
 import td.ui.paint.GroundMarks;
 import td.ui.paint.SceneLight;
 import td.ui.render.EffectLook;
+import td.ui.render.StandingMotif;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -45,7 +46,7 @@ final class ImpactSite {
      * {@code motif}, {@code size} cells, in step {@code step} of {@code tone}: {@code along} cells across the board and
      * {@code down} cells down it from the ground point, {@code up} cells above the ground.
      */
-    void stand(BeingStamps.Motif motif, EffectLook tone, int step, double along, double down, double up, double size,
+    void stand(StandingMotif motif, EffectLook tone, int step, double along, double down, double up, double size,
             double alpha, int pose) {
         if (alpha <= 0 || size <= 0) {
             return;

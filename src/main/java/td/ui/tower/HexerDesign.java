@@ -14,7 +14,6 @@ import td.ui.render.TowerSpriteDraw;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * The Hexer's work: a ball of violet glass in brass claws on a dark drum, a mote turning inside it. The hexes it owns
@@ -58,7 +57,7 @@ final class HexerDesign implements WorkDesign {
     private static final double GLASS_AHEAD = 0.3;
     private static final double ASLEEP_MOTE = 0.45;
 
-    private final Map<Integer, WorkMark> charged = BurstWorks.marks();
+    private final WorkMarks<Integer> charged = new WorkMarks<>();
 
     /** The orb's measures at a tier, in cells: its footing's top, how thick, its drum's height, its ball and top. */
     private record Orb(int tier, double z, double k, double height, double ball, double top) {
@@ -67,7 +66,7 @@ final class HexerDesign implements WorkDesign {
             int laid = Math.max(1, tier);
             int tall = Math.max(1, Math.min(laid, WorkPose.TIERS - 2));
             double z = WorkFooting.top(laid);
-            double k = BurstWorks.thick(laid);
+            double k = WorkFooting.thick(laid);
             double height = 0.14 + 0.07 * tall;
             double ball = (0.19 + 0.008 * tall) * k;
             return new Orb(laid, z, k, height, ball, z + height + ball + 0.03);
@@ -112,9 +111,9 @@ final class HexerDesign implements WorkDesign {
             }
         }
         List<Color> hexes = hexes(pose);
-        Lamp glow = Lamp.glow(0, 0, o.top(), Math.min(0.28 * o.k(), BurstWorks.IDLE_REACH),
+        Lamp glow = Lamp.glow(0, 0, o.top(), Math.min(0.28 * o.k(), Lamp.IDLE_REACH),
                 hexes.isEmpty() ? HEXER : hexes.getFirst());
-        return Work.of(BurstWorks.done(body), WorkAnchors.topped(o.top() + o.ball()), WorkFooting.footprint(o.tier()))
+        return Work.of(WorkFooting.finished(body), WorkAnchors.topped(o.top() + o.ball()), WorkFooting.footprint(o.tier()))
                 .withHead(glass(pose, o), turning(pose) ? FACINGS : 1).withLamps(List.of(glow));
     }
 
@@ -159,7 +158,7 @@ final class HexerDesign implements WorkDesign {
         } else {
             head.glass(0, 0, o.top(), o.ball(), tint, GLASS_ALPHA, GLASS_AHEAD);
         }
-        return BurstWorks.done(head);
+        return WorkFooting.finished(head);
     }
 
     /** Wisps of light in the glass, curling {@code way} round from {@code turn}. */
@@ -192,7 +191,7 @@ final class HexerDesign implements WorkDesign {
         }
         List<WorkMark> on = List.of();
         if (live.has(TowerCue.CHARGED)) {
-            on = List.of(BurstWorks.kept(this.charged, o.tier(), HexerDesign::chargedBuilt));
+            on = List.of(this.charged.of(o.tier(), HexerDesign::chargedBuilt));
             lamps.add(Lamp.glow(0, 0, o.top(), 0.5, CHARGED).withFlame(Lamp.Flame.STEADY));
         }
         if (pose.stance() == WorkPose.Stance.AWAKE) {
@@ -206,7 +205,7 @@ final class HexerDesign implements WorkDesign {
         Orb o = Orb.of(tier);
         BeingSketch m = new BeingSketch();
         m.lamp(0, 0, o.top(), o.ball() * CHARGED_CORE, CHARGED);
-        return WorkMark.over(BurstWorks.done(m));
+        return WorkMark.over(WorkFooting.finished(m));
     }
 
     /** {@code count} motes circling in the glass, evenly apart: the one it always holds, and one for each Soul. */

@@ -17,8 +17,8 @@
 - Life is derived in the frame build from facts the domain stamps with a tick: wake, rise and glint run on the tick
   clock over `MomentLength` windows; lamp breath, wind, a frenzied shake and a sold tower's sinking on the wall clock.
 - Every kept picture of a work comes from the `BeingPictures` `WorkSprites` keeps in the painter's `KeptPictures`; a
-  board paint draws first sights from one allowance with the enemies'. A lamp is a `LampArt` stamp, in strength steps, never a gradient
-  per frame.
+  board paint draws first sights from one allowance with the enemies'. A lamp is a `LampArt` stamp, in strength
+  steps, never a gradient per frame.
 - What moves round a tower (a nest, birds, a flame, a casing, a beam) is a `TowerEffectDraw`, placed by
   `TowerAnchors`, which reads a work's anchors.
 - A zone is a patch (`ZoneFrameBuilder`), not an enemy overlay or a tower effect; what stands on it is a scene draw
@@ -32,6 +32,6 @@
    work; it returns `Work.of(body, anchors, WorkFooting.footprint(tier))`, `withHead` for what aims (its facings),
    `withFront`, `withLamps`. Grow Tiers I-III taller and Tier IV thicker (`pose.tall()`, `pose.great()`).
 2. Override `stepOf` for a motion drawn in a few kept steps, and `dressed` for the marks and lamps of its toggling
-   cues; keep each mark one stable instance per kind and variant.
+   cues; keep each mark one stable instance per kind and variant in a `WorkMarks`. Wood and iron are `WorkMaterials`.
 3. In `TowerSpriteFrameBuilder`, its `poseOf` sets the cues, beat, stacks, tally; its `*EffectFrameBuilder` places by
    `TowerAnchors`.

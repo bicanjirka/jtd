@@ -1,7 +1,6 @@
 package td.ui.tower;
 
 import td.ui.being.BeingPainter;
-import td.ui.being.BeingStamps.Motif;
 import td.ui.enemy.EnemySprites;
 import td.ui.paint.Easing;
 import td.ui.paint.EffectLooks;
@@ -11,6 +10,7 @@ import td.ui.render.EffectLook;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.ShockDraw;
 import td.ui.render.SpellBlastDraw;
+import td.ui.render.StandingMotif;
 
 import java.awt.AlphaComposite;
 import java.awt.Color;
@@ -189,12 +189,12 @@ final class SpellBlastArt {
         double o = Easing.out(p);
         double fade = 1 - p;
         site.ring(blast.edge() * ImpactSite.stepped(0.6 + 0.4 * o), EffectLook.STONE_RING, 0.7 * fade);
-        site.stand(Motif.PUFF, EffectLook.STONE, LAST_TONE, 0, 0, 0.02 + 0.1 * o, 0.12 + 0.12 * o, 0.7 * fade, 0);
+        site.stand(StandingMotif.PUFF, EffectLook.STONE, LAST_TONE, 0, 0, 0.02 + 0.1 * o, 0.12 + 0.12 * o, 0.7 * fade, 0);
         double d = 0.06 + 0.4 * o;
         double z = Math.abs(Math.sin(o * Math.PI * 1.6)) * 0.22 * (1 - o) + 0.03;
         for (int i = 0; i < STONE_CHIPS; i++) {
             double a = i * 1.7 + 0.4 + blast.seed();
-            site.stand(Motif.CHIP, EffectLook.STONE, LAST_TONE, Math.cos(a) * d, Math.sin(a) * d * 0.6, z,
+            site.stand(StandingMotif.CHIP, EffectLook.STONE, LAST_TONE, Math.cos(a) * d, Math.sin(a) * d * 0.6, z,
                     0.035 - 0.004 * i, Math.min(1, 4 * fade), 0);
         }
     }
@@ -235,7 +235,7 @@ final class SpellBlastArt {
         if (p < FORK_SHARE) {
             double a = 1 - p / FORK_SHARE;
             forks(site, blast, a);
-            site.stand(Motif.FLASH, EffectLook.STORM_BLAST, 0, 0, 0, FLASH_HEIGHT, FLASH_CELLS, a, 0);
+            site.stand(StandingMotif.FLASH, EffectLook.STORM_BLAST, 0, 0, 0, FLASH_HEIGHT, FLASH_CELLS, a, 0);
         }
     }
 
@@ -313,10 +313,10 @@ final class SpellBlastArt {
         double fade = 1 - p;
         site.scorch(blast.edge() * ImpactSite.stepped(0.5 + 0.5 * o), EffectLook.HEXER_DETONATION, 0.55 * fade);
         blastRings(blast, (r, strength) -> site.ring(r, HEX_RING, strength));
-        site.stand(Motif.FLASH, EffectLook.HEXER_DETONATION, 0, 0, 0, FLASH_HEIGHT, 0.16 * (1 - 0.5 * o), 0.5 * fade, 0);
+        site.stand(StandingMotif.FLASH, EffectLook.HEXER_DETONATION, 0, 0, 0, FLASH_HEIGHT, 0.16 * (1 - 0.5 * o), 0.5 * fade, 0);
         for (int i = 0; i < HEX_MOTES; i++) {
             double a = i * Math.PI * 2 / HEX_MOTES + p;
-            site.stand(Motif.BEAD, EffectLook.HEXER_DETONATION, 0, Math.cos(a) * 0.2 * (0.5 + o),
+            site.stand(StandingMotif.BEAD, EffectLook.HEXER_DETONATION, 0, Math.cos(a) * 0.2 * (0.5 + o),
                     Math.sin(a) * 0.1 * (0.5 + o), 0.15 + 0.4 * o, 0.022, fade, 0);
         }
     }

@@ -16,6 +16,7 @@ import td.ui.render.LoadedShell;
 import td.ui.render.MuzzleBlastDraw;
 import td.ui.render.PumpSteamDraw;
 import td.ui.render.ShellCarryDraw;
+import td.ui.render.StandingMotif;
 import td.ui.render.SteamDraw;
 
 import java.awt.BasicStroke;
@@ -101,7 +102,7 @@ final class TowerMomentArt {
         g2.setColor(TowerLifeArt.faded(SHADOW, 0.3 * alpha));
         g2.fill(new Ellipse2D.Double(x - scale * 0.03, groundY - scale * 0.012, scale * 0.06, scale * 0.024));
         int pose = flown < 1 ? (int) (flown * CASING_TURNS * BeingStamps.POSES) % BeingStamps.POSES : 0;
-        BeingStamps.paint(g2, BeingStamps.Motif.SLIVER, EffectLook.CASING_BRASS, 0, x,
+        BeingStamps.paint(g2, StandingMotif.SLIVER, EffectLook.CASING_BRASS, 0, x,
                 (float) (groundY - TowerAnchors.LIFT * high * scale), CASING_LENGTH_CELLS, scale, light, alpha, pose);
     }
 
@@ -183,7 +184,7 @@ final class TowerMomentArt {
         float y = blast.y();
         double lift = TowerAnchors.LIFT * scale;
         if (age < 1.0 / MUZZLE_SMOKE_TICKS) {
-            BeingStamps.paint(g2, BeingStamps.Motif.FLASH, EffectLook.EMBER, 0, x, (float) (y - lift * 0.04), 0.12f,
+            BeingStamps.paint(g2, StandingMotif.FLASH, EffectLook.EMBER, 0, x, (float) (y - lift * 0.04), 0.12f,
                     scale, light, 0.95f);
         }
         for (int i = 0; i < MUZZLE_PUFFS; i++) {
@@ -240,7 +241,7 @@ final class TowerMomentArt {
             double py = embers.y() + Math.sin(bearing) * out * 0.5
                     - TowerAnchors.LIFT * FRENZY_EMBER_RISE * age * scale;
             float alpha = (float) (Math.min(1, age * 5) * (1 - age));
-            BeingStamps.paint(g2, BeingStamps.Motif.BEAD, EffectLook.EMBER, (int) Math.round(age * LAST_TONE),
+            BeingStamps.paint(g2, StandingMotif.BEAD, EffectLook.EMBER, (int) Math.round(age * LAST_TONE),
                     (float) px, (float) py, (float) (0.028 * (1 - 0.4 * age)), scale, light, alpha);
         }
     }
@@ -248,7 +249,7 @@ final class TowerMomentArt {
     /** A painted puff {@code age} through its life: its tone walks the ramp as it ages, and it drifts with {@code wind}. */
     private static void puff(Graphics2D g2, EffectLook tone, double age, double x, double y, double sizeCells, int scale,
                              SceneLight light, double alpha, int pose, float wind) {
-        BeingStamps.paint(g2, BeingStamps.Motif.PUFF, tone, (int) Math.round(age * LAST_TONE),
+        BeingStamps.paint(g2, StandingMotif.PUFF, tone, (int) Math.round(age * LAST_TONE),
                 (float) (x + wind * WIND_DRIFT * age * scale), (float) y,
                 (float) sizeCells, scale, light, (float) alpha, pose % 2);
     }

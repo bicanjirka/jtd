@@ -13,7 +13,6 @@ import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The Obelisk's work and its runes': a cut stone, a square shaft of dark slate standing straight, its top cut flat with a
@@ -95,7 +94,7 @@ final class ObeliskWorks implements WorkDesign {
 
     private static final WorkMark[][] CHIPS = chips();
 
-    private final Map<RuneKey, WorkMark> bold = new ConcurrentHashMap<>();
+    private final WorkMarks<RuneKey> bold = new WorkMarks<>();
 
     /** A bold rune as it is kept: the look whose rune it is, at a tier. */
     private record RuneKey(TowerLook look, int tier) {
@@ -116,7 +115,7 @@ final class ObeliskWorks implements WorkDesign {
 
         static Stone of(int tier) {
             int tall = Math.min(tier, WorkPose.TIERS - 2);
-            double k = tier == WorkPose.TIERS - 1 ? 1.26 : 1;
+            double k = WorkFooting.thick(tier);
             return new Stone(WorkFooting.top(tier), k, 0.7 + 0.12 * tall, (0.1 + 0.004 * tall) * k);
         }
 
@@ -237,16 +236,11 @@ final class ObeliskWorks implements WorkDesign {
     }
 
     private WorkMark boldRune(WorkPose pose) {
-        RuneKey key = new RuneKey(pose.look(), pose.tier());
-        WorkMark kept = this.bold.get(key);
-        if (kept != null) {
-            return kept;
-        }
-        BeingSketch m = new BeingSketch();
-        runes(m, pose, Stone.of(pose.tier()), RUNE_BOLD, STROKE_BOLD);
-        WorkMark built = WorkMark.over(m.shadow(WorkFooting.UNSHADOWED).done());
-        WorkMark raced = this.bold.putIfAbsent(key, built);
-        return raced != null ? raced : built;
+        return this.bold.of(new RuneKey(pose.look(), pose.tier()), _ -> {
+            BeingSketch m = new BeingSketch();
+            runes(m, pose, Stone.of(pose.tier()), RUNE_BOLD, STROKE_BOLD);
+            return WorkMark.over(WorkFooting.finished(m));
+        });
     }
 
     /** The footing, its inlay in the colour of the field the rune lays; Tier IV's standing stones; chips at rest asleep. */

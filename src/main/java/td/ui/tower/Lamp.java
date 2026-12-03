@@ -10,12 +10,20 @@ import java.awt.Color;
  */
 public record Lamp(double x, double y, double z, double radius, Color color, boolean onHead, Flame flame) {
 
+    /** The widest an idle glow reaches, in cells: wider, a board of towers out-shines its enemies. */
+    static final double IDLE_REACH = 0.3;
+
     /** How a lamp burns. */
     public enum Flame {
         /** A soft glow that breathes while the tower stands, and lies painted in its pictures while it sleeps. */
         GLOW,
         /** A light that holds still at the strength of the tower's wake: a cue that is on, a flame, a lit rune. */
         STEADY
+    }
+
+    /** {@code colour} at {@code alpha} of 255, no more: how strong a lamp burns at full wake. */
+    static Color strength(Color colour, int alpha) {
+        return new Color(colour.getRed(), colour.getGreen(), colour.getBlue(), Math.clamp(alpha, 0, 255));
     }
 
     /** A soft glow on the body, at rest. */

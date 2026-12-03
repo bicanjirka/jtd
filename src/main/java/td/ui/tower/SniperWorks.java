@@ -14,7 +14,6 @@ import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The Sniper's work: a long rifle under a green hood on a tripod of wood, a ribbon streaming behind it, its scope's
@@ -40,14 +39,9 @@ final class SniperWorks implements WorkDesign {
     /** The magazine holds this many rounds; the last is the Fourth Shot. */
     private static final int MAGAZINE_ROUNDS = 3;
     /** Past this many kept marks every one is dropped and built again as it is needed. */
-    private static final int KEPT_MARKS = 512;
 
     private static final Color SNIPER = TowerLooks.color(TowerLook.SNIPER);
-    private static final Color WOOD = new Color(0xb5845a);
-    private static final Color WOOD_DARK = new Color(0x7a543c);
-    private static final Color IRON = new Color(0x667084);
-    private static final Color IRON_DARK = new Color(0x343944);
-    private static final Color BARREL = BeingPainter.mix(SNIPER, IRON_DARK, 0.7);
+    private static final Color BARREL = BeingPainter.mix(SNIPER, WorkMaterials.IRON_DARK, 0.7);
     private static final Color KEEN_GOLD = new Color(0xffc838);
     private static final Color FOCUS_GREEN = new Color(0x9cff8a);
     private static final Color HUNT = new Color(0xff7850);
@@ -87,7 +81,7 @@ final class SniperWorks implements WorkDesign {
     private static final double WHIP_RATE = 9;
     private static final int SPARKS = 4;
 
-    private final Map<MarkKey, WorkMark> marks = new ConcurrentHashMap<>();
+    private final WorkMarks<MarkKey> marks = new WorkMarks<>();
 
     /** Which mark: the ribbon, the lens, a round, a line or a sign on the rifle. */
     private enum MarkKind {
@@ -133,7 +127,7 @@ final class SniperWorks implements WorkDesign {
         static Rifle of(int tier, WorkPose.Stance stance, boolean longBarrel) {
             int tall = Math.min(tier, WorkPose.TIERS - 2);
             double z = WorkFooting.top(tier);
-            double k = tier == WorkPose.TIERS - 1 ? 1.26 : 1;
+            double k = WorkFooting.thick(tier);
             double sleep = stance == WorkPose.Stance.ASLEEP ? 1 : 0;
             double h = z + 0.3 + 0.05 * tall + 0.08 - 0.03 * sleep;
             double droop = 0.26 * sleep;
@@ -237,13 +231,13 @@ final class SniperWorks implements WorkDesign {
         if (live.has(TowerCue.FOURTH_SHOT)) {
             on.add(this.mark(MarkKind.FOURTH, pose, 0));
             lamps.add(Lamp.glow((rifle.reach + 0.02) * rifle.g, 0, rifle.grown(rifle.tipZ + 0.01), 0.26,
-                    strength(FOURTH_GLOW, FOURTH_STRENGTH)).withFlame(Lamp.Flame.STEADY).carried());
+                    Lamp.strength(FOURTH_GLOW, FOURTH_STRENGTH)).withFlame(Lamp.Flame.STEADY).carried());
         }
         // Deeper breath widens one ring of light rather than adding one: each lamp is a stamp a frame.
         int rings = Math.clamp((live.stacks() - FOCUS_STACKS) / RING_STACKS, 0, RINGS);
         if (rings > 0) {
             lamps.add(Lamp.glow(rifle.lensX() * rifle.g, rifle.lensY() * rifle.g, rifle.grown(rifle.lensZ()),
-                    (0.28 + 0.12 * rings) * rifle.k, strength(FOCUS_GREEN, RING_STRENGTH * rings))
+                    (0.28 + 0.12 * rings) * rifle.k, Lamp.strength(FOCUS_GREEN, RING_STRENGTH * rings))
                     .withFlame(Lamp.Flame.STEADY).carried());
         }
     }
@@ -251,7 +245,7 @@ final class SniperWorks implements WorkDesign {
     /** Frenzy's red sparks thrown off the shaking head, and its red glow. */
     private static void sparks(List<Lamp> lamps, Rifle rifle, float seconds) {
         double h = rifle.grown(rifle.h);
-        lamps.add(Lamp.glow(-0.03 * rifle.g, 0, h + 0.06, 0.3, strength(FRENZY, FRENZY_STRENGTH))
+        lamps.add(Lamp.glow(-0.03 * rifle.g, 0, h + 0.06, 0.3, Lamp.strength(FRENZY, FRENZY_STRENGTH))
                 .withFlame(Lamp.Flame.STEADY).carried());
         for (int i = 0; i < SPARKS; i++) {
             double t = seconds * 3 + i * 1.7;
@@ -315,22 +309,8 @@ final class SniperWorks implements WorkDesign {
         };
     }
 
-    private static Color strength(Color colour, int alpha) {
-        return new Color(colour.getRed(), colour.getGreen(), colour.getBlue(), alpha);
-    }
-
     private WorkMark mark(MarkKind kind, WorkPose pose, int variant) {
-        MarkKey key = MarkKey.of(kind, pose, variant);
-        WorkMark kept = this.marks.get(key);
-        if (kept != null) {
-            return kept;
-        }
-        if (this.marks.size() > KEPT_MARKS) {
-            this.marks.clear();
-        }
-        WorkMark built = built(key);
-        WorkMark raced = this.marks.putIfAbsent(key, built);
-        return raced != null ? raced : built;
+        return this.marks.of(MarkKey.of(kind, pose, variant), SniperWorks::built);
     }
 
     private static WorkMark built(MarkKey key) {
@@ -426,10 +406,10 @@ final class SniperWorks implements WorkDesign {
         for (int i = 0; i < 3; i++) {
             double a = Math.toRadians(30 + 120 * i);
             body.limb(0.25 * r.k * Math.cos(a), 0.25 * r.k * Math.sin(a), r.z + 0.03, 0.05 * r.k, 0, 0, r.z + tall,
-                    0.045 * r.k, WOOD);
+                    0.045 * r.k, WorkMaterials.WOOD);
         }
         if (tier == WorkPose.TIERS - 1) {
-            body.lamp(0, 0, r.z + tall * 0.45, 0.13, WOOD_DARK);
+            body.lamp(0, 0, r.z + tall * 0.45, 0.13, WorkMaterials.WOOD_DARK);
         }
         return body.grow(work, r.g, r.z).shadow(WorkFooting.UNSHADOWED).done();
     }
@@ -440,7 +420,7 @@ final class SniperWorks implements WorkDesign {
         head.limb(0.04, 0, r.h, 0.07 * r.k, r.reach, 0, r.tipZ, 0.043 * r.k, BARREL);
         head.ball(-0.03, 0, r.h + 0.03, 0.165 * r.k, SNIPER);
         if (pose.great()) {
-            Color shoulder = BeingPainter.mix(SNIPER, IRON_DARK, 0.45);
+            Color shoulder = BeingPainter.mix(SNIPER, WorkMaterials.IRON_DARK, 0.45);
             head.ball(-0.02, -0.17, r.h, 0.085, shoulder);
             head.ball(-0.02, 0.17, r.h, 0.085, shoulder);
         }
@@ -464,14 +444,14 @@ final class SniperWorks implements WorkDesign {
 
     /** A box magazine under the barrel: in place, dropping out spent, or a fresh one sliding in. */
     private static void magazine(BeingSketch head, Rifle r, int step, int tier) {
-        Color face = BeingPainter.mix(IRON, Color.WHITE, 0.3);
+        Color face = BeingPainter.mix(WorkMaterials.IRON, Color.WHITE, 0.3);
         switch (step) {
             case 1 -> {
                 double fall = 0.3 * 0.6 * 0.6;
-                head.block(0.23, 0.036, r.h - 0.2 - fall, r.h - 0.01 - fall, 0.06 * r.k, IRON, face);
+                head.block(0.23, 0.036, r.h - 0.2 - fall, r.h - 0.01 - fall, 0.06 * r.k, WorkMaterials.IRON, face);
             }
-            case 2 -> head.block(0.2, 0, r.h - 0.27, r.h - 0.08, 0.06 * r.k, IRON, WorkFooting.trim(tier));
-            default -> head.block(0.2, 0, r.h - 0.2, r.h - 0.01, 0.06 * r.k, IRON, face);
+            case 2 -> head.block(0.2, 0, r.h - 0.27, r.h - 0.08, 0.06 * r.k, WorkMaterials.IRON, WorkFooting.trim(tier));
+            default -> head.block(0.2, 0, r.h - 0.2, r.h - 0.01, 0.06 * r.k, WorkMaterials.IRON, face);
         }
     }
 

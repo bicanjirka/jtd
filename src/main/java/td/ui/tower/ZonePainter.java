@@ -7,7 +7,6 @@ import td.ui.paint.KeptPatches;
 import td.ui.paint.SceneLight;
 import td.ui.paint.Stamps;
 import td.ui.render.EffectLook;
-import td.ui.render.StandingMotif;
 import td.ui.render.ZonePatchDraw;
 import td.ui.render.ZoneStandingDraw;
 import td.util.ThreadConfined;
@@ -19,7 +18,6 @@ import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.LinearGradientPaint;
 import java.awt.geom.QuadCurve2D;
-import java.util.Arrays;
 
 /**
  * Paints the ground zones and fields: each patch from its kept picture of what lies on it, and what stands on a zone,
@@ -43,9 +41,6 @@ public final class ZonePainter {
     /** A streak is faint at its tail and gone at its head, full between these shares of its length. */
     private static final float[] STREAK_SHARES = {0f, 0.3f, 0.8f, 1f};
     private static final int[] STREAK_ALPHAS = {0, 255, 255, 40};
-    /** The stamp motif of each standing motif, which mirrors it in the render model. */
-    private static final BeingStamps.Motif[] MOTIFS = Arrays.stream(StandingMotif.values())
-            .map(motif -> BeingStamps.Motif.valueOf(motif.name())).toArray(BeingStamps.Motif[]::new);
 
     private final KeptPatches keptPatches;
 
@@ -97,7 +92,7 @@ public final class ZonePainter {
             case INWARD -> alpha *= (float) Math.sin(Math.PI * phase);
             case PULSE -> alpha *= PULSE_LEAST + (1f - PULSE_LEAST) * (0.5f + 0.5f * (float) Math.sin(Math.TAU * phase));
         }
-        BeingStamps.paint(g2, MOTIFS[standing.motif().ordinal()], piece.tone(), tone, standing.x(),
+        BeingStamps.paint(g2, standing.motif(), piece.tone(), tone, standing.x(),
                 standing.y() - lift * scale, size, scale, light, alpha, pose);
     }
 

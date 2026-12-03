@@ -3,6 +3,7 @@ package td.ui.tower;
 import td.ui.being.BeingStamps;
 import td.ui.paint.SceneLight;
 import td.ui.render.EffectLook;
+import td.ui.render.StandingMotif;
 import td.ui.render.TowerDepartDraw;
 
 import java.awt.Graphics2D;
@@ -23,7 +24,7 @@ final class TowerDepartureArt {
                 depart.progress(), scale, light);
         if (depart.progress() < PUFF_SHARE) {
             float puffed = depart.progress() / PUFF_SHARE;
-            BeingStamps.paint(g2, BeingStamps.Motif.PUFF, EffectLook.STONE, 0, depart.x(), depart.y(),
+            BeingStamps.paint(g2, StandingMotif.PUFF, EffectLook.STONE, 0, depart.x(), depart.y(),
                     PUFF_CELLS * (0.6f + 0.4f * puffed), scale, light, PUFF_ALPHA * (1f - puffed));
         }
     }

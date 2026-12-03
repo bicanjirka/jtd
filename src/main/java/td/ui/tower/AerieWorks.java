@@ -67,7 +67,7 @@ final class AerieWorks implements WorkDesign {
 
     private final Function<WorkPose, Work> build;
     private final boolean notched;
-    private final Map<MarkKey, WorkMark> marks = BurstWorks.marks();
+    private final WorkMarks<MarkKey> marks = new WorkMarks<>();
 
     /** Which mark: the white core of a bright tip, or the notches round the socket. */
     private enum MarkKind {
@@ -113,15 +113,15 @@ final class AerieWorks implements WorkDesign {
         List<WorkMark> on = new ArrayList<>(2);
         List<Lamp> lamps = work.lamps();
         if (notches) {
-            on.add(BurstWorks.kept(this.marks, new MarkKey(MarkKind.NOTCHES, pose.tier(), live.tally(),
+            on.add(this.marks.of(new MarkKey(MarkKind.NOTCHES, pose.tier(), live.tally(),
                     Math.clamp(live.stacks(), 0, live.tally())), AerieWorks::notchesBuilt));
         }
         if (bright) {
             Lamp tip = lamps.getFirst();
-            double k = BurstWorks.thick(pose.tier());
-            on.add(BurstWorks.kept(this.marks, new MarkKey(MarkKind.CORE, pose.tier(), 0, 0), _ -> coreBuilt(tip, k)));
+            double k = WorkFooting.thick(pose.tier());
+            on.add(this.marks.of(new MarkKey(MarkKind.CORE, pose.tier(), 0, 0), _ -> coreBuilt(tip, k)));
             List<Lamp> lit = new ArrayList<>(lamps);
-            lit.set(0, tip.lit(BurstWorks.strength(tip.color(), 255), BRIGHT_REACH * k).withFlame(Lamp.Flame.STEADY));
+            lit.set(0, tip.lit(Lamp.strength(tip.color(), 255), BRIGHT_REACH * k).withFlame(Lamp.Flame.STEADY));
             lamps = lit;
         }
         return WorkDress.of(on, lamps);
@@ -131,7 +131,7 @@ final class AerieWorks implements WorkDesign {
     private static WorkMark coreBuilt(Lamp tip, double k) {
         BeingSketch core = new BeingSketch();
         core.lamp(tip.x(), tip.y(), tip.z(), BRIGHT_CORE * k, Color.WHITE);
-        return WorkMark.over(BurstWorks.done(core));
+        return WorkMark.over(WorkFooting.finished(core));
     }
 
     /**
@@ -140,7 +140,7 @@ final class AerieWorks implements WorkDesign {
      */
     private static WorkMark notchesBuilt(MarkKey key) {
         int notches = key.notches();
-        double k = BurstWorks.thick(key.tier());
+        double k = WorkFooting.thick(key.tier());
         double z = WorkFooting.top(key.tier()) + SOCKET + 0.005;
         BeingSketch ring = new BeingSketch();
         for (int i = 0; i < notches; i++) {
@@ -151,12 +151,12 @@ final class AerieWorks implements WorkDesign {
             ring.lamp(NOTCH_RING * k * Math.cos(a), NOTCH_RING * k * Math.sin(a), z, NOTCH,
                     i < key.lit() ? NOTCH_LIT : NOTCH_DARK);
         }
-        return WorkMark.over(BurstWorks.done(ring));
+        return WorkMark.over(WorkFooting.finished(ring));
     }
 
     /** An idle glow's reach, held to what lets a board of towers never out-shine its enemies. */
     private static double idle(double reach) {
-        return Math.min(reach, BurstWorks.IDLE_REACH);
+        return Math.min(reach, Lamp.IDLE_REACH);
     }
 
     private static Color mix(Color a, Color b, double share) {
@@ -165,7 +165,7 @@ final class AerieWorks implements WorkDesign {
 
     /** A work of {@code body} whose lamp is {@code tip}, its top that lamp's height. */
     private static Work finished(BeingSketch body, int tier, Lamp tip) {
-        return Work.of(BurstWorks.done(body), WorkAnchors.topped(tip.z()), WorkFooting.footprint(tier))
+        return Work.of(WorkFooting.finished(body), WorkAnchors.topped(tip.z()), WorkFooting.footprint(tier))
                 .withLamps(List.of(tip));
     }
 
@@ -177,7 +177,7 @@ final class AerieWorks implements WorkDesign {
     private static Work aerie(WorkPose p) {
         BeingSketch w = new BeingSketch();
         double z = WorkFooting.lay(w, p.tier(), AERIE, AERIE);
-        double k = BurstWorks.thick(p.tier());
+        double k = WorkFooting.thick(p.tier());
         Color deep = mix(AERIE, AERIE_DEEP, 0.55);
         w.lamp(0, 0, z + 0.004, 0.19 * k, HOLLOW);
         w.drum(0, 0, z, z + SOCKET, 0.15 * k, 0.13 * k, deep, mix(deep, Color.WHITE, 0.12));
@@ -216,7 +216,7 @@ final class AerieWorks implements WorkDesign {
     private static Work ruby(WorkPose p) {
         BeingSketch w = new BeingSketch();
         double z = WorkFooting.lay(w, p.tier(), RUBY, RUBY);
-        double k = BurstWorks.thick(p.tier());
+        double k = WorkFooting.thick(p.tier());
         geode(w, z, k, p.tall(), 3 + p.tall() * 2);
         double h = 0.74 + 0.28 * p.tall();
         double floor = z + 0.035;
@@ -281,7 +281,7 @@ final class AerieWorks implements WorkDesign {
     private static Work shade(WorkPose p) {
         BeingSketch w = new BeingSketch();
         double z = WorkFooting.lay(w, p.tier(), SHADE_STONE, SHADE_STONE);
-        double k = BurstWorks.thick(p.tier());
+        double k = WorkFooting.thick(p.tier());
         double reach = p.great() ? 0.3 : 0.24;
         for (int i = 0; i < 4; i++) {
             double a = Math.toRadians(45 + 90 * i);
@@ -339,7 +339,7 @@ final class AerieWorks implements WorkDesign {
     private static Work white(WorkPose p) {
         BeingSketch w = new BeingSketch();
         double z = WorkFooting.lay(w, p.tier(), MARBLE, MARBLE);
-        double k = BurstWorks.thick(p.tier());
+        double k = WorkFooting.thick(p.tier());
         Color shadow = mix(MARBLE, MARBLE_SHADOW, 0.35);
         w.drum(0, 0, z, z + 0.08, 0.27, 0.25, shadow, MARBLE);
         z += 0.08;
@@ -380,7 +380,7 @@ final class AerieWorks implements WorkDesign {
         BeingSketch w = new BeingSketch();
         Color blend = mix(RUBY, SHADE_STONE, 0.5);
         double z = WorkFooting.lay(w, p.tier(), blend, blend);
-        double k = BurstWorks.thick(p.tier());
+        double k = WorkFooting.thick(p.tier());
         geode(w, z, k * 1.05, p.tall(), 4);
         double top = shaft(w, z + 0.035, k * 0.9, shadeHeight(p.tall()), false);
         horns(w, top, k, p.tall(), RUBY_ROSE);

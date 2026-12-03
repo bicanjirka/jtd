@@ -10,6 +10,7 @@ import td.ui.paint.SceneLight;
 import td.ui.paint.Stamps;
 import td.ui.render.EffectLook;
 import td.ui.render.EnemyHeatDraw;
+import td.ui.render.StandingMotif;
 
 import java.awt.Color;
 import java.awt.GradientPaint;
@@ -210,7 +211,7 @@ final class EnemyHeatArt {
             double rise = life - Math.floor(life);
             float ex = (float) (x + (i - 1) * size * 0.6 + Math.cos(down) * rise * 0.4 * scale);
             float ey = (float) (y - size * (0.5 + 0.6 * rise));
-            BeingStamps.paint(g2, BeingStamps.Motif.BEAD, tone, (int) Math.round(rise * (EffectLooks.TONE_STEPS - 1)), ex,
+            BeingStamps.paint(g2, StandingMotif.BEAD, tone, (int) Math.round(rise * (EffectLooks.TONE_STEPS - 1)), ex,
                     ey, (float) (EMBER_CELLS * (1 - 0.5 * rise)), scale, light, (float) Math.min(1, (1 - rise) * 4));
         }
     }

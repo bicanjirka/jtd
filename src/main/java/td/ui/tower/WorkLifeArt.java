@@ -11,6 +11,7 @@ import td.ui.paint.RoleColors;
 import td.ui.paint.SceneLight;
 import td.ui.render.EffectLook;
 import td.ui.render.Palette;
+import td.ui.render.StandingMotif;
 import td.ui.render.TowerLife;
 import td.ui.render.TowerPose;
 import td.ui.render.TowerSpriteDraw;
@@ -208,7 +209,7 @@ final class WorkLifeArt {
         if (pose.flash() && work.anchors().muzzle() > 0) {
             double heading = tower.headingRadians();
             double along = work.anchors().muzzle();
-            BeingStamps.paint(g2, BeingStamps.Motif.FLASH, EffectLook.LIGHT_HIGH, 0,
+            BeingStamps.paint(g2, StandingMotif.FLASH, EffectLook.LIGHT_HIGH, 0,
                     (float) (tower.centerX() + head.slideX() + Math.cos(heading) * along * scale),
                     (float) (tower.centerY() + head.slideY() + (Math.sin(heading) * along
                             - LIFT * work.anchors().muzzleHeight()) * scale), FLASH_CELLS, scale, light,
@@ -305,7 +306,7 @@ final class WorkLifeArt {
         float alpha = PUFF_ALPHA * (1f - landing);
         for (int i = 0; i < PUFFS; i++) {
             double bearing = 2 * Math.PI * (i + 0.5) / PUFFS;
-            BeingStamps.paint(g2, BeingStamps.Motif.PUFF, EffectLook.STONE, 0,
+            BeingStamps.paint(g2, StandingMotif.PUFF, EffectLook.STONE, 0,
                     (float) (tower.centerX() + Math.cos(bearing) * ring),
                     (float) (tower.centerY() + Math.sin(bearing) * ring * PUFF_SQUASH), PUFF_CELLS, scale, light, alpha,
                     i % BeingStamps.POSES);

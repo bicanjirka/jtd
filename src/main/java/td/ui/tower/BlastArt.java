@@ -1,7 +1,6 @@
 package td.ui.tower;
 
 import td.ui.being.BeingStamps;
-import td.ui.being.BeingStamps.Motif;
 import td.ui.paint.ColorAlpha;
 import td.ui.paint.Easing;
 import td.ui.paint.EffectLooks;
@@ -10,6 +9,7 @@ import td.ui.paint.Stamps;
 import td.ui.render.BlastDraw;
 import td.ui.render.BlastLook;
 import td.ui.render.EffectLook;
+import td.ui.render.StandingMotif;
 
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
@@ -130,7 +130,7 @@ public final class BlastArt {
 
     private static void flash(ImpactSite site, EffectLook tone, double share) {
         if (share < 1) {
-            site.stand(Motif.FLASH, tone, 0, 0, 0, FLASH_HEIGHT, FLASH_CELLS, 1 - share, 0);
+            site.stand(StandingMotif.FLASH, tone, 0, 0, 0, FLASH_HEIGHT, FLASH_CELLS, 1 - share, 0);
         }
     }
 
@@ -149,7 +149,7 @@ public final class BlastArt {
         for (int i = 0; i < LUMPS.length; i++) {
             double[] lump = LUMPS[i];
             int step = (int) Math.round(lump[4] * (1 - grey) + LAST_TONE * grey);
-            site.stand(Motif.PUFF, EffectLook.BLAST_FIRE, step, lump[0] * d, lump[1] * d, 0.04 + 0.3 * o * k * lump[2],
+            site.stand(StandingMotif.PUFF, EffectLook.BLAST_FIRE, step, lump[0] * d, lump[1] * d, 0.04 + 0.3 * o * k * lump[2],
                     (0.06 + 0.1 * o) * k * lump[3] * 1.4, alpha, i);
         }
         clods(site, b, k, false);
@@ -164,7 +164,7 @@ public final class BlastArt {
         for (int i = 0; i < CLODS; i++) {
             double a = i * 1.26 + 0.2 + b.seed();
             if (Math.sin(a) < 0 == behind) {
-                site.stand(Motif.CHIP, EffectLook.BLAST_CLOD, 0, Math.cos(a) * d, Math.sin(a) * d * THROWN_DEPTH, z,
+                site.stand(StandingMotif.CHIP, EffectLook.BLAST_CLOD, 0, Math.cos(a) * d, Math.sin(a) * d * THROWN_DEPTH, z,
                         0.025, Math.min(1, 4 * (1 - p)), 0);
             }
         }
@@ -180,7 +180,7 @@ public final class BlastArt {
         double d = 0.12 + b.edge() / b.unit() * 0.9 * o;
         for (int i = 0; i < SLIVERS; i++) {
             double a = i * Math.PI * 2 / SLIVERS + 0.2 + b.seed();
-            site.stand(Motif.SLIVER, EffectLook.SHRAPNEL_IRON, 0, Math.cos(a) * d, Math.sin(a) * d * THROWN_DEPTH, 0.12,
+            site.stand(StandingMotif.SLIVER, EffectLook.SHRAPNEL_IRON, 0, Math.cos(a) * d, Math.sin(a) * d * THROWN_DEPTH, 0.12,
                     0.1, Math.min(1, 2 * (1 - p)), bearing(Math.atan2(Math.sin(a) * THROWN_DEPTH, Math.cos(a)), Math.PI));
         }
     }
@@ -201,7 +201,7 @@ public final class BlastArt {
             for (int i = 0; i < DUST_LUMPS; i++) {
                 double a = i * Math.PI * 2 / DUST_LUMPS;
                 if (Math.sin(a) < 0 == (half == 0)) {
-                    site.stand(Motif.PUFF, EffectLook.CONCUSSION_DUST, 0, Math.cos(a) * d, Math.sin(a) * d, 0.005,
+                    site.stand(StandingMotif.PUFF, EffectLook.CONCUSSION_DUST, 0, Math.cos(a) * d, Math.sin(a) * d, 0.005,
                             0.07 + 0.03 * o, 0.7 * (1 - p), i);
                 }
             }
@@ -255,7 +255,7 @@ public final class BlastArt {
         double alpha = Math.min(1, 0.4 + p) * (1 - Easing.inOut(0.8, 1, p));
         for (int i = 0; i < NAPALM_SMOKES; i++) {
             double a = i * 2.1 + 0.3;
-            site.stand(Motif.PUFF, EffectLook.NAPALM_SMOKE, smoke, Math.cos(a) * 0.08, Math.sin(a) * 0.04 - 0.05,
+            site.stand(StandingMotif.PUFF, EffectLook.NAPALM_SMOKE, smoke, Math.cos(a) * 0.08, Math.sin(a) * 0.04 - 0.05,
                     0.2 + 0.45 * o, 0.07 + 0.07 * o, alpha, i);
         }
         napalmFires(site, b, false);
@@ -272,7 +272,7 @@ public final class BlastArt {
             double a = i * Math.PI * 2 / NAPALM_FIRES + 0.25;
             if (Math.sin(a) < 0 == behind) {
                 double d = reach * (i % 2 == 0 ? 0.82 : 0.45) * spread;
-                site.stand(Motif.FIRE, EffectLook.NAPALM, 0, Math.cos(a) * d, Math.sin(a) * d, 0,
+                site.stand(StandingMotif.FIRE, EffectLook.NAPALM, 0, Math.cos(a) * d, Math.sin(a) * d, 0,
                         (0.1 + 0.08 * (i % 2)) * grown, alpha, Math.floorMod((int) (p * 15) + i, BeingStamps.POSES));
             }
         }
@@ -291,7 +291,7 @@ public final class BlastArt {
             for (int i = 0; i < TAR_DROPS; i++) {
                 double a = i * Math.PI / 3 + 0.4;
                 if (Math.sin(a) < 0 == (half == 0)) {
-                    site.stand(Motif.CHIP, EffectLook.TAR, 4, Math.cos(a) * d, Math.sin(a) * d * THROWN_DEPTH,
+                    site.stand(StandingMotif.CHIP, EffectLook.TAR, 4, Math.cos(a) * d, Math.sin(a) * d * THROWN_DEPTH,
                             lift * (0.7 + 0.3 * (i % 2)) + 0.03, 0.05, alpha, 0);
                 }
             }
@@ -329,17 +329,17 @@ public final class BlastArt {
             for (int i = 0; i < CRYO_SHARDS; i++) {
                 double a = i * Math.PI * 2 / CRYO_SHARDS + 0.3;
                 if (Math.sin(a) < 0 == (half == 0)) {
-                    site.stand(Motif.SHARD, EffectLook.FROST, LAST_TONE, Math.cos(a) * d, Math.sin(a) * d * THROWN_DEPTH,
+                    site.stand(StandingMotif.SHARD, EffectLook.FROST, LAST_TONE, Math.cos(a) * d, Math.sin(a) * d * THROWN_DEPTH,
                             0, 0.32 * grown * (0.7 + 0.3 * (i % 3)), alpha, bearing(a, Math.PI * 2));
                 }
             }
             if (half == 0) {
-                site.stand(Motif.SHARD, EffectLook.FROST, 3, 0, 0, 0, 0.45 * Math.min(1, p * 3), alpha, 0);
+                site.stand(StandingMotif.SHARD, EffectLook.FROST, 3, 0, 0, 0, 0.45 * Math.min(1, p * 3), alpha, 0);
             }
         }
         for (int i = 0; i < CRYO_VAPOURS; i++) {
             double a = i * 1.57 + 0.8;
-            site.stand(Motif.PUFF, EffectLook.FROST, 0, Math.cos(a) * reach * 0.5 * o, Math.sin(a) * reach * 0.3 * o, 0.05,
+            site.stand(StandingMotif.PUFF, EffectLook.FROST, 0, Math.cos(a) * reach * 0.5 * o, Math.sin(a) * reach * 0.3 * o, 0.05,
                     0.1 + 0.06 * o, 0.45 * (1 - p), i);
         }
     }

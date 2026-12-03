@@ -4,6 +4,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import td.ui.paint.FirstSightAllowance;
 import td.ui.paint.KeptPictures;
+import td.ui.paint.Picture;
+import td.ui.paint.PictureShelf;
 import td.ui.paint.SceneLight;
 import td.util.ThreadConfined;
 
@@ -69,9 +71,9 @@ public final class BeingPictures {
     private final List<Art> arts = new ArrayList<>();
     private final FirstSightAllowance allowance;
     /** The plain pictures, a being's skin or its ghost. */
-    private final PictureShelf bodies;
+    private final PictureShelf<PictureKey> bodies;
     /** The pictures with a coat over or on the being. */
-    private final PictureShelf coats;
+    private final PictureShelf<PictureKey> coats;
     /** The kept outlines, the one used least lately first. */
     private final Map<OutlineKey, Shape> outlines = new LinkedHashMap<>(256, 0.75f, true) {
         @Override
@@ -88,8 +90,8 @@ public final class BeingPictures {
 
     BeingPictures(long pixelBudget, long coatPixelBudget, FirstSightAllowance allowance) {
         this.allowance = allowance;
-        this.bodies = new PictureShelf(pixelBudget);
-        this.coats = new PictureShelf(coatPixelBudget);
+        this.bodies = PictureShelf.ofPixels(pixelBudget);
+        this.coats = PictureShelf.ofPixels(coatPixelBudget);
     }
 
     /**
@@ -146,7 +148,7 @@ public final class BeingPictures {
      */
     public void paint(Graphics2D g2, int art, Placement at, Coat coat, SceneLight light, float alpha) {
         AffineTransform board = g2.getTransform();
-        boolean plain = plain(board);
+        boolean plain = KeptPictures.plain(board);
         float device = keptDevice(board, plain);
         PictureKey key = PictureKey.of(art, at, coat, light, Math.round(device * DEVICE_STEPS_PER_UNIT));
         this.lastDeviceSteps = key.deviceSteps();
@@ -225,11 +227,20 @@ public final class BeingPictures {
         return this.shelfOf(key.coat()).shown(key);
     }
 
+    /** The kept picture of {@code key}'s art turned the fewest steps from its facing, now the one shown most lately. */
     private Optional<Picture> nearestFacing(PictureKey key) {
-        return this.shelfOf(key.coat()).nearestFacing(key);
+        PictureShelf<PictureKey> shelf = this.shelfOf(key.coat());
+        for (int away = 1; away <= key.facings() / 2; away++) {
+            PictureKey back = key.turnedTo(key.facing() - away);
+            Optional<Picture> near = shelf.shown(key.turnedTo(key.facing() + away)).or(() -> shelf.shown(back));
+            if (near.isPresent()) {
+                return near;
+            }
+        }
+        return Optional.empty();
     }
 
-    private PictureShelf shelfOf(Coat coat) {
+    private PictureShelf<PictureKey> shelfOf(Coat coat) {
         return switch (coat) {
             case Skin _ -> this.bodies;
             case Halo _, Rimmed _, Heat _, Lit _ -> this.coats;
@@ -297,11 +308,6 @@ public final class BeingPictures {
     }
 
     /** Whether the board's transform is a plain zoom and shift, so a kept picture can be placed pixel for pixel. */
-    private static boolean plain(AffineTransform board) {
-        return board.getShearX() == 0 && board.getShearY() == 0 && board.getScaleX() > 0
-                && Math.abs(board.getScaleX() - board.getScaleY()) < 1e-6;
-    }
-
     /** The zoom a kept picture is drawn at for this board, in steps. */
     private static float keptDevice(AffineTransform board, boolean plain) {
         float device = plain ? Math.round((float) board.getScaleX() * DEVICE_STEPS_PER_UNIT) / DEVICE_STEPS_PER_UNIT : 1f;

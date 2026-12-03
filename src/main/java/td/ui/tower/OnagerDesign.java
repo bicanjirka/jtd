@@ -62,7 +62,7 @@ final class OnagerDesign implements WorkDesign {
         BeingSketch w = new BeingSketch();
         double z = WorkFooting.lay(w, tier, BURST, BURST);
         int work = w.count();
-        double k = BurstWorks.thick(tier);
+        double k = WorkFooting.thick(tier);
         double grown = 1 + 0.05 * pose.tall();
         boolean cocked = pose.step() == 0 || pose.step() == CREAKED;
         double thrown = cocked ? 0 : THROWN[Math.clamp(pose.step(), 0, ARM_STEPS - 1)];
@@ -76,16 +76,16 @@ final class OnagerDesign implements WorkDesign {
         w.turned(TURN, frame -> {
             double half = sled(frame, pose, z, k, grown);
             frame.limb(skeinX, -half * 0.85, skeinZ, 0.055 * k, skeinX, half * 0.85, skeinZ, 0.055 * k,
-                    BeingPainter.mix(BURST, BurstWorks.WOOD_DARK, 0.25));
+                    BeingPainter.mix(BURST, WorkMaterials.WOOD_DARK, 0.25));
             frame.limb(skeinX, 0, skeinZ + 0.02, 0.045 * k, tipX, 0, tipZ, 0.035 * k, ARM_WOOD);
-            frame.ball(tipX, 0, tipZ + 0.02, 0.07 * k, BeingPainter.mix(ARM_WOOD, BurstWorks.WOOD, 0.35));
+            frame.ball(tipX, 0, tipZ + 0.02, 0.07 * k, BeingPainter.mix(ARM_WOOD, WorkMaterials.WOOD, 0.35));
             if (cocked) {
                 stone(frame, pose, tipX, tipZ, 0.075 * k * (tier >= 2 ? 1.1 : 1));
             }
         });
         double g = 1 + 0.08 * pose.tall();
         double cup = skeinZ + 0.02 + arm * Math.sin(Math.toRadians(COCKED)) + 0.08 * k;
-        return Work.of(BurstWorks.done(w.grow(work, g, z)), WorkAnchors.topped(z + (cup - z) * g),
+        return Work.of(WorkFooting.finished(w.grow(work, g, z)), WorkAnchors.topped(z + (cup - z) * g),
                 WorkFooting.footprint(tier));
     }
 
@@ -94,9 +94,9 @@ final class OnagerDesign implements WorkDesign {
      * Returns how far its rails stand from its middle.
      */
     private static double sled(BeingSketch frame, WorkPose pose, double z, double k, double grown) {
-        Color rail = pose.great() ? BeingPainter.mix(BURST, BurstWorks.IRON_DARK, 0.45)
-                : BeingPainter.mix(BURST, BurstWorks.WOOD_DARK, 0.3);
-        Color beam = BeingPainter.mix(BURST, BurstWorks.WOOD, 0.2);
+        Color rail = pose.great() ? BeingPainter.mix(BURST, WorkMaterials.IRON_DARK, 0.45)
+                : BeingPainter.mix(BURST, WorkMaterials.WOOD_DARK, 0.3);
+        Color beam = BeingPainter.mix(BURST, WorkMaterials.WOOD, 0.2);
         double half = 0.15 * grown * (pose.great() ? 1.1 : 1);
         double length = 0.29 * grown;
         for (int side = -1; side <= 1; side += 2) {
@@ -113,7 +113,7 @@ final class OnagerDesign implements WorkDesign {
         double bar = z + 0.34 * grown;
         for (int side = -1; side <= 1; side += 2) {
             frame.limb(posts, half * side, z + 0.05, 0.04 * k, posts, half * 0.9 * side, bar, 0.035 * k,
-                    BurstWorks.WOOD);
+                    WorkMaterials.WOOD);
         }
         frame.limb(posts, -half * 0.95, bar, 0.05 * k, posts, half * 0.95, bar, 0.05 * k, BURST);
         if (pose.tier() >= TRIM_FROM) {

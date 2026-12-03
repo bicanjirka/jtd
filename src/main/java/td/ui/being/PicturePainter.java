@@ -2,6 +2,7 @@ package td.ui.being;
 
 import td.ui.paint.ColorAlpha;
 import td.ui.paint.EffectLooks;
+import td.ui.paint.Picture;
 import td.ui.paint.SceneLight;
 import td.ui.render.EffectLook;
 

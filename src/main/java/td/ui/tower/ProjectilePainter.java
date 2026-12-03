@@ -11,6 +11,7 @@ import td.ui.render.MissileDraw;
 import td.ui.render.ProjectileDraw;
 import td.ui.render.ShellTrail;
 import td.ui.render.SmokeDraw;
+import td.ui.render.StandingMotif;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -118,26 +119,26 @@ public final class ProjectilePainter {
             Glows.paint(g2, x, y, radius * CHARGE_HALO, EffectLooks.color(EffectLook.ARC), CHARGE_HALO_ALPHA);
         }
         if (look == EffectLook.FLINT_STONE) {
-            BeingStamps.paint(g2, BeingStamps.Motif.SHARD, look, 0, x, y, radius * FLINT_SIZE / scale,
+            BeingStamps.paint(g2, StandingMotif.SHARD, look, 0, x, y, radius * FLINT_SIZE / scale,
                     scale, light, 1f);
         } else if (look == EffectLook.HARD_STONE || look == EffectLook.SHARP_STONE) {
-            BeingStamps.paint(g2, BeingStamps.Motif.CHIP, look, 0, x, y,
+            BeingStamps.paint(g2, StandingMotif.CHIP, look, 0, x, y,
                     radius * (look == EffectLook.HARD_STONE ? HARD_SIZE : 1) / scale, scale, light, 1f);
         } else {
-            BeingStamps.paint(g2, BeingStamps.Motif.CHIP, EffectLook.STONE, STONE_TONE, x, y, radius / scale, scale,
+            BeingStamps.paint(g2, StandingMotif.CHIP, EffectLook.STONE, STONE_TONE, x, y, radius / scale, scale,
                     light, 1f);
         }
         if (look == EffectLook.SHARP_STONE) {
             for (int i = 0; i < SPIKES; i++) {
                 double a = Math.toRadians(-90 + 360.0 * i / SPIKES);
-                BeingStamps.paint(g2, BeingStamps.Motif.SHARD, look, 0, (float) (x + radius * 0.7 * Math.cos(a)),
+                BeingStamps.paint(g2, StandingMotif.SHARD, look, 0, (float) (x + radius * 0.7 * Math.cos(a)),
                         (float) (y + radius * 0.7 * Math.sin(a)), radius * SPIKE_SIZE / scale, scale, light, 1f, i);
             }
         }
         if (charged) {
-            BeingStamps.paint(g2, BeingStamps.Motif.BEAD, EffectLook.ARC, 0, x + radius * 0.7f, y - radius * 0.6f,
+            BeingStamps.paint(g2, StandingMotif.BEAD, EffectLook.ARC, 0, x + radius * 0.7f, y - radius * 0.6f,
                     radius * CHARGE_SPARK / scale, scale, light, 1f);
-            BeingStamps.paint(g2, BeingStamps.Motif.BEAD, EffectLook.ARC, 0, x - radius * 0.6f, y + radius * 0.5f,
+            BeingStamps.paint(g2, StandingMotif.BEAD, EffectLook.ARC, 0, x - radius * 0.6f, y + radius * 0.5f,
                     radius * CHARGE_SPARK * 0.8f / scale, scale, light, 1f);
         }
     }
@@ -150,7 +151,7 @@ public final class ProjectilePainter {
 
     /** One puff of a missile's smoke: a painted puff, fading as it spreads. */
     private static void paintSmoke(Graphics2D g2, SmokeDraw smoke, int scale, SceneLight light) {
-        BeingStamps.paint(g2, BeingStamps.Motif.PUFF, smoke.look(), 0, smoke.x(), smoke.y(), smoke.radius() / scale,
+        BeingStamps.paint(g2, StandingMotif.PUFF, smoke.look(), 0, smoke.x(), smoke.y(), smoke.radius() / scale,
                 scale, light, Math.clamp(smoke.alpha() * SMOKE_STRENGTH, 0f, 1f));
     }
 

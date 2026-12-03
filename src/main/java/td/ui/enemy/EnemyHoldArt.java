@@ -10,6 +10,7 @@ import td.ui.paint.Stamps;
 import td.ui.render.EffectLook;
 import td.ui.render.EnemyHoldDraw;
 import td.ui.render.MarkerLook;
+import td.ui.render.StandingMotif;
 
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
@@ -123,7 +124,7 @@ final class EnemyHoldArt {
         for (int i = 0; i < shards; i++) {
             double fall = EnemyEffects.frac(hold.seconds() * 0.35 + i / 3.0 + hold.seed());
             float fade = (float) Math.sin(fall * Math.PI);
-            BeingStamps.paint(g2, BeingStamps.Motif.SHARD, EffectLook.FROST, 0, x + (i - 1) * r * 1.15f,
+            BeingStamps.paint(g2, StandingMotif.SHARD, EffectLook.FROST, 0, x + (i - 1) * r * 1.15f,
                     (float) (y + r * (-1.1 + 1.9 * fall)), r * 0.45f, 1, light, hold.alpha() * fade,
                     Math.floorMod(i + (int) hold.seed(), BeingStamps.POSES));
         }

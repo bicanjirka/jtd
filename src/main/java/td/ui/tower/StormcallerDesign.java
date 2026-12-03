@@ -13,7 +13,6 @@ import td.ui.render.TowerSpriteDraw;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * The Stormcaller's coil: a copper coil with blue collars under a ball of pale light, gold prongs turning round the
@@ -53,7 +52,7 @@ final class StormcallerDesign implements WorkDesign {
     private static final Color RING_LIT = BeingPainter.mix(STORMCALLER, Color.WHITE, 0.35);
     private static final Color CHARGED = new Color(0xdfe6ff);
     private static final Color ARC = new Color(0xd8e6ff);
-    private static final Color ARC_GLOW = BurstWorks.strength(new Color(0x9ab8ff), 128);
+    private static final Color ARC_GLOW = Lamp.strength(new Color(0x9ab8ff), 128);
     private static final Color CLOUD = new Color(0x8e96b8);
     private static final double ASLEEP_BALL = 0.5;
     /** A full ability waiting swells the ball white by this much. */
@@ -61,8 +60,8 @@ final class StormcallerDesign implements WorkDesign {
     /** The trim capping the coil under its ball, from Tier II. */
     private static final int TRIM_FROM = 2;
 
-    private final Map<ArcKey, WorkMark> marks = BurstWorks.marks();
-    private final Map<Integer, WorkMark> charged = BurstWorks.marks();
+    private final WorkMarks<ArcKey> marks = new WorkMarks<>();
+    private final WorkMarks<Integer> charged = new WorkMarks<>();
 
     /** The coil's measures at a tier, in cells: its footing's top, how thick, how tall, its ball's height and size. */
     private record Coil(int tier, double z, double k, int tall, double height, double top, double ball) {
@@ -71,7 +70,7 @@ final class StormcallerDesign implements WorkDesign {
             int laid = Math.max(1, tier);
             int tall = Math.max(1, Math.min(laid, WorkPose.TIERS - 2));
             double z = WorkFooting.top(laid);
-            double k = BurstWorks.thick(laid);
+            double k = WorkFooting.thick(laid);
             double height = 0.36 + 0.1 * tall;
             return new Coil(laid, z, k, tall, height, z + height + 0.12 * k, (0.12 + 0.008 * tall) * k);
         }
@@ -121,11 +120,11 @@ final class StormcallerDesign implements WorkDesign {
             }
         }
         List<Lamp> lamps = new ArrayList<>(2);
-        lamps.add(Lamp.glow(0, 0, c.top(), Math.min(0.28 * c.k(), BurstWorks.IDLE_REACH), STORMCALLER));
+        lamps.add(Lamp.glow(0, 0, c.top(), Math.min(0.28 * c.k(), Lamp.IDLE_REACH), STORMCALLER));
         if (pose.has(TowerCue.THUNDERSTRIKE)) {
             lamps.add(Lamp.glow(0, 0, c.tip() + 0.04, 0.26, STORMCALLER));
         }
-        Work work = Work.of(BurstWorks.done(body), WorkAnchors.topped(c.top() + c.ball()),
+        Work work = Work.of(WorkFooting.finished(body), WorkAnchors.topped(c.top() + c.ball()),
                 WorkFooting.footprint(c.tier())).withLamps(lamps);
         boolean storm = pose.has(TowerCue.SHOCKWAVE) || pose.has(TowerCue.THUNDERSTRIKE);
         return c.tier() >= WorkPose.TIERS - 2 && !storm ? work.withHead(prongs(c, pose.great()), FACINGS) : work;
@@ -194,7 +193,7 @@ final class StormcallerDesign implements WorkDesign {
             head.ball(0.25 * c.k() * Math.cos(a), 0.25 * c.k() * Math.sin(a), c.top() - 0.05, 0.045 * c.k(),
                     WorkFooting.GOLD);
         }
-        return BurstWorks.done(head);
+        return WorkFooting.finished(head);
     }
 
     @Override
@@ -207,7 +206,7 @@ final class StormcallerDesign implements WorkDesign {
         if (live.has(TowerCue.CHARGED)) {
             ball = ball.lit(CHARGED, 0.55 * c.k()).withFlame(Lamp.Flame.STEADY);
             if (pose.step() % PHASES == 0) {
-                on.add(BurstWorks.kept(this.charged, c.tier(), StormcallerDesign::chargedBuilt));
+                on.add(this.charged.of(c.tier(), StormcallerDesign::chargedBuilt));
             }
         }
         if (pose.step() % PHASES == LETTING_GO) {
@@ -231,11 +230,11 @@ final class StormcallerDesign implements WorkDesign {
         Coil c = Coil.of(tier);
         BeingSketch m = new BeingSketch();
         m.lamp(0, 0, c.top(), c.ball() * CHARGED_BALL, Color.WHITE);
-        return WorkMark.over(BurstWorks.done(m));
+        return WorkMark.over(WorkFooting.finished(m));
     }
 
     private WorkMark arcs(Coil c, int count, int arcPose) {
-        return BurstWorks.kept(this.marks, new ArcKey(c.tier(), count, arcPose), StormcallerDesign::arcsBuilt);
+        return this.marks.of(new ArcKey(c.tier(), count, arcPose), StormcallerDesign::arcsBuilt);
     }
 
     /** Jagged arcs of light crawling round the ball, as lit bars, since a kept picture is cropped to its masses. */
@@ -255,6 +254,6 @@ final class StormcallerDesign implements WorkDesign {
                 last = at;
             }
         }
-        return WorkMark.over(BurstWorks.done(m));
+        return WorkMark.over(WorkFooting.finished(m));
     }
 }

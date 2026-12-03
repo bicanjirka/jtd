@@ -1,5 +1,6 @@
 package td.ui.tower;
 
+import td.ui.being.Being;
 import td.ui.being.BeingPainter;
 import td.ui.being.BeingSketch;
 
@@ -17,6 +18,8 @@ final class WorkFooting {
     static final Color BRASS = new Color(0xd0a85c);
     /** A work's body casts no shadow of its own: its shadow is laid on the ground under every tower first. */
     static final double UNSHADOWED = 0.001;
+    /** Tier IV's masses are this much thicker. */
+    private static final double GREAT = 1.26;
     /** How far each tier's shadow spreads, in cells. */
     private static final double[] FOOTPRINT = {0.3, 0.35, 0.4, 0.44, 0.52};
     /** How high each tier's footing stands, in cells: Tier IV's no higher than Tier III's. */
@@ -38,6 +41,16 @@ final class WorkFooting {
     private static final double RING_MIDDLE = (RING_OUTER + RING_INNER) / 2;
 
     private WorkFooting() {
+    }
+
+    /** How thick a work's masses are at {@code tier}. */
+    static double thick(int tier) {
+        return tier == WorkPose.TIERS - 1 ? GREAT : 1;
+    }
+
+    /** A finished part of a work: grown nowhere, casting no shadow of its own, since the footing's is the work's. */
+    static Being finished(BeingSketch sketch) {
+        return sketch.shadow(UNSHADOWED).done();
     }
 
     /**

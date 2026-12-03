@@ -3,6 +3,7 @@ package td.ui.paint;
 import td.util.ThreadConfined;
 import td.util.Threads;
 
+import java.awt.geom.AffineTransform;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -20,6 +21,7 @@ import java.util.function.LongConsumer;
 public final class KeptPictures {
 
     private static final ScopedValue<KeptPictures> PAINTING = ScopedValue.newInstance();
+    private static final double PLAIN_SLACK = 1e-6;
     /** How long a paint of the board may spend painting pictures it has not kept yet. */
     private static final long FIRST_SIGHT_NANOS = 2_000_000L;
     /** A paint of the board that took less than this leaves the frame time to paint wanted pictures, up to {@link #WARM_NANOS}. */
@@ -51,6 +53,15 @@ public final class KeptPictures {
         public static <T> Part<T> of(Function<KeptPictures, T> made) {
             return new Part<>(made);
         }
+    }
+
+    /**
+     * Whether {@code board} only moves and scales alike both ways: a kept picture is placed on it device pixel for
+     * device pixel, any other is painted live.
+     */
+    public static boolean plain(AffineTransform board) {
+        return board.getShearX() == 0 && board.getShearY() == 0 && board.getScaleX() > 0
+                && Math.abs(board.getScaleX() - board.getScaleY()) < PLAIN_SLACK;
     }
 
     /** The pictures of the paint running on this thread. */

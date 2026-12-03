@@ -8,6 +8,7 @@ import td.ui.render.EffectLook;
 import td.ui.render.HexGlyph;
 import td.ui.render.SpellOrbDraw;
 import td.ui.render.SpellOrbLook;
+import td.ui.render.StandingMotif;
 import td.ui.render.ThunderboltDraw;
 
 import java.awt.BasicStroke;
@@ -158,14 +159,14 @@ final class SpellShotArt {
         EffectLook tone = lightning ? EffectLook.ARC : EffectLook.CAST;
         TowerLifeArt.glow(g2, x, y, r * ORB_HALO, lightning ? SpellArt.STORM_GLOW : SpellArt.ARCANE_GLOW,
                 ORB_HALO_ALPHA);
-        BeingStamps.paint(g2, BeingStamps.Motif.BEAD, tone, 0, (float) x, (float) y, (float) r * ORB_LAMP / scale, scale,
+        BeingStamps.paint(g2, StandingMotif.BEAD, tone, 0, (float) x, (float) y, (float) r * ORB_LAMP / scale, scale,
                 light, 1f);
         if (lightning) {
             crackle(g2, x, y, r, orb.seconds());
         } else {
             for (int k = 0; k < 2; k++) {
                 double a = orb.seconds() * MOTE_TURN + k * Math.PI;
-                BeingStamps.paint(g2, BeingStamps.Motif.BEAD, tone, 0, (float) (x + Math.cos(a) * r * 1.4),
+                BeingStamps.paint(g2, StandingMotif.BEAD, tone, 0, (float) (x + Math.cos(a) * r * 1.4),
                         (float) (y + Math.sin(a) * r * 0.65), (float) r * MOTE / scale, scale, light, 1f);
             }
         }
@@ -219,7 +220,7 @@ final class SpellShotArt {
         }
         float storm = (float) Math.min(1, ground * 2.5);
         for (int k = 0; k < STORM_PUFFS.length; k++) {
-            BeingStamps.paint(g2, BeingStamps.Motif.PUFF, EffectLook.STORM_CLOUD, 0, (float) (stormX + STORM_PUFFS[k][0] * cell),
+            BeingStamps.paint(g2, StandingMotif.PUFF, EffectLook.STORM_CLOUD, 0, (float) (stormX + STORM_PUFFS[k][0] * cell),
                     (float) (stormY + STORM_PUFFS[k][1] * cell), (float) STORM_PUFFS[k][2], scale,
                     light, storm, k);
         }

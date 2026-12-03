@@ -4,6 +4,7 @@ import td.ui.paint.EffectLooks;
 import td.ui.paint.SceneLight;
 import td.ui.paint.Stamps;
 import td.ui.render.EffectLook;
+import td.ui.render.StandingMotif;
 import td.util.ThreadConfined;
 
 import java.awt.AlphaComposite;
@@ -22,23 +23,6 @@ import java.util.List;
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class BeingStamps {
-
-    /**
-     * What stands: a puff (soft masses, a paler one on top), a tongue of flame, a small fire of a few tongues, a flash,
-     * a bead of light, a chip of stone, a thin sliver and a faceted shard. Each motif's size is the one measure that
-     * names it: a puff's, a flash's, a bead's or a chip's radius, a tongue's or a shard's height, a fire's size, a
-     * sliver's length.
-     */
-    public enum Motif {
-        PUFF,
-        TONGUE,
-        FIRE,
-        FLASH,
-        BEAD,
-        CHIP,
-        SLIVER,
-        SHARD
-    }
 
     /** How many poses a motif is kept in: a lean with the wind for what streams, a turn for what has a bearing. */
     public static final int POSES = 5;
@@ -64,9 +48,9 @@ public final class BeingStamps {
     }
 
     /** {@code steps} holds the tone step, the size step, the pose and the cell's scale, a byte each but the scale. */
-    private record Look(Motif motif, EffectLook tone, long steps, SceneLight light) {
+    private record Look(StandingMotif motif, EffectLook tone, long steps, SceneLight light) {
 
-        static Look of(Motif motif, EffectLook tone, int toneStep, int sizeStep, int pose, int scale, SceneLight light) {
+        static Look of(StandingMotif motif, EffectLook tone, int toneStep, int sizeStep, int pose, int scale, SceneLight light) {
             return new Look(motif, tone, toneStep | (sizeStep & 0xff) << 8 | pose << 16 | (long) scale << 24, light);
         }
     }
@@ -74,8 +58,8 @@ public final class BeingStamps {
     private BeingStamps() {
     }
 
-    /** {@link #paint(Graphics2D, Motif, EffectLook, int, float, float, float, int, SceneLight, float, int)} in its middle pose. */
-    public static void paint(Graphics2D g2, Motif motif, EffectLook tone, int toneStep, float x, float y, float sizeCells,
+    /** {@link #paint(Graphics2D, StandingMotif, EffectLook, int, float, float, float, int, SceneLight, float, int)} in its middle pose. */
+    public static void paint(Graphics2D g2, StandingMotif motif, EffectLook tone, int toneStep, float x, float y, float sizeCells,
             int scale, SceneLight light, float alpha) {
         paint(g2, motif, tone, toneStep, x, y, sizeCells, scale, light, alpha, POSES / 2);
     }
@@ -85,7 +69,7 @@ public final class BeingStamps {
      * pixels, in step {@code toneStep} of {@code tone}'s ramp, under {@code light}, at {@code alpha} of its strength (set
      * here, not multiplied), in {@code pose} of {@link #POSES}.
      */
-    public static void paint(Graphics2D g2, Motif motif, EffectLook tone, int toneStep, float x, float y, float sizeCells,
+    public static void paint(Graphics2D g2, StandingMotif motif, EffectLook tone, int toneStep, float x, float y, float sizeCells,
             int scale, SceneLight light, float alpha, int pose) {
         if (alpha <= FAINTEST || sizeCells <= 0f) {
             return;
@@ -121,8 +105,8 @@ public final class BeingStamps {
     }
 
     private static Frame[][] frames() {
-        Frame[][] frames = new Frame[Motif.values().length][POSES];
-        for (Motif motif : Motif.values()) {
+        Frame[][] frames = new Frame[StandingMotif.values().length][POSES];
+        for (StandingMotif motif : StandingMotif.values()) {
             for (int pose = 0; pose < POSES; pose++) {
                 Rectangle2D box = box(being(motif, Color.GRAY, Color.DARK_GRAY, pose, SHARD_FACETS_FROM * 2));
                 box.add(box(being(motif, Color.GRAY, Color.DARK_GRAY, pose, SHARD_FACETS_FROM / 2)));
@@ -138,7 +122,7 @@ public final class BeingStamps {
     }
 
     /** {@code motif} one size across in {@code color}, {@code deeper} where it has a deeper tone, in {@code pose}. */
-    private static Being being(Motif motif, Color color, Color deeper, int pose, double sizeCells) {
+    private static Being being(StandingMotif motif, Color color, Color deeper, int pose, double sizeCells) {
         List<BeingPart> parts = new ArrayList<>();
         double lean = (pose - POSES / 2) * LEAN_PER_POSE;
         switch (motif) {

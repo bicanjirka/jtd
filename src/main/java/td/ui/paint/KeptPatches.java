@@ -161,9 +161,7 @@ public final class KeptPatches {
             return;
         }
         AffineTransform board = g2.getTransform();
-        boolean plain = board.getShearX() == 0 && board.getShearY() == 0 && board.getScaleX() > 0
-                && Math.abs(board.getScaleX() - board.getScaleY()) < 1e-6;
-        if (!plain) {
+        if (!KeptPictures.plain(board)) {
             paintUnkept(g2, patch, unit, layer);
             return;
         }
