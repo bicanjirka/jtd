@@ -100,7 +100,7 @@ the tower's own board sprite.
 
 | Tower | Value | On the lightest floor stop (`#4D3D2A`) | Nearest | Note |
 |---|---|---|---|---|
-| Sniper | `#A6D674` | 6.2:1 | Beacon, 20.4 | 10.0 from the healing ground's green: the softest green that keeps that distance |
+| Sniper | `#A6D674` | 6.2:1 | Beacon, 20.4 | 13.7 from a heal's green, its healing ground's too |
 | Burst | `#E2746C` | 3.4:1 | Mortar, 19.1 | 5.1 from Problem red, which is only ever text |
 | Stormcaller | `#8496FF` | 3.9:1 | Hexer, 14.1 | |
 | Hexer | `#B88AE8` | 3.9:1 | Obelisk, 11.1 | |

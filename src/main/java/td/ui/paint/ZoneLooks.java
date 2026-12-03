@@ -50,8 +50,8 @@ public final class ZoneLooks {
         rows.put(ZoneLook.FROST, new Row(new Color(170, 225, 255), ZONE_FILL_ALPHA));
         rows.put(ZoneLook.FALLOUT, new Row(new Color(143, 170, 65), ZONE_FILL_ALPHA));
         rows.put(ZoneLook.FLARE, new Row(new Color(255, 240, 190), ZONE_FILL_ALPHA));
-        // A heal's warm leaf green, apart from the mint of haste beside it.
-        rows.put(ZoneLook.HEALING, new Row(new Color(150, 222, 96), ZONE_FILL_ALPHA));
+        // A heal's own green, its ground too.
+        rows.put(ZoneLook.HEALING, new Row(MarkerLooks.color(MarkerLook.HEAL), ZONE_FILL_ALPHA));
         rows.put(ZoneLook.HASTE, new Row(new Color(130, 240, 180), ZONE_FILL_ALPHA));
         rows.put(ZoneLook.WARD, new Row(new Color(120, 190, 255), ZONE_FILL_ALPHA));
         // The enemies' strike at towers, in the colour of every disruption, and quiet: its glints carry the sign.
