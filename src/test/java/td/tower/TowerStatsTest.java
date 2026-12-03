@@ -64,6 +64,22 @@ class TowerStatsTest {
     }
 
     @Test
+    void howHardATowerIsDisruptedIsTheLargestShareTakenOfItsSpeedItsReachOrItsHits() {
+        StatModifiers<TowerStat> halfTaken = TowerModifiers.disruptionTaken(0.5f);
+
+        float speed = of(halfTaken, new DisruptionPenalty(0.8f, 0.2f)).disruptionStrength();
+        float reach = of(halfTaken, new DisruptionPenalty(0.1f, 1.2f)).disruptionStrength();
+        float hits = of(halfTaken, new DisruptionPenalty(0.1f, 0.2f, 0.9f)).disruptionStrength();
+        float whole = of(StatModifiers.none(), new DisruptionPenalty(1.5f, 0f)).disruptionStrength();
+
+        assertThat(speed).isCloseTo(0.8f * 0.5f, within(1e-6f));
+        assertThat(reach).isCloseTo(1.2f * 0.5f / 2f, within(1e-6f));
+        assertThat(hits).isCloseTo(0.9f * 0.5f, within(1e-6f));
+        assertThat(whole).isEqualTo(1f);
+        assertThat(of(halfTaken, DisruptionPenalty.none()).disruptionStrength()).isZero();
+    }
+
+    @Test
     void anAuraTakesAShareOfTheMissChanceAwayToo() {
         TowerStats stats = of(TowerModifiers.disruptionTaken(0.5f), DisruptionPenalty.blinding(0.75f));
 

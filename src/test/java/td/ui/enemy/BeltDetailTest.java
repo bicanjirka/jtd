@@ -9,7 +9,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class BeltDetailTest {
 
     @Test
-    void belowOneAndAHalfZoomTheBeltIsBeadsButFocusedSignsStaySymbols() {
+    void belowTheSymbolsZoomTheBeltIsBeadsButFocusedSignsStaySymbols() {
         BeltSign focused = new BeltSign(MarkerLook.TOLL, 1, true, false, 1f, 0f);
         BeltSign other = new BeltSign(MarkerLook.SUNDERED, 1, false, true, 1f, 0f);
         double below = BeltDetail.SYMBOLS_FROM_ZOOM * 0.9;
