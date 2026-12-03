@@ -26,14 +26,7 @@ public record AbilityCast(CastFamily family, Optional<EffectKind> gives, float r
     static Optional<EffectKind> givenBy(AbilityAction action) {
         return switch (action) {
             case ApplyEffectAction apply -> Optional.of(apply.template().kind());
-            case LeaveZoneAction zone -> switch (zone.kind()) {
-                case HEALING_GROUND -> Optional.of(EffectKind.HEAL);
-                case HASTE_GROUND -> Optional.of(EffectKind.HASTENED);
-                case WARD_MINE -> Optional.of(EffectKind.SHIELD);
-                case BLINDING_FIELD -> Optional.empty();
-                case BURNING_GROUND, TAR, FROST_GROUND, FALLOUT, FLARE -> throw new IllegalArgumentException(
-                        zone.kind() + " is a tower zone, not an enemy one");
-            };
+            case LeaveZoneAction zone -> zone.kind().gives();
             case SpawnEnemiesAction _, ShoveAlliesAction _, RewindAction _ -> Optional.empty();
         };
     }

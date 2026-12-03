@@ -38,8 +38,6 @@ public enum CastFamily {
                 case HASTE_GROUND -> BOON;
                 case WARD_MINE -> WARD;
                 case BLINDING_FIELD -> HEX;
-                case BURNING_GROUND, TAR, FROST_GROUND, FALLOUT, FLARE -> throw new IllegalArgumentException(
-                        zone.kind() + " is a tower zone, not an enemy one");
             };
         };
     }

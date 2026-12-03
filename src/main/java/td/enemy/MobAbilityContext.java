@@ -141,14 +141,12 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
             }
             case BLINDING_FIELD -> Zone.blinding(x, y, radius, action.lifetimeTicks(),
                     DisruptionPenalty.blinding(action.power()), ZoneOwner.nobody());
-            case BURNING_GROUND, TAR, FROST_GROUND, FALLOUT, FLARE -> throw new IllegalArgumentException(
-                    action.kind() + " is a tower zone, not an enemy one");
         };
         this.world.zones().add(zone);
         this.released(action, radius);
         MobObserver observer = this.caster.trace().observer();
         if (observer.isOn()) {
-            observer.report(new MobEvent.ZoneLeft(action.kind(), action.radiusCells()));
+            observer.report(new MobEvent.ZoneLeft(action.kind().zone(), action.radiusCells()));
         }
     }
 
