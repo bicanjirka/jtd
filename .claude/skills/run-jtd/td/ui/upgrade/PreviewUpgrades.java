@@ -1,5 +1,6 @@
 package td.ui.upgrade;
 
+import td.ui.sheet.GlyphPainter;
 import td.ui.sheet.TermLooks;
 import td.ui.sheet.TooltipPanel;
 
@@ -203,8 +204,9 @@ public final class PreviewUpgrades {
         }
         shown.addAll(tree.nodes());
         List<BufferedImage> tips = new ArrayList<>();
+        GlyphPainter glyphs = new GlyphPainter();
         for (UpgradeNode node : shown) {
-            TooltipPanel tip = new TooltipPanel();
+            TooltipPanel tip = new TooltipPanel(glyphs);
             UpgradeOffer offer = UpgradeOffer.of(node, tower, this.world);
             tip.show(tree.isGranted(node)
                     ? UpgradeSheetText.granted(offer, tree.isHeld(node, tower.experience().xp(), tower.upgrades()))
