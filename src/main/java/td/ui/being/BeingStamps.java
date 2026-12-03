@@ -47,11 +47,13 @@ public final class BeingStamps {
     private record Frame(double centreX, double centreY, double reach) {
     }
 
-    /** {@code steps} holds the tone step, the size step, the pose and the cell's scale, a byte each but the scale. */
-    private record Look(StandingMotif motif, EffectLook tone, long steps, SceneLight light) {
+    /** A kept motif: its tone and the step in its ramp, its size step and pose, the cell's scale and the light. */
+    private record Look(StandingMotif motif, EffectLook tone, int toneStep, int sizeStep, int pose, int scale,
+                        SceneLight light) {
 
-        static Look of(StandingMotif motif, EffectLook tone, int toneStep, int sizeStep, int pose, int scale, SceneLight light) {
-            return new Look(motif, tone, toneStep | (sizeStep & 0xff) << 8 | pose << 16 | (long) scale << 24, light);
+        static Look of(StandingMotif motif, EffectLook tone, int toneStep, int sizeStep, int pose, int scale,
+                SceneLight light) {
+            return new Look(motif, tone, toneStep, sizeStep, pose, scale, light);
         }
     }
 

@@ -126,10 +126,10 @@ public final class KeptPatches {
     }
 
     /**
-     * How the board is seen: a cell's pixels, the zoom, and in {@code steps} where in its pixel the board starts,
-     * across and down, in steps of a pixel.
+     * How the board is seen: a cell's pixels, the zoom, and where in its pixel the board starts, across and down, in
+     * steps of a pixel.
      */
-    private record View(int unit, double scale, long steps) {
+    private record View(int unit, double scale, long across, long down) {
     }
 
     /**
@@ -165,9 +165,9 @@ public final class KeptPatches {
             paintUnkept(g2, patch, unit, layer);
             return;
         }
-        long steps = Math.round(fraction(board.getTranslateX()) * TRANSLATE_STEPS) * (TRANSLATE_STEPS + 1)
-                + Math.round(fraction(board.getTranslateY()) * TRANSLATE_STEPS);
-        Key key = Key.of(patch, new View(unit, board.getScaleX(), steps));
+        long across = Math.round(fraction(board.getTranslateX()) * TRANSLATE_STEPS);
+        long down = Math.round(fraction(board.getTranslateY()) * TRANSLATE_STEPS);
+        Key key = Key.of(patch, new View(unit, board.getScaleX(), across, down));
         Kept picture = this.drawn.get(key);
         if (picture == null) {
             picture = this.kept.get(key);

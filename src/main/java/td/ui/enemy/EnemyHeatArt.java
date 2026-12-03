@@ -50,30 +50,11 @@ final class EnemyHeatArt {
     private EnemyHeatArt() {
     }
 
-    /**
-     * One lick's picture: {@code steps} holds its side, the fire's bearing, how hot (two steps), which flicker and its
-     * size, a byte each; {@code soul} its fire.
-     */
-    private record Lick(long steps, boolean soul) {
+    /** One lick's picture: its side, the fire's bearing, how hot (two steps), which flicker, its size and its fire. */
+    private record Lick(int side, int bearing, int hot, int flicker, int sizeStep, boolean soul) {
 
         static Lick of(int side, int bearing, int hot, int flicker, int sizeStep, boolean soul) {
-            return new Lick((side + 1) | bearing << 8 | hot << 16 | flicker << 24 | (long) (sizeStep & 0xff) << 32, soul);
-        }
-
-        int side() {
-            return (int) (this.steps & 0xff) - 1;
-        }
-
-        int bearing() {
-            return (int) (this.steps >> 8 & 0xff);
-        }
-
-        int hot() {
-            return (int) (this.steps >> 16 & 0xff);
-        }
-
-        int flicker() {
-            return (int) (this.steps >> 24 & 0xff);
+            return new Lick(side, bearing, hot, flicker, sizeStep, soul);
         }
     }
 

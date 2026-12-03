@@ -90,15 +90,19 @@ final class NestArt {
     }
 
     /** One kept half of a bowl: its look, tier and count, which half, and the scale and light it is painted in. */
-    private record BowlLook(TowerLook look, int shape, int scale, SceneLight light) {
+    private record BowlLook(TowerLook look, int tier, int places, boolean front, int scale, SceneLight light) {
 
         static BowlLook of(TowerLook look, int tier, int places, boolean front, int scale, SceneLight light) {
-            return new BowlLook(look, tier | places << 4 | (front ? 1 : 0) << 8, scale, light);
+            return new BowlLook(look, tier, places, front, scale, light);
         }
     }
 
-    /** One kept egg: its kind, and in {@code shape} its state, size step and place, and the scale and light. */
-    private record EggLook(LoadedMissile kind, int shape, int scale, SceneLight light) {
+    /** One kept egg: its kind, what it shows, its size step and place, and the scale and light. */
+    private record EggLook(LoadedMissile kind, Shown shown, int sizeStep, int place, int scale, SceneLight light) {
+
+        static EggLook of(LoadedMissile kind, Shown shown, int sizeStep, int place, int scale, SceneLight light) {
+            return new EggLook(kind, shown, sizeStep, place, scale, light);
+        }
     }
 
     /** What an egg shows: held plain, held while a Release waits or a Hatching runs, empty, or sending its missile. */
@@ -231,7 +235,7 @@ final class NestArt {
         double s = sizeStep / SIZE_STEPS;
         double reach = 3.2 * s * scale;
         double high = (shown == Shown.SENDING ? NestClutch.CLIMB + 3 * s : 1.6 * s) * LIFT * scale + reach;
-        Stamps.paint(g2, new EggLook(place.kind(), shown.ordinal() | sizeStep << 4 | egg.place() << 16, scale, light), x,
+        Stamps.paint(g2, EggLook.of(place.kind(), shown, sizeStep, egg.place(), scale, light), x,
                 y, -reach, -high, reach, reach,
                 g -> BeingPainter.paint(g, WorkFooting.finished(eggBuilt(colourOf(place.kind()), shown, s, egg.place())), 0,
                         scale, light, SEED));

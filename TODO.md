@@ -60,6 +60,15 @@ worked on, not as a job of its own. The delegates' findings are in `docs/plans/s
   `HitContext.target` and `ProcPayload.run` take the enemy's narrow interfaces (reports `Package_20.md`, and
   `Package_23B.md` section 4).
 
+### The towers' own tones are raw colours in their art
+
+**Where:** `td.ui.tower`: some 190 `new Color(0x...)` constants in the `*Works`, `*Design` and `*Art` files (a lens's
+green, a rune's ink, a flame's core), each named for its part in one file, against the rule that a colour is a row in
+its role's table (`td.ui` `CLAUDE.md`). Only the wood and iron every family builds with are shared (`WorkMaterials`).
+**Approach:** not mechanical, since each tone needs a role to be named: with the next look change of a family, move
+its tones into rows of `TowerLooks` or `EffectLooks` by role (a lamp's colour, a cue's mark, a shot's core), and
+share a row where two families already paint the same tone; render the art sheets after, which must not change.
+
 ### Paint families over their share at 2x
 
 **Where:** `td.PerformanceHarness --shares` times the 2x paint by family against shares that add up to the 16 ms gate
