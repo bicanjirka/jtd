@@ -57,7 +57,7 @@ public class PanelUpgradeTree extends JPanel implements EconomyListener {
     private transient GameWorld context;
     private transient Tower tower;
     private boolean levelEnded = false;
-    private transient TooltipLayer tooltips;
+    private transient Optional<TooltipLayer> tooltips = Optional.empty();
     private transient Map<UpgradeNode, UpgradeNodeState> states = Map.of();
     private transient Optional<UpgradeTreeLayout> layout = Optional.empty();
     private transient Optional<UpgradeNode> hovered = Optional.empty();
@@ -109,7 +109,7 @@ public class PanelUpgradeTree extends JPanel implements EconomyListener {
      * it buys; an empty shared slot's, of the pick it waits for.
      */
     public void setTooltips(TooltipLayer tooltips) {
-        this.tooltips = tooltips;
+        this.tooltips = Optional.of(tooltips);
         tooltips.watchSpots(this, point -> this.tower == null ? Optional.empty() : this.nodeAt(point)
                 .map(node -> new TooltipSpot(this.sheets().node(node), this.anchorOf(node)))
                 .or(() -> this.stripSpot(point))
@@ -213,9 +213,7 @@ public class PanelUpgradeTree extends JPanel implements EconomyListener {
         this.hover = this.hovered.filter(this::clickable)
                 .map(node -> UpgradeHover.of(node, this.tower, this.context));
         this.repaint();
-        if (this.tooltips != null) {
-            this.tooltips.refreshButtons();
-        }
+        this.tooltips.ifPresent(TooltipLayer::refreshButtons);
     }
 
     @Override
@@ -349,14 +347,16 @@ public class PanelUpgradeTree extends JPanel implements EconomyListener {
     }
 
     private void askToSwitch(UpgradeNode member, UpgradeHover.Switching switching) {
-        if (this.tooltips != null) {
-            this.tooltips.closeAll();
-        }
+        this.tooltips.ifPresent(layer -> this.askToSwitch(layer, member, switching));
+    }
+
+    private void askToSwitch(TooltipLayer layer, UpgradeNode member, UpgradeHover.Switching switching) {
+        layer.closeAll();
         this.confirmation.ifPresent(ConfirmPopup::cancel);
         Tower switched = this.tower;
         Rectangle anchor = SwingUtilities.convertRectangle(this, this.anchorOf(member),
                 SwingUtilities.getRootPane(this).getLayeredPane());
-        this.confirmation = Optional.of(ConfirmPopup.open(SwingUtilities.getRootPane(this).getLayeredPane(), this.tooltips.glyphs(), anchor,
+        this.confirmation = Optional.of(ConfirmPopup.open(SwingUtilities.getRootPane(this).getLayeredPane(), layer.glyphs(), anchor,
                 UpgradeSheetText.switchConfirmation(switching), UpgradeSheetText.switchButton(switching),
                 ConfirmPopup.IRREVERSIBLE,
                 () -> {
@@ -370,14 +370,16 @@ public class PanelUpgradeTree extends JPanel implements EconomyListener {
     }
 
     private void askToDowngrade(UpgradeNode node, UpgradeHover.Downgrading downgrading) {
-        if (this.tooltips != null) {
-            this.tooltips.closeAll();
-        }
+        this.tooltips.ifPresent(layer -> this.askToDowngrade(layer, node, downgrading));
+    }
+
+    private void askToDowngrade(TooltipLayer layer, UpgradeNode node, UpgradeHover.Downgrading downgrading) {
+        layer.closeAll();
         this.confirmation.ifPresent(ConfirmPopup::cancel);
         Tower downgraded = this.tower;
         Rectangle anchor = SwingUtilities.convertRectangle(this, this.anchorOf(node),
                 SwingUtilities.getRootPane(this).getLayeredPane());
-        this.confirmation = Optional.of(ConfirmPopup.open(SwingUtilities.getRootPane(this).getLayeredPane(), this.tooltips.glyphs(), anchor,
+        this.confirmation = Optional.of(ConfirmPopup.open(SwingUtilities.getRootPane(this).getLayeredPane(), layer.glyphs(), anchor,
                 UpgradeSheetText.downgradeConfirmation(downgrading, downgraded.upgradeTree()),
                 UpgradeSheetText.downgradeButton(downgrading), ConfirmPopup.IRREVERSIBLE,
                 () -> {
