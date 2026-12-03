@@ -4,6 +4,7 @@ import td.enemy.EnemyDefinition;
 import td.path.PathColor;
 import td.ui.board.GroundMarkPainter;
 import td.ui.paint.Hud;
+import td.ui.paint.KeptPictures;
 import td.ui.render.PathMarkerBrightness;
 import td.ui.render.PathMarkerDraw;
 import td.ui.render.PathMarkerShape;
@@ -105,6 +106,7 @@ final class PathWaveRow extends JPanel {
         @Serial
         private static final long serialVersionUID = 1L;
         private final GroundMarkPainter marks = new GroundMarkPainter();
+        private final KeptPictures pictures = new KeptPictures();
         private PathColor color = PathColor.DEFAULT;
 
         Swatch() {
@@ -119,7 +121,7 @@ final class PathWaveRow extends JPanel {
             float size = Math.min(getWidth(), getHeight()) * 0.6f;
             PathMarkerDraw chevron = new PathMarkerDraw(PathMarkerShape.CHEVRON, PathMarkerBrightness.MOVING, this.color,
                     getWidth() / 2f, getHeight() / 2f, 0.0, size, 1f);
-            this.marks.paintPathMarkers(g2, List.of(chevron));
+            this.pictures.paint(() -> this.marks.paintPathMarkers(g2, List.of(chevron)));
             g2.dispose();
         }
     }
