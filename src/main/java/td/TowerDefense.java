@@ -399,9 +399,12 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.driver.frame().ifPresent(frame -> {
             this.painting = true;
             BoardPaint.begin();
-            this.frameRenderer.paint(g2, frame);
-            BoardPaint.end();
-            this.painting = false;
+            try {
+                this.frameRenderer.paint(g2, frame);
+            } finally {
+                BoardPaint.end();
+                this.painting = false;
+            }
         });
     }
 
