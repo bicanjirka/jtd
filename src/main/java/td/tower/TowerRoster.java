@@ -32,8 +32,8 @@ public class TowerRoster {
      */
     private volatile List<Tower> towers = List.of();
     /**
-     * Towers sold while their moment lasts, replaced whole: a sale appends one, on whichever thread sells, and the towers
-     * phase stamps and forgets, so both swap it by compare-and-set and neither loses the other's change.
+     * Towers sold while their moment lasts, replaced whole: a sale appends one, on whichever thread sells, and the render
+     * pulse stamps and forgets, so both swap it by compare-and-set and neither loses the other's change.
      */
     private final AtomicReference<List<Departure>> departed = new AtomicReference<>(List.of());
 
@@ -54,28 +54,31 @@ public class TowerRoster {
     }
 
     /**
-     * The towers phase at {@code gameTime}: stamps the towers sold since the last one, and forgets those sold too long
-     * ago. Changes nothing, and builds nothing, while no departure needs it.
+     * The render pulse at {@code animationSeconds} on the wall clock: stamps the towers sold since the last one, and
+     * forgets those sold too long ago. Changes nothing, and builds nothing, while no departure needs it.
      */
-    public void noteDepartures(int gameTime) {
+    public void noteDepartures(double animationSeconds) {
         List<Departure> before = this.departed.get();
-        List<Departure> after = stamped(before, gameTime);
+        List<Departure> after = stamped(before, animationSeconds);
         while (after != before && !this.departed.compareAndSet(before, after)) {
             before = this.departed.get();
-            after = stamped(before, gameTime);
+            after = stamped(before, animationSeconds);
         }
     }
 
-    private static List<Departure> stamped(List<Departure> list, int gameTime) {
+    private static List<Departure> stamped(List<Departure> list, double animationSeconds) {
         boolean changes = false;
         for (Departure departure : list) {
-            changes |= departure.atTick().isEmpty() || MomentMemory.forgets(departure.atTick().getAsInt(), gameTime);
+            changes |= departure.atSeconds().isEmpty()
+                    || MomentMemory.forgetsOnWallClock(departure.atSeconds().getAsDouble(), animationSeconds);
         }
         if (!changes) {
             return list;
         }
-        return list.stream().map(departure -> departure.stampedAt(gameTime))
-                .filter(departure -> !MomentMemory.forgets(departure.atTick().getAsInt(), gameTime)).toList();
+        return list.stream().map(departure -> departure.stampedAt(animationSeconds))
+                .filter(departure -> !MomentMemory.forgetsOnWallClock(departure.atSeconds().getAsDouble(),
+                        animationSeconds))
+                .toList();
     }
 
     private static List<Departure> plus(List<Departure> list, Departure departure) {
@@ -128,9 +131,10 @@ public class TowerRoster {
         }
     }
 
+    /** Keeps {@code t} as a departure before it leaves the board, so a frame finds it in one list or both, never none. */
     public void sell(Tower t) {
-        BoardGeometry geometry = this.takeOffBoard(t);
         this.departed.updateAndGet(list -> plus(list, Departure.unstamped(t)));
+        BoardGeometry geometry = this.takeOffBoard(t);
         this.recalculateAllStats();
         this.economy.apply(EconomyDelta.credits(t.getSellPrice()));
         LOG.info("Tower sold: {} at ({},{}), refund={}", t.getType(), geometry.cellX(t.getX()), geometry.cellY(t.getY()),

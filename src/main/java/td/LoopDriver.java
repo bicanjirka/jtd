@@ -100,7 +100,8 @@ final class LoopDriver<F> {
 
     /**
      * The render pulse, on the {@code game-loop} thread: builds an immutable frame, publishes it and asks the EDT to
-     * paint it, so the EDT never reads live simulation state.
+     * paint it, so the EDT never reads live simulation state. Stamps the towers sold since on the wall clock first,
+     * so a tower sold while paused sinks at once.
      * <p>
      * Keeps running after the game ends, so the final board can still be inspected.
      */
@@ -110,7 +111,9 @@ final class LoopDriver<F> {
         this.applyRequests.run();
         this.reportRoundChange(before);
         int time = this.gameTime;
-        this.latestFrame = this.frames.build(time, this.loop.tickInterpolationAlpha(), this.loop.animationSeconds(),
+        double animationSeconds = this.loop.animationSeconds();
+        this.engine.getGameWorld().towers().noteDepartures(animationSeconds);
+        this.latestFrame = this.frames.build(time, this.loop.tickInterpolationAlpha(), animationSeconds,
                 this.engine.inspectSelectedEnemy());
         this.eventDispatch.execute(this.reactions.framePublished());
     }

@@ -14,8 +14,8 @@
   `TowerSpriteFrameBuilder` (its look in its own `kindLookOf`, sent on by its visit method): a new cue is a `TowerCue`
   constant, an identity a `TowerLook` row. What every tower shows (awake, jammed, a glint, a pick's change) is
   `TowerLife`; never a field for one tower on `TowerSpriteDraw`, a new draw record, or a painter branch for one tower.
-- Life is derived in the frame build from facts the domain stamps with a tick: wake, rise, glint and departure run on
-  the tick clock over `MomentLength` windows; lamp breath, wind and a frenzied shake on the wall clock.
+- Life is derived in the frame build from facts the domain stamps with a tick: wake, rise and glint run on the tick
+  clock over `MomentLength` windows; lamp breath, wind, a frenzied shake and a sold tower's sinking on the wall clock.
 - Every kept picture of a work comes from `WorkSprites`' one `BeingPictures`; a board paint opens and closes it with
   the enemies' through `td.ui.board.BoardPaint`. A lamp is a `LampArt` stamp, in strength steps, never a gradient
   per frame.

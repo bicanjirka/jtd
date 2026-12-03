@@ -33,6 +33,7 @@ import td.world.GameWorld;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Set;
 
@@ -50,8 +51,8 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     private static final int RISE_TICKS = MomentLength.BEAT.ticks();
     /** A placed tower settles onto its cell a little faster than a tier rises. */
     private static final int SETTLE_TICKS = MomentLength.SHORT.ticks();
-    /** A tower sold sinks away over this long. */
-    private static final int DEPART_TICKS = MomentLength.BEAT.ticks();
+    /** A tower sold sinks away over this long, on the wall clock, so a sale while paused reads at once. */
+    private static final double DEPART_SECONDS = MomentLength.BEAT.seconds();
     /** A missile leaving throws an Aerie's tip back for this long. */
     private static final int LAUNCH_TICKS = MomentLength.BEAT.ticks();
     private static final int SNIPER_CUES = 10;
@@ -407,7 +408,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
                 this.lives.progress(tower.ticksSincePlaced(this.gameTime, SETTLE_TICKS), SETTLE_TICKS), lifeSeconds, life));
     }
 
-    /** Each tower sold, sinking into its footing; one not yet seen by a tick has not begun to sink. */
+    /** Each tower sold, sinking into its footing; one not yet seen by a render pulse has not begun to sink. */
     public List<PlacedDraw> departures() {
         List<Departure> departed = this.world.towers().departed();
         if (departed.isEmpty()) {
@@ -415,8 +416,10 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         }
         List<PlacedDraw> going = new ArrayList<>(departed.size());
         for (Departure departure : departed) {
-            OptionalInt at = departure.atTick();
-            float gone = at.isPresent() ? this.lives.ramp(this.gameTime - at.getAsInt(), DEPART_TICKS) : 0f;
+            OptionalDouble at = departure.atSeconds();
+            float gone = at.isPresent()
+                    ? (float) Math.clamp((this.animationSeconds - at.getAsDouble()) / DEPART_SECONDS, 0.0, 1.0)
+                    : 0f;
             if (gone < 1f) {
                 Tower tower = departure.tower();
                 going.add(PlacedDraw.of(new TowerDepartDraw(bodyLookOf(tower),

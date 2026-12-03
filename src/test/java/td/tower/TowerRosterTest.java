@@ -13,7 +13,7 @@ import td.world.RecordingGameHost;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.OptionalInt;
+import java.util.OptionalDouble;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -85,35 +85,36 @@ class TowerRosterTest {
     }
 
     @Test
-    void aSoldTowerIsKeptAsADepartureUntilItsMomentIsForgotten() {
+    void aSoldTowerIsKeptAsADepartureUntilItsMomentIsForgottenOnTheWallClock() {
         Tower tower = aTower();
         this.roster.add(tower);
         this.roster.sell(tower);
-        this.roster.noteDepartures(10);
+        this.roster.noteDepartures(10.0);
 
-        this.roster.noteDepartures(10 + MomentMemory.TICKS - 1);
+        this.roster.noteDepartures(10.0 + MomentMemory.SECONDS - 0.25);
         List<Departure> kept = this.roster.departed();
-        this.roster.noteDepartures(10 + MomentMemory.TICKS);
+        this.roster.noteDepartures(10.0 + MomentMemory.SECONDS);
 
-        assertThat(kept).containsExactly(new Departure(tower, OptionalInt.of(10)));
+        assertThat(kept).containsExactly(new Departure(tower, OptionalDouble.of(10.0)));
         assertThat(this.roster.departed()).isEmpty();
     }
 
     @Test
-    void aDepartureSoldWhileNoTickRunsIsStampedByTheNextTick() {
+    void aDepartureIsStampedWithTheWallClockOfTheFirstPulseAfterTheSale() {
         Tower tower = aTower();
         this.roster.add(tower);
 
         this.roster.sell(tower);
         List<Departure> unstamped = this.roster.departed();
-        this.roster.noteDepartures(7);
+        this.roster.noteDepartures(7.5);
+        this.roster.noteDepartures(8.0);
 
-        assertThat(unstamped).containsExactly(new Departure(tower, OptionalInt.empty()));
-        assertThat(this.roster.departed()).containsExactly(new Departure(tower, OptionalInt.of(7)));
+        assertThat(unstamped).containsExactly(new Departure(tower, OptionalDouble.empty()));
+        assertThat(this.roster.departed()).containsExactly(new Departure(tower, OptionalDouble.of(7.5)));
     }
 
     @Test
-    void noSaleIsLostToATowersPhaseRunningOnAnotherThread() throws InterruptedException {
+    void noSaleIsLostToARenderPulseRunningOnAnotherThread() throws InterruptedException {
         List<Tower> towers = new ArrayList<>();
         for (int i = 0; i < 200; i++) {
             Tower tower = TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, i % 10, i / 10);
@@ -122,18 +123,18 @@ class TowerRosterTest {
         }
         CountDownLatch start = new CountDownLatch(1);
         AtomicBoolean selling = new AtomicBoolean(true);
-        Thread phase = Thread.ofPlatform().start(() -> {
+        Thread pulse = Thread.ofPlatform().start(() -> {
             awaitQuietly(start);
             while (selling.get()) {
-                this.roster.noteDepartures(5);
+                this.roster.noteDepartures(5.0);
             }
         });
 
         start.countDown();
         towers.forEach(this.roster::sell);
         selling.set(false);
-        phase.join();
-        this.roster.noteDepartures(5);
+        pulse.join();
+        this.roster.noteDepartures(5.0);
 
         assertThat(this.roster.departed()).extracting(Departure::tower).containsExactlyElementsOf(towers);
     }

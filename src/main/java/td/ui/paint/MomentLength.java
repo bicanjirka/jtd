@@ -24,6 +24,11 @@ public enum MomentLength {
         this.seconds = seconds;
     }
 
+    /** The step on the wall clock. */
+    public double seconds() {
+        return this.seconds;
+    }
+
     /** The step on the tick clock: at least one tick. */
     public int ticks() {
         return Math.max(1, (int) Math.round(this.seconds * TickRate.TICKS_PER_SECOND));

@@ -11,7 +11,8 @@ import java.util.OptionalInt;
 public final class MomentMemory {
 
     /** Long enough for the longest moment the board draws. */
-    public static final int TICKS = Math.round(TickRate.TICKS_PER_SECOND * 3f);
+    public static final float SECONDS = 3f;
+    public static final int TICKS = Math.round(TickRate.TICKS_PER_SECOND * SECONDS);
 
     private MomentMemory() {
     }
@@ -28,5 +29,10 @@ public final class MomentMemory {
     /** Whether a moment made at {@code madeAt} is past keeping at {@code now}. */
     public static boolean forgets(long madeAt, long now) {
         return now - madeAt >= TICKS;
+    }
+
+    /** Whether a moment made at {@code madeAtSeconds} on the wall clock is past keeping at {@code nowSeconds}. */
+    public static boolean forgetsOnWallClock(double madeAtSeconds, double nowSeconds) {
+        return nowSeconds - madeAtSeconds >= SECONDS;
     }
 }

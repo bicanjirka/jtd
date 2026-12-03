@@ -24,9 +24,10 @@ Seven families and some 1 900 lab lines do not port in one change.
   ported. A look in two families throws at start-up.
 - Every tower shows a `TowerLife` on `TowerSpriteDraw` (wake, drained, blinded, glint and the part it runs over, a
   pick's change of look, whether the next tier is near, wind), which `TowerSpriteFrameBuilder` derives from facts the
-  domain stamps with a tick: the wave clock wakes the board as a ripple, a node bought glints, a sold tower is a
-  `TowerDepartDraw` from `TowerRoster.departed`. Rise, wake, glint and departure run on the tick clock; breath and wind
-  on the wall clock.
+  domain stamps with a tick: the wave clock wakes the board as a ripple, a node bought glints. Rise, wake and glint
+  run on the tick clock; breath and wind on the wall clock. A sold tower is a `TowerDepartDraw` from
+  `TowerRoster.departed`, which the render pulse stamps on the wall clock: a sale is a player's act and reads at once,
+  paused or not.
 - Amends 0003: a tower is no longer a foundation of lit parts plus a head built per pose; the frame still names only
   the look, tier, pose and life. A toolbar icon of a ported look is its board picture fitted to the tile, not a flat
   mark.

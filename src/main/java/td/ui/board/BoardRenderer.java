@@ -84,6 +84,8 @@ public final class BoardRenderer {
     public RenderFrame buildFrame(int gameTime, double interpolationAlpha, double animationSeconds,
             Optional<EnemyInspection> inspection) {
         LoadedLevel level = this.world.level();
+        // Read once, and before the sold ones: a sale lists its departure first, so no frame misses a tower.
+        List<Tower> towers = this.world.towers().all();
 
         List<CellDraw> cells = new ArrayList<>();
         CellHighlight highlight = this.highlight.get();
@@ -97,15 +99,15 @@ public final class BoardRenderer {
                 interpolationAlpha, animationSeconds);
         TowerEffectFrameBuilder effectFrameBuilder = new TowerEffectFrameBuilder(this.world, gameTime,
                 interpolationAlpha, animationSeconds);
-        for (Tower tower : this.world.towers().all()) {
+        for (Tower tower : towers) {
             tower.accept(spriteFrameBuilder);
             effectFrameBuilder.add(tower);
         }
 
         // What burns is known only once every tower and zone is: the enemies are visited after them.
-        List<ZonePatchDraw> zones = ZoneFrameBuilder.build(this.world.zones(), this.world.towers().all(), animationSeconds);
+        List<ZonePatchDraw> zones = ZoneFrameBuilder.build(this.world.zones(), towers, animationSeconds);
         Optional<EnemyMob> selected = inspection.isPresent() ? this.world.enemySelection().selectedAlive() : Optional.empty();
-        Set<EffectKind> focus = selection.among(this.world.towers().all()).map(BoardRenderer::appliedKinds).orElse(Set.of());
+        Set<EffectKind> focus = selection.among(towers).map(BoardRenderer::appliedKinds).orElse(Set.of());
         EnemyMob[] enemies = this.world.enemies().getEnemies();
         EnemyFrameBuilder enemyFrameBuilder = new EnemyFrameBuilder(gameTime, interpolationAlpha, selected, focus,
                 animationSeconds, effectFrameBuilder.heat(zones),
@@ -130,7 +132,7 @@ public final class BoardRenderer {
         Optional<InfoSheet> enemySheet = inspection
                 .map(found -> EnemyStatText.live(found, new StatWording(board.scale())));
 
-        Optional<TowerSheet> towerSheet = selection.among(this.world.towers().all())
+        Optional<TowerSheet> towerSheet = selection.among(towers)
                 .map(tower -> new TowerSheet(tower.getX(), tower.getY(), TowerSheetText.status(liveInspection(tower),
                         this.sheetCache)));
 

@@ -26,8 +26,8 @@
 - The tick clock (`gameTime`, and `interpolationAlpha` between the last two ticks) for what per-tick state backs (a
   position, a heading) and for a moment, which reports an event (a shot, a reload, a rise, a burst); it respects
   pause and fast-forward.
-- The wall clock (`animationSeconds`) only for idle life (a light, a scan, path chevrons, emissions); it keeps
-  running while paused.
+- The wall clock (`animationSeconds`) only for idle life (a light, a scan, path chevrons, emissions) and for the
+  answer to a player's act that must read while paused (a sale); it keeps running while paused.
 
 ## Painting
 
