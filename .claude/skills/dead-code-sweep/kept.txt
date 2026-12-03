@@ -18,9 +18,8 @@ td/ui/render/TowerSpriteDraw.still
 td/ui/tower/TowerSprites.paintStill
 td/enemy/EnemyCatalog.spawn
 td/ui/render/TowerPose.fired
-td/ui/render/TowerPose.withLoad
-td/ui/render/TowerPose.withPanes
 td/ui/paint/TowerLooks.tierColor
+td/ui/board/Java2DFrameRenderer.paint
 
 # Read-only seams a test watches the game through.
 td/ui/enemy/EnemyFrameBuilder.buildOverlays
