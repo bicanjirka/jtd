@@ -99,6 +99,37 @@ the enemy carries the hex with nothing on it.
 **Approach:** have the frame read the towerless caster's holds as it reads a Hexer's, or give the dev panel's hex a
 Hexer of its own.
 
+### Tests name built-in nodes to reach their mechanics
+
+**Where:** `ObeliskTowerTest` buys Burden, Ward, Gravity, Umbra and Knell; `BeaconTowerTest` and
+`ExperienceAwarderTest` buy Mentor. A tower finds a node's mechanics in its `MechanicCatalogue` by the node's id
+(`ObeliskUpgrades.MECHANICS`), so a node a test builds can't bring one, and these tests break the rule that a test
+never names built-in content.
+**Approach:** let a tower take its catalogue as a collaborator, so a test hands it a fixture node with the mechanic
+under test; then rewrite these tests on fixtures. Touches every tower's blueprint.
+
+### Sold towers pile up where nothing renders
+
+**Where:** `TowerRoster.sell` appends a `Departure` that only the render pulse (`LoopDriver.render`, through
+`noteDepartures`) stamps and forgets. A headless run that sells (`td.balance.Turn`) never
+forgets one, so the list grows by one a sale for the life of the engine.
+**Approach:** small at any real run's size. If it ever matters, let a roster built without a render pulse keep no
+departures, or forget them on the tick clock as well.
+
+### Being pictures' art ids are never forgotten
+
+**Where:** `BeingPictures.art` keeps every `Art` it has given an id for the life of the store and only logs once past
+`ARTS_EXPECTED`; its pictures, outlines and coats are bounded, the id table is not.
+**Approach:** an art can't be dropped while a picture of it is kept, so forget an id with the last picture that
+holds it, or rebuild the table when the store drops its pictures.
+
+### `mvn verify` does not compile the skill tools
+
+**Where:** `.claude/skills/*/` hold Java tools (`PreviewBoard`, `PreviewUpgrades`, `LookChecks`, the balance tools)
+compiled by hand against `target/classes`. A change to what they call breaks them unseen until someone runs one.
+**Approach:** compile them in `verify` as an extra source set of a profile, or a test that runs `javac` over them
+against the test classpath.
+
 Findings from the architecture audits of 2026-09-17, highest-severity first. The threading
 group and the external audit's critical/high/moderate findings have landed; what remains is
 listed below.
