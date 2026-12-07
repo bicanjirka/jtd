@@ -13,10 +13,10 @@ import td.tower.PrismMark;
 import td.tower.ShotArming;
 import td.tower.Tower;
 import td.tower.TowerBaseStats;
-import td.tower.TowerBlueprint;
 import td.tower.TowerFactory;
 import td.tower.TowerHits;
 import td.tower.TowerKind;
+import td.tower.TowerParts;
 import td.tower.TowerSheetContent;
 import td.tower.TowerSite;
 import td.tower.TowerStat;
@@ -82,14 +82,15 @@ public final class ObeliskTower implements TowerKind {
     private final TowerStatPublisher published;
     private final ShotArming arming;
     private final TowerHits hits;
-    private final OwnedMechanics<ObeliskMechanic> mechanics = new OwnedMechanics<>(ObeliskUpgrades.MECHANICS);
+    private final OwnedMechanics<ObeliskMechanic> mechanics;
     private final ObeliskSheet sheet = new ObeliskSheet(TowerFactory.Type.OBELISK.displayName(), BASE_DRAG);
     private ObeliskFight fight = ObeliskFight.ready();
     // Built anew as each turn starts, so a wave's end leaves it where it stopped: the look draws it there.
     private SonarSweep shadow = SonarSweep.perRevolution(1, TickRate.TICKS_PER_SECOND);
 
     ObeliskTower(TowerSite site, TowerStatPublisher published, ShotArming arming, TowerHits hits, EnemyRegistry enemies,
-                 WaveAnnouncer waves) {
+                 WaveAnnouncer waves, OwnedMechanics<ObeliskMechanic> mechanics) {
+        this.mechanics = mechanics;
         this.site = site;
         this.published = published;
         this.arming = arming;
@@ -98,10 +99,14 @@ public final class ObeliskTower implements TowerKind {
         this.waves = waves;
     }
 
-    /** What it is built from: it strikes at {@code enemies} and keeps time by the waves {@code waves} sends. */
-    public static TowerBlueprint<ObeliskTower> blueprint(EnemyRegistry enemies, WaveAnnouncer waves) {
-        return new TowerBlueprint<>(TowerFactory.Type.OBELISK, ObeliskUpgrades.TREE, BASE,
-                parts -> new ObeliskTower(parts.site(), parts.published(), parts.arming(), parts.hits(), enemies, waves));
+    /**
+     * Its behaviour from {@code parts}, holding {@code mechanics}: it strikes at {@code enemies} and keeps time by the
+     * waves {@code waves} sends.
+     */
+    public static ObeliskTower of(TowerParts parts, OwnedMechanics<ObeliskMechanic> mechanics, EnemyRegistry enemies,
+                                  WaveAnnouncer waves) {
+        return new ObeliskTower(parts.site(), parts.published(), parts.arming(), parts.hits(), enemies, waves,
+                mechanics);
     }
 
     @Override

@@ -17,10 +17,10 @@ import td.tower.PrismMark;
 import td.tower.ShotArming;
 import td.tower.Tower;
 import td.tower.TowerBaseStats;
-import td.tower.TowerBlueprint;
 import td.tower.TowerFactory;
 import td.tower.TowerHits;
 import td.tower.TowerKind;
+import td.tower.TowerParts;
 import td.tower.TowerSheetContent;
 import td.tower.TowerSite;
 import td.tower.TowerStat;
@@ -31,6 +31,7 @@ import td.tower.TurretAim;
 import td.tower.upgrade.OwnedMechanics;
 import td.tower.upgrade.UpgradeCluster;
 import td.tower.upgrade.UpgradeNode;
+import td.tower.upgrade.UpgradeTree;
 import td.util.RandomSource;
 import td.util.ThreadConfined;
 import td.zone.ZoneRoster;
@@ -86,7 +87,8 @@ public final class MortarTower implements TowerKind {
     private final ShotArming arming;
     private final ProjectileRoster projectiles;
     private final TurretAim turretAim;
-    private final OwnedMechanics<MortarMechanic> mechanics = new OwnedMechanics<>(MortarUpgrades.MECHANICS);
+    private final UpgradeTree tree;
+    private final OwnedMechanics<MortarMechanic> mechanics;
     private final MortarRules rules;
     private final MortarShells shells;
     private final MortarMagazine magazine;
@@ -99,7 +101,9 @@ public final class MortarTower implements TowerKind {
 
     MortarTower(TowerSite site, TurnClock clock, TowerStatPublisher published, ShotArming arming, TowerHits hits,
                 EnemyRegistry enemies, RandomSource random, ProjectileRoster projectiles, ZoneRoster zones,
-                Supplier<List<Path>> paths) {
+                Supplier<List<Path>> paths, UpgradeTree tree, OwnedMechanics<MortarMechanic> mechanics) {
+        this.mechanics = mechanics;
+        this.tree = tree;
         this.site = site;
         this.clock = clock;
         this.published = published;
@@ -121,15 +125,14 @@ public final class MortarTower implements TowerKind {
     }
 
     /**
-     * What it is built from: it shells {@code enemies} along {@code paths}, the loaded level's, and fires into
-     * {@code projectiles} and {@code zones}.
+     * Its behaviour from {@code parts}, holding {@code mechanics}: it shells {@code enemies} along {@code paths}, the
+     * loaded level's, and fires into {@code projectiles} and {@code zones}.
      */
-    public static TowerBlueprint<MortarTower> blueprint(EnemyRegistry enemies, RandomSource random,
-                                                        ProjectileRoster projectiles, ZoneRoster zones,
-                                                        Supplier<List<Path>> paths) {
-        return new TowerBlueprint<>(TowerFactory.Type.MORTAR, MortarUpgrades.TREE, BASE,
-                parts -> new MortarTower(parts.site(), parts.clock(), parts.published(), parts.arming(), parts.hits(),
-                        enemies, random, projectiles, zones, paths));
+    public static MortarTower of(TowerParts parts, UpgradeTree tree, OwnedMechanics<MortarMechanic> mechanics,
+                                 EnemyRegistry enemies, RandomSource random, ProjectileRoster projectiles,
+                                 ZoneRoster zones, Supplier<List<Path>> paths) {
+        return new MortarTower(parts.site(), parts.clock(), parts.published(), parts.arming(), parts.hits(), enemies,
+                random, projectiles, zones, paths, tree, mechanics);
     }
 
     @Override
@@ -273,14 +276,14 @@ public final class MortarTower implements TowerKind {
         if (owned.stream().anyMatch(it -> it.id().equals(node.id()))) {
             return words;
         }
-        Optional<UpgradeCluster> cluster = MortarUpgrades.TREE.clusterOf(node);
+        Optional<UpgradeCluster> cluster = this.tree.clusterOf(node);
         List<MortarMechanic> after = new ArrayList<>();
         for (UpgradeNode kept : owned) {
             if (cluster.filter(replaced -> replaced.contains(kept.id())).isEmpty()) {
-                after.addAll(MortarUpgrades.MECHANICS.mechanicsOf(kept));
+                after.addAll(this.mechanics.catalogue().mechanicsOf(kept));
             }
         }
-        after.addAll(MortarUpgrades.MECHANICS.mechanicsOf(node));
+        after.addAll(this.mechanics.catalogue().mechanicsOf(node));
         return chanceChange(this.shellChances(), this.rules.of(after).magazine().chances()).map(change -> {
             List<TermText> sentences = new ArrayList<>(words.sentences());
             sentences.add(change);

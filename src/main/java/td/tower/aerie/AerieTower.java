@@ -13,10 +13,10 @@ import td.tower.PrismMark;
 import td.tower.ShotArming;
 import td.tower.Tower;
 import td.tower.TowerBaseStats;
-import td.tower.TowerBlueprint;
 import td.tower.TowerFactory;
 import td.tower.TowerHits;
 import td.tower.TowerKind;
+import td.tower.TowerParts;
 import td.tower.TowerSheetContent;
 import td.tower.TowerSite;
 import td.tower.TowerStat;
@@ -76,7 +76,7 @@ public final class AerieTower implements TowerKind {
     private final ProjectileRoster projectiles;
     private final TowerStatPublisher published;
     private final ShotArming arming;
-    private final OwnedMechanics<AerieMechanic> mechanics = new OwnedMechanics<>(AerieUpgrades.MECHANICS);
+    private final OwnedMechanics<AerieMechanic> mechanics;
     private final AerieBrood brood;
     private final AerieIce ice;
     private final AerieImpact impact;
@@ -86,7 +86,8 @@ public final class AerieTower implements TowerKind {
     private Optional<MissileKind> launchedKind = Optional.empty();
 
     AerieTower(TowerSite site, TurnClock clock, TowerStatPublisher published, ShotArming arming, TowerHits hits,
-               EnemyRegistry enemies, ProjectileRoster projectiles) {
+               EnemyRegistry enemies, ProjectileRoster projectiles, OwnedMechanics<AerieMechanic> mechanics) {
+        this.mechanics = mechanics;
         this.site = site;
         this.clock = clock;
         this.published = published;
@@ -99,10 +100,14 @@ public final class AerieTower implements TowerKind {
         this.sheet = new AerieSheet(this.displayName(), site, published, this.brood, this::spec);
     }
 
-    /** What it is built from: it hunts {@code enemies} with missiles it adds to {@code projectiles}. */
-    public static TowerBlueprint<AerieTower> blueprint(EnemyRegistry enemies, ProjectileRoster projectiles) {
-        return new TowerBlueprint<>(TowerFactory.Type.AERIE, AerieUpgrades.TREE, BASE,
-                parts -> new AerieTower(parts.site(), parts.clock(), parts.published(), parts.arming(), parts.hits(), enemies, projectiles));
+    /**
+     * Its behaviour from {@code parts}, holding {@code mechanics}: it hunts {@code enemies} with missiles it adds to
+     * {@code projectiles}.
+     */
+    public static AerieTower of(TowerParts parts, OwnedMechanics<AerieMechanic> mechanics, EnemyRegistry enemies,
+                                ProjectileRoster projectiles) {
+        return new AerieTower(parts.site(), parts.clock(), parts.published(), parts.arming(), parts.hits(), enemies,
+                projectiles, mechanics);
     }
 
     @Override

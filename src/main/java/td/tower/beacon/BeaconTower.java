@@ -12,10 +12,10 @@ import td.tower.PrismMark;
 import td.tower.TierRise;
 import td.tower.Tower;
 import td.tower.TowerBaseStats;
-import td.tower.TowerBlueprint;
 import td.tower.TowerFactory;
 import td.tower.TowerHits;
 import td.tower.TowerKind;
+import td.tower.TowerParts;
 import td.tower.TowerRoster;
 import td.tower.TowerSheetContent;
 import td.tower.TowerSite;
@@ -67,7 +67,7 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
     private final EnemyRegistry enemies;
     private final TowerStatPublisher published;
     private final TowerHits hits;
-    private final OwnedMechanics<BeaconMechanic> mechanics = new OwnedMechanics<>(BeaconUpgrades.MECHANICS);
+    private final OwnedMechanics<BeaconMechanic> mechanics;
     private final BeaconLight light;
     private final BeaconPrism prism;
     private final BeaconSheet sheet;
@@ -82,7 +82,8 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
     private LightSpec specBefore = LightSpec.bare();
 
     BeaconTower(TowerSite site, TowerStatPublisher published, TowerHits hits, TowerRoster towers, DaylightField daylight,
-                EnemyRegistry enemies) {
+                EnemyRegistry enemies, OwnedMechanics<BeaconMechanic> mechanics) {
+        this.mechanics = mechanics;
         this.site = site;
         this.published = published;
         this.hits = hits;
@@ -94,10 +95,13 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
         this.sheet = new BeaconSheet(this.displayName(), published, this.light);
     }
 
-    /** What it is built from: it lights {@code towers}, adds to {@code daylight} and shines on {@code enemies}. */
-    public static TowerBlueprint<BeaconTower> blueprint(TowerRoster towers, DaylightField daylight, EnemyRegistry enemies) {
-        return new TowerBlueprint<>(TowerFactory.Type.BEACON, BeaconUpgrades.TREE, BASE,
-                parts -> new BeaconTower(parts.site(), parts.published(), parts.hits(), towers, daylight, enemies));
+    /**
+     * Its behaviour from {@code parts}, holding {@code mechanics}: it lights {@code towers}, adds to {@code daylight}
+     * and shines on {@code enemies}.
+     */
+    public static BeaconTower of(TowerParts parts, OwnedMechanics<BeaconMechanic> mechanics, TowerRoster towers,
+                                 DaylightField daylight, EnemyRegistry enemies) {
+        return new BeaconTower(parts.site(), parts.published(), parts.hits(), towers, daylight, enemies, mechanics);
     }
 
     @Override

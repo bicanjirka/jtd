@@ -13,10 +13,10 @@ import td.tower.PrismMark;
 import td.tower.ShotArming;
 import td.tower.Tower;
 import td.tower.TowerBaseStats;
-import td.tower.TowerBlueprint;
 import td.tower.TowerFactory;
 import td.tower.TowerHits;
 import td.tower.TowerKind;
+import td.tower.TowerParts;
 import td.tower.TowerSheetContent;
 import td.tower.TowerSite;
 import td.tower.TowerStat;
@@ -73,7 +73,7 @@ public final class ScorcherTower implements TowerKind {
     private final TowerHits hits;
     private final EnemyRegistry enemies;
     private final TurretAim turretAim;
-    private final OwnedMechanics<ScorcherMechanic> mechanics = new OwnedMechanics<>(ScorcherUpgrades.MECHANICS);
+    private final OwnedMechanics<ScorcherMechanic> mechanics;
     private final ScorcherSheet sheet = new ScorcherSheet(TowerFactory.Type.SCORCHER.displayName());
     private final TargetSelector nearest;
     private ScorcherFight fight = ScorcherFight.ready();
@@ -81,7 +81,9 @@ public final class ScorcherTower implements TowerKind {
     private TowerStats streamStats;
     private OptionalInt streamEndedAt = OptionalInt.empty();
 
-    ScorcherTower(TowerSite site, TowerStatPublisher published, ShotArming arming, TowerHits hits, EnemyRegistry enemies) {
+    ScorcherTower(TowerSite site, TowerStatPublisher published, ShotArming arming, TowerHits hits, EnemyRegistry enemies,
+                  OwnedMechanics<ScorcherMechanic> mechanics) {
+        this.mechanics = mechanics;
         this.site = site;
         this.published = published;
         this.arming = arming;
@@ -92,10 +94,10 @@ public final class ScorcherTower implements TowerKind {
         this.streamStats = published.stats();
     }
 
-    /** What it is built from: it pours into {@code enemies}. */
-    public static TowerBlueprint<ScorcherTower> blueprint(EnemyRegistry enemies) {
-        return new TowerBlueprint<>(TowerFactory.Type.SCORCHER, ScorcherUpgrades.TREE, BASE,
-                parts -> new ScorcherTower(parts.site(), parts.published(), parts.arming(), parts.hits(), enemies));
+    /** Its behaviour from {@code parts}, holding {@code mechanics}: it pours into {@code enemies}. */
+    public static ScorcherTower of(TowerParts parts, OwnedMechanics<ScorcherMechanic> mechanics,
+                                   EnemyRegistry enemies) {
+        return new ScorcherTower(parts.site(), parts.published(), parts.arming(), parts.hits(), enemies, mechanics);
     }
 
     @Override

@@ -10,10 +10,10 @@ import td.tower.PrismMark;
 import td.tower.ShotArming;
 import td.tower.Tower;
 import td.tower.TowerBaseStats;
-import td.tower.TowerBlueprint;
 import td.tower.TowerFactory;
 import td.tower.TowerHits;
 import td.tower.TowerKind;
+import td.tower.TowerParts;
 import td.tower.TowerSheetContent;
 import td.tower.TowerSite;
 import td.tower.TowerStat;
@@ -65,7 +65,7 @@ public final class SniperTower implements TowerKind {
     private final ShotArming arming;
     private final TowerStatuses statuses;
     private final TurretAim turretAim;
-    private final OwnedMechanics<SniperMechanic> mechanics = new OwnedMechanics<>(SniperUpgrades.MECHANICS);
+    private final OwnedMechanics<SniperMechanic> mechanics;
     private final SteadyAim aim;
     private final SniperFlights flights;
     private final SniperRifle rifle;
@@ -76,7 +76,9 @@ public final class SniperTower implements TowerKind {
     private OptionalInt firedAt = OptionalInt.empty();
 
     SniperTower(TowerSite site, TurnClock clock, TowerStatPublisher published, ShotArming arming, TowerHits hits,
-                TowerStatuses statuses, EnemyRegistry enemies, RandomSource random) {
+                TowerStatuses statuses, EnemyRegistry enemies, RandomSource random,
+                OwnedMechanics<SniperMechanic> mechanics) {
+        this.mechanics = mechanics;
         this.site = site;
         this.clock = clock;
         this.published = published;
@@ -95,10 +97,14 @@ public final class SniperTower implements TowerKind {
         return this.published.reachesPastItsBase();
     }
 
-    /** What it is built from: it shoots at {@code enemies} and rolls on {@code random}. */
-    public static TowerBlueprint<SniperTower> blueprint(EnemyRegistry enemies, RandomSource random) {
-        return new TowerBlueprint<>(TowerFactory.Type.SNIPER, SniperUpgrades.TREE, BASE,
-                parts -> new SniperTower(parts.site(), parts.clock(), parts.published(), parts.arming(), parts.hits(), parts.statuses(), enemies, random));
+    /**
+     * Its behaviour from {@code parts}, holding {@code mechanics}: it shoots at {@code enemies} and rolls on
+     * {@code random}.
+     */
+    public static SniperTower of(TowerParts parts, OwnedMechanics<SniperMechanic> mechanics, EnemyRegistry enemies,
+                                 RandomSource random) {
+        return new SniperTower(parts.site(), parts.clock(), parts.published(), parts.arming(), parts.hits(),
+                parts.statuses(), enemies, random, mechanics);
     }
 
     @Override

@@ -77,8 +77,11 @@ Each kind's own constraints are in its package's `CLAUDE.md`.
 ## Adding a tower
 
 1. A package `td.tower.<name>`: a `final` `TowerKind` with a `BASE` (`TowerBaseStats`), a package-private constructor
-   naming the parts it uses and a public static `blueprint(...)`; its `*Upgrades` content class with one
-   `UpgradeTree.of(...)` (`forked(...)` with a fork) and its `MechanicCatalogue`; its `*Sheet` (`TowerSheetContent`).
+   naming the parts it uses and a public static `of(parts, mechanics, ...)` that calls it; its `*Upgrades` content
+   class with one `UpgradeTree.of(...)` (`forked(...)` with a fork) and its `MechanicCatalogue`; its `*Sheet`
+   (`TowerSheetContent`). `TowerFactory` builds its `TowerBlueprint` from the tree and hands `of` an `OwnedMechanics`
+   on the catalogue: the kind reads its mechanics only from what it is handed, never from `*Upgrades.MECHANICS`, so a
+   test hands it fixture nodes and mechanics.
    Anything the tower does beyond its basic attack is a tier 0 node, never built into the bare tower.
 2. A `TowerFactory.Type` constant, its typed factory and `createTower` case; its factory in `TowerFixtures`; the
    package in the tower lists of `checkstyle.xml` and `checkstyle-imports.xml`.

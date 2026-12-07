@@ -13,10 +13,10 @@ import td.tower.PrismMark;
 import td.tower.ShotArming;
 import td.tower.Tower;
 import td.tower.TowerBaseStats;
-import td.tower.TowerBlueprint;
 import td.tower.TowerFactory;
 import td.tower.TowerHits;
 import td.tower.TowerKind;
+import td.tower.TowerParts;
 import td.tower.TowerSheetContent;
 import td.tower.TowerSite;
 import td.tower.TowerStat;
@@ -76,7 +76,7 @@ public final class BurstTower implements TowerKind {
     private final TowerHits hits;
     private final TowerStatuses statuses;
     private final AbilityBars abilityBars;
-    private final OwnedMechanics<BurstMechanic> mechanics = new OwnedMechanics<>(BurstUpgrades.MECHANICS);
+    private final OwnedMechanics<BurstMechanic> mechanics;
     private final TargetSelector randomAim;
     private final BurstLightning lightning;
     private final BurstPassive passive;
@@ -90,7 +90,9 @@ public final class BurstTower implements TowerKind {
     private BurstFight fight = BurstFight.ready();
 
     BurstTower(TowerSite site, TurnClock clock, TowerStatPublisher published, ShotArming arming, TowerHits hits,
-               TowerStatuses statuses, AbilityBars abilityBars, EnemyRegistry enemies, RandomSource random) {
+               TowerStatuses statuses, AbilityBars abilityBars, EnemyRegistry enemies, RandomSource random,
+               OwnedMechanics<BurstMechanic> mechanics) {
+        this.mechanics = mechanics;
         this.site = site;
         this.clock = clock;
         this.published = published;
@@ -107,10 +109,14 @@ public final class BurstTower implements TowerKind {
         this.casts = new BurstCasts(published, statuses, abilityBars, this.lightning, this.hexes);
     }
 
-    /** What it is built from: it blasts {@code enemies} and rolls on {@code random}. */
-    public static TowerBlueprint<BurstTower> blueprint(EnemyRegistry enemies, RandomSource random) {
-        return new TowerBlueprint<>(TowerFactory.Type.BURST, BurstUpgrades.TREE, BASE,
-                parts -> new BurstTower(parts.site(), parts.clock(), parts.published(), parts.arming(), parts.hits(), parts.statuses(), parts.abilityBars(), enemies, random));
+    /**
+     * Its behaviour from {@code parts}, holding {@code mechanics}: it blasts {@code enemies} and rolls on
+     * {@code random}.
+     */
+    public static BurstTower of(TowerParts parts, OwnedMechanics<BurstMechanic> mechanics, EnemyRegistry enemies,
+                                RandomSource random) {
+        return new BurstTower(parts.site(), parts.clock(), parts.published(), parts.arming(), parts.hits(),
+                parts.statuses(), parts.abilityBars(), enemies, random, mechanics);
     }
 
     @Override

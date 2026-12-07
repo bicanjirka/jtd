@@ -1,12 +1,20 @@
 package td.tower;
 
 import td.tower.aerie.AerieTower;
+import td.tower.aerie.AerieUpgrades;
 import td.tower.beacon.BeaconTower;
+import td.tower.beacon.BeaconUpgrades;
 import td.tower.burst.BurstTower;
+import td.tower.burst.BurstUpgrades;
 import td.tower.mortar.MortarTower;
+import td.tower.mortar.MortarUpgrades;
 import td.tower.obelisk.ObeliskTower;
+import td.tower.obelisk.ObeliskUpgrades;
 import td.tower.scorcher.ScorcherTower;
+import td.tower.scorcher.ScorcherUpgrades;
 import td.tower.sniper.SniperTower;
+import td.tower.sniper.SniperUpgrades;
+import td.tower.upgrade.OwnedMechanics;
 import td.world.GameWorld;
 import td.world.PathRuntime;
 
@@ -33,32 +41,46 @@ public class TowerFactory {
     }
 
     public static ComposedTower<SniperTower> sniper(GameWorld c, int x, int y, int paid) {
-        return new ComposedTower<>(SniperTower.blueprint(c.enemies(), c.random()), c, x, y, paid);
+        return new ComposedTower<>(new TowerBlueprint<>(Type.SNIPER, SniperUpgrades.TREE, SniperTower.BASE,
+                parts -> SniperTower.of(parts, new OwnedMechanics<>(SniperUpgrades.MECHANICS),
+                        c.enemies(), c.random())), c, x, y, paid);
     }
 
     public static ComposedTower<AerieTower> aerie(GameWorld c, int x, int y, int paid) {
-        return new ComposedTower<>(AerieTower.blueprint(c.enemies(), c.projectiles()), c, x, y, paid);
+        return new ComposedTower<>(new TowerBlueprint<>(Type.AERIE, AerieUpgrades.TREE, AerieTower.BASE,
+                parts -> AerieTower.of(parts, new OwnedMechanics<>(AerieUpgrades.MECHANICS),
+                        c.enemies(), c.projectiles())), c, x, y, paid);
     }
 
     public static ComposedTower<BeaconTower> beacon(GameWorld c, int x, int y, int paid) {
-        return new ComposedTower<>(BeaconTower.blueprint(c.towers(), c.daylight(), c.enemies()), c, x, y, paid);
+        return new ComposedTower<>(new TowerBlueprint<>(Type.BEACON, BeaconUpgrades.TREE, BeaconTower.BASE,
+                parts -> BeaconTower.of(parts, new OwnedMechanics<>(BeaconUpgrades.MECHANICS),
+                        c.towers(), c.daylight(), c.enemies())), c, x, y, paid);
     }
 
     public static ComposedTower<MortarTower> mortar(GameWorld c, int x, int y, int paid) {
-        return new ComposedTower<>(MortarTower.blueprint(c.enemies(), c.random(), c.projectiles(), c.zones(),
-                () -> c.level().paths().stream().map(PathRuntime::path).toList()), c, x, y, paid);
+        return new ComposedTower<>(new TowerBlueprint<>(Type.MORTAR, MortarUpgrades.TREE, MortarTower.BASE,
+                parts -> MortarTower.of(parts, MortarUpgrades.TREE, new OwnedMechanics<>(MortarUpgrades.MECHANICS),
+                        c.enemies(), c.random(), c.projectiles(), c.zones(),
+                        () -> c.level().paths().stream().map(PathRuntime::path).toList())), c, x, y, paid);
     }
 
     public static ComposedTower<BurstTower> burst(GameWorld c, int x, int y, int paid) {
-        return new ComposedTower<>(BurstTower.blueprint(c.enemies(), c.random()), c, x, y, paid);
+        return new ComposedTower<>(new TowerBlueprint<>(Type.BURST, BurstUpgrades.TREE, BurstTower.BASE,
+                parts -> BurstTower.of(parts, new OwnedMechanics<>(BurstUpgrades.MECHANICS),
+                        c.enemies(), c.random())), c, x, y, paid);
     }
 
     public static ComposedTower<ObeliskTower> obelisk(GameWorld c, int x, int y, int paid) {
-        return new ComposedTower<>(ObeliskTower.blueprint(c.enemies(), c.waves()), c, x, y, paid);
+        return new ComposedTower<>(new TowerBlueprint<>(Type.OBELISK, ObeliskUpgrades.TREE, ObeliskTower.BASE,
+                parts -> ObeliskTower.of(parts, new OwnedMechanics<>(ObeliskUpgrades.MECHANICS),
+                        c.enemies(), c.waves())), c, x, y, paid);
     }
 
     public static ComposedTower<ScorcherTower> scorcher(GameWorld c, int x, int y, int paid) {
-        return new ComposedTower<>(ScorcherTower.blueprint(c.enemies()), c, x, y, paid);
+        return new ComposedTower<>(new TowerBlueprint<>(Type.SCORCHER, ScorcherUpgrades.TREE, ScorcherTower.BASE,
+                parts -> ScorcherTower.of(parts, new OwnedMechanics<>(ScorcherUpgrades.MECHANICS),
+                        c.enemies())), c, x, y, paid);
     }
 
     /** The buildable towers, each with its placement key and name; its price is its tower class's. */
