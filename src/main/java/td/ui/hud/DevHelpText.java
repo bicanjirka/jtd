@@ -76,7 +76,9 @@ final class DevHelpText {
                 list to see what it does.
 
                 Numbers tunes the damage
-                numbers for this run: type
+                numbers, whose mode is the
+                header's Dmg button, for
+                this run: type
                 knobs as word=value, as in
                 "enemy=2 region=5", and apply;
                 a cap takes "off". Show lists

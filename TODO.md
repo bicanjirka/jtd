@@ -18,9 +18,6 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **A tower node that breaks casts by hitting**: the hit interrupt from enemy casting, adopted by an upgrade node.
   Idea only.
 - **Casts that shorten with rank**: a Boss winds up faster than a Grunt. Idea only.
-- **Floating damage numbers** (`docs/features/FEATURE-floating-damage-numbers.md`): a number per hit and a counting
-  number for damage over time, a header button and a key, and a density rule that keeps late game readable. Ready
-  for planning; the density rule's numbers are set in a live review inside the plan.
 - **Call-to-arms banner**: wherever an enemy will call reinforcements (a Relay, a Knight boss, a Keeper), a banner on
   the board, clickable for what will come and when, with a bar to the next call and a count of the calls left.
   Idea only.
@@ -91,6 +88,15 @@ first sight, so the figures read stricter than B3's.
 **Approach:** keep what does not change from frame to frame as a picture: the shock's arcs as pictures per still-pose
 body outline in a few sets (about a third off the Burst's shots), the path marks into the ground's kept picture.
 Profile each with `--jfr` first. Once every family is within its share, make `--gate-shares` the default.
+
+### Damage number density is on dev knobs until the live review
+
+**Where:** `td.ui.number.DamageNumberKnob` and `DamageNumberTuning`, the dev panel's `DevNumbersSection`, and the
+request's open questions Q7 and Q8 (`docs/features/FEATURE-floating-damage-numbers.md`). Every parameter of the
+density rule, the size share and the least height on screen is a typed knob, so the requester can try each shape live.
+**Approach:** after the review, the chosen shape's knobs become constants of the rule; the other knobs, the code only
+they reach and its tests are deleted, with `DevNumbersSection` if nothing is left to tune. The request records the
+outcome as decisions and moves to `shipped/`, and `docs/GAMEPLAY.md` says what Auto does in the player's words.
 
 ### Tower tests still buy built-in nodes
 

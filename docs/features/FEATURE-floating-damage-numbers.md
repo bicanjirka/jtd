@@ -1,19 +1,18 @@
 # Feature Request: Floating damage numbers
 
-> **Status: ready for planning.** Draft 1 was reviewed against the code on Dec 7 2026: its facts were checked and
-> corrected, real hit rates were measured, the looks were mocked to scale, and the requester answered every product
-> and look question. Two questions stay open on purpose, Q7 and Q8: the density rule's shape and numbers, which the
-> requester decides in a live review that is a phase of the plan.
+> **Status: built; the live review is next.** The numbers, the counters, the header button and `n`, the kept choice
+> and every density parameter as a dev-panel knob are in the game (see "What was built"). The one step left is the
+> requester's live review: Q7 and Q8, the size share and the least height on screen. Its outcome is written back here
+> before the feature is done.
 
 ## Where we are
 
 - ✅ Settled: everything under "Decisions made". Each records what was picked, why, and what was turned down.
 - ❔ Open: Q7 and Q8 under "Open questions", with a starting point each for the review.
 - Next, in this order:
-  1. Plan it. The plan builds the numbers with every density parameter on a dev-panel control, and has the live
-     review as one of its phases.
-  2. After the review, its outcome (the shape and its numbers) is written back here as decisions before the
-     feature is called done.
+  1. ✅ Plan and build it, with every density parameter on a dev-panel control.
+  2. The live review, with the requester: how to run it is under "What was built". Its outcome (the shape and its
+     numbers, the size share and the floor) is written back here as decisions before the feature is called done.
 
 Status marks: ✅ settled, ❌ dropped, ❔ needs the requester's answer.
 
@@ -394,6 +393,117 @@ before those parameters are written into this request:
 
 The review's outcome (the shape and its numbers, and the size share and floor) goes into this request as decisions
 before the feature is done.
+
+## What was built
+
+Built on branch `damage-numbers-review`, one commit per step. How it is put together is in ADR 0039 (where the numbers
+live) and ADR 0040 (where the choice is kept).
+
+### How to run the review
+
+- Switch the numbers with the header's `Dmg` button or `n`: Off, Auto, All. The choice is kept in
+  `saves/settings.properties`, beside where the game is started, as the dev saves are.
+- Open the dev panel (`Ctrl`+`Shift`+`D`). Its Numbers row takes knobs as `word=value` (`Alt`+`A` focuses it): type a
+  line and press Enter; a cap takes `off`. `Show` (`Alt`+`Shift`+`A`) lists every knob with its value, range and
+  meaning; `Defaults` (`Alt`+`Z`) puts them back. A tuning lasts the run only.
+- Reach late game with the panel's jump-to-wave or a dev save. The harness's board (every buildable cell a tower) is
+  `td.PerformanceHarness numbers=auto` or `numbers=all`, which also reports the most numbers on screen at once.
+
+| Knob | Default | Range | What it sets |
+|---|---|---|---|
+| `enemy` | 2 | 1-9 or off | rising numbers one enemy carries at once |
+| `cells` | 3 | 1-8 or off | a region's side in cells; off makes the whole board one region |
+| `region` | 5 | 1-40 or off | rising numbers a region holds at once |
+| `counters` | 4 | 1-40 or off | counters of damage over time a region shows at once |
+| `board` | 40 | 1-80 | rising numbers on the whole board at once |
+| `floor` | 0 | 0-1000 | the bar a hit must reach on a quiet board |
+| `ceiling` | 10 | 0-1000 | the bar a hit must reach on a full board |
+| `rise` | 0.3 | 0.05-5 | seconds the bar takes to rise toward a fuller board |
+| `fall` | 3 | 0.05-30 | seconds the bar takes to fall toward a quieter board |
+| `measure` | 0 | 0-1 | what the bar measures: 0 a share of max health in percent, 1 points |
+| `crits` | 1 | 0-1 | 1: a crit always shows; 0: as any hit |
+| `kills` | 1 | 0-2 | 0: a kill as any hit; 1: first, but under the caps; 2: always |
+| `life` | 0.8 | 0.3-3 | seconds a number rises and fades |
+| `gap` | 0.5 | 0.1-3 | seconds without damage after which a counter leaves |
+| `size` | 16 | 10-60 | a regular number's digit height, in percent of a cell |
+| `least` | 8 | 4-24 | the least a regular number's digits are tall on screen, in pixels |
+
+Each shape of "Keeping late game readable", as a line to type (Auto):
+
+| Shape | Typed |
+|---|---|
+| Board cap | `enemy=off cells=off region=off board=N floor=0 ceiling=X` |
+| Per region | `enemy=off cells=3 region=5 board=80` |
+| Per enemy | `enemy=K cells=off region=off board=80 ceiling=0` |
+| Share of max health | `enemy=off cells=off region=off board=80 floor=X0 ceiling=X1 rise=.. fall=..` |
+| Crits and kills always | `crits=1 kills=2` on any of the above |
+| Q7 A, Q8 A (the default) | `enemy=2 cells=3 region=5 board=40 floor=0 ceiling=10 crits=1 kills=1` |
+| Q8 B, biggest in points | `measure=1 floor=0 ceiling=<points>` |
+
+### Decisions the build made where the request was silent
+
+Each is one small change to overturn.
+
+| # | Point | What was built | Why | To overturn |
+|---|---|---|---|---|
+| C1 | A hit a shield soaks whole | Only the shield's number, no `0`. A `0` shows only when no shield took a whole point of the hit | The `0` teaches "this tower cannot scratch this enemy" (Q14), which is false of a hit a shield ate; on the budget's board 278 of 462 hits a second are such zeros | One line in `DamageFigures.of` |
+| C2 | Counters and the density rule | A counter has its own cap per region (`counters`), is admitted only when it would first show, never leaves early, and keeps summing unseen until there is room. Every drawn number, counters included, counts under the fixed ceiling of All | 49 of 57 enemies are under periodic damage at once on the budget's board: uncapped counters alone are a wall | `counters=off` |
+| C3 | Where a counter sits | Beside the lane: under the body and its bars where the lane runs across, right of the body where it runs up or down, sliding between the two as the lane turns | The one side the enemy behind in the lane does not walk into | Two constants in `DamageNumbers` |
+| C4 | Paint order | Numbers are painted above everything on the board, a nuke's cloud and an Aerie's birds included, at a new top height | A number reports the hit the cloud pictures; under it the number is lost | One case in `DrawHeight.of` |
+
+Also: the size share starts at 16% of a cell, not the 22% the mocks' "7 board px" suggested, because that was a
+font's size and its digits stand about 0.72 of it; at 2x a regular digit stands 10 screen px and a crit's 16, against
+the mock's 10 and 15 (`docs/art/numbers.png`).
+
+### The fixed ceiling and the performance it costs
+
+At most 80 numbers are on screen at once in any mode (`DamageNumbers.MOST_ON_SCREEN`). On the harness's board the
+peak reached 80 in All and 66 in Auto, and the costs stayed inside the allowances measured against two runs without
+numbers (p99; this machine is over every budget even without numbers, so the figures are judged by difference):
+
+| Line | Without numbers (2 runs) | All | Auto | Off, built |
+|---|---|---|---|---|
+| Tick | 4.31, 4.43 ms | 4.42 ms | 4.19 ms | 4.36 ms |
+| Frame build | 3.93, 4.32 ms | 4.12 ms | 3.87 ms | 3.95 ms |
+| Frame allocation | 698, 696 KB | 707 KB | 702 KB | 698 KB |
+| Paint at 1x | 30.8, 31.9 ms | 31.0 ms | 31.8 ms | 30.4 ms |
+| Paint at 2x | 66.5, 68.1 ms | 69.1 ms | 66.8 ms | 66.2 ms |
+| Signals' share of the 2x paint | 6.09, 6.43 ms | 7.00 ms | 6.40 ms | not timed |
+
+The harness builds one frame per tick, so a frame that drains sixteen ticks of hits at super fast is not measured;
+the hit feed holds at most 512 hits a frame.
+
+### What the headless review found
+
+Rendered with `PreviewBoard` on The Amber Hive. Its combat draws from an unseeded random, so the counts below are one
+run's, not measurements.
+
+- **Early game** (`floating-damage-numbers-art/built-early.png`, at 0.5x, 1x and 2x): every hit shows; a crit is set
+  apart by size and weight (half again as tall, on `docs/art/numbers.png`), not only by colour; the counter of a burn sits right of its enemy in the lane that runs up,
+  apart from the hit's number above the head.
+- **A counter's hand-over** (`built-counter-handover.png`, 6x, frame by frame): in a lane that runs up, an enemy that
+  dies mid-count leaves its total rising where its counter stood, and the next enemy walks into that spot and starts
+  its own counter there: for a few frames the two overprint. C3's side is free of the enemy behind, not of the total a
+  dead enemy leaves.
+- **A swarm under blasts** (`built-swarm-all-auto.png`): All is a wall of 7s and 13s over the swarm, 33 to 40 numbers
+  at its peak; Auto shows 3 to 8 there, mostly counters, and most of the blast goes unnumbered: the default caps per
+  enemy and region do the thinning, as Q8's note expects. A counter can read `0` while its damage over time is under
+  half a point.
+- **Late game, each shape** (`built-shapes.png`, the swarm's peak under each typed line, and the default at fast and
+  super fast): the board cap and the share of max health thin the swarm little (8 to 23 numbers); per region and the
+  default thin it most; per enemy at 1 leaves one number over each enemy hit.
+- **Shields, burning, invisible, pause** (`built-edge-cases.png`): a hit a shield ate whole shows the smaller yellow
+  shield number alone (C1); paused for two seconds, every number finishes and every counter leaves; switching to Off
+  clears the board at once, and back on starts from nothing.
+- Not rendered headless: an armored enemy taken down to `0` on a quiet board, a boss under a crowd, the whole reach
+  of an Obelisk, and a Physical number over a burning enemy caught mid-rise (the burning still has none in the air).
+  They are for the live review.
+
+### What stays for the requester
+
+Whether the numbers read in motion in a real window; when the screen first feels busy; the choice of shape and its
+numbers (Q7, Q8); the size share and the least height; whether C1 to C4 stand; the counter's gap; the hand-over
+overlap above; and the harness at the settings the review chooses.
 
 ## Sources
 

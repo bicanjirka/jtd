@@ -309,8 +309,8 @@ burning through a freeze. Selling a tower fades out every zone it left, as a wav
 A hit's damage rises from the enemy it struck, in the tint of its type (orange physical, blue magic): what it took
 after shields, armor and resist, in whole points, overkill included. A hit that did nothing shows `0`, the sign that
 a tower cannot scratch its target; a hit a shield soaked whole shows only the shield's own number, smaller and in
-the shield's colour. Damage over time (a burn, a poison, a field) is not a number per tick but one counter under the
-enemy that adds up while it keeps burning and stays a moment after. A crit's number is larger.
+the shield's colour. Damage over time (a burn, a poison, a field) is not a number per tick but one counter beside the
+enemy, clear of its lane, that adds up while it keeps burning and stays a moment after. A crit's number is larger.
 
 The header's damage numbers button and `n` switch them between Off, Auto and All. All shows every hit up to a fixed
 ceiling on screen. Auto starts as All and shows fewer as the board fills, crits and kills first, the largest hits
