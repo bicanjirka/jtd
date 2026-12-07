@@ -1,18 +1,19 @@
 # Feature Request: Floating damage numbers
 
-> **Status: draft 1, not ready for planning.** This is the first draft. Every ❔ below needs the requester's
-> answer before planning starts, and the density question (§ "Keeping late game readable") needs a live UX
-> review on a prototype before its numbers can be written down.
+> **Status: ready for planning.** Draft 1 was reviewed against the code on Dec 7 2026: its facts were checked and
+> corrected, real hit rates were measured, the looks were mocked to scale, and the requester answered every product
+> and look question. Two questions stay open on purpose, Q7 and Q8: the density rule's shape and numbers, which the
+> requester decides in a live review that is a phase of the plan.
 
 ## Where we are
 
-- ✅ Settled: what the requester asked for (section "Decisions made").
-- ❔ Open: everything under "Open questions". Each lists two options, ⭐ marks the preferred one.
-- Next session, in this order:
-  1. Answer Q1-Q6, the product calls that need no prototype.
-  2. Decide whether the density review (Q7-Q9) runs on a throwaway prototype before planning, or as the first
-     phase of the plan, with its numbers filled in during implementation.
-  3. Fold the answers in, mark this request ready, then plan it.
+- ✅ Settled: everything under "Decisions made". Each records what was picked, why, and what was turned down.
+- ❔ Open: Q7 and Q8 under "Open questions", with a starting point each for the review.
+- Next, in this order:
+  1. Plan it. The plan builds the numbers with every density parameter on a dev-panel control, and has the live
+     review as one of its phases.
+  2. After the review, its outcome (the shape and its numbers) is written back here as decisions before the
+     feature is called done.
 
 Status marks: ✅ settled, ❌ dropped, ❔ needs the requester's answer.
 
@@ -21,39 +22,61 @@ Status marks: ✅ settled, ❌ dropped, ❔ needs the requester's answer.
 Each hit shows its damage as a number that pops up on the board over the enemy it hit, in the style of World of
 Warcraft. Damage over time shows as one number that keeps counting up while it ticks, in the style of League of
 Legends. Players can see what their towers actually deal against armor, shields and crits, which matters most early,
-when they are learning what works. A new settings menu and a key turn the numbers on and off. Late game, so many
-hits land that showing all of them would bury the board, so the game raises its bar for what is worth a number as
-the board fills. That bar is this request's hard problem.
+when they are learning what works. A header button and a key switch the numbers between Off, Auto and All, and the
+choice is kept between runs. Late game, so many hits land that showing all of them would bury the board, so the game
+raises its bar for what is worth a number as the board fills. That bar is this request's hard problem.
 
 ## Current state (what exists today)
 
 **Where a hit is known**
 - Every hit and every damage-over-time tick ends in one place, an enemy's hit landing. It knows:
   - what reached health, after shields, armor, resists, plating and insulation, capped at what was left;
-  - what a shield absorbed, and the overkill;
+  - what a shield absorbed, and the overkill (what the hit was worth past the health that was left);
   - the damage type (Physical or Magic) and whether it crit;
-  - whether it was a hit or damage over time;
+  - whether it was a hit or periodic damage;
   - which attack it came from.
 - A dodged hit deals nothing and never reaches that point. Dodges already show their own mark.
 - Damage is held in hundredths of a point; the player reads whole points (`docs/GAMEPLAY.md`, the info pane).
-- Only hits crit. Damage over time, streams and fields never do (`docs/GAMEPLAY.md` "Crits and dodges").
+- Only hits crit (`docs/GAMEPLAY.md` "Crits and dodges").
+- **"Damage over time" is wider than burns.** The game knows two kinds of delivery, a hit and periodic damage.
+  Periodic is everything that ticks: a burn, poison or bleed, a ground zone, the Scorcher's stream (it pours fuel into
+  a burn), and the Obelisk's damage a second. So a bare Scorcher or Obelisk shows no hit numbers at all, only
+  counters, and an enemy walking through an Obelisk's reach is under periodic damage the whole way.
+- Two things already report real damage: a placed tower's Wave DPS row in its info pane, and the dev panel's Observe
+  trace (every hit with each reduction step, for one enemy).
 
 **How a hit is drawn today**
 - An enemy remembers only *the tick* it was last hit, crit, dodged or shielded, not how hard. The crit spark and the
-  miss mark are drawn from that tick for a short window. The memory goes with the enemy when it dies, so nothing
-  about the killing blow outlives its target.
+  miss mark are drawn from that tick for a short window.
+- A dead enemy stays on the board while its body fades: 0.3 s of game time for a Grunt, up to 0.9 s for a Boss. Its
+  memory is readable that long, then it goes with the enemy. Nothing about the killing blow outlives the fade.
 - Nothing draws text on the board. A grey "miss" word did until the visual revamp replaced it with a symbol, a shot
   whipping past and a puff of dust (commit `8ed49f70`, Dec 2 2026). Digits on the board bring text back where it was
   removed on purpose.
 - `docs/UI.md` §3.1: the board is the quietest surface, because the board is where the player reads the game.
   §3.3: colour is never the only signal. §3.6: reuse before adding a colour. Physical orange `#E69646` and Magic
   blue `#5ABEFF` are already text colours "on every surface".
-- Every text takes `Hud.font`, the logical Dialog font, at a size from the type scale (`docs/UI.md`). The UI must look
-  identical on every OS.
+- `docs/UI.md` §8.11: what is drawn for the player rather than as a thing on the board (bars, badges, pips) is flat,
+  faces the viewer, takes one fixed light and has a crisp dark edge, the same on every level. A number is such a
+  symbol.
+- Orange is already busy on an enemy: burn's flames, the Scorcher and "damage over time" share the hue next to
+  Physical's (`docs/UI.md` §6). A Physical number over a burning enemy is orange on orange (mock sheet 1).
+- Every text takes `Hud.font`, the logical Dialog font, at a size from the type scale (9, 11, 12, 15, 19, 30). The UI
+  must look identical on every OS.
+- Round an enemy, every side is already in use: the rank badge, status signs and the crit spark above it, the miss
+  mark beside it, the health, shield and cast bars under it.
+
+**How big things are**
+- A cell is 32 board pixels. A Grunt's body is about 16 across, and enemies in a tight group walk about 22 apart.
+- **The board's zoom follows the window**: it fits the board to its room, never under 0.5x. The built-in boards are
+  287 to 639 board pixels wide and the window opens 740 pixels tall, so the board is usually shown enlarged. 1x and
+  2x are only the two zooms the performance harness measures.
+- Lanes run in every direction. In a lane that runs up the screen, the space above an enemy is the next enemy (mock
+  sheet 5).
 
 **How many hits there are**
 - 20 ticks a second at normal speed. Fast is about 3.3x that and super fast about 16.7x (`TickSpeed`).
-- Damage over time lands **every tick**: one landing per effect per enemy, 20 a second. A number per tick is not
+- Periodic damage lands **every tick**: one landing per source per enemy, 20 a second. A number per tick is not
   possible, which is why damage over time has to count up rather than pop.
 - Mortar blasts hit everything in their radius. Arcs, ricochets and splashes add hits beside the main target.
 - Fire rate from content peaks around +100-140% on a fully stacked Sniper. +900% is only the stat's cap and the
@@ -61,56 +84,117 @@ the board fills. That bar is this request's hard problem.
 - Swarm slots split one enemy into many small ones, so a late wave can fill a lane with dozens of targets.
 - An enemy's health spans more than an order of magnitude: a Walker has 75 as a Grunt and 2400 as a Boss, and Tough
   doubles it. A fixed "big hit" threshold in points means something different on every rank.
+- Measured on Dec 7 2026 with counters in the hit landing, per second of game time in which an enemy was on the
+  board. Each cell reads: the median second / nine seconds in ten are under / 99 in 100 are under / the worst second.
+  At fast, a second on screen holds 3.3 of these; at super fast, 16.7.
+
+  | In one second of game time | A winning play of Iron Crossing (7 towers) | Every cell a tower (186 towers) |
+  |---|---|---|
+  | Hits landed | 3 / 15 / 60 / 161 | 52 / 150 / 280 / 462 |
+  | of them crits | 0 / 1 / 2 / 3 | 0 / 1 / 1 / 1 |
+  | of them taking under half a point of health (most were soaked by a shield) | 0 / 3 / 10 / 16 | 0 / 54 / 163 / 278 |
+  | of them worth 5% of the target's max health or more | 0 / 4 / 49 / 117 | 0 / 14 / 118 / 246 |
+  | of them worth 25% or more | 0 / 0 / 25 / 51 | 0 / 0 / 24 / 56 |
+  | Kills | 0 / 1 / 20 / 41 | 0 / 3 / 24 / 62 |
+  | Enemies alive at once | 6 / 16 / 40 / 57 | 11 / 32 / 79 / 94 |
+  | Enemies under periodic damage at once | 1 / 5 / 21 / 49 | 9 / 25 / 59 / 73 |
+
+  - The play is the balance tooling's best player holding all 15 rounds with no leak. It ends with seven towers
+    (three Obelisks, a Sniper, a Burst, a Mortar and an Aerie) and 40 upgrades. The biggest hit took 130 points off
+    an enemy. The other column is the performance harness's board, which no one plays but which the budgets are
+    measured on; its biggest hit took 410.
+  - **Most of a real game is quiet.** Half the seconds have three hits or fewer. "Show everything" is affordable for
+    nine seconds in ten.
+  - **The crowd comes in bursts**: a blast into a swarm. The worst second has 161 hits and 41 kills.
+  - **Crits are rare** (three a second at most), so "crits always show" costs next to nothing.
+  - **Kills are not rare** in a burst, so "kills always show" alone would put 41 numbers up in a second.
+  - **In a burst nearly every hit is a big share of its target's health**, because a swarm's enemies are small: 117
+    of the worst second's 161 hits took 5% or more. A bar on the share of max health does not thin a swarm.
+  - **On the budget's board, All is hundreds of numbers at once**: 462 hits in the worst second at normal speed, and
+    3.3 times that per second on screen at fast.
 
 **Performance**
 - The budgets in `CLAUDE.md` (p99, largest level, every cell a tower):
+  - tick ≤ 1 ms, which the balance tools' headless plays lean on too;
   - frame build ≤ 2 ms;
   - ≤ 1 MB allocated per frame build;
   - paint ≤ 12 ms at 1x and ≤ 16 ms at 2x.
-- `td.PerformanceHarness` measures them, but its board has no damage-number load yet.
+- The 2x paint is also budgeted by family (ADR 0037). Everything "the player reads" (bars, badges, pips, marks, the
+  selection) is one family with **1 ms** of the 16 between them. Numbers are of that family by its definition.
+- `td.PerformanceHarness` measures all of it, but its board has no damage-number load yet.
 - Text is among the most expensive things Java2D paints.
 
 **Settings and keys**
 - The game has **no settings** of any kind: no options screen, no preferences file. The only things written to disk
-  are dev saves of a game in progress. The header holds the speed buttons; the dev panel holds dev toggles.
+  are dev saves of a game in progress, in a `saves` folder beside where the game was started. The header holds the
+  speed buttons; the dev panel holds dev toggles.
 - Taken keys (`docs/GAMEPLAY.md` "Controls"):
   - `q`-`u` select a tower; `0`-`4` buy nodes; `1`-`9` start a level on the menu;
   - `Space`/`p` pause; `d` `f` `g` set the speed; `m` goes to the menu; `z` restarts the wave;
   - `Delete` sells; `Enter` and `Esc` answer a question; `Ctrl`+`Shift`+`D` opens the dev panel.
-- The dev panel's keys are on `Alt`. Every button shows its key on a chip.
+- The dev panel's keys are on `Alt`; `Alt`+`N` skips a wave. Plain `n` is free.
+- Every button shows its key on a chip. A key with no button has nowhere to show its chip.
 
 **Hidden information**
 - An invisible enemy is drawn as a pale silhouette whose signs show faint, with no health bar. Area damage and
-  damage over time still reach it.
+  damage over time still reach it. Clicking it still shows its live health in the info pane, so its health is not
+  hidden, only its bar.
 
 ## What this feature adds
 
 - **A number per hit, WoW style.** Each hit that qualifies (see the density section) shows its own number over the
-  enemy it hit. The number rises and fades. Numbers don't merge: two hits are two numbers, each on screen for its
-  whole life. A crit's number is bigger and stands out from a plain hit without relying on colour alone.
-- **A counting number for damage over time, LoL style.** While damage over time ticks on an enemy, one number counts
-  up beside it. When the ticking stops, the number finishes and fades.
+  enemy it hit. Numbers don't merge: two hits are two numbers, each on screen for its whole life.
+  - It counts what the hit was worth after shields and armor, in whole points, overkill included. A hit worth less
+    than half a point shows "0".
+  - What a shield took shows as its own smaller number in the shield's tint.
+  - It starts at the body's edge and rises up the screen while it fades, in its damage type's colour. Neighbours and
+    repeats are nudged apart so two never start on the same spot.
+  - A crit's number is larger and heavier; the crit spark stays as it is.
+  - An invisible enemy's numbers are drawn faint, like its other signs.
+- **A counting number for damage over time, LoL style.** While periodic damage lands on an enemy, one counter beside
+  it counts up, for all of it together, in the colour of the damage type that dealt most. It runs for as long as the
+  damage keeps coming and floats off after a short gap without any.
 - **Numbers outlive their enemy.** The killing blow's number stays on screen after the enemy is removed.
-- **A settings menu.** It is the game's first. In v1 it holds at least the damage-number setting, and the setting
-  persists between runs.
-- **A key** that switches the numbers between their modes from the board, shown on a chip like every other key.
-- **An adaptive density rule**: early game shows every number; late game raises the bar so the board stays
+- **Numbers live in screen time.** A number lasts as long on screen at every game speed. Paused, the numbers in the
+  air finish and fade.
+- **One look.** Every number has a crisp dark edge. Its size is a share of the cell, so it grows with the board, but
+  never under a readable size on screen.
+- **A header button and the `n` key.** The button sits beside the speed buttons, shows the current mode and carries
+  the key's chip; both cycle **Off**, **Auto** and **All**. Auto is the default and is the adaptive rule below. All
+  shows every hit up to a fixed board-wide ceiling that exists only to hold the paint budget. The choice is kept
+  between runs.
+- **An adaptive density rule** (Auto): early game shows every number; late game raises the bar so the board stays
   readable. See the next section.
 
 Out of scope for v1:
-- numbers for heals, shield gains, money or lives;
-- damage meters or per-tower totals;
-- numbers in the tower or enemy info panes.
+- a settings menu: it is added with the second setting;
+- numbers for heals, shield gains, regeneration, health turned back, money or lives;
+- words on the board ("immune", "absorbed", "miss");
+- damage meters or per-tower totals beyond the Wave DPS row that exists;
+- numbers in the tower or enemy info panes, and in the panels' previews of enemies.
 
 ### Keeping late game readable
 
-This is the open design problem and the reason this request is a draft. The requester's direction:
+This is the open design problem. The requester's direction:
 
 - **Early game shows everything**, because that is when the player needs to learn what a hit is worth.
 - **Late game must not crowd**, so the bar for what earns a number rises when there is too much text.
 - Where the bar rises, and by how much, is for a **live UX review** to decide, not a guess written here.
 
-What the rule has to answer, each as a product question (Q7-Q9 below):
+What the measurements and the mock sheets add:
+
+- **"Everything" already needs room early.** One blast into five enemies is five numbers side by side; they fit
+  only because a three-digit number is narrower than the gap between two enemies (mock sheet 5).
+- **Three hits in the air per enemy is already a wall** (mock sheet 6). The limit that matters is local: numbers
+  crowd where they overlap, not when the board's total is high.
+- **Since numbers never merge and never leave early, the rule can only act when a number is born**: a hit either
+  earns its number then or never shows.
+- **Numbers live in screen time, so the rule counts what is on screen.** At fast the same game puts 3.3 times as
+  many hits in front of the player each second, and the bar rises by itself.
+- **The paint budget sets a ceiling of its own**, whatever the review prefers: all numbers on screen share 1 ms at
+  2x with every bar and badge.
+
+What the rule has to answer, each as a product question (Q7, Q8):
 
 1. **What "too many" is.** A count of numbers on screen at once, or numbers started per second. Is it counted over
    the whole board, per screen region, or per enemy?
@@ -126,136 +210,185 @@ Shapes the review should try (a menu to choose from, not a design):
 | Board cap | At most N numbers on screen; past N, only hits above a rising threshold | One number to tune | A busy lane steals numbers from a quiet one |
 | Per region | The board is cut into regions, each with its own cap and threshold | Every part of the board keeps some numbers | Region edges can show; more to tune |
 | Per enemy | Each enemy shows at most K live numbers; extra small hits are skipped | Focus stays on what is being hit | A swarm of 40 small enemies is still 40×K |
-| Share of max health | A hit earns a number if it takes at least X% of its target's max health; X rises with load | Means the same on a Grunt and a Boss | Chip damage on a Boss never shows, which may hide what the player needs to see |
-| Crits and kills always | Whatever the bar, a crit and a killing blow always show | Keeps the moments that matter | Late crits are common, so this alone may crowd |
+| Share of max health | A hit earns a number if it takes at least X% of its target's max health; X rises with load | Means the same on a Grunt and a Boss | Chip damage on a Boss never shows, which may hide what the player needs to see. Does not thin a swarm (measured) |
+| Crits and kills always | Whatever the bar, a crit and a killing blow always show | Keeps the moments that matter | Crits are few (measured), but a blast into a swarm is dozens of kills at once |
 
 These combine. For example: crits and kills always show; any other hit needs a rising share of max health; a cap
 per region backs both up.
 
 The review answers with numbers in this request: N, K, the regions, X, and how fast the bar rises and falls.
 
+### Mock sheets
+
+In `floating-damage-numbers-art/`, drawn to scale over real board renders (a dark-floored level and the
+lightest-floored one) with the HUD's own font. They are stills: they show size, colour, edge and crowding, not
+motion. Each shows the options that were weighed; "Decisions made" says which was picked.
+
+| Sheet | Shows | Decided |
+|---|---|---|
+| `damage-numbers-look.png` | 1: no edge, soft shadow, crisp dark edge, on both floors. 2a: digits sized in board pixels at 1x and 2x. 2b: digits sized in screen pixels at 1x and 2x | Q10, Q11 |
+| `damage-numbers-crit-and-counter.png` | 3: three ways to mark a crit. 4: a counter per type against one counter, in a column and in a row of enemies | Q5, Q9 |
+| `damage-numbers-crowding.png` | 5: one blast into five enemies, in a row and in a column. 6: three towers on the same five enemies, All against Auto | Q12; for the review of Q7, Q8 |
+
 ## Interconnections
 
 - **Visual revamp** (`docs/features/shipped/FEATURE-*-visual-revamp.md`): the board moved to calm, flat, symbol-only
   signals, and dropped the "miss" word. Damage numbers are the one place text comes back. Their look has to sit
-  inside that direction (`docs/UI.md` §3) and gets the same once-over review as the revamp's art.
-- **Crit spark and miss mark**: a crit already has a spark. Should a crit number replace it, or show beside it?
-  (Q5)
-- **Settings menu**: the first settings anywhere. Whatever menu this adds is where later settings go, such as
-  sound, a UI scale or colour-blind palettes, so its place in the UI is a decision that outlives this feature (Q2).
+  inside that direction (`docs/UI.md` §3 and §8) and gets the same once-over review as the revamp's art.
+- **Crit spark and miss mark**: both stay as they are; a crit's number shows with its spark.
+- **Settings**: this is the first setting anywhere, and the first thing the game keeps between runs besides dev
+  saves. A settings menu is put off until a second setting exists (sound, a UI scale, colour-blind palettes); what
+  this feature leaves behind is the kept choice, which that menu will show too.
 - **Dev panel**: playtesting needs a way to reach late game fast (it already has jump-to-wave, saves and enemy
-  health %). The density review depends on it.
+  health %). The density review depends on it, and its parameters sit there until the review fixes them.
+- **Balance tools**: they play whole levels headlessly, thousands of rounds. Whatever a hit records for its number
+  is recorded there too, with no board to show it.
 
 ## Constraints and open risks
 
 - **Performance.** Text paint is costly, and late game is exactly when the most hits land. The budgets are binding,
-  and the harness has no damage-number load yet, so the feature must add one. The density rule is also the
-  performance rule: whatever crowds the screen also blows the budget.
-- **Game speed.** At super fast, about 17 times as many hits land per real second. Do numbers live in game time
-  (they fly by in a blink at super fast) or in screen time (they pile up 17 times deeper)? (Q6)
+  numbers share the smallest paint share on the board (1 ms at 2x), and the harness has no damage-number load yet,
+  so the feature must add one, in Auto and in All. The density rule is also the performance rule: whatever crowds
+  the screen also blows the budget.
+- **Recording a hit must cost close to nothing**, on a tick whose budget is 1 ms and in headless plays where nobody
+  looks. Today an enemy nobody observes keeps no record of a hit beyond the tick it landed.
+- **The frame build remembers nothing between frames** (ADR 0027): a moment is a tick stamp its owner keeps, and the
+  frame is built from scratch. One exception is recorded, the Nuke's light (ADR 0036), for a rule no tick stamp could
+  carry. Two things this request asks for have no owner today: a number that outlives its enemy past the fade, and
+  a counter's running total. Where they live is planning's question; if it is the frame build, that is a second
+  recorded exception.
+- **Every moment runs on the tick clock** (`td/ui/CLAUDE.md` "Two clocks"); the wall clock is for idle life and for
+  the answer to a player's act. A moment a tower keeps lives 3 s of game time, which is 0.18 s at super fast. Numbers
+  in screen time (decided, Q6) break this rule, so the plan records the exception and why.
 - **Threading.** Hits happen on the game loop, and the frame is built on the same thread, so no new hand-off is
-  needed. The settings menu lives on the EDT, so the setting crosses threads by the rules in `CLAUDE.md`
-  "Threading".
+  needed. The button lives on the EDT, so the mode crosses threads by the rules in `CLAUDE.md` "Threading".
 - **The engine stays headless.** The engine owns what a hit dealt; whether a number is drawn is the UI's business.
-  The setting must not change what the game decides.
-- **Hidden information.** A number must say no more than the player may know. It shows what reached health, which
-  the health bar already shows. Numbers over an invisible enemy, the shield's share, and overkill are decisions
-  (Q4).
+  The mode must not change what the game decides, and neither may a number's nudge: nothing drawn may draw from the
+  game's shared random.
+- **Hidden information.** A number must say no more than the player may know. What a hit took is already in the
+  info pane, for invisible enemies too. Overkill tells how much more the hit was worth, which the tower's own pane
+  rows already say.
 - **OS independence.** Digits must look the same on every OS. The logical Dialog font maps to a different face on
-  each.
-- **Zoom.** The board paints at 1x and 2x. Numbers must stay readable at both, and the 2x budget is the tighter one
-  in practice.
+  each, with different digit widths.
+- **Zoom.** The board is drawn at whatever zoom fits the window. Every other mark on it is sized as a share of the
+  cell; numbers are too, down to a floor on screen (decided, Q11). Under that floor the numbers stop shrinking while
+  the board goes on, so a small window crowds sooner. The 2x budget is the tighter one in practice.
+- **Orange on orange.** A Physical number over a burning enemy sits on flames of nearly its own hue. The dark edge
+  is what separates them; the look review checks this case.
+- **Lanes that run up the screen.** A rising number passes over the enemy ahead. The review checks this case too.
+- **Saves.** A save holds a game between rounds; numbers in the air are not part of it, and the mode belongs to the
+  player, not to a saved game.
 - **Tests (ADR 0025).** The figure a number shows is a figure the player decides on, so a test proves it equals
-  what reached health. The density rule decides what the player sees, so its selection gets tests on plain
-  values. Looks, motion and font get a `PreviewBoard` check and no test.
+  what the hit was worth, overkill, shield share and the "0" included. The density rule decides what the player
+  sees, so its selection gets tests on plain values. Looks, motion and font get a `PreviewBoard` check and no test.
 
 ## Decisions made
 
+From the request, before the review:
+
 - ✅ Every hit gets its own number, WoW style. Numbers are never merged per enemy.
 - ✅ Damage over time is one number per enemy that counts up while it ticks, LoL style.
-- ✅ A settings menu is added, and it holds the damage-number setting.
-- ✅ A key shortcut toggles the numbers.
+- ✅ A key shortcut switches the numbers.
 - ✅ Early game shows all numbers. Late game raises the "big hits only" bar on the fly, per enemy or per screen
   region, so the board doesn't crowd.
 - ✅ How many numbers is too many is decided by the requester in a live UX review, not fixed in advance.
 - ✅ The request includes live testing and a UX review (see "Live testing and UX review").
+- ❌ A settings menu that holds the damage-number setting. Overturned on Dec 7 2026 by Q2: no menu in v1.
+
+Answered by the requester on Dec 7 2026. Each line: what was picked, why, and what was turned down.
+
+- ✅ **Q1 Modes.** Off, Auto (the adaptive rule, the default) and All; the key cycles them. All shows every hit up to
+  a fixed board-wide ceiling that only holds the paint budget. *Why:* All is how a player checks one tower on one
+  enemy, and what the review needs to see where Auto should cut. *Turned down:* On and Off only.
+- ✅ **Q2 Where the control lives.** A button in the header beside the speed buttons, with the key on its chip, that
+  cycles the modes and shows the current one. The choice is kept between runs. No settings menu yet. *Why:* the key
+  needs a button to carry its chip, and that button does all a one-row menu would; the second setting will say what
+  a menu has to hold. *Turned down:* the button with a settings sheet now; a sheet with no button; a setting on the
+  level-select menu only.
+- ✅ **Q3 The key.** `n`. *Turned down:* `h`.
+- ✅ **Q4 What a number counts.** What the hit was worth after shields and armor, in whole points, overkill
+  included. A shield's share shows as its own smaller number in the shield's tint. Invisible enemies get numbers,
+  drawn faint. *Why:* the number teaches what a tower's hit is worth against this enemy; capped at the health that
+  was left, the kill would be the number that under-reports. *Turned down:* what reached health (capped); the damage
+  before shields and armor.
+- ✅ **Q5 A crit's number.** Larger and heavier, and the crit spark stays. Size is the mark that is not colour.
+  *Turned down:* a "!"; the spark's white (it drops the type's colour); the number replacing the spark (the crit
+  would vanish when numbers are off or below the bar).
+- ✅ **Q6 Time base.** Numbers live in screen time. *Why:* on game time the feature is off for anyone who plays at
+  fast. It costs a recorded exception to the two-clocks rule, and numbers fade during a pause instead of freezing.
+  *Turned down:* game time at every speed; game time with no numbers above normal speed.
+- ✅ **Q9 Counters per enemy.** One counter for all periodic damage, in the colour of the type that dealt most.
+  *Why:* at the measured peak 49 of 57 enemies were under periodic damage at once, and a body has no two free
+  sides. *Turned down:* a counter per damage type.
+- ✅ **Q10 Edge.** A crisp dark edge. Not put to the requester: it is the standing rule for every symbol drawn for
+  the player (`docs/UI.md` §8.11), and mock sheet 1 bears it out: on the lightest floor the shadowed digits lose
+  their shape against the path marks. *Turned down:* a soft shadow; no edge.
+- ✅ **Q11 Size.** A share of the cell, like every other mark on the board, but never under a readable size on
+  screen. The mocks use 7 board pixels; the share and the floor are the look review's to set. *Turned down:* a fixed
+  size on screen at every zoom.
+- ✅ **Q12 Where a number sits.** It starts at the body's edge and rises up the screen, with neighbours and repeats
+  nudged apart. *Why:* one rule for every lane, and how numbers read in every game. *Turned down:* leaving sideways
+  from the lane.
+- ✅ **Q13 When a counter ends.** It runs for as long as the damage keeps coming and floats off after a short gap
+  without any; it can grow to the enemy's whole health. *Turned down:* closing on a steady beat, which turns one
+  calm number into a stream of pops.
+- ✅ **Q14 A hit that rounds to nothing.** It shows "0": that a tower cannot scratch this enemy is the lesson.
+  Zeros are the first thing the density rule drops. *Turned down:* showing nothing.
+- ✅ **Q15 When the density review runs.** Inside the plan: the numbers are built with every density parameter on a
+  dev-panel control, and the review is one of the plan's phases. *Turned down:* a throwaway prototype before
+  planning, which would be most of the feature built twice.
 
 ## Open questions
 
-Each has two options; ⭐ marks the preferred one.
+For the live review inside the plan. Each has two options; ⭐ marks the reviewer's pick, which is only where the
+review starts.
 
-**Q1 ❔ Modes and default.**
-- A ⭐: three modes: **Off**, **Auto** (the adaptive rule) and **All** (no limit, crowding allowed), default Auto.
-  The key cycles through them.
-- B: two modes, On (adaptive) and Off; the key toggles. Simpler, but leaves no way to see every hit late game.
-
-**Q2 ❔ Where the settings menu lives.**
-- A ⭐: a gear button in the header, beside the speed buttons. It opens a sheet over the board that pauses the game
-  and works from the level-select menu too.
-- B: on the level-select menu only. Cheaper, but it can't be changed mid-level except by the key.
-
-**Q3 ❔ The key.**
-- A ⭐: `n` ("numbers"). It is free, and the key chip already teaches it.
-- B: `h` ("hits"). Also free.
-
-**Q4 ❔ What a number counts, and on whom.**
-- A ⭐: what reached health, in whole points. A shield's share shows as its own small number in the shield's tint;
-  overkill is not shown. Invisible enemies get numbers, drawn faint like their other signs.
-- B: the damage before shields and armor. It shows "what my tower hit for", but disagrees with the health bar and
-  hides what armor took.
-
-**Q5 ❔ A crit's number and the crit spark.**
-- A ⭐: both. The spark stays, and the number is larger and carries a mark that is not colour (a "!" or a heavier
-  weight).
-- B: on a number, the number replaces the spark. Cleaner, but then the crit disappears when numbers are off or below
-  the bar.
-
-**Q6 ❔ Time base at fast speeds.**
-- A ⭐: numbers live in screen time, so they are readable at any speed. The density rule counts on screen, so at
-  super fast the bar simply rises.
-- B: numbers live in game time, so they rush by at super fast; readable only at normal speed.
-
-**Q7 ❔ What "too many" is counted over.** Answered in the review.
+**Q7 ❔ What "too many" is counted over.**
 - A ⭐: per screen region, with a board-wide ceiling as a backstop.
 - B: per enemy only.
+- Starting point: an enemy carries at most two rising numbers; a region the size of a few cells holds a handful;
+  the board-wide ceiling is whatever the paint share allows.
 
-**Q8 ❔ Who keeps a number when over the limit.** Answered in the review.
-- A ⭐: crits and kills always; any other hit needs a rising share of its target's max health.
+**Q8 ❔ Who keeps a number when over the limit.**
+- A ⭐: crits always; kills come first but stay under the local cap; any other hit needs a rising share of its
+  target's max health.
 - B: the biggest hits in points win.
-
-**Q9 ❔ How a damage-over-time counter behaves.**
-- A ⭐: one counter per enemy per damage type (at most a Physical and a Magic counter, in their own colours). It
-  stays while ticking and floats off a moment after the ticking stops. The density rule can drop a small counter
-  but never restarts one mid-count.
-- B: one counter per enemy for all damage over time, coloured by whichever type dealt most.
-
-**Q10 ❔ Readability floor.** Do numbers take a dark outline (the usual answer in other games) or a soft shadow,
-given that the board is calm and flat? To be settled on a `PreviewBoard` render of both.
+- From the measurements: crits can be unconditional, at three a second at most. Kills cannot: one blast into a swarm
+  is 41 kills in a second. And the share of max health thins the hits on a big enemy but not a swarm, where every
+  hit is a big share. So in the case that actually crowds, only the local cap of Q7 does the work; the share decides
+  who goes first under it. B would hide every hit on small enemies as soon as one big enemy is on the board.
 
 ## Live testing and UX review
 
-Run with the requester, on a build that has a dev-panel control for the density parameters (or constants that are
-quick to change), before those parameters are written into this request:
+Run with the requester as a phase of the plan, on a build that has a dev-panel control for the density parameters,
+before those parameters are written into this request:
 
 1. **Early game, normal speed**, first waves of a short level with a few towers: every hit shows. Do the numbers
-   read at 1x and 2x? Does a crit stand out without colour? Does the counting number read as damage over time?
+   read in a small window and a large one? Does a crit stand out without colour? Does the counter read as damage
+   over time, and apart from a hit's number?
 2. **Mid game**, a mixed build with a Mortar and burn: when does the screen first feel busy? Note the count on
    screen and the numbers per second at that moment.
-3. **Late game**, the largest level reached by jump-to-wave or a dev save, every cell a tower, at normal, fast
-   and super fast: try each shape from the "Keeping late game readable" table. The requester picks one, then
-   tunes N, K, X and the bar's rise and fall.
+3. **Late game**, the largest level reached by jump-to-wave or a dev save, at normal, fast and super fast: try each
+   shape from the "Keeping late game readable" table. The requester picks one, then tunes N, K, X and the bar's rise
+   and fall. Then the same with every cell a tower, which is the board the performance budget is measured on.
 4. **Edge cases**:
-   - a swarm wave;
+   - a swarm wave under a blast, which is the measured worst case;
    - a boss under a crowd of small enemies;
    - a shielded enemy;
+   - an enemy whose armor takes hits down to "0";
    - an invisible enemy under area damage;
-   - an enemy killed while its damage-over-time counter is mid-count;
-   - toggling the key mid-wave.
-5. **Performance**: the harness with a damage-number load at the chosen settings, at 1x and 2x, within budget.
-6. **Settings**: change the mode in the menu, restart the game, and check the mode was kept.
+   - a lane that runs up the screen, where numbers rise over the enemy ahead;
+   - an enemy that walks the whole reach of an Obelisk, and one that only burns;
+   - an enemy killed while its counter is mid-count;
+   - a Physical number over a burning enemy;
+   - pausing with numbers in the air;
+   - switching modes with the key mid-wave.
+5. **Performance**: the harness with a damage-number load in Auto at the chosen settings and in All, at 1x and 2x,
+   within budget and within the signals' share.
+6. **Persistence**: change the mode, restart the game, and check the mode was kept.
 
-The review's outcome (the shape, its numbers, the outline) goes into this request as decisions before it is marked
-ready.
+The review's outcome (the shape and its numbers, and the size share and floor) goes into this request as decisions
+before the feature is done.
 
 ## Sources
 
