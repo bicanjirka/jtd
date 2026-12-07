@@ -134,6 +134,7 @@ The UI is one package per subject, each importing only those above it in this ta
 | `td.ui.being` | the beings' painter: a being's masses, how they are painted, and the pictures kept of them |
 | `td.ui.enemy` | an enemy's frame builder, looks, sprites and painters |
 | `td.ui.tower` | a tower's builders, works, sprites and art; its projectiles, effects and zones |
+| `td.ui.number` | which hits earn a damage number, the numbers in the air, their painter |
 | `td.ui.control` | the controls panels are made of |
 | `td.ui.sheet` | an info sheet's text, layout and pane; tooltips and the question popup |
 | `td.ui.upgrade` | the upgrade tree: plan, layout, painter and panel |
