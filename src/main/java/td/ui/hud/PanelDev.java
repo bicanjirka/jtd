@@ -3,6 +3,7 @@ package td.ui.hud;
 import td.dev.CellReadout;
 import td.dev.DevControls;
 import td.ui.control.HudControls;
+import td.ui.number.DamageNumberTuning;
 import td.ui.paint.Hud;
 import td.ui.sheet.TooltipLayer;
 import td.util.ThreadConfined;
@@ -49,6 +50,7 @@ public class PanelDev extends JPanel implements CellReadout {
     private final DevSpawnSection spawn;
     private final DevSelectedSection selected;
     private final DevBoardSection board;
+    private final DevNumbersSection numbers;
 
     private DevControls dev;
 
@@ -65,12 +67,14 @@ public class PanelDev extends JPanel implements CellReadout {
         this.spawn = new DevSpawnSection(controls, this.shortcuts, status);
         this.selected = new DevSelectedSection(controls, this.shortcuts, status);
         this.board = new DevBoardSection(this.shortcuts);
+        this.numbers = new DevNumbersSection(this.shortcuts, status);
         this.section(0, "Economy", this.economy.component());
         this.section(1, "Level", this.level.component());
         this.section(2, "Speed", this.speed.component());
         this.section(3, "Spawn", this.spawn.component());
         this.section(4, "Selected", this.selected.component());
         this.section(5, "Board", this.board.component());
+        this.section(6, "Numbers", this.numbers.component());
 
         this.refresh();
     }
@@ -129,6 +133,12 @@ public class PanelDev extends JPanel implements CellReadout {
     public void onInfoText(Consumer<String> listener) {
         this.board.onInfoText(listener);
         this.spawn.onInfoText(listener);
+        this.numbers.onInfoText(listener);
+    }
+
+    /** Called with the damage numbers' tuning the Numbers row's knobs are set to; it lasts the run only. */
+    public void onNumbersTuning(Consumer<DamageNumberTuning> listener) {
+        this.numbers.onTuning(listener);
     }
 
     /** Called when Esc leaves a field, so the board's keys work again. */

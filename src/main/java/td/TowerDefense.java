@@ -148,6 +148,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.dev().onSaveGame(() -> this.currentLevel.ifPresent(level -> this.devSession.save(level.name())));
         this.screen.dev().onLoadGame(() -> this.currentLevel.ifPresent(level -> this.devSession.load(level.name())));
         this.screen.dev().onCellGrid(this.boardRenderer::setCellGridShown);
+        this.screen.dev().onNumbersTuning(this.boardRenderer.damageNumbers()::setTuning);
         this.screen.dev().onInfoText(this::setInfoText);
         this.screen.dev().onReleaseFocus(this::requestFocusInWindow);
         new KeyEventRouter(

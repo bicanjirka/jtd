@@ -1,0 +1,87 @@
+package td.ui.hud;
+
+import td.ui.control.HudButton;
+import td.ui.control.HudTextField;
+import td.ui.number.DamageNumberTuning;
+import td.ui.number.TuningReading;
+import td.util.ThreadConfined;
+
+import javax.swing.JComponent;
+
+import java.awt.event.KeyEvent;
+import java.util.function.Consumer;
+
+import static td.ui.hud.DevParts.button;
+import static td.ui.hud.DevParts.row;
+import static td.ui.hud.DevShortcuts.alt;
+import static td.ui.hud.DevShortcuts.altShift;
+
+/**
+ * The dev panel's Numbers row: the damage numbers' density and look as typed knobs, {@code enemy=2 region=5}, for the
+ * live review to turn without a rebuild. The tuning lasts the run only.
+ */
+@ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
+final class DevNumbersSection {
+
+    private final HudTextField knobs = new HudTextField("", 26);
+    private final Consumer<String> status;
+    private final JComponent component;
+
+    private DamageNumberTuning tuning = DamageNumberTuning.defaults();
+    private Consumer<DamageNumberTuning> onTuning = _ -> {
+    };
+    private Consumer<String> onInfoText = _ -> {
+    };
+
+    DevNumbersSection(DevShortcuts shortcuts, Consumer<String> status) {
+        this.status = status;
+        this.knobs.setGhostText("enemy=2 region=5 ceiling=10 ...");
+        HudButton apply = button("Apply", this::apply);
+        HudButton show = button("Show", () -> this.onInfoText.accept(this.tuning.listing()));
+        HudButton defaults = button("Defaults", this::restoreDefaults);
+        this.component = row(this.knobs, apply, show, defaults);
+
+        shortcuts.releaseFocusOnEscape(this.knobs);
+        shortcuts.submitOnEnter(this.knobs, apply, this::apply);
+        shortcuts.bind("Numbers", alt(KeyEvent.VK_A), "damage number knobs", this.knobs);
+        shortcuts.bind("Numbers", altShift(KeyEvent.VK_A), "show every knob", show);
+        shortcuts.bind("Numbers", alt(KeyEvent.VK_Z), "knobs back to their defaults", defaults);
+    }
+
+    JComponent component() {
+        return this.component;
+    }
+
+    /** Called with the tuning the knobs are set to. */
+    void onTuning(Consumer<DamageNumberTuning> listener) {
+        this.onTuning = listener;
+    }
+
+    /** Called with the listing of every knob, for the info pane. */
+    void onInfoText(Consumer<String> listener) {
+        this.onInfoText = listener;
+    }
+
+    private boolean apply() {
+        String typed = this.knobs.getText().trim();
+        return switch (this.tuning.reading(typed)) {
+            case TuningReading.Read read -> {
+                this.tuning = read.tuning();
+                this.onTuning.accept(this.tuning);
+                this.knobs.setText("");
+                this.status.accept("Numbers: " + (typed.isEmpty() ? "unchanged" : typed));
+                yield true;
+            }
+            case TuningReading.Refused refused -> {
+                this.status.accept(refused.problem());
+                yield false;
+            }
+        };
+    }
+
+    private void restoreDefaults() {
+        this.tuning = DamageNumberTuning.defaults();
+        this.onTuning.accept(this.tuning);
+        this.status.accept("Numbers: every knob back to its default");
+    }
+}
