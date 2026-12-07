@@ -5,22 +5,37 @@ import td.stat.StatModifiers;
 import td.term.TermText;
 import td.tower.ComposedTower;
 import td.tower.Tower;
+import td.tower.TowerBlueprint;
 import td.tower.TowerFactory;
 import td.tower.TowerRecord;
 import td.tower.TowerStat;
 import td.tower.TowerTally;
 import td.tower.aerie.AerieTower;
+import td.tower.beacon.BeaconMechanic;
 import td.tower.beacon.BeaconTower;
 import td.tower.burst.BurstTower;
 import td.tower.mortar.MortarTower;
+import td.tower.obelisk.ObeliskMechanic;
 import td.tower.obelisk.ObeliskTower;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.sniper.SniperTower;
+import td.tower.upgrade.Mechanic;
+import td.tower.upgrade.MechanicCatalogue;
+import td.tower.upgrade.OwnedMechanics;
+import td.tower.upgrade.UpgradeNode;
+import td.tower.upgrade.UpgradeTree;
 import td.world.GameWorld;
 
 import java.util.List;
+import java.util.function.Supplier;
+
+import static td.tower.upgrade.MechanicCatalogue.entry;
 
 public final class TowerFixtures {
+
+    /** The one node of a tree a test builds a tower's mechanic into. */
+    private static final UpgradeNode ONE_NODE = UpgradeNode.of("test.node", "Test Node", 1);
+    private static final UpgradeTree ONE_NODE_TREE = UpgradeTree.of(ONE_NODE);
 
     private TowerFixtures() {
     }
@@ -60,6 +75,41 @@ public final class TowerFixtures {
 
     public static ComposedTower<BeaconTower> beacon(GameWorld world, int x, int y) {
         return TowerFactory.beacon(world, x, y, world.towers().priceOf(TowerFactory.Type.BEACON));
+    }
+
+    /**
+     * An Obelisk whose tree is one node, bought, that brings {@code mechanic}: a mechanic tested apart from the built-in
+     * tree.
+     */
+    public static ComposedTower<ObeliskTower> obeliskBringing(GameWorld world, int x, int y,
+                                                              Supplier<? extends ObeliskMechanic> mechanic) {
+        TowerBlueprint<ObeliskTower> blueprint = new TowerBlueprint<>(TowerFactory.Type.OBELISK, ONE_NODE_TREE,
+                ObeliskTower.BASE, parts -> ObeliskTower.of(parts, oneNode(mechanic), world.enemies(), world.waves()));
+        return bought(new ComposedTower<>(blueprint, world, x, y, world.towers().priceOf(TowerFactory.Type.OBELISK)),
+                world);
+    }
+
+    /**
+     * A Beacon whose tree is one node, bought, that brings {@code mechanic}: a mechanic tested apart from the built-in
+     * tree.
+     */
+    public static ComposedTower<BeaconTower> beaconBringing(GameWorld world, int x, int y,
+                                                            Supplier<? extends BeaconMechanic> mechanic) {
+        TowerBlueprint<BeaconTower> blueprint = new TowerBlueprint<>(TowerFactory.Type.BEACON, ONE_NODE_TREE,
+                BeaconTower.BASE, parts -> BeaconTower.of(parts, oneNode(mechanic), world.towers(), world.daylight(),
+                world.enemies()));
+        return bought(new ComposedTower<>(blueprint, world, x, y, world.towers().priceOf(TowerFactory.Type.BEACON)),
+                world);
+    }
+
+    /** Fresh mechanics for a tower of the one-node tree, its node bringing {@code mechanic}. */
+    private static <P extends Mechanic> OwnedMechanics<P> oneNode(Supplier<? extends P> mechanic) {
+        return new OwnedMechanics<>(MechanicCatalogue.of(entry(ONE_NODE.id(), mechanic)));
+    }
+
+    private static <T extends Tower> T bought(T tower, GameWorld world) {
+        UpgradePaths.buy(tower, world, ONE_NODE.displayName());
+        return tower;
     }
 
     /**

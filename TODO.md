@@ -83,14 +83,16 @@ first sight, so the figures read stricter than B3's.
 body outline in a few sets (about a third off the Burst's shots), the path marks into the ground's kept picture.
 Profile each with `--jfr` first. Once every family is within its share, make `--gate-shares` the default.
 
-### Tests name built-in nodes to reach their mechanics
+### Tower tests still buy built-in nodes
 
-**Where:** `ObeliskTowerTest` buys Burden, Ward, Gravity, Umbra and Knell; `BeaconTowerTest` and
-`ExperienceAwarderTest` buy Mentor. A tower finds a node's mechanics in its `MechanicCatalogue` by the node's id
-(`ObeliskUpgrades.MECHANICS`), so a node a test builds can't bring one, and these tests break the rule that a test
-never names built-in content.
-**Approach:** let a tower take its catalogue as a collaborator, so a test hands it a fixture node with the mechanic
-under test; then rewrite these tests on fixtures. Touches every tower's blueprint.
+**Where:** `AerieTowerTest`, `BeaconTowerTest` (every light test buys the Lantern), `MortarTowerTest`,
+`SniperTowerTest`, `BurstTowerTest`, `mortar/ShellChanceWordsTest`, `ComposedTowerTest` (High Perch),
+`ui/sheet/TowerSheetTextTest` and `GameEngineTest` buy or name built-in nodes, against the rule that a test never
+names built-in content.
+**Approach:** a kind takes its tree and mechanics from whoever builds it, so a test hands it one node with a
+mechanic it builds (`TowerFixtures.obeliskBringing`, `beaconBringing`); add the kind's factory there and rewrite
+each test on it. A kind whose spec record is package-private (the Beacon's `LightSpec`) needs it public first, and
+`BurstTower.forkOf` reads the built-in tree itself.
 
 Findings from the architecture audits of 2026-09-17, highest-severity first. The threading
 group and the external audit's critical/high/moderate findings have landed; what remains is

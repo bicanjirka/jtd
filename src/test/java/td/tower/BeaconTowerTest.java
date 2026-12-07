@@ -329,7 +329,7 @@ class BeaconTowerTest {
 
     @Test
     void mentorMarksTheLitTowerWithTheLeastXp() {
-        ComposedTower<BeaconTower> beacon = this.beaconWith("Mentor");
+        ComposedTower<BeaconTower> beacon = this.place(TowerFixtures.beaconBringing(this.context, 0, 0, MentorMechanic::new));
         Tower veteran = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
         Tower novice = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
         veteran.earnXp(50);
@@ -340,7 +340,7 @@ class BeaconTowerTest {
 
     @Test
     void kinshipCountsTheOtherTowerTypesInTheLight() {
-        ComposedTower<BeaconTower> beacon = this.beaconWith("Kinship");
+        ComposedTower<BeaconTower> beacon = this.place(TowerFixtures.beaconBringing(this.context, 0, 0, KinshipMechanic::new));
         Tower sniper = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
         this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.context, 0, 0));
         this.place(TowerFixtures.tower(TowerFactory.Type.BURST, this.context, 0, 0));

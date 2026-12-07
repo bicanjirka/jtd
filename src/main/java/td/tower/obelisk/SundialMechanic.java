@@ -16,7 +16,7 @@ final class SundialMechanic implements ObeliskMechanic {
 
     @Override
     public ObeliskSpec refineSpec(ObeliskSpec spec) {
-        return spec.withSundial(new SundialSpec(PERIOD_TICKS, TURN_TICKS, REACH_CELLS, DAMAGE_POINTS, 1f, false));
+        return spec.withSundial(SundialSpec.turning(PERIOD_TICKS, TURN_TICKS, REACH_CELLS, DAMAGE_POINTS));
     }
 
     @Override

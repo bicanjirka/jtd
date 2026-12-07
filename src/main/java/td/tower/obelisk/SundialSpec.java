@@ -8,13 +8,18 @@ package td.tower.obelisk;
  * @param inFieldFactor what the hit is multiplied by on an enemy inside the field
  * @param shadow        whether the hit is Shadow damage
  */
-record SundialSpec(int periodTicks, int turnTicks, float reachCells, float damagePoints, float inFieldFactor,
+public record SundialSpec(int periodTicks, int turnTicks, float reachCells, float damagePoints, float inFieldFactor,
                           boolean shadow) {
 
     private static final SundialSpec NONE = new SundialSpec(0, 0, 0f, 0f, 1f, false);
 
     public static SundialSpec none() {
         return NONE;
+    }
+
+    /** A plain shadow: its hit is magic and no bigger inside the field. */
+    public static SundialSpec turning(int periodTicks, int turnTicks, float reachCells, float damagePoints) {
+        return new SundialSpec(periodTicks, turnTicks, reachCells, damagePoints, 1f, false);
     }
 
     public boolean isActive() {

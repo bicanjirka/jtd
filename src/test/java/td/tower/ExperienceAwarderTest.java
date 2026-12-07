@@ -5,9 +5,7 @@ import td.enemy.EnemyWalk;
 import td.fixtures.BoardFixtures;
 import td.fixtures.FakeEnemyWalk;
 import td.fixtures.TowerFixtures;
-import td.fixtures.UpgradePaths;
 import td.fixtures.WorldFixtures;
-import td.tower.beacon.BeaconTower;
 import td.tower.beacon.KinshipMechanic;
 import td.tower.beacon.MentorMechanic;
 import td.world.GameWorld;
@@ -22,13 +20,6 @@ class ExperienceAwarderTest {
     private <T extends Tower> T place(T tower) {
         this.world.towers().add(tower);
         return tower;
-    }
-
-    private ComposedTower<BeaconTower> beaconWith(int x, int y, String... nodes) {
-        ComposedTower<BeaconTower> beacon = this.place(TowerFixtures.beacon(this.world, x, y));
-        UpgradePaths.buy(beacon, this.world, "Lantern");
-        UpgradePaths.buy(beacon, this.world, nodes);
-        return beacon;
     }
 
     @Test
@@ -75,7 +66,7 @@ class ExperienceAwarderTest {
 
     @Test
     void kinshipPaysItsShareForEachOtherTowerTypeInTheLight() {
-        this.beaconWith(3, 3, "Kinship");
+        this.place(TowerFixtures.beaconBringing(this.world, 3, 3, KinshipMechanic::new));
         Tower sniper = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.world, 3, 2));
         this.place(TowerFixtures.tower(TowerFactory.Type.BURST, this.world, 3, 4));
         this.place(TowerFixtures.tower(TowerFactory.Type.MORTAR, this.world, 2, 3));
@@ -87,7 +78,7 @@ class ExperienceAwarderTest {
 
     @Test
     void mentorDoublesWhatTheLitTowerWithTheLeastXpEarns() {
-        this.beaconWith(3, 3, "Mentor");
+        this.place(TowerFixtures.beaconBringing(this.world, 3, 3, MentorMechanic::new));
         Tower veteran = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.world, 3, 2));
         Tower novice = this.place(TowerFixtures.tower(TowerFactory.Type.BURST, this.world, 3, 4));
         veteran.earnXp(500);
@@ -100,7 +91,7 @@ class ExperienceAwarderTest {
 
     @Test
     void theFractionOfXpABonusCannotHoldCarriesToTheNextWalk() {
-        this.beaconWith(3, 3, "Kinship");
+        this.place(TowerFixtures.beaconBringing(this.world, 3, 3, KinshipMechanic::new));
         Tower sniper = this.place(TowerFixtures.tower(TowerFactory.Type.SNIPER, this.world, 3, 2));
         this.place(TowerFixtures.tower(TowerFactory.Type.BURST, this.world, 3, 4));
         EnemyWalk walk = FakeEnemyWalk.killed(5).reaching(sniper);
