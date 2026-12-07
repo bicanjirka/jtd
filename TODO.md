@@ -49,12 +49,17 @@ worked on, not as a job of its own. The delegates' findings are in `docs/plans/s
   is left is wiring. `td.ui.render.DrawHeight` (`fanOut` 58): one exhaustive switch over every draw record is its
   job. Their lines stay as the record of the exception; do not add to either.
 
-### Small structural leftovers of the quality run
+### `FakeEnemyMob` is one fake for every role
 
-**Where and approach,** each small enough to do in passing when its file is open:
-- `FakeEnemyMob` (462 lines) stays whole until `TargetSelector.selectFrom`, `TargetQuery.matching`,
-  `HitContext.target` and `ProcPayload.run` take the enemy's narrow interfaces (reports `Package_20.md`, and
-  `Package_23B.md` section 4).
+**Where:** `td.fixtures.FakeEnemyMob` (462 lines) implements all of `EnemyMob`. The seven tower tests, `ZoneRosterTest`
+and `AerieEffectFrameBuilderTest` put it in an `EnemyRegistry` and land hits on it through `TowerHits`, which take the
+whole mob, so it stays. The targeting tests use it only because `TargetSelector.selectFrom` and `TargetQuery.matching`
+are typed on `EnemyMob`; the proc tests because `ProcPayload.run` is, and payloads reach `TowerHits.applyStacks`.
+**Approach:** not in passing, and only if a second fake earns its lines: a selector reads position, path progress,
+speed, rank, health and effects, so a generic bound (`<E extends EnemyTarget & HealthReadout & EffectStatus>` plus the
+rank) or one named candidate interface, then a `FakeEnemyTarget` for the selector tests. `TargetQuery.matching` narrows
+only with a generic `EnemyRegistry`, and `ProcPayload.run` only with `TowerHits` and the damage sink, which report kills
+on the mob; leave both on `EnemyMob`.
 
 ### The towers' own tones are raw colours in their art
 
