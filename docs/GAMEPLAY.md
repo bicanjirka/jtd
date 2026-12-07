@@ -36,6 +36,7 @@ Every button shows its key on a chip in its top-left corner.
 | `m`                             | Back to the level-select menu (asks to confirm mid-level)                                            |
 | `z`                             | Restart the last wave sent, back to how it was sent (asks to confirm)                                |
 | `Enter`                         | Confirm a question                                                                                   |
+| `n`                             | Damage numbers: Off, Auto, All, and round again                                                      |
 | `1`–`9` on the menu             | Start that level                                                                                     |
 | `Ctrl`+`Shift`+`D`              | Open or close the dev panel (playtesting controls; hold `Alt` to see their keys)                     |
 
@@ -302,6 +303,18 @@ burning through a freeze. Selling a tower fades out every zone it left, as a wav
 | Haste ground   | Runner, from Veteran       | Hastens them (twice the speed) for a second after each pulse; it lasts until the wave is over |
 | Ward mine      | Knight, from Elite         | Armed a second after it is laid; the first enemy to step on it gets a Shield, and it is gone; it lasts 8 s |
 | Blinding field | Juggernaut, from Veteran   | Works on towers, not enemies: every tower inside misses 75% of its hits, whatever hits them again; fields never stack, the strongest counts; it lasts until the wave is over |
+
+## Damage numbers
+
+A hit's damage rises from the enemy it struck, in the tint of its type (orange physical, blue magic): what it took
+after shields, armor and resist, in whole points, overkill included. A hit that did nothing shows `0`, the sign that
+a tower cannot scratch its target; a hit a shield soaked whole shows only the shield's own number, smaller and in
+the shield's colour. Damage over time (a burn, a poison, a field) is not a number per tick but one counter under the
+enemy that adds up while it keeps burning and stays a moment after. A crit's number is larger.
+
+The header's damage numbers button and `n` switch them between Off, Auto and All. All shows every hit up to a fixed
+ceiling on screen. Auto starts as All and shows fewer as the board fills, crits and kills first, the largest hits
+next; a number is only ever left out at birth, never cut short. The choice is kept for the next run.
 
 ## Crits and dodges
 

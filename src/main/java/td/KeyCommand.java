@@ -22,7 +22,9 @@ sealed interface KeyCommand {
         SHOW_DEV_CHIPS,
         HIDE_DEV_CHIPS,
         /** The dev panel's own shortcuts may use the key; it is used up only if one does. */
-        OFFER_TO_DEV_PANEL
+        OFFER_TO_DEV_PANEL,
+        /** Off, Auto and All, and round again. */
+        CYCLE_DAMAGE_NUMBERS
     }
 
     /** On the menu: the level the typed key names, if it names one. */

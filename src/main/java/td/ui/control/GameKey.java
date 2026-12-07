@@ -20,7 +20,8 @@ public enum GameKey {
     MENU("M", KeyEvent.VK_M),
     RESTART("Z", KeyEvent.VK_Z),
     CONFIRM("↵", KeyEvent.VK_ENTER),
-    CANCEL("Esc", KeyEvent.VK_ESCAPE);
+    CANCEL("Esc", KeyEvent.VK_ESCAPE),
+    NUMBERS("N", KeyEvent.VK_N);
 
     private final String chip;
     private final int[] keyCodes;
@@ -61,6 +62,7 @@ public enum GameKey {
             case RESTART -> Key.RESTART;
             case CONFIRM -> Key.CONFIRM;
             case CANCEL -> Key.CANCEL;
+            case NUMBERS -> Key.NUMBERS;
         };
     }
 }

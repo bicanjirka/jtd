@@ -40,8 +40,8 @@ import java.util.OptionalInt;
 /**
  * The strip across the top of the game: the menu and restart buttons, the status icons centred between them and the
  * speed buttons, and the speed buttons above the console. The speed buttons are a radio showing the speed it is told;
- * a click only reports, so what a click does and which one is selected stay with the owner. It shows the numbers it
- * is given.
+ * a click only reports, so what a click does and which one is selected stay with the owner. Beside them, the damage
+ * numbers' switch. It shows the numbers it is given.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public class PanelHeader extends JPanel {
@@ -51,6 +51,8 @@ public class PanelHeader extends JPanel {
 
     private static final int STRIP_HEIGHT = 40;
     private static final int ICON_GAP = 10;
+    /** What sets the numbers' button apart from the speed radio, so it reads as a neighbour, not a fifth speed. */
+    private static final int NUMBERS_GAP = 8;
 
     private final List<StatusIcon> icons = Arrays.stream(StatusTerm.values()).map(StatusIcon::new).toList();
     private final StatusFlash flash = new StatusFlash();
@@ -60,6 +62,7 @@ public class PanelHeader extends JPanel {
     private final HudToggleButton superFast = speedButton("▶▶▶", GameKey.SUPER_FAST);
     private final HudButton menu = new HudButton("Menu");
     private final HudButton restart = new HudButton("↺");
+    private final DamageNumbersSwitch numbers = new DamageNumbersSwitch();
 
     private TooltipLayer tooltips = null;
     private StatusReadout readout = StatusReadout.empty();
@@ -188,6 +191,11 @@ public class PanelHeader extends JPanel {
         buttons.add(this.fast, at);
         at.gridx = 3;
         buttons.add(this.superFast, at);
+        at.gridx = 4;
+        at.weightx = 0;
+        at.fill = GridBagConstraints.NONE;
+        at.insets = new Insets(0, NUMBERS_GAP, 0, 0);
+        buttons.add(this.numbers.button(), at);
         return buttons;
     }
 
@@ -206,6 +214,8 @@ public class PanelHeader extends JPanel {
         tooltips.watchButton(this.fast, () -> tooltip("Fast", "Fast speed. Sends the next wave if it is waiting."));
         tooltips.watchButton(this.superFast, () -> tooltip("Super fast",
                 "The fastest speed. Sends the next wave if it is waiting."));
+        tooltips.watchButton(this.numbers.button(), () -> tooltip("Damage numbers",
+                "Off, Auto or All. Auto shows fewer as the board fills; All shows every hit."));
         tooltips.watchBelow(this.menu, () -> tooltip("Menu",
                 "Back to the level select. Asks first while the level is still being played."));
         tooltips.watchBelow(this.restart, () -> this.restartWave.stream()
@@ -310,6 +320,11 @@ public class PanelHeader extends JPanel {
     public void setRestartWave(OptionalInt wave) {
         this.restartWave = wave;
         this.restart.setEnabled(wave.isPresent());
+    }
+
+    /** The damage numbers' switch beside the speed buttons. */
+    public DamageNumbersSwitch damageNumbers() {
+        return this.numbers;
     }
 
     public void onRestart(Runnable r) {

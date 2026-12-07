@@ -18,6 +18,8 @@ with no image assets in the game. The sheet below is rendered by the game's own 
 - **Status effects and ground zones**: burns, chills, freezes, shields and heals, and ground that keeps working
   after the shot that made it
 - **Headless balance tools** that play every level with simulated players over many seeds
+- **Floating damage numbers** over each hit and a counter for damage over time, Off, Auto or All, with Auto
+  thinning them as the board fills
 - **An in-game dev panel** (`Ctrl`+`Shift`+`D`) for playtesting
 
 ## Quick start

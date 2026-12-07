@@ -104,6 +104,7 @@ Records in force (a record's own status line says whether a later one amends it)
 | [0038](0038-kept-pictures-belong-to-their-painter.md) | Kept pictures belong to the painter that keeps them, reached through the paint it opens |
 | [0039](0039-balance-is-measured-in-stages-on-one-scale.md) | Balance is measured in stages on one scale, then checked in play |
 | [0040](0040-damage-numbers-are-kept-by-the-frame-build.md) | Damage numbers are kept by the frame build, on the wall clock, from a feed the world holds |
+| [0041](0041-the-players-settings-are-a-properties-file.md) | The player's settings are a properties file beside the saves |
 
 Superseded and retired (history; these statuses never change again):
 

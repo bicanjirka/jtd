@@ -10,6 +10,7 @@ import td.level.LevelOutcome;
 import td.ui.control.GameKey;
 import td.ui.control.HudButton;
 import td.ui.control.HudToggleButton;
+import td.ui.number.DamageNumberMode;
 import td.util.TickSpeed;
 import td.wave.RoundSummary;
 import td.wave.WaveProgress;
@@ -21,6 +22,7 @@ import java.awt.Container;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalInt;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -68,6 +70,35 @@ class PanelHeaderTest {
         restart.doClick();
 
         assertThat(clicked).containsExactly("restart");
+    }
+
+    @Test
+    void theNumbersButtonGoesFromAutoToAllToOffAndReportsEachChoice() {
+        List<DamageNumberMode> reported = new ArrayList<>();
+        this.header.damageNumbers().onChoice(reported::add);
+        AbstractButton numbers = PanelHeaderTest.buttons(this.header).stream()
+                .filter(button -> chipOf(button).equals(GameKey.NUMBERS.chip())).findFirst().orElseThrow();
+
+        numbers.doClick();
+        numbers.doClick();
+        numbers.doClick();
+
+        assertThat(reported).containsExactly(DamageNumberMode.ALL, DamageNumberMode.OFF, DamageNumberMode.AUTO);
+        assertThat(this.header.damageNumbers().mode()).isEqualTo(DamageNumberMode.AUTO);
+    }
+
+    @Test
+    void aKeptChoiceIsShownAndReportedAndAWordThatNamesNoneMeansAuto() {
+        List<DamageNumberMode> reported = new ArrayList<>();
+        this.header.damageNumbers().onChoice(reported::add);
+
+        this.header.damageNumbers().restore(Optional.of("off"));
+        DamageNumberMode kept = this.header.damageNumbers().mode();
+        this.header.damageNumbers().restore(Optional.of("loud"));
+        this.header.damageNumbers().restore(Optional.empty());
+
+        assertThat(kept).isEqualTo(DamageNumberMode.OFF);
+        assertThat(reported).containsExactly(DamageNumberMode.OFF, DamageNumberMode.AUTO, DamageNumberMode.AUTO);
     }
 
     private List<String> selectedTexts() {

@@ -43,8 +43,8 @@ final class KeyInterpreter {
     }
 
     /**
-     * One of the game's keys pressed in the window; the menu key, the restart key and Esc still work once the level is
-     * over. None works behind an open question, which pauses the game for as long as it is open.
+     * One of the game's keys pressed in the window; the menu key, the restart key, Esc and the damage numbers' key still
+     * work once the level is over. None works behind an open question, which pauses the game for as long as it is open.
      */
     static KeyCommand pressed(Key key, Modifiers modifiers, KeyContext context) {
         if (modifiers.alt() || modifiers.ctrl() || modifiers.meta() || context.level() == KeyContext.Level.NONE
@@ -56,6 +56,7 @@ final class KeyInterpreter {
             case RESTART -> KeyCommand.Act.RESTART_WAVE;
             case CANCEL -> context.placing() ? KeyCommand.Act.CANCEL_PLACING : KeyCommand.Act.PASS;
             case CONFIRM -> KeyCommand.Act.PASS;
+            case NUMBERS -> KeyCommand.Act.CYCLE_DAMAGE_NUMBERS;
             case PAUSE, PLAY, FAST, SUPER_FAST, SELL ->
                     context.level() == KeyContext.Level.OVER ? KeyCommand.Act.PASS : playKey(key);
         };
@@ -68,7 +69,7 @@ final class KeyInterpreter {
             case FAST -> new KeyCommand.Play(TickSpeed.FAST);
             case SUPER_FAST -> new KeyCommand.Play(TickSpeed.SUPER_FAST);
             case SELL -> KeyCommand.Act.SELL_SELECTED;
-            case MENU, RESTART, CONFIRM, CANCEL -> KeyCommand.Act.PASS;
+            case MENU, RESTART, CONFIRM, CANCEL, NUMBERS -> KeyCommand.Act.PASS;
         };
     }
 

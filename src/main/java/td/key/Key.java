@@ -10,5 +10,6 @@ public enum Key {
     MENU,
     RESTART,
     CONFIRM,
-    CANCEL
+    CANCEL,
+    NUMBERS
 }

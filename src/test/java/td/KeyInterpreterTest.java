@@ -36,10 +36,11 @@ class KeyInterpreterTest {
     }
 
     @Test
-    void onceTheLevelIsOverOnlyTheMenuRestartAndEscapeKeysStillWork() {
+    void onceTheLevelIsOverOnlyTheMenuRestartEscapeAndNumbersKeysStillWork() {
         Map<Key, KeyCommand> pressed = everyKeyPressedIn(OVER_WHILE_PLACING);
 
         assertThat(pressed).containsEntry(Key.MENU, KeyCommand.Act.RETURN_TO_MENU)
+                .containsEntry(Key.NUMBERS, KeyCommand.Act.CYCLE_DAMAGE_NUMBERS)
                 .containsEntry(Key.RESTART, KeyCommand.Act.RESTART_WAVE)
                 .containsEntry(Key.CANCEL, KeyCommand.Act.CANCEL_PLACING)
                 .containsEntry(Key.PAUSE, KeyCommand.Act.PASS)
@@ -96,6 +97,20 @@ class KeyInterpreterTest {
         KeyCommand typed = KeyInterpreter.typed('2', BARE, menu);
 
         assertThat(typed).isEqualTo(new KeyCommand.StartLevel('2'));
+    }
+
+    @Test
+    void theNumbersKeyCyclesTheNumbersAndWithAltItIsNotTheGames() {
+        Modifiers alt = new Modifiers(true, false, false);
+        KeyContext menu = new KeyContext(true, KeyContext.Level.NONE, false, false);
+
+        KeyCommand playing = KeyInterpreter.pressed(Key.NUMBERS, BARE, PLAYING);
+        KeyCommand withAlt = KeyInterpreter.pressed(Key.NUMBERS, alt, PLAYING);
+        KeyCommand onTheMenu = KeyInterpreter.pressed(Key.NUMBERS, BARE, menu);
+
+        assertThat(playing).isEqualTo(KeyCommand.Act.CYCLE_DAMAGE_NUMBERS);
+        assertThat(withAlt).isEqualTo(KeyCommand.Act.PASS);
+        assertThat(onTheMenu).isEqualTo(KeyCommand.Act.PASS);
     }
 
     @Test
