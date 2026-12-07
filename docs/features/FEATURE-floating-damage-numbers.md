@@ -396,8 +396,7 @@ before the feature is done.
 
 ## What was built
 
-Built on branch `damage-numbers-review`, one commit per step. How it is put together is in ADR 0039 (where the numbers
-live) and ADR 0040 (where the choice is kept).
+How it is put together is in ADR 0040 (where the numbers live) and ADR 0041 (where the choice is kept).
 
 ### How to run the review
 
@@ -459,7 +458,8 @@ the mock's 10 and 15 (`docs/art/numbers.png`).
 
 At most 80 numbers are on screen at once in any mode (`DamageNumbers.MOST_ON_SCREEN`). On the harness's board the
 peak reached 80 in All and 66 in Auto, and the costs stayed inside the allowances measured against two runs without
-numbers (p99; this machine is over every budget even without numbers, so the figures are judged by difference):
+numbers (p99; the machine they were taken on reads about four times over every time budget even without numbers, so
+the figures are judged by difference, and the run should be repeated on a machine that holds the budgets):
 
 | Line | Without numbers (2 runs) | All | Auto | Off, built |
 |---|---|---|---|---|
@@ -498,6 +498,18 @@ run's, not measurements.
 - Not rendered headless: an armored enemy taken down to `0` on a quiet board, a boss under a crowd, the whole reach
   of an Obelisk, and a Physical number over a burning enemy caught mid-rise (the burning still has none in the air).
   They are for the live review.
+
+### What the live window showed
+
+Checked once in the real game, so the review need not repeat it:
+
+- The header shows the button beside the speed buttons with its `N` chip. The button and `n` both go round Off, Auto,
+  All; with the dev panel open, `Alt`+`N` still skips a wave and leaves the mode alone.
+- The choice survives a restart: set to Off, the next start shows `Dmg Off` and no numbers.
+- In All, hits' numbers rise over the bodies and a burn's counter sits right of its enemy in a lane that runs up.
+  Paused with numbers in the air, they finish and the counters leave. Switched to Off mid-fight, the board shows none.
+- The dev panel's Numbers row answers on the status line, names a knob it cannot read and keeps the focus, lists
+  every knob in the info pane and restores the defaults.
 
 ### What stays for the requester
 
