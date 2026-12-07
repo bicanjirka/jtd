@@ -116,13 +116,6 @@ forgets one, so the list grows by one a sale for the life of the engine.
 **Approach:** small at any real run's size. If it ever matters, let a roster built without a render pulse keep no
 departures, or forget them on the tick clock as well.
 
-### Being pictures' art ids are never forgotten
-
-**Where:** `BeingPictures.art` keeps every `Art` it has given an id for the life of the store and only logs once past
-`ARTS_EXPECTED`; its pictures, outlines and coats are bounded, the id table is not.
-**Approach:** an art can't be dropped while a picture of it is kept, so forget an id with the last picture that
-holds it, or rebuild the table when the store drops its pictures.
-
 Findings from the architecture audits of 2026-09-17, highest-severity first. The threading
 group and the external audit's critical/high/moderate findings have landed; what remains is
 listed below.

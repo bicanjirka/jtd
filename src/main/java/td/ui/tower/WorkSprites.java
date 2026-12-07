@@ -88,6 +88,8 @@ final class WorkSprites {
         };
         private final Rectangle2D[][] shadowBoxes = new Rectangle2D[2][ShadowLook.STEPS * 2];
         private int shadowBoxScale;
+        /** The pictures' forgotten ids when {@link #arts} was started: once they move, every id in it is stale. */
+        private int idsForgotten;
 
         Kept(KeptPictures in) {
             this.in = in;
@@ -95,6 +97,10 @@ final class WorkSprites {
         }
 
         int artOf(Being being) {
+            if (this.idsForgotten != this.pictures.idsForgotten()) {
+                this.idsForgotten = this.pictures.idsForgotten();
+                this.arts.clear();
+            }
             Integer known = this.arts.get(being);
             if (known != null) {
                 return known;

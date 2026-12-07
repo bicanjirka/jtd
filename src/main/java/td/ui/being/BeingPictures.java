@@ -50,8 +50,8 @@ public final class BeingPictures {
     private static final long COAT_PIXEL_BUDGET = 8_000_000L;
     /**
      * More arts than this means a look hands a new being for what it draws alike, one built from a value that changes
-     * every frame, so its pictures are never found again. Said once: an art is never dropped while pictures of it may be
-     * kept.
+     * every frame, so its pictures are never found again. Past it every id is forgotten and none is given again: the
+     * pictures of the old ones are never asked for, so they age out of their shelves.
      */
     private static final int ARTS_EXPECTED = 16_384;
     /** Past this many kept outlines the one used least lately is dropped. */
@@ -67,7 +67,7 @@ public final class BeingPictures {
 
     /** Each art's id; asked by the art, never walked. */
     private final Map<Art, Integer> artIds = new HashMap<>();
-    /** Each art at its id. */
+    /** Each art at its id less {@link #firstId}. */
     private final List<Art> arts = new ArrayList<>();
     private final FirstSightAllowance allowance;
     /** The plain pictures, a being's skin or its ghost. */
@@ -87,6 +87,9 @@ public final class BeingPictures {
     private double nanosPerPixel;
     /** The zoom of the last picture placed, in steps: what wanted pictures are painted at. */
     private int lastDeviceSteps = Math.round(DEVICE_STEPS_PER_UNIT);
+    /** The id of the first art kept since the ids were last forgotten. */
+    private int firstId;
+    private int idsForgotten;
 
     BeingPictures(long pixelBudget, long coatPixelBudget, FirstSightAllowance allowance) {
         this.allowance = allowance;
@@ -121,25 +124,49 @@ public final class BeingPictures {
         return scaleSteps / SCALE_STEPS_PER_PIXEL;
     }
 
-    /** The one id of {@code being} painted from {@code seed}, shared by equal beings painted from the same seed. */
+    /**
+     * The one id of {@code being} painted from {@code seed}, shared by equal beings painted from the same seed while
+     * {@link #idsForgotten} stays.
+     */
     public int art(Being being, long seed) {
         Art art = new Art(being, seed);
         Integer known = this.artIds.get(art);
         if (known != null) {
             return known;
         }
-        int id = this.arts.size();
+        if (this.arts.size() == ARTS_EXPECTED) {
+            this.forgetIds();
+        }
+        int id = this.firstId + this.arts.size();
         this.arts.add(art);
         this.artIds.put(art, id);
-        if (id == ARTS_EXPECTED) {
-            LOG.warn("Over {} beings kept as pictures: a look hands a new being for what it draws alike", ARTS_EXPECTED);
-        }
         return id;
+    }
+
+    /**
+     * How many times every id given so far was forgotten: a caller keeping ids drops them all when this moves, since an
+     * id given before is never valid again.
+     */
+    public int idsForgotten() {
+        return this.idsForgotten;
+    }
+
+    private void forgetIds() {
+        LOG.warn("Over {} beings kept as pictures: a look hands a new being for what it draws alike", ARTS_EXPECTED);
+        this.firstId += this.arts.size();
+        this.arts.clear();
+        this.artIds.clear();
+        this.wanted.clear();
+        this.idsForgotten++;
     }
 
     /** The being of {@code art}. */
     public Being being(int art) {
-        return this.arts.get(art).being();
+        return this.artAt(art).being();
+    }
+
+    private Art artAt(int id) {
+        return this.arts.get(id - this.firstId);
     }
 
     /**
@@ -184,7 +211,7 @@ public final class BeingPictures {
         OutlineKey key = new OutlineKey(art, scaleSteps, facing, facings);
         Shape outline = this.outlines.get(key);
         if (outline == null) {
-            Art drawn = this.arts.get(art);
+            Art drawn = this.artAt(art);
             // One contour, not its parts: what strokes it rims the outside only, and it is merged once, not every frame.
             outline = traced(BeingPainter.contour(drawn.being(), facingRadians(facing, facings), keptScale(scaleSteps),
                     drawn.seed()));
@@ -253,7 +280,7 @@ public final class BeingPictures {
      */
     private Picture drawn(PictureKey key, float device) {
         long start = System.nanoTime();
-        Art art = this.arts.get(key.art());
+        Art art = this.artAt(key.art());
         Picture drawn = switch (key.coat()) {
             case Lit lit -> PicturePainter.lit(this.outline(key.art(), key.scaleSteps(), key.facing(), key.facings()),
                     lit, keptScale(key.scaleSteps()), device);

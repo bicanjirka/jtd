@@ -13,6 +13,7 @@ import td.ui.paint.SceneLight;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyLook;
 import td.ui.render.RankLook;
+import td.util.ThreadConfined;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -53,16 +54,43 @@ final class BeingSprites {
      * What a painter keeps of beings: their pictures, the art of each pose (poses come in a set a look's ranks and steps
      * bound), and the skeletons, the one used least lately first.
      */
-    private record Kept(BeingPictures pictures, Map<Pose, Integer> arts, Map<Bones, Shape> skeletons) {
+    @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
+    private static final class Kept {
+
+        private final BeingPictures pictures;
+        private final Map<Pose, Integer> arts = new HashMap<>();
+        private final Map<Bones, Shape> skeletons = new LinkedHashMap<>(256, 0.75f, true) {
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<Bones, Shape> eldest) {
+                return this.size() > SKELETON_BUDGET;
+            }
+        };
+        /** The pictures' forgotten ids when {@link #arts} was started: once they move, every id in it is stale. */
+        private int idsForgotten;
+
+        private Kept(BeingPictures pictures) {
+            this.pictures = pictures;
+        }
 
         static Kept in(KeptPictures kept) {
-            return new Kept(BeingPictures.keptIn(kept, PIXEL_BUDGET), new HashMap<>(),
-                    new LinkedHashMap<>(256, 0.75f, true) {
-                        @Override
-                        protected boolean removeEldestEntry(Map.Entry<Bones, Shape> eldest) {
-                            return this.size() > SKELETON_BUDGET;
-                        }
-                    });
+            return new Kept(BeingPictures.keptIn(kept, PIXEL_BUDGET));
+        }
+
+        BeingPictures pictures() {
+            return this.pictures;
+        }
+
+        /** The art of each pose, none of them stale. */
+        Map<Pose, Integer> arts() {
+            if (this.idsForgotten != this.pictures.idsForgotten()) {
+                this.idsForgotten = this.pictures.idsForgotten();
+                this.arts.clear();
+            }
+            return this.arts;
+        }
+
+        Map<Bones, Shape> skeletons() {
+            return this.skeletons;
         }
     }
 
