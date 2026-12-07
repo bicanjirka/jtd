@@ -83,14 +83,6 @@ first sight, so the figures read stricter than B3's.
 body outline in a few sets (about a third off the Burst's shots), the path marks into the ground's kept picture.
 Profile each with `--jfr` first. Once every family is within its share, make `--gate-shares` the default.
 
-### A seam shows across the Lightning's outline
-
-**Where:** `BeingOutlines` merges a being's masses into one contour; the Lightning's tapering bolt, built from many
-short beams in `StormBeings`, leaves a faint seam at some facings, which the rim round a burning or tinted body draws
-as a line.
-**Approach:** a tapering lit limb in `BeingSketch` would replace the beams with one mass a segment; or close the seams
-in the merged contour before it is kept.
-
 ### Tests name built-in nodes to reach their mechanics
 
 **Where:** `ObeliskTowerTest` buys Burden, Ward, Gravity, Umbra and Knell; `BeaconTowerTest` and

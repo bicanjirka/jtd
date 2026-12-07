@@ -12,14 +12,14 @@ import java.util.function.Consumer;
  * {@code +x}, {@code z} up from the ground) and takes the finished {@link Being}.
  *
  * <p>The masses: {@link #ball}, {@link #stone}, {@link #lamp}, {@link #limb}, {@link #beam}, {@link #uprightBeam} and
- * {@link #plate} are solid; {@link #sheer}, {@link #sheerLimb} and {@link #sheerHead} are see-through (glass, a cloud, a
- * ghost's sheet, a mirror image); {@link #wing} is a see-through oval; {@link #head} and {@link #stoneHead} carry a face;
- * {@link #crescent} is a ball with a round bite out of it; {@link #mark} paints a flat line on a surface (a clock's
- * hands, a rune, a cross); {@link #halo} is light over everything. Each is depth-sorted with the rest; a part never
- * needs to be faked from others.
+ * {@link #plate} are solid, and {@link #flow} is a tapering bar of light; {@link #sheer}, {@link #sheerLimb} and
+ * {@link #sheerHead} are see-through (glass, a cloud, a ghost's sheet, a mirror image); {@link #wing} is a see-through
+ * oval; {@link #head} and {@link #stoneHead} carry a face; {@link #crescent} is a ball with a round bite out of it;
+ * {@link #mark} paints a flat line on a surface (a clock's hands, a rune, a cross); {@link #halo} is light over
+ * everything. Each is depth-sorted with the rest; a part never needs to be faked from others.
  *
  * <p>A tower's work adds the masses of stone and craft: {@link #stoneLimb}, {@link #drum} and {@link #block} are solid;
- * {@link #flow} is a tapering bar of light; {@link #glass} is a see-through ball that holds what is inside it;
+ * {@link #glass} is a see-through ball that holds what is inside it;
  * {@link #shard} is a crystal of one to three facets. {@link #turned} builds a part along {@code +x} and turns it,
  * {@link #upright} stretches a token's heights so it stands true on screen, and {@link #grow} makes a tier's work larger.
  */

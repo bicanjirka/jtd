@@ -196,21 +196,16 @@ final class StormBeings {
 
     /**
      * A bolt of light along {@code path} ({@code x, y, z} points), {@code from} thick at its first point and narrowing
-     * evenly to {@code to} at its last, in short flat pieces that join into one shape.
+     * evenly to {@code to} at its last, one tapering piece a stretch: pieces of steps in width leave a notch at each
+     * step, which a rim round the outline draws as a seam.
      */
     private static void tapered(BeingSketch b, double[][] path, double from, double to, Color color) {
-        int pieces = 5;
-        int all = pieces * (path.length - 1);
-        for (int i = 0; i + 1 < path.length; i++) {
+        int stretches = path.length - 1;
+        for (int i = 0; i < stretches; i++) {
             double[] p = path[i];
             double[] q = path[i + 1];
-            for (int j = 0; j < pieces; j++) {
-                double t0 = (double) j / pieces;
-                double t1 = (double) (j + 1) / pieces;
-                double r = from + (to - from) * (i * pieces + j) / (all - 1);
-                b.beam(p[0] + (q[0] - p[0]) * t0, p[1] + (q[1] - p[1]) * t0, p[2] + (q[2] - p[2]) * t0, p[0] + (q[0] - p[0]) * t1,
-                        p[1] + (q[1] - p[1]) * t1, p[2] + (q[2] - p[2]) * t1, r, color);
-            }
+            b.flow(p[0], p[1], p[2], from + (to - from) * i / stretches, q[0], q[1], q[2],
+                    from + (to - from) * (i + 1) / stretches, color);
         }
     }
 
