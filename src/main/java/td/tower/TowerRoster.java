@@ -36,6 +36,11 @@ public class TowerRoster {
      * pulse stamps and forgets, so both swap it by compare-and-set and neither loses the other's change.
      */
     private final AtomicReference<List<Departure>> departed = new AtomicReference<>(List.of());
+    /**
+     * Ticks since the last render pulse. Only the thread that ticks writes it, the render pulse running there too; volatile
+     * for a roster ticked from one thread after another.
+     */
+    private volatile int ticksUnrendered;
 
     public TowerRoster(GameHost host, EconomyLedger economy, Supplier<BoardGeometry> board) {
         this.host = host;
@@ -58,11 +63,27 @@ public class TowerRoster {
      * forgets those sold too long ago. Changes nothing, and builds nothing, while no departure needs it.
      */
     public void noteDepartures(double animationSeconds) {
+        this.ticksUnrendered = 0;
         List<Departure> before = this.departed.get();
         List<Departure> after = stamped(before, animationSeconds);
         while (after != before && !this.departed.compareAndSet(before, after)) {
             before = this.departed.get();
             after = stamped(before, animationSeconds);
+        }
+    }
+
+    /**
+     * A tick of the game. Once a moment's ticks passed with no render pulse, nothing draws the towers sold, as in a
+     * headless run, so none is kept.
+     */
+    public void noteTick() {
+        if (this.ticksUnrendered < MomentMemory.TICKS) {
+            this.ticksUnrendered++;
+            return;
+        }
+        List<Departure> before = this.departed.get();
+        if (!before.isEmpty()) {
+            this.departed.compareAndSet(before, List.of());
         }
     }
 

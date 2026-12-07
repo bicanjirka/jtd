@@ -245,6 +245,7 @@ public class GameEngine {
         this.gameWorld.projectiles().doTick(time);
         this.gameWorld.zones().doTick(time);
         this.gameWorld.playtestHooks().doTick(time);
+        this.gameWorld.towers().noteTick();
         List<Tower> towers = this.gameWorld.towers().all();
         this.gameWorld.daylight().clear();
         boolean emissionChanged = false;

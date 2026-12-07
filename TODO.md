@@ -108,14 +108,6 @@ never names built-in content.
 **Approach:** let a tower take its catalogue as a collaborator, so a test hands it a fixture node with the mechanic
 under test; then rewrite these tests on fixtures. Touches every tower's blueprint.
 
-### Sold towers pile up where nothing renders
-
-**Where:** `TowerRoster.sell` appends a `Departure` that only the render pulse (`LoopDriver.render`, through
-`noteDepartures`) stamps and forgets. A headless run that sells (`td.balance.Turn`) never
-forgets one, so the list grows by one a sale for the life of the engine.
-**Approach:** small at any real run's size. If it ever matters, let a roster built without a render pulse keep no
-departures, or forget them on the tick clock as well.
-
 Findings from the architecture audits of 2026-09-17, highest-severity first. The threading
 group and the external audit's critical/high/moderate findings have landed; what remains is
 listed below.
