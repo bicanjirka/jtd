@@ -435,7 +435,11 @@ public final class DefinedEnemyMob implements EnemyMob {
         if (this.isDead()) {
             return HitResult.none();
         }
-        HitResult result = this.validTarget() ? this.landing.land(damage, attacker, this.trace.observer()) : HitResult.none();
+        HitResult result = HitResult.none();
+        if (this.validTarget()) {
+            result = this.landing.land(damage, attacker, this.trace.observer());
+            this.gameWorld.hitFeed().landed(this, result, attacker.delivery(), this.health.depleted());
+        }
         if (this.health.depleted()) {
             this.trace.observer().killed(attacker.origin(), result.overkill());
             this.kill();

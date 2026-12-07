@@ -26,6 +26,8 @@
 
 - An unobserved mob must cost nothing. A change a trace should show is handed to its `MobObserver` as values the mob
   already holds; the observer builds the `MobEvent` and names the cause only once `isOn()`.
+- The `HitFeed` costs an unwatched landing one branch. It records values the mob already holds, and never a row per
+  periodic landing.
 
 ## Adding a `BodyArchetype`
 

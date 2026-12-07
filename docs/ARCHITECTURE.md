@@ -210,6 +210,8 @@ One stat formula (`td.stat`) serves both sides:
 - An enemy's `StatSheet` folds its rank's base stats, its traits and its effects, each through its
   `EffectRule`.
 - `HitResolution` is the one hit formula.
+- Every hit that lands is reported to the world's `HitFeed`, which keeps it only while the board watches it for its
+  damage numbers; unwatched, a landing costs one branch.
 
 Upgrade effects are data (procs, hit bonuses, statuses, targeting, capabilities). A mechanic with
 its own maths is a named class. Rules between effect kinds are rows of `EffectInteractions`.

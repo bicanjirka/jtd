@@ -172,6 +172,7 @@ public class GameEngine {
         this.gameWorld.towers().clear();
         this.gameWorld.enemies().clear();
         this.gameWorld.damageTally().clear();
+        this.gameWorld.hitFeed().clear();
         this.startWave = false;
         this.requests.clear();
         this.round = RoundState.before(0);

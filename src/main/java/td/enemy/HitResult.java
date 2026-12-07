@@ -36,6 +36,11 @@ public record HitResult(Damage landed, int absorbed, boolean dodged, int overkil
         return this.landed.amount() + this.absorbed;
     }
 
+    /** What the hit was worth past shields and armor: the health it took and what went past the health that was left. */
+    public int worth() {
+        return this.landed.amount() + this.overkill;
+    }
+
     public boolean critical() {
         return this.landed.critical();
     }
