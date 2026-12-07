@@ -71,6 +71,35 @@
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.15.0</version>
+                <executions>
+                    <execution>
+                        <!-- The skills' Java tools call the game's internals and are otherwise only
+                             compiled by hand, so a change to what they call would break them unseen.
+                             Their classes go under target/, never into the skill folders. A test compile,
+                             since a main compile to another folder takes over the project's artifact. -->
+                        <id>skill-tools</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>testCompile</goal>
+                        </goals>
+                        <configuration>
+                            <compileSourceRoots>
+                                <compileSourceRoot>${project.basedir}/.claude/skills</compileSourceRoot>
+                            </compileSourceRoots>
+                            <outputDirectory>${project.build.directory}/skill-tools</outputDirectory>
+                            <generatedTestSourcesDirectory>${project.build.directory}/generated-sources/skill-tools</generatedTestSourcesDirectory>
+                            <proc>none</proc>
+                            <compilerArgs>
+                                <arg>-nowarn</arg>
+                            </compilerArgs>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
                 <version>3.4.1</version>
                 <configuration>

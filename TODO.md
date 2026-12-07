@@ -123,13 +123,6 @@ departures, or forget them on the tick clock as well.
 **Approach:** an art can't be dropped while a picture of it is kept, so forget an id with the last picture that
 holds it, or rebuild the table when the store drops its pictures.
 
-### `mvn verify` does not compile the skill tools
-
-**Where:** `.claude/skills/*/` hold Java tools (`PreviewBoard`, `PreviewUpgrades`, `LookChecks`, the balance tools)
-compiled by hand against `target/classes`. A change to what they call breaks them unseen until someone runs one.
-**Approach:** compile them in `verify` as an extra source set of a profile, or a test that runs `javac` over them
-against the test classpath.
-
 Findings from the architecture audits of 2026-09-17, highest-severity first. The threading
 group and the external audit's critical/high/moderate findings have landed; what remains is
 listed below.
