@@ -9,6 +9,7 @@ import td.ui.render.BlastGroundDraw;
 import td.ui.render.BoardDraw;
 import td.ui.render.CellDraw;
 import td.ui.render.CritSparkDraw;
+import td.ui.render.DamageNumberDraw;
 import td.ui.render.EnemyDraw;
 import td.ui.render.EnemyOverlayDraw;
 import td.ui.render.PaintFamily;
@@ -141,6 +142,8 @@ public final class Java2DFrameRenderer {
             case UpgradeArrowDraw arrow -> this.towerGround.paintUpgradeArrow(g2, arrow.sprite(), scale);
             case TowerEffectDraw effect -> this.towerEffects.paint(g2, effect, scale, this.light);
             case ProjectileDraw projectile -> this.projectiles.paint(g2, projectile, scale, this.light);
+            case DamageNumberDraw _ -> {
+            }
         }
     }
 

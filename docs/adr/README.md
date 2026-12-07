@@ -103,6 +103,7 @@ Records in force (a record's own status line says whether a later one amends it)
 | [0033](0033-beings-are-painted-by-one-hand.md) | Beings are painted by one hand: `td.ui.being`, between `paint` and the looks |
 | [0038](0038-kept-pictures-belong-to-their-painter.md) | Kept pictures belong to the painter that keeps them, reached through the paint it opens |
 | [0039](0039-balance-is-measured-in-stages-on-one-scale.md) | Balance is measured in stages on one scale, then checked in play |
+| [0040](0040-damage-numbers-are-kept-by-the-frame-build.md) | Damage numbers are kept by the frame build, on the wall clock, from a feed the world holds |
 
 Superseded and retired (history; these statuses never change again):
 

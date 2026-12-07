@@ -54,7 +54,7 @@ worked on, not as a job of its own. The delegates' findings are in `docs/plans/s
   the collaborators its blueprint hands over. They fall when the UI and the save read a part's records from the part
   instead of from the kind. `reports/Package_23B.md`.
 - **Accepted, not to be paid:** `td.TowerDefense` (`fanOut` 39): it is the composition root of the window and what
-  is left is wiring. `td.ui.render.DrawHeight` (`fanOut` 58): one exhaustive switch over every draw record is its
+  is left is wiring. `td.ui.render.DrawHeight` (`fanOut` 59): one exhaustive switch over every draw record is its
   job. Their lines stay as the record of the exception; do not add to either.
 
 ### `FakeEnemyMob` is one fake for every role

@@ -9,7 +9,7 @@ public enum DamageNumberKnob {
     REGION_CELLS("cells", 3, 1, 8, true, "a region's side in cells; off makes the whole board one region"),
     PER_REGION("region", 5, 1, 40, true, "rising numbers a region holds at once"),
     COUNTERS_PER_REGION("counters", 4, 1, 40, true, "counters of damage over time a region shows at once"),
-    BOARD("board", 40, 1, 80, false, "rising numbers on the whole board at once"),
+    BOARD("board", 40, 1, DamageNumbers.MOST_ON_SCREEN, false, "rising numbers on the whole board at once"),
     BAR_FLOOR("floor", 0, 0, 1000, false, "the bar a hit must reach on a quiet board"),
     BAR_CEILING("ceiling", 10, 0, 1000, false, "the bar a hit must reach on a full board"),
     RISE_SECONDS("rise", 0.3f, 0.05f, 5, false, "seconds the bar takes to rise toward a fuller board"),

@@ -42,6 +42,7 @@ Flags, with any loadout:
 | `--shares` | paints each painted frame a third time at 2x, timed family by family (`td.ui.render.PaintFamily`: ground and fields, what stands on zones, towers, enemies, shots with impacts and fire, signals), and reports each family's p99 against its share of the 2x budget (`PerformanceHarness.shareMillis`); the gated paints stay untimed inside |
 | `--gate-shares` | as `--shares`, and fails the run on a family over its share |
 | `--jfr` | records the measured passes with Flight Recorder to `target/perf.jfr` and prints the top CPU and allocation per phase; for the EDT's stacks, `jfr print --stack-depth 300` |
+| `numbers=auto`, `numbers=all` | loads the board with damage numbers in that mode (they are Off otherwise); the report's Loadout line gives the most on screen at once |
 | `observe=one`, `observe=all` | keeps one enemy, or every enemy, observed as the dev panel's Observe does, each writing its trace to the log: what a trace costs, never held to the budget |
 
 ## Logging

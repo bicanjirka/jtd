@@ -11,6 +11,9 @@ package td.ui.render;
 public record EnemyBodyDraw(EnemyLook look, float x, float y, double headingRadians, float scale,
                             float cloakProgress, RankLook rank, float walked, float cast) implements EnemyDraw {
 
+    /** What a sign on a hidden enemy keeps of itself: faint, never gone. */
+    public static final float HIDDEN_SIGN_ALPHA = 0.45f;
+
     /** A body standing still at rank Grunt, not casting, facing {@code headingRadians}. */
     public static EnemyBodyDraw standing(EnemyLook look, float x, float y, double headingRadians, float scale) {
         return new EnemyBodyDraw(look, x, y, headingRadians, scale, 0f, RankLook.GRUNT, 0f, 0f);

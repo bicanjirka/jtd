@@ -16,7 +16,10 @@ public enum PaintFamily {
     ENEMIES,
     /** Shots in flight, what they do where they land, fire, and the board's flash. */
     SHOTS_IMPACTS_FIRE,
-    /** What the player reads: bars, badges, pips, marks, the selection, path marks and the cell highlight. */
+    /**
+     * What the player reads: bars, badges, pips, marks, damage numbers, the selection, path marks and the cell
+     * highlight.
+     */
     SIGNALS;
 
     public static PaintFamily of(BoardDraw draw) {
@@ -26,7 +29,7 @@ public enum PaintFamily {
             case EnemyDraw _ -> ENEMIES;
             case EnemyOverlayDraw overlay -> OverlayFamilies.of(overlay);
             case TowerEffectDraw effect -> TowerEffectFamilies.of(effect);
-            case UpgradeArrowDraw _ -> SIGNALS;
+            case UpgradeArrowDraw _, DamageNumberDraw _ -> SIGNALS;
             case ZoneStandingDraw _ -> ON_ZONES;
             case ProjectileDraw _, CritSparkDraw _, BlastGroundDraw _ -> SHOTS_IMPACTS_FIRE;
         };

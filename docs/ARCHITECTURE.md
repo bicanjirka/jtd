@@ -173,12 +173,15 @@ A builder and the painter of what it describes sit in one package and meet only 
   shows: a fade is the composite's. What a painter keeps is its own: `Java2DFrameRenderer` owns one `KeptPictures`,
   which the art reaches only inside the paint it opens, on the one thread that paints with it (ADR 0038); every first
   drawing in a paint of the board takes from its one allowance.
-- **Light.** Each level has its own light (`SceneLight`); the one value the frame build keeps from frame to frame is
-  `BoardLightClock`, a Nuke's brightening on the wall clock, at most one beginning a second.
+- **Light.** Each level has its own light (`SceneLight`); one of the two values the frame build keeps from frame to
+  frame is `BoardLightClock`, a Nuke's brightening on the wall clock, at most one beginning a second.
+- **Damage numbers.** The other is `DamageNumbers`: the numbers in the air and the counters of damage over time, on
+  the wall clock, fed by the world's `HitFeed` while their mode is not Off. A number is a draw of its own at the top
+  height, `NUMBER`, over everything else on the board (ADR 0040).
 - **Order and families.** `DrawHeight.of` places every board draw in the paint order (height by height, far edge to near)
   and `PaintFamily.of` charges it to one family, both exhaustive over the sealed draws; the performance harness times
   the paint by family against each family's share.
-- Positions interpolate between the last two ticks. Cosmetics run on the wall clock.
+- Positions interpolate between the last two ticks. Cosmetics and damage numbers run on the wall clock.
 - A timed visual starts in the domain, which records the tick something happened (an enemy's `moments()`:
   `ticksSince`, `effectLostWithin`), answered as an `OptionalInt` that is empty when it never happened; the frame
   builder turns it into a 0..1 progress. A tower keeps a moment it made for `MomentMemory.TICKS`.
@@ -189,6 +192,7 @@ A builder and the painter of what it describes sit in one package and meet only 
   [0018](adr/0018-board-looks-are-role-tables.md) (looks as tables per role), [0027](adr/0027-the-presentation-times-its-moments.md),
   [0029](adr/0029-the-board-paints-by-height-then-depth.md),
   [0033](adr/0033-beings-are-painted-by-one-hand.md) (one painter and kept pictures for every being),
+  [0040](adr/0040-damage-numbers-are-kept-by-the-frame-build.md),
   [0038](adr/0038-kept-pictures-belong-to-their-painter.md) (kept pictures are the painter's).
 
 ## 6. Levels and paths

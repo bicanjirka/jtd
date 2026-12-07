@@ -14,6 +14,7 @@ import td.tower.upgrade.UpgradeNode;
 import td.ui.board.BoardRenderer;
 import td.ui.hud.BoardZoom;
 import td.ui.hud.FramePaintTimer;
+import td.ui.number.DamageNumberMode;
 import td.ui.render.PaintFamily;
 import td.ui.render.RenderFrame;
 import td.util.RandomSource;
@@ -46,6 +47,9 @@ import java.util.stream.Collectors;
  * keeps one enemy observed and {@code observe=all} every enemy, each writing its trace to the log as the
  * dev panel's Observe does. Only unobserved play must keep the budget: an observed run shows what a trace costs.
  * {@code --jfr} records the measured passes with Flight Recorder and prints where the time and allocations go.
+ * <p>
+ * {@code numbers=auto} or {@code numbers=all} loads the board with damage numbers in that mode, and the report gives the
+ * most that were on screen at once.
  * <p>
  * {@code --shares} paints each painted frame a third time at 2x, timed family by family, and reports each family's p99
  * against its share of the 2x budget. The gated paints are not timed inside, so the third pass's clock costs them
@@ -100,10 +104,12 @@ public final class PerformanceHarness {
     private final Observed observed;
     private final boolean profiled;
     private final Shares shares;
+    private final DamageNumberMode numbers;
     private int peakEnemies = 0;
     private int peakZones = 0;
     private int peakHexed = 0;
     private int towerCount = 0;
+    private int peakNumbers = 0;
 
     private static final List<TowerFactory.Type> ZONE_TOWERS = List.of(TowerFactory.Type.MORTAR);
     private static final List<TowerFactory.Type> BEACON_TOWERS = List.of(TowerFactory.Type.BEACON, TowerFactory.Type.SNIPER,
@@ -119,12 +125,15 @@ public final class PerformanceHarness {
     private static final Set<String> NUKE_UPGRADES = Set.of("mortar.barrage", "mortar.big_bore", "mortar.heavy_rack",
             "mortar.fusion");
     private static final String ONLY = "only=";
+    private static final String NUMBERS = "numbers=";
 
-    private PerformanceHarness(Loadout loadout, Observed observed, boolean profiled, Shares shares) {
+    private PerformanceHarness(Loadout loadout, Observed observed, boolean profiled, Shares shares,
+            DamageNumberMode numbers) {
         this.loadout = loadout;
         this.observed = observed;
         this.profiled = profiled;
         this.shares = shares;
+        this.numbers = numbers;
     }
 
     public static void main(String[] args) {
@@ -137,8 +146,8 @@ public final class PerformanceHarness {
         }
         LevelDefinition level = new BuiltInLevelCatalog().levels().stream()
                 .max(Comparator.comparingInt(PerformanceHarness::buildableCells)).orElseThrow();
-        if (!new PerformanceHarness(Loadout.of(given), observed, given.contains("--jfr"), Shares.of(given))
-                .run(level)) {
+        if (!new PerformanceHarness(Loadout.of(given), observed, given.contains("--jfr"), Shares.of(given),
+                numbersOf(given)).run(level)) {
             System.exit(1);
         }
     }
@@ -156,7 +165,8 @@ public final class PerformanceHarness {
         System.out.println("=== Performance report: " + level.name() + " ===");
         System.out.println("Loadout: " + this.loadout.name() + ", towers: " + this.towerCount + ", peak alive enemies: " + this.peakEnemies
                 + ", peak zones: " + this.peakZones + ", peak hexed: " + this.peakHexed + ", measured ticks: " + this.measured + ", observed: "
-                + this.observed.name().toLowerCase(Locale.ROOT));
+                + this.observed.name().toLowerCase(Locale.ROOT) + ", numbers: " + this.numbers.word() + ", peak numbers: "
+                + this.peakNumbers);
         boolean tickOk = printMillis("Tick", this.tickNanos, this.measuredEnds, TICK_P99_BUDGET_MILLIS);
         boolean frameOk = printMillis("Frame build", this.frameNanos, this.measuredEnds, FRAME_P99_BUDGET_MILLIS);
         long[] passKb = Arrays.stream(passP99s(this.frameBytes, this.measuredEnds)).map(b -> b / BYTES_PER_KB).toArray();
@@ -178,6 +188,7 @@ public final class PerformanceHarness {
     private void playPass(LevelDefinition level, boolean record) {
         GameEngine engine = new GameEngine(GameHost.noOp(), RandomSource.seeded(RANDOM_SEED));
         BoardRenderer renderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight, List::of);
+        renderer.damageNumbers().setMode(this.numbers);
         engine.loadLevel(level);
         engine.getGameWorld().economy().apply(EconomyDelta.credits(GRANTED_CREDITS));
         this.towerCount = fillBoard(engine, this.loadout.towers());
@@ -227,6 +238,7 @@ public final class PerformanceHarness {
                 this.frameBytes[this.measured] = bytesAfter - bytesBefore;
                 this.measured++;
                 this.peakEnemies = Math.max(this.peakEnemies, engine.getGameWorld().enemies().aliveCount());
+                this.peakNumbers = Math.max(this.peakNumbers, renderer.damageNumbers().onScreen());
                 this.peakZones = Math.max(this.peakZones, engine.getGameWorld().zones().zones().size());
                 this.peakHexed = Math.max(this.peakHexed, (int) Arrays.stream(engine.getGameWorld().enemies().getEnemies())
                         .filter(enemy -> enemy.activeEffectKinds().stream()
@@ -256,6 +268,15 @@ public final class PerformanceHarness {
                 observation.observe(defined, "harness");
             }
         }
+    }
+
+    /** The damage numbers' mode the board is loaded with: Off unless {@code numbers=} names another. */
+    private static DamageNumberMode numbersOf(List<String> given) {
+        return given.stream().filter(arg -> arg.startsWith(NUMBERS)).findFirst()
+                .map(arg -> DamageNumberMode.named(arg.substring(NUMBERS.length()))
+                        .orElseThrow(() -> new IllegalArgumentException("No damage number mode " + arg
+                                + "; one of " + Arrays.toString(DamageNumberMode.values()))))
+                .orElse(DamageNumberMode.OFF);
     }
 
     private enum Observed {

@@ -15,7 +15,9 @@ enum DrawHeight {
     /** What the player reads off an enemy or a tower: bars, badges, marks. */
     SIGNAL,
     /** What towers over the board: the nest and its birds, missiles, a bolt from the sky, a nuke's cloud. */
-    HIGH_AIR;
+    HIGH_AIR,
+    /** What the player reads above everything: the damage a hit dealt. */
+    NUMBER;
 
     static DrawHeight of(BoardDraw draw) {
         return switch (draw) {
@@ -41,6 +43,7 @@ enum DrawHeight {
                  DoomHeadDraw _ -> LOW_AIR;
             case BlastDraw blast -> blast.look() == BlastLook.NUKE ? HIGH_AIR : LOW_AIR;
             case FlockDraw _, MissileDraw _, SmokeDraw _, ThunderboltDraw _ -> HIGH_AIR;
+            case DamageNumberDraw _ -> NUMBER;
         };
     }
 }

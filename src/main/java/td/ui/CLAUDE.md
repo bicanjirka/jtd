@@ -16,8 +16,9 @@
   calls a builder.
 - A new visual joins its family's sealed record (`EnemyOverlayDraw`, `TowerEffectDraw`), never a new `RenderFrame`
   list. What belongs to an enemy or a tower is added at its foot, right after it; what has a place of its own, there.
-- Draw records carry progress, never stored animation state. How long a moment is drawn is a `MomentLength` step
-  here, never a constant in the domain (ADR 0027). A query the frame build makes for every kind of every enemy takes
+- Draw records carry progress, never stored animation state. The frame build keeps two things from frame to frame,
+  `BoardLightClock` (ADR 0036) and `DamageNumbers` (ADR 0040); nothing else joins them without an ADR. How long a
+  moment is drawn is a `MomentLength` step here, never a constant in the domain (ADR 0027). A query the frame build makes for every kind of every enemy takes
   its window, so it builds no answer outside it.
 - Frame builders and per-frame sheet texts read an `Optional` with `isPresent()`/`get()` on purpose: a lambda there
   allocates every frame, against the harness's allocation budget.
@@ -27,8 +28,9 @@
 - The tick clock (`gameTime`, and `interpolationAlpha` between the last two ticks) for what per-tick state backs (a
   position, a heading) and for a moment, which reports an event (a shot, a reload, a rise, a burst); it respects
   pause and fast-forward.
-- The wall clock (`animationSeconds`) only for idle life (a light, a scan, path chevrons, emissions) and for the
-  answer to a player's act that must read while paused (a sale); it keeps running while paused.
+- The wall clock (`animationSeconds`) only for idle life (a light, a scan, path chevrons, emissions), for the
+  answer to a player's act that must read while paused (a sale), and for damage numbers, which live in screen time at
+  every speed (ADR 0040); it keeps running while paused.
 
 ## Painting
 

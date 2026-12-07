@@ -15,6 +15,7 @@ import td.tower.beacon.BeaconTower;
 import td.tower.burst.HexHold;
 import td.tower.mortar.MortarTower;
 import td.ui.enemy.EnemyFrameBuilder;
+import td.ui.number.DamageNumbers;
 import td.ui.render.BoardDraw;
 import td.ui.render.CannonballDraw;
 import td.ui.render.CellDraw;
@@ -65,6 +66,7 @@ public final class BoardRenderer {
     private final Supplier<List<HexHold>> towerlessHexes;
     private final TowerSheetCache sheetCache = new TowerSheetCache();
     private final BoardLightClock lightClock = new BoardLightClock();
+    private final DamageNumbers damageNumbers;
 
     private volatile boolean cellGridShown;
 
@@ -73,6 +75,12 @@ public final class BoardRenderer {
         this.world = world;
         this.highlight = highlight;
         this.towerlessHexes = towerlessHexes;
+        this.damageNumbers = new DamageNumbers(world.hitFeed());
+    }
+
+    /** The damage numbers over the board: Off until the mode is set, so a renderer that is not the game's never shows them. */
+    public DamageNumbers damageNumbers() {
+        return this.damageNumbers;
     }
 
     /** Set from the EDT; the next frame built carries the grid, or drops it. */
@@ -142,8 +150,9 @@ public final class BoardRenderer {
                         this.sheetCache)));
 
         List<TowerSpriteDraw> sprites = spriteFrameBuilder.build();
+        List<PlacedDraw> numbers = this.damageNumbers.placed(board.scale(), interpolationAlpha, animationSeconds);
         List<BoardDraw> scene = scene(board.scale(), sprites, enemyFrameBuilder.placed(), zones,
-                effectFrameBuilder.build(), spriteFrameBuilder.departures(), projectileFrameBuilder.build());
+                effectFrameBuilder.build(), spriteFrameBuilder.departures(), projectileFrameBuilder.build(), numbers);
         return new RenderFrame(board.scale(), board.maxX(), board.maxY(), cells, zones, pathMarkers, scene,
                 enemySheet, towerSheet, CellFrameBuilder.grid(level.cells(), this.cellGridShown), level.ground(),
                 shadowsOf(sprites), this.lightClock.next(effectFrameBuilder.nukeFlashes(), animationSeconds));
@@ -156,9 +165,9 @@ public final class BoardRenderer {
      */
     private static List<BoardDraw> scene(int scale, List<TowerSpriteDraw> sprites, List<PlacedDraw> enemies,
             List<ZonePatchDraw> zones, List<PlacedDraw> effects, List<PlacedDraw> departures,
-            List<ProjectileDraw> projectiles) {
+            List<ProjectileDraw> projectiles, List<PlacedDraw> numbers) {
         List<PlacedDraw> placed = new ArrayList<>(sprites.size() * 3 + enemies.size() + effects.size()
-                + departures.size() + projectiles.size());
+                + departures.size() + projectiles.size() + numbers.size());
         for (TowerSpriteDraw sprite : sprites) {
             if (sprite.selected() || !sprite.settled()) {
                 placed.add(PlacedDraw.of(new TowerGroundDraw(sprite, !sprite.settled()), sprite.centerY()));
@@ -178,6 +187,7 @@ public final class BoardRenderer {
         for (ProjectileDraw projectile : projectiles) {
             placed.add(PlacedDraw.of(projectile, footOf(projectile)));
         }
+        placed.addAll(numbers);
         return PlacedDraw.inOrder(placed);
     }
 
