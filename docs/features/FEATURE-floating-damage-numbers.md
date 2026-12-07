@@ -158,7 +158,8 @@ raises its bar for what is worth a number as the board fills. That bar is this r
 - **Numbers live in screen time.** A number lasts as long on screen at every game speed. Paused, the numbers in the
   air finish and fade.
 - **One look.** Every number has a crisp dark edge. Its size is a share of the cell, so it grows with the board, but
-  never under a readable size on screen.
+  never under a readable size on screen. Its digits are the game's own painted shapes, not a font's, so they are the
+  same on every OS.
 - **A header button and the `n` key.** The button sits beside the speed buttons, shows the current mode and carries
   the key's chip; both cycle **Off**, **Auto** and **All**. Auto is the default and is the adaptive rule below. All
   shows every hit up to a fixed board-wide ceiling that exists only to hold the paint budget. The choice is kept
@@ -269,7 +270,8 @@ motion. Each shows the options that were weighed; "Decisions made" says which wa
   info pane, for invisible enemies too. Overkill tells how much more the hit was worth, which the tower's own pane
   rows already say.
 - **OS independence.** Digits must look the same on every OS. The logical Dialog font maps to a different face on
-  each, with different digit widths.
+  each, with different digit widths, so the digits are painted shapes of the game's own (decided, Q16). The mock
+  sheets were drawn with the font; the look review checks the painted digits against them.
 - **Zoom.** The board is drawn at whatever zoom fits the window. Every other mark on it is sized as a share of the
   cell; numbers are too, down to a floor on screen (decided, Q11). Under that floor the numbers stop shrinking while
   the board goes on, so a small window crowds sooner. The 2x budget is the tighter one in practice.
@@ -334,6 +336,9 @@ Answered by the requester on Dec 7 2026. Each line: what was picked, why, and wh
   calm number into a stream of pops.
 - ✅ **Q14 A hit that rounds to nothing.** It shows "0": that a tower cannot scratch this enemy is the lesson.
   Zeros are the first thing the density rule drops. *Turned down:* showing nothing.
+- ✅ **Q16 How digits are drawn.** As the game's own painted digit shapes, like the board's other symbols, not as
+  glyphs of the HUD's font. *Why:* identical on every OS, and painted shapes can be made fast enough for the
+  signals' share of the paint. *Turned down:* the Dialog font's digits, whose face and widths differ per OS and which paint slowly.
 - ✅ **Q15 When the density review runs.** Inside the plan: the numbers are built with every density parameter on a
   dev-panel control, and the review is one of the plan's phases. *Turned down:* a throwaway prototype before
   planning, which would be most of the feature built twice.
