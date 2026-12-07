@@ -66,15 +66,7 @@ final class HexEffectFrameBuilder {
     /** The glow of each hex {@code burst} holds, and a Doom's head as it dives, bites and fades. */
     void add(BurstTower burst) {
         double now = this.gameTime + this.interpolationAlpha;
-        List<BacklashStrike> strikes = burst.recentBacklashStrikes();
-        for (HexHold hold : burst.heldHexes()) {
-            EnemyFrameBuilder.runeFor(hold.kind()).ifPresent(glyph -> this.glow(hold.enemy(), new HexAuraDraw.Glow(glyph,
-                    hold.strength(), glyph == HexGlyph.BACKLASH ? flare(strikes, hold.enemy(), now) : 0f)));
-            double toBite = (hold.ticksLeft() - this.interpolationAlpha) / TickRate.TICKS_PER_SECOND;
-            if (hold.kind() == EffectKind.DOOM && hold.strength() > 0 && toBite < DIVE_SECONDS) {
-                this.head(hold.enemy(), hold.strength(), (DIVE_SECONDS - Math.max(0, toBite)) / headLife(), false);
-            }
-        }
+        this.hold(burst.heldHexes(), burst.recentBacklashStrikes(), now);
         for (DoomBite bite : burst.recentDoomBites()) {
             double since = (now - bite.tick()) / TickRate.TICKS_PER_SECOND;
             if (!bite.ranItsTime()) {
@@ -83,6 +75,23 @@ final class HexEffectFrameBuilder {
                 }
             } else if (DIVE_SECONDS + since < headLife()) {
                 this.head(bite.enemy(), bite.strength(), (DIVE_SECONDS + since) / headLife(), false);
+            }
+        }
+    }
+
+    /** The glow of each hex laid with no Hexer behind it, and a Doom's head as it dives. */
+    void addTowerless(List<HexHold> holds) {
+        this.hold(holds, List.of(), this.gameTime + this.interpolationAlpha);
+    }
+
+    /** The glow of each of {@code holds}, a Backlash's flared by {@code strikes}, and a Doom's head as it dives. */
+    private void hold(List<HexHold> holds, List<BacklashStrike> strikes, double now) {
+        for (HexHold hold : holds) {
+            EnemyFrameBuilder.runeFor(hold.kind()).ifPresent(glyph -> this.glow(hold.enemy(), new HexAuraDraw.Glow(glyph,
+                    hold.strength(), glyph == HexGlyph.BACKLASH ? flare(strikes, hold.enemy(), now) : 0f)));
+            double toBite = (hold.ticksLeft() - this.interpolationAlpha) / TickRate.TICKS_PER_SECOND;
+            if (hold.kind() == EffectKind.DOOM && hold.strength() > 0 && toBite < DIVE_SECONDS) {
+                this.head(hold.enemy(), hold.strength(), (DIVE_SECONDS - Math.max(0, toBite)) / headLife(), false);
             }
         }
     }

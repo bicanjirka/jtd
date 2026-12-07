@@ -6,6 +6,7 @@ import td.tower.Tower;
 import td.tower.burst.Bolt;
 import td.tower.burst.BurstTower;
 import td.tower.burst.Curse;
+import td.tower.burst.HexHold;
 import td.tower.burst.Passive;
 import td.tower.burst.Stone;
 import td.tower.burst.Wisp;
@@ -96,6 +97,11 @@ final class BurstEffectFrameBuilder {
         for (int i = 0; i < bolts.size(); i++) {
             this.impacts.bolt(bolts.get(i), i, this.crownHeight(tower, burst, tier));
         }
+    }
+
+    /** The hexes laid with no Hexer behind them, shown as a Hexer's are. */
+    void addTowerless(List<HexHold> holds) {
+        this.hexes.addTowerless(holds);
     }
 
     /** Each hexed enemy's aura, one for all the Hexers holding hexes on it. */

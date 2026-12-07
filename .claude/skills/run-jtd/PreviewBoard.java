@@ -363,7 +363,7 @@ public class PreviewBoard {
     }
 
     private static BoardRenderer renderer() {
-        BoardRenderer boardRenderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight);
+        BoardRenderer boardRenderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight, List::of);
         boardRenderer.setCellGridShown(cellGrid);
         return boardRenderer;
     }

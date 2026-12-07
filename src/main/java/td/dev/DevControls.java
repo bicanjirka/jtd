@@ -14,6 +14,7 @@ import td.enemy.EnemyMobVisitor;
 import td.enemy.Rank;
 import td.tower.Tower;
 import td.tower.TowerTerm;
+import td.tower.burst.HexHold;
 import td.tower.burst.TowerlessHexCaster;
 import td.util.GameStartupException;
 import td.wave.Wave;
@@ -68,6 +69,11 @@ public final class DevControls {
     public void doTick(int time) {
         this.hexCaster.doTick();
         this.jammer.doTick();
+    }
+
+    /** Each hex the panel holds on a living enemy, and how strong it is now. Game-loop thread only. */
+    public List<HexHold> heldHexes() {
+        return this.hexCaster.heldHexes();
     }
 
     public void setCredits(int credits) {

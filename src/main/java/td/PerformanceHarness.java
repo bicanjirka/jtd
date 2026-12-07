@@ -177,7 +177,7 @@ public final class PerformanceHarness {
 
     private void playPass(LevelDefinition level, boolean record) {
         GameEngine engine = new GameEngine(GameHost.noOp(), RandomSource.seeded(RANDOM_SEED));
-        BoardRenderer renderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight);
+        BoardRenderer renderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight, List::of);
         engine.loadLevel(level);
         engine.getGameWorld().economy().apply(EconomyDelta.credits(GRANTED_CREDITS));
         this.towerCount = fillBoard(engine, this.loadout.towers());

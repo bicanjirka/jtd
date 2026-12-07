@@ -7,6 +7,7 @@ import td.tower.TowerVisitor;
 import td.tower.aerie.AerieTower;
 import td.tower.beacon.BeaconTower;
 import td.tower.burst.BurstTower;
+import td.tower.burst.HexHold;
 import td.tower.mortar.MortarTower;
 import td.tower.obelisk.ObeliskTower;
 import td.tower.scorcher.ScorcherTower;
@@ -74,6 +75,11 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         this.frame.footAt((float) tower.getY());
         tower.accept(this);
         this.addStatus(tower);
+    }
+
+    /** The hexes laid with no Hexer behind them, shown as a Hexer's are; added with the towers. */
+    public void addTowerlessHexes(List<HexHold> holds) {
+        this.burst.addTowerless(holds);
     }
 
     public List<PlacedDraw> build() {

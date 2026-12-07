@@ -148,7 +148,7 @@ class GroundPainterTest {
     @Test
     void aPlacedTowersShadowJoinsTheKeptGroundAndASoldOnesLeavesIt() {
         GameWorld world = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 6, 6);
-        BoardRenderer renderer = new BoardRenderer(world, CellHighlight::none);
+        BoardRenderer renderer = new BoardRenderer(world, CellHighlight::none, List::of);
         int foot = BoardFixtures.cellCenter(2);
         int bare = rgb(this.groundOf(renderer.buildFrame(0, 0.0, 0.0)), foot, foot);
         Tower tower = TowerFixtures.tower(TowerFactory.Type.SNIPER, world, 2, 2);
@@ -165,7 +165,7 @@ class GroundPainterTest {
     @Test
     void aTowerCastsOneShadowWhileItLandsAndOnceItHasSettled() {
         GameWorld world = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 6, 6);
-        BoardRenderer renderer = new BoardRenderer(world, CellHighlight::none);
+        BoardRenderer renderer = new BoardRenderer(world, CellHighlight::none, List::of);
         ComposedTower<SniperTower> tower = TowerFixtures.sniper(world, 2, 2);
         world.towers().add(tower);
         tower.beginTick(1);
@@ -188,7 +188,7 @@ class GroundPainterTest {
     void everyChangeToWhatAShadowReadsLaysTheGroundAnew() {
         GameWorld world = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 6, 6);
         world.towers().add(TowerFixtures.tower(TowerFactory.Type.SNIPER, world, 2, 2));
-        TowerShadowDraw shadow = new BoardRenderer(world, CellHighlight::none).buildFrame(0, 0.0, 0.0).shadows()
+        TowerShadowDraw shadow = new BoardRenderer(world, CellHighlight::none, List::of).buildFrame(0, 0.0, 0.0).shadows()
                 .getFirst();
         GraphicsConfiguration configuration = configurationOf(canvas(1, 1));
         GroundPainter.Layout layout = GroundPainter.Layout.of(BoardGround.floor(FLOOR), BoardFixtures.SCALE, 192, 192);
@@ -217,7 +217,7 @@ class GroundPainterTest {
     void aGroundLaidAnewWhereShadowsChangedMatchesOneLaidWhole() {
         GameWorld world = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 6, 6);
         world.towers().add(TowerFixtures.tower(TowerFactory.Type.SNIPER, world, 2, 2));
-        TowerShadowDraw shadow = new BoardRenderer(world, CellHighlight::none).buildFrame(0, 0.0, 0.0).shadows()
+        TowerShadowDraw shadow = new BoardRenderer(world, CellHighlight::none, List::of).buildFrame(0, 0.0, 0.0).shadows()
                 .getFirst();
         GraphicsConfiguration configuration = configurationOf(canvas(1, 1));
         GroundPainter.Layout layout = GroundPainter.Layout.of(PALE, BoardFixtures.SCALE, 192, 192).withZoom(2.5, 2.5);

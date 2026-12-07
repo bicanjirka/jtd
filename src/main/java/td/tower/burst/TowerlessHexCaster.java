@@ -7,6 +7,7 @@ import td.enemy.EnemyMob;
 import td.enemy.EnemyRegistry;
 import td.util.ThreadConfined;
 
+import java.util.List;
 import java.util.function.IntSupplier;
 
 /**
@@ -33,6 +34,11 @@ public final class TowerlessHexCaster implements HexCaster {
     /** A hex of {@code kind} just put on {@code enemy}, paid out over the length it was put on for. */
     public void record(EnemyMob enemy, EffectKind kind) {
         enemy.activeEffect(kind).ifPresent(effect -> this.keeper.record(enemy, kind, effect.authoredDurationTicks()));
+    }
+
+    /** Each hex it holds on a living enemy, and how strong it is now. */
+    public List<HexHold> heldHexes() {
+        return this.keeper.held(SPEC);
     }
 
     /** Pays out every hex it keeps for this tick. */

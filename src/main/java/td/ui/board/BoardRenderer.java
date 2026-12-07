@@ -12,6 +12,7 @@ import td.tower.FightReadout;
 import td.tower.Tower;
 import td.tower.TowerInspection;
 import td.tower.beacon.BeaconTower;
+import td.tower.burst.HexHold;
 import td.tower.mortar.MortarTower;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.render.BoardDraw;
@@ -61,14 +62,17 @@ public final class BoardRenderer {
 
     private final GameWorld world;
     private final Supplier<CellHighlight> highlight;
+    private final Supplier<List<HexHold>> towerlessHexes;
     private final TowerSheetCache sheetCache = new TowerSheetCache();
     private final BoardLightClock lightClock = new BoardLightClock();
 
     private volatile boolean cellGridShown;
 
-    public BoardRenderer(GameWorld world, Supplier<CellHighlight> highlight) {
+    /** {@code towerlessHexes} are the hexes laid with no Hexer behind them, read on the frame's thread. */
+    public BoardRenderer(GameWorld world, Supplier<CellHighlight> highlight, Supplier<List<HexHold>> towerlessHexes) {
         this.world = world;
         this.highlight = highlight;
+        this.towerlessHexes = towerlessHexes;
     }
 
     /** Set from the EDT; the next frame built carries the grid, or drops it. */
@@ -103,6 +107,7 @@ public final class BoardRenderer {
             tower.accept(spriteFrameBuilder);
             effectFrameBuilder.add(tower);
         }
+        effectFrameBuilder.addTowerlessHexes(this.towerlessHexes.get());
 
         // What burns is known only once every tower and zone is: the enemies are visited after them.
         List<ZonePatchDraw> zones = ZoneFrameBuilder.build(this.world.zones(), towers, animationSeconds);

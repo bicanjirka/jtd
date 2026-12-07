@@ -1,6 +1,8 @@
 package td.tower.burst;
 
 import td.damage.Damage;
+import td.damage.DamageUnits;
+import td.effect.Effect;
 import td.effect.EffectCategory;
 import td.effect.EffectKind;
 import td.enemy.EnemyMob;
@@ -69,9 +71,28 @@ final class HexKeeper {
         }
     }
 
-    /** Each hex it watches on a living enemy, with the damage it has recorded. */
-    public List<HexLedger.Watched> watched() {
-        return this.ledger.watched();
+    /** Each hex it watches on a living enemy, as strong as {@code spec} makes it. */
+    public List<HexHold> held(HexSpec spec) {
+        return this.ledger.watched().stream()
+                .map(watched -> new HexHold(watched.enemy(), watched.kind(), strength(watched, spec),
+                        watched.enemy().activeEffect(watched.kind()).map(Effect::remainingTicks).orElse(0)))
+                .toList();
+    }
+
+    private static float strength(HexLedger.Watched watched, HexSpec spec) {
+        if (watched.kind() == EffectKind.DOOM) {
+            return share(watched.enemy(), Math.round(watched.stored() * spec.doomShare()));
+        }
+        if (watched.kind() == EffectKind.BLIGHT) {
+            return Math.clamp(watched.enemy().activeEffect(EffectKind.BLIGHT).map(Effect::grownSlow).orElse(0f)
+                    / BlightHex.SLOW_AT_END, 0f, 1f);
+        }
+        return 0f;
+    }
+
+    /** {@code units} against {@code enemy}'s maximum health, at most {@code 1}. */
+    static float share(EnemyMob enemy, long units) {
+        return Math.min(1f, (float) units / Math.max(1, DamageUnits.ofPoints(enemy.getMaxHealthPoints())));
     }
 
     /**

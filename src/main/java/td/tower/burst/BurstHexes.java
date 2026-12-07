@@ -66,26 +66,7 @@ final class BurstHexes {
 
     /** Each hex it holds on a living enemy, as strong as {@code hexes} make it. */
     List<HexHold> held(HexSpec hexes) {
-        return this.cursing.hexKeeper.watched().stream()
-                .map(watched -> new HexHold(watched.enemy(), watched.kind(), strength(watched, hexes),
-                        watched.enemy().activeEffect(watched.kind()).map(Effect::remainingTicks).orElse(0)))
-                .toList();
-    }
-
-    private static float strength(HexLedger.Watched watched, HexSpec hexes) {
-        if (watched.kind() == EffectKind.DOOM) {
-            return share(watched.enemy(), Math.round(watched.stored() * hexes.doomShare()));
-        }
-        if (watched.kind() == EffectKind.BLIGHT) {
-            return Math.clamp(watched.enemy().activeEffect(EffectKind.BLIGHT).map(Effect::grownSlow).orElse(0f)
-                    / BlightHex.SLOW_AT_END, 0f, 1f);
-        }
-        return 0f;
-    }
-
-    /** {@code units} against {@code enemy}'s maximum health, at most {@code 1}. */
-    private static float share(EnemyMob enemy, long units) {
-        return Math.min(1f, (float) units / Math.max(1, DamageUnits.ofPoints(enemy.getMaxHealthPoints())));
+        return this.cursing.hexKeeper.held(hexes);
     }
 
     /** The Dooms that paid out in the last second. */
@@ -224,7 +205,7 @@ final class BurstHexes {
         private DamageSink striking(EnemyMob target, DamageSink sink) {
             List<BacklashStrike> strikes = BurstHexes.this.cursing.strikes;
             return damage -> {
-                strikes.add(new BacklashStrike(target, share(target, damage.amount()), BurstHexes.this.clock.now()));
+                strikes.add(new BacklashStrike(target, HexKeeper.share(target, damage.amount()), BurstHexes.this.clock.now()));
                 sink.apply(damage);
             };
         }
@@ -247,7 +228,7 @@ final class BurstHexes {
 
         @Override
         public void payDoom(EnemyMob target, Damage damage, boolean ranItsTime) {
-            BurstHexes.this.cursing.bites.add(new DoomBite(target, share(target, damage.amount()),
+            BurstHexes.this.cursing.bites.add(new DoomBite(target, HexKeeper.share(target, damage.amount()),
                     BurstHexes.this.clock.now(), ranItsTime));
             BurstHexes.this.hits.land(target, damage, BurstHexes.this.published.stats().attack().withoutCrits().asShadow());
         }
