@@ -145,7 +145,7 @@ public final class ProjectilePainter {
 
     private static void paintMissile(Graphics2D g2, MissileDraw missile) {
         Glows.paint(g2, missile.x(), missile.y(), missile.length() * MISSILE_HALO,
-                EffectLooks.color(MissileArt.lookOf(missile.kind())), MISSILE_HALO_ALPHA);
+                EffectLooks.color(missile.kind().look()), MISSILE_HALO_ALPHA);
         MissileArt.place(g2, missile.kind(), missile.x(), missile.y(), missile.facingRadians(), missile.length(), false);
     }
 

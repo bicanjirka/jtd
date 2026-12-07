@@ -25,10 +25,6 @@ final class ScorcherWorks implements WorkDesign {
 
     /** The nozzle turns in this many steps. */
     static final int FACINGS = 64;
-    /** How far a nozzle aimed up the screen is turned aside and shortened, in this many steps. */
-    private static final int NORTH_STEPS = 4;
-    /** A nozzle aimed straight up the screen is drawn turned this far aside, in radians. */
-    private static final double NORTH_ASIDE = 0.65;
     /** The tip cools over the reload in this many colours, white first; past the last it is iron. */
     private static final int COOLING_STEPS = 4;
     /** The pilot's glow flickers by up to this share of its strength. */
@@ -80,22 +76,6 @@ final class ScorcherWorks implements WorkDesign {
         return Map.of(TowerLook.SCORCHER, new ScorcherWorks(false), TowerLook.SOULFIRE, new ScorcherWorks(true));
     }
 
-    /** How far up the screen {@code heading} aims, 0 level or down to 1 straight up; a dragon's head never turns aside. */
-    private static double northOf(double heading, boolean dragon) {
-        return dragon ? 0 : Math.max(0, -Math.sin(heading));
-    }
-
-    /** The step of turning aside and shortening a nozzle aimed at {@code heading} is drawn in: 0 aimed level or down. */
-    static int northStep(double heading, boolean dragon) {
-        return (int) Math.round(northOf(heading, dragon) * (NORTH_STEPS - 1));
-    }
-
-    /** Where a nozzle aimed at {@code heading} is drawn turned: aside from straight up the screen, toward its side. */
-    static double drawnHeading(double heading, boolean dragon) {
-        double north = northOf(heading, dragon);
-        return heading + NORTH_ASIDE * north * north * (Math.cos(heading) < 0 ? -1 : 1);
-    }
-
     /**
      * The tank's measures at a tier, in cells, before the tier grows it: the footing's top, how thick its masses are,
      * how far the tier grows it, its belly's radius, its cap's height and how high the nozzle rides.
@@ -121,7 +101,7 @@ final class ScorcherWorks implements WorkDesign {
     private record Nozzle(double tip, double drop) {
 
         static Nozzle of(boolean longBarrel, int north) {
-            double up = north / (double) (NORTH_STEPS - 1);
+            double up = north / (double) (ScorcherPoses.NORTH_STEPS - 1);
             return new Nozzle((longBarrel ? 0.6 : 0.47) * (1 - 0.3 * up), 0.06 * up);
         }
 

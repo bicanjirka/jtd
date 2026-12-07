@@ -188,7 +188,7 @@ final class SpellBlastArt {
         double p = blast.progress();
         double o = Easing.out(p);
         double fade = 1 - p;
-        site.ring(blast.edge() * ImpactSite.stepped(0.6 + 0.4 * o), EffectLook.STONE_RING, 0.7 * fade);
+        site.ring(blast.edge() * Easing.stepped(0.6 + 0.4 * o), EffectLook.STONE_RING, 0.7 * fade);
         site.stand(StandingMotif.PUFF, EffectLook.STONE, LAST_TONE, 0, 0, 0.02 + 0.1 * o, 0.12 + 0.12 * o, 0.7 * fade, 0);
         double d = 0.06 + 0.4 * o;
         double z = Math.abs(Math.sin(o * Math.PI * 1.6)) * 0.22 * (1 - o) + 0.03;
@@ -208,11 +208,11 @@ final class SpellBlastArt {
         double p = blast.progress();
         double inner = Easing.clamp01(p / INNER_RING_SHARE);
         if (inner < 1) {
-            ring.paint(blast.core() * ImpactSite.stepped(Easing.out(inner)), 1 - inner * inner);
+            ring.paint(blast.core() * Easing.stepped(Easing.out(inner)), 1 - inner * inner);
         }
         double outer = Easing.clamp01((p - OUTER_RING_START) / (1 - OUTER_RING_START));
         if (blast.edge() > blast.core() && outer > 0 && outer < 1) {
-            ring.paint(blast.core() + (blast.edge() - blast.core()) * ImpactSite.stepped(Easing.out(outer)),
+            ring.paint(blast.core() + (blast.edge() - blast.core()) * Easing.stepped(Easing.out(outer)),
                     0.8 * (1 - outer));
         }
     }
@@ -311,7 +311,7 @@ final class SpellBlastArt {
         double p = blast.progress();
         double o = Easing.out(p);
         double fade = 1 - p;
-        site.scorch(blast.edge() * ImpactSite.stepped(0.5 + 0.5 * o), EffectLook.HEXER_DETONATION, 0.55 * fade);
+        site.scorch(blast.edge() * Easing.stepped(0.5 + 0.5 * o), EffectLook.HEXER_DETONATION, 0.55 * fade);
         blastRings(blast, (r, strength) -> site.ring(r, HEX_RING, strength));
         site.stand(StandingMotif.FLASH, EffectLook.HEXER_DETONATION, 0, 0, 0, FLASH_HEIGHT, 0.16 * (1 - 0.5 * o), 0.5 * fade, 0);
         for (int i = 0; i < HEX_MOTES; i++) {

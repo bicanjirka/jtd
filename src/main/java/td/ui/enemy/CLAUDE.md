@@ -5,7 +5,7 @@
   never painted live; a new kind of mass goes into `td.ui.being.BeingSketch`. What changes with every step is a function of the distance
   walked (`EnemyBodyDraw.walked`), never of a clock. What lies over a body takes its outline from
   `EnemySprites.silhouette`, what shows through it from `EnemySprites.skeleton`, what is centred on it or stacked above
-  it from `EnemyLooks.extent`.
+  it from `EnemyExtents.of`.
 - A being is drawn by its family's file (`HostSoldierBeings`, `HiveBeings`, ...): one entry in its `designs()` map
   and one design method. `EnemyBeings` lists the families once; a look drawn by none or by two throws at start-up.
 - A design is a pure function of its `BeingPose` (rank, stride, cast wind-up, death): no clock, no random, no state.

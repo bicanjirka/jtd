@@ -1,23 +1,17 @@
 package td.ui.enemy;
 
-import td.ui.being.BodyExtent;
 import td.ui.paint.MarkerLooks;
 import td.ui.render.CastLook;
 import td.ui.render.EnemyBarLook;
 import td.ui.render.EnemyBarsDraw;
-import td.ui.render.EnemyLook;
 import td.ui.render.MarkerLook;
-import td.ui.render.RankLook;
 
 import java.awt.Color;
-import java.util.EnumMap;
-import java.util.Map;
 import java.util.Optional;
 
-/** What every enemy look shares: how far its being reaches at each rank, and the tones of its bars, casts and dots. */
-public final class EnemyLooks {
+/** What every enemy look shares: the tones of its bars, casts and dots. */
+final class EnemyLooks {
 
-    private static final Map<EnemyLook, BodyExtent[]> EXTENTS = measured();
     private static final Color SHIELD_BAR = new Color(0xFF, 0xDC, 0x78);
     private static final Color HEALTH_BAR = new Color(0xE8, 0xE4, 0xDA);
     /** The health a bar has lost: a faint warm groove, not a second bar. */
@@ -32,23 +26,6 @@ public final class EnemyLooks {
     private static final Color CAST_REWIND = new Color(146, 186, 238);
 
     private EnemyLooks() {
-    }
-
-    /** How far {@code look}'s art reaches round its point at {@code rank}, whichever way it faces. */
-    public static BodyExtent extent(EnemyLook look, RankLook rank) {
-        return EXTENTS.get(look)[rank.ordinal()];
-    }
-
-    private static Map<EnemyLook, BodyExtent[]> measured() {
-        Map<EnemyLook, BodyExtent[]> extents = new EnumMap<>(EnemyLook.class);
-        for (EnemyLook look : EnemyLook.values()) {
-            BodyExtent[] byRank = new BodyExtent[RankLook.values().length];
-            for (RankLook rank : RankLook.values()) {
-                byRank[rank.ordinal()] = EnemyBeings.of(look).drawn(BeingPose.standing(rank)).extent();
-            }
-            extents.put(look, byRank);
-        }
-        return extents;
     }
 
     static Color barGroove() {

@@ -63,7 +63,7 @@ final class EnemyHeatArt {
     }
 
     static void paint(Graphics2D g2, EnemyHeatDraw draw, int scale, SceneLight light) {
-        BodyExtent extent = EnemyLooks.extent(draw.body().look(), draw.body().rank());
+        BodyExtent extent = EnemyExtents.of(draw.body().look(), draw.body().rank());
         float x = draw.body().x();
         float y = draw.body().y() - draw.body().scale() * extent.centre();
         int sizeStep = sizeStep(draw.body().scale() * extent.reach());

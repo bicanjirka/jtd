@@ -74,14 +74,14 @@ final class EnemyStateFrameBuilder {
 
     /** Which block of ice {@code mob} keeps. */
     static int iceVariant(DefinedEnemyMob mob) {
-        return (int) Math.floorMod(mob.id(), EnemyStateArt.iceVariants());
+        return (int) Math.floorMod(mob.id(), IceShape.variants());
     }
 
     /** How far above its middle what is on the body reaches, from {@code bare} without ice or egg. */
     static float above(Set<EffectKind> active, float bare, int iceVariant, float iceScale, float eggHeight) {
         float above = bare;
         if (active.contains(EffectKind.FREEZE)) {
-            above = Math.max(above, EnemyStateArt.iceAbove(iceVariant, iceScale));
+            above = Math.max(above, IceShape.above(iceVariant, iceScale));
         }
         if (active.contains(EffectKind.SHIELD)) {
             above = Math.max(above, eggHeight);
@@ -93,7 +93,7 @@ final class EnemyStateFrameBuilder {
     static float beneath(Set<EffectKind> active, float bare, int iceVariant, float iceScale, float eggHeight) {
         float beneath = bare;
         if (active.contains(EffectKind.FREEZE)) {
-            beneath = Math.max(beneath, EnemyStateArt.iceBeneath(iceVariant, iceScale));
+            beneath = Math.max(beneath, IceShape.beneath(iceVariant, iceScale));
         }
         if (active.contains(EffectKind.SHIELD)) {
             beneath = Math.max(beneath, eggHeight * EGG_BOTTOM_SHARE);
@@ -106,7 +106,7 @@ final class EnemyStateFrameBuilder {
                             float eggHeight) {
         float ringRadius = bare;
         if (active.contains(EffectKind.FREEZE)) {
-            ringRadius = Math.max(ringRadius, EnemyStateArt.iceReach(iceVariant, iceScale) + SELECTION_RING_MARGIN);
+            ringRadius = Math.max(ringRadius, IceShape.reach(iceVariant, iceScale) + SELECTION_RING_MARGIN);
         }
         if (active.contains(EffectKind.SHIELD)) {
             ringRadius = Math.max(ringRadius, Math.max(eggWidth, eggHeight) + SELECTION_RING_MARGIN);
@@ -162,7 +162,7 @@ final class EnemyStateFrameBuilder {
         OptionalInt thawed = mob.moments().effectLostWithin(EffectKind.FREEZE, gameTime, ICE_SHARDS_DURATION_TICKS);
         if (thawed.isPresent() && !active.contains(EffectKind.FREEZE)) {
             return new EnemyBurstDraw(shardsOf(mob.appearance().lastIce()), at.x(), at.middle(),
-                    EnemyStateArt.iceRadius(iceScale(at.hull())), (float) mob.getY() - at.middle(),
+                    IceShape.radius(iceScale(at.hull())), (float) mob.getY() - at.middle(),
                     (float) thawed.getAsInt() / ICE_SHARDS_DURATION_TICKS, iceVariant(mob), at.signAlpha());
         }
         return null;

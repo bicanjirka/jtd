@@ -29,8 +29,6 @@ final class BeaconWorks implements WorkDesign {
 
     /** The lantern's lit side turns in this many steps. */
     static final int FACINGS = 32;
-    /** The lantern's bright side sweeps round once in this many seconds while it holds no one. */
-    private static final double SWEEP_SECONDS = 9;
 
     private static final Color BEACON = TowerLooks.color(TowerLook.BEACON);
     private static final Color STONE = BeingPainter.mix(new Color(0xc8c0ac), BEACON, 0.25);
@@ -81,11 +79,6 @@ final class BeaconWorks implements WorkDesign {
     /** The family's line in {@link TowerWorks}. */
     static Map<TowerLook, WorkDesign> designs() {
         return Map.of(TowerLook.BEACON, new BeaconWorks());
-    }
-
-    /** Where the lantern's bright side turns while it holds no one: round, slowly, on the tower's own clock. */
-    static double sweepOf(float lifeSeconds) {
-        return 2 * Math.PI * (lifeSeconds % SWEEP_SECONDS) / SWEEP_SECONDS;
     }
 
     /**

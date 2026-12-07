@@ -10,9 +10,10 @@
 - Frames are built on the `game-loop` thread (`BoardRenderer.buildFrame`); the EDT only paints a published one. Don't
   move frame building onto the EDT.
 - One frame builder per domain type, dispatching through that type's visitor, or the sealed `Projectile`'s switch.
-- A builder and the painter of what it describes meet in `td.ui.render` records. A builder may read the painting
-  side's geometry and counts (`ZoneFrameBuilder.placeStanding` reads `ZonePieces`), never paint; a
-  painter never calls a builder.
+- A builder and the painter of what it describes meet in `td.ui.render` records. What both read (a shape's reach, an
+  anchor, a count) lives in an AWT-free table both read: a `td.ui.render` record's constant, a family's `*Poses`,
+  `TowerAnchors`, `ZonePieces`, `IceShape`. A builder never names a painting class (Checkstyle), and a painter never
+  calls a builder.
 - A new visual joins its family's sealed record (`EnemyOverlayDraw`, `TowerEffectDraw`), never a new `RenderFrame`
   list. What belongs to an enemy or a tower is added at its foot, right after it; what has a place of its own, there.
 - Draw records carry progress, never stored animation state. How long a moment is drawn is a `MomentLength` step

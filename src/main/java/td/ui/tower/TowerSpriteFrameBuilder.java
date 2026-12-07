@@ -192,7 +192,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     public Void visitBurstTower(Tower tower, BurstTower burst) {
         TowerLook look = TowerBodyLooks.kindLookOf(burst);
         float lifeSeconds = this.lifeSeconds(tower);
-        this.sprite(tower, look, BurstPoses.poseOf(burst, this.gameTime, lifeSeconds), BurstWorks.turnOf(look, lifeSeconds));
+        this.sprite(tower, look, BurstPoses.poseOf(burst, this.gameTime, lifeSeconds), BurstPoses.turnOf(look, lifeSeconds));
         return null;
     }
 
@@ -225,7 +225,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         StreamLook look = scorcher.streamLook();
         double heading = scorcher.getTurretAim().radiansAt(this.interpolationAlpha);
         this.sprite(tower, TowerBodyLooks.kindLookOf(look), ScorcherPoses.poseOf(scorcher, look, heading),
-                ScorcherWorks.drawnHeading(heading, look.dragonsBreath()));
+                ScorcherPoses.drawnHeading(heading, look.dragonsBreath()));
         return null;
     }
 }

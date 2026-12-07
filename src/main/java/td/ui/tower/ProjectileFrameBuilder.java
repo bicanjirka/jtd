@@ -52,7 +52,7 @@ public final class ProjectileFrameBuilder {
     private static final float SHADOW_SHRINK = 0.45f;
     /** A shell's tail runs back over the ground it flew in this many ticks, a point for its head and each piece. */
     private static final float TRAIL_TICKS = 7f;
-    private static final int TRAIL_POINTS = ShellTrailArt.MOST_PIECES + 1;
+    private static final int TRAIL_POINTS = ShellTrail.MOST_PIECES + 1;
     /** A Normal carrying a share of a payload draws a thinner tail than the payload shell itself. */
     private static final float CARRIED_TRAIL_WIDTH = 0.6f;
 

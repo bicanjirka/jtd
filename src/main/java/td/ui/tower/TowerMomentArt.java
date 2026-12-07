@@ -1,13 +1,10 @@
 package td.ui.tower;
 
-import td.tower.Tower;
 import td.ui.being.BeingPoint;
 import td.ui.being.BeingStamps;
 import td.ui.paint.Easing;
 import td.ui.paint.EffectLooks;
-import td.ui.paint.MomentLength;
 import td.ui.paint.SceneLight;
-import td.ui.paint.Wind;
 import td.ui.render.CasingDraw;
 import td.ui.render.EffectLook;
 import td.ui.render.EmbersDraw;
@@ -33,17 +30,6 @@ import java.awt.geom.Line2D;
  * kept between frames and nothing is filled live but a shadow and the loader's arm.
  */
 final class TowerMomentArt {
-
-    /** A spent cartridge flies for this long, and steam is let off for this long once a reload starts. */
-    static final MomentLength CASING_LENGTH = MomentLength.SHORT;
-    static final MomentLength STEAM_LENGTH = MomentLength.LONG;
-    /**
-     * A mortar's moments, in ticks: the smoke off its mouth after a shot (the flash shows on the first of them), the
-     * dust at its feet from the slam, and a puff of steam off its pump.
-     */
-    static final int MUZZLE_SMOKE_TICKS = MomentLength.SHORT.ticks();
-    static final int FOOT_DUST_TICKS = MomentLength.BLINK.ticks();
-    static final int PUMP_STEAM_TICKS = MomentLength.BLINK.ticks();
 
     private static final int LAST_TONE = EffectLooks.TONE_STEPS - 1;
     /** How far a full gust carries what drifts over its life, in cells. */
@@ -77,11 +63,6 @@ final class TowerMomentArt {
     private static final double FRENZY_EMBER_RISE = 0.7;
 
     private TowerMomentArt() {
-    }
-
-    /** The one gust's lean over {@code tower}, which its smoke, steam, embers and dust drift with. */
-    static float windOver(Tower tower, int scale, double seconds) {
-        return Wind.at(tower.getX() / (float) scale, tower.getY() / (float) scale, seconds);
     }
 
     /** Kicked out ahead and to the rifle's right, tumbling up and over, lying a moment where it lands, gone. */
@@ -183,7 +164,7 @@ final class TowerMomentArt {
         float x = blast.x();
         float y = blast.y();
         double lift = TowerAnchors.LIFT * scale;
-        if (age < 1.0 / MUZZLE_SMOKE_TICKS) {
+        if (age < 1.0 / MortarPoses.MUZZLE_SMOKE_TICKS) {
             BeingStamps.paint(g2, StandingMotif.FLASH, EffectLook.EMBER, 0, x, (float) (y - lift * 0.04), 0.12f,
                     scale, light, 0.95f);
         }

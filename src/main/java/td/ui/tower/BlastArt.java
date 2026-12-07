@@ -76,13 +76,13 @@ public final class BlastArt {
         double lasting = 1 - Easing.inOut(0.7, 1, p);
         switch (b.look()) {
             case NORMAL, HEAVY -> {
-                site.scorch(b.edge() * 0.55 * ImpactSite.stepped(p * 3), EffectLook.BLAST_SCORCH, 0.6 * lasting);
+                site.scorch(b.edge() * 0.55 * Easing.stepped(p * 3), EffectLook.BLAST_SCORCH, 0.6 * lasting);
                 if (b.look() == BlastLook.HEAVY) {
                     shockRings(site, b);
                 }
             }
             case SHRAPNEL -> {
-                site.scorch(b.edge() * 0.4, EffectLook.BLAST_SCORCH, 0.5 * ImpactSite.stepped(p * 3) * lasting);
+                site.scorch(b.edge() * 0.4, EffectLook.BLAST_SCORCH, 0.5 * Easing.stepped(p * 3) * lasting);
                 shockRings(site, b);
             }
             case CONCUSSION -> concussionGround(site, b);
@@ -92,7 +92,7 @@ public final class BlastArt {
             }
             case TAR -> tarGround(site, b);
             case CRYO -> {
-                site.field(b.edge() * ImpactSite.stepped(p * 2.5), EffectLook.CRYO_FIELD,
+                site.field(b.edge() * Easing.stepped(p * 2.5), EffectLook.CRYO_FIELD,
                         0.5 * (1 - Easing.inOut(0.8, 1, p)));
                 reachRings(site, b, EffectLook.BLAST_SHOCK_RING);
             }
@@ -119,11 +119,11 @@ public final class BlastArt {
         double p = b.progress();
         double toCore = Easing.clamp01(p / 0.5);
         if (toCore < 1) {
-            site.ring(b.core() * ImpactSite.stepped(Easing.out(toCore)), EffectLook.BLAST_SHOCK_RING, 0.95 * (1 - toCore * 0.6));
+            site.ring(b.core() * Easing.stepped(Easing.out(toCore)), EffectLook.BLAST_SHOCK_RING, 0.95 * (1 - toCore * 0.6));
         }
         double wave = Easing.clamp01((p - 0.1) / 0.9);
         if (wave > 0 && wave < 1 && b.edge() > b.core()) {
-            site.ring(b.core() + (b.edge() - b.core()) * ImpactSite.stepped(Easing.out(wave)), EffectLook.BLAST_SHOCK_RING,
+            site.ring(b.core() + (b.edge() - b.core()) * Easing.stepped(Easing.out(wave)), EffectLook.BLAST_SHOCK_RING,
                     0.4 * (1 - wave));
         }
     }
@@ -196,7 +196,7 @@ public final class BlastArt {
     private static void dustWall(ImpactSite site, BlastDraw b) {
         double p = b.progress();
         double o = Easing.out(p);
-        double d = b.edge() / b.unit() * ImpactSite.stepped(0.2 + 0.75 * o);
+        double d = b.edge() / b.unit() * Easing.stepped(0.2 + 0.75 * o);
         for (int half = 0; half < 2; half++) {
             for (int i = 0; i < DUST_LUMPS; i++) {
                 double a = i * Math.PI * 2 / DUST_LUMPS;
@@ -219,11 +219,11 @@ public final class BlastArt {
         double p = b.progress();
         double o = Easing.out(p);
         double fade = 1 - p;
-        site.ring(b.edge() * ImpactSite.stepped(0.3 + 0.7 * o), EffectLook.BLAST_SHOCK_RING, 0.8 * fade);
-        site.ring(b.edge() * ImpactSite.stepped(0.15 + 0.55 * o), EffectLook.STONE_RING, 0.6 * fade);
+        site.ring(b.edge() * Easing.stepped(0.3 + 0.7 * o), EffectLook.BLAST_SHOCK_RING, 0.8 * fade);
+        site.ring(b.edge() * Easing.stepped(0.15 + 0.55 * o), EffectLook.STONE_RING, 0.6 * fade);
         double u = b.unit();
         int scale = Math.max(1, (int) Math.round(u));
-        int radiusSteps = (int) Math.round(b.edge() / u * ImpactSite.stepped(0.2 + 0.75 * o) * BAND_STEPS_PER_CELL);
+        int radiusSteps = (int) Math.round(b.edge() / u * Easing.stepped(0.2 + 0.75 * o) * BAND_STEPS_PER_CELL);
         int widthSteps = (int) Math.round((0.12 + 0.06 * o) * BAND_STEPS_PER_CELL);
         if (radiusSteps <= 0 || fade <= 0) {
             return;
@@ -302,7 +302,7 @@ public final class BlastArt {
     private static void tarGround(ImpactSite site, BlastDraw b) {
         double p = b.progress();
         double lasting = 1 - Easing.inOut(0.8, 1, p);
-        double pool = b.edge() * ImpactSite.stepped(p * 1.8);
+        double pool = b.edge() * Easing.stepped(p * 1.8);
         site.field(pool, EffectLook.TAR_POOL, 0.95 * lasting);
         reachRings(site, b, EffectLook.TAR_RING);
         if (p > 0.3) {

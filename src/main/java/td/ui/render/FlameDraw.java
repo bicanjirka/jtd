@@ -8,6 +8,9 @@ import java.util.List;
 public record FlameDraw(List<Stream> streams, float cellPixels, float seconds)
         implements TowerEffectDraw {
 
+    /** Heat added inside the Core, on top of the fuel the Core already adds. */
+    public static final double CORE_HEAT = 0.25;
+
     public FlameDraw {
         streams = List.copyOf(streams);
     }

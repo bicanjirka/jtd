@@ -6,7 +6,15 @@ package td.ui.paint;
  */
 public final class Easing {
 
+    /** How many radii a growing mark walks from nothing to its full size. */
+    private static final int GROWTH_STEPS = 8;
+
     private Easing() {
+    }
+
+    /** {@code share} of a growth held to one of a few steps, so what grows walks few kept pictures. */
+    public static double stepped(double share) {
+        return Math.round(Math.clamp(share, 0, 1) * GROWTH_STEPS) / (double) GROWTH_STEPS;
     }
 
     public static double clamp01(double t) {

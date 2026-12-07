@@ -51,7 +51,7 @@ final class EnemyMarkPainter {
         g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.clamp(badge.alpha(), 0f, 1f)));
         AffineTransform save = g2.getTransform();
         float laidOut = BeltDetail.laidOut(badge.height());
-        float height = BeltDetail.onScreen(badge.height(), BeltDetail.zoomOf(g2));
+        float height = BeltDetail.onScreen(badge.height(), EnemySignArt.zoomOf(g2));
         g2.translate(badge.rowX() + (badge.x() - badge.rowX()) * height / laidOut, badge.y() + (laidOut - height) / 2f);
         RankBadgeArt.paintOfHeight(g2, badge.badge(), height);
         g2.setTransform(save);
@@ -65,7 +65,7 @@ final class EnemyMarkPainter {
             g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.clamp(pips.alpha(), 0f, 1f)));
         }
         float laidOut = BeltDetail.laidOut(pips.height());
-        float full = BeltDetail.onScreen(pips.height(), BeltDetail.zoomOf(g2));
+        float full = BeltDetail.onScreen(pips.height(), EnemySignArt.zoomOf(g2));
         float kept = full / laidOut;
         int heightSteps = Math.max(1, Math.round(full * pips.share() * HEIGHT_STEPS));
         float h = heightSteps / HEIGHT_STEPS;

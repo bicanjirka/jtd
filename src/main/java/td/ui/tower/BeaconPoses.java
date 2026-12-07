@@ -28,6 +28,8 @@ final class BeaconPoses {
     /** A Lit tower's lamp blinks in answer over this long, once the pulse reaches it. */
     private static final int ANSWER_TICKS = MomentLength.SHORT.ticks();
     private static final int BEACON_CUES = 3;
+    /** The lantern's bright side sweeps round once in this many seconds while it holds no one. */
+    private static final double SWEEP_SECONDS = 9;
     /** A Lit tower at rest, sheltered or not: one instance each, so a frame builds none for a tower nothing reaches. */
     private static final LitBy AT_REST = new LitBy(1f, false, false);
     private static final LitBy AT_REST_SHELTERED = new LitBy(1f, false, true);
@@ -110,7 +112,12 @@ final class BeaconPoses {
             return 0.0;
         }
         return tower.heldEnemy().map(enemy -> Math.atan2(enemy.getY() - at.getY(), enemy.getX() - at.getX()))
-                .orElseGet(() -> BeaconWorks.sweepOf(lifeSeconds));
+                .orElseGet(() -> sweepOf(lifeSeconds));
+    }
+
+    /** Where the lantern's bright side turns while it holds no one: round, slowly, on the tower's own clock. */
+    private static double sweepOf(float lifeSeconds) {
+        return 2 * Math.PI * (lifeSeconds % SWEEP_SECONDS) / SWEEP_SECONDS;
     }
 
     /**

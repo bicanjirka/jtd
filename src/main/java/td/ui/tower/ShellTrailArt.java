@@ -17,8 +17,6 @@ import java.util.List;
  */
 final class ShellTrailArt {
 
-    /** The most pieces a tail is drawn with. */
-    static final int MOST_PIECES = 5;
     /** How many beads a spell or a curse trails, and how far back along its tail they reach. */
     private static final int BEADS = 3;
     private static final float BEADS_REACH = 0.45f;
@@ -50,8 +48,8 @@ final class ShellTrailArt {
             case NAPALM -> tail.napalm();
             case TAR -> tail.tar();
             case CRYO -> tail.cryo();
-            case FLARE -> tail.beads(EffectLook.FLARE, MOST_PIECES, 1f, 0.26f, 1f);
-            case NUKE -> tail.puffs(EffectLook.NUKE_TRAIL, MOST_PIECES, 0.95f);
+            case FLARE -> tail.beads(EffectLook.FLARE, ShellTrail.MOST_PIECES, 1f, 0.26f, 1f);
+            case NUKE -> tail.puffs(EffectLook.NUKE_TRAIL, ShellTrail.MOST_PIECES, 0.95f);
             case STORM -> tail.beads(EffectLook.ARC, BEADS, BEADS_REACH, 0.3f, 0.85f);
             case ARCANE -> tail.beads(EffectLook.CAST, BEADS, BEADS_REACH, 0.3f, 0.85f);
             case DOOM -> tail.beads(EffectLook.CURSE_DOOM, BEADS, BEADS_REACH, 0.3f, 0.85f);
@@ -113,9 +111,9 @@ final class ShellTrailArt {
             ShellTrail.Point head = this.points.getFirst();
             ShellTrail.Point end = this.points.getLast();
             int backward = BeingStamps.leaning(Math.signum(end.x() - head.x()) / 2);
-            for (int k = MOST_PIECES; k >= 1; k--) {
-                float age = age(k, MOST_PIECES);
-                ShellTrail.Point point = this.at(k, MOST_PIECES, 1f);
+            for (int k = ShellTrail.MOST_PIECES; k >= 1; k--) {
+                float age = age(k, ShellTrail.MOST_PIECES);
+                ShellTrail.Point point = this.at(k, ShellTrail.MOST_PIECES, 1f);
                 if (k <= TONGUES) {
                     this.place(StandingMotif.TONGUE, EffectLook.NAPALM, k * 2 - 2, point.x(), point.y() + this.r * 0.4f,
                             this.r * (2.4f - 0.6f * k), 0.95f * (1f - age), backward);
@@ -128,7 +126,7 @@ final class ShellTrailArt {
 
         /** Glossy globs dropping away as they age. */
         void tar() {
-            int count = MOST_PIECES - 1;
+            int count = ShellTrail.MOST_PIECES - 1;
             for (int k = count; k >= 1; k--) {
                 float age = age(k, count);
                 ShellTrail.Point point = this.at(k, count, 1f);
@@ -139,10 +137,10 @@ final class ShellTrailArt {
 
         /** Frost puffs, and a speck of ice falling off them. */
         void cryo() {
-            this.puffs(EffectLook.FROST, MOST_PIECES - 1, 0.95f);
-            ShellTrail.Point point = this.at(2, MOST_PIECES - 1, 1f);
+            this.puffs(EffectLook.FROST, ShellTrail.MOST_PIECES - 1, 0.95f);
+            ShellTrail.Point point = this.at(2, ShellTrail.MOST_PIECES - 1, 1f);
             this.place(StandingMotif.SHARD, EffectLook.FROST, 0, point.x() + this.r * 0.4f, point.y() + this.r * 1.4f,
-                    this.r * 0.9f, 1f - age(2, MOST_PIECES - 1), 2);
+                    this.r * 0.9f, 1f - age(2, ShellTrail.MOST_PIECES - 1), 2);
         }
     }
 }

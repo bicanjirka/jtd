@@ -4,6 +4,7 @@ import td.tower.Tower;
 import td.tower.obelisk.ObeliskTower;
 import td.tower.obelisk.ShadowHit;
 import td.tower.obelisk.StoneLook;
+import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
 import td.ui.render.EffectLook;
 import td.ui.render.RingDraw;
@@ -81,7 +82,7 @@ final class ObeliskEffectFrameBuilder {
             float progress = Math.min(1f, (since.getAsInt() + (float) this.interpolationAlpha) / STRIKE_TICKS);
             boolean deep = hit.factor() > 1f;
             float reach = this.scale * (deep ? DEEP_STRIKE_CELLS : STRIKE_CELLS);
-            float opened = (float) ImpactSite.stepped(STRIKE_OPENS_FROM + (1f - STRIKE_OPENS_FROM) * progress);
+            float opened = (float) Easing.stepped(STRIKE_OPENS_FROM + (1f - STRIKE_OPENS_FROM) * progress);
             this.frame.add(new RingDraw(deep ? EffectLook.SHADOW_STRIKE_DEEP : EffectLook.SHADOW_STRIKE, (float) hit.at().x(),
                     (float) hit.at().y(), reach * opened, 1f - progress * progress));
         }

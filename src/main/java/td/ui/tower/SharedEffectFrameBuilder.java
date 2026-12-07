@@ -1,5 +1,7 @@
 package td.ui.tower;
 
+import td.tower.Tower;
+import td.ui.paint.Wind;
 import td.ui.render.BoardDraw;
 import td.ui.render.PlacedDraw;
 import td.ui.render.TowerEffectDraw;
@@ -71,6 +73,11 @@ final class SharedEffectFrameBuilder {
     /** The tick clock in seconds, between the last two ticks. */
     float tickSeconds() {
         return (float) ((this.gameTime() + this.interpolationAlpha()) / TickRate.TICKS_PER_SECOND);
+    }
+
+    /** The one gust's lean over {@code tower} this frame, which its smoke, steam, embers, dust and birds drift with. */
+    float windOver(Tower tower) {
+        return Wind.at(tower.getX() / (float) this.scale, tower.getY() / (float) this.scale, this.animationSeconds);
     }
 
     /** {@code ticks} since a moment and the frame's share of the next tick, as a share of a moment {@code window} long. */

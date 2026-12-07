@@ -8,6 +8,7 @@ import td.tower.burst.StoneKind;
 import td.ui.paint.MomentLength;
 import td.ui.render.EffectLook;
 import td.ui.render.TowerCue;
+import td.ui.render.TowerLook;
 import td.ui.render.TowerPose;
 
 import java.util.ArrayList;
@@ -24,6 +25,15 @@ final class BurstPoses {
     /** The onager's arm creaks against its rope once in this many seconds, for this long. */
     private static final double CREAK_SECONDS = 3.1;
     private static final double CREAKS_FOR = 0.35;
+    /** The beat the onager's pose holds while the cocked arm creaks against its rope. */
+    static final int CREAK = 1;
+    /** A Hexer's cast's beat names the hex the glass flares in. */
+    static final int DOOM_CAST = 1;
+    static final int BLIGHT_CAST = 2;
+    static final int BACKLASH_CAST = 3;
+    /** How fast a fork's top turns, in radians a second: the coil's prongs, the hexes in the glass. */
+    private static final double PRONG_TURN = 0.5;
+    private static final double GLASS_TURN = 1.3;
 
     private BurstPoses() {
     }
@@ -66,9 +76,17 @@ final class BurstPoses {
             return TowerPose.holding(held).withStacks(holds).withBeat(beat)
                     .reloading(cast.getAsInt() / (float) CAST_TICKS);
         }
-        beat = fork == BurstTower.Fork.NONE && lifeSeconds % CREAK_SECONDS < CREAKS_FOR ? OnagerDesign.CREAK : 0;
+        beat = fork == BurstTower.Fork.NONE && lifeSeconds % CREAK_SECONDS < CREAKS_FOR ? CREAK : 0;
         return TowerPoses.afterShot(TowerPose.holding(held).withStacks(holds).withBeat(beat),
                 tower.getCoolDownFraction());
+    }
+
+    /** Where {@code look}'s turning top points at {@code seconds} of its wall clock, in radians: 0 for the onager. */
+    static double turnOf(TowerLook look, float seconds) {
+        if (look == TowerLook.STORMCALLER) {
+            return PRONG_TURN * seconds;
+        }
+        return look == TowerLook.HEXER ? GLASS_TURN * seconds : 0.0;
     }
 
     /** The cue of the stone a Burst throws; none for a plain stone. */
@@ -84,12 +102,12 @@ final class BurstPoses {
     /** The beat a Hexer's cast of {@code ability} flares its glass in; 0 for what is no hex. */
     private static int hexCastOf(Term ability) {
         if (ability == EffectKind.DOOM) {
-            return HexerDesign.DOOM_CAST;
+            return DOOM_CAST;
         }
         if (ability == EffectKind.BLIGHT) {
-            return HexerDesign.BLIGHT_CAST;
+            return BLIGHT_CAST;
         }
-        return ability == EffectKind.BACKLASH ? HexerDesign.BACKLASH_CAST : 0;
+        return ability == EffectKind.BACKLASH ? BACKLASH_CAST : 0;
     }
 
     /**

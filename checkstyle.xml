@@ -282,6 +282,18 @@
             <message key="matchxpath.match"
                      value="An interface a consumer depends on has one to five methods: split it along what its consumers use."/>
         </module>
+        <!--
+          A frame is described on the game loop and painted on the EDT: a builder names no painter, art, design, sprite
+          or role-colour table. What both sides read (a moment's length, an anchor, a shape's reach) lives in an
+          AWT-free table both read: a family's *Poses, TowerAnchors, a td.ui.render record.
+        -->
+        <module name="MatchXpath">
+            <property name="id" value="mainOnly"/>
+            <property name="query"
+                      value="//CLASS_DEF[./IDENT[matches(@text, 'FrameBuilder$')]]//IDENT[matches(@text, '^([A-Z][A-Za-z0-9]*(Art|Painter|Works|Design|Sprites|Beings|Stamps|Glows|Pictures)|(Effect|Tower|Marker|Zone|Enemy)Looks|Palette|Tones|RoleColors)$')]"/>
+            <message key="matchxpath.match"
+                     value="A frame builder reads no painting class: move what both sides read into an AWT-free table both read (td.ui CLAUDE.md, Frames)."/>
+        </module>
         <!-- Coupling: how many other types one class has to know. -->
         <module name="ClassFanOutComplexity">
             <property name="id" value="fanOut"/>

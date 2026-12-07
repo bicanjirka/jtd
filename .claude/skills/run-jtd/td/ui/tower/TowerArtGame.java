@@ -62,7 +62,7 @@ public final class TowerArtGame {
 
     /** How many birds of {@code flock} the game sends to a tower of {@code tier}. */
     public static int birdCount(String flock, int tier) {
-        return FlockArt.birdCount(switch (flock) {
+        return AerieEffectFrameBuilder.birdCount(switch (flock) {
             case "embers" -> td.ui.render.FlockLook.EMBERS;
             case "crows" -> td.ui.render.FlockLook.CROWS;
             case "eagles" -> td.ui.render.FlockLook.EAGLES;

@@ -408,7 +408,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
                 this.add(this.draws, new EnemyFadeDraw(corpse, fadeProgress));
             }
             // What it cast as it died is released where it fell, for as long as a release lasts.
-            float middle = (float) mob.getY() - scale * EnemyLooks.extent(look, EnemyBodyFrameBuilder.rankOf(mob.getRank())).centre();
+            float middle = (float) mob.getY() - scale * EnemyExtents.of(look, EnemyBodyFrameBuilder.rankOf(mob.getRank())).centre();
             this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.release(mob, (float) mob.getX(), middle, scale,
                     this.gameTime, 1f));
         } else if (!mob.isInactive()) {
@@ -424,7 +424,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.foot = y;
         float visibility = 1f - EnemyBadgeFrameBuilder.cloakProgress(mob, this.gameTime);
         Set<EffectKind> active = mob.activeEffectKinds();
-        BodyExtent extent = EnemyLooks.extent(look, EnemyBodyFrameBuilder.rankOf(mob.getRank()));
+        BodyExtent extent = EnemyExtents.of(look, EnemyBodyFrameBuilder.rankOf(mob.getRank()));
         float reach = scale * extent.reach();
         // What wraps the body, or bursts from it, is centred on its art, which may stand above its point.
         float middle = y - scale * extent.centre();

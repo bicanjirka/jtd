@@ -110,18 +110,6 @@ final class FlockArt {
     private FlockArt() {
     }
 
-    /**
-     * How many birds of {@code look} circle a tower of {@code tier}: few, since each is large, one more as it grows;
-     * eagles one, two on a tower of the last tier.
-     */
-    static int birdCount(FlockLook look, int tier) {
-        return switch (look) {
-            case EAGLES -> tier >= WorkPose.TIERS - 1 ? 2 : 1;
-            case CROWS -> 2 + (tier >= 2 ? 1 : 0) + (tier >= 3 ? 1 : 0);
-            case TERNS, EMBERS -> 1 + (tier >= 2 ? 1 : 0) + (tier >= 3 ? 1 : 0);
-        };
-    }
-
     private static Flock flockOf(FlockLook look) {
         return switch (look) {
             case TERNS -> Flock.TERNS;

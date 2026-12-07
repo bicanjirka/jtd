@@ -72,11 +72,8 @@ final class MortarWorks implements WorkDesign {
     private static final double NUKE_REACH = 0.24;
     private static final double BORE_REACH = 0.16;
 
-    /** How far a full squat lowers the hip, and how far a shot slides the barrel down its own length, in cells. */
+    /** How far a full squat lowers the hip, in cells. */
     private static final double HIP_DROP = 0.14;
-    private static final double KICK = 0.1;
-    /** A full squat spreads the feet this much further out, in cells. */
-    private static final double SPREAD = 0.04;
     /** The needle's sweep from slack to cocked, in degrees, and how far cocked it turns red. */
     private static final double NEEDLE_FROM = -210;
     private static final double NEEDLE_SWEEP = 240;
@@ -102,53 +99,14 @@ final class MortarWorks implements WorkDesign {
         return Map.of(TowerLook.MORTAR, new MortarWorks());
     }
 
-    /**
-     * The Strider's measures at a tier, in cells: the footing's top, how thick Tier IV makes its masses, how much the tier
-     * grows it, where its hip stands, and its barrel at rest: how wide, how far out and up it reaches, where it starts.
-     */
-    private record Strider(double z, double k, double grown, double hip, double wide, double reach, double rise,
-                           double baseZ) {
-
-        static Strider of(int tier, boolean longBarrel) {
-            int tall = Math.min(tier, WorkPose.TIERS - 2);
-            double z = WorkFooting.top(tier);
-            double k = WorkFooting.thick(tier);
-            double grown = 1 + 0.06 * tall;
-            double hip = z + 0.22 * grown;
-            double rise = (0.4 + (longBarrel ? 0.12 : 0)) * grown;
-            return new Strider(z, k, grown, hip, 0.13 * grown * k, 0.1 * grown, rise, hip + 0.05);
-        }
-
-        static Strider of(WorkPose pose) {
-            return of(pose.tier(), pose.has(TowerCue.LONG_BARREL));
-        }
-
-        double mouthX() {
-            return this.reach;
-        }
-
-        double mouthZ() {
-            return this.baseZ + this.rise;
-        }
-
-        /** How far out a foot stands, {@code squat} of the way down. */
-        double feet(boolean great, double squat) {
-            return 0.27 * this.grown * (great ? 1.12 : 1) + SPREAD * squat;
-        }
-
-        /** How far a shot that has thrown it back all the way slides the barrel in plan, and down. */
-        double slideBack() {
-            return KICK * this.reach / Math.hypot(this.reach, this.rise);
-        }
-
-        double slideDown() {
-            return KICK * this.rise / Math.hypot(this.reach, this.rise);
-        }
+    /** The Strider {@code pose} stands as. */
+    private static MortarStrider striderOf(WorkPose pose) {
+        return MortarStrider.of(pose.tier(), pose.has(TowerCue.LONG_BARREL));
     }
 
     @Override
     public Work built(WorkPose pose) {
-        Strider s = Strider.of(pose);
+        MortarStrider s = striderOf(pose);
         Work work = Work.of(body(pose, s), anchors(s), WorkFooting.footprint(pose.tier()))
                 .withHead(head(pose, s), FACINGS)
                 .withLamps(List.of(Lamp.glow(s.mouthX(), 0, s.mouthZ() + 0.02, BORE_REACH, BORE_GLOW).carried()));
@@ -163,7 +121,7 @@ final class MortarWorks implements WorkDesign {
     @Override
     public WorkDress dressed(Work work, WorkPose pose, TowerSpriteDraw tower) {
         TowerPose live = tower.pose();
-        Strider s = Strider.of(pose);
+        MortarStrider s = striderOf(pose);
         List<WorkMark> on = new ArrayList<>(1);
         Lamp bore = work.lamps().getFirst();
         List<Lamp> lamps;
@@ -203,7 +161,7 @@ final class MortarWorks implements WorkDesign {
     }
 
     private static WorkMark built(MarkKey key) {
-        Strider s = Strider.of(key.tier(), key.longBarrel());
+        MortarStrider s = MortarStrider.of(key.tier(), key.longBarrel());
         BeingSketch m = new BeingSketch();
         double x = s.mouthX() + 0.006;
         double z = s.mouthZ() + 0.016;
@@ -288,7 +246,7 @@ final class MortarWorks implements WorkDesign {
      * The legs, the hip and the pump on the footing, squatting and cocked as {@code pose}'s step keeps them, and the rack
      * at its feet unless a hopper feeds it.
      */
-    private static Being body(WorkPose pose, Strider s) {
+    private static Being body(WorkPose pose, MortarStrider s) {
         BeingSketch b = new BeingSketch();
         WorkFooting.lay(b, pose.tier(), MORTAR, MORTAR);
         double squat = MortarPump.squatOf(pose.step());
@@ -311,8 +269,8 @@ final class MortarWorks implements WorkDesign {
     }
 
     /** The pump on the hip: a rod pushed down as it cocks, and a gauge whose needle swings red once it is cocked. */
-    private static void pump(BeingSketch b, Strider s, double hip, double cocked) {
-        BeingPoint rod = rodAt(hip, cocked);
+    private static void pump(BeingSketch b, MortarStrider s, double hip, double cocked) {
+        BeingPoint rod = MortarStrider.rodAt(hip, cocked);
         double k = s.k();
         b.limb(rod.x(), rod.y(), s.z() + 0.03, 0.04 * k, rod.x(), rod.y(), hip + 0.02, 0.036 * k, WorkFooting.BRASS);
         b.limb(rod.x(), rod.y(), hip, 0.012, rod.x(), rod.y(), rod.z(), 0.012, WorkMaterials.IRON);
@@ -327,13 +285,8 @@ final class MortarWorks implements WorkDesign {
                 gx + 0.03 * Math.cos(needle), gy + 0.03, gz + 0.03 * Math.sin(needle));
     }
 
-    /** The top of the pump's rod, {@code cocked} of the way down, on a hip at {@code hip}. */
-    private static BeingPoint rodAt(double hip, double cocked) {
-        return new BeingPoint(0.22, -0.05, hip + 0.06 + 0.12 * (1 - cocked));
-    }
-
     /** One shell of each kind it can load, in that kind's colour, on a tray at its feet; at Tier IV a gold one too. */
-    private static void rack(BeingSketch b, WorkPose pose, Strider s) {
+    private static void rack(BeingSketch b, WorkPose pose, MortarStrider s) {
         List<Color> kinds = new ArrayList<>(rackOf(pose.stock()).stream().map(MortarWorks::shellColour).toList());
         if (pose.great()) {
             kinds.add(WorkFooting.GOLD);
@@ -358,7 +311,7 @@ final class MortarWorks implements WorkDesign {
         return 0.1 * (count - 1);
     }
 
-    private static BeingPoint rackPlace(Strider s, int place, int count) {
+    private static BeingPoint rackPlace(MortarStrider s, int place, int count) {
         return new BeingPoint(-0.04 - rackSpan(count) / 2 + 0.1 * place, 0.27, s.z() + 0.075);
     }
 
@@ -367,7 +320,7 @@ final class MortarWorks implements WorkDesign {
      * in a row with their tops over its pale lip, and a chute angled into the breech. Round dark openings or dots in it
      * read as eyes; upright shells in a row read as ammunition.
      */
-    private static Being hopper(WorkPose pose, Strider s) {
+    private static Being hopper(WorkPose pose, MortarStrider s) {
         BeingSketch f = new BeingSketch();
         double k = s.k();
         double hx = HOPPER_X;
@@ -395,7 +348,7 @@ final class MortarWorks implements WorkDesign {
     }
 
     /** The barrel along {@code +x}, leaning steeply up from the hip: its bands, its muzzle ring and its dark bore. */
-    private static Being head(WorkPose pose, Strider s) {
+    private static Being head(WorkPose pose, MortarStrider s) {
         BeingSketch head = new BeingSketch();
         double wide = s.wide();
         double reach = s.reach();
@@ -416,7 +369,7 @@ final class MortarWorks implements WorkDesign {
         return head.shadow(WorkFooting.UNSHADOWED).done();
     }
 
-    private static WorkAnchors anchors(Strider s) {
+    private static WorkAnchors anchors(MortarStrider s) {
         return WorkAnchors.topped(s.mouthZ() + s.wide() * 0.5)
                 .withMuzzle(s.mouthX(), s.mouthZ(), s.baseZ())
                 .withRecoil(s.slideBack());
@@ -428,7 +381,7 @@ final class MortarWorks implements WorkDesign {
 
     /** Foot {@code i} of a Mortar of {@code tier} standing, in cells round its ground centre. */
     static BeingPoint footAt(int tier, int i) {
-        Strider s = Strider.of(tier, false);
+        MortarStrider s = MortarStrider.of(tier, false);
         double out = s.feet(tier == WorkPose.TIERS - 1, 0);
         double a = bearing(i);
         return new BeingPoint(out * Math.cos(a), out * Math.sin(a), s.z());
@@ -442,29 +395,23 @@ final class MortarWorks implements WorkDesign {
     /** The middle of rack place {@code place} among {@code count} kinds on the rack of {@code tier}, in cells. */
     static BeingPoint rackAt(int tier, int place, int count) {
         int shown = Math.max(1, count) + (tier == WorkPose.TIERS - 1 ? 1 : 0);
-        return rackPlace(Strider.of(tier, false), place, shown);
+        return rackPlace(MortarStrider.of(tier, false), place, shown);
     }
 
     /** How far out in plan the mouth of a Mortar of {@code tier} at rest stands from its centre, in cells. */
     static double mouthReach(int tier, boolean longBarrel) {
-        return Strider.of(tier, longBarrel).mouthX();
+        return MortarStrider.of(tier, longBarrel).mouthX();
     }
 
     /** The top of the middle shell in Quick Load's hopper on a Mortar of {@code tier}, in cells. */
     static BeingPoint hopperAt(int tier) {
-        Strider s = Strider.of(tier, false);
+        MortarStrider s = MortarStrider.of(tier, false);
         return new BeingPoint(HOPPER_X, HOPPER_Y, s.hip() + HOPPER_TOP + HOPPER_SHELL);
     }
 
     /** The height of the mouth of a Mortar of {@code tier} at rest, in cells. */
     static double mouthHeight(int tier, boolean longBarrel) {
-        return Strider.of(tier, longBarrel).mouthZ();
-    }
-
-    /** The top of the pump's rod of a Mortar of {@code tier}, cocked, standing: where its steam is let off. */
-    static BeingPoint rodTopAt(int tier) {
-        Strider s = Strider.of(tier, false);
-        return rodAt(s.hip(), 1);
+        return MortarStrider.of(tier, longBarrel).mouthZ();
     }
 
     /** The height of the footing a Mortar of {@code tier} stands on, in cells. */

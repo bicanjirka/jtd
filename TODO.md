@@ -52,10 +52,6 @@ worked on, not as a job of its own. The delegates' findings are in `docs/plans/s
 ### Small structural leftovers of the quality run
 
 **Where and approach,** each small enough to do in passing when its file is open:
-- Frame builders read the painting side's geometry and timings (the tower effects' builders and
-  `TowerSpriteFrameBuilder` read `*Works`, `*Art` and `TowerAnchors` constants; `EnemyStateFrameBuilder` reads
-  `EnemyStateArt`). An AWT-free geometry table both sides
-  read would let the rule say a builder never touches the painting side.
 - `FakeEnemyMob` (462 lines) stays whole until `TargetSelector.selectFrom`, `TargetQuery.matching`,
   `HitContext.target` and `ProcPayload.run` take the enemy's narrow interfaces (reports `Package_20.md`, and
   `Package_23B.md` section 4).

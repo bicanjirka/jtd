@@ -64,17 +64,6 @@ final class EnemyStateArt {
     private static final float FROST_TINT_ALPHA = 0.25f;
     private static final float DARK_ICE_TINT_ALPHA = 0.34f;
 
-    /** How far the ice reaches from what it encases, as a share of its scale. */
-    private static final float ICE_RADIUS_SHARE = 1.0f;
-    private static final int ICE_SIDES = 6;
-    /** The six corners of the ice seen from above, a little uneven so it reads as ice, not a cut gem; a block each turn. */
-    private static final double[] ICE_CORNERS = {1.0, 0.93, 1.05, 0.96, 1.02, 0.91};
-    private static final int ICE_VARIANTS = 3;
-    /** The flat top, as a share of the ice, turned a little against the facets and set toward the light. */
-    private static final double ICE_TOP_SHARE = 0.48;
-    private static final double ICE_TOP_TURN = 0.12;
-    private static final double ICE_TOP_SHIFT_X = 0.05;
-    private static final double ICE_TOP_SHIFT_Y = 0.06;
     /** Where the one fixed light falls from on the ice: the top left, in screen space. */
     private static final double LIGHT_X = -0.6;
     private static final double LIGHT_Y = -0.8;
@@ -179,71 +168,12 @@ final class EnemyStateArt {
         g2.setStroke(stroke);
     }
 
-    /** How many blocks of ice there are to choose from. */
-    static int iceVariants() {
-        return ICE_VARIANTS;
-    }
-
-    /** How far the ice reaches from the middle of what it encases at {@code scale}. */
-    static float iceRadius(float scale) {
-        return scale * ICE_RADIUS_SHARE;
-    }
-
-    /** How far ice of {@code variant} stands above the centre of what it encases at {@code scale}. */
-    static float iceAbove(int variant, float scale) {
-        double most = 0;
-        for (double[] corner : corners(variant, iceRadius(scale))) {
-            most = Math.max(most, -corner[1]);
-        }
-        return (float) most;
-    }
-
-    /** How far ice of {@code variant} reaches below the centre of what it encases at {@code scale}. */
-    static float iceBeneath(int variant, float scale) {
-        double most = 0;
-        for (double[] corner : corners(variant, iceRadius(scale))) {
-            most = Math.max(most, corner[1]);
-        }
-        return (float) most;
-    }
-
-    /** How far ice of {@code variant} reaches from the centre of what it encases at {@code scale}, in any direction. */
-    static float iceReach(int variant, float scale) {
-        double most = 0;
-        for (double[] corner : corners(variant, iceRadius(scale))) {
-            most = Math.max(most, Math.hypot(corner[0], corner[1]));
-        }
-        return (float) most;
-    }
-
-    /** The six corners of the ice of {@code variant} at {@code r}, round its middle. */
-    private static double[][] corners(int variant, double r) {
-        double[][] outer = new double[ICE_SIDES][];
-        for (int i = 0; i < ICE_SIDES; i++) {
-            double angle = i * Math.PI * 2 / ICE_SIDES;
-            double k = ICE_CORNERS[(i + variant * 2) % ICE_SIDES];
-            outer[i] = new double[] {Math.cos(angle) * r * k, Math.sin(angle) * r * k};
-        }
-        return outer;
-    }
-
-    /** The corners of the flat top inside the ice of {@code variant} at {@code r}. */
-    private static double[][] topCorners(int variant, double r) {
-        double[][] inner = new double[ICE_SIDES][];
-        for (int i = 0; i < ICE_SIDES; i++) {
-            double angle = i * Math.PI * 2 / ICE_SIDES + ICE_TOP_TURN;
-            double k = ICE_CORNERS[(i + variant * 2) % ICE_SIDES] * ICE_TOP_SHARE;
-            inner[i] = new double[] {Math.cos(angle) * r * k - ICE_TOP_SHIFT_X * r, Math.sin(angle) * r * k - ICE_TOP_SHIFT_Y * r};
-        }
-        return inner;
-    }
-
     /** The block of ice round a frozen enemy, seen from above: a kept picture placed whole. */
     static void paintIce(Graphics2D g2, EnemyIceDraw ice) {
         if (ice.alpha() <= 0f) {
             return;
         }
-        int steps = Math.max(1, Math.round(iceRadius(ice.scale()) * ICE_STEPS_PER_PIXEL));
+        int steps = Math.max(1, Math.round(IceShape.radius(ice.scale()) * ICE_STEPS_PER_PIXEL));
         double r = steps / ICE_STEPS_PER_PIXEL;
         Composite composite = g2.getComposite();
         if (ice.alpha() < 1f) {
@@ -256,13 +186,13 @@ final class EnemyStateArt {
 
     /** Six facets round a flat top, each toned by how it faces the fixed light, and a glint on the lit side. */
     private static void drawIce(Graphics2D g, Ice ice, int variant, double r) {
-        double[][] outer = corners(variant, r);
-        double[][] inner = topCorners(variant, r);
+        double[][] outer = IceShape.corners(variant, r);
+        double[][] inner = IceShape.topCorners(variant, r);
         Color deep = BeingPainter.mix(ice.color(), ICE_DEEP, 0.4);
         Color pale = BeingPainter.mix(ice.color(), Color.WHITE, 0.62);
         g.setColor(EnemyEffects.faded(BeingPainter.mix(ice.color(), Color.WHITE, 0.3), ICE_TOP_ALPHA));
         g.fill(polygon(inner));
-        for (int i = 0; i < ICE_SIDES; i++) {
+        for (int i = 0; i < IceShape.SIDES; i++) {
             double lit = facetLight(i);
             g.setColor(EnemyEffects.faded(BeingPainter.mix(deep, pale, lit), ICE_FACET_ALPHA + ICE_FACET_LIT_ALPHA * lit));
             g.fill(facet(outer, inner, i));
@@ -273,12 +203,12 @@ final class EnemyStateArt {
 
     /** How much facet {@code i} faces the fixed light: 0 turned away, 1 square to it. */
     private static double facetLight(int i) {
-        double middle = (i + 0.5) * Math.PI * 2 / ICE_SIDES;
+        double middle = (i + 0.5) * Math.PI * 2 / IceShape.SIDES;
         return 0.5 + 0.5 * (Math.cos(middle) * LIGHT_X + Math.sin(middle) * LIGHT_Y);
     }
 
     private static Path2D.Double facet(double[][] outer, double[][] inner, int i) {
-        int j = (i + 1) % ICE_SIDES;
+        int j = (i + 1) % IceShape.SIDES;
         Path2D.Double facet = new Path2D.Double();
         facet.moveTo(outer[i][0], outer[i][1]);
         facet.lineTo(outer[j][0], outer[j][1]);
@@ -431,9 +361,9 @@ final class EnemyStateArt {
     private static void paintThaw(Graphics2D g2, EnemyBurstDraw burst, Ice ice) {
         float apart = burst.progress();
         double r = burst.radiusX();
-        int variant = Math.floorMod((int) burst.seed(), ICE_VARIANTS);
-        double[][] outer = corners(variant, r);
-        double[][] inner = topCorners(variant, r);
+        int variant = Math.floorMod((int) burst.seed(), IceShape.variants());
+        double[][] outer = IceShape.corners(variant, r);
+        double[][] inner = IceShape.topCorners(variant, r);
         Color deep = BeingPainter.mix(ice.color(), ICE_DEEP, 0.4);
         Color pale = BeingPainter.mix(ice.color(), Color.WHITE, 0.62);
         double top = burst.alpha() * Math.max(0, 1 - apart * 2.5);
@@ -444,10 +374,10 @@ final class EnemyStateArt {
             g2.fill(polygon(inner));
         }
         double shown = burst.alpha() * Math.min(1, (1 - apart) * 1.6);
-        for (int i = 0; i < ICE_SIDES; i++) {
-            int j = (i + 1) % ICE_SIDES;
+        for (int i = 0; i < IceShape.SIDES; i++) {
+            int j = (i + 1) % IceShape.SIDES;
             double lit = facetLight(i);
-            double middle = (i + 0.5) * Math.PI * 2 / ICE_SIDES;
+            double middle = (i + 0.5) * Math.PI * 2 / IceShape.SIDES;
             double cx = (outer[i][0] + outer[j][0] + inner[i][0] + inner[j][0]) / 4;
             double cy = (outer[i][1] + outer[j][1] + inner[i][1] + inner[j][1]) / 4;
             double out = r * (0.4 + 0.45 * (i % 2)) * Math.min(1, apart * 2);

@@ -2,6 +2,7 @@ package td.ui.tower;
 
 import td.tower.mortar.MortarTower;
 import td.tower.mortar.ShellKind;
+import td.ui.paint.MomentLength;
 import td.ui.render.LoadedShell;
 import td.ui.render.TowerCue;
 import td.ui.render.TowerLook;
@@ -14,6 +15,8 @@ import java.util.OptionalInt;
 /** What a Mortar's barrel shows of it: its pose, the anchors its shells leave from, when its shell dropped in. */
 final class MortarPoses {
 
+    /** The smoke off a Mortar's mouth after a shot lasts this many ticks; the flash shows on the first of them. */
+    static final int MUZZLE_SMOKE_TICKS = MomentLength.SHORT.ticks();
     private static final int MORTAR_CUES = 4;
 
     private MortarPoses() {

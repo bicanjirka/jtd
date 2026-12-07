@@ -49,6 +49,9 @@ final class MortarEffectFrameBuilder {
     private static final int HEAVY_BLAST_TICKS = MomentLength.SHORT.ticks();
     private static final int PAYLOAD_BLAST_TICKS = MomentLength.LONG.ticks();
     private static final int NUKE_BLAST_TICKS = MomentLength.LINGER.ticks();
+    /** The dust at a Strider's feet from the slam, and a puff of steam off its pump, in ticks. */
+    private static final int FOOT_DUST_TICKS = MomentLength.BLINK.ticks();
+    private static final int PUMP_STEAM_TICKS = MomentLength.BLINK.ticks();
     /** A cocked mortar waiting for a target hisses about this often. */
     private static final int HISS_TICKS = Math.round(1.5f * TickRate.TICKS_PER_SECOND);
     /**
@@ -104,26 +107,26 @@ final class MortarEffectFrameBuilder {
      * the steam off its pump as the pump ends and, now and then, while it waits cocked.
      */
     private void stride(Tower tower, MortarTower mortar) {
-        OptionalInt shot = mortar.ticksSinceFired(this.gameTime, TowerMomentArt.MUZZLE_SMOKE_TICKS - 1);
+        OptionalInt shot = mortar.ticksSinceFired(this.gameTime, MortarPoses.MUZZLE_SMOKE_TICKS - 1);
         float steam = this.pumpSteam(tower, mortar);
         if (shot.isEmpty() && steam < 0f) {
             return;
         }
         int tier = Math.clamp(tower.upgradeTree().highestOpenTier(tower, this.world), 0, WorkPose.TIERS - 1);
-        float wind = TowerMomentArt.windOver(tower, this.scale, this.frame.animationSeconds());
+        float wind = this.frame.windOver(tower);
         if (shot.isPresent()) {
             int since = shot.getAsInt();
             Vec2 mouth = MortarPoses.anchorsOf(mortar, tier).muzzleAt((float) tower.getX(),
                     (float) tower.getY(), this.scale, mortar.getTurretAim().radiansAt(this.interpolationAlpha));
             this.frame.add(new MuzzleBlastDraw((float) mouth.x(), (float) mouth.y(), this.scale,
-                    this.frame.progressOf(since, TowerMomentArt.MUZZLE_SMOKE_TICKS), wind));
-            if (since >= 1 && since <= TowerMomentArt.FOOT_DUST_TICKS) {
+                    this.frame.progressOf(since, MortarPoses.MUZZLE_SMOKE_TICKS), wind));
+            if (since >= 1 && since <= FOOT_DUST_TICKS) {
                 this.frame.add(new FootDustDraw(tier, tower.getX(), tower.getY(), this.scale,
-                        this.frame.progressOf(since - 1, TowerMomentArt.FOOT_DUST_TICKS), wind));
+                        this.frame.progressOf(since - 1, FOOT_DUST_TICKS), wind));
             }
         }
         if (steam >= 0f) {
-            BeingPoint rod = MortarWorks.rodTopAt(tier);
+            BeingPoint rod = MortarStrider.rodTopAt(tier);
             this.frame.add(new PumpSteamDraw((float) (tower.getX() + rod.x() * this.scale),
                     (float) (tower.getY() + (rod.y() - TowerAnchors.LIFT * rod.z()) * this.scale), this.scale, steam, wind));
         }
@@ -137,11 +140,11 @@ final class MortarEffectFrameBuilder {
         double loaded = MortarPoses.ticksSinceLoaded(mortar);
         if (Double.isFinite(loaded)) {
             double since = loaded + this.interpolationAlpha;
-            return since >= 0 && since < TowerMomentArt.PUMP_STEAM_TICKS
-                    ? (float) (since / TowerMomentArt.PUMP_STEAM_TICKS) : -1f;
+            return since >= 0 && since < PUMP_STEAM_TICKS
+                    ? (float) (since / PUMP_STEAM_TICKS) : -1f;
         }
         int beat = Math.floorMod(this.gameTime + TowerSpriteFrameBuilder.seedOf(tower), HISS_TICKS);
-        return beat < TowerMomentArt.PUMP_STEAM_TICKS ? this.frame.progressOf(beat, TowerMomentArt.PUMP_STEAM_TICKS) : -1f;
+        return beat < PUMP_STEAM_TICKS ? this.frame.progressOf(beat, PUMP_STEAM_TICKS) : -1f;
     }
 
     /** The shell being carried from the rack into the muzzle while it reloads, once the shot's frames are over. */

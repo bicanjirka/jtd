@@ -152,16 +152,28 @@ final class AerieEffectFrameBuilder {
             case RUBY -> FlockLook.EMBERS;
             case SHADE -> FlockLook.CROWS;
         }).orElse(FlockLook.TERNS);
-        this.frame.add(new FlockDraw(look, FlockArt.birdCount(look, tier), (float) top.x(), (float) top.y(), this.scale,
+        this.frame.add(new FlockDraw(look, birdCount(look, tier), (float) top.x(), (float) top.y(), this.scale,
                 lifeSeconds, TowerSpriteFrameBuilder.seedOf(tower), (float) presence.arrived(),
-                TowerMomentArt.windOver(tower, this.scale, this.animationSeconds)));
+                this.frame.windOver(tower)));
+    }
+
+    /**
+     * How many birds of {@code look} circle a tower of {@code tier}: few, since each is large, one more as it grows;
+     * eagles one, two on a tower of the last tier.
+     */
+    static int birdCount(FlockLook look, int tier) {
+        return switch (look) {
+            case EAGLES -> tier >= WorkPose.TIERS - 1 ? 2 : 1;
+            case CROWS -> 2 + (tier >= 2 ? 1 : 0) + (tier >= 3 ? 1 : 0);
+            case TERNS, EMBERS -> 1 + (tier >= 2 ? 1 : 0) + (tier >= 3 ? 1 : 0);
+        };
     }
 
     /** Shards of the ice thrown out over every enemy the burst reaches, in the colour of the missile that froze it. */
     private void shatter(ShatterMark mark, float progress) {
         float x = (float) mark.at().x();
         float y = (float) mark.at().y();
-        EffectLook ice = MissileArt.lookOf(ProjectileFrameBuilder.loadedMissileOf(mark.kind().look()));
+        EffectLook ice = ProjectileFrameBuilder.loadedMissileOf(mark.kind().look()).look();
         float head = mark.radius() * (float) Easing.out(progress);
         float tail = Math.max(0f, head - this.scale * SHATTER_SHARD_CELLS);
         for (int i = 0; i < SHATTER_SHARDS; i++) {

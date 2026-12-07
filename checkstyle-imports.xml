@@ -230,7 +230,7 @@
             <allow pkg="td.ui.paint"/>
             <allow pkg="td.ui.render"/>
             <allow class="td.ui.enemy.EnemyFrameBuilder"/>
-            <allow class="td.ui.enemy.EnemyLooks"/>
+            <allow class="td.ui.enemy.EnemyExtents"/>
             <allow class="td.ui.enemy.EnemySprites"/>
             <disallow pkg="td.ui"/>
             <disallow pkg="td.dev"/>

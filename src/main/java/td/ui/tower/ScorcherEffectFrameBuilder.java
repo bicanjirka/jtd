@@ -7,6 +7,7 @@ import td.tower.scorcher.Caught;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.scorcher.StreamLook;
 import td.ui.enemy.EnemyFrameBuilder;
+import td.ui.paint.MomentLength;
 import td.ui.render.FlameDraw;
 import td.ui.render.SteamDraw;
 import td.util.ThreadConfined;
@@ -27,7 +28,12 @@ final class ScorcherEffectFrameBuilder {
 
     /** A stream's tongues take new tips this often, which is all the flicker it needs. */
     private static final int STREAM_FLICKER_TICKS = 3;
-    private static final int STEAM_TICKS = TowerMomentArt.STEAM_LENGTH.ticks();
+    /** Fuel a second at which a stream is as hot as it is drawn: every damage node it can take. */
+    private static final double FULL_FUEL = 105;
+    /** Heat each cone past the hottest adds to an enemy caught in several. */
+    private static final double CROSSFIRE_HEAT = 0.1;
+    /** Steam is let off for this long once a reload starts. */
+    private static final int STEAM_TICKS = MomentLength.LONG.ticks();
 
     private final SharedEffectFrameBuilder frame;
     private final GameWorld world;
@@ -50,7 +56,7 @@ final class ScorcherEffectFrameBuilder {
     /** How hot fuel of {@code fuelPerSecond} points looks: 0 the bare flame's, 1 as hot as the flame is drawn. */
     static float heatOf(float fuelPerSecond) {
         return (float) Math.max(0, (fuelPerSecond - ScorcherTower.FLAME_POINTS)
-                / (FlameArt.FULL_FUEL - ScorcherTower.FLAME_POINTS));
+                / (FULL_FUEL - ScorcherTower.FLAME_POINTS));
     }
 
     /**
@@ -110,13 +116,13 @@ final class ScorcherEffectFrameBuilder {
         }
 
         float heat() {
-            return heatOf(this.hottest().fuelPerSecond()) + (float) (FlameArt.CROSSFIRE_HEAT * (this.cones() - 1))
-                    + (this.inCore() ? (float) FlameArt.CORE_HEAT : 0f);
+            return heatOf(this.hottest().fuelPerSecond()) + (float) (CROSSFIRE_HEAT * (this.cones() - 1))
+                    + (this.inCore() ? (float) FlameDraw.CORE_HEAT : 0f);
         }
 
         /** How far its heat is toward the hottest a body burns: a full stream in the Core. */
         float share() {
-            return (float) Math.clamp(this.heat() / (1 + FlameArt.CORE_HEAT), 0, 1);
+            return (float) Math.clamp(this.heat() / (1 + FlameDraw.CORE_HEAT), 0, 1);
         }
     }
 
@@ -131,7 +137,7 @@ final class ScorcherEffectFrameBuilder {
         Vec2 muzzle = ScorcherPoses.anchorsOf(scorcher, scorcher.streamLook(), tier, heading)
                 .muzzleAt(tower.getX(), tower.getY(), this.scale, heading);
         this.frame.add(new SteamDraw((float) muzzle.x(), (float) muzzle.y(), this.scale, this.frame.progressOf(since.getAsInt(), STEAM_TICKS),
-                TowerSpriteFrameBuilder.seedOf(tower), TowerMomentArt.windOver(tower, this.scale, this.frame.animationSeconds())));
+                TowerSpriteFrameBuilder.seedOf(tower), this.frame.windOver(tower)));
     }
 
     /** Every stream of the frame as one flame; the enemies in it burn as enemies. */

@@ -22,13 +22,6 @@ import java.awt.geom.Path2D;
  */
 final class FlameArt {
 
-    /** Fuel a second at which a stream is as hot as it is drawn: every damage node it can take. */
-    static final double FULL_FUEL = 105;
-    /** Heat added inside the Core, on top of the fuel the Core already adds. */
-    static final double CORE_HEAT = 0.25;
-    /** Heat each cone past the hottest adds to an enemy caught in several. */
-    static final double CROSSFIRE_HEAT = 0.1;
-
     /** The outer tongues: each one's side of the cone, how far along the stream its tip lies, and its own wave. */
     private static final double[][] OUTER_TONGUES = {{-1, 0.85, 0.9}, {1, 0.9, 1.15}, {0, 1, 0}};
     /** How far toward the cone's edge the side tongues reach, as a share of its half-width at the reach. */
@@ -130,7 +123,7 @@ final class FlameArt {
                     continue;
                 }
                 whiteMiddle |= tongues(s, cell, t, outer, middle, core);
-                coreHeat += s.coreHeat() + (s.coreHalfWidthRadians() > 0 ? CORE_HEAT : 0);
+                coreHeat += s.coreHeat() + (s.coreHalfWidthRadians() > 0 ? FlameDraw.CORE_HEAT : 0);
                 count++;
             }
             if (count == 0) {

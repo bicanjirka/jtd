@@ -3,7 +3,6 @@ package td.ui.tower;
 import td.ui.paint.EffectLooks;
 import td.ui.paint.Glows;
 import td.ui.paint.Stamps;
-import td.ui.render.EffectLook;
 import td.ui.render.LoadedMissile;
 
 import java.awt.Color;
@@ -36,14 +35,6 @@ final class MissileArt {
     private MissileArt() {
     }
 
-    static EffectLook lookOf(LoadedMissile kind) {
-        return switch (kind) {
-            case FROST -> EffectLook.MISSILE;
-            case RUBY -> EffectLook.RUBY;
-            case SHADE -> EffectLook.SHADE;
-        };
-    }
-
     /**
      * A missile {@code length} pixels long at {@code x, y} heading {@code heading} radians, placed as a kept picture per
      * kind, heading step and length; with a halo when {@code bright}.
@@ -64,7 +55,7 @@ final class MissileArt {
     /** A missile {@code length} pixels long at the pen's origin, heading along the pen's {@code +X}; with a halo when {@code bright}. */
     static void paint(Graphics2D g2, LoadedMissile kind, float length, boolean bright) {
         AffineTransform save = g2.getTransform();
-        Color colour = EffectLooks.color(lookOf(kind));
+        Color colour = EffectLooks.color(kind.look());
         g2.scale(length, length);
         if (bright) {
             Glows.paint(g2, 0, 0, HALO, colour, 0.8);

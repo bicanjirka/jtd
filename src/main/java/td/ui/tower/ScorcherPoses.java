@@ -11,6 +11,10 @@ import java.util.List;
 /** What a Scorcher's nozzle shows of it: its pose and the anchors its stream leaves from. */
 final class ScorcherPoses {
 
+    /** How far a nozzle aimed up the screen is turned aside and shortened, in this many steps. */
+    static final int NORTH_STEPS = 4;
+    /** A nozzle aimed straight up the screen is drawn turned this far aside, in radians. */
+    private static final double NORTH_ASIDE = 0.65;
     private static final int SCORCHER_CUES = 6;
 
     private ScorcherPoses() {
@@ -35,16 +39,32 @@ final class ScorcherPoses {
             case NONE -> {
             }
         }
-        TowerPose pose = TowerPose.holding(held).withBeat(ScorcherWorks.northStep(heading, look.dragonsBreath()));
+        TowerPose pose = TowerPose.holding(held).withBeat(northStep(heading, look.dragonsBreath()));
         float left = tower.reloadLeft();
         return left <= 0f ? pose : pose.refilling(1f - left);
     }
 
     /** The anchors of a Scorcher's nozzle aimed at {@code heading}, which move with its tier, reach and head. */
     static TowerAnchors anchorsOf(ScorcherTower tower, StreamLook look, int tier, double heading) {
-        TowerPose nozzle = TowerPose.idle().withBeat(ScorcherWorks.northStep(heading, look.dragonsBreath()))
+        TowerPose nozzle = TowerPose.idle().withBeat(northStep(heading, look.dragonsBreath()))
                 .with(TowerCue.DRAGONS_BREATH, look.dragonsBreath())
                 .with(TowerCue.LONG_BARREL, tower.reachesPastItsBase());
         return TowerAnchors.of(TowerBodyLooks.kindLookOf(look), tier, nozzle);
+    }
+
+    /** How far up the screen {@code heading} aims, 0 level or down to 1 straight up; a dragon's head never turns aside. */
+    private static double northOf(double heading, boolean dragon) {
+        return dragon ? 0 : Math.max(0, -Math.sin(heading));
+    }
+
+    /** The step of turning aside and shortening a nozzle aimed at {@code heading} is drawn in: 0 aimed level or down. */
+    static int northStep(double heading, boolean dragon) {
+        return (int) Math.round(northOf(heading, dragon) * (NORTH_STEPS - 1));
+    }
+
+    /** Where a nozzle aimed at {@code heading} is drawn turned: aside from straight up the screen, toward its side. */
+    static double drawnHeading(double heading, boolean dragon) {
+        double north = northOf(heading, dragon);
+        return heading + NORTH_ASIDE * north * north * (Math.cos(heading) < 0 ? -1 : 1);
     }
 }

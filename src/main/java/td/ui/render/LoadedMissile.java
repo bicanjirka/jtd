@@ -7,5 +7,14 @@ public enum LoadedMissile {
     /** A red diamond shard. */
     RUBY,
     /** A pale green wisp with a dark eye and a fading tail. */
-    SHADE
+    SHADE;
+
+    /** The tone it is drawn in, and the frost it leaves round what it holds. */
+    public EffectLook look() {
+        return switch (this) {
+            case FROST -> EffectLook.MISSILE;
+            case RUBY -> EffectLook.RUBY;
+            case SHADE -> EffectLook.SHADE;
+        };
+    }
 }

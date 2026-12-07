@@ -82,7 +82,7 @@ public final class EnemySprites {
 
     /** {@code look} as an icon centred on the origin, reaching about {@code size} from it, unlit, turned toward the eye. */
     public static void paintIcon(Graphics2D g2, EnemyLook look, float size) {
-        BodyExtent extent = EnemyLooks.extent(look, RankLook.GRUNT);
+        BodyExtent extent = EnemyExtents.of(look, RankLook.GRUNT);
         float scale = size / extent.reach();
         BeingSprites.paint(g2, EnemyBodyDraw.standing(look, 0f, scale * extent.centre(), ICON_FACING, scale), EnemyBeings.of(look),
                 SceneLight.none());

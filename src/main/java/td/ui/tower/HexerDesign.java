@@ -25,10 +25,6 @@ final class HexerDesign implements WorkDesign {
 
     /** The glass, with the hexes flowing in it, turns in this many steps. */
     static final int FACINGS = 32;
-    /** A cast's beat names the hex the glass flares in. */
-    static final int DOOM_CAST = 1;
-    static final int BLIGHT_CAST = 2;
-    static final int BACKLASH_CAST = 3;
     /** The claws open while a shot has thrown them back past this. */
     private static final float OPEN_PAST = 0.25f;
     private static final int WISPS = 3;
@@ -220,12 +216,12 @@ final class HexerDesign implements WorkDesign {
 
     /** The colour of the hex cast now, as its beat names it; the Hexer's own else. */
     private static Color castColour(int beat) {
-        if (beat == DOOM_CAST) {
+        if (beat == BurstPoses.DOOM_CAST) {
             return DOOM;
         }
-        if (beat == BLIGHT_CAST) {
+        if (beat == BurstPoses.BLIGHT_CAST) {
             return BLIGHT;
         }
-        return beat == BACKLASH_CAST ? BACKLASH : HEXER;
+        return beat == BurstPoses.BACKLASH_CAST ? BACKLASH : HEXER;
     }
 }

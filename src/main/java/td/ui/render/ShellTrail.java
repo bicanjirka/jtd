@@ -8,6 +8,9 @@ import java.util.List;
  */
 public record ShellTrail(TrailLook look, float width, List<Point> points, int seed) {
 
+    /** The most pieces a tail is drawn with. */
+    public static final int MOST_PIECES = 5;
+
     /** One point of the tail on screen, already lifted along the arc. */
     public record Point(float x, float y) {
     }

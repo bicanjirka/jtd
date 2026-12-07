@@ -7,7 +7,7 @@ import td.level.LevelDefinition;
 import td.ui.EnemyArtGame;
 import td.ui.being.BodyExtent;
 import td.ui.enemy.EnemyFrameBuilder;
-import td.ui.enemy.EnemyLooks;
+import td.ui.enemy.EnemyExtents;
 import td.ui.paint.SceneLight;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyDraw;
@@ -201,7 +201,7 @@ public final class EnemyRosterSheets {
 
     /** How big a cell must be for {@code look} at {@code zoom}: wide, tall, and where its foot stands. */
     private static int[] cellOf(EnemyLook look, double zoom) {
-        BodyExtent extent = EnemyLooks.extent(look, RankLook.BOSS);
+        BodyExtent extent = EnemyExtents.of(look, RankLook.BOSS);
         float r = radius(look, RankLook.BOSS);
         int wide = (int) Math.ceil(2 * extent.reach() * r * zoom) + 24;
         int above = (int) Math.ceil((extent.above() + 0.4) * r * zoom) + 10;

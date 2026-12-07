@@ -17,8 +17,6 @@ import java.awt.Color;
  */
 final class OnagerDesign implements WorkDesign {
 
-    /** The beat its pose holds while the cocked arm creaks against its rope. */
-    static final int CREAK = 1;
     /** The arm is drawn in this many steps: cocked with its stone, winding down, thrown up against the bar. */
     private static final int ARM_STEPS = 3;
     /** The step of a cocked arm creaking, awake: leant back a hair further. */
@@ -51,7 +49,7 @@ final class OnagerDesign implements WorkDesign {
     public int stepOf(TowerPose pose) {
         double thrown = Math.min(1, pose.recoil() * THROW);
         if (thrown < HALF_THROWN) {
-            return pose.beat() == CREAK ? CREAKED : 0;
+            return pose.beat() == BurstPoses.CREAK ? CREAKED : 0;
         }
         return thrown >= MOST_THROWN ? ARM_STEPS - 1 : 1;
     }

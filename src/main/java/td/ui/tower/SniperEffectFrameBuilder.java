@@ -10,8 +10,8 @@ import td.tower.sniper.Execution;
 import td.tower.sniper.Hop;
 import td.tower.sniper.ShotTrace;
 import td.tower.sniper.SniperTower;
+import td.ui.enemy.EnemyExtents;
 import td.ui.enemy.EnemyFrameBuilder;
-import td.ui.enemy.EnemyLooks;
 import td.ui.paint.MomentLength;
 import td.ui.render.BulletDraw;
 import td.ui.render.BulletRound;
@@ -46,7 +46,8 @@ final class SniperEffectFrameBuilder {
     /** A spent cartridge leaves from a little above the rifle's top; embers from a little above the turret's. */
     private static final double CASING_ABOVE_CELLS = 0.05;
     private static final double EMBERS_ABOVE_CELLS = 0.06;
-    private static final int CASING_TICKS = TowerMomentArt.CASING_LENGTH.ticks();
+    /** A spent cartridge flies for this long. */
+    private static final int CASING_TICKS = MomentLength.SHORT.ticks();
 
     private final SharedEffectFrameBuilder frame;
     private final GameWorld world;
@@ -94,7 +95,7 @@ final class SniperEffectFrameBuilder {
             this.frame.add(new EmbersDraw(tower.getX(), (float) (tower.getY() - TowerAnchors.LIFT
                     * (anchors.top() + EMBERS_ABOVE_CELLS) * this.scale), this.scale, this.frame.tickSeconds(),
                     TowerSpriteFrameBuilder.seedOf(tower),
-                    TowerMomentArt.windOver(tower, this.scale, this.animationSeconds)));
+                    this.frame.windOver(tower)));
         }
     }
 
@@ -157,8 +158,8 @@ final class SniperEffectFrameBuilder {
 
         static Body of(EnemyMob enemy) {
             EnemyBodyDraw body = EnemyFrameBuilder.bodyOf(enemy, 1.0);
-            float feet = EnemyLooks.extent(body.look(), body.rank()).feet() * enemy.getBodyScale();
-            return new Body(feet, feet + EnemyLooks.extent(body.look(), body.rank()).centre() * enemy.getBodyScale());
+            float feet = EnemyExtents.of(body.look(), body.rank()).feet() * enemy.getBodyScale();
+            return new Body(feet, feet + EnemyExtents.of(body.look(), body.rank()).centre() * enemy.getBodyScale());
         }
     }
 
