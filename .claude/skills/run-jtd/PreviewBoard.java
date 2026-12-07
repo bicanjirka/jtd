@@ -58,6 +58,10 @@ public class PreviewBoard {
     private static double zoom = 1;
     private static boolean squint = false;
     private static int[] crop = null;
+    // While damage numbers are on, one renderer keeps them for the session, on a wall clock of its own.
+    private static BoardRenderer numbersRenderer = null;
+    private static double wallClock = 0;
+    private static double pace = 1;
 
     public static void main(String[] args) throws Exception {
         engine = new GameEngine(GameHost.noOp());
@@ -119,6 +123,12 @@ public class PreviewBoard {
             }
             case "hoverplace" -> hoverPlace(rest.trim());
             case "state" -> state();
+            case "numbers" -> numbers(rest.trim());
+            case "pace" -> {
+                pace = Double.parseDouble(rest.trim());
+                System.out.println("OK pace " + pace);
+            }
+            case "still" -> still(Double.parseDouble(rest.trim()));
             case "quit" -> {
                 return;
             }
@@ -240,8 +250,12 @@ public class PreviewBoard {
         for (int i = 0; i < count; i++) {
             gameTime++;
             engine.doTick(gameTime);
+            if (numbersRenderer != null) {
+                wallClock += 1 / (TickRate.TICKS_PER_SECOND * pace);
+                numbersRenderer.buildFrame(gameTime, 1.0, wallClock);
+            }
         }
-        System.out.println("OK tick (gameTime=" + gameTime + ")");
+        System.out.println("OK tick (gameTime=" + gameTime + ")" + numbersShown());
     }
 
     /**
@@ -305,6 +319,7 @@ public class PreviewBoard {
             engine.doTick(gameTime);
             for (int f = 1; f <= perTick; f++) {
                 double alpha = f / (double) perTick;
+                wallClock += 1 / (TickRate.TICKS_PER_SECOND * pace * perTick);
                 frames.add(paint(boardRenderer, gameTime, alpha));
                 labels.add(String.format(Locale.ROOT, "t%d %+.2fs", gameTime, (gameTime - 1 + alpha) / TickRate.TICKS_PER_SECOND));
             }
@@ -362,7 +377,60 @@ public class PreviewBoard {
         System.out.println("OK crop " + args + " (board pixels)");
     }
 
+    /**
+     * {@code numbers <off|auto|all> [word=value ...]}: damage numbers in that mode with those knobs. On, one renderer keeps
+     * them from then on, and every tick builds a frame on it at a wall clock {@code pace} sets.
+     */
+    private static void numbers(String args) {
+        String[] parts = args.split("\\s+", 2);
+        td.ui.number.DamageNumberMode mode = td.ui.number.DamageNumberMode.named(parts[0])
+                .orElseThrow(() -> new IllegalArgumentException("numbers off, auto or all"));
+        if (mode == td.ui.number.DamageNumberMode.OFF) {
+            if (numbersRenderer != null) {
+                numbersRenderer.damageNumbers().setMode(mode);
+                numbersRenderer.buildFrame(gameTime, 1.0, wallClock);
+                numbersRenderer = null;
+            }
+            System.out.println("OK numbers off");
+            return;
+        }
+        if (numbersRenderer == null) {
+            numbersRenderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight, List::of);
+            wallClock = Math.max(wallClock, gameTime / (double) TickRate.TICKS_PER_SECOND);
+        }
+        td.ui.number.DamageNumberTuning tuning = td.ui.number.DamageNumberTuning.defaults();
+        if (parts.length > 1) {
+            switch (tuning.reading(parts[1])) {
+                case td.ui.number.TuningReading.Read read -> tuning = read.tuning();
+                case td.ui.number.TuningReading.Refused refused -> throw new IllegalArgumentException(refused.problem());
+            }
+        }
+        numbersRenderer.damageNumbers().setMode(mode);
+        numbersRenderer.damageNumbers().setTuning(tuning);
+        numbersRenderer.buildFrame(gameTime, 1.0, wallClock);
+        System.out.println("OK numbers " + mode.word() + " " + tuning.text());
+    }
+
+    /** {@code still <seconds>}: frames a sixtieth of a second apart with no tick, as a pause shows them. */
+    private static void still(double seconds) {
+        for (int frame = 0; frame < Math.round(seconds * 60); frame++) {
+            wallClock += 1 / 60.0;
+            if (numbersRenderer != null) {
+                numbersRenderer.buildFrame(gameTime, 1.0, wallClock);
+            }
+        }
+        System.out.println("OK still " + seconds + "s" + numbersShown());
+    }
+
+    private static String numbersShown() {
+        return numbersRenderer == null ? "" : " numbers on screen " + numbersRenderer.damageNumbers().onScreen();
+    }
+
     private static BoardRenderer renderer() {
+        if (numbersRenderer != null) {
+            numbersRenderer.setCellGridShown(cellGrid);
+            return numbersRenderer;
+        }
         BoardRenderer boardRenderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight, List::of);
         boardRenderer.setCellGridShown(cellGrid);
         return boardRenderer;
@@ -370,7 +438,7 @@ public class PreviewBoard {
 
     /** The frame at {@code tick} and {@code alpha}, at the preview's zoom and crop, squinted if asked. */
     private static BufferedImage paint(BoardRenderer boardRenderer, int tick, double alpha) {
-        double animationSeconds = (tick - 1 + alpha) / TickRate.TICKS_PER_SECOND;
+        double animationSeconds = numbersRenderer != null ? wallClock : (tick - 1 + alpha) / TickRate.TICKS_PER_SECOND;
         RenderFrame frame = boardRenderer.buildFrame(tick, alpha, animationSeconds);
         int x = crop == null ? 0 : crop[0];
         int y = crop == null ? 0 : crop[1];

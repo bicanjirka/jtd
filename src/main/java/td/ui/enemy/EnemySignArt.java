@@ -15,10 +15,8 @@ import java.util.List;
 /** Paints the signs of an enemy's statuses that are symbols: its belt and the Silence mark over its head. */
 final class EnemySignArt {
 
-    /** A paint with no zoom of its own, such as a preview's, is laid out as at 1x. */
     /** From one sign's centre to the next, in symbol heights. */
     private static final float SIGN_STEP = 1.3f;
-    private static final double MIN_ZOOM = 1e-3;
     /** How much larger a sign is at the moment it lands, and how far and strong its glow then. */
     private static final float POP_SWELL = 0.6f;
     private static final float POP_GLOW_REACH = 1.2f;
@@ -38,7 +36,7 @@ final class EnemySignArt {
      * pile beside it. A sign landing swells and glows for a moment; one stepping back or ending fades.
      */
     static void paintBelt(Graphics2D g2, EnemyBeltDraw belt, int scale, SceneLight light) {
-        double zoom = zoomOf(g2);
+        double zoom = Symbols.zoomOf(g2);
         float h = BeltDetail.symbolHeight(scale, zoom);
         float bead = BeltDetail.beadRadius(scale, zoom) * 2f;
         BeltDetail detail = BeltDetail.at(zoom, belt.uncapped());
@@ -76,13 +74,8 @@ final class EnemySignArt {
 
     /** Silence's struck speech bubble, a symbol raised to its least size on screen. */
     static void paintSilenceMark(Graphics2D g2, SilenceMarkDraw silence) {
-        double zoom = zoomOf(g2);
+        double zoom = Symbols.zoomOf(g2);
         Symbols.silenced(g2, MarkerLooks.color(MarkerLook.SILENCED), silence.x(), silence.y(),
                 BeltDetail.onScreen(silence.size(), zoom) * silence.swell(), silence.alpha());
-    }
-
-    /** The device zoom {@code g2} paints at. */
-    static double zoomOf(Graphics2D g2) {
-        return Math.max(MIN_ZOOM, g2.getTransform().getScaleX());
     }
 }

@@ -2,6 +2,7 @@ package td.ui.board;
 
 import td.board.BoardLight;
 import td.ui.enemy.EnemyPainter;
+import td.ui.number.DamageNumberPainter;
 import td.ui.paint.KeptPatches;
 import td.ui.paint.KeptPictures;
 import td.ui.paint.SceneLight;
@@ -142,8 +143,7 @@ public final class Java2DFrameRenderer {
             case UpgradeArrowDraw arrow -> this.towerGround.paintUpgradeArrow(g2, arrow.sprite(), scale);
             case TowerEffectDraw effect -> this.towerEffects.paint(g2, effect, scale, this.light);
             case ProjectileDraw projectile -> this.projectiles.paint(g2, projectile, scale, this.light);
-            case DamageNumberDraw _ -> {
-            }
+            case DamageNumberDraw number -> DamageNumberPainter.paint(g2, number, scale);
         }
     }
 

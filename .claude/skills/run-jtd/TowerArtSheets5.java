@@ -10,7 +10,7 @@ import td.ui.render.EnemyDraw;
 import td.ui.render.EnemyLook;
 import td.zone.ZoneKind;
 
-/** The game's own pieces beside the new towers: every enemy look, every ground zone, the towers. Lab code. */
+/** The game's own pieces beside the new towers: every enemy look, every ground zone, the towers, the damage numbers. Lab code. */
 final class TowerArtSheets5 {
 
     private TowerArtSheets5() {
@@ -19,6 +19,9 @@ final class TowerArtSheets5 {
     static void run(Set<String> only) throws Exception {
         if (only.isEmpty() || only.contains("theme")) {
             theme();
+        }
+        if (only.isEmpty() || only.contains("numbers")) {
+            numbers();
         }
     }
 
@@ -76,5 +79,88 @@ final class TowerArtSheets5 {
         p.drawImage(towers, 40 + zones.getWidth(), y, null);
         p.dispose();
         TowerArtSheets.save(img, "theme.png");
+    }
+
+    /**
+     * The damage numbers' digits as the game paints them: every digit and a few samples in each tint, regular, a crit's
+     * and a shield's, at 1x, 2x and 3.5x, over the darkest and the lightest level floor.
+     */
+    static void numbers() throws Exception {
+        int cell = 32;
+        float share = td.ui.number.DamageNumberTuning.defaults().value(td.ui.number.DamageNumberKnob.SIZE_PERCENT) / 100f;
+        float least = td.ui.number.DamageNumberTuning.defaults().value(td.ui.number.DamageNumberKnob.LEAST_PIXELS);
+        List<td.level.LevelDefinition> levels = new td.level.BuiltInLevelCatalog().levels();
+        td.level.LevelDefinition darkest = levels.stream()
+                .min(java.util.Comparator.comparingDouble(level -> luminance(level.ground().floorRgb()))).orElseThrow();
+        td.level.LevelDefinition lightest = levels.stream()
+                .max(java.util.Comparator.comparingDouble(level -> luminance(level.ground().floorRgb()))).orElseThrow();
+        Object[][] rows = {
+            {"Physical", td.ui.render.NumberTint.PHYSICAL, td.ui.render.NumberSize.REGULAR},
+            {"Physical crit", td.ui.render.NumberTint.PHYSICAL, td.ui.render.NumberSize.LARGE},
+            {"Magic", td.ui.render.NumberTint.MAGIC, td.ui.render.NumberSize.REGULAR},
+            {"Magic crit", td.ui.render.NumberTint.MAGIC, td.ui.render.NumberSize.LARGE},
+            {"Shield", td.ui.render.NumberTint.SHIELD, td.ui.render.NumberSize.SMALL},
+        };
+        int[] values = {1234567890, 7, 48, 130, 2400};
+        double[] zooms = {1, 2, 3.5};
+        int panelW = 190;
+        int panelH = 18 * rows.length + 6;
+        td.ui.paint.KeptPictures pictures = new td.ui.paint.KeptPictures();
+        List<BufferedImage> panels = new ArrayList<>();
+        for (double zoom : zooms) {
+            for (td.level.LevelDefinition floor : List.of(darkest, lightest)) {
+                BufferedImage panel = TowerArtSheets.image((int) Math.round(panelW * zoom), (int) Math.round(panelH * zoom),
+                        new java.awt.Color(floor.ground().floorRgb()));
+                Graphics2D g = TowerArtSheets.pen(panel);
+                g.scale(zoom, zoom);
+                for (int r = 0; r < rows.length; r++) {
+                    td.ui.render.NumberTint tint = (td.ui.render.NumberTint) rows[r][1];
+                    td.ui.render.NumberSize size = (td.ui.render.NumberSize) rows[r][2];
+                    float base = Math.max((float) (least / zoom), share * cell);
+                    float height = size == td.ui.render.NumberSize.SMALL ? Math.max((float) (least / zoom), base * size.scale())
+                            : base * size.scale();
+                    float x = 6;
+                    float y = 12 + r * 18;
+                    for (int value : values) {
+                        float width = td.ui.render.DamageNumberDraw.width(value, height);
+                        td.ui.render.DamageNumberDraw draw = new td.ui.render.DamageNumberDraw(value, tint, size,
+                                x + width / 2, y, share, least, 1f);
+                        pictures.paint(() -> td.ui.number.DamageNumberPainter.paint(g, draw, cell));
+                        x += width + 8;
+                    }
+                }
+                g.dispose();
+                panels.add(panel);
+            }
+        }
+        int gap = 20;
+        int width = 0;
+        int height = 70;
+        for (int z = 0; z < zooms.length; z++) {
+            BufferedImage left = panels.get(z * 2);
+            width = Math.max(width, left.getWidth() * 2 + gap * 3 + 100);
+            height += left.getHeight() + 34;
+        }
+        BufferedImage img = TowerArtSheets.image(width, height, TowerArtSheets.PAPER);
+        Graphics2D p = TowerArtSheets.pen(img);
+        TowerArtSheets.title(p, "Damage numbers: the game's own digits, a regular number " + Math.round(share * 100)
+                + "% of a cell tall and never under " + Math.round(least) + " px on screen", 20, 26);
+        TowerArtSheets.label(p, "Rows: Physical, Physical crit, Magic, Magic crit, Shield. Left: " + darkest.name()
+                + "'s floor; right: " + lightest.name() + "'s, the lightest", 20, 46);
+        int y = 70;
+        for (int z = 0; z < zooms.length; z++) {
+            BufferedImage left = panels.get(z * 2);
+            BufferedImage right = panels.get(z * 2 + 1);
+            TowerArtSheets.label(p, "zoom " + zooms[z] + "x", 20, y + 12);
+            p.drawImage(left, 100, y, null);
+            p.drawImage(right, 100 + left.getWidth() + gap, y, null);
+            y += left.getHeight() + 34;
+        }
+        p.dispose();
+        TowerArtSheets.save(img, "numbers.png");
+    }
+
+    private static double luminance(int rgb) {
+        return 0.2126 * ((rgb >> 16) & 0xff) + 0.7152 * ((rgb >> 8) & 0xff) + 0.0722 * (rgb & 0xff);
     }
 }

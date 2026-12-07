@@ -18,6 +18,7 @@ The sheets hold no tower drawing of their own, so a sheet cannot show a tower th
 | `grounds.png` | The Obelisk's field patches and Sundial, the payload grounds, the flare, Ice Wake |
 | `icons.png` | Toolbar icons, the upgrade arrow, the panel's tier thumbnails, the tier colours |
 | `theme.png` | What the game itself paints in the same look: every enemy look, every ground zone, the towers at Tier I |
+| `numbers.png` | The damage numbers' digits in every tint and size, at 1x, 2x and 3.5x, over the darkest and the lightest floor |
 
 Motion is judged from a recording, not a sheet: `PreviewBoard`'s `record` (run-jtd `SKILL.md`).
 

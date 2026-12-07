@@ -60,6 +60,10 @@ public final class Symbols {
     private static final float COIN_GLINT_REACH = 0.5f;
     private static final float COIN_GLINT_OFFSET = 0.15f;
     private static final float COIN_GLINT_ALPHA = 0.7f;
+    /** A digit's crisp dark edge, each side of its stroke, as a share of its height. */
+    private static final float DIGIT_EDGE = 0.08f;
+    // Below this the transform is not a zoom the board shows; a guard against dividing by nothing.
+    private static final double LEAST_ZOOM = 1e-3;
     /** The most strength a stacking sign shows: full, edged white, glowing. */
     public static final int CAPPED = 4;
 
@@ -70,7 +74,8 @@ public final class Symbols {
         PLUS,
         ARROW,
         COIN,
-        SIGN
+        SIGN,
+        DIGIT
     }
 
     /** {@code role} is the sign's look, or the colour's RGB where a symbol takes its colour from its caller. */
@@ -219,6 +224,34 @@ public final class Symbols {
             line(u, shape, EMBER, 0.12f);
             u.setClip(clip);
         }
+    }
+
+    /**
+     * One of the game's own digits, {@code h} pixels tall and centred on {@code x, y}, in {@code color}: a stroke lighter
+     * above, with a crisp dark edge; {@code heavy} for a crit's.
+     */
+    public static void digit(Graphics2D g2, int digit, Color color, boolean heavy, float x, float y, float h,
+            float alpha) {
+        paintKept(g2, new Look(Kind.DIGIT, color.getRGB(), digit * 2 + (heavy ? 1 : 0), steps(h)), x, y, h, alpha,
+                u -> drawDigit(u, digit, color, heavy));
+    }
+
+    private static void drawDigit(Graphics2D u, int digit, Color color, boolean heavy) {
+        float weight = heavy ? DigitShapes.HEAVY_WEIGHT : DigitShapes.WEIGHT;
+        Shape skeleton = DigitShapes.skeleton(digit);
+        u.setColor(EDGE);
+        u.fill(new BasicStroke(weight + 2 * DIGIT_EDGE, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
+                .createStrokedShape(skeleton));
+        Shape body = new BasicStroke(weight, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND).createStrokedShape(skeleton);
+        Rectangle2D box = body.getBounds2D();
+        u.setPaint(new GradientPaint(0, (float) box.getMinY(), Tones.toward(color, Color.WHITE, LIGHTER_ABOVE), 0,
+                (float) box.getMaxY(), Tones.toward(color, Color.BLACK, DARKER_BELOW)));
+        u.fill(body);
+    }
+
+    /** How many device pixels a board pixel is under {@code g2}'s transform: the zoom a symbol's least size is read at. */
+    public static double zoomOf(Graphics2D g2) {
+        return Math.max(LEAST_ZOOM, g2.getTransform().getScaleX());
     }
 
     /**

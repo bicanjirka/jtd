@@ -152,7 +152,9 @@ or `gates off` to waive every tier's XP as the dev panel does),
 (a ground zone no tower owns: `burning_ground`, `tar`, `frost_ground`, `fallout`, `flare`), `wave`, `tick <n>`, `kill`,
 `grid [off]` (the dev cell grid), `hoverplace <tower> <x> <y> [range cells]` (the placement highlight on a cell, with its range circle),
 `render <path>`, `record <path.gif> <ticks> [frames per tick]`, `zoom <z>`, `crop <x> <y> <w> <h>|off` (board
-pixels), `squint [off]`, `state`, `quit`. `tick` advances
+pixels), `squint [off]`, `numbers <off|auto|all> [word=value ...]` (damage numbers in that mode, with dev panel knobs),
+`pace <p>` (the speed the numbers' wall clock sees: 1, 2 or 3), `still <seconds>` (frames with no tick, as a pause
+shows them), `state`, `quit`. `tick` advances
 the real `GameEngine`, and `render` paints through the real `BoardRenderer` /
 `Java2DFrameRenderer` pipeline. Two spawns with no `tick` between them land on the same pixel.
 
@@ -162,6 +164,10 @@ Read the strip; the GIF is for a person. For a moment, crop to it and record a f
 strip holds consecutive frames. `squint` renders stills and recordings grey and blurred: the value check, where the
 ground, what stands on it and the effects should read as separate bands. `zoom` and `crop` apply to both. Pass Java a
 Windows path (`C:\...`), never `/c/...`, which Java reads as `C:\c\...`.
+
+Damage numbers live on the wall clock in the frame build, so once `numbers` turns them on, one renderer keeps them and
+every `tick` builds a frame on it; `pace` is how much wall time a tick takes, as at that speed, and `still` runs the
+wall clock alone. `tick` then prints how many numbers are on screen.
 
 ```bash
 cat <<'EOF' | java -cp "$CP" PreviewBoard
