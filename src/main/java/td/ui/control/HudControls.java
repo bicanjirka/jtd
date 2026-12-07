@@ -77,6 +77,8 @@ public final class HudControls {
         button.setContentAreaFilled(false);
         button.setFocusPainted(false);
         button.setFocusable(false);
+        // The look decides rollover by default, and some leave it off on toggles, which would paint no hover.
+        button.setRolloverEnabled(true);
         button.setOpaque(true);
     }
 
