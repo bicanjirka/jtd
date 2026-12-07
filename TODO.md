@@ -18,6 +18,9 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **A tower node that breaks casts by hitting**: the hit interrupt from enemy casting, adopted by an upgrade node.
   Idea only.
 - **Casts that shorten with rank**: a Boss winds up faster than a Grunt. Idea only.
+- **Floating damage numbers** (`docs/features/FEATURE-floating-damage-numbers.md`): a number per hit and a counting
+  number for damage over time, a settings menu and a key, and a density rule that keeps late game readable. Draft 1;
+  open questions and a live UX review before it is ready.
 - **Call-to-arms banner**: wherever an enemy will call reinforcements (a Relay, a Knight boss, a Keeper), a banner on
   the board, clickable for what will come and when, with a bar to the next call and a count of the calls left.
   Idea only.
