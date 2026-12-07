@@ -307,13 +307,13 @@ class MortarTowerTest {
         ComposedTower<MortarTower> other = this.towerAt(9, 9);
 
         assertThat(one.kind().magazine()).isEqualTo(other.kind().magazine());
-        assertThat(one.kind().magazine().shells()).hasSize(Magazine.SIZE);
+        assertThat(one.kind().magazine().shells()).hasSize(Magazine.capacityFor(1));
     }
 
     @Test
     void aNukeAtTheFrontOfTheMagazineIsReportedLoaded() {
-        ComposedTower<MortarTower> fronted = this.loaded(List.of(ShellKind.NUKE));
-        ComposedTower<MortarTower> behind = this.loaded(List.of(ShellKind.NORMAL, ShellKind.NUKE));
+        ComposedTower<MortarTower> fronted = this.loaded(List.of(ShellKind.NUKE), "Fusion");
+        ComposedTower<MortarTower> behind = this.loaded(List.of(ShellKind.NORMAL, ShellKind.NUKE), "Fusion");
 
         assertThat(fronted.kind().nukeLoaded()).isTrue();
         assertThat(behind.kind().nukeLoaded()).isFalse();
@@ -328,8 +328,8 @@ class MortarTowerTest {
         CannonballProjectile shell = (CannonballProjectile) this.fire(tower);
 
         assertThat(shell.look()).isEqualTo(ShellLook.NORMAL);
-        assertThat(tower.kind().magazine().shells()).hasSize(Magazine.SIZE)
-                .startsWith(before.subList(1, Magazine.SIZE).toArray(ShellKind[]::new));
+        assertThat(tower.kind().magazine().shells()).hasSize(Magazine.capacityFor(1))
+                .startsWith(before.subList(1, Magazine.capacityFor(1)).toArray(ShellKind[]::new));
     }
 
     @Test
@@ -343,7 +343,7 @@ class MortarTowerTest {
 
         assertThat(keptWhileOwned).isTrue();
         assertThat(tower.kind().magazine().front()).isEqualTo(ShellKind.HEAVY);
-        assertThat(tower.kind().magazine().shells()).hasSize(Magazine.SIZE).doesNotContain(ShellKind.NAPALM);
+        assertThat(tower.kind().magazine().shells()).hasSize(Magazine.capacityFor(1)).doesNotContain(ShellKind.NAPALM);
     }
 
     @Test
@@ -544,7 +544,7 @@ class MortarTowerTest {
 
         MortarTower.drawMagazineAfresh(tower);
 
-        assertThat(tower.kind().magazine().shells()).hasSize(Magazine.SIZE).containsOnly(ShellKind.NAPALM);
+        assertThat(tower.kind().magazine().shells()).hasSize(Magazine.capacityFor(1)).containsOnly(ShellKind.NAPALM);
     }
 
     @ParameterizedTest

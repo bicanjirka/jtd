@@ -30,7 +30,7 @@ import java.util.Set;
  * bonus 0 40
  * damage 1250000 480000
  * tower SNIPER 6 11 400 123456 40 paid=120 xp+=0.25 sniper.head.x.1 sniper.head.x.2
- * magazine 3 5 fired=TAR NORMAL HEAVY NORMAL NAPALM NORMAL NORMAL HEAVY NORMAL NORMAL NORMAL
+ * magazine 3 5 fired=TAR NORMAL HEAVY NORMAL NAPALM NORMAL NORMAL
  * </pre>
  * The format line names the text's version: a save of another version is refused rather than read wrong, since the
  * upgrades a tower owns are kept by id and ids change between versions. The economy line is credits, score and lives. {@code leaked} lists the 0-based rounds an enemy escaped, and a

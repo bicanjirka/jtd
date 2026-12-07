@@ -16,9 +16,10 @@ class MagazineTest {
 
     /** Every roll the same, just under 1: the draw takes the last kind in the weights' order. */
     private static final RandomSource LAST_KIND = () -> 0.999;
+    private static final int CAPACITY = Magazine.capacityFor(1);
 
     private static Magazine allNormal() {
-        return new Magazine(Collections.nCopies(Magazine.SIZE, ShellKind.NORMAL));
+        return new Magazine(Collections.nCopies(CAPACITY, ShellKind.NORMAL));
     }
 
     @Test
@@ -51,7 +52,7 @@ class MagazineTest {
                 ShellKind.NORMAL, ShellKind.NORMAL, ShellKind.NORMAL, ShellKind.NORMAL, ShellKind.NORMAL, ShellKind.NORMAL));
         MagazineSpec cryo = MagazineSpec.standard().withWeight(ShellKind.CRYO, 1);
 
-        Magazine fired = magazine.fired(2, cryo, LAST_KIND);
+        Magazine fired = magazine.fired(2, cryo, CAPACITY, LAST_KIND);
 
         assertThat(fired.lastFired()).hasValue(ShellKind.CRYO);
         assertThat(fired.held().getFirst().carried()).hasValue(ShellKind.CRYO);
@@ -61,18 +62,18 @@ class MagazineTest {
     void firingTakesTheFrontAndDrawsTheBackFull() {
         Magazine magazine = allNormal();
 
-        Magazine fired = magazine.fired(3, MagazineSpec.standard(), LAST_KIND);
+        Magazine fired = magazine.fired(3, MagazineSpec.standard(), CAPACITY, LAST_KIND);
 
-        assertThat(fired.shells()).hasSize(Magazine.SIZE)
+        assertThat(fired.shells()).hasSize(CAPACITY)
                 .endsWith(ShellKind.HEAVY, ShellKind.HEAVY, ShellKind.HEAVY)
-                .startsWith(Collections.nCopies(Magazine.SIZE - 3, ShellKind.NORMAL).toArray(ShellKind[]::new));
+                .startsWith(Collections.nCopies(CAPACITY - 3, ShellKind.NORMAL).toArray(ShellKind[]::new));
     }
 
     @Test
     void withFusionAHeavyDrawnBehindAHeavyFusesWithItIntoANuke() {
         MagazineSpec fusing = MagazineSpec.standard().fusing();
 
-        Magazine fired = allNormal().fired(2, fusing, LAST_KIND);
+        Magazine fired = allNormal().fired(2, fusing, CAPACITY, LAST_KIND);
 
         assertThat(fired.shells()).endsWith(ShellKind.NUKE, ShellKind.HEAVY);
     }
@@ -81,7 +82,7 @@ class MagazineTest {
     void aHeavyDrawnBehindANukeStaysAHeavy() {
         MagazineSpec fusing = MagazineSpec.standard().fusing();
 
-        Magazine fired = allNormal().fired(3, fusing, LAST_KIND);
+        Magazine fired = allNormal().fired(3, fusing, CAPACITY, LAST_KIND);
 
         assertThat(fired.shells()).endsWith(ShellKind.NORMAL, ShellKind.NUKE, ShellKind.NUKE, ShellKind.HEAVY);
     }
@@ -94,13 +95,42 @@ class MagazineTest {
         List<ShellKind> drawn = new ArrayList<>();
 
         for (int i = 0; i < 40; i++) {
-            magazine = magazine.fired(1, mixing, seeded);
+            magazine = magazine.fired(1, mixing, CAPACITY, seeded);
             drawn.add(magazine.shells().getLast());
         }
 
         for (int i = 1; i < drawn.size(); i++) {
             assertThat(drawn.get(i)).isNotEqualTo(drawn.get(i - 1));
         }
+    }
+
+    @Test
+    void theNextShellIsDrawnBehindTheLastOneByWeightAndRichMixLeavesOutTheLastOnesKind() {
+        MagazineSpec mixing = new MagazineSpec(Map.of(ShellKind.NORMAL, 6, ShellKind.HEAVY, 1, ShellKind.NAPALM, 3),
+                false, true);
+
+        Map<ShellKind, Float> behindNapalm = mixing.nextBehind(ShellKind.NAPALM);
+        Map<ShellKind, Float> behindNormal = mixing.nextBehind(ShellKind.NORMAL);
+
+        assertThat(behindNapalm.get(ShellKind.NORMAL)).isCloseTo(6f / 7f, within(1e-4f));
+        assertThat(behindNapalm.get(ShellKind.HEAVY)).isCloseTo(1f / 7f, within(1e-4f));
+        assertThat(behindNapalm.get(ShellKind.NAPALM)).isZero();
+        assertThat(behindNormal.get(ShellKind.NAPALM)).isCloseTo(3f / 4f, within(1e-4f));
+        assertThat(behindNormal.get(ShellKind.NORMAL)).isZero();
+    }
+
+    @Test
+    void withFusionAHeavyDrawnNextBehindAHeavyCountsAsTheNukeTheyFuseInto() {
+        MagazineSpec fusing = new MagazineSpec(Map.of(ShellKind.NORMAL, 3, ShellKind.HEAVY, 1), true, false);
+
+        Map<ShellKind, Float> behindNormal = fusing.nextBehind(ShellKind.NORMAL);
+        Map<ShellKind, Float> behindHeavy = fusing.nextBehind(ShellKind.HEAVY);
+
+        assertThat(behindNormal.get(ShellKind.HEAVY)).isCloseTo(1f / 4f, within(1e-4f));
+        assertThat(behindNormal.get(ShellKind.NUKE)).isZero();
+        assertThat(behindHeavy.get(ShellKind.NUKE)).isCloseTo(1f / 4f, within(1e-4f));
+        assertThat(behindHeavy.get(ShellKind.HEAVY)).isZero();
+        assertThat(behindHeavy.get(ShellKind.NORMAL)).isCloseTo(3f / 4f, within(1e-4f));
     }
 
     @Test
@@ -147,17 +177,29 @@ class MagazineTest {
                 ShellKind.NORMAL, ShellKind.NORMAL, ShellKind.NORMAL, ShellKind.NORMAL, ShellKind.NORMAL,
                 ShellKind.NORMAL));
 
-        Magazine kept = magazine.keptTo(MagazineSpec.standard(), LAST_KIND);
+        Magazine kept = magazine.keptTo(MagazineSpec.standard(), CAPACITY, LAST_KIND);
 
-        assertThat(kept.shells()).hasSize(Magazine.SIZE).doesNotContain(ShellKind.TAR)
+        assertThat(kept.shells()).hasSize(CAPACITY).doesNotContain(ShellKind.TAR)
                 .startsWith(ShellKind.HEAVY, ShellKind.NORMAL, ShellKind.NORMAL);
+    }
+
+    @Test
+    void aMagazineHoldingMoreThanItsCapacityIsCutAtTheBackAndOneHoldingFewerIsDrawnFull() {
+        Magazine magazine = new Magazine(List.of(ShellKind.HEAVY, ShellKind.NORMAL, ShellKind.NORMAL, ShellKind.NORMAL,
+                ShellKind.NORMAL, ShellKind.NORMAL, ShellKind.NORMAL, ShellKind.TAR));
+
+        Magazine cut = magazine.keptTo(MagazineSpec.standard().withWeight(ShellKind.TAR, 1), CAPACITY, LAST_KIND);
+        Magazine filled = cut.keptTo(MagazineSpec.standard(), CAPACITY + 2, LAST_KIND);
+
+        assertThat(cut.shells()).containsExactlyElementsOf(magazine.shells().subList(0, CAPACITY));
+        assertThat(filled.shells()).hasSize(CAPACITY + 2).startsWith(cut.shells().toArray(ShellKind[]::new));
     }
 
     @Test
     void aMagazineOfOwnedKindsIsKeptAsItIs() {
         Magazine magazine = Magazine.opener();
 
-        assertThat(magazine.keptTo(MagazineSpec.standard(), LAST_KIND)).isSameAs(magazine);
+        assertThat(magazine.keptTo(MagazineSpec.standard(), CAPACITY, LAST_KIND)).isSameAs(magazine);
     }
 
     @Test

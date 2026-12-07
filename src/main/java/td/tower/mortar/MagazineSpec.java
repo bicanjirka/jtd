@@ -100,6 +100,14 @@ record MagazineSpec(Map<ShellKind, Integer> weights, boolean fuses, boolean mixe
         return MagazineOdds.of(this);
     }
 
+    /**
+     * The chance of each kind for the next draw behind {@code back}, as Rich Mix and Fusion bend it: a Heavy drawn
+     * behind a Heavy counts as the Nuke they fuse into. Every kind is listed, at zero when it can't come next.
+     */
+    public Map<ShellKind, Float> nextBehind(ShellKind back) {
+        return MagazineOdds.behind(this, back);
+    }
+
     /** The share of the shells it fires that are light and fired right after a light one, over a long run of draws. */
     public float chainedShare() {
         return MagazineOdds.chained(this);

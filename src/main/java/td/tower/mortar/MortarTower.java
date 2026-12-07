@@ -330,13 +330,13 @@ public final class MortarTower implements TowerKind {
 
     /**
      * Loads {@code magazine} into {@code tower}, a Mortar, as a save kept it: only while no tick runs, as a level is
-     * rebuilt. A shell it no longer owns leaves at its next tick.
+     * rebuilt. A shell it no longer owns leaves, and the back is cut or drawn to as many as it holds.
      *
      * @return whether {@code tower} is a Mortar
      */
     public static boolean loadMagazine(Tower tower, Magazine magazine) {
         Optional<MortarTower> mortar = TowerVisitor.mortarOf(tower);
-        mortar.ifPresent(it -> it.magazine.load(magazine));
+        mortar.ifPresent(it -> it.magazine.load(magazine, it.rules.now()));
         return mortar.isPresent();
     }
 

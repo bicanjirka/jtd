@@ -35,7 +35,7 @@ final class MortarMagazine {
     /** Drops the kinds {@code spec} no longer draws and draws behind; one firing now loads its volley's shells. */
     void keepTo(MortarSpec spec) {
         Sent now = this.sent;
-        this.sent = new Sent(now.magazine().keptTo(spec.magazine(), this.random), now.count());
+        this.sent = new Sent(now.magazine().keptTo(spec.magazine(), capacityOf(spec), this.random), now.count());
         this.loading = spec.volley().shells();
     }
 
@@ -46,7 +46,7 @@ final class MortarMagazine {
     double take(List<HeldShell> front, MortarSpec spec, TowerStats stats) {
         VolleySpec volley = spec.volley();
         Sent now = this.sent;
-        Magazine left = now.magazine().fired(front.size(), spec.magazine(), this.random);
+        Magazine left = now.magazine().fired(front.size(), spec.magazine(), capacityOf(spec), this.random);
         this.sent = new Sent(left, now.count() + front.size());
         return volley.reloadFactor() * loadTime(front.getLast().kind(), left.front(volley.shells()), stats);
     }
@@ -61,14 +61,19 @@ final class MortarMagazine {
         return this.sent;
     }
 
-    /** Loads {@code magazine} as a save kept it: only while no tick runs. */
-    void load(Magazine magazine) {
+    /** Loads {@code magazine} as a save kept it, kept to what {@code spec} owns and holds: only while no tick runs. */
+    void load(Magazine magazine, MortarSpec spec) {
         this.sent = new Sent(magazine, this.sent.count());
+        this.keepTo(spec);
     }
 
     /** Draws it full from what {@code spec} draws, the shells it held before let go. Only while no tick runs. */
     void drawAfresh(MortarSpec spec) {
-        this.sent = new Sent(Magazine.drawn(spec.magazine(), this.random), this.sent.count());
+        this.sent = new Sent(Magazine.drawn(spec.magazine(), capacityOf(spec), this.random), this.sent.count());
+    }
+
+    private static int capacityOf(MortarSpec spec) {
+        return Magazine.capacityFor(spec.volley().shells());
     }
 
     /** How many front shells one firing loads: one, or a volley's. Any thread. */

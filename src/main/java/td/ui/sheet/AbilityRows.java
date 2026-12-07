@@ -3,6 +3,7 @@ package td.ui.sheet;
 import td.ui.control.PaintedIcon;
 import td.ui.paint.Easing;
 import td.ui.paint.Hud;
+import td.ui.paint.RoleColors;
 import td.ui.paint.TermIconPainter;
 import td.ui.render.IconFace;
 import td.ui.render.SheetLine;
@@ -12,7 +13,10 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.Stroke;
+import java.awt.geom.Arc2D;
+import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Rectangle2D;
 import java.util.Optional;
@@ -31,6 +35,10 @@ final class AbilityRows {
     /** A magazine's slots: at most this wide each, a gap between, the shell this share of a slot round. */
     private static final int SHELL_SLOT_MAX = 26;
     private static final int SHELL_SLOT_GAP = 4;
+    /** The next shell's pie: this far past the last slot, this share of a slot across, a payload's rim this deep. */
+    private static final int NEXT_MARGIN = 10;
+    private static final float NEXT_PIE_SHARE = 0.62f;
+    private static final float NEXT_RIM_SHARE = 0.28f;
     private static final float SLOT_SHELL_SHARE = 0.27f;
     private static final Color SLOT_BACKGROUND = new Color(28, 28, 29);
     /** A volley's sneaked Normal: framed in dashes over no slot, since the magazine doesn't hold it. */
@@ -73,11 +81,13 @@ final class AbilityRows {
      */
     void magazine(SheetLine.MagazineRow magazine) {
         int count = Math.max(1, magazine.slots().size());
-        int room = this.writer.width() - SheetDocumentWriter.EDGE_MARGIN * 2 - SHELL_SLOT_GAP * (count - 1);
-        int slot = Math.max(1, Math.min(SHELL_SLOT_MAX, room / count));
-        int rowWidth = count * (slot + SHELL_SLOT_GAP) - SHELL_SLOT_GAP;
+        int room = this.writer.width() - SheetDocumentWriter.EDGE_MARGIN * 2 - SHELL_SLOT_GAP * (count - 1)
+                - NEXT_MARGIN;
+        int slot = Math.max(1, Math.min(SHELL_SLOT_MAX, room / (count + 1)));
+        SlotRowLayout layout = new SlotRowLayout(slot, SHELL_SLOT_GAP, NEXT_MARGIN);
+        int rowWidth = layout.width(magazine.slots().size());
         Optional<MagazineShift> moving = this.shift.filter(shift -> shift.after().equals(magazine));
-        this.writer.hovering(new HoverRun.SlotRowRun(magazine, new SlotRowLayout(slot, SHELL_SLOT_GAP)));
+        this.writer.hovering(new HoverRun.SlotRowRun(magazine, layout));
         this.writer.icon(new PaintedIcon(rowWidth, slot, g2 -> {
             g2.translate(-rowWidth / 2.0, -slot / 2.0);
             for (int i = 0; i < magazine.slots().size(); i++) {
@@ -93,11 +103,39 @@ final class AbilityRows {
                 g2.draw(new Rectangle2D.Float(x + 0.5f, 0.5f, slot - 1, slot - 1));
                 g2.setStroke(solid);
             }
+            paintNext(g2, magazine.next(), layout.nextLeft(magazine.slots().size()) + slot / 2f, slot / 2f,
+                    slot * NEXT_PIE_SHARE / 2f);
             double progress = moving.map(shift -> shift.progress(System.nanoTime())).orElse(1.0);
             moving.filter(_ -> progress < 1.0).ifPresentOrElse(shift -> this.paintMoving(g2, shift, slot, progress),
                     () -> this.paintShells(g2, magazine, slot));
         }));
         this.writer.hoverEnds();
+    }
+
+    /**
+     * A pie of what the next shell may be, centred on {@code (x, y)}: a slice per shell in its colour, as wide as its
+     * chance, a Normal carrying a payload rimmed in the payload's colour.
+     */
+    private static void paintNext(Graphics2D g2, SheetLine.NextShells next, float x, float y, float radius) {
+        Graphics2D pie = (Graphics2D) g2.create();
+        pie.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        float start = 90f;
+        for (SheetLine.NextSlice slice : next.slices()) {
+            float from = start;
+            float extent = -360f * slice.share();
+            slice.carried().ifPresent(payload -> {
+                pie.setColor(RoleColors.colorFor(payload));
+                pie.fill(new Arc2D.Float(x - radius, y - radius, radius * 2, radius * 2, from, extent, Arc2D.PIE));
+            });
+            float inner = slice.carried().isPresent() ? radius * (1f - NEXT_RIM_SHARE) : radius;
+            pie.setColor(RoleColors.colorFor(slice.tone()));
+            pie.fill(new Arc2D.Float(x - inner, y - inner, inner * 2, inner * 2, start, extent, Arc2D.PIE));
+            start += extent;
+        }
+        pie.setColor(Hud.BORDER_IDLE);
+        pie.setStroke(new BasicStroke(1f));
+        pie.draw(new Ellipse2D.Float(x - radius, y - radius, radius * 2, radius * 2));
+        pie.dispose();
     }
 
     private void paintShells(Graphics2D g2, SheetLine.MagazineRow magazine, int slot) {

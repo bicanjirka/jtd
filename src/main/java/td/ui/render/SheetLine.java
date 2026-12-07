@@ -4,6 +4,7 @@ import td.term.TermText;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /** One line of an {@link InfoSheet}. */
 public sealed interface SheetLine {
@@ -182,8 +183,9 @@ public sealed interface SheetLine {
      * @param slots   the shells, in the order they are sent
      * @param loading how many front shells the next firing sends
      * @param sent    how many shells the magazine has fired so far: the row moves its shells as it rises
+     * @param next    what the shell drawn behind the last one may be, beside the row where it joins
      */
-    record MagazineRow(List<MagazineSlot> slots, int loading, long sent) implements SheetLine {
+    record MagazineRow(List<MagazineSlot> slots, int loading, long sent, NextShells next) implements SheetLine {
 
         public MagazineRow {
             slots = List.copyOf(slots);
@@ -191,9 +193,30 @@ public sealed interface SheetLine {
 
         @Override
         public Optional<InfoSheet> tooltipFor(TooltipKey key) {
-            return this.slots.stream().flatMap(slot -> slot.tooltip().stream())
+            return Stream.concat(this.slots.stream().flatMap(slot -> slot.tooltip().stream()),
+                            this.next.tooltip().stream())
                     .filter(tooltip -> tooltip.key().equals(key)).map(SheetTooltip::sheet).findFirst();
         }
+    }
+
+    /**
+     * What the next shell drawn may be: a slice per shell, and what hovering them opens.
+     *
+     * @param slices each shell it may be, in the kinds' order
+     */
+    record NextShells(List<NextSlice> slices, Optional<SheetTooltip> tooltip) {
+
+        public NextShells {
+            slices = List.copyOf(slices);
+        }
+    }
+
+    /**
+     * One shell the next draw may be: its colour, the colour of the payload it carries, and its chance.
+     *
+     * @param share its chance, from 0 to 1
+     */
+    record NextSlice(ColorRole tone, Optional<ColorRole> carried, float share) {
     }
 
     /**

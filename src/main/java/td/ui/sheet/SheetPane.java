@@ -215,7 +215,14 @@ public final class SheetPane extends JTextPane {
             throws BadLocationException {
         Rectangle box = this.modelToView2D(element.getStartOffset()).getBounds();
         List<SheetLine.MagazineSlot> slots = run.row().slots();
-        return run.layout().slotAt(point.x - box.x, point.y - box.y, slots.size()).stream()
+        int x = point.x - box.x;
+        int y = point.y - box.y;
+        if (run.layout().onNext(x, y, slots.size())) {
+            int slot = run.layout().slot();
+            Rectangle bounds = new Rectangle(box.x + run.layout().nextLeft(slots.size()), box.y, slot, slot);
+            return run.row().next().tooltip().map(tooltip -> new HoverTarget.Row(tooltip, bounds));
+        }
+        return run.layout().slotAt(x, y, slots.size()).stream()
                 .mapToObj(index -> slotTarget(run, box, index)).flatMap(Optional::stream).findFirst();
     }
 

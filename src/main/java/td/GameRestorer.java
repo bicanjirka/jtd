@@ -95,7 +95,7 @@ final class GameRestorer {
 
     /** Loads a rebuilt Mortar's magazine as it was saved; names the magazine if it could not be. */
     private Optional<RestoreProblem> reload(MagazineLoad saved) {
-        boolean loaded = saved.shells().size() == Magazine.SIZE && towerOn(this.gameWorld.cells(), saved.mortar())
+        boolean loaded = towerOn(this.gameWorld.cells(), saved.mortar())
                 .filter(tower -> MortarTower.loadMagazine(tower, new Magazine(saved.shells(), saved.lastFired())))
                 .isPresent();
         return loaded ? Optional.empty() : Optional.of(new RestoreProblem.MagazineNotLoaded(saved.mortar()));

@@ -58,7 +58,7 @@ final class MagazineText {
                 .toList();
         List<SheetLine> lines = new ArrayList<>();
         lines.add(new SheetLine.Gap());
-        lines.add(new SheetLine.MagazineRow(slots, magazine.loading(), magazine.sent()));
+        lines.add(new SheetLine.MagazineRow(slots, magazine.loading(), magazine.sent(), nextShells(magazine, sheets)));
         magazine.chances().forEach((kind, share) -> {
             Row row = Row.toned(Glyph.DOT, shareTone(kind), kind.title(), TermNumbers.percent(share));
             lines.add(Optional.ofNullable(sheets.get(new HeldShell(kind, Optional.empty())))
@@ -66,6 +66,33 @@ final class MagazineText {
         });
         lines.add(new SheetLine.Gap());
         return lines;
+    }
+
+    /**
+     * What the shell drawn behind the last one shown may be: a slice per shell in its colour, and a sheet with a row
+     * per shell and its chance, each opening what that shell does.
+     */
+    private static SheetLine.NextShells nextShells(MagazineView magazine, Map<HeldShell, SheetTooltip> sheets) {
+        List<SheetLine.NextSlice> slices = magazine.next().stream()
+                .map(next -> new SheetLine.NextSlice(shareTone(next.shell().kind()),
+                        next.shell().carried().map(MagazineText::shareTone), next.chance()))
+                .toList();
+        if (slices.isEmpty()) {
+            return new SheetLine.NextShells(slices, Optional.empty());
+        }
+        List<SheetLine> lines = new ArrayList<>();
+        lines.add(new SheetLine.Title(Glyph.DOT, Palette.SHELL_NORMAL, "Next shell", ""));
+        lines.add(SheetLine.Sentence.of(TermText.of("what the magazine may draw next, behind its last shell; the "
+                + "shares under the magazine count every shot over a long run").asSentence()));
+        magazine.next().forEach(next -> {
+            HeldShell shell = next.shell();
+            String title = shell.kind().title() + shell.carried().map(payload -> " + " + payload.title()).orElse("");
+            Row row = Row.toned(Glyph.DOT, shareTone(shell.kind()), title, TermNumbers.percent(next.chance()));
+            lines.add(Optional.ofNullable(sheets.get(shell)).map(sheet -> row.withTooltip(sheet.key(), sheet.sheet()))
+                    .orElse(row));
+        });
+        return new SheetLine.NextShells(slices, Optional.of(new SheetTooltip(TooltipKey.of("shell", "next"),
+                new InfoSheet(lines))));
     }
 
     /** What one kind of shell does: its hit, flight and blast, its share of the shots, and the effects it leaves. */

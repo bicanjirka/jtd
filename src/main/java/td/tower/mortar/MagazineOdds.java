@@ -26,6 +26,22 @@ final class MagazineOdds {
         return walk(spec).chained();
     }
 
+    /**
+     * The chance of each kind for the next draw behind {@code back}: with Fusion a Heavy drawn behind a Heavy fuses
+     * with it into a Nuke. Every kind is listed, at zero when it can't come next.
+     */
+    static Map<ShellKind, Float> behind(MagazineSpec spec, ShellKind back) {
+        Map<ShellKind, Float> next = new EnumMap<>(ShellKind.class);
+        for (ShellKind kind : ShellKind.values()) {
+            next.put(kind, 0f);
+        }
+        for (ShellKind kind : ShellKind.values()) {
+            boolean fuses = spec.fuses() && back == ShellKind.HEAVY && kind == ShellKind.HEAVY;
+            next.merge(fuses ? ShellKind.NUKE : kind, spec.chanceOf(kind, Optional.of(back)), Float::sum);
+        }
+        return next;
+    }
+
     private record Walk(Map<ShellKind, Float> chances, float chained) {
     }
 

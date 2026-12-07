@@ -231,7 +231,7 @@ class TowerSheetTextTest {
             assertThat(sent.get(i).fromMagazine()).as("slot " + i).isEqualTo(i % 2 == 0);
             assertThat(sent.get(i).shell()).as("slot " + i).isEqualTo(i % 2 == 0 ? LoadedShell.HEAVY : LoadedShell.NORMAL);
         }
-        assertThat(row.slots()).hasSize(Magazine.SIZE + sneaked.size());
+        assertThat(row.slots()).hasSize(row.loading() + Magazine.QUEUED);
         assertThat(row.slots().subList(row.loading(), row.slots().size())).allMatch(SheetLine.MagazineSlot::fromMagazine);
         assertThat(sneaked.getFirst().tooltip().orElseThrow().key())
                 .isNotEqualTo(row.slots().getLast().tooltip().orElseThrow().key());

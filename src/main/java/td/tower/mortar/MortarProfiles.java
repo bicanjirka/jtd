@@ -49,8 +49,14 @@ final class MortarProfiles {
         List<LinedUpShell> next = spec.volley().sequence(held.subList(0, loads));
         List<LinedUpShell> lined = new ArrayList<>(next);
         held.subList(loads, held.size()).forEach(shell -> lined.add(LinedUpShell.held(shell)));
+        ShellKind back = held.getLast().kind();
+        List<MagazineView.NextShell> behind = spec.magazine().nextBehind(back).entrySet().stream()
+                .filter(entry -> entry.getValue() > 0f)
+                .map(entry -> new MagazineView.NextShell(
+                        MortarShells.asFired(HeldShell.behind(entry.getKey(), Optional.of(back)), spec), entry.getValue()))
+                .toList();
         return MagazineView.of(lined.stream().map(shell -> shell.withShell(MortarShells.asFired(shell.shell(), spec))).toList(),
-                next.size(), this.magazine.chances(), this.profiles()).withSent(sent.count());
+                next.size(), this.magazine.chances(), this.profiles()).withSent(sent.count()).withNext(behind);
     }
 
     /** What each kind it can load does as it would fire it now; worked out again only as its stats or nodes change. */

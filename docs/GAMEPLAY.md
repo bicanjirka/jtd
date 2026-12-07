@@ -229,7 +229,7 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Fourth Shot | Buff | A shot that is sure to crit. |
 | Hollow Point | Buff | A shot that hits harder. |
 | Silver Round | Buff | A shot of magic damage that ignores some magic resist. |
-| Magazine | Buff | The shells it has ready, in the order it fires them; a new one at the back draws its kind by lot, each kind as likely as its weight among the kinds it owns. |
+| Magazine | Buff | The shells it has ready, in the order it fires them; a new one at the back draws its kind by lot, each kind as likely as its weight among the kinds it owns. The pane shows the shells the next firing loads and five behind them, a pie past the last one for what the next draw may bring, and under them each kind's share of every shot over a long run. |
 | Heavy | Buff | A shell that hits harder than a Normal one and flies slower. |
 | Nuke | Buff | Two Heavy shells fused: a harder hit in a wider blast that leaves fallout applying Dead Zone and Sicken, and a flash that gives every enemy on the board Radiation. |
 | Payload | Buff | A special shell: the Mortar's damage as magic, and ground it leaves where it lands. |

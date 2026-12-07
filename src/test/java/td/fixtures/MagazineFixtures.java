@@ -25,7 +25,7 @@ public final class MagazineFixtures {
 
     private static List<ShellKind> filled(ShellKind... front) {
         List<ShellKind> shells = new ArrayList<>(List.of(front));
-        while (shells.size() < Magazine.SIZE) {
+        while (shells.size() < Magazine.capacityFor(1)) {
             shells.add(ShellKind.NORMAL);
         }
         return shells;
