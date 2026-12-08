@@ -8,8 +8,6 @@ public enum StatGroup {
     EFFECTS,
     DELIVERY,
     ECONOMY,
-    /** What a tower hands to the towers around it. */
-    GIVES,
     SPEED,
     DEFENCE,
     DAMAGE_TAKEN,

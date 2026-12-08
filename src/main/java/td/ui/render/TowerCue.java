@@ -51,7 +51,6 @@ public enum TowerCue {
     ARC_PRIMED,
     NUKE_LOADED,
     WIDE_NOZZLE,
-    HATCHING,
     SEARCHLIGHT,
     LAST_LIGHT,
     RINGLEADER,

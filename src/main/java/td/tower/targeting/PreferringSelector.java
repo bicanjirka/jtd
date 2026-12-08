@@ -38,11 +38,6 @@ public final class PreferringSelector implements TargetSelector {
         return new PreferringSelector(EnemyMob::leadsAllies, inner);
     }
 
-    /** Aims at a frozen enemy first. */
-    public static PreferringSelector stoppedFirst(TargetSelector inner) {
-        return new PreferringSelector(EnemyMob::isStopped, inner);
-    }
-
     @Override
     public Optional<EnemyMob> selectFrom(List<EnemyMob> candidates) {
         List<EnemyMob> favoured = candidates.stream().filter(this.preferred).toList();

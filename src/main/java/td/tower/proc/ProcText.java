@@ -20,14 +20,10 @@ final class ProcText {
     static TermText noun(HitKind kind) {
         return switch (kind) {
             case DIRECT -> TermText.of("shot");
-            case PIERCE -> TermText.of("piercing hit");
-            case BOUNCE -> TermText.of("bounce");
             case BLAST -> TermText.of("blast");
             case ARC -> TermText.of(TowerTerm.ARC);
             case BEAM -> TermText.of("beam hit");
             case MISSILE -> TermText.of("missile");
-            case ZAP -> TermText.of("zap");
-            case WAVE -> TermText.of("wave");
             case FIELD -> TermText.of("field pulse");
         };
     }
@@ -36,19 +32,15 @@ final class ProcText {
     static TermText plural(HitKind kind) {
         return switch (kind) {
             case DIRECT -> TermText.of("shots");
-            case PIERCE -> TermText.of("piercing hits");
-            case BOUNCE -> TermText.of("bounces");
             case BLAST -> TermText.of("blasts");
             case ARC -> TermText.of(TowerTerm.ARC).plus(" hits");
             case BEAM -> TermText.of("beam hits");
             case MISSILE -> TermText.of("missiles");
-            case ZAP -> TermText.of("zaps");
-            case WAVE -> TermText.of("waves");
             case FIELD -> TermText.of("field pulses");
         };
     }
 
-    /** {@code kinds} in enum order, each through {@code word}, listed with {@code last}: "shots and bounces". */
+    /** {@code kinds} in enum order, each through {@code word}, listed with {@code last}: "shots and blasts". */
     static TermText hits(Set<HitKind> kinds, String last, Function<HitKind, TermText> word) {
         return listed(kinds.stream().sorted().map(word).toList(), last);
     }

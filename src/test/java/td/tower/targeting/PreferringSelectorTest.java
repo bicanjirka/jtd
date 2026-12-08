@@ -82,17 +82,6 @@ class PreferringSelectorTest {
     }
 
     @Test
-    void stoppedFirstPrefersAFrozenEnemyOverWhatTheInnerSelectorWouldPick() {
-        FakeEnemyMob strong = FakeEnemyMob.at(0, 0).withHealth(9000);
-        FakeEnemyMob frozen = FakeEnemyMob.at(0, 0).withHealth(10);
-        frozen.applyEffect(Effect.freeze(100, DamageSink.none()));
-
-        var selected = PreferringSelector.stoppedFirst(new HighestHealthSelector()).selectFrom(List.of(strong, frozen));
-
-        assertThat(selected).contains(frozen);
-    }
-
-    @Test
     void anEnemyPastTheFinishLineBeatsATaunterAndTheInnerPickButNotAPriority() {
         EnemyMob strong = FakeEnemyMob.at(0, 0).withHealth(9000);
         EnemyMob taunter = FakeEnemyMob.at(0, 0).withHealth(5000).taunting();
