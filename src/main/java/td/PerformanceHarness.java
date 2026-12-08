@@ -54,6 +54,10 @@ import java.util.stream.Collectors;
  * {@code --shares} paints each painted frame a third time at 2x, timed family by family, and reports each family's p99
  * against its share of the 2x budget. The gated paints are not timed inside, so the third pass's clock costs them
  * nothing. {@code --gate-shares} does the same and fails the run on a family over its share.
+ * <p>
+ * Before the passes and after them it times {@link MachineSpeedProbe}'s loop; a machine reading slow refuses a verdict
+ * and exits with {@value #EXIT_MACHINE_SLOW} rather than {@value #EXIT_OVER_BUDGET}, so a slow run is run again, not
+ * judged. The gates are never scaled by the reading.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 public final class PerformanceHarness {
@@ -80,6 +84,8 @@ public final class PerformanceHarness {
     // Painting is slower than building, and the run's length is the paint's; a pass's p99 still rests on its ten
     // slowest painted frames.
     private static final int PAINT_EVERY = 20;
+    private static final int EXIT_OVER_BUDGET = 1;
+    private static final int EXIT_MACHINE_SLOW = 2;
 
     private final com.sun.management.ThreadMXBean threads =
             (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
@@ -144,12 +150,32 @@ public final class PerformanceHarness {
             // Before anything touches SLF4J, so the traces go to a log of their own rather than a session's.
             System.setProperty("jtd.logTimestamp", "harness");
         }
+        if (machineReadsSlow("before")) {
+            refuseVerdict();
+        }
         LevelDefinition level = new BuiltInLevelCatalog().levels().stream()
                 .max(Comparator.comparingInt(PerformanceHarness::buildableCells)).orElseThrow();
-        if (!new PerformanceHarness(Loadout.of(given), observed, given.contains("--jfr"), Shares.of(given),
-                numbersOf(given)).run(level)) {
-            System.exit(1);
+        boolean ok = new PerformanceHarness(Loadout.of(given), observed, given.contains("--jfr"), Shares.of(given),
+                numbersOf(given)).run(level);
+        if (machineReadsSlow("after")) {
+            refuseVerdict();
         }
+        if (!ok) {
+            System.exit(EXIT_OVER_BUDGET);
+        }
+    }
+
+    /** Times the machine and prints the reading; whether it reads too slow to judge a budget on. */
+    private static boolean machineReadsSlow(String when) {
+        MachineSpeedProbe.Reading reading = MachineSpeedProbe.measure();
+        System.out.println("Machine speed " + when + ": " + reading.describe());
+        return reading.tooSlow();
+    }
+
+    private static void refuseVerdict() {
+        System.out.println("NO VERDICT: the machine reads slow; run again when it is not (after a change of machine,"
+                + " delete " + MachineSpeedProbe.bestFile() + ")");
+        System.exit(EXIT_MACHINE_SLOW);
     }
 
     /** Plays the passes, prints the report and returns whether every p99 is within budget. */
