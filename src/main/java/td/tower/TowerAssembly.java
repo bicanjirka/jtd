@@ -37,7 +37,8 @@ final class TowerAssembly<K extends TowerKind> {
         this.upgrades = new TowerUpgrades(owner, context, published, this.purchases, this.experience, mechanics);
         this.growth = new TowerGrowth(owner, context, this.experience, mechanics, entriesBeforeBuilt);
         ShotArming arming = new ShotArming(this.upgrades, published, statuses, hits);
-        this.parts = new TowerParts(site, clock, published, hits, statuses, arming, new AbilityBars(mechanics));
+        this.parts = new TowerParts(site, clock, published, hits, statuses, arming, new AbilityBars(mechanics),
+                blueprint.tree());
         this.kind = blueprint.kind().apply(this.parts);
         this.sheets = new TowerSheets(blueprint, context, this.kind, this.parts, owner, this.upgrades, this.experience,
                 this.accounting, paid);

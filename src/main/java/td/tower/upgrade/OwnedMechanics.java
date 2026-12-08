@@ -3,7 +3,9 @@ package td.tower.upgrade;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -69,6 +71,15 @@ public final class OwnedMechanics<P extends Mechanic> {
      */
     public synchronized void renew() {
         this.held = new Held<>(this.renewed(this.held.granted()), this.renewed(this.held.bought()));
+    }
+
+    /** The node that brought the first mechanic held now that {@code which} picks; empty when none does. */
+    public Optional<UpgradeNode> nodeBringing(Predicate<? super P> which) {
+        Held<P> now = this.held;
+        return Stream.concat(now.granted().stream(), now.bought().stream())
+                .filter(owned -> which.test(owned.mechanic()))
+                .map(Owned::node)
+                .findFirst();
     }
 
     /** The mechanics held now. Read it once per action, so every step of it sees the same mechanics. */

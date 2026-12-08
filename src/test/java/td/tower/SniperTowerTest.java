@@ -18,7 +18,6 @@ import td.tower.proc.HitScaling;
 import td.tower.sniper.AimFocus;
 import td.tower.sniper.Bullet;
 import td.tower.sniper.SniperTower;
-import td.tower.sniper.SniperUpgrades;
 import td.tower.upgrade.UpgradeNode;
 import td.world.GameWorld;
 
@@ -37,10 +36,10 @@ class SniperTowerTest {
     private final GameWorld world = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 20, 20);
     private int clock;
 
-    /** A node that builds Steady Aim's stacks and gives the bonus that grows with them. */
+    /** A node that builds Steady Aim's stacks and gives a bonus that grows with them. */
     private static final UpgradeNode FOCUS = UpgradeNode.of("test.focus", "Focus", 1)
             .withModifiers(TowerModifiers.aimStacks(5).plus(TowerModifiers.aimStacksPerShot(1)))
-            .withHitBonus(SniperUpgrades.STEADY_AIM_BONUS);
+            .withHitBonus(HitBonus.per(new HitScaling.PerFocus(TowerTerm.STEADY_AIM, 0), HitAdjustment.critChance(0.02f)));
     /** A second bonus that grows with the stacks, which makes a full focus keen. */
     private static final UpgradeNode SHARPER_FOCUS = UpgradeNode.of("test.sharper_focus", "Sharper Focus", 1)
             .withHitBonus(HitBonus.per(new HitScaling.PerFocus(TowerTerm.STEADY_AIM, 0), HitAdjustment.critChance(0.03f)));

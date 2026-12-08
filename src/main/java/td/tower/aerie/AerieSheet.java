@@ -20,12 +20,14 @@ import td.tower.TowerStatPublisher;
 import td.tower.TowerStatRow;
 import td.tower.TowerStats;
 import td.tower.TowerTerm;
+import td.tower.upgrade.UpgradeNode;
 import td.util.TickRate;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -43,18 +45,20 @@ final class AerieSheet implements TowerSheetContent {
     private final TowerStatPublisher published;
     private final AerieBrood brood;
     private final Supplier<AerieSpec> spec;
+    private final Supplier<Optional<UpgradeNode>> releaseNode;
 
     /**
-     * The sheet of the Aerie called {@code name} at {@code site}, whose nest is {@code brood} and whose owned
-     * mechanics make {@code spec} now.
+     * The sheet of the Aerie called {@code name} at {@code site}, whose nest is {@code brood}, whose owned mechanics
+     * make {@code spec} now and whose Release, if it has one, {@code releaseNode} brought.
      */
     AerieSheet(String name, TowerSite site, TowerStatPublisher published, AerieBrood brood,
-               Supplier<AerieSpec> spec) {
+               Supplier<AerieSpec> spec, Supplier<Optional<UpgradeNode>> releaseNode) {
         this.name = name;
         this.site = site;
         this.published = published;
         this.brood = brood;
         this.spec = spec;
+        this.releaseNode = releaseNode;
     }
 
     @Override
@@ -92,9 +96,8 @@ final class AerieSheet implements TowerSheetContent {
             states.add(TowerBuffState.of(release, TermText.of("the next ").plus(EffectKind.FREEZE)
                     .plus(" sets it off")));
         }
-        return FightReadout.of(states).withProgress(List.of(AerieUpgrades.VOLLEY, AerieUpgrades.HATCHING).stream()
-                .flatMap(node -> NodeProgress.ifOwned(this.published.upgrades(), node.id(), this.brood.freezes(),
-                        ReleaseMechanic.EVERY).stream())
+        return FightReadout.of(states).withProgress(this.releaseNode.get()
+                .map(node -> new NodeProgress(node.id(), this.brood.freezes(), ReleaseMechanic.EVERY)).stream()
                 .toList());
     }
 

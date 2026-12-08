@@ -10,7 +10,7 @@ import td.term.Side;
 import td.term.Term;
 import td.tower.TowerFactory;
 import td.tower.TowerTerm;
-import td.tower.burst.BurstTower;
+import td.tower.burst.BurstUpgrades;
 import td.tower.upgrade.UpgradeNode;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.render.EffectLook;
@@ -172,7 +172,7 @@ public final class TermLooks {
             return Palette.TERM_BASE_PERK;
         }
         if (type == TowerFactory.Type.BURST) {
-            return switch (BurstTower.forkOf(node)) {
+            return switch (BurstUpgrades.forkOf(node)) {
                 case NONE -> Palette.TOWER_BURST_BODY;
                 case STORMCALLER -> Palette.TOWER_STORMCALLER_BODY;
                 case HEXER -> Palette.TOWER_HEXER_BODY;

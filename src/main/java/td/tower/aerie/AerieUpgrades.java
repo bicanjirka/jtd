@@ -27,9 +27,9 @@ public final class AerieUpgrades {
     private static final UpgradeNode WIDE_COMB = UpgradeNode.of("aerie.wide_comb", "Wide Comb", 5)
             .withModifiers(TowerModifiers.nestCapacity(2));
 
-    public static final UpgradeNode VOLLEY = UpgradeNode.of("aerie.volley", "Volley", 10)
+    private static final UpgradeNode VOLLEY = UpgradeNode.of("aerie.volley", "Volley", 10)
             .inTier(1);
-    public static final UpgradeNode HATCHING = UpgradeNode.of("aerie.hatching", "Hatching", 10)
+    private static final UpgradeNode HATCHING = UpgradeNode.of("aerie.hatching", "Hatching", 10)
             .inTier(1);
     private static final UpgradeNode SHARP_STING = UpgradeNode.of("aerie.sharp_sting", "Sharp Sting", 10)
             .withModifiers(TowerModifiers.damage(5f))

@@ -32,11 +32,11 @@ public final class SniperUpgrades {
     private static final ProcPayload GRANTS_FRENZY = new ProcPayload.GrantStatus(TowerStatus.nextShots(TowerTerm.FRENZY, 3,
             TowerModifiers.attackSpeed(0.30f)).lengthenedByBuffs());
 
-    public static final HitBonus STEADY_AIM_BONUS = perSteadyAimStack(
+    private static final HitBonus STEADY_AIM_BONUS = perSteadyAimStack(
             HitAdjustment.attackSpeed(0.05f).plus(HitAdjustment.critChance(0.02f)).plus(HitAdjustment.accuracy(2f))
                     .plus(HitAdjustment.range(0.1f)));
 
-    public static final UpgradeNode STEADY_AIM = UpgradeNode.of("sniper.steady_aim", "Steady Aim", 5)
+    private static final UpgradeNode STEADY_AIM = UpgradeNode.of("sniper.steady_aim", "Steady Aim", 5)
             .withModifiers(TowerModifiers.aimStacks(5).plus(TowerModifiers.aimStacksPerShot(1)))
             .withHitBonus(STEADY_AIM_BONUS);
     private static final UpgradeNode RIFLING = UpgradeNode.of("sniper.rifling", "Rifling", 5)

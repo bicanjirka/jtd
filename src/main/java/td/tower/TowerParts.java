@@ -1,5 +1,7 @@
 package td.tower;
 
+import td.tower.upgrade.UpgradeTree;
+
 /**
  * The parts of a tower its kind's behaviour may be handed. Whoever builds a kind picks from here the ones that kind
  * uses; a kind never takes this whole.
@@ -13,9 +15,10 @@ public final class TowerParts {
     private final TowerStatuses statuses;
     private final ShotArming arming;
     private final AbilityBars abilityBars;
+    private final UpgradeTree tree;
 
     TowerParts(TowerSite site, TurnClock clock, TowerStatPublisher published, TowerHits hits, TowerStatuses statuses,
-               ShotArming arming, AbilityBars abilityBars) {
+               ShotArming arming, AbilityBars abilityBars, UpgradeTree tree) {
         this.site = site;
         this.clock = clock;
         this.published = published;
@@ -23,6 +26,7 @@ public final class TowerParts {
         this.statuses = statuses;
         this.arming = arming;
         this.abilityBars = abilityBars;
+        this.tree = tree;
     }
 
     /** Where it stands and what is measured from there. */
@@ -58,5 +62,10 @@ public final class TowerParts {
     /** The bars of the abilities it owns. */
     public AbilityBars abilityBars() {
         return this.abilityBars;
+    }
+
+    /** The tree its nodes come from, for a kind that words a node with the nodes before it. */
+    public UpgradeTree tree() {
+        return this.tree;
     }
 }

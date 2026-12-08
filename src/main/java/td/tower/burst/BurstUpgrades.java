@@ -148,11 +148,20 @@ public final class BurstUpgrades {
             entry(UpgradeTree.tierNodeId(2), SpellMarkMechanic::new));
 
     /** The stone each stone node makes the Burst throw; the one bought last is the one it throws. */
-    static final Map<String, StoneKind> STONES = Map.of(
+    public static final Map<String, StoneKind> STONES = Map.of(
             FLINT_STONES.id(), StoneKind.FLINT,
             SHARP_STONES.id(), StoneKind.SHARP,
             HARD_STONES.id(), StoneKind.HARD);
 
     private BurstUpgrades() {
+    }
+
+    /** The side of the fork {@code node} belongs to: none for a node either side may buy. */
+    public static BurstTower.Fork forkOf(UpgradeNode node) {
+        List<UpgradeNode> path = TREE.pathTo(node);
+        if (path.contains(STORMCALLER)) {
+            return BurstTower.Fork.STORMCALLER;
+        }
+        return path.contains(HEXER) ? BurstTower.Fork.HEXER : BurstTower.Fork.NONE;
     }
 }

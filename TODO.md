@@ -96,16 +96,6 @@ density rule, the size share and the least height on screen is a typed knob, so 
 they reach and its tests are deleted, with `DevNumbersSection` if nothing is left to tune. The request records the
 outcome as decisions and moves to `shipped/`, and `docs/GAMEPLAY.md` says what Auto does in the player's words.
 
-### Three kinds still read their own built-in nodes
-
-**Where:** `td.tower.aerie.AerieSheet` counts a release's freezes on `AerieUpgrades.VOLLEY` and `HATCHING`;
-`td.tower.sniper.SteadyAim.keenAtFullFocus` leaves out `SniperUpgrades.STEADY_AIM_BONUS` by identity;
-`BurstTower.forkOf` walks `BurstUpgrades.TREE`, and the stone a Burst throws comes from `BurstUpgrades.STONES`. A test
-of those rules has to hold the built-in node or bonus, and a tree built in a test cannot carry them.
-**Approach:** ask the mechanics instead: the node that brought the `ReleaseMechanic` (a query on `OwnedMechanics`), a
-mark on the hit bonus that is the focus's own, the fork from the fork cluster of the tower's own tree, the stone from a
-mechanic or stat its stone nodes bring. Each when that kind is next worked on.
-
 Findings from the architecture audits of 2026-09-17, highest-severity first. The threading
 group and the external audit's critical/high/moderate findings have landed; what remains is
 listed below.

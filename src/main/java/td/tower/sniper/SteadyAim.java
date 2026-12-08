@@ -11,6 +11,7 @@ import td.tower.proc.HitAdjustment;
 import td.tower.proc.HitBonus;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeState;
+import td.tower.upgrade.UpgradeTree;
 import td.util.ThreadConfined;
 
 import java.util.ArrayList;
@@ -25,10 +26,12 @@ import java.util.Optional;
 final class SteadyAim {
 
     private final TowerStatPublisher published;
+    private final UpgradeTree tree;
     private AimFocus focus = new AimFocus();
 
-    SteadyAim(TowerStatPublisher published) {
+    SteadyAim(TowerStatPublisher published, UpgradeTree tree) {
         this.published = published;
+        this.tree = tree;
     }
 
     /** Whether {@code bonus} grows with every stack of Steady Aim. */
@@ -65,11 +68,12 @@ final class SteadyAim {
         return this.focus.fadeShare();
     }
 
-    /** Whether its focus is full and a hit bonus beyond Steady Aim's own grows with every stack of it. */
+    /**
+     * Whether its focus is full and a hit bonus beyond the one that comes with the focus grows with every stack of it.
+     */
     boolean keenAtFullFocus() {
         return this.focus.stacks() >= this.cap()
-                && this.published.upgrades().hitBonuses().stream()
-                        .anyMatch(bonus -> growsWith(bonus) && !bonus.equals(SniperUpgrades.STEADY_AIM_BONUS));
+                && this.published.upgrades().hitBonuses().stream().filter(SteadyAim::growsWith).count() > 1;
     }
 
     /** What the stacks it holds give now, and how long until the next fades; none while it holds none. */
@@ -89,15 +93,16 @@ final class SteadyAim {
 
     /**
      * A node that deepens Steady Aim also says what a stack of it then gives in all and how many it holds, the line's
-     * whole rhythm rather than the node's own share of it.
+     * whole rhythm rather than the node's own share of it. The node that starts the focus says it in its own words.
      */
     NodeWords wordsOf(UpgradeNode node, NodeWords words) {
         boolean deepens = node.effects().hitBonuses().stream().anyMatch(SteadyAim::growsWith)
                 || !node.effects().modifiers().get(TowerStat.AIM_STACKS).equals(StatModifier.none());
-        if (node.equals(SniperUpgrades.STEADY_AIM) || !deepens) {
+        boolean starts = !node.effects().modifiers().get(TowerStat.AIM_STACKS_PER_SHOT).equals(StatModifier.none());
+        if (starts || !deepens) {
             return words;
         }
-        List<UpgradeNode> with = SniperUpgrades.TREE.pathTo(node);
+        List<UpgradeNode> with = this.tree.pathTo(node);
         UpgradeState owned = this.published.upgrades();
         for (UpgradeNode added : with) {
             owned = owned.owned().contains(added) ? owned : owned.with(added);

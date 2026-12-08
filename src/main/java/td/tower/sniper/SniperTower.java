@@ -76,7 +76,7 @@ public final class SniperTower implements TowerKind {
     private OptionalInt firedAt = OptionalInt.empty();
 
     SniperTower(TowerSite site, TurnClock clock, TowerStatPublisher published, ShotArming arming, TowerHits hits,
-                TowerStatuses statuses, EnemyRegistry enemies, RandomSource random,
+                TowerStatuses statuses, EnemyRegistry enemies, RandomSource random, SteadyAim aim,
                 OwnedMechanics<SniperMechanic> mechanics) {
         this.mechanics = mechanics;
         this.site = site;
@@ -85,7 +85,7 @@ public final class SniperTower implements TowerKind {
         this.arming = arming;
         this.statuses = statuses;
         this.turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, this.site.restHeading());
-        this.aim = new SteadyAim(published);
+        this.aim = aim;
         this.flights = new SniperFlights(site, clock, enemies, random, arming, hits, this.mechanics);
         this.rifle = new SniperRifle(published, arming, this.aim, this.flights, this.mechanics);
         this.sights = new SniperSights(site, published, enemies);
@@ -104,7 +104,7 @@ public final class SniperTower implements TowerKind {
     public static SniperTower of(TowerParts parts, OwnedMechanics<SniperMechanic> mechanics, EnemyRegistry enemies,
                                  RandomSource random) {
         return new SniperTower(parts.site(), parts.clock(), parts.published(), parts.arming(), parts.hits(),
-                parts.statuses(), enemies, random, mechanics);
+                parts.statuses(), enemies, random, new SteadyAim(parts.published(), parts.tree()), mechanics);
     }
 
     @Override

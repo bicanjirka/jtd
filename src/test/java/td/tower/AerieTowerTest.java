@@ -17,7 +17,6 @@ import td.path.Vec2;
 import td.stat.DisruptionPenalty;
 import td.tower.aerie.AerieMechanic;
 import td.tower.aerie.AerieTower;
-import td.tower.aerie.AerieUpgrades;
 import td.tower.aerie.FeedingMechanic;
 import td.tower.aerie.IceWakeMechanic;
 import td.tower.aerie.MissileKind;
@@ -50,9 +49,8 @@ class AerieTowerTest {
 
     private static final UpgradeNode WIDER_NEST = UpgradeNode.of("test.wider_nest", "Wider Nest", 1)
             .withModifiers(TowerModifiers.nestCapacity(2));
-    // The sheet counts a release's freezes on these nodes, so a test of that count holds them.
-    private static final UpgradeNode VOLLEY = AerieUpgrades.VOLLEY;
-    private static final UpgradeNode HATCHING = AerieUpgrades.HATCHING;
+    private static final UpgradeNode VOLLEY = UpgradeNode.of("test.volley", "Volley", 1);
+    private static final UpgradeNode HATCHING = UpgradeNode.of("test.hatching", "Hatching", 1);
     private static final UpgradeNode FEEDING = UpgradeNode.of("test.feeding", "Feeding", 1);
     private static final UpgradeNode RUBY = UpgradeNode.of("test.ruby", "Ruby", 1)
             .withModifiers(TowerModifiers.secondMissileDamage(20f));

@@ -34,6 +34,7 @@ import td.world.GameWorld;
 import td.world.PathRuntime;
 
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 
 import static td.tower.upgrade.MechanicCatalogue.entry;
@@ -122,7 +123,8 @@ public final class TowerFixtures {
     public static ComposedTower<BurstTower> burstOwning(GameWorld world, int x, int y, UpgradeTree tree,
                                                         MechanicCatalogue<BurstMechanic> mechanics) {
         return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.BURST, tree, BurstTower.BASE,
-                parts -> BurstTower.of(parts, new OwnedMechanics<>(mechanics), world.enemies(), world.random())));
+                parts -> BurstTower.of(parts, new OwnedMechanics<>(mechanics), Map.of(), world.enemies(),
+                        world.random())));
     }
 
     /**
@@ -132,7 +134,7 @@ public final class TowerFixtures {
     public static ComposedTower<MortarTower> mortarOn(GameWorld world, int x, int y, UpgradeTree tree,
                                                       MechanicCatalogue<MortarMechanic> mechanics) {
         return new ComposedTower<>(new TowerBlueprint<>(TowerFactory.Type.MORTAR, tree, MortarTower.BASE,
-                parts -> MortarTower.of(parts, tree, new OwnedMechanics<>(mechanics), world.enemies(), world.random(),
+                parts -> MortarTower.of(parts, new OwnedMechanics<>(mechanics), world.enemies(), world.random(),
                         world.projectiles(), world.zones(),
                         () -> world.level().paths().stream().map(PathRuntime::path).toList())),
                 world, x, y, world.towers().priceOf(TowerFactory.Type.MORTAR));

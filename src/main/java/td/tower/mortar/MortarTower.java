@@ -128,11 +128,11 @@ public final class MortarTower implements TowerKind {
      * Its behaviour from {@code parts}, holding {@code mechanics}: it shells {@code enemies} along {@code paths}, the
      * loaded level's, and fires into {@code projectiles} and {@code zones}.
      */
-    public static MortarTower of(TowerParts parts, UpgradeTree tree, OwnedMechanics<MortarMechanic> mechanics,
+    public static MortarTower of(TowerParts parts, OwnedMechanics<MortarMechanic> mechanics,
                                  EnemyRegistry enemies, RandomSource random, ProjectileRoster projectiles,
                                  ZoneRoster zones, Supplier<List<Path>> paths) {
         return new MortarTower(parts.site(), parts.clock(), parts.published(), parts.arming(), parts.hits(), enemies,
-                random, projectiles, zones, paths, tree, mechanics);
+                random, projectiles, zones, paths, parts.tree(), mechanics);
     }
 
     @Override
