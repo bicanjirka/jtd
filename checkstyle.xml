@@ -172,6 +172,11 @@
             <property name="message" value="Every font comes from Hud.font, so the UI keeps one family on every platform."/>
         </module>
         <module name="RegexpSinglelineJava">
+            <property name="format" value="setLookAndFeel\s*\("/>
+            <property name="ignoreComments" value="true"/>
+            <property name="message" value="Set no look-and-feel: the cross-platform one Swing falls back to is the same on every OS, and a platform one is not."/>
+        </module>
+        <module name="RegexpSinglelineJava">
             <property name="format" value="createEtchedBorder"/>
             <property name="ignoreComments" value="true"/>
             <property name="message" value="Panel borders come from td.ui.control.HudControls."/>

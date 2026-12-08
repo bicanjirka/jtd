@@ -1,7 +1,5 @@
 package td.ui.hud;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import td.level.LevelDefinition;
 import td.level.LevelOutcome;
 import td.ui.control.HudControls;
@@ -12,7 +10,6 @@ import td.util.ThreadConfined;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
-import javax.swing.UIManager;
 
 import java.awt.CardLayout;
 import java.awt.Color;
@@ -37,7 +34,6 @@ import java.util.function.Consumer;
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class GameScreen {
 
-    private static final Logger LOG = LoggerFactory.getLogger(GameScreen.class);
     private static final String CARD_MENU = "menu";
     private static final String CARD_GAME = "game";
     private static final int MENU_WIDTH = 1100;
@@ -62,7 +58,7 @@ public final class GameScreen {
     private final TooltipLayer tooltips;
 
     /**
-     * Sets the look-and-feel, then builds the panels on {@code window}'s content pane, the menu card showing.
+     * Builds the panels on {@code window}'s content pane, the menu card showing.
      *
      * @param startLevel   starts a level picked on the menu
      * @param boardClicked a click on the board, at its board pixel
@@ -70,11 +66,6 @@ public final class GameScreen {
      */
     public GameScreen(JFrame window, GameBoard board, List<LevelDefinition> levels, Consumer<LevelDefinition> startLevel,
             Consumer<Point> boardClicked, Consumer<Point> pointerMoved) {
-        try {
-            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-        } catch (Exception e) {
-            LOG.warn("Could not set native look-and-feel, falling back to default", e);
-        }
         this.window = window;
         this.content = window.getContentPane();
 
