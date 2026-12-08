@@ -1,7 +1,7 @@
 # Feature Request: Tower gauges
 
 **Status: implemented** (2026-12-08). Every product and look call is under "Decisions made". The setting is a header
-switch beside the damage numbers' (no settings menu), kept as they keep theirs (ADR 0041). The mock-ups the looks were chosen on are local only, in
+switch beside the damage numbers' (no settings menu), kept as they keep theirs (`PlayerSettings`). The mock-ups the looks were chosen on are local only, in
 `.claude/skills/run-jtd/shots/tower-gauges/` (gitignored).
 
 Still wanted later: the Scorcher's fuel gauge, once fuel is a mechanic (`TODO.md`, "Feature ideas").
@@ -52,7 +52,7 @@ the enemy belt together, between On, Selected only and Off.
 
 **Settings and keys**
 - The floating damage numbers (`FEATURE-floating-damage-numbers.md`) brought the first setting: a header switch
-  beside the speed buttons with the `n` key on its chip, kept in `saves/settings.properties` (ADR 0041). Their Q2
+  beside the speed buttons with the `n` key on its chip, kept in `saves/settings.properties` (`PlayerSettings`). Their Q2
   put a settings menu off until a second setting says what one has to hold.
 - `b` is free (`docs/GAMEPLAY.md` "Controls").
 
@@ -135,7 +135,7 @@ Out of scope for v1:
   its form is Q7's. **No digits at any zoom**: no text on the board.
 - ✅ **No settings menu**: the setting is a header switch beside the damage numbers', both kept in the same file
   (decided 2026-12-08). A menu was first built, then dropped: it overturned the damage numbers' Q2, which keeps a
-  menu off until settings need one, and its own file in the home folder went against ADR 0041.
+  menu off until settings need one, and its own file in the home folder went against where `PlayerSettings` keeps them.
 - ✅ Q1: the setting starts **On**.
 - ✅ Q2: at 1x the gauges keep **their shapes, smaller**; no beads.
 - ✅ Q3: a full charge pip **lights and holds steady**, and empties the moment it casts; no pulse.

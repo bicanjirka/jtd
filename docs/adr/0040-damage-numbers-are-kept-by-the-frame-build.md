@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-07
+- Amends: [0027](0027-the-presentation-times-its-moments.md)
 
 ## Context
 Floating damage numbers (`docs/features/FEATURE-floating-damage-numbers.md`) show each hit's worth over the enemy it

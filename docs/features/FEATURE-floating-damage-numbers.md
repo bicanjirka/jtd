@@ -396,7 +396,9 @@ before the feature is done.
 
 ## What was built
 
-How it is put together is in ADR 0040 (where the numbers live) and ADR 0041 (where the choice is kept).
+How it is put together is in ADR 0040 (where the numbers live). The header's `DamageNumbersSwitch` owns the mode:
+its button and the `n` key both cycle it, and `TowerDefense` hands each choice to the board and to `PlayerSettings`,
+which keeps it (its Javadoc says where and why).
 
 ### How to run the review
 

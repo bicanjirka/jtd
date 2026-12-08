@@ -1,6 +1,7 @@
 # 0041. The player's settings are a properties file beside the saves
 
-- Status: Accepted
+- Status: Retired 2026-12-08: one class's reason and one feature's wiring; `PlayerSettings`' Javadoc holds
+  where the settings are kept and why, `docs/features/FEATURE-floating-damage-numbers.md` the switch
 - Date: 2026-12-07
 
 ## Context

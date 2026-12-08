@@ -17,7 +17,7 @@
 - A new visual joins its family's sealed record (`EnemyOverlayDraw`, `TowerEffectDraw`), never a new `RenderFrame`
   list. What belongs to an enemy or a tower is added at its foot, right after it; what has a place of its own, there.
 - Draw records carry progress, never stored animation state. The frame build keeps two things from frame to frame,
-  `BoardLightClock` (ADR 0036) and `DamageNumbers` (ADR 0040); nothing else joins them without an ADR. How long a
+  `BoardLightClock` (its Javadoc says why) and `DamageNumbers` (ADR 0040); nothing else joins them without an ADR. How long a
   moment is drawn is a `MomentLength` step here, never a constant in the domain (ADR 0027). A query the frame build
   makes for every kind of every enemy takes its window, so it builds no answer outside it.
 - Frame builders and per-frame sheet texts read an `Optional` with `isPresent()`/`get()` on purpose: a lambda there

@@ -18,6 +18,11 @@ import java.util.Properties;
 /**
  * What the player chose that outlives a run, kept in a properties file beside the saves. A file that
  * cannot be read or written is logged and play goes on: a setting decides nothing in the game.
+ * <p>
+ * Every setting goes here, and a settings menu shows these values. Not the home folder: a Driver pass would share and
+ * overwrite the player's real choice. Not {@code java.util.prefs}: on Windows that is the registry, which no test or
+ * Driver pass can isolate. Not a save: a setting belongs to the player, not to a game. A choice is applied on the EDT,
+ * not as a request the next tick consumes, since it changes no game state.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class PlayerSettings {

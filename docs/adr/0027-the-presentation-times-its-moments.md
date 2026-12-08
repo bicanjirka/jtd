@@ -1,6 +1,7 @@
 # 0027. The presentation times its moments
 
-- Status: Accepted
+- Status: Accepted; amended by [0040](0040-damage-numbers-are-kept-by-the-frame-build.md) (damage numbers kept across
+  frames, on the wall clock)
 - Date: 2026-11-25
 
 ## Context
