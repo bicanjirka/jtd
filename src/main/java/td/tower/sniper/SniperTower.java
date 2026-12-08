@@ -19,7 +19,6 @@ import td.tower.TowerSite;
 import td.tower.TowerStat;
 import td.tower.TowerStatPublisher;
 import td.tower.TowerStatuses;
-import td.tower.TowerTerm;
 import td.tower.TowerVisitor;
 import td.tower.TurnClock;
 import td.tower.TurretAim;
@@ -62,8 +61,6 @@ public final class SniperTower implements TowerKind {
     private final TowerSite site;
     private final TurnClock clock;
     private final TowerStatPublisher published;
-    private final ShotArming arming;
-    private final TowerStatuses statuses;
     private final TurretAim turretAim;
     private final OwnedMechanics<SniperMechanic> mechanics;
     private final SteadyAim aim;
@@ -71,6 +68,7 @@ public final class SniperTower implements TowerKind {
     private final SniperRifle rifle;
     private final SniperSights sights;
     private final SniperSheet sheet;
+    private final SniperTells tells;
     private SniperFight fight = SniperFight.ready();
     // When the last shot was fired, kept past a wave's end for the look.
     private OptionalInt firedAt = OptionalInt.empty();
@@ -82,14 +80,13 @@ public final class SniperTower implements TowerKind {
         this.site = site;
         this.clock = clock;
         this.published = published;
-        this.arming = arming;
-        this.statuses = statuses;
         this.turretAim = new TurretAim(MAX_TURN_RADIANS_PER_TICK, this.site.restHeading());
         this.aim = aim;
         this.flights = new SniperFlights(site, clock, enemies, random, arming, hits, this.mechanics);
         this.rifle = new SniperRifle(published, arming, this.aim, this.flights, this.mechanics);
         this.sights = new SniperSights(site, published, enemies);
         this.sheet = new SniperSheet(this.aim, this.mechanics, this.sights::spec);
+        this.tells = new SniperTells(arming, statuses, this.mechanics, () -> this.fight.target);
     }
 
     /** Whether a range upgrade carries it past its base range, which a longer barrel shows. */
@@ -189,52 +186,9 @@ public final class SniperTower implements TowerKind {
         return this.flights.lastExecution();
     }
 
-    /** Whether the next shot is {@code round}, one of the counted shots its nodes prime. */
-    public boolean nextShotIs(TowerTerm round) {
-        return this.arming.primes(round);
-    }
-
-    /** Whether Frenzy runs now. */
-    public boolean frenzied() {
-        return this.statuses.holds(TowerTerm.FRENZY);
-    }
-
-    /** Whether a mechanic it owns singles out the enemy it aims at now. */
-    public boolean huntsItsTarget() {
-        return this.fight.target.filter(enemy -> !enemy.isDead())
-                .filter(enemy -> this.mechanics.all().stream().anyMatch(mechanic -> mechanic.hunts(enemy)))
-                .isPresent();
-    }
-
-    /** How many enemies its execute has killed, while it owns one; empty while it owns none. */
-    public OptionalInt executions() {
-        return this.executionTally().map(tally -> OptionalInt.of(tally.count())).orElse(OptionalInt.empty());
-    }
-
-    /** Whether a crit on the enemy it aims at now would execute it. */
-    public boolean targetIsExecutable() {
-        return this.executionTally().flatMap(tally -> this.fight.target.filter(tally::canExecute)).isPresent();
-    }
-
-    /** The tally of the mechanic it executes by, if it owns one; asked every frame, so walked without a stream. */
-    private Optional<ExecutionTally> executionTally() {
-        for (SniperMechanic mechanic : this.mechanics.all()) {
-            Optional<ExecutionTally> tally = mechanic.executions();
-            if (tally.isPresent()) {
-                return tally;
-            }
-        }
-        return Optional.empty();
-    }
-
-    /** Whether a node it owns makes every so many shots a Fourth Shot. */
-    public boolean ownsFourthShot() {
-        return this.arming.shotsToward(TowerTerm.FOURTH_SHOT).isPresent();
-    }
-
-    /** How many shots it has fired toward its next Fourth Shot; 0 while it owns none. */
-    public int fourthShotCount() {
-        return this.arming.shotsToward(TowerTerm.FOURTH_SHOT).orElse(0);
+    /** What it shows of its next shot and of the enemy it aims at. */
+    public SniperTells tells() {
+        return this.tells;
     }
 
     /** The bullets on their way, oldest first. */

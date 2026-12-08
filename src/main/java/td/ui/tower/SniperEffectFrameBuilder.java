@@ -91,7 +91,7 @@ final class SniperEffectFrameBuilder {
         sniper.lastExecution().ifPresent(this::execution);
         this.laser(tower, sniper, anchors);
         this.casing(tower, sniper, anchors);
-        if (sniper.frenzied()) {
+        if (sniper.tells().frenzied()) {
             this.frame.add(new EmbersDraw(tower.getX(), (float) (tower.getY() - TowerAnchors.LIFT
                     * (anchors.top() + EMBERS_ABOVE_CELLS) * this.scale), this.scale, this.frame.tickSeconds(),
                     TowerSpriteFrameBuilder.seedOf(tower),
@@ -176,7 +176,7 @@ final class SniperEffectFrameBuilder {
 
     /** The hunting scope's laser from its lens to the enemy it singles out, while it does. */
     private void laser(Tower tower, SniperTower sniper, TowerAnchors anchors) {
-        if (sniper.huntsItsTarget()) {
+        if (sniper.tells().huntsItsTarget()) {
             sniper.getCurrentTarget().ifPresent(target -> this.laser(tower, sniper, anchors, target));
         }
     }

@@ -24,21 +24,21 @@ final class SniperPoses {
      * Fourth Shot; its tally the enemies it has executed, up to the notches its hood holds.
      */
     static TowerPose poseOf(SniperTower tower) {
-        OptionalInt executions = tower.executions();
-        boolean magazine = tower.ownsFourthShot();
+        OptionalInt executions = tower.tells().executions();
+        boolean magazine = tower.tells().ownsFourthShot();
         List<TowerCue> held = new ArrayList<>(SNIPER_CUES);
         TowerPoses.hold(held, TowerCue.KEEN_FOCUS, tower.keenAtFullFocus());
         TowerPoses.hold(held, TowerCue.LONG_BARREL, tower.reachesPastItsBase());
-        TowerPoses.hold(held, TowerCue.FOURTH_SHOT, tower.nextShotIs(TowerTerm.FOURTH_SHOT));
-        TowerPoses.hold(held, TowerCue.SILVER_ROUND, tower.nextShotIs(TowerTerm.SILVER_ROUND));
-        TowerPoses.hold(held, TowerCue.HOLLOW_POINT, tower.nextShotIs(TowerTerm.HOLLOW_POINT));
-        TowerPoses.hold(held, TowerCue.FRENZY, tower.frenzied());
-        TowerPoses.hold(held, TowerCue.HEADHUNTER, tower.huntsItsTarget());
+        TowerPoses.hold(held, TowerCue.FOURTH_SHOT, tower.tells().nextShotIs(TowerTerm.FOURTH_SHOT));
+        TowerPoses.hold(held, TowerCue.SILVER_ROUND, tower.tells().nextShotIs(TowerTerm.SILVER_ROUND));
+        TowerPoses.hold(held, TowerCue.HOLLOW_POINT, tower.tells().nextShotIs(TowerTerm.HOLLOW_POINT));
+        TowerPoses.hold(held, TowerCue.FRENZY, tower.tells().frenzied());
+        TowerPoses.hold(held, TowerCue.HEADHUNTER, tower.tells().huntsItsTarget());
         TowerPoses.hold(held, TowerCue.MAGAZINE, magazine);
         TowerPoses.hold(held, TowerCue.EXECUTIONER, executions.isPresent());
-        TowerPoses.hold(held, TowerCue.EXECUTABLE, tower.targetIsExecutable());
+        TowerPoses.hold(held, TowerCue.EXECUTABLE, tower.tells().targetIsExecutable());
         TowerPose pose = TowerPose.holding(held).withStacks(Math.min(tower.steadyAimStacks(), SniperWorks.MOST_STACKS))
-                .withBeat(magazine ? tower.fourthShotCount() : 0)
+                .withBeat(magazine ? tower.tells().fourthShotCount() : 0)
                 .withTally(Math.min(executions.orElse(0), SniperWorks.MOST_NOTCHES));
         return TowerPoses.afterShot(pose, tower.getCoolDownFraction());
     }
