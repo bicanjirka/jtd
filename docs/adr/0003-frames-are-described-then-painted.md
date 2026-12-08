@@ -1,6 +1,7 @@
 # 0003. Frames are described as AWT-free records and painted by one backend; all art is vector
 
-- Status: Accepted; amended by [0034](0034-a-tower-is-a-painted-work.md)
+- Status: Accepted; amended by [0034](0034-a-tower-is-a-painted-work.md), retired 2026-12-08: a tower as a painted
+  work lives in `td/ui/tower/CLAUDE.md` and `docs/ARCHITECTURE.md` §5
 - Date: 2026-09-17 (recorded)
 
 ## Context
