@@ -4,6 +4,7 @@ import td.enemy.EnemyMob;
 import td.fixtures.WorldFixtures;
 import td.path.Path;
 import td.path.Vec2;
+import td.ui.render.BoardReadouts;
 import td.ui.render.EnemyOverlayDraw;
 import td.world.GameWorld;
 
@@ -30,7 +31,7 @@ final class EnemyFrameBuilds {
     static EnemyFrameBuilder builtAt(EnemyMob enemy, int gameTime, double seconds) {
         EnemyFrameBuilder builder = new EnemyFrameBuilder(gameTime, 0.0, Optional.empty(), Set.of(), seconds,
                 new EnemyFrameBuilder.HeatSources(), EnemyFrameBuilder.AuraBreaths.none(),
-                new EnemyFrameBuilder.EggCovers());
+                new EnemyFrameBuilder.EggCovers(), BoardReadouts.ON);
         enemy.accept(builder);
         return builder;
     }

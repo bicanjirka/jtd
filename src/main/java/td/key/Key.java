@@ -11,5 +11,6 @@ public enum Key {
     RESTART,
     CONFIRM,
     CANCEL,
-    NUMBERS
+    NUMBERS,
+    BOARD_READOUTS
 }

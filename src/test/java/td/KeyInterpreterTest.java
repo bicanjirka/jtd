@@ -36,13 +36,14 @@ class KeyInterpreterTest {
     }
 
     @Test
-    void onceTheLevelIsOverOnlyTheMenuRestartEscapeAndNumbersKeysStillWork() {
+    void onceTheLevelIsOverOnlyTheMenuRestartEscapeNumbersAndReadoutsKeysStillWork() {
         Map<Key, KeyCommand> pressed = everyKeyPressedIn(OVER_WHILE_PLACING);
 
         assertThat(pressed).containsEntry(Key.MENU, KeyCommand.Act.RETURN_TO_MENU)
                 .containsEntry(Key.NUMBERS, KeyCommand.Act.CYCLE_DAMAGE_NUMBERS)
                 .containsEntry(Key.RESTART, KeyCommand.Act.RESTART_WAVE)
                 .containsEntry(Key.CANCEL, KeyCommand.Act.CANCEL_PLACING)
+                .containsEntry(Key.BOARD_READOUTS, KeyCommand.Act.CYCLE_READOUTS)
                 .containsEntry(Key.PAUSE, KeyCommand.Act.PASS)
                 .containsEntry(Key.PLAY, KeyCommand.Act.PASS)
                 .containsEntry(Key.FAST, KeyCommand.Act.PASS)

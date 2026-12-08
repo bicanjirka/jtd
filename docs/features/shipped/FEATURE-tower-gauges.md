@@ -1,16 +1,10 @@
 # Feature Request: Tower gauges
 
-> **Status: ready for planning.** Every product and look call is settled (§ "Decisions made").
+**Status: implemented** (2026-12-08). Every product and look call is under "Decisions made". The setting is a header
+switch beside the damage numbers' (no settings menu), kept as they keep theirs (ADR 0041). The mock-ups the looks were chosen on are local only, in
+`.claude/skills/run-jtd/shots/tower-gauges/` (gitignored).
 
-## Where we are
-
-- ✅ Settled: the product calls and Q1-Q8 under "Decisions made", answered 2026-12-08 on the mock-ups. They live in
-  `.claude/skills/run-jtd/shots/tower-gauges/` (gitignored, local only): `fight35.png` (today's in-art signals),
-  `gauges-2x-15x.png` and `gauges-1x.png` (first round), `gauges-q7-q8-1x.png` and `gauges-q7-q8-2x.png` (the tally
-  and the whole queue), and `gauges.py` and `gauges2.py`, which draw them over `PreviewBoard` renders.
-- Next: plan it.
-
-Status marks: ✅ settled, ❌ dropped, ❔ needs the requester's answer.
+Still wanted later: the Scorcher's fuel gauge, once fuel is a mechanic (`TODO.md`, "Feature ideas").
 
 ## Summary
 
@@ -57,9 +51,10 @@ the enemy belt together, between On, Selected only and Off.
 - The board is the quietest surface (`docs/UI.md` §3.1). Colour is never the only signal (§3.3).
 
 **Settings and keys**
-- The game has no settings. The floating damage numbers request (`FEATURE-floating-damage-numbers.md`, a draft)
-  adds the first settings menu and a key; where the menu lives is its open Q2.
-- `b` is free (`docs/GAMEPLAY.md` "Controls"). The damage numbers request proposes `n`.
+- The floating damage numbers (`FEATURE-floating-damage-numbers.md`) brought the first setting: a header switch
+  beside the speed buttons with the `n` key on its chip, kept in `saves/settings.properties` (ADR 0041). Their Q2
+  put a settings menu off until a second setting says what one has to hold.
+- `b` is free (`docs/GAMEPLAY.md` "Controls").
 
 **Performance**
 - Paint ≤ 12 ms at 1x and ≤ 16 ms at 2x, on the level with the most buildable cells, every one a tower
@@ -86,8 +81,8 @@ the enemy belt together, between On, Selected only and Off.
   - **On**: every enemy's belt and every tower's gauge;
   - **Selected only**: the belt of the selected enemy and the gauge of the selected tower, nothing else;
   - **Off**: no belt and no gauge on the board.
-  The Info pane keeps everything in every mode. The setting lives in the settings menu the damage numbers request
-  adds, persists between runs, and shows its key on a chip like every other key.
+  The Info pane keeps everything in every mode. The setting is a header switch beside the damage numbers', showing
+  its mode with the `b` key on its chip, and is kept between runs beside theirs.
 
 Out of scope for v1:
 - the Aerie (its nest already shows this), the Beacon and the Obelisk;
@@ -97,8 +92,8 @@ Out of scope for v1:
 
 ## Interconnections
 
-- **Floating damage numbers** (`FEATURE-floating-damage-numbers.md`): both need the first settings menu. Whichever
-  is planned first adds the menu; the other adds its row. Their keys must differ (`b` here, `n` proposed there).
+- **Floating damage numbers** (`FEATURE-floating-damage-numbers.md`): the second setting, in the same shape as
+  theirs: one header switch and one key (`b` here, `n` there), kept in the same file.
 - **The enemy belt**: shares the setting and the key, and the gauges borrow its look (flat symbols, crisp edge, the
   zoom rule). The belt's own rules (order, cap, pile, focus) don't change.
 - **The tower visual revamp** (`docs/features/shipped/FEATURE-tower-visual-revamp.md`): the art already carries
@@ -138,6 +133,9 @@ Out of scope for v1:
 - ✅ The gauge sits along the **front edge of the footing**.
 - ✅ The tally is **crisp strokes in gates of five**, the fading stack dimmed, Q7's pip form past the width limit; at 1x
   its form is Q7's. **No digits at any zoom**: no text on the board.
+- ✅ **No settings menu**: the setting is a header switch beside the damage numbers', both kept in the same file
+  (decided 2026-12-08). A menu was first built, then dropped: it overturned the damage numbers' Q2, which keeps a
+  menu off until settings need one, and its own file in the home folder went against ADR 0041.
 - ✅ Q1: the setting starts **On**.
 - ✅ Q2: at 1x the gauges keep **their shapes, smaller**; no beads.
 - ✅ Q3: a full charge pip **lights and holds steady**, and empties the moment it casts; no pulse.

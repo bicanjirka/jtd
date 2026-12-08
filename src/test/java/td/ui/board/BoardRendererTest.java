@@ -3,11 +3,15 @@ package td.ui.board;
 import org.junit.jupiter.api.Test;
 import td.GameEngine;
 import td.cell.CellHighlight;
+import td.damage.AttackOrigin;
 import td.damage.DamageUnits;
+import td.effect.DamageSink;
+import td.effect.Effect;
 import td.enemy.DefinedEnemyMob;
 import td.fixtures.BoardFixtures;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.LevelFixtures;
+import td.fixtures.MagazineFixtures;
 import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.path.Path;
@@ -17,10 +21,15 @@ import td.tower.ComposedTower;
 import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.tower.TowerStat;
+import td.tower.mortar.MortarTower;
+import td.tower.mortar.ShellKind;
 import td.tower.scorcher.ScorcherTower;
+import td.ui.render.BoardReadouts;
+import td.ui.render.EnemyBeltDraw;
 import td.ui.render.EnemyHeatDraw;
 import td.ui.render.RenderFrame;
 import td.ui.render.SheetLine;
+import td.ui.render.TowerGaugeDraw;
 import td.ui.render.TowerSheet;
 import td.world.GameWorld;
 import td.world.RecordingGameHost;
@@ -29,6 +38,7 @@ import td.zone.ZoneKind;
 import td.zone.ZoneOwner;
 import td.zone.ZonePulse;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -159,4 +169,49 @@ class BoardRendererTest {
         assertThat(covered).isEqualTo(Placing.BUILD);
     }
 
+    /**
+     * Two Mortars each holding a Heavy, the one on cell (5, 5) selected, and two exposed enemies on the path, the
+     * first inspected: which towers' gauges and which enemies' belts a frame in {@code readouts} draws.
+     */
+    private static List<Object> readoutsIn(BoardReadouts readouts) {
+        GameWorld world = WorldFixtures.newWorldOnStraightPath();
+        for (int x : new int[] {5, 8}) {
+            ComposedTower<MortarTower> mortar = TowerFixtures.mortar(world, x, 5);
+            MortarTower.loadMagazine(mortar, MagazineFixtures.frontedBy(ShellKind.HEAVY));
+            world.towers().add(mortar);
+        }
+        DefinedEnemyMob inspected = EnemyFixtures.plainMob(world, 1_000_000, 0);
+        EnemyFixtures.tickEnemies(world, 1, 60);
+        DefinedEnemyMob other = EnemyFixtures.plainMob(world, 1_000_000, 0);
+        for (DefinedEnemyMob mob : List.of(inspected, other)) {
+            mob.applyEffect(Effect.exposed(1_000, DamageSink.none()), AttackOrigin.fresh());
+        }
+        world.enemySelection().requestAt((int) inspected.getX(), (int) inspected.getY());
+        BoardRenderer renderer = rendererFor(world, CellHighlight.select(5, 5));
+        renderer.setReadouts(readouts);
+
+        RenderFrame frame = renderer.buildFrame(60, 0.0, 0.0, world.enemySelection().resolve(world.enemies()));
+
+        List<Object> shown = new ArrayList<>();
+        frame.scene().stream().filter(TowerGaugeDraw.class::isInstance).map(TowerGaugeDraw.class::cast)
+                .forEach(gauge -> shown.add("gauge at " + Math.round(gauge.x())));
+        frame.scene().stream().filter(EnemyBeltDraw.class::isInstance).map(EnemyBeltDraw.class::cast)
+                .forEach(belt -> shown.add(belt.uncapped() ? "inspected belt" : "other belt"));
+        return shown;
+    }
+
+    @Test
+    void selectedOnlyDrawsTheSelectedTowersGaugeAndTheInspectedEnemysBeltAndOffDrawsNone() {
+        int selectedX = Math.round((float) TowerFixtures.mortar(WorldFixtures.newWorldOnStraightPath(), 5, 5).getX());
+        int otherX = Math.round((float) TowerFixtures.mortar(WorldFixtures.newWorldOnStraightPath(), 8, 5).getX());
+
+        List<Object> on = readoutsIn(BoardReadouts.ON);
+        List<Object> selectedOnly = readoutsIn(BoardReadouts.SELECTED_ONLY);
+        List<Object> off = readoutsIn(BoardReadouts.OFF);
+
+        assertThat(on).containsExactlyInAnyOrder("gauge at " + selectedX, "gauge at " + otherX, "inspected belt",
+                "other belt");
+        assertThat(selectedOnly).containsExactlyInAnyOrder("gauge at " + selectedX, "inspected belt");
+        assertThat(off).isEmpty();
+    }
 }

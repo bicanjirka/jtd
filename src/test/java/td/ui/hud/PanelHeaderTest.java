@@ -75,7 +75,7 @@ class PanelHeaderTest {
     @Test
     void theNumbersButtonGoesFromAutoToAllToOffAndReportsEachChoice() {
         List<DamageNumberMode> reported = new ArrayList<>();
-        this.header.damageNumbers().onChoice(reported::add);
+        this.header.switches().damageNumbers().onChoice(reported::add);
         AbstractButton numbers = PanelHeaderTest.buttons(this.header).stream()
                 .filter(button -> chipOf(button).equals(GameKey.NUMBERS.chip())).findFirst().orElseThrow();
 
@@ -84,18 +84,18 @@ class PanelHeaderTest {
         numbers.doClick();
 
         assertThat(reported).containsExactly(DamageNumberMode.ALL, DamageNumberMode.OFF, DamageNumberMode.AUTO);
-        assertThat(this.header.damageNumbers().mode()).isEqualTo(DamageNumberMode.AUTO);
+        assertThat(this.header.switches().damageNumbers().mode()).isEqualTo(DamageNumberMode.AUTO);
     }
 
     @Test
     void aKeptChoiceIsShownAndReportedAndAWordThatNamesNoneMeansAuto() {
         List<DamageNumberMode> reported = new ArrayList<>();
-        this.header.damageNumbers().onChoice(reported::add);
+        this.header.switches().damageNumbers().onChoice(reported::add);
 
-        this.header.damageNumbers().restore(Optional.of("off"));
-        DamageNumberMode kept = this.header.damageNumbers().mode();
-        this.header.damageNumbers().restore(Optional.of("loud"));
-        this.header.damageNumbers().restore(Optional.empty());
+        this.header.switches().damageNumbers().restore(Optional.of("off"));
+        DamageNumberMode kept = this.header.switches().damageNumbers().mode();
+        this.header.switches().damageNumbers().restore(Optional.of("loud"));
+        this.header.switches().damageNumbers().restore(Optional.empty());
 
         assertThat(kept).isEqualTo(DamageNumberMode.OFF);
         assertThat(reported).containsExactly(DamageNumberMode.OFF, DamageNumberMode.AUTO, DamageNumberMode.AUTO);

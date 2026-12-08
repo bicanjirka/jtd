@@ -31,7 +31,6 @@ import td.tower.mortar.ShellProfile;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
-import td.ui.board.BoardRenderer;
 import td.ui.render.InfoSheet;
 import td.ui.render.LoadedShell;
 import td.ui.render.SheetLine;
@@ -126,10 +125,10 @@ class TowerSheetTextTest {
     void aPrismBeaconsPaneListsTheMarksItsLightCarriesNow() {
         Tower beacon = this.place(TowerFactory.Type.BEACON, 0, 0);
         UpgradePaths.buy(beacon, this.world, "Lantern", "Prism");
-        InfoSheet empty = TowerSheetText.status(BoardRenderer.liveInspection(beacon));
+        InfoSheet empty = TowerSheetText.status(TowerSheetText.liveInspection(beacon));
         this.place(TowerFactory.Type.SNIPER, 1, 0);
 
-        InfoSheet lit = TowerSheetText.status(BoardRenderer.liveInspection(beacon));
+        InfoSheet lit = TowerSheetText.status(TowerSheetText.liveInspection(beacon));
 
         assertThat(empty.lines()).noneMatch(line -> line instanceof SheetLine.IconRow row
                 && row.label().equals("Carries"));
@@ -220,7 +219,7 @@ class TowerSheetTextTest {
         UpgradePaths.buy(mortar, this.world, "Carpet Bombing");
         MortarTower.loadMagazine(mortar, MagazineFixtures.frontedBy(ShellKind.HEAVY, ShellKind.HEAVY, ShellKind.HEAVY));
 
-        InfoSheet sheet = TowerSheetText.status(BoardRenderer.liveInspection(mortar));
+        InfoSheet sheet = TowerSheetText.status(TowerSheetText.liveInspection(mortar));
 
         SheetLine.MagazineRow row = sheet.lines().stream().filter(SheetLine.MagazineRow.class::isInstance)
                 .map(SheetLine.MagazineRow.class::cast).findFirst().orElseThrow();
@@ -243,7 +242,7 @@ class TowerSheetTextTest {
         UpgradePaths.buy(mortar, this.world, "Tar Shell");
         MortarTower.loadMagazine(mortar, MagazineFixtures.frontedBy(ShellKind.TAR, ShellKind.HEAVY));
 
-        InfoSheet sheet = TowerSheetText.status(BoardRenderer.liveInspection(mortar));
+        InfoSheet sheet = TowerSheetText.status(TowerSheetText.liveInspection(mortar));
 
         List<SheetLine> lines = sheet.lines();
         SheetLine.MagazineRow row = lines.stream().filter(SheetLine.MagazineRow.class::isInstance)
@@ -266,7 +265,7 @@ class TowerSheetTextTest {
         UpgradePaths.buy(mortar, this.world, "Napalm", "Coated Shells");
         MortarTower.loadMagazine(mortar, MagazineFixtures.frontedBy(ShellKind.NAPALM, ShellKind.NORMAL, ShellKind.NORMAL));
 
-        InfoSheet sheet = TowerSheetText.status(BoardRenderer.liveInspection(mortar));
+        InfoSheet sheet = TowerSheetText.status(TowerSheetText.liveInspection(mortar));
 
         SheetLine.MagazineRow row = sheet.lines().stream().filter(SheetLine.MagazineRow.class::isInstance)
                 .map(SheetLine.MagazineRow.class::cast).findFirst().orElseThrow();

@@ -36,11 +36,20 @@ final class KeyCommandRunner {
     /**
      * What a key asks of the menu and of the level around play.
      *
-     * @param startLevel         starts the level a card's key names, and answers whether one did
-     * @param cycleDamageNumbers switches the damage numbers to the next of Off, Auto and All
+     * @param startLevel starts the level a card's key names, and answers whether one did
+     * @param switches   what the keys of the header's switches do
      */
     record LevelKeys(Predicate<Character> startLevel, Runnable returnToMenu, Runnable restartWave,
-            Runnable cycleDamageNumbers) {
+            SwitchKeys switches) {
+    }
+
+    /**
+     * What a key asks of the header's switches.
+     *
+     * @param cycleDamageNumbers switches the damage numbers to the next of Off, Auto and All
+     * @param cycleReadouts      switches the board readouts to their next mode
+     */
+    record SwitchKeys(Runnable cycleDamageNumbers, Runnable cycleReadouts) {
     }
 
     /** What a key asks of the dev panel: opening or closing it, and showing its key chips or not. */
@@ -111,7 +120,8 @@ final class KeyCommandRunner {
             case TOGGLE_DEV_PANEL -> this.dev.togglePanel().run();
             case SHOW_DEV_CHIPS -> this.dev.revealChips().accept(true);
             case HIDE_DEV_CHIPS -> this.dev.revealChips().accept(false);
-            case CYCLE_DAMAGE_NUMBERS -> this.level.cycleDamageNumbers().run();
+            case CYCLE_DAMAGE_NUMBERS -> this.level.switches().cycleDamageNumbers().run();
+            case CYCLE_READOUTS -> this.level.switches().cycleReadouts().run();
         }
         return true;
     }

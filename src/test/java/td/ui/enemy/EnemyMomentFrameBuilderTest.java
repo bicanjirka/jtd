@@ -28,6 +28,7 @@ import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.stat.DisruptionAura;
 import td.ui.render.AuraBreathDraw;
+import td.ui.render.BoardReadouts;
 import td.ui.render.CastGatherDraw;
 import td.ui.render.CastReleaseDraw;
 import td.ui.render.EnemyBeltDraw;
@@ -130,7 +131,7 @@ class EnemyMomentFrameBuilderTest {
     private boolean auraShownAtSomeMoment(DefinedEnemyMob caster) {
         EnemyFrameBuilder chosen = new EnemyFrameBuilder(0, 0.0, Optional.of(caster), Set.of(), 0.0,
                 new EnemyFrameBuilder.HeatSources(), EnemyFrameBuilder.AuraBreaths.none(),
-                new EnemyFrameBuilder.EggCovers());
+                new EnemyFrameBuilder.EggCovers(), BoardReadouts.ON);
         caster.accept(chosen);
         boolean steady = chosen.buildOverlays().stream()
                 .anyMatch(draw -> draw instanceof EnemyRingDraw ring && ring.look() != MarkerLook.SELECTION);
@@ -229,7 +230,7 @@ class EnemyMomentFrameBuilderTest {
                         selected, t, 0.0, seconds);
                 for (DefinedEnemyMob drawn : List.of(caster, ally)) {
                     EnemyFrameBuilder frame = new EnemyFrameBuilder(t, 0.0, selected, Set.of(), seconds,
-                            new EnemyFrameBuilder.HeatSources(), breaths, new EnemyFrameBuilder.EggCovers());
+                            new EnemyFrameBuilder.HeatSources(), breaths, new EnemyFrameBuilder.EggCovers(), BoardReadouts.ON);
                     drawn.accept(frame);
                     frame.buildOverlays().forEach(draw -> record(strongest, draw, drawn == ally));
                 }

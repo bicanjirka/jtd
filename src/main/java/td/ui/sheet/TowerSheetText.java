@@ -6,10 +6,14 @@ import td.term.Term;
 import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.AppliedEffect;
+import td.tower.FightReadout;
+import td.tower.Tower;
 import td.tower.TowerInspection;
 import td.tower.ability.Ability;
 import td.tower.ability.AbilityBar;
 import td.tower.ability.AbilityState;
+import td.tower.beacon.BeaconTower;
+import td.tower.mortar.MortarTower;
 import td.ui.render.IconFace;
 import td.ui.render.InfoSheet;
 import td.ui.render.SheetIcon;
@@ -67,6 +71,14 @@ public final class TowerSheetText {
             lines.add(line);
         });
         return new InfoSheet(lines);
+    }
+
+    /** {@code tower} as it stands this frame: what it carries (and what its light carries), how far its nodes count, its bars, its magazine. */
+    public static TowerInspection liveInspection(Tower tower) {
+        FightReadout live = tower.liveReadout();
+        TowerInspection found = tower.inspect().withConditions(live.conditions()).withProgress(live.progress())
+                .withAbilities(tower.abilities()).withCarries(BeaconTower.carriedBy(tower));
+        return MortarTower.magazineViewOf(tower).map(found::withMagazine).orElse(found);
     }
 
     /**

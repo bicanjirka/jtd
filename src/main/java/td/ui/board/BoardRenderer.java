@@ -2,21 +2,16 @@ package td.ui.board;
 
 import td.board.BoardGeometry;
 import td.cell.CellHighlight;
-import td.effect.EffectKind;
 import td.enemy.EnemyInspection;
 import td.enemy.EnemyMob;
 import td.projectile.Projectile;
 import td.stat.StatWording;
-import td.tower.AppliedEffect;
-import td.tower.FightReadout;
 import td.tower.Tower;
-import td.tower.TowerInspection;
-import td.tower.beacon.BeaconTower;
 import td.tower.burst.HexHold;
-import td.tower.mortar.MortarTower;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.number.DamageNumbers;
 import td.ui.render.BoardDraw;
+import td.ui.render.BoardReadouts;
 import td.ui.render.CannonballDraw;
 import td.ui.render.CellDraw;
 import td.ui.render.InfoSheet;
@@ -48,9 +43,7 @@ import td.world.PathRuntime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
 
 /**
  * Describes one frame of the board as an AWT-free {@link RenderFrame}, owning the dispatch to each
@@ -69,6 +62,7 @@ public final class BoardRenderer {
     private final DamageNumbers damageNumbers;
 
     private volatile boolean cellGridShown;
+    private volatile BoardReadouts readouts = BoardReadouts.ON;
 
     /** {@code towerlessHexes} are the hexes laid with no Hexer behind them, read on the frame's thread. */
     public BoardRenderer(GameWorld world, Supplier<CellHighlight> highlight, Supplier<List<HexHold>> towerlessHexes) {
@@ -88,6 +82,11 @@ public final class BoardRenderer {
         this.cellGridShown = shown;
     }
 
+    /** Set from the EDT; the next frame built draws the enemies' belts and the towers' gauges as it says. */
+    public void setReadouts(BoardReadouts readouts) {
+        this.readouts = readouts;
+    }
+
     public RenderFrame buildFrame(int gameTime, double interpolationAlpha, double animationSeconds) {
         return this.buildFrame(gameTime, interpolationAlpha, animationSeconds, Optional.empty());
     }
@@ -96,6 +95,7 @@ public final class BoardRenderer {
     public RenderFrame buildFrame(int gameTime, double interpolationAlpha, double animationSeconds,
             Optional<EnemyInspection> inspection) {
         LoadedLevel level = this.world.level();
+        BoardReadouts shown = this.readouts;
         // Read once, and before the sold ones: a sale lists its departure first, so no frame misses a tower.
         List<Tower> towers = this.world.towers().all();
 
@@ -114,19 +114,20 @@ public final class BoardRenderer {
         for (Tower tower : towers) {
             tower.accept(spriteFrameBuilder);
             effectFrameBuilder.add(tower);
-            effectFrameBuilder.addGauge(tower);
+            if (shown.shows(selection.isOn(tower))) {
+                effectFrameBuilder.addGauge(tower);
+            }
         }
         effectFrameBuilder.addTowerlessHexes(this.towerlessHexes.get());
 
         // What burns is known only once every tower and zone is: the enemies are visited after them.
         List<ZonePatchDraw> zones = ZoneFrameBuilder.build(this.world.zones(), towers, animationSeconds);
         Optional<EnemyMob> selected = inspection.isPresent() ? this.world.enemySelection().selectedAlive() : Optional.empty();
-        Set<EffectKind> focus = selection.among(towers).map(BoardRenderer::appliedKinds).orElse(Set.of());
         EnemyMob[] enemies = this.world.enemies().getEnemies();
-        EnemyFrameBuilder enemyFrameBuilder = new EnemyFrameBuilder(gameTime, interpolationAlpha, selected, focus,
-                animationSeconds, effectFrameBuilder.heat(zones),
+        EnemyFrameBuilder enemyFrameBuilder = new EnemyFrameBuilder(gameTime, interpolationAlpha, selected,
+                selection.focusAmong(towers), animationSeconds, effectFrameBuilder.heat(zones),
                 EnemyFrameBuilder.AuraBreaths.of(enemies, selected, gameTime, interpolationAlpha, animationSeconds),
-                effectFrameBuilder.eggCovers());
+                effectFrameBuilder.eggCovers(), shown);
         for (EnemyMob enemy : enemies) {
             enemy.accept(enemyFrameBuilder);
         }
@@ -147,7 +148,7 @@ public final class BoardRenderer {
                 .map(found -> EnemyStatText.live(found, new StatWording(board.scale())));
 
         Optional<TowerSheet> towerSheet = selection.among(towers)
-                .map(tower -> new TowerSheet(tower.getX(), tower.getY(), TowerSheetText.status(liveInspection(tower),
+                .map(tower -> new TowerSheet(tower.getX(), tower.getY(), TowerSheetText.status(TowerSheetText.liveInspection(tower),
                         this.sheetCache)));
 
         List<TowerSpriteDraw> sprites = spriteFrameBuilder.build();
@@ -204,19 +205,5 @@ public final class BoardRenderer {
             case MissileDraw missile -> missile.y();
             case SmokeDraw smoke -> smoke.y();
         };
-    }
-
-    /** The statuses {@code tower} puts on enemies, which its selection brings forward on every enemy's belt. */
-    private static Set<EffectKind> appliedKinds(Tower tower) {
-        return tower.applies().stream().map(AppliedEffect::term).filter(EffectKind.class::isInstance)
-                .map(EffectKind.class::cast).collect(Collectors.toUnmodifiableSet());
-    }
-
-    /** {@code tower} as it stands this frame: what it carries (and what its light carries), how far its nodes count, its bars, its magazine. */
-    public static TowerInspection liveInspection(Tower tower) {
-        FightReadout live = tower.liveReadout();
-        TowerInspection found = tower.inspect().withConditions(live.conditions()).withProgress(live.progress())
-                .withAbilities(tower.abilities()).withCarries(BeaconTower.carriedBy(tower));
-        return MortarTower.magazineViewOf(tower).map(found::withMagazine).orElse(found);
     }
 }

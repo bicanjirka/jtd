@@ -1,10 +1,14 @@
 package td.ui.tower;
 
 import td.cell.CellHighlight;
+import td.effect.EffectKind;
+import td.tower.AppliedEffect;
 import td.tower.Tower;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * The tower the player has selected, read once from the highlight a frame is built with.
@@ -26,12 +30,25 @@ public record TowerSelection(CellHighlight highlight, int scale) {
     }
 
     /** Whether {@code tower} stands on the selected cell. */
-    boolean isOn(Tower tower) {
+    public boolean isOn(Tower tower) {
         return this.highlight.selects(tower, this.scale);
     }
 
     /** The selected tower among {@code towers}, if one stands on the selected cell. */
     public Optional<Tower> among(List<Tower> towers) {
         return this.highlight.selectedAmong(towers, this.scale);
+    }
+
+    /**
+     * The statuses the selected tower among {@code towers} puts on enemies, which its selection brings forward on every
+     * enemy's belt; none while no tower is selected.
+     */
+    public Set<EffectKind> focusAmong(List<Tower> towers) {
+        return this.among(towers).map(TowerSelection::appliedKinds).orElse(Set.of());
+    }
+
+    private static Set<EffectKind> appliedKinds(Tower tower) {
+        return tower.applies().stream().map(AppliedEffect::term).filter(EffectKind.class::isInstance)
+                .map(EffectKind.class::cast).collect(Collectors.toUnmodifiableSet());
     }
 }

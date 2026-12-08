@@ -114,7 +114,9 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                 this.transport::speed, this.transport::setSpeed);
         this.keys = new KeyCommandRunner(this.engine, this.lifecycle, this.transport,
                 new KeyCommandRunner.LevelKeys(this.screen.levelSelect()::startByKey, this::requestReturnToMenu,
-                        this::requestRestartWave, this.screen.header().damageNumbers()::cycle),
+                        this::requestRestartWave, new KeyCommandRunner.SwitchKeys(
+                                this.screen.header().switches().damageNumbers()::cycle,
+                                this.screen.header().switches().boardReadouts()::cycle)),
                 new KeyCommandRunner.DevKeys(this::toggleDevPanel, this.screen.dev()::revealChips),
                 new KeyCommandRunner.ShopKeys(this.screen.console()::buySingles,
                         type -> this.screen.shop().doPlace(type.ordinal()), this::cancelPlacing,
@@ -128,11 +130,16 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.screen.overlays().onBackToMenu(this::requestReturnToMenu);
         this.screen.header().onRestart(this::requestRestartWave);
         PlayerSettings settings = PlayerSettings.inSaveFolder();
-        this.screen.header().damageNumbers().onChoice(mode -> {
+        this.screen.header().switches().damageNumbers().onChoice(mode -> {
             this.boardRenderer.damageNumbers().setMode(mode);
             settings.keep(PlayerSettings.DAMAGE_NUMBERS, mode.word());
         });
-        this.screen.header().damageNumbers().restore(settings.kept(PlayerSettings.DAMAGE_NUMBERS));
+        this.screen.header().switches().damageNumbers().restore(settings.kept(PlayerSettings.DAMAGE_NUMBERS));
+        this.screen.header().switches().boardReadouts().onChoice(readouts -> {
+            this.boardRenderer.setReadouts(readouts);
+            settings.keep(PlayerSettings.BOARD_READOUTS, readouts.word());
+        });
+        this.screen.header().switches().boardReadouts().restore(settings.kept(PlayerSettings.BOARD_READOUTS));
         this.screen.overlays().onPlayAgain(this::requestRestartWave);
         this.screen.shop().doInit(this.gameWorld);
         this.screen.shop().onStartPlacing(this.engine::startPlacing);

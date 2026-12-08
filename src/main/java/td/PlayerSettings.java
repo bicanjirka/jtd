@@ -24,6 +24,8 @@ final class PlayerSettings {
 
     /** How many damage numbers the board shows. */
     static final String DAMAGE_NUMBERS = "damageNumbers";
+    /** Which belts and gauges the board shows. */
+    static final String BOARD_READOUTS = "boardReadouts";
 
     private static final String SAVE_FOLDER = "saves";
     private static final String FILE_NAME = "settings.properties";

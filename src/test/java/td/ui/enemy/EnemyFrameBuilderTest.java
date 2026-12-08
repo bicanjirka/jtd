@@ -21,6 +21,7 @@ import td.path.Path;
 import td.path.Vec2;
 import td.stat.DisruptionAura;
 import td.ui.render.AffixPipsDraw;
+import td.ui.render.BoardReadouts;
 import td.ui.render.EnemyBarLook;
 import td.ui.render.EnemyBarsDraw;
 import td.ui.render.EnemyBodyDraw;
@@ -204,7 +205,7 @@ class EnemyFrameBuilderTest {
                 EnemyFixtures.simpleDefinition("jammer").withDisruption(new DisruptionAura(3.125f, 0.3f, 0.6f)));
         EnemyFrameBuilder builder = new EnemyFrameBuilder(0, 0.0, Optional.of(jammer), Set.of(), 0.0,
                 new EnemyFrameBuilder.HeatSources(), EnemyFrameBuilder.AuraBreaths.none(),
-                new EnemyFrameBuilder.EggCovers());
+                new EnemyFrameBuilder.EggCovers(), BoardReadouts.ON);
 
         jammer.accept(builder);
 

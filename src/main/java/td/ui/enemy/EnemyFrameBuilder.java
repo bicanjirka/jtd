@@ -13,6 +13,7 @@ import td.path.Vec2;
 import td.stat.DisruptionAura;
 import td.ui.being.BodyExtent;
 import td.ui.render.BoardDraw;
+import td.ui.render.BoardReadouts;
 import td.ui.render.EnemyBodyDraw;
 import td.ui.render.EnemyDraw;
 import td.ui.render.EnemyFadeDraw;
@@ -85,21 +86,23 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
     private final HeatSources heat;
     private final AuraBreaths breaths;
     private final EggCovers covers;
+    private final BoardReadouts readouts;
     /** The foot of the enemy being visited. */
     private float foot;
 
     public EnemyFrameBuilder(int gameTime, double interpolationAlpha) {
         this(gameTime, interpolationAlpha, Optional.empty(), Set.of(), 0.0, new HeatSources(), AuraBreaths.none(),
-                new EggCovers());
+                new EggCovers(), BoardReadouts.ON);
     }
 
     /**
      * Also rings {@code selected}, the enemy the player is inspecting, brings {@code focus}, what the selected tower
      * applies, forward on every belt, burns each enemy {@code heat} names, lights the allies {@code breaths} names and fades
-     * the shield's egg {@code covers} names; emissions run on {@code animationSeconds}.
+     * the shield's egg {@code covers} names; emissions run on {@code animationSeconds}; a belt shows as
+     * {@code readouts} has it.
      */
     public EnemyFrameBuilder(int gameTime, double interpolationAlpha, Optional<EnemyMob> selected, Set<EffectKind> focus,
-            double animationSeconds, HeatSources heat, AuraBreaths breaths, EggCovers covers) {
+            double animationSeconds, HeatSources heat, AuraBreaths breaths, EggCovers covers, BoardReadouts readouts) {
         this.gameTime = gameTime;
         this.interpolationAlpha = interpolationAlpha;
         this.selected = selected;
@@ -108,6 +111,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.heat = heat;
         this.breaths = breaths;
         this.covers = covers;
+        this.readouts = readouts;
     }
 
     /**
@@ -484,8 +488,8 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         }
         this.addIfAny(this.markDraws, EnemyMomentFrameBuilder.missMark(mob, x + scale, middle, this.gameTime));
         boolean inspected = this.selected.filter(chosen -> chosen == mob).isPresent();
-        EnemyOverlayDraw belt = EnemySignFrameBuilder.belt(mob, active, this.focus, inspected, x, y, visibility,
-                this.gameTime);
+        EnemyOverlayDraw belt = this.readouts.shows(inspected) ? EnemySignFrameBuilder.belt(mob, active, this.focus,
+                inspected, x, y, visibility, this.gameTime) : null;
         this.addIfAny(this.markDraws, belt);
         float below = belt != null ? Math.max(beneath, EnemySignFrameBuilder.beltBottom(mob)) : beneath;
         this.addIfAny(this.markDraws, EnemyBarsFrameBuilder.bars(mob, x, y + below + BAR_GAP, scale, visibility,

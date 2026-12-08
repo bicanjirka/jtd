@@ -20,11 +20,6 @@ public enum DamageNumberMode {
         return this.word;
     }
 
-    /** The mode the button and its key switch to from this one. */
-    public DamageNumberMode next() {
-        return values()[(this.ordinal() + 1) % values().length];
-    }
-
     /** The mode {@code word} names, whatever its case and surrounding blanks. */
     public static Optional<DamageNumberMode> named(String word) {
         String wanted = word.trim().toLowerCase(Locale.ROOT);

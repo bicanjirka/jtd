@@ -37,6 +37,7 @@ Every button shows its key on a chip in its top-left corner.
 | `z`                             | Restart the last wave sent, back to how it was sent (asks to confirm)                                |
 | `Enter`                         | Confirm a question                                                                                   |
 | `n`                             | Damage numbers: Off, Auto, All, and round again                                                      |
+| `b`                             | Board readouts: On, Selected only, Off (the belts at enemies' feet and the gauges at towers')        |
 | `1`–`9` on the menu             | Start that level                                                                                     |
 | `Ctrl`+`Shift`+`D`              | Open or close the dev panel (playtesting controls; hold `Alt` to see their keys)                     |
 
@@ -328,6 +329,12 @@ enemy, clear of its lane, that adds up while it keeps burning and stays a moment
 The header's damage numbers button and `n` switch them between Off, Auto and All. All shows every hit up to a fixed
 ceiling on screen. Auto starts as All and shows fewer as the board fills, crits and kills first, the largest hits
 next; a number is only ever left out at birth, never cut short. The choice is kept for the next run.
+
+## Board readouts
+
+The header's Signs button beside it and `b` switch the belts at enemies' feet and the gauges at towers' together:
+On shows them all, Selected only only the selected tower's and the inspected enemy's, Off none. The info panes show
+the same in every mode, and the towers' own art is never hidden. The choice is kept for the next run.
 
 ## Crits and dodges
 

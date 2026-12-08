@@ -12,6 +12,7 @@ import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.tower.mortar.BlastMark;
 import td.ui.enemy.EnemyFrameBuilder;
+import td.ui.render.BoardReadouts;
 import td.ui.render.EnemyHeatDraw;
 import td.ui.render.PlacedDraw;
 import td.ui.render.RefundMarkDraw;
@@ -54,7 +55,7 @@ class TowerEffectFrameBuilderTest {
                 ShellLook.NAPALM), 0f, context.enemies().getEnemies(), heat);
         EnemyFrameBuilder enemies = new EnemyFrameBuilder(0, 1.0, Optional.empty(), Set.of(), 0.0, heat,
                 EnemyFrameBuilder.AuraBreaths.none(),
-                new EnemyFrameBuilder.EggCovers());
+                new EnemyFrameBuilder.EggCovers(), BoardReadouts.ON);
         caught.accept(enemies);
         outside.accept(enemies);
 

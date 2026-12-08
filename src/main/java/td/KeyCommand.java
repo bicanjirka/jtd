@@ -24,7 +24,9 @@ sealed interface KeyCommand {
         /** The dev panel's own shortcuts may use the key; it is used up only if one does. */
         OFFER_TO_DEV_PANEL,
         /** Off, Auto and All, and round again. */
-        CYCLE_DAMAGE_NUMBERS
+        CYCLE_DAMAGE_NUMBERS,
+        /** The board readouts' next mode: what is drawn, never what the game decides. */
+        CYCLE_READOUTS
     }
 
     /** On the menu: the level the typed key names, if it names one. */
