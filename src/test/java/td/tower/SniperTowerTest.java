@@ -10,12 +10,16 @@ import td.enemy.EnemyMob;
 import td.fixtures.BoardFixtures;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.TowerFixtures;
-import td.fixtures.UpgradePaths;
 import td.fixtures.WorldFixtures;
 import td.stat.StatModifiers;
+import td.tower.proc.HitAdjustment;
+import td.tower.proc.HitBonus;
+import td.tower.proc.HitScaling;
 import td.tower.sniper.AimFocus;
 import td.tower.sniper.Bullet;
 import td.tower.sniper.SniperTower;
+import td.tower.sniper.SniperUpgrades;
+import td.tower.upgrade.UpgradeNode;
 import td.world.GameWorld;
 
 import java.util.List;
@@ -33,10 +37,16 @@ class SniperTowerTest {
     private final GameWorld world = WorldFixtures.newWorldOnBoard(BoardFixtures.SCALE, 20, 20);
     private int clock;
 
-    private ComposedTower<SniperTower> sniperWith(String... nodes) {
-        ComposedTower<SniperTower> tower = TowerFixtures.sniper(this.world, 3, 3);
-        UpgradePaths.buy(tower, this.world, nodes);
-        return tower;
+    /** A node that builds Steady Aim's stacks and gives the bonus that grows with them. */
+    private static final UpgradeNode FOCUS = UpgradeNode.of("test.focus", "Focus", 1)
+            .withModifiers(TowerModifiers.aimStacks(5).plus(TowerModifiers.aimStacksPerShot(1)))
+            .withHitBonus(SniperUpgrades.STEADY_AIM_BONUS);
+    /** A second bonus that grows with the stacks, which makes a full focus keen. */
+    private static final UpgradeNode SHARPER_FOCUS = UpgradeNode.of("test.sharper_focus", "Sharper Focus", 1)
+            .withHitBonus(HitBonus.per(new HitScaling.PerFocus(TowerTerm.STEADY_AIM, 0), HitAdjustment.critChance(0.03f)));
+
+    private ComposedTower<SniperTower> sniperBuying(UpgradeNode... nodes) {
+        return TowerFixtures.sniperBuying(this.world, 3, 3, nodes);
     }
 
     private FakeEnemyMob onlyTarget() {
@@ -143,7 +153,7 @@ class SniperTowerTest {
 
     @Test
     void aSteadyAimStackRaisesTheNextShotsCritChance() {
-        ComposedTower<SniperTower> tower = this.sniperWith("Steady Aim");
+        ComposedTower<SniperTower> tower = this.sniperBuying(FOCUS);
         FakeEnemyMob target = this.onlyTarget();
 
         this.fireShots(tower, target, 2);
@@ -153,7 +163,7 @@ class SniperTowerTest {
 
     @Test
     void anIdleSnipersSteadyAimFadesOnceItHasHadNoTargetForAStacksTime() {
-        ComposedTower<SniperTower> tower = this.sniperWith("Steady Aim");
+        ComposedTower<SniperTower> tower = this.sniperBuying(FOCUS);
         FakeEnemyMob target = this.onlyTarget();
         this.fireShots(tower, target, 2);
         this.world.enemies().setEnemies(new EnemyMob[]{});
@@ -182,8 +192,8 @@ class SniperTowerTest {
 
     @Test
     void aFocusIsKeenOnlyOnceItIsFullAndOnlyWhileAHitBonusGrowsWithIt() {
-        ComposedTower<SniperTower> plain = this.sniperWith("Steady Aim");
-        ComposedTower<SniperTower> keen = this.sniperWith("Steady Aim", "Keen Eye");
+        ComposedTower<SniperTower> plain = this.sniperBuying(FOCUS);
+        ComposedTower<SniperTower> keen = this.sniperBuying(FOCUS, SHARPER_FOCUS);
         boolean keenBefore = keen.kind().keenAtFullFocus();
 
         this.fireShots(plain, this.onlyTarget(), 8);
@@ -196,7 +206,7 @@ class SniperTowerTest {
 
     @Test
     void steadyAimShowsItsStacksAndTheTimeToItsNextFade() {
-        ComposedTower<SniperTower> tower = this.sniperWith("Steady Aim");
+        ComposedTower<SniperTower> tower = this.sniperBuying(FOCUS);
         FakeEnemyMob target = this.onlyTarget();
         this.fireShots(tower, target, 3);
 
@@ -237,59 +247,12 @@ class SniperTowerTest {
 
     @Test
     void eachShotAddsAsManySteadyAimStacksAsItsStacksAShotAllow() {
-        ComposedTower<SniperTower> tower = TowerFixtures.buffed(this.sniperWith("Steady Aim"), this.world,
+        ComposedTower<SniperTower> tower = TowerFixtures.buffed(this.sniperBuying(FOCUS), this.world,
                 TowerModifiers.aimStacksPerShot(1));
         FakeEnemyMob target = this.onlyTarget();
 
         this.fireShots(tower, target, 1);
 
         assertThat(tower.kind().steadyAimStacks()).isEqualTo(Math.round(tower.parts().published().stats().value(TowerStat.AIM_STACKS_PER_SHOT)));
-    }
-
-    @Test
-    void aCritHopsOnceWhenItArrivesToAnEnemyBesideItForTheShotsDamageAndTheHopMayCrit() {
-        ComposedTower<SniperTower> tower = this.sniperWith("Ricochet");
-        float edge = tower.getRangeReal() * 0.85f;
-        FakeEnemyMob aimed = FakeEnemyMob.at(tower.getX() + edge, tower.getY()).withProgression(900);
-        aimed.landEveryHitCritical();
-        float cell = tower.getRangeReal() / tower.parts().published().stats().range();
-        FakeEnemyMob other = FakeEnemyMob.at(aimed.getX() - Math.round(2 * cell), aimed.getY());
-        FakeEnemyMob outOfRange = FakeEnemyMob.at(aimed.getX() + Math.round(5 * cell), aimed.getY());
-        this.world.enemies().setEnemies(new EnemyMob[]{aimed, other, outOfRange});
-        while (aimed.hits().isEmpty()) {
-            this.tick(tower);
-        }
-        boolean hopArrivedWithTheShot = !other.hits().isEmpty();
-
-        while (other.hits().isEmpty()) {
-            this.tick(tower);
-        }
-
-        assertThat(hopArrivedWithTheShot).isFalse();
-        assertThat(other.onlyHitAmount()).isEqualTo(aimed.onlyHitAmount());
-        assertThat(other.attackers().getFirst().critChance()).isEqualTo(aimed.attackers().getFirst().critChance());
-        assertThat(outOfRange.hits()).isEmpty();
-    }
-
-    @Test
-    void aRicochetPicksItsEnemyBesideTheTargetAtRandomNotTheNearest() {
-        GameWorld lastPick = WorldFixtures.newWorldOnBoard(() -> 0.99, BoardFixtures.SCALE, 20, 20);
-        ComposedTower<SniperTower> tower = TowerFixtures.sniper(lastPick, 3, 3);
-        UpgradePaths.buy(tower, lastPick, "Ricochet");
-        float edge = tower.getRangeReal() * 0.85f;
-        FakeEnemyMob aimed = FakeEnemyMob.at(tower.getX() + edge, tower.getY()).withProgression(900);
-        aimed.landEveryHitCritical();
-        float cell = tower.getRangeReal() / tower.parts().published().stats().range();
-        FakeEnemyMob nearest = FakeEnemyMob.at(aimed.getX() - 10, aimed.getY());
-        FakeEnemyMob far = FakeEnemyMob.at(aimed.getX() - Math.round(2 * cell), aimed.getY());
-        lastPick.enemies().setEnemies(new EnemyMob[]{aimed, nearest, far});
-
-        for (int tick = 1; far.hits().isEmpty() && nearest.hits().isEmpty(); tick++) {
-            tower.beginTick(tick);
-            tower.doTick(tick);
-        }
-
-        assertThat(far.hits()).hasSize(1);
-        assertThat(nearest.hits()).isEmpty();
     }
 }

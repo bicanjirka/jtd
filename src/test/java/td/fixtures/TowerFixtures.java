@@ -7,17 +7,23 @@ import td.tower.ComposedTower;
 import td.tower.Tower;
 import td.tower.TowerBlueprint;
 import td.tower.TowerFactory;
+import td.tower.TowerKind;
 import td.tower.TowerRecord;
 import td.tower.TowerStat;
 import td.tower.TowerTally;
+import td.tower.aerie.AerieMechanic;
 import td.tower.aerie.AerieTower;
 import td.tower.beacon.BeaconMechanic;
 import td.tower.beacon.BeaconTower;
+import td.tower.burst.BurstMechanic;
 import td.tower.burst.BurstTower;
+import td.tower.mortar.MortarMechanic;
 import td.tower.mortar.MortarTower;
 import td.tower.obelisk.ObeliskMechanic;
 import td.tower.obelisk.ObeliskTower;
+import td.tower.scorcher.ScorcherMechanic;
 import td.tower.scorcher.ScorcherTower;
+import td.tower.sniper.SniperMechanic;
 import td.tower.sniper.SniperTower;
 import td.tower.upgrade.Mechanic;
 import td.tower.upgrade.MechanicCatalogue;
@@ -25,6 +31,7 @@ import td.tower.upgrade.OwnedMechanics;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
 import td.world.GameWorld;
+import td.world.PathRuntime;
 
 import java.util.List;
 import java.util.function.Supplier;
@@ -83,10 +90,8 @@ public final class TowerFixtures {
      */
     public static ComposedTower<ObeliskTower> obeliskBringing(GameWorld world, int x, int y,
                                                               Supplier<? extends ObeliskMechanic> mechanic) {
-        TowerBlueprint<ObeliskTower> blueprint = new TowerBlueprint<>(TowerFactory.Type.OBELISK, ONE_NODE_TREE,
-                ObeliskTower.BASE, parts -> ObeliskTower.of(parts, oneNode(mechanic), world.enemies(), world.waves()));
-        return bought(new ComposedTower<>(blueprint, world, x, y, world.towers().priceOf(TowerFactory.Type.OBELISK)),
-                world);
+        return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.OBELISK, ONE_NODE_TREE, ObeliskTower.BASE,
+                parts -> ObeliskTower.of(parts, oneNode(mechanic), world.enemies(), world.waves())));
     }
 
     /**
@@ -95,11 +100,86 @@ public final class TowerFixtures {
      */
     public static ComposedTower<BeaconTower> beaconBringing(GameWorld world, int x, int y,
                                                             Supplier<? extends BeaconMechanic> mechanic) {
-        TowerBlueprint<BeaconTower> blueprint = new TowerBlueprint<>(TowerFactory.Type.BEACON, ONE_NODE_TREE,
-                BeaconTower.BASE, parts -> BeaconTower.of(parts, oneNode(mechanic), world.towers(), world.daylight(),
-                world.enemies()));
-        return bought(new ComposedTower<>(blueprint, world, x, y, world.towers().priceOf(TowerFactory.Type.BEACON)),
-                world);
+        return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.BEACON, ONE_NODE_TREE, BeaconTower.BASE,
+                parts -> BeaconTower.of(parts, oneNode(mechanic), world.towers(), world.daylight(), world.enemies())));
+    }
+
+    /**
+     * A Beacon of {@code tree} with every node bought, a node or open tier bringing what {@code mechanics} holds for
+     * its id: nodes and mechanics tested apart from the built-in tree.
+     */
+    public static ComposedTower<BeaconTower> beaconOwning(GameWorld world, int x, int y, UpgradeTree tree,
+                                                          MechanicCatalogue<BeaconMechanic> mechanics) {
+        return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.BEACON, tree,
+                BeaconTower.BASE, parts -> BeaconTower.of(parts, new OwnedMechanics<>(mechanics), world.towers(),
+                world.daylight(), world.enemies())));
+    }
+
+    /**
+     * A Burst of {@code tree} with every node bought, a node or open tier bringing what {@code mechanics} holds for its
+     * id: nodes and mechanics tested apart from the built-in tree.
+     */
+    public static ComposedTower<BurstTower> burstOwning(GameWorld world, int x, int y, UpgradeTree tree,
+                                                        MechanicCatalogue<BurstMechanic> mechanics) {
+        return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.BURST, tree, BurstTower.BASE,
+                parts -> BurstTower.of(parts, new OwnedMechanics<>(mechanics), world.enemies(), world.random())));
+    }
+
+    /**
+     * A Mortar of {@code tree} with no node bought, a node or open tier bringing what {@code mechanics} holds for its
+     * id: nodes and mechanics tested apart from the built-in tree.
+     */
+    public static ComposedTower<MortarTower> mortarOn(GameWorld world, int x, int y, UpgradeTree tree,
+                                                      MechanicCatalogue<MortarMechanic> mechanics) {
+        return new ComposedTower<>(new TowerBlueprint<>(TowerFactory.Type.MORTAR, tree, MortarTower.BASE,
+                parts -> MortarTower.of(parts, tree, new OwnedMechanics<>(mechanics), world.enemies(), world.random(),
+                        world.projectiles(), world.zones(),
+                        () -> world.level().paths().stream().map(PathRuntime::path).toList())),
+                world, x, y, world.towers().priceOf(TowerFactory.Type.MORTAR));
+    }
+
+    /** {@link #mortarOn} with every node of {@code tree} bought. */
+    public static ComposedTower<MortarTower> mortarOwning(GameWorld world, int x, int y, UpgradeTree tree,
+                                                          MechanicCatalogue<MortarMechanic> mechanics) {
+        return boughtAll(mortarOn(world, x, y, tree, mechanics), world);
+    }
+
+    /**
+     * A Scorcher of {@code tree} with every node bought, a node or open tier bringing what {@code mechanics} holds for
+     * its id: nodes and mechanics tested apart from the built-in tree.
+     */
+    public static ComposedTower<ScorcherTower> scorcherOwning(GameWorld world, int x, int y, UpgradeTree tree,
+                                                              MechanicCatalogue<ScorcherMechanic> mechanics) {
+        return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.SCORCHER, tree,
+                ScorcherTower.BASE, parts -> ScorcherTower.of(parts, new OwnedMechanics<>(mechanics), world.enemies())));
+    }
+
+    /** A Sniper whose tree is {@code nodes}, every one bought: what a node's data does, apart from the built-in tree. */
+    public static ComposedTower<SniperTower> sniperBuying(GameWorld world, int x, int y, UpgradeNode... nodes) {
+        return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.SNIPER, UpgradeTree.of(nodes),
+                SniperTower.BASE, parts -> SniperTower.of(parts, new OwnedMechanics<>(MechanicCatalogue.empty()),
+                world.enemies(), world.random())));
+    }
+
+    /**
+     * A Sniper whose tree is one node, bought, that brings {@code mechanic}: a mechanic tested apart from the built-in
+     * tree.
+     */
+    public static ComposedTower<SniperTower> sniperBringing(GameWorld world, int x, int y,
+                                                            Supplier<? extends SniperMechanic> mechanic) {
+        return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.SNIPER, ONE_NODE_TREE, SniperTower.BASE,
+                parts -> SniperTower.of(parts, oneNode(mechanic), world.enemies(), world.random())));
+    }
+
+    /**
+     * An Aerie of {@code tree} with every node bought, a node or open tier bringing what {@code mechanics} holds for
+     * its id: nodes and mechanics tested apart from the built-in tree.
+     */
+    public static ComposedTower<AerieTower> aerieOwning(GameWorld world, int x, int y, UpgradeTree tree,
+                                                        MechanicCatalogue<AerieMechanic> mechanics) {
+        return boughtWhole(world, x, y, new TowerBlueprint<>(TowerFactory.Type.AERIE, tree,
+                AerieTower.BASE, parts -> AerieTower.of(parts, new OwnedMechanics<>(mechanics), world.enemies(),
+                world.projectiles())));
     }
 
     /** Fresh mechanics for a tower of the one-node tree, its node bringing {@code mechanic}. */
@@ -107,8 +187,16 @@ public final class TowerFixtures {
         return new OwnedMechanics<>(MechanicCatalogue.of(entry(ONE_NODE.id(), mechanic)));
     }
 
-    private static <T extends Tower> T bought(T tower, GameWorld world) {
-        UpgradePaths.buy(tower, world, ONE_NODE.displayName());
+    /** A tower of {@code blueprint} at the list price, every node of its tree bought. */
+    private static <K extends TowerKind> ComposedTower<K> boughtWhole(GameWorld world, int x, int y,
+                                                                      TowerBlueprint<K> blueprint) {
+        return boughtAll(new ComposedTower<>(blueprint, world, x, y, world.towers().priceOf(blueprint.type())), world);
+    }
+
+    /** {@code tower} with every node of its tree bought. */
+    private static <T extends Tower> T boughtAll(T tower, GameWorld world) {
+        UpgradePaths.buy(tower, world, tower.upgradeTree().nodes().stream().map(UpgradeNode::displayName)
+                .toArray(String[]::new));
         return tower;
     }
 

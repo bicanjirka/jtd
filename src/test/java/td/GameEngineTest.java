@@ -36,7 +36,7 @@ import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeGameHost;
 import td.fixtures.LevelFixtures;
 import td.fixtures.MagazineFixtures;
-import td.fixtures.UpgradePaths;
+import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.level.LevelDefinition;
 import td.level.LevelOutcome;
@@ -61,13 +61,16 @@ import td.tower.TowerStatus;
 import td.tower.TowerTally;
 import td.tower.TowerTerm;
 import td.tower.beacon.BeaconTower;
+import td.tower.beacon.LanternMechanic;
 import td.tower.burst.BurstTower;
 import td.tower.mortar.Magazine;
 import td.tower.mortar.MortarTower;
 import td.tower.mortar.ShellKind;
 import td.tower.obelisk.ObeliskTower;
 import td.tower.sniper.SniperTower;
+import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.UpgradeNode;
+import td.tower.upgrade.UpgradeTree;
 import td.util.GameStartupException;
 import td.util.RandomSource;
 import td.wave.PathDefinition;
@@ -94,6 +97,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
+import static td.tower.upgrade.MechanicCatalogue.entry;
 
 class GameEngineTest {
 
@@ -268,10 +272,10 @@ class GameEngineTest {
                 .withCustomEnemies(List.of(jammer)));
         engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
         engine.mouseClicked(BoardFixtures.cellCenter(7), BoardFixtures.cellCenter(5));
-        engine.startPlacing(TowerFactory.Type.BEACON, BeaconTower.RANGE);
-        engine.mouseClicked(BoardFixtures.cellCenter(5), BoardFixtures.cellCenter(5));
+        UpgradeNode lantern = UpgradeNode.of("test.lantern", "Lantern", 1);
+        engine.getGameWorld().towers().add(TowerFixtures.beaconOwning(engine.getGameWorld(), 5, 5,
+                UpgradeTree.of(lantern), MechanicCatalogue.of(entry(lantern.id(), LanternMechanic::new))));
         Tower sniper = towerOfType(engine, TowerFactory.Type.SNIPER);
-        UpgradePaths.buy(towerOfType(engine, TowerFactory.Type.BEACON), engine.getGameWorld(), "Lantern");
         boolean litBefore = sniper.liveReadout().conditions().stream().anyMatch(state -> state.term() == TowerTerm.LIT);
         engine.nextWave();
 
@@ -1243,7 +1247,7 @@ class GameEngineTest {
         Tower first = placeTower(saved, TowerFactory.Type.OBELISK, 0, 1);
         Tower kept = placeTower(saved, TowerFactory.Type.OBELISK, 1, 1);
         Tower other = placeTower(saved, TowerFactory.Type.OBELISK, 2, 1);
-        UpgradePaths.buy(kept, saved.getGameWorld(), "Sundial");
+        kept.buyPath(kept.upgradeTree().nodes().getLast());
         saved.getGameWorld().towers().sell(first);
         GameSave save = saved.save().orElseThrow();
         GameEngine loaded = FakeGameHost.newBoundEngine();
@@ -1279,10 +1283,8 @@ class GameEngineTest {
     void aSavedGamePutsBackEachMortarsMagazineShellByShell() {
         GameEngine saved = FakeGameHost.newBoundEngine();
         saved.loadLevel(LevelFixtures.levelWith(CHECKPOINT_WAVES, 100_000));
-        saved.getGameWorld().playtestRules().setUpgradeGatesIgnored(true);
         Tower mortar = placeTower(saved, TowerFactory.Type.MORTAR, 2, 1);
-        UpgradePaths.buy(mortar, saved.getGameWorld(), "Tar Shell");
-        Magazine loadedThen = MagazineFixtures.frontedBy(ShellKind.TAR, ShellKind.HEAVY, ShellKind.TAR);
+        Magazine loadedThen = MagazineFixtures.frontedBy(ShellKind.HEAVY, ShellKind.NORMAL, ShellKind.HEAVY);
         MortarTower.loadMagazine(mortar, loadedThen);
         GameSave save = saved.save().orElseThrow();
         GameEngine loaded = FakeGameHost.newBoundEngine();
@@ -1677,7 +1679,7 @@ class GameEngineTest {
         saved.mouseClicked(BoardFixtures.cellCenter(1), BoardFixtures.cellCenter(3));
         Tower burst = towerOfType(saved, TowerFactory.Type.BURST);
         burst.earnXp(1_000_000);
-        burst.buyPath(UpgradePaths.named(burst, "Arc"));
+        burst.buyPath(burst.upgradeTree().nodes().getLast());
         saved.requestJumpToWave(3);
         saved.applyRequests();
         GameSave save = saved.save().orElseThrow();
@@ -1705,8 +1707,8 @@ class GameEngineTest {
         saved.mouseClicked(BoardFixtures.cellCenter(1), BoardFixtures.cellCenter(3));
         Tower burst = towerOfType(saved, TowerFactory.Type.BURST);
         burst.earnXp(1_000_000);
-        List<UpgradeNode> chain = List.of(UpgradePaths.named(burst, "Hexer"),
-                UpgradePaths.named(burst, "Hex of Doom"));
+        List<UpgradeNode> chain = burst.upgradeTree().nodes().stream().map(node -> burst.upgradeTree().pathTo(node))
+                .filter(path -> path.size() > 1).findFirst().orElseThrow();
         burst.buyPath(chain.getLast());
         GameSave save = saved.save().orElseThrow();
         TowerSave tower = save.towers().getFirst();

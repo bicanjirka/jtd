@@ -10,10 +10,19 @@ import td.enemy.EnemyMob;
 import td.fixtures.BoardFixtures;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.TowerFixtures;
-import td.fixtures.UpgradePaths;
 import td.fixtures.WorldFixtures;
+import td.tower.scorcher.CoreMechanic;
 import td.tower.scorcher.HeatstrokeMechanic;
+import td.tower.scorcher.MeltdownMechanic;
+import td.tower.scorcher.ScorcherMechanic;
 import td.tower.scorcher.ScorcherTower;
+import td.tower.scorcher.SingeMechanic;
+import td.tower.scorcher.SoulfireMechanic;
+import td.tower.scorcher.ThermalShockMechanic;
+import td.tower.upgrade.MechanicCatalogue;
+import td.tower.upgrade.UpgradeNode;
+import td.tower.upgrade.UpgradeTier;
+import td.tower.upgrade.UpgradeTree;
 import td.util.TickRate;
 import td.world.GameWorld;
 
@@ -21,17 +30,33 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
+import static td.tower.upgrade.MechanicCatalogue.entry;
 
 /** The Scorcher only feeds pools, so what it does shows as the effects it puts on enemies. */
 class ScorcherTowerTest {
 
+    private static final UpgradeNode CORE = UpgradeNode.of("test.core", "Core", 1);
+    private static final UpgradeNode SOULFIRE = UpgradeNode.of("test.soulfire", "Soulfire", 1);
+    private static final UpgradeNode THERMAL_SHOCK = UpgradeNode.of("test.thermal_shock", "Thermal Shock", 1);
+    private static final UpgradeNode MELTDOWN = UpgradeNode.of("test.meltdown", "Meltdown", 1);
+    private static final UpgradeNode HEATSTROKE = UpgradeNode.of("test.heatstroke", "Heatstroke", 1);
+    /** Tier I opens a mechanic of its own, as a Scorcher's does; no tier gives a bonus. */
+    private static final List<UpgradeTier> TIERS = List.of(UpgradeTier.open(), UpgradeTier.gated(60).withMechanics(),
+            UpgradeTier.gated(120), UpgradeTier.gated(200), UpgradeTier.gated(500));
+    private static final MechanicCatalogue<ScorcherMechanic> MECHANICS = MechanicCatalogue.of(
+            entry(UpgradeTree.tierNodeId(1), SingeMechanic::new),
+            entry(CORE.id(), CoreMechanic::new),
+            entry(SOULFIRE.id(), SoulfireMechanic::new),
+            entry(THERMAL_SHOCK.id(), ThermalShockMechanic::new),
+            entry(MELTDOWN.id(), MeltdownMechanic::new),
+            entry(HEATSTROKE.id(), HeatstrokeMechanic::new));
+
     private final GameWorld context = WorldFixtures.newWorldOnBoard(() -> 0.5, BoardFixtures.SCALE, 20, 20);
 
     /** A tower whose centre is at (112, 112), its nozzle facing +X. */
-    private ComposedTower<ScorcherTower> tower(String... nodes) {
-        ComposedTower<ScorcherTower> tower = TowerFixtures.scorcher(this.context, 3, 3);
-        UpgradePaths.buy(tower, this.context, nodes);
-        return tower;
+    private ComposedTower<ScorcherTower> tower(UpgradeNode... nodes) {
+        return TowerFixtures.scorcherOwning(this.context, 3, 3, UpgradeTree.of(TIERS, List.of(nodes), List.of()),
+                MECHANICS);
     }
 
     private void enemies(EnemyMob... enemies) {
@@ -222,7 +247,7 @@ class ScorcherTowerTest {
 
     @Test
     void theCorePoursMoreIntoItsTargetThanTheConeDoesAwayFromIt() {
-        ComposedTower<ScorcherTower> tower = this.tower("Core");
+        ComposedTower<ScorcherTower> tower = this.tower(CORE);
         FakeEnemyMob target = FakeEnemyMob.at(150, 112);
         double off = Math.toRadians(20);
         FakeEnemyMob aside = FakeEnemyMob.at(112 + 50 * Math.cos(off), 112 + 50 * Math.sin(off));
@@ -236,7 +261,7 @@ class ScorcherTowerTest {
 
     @Test
     void soulfirePoursSoulfireInPlaceOfBurn() {
-        ComposedTower<ScorcherTower> tower = this.tower("Soulfire");
+        ComposedTower<ScorcherTower> tower = this.tower(SOULFIRE);
         FakeEnemyMob ahead = FakeEnemyMob.at(150, 112);
         this.enemies(ahead);
 
@@ -248,7 +273,7 @@ class ScorcherTowerTest {
 
     @Test
     void thermalShockPoursMoreIntoAHeldEnemy() {
-        ComposedTower<ScorcherTower> tower = this.tower("Thermal Shock");
+        ComposedTower<ScorcherTower> tower = this.tower(THERMAL_SHOCK);
         FakeEnemyMob held = FakeEnemyMob.at(150, 112);
         held.applyEffect(Effect.freeze(100, DamageSink.none()));
         FakeEnemyMob free = FakeEnemyMob.at(160, 114);
@@ -262,7 +287,7 @@ class ScorcherTowerTest {
 
     @Test
     void meltdownAddsAShareOfTheFuelForEachPointOfArmorAndPlating() {
-        ComposedTower<ScorcherTower> tower = this.tower("Meltdown");
+        ComposedTower<ScorcherTower> tower = this.tower(MELTDOWN);
         FakeEnemyMob light = FakeEnemyMob.at(150, 112);
         FakeEnemyMob armored = FakeEnemyMob.at(160, 114);
         FakeEnemyMob heavier = FakeEnemyMob.at(165, 110);
@@ -280,7 +305,7 @@ class ScorcherTowerTest {
 
     @Test
     void heatstrokeDazesAnEnemyWhoseBurnIsHotOnTheStreamsFirstTick() {
-        ComposedTower<ScorcherTower> tower = this.tower("Heatstroke");
+        ComposedTower<ScorcherTower> tower = this.tower(HEATSTROKE);
         FakeEnemyMob hot = FakeEnemyMob.at(150, 112);
         hot.applyEffect(Effect.burn(Damage.magic(DamageUnits.ofPoints(2 * HeatstrokeMechanic.HOT_FUEL_POINTS)),
                 DamageSink.none()));
@@ -293,7 +318,7 @@ class ScorcherTowerTest {
 
     @Test
     void aCoolBurnIsNotDazed() {
-        ComposedTower<ScorcherTower> tower = this.tower("Heatstroke");
+        ComposedTower<ScorcherTower> tower = this.tower(HEATSTROKE);
         FakeEnemyMob cool = FakeEnemyMob.at(150, 112);
         this.enemies(cool);
 

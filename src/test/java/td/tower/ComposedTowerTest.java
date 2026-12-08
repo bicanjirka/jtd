@@ -22,7 +22,6 @@ import td.stat.StatTerm;
 import td.term.TermText;
 import td.tower.ability.AbilityState;
 import td.tower.ability.AbilityUnits;
-import td.tower.aerie.AerieTower;
 import td.tower.proc.HitAdjustment;
 import td.tower.proc.HitBonus;
 import td.tower.proc.HitKind;
@@ -131,15 +130,16 @@ class ComposedTowerTest {
 
     @Test
     void aFlatRangeNodeIsAmplifiedByAReceivedRangeShare() {
+        UpgradeNode reach = UpgradeNode.of("test.reach", "Reach", 1).withModifiers(TowerModifiers.range(1f));
         GameWorld elsewhere = WorldFixtures.newWorld();
-        ComposedTower<AerieTower> buffed = TowerFixtures.aerie(this.context, 0, 0);
-        ComposedTower<AerieTower> alone = TowerFixtures.aerie(elsewhere, 0, 0);
+        ComposedTower<FakeTower> buffed = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(reach));
+        ComposedTower<FakeTower> alone = FakeTower.offering(elsewhere, 0, 0, UpgradeTree.of(reach));
         this.context.towers().add(buffed);
         elsewhere.towers().add(alone);
         TowerFixtures.buffed(buffed, this.context, TowerFixtures.percent(TowerStat.RANGE, 0.2f));
 
-        UpgradePaths.buy(buffed, this.context, "High Perch");
-        UpgradePaths.buy(alone, elsewhere, "High Perch");
+        UpgradePaths.buy(buffed, this.context, reach.displayName());
+        UpgradePaths.buy(alone, elsewhere, reach.displayName());
 
         assertThat(buffed.parts().published().stats().range()).isCloseTo(alone.parts().published().stats().range() * 1.2f, within(1e-5f));
     }
@@ -757,8 +757,8 @@ class ComposedTowerTest {
         ComposedTower<FakeTower> farOnly = FakeTower.offering(this.context, 0, 0, tree);
         this.context.towers().add(switching);
         this.context.towers().add(farOnly);
-        UpgradePaths.buy(switching, this.context, "Near");
-        UpgradePaths.buy(farOnly, this.context, "Far");
+        UpgradePaths.buy(switching, this.context, near.displayName());
+        UpgradePaths.buy(farOnly, this.context, far.displayName());
 
         UpgradeBonus bonus = switching.wordsOf(far).stats().getFirst();
 
@@ -863,7 +863,7 @@ class ComposedTowerTest {
         ComposedTower<FakeTower> tower = FakeTower.offering(this.context, 0, 0, UpgradeTree.of(arcane));
         StatTerm before = tower.inspect().stats().get(1).stat();
 
-        UpgradePaths.buy(tower, this.context, "Arcane");
+        UpgradePaths.buy(tower, this.context, arcane.displayName());
 
         assertThat(before).isEqualTo(TowerStatRow.PHYSICAL_DAMAGE);
         assertThat(tower.inspect().stats().get(1).stat()).isEqualTo(TowerStatRow.MAGIC_DAMAGE);

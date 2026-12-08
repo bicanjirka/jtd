@@ -5,7 +5,7 @@ import td.term.TermText;
 import td.tower.TowerTerm;
 
 /** Choking Hexes: every hex also Silences. */
-final class ChokingHexesMechanic implements BurstMechanic {
+public final class ChokingHexesMechanic implements BurstMechanic {
 
     @Override
     public BurstSpec refineSpec(BurstSpec spec) {

@@ -8,7 +8,7 @@ import td.tower.TowerTerm;
 import java.util.Set;
 
 /** Soulfire: all its fire is Soulfire, which burns what is immune to Burn and deals Shadow damage. */
-final class SoulfireMechanic implements ScorcherMechanic {
+public final class SoulfireMechanic implements ScorcherMechanic {
 
     @Override
     public ScorcherSpec refineSpec(ScorcherSpec spec) {

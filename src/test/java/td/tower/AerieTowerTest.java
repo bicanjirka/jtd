@@ -7,18 +7,29 @@ import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.effect.IceKind;
+import td.effect.StackingDebuff;
 import td.enemy.EnemyMob;
 import td.fixtures.BoardFixtures;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.TowerFixtures;
-import td.fixtures.UpgradePaths;
 import td.fixtures.WorldFixtures;
 import td.path.Vec2;
 import td.stat.DisruptionPenalty;
+import td.tower.aerie.AerieMechanic;
 import td.tower.aerie.AerieTower;
+import td.tower.aerie.AerieUpgrades;
 import td.tower.aerie.FeedingMechanic;
+import td.tower.aerie.IceWakeMechanic;
 import td.tower.aerie.MissileKind;
+import td.tower.aerie.Release;
 import td.tower.aerie.ReleaseMechanic;
+import td.tower.aerie.SecondMissileMechanic;
+import td.tower.aerie.ShatterMechanic;
+import td.tower.proc.Proc;
+import td.tower.proc.ProcPayload;
+import td.tower.upgrade.MechanicCatalogue;
+import td.tower.upgrade.UpgradeNode;
+import td.tower.upgrade.UpgradeTree;
 import td.world.GameWorld;
 import td.zone.Zone;
 import td.zone.ZoneOwner;
@@ -26,6 +37,7 @@ import td.zone.ZoneOwner;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static td.tower.upgrade.MechanicCatalogue.entry;
 
 class AerieTowerTest {
 
@@ -36,10 +48,30 @@ class AerieTowerTest {
     private GameWorld context = WorldFixtures.newWorldOnBoard(SCALE, 20, 20);
     private int tick = 1;
 
-    private ComposedTower<AerieTower> towerWith(String... nodes) {
-        ComposedTower<AerieTower> tower = TowerFixtures.aerie(this.context, 3, 3);
-        UpgradePaths.buy(tower, this.context, nodes);
-        return tower;
+    private static final UpgradeNode WIDER_NEST = UpgradeNode.of("test.wider_nest", "Wider Nest", 1)
+            .withModifiers(TowerModifiers.nestCapacity(2));
+    // The sheet counts a release's freezes on these nodes, so a test of that count holds them.
+    private static final UpgradeNode VOLLEY = AerieUpgrades.VOLLEY;
+    private static final UpgradeNode HATCHING = AerieUpgrades.HATCHING;
+    private static final UpgradeNode FEEDING = UpgradeNode.of("test.feeding", "Feeding", 1);
+    private static final UpgradeNode RUBY = UpgradeNode.of("test.ruby", "Ruby", 1)
+            .withModifiers(TowerModifiers.secondMissileDamage(20f));
+    private static final UpgradeNode SHADE = UpgradeNode.of("test.shade", "Shade", 1)
+            .withModifiers(TowerModifiers.secondMissileDamage(20f));
+    private static final UpgradeNode ICE_WAKE = UpgradeNode.of("test.ice_wake", "Ice Wake", 1);
+    private static final UpgradeNode SHATTER = UpgradeNode.of("test.shatter", "Shatter", 1)
+            .withModifiers(TowerModifiers.shatterDamage(8f));
+    private static final MechanicCatalogue<AerieMechanic> MECHANICS = MechanicCatalogue.of(
+            entry(VOLLEY.id(), () -> new ReleaseMechanic(Release.VOLLEY)),
+            entry(HATCHING.id(), () -> new ReleaseMechanic(Release.HATCHING)),
+            entry(FEEDING.id(), FeedingMechanic::new),
+            entry(RUBY.id(), () -> new SecondMissileMechanic(MissileKind.RUBY)),
+            entry(SHADE.id(), () -> new SecondMissileMechanic(MissileKind.SHADE)),
+            entry(ICE_WAKE.id(), IceWakeMechanic::new),
+            entry(SHATTER.id(), ShatterMechanic::new));
+
+    private ComposedTower<AerieTower> towerWith(UpgradeNode... nodes) {
+        return TowerFixtures.aerieOwning(this.context, 3, 3, UpgradeTree.of(nodes), MECHANICS);
     }
 
     /** A walking enemy {@code dx}, {@code dy} from the tower. */
@@ -117,7 +149,7 @@ class AerieTowerTest {
 
     @Test
     void everyWaveStartsWithTheNestFull() {
-        ComposedTower<AerieTower> tower = this.towerWith("Wide Comb");
+        ComposedTower<AerieTower> tower = this.towerWith(WIDER_NEST);
 
         tower.readyForWave();
 
@@ -269,19 +301,19 @@ class AerieTowerTest {
 
     @Test
     void theFreezeBeforeAReleaseShowsAsABuffAndTheCountAsTheNodesProgress() {
-        ComposedTower<AerieTower> tower = this.towerWith("Volley");
+        ComposedTower<AerieTower> tower = this.towerWith(VOLLEY);
 
         this.landFreezes(tower, ReleaseMechanic.EVERY - 1);
 
         assertThat(tower.kind().releaseReady()).isTrue();
         assertThat(tower.liveReadout().conditions()).extracting(TowerBuffState::term).contains(TowerTerm.VOLLEY);
-        assertThat(tower.liveReadout().progress()).contains(new NodeProgress(UpgradePaths.named(tower, "Volley").id(),
+        assertThat(tower.liveReadout().progress()).contains(new NodeProgress(VOLLEY.id(),
                 ReleaseMechanic.EVERY - 1, ReleaseMechanic.EVERY));
     }
 
     @Test
     void aWaveStartsTheReleaseCountAtNone() {
-        ComposedTower<AerieTower> tower = this.towerWith("Volley");
+        ComposedTower<AerieTower> tower = this.towerWith(VOLLEY);
         this.landFreezes(tower, ReleaseMechanic.EVERY - 1);
 
         tower.readyForWave();
@@ -291,7 +323,7 @@ class AerieTowerTest {
 
     @Test
     void aVolleySendsAsManyMissilesAsTheNestHoldsAtOnceEachAtADifferentEnemySoonestOutFirst() {
-        ComposedTower<AerieTower> tower = this.towerWith("Volley");
+        ComposedTower<AerieTower> tower = this.towerWith(VOLLEY);
         int size = Math.round(tower.parts().published().stats().value(TowerStat.NEST_CAPACITY));
         this.landFreezes(tower, ReleaseMechanic.EVERY);
         FakeEnemyMob[] crowd = new FakeEnemyMob[size + 1];
@@ -314,7 +346,7 @@ class AerieTowerTest {
 
     @Test
     void aVolleyWithFewerEnemiesThanMissilesGoesRoundThemAgainSoALoneOneTakesEveryMissile() {
-        ComposedTower<AerieTower> tower = this.towerWith("Volley");
+        ComposedTower<AerieTower> tower = this.towerWith(VOLLEY);
         int size = Math.round(tower.parts().published().stats().value(TowerStat.NEST_CAPACITY));
         this.landFreezes(tower, ReleaseMechanic.EVERY);
         FakeEnemyMob lone = this.enemyAt(tower, OUT, 0);
@@ -328,7 +360,7 @@ class AerieTowerTest {
 
     @Test
     void aHatchingHatchesAsManyMissilesAsTheNestHoldsOnTopOfTheNestWhichKeepsLoading() {
-        ComposedTower<AerieTower> tower = this.towerWith("Hatching");
+        ComposedTower<AerieTower> tower = this.towerWith(HATCHING);
         int size = Math.round(tower.parts().published().stats().value(TowerStat.NEST_CAPACITY));
         this.landFreezes(tower, ReleaseMechanic.EVERY);
         this.enemies();
@@ -344,7 +376,7 @@ class AerieTowerTest {
      * A tower in a fresh world loading as slowly as a tower can, with room for {@code room} more missiles, its nest
      * full and the load after its first launch about to start.
      */
-    private ComposedTower<AerieTower> slowTower(int room, String... nodes) {
+    private ComposedTower<AerieTower> slowTower(int room, UpgradeNode... nodes) {
         this.context = WorldFixtures.newWorldOnBoard(SCALE, 20, 20);
         this.tick = 1;
         ComposedTower<AerieTower> tower = TowerFixtures.buffed(this.towerWith(nodes), this.context,
@@ -363,7 +395,7 @@ class AerieTowerTest {
     }
 
     /** The ticks left of the load in progress once {@code freezes} freezes landed, each on a fresh enemy. */
-    private int ticksLeftAfter(int freezes, String... nodes) {
+    private int ticksLeftAfter(int freezes, UpgradeNode... nodes) {
         ComposedTower<AerieTower> tower = this.slowTower(freezes, nodes);
         this.landFreezes(tower, freezes);
         return this.ticksToTheNextLoad(tower);
@@ -374,14 +406,14 @@ class AerieTowerTest {
         int freezes = this.slowLoadTicks() / (2 * FeedingMechanic.FED_TICKS) + 2;
         int plain = this.ticksLeftAfter(freezes);
 
-        int fed = this.ticksLeftAfter(freezes, "Feeding");
+        int fed = this.ticksLeftAfter(freezes, FEEDING);
 
         assertThat(plain - fed).isEqualTo(freezes * FeedingMechanic.FED_TICKS);
     }
 
     @Test
     void aRubyDealsItsBonusOnTopOfTheTowersDamageAndFreezesWhatIsImmuneToFreezing() {
-        ComposedTower<AerieTower> tower = this.towerWith("Ruby");
+        ComposedTower<AerieTower> tower = this.towerWith(RUBY);
         tower.readyForWave();
         this.spendTheFrostAhead(tower);
         FakeEnemyMob immune = this.enemyAt(tower, OUT, 0).immuneTo(EffectKind.FREEZE);
@@ -396,7 +428,7 @@ class AerieTowerTest {
 
     @Test
     void aShadeGoesPastAShieldWithItsBonusOnTopOfTheTowersDamageAndFreezes() {
-        ComposedTower<AerieTower> tower = this.towerWith("Shade");
+        ComposedTower<AerieTower> tower = this.towerWith(SHADE);
         tower.readyForWave();
         this.spendTheFrostAhead(tower);
         FakeEnemyMob shielded = this.enemyAt(tower, OUT, 0).shieldingEveryHit();
@@ -411,10 +443,10 @@ class AerieTowerTest {
 
     @Test
     void moreSecondMissileDamageMakesASecondMissileHitHarderAndLeavesAFrostHitAlone() {
-        ComposedTower<AerieTower> plain = this.towerWith("Ruby");
+        ComposedTower<AerieTower> plain = this.towerWith(RUBY);
         int plainFrost = this.hitOf(plain, MissileKind.FROST);
         int plainSecond = this.hitOf(plain, MissileKind.RUBY);
-        ComposedTower<AerieTower> charged = TowerFixtures.buffed(this.towerWith("Ruby"), this.context,
+        ComposedTower<AerieTower> charged = TowerFixtures.buffed(this.towerWith(RUBY), this.context,
                 TowerModifiers.secondMissileDamage(30f));
 
         int frostGain = this.hitOf(charged, MissileKind.FROST) - plainFrost;
@@ -426,7 +458,7 @@ class AerieTowerTest {
 
     @Test
     void aShadeHitStopsRegenerationForAsLongAsItsFreeze() {
-        ComposedTower<AerieTower> tower = this.towerWith("Shade");
+        ComposedTower<AerieTower> tower = this.towerWith(SHADE);
         tower.readyForWave();
         this.spendTheFrostAhead(tower);
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
@@ -440,7 +472,7 @@ class AerieTowerTest {
 
     @Test
     void aStrongerMissileOnTheIceTheTowerHoldsTurnsItToItsOwnAndShattersAsItsKindAtTheThaw() {
-        ComposedTower<AerieTower> tower = this.towerWith("Shade", "Shatter");
+        ComposedTower<AerieTower> tower = this.towerWith(SHADE, SHATTER);
         tower.readyForWave();
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
         FakeEnemyMob close = this.enemyAt(tower, OUT, SCALE * 0.5).movingAt(0f);
@@ -462,7 +494,7 @@ class AerieTowerTest {
 
     @Test
     void everyWaveStartsTheNestsOrderOver() {
-        ComposedTower<AerieTower> tower = this.towerWith("Ruby");
+        ComposedTower<AerieTower> tower = this.towerWith(RUBY);
         tower.readyForWave();
         List<MissileKind> first = tower.kind().nestMissiles();
         this.landFreezes(tower, 1);
@@ -475,10 +507,10 @@ class AerieTowerTest {
 
     @Test
     void aMissileOfAKindNoLongerOwnedLeavesTheNest() {
-        ComposedTower<AerieTower> tower = this.towerWith("Ruby");
+        ComposedTower<AerieTower> tower = this.towerWith(RUBY);
         tower.readyForWave();
 
-        tower.downgrade(UpgradePaths.named(tower, "Ruby"));
+        tower.downgrade(RUBY);
         tower.doTick(this.tick++);
 
         assertThat(tower.kind().nestMissiles()).isNotEmpty().containsOnly(MissileKind.FROST);
@@ -486,7 +518,7 @@ class AerieTowerTest {
 
     @Test
     void anIceWakeChillsTheEnemiesCloseToTheIceWhileItHolds() {
-        ComposedTower<AerieTower> tower = this.towerWith("Ice Wake");
+        ComposedTower<AerieTower> tower = this.towerWith(ICE_WAKE);
         FakeEnemyMob frozen = this.enemyAt(tower, OUT, 0);
         FakeEnemyMob close = this.enemyAt(tower, OUT, SCALE * 0.3).movingAt(0f);
         FakeEnemyMob far = this.enemyAt(tower, OUT, SCALE * 2).movingAt(0f);
@@ -502,7 +534,7 @@ class AerieTowerTest {
 
     @Test
     void aShatterBurstsOnTheEnemiesAroundAsTheFreezeEnds() {
-        ComposedTower<AerieTower> tower = this.towerWith("Shatter");
+        ComposedTower<AerieTower> tower = this.towerWith(SHATTER);
         FakeEnemyMob frozen = this.enemyAt(tower, OUT, 0);
         FakeEnemyMob close = this.enemyAt(tower, OUT, SCALE * 0.5).movingAt(0f);
         FakeEnemyMob far = this.enemyAt(tower, OUT, SCALE * 2).movingAt(0f);
@@ -522,8 +554,8 @@ class AerieTowerTest {
 
     @Test
     void aShatterDealsItsOwnFlatDamageWhateverTheMissileDealt() {
-        int plain = this.burstOf(this.towerWith("Shatter"));
-        ComposedTower<AerieTower> charged = TowerFixtures.buffed(this.towerWith("Shatter"), this.context,
+        int plain = this.burstOf(this.towerWith(SHATTER));
+        ComposedTower<AerieTower> charged = TowerFixtures.buffed(this.towerWith(SHATTER), this.context,
                 TowerModifiers.shatterDamage(30f).plus(TowerModifiers.damage(50f)));
 
         int gain = this.burstOf(charged) - plain;
@@ -545,7 +577,7 @@ class AerieTowerTest {
 
     @Test
     void anIceWakeShowsRoundEachEnemyTheTowerHoldsFrozenUntilItThaws() {
-        ComposedTower<AerieTower> tower = this.towerWith("Ice Wake");
+        ComposedTower<AerieTower> tower = this.towerWith(ICE_WAKE);
         FakeEnemyMob frozen = this.enemyAt(tower, OUT, 0);
         this.enemies(frozen);
         this.landOne(tower);
@@ -560,7 +592,7 @@ class AerieTowerTest {
     }
     @Test
     void aFrozenEnemyThatDiesShattersToo() {
-        ComposedTower<AerieTower> tower = this.towerWith("Shatter");
+        ComposedTower<AerieTower> tower = this.towerWith(SHATTER);
         FakeEnemyMob frozen = this.enemyAt(tower, OUT, 0);
         FakeEnemyMob close = this.enemyAt(tower, OUT, SCALE * 0.5).movingAt(0f);
         this.enemies(frozen, close);
@@ -573,10 +605,10 @@ class AerieTowerTest {
     }
 
     @Test
-    void aMissileABlindingFieldMakesMissReportsNoHitSoTierTwoLeavesNoUnravel() {
+    void aMissileABlindingFieldMakesMissReportsNoHitSoItsOnHitProcLeavesNoUnravel() {
         this.context = WorldFixtures.newWorldOnBoard(() -> 0.0, SCALE, 20, 20);
-        ComposedTower<AerieTower> tower = TowerFixtures.aerie(this.context, 3, 3);
-        tower.earnXp(tower.upgradeTree().tiers().get(2).xp());
+        ComposedTower<AerieTower> tower = this.towerWith(UpgradeNode.of("test.unravel", "Unravel", 1)
+                .withProc(Proc.onHit(new ProcPayload.ApplyStacks(StackingDebuff.UNRAVELED, 1))));
         this.context.zones().add(Zone.blinding(tower.getX(), tower.getY(), 2 * SCALE, Zone.UNTIL_WAVE_END,
                 DisruptionPenalty.blinding(0.75f), ZoneOwner.nobody()));
         FakeEnemyMob enemy = this.enemyAt(tower, OUT, 0);

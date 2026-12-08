@@ -7,7 +7,7 @@ import td.tower.TowerStat;
 import td.tower.TowerTerm;
 
 /** Shatter: as a freeze it landed ends, the ice bursts on every other enemy close by. */
-final class ShatterMechanic implements AerieMechanic {
+public final class ShatterMechanic implements AerieMechanic {
 
     public static final float RADIUS_CELLS = 1f;
 

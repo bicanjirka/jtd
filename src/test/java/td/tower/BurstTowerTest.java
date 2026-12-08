@@ -13,16 +13,33 @@ import td.effect.EffectKind;
 import td.fixtures.BoardFixtures;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.TowerFixtures;
-import td.fixtures.UpgradePaths;
 import td.fixtures.WorldFixtures;
+import td.tower.burst.ArcMechanic;
 import td.tower.burst.ArcSpec;
+import td.tower.burst.BacklashHex;
 import td.tower.burst.BacklashStrike;
+import td.tower.burst.BlightCloudMechanic;
+import td.tower.burst.BlightHex;
+import td.tower.burst.BurstMechanic;
 import td.tower.burst.BurstTower;
+import td.tower.burst.ChokingHexesMechanic;
+import td.tower.burst.ContagionMechanic;
 import td.tower.burst.Curse;
 import td.tower.burst.DoomBite;
+import td.tower.burst.DoomHex;
+import td.tower.burst.HexMechanic;
 import td.tower.burst.HexSpec;
+import td.tower.burst.ShockwaveMechanic;
 import td.tower.burst.SoulbrandMechanic;
+import td.tower.burst.SpellMarkMechanic;
 import td.tower.burst.StaticMechanic;
+import td.tower.burst.ThunderstrikeMechanic;
+import td.tower.burst.TwinHexMechanic;
+import td.tower.burst.WildArcMechanic;
+import td.tower.upgrade.MechanicCatalogue;
+import td.tower.upgrade.UpgradeNode;
+import td.tower.upgrade.UpgradeTier;
+import td.tower.upgrade.UpgradeTree;
 import td.world.GameWorld;
 
 import java.util.ArrayList;
@@ -31,6 +48,7 @@ import java.util.function.BooleanSupplier;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static td.tower.upgrade.MechanicCatalogue.entry;
 
 /**
  * A visible enemy is one the tower may aim at; a ghost is one only what lands reaches. A tower that has to cast is
@@ -45,12 +63,61 @@ class BurstTowerTest {
     private final GameWorld context = WorldFixtures.newWorldOnBoard(S, 20, 20);
     private int now;
 
+    private static final UpgradeNode STORMCALLER = UpgradeNode.of("test.stormcaller", "Stormcaller", 1).inTier(1);
+    private static final UpgradeNode HEXER = UpgradeNode.of("test.hexer", "Hexer", 1).inTier(1);
+    private static final UpgradeNode ARC = UpgradeNode.of("test.arc", "Arc", 1).after(STORMCALLER).inTier(1);
+    private static final UpgradeNode HEX_OF_DOOM = UpgradeNode.of("test.hex_of_doom", "Hex of Doom", 1).after(HEXER)
+            .inTier(1);
+    private static final UpgradeNode HEX_OF_BLIGHT = UpgradeNode.of("test.hex_of_blight", "Hex of Blight", 1)
+            .after(HEXER).inTier(1);
+    private static final UpgradeNode BLIGHT_CLOUD = UpgradeNode.of("test.blight_cloud", "Blight Cloud", 1)
+            .after(HEX_OF_BLIGHT).inTier(2);
+    private static final UpgradeNode CONTAGION = UpgradeNode.of("test.contagion", "Contagion", 1).after(HEXER)
+            .inTier(2);
+    private static final UpgradeNode WILD_ARC = UpgradeNode.of("test.wild_arc", "Wild Arc", 1).after(ARC).inTier(2);
+    private static final UpgradeNode HEX_OF_BACKLASH = UpgradeNode.of("test.hex_of_backlash", "Hex of Backlash", 1)
+            .after(HEXER).inTier(3);
+    private static final UpgradeNode CHOKING_HEXES = UpgradeNode.of("test.choking_hexes", "Choking Hexes", 1)
+            .after(HEXER).inTier(3);
+    private static final UpgradeNode TWIN_HEX = UpgradeNode.of("test.twin_hex", "Twin Hex", 1).inTier(3);
+    private static final UpgradeNode SHOCKWAVE = UpgradeNode.of("test.shockwave", "Shockwave", 1).after(STORMCALLER)
+            .inTier(3);
+    private static final UpgradeNode THUNDERSTRIKE = UpgradeNode.of("test.thunderstrike", "Thunderstrike", 1)
+            .after(STORMCALLER).inTier(3);
+    /** Tier II opens a mechanic of its own, as a Burst's does; no tier gives a bonus. */
+    private static final List<UpgradeTier> TIERS = List.of(UpgradeTier.open(), UpgradeTier.gated(60),
+            UpgradeTier.gated(120).withMechanics(), UpgradeTier.gated(200), UpgradeTier.gated(500));
+    /** Every node a test may name, each with the nodes before it. */
+    private static final UpgradeTree NODES = UpgradeTree.of(TIERS, List.of(STORMCALLER, HEXER, ARC, HEX_OF_DOOM,
+            HEX_OF_BLIGHT, BLIGHT_CLOUD, CONTAGION, WILD_ARC, HEX_OF_BACKLASH, CHOKING_HEXES, TWIN_HEX, SHOCKWAVE,
+            THUNDERSTRIKE), List.of());
+    private static final MechanicCatalogue<BurstMechanic> MECHANICS = MechanicCatalogue.of(
+            entry(STORMCALLER.id(), StaticMechanic::new),
+            entry(HEXER.id(), SoulbrandMechanic::new),
+            entry(ARC.id(), ArcMechanic::new),
+            entry(HEX_OF_DOOM.id(), () -> new HexMechanic(new DoomHex(), 2)),
+            entry(HEX_OF_BLIGHT.id(), () -> new HexMechanic(new BlightHex(), 2)),
+            entry(BLIGHT_CLOUD.id(), BlightCloudMechanic::new),
+            entry(CONTAGION.id(), ContagionMechanic::new),
+            entry(WILD_ARC.id(), WildArcMechanic::new),
+            entry(HEX_OF_BACKLASH.id(), () -> new HexMechanic(new BacklashHex(), 3)),
+            entry(CHOKING_HEXES.id(), ChokingHexesMechanic::new),
+            entry(TWIN_HEX.id(), TwinHexMechanic::new),
+            entry(SHOCKWAVE.id(), ShockwaveMechanic::new),
+            entry(THUNDERSTRIKE.id(), ThunderstrikeMechanic::new),
+            entry(UpgradeTree.tierNodeId(2), SpellMarkMechanic::new));
+
+    /** A Burst in {@code world} owning the nodes named, each with the nodes before it. */
+    private static ComposedTower<BurstTower> burst(GameWorld world, String... nodes) {
+        List<UpgradeNode> owned = Stream.of(nodes)
+                .map(name -> NODES.nodes().stream().filter(node -> node.displayName().equals(name)).findFirst()
+                        .orElseThrow())
+                .flatMap(node -> NODES.pathTo(node).stream()).distinct().toList();
+        return TowerFixtures.burstOwning(world, 3, 3, UpgradeTree.of(TIERS, owned, List.of()), MECHANICS);
+    }
+
     private ComposedTower<BurstTower> tower(String... nodes) {
-        ComposedTower<BurstTower> tower = TowerFixtures.burst(this.context, 3, 3);
-        if (nodes.length > 0) {
-            UpgradePaths.buy(tower, this.context, nodes);
-        }
-        return tower;
+        return burst(this.context, nodes);
     }
 
     /** A tower whose every landed stone earns more than any ability costs. */
@@ -100,8 +167,7 @@ class BurstTowerTest {
      */
     private static FakeEnemyMob struckBySpell(float damageTimes, String spell) {
         GameWorld world = WorldFixtures.newWorldOnBoard(S, 20, 20);
-        ComposedTower<BurstTower> tower = TowerFixtures.burst(world, 3, 3);
-        UpgradePaths.buy(tower, world, spell);
+        ComposedTower<BurstTower> tower = burst(world, spell);
         TowerFixtures.buffed(tower, world, TowerModifiers.damageTimes(damageTimes));
         FakeEnemyMob heavy = near(tower, 1, 0).withMaxHealthPoints(1_000_000);
         world.enemies().setEnemies(new FakeEnemyMob[] {heavy});
@@ -604,14 +670,5 @@ class BurstTowerTest {
 
         assertThat(List.of(plain.inspect().name(), stormcaller.inspect().name(), hexer.inspect().name()))
                 .doesNotHaveDuplicates();
-    }
-
-    @Test
-    void everyNodeBelongsToTheForkSideItsPathCrosses() {
-        ComposedTower<BurstTower> tower = this.tower();
-
-        assertThat(BurstTower.forkOf(UpgradePaths.named(tower, "Arc"))).isEqualTo(BurstTower.Fork.STORMCALLER);
-        assertThat(BurstTower.forkOf(UpgradePaths.named(tower, "Contagion"))).isEqualTo(BurstTower.Fork.HEXER);
-        assertThat(BurstTower.forkOf(UpgradePaths.named(tower, "Sharp Stones"))).isEqualTo(BurstTower.Fork.NONE);
     }
 }

@@ -9,7 +9,7 @@ import td.tower.ability.AbilityCharge;
 import java.util.Optional;
 
 /** Shockwave: once its Sparks are in, the Stormcaller discharges into every enemy in range. */
-final class ShockwaveMechanic implements BurstMechanic {
+public final class ShockwaveMechanic implements BurstMechanic {
 
     private static final int COST = 4;
     private static final float POINTS = 30f;

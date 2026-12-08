@@ -5,7 +5,7 @@ import td.term.TermText;
 import td.tower.TowerTerm;
 
 /** Barrage: the front shells are loaded together and fired one after another at one target; the reload is longer. */
-final class BarrageMechanic implements MortarMechanic {
+public final class BarrageMechanic implements MortarMechanic {
 
     static final int SHELLS = 3;
     static final int GAP_TICKS = 10;

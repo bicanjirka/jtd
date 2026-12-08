@@ -3,7 +3,7 @@ package td.tower.mortar;
 import td.term.TermText;
 
 /** Predictive Fire: the Mortar aims where the enemy will be when the shell lands. */
-final class PredictiveFireMechanic implements MortarMechanic {
+public final class PredictiveFireMechanic implements MortarMechanic {
 
     @Override
     public MortarSpec refineSpec(MortarSpec spec) {

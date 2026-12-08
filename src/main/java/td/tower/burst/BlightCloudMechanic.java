@@ -5,7 +5,7 @@ import td.term.TermNumbers;
 import td.term.TermText;
 
 /** Blight Cloud: Blight also curses the enemies around its target. */
-final class BlightCloudMechanic implements BurstMechanic {
+public final class BlightCloudMechanic implements BurstMechanic {
 
     @Override
     public BurstSpec refineSpec(BurstSpec spec) {

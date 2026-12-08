@@ -7,7 +7,7 @@ import td.term.TermText;
 import java.util.Set;
 
 /** Deep Crack: every shell's share of Crack is worth more stacks. */
-final class DeepCrackMechanic implements MortarMechanic {
+public final class DeepCrackMechanic implements MortarMechanic {
 
     @Override
     public MortarSpec refineSpec(MortarSpec spec) {

@@ -17,7 +17,6 @@ import td.fixtures.BoardFixtures;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.MagazineFixtures;
 import td.fixtures.TowerFixtures;
-import td.fixtures.UpgradePaths;
 import td.fixtures.WorldFixtures;
 import td.path.Path;
 import td.path.Vec2;
@@ -25,12 +24,30 @@ import td.projectile.CannonballProjectile;
 import td.projectile.Projectile;
 import td.projectile.ShellLook;
 import td.stat.StatModifiers;
+import td.tower.mortar.BarrageMechanic;
 import td.tower.mortar.BlastMark;
+import td.tower.mortar.CarpetBombingMechanic;
+import td.tower.mortar.CoatedShellsMechanic;
+import td.tower.mortar.ConcussionMechanic;
+import td.tower.mortar.CrackingShellsMechanic;
+import td.tower.mortar.DeepCrackMechanic;
+import td.tower.mortar.FlareMechanic;
+import td.tower.mortar.FusionMechanic;
+import td.tower.mortar.LastingMixMechanic;
 import td.tower.mortar.Magazine;
+import td.tower.mortar.MortarMechanic;
 import td.tower.mortar.MortarSpec;
 import td.tower.mortar.MortarTower;
+import td.tower.mortar.PayloadMechanic;
+import td.tower.mortar.PredictiveFireMechanic;
 import td.tower.mortar.ShellKind;
 import td.tower.mortar.ShellProfile;
+import td.tower.mortar.ShrapnelMechanic;
+import td.tower.targeting.TargetPriority;
+import td.tower.upgrade.MechanicCatalogue;
+import td.tower.upgrade.UpgradeNode;
+import td.tower.upgrade.UpgradeTier;
+import td.tower.upgrade.UpgradeTree;
 import td.util.TickRate;
 import td.world.GameWorld;
 import td.zone.Zone;
@@ -46,6 +63,7 @@ import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
+import static td.tower.upgrade.MechanicCatalogue.entry;
 
 class MortarTowerTest {
 
@@ -60,14 +78,51 @@ class MortarTowerTest {
         return TowerFixtures.mortar(this.context, cellX, cellY);
     }
 
-    private ComposedTower<MortarTower> towerWith(String... nodes) {
-        ComposedTower<MortarTower> tower = this.towerAt(3, 3);
-        UpgradePaths.buy(tower, this.context, nodes);
-        return tower;
+    private static final UpgradeNode PREDICTIVE_FIRE = UpgradeNode.of("test.predictive_fire", "Predictive Fire", 1)
+            .withTargeting(TargetPriority.BIGGEST_GROUP_AHEAD);
+    private static final UpgradeNode CONCUSSION = UpgradeNode.of("test.concussion", "Concussion", 1).inTier(1);
+    private static final UpgradeNode SHRAPNEL = UpgradeNode.of("test.shrapnel", "Shrapnel", 1).inTier(1);
+    private static final UpgradeNode NAPALM = UpgradeNode.of("test.napalm", "Napalm", 1).inTier(1);
+    private static final UpgradeNode TAR_SHELL = UpgradeNode.of("test.tar_shell", "Tar Shell", 1).inTier(1);
+    private static final UpgradeNode CRYO = UpgradeNode.of("test.cryo", "Cryo", 1).inTier(1);
+    private static final UpgradeNode FLARE = UpgradeNode.of("test.flare", "Flare", 1).inTier(1);
+    private static final UpgradeNode COATED_SHELLS = UpgradeNode.of("test.coated_shells", "Coated Shells", 1).inTier(2);
+    private static final UpgradeNode DEEP_CRACK = UpgradeNode.of("test.deep_crack", "Deep Crack", 1).inTier(2);
+    private static final UpgradeNode BARRAGE = UpgradeNode.of("test.barrage", "Barrage", 1).inTier(3);
+    private static final UpgradeNode CARPET_BOMBING = UpgradeNode.of("test.carpet_bombing", "Carpet Bombing", 1)
+            .inTier(3);
+    private static final UpgradeNode FUSION = UpgradeNode.of("test.fusion", "Fusion", 1).inTier(3);
+    private static final UpgradeNode LASTING_MIX = UpgradeNode.of("test.lasting_mix", "Lasting Mix", 1).inTier(3);
+    /** Tier I opens a mechanic of its own, as a Mortar's does; no tier gives a bonus. */
+    private static final List<UpgradeTier> TIERS = List.of(UpgradeTier.open(), UpgradeTier.gated(60).withMechanics(),
+            UpgradeTier.gated(120), UpgradeTier.gated(200), UpgradeTier.gated(500));
+    private static final MechanicCatalogue<MortarMechanic> MECHANICS = MechanicCatalogue.of(
+            entry(PREDICTIVE_FIRE.id(), PredictiveFireMechanic::new),
+            entry(UpgradeTree.tierNodeId(1), CrackingShellsMechanic::new),
+            entry(CONCUSSION.id(), ConcussionMechanic::new),
+            entry(SHRAPNEL.id(), ShrapnelMechanic::new),
+            entry(NAPALM.id(), () -> new PayloadMechanic(ShellKind.NAPALM)),
+            entry(TAR_SHELL.id(), () -> new PayloadMechanic(ShellKind.TAR)),
+            entry(CRYO.id(), () -> new PayloadMechanic(ShellKind.CRYO)),
+            entry(FLARE.id(), FlareMechanic::new),
+            entry(BARRAGE.id(), BarrageMechanic::new),
+            entry(CARPET_BOMBING.id(), CarpetBombingMechanic::new),
+            entry(COATED_SHELLS.id(), CoatedShellsMechanic::new),
+            entry(FUSION.id(), FusionMechanic::new),
+            entry(LASTING_MIX.id(), LastingMixMechanic::new),
+            entry(DEEP_CRACK.id(), DeepCrackMechanic::new));
+
+    /** A Mortar in {@code world} at cell {@code x}, {@code y} whose tree is {@code nodes}, every one bought. */
+    private static ComposedTower<MortarTower> mortar(GameWorld world, int x, int y, UpgradeNode... nodes) {
+        return TowerFixtures.mortarOwning(world, x, y, UpgradeTree.of(TIERS, List.of(nodes), List.of()), MECHANICS);
+    }
+
+    private ComposedTower<MortarTower> towerWith(UpgradeNode... nodes) {
+        return mortar(this.context, 3, 3, nodes);
     }
 
     /** A Mortar owning {@code nodes} whose magazine starts with {@code front}. */
-    private ComposedTower<MortarTower> loaded(List<ShellKind> front, String... nodes) {
+    private ComposedTower<MortarTower> loaded(List<ShellKind> front, UpgradeNode... nodes) {
         ComposedTower<MortarTower> tower = this.towerWith(nodes);
         MortarTower.loadMagazine(tower, MagazineFixtures.frontedBy(front.toArray(ShellKind[]::new)));
         return tower;
@@ -180,7 +235,7 @@ class MortarTowerTest {
 
     @Test
     void theBlastDealsFullDamageInItsCoreAndCracksPlatingWithoutSlowing() {
-        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.NORMAL), "Deep Crack");
+        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.NORMAL), DEEP_CRACK);
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
         this.context.enemies().setEnemies(new EnemyMob[]{target});
 
@@ -205,7 +260,7 @@ class MortarTowerTest {
 
     @Test
     void theBlastsEdgeDealsLessThanItsCoreAndNothingReachesPastIt() {
-        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.NORMAL), "Deep Crack");
+        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.NORMAL), DEEP_CRACK);
         float core = tower.parts().published().stats().value(TowerStat.AREA_RADIUS) * SCALE;
         float edge = tower.parts().published().stats().value(TowerStat.BLAST_EDGE) * SCALE;
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
@@ -291,8 +346,7 @@ class MortarTowerTest {
     @Test
     void aMortarCanLoadEveryKindItDrawsAndANukeOnlyWhileItsHeaviesFuse() {
         ComposedTower<MortarTower> plain = TowerFixtures.mortar(this.context, 3, 3);
-        ComposedTower<MortarTower> fusing = TowerFixtures.mortar(this.context, 6, 6);
-        UpgradePaths.buy(fusing, this.context, "Fusion");
+        ComposedTower<MortarTower> fusing = mortar(this.context, 6, 6, FUSION);
 
         List<ShellKind> drawn = plain.kind().shellChances().entrySet().stream().filter(chance -> chance.getValue() > 0f)
                 .map(Map.Entry::getKey).toList();
@@ -312,8 +366,8 @@ class MortarTowerTest {
 
     @Test
     void aNukeAtTheFrontOfTheMagazineIsReportedLoaded() {
-        ComposedTower<MortarTower> fronted = this.loaded(List.of(ShellKind.NUKE), "Fusion");
-        ComposedTower<MortarTower> behind = this.loaded(List.of(ShellKind.NORMAL, ShellKind.NUKE), "Fusion");
+        ComposedTower<MortarTower> fronted = this.loaded(List.of(ShellKind.NUKE), FUSION);
+        ComposedTower<MortarTower> behind = this.loaded(List.of(ShellKind.NORMAL, ShellKind.NUKE), FUSION);
 
         assertThat(fronted.kind().nukeLoaded()).isTrue();
         assertThat(behind.kind().nukeLoaded()).isFalse();
@@ -334,11 +388,11 @@ class MortarTowerTest {
 
     @Test
     void aShellItNoLongerOwnsLeavesTheMagazineAndTheOnesBehindMoveUp() {
-        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.NAPALM, ShellKind.HEAVY), "Napalm");
+        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.NAPALM, ShellKind.HEAVY), NAPALM);
         tower.doTick(this.tick++);
         boolean keptWhileOwned = tower.kind().magazine().front() == ShellKind.NAPALM;
 
-        tower.downgrade(UpgradePaths.named(tower, "Napalm"));
+        tower.downgrade(NAPALM);
         tower.doTick(this.tick++);
 
         assertThat(keptWhileOwned).isTrue();
@@ -380,7 +434,7 @@ class MortarTowerTest {
     @Test
     void normalDamageRaisesANormalShellAndAFlareAndNotAHeavy() {
         ComposedTower<MortarTower> tower = TowerFixtures.buffed(this.loaded(List.of(ShellKind.NORMAL, ShellKind.FLARE, ShellKind.HEAVY),
-                "Flare"), this.context, TowerModifiers.normalDamage(10f));
+                FLARE), this.context, TowerModifiers.normalDamage(10f));
         FakeEnemyMob normalTarget = this.enemyAt(tower, OUT, 0);
         this.context.enemies().setEnemies(new EnemyMob[]{normalTarget});
         this.landAShell(tower);
@@ -419,7 +473,7 @@ class MortarTowerTest {
 
     @Test
     void concussionDazesAHeavysCoreLongerThanItsEdgeAndANormalDazesNothing() {
-        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.HEAVY, ShellKind.NORMAL), "Concussion");
+        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.HEAVY, ShellKind.NORMAL), CONCUSSION);
         float core = tower.parts().published().stats().value(TowerStat.AREA_RADIUS) * SCALE;
         float edge = tower.parts().published().stats().value(TowerStat.BLAST_EDGE) * SCALE;
         FakeEnemyMob centre = this.enemyAt(tower, OUT, 0);
@@ -439,7 +493,7 @@ class MortarTowerTest {
 
     @Test
     void shrapnelMakesWhatAHeavysBlastReachesBleedAShareOfItsHitThereAndANormalBleedsNothing() {
-        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.HEAVY, ShellKind.NORMAL), "Shrapnel");
+        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.HEAVY, ShellKind.NORMAL), SHRAPNEL);
         float edge = tower.parts().published().stats().value(TowerStat.BLAST_EDGE) * SCALE;
         FakeEnemyMob centre = this.enemyAt(tower, OUT, 0);
         FakeEnemyMob nearTheEdge = this.enemyAt(tower, OUT, edge - 2).hidden();
@@ -459,7 +513,7 @@ class MortarTowerTest {
 
     @Test
     void aHeavysBleedCountsFromWhatItsBlastGotPastTheEnemysDefences() {
-        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.HEAVY), "Shrapnel");
+        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.HEAVY), SHRAPNEL);
         FakeEnemyMob bare = this.enemyAt(tower, OUT, 0);
         FakeEnemyMob armored = this.enemyAt(tower, OUT, 0).takingShareOfEveryHit(0.5f);
         this.context.enemies().setEnemies(new EnemyMob[]{bare, armored});
@@ -478,7 +532,7 @@ class MortarTowerTest {
 
     @Test
     void aBleedLandsAsPeriodicDamagePastArmorAndPlating() {
-        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.HEAVY), "Shrapnel");
+        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.HEAVY), SHRAPNEL);
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
         this.context.enemies().setEnemies(new EnemyMob[]{target});
         this.landAShell(tower);
@@ -495,7 +549,7 @@ class MortarTowerTest {
 
     @Test
     void aNapalmShellBlastsForMagicAndItsGroundSetsEnemiesAlight() {
-        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.NAPALM), "Napalm");
+        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.NAPALM), NAPALM);
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
         this.context.enemies().setEnemies(new EnemyMob[]{target});
 
@@ -511,7 +565,7 @@ class MortarTowerTest {
 
     @Test
     void aTarShellLeavesTarWhereItLands() {
-        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.TAR), "Tar Shell");
+        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.TAR), TAR_SHELL);
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
         this.context.enemies().setEnemies(new EnemyMob[]{target});
 
@@ -522,10 +576,9 @@ class MortarTowerTest {
     }
 
     /** The ground the payload shell of a Mortar owning {@code nodes} leaves, one pulse after it lands. */
-    private static Zone payloadGround(String... nodes) {
+    private static Zone payloadGround(UpgradeNode... nodes) {
         GameWorld world = WorldFixtures.newWorldOnBoard(SCALE, 20, 20);
-        ComposedTower<MortarTower> tower = TowerFixtures.mortar(world, 3, 3);
-        UpgradePaths.buy(tower, world, nodes);
+        ComposedTower<MortarTower> tower = mortar(world, 3, 3, nodes);
         MortarTower.loadMagazine(tower, MagazineFixtures.frontedBy(ShellKind.CRYO));
         world.enemies().setEnemies(new EnemyMob[]{FakeEnemyMob.at(tower.getX() + OUT, tower.getY())});
         for (int t = 1; t < 200 && world.projectiles().getProjectiles().isEmpty(); t++) {
@@ -539,8 +592,7 @@ class MortarTowerTest {
     @Test
     void aMagazineDrawnAfreshHoldsWhatItsBuildDrawsInPlaceOfTheOpener() {
         GameWorld rolledHigh = WorldFixtures.newWorldOnBoard(() -> 0.99, SCALE, 20, 20);
-        ComposedTower<MortarTower> tower = TowerFixtures.mortar(rolledHigh, 3, 3);
-        UpgradePaths.buy(tower, rolledHigh, "Napalm");
+        ComposedTower<MortarTower> tower = mortar(rolledHigh, 3, 3, NAPALM);
 
         MortarTower.drawMagazineAfresh(tower);
 
@@ -551,7 +603,7 @@ class MortarTowerTest {
     @CsvSource({"NAPALM, true, true", "NORMAL, true, false", "NAPALM, false, false"})
     void aNormalShellsBlastCarriesThePayloadsGroundOnlyRightBehindAPayloadWithCoatedShells(ShellKind inFront,
             boolean coated, boolean burns) {
-        String[] nodes = coated ? new String[]{"Napalm", "Coated Shells"} : new String[]{"Napalm"};
+        UpgradeNode[] nodes = coated ? new UpgradeNode[]{NAPALM, COATED_SHELLS} : new UpgradeNode[]{NAPALM};
         ComposedTower<MortarTower> tower = this.towerWith(nodes);
         MortarTower.loadMagazine(tower, MagazineFixtures.firedAfter(inFront, ShellKind.NORMAL));
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
@@ -564,7 +616,7 @@ class MortarTowerTest {
 
     @Test
     void aNormalRightBehindAGroundThatHitsDirectlyLandsOnePhysicalHitAndTheShareItsSheetShowsAsMagic() {
-        ComposedTower<MortarTower> tower = this.towerWith("Cryo", "Coated Shells");
+        ComposedTower<MortarTower> tower = this.towerWith(CRYO, COATED_SHELLS);
         MortarTower.loadMagazine(tower, MagazineFixtures.firedAfter(ShellKind.CRYO, ShellKind.NORMAL));
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
         this.context.enemies().setEnemies(new EnemyMob[]{target});
@@ -585,16 +637,16 @@ class MortarTowerTest {
 
     @Test
     void lastingMixMakesAPayloadsGroundLastLonger() {
-        Zone plain = payloadGround("Cryo");
+        Zone plain = payloadGround(CRYO);
 
-        Zone lasting = payloadGround("Cryo", "Coated Shells", "Lasting Mix");
+        Zone lasting = payloadGround(CRYO, COATED_SHELLS, LASTING_MIX);
 
         assertThat(lasting.lifeLeft()).isGreaterThan(plain.lifeLeft());
     }
 
     @Test
     void aNukeHitsAsItsShareOfTwoHeaviesOverAWiderCoreAndLeavesFalloutThatSickens() {
-        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.NUKE), "Fusion");
+        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.NUKE), FUSION);
         float core = tower.parts().published().stats().value(TowerStat.AREA_RADIUS) * SCALE;
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
         FakeEnemyMob pastANormalCore = this.enemyAt(tower, OUT, core + 4).hidden();
@@ -613,7 +665,7 @@ class MortarTowerTest {
 
     @Test
     void aNukesFlashIrradiatesEveryEnemyOnTheBoardHiddenOrFarFromItsBlast() {
-        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.NUKE), "Fusion");
+        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.NUKE), FUSION);
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
         FakeEnemyMob farAndHidden = this.enemyAt(tower, -OUT, 10 * SCALE).hidden();
         this.context.enemies().setEnemies(new EnemyMob[]{target, farAndHidden});
@@ -628,7 +680,7 @@ class MortarTowerTest {
     @Test
     void aFlareLeavesAFlareThatRevealsAnEnemyInsideAndANewOnePutsOutTheOldest() {
         ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.FLARE, ShellKind.FLARE, ShellKind.FLARE, ShellKind.FLARE),
-                "Flare");
+                FLARE);
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
         this.context.enemies().setEnemies(new EnemyMob[]{target});
         this.landAShell(tower);
@@ -648,7 +700,7 @@ class MortarTowerTest {
 
     @Test
     void deepCrackMakesEachShellsShareOfCrackWorthMoreStacks() {
-        ComposedTower<MortarTower> tower = this.towerWith("Deep Crack");
+        ComposedTower<MortarTower> tower = this.towerWith(DEEP_CRACK);
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
         this.context.enemies().setEnemies(new EnemyMob[]{target});
 
@@ -660,8 +712,7 @@ class MortarTowerTest {
     @Test
     void predictiveFireAimsWhereAWalkingEnemyWillBeWhenTheShellLands() {
         ComposedTower<MortarTower> plain = this.towerAt(3, 3);
-        ComposedTower<MortarTower> predictive = this.towerAt(12, 3);
-        UpgradePaths.buy(predictive, this.context, "Predictive Fire");
+        ComposedTower<MortarTower> predictive = mortar(this.context, 12, 3, PREDICTIVE_FIRE);
         FakeEnemyMob walker = this.enemyAt(plain, OUT, 0).walkingBy(0, 2);
         FakeEnemyMob walker2 = this.enemyAt(predictive, OUT, 0).walkingBy(0, 2);
         this.context.enemies().setEnemies(new EnemyMob[]{walker, walker2});
@@ -677,7 +728,7 @@ class MortarTowerTest {
 
     @Test
     void predictiveFireShellsThePackOverTheLoneEnemyFurthestAlong() {
-        ComposedTower<MortarTower> tower = this.towerWith("Predictive Fire");
+        ComposedTower<MortarTower> tower = this.towerWith(PREDICTIVE_FIRE);
         FakeEnemyMob lone = this.enemyAt(tower, 0, -OUT).withProgression(900).atPathShare(0.6f);
         FakeEnemyMob packed = this.enemyAt(tower, OUT, 0).withProgression(10).atPathShare(0.5f);
         FakeEnemyMob near = this.enemyAt(tower, OUT, SCALE / 2.0).withProgression(5).atPathShare(0.5f);
@@ -691,7 +742,7 @@ class MortarTowerTest {
 
     @Test
     void aShellsProfileIsTheHitItWouldLandWithAndWhatItsPickAdds() {
-        ComposedTower<MortarTower> tower = this.towerWith("Concussion", "Deep Crack");
+        ComposedTower<MortarTower> tower = this.towerWith(CONCUSSION, DEEP_CRACK);
         TowerStats stats = tower.parts().published().stats();
 
         Map<ShellKind, ShellProfile> profiles = tower.kind().shellProfiles().stream()
@@ -707,7 +758,7 @@ class MortarTowerTest {
 
     @Test
     void aPayloadsProfileShowsTheGroundItLeavesAndWhatItsFirstPulseDealsThere() {
-        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.CRYO), "Cryo", "Coated Shells", "Lasting Mix");
+        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.CRYO), CRYO, COATED_SHELLS, LASTING_MIX);
         FakeEnemyMob target = this.enemyAt(tower, OUT, 0);
         this.context.enemies().setEnemies(new EnemyMob[]{target});
         ShellProfile.Ground shown = tower.kind().shellProfiles().stream().filter(profile -> profile.kind() == ShellKind.CRYO)
@@ -723,8 +774,8 @@ class MortarTowerTest {
 
     @Test
     void moreDamageMakesEveryKindOfShellHitHarderByTheSamePointsAndANukeByItsShareOfTwoHeavies() {
-        ComposedTower<MortarTower> plain = this.towerWith("Napalm", "Fusion");
-        ComposedTower<MortarTower> buffed = TowerFixtures.buffed(this.towerWith("Napalm", "Fusion"), this.context,
+        ComposedTower<MortarTower> plain = this.towerWith(NAPALM, FUSION);
+        ComposedTower<MortarTower> buffed = TowerFixtures.buffed(this.towerWith(NAPALM, FUSION), this.context,
                 TowerModifiers.damage(10f));
 
         Map<ShellKind, Integer> plainHits = hitsByKind(plain);
@@ -753,8 +804,7 @@ class MortarTowerTest {
     /** How far ahead of a walking enemy a Predictive Fire Mortar given {@code buff} lands a Normal shell. */
     private static double predictiveLead(StatModifiers<TowerStat> buff) {
         GameWorld world = WorldFixtures.newWorldOnBoard(SCALE, 20, 20);
-        ComposedTower<MortarTower> tower = TowerFixtures.mortar(world, 3, 3);
-        UpgradePaths.buy(tower, world, "Predictive Fire");
+        ComposedTower<MortarTower> tower = mortar(world, 3, 3, PREDICTIVE_FIRE);
         TowerFixtures.buffed(tower, world, buff);
         MortarTower.loadMagazine(tower, MagazineFixtures.frontedBy(ShellKind.NORMAL));
         FakeEnemyMob walker = FakeEnemyMob.at(tower.getX() + OUT, tower.getY()).walkingBy(0, 2);
@@ -791,7 +841,7 @@ class MortarTowerTest {
         this.context.enemies().setEnemies(new EnemyMob[]{this.enemyAt(plain, OUT, 0)});
         Firing single = this.fireFor(plain, 400);
         this.context.projectiles().clear();
-        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.HEAVY, ShellKind.NORMAL, ShellKind.HEAVY), "Barrage");
+        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.HEAVY, ShellKind.NORMAL, ShellKind.HEAVY), BARRAGE);
         this.context.enemies().setEnemies(new EnemyMob[]{this.enemyAt(tower, OUT, 0)});
 
         Firing barrage = this.fireFor(tower, 400);
@@ -804,7 +854,7 @@ class MortarTowerTest {
 
     @Test
     void carpetBombingSneaksANormalBetweenEachTwoShellsItLoads() {
-        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.HEAVY, ShellKind.HEAVY, ShellKind.HEAVY), "Carpet Bombing");
+        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.HEAVY, ShellKind.HEAVY, ShellKind.HEAVY), CARPET_BOMBING);
         this.context.setPath(new Path(List.of(new Vec2(0, tower.getY()), new Vec2(2000, tower.getY()))));
         this.context.enemies().setEnemies(new EnemyMob[]{this.enemyAt(tower, OUT + SCALE, 0)});
 
@@ -816,7 +866,7 @@ class MortarTowerTest {
 
     @Test
     void carpetBombingLaysItsShellsAlongThePathCentredOnTheTarget() {
-        ComposedTower<MortarTower> tower = this.towerWith("Carpet Bombing");
+        ComposedTower<MortarTower> tower = this.towerWith(CARPET_BOMBING);
         FakeEnemyMob target = this.enemyAt(tower, OUT + SCALE, 0);
         this.context.setPath(new Path(List.of(new Vec2(0, tower.getY()), new Vec2(2000, tower.getY()))));
         this.context.enemies().setEnemies(new EnemyMob[]{target});
@@ -850,7 +900,7 @@ class MortarTowerTest {
     @Test
     void chainLoadShortensOnlyALightShellLoadedRightAfterALightOne() {
         ComposedTower<MortarTower> tower = TowerFixtures.buffed(this.loaded(List.of(ShellKind.HEAVY, ShellKind.NORMAL, ShellKind.FLARE),
-                "Flare"), this.context, TowerFixtures.flat(TowerStat.CHAIN_LOAD, -0.5f));
+                FLARE), this.context, TowerFixtures.flat(TowerStat.CHAIN_LOAD, -0.5f));
         this.context.enemies().setEnemies(new EnemyMob[]{this.enemyAt(tower, OUT, 0)});
 
         List<Integer> firedAt = this.ticksOfFirings(tower, 3);
@@ -881,12 +931,12 @@ class MortarTowerTest {
 
     @Test
     void aVolleyShowsItsShellsASecondOverTheWholeCycle() {
-        ComposedTower<MortarTower> tower = this.towerAt(3, 3);
-        TowerStatLine before = tower.inspect().stats().stream().filter(line -> line.stat() == TowerStatRow.FIRE_RATE)
-                .findFirst().orElseThrow();
-        UpgradePaths.buy(tower, this.context, "Barrage");
+        ComposedTower<MortarTower> single = this.towerWith();
+        ComposedTower<MortarTower> volley = mortar(this.context, 6, 6, BARRAGE);
 
-        TowerStatLine after = tower.inspect().stats().stream().filter(line -> line.stat() == TowerStatRow.FIRE_RATE)
+        TowerStatLine before = single.inspect().stats().stream().filter(line -> line.stat() == TowerStatRow.FIRE_RATE)
+                .findFirst().orElseThrow();
+        TowerStatLine after = volley.inspect().stats().stream().filter(line -> line.stat() == TowerStatRow.FIRE_RATE)
                 .findFirst().orElseThrow();
 
         assertThat(after.current()).isGreaterThan(before.current());

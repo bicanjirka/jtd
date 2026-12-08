@@ -6,7 +6,7 @@ import td.term.TermText;
 import td.tower.TowerTerm;
 
 /** Contagion: a hex of an enemy killed with it splits in two, each half jumping on. */
-final class ContagionMechanic implements BurstMechanic {
+public final class ContagionMechanic implements BurstMechanic {
 
     @Override
     public BurstSpec refineSpec(BurstSpec spec) {

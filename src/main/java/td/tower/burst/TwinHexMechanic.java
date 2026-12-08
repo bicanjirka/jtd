@@ -4,7 +4,7 @@ import td.term.TermText;
 import td.tower.TowerTerm;
 
 /** Twin Hex: each hex curses more enemies. */
-final class TwinHexMechanic implements BurstMechanic {
+public final class TwinHexMechanic implements BurstMechanic {
 
     private static final int CURSES = 2;
 

@@ -9,7 +9,7 @@ import td.tower.TowerTerm;
 import java.util.Set;
 
 /** Ice Wake: an enemy the Aerie froze Chills the enemies walking close past it while the freeze lasts. */
-final class IceWakeMechanic implements AerieMechanic {
+public final class IceWakeMechanic implements AerieMechanic {
 
     public static final float RADIUS_CELLS = 1.0f;
     public static final float CHILL = 0.5f;

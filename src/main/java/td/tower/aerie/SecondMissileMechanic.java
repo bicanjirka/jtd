@@ -9,7 +9,7 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 /** Ruby or Shade: adds a second kind of missile to the nest, made in a fixed order beside Frost. */
-final class SecondMissileMechanic implements AerieMechanic {
+public final class SecondMissileMechanic implements AerieMechanic {
 
     private final MissileKind kind;
 

@@ -8,7 +8,7 @@ import td.tower.TowerTerm;
 import java.util.Set;
 
 /** Last Light: the beam holds the enemy about to leak. */
-final class LastLightMechanic implements BeaconMechanic {
+public final class LastLightMechanic implements BeaconMechanic {
 
     @Override
     public LightSpec refineSpec(LightSpec spec) {

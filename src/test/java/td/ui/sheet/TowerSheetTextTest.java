@@ -8,9 +8,9 @@ import td.fixtures.FakeAbilityMechanic;
 import td.fixtures.FakeTower;
 import td.fixtures.MagazineFixtures;
 import td.fixtures.TowerFixtures;
-import td.fixtures.UpgradePaths;
 import td.fixtures.WorldFixtures;
 import td.stat.DisruptionAura;
+import td.stat.StatModifiers;
 import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.ComposedTower;
@@ -20,14 +20,23 @@ import td.tower.TowerBuffState;
 import td.tower.TowerFactory;
 import td.tower.TowerModifiers;
 import td.tower.TowerStatRow;
+import td.tower.TowerStatus;
 import td.tower.TowerTerm;
 import td.tower.ability.AbilityBar;
 import td.tower.ability.AbilityUnits;
+import td.tower.beacon.LanternMechanic;
+import td.tower.beacon.PrismMechanic;
+import td.tower.mortar.CarpetBombingMechanic;
+import td.tower.mortar.CoatedShellsMechanic;
 import td.tower.mortar.Magazine;
 import td.tower.mortar.MagazineView;
+import td.tower.mortar.MortarMechanic;
 import td.tower.mortar.MortarTower;
+import td.tower.mortar.PayloadMechanic;
 import td.tower.mortar.ShellKind;
 import td.tower.mortar.ShellProfile;
+import td.tower.proc.Proc;
+import td.tower.proc.ProcPayload;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
@@ -49,6 +58,16 @@ import static td.tower.upgrade.MechanicCatalogue.entry;
 
 class TowerSheetTextTest {
 
+    private static final UpgradeNode CARPET_BOMBING = UpgradeNode.of("test.carpet_bombing", "Carpet Bombing", 1);
+    private static final UpgradeNode TAR = UpgradeNode.of("test.tar", "Tar", 1);
+    private static final UpgradeNode NAPALM = UpgradeNode.of("test.napalm", "Napalm", 1);
+    private static final UpgradeNode COATED_SHELLS = UpgradeNode.of("test.coated_shells", "Coated Shells", 1);
+    private static final MechanicCatalogue<MortarMechanic> MORTAR_MECHANICS = MechanicCatalogue.of(
+            entry(CARPET_BOMBING.id(), CarpetBombingMechanic::new),
+            entry(TAR.id(), () -> new PayloadMechanic(ShellKind.TAR)),
+            entry(NAPALM.id(), () -> new PayloadMechanic(ShellKind.NAPALM)),
+            entry(COATED_SHELLS.id(), CoatedShellsMechanic::new));
+
     private final GameWorld world = WorldFixtures.newWorld();
 
     /** As the toolbar builds it: a tower in a throwaway world, never placed, at the live price. */
@@ -58,9 +77,17 @@ class TowerSheetTextTest {
     }
 
     private Tower place(TowerFactory.Type type, int x, int y) {
-        Tower tower = TowerFixtures.tower(type, this.world, x, y);
+        return this.place(TowerFixtures.tower(type, this.world, x, y));
+    }
+
+    private <T extends Tower> T place(T tower) {
         this.world.towers().add(tower);
         return tower;
+    }
+
+    /** A Mortar placed at the corner whose tree is {@code nodes}, every one bought, each bringing its mechanic. */
+    private Tower mortarOwning(UpgradeNode... nodes) {
+        return this.place(TowerFixtures.mortarOwning(this.world, 0, 0, UpgradeTree.of(nodes), MORTAR_MECHANICS));
     }
 
     private static List<String> labels(InfoSheet sheet) {
@@ -123,8 +150,10 @@ class TowerSheetTextTest {
 
     @Test
     void aPrismBeaconsPaneListsTheMarksItsLightCarriesNow() {
-        Tower beacon = this.place(TowerFactory.Type.BEACON, 0, 0);
-        UpgradePaths.buy(beacon, this.world, "Lantern", "Prism");
+        UpgradeNode lantern = UpgradeNode.of("test.lantern", "Lantern", 1);
+        UpgradeNode prism = UpgradeNode.of("test.prism", "Prism", 1);
+        Tower beacon = this.place(TowerFixtures.beaconOwning(this.world, 0, 0, UpgradeTree.of(lantern, prism),
+                MechanicCatalogue.of(entry(lantern.id(), LanternMechanic::new), entry(prism.id(), PrismMechanic::new))));
         InfoSheet empty = TowerSheetText.status(TowerSheetText.liveInspection(beacon));
         this.place(TowerFactory.Type.SNIPER, 1, 0);
 
@@ -172,9 +201,10 @@ class TowerSheetTextTest {
 
     @Test
     void aCountingPerkShowsItsProgress() {
-        Tower sniper = this.place(TowerFactory.Type.SNIPER, 0, 0);
-        UpgradePaths.buy(sniper, this.world, "Fourth Shot");
-        String id = UpgradePaths.named(sniper, "Fourth Shot").id();
+        UpgradeNode counted = UpgradeNode.of("test.counted", "Counted", 1).withProc(Proc.everyNthShot(4,
+                new ProcPayload.GrantStatus(TowerStatus.nextShots(TowerTerm.FOURTH_SHOT, 1, StatModifiers.none()))));
+        Tower sniper = this.place(TowerFixtures.sniperBuying(this.world, 0, 0, counted));
+        String id = counted.id();
 
         InfoSheet sheet = TowerSheetText.status(sniper.inspect().withProgress(List.of(new NodeProgress(id, 2, 4))));
 
@@ -215,8 +245,7 @@ class TowerSheetTextTest {
 
     @Test
     void withCarpetBombingTheStripShowsTheSneakedNormalsAmongTheShellsTheNextFiringSends() {
-        Tower mortar = this.place(TowerFactory.Type.MORTAR, 0, 0);
-        UpgradePaths.buy(mortar, this.world, "Carpet Bombing");
+        Tower mortar = this.mortarOwning(CARPET_BOMBING);
         MortarTower.loadMagazine(mortar, MagazineFixtures.frontedBy(ShellKind.HEAVY, ShellKind.HEAVY, ShellKind.HEAVY));
 
         InfoSheet sheet = TowerSheetText.status(TowerSheetText.liveInspection(mortar));
@@ -238,8 +267,7 @@ class TowerSheetTextTest {
 
     @Test
     void aMortarsPaneShowsItsShellsFrontFirstThenARowPerKindWithItsShareBothOpeningThatKindsSheet() {
-        Tower mortar = this.place(TowerFactory.Type.MORTAR, 0, 0);
-        UpgradePaths.buy(mortar, this.world, "Tar Shell");
+        Tower mortar = this.mortarOwning(TAR);
         MortarTower.loadMagazine(mortar, MagazineFixtures.frontedBy(ShellKind.TAR, ShellKind.HEAVY));
 
         InfoSheet sheet = TowerSheetText.status(TowerSheetText.liveInspection(mortar));
@@ -261,8 +289,7 @@ class TowerSheetTextTest {
 
     @Test
     void withCoatedShellsANormalRightBehindAPayloadShowsThePayloadItCarriesInItsSlotAndItsSheet() {
-        Tower mortar = this.place(TowerFactory.Type.MORTAR, 0, 0);
-        UpgradePaths.buy(mortar, this.world, "Napalm", "Coated Shells");
+        Tower mortar = this.mortarOwning(NAPALM, COATED_SHELLS);
         MortarTower.loadMagazine(mortar, MagazineFixtures.frontedBy(ShellKind.NAPALM, ShellKind.NORMAL, ShellKind.NORMAL));
 
         InfoSheet sheet = TowerSheetText.status(TowerSheetText.liveInspection(mortar));
