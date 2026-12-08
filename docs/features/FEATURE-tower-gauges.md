@@ -81,7 +81,7 @@ the enemy belt together, between On, Selected only and Off.
   every ability charged and no enemy in range, a magazine of plain shells. It appears when that changes.
 - **Tally detail.** The stack that fades next dims over its fade, so the player sees the stacks running down. At 1x
   each full five is one pip and the stacks past it strokes. From 1.5x it is strokes in gates of five, and past the
-  width a gauge may take, a small number replaces them.
+  width a gauge may take, the same pip form replaces them. No digits at any zoom: no text on the board.
 - **One setting, "Board readouts"**, with three modes the `b` key cycles through:
   - **On**: every enemy's belt and every tower's gauge;
   - **Selected only**: the belt of the selected enemy and the gauge of the selected tower, nothing else;
@@ -136,8 +136,8 @@ Out of scope for v1:
 - ✅ **The Scorcher's fuel** is a one-line feature idea; the Fill shape is reserved for it.
 - ✅ A gauge shows **only when it tells something**; an idle tower draws none.
 - ✅ The gauge sits along the **front edge of the footing**.
-- ✅ The tally is **crisp strokes in gates of five**, the fading stack dimmed, a number past the width limit; at 1x
-  its form is Q7's.
+- ✅ The tally is **crisp strokes in gates of five**, the fading stack dimmed, Q7's pip form past the width limit; at 1x
+  its form is Q7's. **No digits at any zoom**: no text on the board.
 - ✅ Q1: the setting starts **On**.
 - ✅ Q2: at 1x the gauges keep **their shapes, smaller**; no beads.
 - ✅ Q3: a full charge pip **lights and holds steady**, and empties the moment it casts; no pulse.
@@ -158,6 +158,6 @@ Out of scope for v1:
   footing. The other gauges hold up at 1x. Pips per five fix it (Q7).
 - The beads at 1x (Q2 B) read as "this tower holds something" and nothing more, like the art does today.
 - The gauge sits clear of the upgrade arrow and the range ring, close beside the refund coin.
-- Even at 2x, thirteen strokes are cramped; the number past the width limit takes them.
+- Even at 2x, thirteen strokes are cramped; the pip form past the width limit takes them.
 - The whole magazine as dots behind the front shell fits under a Mortar at 1x; as shells at 2x it is about the
   footing's width.

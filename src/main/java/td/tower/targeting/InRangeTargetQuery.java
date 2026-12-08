@@ -49,6 +49,17 @@ public final class InRangeTargetQuery implements TargetQuery {
         return new InRangeTargetQuery(at.x(), at.y(), range, enemy -> enemy != center && enemy.validTarget());
     }
 
+    /** Whether any enemy in {@code enemyRegistry} matches, without listing them. */
+    public boolean anyIn(EnemyRegistry enemyRegistry) {
+        float range2 = this.range * this.range;
+        for (EnemyMob e : enemyRegistry.getEnemies()) {
+            if (this.isLegal.test(e) && WithinRange.of(e, this.x, this.y, range2)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     @Override
     public List<EnemyMob> matching(EnemyRegistry enemyRegistry) {
         float range2 = this.range * this.range;

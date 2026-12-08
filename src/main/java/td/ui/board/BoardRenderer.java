@@ -114,6 +114,7 @@ public final class BoardRenderer {
         for (Tower tower : towers) {
             tower.accept(spriteFrameBuilder);
             effectFrameBuilder.add(tower);
+            effectFrameBuilder.addGauge(tower);
         }
         effectFrameBuilder.addTowerlessHexes(this.towerlessHexes.get());
 

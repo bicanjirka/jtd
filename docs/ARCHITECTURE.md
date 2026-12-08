@@ -149,7 +149,7 @@ A builder and the painter of what it describes sit in one package and meet only 
 | `ZoneFrameBuilder` | ground zones as one patch per kind, under everything that stands | — |
 | `EnemyFrameBuilder` | bodies, death fades, overlays | `EnemyMobVisitor` |
 | `TowerSpriteFrameBuilder` | tower look, tier, pose, head heading, upgrade arrow, life (wake, drained, glint, change); towers sinking away | `TowerVisitor` |
-| `TowerEffectFrameBuilder` | beams, blasts, pulses, auras, cones, each through its kind's `*EffectFrameBuilder` | `TowerVisitor` |
+| `TowerEffectFrameBuilder` | beams, blasts, pulses, auras, cones, each through its kind's `*EffectFrameBuilder`; the gauge at a tower's foot (`TowerGaugeFrameBuilder`) | `TowerVisitor` |
 | `ProjectileFrameBuilder` | shells and missiles in flight | a `switch` over the sealed `Projectile` |
 | `PathMarkerFrameBuilder` | the path trail and moving chevrons | geometry only |
 

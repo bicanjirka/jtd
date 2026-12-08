@@ -46,6 +46,11 @@ public record AbilityBar(int cost, AbilityUnits fill) {
         return this.fill.atLeast(AbilityUnits.whole(this.cost));
     }
 
+    /** How far toward one cast's cost it is filled, 0 to 1: 1 once it is ready. */
+    public float readyShare() {
+        return this.isReady() ? 1f : this.fill.inUnits() / this.cost;
+    }
+
     /** After one cast: the cost paid, the rest kept. */
     public AbilityBar afterCast() {
         if (!this.isReady()) {

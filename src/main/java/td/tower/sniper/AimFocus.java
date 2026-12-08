@@ -44,6 +44,11 @@ public final class AimFocus {
         return STACK_TICKS - this.ticksSinceShot;
     }
 
+    /** How far the next stack to fade is through its wait, from 0 right after a shot to 1 as it fades. */
+    public float fadeShare() {
+        return this.ticksSinceShot / (float) STACK_TICKS;
+    }
+
     /** The stacks the next shot is fired under, before its cap. */
     public int stacks() {
         return this.stacks;

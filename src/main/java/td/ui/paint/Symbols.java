@@ -31,7 +31,7 @@ import java.util.function.Consumer;
 public final class Symbols {
 
     /** The fixed light's edge: every symbol's outline leans toward it. */
-    private static final Color EDGE = new Color(0x14161a);
+    public static final Color EDGE = new Color(0x14161a);
     /** The crown's jewel, the warm halo round the upgrade arrow, a char's ember and the strike through a silence. */
     private static final Color JEWEL = new Color(0xe0503c);
     private static final Color WARM = new Color(0xf2c660);

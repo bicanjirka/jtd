@@ -52,6 +52,19 @@ the wave preview opens a tooltip of the stats that enemy type spawns with.
 
 ## Towers and upgrades
 
+A tower whose inner state matters wears a gauge along the front edge of its footing, the exact count of what its art
+shows as mood, and only while it has something to tell:
+
+- **Tally**, the Sniper's Steady Aim stacks: strokes in gates of five, the stack that fades next dimming as its wait
+  runs out. At low zoom, and wherever the strokes would be wider than a gauge may be, a pip per full five and a stroke
+  per stack past it; never digits.
+- **Charge**, a Burst fork's abilities: a pip each, filling as a pie as its Sparks or Souls come in, lit and steady once
+  ready, empty again as it casts. Hidden while every ability is ready and no enemy is in range.
+- **Queue**, the Mortar's whole magazine in firing order, the shells the next firing loads first and larger, each in
+  its kind's colour; shown while it holds any shell but a Normal. At low zoom the queued shells are dots.
+
+The Aerie (its nest shows its missiles), the Beacon, the Obelisk and the Scorcher wear none.
+
 A tower's info pane shows Range, then how it deals damage: a hit tower its Physical or Magic damage (/hit), Fire
 rate (/s) and DPS (/target: damage times fire rate times the average crit, before the target's defences), the Scorcher its
 Flame (/s) and Stream fuel (what one stream pours into an enemy), the Obelisk its damage a second, a placed tower its Wave DPS (what it really

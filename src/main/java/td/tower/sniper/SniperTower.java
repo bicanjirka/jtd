@@ -252,6 +252,11 @@ public final class SniperTower implements TowerKind {
         return this.aim.stacks();
     }
 
+    /** How far the Steady Aim stack that fades next is through its wait, from 0 right after a shot to 1 as it fades. */
+    public float steadyAimFadeShare() {
+        return this.aim.fadeShare();
+    }
+
     /**
      * A node that deepens Steady Aim also says what a stack of it then gives in all and how many it holds, the line's
      * whole rhythm rather than the node's own share of it.

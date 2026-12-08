@@ -26,6 +26,7 @@ import td.tower.TowerStatuses;
 import td.tower.TowerTerm;
 import td.tower.TowerVisitor;
 import td.tower.TurnClock;
+import td.tower.targeting.InRangeTargetQuery;
 import td.tower.targeting.PreferringSelector;
 import td.tower.targeting.RandomSelector;
 import td.tower.targeting.TargetSelector;
@@ -292,6 +293,12 @@ public final class BurstTower implements TowerKind {
     /** Whether an ability it owns is full and waits for a target. */
     public boolean holdsAFullAbility() {
         return BurstCasts.anyReady(this.mechanics.all());
+    }
+
+    /** Whether an enemy it may aim at stands in its range. Game loop only. */
+    public boolean seesAnEnemy() {
+        return InRangeTargetQuery.visible(this.site.centerX(), this.site.centerY(), this.published.stats().rangeReal())
+                .anyIn(this.enemies);
     }
 
     /** The stone the stone node it bought last makes it throw. */

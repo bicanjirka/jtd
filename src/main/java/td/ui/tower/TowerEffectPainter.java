@@ -16,6 +16,7 @@ import td.ui.render.RingDraw;
 import td.ui.render.ShadowDraw;
 import td.ui.render.SpellDraw;
 import td.ui.render.TowerEffectDraw;
+import td.ui.render.TowerGaugeDraw;
 import td.ui.render.TowerLifeDraw;
 import td.ui.render.TowerMomentDraw;
 import td.ui.render.TracerDraw;
@@ -56,6 +57,7 @@ public final class TowerEffectPainter {
             case SpellDraw spell -> this.spells.paint(g2, spell, scale, light);
             case IceWakeDraw wake -> this.strokes.paintIceWake(g2, wake);
             case RefundMarkDraw mark -> TowerGroundPainter.paintRefundCoin(g2, mark);
+            case TowerGaugeDraw gauge -> TowerGaugeArt.paint(g2, gauge, scale);
         }
     }
 }

@@ -15,6 +15,7 @@ import td.tower.sniper.SniperTower;
 import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.render.PlacedDraw;
 import td.ui.render.RefundMarkDraw;
+import td.ui.render.TowerGaugeDraw;
 import td.ui.render.ZonePatchDraw;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
@@ -44,6 +45,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     private final MortarEffectFrameBuilder mortar;
     private final SniperEffectFrameBuilder sniper;
     private final BurstEffectFrameBuilder burst;
+    private final TowerGaugeFrameBuilder gauges = new TowerGaugeFrameBuilder();
     private final EnemyFrameBuilder.HeatSources heat = new EnemyFrameBuilder.HeatSources();
     private final EnemyFrameBuilder.EggCovers covers = new EnemyFrameBuilder.EggCovers();
 
@@ -67,6 +69,16 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
             this.frame.add(new RefundMarkDraw(tower.getBoardX() + this.frame.scale() * REFUND_MARK_X,
                     tower.getBoardY() + this.frame.scale() * REFUND_MARK_Y,
                     Math.max(REFUND_MARK_LEAST, this.frame.scale() * REFUND_MARK_SCALE_FRACTION)));
+        }
+    }
+
+    /** The gauge at {@code tower}'s foot, while it has something to tell. */
+    public void addGauge(Tower tower) {
+        TowerGaugeDraw.Gauge gauge = tower.accept(this.gauges);
+        if (gauge != null) {
+            this.frame.footAt((float) tower.getY());
+            this.frame.add(new TowerGaugeDraw((float) tower.getX(),
+                    (float) tower.getY() + this.frame.scale() * TowerGaugeDraw.TOP_CELLS, gauge));
         }
     }
 

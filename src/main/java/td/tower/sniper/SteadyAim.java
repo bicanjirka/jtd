@@ -60,6 +60,11 @@ final class SteadyAim {
         return Math.min(this.cap(), this.focus.stacks());
     }
 
+    /** How far the stack that fades next is through its wait, 0 to 1. */
+    float fadeShare() {
+        return this.focus.fadeShare();
+    }
+
     /** Whether its focus is full and a hit bonus beyond Steady Aim's own grows with every stack of it. */
     boolean keenAtFullFocus() {
         return this.focus.stacks() >= this.cap()

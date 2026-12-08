@@ -207,12 +207,12 @@ are in `docs/features/shipped/FEATURE-board-look-revamp.md`.
 10. **One motion vocabulary.** A new or changed timed visual eases through `Easing` and lasts a `MomentLength` step;
     older timings move onto the scale when they are next touched.
 11. **Symbols are for the player, not things on the board.** Bars, the cast thread, the rank badge, affix pips, the
-    belt's signs and beads, Silenced's bubble, plus signs, the upgrade arrow, the refund coin and the damage numbers'
-    digits are drawn by `td.ui.paint.Symbols`: flat and facing the viewer, never through the camera angle, in one
-    fixed light of their own with a crisp dark edge, the same on every level. Each is one bold silhouette told by
-    outline and hue at its smallest; a stacking sign fills from below, a quarter a step, full and edged white at its
-    cap. What stands in the world (bodies, fire, towers) takes the angle and the level's light; a Freeze's ice and a
-    shield's egg face the viewer too.
+    belt's signs and beads, Silenced's bubble, plus signs, the upgrade arrow, the refund coin, the damage numbers'
+    digits and a tower's gauge (as tall as a belt sign, `SymbolSize`) are drawn in `td.ui.paint.Symbols`' light: flat
+    and facing the viewer, never through the camera angle, in one fixed light of their own with a crisp dark edge, the
+    same on every level. Each is one bold silhouette told by outline and hue at its smallest; a stacking sign fills
+    from below, a quarter a step, full and edged white at its cap. What stands in the world (bodies, fire, towers)
+    takes the angle and the level's light; a Freeze's ice and a shield's egg face the viewer too.
 
 **Fixed looks.** What stands on the board is lit from the top left and shows its side down the screen; what lies on
 the ground (zone patches, path marks, range circles, a tower's shadow) stays flat. A tower's footing and body never turn:
