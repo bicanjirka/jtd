@@ -1,6 +1,7 @@
 # 0035. Tier IV is an empty tier; the save format stays
 
-- Status: Accepted
+- Status: Retired 2026-12-08: a temporary state; `UpgradeTree.lastGivingTier` holds the rule,
+  and the save format followed [0023](0023-saves-load-only-in-their-own-format.md)
 - Date: 2026-12-02
 
 ## Context

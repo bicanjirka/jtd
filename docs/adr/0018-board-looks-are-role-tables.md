@@ -1,6 +1,6 @@
 # 0018. Board looks are tables per role, not switches in the painter
 
-- Status: Accepted, implemented
+- Status: Accepted
 - Date: 2026-10-28
 
 ## Context

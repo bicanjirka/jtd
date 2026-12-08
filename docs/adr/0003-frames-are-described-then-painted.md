@@ -1,6 +1,6 @@
 # 0003. Frames are described as AWT-free records and painted by one backend; all art is vector
 
-- Status: Accepted
+- Status: Accepted; amended by [0034](0034-a-tower-is-a-painted-work.md)
 - Date: 2026-09-17 (recorded)
 
 ## Context

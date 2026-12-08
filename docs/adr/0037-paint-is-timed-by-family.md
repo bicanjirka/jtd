@@ -1,6 +1,7 @@
 # 0037. Paint is timed by family in the performance harness
 
-- Status: Accepted
+- Status: Retired 2026-12-08: a dev tool's option;
+  `td.PerformanceHarness`'s Javadoc and `docs/ARCHITECTURE.md` §8 hold it
 - Date: 2026-12-02
 
 ## Context

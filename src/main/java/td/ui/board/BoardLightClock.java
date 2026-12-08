@@ -13,8 +13,8 @@ import java.util.Optional;
  * that second shares the one running, so however fast the game runs the board never strobes. A brightening rises and
  * falls over several frames, and lights the board most at the blast, gently far off.
  * <p>
- * The one value the frame build keeps from frame to frame (ADR 0036): no tick stamp can carry a rule set on the wall
- * clock.
+ * The one value the frame build keeps from frame to frame: no tick stamp can carry a rule set on the wall clock, the
+ * painter skips frames and would miss a Nuke's start, and the Mortar must not time a visual.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class BoardLightClock {

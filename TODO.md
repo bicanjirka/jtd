@@ -80,8 +80,8 @@ share a row where two families already paint the same tone; render the art sheet
 
 ### Paint families over their share at 2x
 
-**Where:** `td.PerformanceHarness --shares` times the 2x paint by family against shares that add up to the 16 ms gate
-(ADR 0037). Every gate holds on every loadout (`docs/plans/shipped/visual-revamp-perf-log.md`, B4), but some families take
+**Where:** `td.PerformanceHarness --shares` times the 2x paint by family against shares that add up to the 16 ms gate.
+Every gate holds on every loadout (`docs/plans/shipped/visual-revamp-perf-log.md`, B4), but some families take
 more than their share: the Nuke's fire (9.6 of 3.5 on `nukes`), the Stormcaller's shock with its three live arcs a
 shocked enemy (shots 6.8 on `only=BURST`), the Mortar's shells and blasts (5.5), heat coats and crowds on the
 Scorcher's and Aerie's boards and the full board (enemies 4.9, 5.7 and 4.4 of 4.0), the Beacon's works on its board

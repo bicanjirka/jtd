@@ -1,6 +1,6 @@
 # 0026. Each level has its own light
 
-- Status: Accepted
+- Status: Retired 2026-12-08: a look's rule; `docs/UI.md` §8 and `SceneLight` hold it
 - Date: 2026-11-25
 
 ## Context

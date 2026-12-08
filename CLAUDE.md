@@ -4,7 +4,8 @@ Swing tower-defense game. This codebase is yours: what it's for and how it's bui
 and you'll keep building on it.
 Before a structural choice (a new type, package, interface, listener, switch, parameter, state
 field or text format), read `docs/DESIGN.md`. Before reversing a structure, check `docs/adr/` for
-the decision behind it. `docs/ARCHITECTURE.md` is an overview of the system as it is now; `docs/DESIGN.md` §2
+the decision behind it, and supersede or retire that record in the same commit; a new record passes the test in
+`docs/adr/README.md`. `docs/ARCHITECTURE.md` is an overview of the system as it is now; `docs/DESIGN.md` §2
 maps the packages.
 
 ```bash

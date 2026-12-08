@@ -185,10 +185,9 @@ A builder and the painter of what it describes sit in one package and meet only 
   published. `AsciiBoardRenderer` is a real second backend, which keeps the seam honest.
 - The live enemy info sheet is built with the frame and travels in it.
 - Records: [0003](adr/0003-frames-are-described-then-painted.md),
-  [0018](adr/0018-board-looks-are-role-tables.md) (looks as tables per role), [0026](adr/0026-each-level-has-its-own-light.md), [0027](adr/0027-the-presentation-times-its-moments.md),
+  [0018](adr/0018-board-looks-are-role-tables.md) (looks as tables per role), [0027](adr/0027-the-presentation-times-its-moments.md),
+  [0029](adr/0029-the-board-paints-by-height-then-depth.md),
   [0033](adr/0033-beings-are-painted-by-one-hand.md) (one painter and kept pictures for every being),
-  [0034](adr/0034-a-tower-is-a-painted-work.md) (a tower as a work in kept layers, its life derived in the frame build),
-  [0036](adr/0036-the-nuke-light-is-kept-on-the-wall-clock.md), [0037](adr/0037-paint-is-timed-by-family.md),
   [0038](adr/0038-kept-pictures-belong-to-their-painter.md) (kept pictures are the painter's).
 
 ## 6. Levels and paths
@@ -251,11 +250,10 @@ flowchart LR
 - **Previews.** The `run-jtd` skill's `PreviewBoard` and `PreviewEnemy` render a board or an enemy
   to PNG, headless.
 - Logs: one file per run under `logs/`. Tests log quietly.
-- Records: [0010](adr/0010-balance-is-measured-by-players.md),
+- Records: [0039](adr/0039-balance-is-measured-in-stages-on-one-scale.md),
   [0021](adr/0021-a-wave-starts-from-its-save.md),
-  [0016](adr/0016-upgrade-node-ids-are-permanent.md),
-  [0009](adr/0009-logging-and-one-fatal-boundary.md),
-  [0037](adr/0037-paint-is-timed-by-family.md).
+  [0023](adr/0023-saves-load-only-in-their-own-format.md),
+  [0009](adr/0009-logging-and-one-fatal-boundary.md).
 
 ## 9. Rules and documents
 

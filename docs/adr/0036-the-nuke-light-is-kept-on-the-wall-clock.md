@@ -1,6 +1,7 @@
 # 0036. A Nuke's light is kept on the wall clock by the board renderer
 
-- Status: Accepted
+- Status: Retired 2026-12-08: a deviation inside one class;
+  `BoardLightClock`'s Javadoc and `BoardLightClockTest` hold it
 - Date: 2026-12-02
 
 ## Context

@@ -1,6 +1,6 @@
 # 0010. Balance is measured by headless players on the real level
 
-- Status: Accepted
+- Status: Superseded by [0039](0039-balance-is-measured-in-stages-on-one-scale.md)
 - Date: 2026-09-17 (recorded; the players came later)
 
 ## Context

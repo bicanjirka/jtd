@@ -469,8 +469,9 @@ number, not on a guess.
 3. The package `CLAUDE.md` it governs, if it is local and an edit can break it.
 4. Root `CLAUDE.md`, if every edit needs it.
 5. This guide, if it is about choosing a design.
-6. A decision record in `docs/adr/`, for why one specific structure was chosen. `ARCHITECTURE.md`
-   only describes the current shape.
+6. A decision record in `docs/adr/`, for why a structure that binds more than the change making it was
+   chosen, when none of the above can hold the reason (its README has the test). `ARCHITECTURE.md` only
+   describes the current shape.
 
 A `CLAUDE.md` line is the most expensive of these: it is read on every change to its package and
 enforced by none. So it holds a constraint, in a line or two. How a mechanism works is a Javadoc on

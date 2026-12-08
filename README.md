@@ -55,8 +55,9 @@ The full controls are in [`docs/GAMEPLAY.md`](docs/GAMEPLAY.md#controls).
 - **Runs reproduce.** A tick always runs in the same order, randomness comes from an injected seeded
   source, and whatever the simulation iterates keeps a fixed order. A save between waves replays the
   next wave tick for tick ([0021](docs/adr/0021-a-wave-starts-from-its-save.md)).
-- **Balance is measured, not guessed.** Simulated players play every level headlessly over many seeds,
-  and each margin is reported with its 95% interval ([0010](docs/adr/0010-balance-is-measured-by-players.md)).
+- **Balance is measured, not guessed.** Enemies, towers and waves are measured headless on one scale, prices are
+  computed from what towers hold, and a player that tries before it buys checks that a level can be cleared with no
+  leak while bare towers alone lose ([0039](docs/adr/0039-balance-is-measured-in-stages-on-one-scale.md)).
 - **A performance budget with a harness that checks it.** `td.PerformanceHarness` fills the level with
   the most buildable cells with towers and fails when the 99th-percentile tick, frame build or paint goes over budget.
 

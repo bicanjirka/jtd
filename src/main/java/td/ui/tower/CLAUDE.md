@@ -1,6 +1,6 @@
 # `td.ui.tower`
 
-- A tower is a painted work (ADR 0034): a pure `WorkDesign` builds a `Work` (body, head, front, lamps, anchors) from a
+- A tower is a painted work: a pure `WorkDesign` builds a `Work` (body, head, front, lamps, anchors) from a
   `WorkPose`, and `WorkSprites` paints it from kept pictures in fixed layers. A look's family is one `*Works` file
   (`SniperWorks`, `BurstWorks`, ...) whose `designs()` maps its `TowerLook`s to designs; `TowerWorks` lists the
   families, one line each, and a look drawn by none or by two throws at start-up.
@@ -15,8 +15,9 @@
   `TowerBodyLooks`, both sent on by `TowerSpriteFrameBuilder`'s visit method): a new cue is a `TowerCue` constant, an
   identity a `TowerLook` row. What every tower shows (awake, jammed, a glint, a pick's change) is
   `TowerLife`; never a field for one tower on `TowerSpriteDraw`, a new draw record, or a painter branch for one tower.
-- Life is derived in the frame build from facts the domain stamps with a tick: wake, rise and glint run on the tick
-  clock over `MomentLength` windows; lamp breath, wind, a frenzied shake and a sold tower's sinking on the wall clock.
+- Life is derived in the frame build from facts the domain stamps with a tick, never a state the domain keeps
+  (gameplay never branches on it): wake, rise and glint run on the tick clock over `MomentLength` windows; lamp
+  breath, wind, a frenzied shake and a sold tower's sinking on the wall clock.
 - Every kept picture of a work comes from the `BeingPictures` `WorkSprites` keeps in the painter's `KeptPictures`; a
   board paint draws first sights from one allowance with the enemies'. A lamp is a `LampArt` stamp, in strength
   steps, never a gradient per frame.
