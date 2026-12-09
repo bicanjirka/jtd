@@ -9,10 +9,11 @@ import java.util.List;
 
 /**
  * The Magma ({@code magma}): the fire-proof counterpart of the Yeti, slow and heavy. It cannot burn, resists magic
- * heavily and almost never takes a crit, but whatever holds it back holds it far longer, less so with rank. From Soldier, once badly hurt, it wards the enemies around it against magic; from Veteran, nearly dead, it
- * turns almost proof against hits, crits and debuffs for a while, and it leaves pools of molten rock behind it that mend
- * whatever stands in them, until it is too hurt to keep up. As a Champion it keeps its ward to itself and its pools run
- * hotter and longer.
+ * heavily and almost never takes a crit, but whatever holds it back holds it far longer, less so with rank. From Soldier,
+ * once badly hurt, it wards the enemies around it against magic; from Veteran, nearly dead, it turns almost proof
+ * against hits, crits and debuffs for a while, and it leaves pools of molten rock behind it that mend whatever stands in
+ * them, until it is too hurt to keep up. As a Champion Soulfire cannot burn it, it keeps its ward to itself, and its
+ * pools run hotter and longer and harden what stands in them against magic.
  */
 final class MagmaEnemy {
 
@@ -37,18 +38,20 @@ final class MagmaEnemy {
                         RankGrowth.stepped(360, 842, 2012, 3684).paying(5, 8, 17, 28))
                 .thenAt(Rank.SOLDIER, e -> e
                         .withMagicResist(75f)
-                        .withTenacity(0f)
+                        .withTenacity(-40f)
                         .withAdditionalAbilities(List.of(spellWard(30))))
                 .thenAt(Rank.VETERAN, e -> e
                         .withMagicResist(100f)
+                        .withTenacity(-35f)
                         .withAdditionalAbilities(List.of(spellWard(50), lastStand(), pool(1f, 0.75f, 0.5f))))
                 .thenAt(Rank.ELITE, e -> e
-                        .withStats(10f, 135f, 0f, 0f, 10f, 0f, 85f, 15f)
+                        .withStats(10f, 135f, 0f, 0f, 10f, -30f, 85f, 15f)
                         .withAdditionalAbilities(List.of(pool(1.66f, 0.85f, 0.5f))))
                 .thenAt(Rank.CHAMPION, e -> e
-                        .withStats(25f, 200f, 4f, 2f, 10f, 0f, 95f, 20f)
+                        .withStats(25f, 200f, 4f, 2f, 10f, -25f, 95f, 20f)
+                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SOULFIRE))))
                         .withoutAbility("spellWard")
-                        .withAdditionalAbilities(List.of(pool(4f, 1f, 0.25f))))
+                        .withAdditionalAbilities(List.of(hardeningPool(4f, 1f, 0.25f))))
                 .build());
     }
 
@@ -58,6 +61,14 @@ final class MagmaEnemy {
                 new PeriodicTrigger(Math.round(POOL_INTERVAL_SECONDS * TickRate.TICKS_PER_SECOND), stopsBelowHealth),
                 LeaveZoneAction.healingGround(radiusCells, Math.round(POOL_LIFETIME_SECONDS * TickRate.TICKS_PER_SECOND),
                         pointsPerTick)));
+    }
+
+    /** Its pool as a Champion's: it hardens what stands in it against magic as well as mending it. */
+    private static IdentifiedAbility hardeningPool(float pointsPerTick, float radiusCells, float stopsBelowHealth) {
+        return IdentifiedAbility.named("pool", new Ability(AbilityTerm.HARDENING_POOL,
+                new PeriodicTrigger(Math.round(POOL_INTERVAL_SECONDS * TickRate.TICKS_PER_SECOND), stopsBelowHealth),
+                LeaveZoneAction.hardeningGround(radiusCells,
+                        Math.round(POOL_LIFETIME_SECONDS * TickRate.TICKS_PER_SECOND), pointsPerTick)));
     }
 
     /** Once badly hurt: magic resist for the other enemies near it. */

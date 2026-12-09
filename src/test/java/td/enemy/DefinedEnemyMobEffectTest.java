@@ -297,6 +297,24 @@ class DefinedEnemyMobEffectTest {
     }
 
     @Test
+    void aWitherHoldsBackTheRegenerationATraitGivesUntilItEnds() {
+        GameWorld context = newContext();
+        context.setPath(LevelFixtures.straightPath(1, 0, 100));
+        EnemyMob enemy = EnemyFixtures.liveMob(context, EnemyDefinition.of("mending", "Mending", 100_000, 5, 0f,
+                BodyArchetype.CIRCLE).withTraits(List.of(new RegenerationTrait(20f))));
+        enemy.doDamage(Damage.physical(40_000));
+        enemy.applyEffect(Effect.withered(10, DamageSink.none()));
+        int damaged = enemy.getHealth();
+
+        this.walk(enemy, 5);
+        int withered = enemy.getHealth();
+        this.walk(enemy, 10);
+
+        assertThat(withered).isEqualTo(damaged);
+        assertThat(enemy.getHealth()).isGreaterThan(damaged);
+    }
+
+    @Test
     void theRegenerationBreakdownEndsAtWhatATickRestoresWithSpiritAsItsOwnLine() {
         GameWorld context = newContext();
         DefinedEnemyMob enemy = EnemyFixtures.liveMob(context, EnemyFixtures.simpleDefinition("blessed").withSpirit(60f));

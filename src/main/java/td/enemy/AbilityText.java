@@ -13,6 +13,7 @@ import td.effect.ShieldTemplate;
 import td.effect.SpellproofTemplate;
 import td.effect.SprintTemplate;
 import td.effect.UnyieldingTemplate;
+import td.effect.WitherTemplate;
 import td.stat.DisruptionAura;
 import td.term.TermNumbers;
 import td.term.TermText;
@@ -129,6 +130,7 @@ final class AbilityText {
                     .plus(lasting(invisible.durationTicks()));
             case CrackTemplate crack -> TermText.of(EffectKind.CRACKED)
                     .plus(" of " + TermNumbers.number(crack.stacks()) + " stacks" + lasting(EffectKind.CRACKED_TICKS));
+            case WitherTemplate wither -> TermText.of(EffectKind.WITHERED).plus(lasting(wither.durationTicks()));
         };
     }
 

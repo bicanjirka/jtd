@@ -1,16 +1,23 @@
 package td.enemy;
 
+import td.effect.Cleanse;
 import td.effect.EffectKind;
 import td.effect.HealTemplate;
+import td.effect.WitherTemplate;
+import td.util.TickRate;
 
 import java.util.List;
 
 /**
  * The Salamander ({@code salamander}): immune to burn, so a Scorcher-only defence does nothing; Soulfire still burns
- * it. It regrows what it loses, faster with rank; from Veteran its hide hardens against whichever damage type the
- * level has dealt most and it shakes off what holds it back sooner, and from Elite it sheds its wounds once badly hurt.
+ * it. It regrows what it loses, faster with rank, but it is cold-blooded: a freeze stops the regrowth while it holds and
+ * a moment after. From Veteran its hide hardens against whichever damage type the level has dealt most and it shakes
+ * off what holds it back sooner, and from Elite it sheds its wounds once badly hurt; a Champion also molts once, badly
+ * hurt, and leaves every debuff and hex in the old skin.
  */
 final class SalamanderEnemy {
+
+    private static final float TORPOR_SECONDS = 2f;
 
     private SalamanderEnemy() {
     }
@@ -21,7 +28,8 @@ final class SalamanderEnemy {
                                 .withDescription("A fire-proof walker that slowly regrows what it loses.")
                                 .withIdentifiedTraits(List.of(
                                         IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.BURN)),
-                                        regrowth(3f))),
+                                        regrowth(3f)))
+                                .withAbilities(List.of(torpor())),
                         RankGrowth.stepped(164, 501, 1259, 4698).paying(5, 8, 15, 25))
                 .thenAt(Rank.VETERAN, e -> e
                         .withTenacity(10f)
@@ -32,9 +40,9 @@ final class SalamanderEnemy {
                         .withAdditionalTraits(List.of(regrowth(7f), hide(85f)))
                         .withAdditionalAbilities(List.of(shed(11f))))
                 .thenAt(Rank.CHAMPION, e -> e
-                        .withStats(35f, 35f, 5f, 5f, 25f, 50f, 25f, 30f)
-                        .withAdditionalTraits(List.of(regrowth(11f), hide(95f)))
-                        .withAdditionalAbilities(List.of(shed(17f))))
+                        .withStats(35f, 35f, 5f, 5f, 25f, 60f, 25f, 30f)
+                        .withAdditionalTraits(List.of(regrowth(15f), hide(95f)))
+                        .withAdditionalAbilities(List.of(shed(17f), molt())))
                 .build());
     }
 
@@ -45,6 +53,19 @@ final class SalamanderEnemy {
 
     private static IdentifiedTrait regrowth(float pointsPerSecond) {
         return IdentifiedTrait.named("regrowth", new RegenerationTrait(pointsPerSecond));
+    }
+
+    /** Cold-blooded: each freeze that lands withers it, so it stops regrowing while held and a moment after. */
+    private static Ability torpor() {
+        return new Ability(AbilityTerm.TORPOR, new OnFreezeTrigger(),
+                new ApplyEffectAction(new WitherTemplate(Math.round(TORPOR_SECONDS * TickRate.TICKS_PER_SECOND)),
+                        new SelfTarget()));
+    }
+
+    /** Once badly hurt, once: the old skin comes off with every debuff and hex on it. */
+    private static IdentifiedAbility molt() {
+        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.MOLT, new HealthThresholdTrigger(0.4f),
+                new CleanseAction(new SelfTarget(), Cleanse.everyDebuff())).withCast(CastTime.walking(10)));
     }
 
     private static IdentifiedAbility shed(float perTick) {

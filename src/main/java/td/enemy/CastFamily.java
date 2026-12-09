@@ -10,6 +10,7 @@ import td.effect.ShieldTemplate;
 import td.effect.SpellproofTemplate;
 import td.effect.SprintTemplate;
 import td.effect.UnyieldingTemplate;
+import td.effect.WitherTemplate;
 
 /** What kind of thing an ability does, as the player reads its wind-up and its release. */
 public enum CastFamily {
@@ -52,7 +53,7 @@ public enum CastFamily {
             case HealTemplate _ -> HEAL;
             case ShieldTemplate _ -> WARD;
             case SprintTemplate _, SpellproofTemplate _, ResolveTemplate _, UnyieldingTemplate _, InvisibleTemplate _,
-                 EnGardeTemplate _, CrackTemplate _ -> BOON;
+                 EnGardeTemplate _, CrackTemplate _, WitherTemplate _ -> BOON;
         };
     }
 }

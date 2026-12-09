@@ -2,6 +2,7 @@ package td.enemy;
 
 import td.effect.EffectKind;
 import td.effect.HealTemplate;
+import td.stat.DisruptionAura;
 
 import java.util.List;
 
@@ -9,7 +10,8 @@ import java.util.List;
  * The Yeti ({@code yeti}): immune to freeze and chill, so an Aerie-only defence fails; Dazed still stops
  * it. Its fur turns blows far better than magic, more with rank; from Soldier it takes heals well; from Veteran the fur
  * blunts a little of every hit, it shakes off what slows it sooner, crits glance off it more and it hunkers down and
- * heals once badly hurt.
+ * heals once badly hurt. A Champion shakes off what holds it far sooner, and its cold breath jams the towers near it
+ * while it passes.
  */
 final class YetiEnemy {
 
@@ -37,7 +39,8 @@ final class YetiEnemy {
                         .withStats(65f, 20f, 2f, 2f, 0f, 20f, 25f, 60f)
                         .withAdditionalAbilities(List.of(hunker(8f))))
                 .thenAt(Rank.CHAMPION, e -> e
-                        .withStats(100f, 25f, 3f, 3f, 0f, 33f, 50f, 75f)
+                        .withStats(100f, 25f, 3f, 3f, 0f, 60f, 50f, 75f)
+                        .withDisruption(new DisruptionAura(3.125f, 0.35f, 0.7f))
                         .withAdditionalAbilities(List.of(hunker(32f))))
                 .build());
     }

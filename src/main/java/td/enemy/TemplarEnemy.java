@@ -1,5 +1,7 @@
 package td.enemy;
 
+import td.effect.Cleanse;
+import td.effect.EffectKind;
 import td.effect.ShieldTemplate;
 
 import java.util.List;
@@ -7,9 +9,14 @@ import java.util.List;
 /**
  * The Templar ({@code templar}): magic barely touches it, and it has little armor, so physical damage handles it
  * nearly as it handles a Walker. From Soldier its ward also blunts every small magic hit; from Veteran it slowly heals
- * and raises a shield against magic, holding until broken, once badly hurt.
+ * and raises a shield against magic, holding until broken, once badly hurt. A Champion cannot be Dazed and shakes off
+ * what holds it far sooner; every few seconds it lifts the strongest debuff from each ally near it, and as it dies it
+ * leaves each of them a shield against magic like its own.
  */
 final class TemplarEnemy {
+
+    private static final float CHAMPION_BULWARK = 880f;
+    private static final float BLESSING_RADIUS_CELLS = 3f;
 
     private TemplarEnemy() {
     }
@@ -32,14 +39,28 @@ final class TemplarEnemy {
                         .withAdditionalAbilities(List.of(bulwark(480f)))
                         .withAdditionalTraits(List.of(regeneration(8f))))
                 .thenAt(Rank.CHAMPION, e -> e
-                        .withStats(30f, 220f, 0f, 25f, 0f, 25f, 20f, 45f)
-                        .withAdditionalAbilities(List.of(bulwark(880f)))
-                        .withAdditionalTraits(List.of(regeneration(16f))))
+                        .withStats(30f, 220f, 0f, 25f, 0f, 60f, 20f, 45f)
+                        .withAdditionalAbilities(List.of(bulwark(CHAMPION_BULWARK), dispel(), martyr(CHAMPION_BULWARK)))
+                        .withAdditionalTraits(List.of(regeneration(16f),
+                                IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.DAZED)))))
                 .build());
     }
 
     private static IdentifiedTrait regeneration(float pointsPerSecond) {
         return IdentifiedTrait.named("regeneration", new RegenerationTrait(pointsPerSecond));
+    }
+
+    /** Lifts the whole of the strongest debuff from each ally near it, casting on the move. */
+    private static IdentifiedAbility dispel() {
+        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.DISPEL, new PeriodicTrigger(100),
+                new CleanseAction(new RadiusTarget(BLESSING_RADIUS_CELLS), Cleanse.strongestDebuff()))
+                .withCast(CastTime.walking(20)));
+    }
+
+    /** As it dies: each ally near it takes up a shield against magic like its own. */
+    private static IdentifiedAbility martyr(float points) {
+        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.MARTYR, new OnDeathTrigger(),
+                new ApplyEffectAction(ShieldTemplate.magicOnlyUntilBroken(points), new RadiusTarget(BLESSING_RADIUS_CELLS))));
     }
 
     /** The shield against magic it raises once badly hurt. */

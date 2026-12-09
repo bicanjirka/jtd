@@ -1,5 +1,6 @@
 package td.enemy;
 
+import td.effect.Cleanse;
 import td.effect.HealTemplate;
 import td.effect.ShieldTemplate;
 
@@ -9,7 +10,8 @@ import java.util.List;
  * The Mender ({@code mender}): heals the allies near it and takes heals well itself (its spirit grows with rank); from
  * Soldier it heals itself when left alone; from Veteran it leaves a last blessing of healing and a shield on the allies
  * around it when it dies; from Elite its robe adapts to whichever damage type the level deals most; as a Champion the blessing
- * is a heal alone, and a far greater one.
+ * is a heal alone, and a far greater one, it shakes off what holds it sooner, and every few seconds it casts on the move
+ * to lift a stack of its strongest debuff.
  */
 final class MenderEnemy {
 
@@ -37,9 +39,10 @@ final class MenderEnemy {
                         .withAdditionalAbilities(List.of(heal(2f, 80), selfHeal(5f), lastRites(11.75f, 40),
                                 lastWard(350f))))
                 .thenAt(Rank.CHAMPION, e -> e
-                        .withStats(40f, 40f, 0f, 5f, 5f, 0f, 40f, 100f)
+                        .withStats(40f, 40f, 0f, 5f, 5f, 60f, 40f, 100f)
                         .withoutAbility("lastWard")
-                        .withAdditionalAbilities(List.of(heal(4.8f, 80), selfHeal(10f), lastRites(9.6f, 100))))
+                        .withAdditionalAbilities(List.of(heal(4.8f, 80), selfHeal(10f), lastRites(9.6f, 100),
+                                cleanse())))
                 .build());
     }
 
@@ -53,6 +56,12 @@ final class MenderEnemy {
     private static IdentifiedAbility selfHeal(float perTick) {
         return IdentifiedAbility.named("selfHeal", new Ability(AbilityTerm.RECOVER, new TimeSinceLastHitTrigger(100),
                 new ApplyEffectAction(new HealTemplate(perTick, 100), new SelfTarget())).withCast(CastTime.walking(10)));
+    }
+
+    /** Lifts a stack of its own strongest debuff, casting on the move; a clean Mender lifts nothing. */
+    private static IdentifiedAbility cleanse() {
+        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.CLEANSE, new PeriodicTrigger(60),
+                new CleanseAction(new SelfTarget(), Cleanse.strongestStack())).withCast(CastTime.walking(20)));
     }
 
     /** The heal it leaves on the allies around it as it dies. */
