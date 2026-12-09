@@ -16,7 +16,7 @@ public enum TraitTerm implements Term {
     CRUMBLE("Crumble", "comes apart on its own, so what holds it back wears it down"),
     AIRBORNE("Airborne", "floats over the ground: fire, tar, frost and fallout on it don't reach it"),
     SURE_FOOTED("Sure-footed", "tar and frost on the ground hurt it but can't hold it"),
-    UNSTOPPABLE("Unstoppable", "can't be slowed or stopped while its magic shield holds"),
+    UNSTOPPABLE("Unstoppable", "can't be slowed or stopped while a shield holds on it"),
     TEMPERED("Tempered", "each crit it survives toughens it against the next");
 
     private final String title;

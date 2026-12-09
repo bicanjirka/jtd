@@ -1,5 +1,6 @@
 package td.enemy;
 
+import td.effect.EnGardeTemplate;
 import td.effect.InvisibleTemplate;
 import td.effect.SprintTemplate;
 
@@ -8,7 +9,8 @@ import java.util.List;
 /**
  * The Skirmisher ({@code skirmisher}): nimble enough to dodge aimed shots and hard to catch cleanly, so crits land
  * softer on it and slows slip off it sooner; from Soldier it sprints off after every dodge, from Elite it gets harder
- * to hit the more it is hurt, and as a Champion it vanishes for a moment after every dodge.
+ * to hit the more it is hurt, and as a Champion it vanishes for a moment after every dodge and, once badly hurt, stands
+ * still to take a stance that leaves it far harder to hit.
  */
 final class SkirmisherEnemy {
 
@@ -33,11 +35,17 @@ final class SkirmisherEnemy {
                         .withStats(30f, 30f, 0f, 0f, 80f, 30f, 20f, 40f)
                         .withAdditionalTraits(List.of(skittish(100f))))
                 .thenAt(Rank.CHAMPION, e -> e
-                        .withStats(45f, 30f, 0f, 0f, 95f, 40f, 30f, 60f)
+                        .withStats(45f, 30f, 0f, 0f, 95f, 60f, 30f, 60f)
                         .withAdditionalTraits(List.of(skittish(250f)))
                         .withAdditionalAbilities(List.of(IdentifiedAbility.anonymous(new Ability(AbilityTerm.VANISH, new OnDodgeTrigger(),
-                                new ApplyEffectAction(new InvisibleTemplate(15), new SelfTarget()))))))
+                                new ApplyEffectAction(new InvisibleTemplate(15), new SelfTarget()))), enGarde())))
                 .build());
+    }
+
+    /** Once badly hurt it stops to take its stance, and is far harder to hit from then on. */
+    private static IdentifiedAbility enGarde() {
+        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.EN_GARDE, new HealthThresholdTrigger(0.5f),
+                new ApplyEffectAction(new EnGardeTemplate(), new SelfTarget())).withCast(CastTime.focused(15)));
     }
 
     /** Agility has no ceiling: dodging only nears certainty, so a large maximum is a steep climb, not a wall. */

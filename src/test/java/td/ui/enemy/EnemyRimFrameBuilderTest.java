@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
+import td.effect.EnGardeTemplate;
 import td.enemy.EnemyMob;
 import td.fixtures.EnemyFixtures;
 import td.ui.render.EnemyRimDraw;
@@ -22,6 +23,7 @@ class EnemyRimFrameBuilderTest {
 
     private static final Map<EffectKind, Supplier<Effect>> BOONS = Map.of(
             EffectKind.UNYIELDING, () -> Effect.unyielding(100, DamageSink.none()),
+            EffectKind.EN_GARDE, () -> new EnGardeTemplate().toEffect(DamageSink.none()),
             EffectKind.HASTENED, () -> Effect.hastened(100, DamageSink.none()),
             EffectKind.SPELLPROOF, () -> Effect.spellproof(1),
             EffectKind.RESOLVE, () -> Effect.resolve(1, 100, DamageSink.none()),

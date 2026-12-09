@@ -21,6 +21,7 @@ import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -358,6 +359,22 @@ class DefinedEnemyMobEffectTest {
         assertThat(enemy.canBeTargeted()).isFalse();
         assertThat(enemy.isHidden()).isTrue();
         assertThat(enemy.validTarget()).isTrue();
+    }
+
+    @Test
+    void aShieldedImmunityKeepsItsKindsOutOnlyWhileAShieldHolds() {
+        DefinedEnemyMob enemy = EnemyFixtures.liveMob(newContext(), EnemyFixtures.simpleDefinition("warded")
+                .withTraits(List.of(new ShieldedImmunityTrait(TraitTerm.UNSTOPPABLE, Set.of(EffectKind.CHILL)))));
+        enemy.applyEffect(Effect.shield(DamageUnits.ofPoints(50f), 10, DamageSink.none()));
+
+        enemy.applyEffect(Effect.chill(0.5f, 100, DamageSink.none()));
+        enemy.applyEffect(Effect.anchored(100, DamageSink.none()));
+        boolean chilledWhileShielded = enemy.activeEffectKinds().contains(EffectKind.CHILL);
+        this.ticksUnder(enemy, EffectKind.SHIELD);
+        enemy.applyEffect(Effect.chill(0.5f, 100, DamageSink.none()));
+
+        assertThat(chilledWhileShielded).isFalse();
+        assertThat(enemy.activeEffectKinds()).contains(EffectKind.CHILL, EffectKind.ANCHORED);
     }
 
     /** Stands in for a reveal: sets stealth to zero, which beats invisibility's one. */

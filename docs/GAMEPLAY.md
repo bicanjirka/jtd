@@ -249,6 +249,7 @@ every sign uncapped, and each effect as an icon whose tooltip says what it does.
 | Soulfire | Affliction | Debuff | A pool of fuel that it deals in full, faster the more it holds: 100 in 4 s, four times that in twice the time; fuel adds up whoever gives it, with no cap, and Tenacity shrinks it as it comes in, its own beside Burn and Poison; it adds a stack of Scorch and Sicken every 0.5 s while it lasts, and every tower can see and aim at it. |
 | Sprint | Boon | Buff | Move speed +60%. |
 | Hasten | Boon | Buff | Move speed and Cast speed x2; Freeze and Daze still stop it. |
+| En Garde | Boon | Buff | Agility +100 until it dies. |
 | Resolve | Boon | Buff | Each stack: Physical damage taken and Magic damage taken -1%, held at as many stacks as the ally that gives it has to give; away from it, it loses a stack every 1 s. |
 
 ### Tower terms

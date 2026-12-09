@@ -2,13 +2,15 @@ package td.enemy;
 
 import td.effect.ShieldTemplate;
 import td.effect.SprintTemplate;
+import td.util.TickRate;
 
 import java.util.List;
 
 /**
  * The Courier ({@code courier}): very fast, fragile and a little nimble, and pays well for the tower that catches it.
  * With rank it gets nimbler and shakes off slows sooner; from Veteran it bolts when first hit, from Elite each dodge
- * raises a brief shield, and as a Champion each dodge also sends it sprinting off.
+ * raises a brief shield, and as a Champion each dodge also sends it sprinting off and drops a parcel that sends the
+ * next enemy to walk over it sprinting too.
  */
 final class CourierEnemy {
 
@@ -30,8 +32,8 @@ final class CourierEnemy {
                         .withStats(15f, 25f, 0f, 2f, 55f, 35f, 20f, 25f)
                         .withAdditionalAbilities(List.of(parry())))
                 .thenAt(Rank.CHAMPION, e -> e
-                        .withStats(30f, 55f, 0f, 5f, 70f, 55f, 45f, 45f)
-                        .withAdditionalAbilities(List.of(sidestep())))
+                        .withStats(30f, 55f, 0f, 5f, 70f, 70f, 45f, 45f)
+                        .withAdditionalAbilities(List.of(sidestep(), droppedParcel())))
                 .build());
     }
 
@@ -45,6 +47,12 @@ final class CourierEnemy {
     private static IdentifiedAbility parry() {
         return IdentifiedAbility.anonymous(new Ability(AbilityTerm.PARRY, new OnDodgeTrigger(),
                 new ApplyEffectAction(new ShieldTemplate(45, 60), new SelfTarget())));
+    }
+
+    /** A parcel left on the path at each dodge, for whoever walks over it next. */
+    private static IdentifiedAbility droppedParcel() {
+        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.DROPPED_PARCEL, new OnDodgeTrigger(),
+                LeaveZoneAction.parcel(0.5f, Math.round(8 * TickRate.TICKS_PER_SECOND), Math.round(3 * TickRate.TICKS_PER_SECOND))));
     }
 
     private static IdentifiedAbility sidestep() {

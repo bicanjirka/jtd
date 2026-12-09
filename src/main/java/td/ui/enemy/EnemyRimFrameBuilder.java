@@ -15,7 +15,7 @@ final class EnemyRimFrameBuilder {
      * The boons, the one that changes most what a tower can do to its carrier first: a body wears one rim, so two would
      * never read apart.
      */
-    static final List<EffectKind> BOONS_STRONGEST_FIRST = List.of(EffectKind.UNYIELDING, EffectKind.HASTENED,
+    static final List<EffectKind> BOONS_STRONGEST_FIRST = List.of(EffectKind.UNYIELDING, EffectKind.EN_GARDE, EffectKind.HASTENED,
             EffectKind.SPELLPROOF, EffectKind.RESOLVE, EffectKind.SPRINTING);
 
     private EnemyRimFrameBuilder() {

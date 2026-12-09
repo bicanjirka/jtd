@@ -5,6 +5,7 @@ import td.damage.DamageUnits;
 import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
+import td.effect.EnGardeTemplate;
 import td.stat.DisruptionAura;
 import td.stat.StatModifiers;
 import td.tower.TowerCapability;
@@ -115,6 +116,7 @@ public final class DevEffects {
             case SPRINTING -> timed(Effect::sprinting);
             case HASTENED -> timed(Effect::hastened);
             case UNYIELDING -> timed(Effect::unyielding);
+            case EN_GARDE -> one(List.of(), in -> new EnGardeTemplate().toEffect(in.sink()));
             case REVEALED -> timed(Effect::revealed);
             case SILENCED -> timed(Effect::silenced);
             case WITHERED -> timed(Effect::withered);

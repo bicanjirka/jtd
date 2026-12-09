@@ -7,8 +7,8 @@ import td.term.TermText;
 public record ImmunityTrait(EffectKind kind) implements Trait {
 
     @Override
-    public boolean keepsOut(EffectKind incoming) {
-        return incoming == this.kind;
+    public ImmunityScope immunityTo(EffectKind incoming) {
+        return incoming == this.kind ? ImmunityScope.ALWAYS : ImmunityScope.NONE;
     }
 
     @Override

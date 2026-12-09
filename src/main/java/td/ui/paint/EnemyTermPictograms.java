@@ -137,7 +137,7 @@ final class EnemyTermPictograms {
             Map.entry("ability.molt", "=ability.shed_skin"),
             Map.entry("ability.hardening_pool", "=ability.healing_pool"),
             Map.entry("ability.stone_ward", "=ability.stone_skin"),
-            Map.entry("ability.en_garde", "=ability.guard"),
+            Map.entry("ability.en_garde", "=effect.en_garde"),
             Map.entry("ability.dispel", "=ability.recover"),
             Map.entry("ability.martyr", "=ability.aegis"),
             Map.entry("ability.dropped_parcel", "=ability.ward_mine"),

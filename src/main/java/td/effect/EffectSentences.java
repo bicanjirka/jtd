@@ -108,6 +108,8 @@ final class EffectSentences {
                     changes(TermNumbers.signed(perStack(kind, EnemyStat.RESILIENCE)), EnemyStat.RESILIENCE),
                     changes(TermNumbers.signed(perStack(kind, EnemyStat.SPIRIT)), EnemyStat.SPIRIT),
                     changes(TermNumbers.signed(perStack(kind, EnemyStat.MAGIC_RESIST)), EnemyStat.MAGIC_RESIST)));
+            case EN_GARDE -> changes(TermNumbers.signed(perStack(kind, EnemyStat.AGILITY)), EnemyStat.AGILITY)
+                    .plus(" until it dies");
             case HASTENED -> changes(TermNumbers.times(kind.rule().perStack().get(EnemyStat.MOVE_SPEED).multiply()),
                     EnemyStat.MOVE_SPEED).plus(" and ").plus(EnemyStat.CAST_SPEED).plus("; ").plus(EffectKind.FREEZE).plus(" and ")
                     .plus(EffectKind.DAZED).plus(" still stop it");

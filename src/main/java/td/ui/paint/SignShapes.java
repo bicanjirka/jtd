@@ -78,7 +78,7 @@ final class SignShapes {
             case CHILL, BURN, FREEZE, DAZED, DOOM, BLIGHT, BACKLASH, SILENCED, ANCHORED, DRAGGED, TARRED, BLEEDING, SOULFIRE,
                     SHIELD, INVISIBLE, SPRINTING, SPELLPROOF, UNYIELDING, HEAL, POISON, IRRADIATED, SELECTION, DISRUPTION,
                     SPAWN_BURST, CRIT_SPARK, AFFIXED, RANK_CHEVRON, RANK_ELITE, RANK_BOSS, HASTENED,
-                    RESOLVE ->
+                    RESOLVE, EN_GARDE ->
                 disc(0, 0, 0.42);
         };
     }

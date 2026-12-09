@@ -8,10 +8,11 @@ import td.effect.ShieldTemplate;
 import java.util.List;
 
 /**
- * The Ghost ({@code ghost}): half there, so physical hits pass partly through; vanishes from towers the first time
- * it is hit, for longer from Veteran. From Elite it is hard to hit, nothing freezes it, it thins further against
+ * The Ghost ({@code ghost}): half there, so physical hits pass partly through, and afloat, so the ground can't touch
+ * it; vanishes from towers the first time it is hit, for longer from Veteran. From Elite it is hard to hit, nothing freezes it, it thins further against
  * physical hits the more of them the level deals, it shrouds its allies, and once nearly gone it thickens into a shield
- * that holds until broken; as a Champion it fades out on its own now and then.
+ * that holds until broken; as a Champion it fades out on its own now and then, and wails as it comes back into sight,
+ * blinding the towers round it for a moment.
  */
 final class GhostEnemy {
 
@@ -27,6 +28,7 @@ final class GhostEnemy {
                                 // A sheet that floats rather than walks.
                                 .withDescription("Half there: hard to hit and hard to see, but area damage finds it.")
                                 .withArmor(20f)
+                                .withTraits(List.of(GroundTrait.airborne()))
                                 .withIdentifiedAbilities(List.of(fade(200))),
                         RankGrowth.stepped(209, 653, 1500, 4500).paying(5, 8, 11, 14))
                 .thenAt(Rank.VETERAN, e -> e
@@ -36,8 +38,8 @@ final class GhostEnemy {
                         .withAdditionalTraits(List.of(thinning(), unfreezable()))
                         .withAdditionalAbilities(List.of(shroud(), ectoplasm(350f))))
                 .thenAt(Rank.CHAMPION, e -> e
-                        .withStats(70f, 35f, 0f, 0f, 20f, 0f, 40f, 40f)
-                        .withAdditionalAbilities(List.of(ectoplasm(900f), phase())))
+                        .withStats(70f, 35f, 0f, 0f, 20f, 60f, 40f, 40f)
+                        .withAdditionalAbilities(List.of(ectoplasm(900f), phase(), wail())))
                 .build());
     }
 
@@ -59,6 +61,12 @@ final class GhostEnemy {
     private static IdentifiedAbility phase() {
         return IdentifiedAbility.anonymous(new Ability(AbilityTerm.PHASE, new PeriodicTrigger(200),
                 new ApplyEffectAction(new InvisibleTemplate(60), new SelfTarget())).withCast(CastTime.walking(10)));
+    }
+
+    /** A moment's blinding of the towers round it, each time it comes back into sight. */
+    private static IdentifiedAbility wail() {
+        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.WAIL, new EffectEndedTrigger(EffectKind.INVISIBLE),
+                LeaveZoneAction.blindingField(2f, 40, 0.75f)));
     }
 
     private static IdentifiedAbility shroud() {

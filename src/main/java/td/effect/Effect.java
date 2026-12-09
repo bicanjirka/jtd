@@ -282,7 +282,7 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
         return of(EffectKind.IRRADIATED, dose.ticksLeft(), sink, dose);
     }
 
-    private static Effect timed(EffectKind kind, int durationTicks, DamageSink sink) {
+    static Effect timed(EffectKind kind, int durationTicks, DamageSink sink) {
         return of(kind, durationTicks, sink, FLAG);
     }
 

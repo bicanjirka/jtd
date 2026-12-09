@@ -76,6 +76,8 @@ final class EffectPictograms {
             Map.entry("effect.unyielding", "F M12 2.5L20 6V12C20 16.8 16.6 20.2 12 21.8C7.4 20.2 4 16.8 4 12V6Z ; K M12 6.2L16.4 11.2H13.6V17.4H10.4V11.2H7.6Z"),
             // Resolve
             Map.entry("effect.resolve", "S M6 2.5V21.5 ; F M6.8 3.5H19.5L16.4 8L19.5 12.5H6.8Z"),
+            // En Garde: a rapier
+            Map.entry("effect.en_garde", "S M6.2 17.8L20.5 3.5 M3.6 15.2L8.8 20.4 M6.2 17.8L3.8 20.2 ; F O3.2 20.8 1.4"),
             // Haste
             Map.entry("effect.hastened", "F M4 5.6L9.4 12L4 18.4H6.6L12 12L6.6 5.6Z M10 5.6L15.4 12L10 18.4H12.6L18 12L12.6 5.6Z M16 5.6L21.4 12L16 18.4H18.6L24 12L18.6 5.6Z"));
 

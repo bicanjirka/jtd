@@ -4,8 +4,8 @@ import java.util.List;
 
 /**
  * The Walker ({@code walker}): no abilities and, up to Veteran, nothing but health. From Elite an armor that hardens
- * against what hurts it most and a little of every stat but tenacity; as a Champion more of each, and a steadiness
- * that blunts crits. It is the floor every other enemy stands on.
+ * against what hurts it most and a little of every stat but tenacity; as a Champion more of each, tenacity too, and a
+ * steadiness that blunts crits. It is the floor every other enemy stands on.
  */
 final class WalkerEnemy {
 
@@ -21,7 +21,7 @@ final class WalkerEnemy {
                         .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(AdaptiveResist.againstDominant(67f)))))
                 .thenAt(Rank.CHAMPION, e -> e
                         .withHealthAndPrice(3600, 14)
-                        .withStats(40f, 40f, 0f, 0f, 20f, 0f, 40f, 40f))
+                        .withStats(40f, 40f, 0f, 0f, 20f, 40f, 40f, 40f))
                 .build());
     }
 }

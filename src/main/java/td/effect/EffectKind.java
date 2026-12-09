@@ -107,7 +107,9 @@ public enum EffectKind implements Term {
     /** Less damage taken of either type, a stack a point; what gives it holds it at its own stacks. */
     RESOLVE("Resolve", EffectRule.of(EffectCategory.BUFF).countingUpTo(100)
             .perStack(EnemyStat.PHYSICAL_DAMAGE_TAKEN, -0.01f).perStack(EnemyStat.MAGIC_DAMAGE_TAKEN, -0.01f)
-            .helpsCarrier());
+            .helpsCarrier()),
+    /** Far harder to hit, for good. */
+    EN_GARDE("En Garde", EffectRule.of(EffectCategory.BUFF).perStack(EnemyStat.AGILITY, 100f).helpsCarrier());
 
     /** How long a crack lasts, whoever applies it. */
     public static final int CRACKED_TICKS = 100;

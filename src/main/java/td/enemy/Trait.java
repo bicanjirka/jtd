@@ -28,9 +28,9 @@ public interface Trait extends TraitTemplate {
         return StatModifiers.none();
     }
 
-    /** Whether {@code kind} can never take hold on an enemy with this trait. */
-    default boolean keepsOut(EffectKind kind) {
-        return false;
+    /** When {@code kind} can't take hold on an enemy with this trait. */
+    default ImmunityScope immunityTo(EffectKind kind) {
+        return ImmunityScope.NONE;
     }
 
     /** How far a ground zone of {@code kind} reaches an enemy with this trait. */

@@ -4,6 +4,7 @@ import td.damage.DamageType;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.effect.EffectTemplate;
+import td.effect.EnGardeTemplate;
 import td.effect.HealTemplate;
 import td.effect.InvisibleTemplate;
 import td.effect.ResolveTemplate;
@@ -122,6 +123,7 @@ final class AbilityText {
                     .plus(" of " + TermNumbers.number(resolve.stacks()) + " stacks" + lasting(resolve.durationTicks()));
             case UnyieldingTemplate unyielding -> TermText.of(EffectKind.UNYIELDING)
                     .plus(lasting(unyielding.durationTicks()));
+            case EnGardeTemplate _ -> TermText.of(EffectKind.EN_GARDE).plus(lasting(Effect.LASTING_TICKS));
             case InvisibleTemplate invisible -> TermText.of(EffectKind.INVISIBLE)
                     .plus(lasting(invisible.durationTicks()));
         };

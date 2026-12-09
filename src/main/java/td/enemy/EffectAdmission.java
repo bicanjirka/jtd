@@ -22,24 +22,31 @@ import java.util.Set;
  * long what lands lasts. It decides from values and changes nothing; the mob applies its answer.
  * <p>
  * The order is fixed: under Backlash a shield or a heal is struck before anything else, then an immunity keeps out
- * what it names, then what lands is timed. What does not help the enemy ({@link Side#DEBUFF}) lasts what tenacity
- * makes it and a freeze also what the meter leaves; a pool's fuel is scaled
+ * what it names (some only while a shield holds), then what lands is timed. What does not help the enemy
+ * ({@link Side#DEBUFF}) lasts what tenacity makes it and a freeze also what the meter leaves; a pool's fuel is scaled
  * in place of its time.
  */
 final class EffectAdmission {
 
     private final Set<EffectKind> immunities;
+    private final Set<EffectKind> shieldedImmunities;
     // Only the ground kinds some trait keeps from reaching in full.
     private final Map<ZoneKind, GroundReach> ground;
 
     EffectAdmission(List<Trait> traits) {
         Set<EffectKind> keptOut = EnumSet.noneOf(EffectKind.class);
+        Set<EffectKind> keptOutWhileShielded = EnumSet.noneOf(EffectKind.class);
         for (EffectKind kind : EffectKind.values()) {
-            if (traits.stream().anyMatch(trait -> trait.keepsOut(kind))) {
-                keptOut.add(kind);
+            switch (traits.stream().map(trait -> trait.immunityTo(kind)).max(Comparator.naturalOrder())
+                    .orElse(ImmunityScope.NONE)) {
+                case ALWAYS -> keptOut.add(kind);
+                case WHILE_SHIELDED -> keptOutWhileShielded.add(kind);
+                case NONE -> {
+                }
             }
         }
         this.immunities = keptOut;
+        this.shieldedImmunities = keptOutWhileShielded;
         Map<ZoneKind, GroundReach> reach = new EnumMap<>(ZoneKind.class);
         for (ZoneKind kind : ZoneKind.values()) {
             traits.stream().map(trait -> trait.groundReach(kind)).max(Comparator.naturalOrder())
@@ -67,11 +74,13 @@ final class EffectAdmission {
         IMMUNE
     }
 
-    Verdict verdict(Effect effect, boolean underBacklash) {
+    /** @param shielded whether a shield holds on it now, which keeps out what its traits keep out while shielded */
+    Verdict verdict(Effect effect, boolean underBacklash, boolean shielded) {
         if (underBacklash && effect.kind() == EffectKind.SHIELD) {
             return Verdict.STRUCK_SHIELD;
         }
-        boolean keptOut = effect.isKeptOffBy(this.immunities);
+        boolean keptOut = effect.isKeptOffBy(this.immunities)
+                || shielded && effect.isKeptOffBy(this.shieldedImmunities);
         if (underBacklash && effect.kind() == EffectKind.HEAL) {
             return keptOut ? Verdict.NOTHING : Verdict.STRUCK_HEAL;
         }

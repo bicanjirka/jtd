@@ -9,8 +9,9 @@ import java.util.List;
 /**
  * The Runner ({@code runner}): faster the more it is hurt, more so with rank. From Veteran it is nimbler and throws
  * down ground once badly hurt, sooner from Elite, that speeds up the enemies who cross it and keeps slows off them
- * until the wave is over; from Elite it bolts once badly hurt and dodges more the more it is hurt; as a Champion it calls a brood of spawnlings, heals
- * itself when left alone and no longer takes crits; the spawnlings are a definition of their own.
+ * until the wave is over; from Elite it bolts once badly hurt and dodges more the more it is hurt. As a Champion it is
+ * sure-footed, heals itself when left alone, no longer takes crits, and once badly hurt leaves a trail of haste ground
+ * behind it in place of one patch.
  */
 final class RunnerEnemy {
 
@@ -37,21 +38,22 @@ final class RunnerEnemy {
                                         new HealthThresholdTrigger(0.5f),
                                         new ApplyEffectAction(new SprintTemplate(40), new SelfTarget())).withCast(CastTime.walking(10))))))
                 .thenAt(Rank.CHAMPION, e -> e
-                        .withStats(15f, 15f, 0f, 0f, 40f, 33.33f, 100f, 20f)
-                        .withAdditionalTraits(List.of(hurtSpeed(2.5f)))
+                        .withStats(15f, 15f, 0f, 0f, 50f, 60f, 100f, 20f)
+                        .withAdditionalTraits(List.of(hurtSpeed(2.5f), IdentifiedTrait.anonymous(GroundTrait.sureFooted())))
                         .withoutAbility("haste")
-                        .withAdditionalAbilities(List.of(
-                                IdentifiedAbility.anonymous(new Ability(AbilityTerm.SWARM, new HealthThresholdTrigger(0.5f),
-                                        new SpawnEnemiesAction("frenzySpawnling", AbilitySpawnShape.brood(3, 1f, 1f), false)).withCast(CastTime.focused(20))),
+                        .withAdditionalAbilities(List.of(trailblazer(),
                                 IdentifiedAbility.anonymous(new Ability(AbilityTerm.RECOVER, new TimeSinceLastHitTrigger(200),
                                         new ApplyEffectAction(new HealTemplate(3f, 200), new SelfTarget())).withCast(CastTime.walking(10))))))
                 .build());
-        catalog.register(EnemyDefinition.of("frenzySpawnling", "Frenzy Spawnling", 440, 1, 1.28f, BodyArchetype.TRIANGLE)
-                .withDescription("Born of an enraged Runner boss; it tends its kin as it dies.")
-                .withAgility(-20f)
-                .withTraits(List.of(new HurtSpeedTrait(1.4f)))
-                .withAbilities(List.of(new Ability(AbilityTerm.LAST_RITES, new OnDeathTrigger(),
-                        new ApplyEffectAction(new HealTemplate(4f, 40), new RadiusTarget(4.6875f))))));
+    }
+
+    /**
+     * Haste ground laid behind it as it runs once badly hurt, kept until the wave is over. Each disc lands about a
+     * disc's width on at the speed it runs then, so the trail reads as one strip without piling up zones.
+     */
+    private static IdentifiedAbility trailblazer() {
+        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.TRAILBLAZER, PeriodicTrigger.whileBelow(10, 0.5f),
+                LeaveZoneAction.hasteGround(0.75f, Zone.UNTIL_WAVE_END)));
     }
 
     private static IdentifiedTrait hurtSpeed(float maxMultiplier) {

@@ -363,7 +363,7 @@ report cannot weigh is a boss's: one enemy alone on a test lane says little abou
 never fires against the rig, which never leaves an enemy alone.
 
 - **Where:** `WardenEnemy` (Recover, Harden, Arcane Ward, Aegis, the Drones it calls, the eggs' hatch and health),
-  the Runner boss's Recover and the Frenzy Spawnling in `RunnerEnemy`, the other unique enemies under `td.level`.
+  the Runner Champion's Recover in `RunnerEnemy`, the other unique enemies under `td.level`.
 - **Approach:** `PlayCheck --level hive` on several seeds for the Warden encounter, reading the last round's leaks
   and how close the best effort comes; the dev panel's wave script box spawns a stage on demand. Harden measured
   as a share of health (1% to 3%) made the Warden far tougher against crits in the enemy report, so it stays a flat

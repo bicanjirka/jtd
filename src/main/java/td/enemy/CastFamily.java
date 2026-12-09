@@ -1,6 +1,7 @@
 package td.enemy;
 
 import td.effect.EffectTemplate;
+import td.effect.EnGardeTemplate;
 import td.effect.HealTemplate;
 import td.effect.InvisibleTemplate;
 import td.effect.ResolveTemplate;
@@ -49,7 +50,7 @@ public enum CastFamily {
         return switch (template) {
             case HealTemplate _ -> HEAL;
             case ShieldTemplate _ -> WARD;
-            case SprintTemplate _, SpellproofTemplate _, ResolveTemplate _, UnyieldingTemplate _, InvisibleTemplate _ -> BOON;
+            case SprintTemplate _, SpellproofTemplate _, ResolveTemplate _, UnyieldingTemplate _, InvisibleTemplate _, EnGardeTemplate _ -> BOON;
         };
     }
 }

@@ -167,7 +167,8 @@ public final class TermLooks {
                  UPDRAFT -> MarkerLook.SPRINTING;
             case BLINDING_BURST, THUNDERCLAP, WAIL, DEATH_STING -> MarkerLook.DISRUPTION;
             case SPELL_WARD -> MarkerLook.SPELLPROOF;
-            case LAST_STAND, COMMAND, EN_GARDE -> MarkerLook.UNYIELDING;
+            case LAST_STAND, COMMAND -> MarkerLook.UNYIELDING;
+            case EN_GARDE -> MarkerLook.EN_GARDE;
             case BRITTLE, TORPOR -> Palette.FREEZE_CRYSTAL;
             case FADE, SHROUD, PHASE, VANISH, TOTALITY -> MarkerLook.INVISIBLE;
             case REINFORCE, SWARM, BROOD, SPLIT, LAY_EGG, HATCH, PUPATE, BOND, REFORGE, MIRROR_IMAGE, SIGNAL_AHEAD,

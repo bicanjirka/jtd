@@ -1,5 +1,6 @@
 package td.enemy;
 
+import td.effect.EffectKind;
 import td.effect.ShieldTemplate;
 import td.util.TickRate;
 
@@ -9,7 +10,7 @@ import java.util.List;
  * The Knight ({@code knight}): armor and magic resist, plating, immune to crits, and from Veteran heavy enough to
  * shrug off some of a freeze. From Elite it braces against physical hits once badly hurt and lays mines along its path
  * that shield the first enemy to step on them. As a Champion its suit adapts to whichever damage type the level deals
- * most, and it calls Squires to hold the line: a ladder of their own, at its rank, because a Knight that reinforces with
+ * most, nothing dazes it, and it calls Squires to hold the line: a ladder of their own, at its rank, because a Knight that reinforces with
  * Knights would be a spawn cycle.
  */
 final class KnightEnemy {
@@ -38,8 +39,9 @@ final class KnightEnemy {
                         .withStats(100f, 100f, 8f, 0f, 5f, 33f, 100f, 10f)
                         .withAdditionalAbilities(List.of(brace(300f), wardMine(120f))))
                 .thenAt(Rank.CHAMPION, e -> e
-                        .withStats(100f, 100f, 10f, 0f, 5f, 50f, 100f, 20f)
-                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(AdaptiveResist.againstDominant(100f))))
+                        .withStats(100f, 100f, 10f, 0f, 5f, 100f, 100f, 20f)
+                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(AdaptiveResist.againstDominant(100f)),
+                                IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.DAZED))))
                         .withAdditionalAbilities(List.of(brace(600f), wardMine(240f), callSquires())))
                 .build());
         catalog.register(RankedEnemy
