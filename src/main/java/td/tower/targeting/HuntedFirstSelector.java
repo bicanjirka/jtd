@@ -7,14 +7,17 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
-/** Picks an Elite or a Boss first, then the candidate closest to leaking. */
+/** Picks an Elite or a Champion first, then the candidate closest to leaking. */
 public final class HuntedFirstSelector implements TargetSelector {
-
-    private static final Rank HUNTED_FROM = Rank.ELITE;
 
     @Override
     public Optional<EnemyMob> selectFrom(List<EnemyMob> candidates) {
-        Comparator<EnemyMob> hunted = Comparator.comparing(enemy -> enemy.getRank().compareTo(HUNTED_FROM) >= 0);
+        Comparator<EnemyMob> hunted = Comparator.comparing(enemy -> hunts(enemy.getRank()));
         return candidates.stream().max(hunted.thenComparingInt(EnemyMob::getProgression));
+    }
+
+    /** Whether {@code rank} is hunted: the top of the ladder, Elite and Champion, and never a Boss, which is off it. */
+    public static boolean hunts(Rank rank) {
+        return rank == Rank.ELITE || rank == Rank.CHAMPION;
     }
 }

@@ -1,10 +1,13 @@
 package td.enemy;
 
+import td.effect.EffectKind;
 import td.effect.EffectTemplate;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.Set;
 
 final class FakeAbilityContext implements AbilityContext, AbilityActions {
@@ -13,14 +16,38 @@ final class FakeAbilityContext implements AbilityContext, AbilityActions {
     final List<SpawnCall> spawnCalls = new ArrayList<>();
     final List<LeaveZoneAction> zoneCalls = new ArrayList<>();
     final List<ShoveAlliesAction> shoveCalls = new ArrayList<>();
-    final List<RewindAction> rewindCalls = new ArrayList<>();
+    final List<RestoringAction> restoreCalls = new ArrayList<>();
     private final Set<String> kinAlive = new HashSet<>();
+    private final Set<EffectKind> justGained = EnumSet.noneOf(EffectKind.class);
+    private final Set<EffectKind> justLost = EnumSet.noneOf(EffectKind.class);
     private float healthFraction = 1f;
     private int ticksSinceLastHit = Integer.MAX_VALUE / 2;
     private boolean justDied;
     private boolean justTookCriticalHit;
     private boolean justTookDamage;
     private boolean justDodged;
+    private OptionalInt ticksSinceKinFell = OptionalInt.empty();
+
+    void setJustGained(EffectKind kind, boolean gained) {
+        if (gained) {
+            this.justGained.add(kind);
+        } else {
+            this.justGained.remove(kind);
+        }
+    }
+
+    void setJustLost(EffectKind kind, boolean lost) {
+        if (lost) {
+            this.justLost.add(kind);
+        } else {
+            this.justLost.remove(kind);
+        }
+    }
+
+    /** Every kin's fall is heard, whatever its id and reach. */
+    void setTicksSinceKinFell(OptionalInt ticksSince) {
+        this.ticksSinceKinFell = ticksSince;
+    }
 
     void setKinAlive(String definitionId, boolean alive) {
         if (alive) {
@@ -65,6 +92,21 @@ final class FakeAbilityContext implements AbilityContext, AbilityActions {
     }
 
     @Override
+    public boolean justGained(EffectKind kind) {
+        return this.justGained.contains(kind);
+    }
+
+    @Override
+    public boolean justLost(EffectKind kind) {
+        return this.justLost.contains(kind);
+    }
+
+    @Override
+    public OptionalInt ticksSinceKinFellWithin(String definitionId, float radiusCells) {
+        return this.ticksSinceKinFell;
+    }
+
+    @Override
     public boolean justDied() {
         return this.justDied;
     }
@@ -105,8 +147,8 @@ final class FakeAbilityContext implements AbilityContext, AbilityActions {
     }
 
     @Override
-    public void rewind(RewindAction rewind) {
-        this.rewindCalls.add(rewind);
+    public void restore(RestoringAction restoring) {
+        this.restoreCalls.add(restoring);
     }
 
     @Override

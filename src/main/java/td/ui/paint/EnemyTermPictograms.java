@@ -21,6 +21,14 @@ final class EnemyTermPictograms {
             Map.entry("trait.crumble", "F M3.6 3.6H17.4V9.4L14.8 11.2L16 14L12.4 15.4L10.6 13.6L7.8 16.2H3.6Z ; F M16.4 16L19.6 15.2L20.4 18.4L17.2 19.2Z M10.4 18.2L13 18L12.8 20.6L10.2 20.8Z M19.6 10.4L21.8 11L21.2 13.2L19 12.6Z"),
             // Jam
             Map.entry("trait.jam", "F O12 12 2.4 ; S M7.6 8A5.8 5.8 0 0 0 7.6 16 M16.4 8A5.8 5.8 0 0 1 16.4 16 ; T M4 4.8A10 10 0 0 0 4 19.2 M20 4.8A10 10 0 0 1 20 19.2"),
+            // Airborne: lifted clear of the ground line
+            Map.entry("trait.airborne", "F M12 3L18.6 10H14.4V14.6H9.6V10H5.4Z ; S M2.6 19.4H21.4 ; T M6 16.6H9 M15 16.6H18"),
+            // Sure-footed: a planted boot
+            Map.entry("trait.sure_footed", "F M7 3.6H12.6V11.8L18.6 14.2C19.8 14.7 20.4 15.6 20.4 16.8V17.8H7Z ; S M2.6 20.6H21.4"),
+            // Unstoppable
+            Map.entry("trait.unstoppable", "=effect.unyielding"),
+            // Tempered: a crack that has closed
+            Map.entry("trait.tempered", "F M12 2.6L19.4 7V17L12 21.4L4.6 17V7Z ; K M12.8 5.4L10.6 11.2L13.4 12.6L11.2 18.6"),
             // Brace
             Map.entry("ability.brace", "F M12 2.5L20 5.5V11C20 16 16.5 19.8 12 21.5C7.5 19.8 4 16 4 11V5.5Z ; K M10.8 6.4H13.2V13.2H10.8Z ; K O12 16.4 1.4"),
             // Bulwark
@@ -120,7 +128,30 @@ final class EnemyTermPictograms {
             // Command: a standard raised over the allies near it
             Map.entry("ability.command", "=effect.resolve"),
             // Vengeance: a skull with a dash of speed behind it
-            Map.entry("ability.vengeance", "F O12 10 6.5 ; K O9.6 9.6 1.5 M14.4 8.1A1.5 1.5 0 1 1 14.4 11.1A1.5 1.5 0 1 1 14.4 8.1Z ; F M9 15.5H15V20H9Z ; S M2.5 6H5.5 M2 10H4.5 M2.5 14H5.5"));
+            Map.entry("ability.vengeance", "F O12 10 6.5 ; K O9.6 9.6 1.5 M14.4 8.1A1.5 1.5 0 1 1 14.4 11.1A1.5 1.5 0 1 1 14.4 8.1Z ; F M9 15.5H15V20H9Z ; S M2.5 6H5.5 M2 10H4.5 M2.5 14H5.5"),
+            // The Champion abilities borrow the pictogram of the ability they grow from
+            Map.entry("ability.trailblazer", "=ability.haste_field"),
+            Map.entry("ability.wail", "=ability.blinding_burst"),
+            Map.entry("ability.cleanse", "=ability.mend"),
+            Map.entry("ability.signal_ahead", "=ability.reinforce"),
+            Map.entry("ability.molt", "=ability.shed_skin"),
+            Map.entry("ability.hardening_pool", "=ability.healing_pool"),
+            Map.entry("ability.stone_ward", "=ability.stone_skin"),
+            Map.entry("ability.en_garde", "=ability.guard"),
+            Map.entry("ability.dispel", "=ability.recover"),
+            Map.entry("ability.martyr", "=ability.aegis"),
+            Map.entry("ability.dropped_parcel", "=ability.ward_mine"),
+            Map.entry("ability.downpour", "=ability.healing_pool"),
+            Map.entry("ability.alarm_pheromone", "=ability.vengeance"),
+            Map.entry("ability.death_sting", "=ability.blinding_burst"),
+            Map.entry("ability.updraft", "=ability.gust"),
+            Map.entry("ability.totality", "=ability.shroud"),
+            Map.entry("ability.shatter", "=ability.shield_wall"),
+            Map.entry("ability.reap", "=ability.last_rites"),
+            Map.entry("ability.frozen_signal", "=ability.reinforce"),
+            Map.entry("ability.rime", "=ability.ectoplasm"),
+            Map.entry("ability.brittle", "=trait.crumble"),
+            Map.entry("ability.torpor", "=trait.regeneration"));
 
     private EnemyTermPictograms() {
     }

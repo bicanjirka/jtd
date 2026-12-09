@@ -150,7 +150,7 @@ public enum TrickAffix implements Affix {
             return TermText.of("settles on armor and plating, or magic resist and insulation, against whichever damage"
                     + " type this level has dealt most, more the more one-sided it was: up to "
                     + TermNumbers.signed(Math.round(this.armor)) + " and " + TermNumbers.signed(Math.round(this.perHit))
-                    + " a hit at Boss");
+                    + " a hit at Champion");
         }
     },
     INVISIBLE("Invisible") {
@@ -206,17 +206,17 @@ public enum TrickAffix implements Affix {
         public TermText describe() {
             return TermText.of("as it dies, blinds the towers within " + TermNumbers.cells(this.field.radiusCells())
                     + " for " + TermNumbers.seconds(this.field.lifetimeTicks() / TickRate.TICKS_PER_SECOND)
-                    + ": they miss " + TermNumbers.percent(this.field.power()) + " of their hits");
+                    + ": they miss " + TermNumbers.percent(this.field.onTowers().missChance()) + " of their hits");
         }
     },
     UNITED("United") {
-        private final float perAllyAtBoss = 20f;
+        private final float perAllyAtChampion = 20f;
         private final int mostAllies = 10;
 
         @Override
         public EnemyDefinition applyTo(EnemyDefinition definition, AffixContext context) {
             return definition.withAdditionalTraits(List.of(IdentifiedTrait.of(this,
-                    new HivemindTrait(context.climbing(this.perAllyAtBoss), this.mostAllies))));
+                    new HivemindTrait(context.climbing(this.perAllyAtChampion), this.mostAllies))));
         }
 
         @Override
@@ -227,7 +227,7 @@ public enum TrickAffix implements Affix {
         @Override
         public TermText describe() {
             return TermText.of("grows tougher for every ally beside it, up to " + this.mostAllies + " of them: up to "
-                    + TermNumbers.signed(Math.round(this.perAllyAtBoss)) + " armor and magic resist each at Boss");
+                    + TermNumbers.signed(Math.round(this.perAllyAtChampion)) + " armor and magic resist each at Champion");
         }
     },
     POOR("Poor") {

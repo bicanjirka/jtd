@@ -22,7 +22,7 @@ final class SalamanderEnemy {
                                 .withIdentifiedTraits(List.of(
                                         IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.BURN)),
                                         regrowth(3f))),
-                        RankGrowth.stepped(164, 501, 1259, 3132).paying(5, 8, 15, 25))
+                        RankGrowth.stepped(164, 501, 1259, 4698).paying(5, 8, 15, 25))
                 .thenAt(Rank.VETERAN, e -> e
                         .withTenacity(10f)
                         .withSpirit(10f)
@@ -31,7 +31,7 @@ final class SalamanderEnemy {
                         .withStats(15f, 25f, 0f, 0f, 15f, 25f, 15f, 30f)
                         .withAdditionalTraits(List.of(regrowth(7f), hide(85f)))
                         .withAdditionalAbilities(List.of(shed(11f))))
-                .thenAt(Rank.BOSS, e -> e
+                .thenAt(Rank.CHAMPION, e -> e
                         .withStats(35f, 35f, 5f, 5f, 25f, 50f, 25f, 30f)
                         .withAdditionalTraits(List.of(regrowth(11f), hide(95f)))
                         .withAdditionalAbilities(List.of(shed(17f))))

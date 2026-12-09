@@ -13,7 +13,11 @@ public enum TraitTerm implements Term {
     ADAPTATION("Adaptation", "resists whichever damage type has hit its kind most this level"),
     JAM("Jam", "weakens the towers near it"),
     HIVEMIND("Hivemind", "grows tougher for every ally near it"),
-    CRUMBLE("Crumble", "comes apart on its own, so what holds it back wears it down");
+    CRUMBLE("Crumble", "comes apart on its own, so what holds it back wears it down"),
+    AIRBORNE("Airborne", "floats over the ground: fire, tar, frost and fallout on it don't reach it"),
+    SURE_FOOTED("Sure-footed", "tar and frost on the ground hurt it but can't hold it"),
+    UNSTOPPABLE("Unstoppable", "can't be slowed or stopped while its magic shield holds"),
+    TEMPERED("Tempered", "each crit it survives toughens it against the next");
 
     private final String title;
     private final String sentence;

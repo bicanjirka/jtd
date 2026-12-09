@@ -27,7 +27,6 @@ import td.enemy.TimeSinceLastHitTrigger;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Stream;
 
 /**
  * The Warden boss chain: three Wardens, each weaker than the last, and the egg each leaves on death.
@@ -37,42 +36,43 @@ import java.util.stream.Stream;
  */
 final class WardenEnemy {
 
+    private static final int WARDEN_SCORE = 300;
+    private static final int EGG_SCORE = 30;
+
     private WardenEnemy() {
     }
 
     /** Every stage and egg, each unique. */
     static List<RankedEnemy> chain() {
-        return Stream.of(
-                        // Protection, not health, is what makes a hatch likely: the first egg shrugs off all but the
-                        // heaviest hits and each later one gives something up, until the last can simply be shot.
-                        egg("wardensFinalEgg", "Warden's Final Egg",
-                                "The last egg, sealed in amber: destroy it to end the encounter.",
-                                new Shell(100f, 5f, 0f), List.of()),
-                        // High enough that an un-upgraded weak tower does nothing; later stages weaken it.
-                        warden("exhaustedWarden", "The Exhausted Warden", 5100, "guardian of the hive, barely standing",
-                                new Shell(25f, 4f, 0f), "wardensFinalEgg"),
-                        egg("wardensSecondEgg", "Warden's Second Egg",
-                                "Sealed in amber, it hatches into a weaker Warden if not destroyed in time.",
-                                new Shell(200f, 10f, 50f),
-                                List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.BURN)),
-                                        IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.FREEZE)),
-                                        IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.DAZED))))
-                                .withAbilities(hatchInto("exhaustedWarden")),
-                        warden("weakenedWarden", "The Weakened Warden", 8250,
-                                "guardian of the hive, worn down from its last hatching",
-                                new Shell(75f, 6f, 25f), "wardensSecondEgg"),
-                        egg("wardensFirstEgg", "Warden's First Egg",
-                                "Sealed in amber, it hatches into a weaker Warden if not destroyed in time.",
-                                new Shell(400f, 20f, 100f),
-                                List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.BURN)),
-                                        IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.FREEZE)),
-                                        IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.CHILL)),
-                                        IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.DAZED))))
-                                .withAbilities(hatchInto("weakenedWarden")),
-                        warden("warden", "The Warden", 13500, "guardian of the hive, crested in gold",
-                                new Shell(100f, 8f, 40f), "wardensFirstEgg"))
-                .map(RankedEnemy::unique)
-                .toList();
+        return List.of(
+                // Protection, not health, is what makes a hatch likely: the first egg shrugs off all but the
+                // heaviest hits and each later one gives something up, until the last can simply be shot.
+                RankedEnemy.unique(egg("wardensFinalEgg", "Warden's Final Egg",
+                        "The last egg, sealed in amber: destroy it to end the encounter.",
+                        new Shell(100f, 5f, 0f), List.of()), EGG_SCORE),
+                // High enough that an un-upgraded weak tower does nothing; later stages weaken it.
+                RankedEnemy.unique(warden("exhaustedWarden", "The Exhausted Warden", 5100,
+                        "guardian of the hive, barely standing", new Shell(25f, 4f, 0f), "wardensFinalEgg"), WARDEN_SCORE),
+                RankedEnemy.unique(egg("wardensSecondEgg", "Warden's Second Egg",
+                        "Sealed in amber, it hatches into a weaker Warden if not destroyed in time.",
+                        new Shell(200f, 10f, 50f),
+                        List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.BURN)),
+                                IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.FREEZE)),
+                                IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.DAZED))))
+                        .withAbilities(hatchInto("exhaustedWarden")), EGG_SCORE),
+                RankedEnemy.unique(warden("weakenedWarden", "The Weakened Warden", 8250,
+                        "guardian of the hive, worn down from its last hatching",
+                        new Shell(75f, 6f, 25f), "wardensSecondEgg"), WARDEN_SCORE),
+                RankedEnemy.unique(egg("wardensFirstEgg", "Warden's First Egg",
+                        "Sealed in amber, it hatches into a weaker Warden if not destroyed in time.",
+                        new Shell(400f, 20f, 100f),
+                        List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.BURN)),
+                                IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.FREEZE)),
+                                IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.CHILL)),
+                                IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.DAZED))))
+                        .withAbilities(hatchInto("weakenedWarden")), EGG_SCORE),
+                RankedEnemy.unique(warden("warden", "The Warden", 13500, "guardian of the hive, crested in gold",
+                        new Shell(100f, 8f, 40f), "wardensFirstEgg"), WARDEN_SCORE));
     }
 
     /**
@@ -88,7 +88,7 @@ final class WardenEnemy {
 
     private static EnemyDefinition egg(String id, String name, String description, Shell shell,
                                        List<IdentifiedTrait> traits) {
-        return EnemyDefinition.of(id, name, 2250, 10, 0f, BodyArchetype.WARDEN_EGG)
+        return EnemyDefinition.of(id, name, 2250, 0, 0f, BodyArchetype.WARDEN_EGG)
                 .withDescription(description)
                 .withStats(shell.resist(), shell.resist(), shell.plating(), shell.plating(), 0f, 0f, shell.resilience(), 0f)
                 .withIdentifiedTraits(traits);
@@ -115,7 +115,7 @@ final class WardenEnemy {
                         new ApplyEffectAction(new ShieldTemplate(100f, 40), new SelfTarget())))));
         abilities.add(IdentifiedAbility.anonymous(new Ability(AbilityTerm.LAY_EGG, new OnDeathTrigger(),
                 new SpawnEnemiesAction(eggId, 1, false))));
-        return EnemyDefinition.of(id, name, health, 100, 0.64f, BodyArchetype.WARDEN)
+        return EnemyDefinition.of(id, name, health, 0, 0.64f, BodyArchetype.WARDEN)
                 .withDescription("A " + lead + ".")
                 .withStats(shell.resist(), shell.resist(), shell.plating(), 0f, -30f, 0f, shell.resilience(), 0f)
                 .withTraits(List.of(

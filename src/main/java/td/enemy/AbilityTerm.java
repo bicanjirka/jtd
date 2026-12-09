@@ -56,7 +56,29 @@ public enum AbilityTerm implements Term {
     SPELL_WARD("Spell Ward", "gives the enemies near it magic resist once badly hurt"),
     LAST_STAND("Last Stand", "turns almost proof against hits, crits and debuffs once nearly dead"),
     COMMAND("Command", "lowers the damage the allies near it take"),
-    VENGEANCE("Vengeance", "hurries the allies near it on as it dies");
+    VENGEANCE("Vengeance", "hurries the allies near it on as it dies"),
+    TRAILBLAZER("Trailblazer", "once badly hurt, the ground it runs over turns to haste ground behind it until the wave is over"),
+    WAIL("Wail", "blinds the towers near it for a moment each time it fades back in"),
+    CLEANSE("Cleanse", "lifts its strongest debuff from time to time, casting on the move"),
+    SIGNAL_AHEAD("Signal Ahead", "its call for help, once badly hurt, lands further along its path"),
+    MOLT("Molt", "once badly hurt, sheds its skin, once, clearing every debuff and hex on it"),
+    HARDENING_POOL("Hardening Pool", "its pools harden the enemies in them against magic as well as mending them"),
+    STONE_WARD("Stone Ward", "each stone shield it raises also shields every ally near it"),
+    EN_GARDE("En Garde", "at half health stands still to focus, then is far harder to hit"),
+    DISPEL("Dispel", "lifts the strongest debuff from each ally near it from time to time"),
+    MARTYR("Martyr", "as it dies, gives every ally near it a magic shield like its own"),
+    DROPPED_PARCEL("Dropped Parcel", "drops a parcel each time it dodges; the next enemy to step on it hurries off"),
+    DOWNPOUR("Downpour", "its rain puts out the fires on the enemies standing in it"),
+    ALARM_PHEROMONE("Alarm Pheromone", "as it dies, hurries on every other hive enemy near it"),
+    DEATH_STING("Death Sting", "as it dies, leaves a field that jams the towers near it until the wave is over"),
+    UPDRAFT("Updraft", "each gust also clears the slows on the enemies it shoves"),
+    TOTALITY("Totality", "once badly hurt, hides every ally in a wide circle round it, itself included, for a few seconds"),
+    SHATTER("Shatter", "as it dies, its shards shield the allies near it"),
+    REAP("Reap", "heals each time one of its own falls apart or dies near it"),
+    FROZEN_SIGNAL("Frozen Signal", "calls a small group for help each time a freeze lands on it"),
+    RIME("Rime", "ice crusts it in a shield that holds until broken each time a freeze lands on it"),
+    BRITTLE("Brittle", "its plating gives way a step each time a freeze lands on it"),
+    TORPOR("Torpor", "does not regenerate while a freeze holds it, nor for a moment after");
 
     private final String title;
     private final String sentence;

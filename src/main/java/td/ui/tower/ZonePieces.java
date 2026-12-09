@@ -248,14 +248,26 @@ final class ZonePieces {
                 List.of(Piece.of(StandingMotif.FLASH, EffectLook.FLARE, 0.16f, new Moving(Motion.PULSE, 0.4f, 0.25f)))));
         rows.put(ZoneLook.HEALING, Row.scattered(
                 Piece.of(StandingMotif.TONGUE, EffectLook.HEALING_LIGHT, 0.34f, new Moving(Motion.RISE, 0.35f, 0.45f)), 0.7f, 6));
+        rows.put(ZoneLook.HARDENING, new Row(List.of(
+                new Scattered(Piece.of(StandingMotif.TONGUE, EffectLook.HEALING_LIGHT, 0.3f, new Moving(Motion.RISE, 0.3f, 0.45f)),
+                        0.7f, 4),
+                new Scattered(Piece.of(StandingMotif.CHIP, EffectLook.STONE, 0.08f, Moving.still()), 0.6f, 3)), List.of()));
+        rows.put(ZoneLook.RAIN, Row.scattered(
+                Piece.of(StandingMotif.BEAD, EffectLook.WARD_RUNE, 0.03f, new Moving(Motion.TWINKLE, 0.7f, 0.5f)), 0.8f, MOST));
         rows.put(ZoneLook.HASTE, Row.scattered(
                 Piece.of(StandingMotif.SLIVER, EffectLook.HASTE_WIND, 0.55f, new Moving(Motion.RUN, 0.8f, 0f)).faint(0.7f),
                 0.64f, 4));
         rows.put(ZoneLook.WARD, Row.centred(
                 Piece.of(StandingMotif.CHIP, EffectLook.RUNE_STONE, 0.17f, Moving.still()),
                 Piece.of(StandingMotif.BEAD, EffectLook.WARD_RUNE, 0.05f, new Moving(Motion.PULSE, 0.25f, 0.2f))));
+        rows.put(ZoneLook.PARCEL, Row.centred(
+                Piece.of(StandingMotif.CHIP, EffectLook.STONE, 0.15f, Moving.still()),
+                Piece.of(StandingMotif.BEAD, EffectLook.HASTE_WIND, 0.05f, new Moving(Motion.PULSE, 0.35f, 0.2f))));
         rows.put(ZoneLook.BLINDING, Row.scattered(
                 Piece.of(StandingMotif.FLASH, EffectLook.BLINDING_GLINT, 0.13f, new Moving(Motion.TWINKLE, 0.35f, 0.25f)), 0.78f, 4));
+        rows.put(ZoneLook.JAMMING, Row.scattered(
+                Piece.of(StandingMotif.SHARD, EffectLook.BLINDING_GLINT, 0.2f, new Moving(Motion.PULSE, 0.3f, 0.2f)),
+                0.72f, 3));
         rows.put(ZoneLook.FIELD, Row.none());
         rows.put(ZoneLook.FIELD_BURDEN, Row.scattered(
                 Piece.of(StandingMotif.CHIP, EffectLook.STONE, 0.07f, Moving.still()), 0.6f, 3));

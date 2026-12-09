@@ -2,6 +2,7 @@ package td.enemy;
 
 import org.junit.jupiter.api.Test;
 import td.damage.Damage;
+import td.effect.Cleanse;
 import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
@@ -92,7 +93,7 @@ class SilenceTest {
         enemy.applyEffect(Effect.heal(5, 100, DamageSink.none()));
         enemy.applyEffect(Effect.exposed(100, DamageSink.none()));
 
-        enemy.dispelRestoratives();
+        enemy.lift(Cleanse.restoratives());
 
         assertThat(enemy.activeEffectKinds()).containsExactly(EffectKind.EXPOSED);
     }

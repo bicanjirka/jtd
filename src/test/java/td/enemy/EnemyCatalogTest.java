@@ -133,7 +133,7 @@ class EnemyCatalogTest {
     @Test
     void aUniqueEnemySpawnsAsABossWhateverRankIsAskedFor() {
         EnemyCatalog catalog = new EnemyCatalog();
-        catalog.register(RankedEnemy.unique(EnemyFixtures.simpleDefinition("warlord")));
+        catalog.register(RankedEnemy.unique(EnemyFixtures.simpleDefinition("warlord"), 10));
 
         EnemyMob spawned = catalog.spawn("warlord", WorldFixtures.newWorld(), 0, 100, 5, Rank.GRUNT);
 
@@ -141,9 +141,20 @@ class EnemyCatalogTest {
     }
 
     @Test
+    void aMobAskedAboveItsLaddersTopCarriesTheTopRank() {
+        EnemyCatalog catalog = new EnemyCatalog();
+        catalog.register(RankedEnemy.startingAt(EnemyFixtures.simpleDefinition("c"))
+                .thenAt(Rank.SOLDIER, e -> e.withHealthAndPrice(300, 4)).build());
+
+        EnemyMob spawned = catalog.spawn("c", WorldFixtures.newWorld(), 0, 300, 4, Rank.ELITE);
+
+        assertThat(spawned.getRank()).isEqualTo(Rank.SOLDIER);
+    }
+
+    @Test
     void aUniqueEnemyThatLeaksTakesEveryLife() {
         EnemyCatalog catalog = new EnemyCatalog();
-        catalog.register(RankedEnemy.unique(EnemyFixtures.simpleDefinition("warlord")));
+        catalog.register(RankedEnemy.unique(EnemyFixtures.simpleDefinition("warlord"), 10));
 
         assertThat(catalog.ranked("warlord").definitionFor(Rank.BOSS).livesOnLeak()).isEqualTo(EnemyDefinition.ALL_LIVES);
     }

@@ -53,9 +53,13 @@ final class ZoneDetails {
         rows.put(ZoneLook.FLARE, KeptPatches.Layer.of(
                 plain(ZoneLook.FLARE).withPool(ZoneLooks.color(ZoneLook.FLARE), FLARE_POOL_STRENGTH, FLARE_POOL_REACH)));
         rows.put(ZoneLook.HEALING, KeptPatches.Layer.of(plain(ZoneLook.HEALING)));
+        rows.put(ZoneLook.HARDENING, KeptPatches.Layer.of(plain(ZoneLook.HARDENING)));
+        rows.put(ZoneLook.RAIN, KeptPatches.Layer.of(plain(ZoneLook.RAIN)));
         rows.put(ZoneLook.HASTE, KeptPatches.Layer.of(plain(ZoneLook.HASTE)));
         rows.put(ZoneLook.WARD, KeptPatches.Layer.of(plain(ZoneLook.WARD)));
+        rows.put(ZoneLook.PARCEL, KeptPatches.Layer.of(plain(ZoneLook.PARCEL)));
         rows.put(ZoneLook.BLINDING, KeptPatches.Layer.of(plain(ZoneLook.BLINDING)));
+        rows.put(ZoneLook.JAMMING, KeptPatches.Layer.of(plain(ZoneLook.JAMMING)));
         rows.put(ZoneLook.FIELD, KeptPatches.Layer.of(plain(ZoneLook.FIELD)));
         rows.put(ZoneLook.FIELD_BURDEN, KeptPatches.Layer.of(plain(ZoneLook.FIELD_BURDEN)));
         rows.put(ZoneLook.FIELD_GRAVITY, KeptPatches.Layer.of(

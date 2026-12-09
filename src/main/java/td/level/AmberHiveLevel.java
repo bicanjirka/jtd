@@ -80,7 +80,7 @@ final class AmberHiveLevel {
                     case GRUNT, SOLDIER -> nurse;
                     case VETERAN -> warding(nurse, 140f);
                     case ELITE -> warding(nurse, 350f);
-                    case BOSS -> warding(nurse, 720f);
+                    case CHAMPION, BOSS -> warding(nurse, 720f);
                 };
             });
 
@@ -92,7 +92,7 @@ final class AmberHiveLevel {
                     .withTenacity(10f)
                     .withResilience(-20f)
                     .withIdentifiedTraits(List.of(IdentifiedTrait.named("hurtSpeed", new HurtSpeedTrait(1.4f)))),
-                    RankGrowth.stepped(117, 359, 880, 1902).paying(5, 8, 11, 17))
+                    RankGrowth.stepped(117, 359, 880, 2853).paying(5, 8, 11, 17))
             .thenAt(Rank.SOLDIER, e -> e.withAgility(40f))
             .thenAt(Rank.VETERAN, e -> e
                     .withAgility(50f)
@@ -116,7 +116,8 @@ final class AmberHiveLevel {
             .thenAt(Rank.SOLDIER, e -> e.withArmor(60f))
             .thenAt(Rank.VETERAN, e -> e.withStats(90f, 10f, 10f, 0f, -30f, -30f, -40f, 0f))
             .thenAt(Rank.ELITE, e -> e.withStats(140f, 25f, 15f, 5f, -35f, -35f, -40f, -10f))
-            .build();
+            .build()
+            .cappedAt(Rank.ELITE);
 
     /** A soft grub that crawls a while, then spins a cocoon where it stands. */
     private static final RankedEnemy LARVA = EnemyCatalog.builtIn().ranked("walker").cloneAs("larva",
@@ -127,7 +128,8 @@ final class AmberHiveLevel {
                     .withHealthAndPrice(Math.round(simple.baseHealth() * 0.9f), simple.price())
                     .withBaseSpeed(simple.baseSpeed() * 0.7f)
                     .withAdditionalAbilities(List.of(IdentifiedAbility.named("pupate", new Ability(AbilityTerm.PUPATE,
-                            OnceTrigger.within(120, 280), new SpawnEnemiesAction("cocoon", 1, true)).withCast(CastTime.focused(20))))));
+                            OnceTrigger.within(120, 280), new SpawnEnemiesAction("cocoon", 1, true)).withCast(CastTime.focused(20))))))
+            .cappedAt(Rank.ELITE);
 
     private static final CornerSmoothing SMOOTHING = CornerSmoothing.arc(0.22, 8);
 
@@ -155,7 +157,7 @@ final class AmberHiveLevel {
                             new WaveDefinition("w12 veteran (column 12 drone e 3 elite hiveGuard elite broodNurse e elite column 6 drone e 6 hornet e elite line 3 hornet)").withClearBonus(10),
                             new WaveDefinition("w12 veteran (line 4 hornet e elite line 4 hornet e 2 elite hornet e swarm 12 mite e line 4 hornet e elite line 4 hornet)"),
                             new WaveDefinition("w12 elite (column 3 hiveGuard 2 broodNurse e column 12 drone e drip 8 larva e line 4 hornet)"),
-                            new WaveDefinition("w12 elite (column 12 drone e boss commanding broodNurse 2 hiveGuard e 8 hornet e drip 8 larva e swarm 12 mite)"),
+                            new WaveDefinition("w12 elite (column 12 drone e champion commanding broodNurse 2 hiveGuard e 8 hornet e drip 8 larva e swarm 12 mite)"),
                             new WaveDefinition("elite (warden 8 e column 10 drone e broodNurse e column 10 drone)").withPay(0f)),
                     SMOOTHING)
             .withColor(HONEY_COLOR);

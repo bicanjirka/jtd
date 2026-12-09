@@ -8,7 +8,8 @@ import td.term.TermText;
 public enum StatusTerm implements Term {
     WAVE("Wave", "a round sends one wave down each path"),
     LIVES("Lives", "an enemy that reaches the end costs lives, and its bounty off your score"),
-    SCORE("Score", "kills add their bounty, more for higher ranks; a leak takes its bounty back"),
+    SCORE("Score", "kills add their bounty, more for higher ranks, and a Boss its own score, more the earlier it"
+            + " falls; a leak takes its bounty back"),
     CASH("Cash", "kills pay their bounty; selling a tower refunds " + TermNumbers.percent(SellRefund.SHARE)
             + " of what you paid for it");
 

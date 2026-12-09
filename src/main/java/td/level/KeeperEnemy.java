@@ -30,7 +30,7 @@ final class KeeperEnemy {
 
     /** Registered after the Sandling and the Timekeeper, which it calls. */
     static RankedEnemy keeper() {
-        return RankedEnemy.unique(EnemyDefinition.of("keeperOfHours", "The Keeper of Hours", 6000, 50, 0.45f, BodyArchetype.KEEPER)
+        return RankedEnemy.unique(EnemyDefinition.of("keeperOfHours", "The Keeper of Hours", 6000, 0, 0.45f, BodyArchetype.KEEPER)
                 .withDescription("It has turned the glass before. It will turn it again - unless the sand is held still.")
                 .withStats(50f, 50f, 12f, 12f, 0f, 0f, 40f, 40f)
                 .withDisruption(new DisruptionAura(3.4375f, 0.25f, 0.4f))
@@ -43,6 +43,6 @@ final class KeeperEnemy {
                                 new SpawnEnemiesAction("sandling", AbilitySpawnShape.brood(6, 1f, 0f), false)
                                         .atRank(Rank.SOLDIER)).withCast(CastTime.focused(30)),
                         new Ability(AbilityTerm.REWIND, new HealthThresholdTrigger(0.15f),
-                                new RewindAction(160, new SelfTarget())).withCast(CastTime.focused(30)))));
+                                new RewindAction(160, new SelfTarget())).withCast(CastTime.focused(30)))), 150);
     }
 }

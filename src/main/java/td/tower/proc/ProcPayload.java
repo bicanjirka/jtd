@@ -1,5 +1,6 @@
 package td.tower.proc;
 
+import td.effect.Cleanse;
 import td.effect.EffectKind;
 import td.effect.StackingDebuff;
 import td.enemy.EnemyMob;
@@ -76,7 +77,7 @@ public sealed interface ProcPayload {
     record Dispel() implements ProcPayload {
         @Override
         public void run(Optional<EnemyMob> target, ProcActions actions) {
-            target.filter(enemy -> !enemy.isDead()).ifPresent(EnemyMob::dispelRestoratives);
+            target.filter(enemy -> !enemy.isDead()).ifPresent(enemy -> enemy.lift(Cleanse.restoratives()));
         }
 
         @Override

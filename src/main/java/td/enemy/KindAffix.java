@@ -78,8 +78,8 @@ public enum KindAffix implements Affix {
     public TermText describe() {
         List<Part> strengths = this.parts.subList(0, this.parts.size() - 1);
         String climbing = strengths.stream().filter(Part::climbs).map(Part::words).collect(Collectors.joining(" and "));
-        Stream<String> atBoss = climbing.isEmpty() ? Stream.empty() : Stream.of(climbing + " at Boss, less at a lower rank");
-        String said = Stream.concat(atBoss, strengths.stream().filter(part -> !part.climbs()).map(Part::words))
+        Stream<String> atTop = climbing.isEmpty() ? Stream.empty() : Stream.of(climbing + " at Champion, less at a lower rank");
+        String said = Stream.concat(atTop, strengths.stream().filter(part -> !part.climbs()).map(Part::words))
                 .collect(Collectors.joining(", "));
         return TermText.of(said + ", but " + this.parts.getLast().words());
     }
@@ -107,7 +107,7 @@ public enum KindAffix implements Affix {
         /** What it does, as its row's sentence reads it. */
         String words();
 
-        /** Whether it grows with rank, so the sentence gives its value at Boss. */
+        /** Whether it grows with rank, so the sentence gives its value at Champion. */
         default boolean climbs() {
             return false;
         }

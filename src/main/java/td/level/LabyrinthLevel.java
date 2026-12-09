@@ -62,7 +62,7 @@ final class LabyrinthLevel {
      * recast again and again. A tower that strips, pierces, blocks or turns shields is the way in.
      */
     private static final RankedEnemy TALOS = RankedEnemy.unique(
-            EnemyDefinition.of("talos", "Talos", 3000, 60, 0.35f, BodyArchetype.TALOS)
+            EnemyDefinition.of("talos", "Talos", 3000, 0, 0.35f, BodyArchetype.TALOS)
                     .withDescription("The bronze guardian of the island. One vein of ichor runs through it, "
                             + "and the shield never stops.")
                     .withStats(75f, 75f, 0f, 0f, -25f, 0f, -60f, 25f)
@@ -71,7 +71,8 @@ final class LabyrinthLevel {
                             new Ability(AbilityTerm.BRONZE_SHELL, new OnceTrigger(1),
                                     new ApplyEffectAction(ShieldTemplate.untilBroken(6000f), new SelfTarget())),
                             new Ability(AbilityTerm.BRONZE_SHELL, new PeriodicTrigger(240),
-                                    new ApplyEffectAction(ShieldTemplate.untilBroken(3000f), new SelfTarget())).withCast(CastTime.walking(20)))));
+                                    new ApplyEffectAction(ShieldTemplate.untilBroken(3000f), new SelfTarget())).withCast(CastTime.walking(20)))),
+            180);
 
     /**
      * The Minotaur: thick-hided and hard to slow, bellowing so the towers near it falter, charging from time to
@@ -93,7 +94,8 @@ final class LabyrinthLevel {
                             new Ability(AbilityTerm.BLOODLUST, new HealthThresholdTrigger(0.333f),
                                     new ApplyEffectAction(new HealTemplate(10f, 200), new SelfTarget())).withCast(CastTime.walking(10)),
                             new Ability(AbilityTerm.BLOODLUST, new HealthThresholdTrigger(0.333f),
-                                    new ApplyEffectAction(new SprintTemplate(160), new SelfTarget())).withCast(CastTime.walking(10)))));
+                                    new ApplyEffectAction(new SprintTemplate(160), new SelfTarget())).withCast(CastTime.walking(10)))),
+            240);
 
     /** Square corners, as a maze's are: a rounded one would leave a corner cell buildable. */
     private static final PathColor STONE_COLOR = PathColor.of(200, 170, 120);
@@ -118,7 +120,9 @@ final class LabyrinthLevel {
                             new WaveDefinition("w100 elite (2 armored1 magma 3 warding golem 4 agile1 rich bronzeBull " +
                                     "e talos e " +
                                     "exalted rich bronzeBull unstoppable bronzeBull exalted rich bronzeBull unstoppable bronzeBull " +
-                                    "2 regenerating2 huge golem commanding golem 2 screaming magma)"),
+                                    "2 regenerating2 huge golem commanding golem 2 screaming magma)")
+                                    // Pays what Talos is worth, since a Boss pays no bounty.
+                                    .withClearBonus(60),
                             new WaveDefinition("elite (4 unstoppable bronzeBull e golem e minotaur 3 e 4 screaming exalted bronzeBull)").withPay(0f)))
             .withColor(STONE_COLOR);
 

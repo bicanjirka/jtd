@@ -167,22 +167,30 @@ plating and insulation (only the enemies built around them), agility on the heav
 Elite Golem and the Wardens; none on the eggs) and resilience on the Wardens, whose shield answers crits.
 ### Rank
 
-Every enemy spawns at one of five named ranks — **Grunt, Soldier, Veteran, Elite, Boss** — shown
+Every enemy spawns at one of six named ranks — **Grunt, Soldier, Veteran, Elite, Champion, Boss** — shown
 as a badge on its body rather than as a number. A wave's script can name the rank of a whole group of slots before its
 bracket (`soldier (8 walker)`), and a slot no rank reaches is Grunt; any slot can name a different rank inline, before the enemy id (`elite walker`) or before a spawn
-shape (`elite swarm 4 walker`). The Walker sets the ladder: its health climbs a curve that bends upward to 32 times the Grunt's, so each
-rank adds more than the one before, an Elite is worth more than two Veterans and a Boss two Elites; its
-bounty grows only with the square root of its health, so a tougher rank asks for more damage per credit (a
-Walker has 75, 138, 458, 1175 and 2400 health and pays 2, 3, 5, 8 and 11). Every other enemy's health is
+shape (`elite swarm 4 walker`). The Walker sets the ladder: its health climbs a curve that bends upward, so each
+rank adds more than the one before and an Elite is worth more than two Veterans, up to a Champion with 48 times a
+Grunt's health. Its bounty grows only with the square root of its health, so a tougher rank asks for more damage
+per credit (a Walker has 75, 138, 458, 1175 and 3600 health and pays 2, 3, 5, 8 and 14). Every other enemy's health is
 written rank by rank, and its higher ranks carry stronger stats, traits and abilities rather than health alone, so
 a late round asks for upgraded towers that strip more of them. The Walker is the weakest enemy of every rank: none
 but the Courier and the Mite weigh less; `td.balance.EnemyPowerReport` measures the weight (`docs/BALANCE.md`). A kill's score is weighted by
-rank too — a Boss-rank kill is worth disproportionately more than a Grunt-rank one of the same
-bounty. Every enemy defines all five ranks, and gains traits or abilities as it climbs, except the
-spawnlings, which are one rank each, and the Warden chain, which is unique: every stage and egg is a
+rank too — a Champion's kill is worth disproportionately more than a Grunt's of the same
+bounty. A ladder tops out at Champion: only a unique enemy is a Boss. Not every enemy reaches Champion (the Mite and the
+Sandling stop at Veteran, the Larva and the Cocoon at Elite), and a slot that asks for a rank above an enemy's top gets
+its top rank in full — its badge, stats, bounty, score and freeze drain — so a `boss walker` is a Champion Walker.
+The higher its rank, the less of the time a Freeze can hold it (Status effects, Freeze).
+Every enemy gains traits or abilities as it climbs. What an ability calls in (Squires, Broodlings, Raindrops, Embers,
+Mirror Images) is a ladder of its own and comes at its caster's rank, held to its own top, unless the ability names a
+rank. A Boss plays by its own rules: it pays no bounty, it takes every life if it gets through, it takes no affix, and
+its kill scores a score set by hand, twice that score where it enters and once at the exit, more the earlier on its path
+it falls. The Sniper's Headhunter and its hunted-first aim reach Elites and Champions, never a Boss; its Executioner
+spares Elites and above. Every unique enemy is a Boss: every stage and egg of the Warden chain is a
 Boss whatever rank its wave asks for (a non-`boss` rank keyword before it fails the level load), and
-the reinforcements a Warden calls come two at a time as Elites, every five seconds. Elite and Boss Walkers and Menders and the
-Boss Knight carry adaptive armor: it resists whichever damage type (physical or magic) has landed most this level, from not
+the reinforcements a Warden calls come two at a time as Elites, every five seconds. Elite and Champion Walkers and Menders and the
+Champion Knight carry adaptive armor: it resists whichever damage type (physical or magic) has landed most this level, from not
 at all at an even split up to full strength against a one-type defence.
 
 ### Status effects
@@ -210,7 +218,7 @@ every sign uncapped, and each effect as an icon whose tooltip says what it does.
 |---|---|---|---|
 | Chill | Control | Debuff | Slows by what its source gives; only the strongest slow counts, and speed comes back over its last 0.5 s. |
 | Burn | Affliction | Debuff | A pool of fuel that it deals in full, faster the more it holds: 100 in 4 s, four times that in twice the time; fuel adds up whoever gives it, with no cap, and Tenacity shrinks it as it comes in; it adds a stack of Scorch every 0.5 s while it lasts, and every tower can see and aim at it. |
-| Freeze | Control | Debuff | Stops it where it stands, keeps its abilities from firing and breaks what it is casting; it can't dodge: its Agility counts as none unless it is lower still; time under it shortens the next one, and walking wins that back, more slowly at higher rank. |
+| Freeze | Control | Debuff | Stops it where it stands, keeps its abilities from firing and breaks what it is casting; it can't dodge: its Agility counts as none unless it is lower still; time under it shortens the next one, and walking wins that back, more slowly at higher rank, so over time a Freeze holds a Grunt at most 75% of the time, a Soldier 67%, a Veteran 56%, an Elite 44%, a Champion 33% and a Boss 25%. |
 | Shield | Boon | Buff | Takes a hit before armor does, until its amount is spent or it runs out; more Spirit makes it hold more, shields from different sources add up, and damage over time goes past it. |
 | Invisibility | Boon | Buff | Towers can't aim at it, though damage on an area still reaches it. |
 | Heal | Boon | Buff | Adds to its Regeneration while it lasts; heals from different sources add up. |
@@ -328,6 +336,13 @@ burning through a freeze. Selling a tower fades out every zone it left, as a wav
 | Haste ground   | Runner, from Veteran       | Hastens them (twice the speed) for a second after each pulse; it lasts until the wave is over |
 | Ward mine      | Knight, from Elite         | Armed a second after it is laid; the first enemy to step on it gets a Shield, and it is gone; it lasts 8 s |
 | Blinding field | Juggernaut, from Veteran   | Works on towers, not enemies: every tower inside misses 75% of its hits, whatever hits them again; fields never stack, the strongest counts; it lasts until the wave is over |
+| Hardening ground | no enemy yet             | Heals them, and gives them Spellproof while they stand on it |
+| Rain           | no enemy yet               | Heals them and puts out their Burn |
+| Parcel         | no enemy yet               | Armed a second after it is dropped; the first enemy to step on it gets Sprinting, and it is gone |
+| Jamming field  | no enemy yet               | Works on towers, not enemies: every tower inside fires slower and reaches less far; two jamming fields never stack, the strongest counts, but a jamming and a blinding field add up; it lasts until the wave is over |
+
+An Airborne enemy is not reached by burning ground, tar, frost ground or fallout; every other zone, shot and effect
+still reaches it. A Sure-footed one takes tar's and frost ground's damage but is neither slowed nor frozen by them.
 
 ## Damage numbers
 

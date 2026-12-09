@@ -18,7 +18,7 @@ final class EnemyBodyFrameBuilder {
     /** {@code mob}'s body at ({@code x}, {@code y}), its stride {@code interpolationAlpha} of the way into this tick. */
     static EnemyBodyDraw drawn(EnemyLook look, DefinedEnemyMob mob, float x, float y, double heading,
             float scale, float cloak, double interpolationAlpha) {
-        Optional<CastWindUp> windUp = mob.casting().windUp();
+        Optional<CastWindUp> windUp = mob.moments().casting().windUp();
         float cast = windUp.isPresent() ? windUp.get().fill() : 0f;
         return new EnemyBodyDraw(look, x, y, heading, scale, cloak, rankOf(mob.getRank()),
                 (float) mob.appearance().walked(interpolationAlpha), cast);
@@ -30,7 +30,7 @@ final class EnemyBodyFrameBuilder {
             case SOLDIER -> RankLook.SOLDIER;
             case VETERAN -> RankLook.VETERAN;
             case ELITE -> RankLook.ELITE;
-            case BOSS -> RankLook.BOSS;
+            case CHAMPION, BOSS -> RankLook.BOSS;
         };
     }
 }

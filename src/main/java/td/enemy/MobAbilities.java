@@ -18,16 +18,13 @@ final class MobAbilities {
 
     private final List<Ability> abilities;
     private final List<AbilityState> states;
-    private final MobCasting casting = new MobCasting();
+    private final MobCasting casting;
 
-    MobAbilities(List<Ability> abilities) {
+    /** {@code casting} is the mob's own, which the frame build reads. */
+    MobAbilities(List<Ability> abilities, MobCasting casting) {
         this.abilities = abilities;
+        this.casting = casting;
         this.states = abilities.stream().map(a -> AbilityState.forTrigger(a.trigger())).toList();
-    }
-
-    /** What it is casting and how its last cast ended, for the frame build. */
-    MobCasting casting() {
-        return this.casting;
     }
 
     /** Whether it stands still to cast. */
@@ -54,6 +51,31 @@ final class MobAbilities {
     }
 
     /**
+     * Evaluates only what answers a Freeze landing, which nothing that stops or silences {@code caster} keeps from
+     * firing: the Freeze is what fires it.
+     */
+    void evaluateSilenced(DefinedEnemyMob caster, GameWorld world, int gameTime) {
+        EnemyObservation observation = world.enemyObservation();
+        if (observation.anyObserved() && !this.abilities.isEmpty()) {
+            observation.during("#" + caster.id(), () -> this.fireOnFreeze(caster, world, gameTime));
+        } else {
+            this.fireOnFreeze(caster, world, gameTime);
+        }
+    }
+
+    private void fireOnFreeze(DefinedEnemyMob caster, GameWorld world, int gameTime) {
+        for (int i = 0; i < this.abilities.size(); i++) {
+            Ability ability = this.abilities.get(i);
+            if (ability.answersAFreeze()) {
+                MobAbilityContext context = new MobAbilityContext(caster, world, gameTime, this.states.get(i).source());
+                if (AbilityEvaluator.shouldFire(ability.trigger(), this.states.get(i), context)) {
+                    AbilityEvaluator.execute(ability.action(), context);
+                }
+            }
+        }
+    }
+
+    /**
      * Breaks what {@code caster} is casting, as a Freeze, a Daze or a Silence does. A periodic ability waits a full
      * interval again; one that fires only once starts its wind-up over once the caster is free; one that waits on the
      * caster being left alone waits for that again.
@@ -72,7 +94,7 @@ final class MobAbilities {
             case PeriodicTrigger periodic -> this.states.get(index).resetTicks(periodic.intervalTicks());
             case OnceTrigger _, HealthThresholdTrigger _, KinFallenTrigger _ -> this.casting.awaitFirst(index);
             case TimeSinceLastHitTrigger _, OnDeathTrigger _, OnDodgeTrigger _, OnCriticalHitTakenTrigger _,
-                 OnFirstDamageTakenTrigger _ -> {
+                 OnFirstDamageTakenTrigger _, OnFreezeTrigger _, EffectEndedTrigger _, KinFallenNearbyTrigger _ -> {
             }
         }
         MobObserver observer = caster.trace().observer();

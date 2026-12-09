@@ -33,11 +33,14 @@ public enum CastFamily {
             case SpawnEnemiesAction _ -> SUMMON;
             case ShoveAlliesAction _ -> SHOVE;
             case RewindAction _ -> REWIND;
+            case CleanseAction _ -> HEAL;
             case LeaveZoneAction zone -> switch (zone.kind()) {
                 case HEALING_GROUND -> HEAL;
                 case HASTE_GROUND -> BOON;
                 case WARD_MINE -> WARD;
-                case BLINDING_FIELD -> HEX;
+                case BLINDING_FIELD, JAMMING_FIELD -> HEX;
+                case HARDENING_GROUND, RAIN -> HEAL;
+                case PARCEL -> BOON;
             };
         };
     }

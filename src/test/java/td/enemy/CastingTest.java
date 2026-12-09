@@ -56,7 +56,7 @@ class CastingTest {
 
         assertThat(shieldedEarly).isFalse();
         assertThat(shielded(mob)).isTrue();
-        assertThat(mob.casting().endedWithin(RELEASE_TICK, RELEASE_TICK)).map(CastEnd::outcome).contains(CastOutcome.RELEASED);
+        assertThat(mob.moments().casting().endedWithin(RELEASE_TICK, RELEASE_TICK)).map(CastEnd::outcome).contains(CastOutcome.RELEASED);
     }
 
     @Test
@@ -94,8 +94,8 @@ class CastingTest {
         mob.clearEffects();
         EnemyFixtures.tickEnemies(this.world, PERIOD + 4, 2 * PERIOD + 2);
 
-        assertThat(mob.casting().endedWithin(2 * PERIOD + 2, 2 * PERIOD + 2)).map(CastEnd::outcome).contains(CastOutcome.BROKEN);
-        assertThat(mob.casting().windUp()).isEmpty();
+        assertThat(mob.moments().casting().endedWithin(2 * PERIOD + 2, 2 * PERIOD + 2)).map(CastEnd::outcome).contains(CastOutcome.BROKEN);
+        assertThat(mob.moments().casting().windUp()).isEmpty();
         assertThat(shielded(mob)).isFalse();
     }
 
@@ -107,7 +107,7 @@ class CastingTest {
 
         mob.applyEffect(Effect.freeze(LONG, DamageSink.none()));
         mob.doTick(4);
-        boolean brokenWhileFrozen = mob.casting().windUp().isEmpty();
+        boolean brokenWhileFrozen = mob.moments().casting().windUp().isEmpty();
         mob.clearEffects();
         EnemyFixtures.tickEnemies(this.world, 5, 4 + WIND_UP);
 
@@ -122,13 +122,13 @@ class CastingTest {
 
         mob.takeHit(Damage.physical(1), AttackProfile.none());
         mob.doTick(PERIOD + 2);
-        boolean castingAfterOrdinaryHit = mob.casting().windUp().isPresent();
+        boolean castingAfterOrdinaryHit = mob.moments().casting().windUp().isPresent();
         mob.takeHit(Damage.physical(1), AttackProfile.none().interrupting());
         mob.doTick(PERIOD + 3);
 
         assertThat(castingAfterOrdinaryHit).isTrue();
-        assertThat(mob.casting().windUp()).isEmpty();
-        assertThat(mob.casting().endedWithin(PERIOD + 3, PERIOD + 3)).map(CastEnd::outcome).contains(CastOutcome.BROKEN);
+        assertThat(mob.moments().casting().windUp()).isEmpty();
+        assertThat(mob.moments().casting().endedWithin(PERIOD + 3, PERIOD + 3)).map(CastEnd::outcome).contains(CastOutcome.BROKEN);
     }
 
     @Test

@@ -6,6 +6,7 @@ import td.effect.ShieldTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalInt;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -38,6 +39,37 @@ class AbilityEvaluatorTest {
         assertThat(fireSequence(trigger, state, context, 4)).containsExactly(false, false, false, false);
         context.setHealthFraction(0.5f);
         assertThat(fireSequence(trigger, state, context, 2)).containsExactly(false, true);
+    }
+
+    @Test
+    void aPeriodicAbilityGatedBelowAShareOfHealthWaitsForIt() {
+        AbilityTrigger trigger = PeriodicTrigger.whileBelow(2, 0.5f);
+        AbilityState state = AbilityState.forTrigger(trigger);
+        FakeAbilityContext context = new FakeAbilityContext();
+
+        context.setHealthFraction(0.8f);
+        assertThat(fireSequence(trigger, state, context, 4)).containsExactly(false, false, false, false);
+        context.setHealthFraction(0.5f);
+        assertThat(fireSequence(trigger, state, context, 2)).containsExactly(false, true);
+    }
+
+    @Test
+    void aKinsFallSeenATickLateStillFiresButOnceAcrossBothTicks() {
+        AbilityTrigger trigger = new KinFallenNearbyTrigger("kin", 2f);
+        AbilityState seenAtOnce = AbilityState.forTrigger(trigger);
+        AbilityState seenLate = AbilityState.forTrigger(trigger);
+        FakeAbilityContext fellJustNow = new FakeAbilityContext();
+        fellJustNow.setTicksSinceKinFell(OptionalInt.of(0));
+        FakeAbilityContext fellATickAgo = new FakeAbilityContext();
+        fellATickAgo.setTicksSinceKinFell(OptionalInt.of(1));
+
+        boolean atOnceFirst = AbilityEvaluator.shouldFire(trigger, seenAtOnce, fellJustNow);
+        boolean atOnceSecond = AbilityEvaluator.shouldFire(trigger, seenAtOnce, fellATickAgo);
+        boolean lateFirst = AbilityEvaluator.shouldFire(trigger, seenLate, new FakeAbilityContext());
+        boolean lateSecond = AbilityEvaluator.shouldFire(trigger, seenLate, fellATickAgo);
+
+        assertThat(List.of(atOnceFirst, atOnceSecond)).containsExactly(true, false);
+        assertThat(List.of(lateFirst, lateSecond)).containsExactly(false, true);
     }
 
     @Test

@@ -26,7 +26,8 @@ final class RoundSkulls {
                 case GRUNT, SOLDIER -> PLAIN;
                 case VETERAN -> VETERAN;
                 case ELITE -> ELITE;
-                case BOSS -> BOSS;
+                case CHAMPION -> BOSS;
+                case BOSS -> UNIQUE;
             };
         }
     }

@@ -2,12 +2,15 @@ package td.balance;
 
 import td.damage.DamageMix;
 import td.enemy.ApplyEffectAction;
+import td.enemy.CleanseAction;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
 import td.enemy.LeaveZoneAction;
+import td.enemy.RadiusTarget;
 import td.enemy.Rank;
 import td.enemy.RankedEnemy;
 import td.enemy.RewindAction;
+import td.enemy.SelfTarget;
 import td.enemy.ShoveAlliesAction;
 import td.enemy.SpawnEnemiesAction;
 import td.level.BuiltInLevelCatalog;
@@ -51,7 +54,8 @@ final class EnemyMeter {
     }
 
     /**
-     * Every enemy of the built-in levels' content at each of {@code ranks}, a unique one at Boss only, each kind once:
+     * Every enemy of the built-in levels' content at each of {@code ranks} its ladder has, a unique one at Boss only,
+     * each kind once:
      * those of {@code kinds}, or every kind when it is empty.
      */
     static List<Subject> subjects(Set<String> kinds, List<Rank> ranks) {
@@ -65,10 +69,10 @@ final class EnemyMeter {
                 if (!seen.add(kind) || !kinds.isEmpty() && !kinds.contains(kind)) {
                     continue;
                 }
-                boolean unique = catalog.ranked(kind).isUnique();
+                RankedEnemy enemy = catalog.ranked(kind);
                 for (Rank rank : ranks) {
-                    if (!unique || rank == Rank.BOSS) {
-                        subjects.add(new Subject(content, kind, rank, unique));
+                    if (enemy.effectiveRank(rank) == rank) {
+                        subjects.add(new Subject(content, kind, rank, enemy.isUnique()));
                     }
                 }
             }
@@ -95,7 +99,7 @@ final class EnemyMeter {
         return switch (rank) {
             case GRUNT, SOLDIER, VETERAN -> 6;
             case ELITE -> 3;
-            case BOSS -> 1;
+            case CHAMPION, BOSS -> 1;
         };
     }
 
@@ -106,19 +110,19 @@ final class EnemyMeter {
             case SOLDIER -> 1.1f;
             case VETERAN -> 1.25f;
             case ELITE -> 1.4f;
-            case BOSS -> 1.5f;
+            case CHAMPION, BOSS -> 1.5f;
         };
     }
 
     /**
      * How many times its weight at the low ranks {@code --fit} aims an enemy at {@code rank}: what makes it special
-     * comes in from Elite, and a Boss's strengths are stronger still.
+     * comes in from Elite, and a Champion's strengths are stronger still.
      */
     static double weightGrowthAt(Rank rank) {
         return switch (rank) {
             case GRUNT, SOLDIER, VETERAN -> 1.0;
             case ELITE -> 1.25;
-            case BOSS -> 1.5;
+            case CHAMPION, BOSS -> 1.5;
         };
     }
 
@@ -163,6 +167,10 @@ final class EnemyMeter {
                         case SpawnEnemiesAction ignored -> false;
                         case LeaveZoneAction ignored -> false;
                         case RewindAction ignored -> false;
+                        case CleanseAction cleanse -> switch (cleanse.target()) {
+                            case RadiusTarget ignored -> true;
+                            case SelfTarget ignored -> false;
+                        };
                     });
         }
 

@@ -12,12 +12,30 @@ import static org.assertj.core.api.Assertions.assertThat;
 class HuntedFirstSelectorTest {
 
     @Test
-    void anEliteOrBossBeatsAGruntFurtherAlongAndAmongThemTheFurthestWins() {
+    void anEliteBeatsAGruntFurtherAlong() {
         EnemyMob grunt = FakeEnemyMob.at(0, 0).withProgression(900);
-        EnemyMob boss = FakeEnemyMob.at(0, 0).ranked(Rank.BOSS).withProgression(100);
         EnemyMob elite = FakeEnemyMob.at(0, 0).ranked(Rank.ELITE).withProgression(300);
 
-        assertThat(new HuntedFirstSelector().selectFrom(List.of(grunt, boss, elite))).contains(elite);
+        assertThat(new HuntedFirstSelector().selectFrom(List.of(grunt, elite))).contains(elite);
+    }
+
+    @Test
+    void aChampionIsHuntedFirstAndAmongTheHuntedTheFurthestWins() {
+        EnemyMob grunt = FakeEnemyMob.at(0, 0).withProgression(900);
+        EnemyMob elite = FakeEnemyMob.at(0, 0).ranked(Rank.ELITE).withProgression(300);
+        EnemyMob champion = FakeEnemyMob.at(0, 0).ranked(Rank.CHAMPION).withProgression(400);
+
+        assertThat(new HuntedFirstSelector().selectFrom(List.of(grunt, elite, champion))).contains(champion);
+    }
+
+    @Test
+    void aBossIsNotHuntedFirst() {
+        EnemyMob boss = FakeEnemyMob.at(0, 0).ranked(Rank.BOSS).withProgression(900);
+        EnemyMob elite = FakeEnemyMob.at(0, 0).ranked(Rank.ELITE).withProgression(100);
+        EnemyMob grunt = FakeEnemyMob.at(0, 0).withProgression(100);
+
+        assertThat(new HuntedFirstSelector().selectFrom(List.of(boss, elite))).contains(elite);
+        assertThat(new HuntedFirstSelector().selectFrom(List.of(grunt, boss))).contains(boss);
     }
 
     @Test

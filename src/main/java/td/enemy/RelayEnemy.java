@@ -20,7 +20,7 @@ final class RelayEnemy {
                                 .withDescription("Calls for help when hurt; kill it in one blow.")
                                 .withInsulation(15f)
                                 .withIdentifiedAbilities(List.of(alarm(1, Rank.GRUNT))),
-                        RankGrowth.stepped(128, 405, 1184, 2731).paying(2, 2, 3, 3))
+                        RankGrowth.stepped(128, 405, 1184, 4097).paying(2, 2, 3, 3))
                 .thenAt(Rank.SOLDIER, e -> e
                         .withInsulation(20f)
                         .withAdditionalAbilities(List.of(alarm(2, Rank.GRUNT))))
@@ -30,7 +30,7 @@ final class RelayEnemy {
                 .thenAt(Rank.ELITE, e -> e
                         .withStats(10f, 10f, 5f, 50f, 10f, 0f, 20f, 15f)
                         .withAdditionalAbilities(List.of(unpaidAlarm(5, Rank.VETERAN), distress(4, Rank.VETERAN))))
-                .thenAt(Rank.BOSS, e -> e
+                .thenAt(Rank.CHAMPION, e -> e
                         .withStats(25f, 25f, 5f, 100f, 15f, 0f, 40f, 35f)
                         .withAdditionalAbilities(List.of(unpaidAlarm(10, Rank.VETERAN), distress(5, Rank.ELITE))))
                 .build());

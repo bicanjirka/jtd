@@ -41,20 +41,23 @@ final class StormRidgeLevel {
     private static final int STARTING_LIVES = 4;
 
     /** What a cloud bursts into: tiny, quick and a little nimble. */
-    private static final EnemyDefinition RAINDROP = EnemyDefinition.of("raindrop", "Raindrop", 30, 1, 2.0f, BodyArchetype.RAINDROP)
-            .withDescription("One drop of a burst cloud. There are always more.")
-            .withAgility(40f);
+    private static final RankedEnemy RAINDROP = RankedEnemy
+            .startingAt(EnemyDefinition.of("raindrop", "Raindrop", 5, 1, 2.0f, BodyArchetype.RAINDROP)
+                            .withDescription("One drop of a burst cloud. There are always more.")
+                            .withAgility(40f),
+                    RankGrowth.stepped(9, 30, 77, 236).paying(1, 1, 1, 1))
+            .build();
 
     /**
-     * A slow cloud that bursts into rain when it dies, and from Elite leaves rain behind it that heals. At Boss its
-     * drops are heavier instead of more, since the drops do not rank up with it.
+     * A slow cloud that bursts into rain when it dies, and from Elite leaves rain behind it that heals. As a Champion
+     * its drops are heavier instead of more.
      */
     private static final RankedEnemy RAINCLOUD = RankedEnemy
             .startingAt(EnemyDefinition.of("raincloud", "Raincloud", 100, 2, 0.9f, BodyArchetype.RAINCLOUD)
                     .withDescription("Heavy with rain. Burst it, and the rain still comes down the lane.")
                     .withMagicResist(30f)
                     .withIdentifiedAbilities(List.of(downpour(2))),
-                    RankGrowth.stepped(200, 800, 2000, 6000).paying(2, 3, 7, 9))
+                    RankGrowth.stepped(200, 800, 2000, 9000).paying(2, 3, 7, 9))
             .thenAt(Rank.SOLDIER, e -> e.withAdditionalAbilities(List.of(downpour(5))))
             .thenAt(Rank.VETERAN, e -> e
                     .withStats(0f, 25f, 0f, 4f, 10f, 0f, 0f, 40f)
@@ -63,7 +66,7 @@ final class StormRidgeLevel {
                     .withStats(0f, 60f, 0f, 8f, 25f, 0f, 0f, 70f)
                     .withAdditionalAbilities(List.of(IdentifiedAbility.named("rain", new Ability(AbilityTerm.HEALING_POOL,
                             new PeriodicTrigger(60), LeaveZoneAction.healingGround(0.8f, 80, 2f))))))
-            .thenAt(Rank.BOSS, e -> e
+            .thenAt(Rank.CHAMPION, e -> e
                     .withStats(0f, 90f, 0f, 12f, 25f, 0f, 0f, 70f)
                     .withAdditionalAbilities(List.of(heavyDownpour(12))))
             .build();
@@ -74,7 +77,7 @@ final class StormRidgeLevel {
                     .withDescription("The wind at the storm's back. Whatever walks beside it walks faster than it should.")
                     .withAgility(15f)
                     .withIdentifiedAbilities(List.of(gust(1.5f, 1.2f))),
-                    RankGrowth.stepped(130, 400, 800, 1500).paying(5, 5, 24, 30))
+                    RankGrowth.stepped(130, 400, 800, 2250).paying(5, 5, 24, 30))
             .thenAt(Rank.SOLDIER, e -> e.withAdditionalAbilities(List.of(gust(1.5f, 1.2f))))
             .thenAt(Rank.VETERAN, e -> e
                     .withStats(10f, 20f, 0f, 0f, 20f, 15f, 0f, 20f)
@@ -82,7 +85,7 @@ final class StormRidgeLevel {
             .thenAt(Rank.ELITE, e -> e
                     .withStats(15f, 35f, 0f, 0f, 30f, 30f, 0f, 40f)
                     .withAdditionalAbilities(List.of(gust(1.8f, 1.6f))))
-            .thenAt(Rank.BOSS, e -> e.withAdditionalAbilities(List.of(gust(2.0f, 2.0f))))
+            .thenAt(Rank.CHAMPION, e -> e.withAdditionalAbilities(List.of(gust(2.0f, 2.0f))))
             .build();
 
     private static final CornerSmoothing SMOOTHING = CornerSmoothing.arc(0.4, 10);
@@ -138,8 +141,7 @@ final class StormRidgeLevel {
             .withStartingLives(STARTING_LIVES)
             .withGround(BoardGround.of(0x1C2230, GroundMotif.RAIN, 0x252D3E)
                     .withLight(BoardLight.of(0xC8D8FF, 0x0A0E1C, 0x4A5670)).withHaze(0.35f))
-            .withCustomEnemies(List.of(RAINDROP))
-            .withCustomRankedEnemies(Stream.concat(Stream.of(RAINCLOUD, GALE), StormTwinsEnemy.pair().stream()).toList());
+            .withCustomRankedEnemies(Stream.concat(Stream.of(RAINDROP, RAINCLOUD, GALE), StormTwinsEnemy.pair().stream()).toList());
 
     private StormRidgeLevel() {
     }

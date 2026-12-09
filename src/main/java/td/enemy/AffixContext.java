@@ -11,7 +11,7 @@ package td.enemy;
  */
 public record AffixContext(Rank rank, float memberHealthFactor, float share) {
 
-    /** What a value that climbs with rank gives at each rank, as a share of its value at Boss. */
+    /** What a value that climbs with rank gives at each rank, as a share of its value at Champion. */
     private static final RankValues<Float> CLIMB = RankValues.of(0.25f, 0.4f, 0.6f, 0.8f, 1f);
 
     /** At {@code rank}, for a slot whose members are sent with {@code memberHealthFactor}, before any affix's share. */
@@ -34,8 +34,11 @@ public record AffixContext(Rank rank, float memberHealthFactor, float share) {
         return strong * this.share;
     }
 
-    /** {@code atBoss}, a value that climbs with rank and is strongest at Boss, as the affix gives it at this rank. */
-    public float climbing(float atBoss) {
-        return this.tiered(atBoss) * CLIMB.at(this.rank);
+    /**
+     * {@code atChampion}, a value that climbs with rank and is strongest at Champion, as the affix gives it at this
+     * rank.
+     */
+    public float climbing(float atChampion) {
+        return this.tiered(atChampion) * CLIMB.at(this.rank);
     }
 }

@@ -27,7 +27,7 @@ final class GolemEnemy {
                 .thenAt(Rank.ELITE, e -> e
                         .withStats(50f, 20f, 5f, 0f, 0f, -20f, 60f, 0f)
                         .withAdditionalAbilities(List.of(lastStoneSkin(250))))
-                .thenAt(Rank.BOSS, e -> e
+                .thenAt(Rank.CHAMPION, e -> e
                         .withStats(65f, 35f, 10f, 0f, 0f, -40f, 80f, 0f))
                 .build());
         catalog.register(RankedEnemy
@@ -36,7 +36,7 @@ final class GolemEnemy {
                                 .withArmor(35f)
                                 .withResilience(40f)
                                 .withIdentifiedAbilities(List.of(stoneSkin(80))),
-                        RankGrowth.stepped(359, 818, 2826, 6391).paying(5, 5, 11, 22))
+                        RankGrowth.stepped(359, 818, 2826, 9587).paying(5, 5, 11, 22))
                 .thenAt(Rank.SOLDIER, e -> e
                         .withArmor(45f)
                         .withResilience(50f)
@@ -46,7 +46,7 @@ final class GolemEnemy {
                 .thenAt(Rank.ELITE, e -> e
                         .withStats(80f, 20f, 2f, 0f, -20f, -20f, 60f, 0f)
                         .withAdditionalAbilities(List.of(stoneSkin(320), lastStoneSkin(480))))
-                .thenAt(Rank.BOSS, e -> e
+                .thenAt(Rank.CHAMPION, e -> e
                         .withStats(110f, 35f, 6f, 0f, -40f, -20f, 80f, 0f)
                         .withAdditionalAbilities(List.of(stoneSkin(1200), lastStoneSkin(1600))))
                 .build());

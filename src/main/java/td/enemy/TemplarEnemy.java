@@ -19,7 +19,7 @@ final class TemplarEnemy {
                 .startingAt(EnemyDefinition.of("templar", "Templar", 114, 3, 1.28f, BodyArchetype.TEMPLAR)
                         .withDescription("Spells slide off its ward; a blade does not.")
                         .withMagicResist(50f),
-                        RankGrowth.stepped(179, 502, 1367, 3349).paying(5, 8, 16, 26))
+                        RankGrowth.stepped(179, 502, 1367, 5024).paying(5, 8, 16, 26))
                 .thenAt(Rank.SOLDIER, e -> e
                         .withMagicResist(70f)
                         .withInsulation(5f))
@@ -31,7 +31,7 @@ final class TemplarEnemy {
                         .withStats(20f, 160f, 0f, 10f, 0f, 20f, 10f, 30f)
                         .withAdditionalAbilities(List.of(bulwark(480f)))
                         .withAdditionalTraits(List.of(regeneration(8f))))
-                .thenAt(Rank.BOSS, e -> e
+                .thenAt(Rank.CHAMPION, e -> e
                         .withStats(30f, 220f, 0f, 25f, 0f, 25f, 20f, 45f)
                         .withAdditionalAbilities(List.of(bulwark(880f)))
                         .withAdditionalTraits(List.of(regeneration(16f))))

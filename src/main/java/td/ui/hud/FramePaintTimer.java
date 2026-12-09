@@ -7,10 +7,12 @@ import td.ui.render.RenderFrame;
 import td.util.ThreadConfined;
 
 import javax.swing.SwingUtilities;
+import javax.swing.Timer;
 
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.lang.reflect.InvocationTargetException;
+import java.util.function.Supplier;
 
 /**
  * Times how long a built frame takes to paint: on the event dispatch thread, which owns the painter as it does in the
@@ -19,6 +21,9 @@ import java.lang.reflect.InvocationTargetException;
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public final class FramePaintTimer {
+
+    /** Well under the second AWT lets the event thread idle before it ends it. */
+    private static final int KEEP_ALIVE_MILLIS = 250;
 
     private final BoardZoom zoom;
     private final CountingPaintClock families;
@@ -30,6 +35,21 @@ public final class FramePaintTimer {
         this.zoom = zoom;
         this.families = families;
         this.painter = new Java2DFrameRenderer(told);
+    }
+
+    /**
+     * Runs {@code work}, which paints now and then, with the event thread kept from idling: a painter keeps its pictures
+     * on the one thread it first painted on, and AWT ends an idle event thread and starts another.
+     */
+    public static <T> T keepingTheEventThread(Supplier<T> work) {
+        Timer keepAlive = new Timer(KEEP_ALIVE_MILLIS, _ -> {
+        });
+        keepAlive.start();
+        try {
+            return work.get();
+        } finally {
+            keepAlive.stop();
+        }
     }
 
     /** Times the whole paint only, painting as the game does. */

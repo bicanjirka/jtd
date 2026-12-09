@@ -7,7 +7,7 @@ import td.enemy.ApplyEffectAction;
 import td.enemy.EnemyDefinition;
 import td.enemy.LeaveZoneAction;
 import td.enemy.Rank;
-import td.enemy.RewindAction;
+import td.enemy.RestoringAction;
 import td.enemy.ShoveAlliesAction;
 import td.enemy.SpawnEnemiesAction;
 
@@ -100,7 +100,7 @@ final class EnemyPage {
                 }
                 case ShoveAlliesAction ignored -> {
                 }
-                case RewindAction ignored -> {
+                case RestoringAction ignored -> {
                 }
             }
         }

@@ -45,6 +45,9 @@ public enum Palette implements ColorRole {
     TRAIT_ICON_REGENERATION,
     TRAIT_ICON_HIVEMIND,
     TRAIT_ICON_CRUMBLE,
+    TRAIT_ICON_AIRBORNE,
+    TRAIT_ICON_SURE_FOOTED,
+    TRAIT_ICON_TEMPERED,
     /** The frame of a Control effect. */
     TERM_FRAME_CONTROL,
     /** The frame of an Affliction effect. */

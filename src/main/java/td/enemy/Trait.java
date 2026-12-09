@@ -4,6 +4,7 @@ import td.damage.DamageMix;
 import td.effect.EffectKind;
 import td.stat.EnemyStat;
 import td.stat.StatModifiers;
+import td.zone.ZoneKind;
 
 import java.util.Optional;
 
@@ -30,6 +31,11 @@ public interface Trait extends TraitTemplate {
     /** Whether {@code kind} can never take hold on an enemy with this trait. */
     default boolean keepsOut(EffectKind kind) {
         return false;
+    }
+
+    /** How far a ground zone of {@code kind} reaches an enemy with this trait. */
+    default GroundReach groundReach(ZoneKind kind) {
+        return GroundReach.FULL;
     }
 
     /** Whether it reads {@link TraitContext#alliesNearby()}, which the mob counts only when a trait asks. */

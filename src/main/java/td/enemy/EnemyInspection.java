@@ -68,7 +68,7 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
      * {@link DefinedEnemyMob#inspect()} is the way in.
      */
     static EnemyInspection of(DefinedEnemyMob mob, EnemyCatalog catalog) {
-        ActiveEffects live = mob.liveEffects();
+        ActiveEffects live = mob.stats().live();
         EnemyDefinition definition = mob.definition();
         Map<EnemyStat, Float> stats = new EnumMap<>(EnemyStat.class);
         for (EnemyStat stat : EnemyStat.values()) {
@@ -113,7 +113,7 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
      */
     private static StatBreakdown breakdown(DefinedEnemyMob mob, EnemyStat stat) {
         TraitContext context = mob.stats().traitContext();
-        ActiveEffects live = mob.liveEffects();
+        ActiveEffects live = mob.stats().live();
         List<StatPart> parts = new ArrayList<>();
         for (Trait trait : mob.stats().traits()) {
             StatModifier modifier = trait.modifiers(context).get(stat);

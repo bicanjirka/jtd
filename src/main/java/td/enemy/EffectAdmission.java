@@ -1,5 +1,4 @@
 package td.enemy;
-
 import td.damage.AttackOrigin;
 import td.effect.Effect;
 import td.effect.EffectKind;
@@ -9,9 +8,13 @@ import td.stat.EnemyStat;
 import td.stat.StatCurves;
 import td.stat.StatView;
 import td.term.Side;
+import td.zone.ZoneKind;
 
+import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -26,6 +29,8 @@ import java.util.Set;
 final class EffectAdmission {
 
     private final Set<EffectKind> immunities;
+    // Only the ground kinds some trait keeps from reaching in full.
+    private final Map<ZoneKind, GroundReach> ground;
 
     EffectAdmission(List<Trait> traits) {
         Set<EffectKind> keptOut = EnumSet.noneOf(EffectKind.class);
@@ -35,6 +40,17 @@ final class EffectAdmission {
             }
         }
         this.immunities = keptOut;
+        Map<ZoneKind, GroundReach> reach = new EnumMap<>(ZoneKind.class);
+        for (ZoneKind kind : ZoneKind.values()) {
+            traits.stream().map(trait -> trait.groundReach(kind)).max(Comparator.naturalOrder())
+                    .filter(least -> least != GroundReach.FULL).ifPresent(least -> reach.put(kind, least));
+        }
+        this.ground = reach;
+    }
+
+    /** How far a ground zone of {@code kind} reaches it: the least of what its traits allow. */
+    GroundReach groundReach(ZoneKind kind) {
+        return this.ground.getOrDefault(kind, GroundReach.FULL);
     }
 
     /** What becomes of an effect that arrives. */

@@ -34,14 +34,20 @@ public final class MobStats implements StatView {
 
     private int alliesNearby;
 
-    MobStats(BaseStats<EnemyStat> base, List<Trait> traits, MobHealth health, MobCasting casting, ActiveEffects effects) {
+    /** Holds the mob's one live set of effects, since the stats read the effects and the effects read the stats. */
+    MobStats(BaseStats<EnemyStat> base, List<Trait> traits, MobHealth health, MobCasting casting) {
         this.base = base;
         this.traits = traits;
         this.readsAllies = traits.stream().anyMatch(Trait::readsAllies);
         this.health = health;
         this.casting = casting;
-        this.effects = effects;
+        this.effects = new ActiveEffects();
         this.sheet = new StatSheet(base, this::contribute);
+    }
+
+    /** The one live set: its effects change it, its stats and every query read it. */
+    ActiveEffects live() {
+        return this.effects;
     }
 
     @Override

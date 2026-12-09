@@ -1,6 +1,7 @@
 package td.enemy;
 
 import td.damage.AttackOrigin;
+import td.effect.Cleanse;
 import td.effect.Effect;
 import td.effect.EffectKind;
 
@@ -23,6 +24,6 @@ public interface EffectTaker {
     /** Takes {@code fraction} of the shield this enemy has now; none if it has no shield. */
     void breakShield(float fraction);
 
-    /** Removes the shield and the heal it has, if any. */
-    void dispelRestoratives();
+    /** Lifts what {@code cleanse} names of the effects it has. */
+    void lift(Cleanse cleanse);
 }

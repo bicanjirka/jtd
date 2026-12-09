@@ -120,6 +120,12 @@ public record Effect(EffectKind kind, int remainingTicks, int authoredDurationTi
         return counting(EffectKind.SPELLPROOF, stacks);
     }
 
+    /** Magic resist held at {@code stacks} for {@code holdTicks}: a holder, so staying under it longer never adds. */
+    public static Effect spellproofHeld(int stacks, int holdTicks, DamageSink sink) {
+        return new Effect(EffectKind.SPELLPROOF, holdTicks, holdTicks, sink, AttackOrigin.none(),
+                new EffectDynamics.Stacks(stacks, FADE_STEP_TICKS, true));
+    }
+
     /**
      * Less damage taken, held at {@code stacks} for {@code holdTicks}: a holder, so its applications never add, however
      * often they come, and of two the higher holds.

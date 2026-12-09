@@ -25,7 +25,7 @@ final class YetiEnemy {
                         .withTraits(List.of(
                                 new ImmunityTrait(EffectKind.FREEZE),
                                 new ImmunityTrait(EffectKind.CHILL))),
-                        RankGrowth.stepped(204, 636, 1250, 3256).paying(5, 9, 17, 28))
+                        RankGrowth.stepped(204, 636, 1250, 4884).paying(5, 9, 17, 28))
                 .thenAt(Rank.SOLDIER, e -> e
                         .withArmor(25f)
                         .withMagicResist(10f)
@@ -36,7 +36,7 @@ final class YetiEnemy {
                 .thenAt(Rank.ELITE, e -> e
                         .withStats(65f, 20f, 2f, 2f, 0f, 20f, 25f, 60f)
                         .withAdditionalAbilities(List.of(hunker(8f))))
-                .thenAt(Rank.BOSS, e -> e
+                .thenAt(Rank.CHAMPION, e -> e
                         .withStats(100f, 25f, 3f, 3f, 0f, 33f, 50f, 75f)
                         .withAdditionalAbilities(List.of(hunker(32f))))
                 .build());

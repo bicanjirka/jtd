@@ -24,7 +24,7 @@ class WaveScriptSuggestionsTest {
         catalog.register(EnemyFixtures.simpleDefinition("alder"));
         catalog.register(EnemyFixtures.simpleDefinition("brute"));
         EnemyDefinition lord = EnemyFixtures.simpleDefinition("lord");
-        catalog.register(RankedEnemy.unique(lord));
+        catalog.register(RankedEnemy.unique(lord, 10));
         return catalog;
     }
 
@@ -108,7 +108,7 @@ class WaveScriptSuggestionsTest {
 
     @Test
     void ranksAreOfferedWeakestFirst() {
-        assertThat(this.at("elite swarm 3 alpha ")).containsSubsequence("grunt", "soldier", "veteran", "elite", "boss");
+        assertThat(this.at("elite swarm 3 alpha ")).containsSubsequence("grunt", "soldier", "veteran", "elite", "champion", "boss");
     }
 
     @Test

@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * The Courier ({@code courier}): very fast, fragile and a little nimble, and pays well for the tower that catches it.
  * With rank it gets nimbler and shakes off slows sooner; from Veteran it bolts when first hit, from Elite each dodge
- * raises a brief shield, and at Boss each dodge also sends it sprinting off.
+ * raises a brief shield, and as a Champion each dodge also sends it sprinting off.
  */
 final class CourierEnemy {
 
@@ -21,7 +21,7 @@ final class CourierEnemy {
                                 .withDescription("Quick and fragile, it slips past slow towers.")
                                 .withAgility(25f)
                                 .withTenacity(15f),
-                        RankGrowth.stepped(47, 196, 649, 1155).paying(6, 9, 13, 17))
+                        RankGrowth.stepped(47, 196, 649, 1733).paying(6, 9, 13, 17))
                 .thenAt(Rank.VETERAN, e -> e
                         .withAgility(45f)
                         .withTenacity(25f)
@@ -29,7 +29,7 @@ final class CourierEnemy {
                 .thenAt(Rank.ELITE, e -> e
                         .withStats(15f, 25f, 0f, 2f, 55f, 35f, 20f, 25f)
                         .withAdditionalAbilities(List.of(parry())))
-                .thenAt(Rank.BOSS, e -> e
+                .thenAt(Rank.CHAMPION, e -> e
                         .withStats(30f, 55f, 0f, 5f, 70f, 55f, 45f, 45f)
                         .withAdditionalAbilities(List.of(sidestep())))
                 .build());

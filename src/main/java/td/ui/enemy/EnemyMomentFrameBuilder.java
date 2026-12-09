@@ -71,7 +71,7 @@ final class EnemyMomentFrameBuilder {
 
     /** The gathering on a caster winding up an ability, faint while it hides. */
     static CastGatherDraw gather(DefinedEnemyMob mob, EnemyStatusSpot at) {
-        Optional<CastWindUp> now = mob.casting().windUp();
+        Optional<CastWindUp> now = mob.moments().casting().windUp();
         if (now.isEmpty()) {
             return null;
         }

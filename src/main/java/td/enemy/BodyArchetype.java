@@ -86,18 +86,19 @@ public enum BodyArchetype {
             case HORNET -> radiusAtRank(rank, 8.1f, 8.8f, 9.9f, 12.2f, 16.9f);
             case TIMEKEEPER -> radiusAtRank(rank, 9.7f, 10.6f, 11.9f, 14.6f, 20.3f);
             case JUGGERNAUT, GALE -> radiusAtRank(rank, 9.5f, 10.3f, 11.6f, 14.9f, 21.6f);
-            // The small cousin of a bigger beast: even as a Boss it stands clearly below it.
+            // The small cousin of a bigger beast: even as a Champion it stands clearly below it.
             case BRONZE_BULL -> radiusAtRank(rank, 9.2f, 9.9f, 10.8f, 12.4f, 14.5f);
         };
     }
 
-    private static float radiusAtRank(Rank rank, float grunt, float soldier, float veteran, float elite, float boss) {
+    // A Boss's body is its own; one on a ladder's look stands as big as its Champion.
+    private static float radiusAtRank(Rank rank, float grunt, float soldier, float veteran, float elite, float champion) {
         return switch (rank) {
             case GRUNT -> grunt;
             case SOLDIER -> soldier;
             case VETERAN -> veteran;
             case ELITE -> elite;
-            case BOSS -> boss;
+            case CHAMPION, BOSS -> champion;
         };
     }
 }

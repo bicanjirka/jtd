@@ -11,9 +11,13 @@ public enum ZoneLook implements ColorRole {
     FALLOUT,
     FLARE,
     HEALING,
+    HARDENING,
+    RAIN,
     HASTE,
     WARD,
+    PARCEL,
     BLINDING,
+    JAMMING,
     /** An Obelisk's field, one per stone's rune. */
     FIELD,
     FIELD_BURDEN,

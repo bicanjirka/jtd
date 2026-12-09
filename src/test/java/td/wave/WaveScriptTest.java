@@ -7,6 +7,7 @@ import td.enemy.BodyArchetype;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
 import td.enemy.Rank;
+import td.enemy.RankGrowth;
 import td.enemy.RankedEnemy;
 import td.enemy.SpawnParameters;
 import td.enemy.StatAffix;
@@ -26,7 +27,7 @@ class WaveScriptTest {
     /** The built-in enemies and a unique one of the test's own. */
     private static EnemyCatalog catalogWithAWarlord() {
         EnemyCatalog catalog = EnemyCatalog.builtIn();
-        catalog.register(RankedEnemy.unique(EnemyFixtures.simpleDefinition("warlord")));
+        catalog.register(RankedEnemy.unique(EnemyFixtures.simpleDefinition("warlord"), 10));
         return catalog;
     }
     private final EnemyDefinition simple = this.catalog.get("walker");
@@ -363,7 +364,7 @@ class WaveScriptTest {
     }
 
     @Test
-    void anAffixOnAUniqueEnemyFails() {
+    void anAffixOnABossIsRefused() {
         assertThatThrownBy(() -> WaveScript.parse("armored1 warlord", Rank.GRUNT, this.catalog))
                 .isInstanceOf(GameStartupException.class)
                 .hasMessageContaining("»warlord«")
@@ -543,6 +544,27 @@ class WaveScriptTest {
         WaveContent content = WaveScript.parse("boss oneRank", Rank.GRUNT, this.catalog);
 
         assertThat(content.rankFor(oneRank)).isEqualTo(Rank.GRUNT);
+    }
+
+    @Test
+    void theChampionKeywordSpawnsAtChampion() {
+        RankedEnemy grown = RankedEnemy.startingAt(EnemyFixtures.simpleDefinition("grown"), RankGrowth.of(4f)).build();
+        this.catalog.register(grown);
+
+        WaveContent content = WaveScript.parse("champion grown", Rank.GRUNT, this.catalog);
+
+        assertThat(content.rankFor(grown.definitionFor(Rank.CHAMPION))).isEqualTo(Rank.CHAMPION);
+    }
+
+    @Test
+    void aBossSlotForAnEnemyWithoutABossIsItsChampion() {
+        RankedEnemy grown = RankedEnemy.startingAt(EnemyFixtures.simpleDefinition("grown"), RankGrowth.of(4f)).build();
+        this.catalog.register(grown);
+
+        WaveContent content = WaveScript.parse("boss grown", Rank.GRUNT, this.catalog);
+
+        assertThat(content.rankFor(grown.definitionFor(Rank.CHAMPION))).isEqualTo(Rank.CHAMPION);
+        assertThat(content.highestRank()).isEqualTo(Rank.CHAMPION);
     }
 
     @Test

@@ -163,7 +163,7 @@ public final class WaveScriptSuggestions {
             RankedEnemy enemy = catalog.ranked(id);
             boolean unique = enemy.isUnique();
             if (next.accepts(unique ? NextWords.Kind.UNIQUE_ENEMY : NextWords.Kind.ENEMY)) {
-                Rank rank = enemy.spawnRank(Rank.GRUNT);
+                Rank rank = enemy.effectiveRank(Rank.GRUNT);
                 all.add(Candidate.token(id, unique ? "enemy, boss only" : "enemy",
                         new Subject.EnemySubject(enemy.definitionFor(rank), rank)));
             }

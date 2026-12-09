@@ -124,15 +124,24 @@ class SniperMechanicTest {
     }
 
     @Test
-    void headhunterRaisesCritChanceAgainstAnEliteAndABossButNotARankBelow() {
+    void headhunterRaisesCritChanceAgainstAnEliteAndAChampionButNotARankBelow() {
         HeadhunterMechanic mechanic = new HeadhunterMechanic();
 
         float veteran = mechanic.shape(BASE, FakeEnemyMob.at(0, 0).ranked(Rank.VETERAN)).attack().critChance();
         float elite = mechanic.shape(BASE, FakeEnemyMob.at(0, 0).ranked(Rank.ELITE)).attack().critChance();
-        float boss = mechanic.shape(BASE, FakeEnemyMob.at(0, 0).ranked(Rank.BOSS)).attack().critChance();
+        float champion = mechanic.shape(BASE, FakeEnemyMob.at(0, 0).ranked(Rank.CHAMPION)).attack().critChance();
 
         assertThat(veteran).isEqualTo(BASE.attack().critChance());
         assertThat(elite).isGreaterThan(veteran);
-        assertThat(boss).isEqualTo(elite);
+        assertThat(champion).isEqualTo(elite);
+    }
+
+    @Test
+    void theHeadhunterCritsNoMoreOnABoss() {
+        HeadhunterMechanic mechanic = new HeadhunterMechanic();
+
+        float boss = mechanic.shape(BASE, FakeEnemyMob.at(0, 0).ranked(Rank.BOSS)).attack().critChance();
+
+        assertThat(boss).isEqualTo(BASE.attack().critChance());
     }
 }

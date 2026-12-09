@@ -52,10 +52,18 @@ public final class ZoneLooks {
         rows.put(ZoneLook.FLARE, new Row(new Color(255, 240, 190), ZONE_FILL_ALPHA));
         // A heal's own green, its ground too.
         rows.put(ZoneLook.HEALING, new Row(MarkerLooks.color(MarkerLook.HEAL), ZONE_FILL_ALPHA));
+        // A heal's green gone to stone: it hardens as it heals.
+        rows.put(ZoneLook.HARDENING, new Row(Tones.toward(MarkerLooks.color(MarkerLook.HEAL), new Color(0x8c8a84), 0.5f),
+                ZONE_FILL_ALPHA));
+        rows.put(ZoneLook.RAIN, new Row(new Color(110, 160, 225), ZONE_FILL_ALPHA));
         rows.put(ZoneLook.HASTE, new Row(new Color(130, 240, 180), ZONE_FILL_ALPHA));
         rows.put(ZoneLook.WARD, new Row(new Color(120, 190, 255), ZONE_FILL_ALPHA));
+        rows.put(ZoneLook.PARCEL, new Row(new Color(230, 205, 130), ZONE_FILL_ALPHA));
         // The enemies' strike at towers, in the colour of every disruption, and quiet: its glints carry the sign.
         rows.put(ZoneLook.BLINDING, new Row(Tones.toward(MarkerLooks.color(MarkerLook.DISRUPTION), new Color(0x8a7a88), 0.4f),
+                QUIET_FILL_ALPHA));
+        // The blinding field's kin, cooler, so the two read apart where they meet.
+        rows.put(ZoneLook.JAMMING, new Row(Tones.toward(MarkerLooks.color(MarkerLook.DISRUPTION), new Color(0x5a7d9c), 0.65f),
                 QUIET_FILL_ALPHA));
         rows.put(ZoneLook.FIELD, new Row(TowerLooks.color(TowerLook.OBELISK), FIELD_FILL_ALPHA));
         // A Burden field reads heavier than the others.

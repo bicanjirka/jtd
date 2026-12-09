@@ -35,8 +35,8 @@ public enum AuraAffix implements Affix {
         @Override
         public TermText describe() {
             return TermText.format("gives the allies near it {}, " + TermNumbers.percent(this.stacks.at(Rank.GRUNT) / 100f)
-                    + " less damage taken at Grunt, up to " + TermNumbers.percent(this.stacks.at(Rank.BOSS) / 100f)
-                    + " at Boss, while it lives", EffectKind.RESOLVE);
+                    + " less damage taken at Grunt, up to " + TermNumbers.percent(this.stacks.at(Rank.CHAMPION) / 100f)
+                    + " at Champion, while it lives", EffectKind.RESOLVE);
         }
     },
     SCREAMING("Screaming") {
@@ -53,7 +53,7 @@ public enum AuraAffix implements Affix {
         public TermText describe() {
             return TermText.format("as it dies, sends the allies near it into a {} for "
                     + TermNumbers.seconds(this.ticks(Rank.GRUNT) / TickRate.TICKS_PER_SECOND) + " at Grunt, up to "
-                    + TermNumbers.seconds(this.ticks(Rank.BOSS) / TickRate.TICKS_PER_SECOND) + " at Boss",
+                    + TermNumbers.seconds(this.ticks(Rank.CHAMPION) / TickRate.TICKS_PER_SECOND) + " at Champion",
                     EffectKind.SPRINTING);
         }
 
@@ -77,7 +77,7 @@ public enum AuraAffix implements Affix {
         public TermText describe() {
             return TermText.format("gives the allies near it a {} against physical hits from time to time, worth "
                     + TermNumbers.whole(this.points.at(Rank.GRUNT)) + " at Grunt, up to "
-                    + TermNumbers.whole(this.points.at(Rank.BOSS)) + " at Boss",
+                    + TermNumbers.whole(this.points.at(Rank.CHAMPION)) + " at Champion",
                     EffectKind.SHIELD);
         }
     },

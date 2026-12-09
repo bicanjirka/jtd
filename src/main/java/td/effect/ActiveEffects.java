@@ -272,6 +272,11 @@ public final class ActiveEffects {
         return active;
     }
 
+    /** Lifts what {@code cleanse} names, in its order; tells whether anything came off. */
+    public boolean lift(Cleanse cleanse) {
+        return cleanse.liftFrom(this.active);
+    }
+
     /** Active kinds in enum order, as a snapshot, for UI markers. */
     public Set<EffectKind> activeKinds() {
         return this.active.isEmpty() ? EnumSet.noneOf(EffectKind.class) : EnumSet.copyOf(this.active.keySet());

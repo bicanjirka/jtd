@@ -3,6 +3,7 @@ package td.enemy;
 import td.damage.AttackOrigin;
 import td.damage.Damage;
 import td.effect.ActiveEffects;
+import td.effect.Cleanse;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.effect.FreezeMeter;
@@ -11,6 +12,7 @@ import td.effect.TurnedHeals;
 import td.stat.EnemyStat;
 import td.stat.StatCurves;
 import td.util.ThreadConfined;
+import td.zone.ZoneKind;
 
 import java.util.OptionalDouble;
 
@@ -133,12 +135,17 @@ final class MobEffects {
         observer.effectsNow(this.live, cause);
     }
 
-    /** Removes the shield and the heal it has, if any. */
-    void dispelRestoratives(MobObserver observer) {
-        this.live.consume(EffectKind.SHIELD);
-        this.live.consume(EffectKind.HEAL);
-        this.stats.invalidate();
-        observer.effectsNow(this.live, "dispelled");
+    /** How far a ground zone of {@code kind} reaches it. */
+    GroundReach groundReach(ZoneKind kind) {
+        return this.admission.groundReach(kind);
+    }
+
+    /** Lifts what {@code cleanse} names. */
+    void lift(Cleanse cleanse, MobObserver observer) {
+        if (this.live.lift(cleanse)) {
+            this.stats.invalidate();
+            observer.effectsNow(this.live, "lifted");
+        }
     }
 
     /** Takes {@code fraction} of the shield it has now. */

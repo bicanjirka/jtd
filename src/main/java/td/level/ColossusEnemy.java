@@ -14,6 +14,7 @@ import td.enemy.LeaveZoneAction;
 import td.enemy.OnDeathTrigger;
 import td.enemy.PeriodicTrigger;
 import td.enemy.Rank;
+import td.enemy.RankGrowth;
 import td.enemy.RankedEnemy;
 import td.enemy.SpawnEnemiesAction;
 
@@ -30,20 +31,23 @@ final class ColossusEnemy {
     }
 
     /** What the core bursts into: fast, fireproof and fragile, each one a life if it gets through. */
-    static EnemyDefinition ember() {
-        return EnemyDefinition.of("ember", "Ember", 160, 1, 1.7f, BodyArchetype.EMBER)
-                .withDescription("A burning shard of a Molten Core, quick and fireproof.")
-                .withAgility(20f)
-                .withTraits(List.of(new ImmunityTrait(EffectKind.BURN)));
+    private static RankedEnemy ember() {
+        return RankedEnemy
+                .startingAt(EnemyDefinition.of("ember", "Ember", 5, 1, 1.7f, BodyArchetype.EMBER)
+                                .withDescription("A burning shard of a Molten Core, quick and fireproof.")
+                                .withAgility(20f)
+                                .withTraits(List.of(new ImmunityTrait(EffectKind.BURN))),
+                        RankGrowth.stepped(9, 31, 78, 240).paying(1, 1, 1, 1))
+                .build();
     }
 
-    /** The core first, so the shell's reforge names a registered id. */
+    /** What each body spawns comes before it, so every spawn names a registered id. */
     static List<RankedEnemy> chain() {
-        return List.of(RankedEnemy.unique(moltenCore()), RankedEnemy.unique(colossus()));
+        return List.of(ember(), RankedEnemy.unique(moltenCore(), 120), RankedEnemy.unique(colossus(), 120));
     }
 
     private static EnemyDefinition colossus() {
-        return EnemyDefinition.of("ironColossus", "The Iron Colossus", 5000, 40, 0.45f, BodyArchetype.COLOSSUS)
+        return EnemyDefinition.of("ironColossus", "The Iron Colossus", 5000, 0, 0.45f, BodyArchetype.COLOSSUS)
                 .withDescription("A walking foundry in an iron shell. Break the shell and what is inside comes out running.")
                 .withStats(60f, 30f, 15f, 0f, 0f, 100f, 100f, 0f)
                 .withTraits(List.of(
@@ -58,7 +62,7 @@ final class ColossusEnemy {
     }
 
     private static EnemyDefinition moltenCore() {
-        return EnemyDefinition.of("moltenCore", "The Molten Core", 3800, 40, 0.6f, BodyArchetype.MOLTEN_CORE)
+        return EnemyDefinition.of("moltenCore", "The Molten Core", 3800, 0, 0.6f, BodyArchetype.MOLTEN_CORE)
                 .withDescription("The Colossus's burning heart, loose at last.")
                 .withStats(0f, 100f, 0f, 4f, 0f, 0f, 60f, 0f)
                 .withTraits(List.of(

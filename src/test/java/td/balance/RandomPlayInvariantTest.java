@@ -9,7 +9,7 @@ import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
 import td.enemy.LeaveZoneAction;
 import td.enemy.Rank;
-import td.enemy.RewindAction;
+import td.enemy.RestoringAction;
 import td.enemy.ShoveAlliesAction;
 import td.enemy.SpawnEnemiesAction;
 import td.level.BuiltInLevelCatalog;
@@ -101,7 +101,7 @@ class RandomPlayInvariantTest {
                     }
                     case ShoveAlliesAction ignored -> {
                     }
-                    case RewindAction ignored -> {
+                    case RestoringAction ignored -> {
                     }
                 }
             }

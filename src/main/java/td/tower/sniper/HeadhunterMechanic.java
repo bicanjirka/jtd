@@ -1,16 +1,15 @@
 package td.tower.sniper;
 
 import td.enemy.EnemyMob;
-import td.enemy.Rank;
 import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.TowerStat;
+import td.tower.targeting.HuntedFirstSelector;
 
-/** Headhunter: a shot at an Elite or a Boss is likelier to crit. */
+/** Headhunter: a shot at an Elite or a Champion is likelier to crit. */
 final class HeadhunterMechanic implements SniperMechanic {
 
     private static final float BONUS_CRIT_CHANCE = 0.50f;
-    private static final Rank HUNTED_FROM = Rank.ELITE;
 
     @Override
     public SniperShot shape(SniperShot shot, EnemyMob target) {
@@ -21,12 +20,12 @@ final class HeadhunterMechanic implements SniperMechanic {
 
     @Override
     public boolean hunts(EnemyMob target) {
-        return target.getRank().compareTo(HUNTED_FROM) >= 0;
+        return HuntedFirstSelector.hunts(target.getRank());
     }
 
     @Override
     public TermText describe() {
         return TermText.of(TowerStat.CRIT_CHANCE).plus(" " + TermNumbers.signedPercent(BONUS_CRIT_CHANCE)
-                + " against Elites and Bosses");
+                + " against Elites and Champions");
     }
 }

@@ -92,11 +92,11 @@ public final class EnemyCatalog {
         return this.ranked(id).definitionFor(rank);
     }
 
-    /** Builds a live mob from {@code id}'s definition at {@code rank}. */
+    /** Builds a live mob from {@code id}'s definition at {@code rank}, or at its ladder's top below that, in full. */
     public EnemyMob spawn(String id, GameWorld gameWorld, int delay, int health, int price, Rank rank) {
         EnemyDefinition definition = this.get(id, rank);
         SpawnParameters spawnParameters = SpawnParameters.atSlot(delay, definition.baseSpeed(), health, price);
-        return new DefinedEnemyMob(definition, gameWorld, spawnParameters, this.ranked(id).spawnRank(rank));
+        return new DefinedEnemyMob(definition, gameWorld, spawnParameters, this.ranked(id).effectiveRank(rank));
     }
 
     /**
@@ -134,7 +134,7 @@ public final class EnemyCatalog {
             }
             case ShoveAlliesAction ignored -> {
             }
-            case RewindAction ignored -> {
+            case RestoringAction ignored -> {
             }
         }
     }

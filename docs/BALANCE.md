@@ -74,7 +74,7 @@ The measure is always a threshold: the weakest rig that lets nothing through, fo
 ## An enemy's power
 
 Every figure is a multiple of the Walker of the same rank, which is 1.0 on every axis. Enemies walk in groups (six
-at Grunt, Soldier and Veteran, three at Elite, one at Boss), and the rig's hits grow with rank as an upgraded
+at Grunt, Soldier and Veteran, three at Elite, one at Champion and Boss), and the rig's hits grow with rank as an upgraded
 defence's do.
 
 - **shot, bolt, blast, burn**: what the enemy takes of each probe alone.
@@ -96,7 +96,8 @@ Mite may: the Courier is fragile on purpose and paid as a prize, and the Mite is
 kills whatever its numbers, so the report cannot see what its rank adds. There is no ceiling: the higher ranks are meant to ask for
 upgraded towers, which strip more of their stats, rather than for more of the same tower. The report's verdict column
 says `ok`, `ok: under the floor by design` (the Courier, the Mite) or `BREACH: under the Walker`. A Boss and a unique enemy are
-marked `estimate`: one enemy alone on a test lane says little about a boss fight.
+marked `estimate`: one enemy alone on a test lane says little about a boss fight. A Boss pays no bounty, so its kill gives
+the towers no XP; the round that brings Talos or the Monolith pays their old bounty as its clear bonus.
 
 ### What each rank is for
 
@@ -105,14 +106,15 @@ marked `estimate`: one enemy alone on a test lane says little about a boss fight
 | Grunt, Soldier | the classic enemy | one piece of identity (the Knight's armor, the Golem's shield, the Relay's alarm) |
 | Veteran | special, and asking for an upgrade | the second piece (the Mite's brood, the Magma's last stand, the Salamander's hide) |
 | Elite | a miniboss | everything, stronger, with stats an un-upgraded tower barely dents |
-| Boss | massive | everything at its strongest; only estimated |
+| Champion | massive | everything at its strongest, and a lore ability of its own |
+| Boss | an event, off the ladder | its own rules; only estimated |
 
 Every enemy gains something of its identity from Elite on.
 
 ### Health and bounty
 
-The Walker sets the ladder: 75, 138, 458, 1175 and 2400 health, so an Elite is worth more than two Veterans and a
-Boss two Elites, and it pays 2, 3, 5, 8 and 11. Its bounty grows with the square root of its health, so a higher
+The Walker sets the ladder: 75, 138, 458, 1175 and 3600 health, so an Elite is worth more than two Veterans and a
+Champion three Elites, and it pays 2, 3, 5, 8 and 14. A ladder tops out at Champion; only a unique enemy is a Boss. Its bounty grows with the square root of its health, so a higher
 rank asks for more damage per credit.
 
 Every other enemy's health is written rank by rank (`RankGrowth.stepped`); `--fit kind=target` solves the health at
@@ -131,7 +133,7 @@ Regenerate it with the first command above; these are the lines under the floor.
 | Enemy | Blind | Why it stands |
 | --- | --- | --- |
 | Sandling | 0.0 to 0.67 | it crumbles before a blind rig's lane is over: being held back is its whole answer |
-| Raindrop | 0.04 to 0.98 | one rank of its own, so it is a Grunt's drop whatever rank the cloud that bursts is |
+| Raindrop | 0.04 to 0.98 | measured before its ladder: rerun the report |
 
 Each damage type has a classic that blunts it and is ordinary to the other: the Juggernaut's plating against
 physical, the Relay's insulation and the Templar's magic resist against magic. Plating and insulation take a flat
@@ -239,7 +241,7 @@ time it buys, a kill for what it triggers, a miss for the leak it causes.
 | single | one Veteran Walker | damage on one target over one pass |
 | stream | eight Veteran Walkers, five seconds apart | sustained single-target damage |
 | group | twelve Soldier Walkers in a tight column | area damage |
-| boss | one Boss Walker | one target with a boss's defences |
+| boss | one Champion Walker | one target at the top of the ladder |
 | armored, plated, resist, hidden, fast | a stream of Veteran Knights, Juggernauts, Templars, Ghosts, Runners | each defence and trick |
 | elusive | a stream of Agile I Veteran Walkers | aimed hits that miss: the Agile affix dodges them |
 | regen | a stream of Regenerating Veteran Walkers | enemies that heal themselves: a Regenerating enemy restores a share of its health every second, which Backlash turns into damage |

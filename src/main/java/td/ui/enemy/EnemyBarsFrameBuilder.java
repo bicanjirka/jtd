@@ -65,7 +65,7 @@ final class EnemyBarsFrameBuilder {
 
     /** What it is winding up; else, for a moment, its last cast flashing as it lets go or draining as it breaks. */
     private static EnemyBarsDraw.Bar castBar(DefinedEnemyMob mob, int gameTime) {
-        Optional<CastWindUp> now = mob.casting().windUp();
+        Optional<CastWindUp> now = mob.moments().casting().windUp();
         if (now.isPresent()) {
             CastWindUp windUp = now.get();
             // Read without a lambda: the frame build allocates nothing it can help.
@@ -74,7 +74,7 @@ final class EnemyBarsFrameBuilder {
                     : Optional.empty();
             return new EnemyBarsDraw.Bar(lookFor(windUp.family()), windUp.fill(), markFor(windUp.stance()), gives);
         }
-        Optional<CastEnd> ended = mob.casting().endedWithin(gameTime, CAST_DRAIN_TICKS);
+        Optional<CastEnd> ended = mob.moments().casting().endedWithin(gameTime, CAST_DRAIN_TICKS);
         if (ended.isEmpty()) {
             return null;
         }

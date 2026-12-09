@@ -36,8 +36,8 @@ public final class LookChecks {
             TowerLook.STORMCALLER, TowerLook.HEXER, TowerLook.MORTAR, TowerLook.SCORCHER, TowerLook.AERIE,
             TowerLook.OBELISK, TowerLook.BEACON);
     private static final List<ZoneLook> FIELDS = List.of(ZoneLook.BURNING, ZoneLook.TAR, ZoneLook.FROST,
-            ZoneLook.FALLOUT, ZoneLook.FLARE, ZoneLook.HEALING, ZoneLook.HASTE, ZoneLook.WARD,
-            ZoneLook.BLINDING, ZoneLook.FIELD, ZoneLook.FIELD_BURDEN, ZoneLook.FIELD_GRAVITY,
+            ZoneLook.FALLOUT, ZoneLook.FLARE, ZoneLook.HEALING, ZoneLook.HARDENING, ZoneLook.RAIN, ZoneLook.HASTE,
+            ZoneLook.WARD, ZoneLook.PARCEL, ZoneLook.BLINDING, ZoneLook.JAMMING, ZoneLook.FIELD, ZoneLook.FIELD_BURDEN, ZoneLook.FIELD_GRAVITY,
             ZoneLook.FIELD_UMBRA);
 
     private LookChecks() {

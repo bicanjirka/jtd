@@ -28,6 +28,7 @@ import td.enemy.EnemyObservation;
 import td.enemy.IdentifiedTrait;
 import td.enemy.OnceTrigger;
 import td.enemy.Rank;
+import td.enemy.RankGrowth;
 import td.enemy.RankedEnemy;
 import td.enemy.SpawnEnemiesAction;
 import td.fixtures.BoardFixtures;
@@ -535,11 +536,11 @@ class GameEngineTest {
         engine.loadLevel(LevelFixtures.levelWith(List.of(
                 new WaveDefinition("warlord e elite walker"),
                 new WaveDefinition("boss walker")), 100)
-                .withCustomRankedEnemies(List.of(RankedEnemy.unique(EnemyFixtures.simpleDefinition("warlord")))));
+                .withCustomRankedEnemies(List.of(RankedEnemy.unique(EnemyFixtures.simpleDefinition("warlord"), 10))));
 
         WaveProgress progress = engine.waveProgress();
 
-        assertThat(progress.rounds()).extracting(RoundSummary::highestRank).containsExactly(Rank.BOSS, Rank.BOSS);
+        assertThat(progress.rounds()).extracting(RoundSummary::highestRank).containsExactly(Rank.BOSS, Rank.CHAMPION);
         assertThat(progress.rounds()).extracting(RoundSummary::unique).containsExactly(true, false);
     }
 
@@ -847,11 +848,33 @@ class GameEngineTest {
             engine.doTick(t);
         }
 
-        float scoreMultiplier = Rank.GRUNT.scoreMultiplier();
         assertThat(engine.outcome()).isEqualTo(LevelOutcome.WON);
         assertThat(economy.getCredits()).isEqualTo(creditsBefore);
         assertThat(economy.getScore())
-                .isEqualTo(scoreBefore + Math.round(7 * scoreMultiplier) + Math.round(5 * scoreMultiplier));
+                .isEqualTo(scoreBefore + Rank.GRUNT.scoreFor(7) + Rank.GRUNT.scoreFor(5));
+    }
+
+    @Test
+    void aBossSlotForALadderEnemyPaysAndScoresAsItsChampion() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        RankedEnemy ladder = RankedEnemy.startingAt(EnemyDefinition.of("ladder", "Ladder", 1, 1, 1.28f,
+                BodyArchetype.CIRCLE), RankGrowth.stepped(1, 1, 1, 1).paying(2, 3, 4, 9)).build();
+        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("boss ladder")), 100)
+                .withCustomRankedEnemies(List.of(ladder)));
+        engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
+        engine.mouseClicked(BoardFixtures.cellCenter(2), BoardFixtures.cellCenter(1));
+        EconomyLedger economy = engine.getGameWorld().economy();
+        int creditsBefore = economy.getCredits();
+        int scoreBefore = economy.getScore();
+
+        engine.nextWave();
+        for (int t = 1; t <= 600 && !engine.outcome().isOver(); t++) {
+            engine.doTick(t);
+        }
+
+        assertThat(engine.outcome()).isEqualTo(LevelOutcome.WON);
+        assertThat(economy.getCredits()).isEqualTo(creditsBefore + 9);
+        assertThat(economy.getScore()).isEqualTo(scoreBefore + Rank.CHAMPION.scoreFor(9));
     }
 
     @Test
@@ -1078,7 +1101,7 @@ class GameEngineTest {
     @Test
     void aLeakedEnemyPaysTheSameXpAsAKilledOne() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(new WaveDefinition("boss (walker)")), 1000)
+        engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(new WaveDefinition("champion (walker)")), 1000)
                 .withStartingLives(50));
         Tower tower = placeTower(engine, TowerFactory.Type.SNIPER, 1, 1);
         engine.nextWave();
@@ -1094,7 +1117,7 @@ class GameEngineTest {
     @Test
     void anEnemyAlreadyWalkingWhenTheTowerWasBuiltPaysItNoXp() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(new WaveDefinition("boss (walker)")), 1000)
+        engine.loadLevel(LevelFixtures.biggerLevelWith(List.of(new WaveDefinition("champion (walker)")), 1000)
                 .withStartingLives(50));
         engine.nextWave();
         engine.doTick(1);

@@ -4,7 +4,7 @@ import td.damage.AttackOrigin;
 import td.damage.AttackProfile;
 import td.damage.Damage;
 import td.damage.DamageUnits;
-import td.effect.ActiveEffects;
+import td.effect.Cleanse;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.enemy.MobMoments.Moment;
@@ -12,6 +12,7 @@ import td.path.Vec2;
 import td.stat.EnemyStat;
 import td.util.ThreadConfined;
 import td.world.GameWorld;
+import td.zone.ZoneKind;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -39,8 +40,6 @@ public final class DefinedEnemyMob implements EnemyMob {
     private final float bodyScale;
     private final MobAbilities abilities;
     private final MobEffects effects;
-    // The one live set: its effects change it, its stats and every query read it.
-    private final ActiveEffects activeEffects;
     private final PathMotion motion;
     private final MobMoments moments = new MobMoments();
     private final MobLife life;
@@ -68,20 +67,18 @@ public final class DefinedEnemyMob implements EnemyMob {
                 * gameWorld.playtestRules().enemyHealthScale());
         this.health = new MobHealth(DamageUnits.ofPoints(healthPoints));
         this.pathIndex = spawnParameters.pathIndex();
-        this.abilities = new MobAbilities(definition.abilities());
-        // Made here because the stats read the effects and the effects read the stats.
-        this.activeEffects = new ActiveEffects();
+        this.abilities = new MobAbilities(definition.abilities(), this.moments.casting());
         this.stats = new MobStats(
                 definition.baseStats().with(EnemyStat.MOVE_SPEED, definition.baseSpeed() * spawnParameters.speedMultiplier()),
-                definition.traitsFor(gameWorld.damageTally().mix()), this.health, this.abilities.casting(), this.activeEffects);
-        this.effects = new MobEffects(this.activeEffects, this.stats, rank);
-        this.landing = new HitLanding(this.health, this.activeEffects, this.moments, this.stats, gameWorld.random(),
+                definition.traitsFor(gameWorld.damageTally().mix()), this.health, this.moments.casting());
+        this.effects = new MobEffects(this.stats.live(), this.stats, rank);
+        this.landing = new HitLanding(this.health, this.stats.live(), this.moments, this.stats, gameWorld.random(),
                 gameWorld.damageTally());
         this.recovery = new MobRecovery(this.health, this.effects, this.moments, this.stats, this::kill);
         this.bodyScale = definition.archetype().radiusOn(gameWorld.getBoard().scale(), rank) * spawnParameters.sizeMultiplier();
         this.motion = new PathMotion(gameWorld.level().pathAt(this.pathIndex), spawnParameters.localOffset(), gameWorld::getBoard);
         this.life = new MobLife(spawnParameters.delayTicks(), gameWorld.enemies(), this.moments);
-        this.trace = new MobTrace(this.id, definition, rank, this.health, this.stats, this.activeEffects, this.life);
+        this.trace = new MobTrace(this.id, definition, rank, this.health, this.stats, this.stats.live(), this.life);
         this.appearance = new MobAppearance(this.motion, this.life, this.effects, this.recovery, this.moments);
     }
 
@@ -97,11 +94,6 @@ public final class DefinedEnemyMob implements EnemyMob {
     /** How it appears between the last tick and this one, for the frame build. */
     public MobAppearance appearance() {
         return this.appearance;
-    }
-
-    /** What it is casting and how its last cast ended, for the frame build. */
-    public MobCasting casting() {
-        return this.abilities.casting();
     }
 
     /** It began or stopped standing still to cast, which its speed follows. */
@@ -141,6 +133,12 @@ public final class DefinedEnemyMob implements EnemyMob {
     @Override
     public int credits() {
         return Math.round(this.price * this.pay);
+    }
+
+    @Override
+    public int score() {
+        return this.definition.bossScore().map(boss -> boss.at(this.pathShare()))
+                .orElseGet(() -> this.rank.scoreFor(this.price));
     }
 
     /** The share of its bounty a kill pays in credits, which what it spawns inherits. */
@@ -272,16 +270,11 @@ public final class DefinedEnemyMob implements EnemyMob {
      */
     List<EffectKind> effectKindsByGain() {
         Set<EffectKind> kinds = EnumSet.noneOf(EffectKind.class);
-        kinds.addAll(this.activeEffects.activeKinds());
+        kinds.addAll(this.stats.live().activeKinds());
         if (this.effects.freezeRunning()) {
             kinds.add(EffectKind.FREEZE);
         }
         return this.moments.inGainedOrder(kinds);
-    }
-
-    /** The effects on it, for the inspection to read in place of a forward per query. */
-    ActiveEffects liveEffects() {
-        return this.activeEffects;
     }
 
     /** Applies what {@link EffectAdmission} makes of the effect; a heal it had when Backlash lands strikes at once. */
@@ -318,8 +311,18 @@ public final class DefinedEnemyMob implements EnemyMob {
     }
 
     @Override
-    public void dispelRestoratives() {
-        this.effects.dispelRestoratives(this.trace.observer());
+    public void lift(Cleanse cleanse) {
+        this.effects.lift(cleanse, this.trace.observer());
+    }
+
+    @Override
+    public boolean standsOn(ZoneKind kind) {
+        return this.effects.groundReach(kind) != GroundReach.NONE;
+    }
+
+    @Override
+    public boolean heldBy(ZoneKind kind) {
+        return this.effects.groundReach(kind) == GroundReach.FULL;
     }
 
     @Override
@@ -337,12 +340,12 @@ public final class DefinedEnemyMob implements EnemyMob {
     }
 
     public boolean hasEffect(EffectKind kind) {
-        return this.activeEffects.has(kind);
+        return this.stats.live().has(kind);
     }
 
     @Override
     public List<Effect> activeEffects() {
-        return this.activeEffects.effects();
+        return this.stats.live().effects();
     }
 
     @Override
@@ -352,7 +355,7 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     @Override
     public int effectStacks(EffectKind kind) {
-        return this.activeEffects.stacks(kind);
+        return this.stats.live().stacks(kind);
     }
 
     @Override
@@ -376,7 +379,7 @@ public final class DefinedEnemyMob implements EnemyMob {
     }
 
     public Set<EffectKind> activeEffectKinds() {
-        return this.activeEffects.activeKinds();
+        return this.stats.live().activeKinds();
     }
 
     /** Spawned, on the board and alive. */
@@ -488,12 +491,12 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.effects.tickFreezeMeter();
         boolean healthChanged = this.recovery.regenerate(this.trace.observer());
         this.effects.tickTurnedHeals();
-        if (healthChanged || !this.activeEffects.isEmpty()) {
+        if (healthChanged || !this.stats.live().isEmpty()) {
             this.effects.tick(speed, this.gameWorld.getBoard().scale(), this.trace.observer());
         }
         // After tick() so an expiry is seen the tick it happens; before the dead-return so a lethal
         // damage-over-time tick still records the loss.
-        this.moments.observeEffects(this.activeEffects, gameTime);
+        this.moments.observeEffects(this.stats.live(), gameTime);
         if (this.isDead()) {
             return;
         }
@@ -512,6 +515,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         }
         if (this.isSilenced()) {
             this.abilities.breakCast(this, gameTime);
+            this.abilities.evaluateSilenced(this, this.gameWorld, gameTime);
         } else {
             this.abilities.evaluate(this, this.gameWorld, gameTime);
         }

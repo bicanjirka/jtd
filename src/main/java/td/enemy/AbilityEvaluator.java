@@ -1,5 +1,9 @@
 package td.enemy;
 
+import td.effect.EffectKind;
+
+import java.util.OptionalInt;
+
 /**
  * Decides whether an {@link Ability}'s trigger fires this tick, and executes its action. A caller
  * evaluates each ability once per {@code doTick}.
@@ -20,6 +24,9 @@ public final class AbilityEvaluator {
             case OnDodgeTrigger ignored -> context.justDodged();
             case OnFirstDamageTakenTrigger ignored -> fireOnFirstDamageTaken(state, context);
             case KinFallenTrigger t -> fireKinFallen(t, state, context);
+            case OnFreezeTrigger ignored -> context.justGained(EffectKind.FREEZE);
+            case EffectEndedTrigger t -> context.justLost(t.kind());
+            case KinFallenNearbyTrigger t -> fireKinFallenNearby(t, state, context);
         };
     }
 
@@ -29,12 +36,13 @@ public final class AbilityEvaluator {
             case SpawnEnemiesAction a -> context.spawnEnemies(a);
             case LeaveZoneAction a -> context.leaveZone(a);
             case ShoveAlliesAction a -> context.shoveAllies(a);
-            case RewindAction a -> context.rewind(a);
+            case RestoringAction a -> context.restore(a);
         }
     }
 
     private static boolean firePeriodic(PeriodicTrigger trigger, AbilityState state, CasterStanding context) {
-        if (context.healthFraction() < trigger.minHealthFraction()) {
+        float health = context.healthFraction();
+        if (health < trigger.minHealthFraction() || health > trigger.maxHealthFraction()) {
             return false;
         }
         state.tickDown();
@@ -103,6 +111,19 @@ public final class AbilityEvaluator {
             return true;
         }
         return false;
+    }
+
+    /**
+     * Fires when a kin fell within reach this tick. A fallen kin stamps its death on its own next tick, which runs
+     * before or after this mob's, so a fall one tick old still fires unless the last tick already did.
+     */
+    private static boolean fireKinFallenNearby(KinFallenNearbyTrigger trigger, AbilityState state,
+            CasterStanding context) {
+        OptionalInt since = context.ticksSinceKinFellWithin(trigger.kinId(), trigger.radiusCells());
+        boolean fell = since.equals(OptionalInt.of(0))
+                || since.equals(OptionalInt.of(1)) && !state.isWaitingForReset();
+        state.setWaitingForReset(fell);
+        return fell;
     }
 
     /** Fires once the idle window is reached, then waits for a hit to re-arm. */

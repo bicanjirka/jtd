@@ -16,7 +16,7 @@ import java.util.Set;
 
 /**
  * The tick each {@link Moment} last happened to one mob, when each effect kind was last gained or lost or gained a
- * stack, its last cast, and how much of its shield the last hit on one took. A moment that happens where no game time is known (a hit lands from another phase of the tick) is marked
+ * stack, its last cast and what it is casting now, and how much of its shield the last hit on one took. A moment that happens where no game time is known (a hit lands from another phase of the tick) is marked
  * pending and stamped by the next {@link #capturePending}. So is a death: a tower can kill a mob after the mob's own
  * tick ran, and what fires on death reads the stamp on the tick it is made, so it fires exactly once and never during
  * the fade. Until then the death moment is empty, like any moment that hasn't happened.
@@ -35,12 +35,18 @@ public final class MobMoments {
     private final Map<EffectKind, Integer> stackGainedTick = new EnumMap<>(EffectKind.class);
     // By kind ordinal, the stacks each kind had at the last look; 0 for one that was not active.
     private final int[] seenStacks = new int[EffectKind.values().length];
+    private final MobCasting casting = new MobCasting();
 
     // Null until the first cast; never exposed as null.
     private AbilityCast lastAbilityCast;
     private float lastShieldHitShare;
 
     MobMoments() {
+    }
+
+    /** What it is casting and how its last cast ended. */
+    public MobCasting casting() {
+        return this.casting;
     }
 
     void markPending(Moment moment) {

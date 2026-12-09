@@ -9,8 +9,8 @@ public interface EnemyWalk extends WalkReach {
     /** The credits a kill pays: its bounty, less where its wave pays only a share of it. */
     int credits();
 
-    /** Its rank, which weighs the score a kill earns. Inherited by an ability spawn. */
-    Rank getRank();
+    /** What a kill scores: its bounty weighed by its rank, or a Boss's own score, more the earlier it falls. */
+    int score();
 
     /** How the walk went: {@code ALIVE} while it lasts, then killed, leaked or hatched. */
     EnemyInspection.Fate fate();

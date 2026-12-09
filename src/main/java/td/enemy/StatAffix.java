@@ -12,7 +12,7 @@ import java.util.Set;
 
 /**
  * The affixes that make an enemy tougher in one stat, each at a tier: {@link AffixFamily#STAT}. A row holds its strong
- * value, what tier III gives at Boss; {@link AffixContext} turns it into what the tier and rank give. A defence towers
+ * value, what tier III gives at Champion; {@link AffixContext} turns it into what the tier and rank give. A defence towers
  * strip more of as they upgrade climbs with rank; a share does not.
  */
 public enum StatAffix implements Affix {
@@ -75,7 +75,7 @@ public enum StatAffix implements Affix {
 
     /**
      * @param stat   the stat it raises by a fixed trait, unless its row says otherwise
-     * @param strong what tier III gives at Boss, in the stat's points; plating and insulation in points a hit
+     * @param strong what tier III gives at Champion, in the stat's points; plating and insulation in points a hit
      * @param growth whether it climbs with rank
      */
     StatAffix(String title, EnemyStat stat, float strong, Growth growth) {
@@ -133,13 +133,13 @@ public enum StatAffix implements Affix {
     }
 
     /**
-     * What it does at {@code value}, its value at Boss for a row that climbs; {@code atMost} when that is only the most
+     * What it does at {@code value}, its value at Champion for a row that climbs; {@code atMost} when that is only the most
      * any tier gives.
      */
     TermText sentence(float value, boolean atMost) {
         String amount = (atMost ? "up to " : "") + TermNumbers.signed(Math.round(value));
         String less = atMost ? "less at a lower rank or tier" : "less at a lower rank";
-        return TermText.format(this.growth == Growth.CLIMBS ? "raises its {} by " + amount + " at Boss, " + less
+        return TermText.format(this.growth == Growth.CLIMBS ? "raises its {} by " + amount + " at Champion, " + less
                 : "raises its {} by " + amount + (atMost ? ", less at a lower tier" : ""), this.stat.orElseThrow());
     }
 

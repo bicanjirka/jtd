@@ -75,6 +75,6 @@ class ProcRunnerTest {
         ProcRunner.onOutcome(procs, this.outcome(HitKind.DIRECT, true), this.actions);
 
         assertThat(this.actions.calls()).isEmpty();
-        assertThat(this.target.dispels()).isZero();
+        assertThat(this.target.lifts()).isZero();
     }
 }

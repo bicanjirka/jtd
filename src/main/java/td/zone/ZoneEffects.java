@@ -1,6 +1,7 @@
 package td.zone;
 
 import td.damage.Damage;
+import td.effect.Cleanse;
 import td.effect.Effect;
 import td.enemy.EnemyMob;
 import td.util.TickRate;
@@ -19,6 +20,8 @@ public final class ZoneEffects {
     /** Sickened stacks fallout adds each pulse: more than spirit wears off in half a second. */
     private static final int FALLOUT_SICKENED_STACKS = 4;
     private static final int FALLOUT_HOLD_TICKS = 2 * PULSE_TICKS;
+    /** The Spellproof hardening ground holds on what stands on it, gone soon after it steps off. */
+    private static final int HARDENING_SPELLPROOF_STACKS = 30;
     /** Healing and haste hold this long after a pulse, so the next one lands before they lapse. */
     private static final int BOON_TICKS = 2 * PULSE_TICKS;
 
@@ -47,8 +50,16 @@ public final class ZoneEffects {
             case BURNING_GROUND, TAR, FROST_GROUND -> {
             }
             case HEALING_GROUND -> owner.applyEffect(enemy, sink -> Effect.heal(strength, BOON_TICKS, sink));
+            case HARDENING_GROUND -> {
+                owner.applyEffect(enemy, sink -> Effect.heal(strength, BOON_TICKS, sink));
+                owner.applyEffect(enemy, sink -> Effect.spellproofHeld(HARDENING_SPELLPROOF_STACKS, BOON_TICKS, sink));
+            }
+            case RAIN -> {
+                owner.applyEffect(enemy, sink -> Effect.heal(strength, BOON_TICKS, sink));
+                enemy.lift(Cleanse.burns());
+            }
             case HASTE_GROUND -> owner.applyEffect(enemy, sink -> Effect.hastened(BOON_TICKS, sink));
-            case WARD_MINE, BLINDING_FIELD -> {
+            case WARD_MINE, PARCEL, BLINDING_FIELD, JAMMING_FIELD -> {
             }
             case FALLOUT -> {
                 owner.applyEffect(enemy, _ -> Effect.sickened(FALLOUT_SICKENED_STACKS));

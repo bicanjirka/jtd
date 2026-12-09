@@ -3,6 +3,7 @@ package td.fixtures;
 import td.damage.AttackProfile;
 import td.damage.Damage;
 import td.effect.ActiveEffects;
+import td.effect.Cleanse;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.enemy.EnemyInspection;
@@ -11,6 +12,7 @@ import td.enemy.EnemyMobVisitor;
 import td.enemy.HitResult;
 import td.enemy.Rank;
 import td.path.Vec2;
+import td.zone.ZoneKind;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -48,7 +50,7 @@ public final class FakeEnemyMob implements EnemyMob {
     private double distanceToExit = DISTANCE_TO_EXIT;
     private float pathShare;
     private float armorAndPlating;
-    private int dispels;
+    private int lifts;
     private double x;
     private double y;
     private double velocityX;
@@ -250,20 +252,29 @@ public final class FakeEnemyMob implements EnemyMob {
     }
 
     @Override
+    public boolean standsOn(ZoneKind kind) {
+        return true;
+    }
+
+    @Override
+    public boolean heldBy(ZoneKind kind) {
+        return true;
+    }
+
+    @Override
     public void holdStacks(EffectKind kind, int ticksPerStack, int cap) {
         this.live.hold(kind, ticksPerStack, cap, Effect.FADE_STEP_TICKS);
     }
 
     @Override
-    public void dispelRestoratives() {
-        this.live.consume(EffectKind.SHIELD);
-        this.live.consume(EffectKind.HEAL);
-        this.dispels++;
+    public void lift(Cleanse cleanse) {
+        this.live.lift(cleanse);
+        this.lifts++;
     }
 
-    /** How many times a dispel reached it. */
-    public int dispels() {
-        return this.dispels;
+    /** How many times a cleanse reached it. */
+    public int lifts() {
+        return this.lifts;
     }
 
     /** Reports {@code points} as its armor and plating together. */
@@ -426,6 +437,11 @@ public final class FakeEnemyMob implements EnemyMob {
 
     @Override
     public int credits() {
+        return 0;
+    }
+
+    @Override
+    public int score() {
         return 0;
     }
 

@@ -8,9 +8,9 @@ import java.util.List;
 /**
  * The Knight ({@code knight}): armor and magic resist, plating, immune to crits, and from Veteran heavy enough to
  * shrug off some of a freeze. From Elite it braces against physical hits once badly hurt and lays mines along its path
- * that shield the first enemy to step on them. At Boss its suit adapts to whichever damage type the level deals most,
- * and it calls Squires to hold the line: a definition of their own, not the ladder's boss, because a boss that
- * reinforces with itself would be a spawn cycle.
+ * that shield the first enemy to step on them. As a Champion its suit adapts to whichever damage type the level deals
+ * most, and it calls Squires to hold the line: a ladder of their own, at its rank, because a Knight that reinforces with
+ * Knights would be a spawn cycle.
  */
 final class KnightEnemy {
 
@@ -25,7 +25,7 @@ final class KnightEnemy {
                         .withMagicResist(25f)
                         .withPlating(2f)
                         .withResilience(100f),
-                        RankGrowth.stepped(157, 381, 808, 2100).paying(5, 8, 15, 15))
+                        RankGrowth.stepped(157, 381, 808, 3150).paying(5, 8, 15, 15))
                 .thenAt(Rank.SOLDIER, e -> e
                         .withArmor(33f)
                         .withMagicResist(33f))
@@ -37,16 +37,19 @@ final class KnightEnemy {
                 .thenAt(Rank.ELITE, e -> e
                         .withStats(100f, 100f, 8f, 0f, 5f, 33f, 100f, 10f)
                         .withAdditionalAbilities(List.of(brace(300f), wardMine(120f))))
-                .thenAt(Rank.BOSS, e -> e
+                .thenAt(Rank.CHAMPION, e -> e
                         .withStats(100f, 100f, 10f, 0f, 5f, 50f, 100f, 20f)
                         .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(AdaptiveResist.againstDominant(100f))))
                         .withAdditionalAbilities(List.of(brace(600f), wardMine(240f), callSquires())))
                 .build());
-        catalog.register(EnemyDefinition.of("squire", "Squire", 300, 1, 1.28f, BodyArchetype.SQUARE)
-                .withDescription("Called in by a Knight boss to hold the line.")
-                .withArmor(35f)
-                .withMagicResist(25f)
-                .withPlating(8f));
+        catalog.register(RankedEnemy
+                .startingAt(EnemyDefinition.of("squire", "Squire", 9, 1, 1.28f, BodyArchetype.SQUARE)
+                                .withDescription("Called in by a Knight Champion to hold the line.")
+                                .withArmor(35f)
+                                .withMagicResist(25f)
+                                .withPlating(8f),
+                        RankGrowth.stepped(17, 57, 147, 450).paying(1, 1, 1, 1))
+                .build());
     }
 
     /** Squires on a timer, so they pay nothing. */

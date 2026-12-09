@@ -180,13 +180,7 @@ public final class PerformanceHarness {
 
     /** Plays the passes, prints the report and returns whether every p99 is within budget. */
     public boolean run(LevelDefinition level) {
-        for (int pass = 0; pass < WARM_UP_PASSES; pass++) {
-            this.playPass(level, false);
-        }
-        Optional<ProfileRecording> recording = this.profiled ? Optional.of(ProfileRecording.started()) : Optional.empty();
-        for (int pass = 0; pass < MEASURED_PASSES; pass++) {
-            this.playPass(level, true);
-        }
+        Optional<ProfileRecording> recording = FramePaintTimer.keepingTheEventThread(() -> this.playPasses(level));
 
         System.out.println("=== Performance report: " + level.name() + " ===");
         System.out.println("Loadout: " + this.loadout.name() + ", towers: " + this.towerCount + ", peak alive enemies: " + this.peakEnemies
@@ -211,6 +205,18 @@ public final class PerformanceHarness {
         return tickOk && frameOk && allocOk && paintOk && largeWindowPaintOk && (sharesOk || this.shares != Shares.GATED);
     }
 
+    /** Plays the warm-up and the measured passes; the recording of the measured ones, if profiled. */
+    private Optional<ProfileRecording> playPasses(LevelDefinition level) {
+        for (int pass = 0; pass < WARM_UP_PASSES; pass++) {
+            this.playPass(level, false);
+        }
+        Optional<ProfileRecording> recording = this.profiled ? Optional.of(ProfileRecording.started()) : Optional.empty();
+        for (int pass = 0; pass < MEASURED_PASSES; pass++) {
+            this.playPass(level, true);
+        }
+        return recording;
+    }
+
     private void playPass(LevelDefinition level, boolean record) {
         GameEngine engine = new GameEngine(GameHost.noOp(), RandomSource.seeded(RANDOM_SEED));
         BoardRenderer renderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight, List::of);
@@ -219,6 +225,8 @@ public final class PerformanceHarness {
         engine.getGameWorld().economy().apply(EconomyDelta.credits(GRANTED_CREDITS));
         this.towerCount = fillBoard(engine, this.loadout.towers());
         engine.getGameWorld().playtestRules().setUpgradeGatesIgnored(true);
+        // A Boss that gets through ends the level, so a pass that lost lives would stop short of the late rounds.
+        engine.getGameWorld().playtestRules().setLivesUnlimited(true);
         engine.getTowers().forEach(this.loadout.upgrades());
 
         Tower inspected = engine.getTowers().getFirst();

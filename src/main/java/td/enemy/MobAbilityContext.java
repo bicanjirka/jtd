@@ -8,7 +8,6 @@ import td.effect.Effect;
 import td.effect.EffectKind;
 import td.effect.EffectTemplate;
 import td.enemy.MobMoments.Moment;
-import td.stat.DisruptionPenalty;
 import td.world.GameWorld;
 import td.zone.Zone;
 import td.zone.ZoneOwner;
@@ -71,6 +70,39 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
     @Override
     public boolean kinAlive(String definitionId) {
         return this.world.enemies().anyAlive(definitionId, this.caster);
+    }
+
+    @Override
+    public OptionalInt ticksSinceKinFellWithin(String definitionId, float radiusCells) {
+        double radius = radiusCells * this.world.getBoard().scale();
+        double radius2 = radius * radius;
+        OptionalInt latest = OptionalInt.empty();
+        for (EnemyMob other : this.world.enemies().getEnemies()) {
+            if (other == this.caster || !other.wasKilled()) {
+                continue;
+            }
+            DefinedEnemyMob kin = other.accept(AS_DEFINED);
+            double dx = kin.getX() - this.caster.getX();
+            double dy = kin.getY() - this.caster.getY();
+            if (!kin.definition().id().equals(definitionId) || dx * dx + dy * dy > radius2) {
+                continue;
+            }
+            OptionalInt since = kin.moments().ticksSince(Moment.DEATH, this.gameTime);
+            if (since.isPresent() && (latest.isEmpty() || since.getAsInt() < latest.getAsInt())) {
+                latest = since;
+            }
+        }
+        return latest;
+    }
+
+    @Override
+    public boolean justGained(EffectKind kind) {
+        return isNow(this.caster.moments().ticksSinceEffectGained(kind, this.gameTime));
+    }
+
+    @Override
+    public boolean justLost(EffectKind kind) {
+        return isNow(this.caster.moments().effectLostWithin(kind, this.gameTime, 0));
     }
 
     private static boolean isNow(OptionalInt ticksSince) {
@@ -139,8 +171,17 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
                 yield Zone.wardMine(x, y, radius, action.lifetimeTicks(), ZoneOwner.nobody(),
                         (_, by) -> by.applyEffect(Effect.shield(units, WARD_SHIELD_TICKS, DamageSink.none()).from(mine)));
             }
-            case BLINDING_FIELD -> Zone.blinding(x, y, radius, action.lifetimeTicks(),
-                    DisruptionPenalty.blinding(action.power()), ZoneOwner.nobody());
+            case BLINDING_FIELD -> Zone.blinding(x, y, radius, action.lifetimeTicks(), action.onTowers(),
+                    ZoneOwner.nobody());
+            case HARDENING_GROUND -> Zone.hardening(x, y, radius, action.lifetimeTicks(), units, ZoneOwner.nobody());
+            case RAIN -> Zone.rain(x, y, radius, action.lifetimeTicks(), units, ZoneOwner.nobody());
+            case PARCEL -> {
+                int sprintTicks = Math.round(action.power());
+                yield Zone.parcel(x, y, radius, action.lifetimeTicks(), ZoneOwner.nobody(),
+                        (_, by) -> by.applyEffect(Effect.sprinting(sprintTicks, DamageSink.none())));
+            }
+            case JAMMING_FIELD -> Zone.jamming(x, y, radius, action.lifetimeTicks(), action.onTowers(),
+                    ZoneOwner.nobody());
         };
         this.world.zones().add(zone);
         this.released(action, radius);
@@ -167,6 +208,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
             if (dx * dx + dy * dy <= radius2) {
                 DefinedEnemyMob shoved = other.accept(AS_DEFINED);
                 shoved.shoveAlong(distance);
+                shoved.lift(shove.lifts());
                 shoved.moments().record(Moment.SHOVED, this.gameTime);
                 reached++;
             }
@@ -179,19 +221,26 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
     }
 
     @Override
-    public void rewind(RewindAction rewind) {
-        float radius = switch (rewind.target()) {
+    public void restore(RestoringAction restoring) {
+        float radius = switch (restoring.target()) {
             case SelfTarget ignored -> {
-                this.caster.rewind(rewind.windowTicks());
+                restoreOn(this.caster, restoring);
                 yield 0f;
             }
             case RadiusTarget radiusTarget -> {
                 float reach = this.pixels(radiusTarget);
-                this.rewindOthersWithin(rewind.windowTicks(), reach);
+                this.restoreOthersWithin(restoring, reach);
                 yield reach;
             }
         };
-        this.released(rewind, radius);
+        this.released(restoring, radius);
+    }
+
+    private static void restoreOn(DefinedEnemyMob target, RestoringAction restoring) {
+        switch (restoring) {
+            case RewindAction rewind -> target.rewind(rewind.windowTicks());
+            case CleanseAction cleanse -> target.lift(cleanse.lifts());
+        }
     }
 
     /** Records that {@code action} took effect here, reaching {@code radius} pixels, for the frame build to show. */
@@ -199,7 +248,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
         this.caster.moments().recordAbilityCast(AbilityCast.of(action, radius, this.gameTime));
     }
 
-    private void rewindOthersWithin(int windowTicks, float radius) {
+    private void restoreOthersWithin(RestoringAction restoring, float radius) {
         float radius2 = radius * radius;
         for (EnemyMob other : this.world.enemies().getEnemies()) {
             if (other == this.caster || !other.validTarget()) {
@@ -208,7 +257,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
             double dx = other.getX() - this.caster.getX();
             double dy = other.getY() - this.caster.getY();
             if (dx * dx + dy * dy <= radius2) {
-                other.accept(AS_DEFINED).rewind(windowTicks);
+                restoreOn(other.accept(AS_DEFINED), restoring);
             }
         }
     }

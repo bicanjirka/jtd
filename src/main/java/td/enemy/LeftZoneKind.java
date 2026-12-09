@@ -15,7 +15,12 @@ public enum LeftZoneKind {
     HASTE_GROUND(ZoneKind.HASTE_GROUND, Optional.of(EffectKind.HASTENED)),
     WARD_MINE(ZoneKind.WARD_MINE, Optional.of(EffectKind.SHIELD)),
     /** Works on the towers, so it gives the enemies nothing. */
-    BLINDING_FIELD(ZoneKind.BLINDING_FIELD, Optional.empty());
+    BLINDING_FIELD(ZoneKind.BLINDING_FIELD, Optional.empty()),
+    HARDENING_GROUND(ZoneKind.HARDENING_GROUND, Optional.of(EffectKind.HEAL)),
+    RAIN(ZoneKind.RAIN, Optional.of(EffectKind.HEAL)),
+    PARCEL(ZoneKind.PARCEL, Optional.of(EffectKind.SPRINTING)),
+    /** Works on the towers, so it gives the enemies nothing. */
+    JAMMING_FIELD(ZoneKind.JAMMING_FIELD, Optional.empty());
 
     private final ZoneKind zone;
     private final Optional<EffectKind> gives;

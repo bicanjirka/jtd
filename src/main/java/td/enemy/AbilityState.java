@@ -42,6 +42,9 @@ public final class AbilityState {
             case OnFirstDamageTakenTrigger t -> 0;
             case OnDodgeTrigger t -> 0;
             case KinFallenTrigger t -> t.afterTicks();
+            case OnFreezeTrigger t -> 0;
+            case EffectEndedTrigger t -> 0;
+            case KinFallenNearbyTrigger t -> 0;
         };
     }
 
@@ -58,7 +61,8 @@ public final class AbilityState {
         int window = switch (trigger) {
             case OnceTrigger once -> once.latestTicks() - once.delayTicks();
             case PeriodicTrigger _, HealthThresholdTrigger _, OnDeathTrigger _, TimeSinceLastHitTrigger _,
-                 OnCriticalHitTakenTrigger _, OnFirstDamageTakenTrigger _, OnDodgeTrigger _, KinFallenTrigger _ -> 0;
+                 OnCriticalHitTakenTrigger _, OnFirstDamageTakenTrigger _, OnDodgeTrigger _, KinFallenTrigger _,
+                 OnFreezeTrigger _, EffectEndedTrigger _, KinFallenNearbyTrigger _ -> 0;
         };
         if (window > 0) {
             this.ticksRemaining += random.nextIndex(window + 1);

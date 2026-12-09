@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test;
 import td.damage.AttackProfile;
 import td.damage.Damage;
 import td.damage.DamageUnits;
+import td.effect.Cleanse;
+import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.effect.EffectTemplate;
@@ -19,6 +21,7 @@ import td.path.Vec2;
 import td.util.RandomSource;
 import td.world.GameWorld;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -35,6 +38,8 @@ class DefinedEnemyMobAbilityTest {
     private static final float RADIUS = RADIUS_CELLS * BoardFixtures.SCALE;
     private static final int CAST_TICK = 3;
     private static final int HATCH_TICK = 40;
+    private static final int FREEZE_TICKS = 10;
+    private static final int LONG_TICKS = 1000;
     private static final Damage LETHAL = Damage.physical(1_000_000_000);
     private static final EnemyDefinition ALLY = EnemyFixtures.simpleDefinition("ally");
 
@@ -50,6 +55,17 @@ class DefinedEnemyMobAbilityTest {
 
     private static ApplyEffectAction onItself(EffectTemplate template) {
         return new ApplyEffectAction(template, new SelfTarget());
+    }
+
+    /** Calls one {@link #ALLY} each time {@code trigger} fires, so the allies on the board count the fires. */
+    private EnemyDefinition callingAnAlly(String id, AbilityTrigger trigger) {
+        this.world.getEnemyCatalog().register(ALLY);
+        return casting(id, trigger, new SpawnEnemiesAction(ALLY.id(), 1, false));
+    }
+
+    private long alliesCalled() {
+        return Arrays.stream(this.world.enemies().getEnemies())
+                .filter(mob -> mob.accept(defined -> defined.definition().id().equals(ALLY.id()))).count();
     }
 
     private static DefinedEnemyMob wounded(DefinedEnemyMob mob) {
@@ -283,7 +299,8 @@ class DefinedEnemyMobAbilityTest {
 
     @Test
     void aSpawnAtAFixedRankComesAtThatRankWhateverTheCastersRank() {
-        this.world.getEnemyCatalog().register(EnemyFixtures.simpleDefinition("guard"));
+        this.world.getEnemyCatalog().register(RankedEnemy.startingAt(EnemyFixtures.simpleDefinition("guard"),
+                RankGrowth.of(4f)).build());
         DefinedEnemyMob caller = EnemyFixtures.liveMob(this.world,
                 casting("caller", new OnceTrigger(1), new SpawnEnemiesAction("guard", 1, false).atRank(Rank.ELITE)));
 
@@ -391,6 +408,115 @@ class DefinedEnemyMobAbilityTest {
 
         assertThat(this.world.enemies().getEnemies())
                 .filteredOn(mob -> ((DefinedEnemyMob) mob).definition().id().equals("reborn")).hasSize(1);
+    }
+
+    @Test
+    void anOnFreezeAbilityFiresOncePerFreezeThatLands() {
+        DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, callingAnAlly("golem", new OnFreezeTrigger()));
+
+        mob.applyEffect(Effect.freeze(FREEZE_TICKS, DamageSink.none()));
+        EnemyFixtures.tickEnemies(this.world, 1, 2);
+        mob.applyEffect(Effect.freeze(FREEZE_TICKS, DamageSink.none()));
+        EnemyFixtures.tickEnemies(this.world, 3, 4 * FREEZE_TICKS);
+        long afterOne = this.alliesCalled();
+        mob.applyEffect(Effect.freeze(FREEZE_TICKS, DamageSink.none()));
+        EnemyFixtures.tickEnemies(this.world, 4 * FREEZE_TICKS + 1, 8 * FREEZE_TICKS);
+
+        assertThat(afterOne).isEqualTo(1);
+        assertThat(this.alliesCalled()).isEqualTo(2);
+    }
+
+    @Test
+    void anOnFreezeAbilityFiresWhileItsCasterIsFrozen() {
+        DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, callingAnAlly("golem", new OnFreezeTrigger()));
+
+        mob.applyEffect(Effect.freeze(FREEZE_TICKS, DamageSink.none()));
+        mob.doTick(1);
+
+        assertThat(mob.hasEffect(EffectKind.FREEZE)).isTrue();
+        assertThat(this.alliesCalled()).isEqualTo(1);
+    }
+
+    @Test
+    void aFreezeKeptOutFiresNothing() {
+        DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, callingAnAlly("golem", new OnFreezeTrigger())
+                .withTraits(List.of(new ImmunityTrait(EffectKind.FREEZE))));
+
+        mob.applyEffect(Effect.freeze(FREEZE_TICKS, DamageSink.none()));
+        EnemyFixtures.tickEnemies(this.world, 1, 2 * FREEZE_TICKS);
+
+        assertThat(this.alliesCalled()).isZero();
+    }
+
+    @Test
+    void anAbilityFiresEachTimeItsEffectEnds() {
+        DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world,
+                callingAnAlly("ghost", new EffectEndedTrigger(EffectKind.INVISIBLE)));
+
+        mob.applyEffect(Effect.invisible(FREEZE_TICKS, DamageSink.none()));
+        EnemyFixtures.tickEnemies(this.world, 1, 2 * FREEZE_TICKS);
+        long afterOne = this.alliesCalled();
+        mob.applyEffect(Effect.invisible(FREEZE_TICKS, DamageSink.none()));
+        EnemyFixtures.tickEnemies(this.world, 2 * FREEZE_TICKS + 1, 4 * FREEZE_TICKS);
+
+        assertThat(afterOne).isEqualTo(1);
+        assertThat(this.alliesCalled()).isEqualTo(2);
+    }
+
+    @Test
+    void aKinFallingWithinReachFiresAndOneOutsideDoesNot() {
+        EnemyFixtures.liveMob(this.world, callingAnAlly("reaver", new KinFallenNearbyTrigger("kin", RADIUS_CELLS)));
+        DefinedEnemyMob near = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("kin"));
+        DefinedEnemyMob far = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("kin"));
+        far.jumpToDistance(2 * RADIUS);
+
+        far.doDamage(LETHAL);
+        EnemyFixtures.tickEnemies(this.world, 1, CAST_TICK);
+        long afterFar = this.alliesCalled();
+        near.doDamage(LETHAL);
+        EnemyFixtures.tickEnemies(this.world, CAST_TICK + 1, 2 * CAST_TICK);
+
+        assertThat(afterFar).isZero();
+        assertThat(this.alliesCalled()).isEqualTo(1);
+    }
+
+    @Test
+    void aCleanseInReachLiftsOneDebuffFromEachAlly() {
+        EnemyFixtures.liveMob(this.world, casting("priest", new PeriodicTrigger(CAST_TICK),
+                new CleanseAction(new RadiusTarget(RADIUS_CELLS), Cleanse.strongestDebuff())));
+        DefinedEnemyMob near = EnemyFixtures.liveMob(this.world, ALLY);
+        DefinedEnemyMob alsoNear = EnemyFixtures.liveMob(this.world, ALLY);
+        DefinedEnemyMob far = EnemyFixtures.liveMob(this.world, ALLY);
+        far.jumpToDistance(2 * RADIUS);
+        for (DefinedEnemyMob ally : List.of(near, alsoNear, far)) {
+            ally.applyEffect(Effect.silenced(LONG_TICKS, DamageSink.none()));
+            ally.applyEffect(Effect.sundered(2));
+        }
+
+        EnemyFixtures.tickEnemies(this.world, 1, CAST_TICK);
+
+        assertThat(near.activeEffectKinds()).containsExactly(EffectKind.SUNDERED);
+        assertThat(alsoNear.activeEffectKinds()).containsExactly(EffectKind.SUNDERED);
+        assertThat(far.activeEffectKinds()).contains(EffectKind.SILENCED, EffectKind.SUNDERED);
+    }
+
+    @Test
+    void aShoveThatLiftsClearsOnlyWhatItShoves() {
+        float scale = this.world.getBoard().scale();
+        EnemyFixtures.liveMob(this.world, casting("gale", new PeriodicTrigger(CAST_TICK),
+                new ShoveAlliesAction(1f, 2f).lifting(Cleanse.slows())).withBaseSpeed(0f));
+        DefinedEnemyMob near = EnemyFixtures.liveMob(this.world, ALLY.withBaseSpeed(0f));
+        DefinedEnemyMob far = EnemyFixtures.liveMob(this.world, ALLY.withBaseSpeed(0f));
+        far.jumpToDistance(10 * scale);
+        for (DefinedEnemyMob ally : List.of(near, far)) {
+            ally.applyEffect(Effect.chill(0.3f, LONG_TICKS, DamageSink.none()));
+            ally.applyEffect(Effect.sundered(2));
+        }
+
+        EnemyFixtures.tickEnemies(this.world, 1, CAST_TICK);
+
+        assertThat(near.activeEffectKinds()).containsExactly(EffectKind.SUNDERED);
+        assertThat(far.activeEffectKinds()).contains(EffectKind.CHILL, EffectKind.SUNDERED);
     }
 
     @Test

@@ -1,16 +1,24 @@
 package td.enemy;
 
+import td.effect.EffectKind;
+import td.term.Term;
+import td.term.TermNumbers;
+import td.term.TermText;
+
+import java.util.Locale;
+
 /**
  * The ordered difficulty ladder every enemy, wave and kill is expressed in. Declaration order is
- * ladder order.
+ * ladder order. A rank's rules are a term: how long a freeze can hold it, and for a Boss what it plays by.
  */
-public enum Rank {
+public enum Rank implements Term {
 
-    GRUNT(1.0f, 1.5f),
-    SOLDIER(1.3f, 1f),
-    VETERAN(1.7f, 0.67f),
-    ELITE(2.2f, 0.5f),
-    BOSS(3.0f, 0.33f);
+    GRUNT(1.0f, 3f),
+    SOLDIER(1.3f, 2f),
+    VETERAN(1.7f, 1.25f),
+    ELITE(2.2f, 0.8f),
+    CHAMPION(3.0f, 0.5f),
+    BOSS(3.0f, 1f / 3f);
 
     private final float scoreMultiplier;
     private final float freezeDrain;
@@ -25,9 +33,27 @@ public enum Rank {
         return this.freezeDrain;
     }
 
+    /** What a kill paying {@code bounty} at this rank scores, unless it is a Boss with a score of its own. */
+    public int scoreFor(int bounty) {
+        return Math.round(bounty * this.scoreMultiplier);
+    }
 
-    /** How much more a kill at this rank scores than it pays. */
-    public float scoreMultiplier() {
-        return this.scoreMultiplier;
+    @Override
+    public String key() {
+        return "rank." + this.name().toLowerCase(Locale.ROOT);
+    }
+
+    @Override
+    public String title() {
+        return this.name().charAt(0) + this.name().substring(1).toLowerCase(Locale.ROOT);
+    }
+
+    @Override
+    public TermText describe() {
+        // Walking drains the meter that time under a freeze fills, so the two balance at this share of the time.
+        TermText held = TermText.format("a {} holds it at most "
+                + TermNumbers.percent(this.freezeDrain / (1f + this.freezeDrain)) + " of the time", EffectKind.FREEZE);
+        return this == BOSS ? held.plus(", it pays no bounty, takes every life if it gets through and takes no affix")
+                : held;
     }
 }

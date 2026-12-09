@@ -70,8 +70,8 @@ public final class FakeEnemyWalk implements EnemyWalk {
     }
 
     @Override
-    public Rank getRank() {
-        return this.rank;
+    public int score() {
+        return this.rank.scoreFor(this.bounty);
     }
 
     @Override

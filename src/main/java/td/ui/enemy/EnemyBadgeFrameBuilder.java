@@ -71,7 +71,7 @@ public final class EnemyBadgeFrameBuilder {
             case SOLDIER -> RankBadge.ONE_CHEVRON;
             case VETERAN -> RankBadge.TWO_CHEVRON;
             case ELITE -> RankBadge.STAR;
-            case BOSS -> RankBadge.CROWN;
+            case CHAMPION, BOSS -> RankBadge.CROWN;
         };
     }
 

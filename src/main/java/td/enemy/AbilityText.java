@@ -34,7 +34,7 @@ final class AbilityText {
     }
 
     static TermText of(Ability ability, Words words) {
-        return TermText.of(when(ability.trigger(), words) + CastText.of(ability.cast()) + ": ").plus(what(ability.action(), words));
+        return TriggerText.of(ability.trigger(), words.enemyName()).plus(CastText.of(ability.cast()) + ": ").plus(what(ability.action(), words));
     }
 
     /** A Jammer's disruption, as the trait the player sees. */
@@ -42,27 +42,6 @@ final class AbilityText {
         return TermText.of("towers within " + TermNumbers.cells(aura.radiusCells()) + ": Fire rate "
                 + TermNumbers.signedPercent(-aura.attackSpeedPenalty()) + ", Range "
                 + TermNumbers.signed(-aura.rangePenaltyCells()) + " cells");
-    }
-
-    private static String when(AbilityTrigger trigger, Words words) {
-        return switch (trigger) {
-            case PeriodicTrigger periodic -> "every " + seconds(periodic.intervalTicks())
-                    + (periodic.minHealthFraction() > 0f
-                            ? ", while above " + TermNumbers.percent(periodic.minHealthFraction()) + " health" : "");
-            case OnceTrigger once -> once.hasWindow()
-                    ? "once, after " + TermNumbers.number(once.delayTicks() / TickRate.TICKS_PER_SECOND) + " to "
-                            + seconds(once.latestTicks())
-                    : "once, after " + seconds(once.delayTicks());
-            case HealthThresholdTrigger threshold -> "once, below " + TermNumbers.percent(threshold.fraction())
-                    + " health";
-            case OnDeathTrigger _ -> "when it dies";
-            case TimeSinceLastHitTrigger idle -> "after " + seconds(idle.windowTicks()) + " without being hit";
-            case OnCriticalHitTakenTrigger _ -> "each time it survives a crit";
-            case OnFirstDamageTakenTrigger _ -> "the first time it is hit";
-            case OnDodgeTrigger _ -> "each time it dodges";
-            case KinFallenTrigger kin -> "once, if it still stands " + seconds(kin.afterTicks()) + " after the "
-                    + words.enemyName().apply(kin.kinId()) + " falls";
-        };
     }
 
     private static TermText what(AbilityAction action, Words words) {
@@ -80,12 +59,23 @@ final class AbilityText {
                         + TermNumbers.number(radius.radiusCells()) + " cells back to what it was "
                         + seconds(rewind.windowTicks()) + " before";
             }).plus(", as a ").plus(EffectKind.HEAL);
-            case ShoveAlliesAction shove -> TermText.of("shoves every other enemy within "
-                    + TermNumbers.cells(shove.radiusCells()) + " " + TermNumbers.cells(shove.distanceCells())
-                    + " further along its path");
+            case ShoveAlliesAction shove -> {
+                TermText shoves = TermText.of("shoves every other enemy within "
+                        + TermNumbers.cells(shove.radiusCells()) + " " + TermNumbers.cells(shove.distanceCells())
+                        + " further along its path");
+                yield shove.lifts().isEmpty() ? shoves
+                        : shoves.plus(", lifting ").plus(shove.lifts().describe()).plus(" from each");
+            }
+            case CleanseAction cleanse -> TermText.of("lifts ").plus(cleanse.lifts().describe()).plus(
+                    switch (cleanse.target()) {
+                        case SelfTarget _ -> " from itself";
+                        case RadiusTarget radius -> " from every other enemy within "
+                                + TermNumbers.number(radius.radiusCells()) + " cells";
+                    });
             case SpawnEnemiesAction spawn -> spawn.consumesSelf()
                     ? TermText.of("turns into " + words.enemyName().apply(spawn.definitionId()))
-                    : TermText.of("calls " + spawn.shape().members() + " " + words.enemyName().apply(spawn.definitionId()));
+                    : TermText.of("calls " + spawn.shape().members() + " " + words.enemyName().apply(spawn.definitionId())
+                            + (spawn.aheadCells() > 0f ? ", " + TermNumbers.cells(spawn.aheadCells()) + " ahead" : ""));
         };
     }
 
@@ -102,7 +92,18 @@ final class AbilityText {
             case WARD_MINE -> TermText.of("lays a mine " + reach + " wide that gives the first enemy to step on it a ")
                     .plus(EffectKind.SHIELD).plus(" of " + TermNumbers.number(zone.power()) + ", " + lasts);
             case BLINDING_FIELD -> TermText.of("blinds the towers within " + reach + ": "
-                    + TermNumbers.percent(zone.power()) + " miss chance, " + lasts);
+                    + TermNumbers.percent(zone.onTowers().missChance()) + " miss chance, " + lasts);
+            case JAMMING_FIELD -> TermText.of("jams the towers within " + reach + ": Fire rate "
+                    + TermNumbers.signedPercent(-zone.onTowers().attackSpeed()) + ", Range "
+                    + TermNumbers.signed(-zone.onTowers().rangeCells()) + " cells, " + lasts);
+            case HARDENING_GROUND -> TermText.of("leaves ground " + reach + " wide that gives enemies on it ")
+                    .plus(EffectKind.HEAL).plus(" of " + TermNumbers.number(zone.power() * TickRate.TICKS_PER_SECOND)
+                            + " a second and ").plus(EffectKind.SPELLPROOF).plus(", " + lasts);
+            case RAIN -> TermText.of("leaves rain " + reach + " wide that gives enemies in it ")
+                    .plus(EffectKind.HEAL).plus(" of " + TermNumbers.number(zone.power() * TickRate.TICKS_PER_SECOND)
+                            + " a second and puts out their ").plus(EffectKind.BURN).plus(", " + lasts);
+            case PARCEL -> TermText.of("drops a parcel " + reach + " wide that gives the first enemy to step on it ")
+                    .plus(EffectKind.SPRINTING).plus(" for " + seconds(Math.round(zone.power())) + ", " + lasts);
         };
     }
 

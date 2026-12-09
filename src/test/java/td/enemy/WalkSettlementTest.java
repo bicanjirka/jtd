@@ -17,9 +17,9 @@ class WalkSettlementTest {
     void aKillPaysItsBountyAndScoresItWeighedByItsRank() {
         this.economy.startEconomy(0, 10);
 
-        this.settlement.walkEnded(FakeEnemyWalk.killed(20).ranked(Rank.BOSS));
+        this.settlement.walkEnded(FakeEnemyWalk.killed(20).ranked(Rank.CHAMPION));
 
-        assertThat(this.economy.state()).isEqualTo(new EconomyState(20, Math.round(20 * Rank.BOSS.scoreMultiplier()), 10));
+        assertThat(this.economy.state()).isEqualTo(new EconomyState(20, Rank.CHAMPION.scoreFor(20), 10));
     }
 
     @Test

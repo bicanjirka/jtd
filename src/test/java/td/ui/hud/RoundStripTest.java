@@ -98,10 +98,10 @@ class RoundStripTest {
 
     @Test
     void gruntsAndSoldiersShareTheBareSkullAndEachRankAboveHasItsOwn() {
-        assertThat(List.of(Rank.GRUNT, Rank.SOLDIER, Rank.VETERAN, Rank.ELITE, Rank.BOSS))
+        assertThat(List.of(Rank.GRUNT, Rank.SOLDIER, Rank.VETERAN, Rank.ELITE, Rank.CHAMPION, Rank.BOSS))
                 .extracting(rank -> RoundSkulls.Kind.of(new RoundSummary(rank, false, false)))
                 .containsExactly(RoundSkulls.Kind.PLAIN, RoundSkulls.Kind.PLAIN, RoundSkulls.Kind.VETERAN,
-                        RoundSkulls.Kind.ELITE, RoundSkulls.Kind.BOSS);
+                        RoundSkulls.Kind.ELITE, RoundSkulls.Kind.BOSS, RoundSkulls.Kind.UNIQUE);
     }
 
     @Test

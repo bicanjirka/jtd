@@ -70,18 +70,34 @@ public final class ZoneRoster {
     }
 
     /**
-     * What the blinding fields over {@code (x, y)} do to a tower there. Fields never stack: the one that
-     * blinds most counts.
+     * What the fields over {@code (x, y)} do to a tower there. Two fields of one kind never stack: the one that
+     * hinders most counts; a blinding and a jamming field add up.
      */
     public DisruptionPenalty disruptionAt(double x, double y) {
-        DisruptionPenalty worst = DisruptionPenalty.none();
+        DisruptionPenalty blinding = DisruptionPenalty.none();
+        DisruptionPenalty jamming = DisruptionPenalty.none();
         for (Zone zone : this.zones) {
-            if (zone.kind() == ZoneKind.BLINDING_FIELD && zone.penalty().missChance() > worst.missChance()
-                    && zone.covers(x, y)) {
-                worst = zone.penalty();
+            if (zone.kind().facesTowers() && zone.covers(x, y)) {
+                if (zone.kind() == ZoneKind.BLINDING_FIELD) {
+                    blinding = worse(blinding, zone.penalty());
+                } else {
+                    jamming = worse(jamming, zone.penalty());
+                }
             }
         }
-        return worst;
+        if (jamming.isNone()) {
+            return blinding;
+        }
+        return blinding.isNone() ? jamming : blinding.plus(jamming);
+    }
+
+    /** Of two fields of one kind, which share one shape, the one that hinders more. */
+    private static DisruptionPenalty worse(DisruptionPenalty a, DisruptionPenalty b) {
+        return weight(b) > weight(a) ? b : a;
+    }
+
+    private static float weight(DisruptionPenalty penalty) {
+        return penalty.missChance() + penalty.attackSpeed() + penalty.rangeCells();
     }
 
     /**
@@ -98,11 +114,11 @@ public final class ZoneRoster {
             if (zone.isOrphaned()) {
                 zone.clear();
             }
-            if (zone.kind() == ZoneKind.WARD_MINE) {
+            if (zone.kind().isMine()) {
                 if (zone.isArmed()) {
                     this.stepOn(zone);
                 }
-            } else if (zone.kind() != ZoneKind.BLINDING_FIELD && (zone.ageTicks() == 0
+            } else if (!zone.kind().facesTowers() && (zone.ageTicks() == 0
                     || (gameTime - this.waveStart) % PULSE_TICKS == 0)) {
                 this.pulse(zone, touched);
             }
@@ -117,15 +133,19 @@ public final class ZoneRoster {
     /** A mine is looked at every tick, so nothing walks across it between two pulses. */
     private void stepOn(Zone zone) {
         List<EnemyMob> inside = InRangeTargetQuery.everyone(zone.x(), zone.y(), zone.radius()).matching(this.enemies);
-        if (!inside.isEmpty()) {
-            zone.detonate(inside.getFirst());
+        for (EnemyMob enemy : inside) {
+            if (enemy.standsOn(zone.kind())) {
+                zone.detonate(enemy);
+                return;
+            }
         }
     }
 
     private void pulse(Zone zone, Map<EnemyMob, Set<ZoneKind>> touched) {
         List<EnemyMob> inside = InRangeTargetQuery.everyone(zone.x(), zone.y(), zone.radius()).matching(this.enemies);
         for (EnemyMob enemy : inside) {
-            if (touched.computeIfAbsent(enemy, _ -> EnumSet.noneOf(ZoneKind.class)).add(zone.kind())) {
+            if (enemy.standsOn(zone.kind())
+                    && touched.computeIfAbsent(enemy, _ -> EnumSet.noneOf(ZoneKind.class)).add(zone.kind())) {
                 zone.touch(enemy);
             }
         }

@@ -139,6 +139,10 @@ public final class TermLooks {
             case JAM -> MarkerLook.DISRUPTION;
             case HIVEMIND -> Palette.TRAIT_ICON_HIVEMIND;
             case CRUMBLE -> Palette.TRAIT_ICON_CRUMBLE;
+            case AIRBORNE -> Palette.TRAIT_ICON_AIRBORNE;
+            case SURE_FOOTED -> Palette.TRAIT_ICON_SURE_FOOTED;
+            case UNSTOPPABLE -> MarkerLook.UNYIELDING;
+            case TEMPERED -> Palette.TRAIT_ICON_TEMPERED;
         }, Palette.TERM_FRAME_TRAIT);
     }
 
@@ -154,15 +158,20 @@ public final class TermLooks {
 
     private static TermLook ability(AbilityTerm term) {
         return new TermLook(switch (term) {
-            case BRONZE_SHELL, OXHIDE_SHIELD, BRACE, SHIELD_WALL, GUARD, PARRY, AEGIS, HARDEN, PANIC, ECTOPLASM, STONE_SKIN, WARD, LAST_WARD, WARD_MINE -> MarkerLook.SHIELD;
+            case BRONZE_SHELL, OXHIDE_SHIELD, BRACE, SHIELD_WALL, GUARD, PARRY, AEGIS, HARDEN, PANIC, ECTOPLASM, STONE_SKIN, WARD, LAST_WARD, WARD_MINE,
+                 STONE_WARD, MARTYR, SHATTER, RIME -> MarkerLook.SHIELD;
             case BULWARK, ARCANE_WARD -> Palette.STATUS_MARKER_CHARGED;
-            case MEND, RECOVER, REWIND, LAST_RITES, SHED_SKIN, HUNKER, HEALING_POOL, BLOODLUST -> MarkerLook.HEAL;
-            case BOLT, SIDESTEP, SECOND_WIND, HASTE_FIELD, CHARGE, GUST, VENGEANCE -> MarkerLook.SPRINTING;
-            case BLINDING_BURST, THUNDERCLAP -> MarkerLook.DISRUPTION;
+            case MEND, RECOVER, REWIND, LAST_RITES, SHED_SKIN, HUNKER, HEALING_POOL, BLOODLUST, CLEANSE, DISPEL, MOLT,
+                 HARDENING_POOL, DOWNPOUR, REAP -> MarkerLook.HEAL;
+            case BOLT, SIDESTEP, SECOND_WIND, HASTE_FIELD, CHARGE, GUST, VENGEANCE, TRAILBLAZER, DROPPED_PARCEL, ALARM_PHEROMONE,
+                 UPDRAFT -> MarkerLook.SPRINTING;
+            case BLINDING_BURST, THUNDERCLAP, WAIL, DEATH_STING -> MarkerLook.DISRUPTION;
             case SPELL_WARD -> MarkerLook.SPELLPROOF;
-            case LAST_STAND, COMMAND -> MarkerLook.UNYIELDING;
-            case FADE, SHROUD, PHASE, VANISH -> MarkerLook.INVISIBLE;
-            case REINFORCE, SWARM, BROOD, SPLIT, LAY_EGG, HATCH, PUPATE, BOND, REFORGE, MIRROR_IMAGE -> Palette.TERM_SPAWN;
+            case LAST_STAND, COMMAND, EN_GARDE -> MarkerLook.UNYIELDING;
+            case BRITTLE, TORPOR -> Palette.FREEZE_CRYSTAL;
+            case FADE, SHROUD, PHASE, VANISH, TOTALITY -> MarkerLook.INVISIBLE;
+            case REINFORCE, SWARM, BROOD, SPLIT, LAY_EGG, HATCH, PUPATE, BOND, REFORGE, MIRROR_IMAGE, SIGNAL_AHEAD,
+                 FROZEN_SIGNAL -> Palette.TERM_SPAWN;
         }, Palette.TERM_FRAME_ABILITY);
     }
 

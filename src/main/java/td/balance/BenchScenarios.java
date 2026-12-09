@@ -73,8 +73,8 @@ final class BenchScenarios {
                 Scenario.stream("stream", PLAIN).testing("plain enemies one at a time: sustained single-target damage"),
                 Scenario.stream("group", PLAIN).ranked(Rank.SOLDIER).sending(GROUP, GROUP_SPACING)
                         .testing("a tight column of plain enemies: area damage"),
-                Scenario.lone("boss", PLAIN).ranked(Rank.BOSS)
-                        .testing("one Boss Walker: a single target with a boss's defences"),
+                Scenario.lone("boss", PLAIN).ranked(Rank.CHAMPION)
+                        .testing("one Champion Walker: a single target at the top of the ladder"),
                 Scenario.stream("armored", "knight").testing("armor, magic resist and a little plating; no crits"),
                 Scenario.stream("plated", "juggernaut").testing("heavy plating: small hits bounce, and it is slow"),
                 Scenario.stream("resist", "templar").testing("magic resist"),

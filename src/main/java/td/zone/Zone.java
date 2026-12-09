@@ -22,8 +22,8 @@ public final class Zone {
 
     /** A lifetime for a zone that stays until the wave is over. */
     public static final int UNTIL_WAVE_END = Integer.MAX_VALUE;
-    /** A ward mine ignores whatever is on it this long after it is laid, so the enemy that laid it walks off first. */
-    private static final int WARD_ARMING_TICKS = Math.round(TickRate.TICKS_PER_SECOND);
+    /** A mine ignores whatever is on it this long after it is laid, so the enemy that laid it walks off first. */
+    private static final int MINE_ARMING_TICKS = Math.round(TickRate.TICKS_PER_SECOND);
 
 
     private final ZoneKind kind;
@@ -73,6 +73,24 @@ public final class Zone {
         return new Zone(ZoneKind.WARD_MINE, x, y, radius, lifetimeTicks, ZonePulse.of(0), owner, trigger, DisruptionPenalty.none());
     }
 
+    /** A parcel {@code trigger} hands out, armed a moment after it is dropped, to the enemy that steps on it. */
+    public static Zone parcel(double x, double y, float radius, int lifetimeTicks, ZoneOwner owner, ZoneTrigger trigger) {
+        return new Zone(ZoneKind.PARCEL, x, y, radius, lifetimeTicks, ZonePulse.of(0), owner, trigger, DisruptionPenalty.none());
+    }
+
+    /** Ground that heals as healing ground does and hardens what stands on it against magic. */
+    public static Zone hardening(double x, double y, float radius, int lifetimeTicks, int unitsPerTick, ZoneOwner owner) {
+        return new Zone(ZoneKind.HARDENING_GROUND, x, y, radius, lifetimeTicks, ZonePulse.of(unitsPerTick), owner,
+                (_, _) -> {
+                }, DisruptionPenalty.none());
+    }
+
+    /** Rain that heals as healing ground does and puts out the burns of what stands in it. */
+    public static Zone rain(double x, double y, float radius, int lifetimeTicks, int unitsPerTick, ZoneOwner owner) {
+        return new Zone(ZoneKind.RAIN, x, y, radius, lifetimeTicks, ZonePulse.of(unitsPerTick), owner, (_, _) -> {
+        }, DisruptionPenalty.none());
+    }
+
     /** Ground that heals {@code unitsPerTick} (in damage units) each tick, for as long as an enemy stands on it. */
     public static Zone healing(double x, double y, float radius, int lifetimeTicks, int unitsPerTick, ZoneOwner owner) {
         return new Zone(ZoneKind.HEALING_GROUND, x, y, radius, lifetimeTicks, ZonePulse.of(unitsPerTick), owner, (_, _) -> {
@@ -84,7 +102,14 @@ public final class Zone {
         }, DisruptionPenalty.none());
     }
 
-    /** A field that jams every tower within {@code radius} by {@code penalty}. */
+    /** A field that slows and shortens every tower within {@code radius} by {@code penalty}. */
+    public static Zone jamming(double x, double y, float radius, int lifetimeTicks, DisruptionPenalty penalty,
+                               ZoneOwner owner) {
+        return new Zone(ZoneKind.JAMMING_FIELD, x, y, radius, lifetimeTicks, ZonePulse.of(0), owner, (_, _) -> {
+        }, penalty);
+    }
+
+    /** A field that blinds every tower within {@code radius} by {@code penalty}. */
     public static Zone blinding(double x, double y, float radius, int lifetimeTicks, DisruptionPenalty penalty,
                                 ZoneOwner owner) {
         return new Zone(ZoneKind.BLINDING_FIELD, x, y, radius, lifetimeTicks, ZonePulse.of(0), owner, (_, _) -> {
@@ -136,7 +161,7 @@ public final class Zone {
         return this.clearingSince < 0 && !this.isExpired();
     }
 
-    /** What the towers within {@code radius} suffer; nothing for any kind but a blinding field. */
+    /** What the towers within {@code radius} suffer; nothing for a kind that works on the enemies. */
     public DisruptionPenalty penalty() {
         return this.penalty;
     }
@@ -151,9 +176,9 @@ public final class Zone {
         return this.owner.isGone();
     }
 
-    /** Whether it can set off yet: only a ward mine waits to be armed. */
+    /** Whether it can set off yet: only a mine waits to be armed. */
     boolean isArmed() {
-        return this.kind != ZoneKind.WARD_MINE || this.ageTicks >= WARD_ARMING_TICKS;
+        return !this.kind.isMine() || this.ageTicks >= MINE_ARMING_TICKS;
     }
 
     boolean covers(double px, double py) {
@@ -183,13 +208,17 @@ public final class Zone {
         }
     }
 
-    /** Puts this pulse's effects on {@code enemy}, which stands inside. */
+    /**
+     * Puts this pulse's effects on {@code enemy}, which stands inside; on one the ground can't hold, only what is not a
+     * slow or a freeze.
+     */
     void touch(EnemyMob enemy) {
+        boolean held = enemy.heldBy(this.kind);
         boolean frozen = enemy.activeEffectKinds().contains(EffectKind.FREEZE);
-        int pulses = frozen ? 0 : this.pulsesInside.merge(enemy, 1, Integer::sum);
-        ZoneEffects.touch(this.kind, this.pulse, this.owner, enemy);
+        int pulses = frozen || !held ? 0 : this.pulsesInside.merge(enemy, 1, Integer::sum);
+        ZoneEffects.touch(this.kind, held ? this.pulse : this.pulse.damageOnly(), this.owner, enemy);
         ZonePulse.Freeze freeze = this.pulse.freeze();
-        if (freeze.freezes() && pulses >= freeze.pulses()) {
+        if (held && freeze.freezes() && pulses >= freeze.pulses()) {
             this.pulsesInside.put(enemy, 0);
             this.owner.applyEffect(enemy, sink -> Effect.freeze(freeze.ticks(), sink));
         }

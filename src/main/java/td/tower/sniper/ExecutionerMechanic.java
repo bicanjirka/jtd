@@ -34,7 +34,7 @@ final class ExecutionerMechanic implements SniperMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of("a crit that leaves an enemy other than an Elite or a Boss under "
+        return TermText.of("a crit that leaves an enemy below Elite under "
                 + TermNumbers.percent(LINE.below()) + " health kills it");
     }
 }

@@ -68,6 +68,19 @@ class DefinedEnemyMobTest {
     }
 
     @Test
+    void aBossKillPaysNothingAndScoresItsOwnScore() {
+        GameWorld context = WorldFixtures.newWorldOnBoard(new RecordingGameHost(), 1, 1001, 1001);
+        EnemyDefinition boss = RankedEnemy.unique(EnemyFixtures.simpleDefinition("warlord").withHealthAndPrice(50, 7), 100)
+                .definitionFor(Rank.BOSS);
+        EnemyMob enemy = EnemyFixtures.liveMob(context, boss, Rank.BOSS);
+
+        enemy.doDamage(Damage.physical(5000));
+
+        assertThat(context.economy().getCredits()).isZero();
+        assertThat(context.economy().getScore()).isEqualTo(2 * 100);
+    }
+
+    @Test
     void anAlreadyDeadEnemyDamagedAgainDoesNotPayTheBountyTwice() {
         RecordingGameHost host = new RecordingGameHost();
         GameWorld context = WorldFixtures.newWorldOnBoard(host, 1, 1001, 1001);

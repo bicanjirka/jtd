@@ -146,13 +146,12 @@ three times. So the last third of every level is won with credits to spare: on I
 effort clears with no leak holding a third to a half of its credits from round 9 on. The entries below are the
 parts; this is their order, each step read in `book.html` (Overview and Teams) before the next.
 
-- **Where:** the entries "Tier III runs away in the team", "No rank carries tenacity
-  as a rule", "One of every tower beats every named team" and "Iron Crossing's rounds 8 to 15 pay several times what
-  they ask" below; `docs/BALANCE.md` for the method.
+- **Where:** the entries "Tier III runs away in the team", "One of every tower beats every named team" and "Iron
+  Crossing's rounds 8 to 15 pay several times what they ask" below; `docs/BALANCE.md` for the method.
 - **Approach:** (1) bring Tier III's climb
   in the Teams table under the judge's bound, by the picks named there and by Tier II and III prices, in that
-  order, and only then write prices with `TowerPriceWriter`; (2) add the tenacity rule and rerun `EnemyPowerReport`;
-  (3) retune Iron Crossing's rounds 8 to 15 to the room line and the play check's `idle`; (4) the other five
+  order, and only then write prices with `TowerPriceWriter`; (2) rerun `EnemyPowerReport` with every rank's freeze
+  drain; (3) retune Iron Crossing's rounds 8 to 15 to the room line and the play check's `idle`; (4) the other five
   levels; (5) only then a fifth tier, which the same tables judge with no change to the tools.
 
 ### Tier III runs away in the team
@@ -175,22 +174,6 @@ steepened the climb.
   the Teams table from one `TowerBench --towers <it>` and `TowerReport`; then prices, shown to the user as a list
   of price, worth and suggestion before `TowerPriceWriter` writes them. A price moves cost only, so the team's
   "a credit holds" answers at once.
-
-### No rank carries tenacity as a rule
-
-Tenacity shortens every debuff and the hold of every stack, and shrinks burn and poison pools; most enemies carry
-0 to 45 of it at every rank. Measured once on a scratch lane (two seeds): against Walkers with 100 tenacity the
-Tier III team holds 40% to 45% of what it holds of plain ones, with or without the Obelisk; against Walkers no
-slow holds (Unstoppable) about 30%; against both about 12%. So tenacity is the stat that answers a stack of marks
-and stops without touching a tower, where more armor or resist only makes a shred worth more.
-
-- **Where:** `td.enemy.RankedEnemy` (where a ladder's ranks are built) or `RankGrowth`; `StatAffix.STUBBORN` and
-  `ProofAffix.UNSTOPPABLE` for a wave that asks for it by name; `BenchScenarios` for a scenario that measures it.
-- **Approach:** one rule in one place, a value for each rank added to whatever tenacity an enemy's own ladder
-  writes (a start: nothing to Veteran, 60 at Elite, 100 at Boss), so an identity such as the Magma's stays its own;
-  not thirty ladders edited by hand. Add a bench scenario of Stubborn Walkers so tower prices see it, then
-  `EnemyPowerReport` and the full pipeline. Late waves that should force a second plan carry `unstoppable` or
-  `stubborn2` on their Elites.
 
 ### One of every tower beats every named team
 
@@ -230,7 +213,7 @@ opens a credit holds several times what it held, and the rounds grow by count, w
 
 - **Where:** `IronCrossingLevel` rounds 8 to 15; the room line in `docs/BALANCE.md` ("The targets");
   `PlayJudge.slackVerdict` is the judge.
-- **Approach:** after the towers and the tenacity rule above, which move every round's need. Harder for the same
+- **Approach:** after the towers and the ranks' freeze drains above, which move every round's need. Harder for the same
   pay: rank (Veteran to Elite) and affixes (`stubborn2`, `unstoppable`, `armored2`, `warding`) in place of counts.
   Loop `WavePowerReport --levels iron`, then `PlayCheck --players best`, until room follows the line, the best
   effort still clears with no leak and its `idle` column stays under about 0.1 from round 8 on and under 0.05 at

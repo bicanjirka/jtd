@@ -16,6 +16,6 @@ public interface AbilityActions {
     /** Shoves the allies near this mob along their paths, as {@code shove} describes. */
     void shoveAllies(ShoveAlliesAction shove);
 
-    /** Turns health back on this mob or the allies near it, as {@code rewind} describes. */
-    void rewind(RewindAction rewind);
+    /** Turns health back, or lifts what ails them, on this mob or the allies near it, as {@code restoring} describes. */
+    void restore(RestoringAction restoring);
 }

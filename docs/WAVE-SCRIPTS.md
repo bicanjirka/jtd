@@ -25,10 +25,11 @@ than 100 times.
 
 ## Ranks
 
-A rank keyword (`grunt`, `soldier`, `veteran`, `elite`, `boss`) goes before the enemy, the spawn shape or the bracket
-it ranks, never after a shape and never two in a row. The innermost one wins, and a level wave's slot that no rank
-reaches is Grunt. A unique enemy is Boss whatever its bracket says: any rank keyword but `boss` right before it fails,
-and it takes no affix.
+A rank keyword (`grunt`, `soldier`, `veteran`, `elite`, `champion`, `boss`) goes before the enemy, the spawn shape or
+the bracket it ranks, never after a shape and never two in a row. The innermost one wins, and a level wave's slot that
+no rank reaches is Grunt. A slot asking for a rank above its enemy's top rank gets that top rank in full: `boss walker`
+is a Champion Walker, since only a unique enemy is a Boss. A unique enemy is Boss whatever its bracket says: any rank
+keyword but `boss` right before it fails. A Boss takes no affix.
 
 ## Spawn shapes
 
@@ -87,10 +88,10 @@ Only a stat affix has tiers, written as a number right after its word: `armored1
 (strong). Its word without the number fails the load, and so does a number on any other affix or one outside 1 to 3.
 Tier III gives the value in the table, tier II half of it and tier I a quarter. Armor, magic resist, plating and
 insulation also climb with rank: a Grunt gets 25% of the tier's value, a Soldier 40%, a Veteran 60%, an Elite 80% and
-a Boss all of it, so `armored3` reads +100 at Grunt and +400 at Boss. A kind's armor, magic resist, plating and
+a Champion all of it, so `armored3` reads +100 at Grunt and +400 at Champion. A kind's armor, magic resist, plating and
 insulation climb the same ladder. Every other value is the same at every rank. The name stays the plain word at every
 tier; the board's pip shows the tier as one to three notches, and the sheet reads "Armored III" with what that tier
-adds ("+400 at Boss").
+adds ("+400 at Champion").
 
 ### Combining them
 
@@ -105,7 +106,7 @@ adds ("+400 at Boss").
   Plated, Insulated, Iron, Holy, United). Adapting may go with it.
 - An affix that acts on what is near it (Commanding, Screaming, Warding, Healing, Jamming, Blinding) never goes on a
   swarm, whose every member would cast it; United, which only counts its allies, does.
-- A unique enemy such as a boss chain takes no affix. An affix that changes nothing on its enemy still loads
+- A Boss, such as a boss chain, takes no affix. An affix that changes nothing on its enemy still loads
   (Fireproof on an enemy that never burns); only Exalted on an enemy with nothing to strengthen and Jamming on one
   that cannot jam fail the load, which says why.
 - Only Rich and Poor change the bounty. An affix that measures health measures what one member of the slot is sent
@@ -115,10 +116,10 @@ adds ("+400 at Boss").
 
 | Affix | Keyword | What it does (tier III) | What gets past it |
 |---|---|---|---|
-| Armored | `armored1`-`3` | +400 armor at Boss, climbing with rank | magic, Sunder, armor penetration, Bleed, Meltdown |
-| Resistant | `resistant1`-`3` | +400 magic resist at Boss, climbing with rank | physical, Unravel, magic penetration |
-| Plated | `plated1`-`3` | +40 plating at Boss (points off every physical hit), climbing with rank | big hits, Crack, flat penetration, magic, Bleed |
-| Insulated | `insulated1`-`3` | +40 insulation at Boss (points off every magic hit), climbing with rank | physical, Singe, Shadow damage, big magic hits |
+| Armored | `armored1`-`3` | +400 armor at Champion, climbing with rank | magic, Sunder, armor penetration, Bleed, Meltdown |
+| Resistant | `resistant1`-`3` | +400 magic resist at Champion, climbing with rank | physical, Unravel, magic penetration |
+| Plated | `plated1`-`3` | +40 plating at Champion (points off every physical hit), climbing with rank | big hits, Crack, flat penetration, magic, Bleed |
+| Insulated | `insulated1`-`3` | +40 insulation at Champion (points off every magic hit), climbing with rank | physical, Singe, Shadow damage, big magic hits |
 | Resilient | `resilient1`-`3` | +100 resilience (immune to crits at tier III) | Scorch, Expose, damage that doesn't lean on crits |
 | Agile | `agile1`-`3` | +100 agility: dodges aimed shots | area damage, damage over time, Freeze and Daze, Expose, accuracy |
 | Stubborn | `stubborn1`-`3` | +100 tenacity: what doesn't help it ends sooner | hits |
@@ -129,7 +130,7 @@ adds ("+400 at Boss").
 
 ### Kinds
 
-| Kind | Keyword | Strengths (armor-like values at Boss) | Weakness | What gets past it |
+| Kind | Keyword | Strengths (armor-like values at Champion) | Weakness | What gets past it |
 |---|---|---|---|---|
 | Iron | `iron` | +250 armor and +25 plating, climbing with rank (+62 armor at Grunt) | +25% magic damage taken | magic |
 | Holy | `holy` | +250 magic resist and +25 insulation, climbing with rank; +50 spirit | +25% physical damage taken | physical |
@@ -156,11 +157,11 @@ adds ("+400 at Boss").
 
 | Affix | Keyword | What it does |
 |---|---|---|
-| Commanding | `commanding` | While it lives, the allies near it have Resolve: 10% less damage taken at Grunt, up to 30% at Boss; it fades soon after the Commander falls |
-| Screaming | `screaming` | As it dies, the allies near it Sprint: 1.5 s at Grunt, up to 4 s at Boss |
-| Warding | `warding` | Every 5 s, the allies near it get a Shield against physical hits only: 40 points at Grunt, up to 640 at Boss; magic goes straight through |
+| Commanding | `commanding` | While it lives, the allies near it have Resolve: 10% less damage taken at Grunt, up to 30% at Champion; it fades soon after the Commander falls |
+| Screaming | `screaming` | As it dies, the allies near it Sprint: 1.5 s at Grunt, up to 4 s at Champion |
+| Warding | `warding` | Every 5 s, the allies near it get a Shield against physical hits only: 40 points at Grunt, up to 640 at Champion; magic goes straight through |
 | Healing | `healing` | While it lives, the allies near it Heal, more with rank; less than a Mender heals |
-| Jamming | `jamming` | Jams the towers near it: they fire 30% slower and see 0.6 cells less far at Grunt, up to 50% and a cell at Boss |
+| Jamming | `jamming` | Jams the towers near it: they fire 30% slower and see 0.6 cells less far at Grunt, up to 50% and a cell at Champion |
 
 ### Tricks
 
@@ -171,11 +172,11 @@ adds ("+400 at Boss").
 | Shielded | `shielded` | A shield worth 30% of its health once below half of it | |
 | Rotting | `rotting` | 130% of its speed, but loses 2% of its health every second, so what holds it back kills it | |
 | Taunting | `taunting` | Every tower that picks one target aims at it while it is in range | an enemy carrying Priority still comes first |
-| Adapting | `adapting` | Armor and plating against physical, or magic resist and insulation against magic, against whichever type the level dealt most: nothing at an even split, up to +400 and +40 at Boss for a defence of one type, climbing with rank | a mixed defence |
+| Adapting | `adapting` | Armor and plating against physical, or magic resist and insulation against magic, against whichever type the level dealt most: nothing at an even split, up to +400 and +40 at Champion for a defence of one type, climbing with rank | a mixed defence |
 | Invisible | `invisible` | Never seen: no tower can aim at it until something reveals it, and it hides again once the reveal ends | Reveal (a Beacon's Lantern, a Flare), Burn and Soulfire, area damage, the Scorcher's cone, the Obelisk's field |
 | Enraged | `enraged` | Faster as it is hurt, up to x1.5 its speed near death, the same at every rank | burst, executes, slows |
 | Blinding | `blinding` | As it dies, blinds the towers within 2 cells for 6 s: 75% miss chance | kill it away from the defence; a Beacon's light |
-| United | `united` | Armor and magic resist for every ally beside it, up to ten: +5 each at Grunt, up to +20 at Boss, climbing with rank | area damage, kill order |
+| United | `united` | Armor and magic resist for every ally beside it, up to ten: +5 each at Grunt, up to +20 at Champion, climbing with rank | area damage, kill order |
 | Poor | `poor` | Pays half its bounty, rounded once over the whole slot | |
 | Rich | `rich` | Pays double its bounty | |
 
@@ -188,7 +189,7 @@ of the script, look like a spacing (`w30`) or be all digits: the catalog refuses
 |-----------|----------------------------------------------------------|
 | `walker`  | Walker                                                   |
 | `knight`  | Knight (reduced damage)                                  |
-| `runner`  | Runner (faster when hurt; Boss spawns a brood)           |
+| `runner`  | Runner (faster when hurt; Champion spawns a brood)       |
 | `ghost`   | Ghost (turns invisible when first hit; Elite+ shrouds)   |
 | `mender`  | Mender (heals allies)                                    |
 | `relay`   | Relay (calls Walkers when hurt)                          |
@@ -221,4 +222,4 @@ refuses:
 - a rank after a spawn shape, two ranks in a row, a rank, shape or affix right before `e`;
 - a count out of place or left over, a missing or refused member count, a repeat over 100, more than 1000 slots;
 - a stat affix without its tier, a tier on any other affix, a tier outside 1 to 3;
-- an affix the rules above refuse, and a rank other than `boss` on a unique enemy.
+- an affix the rules above refuse, an affix on a Boss, and a rank other than `boss` on a unique enemy.

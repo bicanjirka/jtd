@@ -11,6 +11,7 @@ enum RankKeyword {
     SOLDIER("soldier", Rank.SOLDIER),
     VETERAN("veteran", Rank.VETERAN),
     ELITE("elite", Rank.ELITE),
+    CHAMPION("champion", Rank.CHAMPION),
     BOSS("boss", Rank.BOSS);
 
     private final String token;

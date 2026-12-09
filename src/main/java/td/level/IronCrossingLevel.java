@@ -66,7 +66,7 @@ final class IronCrossingLevel {
                             new WaveDefinition("veteran (line 3 skirmisher e elite ghost e swarm 12 mite e 3 runner e 2 elite runner)"),
                             new WaveDefinition("veteran (drip 6 courier e 2 elite rotting runner e line 3 skirmisher e 2 elite skirmisher)"),
                             new WaveDefinition("veteran (swarm 12 mite elite screaming ghost swarm 12 mite e line 4 skirmisher e 3 elite runner)"),
-                            new WaveDefinition("veteran (boss runner e elite swarm 12 mite e elite skirmisher e elite ghost e 2 elite runner)").withPay(0f)),
+                            new WaveDefinition("veteran (champion runner e elite swarm 12 mite e elite skirmisher e elite ghost e 2 elite runner)").withPay(0f)),
                     SMOOTHING)
             .withColor(RUSH_COLOR);
 
@@ -78,7 +78,6 @@ final class IronCrossingLevel {
             .withCardColor(RUSH_COLOR)
             .withGround(BoardGround.of(0x24262A, GroundMotif.PLATES, 0x2F3237)
                     .withLight(BoardLight.of(0xFFD8B0, 0x101828, 0x5A5650)).withHaze(0.2f))
-            .withCustomEnemies(List.of(ColossusEnemy.ember()))
             .withCustomRankedEnemies(ColossusEnemy.chain());
 
     private IronCrossingLevel() {

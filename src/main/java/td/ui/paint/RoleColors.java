@@ -58,6 +58,9 @@ public final class RoleColors {
             case TRAIT_ICON_REGENERATION -> new Color(110, 220, 120);
             case TRAIT_ICON_HIVEMIND -> new Color(255, 190, 50);
             case TRAIT_ICON_CRUMBLE -> new Color(215, 180, 110);
+            case TRAIT_ICON_AIRBORNE -> new Color(190, 225, 255);
+            case TRAIT_ICON_SURE_FOOTED -> new Color(170, 140, 100);
+            case TRAIT_ICON_TEMPERED -> new Color(200, 225, 235);
             case TERM_FRAME_CONTROL -> new Color(90, 170, 255);
             case TERM_FRAME_AFFLICTION -> new Color(255, 120, 60);
             case TERM_FRAME_WEAKNESS -> new Color(185, 120, 255);

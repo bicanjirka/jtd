@@ -1,5 +1,7 @@
 package td.enemy;
 
+import java.util.OptionalInt;
+
 /** How a caster stands this tick, for a trigger that waits on a level, an idle spell or its kin. */
 public interface CasterStanding {
 
@@ -11,4 +13,10 @@ public interface CasterStanding {
 
     /** Whether any enemy of {@code definitionId} is on the board and not dead, this mob aside. */
     boolean kinAlive(String definitionId);
+
+    /**
+     * Ticks since the latest kill of an enemy of {@code definitionId} within {@code radiusCells} of it, as each fallen
+     * one has seen its own death; empty if none lies there.
+     */
+    OptionalInt ticksSinceKinFellWithin(String definitionId, float radiusCells);
 }

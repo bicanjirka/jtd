@@ -64,7 +64,7 @@ final class TowerArtSheets5 {
         }
         TowerArtSheets2.tick(64);
         BufferedImage board = TowerArtSheets2.ground(zoom);
-        BufferedImage zones = TowerArtSheets2.crop(board, zoom, 0.5, 0.4, 9.0, 5.6);
+        BufferedImage zones = TowerArtSheets2.crop(board, zoom, 0.5, 0.4, 9.0, 7.0);
         BufferedImage towers = TowerArtSheets2.crop(board, zoom, 3.5, 7.5, 8.5, 10.5);
         BufferedImage img = TowerArtSheets.image(Math.max(enemies.getWidth(), zones.getWidth() + towers.getWidth() + 20) + 40,
                 enemies.getHeight() + zones.getHeight() + 110, TowerArtSheets.PAPER);

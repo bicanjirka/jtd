@@ -141,6 +141,10 @@ public final class ZoneFrameBuilder {
             case HASTE_GROUND -> ZoneLook.HASTE;
             case WARD_MINE -> ZoneLook.WARD;
             case BLINDING_FIELD -> ZoneLook.BLINDING;
+            case HARDENING_GROUND -> ZoneLook.HARDENING;
+            case RAIN -> ZoneLook.RAIN;
+            case PARCEL -> ZoneLook.PARCEL;
+            case JAMMING_FIELD -> ZoneLook.JAMMING;
         };
     }
 

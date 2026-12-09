@@ -23,7 +23,15 @@ public enum ZoneKind {
     /** Goes off as a shield on the first enemy to step on it, once it is armed. */
     WARD_MINE(Optional.empty(), Optional.empty()),
     /** Makes the towers inside it miss; it works on towers, not on enemies. */
-    BLINDING_FIELD(Optional.empty(), Optional.empty());
+    BLINDING_FIELD(Optional.empty(), Optional.empty()),
+    /** Heals what stands on it and hardens it against magic. */
+    HARDENING_GROUND(Optional.empty(), Optional.empty()),
+    /** Heals what stands on it and puts out its burns. */
+    RAIN(Optional.empty(), Optional.empty()),
+    /** Goes off as a sprint for the first enemy to step on it, once it is armed. */
+    PARCEL(Optional.empty(), Optional.empty()),
+    /** Slows the fire and shortens the reach of the towers inside it; it works on towers, not on enemies. */
+    JAMMING_FIELD(Optional.empty(), Optional.empty());
 
     private final Optional<FedPool> pool;
     private final Optional<HeldSlow> slow;
@@ -35,6 +43,16 @@ public enum ZoneKind {
         this.slow = slow;
         this.fuels = pool.map(FedPool::kind);
         this.slows = slow.map(HeldSlow::kind);
+    }
+
+    /** Whether it goes off once, for the first enemy to step on it after it is armed, rather than pulsing. */
+    public boolean isMine() {
+        return this == WARD_MINE || this == PARCEL;
+    }
+
+    /** Whether it works on the towers inside it rather than on the enemies. */
+    public boolean facesTowers() {
+        return this == BLINDING_FIELD || this == JAMMING_FIELD;
     }
 
     /** Whether each pulse deals its strength at once as magic damage, rather than into a pool. */

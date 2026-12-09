@@ -6,7 +6,6 @@ import td.board.GroundMotif;
 import td.effect.EffectKind;
 import td.effect.ShieldTemplate;
 import td.enemy.Ability;
-import td.enemy.AbilitySpawnShape;
 import td.enemy.AbilityTerm;
 import td.enemy.ApplyEffectAction;
 import td.enemy.BodyArchetype;
@@ -62,33 +61,15 @@ final class LastHourLevel {
             .thenAt(Rank.VETERAN, e -> e
                     .withStats(10f, 10f, 0f, 0f, 45f, 0f, 0f, 10f)
                     .withAdditionalTraits(List.of(crumble(14f))))
-            .thenAt(Rank.ELITE, e -> e
-                    .withStats(25f, 25f, 5f, 5f, 65f, 0f, 0f, 40f)
-                    .withAdditionalTraits(List.of(crumble(30f))))
-            .thenAt(Rank.BOSS, e -> e
-                    .withAdditionalTraits(List.of(crumble(20f)))
-                    .withAbilities(List.of(new Ability(AbilityTerm.SPLIT, new OnDeathTrigger(),
-                            new SpawnEnemiesAction("sandGrain", AbilitySpawnShape.brood(3, 1f, 0f), false)))))
-            .build();
+            .build()
+            .cappedAt(Rank.VETERAN);
 
-    /**
-     * What a Boss Sandling falls apart into: a definition of its own, since a Sandling that spawns Sandlings would be
-     * a cycle. It crumbles faster than the Sandling and pays nothing.
-     */
-    private static final RankedEnemy SAND_GRAIN = RankedEnemy
-            .startingAt(EnemyDefinition.of("sandGrain", "Sand Grain", 25, 0, 1.7f, BodyArchetype.SANDLING)
-                    .withDescription("A fistful of a Sandling, still running.")
-                    .withAgility(25f)
-                    .withIdentifiedTraits(List.of(crumble(4f))), RankGrowth.of(12f))
-            .thenAt(Rank.BOSS, e -> e.withAdditionalTraits(List.of(crumble(15f))))
-            .build();
-
-    /** A walking clock that turns the health of the allies around it back, further with rank, and at Boss its own. */
+    /** A walking clock that turns the health of the allies around it back, further with rank, and as a Champion its own. */
     private static final RankedEnemy TIMEKEEPER = RankedEnemy
             .startingAt(EnemyDefinition.of("timekeeper", "Timekeeper", 130, 3, 1.0f, BodyArchetype.TIMEKEEPER)
                     .withDescription("Keeps the hour for the others: whatever they lose, it gives back.")
                     .withIdentifiedAbilities(List.of(rewindAround(50))),
-                    RankGrowth.stepped(210, 600, 1300, 2400).paying(4, 10, 26, 40))
+                    RankGrowth.stepped(210, 600, 1300, 3600).paying(4, 10, 26, 40))
             .thenAt(Rank.SOLDIER, e -> e.withAdditionalAbilities(List.of(rewindAround(40))))
             .thenAt(Rank.VETERAN, e -> e
                     .withStats(10f, 15f, 0f, 2f, 0f, 15f, 10f, 20f)
@@ -96,7 +77,7 @@ final class LastHourLevel {
             .thenAt(Rank.ELITE, e -> e
                     .withStats(15f, 25f, 0f, 3f, 10f, 25f, 15f, 25f)
                     .withAdditionalAbilities(List.of(rewindAround(60))))
-            .thenAt(Rank.BOSS, e -> e
+            .thenAt(Rank.CHAMPION, e -> e
                     .withStats(20f, 30f, 0f, 4f, 10f, 25f, 20f, 30f)
                     .withAdditionalAbilities(List.of(rewindAround(80), IdentifiedAbility.anonymous(new Ability(
                             AbilityTerm.REWIND, new HealthThresholdTrigger(0.25f),
@@ -108,11 +89,11 @@ final class LastHourLevel {
             .startingAt(EnemyDefinition.of("glassSentinel", "Glass Sentinel", 156, 4, 0.8f, BodyArchetype.GLASS_SENTINEL)
                     .withDescription("Cut from the glass itself. A small hit only rings on it; a hard one shatters it.")
                     .withStats(0f, 0f, 8f, 8f, 0f, -10f, -70f, 5f),
-                    RankGrowth.stepped(230, 680, 2578, 4332).paying(5, 9, 24, 40))
+                    RankGrowth.stepped(230, 680, 2578, 6498).paying(5, 9, 24, 40))
             .thenAt(Rank.SOLDIER, e -> e.withPlating(15f).withInsulation(15f))
             .thenAt(Rank.VETERAN, e -> e.withPlating(19f).withInsulation(19f))
             .thenAt(Rank.ELITE, e -> e.withStats(25f, 25f, 23f, 23f, 0f, -20f, -60f, 30f))
-            .thenAt(Rank.BOSS, e -> e.withStats(60f, 60f, 25f, 25f, 0f, -40f, -50f, 70f))
+            .thenAt(Rank.CHAMPION, e -> e.withStats(60f, 60f, 25f, 25f, 0f, -40f, -50f, 70f))
             .build();
 
     /** A brute of packed sand that runs faster as it is hurt and falls apart into Sandlings. */
@@ -128,7 +109,7 @@ final class LastHourLevel {
                             panicShield(34f),
                             IdentifiedAbility.named("splitOnDeath",
                                     new Ability(AbilityTerm.SPLIT, new OnDeathTrigger(), new SpawnEnemiesAction("sandling", 2, false))))),
-                    RankGrowth.stepped(190, 560, 1250, 2100).paying(10, 15, 18, 18))
+                    RankGrowth.stepped(190, 560, 1250, 3150).paying(10, 15, 18, 18))
             .thenAt(Rank.SOLDIER, e -> e
                     .withAdditionalAbilities(List.of(panicShield(59f))))
             .thenAt(Rank.VETERAN, e -> e
@@ -138,7 +119,7 @@ final class LastHourLevel {
                     .withStats(25f, 25f, 6f, 6f, 25f, 0f, 100f, 30f)
                     .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.DAZED))))
                     .withAdditionalAbilities(List.of(panicShield(390f))))
-            .thenAt(Rank.BOSS, e -> e
+            .thenAt(Rank.CHAMPION, e -> e
                     .withStats(55f, 40f, 10f, 6f, 25f, 0f, 100f, 50f)
                     .withAdditionalTraits(List.of(IdentifiedTrait.named("hurtSpeed", new HurtSpeedTrait(1.9f))))
                     .withAdditionalAbilities(List.of(panicShield(656f))))
@@ -227,7 +208,7 @@ final class LastHourLevel {
             .withGround(BoardGround.of(0x1E2A2C, GroundMotif.DUNES, 0x283739)
                     .withLight(BoardLight.of(0xFFC890, 0x10203A, 0x4E6A70)).withHaze(0.3f))
             // What the Reaver and the Keeper call, before them.
-            .withCustomRankedEnemies(List.of(SAND_GRAIN, SANDLING, TIMEKEEPER, GLASS_SENTINEL, REAVER, KeeperEnemy.keeper()));
+            .withCustomRankedEnemies(List.of(SANDLING, TIMEKEEPER, GLASS_SENTINEL, REAVER, KeeperEnemy.keeper()));
 
     private LastHourLevel() {
     }

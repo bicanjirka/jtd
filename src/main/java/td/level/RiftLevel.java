@@ -55,19 +55,21 @@ final class RiftLevel {
     private static final int STARTING_LIVES = 3;
 
     /** What a Mirage leaves where a shot missed it: no bounty, and stronger behind a stronger Mirage. */
-    private static final EnemyDefinition ECHO = EnemyDefinition.of("mirrorImage", "Mirror Image", 50, 1, 1.6f,
-                    BodyArchetype.MIRROR_IMAGE)
-            .withDescription("What was left where a shot missed a Mirage.");
+    private static final RankedEnemy ECHO = RankedEnemy
+            .startingAt(EnemyDefinition.of("mirrorImage", "Mirror Image", 50, 1, 1.6f, BodyArchetype.MIRROR_IMAGE)
+                            .withDescription("What was left where a shot missed a Mirage."),
+                    RankGrowth.stepped(100, 175, 300, 750).paying(1, 1, 1, 1))
+            .build();
 
     /** A Skirmisher that turns every dodge into one more enemy, so aimed shots feed it and area damage starves it. */
     private static final RankedEnemy MIRAGE = EnemyCatalog.builtIn().ranked("skirmisher").cloneAs("mirage",
-            (rank, dodger) -> dodger
+            dodger -> dodger
                     .withDisplayName("Mirage")
                     .withArchetype(BodyArchetype.MIRAGE)
                     .withDescription("Nimble, and never quite where the shot went.")
                     .withAdditionalAbilities(List.of(IdentifiedAbility.named("mirror", new Ability(AbilityTerm.MIRROR_IMAGE,
                             new OnDodgeTrigger(), new SpawnEnemiesAction("mirrorImage",
-                                    new AbilitySpawnShape(1, 0.8f, echoHealth(rank), 0f, 0.0), false))))));
+                                    new AbilitySpawnShape(1, 0.8f, 1f, 0f, 0.0), false))))));
 
     /** A Courier whose first wound lays haste ground under everything behind it, so the first hit had better kill. */
     private static final RankedEnemy HERALD = EnemyCatalog.builtIn().ranked("courier").cloneAs("herald",
@@ -84,7 +86,7 @@ final class RiftLevel {
                     .withDescription("A shard of the dark inside the rift. Its company keeps vanishing.")
                     .withMagicResist(20f)
                     .withIdentifiedAbilities(List.of(eclipse(30))),
-                    RankGrowth.stepped(173, 600, 1192, 2257).paying(4, 5, 12, 20))
+                    RankGrowth.stepped(173, 600, 1192, 3386).paying(4, 5, 12, 20))
             .thenAt(Rank.SOLDIER, e -> e.withAdditionalAbilities(List.of(eclipse(40))))
             .thenAt(Rank.VETERAN, e -> e
                     .withStats(10f, 25f, 0f, 2f, 10f, 15f, 10f, 15f)
@@ -92,7 +94,7 @@ final class RiftLevel {
             .thenAt(Rank.ELITE, e -> e
                     .withStats(20f, 45f, 0f, 4f, 20f, 25f, 25f, 30f)
                     .withAdditionalAbilities(List.of(eclipse(60))))
-            .thenAt(Rank.BOSS, e -> e
+            .thenAt(Rank.CHAMPION, e -> e
                     .withStats(30f, 60f, 0f, 6f, 25f, 40f, 40f, 40f)
                     .withAdditionalAbilities(List.of(eclipse(80, 4.6875f))))
             .build();
@@ -102,7 +104,7 @@ final class RiftLevel {
      * and hardening twice more on the way down. Letting it through ends the level.
      */
     private static final RankedEnemy MONOLITH = RankedEnemy.unique(
-            EnemyDefinition.of("monolith", "The Monolith", 6000, 80, 0.22f, BodyArchetype.MONOLITH)
+            EnemyDefinition.of("monolith", "The Monolith", 6000, 0, 0.22f, BodyArchetype.MONOLITH)
                     .withDescription("It has walked out of the rift before. It does not hurry, and it does not stop.")
                     .withStats(50f, 50f, 8f, 8f, 0f, 100f, 100f, 50f)
                     .withTraits(List.of(
@@ -119,7 +121,8 @@ final class RiftLevel {
                             new Ability(AbilityTerm.STONE_SKIN, new HealthThresholdTrigger(0.33f),
                                     new ApplyEffectAction(ShieldTemplate.untilBroken(1800f), new SelfTarget())).withCast(CastTime.walking(10)),
                             new Ability(AbilityTerm.LAST_STAND, new HealthThresholdTrigger(0.08f),
-                                    new ApplyEffectAction(new UnyieldingTemplate(100), new SelfTarget())).withCast(CastTime.walking(10)))));
+                                    new ApplyEffectAction(new UnyieldingTemplate(100), new SelfTarget())).withCast(CastTime.walking(10)))),
+            240);
 
     private static final CornerSmoothing SMOOTHING = CornerSmoothing.arc(0.3, 10);
 
@@ -157,7 +160,8 @@ final class RiftLevel {
                             new WaveDefinition("soldier (drip 3 herald e 3 runner)"),
                             new WaveDefinition("soldier (mirage e swarm 12 mite)"),
                             new WaveDefinition("soldier (drip 4 herald e 3 runner e mirage)"),
-                            new WaveDefinition("boss (monolith)"),
+                            // Pays what the Monolith is worth, since a Boss pays no bounty.
+                            new WaveDefinition("boss (monolith)").withClearBonus(80),
                             new WaveDefinition("veteran (swarm 12 mite e drip 2 herald)"),
                             new WaveDefinition("veteran (mirage e eclipse 3 runner)"),
                             new WaveDefinition("soldier (drip 5 herald e veteran runner e swarm 12 mite)"),
@@ -194,21 +198,9 @@ final class RiftLevel {
             .withStartingLives(STARTING_LIVES)
             .withGround(BoardGround.of(0x22182E, GroundMotif.FISSURES, 0x332246)
                     .withLight(BoardLight.of(0xE0C8FF, 0x0C0818, 0x5A4878)).withHaze(0.25f))
-            .withCustomEnemies(List.of(ECHO))
-            .withCustomRankedEnemies(List.of(MIRAGE, HERALD, ECLIPSE, MONOLITH));
+            .withCustomRankedEnemies(List.of(ECHO, MIRAGE, HERALD, ECLIPSE, MONOLITH));
 
     private RiftLevel() {
-    }
-
-    /** The health an echo spawns with, as a multiple of its own, behind a Mirage of {@code rank}. */
-    private static float echoHealth(Rank rank) {
-        return switch (rank) {
-            case GRUNT -> 1f;
-            case SOLDIER -> 2f;
-            case VETERAN -> 3.5f;
-            case ELITE -> 6f;
-            case BOSS -> 10f;
-        };
     }
 
     /** Every few seconds, the allies around it vanish from aimed shots for {@code ticks}. */

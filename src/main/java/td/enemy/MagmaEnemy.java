@@ -11,7 +11,7 @@ import java.util.List;
  * The Magma ({@code magma}): the fire-proof counterpart of the Yeti, slow and heavy. It cannot burn, resists magic
  * heavily and almost never takes a crit, but whatever holds it back holds it far longer, less so with rank. From Soldier, once badly hurt, it wards the enemies around it against magic; from Veteran, nearly dead, it
  * turns almost proof against hits, crits and debuffs for a while, and it leaves pools of molten rock behind it that mend
- * whatever stands in them, until it is too hurt to keep up. At Boss it keeps its ward to itself and its pools run
+ * whatever stands in them, until it is too hurt to keep up. As a Champion it keeps its ward to itself and its pools run
  * hotter and longer.
  */
 final class MagmaEnemy {
@@ -34,7 +34,7 @@ final class MagmaEnemy {
                                 .withTenacity(-45f)
                                 .withSpirit(10f)
                                 .withTraits(List.of(new ImmunityTrait(EffectKind.BURN))),
-                        RankGrowth.stepped(360, 842, 2012, 2456).paying(5, 8, 17, 28))
+                        RankGrowth.stepped(360, 842, 2012, 3684).paying(5, 8, 17, 28))
                 .thenAt(Rank.SOLDIER, e -> e
                         .withMagicResist(75f)
                         .withTenacity(0f)
@@ -45,7 +45,7 @@ final class MagmaEnemy {
                 .thenAt(Rank.ELITE, e -> e
                         .withStats(10f, 135f, 0f, 0f, 10f, 0f, 85f, 15f)
                         .withAdditionalAbilities(List.of(pool(1.66f, 0.85f, 0.5f))))
-                .thenAt(Rank.BOSS, e -> e
+                .thenAt(Rank.CHAMPION, e -> e
                         .withStats(25f, 200f, 4f, 2f, 10f, 0f, 95f, 20f)
                         .withoutAbility("spellWard")
                         .withAdditionalAbilities(List.of(pool(4f, 1f, 0.25f))))

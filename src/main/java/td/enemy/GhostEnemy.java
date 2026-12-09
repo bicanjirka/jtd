@@ -11,7 +11,7 @@ import java.util.List;
  * The Ghost ({@code ghost}): half there, so physical hits pass partly through; vanishes from towers the first time
  * it is hit, for longer from Veteran. From Elite it is hard to hit, nothing freezes it, it thins further against
  * physical hits the more of them the level deals, it shrouds its allies, and once nearly gone it thickens into a shield
- * that holds until broken; at Boss it fades out on its own now and then.
+ * that holds until broken; as a Champion it fades out on its own now and then.
  */
 final class GhostEnemy {
 
@@ -28,14 +28,14 @@ final class GhostEnemy {
                                 .withDescription("Half there: hard to hit and hard to see, but area damage finds it.")
                                 .withArmor(20f)
                                 .withIdentifiedAbilities(List.of(fade(200))),
-                        RankGrowth.stepped(209, 653, 1500, 3000).paying(5, 8, 11, 14))
+                        RankGrowth.stepped(209, 653, 1500, 4500).paying(5, 8, 11, 14))
                 .thenAt(Rank.VETERAN, e -> e
                         .withAdditionalAbilities(List.of(fade(300))))
                 .thenAt(Rank.ELITE, e -> e
                         .withStats(30f, 10f, 0f, 0f, 15f, 0f, 20f, 15f)
                         .withAdditionalTraits(List.of(thinning(), unfreezable()))
                         .withAdditionalAbilities(List.of(shroud(), ectoplasm(350f))))
-                .thenAt(Rank.BOSS, e -> e
+                .thenAt(Rank.CHAMPION, e -> e
                         .withStats(70f, 35f, 0f, 0f, 20f, 0f, 40f, 40f)
                         .withAdditionalAbilities(List.of(ectoplasm(900f), phase())))
                 .build());

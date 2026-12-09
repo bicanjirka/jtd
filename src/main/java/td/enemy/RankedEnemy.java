@@ -15,11 +15,12 @@ import java.util.function.UnaryOperator;
 /**
  * One enemy's rank ladder, authored progressively: each {@link Builder#thenAt} step receives the
  * previous rank's definition, so unchanged parts carry forward. Starts at {@link Rank#GRUNT} and
- * climbs without gaps, a gap or a backward step failing at startup; it need not reach {@link Rank#BOSS}. A ladder that grows by a {@link RankGrowth} fills the
- * ranks it does not author, so it always reaches {@link Rank#BOSS}.
+ * climbs without gaps, a gap or a backward step failing at startup; it need not reach {@link Rank#CHAMPION}, and never
+ * authors a {@link Rank#BOSS}. A ladder that grows by a {@link RankGrowth} fills the ranks it does not author up to
+ * {@link Rank#CHAMPION}, unless it is {@link #cappedAt capped} lower.
  * <p>
- * Asking for an unauthored rank resolves to the highest authored rank below it;
- * {@link #effectiveRank(Rank)} gives that rank itself.
+ * Asking for a rank above the ladder's top resolves to that top: {@link #effectiveRank(Rank)} gives it, and a mob asked
+ * for there is that rank in full.
  * <p>
  * A {@link #unique} enemy has no ladder: it exists only at {@link Rank#BOSS}, whatever rank is asked for.
  */
@@ -40,12 +41,19 @@ public final class RankedEnemy {
     }
 
     /**
-     * A one-of-a-kind enemy: {@code boss} at {@link Rank#BOSS}, and no other rank. Letting it through ends the level,
-     * however many lives are left.
+     * A one-of-a-kind enemy: {@code boss} at {@link Rank#BOSS}, and no other rank, under a Boss's rules: it pays no
+     * bounty, a kill scores {@code score} as {@link BossScore} says, and letting it through ends the level, however many
+     * lives are left.
      */
-    public static RankedEnemy unique(EnemyDefinition boss) {
+    public static RankedEnemy unique(EnemyDefinition boss, int score) {
+        return asBoss(boss.withHealthAndPrice(boss.baseHealth(), 0)
+                .withLivesOnLeak(EnemyDefinition.ALL_LIVES)
+                .withBossScore(new BossScore(score)));
+    }
+
+    private static RankedEnemy asBoss(EnemyDefinition boss) {
         Map<Rank, EnemyDefinition> only = new EnumMap<>(Rank.class);
-        only.put(Rank.BOSS, boss.withLivesOnLeak(EnemyDefinition.ALL_LIVES));
+        only.put(Rank.BOSS, boss);
         return new RankedEnemy(boss.id(), Collections.unmodifiableMap(only), Rank.BOSS, true);
     }
 
@@ -55,7 +63,7 @@ public final class RankedEnemy {
     }
 
     /**
-     * Starts a ladder whose every rank, up to {@link Rank#BOSS}, takes its health and bounty from {@code growth}
+     * Starts a ladder whose every rank, up to {@link Rank#CHAMPION}, takes its health and bounty from {@code growth}
      * before its own step applies, so a step's {@code withHealthAndPrice} overrides them for its rank alone; a rank
      * without a step is the rank below it, grown.
      */
@@ -72,7 +80,10 @@ public final class RankedEnemy {
         return this.unique;
     }
 
-    /** The highest authored rank not above {@code requested}; {@link Rank#BOSS} for a unique enemy. */
+    /**
+     * The rank a mob asked for at {@code requested} is, in full: the highest authored rank not above it;
+     * {@link Rank#BOSS} for a unique enemy.
+     */
     public Rank effectiveRank(Rank requested) {
         if (this.unique) {
             return Rank.BOSS;
@@ -80,12 +91,18 @@ public final class RankedEnemy {
         return requested.compareTo(this.highestDefinedRank) > 0 ? this.highestDefinedRank : requested;
     }
 
-    /**
-     * The rank a mob of this enemy asked for at {@code requested} carries: that rank, even above the highest authored
-     * one, except that a unique enemy is always {@link Rank#BOSS}.
-     */
-    public Rank spawnRank(Rank requested) {
-        return this.unique ? Rank.BOSS : requested;
+    /** This ladder without the ranks above {@code top}: a request above it gets {@code top}. */
+    public RankedEnemy cappedAt(Rank top) {
+        if (this.unique || top.compareTo(this.highestDefinedRank) >= 0) {
+            return this;
+        }
+        Map<Rank, EnemyDefinition> kept = new EnumMap<>(Rank.class);
+        this.definitionsByRank.forEach((rank, definition) -> {
+            if (rank.compareTo(top) <= 0) {
+                kept.put(rank, definition);
+            }
+        });
+        return new RankedEnemy(this.id, Collections.unmodifiableMap(kept), top, false);
     }
 
     public EnemyDefinition definitionFor(Rank requested) {
@@ -111,7 +128,7 @@ public final class RankedEnemy {
      */
     public RankedEnemy cloneAs(String newId, BiFunction<Rank, EnemyDefinition, EnemyDefinition> adjust) {
         if (this.unique) {
-            return unique(adjust.apply(Rank.BOSS, this.definitionFor(Rank.BOSS).withId(newId)));
+            return asBoss(adjust.apply(Rank.BOSS, this.definitionFor(Rank.BOSS).withId(newId)));
         }
         Iterator<Map.Entry<Rank, EnemyDefinition>> ranks = this.definitionsByRank.entrySet().iterator();
         Map.Entry<Rank, EnemyDefinition> grunt = ranks.next();
@@ -143,9 +160,14 @@ public final class RankedEnemy {
 
         /**
          * Authors {@code next} as a change to the current highest rank. Ranks must be added in
-         * order, one step at a time, except that a growing ladder grows the ranks it skips unchanged.
+         * order, one step at a time, except that a growing ladder grows the ranks it skips unchanged. A ladder stops at
+         * {@link Rank#CHAMPION}: only {@link #unique} makes a Boss.
          */
         public Builder thenAt(Rank next, UnaryOperator<EnemyDefinition> change) {
+            if (next == Rank.BOSS) {
+                throw new GameStartupException("Enemy '" + this.id + "' authors a BOSS step - a ladder tops out at"
+                        + " CHAMPION, and only a unique enemy is a Boss");
+            }
             while (this.growth.isPresent() && next.ordinal() > this.highestSoFar.ordinal() + 1) {
                 this.thenAt(Rank.values()[this.highestSoFar.ordinal() + 1], UnaryOperator.identity());
             }
@@ -165,7 +187,7 @@ public final class RankedEnemy {
         }
 
         public RankedEnemy build() {
-            while (this.growth.isPresent() && this.highestSoFar != Rank.BOSS) {
+            while (this.growth.isPresent() && this.highestSoFar != Rank.CHAMPION) {
                 this.thenAt(Rank.values()[this.highestSoFar.ordinal() + 1], UnaryOperator.identity());
             }
             // Not Map.copyOf: it does not keep EnumMap's rank order.

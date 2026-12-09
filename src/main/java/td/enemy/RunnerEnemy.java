@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * The Runner ({@code runner}): faster the more it is hurt, more so with rank. From Veteran it is nimbler and throws
  * down ground once badly hurt, sooner from Elite, that speeds up the enemies who cross it and keeps slows off them
- * until the wave is over; from Elite it bolts once badly hurt and dodges more the more it is hurt; at Boss rank it calls a brood of spawnlings, heals
+ * until the wave is over; from Elite it bolts once badly hurt and dodges more the more it is hurt; as a Champion it calls a brood of spawnlings, heals
  * itself when left alone and no longer takes crits; the spawnlings are a definition of their own.
  */
 final class RunnerEnemy {
@@ -23,7 +23,7 @@ final class RunnerEnemy {
                                 .withDescription("Driven: the more it is hurt, the faster it runs.")
                                 .withAgility(5f)
                                 .withIdentifiedTraits(List.of(hurtSpeed(1.4f))),
-                        RankGrowth.stepped(150, 245, 760, 2500).paying(4, 6, 12, 17))
+                        RankGrowth.stepped(150, 245, 760, 3750).paying(4, 6, 12, 17))
                 .thenAt(Rank.VETERAN, e -> e
                         .withAgility(30f)
                         .withTenacity(5f)
@@ -36,7 +36,7 @@ final class RunnerEnemy {
                                 IdentifiedAbility.anonymous(new Ability(AbilityTerm.SECOND_WIND,
                                         new HealthThresholdTrigger(0.5f),
                                         new ApplyEffectAction(new SprintTemplate(40), new SelfTarget())).withCast(CastTime.walking(10))))))
-                .thenAt(Rank.BOSS, e -> e
+                .thenAt(Rank.CHAMPION, e -> e
                         .withStats(15f, 15f, 0f, 0f, 40f, 33.33f, 100f, 20f)
                         .withAdditionalTraits(List.of(hurtSpeed(2.5f)))
                         .withoutAbility("haste")

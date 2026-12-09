@@ -250,11 +250,11 @@ final class WaveScriptGrammar {
         at.refuse(words.rank().filter(rank -> enemy.isUnique() && rank != Rank.BOSS)
                 .map(rank -> "'" + at.peek() + "' is unique and comes only at Boss rank, not " + rank));
         List<CarriedAffix> affixes = Stream.concat(defaults.affixes().stream(), words.affixes().stream()).toList();
-        if (enemy.isUnique() && !affixes.isEmpty()) {
-            throw at.fail("'" + at.peek() + "' is unique and takes no affix");
-        }
         Rank requested = words.rank().orElse(defaults.rank());
         Rank rank = enemy.effectiveRank(requested);
+        if (rank == Rank.BOSS && !affixes.isEmpty()) {
+            throw at.fail("'" + at.peek() + "' comes as a Boss here, and a Boss takes no affix");
+        }
         EnemyDefinition definition = enemy.definitionFor(requested);
         boolean swarm = words.shape().filter(shape -> shape.keyword() == ShapeKeyword.SWARM).isPresent();
         for (CarriedAffix carried : affixes) {

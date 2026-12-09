@@ -26,6 +26,11 @@ public record ZonePulse(int strength, Slow slow, Freeze freeze) {
         return new ZonePulse(this.strength, this.slow, given);
     }
 
+    /** This pulse without its slow and its freeze: what reaches an enemy the ground can't hold. */
+    public ZonePulse damageOnly() {
+        return new ZonePulse(this.strength, Slow.none(), Freeze.none());
+    }
+
     /**
      * {@code share} of this pulse, put on an enemy by something that is not the zone: its strength scaled, its slow
      * whole, and no freeze, which only staying earns.

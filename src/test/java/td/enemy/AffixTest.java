@@ -232,7 +232,7 @@ class AffixTest {
         assertThat(middle.tiered(200f)).isEqualTo(100f);
         assertThat(untiered.tiered(200f)).isEqualTo(200f);
         assertThat(middle.climbing(200f)).isCloseTo(60f, within(1e-4f));
-        assertThat(new AffixContext(Rank.BOSS, 1f).applying(StatAffix.ARMORED.at(AffixTier.III)).climbing(200f))
+        assertThat(new AffixContext(Rank.CHAMPION, 1f).applying(StatAffix.ARMORED.at(AffixTier.III)).climbing(200f))
                 .isEqualTo(200f);
     }
 
@@ -255,13 +255,13 @@ class AffixTest {
 
     @Test
     void everyStatAnAffixDeclaresChangesOnAHurtEnemyBesideAnAlly() {
-        AffixContext boss = new AffixContext(Rank.BOSS, 1f);
+        AffixContext champion = new AffixContext(Rank.CHAMPION, 1f);
         DefinedEnemyMob plain = hurt(EnemyFixtures.liveMob(this.world, this.grub));
         List<String> unchanged = new ArrayList<>();
 
         for (Affix affix : Affix.all()) {
             DefinedEnemyMob mob = hurt(EnemyFixtures.liveMob(this.world,
-                    this.grub.withAffixes(List.of(strongest(affix)), boss)));
+                    this.grub.withAffixes(List.of(strongest(affix)), champion)));
             EnemyFixtures.tickEnemies(this.world, 1, 1);
             for (EnemyStat stat : affix.changedStats()) {
                 // Stealth may come and go with an ability, so one moment need not show it.
@@ -306,8 +306,8 @@ class AffixTest {
     }
 
     @Test
-    void aCarriedStatAffixNamesWhatItsOwnTierAddsAtBoss() {
-        AffixContext boss = new AffixContext(Rank.BOSS, 1f);
+    void aCarriedStatAffixNamesWhatItsOwnTierAddsAtChampion() {
+        AffixContext champion = new AffixContext(Rank.CHAMPION, 1f);
         DefinedEnemyMob plain = EnemyFixtures.liveMob(this.world, this.grub);
         List<String> unnamed = new ArrayList<>();
 
@@ -317,7 +317,7 @@ class AffixTest {
                     .filter(stat -> stat != EnemyStat.MOVE_SPEED && stat != EnemyStat.REGENERATION).findFirst();
             for (AffixTier tier : AffixTier.values()) {
                 CarriedAffix carried = affix.at(tier);
-                DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, this.grub.withAffixes(List.of(carried), boss));
+                DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, this.grub.withAffixes(List.of(carried), champion));
                 points.ifPresent(stat -> {
                     float added = mob.stats().value(stat) - plain.stats().value(stat);
                     float shown = stat == EnemyStat.PLATING || stat == EnemyStat.INSULATION

@@ -172,6 +172,8 @@ board is a known cost. The appendix keeps the record of how the marks were chose
   hex.
 - ✅ **O5. The level that ends with every type boss is a request of its own;** in this feature bosses go into existing
   waves.
+- ✅ Summoned minions take their summoner's rank, each on a ladder of its own up to Champion, so a late summon is not a
+  Grunt (2026-12-09).
 - ✅ **O6. Rank in the body moves up with the crown:** the pieces a soldier's figure gains at today's Boss and the host's
   gold a beast may wear go to Champion; a Boss's body is its own, designed with it.
 
@@ -196,13 +198,13 @@ Where an enemy stops short of Boss, the reason is given.
 | Templar | Boss | |
 | Courier | Champion | Built fragile and fast; a tank would not be a Courier |
 | Mite | Veteran | A swarm member whose death bursts carry it; high ranks multiply the swarm, not the Mite |
-| Sandling, Raindrop | Veteran | Swarm members, like the Mite |
+| Sandling | Veteran | A swarm member, like the Mite; the Raindrop is a summoned minion (below) |
 | Larva, Cocoon | Elite | Their threat is the hatch, not their health |
 | Drone, Hive Guard, Hornet, Brood Nurse | Champion | Pack enemies of one level; the Warden is that level's boss |
 | Raincloud, Gale, Eclipse, Timekeeper | Champion | They work through the wave around them; a lone one does nothing |
 | Glass Sentinel, Sand Reaver | Champion | Level enemies; a boss only if their level wants one |
 | Mirage, Herald, Bronze Bull | Champion | Variants of the Skirmisher, Courier and Runner, on their ladders but without their boss |
-| Spawnlings (Squires, Broodlings, Hatchlings, Mirror Images, Embers, …) | One rank each, as today | |
+| Spawnlings (Squires, Broodlings, Hatchlings, Mirror Images, Embers, …) | Their summoner's rank, each on a ladder of its own up to Champion | |
 | Unique bosses | Boss only, as today | |
 
 ## Champion abilities (O1, settled)
