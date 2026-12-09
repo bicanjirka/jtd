@@ -110,7 +110,7 @@ final class SandsBeings {
         if (pose.atLeast(RankLook.ELITE)) {
             b.sheer(-0.56, -0.2, 0.62, 0.24, GLASS, 0.7);
         }
-        if (pose.atLeast(RankLook.BOSS)) {
+        if (pose.atLeast(RankLook.CHAMPION)) {
             crown(b, tx + 0.02, sway, tz - 0.06, 0.14, 0.06, GOLD);
         } else if (pose.atLeast(RankLook.VETERAN)) {
             b.ball(tx, sway, tz + 0.04, 0.13, BRASS);
@@ -152,12 +152,12 @@ final class SandsBeings {
         double dz = hz + hr * 0.82;
         double dial = 0.54;
         if (pose.atLeast(RankLook.ELITE)) {
-            Color bell = pose.atLeast(RankLook.BOSS) ? GOLD : BRASS;
+            Color bell = pose.atLeast(RankLook.CHAMPION) ? GOLD : BRASS;
             b.ball(hx - 0.3, -0.42, hz + 0.4, 0.2, bell).ball(hx - 0.3, 0.42, hz + 0.4, 0.2, bell)
                     .limb(hx - 0.4, 0, hz + 0.46, 0.05, hx - 0.42, 0, hz + 0.7, 0.08, BRASS_DEEP);
         }
         if (pose.atLeast(RankLook.VETERAN)) {
-            Color rim = pose.atLeast(RankLook.BOSS) ? GOLD : new Color(240, 214, 150);
+            Color rim = pose.atLeast(RankLook.CHAMPION) ? GOLD : new Color(240, 214, 150);
             b.plate(dx, 0, dz - 0.01, new double[] {0, dial * 1.2, 0}, scaled(forward, dial * 1.2), 1, rim, rim);
         }
         b.plate(dx, 0, dz, new double[] {0, dial, 0}, scaled(forward, dial), 1, face, face);
@@ -199,7 +199,7 @@ final class SandsBeings {
             b.ball(0, 0, 0.16, 0.3 + 0.12 * gone, SAND);
             if (pose.atLeast(RankLook.VETERAN)) {
                 b.ball(0.5 * gone, -0.3 * gone, Math.max(0.14, 2.3 * (1 - 1.8 * gone)), 0.16,
-                        pose.atLeast(RankLook.BOSS) ? GOLD : BRASS);
+                        pose.atLeast(RankLook.CHAMPION) ? GOLD : BRASS);
             }
             return b.shadow(0.9).done();
         }
@@ -218,9 +218,9 @@ final class SandsBeings {
         double hz = 1.86 + bob;
         b.sheerHead(0.1, sway * 1.6, hz, 0.56, GLASS, 0.45, sandsFace(0.12, 0.48, 0.24));
         if (pose.atLeast(RankLook.VETERAN)) {
-            Color stopper = pose.atLeast(RankLook.BOSS) ? GOLD : BRASS;
+            Color stopper = pose.atLeast(RankLook.CHAMPION) ? GOLD : BRASS;
             b.limb(0.04, sway * 1.7, hz + 0.44, 0.13, 0.04, sway * 1.8, hz + 0.6, 0.18, stopper);
-            if (pose.atLeast(RankLook.BOSS)) {
+            if (pose.atLeast(RankLook.CHAMPION)) {
                 crown(b, 0.04, sway * 1.8, hz + 0.68, 0.16, 0.06, GOLD);
             }
         }
@@ -261,7 +261,7 @@ final class SandsBeings {
         b.ball(-0.24, 0, 0.6 + bob - crouch, 0.52, coat);
         if (pose.atLeast(RankLook.VETERAN)) {
             b.limb(0.08, -0.4, 0.86 + bob - crouch, 0.11, 0.08, 0.4, 0.86 + bob - crouch, 0.11,
-                    pose.atLeast(RankLook.BOSS) ? GOLD : BRASS);
+                    pose.atLeast(RankLook.CHAMPION) ? GOLD : BRASS);
         }
         double hx = 0.36;
         double hz = 0.9 + bob - crouch;
@@ -269,7 +269,7 @@ final class SandsBeings {
             b.ball(hx - 0.2, side * 0.38, hz + 0.36, 0.13, deep);
         }
         b.head(hx, 0, hz, 0.54, hide, sandsFace(0.13, 0.52, 0.26));
-        Color point = pose.atLeast(RankLook.ELITE) ? pose.atLeast(RankLook.BOSS) ? GOLD : BRASS : pale;
+        Color point = pose.atLeast(RankLook.ELITE) ? pose.atLeast(RankLook.CHAMPION) ? GOLD : BRASS : pale;
         double px = hx + 0.44;
         double pz = hz + 0.1;
         b.limb(px, 0, pz, 0.17, px + 0.72, 0, pz + 0.1, 0.03, point);
@@ -293,7 +293,7 @@ final class SandsBeings {
      */
     private static Being keeper(BeingPose pose) {
         double gone = pose.death();
-        Color crownColor = pose.atLeast(RankLook.BOSS) ? GOLD : BRASS;
+        Color crownColor = pose.atLeast(RankLook.CHAMPION) ? GOLD : BRASS;
         BeingSketch b = new BeingSketch();
         if (gone > 0) {
             shards(b, gone, 2.0, 1.1, 10, 0.26, 0.55);

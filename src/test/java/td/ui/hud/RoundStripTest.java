@@ -21,7 +21,7 @@ class RoundStripTest {
     }
 
     private static List<RoundSummary> grunts(int count) {
-        return Collections.nCopies(count, new RoundSummary(Rank.GRUNT, false, false));
+        return Collections.nCopies(count, new RoundSummary(Rank.GRUNT, false));
     }
 
     @Test
@@ -34,7 +34,7 @@ class RoundStripTest {
     @Test
     void theRoundInPlayIsCurrentAndTheOnesBeforeItAreOver() {
         List<RoundSummary> rounds = new ArrayList<>(grunts(4));
-        rounds.set(1, new RoundSummary(Rank.GRUNT, false, true));
+        rounds.set(1, new RoundSummary(Rank.GRUNT, true));
 
         RoundStrip strip = RoundStrip.of(progress(3, rounds), false, LevelOutcome.PLAYING);
 
@@ -89,24 +89,19 @@ class RoundStripTest {
     @Test
     void theHiddenRoundsNameTheStrongestSkullAmongThem() {
         List<RoundSummary> rounds = new ArrayList<>(grunts(12));
-        rounds.set(10, new RoundSummary(Rank.BOSS, true, false));
-        rounds.set(11, new RoundSummary(Rank.BOSS, false, false));
+        rounds.set(10, new RoundSummary(Rank.BOSS, false));
+        rounds.set(11, new RoundSummary(Rank.CHAMPION, false));
         RoundStrip strip = RoundStrip.of(progress(0, rounds), true, LevelOutcome.PLAYING);
 
-        assertThat(strip.strongestFrom(strip.window(10).end())).isEqualTo(RoundSkulls.Kind.UNIQUE);
+        assertThat(strip.strongestFrom(strip.window(10).end())).isEqualTo(RoundSkulls.Kind.BOSS);
     }
 
     @Test
     void gruntsAndSoldiersShareTheBareSkullAndEachRankAboveHasItsOwn() {
         assertThat(List.of(Rank.GRUNT, Rank.SOLDIER, Rank.VETERAN, Rank.ELITE, Rank.CHAMPION, Rank.BOSS))
-                .extracting(rank -> RoundSkulls.Kind.of(new RoundSummary(rank, false, false)))
+                .extracting(rank -> RoundSkulls.Kind.of(new RoundSummary(rank, false)))
                 .containsExactly(RoundSkulls.Kind.PLAIN, RoundSkulls.Kind.PLAIN, RoundSkulls.Kind.VETERAN,
-                        RoundSkulls.Kind.ELITE, RoundSkulls.Kind.BOSS, RoundSkulls.Kind.UNIQUE);
-    }
-
-    @Test
-    void aRoundWithAUniqueEnemyShowsTheSkullAboveTheBoss() {
-        assertThat(RoundSkulls.Kind.of(new RoundSummary(Rank.BOSS, true, false))).isEqualTo(RoundSkulls.Kind.UNIQUE);
+                        RoundSkulls.Kind.ELITE, RoundSkulls.Kind.CHAMPION, RoundSkulls.Kind.BOSS);
     }
 
     @Test

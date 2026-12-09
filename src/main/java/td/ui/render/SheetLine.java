@@ -1,5 +1,6 @@
 package td.ui.render;
 
+import td.term.Term;
 import td.term.TermText;
 
 import java.util.List;
@@ -14,8 +15,8 @@ public sealed interface SheetLine {
         return Optional.empty();
     }
 
-    /** The enemy's body glyph and name, with its rank badge and rank name on the right. */
-    record EnemyHeader(EnemyLook body, RankBadge badge, String name, String rank) implements SheetLine {
+    /** The enemy's body glyph and name, with its rank badge and rank name on the right, which open the rank's rules. */
+    record EnemyHeader(EnemyLook body, RankBadge badge, String name, Term rank) implements SheetLine {
     }
 
     /** A tower's body glyph and bold name, with a value on the right such as its price. */

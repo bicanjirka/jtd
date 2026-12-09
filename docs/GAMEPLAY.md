@@ -168,7 +168,9 @@ Elite Golem and the Wardens; none on the eggs) and resilience on the Wardens, wh
 ### Rank
 
 Every enemy spawns at one of six named ranks — **Grunt, Soldier, Veteran, Elite, Champion, Boss** — shown
-as a badge on its body rather than as a number. A wave's script can name the rank of a whole group of slots before its
+as a badge over its head rather than as a number: none, one chevron, two, a star, a crown, and for a Boss the pink
+horned skull with a small crown that its round wears in the Waves panel, where each round's skull names the strongest
+rank it sends. A wave's script can name the rank of a whole group of slots before its
 bracket (`soldier (8 walker)`), and a slot no rank reaches is Grunt; any slot can name a different rank inline, before the enemy id (`elite walker`) or before a spawn
 shape (`elite swarm 4 walker`). The Walker sets the ladder: its health climbs a curve that bends upward, so each
 rank adds more than the one before and an Elite is worth more than two Veterans, up to a Champion with 48 times a
@@ -181,7 +183,9 @@ rank too — a Champion's kill is worth disproportionately more than a Grunt's o
 bounty. A ladder tops out at Champion: only a unique enemy is a Boss. Not every enemy reaches Champion (the Mite and the
 Sandling stop at Veteran, the Larva and the Cocoon at Elite), and a slot that asks for a rank above an enemy's top gets
 its top rank in full — its badge, stats, bounty, score and freeze drain — so a `boss walker` is a Champion Walker.
-The higher its rank, the less of the time a Freeze can hold it (Status effects, Freeze).
+The higher its rank, the less of the time a Freeze can hold it (Status effects, Freeze). Hover the rank's badge or
+name in an enemy's sheet for its rules: what a kill scores, how each Freeze shortens the next and how much of the time
+one can hold it.
 Every enemy gains traits or abilities as it climbs. What an ability calls in (Squires, Broodlings, Raindrops, Embers,
 Mirror Images) is a ladder of its own and comes at its caster's rank, held to its own top, unless the ability names a
 rank. A Boss plays by its own rules: it pays no bounty, it takes every life if it gets through, it takes no affix, and

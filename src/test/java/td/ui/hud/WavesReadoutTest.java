@@ -22,8 +22,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class WavesReadoutTest {
 
-    private static final RoundSummary GRUNTS = new RoundSummary(Rank.GRUNT, false, false);
-    private static final RoundSummary LEAKED = new RoundSummary(Rank.GRUNT, false, true);
+    private static final RoundSummary GRUNTS = new RoundSummary(Rank.GRUNT, false);
+    private static final RoundSummary LEAKED = new RoundSummary(Rank.GRUNT, true);
 
     private final List<Wave> current = List.of(wave());
     private final List<Wave> next = List.of(wave(), wave());
@@ -76,7 +76,7 @@ class WavesReadoutTest {
     void aClearedRoundMarksTheBonusItPaidAndALeakedOneOnlyItsBounty() {
         List<RoundSummary> rounds = new ArrayList<>(Collections.nCopies(4, GRUNTS));
         rounds.set(1, GRUNTS.withPay(new RoundPay(86, 7, 7)));
-        rounds.set(0, new RoundSummary(Rank.GRUNT, false, true).withPay(new RoundPay(86, 7, 0)));
+        rounds.set(0, new RoundSummary(Rank.GRUNT, true).withPay(new RoundPay(86, 7, 0)));
 
         Heading cleared = WavesReadout.of(this.progress(2, rounds), true, LevelOutcome.PLAYING).now();
         Heading leaked = WavesReadout.of(this.progress(1, rounds), true, LevelOutcome.PLAYING).now();

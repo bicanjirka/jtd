@@ -11,7 +11,7 @@ final class AlignedValueLines {
     /** Whether {@code line} puts a value against the right edge, where a width cut to the text would butt it on its label. */
     static boolean alignsAValue(SheetLine line) {
         return switch (line) {
-            case SheetLine.EnemyHeader header -> !header.rank().isEmpty();
+            case SheetLine.EnemyHeader header -> true;
             case SheetLine.TowerHeader header -> !header.value().isEmpty();
             case SheetLine.Title title -> !title.value().isEmpty();
             case SheetLine.IconTitle title -> !title.value().isEmpty();

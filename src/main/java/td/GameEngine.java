@@ -117,8 +117,7 @@ public class GameEngine {
 
     private static List<RoundSummary> roundsOf(LoadedLevel installed, RoundState state) {
         return IntStream.range(0, installed.waveCount())
-                .mapToObj(round -> new RoundSummary(installed.highestRankAt(round), installed.uniqueAt(round),
-                        state.leaked().contains(round)).withPay(new RoundPay(installed.bountyAt(round),
+                .mapToObj(round -> new RoundSummary(installed.highestRankAt(round), state.leaked().contains(round)).withPay(new RoundPay(installed.bountyAt(round),
                         installed.clearBonusAt(round), state.bonusesPaid().getOrDefault(round, 0))))
                 .toList();
     }

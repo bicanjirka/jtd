@@ -11,7 +11,7 @@ import java.util.Optional;
 
 /**
  * Paints a rank badge centred on the origin, as it stands above an enemy on the board and on its sheet: a flat symbol
- * in its own light, one chevron, two, a star, a crown with its jewel.
+ * in its own light, one chevron, two, a star, a crown with its jewel, a Boss's horned skull.
  */
 public final class RankBadgeArt {
 
@@ -43,6 +43,7 @@ public final class RankBadgeArt {
             case TWO_CHEVRON -> 2;
             case STAR -> 3;
             case CROWN -> 4;
+            case SKULL -> 5;
         };
     }
 
@@ -50,7 +51,8 @@ public final class RankBadgeArt {
         return switch (badge) {
             case ONE_CHEVRON, TWO_CHEVRON -> Optional.of(MarkerLook.RANK_CHEVRON);
             case STAR -> Optional.of(MarkerLook.RANK_ELITE);
-            case CROWN -> Optional.of(MarkerLook.RANK_BOSS);
+            case CROWN -> Optional.of(MarkerLook.RANK_CHAMPION);
+            case SKULL -> Optional.of(MarkerLook.RANK_BOSS);
             case NONE -> Optional.empty();
         };
     }

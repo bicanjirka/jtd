@@ -76,7 +76,7 @@ final class ChainedPlay {
             return Optional.empty();
         }
         for (LevelPlay.Segment way : ways(survey, contestant, seed, from, round)) {
-            if (way.record().result().leaks() > 0) {
+            if (!isFinished(way) || way.record().result().leaks() > 0) {
                 continue;
             }
             if (round == count) {
@@ -95,11 +95,25 @@ final class ChainedPlay {
         return Optional.empty();
     }
 
-    /** Whether {@code one} left its round better than {@code other}: fewer leaks, then more credits. */
+    /**
+     * Whether {@code one} left its round better than {@code other}: a round played out beats one that ran out of
+     * time, then fewer leaks, then more credits.
+     */
     private static boolean isBetter(LevelPlay.Segment one, LevelPlay.Segment other) {
+        if (isFinished(one) != isFinished(other)) {
+            return isFinished(one);
+        }
+        if (!isFinished(one)) {
+            return false;
+        }
         int leaks = one.record().result().leaks();
         int otherLeaks = other.record().result().leaks();
         return leaks < otherLeaks || (leaks == otherLeaks && credits(one) > credits(other));
+    }
+
+    /** Whether the round ended before the play's time ran out: one that did not has no record to judge. */
+    private static boolean isFinished(LevelPlay.Segment segment) {
+        return !segment.record().rounds().isEmpty();
     }
 
     private static int credits(LevelPlay.Segment segment) {

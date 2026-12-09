@@ -270,7 +270,7 @@ final class WaveScriptGrammar {
         SpawnShape spawnShape = words.shape().map(ShapeWords::shape).orElseGet(SpawnShape::normal);
         EnemyDefinition affixed = affixes.isEmpty() ? definition : definition.withAffixes(affixes,
                 new AffixContext(rank, spawnShape.healthMultiplier() / definition.healthDivisor()));
-        return new EnemySlot(affixed, rank, spawnShape, enemy.isUnique());
+        return new EnemySlot(affixed, rank, spawnShape);
     }
 
     private static Parsed<Optional<Rank>> rank(Cursor at) {

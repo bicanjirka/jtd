@@ -86,8 +86,7 @@ public final class EnemyStatText {
 
     private static SheetLine.EnemyHeader header(EnemyInspection inspection) {
         return new SheetLine.EnemyHeader(EnemyFrameBuilder.lookFor(inspection.archetype()),
-                EnemyBadgeFrameBuilder.badgeFor(inspection.rank()), inspection.name(),
-                TermNumbers.titleCase(inspection.rank()));
+                EnemyBadgeFrameBuilder.badgeFor(inspection.rank()), inspection.name(), inspection.rank());
     }
 
     private static Optional<SheetLine> iconRow(String label, List<SheetIcon> icons) {

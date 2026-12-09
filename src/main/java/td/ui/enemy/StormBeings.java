@@ -54,7 +54,7 @@ final class StormBeings {
         BeingSketch b = new BeingSketch().hover(hover + 0.05 * swell(pose, 0));
         // Rain falls round the cloud's rim, where it shows below the cloud on the near side.
         int streaks = 6 + (pose.atLeast(RankLook.ELITE) ? 2 : 0) + (int) Math.round(5 * gone);
-        double drop = pose.atLeast(RankLook.BOSS) ? 0.07 : 0.055;
+        double drop = pose.atLeast(RankLook.CHAMPION) ? 0.07 : 0.055;
         for (int i = 0; i < streaks; i++) {
             double a = TAU * i / streaks + 0.4;
             double ring = (0.42 + 0.28 * ((i * 0.618) % 1)) * s;
@@ -77,7 +77,7 @@ final class StormBeings {
         double hr = 0.68 * s;
         double hz = 1.0;
         b.head(0.06 * s, 0, hz, hr, grey, Face.bare(Face.Eyes.dark(0.12 * s, 0.42, 0.55, eye)));
-        if (pose.atLeast(RankLook.BOSS)) {
+        if (pose.atLeast(RankLook.CHAMPION)) {
             b.lamp(-0.42 * s, -0.3 * s, 1.95, 0.07 * s, BOLT).lamp(-0.3 * s, 0.32 * s, 1.85, 0.06 * s, BOLT)
                     .halo(-0.36 * s, 0, 1.9, 0.4 * s, BOLT, 0.25);
         }
@@ -133,7 +133,7 @@ final class StormBeings {
                 Color c = j + 2 >= pieces && pose.atLeast(RankLook.VETERAN) ? deep : wind;
                 b.limb(from[0], from[1], from[2], from[3] * thin, to[0], to[1], to[2], to[3] * thin, c);
             }
-            if (pose.atLeast(RankLook.BOSS) && gone == 0) {
+            if (pose.atLeast(RankLook.CHAMPION) && gone == 0) {
                 double[] tip = wisp(1, a0, z0, gather);
                 b.lamp(tip[0], tip[1], tip[2] + 0.06, 0.08, BOLT);
             }
@@ -174,7 +174,7 @@ final class StormBeings {
         double size = (1 - 0.4 * gone) * (1 + 0.06 * cast);
         BeingSketch b = new BeingSketch().hover(0.85 + 0.04 * swell(pose, 0));
         if (gone == 0) {
-            bolt(b, flicker, cast, pose.atLeast(RankLook.BOSS));
+            bolt(b, flicker, cast, pose.atLeast(RankLook.CHAMPION));
         }
         double[][] puffs = {{-0.62, 0.28, 1.15, 0.46, 0}, {-0.5, -0.3, 1.62, 0.44, 1}, {-0.22, 0.34, 1.88, 0.38, 1},
             {-0.66, -0.12, 1.94, 0.3, 1}};
@@ -210,12 +210,12 @@ final class StormBeings {
     }
 
     /** The slow twin's bolt, hanging from under its brow in one zigzag that changes with every pose of the stride. */
-    private static void bolt(BeingSketch b, int flicker, double cast, boolean boss) {
+    private static void bolt(BeingSketch b, int flicker, double cast, boolean champion) {
         double side = flicker % 2 == 0 ? 1 : -1;
         double reach = flicker % 3 == 0 ? 1 : 0.85;
         double[][] path = {{0.7, 0, 0.3}, {1.0, 0.24 * side, -0.08}, {0.72, -0.14 * side, -0.42}, {1.02, 0.16 * side, -0.84 * reach}};
         tapered(b, path, 0.18 * (1 + 0.3 * cast), 0.03, BOLT);
-        if (boss || cast > 0) {
+        if (champion || cast > 0) {
             b.halo(0.86, 0, -0.25, 0.6 + 0.6 * cast + 0.12 * (flicker % 2), BOLT, 0.3 + 0.3 * cast);
         }
     }
@@ -267,7 +267,7 @@ final class StormBeings {
             b.limb(hx - 0.05, 0, hz + hr * 0.8, 0.1 * fade, hx - 0.3, tip, hz + hr + 0.4, 0.07 * fade, crest)
                     .limb(hx - 0.3, tip, hz + hr + 0.4, 0.07 * fade, hx - 0.18, -tip, hz + hr + 0.7, 0.03 * fade, crest);
         }
-        double glow = (pose.atLeast(RankLook.BOSS) ? 0.45 : 0.3) * (1 - gone) + 0.25 * cast;
+        double glow = (pose.atLeast(RankLook.CHAMPION) ? 0.45 : 0.3) * (1 - gone) + 0.25 * cast;
         b.halo(-0.1, 0, 1.2, 1.35 + 0.6 * cast, light, glow);
         return b.shadow(0.8).done();
     }

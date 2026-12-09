@@ -80,7 +80,7 @@ class TermWordingTest {
     @Test
     void theCorpusCoversEveryKindOfText() {
         List<String> labels = corpus().stream().map(Source::label).toList();
-        List<String> kinds = new ArrayList<>(List.of("effect ", "trait ", "affix ", "ability ", "tower term "));
+        List<String> kinds = new ArrayList<>(List.of("effect ", "trait ", "affix ", "ability ", "tower term ", "rank "));
         for (TowerFactory.Type type : TowerFactory.Type.values()) {
             kinds.add(type + " shop");
         }
@@ -110,6 +110,9 @@ class TermWordingTest {
         }
         for (ShapeKeyword shape : ShapeKeyword.values()) {
             corpus.add(new Source("shape " + shape, shape.describe(), false));
+        }
+        for (Rank rank : Rank.values()) {
+            corpus.add(new Source("rank " + rank, rank.describe(), false));
         }
         for (AbilityTerm term : AbilityTerm.values()) {
             corpus.add(new Source("ability " + term, term.describe(), false));

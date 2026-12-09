@@ -155,10 +155,6 @@ public class Wave {
         return this.content.highestRank();
     }
 
-    public boolean hasUnique() {
-        return this.content.hasUnique();
-    }
-
     /** The credits every enemy of this wave's script pays when killed, before anything they spawn in play. */
     public int bounty() {
         return Math.round(this.content.bounty() * this.pay);

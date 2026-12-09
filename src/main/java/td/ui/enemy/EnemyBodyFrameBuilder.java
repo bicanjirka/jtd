@@ -30,7 +30,7 @@ final class EnemyBodyFrameBuilder {
             case SOLDIER -> RankLook.SOLDIER;
             case VETERAN -> RankLook.VETERAN;
             case ELITE -> RankLook.ELITE;
-            case CHAMPION, BOSS -> RankLook.BOSS;
+            case CHAMPION, BOSS -> RankLook.CHAMPION;
         };
     }
 }

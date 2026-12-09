@@ -60,6 +60,8 @@ public final class Symbols {
     private static final float COIN_GLINT_REACH = 0.5f;
     private static final float COIN_GLINT_OFFSET = 0.15f;
     private static final float COIN_GLINT_ALPHA = 0.7f;
+    /** The skull's drawn lines (its teeth, its crown's band) against its height, as the pictogram draws them. */
+    private static final float BOSS_SKULL_LINE = 1.75f / Pictogram.UNIT;
     /** A digit's crisp dark edge, each side of its stroke, as a share of its height. */
     private static final float DIGIT_EDGE = 0.08f;
     // Below this the transform is not a zoom the board shows; a guard against dividing by nothing.
@@ -102,7 +104,8 @@ public final class Symbols {
     }
 
     /**
-     * The rank over a head, {@code h} pixels tall, in {@code metal}: one chevron, two, a star, a crown with its jewel.
+     * The rank over a head, {@code h} pixels tall, in {@code metal}: one chevron, two, a star, a crown with its jewel,
+     * and past them a Boss's horned skull.
      */
     public static void rank(Graphics2D g2, int rank, Color metal, float x, float y, float h) {
         paintKept(g2, new Look(Kind.RANK, metal.getRGB(), rank, steps(h)), x, y, h, 1f, u -> {
@@ -115,12 +118,42 @@ public final class Symbols {
                     }
                 }
                 case 3 -> solid(u, star(0.04, 0.55, 0.24, 5), metal);
-                default -> {
+                case 4 -> {
                     solid(u, poly(-0.55, 0.38, -0.6, -0.32, -0.27, 0.02, 0, -0.48, 0.27, 0.02, 0.6, -0.32, 0.55, 0.38), metal);
                     solid(u, disc(0, 0.16, 0.12), JEWEL);
                 }
+                default -> bossSkull(u, metal);
             }
         });
+    }
+
+    /**
+     * The horned skull with a small crown that a Boss round wears in the Waves panel, flat in the symbols' light and
+     * without the panel's glow, since a glow round an enemy means a hex.
+     */
+    private static void bossSkull(Graphics2D u, Color color) {
+        Pictogram skull = PictogramCatalogue.of(StatusPictograms.SKULL_BOSS).orElseThrow();
+        AffineTransform toUnit = AffineTransform.getScaleInstance(1 / Pictogram.UNIT, 1 / Pictogram.UNIT);
+        toUnit.translate(-Pictogram.UNIT / 2, -Pictogram.UNIT / 2);
+        Area head = new Area();
+        for (Pictogram.Layer layer : skull.layers()) {
+            if (layer.op() == Pictogram.Op.FILL) {
+                head.add(new Area(toUnit.createTransformedShape(layer.shape())));
+            }
+        }
+        solid(u, head, color);
+        for (Pictogram.Layer layer : skull.layers()) {
+            Shape shape = toUnit.createTransformedShape(layer.shape());
+            switch (layer.op()) {
+                case KNOCK_OUT -> {
+                    u.setColor(EDGE);
+                    u.fill(shape);
+                }
+                case KNOCK_OUT_STROKE -> line(u, shape, EDGE, BOSS_SKULL_LINE);
+                case FILL, EVEN_ODD, STROKE, THIN, DIM -> {
+                }
+            }
+        }
     }
 
     /** A plain bead of a sign, {@code h} pixels across: its colour, and a char's ember at its edge where it has one. */

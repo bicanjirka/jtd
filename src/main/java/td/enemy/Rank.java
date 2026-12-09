@@ -51,9 +51,20 @@ public enum Rank implements Term {
     @Override
     public TermText describe() {
         // Walking drains the meter that time under a freeze fills, so the two balance at this share of the time.
-        TermText held = TermText.format("a {} holds it at most "
-                + TermNumbers.percent(this.freezeDrain / (1f + this.freezeDrain)) + " of the time", EffectKind.FREEZE);
-        return this == BOSS ? held.plus(", it pays no bounty, takes every life if it gets through and takes no affix")
-                : held;
+        TermText held = TermText.format("each second a {} holds it makes the next one shorter (a second held halves it,"
+                + " two leave a third), and every second it walks wins back " + TermNumbers.seconds(this.freezeDrain)
+                + " of that, so however many towers keep at it, a {} holds it at most "
+                + TermNumbers.percent(this.freezeDrain / (1f + this.freezeDrain)) + " of the time", EffectKind.FREEZE,
+                EffectKind.FREEZE);
+        return this.paysAndScores().plus("; ").plus(held);
+    }
+
+    private TermText paysAndScores() {
+        if (this == BOSS) {
+            return TermText.of("it pays no bounty, takes every life if it gets through and takes no affix, and its kill"
+                    + " scores a score of its own: twice that score where it enters, once at the exit");
+        }
+        return TermText.of(this.scoreMultiplier == 1f ? "a kill scores its bounty"
+                : "a kill scores " + TermNumbers.number(this.scoreMultiplier) + " times its bounty");
     }
 }

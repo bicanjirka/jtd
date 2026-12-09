@@ -47,7 +47,7 @@ class StatusSheetTextTest {
 
     /** The phrases of round 2's tooltip, on a level at round {@code index}, whose rounds pay as {@code second} does. */
     private static List<String> payPhrases(RoundSummary second, int index, boolean waveReady) {
-        List<RoundSummary> rounds = new ArrayList<>(Collections.nCopies(4, new RoundSummary(Rank.GRUNT, false, false)));
+        List<RoundSummary> rounds = new ArrayList<>(Collections.nCopies(4, new RoundSummary(Rank.GRUNT, false)));
         rounds.set(1, second);
         RoundStrip strip = RoundStrip.of(new WaveProgress(index, rounds, List.of(), List.of()), waveReady,
                 LevelOutcome.PLAYING);
@@ -60,21 +60,21 @@ class StatusSheetTextTest {
 
     @Test
     void aRoundToComeSaysItsBountyAboveWhatItOffersForNoLeaks() {
-        RoundSummary round = new RoundSummary(Rank.GRUNT, false, false).withPay(new RoundPay(86, 5, 0));
+        RoundSummary round = new RoundSummary(Rank.GRUNT, false).withPay(new RoundPay(86, 5, 0));
 
         assertThat(payPhrases(round, 0, true)).containsExactly("+86 bounty", "+5 if no leaks");
     }
 
     @Test
     void aClearedRoundSaysWhatItPaid() {
-        RoundSummary round = new RoundSummary(Rank.GRUNT, false, false).withPay(new RoundPay(86, 5, 5));
+        RoundSummary round = new RoundSummary(Rank.GRUNT, false).withPay(new RoundPay(86, 5, 5));
 
         assertThat(payPhrases(round, 3, true)).containsExactly("+86 bounty", "+5 paid");
     }
 
     @Test
     void aRoundAnEnemyEscapedSaysItsBonusIsLost() {
-        RoundSummary round = new RoundSummary(Rank.GRUNT, false, true).withPay(new RoundPay(86, 5, 0));
+        RoundSummary round = new RoundSummary(Rank.GRUNT, true).withPay(new RoundPay(86, 5, 0));
 
         assertThat(payPhrases(round, 3, true)).containsExactly("+86 bounty", "+5 lost");
     }

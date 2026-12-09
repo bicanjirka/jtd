@@ -31,8 +31,9 @@ import java.util.List;
 /**
  * The Warden boss chain: three Wardens, each weaker than the last, and the egg each leaves on death.
  * An egg hatches into the next Warden unless it is killed in time, and the last egg has no ability,
- * so the chain is finite and always ends. Every stage is unique: Boss rank only. A Warden calls drones
- * to its side and hardens for every ally near it, so its escort has to be cleared before it can be worn down.
+ * so the chain is finite and always ends. An egg stands still, so nothing may keep it from hatching: one held
+ * silenced and too hard to kill would never leave the board. Every stage is unique: Boss rank only. A Warden calls
+ * drones to its side and hardens for every ally near it, so its escort has to be cleared before it can be worn down.
  */
 final class WardenEnemy {
 
@@ -58,7 +59,8 @@ final class WardenEnemy {
                         new Shell(200f, 10f, 50f),
                         List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.BURN)),
                                 IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.FREEZE)),
-                                IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.DAZED))))
+                                IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.DAZED)),
+                                IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SILENCED))))
                         .withAbilities(hatchInto("exhaustedWarden")), EGG_SCORE),
                 RankedEnemy.unique(warden("weakenedWarden", "The Weakened Warden", 8250,
                         "guardian of the hive, worn down from its last hatching",
@@ -69,7 +71,8 @@ final class WardenEnemy {
                         List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.BURN)),
                                 IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.FREEZE)),
                                 IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.CHILL)),
-                                IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.DAZED))))
+                                IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.DAZED)),
+                                IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SILENCED))))
                         .withAbilities(hatchInto("weakenedWarden")), EGG_SCORE),
                 RankedEnemy.unique(warden("warden", "The Warden", 13500, "guardian of the hive, crested in gold",
                         new Shell(100f, 8f, 40f), "wardensFirstEgg"), WARDEN_SCORE));

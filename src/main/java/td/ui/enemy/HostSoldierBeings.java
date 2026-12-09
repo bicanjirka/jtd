@@ -40,9 +40,9 @@ final class HostSoldierBeings {
                 EnemyLook.RELAY, HostSoldierBeings::relay);
     }
 
-    /** The host's trim: steel, gold on a Boss. */
+    /** The host's trim: steel, gold on a Champion. */
     private static Color trim(BeingPose pose) {
-        return pose.atLeast(RankLook.BOSS) ? GOLD : STEEL;
+        return pose.atLeast(RankLook.CHAMPION) ? GOLD : STEEL;
     }
 
     /** A plate's upright half-axis, {@code half} long, leaning {@code lean} radians back from upright. */
@@ -75,7 +75,7 @@ final class HostSoldierBeings {
                 .limb(0, 0, 0.42, 0.66, 0.02, sway, 1.08 + bob, 0.42, cloak)
                 .ball(-0.58, 0, 0.82 + bob, 0.3, pack);
         if (pose.atLeast(RankLook.VETERAN)) {
-            b.limb(-0.02, -0.34, 1.12 + bob, 0.12, -0.02, 0.34, 1.12 + bob, 0.12, pose.atLeast(RankLook.BOSS) ? GOLD : STEEL);
+            b.limb(-0.02, -0.34, 1.12 + bob, 0.12, -0.02, 0.34, 1.12 + bob, 0.12, pose.atLeast(RankLook.CHAMPION) ? GOLD : STEEL);
         }
         if (pose.atLeast(RankLook.ELITE)) {
             b.ball(-0.04, 0.42, 1.06 + bob, 0.2, STEEL).ball(-0.04, -0.42, 1.06 + bob, 0.2, STEEL);
@@ -101,7 +101,7 @@ final class HostSoldierBeings {
         BeingSketch b = new BeingSketch()
                 .ball(0.16 + 0.28 * step, 0.3, 0.16, 0.2, boot)
                 .ball(0.16 - 0.28 * step, -0.3, 0.16, 0.2, boot);
-        if (pose.atLeast(RankLook.BOSS)) {
+        if (pose.atLeast(RankLook.CHAMPION)) {
             b.limb(-0.4, 0, 1.1 + bob, 0.36, -0.86, sway, 0.36, 0.52, crest);
         }
         b.limb(-0.05, 0, 0.4, 0.52, -0.05, sway, 0.92 + bob, 0.44, cloth);
@@ -111,7 +111,7 @@ final class HostSoldierBeings {
         b.limb(0, sway, 1.3 + bob, 0.5, 0, sway, 1.62 + bob, 0.46, plate)
                 .head(0, sway, 1.46 + bob, 0.5, plate, hostFace(visor, 0.56, 0.13, 0.45, 0.3));
         if (pose.atLeast(RankLook.ELITE)) {
-            double plume = pose.atLeast(RankLook.BOSS) ? 1.3 : 1;
+            double plume = pose.atLeast(RankLook.CHAMPION) ? 1.3 : 1;
             b.limb(-0.02, sway, 2.14 + bob, 0.17 * plume, -0.5 * plume, sway * 2, 2.3 + bob * 2 + 0.1 * plume, 0.07, crest);
         }
         double lean = Math.toRadians(16);
@@ -121,7 +121,7 @@ final class HostSoldierBeings {
         double sx = 0.66;
         double sz = 0.7 + bob * 0.5;
         if (pose.atLeast(RankLook.VETERAN)) {
-            Color rim = pose.atLeast(RankLook.BOSS) ? GOLD : STEEL;
+            Color rim = pose.atLeast(RankLook.CHAMPION) ? GOLD : STEEL;
             b.plate(sx - 0.02, 0, sz, new double[] {0, half * 1.14, 0}, new double[] {up[0] * 1.14, 0, up[2] * 1.14}, 0.5, rim, back);
         }
         b.plate(sx, 0, sz, across, up, 0.5, plate, back)
@@ -147,7 +147,7 @@ final class HostSoldierBeings {
                 .ball(0.3 - 0.24 * step, -0.26, 0.14, 0.17, dark)
                 .limb(0, 0, 0.42, 0.62, 0.02, sway, 1.08 + bob, 0.4, robe);
         if (pose.atLeast(RankLook.VETERAN)) {
-            b.limb(-0.02, -0.32, 1.1 + bob, 0.11, -0.02, 0.32, 1.1 + bob, 0.11, pose.atLeast(RankLook.BOSS) ? GOLD : STEEL);
+            b.limb(-0.02, -0.32, 1.1 + bob, 0.11, -0.02, 0.32, 1.1 + bob, 0.11, pose.atLeast(RankLook.CHAMPION) ? GOLD : STEEL);
         }
         b.limb(-0.16, sway, 1.9 + bob, 0.2, -0.5, sway * 2, 2.14 + bob, 0.05, hood)
                 .head(0.06, sway, 1.5 + bob, 0.52, hood, hostFace(dark, 0.58, 0.13, 0.5, 0.42));
@@ -193,7 +193,7 @@ final class HostSoldierBeings {
                 .limb(-0.42, midY, midZ, 0.15, -1.1, tipY, tipZ, 0.04, hood)
                 .head(0.42, sway, hz, 0.52, hood, hostFace(dark, 0.58, 0.14, 0.48, 0.3));
         if (pose.atLeast(RankLook.VETERAN)) {
-            b.ball(-1.12, tipY, tipZ, pose.atLeast(RankLook.BOSS) ? 0.14 : 0.11, trim(pose));
+            b.ball(-1.12, tipY, tipZ, pose.atLeast(RankLook.CHAMPION) ? 0.14 : 0.11, trim(pose));
         }
         if (cast > 0) {
             b.lamp(-0.3, 0.5, 0.66 + bob, 0.06 + 0.12 * cast, new Color(255, 246, 170))
@@ -218,7 +218,7 @@ final class HostSoldierBeings {
                 .ball(0.1 - 0.14 * step, -0.36, 0.12, 0.16, boot)
                 .limb(0, rock, 0.48, 0.66, 0, rock, 0.92 + bob, 0.74, deep);
         double shoulder = pose.atLeast(RankLook.ELITE) ? 0.42 : 0.36;
-        Color lid = pose.atLeast(RankLook.BOSS) ? GOLD : pale;
+        Color lid = pose.atLeast(RankLook.CHAMPION) ? GOLD : pale;
         b.ball(-0.04, 0.66 + rock, 1.1 + bob, shoulder, slate).ball(-0.04, -0.66 + rock, 1.1 + bob, shoulder, slate)
                 .limb(0, rock, 1.3 + bob, 0.48, 0, rock, 1.5 + bob, 0.48, slate)
                 .head(0.02, rock, 1.6 + bob, 0.48, slate, hostFace(visor, 0.52, 0.12, 0.42, 0.14))
@@ -263,7 +263,7 @@ final class HostSoldierBeings {
         if (pose.atLeast(RankLook.ELITE)) {
             b.limb(0.02, sway + 0.22, 1.66 + bob, 0.07, -0.42, capY + 0.3, 1.96 + bob, 0.03, STEEL);
         }
-        if (pose.atLeast(RankLook.BOSS)) {
+        if (pose.atLeast(RankLook.CHAMPION)) {
             b.ball(-0.42, capY, 1.74 + bob, 0.09, GOLD);
         }
         return b.shadow(0.66).sinking(pose.death());
@@ -286,7 +286,7 @@ final class HostSoldierBeings {
         if (pose.atLeast(RankLook.VETERAN)) {
             b.limb(0.04, -0.28 + side, 0.9 + hop, 0.09, 0.04, 0.28 + side, 0.9 + hop, 0.09, trim(pose));
         }
-        if (pose.atLeast(RankLook.BOSS)) {
+        if (pose.atLeast(RankLook.CHAMPION)) {
             b.limb(-0.3, side, 1.1 + hop, 0.24, -0.6, side * 2, 0.36, 0.34, tunic);
         }
         b.head(0.08, side, 1.42 + hop, 0.5, teal, hostFace(dark, 0.58, 0.13, 0.5, 0.36))
@@ -331,7 +331,7 @@ final class HostSoldierBeings {
         BeingSketch b = new BeingSketch()
                 .ball(0.14 + 0.26 * step, 0.28, 0.15, 0.18, boot)
                 .ball(0.14 - 0.26 * step, -0.28, 0.15, 0.18, boot);
-        if (pose.atLeast(RankLook.BOSS)) {
+        if (pose.atLeast(RankLook.CHAMPION)) {
             b.limb(-0.4, sway, 1.1 + bob, 0.3, -0.8, sway * 2, 0.34, 0.44, violet);
         }
         b.limb(-0.04, 0, 0.42, 0.5, -0.04, sway, 0.96 + bob, 0.44, cloth);
@@ -342,7 +342,7 @@ final class HostSoldierBeings {
                 .head(0.01, sway * 1.5, 1.6 + bob, 0.48, ivory,
                         Face.slit(visor, 0.5, Face.Eyes.glowing(0.085, 0.42, 0.62, HOST_EYES)));
         if (pose.atLeast(RankLook.ELITE)) {
-            double plume = pose.atLeast(RankLook.BOSS) ? 1.3 : 1;
+            double plume = pose.atLeast(RankLook.CHAMPION) ? 1.3 : 1;
             b.limb(-0.04, sway * 1.8, 2.3 + bob, 0.15 * plume, -0.46 * plume, sway * 2.4, 2.5 + bob + 0.1 * plume, 0.06, violet);
         }
         double lean = Math.toRadians(50);
@@ -407,7 +407,7 @@ final class HostSoldierBeings {
             double a = spin + Math.PI / 2 * i;
             b.limb(mx + 0.12 * Math.cos(a), sway + 0.12 * Math.sin(a), top, 0.06, mx + reach * Math.cos(a), sway + reach * Math.sin(a),
                     top + 0.06, 0.05, arms);
-            if (pose.atLeast(RankLook.BOSS)) {
+            if (pose.atLeast(RankLook.CHAMPION)) {
                 b.ball(mx + reach * Math.cos(a), sway + reach * Math.sin(a), top + 0.06, 0.08, GOLD);
             }
         }

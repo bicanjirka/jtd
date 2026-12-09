@@ -64,7 +64,7 @@ final class BronzeBeings {
                 .ball(-1.27, 0.17 * step, 0.79 * fold, 0.12, DARK_BRONZE)
                 .limb(-0.36, 0, 1.13 * fold + bob - pitch, 0.74, 0.05, 0, 1.2 * fold + bob + pitch, 0.84, bronze);
         if (pose.atLeast(RankLook.ELITE)) {
-            Color crest = pose.atLeast(RankLook.BOSS) ? RED : DARK_BRONZE;
+            Color crest = pose.atLeast(RankLook.CHAMPION) ? RED : DARK_BRONZE;
             b.limb(0.5, 0, 1.82 * fold + bob + pitch, 0.16, -0.32, 0, 1.86 * fold + bob - pitch, 0.1, crest);
         }
         double hx = 0.79 + 0.1 * cast;
@@ -74,7 +74,7 @@ final class BronzeBeings {
         if (pose.atLeast(RankLook.VETERAN)) {
             b.ball(hx + 0.82, 0, hz - 0.46, 0.13, GOLD);
         }
-        Color tip = pose.atLeast(RankLook.BOSS) ? GOLD : DARK_BRONZE;
+        Color tip = pose.atLeast(RankLook.CHAMPION) ? GOLD : DARK_BRONZE;
         for (int side = -1; side <= 1; side += 2) {
             b.limb(hx - 0.07, side * 0.48, hz + 0.41, 0.3, hx + 0.05, side * 1.2, hz + 0.53, 0.19, DARK_BRONZE)
                     .limb(hx + 0.05, side * 1.2, hz + 0.53, 0.19, hx + 0.62, side * 1.3, hz + 0.86, 0.06, tip);

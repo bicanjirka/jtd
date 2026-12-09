@@ -573,7 +573,6 @@ class WaveScriptTest {
 
         assertThat(content.rankFor(this.catalog.get("warlord"))).isEqualTo(Rank.BOSS);
         assertThat(content.highestRank()).isEqualTo(Rank.BOSS);
-        assertThat(content.hasUnique()).isTrue();
     }
 
     @Test
@@ -581,12 +580,7 @@ class WaveScriptTest {
         assertThatThrownBy(() -> WaveScript.parse("elite warlord", Rank.BOSS, this.catalog))
                 .isInstanceOf(GameStartupException.class)
                 .hasMessageContaining("unique");
-        assertThat(WaveScript.parse("boss warlord", Rank.GRUNT, this.catalog).hasUnique()).isTrue();
-    }
-
-    @Test
-    void aWaveOfLadderedEnemiesHasNoUniqueEnemyEvenAtBossRank() {
-        assertThat(WaveScript.parse("boss walker", Rank.GRUNT, this.catalog).hasUnique()).isFalse();
+        assertThat(WaveScript.parse("boss warlord", Rank.GRUNT, this.catalog).highestRank()).isEqualTo(Rank.BOSS);
     }
 
     @Test

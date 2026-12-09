@@ -201,8 +201,8 @@ public final class EnemyRosterSheets {
 
     /** How big a cell must be for {@code look} at {@code zoom}: wide, tall, and where its foot stands. */
     private static int[] cellOf(EnemyLook look, double zoom) {
-        BodyExtent extent = EnemyExtents.of(look, RankLook.BOSS);
-        float r = radius(look, RankLook.BOSS);
+        BodyExtent extent = EnemyExtents.of(look, RankLook.CHAMPION);
+        float r = radius(look, RankLook.CHAMPION);
         int wide = (int) Math.ceil(2 * extent.reach() * r * zoom) + 24;
         int above = (int) Math.ceil((extent.above() + 0.4) * r * zoom) + 10;
         int below = (int) Math.ceil((extent.beneath() + 0.3) * r * zoom) + 10;
@@ -291,7 +291,7 @@ public final class EnemyRosterSheets {
                 Place place = placeOf(look);
                 String name = look.name().toLowerCase(Locale.ROOT).replace('_', ' ');
                 cells.add(new Cell(name, cell[0], place, drawn(body(look, RankLook.GRUNT, Math.PI / 4, 1, 0f, 0f), zoom)));
-                cells.add(new Cell("boss", cell[0], place, drawn(body(look, RankLook.BOSS, Math.PI / 4, 1, 0f, 0f), zoom)));
+                cells.add(new Cell("champion", cell[0], place, drawn(body(look, RankLook.CHAMPION, Math.PI / 4, 1, 0f, 0f), zoom)));
             }
             sheet.row(height, foot, cells);
         }

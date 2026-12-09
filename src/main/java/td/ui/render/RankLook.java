@@ -6,7 +6,8 @@ public enum RankLook {
     SOLDIER,
     VETERAN,
     ELITE,
-    BOSS;
+    /** A Champion and a Boss alike: a Boss's own body is designed with it. */
+    CHAMPION;
 
     /** Whether this rank is {@code rank} or above it. */
     public boolean atLeast(RankLook rank) {

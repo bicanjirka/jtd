@@ -86,7 +86,7 @@ final class RiftBeings {
                 tone, alpha);
         mass(b, solid, new double[] {x - 0.04, y, 0.5 + bob, 0.36}, new double[] {x, y + sway, 0.8 + bob, 0.34}, tone, alpha);
         if (pose.atLeast(RankLook.VETERAN)) {
-            Color trim = pose.atLeast(RankLook.BOSS) && solid ? RIFT_GOLD : LILAC;
+            Color trim = pose.atLeast(RankLook.CHAMPION) && solid ? RIFT_GOLD : LILAC;
             mass(b, solid, new double[] {x + 0.04, y - 0.32, 0.92 + bob, 0.09}, new double[] {x + 0.04, y + 0.32, 0.92 + bob, 0.09}, trim,
                     alpha);
         }
@@ -106,7 +106,7 @@ final class RiftBeings {
         if (pose.atLeast(RankLook.ELITE)) {
             b.sheerLimb(hx - 0.36, hy, hz + 0.4, 0.12, hx - 0.95, hy - sway, hz + 0.25, 0.03, LILAC, Math.min(alpha, 0.8));
         }
-        if (pose.atLeast(RankLook.BOSS) && solid) {
+        if (pose.atLeast(RankLook.CHAMPION) && solid) {
             b.lamp(hx, hy, hz + 0.95, 0.09, RIFT_GOLD).halo(hx, hy, hz + 0.95, 0.45, RIFT_GOLD, 0.5);
         }
     }
@@ -150,7 +150,7 @@ final class RiftBeings {
         }
         b.limb(hx - 0.22, 0, hz + 0.36, 0.34, hx - 1.45, 0, hz + 0.2, 0.05, gold)
                 .head(hx, 0, hz, 0.56, gold, Face.hooded(face, 0.5, Face.Eyes.dark(0.13, 0.4, 0.3, eyes)));
-        if (pose.atLeast(RankLook.BOSS)) {
+        if (pose.atLeast(RankLook.CHAMPION)) {
             b.lamp(hx + 0.3, 0, hz + 0.5, 0.1, LILAC).halo(hx + 0.3, 0, hz + 0.5, 0.45, LILAC, 0.5);
         }
         return b.shadow(0.8).sinking(pose.death());
@@ -183,11 +183,11 @@ final class RiftBeings {
             b.head(0, ry, rz, 0.36, rider, riftFace(0.13, 0.5, 0.1));
         }
         if (pose.atLeast(RankLook.VETERAN)) {
-            Color cap = pose.atLeast(RankLook.BOSS) ? RIFT_GOLD : LILAC;
+            Color cap = pose.atLeast(RankLook.CHAMPION) ? RIFT_GOLD : LILAC;
             double reach = pose.atLeast(RankLook.ELITE) ? 0.95 : 0.7;
             b.limb(-0.02, ry, rz + 0.3 + rise, 0.13, -0.08, ry, rz + reach + rise, 0.025, cap);
             if (pose.atLeast(RankLook.ELITE)) {
-                Color star = pose.atLeast(RankLook.BOSS) ? RIFT_GOLD : LILAC;
+                Color star = pose.atLeast(RankLook.CHAMPION) ? RIFT_GOLD : LILAC;
                 b.lamp(-0.08, ry, rz + reach + 0.1 + rise, 0.07, star).halo(-0.08, ry, rz + reach + 0.1 + rise, 0.4, star, 0.5);
             }
         }

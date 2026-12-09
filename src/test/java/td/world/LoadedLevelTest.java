@@ -25,8 +25,8 @@ class LoadedLevelTest {
 
     private final GameWorld world = WorldFixtures.newWorld();
 
-    private Wave waveOf(Rank rank, boolean unique, int clearBonus) {
-        EnemySlot slot = new EnemySlot(EnemyFixtures.simpleDefinition("grub"), rank, SpawnShape.normal(), unique);
+    private Wave waveOf(Rank rank, int clearBonus) {
+        EnemySlot slot = new EnemySlot(EnemyFixtures.simpleDefinition("grub"), rank, SpawnShape.normal());
         return new Wave(this.world, new WaveContent(List.of(slot)), 1L).withClearBonus(clearBonus);
     }
 
@@ -39,21 +39,19 @@ class LoadedLevelTest {
     }
 
     @Test
-    void aRoundSendsTheHighestRankOfEveryPathsWaveAndAUniqueEnemyIfAnyPathDoes() {
+    void aRoundSendsTheHighestRankOfEveryPathsWave() {
         LoadedLevel level = levelOf(
-                List.of(this.waveOf(Rank.SOLDIER, false, 0), this.waveOf(Rank.BOSS, true, 0)),
-                List.of(this.waveOf(Rank.ELITE, false, 0), this.waveOf(Rank.GRUNT, false, 0)));
+                List.of(this.waveOf(Rank.SOLDIER, 0), this.waveOf(Rank.BOSS, 0)),
+                List.of(this.waveOf(Rank.ELITE, 0), this.waveOf(Rank.GRUNT, 0)));
 
         assertThat(level.highestRankAt(0)).isEqualTo(Rank.ELITE);
-        assertThat(level.uniqueAt(0)).isFalse();
         assertThat(level.highestRankAt(1)).isEqualTo(Rank.BOSS);
-        assertThat(level.uniqueAt(1)).isTrue();
     }
 
     @Test
     void aRoundPaysWhatEveryPathsWavePays() {
-        Wave first = this.waveOf(Rank.GRUNT, false, 3);
-        Wave second = this.waveOf(Rank.ELITE, false, 4);
+        Wave first = this.waveOf(Rank.GRUNT, 3);
+        Wave second = this.waveOf(Rank.ELITE, 4);
         LoadedLevel level = levelOf(List.of(first), List.of(second));
 
         assertThat(level.bountyAt(0)).isEqualTo(first.bounty() + second.bounty());

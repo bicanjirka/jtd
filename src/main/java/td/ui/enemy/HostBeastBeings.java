@@ -14,7 +14,7 @@ import java.util.Map;
  * The host's beasts, who walk beside its soldiers: creatures with eyes of their own, each dying as its material does.
  * Its members: {@link EnemyLook#GOLEM}, {@link EnemyLook#GHOST}, {@link EnemyLook#MITE}, {@link EnemyLook#SALAMANDER},
  * {@link EnemyLook#YETI}, {@link EnemyLook#MAGMA}. A beast's rank grows out of its own stuff (moss, fur, crust, gills,
- * more sheet), never the host's steel; only a Boss may wear its gold.
+ * more sheet), never the host's steel; only a Champion may wear its gold.
  */
 final class HostBeastBeings {
 
@@ -44,7 +44,7 @@ final class HostBeastBeings {
         Color pale = new Color(186, 178, 162);
         Color crevice = new Color(52, 46, 42);
         Color eyes = new Color(255, 196, 96);
-        Color moss = pose.atLeast(RankLook.BOSS) ? new Color(150, 186, 104) : new Color(128, 160, 92);
+        Color moss = pose.atLeast(RankLook.CHAMPION) ? new Color(150, 186, 104) : new Color(128, 160, 92);
         BeingSketch b = new BeingSketch();
         double gone = pose.death();
         if (gone > 0) {
@@ -85,7 +85,7 @@ final class HostBeastBeings {
         double thin = 1 - 0.4 * gone;
         Color sheet = new Color(222, 224, 230);
         Color eye = new Color(44, 44, 70);
-        Color hem = pose.atLeast(RankLook.BOSS) ? GOLD : sheet;
+        Color hem = pose.atLeast(RankLook.CHAMPION) ? GOLD : sheet;
         BeingSketch b = new BeingSketch().hover(0.5 + 0.06 * Math.sin(wave) + 0.16 * cast);
         if (pose.atLeast(RankLook.VETERAN)) {
             double lag = wave - 1;
@@ -138,7 +138,7 @@ final class HostBeastBeings {
         }
         b.limb(-0.34, 0, 0.4 + 0.03 * Math.abs(step), 0.6, 0.06, 0, 0.42 + 0.03 * Math.abs(step), 0.64, shell)
                 .head(0.66, 0, 0.32, 0.38, stripe, Face.bare(Face.Eyes.glowing(0.13, 0.5, 0.3, pale)))
-                .mark(pose.atLeast(RankLook.BOSS) ? GOLD : stripe, 0.28, UP, -0.12, -0.6, 0.8, -0.12, 0, 1.08, -0.12, 0.6, 0.8);
+                .mark(pose.atLeast(RankLook.CHAMPION) ? GOLD : stripe, 0.28, UP, -0.12, -0.6, 0.8, -0.12, 0, 1.08, -0.12, 0.6, 0.8);
         if (pose.atLeast(RankLook.VETERAN)) {
             b.mark(pale, 0.26, UP, -0.58, -0.26, 0.9, -0.6, -0.22, 0.9).mark(pale, 0.26, UP, -0.58, 0.26, 0.9, -0.6, 0.22, 0.9);
         }
@@ -175,13 +175,13 @@ final class HostBeastBeings {
             for (int side = -1; side <= 1; side += 2) {
                 b.ball(-0.34, side * 0.34 - wr, 0.5, 0.09, stripe).ball(0.04, side * 0.36, 0.54, 0.09, stripe);
             }
-            if (!pose.atLeast(RankLook.BOSS)) {
+            if (!pose.atLeast(RankLook.CHAMPION)) {
                 b.ball(tipX, tipY, 0.16, 0.1, stripe);
             }
         }
         double hz = 0.52 + 0.15 * cast;
         if (pose.atLeast(RankLook.ELITE)) {
-            Color gill = pose.atLeast(RankLook.BOSS) ? GOLD : new Color(222, 72, 70);
+            Color gill = pose.atLeast(RankLook.CHAMPION) ? GOLD : new Color(222, 72, 70);
             for (int side = -1; side <= 1; side += 2) {
                 for (int i = 0; i < 3; i++) {
                     double a = Math.toRadians(-10 + 40 * i);
@@ -191,7 +191,7 @@ final class HostBeastBeings {
             }
         }
         b.head(0.72, wr, hz, 0.46, hide, Face.bare(Face.Eyes.dark(0.13, 0.55, 0.42, eye)));
-        if (pose.atLeast(RankLook.BOSS)) {
+        if (pose.atLeast(RankLook.CHAMPION)) {
             b.lamp(tipX, tipY, 0.3, 0.13, stripe).halo(tipX, tipY, 0.3, 0.55, new Color(255, 160, 60), 0.6);
         }
         if (cast > 0) {
@@ -233,7 +233,7 @@ final class HostBeastBeings {
                     .ball(hx - 0.1, sway * 1.2 - 0.3, hz + 0.4, 0.15, tuft);
         }
         if (pose.atLeast(RankLook.ELITE)) {
-            Color horn = pose.atLeast(RankLook.BOSS) ? GOLD : new Color(240, 232, 210);
+            Color horn = pose.atLeast(RankLook.CHAMPION) ? GOLD : new Color(240, 232, 210);
             for (int side = -1; side <= 1; side += 2) {
                 double y = side * 0.62 + sway;
                 b.limb(hx - 0.1, side * 0.34 + sway, hz + 0.3, 0.13, hx - 0.18, y, hz + 0.5, 0.09, horn)
@@ -283,7 +283,7 @@ final class HostBeastBeings {
                 b.limb(-0.3, side * 0.3, 1.4 + rock, 0.16, -0.46, side * 0.42, 1.86 + rock, 0.04, deep);
             }
         }
-        if (pose.atLeast(RankLook.BOSS) && gone == 0) {
+        if (pose.atLeast(RankLook.CHAMPION) && gone == 0) {
             Color flame = new Color(255, 214, 100);
             b.lamp(-0.42, 0, 1.6 + rock, 0.2, flame)
                     .lamp(-0.46, 0, 1.9 + 0.04 * pulse, 0.14, flame)

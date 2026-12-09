@@ -1,5 +1,6 @@
 package td.ui.sheet;
 
+import td.term.TermText;
 import td.ui.control.PaintedIcon;
 import td.ui.enemy.RankBadgeArt;
 import td.ui.paint.Hud;
@@ -38,9 +39,11 @@ final class HeadingRows {
                 g2 -> this.renderer.paintEnemyGlyph(g2, header.body(), BODY_SIZE)));
         this.writer.bold(" " + header.name() + "\t");
         Optional<Color> badgeColor = RankBadgeArt.color(header.badge());
+        this.writer.hovering(new HoverRun.MentionRun(new TermText.Mention(header.rank(), Optional.empty())));
         badgeColor.ifPresent(_ -> this.writer.icon(new PaintedIcon(BADGE_BOX, BADGE_BOX,
                 g2 -> this.renderer.paintRankBadge(g2, header.badge(), BADGE_SIZE))));
-        this.writer.small(" " + header.rank(), badgeColor.orElse(Hud.TEXT_PROSE));
+        this.writer.small(" " + header.rank().title(), badgeColor.orElse(Hud.TEXT_PROSE));
+        this.writer.hoverEnds();
     }
 
     void tower(SheetLine.TowerHeader header) {

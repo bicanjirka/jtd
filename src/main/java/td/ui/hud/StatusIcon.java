@@ -243,7 +243,7 @@ final class StatusIcon extends JComponent {
         Color ink = RoleColors.colorFor(RoundSkulls.tone(kind, state));
         float crack = this.cracks.progress(round, this.nowMillis);
         float centre = SKULL_SIZE / 2f;
-        if (kind == RoundSkulls.Kind.UNIQUE && !state.isOver()) {
+        if (kind == RoundSkulls.Kind.BOSS && !state.isOver()) {
             paintGlow(g2, ink, x + centre, y + centre, state == RoundStrip.State.CURRENT ? pulse : 0.5f, SKULL_SIZE);
         }
         switch (state) {
@@ -269,7 +269,7 @@ final class StatusIcon extends JComponent {
         Pictogram skull = PictogramCatalogue.of(RoundSkulls.pictogram(kind, state)).orElseThrow();
         Color ink = RoleColors.colorFor(RoundSkulls.tone(kind, state));
         float centre = size / 2f;
-        if (kind == RoundSkulls.Kind.UNIQUE && !state.isOver()) {
+        if (kind == RoundSkulls.Kind.BOSS && !state.isOver()) {
             paintGlow(g2, ink, x + centre, y + centre, 0.5f, size);
         }
         Graphics2D one = (Graphics2D) g2.create();

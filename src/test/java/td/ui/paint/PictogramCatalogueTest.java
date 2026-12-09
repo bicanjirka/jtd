@@ -5,6 +5,7 @@ import td.economy.StatusTerm;
 import td.effect.EffectKind;
 import td.enemy.AbilityTerm;
 import td.enemy.Affix;
+import td.enemy.Rank;
 import td.enemy.TraitTerm;
 import td.fixtures.TowerFixtures;
 import td.term.Term;
@@ -27,7 +28,8 @@ class PictogramCatalogueTest {
     @Test
     void everyTermHasAPictogram() {
         List<String> missing = Stream.<Term[]>of(EffectKind.values(), TowerTerm.values(), TraitTerm.values(),
-                        AbilityTerm.values(), StatusTerm.values(), Affix.all().toArray(Term[]::new), ShapeKeyword.values())
+                        AbilityTerm.values(), StatusTerm.values(), Affix.all().toArray(Term[]::new), ShapeKeyword.values(),
+                        Rank.values())
                 .flatMap(Arrays::stream)
                 .map(Term::key)
                 .filter(key -> PictogramCatalogue.of(key).isEmpty())

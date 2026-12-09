@@ -33,7 +33,7 @@ public record WaveContent(List<WaveSlot> spawnSequence, float delayTicksPerSlot)
     /** This wave with every enemy taking {@code lives} if it reaches the end of the path. */
     public WaveContent withLivesOnLeak(int lives) {
         List<WaveSlot> slots = this.spawnSequence.stream().<WaveSlot>map(slot -> switch (slot) {
-            case EnemySlot s -> new EnemySlot(s.definition().withLivesOnLeak(lives), s.rank(), s.shape(), s.unique());
+            case EnemySlot s -> new EnemySlot(s.definition().withLivesOnLeak(lives), s.rank(), s.shape());
             case EmptySlot empty -> empty;
         }).toList();
         return new WaveContent(slots, this.delayTicksPerSlot);
@@ -92,14 +92,6 @@ public record WaveContent(List<WaveSlot> spawnSequence, float delayTicksPerSlot)
             }
         }
         return bounty;
-    }
-
-    /** Whether any slot spawns a unique enemy. */
-    public boolean hasUnique() {
-        return this.spawnSequence.stream().anyMatch(slot -> switch (slot) {
-            case EnemySlot s -> s.unique();
-            case EmptySlot ignored -> false;
-        });
     }
 
     public int enemyCount(EnemyDefinition definition) {

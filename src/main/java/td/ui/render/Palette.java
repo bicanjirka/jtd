@@ -86,10 +86,10 @@ public enum Palette implements ColorRole {
     ROUND_SKULL_VETERAN,
     /** A round's skull when it sends an Elite. */
     ROUND_SKULL_ELITE,
-    /** A round's skull when it sends a Boss. */
+    /** A round's skull when it sends a Champion. */
+    ROUND_SKULL_CHAMPION,
+    /** A round's skull when it sends a Boss, and a Boss's badge on the board. */
     ROUND_SKULL_BOSS,
-    /** A round's skull when it sends an enemy that exists only at Boss rank. */
-    ROUND_SKULL_UNIQUE,
     /** A round beaten with nothing escaping. */
     ROUND_CLEARED,
     /** A round an enemy escaped. */

@@ -123,7 +123,7 @@ final class HiveBeings {
         double r = 0.62;
         BeingSketch b = new BeingSketch()
                 .hover((0.4 + 0.07 * Math.sin(2 * Math.PI * pose.gait())) * (1 - gone))
-                .limb(bx - 0.5, 0, bz - 0.04, 0.12, bx - 0.8, 0, bz - 0.08, 0.02, pose.atLeast(RankLook.BOSS) ? GOLD : DARK)
+                .limb(bx - 0.5, 0, bz - 0.04, 0.12, bx - 0.8, 0, bz - 0.08, 0.02, pose.atLeast(RankLook.CHAMPION) ? GOLD : DARK)
                 .ball(bx, 0, bz, r, honey);
         band(b, stripe, 0.17, bx, 0.06, bz, r);
         band(b, stripe, 0.17, bx, -0.28, bz, r);
@@ -131,12 +131,12 @@ final class HiveBeings {
             band(b, stripe, 0.13, bx, -0.53, bz, r);
         }
         if (pose.atLeast(RankLook.VETERAN)) {
-            b.ball(bx + 0.4, 0, bz + 0.3, 0.26, pose.atLeast(RankLook.BOSS) ? QUEEN : WAX);
+            b.ball(bx + 0.4, 0, bz + 0.3, 0.26, pose.atLeast(RankLook.CHAMPION) ? QUEEN : WAX);
         }
         double hx = 0.5;
         double hz = 0.58;
         b.head(hx, 0, hz, 0.4, face, Face.bare(Face.Eyes.dark(0.17, 0.62, 0.42, EYE)));
-        feelers(b, hx, hz, 0.4, pose.atLeast(RankLook.ELITE) ? (pose.atLeast(RankLook.BOSS) ? QUEEN : AMBER) : DARK);
+        feelers(b, hx, hz, 0.4, pose.atLeast(RankLook.ELITE) ? (pose.atLeast(RankLook.CHAMPION) ? QUEEN : AMBER) : DARK);
         wings(b, bx + 0.1, bz + 0.5, 0.36 * (pose.atLeast(RankLook.ELITE) ? 1.2 : 1), Math.toRadians(20 + 28 * beat),
                 0.6 * (1 - gone));
         return b.shadow(0.62).done();
@@ -165,8 +165,8 @@ final class HiveBeings {
         double r = 0.7;
         b.ball(0.56, 0, 0.5 + bob, 0.36, under)
                 .limb(front, 0, zc, r * 0.95, back, 0, zc - 0.02, r, shell);
-        Color trim = pose.atLeast(RankLook.BOSS) ? GOLD : WAX;
-        b.mark(pose.atLeast(RankLook.BOSS) ? GOLD : seam, 0.06, new double[] {0, 0, 1},
+        Color trim = pose.atLeast(RankLook.CHAMPION) ? GOLD : WAX;
+        b.mark(pose.atLeast(RankLook.CHAMPION) ? GOLD : seam, 0.06, new double[] {0, 0, 1},
                 front + 0.48, 0, zc + 0.42, front + 0.3, 0, zc + 0.6, front, 0, zc + r * 0.95, back, 0, zc + r - 0.02,
                 back - 0.4, 0, zc + 0.56, back - 0.62, 0, zc + 0.2);
         if (pose.atLeast(RankLook.VETERAN)) {
@@ -184,7 +184,7 @@ final class HiveBeings {
                 b.limb(0.6, side * 0.24, 0.74 + bob, 0.1, 0.84, side * 0.42, 1.1 + bob, 0.03, horns);
             }
         }
-        if (pose.atLeast(RankLook.BOSS)) {
+        if (pose.atLeast(RankLook.CHAMPION)) {
             b.lamp(tipX, 0, tipZ, 0.07, GOLD);
         }
         return b.shadow(1.0).sinking(pose.death());
@@ -215,7 +215,7 @@ final class HiveBeings {
         }
         b.head(0.06, sway, 1.5 + bob, 0.52, bonnet, Face.hooded(face, 0.6, Face.Eyes.dark(0.16, 0.48, 0.34, EYE)));
         if (pose.atLeast(RankLook.VETERAN)) {
-            b.ball(-0.3, sway, 1.96 + bob, 0.16, pose.atLeast(RankLook.BOSS) ? QUEEN : AMBER);
+            b.ball(-0.3, sway, 1.96 + bob, 0.16, pose.atLeast(RankLook.CHAMPION) ? QUEEN : AMBER);
         }
         feelers(b, 0.06, 1.5 + bob, 0.5, DARK);
         double px = -0.2;
@@ -224,7 +224,7 @@ final class HiveBeings {
         double arm = 0.3 * (1 + 0.5 * cast);
         double top = 2.8 + 0.3 * cast;
         if (pose.atLeast(RankLook.ELITE)) {
-            b.lamp(px, py, top - 0.42, 0.08, pose.atLeast(RankLook.BOSS) ? QUEEN : GOLD);
+            b.lamp(px, py, top - 0.42, 0.08, pose.atLeast(RankLook.CHAMPION) ? QUEEN : GOLD);
         }
         b.uprightBeam(px - arm, py, top, px + arm, py, top, 0.11, cross)
                 .beam(px, py, top - arm / BeingPainter.LIFT, px, py, top + arm / BeingPainter.LIFT, 0.11, cross)
@@ -241,7 +241,7 @@ final class HiveBeings {
         double hump = 0.3 * (1 - wave) / 2;
         Color grub = new Color(240, 232, 205);
         Color head = new Color(130, 85, 40);
-        Color spot = pose.atLeast(RankLook.BOSS) ? GOLD : AMBER;
+        Color spot = pose.atLeast(RankLook.CHAMPION) ? GOLD : AMBER;
         double[] xs = {-0.82, -0.44, -0.02, 0.38};
         double[] rs = {0.3, 0.4, 0.46, 0.42};
         double[] humps = {0.1, 0.7, 1, 0.4};
@@ -259,7 +259,7 @@ final class HiveBeings {
         double hz = 0.38 + hump * 0.3 + cast * 0.7;
         b.head(hx, 0, hz, 0.36, head, Face.bare(Face.Eyes.dark(0.22, 0.55, 0.3, EYE)));
         if (pose.atLeast(RankLook.ELITE)) {
-            feelers(b, hx, hz, 0.36, pose.atLeast(RankLook.BOSS) ? GOLD : AMBER);
+            feelers(b, hx, hz, 0.36, pose.atLeast(RankLook.CHAMPION) ? GOLD : AMBER);
         }
         if (cast > 0) {
             b.sheerLimb(-0.72, 0, 0.38, 0.4 + 0.1 * cast, 0.54, 0, 0.5 + 0.4 * cast, 0.44 + 0.1 * cast, WAX, 0.25 + 0.45 * cast);
@@ -292,11 +292,11 @@ final class HiveBeings {
         b.limb(low[0], 0, low[1], r0, high[0], 0, high[1], r1, silk);
         double[] at = {0.1, 0.42, 0.74};
         for (int i = 0; i < at.length; i++) {
-            Color wrap = i == 1 && pose.atLeast(RankLook.VETERAN) ? (pose.atLeast(RankLook.BOSS) ? GOLD : AMBER) : band;
+            Color wrap = i == 1 && pose.atLeast(RankLook.VETERAN) ? (pose.atLeast(RankLook.CHAMPION) ? GOLD : AMBER) : band;
             ring(b, wrap, 0.1, low[0] + ux * at[i], low[1] + uz * at[i], ux, uz, (r0 + (r1 - r0) * at[i]) * 0.97);
         }
         if (pose.atLeast(RankLook.ELITE)) {
-            b.ball(high[0] + 0.3 * ux, 0, high[1] + 0.3 * uz, 0.14, pose.atLeast(RankLook.BOSS) ? QUEEN : AMBER);
+            b.ball(high[0] + 0.3 * ux, 0, high[1] + 0.3 * uz, 0.14, pose.atLeast(RankLook.CHAMPION) ? QUEEN : AMBER);
         }
         return b.shadow(0.85).done();
     }

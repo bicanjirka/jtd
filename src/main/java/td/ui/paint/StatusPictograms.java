@@ -4,14 +4,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** The status bar's icons, keyed by {@code StatusTerm.key()}, and the round skulls. Each spec is {@link Pictogram#parse} input. */
+/**
+ * The status bar's icons, keyed by {@code StatusTerm.key()}, the round skulls and the ranks' faces. Each spec is
+ * {@link Pictogram#parse} input.
+ */
 public final class StatusPictograms {
 
     public static final String SKULL = "round.skull";
     public static final String SKULL_VETERAN = "round.skull.veteran";
     public static final String SKULL_ELITE = "round.skull.elite";
+    public static final String SKULL_CHAMPION = "round.skull.champion";
     public static final String SKULL_BOSS = "round.skull.boss";
-    public static final String SKULL_UNIQUE = "round.skull.unique";
     /** Appended to a skull's key: the same skull with a crack down its crown. */
     public static final String CRACKED = ".cracked";
 
@@ -55,8 +58,12 @@ public final class StatusPictograms {
         skull(specs, SKULL, CRANIUM + " ; " + ROUND_EYES);
         skull(specs, SKULL_VETERAN, CRANIUM + " ; " + HELMET + " ; " + ROUND_EYES);
         skull(specs, SKULL_ELITE, HORNS + " ; " + CRANIUM + " ; " + GLARING_EYES);
-        skull(specs, SKULL_BOSS, CRANIUM + " ; " + CROWN + " ; " + GLARING_EYES);
-        skull(specs, SKULL_UNIQUE, HORNS + " ; " + CRANIUM + " ; " + SMALL_CROWN + " ; " + GLARING_EYES);
+        skull(specs, SKULL_CHAMPION, CRANIUM + " ; " + CROWN + " ; " + GLARING_EYES);
+        skull(specs, SKULL_BOSS, HORNS + " ; " + CRANIUM + " ; " + SMALL_CROWN + " ; " + GLARING_EYES);
+        // A rank's term, keyed by Rank.key(), wears the skull of a round it heads
+        specs.addAll(List.of(Map.entry("rank.grunt", "=" + SKULL), Map.entry("rank.soldier", "=" + SKULL),
+                Map.entry("rank.veteran", "=" + SKULL_VETERAN), Map.entry("rank.elite", "=" + SKULL_ELITE),
+                Map.entry("rank.champion", "=" + SKULL_CHAMPION), Map.entry("rank.boss", "=" + SKULL_BOSS)));
         return List.copyOf(specs);
     }
 

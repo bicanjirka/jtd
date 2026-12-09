@@ -531,7 +531,7 @@ class GameEngineTest {
     }
 
     @Test
-    void aRoundSendingAUniqueEnemyIsABossRoundWithAUniqueEnemyWhateverItsDefaultRank() {
+    void aRoundSendingAUniqueEnemyIsABossRoundWhateverItsDefaultRankAndABossSlotOfALadderAChampionRound() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(List.of(
                 new WaveDefinition("warlord e elite walker"),
@@ -541,7 +541,6 @@ class GameEngineTest {
         WaveProgress progress = engine.waveProgress();
 
         assertThat(progress.rounds()).extracting(RoundSummary::highestRank).containsExactly(Rank.BOSS, Rank.CHAMPION);
-        assertThat(progress.rounds()).extracting(RoundSummary::unique).containsExactly(true, false);
     }
 
     @Test

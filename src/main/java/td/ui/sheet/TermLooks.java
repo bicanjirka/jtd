@@ -5,6 +5,7 @@ import td.effect.EffectCategory;
 import td.effect.EffectKind;
 import td.enemy.AbilityTerm;
 import td.enemy.Affix;
+import td.enemy.Rank;
 import td.enemy.TraitTerm;
 import td.term.Side;
 import td.term.Term;
@@ -75,6 +76,7 @@ public final class TermLooks {
         Arrays.stream(StatusTerm.values()).forEach(term -> looks.put(term.key(), status(term)));
         Affix.all().forEach(affix -> looks.put(affix.key(), affix()));
         Arrays.stream(ShapeKeyword.values()).forEach(shape -> looks.put(shape.key(), shape()));
+        Arrays.stream(Rank.values()).forEach(rank -> looks.put(rank.key(), rank(rank)));
         return Map.copyOf(looks);
     }
 
@@ -154,6 +156,17 @@ public final class TermLooks {
     /** A shape says how a wave sends a slot, so it wears the round's colours. */
     private static TermLook shape() {
         return new TermLook(Palette.TERM_STATUS_WAVE, Palette.TERM_FRAME_STATUS);
+    }
+
+    /** A rank wears the skull its round wears in the Waves panel, in that skull's colour. */
+    private static TermLook rank(Rank rank) {
+        return new TermLook(switch (rank) {
+            case GRUNT, SOLDIER -> Palette.ROUND_SKULL;
+            case VETERAN -> Palette.ROUND_SKULL_VETERAN;
+            case ELITE -> Palette.ROUND_SKULL_ELITE;
+            case CHAMPION -> Palette.ROUND_SKULL_CHAMPION;
+            case BOSS -> Palette.ROUND_SKULL_BOSS;
+        }, Palette.TERM_FRAME_STATUS);
     }
 
     private static TermLook ability(AbilityTerm term) {
