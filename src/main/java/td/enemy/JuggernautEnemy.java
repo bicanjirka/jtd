@@ -27,7 +27,7 @@ final class JuggernautEnemy {
                         .withAgility(-25f)
                         .withPlating(25f)
                         .withTenacity(43f),
-                        RankGrowth.stepped(455, 845, 2504, 11228).paying(8, 14, 28, 46))
+                        RankGrowth.stepped(455, 845, 2504, 12340).paying(8, 14, 28, 57))
                 .thenAt(Rank.VETERAN, e -> e
                         .withPlating(35f)
                         .withAdditionalAbilities(List.of(blast(2f))))

@@ -20,7 +20,7 @@ final class RelayEnemy {
                                 .withDescription("Calls for help when hurt; kill it in one blow.")
                                 .withInsulation(15f)
                                 .withIdentifiedAbilities(List.of(alarm(1, Rank.GRUNT))),
-                        RankGrowth.stepped(128, 405, 1184, 4097).paying(2, 2, 3, 3))
+                        RankGrowth.stepped(128, 405, 1184, 4795).paying(2, 2, 3, 4))
                 .thenAt(Rank.SOLDIER, e -> e
                         .withInsulation(20f)
                         .withAdditionalAbilities(List.of(alarm(2, Rank.GRUNT))))
@@ -67,6 +67,6 @@ final class RelayEnemy {
     /** The call a freeze sets off, unpaid, since a tower that freezes often would otherwise farm it. */
     private static IdentifiedAbility frozenSignal(int walkers, Rank rank) {
         return IdentifiedAbility.named("frozenSignal", new Ability(AbilityTerm.FROZEN_SIGNAL, new OnFreezeTrigger(),
-                new SpawnEnemiesAction("walker", AbilitySpawnShape.brood(walkers, 1f, 0f), false).atRank(rank)));
+                new SpawnEnemiesAction("walker", AbilitySpawnShape.brood(walkers, 1f, 0f), false).atRank(rank)).withCooldown(20));
     }
 }

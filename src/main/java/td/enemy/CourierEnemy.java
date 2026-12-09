@@ -23,7 +23,7 @@ final class CourierEnemy {
                                 .withDescription("Quick and fragile, it slips past slow towers.")
                                 .withAgility(25f)
                                 .withTenacity(15f),
-                        RankGrowth.stepped(47, 196, 649, 1733).paying(6, 9, 13, 17))
+                        RankGrowth.stepped(47, 196, 649, 1620).paying(6, 9, 13, 20))
                 .thenAt(Rank.VETERAN, e -> e
                         .withAgility(45f)
                         .withTenacity(25f)
@@ -46,17 +46,17 @@ final class CourierEnemy {
     /** A shield on each dodge, short enough that only the shots straight after the miss meet it. */
     private static IdentifiedAbility parry() {
         return IdentifiedAbility.anonymous(new Ability(AbilityTerm.PARRY, new OnDodgeTrigger(),
-                new ApplyEffectAction(new ShieldTemplate(45, 60), new SelfTarget())));
+                new ApplyEffectAction(new ShieldTemplate(45, 60), new SelfTarget())).withCooldown(10));
     }
 
     /** A parcel left on the path at each dodge, for whoever walks over it next. */
     private static IdentifiedAbility droppedParcel() {
         return IdentifiedAbility.anonymous(new Ability(AbilityTerm.DROPPED_PARCEL, new OnDodgeTrigger(),
-                LeaveZoneAction.parcel(0.5f, Math.round(8 * TickRate.TICKS_PER_SECOND), Math.round(3 * TickRate.TICKS_PER_SECOND))));
+                LeaveZoneAction.parcel(0.5f, Math.round(8 * TickRate.TICKS_PER_SECOND), Math.round(3 * TickRate.TICKS_PER_SECOND))).withCooldown(20));
     }
 
     private static IdentifiedAbility sidestep() {
         return IdentifiedAbility.anonymous(new Ability(AbilityTerm.SIDESTEP, new OnDodgeTrigger(),
-                new ApplyEffectAction(new SprintTemplate(20), new SelfTarget())));
+                new ApplyEffectAction(new SprintTemplate(20), new SelfTarget())).withCooldown(20));
     }
 }

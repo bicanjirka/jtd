@@ -58,7 +58,7 @@ final class StormRidgeLevel {
                     .withDescription("Heavy with rain. Burst it, and the rain still comes down the lane.")
                     .withMagicResist(30f)
                     .withIdentifiedAbilities(List.of(downpour(2))),
-                    RankGrowth.stepped(200, 800, 2000, 9000).paying(2, 3, 7, 9))
+                    RankGrowth.stepped(200, 800, 2000, 9000).paying(2, 3, 7, 11))
             .thenAt(Rank.SOLDIER, e -> e.withAdditionalAbilities(List.of(downpour(5))))
             .thenAt(Rank.VETERAN, e -> e
                     .withStats(0f, 25f, 0f, 4f, 10f, 0f, 0f, 40f)
@@ -82,7 +82,7 @@ final class StormRidgeLevel {
                     .withDescription("The wind at the storm's back. Whatever walks beside it walks faster than it should.")
                     .withAgility(15f)
                     .withIdentifiedAbilities(List.of(gust(1.5f, 1.2f))),
-                    RankGrowth.stepped(130, 400, 800, 2250).paying(5, 5, 24, 30))
+                    RankGrowth.stepped(130, 400, 800, 2250).paying(5, 5, 24, 37))
             .thenAt(Rank.SOLDIER, e -> e.withAdditionalAbilities(List.of(gust(1.5f, 1.2f))))
             .thenAt(Rank.VETERAN, e -> e
                     .withStats(10f, 20f, 0f, 0f, 20f, 15f, 0f, 20f)
@@ -116,7 +116,7 @@ final class StormRidgeLevel {
                             new WaveDefinition("veteran (juggernaut gale e column 6 knight e 4 raincloud e relay)"),
                             new WaveDefinition("veteran (elite huge raincloud 3 raincloud e 2 gale column 8 knight)"),
                             new WaveDefinition("veteran (elite gale column 8 knight e elite jamming raincloud 4 raincloud e golem)"),
-                            new WaveDefinition("veteran (thunder e column 6 knight e elite gale e 4 raincloud)").withPay(0f)),
+                            new WaveDefinition("veteran (thunder e column 6 knight e elite gale e 4 raincloud)")),
                     SMOOTHING)
             .withColor(THUNDER_COLOR);
 
@@ -138,7 +138,7 @@ final class StormRidgeLevel {
                             new WaveDefinition("veteran (gale 4 runner e gale 4 agile1 runner)"),
                             new WaveDefinition("veteran (drip 5 courier e swarm 12 raindrop e line 3 skirmisher)"),
                             new WaveDefinition("veteran (elite runner e gale 4 courier e swarm 12 mite e line 3 skirmisher)"),
-                            new WaveDefinition("veteran (24 e lightning e swarm 10 raindrop)").withPay(0f)),
+                            new WaveDefinition("veteran (24 e lightning e swarm 10 raindrop)")),
                     SMOOTHING)
             .withColor(LIGHTNING_COLOR);
 

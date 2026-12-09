@@ -74,7 +74,7 @@ final class LastHourLevel {
             .startingAt(EnemyDefinition.of("timekeeper", "Timekeeper", 130, 3, 1.0f, BodyArchetype.TIMEKEEPER)
                     .withDescription("Keeps the hour for the others: whatever they lose, it gives back.")
                     .withIdentifiedAbilities(List.of(rewindAround(50))),
-                    RankGrowth.stepped(210, 600, 1300, 3600).paying(4, 10, 26, 40))
+                    RankGrowth.stepped(210, 600, 1300, 3600).paying(4, 10, 26, 49))
             .thenAt(Rank.SOLDIER, e -> e.withAdditionalAbilities(List.of(rewindAround(40))))
             .thenAt(Rank.VETERAN, e -> e
                     .withStats(10f, 15f, 0f, 2f, 0f, 15f, 10f, 20f)
@@ -98,7 +98,7 @@ final class LastHourLevel {
                     .withDescription("Cut from the glass itself. A small hit only rings on it; a hard one shatters it.")
                     .withStats(0f, 0f, 8f, 8f, 0f, -10f, -70f, 5f)
                     .withIdentifiedAbilities(List.of(brittle(1))),
-                    RankGrowth.stepped(230, 680, 2578, 6498).paying(5, 9, 24, 40))
+                    RankGrowth.stepped(230, 680, 2578, 6354).paying(5, 9, 24, 48))
             .thenAt(Rank.SOLDIER, e -> e.withPlating(15f).withInsulation(15f))
             .thenAt(Rank.VETERAN, e -> e
                     .withPlating(19f)
@@ -136,7 +136,7 @@ final class LastHourLevel {
                             panicShield(34f),
                             IdentifiedAbility.named("splitOnDeath",
                                     new Ability(AbilityTerm.SPLIT, new OnDeathTrigger(), new SpawnEnemiesAction("sandling", 2, false))))),
-                    RankGrowth.stepped(190, 560, 1250, 3150).paying(10, 15, 18, 18))
+                    RankGrowth.stepped(190, 560, 1250, 4182).paying(10, 15, 18, 25))
             .thenAt(Rank.SOLDIER, e -> e
                     .withAdditionalAbilities(List.of(panicShield(59f))))
             .thenAt(Rank.VETERAN, e -> e
@@ -150,7 +150,7 @@ final class LastHourLevel {
                     .withStats(55f, 40f, 10f, 6f, 25f, 60f, 100f, 50f)
                     .withAdditionalTraits(List.of(IdentifiedTrait.named("hurtSpeed", new HurtSpeedTrait(1.9f))))
                     .withAdditionalAbilities(List.of(panicShield(656f), IdentifiedAbility.anonymous(new Ability(AbilityTerm.REAP,
-                            new KinFallenNearbyTrigger("sandling", 3f), new ApplyEffectAction(new HealTemplate(10f, 20), new SelfTarget()))))))
+                            new KinFallenNearbyTrigger("sandling", 3f), new ApplyEffectAction(new HealTemplate(10f, 20), new SelfTarget())).withCooldown(20)))))
             .build();
 
     /** A shield that holds until broken, once it is badly wounded. */
@@ -179,7 +179,7 @@ final class LastHourLevel {
                             new WaveDefinition("veteran (elite timekeeper column 6 walker e swarm 12 sandling)").withClearBonus(60),
                             new WaveDefinition("veteran (drip 6 courier e 2 timekeeper 2 glassSentinel)").withClearBonus(100),
                             new WaveDefinition("veteran (swarm 12 sandling e elite timekeeper column 6 knight)").withClearBonus(95),
-                            new WaveDefinition("veteran (6 e elite timekeeper swarm 12 sandling e 2 elite glassSentinel)").withPay(0f)),
+                            new WaveDefinition("veteran (6 e elite timekeeper swarm 12 sandling e 2 elite glassSentinel)")),
                     SMOOTHING)
             .withColor(GLASS_COLOR);
 
@@ -201,7 +201,7 @@ final class LastHourLevel {
                             new WaveDefinition("veteran (swarm 12 sandling e 2 glassSentinel)"),
                             new WaveDefinition("veteran (elite glassSentinel e swarm 12 sandling)"),
                             new WaveDefinition("veteran (elite glassSentinel 2 glassSentinel e timekeeper swarm 12 sandling)"),
-                            new WaveDefinition("veteran (8 e swarm 12 sandling e elite timekeeper 4 knight)").withPay(0f)),
+                            new WaveDefinition("veteran (8 e swarm 12 sandling e elite timekeeper 4 knight)")),
                     SMOOTHING)
             .withColor(SAND_COLOR);
 
@@ -223,7 +223,7 @@ final class LastHourLevel {
                             new WaveDefinition("veteran (2 sandReaver e swarm 12 sandling)"),
                             new WaveDefinition("veteran (timekeeper column 4 knight)"),
                             new WaveDefinition("veteran (elite sandReaver e swarm 12 sandling)"),
-                            new WaveDefinition("keeperOfHours e 2 elite timekeeper").withPay(0f)),
+                            new WaveDefinition("keeperOfHours e 2 elite timekeeper")),
                     SMOOTHING)
             .withColor(DUSK_COLOR);
 

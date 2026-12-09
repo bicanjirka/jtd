@@ -18,6 +18,8 @@ public final class AbilityState {
     private final AttackOrigin source = AttackOrigin.fresh();
 
     private int ticksRemaining;
+    /** The game tick before which it rests after firing; it never rests at first. */
+    private int restingUntil;
     private boolean fired;
     private boolean waitingForReset;
     private boolean armed;
@@ -83,6 +85,14 @@ public final class AbilityState {
 
     void resetTicks(int ticks) {
         this.ticksRemaining = ticks;
+    }
+
+    boolean isResting(int gameTime) {
+        return gameTime < this.restingUntil;
+    }
+
+    void restUntil(int gameTime) {
+        this.restingUntil = gameTime;
     }
 
     boolean isFired() {

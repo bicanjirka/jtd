@@ -26,7 +26,7 @@ final class TemplarEnemy {
                 .startingAt(EnemyDefinition.of("templar", "Templar", 114, 3, 1.28f, BodyArchetype.TEMPLAR)
                         .withDescription("Spells slide off its ward; a blade does not.")
                         .withMagicResist(50f),
-                        RankGrowth.stepped(179, 502, 1367, 5024).paying(5, 8, 16, 26))
+                        RankGrowth.stepped(179, 502, 1367, 5001).paying(5, 8, 16, 32))
                 .thenAt(Rank.SOLDIER, e -> e
                         .withMagicResist(70f)
                         .withInsulation(5f))

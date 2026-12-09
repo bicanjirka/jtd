@@ -156,7 +156,9 @@ An enemy is made of four kinds of thing, and each belongs to exactly one:
   wind-up first, while a bar under the enemy's health fills in the colour of what it will do. Some casts need the enemy
   to focus, and it stands where it is until it lets go; their bar ends in a filled mark, a cast on the move in a hollow
   one. An enemy casts one thing at a time, and what comes due meanwhile waits its turn; one that answers an event (its
-  death, a dodge, a crit, the first hit) is always instant. A Freeze, a Daze or a Silence breaks a cast, and the cast
+  death, a dodge, a crit, the first hit) is always instant. One that answers an event that comes again (a dodge, a
+  crit, a Freeze, an effect ending, a kin falling) rests after it fires, about as long as what it gives lasts and only
+  a moment after a shield, and answers nothing meanwhile; its sheet says "at most once every" so long. A Freeze, a Daze or a Silence breaks a cast, and the cast
   is lost: a timed one waits its full time again, one that comes only once starts its wind-up over when the enemy is
   free. Dying mid-cast loses it too. The Obelisk's Drag stretches a wind-up as it slows the walk, and Hasten hurries
   it. Every ability, instant or cast, shows the moment it takes effect.
@@ -188,9 +190,9 @@ name in an enemy's sheet for its rules: what a kill scores, how each Freeze shor
 one can hold it.
 Every enemy gains traits or abilities as it climbs. What an ability calls in (Squires, Broodlings, Raindrops, Embers,
 Mirror Images) is a ladder of its own and comes at its caster's rank, held to its own top, unless the ability names a
-rank. A Boss plays by its own rules: it pays no bounty, it takes every life if it gets through, it takes no affix, and
-its kill scores a score set by hand, twice that score where it enters and once at the exit, more the earlier on its path
-it falls. The Sniper's Headhunter and its hunted-first aim reach Elites and Champions, never a Boss; its Executioner
+rank. A Boss plays by its own rules: it takes every life if it gets through, it takes no affix, and its kill, which
+pays its bounty and the towers' XP like any other, scores a score set by hand, twice that score where it enters and
+once at the exit, more the earlier on its path it falls. The Sniper's Headhunter and its hunted-first aim reach Elites and Champions, never a Boss; its Executioner
 spares Elites and above. Every unique enemy is a Boss: every stage and egg of the Warden chain is a
 Boss whatever rank its wave asks for (a non-`boss` rank keyword before it fails the level load), and
 the reinforcements a Warden calls come two at a time as Elites, every five seconds. Elite and Champion Walkers and Menders and the

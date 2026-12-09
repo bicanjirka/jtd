@@ -68,7 +68,7 @@ class DefinedEnemyMobTest {
     }
 
     @Test
-    void aBossKillPaysNothingAndScoresItsOwnScore() {
+    void aBossKillPaysItsBountyAndScoresItsOwnScore() {
         GameWorld context = WorldFixtures.newWorldOnBoard(new RecordingGameHost(), 1, 1001, 1001);
         EnemyDefinition boss = RankedEnemy.unique(EnemyFixtures.simpleDefinition("warlord").withHealthAndPrice(50, 7), 100)
                 .definitionFor(Rank.BOSS);
@@ -76,7 +76,7 @@ class DefinedEnemyMobTest {
 
         enemy.doDamage(Damage.physical(5000));
 
-        assertThat(context.economy().getCredits()).isZero();
+        assertThat(context.economy().getCredits()).isEqualTo(7);
         assertThat(context.economy().getScore()).isEqualTo(2 * 100);
     }
 

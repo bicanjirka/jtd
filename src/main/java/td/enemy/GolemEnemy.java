@@ -38,7 +38,7 @@ final class GolemEnemy {
                                 .withArmor(35f)
                                 .withResilience(40f)
                                 .withIdentifiedAbilities(List.of(stoneSkin(80))),
-                        RankGrowth.stepped(359, 818, 2826, 9587).paying(5, 5, 11, 22))
+                        RankGrowth.stepped(359, 818, 2826, 11425).paying(5, 5, 11, 29))
                 .thenAt(Rank.SOLDIER, e -> e
                         .withArmor(45f)
                         .withResilience(50f)
@@ -71,7 +71,7 @@ final class GolemEnemy {
     /** Each freeze that lands crusts it in ice that holds until broken; a new freeze tops the crust up, never adds one. */
     private static IdentifiedAbility rime(float points) {
         return IdentifiedAbility.named("rime", new Ability(AbilityTerm.RIME, new OnFreezeTrigger(),
-                new ApplyEffectAction(ShieldTemplate.untilBroken(points), new SelfTarget())));
+                new ApplyEffectAction(ShieldTemplate.untilBroken(points), new SelfTarget())).withCooldown(10));
     }
 
     /** Beside a stone skin: a shield of stone for every ally near it, holding until broken. */

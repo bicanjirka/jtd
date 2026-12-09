@@ -45,7 +45,7 @@ final class StormTwinsEnemy {
     }
 
     private static EnemyDefinition thunder() {
-        return EnemyDefinition.of("thunder", "The Thunder", 4200, 0, 0.6f, BodyArchetype.THUNDER)
+        return EnemyDefinition.of("thunder", "The Thunder", 4200, 40, 0.6f, BodyArchetype.THUNDER)
                 .withDescription("The slow half of the storm. It shakes the towers near it, and it never comes alone.")
                 .withStats(70f, 25f, 12f, 0f, 0f, 100f, 60f, 0f)
                 .withDisruption(new DisruptionAura(3.75f, 0.3f, 0.6f))
@@ -57,7 +57,7 @@ final class StormTwinsEnemy {
     }
 
     private static EnemyDefinition lightning() {
-        return EnemyDefinition.of("lightning", "The Lightning", 2400, 0, 1.6f, BodyArchetype.LIGHTNING)
+        return EnemyDefinition.of("lightning", "The Lightning", 2400, 40, 1.6f, BodyArchetype.LIGHTNING)
                 .withDescription("The quick half of the storm. Strike it where it will be, not where it is.")
                 .withStats(0f, 60f, 0f, 5f, 50f, 100f, 0f, 0f)
                 .withTraits(List.of(
@@ -66,7 +66,7 @@ final class StormTwinsEnemy {
                 .withIdentifiedAbilities(List.of(
                         bond("thunder", "thunderReborn"),
                         IdentifiedAbility.anonymous(new Ability(AbilityTerm.SIDESTEP, new OnDodgeTrigger(),
-                                new ApplyEffectAction(new SprintTemplate(20), new SelfTarget())))));
+                                new ApplyEffectAction(new SprintTemplate(20), new SelfTarget())).withCooldown(20))));
     }
 
     private static EnemyDefinition thunderReborn() {

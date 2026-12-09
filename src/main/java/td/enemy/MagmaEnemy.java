@@ -35,7 +35,7 @@ final class MagmaEnemy {
                                 .withTenacity(-45f)
                                 .withSpirit(10f)
                                 .withTraits(List.of(new ImmunityTrait(EffectKind.BURN))),
-                        RankGrowth.stepped(360, 842, 2012, 3684).paying(5, 8, 17, 28))
+                        RankGrowth.stepped(360, 842, 2012, 6581).paying(5, 8, 17, 46))
                 .thenAt(Rank.SOLDIER, e -> e
                         .withMagicResist(75f)
                         .withTenacity(-40f)

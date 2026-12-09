@@ -107,14 +107,14 @@ final class AmberHiveLevel {
                     .withTenacity(10f)
                     .withResilience(-20f)
                     .withIdentifiedTraits(List.of(IdentifiedTrait.named("hurtSpeed", new HurtSpeedTrait(1.4f)))),
-                    RankGrowth.stepped(117, 359, 880, 2853).paying(5, 8, 11, 17))
+                    RankGrowth.stepped(117, 359, 880, 2765).paying(5, 8, 11, 20))
             .thenAt(Rank.SOLDIER, e -> e.withAgility(40f))
             .thenAt(Rank.VETERAN, e -> e
                     .withAgility(50f)
                     .withTenacity(15f)
                     .withAdditionalTraits(List.of(IdentifiedTrait.named("hivemind", new HivemindTrait(6f, 10))))
                     .withAdditionalAbilities(List.of(IdentifiedAbility.named("sidestep", new Ability(AbilityTerm.SIDESTEP,
-                            new OnDodgeTrigger(), new ApplyEffectAction(new SprintTemplate(20), new SelfTarget()))))))
+                            new OnDodgeTrigger(), new ApplyEffectAction(new SprintTemplate(20), new SelfTarget())).withCooldown(20)))))
             .thenAt(Rank.ELITE, e -> e
                     .withStats(40f, 40f, 0f, 0f, 65f, 25f, -30f, 30f)
                     .withAdditionalTraits(List.of(IdentifiedTrait.named("hurtSpeed", new HurtSpeedTrait(2.2f)))))
@@ -177,7 +177,7 @@ final class AmberHiveLevel {
                             new WaveDefinition("w12 veteran (line 4 hornet e elite line 4 hornet e 2 elite hornet e swarm 12 mite e line 4 hornet e elite line 4 hornet)"),
                             new WaveDefinition("w12 elite (column 3 hiveGuard 2 broodNurse e column 12 drone e drip 8 larva e line 4 hornet)"),
                             new WaveDefinition("w12 elite (column 12 drone e champion commanding broodNurse 2 hiveGuard e 8 hornet e drip 8 larva e swarm 12 mite)"),
-                            new WaveDefinition("elite (warden 8 e column 10 drone e broodNurse e column 10 drone)").withPay(0f)),
+                            new WaveDefinition("elite (warden 8 e column 10 drone e broodNurse e column 10 drone)")),
                     SMOOTHING)
             .withColor(HONEY_COLOR);
 

@@ -1,7 +1,8 @@
 # Feature Request: Champion Rank and Type Bosses
 
-**Status:** Part 1 (the Champion rank) has its rules, rank marks, every Champion's ability and the review of every
-enemy settled; Part 1 is planned next. Part 2 (type bosses) holds its decisions, the
+**Status:** Part 1 (the Champion rank) is implemented: its rules, rank marks, every Champion's ability, the review of
+every enemy and the fitted Champion health and bounty. Its balance run is done and accepted. The branch merges once Part 2 is
+done. Part 2 (type bosses) holds its decisions, the
 list of thirteen bosses and a first set of raw ideas; every boss is designed in this feature together with the user,
 one type at a time.
 
@@ -18,8 +19,9 @@ defence alone, with a unique ultimate ability and a look of its own.
 - ✅ The 2026-12-09 session answered O1-O6 (Decisions made).
 - ✅ The Champion ability list (O1) is settled (Champion abilities).
 - ✅ The enemy review (E1-E8) is settled: the freeze meter shown per rank, Champion tenacity and traits, On freeze.
-- ❔ **Next:** plan Part 1.
-- ❔ **A later session:** refine the boss ideas (Part 2) together, type by type, each with its measurable target.
+- ✅ Part 1 is implemented (2026-12-09); "Part 1 acceptance" holds what was measured and what was not.
+- ✅ The balance run is accepted (2026-12-09, "Part 1 acceptance"): nothing in Part 1 holds up the merge.
+- ❔ **Next, and before merging:** refine the boss ideas (Part 2) together, type by type, each with its measurable target.
 
 ## Current state (what exists today)
 
@@ -69,7 +71,7 @@ defence alone, with a unique ultimate ability and a look of its own.
 - **Every enemy is reviewed with it** (Enemy review): the rank's freeze cap is shown in its term popup, Champions get
   high tenacity and lore traits, and a new On freeze trigger gives four enemies a strength or a weakness.
 - **A built-in slot that asks for an ordinary enemy at Boss today asks for it at Champion**, and gets harder: there
-  are two, the commanding Brood Nurse of The Amber Hive's round 12 and the Boss Runner of Iron Crossing. Part 1 plays
+  are two, the commanding Brood Nurse of The Amber Hive's wave `w12` and the Boss Runner of Iron Crossing. Part 1 plays
   both levels again and retunes those rounds if they no longer hold.
 
 ### Part 2: type bosses (designed later, one type at a time)
@@ -138,13 +140,13 @@ board is a known cost. The appendix keeps the record of how the marks were chose
 - ✅ **Q2. A rank the enemy lacks gives the highest rank it has, in full:** badge, bounty, score and rules all follow
   the rank it spawns as, never the one asked for. Today's mismatch (one rank's stats under another's badge) is fixed
   in this feature.
-- ✅ **Bosses pay no bounty and cost every life when they leak.**
+- ✅ **Bosses cost every life when they leak and pay their bounty.** (Revised at acceptance: they paid none, which took
+  no credits away, since five of the seven walk in a level's last round, which pays nothing, and the other two paid it
+  back as a clear bonus; it only cost the towers the XP of a boss fight.)
 - ✅ **Q5. Each boss scores by a hand-set score, scaled by its path progression:** the earlier on its path it falls,
   the more it scores.
-- ✅ **Q6. The unique level bosses follow the Boss rules and pay no bounty.** They already cost every life and refuse
-  affixes; their bounty goes to nothing and their score follows Q5. Where one walks before the level's last round
-  (Talos; the Monolith too, by the same reasoning), its round's payout takes over its bounty, so the level pays what it
-  paid before.
+- ✅ **Q6. The unique level bosses follow the Boss rules.** They already cost every life and refuse affixes; they keep
+  the bounty they paid, and their score follows Q5.
 - ✅ **No affixes on a Boss:** a wave script that puts an affix on a Boss is refused.
 - ✅ **Headhunter crits Elites and Champions only, never Bosses.**
 - ✅ **Q4. Hunted-first targeting aims where the Headhunter crits:** Elites and Champions first, not Bosses.
@@ -229,7 +231,7 @@ step, never paid for with health. None of them takes a trick a type boss's raw i
 | Yeti | Nothing: more armor and a stronger Hunker | **Cold breath**: the towers near it are Jammed while it passes |
 | Magma | Drops the magic resist it gives the enemies near it; larger pools | **Hardening pools**: what stands in its pools gains magic resist as well as healing, in place of the aura |
 | Golem | Nothing: far larger Stone Skins | **Stone ward**: each Stone Skin it raises also shields every ally near it |
-| Skirmisher | Vanishes for a moment after every dodge | Keeps it, and adds **En garde**: at half health it stands still and casts for 2.5 s (focused), then gains +100 agility |
+| Skirmisher | Vanishes for a moment after every dodge | Keeps it, and adds **En garde**: at half health it stands still and casts for 0.75 s (focused; 2.5 s left it weaker than no En garde at all, 2026-12-09), then gains +100 agility |
 | Templar | Nothing: a larger magic shield and stronger regeneration | **Dispel**: every few seconds it lifts one debuff from each ally near it, the strongest first (Debuff order). **Martyr**: when it dies, every ally near it gains a magic shield like its own |
 
 **Champion is the top rank**
@@ -238,7 +240,7 @@ step, never paid for with health. None of them takes a trick a type boss's raw i
 |---|---|---|
 | Courier | Each dodge also sends it sprinting off | Keeps it, and adds **Dropped parcel**: each dodge drops a parcel on the path; the next enemy to walk over it picks it up and gains a big speed boost for 3 s. The Herald shares it |
 | Raincloud | Bursts into twelve Raindrops with eight times the health, unpaid | Keeps it, and adds **Downpour**: its rain also puts out the burns on the enemies standing in it |
-| Timekeeper | Once badly hurt, turns its own health back three seconds | Keeps it |
+| Timekeeper | Once badly hurt, turns its own health back two seconds | Keeps it |
 | Drone | Walker stats | **Alarm pheromone**: when it dies, every other hive enemy near it speeds up for a few seconds |
 | Hive Guard | Walker stats | **Whole hive**: its Hivemind counts every enemy on the board, with no cap |
 | Hornet | More of its own | **Death sting**: when it dies, it leaves a jamming field about a cell wide until the wave is over (E7) |
@@ -365,6 +367,44 @@ zone, built like the blinding field.
   signal and the Golem's Rime from Veteran.
 - The Hornet's and Gale's Boss rungs added health only; their Champions get the stats above.
 - Sand Grains and Frenzy Spawnlings go (Champion abilities); nothing else is dropped.
+
+## Part 1 acceptance (2026-12-09)
+
+**Champion health** is fitted, on the tree before any Champion ability, to the weight its type's Boss had against the
+Walker (`EnemyPowerReport --fit`), so against the Walker Champion (3600, 1.5 times the old Boss Walker) each Champion
+is half again its old Boss, its ability on top. The supports the fit cannot read (the Timekeeper, the Gale) and the
+Raincloud, which fits within a few percent, keep their raised Boss health. Bounty follows the square root of health
+from the Boss's. The Walker Champion also has 40 tenacity, so a Champion's multiple reads about a tenth under its old
+Boss's row while it is still half again as strong: measured against a Walker Champion without that tenacity, the
+Knight is 3.10 (Boss 2.93), the Mender 7.41 (7.15), the Courier 6.71 (6.64), the Magma 4.48 (4.52).
+
+**En garde** had to change: a 2.5 s stance left the Skirmisher Champion at 2.58 Walkers, weaker than with no En
+garde (3.41); at 0.75 s it is 3.20 (target 3.14) and the Mirage 3.81 (3.60).
+
+**Champions far over their old Boss** by their ability: the Glass Sentinel (19.0 against 6.88, Tempered), the Templar
+(6.31 against 3.17), the Runner (4.90 against 2.11, Trailblazer) and the Bronze Bull (6.38 against 2.95). The Runner
+was played and held; the others are in no built-in wave.
+
+**Breaches:** only the Sandling and the Raindrop, minions under the Walker as before the rank, and the Golem Champion
+(0.70), which is the report weighing it as a pure support (`TODO.md`).
+
+**Boss scores** are provisional, for the owner to confirm: the Keeper 150, Talos 180, the Minotaur and the Monolith
+240, the Iron Colossus and Molten Core 120, the Thunder and the Lightning 120 (reborn 0), the Warden 300 and its eggs
+30, each twice that where it enters and once at the exit.
+
+**Rules made plainer after acceptance:** a level's last round pays no credits by the level build's rule instead of a
+pay share each level wrote on its last wave; a Boss pays its bounty again (above, "Bosses cost every life"), so the
+towers earn XP in a boss fight as before the rank; and every ability that answers a repeated event (a dodge, a crit, a
+Freeze, an effect ending, a kin falling) rests after it fires: as long as what it gives lasts, half a second after a
+shield, a second after a summons or a zone, and not at all for the Glass Sentinel's Brittle, which helps the player.
+
+**The balance run** (2026-12-09, on a calm machine) found no regression. The play check reads as before the rank: the
+best effort clears Iron Crossing, The Amber Hive, Storm Ridge and The Last Hour with no leak, both Champion rounds
+among them (The Amber Hive's Mortar-only player leaks 2 of 5 lives); Rift fails from round 8 and the Labyrinth from
+round 1. Tower power at every stage moved by at most 9% from the sheets before the rank, the Beacon aside. The
+report's 26 role breaches are accepted as tower debt for the tower retunes; no price was written. The Amber Hive
+random-play test takes 1.5 s. The Champion Glass Sentinel, Templar and Bronze Bull are in no built-in wave, so they
+stay unplayed (`TODO.md`).
 
 ## Part 2: type bosses
 

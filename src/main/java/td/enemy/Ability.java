@@ -3,13 +3,21 @@ package td.enemy;
 /**
  * A trigger and what it sets off, cast as {@code cast} says. An ability that answers an event (a death, a dodge, a
  * crit, the first hit, a Freeze, an effect's end, a kin's fall) is always instant: the moment it answers is gone by the
- * time a wind-up ends.
+ * time a wind-up ends. One that answers an event that comes again may rest {@code cooldownTicks} after it fires, so a
+ * stream of dodges or crits does not keep what it gives up for good.
  */
-public record Ability(AbilityTerm term, AbilityTrigger trigger, AbilityAction action, CastTime cast) {
+public record Ability(AbilityTerm term, AbilityTrigger trigger, AbilityAction action, CastTime cast,
+                      int cooldownTicks) {
 
     public Ability {
         if (!cast.isInstant() && answersAnEvent(trigger)) {
             throw new IllegalArgumentException(term + " answers an event, so it can't wind up");
+        }
+        if (cooldownTicks < 0) {
+            throw new IllegalArgumentException(term + "'s cooldown must not be negative, was " + cooldownTicks);
+        }
+        if (cooldownTicks > 0 && !answersARepeatedEvent(trigger)) {
+            throw new IllegalArgumentException(term + " does not answer an event that comes again, so it takes no cooldown");
         }
     }
 
@@ -18,8 +26,18 @@ public record Ability(AbilityTerm term, AbilityTrigger trigger, AbilityAction ac
         this(term, trigger, action, CastTime.instant());
     }
 
+    /** An ability cast as {@code cast}, with no cooldown. */
+    public Ability(AbilityTerm term, AbilityTrigger trigger, AbilityAction action, CastTime cast) {
+        this(term, trigger, action, cast, 0);
+    }
+
     public Ability withCast(CastTime cast) {
-        return new Ability(this.term, this.trigger, this.action, cast);
+        return new Ability(this.term, this.trigger, this.action, cast, this.cooldownTicks);
+    }
+
+    /** Resting {@code ticks} after it fires before it may answer again. */
+    public Ability withCooldown(int ticks) {
+        return new Ability(this.term, this.trigger, this.action, this.cast, ticks);
     }
 
     /** Whether it answers a Freeze landing, so it fires even while what stops or silences its caster holds. */
@@ -29,6 +47,15 @@ public record Ability(AbilityTerm term, AbilityTrigger trigger, AbilityAction ac
             case PeriodicTrigger _, OnceTrigger _, HealthThresholdTrigger _, OnDeathTrigger _, TimeSinceLastHitTrigger _,
                  OnCriticalHitTakenTrigger _, OnFirstDamageTakenTrigger _, OnDodgeTrigger _, KinFallenTrigger _,
                  EffectEndedTrigger _, KinFallenNearbyTrigger _ -> false;
+        };
+    }
+
+    private static boolean answersARepeatedEvent(AbilityTrigger trigger) {
+        return switch (trigger) {
+            case OnDodgeTrigger _, OnCriticalHitTakenTrigger _, OnFreezeTrigger _, EffectEndedTrigger _,
+                 KinFallenNearbyTrigger _ -> true;
+            case PeriodicTrigger _, OnceTrigger _, HealthThresholdTrigger _, OnDeathTrigger _, TimeSinceLastHitTrigger _,
+                 OnFirstDamageTakenTrigger _, KinFallenTrigger _ -> false;
         };
     }
 

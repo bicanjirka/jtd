@@ -46,6 +46,7 @@ final class LevelBuilder {
 
         List<PathRuntime> pathRuntimes = new ArrayList<>();
         List<PathDefinition> pathDefinitions = level.paths();
+        int lastRound = pathDefinitions.stream().mapToInt(path -> path.waves().size()).max().orElse(0) - 1;
         for (int pathIndex = 0; pathIndex < pathDefinitions.size(); pathIndex++) {
             PathDefinition pathDefinition = pathDefinitions.get(pathIndex);
             Path path = PathBuilder.build(pathDefinition.corners(), pathDefinition.smoothing(), scale);
@@ -65,8 +66,10 @@ final class LevelBuilder {
                             "Level '" + level.name() + "', path " + (pathIndex + 1) + ", wave " + (round + 1) + ": "
                                     + e.getMessage(), e);
                 }
-                pathWaves.add(new Wave(world, content, scatterSeed).withPath(pathIndex, speedMultiplier)
-                        .withClearBonus(wd.clearBonus()).withPay(wd.pay()));
+                Wave wave = new Wave(world, content, scatterSeed).withPath(pathIndex, speedMultiplier)
+                        .withClearBonus(wd.clearBonus());
+                // Nothing is left to buy once the last round is sent, so its kills pay nothing; they still score.
+                pathWaves.add(round == lastRound ? wave.withPay(0f) : wave);
             }
             pathRuntimes.add(new PathRuntime(path, pathWaves, pathDefinition.color()));
         }

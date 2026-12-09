@@ -24,12 +24,12 @@ final class SkirmisherEnemy {
                                 .withResilience(20f)
                                 .withAgility(40f)
                                 .withTenacity(20f),
-                        RankGrowth.stepped(120, 371, 958, 2924).paying(4, 8, 15, 25))
+                        RankGrowth.stepped(120, 371, 958, 2733).paying(4, 8, 15, 28))
                 .thenAt(Rank.SOLDIER, e -> e
                         .withAgility(50f)
                         .withTenacity(25f)
                         .withAdditionalAbilities(List.of(IdentifiedAbility.anonymous(new Ability(AbilityTerm.SIDESTEP, new OnDodgeTrigger(),
-                                new ApplyEffectAction(new SprintTemplate(30), new SelfTarget()))))))
+                                new ApplyEffectAction(new SprintTemplate(30), new SelfTarget())).withCooldown(30)))))
                 .thenAt(Rank.VETERAN, e -> e.withAgility(60f))
                 .thenAt(Rank.ELITE, e -> e
                         .withStats(30f, 30f, 0f, 0f, 80f, 30f, 20f, 40f)
@@ -38,7 +38,7 @@ final class SkirmisherEnemy {
                         .withStats(45f, 30f, 0f, 0f, 95f, 60f, 30f, 60f)
                         .withAdditionalTraits(List.of(skittish(250f)))
                         .withAdditionalAbilities(List.of(IdentifiedAbility.anonymous(new Ability(AbilityTerm.VANISH, new OnDodgeTrigger(),
-                                new ApplyEffectAction(new InvisibleTemplate(15), new SelfTarget()))), enGarde())))
+                                new ApplyEffectAction(new InvisibleTemplate(15), new SelfTarget())).withCooldown(15)), enGarde())))
                 .build());
     }
 

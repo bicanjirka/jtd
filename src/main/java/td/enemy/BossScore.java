@@ -1,7 +1,7 @@
 package td.enemy;
 
 /**
- * What killing a Boss scores, set by hand since a Boss pays no bounty to weigh: the earlier on its path it falls, the
+ * What killing a Boss scores, set by hand rather than weighed from its bounty: the earlier on its path it falls, the
  * more, from twice its points where it enters to its points at the exit.
  *
  * @param points what a kill at the very end of its path scores; never below nothing

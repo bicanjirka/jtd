@@ -219,18 +219,25 @@ opens a credit holds several times what it held, and the rounds grow by count, w
   effort still clears with no leak and its `idle` column stays under about 0.1 from round 8 on and under 0.05 at
   the last round. Then the full `PlayCheck`: bare towers and every single tower must still lose.
 
-### The rank retune has not reached the tower sheets
+### Three Champions far over their old Boss are unplayed
 
-Every ladder and level enemy now gives its higher ranks stronger stats, traits and abilities, and `EnemyPowerReport`
-and `WavePowerReport` were rerun on it; the sheets downstream were not. The tower bench's defence scenarios are
-Veteran Knights, Juggernauts, Templars, Ghosts and Runners, so tower worths and prices are measured against the old
-enemies. The Warden, the Keeper of Hours and Talos were left as they were.
+Their ability lifts the Champion Glass Sentinel to 19.0 Walkers in `EnemyPowerReport` (its old Boss read 6.88; Tempered
+hardens it with every crit it survives), the Templar to 6.31 (3.17) and the Bronze Bull to 6.38 (2.95). No built-in
+wave sends one as a Champion, so the play check has not met them.
 
-- **Where:** `TowerBench`, `TowerReport`, `TowerPriceWriter`, `PlayCheck`; the Warden in `WardenEnemy`, the Keeper in
-  `KeeperEnemy`, Talos in `LabyrinthLevel`.
-- **Approach:** run the pipeline in order (`TowerBench`, `TowerReport`, `TowerPriceWriter`, then `WavePowerReport`
-  and `PlayCheck`) and read what moved. For a boss, change it and run `EnemyPowerReport --kinds <it>`; the verdict
-  only asks that it not fall below the Walker of its rank, and its bounty is written against `fair`, under it.
+- **Where:** their Champion steps under `td.enemy` and `td.level`; `EnemyPowerReport --kinds <it>`.
+- **Approach:** before a wave sends one, play that level with `PlayCheck` and trim the ability if the best effort
+  leaks on it, the Glass Sentinel's first.
+
+### The enemy report weighs every ally-shielding enemy as a pure support
+
+Any ability that puts an effect on the allies in a radius makes `EnemyPowerReport` weigh its caster only by what it
+adds to five Walkers around it. That fits a Mender, but not a slow tank with a side ward: the Champion Golem, its
+Stone Ward on, reads 0.70 Walkers and `BREACH: under the Walker`, while without the ward it reads 1.87.
+
+- **Where:** `td.balance.EnemyMeter.Subject.supports` and `blind`, `EnemyDefinition.supportAura`.
+- **Approach:** weigh a support at least as a group of its own kind would weigh (`max` of both), or count as support
+  only an aura that keeps working (a periodic cast), not a one-off at a health threshold; reread every support row.
 
 ### The level-select screen fits six levels
 
@@ -386,7 +393,7 @@ built-in waves were only kept near their old strength when the families came in,
 Every tower crits for x1.5 (`AttackProfile.DEFAULT_CRIT_MULTIPLIER`), the next-gen Sniper too: its crits
 come from Steady Aim's stacks and its tree (Rifling, Keen Eye, Deadeye, the Fourth Shot), whose numbers are
 the feature request's paper values and were never measured in play. The Warden's on-crit-survived shield
-(30% for 100 ticks) is from the first crit pass.
+(Harden, resting half a second between crits) is from the first crit pass.
 
 - **Where:** `AttackProfile.DEFAULT_CRIT_MULTIPLIER`, the Sniper's constants and nodes in `SniperTower`, and
   `WardenEnemy`'s `OnCriticalHitTakenTrigger` ability.

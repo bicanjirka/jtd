@@ -70,7 +70,7 @@ final class RiftLevel {
                     .withDescription("Nimble, and never quite where the shot went.")
                     .withAdditionalAbilities(List.of(IdentifiedAbility.named("mirror", new Ability(AbilityTerm.MIRROR_IMAGE,
                             new OnDodgeTrigger(), new SpawnEnemiesAction("mirrorImage",
-                                    new AbilitySpawnShape(1, 0.8f, 1f, 0f, 0.0), false))))));
+                                    new AbilitySpawnShape(1, 0.8f, 1f, 0f, 0.0), false)).withCooldown(20)))));
 
     /** A Courier whose first wound lays haste ground under everything behind it, so the first hit had better kill. */
     private static final RankedEnemy HERALD = EnemyCatalog.builtIn().ranked("courier").cloneAs("herald",
@@ -90,7 +90,7 @@ final class RiftLevel {
                     .withDescription("A shard of the dark inside the rift. Its company keeps vanishing.")
                     .withMagicResist(20f)
                     .withIdentifiedAbilities(List.of(eclipse(30))),
-                    RankGrowth.stepped(173, 600, 1192, 3386).paying(4, 5, 12, 20))
+                    RankGrowth.stepped(173, 600, 1192, 3137).paying(4, 5, 12, 24))
             .thenAt(Rank.SOLDIER, e -> e.withAdditionalAbilities(List.of(eclipse(40))))
             .thenAt(Rank.VETERAN, e -> e
                     .withStats(10f, 25f, 0f, 2f, 10f, 15f, 10f, 15f)
@@ -109,7 +109,7 @@ final class RiftLevel {
      * and hardening twice more on the way down. Letting it through ends the level.
      */
     private static final RankedEnemy MONOLITH = RankedEnemy.unique(
-            EnemyDefinition.of("monolith", "The Monolith", 6000, 0, 0.22f, BodyArchetype.MONOLITH)
+            EnemyDefinition.of("monolith", "The Monolith", 6000, 80, 0.22f, BodyArchetype.MONOLITH)
                     .withDescription("It has walked out of the rift before. It does not hurry, and it does not stop.")
                     .withStats(50f, 50f, 8f, 8f, 0f, 100f, 100f, 50f)
                     .withTraits(List.of(
@@ -149,7 +149,7 @@ final class RiftLevel {
                             new WaveDefinition("veteran (eclipse 2 ghost e juggernaut warding armored1 knight e golem e jamming ghost)").withClearBonus(60),
                             new WaveDefinition("veteran (line 3 agile1 mirage e eclipse column 4 knight e magma e relay)"),
                             new WaveDefinition("soldier (eclipse column 4 ghost e 2 juggernaut warding armored1 knight e veteran exalted golem e column 10 walker)").withClearBonus(95),
-                            new WaveDefinition("veteran (eclipse column 4 knight e warding armored1 knight e 2 mirage e jamming ghost e column 8 walker)").withPay(0f)),
+                            new WaveDefinition("veteran (eclipse column 4 knight e warding armored1 knight e 2 mirage e jamming ghost e column 8 walker)")),
                     SMOOTHING)
             .withColor(VIOLET_COLOR);
 
@@ -165,12 +165,11 @@ final class RiftLevel {
                             new WaveDefinition("soldier (drip 3 herald e 3 runner)"),
                             new WaveDefinition("soldier (mirage e swarm 12 mite)"),
                             new WaveDefinition("soldier (drip 4 herald e 3 runner e mirage)"),
-                            // Pays what the Monolith is worth, since a Boss pays no bounty.
-                            new WaveDefinition("boss (monolith)").withClearBonus(80),
+                            new WaveDefinition("boss (monolith)"),
                             new WaveDefinition("veteran (swarm 12 mite e drip 2 herald)"),
                             new WaveDefinition("veteran (mirage e eclipse 3 runner)"),
                             new WaveDefinition("soldier (drip 5 herald e veteran runner e swarm 12 mite)"),
-                            new WaveDefinition("veteran (2 herald e elite runner e mirage)").withPay(0f)),
+                            new WaveDefinition("veteran (2 herald e elite runner e mirage)")),
                     SMOOTHING)
             .withColor(CYAN_COLOR)
             .withSpeed(1.1f);
@@ -191,7 +190,7 @@ final class RiftLevel {
                             new WaveDefinition("soldier (2 salamander e magma)"),
                             new WaveDefinition("soldier (juggernaut warding armored1 knight e mender 2 knight)"),
                             new WaveDefinition("veteran (eclipse 2 ghost e 2 regenerating2 yeti)"),
-                            new WaveDefinition("veteran (eclipse column 4 knight e templar)").withPay(0f)),
+                            new WaveDefinition("veteran (eclipse column 4 knight e templar)")),
                     SMOOTHING)
             .withColor(GOLD_COLOR)
             .withSpeed(0.85f);

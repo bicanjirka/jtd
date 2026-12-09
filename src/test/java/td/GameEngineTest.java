@@ -573,8 +573,10 @@ class GameEngineTest {
     @Test
     void aRoundReportsWhatItsEnemiesOnEveryPathPayAndWhatItOffersBeforeItStarts() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.twoPathLevelWith(List.of(new WaveDefinition("weakling").withClearBonus(3)),
-                List.of(new WaveDefinition("2 weakling").withClearBonus(4))).withCustomEnemies(List.of(WEAKLING)));
+        engine.loadLevel(LevelFixtures.twoPathLevelWith(
+                List.of(new WaveDefinition("weakling").withClearBonus(3), new WaveDefinition("e")),
+                List.of(new WaveDefinition("2 weakling").withClearBonus(4), new WaveDefinition("e")))
+                .withCustomEnemies(List.of(WEAKLING)));
 
         RoundPay pay = engine.waveProgress().rounds().getFirst().pay();
         engine.nextWave();
@@ -829,12 +831,12 @@ class GameEngineTest {
     }
 
     @Test
-    void aWavePayingNothingPaysNoCreditsForItsKillsOrTheirSpawnsButStillScoresThem() {
+    void theLastRoundPaysNoCreditsForItsKillsOrTheirSpawnsButStillScoresThem() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         EnemyDefinition mother = EnemyDefinition.of("mother", "Mother", 1, 7, 1.28f, BodyArchetype.CIRCLE)
                 .withAbilities(EnemyFixtures.definitionThatSpawns("mother", "child").abilities());
         EnemyDefinition child = EnemyDefinition.of("child", "Child", 1, 5, 1.28f, BodyArchetype.CIRCLE);
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("mother").withPay(0f)), 100)
+        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("mother")), 100)
                 .withCustomEnemies(List.of(mother, child)));
         engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
         engine.mouseClicked(BoardFixtures.cellCenter(2), BoardFixtures.cellCenter(1));
@@ -858,7 +860,7 @@ class GameEngineTest {
         GameEngine engine = FakeGameHost.newBoundEngine();
         RankedEnemy ladder = RankedEnemy.startingAt(EnemyDefinition.of("ladder", "Ladder", 1, 1, 1.28f,
                 BodyArchetype.CIRCLE), RankGrowth.stepped(1, 1, 1, 1).paying(2, 3, 4, 9)).build();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("boss ladder")), 100)
+        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("boss ladder"), new WaveDefinition("e")), 100)
                 .withCustomRankedEnemies(List.of(ladder)));
         engine.startPlacing(TowerFactory.Type.SNIPER, SniperTower.RANGE);
         engine.mouseClicked(BoardFixtures.cellCenter(2), BoardFixtures.cellCenter(1));
@@ -867,11 +869,11 @@ class GameEngineTest {
         int scoreBefore = economy.getScore();
 
         engine.nextWave();
-        for (int t = 1; t <= 600 && !engine.outcome().isOver(); t++) {
+        for (int t = 1; t <= 600 && !engine.isWaveReady(); t++) {
             engine.doTick(t);
         }
 
-        assertThat(engine.outcome()).isEqualTo(LevelOutcome.WON);
+        assertThat(engine.getGameWorld().enemies().leaks()).isZero();
         assertThat(economy.getCredits()).isEqualTo(creditsBefore + 9);
         assertThat(economy.getScore()).isEqualTo(scoreBefore + Rank.CHAMPION.scoreFor(9));
     }

@@ -167,6 +167,26 @@ class DefinedEnemyMobAbilityTest {
     }
 
     @Test
+    void anAbilityWithACooldownAnswersAgainOnlyOnceItHasRested() {
+        int rest = 10;
+        this.world.getEnemyCatalog().register(ALLY);
+        DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("bracer")
+                .withAbilities(List.of(new Ability(AbilityTerm.GUARD, new OnCriticalHitTakenTrigger(),
+                        new SpawnEnemiesAction(ALLY.id(), 1, false)).withCooldown(rest))));
+
+        mob.doDamage(Damage.physical(1), AttackProfile.critChance(1f));
+        mob.doTick(1);
+        mob.doDamage(Damage.physical(1), AttackProfile.critChance(1f));
+        mob.doTick(rest);
+        long whileResting = this.alliesCalled();
+        mob.doDamage(Damage.physical(1), AttackProfile.critChance(1f));
+        mob.doTick(1 + rest);
+
+        assertThat(whileResting).isEqualTo(1);
+        assertThat(this.alliesCalled()).isEqualTo(2);
+    }
+
+    @Test
     void aDodgeAbilityIsCastOnceTheMobDodges() {
         GameWorld everyRollSucceeds = WorldFixtures.newWorldOnStraightPath(() -> 0.0);
         DefinedEnemyMob mob = EnemyFixtures.liveMob(everyRollSucceeds,

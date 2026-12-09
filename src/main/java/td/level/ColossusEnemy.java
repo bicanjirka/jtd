@@ -47,7 +47,7 @@ final class ColossusEnemy {
     }
 
     private static EnemyDefinition colossus() {
-        return EnemyDefinition.of("ironColossus", "The Iron Colossus", 5000, 0, 0.45f, BodyArchetype.COLOSSUS)
+        return EnemyDefinition.of("ironColossus", "The Iron Colossus", 5000, 40, 0.45f, BodyArchetype.COLOSSUS)
                 .withDescription("A walking foundry in an iron shell. Break the shell and what is inside comes out running.")
                 .withStats(60f, 30f, 15f, 0f, 0f, 100f, 100f, 0f)
                 .withTraits(List.of(
@@ -62,7 +62,7 @@ final class ColossusEnemy {
     }
 
     private static EnemyDefinition moltenCore() {
-        return EnemyDefinition.of("moltenCore", "The Molten Core", 3800, 0, 0.6f, BodyArchetype.MOLTEN_CORE)
+        return EnemyDefinition.of("moltenCore", "The Molten Core", 3800, 40, 0.6f, BodyArchetype.MOLTEN_CORE)
                 .withDescription("The Colossus's burning heart, loose at last.")
                 .withStats(0f, 100f, 0f, 4f, 0f, 0f, 60f, 0f)
                 .withTraits(List.of(

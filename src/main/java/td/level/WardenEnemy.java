@@ -91,7 +91,7 @@ final class WardenEnemy {
 
     private static EnemyDefinition egg(String id, String name, String description, Shell shell,
                                        List<IdentifiedTrait> traits) {
-        return EnemyDefinition.of(id, name, 2250, 0, 0f, BodyArchetype.WARDEN_EGG)
+        return EnemyDefinition.of(id, name, 2250, 10, 0f, BodyArchetype.WARDEN_EGG)
                 .withDescription(description)
                 .withStats(shell.resist(), shell.resist(), shell.plating(), shell.plating(), 0f, 0f, shell.resilience(), 0f)
                 .withIdentifiedTraits(traits);
@@ -115,10 +115,10 @@ final class WardenEnemy {
                 IdentifiedAbility.anonymous(new Ability(AbilityTerm.RECOVER, new TimeSinceLastHitTrigger(200),
                         new ApplyEffectAction(new HealTemplate(health * 0.001f, 100), new SelfTarget())).withCast(CastTime.walking(10))),
                 IdentifiedAbility.anonymous(new Ability(AbilityTerm.HARDEN, new OnCriticalHitTakenTrigger(),
-                        new ApplyEffectAction(new ShieldTemplate(100f, 40), new SelfTarget())))));
+                        new ApplyEffectAction(new ShieldTemplate(100f, 40), new SelfTarget())).withCooldown(10))));
         abilities.add(IdentifiedAbility.anonymous(new Ability(AbilityTerm.LAY_EGG, new OnDeathTrigger(),
                 new SpawnEnemiesAction(eggId, 1, false))));
-        return EnemyDefinition.of(id, name, health, 0, 0.64f, BodyArchetype.WARDEN)
+        return EnemyDefinition.of(id, name, health, 100, 0.64f, BodyArchetype.WARDEN)
                 .withDescription("A " + lead + ".")
                 .withStats(shell.resist(), shell.resist(), shell.plating(), 0f, -30f, 0f, shell.resilience(), 0f)
                 .withTraits(List.of(

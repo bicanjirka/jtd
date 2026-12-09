@@ -30,7 +30,7 @@ final class GhostEnemy {
                                 .withArmor(20f)
                                 .withTraits(List.of(GroundTrait.airborne()))
                                 .withIdentifiedAbilities(List.of(fade(200))),
-                        RankGrowth.stepped(209, 653, 1500, 4500).paying(5, 8, 11, 14))
+                        RankGrowth.stepped(209, 653, 1500, 4440).paying(5, 8, 11, 17))
                 .thenAt(Rank.VETERAN, e -> e
                         .withAdditionalAbilities(List.of(fade(300))))
                 .thenAt(Rank.ELITE, e -> e
@@ -66,7 +66,7 @@ final class GhostEnemy {
     /** A moment's blinding of the towers round it, each time it comes back into sight. */
     private static IdentifiedAbility wail() {
         return IdentifiedAbility.anonymous(new Ability(AbilityTerm.WAIL, new EffectEndedTrigger(EffectKind.INVISIBLE),
-                LeaveZoneAction.blindingField(2f, 40, 0.75f)));
+                LeaveZoneAction.blindingField(2f, 40, 0.75f)).withCooldown(40));
     }
 
     private static IdentifiedAbility shroud() {

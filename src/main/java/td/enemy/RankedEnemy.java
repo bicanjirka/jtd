@@ -41,13 +41,12 @@ public final class RankedEnemy {
     }
 
     /**
-     * A one-of-a-kind enemy: {@code boss} at {@link Rank#BOSS}, and no other rank, under a Boss's rules: it pays no
-     * bounty, a kill scores {@code score} as {@link BossScore} says, and letting it through ends the level, however many
-     * lives are left.
+     * A one-of-a-kind enemy: {@code boss} at {@link Rank#BOSS}, and no other rank, under a Boss's rules: a kill pays
+     * its bounty like any other but scores {@code score} as {@link BossScore} says, and letting it through ends the
+     * level, however many lives are left.
      */
     public static RankedEnemy unique(EnemyDefinition boss, int score) {
-        return asBoss(boss.withHealthAndPrice(boss.baseHealth(), 0)
-                .withLivesOnLeak(EnemyDefinition.ALL_LIVES)
+        return asBoss(boss.withLivesOnLeak(EnemyDefinition.ALL_LIVES)
                 .withBossScore(new BossScore(score)));
     }
 

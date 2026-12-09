@@ -26,7 +26,7 @@ final class KnightEnemy {
                         .withMagicResist(25f)
                         .withPlating(2f)
                         .withResilience(100f),
-                        RankGrowth.stepped(157, 381, 808, 3150).paying(5, 8, 15, 15))
+                        RankGrowth.stepped(157, 381, 808, 3431).paying(5, 8, 15, 19))
                 .thenAt(Rank.SOLDIER, e -> e
                         .withArmor(33f)
                         .withMagicResist(33f))

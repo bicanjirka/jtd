@@ -37,7 +37,13 @@ final class AbilityText {
     }
 
     static TermText of(Ability ability, Words words) {
-        return TriggerText.of(ability.trigger(), words.enemyName()).plus(CastText.of(ability.cast()) + ": ").plus(what(ability.action(), words));
+        return TriggerText.of(ability.trigger(), words.enemyName()).plus(rest(ability.cooldownTicks()))
+                .plus(CastText.of(ability.cast()) + ": ").plus(what(ability.action(), words));
+    }
+
+    /** How long it rests after answering, when it does. */
+    private static String rest(int cooldownTicks) {
+        return cooldownTicks == 0 ? "" : ", at most once every " + seconds(cooldownTicks);
     }
 
     /** A Jammer's disruption, as the trait the player sees. */

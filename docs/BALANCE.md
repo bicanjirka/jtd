@@ -96,8 +96,8 @@ Mite may: the Courier is fragile on purpose and paid as a prize, and the Mite is
 kills whatever its numbers, so the report cannot see what its rank adds. There is no ceiling: the higher ranks are meant to ask for
 upgraded towers, which strip more of their stats, rather than for more of the same tower. The report's verdict column
 says `ok`, `ok: under the floor by design` (the Courier, the Mite) or `BREACH: under the Walker`. A Boss and a unique enemy are
-marked `estimate`: one enemy alone on a test lane says little about a boss fight. A Boss pays no bounty, so its kill gives
-the towers no XP; the round that brings Talos or the Monolith pays their old bounty as its clear bonus.
+marked `estimate`: one enemy alone on a test lane says little about a boss fight. A Boss's bounty is set by hand; its
+kill pays it and the towers' XP like any other, and only its score is its own.
 
 ### What each rank is for
 
@@ -115,7 +115,10 @@ Every enemy gains something of its identity from Elite on.
 
 The Walker sets the ladder: 75, 138, 458, 1175 and 3600 health, so an Elite is worth more than two Veterans and a
 Champion three Elites, and it pays 2, 3, 5, 8 and 14. A ladder tops out at Champion; only a unique enemy is a Boss. Its bounty grows with the square root of its health, so a higher
-rank asks for more damage per credit.
+rank asks for more damage per credit. The Walker Champion also has 40 tenacity, so it outlasts holds and burns more
+than its health says, and every Champion's multiple of it reads about a tenth under the same enemy at a rank without
+that tenacity. A Champion's health is fitted to its type's old Boss multiple, which leaves it half again as strong as
+that Boss.
 
 Every other enemy's health is written rank by rank (`RankGrowth.stepped`); `--fit kind=target` solves the health at
 which it weighs a given number of Walkers, when a rank needs one found.
@@ -183,7 +186,7 @@ where they cross. Whether a level at these rooms is won and by whom is the play 
   its strength grows by Elites.
 - A **clear bonus** is paid only where kills alone leave the next round short, and is never more than 0.6 of that
   round's bounty. A level whose rooms hold the line on bounties has none.
-- A level's **last round pays nothing** (`WaveDefinition.withPay(0f)`): no round is left to spend it on.
+- A level's **last round pays nothing** (the level build's rule): no round is left to spend it on.
 
 Only Iron Crossing's opening is tuned to these on the team yardstick: 80 credits, rooms 1.2 to 1.6 through round
 8. From there its rooms climb to about 4 at its last round; the other levels, tuned on the paper reference tower,

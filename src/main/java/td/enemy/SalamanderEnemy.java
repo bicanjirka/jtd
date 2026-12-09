@@ -30,7 +30,7 @@ final class SalamanderEnemy {
                                         IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.BURN)),
                                         regrowth(3f)))
                                 .withAbilities(List.of(torpor())),
-                        RankGrowth.stepped(164, 501, 1259, 4698).paying(5, 8, 15, 25))
+                        RankGrowth.stepped(164, 501, 1259, 5163).paying(5, 8, 15, 32))
                 .thenAt(Rank.VETERAN, e -> e
                         .withTenacity(10f)
                         .withSpirit(10f)
@@ -59,7 +59,7 @@ final class SalamanderEnemy {
     private static Ability torpor() {
         return new Ability(AbilityTerm.TORPOR, new OnFreezeTrigger(),
                 new ApplyEffectAction(new WitherTemplate(Math.round(TORPOR_SECONDS * TickRate.TICKS_PER_SECOND)),
-                        new SelfTarget()));
+                        new SelfTarget())).withCooldown(Math.round(TORPOR_SECONDS * TickRate.TICKS_PER_SECOND));
     }
 
     /** Once badly hurt, once: the old skin comes off with every debuff and hex on it. */

@@ -46,11 +46,11 @@ final class PowerBench {
 
     /**
      * A board that is one straight lane with one round, {@code script}, of {@code content}'s enemies: its own and
-     * the built-in ones.
+     * the built-in ones. An empty round follows it, so its kills pay as they would before a level's last round.
      */
     static LevelDefinition lane(LevelDefinition content, String script) {
         PathDefinition path = PathDefinition.of(List.of(new Point(-1, 1), new Point(LANE_CELLS, 1)),
-                List.of(new WaveDefinition(script)));
+                List.of(new WaveDefinition(script), new WaveDefinition(NOTHING)));
         return LevelDefinition.of("Power lane", LANE_CELLS, LANE_HEIGHT, List.of(path))
                 .withCustomEnemies(content.customEnemies())
                 .withCustomRankedEnemies(content.customRankedEnemies())
@@ -61,7 +61,7 @@ final class PowerBench {
     /** {@code level} with only its round {@code round}, on every lane it has. */
     static LevelDefinition oneRound(LevelDefinition level, int round) {
         return rebuilt(level, level.paths().stream()
-                .map(path -> path.withWaves(List.of(paidLike(path.waves().get(round)))))
+                .map(path -> path.withWaves(paidLike(level, round, path.waves().get(round))))
                 .toList());
     }
 
@@ -70,14 +70,19 @@ final class PowerBench {
         List<PathDefinition> paths = new ArrayList<>();
         for (int i = 0; i < level.paths().size(); i++) {
             PathDefinition path = level.paths().get(i);
-            paths.add(path.withWaves(List.of(i == lane ? paidLike(path.waves().get(round)) : new WaveDefinition(NOTHING))));
+            paths.add(path.withWaves(paidLike(level, round, i == lane ? path.waves().get(round) : new WaveDefinition(NOTHING))));
         }
         return rebuilt(level, paths);
     }
 
-    /** {@code wave}'s enemies, paying the share of their bounties it pays; its clear bonus is counted apart. */
-    private static WaveDefinition paidLike(WaveDefinition wave) {
-        return new WaveDefinition(wave.enemies()).withPay(wave.pay());
+    /**
+     * {@code wave}'s enemies, paying as they do as round {@code round} of {@code level}: an empty round follows them
+     * unless it is the level's last, which pays nothing. Its clear bonus is counted apart.
+     */
+    private static List<WaveDefinition> paidLike(LevelDefinition level, int round, WaveDefinition wave) {
+        WaveDefinition alone = new WaveDefinition(wave.enemies());
+        boolean last = level.paths().stream().allMatch(path -> path.waves().size() <= round + 1);
+        return last ? List.of(alone) : List.of(alone, new WaveDefinition(NOTHING));
     }
 
     private static LevelDefinition rebuilt(LevelDefinition level, List<PathDefinition> paths) {

@@ -68,7 +68,7 @@ final class MobAbilities {
             Ability ability = this.abilities.get(i);
             if (ability.answersAFreeze()) {
                 MobAbilityContext context = new MobAbilityContext(caster, world, gameTime, this.states.get(i).source());
-                if (AbilityEvaluator.shouldFire(ability.trigger(), this.states.get(i), context)) {
+                if (fires(ability, this.states.get(i), context, gameTime)) {
                     AbilityEvaluator.execute(ability.action(), context);
                 }
             }
@@ -113,6 +113,18 @@ final class MobAbilities {
         return caster.hasEffect(EffectKind.SILENCED) ? EffectKind.SILENCED.title() : "a hit";
     }
 
+    /**
+     * Whether {@code ability} fires this tick: its trigger fires and it is not resting from its last answer. The
+     * trigger is asked even while it rests, so what it keeps track of stays current.
+     */
+    private static boolean fires(Ability ability, AbilityState state, MobAbilityContext context, int gameTime) {
+        if (!AbilityEvaluator.shouldFire(ability.trigger(), state, context) || state.isResting(gameTime)) {
+            return false;
+        }
+        state.restUntil(gameTime + ability.cooldownTicks());
+        return true;
+    }
+
     private void evaluateEach(DefinedEnemyMob caster, GameWorld world, int gameTime) {
         if (this.casting.isBreakPending()) {
             this.breakCast(caster, gameTime);
@@ -123,7 +135,7 @@ final class MobAbilities {
             AbilityState state = this.states.get(i);
             state.drawMoment(ability.trigger(), world.random());
             MobAbilityContext context = new MobAbilityContext(caster, world, gameTime, state.source());
-            if (AbilityEvaluator.shouldFire(ability.trigger(), state, context)) {
+            if (fires(ability, state, context, gameTime)) {
                 if (ability.cast().isInstant()) {
                     AbilityEvaluator.execute(ability.action(), context);
                 } else if (alive && !this.casting.holds(i)) {

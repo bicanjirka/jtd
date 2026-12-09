@@ -62,7 +62,7 @@ final class LabyrinthLevel {
      * recast again and again. A tower that strips, pierces, blocks or turns shields is the way in.
      */
     private static final RankedEnemy TALOS = RankedEnemy.unique(
-            EnemyDefinition.of("talos", "Talos", 3000, 0, 0.35f, BodyArchetype.TALOS)
+            EnemyDefinition.of("talos", "Talos", 3000, 60, 0.35f, BodyArchetype.TALOS)
                     .withDescription("The bronze guardian of the island. One vein of ichor runs through it, "
                             + "and the shield never stops.")
                     .withStats(75f, 75f, 0f, 0f, -25f, 0f, -60f, 25f)
@@ -120,10 +120,8 @@ final class LabyrinthLevel {
                             new WaveDefinition("w100 elite (2 armored1 magma 3 warding golem 4 agile1 rich bronzeBull " +
                                     "e talos e " +
                                     "exalted rich bronzeBull unstoppable bronzeBull exalted rich bronzeBull unstoppable bronzeBull " +
-                                    "2 regenerating2 huge golem commanding golem 2 screaming magma)")
-                                    // Pays what Talos is worth, since a Boss pays no bounty.
-                                    .withClearBonus(60),
-                            new WaveDefinition("elite (4 unstoppable bronzeBull e golem e minotaur 3 e 4 screaming exalted bronzeBull)").withPay(0f)))
+                                    "2 regenerating2 huge golem commanding golem 2 screaming magma)"),
+                            new WaveDefinition("elite (4 unstoppable bronzeBull e golem e minotaur 3 e 4 screaming exalted bronzeBull)")))
             .withColor(STONE_COLOR);
 
     static final LevelDefinition DEFINITION = LevelDefinition

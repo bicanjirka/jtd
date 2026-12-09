@@ -26,7 +26,7 @@ final class MenderEnemy {
                         // "other" is load-bearing: a radius target excludes the caster.
                         .withDescription("Keeps the rest of its wave on its feet.")
                         .withSpirit(20f)
-                        .withIdentifiedAbilities(List.of(heal(0.15f, 40))), RankGrowth.stepped(95, 230, 520, 1575).paying(5, 8, 17, 28))
+                        .withIdentifiedAbilities(List.of(heal(0.15f, 40))), RankGrowth.stepped(95, 230, 520, 3889).paying(5, 8, 17, 54))
                 .thenAt(Rank.SOLDIER, e -> e
                         .withAdditionalAbilities(List.of(heal(0.28f, 40), selfHeal(1f))))
                 .thenAt(Rank.VETERAN, e -> e

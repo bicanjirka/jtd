@@ -24,7 +24,7 @@ final class RunnerEnemy {
                                 .withDescription("Driven: the more it is hurt, the faster it runs.")
                                 .withAgility(5f)
                                 .withIdentifiedTraits(List.of(hurtSpeed(1.4f))),
-                        RankGrowth.stepped(150, 245, 760, 3750).paying(4, 6, 12, 17))
+                        RankGrowth.stepped(150, 245, 760, 3634).paying(4, 6, 12, 20))
                 .thenAt(Rank.VETERAN, e -> e
                         .withAgility(30f)
                         .withTenacity(5f)
