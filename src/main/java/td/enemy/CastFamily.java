@@ -1,5 +1,6 @@
 package td.enemy;
 
+import td.effect.CrackTemplate;
 import td.effect.EffectTemplate;
 import td.effect.EnGardeTemplate;
 import td.effect.HealTemplate;
@@ -16,7 +17,7 @@ public enum CastFamily {
     HEAL,
     /** Protects with a shield. */
     WARD,
-    /** Gives a boon or hides: a sprint, haste, a proofing, resolve, invisibility. */
+    /** Puts a timed status on itself or its allies: a sprint, haste, a proofing, resolve, invisibility, or a weakness. */
     BOON,
     /** Calls or becomes other enemies. */
     SUMMON,
@@ -50,7 +51,8 @@ public enum CastFamily {
         return switch (template) {
             case HealTemplate _ -> HEAL;
             case ShieldTemplate _ -> WARD;
-            case SprintTemplate _, SpellproofTemplate _, ResolveTemplate _, UnyieldingTemplate _, InvisibleTemplate _, EnGardeTemplate _ -> BOON;
+            case SprintTemplate _, SpellproofTemplate _, ResolveTemplate _, UnyieldingTemplate _, InvisibleTemplate _,
+                 EnGardeTemplate _, CrackTemplate _ -> BOON;
         };
     }
 }

@@ -38,7 +38,10 @@ public interface Trait extends TraitTemplate {
         return GroundReach.FULL;
     }
 
-    /** Whether it reads {@link TraitContext#alliesNearby()}, which the mob counts only when a trait asks. */
+    /**
+     * Whether it reads {@link TraitContext#alliesNearby()} or {@link TraitContext#alliesOnBoard()}, which the mob
+     * counts only when a trait asks.
+     */
     default boolean readsAllies() {
         return false;
     }

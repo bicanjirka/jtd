@@ -1,6 +1,7 @@
 package td.enemy;
 
 import td.damage.DamageType;
+import td.effect.CrackTemplate;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.effect.EffectTemplate;
@@ -126,6 +127,8 @@ final class AbilityText {
             case EnGardeTemplate _ -> TermText.of(EffectKind.EN_GARDE).plus(lasting(Effect.LASTING_TICKS));
             case InvisibleTemplate invisible -> TermText.of(EffectKind.INVISIBLE)
                     .plus(lasting(invisible.durationTicks()));
+            case CrackTemplate crack -> TermText.of(EffectKind.CRACKED)
+                    .plus(" of " + TermNumbers.number(crack.stacks()) + " stacks" + lasting(EffectKind.CRACKED_TICKS));
         };
     }
 

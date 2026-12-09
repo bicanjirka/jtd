@@ -33,6 +33,8 @@ public final class MobStats implements StatView {
     private final StatSheet sheet;
 
     private int alliesNearby;
+    private int alliesOnBoard;
+    private int critsSurvived;
 
     /** Holds the mob's one live set of effects, since the stats read the effects and the effects read the stats. */
     MobStats(BaseStats<EnemyStat> base, List<Trait> traits, MobHealth health, MobCasting casting) {
@@ -71,20 +73,26 @@ public final class MobStats implements StatView {
 
     /** What its traits read of it now. */
     TraitContext traitContext() {
-        return new TraitContext(this.health.fraction(), this.alliesNearby);
+        return new TraitContext(this.health.fraction(), this.alliesNearby, this.alliesOnBoard, this.critsSurvived);
     }
 
-    /** Whether any trait reads the allies near it, so they are worth counting. */
+    /** Whether any trait reads its allies, near it or on the board, so they are worth counting. */
     boolean readsAllies() {
         return this.readsAllies;
     }
 
-    /** How many allies stand near it now; a change re-derives the stats that follow it. */
-    void countAllies(int near) {
-        if (near != this.alliesNearby) {
+    /** How many allies stand near it now, and how many are on the board; a change re-derives the stats that follow it. */
+    void countAllies(int near, int onBoard) {
+        if (near != this.alliesNearby || onBoard != this.alliesOnBoard) {
             this.alliesNearby = near;
+            this.alliesOnBoard = onBoard;
             this.sheet.invalidate();
         }
+    }
+
+    /** A crit landed on it and it lived; the stats that follow it are re-derived with the rest of the hit's. */
+    void critSurvived() {
+        this.critsSurvived++;
     }
 
     float speed() {

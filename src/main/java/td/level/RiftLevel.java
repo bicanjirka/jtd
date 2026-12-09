@@ -15,6 +15,7 @@ import td.enemy.AdaptiveResist;
 import td.enemy.ApplyEffectAction;
 import td.enemy.BodyArchetype;
 import td.enemy.CastTime;
+import td.enemy.EffectTarget;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
 import td.enemy.HealthThresholdTrigger;
@@ -80,7 +81,10 @@ final class RiftLevel {
                     .withAdditionalAbilities(List.of(IdentifiedAbility.named("alarm", new Ability(AbilityTerm.HASTE_FIELD,
                             new OnFirstDamageTakenTrigger(), LeaveZoneAction.hasteGround(1.2f, Zone.UNTIL_WAVE_END))))));
 
-    /** Hides the allies around it from aimed shots every few seconds, but never itself. */
+    /**
+     * Hides the allies around it from aimed shots every few seconds, but never itself; as a Champion, once badly hurt,
+     * it hides itself as well.
+     */
     private static final RankedEnemy ECLIPSE = RankedEnemy
             .startingAt(EnemyDefinition.of("eclipse", "Eclipse", 140, 2, 1.1f, BodyArchetype.ECLIPSE)
                     .withDescription("A shard of the dark inside the rift. Its company keeps vanishing.")
@@ -95,8 +99,9 @@ final class RiftLevel {
                     .withStats(20f, 45f, 0f, 4f, 20f, 25f, 25f, 30f)
                     .withAdditionalAbilities(List.of(eclipse(60))))
             .thenAt(Rank.CHAMPION, e -> e
-                    .withStats(30f, 60f, 0f, 6f, 25f, 40f, 40f, 40f)
-                    .withAdditionalAbilities(List.of(eclipse(80, 4.6875f))))
+                    .withStats(30f, 60f, 0f, 6f, 25f, 60f, 40f, 40f)
+                    .withAdditionalAbilities(List.of(eclipse(80, 4.6875f),
+                            totality(new RadiusTarget(6.25f)), totality(new SelfTarget()))))
             .build();
 
     /**
@@ -206,6 +211,12 @@ final class RiftLevel {
     /** Every few seconds, the allies around it vanish from aimed shots for {@code ticks}. */
     private static IdentifiedAbility eclipse(int ticks) {
         return eclipse(ticks, 3.4375f);
+    }
+
+    /** Once badly hurt, hides {@code whom} from aimed shots for a few seconds. */
+    private static IdentifiedAbility totality(EffectTarget whom) {
+        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.TOTALITY, new HealthThresholdTrigger(0.25f),
+                new ApplyEffectAction(new InvisibleTemplate(80), whom)));
     }
 
     private static IdentifiedAbility eclipse(int ticks, float radiusCells) {

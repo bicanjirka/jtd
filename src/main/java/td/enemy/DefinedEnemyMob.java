@@ -446,6 +446,8 @@ public final class DefinedEnemyMob implements EnemyMob {
         if (this.health.depleted()) {
             this.trace.observer().killed(attacker.origin(), result.overkill());
             this.kill();
+        } else if (result.critical()) {
+            this.stats.critSurvived();
         }
         return result;
     }
@@ -506,7 +508,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         }
         this.life.liveTick(this.motion.isOnBoard());
         this.jamFromTheBoard();
-        this.countAlliesNearby();
+        this.countAllies();
         if (this.ticksSinceLastHit < Integer.MAX_VALUE) {
             this.ticksSinceLastHit++;
         }
@@ -535,11 +537,16 @@ public final class DefinedEnemyMob implements EnemyMob {
     }
 
     /** Only for a mob whose traits read it. */
-    private void countAlliesNearby() {
-        if (this.stats.readsAllies()) {
-            this.stats.countAllies(this.life.isOnBoard()
-                    ? this.gameWorld.enemies().liveNear(this, TraitContext.ALLY_REACH_CELLS * this.gameWorld.getBoard().scale())
-                    : 0);
+    private void countAllies() {
+        if (!this.stats.readsAllies()) {
+            return;
+        }
+        if (this.life.isOnBoard()) {
+            this.stats.countAllies(
+                    this.gameWorld.enemies().liveNear(this, TraitContext.ALLY_REACH_CELLS * this.gameWorld.getBoard().scale()),
+                    this.gameWorld.enemies().liveBesides(this));
+        } else {
+            this.stats.countAllies(0, 0);
         }
     }
 

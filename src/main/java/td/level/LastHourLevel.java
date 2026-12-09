@@ -3,7 +3,9 @@ package td.level;
 import td.board.BoardGround;
 import td.board.BoardLight;
 import td.board.GroundMotif;
+import td.effect.CrackTemplate;
 import td.effect.EffectKind;
+import td.effect.HealTemplate;
 import td.effect.ShieldTemplate;
 import td.enemy.Ability;
 import td.enemy.AbilityTerm;
@@ -17,7 +19,9 @@ import td.enemy.HurtSpeedTrait;
 import td.enemy.IdentifiedAbility;
 import td.enemy.IdentifiedTrait;
 import td.enemy.ImmunityTrait;
+import td.enemy.KinFallenNearbyTrigger;
 import td.enemy.OnDeathTrigger;
+import td.enemy.OnFreezeTrigger;
 import td.enemy.PeriodicTrigger;
 import td.enemy.RadiusTarget;
 import td.enemy.Rank;
@@ -26,6 +30,7 @@ import td.enemy.RankedEnemy;
 import td.enemy.RewindAction;
 import td.enemy.SelfTarget;
 import td.enemy.SpawnEnemiesAction;
+import td.enemy.TemperedTrait;
 import td.path.PathColor;
 import td.path.Point;
 import td.path.smoothing.CornerSmoothing;
@@ -78,25 +83,47 @@ final class LastHourLevel {
                     .withStats(15f, 25f, 0f, 3f, 10f, 25f, 15f, 25f)
                     .withAdditionalAbilities(List.of(rewindAround(60))))
             .thenAt(Rank.CHAMPION, e -> e
-                    .withStats(20f, 30f, 0f, 4f, 10f, 25f, 20f, 30f)
+                    .withStats(20f, 30f, 0f, 4f, 10f, 60f, 20f, 30f)
                     .withAdditionalAbilities(List.of(rewindAround(80), IdentifiedAbility.anonymous(new Ability(
                             AbilityTerm.REWIND, new HealthThresholdTrigger(0.25f),
                             new RewindAction(40, new SelfTarget())).withCast(CastTime.focused(20))))))
             .build();
 
-    /** Glass: thick against every small hit, either type, and shattering under a crit. */
+    /**
+     * Glass: thick against every small hit, either type, shattering under a crit and cracking when frozen. As a
+     * Champion it hardens to the crits it lives through, and its shards shield the allies near it.
+     */
     private static final RankedEnemy GLASS_SENTINEL = RankedEnemy
             .startingAt(EnemyDefinition.of("glassSentinel", "Glass Sentinel", 156, 4, 0.8f, BodyArchetype.GLASS_SENTINEL)
                     .withDescription("Cut from the glass itself. A small hit only rings on it; a hard one shatters it.")
-                    .withStats(0f, 0f, 8f, 8f, 0f, -10f, -70f, 5f),
+                    .withStats(0f, 0f, 8f, 8f, 0f, -10f, -70f, 5f)
+                    .withIdentifiedAbilities(List.of(brittle(1))),
                     RankGrowth.stepped(230, 680, 2578, 6498).paying(5, 9, 24, 40))
             .thenAt(Rank.SOLDIER, e -> e.withPlating(15f).withInsulation(15f))
-            .thenAt(Rank.VETERAN, e -> e.withPlating(19f).withInsulation(19f))
-            .thenAt(Rank.ELITE, e -> e.withStats(25f, 25f, 23f, 23f, 0f, -20f, -60f, 30f))
-            .thenAt(Rank.CHAMPION, e -> e.withStats(60f, 60f, 25f, 25f, 0f, -40f, -50f, 70f))
+            .thenAt(Rank.VETERAN, e -> e
+                    .withPlating(19f)
+                    .withInsulation(19f)
+                    .withAdditionalAbilities(List.of(brittle(2))))
+            .thenAt(Rank.ELITE, e -> e
+                    .withStats(25f, 25f, 23f, 23f, 0f, -20f, -60f, 30f)
+                    .withAdditionalAbilities(List.of(brittle(3))))
+            .thenAt(Rank.CHAMPION, e -> e
+                    .withStats(60f, 60f, 25f, 25f, 0f, -40f, -50f, 70f)
+                    .withTraits(List.of(new TemperedTrait(15f, 6)))
+                    .withAdditionalAbilities(List.of(IdentifiedAbility.anonymous(new Ability(AbilityTerm.SHATTER,
+                            new OnDeathTrigger(), new ApplyEffectAction(new ShieldTemplate(500f, 100), new RadiusTarget(2.5f)))))))
             .build();
 
-    /** A brute of packed sand that runs faster as it is hurt and falls apart into Sandlings. */
+    /** Each freeze that lands cracks it {@code stacks} stacks deep. */
+    private static IdentifiedAbility brittle(int stacks) {
+        return IdentifiedAbility.named("brittle", new Ability(AbilityTerm.BRITTLE, new OnFreezeTrigger(),
+                new ApplyEffectAction(new CrackTemplate(stacks), new SelfTarget())));
+    }
+
+    /**
+     * A brute of packed sand that runs faster as it is hurt and falls apart into Sandlings; as a Champion, the sand of
+     * every Sandling that falls near it heals it.
+     */
     private static final RankedEnemy REAVER = RankedEnemy
             .startingAt(EnemyDefinition.of("sandReaver", "Sand Reaver", 110, 6, 1.28f, BodyArchetype.REAVER)
                     .withDescription("Sand packed hard into a brute. It runs faster as it is hurt, and when it falls, "
@@ -120,9 +147,10 @@ final class LastHourLevel {
                     .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.DAZED))))
                     .withAdditionalAbilities(List.of(panicShield(390f))))
             .thenAt(Rank.CHAMPION, e -> e
-                    .withStats(55f, 40f, 10f, 6f, 25f, 0f, 100f, 50f)
+                    .withStats(55f, 40f, 10f, 6f, 25f, 60f, 100f, 50f)
                     .withAdditionalTraits(List.of(IdentifiedTrait.named("hurtSpeed", new HurtSpeedTrait(1.9f))))
-                    .withAdditionalAbilities(List.of(panicShield(656f))))
+                    .withAdditionalAbilities(List.of(panicShield(656f), IdentifiedAbility.anonymous(new Ability(AbilityTerm.REAP,
+                            new KinFallenNearbyTrigger("sandling", 3f), new ApplyEffectAction(new HealTemplate(10f, 20), new SelfTarget()))))))
             .build();
 
     /** A shield that holds until broken, once it is badly wounded. */

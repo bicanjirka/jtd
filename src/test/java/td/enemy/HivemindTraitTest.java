@@ -21,7 +21,7 @@ class HivemindTraitTest {
     private static float armorWith(int alliesNearby) {
         HivemindTrait trait = new HivemindTrait(PER_ALLY, MOST);
         StatSheet sheet = new StatSheet(BaseStats.defaults(EnemyStat.class),
-                accumulator -> trait.modifiers(new TraitContext(1f, alliesNearby)).applyTo(accumulator));
+                accumulator -> trait.modifiers(new TraitContext(1f, alliesNearby, 0, 0)).applyTo(accumulator));
         return sheet.value(EnemyStat.ARMOR);
     }
 

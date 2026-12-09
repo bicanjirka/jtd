@@ -3,6 +3,7 @@ package td.level;
 import td.board.BoardGround;
 import td.board.BoardLight;
 import td.board.GroundMotif;
+import td.effect.Cleanse;
 import td.enemy.Ability;
 import td.enemy.AbilitySpawnShape;
 import td.enemy.AbilityTerm;
@@ -50,7 +51,7 @@ final class StormRidgeLevel {
 
     /**
      * A slow cloud that bursts into rain when it dies, and from Elite leaves rain behind it that heals. As a Champion
-     * its drops are heavier instead of more.
+     * its drops are heavier instead of more, and its rain puts out fires.
      */
     private static final RankedEnemy RAINCLOUD = RankedEnemy
             .startingAt(EnemyDefinition.of("raincloud", "Raincloud", 100, 2, 0.9f, BodyArchetype.RAINCLOUD)
@@ -67,11 +68,15 @@ final class StormRidgeLevel {
                     .withAdditionalAbilities(List.of(IdentifiedAbility.named("rain", new Ability(AbilityTerm.HEALING_POOL,
                             new PeriodicTrigger(60), LeaveZoneAction.healingGround(0.8f, 80, 2f))))))
             .thenAt(Rank.CHAMPION, e -> e
-                    .withStats(0f, 90f, 0f, 12f, 25f, 0f, 0f, 70f)
-                    .withAdditionalAbilities(List.of(heavyDownpour(12))))
+                    .withStats(0f, 90f, 0f, 12f, 25f, 40f, 0f, 70f)
+                    .withAdditionalAbilities(List.of(heavyDownpour(12), IdentifiedAbility.named("rain", new Ability(AbilityTerm.DOWNPOUR,
+                            new PeriodicTrigger(60), LeaveZoneAction.rain(0.8f, 80, 2f))))))
             .build();
 
-    /** A whirlwind that shoves the enemies beside it further along the lane, harder with rank. */
+    /**
+     * A whirlwind that shoves the enemies beside it further along the lane, harder with rank; as a Champion its gust
+     * also lifts their slows.
+     */
     private static final RankedEnemy GALE = RankedEnemy
             .startingAt(EnemyDefinition.of("gale", "Gale", 120, 3, 1.4f, BodyArchetype.GALE)
                     .withDescription("The wind at the storm's back. Whatever walks beside it walks faster than it should.")
@@ -85,7 +90,10 @@ final class StormRidgeLevel {
             .thenAt(Rank.ELITE, e -> e
                     .withStats(15f, 35f, 0f, 0f, 30f, 30f, 0f, 40f)
                     .withAdditionalAbilities(List.of(gust(1.8f, 1.6f))))
-            .thenAt(Rank.CHAMPION, e -> e.withAdditionalAbilities(List.of(gust(2.0f, 2.0f))))
+            .thenAt(Rank.CHAMPION, e -> e
+                    .withStats(25f, 50f, 0f, 0f, 30f, 60f, 0f, 40f)
+                    .withAdditionalAbilities(List.of(gust(AbilityTerm.UPDRAFT,
+                            new ShoveAlliesAction(2.0f, 2.0f).lifting(Cleanse.slows())))))
             .build();
 
     private static final CornerSmoothing SMOOTHING = CornerSmoothing.arc(0.4, 10);
@@ -152,15 +160,21 @@ final class StormRidgeLevel {
                 new SpawnEnemiesAction("raindrop", AbilitySpawnShape.brood(drops, 1f, 1f), false)));
     }
 
-    /** The same burst of heavier drops, which pay nothing, since a drop pays a Grunt's bounty whatever its health. */
+    /**
+     * The same burst of heavier drops, which pay nothing, since a drop pays its rank's bounty whatever its health. The
+     * drops already climb their own ladder with the cloud, so a little extra weight keeps them minions.
+     */
     private static IdentifiedAbility heavyDownpour(int drops) {
         return IdentifiedAbility.named("downpour", new Ability(AbilityTerm.BROOD, new OnDeathTrigger(),
-                new SpawnEnemiesAction("raindrop", AbilitySpawnShape.brood(drops, 8f, 0f), false)));
+                new SpawnEnemiesAction("raindrop", AbilitySpawnShape.brood(drops, 1.5f, 0f), false)));
     }
 
     /** Every four seconds, shoves the enemies within {@code reachCells} {@code distanceCells} further along. */
     private static IdentifiedAbility gust(float reachCells, float distanceCells) {
-        return IdentifiedAbility.named("gust", new Ability(AbilityTerm.GUST, new PeriodicTrigger(80),
-                new ShoveAlliesAction(reachCells, distanceCells)).withCast(CastTime.walking(20)));
+        return gust(AbilityTerm.GUST, new ShoveAlliesAction(reachCells, distanceCells));
+    }
+
+    private static IdentifiedAbility gust(AbilityTerm term, ShoveAlliesAction shove) {
+        return IdentifiedAbility.named("gust", new Ability(term, new PeriodicTrigger(80), shove).withCast(CastTime.walking(20)));
     }
 }

@@ -16,6 +16,8 @@ import td.enemy.HivemindTrait;
 import td.enemy.HurtSpeedTrait;
 import td.enemy.IdentifiedAbility;
 import td.enemy.IdentifiedTrait;
+import td.enemy.LeaveZoneAction;
+import td.enemy.OnDeathTrigger;
 import td.enemy.OnDodgeTrigger;
 import td.enemy.OnceTrigger;
 import td.enemy.PeriodicTrigger;
@@ -25,6 +27,7 @@ import td.enemy.RankGrowth;
 import td.enemy.RankedEnemy;
 import td.enemy.SelfTarget;
 import td.enemy.SpawnEnemiesAction;
+import td.enemy.WholeHiveTrait;
 import td.path.PathColor;
 import td.path.Point;
 import td.path.smoothing.CornerSmoothing;
@@ -47,24 +50,33 @@ final class AmberHiveLevel {
     private static final int STARTING_CREDITS = 80;
     private static final int STARTING_LIVES = 5;
 
-    /** A Walker that never walks alone: tougher for every ally beside it. */
+    /** A Walker that never walks alone: tougher for every ally beside it, and as a Champion its death rouses them. */
     private static final RankedEnemy DRONE = EnemyCatalog.builtIn().ranked("walker").cloneAs("drone",
-            simple -> simple
-                    .withDisplayName("Drone")
-                    .withArchetype(BodyArchetype.DRONE)
-                    .withDescription("A worker of the hive. Never alone, and never as weak as it looks.")
-                    .withAdditionalTraits(List.of(IdentifiedTrait.named("hivemind", new HivemindTrait(4f, 10)))));
+            (rank, simple) -> {
+                EnemyDefinition drone = simple
+                        .withDisplayName("Drone")
+                        .withArchetype(BodyArchetype.DRONE)
+                        .withDescription("A worker of the hive. Never alone, and never as weak as it looks.")
+                        .withAdditionalTraits(List.of(IdentifiedTrait.named("hivemind", new HivemindTrait(4f, 10))));
+                return rank == Rank.CHAMPION ? drone.withAdditionalAbilities(List.of(IdentifiedAbility.named("alarm",
+                        new Ability(AbilityTerm.ALARM_PHEROMONE, new OnDeathTrigger(),
+                                new ApplyEffectAction(new SprintTemplate(60), new RadiusTarget(2.5f)))))) : drone;
+            });
 
-    /** A slow, thick-shelled drone that hardens far more in company. */
+    /** A slow, thick-shelled drone that hardens far more in company, and as a Champion in the company of the whole wave. */
     private static final RankedEnemy HIVE_GUARD = EnemyCatalog.builtIn().ranked("walker").cloneAs("hiveGuard",
-            simple -> simple
-                    .withDisplayName("Hive Guard")
-                    .withArchetype(BodyArchetype.HIVE_GUARD)
-                    .withDescription("A beetle in amber chitin. Alone it is slow; in a crowd it is a wall.")
-                    .withHealthAndPrice(Math.round(simple.baseHealth() * 2.8f), simple.price() * 2)
-                    .withBaseSpeed(simple.baseSpeed() / 2f)
-                    .withPlating(5f)
-                    .withAdditionalTraits(List.of(IdentifiedTrait.named("hivemind", new HivemindTrait(9f, 10)))));
+            (rank, simple) -> {
+                EnemyDefinition guard = simple
+                        .withDisplayName("Hive Guard")
+                        .withArchetype(BodyArchetype.HIVE_GUARD)
+                        .withDescription("A beetle in amber chitin. Alone it is slow; in a crowd it is a wall.")
+                        .withHealthAndPrice(Math.round(simple.baseHealth() * 2.8f), simple.price() * 2)
+                        .withBaseSpeed(simple.baseSpeed() / 2f)
+                        .withPlating(5f);
+                return rank == Rank.CHAMPION
+                        ? guard.withTenacity(60f).withAdditionalTraits(List.of(IdentifiedTrait.named("hivemind", new WholeHiveTrait(9f))))
+                        : guard.withAdditionalTraits(List.of(IdentifiedTrait.named("hivemind", new HivemindTrait(9f, 10))));
+            });
 
     /**
      * The hive's Menders: from Veteran they also ward the allies near them with a shield that takes every damage type,
@@ -84,7 +96,10 @@ final class AmberHiveLevel {
                 };
             });
 
-    /** What a cocoon breaks open into: quick and nimble, faster still once it is hurt. */
+    /**
+     * What a cocoon breaks open into: quick and nimble, faster still once it is hurt; as a Champion its sting stays in the
+     * ground where it falls.
+     */
     private static final RankedEnemy HORNET = RankedEnemy
             .startingAt(EnemyDefinition.of("hornet", "Hornet", 69, 3, 2.0f, BodyArchetype.HORNET)
                     .withDescription("What the cocoon was keeping. It does not walk the coil; it flies it.")
@@ -103,6 +118,10 @@ final class AmberHiveLevel {
             .thenAt(Rank.ELITE, e -> e
                     .withStats(40f, 40f, 0f, 0f, 65f, 25f, -30f, 30f)
                     .withAdditionalTraits(List.of(IdentifiedTrait.named("hurtSpeed", new HurtSpeedTrait(2.2f)))))
+            .thenAt(Rank.CHAMPION, e -> e
+                    .withStats(55f, 55f, 0f, 0f, 75f, 40f, -30f, 30f)
+                    .withAdditionalAbilities(List.of(IdentifiedAbility.named("deathSting", new Ability(AbilityTerm.DEATH_STING,
+                            new OnDeathTrigger(), LeaveZoneAction.jammingField(1.2f, 0.4f, 0.8f))))))
             .build();
 
     /** A larva left to walk long enough: still, armored and soft to a crit, and hatching unless it is broken open. */

@@ -50,6 +50,17 @@ public class EnemyRoster implements EnemyRegistry, EnemySpawner {
         return near;
     }
 
+    /** How many targetable mobs other than {@code around} are on the board, wherever they stand; copies nothing. */
+    public int liveBesides(EnemyPosition around) {
+        int live = 0;
+        for (EnemyMob other : this.enemies) {
+            if (other != around && other.validTarget()) {
+                live++;
+            }
+        }
+        return live;
+    }
+
     /** Whether a mob of {@code definitionId} other than {@code except} is not dead yet, waiting to enter included. */
     public boolean anyAlive(String definitionId, EnemyMob except) {
         for (EnemyMob other : this.enemies) {
