@@ -181,8 +181,6 @@ final class PerkPictograms {
             Map.entry("obelisk.knell", "F M12 3.2C8.4 3.2 6.2 6.2 6.2 9.6V14L4 16.8V17.6H20V16.8L17.8 14V9.6C17.8 6.2 15.6 3.2 12 3.2Z ; F O12 19.6 2.2 ; S M12 3.2V1.8 ; S M2 6.4C2.8 4.6 3.8 3.4 5.2 2.6 M22 6.4C21.2 4.6 20.2 3.4 18.8 2.6"),
             // Deep Toll
             Map.entry("obelisk.deep_toll", "=effect.toll"),
-            // Deep Pull II
-            Map.entry("obelisk.deep_pull_2", "=obelisk.deep_pull"),
             // Swift Shadow
             Map.entry("obelisk.swift_shadow", "=tower.sundial"),
             // Lantern

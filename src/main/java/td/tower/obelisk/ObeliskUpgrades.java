@@ -49,14 +49,11 @@ public final class ObeliskUpgrades {
             .withModifiers(TowerModifiers.range(0.3f))
             .inTier(2);
 
-    private static final UpgradeNode KNELL = UpgradeNode.of("obelisk.knell", "Knell", 100)
+    private static final UpgradeNode KNELL = UpgradeNode.of("obelisk.knell", "Knell", 30)
             .inTier(3);
-    private static final UpgradeNode DEEP_TOLL = UpgradeNode.of("obelisk.deep_toll", "Deep Toll", 100)
+    private static final UpgradeNode DEEP_TOLL = UpgradeNode.of("obelisk.deep_toll", "Deep Toll", 30)
             .inTier(3);
-    private static final UpgradeNode DEEP_PULL_2 = UpgradeNode.of("obelisk.deep_pull_2", "Deep Pull II", 55)
-            .withModifiers(TowerModifiers.dragPerToll(0.02f))
-            .inTier(3);
-    private static final UpgradeNode SWIFT_SHADOW = UpgradeNode.of("obelisk.swift_shadow", "Swift Shadow", 20)
+    private static final UpgradeNode SWIFT_SHADOW = UpgradeNode.of("obelisk.swift_shadow", "Swift Shadow", 5)
             .after(SUNDIAL)
             .inTier(3);
 
@@ -64,12 +61,12 @@ public final class ObeliskUpgrades {
             List.of(UpgradeTier.open(),
                     UpgradeTier.gated(60).withMechanics(),
                     UpgradeTier.gated(120).withBonus(TowerModifiers.damage(HUM_POINTS)),
-                    UpgradeTier.gated(200),
+                    UpgradeTier.gated(200).withBonus(TowerModifiers.drag(0.1f)),
                     UpgradeTier.gated(500)),
             List.of(WIDE_FIELD, HUM,
                     SUNDIAL, WARD, QUICK_TOLL, DEEP_PULL,
                     BURDEN, GRAVITY, UMBRA, DEEP_SHADOW, WIDE_FIELD_2,
-                    KNELL, DEEP_TOLL, DEEP_PULL_2, SWIFT_SHADOW),
+                    KNELL, DEEP_TOLL, SWIFT_SHADOW),
             List.of(UpgradeCluster.of("The stone", BURDEN, GRAVITY, UMBRA),
                     UpgradeCluster.of("Payoff", KNELL, DEEP_TOLL)));
 
