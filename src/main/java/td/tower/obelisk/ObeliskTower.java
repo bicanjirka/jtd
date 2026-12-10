@@ -74,7 +74,8 @@ public final class ObeliskTower implements TowerKind {
     private static final double SHADOW_START_RADIANS = Math.PI / 4;
 
     public static final TowerBaseStats BASE = new TowerBaseStats(DAMAGE_POINTS, RANGE, 0)
-            .with(TowerStat.TOLL_PACE, TOLL_PACE_TICKS).with(TowerStat.DRAG_PER_TOLL, DRAG_PER_TOLL);
+            .with(TowerStat.DRAG, BASE_DRAG).with(TowerStat.TOLL_PACE, TOLL_PACE_TICKS)
+            .with(TowerStat.DRAG_PER_TOLL, DRAG_PER_TOLL);
 
     private final TowerSite site;
     private final EnemyRegistry enemies;
@@ -83,7 +84,7 @@ public final class ObeliskTower implements TowerKind {
     private final ShotArming arming;
     private final TowerHits hits;
     private final OwnedMechanics<ObeliskMechanic> mechanics;
-    private final ObeliskSheet sheet = new ObeliskSheet(TowerFactory.Type.OBELISK.displayName(), BASE_DRAG);
+    private final ObeliskSheet sheet = new ObeliskSheet(TowerFactory.Type.OBELISK.displayName());
     private ObeliskFight fight = ObeliskFight.ready();
     // Built anew as each turn starts, so a wave's end leaves it where it stopped: the look draws it there.
     private SonarSweep shadow = SonarSweep.perRevolution(1, TickRate.TICKS_PER_SECOND);
@@ -207,7 +208,8 @@ public final class ObeliskTower implements TowerKind {
      */
     private void holdInside(EnemyMob enemy, ObeliskSpec spec, int ticksInside) {
         float drag = Math.min(spec.dragCap(),
-                BASE_DRAG + this.published.stats().value(TowerStat.DRAG_PER_TOLL) * enemy.effectStacks(EffectKind.TOLL));
+                this.published.stats().value(TowerStat.DRAG)
+                        + this.published.stats().value(TowerStat.DRAG_PER_TOLL) * enemy.effectStacks(EffectKind.TOLL));
         this.hits.apply(enemy, sink -> Effect.dragged(drag, LINGER_TICKS, sink));
         if (spec.silences()) {
             this.hits.apply(enemy, sink -> Effect.silenced(LINGER_TICKS, sink));

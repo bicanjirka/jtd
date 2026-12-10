@@ -133,6 +133,10 @@ public final class TowerModifiers {
         return flat(TowerStat.TOLL_PACE, ticks);
     }
 
+    public static StatModifiers<TowerStat> drag(float share) {
+        return flat(TowerStat.DRAG, share);
+    }
+
     public static StatModifiers<TowerStat> dragPerToll(float share) {
         return flat(TowerStat.DRAG_PER_TOLL, share);
     }

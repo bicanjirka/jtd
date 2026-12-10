@@ -4,7 +4,6 @@ import td.damage.DamageType;
 import td.effect.EffectKind;
 import td.stat.StatBreakdown;
 import td.stat.StatPart;
-import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.AppliedEffect;
 import td.tower.AttackRows;
@@ -26,12 +25,10 @@ final class ObeliskSheet implements TowerSheetContent {
             + "ones included.", "all in range");
 
     private final String name;
-    private final float baseDrag;
 
-    /** The sheet of the Obelisk called {@code name}, whose field drags by {@code baseDrag} before any Toll. */
-    public ObeliskSheet(String name, float baseDrag) {
+    /** The sheet of the Obelisk called {@code name}. */
+    public ObeliskSheet(String name) {
         this.name = name;
-        this.baseDrag = baseDrag;
     }
 
     @Override
@@ -59,7 +56,6 @@ final class ObeliskSheet implements TowerSheetContent {
     public List<AppliedEffect> baseApplies() {
         return List.of(new AppliedEffect(EffectKind.DRAGGED, List.of(new AppliedEffect.Source(this.name,
                 TermText.of("enemies inside gain ").plus(EffectKind.DRAGGED)
-                        .plus(" of " + TermNumbers.percent(this.baseDrag)
-                                + ", deeper with every stack of ").plus(EffectKind.TOLL)))));
+                        .plus(", deeper with every stack of ").plus(EffectKind.TOLL)))));
     }
 }

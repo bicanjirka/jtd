@@ -198,6 +198,21 @@ class ObeliskTowerTest {
     }
 
     @Test
+    void anEnemyWithNoTollIsDraggedByTheTowersDrag() {
+        ComposedTower<ObeliskTower> plain = this.obelisk();
+        ComposedTower<ObeliskTower> deeper = TowerFixtures.buffed(TowerFixtures.obelisk(this.board, 12, 12), this.board,
+                TowerModifiers.drag(0.2f));
+        FakeEnemyMob atPlain = FakeEnemyMob.at(plain.getX(), plain.getY());
+        FakeEnemyMob atDeeper = FakeEnemyMob.at(deeper.getX(), deeper.getY());
+        this.spawn(atPlain, atDeeper);
+
+        plain.doTick(1);
+        deeper.doTick(1);
+
+        assertThat(dragOn(atDeeper) - dragOn(atPlain)).isCloseTo(0.2f, within(0.0001f));
+    }
+
+    @Test
     void theDragDeepensByItsShareForEveryStackOfToll() {
         ComposedTower<ObeliskTower> tower = this.obelisk();
         FakeEnemyMob fresh = FakeEnemyMob.at(tower.getX(), tower.getY());

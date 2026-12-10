@@ -104,6 +104,9 @@ public enum TowerStat implements StatKey, StatTerm {
             StatGroup.EFFECTS, Shows.OFF_DEFAULT, false),
     TOLL_PACE(0f, 1f, Float.MAX_VALUE, StatUnit.TICKS, "Toll pace", "Toll pace", StatDirection.LOWER,
             StatGroup.EFFECTS, Shows.OFF_DEFAULT, false),
+    /** The share of its speed the field takes from an enemy that holds no Toll. */
+    DRAG(0f, 0f, 1f, StatUnit.PERCENT, "Drag", "Drag", StatDirection.HIGHER,
+            StatGroup.EFFECTS, Shows.OFF_DEFAULT, false),
     DRAG_PER_TOLL(0f, 0f, 1f, StatUnit.PERCENT, "Drag/Toll", "Drag per Toll", StatDirection.HIGHER,
             StatGroup.EFFECTS, Shows.OFF_DEFAULT, false),
     REVEAL_TIME(0f, 0f, Float.MAX_VALUE, StatUnit.TICKS, "Reveal time", "Reveal time", StatDirection.HIGHER,
@@ -261,6 +264,7 @@ public enum TowerStat implements StatKey, StatTerm {
             case BUFF_DURATION -> TermText.of("how long its own timed buffs last, as a share of the usual");
             case FREEZE_DURATION -> TermText.format("how long a {} it causes lasts", EffectKind.FREEZE);
             case TOLL_PACE -> TermText.format("how long an enemy inside takes to build a stack of {}", EffectKind.TOLL);
+            case DRAG -> TermText.format("the {} its field puts on every enemy inside", EffectKind.DRAGGED);
             case DRAG_PER_TOLL -> TermText.format("how much deeper its {} grows for each stack of {}", EffectKind.DRAGGED,
                     EffectKind.TOLL);
             case REVEAL_TIME -> TermText.format("how long an enemy keeps the {} its light gives once it leaves",

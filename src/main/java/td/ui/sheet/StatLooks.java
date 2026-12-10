@@ -98,7 +98,7 @@ final class StatLooks {
             case BUFF_DURATION -> StatLook.toned(Glyph.FILLED_DIAMOND, Palette.TERM_FRAME_TOWER_BUFF);
             case FREEZE_DURATION -> StatLook.face(TermLooks.faceOf(EffectKind.FREEZE));
             case TOLL_PACE -> StatLook.face(TermLooks.faceOf(EffectKind.TOLL));
-            case DRAG_PER_TOLL -> StatLook.face(TermLooks.faceOf(EffectKind.DRAGGED));
+            case DRAG, DRAG_PER_TOLL -> StatLook.face(TermLooks.faceOf(EffectKind.DRAGGED));
             case REVEAL_TIME -> StatLook.face(TermLooks.faceOf(EffectKind.REVEALED));
             case PROJECTILE_SPEED, PROJECTILE_SIZE -> StatLook.plain(Glyph.COMET);
             case NEST_CAPACITY -> StatLook.plain(Glyph.PIP);
