@@ -128,6 +128,14 @@ unnecessary, and every mutation lands on a deterministic tick boundary.
   the same way while the EDT mutates the world directly. If recorded human sessions become a goal,
   this stops being indirection and starts being the feature - do it then, and not before.
 
+### No budget times the side panels
+
+**Where:** `td.PerformanceHarness` times ticks, frame builds and board paint. What the render pulse has the EDT do for
+the side panels (`TowerDefense.repaintPublishedFrame`) and their paint it never runs: a Mortar's Upgrades panel once took
+14 ms a pulse and no gate saw it.
+**Approach:** with a tower of each type selected in turn, time `PanelUpgradeTree.refresh` and the Info pane's sheet on
+the EDT, beside the paint, against a budget of their own.
+
 ## Levels
 
 ### The late game is over-supplied: the order of work
