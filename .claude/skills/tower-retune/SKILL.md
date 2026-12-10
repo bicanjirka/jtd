@@ -291,3 +291,13 @@ the tower's `StrategyBuilds` names and `docs/CONTENT.md`; then
   before it; a look that draws for every enemy dedupes across lights and drops detail when a frame is crowded.
 - **Shell.** A large Python heredoc with quotes can break the Bash tool: write the script to a file in the scratchpad
   with the Write tool and run it. Files are CRLF: normalise before matching and write back with CRLF.
+
+## Lessons from the Obelisk's retune
+
+- **Allow for how much path a range covers.** The bench's lane is straight and passed once, so it overrates a short
+  range. A real level's path in reach against the lane's, over the five best cells of each level but Labyrinth: 2.35
+  times at 1.5 to 2 cells, 2.6 at 2.2, 2.95 at 3.2, 3.1 at 3.5, 3.5 at 4.5. Divide a tower's ratio to the Sniper by
+  the Sniper's figure over its own, each at its range in that tier: about 1.3 for the Obelisk (1.5 at Tier I) and 1.2
+  for the Scorcher.
+- **Judge a support pick among other towers, not by its alone columns.** Put the same team into `StrategyTeams` once
+  for each member of the cluster (scratch, never committed) and compare what the teams hold.
