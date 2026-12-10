@@ -9,7 +9,7 @@ package td.ui.render;
  * @param share   how far through it is, 0 to 1, or how strong
  */
 public record VigilDraw(Piece piece, float x, float y, float reach, double heading, float share, float seconds, float alpha)
-        implements BossDraw {
+        implements VigilBossDraw {
 
     /** What it is, and what its share counts. */
     public enum Piece {

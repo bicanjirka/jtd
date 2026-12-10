@@ -5,5 +5,7 @@ public enum TraitInput {
     /** {@link TraitContext#alliesNearby()} and {@link TraitContext#alliesOnBoard()}. */
     ALLIES,
     /** {@link TraitContext#effects()}. */
-    EFFECTS
+    EFFECTS,
+    /** {@link TraitContext#farmed()}. */
+    FARMED
 }

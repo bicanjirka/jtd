@@ -32,6 +32,17 @@ final class BossShapes {
         return polygon(corners);
     }
 
+    /** A sliver from {@code (x0, y0)} to {@code (x1, y1)}, {@code wide} in its middle and sharp at both ends. */
+    static Path2D.Double sliver(double x0, double y0, double x1, double y1, double wide) {
+        double length = Math.max(1e-6, Math.hypot(x1 - x0, y1 - y0));
+        double nx = -(y1 - y0) / length * wide / 2;
+        double ny = (x1 - x0) / length * wide / 2;
+        double mx = (x0 + x1) / 2;
+        double my = (y0 + y1) / 2;
+        return polygon(new double[] {x0, y0}, new double[] {mx + nx, my + ny}, new double[] {x1, y1},
+                new double[] {mx - nx, my - ny});
+    }
+
     /** A number from 0 to 1 that only {@code k} decides. */
     static double noise(int k) {
         double value = Math.sin(k * 12.9898 + 4.1) * 43758.5453;

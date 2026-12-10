@@ -13,7 +13,7 @@ import java.util.List;
  * @param turn the way the first stands, in radians
  */
 public record VigilCandlesDraw(float x, float y, float ring, float size, float tall, float turn, List<VigilFlame> flames,
-                               float seconds, float alpha, boolean behind) implements BossDraw {
+                               float seconds, float alpha, boolean behind) implements VigilBossDraw {
 
     public VigilCandlesDraw {
         flames = List.copyOf(flames);

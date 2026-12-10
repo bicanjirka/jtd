@@ -6,7 +6,7 @@ package td.ui.render;
  * @param reach how far it goes at its most, in board pixels
  * @param share how far along or how full it is, 0 to 1
  */
-public record WinterDraw(Piece piece, float x, float y, float reach, float share, float alpha) implements BossDraw {
+public record WinterDraw(Piece piece, float x, float y, float reach, float share, float alpha) implements LongWinterBossDraw {
 
     /** What of it. */
     public enum Piece {

@@ -108,8 +108,8 @@ public enum EffectKind implements Term {
     RESOLVE("Resolve", EffectRule.of(EffectCategory.BUFF).countingUpTo(100)
             .perStack(EnemyStat.PHYSICAL_DAMAGE_TAKEN, -0.01f).perStack(EnemyStat.MAGIC_DAMAGE_TAKEN, -0.01f)
             .helpsCarrier()),
-    /** Far harder to hit, for good. */
-    EN_GARDE("En Garde", EffectRule.of(EffectCategory.BUFF).perStack(EnemyStat.AGILITY, 100f).helpsCarrier()),
+    /** Far harder to hit, for good: each stance it takes adds a stack. */
+    EN_GARDE("En Garde", EffectRule.of(EffectCategory.BUFF).countingUpTo(100).perStack(EnemyStat.AGILITY, 100f).helpsCarrier()),
     /**
      * On its knees: it neither moves nor acts, and as the time runs out it is healed. Nothing makes it longer or shorter,
      * or breaks it but death.

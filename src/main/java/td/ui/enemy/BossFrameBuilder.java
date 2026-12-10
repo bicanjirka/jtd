@@ -27,7 +27,8 @@ final class BossFrameBuilder {
             EnemyLook.CITADEL, new CitadelFrameBuilder(),
             EnemyLook.LONG_WINTER, new LongWinterFrameBuilder(),
             EnemyLook.MONOLITH, new MonolithFrameBuilder(),
-            EnemyLook.VIGIL, new VigilFrameBuilder());
+            EnemyLook.VIGIL, new VigilFrameBuilder(),
+            EnemyLook.UNTOUCHABLE, new UntouchableFrameBuilder());
 
     private static final int WAVE_TICKS = MomentLength.SLOW.ticks();
     /** A moment's second wave leaves this much later. */

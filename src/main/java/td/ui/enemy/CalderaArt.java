@@ -3,7 +3,10 @@ package td.ui.enemy;
 import td.ui.paint.Easing;
 import td.ui.paint.Glows;
 import td.ui.paint.Stamps;
+import td.ui.render.CalderaBossDraw;
+import td.ui.render.CalderaCrustDraw;
 import td.ui.render.CalderaDraw;
+import td.ui.render.CalderaTrailDraw;
 import td.util.ThreadConfined;
 
 import java.awt.Color;
@@ -48,6 +51,14 @@ final class CalderaArt {
     }
 
     private CalderaArt() {
+    }
+
+    static void paintOf(Graphics2D g2, CalderaBossDraw draw) {
+        switch (draw) {
+            case CalderaDraw caldera -> paint(g2, caldera);
+            case CalderaCrustDraw crust -> CalderaCrustArt.paint(g2, crust);
+            case CalderaTrailDraw trail -> CalderaTrailArt.paint(g2, trail);
+        }
     }
 
     static void paint(Graphics2D g2, CalderaDraw draw) {

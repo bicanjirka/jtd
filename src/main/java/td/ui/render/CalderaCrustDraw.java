@@ -14,7 +14,7 @@ package td.ui.render;
  * @param alpha   {@code 1} in full view
  */
 public record CalderaCrustDraw(Layer layer, float x, float y, float radius, double heading, float open, float risen,
-                               float cold, boolean erupted, float alpha) implements BossDraw {
+                               float cold, boolean erupted, float alpha) implements CalderaBossDraw {
 
     /** Where a plate is: standing behind the boss or before it, or lying round it with all the others. */
     public enum Layer { BEHIND, BEFORE, LYING }

@@ -31,6 +31,7 @@ import td.ui.sheet.EnemyStatText;
 import td.ui.sheet.TowerSheetCache;
 import td.ui.sheet.TowerSheetText;
 import td.ui.tower.ProjectileFrameBuilder;
+import td.ui.tower.TowerCutFrameBuilder;
 import td.ui.tower.TowerEffectFrameBuilder;
 import td.ui.tower.TowerGlowFrameBuilder;
 import td.ui.tower.TowerSelection;
@@ -153,9 +154,10 @@ public final class BoardRenderer {
                         this.sheetCache)));
 
         List<TowerSpriteDraw> sprites = spriteFrameBuilder.build();
+        List<PlacedDraw> cuts = TowerCutFrameBuilder.build(this.world, sprites, gameTime, interpolationAlpha);
         List<PlacedDraw> numbers = this.damageNumbers.placed(board.scale(), interpolationAlpha, animationSeconds);
         List<BoardDraw> scene = scene(board.scale(), sprites, enemyFrameBuilder.placed(), zones,
-                effectFrameBuilder.build(), spriteFrameBuilder.departures(), projectileFrameBuilder.build(), numbers);
+                effectFrameBuilder.build(), cuts, spriteFrameBuilder.departures(), projectileFrameBuilder.build(), numbers);
         return new RenderFrame(board.scale(), board.maxX(), board.maxY(), cells, zones, pathMarkers, scene,
                 enemySheet, towerSheet, CellFrameBuilder.grid(level.cells(), this.cellGridShown), level.ground(),
                 shadowsOf(sprites), this.lightClock.next(effectFrameBuilder.nukeFlashes(), animationSeconds),
@@ -167,7 +169,7 @@ public final class BoardRenderer {
      * tower's ground before an enemy's ring, an enemy before what a tower does to it, a tower before what moves at it.
      */
     private static List<BoardDraw> scene(int scale, List<TowerSpriteDraw> sprites, List<PlacedDraw> enemies,
-            List<ZonePatchDraw> zones, List<PlacedDraw> effects, List<PlacedDraw> departures,
+            List<ZonePatchDraw> zones, List<PlacedDraw> effects, List<PlacedDraw> cuts, List<PlacedDraw> departures,
             List<ProjectileDraw> projectiles, List<PlacedDraw> numbers) {
         List<PlacedDraw> placed = new ArrayList<>(sprites.size() * 3 + enemies.size() + effects.size()
                 + departures.size() + projectiles.size() + numbers.size());
@@ -186,6 +188,7 @@ public final class BoardRenderer {
         }
         ZoneFrameBuilder.placeStanding(zones, scale, placed);
         placed.addAll(effects);
+        placed.addAll(cuts);
         placed.addAll(departures);
         for (ProjectileDraw projectile : projectiles) {
             placed.add(PlacedDraw.of(projectile, footOf(projectile)));

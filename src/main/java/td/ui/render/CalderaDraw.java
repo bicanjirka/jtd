@@ -12,7 +12,7 @@ package td.ui.render;
  * @param alpha   {@code 1} in full view
  */
 public record CalderaDraw(Piece piece, float x, float y, float reach, double heading, float share, float seconds,
-                          float alpha) implements BossDraw {
+                          float alpha) implements CalderaBossDraw {
 
     /** What burns. */
     public enum Piece {

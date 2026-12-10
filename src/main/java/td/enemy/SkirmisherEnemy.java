@@ -2,6 +2,7 @@ package td.enemy;
 
 import td.board.BoardMood;
 import td.board.Darkness;
+import td.effect.AgilityShieldTemplate;
 import td.effect.EffectKind;
 import td.effect.EnGardeTemplate;
 import td.effect.InvisibleTemplate;
@@ -13,7 +14,9 @@ import java.util.List;
  * The Skirmisher ({@code skirmisher}): nimble enough to dodge aimed shots and hard to catch cleanly, so crits land
  * softer on it and slows slip off it sooner; from Soldier it sprints off after every dodge, from Elite it gets harder
  * to hit the more it is hurt, and as a Champion it vanishes for a moment after every dodge and, once badly hurt, stands
- * still to take a stance that leaves it far harder to hit. Its boss is the Untouchable, at half a Champion's pace.
+ * still to take a stance that leaves it far harder to hit. Its boss is the Untouchable, at half a Champion's pace:
+ * it farms agility instead, by walking and by taking its stance again and again, and that agility hastens it, shields
+ * it and at last cuts off the towers that hurt it most.
  */
 final class SkirmisherEnemy {
 
@@ -45,13 +48,24 @@ final class SkirmisherEnemy {
                 .thenBoss(270, e -> e
                         .withDisplayName("Skirmisher, the Untouchable")
                         .withArchetype(BodyArchetype.UNTOUCHABLE)
-                        .withHealthAndPrice(4500, 90)
+                        .withHealthAndPrice(18_000, 90)
                         .withBaseSpeed(0.8f)
                         .withoutTrait("skittish")
                         .withoutAbility("sidestep")
                         .withoutAbility("vanish")
                         .withoutAbility("enGarde")
-                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SILENCED))))
+                        .withAdditionalTraits(List.of(
+                                IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SILENCED)),
+                                IdentifiedTrait.anonymous(new FarmedAgilityTrait(5f, 10f)),
+                                IdentifiedTrait.anonymous(new AgileStrideTrait(1, 4f))))
+                        .withAdditionalAbilities(List.of(
+                                IdentifiedAbility.anonymous(new Ability(AbilityTerm.EN_GARDE, new PeriodicTrigger(160),
+                                        new ApplyEffectAction(new EnGardeTemplate(), new SelfTarget()))
+                                        .withCast(CastTime.focused(15))),
+                                IdentifiedAbility.anonymous(new Ability(AbilityTerm.CROSSED_BLADES, new PhaseBeganTrigger(1),
+                                        new ApplyEffectAction(new AgilityShieldTemplate(0.0005f), new SelfTarget()))),
+                                IdentifiedAbility.anonymous(new Ability(AbilityTerm.THE_CUT, new PhaseBeganTrigger(2),
+                                        new CutAttackersAction(100f, 5, 160)))))
                         .withPhases(Phases.startingIn(BoardMood.calm())
                                 .thenAtHealth(0.666f, BoardMood.dark(Darkness.DIM))
                                 .thenAtHealth(0.333f, BoardMood.dark(Darkness.BLACK))))

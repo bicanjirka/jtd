@@ -7,7 +7,7 @@ package td.ui.render;
  * @param grown   how far winter has got with it, 0 to 1
  * @param seconds the wall clock
  */
-public record WinterBoardDraw(Piece piece, float width, float height, float cell, float grown, float seconds) implements BossDraw {
+public record WinterBoardDraw(Piece piece, float width, float height, float cell, float grown, float seconds) implements LongWinterBossDraw {
 
     /** What of it. */
     public enum Piece {

@@ -7,7 +7,7 @@ import java.util.List;
  *
  * @param hot whether the fire in it burns in them
  */
-public record CitadelTracksDraw(List<Print> prints, boolean hot, float alpha) implements BossDraw {
+public record CitadelTracksDraw(List<Print> prints, boolean hot, float alpha) implements CitadelBossDraw {
 
     /**
      * @param gone how far it has closed again, 0 to 1

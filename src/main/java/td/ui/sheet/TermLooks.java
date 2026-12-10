@@ -136,6 +136,8 @@ public final class TermLooks {
         return new TermLook(switch (term) {
             case REGENERATION -> Palette.TRAIT_ICON_REGENERATION;
             case ADRENALINE -> Palette.TRAIT_ICON_HURT_SPEED;
+            case FOOTWORK -> MarkerLook.EN_GARDE;
+            case QUICKSTEP -> MarkerLook.SPRINTING;
             case SKITTISH -> Palette.TRAIT_ICON_HURT_AGILITY;
             case ADAPTATION -> Palette.TRAIT_ICON_PERCENT_RESIST;
             case JAM -> MarkerLook.DISRUPTION;
@@ -187,7 +189,7 @@ public final class TermLooks {
             case LAST_STAND, COMMAND -> MarkerLook.UNYIELDING;
             case ERUPTION -> MarkerLook.BURN;
             case ABSOLUTION, DIVINE_SHIELD, LAST_PRAYER -> MarkerLook.KNEELING;
-            case EN_GARDE -> MarkerLook.EN_GARDE;
+            case EN_GARDE, CROSSED_BLADES, THE_CUT -> MarkerLook.EN_GARDE;
             case BRITTLE, TORPOR, FROZEN_BREATH, WHITEOUT -> Palette.FREEZE_CRYSTAL;
             case FADE, SHROUD, PHASE, VANISH, TOTALITY -> MarkerLook.INVISIBLE;
             case REINFORCE, SWARM, BROOD, SPLIT, LAY_EGG, HATCH, PUPATE, BOND, REFORGE, MIRROR_IMAGE, SIGNAL_AHEAD,

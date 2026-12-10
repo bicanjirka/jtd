@@ -450,7 +450,7 @@ public final class DefinedEnemyMob implements EnemyMob {
             this.trace.observer().killed(attacker.origin(), result.overkill());
             this.kill();
         } else if (result.critical()) {
-            this.stats.critSurvived();
+            this.stats.critSurvived(this.life.ticksLived());
         }
         return result;
     }
@@ -519,6 +519,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.life.liveTick(this.motion.isOnBoard());
         this.jamFromTheBoard();
         this.countAllies();
+        this.stats.farm((float) (this.motion.walked(1) / this.cellSize()));
         if (this.ticksSinceLastHit < Integer.MAX_VALUE) {
             this.ticksSinceLastHit++;
         }

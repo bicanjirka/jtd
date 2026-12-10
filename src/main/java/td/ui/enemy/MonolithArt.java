@@ -4,6 +4,7 @@ import td.ui.paint.Easing;
 import td.ui.paint.Glows;
 import td.ui.paint.Stamps;
 import td.ui.render.EnemyLook;
+import td.ui.render.MonolithBossDraw;
 import td.ui.render.MonolithDraw;
 import td.ui.render.MonolithStonesDraw;
 import td.ui.render.MonolithStonesDraw.Half;
@@ -48,6 +49,13 @@ final class MonolithArt {
     }
 
     private MonolithArt() {
+    }
+
+    static void paintOf(Graphics2D g2, MonolithBossDraw draw) {
+        switch (draw) {
+            case MonolithStonesDraw stones -> paintStones(g2, stones);
+            case MonolithDraw monolith -> paint(g2, monolith);
+        }
     }
 
     static void paint(Graphics2D g2, MonolithDraw draw) {

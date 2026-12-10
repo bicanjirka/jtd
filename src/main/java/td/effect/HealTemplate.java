@@ -20,7 +20,7 @@ public record HealTemplate(float pointsPerTick, float healthShare, int durationT
     }
 
     @Override
-    public HealTemplate sizedFor(int healthPoints) {
+    public HealTemplate sizedFor(int healthPoints, float agility) {
         return new HealTemplate(this.pointsPerTick + this.healthShare * healthPoints / this.durationTicks, this.durationTicks);
     }
 

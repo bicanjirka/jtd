@@ -5,12 +5,12 @@ package td.effect;
  * only known when the ability fires.
  */
 public sealed interface EffectTemplate permits ShieldTemplate, InvisibleTemplate, HealTemplate, SprintTemplate, SpellproofTemplate, UnyieldingTemplate,
-        ResolveTemplate, EnGardeTemplate, CrackTemplate, WitherTemplate, DazeTemplate, KneelTemplate {
+        ResolveTemplate, EnGardeTemplate, CrackTemplate, WitherTemplate, DazeTemplate, KneelTemplate, AgilityShieldTemplate {
 
     Effect toEffect(DamageSink sink);
 
-    /** The same from a caster of {@code healthPoints} of full health, which sizes what it gives as a share of that. */
-    default EffectTemplate sizedFor(int healthPoints) {
+    /** The same from a caster of {@code healthPoints} of full health and {@code agility}, which size what it gives. */
+    default EffectTemplate sizedFor(int healthPoints, float agility) {
         return this;
     }
 

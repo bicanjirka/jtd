@@ -85,7 +85,7 @@ final class FrostFrameBuilder {
     /** The ice round {@code tower}, or falling off it, and the frost of the breath that laid it fading. */
     private void ice(Tower tower) {
         Optional<TowerFreeze> last = this.world.towerFreezes().lastOn(tower.origin(), tower.getX(), tower.getY());
-        if (last.isEmpty()) {
+        if (last.isEmpty() || last.get().make() != TowerFreeze.Make.ICE) {
             return;
         }
         TowerFreeze freeze = last.get();

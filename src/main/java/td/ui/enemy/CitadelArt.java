@@ -2,7 +2,10 @@ package td.ui.enemy;
 
 import td.ui.being.BeingPainter;
 import td.ui.paint.Easing;
+import td.ui.render.CitadelBossDraw;
+import td.ui.render.CitadelFallDraw;
 import td.ui.render.CitadelPlanDraw;
+import td.ui.render.CitadelTracksDraw;
 import td.ui.render.CitadelWallDraw;
 import td.ui.render.EnemyLook;
 import td.util.ThreadConfined;
@@ -37,6 +40,15 @@ final class CitadelArt {
     private static final Color LAST_DEEP = new Color(0x8A4A14);
 
     private CitadelArt() {
+    }
+
+    static void paintOf(Graphics2D g2, CitadelBossDraw draw) {
+        switch (draw) {
+            case CitadelWallDraw wall -> paintWall(g2, wall);
+            case CitadelPlanDraw plan -> paintPlan(g2, plan);
+            case CitadelTracksDraw tracks -> CitadelSiegeArt.paintTracks(g2, tracks);
+            case CitadelFallDraw fall -> CitadelSiegeArt.paintFall(g2, fall);
+        }
     }
 
     static void paintPlan(Graphics2D g2, CitadelPlanDraw plan) {

@@ -1,5 +1,6 @@
 package td.enemy;
 
+import td.effect.AgilityShieldTemplate;
 import td.effect.CrackTemplate;
 import td.effect.DazeTemplate;
 import td.effect.EffectTemplate;
@@ -41,7 +42,8 @@ public enum CastFamily {
             case ShoveAlliesAction _ -> SHOVE;
             case RewindAction _ -> REWIND;
             case CleanseAction _ -> HEAL;
-            case FreezeTowersAction _ -> FROST;
+            case CutAttackersAction _ -> HEX;
+            case FreezeAttackersAction _, FreezeNearAction _ -> FROST;
             case LeaveZoneAction zone -> switch (zone.kind()) {
                 case HEALING_GROUND -> HEAL;
                 case HASTE_GROUND -> BOON;
@@ -56,7 +58,7 @@ public enum CastFamily {
     private static CastFamily of(EffectTemplate template) {
         return switch (template) {
             case HealTemplate _, KneelTemplate _ -> HEAL;
-            case ShieldTemplate _ -> WARD;
+            case ShieldTemplate _, AgilityShieldTemplate _ -> WARD;
             case SprintTemplate _, SpellproofTemplate _, ResolveTemplate _, UnyieldingTemplate _, InvisibleTemplate _,
                  EnGardeTemplate _, CrackTemplate _, WitherTemplate _, DazeTemplate _ -> BOON;
         };

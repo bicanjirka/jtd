@@ -138,6 +138,8 @@ A tower an enemy has iced over neither turns nor acts until the ice falls off, a
 no light shortens it, and of two that hold one tower the longer counts. What the tower has already fired still lands,
 and it can be upgraded and sold. An arc round the ice shows how long it holds.
 
+A tower the Untouchable has cut is held the same way: it stands dark and in two until the cut across it has closed.
+
 ## Enemies
 
 An enemy is made of four kinds of thing, and each belongs to exactly one:
@@ -212,7 +214,7 @@ at all at an even split up to full strength against a one-type defence.
 ### Status effects
 
 Towers and enemy abilities put timed effects on enemies. A burning enemy burns, a frozen one is inside ice and a
-shielded one is inside a bubble (the Citadel inside a wall, the Vigil between panes of light). A hexed enemy glows round its outline in each hex's colour, brighter the stronger
+shielded one is inside a bubble (the Citadel inside a wall, the Untouchable behind crossed blades, the Vigil between panes of light). A hexed enemy glows round its outline in each hex's colour, brighter the stronger
 the hex: a Doom by what it will deal against the enemy's full health, a Blight by its slow; a Backlash flares as it
 strikes. A demon's head dives onto an enemy as its Doom comes due and bites as it deals. Every other effect has its own place:
 
@@ -266,7 +268,7 @@ every sign uncapped, and each effect as an icon whose tooltip says what it does.
 | Soulfire | Affliction | Debuff | A pool of fuel that it deals in full, faster the more it holds: 100 in 4 s, four times that in twice the time; fuel adds up whoever gives it, with no cap, and Tenacity shrinks it as it comes in, its own beside Burn and Poison; it adds a stack of Scorch and Sicken every 0.5 s while it lasts, and every tower can see and aim at it. |
 | Sprint | Boon | Buff | Move speed +60%. |
 | Hasten | Boon | Buff | Move speed and Cast speed x2; Freeze and Daze still stop it. |
-| En Garde | Boon | Buff | Agility +100 until it dies. |
+| En Garde | Boon | Buff | Agility +100 for each stack until it dies. |
 | Resolve | Boon | Buff | Each stack: Physical damage taken and Magic damage taken -1%, held at as many stacks as the ally that gives it has to give; away from it, it loses a stack every 1 s. |
 
 ### Tower terms

@@ -50,10 +50,12 @@ public final class ActiveEffects {
     private boolean heldBefore;
 
     /**
-     * Applies {@code effect} unless an active effect keeps its kind out (see {@link EffectInteractions}).
+     * Applies {@code effect} unless an active effect keeps its kind out (see {@link EffectInteractions}), or it is a
+     * shield that would hold nothing.
      */
     public void apply(Effect effect) {
-        if (EffectInteractions.blocks(this.active.keySet(), effect.kind())) {
+        boolean holdsNothing = effect.kind() == EffectKind.SHIELD && effect.shieldRemaining() <= 0f;
+        if (holdsNothing || EffectInteractions.blocks(this.active.keySet(), effect.kind())) {
             return;
         }
         // Each rule joins the effect there with the one coming in; with none there, what comes in holds.
@@ -566,7 +568,7 @@ public final class ActiveEffects {
         int slot = count.kind().ordinal();
         if (this.heldNow[slot] || count.remainingTicks() > 0) {
             this.progress[slot] = 0f;
-            return Optional.of(count.remainingTicks() > 0 ? count.withRemainingTicks(count.remainingTicks() - 1) : count);
+            return Optional.of(count.remainingTicks() > 0 && !count.isLasting() ? count.withRemainingTicks(count.remainingTicks() - 1) : count);
         }
         int step = Math.max(1, count.fadeTicks());
         float gathered = this.progress[slot] + 1f;

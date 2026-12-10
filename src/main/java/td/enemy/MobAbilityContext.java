@@ -8,6 +8,7 @@ import td.effect.Effect;
 import td.effect.EffectKind;
 import td.effect.EffectTemplate;
 import td.enemy.MobMoments.Moment;
+import td.stat.EnemyStat;
 import td.world.GameWorld;
 import td.zone.Zone;
 import td.zone.ZoneOwner;
@@ -127,7 +128,8 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
 
     @Override
     public void applyEffect(EffectTemplate authored, EffectTarget target) {
-        EffectTemplate template = authored.sizedFor(this.caster.getMaxHealthPoints());
+        EffectTemplate template = authored.sizedFor(this.caster.getMaxHealthPoints(),
+                this.caster.stats().value(EnemyStat.AGILITY));
         int targets = switch (target) {
             case SelfTarget ignored -> {
                 this.caster.applyEffect(template.toEffect(MobAbilityContext::creditNoOne).from(this.source));
@@ -291,7 +293,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
     /** One on every tower near tells of itself where it lies, so only a breath at picked towers shows as released. */
     @Override
     public void freezeTowers(FreezeTowersAction freezing) {
-        this.caster.abilities().freezer().freeze(freezing, this.world, this.caster.getX(), this.caster.getY(), this.gameTime);
+        this.caster.abilities().freezer().freeze(freezing, this.world, this.caster, this.gameTime);
         if (freezing.answersAttackers()) {
             this.released(freezing, 0f);
         }

@@ -16,7 +16,7 @@ class ShieldAgainstAllTest {
     void itHoldsDamageOverTimeAndHitsThatPierceUntilItBreaks() {
         DefinedEnemyMob mob = EnemyFixtures.liveMob(WorldFixtures.newWorldOnStraightPath(),
                 EnemyFixtures.simpleDefinition("warded").withHealthAndPrice(900, 1));
-        mob.applyEffect(ShieldTemplate.ofHealthAgainstAll(0.5f).sizedFor(900).toEffect(DamageSink.none()));
+        mob.applyEffect(ShieldTemplate.ofHealthAgainstAll(0.5f).sizedFor(900, 0f).toEffect(DamageSink.none()));
         int before = mob.getHealth();
         Damage quarter = Damage.magic(before / 4);
 

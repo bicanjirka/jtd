@@ -15,5 +15,5 @@ package td.ui.render;
  * @param flash  how bright a hit on them flares, 0 to 1
  */
 public record VigilPanesDraw(float x, float y, float ring, float height, float turn, float left, float risen, float fallen,
-                             float flash, float alpha, boolean behind) implements BossDraw {
+                             float flash, float alpha, boolean behind) implements VigilBossDraw {
 }

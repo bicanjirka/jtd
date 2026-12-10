@@ -63,6 +63,14 @@ enum DrawHeight {
             case CalderaTrailDraw _, WinterSpikesDraw _, CitadelTracksDraw _ -> GROUND;
             case WinterBoardDraw winter -> winter.piece() == WinterBoardDraw.Piece.WIND ? HIGH_AIR : GROUND;
             case WinterDraw winter -> winter.piece() == WinterDraw.Piece.STATUE ? STANDING : GROUND;
+            case UntouchableScoresDraw _, UntouchableSecondsDraw _ -> GROUND;
+            case UntouchableFallDraw _, TowerCutDraw _ -> STANDING;
+            case UntouchableDraw untouchable -> switch (untouchable.piece()) {
+                case LINE -> GROUND;
+                case STROKE, GUARD -> LOW_AIR;
+                case GUARD_BROKEN, CLEAVE -> HIGH_AIR;
+            };
+            case TowerSeamDraw _ -> HIGH_AIR;
             case CalderaCrustDraw crust -> crust.layer() == CalderaCrustDraw.Layer.BEFORE ? STANDING : GROUND;
             case CalderaDraw caldera -> switch (caldera.piece()) {
                 case FISSURES, LAKE, WRECK, BURST, SLAM -> GROUND;

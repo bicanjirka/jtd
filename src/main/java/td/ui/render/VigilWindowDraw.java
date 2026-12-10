@@ -10,7 +10,7 @@ import java.util.List;
  * @param flown  how far apart it has flown, 0 whole to 1 gone
  */
 public record VigilWindowDraw(float x, float y, float radius, float turn, List<VigilFlame> petals, float flown, float alpha)
-        implements BossDraw {
+        implements VigilBossDraw {
 
     public VigilWindowDraw {
         petals = List.copyOf(petals);

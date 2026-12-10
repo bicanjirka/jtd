@@ -130,6 +130,28 @@ class FreezingTowersTest {
     }
 
     @Test
+    void aCutTakesOneTowerForEachShareOfAgilityUpToItsMost() {
+        assertThat(this.cutAt(99f)).isEmpty();
+        assertThat(this.cutAt(250f)).containsExactly(this.worst, this.second);
+        assertThat(this.cutAt(1000f)).containsExactly(this.worst, this.second);
+    }
+
+    /** Which towers are cut as a boss of {@code agility}, hurt by all, begins its phase: one for each 100, at most two. */
+    private List<AttackOrigin> cutAt(float agility) {
+        this.world.towerFreezes().clear();
+        DefinedEnemyMob boss = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("boss").withAgility(agility)
+                .withAbilities(List.of(new Ability(AbilityTerm.GUARD, new PhaseBeganTrigger(1),
+                        new CutAttackersAction(100f, 2, FROZEN))))
+                .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(HALF, BoardMood.calm())));
+        boss.doTick(1);
+        this.hurtByAll(boss);
+
+        boss.doDamage(Damage.physical(boss.getHealth() * 3 / 5));
+        boss.doTick(2);
+        return this.frozenAt(2);
+    }
+
+    @Test
     void aBlizzardAPhaseBringsFreezesTheTowersNearThoughItsBossIsHeld() {
         DefinedEnemyMob boss = this.boss(new Ability(AbilityTerm.GUARD, new PhaseBeganTrigger(1),
                 new FreezeNearAction(2f, FROZEN)));

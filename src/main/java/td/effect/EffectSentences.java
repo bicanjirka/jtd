@@ -108,7 +108,8 @@ final class EffectSentences {
                     changes(TermNumbers.signed(perStack(kind, EnemyStat.RESILIENCE)), EnemyStat.RESILIENCE),
                     changes(TermNumbers.signed(perStack(kind, EnemyStat.SPIRIT)), EnemyStat.SPIRIT),
                     changes(TermNumbers.signed(perStack(kind, EnemyStat.MAGIC_RESIST)), EnemyStat.MAGIC_RESIST)));
-            case EN_GARDE -> changes(TermNumbers.signed(perStack(kind, EnemyStat.AGILITY)), EnemyStat.AGILITY)
+            case EN_GARDE -> TermText.of("each stack: ")
+                    .plus(changes(TermNumbers.signed(perStack(kind, EnemyStat.AGILITY)), EnemyStat.AGILITY))
                     .plus(" until it dies");
             case KNEELING -> TermText.of("it neither moves nor acts, and nothing ends it early or makes it last longer; if it "
                     + "lives to the end of it, it is restored to " + TermNumbers.percent(EffectKind.KNELT_HEALTH_SHARE)

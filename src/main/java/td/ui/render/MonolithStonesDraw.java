@@ -14,7 +14,7 @@ package td.ui.render;
  * @param gate   how far their ring has stood up, 0 circling it to 1 a gate behind it
  */
 public record MonolithStonesDraw(float x, float y, float radius, float size, float turn, int count, float grown, int lit,
-                                 float gate, boolean last, float alpha, Half half) implements BossDraw {
+                                 float gate, boolean last, float alpha, Half half) implements MonolithBossDraw {
 
     /** How many stones join the ring with each phase. */
     public static final int JOINING = 3;

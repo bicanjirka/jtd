@@ -4,6 +4,7 @@ import td.ui.being.BeingPainter;
 import td.ui.paint.Easing;
 import td.ui.paint.Glows;
 import td.ui.paint.Stamps;
+import td.ui.render.LongWinterBossDraw;
 import td.ui.render.WinterBoardDraw;
 import td.ui.render.WinterDraw;
 import td.ui.render.WinterSpikesDraw;
@@ -44,6 +45,14 @@ final class LongWinterArt {
     private static final int PETALS_EACH = 5;
 
     private LongWinterArt() {
+    }
+
+    static void paintOf(Graphics2D g2, LongWinterBossDraw draw) {
+        switch (draw) {
+            case WinterDraw winter -> paint(g2, winter);
+            case WinterBoardDraw board -> paint(g2, board);
+            case WinterSpikesDraw spikes -> paintSpikes(g2, spikes);
+        }
     }
 
     static void paint(Graphics2D g2, WinterDraw draw) {

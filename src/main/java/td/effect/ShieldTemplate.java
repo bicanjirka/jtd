@@ -58,7 +58,7 @@ public record ShieldTemplate(float points, float healthShare, int durationTicks,
     }
 
     @Override
-    public ShieldTemplate sizedFor(int healthPoints) {
+    public ShieldTemplate sizedFor(int healthPoints, float agility) {
         return new ShieldTemplate(this.points + this.healthShare * healthPoints, 0f, this.durationTicks, this.restrictedTo,
                 this.holdsAll);
     }

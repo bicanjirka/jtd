@@ -28,6 +28,7 @@ public final class MobStats implements StatView {
     private final List<Trait> traits;
     private final boolean readsAllies;
     private final boolean readsEffects;
+    private final boolean readsFarmed;
     private final MobHealth health;
     private final MobCasting casting;
     private final MobPhase phase;
@@ -37,6 +38,9 @@ public final class MobStats implements StatView {
     private int alliesNearby;
     private int alliesOnBoard;
     private int critsSurvived;
+    private Farmed farmed = Farmed.nothing();
+    /** The tick of its life from which a crit counts towards what it farmed again. */
+    private int critCountsFrom;
 
     /** Holds the mob's one live set of effects, since the stats read the effects and the effects read the stats. */
     MobStats(BaseStats<EnemyStat> base, List<Trait> traits, MobHealth health, MobCasting casting,
@@ -45,6 +49,7 @@ public final class MobStats implements StatView {
         this.traits = traits;
         this.readsAllies = traits.stream().anyMatch(trait -> trait.reads().contains(TraitInput.ALLIES));
         this.readsEffects = traits.stream().anyMatch(trait -> trait.reads().contains(TraitInput.EFFECTS));
+        this.readsFarmed = traits.stream().anyMatch(trait -> trait.reads().contains(TraitInput.FARMED));
         this.health = health;
         this.casting = casting;
         this.phase = phase;
@@ -84,7 +89,7 @@ public final class MobStats implements StatView {
     /** What its traits read of it now but the effects on it. */
     private TraitContext ownContext() {
         return new TraitContext(this.health.fraction(), this.alliesNearby, this.alliesOnBoard, this.critsSurvived)
-                .withPhase(this.phase.reached());
+                .withPhase(this.phase.reached()).withFarmed(this.farmed);
     }
 
     /** Whether any trait reads its allies, near it or on the board, so they are worth counting. */
@@ -101,9 +106,30 @@ public final class MobStats implements StatView {
         }
     }
 
-    /** A crit landed on it and it lived; the stats that follow it are re-derived with the rest of the hit's. */
-    void critSurvived() {
+    /**
+     * A crit landed on it, {@code ticksLived} into its life, and it lived; the stats that follow it are re-derived with
+     * the rest of the hit's.
+     */
+    void critSurvived(int ticksLived) {
         this.critsSurvived++;
+        if (this.readsFarmed && ticksLived >= this.critCountsFrom) {
+            this.farmed = this.farmed.withCrits(this.farmed.critsCounted() + 1);
+            this.critCountsFrom = ticksLived + Farmed.CRIT_REST_TICKS;
+        }
+    }
+
+    /**
+     * Once per live tick, for a mob one of whose traits reads it: what it has farmed, {@code cellsWalked} of its walk
+     * done. The stats it samples are those its last sample led to, so one that follows another is a tick late and the
+     * sheet still resolves in one pass.
+     */
+    void farm(float cellsWalked) {
+        if (!this.readsFarmed) {
+            return;
+        }
+        this.farmed = new Farmed(cellsWalked, this.farmed.critsCounted(), this.value(EnemyStat.SPIRIT),
+                this.value(EnemyStat.AGILITY));
+        this.sheet.invalidate();
     }
 
     float speed() {

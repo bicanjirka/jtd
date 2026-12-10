@@ -3,9 +3,11 @@ package td.ui.tower;
 import td.ui.paint.SceneLight;
 import td.ui.render.FlockDraw;
 import td.ui.render.NestDraw;
+import td.ui.render.TowerCutDraw;
 import td.ui.render.TowerDepartDraw;
 import td.ui.render.TowerGlowDraw;
 import td.ui.render.TowerLifeDraw;
+import td.ui.render.TowerSeamDraw;
 
 import java.awt.Graphics2D;
 
@@ -20,6 +22,8 @@ final class TowerLifePainter {
             case NestDraw nest -> NestArt.paint(g2, nest, scale, light);
             case FlockDraw flock -> FlockArt.birds(g2, flock);
             case TowerDepartDraw depart -> TowerDepartureArt.paint(g2, depart, scale, light);
+            case TowerCutDraw cut -> TowerCutArt.paint(g2, cut, scale, light);
+            case TowerSeamDraw seam -> TowerCutArt.paintSeam(g2, seam, scale);
             case TowerGlowDraw glow -> TowerGlowArt.paint(g2, glow, scale, light);
         }
     }

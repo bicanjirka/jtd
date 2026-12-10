@@ -5,9 +5,13 @@ import td.ui.paint.Easing;
 import td.ui.paint.Glows;
 import td.ui.paint.MarkerLooks;
 import td.ui.render.EnemyLook;
+import td.ui.render.VigilBossDraw;
+import td.ui.render.VigilCandlesDraw;
 import td.ui.render.VigilDraw;
 import td.ui.render.VigilFlame;
 import td.ui.render.VigilNightDraw;
+import td.ui.render.VigilPanesDraw;
+import td.ui.render.VigilWindowDraw;
 import td.util.ThreadConfined;
 
 import java.awt.BasicStroke;
@@ -42,6 +46,16 @@ final class VigilArt {
     private static final double SWORD_GOES = 0.9;
 
     private VigilArt() {
+    }
+
+    static void paintOf(Graphics2D g2, VigilBossDraw draw) {
+        switch (draw) {
+            case VigilWindowDraw window -> VigilWindowArt.paint(g2, window);
+            case VigilCandlesDraw candles -> VigilCandlesArt.paint(g2, candles);
+            case VigilPanesDraw panes -> VigilPanesArt.paint(g2, panes);
+            case VigilDraw vigil -> paint(g2, vigil);
+            case VigilNightDraw night -> paintNight(g2, night);
+        }
     }
 
     static Color light() {

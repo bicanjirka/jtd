@@ -1,5 +1,6 @@
 package td.enemy;
 
+import td.effect.AgilityShieldTemplate;
 import td.effect.CrackTemplate;
 import td.effect.DazeTemplate;
 import td.effect.Effect;
@@ -16,6 +17,7 @@ import td.effect.SprintTemplate;
 import td.effect.UnyieldingTemplate;
 import td.effect.WitherTemplate;
 import td.stat.DisruptionAura;
+import td.stat.EnemyStat;
 import td.term.TermNumbers;
 import td.term.TermText;
 import td.util.TickRate;
@@ -85,6 +87,9 @@ final class AbilityText {
                     });
             case FreezeAttackersAction freeze -> TermText.of("ices over the tower that hurt it most since the last time, and one"
                     + " more for each phase after the first, for " + seconds(freeze.ticks()) + ICED_OVER);
+            case CutAttackersAction cut -> TermText.of("cuts off the towers that hurt it most, one for each "
+                    + TermNumbers.number(cut.agilityPerTower()) + " ").plus(EnemyStat.AGILITY).plus(" it has, up to "
+                    + cut.most() + ", for " + seconds(cut.ticks()) + "; a tower cut off neither turns nor acts");
             case FreezeNearAction freeze -> TermText.of("ices over every tower within " + TermNumbers.cells(freeze.radiusCells())
                     + " for " + seconds(freeze.ticks()) + ICED_OVER);
             case SpawnEnemiesAction spawn -> spawn.consumesSelf()
@@ -127,6 +132,9 @@ final class AbilityText {
             case ShieldTemplate shield -> TermText.of(EffectKind.SHIELD)
                     .plus(" of " + size(shield.points(), shield.healthShare()) + against(shield)
                             + (shield.durationTicks() == Effect.LASTING_TICKS ? " until broken" : lasting(shield.durationTicks())));
+            case AgilityShieldTemplate shield -> TermText.of(EffectKind.SHIELD).plus(" of "
+                    + TermNumbers.number(100f * shield.healthSharePerPoint()) + "% of its full health for each point of ")
+                    .plus(EnemyStat.AGILITY).plus(" it has, until broken");
             case HealTemplate heal -> TermText.of(EffectKind.HEAL)
                     .plus(" of " + size(heal.pointsPerTick() * heal.durationTicks(), heal.healthShare()) + " over "
                             + seconds(heal.durationTicks()));
@@ -137,7 +145,7 @@ final class AbilityText {
                     .plus(" of " + TermNumbers.number(resolve.stacks()) + " stacks" + lasting(resolve.durationTicks()));
             case UnyieldingTemplate unyielding -> TermText.of(EffectKind.UNYIELDING)
                     .plus(lasting(unyielding.durationTicks()));
-            case EnGardeTemplate _ -> TermText.of(EffectKind.EN_GARDE).plus(lasting(Effect.LASTING_TICKS));
+            case EnGardeTemplate _ -> TermText.of("a stack of ").plus(EffectKind.EN_GARDE).plus(lasting(Effect.LASTING_TICKS));
             case InvisibleTemplate invisible -> TermText.of(EffectKind.INVISIBLE)
                     .plus(lasting(invisible.durationTicks()));
             case CrackTemplate crack -> TermText.of(EffectKind.CRACKED)

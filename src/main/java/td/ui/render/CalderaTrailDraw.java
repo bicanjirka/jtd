@@ -13,7 +13,7 @@ import java.util.List;
  * @param width  how wide the lava is under it, in board pixels
  * @param alpha  {@code 1} in full view
  */
-public record CalderaTrailDraw(List<Vec2> course, int first, float into, float width, float alpha) implements BossDraw {
+public record CalderaTrailDraw(List<Vec2> course, int first, float into, float width, float alpha) implements CalderaBossDraw {
 
     public CalderaTrailDraw {
         course = List.copyOf(course);

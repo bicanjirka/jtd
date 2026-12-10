@@ -1,17 +1,35 @@
 package td.stat;
 
 /**
- * One cold an enemy laid on towers, from where it stood: on every tower within reach of there, or on towers it picked.
+ * One hold an enemy laid on towers, from where it stood: on every tower within reach of there, or on towers it picked.
  *
  * @param reach how far round ({@code x}, {@code y}) it reaches, in pixels; 0 for one laid on picked towers
  * @param from  the first tick it holds them
- * @param until the tick they thaw on
+ * @param until the tick they are free again
+ * @param make  what it is made of, which changes only how it looks
  */
-public record TowerFreeze(double x, double y, float reach, int from, int until) {
+public record TowerFreeze(double x, double y, float reach, int from, int until, Make make) {
+
+    /** What holds the towers. */
+    public enum Make {
+        ICE,
+        /** A cut that severs them. */
+        CUT
+    }
+
+    /** One of ice. */
+    public TowerFreeze(double x, double y, float reach, int from, int until) {
+        this(x, y, reach, from, until, Make.ICE);
+    }
 
     /** One laid on picked towers, from ({@code x}, {@code y}). */
     public static TowerFreeze onPicked(double x, double y, int from, int until) {
         return new TowerFreeze(x, y, 0f, from, until);
+    }
+
+    /** One that cuts picked towers off, from ({@code x}, {@code y}). */
+    public static TowerFreeze cutting(double x, double y, int from, int until) {
+        return new TowerFreeze(x, y, 0f, from, until, Make.CUT);
     }
 
     /** Whether a tower at ({@code towerX}, {@code towerY}) stands in its reach. */

@@ -10,7 +10,7 @@ package td.ui.render;
  * @param seconds the wall clock
  */
 public record MonolithDraw(Piece piece, float x, float y, float reach, float share, float seconds, boolean last,
-                           float alpha) implements BossDraw {
+                           float alpha) implements MonolithBossDraw {
 
     /** What opens. */
     public enum Piece {

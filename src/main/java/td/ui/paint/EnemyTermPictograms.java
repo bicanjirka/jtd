@@ -13,6 +13,10 @@ final class EnemyTermPictograms {
             Map.entry("trait.adrenaline", "F M14.6 19C9.6 15.4 7.8 12.4 7.8 10A3.5 3.5 0 0 1 14.6 8.8A3.5 3.5 0 0 1 21.4 10C21.4 12.4 19.6 15.4 14.6 19Z ; S M2.4 8.4H5.4 M1.8 12.4H4.6 M2.4 16.4H5.6"),
             // Skittish
             Map.entry("trait.skittish", "D O10.4 13.6 4.4 ; S M2 13.6H15.4 ; F M21.6 13.6L15.6 10V17.2Z ; F O16.6 5.4 3.4"),
+            // Footwork: two steps along a measure
+            Map.entry("trait.footwork", "F M4.4 15.8C3.4 12.4 4.6 9.6 7 9.6C9.2 9.6 9.6 12.4 8.8 15.2Z M5 17.2L8.6 16.6L8.4 19C7.4 20.2 5.6 20 5 18.6Z M13.4 9.8C12.4 6.4 13.6 3.6 16 3.6C18.2 3.6 18.6 6.4 17.8 9.2Z M14 11.2L17.6 10.6L17.4 13C16.4 14.2 14.6 14 14 12.6Z ; T M11.4 21.4H21.6 M14.6 17.6H20"),
+            // Quickstep: a boot that outruns its trail
+            Map.entry("trait.quickstep", "F M10 3.6H14.6V11.4L20.6 13.8C21.6 14.2 22.2 15 22.2 16.2V17.4H10Z ; S M1.8 6.4H7 M3.4 11.4H7.6 M1.8 16.4H7"),
             // Adaptation
             Map.entry("trait.adaptation", "S M12 2.6L19.6 5.4V11C19.6 15.8 16.4 19.4 12 21.2C7.6 19.4 4.4 15.8 4.4 11V5.4Z ; T M15.4 10.6A3.6 3.6 0 0 0 8.8 9.8 M8.6 13.4A3.6 3.6 0 0 0 15.2 14.2 ; F M8 7.6L8.8 10.6L11.4 9.2Z M16 16.4L15.2 13.4L12.6 14.8Z"),
             // Hivemind
@@ -156,6 +160,10 @@ final class EnemyTermPictograms {
             Map.entry("ability.hardening_pool", "=ability.healing_pool"),
             Map.entry("ability.stone_ward", "=ability.stone_skin"),
             Map.entry("ability.en_garde", "=effect.en_garde"),
+            // Crossed Blades
+            Map.entry("ability.crossed_blades", "S M4 4L20 20 M20 4L4 20 ; F M2.4 16.2L7.8 21.6L6 22.4L1.6 18Z M21.6 16.2L16.2 21.6L18 22.4L22.4 18Z"),
+            // The Cut: a tower parted by one slash
+            Map.entry("ability.the_cut", "F M6.4 3.4H9.4V5.8H10.8V3.4H13.2V5.8H14.6V3.4H17.6V8.2L6.4 13.6Z M17.6 12.2V20.6H6.4V17.6Z ; S M2.4 18.6L21.6 8.2"),
             Map.entry("ability.dispel", "=ability.recover"),
             Map.entry("ability.martyr", "=ability.aegis"),
             // Absolution: a flame throwing light off all round

@@ -13,7 +13,7 @@ package td.ui.render;
  * @param flash  how bright a hit on it flares, 0 to 1
  */
 public record CitadelWallDraw(Kind kind, float x, float y, float radius, float height, float left, float risen,
-                              float fallen, float flash, float alpha, boolean behind) implements BossDraw {
+                              float fallen, float flash, float alpha, boolean behind) implements CitadelBossDraw {
 
     /** What stands there: a Bulwark, the one its last phase raised, what is left of one that broke, or its low rampart. */
     public enum Kind { BULWARK, LAST_BULWARK, RUIN, RAMPART }
