@@ -47,6 +47,7 @@ final class MagazineOdds {
 
     private static Walk walk(MagazineSpec spec) {
         ShellKind[] kinds = ShellKind.values();
+        float[][] chances = chancesBehind(spec, kinds);
         double[] waiting = new double[kinds.length];
         waiting[ShellKind.NORMAL.ordinal()] = 1.0;
         double[] fired = new double[kinds.length];
@@ -61,7 +62,7 @@ final class MagazineOdds {
                     continue;
                 }
                 for (ShellKind drawn : kinds) {
-                    double chance = share * spec.chanceOf(drawn, Optional.of(last));
+                    double chance = share * chances[last.ordinal()][drawn.ordinal()];
                     if (chance == 0.0) {
                         continue;
                     }
@@ -88,10 +89,24 @@ final class MagazineOdds {
         for (double share : fired) {
             total += share;
         }
-        Map<ShellKind, Float> chances = new EnumMap<>(ShellKind.class);
+        Map<ShellKind, Float> shares = new EnumMap<>(ShellKind.class);
         for (ShellKind kind : kinds) {
-            chances.put(kind, total == 0.0 ? 0f : (float) (fired[kind.ordinal()] / total));
+            shares.put(kind, total == 0.0 ? 0f : (float) (fired[kind.ordinal()] / total));
         }
-        return new Walk(chances, total == 0.0 ? 0f : (float) (chained / total));
+        return new Walk(shares, total == 0.0 ? 0f : (float) (chained / total));
+    }
+
+    /**
+     * The chance of each kind, by its ordinal, behind each kind, by its ordinal. The Upgrades panel walks the chain for
+     * every node every frame, so the walk reads these rather than ask the spec at every step.
+     */
+    private static float[][] chancesBehind(MagazineSpec spec, ShellKind[] kinds) {
+        float[][] chances = new float[kinds.length][kinds.length];
+        for (ShellKind last : kinds) {
+            for (ShellKind drawn : kinds) {
+                chances[last.ordinal()][drawn.ordinal()] = spec.chanceOf(drawn, Optional.of(last));
+            }
+        }
+        return chances;
     }
 }
