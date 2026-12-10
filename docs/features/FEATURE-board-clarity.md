@@ -1,6 +1,6 @@
 # Feature Request: Board clarity
 
-> **Status: brainstorm, not ready for planning and not done.** This records five rounds of review held on
+> **Status: brainstorm, not ready for planning and not done.** This records seven rounds of review held on
 > 2026-12-08. The direction is settled, but many details are still proposals, and the request will be iterated further
 > before anyone plans or builds it. Nothing here is built.
 
@@ -8,14 +8,29 @@
 
 - ✅ Settled: everything under "Decisions made", each with what was picked and what was turned down.
 - ❔ Open: everything under "Open questions", plus the per-look designs, which have only been sketched.
+- Round six was decided in words, from sketches. Its picks are settled as direction, and each still needs a render
+  before its details are fixed.
 - Next, in this order:
-  1. Another review round with the requester on the open questions, including the Hex of Doom animation (see
-     "Later iterations").
+  1. Renders of what round six decided, on the dark floor at 1x and 2.16x:
+     - the flame in every variant of `flame-flat-main-concept.png`, the Dragon's ribbons included;
+     - the smeared burn rim on all seven rungs, with a chill rim and a boon rim over it;
+     - a Mortar blast of each shell kind;
+     - the Doom's rim growing into its head and biting;
+     - a crowd with fitted beads;
+     - the Aerie with its gauge and no eggs.
   2. Renders of the first faceted pilots: three enemies (Walker, Knight, Golem) and one tower beside today's art, at 1x
      and 2.16x, before any look is decided per enemy or tower.
-  3. Only then planning.
+  3. A review round on those renders and on the open questions.
+  4. Only then planning.
+- **Round seven was an outside review, and it puts that order in doubt.** Its verdict is that the request is not yet
+  plannable and may not fix the crowd; its findings and the order it proposes instead are under "External review,
+  round seven". Nothing there is decided: each point waits for the requester.
+- **The Scorcher changed after these rounds.** Since 2026-12-10 it runs on oil (`shipped/FEATURE-scorcher-oil.md`). Its
+  stream and reload timers are gone and its numbers were retuned, so the "no hold" decision, the rungs' fuel thresholds
+  and every measured fuel figure here need another look. `burn-rim-reload.png` shows the old cycle.
 
-Status marks: ✅ settled, ❌ dropped, ❔ needs the requester's answer.
+Status marks: ✅ settled, ❌ dropped or replaced, ❔ needs the requester's answer. Where a ❔ offers two ways, ⭐ marks
+the proposed one.
 
 ## Summary
 
@@ -56,7 +71,8 @@ maximized 1080p window draws at (2.16x).
   larger badges added some of the difference.
 - **Slow days are the machine.** On 2026-12-07 the same code read about 5x slow in every phase, the tick included.
   The laptop is a hybrid i7-1370P: pinned to its E-cores the harness reads about 2x slow, and three agents working
-  alongside make it 1.2-1.4x slow. The harness has no check of how fast the machine is running.
+  alongside make it 1.2-1.4x slow. Since that
+  evening the harness gives no verdict when the machine reads slow.
 - **Drawing live costs more than kept pictures.** The `look-flat` tag (2026-11-30) painted slower at 1x than `main`
   (p50 5.4 vs 3.3 ms), because it drew everything live. The kept-picture machinery is what makes the painting
   affordable.
@@ -108,8 +124,9 @@ maximized 1080p window draws at (2.16x).
 
 ### Scorcher flame and burning enemies (`flame-flat-main-concept.png`)
 - **The engine's stream.**
-  - It is a true wedge from the tower's centre to its reach: 60° and 2.2 cells. It streams for 1 s, then reloads
-    for 2 s. Wide Nozzle makes it 120° and 1.95 cells; Long Nozzle 40° and 3.2 cells.
+  - It is a true wedge from the tower's centre to its reach: 60° and 2.2 cells. It streams on oil
+    from a tank: bare, 1.5 s of flame and 1.5 s of refill, both changed by its nodes, and Dragon's Breath hardly
+    stops. Wide Nozzle widens it by 60° and Long Nozzle adds a cell of reach; a tower may own both.
   - Core pours +40% in the middle 25% of its width; Blue Flame pours +50% more in the middle 60%. Both bands run
     the full length.
   - Every enemy in the wedge burns: nothing shadows anything.
@@ -120,17 +137,23 @@ maximized 1080p window draws at (2.16x).
   - A ground glow, a nozzle glow, embers and smoke are added. The ground glow alone costs more than the stream.
   - A burning enemy is charred over its own colour, with a soft and a crisp rim, a heat pool and licks. Its coat is
     the still pose laid over the walking body, so it stops striding while it burns (R75).
-- **`look-flat`'s drawing.**
-  - The stream was the true wedge: straight sides, a hard start at the nozzle, a toothed front at the reach, and the
-    inner bands at their true widths.
+- **`look-flat`'s drawing** (`FlameArt` at that tag).
+  - The cone was the true wedge with straight sides and a hard start at the nozzle's distance. Its front was nine
+    jagged tips that licked up to 25% past the reach and were rolled anew at every flicker step: the dance.
+  - Inside burned a middle tongue and a core tongue, each a flame shape with a pointed tip.
+    - A bare Scorcher had them too, small: 42% of the width to 55% of the reach, and 13% to 32%.
+    - Core and Blue Flame grew them to the bands' true widths, but they ended at 70-82% of the reach.
+  - Dragon's Breath rolled in deep-red round billows and Soulfire rippled, each inside a see-through halo 7% longer
+    and 10% wider than the cone. Sparks, smoke and wisps flew off the streams.
+  - Every stream of one fire was filled as one shape per layer, so crossing cones merged instead of stacking.
   - A burning enemy was a near-black silhouette with one crisp rim.
   - It cost about 30% of all painting, because everything was drawn live per enemy.
 - **Burn fuel.**
   - Burn and Soulfire are separate pools of magic damage. Fuel adds up from every source with no cap.
   - Meltdown multiplies a Scorcher's fuel by (1 + 0.006 × armour and plating); Thermal Shock by 1.5 on a chilled
     enemy. Napalm ground feeds 70 fuel/s.
-  - Measured fuel per second into one enemy: a fully upgraded Scorcher about 106; with Thermal Shock about 160; with
-    Meltdown on an Armored boss Knight about 432, and on Iron + Plated + Armored about 630.
+  - Measured fuel per second into one enemy, before the oil retune: a fully upgraded Scorcher about 106; with
+    Thermal Shock about 160; with Meltdown on an Armored boss Knight about 432, and on Iron + Plated + Armored about 630.
 - **Today's burn rim ignores the enemy's defences** (`ScorcherEffectFrameBuilder`).
   - Its colour comes from the hottest single Scorcher's fuel, plus a tenth of the scale per extra Scorcher, plus a
     bonus inside the Core band.
@@ -212,14 +235,22 @@ maximized 1080p window draws at (2.16x).
   the Nuke's hazard colour, the Beacon's light (as flat bands), the Lit rim (as a crisp ring). Idle glows, baked
   halos and the Tier IV halo go.
 - **Shadows and dust:** hard-edged shadows; landing and rising dust becomes stone chips.
-- **Kept exactly:** identity colours, tier trims, every cue, aiming heads, Tier IV, the nest clutch, the towers' life
-  (asleep, waking, jammed, glint).
+- **The Aerie's eggs leave the footing.** Its missiles show as a gauge at its foot instead, like the Mortar's shell
+  queue.
+  - One pip per missile place: coloured by the missile's kind, hollow when empty, filling while it hatches.
+  - It follows the Board readouts switch, as every gauge does.
+  - ❔ Where a missile leaves from with no egg to climb out of: ⭐ the spire's tip, or the gauge's pip.
+  - ❔ Whether the release-ready cue moves to the gauge or to the spire's lamp: ⭐ the lamp, since a cue to act belongs
+    on the tower.
+- **Kept exactly:** identity colours, tier trims, every other cue, aiming heads, Tier IV, the towers' life (asleep,
+  waking, jammed, glint).
 
 ### Effects: one shape per category, no puffs
 - **Shots:** a head and one tapered tail in the tower's own colour, so the old tails come back. Smooth between ticks,
   with no head glow except on crits.
-- **Impacts:** one crisp polygon flash (at most about 0.15 s) and a ring in the payload's colour that grows smoothly.
-  The fireball lumps, dust walls, smoke and vapour, the miss puff and the cast bloom go.
+- **Impacts:** one crisp polygon flash (at most about 0.15 s) and the marks of its reach in the payload's colour,
+  growing smoothly. The fireball lumps, dust walls, smoke and vapour, the miss puff and the cast bloom go. The
+  Mortar's blasts are spelled out below.
 - **Statuses:** one crisp mark per status in a fixed place on the body, with no halos or clouds. Every status still
   shows.
 
@@ -237,24 +268,97 @@ maximized 1080p window draws at (2.16x).
 - **Colour fixes:**
   - the Sniper's wake in Sniper green;
   - a ring takes the colour of what made it, and white means range only.
-- **Kept:** the hex aura, the Doom head, the ice hexagon, the softened Nuke light, the lightning.
+- **Kept:** the hex aura, the ice hexagon, the softened Nuke light, the lightning.
 
-### Scorcher stream: F1b (`flame-variants.png`, `flame-f1b-late-game.png`)
-- **The true wedge, as flat polygons.**
-  - A saturated see-through cone, a pale root with a chevron front at the nozzle so the start reads, and a toothed
-    front within ±5% of the true reach so the end reads.
-  - Core (25% of the width; yellow, blue under Blue Flame) and Blue Flame (60%; white) at their true widths, and only
-    when bought.
-  - Dragon's Breath keeps its red, Soulfire its blue and violet.
-- **Motion:** continuous on the interpolated tick clock; the teeth breathe in a wave across the front. No glows,
-  embers or smoke.
-- **Cost:** estimated about 1.06 ms a frame for nine streams at 2x, against 2.35 ms today.
+### Mortar blasts
+No mock exists yet; this is the rule the first blast render is drawn from.
+- **In flight:** the shell and one tapered tail, in place of the trail of puffs.
+  - ❔ The tail's colour: ⭐ the shell kind's, so what is coming reads before it lands; or the Mortar's own, as the
+    rule for shots says.
+- **The reach: a filled core and a hairline edge.**
+  - The full-damage core flashes for a moment as a flat see-through disc in the payload's colour, on the ground under
+    whatever stands.
+  - The edge is one thin ring.
+  - Area against line can't be mistaken for each other, and overlapping blasts stay readable.
+- **The kind: its colour and one thrown shape each,** a few crisp flat pieces, capped, with no smoke:
+
+  | Shell | Thrown |
+  |---|---|
+  | Normal, Heavy | stone chips; the Heavy's larger and further |
+  | Shrapnel | slivers flying out to the edge |
+  | Concussion | one thick band running out |
+  | Napalm | flame tongues |
+  | Tar | drops |
+  | Cryo | shards |
+
+- **After it:** a payload's ground as every ground is drawn here, a flat field with a hairline edge.
+  - ❔ The scorch a Normal or Heavy leaves: ⭐ one flat dark mark that fades; or none.
+- **The Nuke** keeps its mushroom, re-cut in the flame's flat layers, and its softened light.
+- **Why it should cost less.** Today a Concussion places 14 dust lumps and a Napalm 8 fires and 3 smokes, each a kept
+  picture, and the Mortar's shells and blasts paint 5.5 ms against a share of 3.5 (`TODO.md`, "Paint families over
+  their share at 2x"). A disc, a ring, a flash and a handful of chips are fewer pieces, all flat. This is an
+  expectation, to be measured on the `zones` loadout.
+
+### Hex of Doom
+- **No head flies in.** A doomed enemy wears the plain Doom aura while the hex runs, as today.
+- **The rim grows into the head.** In the last 0.75 s before the Doom pays out, horns rise from the aura and jaws form
+  round the enemy, so the enemy stands inside a demon's head drawn as an outline. This is the time today's dive takes.
+- **The bite.** The jaws snap shut over the body with one crisp flash in Doom's violet, then fade. No bones and no
+  daze.
+- A Doom ended early snaps at once, with no growth, as today's quick bite does.
+- The head is an outline only, so the enemy stays visible inside it until the snap.
+- ❔ How a stronger Doom shows in the head: ⭐ a brighter flash at the snap and hardly its size, as today's head does;
+  or a larger head.
+- ❔ What the other hexes' sectors of the aura do while the Doom's grows: ⭐ they stay, and only the Doom's part
+  grows; or they fade for the bite.
+
+### Scorcher stream: the old flat flame, refined (`flame-flat-main-concept.png`, left column)
+`look-flat`'s flame is the model: how it danced, how its inner flames looked like fire, and how its front was shaped.
+It replaces F1b. `flame-variants.png` and `flame-f1b-late-game.png` no longer show the direction.
+- **The cone.**
+  - It leaves the nozzle's mouth narrow, so the flame comes from the turret. Its sides are slightly curved: they bow
+    out and meet the true wedge within about the first third of the reach.
+  - From there to the front it is the true wedge.
+  - The front stays sharp: teeth, as in `look-flat`.
+- **The dance.** Odd and even teeth swap: while the odd ones reach forward the even ones pull back, then the other
+  way round. They swing about 8% either side of the true reach, so the middle of the toothed front is where the fire
+  really ends. The motion is continuous on the interpolated tick clock.
+- **Inner flames.**
+  - Every flame has a small heart in a lighter orange, so a bare Scorcher's stream reads as fire.
+  - Yellow, blue and white appear only when bought: Core (25% of the width; yellow, blue under Blue Flame) and Blue
+    Flame (60%; white), as flame-shaped tongues at the bands' true widths, their tips ending just short of the front.
+- **The fires.**
+  - Dragon's Breath takes the plain fire's colours and is told by shape alone: the whole stream is two or three
+    S-curved ribbons twining along the wedge, with the floor showing through the gaps. It is the long stream with a
+    short breath between, and the ribbons read as a breath that keeps coming.
+  - Soulfire keeps its blue and violet.
+  - ❔ Soulfire's front: ⭐ `look-flat`'s ripple, without its halo; or the plain fire's teeth.
+- **Cheap on purpose.**
+  - Flat fills only: no glows, smoke or halos.
+  - ❔ Sparks: ⭐ none, as F1b had it; or `look-flat`'s few sparks off the stream.
+  - Every stream of one fire is filled as one shape per layer, as in `look-flat`.
+  - The teeth's swap is one number per frame, not a roll per tip.
+  - The curves and the ribbons are new work for the painter, so F1b's estimate (about 1.06 ms for nine streams at 2x,
+    against 2.35 ms today) no longer holds. The flame is measured again before it is approved.
+- **Accepted consequences.**
+  - Right beside the tower the drawn flame is narrower than the wedge that burns. Enemies rarely stand there.
+  - The Dragon's ribbons cover less ground than the stream burns, so its wedge reads the least exactly of the fires.
+  - The deep red is no longer a fire's colour. The Dragon's Scorcher keeps its own look as a tower.
 
 ### Burning enemies and the burn rim (`burn-rim-ladder.png`)
 - **The silhouette.** A burning enemy keeps its own walking picture and keeps striding. Over it go a near-black char
-  silhouette, one crisp rim (about 2 px at 1x) with a dark keyline outside it, and one crisp flame tongue on its
-  downstream shoulder. The burn's own flame crown stays, without a halo. The heat pool, the gradient licks and the
-  soft rim go.
+  silhouette and the smeared rim below. The burn's own flame crown stays, without a halo. The heat pool, the gradient
+  licks and the soft rim go.
+- **The rim is smeared along the flame.**
+  - Its upstream half trails into the body, and its downstream half trails out into space, as if the stream blew it
+    through the enemy. So the rim also shows where the fire comes from.
+  - It is built from the one kept rim picture, drawn two or three times, each copy a step further downstream and
+    fainter. No picture is kept per direction.
+  - With several streams on one enemy, it follows the hottest.
+  - Fire is then the only soft, directional rim. Chill's ice rim, a boon's rim and the shock's rim stay crisp lines
+    on the outline, drawn over it, so all of them show at once.
+  - ❔ To judge on the render: whether the seven rung colours still read on a smeared rim, where the dark keyline
+    goes, and whether the flame tongue on the downstream shoulder is still needed beside the smear (⭐ dropped).
 - **The rim's rung** shows how hard the enemy is really burning: the fuel poured into it, counted as the enemy keeps
   it.
   - What counts: its magic resist, Magic and Damage over time taken %, Vulnerable, Priority, Toll, Resolve, Unravel
@@ -289,14 +393,19 @@ maximized 1080p window draws at (2.16x).
   - Heights snapped to whole screen pixels.
 - **Board readouts stay On by default.** Both the game and the harness are tuned for all-on; a player may still
   switch them off for a clean board.
-- **Crowds: one belt per clump** (`crowd-belts-today-vs-c.png`).
-  - Where belts would overlap, only the front enemy's belt shows: highest rank first, then furthest along the path.
-  - The ones behind fade out by their distance from it, so nothing blinks. They show nothing until hovered or
-    selected.
-  - Selecting a tower still brings its own marks forward, on the clump's one belt.
+- **Crowds: fitted beads per enemy.**
+  - A belt takes the form its room allows. With no neighbour's belt in the way it is symbols, as today. Otherwise it
+    is beads no wider than its own body: three, then a dot for the rest.
+  - The two forms cross-fade, so nothing blinks as a crowd bunches and spreads.
+  - Every enemy keeps its own belt, so every mark stays on the enemy that carries it, and nothing merges into a band.
+  - In a crowd only colour tells the marks apart. Hovering or selecting an enemy shows its symbols, and selecting a
+    tower still brings that tower's marks forward on every enemy.
+  - ❔ Whether the zoom rule (beads below 1.5x) folds into this one rule: ⭐ yes, since at low zoom nothing fits; or
+    both rules stay.
 - Readout rows sized to the smaller bodies.
-- The upgrade arrow shows only when something is affordable, and without its halo.
-- Damage numbers follow the same crowd rule.
+- The upgrade arrow loses its halo. It already shows only while the tower can pay for an upgrade
+  (`TowerSpriteFrameBuilder.upgradeReady`), so "only when affordable" changes nothing.
+- Rank badges and affix pips always show: the Board readouts switch does not cover them.
 - Symbols keep their size.
 
 ### Out of scope
@@ -306,11 +415,13 @@ maximized 1080p window draws at (2.16x).
 ## Interconnections
 
 - **Floating damage numbers** (`FEATURE-floating-damage-numbers.md`): built and awaiting the live review. Its digits
-  sit on this same board, and the crowd rule here touches its density.
+  sit on this same board; how dense they are in a crowd is an open question below.
 - **Tower gauges** (shipped): the readouts switch covers them. Their place at the towers' foot meets the new plinths.
+  The Aerie gains a gauge, which that request had ruled out because the nest showed its missiles.
 - **The Stormcaller's shock** already draws a silhouette, a rim and, on a crit, bones. The burn overlay shares that
-  grammar, and bones gain a second meaning, overwhelming fire.
-- **Hex of Doom**, a later iteration (below), may bring bones a third time.
+  grammar, and bones gain a second meaning, overwhelming fire. The Doom brings no third.
+- **Hex auras** (shipped): the Doom's head now grows out of the aura that request drew, instead of diving onto it.
+- **The harness self-check** was built apart from this feature: a run on a slow machine gives no verdict.
 
 ## Constraints and open risks
 
@@ -321,7 +432,18 @@ maximized 1080p window draws at (2.16x).
   - §8's "One vocabulary for effects" (puffs);
   - the enemy revamp's "cuter, less mathematical" decision;
   - the effects revamp's R75 (the burning body stands still) and R82 (the tongues fanned to the cone);
-  - the tower revamp's round steps for every footing, chosen only because no flat-faced mass existed then.
+  - the effects revamp's R31 and R52 (two rings for a blast's core and edge), against a disc and a hairline;
+  - the Doom's bite as approved on 2026-12-02 (a painted head diving from above);
+  - the tower revamp's round steps for every footing, chosen only because no flat-faced mass existed then;
+  - the tower revamp's nest of eggs, and the tower gauges' "No gauge for the Aerie".
+- **The smeared burn rim is the one soft edge this request adds,** against its own rule of crisp shapes, and beside
+  the effects revamp's rule that a soft glow round an outline is a hex's aura alone. It differs by being directional
+  and stepped, not a glow all round; the render must show that it does not read as a hex.
+- **The enemy's radius is read by one rule only: the click that selects an enemy** (`EnemySelection`, with a least
+  reach). Hits, targeting, ranges and auras do not read it (`shipped/FEATURE-enemy-visual-revamp.md`, "Click reach").
+  Smaller bodies are therefore harder to click, down to that least reach, and change nothing else.
+- **Fitted beads carry the crowd.** Symbols keep their size while bodies shrink, so neighbours' belts would overlap in
+  nearly every wave: beads are the common form in play, and symbols the form of a lone or inspected enemy.
 - **The dark floor has a price.** The board no longer reads as a lit slab against the panels. Level floors move
   closer together, so a level's identity rides on its lanes and light.
 - **Readability and contrast are measured, not tested:** rule 6 (3:1 for what stands) and rule 7 (siblings apart)
@@ -358,7 +480,7 @@ Each was picked by the requester on 2026-12-08 in the review rounds.
   - `look-flat`'s exact set: its round and near-round plinths read as area marks.
 - ✅ **Bars: plate A.** Turned down: B, A with quarter notches.
 - ✅ **Upgrade arrow only when affordable.**
-- ✅ **Scorcher stream F1b.** Turned down:
+- ❌ **Scorcher stream F1b,** replaced in round six by the old flat flame, refined (below). It had been picked over:
   - F1, the cone muddy on the dark floor;
   - F2, opaque: hides the ground, and its orange competes with the Core band;
   - F3, faceted tongues: costs about 50% more, and Blue Flame's white hides the tongues;
@@ -377,38 +499,257 @@ Each was picked by the requester on 2026-12-08 in the review rounds.
   nothing. Accepted consequence: two Scorchers out of step add up only while their streams overlap
   (`burn-rim-reload.png`). Turned down: each Scorcher counting until its next stream.
 - ✅ **Bones at R7, from any source.** Turned down: Meltdown only, which would hide combined fire's payoff.
-- ✅ **Crowded readouts: one belt per clump (C), if it performs.** Turned down: F, every belt with the rest faded,
-  which keeps the band, only dimmer, and paints the most.
+- ❌ **Crowded readouts: one belt per clump (C),** replaced in round six by fitted beads (below). It had been picked
+  over F, every belt with the rest faded, which keeps the band, only dimmer, and paints the most.
+
+Round six, decided in words and from sketches; each is still to be seen on a render:
+
+- ✅ **The flame is `look-flat`'s, refined.** The requester liked how it danced, how its inner flames looked like
+  fire and how its front was shaped. Turned down: F1b's straight bands, the most exact and the least like fire.
+- ✅ **Slightly curved sides, a sharp toothed front.**
+- ✅ **Odd and even teeth swap, about 8% either side of the true reach.** Turned down:
+  - only short of the reach: nothing drawn where nothing burns, but an enemy at the very end burns inside a gap;
+  - free, up to 25% past it as in `look-flat`: flame drawn over enemies it does not burn.
+- ✅ **The flame leaves the nozzle and bows out to the true wedge.** Turned down:
+  - the true wedge from under the turret: exact, but the flame seems to come from under the tower;
+  - the true wedge cut at the nozzle, F1b's pale root: it does not look poured from the nozzle.
+- ✅ **An orange heart on every flame; Core and Blue Flame as tongues only when bought, at their true widths.** Turned
+  down:
+  - exactly `look-flat`: a pale-yellow heart on a bare Scorcher, so bare and Core differ by size only, and tongues
+    that end well short of the reach;
+  - F1b's straight bands.
+- ✅ **Dragon's Breath in the plain fire's colours, as twisting ribbons.** Turned down:
+  - its own deep red;
+  - rolling lobes at the front;
+  - a forked jet of three tongues;
+  - a lance with barbs.
+- ✅ **The Doom's head grows from its rim in the last moment before the bite.** Turned down:
+  - the head flying in, as today;
+  - horns that grow as the Doom stores damage: every doomed enemy carries horns;
+  - a head forming over the whole Doom, as a countdown: the most shapes on a crowded board.
+- ✅ **The Doom's bite is the jaws only.** Turned down:
+  - violet bones at the snap: a third meaning for bones;
+  - bones and the Dazed status: a rule change.
+- ✅ **The Aerie's eggs go; its missiles show as a gauge at its foot.** Turned down: showing them only on a selected
+  or hovered tower; the Info pane only.
+- ✅ **A blast's reach is a filled core and a hairline edge.** Turned down:
+  - two crisp rings: many blasts make many circles;
+  - the edge ring only: where full damage ends is lost.
+- ✅ **A shell kind is told by its colour and one thrown shape.** Turned down: colour and ground only, since Normal,
+  Heavy, Shrapnel and Concussion leave no ground and share a colour.
+- ✅ **The fire rim is smeared along the flame, and the crisp rims lie over it.** The requester's idea. Turned down:
+  - all rims layered as lines: about 6 px on a body 14 px wide at 1x;
+  - one winner on the outline, the others as marks: chill on a burning enemy shrinks to a mark.
+- ✅ **Crowded readouts: fitted beads per enemy.** One belt per clump shows one enemy's marks as if they were the
+  clump's: a single-target mark on the second enemy vanishes, one on the front enemy seems to cover all, and the
+  belt's content jumps when the front enemy dies or is overtaken. Turned down:
+  - a clump belt of what most of the clump carries: needs clump detection and a "most of" rule, and still jumps;
+  - C as it was.
+- ✅ **The Board readouts switch stays as it is:** rank badges and affix pips always show, since they say what an
+  enemy is. Turned down: Off hiding them too.
+- ✅ **The harness self-check was wanted on its own,** not as part of this feature. Shipped on 2026-12-08.
 
 ## Open questions
 
 - ❔ **Per-look designs.** Each enemy's and tower's faceted design: the body plans above and the tower silhouettes
   are starting proposals, to be judged on rendered pilots.
-- ❔ **Blast rings.** R31 and R52 ring a blast's full-damage core and, fainter, its edge. The impact rule above ("a
-  ring") must not lose where full damage ends: two crisp rings in the payload's colour, or another way?
-- ❔ **Rims on one outline.** Several things already draw on an enemy's outline:
-  - the strongest boon (sprinting, hastened, spellproof, unyielding, resolve);
-  - chill's ice rim;
-  - the shock's rim.
-
-  Which wins, or how they share, when an enemy burns too? Thermal Shock burns chilled enemies, so burn and chill
-  meet often.
-- ❔ **Flame cone brightness.** F1b's cone reads rust-red on the dark floor. Lift it toward F2's orange while keeping
-  it see-through?
-- ❔ **One belt per clump, refinement.** Does an enemy behind the front one show a mark the front one lacks, as one
-  bead?
-- ❔ **Readouts switch scope.** Should it also cover rank badges and affix pips?
-- ❔ **Harness self-check.** Should the harness time a fixed CPU loop first and refuse a verdict when the machine
-  reads slow? It is tooling, so possibly a separate entry in `TODO.md`.
+- ❔ **The details marked ❔ above,** each with its proposed pick: the Aerie's launch point and release cue, the
+  shell's tail colour, the scorch, the Doom's strength and the other hexes' sectors, Soulfire's front, sparks, the
+  smeared rim's keyline and tongue, and the zoom rule for beads.
+- ❔ **Flame cone colour.** F1b's cone read rust-red on the dark floor. The new flame starts from `look-flat`'s
+  colours: ⭐ those, lifted until the cone reads as fire at floor lightness 0.19; or F2's orange, kept see-through.
+- ❔ **A burning enemy that no stream touches** (its Scorcher reloads, or it has walked out) still burns from its
+  pool. The rim is off then, by the "no hold" decision. What of the rest: ⭐ the flame crown alone, with the body in
+  its own colours, so char and rim together mean "fed now"; or the char silhouette stays for as long as it burns.
+- ❔ **Statuses the mark table leaves out:** bleeding, Soulfire's burn, tarred, anchored, dragged. ⭐ Each keeps today's
+  sign, redrawn crisp with no halo; or a new mark for each, designed with the pilots.
+- ❔ **Damage numbers in a crowd.** They were to follow the clump rule, which is gone. ⭐ Leave it to the density rule
+  of `FEATURE-floating-damage-numbers.md`, decided at its live review; or a crowd rule here.
 - ❔ **Thresholds.** The rungs' fuel values are starting points from measured builds. They are to be judged in play,
   with the bones at R7.
 
-## Later iterations
+## External review, round seven
 
-- **The Hex of Doom's animation.** The requester wants to review it, and is considering adding a daze and showing a
-  skeleton themed to demon possession during its final damage. This will be discussed in another iteration, with
-  bones' meaning across the shock, the fire and Doom. A daze that is the Dazed status would be a rule change, not
-  only a look.
+Held on 2026-12-08 as an outside review that treats nothing above as settled. Three readers each checked this request
+against one earlier record: the effects revamp and its R table, the tower revamp and its R table, and the
+implementation plan with its performance log and journal. A fourth read the enemy revamp, the UI guide and the art.
+Every point here is a finding or a proposal for the requester, not a decision. The lists of what is not stated are to
+be confirmed row by row when the coverage table (step 4 below) is written.
+
+### Will it fix what the painterly revamp broke?
+
+| Complaint | What the request does | Verdict |
+|---|---|---|
+| The board is no longer black | Floor at 0.19 | Fixed, cheaply. Its own mock shows it does not fix the crowd |
+| Enemies are too big and overlap | Radius 0.75x | Fixed by arithmetic, and it needs no new art: today's beings can be drawn smaller |
+| The crowd is one unreadable mass | Smaller bodies, beads in crowds | In doubt. Bodies shrink while every sign round them keeps its size, and signs are added |
+| Effects can't be told apart | No puffs, no glows, one crisp shape | Partly. The puffs go, but most effects have no stated new shape, so one crisp recipe may replace one soft one |
+
+- **The signs, not the bodies, may be the crowd.** One enemy with its readouts is 44 px tall today, and that is
+  named as a problem above. The request then shrinks the body, keeps symbols at their size, gives the bars more rows,
+  and adds a smeared rim under crisp rims and an outline head for the Doom. No target height or count is set.
+- **Faceted bodies are the largest bet and have the least evidence.**
+  - Every crowd picture here compares flat tokens with painted beings. No faceted being has been drawn in a crowd.
+  - The earlier faceted concept (`shipped/enemy-visual-revamp-art/figures-pilots.png`) reads darker and less distinct
+    at 1x than the tokens beside it, and was turned down on 2026-11-30.
+  - That concept's journal found from renders that squat faceted bodies "looked worse than today's tokens: gem-like
+    blobs", and that standing figures about two radii tall read as beings. This request asks for squat bodies, the top
+    no higher than 0.9 of the radius.
+  - Faceting answers a wish for polygons, which is a fair wish. It is not shown to reduce crowding.
+- **Faceted towers are not asked for by the complaint.** It names enemies, effects and the floor, and the requester
+  likes the towers one by one. What the request measures against towers lies round them: lamp glows, halos, soft
+  shadows, dust. Towers paint within their share. The one comparison sheet uses art this request itself calls
+  possibly wrong. Redrawing 17 tower looks would be the third tower art pass in three weeks.
+- **It adds new unrest.**
+  - The burn rim, and the bones at R7, switch on and off with the stream on every burning enemy, on the busiest
+    lanes. (Reviewed when that was 1 s on and 2 s off; on oil it is about even, and steadier under Dragon's Breath.)
+  - The burn an enemy carries after the fire shows no strength anywhere, which the effects revamp's R18 protected.
+  - The flame is drawn narrower than it burns beside the tower, and the Dragon's ribbons cover less than they burn.
+- **The paint is likelier to grow than to shrink.** Several asks go back to drawing live what the last build had to
+  keep as pictures to fit the budget: the flame's merged curved fills, rings that grow smoothly (R76 and R77 stepped
+  them for cost), a striding burning body (R75 stopped it for cost), and two or three more blits for each burning
+  enemy on a board where enemies already take 4.06 of their 4.0 ms. Smaller bodies, fewer status emissions and no
+  idle glows should save some. The 2x paint has also drifted from 11.8 ms to 13.6-14.8 ms since 2026-12-03, and only
+  part of that is explained.
+- **The way it is being decided repeats the way the revamp failed.** The painterly looks were approved one by one on
+  sheets and failed together in play. Every mock here is again a still or a single piece, and round six was decided
+  from words and text sketches. Nothing in the request is accepted on a board in play.
+
+### Is it clear enough to plan from?
+
+No. The same things were missing from the revamp requests, and the plan and the build then filled them without the
+requester: 34 looks were cut or changed "by the orchestrator under the owner's delegation" (the effects R72-R91 and
+the towers R21-R34).
+
+- **Rules stand in for lists.** The request has no inventory of what the board shows. This is how features were
+  swallowed last time, and the kinds of things lost then are the kinds missing now:
+  - amounts shown by count or size (flames by fuel left, plus signs by heal rate, stacks filling to a cap);
+  - a second channel beside colour (a cast's ring shape, a curse's glyph);
+  - rare states (hidden enemies, a cast bar's states, things that must read while paused);
+  - identities beyond the base towers (Ruby, Shade, White, Bloodstone, the runes, Soulfire);
+  - whatever no sheet happened to draw.
+- **"Kept exactly: every other cue" is not coverage.** Most tower cues are drawn with what the same section removes:
+  the lamp carries eight states by its strength, Deep Breath is a glow that widens, several picks are baked halos.
+- **✅ means two things:** settled, and settled as a direction that has not been seen. Replaced decisions and replaced
+  art stay inline beside live ones.
+- **There is no definition of done:** no acceptance line for any look, no measure of crowd readability, no paint
+  target ("room to spare" has no number), and no word on who approves a look during the build or what may be cut for
+  cost.
+- **Round six prescribes implementation,** which a request here should not: the rim "drawn two or three times", the
+  teeth as "one number per frame".
+- **About eight features share one request,** with no order between them, though they depend on each other: the floor
+  before the flame's colours and the rim ladder, the body size before the readout rows and beads, the plinths before
+  the gauges.
+- **Nothing says what becomes of the painterly look:** deleted, kept behind a switch, or left at its tag
+  (`look-painterly` exists). Panels are out of scope, yet tiles and the Info pane paint the same tower pictures.
+
+### What the request contradicts without saying so
+
+Each is a recorded item the request's rules would undo. None is in "It reverses recorded choices" above. An R number
+is the effects revamp's (`shipped/FEATURE-effects-visual-revamp.md`) unless the row says otherwise.
+
+| Request | Undoes | ❔ |
+|---|---|---|
+| "White means range only" | R12: a tower's range is a hairline in its own colour | ⭐ keep R12, and make white no rule at all; or range goes white |
+| "The miss puff goes" | R15: the puff replaced the word "miss", so a dodge would show nothing | ⭐ a crisp mark of its own; or nothing |
+| Fallout's still hazard mark | R2: the trefoil was removed on purpose | ⭐ a mark that is not the trefoil; or R2 is reversed knowingly |
+| Bars as plate A, the cast on its own row | R10, R11, and R27's cast states | each state of the cast bar restated on plate A |
+| Rings and marks "growing smoothly" | R76, R77: the build drew them in 8 and 16 kept steps to fit the paint budget, though the request had asked for smooth | ⭐ more steps, still kept; or live, if measured within budget |
+| "No pulse and no wake" on the path | R17, R35: chevrons that travel along a trail | whether chevrons still travel is not said |
+| The Doom's head as an outline grown from the rim | The hex auras request mocked a maw of "two crescents of teeth" and turned it down as "neither a mouth nor a creature"; the shipped head has a brow, horns, a jaw and two eyes to read at 1x | ⭐ the grown head keeps flat masses and its eyes; or outline only, if a render at 1x reads |
+| The same, for the curse in flight | R51: the curse that flies is the head that bites | what the curse in flight shows now |
+| Beads as the common form in a crowd | `docs/UI.md` §3 rule 3, "colour is never the only signal", and R58: a sign fills by its stacks to a cap | ⭐ beads differ by shape as well; or beads only below a zoom, as today |
+| One fixed mark per status | R22, R24, R45: strength shown by how many and how large | ⭐ one mark in two or three sizes; or strength dropped from the board |
+| Flat fields with a hairline | R1, R3, R34, R71, R74: what stands on a zone tells its kind, and its dying down is the cue that the zone ends | ⭐ one crisp standing mark per kind; or fields told by colour alone |
+| Lamps as gems, state by tone | The tower revamp's R23 (Deep Breath is one glow that widens), and the lamp's strength, which carries asleep, awake, gathering, acting, rising, a tier waiting and guttering | each lamp state restated as a tone |
+| The Beacon's light as flat bands | R33, R55: the Prism's edge leaning to each lit tower's colour, the beam on a lit enemy | restated per pick |
+| The Aerie's gauge follows the readouts switch | The nest was always on; the gauges request's Q6 keeps art beside every gauge | ⭐ the count stays readable with readouts Off, by the spire's lamp; or it is hidden then |
+| Bones at R7 | R37: bones mean a lightning crit | a shocked, burning boss reads as either |
+
+### What the request does not state
+
+- **Enemy abilities, the whole family:** the wind-up, the seven ring shapes and their colours, death and replace
+  casts, aura breath, Gust streaks, the spawn burst, the disruption ring, the hex bolt at a tower. "A ring takes the
+  colour of what made it" does not say whether that is the caster, the family or the status given.
+- **Statuses beyond the mark table:** the shield's egg, its flare and pop; the ghost of a hidden enemy and its faint
+  signs; Ruby and Shade ice and their thaws; Silenced's bubble; the boons' rim colours and motion streaks; Toll's
+  ripple; the pop when a status lands and its fade.
+- **Hidden enemies at all.** A pale ghost on a floor at 0.19 stands out more than today, and what a hidden enemy may
+  show is a rule about what the player may know.
+- **Shots other than the Mortar's:** the Sniper's rounds and laser, ricochet and shrapnel fragments, spell orbs,
+  curses with their glyph, sparks and souls flying home, the reveal ray and Spotlight beam, the Thunderstrike, the
+  missile kinds. "A tail in the tower's own colour" would erase the colours that tell them apart.
+- **Impacts other than the Mortar's:** the execution, the crit burst, the storm's crackle, spell blasts' core and
+  edge, the shadow strike. The Flare shell is missing from the Mortar's table.
+- **Zones other than fallout:** healing, haste, the ward mine, blinding, the Flare's light, the Obelisk's fields, the
+  Sundial's shadow, Ice Wake, and overlapping fields of different kinds.
+- **Tower moments:** the casing, the carried shell, frenzy embers, the muzzle blast, reload steam and pump steam, the
+  sold tower's puff. The Aerie's birds are not mentioned, though their eggs go.
+- **Tower cues, per tower.** Every `TowerCue`, every field of `TowerLife` and every pick's look needs a row. The
+  plinth inlays name seven towers for 17 looks, and give the Sniper and the Aerie the same hexagon and the Mortar and
+  the Beacon an octagon inside an octagon.
+- **Signals:** the refund coin, the selected footing's light, the placement hover, corner marks.
+- **The 44 enemy looks:** six body plans and three radii are given.
+
+### Where it meets the frame pipeline
+
+- **The frame build does not know the zoom.** Beads or symbols is the painter's choice today for that reason. A belt
+  that fits "its room" in screen pixels is therefore decided where it is painted.
+- **A cross-fade is state between frames,** which the frame build may not keep without a decision record. ⭐ The blend
+  is a function of the room a belt has, not of time, so nothing is stored; or a decision record.
+- **The frame knows no enemy under the pointer** (the effects revamp's R88 was cut for it). "Hovering shows its
+  symbols" has no source. ⭐ Selection only; or the painter reads the pointer.
+- **The burn rim has no engine contract.** Today the UI computes heat from the fuel poured. "Fuel kept" needs an
+  answer from the engine for each enemy and pool, with tests, since the request calls it a figure the player decides
+  on. Open inside it:
+  - whether burning ground and a Napalm blast count as "streams touching now" (the ladder's own R3 example says so,
+    the rule does not), and which way the smear points with no stream;
+  - Insulation is left out, so the rim glows brightest on an enemy it barely burns, the case "fuel kept" was chosen
+    to avoid;
+  - the thresholds are in fuel kept, their examples in fuel poured.
+- **"The one kept rim picture" is not one picture** once the burning body strides: it is one for each stride pose,
+  facing and rung colour, on a store sized for the still pose.
+- **A tone jump between facings** would show on every faceted body as it turns, not only on a head: bodies are kept
+  in 32 facings.
+
+### Proposed order from here
+
+1. **Read the baseline first.** Run the harness with `--shares` on unchanged `main` and account for the drift since
+   2026-12-03. The harness self-check it needed has shipped: a run on a slow machine gives no
+   verdict.
+2. **A ladder of one scene in play,** before any more single-piece renders. The same late Iron Crossing wave, as a
+   short clip at 1x and 2.16x, with one change added per step:
+   1. today;
+   2. the dark floor;
+   3. today's painted beings at 0.75x;
+   4. the readouts thinned: plate A bars, belts fitted, no arrow halo;
+   5. effects without puffs and idle glows.
+
+   The floor and the radius are parameters, so the first three steps cost little. The step where the mass breaks
+   apart says what the fix is. Faceted pilots then go into this same crowd, not onto a sheet.
+3. **Say what done means.** ❔ Proposed measures, each needing the requester's number:
+   - overlapping neighbour pairs on that wave (simulated at about 11% for 0.75x);
+   - the height of one enemy with every readout, against its body;
+   - a list of the pairs that are confused today (the eight puffs, the white rings, fallout and irradiated), each told
+     apart in a grey render at 1x;
+   - a 2x paint target on every loadout;
+   - acceptance on a board in play, not on a sheet.
+4. **Write the coverage table:** one row for everything the board shows, taken from the code's own lists (`TowerLook`,
+   `TowerCue`, `TowerLife`, `SignPlace`, `EffectLook`, `BlastLook`, the enemy looks, the sealed draw records), saying
+   redrawn, kept or removed, and how it is accepted. The lists above seed it.
+5. **Split the request** into ones that ship alone, in this order, each with its own gate:
+   1. the board: floor, path marks, body size, bars, belts, arrow;
+   2. effects: the vocabulary, the Mortar's blasts, the Doom;
+   3. fire: the flame, the burn rim and its engine contract;
+   4. faceted enemies, after their pilots stand in the crowd;
+   5. towers. ⭐ First only what lies round them (lamps, halos, shadows, dust, plinths, the Aerie's gauge), with the
+      bodies decided once faceted enemies stand beside today's towers; or all 17 looks redrawn now.
+6. **Answer the ❔ above,** the contradictions first.
+7. **Give the build its rules:** who approves a look, what an implementer may cut for cost, that every cut is
+   recorded before it merges, and a fallback for each costly piece (the smear, the striding burn, the ribbons, smooth
+   rings).
+8. **Tidy the request:** one meaning for ✅, replaced decisions and art moved to a history section, the implementation
+   notes of round six removed, and what happens to the painterly look said.
 
 ## Art
 
@@ -422,9 +763,9 @@ look.
 | `towers-flat-vs-now.png` | towers at Tier II-III, `look-flat` (top) against today |
 | `plinths-p-m-s.png` | plinth options P, M (chosen), S in a dense block. The bodies are one placeholder gem |
 | `bars-options.png` | bars: `look-flat`, today, A (chosen), B, at 1x and 2.16x on both floors |
-| `flame-flat-main-concept.png` | the Scorcher in every variant: `look-flat`, today, the approved concept |
-| `flame-variants.png` | today and F1, F1b (chosen), F2, F3, F4, painted by the game's pipeline on the dark floor. Burning enemies are today's bodies |
-| `flame-f1b-late-game.png` | three upgraded Scorchers in F1b, with a teal R6 rim on the enemy two of them feed |
+| `flame-flat-main-concept.png` | the Scorcher in every variant: `look-flat` (the model for the new flame), today, the approved concept |
+| `flame-variants.png` | today and F1, F1b, F2, F3, F4, painted by the game's pipeline on the dark floor. Burning enemies are today's bodies. F1b was chosen, then replaced in round six |
+| `flame-f1b-late-game.png` | three upgraded Scorchers in F1b (replaced), with a teal R6 rim on the enemy two of them feed |
 | `burn-rim-ladder.png` | rungs R1-R7 for fire and Soulfire, with and without the keyline, against the cone's colours. R7 shows a white inner line here; the decision since is bones |
 | `burn-rim-reload.png` | the reload question: the rim with and without a hold (no hold chosen) |
-| `crowd-belts-today-vs-c.png` | real renders: a single-file crowd's belts today, one belt per clump (C), and the 1x beads |
+| `crowd-belts-today-vs-c.png` | real renders: a single-file crowd's belts today, one belt per clump (C, replaced by fitted beads), and the 1x beads, which merge because a row is wider than its body |
