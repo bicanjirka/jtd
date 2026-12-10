@@ -23,14 +23,14 @@ public final class ObeliskUpgrades {
     private static final UpgradeNode HUM = UpgradeNode.of("obelisk.hum", "Hum", 10)
             .withModifiers(TowerModifiers.damage(HUM_POINTS));
 
-    private static final UpgradeNode SUNDIAL = UpgradeNode.of("obelisk.sundial", "Sundial", 40)
+    private static final UpgradeNode SUNDIAL = UpgradeNode.of("obelisk.sundial", "Sundial", 25)
             .inTier(1);
     private static final UpgradeNode WARD = UpgradeNode.of("obelisk.ward", "Ward", 5)
             .inTier(1);
     private static final UpgradeNode QUICK_TOLL = UpgradeNode.of("obelisk.quick_toll", "Quick Toll", 5)
             .withModifiers(TowerModifiers.tollPace(-Math.round(0.25f * TickRate.TICKS_PER_SECOND)))
             .inTier(1);
-    private static final UpgradeNode DEEP_PULL = UpgradeNode.of("obelisk.deep_pull", "Deep Pull", 25)
+    private static final UpgradeNode DEEP_PULL = UpgradeNode.of("obelisk.deep_pull", "Deep Pull", 20)
             .withModifiers(TowerModifiers.dragPerToll(0.02f))
             .inTier(1);
 
