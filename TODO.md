@@ -348,7 +348,7 @@ enemies.
 The Scorcher's numbers are tuned on the tower bench (`shipped/FEATURE-scorcher-oil.md`) and not played since it runs on
 oil; its prices sit under their worth on purpose, and Thermal Shock and how fast a full tank comes back between
 packs are what the bench does not show. Weighed on paper only: the pool rule every burn, poison and Soulfire
-follows (100 fuel in 1.75 s, pulses four times a second) and the fuel the Mortar's ground and the Blight now give,
+follows (100 fuel in 4 s, pulses four times a second) and the fuel the Mortar's ground and the Blight now give,
 each set to what one application dealt under the old decaying rule.
 
 - **Where:** the `private static final` constants in `MortarTower`, `ScorcherTower`, `td.zone.Zone`,

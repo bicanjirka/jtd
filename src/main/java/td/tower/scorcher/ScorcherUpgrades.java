@@ -29,11 +29,11 @@ public final class ScorcherUpgrades {
     private static final UpgradeNode CORE = UpgradeNode.of("scorcher.core", "Core", 10)
             .inTier(1);
 
-    private static final UpgradeNode SOULFIRE = UpgradeNode.of("scorcher.soulfire", "Soulfire", 15)
-            .withModifiers(TowerModifiers.damage(12f).plus(TowerModifiers.oilUse(6f)))
+    private static final UpgradeNode SOULFIRE = UpgradeNode.of("scorcher.soulfire", "Soulfire", 20)
+            .withModifiers(TowerModifiers.damage(13f).plus(TowerModifiers.oilUse(12f)).plus(TowerModifiers.oilTank(20f)))
             .inTier(2);
-    private static final UpgradeNode DRAGONS_BREATH = UpgradeNode.of("scorcher.dragons_breath", "Dragon's Breath", 15)
-            .withModifiers(TowerModifiers.damageTimes(0.85f).plus(TowerModifiers.oilUse(-28f))
+    private static final UpgradeNode DRAGONS_BREATH = UpgradeNode.of("scorcher.dragons_breath", "Dragon's Breath", 20)
+            .withModifiers(TowerModifiers.damageTimes(0.8f).plus(TowerModifiers.oilUse(-28f))
                     .plus(TowerModifiers.oilRefill(140f)))
             .inTier(2);
     private static final UpgradeNode BLUE_FLAME = UpgradeNode.of("scorcher.blue_flame", "Blue Flame", 20)
@@ -45,7 +45,7 @@ public final class ScorcherUpgrades {
             .inTier(3);
     private static final UpgradeNode THERMAL_SHOCK = UpgradeNode.of("scorcher.thermal_shock", "Thermal Shock", 5)
             .inTier(3);
-    private static final UpgradeNode HOT_FLAME_2 = UpgradeNode.of("scorcher.hot_flame_2", "Hot Flame II", 15)
+    private static final UpgradeNode HOT_FLAME_2 = UpgradeNode.of("scorcher.hot_flame_2", "Hot Flame II", 20)
             .withModifiers(TowerModifiers.damage(16f).plus(TowerModifiers.oilUse(8f)))
             .inTier(2);
 
@@ -53,7 +53,7 @@ public final class ScorcherUpgrades {
             List.of(UpgradeTier.open(),
                     UpgradeTier.gated(60).withMechanics(),
                     UpgradeTier.gated(120).withBonus(TowerModifiers.oilRefill(20f)),
-                    UpgradeTier.gated(200).withBonus(TowerModifiers.oilTank(60f).plus(TowerModifiers.oilRefill(40f))),
+                    UpgradeTier.gated(200).withBonus(TowerModifiers.oilTank(60f).plus(TowerModifiers.oilRefill(20f)).plus(TowerModifiers.damage(8f))),
                     UpgradeTier.gated(500)),
             List.of(HOT_FLAME, LONG_STREAM,
                     WIDE_NOZZLE, LONG_NOZZLE, CORE,

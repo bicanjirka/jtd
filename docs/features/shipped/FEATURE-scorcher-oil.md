@@ -1,7 +1,7 @@
 # Feature Request: The Scorcher's oil
 
 **Status: implemented** (2026-12-10), its numbers tuned on the tower bench.
-Prices are unchanged; whether to raise Tier II's is open.
+Tier II's paid nodes went from 15 to 20.
 
 ## Summary
 
@@ -49,15 +49,16 @@ Bare: tank 60, use 40/s, refill 40/s (1.5 s of flame, 1.5 s to refill), Flame 14
 | I | Long Nozzle: +1 range | | use +3 |
 | II | Free stat | | refill +20 |
 | II | Hot Flame II | +16 (was +15) | use +8 |
-| II | Soulfire | +12 (as before) | use +6 |
-| II | Dragon's Breath | x0.85 (was x0.8) | use -28, refill +140 |
-| III | Free stat | | tank +60, refill +40 |
+| II | Soulfire | +13 (was +12) | tank +20, use +12 |
+| II | Dragon's Breath | x0.8 (as before) | use -28, refill +140 |
+| III | Free stat | +8 | tank +60, refill +20 |
+| III | Heatstroke: its Daze is 0.35 s (was 0.5 s) | as before | |
 | III | Meltdown | at most +200% | |
-| III | Blue Flame, Heatstroke, Thermal Shock | as before | |
+| III | Blue Flame, Thermal Shock | as before | |
 
 The Nozzle cluster is gone: a tower may own both, and neither costs range or width.
 
-Out of scope: prices; gauges for other towers.
+Out of scope: gauges for other towers.
 
 ## Constraints and open risks
 
@@ -72,7 +73,10 @@ Out of scope: prices; gauges for other towers.
 - ✅ The tank holds **Oil**; "fuel" stays with the enemy's Burn.
 - ✅ It **lights on a full tank only** and never refills while it burns.
 - ✅ It **stops with no visible enemy in range**.
-- ✅ Tier III's free stat is **tank and refill**.
+- ✅ Tier III's free stat is **tank, refill and Flame**: a refill alone helps Soulfire and hardly Dragon's Breath,
+  which never waits for one.
+- ✅ **Soulfire burns hotter and refills longer, Dragon's Breath burns weaker and hardly stops**: two ways to about the
+  same power.
 - ✅ The **Nozzle cluster goes**; oil use is each nozzle's price.
 - ✅ Meltdown is capped at **+200%**.
 - ✅ Dragon's Breath burns **almost always**.

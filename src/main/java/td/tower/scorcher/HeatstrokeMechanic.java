@@ -16,7 +16,7 @@ public final class HeatstrokeMechanic implements ScorcherMechanic {
 
     /** The fuel, in points, a burn holds from which it flashes over. */
     public static final float HOT_FUEL_POINTS = 80f;
-    public static final float DAZE_SECONDS = 0.5f;
+    public static final float DAZE_SECONDS = 0.35f;
     public static final int DAZE_TICKS = Math.round(DAZE_SECONDS * TickRate.TICKS_PER_SECOND);
 
     @Override
