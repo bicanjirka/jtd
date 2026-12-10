@@ -1,7 +1,7 @@
 # Feature Request: The Scorcher's oil
 
 **Status: implemented** (2026-12-10), its numbers tuned on the tower bench.
-Tier II's paid nodes went from 15 to 20.
+Tier II's fork went from 15 to 20 and Hot Flame II to 30.
 
 ## Summary
 
@@ -24,16 +24,17 @@ or hotter costs something.
 **The tank**
 - Three stats: **Oil tank** (what it holds), **Oil use** (a second, while it burns) and **Oil refill** (a second, while
   it doesn't). Stream and Reload go.
-- It lights only on a full tank, burns until the tank is empty, and refills only while it isn't burning.
+- It lights only on a full tank with a visible enemy in its cone, which turns at 2 radians a second, burns until the tank is empty, and refills only while it isn't burning.
 - It stops as soon as no enemy it may aim at is in range, and keeps the oil it has left.
 - Attack speed works on the refill alone, so jam slows it.
 - Every wave starts on a full tank.
 - The flame stays at full strength to the last drop.
 
 **What the player sees**
-- The Info pane shows the tank as a bar with its figures, with the abilities' bars and the magazine. Its hover says what
-  Oil is.
-- The board shows the same bar at the tower's foot, under the Board readouts setting. It is hidden while the tank is full
+- The Info pane shows the tank as a bar with its figures, with the abilities' bars and the magazine, as long as
+  the tank is large: the pane's width is the largest tank its tree gives. What the next second drains or refills is
+  shaded apart. Its hover says what Oil is.
+- The board shows a bar at the tower's foot, one size whatever the tank, under the Board readouts setting. It is hidden while the tank is full
   and no enemy is in range.
 
 **The numbers**

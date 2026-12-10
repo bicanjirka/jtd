@@ -70,6 +70,8 @@ class MortarTowerTest {
     private static final int SCALE = BoardFixtures.SCALE;
     /** Far enough out to be past the minimum range and still in range. */
     private static final int OUT = 3 * SCALE;
+    /** Longer than a barrel takes to turn all the way round, shorter than a reload. */
+    private static final int TURN_TICKS = 20;
 
     private final GameWorld context = WorldFixtures.newWorldOnBoard(SCALE, 20, 20);
     private int tick = 1;
@@ -327,6 +329,21 @@ class MortarTowerTest {
     }
 
     @Test
+    void itShellsAnEnemyBehindItOnlyOnceItsBarrelHasTurnedToIt() {
+        ComposedTower<MortarTower> tower = this.loaded(List.of(ShellKind.NORMAL));
+        this.context.enemies().setEnemies(new EnemyMob[]{this.enemyAt(tower, -OUT, 0)});
+
+        tower.doTick(1);
+        boolean firedAtOnce = !this.context.projectiles().getProjectiles().isEmpty();
+        for (int tick = 2; tick <= TURN_TICKS; tick++) {
+            tower.doTick(tick);
+        }
+
+        assertThat(firedAtOnce).isFalse();
+        assertThat(this.context.projectiles().getProjectiles()).hasSize(1);
+    }
+
+    @Test
     void aShellFliesAtItsTowersProjectileSpeedAndSize() {
         ComposedTower<MortarTower> plain = this.loaded(List.of(ShellKind.NORMAL));
         ComposedTower<MortarTower> tuned = TowerFixtures.buffed(this.towerAt(8, 3), this.context,
@@ -335,7 +352,9 @@ class MortarTowerTest {
         this.context.enemies().setEnemies(new EnemyMob[]{this.enemyAt(plain, OUT, 0), this.enemyAt(tuned, OUT, 0)});
 
         plain.doTick(1);
-        tuned.doTick(1);
+        for (int tick = 1; tick <= TURN_TICKS; tick++) {
+            tuned.doTick(tick);
+        }
 
         CannonballProjectile slow = (CannonballProjectile) this.context.projectiles().getProjectiles().get(0);
         CannonballProjectile fast = (CannonballProjectile) this.context.projectiles().getProjectiles().get(1);

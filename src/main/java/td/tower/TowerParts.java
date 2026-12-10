@@ -1,5 +1,6 @@
 package td.tower;
 
+import td.tower.upgrade.UpgradeCeiling;
 import td.tower.upgrade.UpgradeTree;
 
 /**
@@ -67,5 +68,10 @@ public final class TowerParts {
     /** The tree its nodes come from, for a kind that words a node with the nodes before it. */
     public UpgradeTree tree() {
         return this.tree;
+    }
+
+    /** The most flat {@code stat} its nodes and tiers can give it at once. */
+    public float mostUpgrades(TowerStat stat) {
+        return UpgradeCeiling.flat(this.tree, stat);
     }
 }

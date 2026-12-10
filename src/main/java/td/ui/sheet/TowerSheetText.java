@@ -163,6 +163,7 @@ public final class TowerSheetText {
 
     private static SheetLine.FillRow oilRow(OilLevel oil) {
         return new SheetLine.FillRow(TermLooks.faceOf(TowerTerm.OIL), TowerTerm.OIL.title(), oil.held(), oil.capacity(),
+                oil.most(), oil.perSecond(),
                 new SheetTooltip(TooltipKey.ofTerm("oil", TowerTerm.OIL),
                         TermSheets.of(TowerTerm.OIL, TowerTerm.OIL.describe(), List.of())));
     }

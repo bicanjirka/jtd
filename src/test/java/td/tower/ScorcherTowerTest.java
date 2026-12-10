@@ -230,6 +230,37 @@ class ScorcherTowerTest {
     }
 
     @Test
+    void itLightsOnlyOnceAnEnemyIsInItsCone() {
+        ComposedTower<ScorcherTower> tower = this.tower();
+        FakeEnemyMob behind = FakeEnemyMob.at(74, 112);
+        this.enemies(behind);
+
+        tower.doTick(1);
+        boolean litAtOnce = tower.kind().isStreaming();
+        int tick = 1;
+        while (!tower.kind().isStreaming() && tick < 100) {
+            tower.doTick(++tick);
+        }
+
+        assertThat(litAtOnce).isFalse();
+        assertThat(poured(behind, EffectKind.BURN)).hasSize(1);
+    }
+
+    @Test
+    void aStreamPoursOnWhileItTurnsToTheNextEnemyInRange() {
+        ComposedTower<ScorcherTower> tower = this.tower();
+        this.enemies(FakeEnemyMob.at(150, 112));
+        tickThrough(tower, 1, 2);
+        FakeEnemyMob behind = FakeEnemyMob.at(74, 112);
+        this.enemies(behind);
+
+        tower.doTick(3);
+
+        assertThat(tower.kind().isStreaming()).isTrue();
+        assertThat(poured(behind, EffectKind.BURN)).isEmpty();
+    }
+
+    @Test
     void aHiddenEnemyInTheConeOfAStreamAtAVisibleOneBurnsToo() {
         ComposedTower<ScorcherTower> tower = this.tower();
         FakeEnemyMob ahead = FakeEnemyMob.at(150, 112);

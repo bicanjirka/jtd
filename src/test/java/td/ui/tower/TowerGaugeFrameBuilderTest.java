@@ -62,8 +62,8 @@ class TowerGaugeFrameBuilderTest {
 
     @Test
     void theTanksBarIsAsFullAsTheTankAndHiddenOnlyWhileItIsFullWithNoEnemyInRange() {
-        OilLevel partFull = new OilLevel(15f, 60f);
-        OilLevel full = new OilLevel(60f, 60f);
+        OilLevel partFull = new OilLevel(15f, 60f, 60f, 0f);
+        OilLevel full = new OilLevel(60f, 60f, 60f, 0f);
 
         assertThat(TowerGaugeFrameBuilder.fill(partFull, false)).isEqualTo(new TowerGaugeDraw.Fill(0.25f));
         assertThat(TowerGaugeFrameBuilder.fill(full, true)).isEqualTo(new TowerGaugeDraw.Fill(1f));

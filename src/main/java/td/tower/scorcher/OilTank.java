@@ -26,8 +26,8 @@ final class OilTank {
         return this.full;
     }
 
-    OilLevel level(double capacity) {
-        return new OilLevel((float) this.heldOf(capacity), (float) capacity);
+    float held(double capacity) {
+        return (float) this.heldOf(capacity);
     }
 
     /** Takes {@code wanted} out, or what is left of it; the share of {@code wanted} that came. */

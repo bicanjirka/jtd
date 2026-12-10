@@ -178,11 +178,14 @@ public sealed interface SheetLine {
     }
 
     /**
-     * What a tower holds of something it uses up: its face and name, and on the right a bar with how much across it.
+     * What a tower holds of something it uses up: its face and name, and under them a bar as long as it holds when full
+     * next to the most any upgrade gives.
      *
+     * @param perSecond what it gains a second, below 0 what it loses, which the bar marks off
      * @param tooltip what hovering it opens
      */
-    record FillRow(IconFace face, String name, float held, float capacity, SheetTooltip tooltip) implements SheetLine {
+    record FillRow(IconFace face, String name, float held, float capacity, float most, float perSecond,
+                   SheetTooltip tooltip) implements SheetLine {
 
         @Override
         public Optional<InfoSheet> tooltipFor(TooltipKey key) {

@@ -92,11 +92,18 @@ public final class TowerSite {
         return this.restHeading;
     }
 
-    /** Turns {@code turret} toward {@code target}; with none, between waves, toward its rest. */
+    /** Whether {@code turret} faces {@code enemy} now. */
+    public boolean faces(TurretAim turret, EnemyPosition enemy) {
+        return turret.faces(this.bearingTo(enemy));
+    }
+
+    /** A tick of {@code turret} toward {@code target}; with none it turns to its rest between waves and holds in one. */
     public void turn(TurretAim turret, Optional<? extends EnemyPosition> target) {
         target.ifPresentOrElse(enemy -> turret.tick(this.bearingTo(enemy)), () -> {
             if (this.waves.betweenWaves()) {
                 turret.settle();
+            } else {
+                turret.hold();
             }
         });
     }

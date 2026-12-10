@@ -170,16 +170,18 @@ public final class MortarTower implements TowerKind {
         this.impact.forget(gameTime);
         MortarSpec spec = this.rules.now();
         this.magazine.keepTo(spec);
+        boolean ready = this.fight.clock.isReady() && this.fight.volleyLeft.isEmpty();
+        Optional<EnemyMob> found = ready || this.livingTarget().isEmpty() ? this.aim.findTarget(spec) : Optional.empty();
+        this.fight.target = found.or(() -> this.fight.target);
+        this.site.turn(this.turretAim, this.fight.target);
         this.fireVolleyLeft(spec);
-        if (this.fight.clock.isReady() && this.fight.volleyLeft.isEmpty()) {
-            this.aim.findTarget(spec).ifPresent(target -> {
-                this.fight.target = Optional.of(target);
+        if (ready) {
+            found.filter(target -> this.site.faces(this.turretAim, target)).ifPresent(target -> {
                 this.load(target, spec);
                 this.fight.clock.spend(this.fight.reloadPeriods);
             });
         }
         this.fight.clock.advance(this.published.stats().attackRate());
-        this.site.turn(this.turretAim, this.fight.target);
     }
 
     @Override
@@ -212,12 +214,25 @@ public final class MortarTower implements TowerKind {
         }
     }
 
-    /** Fires the volley's shells whose turn has come: a Barrage's at its target, a new one if that one died. */
+    private Optional<EnemyMob> livingTarget() {
+        return this.fight.target.filter(enemy -> !enemy.isDead());
+    }
+
+    /**
+     * Fires the volley's shells whose turn has come: a Barrage's at its target, or at a new one once that one died and
+     * the barrel has turned to it.
+     */
     private void fireVolleyLeft(MortarSpec spec) {
         while (!this.fight.volleyLeft.isEmpty() && this.fight.volleyLeft.getFirst().firesAt() <= this.clock.now()) {
-            VolleyShell next = this.fight.volleyLeft.removeFirst();
+            VolleyShell next = this.fight.volleyLeft.getFirst();
+            if (next.laidAt().isEmpty()) {
+                this.fight.target = this.livingTarget().or(() -> this.aim.findTarget(spec));
+                if (this.fight.target.filter(enemy -> !this.site.faces(this.turretAim, enemy)).isPresent()) {
+                    return;
+                }
+            }
+            this.fight.volleyLeft.removeFirst();
             next.laidAt().ifPresentOrElse(laid -> this.fireAt(next.shell(), laid), () -> {
-                this.fight.target = this.fight.target.filter(enemy -> !enemy.isDead()).or(() -> this.aim.findTarget(spec));
                 this.fight.target.ifPresent(enemy -> this.fireAt(next.shell(), this.aim.aimPoint(enemy, spec, next.shell().kind())));
             });
         }

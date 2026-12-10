@@ -49,7 +49,7 @@ class SniperTowerTest {
     }
 
     private FakeEnemyMob onlyTarget() {
-        FakeEnemyMob target = FakeEnemyMob.at(100, 100);
+        FakeEnemyMob target = FakeEnemyMob.at(140, 112);
         this.world.enemies().setEnemies(new EnemyMob[]{target});
         return target;
     }
@@ -81,7 +81,7 @@ class SniperTowerTest {
     void theLastShotRecordsWhetherItWasACriticalHit() {
         GameWorld alwaysCrits = WorldFixtures.newWorldOnBoard(() -> 0.0, BoardFixtures.SCALE, 20, 20);
         ComposedTower<SniperTower> tower = TowerFixtures.sniper(alwaysCrits, 3, 3);
-        FakeEnemyMob target = FakeEnemyMob.at(100, 100);
+        FakeEnemyMob target = FakeEnemyMob.at(140, 112);
         target.landEveryHitCritical();
         alwaysCrits.enemies().setEnemies(new EnemyMob[]{target});
 
@@ -121,6 +121,23 @@ class SniperTowerTest {
         assertThat(beforeArrival).isEmpty();
         assertThat(target.hits()).hasSize(1);
         assertThat(tower.kind().bulletsInFlight()).isEmpty();
+    }
+
+    @Test
+    void itShootsAnEnemyBehindItOnlyOnceItsBarrelHasTurnedToIt() {
+        ComposedTower<SniperTower> tower = TowerFixtures.sniper(this.world, 3, 3);
+        this.world.enemies().setEnemies(new EnemyMob[]{FakeEnemyMob.at(80, 112)});
+
+        tower.doTick(1);
+        boolean firedAtOnce = !tower.kind().bulletsInFlight().isEmpty();
+        int tick = 1;
+        while (tower.kind().bulletsInFlight().isEmpty() && tick < 100) {
+            tower.doTick(++tick);
+        }
+
+        assertThat(firedAtOnce).isFalse();
+        assertThat(tower.kind().bulletsInFlight()).hasSize(1);
+        assertThat(Math.cos(tower.kind().getTurretAim().currentRadians())).isLessThan(-0.99);
     }
 
     @Test
@@ -233,8 +250,8 @@ class SniperTowerTest {
     @Test
     void anEnemyUnderPriorityIsShotBeforeOneFurtherAlongThePath() {
         ComposedTower<SniperTower> tower = TowerFixtures.sniper(this.world, 3, 3);
-        FakeEnemyMob furthest = FakeEnemyMob.at(100, 100).withProgression(900);
-        FakeEnemyMob prioritised = FakeEnemyMob.at(100, 110).withProgression(10);
+        FakeEnemyMob furthest = FakeEnemyMob.at(140, 112).withProgression(900);
+        FakeEnemyMob prioritised = FakeEnemyMob.at(140, 122).withProgression(10);
         prioritised.applyEffect(Effect.priority(100, DamageSink.none()));
         this.world.enemies().setEnemies(new EnemyMob[]{furthest, prioritised});
 

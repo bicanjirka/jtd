@@ -30,7 +30,10 @@ final class AbilityRows {
     private static final int BAR_HEIGHT = HealthRows.BAR_HEIGHT;
     private static final Color BAR_BACKGROUND = HealthRows.BAR_BACKGROUND;
     private static final int UNIT_WIDTH = 22;
-    private static final int FILL_WIDTH = 5 * UNIT_WIDTH;
+    private static final int FILL_GAP = 4;
+    /** Over a fill, the part of it that is still to come, and the part about to go. */
+    private static final Color COMING = new Color(28, 28, 29, 170);
+    private static final Color GOING = new Color(255, 255, 255, 50);
     private static final int UNIT_GLYPH = 11;
     private static final int FILL_ALPHA = 150;
     private static final float UNIT_GLYPH_ALPHA = 0.45f;
@@ -76,24 +79,39 @@ final class AbilityRows {
         }));
     }
 
-    /** One embedded icon as wide as the pane, as an ability's, its bar with what it holds of its whole written across. */
+    /**
+     * One embedded icon as wide as the pane: the face and name, and under them the bar, the pane's whole width for the
+     * most it can ever hold. What it loses in a second is marked off its end, what it gains in one past it.
+     */
     void fill(SheetLine.FillRow fill) {
         this.writer.hovering(new HoverRun.RowRun(fill.tooltip()));
         Font nameFont = this.writer.font();
         int width = this.writer.width();
-        this.writer.icon(new PaintedIcon(width, TermIconPainter.ROW, g2 -> {
-            g2.translate(-width / 2.0, -TermIconPainter.ROW / 2.0);
+        int height = TermIconPainter.ROW + FILL_GAP + BAR_HEIGHT;
+        int barWidth = Math.round(width * Math.min(1f, fill.capacity() / fill.most()));
+        this.writer.icon(new PaintedIcon(width, height, g2 -> {
+            g2.translate(-width / 2.0, -height / 2.0);
             FaceLine.paint(g2, fill.face(), fill.name(), nameFont, Hud.TEXT_PROSE);
-            g2.translate(width - FILL_WIDTH, (TermIconPainter.ROW - BAR_HEIGHT) / 2.0);
-            paintFilled(g2, fill.face(), fill.held() / fill.capacity(), FILL_WIDTH);
-            paintBorder(g2, FILL_WIDTH);
+            g2.translate(0, TermIconPainter.ROW + FILL_GAP);
+            float held = fill.held() / fill.capacity();
+            float nextSecond = Math.clamp(held + fill.perSecond() / fill.capacity(), 0f, 1f);
+            paintFilled(g2, fill.face(), Math.max(held, nextSecond), barWidth);
+            paintShare(g2, held, nextSecond, barWidth);
+            paintBorder(g2, barWidth);
             String text = TermNumbers.whole(fill.held()) + " / " + TermNumbers.whole(fill.capacity());
             g2.setFont(HealthRows.BAR_FONT);
             FontMetrics metrics = g2.getFontMetrics();
             g2.setColor(Hud.FOREGROUND);
-            g2.drawString(text, (FILL_WIDTH - metrics.stringWidth(text)) / 2f,
+            g2.drawString(text, (barWidth - metrics.stringWidth(text)) / 2f,
                     (BAR_HEIGHT + metrics.getAscent() - metrics.getDescent()) / 2f);
         }));
+    }
+
+    /** The next second's share of a bar over its fill: lighter where it drains from, darker where it fills to. */
+    private static void paintShare(Graphics2D g2, float held, float nextSecond, int barWidth) {
+        g2.setColor(nextSecond > held ? COMING : GOING);
+        float from = Math.min(held, nextSecond);
+        g2.fill(new Rectangle2D.Float(barWidth * from, 0, barWidth * (Math.max(held, nextSecond) - from), BAR_HEIGHT));
     }
 
     /**

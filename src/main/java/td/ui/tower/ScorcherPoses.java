@@ -14,8 +14,10 @@ final class ScorcherPoses {
 
     /** How far a nozzle aimed up the screen is turned aside and shortened, in this many steps. */
     static final int NORTH_STEPS = 4;
-    /** A nozzle aimed straight up the screen is drawn turned this far aside, in radians. */
+    /** A nozzle aimed near straight up the screen is drawn turned up to this far aside, in radians. */
     private static final double NORTH_ASIDE = 0.65;
+    /** Nearer straight up than this, as a cosine, the turn aside eases over to the other side. */
+    private static final double NORTH_CROSSING = 0.5;
     private static final int SCORCHER_CUES = 6;
 
     private ScorcherPoses() {
@@ -63,9 +65,9 @@ final class ScorcherPoses {
         return (int) Math.round(northOf(heading, dragon) * (NORTH_STEPS - 1));
     }
 
-    /** Where a nozzle aimed at {@code heading} is drawn turned: aside from straight up the screen, toward its side. */
+    /** Where a nozzle aimed at {@code heading} is drawn turned: aside from straight up the screen, toward its side, never jumping. */
     static double drawnHeading(double heading, boolean dragon) {
         double north = northOf(heading, dragon);
-        return heading + NORTH_ASIDE * north * north * (Math.cos(heading) < 0 ? -1 : 1);
+        return heading + NORTH_ASIDE * north * north * Math.clamp(Math.cos(heading) / NORTH_CROSSING, -1.0, 1.0);
     }
 }

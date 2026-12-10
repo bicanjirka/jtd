@@ -63,7 +63,9 @@ shows as mood, and only while it has something to tell:
   ready, empty again as it casts. Hidden while every ability is ready and no enemy is in range.
 - **Queue**, the Mortar's whole magazine in firing order, the shells the next firing loads first and larger, each in
   its kind's colour; shown while it holds any shell but a Normal. At low zoom the queued shells are dots.
-- **Fill**, the Scorcher's oil: a bar as full as its tank. Hidden while the tank is full and no enemy is in range.
+- **Fill**, the Scorcher's oil: a bar as full as its tank. Hidden while the tank is full and no enemy is in range. The
+  Info pane's bar is as long as the tank is large, the pane's width for the largest, and marks off what the next second
+  takes or brings.
 
 The Aerie (its nest shows its missiles), the Beacon and the Obelisk wear none.
 
@@ -267,7 +269,7 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Nest | Buff | The missiles it holds ready: it loads one whenever it has room, so it is full at every wave start, and with an enemy in range they launch one after another, each picking its own target. |
 | Jammed | Debuff | An enemy nearby slows its attacks and shortens its range. |
 | Flame | Buff | Fuel a second the stream pours into the Burn of each enemy in the cone. |
-| Oil | Buff | What the stream runs on; it lights on a full tank, streams until the tank is empty or no enemy it sees is left in range, and refills while it doesn't stream. |
+| Oil | Buff | What the stream runs on; it lights on a full tank with an enemy it sees in its cone, streams until the tank is empty or no enemy it sees is left in range, and refills while it doesn't stream. |
 | Core | Buff | The middle of the cone's width, where its target always stands; it pours more. |
 | Dragon's Breath | Buff | A long stream that uses little oil from a tank that refills fast, at a weaker flame. |
 | Sundial | Buff | The stone's shadow, turning once around it every few seconds, past the field; every enemy it passes takes an aimed hit and a stack of Toll. |
