@@ -36,9 +36,7 @@ public final class AbilityEvaluator {
     public static void execute(AbilityAction action, AbilityActions context) {
         switch (action) {
             case ApplyEffectAction a -> context.applyEffect(a.template(), a.target());
-            case SpawnEnemiesAction a -> context.spawnEnemies(a);
-            case SplitAction a -> context.split(a);
-            case SendInPlaceAction a -> context.sendInPlace(a);
+            case BirthAction a -> context.bringForth(a);
             case LeaveZoneAction a -> context.leaveZone(a);
             case ShoveAlliesAction a -> context.shoveAllies(a);
             case RestoringAction a -> context.restore(a);

@@ -28,9 +28,9 @@ class PhasesTest {
 
     @Test
     void healingUndoesNoPhase() {
-        int hurt = THREE.reached(0, 0.5f);
+        int hurt = THREE.reached(0, at(0.5f));
 
-        int healed = THREE.reached(hurt, 1f);
+        int healed = THREE.reached(hurt, at(1f));
 
         assertThat(hurt).isEqualTo(1);
         assertThat(healed).isEqualTo(1);
@@ -38,15 +38,15 @@ class PhasesTest {
 
     @Test
     void aHitPastTwoMarksBeginsTheLaterPhase() {
-        assertThat(THREE.reached(0, 0.1f)).isEqualTo(2);
+        assertThat(THREE.reached(0, at(0.1f))).isEqualTo(2);
     }
 
     @Test
     void aMarkThatIsNoShareOfHealthIsNeverReachedByLosingHealth() {
         Phases split = Phases.startingIn(BoardMood.calm()).thenAtSplit(DARK).thenAtHealth(0.5f, DARK);
 
-        assertThat(split.reached(0, 0f)).isZero();
-        assertThat(split.reached(1, 0f)).isEqualTo(2);
+        assertThat(split.reached(0, at(0f))).isZero();
+        assertThat(split.reached(1, at(0f))).isEqualTo(2);
     }
 
     @Test
@@ -157,6 +157,10 @@ class PhasesTest {
 
         assertThat(asItEnters).isFalse();
         assertThat(boss.hasEffect(EffectKind.DAZED)).isFalse();
+    }
+
+    private static FightStanding at(float healthShare) {
+        return new FightStanding(healthShare, 0, 0);
     }
 
     private static EnemyDefinition dazedByItsSecondPhase() {

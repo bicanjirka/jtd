@@ -70,6 +70,8 @@ public enum AbilityTerm implements Term {
     HARDENING_POOL("Hardening Pool", "its pools harden the enemies in them against magic as well as mending them"),
     STONE_WARD("Stone Ward", "each stone shield it raises also shields every ally near it"),
     KINSTONE("Kinstone", "as it breaks, the body that broke off with it hardens into a shield that holds until broken"),
+    MARCH("The March", "calls the host's whole march after it, one walker behind another, until it falls"),
+    LAST_MILE("The Last Mile", "drives itself and all who walk with it into a run, until it falls"),
     EN_GARDE("En Garde", "stands still to focus, then is far harder to hit"),
     CROSSED_BLADES("Crossed Blades", "crosses its blades into a shield, the stronger the harder it is to hit"),
     THE_CUT("The Cut", "cuts off the towers that hurt it most as its last phase begins"),

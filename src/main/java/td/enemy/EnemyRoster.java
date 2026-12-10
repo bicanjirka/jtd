@@ -1,7 +1,9 @@
 package td.enemy;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
@@ -19,6 +21,7 @@ public class EnemyRoster implements EnemyRegistry, EnemySpawner {
     private final AtomicLong entries = new AtomicLong();
     private final AtomicLong births = new AtomicLong();
     private final AtomicLong leaks = new AtomicLong();
+    private final Map<Long, CalledTally> called = new HashMap<>();
     private final List<WalkEndListener> walkEndListeners = new CopyOnWriteArrayList<>();
     // Swapped whole in one write, so a reader never sees a half-filled roster.
     private volatile List<EnemyMob> enemies = new CopyOnWriteArrayList<>();
@@ -34,6 +37,7 @@ public class EnemyRoster implements EnemyRegistry, EnemySpawner {
      */
     public void setEnemies(EnemyMob[] enemies) {
         this.enemies = new CopyOnWriteArrayList<>(List.of(enemies));
+        this.called.clear();
     }
 
     /** How many targetable mobs other than {@code around} stand within {@code radius} pixels of it; copies nothing. */
@@ -74,6 +78,34 @@ public class EnemyRoster implements EnemyRegistry, EnemySpawner {
             }
         }
         return bodies;
+    }
+
+    /** Every body the mob {@code caller} called that is still listed, dead ones too, in the order they came. */
+    List<DefinedEnemyMob> bodiesCalledBy(long caller) {
+        List<DefinedEnemyMob> bodies = new ArrayList<>();
+        for (EnemyMob mob : this.enemies) {
+            DefinedEnemyMob body = mob.accept(AS_DEFINED);
+            if (body.caller().isPresent() && body.caller().getAsLong() == caller) {
+                bodies.add(body);
+            }
+        }
+        return bodies;
+    }
+
+    /** What became of the bodies the mob {@code caller} called. */
+    CalledTally calledBy(long caller) {
+        return this.called.getOrDefault(caller, CalledTally.none());
+    }
+
+    /** {@code body} answers the call of the mob {@code caller}: it joins the wave, and what becomes of it is tallied. */
+    void addCalled(long caller, DefinedEnemyMob body) {
+        this.add(body);
+        this.called.put(caller, this.calledBy(caller).withOneMore());
+    }
+
+    /** A body the mob {@code caller} called came to its end. */
+    void calledEnded(long caller, EnemyInspection.Fate how) {
+        this.called.computeIfPresent(caller, (_, tally) -> tally.withOneEnded(how));
     }
 
     /** Whether a mob of {@code definitionId} other than {@code except} is not dead yet, waiting to enter included. */
@@ -137,12 +169,14 @@ public class EnemyRoster implements EnemyRegistry, EnemySpawner {
     public void clear() {
         this.count.set(0);
         this.enemies.clear();
+        this.called.clear();
     }
 
     /** Takes one mob off the board and pays nothing; a live one stops counting toward the wave. */
     public void remove(EnemyMob mob) {
         if (this.enemies.remove(mob) && !mob.isDead()) {
             this.count.decrementAndGet();
+            mob.accept(AS_DEFINED).caller().ifPresent(caller -> this.calledEnded(caller, mob.fate()));
         }
     }
 

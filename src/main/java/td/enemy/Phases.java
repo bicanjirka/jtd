@@ -30,6 +30,14 @@ public record Phases(BoardMood first, List<Phase> later) {
          */
         record AtSplit() implements Mark {
         }
+
+        /** Once it has been on the board for {@code ticks}. */
+        record AfterTicks(int ticks) implements Mark {
+        }
+
+        /** Once it has called {@code bodies} others. */
+        record AfterCalls(int bodies) implements Mark {
+        }
     }
 
     /** One phase after the first. */
@@ -63,26 +71,36 @@ public record Phases(BoardMood first, List<Phase> later) {
         return this.then(new Mark.AtSplit(), mood);
     }
 
+    public Phases thenAfterTicks(int ticks, BoardMood mood) {
+        return this.then(new Mark.AfterTicks(ticks), mood);
+    }
+
+    public Phases thenAfterCalls(int bodies, BoardMood mood) {
+        return this.then(new Mark.AfterCalls(bodies), mood);
+    }
+
     private Phases then(Mark mark, BoardMood mood) {
         return new Phases(this.first, Stream.concat(this.later.stream(), Stream.of(new Phase(mark, mood))).toList());
     }
 
     /**
-     * The phase a fight that had reached {@code soFar} is in at {@code healthShare}: healing undoes none, and a mark that
-     * is no share of health is as far as it gets.
+     * The phase a fight that had reached {@code soFar} is in now that it stands at {@code standing}: healing undoes none,
+     * a split is as far as it gets, and no mark is come to before the ones ahead of it.
      */
-    int reached(int soFar, float healthShare) {
+    int reached(int soFar, FightStanding standing) {
         int reached = soFar;
-        while (reached < this.later.size() && beginsAt(this.later.get(reached).mark(), healthShare)) {
+        while (reached < this.later.size() && beginsAt(this.later.get(reached).mark(), standing)) {
             reached++;
         }
         return reached;
     }
 
-    private static boolean beginsAt(Mark mark, float healthShare) {
+    private static boolean beginsAt(Mark mark, FightStanding standing) {
         return switch (mark) {
-            case Mark.AtHealth(float share) -> healthShare <= share;
+            case Mark.AtHealth(float share) -> standing.healthShare() <= share;
             case Mark.AtSplit _ -> false;
+            case Mark.AfterTicks(int ticks) -> standing.ticksOnBoard() >= ticks;
+            case Mark.AfterCalls(int bodies) -> standing.called() >= bodies;
         };
     }
 
@@ -108,7 +126,7 @@ public record Phases(BoardMood first, List<Phase> later) {
     private static List<Float> healthMarks(List<Phase> phases) {
         return phases.stream().flatMap(phase -> switch (phase.mark()) {
             case Mark.AtHealth(float share) -> Stream.of(share);
-            case Mark.AtSplit _ -> Stream.<Float>empty();
+            case Mark.AtSplit _, Mark.AfterTicks _, Mark.AfterCalls _ -> Stream.<Float>empty();
         }).toList();
     }
 
@@ -116,7 +134,7 @@ public record Phases(BoardMood first, List<Phase> later) {
     float beganWith(int reached) {
         return reached == 0 ? 1f : switch (this.later.get(reached - 1).mark()) {
             case Mark.AtHealth(float share) -> share;
-            case Mark.AtSplit _ -> 1f;
+            case Mark.AtSplit _, Mark.AfterTicks _, Mark.AfterCalls _ -> 1f;
         };
     }
 

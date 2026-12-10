@@ -145,9 +145,9 @@ public final class TermLooks {
             case HIVEMIND -> Palette.TRAIT_ICON_HIVEMIND;
             case CRUMBLE -> Palette.TRAIT_ICON_CRUMBLE;
             case AIRBORNE -> Palette.TRAIT_ICON_AIRBORNE;
-            case SURE_FOOTED -> Palette.TRAIT_ICON_SURE_FOOTED;
+            case SURE_FOOTED, PROCESSION -> Palette.TRAIT_ICON_SURE_FOOTED;
             case UNSTOPPABLE -> MarkerLook.UNYIELDING;
-            case RAMPARTS -> MarkerLook.SHIELD;
+            case RAMPARTS, SHARED_FAITH -> MarkerLook.SHIELD;
             case TEMPERED -> Palette.TRAIT_ICON_TEMPERED;
             case CANDLES, CONSECRATED, MARTYR -> MarkerLook.KNEELING;
             case CRUST -> MarkerLook.SCORCHED;
@@ -183,7 +183,7 @@ public final class TermLooks {
             case MEND, RECOVER, REWIND, LAST_RITES, SHED_SKIN, HUNKER, HEALING_POOL, BLOODLUST, CLEANSE, DISPEL, MOLT,
                  HARDENING_POOL, DOWNPOUR, REAP -> MarkerLook.HEAL;
             case BOLT, SIDESTEP, SECOND_WIND, HASTE_FIELD, CHARGE, GUST, VENGEANCE, TRAILBLAZER, DROPPED_PARCEL, ALARM_PHEROMONE,
-                 UPDRAFT -> MarkerLook.SPRINTING;
+                 UPDRAFT, LAST_MILE -> MarkerLook.SPRINTING;
             case BLINDING_BURST, THUNDERCLAP, WAIL, DEATH_STING -> MarkerLook.DISRUPTION;
             case STAGGER -> MarkerLook.DAZED;
             case SPELL_WARD -> MarkerLook.SPELLPROOF;
@@ -194,7 +194,7 @@ public final class TermLooks {
             case BRITTLE, TORPOR, FROZEN_BREATH, WHITEOUT -> Palette.FREEZE_CRYSTAL;
             case FADE, SHROUD, PHASE, VANISH, TOTALITY -> MarkerLook.INVISIBLE;
             case REINFORCE, SWARM, BROOD, SPLIT, LAY_EGG, HATCH, PUPATE, BOND, REFORGE, MIRROR_IMAGE, SIGNAL_AHEAD,
-                 FROZEN_SIGNAL, THE_ORDER -> Palette.TERM_SPAWN;
+                 FROZEN_SIGNAL, THE_ORDER, MARCH -> Palette.TERM_SPAWN;
         }, Palette.TERM_FRAME_ABILITY);
     }
 

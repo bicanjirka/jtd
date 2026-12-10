@@ -524,7 +524,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         if (this.isDead()) {
             return;
         }
-        if (this.life.phase().follow(gameTime, this.gameWorld.phaseTurn())) {
+        if (this.life.followPhase(gameTime, this.gameWorld.phaseTurn())) {
             this.stats.invalidate();
         }
         if (this.motion.advance(speed)) {
@@ -534,6 +534,9 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.life.liveTick(this.motion.isOnBoard());
         this.jamFromTheBoard();
         this.stats.countAllies(this, this.gameWorld.enemies(), this.life.isOnBoard());
+        if (this.stats.countFallen(this.life.called().killed())) {
+            this.moments.record(Moment.CALLED_FELL, gameTime);
+        }
         this.stats.farm((float) (this.motion.walked(1) / this.cellSize()));
         if (this.ticksSinceLastHit < Integer.MAX_VALUE) {
             this.ticksSinceLastHit++;

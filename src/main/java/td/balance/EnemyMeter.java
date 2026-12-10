@@ -8,6 +8,7 @@ import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
 import td.enemy.FreezeTowersAction;
 import td.enemy.LeaveZoneAction;
+import td.enemy.MarchTarget;
 import td.enemy.RadiusTarget;
 import td.enemy.Rank;
 import td.enemy.RankedEnemy;
@@ -181,7 +182,7 @@ final class EnemyMeter {
                         case RewindAction ignored -> false;
                         case CleanseAction cleanse -> switch (cleanse.target()) {
                             case RadiusTarget ignored -> true;
-                            case SelfTarget _, TwinTarget _ -> false;
+                            case SelfTarget _, TwinTarget _, MarchTarget _ -> false;
                         };
                     });
         }

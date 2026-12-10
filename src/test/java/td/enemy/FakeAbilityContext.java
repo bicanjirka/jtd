@@ -173,18 +173,13 @@ final class FakeAbilityContext implements AbilityContext, AbilityActions {
     }
 
     @Override
-    public void split(SplitAction split) {
-        throw new UnsupportedOperationException("no test of a trigger breaks its caster apart");
-    }
-
-    @Override
-    public void sendInPlace(SendInPlaceAction sending) {
-        throw new UnsupportedOperationException("no test of a trigger sends others in its caster's place");
-    }
-
-    @Override
-    public void spawnEnemies(SpawnEnemiesAction spawn) {
-        this.spawnCalls.add(new SpawnCall(spawn.definitionId(), spawn.shape(), spawn.consumesSelf()));
+    public void bringForth(BirthAction birth) {
+        switch (birth) {
+            case SpawnEnemiesAction spawn ->
+                    this.spawnCalls.add(new SpawnCall(spawn.definitionId(), spawn.shape(), spawn.consumesSelf()));
+            case SplitAction _, MarchAction _, SendInPlaceAction _ ->
+                    throw new UnsupportedOperationException("no test of a trigger fires " + birth);
+        }
     }
 
     record AppliedEffect(EffectTemplate template, EffectTarget target) {

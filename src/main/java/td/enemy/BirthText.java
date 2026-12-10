@@ -4,6 +4,8 @@ import td.effect.EffectKind;
 import td.term.TermNumbers;
 import td.term.TermText;
 
+import java.util.List;
+
 /** What an ability that brings other enemies onto the board says. */
 final class BirthText {
 
@@ -19,6 +21,8 @@ final class BirthText {
             case SpawnEnemiesAction spawn -> spawn.consumesSelf() ? TermText.of("turns into " + name)
                     : TermText.of("calls " + spawn.shape().members() + " " + name
                             + (spawn.aheadCells() > 0f ? ", " + TermNumbers.cells(spawn.aheadCells()) + " ahead" : ""));
+            case MarchAction march -> TermText.of("calls one " + name + " to where its lane begins, " + march.ofEach()
+                    + " each of " + ranks(march) + ", and no more than " + march.most() + " alive at once; they pay nothing");
             case SendInPlaceAction sending -> TermText.of("leaves the board and sends " + sending.sent().shape().members()
                     + " " + name + " in its place, each with " + TermNumbers.percent(sending.sent().shape().healthMultiplier())
                     + " of its full health; it comes back where the last of them falls, with a ").plus(EffectKind.SHIELD)
@@ -26,5 +30,11 @@ final class BirthText {
                             + TermNumbers.percent(sending.shieldShare()) + " of its full health if one type did all of it,"
                             + " none if both did as much");
         };
+    }
+
+    /** The ranks of a march, the last of which never ends. */
+    private static String ranks(MarchAction march) {
+        List<String> titles = march.ranks().stream().map(Rank::title).toList();
+        return String.join(", ", titles.subList(0, titles.size() - 1)) + " and from then on " + titles.getLast();
     }
 }

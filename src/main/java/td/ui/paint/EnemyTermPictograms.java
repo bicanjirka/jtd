@@ -186,7 +186,14 @@ final class EnemyTermPictograms {
             Map.entry("ability.frozen_signal", "=ability.reinforce"),
             Map.entry("ability.rime", "=ability.ectoplasm"),
             Map.entry("ability.brittle", "=trait.crumble"),
-            Map.entry("ability.torpor", "=trait.regeneration"));
+            Map.entry("ability.torpor", "=trait.regeneration"),
+            // The March: a tolling bell
+            Map.entry("ability.march", "F M12 2.6C15.8 2.6 17.6 5.6 17.6 9.4C17.6 13.4 18.6 15 20.4 16.8H3.6C5.4 15 6.4 13.4 6.4 9.4C6.4 5.6 8.2 2.6 12 2.6Z ; F O12 19.6 2"),
+            Map.entry("ability.last_mile", "=effect.sprinting"),
+            // Shared faith: a lantern
+            Map.entry("trait.shared_faith", "F M7 4.6H17L20 10L16.6 20.6H7.4L4 10Z ; K M12 8.4L15 13L12 17.4L9 13Z"),
+            // Procession: three pilgrims, one behind the other
+            Map.entry("trait.procession", "F M1.6 19.6C1.6 14.6 2.6 12 4.8 12C7 12 8 14.6 8 19.6Z M8.8 19.6C8.8 13 10 9.6 12 9.6C14 9.6 15.2 13 15.2 19.6Z M16 19.6C16 10.6 17.2 5.6 19.2 5.6C21.2 5.6 22.4 10.6 22.4 19.6Z"));
 
     private EnemyTermPictograms() {
     }

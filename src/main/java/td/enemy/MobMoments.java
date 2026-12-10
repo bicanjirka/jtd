@@ -136,8 +136,8 @@ public final class MobMoments {
     }
 
     /**
-     * What can happen to a mob at a tick. All but {@link #PHASE_BEGAN}, {@link #CANDLES_LIT}, {@link #ABILITY_SPAWN},
-     * {@link #CAME_BACK} and {@link #SHOVED} are captured on the mob's next tick.
+     * What can happen to a mob at a tick. All but {@link #PHASE_BEGAN}, {@link #CANDLES_LIT}, {@link #CALLED_FELL},
+     * {@link #ABILITY_SPAWN}, {@link #CAME_BACK} and {@link #SHOVED} are captured on the mob's next tick.
      */
     public enum Moment {
         DAMAGE_TAKEN,
@@ -158,6 +158,8 @@ public final class MobMoments {
         PHASE_BEGAN,
         /** The last of its candles lit. */
         CANDLES_LIT,
+        /** One it called was killed; only for a mob one of whose traits counts them. */
+        CALLED_FELL,
         /** Never stamped on a mob that came from a wave. */
         ABILITY_SPAWN,
         /** It came back from where it was away, those it sent in its place having ended. */

@@ -129,6 +129,9 @@ public final class EnemyCatalog {
 
     private void walkAction(AbilityAction action, Set<String> visiting) {
         switch (action) {
+            // No cycle, though it be of its caster's own kind: what marches is of no rank that calls a march.
+            case MarchAction _ -> {
+            }
             case BirthAction birth -> this.walkSpawned(birth.definitionId(), visiting);
             case ApplyEffectAction ignored -> {
             }

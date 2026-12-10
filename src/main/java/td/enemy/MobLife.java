@@ -5,6 +5,9 @@ import td.enemy.EnemyInspection.Fate;
 import td.enemy.MobMoments.Moment;
 import td.util.ThreadConfined;
 
+import java.util.List;
+import java.util.OptionalLong;
+
 /**
  * Where one mob is in its life: waiting out its spawn delay, live on or off the board or away from it, or dead and fading, and what
  * became of it. It enters when its delay runs out, and its end goes to the roster once, as the death moment its fade
@@ -14,6 +17,8 @@ import td.util.ThreadConfined;
 final class MobLife {
 
     private final EnemyRoster roster;
+    private final long id;
+    private final OptionalLong caller;
     private final MobMoments moments;
     private final MobPhase phase;
     private final MobFight fight;
@@ -27,9 +32,12 @@ final class MobLife {
     private int delay;
     private long entryOrdinal;
     private int ticksLived;
+    private int ticksOnBoard;
 
     MobLife(long id, EnemyDefinition definition, SpawnParameters spawn, EnemyRoster roster, MobMoments moments, MobHealth health) {
         this.roster = roster;
+        this.id = id;
+        this.caller = spawn.caller();
         this.moments = moments;
         this.health = health;
         this.phase = new MobPhase(definition.phases(), health, moments, spawn.split().map(SplitBirth::phase).orElse(0));
@@ -45,6 +53,21 @@ final class MobLife {
     /** Which phase of its fight it is in, if it is a boss. */
     MobPhase phase() {
         return this.phase;
+    }
+
+    /** Once per live tick: follows its fight through its phases, as {@link MobPhase#follow} says. */
+    boolean followPhase(int gameTime, PhaseTurn turn) {
+        return this.phase.follow(gameTime, turn, this.ticksOnBoard, this.called().called());
+    }
+
+    /** What became of the bodies it called. */
+    CalledTally called() {
+        return this.roster.calledBy(this.id);
+    }
+
+    /** The bodies it called that are still listed, dead ones too, in the order they came. */
+    List<DefinedEnemyMob> calledBodies() {
+        return this.roster.bodiesCalledBy(this.id);
     }
 
     /** The fight it is a body of. */
@@ -112,6 +135,7 @@ final class MobLife {
     void liveTick(boolean nowOnBoard) {
         this.onBoard = nowOnBoard;
         this.ticksLived++;
+        this.ticksOnBoard += nowOnBoard ? 1 : 0;
     }
 
     /** {@code walk} died to damage: the roster pays its bounty and its score, and the fade starts. */
@@ -137,6 +161,7 @@ final class MobLife {
         this.moments.markPending(Moment.DEATH);
         this.fate = how;
         this.roster.reportEnded(walk);
+        this.caller.ifPresent(by -> this.roster.calledEnded(by, how));
     }
 
     private enum Stage {

@@ -2,26 +2,19 @@ package td.enemy;
 
 import td.damage.AttackOrigin;
 import td.damage.Damage;
-import td.damage.DamageUnits;
-import td.effect.DamageSink;
-import td.effect.Effect;
 import td.effect.EffectKind;
 import td.effect.EffectTemplate;
 import td.enemy.MobMoments.Moment;
 import td.stat.EnemyStat;
 import td.world.GameWorld;
-import td.zone.Zone;
-import td.zone.ZoneOwner;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalInt;
-import java.util.stream.Collectors;
 
 /** Resolves ability data against one caster's world, position and definition, for one tick. */
 final class MobAbilityContext implements AbilityContext, AbilityActions {
 
-    /** How long the shield a ward mine gives lasts. */
-    private static final int WARD_SHIELD_TICKS = 100;
     private static final EnemyMobVisitor<DefinedEnemyMob> AS_DEFINED = mob -> mob;
 
     private final DefinedEnemyMob caster;
@@ -136,10 +129,11 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
                 yield 1;
             }
             case RadiusTarget radiusTarget -> this.applyToOthersInRadius(template, this.pixels(radiusTarget));
-            case TwinTarget _ -> this.applyToTwin(template);
+            case TwinTarget _ -> this.applyTo(this.twins(), template);
+            case MarchTarget _ -> this.applyTo(this.marchers(), template);
         };
         float castCells = switch (target) {
-            case SelfTarget _, TwinTarget _ -> 0f;
+            case SelfTarget _, TwinTarget _, MarchTarget _ -> 0f;
             case RadiusTarget radiusTarget -> radiusTarget.radiusCells();
         };
         this.released(new ApplyEffectAction(template, target), castCells * this.world.getBoard().scale());
@@ -149,16 +143,25 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
         }
     }
 
-    /** @return how many it reached: none once the twin is dead or gone */
-    private int applyToTwin(EffectTemplate template) {
-        List<DefinedEnemyMob> twins = this.twins();
-        twins.forEach(twin -> twin.applyEffect(template.toEffect(MobAbilityContext::creditNoOne).from(this.source)));
-        return twins.size();
+    /** @return how many it reached */
+    private int applyTo(List<DefinedEnemyMob> bodies, EffectTemplate template) {
+        bodies.forEach(body -> body.applyEffect(template.toEffect(MobAbilityContext::creditNoOne).from(this.source)));
+        return bodies.size();
     }
 
     private List<DefinedEnemyMob> twins() {
         return this.world.enemies().bodiesOf(this.caster.appearance().fight()).stream().filter(body -> body != this.caster
                 && body.validTarget() && body.appearance().fight().isTwinOf(this.caster.appearance().fight())).toList();
+    }
+
+    /** The caster, and unless it stands in daylight those it called. */
+    private List<DefinedEnemyMob> marchers() {
+        List<DefinedEnemyMob> marchers = new ArrayList<>(List.of(this.caster));
+        if (!this.caster.inDaylight()) {
+            this.world.enemies().bodiesCalledBy(this.caster.id()).stream().filter(DefinedEnemyMob::validTarget)
+                    .forEach(marchers::add);
+        }
+        return marchers;
     }
 
     /** How far {@code target} reaches on this board, in the pixels the mobs stand at. */
@@ -191,32 +194,9 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
 
     @Override
     public void leaveZone(LeaveZoneAction action) {
-        float radius = action.radiusCells() * this.world.getBoard().scale();
-        double x = this.caster.getX();
-        double y = this.caster.getY();
-        int units = DamageUnits.ofPoints(action.power());
-        Zone zone = switch (action.kind()) {
-            case HEALING_GROUND -> Zone.healing(x, y, radius, action.lifetimeTicks(), units, ZoneOwner.nobody());
-            case HASTE_GROUND -> Zone.haste(x, y, radius, action.lifetimeTicks(), ZoneOwner.nobody());
-            case WARD_MINE -> {
-                AttackOrigin mine = AttackOrigin.fresh();
-                yield Zone.wardMine(x, y, radius, action.lifetimeTicks(), ZoneOwner.nobody(),
-                        (_, by) -> by.applyEffect(Effect.shield(units, WARD_SHIELD_TICKS, DamageSink.none()).from(mine)));
-            }
-            case BLINDING_FIELD -> Zone.blinding(x, y, radius, action.lifetimeTicks(), action.onTowers(),
-                    ZoneOwner.nobody());
-            case HARDENING_GROUND -> Zone.hardening(x, y, radius, action.lifetimeTicks(), units, ZoneOwner.nobody());
-            case RAIN -> Zone.rain(x, y, radius, action.lifetimeTicks(), units, ZoneOwner.nobody());
-            case PARCEL -> {
-                int sprintTicks = Math.round(action.power());
-                yield Zone.parcel(x, y, radius, action.lifetimeTicks(), ZoneOwner.nobody(),
-                        (_, by) -> by.applyEffect(Effect.sprinting(sprintTicks, DamageSink.none())));
-            }
-            case JAMMING_FIELD -> Zone.jamming(x, y, radius, action.lifetimeTicks(), action.onTowers(),
-                    ZoneOwner.nobody());
-        };
-        this.world.zones().add(zone);
-        this.released(action, radius);
+        float scale = this.world.getBoard().scale();
+        this.world.zones().add(AbilityZoneFactory.build(action, this.caster.getX(), this.caster.getY(), scale));
+        this.released(action, action.radiusCells() * scale);
         MobObserver observer = this.caster.trace().observer();
         if (observer.isOn()) {
             observer.report(new MobEvent.ZoneLeft(action.kind().zone(), action.radiusCells()));
@@ -261,6 +241,10 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
             }
             case TwinTarget _ -> {
                 this.twins().forEach(twin -> restoreOther(twin, restoring));
+                yield 0f;
+            }
+            case MarchTarget _ -> {
+                this.marchers().forEach(body -> restoreOther(body, restoring));
                 yield 0f;
             }
             case RadiusTarget radiusTarget -> {
@@ -321,54 +305,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
     }
 
     @Override
-    public void spawnEnemies(SpawnEnemiesAction spawn) {
-        List<DefinedEnemyMob> built = AbilitySpawnFactory.build(this.world, this.caster, spawn, this.gameTime);
-        this.released(spawn, 0f);
-        for (DefinedEnemyMob spawned : built) {
-            if (spawn.consumesSelf()) {
-                this.caster.markHatched();
-                this.caster.moments().lastAbilityCast().ifPresent(spawned.moments()::inherit);
-                this.world.enemies().replace(this.caster, spawned);
-            } else {
-                this.world.enemies().add(spawned);
-            }
-        }
-        if (this.caster.isObserved()) {
-            this.passObservationOn(built, spawn.consumesSelf());
-        }
-    }
-
-    @Override
-    public void split(SplitAction split) {
-        List<DefinedEnemyMob> bodies = AbilitySpawnFactory.split(this.world, this.caster, split, this.gameTime);
-        bodies.forEach(this.world.enemies()::add);
-        if (this.caster.isObserved()) {
-            this.passObservationOn(bodies, false);
-        }
-    }
-
-    @Override
-    public void sendInPlace(SendInPlaceAction sending) {
-        // A dying caster's abilities are asked once more, and one that is dead comes back from nowhere.
-        if (this.caster.isDead()) {
-            return;
-        }
-        List<DefinedEnemyMob> others = AbilitySpawnFactory.inPlace(this.world, this.caster, sending, this.gameTime);
-        others.forEach(this.world.enemies()::add);
-        this.caster.appearance().errand().begin(others, sending.shieldShare());
-        if (this.caster.isObserved()) {
-            this.passObservationOn(others, false);
-        }
-    }
-
-    /** What an observed enemy spawns is observed too; one that hatches ends its own trace in its hatchling. */
-    private void passObservationOn(List<DefinedEnemyMob> built, boolean hatched) {
-        List<Long> ids = built.stream().map(DefinedEnemyMob::id).toList();
-        this.caster.trace().observer().report(new MobEvent.Spawned(ids, hatched));
-        String via = (hatched ? "hatched-from:#" : "spawned-by:#") + this.caster.id();
-        built.forEach(spawned -> this.world.enemyObservation().observe(spawned, via));
-        if (hatched) {
-            this.caster.trace().end("hatched-into:" + ids.stream().map(id -> "#" + id).collect(Collectors.joining(",")));
-        }
+    public void bringForth(BirthAction birth) {
+        MobBirths.bringForth(this.caster, birth, this.world, this.gameTime, () -> this.released(birth, 0f));
     }
 }

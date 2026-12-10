@@ -29,6 +29,7 @@ public final class MobStats implements StatView {
     private final boolean readsAllies;
     private final boolean readsEffects;
     private final boolean readsFarmed;
+    private final boolean readsCalled;
     private final MobHealth health;
     private final MobCasting casting;
     private final MobPhase phase;
@@ -38,6 +39,7 @@ public final class MobStats implements StatView {
     private int alliesNearby;
     private int alliesOnBoard;
     private int critsSurvived;
+    private int calledFallen;
     private Farmed farmed = Farmed.nothing();
     /** The tick of its life from which a crit counts towards what it farmed again. */
     private int critCountsFrom;
@@ -50,6 +52,7 @@ public final class MobStats implements StatView {
         this.readsAllies = traits.stream().anyMatch(trait -> trait.reads().contains(TraitInput.ALLIES));
         this.readsEffects = traits.stream().anyMatch(trait -> trait.reads().contains(TraitInput.EFFECTS));
         this.readsFarmed = traits.stream().anyMatch(trait -> trait.reads().contains(TraitInput.FARMED));
+        this.readsCalled = traits.stream().anyMatch(trait -> trait.reads().contains(TraitInput.CALLED));
         this.health = health;
         this.casting = casting;
         this.phase = phase;
@@ -89,7 +92,8 @@ public final class MobStats implements StatView {
     /** What its traits read of it now but the effects on it. */
     private TraitContext ownContext() {
         return new TraitContext(this.health.fraction(), this.alliesNearby, this.alliesOnBoard, this.critsSurvived)
-                .withPhase(this.phase.reached()).withFarmed(this.farmed);
+                .withPhase(this.phase.reached()).withFarmed(this.farmed)
+                .withCalledFallen(this.calledFallen);
     }
 
     /**
@@ -113,6 +117,20 @@ public final class MobStats implements StatView {
             this.alliesOnBoard = onBoard;
             this.sheet.invalidate();
         }
+    }
+
+    /**
+     * Once per live tick, for a mob one of whose traits reads it: how many of the bodies it called have been killed.
+     *
+     * @return whether that is more than at the last count, which re-derives the stats that follow it
+     */
+    boolean countFallen(int killed) {
+        boolean more = this.readsCalled && killed > this.calledFallen;
+        if (more) {
+            this.calledFallen = killed;
+            this.sheet.invalidate();
+        }
+        return more;
     }
 
     /**

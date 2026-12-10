@@ -9,6 +9,7 @@ import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
 import td.enemy.FreezeTowersAction;
 import td.enemy.LeaveZoneAction;
+import td.enemy.MarchAction;
 import td.enemy.Rank;
 import td.enemy.RestoringAction;
 import td.enemy.SendInPlaceAction;
@@ -96,6 +97,11 @@ class RandomPlayInvariantTest {
                             for (Rank rank : Rank.values()) {
                                 open.add(catalog.get(spawn.definitionId(), rank));
                             }
+                        }
+                    }
+                    case MarchAction march -> {
+                        if (seen.add(march.definitionId())) {
+                            march.ranks().forEach(rank -> open.add(catalog.get(march.definitionId(), rank)));
                         }
                     }
                     case SplitAction split -> {

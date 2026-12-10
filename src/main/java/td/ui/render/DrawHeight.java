@@ -52,6 +52,13 @@ enum DrawHeight {
             case MonolithStonesDraw stones -> stones.half() == MonolithStonesDraw.Half.BEFORE ? STANDING : GROUND;
             case BossDebrisDraw debris -> debris.out() < 1f ? HIGH_AIR : GROUND;
             case MonolithDraw monolith -> monolith.piece() == MonolithDraw.Piece.TAKEN ? HIGH_AIR : GROUND;
+            case PilgrimageTrainDraw _, PilgrimageTollDraw _, PilgrimageRoadDraw _ -> GROUND;
+            case PilgrimageLanternsDraw _ -> HIGH_AIR;
+            case PilgrimageLightsDraw lights -> lights.onGround() ? GROUND : LOW_AIR;
+            case PilgrimageDraw pilgrimage -> switch (pilgrimage.piece()) {
+                case GATE, BARE -> GROUND;
+                case THREAD, EMPTIES -> HIGH_AIR;
+            };
             case VigilPanesDraw _ -> STANDING;
             case GrandmasterBoardDraw _, GrandmasterFieldDraw _ -> GROUND;
             case GrandmasterPlatesDraw _ -> STANDING;

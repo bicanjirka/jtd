@@ -49,11 +49,14 @@ final class AbilityText {
                 case RadiusTarget radius -> TermText.of("gives every other enemy within "
                         + TermNumbers.number(radius.radiusCells()) + " cells ")
                         .plus(GivenEffectText.of(apply.template()));
+                case MarchTarget _ -> TermText.of("gives itself and all it called ").plus(GivenEffectText.of(apply.template()));
                 case TwinTarget _ -> TermText.of("gives the other half of what it broke off ").plus(GivenEffectText.of(apply.template()));
             };
             case LeaveZoneAction zone -> zoneText(zone);
             case RewindAction rewind -> TermText.of(switch (rewind.target()) {
                 case SelfTarget _ -> "turns its health back to what it was " + seconds(rewind.windowTicks()) + " before";
+                case MarchTarget _ -> "turns its health and that of all it called back to what it was "
+                        + seconds(rewind.windowTicks()) + " before";
                 case TwinTarget _ -> "turns the health of the other half of what it broke off back to what it was "
                         + seconds(rewind.windowTicks()) + " before";
                 case RadiusTarget radius -> "turns the health of every other enemy within "
@@ -70,6 +73,7 @@ final class AbilityText {
             case CleanseAction cleanse -> TermText.of("lifts ").plus(cleanse.lifts().describe()).plus(
                     switch (cleanse.target()) {
                         case SelfTarget _ -> " from itself";
+                        case MarchTarget _ -> " from itself and all it called";
                         case TwinTarget _ -> " from the other half of what it broke off";
                         case RadiusTarget radius -> " from every other enemy within "
                                 + TermNumbers.number(radius.radiusCells()) + " cells";

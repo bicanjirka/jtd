@@ -3,13 +3,16 @@ package td.enemy;
 import td.board.BoardMood;
 import td.board.Darkness;
 import td.effect.EffectKind;
+import td.effect.SprintTemplate;
 
 import java.util.List;
 
 /**
  * The Walker ({@code walker}): no abilities and, up to Veteran, nothing but health. From Elite an armor that hardens
  * against what hurts it most and a little of every stat but tenacity; as a Champion more of each, tenacity too, and a
- * steadiness that blunts crits. It is the floor every other enemy stands on. Its boss is the Pilgrimage.
+ * steadiness that blunts crits. It is the floor every other enemy stands on. Its boss is the Pilgrimage, the host's
+ * whole march: alone at first, then slow at the head of an endless stream of Walkers, whose deaths strip it of all its
+ * armor; once badly hurt it calls them without a gap and drives all of them into a run.
  */
 final class WalkerEnemy {
 
@@ -29,13 +32,29 @@ final class WalkerEnemy {
                 .thenBoss(240, e -> e
                         .withDisplayName("Walker, the Pilgrimage")
                         .withArchetype(BodyArchetype.PILGRIMAGE)
-                        .withHealthAndPrice(3600, 80)
+                        .withHealthAndPrice(11_000, 80)
                         .withArmor(900f)
                         .withMagicResist(900f)
                         .withoutTrait("adaptiveArmor")
-                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SILENCED))))
+                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SILENCED)),
+                                IdentifiedTrait.anonymous(new SharedFaithTrait(12f, 900f)),
+                                IdentifiedTrait.anonymous(new ProcessionTrait(1, 0.33f))))
+                        .withAdditionalAbilities(List.of(
+                                march(new PeriodicTrigger(35).inPhases(1, 2)),
+                                march(new PeriodicTrigger(17).fromPhase(3)),
+                                // After the call, so that one called now runs with the rest.
+                                IdentifiedAbility.anonymous(new Ability(AbilityTerm.LAST_MILE, new PeriodicTrigger(17).fromPhase(3),
+                                        new ApplyEffectAction(new SprintTemplate(34), new MarchTarget())))))
                         .withPhases(Phases.startingIn(BoardMood.calm())
+                                .thenAfterTicks(100, BoardMood.dark(Darkness.DIM))
+                                .thenAfterCalls(31, BoardMood.dark(Darkness.DARK))
                                 .thenAtHealth(0.4f, BoardMood.dark(Darkness.BLACK))))
                 .build());
+    }
+
+    /** Ten each of the ranks below Elite, then Elites. */
+    private static IdentifiedAbility march(PeriodicTrigger every) {
+        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.MARCH, every,
+                new MarchAction("walker", List.of(Rank.GRUNT, Rank.SOLDIER, Rank.VETERAN, Rank.ELITE), 10, 60)));
     }
 }

@@ -61,6 +61,16 @@ final class AbilitySpawnFactory {
                 : spawn;
     }
 
+    /** The next body of {@code march}, where its caster's lane begins. */
+    static DefinedEnemyMob march(GameWorld world, DefinedEnemyMob caster, MarchAction march, int called) {
+        RankedEnemy ranked = world.getEnemyCatalog().ranked(march.definitionId());
+        Rank rank = ranked.effectiveRank(march.rankAfter(called));
+        EnemyDefinition definition = asHarmlessAs(caster, ranked.definitionFor(rank));
+        return new DefinedEnemyMob(definition, world,
+                SpawnParameters.atSlot(0, definition.baseSpeed(), definition.baseHealth(), 0, caster.pathIndex())
+                        .calledBy(caster.id()), rank);
+    }
+
     /** The two bodies {@code caster} breaks into, both on the board at once so either may be hit or shielded. */
     static List<DefinedEnemyMob> split(GameWorld world, DefinedEnemyMob caster, SplitAction split, int gameTime) {
         EnemyDefinition definition = asHarmlessAs(caster, world.getEnemyCatalog().get(split.definitionId(), caster.getRank()));

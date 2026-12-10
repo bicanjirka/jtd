@@ -7,5 +7,7 @@ public enum TraitInput {
     /** {@link TraitContext#effects()}. */
     EFFECTS,
     /** {@link TraitContext#farmed()}. */
-    FARMED
+    FARMED,
+    /** {@link TraitContext#calledFallen()}. */
+    CALLED
 }

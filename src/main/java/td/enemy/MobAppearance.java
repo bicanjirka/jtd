@@ -67,6 +67,16 @@ public final class MobAppearance {
         return this.abilities.leaving(this.phase().reached());
     }
 
+    /** What became of the bodies it called. */
+    public CalledTally called() {
+        return this.life.called();
+    }
+
+    /** The bodies it called that are still listed, dead ones too, in the order they came. */
+    public List<DefinedEnemyMob> calledBodies() {
+        return this.life.calledBodies();
+    }
+
     /** Which phase of its fight it shows, if it is a boss. */
     public MobPhase phase() {
         return this.life.phase();

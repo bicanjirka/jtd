@@ -13,6 +13,7 @@ import td.ui.render.GrandmasterBossDraw;
 import td.ui.render.LandslideBossDraw;
 import td.ui.render.LongWinterBossDraw;
 import td.ui.render.MonolithBossDraw;
+import td.ui.render.PilgrimageBossDraw;
 import td.ui.render.UntouchableBossDraw;
 import td.ui.render.VigilBossDraw;
 import td.util.ThreadConfined;
@@ -66,6 +67,7 @@ final class BossArt {
             case CitadelBossDraw citadel -> CitadelArt.paintOf(g2, citadel);
             case LongWinterBossDraw longWinter -> LongWinterArt.paintOf(g2, longWinter);
             case UntouchableBossDraw untouchable -> UntouchableArt.paintOf(g2, untouchable);
+            case PilgrimageBossDraw pilgrimage -> PilgrimageArt.paintOf(g2, pilgrimage);
             case VigilBossDraw vigil -> VigilArt.paintOf(g2, vigil);
             case GrandmasterBossDraw grandmaster -> GrandmasterArt.paintOf(g2, grandmaster);
             case LandslideBossDraw landslide -> LandslideArt.paintOf(g2, landslide);

@@ -25,6 +25,8 @@ public enum TraitTerm implements Term {
     CANDLES("Candles", "each different debuff or hex on it lights a candle, and once the last one lights its faith answers"),
     CONSECRATED("Consecrated", "no debuff and no hex takes hold on it while a shield does"),
     MARTYR("Martyr", "throws off what protects it and runs, as the last phase of its fight begins"),
+    SHARED_FAITH("Shared Faith", "its armor and magic resist are the faith of those who walk with it, and each of them killed takes some away"),
+    PROCESSION("Procession", "slows to the pace of a procession once its pilgrims walk with it"),
     CRUST("Crust", "a crust of rock that cold opens");
 
     private final String title;

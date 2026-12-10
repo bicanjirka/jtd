@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Which of its {@link Phases} one mob has fought its way to. It follows the mob's health, so nothing that holds the
+ * Which of its {@link Phases} one mob has fought its way to. It follows how the fight stands, so nothing that holds the
  * mob or keeps its abilities from running holds a phase back. What shows of a later phase waits for its
  * {@link PhaseTurn} to break. A body that another broke into is born into its phase, and the first born into one turn the
  * fight into it.
@@ -70,12 +70,13 @@ public final class MobPhase {
     }
 
     /**
-     * Once per live tick: begins its first phase, then each its health has come down to, which takes {@code turn}.
+     * Once per live tick: begins its first phase, then each its fight has come to, {@code ticksOnBoard} after it came on
+     * the board and {@code called} bodies called, which takes {@code turn}.
      *
      * @return whether it began a later phase now
      */
-    boolean follow(int gameTime, PhaseTurn turn) {
-        int now = this.phases.reached(this.reached, this.health.fraction());
+    boolean follow(int gameTime, PhaseTurn turn, int ticksOnBoard, int called) {
+        int now = this.phases.reached(this.reached, new FightStanding(this.health.fraction(), ticksOnBoard, called));
         this.turning = Optional.empty();
         boolean later = this.begun && now > this.reached;
         if (!this.begun || later) {
