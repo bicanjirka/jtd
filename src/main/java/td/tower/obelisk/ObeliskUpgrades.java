@@ -18,9 +18,9 @@ public final class ObeliskUpgrades {
 
     private static final float HUM_POINTS = 5f;
 
-    private static final UpgradeNode WIDE_FIELD = UpgradeNode.of(RangeNodes.RANGE_ID, "Wide Field", 30)
+    private static final UpgradeNode WIDE_FIELD = UpgradeNode.of(RangeNodes.RANGE_ID, "Wide Field", 20)
             .withModifiers(TowerModifiers.range(0.5f));
-    private static final UpgradeNode HUM = UpgradeNode.of("obelisk.hum", "Hum", 15)
+    private static final UpgradeNode HUM = UpgradeNode.of("obelisk.hum", "Hum", 10)
             .withModifiers(TowerModifiers.damage(HUM_POINTS));
 
     private static final UpgradeNode SUNDIAL = UpgradeNode.of("obelisk.sundial", "Sundial", 40)

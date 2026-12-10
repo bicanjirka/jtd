@@ -54,7 +54,7 @@ public final class ObeliskTower implements TowerKind {
 
     public static final int PRICE = 15;
     /** Damage a second to every enemy in the field. */
-    public static final float DAMAGE_POINTS = 10f;
+    public static final float DAMAGE_POINTS = 8f;
     public static final float RANGE = 1.5f;
 
 

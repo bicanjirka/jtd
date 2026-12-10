@@ -146,20 +146,19 @@ three times. So the last third of every level is won with credits to spare: on I
 effort clears with no leak holding a third to a half of its credits from round 9 on. The entries below are the
 parts; this is their order, each step read in `book.html` (Overview and Teams) before the next.
 
-- **Where:** the entries "The Obelisk is not retuned", "Tier III runs away in the team", "No rank carries tenacity
+- **Where:** the entries "The Obelisk's nodes are not retuned", "Tier III runs away in the team", "No rank carries tenacity
   as a rule", "One of every tower beats every named team" and "Iron Crossing's rounds 8 to 15 pay several times what
   they ask" below; `docs/BALANCE.md` for the method.
-- **Approach:** (1) retune the Obelisk, on the Team shares table as well as its own rows; (2) bring Tier III's climb
+- **Approach:** (1) retune the Obelisk's tiers, on the Team shares table as well as its own rows; (2) bring Tier III's climb
   in the Teams table under the judge's bound, by the picks named there and by Tier II and III prices, in that
   order, and only then write prices with `TowerPriceWriter`; (3) add the tenacity rule and rerun `EnemyPowerReport`;
   (4) retune Iron Crossing's rounds 8 to 15 to the room line and the play check's `idle`; (5) the other five
   levels; (6) only then a fifth tier, which the same tables judge with no change to the tools.
 
-### The Obelisk is not retuned
+### The Obelisk's nodes are not retuned
 
-Every other judged tower went through the nerf retune (`.claude/skills/tower-retune`). The Obelisk bare is the best
-buy against three quarters of a mixed wave and pays 2.4 times its rivals, so it bends the going rate, every median
-and the wave yardstick; and the team of every tower, bought whole, holds under half without it (`towers.html`, Team
+Every other judged tower went through the nerf retune (`.claude/skills/tower-retune`). The Obelisk's base is, its tiers
+are not: whole, it costs three times another tower and holds twice as much; and the team of every tower, bought whole, holds under half without it (`towers.html`, Team
 shares): its Drag, which deepens with Toll, and Toll's Frailty are what every other tower's damage runs on.
 
 - **Where:** `td.tower.obelisk.ObeliskTower` and `ObeliskUpgrades`; `towers.html` Stages, Climbs, Team shares and
