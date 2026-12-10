@@ -1,0 +1,78 @@
+# Feature Request: The Scorcher's oil
+
+**Status: in progress.**
+
+## Summary
+
+The Scorcher burns **Oil** from a tank instead of running on two timers. The tank's size, how fast the flame uses it
+and how fast it refills are tower stats, and the upgrade nodes change those instead of a stream time and a reload. The
+player watches the tank as a bar, in the Info pane and at the tower's foot, and every node that makes the flame bigger
+or hotter costs something.
+
+## Current state (what exists today)
+
+- The Scorcher streams for 1 s and reloads for 2. Both are stats ("Stream", "Reload"); nodes and free tiers add to
+  them. Attack speed shortens the reload alone. In play, only an enemy's jam changes it, downwards.
+- A stream started runs its whole time out, into the air when nothing is left in range.
+- The Nozzle cluster makes the player pick a wider cone (and a shorter range) or a longer range (and a narrower cone).
+- "Fuel" already means what an enemy's Burn still holds ("80 fuel" in Heatstroke's text, the Per stream row).
+- The tower gauges (`shipped/FEATURE-tower-gauges.md`) reserve a Fill shape for this.
+
+## What this feature adds
+
+**The tank**
+- Three stats: **Oil tank** (what it holds), **Oil use** (a second, while it burns) and **Oil refill** (a second, while
+  it doesn't). Stream and Reload go.
+- It lights only on a full tank, burns until the tank is empty, and refills only while it isn't burning.
+- It stops as soon as no enemy it may aim at is in range, and keeps the oil it has left.
+- Attack speed works on the refill alone, so jam slows it.
+- Every wave starts on a full tank.
+- The flame stays at full strength to the last drop.
+
+**What the player sees**
+- The Info pane shows the tank as a bar with its figures, with the abilities' bars and the magazine. Its hover says what
+  Oil is.
+- The board shows the same bar at the tower's foot, under the Board readouts setting. It is hidden while the tank is full
+  and no enemy is in range.
+
+**The numbers**
+
+Bare: tank 60, use 40/s, refill 40/s (1.5 s of flame, 1.5 s to refill), Flame 14/s (was 21).
+
+| Tier | Node | Flame | Oil |
+|---|---|---|---|
+| 0 | Hot Flame | +8 | use +4 |
+| 0 | Long Stream | | tank +20 |
+| I | Singe (free), Core | as before | |
+| I | Wide Nozzle: +60° | | use +6 |
+| I | Long Nozzle: +1 range | | use +6 |
+| II | Free stat | | refill +20 |
+| II | Hot Flame II | +20 (was +15) | use +8 |
+| II | Soulfire | +14 (was +12) | use +6 |
+| II | Dragon's Breath | x0.8 | use -28, refill +140 |
+| III | Free stat | | tank +60, refill +20 |
+| III | Meltdown | at most +200% | |
+| III | Blue Flame, Heatstroke, Thermal Shock | as before | |
+
+The Nozzle cluster is gone: a tower may own both, and neither costs range or width.
+
+Out of scope: the rebalance itself (prices and a bench-tuned pass); gauges for other towers.
+
+## Constraints and open risks
+
+- **A bigger tank adds no sustained damage.** It burns longer and refills longer by the same factor; it helps the first
+  stream at a pack. So Tier III's free stat adds refill too.
+- **Use that rose as fast as Flame would make a Flame node nearly worthless**, so it rises much less.
+- **Dragon's Breath burns nearly always**, so more use hardly costs it and jam hardly hurts it. Its fixed numbers
+  lengthen a bare tower's stream most.
+- The numbers are worked out on paper. The Scorcher's value against the Sniper has to be measured again.
+
+## Decisions made
+
+- ✅ The tank holds **Oil**; "fuel" stays with the enemy's Burn.
+- ✅ It **lights on a full tank only** and never refills while it burns.
+- ✅ It **stops with no visible enemy in range**.
+- ✅ Tier III's free stat is **tank and refill**.
+- ✅ The **Nozzle cluster goes**; oil use is each nozzle's price.
+- ✅ Meltdown is capped at **+200%**.
+- ✅ Dragon's Breath burns **almost always**.
