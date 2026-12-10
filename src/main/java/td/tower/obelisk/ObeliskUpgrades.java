@@ -34,22 +34,19 @@ public final class ObeliskUpgrades {
             .withModifiers(TowerModifiers.dragPerToll(0.02f))
             .inTier(1);
 
-    private static final UpgradeNode BURDEN = UpgradeNode.of("obelisk.burden", "Burden", 45)
-            .withModifiers(TowerModifiers.dragPerToll(0.03f))
+    private static final UpgradeNode BURDEN = UpgradeNode.of("obelisk.burden", "Burden", 10)
+            .withModifiers(TowerModifiers.dragPerToll(0.01f))
             .inTier(2);
-    private static final UpgradeNode GRAVITY = UpgradeNode.of("obelisk.gravity", "Gravity", 45)
+    private static final UpgradeNode GRAVITY = UpgradeNode.of("obelisk.gravity", "Gravity", 10)
             .inTier(2);
-    private static final UpgradeNode UMBRA = UpgradeNode.of("obelisk.umbra", "Umbra", 45)
+    private static final UpgradeNode UMBRA = UpgradeNode.of("obelisk.umbra", "Umbra", 10)
             .after(SUNDIAL)
-            .inTier(2);
-    private static final UpgradeNode HUM_2 = UpgradeNode.of("obelisk.hum_2", "Hum II", 25)
-            .withModifiers(TowerModifiers.damage(HUM_POINTS))
             .inTier(2);
     private static final UpgradeNode DEEP_SHADOW = UpgradeNode.of("obelisk.deep_shadow", "Deep Shadow", 5)
             .after(SUNDIAL)
             .inTier(2);
-    private static final UpgradeNode WIDE_FIELD_2 = UpgradeNode.of(RangeNodes.RANGE_2_ID, "Wide Field II", 40)
-            .withModifiers(TowerModifiers.range(0.5f))
+    private static final UpgradeNode WIDE_FIELD_2 = UpgradeNode.of(RangeNodes.RANGE_2_ID, "Wide Field II", 10)
+            .withModifiers(TowerModifiers.range(0.3f))
             .inTier(2);
 
     private static final UpgradeNode KNELL = UpgradeNode.of("obelisk.knell", "Knell", 100)
@@ -66,12 +63,12 @@ public final class ObeliskUpgrades {
     public static final UpgradeTree TREE = UpgradeTree.of(
             List.of(UpgradeTier.open(),
                     UpgradeTier.gated(60).withMechanics(),
-                    UpgradeTier.gated(120),
+                    UpgradeTier.gated(120).withBonus(TowerModifiers.damage(HUM_POINTS)),
                     UpgradeTier.gated(200),
                     UpgradeTier.gated(500)),
             List.of(WIDE_FIELD, HUM,
                     SUNDIAL, WARD, QUICK_TOLL, DEEP_PULL,
-                    BURDEN, GRAVITY, UMBRA, HUM_2, DEEP_SHADOW, WIDE_FIELD_2,
+                    BURDEN, GRAVITY, UMBRA, DEEP_SHADOW, WIDE_FIELD_2,
                     KNELL, DEEP_TOLL, DEEP_PULL_2, SWIFT_SHADOW),
             List.of(UpgradeCluster.of("The stone", BURDEN, GRAVITY, UMBRA),
                     UpgradeCluster.of("Payoff", KNELL, DEEP_TOLL)));

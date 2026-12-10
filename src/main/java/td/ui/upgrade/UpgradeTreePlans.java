@@ -71,8 +71,8 @@ final class UpgradeTreePlans {
             tier(row(node("base.range", 1.8f), node("obelisk.hum", 3.3f))),
             tier(row(node("tier.1", 0f), node("obelisk.sundial", 1.3f), node("obelisk.ward", 3.3f), node("obelisk.quick_toll", 4.5f),
                     node("obelisk.deep_pull", 5.7f))),
-            tier(row(node("obelisk.deep_shadow", 1.3f), cluster("The stone", 2.4f), node("obelisk.hum_2", 5.4f),
-                    node("base.range.2", 6.4f))),
+            tier(row(node("tier.2", 0f), node("obelisk.deep_shadow", 1.3f), cluster("The stone", 2.4f),
+                    node("base.range.2", 5.4f))),
             tier(row(node("obelisk.swift_shadow", 1.3f), cluster("Payoff", 2.6f), node("obelisk.deep_pull_2", 5.7f))),
             tier(row()));
 

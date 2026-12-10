@@ -175,8 +175,6 @@ final class PerkPictograms {
             Map.entry("obelisk.gravity", "S O12 12 9 ; F M8.4 7.4H10.9V16.6H8.4Z M13.1 7.4H15.6V16.6H13.1Z"),
             // Umbra
             Map.entry("obelisk.umbra", "S O12 12 8.6 ; F O14.6 10.4 6.4"),
-            // Hum II
-            Map.entry("obelisk.hum_2", "=obelisk.hum"),
             // Deep Shadow
             Map.entry("obelisk.deep_shadow", "=tower.shadow"),
             // Knell

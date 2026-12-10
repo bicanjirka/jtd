@@ -7,7 +7,7 @@ import td.term.TermText;
 /** Burden: the steady weight, a drag that may go deeper. */
 final class BurdenMechanic implements ObeliskMechanic {
 
-    private static final float DRAG_CAP = 0.75f;
+    private static final float DRAG_CAP = 0.6f;
 
     @Override
     public ObeliskSpec refineSpec(ObeliskSpec spec) {
