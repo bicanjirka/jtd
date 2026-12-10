@@ -21,7 +21,7 @@ final class EnemyBodyFrameBuilder {
         Optional<CastWindUp> windUp = mob.moments().casting().windUp();
         float cast = windUp.isPresent() ? windUp.get().fill() : 0f;
         return new EnemyBodyDraw(look, x, y, heading, scale, cloak, rankOf(mob.getRank()),
-                (float) mob.appearance().walked(interpolationAlpha), cast);
+                (float) mob.appearance().walked(interpolationAlpha), cast, mob.appearance().phase().shown());
     }
 
     static RankLook rankOf(Rank rank) {

@@ -5,6 +5,7 @@ import td.ui.paint.MarkerLooks;
 import td.ui.paint.SceneLight;
 import td.ui.paint.SoftLine;
 import td.ui.render.AffixPipsDraw;
+import td.ui.render.BossDraw;
 import td.ui.render.CritSparkDraw;
 import td.ui.render.EnemyBarsDraw;
 import td.ui.render.EnemyBeltDraw;
@@ -73,6 +74,7 @@ public final class EnemyPainter {
             case EnemyBeltDraw belt -> EnemySignArt.paintBelt(g2, belt, scale, light);
             case EnemyRimDraw rim -> EnemyStateArt.paintRim(g2, rim, scale, light);
             case EnemyHoldDraw hold -> EnemyHoldArt.paint(g2, hold, scale, light);
+            case BossDraw boss -> BossArt.paint(g2, boss);
             case EnemyHeatDraw heat -> EnemyHeatArt.paint(g2, heat, scale, light);
         }
     }

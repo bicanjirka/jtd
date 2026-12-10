@@ -1,5 +1,6 @@
 package td.ui.board;
 
+import td.board.BoardMood;
 import td.ui.paint.SceneLight;
 import td.ui.render.TowerShadowDraw;
 import td.ui.tower.TowerGroundPainter;
@@ -18,9 +19,9 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 /**
- * The ground with the settled towers' shadows laid on it, kept until a shadow or the ground changes. A change lays anew
- * only the part of the picture the shadows that came or went cover, so a light lit over a few towers costs a few
- * shadows, not the board's.
+ * The ground with a boss's dark and the settled towers' shadows laid on it, kept until any of them changes. A change of
+ * the shadows lays anew only the part of the picture those that came or went cover, so a light lit over a few towers
+ * costs a few shadows, not the board's.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class GroundShadowLayer {
@@ -30,21 +31,30 @@ final class GroundShadowLayer {
 
     private Optional<Laid> laid = Optional.empty();
 
-    /** The ground of {@code layout} with {@code shadows} laid on it. */
-    private record Laid(GroundPainter.Layout layout, List<TowerShadowDraw> shadows, BufferedImage image) {
+    /** The ground of {@code layout} with {@code laying} on it. */
+    private record Laid(GroundPainter.Layout layout, GroundPainter.Laying laying, BufferedImage image) {
+
+        boolean isOf(GroundPainter.Layout other, BoardMood mood) {
+            return this.layout.equals(other) && this.laying.mood().equals(mood);
+        }
     }
 
-    /** {@code ground}, the bare picture of {@code layout}, with {@code shadows} laid on it in {@code light}. */
-    BufferedImage over(BufferedImage ground, GroundPainter.Layout layout, List<TowerShadowDraw> shadows, SceneLight light,
+    /** Whether the ground it keeps is {@code layout} in {@code mood}. */
+    boolean keeps(GroundPainter.Layout layout, BoardMood mood) {
+        return this.laid.filter(kept -> kept.isOf(layout, mood)).isPresent();
+    }
+
+    /** {@code ground}, the bare picture of {@code layout}, with {@code laying} on it in {@code light}. */
+    BufferedImage over(BufferedImage ground, GroundPainter.Layout layout, GroundPainter.Laying laying, SceneLight light,
                        GraphicsConfiguration configuration) {
-        Optional<Laid> same = this.laid.filter(kept -> kept.layout().equals(layout));
-        return same.filter(kept -> kept.shadows().equals(shadows)).map(Laid::image)
-                .orElseGet(() -> this.lay(ground, layout, shadows, light, configuration,
-                        same.flatMap(kept -> changed(kept.shadows(), shadows, layout))));
+        Optional<Laid> same = this.laid.filter(kept -> kept.isOf(layout, laying.mood()));
+        return same.filter(kept -> kept.laying().equals(laying)).map(Laid::image)
+                .orElseGet(() -> this.lay(ground, layout, laying, light, configuration,
+                        same.flatMap(kept -> changed(kept.laying().shadows(), laying.shadows(), layout))));
     }
 
-    /** Lays {@code shadows} on {@code ground} within {@code part} of the kept picture, or over all of a new one. */
-    private BufferedImage lay(BufferedImage ground, GroundPainter.Layout layout, List<TowerShadowDraw> shadows,
+    /** Lays {@code laying} on {@code ground} within {@code part} of the kept picture, or over all of a new one. */
+    private BufferedImage lay(BufferedImage ground, GroundPainter.Layout layout, GroundPainter.Laying laying,
                               SceneLight light, GraphicsConfiguration configuration, Optional<Rectangle> part) {
         BufferedImage image = this.laid.map(Laid::image)
                 .filter(kept -> kept.getWidth() == ground.getWidth() && kept.getHeight() == ground.getHeight())
@@ -57,7 +67,8 @@ final class GroundShadowLayer {
             g2.setRenderingHint(RenderingHints.KEY_ALPHA_INTERPOLATION, RenderingHints.VALUE_ALPHA_INTERPOLATION_QUALITY);
             g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
             g2.scale(layout.zoomX(), layout.zoomY());
-            for (TowerShadowDraw shadow : shadows) {
+            GroundDark.lay(g2, layout, laying.mood());
+            for (TowerShadowDraw shadow : laying.shadows()) {
                 if (part.map(within -> within.intersects(deviceBox(shadow, layout))).orElse(true)) {
                     TowerGroundPainter.paintSettledShadow(g2, shadow, layout.scale(), light);
                 }
@@ -65,7 +76,7 @@ final class GroundShadowLayer {
         } finally {
             g2.dispose();
         }
-        this.laid = Optional.of(new Laid(layout, shadows, image));
+        this.laid = Optional.of(new Laid(layout, laying, image));
         return image;
     }
 

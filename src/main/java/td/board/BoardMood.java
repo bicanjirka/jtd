@@ -1,0 +1,31 @@
+package td.board;
+
+/**
+ * What a boss's fight makes of the board it is fought on.
+ *
+ * @param groundOpened whether the ground's own motif opens and gives off light in the dark: for a boss that belongs to
+ *                     the level whose ground it is
+ */
+public record BoardMood(Darkness darkness, boolean groundOpened) {
+
+    private static final BoardMood CALM = dark(Darkness.NONE);
+
+    /** The level's own board. */
+    public static BoardMood calm() {
+        return CALM;
+    }
+
+    /** The ground as dark as {@code darkness}, which any boss may make any level's. */
+    public static BoardMood dark(Darkness darkness) {
+        return new BoardMood(darkness, false);
+    }
+
+    public BoardMood withGroundOpened() {
+        return new BoardMood(this.darkness, true);
+    }
+
+    /** Of two fights at once, the darker one's mood shows. */
+    public BoardMood darker(BoardMood other) {
+        return other.darkness.compareTo(this.darkness) > 0 ? other : this;
+    }
+}

@@ -59,6 +59,7 @@ public final class BoardRenderer {
     private final Supplier<List<HexHold>> towerlessHexes;
     private final TowerSheetCache sheetCache = new TowerSheetCache();
     private final BoardLightClock lightClock = new BoardLightClock();
+    private final BoardDarkClock darkClock = new BoardDarkClock();
     private final DamageNumbers damageNumbers;
 
     private volatile boolean cellGridShown;
@@ -157,9 +158,9 @@ public final class BoardRenderer {
                 effectFrameBuilder.build(), spriteFrameBuilder.departures(), projectileFrameBuilder.build(), numbers);
         return new RenderFrame(board.scale(), board.maxX(), board.maxY(), cells, zones, pathMarkers, scene,
                 enemySheet, towerSheet, CellFrameBuilder.grid(level.cells(), this.cellGridShown), level.ground(),
-                shadowsOf(sprites), this.lightClock.next(effectFrameBuilder.nukeFlashes(), animationSeconds));
+                shadowsOf(sprites), this.lightClock.next(effectFrameBuilder.nukeFlashes(), animationSeconds),
+                this.darkClock.next(enemies, level.ground(), animationSeconds));
     }
-
 
     /**
      * Everything over the ground in paint order. Within a height and a foot, what is added first is painted first: a

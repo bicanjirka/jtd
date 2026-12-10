@@ -3,7 +3,8 @@
 **Status:** Part 1 (the Champion rank) is implemented: its rules, rank marks, every Champion's ability, the review of
 every enemy and the fitted Champion health and bounty. Its balance run is done and accepted. The branch merges once Part 2 is
 done. Part 2 (type bosses) has the mechanics of all thirteen bosses settled; it is
-ready to be planned. The numbers, looks and waves come with the implementation ("Still open").
+being built: the Monolith's phases and the dark board are done and played, the Yeti is next. The numbers, looks and waves come with the implementation
+("Still open").
 
 ## Summary
 
@@ -22,7 +23,9 @@ defence alone, with a unique ultimate ability and a look of its own.
 - ✅ The balance run is accepted (2026-12-09, "Part 1 acceptance"): nothing in Part 1 holds up the merge.
 - ✅ All thirteen bosses have their mechanics, and phases that change the board's mood (2026-12-10, "Part 2"),
   reviewed twice.
-- ❔ **Next, and before merging:** Part 2 is planned and built; "Still open" lists what it has to settle on the way.
+- ✅ The phases and the dark board are built on the Monolith, played and accepted (2026-12-10); "What the Monolith
+  taught" holds what the next bosses need of it. The Yeti, the Magma and the Juggernaut are next.
+- ❔ **Next, and before merging:** the rest of Part 2 is built; "Still open" lists what it has to settle on the way.
 
 ## Current state (before Part 1)
 
@@ -506,11 +509,27 @@ Daze) held it longest in a lap and is immune to it in the next. Each 10% of heal
 
 #### Ghost
 
-✅ Its path is cut into segments. At the end of each it vanishes and reappears at the start of another, each walked once
-in a shuffled order that is always the same, the last one last. It turns invisible at each reappearance unless Revealed,
+✅ The level's paths are cut into segments. At the end of each it vanishes and reappears at the start of another, each
+walked once in a shuffled order that is always the same, the last one last. It turns invisible at each reappearance unless Revealed,
 and turning invisible gives it a shield, 3% of its full health to start with, refreshed and never stacked. A segment
 passed with no damage taken heals it by its full health divided by the number of segments; hits on the shield count as
 damage. It leaves a trail on the ground it has walked.
+
+✅ **It haunts every lane** (the requester's, 2026-12-10): its segments are those of all the paths the level has, not
+only of the one it entered on, and all are of the same length. The finish of a path, its last segment, is never walked,
+save that of its own: that one comes last, once no other is left, and escaping there loses the game.
+
+❔ What that leaves open, in Claude's words:
+
+- **The length:** about 4 cells. Its own path is cut into a whole number of segments, which sets the length; every other
+  path is cut from its start, and its last whole segment and what is left over are its finish. On the Rift, entering on
+  the spiral: 19 segments there and 1 on each short lane, 21 in all, so an unhurt segment heals about 5%.
+- **The Rift's own path is the spiral:** it has the one finish far from the tear.
+- **How far it has got,** for its score and for "70 to 90% of its path", is the share of its segments walked. It keeps
+  one pace on every lane, whatever the lane's own.
+- **Where it goes is shown:** mist gathers where it will reappear while it is gone, so a tower's range can be judged.
+  Two segments that follow on from each other never come one after the other, since there it would not seem to jump.
+- **A Soldier Ghost** walks the lane it rose on. On a short lane it leaks soon, which is what haunting that lane costs.
 
 - **I:** as above. **II:** it also blinds the towers wherever it reappears.
 - **III:** it disappears, and a Soldier Ghost rises on every cell it has visited, taking the trail with it. One that
@@ -558,6 +577,10 @@ frozen.
 ✅ Each breath freezes the tower that hurt it most since the last one: for a few seconds it neither moves nor acts. It
 freezes one tower at first and one more for each quarter of health lost, up to four.
 
+- ✅ **A visible breath** (2026-12-10): it winds up for 1 s, frost creeping over the ground toward the towers it has
+  picked. A Daze breaks it.
+- ✅ **Whiteout, its ultimate** (2026-12-10): as the last phase begins, a blizzard freezes every tower near it for 3 s.
+
 #### Magma
 
 ✅ Its crust has three states: warm, 900 armor and magic resist and 95 resilience; chilled, 450 and 50; frozen, 0 and 5.
@@ -579,6 +602,11 @@ A piece is born with the traits of its size, each size with those of the larger 
 
 A phase begins at the first split into each size, and changes only the board. The whole fight is about 8 times
 the starting health.
+
+✅ **The split is the spectacle of its phase's pause** (the requester's, 2026-12-10). ❔ How it might go, in Claude's
+words: up to the break the piece still stands whole, light running into the cracks along which it will part, its stone
+shaking loose; at the break it bursts, the two halves are thrown apart along the lane to where they land, dust rolls out
+with the dark, and rubble rains down. Every later split into that size is the burst alone, without the pause.
 
 #### Skirmisher
 
@@ -662,12 +690,19 @@ then the board itself changes.
 
 ### The order of work
 
-✅ The phases and the dark board first, on the Monolith that exists; then the Magma, the Yeti and the Skirmisher; those
-are played; what they teach decides the order of the other ten.
+✅ The phases and the dark board first, on the Monolith that exists (done); then the Yeti, the Magma and the
+Juggernaut as one batch (2026-12-10), the last in place of the Skirmisher, which needs the Yeti's disabled towers and more that is new; those are played;
+what they teach decides the order of the rest.
+
+✅ **With that batch:**
+
+- **Shorter pauses for a boss of four phases:** 1.2 s at each turn but the last, which keeps the 2.4 s.
+- **The dev panel walks a lane at the lane's own pace;** today it ignores it, which misled the Monolith's playtest.
 
 ### Setting the numbers
 
-✅ The method (2026-12-10):
+✅ The method (2026-12-10). It holds after the Monolith, whose one round on one level could be tuned by play alone: a type
+boss may come in any level, and is in none yet.
 
 1. Estimate each boss's health: what the defence deals in a second × the seconds the boss walks × 0.8.
 2. One new tool: it replays a level's best player with the whole bank spent, sends the boss, and scales its health until
@@ -749,10 +784,68 @@ built, weigh it against simpler ways, and drop it where one is better. Only the 
   miss, and Sanctuary lifts jam.
 - **Shields let some damage by:** shadow damage and damage over time pass every one, so the Templar's Divine Shield
   needs a rule of its own.
-- **Jumping back along the path** (Runner, Ghost) may cost towers the experience for the stretch already walked.
+- **Jumping back along the path** (Runner, Ghost) may cost towers the experience for the stretch already walked:
+  `PathMotion.jumpTo` forgets it. The Ghost changes path as well, where a mob keeps one for life (`pathIndex`), and
+  targeting reads how close to leaking it is from the path it is on, where it may not be able to leak at all.
+- **The Golem's split:** the pieces are in the game on the tick of the split, before the pause, so until the break they
+  have to be hidden behind the body that broke. They are mobs of their own, so "the first into this size" is known to
+  none of them alone.
 - **A frozen tower** may skip more than its attack: some kinds do upkeep in their turn.
 - **Who hurt it most:** `TowerAccount` counts a tower's damage over the wave on every enemy; a hit's `AttackOrigin`
   names the tower that dealt it.
+
+### What the Monolith taught (2026-12-10)
+
+For whoever plans the next bosses: how the parts work that they reuse, and what to check before building on them.
+Everything here is how it is built, not what is agreed.
+
+**The parts**
+
+- **A boss's phases are a value of its definition** (`EnemyDefinition.withPhases`): `Phases.startingIn(mood)`, then
+  `thenAtHealth(share, mood)` for each. `MobPhase`, reached by `mob.appearance().phase()`, holds how far one mob has
+  got. It is not an ability, so a Freeze, a Daze or Silence holds no phase back.
+- **`BoardMood` is the only source of dark**, and it is game state (ADR 0042). A boss sets its darkness, 0 to 3, and
+  opens the ground (`withGroundOpened`) only where it belongs to the level.
+- **`Moment.PHASE_BEGAN`** is stamped as the boss enters and at each phase. Whatever marks a phase reads it.
+- **`BossFrameBuilder`** draws what any boss gets for nothing: its light on the ground, its waves, its notches, the
+  blaze of its fall. A boss adds a row of colours to `BossArt.LIGHTS`, and a case for what is its own (the Monolith's
+  slabs). Once a second boss has a piece of its own, give each boss's pieces a builder of their own.
+- **A body by phase:** `BeingPose.phase` reaches the being's design, so a phase may be another body. It also keys the
+  kept pictures: each phase costs a whole new set, painted when first seen.
+
+**What the next bosses will need of it**
+
+- **A phase that is not a share of health** (the Runner's laps, the Golem's splits, the Relay's arms, Talos's shell):
+  turn `Phases.Phase`'s share into a sealed mark when the first such boss comes, and not before. A notch is a health
+  mark's alone.
+- **A phase that goes back or skips** (the Relay's dark to light, the Keeper's step up and back, the twins): the moods
+  may already run any way, dark to light too; the phase reached only rises. Going back needs a new rule, decided then.
+- **A change of stats by phase** (armor, speed) is nowhere yet: a trait that reads the phase reached, not health now.
+- **A later phase stops the game** (`PhaseTurn`, 2.4 s on the wall clock, the same at every speed; Space skips it). Up to
+  its middle the boss shows its old phase, shaking and drawing light in; there it breaks into the new one, and the dark
+  sweeps out with its wave. `MobPhase.shown()` and `turnShare()` are all a visual reads. It belongs to a few big
+  moments: a boss that turns often (the Minotaur at each Bloodlust) needs a phase without it.
+- **The dark sweeps out of the boss** in 1.2 s, and the light comes back in 1.8 s. A mood asked for in between waits
+  for the sweep to end. A sweep costs about 1.5 ms a frame at 1x and 4 ms at 2x.
+- **A body is one picture per heading and pose.** What turns or flies about a boss is an overlay, as the slabs are,
+  with a half behind it and a half before it.
+- **Two ways a fight's moment is lost:** a wave runs on ticks, so it stands still once the game is over; the dark runs
+  on the wall clock, so it does not. And a Silenced Monolith goes dark at its mark, its Stone Skin coming only when the
+  Silence ends.
+- **Effects hide a boss's body.** Fire, a shield's egg and status signs cover it, so the phase has to show around the
+  body too: in the ground, the light and the bar.
+
+**After the first playtest (2026-12-10)**
+
+- ✅ The Monolith walks the Rift's top lane, back into the tear. Its health stays: the fight is the strategy's to win.
+- ✅ Last Stand lasts until death.
+- ✅ Its Adaptation is 100; 150 was weighed, and waits for the next playtest. If the fight can't be won with a good
+  plan, the second Stone Skin shrinks first.
+- ✅ The turn into a phase is fluent and pauses the game.
+
+**Suggestions, not built**
+
+- ❔ **Immunity to Silence for the Monolith,** as the type bosses whose abilities are the fight have it.
 
 ### The mood, tried out (2026-12-10)
 

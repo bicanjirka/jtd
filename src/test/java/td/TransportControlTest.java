@@ -14,10 +14,11 @@ class TransportControlTest {
 
     private final List<TickSpeed> paced = new ArrayList<>();
     private final AtomicBoolean waveReady = new AtomicBoolean();
+    private final AtomicBoolean standingStill = new AtomicBoolean();
     private final AtomicInteger wavesSent = new AtomicInteger();
     private final AtomicInteger steps = new AtomicInteger();
     private final TransportControl transport = new TransportControl(this.paced::add, this.steps::incrementAndGet,
-            this.waveReady::get, this.wavesSent::incrementAndGet);
+            this.waveReady::get, this.wavesSent::incrementAndGet, this.standingStill::get);
 
     @Test
     void pausingDuringAWavePausesAndSendsNothing() {
@@ -28,6 +29,16 @@ class TransportControlTest {
         assertThat(this.transport.speed()).isEqualTo(TickSpeed.PAUSED);
         assertThat(this.paced).last().isEqualTo(TickSpeed.PAUSED);
         assertThat(this.wavesSent).hasValue(0);
+    }
+
+    @Test
+    void pausingWhileABossHoldsTheGameStillSkipsThatInstead() {
+        this.transport.setSpeed(TickSpeed.FAST);
+        this.standingStill.set(true);
+
+        this.transport.pausePressed();
+
+        assertThat(this.transport.speed()).isEqualTo(TickSpeed.FAST);
     }
 
     @Test

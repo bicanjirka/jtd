@@ -33,6 +33,11 @@ public final class MobAppearance {
         this.moments = moments;
     }
 
+    /** Which phase of its fight it shows, if it is a boss. */
+    public MobPhase phase() {
+        return this.life.phase();
+    }
+
     /** Where it stood as of the previous tick, the interpolation source; where it stands now at spawn. */
     public double prevX() {
         return this.motion.prevX();

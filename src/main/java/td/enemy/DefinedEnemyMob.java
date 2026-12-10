@@ -77,7 +77,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.recovery = new MobRecovery(this.health, this.effects, this.moments, this.stats, this::kill);
         this.bodyScale = definition.archetype().radiusOn(gameWorld.getBoard().scale(), rank) * spawnParameters.sizeMultiplier();
         this.motion = new PathMotion(gameWorld.level().pathAt(this.pathIndex), spawnParameters.localOffset(), gameWorld::getBoard);
-        this.life = new MobLife(spawnParameters.delayTicks(), gameWorld.enemies(), this.moments);
+        this.life = new MobLife(spawnParameters.delayTicks(), gameWorld.enemies(), this.moments, definition.phases(), this.health);
         this.trace = new MobTrace(this.id, definition, rank, this.health, this.stats, this.stats.live(), this.life);
         this.appearance = new MobAppearance(this.motion, this.life, this.effects, this.recovery, this.moments);
     }
@@ -502,6 +502,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         if (this.isDead()) {
             return;
         }
+        this.life.phase().follow(gameTime, this.gameWorld.phaseTurn());
         if (this.motion.advance(speed)) {
             this.life.leaked(this);
             return;

@@ -55,6 +55,21 @@ class GameLoopTest {
     }
 
     @Test
+    void doesNotTickWhileHeld() {
+        AtomicInteger ticks = new AtomicInteger();
+        GameLoop loop = loopAt(TickSpeed.NORMAL, ticks::incrementAndGet, GameLoopTest::noOp);
+        loop.setHeld(true);
+
+        loop.advance(TickRate.TICK_NANOS);
+        int whileHeld = ticks.get();
+        loop.setHeld(false);
+        loop.advance(TickRate.TICK_NANOS);
+
+        assertThat(whileHeld).isZero();
+        assertThat(ticks).hasValue(1);
+    }
+
+    @Test
     void doesNotTickWhilePaused() {
         AtomicInteger ticks = new AtomicInteger();
         GameLoop loop = loopAt(TickSpeed.PAUSED, ticks::incrementAndGet, GameLoopTest::noOp);

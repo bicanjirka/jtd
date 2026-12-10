@@ -18,8 +18,9 @@ public record EnemyBarsDraw(float x, float y, float width, float alpha, List<Bar
      *
      * @param gives the status a cast gives, whose colour its thread takes; empty for every other bar and for a cast
      *              that gives none
+     * @param notches where along it something waits, as shares of its width: the phases still ahead of a boss
      */
-    public record Bar(EnemyBarLook look, float fill, BarMark mark, Optional<MarkerLook> gives) {
+    public record Bar(EnemyBarLook look, float fill, BarMark mark, Optional<MarkerLook> gives, List<Float> notches) {
 
         /** A bar with no mark. */
         public Bar(EnemyBarLook look, float fill) {
@@ -29,6 +30,15 @@ public record EnemyBarsDraw(float x, float y, float width, float alpha, List<Bar
         /** A bar that is no cast giving a status. */
         public Bar(EnemyBarLook look, float fill, BarMark mark) {
             this(look, fill, mark, Optional.empty());
+        }
+
+        /** A cast's bar. */
+        public Bar(EnemyBarLook look, float fill, BarMark mark, Optional<MarkerLook> gives) {
+            this(look, fill, mark, gives, List.of());
+        }
+
+        public Bar withNotches(List<Float> at) {
+            return new Bar(this.look, this.fill, this.mark, this.gives, at);
         }
     }
 

@@ -197,7 +197,8 @@ final class RiftBeings {
 
     /**
      * A tall standing stone that walks on two stone feet: two small gold eyes high on it, a violet rune glowing on its
-     * face, flaring as it casts; it dies falling apart, the rune going out.
+     * face, flaring as it casts; it dies falling apart, the rune going out. Each phase of its fight breaks it further
+     * open on the light inside it, violet first and the rift's gold at last.
      */
     private static Being monolith(BeingPose pose) {
         double gone = pose.death();
@@ -225,12 +226,49 @@ final class RiftBeings {
             runeOn(b, rune, fx, 0, fz + 0.2);
             return b.halo(fx, 0, fz + 0.2, 0.9, glow, 0.35 * fade).shadow(1.0 + 0.4 * gone).done();
         }
+        if (pose.phase() > 0) {
+            return brokenMonolith(b, pose);
+        }
         b.stone(0.22 + 0.2 * step, 0.46, 0.22, 0.32, dark)
                 .stone(0.22 - 0.2 * step, -0.46, 0.22, 0.32, dark)
                 .limb(0, rock, 0.62, 0.7, 0.03, rock * 3, 2.5, 0.58, stone)
                 .stoneHead(0.03, rock * 3, 2.55, 0.58, stone, riftFace(0.09, 0.38, 0.12));
         runeOn(b, rune, 0.62, rock * 2, 1.45);
         return b.halo(0.62, rock * 2, 1.45, 0.9 + 0.9 * cast, glow, 0.35 + 0.35 * cast).shadow(0.95).done();
+    }
+
+    /** The Monolith broken open: its three stones held apart by the light between them. */
+    private static Being brokenMonolith(BeingSketch b, BeingPose pose) {
+        double step = pose.step();
+        double cast = pose.cast();
+        double rock = 0.05 * step;
+        boolean ablaze = pose.phase() > 1;
+        Color stone = ablaze ? new Color(70, 64, 100) : new Color(98, 94, 134);
+        Color dark = ablaze ? new Color(52, 46, 78) : new Color(74, 70, 106);
+        Color violet = new Color(175, 120, 255);
+        Color core = ablaze ? RIFT_GOLD : new Color(200, 160, 255);
+        Color rune = BeingPainter.mix(core, Color.WHITE, 0.25 + 0.4 * cast);
+        double gap = ablaze ? 0.3 : 0.24;
+        double drift = 0.05 * Math.sin(2 * Math.PI * pose.gait() + 1);
+        double middle = 1.68 + gap;
+        double top = middle + 1.02 + gap + drift;
+        b.stone(0.22 + 0.2 * step, 0.46, 0.22, 0.32, dark)
+                .stone(0.22 - 0.2 * step, -0.46, 0.22, 0.32, dark)
+                .flow(0, rock, 0.9, 0.42, 0.03, rock * 3, top - 0.2, 0.34, core)
+                .limb(0, rock, 0.52, 0.68, 0.01, rock * 1.2, 0.72, 0.64, stone)
+                .stone(0.02, rock * 2, middle, 0.56, stone)
+                .stone(-0.06, 0.3 + rock * 2, middle + 0.06, 0.42, stone)
+                .stone(-0.06, -0.3 + rock * 2, middle + 0.06, 0.42, stone)
+                .stoneHead(0.03, rock * 3, top + 0.2, 0.54, stone, riftFace(ablaze ? 0.17 : 0.13, 0.38, 0.12));
+        if (ablaze) {
+            b.shard(-0.1, 0.32 + rock * 3, top + 0.55, 0.62, 0.16, 0.35, 1.9, dark, 1)
+                    .shard(-0.1, -0.32 + rock * 3, top + 0.55, 0.62, 0.16, 0.35, -1.9, dark, 1);
+        }
+        runeOn(b, rune, 0.56, rock * 2, middle);
+        double light = (ablaze ? 0.55 : 0.4) + 0.3 * cast;
+        return b.halo(0.1, rock, middle - 0.62, 0.8, core, 0.5 * light)
+                .halo(0.1, rock * 3, top - 0.42, 0.7, core, 0.5 * light)
+                .halo(0.56, rock * 2, middle, 1.0 + 0.9 * cast, violet, 0.5 * light).shadow(0.95).done();
     }
 
     /** The Monolith's rune, a stem with two branches, on a face tilted up toward the eye round ({@code x, y, z}). */

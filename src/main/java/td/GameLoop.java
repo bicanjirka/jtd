@@ -37,6 +37,7 @@ public class GameLoop implements Runnable {
     private volatile Thread thread;
     private long tickNumber = 0;
     private int consecutiveTickFailures = 0;
+    private boolean held = false;
     private volatile double tickInterpolationAlpha = 0.0;
     // Cosmetic clock: advances in real time even while paused or fast-forwarding.
     private volatile double animationSeconds = 0.0;
@@ -77,6 +78,11 @@ public class GameLoop implements Runnable {
         this.speedMultiplier = speed.multiplier();
     }
 
+    /** Loop thread: while {@code held}, no tick falls due at any speed, and the frames stand where the last tick left them. */
+    void setHeld(boolean held) {
+        this.held = held;
+    }
+
     /**
      * Any thread: one more tick, run on the loop's own thread on its next turn, whatever the speed. A
      * tick run on the calling thread would race the render pulse, which runs while paused.
@@ -102,6 +108,7 @@ public class GameLoop implements Runnable {
         this.tickNumber = 0;
         this.consecutiveTickFailures = 0;
         this.stepsRequested.set(0);
+        this.held = false;
         this.running = true;
         Thread newThread = new Thread(this, Threads.GAME_LOOP);
         newThread.setDaemon(true);
@@ -168,7 +175,7 @@ public class GameLoop implements Runnable {
         double multiplier = this.speedMultiplier;
         this.animationSeconds += elapsedNanos / 1_000_000_000.0;
 
-        if (multiplier > 0.0) {
+        if (multiplier > 0.0 && !this.held) {
             int due = this.tickAccumulator.accumulate((long) (elapsedNanos * multiplier));
             if (due > 1) {
                 this.tickAccumulator.reset();

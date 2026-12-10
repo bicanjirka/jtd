@@ -131,8 +131,8 @@ public final class MobMoments {
     }
 
     /**
-     * What can happen to a mob at a tick. All but {@link #ABILITY_SPAWN} and {@link #SHOVED} are captured on the mob's
-     * next tick.
+     * What can happen to a mob at a tick. All but {@link #PHASE_BEGAN}, {@link #ABILITY_SPAWN} and {@link #SHOVED} are
+     * captured on the mob's next tick.
      */
     public enum Moment {
         DAMAGE_TAKEN,
@@ -149,6 +149,8 @@ public final class MobMoments {
          * simulation clock rather than the repaint rate.
          */
         DEATH,
+        /** A phase of its fight began, its first as it entered. */
+        PHASE_BEGAN,
         /** Never stamped on a mob that came from a wave. */
         ABILITY_SPAWN,
         /** An ally's gust carried it along its path; stamped on the caster's tick. */

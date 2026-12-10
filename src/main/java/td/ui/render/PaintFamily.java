@@ -48,7 +48,7 @@ public enum PaintFamily {
                 case EnemyEmissionDraw _, EnemyTintDraw _, EnemyIceDraw _, EnemyEggDraw _, EnemyBurstDraw _,
                      EffectPulseDraw _, CastReleaseDraw _, EnemyBeltDraw _,
                      EnemyRimDraw _, EnemyHoldDraw _, EnemyHeatDraw _, CastGatherDraw _,
-                     ShovedDraw _ -> ENEMIES;
+                     ShovedDraw _, BossDraw _ -> ENEMIES;
                 case AuraBreathDraw _ -> GROUND_AND_FIELDS;
                 case MissMarkDraw _ -> SHOTS_IMPACTS_FIRE;
             };

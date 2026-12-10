@@ -4,24 +4,29 @@ import td.ui.render.RankLook;
 
 /**
  * What a being's design draws it from: its rank, where it is in its stride ({@code gait}, 0 to 1 for one full stride),
- * how far a cast has wound up ({@code cast}, 0 to 1) and how far gone it is ({@code death}, 0 alive to 1 gone).
+ * how far a cast has wound up ({@code cast}, 0 to 1), how far gone it is ({@code death}, 0 alive to 1 gone) and the phase
+ * a boss has fought its way to ({@code phase}, the first 0).
  */
-record BeingPose(RankLook rank, double gait, double cast, double death) {
+record BeingPose(RankLook rank, double gait, double cast, double death, int phase) {
 
     static BeingPose standing(RankLook rank) {
-        return new BeingPose(rank, 0, 0, 0);
+        return new BeingPose(rank, 0, 0, 0, 0);
     }
 
     BeingPose withGait(double stride) {
-        return new BeingPose(this.rank, stride, this.cast, this.death);
+        return new BeingPose(this.rank, stride, this.cast, this.death, this.phase);
     }
 
     BeingPose withCast(double windUp) {
-        return new BeingPose(this.rank, this.gait, windUp, this.death);
+        return new BeingPose(this.rank, this.gait, windUp, this.death, this.phase);
     }
 
     BeingPose withDeath(double gone) {
-        return new BeingPose(this.rank, this.gait, this.cast, gone);
+        return new BeingPose(this.rank, this.gait, this.cast, gone, this.phase);
+    }
+
+    BeingPose withPhase(int reached) {
+        return new BeingPose(this.rank, this.gait, this.cast, this.death, reached);
     }
 
     /** Where the stride's swing is, from -1 to 1: a foot forward on one side, then on the other. */

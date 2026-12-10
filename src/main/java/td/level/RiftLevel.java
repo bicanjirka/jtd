@@ -2,6 +2,8 @@ package td.level;
 
 import td.board.BoardGround;
 import td.board.BoardLight;
+import td.board.BoardMood;
+import td.board.Darkness;
 import td.board.GroundMotif;
 import td.effect.EffectKind;
 import td.effect.HealTemplate;
@@ -25,6 +27,7 @@ import td.enemy.LeaveZoneAction;
 import td.enemy.OnDodgeTrigger;
 import td.enemy.OnFirstDamageTakenTrigger;
 import td.enemy.PeriodicTrigger;
+import td.enemy.Phases;
 import td.enemy.RadiusTarget;
 import td.enemy.Rank;
 import td.enemy.RankGrowth;
@@ -104,6 +107,10 @@ final class RiftLevel {
                             totality(new RadiusTarget(6.25f)), totality(new SelfTarget()))))
             .build();
 
+    /** Where the Monolith hardens, and its fight turns. */
+    private static final float FIRST_SKIN = 0.66f;
+    private static final float SECOND_SKIN = 0.33f;
+
     /**
      * The lone walker: slow, crit-proof, hardening against whatever hurts it most, mending whenever it is left alone
      * and hardening twice more on the way down. Letting it through ends the level.
@@ -112,8 +119,11 @@ final class RiftLevel {
             EnemyDefinition.of("monolith", "The Monolith", 6000, 80, 0.22f, BodyArchetype.MONOLITH)
                     .withDescription("It has walked out of the rift before. It does not hurry, and it does not stop.")
                     .withStats(50f, 50f, 8f, 8f, 0f, 100f, 100f, 50f)
+                    .withPhases(Phases.startingIn(BoardMood.calm())
+                            .thenAtHealth(FIRST_SKIN, BoardMood.dark(Darkness.DARK).withGroundOpened())
+                            .thenAtHealth(SECOND_SKIN, BoardMood.dark(Darkness.BLACK).withGroundOpened()))
                     .withTraits(List.of(
-                            AdaptiveResist.againstDominant(50f),
+                            AdaptiveResist.againstDominant(100f),
                             new RegenerationTrait(10f),
                             new ImmunityTrait(EffectKind.FREEZE),
                             new ImmunityTrait(EffectKind.CHILL),
@@ -121,12 +131,12 @@ final class RiftLevel {
                     .withAbilities(List.of(
                             new Ability(AbilityTerm.RECOVER, new TimeSinceLastHitTrigger(40),
                                     new ApplyEffectAction(new HealTemplate(8f, 40), new SelfTarget())).withCast(CastTime.walking(10)),
-                            new Ability(AbilityTerm.STONE_SKIN, new HealthThresholdTrigger(0.66f),
+                            new Ability(AbilityTerm.STONE_SKIN, new HealthThresholdTrigger(FIRST_SKIN),
                                     new ApplyEffectAction(ShieldTemplate.untilBroken(1200f), new SelfTarget())).withCast(CastTime.walking(10)),
-                            new Ability(AbilityTerm.STONE_SKIN, new HealthThresholdTrigger(0.33f),
+                            new Ability(AbilityTerm.STONE_SKIN, new HealthThresholdTrigger(SECOND_SKIN),
                                     new ApplyEffectAction(ShieldTemplate.untilBroken(1800f), new SelfTarget())).withCast(CastTime.walking(10)),
                             new Ability(AbilityTerm.LAST_STAND, new HealthThresholdTrigger(0.08f),
-                                    new ApplyEffectAction(new UnyieldingTemplate(100), new SelfTarget())).withCast(CastTime.walking(10)))),
+                                    new ApplyEffectAction(UnyieldingTemplate.untilDeath(), new SelfTarget())).withCast(CastTime.walking(10)))),
             240);
 
     private static final CornerSmoothing SMOOTHING = CornerSmoothing.arc(0.3, 10);
@@ -165,7 +175,7 @@ final class RiftLevel {
                             new WaveDefinition("soldier (drip 3 herald e 3 runner)"),
                             new WaveDefinition("soldier (mirage e swarm 12 mite)"),
                             new WaveDefinition("soldier (drip 4 herald e 3 runner e mirage)"),
-                            new WaveDefinition("boss (monolith)"),
+                            new WaveDefinition("e"),
                             new WaveDefinition("veteran (swarm 12 mite e drip 2 herald)"),
                             new WaveDefinition("veteran (mirage e eclipse 3 runner)"),
                             new WaveDefinition("soldier (drip 5 herald e veteran runner e swarm 12 mite)"),
@@ -186,7 +196,7 @@ final class RiftLevel {
                             new WaveDefinition("drip 6 walker e 2 knight"),
                             new WaveDefinition("soldier (eclipse 3 knight e 2 templar)"),
                             new WaveDefinition("soldier (2 yeti e golem)"),
-                            new WaveDefinition("e"),
+                            new WaveDefinition("boss (monolith)"),
                             new WaveDefinition("soldier (2 salamander e magma)"),
                             new WaveDefinition("soldier (juggernaut warding armored1 knight e mender 2 knight)"),
                             new WaveDefinition("veteran (eclipse 2 ghost e 2 regenerating2 yeti)"),

@@ -15,6 +15,7 @@ import td.tower.Tower;
 import td.tower.TowerFactory;
 import td.tower.sniper.SniperTower;
 import td.ui.paint.SceneLight;
+import td.ui.render.BoardDark;
 import td.ui.render.RenderFrame;
 import td.ui.render.TowerGroundDraw;
 import td.ui.render.TowerShadowDraw;
@@ -59,7 +60,7 @@ class GroundPainterTest {
         try {
             g2.translate(shift, shift);
             g2.scale(zoom, zoom);
-            this.painter.paint(g2, ground, List.of(), SceneLight.none(), 32, 64, 64);
+            this.painter.paint(g2, GroundPainter.Layout.of(ground, 32, 64, 64), List.of(), BoardDark.none(), SceneLight.none());
         } finally {
             g2.dispose();
         }
@@ -107,7 +108,7 @@ class GroundPainterTest {
         g2.scale(1.5, 1.5);
         var before = g2.getTransform();
 
-        this.painter.paint(g2, COMB, List.of(), SceneLight.none(), 32, 64, 64);
+        this.painter.paint(g2, GroundPainter.Layout.of(COMB, 32, 64, 64), List.of(), BoardDark.none(), SceneLight.none());
 
         assertThat(g2.getTransform()).isEqualTo(before);
         g2.dispose();
@@ -133,8 +134,8 @@ class GroundPainterTest {
         BufferedImage canvas = canvas(frame.maxX(), frame.maxY());
         Graphics2D g2 = canvas.createGraphics();
         try {
-            this.painter.paint(g2, PALE, frame.shadows(), SceneLight.of(PALE.light()), frame.scale(), frame.maxX(),
-                    frame.maxY());
+            this.painter.paint(g2, GroundPainter.Layout.of(PALE, frame.scale(), frame.maxX(), frame.maxY()),
+                    frame.shadows(), BoardDark.none(), SceneLight.of(PALE.light()));
         } finally {
             g2.dispose();
         }
@@ -195,7 +196,7 @@ class GroundPainterTest {
         GroundPainter.Layout otherLight = GroundPainter.Layout.of(new BoardGround(FLOOR, GroundMotif.NONE, FLOOR,
                 BoardLight.of(0xffffff, 0x400000, 0), 0f), BoardFixtures.SCALE, 192, 192);
         SceneLight light = SceneLight.of(layout.ground().light());
-        int[] first = pixelsOf(this.painter.imageFor(layout, List.of(shadow), light, configuration));
+        int[] first = pixelsOf(this.painter.imageFor(layout, GroundPainter.Laying.of(List.of(shadow)), light, configuration));
         List<List<TowerShadowDraw>> changes = List.of(
                 List.of(new TowerShadowDraw(shadow.tier() + 1, shadow.centerX(), shadow.centerY(), false)),
                 List.of(new TowerShadowDraw(shadow.tier(), shadow.centerX(), shadow.centerY(), true)),
@@ -203,10 +204,10 @@ class GroundPainterTest {
                 List.of(shadow, new TowerShadowDraw(shadow.tier(), 144, 144, false)));
 
         List<int[]> changed = changes.stream()
-                .map(shadows -> pixelsOf(this.painter.imageFor(layout, shadows, light, configuration))).toList();
-        int[] relit = pixelsOf(this.painter.imageFor(otherLight, List.of(shadow),
+                .map(shadows -> pixelsOf(this.painter.imageFor(layout, GroundPainter.Laying.of(shadows), light, configuration))).toList();
+        int[] relit = pixelsOf(this.painter.imageFor(otherLight, GroundPainter.Laying.of(List.of(shadow)),
                 SceneLight.of(otherLight.ground().light()), configuration));
-        int[] back = pixelsOf(this.painter.imageFor(layout, List.of(shadow), light, configuration));
+        int[] back = pixelsOf(this.painter.imageFor(layout, GroundPainter.Laying.of(List.of(shadow)), light, configuration));
 
         assertThat(changed).allSatisfy(pixels -> assertThat(pixels).isNotEqualTo(first));
         assertThat(relit).isNotEqualTo(first);
@@ -225,10 +226,10 @@ class GroundPainterTest {
         List<TowerShadowDraw> row = List.of(at(shadow, 48, false), at(shadow, 80, false), at(shadow, 112, true),
                 at(shadow, 144, false));
         List<TowerShadowDraw> changed = List.of(at(shadow, 48, false), at(shadow, 80, true), at(shadow, 144, false));
-        this.painter.imageFor(layout, row, light, configuration);
+        this.painter.imageFor(layout, GroundPainter.Laying.of(row), light, configuration);
 
-        int[] inPart = pixelsOf(this.painter.imageFor(layout, changed, light, configuration));
-        int[] whole = pixelsOf(new GroundPainter().imageFor(layout, changed, light, configuration));
+        int[] inPart = pixelsOf(this.painter.imageFor(layout, GroundPainter.Laying.of(changed), light, configuration));
+        int[] whole = pixelsOf(new GroundPainter().imageFor(layout, GroundPainter.Laying.of(changed), light, configuration));
 
         assertThat(inPart).isEqualTo(whole);
     }

@@ -57,6 +57,7 @@ public class PreviewBoard {
     private static boolean cellGrid = false;
     private static double zoom = 1;
     private static boolean squint = false;
+    private static int path = 0;
     private static int[] crop = null;
     // While damage numbers are on, one renderer keeps them for the session, on a wall clock of its own.
     private static BoardRenderer numbersRenderer = null;
@@ -100,11 +101,16 @@ public class PreviewBoard {
             case "wave" -> startWave();
             case "tick" -> tick(Integer.parseInt(rest.trim()));
             case "kill" -> killEnemies();
+            case "hurt" -> hurtEnemies(Float.parseFloat(rest.trim()) / 100);
             case "render" -> render(rest.trim());
             case "record" -> record(rest.trim());
             case "zoom" -> {
                 zoom = Double.parseDouble(rest.trim());
                 System.out.println("OK zoom " + zoom);
+            }
+            case "path" -> {
+                path = Integer.parseInt(rest.trim());
+                System.out.println("OK path " + path);
             }
             case "squint" -> {
                 squint = !rest.trim().equals("off");
@@ -205,11 +211,11 @@ public class PreviewBoard {
         System.out.println("OK spawn " + id + " at rank " + rank);
     }
 
-    /** {@code script <wave script>}: spawns it on the first path as the dev panel's spawn box does, Grunt by default. */
+    /** {@code script <wave script>}: spawns it on the path {@code path} last named, the first to begin with, as the dev panel's spawn box does, Grunt by default. */
     private static void spawnScript(String script) {
         GameWorld world = engine.getGameWorld();
         WaveContent content = WaveScript.parse(script, Rank.GRUNT, world.getEnemyCatalog());
-        for (EnemyMob mob : new Wave(world, content, 1).withPath(0, 1f).spawn()) {
+        for (EnemyMob mob : new Wave(world, content, 1).withPath(path, 1f).spawn()) {
             world.enemies().add(mob);
         }
         System.out.println("OK script " + content.enemyCount() + " enemies");
@@ -284,6 +290,16 @@ public class PreviewBoard {
         engine.startPlacing(td.tower.TowerFactory.Type.valueOf(parts[0].toUpperCase()), parts.length > 3 ? Float.parseFloat(parts[3]) : 0f);
         engine.highlightCell(Integer.parseInt(parts[1]) * scale + scale / 2, Integer.parseInt(parts[2]) * scale + scale / 2);
         System.out.println("OK hoverplace " + args);
+    }
+
+    /** {@code hurt <percent>}: hits every enemy, shields included, until no more than that share of its health is left. */
+    private static void hurtEnemies(float share) {
+        for (EnemyMob mob : engine.getGameWorld().enemies().getEnemies()) {
+            while (mob.validTarget() && mob.getHealthFraction() > share) {
+                mob.doDamage(Damage.physical(Math.max(20_000, Math.round(mob.getHealth() * 0.02f))));
+            }
+        }
+        System.out.println("OK hurt");
     }
 
     private static void killEnemies() {

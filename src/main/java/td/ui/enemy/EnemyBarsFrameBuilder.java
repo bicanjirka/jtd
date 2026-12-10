@@ -26,6 +26,7 @@ final class EnemyBarsFrameBuilder {
     private static final float SHIELD_BAR_MIN_FILL = 0.08f;
     /** A bar's width against the body's scale, and the least it may be: a bar under a tiny body must still read. */
     private static final float BAR_WIDTH_SCALE_FRACTION = 1.8f;
+    private static final float BOSS_BAR_WIDTH_SCALE_FRACTION = 3.2f;
     private static final float BAR_MIN_WIDTH = 8.2f;
 
     private EnemyBarsFrameBuilder() {
@@ -37,7 +38,8 @@ final class EnemyBarsFrameBuilder {
      */
     static EnemyBarsDraw bars(DefinedEnemyMob mob, float x, float top, float scale, float visibility, int gameTime) {
         float health = mob.getHealthFraction();
-        boolean hurt = health < 1f;
+        // A boss shows its bar from the first, with the phases it has ahead.
+        boolean hurt = health < 1f || mob.appearance().phase().isFight();
         boolean shielded = mob.hasEffect(EffectKind.SHIELD);
         EnemyBarsDraw.Bar cast = castBar(mob, gameTime);
         if (!hurt && !shielded && cast == null) {
@@ -49,12 +51,19 @@ final class EnemyBarsFrameBuilder {
         }
         if (hurt || shielded) {
             // a shield's sheath lies along the health it guards
-            bars.add(new EnemyBarsDraw.Bar(EnemyBarLook.HEALTH, health));
+            bars.add(healthBar(mob, health));
         }
         if (cast != null) {
             bars.add(cast);
         }
-        return new EnemyBarsDraw(x, top, Math.max(BAR_MIN_WIDTH, scale * BAR_WIDTH_SCALE_FRACTION), visibility, bars);
+        float width = scale * (mob.appearance().phase().isFight() ? BOSS_BAR_WIDTH_SCALE_FRACTION : BAR_WIDTH_SCALE_FRACTION);
+        return new EnemyBarsDraw(x, top, Math.max(BAR_MIN_WIDTH, width), visibility, bars);
+    }
+
+    private static EnemyBarsDraw.Bar healthBar(DefinedEnemyMob mob, float health) {
+        EnemyBarsDraw.Bar bar = new EnemyBarsDraw.Bar(EnemyBarLook.HEALTH, health);
+        List<Float> ahead = mob.appearance().phase().marksAhead();
+        return ahead.isEmpty() ? bar : bar.withNotches(ahead);
     }
 
     /** All its shields on the health bar's scale, so the two compare directly. */

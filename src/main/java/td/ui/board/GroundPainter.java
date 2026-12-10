@@ -1,8 +1,10 @@
 package td.ui.board;
 
 import td.board.BoardGround;
+import td.board.BoardMood;
 import td.board.GroundMotif;
 import td.ui.paint.SceneLight;
+import td.ui.render.BoardDark;
 import td.ui.render.TowerShadowDraw;
 import td.util.ThreadConfined;
 
@@ -31,7 +33,9 @@ public final class GroundPainter {
 
     private static final Stroke MOTIF_STROKE = new BasicStroke(1f);
 
-    private final GroundShadowLayer shadowLayer = new GroundShadowLayer();
+    private GroundShadowLayer shadowLayer = new GroundShadowLayer();
+    /** The ground a boss's dark is sweeping in, until it is all there is. */
+    private GroundShadowLayer sweptIn = new GroundShadowLayer();
     private Optional<Painted> painted = Optional.empty();
 
     /** Everything the image of a ground depends on. */
@@ -55,6 +59,15 @@ public final class GroundPainter {
         }
     }
 
+    /** What lies on the ground in its picture: the settled towers' shadows, over what a boss's fight has made of it. */
+    record Laying(List<TowerShadowDraw> shadows, BoardMood mood) {
+
+        /** On a board in its own light. */
+        static Laying of(List<TowerShadowDraw> shadows) {
+            return new Laying(shadows, BoardMood.calm());
+        }
+    }
+
     private record Painted(Layout layout, BufferedImage image) {
     }
 
@@ -62,14 +75,23 @@ public final class GroundPainter {
      * Fills the whole board, so it is also what clears the previous frame. A motif is too many marks to draw again for
      * every frame, so they are drawn once into an image the size of the board on screen, which lands on whole pixels.
      */
-    void paint(Graphics2D g2, BoardGround ground, List<TowerShadowDraw> shadows, SceneLight light, int scale, int width,
-               int height) {
+    void paint(Graphics2D g2, Layout board, List<TowerShadowDraw> shadows, BoardDark dark, SceneLight light) {
         AffineTransform view = g2.getTransform();
-        Layout layout = Layout.of(ground, scale, width, height).withZoom(view.getScaleX(), view.getScaleY());
-        BufferedImage image = this.imageFor(layout, shadows, light, g2.getDeviceConfiguration());
+        Layout layout = board.withZoom(view.getScaleX(), view.getScaleY());
+        GraphicsConfiguration configuration = g2.getDeviceConfiguration();
+        if (dark.isSettled() && !this.shadowLayer.keeps(layout, dark.mood()) && this.sweptIn.keeps(layout, dark.mood())) {
+            GroundShadowLayer sweptOver = this.shadowLayer;
+            this.shadowLayer = this.sweptIn;
+            this.sweptIn = sweptOver;
+        }
+        BufferedImage image = this.imageFor(layout, new Laying(shadows, dark.from()), light, configuration);
         g2.setTransform(AffineTransform.getTranslateInstance(Math.round(view.getTranslateX()),
                 Math.round(view.getTranslateY())));
         g2.drawImage(image, 0, 0, null);
+        if (!dark.isSettled()) {
+            BufferedImage over = this.imageFor(this.sweptIn, layout, new Laying(shadows, dark.mood()), light, configuration);
+            GroundSweep.paint(g2, over, dark, layout);
+        }
         g2.setTransform(view);
     }
 
@@ -82,16 +104,20 @@ public final class GroundPainter {
     }
 
     /**
-     * The image of {@code layout} with the settled towers' {@code shadows} laid on it in {@code light}, which is the
-     * ground's own: the one it already has, unless the layout or a shadow changed. A shadow only darkens the ground, so
-     * it is laid once here rather than on every frame.
+     * The image of {@code layout} with {@code laying} on it, its shadows in {@code light}, which is the ground's own:
+     * the one it already has, unless the layout or what lies on it changed. Both only darken the ground, so they are
+     * laid once here rather than on every frame.
      */
-    BufferedImage imageFor(Layout layout, List<TowerShadowDraw> shadows, SceneLight light,
-                           GraphicsConfiguration configuration) {
-        if (shadows.isEmpty()) {
+    BufferedImage imageFor(Layout layout, Laying laying, SceneLight light, GraphicsConfiguration configuration) {
+        return this.imageFor(this.shadowLayer, layout, laying, light, configuration);
+    }
+
+    private BufferedImage imageFor(GroundShadowLayer layer, Layout layout, Laying laying, SceneLight light,
+            GraphicsConfiguration configuration) {
+        if (laying.shadows().isEmpty() && laying.mood().equals(BoardMood.calm())) {
             return this.imageFor(layout, configuration);
         }
-        return this.shadowLayer.over(this.imageFor(layout, configuration), layout, shadows, light, configuration);
+        return layer.over(this.imageFor(layout, configuration), layout, laying, light, configuration);
     }
 
     private static BufferedImage render(Layout layout, GraphicsConfiguration configuration) {
@@ -140,7 +166,7 @@ public final class GroundPainter {
             case RAIN -> Marks.lines(rain(scale, width, height));
             case DUNES -> Marks.lines(dunes(scale, width, height));
             case PLATES -> plates(scale, width, height);
-            case FISSURES -> Marks.lines(fissures(scale, width, height));
+            case FISSURES -> Marks.lines(fissures(scale, width, height, 0));
             case FLAGSTONES -> Marks.lines(flagstones(scale, width, height));
         };
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -150,6 +176,17 @@ public final class GroundPainter {
         g2.setColor(new Color(ground.motifRgb()));
         g2.draw(marks.lines());
         g2.fill(marks.dots());
+    }
+
+    /**
+     * The marks of {@code layout}'s motif as a boss's fight opens it, {@code share} of the way; empty for a motif so
+     * dense that, lit, it would drown the paths.
+     */
+    static Optional<Shape> openedMotif(Layout layout, float share) {
+        return switch (layout.ground().motif()) {
+            case FISSURES -> Optional.of(fissures(layout.scale(), layout.width(), layout.height(), share));
+            case NONE, COMB, RAIN, DUNES, PLATES, FLAGSTONES -> Optional.empty();
+        };
     }
 
     private static Color halfway(int fromRgb, int toRgb) {
@@ -277,9 +314,9 @@ public final class GroundPainter {
 
     /**
      * Jagged cracks from the middle out, some forking once, the same every frame. Each breaks up more the further it
-     * runs and dies out before the edge, so no crack reads as a route.
+     * runs and dies out before the edge, so no crack reads as a route; {@code opened}, 0 to 1, joins its pieces up.
      */
-    private static GeneralPath fissures(int scale, int width, int height) {
+    private static GeneralPath fissures(int scale, int width, int height, double opened) {
         GeneralPath p = new GeneralPath();
         float cx = width / 2f;
         float cy = height / 2f;
@@ -288,19 +325,19 @@ public final class GroundPainter {
         for (int i = 0; i < cracks; i++) {
             double angle = i * 2 * Math.PI / cracks + jitter(i, 1) * 0.35;
             double length = reach * (0.6 + 0.4 * Math.abs(jitter(i, 4)));
-            crack(p, cx, cy, angle, scale * 0.6, length, scale, i);
+            crack(p, cx, cy, angle, scale * 0.6 * (1 - 0.8 * opened), length, scale, i, opened);
             if (i % 3 == 0) {
                 double fork = length * (0.35 + 0.2 * jitter(i, 2));
                 float fx = cx + (float) (Math.cos(angle) * fork);
                 float fy = cy + (float) (Math.sin(angle) * fork);
-                crack(p, fx, fy, angle + 0.6 * Math.signum(jitter(i, 3) + 0.01), 0, length * 0.4, scale, i + 50);
+                crack(p, fx, fy, angle + 0.6 * Math.signum(jitter(i, 3) + 0.01), 0, length * 0.4, scale, i + 50, opened);
             }
         }
         return p;
     }
 
     private static void crack(GeneralPath p, float x, float y, double angle, double from, double length, int scale,
-                              int seed) {
+                              int seed, double opened) {
         float step = scale * 0.4f;
         float px = x + (float) (Math.cos(angle) * from);
         float py = y + (float) (Math.sin(angle) * from);
@@ -311,7 +348,7 @@ public final class GroundPainter {
             px += (float) (Math.cos(wobble) * step);
             py += (float) (Math.sin(wobble) * step);
             double travelled = (d - from) / length;
-            if (jitter(seed, n + 30) > 0.8 - 1.6 * travelled) {
+            if (jitter(seed, n + 30) > 0.8 - 1.6 * travelled + opened) {
                 p.moveTo(px, py);
             } else {
                 p.lineTo(px, py);

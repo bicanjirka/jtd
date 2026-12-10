@@ -374,6 +374,12 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         }
     }
 
+    private void addAll(List<? extends EnemyOverlayDraw> overlays) {
+        for (EnemyOverlayDraw overlay : overlays) {
+            this.add(this.overlayDraws, overlay);
+        }
+    }
+
     private void placeIfAny(BoardDraw draw) {
         if (draw != null) {
             this.place(draw);
@@ -416,6 +422,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             float middle = (float) mob.getY() - scale * EnemyExtents.of(look, EnemyBodyFrameBuilder.rankOf(mob.getRank())).centre();
             this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.release(mob, (float) mob.getX(), middle, scale,
                     this.gameTime, 1f));
+            this.addAll(new BossFrameBuilder(mob, look, this.gameTime, this.interpolationAlpha).fallen());
         } else if (!mob.isInactive()) {
             this.liveBody(look, mob, scale, supportAura);
         }
@@ -424,7 +431,8 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
 
     /** Adds what is drawn on a live enemy, back to front; a later layer never hides what an earlier one reports. */
     private void liveBody(EnemyLook look, DefinedEnemyMob mob, float scale, Optional<SupportAura> supportAura) {
-        float x = lerp(mob.appearance().prevX(), mob.getX(), this.interpolationAlpha);
+        float x = lerp(mob.appearance().prevX(), mob.getX(), this.interpolationAlpha)
+                + BossFrameBuilder.shake(mob, scale, this.animationSeconds);
         float y = lerp(mob.appearance().prevY(), mob.getY(), this.interpolationAlpha);
         this.foot = y;
         float visibility = 1f - EnemyBadgeFrameBuilder.cloakProgress(mob, this.gameTime);
@@ -450,6 +458,8 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
                         + EnemyMomentFrameBuilder.missLean(mob, this.gameTime), scale, 1f - visibility,
                 this.interpolationAlpha);
 
+        BossFrameBuilder boss = new BossFrameBuilder(mob, look, this.gameTime, this.interpolationAlpha);
+        this.addAll(boss.under(at, y));
         this.addIfAny(this.draws, EnemyRisingFrameBuilder.bleeding(mob, active, at, this.gameTime));
         for (int i = 0; i < EnemyHoldFrameBuilder.HOLDS.size(); i++) {
             this.addIfAny(this.overlayDraws, EnemyHoldFrameBuilder.hold(active, EnemyHoldFrameBuilder.HOLDS.get(i), body, at));
@@ -470,6 +480,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         this.addIfAny(this.overlayDraws, EnemyRisingFrameBuilder.daze(mob, active, at, this.gameTime));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.egg(mob, active, at, eggWidth, eggHeight, this.gameTime,
                 this.covers.of(mob)));
+        this.addAll(boss.before(at, y));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.shieldPop(mob, at, eggWidth, eggHeight, this.gameTime));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.thaw(mob, active, at, eggWidth, eggHeight, this.gameTime));
         this.addIfAny(this.overlayDraws, EnemyStateFrameBuilder.tollRipple(mob, at, y, this.gameTime));

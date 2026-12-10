@@ -14,7 +14,6 @@ import td.ui.render.DamageNumberDraw;
 import td.ui.render.EnemyDraw;
 import td.ui.render.EnemyOverlayDraw;
 import td.ui.render.PaintFamily;
-import td.ui.render.PathMarkerDraw;
 import td.ui.render.ProjectileDraw;
 import td.ui.render.RenderFrame;
 import td.ui.render.TowerEffectDraw;
@@ -93,14 +92,13 @@ public final class Java2DFrameRenderer {
         // paint() skips super.paint(), so the ground's fill is what clears the previous frame.
         this.clock.enter(PaintFamily.GROUND_AND_FIELDS);
         this.light = this.lightOf(frame.ground().light());
-        this.groundPainter.paint(g2, frame.ground(), frame.shadows(), this.light, frame.scale(), frame.maxX(), frame.maxY());
+        this.groundPainter.paint(g2, GroundPainter.Layout.of(frame.ground(), frame.scale(), frame.maxX(), frame.maxY()),
+                frame.shadows(), frame.dark(), this.light);
         frame.cellGrid().ifPresent(grid -> this.groundMarks.paintCellGrid(g2, grid, frame));
         this.clock.leave();
 
         this.clock.enter(PaintFamily.SIGNALS);
-        for (PathMarkerDraw marker : frame.pathMarkers()) {
-            this.groundMarks.paintPathMarker(g2, marker);
-        }
+        this.groundMarks.paintPathMarkers(g2, frame.pathMarkers(), frame.dark().share());
         for (CellDraw cell : frame.cells()) {
             this.groundMarks.paintCell(g2, cell, frame);
         }

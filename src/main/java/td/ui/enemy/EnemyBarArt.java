@@ -14,7 +14,9 @@ import java.awt.Color;
 import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.geom.Path2D;
+import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
+import java.util.List;
 
 /**
  * Paints the bars under an enemy as symbols, flat and in their own light: health a slim capsule on a soft shadow whose
@@ -50,13 +52,16 @@ final class EnemyBarArt {
     private static final float MARK_RADIUS = 1.6f;
     private static final float MARK_GAP = 1.4f;
     private static final float MARK_STROKE = 0.55f;
+    private static final float NOTCH_WIDTH = 0.8f;
+    private static final float NOTCH_STANDS_OUT = 0.9f;
+    private static final Color NOTCH = new Color(0xFFD468);
     private static final Color EDGE = new Color(0x14161a);
 
     private record Look(EnemyBarLook look, int rgb, Steps steps, EnemyBarsDraw.BarMark mark) {
     }
 
-    /** How wide a bar is and how much of it is filled, each in its own steps. */
-    private record Steps(int width, int filled) {
+    /** How wide a bar is and how much of it is filled, each in its own steps, and where it is notched. */
+    private record Steps(int width, int filled, List<Float> notches) {
     }
 
     private EnemyBarArt() {
@@ -80,7 +85,7 @@ final class EnemyBarArt {
         float top = bars.y();
         for (EnemyBarsDraw.Bar bar : bars.bars()) {
             float height = heightOf(bar.look());
-            Look look = new Look(bar.look(), EnemyLooks.barColor(bar).getRGB(), new Steps(widthSteps, filledSteps(bar.fill())),
+            Look look = new Look(bar.look(), EnemyLooks.barColor(bar).getRGB(), new Steps(widthSteps, filledSteps(bar.fill()), bar.notches()),
                     bar.mark());
             float reach = reachOf(bar.look(), half);
             float middle = top + height / 2f;
@@ -110,7 +115,10 @@ final class EnemyBarArt {
         float fill = look.steps().filled() / (float) FILL_STEPS;
         Color color = new Color(look.rgb(), true);
         switch (look.look()) {
-            case HEALTH -> capsule(g, half, fill, color);
+            case HEALTH -> {
+                capsule(g, half, fill, color);
+                look.steps().notches().forEach(at -> notch(g, -half + half * 2 * at));
+            }
             case SHIELD -> sheath(g, half, fill, color);
             case CAST_HEAL, CAST_WARD, CAST_BOON, CAST_SUMMON, CAST_SHOVE, CAST_REWIND, CAST_HEX, CAST_RELEASED,
                  CAST_BROKEN -> thread(g, look, half, fill, color);
@@ -128,6 +136,17 @@ final class EnemyBarArt {
         g.fill(pill(-half, -h / 2, half * 2 * fill, h));
         g.setColor(BeingPainter.mix(color, Color.WHITE, TOP_LIGHT));
         g.fill(pill(-half + h * 0.3f, -h / 2 + h * 0.1f, Math.max(0f, half * 2 * fill - h * 0.6f), h * 0.3f));
+    }
+
+    /** A cut right through the capsule, its ends standing out of it, so it reads over the fill and the groove alike. */
+    private static void notch(Graphics2D g, float x) {
+        double pixel = 1 / Math.max(1e-6, g.getTransform().getScaleX());
+        float wide = (float) Math.max(NOTCH_WIDTH, pixel);
+        float tall = CAPSULE_HEIGHT + NOTCH_STANDS_OUT * 2;
+        g.setColor(EDGE);
+        g.fill(new Rectangle2D.Float(x - wide, -tall / 2, wide * 2, tall));
+        g.setColor(NOTCH);
+        g.fill(new Rectangle2D.Float(x - wide / 2, -tall / 2, wide, tall));
     }
 
     private static void sheath(Graphics2D g, float half, float fill, Color color) {

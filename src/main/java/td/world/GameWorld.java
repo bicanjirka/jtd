@@ -10,6 +10,7 @@ import td.enemy.EnemyRoster;
 import td.enemy.EnemySelection;
 import td.enemy.HitFeed;
 import td.enemy.ObserveLog;
+import td.enemy.PhaseTurn;
 import td.enemy.WalkSettlement;
 import td.path.Path;
 import td.projectile.ProjectileRoster;
@@ -49,6 +50,7 @@ public class GameWorld {
     private final WaveAnnouncer waves = new WaveAnnouncer();
     private final DamageTally damageTally = new DamageTally();
     private final HitFeed hitFeed = new HitFeed();
+    private final PhaseTurn phaseTurn = new PhaseTurn();
     private final DisruptionField disruptions = new DisruptionField();
     private final DaylightField daylight = new DaylightField();
     private final EnemySelection enemySelection = new EnemySelection();
@@ -113,6 +115,11 @@ public class GameWorld {
     /** Every hit that landed since it was last drained, while someone watches. */
     public HitFeed hitFeed() {
         return this.hitFeed;
+    }
+
+    /** The standstill as a boss's fight turns. */
+    public PhaseTurn phaseTurn() {
+        return this.phaseTurn;
     }
 
     /** The enemy the player is inspecting. */

@@ -137,6 +137,7 @@ public class Driver {
             case "spawn" -> spawnEnemy(rest.trim());
             case "script" -> spawnScript(rest.trim());
             case "effect" -> applyEffect(rest.trim());
+            case "hurt" -> hurtEnemies(Float.parseFloat(rest.trim()) / 100);
             case "kill" -> killEnemies();
             case "sleep" -> Thread.sleep(Long.parseLong(rest.trim()));
             case "quit" -> quit();
@@ -1031,6 +1032,16 @@ public class Driver {
     // tower's hit uses, so an on-death ability (the Warden's egg-spawn, via
     // spawnAtSamePositionAs) fires exactly as it would in real combat - useful for reaching
     // an ability-driven spawn without needing towers built or a real kill.
+    /** {@code hurt <percent>}: hits every enemy, shields included, until no more than that share of its health is left. */
+    private static void hurtEnemies(float share) throws Exception {
+        for (EnemyMob mob : getGameWorld().enemies().getEnemies()) {
+            while (mob.validTarget() && mob.getHealthFraction() > share) {
+                mob.doDamage(Damage.physical(Math.max(20_000, Math.round(mob.getHealth() * 0.02f))));
+            }
+        }
+        System.out.println("OK hurt");
+    }
+
     private static void killEnemies() throws Exception {
         GameWorld context = getGameWorld();
         for (EnemyMob mob : context.enemies().getEnemies()) {

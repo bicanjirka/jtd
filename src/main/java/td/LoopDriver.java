@@ -96,6 +96,7 @@ final class LoopDriver<F> {
         int time = ++this.gameTime;
         RoundState before = this.engine.round();
         this.engine.doTick(time);
+        this.loop.setHeld(this.engine.getGameWorld().phaseTurn().isOn());
         this.reportRoundChange(before);
         // Alpha 0: a tick-boundary dump wants the tick's result, not an interpolation.
         if (LOG.isDebugEnabled()) {
@@ -111,12 +112,14 @@ final class LoopDriver<F> {
      * Keeps running after the game ends, so the final board can still be inspected.
      */
     private void render() {
+        double animationSeconds = this.loop.animationSeconds();
+        this.engine.getGameWorld().phaseTurn().advance(animationSeconds);
+        this.loop.setHeld(this.engine.getGameWorld().phaseTurn().isOn());
         this.devChanges.run();
         RoundState before = this.engine.round();
         this.applyRequests.run();
         this.reportRoundChange(before);
         int time = this.gameTime;
-        double animationSeconds = this.loop.animationSeconds();
         this.engine.getGameWorld().towers().noteDepartures(animationSeconds);
         this.latestFrame = this.frames.build(time, this.loop.tickInterpolationAlpha(), animationSeconds,
                 this.engine.inspectSelectedEnemy());

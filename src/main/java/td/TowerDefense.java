@@ -99,7 +99,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
                         this::repaintPublishedFrame));
         this.lifecycle = new LevelLifecycle(this.driver.loop(), SwingUtilities::invokeLater);
         this.transport = new TransportControl(this::showPace, this.driver.loop()::requestStep,
-                this.engine::isWaveReady, this.engine::requestNextWave);
+                this.engine::isWaveReady, this.engine::requestNextWave, this.gameWorld.phaseTurn()::skip);
         this.gameWorld.economy().addEconomyListener(this);
         this.gameWorld.playtestHooks().add(this.devControls::doTick);
         this.gameBoard = new GameBoard(this.gameWorld);

@@ -17,6 +17,7 @@ final class TransportControl {
     private final Runnable step;
     private final BooleanSupplier waveReady;
     private final Runnable sendWave;
+    private final BooleanSupplier skipStandstill;
 
     private TickSpeed speed = TickSpeed.NORMAL;
     /** What pause resumes at: the last speed the game ran at, normal when a level starts. */
@@ -27,12 +28,15 @@ final class TransportControl {
      * @param step has the loop run exactly one tick
      * @param waveReady whether a wave waits to be sent
      * @param sendWave asks for the waiting wave
+     * @param skipStandstill ends the standstill a boss's fight makes of the game, if there is one, and says whether
      */
-    TransportControl(Consumer<TickSpeed> pace, Runnable step, BooleanSupplier waveReady, Runnable sendWave) {
+    TransportControl(Consumer<TickSpeed> pace, Runnable step, BooleanSupplier waveReady, Runnable sendWave,
+            BooleanSupplier skipStandstill) {
         this.pace = pace;
         this.step = step;
         this.waveReady = waveReady;
         this.sendWave = sendWave;
+        this.skipStandstill = skipStandstill;
     }
 
     TickSpeed speed() {
@@ -58,9 +62,12 @@ final class TransportControl {
 
     /**
      * Pauses, unless the game is already paused or a wave waits: then it plays on at the last speed and sends the
-     * wave, since between waves there is nothing to pause.
+     * wave, since between waves there is nothing to pause. A game a boss holds still is let go instead.
      */
     void pausePressed() {
+        if (!this.speed.isPaused() && this.skipStandstill.getAsBoolean()) {
+            return;
+        }
         if (this.speed.isPaused() || this.waveReady.getAsBoolean()) {
             this.playAt(this.lastPlaySpeed);
         } else {

@@ -1,0 +1,78 @@
+package td.enemy;
+
+import td.board.BoardMood;
+import td.enemy.MobMoments.Moment;
+import td.util.ThreadConfined;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Which of its {@link Phases} one mob has fought its way to. It follows the mob's health alone, so nothing that holds the
+ * mob or keeps its abilities from running holds a phase back. What shows of a later phase waits for its
+ * {@link PhaseTurn} to break.
+ */
+@ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
+public final class MobPhase {
+
+    private final Phases phases;
+    private final MobHealth health;
+    private final MobMoments moments;
+    /** By phase, so the frame build makes no list of its own. */
+    private final List<List<Float>> marksAhead;
+    private final boolean fight;
+
+    private int reached;
+    private int before;
+    private boolean begun;
+    private Optional<PhaseTurn> turning = Optional.empty();
+
+    MobPhase(Phases phases, MobHealth health, MobMoments moments) {
+        this.phases = phases;
+        this.health = health;
+        this.moments = moments;
+        this.marksAhead = phases.marksAhead();
+        this.fight = !phases.equals(Phases.none());
+    }
+
+    /** Once per live tick: begins its first phase, then each its health has come down to, which takes {@code turn}. */
+    void follow(int gameTime, PhaseTurn turn) {
+        int now = this.phases.reached(this.reached, this.health.fraction());
+        this.turning = Optional.empty();
+        if (!this.begun || now > this.reached) {
+            this.moments.record(Moment.PHASE_BEGAN, gameTime);
+        }
+        if (this.begun && now > this.reached) {
+            this.before = this.reached;
+            this.turning = Optional.of(turn);
+            turn.begin();
+        }
+        this.begun = true;
+        this.reached = now;
+    }
+
+    /** Whether it fights in phases at all: whether it is a boss that has any. */
+    public boolean isFight() {
+        return this.fight;
+    }
+
+    /** The phase it shows, the first being 0. */
+    public int shown() {
+        return this.turnShare() < PhaseTurn.BREAK_SHARE ? this.before : this.reached;
+    }
+
+    /** How far it is through the turn into its phase, 0 to 1; 1 once it is through. */
+    public float turnShare() {
+        return this.turning.isPresent() ? this.turning.get().share() : 1f;
+    }
+
+    /** The mood this phase puts the board in. */
+    public BoardMood mood() {
+        return this.phases.moodIn(this.shown());
+    }
+
+    /** The shares of its health at which the phases still ahead begin, the nearest first. */
+    public List<Float> marksAhead() {
+        return this.marksAhead.get(this.shown());
+    }
+}

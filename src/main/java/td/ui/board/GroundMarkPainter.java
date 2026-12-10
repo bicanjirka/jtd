@@ -57,6 +57,10 @@ public final class GroundMarkPainter {
     /** A chevron's wake: how far behind it, in its size, and how strong against it. */
     private static final float WAKE_BEHIND = 1.3f;
     private static final float WAKE_ALPHA = 0.27f;
+    /** On a boss's dark ground: how much of the way to full strength the marks come, and the light round a chevron. */
+    private static final float DARK_BRIGHTENS = 0.7f;
+    private static final float DARK_GLOW_REACH = 3.6f;
+    private static final float DARK_GLOW_ALPHA = 0.28f;
 
     /** One-pixel lines on each cell's right and bottom edge only, so neighbours share one line. */
     void paintCellGrid(Graphics2D g2, CellGridDraw grid, RenderFrame frame) {
@@ -126,8 +130,13 @@ public final class GroundMarkPainter {
 
     /** Draws path markers alone, for a lane's colour swatch. */
     public void paintPathMarkers(Graphics2D g2, List<PathMarkerDraw> markers) {
+        this.paintPathMarkers(g2, markers, 0f);
+    }
+
+    /** Draws path markers on ground {@code dark} of the way to black, which they light up against. */
+    void paintPathMarkers(Graphics2D g2, List<PathMarkerDraw> markers, float dark) {
         for (PathMarkerDraw marker : markers) {
-            this.paintPathMarker(g2, marker);
+            paintPathMarker(g2, marker, dark);
         }
     }
 
@@ -135,17 +144,21 @@ public final class GroundMarkPainter {
      * A mark turns in steps, so the few pictures of each are kept rather than filled again every frame; how strong it
      * shows is the composite's. A chevron leaves a faint wake of itself behind it.
      */
-    void paintPathMarker(Graphics2D g2, PathMarkerDraw marker) {
+    private static void paintPathMarker(Graphics2D g2, PathMarkerDraw marker, float dark) {
         int facing = Math.floorMod((int) Math.round(marker.facingRadians() / (2 * Math.PI) * PATH_MARKER_FACINGS),
                 PATH_MARKER_FACINGS);
         PathColor lane = marker.color();
         Color fill = Hud.mix(new Color(lane.r(), lane.g(), lane.b()), Color.WHITE, paleOf(marker.shape()));
         PathMarkerLook look = new PathMarkerLook(marker.shape(), fill.getRGB(), marker.size(), facing);
-        float alpha = alphaOf(marker.brightness()) * Math.clamp(marker.strength(), 0f, 1f);
+        float bright = alphaOf(marker.brightness());
+        float strength = Math.clamp(marker.strength(), 0f, 1f);
+        float alpha = (bright + (1f - bright) * DARK_BRIGHTENS * dark) * strength;
         Composite composite = g2.getComposite();
         if (marker.shape() == PathMarkerShape.CHEVRON) {
             double heading = facing * 2 * Math.PI / PATH_MARKER_FACINGS;
             float back = marker.size() * WAKE_BEHIND;
+            Glows.paint(g2, marker.x(), marker.y(), marker.size() * DARK_GLOW_REACH,
+                    new Color(lane.r(), lane.g(), lane.b()), DARK_GLOW_ALPHA * dark * strength);
             place(g2, look, marker.x() - (float) Math.cos(heading) * back, marker.y() - (float) Math.sin(heading) * back,
                     alpha * WAKE_ALPHA);
         }

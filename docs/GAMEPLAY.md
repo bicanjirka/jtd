@@ -30,7 +30,7 @@ Every button shows its key on a chip in its top-left corner.
 | `q` `w` `e` `r` `t` `y` `u`     | Select tower 1–7 for placement                                                                       |
 | `Esc`                           | Cancel tower placement; cancel a question                                                            |
 | `0`–`4`                         | Buy the selected tower's tier 0 to IV singles (nodes in no cluster) it can afford, left to right     |
-| `Space` or `P`                  | Pause; while paused or between waves, play on at the last speed and send the next wave               |
+| `Space` or `P`                  | Pause; while paused or between waves, play on at the last speed and send the next wave; while a boss holds the game still, skip that |
 | `d` `f` `g`                     | Normal, fast, super fast speed; each also sends the next wave if it is waiting                       |
 | `Delete`                        | Sell the selected tower                                                                              |
 | `m`                             | Back to the level-select menu (asks to confirm mid-level)                                            |
@@ -190,7 +190,9 @@ name in an enemy's sheet for its rules: what a kill scores, how each Freeze shor
 one can hold it.
 Every enemy gains traits or abilities as it climbs. What an ability calls in (Squires, Broodlings, Raindrops, Embers,
 Mirror Images) is a ladder of its own and comes at its caster's rank, held to its own top, unless the ability names a
-rank. A Boss plays by its own rules: it takes every life if it gets through, it takes no affix, and its kill, which
+rank. A Boss may fight in phases: gold notches on its
+health bar mark the health at which the ones ahead begin, healing undoes none, and each may darken the board's ground, whose
+light returns when it falls. A Boss plays by its own rules: it takes every life if it gets through, it takes no affix, and its kill, which
 pays its bounty and the towers' XP like any other, scores a score set by hand, twice that score where it enters and
 once at the exit, more the earlier on its path it falls. The Sniper's Headhunter and its hunted-first aim reach Elites and Champions, never a Boss; its Executioner
 spares Elites and above. Every unique enemy is a Boss: every stage and egg of the Warden chain is a
