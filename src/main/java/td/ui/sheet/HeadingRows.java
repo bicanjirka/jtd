@@ -15,6 +15,11 @@ final class HeadingRows {
 
     private static final int BODY_BOX = 13;
     private static final float BODY_SIZE = 5f;
+    private static final int TOWER_WIDTH = 21;
+    private static final int TOWER_HEIGHT = 18;
+    private static final float TOWER_SIZE = 8.6f;
+    /** A title's icon stands on its baseline; the mark hangs below, into the descent, to line up with the name. */
+    private static final double TOWER_DROP = 3;
     private static final int BADGE_BOX = 11;
     private static final float BADGE_SIZE = 4.5f;
 
@@ -39,9 +44,12 @@ final class HeadingRows {
     }
 
     void tower(SheetLine.TowerHeader header) {
-        this.writer.icon(new PaintedIcon(BODY_BOX, BODY_BOX,
-                g2 -> this.renderer.paintTowerGlyph(g2, header.body(), BODY_SIZE)));
-        this.nameAndValue(header.name(), header.value());
+        this.writer.icon(new PaintedIcon(TOWER_WIDTH, TOWER_HEIGHT, g2 -> {
+            g2.translate(0, TOWER_DROP);
+            this.renderer.paintTowerGlyph(g2, header.body(), TOWER_SIZE);
+        }));
+        this.writer.title(" " + header.name());
+        this.value(header.value());
     }
 
     void title(SheetLine.Title title) {
@@ -77,6 +85,10 @@ final class HeadingRows {
 
     private void nameAndValue(String name, String value) {
         this.writer.bold(" " + name);
+        this.value(value);
+    }
+
+    private void value(String value) {
         if (!value.isEmpty()) {
             this.writer.text("\t" + value, Hud.FOREGROUND);
         }

@@ -70,7 +70,7 @@ final class InfoSheetDocument {
 
     /**
      * The run of stat rows from {@code start} on, across the gaps between them, that takes two columns: none on a
-     * narrow pane, and it stops at a row that says what it means after its value.
+     * narrow pane or from a gap, which sets the run apart from what is above it, and it stops at a row that says what it means after its value.
      */
     private Run twoColumnRunAt(List<SheetLine> lines, int start) {
         List<SheetLine.Row> rows = new ArrayList<>();
@@ -85,7 +85,7 @@ final class InfoSheetDocument {
                     end = i + 1;
                     yield true;
                 }
-                case SheetLine.Gap gap -> true;
+                case SheetLine.Gap gap -> !rows.isEmpty();
                 case SheetLine.Row _, SheetLine.EnemyHeader _, SheetLine.TowerHeader _, SheetLine.Title _,
                      SheetLine.HealthBar _, SheetLine.StatTitle _, SheetLine.Prose _, SheetLine.IconRow _,
                      SheetLine.AbilityRow _, SheetLine.FillRow _, SheetLine.MagazineRow _, SheetLine.IconTitle _,

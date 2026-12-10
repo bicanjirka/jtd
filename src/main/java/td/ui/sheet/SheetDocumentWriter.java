@@ -33,7 +33,7 @@ final class SheetDocumentWriter {
     private static final int SMALL_FONT_SIZE = Hud.CAPTION;
     private static final int THIN_FONT_SIZE = 4;
     private static final int RULE_HEIGHT = 7;
-    private static final int COLUMN_GAP = 16;
+    private static final int COLUMN_GAP = 24;
 
     private final DefaultStyledDocument doc = new DefaultStyledDocument();
     private final int width;
@@ -90,6 +90,14 @@ final class SheetDocumentWriter {
     void bold(String text) {
         SimpleAttributeSet attributes = new SimpleAttributeSet();
         StyleConstants.setBold(attributes, true);
+        this.insert(text, attributes);
+    }
+
+    /** {@code text} in bold, in the size of a title. */
+    void title(String text) {
+        SimpleAttributeSet attributes = new SimpleAttributeSet();
+        StyleConstants.setBold(attributes, true);
+        StyleConstants.setFontSize(attributes, Hud.TITLE);
         this.insert(text, attributes);
     }
 

@@ -29,11 +29,13 @@ import td.world.GameWorld;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
+import javax.swing.border.EmptyBorder;
 import javax.swing.text.DefaultStyledDocument;
 
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.io.Serial;
@@ -53,6 +55,8 @@ public class PanelTowerInfo extends JPanel implements EconomyListener {
     private static final InfoSheet NO_SHEET = new InfoSheet(List.of());
     /** Before the pane is laid out, the width the side panel gives it. */
     private static final int FALLBACK_TEXT_WIDTH = 170;
+    private static final int MARGIN_X = 8;
+    private static final int MARGIN_Y = 6;
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -263,7 +267,7 @@ public class PanelTowerInfo extends JPanel implements EconomyListener {
         scroll.setBorder(null);
         scroll.setForeground(Hud.FOREGROUND);
         this.sheetPane.setBackground(Hud.BACKGROUND);
-        this.sheetPane.setBorder(null);
+        this.sheetPane.setBorder(new EmptyBorder(MARGIN_Y, MARGIN_X, MARGIN_Y, MARGIN_X));
         this.sheetPane.setForeground(Hud.FOREGROUND);
         this.sheetPane.addComponentListener(new ComponentAdapter() {
             @Override
@@ -282,7 +286,9 @@ public class PanelTowerInfo extends JPanel implements EconomyListener {
         this.sellButton.setForeground(ConfirmPopup.IRREVERSIBLE);
         this.sellButton.setFace(ControlFace.button().withChip(GameKey.SELL.chip()));
         this.sellButton.addActionListener(_ -> this.sellCurrentTower());
-        this.add(this.sellButton, row(1));
+        GridBagConstraints sell = row(1);
+        sell.insets = new Insets(0, MARGIN_X, MARGIN_Y, MARGIN_X);
+        this.add(this.sellButton, sell);
     }
 
     /** A full-width row under the sheet. */
