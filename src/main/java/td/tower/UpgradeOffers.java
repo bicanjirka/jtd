@@ -12,4 +12,7 @@ public interface UpgradeOffers {
 
     /** What {@code node} says to the player: its value rows and its sentences. */
     NodeWords wordsOf(UpgradeNode node);
+
+    /** Whether {@code node} adds something the tower couldn't do, rather than only changing numbers, whatever it owns. */
+    boolean addsAbility(UpgradeNode node);
 }

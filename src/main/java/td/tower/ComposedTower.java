@@ -131,6 +131,11 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
     }
 
     @Override
+    public boolean addsAbility(UpgradeNode node) {
+        return !node.effects().sentences().isEmpty() || this.made.kind().ownedMechanics().catalogue().brings(node);
+    }
+
+    @Override
     public boolean buyUpgrade(UpgradeNode node) {
         return this.made.upgrades().buy(node);
     }

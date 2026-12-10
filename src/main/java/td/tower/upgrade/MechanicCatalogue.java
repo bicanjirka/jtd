@@ -44,6 +44,11 @@ public final class MechanicCatalogue<P extends Mechanic> {
         return new MechanicCatalogue<>(Map.of());
     }
 
+    /** Whether {@code node} brings any mechanic, rather than only a buff. */
+    public boolean brings(UpgradeNode node) {
+        return this.byNode.containsKey(node.id());
+    }
+
     /** New mechanics for {@code node}, in the order they were added; none if it brings only a buff. */
     public List<P> mechanicsOf(UpgradeNode node) {
         return this.byNode.getOrDefault(node.id(), List.of()).stream()

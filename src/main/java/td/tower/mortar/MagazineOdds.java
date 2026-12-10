@@ -97,8 +97,8 @@ final class MagazineOdds {
     }
 
     /**
-     * The chance of each kind, by its ordinal, behind each kind, by its ordinal. The Upgrades panel walks the chain for
-     * every node every frame, so the walk reads these rather than ask the spec at every step.
+     * The chance of each kind, by its ordinal, behind each kind, by its ordinal: a step of the walk reads
+     * these, as asking the spec each time costs many times the walk itself.
      */
     private static float[][] chancesBehind(MagazineSpec spec, ShellKind[] kinds) {
         float[][] chances = new float[kinds.length][kinds.length];
