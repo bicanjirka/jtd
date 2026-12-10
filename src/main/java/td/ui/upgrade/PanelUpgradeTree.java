@@ -1,7 +1,5 @@
 package td.ui.upgrade;
 
-import td.economy.EconomyListener;
-import td.economy.EconomyState;
 import td.tower.Tower;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
@@ -10,7 +8,6 @@ import td.ui.paint.Hud;
 import td.ui.sheet.ConfirmPopup;
 import td.ui.sheet.TooltipLayer;
 import td.ui.sheet.TooltipSpot;
-import td.ui.tower.TowerBodyLooks;
 import td.ui.upgrade.UpgradeTreeLayout.Band;
 import td.ui.upgrade.UpgradeTreeLayout.Shared;
 import td.ui.upgrade.UpgradeTreeLayout.Showing;
@@ -45,7 +42,7 @@ import java.util.OptionalInt;
  * scrolls nor scales.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
-public class PanelUpgradeTree extends JPanel implements EconomyListener {
+public class PanelUpgradeTree extends JPanel {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -63,7 +60,7 @@ public class PanelUpgradeTree extends JPanel implements EconomyListener {
     private transient Optional<UpgradeNode> hovered = Optional.empty();
     private OptionalInt hoveredTier = OptionalInt.empty();
     private transient Optional<Shared> hoveredSlot = Optional.empty();
-    private transient Optional<UpgradeHover> hover = Optional.empty();
+    private transient Optional<UpgradeTreeSnapshot> shown = Optional.empty();
     private transient Optional<ConfirmPopup> confirmation = Optional.empty();
 
     public PanelUpgradeTree() {
@@ -150,7 +147,6 @@ public class PanelUpgradeTree extends JPanel implements EconomyListener {
 
     public void setGameWorld(GameWorld context) {
         this.context = context;
-        this.context.economy().addEconomyListener(this);
     }
 
     public void setTower(Tower tower) {
@@ -170,12 +166,6 @@ public class PanelUpgradeTree extends JPanel implements EconomyListener {
         this.refresh();
     }
 
-    /** May run on the game-loop thread. */
-    @Override
-    public void economyChanged(EconomyState state) {
-        SwingUtilities.invokeLater(this::refresh);
-    }
-
     /**
      * Buys {@code tier}'s singles ({@link UpgradeTree#singlesIn}) left to right as the panel shows them, each it is
      * offered and can pay for; a no-op without a tower, after the level's end, and for a tier the tree lacks.
@@ -190,14 +180,13 @@ public class PanelUpgradeTree extends JPanel implements EconomyListener {
     }
 
     /**
-     * Reads every node's state and the hovered node's path again. Also called from the render pulse, since XP and
-     * gate progress change without economy events; an open node sheet follows.
+     * Reads every node's state again, on each render pulse, since XP and gate progress change unannounced. Paints only
+     * what has changed, as painting a tree is slow; an open node sheet follows.
      */
     public void refresh() {
         if (this.tower == null) {
             this.states = Map.of();
-            this.hover = Optional.empty();
-            this.repaint();
+            this.show(Optional.empty());
             return;
         }
         Map<UpgradeNode, UpgradeNodeState> next = new LinkedHashMap<>();
@@ -210,29 +199,21 @@ public class PanelUpgradeTree extends JPanel implements EconomyListener {
             next.put(node, UpgradeNodeState.of(node, this.tower, this.context));
         }
         this.states = next;
-        this.hover = this.hovered.filter(this::clickable)
-                .map(node -> UpgradeHover.of(node, this.tower, this.context));
-        this.repaint();
+        this.showNow();
         this.tooltips.ifPresent(TooltipLayer::refreshButtons);
     }
 
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-        if (this.tower == null || this.states.isEmpty()) {
-            return;
-        }
-        this.layout.ifPresent(laid -> this.paintTree(g, laid));
+        this.layout.ifPresent(laid -> this.shown.ifPresent(now -> this.paintTree(g, laid, now)));
     }
 
-    private void paintTree(Graphics g, UpgradeTreeLayout laid) {
+    private void paintTree(Graphics g, UpgradeTreeLayout laid, UpgradeTreeSnapshot now) {
         Graphics2D g2 = (Graphics2D) g.create();
         try {
             g2.translate(this.originX(), this.getInsets().top);
-            UpgradeTree tree = this.tower.upgradeTree();
-            new UpgradeTreePainter(laid, tree, TowerBodyLooks.bodyLookOf(this.tower),
-                    this.tower.getType()).paint(g2, this.states, this.highlight(), this.showing(),
-                    tree.highestOpenTier(this.tower, this.context), this.floors().all(this.states, this.hoveredTier));
+            now.paint(g2, laid);
         } finally {
             g2.dispose();
         }
@@ -242,15 +223,29 @@ public class PanelUpgradeTree extends JPanel implements EconomyListener {
     @Override
     protected void paintBorder(Graphics g) {
         super.paintBorder(g);
-        if (this.tower == null) {
-            return;
-        }
-        Graphics2D g2 = (Graphics2D) g.create();
-        try {
-            UpgradeTreePainter.paintTitleXp(g2, UpgradeSheetText.titleXp(this.tower.experience().xp()),
-                    this.getWidth() - TITLE_RIGHT);
-        } finally {
-            g2.dispose();
+        this.shown.ifPresent(now -> {
+            Graphics2D g2 = (Graphics2D) g.create();
+            try {
+                UpgradeTreePainter.paintTitleXp(g2, UpgradeSheetText.titleXp(now.tiers().xp()), this.getWidth() - TITLE_RIGHT);
+            } finally {
+                g2.dispose();
+            }
+        });
+    }
+
+    /** Shows the selected tower's tree as it is now. */
+    private void showNow() {
+        UpgradeTreeSnapshot.Tiers tiers = new UpgradeTreeSnapshot.Tiers(this.tower.experience().xp(),
+                this.tower.upgradeTree().highestOpenTier(this.tower, this.context),
+                this.floors().all(this.states, this.hoveredTier));
+        this.show(Optional.of(new UpgradeTreeSnapshot(this.tower, this.states,
+                new UpgradeTreeSnapshot.Pointed(this.highlight(), this.showing()), tiers)));
+    }
+
+    private void show(Optional<UpgradeTreeSnapshot> now) {
+        if (!now.equals(this.shown)) {
+            this.shown = now;
+            this.repaint();
         }
     }
 
@@ -262,8 +257,8 @@ public class PanelUpgradeTree extends JPanel implements EconomyListener {
     private UpgradeHighlight highlight() {
         return this.hoveredTier.stream().filter(_ -> !this.levelEnded)
                 .mapToObj(tier -> UpgradeHighlight.ofSingles(this.floors().offered(tier))).findFirst()
-                .or(() -> this.hover.filter(_ -> this.hovered.isPresent())
-                        .map(click -> UpgradeHighlight.ofClick(this.hovered, click)))
+                .or(() -> this.hovered.filter(this::clickable).map(node -> UpgradeHighlight.ofClick(this.hovered,
+                        UpgradeHover.of(node, this.tower, this.context))))
                 .orElseGet(() -> UpgradeHighlight.ofSlot(this.hoveredSlot));
     }
 
@@ -283,8 +278,9 @@ public class PanelUpgradeTree extends JPanel implements EconomyListener {
         this.hovered = now;
         this.hoveredTier = tier;
         this.hoveredSlot = slot;
-        this.hover = now.filter(this::clickable).map(node -> UpgradeHover.of(node, this.tower, this.context));
-        this.repaint();
+        if (this.tower != null) {
+            this.showNow();
+        }
     }
 
     /** Whether a click on {@code node} can do anything: never after the level, never on a tier's granted node. */
