@@ -177,7 +177,7 @@ public final class TermLooks {
     private static TermLook ability(AbilityTerm term) {
         return new TermLook(switch (term) {
             case BRONZE_SHELL, OXHIDE_SHIELD, BRACE, SHIELD_WALL, GUARD, PARRY, AEGIS, HARDEN, PANIC, ECTOPLASM, STONE_SKIN, WARD, LAST_WARD, WARD_MINE,
-                 STONE_WARD, MARTYR, SHATTER, RIME -> MarkerLook.SHIELD;
+                 STONE_WARD, KINSTONE, MARTYR, SHATTER, RIME -> MarkerLook.SHIELD;
             case BULWARK, ARCANE_WARD -> Palette.STATUS_MARKER_CHARGED;
             case MEND, RECOVER, REWIND, LAST_RITES, SHED_SKIN, HUNKER, HEALING_POOL, BLOODLUST, CLEANSE, DISPEL, MOLT,
                  HARDENING_POOL, DOWNPOUR, REAP -> MarkerLook.HEAL;

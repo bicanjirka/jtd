@@ -9,6 +9,7 @@ import td.ui.render.BossWaveDraw;
 import td.ui.render.CalderaBossDraw;
 import td.ui.render.CitadelBossDraw;
 import td.ui.render.EnemyLook;
+import td.ui.render.LandslideBossDraw;
 import td.ui.render.LongWinterBossDraw;
 import td.ui.render.MonolithBossDraw;
 import td.ui.render.UntouchableBossDraw;
@@ -62,6 +63,7 @@ final class BossArt {
             case LongWinterBossDraw longWinter -> LongWinterArt.paintOf(g2, longWinter);
             case UntouchableBossDraw untouchable -> UntouchableArt.paintOf(g2, untouchable);
             case VigilBossDraw vigil -> VigilArt.paintOf(g2, vigil);
+            case LandslideBossDraw landslide -> LandslideArt.paintOf(g2, landslide);
         }
     }
 

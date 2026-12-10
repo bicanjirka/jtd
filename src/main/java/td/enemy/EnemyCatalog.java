@@ -121,13 +121,16 @@ public final class EnemyCatalog {
         visiting.remove(id);
     }
 
+    private void walkSpawned(String id, Set<String> visiting) {
+        if (this.rankedEnemies.containsKey(id)) {
+            this.walk(id, visiting);
+        }
+    }
+
     private void walkAction(AbilityAction action, Set<String> visiting) {
         switch (action) {
-            case SpawnEnemiesAction spawn -> {
-                if (this.rankedEnemies.containsKey(spawn.definitionId())) {
-                    this.walk(spawn.definitionId(), visiting);
-                }
-            }
+            case SpawnEnemiesAction spawn -> this.walkSpawned(spawn.definitionId(), visiting);
+            case SplitAction split -> this.walkSpawned(split.definitionId(), visiting);
             case ApplyEffectAction ignored -> {
             }
             case LeaveZoneAction ignored -> {

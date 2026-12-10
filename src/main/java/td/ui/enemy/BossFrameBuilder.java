@@ -25,6 +25,7 @@ final class BossFrameBuilder {
     private static final Map<EnemyLook, BossBody> BODIES = Map.of(
             EnemyLook.CALDERA, new CalderaFrameBuilder(),
             EnemyLook.CITADEL, new CitadelFrameBuilder(),
+            EnemyLook.LANDSLIDE, new LandslideFrameBuilder(),
             EnemyLook.LONG_WINTER, new LongWinterFrameBuilder(),
             EnemyLook.MONOLITH, new MonolithFrameBuilder(),
             EnemyLook.VIGIL, new VigilFrameBuilder(),
@@ -75,9 +76,13 @@ final class BossFrameBuilder {
         List<BossDraw> draws = new ArrayList<>();
         float dark = this.mob.appearance().phase().mood().darkness().share();
         float breath = 1f - BREATH_SHARE * (0.5f + 0.5f * (float) Math.sin(at.seconds() * BREATH_RATE));
-        draws.add(new BossLightDraw(this.look, at.x(), footY, LIGHT_CELLS * this.mob.cellSize(), this.fight.isLast(),
+        draws.add(new BossLightDraw(this.look, at.x(), footY, LIGHT_CELLS * this.mob.cellSize() * this.lightShare(),
+                this.fight.isLast(),
                 (LIGHT_LEAST + LIGHT_IN_DARK * dark) * breath * at.signAlpha()));
-        this.addTurn(draws, at, footY);
+        // What broke off another came with a turn of that one's.
+        if (this.mob.appearance().fight().brokeOffAt().isEmpty() || this.mob.isDead()) {
+            this.addTurn(draws, at.x(), footY);
+        }
         if (this.mob.appearance().phase().shown() == 0) {
             this.addWaves(draws, at.x(), footY, Moment.PHASE_BEGAN, ENTERS_CELLS);
         }
@@ -87,26 +92,31 @@ final class BossFrameBuilder {
     }
 
     /** Its turn into a later phase: rings of light drawn in to it, then a flare and waves out over the board. */
-    private void addTurn(List<BossDraw> draws, EnemyStatusSpot at, float footY) {
+    private void addTurn(List<BossDraw> draws, float x, float footY) {
         float gathered = BossFight.gathered(this.mob);
         float broken = this.fight.broken();
         float cell = this.mob.cellSize();
         if (gathered < 1f) {
-            draws.add(new BossLightDraw(this.look, at.x(), footY, LIGHT_CELLS * cell * (1f + gathered), this.fight.isLast(),
+            draws.add(new BossLightDraw(this.look, x, footY, LIGHT_CELLS * cell * (1f + gathered), this.fight.isLast(),
                     GATHER_LIGHT * gathered * gathered));
             for (int i = 0; i < GATHER_RINGS; i++) {
                 float in = gathered * GATHER_RINGS - i;
                 if (in > 0f && in < 1f) {
-                    draws.add(new BossWaveDraw(this.look, at.x(), footY, GATHER_CELLS * cell * (1f - (float) Easing.inOut(in)),
+                    draws.add(new BossWaveDraw(this.look, x, footY, GATHER_CELLS * cell * (1f - (float) Easing.inOut(in)),
                             this.fight.isLast(), in * (0.4f + 0.6f * gathered)));
                 }
             }
         } else if (broken < 1f) {
-            draws.add(new BossLightDraw(this.look, at.x(), footY, FALL_LIGHT_CELLS * cell * (0.4f + 0.6f * (float) Easing.out(broken)),
+            draws.add(new BossLightDraw(this.look, x, footY, FALL_LIGHT_CELLS * cell * (0.4f + 0.6f * (float) Easing.out(broken)),
                     this.fight.isLast(), (1f - broken) * (1f - broken)));
-            this.addWave(draws, at.x(), footY, broken, PHASE_CELLS);
-            this.addWave(draws, at.x(), footY, broken * 1.2f - 0.2f, PHASE_CELLS * 0.8f);
+            this.addWave(draws, x, footY, broken, PHASE_CELLS);
+            this.addWave(draws, x, footY, broken * 1.2f - 0.2f, PHASE_CELLS * 0.8f);
         }
+    }
+
+    /** How far its light reaches beside that of a whole boss: all it can break into light as much ground as it did. */
+    private float lightShare() {
+        return this.mob.appearance().fight().brokeOffAt().isEmpty() ? 1f : (float) Math.pow(2, -this.mob.appearance().phase().shown() / 2.0);
     }
 
     /** What stands before the boss. */
@@ -144,6 +154,13 @@ final class BossFrameBuilder {
         List<BossDraw> draws = new ArrayList<>();
         float x = (float) this.mob.getX();
         float y = (float) this.mob.getY();
+        if (this.mob.appearance().fight().goesOn()) {
+            if (SplitBodies.breaksApart(this.mob)) {
+                this.addTurn(draws, x, y);
+            }
+            draws.addAll(this.body().fallen(this.fight, x, y));
+            return draws;
+        }
         float gone = this.fight.since(Moment.DEATH, WAVE_TICKS) / WAVE_TICKS;
         if (gone >= 0f) {
             draws.add(new BossLightDraw(this.look, x, y, FALL_LIGHT_CELLS * this.mob.cellSize()

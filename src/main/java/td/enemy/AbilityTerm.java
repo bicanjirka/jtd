@@ -68,6 +68,7 @@ public enum AbilityTerm implements Term {
     MOLT("Molt", "once badly hurt, sheds its skin, once, clearing every debuff and hex on it"),
     HARDENING_POOL("Hardening Pool", "its pools harden the enemies in them against magic as well as mending them"),
     STONE_WARD("Stone Ward", "each stone shield it raises also shields every ally near it"),
+    KINSTONE("Kinstone", "as it breaks, the body that broke off with it hardens into a shield that holds until broken"),
     EN_GARDE("En Garde", "stands still to focus, then is far harder to hit"),
     CROSSED_BLADES("Crossed Blades", "crosses its blades into a shield, the stronger the harder it is to hit"),
     THE_CUT("The Cut", "cuts off the towers that hurt it most as its last phase begins"),

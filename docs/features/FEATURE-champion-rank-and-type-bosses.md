@@ -3,7 +3,7 @@
 **Status:** Part 1 (the Champion rank) is implemented: its rules, rank marks, every Champion's ability, the review of
 every enemy and the fitted Champion health and bounty. Its balance run is done and accepted. The branch merges once Part 2 is
 done. Part 2 (type bosses) has the mechanics of all thirteen bosses settled; it is
-being built: the Monolith is done and played; the Yeti, the Magma and the Juggernaut are built and played, and being adjusted. The numbers, looks and waves come with the implementation
+being built: the Monolith is done and played; the Yeti, the Magma and the Juggernaut are built and played, and being adjusted; the Golem, the Skirmisher and the Templar are built. The numbers, looks and waves come with the implementation
 ("Still open").
 
 ## Summary
@@ -27,6 +27,7 @@ defence alone, with a unique ultimate ability and a look of its own.
   taught" holds what the next bosses need of it.
 - ✅ The Yeti, the Magma and the Juggernaut are built and played (2026-12-10); no level has them yet, the dev
   panel's `boss yeti` does.
+- ✅ The Golem, the Skirmisher and the Templar are built (2026-12-10), not yet played nor measured.
 - ❔ **Next, and before merging:** the rest of Part 2 is built; "Still open" lists what it has to settle on the way.
 
 ## Current state (before Part 1)

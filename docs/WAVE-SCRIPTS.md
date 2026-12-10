@@ -210,6 +210,7 @@ of the script, look like a spacing (`w30`) or be all digits: the catalog refuses
 | `yeti`    | Yeti (immune to freeze and chill)                        |
 | `magma`   | Magma (slow, burn-proof; its trail heals)                |
 | `golem`   | Golem (slow, heavily armored; shields itself when hurt)  |
+| `landslideHalf`, `landslideQuarter`, `landslideEighth` | What the Landslide breaks into; each always a Boss, and paying nothing by itself |
 | `skirmisher` | Skirmisher (nimble: dodges aimed shots)               |
 | `templar` | Templar (magic barely touches it; physical does)         |
 

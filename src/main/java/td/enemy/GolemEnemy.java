@@ -6,6 +6,7 @@ import td.effect.EffectKind;
 import td.effect.ShieldTemplate;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * The Golem ({@code golem}): a slow stone hulk with heavy armor. It shrugs off crits, and once hurt it hardens into a
@@ -14,9 +15,16 @@ import java.util.List;
  * own because a golem that spawns golems would be a cycle. From Elite it is plated and tougher against magic too, but
  * too heavy to step aside from a crit or shake off what slows it, and so are its Golemites, which also harden once,
  * badly hurt. From Veteran ice crusts its stone into a shield each time a freeze lands on it. A Champion cannot be Dazed,
- * and each stone skin it raises also shields the allies near it. Its boss is the Landslide, at half a Champion's pace.
+ * and each stone skin it raises also shields the allies near it. Its boss is the Landslide, at half a Champion's pace:
+ * it breaks into halves, quarters and eighths, each size a definition of its own and harder than the one before.
  */
 final class GolemEnemy {
+
+    /** A phase of the Landslide for each size it breaks down to. */
+    private static final Phases LANDSLIDE = Phases.startingIn(BoardMood.calm())
+            .thenAtSplit(BoardMood.dark(Darkness.DIM))
+            .thenAtSplit(BoardMood.dark(Darkness.DARK))
+            .thenAtSplit(BoardMood.dark(Darkness.BLACK));
 
     private GolemEnemy() {
     }
@@ -59,17 +67,65 @@ final class GolemEnemy {
                         .withDisplayName("Golem, the Landslide")
                         .withArchetype(BodyArchetype.LANDSLIDE)
                         // The health of the whole fight, of which the body that walks in holds only its own part.
-                        .withHealthAndPrice(22_750, 90)
+                        .withHealthAndPrice(45_000, 90)
                         .withHealthDivisor(8.125f)
                         .withBaseSpeed(0.325f)
                         .withStats(60f, 0f, 0f, 0f, 0f, 0f, 40f, 0f)
                         .withTraits(List.of())
-                        .withAbilities(List.of())
-                        .withPhases(Phases.startingIn(BoardMood.calm())
-                                .thenAtSplit(BoardMood.dark(Darkness.DIM))
-                                .thenAtSplit(BoardMood.dark(Darkness.DARK))
-                                .thenAtSplit(BoardMood.dark(Darkness.BLACK))))
+                        .withAbilities(List.of(breakInto("landslideHalf", 0.75f, 1.6f)))
+                        .withPhases(LANDSLIDE))
                 .build());
+        catalog.register(piece("landslideHalf", "Landslide's Half", 2100, List.of(),
+                Stream.concat(stoneShields(), Stream.of(breakInto("landslideQuarter", 0.57f, 1.1f))), EnemyDefinition.ALL_LIVES));
+        catalog.register(piece("landslideQuarter", "Landslide's Quarter", 1575, heavy(),
+                Stream.concat(heavyStoneShields(), Stream.of(breakInto("landslideEighth", 0.44f, 0.8f))), EnemyDefinition.ALL_LIVES));
+        catalog.register(piece("landslideEighth", "Landslide's Eighth", 1181, heavy(),
+                Stream.concat(heavyStoneShields(), Stream.of(landslideWard(0.666f), landslideWard(0.333f))), 1));
+    }
+
+    /**
+     * A body the Landslide breaks into; {@code points} is its health only where a wave sends it by itself. As it breaks
+     * the one that broke off with it hardens.
+     */
+    private static RankedEnemy piece(String id, String name, int points, List<Trait> traits, Stream<Ability> abilities, int lives) {
+        return RankedEnemy.bossBody(EnemyDefinition.of(id, name, points, 0, 0.325f, BodyArchetype.LANDSLIDE)
+                .withDescription("A part of the Landslide: the fight is not over until every part has fallen.")
+                .withArmor(60f)
+                .withResilience(40f)
+                .withTraits(traits)
+                .withAbilities(Stream.concat(Stream.of(new Ability(AbilityTerm.KINSTONE, new OnDeathTrigger(),
+                        new ApplyEffectAction(ShieldTemplate.ofHealthUntilBroken(0.15f), new TwinTarget()))), abilities).toList())
+                .withLivesOnLeak(lives)
+                .withPhases(LANDSLIDE));
+    }
+
+    /** As it dies it breaks into two {@code id}, {@code size} beside the whole Landslide and {@code apartCells} apart. */
+    private static Ability breakInto(String id, float size, float apartCells) {
+        return new Ability(AbilityTerm.SPLIT, new OnDeathTrigger(), new SplitAction(id, 0.75f, size, apartCells));
+    }
+
+    private static List<Trait> heavy() {
+        return List.of(new ImmunityTrait(EffectKind.DAZED));
+    }
+
+    private static Stream<Ability> stoneShields() {
+        return Stream.of(stoneShield(0.666f), stoneShield(0.333f));
+    }
+
+    private static Stream<Ability> heavyStoneShields() {
+        return Stream.concat(stoneShields(), Stream.of(new Ability(AbilityTerm.RIME, new OnFreezeTrigger(),
+                new ApplyEffectAction(ShieldTemplate.ofHealthUntilBroken(0.04f), new SelfTarget())).withCooldown(10)));
+    }
+
+    private static Ability stoneShield(float belowHealth) {
+        return new Ability(AbilityTerm.STONE_SKIN, new HealthThresholdTrigger(belowHealth),
+                new ApplyEffectAction(ShieldTemplate.ofHealthUntilBroken(0.08f), new SelfTarget())).withCast(CastTime.walking(10));
+    }
+
+    private static Ability landslideWard(float belowHealth) {
+        return new Ability(AbilityTerm.STONE_WARD, new HealthThresholdTrigger(belowHealth),
+                new ApplyEffectAction(ShieldTemplate.ofHealthUntilBroken(0.03f), new RadiusTarget(2.5f)))
+                .withCast(CastTime.walking(10));
     }
 
     /** Once hurt: a shield around itself that only damage takes down, so it has to be broken. */

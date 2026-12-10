@@ -3,12 +3,9 @@ package td.enemy;
 import td.effect.EffectTemplate;
 
 /** What a fired ability does through one caster on one tick, one method per kind of action. */
-public interface AbilityActions extends TowerActions {
+public interface AbilityActions extends TowerActions, BirthActions {
 
     void applyEffect(EffectTemplate template, EffectTarget target);
-
-    /** Spawns what {@code spawn} names, optionally consuming this mob. */
-    void spawnEnemies(SpawnEnemiesAction spawn);
 
     /** Leaves the zone {@code zone} describes where this mob stands. */
     void leaveZone(LeaveZoneAction zone);

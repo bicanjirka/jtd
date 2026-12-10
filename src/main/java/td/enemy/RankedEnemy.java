@@ -52,6 +52,14 @@ public final class RankedEnemy {
         return only(underBossRules(boss, score));
     }
 
+    /**
+     * A body that a Boss breaks into: a Boss in rank, and only in rank. What it pays and what it takes as it gets
+     * through are as {@code body} says.
+     */
+    static RankedEnemy bossBody(EnemyDefinition body) {
+        return only(body);
+    }
+
     private static EnemyDefinition underBossRules(EnemyDefinition boss, int score) {
         return boss.withLivesOnLeak(EnemyDefinition.ALL_LIVES).withBossScore(new BossScore(score));
     }

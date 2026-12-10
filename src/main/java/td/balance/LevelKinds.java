@@ -11,6 +11,7 @@ import td.enemy.Rank;
 import td.enemy.RestoringAction;
 import td.enemy.ShoveAlliesAction;
 import td.enemy.SpawnEnemiesAction;
+import td.enemy.SplitAction;
 import td.level.LevelDefinition;
 import td.util.RandomSource;
 import td.wave.Wave;
@@ -43,6 +44,7 @@ public final class LevelKinds {
                 for (Ability ability : catalog.get(id, rank).abilities()) {
                     switch (ability.action()) {
                         case SpawnEnemiesAction spawn -> spawned.add(spawn.definitionId());
+                        case SplitAction split -> spawned.add(split.definitionId());
                         case ApplyEffectAction _ -> {
                         }
                         case LeaveZoneAction _ -> {

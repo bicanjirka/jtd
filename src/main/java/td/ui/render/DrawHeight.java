@@ -60,7 +60,15 @@ enum DrawHeight {
                 case FLAME, SWORD -> STANDING;
                 case PILLARS -> LOW_AIR;
             };
-            case CalderaTrailDraw _, WinterSpikesDraw _, CitadelTracksDraw _ -> GROUND;
+            case CalderaTrailDraw _, WinterSpikesDraw _, CitadelTracksDraw _, LandslideLandDraw _ -> GROUND;
+            case LandslideRocksDraw rocks -> rocks.inAir() ? HIGH_AIR : GROUND;
+            case LandslideLinkDraw _ -> LOW_AIR;
+            case LandslideStarsDraw _ -> HIGH_AIR;
+            case LandslideLampsDraw _ -> GROUND;
+            case LandslideDraw slide -> switch (slide.piece()) {
+                case DUST, RUBBLE -> GROUND;
+                case CRACKS, BURST, CAIRN -> STANDING;
+            };
             case WinterBoardDraw winter -> winter.piece() == WinterBoardDraw.Piece.WIND ? HIGH_AIR : GROUND;
             case WinterDraw winter -> winter.piece() == WinterDraw.Piece.STATUE ? STANDING : GROUND;
             case UntouchableScoresDraw _, UntouchableSecondsDraw _ -> GROUND;

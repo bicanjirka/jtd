@@ -167,7 +167,7 @@ final class PathMotion {
     }
 
     /**
-     * Moves {@code distance} along the path at once, held just short of its end so a shove never makes a leak; the
+     * Moves {@code distance} along the path at once, back along it if negative, held just short of its end so a shove never makes a leak; the
      * stretch it skips counts as walked.
      */
     void shove(double distance) {
@@ -175,7 +175,8 @@ final class PathMotion {
             case Course.Along(ArcLengthPath path) -> {
                 double end = path.totalLength();
                 double before = this.distanceIntoLap;
-                this.distanceIntoLap = Math.min(this.distanceIntoLap + distance, Math.max(this.distanceIntoLap, end - 1));
+                this.distanceIntoLap = Math.clamp(this.distanceIntoLap + distance, Math.min(0, before),
+                        Math.max(before, end - 1));
                 this.walked += this.distanceIntoLap - before;
                 this.updatePosition();
             }

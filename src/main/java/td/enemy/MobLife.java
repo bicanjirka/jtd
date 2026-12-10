@@ -15,6 +15,7 @@ final class MobLife {
     private final EnemyRoster roster;
     private final MobMoments moments;
     private final MobPhase phase;
+    private final MobFight fight;
 
     private Stage stage;
     private Fate fate = Fate.ALIVE;
@@ -24,20 +25,26 @@ final class MobLife {
     private long entryOrdinal;
     private int ticksLived;
 
-    MobLife(int delayTicks, EnemyRoster roster, MobMoments moments, Phases phases, MobHealth health) {
+    MobLife(long id, EnemyDefinition definition, SpawnParameters spawn, EnemyRoster roster, MobMoments moments, MobHealth health) {
         this.roster = roster;
         this.moments = moments;
-        this.phase = new MobPhase(phases, health, moments);
-        this.delay = delayTicks;
+        this.phase = new MobPhase(definition.phases(), health, moments, spawn.split().map(SplitBirth::phase).orElse(0));
+        this.fight = MobFight.of(id, definition, spawn, roster);
+        this.delay = spawn.delayTicks();
         // From the rounded tick count, not the slot position: a fractional delay can round to zero
         // ticks, and an inactive mob with no delay to count down would never activate.
-        this.stage = delayTicks > 0 ? Stage.WAITING : Stage.LIVE;
+        this.stage = spawn.delayTicks() > 0 ? Stage.WAITING : Stage.LIVE;
         this.entryOrdinal = this.stage == Stage.LIVE ? roster.recordEntry() : 0;
     }
 
     /** Which phase of its fight it is in, if it is a boss. */
     MobPhase phase() {
         return this.phase;
+    }
+
+    /** The fight it is a body of. */
+    MobFight fight() {
+        return this.fight;
     }
 
     boolean isWaiting() {

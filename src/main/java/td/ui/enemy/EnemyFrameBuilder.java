@@ -368,7 +368,11 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         if (mob.isDead()) {
             this.foot = (float) mob.getY();
             int age = mob.moments().ticksSince(Moment.DEATH, this.gameTime).orElse(0);
-            if (age <= fadeDurationTicks(mob.getRank())) {
+            if (SplitBodies.isParting(mob, this.gameTime)) {
+                this.parting(look, mob, scale);
+                return null;
+            }
+            if (age <= fadeDurationTicks(mob.getRank()) && !SplitBodies.breaksApart(mob)) {
                 float fadeProgress = fadeProgress(mob.getRank(), age);
                 EnemyBodyDraw corpse = EnemyBodyFrameBuilder.drawn(look, mob, (float) mob.getX(), (float) mob.getY(),
                         mob.appearance().headingRadians(), scale, 0f, 1.0);
@@ -379,10 +383,20 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.release(mob, (float) mob.getX(), middle, scale,
                     this.gameTime, 1f));
             this.addAll(new BossFrameBuilder(mob, look, this.gameTime, this.interpolationAlpha).fallen());
-        } else if (!mob.isInactive()) {
+        } else if (!mob.isInactive() && !mob.appearance().phase().isUnborn()) {
             this.liveBody(look, mob, scale, supportAura);
         }
         return null;
+    }
+
+    /** Adds a body that was killed and still stands as it breaks apart. */
+    private void parting(EnemyLook look, DefinedEnemyMob mob, float scale) {
+        float x = (float) mob.getX() + BossFrameBuilder.shake(mob, scale, this.animationSeconds);
+        EnemyStatusSpot at = EnemyStatusSpot.of(x, this.foot, scale, 1f).seenAt(this.animationSeconds, 1f);
+        BossFrameBuilder boss = new BossFrameBuilder(mob, look, this.gameTime, this.interpolationAlpha);
+        this.addAll(boss.under(at, this.foot));
+        this.add(this.draws, EnemyBodyFrameBuilder.drawn(look, mob, x, this.foot, mob.appearance().headingRadians(), scale, 0f, 1.0));
+        this.addAll(boss.before(at, this.foot));
     }
 
     /** Adds what is drawn on a live enemy, back to front; a later layer never hides what an earlier one reports. */
@@ -391,6 +405,11 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
                 + BossFrameBuilder.shake(mob, scale, this.animationSeconds);
         float y = lerp(mob.appearance().prevY(), mob.getY(), this.interpolationAlpha);
         this.foot = y;
+        Vec2 flight = SplitBodies.flight(mob, x, y, this.gameTime, (float) this.interpolationAlpha);
+        if (flight != null) {
+            x += (float) flight.x();
+            y += (float) flight.y();
+        }
         float visibility = 1f - EnemyBadgeFrameBuilder.cloakProgress(mob, this.gameTime);
         Set<EffectKind> active = mob.appearance().effects();
         BodyExtent extent = EnemyExtents.of(look, EnemyBodyFrameBuilder.rankOf(mob.getRank()));

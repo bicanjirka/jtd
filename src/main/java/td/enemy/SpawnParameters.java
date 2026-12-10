@@ -2,14 +2,18 @@ package td.enemy;
 
 import td.path.Vec2;
 
+import java.util.Optional;
+
 /**
  * A mob's birth parameters: spawn delay in ticks, health, bounty, size and speed multipliers,
- * formation offset, path index and the share of its bounty a kill pays in credits. {@link #atSlot(double, float, int, int)} is the plain form.
+ * formation offset, path index, the share of its bounty a kill pays in credits
+ * and, for one that another broke into, its birth. {@link #atSlot(double, float, int, int)} is the plain form.
  * <p>
  * {@code localOffset} is relative to the spawn-point facing: {@code x} forward, {@code y} lateral.
  */
 public record SpawnParameters(int delayTicks, int health, int price, float sizeMultiplier, float speedMultiplier,
-                               Vec2 localOffset, int pathIndex, float pay) {
+                               Vec2 localOffset, int pathIndex, float pay,
+                               Optional<SplitBirth> split) {
 
     /**
      * Ticks one slot of spacing is worth to an enemy of speed 1, unless a wave says otherwise: a slot is a distance,
@@ -47,12 +51,19 @@ public record SpawnParameters(int delayTicks, int health, int price, float sizeM
     public static SpawnParameters afterTicks(double delayTicks, int health, int price, float sizeMultiplier,
                                              float speedMultiplier, Vec2 localOffset, int pathIndex) {
         int ticks = delayTicks <= 0 ? 0 : (int) Math.round(delayTicks);
-        return new SpawnParameters(ticks, health, price, sizeMultiplier, speedMultiplier, localOffset, pathIndex, 1f);
+        return new SpawnParameters(ticks, health, price, sizeMultiplier, speedMultiplier, localOffset, pathIndex, 1f,
+                Optional.empty());
     }
 
     /** A kill paying {@code pay} of its bounty in credits. */
     public SpawnParameters withPay(float pay) {
         return new SpawnParameters(this.delayTicks, this.health, this.price, this.sizeMultiplier, this.speedMultiplier,
-                this.localOffset, this.pathIndex, pay);
+                this.localOffset, this.pathIndex, pay, this.split);
+    }
+
+    /** A body {@code sizeMultiplier} big that {@code birth}'s parent broke into, on its path. */
+    static SpawnParameters splitOff(SplitBirth birth, float sizeMultiplier) {
+        return new SpawnParameters(0, birth.health(), 0, sizeMultiplier, 1f, new Vec2(0, 0), birth.parent().pathIndex(),
+                birth.parent().pay(), Optional.of(birth));
     }
 }

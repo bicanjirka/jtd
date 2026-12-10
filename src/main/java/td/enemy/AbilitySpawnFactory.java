@@ -6,6 +6,7 @@ import td.world.GameWorld;
 
 import java.util.List;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Builds the mobs a spawn ability creates: at the caster's position or as far ahead of it on its path as the ability
@@ -22,8 +23,7 @@ final class AbilitySpawnFactory {
         RankedEnemy ranked = world.getEnemyCatalog().ranked(spawn.definitionId());
         Rank rank = ranked.effectiveRank(spawn.rank().orElse(caster.getRank()));
         AbilitySpawnShape shape = spawn.shape();
-        EnemyDefinition baseDefinition = ranked.definitionFor(rank);
-        EnemyDefinition definition = caster.livesOnLeak() == 0 ? baseDefinition.withLivesOnLeak(0) : baseDefinition;
+        EnemyDefinition definition = asHarmlessAs(caster, ranked.definitionFor(rank));
         int health = Math.round(definition.baseHealth() * shape.healthMultiplier());
         int price = Math.round(definition.price() * shape.bountyMultiplier());
         double ahead = spawn.aheadCells() * world.getBoard().scale();
@@ -41,5 +41,28 @@ final class AbilitySpawnFactory {
                     return spawned;
                 })
                 .toList();
+    }
+
+    /** The two bodies {@code caster} breaks into, both on the board at once so either may be hit or shielded. */
+    static List<DefinedEnemyMob> split(GameWorld world, DefinedEnemyMob caster, SplitAction split, int gameTime) {
+        EnemyDefinition definition = asHarmlessAs(caster, world.getEnemyCatalog().get(split.definitionId(), caster.getRank()));
+        SplitBirth birth = new SplitBirth(caster, split.healthShare());
+        SpawnParameters spawnParameters = SpawnParameters.splitOff(birth, split.sizeShare());
+        boolean first = caster.appearance().fight().bodies().stream()
+                .noneMatch(body -> body.appearance().phase().cameTo(birth.phase(), gameTime));
+        double aside = split.apartCells() * world.getBoard().scale() / 2;
+        return Stream.of(aside, -aside)
+                .map(ahead -> {
+                    DefinedEnemyMob body = new DefinedEnemyMob(definition, world, spawnParameters, caster.getRank());
+                    body.spawnAtSamePositionAs(caster);
+                    body.shoveAlong(ahead);
+                    body.appearance().phase().bornAt(gameTime, first, world.phaseTurn());
+                    return body;
+                })
+                .toList();
+    }
+
+    private static EnemyDefinition asHarmlessAs(DefinedEnemyMob caster, EnemyDefinition definition) {
+        return caster.livesOnLeak() == 0 ? definition.withLivesOnLeak(0) : definition;
     }
 }

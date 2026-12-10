@@ -1,21 +1,6 @@
 package td.enemy;
 
-import td.effect.AgilityShieldTemplate;
-import td.effect.CrackTemplate;
-import td.effect.DazeTemplate;
-import td.effect.Effect;
 import td.effect.EffectKind;
-import td.effect.EffectTemplate;
-import td.effect.EnGardeTemplate;
-import td.effect.HealTemplate;
-import td.effect.InvisibleTemplate;
-import td.effect.KneelTemplate;
-import td.effect.ResolveTemplate;
-import td.effect.ShieldTemplate;
-import td.effect.SpellproofTemplate;
-import td.effect.SprintTemplate;
-import td.effect.UnyieldingTemplate;
-import td.effect.WitherTemplate;
 import td.stat.DisruptionAura;
 import td.stat.EnemyStat;
 import td.term.TermNumbers;
@@ -60,14 +45,17 @@ final class AbilityText {
     private static TermText what(AbilityAction action, Words words) {
         return switch (action) {
             case ApplyEffectAction apply -> switch (apply.target()) {
-                case SelfTarget _ -> TermText.of("gains ").plus(effect(apply.template()));
+                case SelfTarget _ -> TermText.of("gains ").plus(GivenEffectText.of(apply.template()));
                 case RadiusTarget radius -> TermText.of("gives every other enemy within "
                         + TermNumbers.number(radius.radiusCells()) + " cells ")
-                        .plus(effect(apply.template()));
+                        .plus(GivenEffectText.of(apply.template()));
+                case TwinTarget _ -> TermText.of("gives the other half of what it broke off ").plus(GivenEffectText.of(apply.template()));
             };
             case LeaveZoneAction zone -> zoneText(zone);
             case RewindAction rewind -> TermText.of(switch (rewind.target()) {
                 case SelfTarget _ -> "turns its health back to what it was " + seconds(rewind.windowTicks()) + " before";
+                case TwinTarget _ -> "turns the health of the other half of what it broke off back to what it was "
+                        + seconds(rewind.windowTicks()) + " before";
                 case RadiusTarget radius -> "turns the health of every other enemy within "
                         + TermNumbers.number(radius.radiusCells()) + " cells back to what it was "
                         + seconds(rewind.windowTicks()) + " before";
@@ -82,6 +70,7 @@ final class AbilityText {
             case CleanseAction cleanse -> TermText.of("lifts ").plus(cleanse.lifts().describe()).plus(
                     switch (cleanse.target()) {
                         case SelfTarget _ -> " from itself";
+                        case TwinTarget _ -> " from the other half of what it broke off";
                         case RadiusTarget radius -> " from every other enemy within "
                                 + TermNumbers.number(radius.radiusCells()) + " cells";
                     });
@@ -92,6 +81,9 @@ final class AbilityText {
                     + cut.most() + ", for " + seconds(cut.ticks()) + "; a tower cut off neither turns nor acts");
             case FreezeNearAction freeze -> TermText.of("ices over every tower within " + TermNumbers.cells(freeze.radiusCells())
                     + " for " + seconds(freeze.ticks()) + ICED_OVER);
+            case SplitAction split -> TermText.of("breaks in two: " + words.enemyName().apply(split.definitionId()) + " twice over, each with "
+                    + TermNumbers.percent(split.healthShare()) + " of its health; only the last body of the fight to be killed"
+                    + " pays and scores");
             case SpawnEnemiesAction spawn -> spawn.consumesSelf()
                     ? TermText.of("turns into " + words.enemyName().apply(spawn.definitionId()))
                     : TermText.of("calls " + spawn.shape().members() + " " + words.enemyName().apply(spawn.definitionId())
@@ -125,52 +117,6 @@ final class AbilityText {
             case PARCEL -> TermText.of("drops a parcel " + reach + " wide that gives the first enemy to step on it ")
                     .plus(EffectKind.SPRINTING).plus(" for " + seconds(Math.round(zone.power())) + ", " + lasts);
         };
-    }
-
-    private static TermText effect(EffectTemplate template) {
-        return switch (template) {
-            case ShieldTemplate shield -> TermText.of(EffectKind.SHIELD)
-                    .plus(" of " + size(shield.points(), shield.healthShare()) + against(shield)
-                            + (shield.durationTicks() == Effect.LASTING_TICKS ? " until broken" : lasting(shield.durationTicks())));
-            case AgilityShieldTemplate shield -> TermText.of(EffectKind.SHIELD).plus(" of "
-                    + TermNumbers.number(100f * shield.healthSharePerPoint()) + "% of its full health for each point of ")
-                    .plus(EnemyStat.AGILITY).plus(" it has, until broken");
-            case HealTemplate heal -> TermText.of(EffectKind.HEAL)
-                    .plus(" of " + size(heal.pointsPerTick() * heal.durationTicks(), heal.healthShare()) + " over "
-                            + seconds(heal.durationTicks()));
-            case SprintTemplate sprint -> TermText.of(EffectKind.SPRINTING).plus(lasting(sprint.durationTicks()));
-            case SpellproofTemplate spellproof -> TermText.of(EffectKind.SPELLPROOF)
-                    .plus(" of " + TermNumbers.number(spellproof.stacks()) + " stacks");
-            case ResolveTemplate resolve -> TermText.of(EffectKind.RESOLVE)
-                    .plus(" of " + TermNumbers.number(resolve.stacks()) + " stacks" + lasting(resolve.durationTicks()));
-            case UnyieldingTemplate unyielding -> TermText.of(EffectKind.UNYIELDING)
-                    .plus(lasting(unyielding.durationTicks()));
-            case EnGardeTemplate _ -> TermText.of("a stack of ").plus(EffectKind.EN_GARDE).plus(lasting(Effect.LASTING_TICKS));
-            case InvisibleTemplate invisible -> TermText.of(EffectKind.INVISIBLE)
-                    .plus(lasting(invisible.durationTicks()));
-            case CrackTemplate crack -> TermText.of(EffectKind.CRACKED)
-                    .plus(" of " + TermNumbers.number(crack.stacks()) + " stacks" + lasting(EffectKind.CRACKED_TICKS));
-            case WitherTemplate wither -> TermText.of(EffectKind.WITHERED).plus(lasting(wither.durationTicks()));
-            case DazeTemplate daze -> TermText.of(EffectKind.DAZED)
-                    .plus(lasting(daze.durationTicks()) + " before tenacity");
-            case KneelTemplate kneel -> TermText.of(EffectKind.KNEELING).plus(lasting(kneel.durationTicks()));
-        };
-    }
-
-    /** How much it gives: {@code points}, or a share of its caster's full health. */
-    private static String size(float points, float healthShare) {
-        return healthShare > 0f ? TermNumbers.percent(healthShare) + " of its full health" : TermNumbers.number(points);
-    }
-
-    private static String against(ShieldTemplate shield) {
-        if (shield.holdsAll()) {
-            return " against all damage, even what goes past other shields,";
-        }
-        return shield.restrictedTo().map(restricted -> " against " + restricted.name().toLowerCase(java.util.Locale.ROOT)).orElse("");
-    }
-
-    private static String lasting(int ticks) {
-        return ticks == Effect.LASTING_TICKS ? " for good" : " for " + seconds(ticks);
     }
 
     private static String seconds(int ticks) {

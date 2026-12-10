@@ -13,6 +13,7 @@ import td.enemy.Rank;
 import td.enemy.RestoringAction;
 import td.enemy.ShoveAlliesAction;
 import td.enemy.SpawnEnemiesAction;
+import td.enemy.SplitAction;
 import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
 import td.wave.PathDefinition;
@@ -94,6 +95,11 @@ class RandomPlayInvariantTest {
                             for (Rank rank : Rank.values()) {
                                 open.add(catalog.get(spawn.definitionId(), rank));
                             }
+                        }
+                    }
+                    case SplitAction split -> {
+                        if (seen.add(split.definitionId())) {
+                            open.add(catalog.get(split.definitionId(), Rank.BOSS));
                         }
                     }
                     case ApplyEffectAction ignored -> {

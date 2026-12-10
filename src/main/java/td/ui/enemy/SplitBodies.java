@@ -1,0 +1,85 @@
+package td.ui.enemy;
+
+import td.enemy.DefinedEnemyMob;
+import td.enemy.EnemyInspection;
+import td.enemy.MobMoments.Moment;
+import td.enemy.PhaseTurn;
+import td.path.Vec2;
+import td.util.TickRate;
+
+/**
+ * How a body that breaks apart as it dies, and those that break off it, are seen while it does: it stands whole until
+ * the game's turn breaks, and they fly from where it stood to where they land. A break without a turn begins at once.
+ */
+final class SplitBodies {
+
+    /** How long a turn shows after it breaks, at a guess that serves the short and the long, and how long a body flies. */
+    private static final float TURN_SECONDS = 0.8f;
+    private static final float FLIGHT_SECONDS = 0.55f;
+    private static final float HOP_CELLS = 1.1f;
+
+    private SplitBodies() {
+    }
+
+    /** Whether {@code mob} was killed and broke apart or will. */
+    static boolean breaksApart(DefinedEnemyMob mob) {
+        return mob.isDead() && mob.appearance().fight().splits() && mob.fate() == EnemyInspection.Fate.KILLED;
+    }
+
+    /** Whether {@code mob} was killed and still stands, its pieces not to be seen yet. */
+    static boolean isParting(DefinedEnemyMob mob, int gameTime) {
+        if (!breaksApart(mob)) {
+            return false;
+        }
+        DefinedEnemyMob piece = pieceOf(mob);
+        return piece == null ? mob.moments().ticksSince(Moment.DEATH, gameTime).isEmpty() : piece.appearance().phase().isUnborn();
+    }
+
+    /** How far it is through the turn {@code mob} takes, or the one it takes as it breaks apart, 0 to 1; 1 for none. */
+    static float turnShare(DefinedEnemyMob mob) {
+        DefinedEnemyMob piece = breaksApart(mob) ? pieceOf(mob) : null;
+        return (piece == null ? mob : piece).appearance().phase().turnShare();
+    }
+
+    /** Whether {@code mob} turned the game as it broke apart. */
+    static boolean turned(DefinedEnemyMob mob, int gameTime) {
+        DefinedEnemyMob piece = pieceOf(mob);
+        return piece != null && piece.moments().ticksSince(Moment.PHASE_BEGAN, gameTime).isPresent();
+    }
+
+    /** The seconds since {@code mob} broke apart. */
+    static float secondsSince(DefinedEnemyMob mob, int gameTime, float into) {
+        float share = turnShare(mob);
+        float broken = share >= 1f && !turned(mob, gameTime) ? 0f
+                : Math.max(0f, (share - PhaseTurn.BREAK_SHARE) / (1f - PhaseTurn.BREAK_SHARE)) * TURN_SECONDS;
+        return broken + (mob.moments().ticksSince(Moment.DEATH, gameTime).orElse(0) + (share < 1f ? 0f : into)) / TickRate.TICKS_PER_SECOND;
+    }
+
+    /** How far aside of where it stands {@code mob} is, as it flies there off the body it broke off; {@code null} once it has landed. */
+    static Vec2 flight(DefinedEnemyMob mob, float x, float y, int gameTime, float into) {
+        if (mob.appearance().fight().brokeOffAt().isEmpty()) {
+            return null;
+        }
+        for (DefinedEnemyMob body : mob.appearance().fight().bodies()) {
+            if (mob.appearance().fight().brokeOff(body)) {
+                float flown = secondsSince(body, gameTime, into) / FLIGHT_SECONDS;
+                if (flown >= 1f) {
+                    return null;
+                }
+                float back = (1f - flown) * (1f - flown);
+                return new Vec2((body.getX() - x) * back, (body.getY() - y) * back
+                        - HOP_CELLS * mob.cellSize() * 4f * flown * (1f - flown));
+            }
+        }
+        return null;
+    }
+
+    private static DefinedEnemyMob pieceOf(DefinedEnemyMob mob) {
+        for (DefinedEnemyMob body : mob.appearance().fight().bodies()) {
+            if (body.appearance().fight().brokeOff(mob)) {
+                return body;
+            }
+        }
+        return null;
+    }
+}

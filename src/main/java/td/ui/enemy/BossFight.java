@@ -38,12 +38,12 @@ record BossFight(DefinedEnemyMob mob, EnemyLook look, int gameTime, float into) 
 
     /** How far through drawing itself together for its next phase a boss is, 0 to 1; 1 for one that is not. */
     static float gathered(DefinedEnemyMob mob) {
-        return Math.min(1f, mob.appearance().phase().turnShare() / PhaseTurn.BREAK_SHARE);
+        return Math.min(1f, SplitBodies.turnShare(mob) / PhaseTurn.BREAK_SHARE);
     }
 
     /** How long ago it broke into its phase, as a share of what of the turn is left then; 1 once the turn is over. */
     float broken() {
-        return Math.max(0f, (this.mob.appearance().phase().turnShare() - PhaseTurn.BREAK_SHARE) / (1f - PhaseTurn.BREAK_SHARE));
+        return Math.max(0f, (SplitBodies.turnShare(this.mob) - PhaseTurn.BREAK_SHARE) / (1f - PhaseTurn.BREAK_SHARE));
     }
 
     /** What flies off it round ({@code x, footY}) as it breaks into a phase, lying there until the turn is over. */

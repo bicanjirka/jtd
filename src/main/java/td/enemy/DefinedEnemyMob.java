@@ -63,11 +63,12 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.price = spawnParameters.price();
         this.pay = spawnParameters.pay();
         // Divided after the spawn shape's multiplier, which the wave already applied to the health.
-        int healthPoints = Math.round(spawnParameters.health() / definition.healthDivisor()
-                * gameWorld.playtestRules().enemyHealthScale());
+        // A body that another broke into has its share of a health that was scaled already.
+        int healthPoints = spawnParameters.split().isPresent() ? spawnParameters.health()
+                : Math.round(spawnParameters.health() / definition.healthDivisor() * gameWorld.playtestRules().enemyHealthScale());
         this.health = new MobHealth(DamageUnits.ofPoints(healthPoints));
         this.pathIndex = spawnParameters.pathIndex();
-        this.life = new MobLife(spawnParameters.delayTicks(), gameWorld.enemies(), this.moments, definition.phases(), this.health);
+        this.life = new MobLife(this.id, definition, spawnParameters, gameWorld.enemies(), this.moments, this.health);
         this.abilities = new MobAbilities(definition.abilities(), this.moments.casting(), this.life.phase());
         this.stats = new MobStats(
                 definition.baseStats().with(EnemyStat.MOVE_SPEED, definition.baseSpeed() * spawnParameters.speedMultiplier()),
@@ -134,12 +135,12 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     @Override
     public int credits() {
-        return Math.round(this.price * this.pay);
+        return this.life.fight().credits();
     }
 
     @Override
     public int score() {
-        return this.definition.bossScore().map(boss -> boss.at(this.pathShare()))
+        return this.life.fight().goesOn() ? 0 : this.life.fight().score().map(boss -> boss.at(this.pathShare()))
                 .orElseGet(() -> this.rank.scoreFor(this.price));
     }
 
@@ -224,7 +225,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.motion.jumpTo(distanceIntoLap);
     }
 
-    /** Moves it {@code pixels} further along its path at once, stopping short of the end: a shove, not a walk. */
+    /** Moves it {@code pixels} further along its path at once, stopping short of either end: a shove, not a walk. */
     void shoveAlong(double pixels) {
         this.motion.shove(pixels);
     }
@@ -460,6 +461,7 @@ public final class DefinedEnemyMob implements EnemyMob {
     }
 
     private void kill() {
+        this.life.fight().killed(this);
         this.life.killed(this);
     }
 

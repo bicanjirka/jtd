@@ -114,6 +114,7 @@ class BuiltInEnemiesTest {
     private static Optional<String> spawnedId(AbilityAction action) {
         return switch (action) {
             case SpawnEnemiesAction spawn -> Optional.of(spawn.definitionId());
+            case SplitAction split -> Optional.of(split.definitionId());
             case ApplyEffectAction ignored -> Optional.empty();
             case LeaveZoneAction ignored -> Optional.empty();
             case ShoveAlliesAction ignored -> Optional.empty();

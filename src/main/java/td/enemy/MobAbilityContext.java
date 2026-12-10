@@ -136,9 +136,10 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
                 yield 1;
             }
             case RadiusTarget radiusTarget -> this.applyToOthersInRadius(template, this.pixels(radiusTarget));
+            case TwinTarget _ -> this.applyToTwin(template);
         };
         float castCells = switch (target) {
-            case SelfTarget ignored -> 0f;
+            case SelfTarget _, TwinTarget _ -> 0f;
             case RadiusTarget radiusTarget -> radiusTarget.radiusCells();
         };
         this.released(new ApplyEffectAction(template, target), castCells * this.world.getBoard().scale());
@@ -146,6 +147,18 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
         if (observer.isOn()) {
             observer.report(new MobEvent.Cast(template.kind(), castCells, targets));
         }
+    }
+
+    /** @return how many it reached: none once the twin is dead or gone */
+    private int applyToTwin(EffectTemplate template) {
+        List<DefinedEnemyMob> twins = this.twins();
+        twins.forEach(twin -> twin.applyEffect(template.toEffect(MobAbilityContext::creditNoOne).from(this.source)));
+        return twins.size();
+    }
+
+    private List<DefinedEnemyMob> twins() {
+        return this.world.enemies().bodiesOf(this.caster.appearance().fight()).stream().filter(body -> body != this.caster
+                && body.validTarget() && body.appearance().fight().isTwinOf(this.caster.appearance().fight())).toList();
     }
 
     /** How far {@code target} reaches on this board, in the pixels the mobs stand at. */
@@ -246,6 +259,10 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
                 restoreOn(this.caster, restoring);
                 yield 0f;
             }
+            case TwinTarget _ -> {
+                this.twins().forEach(twin -> restoreOther(twin, restoring));
+                yield 0f;
+            }
             case RadiusTarget radiusTarget -> {
                 float reach = this.pixels(radiusTarget);
                 this.restoreOthersWithin(restoring, reach);
@@ -319,6 +336,15 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
         }
         if (this.caster.isObserved()) {
             this.passObservationOn(built, spawn.consumesSelf());
+        }
+    }
+
+    @Override
+    public void split(SplitAction split) {
+        List<DefinedEnemyMob> bodies = AbilitySpawnFactory.split(this.world, this.caster, split, this.gameTime);
+        bodies.forEach(this.world.enemies()::add);
+        if (this.caster.isObserved()) {
+            this.passObservationOn(bodies, false);
         }
     }
 

@@ -8,9 +8,10 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Which of its {@link Phases} one mob has fought its way to. It follows the mob's health alone, so nothing that holds the
+ * Which of its {@link Phases} one mob has fought its way to. It follows the mob's health, so nothing that holds the
  * mob or keeps its abilities from running holds a phase back. What shows of a later phase waits for its
- * {@link PhaseTurn} to break.
+ * {@link PhaseTurn} to break. A body that another broke into is born into its phase, and the first born into one turn the
+ * fight into it.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class MobPhase {
@@ -22,19 +23,50 @@ public final class MobPhase {
     private final List<List<Float>> marksAhead;
     private final boolean fight;
 
+    private final boolean born;
+
     private int reached;
     private int before;
     private boolean begun;
+    private int bornAt;
     private boolean shielded;
     private int shieldedSince;
     private Optional<PhaseTurn> turning = Optional.empty();
 
-    MobPhase(Phases phases, MobHealth health, MobMoments moments) {
+    /** @param bornInto the phase of the fight it is born into, 0 if the fight begins with it */
+    MobPhase(Phases phases, MobHealth health, MobMoments moments, int bornInto) {
         this.phases = phases;
         this.health = health;
         this.moments = moments;
         this.marksAhead = phases.marksAhead();
         this.fight = !phases.equals(Phases.none());
+        this.reached = Math.min(bornInto, phases.later().size());
+        this.born = this.reached > 0;
+        this.begun = this.born;
+        this.before = Math.max(0, this.reached - 1);
+    }
+
+    /**
+     * It was born into its phase at {@code gameTime}, and if it is {@code first} takes {@code turn} for it; until that
+     * breaks it is not to be seen.
+     */
+    void bornAt(int gameTime, boolean first, PhaseTurn turn) {
+        this.bornAt = gameTime;
+        if (first && this.born) {
+            this.moments.record(Moment.PHASE_BEGAN, gameTime);
+            this.turning = Optional.of(turn);
+            turn.begin(this.phases.turnSeconds(this.reached));
+        }
+    }
+
+    /** Whether it has been in phase {@code number} of its fight, or past it, since before {@code gameTime}. */
+    boolean cameTo(int number, int gameTime) {
+        return this.reached >= number && !(this.born && this.bornAt == gameTime);
+    }
+
+    /** Whether the body it breaks off still stands in its place. */
+    public boolean isUnborn() {
+        return this.born && this.isGathering();
     }
 
     /**

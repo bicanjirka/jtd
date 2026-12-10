@@ -1,5 +1,6 @@
 package td.enemy;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -11,6 +12,8 @@ import java.util.concurrent.atomic.AtomicLong;
  * {@link #getEnemies} returns a fresh copy.
  */
 public class EnemyRoster implements EnemyRegistry, EnemySpawner {
+
+    private static final EnemyMobVisitor<DefinedEnemyMob> AS_DEFINED = mob -> mob;
 
     private final AtomicInteger count = new AtomicInteger();
     private final AtomicLong entries = new AtomicLong();
@@ -59,6 +62,18 @@ public class EnemyRoster implements EnemyRegistry, EnemySpawner {
             }
         }
         return live;
+    }
+
+    /** Every body of {@code fight} still listed, dead ones too, in the order they came. */
+    List<DefinedEnemyMob> bodiesOf(MobFight fight) {
+        List<DefinedEnemyMob> bodies = new ArrayList<>();
+        for (EnemyMob mob : this.enemies) {
+            DefinedEnemyMob body = mob.accept(AS_DEFINED);
+            if (body.appearance().fight().id() == fight.id()) {
+                bodies.add(body);
+            }
+        }
+        return bodies;
     }
 
     /** Whether a mob of {@code definitionId} other than {@code except} is not dead yet, waiting to enter included. */

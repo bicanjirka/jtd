@@ -56,6 +56,11 @@ public final class MobAppearance {
         return this.life.phase();
     }
 
+    /** The fight it is a body of, if it is a boss, which may go on in others. */
+    public MobFight fight() {
+        return this.life.fight();
+    }
+
     /**
      * The kinds of effect it shows: while it gathers itself for a later phase those it had as the turn began, so what
      * the phase did to them shows as it breaks into it.

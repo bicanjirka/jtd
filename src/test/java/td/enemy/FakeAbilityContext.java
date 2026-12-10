@@ -173,6 +173,11 @@ final class FakeAbilityContext implements AbilityContext, AbilityActions {
     }
 
     @Override
+    public void split(SplitAction split) {
+        throw new UnsupportedOperationException("no test of a trigger breaks its caster apart");
+    }
+
+    @Override
     public void spawnEnemies(SpawnEnemiesAction spawn) {
         this.spawnCalls.add(new SpawnCall(spawn.definitionId(), spawn.shape(), spawn.consumesSelf()));
     }

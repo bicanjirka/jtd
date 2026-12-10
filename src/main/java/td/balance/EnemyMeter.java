@@ -14,6 +14,8 @@ import td.enemy.RewindAction;
 import td.enemy.SelfTarget;
 import td.enemy.ShoveAlliesAction;
 import td.enemy.SpawnEnemiesAction;
+import td.enemy.SplitAction;
+import td.enemy.TwinTarget;
 import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
 import td.path.Point;
@@ -166,12 +168,12 @@ final class EnemyMeter {
                         case ShoveAlliesAction ignored -> true;
                         case FreezeTowersAction ignored -> false;
                         case ApplyEffectAction ignored -> false;
-                        case SpawnEnemiesAction ignored -> false;
+                        case SpawnEnemiesAction _, SplitAction _ -> false;
                         case LeaveZoneAction ignored -> false;
                         case RewindAction ignored -> false;
                         case CleanseAction cleanse -> switch (cleanse.target()) {
                             case RadiusTarget ignored -> true;
-                            case SelfTarget ignored -> false;
+                            case SelfTarget _, TwinTarget _ -> false;
                         };
                     });
         }

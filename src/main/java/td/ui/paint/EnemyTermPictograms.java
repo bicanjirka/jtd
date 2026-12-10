@@ -159,6 +159,7 @@ final class EnemyTermPictograms {
             Map.entry("ability.molt", "=ability.shed_skin"),
             Map.entry("ability.hardening_pool", "=ability.healing_pool"),
             Map.entry("ability.stone_ward", "=ability.stone_skin"),
+            Map.entry("ability.kinstone", "=ability.stone_skin"),
             Map.entry("ability.en_garde", "=effect.en_garde"),
             // Crossed Blades
             Map.entry("ability.crossed_blades", "S M4 4L20 20 M20 4L4 20 ; F M2.4 16.2L7.8 21.6L6 22.4L1.6 18Z M21.6 16.2L16.2 21.6L18 22.4L22.4 18Z"),
