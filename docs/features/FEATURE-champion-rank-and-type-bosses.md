@@ -2,9 +2,8 @@
 
 **Status:** Part 1 (the Champion rank) is implemented: its rules, rank marks, every Champion's ability, the review of
 every enemy and the fitted Champion health and bounty. Its balance run is done and accepted. The branch merges once Part 2 is
-done. Part 2 (type bosses) holds its decisions, the
-list of thirteen bosses and a first set of raw ideas; every boss is designed in this feature together with the user,
-one type at a time.
+done. Part 2 (type bosses) has the mechanics of all thirteen bosses settled; it is
+ready to be planned. The numbers, looks and waves come with the implementation ("Still open").
 
 ## Summary
 
@@ -21,9 +20,11 @@ defence alone, with a unique ultimate ability and a look of its own.
 - ✅ The enemy review (E1-E8) is settled: the freeze meter shown per rank, Champion tenacity and traits, On freeze.
 - ✅ Part 1 is implemented (2026-12-09); "Part 1 acceptance" holds what was measured and what was not.
 - ✅ The balance run is accepted (2026-12-09, "Part 1 acceptance"): nothing in Part 1 holds up the merge.
-- ❔ **Next, and before merging:** refine the boss ideas (Part 2) together, type by type, each with its measurable target.
+- ✅ All thirteen bosses have their mechanics, and phases that change the board's mood (2026-12-10, "Part 2"),
+  reviewed twice.
+- ❔ **Next, and before merging:** Part 2 is planned and built; "Still open" lists what it has to settle on the way.
 
-## Current state (what exists today)
+## Current state (before Part 1)
 
 - **Five ranks**, in order: Grunt, Soldier, Veteran, Elite, Boss. The Walker's health climbs a curve that bends up to
   32 times the Grunt's at Boss; bounty grows with the square root of health. A kill scores its bounty times the rank's
@@ -74,7 +75,7 @@ defence alone, with a unique ultimate ability and a look of its own.
   are two, the commanding Brood Nurse of The Amber Hive's wave `w12` and the Boss Runner of Iron Crossing. Part 1 plays
   both levels again and retunes those rounds if they no longer hold.
 
-### Part 2: type bosses (designed later, one type at a time)
+### Part 2: type bosses
 
 - **One boss per enemy type** that has a Boss rank, at the `boss` keyword (`boss knight`).
 - **Hand-tuned, off the curve:** health and stats are set per boss to tank a finished late-game defence alone, not
@@ -82,7 +83,7 @@ defence alone, with a unique ultimate ability and a look of its own.
 - **A unique ultimate ability per boss**, one or more, and traits as well.
 - **Unique visuals per boss**, part of this feature. If a later art direction changes the enemies' look, the bosses are
   reworked with it.
-- **Each boss has its own measurable target**, set together with the user when that boss is designed.
+- **A measurable target:** the same for every boss, and a credit boundary of its own (Part 2: Rules of every boss).
 - **Where they appear:** bosses are not tied to a level. In this feature they go into existing waves; a level that ends
   with all the type bosses is a request of its own (O5).
 
@@ -221,10 +222,10 @@ step, never paid for with health. None of them takes a trick a type boss's raw i
 | Enemy | Boss-only today | The Champion |
 |---|---|---|
 | Walker | Nothing: more of every defence | No ability: the plain enemy every rank is weighed against stays plain |
-| Knight | Adaptive armor; calls three unpaid, armored Squires every three seconds | Keeps it. The boss's five Champion Knights build on it |
+| Knight | Adaptive armor; calls three unpaid, armored Squires every three seconds | Keeps it; the boss has neither (Part 2) |
 | Runner | Drops its haste ground; crit immune; calls three Frenzy Spawnlings once below half health; heals when left alone | **Trailblazer** in place of the Spawnlings: once below half health, the ground it runs over turns to haste ground behind it until the wave is over. It keeps the heal and crit immunity |
 | Ghost | Fades out for 3 s of every 10 | Keeps it, and adds **Wail**: each time it fades back in, it blinds the towers near it for a moment |
-| Mender | Its death blast is a far larger heal, without the shield | Keeps it, and adds **Cleanse**: every 3 s it casts on the move for 1 s and lifts one stack of its strongest debuff (Debuff order); nothing happens if it has none. The boss's cleanse lifts a whole stack and heals it to full once it is clean |
+| Mender | Its death blast is a far larger heal, without the shield | Keeps it, and adds **Cleanse**: every 3 s it casts on the move for 1 s and lifts one stack of its strongest debuff (Debuff order); nothing happens if it has none. The boss's own cleanse is in Part 2 |
 | Relay | Nothing: larger calls (ten Veterans, then five Elites, unpaid) | **Signal ahead**: its second call, once badly hurt, lands several cells further along its path |
 | Juggernaut | A magic shield that holds until broken, raised at two thresholds (Bulwark) | Keeps it, and adds **Unstoppable**: while a Bulwark holds, it can't be slowed, frozen or Dazed |
 | Salamander | Nothing: stronger regeneration, hide and healing burst | **Molt**: once badly hurt it sheds its skin, once, clearing every debuff and hex on it |
@@ -408,28 +409,428 @@ stay unplayed (`TODO.md`).
 
 ## Part 2: type bosses
 
-Thirteen bosses, each designed with the user and added here one at a time: its name, look, ultimate ability and
-traits, and its measurable target.
+✅ The mechanics of all thirteen are settled with the requester (2026-12-09 and 2026-12-10). Every number is a starting
+point, configurable, to be tested. ❔ marks what the requester has not approved: none of it is built before they do.
 
-| Type | Boss | Status |
+| Type | Darkness | A phase begins at | What the fight is about |
+|---|---|---|---|
+| Walker | 0-1-2-3 | the stream's start, its Elites, 40% health | Killing its stream to strip its armor |
+| Knight | 1-3 | 1/2 health | Killing the Knights it leaves, with both damage types |
+| Runner | 0-1-3 | each lap | Mixing what holds it, from lap to lap |
+| Ghost | 0-1-2-3 | 2/3, 1/3 health, then its ghosts' end | Hurting it on every segment |
+| Mender | 0-1-3 | 2/3, 1/3 health | Keeping a debuff on it, always |
+| Relay | 3-2-1-0 | 75%, 50%, 25% health | Breaking its signals, with no Beacons |
+| Juggernaut | 0-1-2-3 | 75%, 50%, 25% health | Breaking its Bulwark |
+| Salamander | 0-1-2-3 | 75%, 50%, 25% health | Killing its tails |
+| Yeti | 0-1-2-3 | 75%, 50%, 25% health | Losing towers to the cold |
+| Magma | 1-3 | 1/2 health | Cooling it |
+| Golem | 0-1-2-3 | the first split into each size | Outlasting every split |
+| Skirmisher | 0-1-3 | 2/3, 1/3 health | Keeping its agility down |
+| Templar | 0-2-3 | 2/3, 1/3 health | Few strong debuffs, then a burst |
+
+### What a boss fight should be
+
+The requester's (2026-12-10), for whoever plans, builds or reviews a boss:
+
+- ✅ **Epic.** The player's experience of the fight comes first, and some of a boss's abilities should feel ultimate.
+- ✅ **It may cost more than another enemy.** There is usually one boss on the board, so its look and its effects may be
+  more complex than theirs.
+- ✅ **Its abilities and triggers are seen:** the board shows what it casts, what sets it off and what it did, unless
+  that goes against the game's design.
+- ✅ **Made for the dark:** its look and effects work with the lights and the darkening board.
+- ✅ **Good design:** object and functional, as the repo's standards ask, and what one boss's build teaches is gathered
+  for the next.
+
+### Rules of every boss
+
+- ✅ **Slow and strong.** It is very slow beside its Champion, and very, very strong in health and abilities, so the
+  player feels its power. It starts at half its Champion's speed; the Runner isn't slowed, and the
+  Walker only once its stream starts.
+- ✅ **The target:** a finished late-game defence kills it alone 70 to 90% of the way along its path.
+- ✅ **A credit boundary:** the least credits that can kill it, with the best build, towers and places, for the length
+  of the path. A level's author reads from it what the level must pay out before the boss.
+- ✅ **Measured with the level's whole bank:** the tool's player spends every credit the level has paid before that
+  round. Each placement in a level has a health multiplier of its own, for its path and its bank. Until the towers are
+  retuned (the Obelisk, Tier III) every number is temporary, and refitted after.
+- ✅ **Phases.** Each boss has its own phases and its own rules for when they start and what they change. A notch stands
+  on its health bar at each health mark still ahead. Healing never undoes a phase.
+- ✅ **What a boss keeps of its Champion** is listed per boss ("Kept and dropped"), never one rule.
+- ✅ **The Dazes a boss brings on itself** (Juggernaut, Magma) follow its tenacity like any other. The entries give how
+  long it stands Dazed; what its ability applies is longer or shorter: for the Juggernaut's 100 tenacity 10, 14 and 18 s,
+  for the Magma's -25 about 7 s.
+- ✅ **Shields:** damage over time and Shadow damage pass a boss's shield as any other's. The Templar's Divine Shield
+  alone stops all damage. Backlash denies a boss its shield, and the damage it deals instead is at most 5% of the boss's
+  full health; a boss's healing and regeneration it does not touch at all.
+- ✅ **Shares, not points:** what can be a share of the boss's full health is one, so that refitting a boss changes one
+  number.
+- ✅ **Other enemies:** a boss is neither shoved by a Gust nor turned back by a Rewind, the Keeper's own aside.
+- ✅ **A Beacon is no help** to a tower the Yeti froze or the Skirmisher cut.
+- ✅ **Nothing a boss calls or leaves** pays a bounty or gives experience: the Walker's stream, the Knights, the Soldier
+  Ghosts, the tails and the Golem's pieces.
+- ✅ **Immune to Silence:** the Walker, Knight, Ghost, Mender, Juggernaut, Skirmisher and Templar, whose abilities are
+  the fight. The others are not: there Silence is a fair answer, the Relay's signals above all.
+- ✅ **A trait that works only under a condition** is always listed on the enemy's sheet with its condition, dimmed until
+  it works.
+
+### The bosses
+
+#### Walker
+
+✅ It starts at 900 armor and magic resist; each Walker of its stream killed takes 12 of both off it, down to zero.
+
+- **I:** alone, for 5 s, at its Champion's full speed.
+- **II:** it calls an endless stream of Walkers, with a gap of one between them: ten of each rank, Grunt to Elite, and
+  Elites from then on. Its own speed drops to 33% of its Champion's, so they overtake it.
+- **III:** the stream turns to Elites.
+- **IV**, at 40% health: Elites with no gap, and every stream Walker and the boss sprint (+60% speed), shown by the rim
+  of light a sprint has today and streaks behind them.
+
+The stream may well run past 50 kills. At most 60 of it are alive at once. It stops when the boss dies, and what is on
+the board still has to be killed. A stream Walker that leaks costs a life.
+
+#### Knight
+
+✅ Every few seconds it vanishes and Knights stand in its place, each with its own health; the boss returns where the
+last of them falls. They have a Champion Knight's stats and nothing else: no Squires, ward mines or adaptive armor. They
+record the damage types they took, and the returning boss gets a shield against the one that dealt more; the next set
+records from scratch. A leaked Knight loses the level.
+
+- **I:** three Knights. **II**, at half the boss's own health: five, with twice the three's health together.
+
+It is the master of an order: it steps back and sends its knights ahead, and returns having learned how you fight.
+
+#### Runner
+
+✅ It runs its path three times, one lap a phase, and only the third can leak. It records which control (slow, freeze or
+Daze) held it longest in a lap and is immune to it in the next. Each 10% of health lost gives it 10% speed.
+
+#### Ghost
+
+✅ Its path is cut into segments. At the end of each it vanishes and reappears at the start of another, each walked once
+in a shuffled order that is always the same, the last one last. It turns invisible at each reappearance unless Revealed,
+and turning invisible gives it a shield, 3% of its full health to start with, refreshed and never stacked. A segment
+passed with no damage taken heals it by its full health divided by the number of segments; hits on the shield count as
+damage. It leaves a trail on the ground it has walked.
+
+- **I:** as above. **II:** it also blinds the towers wherever it reappears.
+- **III:** it disappears, and a Soldier Ghost rises on every cell it has visited, taking the trail with it. One that
+  leaks costs no life but heals the boss 2%. Each has a share of the boss's full health, 1% to start with.
+- **IV:** once all of them are killed or leaked, it returns where it left and walks its remaining segments.
+
+#### Mender
+
+✅ Over and over it casts a cleanse of 1 s that lifts one whole debuff; a cast with none to lift heals 10% instead. The
+cleanse passes over Reveal, which does nothing to an enemy that can't hide: otherwise a Lantern's light alone would stop
+the healing. Every other debuff counts. It casts only once it has been hurt. Healing goes to health first and, only at
+full health, into a shield of at most 20% of its health. Spirit counts both as it heals and as the shield is hit, as for
+any heal and shield. It starts at 20 tenacity and gains 10 at each 10% of health lost, once per mark.
+
+Keeping it debuffed is the point: with towers well placed it never heals.
+
+- **I:** as above. **II:** immune to Backlash. **III:** +10 spirit and +10 resilience for each cleanse that lifts a
+  debuff, Dead Zone included, so breaking its cast is the answer left.
+
+#### Relay
+
+✅ Every Beacon is dark until it dies. Every 4 s it casts the next of its four arms' signals over 1 s on every enemy on
+the board, itself included, always in the same order: a sprint of 3 s, a shield, a heal, the strongest debuff lifted.
+Daze, freeze or Silence breaks the cast. At each phase the arm whose turn is next breaks off for good, and its turn is
+skipped. The board grows lighter as they go.
+
+#### Juggernaut
+
+✅ Each phase mark raises a Bulwark: an ordinary shield on all sides against both damage types, larger each time (6, 8
+and 10% of full health to start with). Nothing holds the boss while one stands. Hits wear it down; damage over time and
+Shadow pass it, as any shield. When hits break it, the boss is Dazed 5, 7, then 9 s and heals half that Bulwark's size
+over 5 s. A mark reached while a Bulwark still stands adds the new one on top and earns no Daze. It has +25 plating and
+insulation while neither frozen nor Dazed. It is not immune to Daze as its Champion is: anything may
+Daze it while no Bulwark stands.
+
+#### Salamander
+
+✅ At each quarter of health it drops a tail that heals it until the tail is killed. The tail crawls on slowly, so a
+round always ends; it costs no life if it leaks and dies with the boss. Each 10% of health lost gives the boss
+regeneration, a share of its full health (0.1% a second to start with); its Torpor still stops regeneration while it is
+frozen.
+
+#### Yeti
+
+✅ Each breath freezes the tower that hurt it most since the last one: for a few seconds it neither moves nor acts. It
+freezes one tower at first and one more for each quarter of health lost, up to four.
+
+#### Magma
+
+✅ Its crust has three states: warm, 900 armor and magic resist and 95 resilience; chilled, 450 and 50; frozen, 0 and 5.
+Cold is what opens it, to crits most of all.
+
+- **II**, at half health: it erupts, which takes any chill and freeze off it and Dazes it for 9 s.
+
+#### Golem
+
+✅ It splits 1, 2, 4, 8: a piece splits when its own health runs out, into two with 75% of its health each, and every
+piece has to be killed. When one of the two breaks, the other gets a shield at once, however soon it breaks itself; if
+one blow breaks both, nobody does. Its pieces are Champions in rank, whatever they cost when they leak. A leaked piece
+of the first three sizes loses the level; each of the smallest eight costs one life.
+
+A piece is born with the traits of its size, each size with those of the larger ones too:
+
+- **Whole:** 60 armor and 40 resilience only. **Halves:** Stone Skin. **Quarters:** Steadfast and Rime. **Eighths:**
+  Stone Ward.
+
+A phase begins at the first split into each size, and changes only the board. The whole fight is about 8 times
+the starting health.
+
+#### Skirmisher
+
+✅ The boss farms agility, and managing it is the fight. It has its Champion's stats (95 agility, 60 spirit) and none of
+its Vanish, Skittish and Sidestep. Nothing caps its agility.
+
+| It gains | It loses |
+|---|---|
+| 5 for each cell it walks | 10 for a crit, at most once every 2 s |
+| 100 for En Garde: every 8 s it stands still to cast for 0.75 s; freeze or Daze breaks it | what the game takes already: 25 a stack of Expose, all of it while frozen or Dazed |
+| 1 for each point of spirit it has | 1 for each point of spirit below zero: Sicken, Dead Zone |
+
+- **I:** nothing more.
+- **II, Speed:** +1% speed for every 4 agility. As the phase begins it gains, once, a shield of 4 for each point of
+  agility; the 4 waits for the boss's health.
+- **III, The Cut:** as the phase begins it disables the towers that hurt it most for 8 s, one for each 100 agility it
+  has, up to five. They go unlit on the black board.
+
+An estimate of its agility on the Amber Hive (0.8 cells a second, dying at 80% of the path):
+
+| The defence | At II | At III | At the end | Dodge at III |
+|---|---|---|---|---|
+| does nothing about it | 450 | 740 | 940 | 88% |
+| crits it every 2 s, breaks half its casts | 220 | 340 | 470 | 77% |
+| crits it every 2 s, breaks every cast | 120 | 115 | 110 | 54% |
+
+Only aimed hits can be dodged, as today, and never a guaranteed crit. A slow takes no agility from it, since it gains by
+the cell.
+
+#### Templar
+
+✅ The boss has the feeling of a paladin. Its type stays the Templar.
+
+**The player's debuffs feed its faith.** Six candles burn round it, one lit for each *different* debuff on it: ten
+stacks of Sunder are one candle. Only what weakens it counts (Sunder, Unravel, Crack, Singe, Scorch, Sicken, Toll,
+Vulnerable, Expose, Priority, Wither, Dead Zone) and the hexes (Doom, Blight, Backlash), not burns, slows, freezes or
+Reveal. At most one candle lights every 2 s, and one goes out when its debuff ends, so five kinds are always safe. It
+has 120 armor and 200 magic resist, 10 insulation in place of its Champion's 25, so small magic hits count, no
+regeneration, and stays immune to Daze. Its Champion's Bulwark, Dispel and Martyr go.
+
+- **I, Absolution:** when the sixth candle lights, it lifts every debuff and heals 4%. The candles stay out for 6 s.
+- **II, Divine Shield:** Absolution also raises a shield against all damage, and no debuff lands while it holds. Once it
+  breaks, the candles start again.
+- **III, Martyr:** it throws off its armor and magic resist and walks twice as fast: a last race. At 10% health it
+  kneels for 3 s, once, then heals to a third. Killed while it kneels, it is over. The candles and the Divine Shield are
+  over in this phase, and every debuff lands.
+
+Its candles and its shield are the brightest thing on the darkening board.
+
+### The board's mood
+
+The requester's: each phase lifts the mood of the whole game. Once the game has music, a phase intensifies it; until
+then the board itself changes.
+
+- ✅ **The board goes dark, to start with.** Each phase names a darkness: 0 (the level's own light), 1, 2 or 3 (black).
+  Towers, enemies and lanes keep their colours; the light returns when the boss dies.
+- ✅ **The phases belong to the boss.** Any boss may be put in any level, and every level answers its phases the same
+  generic way. Only a boss that belongs to one level may be tailored to it.
+- ✅ **It means one thing only,** a boss's phase: never low lives or the last round.
+- ✅ **The lanes glow brighter** with each phase while the ground darkens, since board clarity's near-black ground would
+  leave the dark alone too faint.
+- ✅ **Two bosses at once:** the darker one's phase shows.
+- ✅ **Its story:** the dark is the inside of the host's hood, closing over the board. The Relay turns it round: breaking
+  its arms lets the light back in.
+- ✅ **The unique level bosses get phases too,** where only the board changes for now, tailored to the level: the
+  Monolith 0-2-3, darker at each Stone Skin, the Rift's cracks wider; the Minotaur at each Bloodlust; the Keeper at half
+  and 15% health, only its Rewind at 15% fading the light up one step and back, if the cast is not broken; the Warden
+  dark to light, black while an egg lies; the Colossus dark, black with faintly lit seams as the Molten Core; the twins
+  black while the second must fall, dark if one is reborn; Talos dark while its shell holds.
+- ❔ **The host's eyes** wait for how the bosses look.
+
+### Still open
+
+- **The numbers,** each boss's health first, with its bounty and score, and those an entry leaves out: how often the
+  Knight vanishes, the Ghost's segments, the sizes of the twin's and the Divine Shield, what a tail heals, how long and
+  how often the Yeti freezes, how fast the Walker's stream comes; and which of the marks above hold up in play.
+- **The looks** of the thirteen bosses, and of what is new on the board: a disabled tower, the Ghost's trail, the
+  Bulwark, the candles.
+- **How the pipeline measures** the Runner's three laps and the Ghost's shuffled path, and the tool itself.
+- **Which existing waves** get a boss. ✅ The Ghost ends the Rift's last round; the Monolith keeps its own.
+
+### The order of work
+
+✅ The phases and the dark board first, on the Monolith that exists; then the Magma, the Yeti and the Skirmisher; those
+are played; what they teach decides the order of the other ten.
+
+### Setting the numbers
+
+✅ The method (2026-12-10):
+
+1. Estimate each boss's health: what the defence deals in a second × the seconds the boss walks × 0.8.
+2. One new tool: it replays a level's best player with the whole bank spent, sends the boss, and scales its health until
+   it dies at 80% of the path.
+3. The credit boundary: the same tool searching the credits instead.
+4. Four defences of one cost (all six towers, no Obelisk, aimed, area), as a diagnosis and not a gate: a boss killed
+   outside 60 to 100% of the path has a mechanic that is wrong, not its health. Each boss names the one defence that
+   may fail, since some are hard checks on purpose.
+5. Play, for whether a loss feels fair and a phase is noticed.
+
+### Kept and dropped
+
+✅ A boss has its Champion's stats unless its entry says otherwise.
+
+| Boss | Keeps of its Champion | Drops |
 |---|---|---|
-| Walker | | ❔ to design |
-| Knight | | ❔ to design |
-| Runner | | ❔ to design |
-| Ghost | | ❔ to design |
-| Mender | | ❔ to design |
-| Relay | | ❔ to design |
-| Juggernaut | | ❔ to design |
-| Salamander | | ❔ to design |
-| Yeti | | ❔ to design |
-| Magma | | ❔ to design |
-| Golem | | ❔ to design |
-| Skirmisher | | ❔ to design |
-| Templar | | ❔ to design |
+| Walker | its stats but armor and magic resist | adaptive armor |
+| Knight | immunity to Daze, its ward mines | Squires, Brace, adaptive armor |
+| Runner | Sure-footed, its resilience (no crits) | its speed and agility when hurt, Second Wind, Trailblazer, its heal when left alone |
+| Ghost | Airborne, immunity to Freeze | its fades, Wail, shroud, Ectoplasm, adaptive armor |
+| Mender | its stats but tenacity | healing its wave; its own Cleanse, Recover and Last Rites; adaptive armor |
+| Relay | its 100 insulation | its calls, Frozen signal among them |
+| Juggernaut | Unstoppable, its plating | immunity to Daze, its blinding burst at death, its Champion's Bulwarks |
+| Salamander | immunity to Burn, its adaptive hide (on purpose), Torpor | its regrowth, Shed skin, Molt |
+| Yeti | immunity to Freeze and Chill, its jamming cold | Hunker |
+| Magma | immunity to Burn and Soulfire | its armor, magic resist and resilience (the crust has its own), its pools, Last stand |
+| Golem | nothing but what its sizes give | the rest |
+| Skirmisher | its stats | Vanish, Skittish, Sidestep, the one-time En Garde |
+| Templar | immunity to Daze | Bulwark, Dispel, Martyr, regeneration |
+
+### Titles and lines
+
+✅ Each boss is its type and a title: Walker, **the Pilgrimage**; Knight, **the Grandmaster**; Runner, **the Last Lap**;
+Ghost, **the Haunting**; Mender, **the Immaculate**; Relay, **the Blackout**; Juggernaut, **the Citadel**; Salamander,
+**the Regrowth**; Yeti, **the Long Winter**; Magma, **the Caldera**; Golem, **the Landslide**; Skirmisher, **the
+Untouchable**; Templar, **the Vigil**.
+
+✅ Each level says why its own creatures march with the host:
+
+- **The Amber Hive:** The host walks the honey lane wearing the hive's own scent, so the brood guards it as it guards
+  its queen.
+- **The Labyrinth:** The host opened the door at the maze's heart, and what was shut in there follows whoever let it
+  out.
+- **The Last Hour:** The host has promised the Keeper the hours of every place it takes, so the glass and the sand march
+  to collect.
+- **The Storm Ridge:** The storm does not serve the host; it gathers over it, as weather gathers over anything that
+  large and that dark.
+- **The Rift:** The Rift's creatures are what earlier crossings left behind: echoes, heralds, and a stone that has made
+  the walk before.
+- **Iron Crossing:** The Colossus was built to hold this crossing; the host relit its furnace and turned it round.
+
+### Ideas for the implementer (2026-12-10)
+
+Claude's proposals from reading the code, not decisions. Check each against the code as it stands when the bosses are
+built, weigh it against simpler ways, and drop it where one is better. Only the behaviour marked ✅ above is agreed.
+
+- **Parts that several bosses share:** the phase the fight has reached; a stat that follows a count (stream kills,
+  marks, cleanses, agility); the boss's memory (the Knight's damage types, the Runner's control); a disabled tower
+  (Yeti, Skirmisher); vanishing and returning (Knight, Ghost, the Runner's laps); what a minion's death or leak does to
+  its boss; a cast that rotates (Relay).
+- **One conditional trait.** A wrapper that holds a condition and any trait, and passes the trait's answers on only
+  while the condition holds. It might serve the Mender's immunity to Backlash, the Golem's traits, the Juggernaut's
+  plating, the Magma's crust and the Templar's Divine Shield, and would hold on time while the boss is frozen or
+  Silenced, when abilities don't run.
+  - A condition on a phase should ask for the phase reached, never for health now, since healing undoes no phase.
+  - For: stat traits already read a `TraitContext` each time the stats resolve, and `ShieldedImmunityTrait` is an
+    immunity under a condition.
+  - Against: `EffectAdmission` works immunities and ground reach out once, at birth, and `ImmunityScope` knows one
+    condition only, so both would have to change. With few users, a plain trait for each may read better.
+- **A stat that follows a stat** (Skirmisher: agility from spirit, speed from agility) is new: a trait sees no stat
+  today, and the sheet resolves them all in one pass.
+- **Phase marks outside abilities.** An enemy that is frozen, Dazed or Silenced fires only its On freeze abilities, so a
+  phase that is an ability would start late.
+- **A shield's break that is always answered.** The ability that a broken shield fires is lost if the boss is stopped on
+  that tick, and the Juggernaut's Daze hangs on it. `Moment.SHIELD_BROKEN` already tells a break from a shield that ran
+  out.
+- **A tower that is frozen or cut** may be a hold keyed by the tower's `AttackOrigin`, beside the jam in
+  `DisruptionField`: the tower skips its whole turn. Full jam and blinding would not do, since a blind makes only hits
+  miss, and Sanctuary lifts jam.
+- **Shields let some damage by:** shadow damage and damage over time pass every one, so the Templar's Divine Shield
+  needs a rule of its own.
+- **Jumping back along the path** (Runner, Ghost) may cost towers the experience for the stretch already walked.
+- **A frozen tower** may skip more than its attack: some kinds do upkeep in their turn.
+- **Who hurt it most:** `TowerAccount` counts a tower's damage over the wave on every enemy; a hit's `AttackOrigin`
+  names the tower that dealt it.
+
+### The mood, tried out (2026-12-10)
+
+**What the renders showed**
+
+![The Rift today and five looks of a last phase](champion-rank-and-type-bosses-art/phase-looks.png)
+
+![The Amber Hive and Iron Crossing: today, dark, and dark with the ground's pattern lit](champion-rank-and-type-bosses-art/phase-levels.png)
+
+- **Dark ground** is the clearest board of all, and adds nothing to a crowded one.
+- **The ground's own pattern lit** tells the level's story best (the Rift tears open), but only sparse patterns carry it:
+  the hive's comb and the iron plates' seams drown the lanes. It may join the dark on the Rift alone.
+- **Edges closing in** hide where enemies enter. **A colour wash** fades every tower and enemy. Claude advises against
+  both; the requester chose dark ground to start with, and has ruled neither out.
+- **The room round the board** can't carry it: the board is fitted to its room, so there may be none.
+
+**Constraints**, as Claude found them; only the dark ground itself is decided.
+
+- The light on towers and enemies stays the level's: their kept pictures are keyed by it, so each phase would paint
+  them all again.
+- A still dark ground costs no more paint than today's. Blending the whole board does: a rough timing at 2x put a
+  blended full-board picture at about 7 ms a frame, against about 0.3 ms unblended and a 16 ms budget. The fade has to
+  go in steps; a whole-board pulse is out.
+- It must not flash: the Nuke's light already allows at most one brightening a second.
+- Board clarity's dark floor would start every level closer to black and leave the phases less room to fall. Judge the
+  two together.
+
+### Unused ideas, kept for later (2026-12-09)
+
+Offered and not taken, to be looked at again.
+
+- **Walker:** gains stats for every Walker killed this level; a shrine that shields it; whole-board Hivemind armor;
+  Rewind at thresholds; *Last pilgrim* (can't die while another enemy lives); *Second lap*; *Borrowed pack* (the Champion
+  ability of the last enemy killed).
+- **Knight:** ward mines all along its path; immune to holds while its Knights live; a shield per Knight killed;
+  *Accolade* (promotes a nearby enemy a rank every few seconds).
+- **Runner:** slipstream; baton swap with the leading enemy; Trailblazer from the first hit; sprints at each quarter;
+  clears slows from enemies it passes; *Coiled spring* (slows stored, released as speed); *On schedule* (always arrives
+  at a fixed time); *Momentum* (speed without limit until held); a segment run unheld heals it; three Runners on one
+  health pool.
+- **Ghost:** Wail at each reappearance; shrouds those around its landing; *Possession* (hides in an enemy until it
+  dies); *Night shift* (enemies killed near it rise as weak ghosts); *Déjà vu* (a tower that hits it loses sight of it).
+- **Mender:** Dispels the wave; a death-blast heal per threshold; *Return to sender* (a cleansed debuff jams its
+  tower); *Triage* (takes its allies' wounds); *Lifeline* (tied to the strongest enemy); resurrection.
+- **Relay:** next round's first group early; turns towers to the last enemy; Signal ahead per threshold; Champions when
+  frozen; Gusts the wave; *Rally point* (a mast new enemies enter at); *Stolen light* (an arm lit per Beacon taken);
+  *Sweeping dark* (Beacons dark while an arm points at them); Beacons that strengthen enemies; *Redial* (calls back the
+  last killed); *Escalating call* (a group per 10% lost, Grunts to Champions); gathers the rearmost enemies; armor per
+  called enemy alive.
+- **Juggernaut:** a front plate; rams a tower; leaves blinding fields; plating that grows as it is hurt; *Runaway mass*
+  (faster and harder until held); *Wide load* (shields those behind it from aimed shots); *Steamroller* (eats ground
+  zones for shield).
+- **Salamander:** a tail that regrows into a Salamander; regeneration from recent damage; burns heal it; healing
+  ground; *Two hearts* (two health bars emptied close together); a decoy per Molt; *Chameleon* (resists the nearest
+  tower's kind); *Fire eater* (heals at its Molt for the burn it took); overflow healing becomes a shield; Molt shields.
+- **Yeti:** jam that builds to a freeze; frost ground that hurries enemies; *Cold returns* (a tower that tries to
+  freeze or chill it is frozen); *Snowball* (grows as it walks, big hits knock it off); *Whiteout* (shorter tower range
+  as it weakens);
+  *Thaw* (no breath while it burns); freezes every tower of a kind; a shield per frozen tower.
+- **Magma:** hurt only while cold; *Obsidian* (a frozen crust one big hit cracks); *Volcano* (stops and erupts Embers);
+  *Pressure* (magic heats it to a blinding blast, physical vents it); *Heat bank* (stored magic damage erupts); armor
+  against the main damage type; pools that feed a shield; Embers per threshold or in a stream; a broken crust Dazes it.
+- **Golem:** *Heartstone* (refused: every piece must be killed); *Reassembly* (pieces that touch merge);
+  *Rockfall* (boulders block empty cells); *Stone kinship* (each piece armors the others); *Cracking open* (a
+  split Dazes the pieces); pieces on one health pool; a dying piece heals the others.
+- **Skirmisher:** a duel with one tower; three, one real; En Garde at each quarter; a shield per dodge; *First to
+  thirty* (falls after thirty hits of any size); *Riposte* (a dodge Dazes the tower); *Read you* (a tower can't hit it
+  twice in a row); *Flow* (+10 agility a dodge, -20 a hit); swaps with Mirror Images; tires into a Daze;
+  *Another world* (the last phase leaves for a map of its own: the board, its towers and its paths are one unit, so it
+  fits a level built round it).
+- **Templar:** takes its allies' hits; one damage type near it; Martyr per dead ally; Dispel that shields; no debuffs
+  while shielded; *Oath* (safe until a sworn enemy dies); *Two vows* (its shield flips type at each break); *Tithe*
+  (drains credits); *Relics* (its shield grows per ally dead near it); absorbed damage heals allies; a break Dispels the
+  wave; silences a tower kind; a prayer to break that heals for each debuff it lifts; rising again from its own death.
 
 ### Ideas, raw (2026-12-08)
 
-Nothing here is decided. The requester's ideas come first, as given, with notes on what exists and what each touches;
+Nothing here is decided; "The bosses" above overrides all of it. The requester's ideas come first, as given, with notes on what exists and what each touches;
 Claude's ideas follow, to be refined together, kept or dropped.
 
 **The requester's ideas**
