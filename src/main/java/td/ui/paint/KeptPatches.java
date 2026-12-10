@@ -133,8 +133,8 @@ public final class KeptPatches {
     }
 
     /**
-     * A picture, the part of the device it holds from its corner on, and the part of that its patch fills. All it
-     * holds is true to its depths, the room round the patch too.
+     * A picture, the part of the board it holds from its corner on, and the part of that its patch fills, both in
+     * device pixels from the board's whole-pixel corner. All it holds is true to its depths, the room round the patch too.
      */
     private record Kept(Canvas canvas, Rectangle held, Rectangle placed) {
     }
@@ -165,14 +165,19 @@ public final class KeptPatches {
             paintUnkept(g2, patch, unit, layer);
             return;
         }
-        long across = Math.round(fraction(board.getTranslateX()) * TRANSLATE_STEPS);
-        long down = Math.round(fraction(board.getTranslateY()) * TRANSLATE_STEPS);
+        int left = (int) Math.floor(board.getTranslateX());
+        int top = (int) Math.floor(board.getTranslateY());
+        // A picture is drawn and placed from the board's whole-pixel corner, so it follows a board that moves.
+        AffineTransform inBoard = new AffineTransform(board.getScaleX(), 0, 0, board.getScaleY(),
+                board.getTranslateX() - left, board.getTranslateY() - top);
+        long across = Math.round(inBoard.getTranslateX() * TRANSLATE_STEPS);
+        long down = Math.round(inBoard.getTranslateY() * TRANSLATE_STEPS);
         Key key = Key.of(patch, new View(unit, board.getScaleX(), across, down));
         Kept picture = this.drawn.get(key);
         if (picture == null) {
             picture = this.kept.get(key);
             if (picture == null) {
-                picture = this.draw(board, key, patch, unit, layer);
+                picture = this.draw(inBoard, key, patch, unit, layer);
             }
             this.drawn.put(key, picture);
         }
@@ -180,7 +185,9 @@ public final class KeptPatches {
         Rectangle at = picture.placed();
         int fromX = at.x - picture.held().x;
         int fromY = at.y - picture.held().y;
-        g2.drawImage(picture.canvas().image(), at.x, at.y, at.x + at.width, at.y + at.height, fromX, fromY,
+        int x = left + at.x;
+        int y = top + at.y;
+        g2.drawImage(picture.canvas().image(), x, y, x + at.width, y + at.height, fromX, fromY,
                 fromX + at.width, fromY + at.height, null);
         g2.setTransform(board);
     }
@@ -406,7 +413,7 @@ public final class KeptPatches {
                 (int) Math.ceil(numbers[index * 3 + 1] + radius + 1) - top);
     }
 
-    /** Where the picture of {@code discs} lies on the device: their box with room for an edge's soft pixels. */
+    /** Where the picture of {@code discs} lies from the board's whole-pixel corner: their box with room for an edge's soft pixels. */
     private static Rectangle placing(AffineTransform board, List<ZoneDraw> discs) {
         float minX = Float.MAX_VALUE;
         float minY = Float.MAX_VALUE;
@@ -466,9 +473,5 @@ public final class KeptPatches {
         g2.draw(union);
         g2.setStroke(stroke);
         layer.lying().ifPresent(lying -> lying.draw(g2, patch, unit));
-    }
-
-    private static double fraction(double value) {
-        return value - Math.floor(value);
     }
 }

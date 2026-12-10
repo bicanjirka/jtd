@@ -35,6 +35,18 @@ class KeptPatchesTest {
         assertThat(inPart).isEqualTo(whole);
     }
 
+    @Test
+    void aKeptPatchFollowsABoardThatMoved() {
+        KeptPatches kept = new KeptPatches();
+        ZonePatchDraw patch = patch(disc(100, 100, 40));
+        paint(kept, patch);
+
+        int[] moved = paint(kept, patch, 129.25, 43.5);
+        int[] fresh = paint(new KeptPatches(), patch, 129.25, 43.5);
+
+        assertThat(moved).isEqualTo(fresh);
+    }
+
     private static ZoneDraw disc(float x, float y, float radius) {
         return new ZoneDraw(x, y, radius, 1f, 0f);
     }
@@ -45,9 +57,14 @@ class KeptPatchesTest {
 
     /** One frame of {@code patch} at a zoom and a board corner that falls inside a pixel, as its pixels. */
     private static int[] paint(KeptPatches kept, ZonePatchDraw patch) {
+        return paint(kept, patch, 5.25, 3.5);
+    }
+
+    /** One frame of {@code patch} with the board's corner at {@code (x, y)}, as its pixels. */
+    private static int[] paint(KeptPatches kept, ZonePatchDraw patch, double x, double y) {
         BufferedImage image = new BufferedImage(640, 440, BufferedImage.TYPE_INT_ARGB_PRE);
         Graphics2D g2 = image.createGraphics();
-        g2.translate(5.25, 3.5);
+        g2.translate(x, y);
         g2.scale(1.5, 1.5);
         kept.paint(g2, patch, UNIT, LAYER);
         g2.dispose();
