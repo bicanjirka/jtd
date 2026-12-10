@@ -66,9 +66,17 @@ final class MobEffects {
         }
     }
 
-    /** Puts the effect on at the length this mob gives it; Backlash landing turns a heal already on. */
+    /**
+     * Puts the effect on at the length this mob gives it; Backlash landing turns a heal already on, and a shield
+     * landing lifts what its traits keep out while one holds.
+     */
     private void applyTimed(Effect incoming, AttackOrigin from, MobObserver observer) {
         this.applyRetimed(incoming, observer);
+        if (incoming.kind() == EffectKind.SHIELD) {
+            this.live.effects().stream().filter(this.admission::shieldKeepsOut).map(Effect::kind).forEach(this.live::consume);
+            this.stats.invalidate();
+            observer.effectsNow(this.live, from);
+        }
         if (incoming.kind() == EffectKind.BACKLASH && this.turnsHeals()) {
             this.live.find(EffectKind.BACKLASH).ifPresent(landed ->
                     this.live.find(EffectKind.HEAL).ifPresent(heal -> {

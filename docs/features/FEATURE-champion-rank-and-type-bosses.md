@@ -558,10 +558,13 @@ skipped. The board grows lighter as they go.
 
 #### Juggernaut
 
+Built, not yet played or tuned.
+
 ✅ Each phase mark raises a Bulwark: an ordinary shield on all sides against both damage types, larger each time (6, 8
 and 10% of full health to start with). Nothing holds the boss while one stands. Hits wear it down; damage over time and
 Shadow pass it, as any shield. When hits break it, the boss is Dazed 5, 7, then 9 s and heals half that Bulwark's size
-over 5 s. A mark reached while a Bulwark still stands adds the new one on top and earns no Daze. It has +25 plating and
+over 5 s. A mark reached while a Bulwark still stands adds the new one on top and earns no Daze of its own: what breaks them all
+earns the first one's, once. Raising one ends a hold already on the boss. It has +25 plating and
 insulation while neither frozen nor Dazed. It is not immune to Daze as its Champion is: anything may
 Daze it while no Bulwark stands.
 

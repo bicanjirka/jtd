@@ -138,7 +138,7 @@ final class EnemyStateFrameBuilder {
 
     static EnemyEggDraw egg(DefinedEnemyMob mob, Set<EffectKind> active, EnemyStatusSpot at, float eggWidth,
                             float eggHeight, int gameTime, float covered) {
-        return active.contains(EffectKind.SHIELD) && covered < 1f
+        return active.contains(EffectKind.SHIELD) && covered < 1f && !BossFrameBuilder.showsShield(mob)
                 ? new EnemyEggDraw(at.x(), at.middle(), eggWidth, eggHeight,
                         Math.max(shieldFlash(mob, gameTime), SignNews.landing(mob, EffectKind.SHIELD, gameTime)), at.seed(),
                         at.seconds(), at.signAlpha() * (1f - covered) * (1f - SignNews.ending(mob, EffectKind.SHIELD)))
@@ -149,7 +149,7 @@ final class EnemyStateFrameBuilder {
     static EnemyBurstDraw shieldPop(DefinedEnemyMob mob, EnemyStatusSpot at, float eggWidth, float eggHeight,
                                     int gameTime) {
         OptionalInt broken = mob.moments().ticksSince(Moment.SHIELD_BROKEN, gameTime);
-        if (EnemyMomentFrameBuilder.within(broken, SHIELD_POP_DURATION_TICKS)) {
+        if (EnemyMomentFrameBuilder.within(broken, SHIELD_POP_DURATION_TICKS) && !BossFrameBuilder.showsShield(mob)) {
             return new EnemyBurstDraw(EnemyBurstLook.SHIELD_POP, at.x(), at.middle(), eggWidth, eggHeight,
                     (float) broken.getAsInt() / SHIELD_POP_DURATION_TICKS, at.seed(), at.signAlpha());
         }

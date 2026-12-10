@@ -8,7 +8,8 @@ import java.util.Locale;
 /** An ability an enemy fires, named for the player. */
 public enum AbilityTerm implements Term {
     BRACE("Brace", "shields itself against physical hits once badly hurt"),
-    BULWARK("Bulwark", "shields itself against magic as it is worn down"),
+    BULWARK("Bulwark", "shields itself as it is worn down"),
+    STAGGER("Stagger", "loses its footing, and gets health back, once hits break its shield"),
     SHIELD_WALL("Shield Wall", "shields the allies near it against physical hits"),
     GUARD("Guard", "shields itself against physical hits, again and again"),
     PARRY("Parry", "shields itself for a moment each time it dodges"),

@@ -65,6 +65,11 @@ final class EffectAdmission {
         return this.ground.getOrDefault(kind, GroundReach.FULL);
     }
 
+    /** Whether its traits keep {@code effect} out while a shield holds on it. */
+    boolean shieldKeepsOut(Effect effect) {
+        return effect.isKeptOffBy(this.shieldedImmunities);
+    }
+
     /** What becomes of an effect that arrives. */
     enum Verdict {
         /** It lands, once {@link #factor timed}. */
@@ -85,7 +90,7 @@ final class EffectAdmission {
             return Verdict.STRUCK_SHIELD;
         }
         boolean keptOut = effect.isKeptOffBy(this.immunities)
-                || shielded && effect.isKeptOffBy(this.shieldedImmunities);
+                || shielded && this.shieldKeepsOut(effect);
         if (underBacklash && this.turnsHeals() && effect.kind() == EffectKind.HEAL) {
             return keptOut ? Verdict.NOTHING : Verdict.STRUCK_HEAL;
         }

@@ -27,6 +27,8 @@ final class EnemyTermPictograms {
             Map.entry("trait.sure_footed", "F M7 3.6H12.6V11.8L18.6 14.2C19.8 14.7 20.4 15.6 20.4 16.8V17.8H7Z ; S M2.6 20.6H21.4"),
             // Unstoppable
             Map.entry("trait.unstoppable", "=effect.unyielding"),
+            // Ramparts: a battlement over its gate
+            Map.entry("trait.ramparts", "F M3 20.6V5H7V8.6H10V5H14V8.6H17V5H21V20.6Z ; K M10.2 20.6V15.4A1.8 1.8 0 0 1 13.8 15.4V20.6Z"),
             // Tempered: a crack that has closed
             Map.entry("trait.tempered", "F M12 2.6L19.4 7V17L12 21.4L4.6 17V7Z ; K M12.8 5.4L10.6 11.2L13.4 12.6L11.2 18.6"),
             // Crust: plates of rock parted by a seam
@@ -35,6 +37,8 @@ final class EnemyTermPictograms {
             Map.entry("ability.brace", "F M12 2.5L20 5.5V11C20 16 16.5 19.8 12 21.5C7.5 19.8 4 16 4 11V5.5Z ; K M10.8 6.4H13.2V13.2H10.8Z ; K O12 16.4 1.4"),
             // Bulwark
             Map.entry("ability.bulwark", "F M5.6 2.8H18.4V14.6C18.4 18.2 15.6 20.6 12 21.6C8.4 20.6 5.6 18.2 5.6 14.6Z ; K M11 5.6H13V18.4H11Z M8 10.8H16V12.8H8Z"),
+            // Stagger: a Bulwark in two
+            Map.entry("ability.stagger", "F M4 2.8H11.2L8.6 8.8L11.8 12.2L9.2 20.6C6 19.2 4 17.2 4 14.6Z ; F M13.8 2.8H20V14.6C20 17.6 17.6 19.8 12.2 21.6L14.6 12.2L11.4 8.8Z"),
             // Shield Wall
             Map.entry("ability.shield_wall", "F M6.4 3.6L10.6 5.2V10.2C10.6 13.6 8.6 15.6 6.4 16.6C4.2 15.6 2.2 13.6 2.2 10.2V5.2Z M17.6 3.6L21.8 5.2V10.2C21.8 13.6 19.8 15.6 17.6 16.6C15.4 15.6 13.4 13.6 13.4 10.2V5.2Z ; K M12 6.2L17.6 8.4V14.4C17.6 18.4 15 20.8 12 22C9 20.8 6.4 18.4 6.4 14.4V8.4Z ; F M12 7.6L16.4 9.4V14.4C16.4 17.6 14.4 19.6 12 20.6C9.6 19.6 7.6 17.6 7.6 14.4V9.4Z"),
             // Guard

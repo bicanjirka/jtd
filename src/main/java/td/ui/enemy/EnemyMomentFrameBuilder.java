@@ -55,7 +55,8 @@ final class EnemyMomentFrameBuilder {
      */
     static CastReleaseDraw release(DefinedEnemyMob mob, float x, float y, float scale, int gameTime, float alpha) {
         Optional<AbilityCast> last = mob.moments().lastAbilityCast();
-        if (last.isEmpty()) {
+        // The turn a cast came with shows it; held still there, its ring would only hang.
+        if (last.isEmpty() || mob.appearance().phase().turnShare() < 1f) {
             return null;
         }
         AbilityCast cast = last.get();

@@ -9,6 +9,11 @@ public sealed interface EffectTemplate permits ShieldTemplate, InvisibleTemplate
 
     Effect toEffect(DamageSink sink);
 
+    /** The same from a caster of {@code healthPoints} of full health, which sizes what it gives as a share of that. */
+    default EffectTemplate sizedFor(int healthPoints) {
+        return this;
+    }
+
     /** The kind this template produces, without building an {@link Effect}. */
     EffectKind kind();
 }

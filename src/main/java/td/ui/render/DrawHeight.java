@@ -29,7 +29,8 @@ enum DrawHeight {
                  EnemyBeltDraw _ -> SIGNAL;
             case EnemyRingDraw ring -> ring.look() == MarkerLook.SELECTION ? SIGNAL : GROUND;
             case BlastGroundDraw _, RingDraw _, ShadowDraw _, WardOutlineDraw _, IceWakeDraw _,
-                 SpellBlastDraw _, LightEdgeDraw _, AuraBreathDraw _, BossLightDraw _, BossWaveDraw _ -> GROUND;
+                 SpellBlastDraw _, LightEdgeDraw _, AuraBreathDraw _, BossLightDraw _, BossWaveDraw _,
+                 CitadelPlanDraw _ -> GROUND;
             // A daze's beads circle over the ice that may enclose the body, as the egg round both does.
             case EnemyEmissionDraw emission -> emission.look() == EnemyEmissionLook.DAZE ? LOW_AIR : STANDING;
             case EnemyFadeDraw _, EnemyTintDraw _,
@@ -37,7 +38,7 @@ enum DrawHeight {
                  ExecutionDraw _, LitEnemyDraw _, CasingDraw _, SteamDraw _, ShellCarryDraw _, MuzzleBlastDraw _,
                  FootDustDraw _, PumpSteamDraw _, EmbersDraw _, TowerDepartDraw _, TowerGlowDraw _, NestDraw _,
                  ZoneStandingDraw _, EnemyHoldDraw _, EnemyHeatDraw _, EnemyRimDraw _, CastGatherDraw _,
-                 FlameDraw _, ShovedDraw _, BossSlabsDraw _ -> STANDING;
+                 FlameDraw _, ShovedDraw _, BossSlabsDraw _, CitadelWallDraw _ -> STANDING;
             case BeamDraw _, TracerDraw _, BulletDraw _, LaserDraw _, CannonballDraw _,
                  SpellOrbDraw _, CurseDraw _, ShockDraw _, HexAuraDraw _, EnemyIceDraw _, EnemyEggDraw _,
                  DoomHeadDraw _ -> LOW_AIR;

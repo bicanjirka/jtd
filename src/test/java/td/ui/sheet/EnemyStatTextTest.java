@@ -8,10 +8,15 @@ import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.effect.ShieldTemplate;
+import td.enemy.Ability;
+import td.enemy.AbilityTerm;
+import td.enemy.ApplyEffectAction;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyDefinition;
 import td.enemy.HurtAgilityTrait;
+import td.enemy.OnceTrigger;
 import td.enemy.Rank;
+import td.enemy.SelfTarget;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.stat.StatWording;
@@ -144,6 +149,20 @@ class EnemyStatTextTest {
                 row -> assertThat(row.value()).isEqualTo("2 towers"));
         assertThat(effectRow(sheet, "effect.cracked", "Next share ends in")).hasValueSatisfying(
                 row -> assertThat(row.value()).isEqualTo("2"));
+    }
+
+    @Test
+    void abilitiesOfOneNameShareAnIconThatSaysWhatEachDoes() {
+        EnemyDefinition definition = EnemyFixtures.simpleDefinition("twice").withAbilities(List.of(guardAfter(10), guardAfter(50)));
+
+        List<SheetIcon> icons = icons(EnemyStatText.preview(EnemyFixtures.liveMob(this.world, definition).inspect(), WORDING), "Traits");
+
+        assertThat(icons).hasSize(1);
+        assertThat(icons.getFirst().tooltip().lines()).filteredOn(SheetLine.Sentence.class::isInstance).hasSize(2);
+    }
+
+    private static Ability guardAfter(int ticks) {
+        return new Ability(AbilityTerm.GUARD, new OnceTrigger(ticks), new ApplyEffectAction(ShieldTemplate.untilBroken(1f), new SelfTarget()));
     }
 
     @Test

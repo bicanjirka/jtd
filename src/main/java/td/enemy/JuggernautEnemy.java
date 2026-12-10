@@ -2,10 +2,13 @@ package td.enemy;
 
 import td.board.BoardMood;
 import td.board.Darkness;
+import td.effect.DazeTemplate;
 import td.effect.EffectKind;
+import td.effect.HealTemplate;
 import td.effect.ShieldTemplate;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * The Juggernaut ({@code juggernaut}): slow and massive, with plating that stops most physical hits; magic walks
@@ -13,7 +16,8 @@ import java.util.List;
  * dodge anything, so crits find it easily until Elite; from Veteran it blinds the towers around it as it dies until the
  * wave is over, wider from Elite; from Elite crits glance off, and as a Champion nothing dazes it and it wards itself
  * against magic twice on the way down, and while a ward holds nothing slows or stops it. Its boss is the Citadel, at
- * half a Champion's pace, which blinds no tower and may be dazed.
+ * half a Champion's pace, which blinds no tower: each phase raises a Bulwark against all damage, and hits that break it
+ * daze the Citadel while it heals.
  */
 final class JuggernautEnemy {
 
@@ -50,6 +54,13 @@ final class JuggernautEnemy {
                         .withoutTrait("dazeProof")
                         .withoutAbility("blast")
                         .withoutAbility("bulwark")
+                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SILENCED)),
+                                IdentifiedTrait.anonymous(new RampartsTrait(25f))))
+                        // Every Bulwark before any stagger, so one raised as another breaks holds off its Daze.
+                        .withAdditionalAbilities(List.of(raised(1, 0.06f), raised(2, 0.08f), raised(3, 0.1f)))
+                        .withAdditionalAbilities(staggered(1, 200, 0.03f))
+                        .withAdditionalAbilities(staggered(2, 280, 0.04f))
+                        .withAdditionalAbilities(staggered(3, 360, 0.05f))
                         .withPhases(Phases.startingIn(BoardMood.calm())
                                 .thenAtHealth(0.75f, BoardMood.dark(Darkness.DIM))
                                 .thenAtHealth(0.5f, BoardMood.dark(Darkness.DARK))
@@ -62,6 +73,19 @@ final class JuggernautEnemy {
         return IdentifiedAbility.named("bulwark", new Ability(AbilityTerm.BULWARK,
                 new HealthThresholdTrigger(healthFraction),
                 new ApplyEffectAction(ShieldTemplate.magicOnlyUntilBroken(1000f), new SelfTarget())).withCast(CastTime.walking(10)));
+    }
+
+    /** The Bulwark the Citadel raises as {@code phase} begins, of {@code healthShare} of its full health. */
+    private static IdentifiedAbility raised(int phase, float healthShare) {
+        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.BULWARK, new PhaseBeganTrigger(phase),
+                new ApplyEffectAction(ShieldTemplate.ofHealthUntilBroken(healthShare), new SelfTarget())));
+    }
+
+    /** What breaking the Bulwark of {@code phase} does to the Citadel: it is Dazed, and gets back a share of its health. */
+    private static List<IdentifiedAbility> staggered(int phase, int dazeTicks, float healthShare) {
+        return Stream.of(new DazeTemplate(dazeTicks), HealTemplate.ofHealth(healthShare, 100))
+                .map(given -> IdentifiedAbility.anonymous(new Ability(AbilityTerm.STAGGER, new ShieldBrokenTrigger(phase),
+                        new ApplyEffectAction(given, new SelfTarget())))).toList();
     }
 
     /** The field of blinded towers it leaves where it dies. */

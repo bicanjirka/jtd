@@ -94,7 +94,7 @@ final class MobAbilities {
             case OnceTrigger _, HealthThresholdTrigger _, KinFallenTrigger _ -> this.casting.awaitFirst(index);
             case TimeSinceLastHitTrigger _, OnDeathTrigger _, OnDodgeTrigger _, OnCriticalHitTakenTrigger _,
                  OnFirstDamageTakenTrigger _, OnFreezeTrigger _, EffectEndedTrigger _, KinFallenNearbyTrigger _,
-                 PhaseBeganTrigger _ -> {
+                 PhaseBeganTrigger _, ShieldBrokenTrigger _ -> {
             }
         }
         MobObserver observer = caster.trace().observer();

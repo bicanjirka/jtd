@@ -522,6 +522,8 @@ public final class DefinedEnemyMob implements EnemyMob {
         } else {
             this.abilities.evaluate(this, this.gameWorld, gameTime);
         }
+        this.life.phase().followShields(this.hasEffect(EffectKind.SHIELD),
+                this.moments.ticksSince(Moment.SHIELD_BROKEN, gameTime).equals(OptionalInt.of(0)));
     }
 
     /** What spirit makes its recovery worth: regeneration restores this many times itself, a shield holds as much. */

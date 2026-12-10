@@ -25,6 +25,8 @@ public final class MobPhase {
     private int reached;
     private int before;
     private boolean begun;
+    private boolean shielded;
+    private int shieldedSince;
     private Optional<PhaseTurn> turning = Optional.empty();
 
     MobPhase(Phases phases, MobHealth health, MobMoments moments) {
@@ -49,6 +51,26 @@ public final class MobPhase {
         }
         this.begun = true;
         this.reached = now;
+    }
+
+    /**
+     * Once per live tick, after its abilities: follows the shields on it. One kept on from its opening phase counts from
+     * the next, since the opening phase is no turn of the fight.
+     *
+     * @param now    whether any holds on it
+     * @param broken whether a hit broke the last of those before
+     */
+    void followShields(boolean now, boolean broken) {
+        boolean newlyOn = !this.shielded || broken || this.shieldedSince == 0;
+        if (now && newlyOn) {
+            this.shieldedSince = this.reached;
+        }
+        this.shielded = now;
+    }
+
+    /** The phase in which the first of the shields on it, or of those last on it, went on; 0 if none has since its first. */
+    public int shieldedSince() {
+        return this.shieldedSince;
     }
 
     /** Whether it fights in phases at all: whether it is a boss that has any. */

@@ -120,10 +120,10 @@ final class AbilityText {
     private static TermText effect(EffectTemplate template) {
         return switch (template) {
             case ShieldTemplate shield -> TermText.of(EffectKind.SHIELD)
-                    .plus(" of " + TermNumbers.number(shield.points()) + against(shield.restrictedTo())
+                    .plus(" of " + size(shield.points(), shield.healthShare()) + against(shield.restrictedTo())
                             + (shield.durationTicks() == Effect.LASTING_TICKS ? " until broken" : lasting(shield.durationTicks())));
             case HealTemplate heal -> TermText.of(EffectKind.HEAL)
-                    .plus(" of " + TermNumbers.number(heal.pointsPerTick() * heal.durationTicks()) + " over "
+                    .plus(" of " + size(heal.pointsPerTick() * heal.durationTicks(), heal.healthShare()) + " over "
                             + seconds(heal.durationTicks()));
             case SprintTemplate sprint -> TermText.of(EffectKind.SPRINTING).plus(lasting(sprint.durationTicks()));
             case SpellproofTemplate spellproof -> TermText.of(EffectKind.SPELLPROOF)
@@ -138,8 +138,14 @@ final class AbilityText {
             case CrackTemplate crack -> TermText.of(EffectKind.CRACKED)
                     .plus(" of " + TermNumbers.number(crack.stacks()) + " stacks" + lasting(EffectKind.CRACKED_TICKS));
             case WitherTemplate wither -> TermText.of(EffectKind.WITHERED).plus(lasting(wither.durationTicks()));
-            case DazeTemplate daze -> TermText.of(EffectKind.DAZED).plus(lasting(daze.durationTicks()));
+            case DazeTemplate daze -> TermText.of(EffectKind.DAZED)
+                    .plus(lasting(daze.durationTicks()) + " before tenacity");
         };
+    }
+
+    /** How much it gives: {@code points}, or a share of its caster's full health. */
+    private static String size(float points, float healthShare) {
+        return healthShare > 0f ? TermNumbers.percent(healthShare) + " of its full health" : TermNumbers.number(points);
     }
 
     private static String against(Optional<DamageType> type) {

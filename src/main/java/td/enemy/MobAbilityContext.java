@@ -73,6 +73,12 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
     }
 
     @Override
+    public OptionalInt brokenShieldPhase() {
+        return isNow(this.caster.moments().ticksSince(Moment.SHIELD_BROKEN, this.gameTime))
+                ? OptionalInt.of(this.caster.appearance().phase().shieldedSince()) : OptionalInt.empty();
+    }
+
+    @Override
     public boolean kinAlive(String definitionId) {
         return this.world.enemies().anyAlive(definitionId, this.caster);
     }
@@ -115,7 +121,8 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
     }
 
     @Override
-    public void applyEffect(EffectTemplate template, EffectTarget target) {
+    public void applyEffect(EffectTemplate authored, EffectTarget target) {
+        EffectTemplate template = authored.sizedFor(this.caster.getMaxHealthPoints());
         int targets = switch (target) {
             case SelfTarget ignored -> {
                 this.caster.applyEffect(template.toEffect(MobAbilityContext::creditNoOne).from(this.source));

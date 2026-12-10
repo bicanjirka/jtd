@@ -132,6 +132,11 @@ final class FakeAbilityContext implements AbilityContext, AbilityActions {
     }
 
     @Override
+    public OptionalInt brokenShieldPhase() {
+        return OptionalInt.empty();
+    }
+
+    @Override
     public boolean kinAlive(String definitionId) {
         return this.kinAlive.contains(definitionId);
     }

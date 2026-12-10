@@ -4,6 +4,7 @@ import td.damage.DamageType;
 import td.economy.StatusTerm;
 import td.effect.EffectKind;
 import td.enemy.AbilityEntry;
+import td.enemy.AbilityTerm;
 import td.enemy.Affix;
 import td.enemy.EnemyInspection;
 import td.enemy.StatRows;
@@ -27,7 +28,9 @@ import td.util.TickRate;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -163,7 +166,7 @@ public final class EnemyStatText {
         return icons;
     }
 
-    /** One icon per trait, dimmed while it does not work, then per ability, each opening its sentence. */
+    /** One icon per trait, dimmed while it does not work, then per ability's term, each opening its sentences. */
     private static List<SheetIcon> entryIcons(List<TraitEntry> traits, List<AbilityEntry> abilities) {
         List<SheetIcon> icons = new ArrayList<>();
         for (int i = 0; i < traits.size(); i++) {
@@ -178,11 +181,11 @@ public final class EnemyStatText {
             icons.add(new SheetIcon(face, TooltipKey.ofTerm("trait", i, entry.term()),
                     TermSheets.of(entry.term(), entry.text(), List.of())));
         }
-        for (int i = 0; i < abilities.size(); i++) {
-            AbilityEntry entry = abilities.get(i);
-            icons.add(new SheetIcon(TermLooks.faceOf(entry.term()), TooltipKey.ofTerm("ability", i, entry.term()),
-                    TermSheets.of(entry.term(), entry.text(), List.of())));
-        }
+        Map<AbilityTerm, List<TermText>> texts = new LinkedHashMap<>();
+        abilities.forEach(entry -> texts.computeIfAbsent(entry.term(), _ -> new ArrayList<>()).add(entry.text()));
+        texts.forEach((term, sentences) -> icons.add(new SheetIcon(TermLooks.faceOf(term), TooltipKey.ofTerm("ability", term),
+                TermSheets.of(term, sentences.getFirst(), sentences.stream().skip(1)
+                        .<SheetLine>map(sentence -> SheetLine.Sentence.of(sentence.asSentence())).toList()))));
         return icons;
     }
 

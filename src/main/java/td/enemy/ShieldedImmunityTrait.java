@@ -4,7 +4,10 @@ import td.effect.EffectKind;
 
 import java.util.Set;
 
-/** {@code kinds} never take hold on this enemy while a shield holds on it; once the shield is gone they land again. */
+/**
+ * {@code kinds} never take hold on this enemy while a shield holds on it, and one raised lifts those already there; once
+ * the shield is gone they land again.
+ */
 public record ShieldedImmunityTrait(TraitTerm term, Set<EffectKind> kinds) implements Trait {
 
     public ShieldedImmunityTrait {

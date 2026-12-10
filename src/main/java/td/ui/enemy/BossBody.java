@@ -17,6 +17,11 @@ interface BossBody {
         return mob.appearance().phase().shown();
     }
 
+    /** Whether it shows the shield on {@code mob} itself, in place of the egg any enemy's is. */
+    default boolean showsShield(DefinedEnemyMob mob) {
+        return false;
+    }
+
     /** What of it lies under the boss, whose foot is at {@code footY}. */
     default List<BossDraw> under(BossFight fight, EnemyStatusSpot at, float footY) {
         return List.of();

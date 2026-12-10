@@ -22,8 +22,10 @@ import java.util.Map;
 final class BossFrameBuilder {
 
     /** The bosses with something of their own round them. */
-    private static final Map<EnemyLook, BossBody> BODIES = Map.of(EnemyLook.MONOLITH, new MonolithFrameBuilder(),
-            EnemyLook.CALDERA, new CalderaFrameBuilder());
+    private static final Map<EnemyLook, BossBody> BODIES = Map.of(
+            EnemyLook.CALDERA, new CalderaFrameBuilder(),
+            EnemyLook.CITADEL, new CitadelFrameBuilder(),
+            EnemyLook.MONOLITH, new MonolithFrameBuilder());
 
     private static final int WAVE_TICKS = MomentLength.SLOW.ticks();
     /** A moment's second wave leaves this much later. */
@@ -114,11 +116,21 @@ final class BossFrameBuilder {
 
     /** Which of its bodies an enemy of {@code look} wears. */
     static int wears(DefinedEnemyMob mob, EnemyLook look) {
-        return BODIES.getOrDefault(look, BossBody.BARE).wears(mob);
+        return bodyOf(look).wears(mob);
+    }
+
+    /** Whether a boss's own body shows the shield on {@code mob}, in place of the egg any enemy's is. */
+    static boolean showsShield(DefinedEnemyMob mob) {
+        return mob.appearance().phase().isFight()
+                && bodyOf(EnemyFrameBuilder.lookFor(mob.definition().archetype())).showsShield(mob);
     }
 
     private BossBody body() {
-        return BODIES.getOrDefault(this.look, BossBody.BARE);
+        return bodyOf(this.look);
+    }
+
+    private static BossBody bodyOf(EnemyLook look) {
+        return BODIES.getOrDefault(look, BossBody.BARE);
     }
 
     /** What a boss that was killed leaves where it fell: its light flaring up and out over the whole board. */

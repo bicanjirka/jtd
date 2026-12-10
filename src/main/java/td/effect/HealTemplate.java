@@ -2,8 +2,27 @@ package td.effect;
 
 import td.damage.DamageUnits;
 
-/** Restores {@code pointsPerTick} points of health every tick for {@code durationTicks}. */
-public record HealTemplate(float pointsPerTick, int durationTicks) implements EffectTemplate {
+/**
+ * Restores {@code pointsPerTick} points of health every tick for {@code durationTicks}.
+ *
+ * @param healthShare the share of its caster's full health it restores over its time, worth nothing until
+ *                    {@link #sizedFor} sizes it
+ */
+public record HealTemplate(float pointsPerTick, float healthShare, int durationTicks) implements EffectTemplate {
+
+    public HealTemplate(float pointsPerTick, int durationTicks) {
+        this(pointsPerTick, 0f, durationTicks);
+    }
+
+    /** Restores {@code share} of its caster's full health in all. */
+    public static HealTemplate ofHealth(float share, int durationTicks) {
+        return new HealTemplate(0f, share, durationTicks);
+    }
+
+    @Override
+    public HealTemplate sizedFor(int healthPoints) {
+        return new HealTemplate(this.pointsPerTick + this.healthShare * healthPoints / this.durationTicks, this.durationTicks);
+    }
 
     @Override
     public Effect toEffect(DamageSink sink) {

@@ -144,6 +144,7 @@ public final class TermLooks {
             case AIRBORNE -> Palette.TRAIT_ICON_AIRBORNE;
             case SURE_FOOTED -> Palette.TRAIT_ICON_SURE_FOOTED;
             case UNSTOPPABLE -> MarkerLook.UNYIELDING;
+            case RAMPARTS -> MarkerLook.SHIELD;
             case TEMPERED -> Palette.TRAIT_ICON_TEMPERED;
             case CRUST -> MarkerLook.SCORCHED;
         }, Palette.TERM_FRAME_TRAIT);
@@ -180,6 +181,7 @@ public final class TermLooks {
             case BOLT, SIDESTEP, SECOND_WIND, HASTE_FIELD, CHARGE, GUST, VENGEANCE, TRAILBLAZER, DROPPED_PARCEL, ALARM_PHEROMONE,
                  UPDRAFT -> MarkerLook.SPRINTING;
             case BLINDING_BURST, THUNDERCLAP, WAIL, DEATH_STING -> MarkerLook.DISRUPTION;
+            case STAGGER -> MarkerLook.DAZED;
             case SPELL_WARD -> MarkerLook.SPELLPROOF;
             case LAST_STAND, COMMAND -> MarkerLook.UNYIELDING;
             case ERUPTION -> MarkerLook.BURN;
