@@ -33,6 +33,11 @@ public record ShieldTemplate(float points, float healthShare, int durationTicks,
         return new ShieldTemplate(0f, share, Effect.LASTING_TICKS, Optional.empty(), false);
     }
 
+    /** A shield of {@code share} of its caster's full health against {@code only} damage, that holds until broken. */
+    public static ShieldTemplate ofHealthUntilBroken(float share, DamageType only) {
+        return new ShieldTemplate(0f, share, Effect.LASTING_TICKS, Optional.of(only), false);
+    }
+
     /** A shield of {@code share} of its caster's full health that nothing goes past until it is broken. */
     public static ShieldTemplate ofHealthAgainstAll(float share) {
         return new ShieldTemplate(0f, share, Effect.LASTING_TICKS, Optional.empty(), true);

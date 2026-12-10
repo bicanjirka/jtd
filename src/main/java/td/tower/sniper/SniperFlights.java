@@ -85,7 +85,7 @@ final class SniperFlights {
      */
     private ShotTrace land(Bullet bullet, ShotChain chain) {
         EnemyMob target = bullet.target();
-        if (target.isDead()) {
+        if (!target.validTarget()) {
             return this.traceOf(bullet, false);
         }
         HitResult hit = this.strike(bullet);

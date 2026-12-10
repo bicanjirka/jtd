@@ -8,12 +8,7 @@ package td.enemy;
  * @param sizeShare   how big each is beside its own definition's body
  * @param apartCells  how far apart along the path they land, half of it ahead of the caster and half behind
  */
-public record SplitAction(String definitionId, float healthShare, float sizeShare, float apartCells) implements AbilityAction {
-
-    @Override
-    public boolean appliesEffects() {
-        return false;
-    }
+public record SplitAction(String definitionId, float healthShare, float sizeShare, float apartCells) implements BirthAction {
 
     @Override
     public boolean breaksApart() {

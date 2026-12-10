@@ -11,7 +11,7 @@ import java.util.Optional;
  * @param aheadCells how far along the caster's path from where it stands they land; {@code 0} at its feet
  */
 public record SpawnEnemiesAction(String definitionId, AbilitySpawnShape shape, boolean consumesSelf,
-                                 Optional<Rank> rank, float aheadCells) implements AbilityAction {
+                                 Optional<Rank> rank, float aheadCells) implements BirthAction {
 
     public SpawnEnemiesAction {
         if (aheadCells < 0f) {
@@ -37,10 +37,5 @@ public record SpawnEnemiesAction(String definitionId, AbilitySpawnShape shape, b
     /** These spawns {@code cells} further along the caster's path than it stands. */
     public SpawnEnemiesAction ahead(float cells) {
         return new SpawnEnemiesAction(this.definitionId, this.shape, this.consumesSelf, this.rank, cells);
-    }
-
-    @Override
-    public boolean appliesEffects() {
-        return false;
     }
 }

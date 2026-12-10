@@ -53,7 +53,7 @@ public final class SniperTells {
 
     /** Whether a mechanic it owns singles out the enemy it aims at now. */
     public boolean huntsItsTarget() {
-        return this.target.get().filter(enemy -> !enemy.isDead())
+        return this.target.get().filter(EnemyMob::validTarget)
                 .filter(enemy -> this.mechanics.all().stream().anyMatch(mechanic -> mechanic.hunts(enemy)))
                 .isPresent();
     }

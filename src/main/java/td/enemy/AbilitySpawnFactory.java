@@ -44,6 +44,17 @@ final class AbilitySpawnFactory {
                 .toList();
     }
 
+    /** Those {@code caster} sends in its place, on the board at once in a row along its path round where it stands. */
+    static List<DefinedEnemyMob> inPlace(GameWorld world, DefinedEnemyMob caster, SendInPlaceAction sending, int gameTime) {
+        List<DefinedEnemyMob> others = build(world, caster, sending.sent(), gameTime);
+        double apart = sending.apartCells() * world.getBoard().scale();
+        double first = -apart * (others.size() - 1) / 2;
+        for (int i = 0; i < others.size(); i++) {
+            others.get(i).shoveAlong(first + i * apart);
+        }
+        return others;
+    }
+
     private static SpawnParameters sized(SpawnParameters spawn, AbilitySpawnShape shape, DefinedEnemyMob caster) {
         return shape.sizedByCaster()
                 ? spawn.withFinalHealth(Math.max(1, Math.round(caster.getMaxHealthPoints() * shape.healthMultiplier())))

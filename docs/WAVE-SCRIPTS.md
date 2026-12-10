@@ -212,6 +212,7 @@ of the script, look like a spacing (`w30`) or be all digits: the catalog refuses
 | `magma`   | Magma (slow, burn-proof; its trail heals)                |
 | `golem`   | Golem (slow, heavily armored; shields itself when hurt)  |
 | `landslideHalf`, `landslideQuarter`, `landslideEighth` | What the Landslide breaks into; each always a Boss, and paying nothing by itself |
+| `orderKnight` | What the Grandmaster sends in its place; a leak loses the level, and it pays nothing when called |
 | `skirmisher` | Skirmisher (nimble: dodges aimed shots)               |
 | `templar` | Templar (magic barely touches it; physical does)         |
 

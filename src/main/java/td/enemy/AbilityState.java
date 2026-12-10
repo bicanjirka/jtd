@@ -75,6 +75,17 @@ public final class AbilityState {
         }
     }
 
+    /** How much of its interval an ability on {@code trigger} has waited, 0 to 1; 0 for one that fires by no interval in {@code phase}. */
+    float waited(AbilityTrigger trigger, int phase) {
+        return switch (trigger) {
+            case PeriodicTrigger every when every.runsIn(phase) -> 1f - (float) this.ticksRemaining / every.intervalTicks();
+            case PeriodicTrigger _, OnceTrigger _, HealthThresholdTrigger _, OnDeathTrigger _, TimeSinceLastHitTrigger _,
+                 OnCriticalHitTakenTrigger _, OnFirstDamageTakenTrigger _, OnDodgeTrigger _, KinFallenTrigger _,
+                 OnFreezeTrigger _, EffectEndedTrigger _, KinFallenNearbyTrigger _, PhaseBeganTrigger _,
+                 ShieldBrokenTrigger _, CandlesLitTrigger _ -> 0f;
+        };
+    }
+
     AttackOrigin source() {
         return this.source;
     }

@@ -1,17 +1,22 @@
 package td.enemy;
 
 /**
- * What an {@link Ability} does when it fires: apply an effect, spawn enemies, break apart, leave a zone, shove its
+ * What an {@link Ability} does when it fires: apply an effect, bring others onto the board, leave a zone, shove its
  * allies, restore (rewind or cleanse), or freeze towers.
  */
-public sealed interface AbilityAction permits ApplyEffectAction, SpawnEnemiesAction, LeaveZoneAction, ShoveAlliesAction, RestoringAction,
-        FreezeTowersAction, SplitAction {
+public sealed interface AbilityAction permits ApplyEffectAction, BirthAction, LeaveZoneAction, ShoveAlliesAction, RestoringAction,
+        FreezeTowersAction {
 
     /** Whether it puts an effect on the caster or on others. */
     boolean appliesEffects();
 
     /** Whether its caster breaks apart by it. */
     default boolean breaksApart() {
+        return false;
+    }
+
+    /** Whether others take its caster's place by it. */
+    default boolean sendsInPlace() {
         return false;
     }
 

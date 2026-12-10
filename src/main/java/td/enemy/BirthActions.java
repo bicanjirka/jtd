@@ -8,4 +8,7 @@ public interface BirthActions {
 
     /** Breaks this mob, as it dies, into what {@code split} names. */
     void split(SplitAction split);
+
+    /** Sends what {@code sending} names in this mob's place, which is away until they have ended. */
+    void sendInPlace(SendInPlaceAction sending);
 }

@@ -16,6 +16,7 @@ import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.enemy.Ability;
+import td.enemy.AbilitySpawnShape;
 import td.enemy.AbilityTerm;
 import td.enemy.AdaptiveResist;
 import td.enemy.BodyArchetype;
@@ -27,9 +28,11 @@ import td.enemy.EnemyMob;
 import td.enemy.EnemyObservation;
 import td.enemy.IdentifiedTrait;
 import td.enemy.OnceTrigger;
+import td.enemy.PeriodicTrigger;
 import td.enemy.Rank;
 import td.enemy.RankGrowth;
 import td.enemy.RankedEnemy;
+import td.enemy.SendInPlaceAction;
 import td.enemy.SpawnEnemiesAction;
 import td.fixtures.BoardFixtures;
 import td.fixtures.CapturedLog;
@@ -779,6 +782,24 @@ class GameEngineTest {
         assertThat(engine.getGameWorld().economy().getScore()).isEqualTo(scoreBefore + 7);
         assertThat(engine.getGameWorld().economy().getCredits()).isEqualTo(creditsAfterBuild + 7);
         assertThat(engine.isWaveReady()).isTrue(); // 2nd wave exists -> ready to start it
+    }
+
+    @Test
+    void aRoundStaysOpenForAnEnemyThatIsAwayWhenAllInItsPlaceAreDead() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        EnemyMob master = spawnOnly(engine, EnemyFixtures.simpleDefinition("master").withAbilities(List.of(
+                new Ability(AbilityTerm.GUARD, new PeriodicTrigger(1), new SendInPlaceAction(
+                        new SpawnEnemiesAction("weakling", AbilitySpawnShape.normal(), false), 1f, 0f)))));
+        engine.getGameWorld().getEnemyCatalog().register(WEAKLING);
+        engine.doTick(1);
+        EnemyMob[] withItsStandIn = engine.getGameWorld().enemies().getEnemies();
+        withItsStandIn[1].doDamage(Damage.physical(Integer.MAX_VALUE / 2));
+
+        engine.doTick(2);
+
+        assertThat(withItsStandIn).hasSize(2);
+        assertThat(master.isDead()).isFalse();
+        assertThat(engine.outcome().isOver()).isFalse();
     }
 
     @Test

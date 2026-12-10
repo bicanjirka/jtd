@@ -19,6 +19,7 @@ public final class EnemySelection {
     /** A click this close to a body's edge, relative to its radius, still picks it. */
     private static final float CLICK_RADIUS_FACTOR = 1.5f;
     private static final float MIN_CLICK_RADIUS = 12f;
+    private static final EnemyMobVisitor<DefinedEnemyMob> AS_DEFINED = mob -> mob;
     private static final Request NONE = new Request.None();
 
     private final AtomicReference<Request> pending = new AtomicReference<>(NONE);
@@ -59,7 +60,7 @@ public final class EnemySelection {
         Optional<EnemyMob> nearest = Optional.empty();
         double nearestDistance2 = Double.MAX_VALUE;
         for (EnemyMob mob : roster) {
-            if (mob.isDead() || mob.isInactive()) {
+            if (mob.isDead() || mob.isInactive() || mob.accept(AS_DEFINED).appearance().errand().isAway()) {
                 continue;
             }
             double dx = mob.getX() - x;

@@ -13,7 +13,8 @@ import java.util.List;
  * shrug off some of a freeze. From Elite it braces against physical hits once badly hurt and lays mines along its path
  * that shield the first enemy to step on them. As a Champion its suit adapts to whichever damage type the level deals
  * most, nothing dazes it, and it calls Squires to hold the line: a ladder of their own, at its rank, because a Knight that reinforces with
- * Knights would be a spawn cycle. Its boss is the Grandmaster, at half a Champion's pace.
+ * Knights would be a spawn cycle. Its boss is the Grandmaster, at half a Champion's pace: it gives its place to
+ * Knights of its order, for the same reason a ladder of their own, and comes back where the last of them falls.
  */
 final class KnightEnemy {
 
@@ -48,12 +49,13 @@ final class KnightEnemy {
                 .thenBoss(240, e -> e
                         .withDisplayName("Knight, the Grandmaster")
                         .withArchetype(BodyArchetype.GRANDMASTER)
-                        .withHealthAndPrice(4000, 80)
+                        .withHealthAndPrice(8000, 80)
                         .withBaseSpeed(0.64f)
                         .withoutTrait("adaptiveArmor")
                         .withoutAbility("brace")
                         .withoutAbility("callSquires")
                         .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SILENCED))))
+                        .withAdditionalAbilities(List.of(sendOrder(3, 0.08f, 0, 0), sendOrder(5, 0.096f, 1, 1)))
                         .withPhases(Phases.startingIn(BoardMood.dark(Darkness.DIM))
                                 .thenAtHealth(0.5f, BoardMood.dark(Darkness.BLACK))))
                 .build());
@@ -65,6 +67,24 @@ final class KnightEnemy {
                                 .withPlating(8f),
                         RankGrowth.stepped(17, 57, 147, 450).paying(1, 1, 1, 1))
                 .build());
+        catalog.register(RankedEnemy
+                .startingAt(EnemyDefinition.of("orderKnight", "Knight of the Order", 91, 1, 1.28f, BodyArchetype.SQUARE)
+                                .withDescription("Runs for the exit in the Grandmaster's place.")
+                                .withStats(100f, 100f, 10f, 0f, 5f, 100f, 100f, 20f)
+                                .withLivesOnLeak(EnemyDefinition.ALL_LIVES),
+                        RankGrowth.stepped(157, 381, 808, 3431).paying(1, 1, 1, 1))
+                .build());
+    }
+
+    /**
+     * In its phases {@code first} to {@code last} the Grandmaster gives its place to {@code knights} of its order, each
+     * of {@code health} of its full health.
+     */
+    private static IdentifiedAbility sendOrder(int knights, float health, int first, int last) {
+        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.THE_ORDER,
+                new PeriodicTrigger(Math.round(8 * TickRate.TICKS_PER_SECOND)).inPhases(first, last),
+                new SendInPlaceAction(new SpawnEnemiesAction("orderKnight", new AbilitySpawnShape(knights, 0.0).withCastersHealth(health).unpaid(),
+                        false).atRank(Rank.CHAMPION), 0.7f, 0.15f)));
     }
 
     /** Squires on a timer, so they pay nothing. */

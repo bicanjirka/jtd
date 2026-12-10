@@ -102,8 +102,13 @@ class BuiltInEnemiesTest {
                     world.enemies().add(mob);
 
                     live(world, 1, LIFETIME_TICKS);
+                    // One that others fight in place of is back once they have fallen.
+                    for (EnemyMob other : world.enemies().getEnemies()) {
+                        other.doDamage(LETHAL);
+                    }
+                    live(world, LIFETIME_TICKS + 1, LIFETIME_TICKS + 1);
                     mob.doDamage(LETHAL);
-                    live(world, LIFETIME_TICKS + 1, 2 * LIFETIME_TICKS);
+                    live(world, LIFETIME_TICKS + 2, 2 * LIFETIME_TICKS);
 
                     assertThat(mob.isDead()).as(id + " at " + rank).isTrue();
                 }
@@ -113,8 +118,7 @@ class BuiltInEnemiesTest {
 
     private static Optional<String> spawnedId(AbilityAction action) {
         return switch (action) {
-            case SpawnEnemiesAction spawn -> Optional.of(spawn.definitionId());
-            case SplitAction split -> Optional.of(split.definitionId());
+            case BirthAction birth -> Optional.of(birth.definitionId());
             case ApplyEffectAction ignored -> Optional.empty();
             case LeaveZoneAction ignored -> Optional.empty();
             case ShoveAlliesAction ignored -> Optional.empty();

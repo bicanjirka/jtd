@@ -150,7 +150,7 @@ public record EnemyDefinition(
                 case RadiusTarget radiusTarget -> Optional.of(new SupportAura(apply.template().kind(), radiusTarget.radiusCells()));
                 case SelfTarget _, TwinTarget _ -> Optional.empty();
             };
-            case SpawnEnemiesAction _, SplitAction _ -> Optional.empty();
+            case BirthAction _ -> Optional.empty();
             case LeaveZoneAction ignored -> Optional.empty();
             case ShoveAlliesAction ignored -> Optional.empty();
             case RewindAction rewind -> switch (rewind.target()) {

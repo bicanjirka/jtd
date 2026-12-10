@@ -129,8 +129,7 @@ public final class EnemyCatalog {
 
     private void walkAction(AbilityAction action, Set<String> visiting) {
         switch (action) {
-            case SpawnEnemiesAction spawn -> this.walkSpawned(spawn.definitionId(), visiting);
-            case SplitAction split -> this.walkSpawned(split.definitionId(), visiting);
+            case BirthAction birth -> this.walkSpawned(birth.definitionId(), visiting);
             case ApplyEffectAction ignored -> {
             }
             case LeaveZoneAction ignored -> {

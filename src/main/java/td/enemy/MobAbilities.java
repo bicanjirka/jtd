@@ -41,6 +41,18 @@ final class MobAbilities {
         return this.candles;
     }
 
+    /** How near the one that sends others in its mob's place in {@code phase} is to it, 0 to 1; 0 if none does. */
+    float leaving(int phase) {
+        for (int i = 0; i < this.abilities.size(); i++) {
+            Ability ability = this.abilities.get(i);
+            float waited = ability.action().sendsInPlace() ? this.states.get(i).waited(ability.trigger(), phase) : 0f;
+            if (waited > 0f) {
+                return waited;
+            }
+        }
+        return 0f;
+    }
+
     /** Whether it stands still to cast. */
     boolean isFocused() {
         return this.casting.isFocused();

@@ -3,6 +3,7 @@ package td.balance;
 import td.GameEngine;
 import td.enemy.Ability;
 import td.enemy.ApplyEffectAction;
+import td.enemy.BirthAction;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
 import td.enemy.FreezeTowersAction;
@@ -10,8 +11,6 @@ import td.enemy.LeaveZoneAction;
 import td.enemy.Rank;
 import td.enemy.RestoringAction;
 import td.enemy.ShoveAlliesAction;
-import td.enemy.SpawnEnemiesAction;
-import td.enemy.SplitAction;
 import td.level.LevelDefinition;
 import td.util.RandomSource;
 import td.wave.Wave;
@@ -43,8 +42,7 @@ public final class LevelKinds {
             for (Rank rank : Rank.values()) {
                 for (Ability ability : catalog.get(id, rank).abilities()) {
                     switch (ability.action()) {
-                        case SpawnEnemiesAction spawn -> spawned.add(spawn.definitionId());
-                        case SplitAction split -> spawned.add(split.definitionId());
+                        case BirthAction birth -> spawned.add(birth.definitionId());
                         case ApplyEffectAction _ -> {
                         }
                         case LeaveZoneAction _ -> {

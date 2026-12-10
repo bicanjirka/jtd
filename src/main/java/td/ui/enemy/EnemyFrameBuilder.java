@@ -383,6 +383,9 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             this.addIfAny(this.overlayDraws, EnemyMomentFrameBuilder.release(mob, (float) mob.getX(), middle, scale,
                     this.gameTime, 1f));
             this.addAll(new BossFrameBuilder(mob, look, this.gameTime, this.interpolationAlpha).fallen());
+        } else if (mob.appearance().errand().isAway()) {
+            this.foot = (float) mob.getY();
+            this.addAll(new BossFrameBuilder(mob, look, this.gameTime, this.interpolationAlpha).away(this.animationSeconds));
         } else if (!mob.isInactive() && !mob.appearance().phase().isUnborn()) {
             this.liveBody(look, mob, scale, supportAura);
         }

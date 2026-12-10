@@ -53,6 +53,9 @@ enum DrawHeight {
             case BossDebrisDraw debris -> debris.out() < 1f ? HIGH_AIR : GROUND;
             case MonolithDraw monolith -> monolith.piece() == MonolithDraw.Piece.TAKEN ? HIGH_AIR : GROUND;
             case VigilPanesDraw _ -> STANDING;
+            case GrandmasterBoardDraw _, GrandmasterFieldDraw _ -> GROUND;
+            case GrandmasterPlatesDraw _ -> STANDING;
+            case GrandmasterBannerDraw _, GrandmasterPieceDraw _ -> LOW_AIR;
             case VigilWindowDraw _, VigilNightDraw _ -> GROUND;
             case VigilCandlesDraw candles -> candles.behind() ? GROUND : STANDING;
             case VigilDraw vigil -> switch (vigil.piece()) {

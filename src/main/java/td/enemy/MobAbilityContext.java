@@ -322,16 +322,15 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
 
     @Override
     public void spawnEnemies(SpawnEnemiesAction spawn) {
-        EnemySpawner roster = this.world.enemies();
         List<DefinedEnemyMob> built = AbilitySpawnFactory.build(this.world, this.caster, spawn, this.gameTime);
         this.released(spawn, 0f);
         for (DefinedEnemyMob spawned : built) {
             if (spawn.consumesSelf()) {
                 this.caster.markHatched();
                 this.caster.moments().lastAbilityCast().ifPresent(spawned.moments()::inherit);
-                roster.replace(this.caster, spawned);
+                this.world.enemies().replace(this.caster, spawned);
             } else {
-                roster.add(spawned);
+                this.world.enemies().add(spawned);
             }
         }
         if (this.caster.isObserved()) {
@@ -345,6 +344,20 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
         bodies.forEach(this.world.enemies()::add);
         if (this.caster.isObserved()) {
             this.passObservationOn(bodies, false);
+        }
+    }
+
+    @Override
+    public void sendInPlace(SendInPlaceAction sending) {
+        // A dying caster's abilities are asked once more, and one that is dead comes back from nowhere.
+        if (this.caster.isDead()) {
+            return;
+        }
+        List<DefinedEnemyMob> others = AbilitySpawnFactory.inPlace(this.world, this.caster, sending, this.gameTime);
+        others.forEach(this.world.enemies()::add);
+        this.caster.appearance().errand().begin(others, sending.shieldShare());
+        if (this.caster.isObserved()) {
+            this.passObservationOn(others, false);
         }
     }
 

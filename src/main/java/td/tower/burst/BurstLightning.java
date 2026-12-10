@@ -96,7 +96,7 @@ final class BurstLightning {
                         && (run.spec().revisits() || !run.struck(enemy)))
                 .toList();
         Optional<EnemyMob> next = new NearestSelector(from.x(), from.y()).selectFrom(near)
-                .or(() -> current.filter(stay -> run.spec().revisits() && !stay.isDead()));
+                .or(() -> current.filter(stay -> run.spec().revisits() && stay.validTarget()));
         next.ifPresent(to -> this.strikes.hops.add(new PendingHop(new Hop(from, to,
                 ShotFlight.lasting(this.clock.now(), HOP_TICKS)), run)));
     }
@@ -106,7 +106,7 @@ final class BurstLightning {
         Hop hop = pending.hop();
         EnemyMob target = hop.to();
         ArcRun run = pending.run();
-        if (target.isDead()) {
+        if (!target.validTarget()) {
             return;
         }
         TowerStats stats = run.stats();

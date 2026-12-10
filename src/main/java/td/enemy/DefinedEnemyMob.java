@@ -295,7 +295,9 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     @Override
     public void applyEffect(Effect effect, AttackOrigin from) {
-        this.effects.apply(effect, from, this.trace.observer());
+        if (!this.life.errand().isAway()) {
+            this.effects.apply(effect, from, this.trace.observer());
+        }
     }
 
     /** The share of its authored time the next freeze would last, while the time already spent frozen tells. */
@@ -393,7 +395,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         return this.stats.live().activeKinds();
     }
 
-    /** Spawned, on the board and alive. */
+    /** Spawned, on the board, alive and not away. */
     public boolean validTarget() {
         return this.life.isReachable();
     }
@@ -483,7 +485,7 @@ public final class DefinedEnemyMob implements EnemyMob {
     }
 
     /**
-     * Counts down the spawn delay; for a live mob resolves effects, moves and evaluates abilities;
+     * Counts down the spawn delay; for a live mob that is not away resolves effects, moves and evaluates abilities;
      * on the tick its death is captured, evaluates abilities once more. A damage-over-time kill
      * skips movement.
      */
@@ -503,6 +505,9 @@ public final class DefinedEnemyMob implements EnemyMob {
                 this.abilities.evaluate(this, this.gameWorld, gameTime);
                 this.trace.end(this.life.fate() == EnemyInspection.Fate.LEAKED ? "leaked" : "killed");
             }
+            return;
+        }
+        if (this.life.keepsAway(this, gameTime)) {
             return;
         }
         // Read before tick(): an effect in its last tick must still slow this tick's movement.

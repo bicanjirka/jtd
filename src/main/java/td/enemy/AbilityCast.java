@@ -27,7 +27,7 @@ public record AbilityCast(CastFamily family, Optional<EffectKind> gives, float r
         return switch (action) {
             case ApplyEffectAction apply -> Optional.of(apply.template().kind());
             case LeaveZoneAction zone -> zone.kind().gives();
-            case SpawnEnemiesAction _, SplitAction _, ShoveAlliesAction _, RestoringAction _, FreezeTowersAction _ ->
+            case BirthAction _, ShoveAlliesAction _, RestoringAction _, FreezeTowersAction _ ->
                     Optional.empty();
         };
     }

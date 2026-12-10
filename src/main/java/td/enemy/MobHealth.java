@@ -1,6 +1,7 @@
 package td.enemy;
 
 import td.damage.Damage;
+import td.damage.DamageMix;
 import td.util.ThreadConfined;
 import td.util.TickRate;
 
@@ -19,7 +20,9 @@ final class MobHealth {
     private final int[] history = new int[RewindAction.LONGEST_TICKS / SAMPLE_TICKS + 1];
 
     private int current;
-    private long damageTaken;
+    // By type in fields of their own: a landed hit makes no record.
+    private long physicalTaken;
+    private long magicTaken;
     // The part of a heal too small to land as a whole unit this tick; paid out once it adds up.
     private float regenCarry;
     private int samples;
@@ -42,7 +45,12 @@ final class MobHealth {
     }
 
     long damageTaken() {
-        return this.damageTaken;
+        return this.physicalTaken + this.magicTaken;
+    }
+
+    /** {@link #damageTaken()} by its type. */
+    DamageMix taken() {
+        return new DamageMix(this.physicalTaken, this.magicTaken);
     }
 
     boolean depleted() {
@@ -53,7 +61,10 @@ final class MobHealth {
     Damage lose(Damage hit) {
         Damage landed = hit.cappedAt(this.current);
         this.current -= landed.amount();
-        this.damageTaken += landed.amount();
+        switch (landed.type()) {
+            case PHYSICAL -> this.physicalTaken += landed.amount();
+            case MAGIC -> this.magicTaken += landed.amount();
+        }
         return landed;
     }
 

@@ -136,8 +136,8 @@ public final class MobMoments {
     }
 
     /**
-     * What can happen to a mob at a tick. All but {@link #PHASE_BEGAN}, {@link #CANDLES_LIT}, {@link #ABILITY_SPAWN} and
-     * {@link #SHOVED} are captured on the mob's next tick.
+     * What can happen to a mob at a tick. All but {@link #PHASE_BEGAN}, {@link #CANDLES_LIT}, {@link #ABILITY_SPAWN},
+     * {@link #CAME_BACK} and {@link #SHOVED} are captured on the mob's next tick.
      */
     public enum Moment {
         DAMAGE_TAKEN,
@@ -160,6 +160,8 @@ public final class MobMoments {
         CANDLES_LIT,
         /** Never stamped on a mob that came from a wave. */
         ABILITY_SPAWN,
+        /** It came back from where it was away, those it sent in its place having ended. */
+        CAME_BACK,
         /** An ally's gust carried it along its path; stamped on the caster's tick. */
         SHOVED
     }

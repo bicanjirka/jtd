@@ -132,7 +132,7 @@ final class BurstHexes {
             }
             curses.set(i, pending.unforking());
             EnemyMob target = pending.curse().target();
-            if (target.isDead()) {
+            if (!target.validTarget()) {
                 continue;
             }
             ShotFlight flight = pending.curse().flight();
@@ -152,7 +152,7 @@ final class BurstHexes {
         }
     }
 
-    /** Every curse that arrives now takes hold; one whose enemy died is lost. */
+    /** Every curse that arrives now takes hold; one whose enemy is gone is lost. */
     void landArrived(HexSpec hexes) {
         Arrivals.takeDue(this.cursing.curses, curse -> curse.curse().flight().landsAt(), this.clock.now())
                 .forEach(curse -> this.landCurse(curse, hexes));
@@ -160,7 +160,7 @@ final class BurstHexes {
 
     private void landCurse(PendingCurse pending, HexSpec hexes) {
         EnemyMob target = pending.curse().target();
-        if (target.isDead()) {
+        if (!target.validTarget()) {
             return;
         }
         Hex hex = pending.hex();

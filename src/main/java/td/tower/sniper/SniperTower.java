@@ -139,7 +139,7 @@ public final class SniperTower implements TowerKind {
         this.aim.advance();
         this.flights.landArrived();
         boolean ready = this.fight.clock.isReady();
-        if (ready || this.fight.target.filter(enemy -> !enemy.isDead()).isEmpty()) {
+        if (ready || this.fight.target.filter(EnemyMob::validTarget).isEmpty()) {
             this.fight.target = this.sights.findEnemy();
         }
         this.site.turn(this.turretAim, this.fight.target);

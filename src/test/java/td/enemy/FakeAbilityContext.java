@@ -178,6 +178,11 @@ final class FakeAbilityContext implements AbilityContext, AbilityActions {
     }
 
     @Override
+    public void sendInPlace(SendInPlaceAction sending) {
+        throw new UnsupportedOperationException("no test of a trigger sends others in its caster's place");
+    }
+
+    @Override
     public void spawnEnemies(SpawnEnemiesAction spawn) {
         this.spawnCalls.add(new SpawnCall(spawn.definitionId(), spawn.shape(), spawn.consumesSelf()));
     }

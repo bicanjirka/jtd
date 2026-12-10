@@ -135,6 +135,7 @@ public final class TermLooks {
     private static TermLook trait(TraitTerm term) {
         return new TermLook(switch (term) {
             case REGENERATION -> Palette.TRAIT_ICON_REGENERATION;
+            case STEPPED_BACK -> Palette.TERM_SPAWN;
             case ADRENALINE -> Palette.TRAIT_ICON_HURT_SPEED;
             case FOOTWORK -> MarkerLook.EN_GARDE;
             case QUICKSTEP -> MarkerLook.SPRINTING;
@@ -193,7 +194,7 @@ public final class TermLooks {
             case BRITTLE, TORPOR, FROZEN_BREATH, WHITEOUT -> Palette.FREEZE_CRYSTAL;
             case FADE, SHROUD, PHASE, VANISH, TOTALITY -> MarkerLook.INVISIBLE;
             case REINFORCE, SWARM, BROOD, SPLIT, LAY_EGG, HATCH, PUPATE, BOND, REFORGE, MIRROR_IMAGE, SIGNAL_AHEAD,
-                 FROZEN_SIGNAL -> Palette.TERM_SPAWN;
+                 FROZEN_SIGNAL, THE_ORDER -> Palette.TERM_SPAWN;
         }, Palette.TERM_FRAME_ABILITY);
     }
 

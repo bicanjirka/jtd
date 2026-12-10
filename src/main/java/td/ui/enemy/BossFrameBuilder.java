@@ -25,6 +25,7 @@ final class BossFrameBuilder {
     private static final Map<EnemyLook, BossBody> BODIES = Map.ofEntries(
             Map.entry(EnemyLook.CALDERA, new CalderaFrameBuilder()),
             Map.entry(EnemyLook.CITADEL, new CitadelFrameBuilder()),
+            Map.entry(EnemyLook.GRANDMASTER, new GrandmasterFrameBuilder()),
             Map.entry(EnemyLook.LANDSLIDE, new LandslideFrameBuilder()),
             Map.entry(EnemyLook.LONG_WINTER, new LongWinterFrameBuilder()),
             Map.entry(EnemyLook.MONOLITH, new MonolithFrameBuilder()),
@@ -125,6 +126,13 @@ final class BossFrameBuilder {
             return List.of();
         }
         return this.body().before(this.fight, at, footY);
+    }
+
+    /** What shows of a boss that is off the board until those it sent in its place have ended. */
+    List<BossDraw> away(float seconds) {
+        return this.mob.appearance().phase().isFight() ? this.body().before(this.fight,
+                EnemyStatusSpot.of((float) this.mob.getX(), (float) this.mob.getY(), 0f, 1f).seenAt(seconds, 1f), (float) this.mob.getY())
+                : List.of();
     }
 
     /** Which of its bodies an enemy of {@code look} wears. */

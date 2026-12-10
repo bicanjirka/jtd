@@ -38,7 +38,7 @@ public enum CastFamily {
     public static CastFamily of(AbilityAction action) {
         return switch (action) {
             case ApplyEffectAction apply -> of(apply.template());
-            case SpawnEnemiesAction _, SplitAction _ -> SUMMON;
+            case BirthAction _ -> SUMMON;
             case ShoveAlliesAction _ -> SHOVE;
             case RewindAction _ -> REWIND;
             case CleanseAction _ -> HEAL;

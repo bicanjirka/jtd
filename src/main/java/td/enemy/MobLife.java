@@ -1,11 +1,12 @@
 package td.enemy;
 
+import td.damage.DamageMix;
 import td.enemy.EnemyInspection.Fate;
 import td.enemy.MobMoments.Moment;
 import td.util.ThreadConfined;
 
 /**
- * Where one mob is in its life: waiting out its spawn delay, live on or off the board, or dead and fading, and what
+ * Where one mob is in its life: waiting out its spawn delay, live on or off the board or away from it, or dead and fading, and what
  * became of it. It enters when its delay runs out, and its end goes to the roster once, as the death moment its fade
  * and what fires on death follow.
  */
@@ -16,6 +17,8 @@ final class MobLife {
     private final MobMoments moments;
     private final MobPhase phase;
     private final MobFight fight;
+    private final MobErrand errand;
+    private final MobHealth health;
 
     private Stage stage;
     private Fate fate = Fate.ALIVE;
@@ -28,8 +31,10 @@ final class MobLife {
     MobLife(long id, EnemyDefinition definition, SpawnParameters spawn, EnemyRoster roster, MobMoments moments, MobHealth health) {
         this.roster = roster;
         this.moments = moments;
+        this.health = health;
         this.phase = new MobPhase(definition.phases(), health, moments, spawn.split().map(SplitBirth::phase).orElse(0));
         this.fight = MobFight.of(id, definition, spawn, roster);
+        this.errand = MobErrand.of(definition.abilities());
         this.delay = spawn.delayTicks();
         // From the rounded tick count, not the slot position: a fractional delay can round to zero
         // ticks, and an inactive mob with no delay to count down would never activate.
@@ -47,6 +52,21 @@ final class MobLife {
         return this.fight;
     }
 
+    /** Those it sends in its place, while whom it is away: a live mob that is nowhere, which the roster keeps counting. */
+    MobErrand errand() {
+        return this.errand;
+    }
+
+    /** Whether {@code mob}, whose life this is, is away through this tick. */
+    boolean keepsAway(DefinedEnemyMob mob, int gameTime) {
+        return this.errand.keepsAway(mob, this.roster, gameTime);
+    }
+
+    /** The damage that has reached its health. */
+    DamageMix taken() {
+        return this.health.taken();
+    }
+
     boolean isWaiting() {
         return this.stage == Stage.WAITING;
     }
@@ -55,9 +75,9 @@ final class MobLife {
         return this.stage == Stage.DEAD;
     }
 
-    /** Spawned, on the board and alive. */
+    /** Spawned, on the board, alive and not away. */
     boolean isReachable() {
-        return this.stage == Stage.LIVE && this.onBoard;
+        return this.stage == Stage.LIVE && this.onBoard && !this.errand.isAway();
     }
 
     boolean isOnBoard() {

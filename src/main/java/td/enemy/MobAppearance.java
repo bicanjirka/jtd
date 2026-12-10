@@ -2,6 +2,7 @@ package td.enemy;
 
 import td.board.BoardGeometry;
 import td.damage.AttackOrigin;
+import td.damage.DamageMix;
 import td.effect.ActiveEffects;
 import td.effect.EffectKind;
 import td.effect.IceKind;
@@ -49,6 +50,21 @@ public final class MobAppearance {
     /** The candles it keeps, if any. */
     public MobCandles candles() {
         return this.abilities.candles();
+    }
+
+    /** Those it sends in its place, and whether it is away on account of them. */
+    public MobErrand errand() {
+        return this.life.errand();
+    }
+
+    /** The damage that has reached its health. */
+    public DamageMix taken() {
+        return this.life.taken();
+    }
+
+    /** How near it is to sending others in its place, 0 to 1 as it does; 0 for a mob that never does. */
+    public float leaving() {
+        return this.abilities.leaving(this.phase().reached());
     }
 
     /** Which phase of its fight it shows, if it is a boss. */

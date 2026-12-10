@@ -81,13 +81,7 @@ final class AbilityText {
                     + cut.most() + ", for " + seconds(cut.ticks()) + "; a tower cut off neither turns nor acts");
             case FreezeNearAction freeze -> TermText.of("ices over every tower within " + TermNumbers.cells(freeze.radiusCells())
                     + " for " + seconds(freeze.ticks()) + ICED_OVER);
-            case SplitAction split -> TermText.of("breaks in two: " + words.enemyName().apply(split.definitionId()) + " twice over, each with "
-                    + TermNumbers.percent(split.healthShare()) + " of its health; only the last body of the fight to be killed"
-                    + " pays and scores");
-            case SpawnEnemiesAction spawn -> spawn.consumesSelf()
-                    ? TermText.of("turns into " + words.enemyName().apply(spawn.definitionId()))
-                    : TermText.of("calls " + spawn.shape().members() + " " + words.enemyName().apply(spawn.definitionId())
-                            + (spawn.aheadCells() > 0f ? ", " + TermNumbers.cells(spawn.aheadCells()) + " ahead" : ""));
+            case BirthAction birth -> BirthText.of(birth, words.enemyName().apply(birth.definitionId()));
         };
     }
 

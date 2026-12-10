@@ -27,7 +27,7 @@ interface BossBody {
         return List.of();
     }
 
-    /** What of it stands before the boss, whose foot is at {@code footY}. */
+    /** What of it stands before the boss, whose foot is at {@code footY}; all that shows of one that is off the board. */
     default List<BossDraw> before(BossFight fight, EnemyStatusSpot at, float footY) {
         return List.of();
     }

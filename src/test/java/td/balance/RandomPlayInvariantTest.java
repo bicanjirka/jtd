@@ -11,6 +11,7 @@ import td.enemy.FreezeTowersAction;
 import td.enemy.LeaveZoneAction;
 import td.enemy.Rank;
 import td.enemy.RestoringAction;
+import td.enemy.SendInPlaceAction;
 import td.enemy.ShoveAlliesAction;
 import td.enemy.SpawnEnemiesAction;
 import td.enemy.SplitAction;
@@ -100,6 +101,11 @@ class RandomPlayInvariantTest {
                     case SplitAction split -> {
                         if (seen.add(split.definitionId())) {
                             open.add(catalog.get(split.definitionId(), Rank.BOSS));
+                        }
+                    }
+                    case SendInPlaceAction sending -> {
+                        if (seen.add(sending.definitionId())) {
+                            open.add(catalog.get(sending.definitionId(), Rank.CHAMPION));
                         }
                     }
                     case ApplyEffectAction ignored -> {

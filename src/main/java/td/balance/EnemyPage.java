@@ -4,14 +4,13 @@ import td.balance.EnemyMeter.Baseline;
 import td.balance.EnemyMeter.EnemyPower;
 import td.enemy.Ability;
 import td.enemy.ApplyEffectAction;
+import td.enemy.BirthAction;
 import td.enemy.EnemyDefinition;
 import td.enemy.FreezeTowersAction;
 import td.enemy.LeaveZoneAction;
 import td.enemy.Rank;
 import td.enemy.RestoringAction;
 import td.enemy.ShoveAlliesAction;
-import td.enemy.SpawnEnemiesAction;
-import td.enemy.SplitAction;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -97,7 +96,7 @@ final class EnemyPage {
         for (Ability ability : definition.abilities()) {
             switch (ability.action()) {
                 case LeaveZoneAction ignored -> does.add("leaves ground");
-                case SpawnEnemiesAction _, SplitAction _ -> does.add("spawns");
+                case BirthAction _ -> does.add("spawns");
                 case FreezeTowersAction ignored -> does.add("freezes towers");
                 case ApplyEffectAction ignored -> {
                 }

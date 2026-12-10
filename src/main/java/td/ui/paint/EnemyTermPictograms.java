@@ -43,6 +43,10 @@ final class EnemyTermPictograms {
             Map.entry("trait.martyr", "F M15 4C15 4 20.6 10.4 20.6 14.2A5.6 5.6 0 0 1 9.4 14.2C9.4 10.4 15 4 15 4Z ; S M2.4 9.6H6.6 M1.6 14H6 M2.4 18.4H7.4"),
             // Crust: plates of rock parted by a seam
             Map.entry("trait.crust", "F M10.6 2.8L4.4 6.2L2.8 13L9 14.4L12.2 9.2Z M13.6 3L19.8 6.6L21.2 12.4L16 13.6L14 9Z M12.8 11.6L15 15.6L20 15.6L16.6 20.6L10.2 21.4L8.6 17Z M6.8 16.2L3.8 15.6L7 20Z"),
+            // Stepped Back: an empty square between squares held
+            Map.entry("trait.stepped_back", "F M3 3H9V9H3Z M15 3H21V9H15Z M3 15H9V21H3Z M15 15H21V21H15Z ; T M9.6 12H14.4"),
+            // The Order: a chess knight
+            Map.entry("ability.the_order", "F M5.6 21.4V19.2L7.4 17.8C6.6 12.6 7 7.6 11.4 5.4L13.4 2.4L15.4 6.2L19.8 11.2L18.4 13.6L13.8 12.6C15.4 14.6 16.2 16.2 16.4 17.8L18.4 19.2V21.4Z"),
             // Brace
             Map.entry("ability.brace", "F M12 2.5L20 5.5V11C20 16 16.5 19.8 12 21.5C7.5 19.8 4 16 4 11V5.5Z ; K M10.8 6.4H13.2V13.2H10.8Z ; K O12 16.4 1.4"),
             // Bulwark

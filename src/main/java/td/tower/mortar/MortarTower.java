@@ -215,11 +215,11 @@ public final class MortarTower implements TowerKind {
     }
 
     private Optional<EnemyMob> livingTarget() {
-        return this.fight.target.filter(enemy -> !enemy.isDead());
+        return this.fight.target.filter(EnemyMob::validTarget);
     }
 
     /**
-     * Fires the volley's shells whose turn has come: a Barrage's at its target, or at a new one once that one died and
+     * Fires the volley's shells whose turn has come: a Barrage's at its target, or at a new one once that one is gone and
      * the barrel has turned to it.
      */
     private void fireVolleyLeft(MortarSpec spec) {
