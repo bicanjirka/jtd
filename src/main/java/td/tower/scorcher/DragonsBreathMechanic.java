@@ -3,7 +3,7 @@ package td.tower.scorcher;
 import td.term.TermText;
 import td.tower.TowerTerm;
 
-/** Dragon's Breath: the long stream, with a short breath between; its numbers are the node's own. */
+/** Dragon's Breath: a stream that burns little oil, with a short breath between; its numbers are the node's own. */
 final class DragonsBreathMechanic implements ScorcherMechanic {
 
     @Override

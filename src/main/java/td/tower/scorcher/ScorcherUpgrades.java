@@ -7,7 +7,6 @@ import td.tower.upgrade.UpgradeCluster;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTier;
 import td.tower.upgrade.UpgradeTree;
-import td.util.TickRate;
 
 import java.util.List;
 
@@ -17,25 +16,25 @@ import static td.tower.upgrade.MechanicCatalogue.entry;
 public final class ScorcherUpgrades {
 
     private static final UpgradeNode HOT_FLAME = UpgradeNode.of("scorcher.hot_flame", "Hot Flame", 10)
-            .withModifiers(TowerModifiers.damage(8f));
+            .withModifiers(TowerModifiers.damage(8f).plus(TowerModifiers.oilUse(4f)));
     private static final UpgradeNode LONG_STREAM = UpgradeNode.of("scorcher.long_stream", "Long Stream", 5)
-            .withModifiers(TowerModifiers.stream(Math.round(0.5f * TickRate.TICKS_PER_SECOND)));
+            .withModifiers(TowerModifiers.oilTank(20f));
     private static final UpgradeNode WIDE_NOZZLE = UpgradeNode.of("scorcher.wide_nozzle", "Wide Nozzle", 5)
-            .withModifiers(TowerModifiers.coneWidth(60f).plus(TowerModifiers.range(-0.25f)))
+            .withModifiers(TowerModifiers.coneWidth(60f).plus(TowerModifiers.oilUse(6f)))
             .inTier(1);
     private static final UpgradeNode LONG_NOZZLE = UpgradeNode.of(RangeNodes.RANGE_ID, "Long Nozzle", 5)
-            .withModifiers(TowerModifiers.range(1f).plus(TowerModifiers.coneWidth(-20f)))
+            .withModifiers(TowerModifiers.range(1f).plus(TowerModifiers.oilUse(6f)))
             .inTier(1);
 
     private static final UpgradeNode CORE = UpgradeNode.of("scorcher.core", "Core", 10)
             .inTier(1);
 
     private static final UpgradeNode SOULFIRE = UpgradeNode.of("scorcher.soulfire", "Soulfire", 15)
-            .withModifiers(TowerModifiers.damage(12f))
+            .withModifiers(TowerModifiers.damage(14f).plus(TowerModifiers.oilUse(6f)))
             .inTier(2);
     private static final UpgradeNode DRAGONS_BREATH = UpgradeNode.of("scorcher.dragons_breath", "Dragon's Breath", 15)
-            .withModifiers(TowerModifiers.streamTimes(2f).plus(TowerModifiers.damageTimes(0.8f))
-                    .plus(TowerModifiers.reload(-Math.round(1.25f * TickRate.TICKS_PER_SECOND))))
+            .withModifiers(TowerModifiers.damageTimes(0.8f).plus(TowerModifiers.oilUse(-28f))
+                    .plus(TowerModifiers.oilRefill(140f)))
             .inTier(2);
     private static final UpgradeNode BLUE_FLAME = UpgradeNode.of("scorcher.blue_flame", "Blue Flame", 20)
             .inTier(3);
@@ -47,21 +46,20 @@ public final class ScorcherUpgrades {
     private static final UpgradeNode THERMAL_SHOCK = UpgradeNode.of("scorcher.thermal_shock", "Thermal Shock", 5)
             .inTier(3);
     private static final UpgradeNode HOT_FLAME_2 = UpgradeNode.of("scorcher.hot_flame_2", "Hot Flame II", 15)
-            .withModifiers(TowerModifiers.damage(15f))
+            .withModifiers(TowerModifiers.damage(20f).plus(TowerModifiers.oilUse(8f)))
             .inTier(2);
 
     public static final UpgradeTree TREE = UpgradeTree.of(
             List.of(UpgradeTier.open(),
                     UpgradeTier.gated(60).withMechanics(),
-                    UpgradeTier.gated(120).withBonus(TowerModifiers.reload(-Math.round(0.5f * TickRate.TICKS_PER_SECOND))),
-                    UpgradeTier.gated(200).withBonus(TowerModifiers.stream(Math.round(TickRate.TICKS_PER_SECOND))),
+                    UpgradeTier.gated(120).withBonus(TowerModifiers.oilRefill(20f)),
+                    UpgradeTier.gated(200).withBonus(TowerModifiers.oilTank(60f).plus(TowerModifiers.oilRefill(20f))),
                     UpgradeTier.gated(500)),
             List.of(HOT_FLAME, LONG_STREAM,
                     WIDE_NOZZLE, LONG_NOZZLE, CORE,
                     SOULFIRE, DRAGONS_BREATH, BLUE_FLAME,
                     HEATSTROKE, MELTDOWN, THERMAL_SHOCK, HOT_FLAME_2),
-            List.of(UpgradeCluster.of("Nozzle", WIDE_NOZZLE, LONG_NOZZLE),
-                    UpgradeCluster.of("Flame", SOULFIRE, DRAGONS_BREATH),
+            List.of(UpgradeCluster.of("Flame", SOULFIRE, DRAGONS_BREATH),
                     UpgradeCluster.of("Burning", HEATSTROKE, MELTDOWN, THERMAL_SHOCK)));
 
     public static final MechanicCatalogue<ScorcherMechanic> MECHANICS = MechanicCatalogue.of(

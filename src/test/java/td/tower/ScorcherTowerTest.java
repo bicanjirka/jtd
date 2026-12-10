@@ -14,6 +14,7 @@ import td.fixtures.WorldFixtures;
 import td.tower.scorcher.CoreMechanic;
 import td.tower.scorcher.HeatstrokeMechanic;
 import td.tower.scorcher.MeltdownMechanic;
+import td.tower.scorcher.OilLevel;
 import td.tower.scorcher.ScorcherMechanic;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.scorcher.SingeMechanic;
@@ -74,6 +75,21 @@ class ScorcherTowerTest {
         return tower.parts().published().stats().damage() / TickRate.TICKS_PER_SECOND;
     }
 
+    /** How many ticks {@code a} lasts at {@code perSecond}. */
+    private static float ticks(TowerStats stats, TowerStat a, TowerStat perSecond) {
+        return stats.value(a) / stats.value(perSecond) * TickRate.TICKS_PER_SECOND;
+    }
+
+    /** How many ticks a full tank streams. */
+    private static int streamTicks(ComposedTower<ScorcherTower> tower) {
+        return (int) Math.ceil(ticks(tower.parts().published().stats(), TowerStat.OIL_TANK, TowerStat.OIL_USE));
+    }
+
+    /** How many ticks an empty tank takes to fill at no attack speed. */
+    private static int refillTicks(ComposedTower<ScorcherTower> tower) {
+        return (int) Math.ceil(ticks(tower.parts().published().stats(), TowerStat.OIL_TANK, TowerStat.OIL_REFILL));
+    }
+
     private static List<Effect> poured(FakeEnemyMob enemy, EffectKind fire) {
         return enemy.appliedEffects().stream().filter(effect -> effect.kind() == fire).toList();
     }
@@ -107,50 +123,70 @@ class ScorcherTowerTest {
     }
 
     @Test
-    void aStreamPoursForItsLengthThenWaitsOutItsReload() {
-        ComposedTower<ScorcherTower> tower = this.tower();
+    void aStreamBurnsItsTankEmptyAtItsUseThenWaitsForItToRefill() {
+        ComposedTower<ScorcherTower> tower = TowerFixtures.buffed(this.tower(), this.context,
+                TowerModifiers.oilTank(20f).plus(TowerModifiers.oilUse(10f)).plus(TowerModifiers.oilRefill(40f)));
         FakeEnemyMob ahead = FakeEnemyMob.at(150, 112);
         this.enemies(ahead);
-        int stream = Math.round(tower.parts().published().stats().value(TowerStat.STREAM));
-        int reload = Math.round(tower.parts().published().stats().value(TowerStat.RELOAD));
+        int stream = streamTicks(tower);
+        int refill = refillTicks(tower);
 
-        tickThrough(tower, 1, stream + reload);
+        tickThrough(tower, 1, stream + refill);
         int afterOneCycle = poured(ahead, EffectKind.BURN).size();
-        tower.doTick(stream + reload + 1);
+        tower.doTick(stream + refill + 1);
 
         assertThat(afterOneCycle).isEqualTo(stream);
         assertThat(poured(ahead, EffectKind.BURN)).hasSize(stream + 1);
     }
 
     @Test
-    void attackSpeedShortensTheReloadButNotTheStream() {
+    void aTankPoursTheSameFlameForItsOilThoughTheLastTickFindsTooLittle() {
+        ComposedTower<ScorcherTower> tower = TowerFixtures.buffed(this.tower(), this.context, TowerModifiers.oilTank(1f));
+        FakeEnemyMob ahead = FakeEnemyMob.at(150, 112);
+        this.enemies(ahead);
+        TowerStats stats = tower.parts().published().stats();
+        float ticksOfOil = ticks(stats, TowerStat.OIL_TANK, TowerStat.OIL_USE);
+        assertThat(ticksOfOil).isNotEqualTo((float) streamTicks(tower));
+
+        tickThrough(tower, 1, streamTicks(tower));
+
+        assertThat(tower.kind().isStreaming()).isFalse();
+        assertThat(fuelPoured(ahead, EffectKind.BURN)).isCloseTo(perTick(tower) * ticksOfOil, within(stats.damage() * 0.02f));
+    }
+
+    @Test
+    void attackSpeedShortensTheRefillButNotTheStream() {
         ComposedTower<ScorcherTower> tower = TowerFixtures.buffed(this.tower(), this.context, TowerModifiers.attackSpeed(1f));
         FakeEnemyMob ahead = FakeEnemyMob.at(150, 112);
         this.enemies(ahead);
-        int stream = Math.round(tower.parts().published().stats().value(TowerStat.STREAM));
-        int reload = Math.round(tower.parts().published().stats().value(TowerStat.RELOAD));
+        int stream = streamTicks(tower);
 
-        tickThrough(tower, 1, stream + reload / 2 + 1);
+        tickThrough(tower, 1, stream + refillTicks(tower) / 2 + 1);
 
         assertThat(poured(ahead, EffectKind.BURN)).hasSize(stream + 1);
     }
 
     @Test
-    void itsReloadRunsFromWhollyLeftAsAStreamEndsToNoneOnceItMayStreamAgain() {
+    void itsTankRunsFromFullToEmptyOverAStreamAndBackOverItsRefill() {
         ComposedTower<ScorcherTower> tower = this.tower();
         this.enemies(FakeEnemyMob.at(150, 112));
-        int stream = Math.round(tower.parts().published().stats().value(TowerStat.STREAM));
-        int reload = Math.round(tower.parts().published().stats().value(TowerStat.RELOAD));
+        int stream = streamTicks(tower);
+        int refill = refillTicks(tower);
+        OilLevel atFirst = tower.kind().oil();
 
-        tickThrough(tower, 1, stream);
-        float justEnded = tower.kind().reloadLeft();
-        tickThrough(tower, stream + 1, stream + reload / 2);
-        float halfway = tower.kind().reloadLeft();
-        tickThrough(tower, stream + reload / 2 + 1, stream + reload);
+        tickThrough(tower, 1, stream / 2);
+        float midStream = tower.kind().oil().share();
+        tickThrough(tower, stream / 2 + 1, stream);
+        float justEnded = tower.kind().oil().share();
+        tickThrough(tower, stream + 1, stream + refill / 2);
+        float midRefill = tower.kind().oil().share();
+        tickThrough(tower, stream + refill / 2 + 1, stream + refill);
 
-        assertThat(justEnded).isEqualTo(1f);
-        assertThat(halfway).isCloseTo(0.5f, within(1e-3f));
-        assertThat(tower.kind().reloadLeft()).isZero();
+        assertThat(atFirst.isFull()).isTrue();
+        assertThat(midStream).isCloseTo(1f - (float) (stream / 2) / stream, within(1e-3f));
+        assertThat(justEnded).isZero();
+        assertThat(midRefill).isCloseTo((float) (refill / 2) / refill, within(1e-3f));
+        assertThat(tower.kind().oil().isFull()).isTrue();
     }
 
     @Test
@@ -167,16 +203,16 @@ class ScorcherTowerTest {
     }
 
     @Test
-    void aWaveStartsWithTheStreamReadyThoughTheLastWaveEndedInItsReload() {
+    void aWaveStartsOnAFullTankThoughTheLastWaveEndedOnAnEmptyOne() {
         ComposedTower<ScorcherTower> tower = this.tower();
         this.enemies(FakeEnemyMob.at(150, 112));
-        int stream = Math.round(tower.parts().published().stats().value(TowerStat.STREAM));
-        tickThrough(tower, 1, stream + 1);
+        int stream = streamTicks(tower);
+        tickThrough(tower, 1, stream);
         FakeEnemyMob next = FakeEnemyMob.at(150, 112);
         tower.readyForWave();
         this.enemies(next);
 
-        tower.doTick(stream + 2);
+        tower.doTick(stream + 1);
 
         assertThat(poured(next, EffectKind.BURN)).hasSize(1);
     }
@@ -218,20 +254,39 @@ class ScorcherTowerTest {
     }
 
     @Test
-    void aStreamWhoseTargetLeavesRunsItsTimeOutIntoTheAir() {
+    void aStreamWithNoVisibleEnemyLeftInRangeStopsAndKeepsItsOil() {
         ComposedTower<ScorcherTower> tower = this.tower();
-        FakeEnemyMob ahead = FakeEnemyMob.at(150, 112);
-        this.enemies(ahead);
-        int stream = Math.round(tower.parts().published().stats().value(TowerStat.STREAM));
-        tickThrough(tower, 1, 2);
+        this.enemies(FakeEnemyMob.at(150, 112));
+        tickThrough(tower, 1, 4);
 
-        this.enemies();
-        tickThrough(tower, 3, stream - 1);
-        boolean stillStreaming = tower.kind().isStreaming();
-        tower.doTick(stream);
+        FakeEnemyMob ghost = FakeEnemyMob.ghostAt(150, 112);
+        this.enemies(ghost);
+        tower.doTick(5);
 
-        assertThat(stillStreaming).isTrue();
         assertThat(tower.kind().isStreaming()).isFalse();
+        assertThat(ghost.appliedEffects()).isEmpty();
+        assertThat(tower.kind().oil().share()).isBetween(0.5f, 0.99f);
+    }
+
+    @Test
+    void aStoppedStreamLightsAgainOnlyOnceItsTankIsFull() {
+        ComposedTower<ScorcherTower> tower = this.tower();
+        this.enemies(FakeEnemyMob.at(150, 112));
+        int pouring = 8;
+        tickThrough(tower, 1, pouring);
+        this.enemies();
+        tower.doTick(pouring + 1);
+        FakeEnemyMob next = FakeEnemyMob.at(150, 112);
+        this.enemies(next);
+
+        tower.doTick(pouring + 2);
+        int beforeFull = poured(next, EffectKind.BURN).size();
+        boolean full = tower.kind().oil().isFull();
+        tickThrough(tower, pouring + 3, pouring + 2 + refillTicks(tower));
+
+        assertThat(full).isFalse();
+        assertThat(beforeFull).isZero();
+        assertThat(poured(next, EffectKind.BURN)).isNotEmpty();
     }
 
     @Test
@@ -331,7 +386,8 @@ class ScorcherTowerTest {
     void itsSheetShowsItsFlameAndWhatAWholeStreamGivesAnEnemy() {
         ComposedTower<ScorcherTower> tower = this.tower();
         float flame = DamageUnits.inPoints(tower.parts().published().stats().damage());
-        float seconds = tower.parts().published().stats().value(TowerStat.STREAM) / TickRate.TICKS_PER_SECOND;
+        float seconds = ticks(tower.parts().published().stats(), TowerStat.OIL_TANK, TowerStat.OIL_USE)
+                / TickRate.TICKS_PER_SECOND;
 
         assertThat(rowValue(tower, TowerStatRow.FLAME)).isCloseTo(flame, within(1e-3f));
         assertThat(rowValue(tower, TowerStatRow.STREAM_FUEL)).isCloseTo(flame * seconds, within(1e-3f));

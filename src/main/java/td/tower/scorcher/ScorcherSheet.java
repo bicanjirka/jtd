@@ -15,7 +15,6 @@ import td.tower.TowerStatLine;
 import td.tower.TowerStatRow;
 import td.tower.TowerStats;
 import td.tower.TowerTerm;
-import td.util.TickRate;
 
 import java.util.List;
 import java.util.Set;
@@ -25,7 +24,7 @@ import java.util.function.Function;
 final class ScorcherSheet implements TowerSheetContent {
 
     private static final SheetHeading HEADING = SheetHeading.of(
-            "Streams flame into everything in its cone, then reloads; what it pours goes on hurting.", "nearest");
+            "Streams flame into everything in its cone until its oil runs out, then refills; what it pours goes on hurting.", "nearest");
 
     private final String name;
 
@@ -34,7 +33,7 @@ final class ScorcherSheet implements TowerSheetContent {
         this.name = name;
     }
 
-    /** Flame, then what one stream gives an enemy; how long it streams and reloads are rows of their own. */
+    /** Flame, then what one stream gives an enemy; its oil has rows of its own. */
     @Override
     public List<TowerStatLine> attackRows(AttackRows rows, TowerStats stats, Function<TowerStat, List<StatPart>> parts) {
         TowerStatLine flame = rows.derived(TowerStatRow.FLAME, TowerStat.DAMAGE, stats, parts,
@@ -64,8 +63,8 @@ final class ScorcherSheet implements TowerSheetContent {
                 TermText.of("its stream pours ").plus(TowerTerm.FLAME).plus(" into ").plus(EffectKind.BURN)))));
     }
 
-    /** What a whole stream at {@code stats} gives one enemy outside its bands, in points. */
+    /** What a full tank's stream at {@code stats} gives one enemy outside its bands, in points. */
     private static float streamFuel(TowerStats stats) {
-        return DamageUnits.inPoints(stats.damage()) * stats.value(TowerStat.STREAM) / TickRate.TICKS_PER_SECOND;
+        return DamageUnits.inPoints(stats.damage()) * stats.value(TowerStat.OIL_TANK) / stats.value(TowerStat.OIL_USE);
     }
 }

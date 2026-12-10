@@ -39,6 +39,11 @@ public interface TowerVisitor<R> {
         return tower.accept(KindOf.MORTAR);
     }
 
+    /** {@code tower}'s kind, when it is a Scorcher. */
+    static Optional<ScorcherTower> scorcherOf(Tower tower) {
+        return tower.accept(KindOf.SCORCHER);
+    }
+
     /** The visitors that find one kind among towers, made once. */
     final class KindOf {
         private static final TowerVisitor<Optional<BeaconTower>> BEACON = new TowerVisitor<>() {
@@ -112,6 +117,43 @@ public interface TowerVisitor<R> {
             @Override
             public Optional<MortarTower> visitScorcherTower(Tower tower, ScorcherTower scorcher) {
                 return Optional.empty();
+            }
+        };
+
+        private static final TowerVisitor<Optional<ScorcherTower>> SCORCHER = new TowerVisitor<>() {
+            @Override
+            public Optional<ScorcherTower> visitSniperTower(Tower tower, SniperTower sniper) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<ScorcherTower> visitBurstTower(Tower tower, BurstTower burst) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<ScorcherTower> visitObeliskTower(Tower tower, ObeliskTower obelisk) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<ScorcherTower> visitBeaconTower(Tower tower, BeaconTower beacon) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<ScorcherTower> visitMortarTower(Tower tower, MortarTower mortar) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<ScorcherTower> visitAerieTower(Tower tower, AerieTower aerie) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<ScorcherTower> visitScorcherTower(Tower tower, ScorcherTower scorcher) {
+                return Optional.of(scorcher);
             }
         };
 

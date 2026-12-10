@@ -113,17 +113,16 @@ public final class TowerModifiers {
         return flat(TowerStat.CONE_WIDTH, (float) Math.toRadians(degrees));
     }
 
-    public static StatModifiers<TowerStat> stream(int ticks) {
-        return flat(TowerStat.STREAM, ticks);
+    public static StatModifiers<TowerStat> oilTank(float oil) {
+        return flat(TowerStat.OIL_TANK, oil);
     }
 
-    /** The stream {@code factor} times as long, after every flat and percent bonus. */
-    public static StatModifiers<TowerStat> streamTimes(float factor) {
-        return StatModifiers.of(TowerStat.STREAM, StatModifier.times(factor));
+    public static StatModifiers<TowerStat> oilUse(float perSecond) {
+        return flat(TowerStat.OIL_USE, perSecond);
     }
 
-    public static StatModifiers<TowerStat> reload(int ticks) {
-        return flat(TowerStat.RELOAD, ticks);
+    public static StatModifiers<TowerStat> oilRefill(float perSecond) {
+        return flat(TowerStat.OIL_REFILL, perSecond);
     }
 
     public static StatModifiers<TowerStat> revealTime(int ticks) {

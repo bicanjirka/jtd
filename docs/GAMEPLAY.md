@@ -68,7 +68,7 @@ The Aerie (its nest shows its missiles), the Beacon, the Obelisk and the Scorche
 
 A tower's info pane shows Range, then how it deals damage: a hit tower its Physical or Magic damage (/hit), Fire
 rate (/s) and DPS (/target: damage times fire rate times the average crit, before the target's defences), the Scorcher its
-Flame (/s) and Stream fuel (what one stream pours into an enemy), the Obelisk its damage a second, a placed tower its Wave DPS (what it really
+Flame (/s) and Stream fuel (what one stream of a full tank pours into an enemy), the Obelisk its damage a second, a placed tower its Wave DPS (what it really
 dealt this wave, over the span from its first damage to its last, once that span reaches a second); then every other stat off its default
 (Crit damage whenever it can crit), and what a Beacon gives.
 A changed value has an arrow for which way it moved, and is red only when that is worse; hovering a row says what
@@ -266,15 +266,15 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Nest | Buff | The missiles it holds ready: it loads one whenever it has room, so it is full at every wave start, and with an enemy in range they launch one after another, each picking its own target. |
 | Jammed | Debuff | An enemy nearby slows its attacks and shortens its range. |
 | Flame | Buff | Fuel a second the stream pours into the Burn of each enemy in the cone. |
-| Stream | Buff | How long it pours before it reloads; it keeps its target the whole stream while that enemy lives and stays in range, and with no enemy left in range it runs its time out into the air. |
+| Oil | Buff | What the stream runs on; it lights on a full tank, streams until the tank is empty or no enemy it sees is left in range, and refills while it doesn't stream. |
 | Core | Buff | The middle of the cone's width, where its target always stands; it pours more. |
-| Dragon's Breath | Buff | A longer stream with a short reload, at a weaker flame. |
+| Dragon's Breath | Buff | A long stream that uses little oil from a tank that refills fast, at a weaker flame. |
 | Sundial | Buff | The stone's shadow, turning once around it every few seconds, past the field; every enemy it passes takes an aimed hit and a stack of Toll. |
 | Frailty | Buff | Each stack of Toll makes the enemy take more damage from every source. |
 | Shadow | Buff | Magic damage that goes past Shield and insulation; magic resist still holds. |
 | Heatstroke | Buff | Each second of the stream, an enemy whose Burn holds enough fuel is Dazed. |
 | Thermal Shock | Buff | More flame into an enemy another tower holds with Chill, Freeze or Daze. |
-| Meltdown | Buff | An enemy's armor and plating add to the Burn it takes, a share for each point. |
+| Meltdown | Buff | An enemy's armor and plating add to the Burn it takes, a share for each point up to a limit. |
 | Kinship | Buff | Towers in a Beacon's Light learn faster for every other kind of tower in the same light. |
 | Mentor | Buff | The tower in a Beacon's light that has learned least learns twice as fast. |
 | Breakthrough | Buff | A tower in a Beacon's light opening a tier teaches every other tower in it a little. |

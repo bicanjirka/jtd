@@ -88,8 +88,7 @@ final class StatLooks {
             case ATTACK_SPEED, NORMAL_LOAD, CHAIN_LOAD, PAYLOAD_LOAD, HEAVY_LOAD, NUKE_LOAD -> StatLook.plain(Glyph.CHEVRON);
             case NORMAL_DAMAGE, HEAVY_DAMAGE -> StatLook.toned(Glyph.CHEVRON, Palette.DAMAGE_PHYSICAL);
             case SECOND_MISSILE_DAMAGE, SHATTER_DAMAGE -> StatLook.toned(Glyph.CHEVRON, Palette.DAMAGE_MAGIC);
-            case STREAM -> StatLook.face(TermLooks.faceOf(TowerTerm.STREAM));
-            case RELOAD -> StatLook.plain(Glyph.FILLED_DIAMOND);
+            case OIL_TANK, OIL_USE, OIL_REFILL -> StatLook.face(TermLooks.faceOf(TowerTerm.OIL));
             case CRIT_CHANCE, CRIT_MULTIPLIER -> StatLook.toned(Glyph.SPARK, MarkerLook.CRIT_SPARK);
             case AIM_STACKS, AIM_STACKS_PER_SHOT -> StatLook.face(TermLooks.faceOf(TowerTerm.STEADY_AIM));
             case ARMOR_PENETRATION, ARMOR_PENETRATION_FLAT -> StatLook.toned(Glyph.PIERCE, Palette.DAMAGE_PHYSICAL);

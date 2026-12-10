@@ -1,5 +1,6 @@
 package td.ui.tower;
 
+import td.tower.scorcher.OilLevel;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.scorcher.StreamLook;
 import td.ui.render.TowerCue;
@@ -21,7 +22,7 @@ final class ScorcherPoses {
     }
 
     /**
-     * The pose a Scorcher's nozzle is in, its stream looking as {@code look} and aimed at {@code heading}: the reload
+     * The pose a Scorcher's nozzle is in, its stream looking as {@code look} and aimed at {@code heading}: the refill
      * it cools over, with no throw and no flash; its beat how far a nozzle aimed up the screen is turned aside; its
      * nozzle, fire and Burning pick.
      */
@@ -40,8 +41,8 @@ final class ScorcherPoses {
             }
         }
         TowerPose pose = TowerPose.holding(held).withBeat(northStep(heading, look.dragonsBreath()));
-        float left = tower.reloadLeft();
-        return left <= 0f ? pose : pose.refilling(1f - left);
+        OilLevel oil = tower.oil();
+        return tower.isStreaming() || oil.isFull() ? pose : pose.refilling(oil.share());
     }
 
     /** The anchors of a Scorcher's nozzle aimed at {@code heading}, which move with its tier, reach and head. */

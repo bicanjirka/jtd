@@ -51,7 +51,8 @@ final class UpgradeTreePlans {
 
     private static final UpgradeTreePlan SCORCHER = UpgradeTreePlan.of(
             tier(row(node("scorcher.hot_flame", 1.8f), node("scorcher.long_stream", 3.4f))),
-            tier(row(node("tier.1", 0f), node("scorcher.core", 1.8f), cluster("Nozzle", 3.4f))),
+            tier(row(node("tier.1", 0f), node("scorcher.core", 1.8f), node("scorcher.wide_nozzle", 3.4f),
+                    node("base.range", 4.6f))),
             tier(row(node("tier.2", 0f), cluster("Flame", 1.8f), node("scorcher.hot_flame_2", 4.6f))),
             tier(row(node("tier.3", 0f), cluster("Burning", 1.8f), node("scorcher.blue_flame", 5.4f))),
             tier(row()));

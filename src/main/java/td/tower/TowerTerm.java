@@ -54,15 +54,15 @@ public enum TowerTerm implements Term {
             EffectKind.PRIORITY),
     JAMMED("Jammed", Side.DEBUFF, "an enemy nearby slows its attacks and shortens its range, or its blast makes the tower miss"),
     FLAME("Flame", Side.BUFF, "fuel a second the stream pours into the {} of each enemy in the cone", EffectKind.BURN),
-    STREAM("Stream", Side.BUFF, "how long it pours before it reloads; it keeps its target the whole stream while that enemy "
-            + "lives and stays in range, and with no enemy left in range it runs its time out into the air"),
+    OIL("Oil", Side.BUFF, "what the stream runs on; it lights on a full tank, streams until the tank is empty or no enemy it "
+            + "sees is left in range, and refills while it doesn't stream"),
     CORE("Core", Side.BUFF, "the middle of the cone's width, where its target always stands; it pours more"),
-    DRAGONS_BREATH("Dragon's Breath", Side.BUFF, "a longer stream with a short reload, at a weaker flame"),
+    DRAGONS_BREATH("Dragon's Breath", Side.BUFF, "a long stream that uses little oil from a tank that refills fast, at a weaker flame"),
     HEATSTROKE("Heatstroke", Side.BUFF, "each second of the stream, an enemy whose {} holds enough fuel gets {}",
             EffectKind.BURN, EffectKind.DAZED),
     THERMAL_SHOCK("Thermal Shock", Side.BUFF, "more flame into an enemy another tower holds with {} or {}",
             EffectKind.CHILL, EffectKind.FREEZE),
-    MELTDOWN("Meltdown", Side.BUFF, "an enemy's armor and plating add to the {} it takes, a share for each point",
+    MELTDOWN("Meltdown", Side.BUFF, "an enemy's armor and plating add to the {} it takes, a share for each point up to a limit",
             EffectKind.BURN),
     SUNDIAL("Sundial", Side.BUFF, "the stone's shadow, turning once around it every few seconds, past the field; every "
             + "enemy it passes takes an aimed hit and a stack of {}", EffectKind.TOLL),

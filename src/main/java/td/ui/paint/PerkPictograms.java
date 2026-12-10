@@ -138,7 +138,7 @@ final class PerkPictograms {
             // Hot Flame
             Map.entry("scorcher.hot_flame", "=tower.flame"),
             // Long Stream
-            Map.entry("scorcher.long_stream", "=tower.stream"),
+            Map.entry("scorcher.long_stream", "=tower.oil"),
             // Wide Nozzle
             Map.entry("scorcher.wide_nozzle", "F M2.4 9.6H7.4V14.4H2.4Z ; F M7.4 10.2L21.6 3.4V20.6L7.4 13.8Z ; X M10.6 12H21.6 M10.2 10.6L21.6 7.2 M10.2 13.4L21.6 16.8"),
             // Core

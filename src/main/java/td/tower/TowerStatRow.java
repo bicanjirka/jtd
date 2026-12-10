@@ -93,7 +93,7 @@ public enum TowerStatRow implements StatTerm {
                     + "defences; it leaves out splash, effects, damage over time, extra hits and misses");
             case FLAME -> TermText.of("the fuel a second its stream pours into the ").plus(EffectKind.BURN)
                     .plus(" of each enemy in its cone; a pool deals all its fuel, before the enemy's defences");
-            case STREAM_FUEL -> TermText.of("the fuel one whole stream gives an enemy in its cone, outside the ")
+            case STREAM_FUEL -> TermText.of("the fuel one stream of a full tank gives an enemy in its cone, outside the ")
                     .plus(TowerTerm.CORE);
             case WAVE_DPS -> TermText.of("what it really dealt this wave, to every enemy and after their defences, "
                     + "from its first damage to its last");
