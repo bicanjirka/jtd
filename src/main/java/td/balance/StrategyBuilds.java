@@ -43,6 +43,7 @@ final class StrategyBuilds {
                             "sniper.killing_spree", "sniper.unbroken_aim", "sniper.hard_rounds"))),
             TowerFactory.Type.AERIE, aerie(),
             TowerFactory.Type.SCORCHER, scorcher(),
+            TowerFactory.Type.OBELISK, obelisk(),
             TowerFactory.Type.MORTAR, mortar()));
 
     /** Both nozzles and everything that feeds the Flame, with Soulfire (more Flame) or Dragon's Breath (longer streams). */
@@ -65,6 +66,16 @@ final class StrategyBuilds {
         return List.of(new Strategy("focus", with(focus, "aerie.quick_brood")),
                 new Strategy("volley", with(volley, "aerie.quick_brood")),
                 new Strategy("wither", with(wither, "aerie.sharp_sting_2")));
+    }
+
+    /** Hold (a deep, long drag for the towers around), Stop (a Daze and the Knell) and Shadow (the Sundial's hits). */
+    private static List<Strategy> obelisk() {
+        Set<String> field = Set.of("base.range", "obelisk.hum", "base.range.2");
+        Set<String> hold = with(with(field, "obelisk.quick_toll"), "obelisk.deep_pull");
+        return List.of(new Strategy("hold", with(with(hold, "obelisk.burden"), "obelisk.deep_toll")),
+                new Strategy("stop", with(with(hold, "obelisk.gravity"), "obelisk.knell")),
+                new Strategy("shadow", Set.of("base.range", "obelisk.hum", "base.range.2", "obelisk.sundial",
+                        "obelisk.umbra", "obelisk.deep_shadow", "obelisk.swift_shadow", "obelisk.knell")));
     }
 
     private static Set<String> with(Set<String> nodes, String added) {
