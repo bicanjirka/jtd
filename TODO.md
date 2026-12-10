@@ -272,14 +272,6 @@ implementation. There is no way to add or edit a level without a code change and
 
 ## Tower features
 
-### A damage upgrade on the Obelisk reads "/hit"
-
-Its sheet counts damage a second, and the rows of its Hum and Tier II nodes say "+5 /hit  8 → 13 /s" for the one change.
-
-- **Where:** `StatRowText.change`, which words the change by the stat and the preview by the row it moves.
-- **Approach:** word the change by the row too, owned nodes included, which carry no preview: `UpgradeBonus` would have
-  to name its row.
-
 ### Tower stats and modifiers wait for a node that uses them
 
 Kept on purpose when the unused mechanics were deleted: each is a small seam a planned node would need. A dead-code

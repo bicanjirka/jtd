@@ -27,6 +27,11 @@ public record StatWording(float cellPixels) {
 
     /** What {@code modifier} does to {@code stat}, each part by its kind, joined with ", ". */
     public String change(StatTerm stat, StatModifier modifier) {
+        return this.change(stat, modifier, stat);
+    }
+
+    /** What {@code modifier} does to {@code stat} as {@code row}, the row it moves, counts it. */
+    public String change(StatTerm stat, StatModifier modifier, StatTerm row) {
         StatUnit unit = stat.unit();
         List<String> parts = new ArrayList<>();
         if (modifier.hasSetValue()) {
@@ -35,7 +40,7 @@ public record StatWording(float cellPixels) {
         if (modifier.flat() != 0f) {
             float shown = unit.shown(modifier.flat(), this.cellPixels);
             String number = unit.signed(shown);
-            String word = unit.word(shown);
+            String word = unit.countedIn(row.unit()).word(shown);
             parts.add(word.isEmpty() ? number : number + " " + word);
         }
         if (modifier.percentAdd() != 0f) {

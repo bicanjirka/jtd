@@ -56,6 +56,11 @@ public enum StatUnit {
         return Math.abs(shown) == 1f ? this.wordForOne : this.word;
     }
 
+    /** The unit a change in this one is told in on a row counted in {@code row}: a field's damage is a second's, not a hit's. */
+    StatUnit countedIn(StatUnit row) {
+        return this == DAMAGE_PER_HIT && row == DAMAGE_PER_SECOND ? row : this;
+    }
+
     /** {@code stored} in the unit the player reads; {@code cellPixels} is the board's cell size. */
     public float shown(float stored, float cellPixels) {
         return switch (this) {

@@ -741,8 +741,8 @@ class ComposedTowerTest {
         UpgradeBonus bonus = tower.wordsOf(range).stats().getFirst();
 
         assertThat(bonus.stat()).isEqualTo(TowerStat.RANGE);
+        assertThat(bonus.row()).isEqualTo(TowerStat.RANGE);
         assertThat(bonus.preview()).hasValueSatisfying(preview -> {
-            assertThat(preview.stat()).isEqualTo(TowerStat.RANGE);
             assertThat(preview.before()).isEqualTo(tower.parts().published().stats().range());
             assertThat(preview.after()).isGreaterThan(preview.before());
         });

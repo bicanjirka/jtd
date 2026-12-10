@@ -49,9 +49,9 @@ public final class StatRowText {
                 .withTooltip(key(breakdown.stat()), meaningSheet(breakdown.stat())));
     }
 
-    /** A row stating what {@code modifier} does to {@code stat}: "Fire rate +25%". */
-    public static Row change(StatTerm stat, StatModifier modifier, StatWording wording) {
-        return marked(stat, wording.change(stat, modifier)).withTooltip(key(stat), meaningSheet(stat));
+    /** A row stating what {@code modifier} does to {@code stat}, told as {@code row} counts it: "Fire rate +25%". */
+    public static Row change(StatTerm stat, StatTerm row, StatModifier modifier, StatWording wording) {
+        return marked(stat, wording.change(stat, modifier, row)).withTooltip(key(stat), meaningSheet(stat));
     }
 
     /**
@@ -59,14 +59,15 @@ public final class StatRowText {
      * change already says it ("Damage +14 /hit  20 → 34"). A stat read as a multiple says only the multiple it comes
      * to: "Crit dmg x3".
      */
-    public static Row change(StatTerm stat, StatModifier modifier, StatPreview preview, StatWording wording) {
-        StatReading before = wording.read(preview.stat(), preview.before());
-        StatReading after = wording.read(preview.stat(), preview.after());
+    public static Row change(StatTerm stat, StatTerm moved, StatModifier modifier, StatPreview preview,
+                             StatWording wording) {
+        StatReading before = wording.read(moved, preview.before());
+        StatReading after = wording.read(moved, preview.after());
         Arrow arrow = arrow(before, after, preview.before(), preview.after());
-        if (preview.stat().unit() == StatUnit.MULTIPLE) {
+        if (moved.unit() == StatUnit.MULTIPLE) {
             return marked(stat, after.number()).withTooltip(key(stat), meaningSheet(stat)).withArrow(arrow);
         }
-        Row row = change(stat, modifier, wording);
+        Row row = change(stat, moved, modifier, wording);
         String unit = after.unit().isEmpty() || row.value().endsWith(" " + after.unit()) ? "" : " " + after.unit();
         return row.withGloss("", before.number() + " → " + after.number() + unit).withArrow(arrow);
     }
@@ -153,11 +154,11 @@ public final class StatRowText {
         }
         lines.add(new SheetLine.Divider());
         lines.add(total("Base", wording.read(stat, breakdown.base())));
-        breakdown.added().forEach(part -> lines.add(source(part, wording)));
+        breakdown.added().forEach(part -> lines.add(source(part, stat, wording)));
         if (!breakdown.added().isEmpty() && !breakdown.scaled().isEmpty()) {
             lines.add(total("Together", wording.read(stat, breakdown.together())));
         }
-        breakdown.scaled().forEach(part -> lines.add(source(part, wording)));
+        breakdown.scaled().forEach(part -> lines.add(source(part, stat, wording)));
         lines.add(total("Now", wording.read(stat, breakdown.current())));
         return new InfoSheet(lines);
     }
@@ -168,12 +169,12 @@ public final class StatRowText {
 
     /**
      * One kind of source: its face when it is a term, the stat's own mark when it is a stat, how many of it, and its
-     * change in its stat's unit.
+     * change as {@code row} counts it.
      */
-    private static Row source(StatPart part, StatWording wording) {
+    private static Row source(StatPart part, StatTerm row, StatWording wording) {
         TermText source = part.source();
         String label = source.plain() + (part.stacks() > 1 ? STACKS + part.stacks() : "");
-        String change = wording.change(part.stat(), part.modifier());
+        String change = wording.change(part.stat(), part.modifier(), row);
         List<Term> mentions = source.mentions();
         if (mentions.isEmpty()) {
             return Row.plain(Glyph.PIP, label, change);

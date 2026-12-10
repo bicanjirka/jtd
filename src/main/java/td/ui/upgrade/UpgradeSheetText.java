@@ -84,7 +84,8 @@ final class UpgradeSheetText {
         lines.add(new SheetLine.Gap());
         offer.addsTo().ifPresent(first -> lines.add(SheetLine.Sentence.of(TermText.of("Adds to " + first + ":"))));
         offer.words().stats().forEach(bonus -> lines.add(bonus.preview()
-                .map(preview -> StatRowText.change(bonus.stat(), bonus.change(), preview, TowerStatText.WORDING))
+                .map(preview -> StatRowText.change(bonus.stat(), bonus.row(), bonus.change(), preview,
+                        TowerStatText.WORDING))
                 .orElseGet(() -> TowerStatText.bonusRow(bonus))));
         offer.words().sentences().forEach(text -> lines.add(SheetLine.Sentence.of(text.asSentence())));
         // What the line comes to in all stands apart from what this node adds to it.

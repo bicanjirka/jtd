@@ -41,7 +41,7 @@ public final class TowerStatText {
     /** What {@code changes} does to each stat it touches, a row each. */
     static List<Row> changes(StatModifiers<TowerStat> changes) {
         List<Row> rows = new ArrayList<>();
-        changes.stats().forEach(stat -> rows.add(StatRowText.change(stat, changes.get(stat), WORDING)));
+        changes.stats().forEach(stat -> rows.add(StatRowText.change(stat, stat, changes.get(stat), WORDING)));
         return rows;
     }
 
@@ -58,8 +58,9 @@ public final class TowerStatText {
 
     /** An owned node's change: the change only, or what it hands the towers around it. */
     public static Row bonusRow(UpgradeBonus bonus) {
-        Row row = bonus.preview().map(preview -> StatRowText.change(bonus.stat(), bonus.change(), preview, WORDING))
-                .orElseGet(() -> StatRowText.change(bonus.stat(), bonus.change(), WORDING));
+        Row row = bonus.preview().map(preview -> StatRowText.change(bonus.stat(), bonus.row(), bonus.change(), preview,
+                        WORDING))
+                .orElseGet(() -> StatRowText.change(bonus.stat(), bonus.row(), bonus.change(), WORDING));
         return bonus.given() ? row.withGloss("", GIVEN) : row;
     }
 }
