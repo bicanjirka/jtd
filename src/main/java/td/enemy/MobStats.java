@@ -30,6 +30,7 @@ public final class MobStats implements StatView {
     private final boolean readsEffects;
     private final MobHealth health;
     private final MobCasting casting;
+    private final MobPhase phase;
     private final ActiveEffects effects;
     private final StatSheet sheet;
 
@@ -38,13 +39,15 @@ public final class MobStats implements StatView {
     private int critsSurvived;
 
     /** Holds the mob's one live set of effects, since the stats read the effects and the effects read the stats. */
-    MobStats(BaseStats<EnemyStat> base, List<Trait> traits, MobHealth health, MobCasting casting) {
+    MobStats(BaseStats<EnemyStat> base, List<Trait> traits, MobHealth health, MobCasting casting,
+             MobPhase phase) {
         this.base = base;
         this.traits = traits;
         this.readsAllies = traits.stream().anyMatch(trait -> trait.reads().contains(TraitInput.ALLIES));
         this.readsEffects = traits.stream().anyMatch(trait -> trait.reads().contains(TraitInput.EFFECTS));
         this.health = health;
         this.casting = casting;
+        this.phase = phase;
         this.effects = new ActiveEffects();
         this.sheet = new StatSheet(base, this::contribute);
     }
@@ -59,7 +62,7 @@ public final class MobStats implements StatView {
         return this.sheet.value(stat);
     }
 
-    /** Something a stat follows changed: its health, an effect, its cast stance. */
+    /** Something a stat follows changed: its health, its phase, an effect, its cast stance. */
     void invalidate() {
         this.sheet.invalidate();
     }
@@ -80,7 +83,8 @@ public final class MobStats implements StatView {
 
     /** What its traits read of it now but the effects on it. */
     private TraitContext ownContext() {
-        return new TraitContext(this.health.fraction(), this.alliesNearby, this.alliesOnBoard, this.critsSurvived);
+        return new TraitContext(this.health.fraction(), this.alliesNearby, this.alliesOnBoard, this.critsSurvived)
+                .withPhase(this.phase.reached());
     }
 
     /** Whether any trait reads its allies, near it or on the board, so they are worth counting. */

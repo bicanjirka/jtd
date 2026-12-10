@@ -123,7 +123,7 @@ final class BossFrameBuilder {
     /** Whether a boss's own body shows the shield on {@code mob}, in place of the egg any enemy's is. */
     static boolean showsShield(DefinedEnemyMob mob) {
         return mob.appearance().phase().isFight()
-                && bodyOf(EnemyFrameBuilder.lookFor(mob.definition().archetype())).showsShield(mob);
+                && bodyOf(EnemyBodyLooks.lookFor(mob.definition().archetype())).showsShield(mob);
     }
 
     private BossBody body() {

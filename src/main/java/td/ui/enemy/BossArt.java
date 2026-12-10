@@ -45,7 +45,10 @@ final class BossArt {
             EnemyLook.MONOLITH, new Light(new Color(0xAF78FF), new Color(0xFFD468)),
             EnemyLook.LONG_WINTER, new Light(new Color(0xA8DCFF), new Color(0xE4F6FF)),
             EnemyLook.CALDERA, new Light(new Color(0xFF7A2E), new Color(0xFFB048)),
-            EnemyLook.CITADEL, new Light(new Color(0xD6E0EE), new Color(0xFFC46A)));
+            EnemyLook.CITADEL, new Light(new Color(0xD6E0EE), new Color(0xFFC46A)),
+            EnemyLook.LANDSLIDE, new Light(new Color(0xC8E6B0), new Color(0xE2F6D2)),
+            EnemyLook.UNTOUCHABLE, new Light(new Color(0xFF7EA8), new Color(0xF03A5C)),
+            EnemyLook.VIGIL, new Light(new Color(0xF2EBDA), new Color(0xFFFFFF)));
 
     /** The wave's front: a soft band trailing a crisp line, widths in board pixels. */
     private static final float[] WAVE_WIDTHS = {22f, 11f, 4f, 1.6f};

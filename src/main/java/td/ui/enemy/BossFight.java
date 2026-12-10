@@ -28,7 +28,7 @@ record BossFight(DefinedEnemyMob mob, EnemyLook look, int gameTime, float into) 
 
     /** Whether its last phase runs. */
     boolean isLast() {
-        return this.mob.appearance().phase().marksAhead().isEmpty();
+        return this.mob.appearance().phase().isLast();
     }
 
     /** How far through the turn that broke it into the phase it shows it is; 1 for one that is not. */

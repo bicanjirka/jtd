@@ -25,7 +25,10 @@ final class EnemyBeings {
             MonolithBeing.designs(),
             LongWinterBeing.designs(),
             CalderaBeing.designs(),
-            CitadelBeing.designs()));
+            CitadelBeing.designs(),
+            LandslideBeing.designs(),
+            UntouchableBeing.designs(),
+            VigilBeing.designs()));
 
     private EnemyBeings() {
     }

@@ -37,20 +37,26 @@ public final class MobPhase {
         this.fight = !phases.equals(Phases.none());
     }
 
-    /** Once per live tick: begins its first phase, then each its health has come down to, which takes {@code turn}. */
-    void follow(int gameTime, PhaseTurn turn) {
+    /**
+     * Once per live tick: begins its first phase, then each its health has come down to, which takes {@code turn}.
+     *
+     * @return whether it began a later phase now
+     */
+    boolean follow(int gameTime, PhaseTurn turn) {
         int now = this.phases.reached(this.reached, this.health.fraction());
         this.turning = Optional.empty();
-        if (!this.begun || now > this.reached) {
+        boolean later = this.begun && now > this.reached;
+        if (!this.begun || later) {
             this.moments.record(Moment.PHASE_BEGAN, gameTime);
         }
-        if (this.begun && now > this.reached) {
+        if (later) {
             this.before = this.reached;
             this.turning = Optional.of(turn);
             turn.begin(this.phases.turnSeconds(now));
         }
         this.begun = true;
         this.reached = now;
+        return later;
     }
 
     /**
@@ -88,6 +94,11 @@ public final class MobPhase {
         return this.turnShare() < PhaseTurn.BREAK_SHARE ? this.before : this.reached;
     }
 
+    /** Whether the phase it shows is its fight's last. */
+    public boolean isLast() {
+        return this.phases.isLast(this.shown());
+    }
+
     /** Whether it gathers itself for a later phase, which does not show yet. */
     boolean isGathering() {
         return this.shown() != this.reached;
@@ -105,8 +116,7 @@ public final class MobPhase {
 
     /** How much of the health the phase it shows lasts for is left, 1 as it begins to 0 where the next one does. */
     public float left() {
-        int shown = this.shown();
-        float from = shown == 0 ? 1f : this.marksAhead.get(shown - 1).getFirst();
+        float from = this.phases.beganWith(this.shown());
         float to = this.marksAhead().isEmpty() ? 0f : this.marksAhead().getFirst();
         return Math.clamp((this.health.fraction() - to) / (from - to), 0f, 1f);
     }

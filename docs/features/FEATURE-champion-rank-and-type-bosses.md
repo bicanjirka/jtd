@@ -516,6 +516,12 @@ records from scratch. A leaked Knight loses the level.
 
 It is the master of an order: it steps back and sends its knights ahead, and returns having learned how you fight.
 
+✅ **Settled for building** (2026-12-10):
+
+- Nothing stops it from leaving once its time is up; a freeze only delays it. The player sees that moment coming.
+- The shield is as large as the damage was one-sided: full for all of one type, none for half and half.
+- ❔ While it is away nothing on it runs: it comes back as it left, with every effect that was on it.
+
 #### Runner
 
 ✅ It runs its path three times, one lap a phase, and only the third can leak. It records which control (slow, freeze or
@@ -589,6 +595,11 @@ round always ends; it costs no life if it leaks and dies with the boss. Each 10%
 regeneration, a share of its full health (0.1% a second to start with); its Torpor still stops regeneration while it is
 frozen.
 
+✅ **Settled for building** (2026-12-10): a tail is a Boss in rank. It heals the boss by casting a heal, as a Mender
+does, so a Freeze, Daze or Silence on it or daylight over it stops the heal for a while.
+
+❔ Its regeneration follows the health it is missing now, so healing it lowers it again.
+
 #### Yeti
 
 ✅ Built and played (2026-12-10); its freezes are longer since, not yet played.
@@ -613,7 +624,7 @@ Cold is what opens it, to crits most of all.
 
 ✅ It splits 1, 2, 4, 8: a piece splits when its own health runs out, into two with 75% of its health each, and every
 piece has to be killed. When one of the two breaks, the other gets a shield at once, however soon it breaks itself; if
-one blow breaks both, nobody does. Its pieces are Champions in rank, whatever they cost when they leak. A leaked piece
+one blow breaks both, nobody does. Its pieces are Bosses in rank, with every rule of a Boss (2026-12-10). A leaked piece
 of the first three sizes loses the level; each of the smallest eight costs one life.
 
 A piece is born with the traits of its size, each size with those of the larger ones too:
@@ -624,10 +635,12 @@ A piece is born with the traits of its size, each size with those of the larger 
 A phase begins at the first split into each size, and changes only the board. The whole fight is about 8 times
 the starting health.
 
-✅ **The split is the spectacle of its phase's pause** (the requester's, 2026-12-10). ❔ How it might go, in Claude's
-words: up to the break the piece still stands whole, light running into the cracks along which it will part, its stone
-shaking loose; at the break it bursts, the two halves are thrown apart along the lane to where they land, dust rolls out
-with the dark, and rubble rains down. Every later split into that size is the burst alone, without the pause.
+✅ **It is one boss in fifteen bodies** (2026-12-10): its bounty and score are paid once, when its last piece falls.
+
+✅ **The split is the spectacle of its phase's pause** (2026-12-10): up to the break the piece still stands whole, light
+running into the cracks along which it will part, its stone shaking loose; at the break it bursts, the two halves are
+thrown apart along the lane to where they land, dust rolls out with the dark, and rubble rains down. Every later split
+into that size is the burst alone, without the pause.
 
 #### Skirmisher
 
@@ -672,7 +685,7 @@ regeneration, and stays immune to Daze. Its Champion's Bulwark, Dispel and Marty
 - **II, Divine Shield:** Absolution also raises a shield against all damage, and no debuff lands while it holds. Once it
   breaks, the candles start again.
 - **III, Martyr:** it throws off its armor and magic resist and walks twice as fast: a last race. At 10% health it
-  kneels for 3 s, once, then heals to a third. Killed while it kneels, it is over. The candles and the Divine Shield are
+  kneels for 3 s, once, then heals to a third. Nothing breaks, shortens or lengthens the kneel. Killed while it kneels, it is over. The candles and the Divine Shield are
   over in this phase, and every debuff lands.
 
 Its candles and its shield are the brightest thing on the darkening board.
@@ -713,7 +726,8 @@ then the board itself changes.
 
 ✅ The phases and the dark board first, on the Monolith that exists (done); then the Yeti, the Magma and the
 Juggernaut as one batch (built 2026-12-10), the last in place of the Skirmisher, which needs the Yeti's disabled towers
-and more that is new. Those are played next; what they teach decides the order of the rest.
+and more that is new. They are played. Next are the Golem, the Skirmisher and the
+Templar; then those that bring others (Walker, Knight, Salamander), and last the Runner, Ghost, Relay and Mender.
 
 ✅ **With that batch (built):**
 

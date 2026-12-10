@@ -66,7 +66,7 @@ final class RiftLevel {
             .build();
 
     /** A Skirmisher that turns every dodge into one more enemy, so aimed shots feed it and area damage starves it. */
-    private static final RankedEnemy MIRAGE = EnemyCatalog.builtIn().ranked("skirmisher").cloneAs("mirage",
+    private static final RankedEnemy MIRAGE = EnemyCatalog.builtIn().ranked("skirmisher").cappedAt(Rank.CHAMPION).cloneAs("mirage",
             dodger -> dodger
                     .withDisplayName("Mirage")
                     .withArchetype(BodyArchetype.MIRAGE)

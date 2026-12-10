@@ -48,5 +48,8 @@ public enum EnemyLook {
     DRONE,
     LONG_WINTER,
     CALDERA,
-    CITADEL
+    CITADEL,
+    LANDSLIDE,
+    UNTOUCHABLE,
+    VIGIL
 }

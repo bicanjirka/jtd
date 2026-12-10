@@ -71,7 +71,8 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.abilities = new MobAbilities(definition.abilities(), this.moments.casting(), this.life.phase());
         this.stats = new MobStats(
                 definition.baseStats().with(EnemyStat.MOVE_SPEED, definition.baseSpeed() * spawnParameters.speedMultiplier()),
-                definition.traitsFor(gameWorld.damageTally().mix()), this.health, this.moments.casting());
+                definition.traitsFor(gameWorld.damageTally().mix()), this.health, this.moments.casting(),
+                this.life.phase());
         this.effects = new MobEffects(this.stats.live(), this.stats, this.health, rank);
         this.landing = new HitLanding(this.health, this.stats.live(), this.moments, this.stats, gameWorld.random(),
                 gameWorld.damageTally());
@@ -508,7 +509,9 @@ public final class DefinedEnemyMob implements EnemyMob {
         if (this.isDead()) {
             return;
         }
-        this.life.phase().follow(gameTime, this.gameWorld.phaseTurn());
+        if (this.life.phase().follow(gameTime, this.gameWorld.phaseTurn())) {
+            this.stats.invalidate();
+        }
         if (this.motion.advance(speed)) {
             this.life.leaked(this);
             return;

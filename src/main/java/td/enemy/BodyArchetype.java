@@ -51,7 +51,10 @@ public enum BodyArchetype {
     GLASS_SENTINEL,
     LONG_WINTER,
     CALDERA,
-    CITADEL;
+    CITADEL,
+    LANDSLIDE,
+    UNTOUCHABLE,
+    VIGIL;
 
     /** The board scale body radii are chosen at; a body keeps its share of a cell on any other. */
     private static final float BODY_RADIUS_BOARD_SCALE = 32f;
@@ -77,11 +80,12 @@ public enum BodyArchetype {
             case COCOON -> 12f;
             case WARDEN_EGG -> 13f;
             case MOLTEN_CORE -> 15f;
-            case TALOS, LIGHTNING, LONG_WINTER, CALDERA -> 17f;
+            case TALOS, LIGHTNING, LONG_WINTER, CALDERA, UNTOUCHABLE -> 17f;
             case MONOLITH -> 18.5f;
-            case KEEPER -> 19f;
+            case KEEPER, VIGIL -> 19f;
             case THUNDER -> 20f;
             case MINOTAUR, COLOSSUS -> 21f;
+            case LANDSLIDE -> 22f;
             case CITADEL -> 22.5f;
             // So it always reads as the biggest thing on the board.
             case WARDEN -> 23f;

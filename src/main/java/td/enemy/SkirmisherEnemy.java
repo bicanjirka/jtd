@@ -1,5 +1,8 @@
 package td.enemy;
 
+import td.board.BoardMood;
+import td.board.Darkness;
+import td.effect.EffectKind;
 import td.effect.EnGardeTemplate;
 import td.effect.InvisibleTemplate;
 import td.effect.SprintTemplate;
@@ -10,7 +13,7 @@ import java.util.List;
  * The Skirmisher ({@code skirmisher}): nimble enough to dodge aimed shots and hard to catch cleanly, so crits land
  * softer on it and slows slip off it sooner; from Soldier it sprints off after every dodge, from Elite it gets harder
  * to hit the more it is hurt, and as a Champion it vanishes for a moment after every dodge and, once badly hurt, stands
- * still to take a stance that leaves it far harder to hit.
+ * still to take a stance that leaves it far harder to hit. Its boss is the Untouchable, at half a Champion's pace.
  */
 final class SkirmisherEnemy {
 
@@ -28,7 +31,7 @@ final class SkirmisherEnemy {
                 .thenAt(Rank.SOLDIER, e -> e
                         .withAgility(50f)
                         .withTenacity(25f)
-                        .withAdditionalAbilities(List.of(IdentifiedAbility.anonymous(new Ability(AbilityTerm.SIDESTEP, new OnDodgeTrigger(),
+                        .withAdditionalAbilities(List.of(IdentifiedAbility.named("sidestep", new Ability(AbilityTerm.SIDESTEP, new OnDodgeTrigger(),
                                 new ApplyEffectAction(new SprintTemplate(30), new SelfTarget())).withCooldown(30)))))
                 .thenAt(Rank.VETERAN, e -> e.withAgility(60f))
                 .thenAt(Rank.ELITE, e -> e
@@ -37,14 +40,27 @@ final class SkirmisherEnemy {
                 .thenAt(Rank.CHAMPION, e -> e
                         .withStats(45f, 30f, 0f, 0f, 95f, 60f, 30f, 60f)
                         .withAdditionalTraits(List.of(skittish(250f)))
-                        .withAdditionalAbilities(List.of(IdentifiedAbility.anonymous(new Ability(AbilityTerm.VANISH, new OnDodgeTrigger(),
+                        .withAdditionalAbilities(List.of(IdentifiedAbility.named("vanish", new Ability(AbilityTerm.VANISH, new OnDodgeTrigger(),
                                 new ApplyEffectAction(new InvisibleTemplate(15), new SelfTarget())).withCooldown(15)), enGarde())))
+                .thenBoss(270, e -> e
+                        .withDisplayName("Skirmisher, the Untouchable")
+                        .withArchetype(BodyArchetype.UNTOUCHABLE)
+                        .withHealthAndPrice(4500, 90)
+                        .withBaseSpeed(0.8f)
+                        .withoutTrait("skittish")
+                        .withoutAbility("sidestep")
+                        .withoutAbility("vanish")
+                        .withoutAbility("enGarde")
+                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SILENCED))))
+                        .withPhases(Phases.startingIn(BoardMood.calm())
+                                .thenAtHealth(0.666f, BoardMood.dark(Darkness.DIM))
+                                .thenAtHealth(0.333f, BoardMood.dark(Darkness.BLACK))))
                 .build());
     }
 
     /** Once badly hurt it stops to take its stance, and is far harder to hit from then on. */
     private static IdentifiedAbility enGarde() {
-        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.EN_GARDE, new HealthThresholdTrigger(0.5f),
+        return IdentifiedAbility.named("enGarde", new Ability(AbilityTerm.EN_GARDE, new HealthThresholdTrigger(0.5f),
                 new ApplyEffectAction(new EnGardeTemplate(), new SelfTarget())).withCast(CastTime.focused(15)));
     }
 

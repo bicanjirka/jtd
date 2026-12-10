@@ -36,7 +36,7 @@ final class HostBeastBeings {
     }
 
     /** A boulder with a face: small bright eyes under a heavy brow, big fists, moss on its back, and it falls to stones. */
-    private static Being golem(BeingPose pose) {
+    static Being golem(BeingPose pose) {
         double step = pose.step();
         double rock = 0.04 * step;
         Color stone = new Color(150, 140, 125);

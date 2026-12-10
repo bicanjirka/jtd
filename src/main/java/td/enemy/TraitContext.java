@@ -11,25 +11,32 @@ import java.util.Set;
  *                      with a trait that {@link Trait#reads() reads it}, so {@code 0} for every other
  * @param alliesOnBoard how many other enemies are on the board, wherever they stand; counted on the same terms
  * @param critsSurvived how many crits have landed on it without killing it
+ * @param phase         the phase of its {@link Phases} it has fought its way to, the first being 0: healing undoes none
  * @param effects       the kinds of effect on it
  */
 public record TraitContext(float healthFraction, int alliesNearby, int alliesOnBoard, int critsSurvived,
-                           Set<EffectKind> effects) {
+                           int phase, Set<EffectKind> effects) {
 
     /** How far an ally may stand and still count as near. */
     public static final float ALLY_REACH_CELLS = 1.5f;
 
-    /** No allies near, no crit survived, and no effect on it. */
+    /** No allies near, no crit survived, in its first phase, and no effect on it. */
     public TraitContext(float healthFraction) {
         this(healthFraction, 0, 0, 0);
     }
 
-    /** No effect on it. */
+    /** In its first phase, and no effect on it. */
     public TraitContext(float healthFraction, int alliesNearby, int alliesOnBoard, int critsSurvived) {
-        this(healthFraction, alliesNearby, alliesOnBoard, critsSurvived, Set.of());
+        this(healthFraction, alliesNearby, alliesOnBoard, critsSurvived, 0, Set.of());
     }
 
     public TraitContext withEffects(Set<EffectKind> kinds) {
-        return new TraitContext(this.healthFraction, this.alliesNearby, this.alliesOnBoard, this.critsSurvived, kinds);
+        return new TraitContext(this.healthFraction, this.alliesNearby, this.alliesOnBoard, this.critsSurvived,
+                this.phase, kinds);
+    }
+
+    public TraitContext withPhase(int reached) {
+        return new TraitContext(this.healthFraction, this.alliesNearby, this.alliesOnBoard, this.critsSurvived, reached,
+                this.effects);
     }
 }

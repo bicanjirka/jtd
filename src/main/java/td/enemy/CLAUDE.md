@@ -32,7 +32,7 @@
 ## Adding a `BodyArchetype`
 
 1. Add the constant.
-2. Add its cases in `BodyArchetype.radiusAt` and `EnemyFrameBuilder.lookFor`; the compiler forces these.
+2. Add its cases in `BodyArchetype.radiusAt` and `EnemyBodyLooks.lookFor`; the compiler forces these.
 3. Add its `EnemyLook` and its being: a design in its family's file in `td.ui.enemy` (that package's `CLAUDE.md`). A
    look without a being fails `mvn verify` by name.
 4. Add its id to `docs/WAVE-SCRIPTS.md`'s "Enemy ids" table and its row to `docs/CONTENT.md`'s enemy table.

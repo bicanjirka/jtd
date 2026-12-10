@@ -47,7 +47,7 @@ public final class EnemyBadgeFrameBuilder {
      * badge row stands, from its centre.
      */
     public static float badgeRowTop(BodyArchetype archetype, float scale, float cell) {
-        return badgeLift(scale * EnemyExtents.of(EnemyFrameBuilder.lookFor(archetype), RankLook.GRUNT).above(), scale)
+        return badgeLift(scale * EnemyExtents.of(EnemyBodyLooks.lookFor(archetype), RankLook.GRUNT).above(), scale)
                 + rowHeight(cell);
     }
 

@@ -8,27 +8,42 @@ import java.util.stream.Stream;
 
 /**
  * The phases a boss fights through, each with the mood it puts the board in. The first begins as the boss enters; each
- * later one at a share of its health. An enemy that is no boss has {@link #none()}.
+ * later one at its {@link Mark}. An enemy that is no boss has {@link #none()}.
  *
- * @param later the phases after the first, in the order they begin: each at a lower share than the one before
+ * @param later the phases after the first, in the order they begin: each at a lower share of health than the one before
  */
 public record Phases(BoardMood first, List<Phase> later) {
 
     private static final Phases NONE = startingIn(BoardMood.calm());
     private static final int MANY_TURNS = 3;
 
-    /** One phase after the first: it begins once health is down to {@code healthShare}. */
-    public record Phase(float healthShare, BoardMood mood) {
+    /** Where a phase after the first begins. */
+    public sealed interface Mark {
+
+        /** Once its health is down to {@code share} of full. */
+        record AtHealth(float share) implements Mark {
+        }
+
+        /**
+         * With the first bodies born into it, as the one before breaks apart: however little health a body has left, it
+         * does not come to this mark.
+         */
+        record AtSplit() implements Mark {
+        }
+    }
+
+    /** One phase after the first. */
+    public record Phase(Mark mark, BoardMood mood) {
     }
 
     public Phases {
         later = List.copyOf(later);
         float before = 1f;
-        for (Phase phase : later) {
-            if (phase.healthShare() >= before || phase.healthShare() <= 0f) {
+        for (float share : healthMarks(later)) {
+            if (share >= before || share <= 0f) {
                 throw new IllegalArgumentException("Each phase begins at a lower share of health than the last: " + later);
             }
-            before = phase.healthShare();
+            before = share;
         }
     }
 
@@ -41,16 +56,34 @@ public record Phases(BoardMood first, List<Phase> later) {
     }
 
     public Phases thenAtHealth(float share, BoardMood mood) {
-        return new Phases(this.first, Stream.concat(this.later.stream(), Stream.of(new Phase(share, mood))).toList());
+        return this.then(new Mark.AtHealth(share), mood);
     }
 
-    /** The phase a fight that had reached {@code soFar} is in at {@code healthShare}: healing undoes none. */
+    public Phases thenAtSplit(BoardMood mood) {
+        return this.then(new Mark.AtSplit(), mood);
+    }
+
+    private Phases then(Mark mark, BoardMood mood) {
+        return new Phases(this.first, Stream.concat(this.later.stream(), Stream.of(new Phase(mark, mood))).toList());
+    }
+
+    /**
+     * The phase a fight that had reached {@code soFar} is in at {@code healthShare}: healing undoes none, and a mark that
+     * is no share of health is as far as it gets.
+     */
     int reached(int soFar, float healthShare) {
         int reached = soFar;
-        while (reached < this.later.size() && healthShare <= this.later.get(reached).healthShare()) {
+        while (reached < this.later.size() && beginsAt(this.later.get(reached).mark(), healthShare)) {
             reached++;
         }
         return reached;
+    }
+
+    private static boolean beginsAt(Mark mark, float healthShare) {
+        return switch (mark) {
+            case Mark.AtHealth(float share) -> healthShare <= share;
+            case Mark.AtSplit _ -> false;
+        };
     }
 
     /**
@@ -68,7 +101,27 @@ public record Phases(BoardMood first, List<Phase> later) {
 
     /** The shares of health at which the phases still ahead begin, by the phase reached. */
     List<List<Float>> marksAhead() {
-        List<Float> marks = this.later.stream().map(Phase::healthShare).toList();
-        return IntStream.rangeClosed(0, marks.size()).mapToObj(reached -> marks.subList(reached, marks.size())).toList();
+        return IntStream.rangeClosed(0, this.later.size())
+                .mapToObj(reached -> healthMarks(this.later.subList(reached, this.later.size()))).toList();
+    }
+
+    private static List<Float> healthMarks(List<Phase> phases) {
+        return phases.stream().flatMap(phase -> switch (phase.mark()) {
+            case Mark.AtHealth(float share) -> Stream.of(share);
+            case Mark.AtSplit _ -> Stream.<Float>empty();
+        }).toList();
+    }
+
+    /** The share of its health a body began phase {@code reached} with; one born into it began it whole. */
+    float beganWith(int reached) {
+        return reached == 0 ? 1f : switch (this.later.get(reached - 1).mark()) {
+            case Mark.AtHealth(float share) -> share;
+            case Mark.AtSplit _ -> 1f;
+        };
+    }
+
+    /** Whether phase {@code reached} is the last. */
+    boolean isLast(int reached) {
+        return reached == this.later.size();
     }
 }

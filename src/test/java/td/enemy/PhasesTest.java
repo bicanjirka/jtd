@@ -10,6 +10,10 @@ import td.effect.Effect;
 import td.effect.EffectKind;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
+import td.stat.EnemyStat;
+import td.stat.StatModifier;
+import td.stat.StatModifiers;
+import td.term.TermText;
 import td.world.GameWorld;
 
 import java.util.List;
@@ -35,6 +39,39 @@ class PhasesTest {
     @Test
     void aHitPastTwoMarksBeginsTheLaterPhase() {
         assertThat(THREE.reached(0, 0.1f)).isEqualTo(2);
+    }
+
+    @Test
+    void aMarkThatIsNoShareOfHealthIsNeverReachedByLosingHealth() {
+        Phases split = Phases.startingIn(BoardMood.calm()).thenAtSplit(DARK).thenAtHealth(0.5f, DARK);
+
+        assertThat(split.reached(0, 0f)).isZero();
+        assertThat(split.reached(1, 0f)).isEqualTo(2);
+    }
+
+    @Test
+    void onlyHealthMarksStandAsNotches() {
+        Phases split = Phases.startingIn(BoardMood.calm()).thenAtSplit(DARK).thenAtHealth(0.5f, DARK);
+
+        assertThat(split.marksAhead()).containsExactly(List.of(0.5f), List.of(0.5f), List.of());
+    }
+
+    @Test
+    void aTraitFollowsThePhaseItsMobHasReachedAndHealingBackChangesNothing() {
+        GameWorld world = WorldFixtures.newWorldOnStraightPath();
+        DefinedEnemyMob boss = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("boss").withPhases(THREE)
+                .withTraits(List.of(new PhaseArmorTrait())));
+        boss.doTick(1);
+        boss.doDamage(Damage.physical(boss.getHealth() / 2));
+        float before = boss.stats().value(EnemyStat.ARMOR);
+
+        boss.doTick(2);
+        float after = boss.stats().value(EnemyStat.ARMOR);
+        boss.restoreHealth();
+        boss.doTick(3);
+
+        assertThat(after - before).isEqualTo(PhaseArmorTrait.ARMOR_PER_PHASE);
+        assertThat(boss.stats().value(EnemyStat.ARMOR)).isEqualTo(after);
     }
 
     @Test
@@ -125,5 +162,20 @@ class PhasesTest {
     private static EnemyDefinition dazedByItsSecondPhase() {
         return EnemyFixtures.simpleDefinition("boss").withPhases(THREE).withAbilities(List.of(new Ability(AbilityTerm.GUARD,
                 new PhaseBeganTrigger(1), new ApplyEffectAction(new DazeTemplate(100), new SelfTarget()))));
+    }
+
+    private record PhaseArmorTrait() implements Trait {
+
+        private static final float ARMOR_PER_PHASE = 10f;
+
+        @Override
+        public StatModifiers<EnemyStat> modifiers(TraitContext context) {
+            return StatModifiers.of(EnemyStat.ARMOR, StatModifier.flat(ARMOR_PER_PHASE * context.phase()));
+        }
+
+        @Override
+        public TraitEntry entry() {
+            return TraitEntry.of(TraitTerm.RAMPARTS, TermText.of("armor by its phase"));
+        }
     }
 }

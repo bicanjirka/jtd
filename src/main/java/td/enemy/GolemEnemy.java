@@ -1,5 +1,7 @@
 package td.enemy;
 
+import td.board.BoardMood;
+import td.board.Darkness;
 import td.effect.EffectKind;
 import td.effect.ShieldTemplate;
 
@@ -12,7 +14,7 @@ import java.util.List;
  * own because a golem that spawns golems would be a cycle. From Elite it is plated and tougher against magic too, but
  * too heavy to step aside from a crit or shake off what slows it, and so are its Golemites, which also harden once,
  * badly hurt. From Veteran ice crusts its stone into a shield each time a freeze lands on it. A Champion cannot be Dazed,
- * and each stone skin it raises also shields the allies near it.
+ * and each stone skin it raises also shields the allies near it. Its boss is the Landslide, at half a Champion's pace.
  */
 final class GolemEnemy {
 
@@ -53,6 +55,20 @@ final class GolemEnemy {
                         .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.DAZED))))
                         .withAdditionalAbilities(List.of(stoneSkin(1200), lastStoneSkin(1600), rime(300f),
                                 stoneWard(0.666f, 300f), stoneWard(0.333f, 300f))))
+                .thenBoss(270, e -> e
+                        .withDisplayName("Golem, the Landslide")
+                        .withArchetype(BodyArchetype.LANDSLIDE)
+                        // The health of the whole fight, of which the body that walks in holds only its own part.
+                        .withHealthAndPrice(22_750, 90)
+                        .withHealthDivisor(8.125f)
+                        .withBaseSpeed(0.325f)
+                        .withStats(60f, 0f, 0f, 0f, 0f, 0f, 40f, 0f)
+                        .withTraits(List.of())
+                        .withAbilities(List.of())
+                        .withPhases(Phases.startingIn(BoardMood.calm())
+                                .thenAtSplit(BoardMood.dark(Darkness.DIM))
+                                .thenAtSplit(BoardMood.dark(Darkness.DARK))
+                                .thenAtSplit(BoardMood.dark(Darkness.BLACK))))
                 .build());
     }
 

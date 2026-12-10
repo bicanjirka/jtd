@@ -1,5 +1,7 @@
 package td.enemy;
 
+import td.board.BoardMood;
+import td.board.Darkness;
 import td.effect.Cleanse;
 import td.effect.EffectKind;
 import td.effect.ShieldTemplate;
@@ -11,7 +13,7 @@ import java.util.List;
  * nearly as it handles a Walker. From Soldier its ward also blunts every small magic hit; from Veteran it slowly heals
  * and raises a shield against magic, holding until broken, once badly hurt. A Champion cannot be Dazed and shakes off
  * what holds it far sooner; every few seconds it lifts the strongest debuff from each ally near it, and as it dies it
- * leaves each of them a shield against magic like its own.
+ * leaves each of them a shield against magic like its own. Its boss is the Vigil, at half a Champion's pace.
  */
 final class TemplarEnemy {
 
@@ -43,6 +45,20 @@ final class TemplarEnemy {
                         .withAdditionalAbilities(List.of(bulwark(CHAMPION_BULWARK), dispel(), martyr(CHAMPION_BULWARK)))
                         .withAdditionalTraits(List.of(regeneration(16f),
                                 IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.DAZED)))))
+                .thenBoss(285, e -> e
+                        .withDisplayName("Templar, the Vigil")
+                        .withArchetype(BodyArchetype.VIGIL)
+                        .withHealthAndPrice(5500, 95)
+                        .withBaseSpeed(0.64f)
+                        .withStats(120f, 200f, 0f, 10f, 0f, 60f, 20f, 45f)
+                        .withoutTrait("regeneration")
+                        .withoutAbility("bulwark")
+                        .withoutAbility("dispel")
+                        .withoutAbility("martyr")
+                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SILENCED))))
+                        .withPhases(Phases.startingIn(BoardMood.calm())
+                                .thenAtHealth(0.666f, BoardMood.dark(Darkness.DARK))
+                                .thenAtHealth(0.333f, BoardMood.dark(Darkness.BLACK))))
                 .build());
     }
 
@@ -52,14 +68,14 @@ final class TemplarEnemy {
 
     /** Lifts the whole of the strongest debuff from each ally near it, casting on the move. */
     private static IdentifiedAbility dispel() {
-        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.DISPEL, new PeriodicTrigger(100),
+        return IdentifiedAbility.named("dispel", new Ability(AbilityTerm.DISPEL, new PeriodicTrigger(100),
                 new CleanseAction(new RadiusTarget(BLESSING_RADIUS_CELLS), Cleanse.strongestDebuff()))
                 .withCast(CastTime.walking(20)));
     }
 
     /** As it dies: each ally near it takes up a shield against magic like its own. */
     private static IdentifiedAbility martyr(float points) {
-        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.MARTYR, new OnDeathTrigger(),
+        return IdentifiedAbility.named("martyr", new Ability(AbilityTerm.MARTYR, new OnDeathTrigger(),
                 new ApplyEffectAction(ShieldTemplate.magicOnlyUntilBroken(points), new RadiusTarget(BLESSING_RADIUS_CELLS))));
     }
 

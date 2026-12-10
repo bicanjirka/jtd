@@ -270,7 +270,7 @@ final class HostSoldierBeings {
     }
 
     /** A light fencer on its toes, hopping from side to side behind a pale diamond buckler. */
-    private static Being skirmisher(BeingPose pose) {
+    static Being skirmisher(BeingPose pose) {
         double step = pose.step();
         double hop = 0.14 * Math.abs(Math.cos(2 * Math.PI * pose.gait()));
         double side = 0.18 * step;
@@ -317,7 +317,7 @@ final class HostSoldierBeings {
      * A paladin in ivory under a tall great helm, two eyes glowing in the dark of its visor slit, its pointed heater shield
      * bearing a violet diamond.
      */
-    private static Being templar(BeingPose pose) {
+    static Being templar(BeingPose pose) {
         double step = pose.step();
         double cast = pose.cast();
         double bob = 0.05 * Math.abs(step);
