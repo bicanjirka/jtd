@@ -92,13 +92,22 @@ public final class MobStats implements StatView {
                 .withPhase(this.phase.reached()).withFarmed(this.farmed);
     }
 
-    /** Whether any trait reads its allies, near it or on the board, so they are worth counting. */
-    boolean readsAllies() {
-        return this.readsAllies;
+    /**
+     * Once per live tick, for a mob one of whose traits reads it: how many of {@code roster} stand near {@code self} now,
+     * and how many are on the board, none while it is off it itself; a change re-derives the stats that follow it.
+     */
+    void countAllies(DefinedEnemyMob self, EnemyRoster roster, boolean onBoard) {
+        if (!this.readsAllies) {
+            return;
+        }
+        if (onBoard) {
+            this.allies(roster.liveNear(self, TraitContext.ALLY_REACH_CELLS * self.cellSize()), roster.liveBesides(self));
+        } else {
+            this.allies(0, 0);
+        }
     }
 
-    /** How many allies stand near it now, and how many are on the board; a change re-derives the stats that follow it. */
-    void countAllies(int near, int onBoard) {
+    private void allies(int near, int onBoard) {
         if (near != this.alliesNearby || onBoard != this.alliesOnBoard) {
             this.alliesNearby = near;
             this.alliesOnBoard = onBoard;

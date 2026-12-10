@@ -47,7 +47,8 @@ public final class AbilityEvaluator {
 
     private static boolean firePeriodic(PeriodicTrigger trigger, AbilityState state, CasterStanding context) {
         float health = context.healthFraction();
-        if (health < trigger.minHealthFraction() || health > trigger.maxHealthFraction()) {
+        if (health < trigger.minHealthFraction() || health > trigger.maxHealthFraction()
+                || !trigger.runsIn(context.phaseReached())) {
             return false;
         }
         state.tickDown();

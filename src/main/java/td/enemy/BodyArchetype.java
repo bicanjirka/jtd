@@ -54,7 +54,10 @@ public enum BodyArchetype {
     CITADEL,
     LANDSLIDE,
     UNTOUCHABLE,
-    VIGIL;
+    VIGIL,
+    PILGRIMAGE,
+    GRANDMASTER,
+    REGROWTH;
 
     /** The board scale body radii are chosen at; a body keeps its share of a cell on any other. */
     private static final float BODY_RADIUS_BOARD_SCALE = 32f;
@@ -81,8 +84,9 @@ public enum BodyArchetype {
             case WARDEN_EGG -> 13f;
             case MOLTEN_CORE -> 15f;
             case TALOS, LIGHTNING, LONG_WINTER, CALDERA, UNTOUCHABLE -> 17f;
+            case PILGRIMAGE -> 18f;
             case MONOLITH -> 18.5f;
-            case KEEPER, VIGIL -> 19f;
+            case KEEPER, VIGIL, GRANDMASTER, REGROWTH -> 19f;
             case THUNDER -> 20f;
             case MINOTAUR, COLOSSUS -> 21f;
             case LANDSLIDE -> 22f;

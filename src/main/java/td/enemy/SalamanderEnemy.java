@@ -1,5 +1,7 @@
 package td.enemy;
 
+import td.board.BoardMood;
+import td.board.Darkness;
 import td.effect.Cleanse;
 import td.effect.EffectKind;
 import td.effect.HealTemplate;
@@ -13,7 +15,8 @@ import java.util.List;
  * it. It regrows what it loses, faster with rank, but it is cold-blooded: a freeze stops the regrowth while it holds and
  * a moment after. From Veteran its hide hardens against whichever damage type the level has dealt most and it shakes
  * off what holds it back sooner, and from Elite it sheds its wounds once badly hurt; a Champion also molts once, badly
- * hurt, and leaves every debuff and hex in the old skin.
+ * hurt, and leaves every debuff and hex in the old skin. Its boss is the Regrowth, at half a Champion's
+ * pace.
  */
 final class SalamanderEnemy {
 
@@ -43,6 +46,18 @@ final class SalamanderEnemy {
                         .withStats(35f, 35f, 5f, 5f, 25f, 60f, 25f, 30f)
                         .withAdditionalTraits(List.of(regrowth(15f), hide(95f)))
                         .withAdditionalAbilities(List.of(shed(17f), molt())))
+                .thenBoss(285, e -> e
+                        .withDisplayName("Salamander, the Regrowth")
+                        .withArchetype(BodyArchetype.REGROWTH)
+                        .withHealthAndPrice(6000, 95)
+                        .withBaseSpeed(0.64f)
+                        .withoutTrait("regrowth")
+                        .withoutAbility("shed")
+                        .withoutAbility("molt")
+                        .withPhases(Phases.startingIn(BoardMood.calm())
+                                .thenAtHealth(0.75f, BoardMood.dark(Darkness.DIM))
+                                .thenAtHealth(0.5f, BoardMood.dark(Darkness.DARK))
+                                .thenAtHealth(0.25f, BoardMood.dark(Darkness.BLACK))))
                 .build());
     }
 
@@ -64,7 +79,7 @@ final class SalamanderEnemy {
 
     /** Once badly hurt, once: the old skin comes off with every debuff and hex on it. */
     private static IdentifiedAbility molt() {
-        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.MOLT, new HealthThresholdTrigger(0.4f),
+        return IdentifiedAbility.named("molt", new Ability(AbilityTerm.MOLT, new HealthThresholdTrigger(0.4f),
                 new CleanseAction(new SelfTarget(), Cleanse.everyDebuff())).withCast(CastTime.walking(10)));
     }
 

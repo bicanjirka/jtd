@@ -535,9 +535,11 @@ class GameEngineTest {
     void aRoundSendingAUniqueEnemyIsABossRoundWhateverItsDefaultRankAndABossSlotOfALadderAChampionRound() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(List.of(
-                new WaveDefinition("warlord e elite walker"),
-                new WaveDefinition("boss walker")), 100)
-                .withCustomRankedEnemies(List.of(RankedEnemy.unique(EnemyFixtures.simpleDefinition("warlord"), 10))));
+                new WaveDefinition("warlord e elite rabble"),
+                new WaveDefinition("boss rabble")), 100)
+                .withCustomRankedEnemies(List.of(RankedEnemy.unique(EnemyFixtures.simpleDefinition("warlord"), 10),
+                        RankedEnemy.startingAt(EnemyFixtures.simpleDefinition("rabble"),
+                                RankGrowth.stepped(200, 300, 400, 500).paying(1, 1, 1, 1)).build())));
 
         WaveProgress progress = engine.waveProgress();
 

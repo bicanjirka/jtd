@@ -1,5 +1,7 @@
 package td.enemy;
 
+import td.board.BoardMood;
+import td.board.Darkness;
 import td.effect.EffectKind;
 import td.effect.ShieldTemplate;
 import td.util.TickRate;
@@ -11,7 +13,7 @@ import java.util.List;
  * shrug off some of a freeze. From Elite it braces against physical hits once badly hurt and lays mines along its path
  * that shield the first enemy to step on them. As a Champion its suit adapts to whichever damage type the level deals
  * most, nothing dazes it, and it calls Squires to hold the line: a ladder of their own, at its rank, because a Knight that reinforces with
- * Knights would be a spawn cycle.
+ * Knights would be a spawn cycle. Its boss is the Grandmaster, at half a Champion's pace.
  */
 final class KnightEnemy {
 
@@ -40,9 +42,20 @@ final class KnightEnemy {
                         .withAdditionalAbilities(List.of(brace(300f), wardMine(120f))))
                 .thenAt(Rank.CHAMPION, e -> e
                         .withStats(100f, 100f, 10f, 0f, 5f, 100f, 100f, 20f)
-                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(AdaptiveResist.againstDominant(100f)),
+                        .withAdditionalTraits(List.of(IdentifiedTrait.named("adaptiveArmor", AdaptiveResist.againstDominant(100f)),
                                 IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.DAZED))))
                         .withAdditionalAbilities(List.of(brace(600f), wardMine(240f), callSquires())))
+                .thenBoss(240, e -> e
+                        .withDisplayName("Knight, the Grandmaster")
+                        .withArchetype(BodyArchetype.GRANDMASTER)
+                        .withHealthAndPrice(4000, 80)
+                        .withBaseSpeed(0.64f)
+                        .withoutTrait("adaptiveArmor")
+                        .withoutAbility("brace")
+                        .withoutAbility("callSquires")
+                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SILENCED))))
+                        .withPhases(Phases.startingIn(BoardMood.dark(Darkness.DIM))
+                                .thenAtHealth(0.5f, BoardMood.dark(Darkness.BLACK))))
                 .build());
         catalog.register(RankedEnemy
                 .startingAt(EnemyDefinition.of("squire", "Squire", 9, 1, 1.28f, BodyArchetype.SQUARE)
@@ -56,7 +69,7 @@ final class KnightEnemy {
 
     /** Squires on a timer, so they pay nothing. */
     private static IdentifiedAbility callSquires() {
-        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.REINFORCE,
+        return IdentifiedAbility.named("callSquires", new Ability(AbilityTerm.REINFORCE,
                 new PeriodicTrigger(Math.round(3 * TickRate.TICKS_PER_SECOND)),
                 new SpawnEnemiesAction("squire", AbilitySpawnShape.brood(3, 1f, 1f).unpaid(), false)).withCast(CastTime.focused(15)));
     }

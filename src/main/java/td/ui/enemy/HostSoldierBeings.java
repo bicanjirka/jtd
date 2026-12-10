@@ -60,7 +60,7 @@ final class HostSoldierBeings {
     }
 
     /** A small pilgrim in a round cyan hood far too big for it: two bright eyes in the dark of the hood, a pack, quick feet. */
-    private static Being walker(BeingPose pose) {
+    static Being walker(BeingPose pose) {
         double step = pose.step();
         double bob = 0.07 * Math.abs(step);
         double sway = 0.05 * step;
@@ -87,7 +87,7 @@ final class HostSoldierBeings {
     }
 
     /** A stout little knight peering over the square pink shield: a bucket helm, two eyes in its visor. */
-    private static Being knight(BeingPose pose) {
+    static Being knight(BeingPose pose) {
         double step = pose.step();
         double bob = 0.06 * Math.abs(step);
         double sway = 0.04 * step;

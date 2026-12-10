@@ -140,7 +140,16 @@ final class EnemyMeter {
 
     /** Half the group of Walkers, the enemy, and the rest of the Walkers: the enemy in company. */
     private static String escorted(String kind, Rank rank) {
-        return WaveScript.underRank(rank, "3 " + BASELINE + " " + kind + " " + (ESCORT_SLOTS - 4) + " " + BASELINE);
+        return walkers(3, rank) + " " + WaveScript.underRank(rank, kind) + " " + walkers(ESCORT_SLOTS - 4, rank);
+    }
+
+    private static String walkers(int count, Rank rank) {
+        return WaveScript.underRank(walkerRank(rank), count + " " + BASELINE);
+    }
+
+    /** The rank of the Walker that measures enemies of {@code rank}: a Champion for a Boss too, as its Boss is an event of its own. */
+    private static Rank walkerRank(Rank rank) {
+        return rank == Rank.BOSS ? Rank.CHAMPION : rank;
     }
 
     /** An enemy at a rank, and the level whose content it comes from. */
@@ -225,7 +234,7 @@ final class EnemyMeter {
     record Baseline(Rank rank, Map<PowerProbe, Double> pure, double mix, double company, double held) {
 
         static Baseline of(Rank rank) {
-            LevelDefinition lane = PowerBench.lane(NO_CONTENT, group(BASELINE, rank));
+            LevelDefinition lane = PowerBench.lane(NO_CONTENT, group(BASELINE, walkerRank(rank)));
             Map<PowerProbe, Double> pure = new EnumMap<>(PowerProbe.class);
             for (PowerProbe probe : PowerProbe.values()) {
                 pure.put(probe, PowerBench.threshold(lane, alone(probe, rank), PURE_START,
@@ -233,9 +242,9 @@ final class EnemyMeter {
             }
             Baseline unmixed = new Baseline(rank, pure, 1, 1, 1);
             double mix = PowerBench.threshold(lane, unmixed.mixAt(), 1, DamageMix.none());
-            double company = PowerBench.threshold(PowerBench.lane(NO_CONTENT, WaveScript.underRank(rank, ESCORT_SLOTS + " " + BASELINE)),
+            double company = PowerBench.threshold(PowerBench.lane(NO_CONTENT, walkers(ESCORT_SLOTS, rank)),
                     unmixed.mixAt(), 1, DamageMix.none());
-            return new Baseline(rank, pure, mix, company, heldFactor(NO_CONTENT, BASELINE, rank));
+            return new Baseline(rank, pure, mix, company, heldFactor(NO_CONTENT, BASELINE, walkerRank(rank)));
         }
 
         /**
@@ -307,7 +316,7 @@ final class EnemyMeter {
             int count = groupAt(rank);
             double paid = Double.isInfinite(mix) ? Double.NaN : PowerBench.run(lane,
                     baseline.mixAt().apply(mix * MIX_HEADROOM), DamageMix.none(), PAY_SEED).credits() / (double) count;
-            int walkerBounty = EnemyCatalog.builtIn().get(BASELINE, rank).price();
+            int walkerBounty = EnemyCatalog.builtIn().get(BASELINE, walkerRank(rank)).price();
             return new EnemyPower(subject, axes, seen, blind,
                     Math.min(seen, axes.values().stream().mapToDouble(Double::doubleValue).min().orElseThrow()),
                     company, baseline.held() / heldFactor(subject.content(), kind, rank), oneType,
@@ -319,7 +328,7 @@ final class EnemyMeter {
          * multiply it by.
          */
         double hardness() {
-            EnemyDefinition walker = EnemyCatalog.builtIn().get(BASELINE, this.subject.rank());
+            EnemyDefinition walker = EnemyCatalog.builtIn().get(BASELINE, walkerRank(this.subject.rank()));
             EnemyDefinition own = this.subject.definition();
             double bulk = (own.baseHealth() / (double) walker.baseHealth()) * (walker.baseSpeed() / own.baseSpeed());
             return this.blind / bulk;

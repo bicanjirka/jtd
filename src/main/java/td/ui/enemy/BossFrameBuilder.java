@@ -22,14 +22,14 @@ import java.util.Map;
 final class BossFrameBuilder {
 
     /** The bosses with something of their own round them. */
-    private static final Map<EnemyLook, BossBody> BODIES = Map.of(
-            EnemyLook.CALDERA, new CalderaFrameBuilder(),
-            EnemyLook.CITADEL, new CitadelFrameBuilder(),
-            EnemyLook.LANDSLIDE, new LandslideFrameBuilder(),
-            EnemyLook.LONG_WINTER, new LongWinterFrameBuilder(),
-            EnemyLook.MONOLITH, new MonolithFrameBuilder(),
-            EnemyLook.VIGIL, new VigilFrameBuilder(),
-            EnemyLook.UNTOUCHABLE, new UntouchableFrameBuilder());
+    private static final Map<EnemyLook, BossBody> BODIES = Map.ofEntries(
+            Map.entry(EnemyLook.CALDERA, new CalderaFrameBuilder()),
+            Map.entry(EnemyLook.CITADEL, new CitadelFrameBuilder()),
+            Map.entry(EnemyLook.LANDSLIDE, new LandslideFrameBuilder()),
+            Map.entry(EnemyLook.LONG_WINTER, new LongWinterFrameBuilder()),
+            Map.entry(EnemyLook.MONOLITH, new MonolithFrameBuilder()),
+            Map.entry(EnemyLook.VIGIL, new VigilFrameBuilder()),
+            Map.entry(EnemyLook.UNTOUCHABLE, new UntouchableFrameBuilder()));
 
     private static final int WAVE_TICKS = MomentLength.SLOW.ticks();
     /** A moment's second wave leaves this much later. */

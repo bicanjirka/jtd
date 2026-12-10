@@ -51,5 +51,8 @@ public enum EnemyLook {
     CITADEL,
     LANDSLIDE,
     UNTOUCHABLE,
-    VIGIL
+    VIGIL,
+    PILGRIMAGE,
+    GRANDMASTER,
+    REGROWTH
 }

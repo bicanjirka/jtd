@@ -151,7 +151,7 @@ final class HostBeastBeings {
     }
 
     /** A plump little lizard low to the ground: a big round head, a yellow stripe down its back, a swaying tail. */
-    private static Being salamander(BeingPose pose) {
+    static Being salamander(BeingPose pose) {
         double step = pose.step();
         double cast = pose.cast();
         double wr = 0.14 * step;

@@ -51,7 +51,7 @@ final class AmberHiveLevel {
     private static final int STARTING_LIVES = 5;
 
     /** A Walker that never walks alone: tougher for every ally beside it, and as a Champion its death rouses them. */
-    private static final RankedEnemy DRONE = EnemyCatalog.builtIn().ranked("walker").cloneAs("drone",
+    private static final RankedEnemy DRONE = EnemyCatalog.builtIn().ranked("walker").cappedAt(Rank.CHAMPION).cloneAs("drone",
             (rank, simple) -> {
                 EnemyDefinition drone = simple
                         .withDisplayName("Drone")
@@ -64,7 +64,7 @@ final class AmberHiveLevel {
             });
 
     /** A slow, thick-shelled drone that hardens far more in company, and as a Champion in the company of the whole wave. */
-    private static final RankedEnemy HIVE_GUARD = EnemyCatalog.builtIn().ranked("walker").cloneAs("hiveGuard",
+    private static final RankedEnemy HIVE_GUARD = EnemyCatalog.builtIn().ranked("walker").cappedAt(Rank.CHAMPION).cloneAs("hiveGuard",
             (rank, simple) -> {
                 EnemyDefinition guard = simple
                         .withDisplayName("Hive Guard")

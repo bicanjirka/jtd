@@ -61,6 +61,9 @@ final class EnemyBodyLooks {
             case LANDSLIDE -> EnemyLook.LANDSLIDE;
             case UNTOUCHABLE -> EnemyLook.UNTOUCHABLE;
             case VIGIL -> EnemyLook.VIGIL;
+            case PILGRIMAGE -> EnemyLook.PILGRIMAGE;
+            case GRANDMASTER -> EnemyLook.GRANDMASTER;
+            case REGROWTH -> EnemyLook.REGROWTH;
         };
     }
 }

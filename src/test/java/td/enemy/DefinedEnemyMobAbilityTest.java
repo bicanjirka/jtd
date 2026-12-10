@@ -1,6 +1,7 @@
 package td.enemy;
 
 import org.junit.jupiter.api.Test;
+import td.board.BoardMood;
 import td.damage.AttackProfile;
 import td.damage.Damage;
 import td.damage.DamageUnits;
@@ -71,6 +72,27 @@ class DefinedEnemyMobAbilityTest {
     private static DefinedEnemyMob wounded(DefinedEnemyMob mob) {
         mob.doDamage(Damage.physical(mob.getHealth() / 2));
         return mob;
+    }
+
+    @Test
+    void aPeriodicAbilityCountsOnlyInItsPhasesAndHealingBackChangesNothing() {
+        BoardMood calm = BoardMood.calm();
+        DefinedEnemyMob boss = EnemyFixtures.liveMob(this.world,
+                this.callingAnAlly("boss", new PeriodicTrigger(CAST_TICK).inPhases(1, 1))
+                        .withPhases(Phases.startingIn(calm).thenAtHealth(0.5f, calm).thenAtHealth(0.25f, calm)));
+
+        EnemyFixtures.tickEnemies(this.world, 1, 2 * CAST_TICK);
+        long inTheFirst = this.alliesCalled();
+        wounded(boss).doTick(2 * CAST_TICK + 1);
+        boss.restoreHealth();
+        EnemyFixtures.tickEnemies(this.world, 2 * CAST_TICK + 2, 3 * CAST_TICK);
+        long inTheSecond = this.alliesCalled();
+        wounded(wounded(boss));
+        EnemyFixtures.tickEnemies(this.world, 3 * CAST_TICK + 1, 6 * CAST_TICK);
+
+        assertThat(inTheFirst).isZero();
+        assertThat(inTheSecond).isEqualTo(1);
+        assertThat(this.alliesCalled()).isEqualTo(1);
     }
 
     @Test

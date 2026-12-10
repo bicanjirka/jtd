@@ -18,6 +18,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
+import java.util.OptionalLong;
 import java.util.Set;
 
 /**
@@ -50,6 +51,7 @@ public final class DefinedEnemyMob implements EnemyMob {
     private final MobAppearance appearance;
     private final MobStats stats;
     private final long id;
+    private final OptionalLong caller;
 
     // Counts from spawn, so a fresh mob does not trivially satisfy an idle threshold.
     private int ticksSinceLastHit;
@@ -58,13 +60,14 @@ public final class DefinedEnemyMob implements EnemyMob {
     public DefinedEnemyMob(EnemyDefinition definition, GameWorld gameWorld, SpawnParameters spawnParameters, Rank rank) {
         this.gameWorld = gameWorld;
         this.id = gameWorld.enemies().recordBirth();
+        this.caller = spawnParameters.caller();
         this.definition = definition;
         this.rank = rank;
         this.price = spawnParameters.price();
         this.pay = spawnParameters.pay();
         // Divided after the spawn shape's multiplier, which the wave already applied to the health.
-        // A body that another broke into has its share of a health that was scaled already.
-        int healthPoints = spawnParameters.split().isPresent() ? spawnParameters.health()
+        // A share of another mob's health was scaled with that.
+        int healthPoints = spawnParameters.healthIsFinal() ? spawnParameters.health()
                 : Math.round(spawnParameters.health() / definition.healthDivisor() * gameWorld.playtestRules().enemyHealthScale());
         this.health = new MobHealth(DamageUnits.ofPoints(healthPoints));
         this.pathIndex = spawnParameters.pathIndex();
@@ -107,6 +110,11 @@ public final class DefinedEnemyMob implements EnemyMob {
     /** Unique among the mobs built in its world, from the moment it is built. */
     public long id() {
         return this.id;
+    }
+
+    /** The {@link #id} of the mob that called it; empty for a wave's own and for a body another broke into. */
+    public OptionalLong caller() {
+        return this.caller;
     }
 
     /** Whether the dev panel observes it: every event it goes through is written to the log. */
@@ -520,7 +528,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         }
         this.life.liveTick(this.motion.isOnBoard());
         this.jamFromTheBoard();
-        this.countAllies();
+        this.stats.countAllies(this, this.gameWorld.enemies(), this.life.isOnBoard());
         this.stats.farm((float) (this.motion.walked(1) / this.cellSize()));
         if (this.ticksSinceLastHit < Integer.MAX_VALUE) {
             this.ticksSinceLastHit++;
@@ -550,19 +558,4 @@ public final class DefinedEnemyMob implements EnemyMob {
                     this.cellSize()));
         }
     }
-
-    /** Only for a mob whose traits read it. */
-    private void countAllies() {
-        if (!this.stats.readsAllies()) {
-            return;
-        }
-        if (this.life.isOnBoard()) {
-            this.stats.countAllies(
-                    this.gameWorld.enemies().liveNear(this, TraitContext.ALLY_REACH_CELLS * this.gameWorld.getBoard().scale()),
-                    this.gameWorld.enemies().liveBesides(this));
-        } else {
-            this.stats.countAllies(0, 0);
-        }
-    }
-
 }

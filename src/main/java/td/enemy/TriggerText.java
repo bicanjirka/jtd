@@ -20,7 +20,8 @@ final class TriggerText {
                     + (periodic.minHealthFraction() > 0f
                             ? ", while above " + TermNumbers.percent(periodic.minHealthFraction()) + " health" : "")
                     + (periodic.maxHealthFraction() < 1f
-                            ? ", once below " + TermNumbers.percent(periodic.maxHealthFraction()) + " health" : ""));
+                            ? ", once below " + TermNumbers.percent(periodic.maxHealthFraction()) + " health" : "")
+                    + phases(periodic));
             case OnceTrigger once -> TermText.of(once.hasWindow()
                     ? "once, after " + TermNumbers.number(once.delayTicks() / TickRate.TICKS_PER_SECOND) + " to "
                             + seconds(once.latestTicks())
@@ -46,6 +47,15 @@ final class TriggerText {
             case CandlesLitTrigger lit -> TermText.of("each time the last of its " + lit.candles().count() + " candles lights"
                     + (lit.fromPhase() == 0 ? "" : ", from phase " + TermNumbers.number(lit.fromPhase() + 1) + " on"));
         };
+    }
+
+    private static String phases(PeriodicTrigger periodic) {
+        String first = TermNumbers.number(periodic.firstPhase() + 1);
+        if (!periodic.endsWithAPhase()) {
+            return periodic.firstPhase() == 0 ? "" : ", from phase " + first + " on";
+        }
+        return periodic.firstPhase() == periodic.lastPhase() ? ", in phase " + first
+                : ", in phases " + first + " to " + TermNumbers.number(periodic.lastPhase() + 1);
     }
 
     private static String seconds(int ticks) {

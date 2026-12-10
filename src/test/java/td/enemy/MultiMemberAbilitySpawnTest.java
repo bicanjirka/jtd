@@ -1,6 +1,7 @@
 package td.enemy;
 
 import org.junit.jupiter.api.Test;
+import td.damage.Damage;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.world.GameWorld;
@@ -76,6 +77,37 @@ class MultiMemberAbilitySpawnTest {
         List<EnemyMob> spawned = List.of(world.enemies().getEnemies()).subList(2, 4);
         assertThat(spawned).extracting(EnemyMob::getRank).containsExactly(Rank.SOLDIER, Rank.VETERAN);
         assertThat(spawned).extracting(EnemyMob::getMaxHealthPoints).containsExactly(200, 300);
+    }
+
+    @Test
+    void aSpawnSizedByItsCasterHasItsShareOfTheCastersFullHealthWhateverDividesItsOwn() {
+        GameWorld world = WorldFixtures.newWorldOnStraightPath();
+        float share = 0.25f;
+        world.getEnemyCatalog().register(EnemyFixtures.simpleDefinition("spawnling").withHealthDivisor(5f));
+        DefinedEnemyMob caster = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("spawner")
+                .withHealthAndPrice(8000, 1).withHealthDivisor(2f)
+                .withAbilities(List.of(new Ability(AbilityTerm.GUARD, new OnceTrigger(1),
+                        new SpawnEnemiesAction("spawnling", AbilitySpawnShape.normal().withCastersHealth(share).unpaid(), false)))));
+        caster.doDamage(Damage.physical(100));
+
+        caster.doTick(1);
+
+        assertThat(world.enemies().getEnemies()[1].getMaxHealthPoints()).isEqualTo(Math.round(caster.getMaxHealthPoints() * share));
+    }
+
+    @Test
+    void aCalledMobKnowsItsCallerAndAWavesOwnHasNone() {
+        GameWorld world = WorldFixtures.newWorldOnStraightPath();
+        world.getEnemyCatalog().register(EnemyFixtures.simpleDefinition("spawnling"));
+        DefinedEnemyMob caster = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("spawner")
+                .withAbilities(List.of(new Ability(AbilityTerm.GUARD, new OnceTrigger(1),
+                        new SpawnEnemiesAction("spawnling", 1, false)))));
+
+        caster.doTick(1);
+
+        DefinedEnemyMob called = (DefinedEnemyMob) world.enemies().getEnemies()[1];
+        assertThat(called.caller()).hasValue(caster.id());
+        assertThat(caster.caller()).isEmpty();
     }
 
     @Test

@@ -27,10 +27,11 @@ than 100 times.
 
 A rank keyword (`grunt`, `soldier`, `veteran`, `elite`, `champion`, `boss`) goes before the enemy, the spawn shape or
 the bracket it ranks, never after a shape and never two in a row. The innermost one wins, and a level wave's slot that
-no rank reaches is Grunt. A slot asking for a rank above its enemy's top rank gets that top rank in full: `boss walker`
-is a Champion Walker, since the Walker has no boss. `boss yeti`, `boss magma`, `boss juggernaut`, `boss golem`,
-`boss skirmisher` and `boss templar` send the type's own boss: the Long Winter, the Caldera, the Citadel, the Landslide,
-the Untouchable and the Vigil. A unique enemy is Boss whatever its bracket says: any rank
+no rank reaches is Grunt. A slot asking for a rank above its enemy's top rank gets that top rank in full: `boss runner`
+is a Champion Runner, since the Runner has no boss. `boss yeti`, `boss magma`, `boss juggernaut`, `boss golem`,
+`boss skirmisher`, `boss templar`, `boss walker`, `boss knight` and `boss salamander` send the type's own boss: the Long
+Winter, the Caldera, the Citadel, the Landslide, the Untouchable, the Vigil, the Pilgrimage, the Grandmaster and the
+Regrowth. A unique enemy is Boss whatever its bracket says: any rank
 keyword but `boss` right before it fails. A Boss takes no affix.
 
 ## Spawn shapes

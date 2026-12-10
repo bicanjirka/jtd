@@ -28,7 +28,10 @@ final class EnemyBeings {
             CitadelBeing.designs(),
             LandslideBeing.designs(),
             UntouchableBeing.designs(),
-            VigilBeing.designs()));
+            VigilBeing.designs(),
+            PilgrimageBeing.designs(),
+            GrandmasterBeing.designs(),
+            RegrowthBeing.designs()));
 
     private EnemyBeings() {
     }
