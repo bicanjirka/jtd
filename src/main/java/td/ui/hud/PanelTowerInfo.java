@@ -103,7 +103,10 @@ public class PanelTowerInfo extends JPanel implements EconomyListener {
 
     public void setTower(Tower t) {
         this.selectedTower = t;
-        this.updateInterface();
+        this.updateSellButton();
+        if (t != null) {
+            this.replaceSheet(TowerSheetText.status(t.inspect()));
+        }
     }
 
     public boolean hasSelectedTower() {
@@ -177,15 +180,14 @@ public class PanelTowerInfo extends JPanel implements EconomyListener {
     /** After a level ends, a selected tower's stats stay visible but selling is disabled. */
     public void setLevelEnded(boolean ended) {
         this.levelEnded = ended;
-        this.updateInterface();
+        this.updateSellButton();
     }
 
-    private void updateInterface() {
+    private void updateSellButton() {
         this.sellButton.setVisible(this.selectedTower != null);
         if (this.selectedTower != null) {
             this.sellButton.setEnabled(!this.levelEnded);
             this.sellButton.setText(sellText(this.selectedTower.sellRefund()));
-            this.replaceSheet(TowerSheetText.status(this.selectedTower.inspect()));
         }
     }
 
@@ -242,14 +244,14 @@ public class PanelTowerInfo extends JPanel implements EconomyListener {
         if (this.selectedTower != null) {
             this.context.towers().sell(this.selectedTower);
             this.unselectTower();
-            this.updateInterface();
+            this.updateSellButton();
             this.onDeselected.run();
         }
     }
 
-    /** May run on the game-loop thread. */
+    /** May run on the game-loop thread. The sheet itself comes with the frame, with what only a live tower shows. */
     public void economyChanged(EconomyState state) {
-        SwingUtilities.invokeLater(this::updateInterface);
+        SwingUtilities.invokeLater(this::updateSellButton);
     }
 
     /** The sheet in a borderless scroll pane filling the panel, and the Sell button under it. */
