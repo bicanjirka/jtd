@@ -11,9 +11,12 @@ import td.tower.TowerFactory;
 import td.tower.TowerRoster;
 import td.util.TickSpeed;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -47,5 +50,27 @@ class LoopDriverTest {
         assertThat(driver.time()).isZero();
         assertThat(sinking).contains(List.of(new Departure(sold, OptionalDouble.of(1.0))));
         assertThat(roster.departed()).isEmpty();
+    }
+
+    @Test
+    void aFramePublishedWhileTheLastStillWaitsForTheEdtIsNotQueuedBehindIt() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
+        Deque<Runnable> waiting = new ArrayDeque<>();
+        AtomicInteger shown = new AtomicInteger();
+        LoopDriver<Integer> driver = new LoopDriver<>(engine, LoopDriverTest::noOp, (_, _, _, _) -> 0, _ -> "",
+                waiting::add, new LoopDriver.Reactions(LoopDriverTest::noOp, LoopDriverTest::noOp, _ -> noOp(),
+                        shown::incrementAndGet));
+        driver.loop().setSpeed(TickSpeed.PAUSED);
+
+        driver.loop().advance(HALF_A_SECOND);
+        driver.loop().advance(HALF_A_SECOND);
+        int queuedBehindASlowEdt = waiting.size();
+        waiting.remove().run();
+        driver.loop().advance(HALF_A_SECOND);
+        waiting.remove().run();
+
+        assertThat(queuedBehindASlowEdt).isEqualTo(1);
+        assertThat(shown).hasValue(2);
     }
 }

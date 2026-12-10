@@ -7,6 +7,7 @@ import td.level.LevelOutcome;
 
 import java.util.Optional;
 import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
 
@@ -27,6 +28,9 @@ final class LoopDriver<F> {
     private final Executor eventDispatch;
     private final Reactions reactions;
     private final Runnable applyRequests;
+    private final Runnable showFrame;
+    /** Whether a published frame still waits for the EDT to show it. */
+    private final AtomicBoolean frameWaiting = new AtomicBoolean();
 
     // Reset on the EDT only while the loop is stopped, so there is one writer at a time.
     private volatile int gameTime;
@@ -47,6 +51,7 @@ final class LoopDriver<F> {
         this.eventDispatch = eventDispatch;
         this.reactions = reactions;
         this.applyRequests = engine::applyRequests;
+        this.showFrame = this::showFrame;
         this.loop = new GameLoop(this::tick, this::render);
     }
 
@@ -115,7 +120,16 @@ final class LoopDriver<F> {
         this.engine.getGameWorld().towers().noteDepartures(animationSeconds);
         this.latestFrame = this.frames.build(time, this.loop.tickInterpolationAlpha(), animationSeconds,
                 this.engine.inspectSelectedEnemy());
-        this.eventDispatch.execute(this.reactions.framePublished());
+        // At most one waits: an EDT slower than the pulse would fall ever further behind, and its input with it.
+        if (this.frameWaiting.compareAndSet(false, true)) {
+            this.eventDispatch.execute(this.showFrame);
+        }
+    }
+
+    /** On the EDT. Cleared first, so a frame published while this one shows is shown after it. */
+    private void showFrame() {
+        this.frameWaiting.set(false);
+        this.reactions.framePublished().run();
     }
 
     /** Has the EDT show what the change since {@code before} did to the round. */
