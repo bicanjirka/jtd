@@ -1,5 +1,7 @@
 package td.enemy;
 
+import td.board.BoardMood;
+import td.board.Darkness;
 import td.effect.EffectKind;
 import td.effect.SpellproofTemplate;
 import td.effect.UnyieldingTemplate;
@@ -13,7 +15,8 @@ import java.util.List;
  * once badly hurt, it wards the enemies around it against magic; from Veteran, nearly dead, it turns almost proof
  * against hits, crits and debuffs for a while, and it leaves pools of molten rock behind it that mend whatever stands in
  * them, until it is too hurt to keep up. As a Champion Soulfire cannot burn it, it keeps its ward to itself, and its
- * pools run hotter and longer and harden what stands in them against magic.
+ * pools run hotter and longer and harden what stands in them against magic. Its boss is the Caldera, at half a
+ * Champion's pace, without pools and last stand.
  */
 final class MagmaEnemy {
 
@@ -52,6 +55,15 @@ final class MagmaEnemy {
                         .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SOULFIRE))))
                         .withoutAbility("spellWard")
                         .withAdditionalAbilities(List.of(hardeningPool(4f, 1f, 0.25f))))
+                .thenBoss(330, e -> e
+                        .withDisplayName("Magma, the Caldera")
+                        .withArchetype(BodyArchetype.CALDERA)
+                        .withHealthAndPrice(15_000, 110)
+                        .withBaseSpeed(0.365f)
+                        .withoutAbility("pool")
+                        .withoutAbility("lastStand")
+                        .withPhases(Phases.startingIn(BoardMood.dark(Darkness.DIM))
+                                .thenAtHealth(0.5f, BoardMood.dark(Darkness.BLACK))))
                 .build());
     }
 

@@ -163,7 +163,7 @@ public final class EnemyStatText {
         return icons;
     }
 
-    /** One icon per trait, then per ability, each opening its sentence. */
+    /** One icon per trait, dimmed while it does not work, then per ability, each opening its sentence. */
     private static List<SheetIcon> entryIcons(List<TraitEntry> traits, List<AbilityEntry> abilities) {
         List<SheetIcon> icons = new ArrayList<>();
         for (int i = 0; i < traits.size(); i++) {
@@ -171,6 +171,9 @@ public final class EnemyStatText {
             IconFace face = TermLooks.faceOf(entry.term());
             if (entry.immune()) {
                 face = face.withWard(IconFace.Ward.IMMUNE);
+            }
+            if (entry.dormant()) {
+                face = face.asFaded();
             }
             icons.add(new SheetIcon(face, TooltipKey.ofTerm("trait", i, entry.term()),
                     TermSheets.of(entry.term(), entry.text(), List.of())));

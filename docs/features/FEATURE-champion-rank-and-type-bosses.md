@@ -808,8 +808,8 @@ Everything here is how it is built, not what is agreed.
   opens the ground (`withGroundOpened`) only where it belongs to the level.
 - **`Moment.PHASE_BEGAN`** is stamped as the boss enters and at each phase. Whatever marks a phase reads it.
 - **`BossFrameBuilder`** draws what any boss gets for nothing: its light on the ground, its waves, its notches, the
-  blaze of its fall. A boss adds a row of colours to `BossArt.LIGHTS`, and a case for what is its own (the Monolith's
-  slabs). Once a second boss has a piece of its own, give each boss's pieces a builder of their own.
+  blaze of its fall. A boss adds a row of colours to `BossArt.LIGHTS`, and describes what is its own (the Monolith's slabs)
+  in a `BossBody` listed in `BossFrameBuilder`.
 - **A body by phase:** `BeingPose.phase` reaches the being's design, so a phase may be another body. It also keys the
   kept pictures: each phase costs a whole new set, painted when first seen.
 

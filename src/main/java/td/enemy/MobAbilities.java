@@ -51,22 +51,21 @@ final class MobAbilities {
     }
 
     /**
-     * Evaluates only what answers a Freeze landing, which nothing that stops or silences {@code caster} keeps from
-     * firing: the Freeze is what fires it.
+     * Evaluates only what nothing that stops or silences {@code caster} keeps from firing.
      */
     void evaluateSilenced(DefinedEnemyMob caster, GameWorld world, int gameTime) {
         EnemyObservation observation = world.enemyObservation();
         if (observation.anyObserved() && !this.abilities.isEmpty()) {
-            observation.during("#" + caster.id(), () -> this.fireOnFreeze(caster, world, gameTime));
+            observation.during("#" + caster.id(), () -> this.fireNeverHeldBack(caster, world, gameTime));
         } else {
-            this.fireOnFreeze(caster, world, gameTime);
+            this.fireNeverHeldBack(caster, world, gameTime);
         }
     }
 
-    private void fireOnFreeze(DefinedEnemyMob caster, GameWorld world, int gameTime) {
+    private void fireNeverHeldBack(DefinedEnemyMob caster, GameWorld world, int gameTime) {
         for (int i = 0; i < this.abilities.size(); i++) {
             Ability ability = this.abilities.get(i);
-            if (ability.answersAFreeze()) {
+            if (ability.neverHeldBack()) {
                 MobAbilityContext context = new MobAbilityContext(caster, world, gameTime, this.states.get(i).source());
                 if (fires(ability, this.states.get(i), context, gameTime)) {
                     AbilityEvaluator.execute(ability.action(), context);
@@ -94,7 +93,8 @@ final class MobAbilities {
             case PeriodicTrigger periodic -> this.states.get(index).resetTicks(periodic.intervalTicks());
             case OnceTrigger _, HealthThresholdTrigger _, KinFallenTrigger _ -> this.casting.awaitFirst(index);
             case TimeSinceLastHitTrigger _, OnDeathTrigger _, OnDodgeTrigger _, OnCriticalHitTakenTrigger _,
-                 OnFirstDamageTakenTrigger _, OnFreezeTrigger _, EffectEndedTrigger _, KinFallenNearbyTrigger _ -> {
+                 OnFirstDamageTakenTrigger _, OnFreezeTrigger _, EffectEndedTrigger _, KinFallenNearbyTrigger _,
+                 PhaseBeganTrigger _ -> {
             }
         }
         MobObserver observer = caster.trace().observer();

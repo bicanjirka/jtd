@@ -107,6 +107,11 @@ final class FakeAbilityContext implements AbilityContext, AbilityActions {
     }
 
     @Override
+    public int phaseReached() {
+        return 0;
+    }
+
+    @Override
     public boolean justDied() {
         return this.justDied;
     }

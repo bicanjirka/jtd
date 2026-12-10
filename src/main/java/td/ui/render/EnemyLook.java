@@ -45,5 +45,8 @@ public enum EnemyLook {
     LARVA,
     NURSE,
     HIVE_GUARD,
-    DRONE
+    DRONE,
+    LONG_WINTER,
+    CALDERA,
+    CITADEL
 }

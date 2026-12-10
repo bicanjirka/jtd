@@ -43,7 +43,7 @@ person (`ReportPage` writes both).
 | 2 Towers, measured | `TowerBench` (reads `enemy-power.tsv`; with `--towers` it replaces only those towers' rows) | `towers.tsv`: one row per build of each tower, what it holds of each scenario in Walkers; `tower-pairs.tsv`: every two towers side by side; `tower-teams.tsv`: one of every tower together, bought whole to each tier; `tower-scenarios.tsv`: the scenarios and what a point of health is worth in each | `tower-bench.html` |
 | 3 Towers, judged | `TowerReport` (reads the bench's three sheets; rerun it after every bench run) | `tower-prices.tsv`: one row per tower and node, its price, worth, fair and suggested price and verdict; `tower-stages.tsv`: each tower bought whole to each tier, its cost, power, worth and value; `tower-rounds.tsv`: each tower against the median before each round of Iron Crossing (reads `wave-power.tsv` when it exists) | `towers.html` |
 | 4 Waves | `WavePowerReport` (a full run; reads `towers.tsv` and `tower-scenarios.tsv`) | `wave-power.tsv`: one row per level and round, its strength, pay, bank, need, room, the experience a tower has by then, what it asks for and its verdict | `waves.html` |
-| 5 Play | `PlayCheck` (a full run; reads `wave-power.tsv` only to show each round's room beside the play) | `play.tsv`: one row per player, its leaks, spending and verdict; `play-rounds.tsv`: every round of every player; `play-script.tsv`: every purchase, in the words a play script replays | `play.html` |
+| 5 Play | `PlayCheck` (a full run; reads `wave-power.tsv` only to show each round's room beside the play) | `play.tsv`: one row per player, its leaks, spending and verdict; `play-rounds.tsv`: every round of every player; `play-script-<level>.tsv`: every purchase, in the words a play script replays, stored whenever the best effort plays | `play.html` |
 
 The balance book is no stage: it measures and judges nothing. `BookPage` writes `book.html`, one page for a person, from
 whatever sheets are stored and from the content as defined: the scaling curves, every tower with its tiers, nodes
@@ -114,7 +114,7 @@ Every enemy gains something of its identity from Elite on.
 ### Health and bounty
 
 The Walker sets the ladder: 75, 138, 458, 1175 and 3600 health, so an Elite is worth more than two Veterans and a
-Champion three Elites, and it pays 2, 3, 5, 8 and 14. A ladder tops out at Champion; only a unique enemy is a Boss. Its bounty grows with the square root of its health, so a higher
+Champion three Elites, and it pays 2, 3, 5, 8 and 14. A ladder tops out at Champion; a Boss is a unique enemy or a type's own boss. Its bounty grows with the square root of its health, so a higher
 rank asks for more damage per credit. The Walker Champion also has 40 tenacity, so it outlasts holds and burns more
 than its health says, and every Champion's multiple of it reads about a tenth under the same enemy at a rank without
 that tenacity. A Champion's health is fitted to its type's old Boss multiple, which leaves it half again as strong as
@@ -413,6 +413,12 @@ The players differ only in what they may buy:
 `ok`, `FAIL` (the best effort leaks), `BREACH` (a player that must lose clears with no leak) and `WARN` (it leaks
 but keeps a life).
 
+**Bosses.** `BossCheck` finds the health a type's boss needs to fall 80% of the way along its path. On each level whose
+stored script holds it, it replays the best effort up to the last round, spends every credit left there (forty spending
+sprees, and the one that stops the boss soonest), and sends the boss alone down the longest lane, its health raised or
+lowered until it falls there. The median over the levels is the boss's health. `boss-health.tsv` and `boss-health.html`
+hold it.
+
 **Slack.** A level is meant to be barely won by spending all it pays. What the last round pays buys nothing, so
 the measure is what the best effort has unspent as the last round starts, as a share of everything paid before it:
 over a twentieth and its verdict adds `WARN`, with the credits never needed. The Rounds table has the same share
@@ -436,6 +442,7 @@ level it clears with nothing to spare is one a person loses.
 
 - **How hard the game is for a person.** The play check shows that a level can be held and what cannot hold it;
   how much of the best effort's play a person finds is not measured.
-- **Bosses.** Their rows are estimates, and their numbers are as authored.
+- **Bosses.** Their rows are estimates, and their numbers are as authored; a type's boss takes its health from
+  `BossCheck`.
 - **Lives.** A leak is a loss to the rig; how many leaks a level forgives is not measured.
 - **One seed.** A play is one roll of the game's dice; `--seed` plays another.

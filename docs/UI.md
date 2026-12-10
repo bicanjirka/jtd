@@ -215,7 +215,8 @@ are in `docs/features/shipped/FEATURE-board-look-revamp.md`.
     takes the angle and the level's light; a Freeze's ice and a shield's egg face the viewer too.
 12. **The dark is a boss's phase and nothing else.** Only the ground darkens; what stands on it keeps the level's light,
    the lanes glow, and a ground's motif opens where the boss belongs to the level. In its fight a boss shows its own
-   light: a pool under it, and a wave across the board as a phase begins or it falls.
+   light: a pool under it, and a wave across the board as a phase begins or it falls. The dark sweeps out as the boss
+   breaks into its phase, and goes on sweeping where a short turn lets the game play on before it is done.
 
 **Fixed looks.** What stands on the board is lit from the top left and shows its side down the screen; what lies on
 the ground (zone patches, path marks, range circles, a tower's shadow) stays flat. A tower's footing and body never turn:

@@ -1,6 +1,7 @@
 package td.enemy;
 
 import td.effect.CrackTemplate;
+import td.effect.DazeTemplate;
 import td.effect.EffectTemplate;
 import td.effect.EnGardeTemplate;
 import td.effect.HealTemplate;
@@ -53,7 +54,7 @@ public enum CastFamily {
             case HealTemplate _ -> HEAL;
             case ShieldTemplate _ -> WARD;
             case SprintTemplate _, SpellproofTemplate _, ResolveTemplate _, UnyieldingTemplate _, InvisibleTemplate _,
-                 EnGardeTemplate _, CrackTemplate _, WitherTemplate _ -> BOON;
+                 EnGardeTemplate _, CrackTemplate _, WitherTemplate _, DazeTemplate _ -> BOON;
         };
     }
 }

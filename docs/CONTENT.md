@@ -33,7 +33,7 @@ What an enemy reacts with (on death, a dodge, a crit, its first hit) takes effec
 comes again rests a moment before it answers again (the sheet says how long); what it raises over
 time winds up first, under its health bar. A summons, a rewind of its own health and a boss's signature move stand
 it still while it casts; a shield, a heal or a boost for itself or those around it is cast on the move. A boss (each
-unique enemy below) pays its bounty but scores a score of its own, more the earlier it falls.
+unique enemy below, and the bosses of the Yeti, the Magma and the Juggernaut) pays its bounty but scores a score of its own, more the earlier it falls.
 
 | Enemy      | Looks like    | Behaviour                                                                                                                                                                                                                                                                                                         |
 |------------|---------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|

@@ -131,7 +131,7 @@ public final class DevControls {
             return WaveScriptCheck.problem("Nothing to spawn");
         }
         int path = Math.floorMod(pathIndex, level.pathCount());
-        return WaveScriptCheck.of(new Wave(this.world, content, ++this.spawnSeed).withPath(path, 1f));
+        return WaveScriptCheck.of(new Wave(this.world, content, ++this.spawnSeed).withPath(path, level.paths().get(path).pace()));
     }
 
     /** What could be typed at {@code caret} of a wave script, in the installed level's catalog. */

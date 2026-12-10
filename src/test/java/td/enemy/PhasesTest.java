@@ -5,10 +5,14 @@ import td.board.BoardMood;
 import td.board.Darkness;
 import td.damage.Damage;
 import td.effect.DamageSink;
+import td.effect.DazeTemplate;
 import td.effect.Effect;
+import td.effect.EffectKind;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.world.GameWorld;
+
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -63,5 +67,63 @@ class PhasesTest {
         assertThat(asItEnters).isFalse();
         assertThat(asItTurns).isTrue();
         assertThat(world.phaseTurn().isOn()).isFalse();
+    }
+
+    @Test
+    void aTurnOfAFightOfFourPhasesIsShortButForItsLast() {
+        Phases four = THREE.thenAtHealth(0.1f, BoardMood.dark(Darkness.BLACK));
+
+        assertThat(four.turnSeconds(1)).isEqualTo(four.turnSeconds(2)).isLessThan(four.turnSeconds(3));
+        assertThat(THREE.turnSeconds(1)).isEqualTo(THREE.turnSeconds(2)).isEqualTo(four.turnSeconds(3));
+    }
+
+    @Test
+    void aTurnBegunDuringAnotherNeverShortensIt() {
+        PhaseTurn turn = new PhaseTurn();
+
+        turn.begin(10);
+        turn.begin(5);
+        turn.advance(0);
+        turn.advance(7);
+
+        assertThat(turn.isOn()).isTrue();
+    }
+
+    @Test
+    void whatAPhaseStartsComesThoughItsBossIsHeld() {
+        GameWorld world = WorldFixtures.newWorldOnStraightPath();
+        DefinedEnemyMob boss = EnemyFixtures.liveMob(world, dazedByItsSecondPhase());
+        boss.doTick(1);
+        boss.applyEffect(Effect.silenced(100, DamageSink.none()));
+        boss.applyEffect(Effect.freeze(100, DamageSink.none()));
+
+        boss.doDamage(Damage.physical(boss.getHealth() / 2));
+        boss.doTick(2);
+
+        assertThat(boss.hasEffect(EffectKind.DAZED)).isTrue();
+    }
+
+    @Test
+    void whatAPhaseStartsComesOnceThoughTheBossHealsBackOverItsMark() {
+        GameWorld world = WorldFixtures.newWorldOnStraightPath();
+        DefinedEnemyMob boss = EnemyFixtures.liveMob(world, dazedByItsSecondPhase());
+        boss.doTick(1);
+        boolean asItEnters = boss.hasEffect(EffectKind.DAZED);
+        boss.doDamage(Damage.physical(boss.getHealth() / 2));
+        boss.doTick(2);
+
+        boss.clearEffects();
+        boss.restoreHealth();
+        boss.doTick(3);
+        boss.doDamage(Damage.physical(boss.getHealth() / 2));
+        boss.doTick(4);
+
+        assertThat(asItEnters).isFalse();
+        assertThat(boss.hasEffect(EffectKind.DAZED)).isFalse();
+    }
+
+    private static EnemyDefinition dazedByItsSecondPhase() {
+        return EnemyFixtures.simpleDefinition("boss").withPhases(THREE).withAbilities(List.of(new Ability(AbilityTerm.GUARD,
+                new PhaseBeganTrigger(1), new ApplyEffectAction(new DazeTemplate(100), new SelfTarget()))));
     }
 }

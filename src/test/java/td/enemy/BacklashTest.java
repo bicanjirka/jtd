@@ -63,6 +63,36 @@ class BacklashTest {
     }
 
     @Test
+    void aShieldOnABacklashedBossStrikesForNoMoreThanItsCappedShareOfFullHealth() {
+        DefinedEnemyMob boss = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("boss"), Rank.BOSS);
+        List<Damage> credited = new ArrayList<>();
+        backlash(boss, credited);
+
+        int fivePercent = boss.getHealth() / 20;
+        boss.applyEffect(Effect.shield(fivePercent * 10, 100, DamageSink.none()));
+
+        assertThat(credited).containsExactly(Damage.magic(fivePercent));
+        assertThat(boss.hasEffect(EffectKind.SHIELD)).isFalse();
+    }
+
+    @Test
+    void backlashLeavesABossItsHealing() {
+        DefinedEnemyMob boss = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("boss")
+                .withTraits(List.of(new RegenerationTrait(20f))), Rank.BOSS);
+        boss.applyEffect(Effect.heal(30, 50, DamageSink.none()));
+        List<Damage> credited = new ArrayList<>();
+        backlash(boss, credited);
+        boss.applyEffect(Effect.heal(30, 50, DamageSink.none()));
+        boss.doDamage(Damage.physical(boss.getHealth() / 2));
+        int wounded = boss.getHealth();
+
+        boss.doTick(1);
+
+        assertThat(credited).isEmpty();
+        assertThat(boss.getHealth()).isGreaterThan(wounded);
+    }
+
+    @Test
     void aHealOnABacklashedEnemyIsOneHitOfAllItWouldGiveAndNeverGoesOn() {
         DefinedEnemyMob enemy = EnemyFixtures.plainMob(this.world, 100, 4);
         List<Damage> credited = new ArrayList<>();

@@ -71,7 +71,7 @@ final class LevelBuilder {
                 // Nothing is left to buy once the last round is sent, so its kills pay nothing; they still score.
                 pathWaves.add(round == lastRound ? wave.withPay(0f) : wave);
             }
-            pathRuntimes.add(new PathRuntime(path, pathWaves, pathDefinition.color()));
+            pathRuntimes.add(new PathRuntime(path, pathWaves, pathDefinition.color(), pathDefinition.speedMultiplier()));
         }
         markUnbuildableCells(grid, pathRuntimes, scale);
         return new LoadedLevel(grid, BoardGeometry.of(scale, width, height), pathRuntimes, catalog, level.ground());

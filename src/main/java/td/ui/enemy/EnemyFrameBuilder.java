@@ -354,6 +354,9 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             case NURSE -> EnemyLook.NURSE;
             case HIVE_GUARD -> EnemyLook.HIVE_GUARD;
             case DRONE -> EnemyLook.DRONE;
+            case LONG_WINTER -> EnemyLook.LONG_WINTER;
+            case CALDERA -> EnemyLook.CALDERA;
+            case CITADEL -> EnemyLook.CITADEL;
         };
     }
 

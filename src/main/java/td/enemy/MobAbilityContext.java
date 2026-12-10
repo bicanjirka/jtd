@@ -47,6 +47,11 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
     }
 
     @Override
+    public int phaseReached() {
+        return this.caster.appearance().phase().reached();
+    }
+
+    @Override
     public boolean justDied() {
         return this.caster.isDead() && this.caster.fate() != EnemyInspection.Fate.LEAKED
                 && isNow(this.caster.moments().ticksSince(Moment.DEATH, this.gameTime));
@@ -200,7 +205,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
         double selfY = this.caster.getY();
         int reached = 0;
         for (EnemyMob other : this.world.enemies().getEnemies()) {
-            if (other == this.caster || !other.validTarget()) {
+            if (other == this.caster || !other.validTarget() || other.getRank() == Rank.BOSS) {
                 continue;
             }
             double dx = other.getX() - selfX;
@@ -243,6 +248,15 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
         }
     }
 
+    /** As {@link #restoreOn}, but a Boss turns back no health except its own. */
+    private static void restoreOther(DefinedEnemyMob other, RestoringAction restoring) {
+        switch (restoring) {
+            case RewindAction _ when other.getRank() == Rank.BOSS -> {
+            }
+            case RewindAction _, CleanseAction _ -> restoreOn(other, restoring);
+        }
+    }
+
     /** Records that {@code action} took effect here, reaching {@code radius} pixels, for the frame build to show. */
     private void released(AbilityAction action, float radius) {
         this.caster.moments().recordAbilityCast(AbilityCast.of(action, radius, this.gameTime));
@@ -257,7 +271,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
             double dx = other.getX() - this.caster.getX();
             double dy = other.getY() - this.caster.getY();
             if (dx * dx + dy * dy <= radius2) {
-                restoreOn(other.accept(AS_DEFINED), restoring);
+                restoreOther(other.accept(AS_DEFINED), restoring);
             }
         }
     }

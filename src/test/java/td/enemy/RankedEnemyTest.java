@@ -29,6 +29,30 @@ class RankedEnemyTest {
     }
 
     @Test
+    void aBossRungIsWhatTheBossRankSpawnsAndCostsEveryLife() {
+        RankedEnemy ladder = RankedEnemy.startingAt(GRUNT, RankGrowth.of(17f))
+                .thenBoss(50, e -> e.withDescription("boss")).build();
+
+        EnemyDefinition boss = ladder.definitionFor(Rank.BOSS);
+        assertThat(ladder.effectiveRank(Rank.BOSS)).isEqualTo(Rank.BOSS);
+        assertThat(boss.description()).isEqualTo("boss");
+        assertThat(boss.baseHealth()).isEqualTo(ladder.definitionFor(Rank.CHAMPION).baseHealth());
+        assertThat(boss.livesOnLeak()).isEqualTo(EnemyDefinition.ALL_LIVES);
+        assertThat(ladder.definitionFor(Rank.CHAMPION).livesOnLeak()).isLessThan(EnemyDefinition.ALL_LIVES);
+    }
+
+    @Test
+    void aCloneKeepsItsBossRung() {
+        RankedEnemy clone = RankedEnemy.startingAt(GRUNT, RankGrowth.of(17f))
+                .thenBoss(50, e -> e.withDescription("boss")).build()
+                .cloneAs("y", e -> e.withArmor(10f));
+
+        assertThat(clone.effectiveRank(Rank.BOSS)).isEqualTo(Rank.BOSS);
+        assertThat(clone.definitionFor(Rank.BOSS).description()).isEqualTo("boss");
+        assertThat(clone.definitionFor(Rank.BOSS).livesOnLeak()).isEqualTo(EnemyDefinition.ALL_LIVES);
+    }
+
+    @Test
     void aCappedLadderGivesItsTopRankForEveryHigherRequest() {
         RankedEnemy ladder = RankedEnemy.startingAt(GRUNT, RankGrowth.of(17f))
                 .thenAt(Rank.VETERAN, e -> e.withDescription("veteran"))

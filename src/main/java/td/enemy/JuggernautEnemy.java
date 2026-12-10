@@ -1,5 +1,7 @@
 package td.enemy;
 
+import td.board.BoardMood;
+import td.board.Darkness;
 import td.effect.EffectKind;
 import td.effect.ShieldTemplate;
 
@@ -10,7 +12,8 @@ import java.util.List;
  * through it, though from Elite it resists magic a little. Too heavy to freeze or chill for long, and too heavy to
  * dodge anything, so crits find it easily until Elite; from Veteran it blinds the towers around it as it dies until the
  * wave is over, wider from Elite; from Elite crits glance off, and as a Champion nothing dazes it and it wards itself
- * against magic twice on the way down, and while a ward holds nothing slows or stops it.
+ * against magic twice on the way down, and while a ward holds nothing slows or stops it. Its boss is the Citadel, at
+ * half a Champion's pace, which blinds no tower and may be dazed.
  */
 final class JuggernautEnemy {
 
@@ -36,15 +39,27 @@ final class JuggernautEnemy {
                         .withAdditionalAbilities(List.of(blast(4f))))
                 .thenAt(Rank.CHAMPION, e -> e
                         .withStats(25f, 25f, 80f, 0f, -5f, 100f, 100f, 30f)
-                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.DAZED)),
+                        .withAdditionalTraits(List.of(IdentifiedTrait.named("dazeProof", new ImmunityTrait(EffectKind.DAZED)),
                                 IdentifiedTrait.anonymous(ShieldedImmunityTrait.unstoppable())))
                         .withAdditionalAbilities(List.of(bulwark(0.65f), bulwark(0.15f))))
+                .thenBoss(390, e -> e
+                        .withDisplayName("Juggernaut, the Citadel")
+                        .withArchetype(BodyArchetype.CITADEL)
+                        .withHealthAndPrice(16_000, 130)
+                        .withBaseSpeed(0.32f)
+                        .withoutTrait("dazeProof")
+                        .withoutAbility("blast")
+                        .withoutAbility("bulwark")
+                        .withPhases(Phases.startingIn(BoardMood.calm())
+                                .thenAtHealth(0.75f, BoardMood.dark(Darkness.DIM))
+                                .thenAtHealth(0.5f, BoardMood.dark(Darkness.DARK))
+                                .thenAtHealth(0.25f, BoardMood.dark(Darkness.BLACK))))
                 .build());
     }
 
     /** A ward against magic that holds until broken, raised below {@code healthFraction}. */
     private static IdentifiedAbility bulwark(float healthFraction) {
-        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.BULWARK,
+        return IdentifiedAbility.named("bulwark", new Ability(AbilityTerm.BULWARK,
                 new HealthThresholdTrigger(healthFraction),
                 new ApplyEffectAction(ShieldTemplate.magicOnlyUntilBroken(1000f), new SelfTarget())).withCast(CastTime.walking(10)));
     }

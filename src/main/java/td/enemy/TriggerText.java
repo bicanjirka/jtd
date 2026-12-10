@@ -39,6 +39,8 @@ final class TriggerText {
             case EffectEndedTrigger ended -> TermText.format("each time its {} ends", ended.kind());
             case KinFallenNearbyTrigger kin -> TermText.of("each time a " + enemyName.apply(kin.kinId())
                     + " falls within " + TermNumbers.cells(kin.radiusCells()));
+            case PhaseBeganTrigger began -> TermText.of(began.phase() == 0 ? "as it enters"
+                    : "as phase " + TermNumbers.number(began.phase() + 1) + " begins");
         };
     }
 

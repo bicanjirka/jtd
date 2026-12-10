@@ -30,6 +30,7 @@ final class MobEffects {
     private final EffectAdmission admission;
     private final FreezeMeter freezeMeter;
     private final MobStats stats;
+    private final MobHealth health;
 
     private IceKind lastIce = IceKind.FROST;
 
@@ -37,9 +38,10 @@ final class MobEffects {
      * @param live  the set these effects are kept in, empty and shared with {@code stats}
      * @param stats the mob's stats, which read {@code live} and are marked stale by each change
      */
-    MobEffects(ActiveEffects live, MobStats stats, Rank rank) {
+    MobEffects(ActiveEffects live, MobStats stats, MobHealth health, Rank rank) {
         this.live = live;
-        this.admission = new EffectAdmission(stats.traits());
+        this.admission = new EffectAdmission(stats.traits(), rank);
+        this.health = health;
         this.freezeMeter = new FreezeMeter(rank.freezeDrain());
         this.stats = stats;
     }
@@ -67,7 +69,7 @@ final class MobEffects {
     /** Puts the effect on at the length this mob gives it; Backlash landing turns a heal already on. */
     private void applyTimed(Effect incoming, AttackOrigin from, MobObserver observer) {
         this.applyRetimed(incoming, observer);
-        if (incoming.kind() == EffectKind.BACKLASH) {
+        if (incoming.kind() == EffectKind.BACKLASH && this.turnsHeals()) {
             this.live.find(EffectKind.BACKLASH).ifPresent(landed ->
                     this.live.find(EffectKind.HEAL).ifPresent(heal -> {
                         this.live.consume(EffectKind.HEAL);
@@ -108,14 +110,19 @@ final class MobEffects {
 
     /** Strikes it through its Backlash for {@code shield}'s pool; the shield never goes on. */
     private void strikeInsteadOfShielding(Effect shield, MobObserver observer) {
-        observer.effectTurned(EffectKind.SHIELD, shield.shieldRemaining());
-        this.live.find(EffectKind.BACKLASH).ifPresent(backlash ->
-                backlash.sink().apply(Damage.magic(EffectAdmission.shieldStrike(shield))));
+        int units = this.admission.shieldStrike(shield, this.health.max());
+        observer.effectTurned(EffectKind.SHIELD, units);
+        this.live.find(EffectKind.BACKLASH).ifPresent(backlash -> backlash.sink().apply(Damage.magic(units)));
+    }
+
+    /** Whether a Backlash on it turns what would restore it. */
+    boolean turnsHeals() {
+        return this.live.has(EffectKind.BACKLASH) && this.admission.turnsHeals();
     }
 
     /** @return whether a Backlash on it took {@code units} it would have restored, dealt to it as magic instead */
     boolean backlashTakes(int units, MobObserver observer) {
-        if (!this.live.has(EffectKind.BACKLASH)) {
+        if (!this.turnsHeals()) {
             return false;
         }
         this.live.find(EffectKind.BACKLASH).ifPresent(backlash -> dealBacklash(backlash, units, observer));

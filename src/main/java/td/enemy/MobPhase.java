@@ -45,7 +45,7 @@ public final class MobPhase {
         if (this.begun && now > this.reached) {
             this.before = this.reached;
             this.turning = Optional.of(turn);
-            turn.begin();
+            turn.begin(this.phases.turnSeconds(now));
         }
         this.begun = true;
         this.reached = now;
@@ -54,6 +54,11 @@ public final class MobPhase {
     /** Whether it fights in phases at all: whether it is a boss that has any. */
     public boolean isFight() {
         return this.fight;
+    }
+
+    /** The phase it has fought its way to, the first being 0; what shows of it waits for its turn. */
+    int reached() {
+        return this.reached;
     }
 
     /** The phase it shows, the first being 0. */

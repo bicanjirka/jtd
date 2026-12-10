@@ -88,6 +88,12 @@ public record LevelDefinition(
                 this.customEnemies, customRankedEnemies, this.startingCredits, this.startingLives, this.ground, this.cardColor);
     }
 
+    /** Other lanes, or the same with other waves. */
+    public LevelDefinition withPaths(List<PathDefinition> paths) {
+        return new LevelDefinition(this.name, this.description, this.width, this.height, paths,
+                this.customEnemies, this.customRankedEnemies, this.startingCredits, this.startingLives, this.ground, this.cardColor);
+    }
+
     /** What the board is painted on. */
     public LevelDefinition withGround(BoardGround ground) {
         return new LevelDefinition(this.name, this.description, this.width, this.height, this.paths,

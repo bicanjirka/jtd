@@ -23,6 +23,11 @@ public record ShieldedImmunityTrait(TraitTerm term, Set<EffectKind> kinds) imple
     }
 
     @Override
+    public boolean worksIn(TraitContext context) {
+        return context.effects().contains(EffectKind.SHIELD);
+    }
+
+    @Override
     public TraitEntry entry() {
         return TraitEntry.of(this.term, this.term.describe());
     }

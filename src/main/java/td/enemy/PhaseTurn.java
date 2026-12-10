@@ -16,13 +16,17 @@ public final class PhaseTurn {
     public static final float BREAK_SHARE = 0.5f;
 
     static final double SECONDS = 2.4;
+    static final double SHORT_SECONDS = 1.2;
 
     private OptionalDouble since = OptionalDouble.empty();
+    private double seconds = SECONDS;
     private float share = 1f;
     private volatile boolean on;
     private volatile boolean skipped;
 
-    void begin() {
+    /** Holds the game still for {@code seconds}, or as long as a boss that turns at the same time does if that is longer. */
+    void begin(double seconds) {
+        this.seconds = this.on ? Math.max(this.seconds, seconds) : seconds;
         this.since = OptionalDouble.empty();
         this.share = 0f;
         this.skipped = false;
@@ -36,7 +40,7 @@ public final class PhaseTurn {
         }
         double start = this.since.orElse(nowSeconds);
         this.since = OptionalDouble.of(start);
-        this.share = (float) Math.min(1, (nowSeconds - start) / SECONDS);
+        this.share = (float) Math.min(1, (nowSeconds - start) / this.seconds);
         if (this.skipped || this.share >= 1f) {
             this.end();
         }

@@ -1,6 +1,5 @@
 package td.enemy;
 
-import td.effect.EffectKind;
 import td.enemy.MobMoments.Moment;
 import td.stat.EnemyStat;
 import td.stat.StatCurves;
@@ -103,7 +102,7 @@ final class MobRecovery {
      * regeneration lands as damage.
      */
     float healingPerSecond() {
-        if (this.effects.live().has(EffectKind.BACKLASH)) {
+        if (this.effects.turnsHeals()) {
             return 0f;
         }
         return this.health.restoredShare(this.restoredPerTick());

@@ -92,14 +92,14 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
         List<Immunity> immunities = live.blockedKinds().stream()
                 .map(kind -> new Immunity(kind, live.keptOutBy(kind))).toList();
         Predicate<TraitId> ownSlot = id -> !id.fromAffix();
-        List<TraitEntry> traitEntries = new ArrayList<>(traitEntries(definition, ownSlot));
+        List<TraitEntry> traitEntries = new ArrayList<>(traitEntries(mob, ownSlot));
         definition.disruption().ifPresent(aura -> traitEntries
                 .add(TraitEntry.of(TraitTerm.JAM, AbilityText.jam(aura))));
         AbilityText.Words words = new AbilityText.Words(
                 id -> catalog.contains(id) ? catalog.get(id).displayName() : id);
         List<AbilityEntry> abilityEntries = abilityEntries(definition, ownSlot, words);
         List<AffixEntry> affixes = definition.affixes().stream()
-                .map(carried -> new AffixEntry(carried, traitEntries(definition, TraitId.of(carried.affix())::equals),
+                .map(carried -> new AffixEntry(carried, traitEntries(mob, TraitId.of(carried.affix())::equals),
                         abilityEntries(definition, TraitId.of(carried.affix())::equals, words))).toList();
         return new EnemyInspection(definition.title(), definition.description(), mob.getRank(), definition.archetype(),
                 (mob.getHealth() + DamageUnits.PER_POINT - 1) / DamageUnits.PER_POINT, mob.getMaxHealthPoints(), mob.credits(), stats, effects,
@@ -136,9 +136,10 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
         return StatBreakdown.resolved(stat, mob.stats().base().value(stat), parts, current);
     }
 
-    private static List<TraitEntry> traitEntries(EnemyDefinition definition, Predicate<TraitId> slotsBy) {
-        return definition.traitSlots().stream().filter(slot -> slotsBy.test(slot.id()))
-                .map(slot -> slot.template().entry()).toList();
+    private static List<TraitEntry> traitEntries(DefinedEnemyMob mob, Predicate<TraitId> slotsBy) {
+        TraitContext context = mob.stats().traitContext();
+        return mob.definition().traitSlots().stream().filter(slot -> slotsBy.test(slot.id())).map(IdentifiedTrait::template)
+                .map(trait -> trait.worksIn(context) ? trait.entry() : trait.entry().asDormant()).toList();
     }
 
     private static List<AbilityEntry> abilityEntries(EnemyDefinition definition, Predicate<TraitId> slotsBy,

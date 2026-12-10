@@ -25,13 +25,12 @@ import java.util.Optional;
  * {@code --seed 7} the play's randomness, {@code --ahead 1} makes every player hold the round after the coming one
  * too, {@code --players best,sniper} plays only those and {@code --verbose} prints
  * every purchase as it is made. A full run stores {@code play.tsv}, {@code play-rounds.tsv},
- * {@code play-script.tsv} and {@code play.html}.
+ * {@code play-script-<level>.tsv} and {@code play.html}.
  */
 public final class PlayCheck {
 
     static final String SHEET = "play";
     static final String ROUND_SHEET = "play-rounds";
-    static final String SCRIPT_SHEET = "play-script";
     static final String PAGE = "play";
 
     private PlayCheck() {
@@ -54,7 +53,7 @@ public final class PlayCheck {
                     Arrays.asList(args).contains("--verbose"));
         }
 
-        private static Optional<String> option(String[] args, String name) {
+        static Optional<String> option(String[] args, String name) {
             for (int i = 0; i < args.length - 1; i++) {
                 if (args[i].equals(name)) {
                     return Optional.of(args[i + 1]);
@@ -121,12 +120,18 @@ public final class PlayCheck {
             PlayPage.roundRows(contestant.name(), plays.get(contestant), rooms)
                     .forEach(row -> ReportPage.say(String.join("\t", row)));
         });
+        best.ifPresent(_ -> ReportPage.store(scriptSheet(level),
+                ReportPage.Table.of("Script", PlayPage.SCRIPT_HEADER, script)));
         if (options.players().isEmpty()) {
             ReportPage.store(SHEET, ReportPage.Table.of("Verdicts", PlayPage.HEADER, verdicts));
             ReportPage.store(ROUND_SHEET, ReportPage.Table.of("Rounds", PlayPage.ROUND_HEADER, rounds));
-            ReportPage.store(SCRIPT_SHEET, ReportPage.Table.of("Script", PlayPage.SCRIPT_HEADER, script));
             ReportPage.publish(PAGE, PlayPage.title(level), PlayPage.intro(level, options.seed()), tables);
         }
+    }
+
+    /** The sheet {@code level}'s script is stored in, one a level, so that checking another keeps it. */
+    static String scriptSheet(LevelDefinition level) {
+        return "play-script-" + level.name().toLowerCase(Locale.ROOT).replaceAll("[^a-z]+", "-");
     }
 
     /** The wave stage's room per round of {@code level}, when its sheet is stored. */

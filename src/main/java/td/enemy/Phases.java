@@ -15,6 +15,7 @@ import java.util.stream.Stream;
 public record Phases(BoardMood first, List<Phase> later) {
 
     private static final Phases NONE = startingIn(BoardMood.calm());
+    private static final int MANY_TURNS = 3;
 
     /** One phase after the first: it begins once health is down to {@code healthShare}. */
     public record Phase(float healthShare, BoardMood mood) {
@@ -50,6 +51,14 @@ public record Phases(BoardMood first, List<Phase> later) {
             reached++;
         }
         return reached;
+    }
+
+    /**
+     * How many seconds the turn into phase {@code reached} holds the game still: a fight that stops often stops only
+     * briefly before its last phase.
+     */
+    double turnSeconds(int reached) {
+        return this.later.size() >= MANY_TURNS && reached < this.later.size() ? PhaseTurn.SHORT_SECONDS : PhaseTurn.SECONDS;
     }
 
     /** The mood of phase {@code reached}, the first being 0. */

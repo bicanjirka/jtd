@@ -78,6 +78,19 @@ final class SearchingPlayer implements Player {
         return new PlayerSpec(name, (_, _) -> new SearchingPlayer(limits, policy));
     }
 
+    /** A player that before a round spends all it can, on purchases drawn by {@code lot}. */
+    static PlayerSpec spender(Limits limits, long lot) {
+        return new PlayerSpec("spender", (_, _) -> {
+            SearchingPlayer buyer = new SearchingPlayer(limits, Policy.BIGGEST_STEP);
+            RandomSource draw = RandomSource.seeded(lot);
+            return turn -> {
+                if (turn.betweenRounds()) {
+                    buyer.spend(turn, draw, 0);
+                }
+            };
+        });
+    }
+
     /** A purchase it could make now, one action or a node with the nodes before it, and what it costs. */
     record Option(List<PlayerAction> actions, int price) {
 
@@ -180,23 +193,27 @@ final class SearchingPlayer implements Player {
                 return;
             }
             done[0] = true;
-            int floor = (int) Math.round(now.credits() * (1 - share));
-            for (int i = 0; i < MOST_SPREE_STEPS; i++) {
-                int budget = now.credits() - floor;
-                List<Option> options = new ArrayList<>(this.options(now));
-                options.addAll(this.deeperOptions(now));
-                options.removeIf(option -> option.price() > budget);
-                if (options.isEmpty()) {
-                    break;
-                }
-                options.get(lot.nextIndex(options.size())).actions().forEach(now::perform);
-            }
+            this.spend(now, lot, (int) Math.round(now.credits() * (1 - share)));
             spent[0] = before - now.credits();
         };
         PlayRecord played = turn.rehearse(player, Math.min(turn.roundCount(), round + this.limits.ahead()));
         List<PlayerAction> actions = played.actions().stream().skip(soFar.size())
                 .map(PlayRecord.TimedAction::action).toList();
         return new Spree(new Option(actions, spent[0]), outcomeOf(played, round));
+    }
+
+    /** Makes purchases drawn by {@code lot} until none leaves {@code floor} credits. */
+    private void spend(Turn turn, RandomSource lot, int floor) {
+        for (int i = 0; i < MOST_SPREE_STEPS; i++) {
+            int budget = turn.credits() - floor;
+            List<Option> options = new ArrayList<>(this.options(turn));
+            options.addAll(this.deeperOptions(turn));
+            options.removeIf(option -> option.price() > budget);
+            if (options.isEmpty()) {
+                break;
+            }
+            options.get(lot.nextIndex(options.size())).actions().forEach(turn::perform);
+        }
     }
 
     /**

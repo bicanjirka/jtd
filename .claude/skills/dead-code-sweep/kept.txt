@@ -84,8 +84,6 @@ td/tower/upgrade/UpgradeTree.withFork
 td/tower/upgrade/UpgradeTree.withTiers
 td/tower/TowerHits.deal
 td/balance/LevelPlay.play
-td/balance/ScriptedPlayer.spec
-td/balance/PlayRecord$TimedAction.parse
 td/enemy/TraitContext.<init>
 td/enemy/HitResolution.resolve
 td/projectile/CannonballProjectile.<init>

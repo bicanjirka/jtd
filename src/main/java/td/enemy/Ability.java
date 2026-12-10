@@ -2,7 +2,7 @@ package td.enemy;
 
 /**
  * A trigger and what it sets off, cast as {@code cast} says. An ability that answers an event (a death, a dodge, a
- * crit, the first hit, a Freeze, an effect's end, a kin's fall) is always instant: the moment it answers is gone by the
+ * crit, the first hit, a Freeze, an effect's end, a kin's fall, a phase) is always instant: the moment it answers is gone by the
  * time a wind-up ends. One that answers an event that comes again may rest {@code cooldownTicks} after it fires, so a
  * stream of dodges or crits does not keep what it gives up for good.
  */
@@ -40,10 +40,13 @@ public record Ability(AbilityTerm term, AbilityTrigger trigger, AbilityAction ac
         return new Ability(this.term, this.trigger, this.action, this.cast, ticks);
     }
 
-    /** Whether it answers a Freeze landing, so it fires even while what stops or silences its caster holds. */
-    boolean answersAFreeze() {
+    /**
+     * Whether it fires even while what stops or silences its caster holds: it answers a Freeze, which is what holds it,
+     * or begins a phase of a boss's fight, which nothing puts off.
+     */
+    boolean neverHeldBack() {
         return switch (this.trigger) {
-            case OnFreezeTrigger _ -> true;
+            case OnFreezeTrigger _, PhaseBeganTrigger _ -> true;
             case PeriodicTrigger _, OnceTrigger _, HealthThresholdTrigger _, OnDeathTrigger _, TimeSinceLastHitTrigger _,
                  OnCriticalHitTakenTrigger _, OnFirstDamageTakenTrigger _, OnDodgeTrigger _, KinFallenTrigger _,
                  EffectEndedTrigger _, KinFallenNearbyTrigger _ -> false;
@@ -55,14 +58,14 @@ public record Ability(AbilityTerm term, AbilityTrigger trigger, AbilityAction ac
             case OnDodgeTrigger _, OnCriticalHitTakenTrigger _, OnFreezeTrigger _, EffectEndedTrigger _,
                  KinFallenNearbyTrigger _ -> true;
             case PeriodicTrigger _, OnceTrigger _, HealthThresholdTrigger _, OnDeathTrigger _, TimeSinceLastHitTrigger _,
-                 OnFirstDamageTakenTrigger _, KinFallenTrigger _ -> false;
+                 OnFirstDamageTakenTrigger _, KinFallenTrigger _, PhaseBeganTrigger _ -> false;
         };
     }
 
     private static boolean answersAnEvent(AbilityTrigger trigger) {
         return switch (trigger) {
             case OnDeathTrigger _, OnDodgeTrigger _, OnCriticalHitTakenTrigger _, OnFirstDamageTakenTrigger _,
-                 OnFreezeTrigger _, EffectEndedTrigger _, KinFallenNearbyTrigger _ -> true;
+                 OnFreezeTrigger _, EffectEndedTrigger _, KinFallenNearbyTrigger _, PhaseBeganTrigger _ -> true;
             case PeriodicTrigger _, OnceTrigger _, HealthThresholdTrigger _, TimeSinceLastHitTrigger _,
                  KinFallenTrigger _ -> false;
         };

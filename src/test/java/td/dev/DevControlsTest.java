@@ -14,9 +14,11 @@ import td.enemy.EnemyObservation;
 import td.enemy.Rank;
 import td.fixtures.BoardFixtures;
 import td.fixtures.CapturedLog;
+import td.fixtures.EnemyFixtures;
 import td.fixtures.FakeGameHost;
 import td.fixtures.FakeTower;
 import td.fixtures.LevelFixtures;
+import td.level.LevelDefinition;
 import td.level.LevelOutcome;
 import td.term.Term;
 import td.tower.Tower;
@@ -196,6 +198,18 @@ class DevControlsTest {
             assertThat(wave.enemySet()).allSatisfy(enemy -> assertThat(wave.rankFor(enemy)).isEqualTo(Rank.ELITE));
         });
         assertThat(this.world.enemies().getEnemies()).isEmpty();
+    }
+
+    @Test
+    void aSpawnedScriptWalksItsLaneAtTheLanesPace() {
+        LevelDefinition level = LevelFixtures.levelWith(List.of(), 100)
+                .withCustomEnemies(List.of(EnemyFixtures.simpleDefinition("strider").withBaseSpeed(1f)));
+        this.engine.loadLevel(level.withPaths(List.of(level.paths().getFirst().withSpeed(0.5f))));
+
+        this.dev.spawnWave("strider", Rank.GRUNT, 0);
+        this.dev.runPending();
+
+        assertThat(this.world.enemies().getEnemies()[0].<Float>accept(DefinedEnemyMob::getSpeed)).isEqualTo(0.5f);
     }
 
     @Test

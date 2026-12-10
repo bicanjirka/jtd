@@ -1,5 +1,7 @@
 package td.enemy;
 
+import td.board.BoardMood;
+import td.board.Darkness;
 import td.effect.EffectKind;
 import td.effect.HealTemplate;
 import td.stat.DisruptionAura;
@@ -11,7 +13,7 @@ import java.util.List;
  * it. Its fur turns blows far better than magic, more with rank; from Soldier it takes heals well; from Veteran the fur
  * blunts a little of every hit, it shakes off what slows it sooner, crits glance off it more and it hunkers down and
  * heals once badly hurt. A Champion shakes off what holds it far sooner, and its cold breath jams the towers near it
- * while it passes.
+ * while it passes. Its boss is the Long Winter, at half a Champion's pace.
  */
 final class YetiEnemy {
 
@@ -42,6 +44,16 @@ final class YetiEnemy {
                         .withStats(100f, 25f, 3f, 3f, 0f, 60f, 50f, 75f)
                         .withDisruption(new DisruptionAura(3.125f, 0.35f, 0.7f))
                         .withAdditionalAbilities(List.of(hunker(32f))))
+                .thenBoss(300, e -> e
+                        .withDisplayName("Yeti, the Long Winter")
+                        .withArchetype(BodyArchetype.LONG_WINTER)
+                        .withHealthAndPrice(11_000, 100)
+                        .withBaseSpeed(0.55f)
+                        .withoutAbility("hunker")
+                        .withPhases(Phases.startingIn(BoardMood.calm())
+                                .thenAtHealth(0.75f, BoardMood.dark(Darkness.DIM))
+                                .thenAtHealth(0.5f, BoardMood.dark(Darkness.DARK))
+                                .thenAtHealth(0.25f, BoardMood.dark(Darkness.BLACK))))
                 .build());
     }
 

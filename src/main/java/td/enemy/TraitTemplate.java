@@ -19,4 +19,9 @@ public interface TraitTemplate {
      * most it can reach.
      */
     TraitEntry entry();
+
+    /** Whether the trait it resolves to works on a mob as {@code context} finds it; the panes dim one that does not. */
+    default boolean worksIn(TraitContext context) {
+        return true;
+    }
 }

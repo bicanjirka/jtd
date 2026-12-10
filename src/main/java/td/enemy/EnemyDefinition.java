@@ -329,6 +329,12 @@ public record EnemyDefinition(
         return withIdentifiedTraits(compose(this.traitSlots, additions, IdentifiedTrait::id));
     }
 
+    /** Drops the trait named {@code name}, if a step before this one authored it. */
+    public EnemyDefinition withoutTrait(String name) {
+        TraitId id = TraitId.named(name);
+        return withIdentifiedTraits(this.traitSlots.stream().filter(slot -> !slot.id().equals(id)).toList());
+    }
+
     public EnemyDefinition withAbilities(List<Ability> abilities) {
         return withIdentifiedAbilities(abilities.stream().map(IdentifiedAbility::anonymous).toList());
     }

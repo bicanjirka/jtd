@@ -27,6 +27,7 @@ public final class AbilityEvaluator {
             case OnFreezeTrigger ignored -> context.justGained(EffectKind.FREEZE);
             case EffectEndedTrigger t -> context.justLost(t.kind());
             case KinFallenNearbyTrigger t -> fireKinFallenNearby(t, state, context);
+            case PhaseBeganTrigger t -> firePhaseBegan(t, state, context);
         };
     }
 
@@ -69,6 +70,14 @@ public final class AbilityEvaluator {
     /** Fires once, the tick health first reaches the threshold. */
     private static boolean fireHealthThreshold(HealthThresholdTrigger trigger, AbilityState state, CasterStanding context) {
         if (state.isFired() || context.healthFraction() > trigger.fraction()) {
+            return false;
+        }
+        state.markFired();
+        return true;
+    }
+
+    private static boolean firePhaseBegan(PhaseBeganTrigger trigger, AbilityState state, CasterStanding context) {
+        if (state.isFired() || context.phaseReached() < trigger.phase()) {
             return false;
         }
         state.markFired();

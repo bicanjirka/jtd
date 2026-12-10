@@ -1,6 +1,6 @@
 ---
 name: jtd-balance-tools
-description: Run jTD's measured balance pipeline - EnemyPowerReport (every enemy and rank against the Walker), TowerBench (every build of every tower), TowerReport (prices and verdicts), TowerPriceWriter (writes the prices into the towers), WavePowerReport (every round of every level) and PlayCheck (a level played by players) - and read what each stores in target/balance/. Use when judging or tuning numbers of towers, enemies, levels, waves or upgrade nodes.
+description: Run jTD's measured balance pipeline - EnemyPowerReport (every enemy and rank against the Walker), TowerBench (every build of every tower), TowerReport (prices and verdicts), TowerPriceWriter (writes the prices into the towers), WavePowerReport (every round of every level), PlayCheck (a level played by players) and BossCheck (the health a boss needs) - and read what each stores in target/balance/. Use when judging or tuning numbers of towers, enemies, levels, waves or upgrade nodes.
 ---
 
 `docs/BALANCE.md` is the manual: the pipeline's order, what each stage stores and reads, the probe rig, the scales and
@@ -13,11 +13,13 @@ mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerReport        # --towe
 mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerPriceWriter   # writes the report's prices into the towers' sources
 mvn -q compile exec:java -Dexec.mainClass=td.balance.WavePowerReport    # --levels rift,hive; two minutes
 mvn -q compile exec:java -Dexec.mainClass=td.balance.PlayCheck          # --level rift --seed 7 --players best,mortar --ahead 1 --verbose; twenty minutes
+mvn -q compile exec:java -Dexec.mainClass=td.balance.BossCheck          # --boss yeti --level rift --round 8 --lane 2; reads every stored play-script-<level>.tsv
 ```
 
 - Run the stages in order: each reads what the one before stored in `target/balance/`. A tower change is followed by
   `TowerBench` and `TowerReport`, then `WavePowerReport`; a wave change by `WavePowerReport`, then `PlayCheck`.
-- A run narrowed by `--kinds`, `--levels` or `--players` stores nothing for the next stage; a full run does.
+- A run narrowed by `--kinds`, `--levels` or `--players` stores nothing for the next stage; a full run does. Only
+  a level's script is stored whenever the best player plays (`--players best`), which is all `BossCheck` needs.
 - Each stage writes a tab-separated sheet for the next and an HTML page for a person (`target/balance/*.html`).
 
 ## The balance book

@@ -21,19 +21,24 @@ import java.util.Set;
  * The rules by which one mob admits an effect: what its traits keep out, what Backlash turns into a hit, and how
  * long what lands lasts. It decides from values and changes nothing; the mob applies its answer.
  * <p>
- * The order is fixed: under Backlash a shield or a heal is struck before anything else, then an immunity keeps out
+ * The order is fixed: under Backlash a shield or a heal (a Boss's shield alone) is struck before anything else, then an immunity keeps out
  * what it names (some only while a shield holds), then what lands is timed. What does not help the enemy
  * ({@link Side#DEBUFF}) lasts what tenacity makes it and a freeze also what the meter leaves; a pool's fuel is scaled
  * in place of its time.
  */
 final class EffectAdmission {
 
+    /** The most of a Boss's full health that a Backlash strikes it for in place of one shield. */
+    private static final float BOSS_SHIELD_STRIKE_SHARE = 0.05f;
+
+    private final boolean boss;
     private final Set<EffectKind> immunities;
     private final Set<EffectKind> shieldedImmunities;
     // Only the ground kinds some trait keeps from reaching in full.
     private final Map<ZoneKind, GroundReach> ground;
 
-    EffectAdmission(List<Trait> traits) {
+    EffectAdmission(List<Trait> traits, Rank rank) {
+        this.boss = rank == Rank.BOSS;
         Set<EffectKind> keptOut = EnumSet.noneOf(EffectKind.class);
         Set<EffectKind> keptOutWhileShielded = EnumSet.noneOf(EffectKind.class);
         for (EffectKind kind : EffectKind.values()) {
@@ -81,7 +86,7 @@ final class EffectAdmission {
         }
         boolean keptOut = effect.isKeptOffBy(this.immunities)
                 || shielded && effect.isKeptOffBy(this.shieldedImmunities);
-        if (underBacklash && effect.kind() == EffectKind.HEAL) {
+        if (underBacklash && this.turnsHeals() && effect.kind() == EffectKind.HEAL) {
             return keptOut ? Verdict.NOTHING : Verdict.STRUCK_HEAL;
         }
         return keptOut ? Verdict.IMMUNE : Verdict.TIMED;
@@ -140,9 +145,15 @@ final class EffectAdmission {
         return Math.round(turnedUnits * worth);
     }
 
-    /** The magic a shield turned under Backlash strikes for: its authored pool. */
-    static int shieldStrike(Effect shield) {
-        return Math.round(shield.shieldRemaining());
+    /** Whether Backlash turns what heals it: a Boss's heals and regeneration it leaves alone. */
+    boolean turnsHeals() {
+        return !this.boss;
+    }
+
+    /** The magic a shield turned under Backlash strikes a mob of {@code fullHealth} for: its authored pool. */
+    int shieldStrike(Effect shield, int fullHealth) {
+        int pool = Math.round(shield.shieldRemaining());
+        return this.boss ? Math.min(pool, Math.round(fullHealth * BOSS_SHIELD_STRIKE_SHARE)) : pool;
     }
 
     boolean keepsOut(EffectKind kind) {

@@ -71,7 +71,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.stats = new MobStats(
                 definition.baseStats().with(EnemyStat.MOVE_SPEED, definition.baseSpeed() * spawnParameters.speedMultiplier()),
                 definition.traitsFor(gameWorld.damageTally().mix()), this.health, this.moments.casting());
-        this.effects = new MobEffects(this.stats.live(), this.stats, rank);
+        this.effects = new MobEffects(this.stats.live(), this.stats, this.health, rank);
         this.landing = new HitLanding(this.health, this.stats.live(), this.moments, this.stats, gameWorld.random(),
                 gameWorld.damageTally());
         this.recovery = new MobRecovery(this.health, this.effects, this.moments, this.stats, this::kill);

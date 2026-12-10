@@ -182,9 +182,9 @@ written rank by rank, and its higher ranks carry stronger stats, traits and abil
 a late round asks for upgraded towers that strip more of them. The Walker is the weakest enemy of every rank: none
 but the Courier and the Mite weigh less; `td.balance.EnemyPowerReport` measures the weight (`docs/BALANCE.md`). A kill's score is weighted by
 rank too — a Champion's kill is worth disproportionately more than a Grunt's of the same
-bounty. A ladder tops out at Champion: only a unique enemy is a Boss. Not every enemy reaches Champion (the Mite and the
+bounty. A ladder tops out at Champion, and above it some types have a boss of their own (`docs/CONTENT.md`). Not every enemy reaches Champion (the Mite and the
 Sandling stop at Veteran, the Larva and the Cocoon at Elite), and a slot that asks for a rank above an enemy's top gets
-its top rank in full — its badge, stats, bounty, score and freeze drain — so a `boss walker` is a Champion Walker.
+its top rank in full — its badge, stats, bounty, score and freeze drain — so a `boss walker` is a Champion Walker: the Walker has no boss.
 The higher its rank, the less of the time a Freeze can hold it (Status effects, Freeze). Hover the rank's badge or
 name in an enemy's sheet for its rules: what a kill scores, how each Freeze shortens the next and how much of the time
 one can hold it.
@@ -192,10 +192,12 @@ Every enemy gains traits or abilities as it climbs. What an ability calls in (Sq
 Mirror Images) is a ladder of its own and comes at its caster's rank, held to its own top, unless the ability names a
 rank. A Boss may fight in phases: gold notches on its
 health bar mark the health at which the ones ahead begin, healing undoes none, and each may darken the board's ground, whose
-light returns when it falls. A Boss plays by its own rules: it takes every life if it gets through, it takes no affix, and its kill, which
+light returns when it falls. As a later phase begins the game stands still for 2.4 seconds; a boss of four phases holds it
+only 1.2 seconds at each but the last. A Boss plays by its own rules: it takes every life if it gets through, it takes no affix, and its kill, which
 pays its bounty and the towers' XP like any other, scores a score set by hand, twice that score where it enters and
 once at the exit, more the earlier on its path it falls. The Sniper's Headhunter and its hunted-first aim reach Elites and Champions, never a Boss; its Executioner
-spares Elites and above. Every unique enemy is a Boss: every stage and egg of the Warden chain is a
+spares Elites and above. No Gust shoves a Boss and no Rewind but its own turns it back; Backlash leaves its Heals and
+Regeneration alone, and strikes it for at most 5% of its full health in place of a Shield. Every unique enemy is a Boss: every stage and egg of the Warden chain is a
 Boss whatever rank its wave asks for (a non-`boss` rank keyword before it fails the level load), and
 the reinforcements a Warden calls come two at a time as Elites, every five seconds. Elite and Champion Walkers and Menders and the
 Champion Knight carry adaptive armor: it resists whichever damage type (physical or magic) has landed most this level, from not

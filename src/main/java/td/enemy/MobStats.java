@@ -73,7 +73,8 @@ public final class MobStats implements StatView {
 
     /** What its traits read of it now. */
     TraitContext traitContext() {
-        return new TraitContext(this.health.fraction(), this.alliesNearby, this.alliesOnBoard, this.critsSurvived);
+        return new TraitContext(this.health.fraction(), this.alliesNearby, this.alliesOnBoard, this.critsSurvived)
+                .withEffects(this.effects.activeKinds());
     }
 
     /** Whether any trait reads its allies, near it or on the board, so they are worth counting. */
@@ -112,9 +113,11 @@ public final class MobStats implements StatView {
     }
 
     private void contribute(StatAccumulator<EnemyStat> accumulator) {
-        TraitContext context = this.traitContext();
-        for (Trait trait : this.traits) {
-            trait.modifiers(context).applyTo(accumulator);
+        if (!this.traits.isEmpty()) {
+            TraitContext context = this.traitContext();
+            for (Trait trait : this.traits) {
+                trait.modifiers(context).applyTo(accumulator);
+            }
         }
         this.effects.contributeTo(accumulator);
         if (this.casting.isFocused()) {
