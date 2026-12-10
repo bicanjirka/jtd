@@ -1,6 +1,7 @@
 # Feature Request: The Scorcher's oil
 
-**Status: in progress.**
+**Status: implemented** (2026-12-10), its numbers tuned on the tower bench.
+Prices are unchanged; whether to raise Tier II's is open.
 
 ## Summary
 
@@ -16,7 +17,7 @@ or hotter costs something.
 - A stream started runs its whole time out, into the air when nothing is left in range.
 - The Nozzle cluster makes the player pick a wider cone (and a shorter range) or a longer range (and a narrower cone).
 - "Fuel" already means what an enemy's Burn still holds ("80 fuel" in Heatstroke's text, the Per stream row).
-- The tower gauges (`shipped/FEATURE-tower-gauges.md`) reserve a Fill shape for this.
+- The tower gauges (`FEATURE-tower-gauges.md`) reserve a Fill shape for this.
 
 ## What this feature adds
 
@@ -41,31 +42,30 @@ Bare: tank 60, use 40/s, refill 40/s (1.5 s of flame, 1.5 s to refill), Flame 14
 
 | Tier | Node | Flame | Oil |
 |---|---|---|---|
-| 0 | Hot Flame | +8 | use +4 |
-| 0 | Long Stream | | tank +20 |
+| 0 | Hot Flame | +7 | use +4 |
+| 0 | Long Stream | | tank +20, refill +10 |
 | I | Singe (free), Core | as before | |
-| I | Wide Nozzle: +60° | | use +6 |
-| I | Long Nozzle: +1 range | | use +6 |
+| I | Wide Nozzle: +60° | | use +3 |
+| I | Long Nozzle: +1 range | | use +3 |
 | II | Free stat | | refill +20 |
-| II | Hot Flame II | +20 (was +15) | use +8 |
-| II | Soulfire | +14 (was +12) | use +6 |
-| II | Dragon's Breath | x0.8 | use -28, refill +140 |
-| III | Free stat | | tank +60, refill +20 |
+| II | Hot Flame II | +16 (was +15) | use +8 |
+| II | Soulfire | +12 (as before) | use +6 |
+| II | Dragon's Breath | x0.85 (was x0.8) | use -28, refill +140 |
+| III | Free stat | | tank +60, refill +40 |
 | III | Meltdown | at most +200% | |
 | III | Blue Flame, Heatstroke, Thermal Shock | as before | |
 
 The Nozzle cluster is gone: a tower may own both, and neither costs range or width.
 
-Out of scope: the rebalance itself (prices and a bench-tuned pass); gauges for other towers.
+Out of scope: prices; gauges for other towers.
 
 ## Constraints and open risks
 
 - **A bigger tank adds no sustained damage.** It burns longer and refills longer by the same factor; it helps the first
-  stream at a pack. So Tier III's free stat adds refill too.
+  stream at a pack. So Long Stream and Tier III's free stat add refill too.
 - **Use that rose as fast as Flame would make a Flame node nearly worthless**, so it rises much less.
 - **Dragon's Breath burns nearly always**, so more use hardly costs it and jam hardly hurts it. Its fixed numbers
   lengthen a bare tower's stream most.
-- The numbers are worked out on paper. The Scorcher's value against the Sniper has to be measured again.
 
 ## Decisions made
 

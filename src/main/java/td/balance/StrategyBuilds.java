@@ -45,14 +45,12 @@ final class StrategyBuilds {
             TowerFactory.Type.SCORCHER, scorcher(),
             TowerFactory.Type.MORTAR, mortar()));
 
-    /** Long (reach, one enemy in the Core) or Wide (a cone, many in the Core), each with Soulfire or Dragon's Breath. */
+    /** Both nozzles and everything that feeds the Flame, with Soulfire (more Flame) or Dragon's Breath (longer streams). */
     private static List<Strategy> scorcher() {
-        Set<String> reachBuild = Set.of("base.range", "scorcher.hot_flame", "scorcher.long_stream", "scorcher.core");
-        Set<String> wideBuild = Set.of("scorcher.wide_nozzle", "scorcher.hot_flame", "scorcher.long_stream", "scorcher.core");
-        return List.of(new Strategy("long soulfire", with(reachBuild, "scorcher.soulfire")),
-                new Strategy("long dragon", with(reachBuild, "scorcher.dragons_breath")),
-                new Strategy("wide soulfire", with(wideBuild, "scorcher.soulfire")),
-                new Strategy("wide dragon", with(wideBuild, "scorcher.dragons_breath")));
+        Set<String> flame = Set.of("base.range", "scorcher.wide_nozzle", "scorcher.hot_flame", "scorcher.long_stream",
+                "scorcher.core", "scorcher.hot_flame_2");
+        return List.of(new Strategy("soulfire", with(flame, "scorcher.soulfire")),
+                new Strategy("dragon", with(flame, "scorcher.dragons_breath")));
     }
 
     /** Focus (one enemy at a time), Volley (many at once) and Wither (long holds, no healing), each with its stronger Apex. */

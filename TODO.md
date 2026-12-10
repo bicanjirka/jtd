@@ -345,9 +345,9 @@ past a Normal and the Heavy's, how much a Heavy's bleed does, the magazine's wei
 Volley's gap, reload and spacing, and the nuke's flash. Nothing has been played against waves, and the Mortar's slow shell is untested against fast
 enemies.
 
-The Scorcher's numbers were weighed on paper (`shipped/FEATURE-next-gen-cinder-tower.md`), never played: its Flame, stream,
-reload, cone and range, each node's bonus and price, the Core's width and share, Heatstroke's threshold, reach and
-share, Meltdown's share a point and Thermal Shock's bonus. So were the pool rule every burn, poison and Soulfire
+The Scorcher's numbers are tuned on the tower bench (`shipped/FEATURE-scorcher-oil.md`) and not played since it runs on
+oil; its prices sit under their worth on purpose, and Thermal Shock and how fast a full tank comes back between
+packs are what the bench does not show. Weighed on paper only: the pool rule every burn, poison and Soulfire
 follows (100 fuel in 1.75 s, pulses four times a second) and the fuel the Mortar's ground and the Blight now give,
 each set to what one application dealt under the old decaying rule.
 
