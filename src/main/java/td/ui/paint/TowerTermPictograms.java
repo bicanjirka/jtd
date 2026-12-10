@@ -81,7 +81,7 @@ final class TowerTermPictograms {
             // Frailty
             Map.entry("tower.frailty", "S M5.6 3H18.4C18.4 8.6 15.6 12.2 12 12.2C8.4 12.2 5.6 8.6 5.6 3Z M12 12.2V19.6 M7.6 20.6H16.4 ; T M12.4 3.4L10.8 6L13 7.8L11.6 10.4"),
             // Shadow
-            Map.entry("tower.shadow", "S O12 12 8.8 ; F M12 12V3.2A8.8 8.8 0 0 1 19.6 7.6Z ; F O12 12 1.6"),
+            Map.entry("tower.shadow", "F O12 12 9.4 ; K M12 12L12 4.4A7.6 7.6 0 0 1 18.6 8.2Z ; K O12 12 1.8"),
             // Kinship
             Map.entry("tower.kinship", "T M12 5.6L5.6 17.6H18.4Z ; F O12 5.4 3 ; F M2.6 15.2H8.6V21.2H2.6Z ; F M18.4 14.4L21.6 20.6H15.2Z"),
             // Prism

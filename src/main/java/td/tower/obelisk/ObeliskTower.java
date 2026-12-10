@@ -203,7 +203,7 @@ public final class ObeliskTower implements TowerKind {
     }
 
     /**
-     * What holds while an enemy is inside: the drag Toll deepens, Ward's Silence, and Gravity's Daze once it has stood
+     * What holds while an enemy is inside: the drag Toll deepens, Hush's Silence, and Gravity's Daze once it has stood
      * a beat inside this visit. Each lasts a moment, refreshed every tick it stays.
      */
     private void holdInside(EnemyMob enemy, ObeliskSpec spec, int ticksInside) {

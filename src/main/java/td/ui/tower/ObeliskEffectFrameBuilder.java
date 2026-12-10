@@ -18,13 +18,13 @@ import java.util.List;
 import java.util.OptionalInt;
 
 /**
- * Builds what an Obelisk shows over its field: a Ward's rune circle, the knell's ring, the Sundial's veil and a flash
+ * Builds what an Obelisk shows over its field: a Hush's rune circle, the knell's ring, the Sundial's veil and a flash
  * where the shadow strikes, wider where a field deepens the strike.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
 final class ObeliskEffectFrameBuilder {
 
-    /** A Ward's rune circle runs just inside its field's outline. */
+    /** A Hush's rune circle runs just inside its field's outline. */
     private static final float WARD_INSET_CELLS = 0.07f;
     /** The knell's ring runs out to the field's edge in this long. */
     private static final int KNELL_RING_TICKS = MomentLength.BEAT.ticks();
@@ -49,7 +49,7 @@ final class ObeliskEffectFrameBuilder {
         this.interpolationAlpha = frame.interpolationAlpha();
     }
 
-    /** The field itself is a ground patch; over it a Ward's rune circle, the knell's ring and the Sundial's veil. */
+    /** The field itself is a ground patch; over it a Hush's rune circle, the knell's ring and the Sundial's veil. */
     void add(Tower tower, ObeliskTower obelisk) {
         float x = tower.getX();
         float y = tower.getY();
@@ -88,7 +88,7 @@ final class ObeliskEffectFrameBuilder {
         }
     }
 
-    /** The rune circles of every Ward, for one line round them all over the ground. */
+    /** The rune circles of every Hush, for one line round them all over the ground. */
     void finish() {
         if (!this.wards.isEmpty()) {
             this.frame.addAt(new WardOutlineDraw(this.wards, this.scale), 0f);

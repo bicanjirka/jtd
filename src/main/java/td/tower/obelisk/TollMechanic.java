@@ -14,6 +14,8 @@ import java.util.Set;
 /** Toll: the field builds it on every enemy inside, the Obelisk's own debuff. */
 final class TollMechanic implements ObeliskMechanic {
 
+    private static final String UP_TO = "up to " + ObeliskSpec.TOLL_CAP + " stacks; each one adds ";
+
     @Override
     public ObeliskSpec refineSpec(ObeliskSpec spec) {
         return spec.withTollCap(ObeliskSpec.TOLL_CAP);
@@ -26,13 +28,13 @@ final class TollMechanic implements ObeliskMechanic {
 
     @Override
     public TermText describe() {
-        return TermText.of("enemies inside build ").plus(EffectKind.TOLL).plus(", up to " + ObeliskSpec.TOLL_CAP
-                + " stacks: ").plus(TowerTerm.FRAILTY);
+        return TermText.of("enemies inside build ").plus(EffectKind.TOLL).plus(", " + UP_TO).plus(TowerTerm.FRAILTY);
     }
 
     @Override
     public TermText describe(TowerStats stats) {
-        return this.describe().plus(", a stack every "
-                + TermNumbers.seconds(stats.value(TowerStat.TOLL_PACE) / TickRate.TICKS_PER_SECOND));
+        return TermText.of("enemies inside build ").plus(EffectKind.TOLL).plus(", a stack every "
+                + TermNumbers.seconds(stats.value(TowerStat.TOLL_PACE) / TickRate.TICKS_PER_SECOND) + ", " + UP_TO)
+                .plus(TowerTerm.FRAILTY);
     }
 }

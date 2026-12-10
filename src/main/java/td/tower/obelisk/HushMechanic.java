@@ -3,8 +3,8 @@ package td.tower.obelisk;
 import td.effect.EffectKind;
 import td.term.TermText;
 
-/** Ward: an enemy in the field is Silenced while inside. */
-final class WardMechanic implements ObeliskMechanic {
+/** Hush: an enemy in the field is Silenced while inside. */
+final class HushMechanic implements ObeliskMechanic {
 
     @Override
     public ObeliskSpec refineSpec(ObeliskSpec spec) {

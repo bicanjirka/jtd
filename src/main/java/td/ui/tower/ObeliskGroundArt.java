@@ -24,7 +24,7 @@ import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.util.List;
 
-/** What an Obelisk lays on the ground: the Sundial's shadow and the Ward's rune line round its fields. */
+/** What an Obelisk lays on the ground: the Sundial's shadow and the Hush's rune line round its fields. */
 final class ObeliskGroundArt {
 
     /**
@@ -157,7 +157,7 @@ final class ObeliskGroundArt {
     }
 
     /**
-     * The Ward's rune line in Silence's colour, round every warded field at once: a hairline over a faint halo, with
+     * The Hush's rune line in Silence's colour, round every warded field at once: a hairline over a faint halo, with
      * runes glowing along it. The wards stand from frame to frame, so the line is one kept picture of them all, traced
      * and stroked again only when a ward comes, goes or changes.
      */

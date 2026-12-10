@@ -272,6 +272,14 @@ implementation. There is no way to add or edit a level without a code change and
 
 ## Tower features
 
+### A damage upgrade on the Obelisk reads "/hit"
+
+Its sheet counts damage a second, and the rows of its Hum and Tier II nodes say "+5 /hit  8 → 13 /s" for the one change.
+
+- **Where:** `StatRowText.change`, which words the change by the stat and the preview by the row it moves.
+- **Approach:** word the change by the row too, owned nodes included, which carry no preview: `UpgradeBonus` would have
+  to name its row.
+
 ### Tower stats and modifiers wait for a node that uses them
 
 Kept on purpose when the unused mechanics were deleted: each is a small seam a planned node would need. A dead-code
@@ -305,7 +313,7 @@ The earlier measure on the old Curly Path, before the restoration rework: Dead Z
 enemy-ticks against 1,100 under heals, since it works only inside its field. The answers are either local (a field) or
 hit-by-hit (EMP, Nullifier), and raw damage beat a heal-heavy wave sooner than any of them.
 
-- **Where:** `ObeliskTower`'s Ward (`WardMechanic`, Silence in its field), the Hexer's Blight and
+- **Where:** `ObeliskTower`'s Hush (`HushMechanic`, Silence in its field), the Hexer's Blight and
   Backlash, `CauterizeMechanic`, `EmpPayload`, the Nullifier.
 - **Approach:** decide first whether any wave should require it. If one should, a design pass: one answer that reaches
   a stretch of path wide enough to matter, then prove it on that wave with `PlayCheck` (`docs/BALANCE.md`). The wave

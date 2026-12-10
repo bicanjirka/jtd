@@ -25,7 +25,7 @@ public final class ObeliskUpgrades {
 
     private static final UpgradeNode SUNDIAL = UpgradeNode.of("obelisk.sundial", "Sundial", 25)
             .inTier(1);
-    private static final UpgradeNode WARD = UpgradeNode.of("obelisk.ward", "Ward", 5)
+    private static final UpgradeNode HUSH = UpgradeNode.of("obelisk.hush", "Hush", 5)
             .inTier(1);
     private static final UpgradeNode QUICK_TOLL = UpgradeNode.of("obelisk.quick_toll", "Quick Toll", 5)
             .withModifiers(TowerModifiers.tollPace(-Math.round(0.25f * TickRate.TICKS_PER_SECOND)))
@@ -43,6 +43,7 @@ public final class ObeliskUpgrades {
             .after(SUNDIAL)
             .inTier(2);
     private static final UpgradeNode DEEP_SHADOW = UpgradeNode.of("obelisk.deep_shadow", "Deep Shadow", 5)
+            .withOwnArt()
             .after(SUNDIAL)
             .inTier(2);
     private static final UpgradeNode WIDE_FIELD_2 = UpgradeNode.of(RangeNodes.RANGE_2_ID, "Wide Field II", 10)
@@ -54,6 +55,7 @@ public final class ObeliskUpgrades {
     private static final UpgradeNode DEEP_TOLL = UpgradeNode.of("obelisk.deep_toll", "Deep Toll", 30)
             .inTier(3);
     private static final UpgradeNode SWIFT_SHADOW = UpgradeNode.of("obelisk.swift_shadow", "Swift Shadow", 5)
+            .withOwnArt()
             .after(SUNDIAL)
             .inTier(3);
 
@@ -64,7 +66,7 @@ public final class ObeliskUpgrades {
                     UpgradeTier.gated(200).withBonus(TowerModifiers.drag(0.1f)),
                     UpgradeTier.gated(500)),
             List.of(WIDE_FIELD, HUM,
-                    SUNDIAL, WARD, QUICK_TOLL, DEEP_PULL,
+                    SUNDIAL, HUSH, QUICK_TOLL, DEEP_PULL,
                     BURDEN, GRAVITY, UMBRA, DEEP_SHADOW, WIDE_FIELD_2,
                     KNELL, DEEP_TOLL, SWIFT_SHADOW),
             List.of(UpgradeCluster.of("The stone", BURDEN, GRAVITY, UMBRA),
@@ -73,7 +75,7 @@ public final class ObeliskUpgrades {
     public static final MechanicCatalogue<ObeliskMechanic> MECHANICS = MechanicCatalogue.of(
             entry(UpgradeTree.tierNodeId(1), TollMechanic::new),
             entry(SUNDIAL.id(), SundialMechanic::new),
-            entry(WARD.id(), WardMechanic::new),
+            entry(HUSH.id(), HushMechanic::new),
             entry(BURDEN.id(), BurdenMechanic::new),
             entry(GRAVITY.id(), GravityMechanic::new),
             entry(UMBRA.id(), UmbraMechanic::new),
