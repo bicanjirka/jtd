@@ -103,6 +103,14 @@ public final class MobPhase {
         return this.phases.moodIn(this.shown());
     }
 
+    /** How much of the health the phase it shows lasts for is left, 1 as it begins to 0 where the next one does. */
+    public float left() {
+        int shown = this.shown();
+        float from = shown == 0 ? 1f : this.marksAhead.get(shown - 1).getFirst();
+        float to = this.marksAhead().isEmpty() ? 0f : this.marksAhead().getFirst();
+        return Math.clamp((this.health.fraction() - to) / (from - to), 0f, 1f);
+    }
+
     /** The shares of its health at which the phases still ahead begin, the nearest first. */
     public List<Float> marksAhead() {
         return this.marksAhead.get(this.shown());

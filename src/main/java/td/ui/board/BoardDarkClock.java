@@ -61,8 +61,8 @@ final class BoardDarkClock {
 
     private BoardDark further(double nowSeconds) {
         boolean lightens = this.dark.mood().darkness().compareTo(this.dark.from().darkness()) < 0;
-        double swept = (nowSeconds - this.beganSeconds) / (lightens ? LIGHTEN_SECONDS : DARKEN_SECONDS);
+        float swept = (float) ((nowSeconds - this.beganSeconds) / (lightens ? LIGHTEN_SECONDS : DARKEN_SECONDS));
         return swept >= 1 ? BoardDark.settled(this.dark.mood())
-                : new BoardDark(this.dark.from(), this.dark.mood(), (float) swept, this.dark.x(), this.dark.y());
+                : new BoardDark(this.dark.from(), this.dark.mood(), swept, this.dark.x(), this.dark.y());
     }
 }

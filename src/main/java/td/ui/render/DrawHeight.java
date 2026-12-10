@@ -38,7 +38,7 @@ enum DrawHeight {
                  ExecutionDraw _, LitEnemyDraw _, CasingDraw _, SteamDraw _, ShellCarryDraw _, MuzzleBlastDraw _,
                  FootDustDraw _, PumpSteamDraw _, EmbersDraw _, TowerDepartDraw _, TowerGlowDraw _, NestDraw _,
                  ZoneStandingDraw _, EnemyHoldDraw _, EnemyHeatDraw _, EnemyRimDraw _, CastGatherDraw _,
-                 FlameDraw _, ShovedDraw _, BossSlabsDraw _, CitadelWallDraw _ -> STANDING;
+                 FlameDraw _, ShovedDraw _, CitadelWallDraw _, CitadelFallDraw _ -> STANDING;
             case BeamDraw _, TracerDraw _, BulletDraw _, LaserDraw _, CannonballDraw _,
                  SpellOrbDraw _, CurseDraw _, ShockDraw _, HexAuraDraw _, EnemyIceDraw _, EnemyEggDraw _,
                  DoomHeadDraw _ -> LOW_AIR;
@@ -48,9 +48,17 @@ enum DrawHeight {
             case FrostTrailDraw _ -> GROUND;
             case BlizzardDraw blizzard -> blizzard.layer() == BlizzardDraw.Layer.SNOW ? GROUND : HIGH_AIR;
             case DamageNumberDraw _ -> NUMBER;
+            // What stands tall behind its boss would hide the tower it stands before.
+            case MonolithStonesDraw stones -> stones.half() == MonolithStonesDraw.Half.BEFORE ? STANDING : GROUND;
+            case BossDebrisDraw debris -> debris.out() < 1f ? HIGH_AIR : GROUND;
+            case MonolithDraw monolith -> monolith.piece() == MonolithDraw.Piece.TAKEN ? HIGH_AIR : GROUND;
+            case CalderaTrailDraw _, WinterSpikesDraw _, CitadelTracksDraw _ -> GROUND;
+            case WinterBoardDraw winter -> winter.piece() == WinterBoardDraw.Piece.WIND ? HIGH_AIR : GROUND;
+            case WinterDraw winter -> winter.piece() == WinterDraw.Piece.STATUE ? STANDING : GROUND;
+            case CalderaCrustDraw crust -> crust.layer() == CalderaCrustDraw.Layer.BEFORE ? STANDING : GROUND;
             case CalderaDraw caldera -> switch (caldera.piece()) {
-                case FISSURES -> GROUND;
-                case SMOKE -> STANDING;
+                case FISSURES, LAKE, WRECK, BURST, SLAM -> GROUND;
+                case SMOKE, FIRE -> STANDING;
                 case CORE -> LOW_AIR;
                 case RAYS, ERUPTION -> HIGH_AIR;
             };

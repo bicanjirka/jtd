@@ -2,14 +2,23 @@ package td.ui.enemy;
 
 import td.ui.being.BeingPainter;
 import td.ui.paint.Glows;
+import td.ui.render.BossDebrisDraw;
 import td.ui.render.BossDraw;
 import td.ui.render.BossLightDraw;
-import td.ui.render.BossSlabsDraw;
 import td.ui.render.BossWaveDraw;
+import td.ui.render.CalderaCrustDraw;
 import td.ui.render.CalderaDraw;
+import td.ui.render.CalderaTrailDraw;
+import td.ui.render.CitadelFallDraw;
 import td.ui.render.CitadelPlanDraw;
+import td.ui.render.CitadelTracksDraw;
 import td.ui.render.CitadelWallDraw;
 import td.ui.render.EnemyLook;
+import td.ui.render.MonolithDraw;
+import td.ui.render.MonolithStonesDraw;
+import td.ui.render.WinterBoardDraw;
+import td.ui.render.WinterDraw;
+import td.ui.render.WinterSpikesDraw;
 import td.util.ThreadConfined;
 
 import java.awt.BasicStroke;
@@ -49,8 +58,17 @@ final class BossArt {
         switch (draw) {
             case BossLightDraw light -> paintLight(g2, light);
             case BossWaveDraw wave -> paintWave(g2, wave);
-            case BossSlabsDraw slabs -> MonolithArt.paint(g2, slabs);
+            case BossDebrisDraw debris -> BossDebrisArt.paint(g2, debris);
+            case MonolithStonesDraw stones -> MonolithArt.paintStones(g2, stones);
+            case MonolithDraw monolith -> MonolithArt.paint(g2, monolith);
             case CalderaDraw caldera -> CalderaArt.paint(g2, caldera);
+            case CalderaCrustDraw crust -> CalderaCrustArt.paint(g2, crust);
+            case CalderaTrailDraw trail -> CalderaTrailArt.paint(g2, trail);
+            case CitadelTracksDraw tracks -> CitadelSiegeArt.paintTracks(g2, tracks);
+            case CitadelFallDraw fall -> CitadelSiegeArt.paintFall(g2, fall);
+            case WinterDraw winter -> LongWinterArt.paint(g2, winter);
+            case WinterBoardDraw winter -> LongWinterArt.paint(g2, winter);
+            case WinterSpikesDraw spikes -> LongWinterArt.paintSpikes(g2, spikes);
             case CitadelWallDraw wall -> CitadelArt.paintWall(g2, wall);
             case CitadelPlanDraw plan -> CitadelArt.paintPlan(g2, plan);
         }

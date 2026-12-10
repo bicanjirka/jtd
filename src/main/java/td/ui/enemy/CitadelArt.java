@@ -26,6 +26,7 @@ final class CitadelArt {
     private static final double TILT = 0.8;
     private static final double THICKNESS = 0.13;
     private static final double MERLON_HEIGHT = 0.3;
+    private static final double LOW_MERLON_HEIGHT = 0.16;
     private static final double SPIKE_HEIGHT = 0.8;
     /** How far apart in the rising the first pane and the last start. */
     private static final double RISE_SPREAD = 0.65;
@@ -74,28 +75,25 @@ final class CitadelArt {
     }
 
     private static void paintPane(Graphics2D g2, CitadelWallDraw wall, int pane) {
-        double a = pane * PANE_RADIANS;
-        double middle = a + PANE_RADIANS / 2;
+        double middle = (pane + 0.5) * PANE_RADIANS;
         double up = standing(wall, pane, middle);
         if (up <= 0) {
             return;
         }
         boolean last = wall.kind() == CitadelWallDraw.Kind.LAST_BULWARK;
         boolean ruin = wall.kind() == CitadelWallDraw.Kind.RUIN;
-        Color light = ruin ? RUIN : BossArt.lightOf(EnemyLook.CITADEL, last);
+        boolean rampart = wall.kind() == CitadelWallDraw.Kind.RAMPART;
+        Color light = ruin || rampart ? RUIN : BossArt.lightOf(EnemyLook.CITADEL, last);
         Color deep = last ? LAST_DEEP : DEEP;
         double gone = wall.fallen();
         double alpha = wall.alpha() * (1 - gone * gone);
-        double fly = Easing.out(gone) * wall.radius() * SHARD_REACH * (0.7 + 0.5 * chip(pane, 2));
-        double hop = Math.sin(Math.PI * Math.min(1, gone * 1.15)) * wall.height() * (0.3 + 0.5 * chip(pane, 3));
-        Pane at = new Pane(wall.x() + Math.cos(middle) * fly, wall.y() + Math.sin(middle) * fly * TILT - hop, wall.radius(),
-                a, gone * 1.4 * (chip(pane, 4) - 0.5) * 2, 1 - 0.45 * gone);
+        Pane at = Pane.of(wall, pane);
         double high = wall.height() * up;
 
         // Its face toward the eye, outside on the near half and inside on the far one, then its walk, then its merlon.
         double lit = 0.5 - 0.5 * Math.cos(middle);
         Color face = BeingPainter.mix(BeingPainter.mix(deep, light, 0.35 + 0.35 * lit), Color.WHITE, 0.5 * wall.flash());
-        double solid = ruin ? 0.85 : wall.behind() ? 0.62 : 0.5 + 0.2 * wall.flash();
+        double solid = rampart ? 1 : ruin ? 0.85 : wall.behind() ? 0.62 : 0.5 + 0.2 * wall.flash();
         double inner = 1 - THICKNESS;
         double front = wall.behind() ? inner : 1;
         double drop = ruin || wall.left() < 0.5 ? (ruin ? 0.9 : 0.35) * chip(pane, 5) * high : 0;
@@ -106,7 +104,7 @@ final class CitadelArt {
         if (ruin) {
             return;
         }
-        double tip = wall.radius() * (last ? SPIKE_HEIGHT : MERLON_HEIGHT) * up;
+        double tip = wall.radius() * (last ? SPIKE_HEIGHT : rampart ? LOW_MERLON_HEIGHT : MERLON_HEIGHT) * up;
         g2.setColor(EnemyEffects.faded(BeingPainter.mix(light, Color.WHITE, 0.25 + 0.5 * wall.flash()), 0.95 * alpha));
         g2.fill(last ? at.spike(0.3, 0.7, high, high + tip) : at.quad((1 + inner) / 2, 0.32, 0.68, high, high, high + tip, high + tip));
         g2.setColor(EnemyEffects.faded(BeingPainter.mix(light, deep, 0.35), 0.95 * alpha));
@@ -130,6 +128,16 @@ final class CitadelArt {
     /** One side of the wall: the foot of its corners is {@code radius} out from ({@code x, y}), the first at {@code from}. */
     private record Pane(double x, double y, double radius, double from, double spin, double size) {
 
+        /** The {@code pane}th of {@code wall}, flown off as far as that has fallen apart. */
+        static Pane of(CitadelWallDraw wall, int pane) {
+            double gone = wall.fallen();
+            double middle = (pane + 0.5) * PANE_RADIANS;
+            double fly = Easing.out(gone) * wall.radius() * SHARD_REACH * (0.7 + 0.5 * chip(pane, 2));
+            double hop = Math.sin(Math.PI * Math.min(1, gone * 1.15)) * wall.height() * (0.3 + 0.5 * chip(pane, 3));
+            return new Pane(wall.x() + Math.cos(middle) * fly, wall.y() + Math.sin(middle) * fly * TILT - hop, wall.radius(),
+                    pane * PANE_RADIANS, gone * 1.4 * (chip(pane, 4) - 0.5) * 2, 1 - 0.45 * gone);
+        }
+
         private double[] at(double out, double along, double high) {
             double x0 = Math.cos(this.from);
             double y0 = Math.sin(this.from);
@@ -150,25 +158,15 @@ final class CitadelArt {
         }
 
         Path2D.Double quad(double out, double from0, double to1, double low0, double low1, double high0, double high1) {
-            return polygon(at(out, from0, low0), at(out, to1, low1), at(out, to1, high1), at(out, from0, high0));
+            return BossShapes.polygon(at(out, from0, low0), at(out, to1, low1), at(out, to1, high1), at(out, from0, high0));
         }
 
         Path2D.Double walk(double inner, double high0, double high1) {
-            return polygon(at(1, 0, high0), at(1, 1, high1), at(inner, 1, high1), at(inner, 0, high0));
+            return BossShapes.polygon(at(1, 0, high0), at(1, 1, high1), at(inner, 1, high1), at(inner, 0, high0));
         }
 
         Path2D.Double spike(double left, double right, double low, double high) {
-            return polygon(at(0.95, left, low), at(0.95, right, low), at(0.95, 0.5, high));
-        }
-
-        private static Path2D.Double polygon(double[]... points) {
-            Path2D.Double path = new Path2D.Double();
-            path.moveTo(points[0][0], points[0][1]);
-            for (int i = 1; i < points.length; i++) {
-                path.lineTo(points[i][0], points[i][1]);
-            }
-            path.closePath();
-            return path;
+            return BossShapes.polygon(at(0.95, left, low), at(0.95, right, low), at(0.95, 0.5, high));
         }
     }
 }

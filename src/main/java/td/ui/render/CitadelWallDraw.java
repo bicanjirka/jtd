@@ -15,6 +15,6 @@ package td.ui.render;
 public record CitadelWallDraw(Kind kind, float x, float y, float radius, float height, float left, float risen,
                               float fallen, float flash, float alpha, boolean behind) implements BossDraw {
 
-    /** What stands there: a Bulwark, the one its last phase raised, or what is left of one that broke. */
-    public enum Kind { BULWARK, LAST_BULWARK, RUIN }
+    /** What stands there: a Bulwark, the one its last phase raised, what is left of one that broke, or its low rampart. */
+    public enum Kind { BULWARK, LAST_BULWARK, RUIN, RAMPART }
 }

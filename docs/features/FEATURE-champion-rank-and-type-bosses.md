@@ -3,7 +3,7 @@
 **Status:** Part 1 (the Champion rank) is implemented: its rules, rank marks, every Champion's ability, the review of
 every enemy and the fitted Champion health and bounty. Its balance run is done and accepted. The branch merges once Part 2 is
 done. Part 2 (type bosses) has the mechanics of all thirteen bosses settled; it is
-being built: the Monolith is done and played; the Yeti, the Magma and the Juggernaut are built and wait to be played. The numbers, looks and waves come with the implementation
+being built: the Monolith is done and played; the Yeti, the Magma and the Juggernaut are built and played, and being adjusted. The numbers, looks and waves come with the implementation
 ("Still open").
 
 ## Summary
@@ -25,7 +25,7 @@ defence alone, with a unique ultimate ability and a look of its own.
   reviewed twice.
 - ✅ The phases and the dark board are built on the Monolith, played and accepted (2026-12-10); "What the Monolith
   taught" holds what the next bosses need of it.
-- ✅ The Yeti, the Magma and the Juggernaut are built (2026-12-10) and wait to be played; no level has them yet, the dev
+- ✅ The Yeti, the Magma and the Juggernaut are built and played (2026-12-10); no level has them yet, the dev
   panel's `boss yeti` does.
 - ❔ **Next, and before merging:** the rest of Part 2 is built; "Still open" lists what it has to settle on the way.
 
@@ -440,6 +440,18 @@ The requester's (2026-12-10), for whoever plans, builds or reviews a boss:
 - ✅ **Epic.** The player's experience of the fight comes first, and some of a boss's abilities should feel ultimate.
 - ✅ **It may cost more than another enemy.** There is usually one boss on the board, so its look and its effects may be
   more complex than theirs.
+- ✅ **Rich and remarkable, the Caldera the threshold** (2026-12-10): be creative. The Caldera sets how strong the
+  experience is, never how it looks: a boss need not shine or leave a trail, and has visuals of its own, interesting in
+  themselves. The meta layer, what the fight does to the whole board and to the player, counts above the basics.
+  - **Its lore shows:** what it looks like and does comes from what it is.
+  - **It feels dangerous and threatening.**
+  - **The player is rewarded** for damaging it, for reaching its next phase and for killing it: each a moment that
+    feels good.
+  - **It is never ordinary between its big moments,** from the moment it enters: a large presence, something it does to
+    the ground or the board, or a form of its own that does as much.
+  - **Its states read from across the board,** and each phase makes it a visibly different, greater presence.
+  - **It is judged** at real size, in motion and in the moments when nothing happens, on whether it is as strong as the
+    Caldera and not on whether it is like it.
 - ✅ **Its abilities and triggers are seen:** the board shows what it casts, what sets it off and what it did, unless
   that goes against the game's design.
 - ✅ **Made for the dark:** its look and effects work with the lights and the darkening board.
@@ -560,10 +572,10 @@ skipped. The board grows lighter as they go.
 
 #### Juggernaut
 
-✅ Built (2026-12-10), not yet played.
+✅ Built and played (2026-12-10); its Bulwarks are stronger since, not yet played.
 
-✅ Each phase mark raises a Bulwark: an ordinary shield on all sides against both damage types, larger each time (6, 8
-and 10% of full health to start with). Nothing holds the boss while one stands. Hits wear it down; damage over time and
+✅ Each phase mark raises a Bulwark: an ordinary shield on all sides against both damage types, larger each time (10, 14
+and 18% of full health). Nothing holds the boss while one stands. Hits wear it down; damage over time and
 Shadow pass it, as any shield. When hits break it, the boss is Dazed 5, 7, then 9 s and heals half that Bulwark's size
 over 5 s. A mark reached while a Bulwark still stands adds the new one on top and earns no Daze of its own: what breaks them all
 earns the first one's, once. Raising one ends a hold already on the boss. It has +25 plating and
@@ -579,18 +591,18 @@ frozen.
 
 #### Yeti
 
-✅ Built (2026-12-10), not yet played.
+✅ Built and played (2026-12-10); its freezes are longer since, not yet played.
 
-✅ Each breath freezes the tower that hurt it most since the last one: for a few seconds it neither moves nor acts. It
+✅ Each breath freezes the tower that hurt it most since the last one: for 6 s it neither moves nor acts. It
 freezes one tower at first and one more for each quarter of health lost, up to four.
 
 - ✅ **A visible breath** (2026-12-10): it winds up for 1 s, frost creeping over the ground toward the towers it has
   picked. A Daze breaks it.
-- ✅ **Whiteout, its ultimate** (2026-12-10): as the last phase begins, a blizzard freezes every tower near it for 3 s.
+- ✅ **Whiteout, its ultimate** (2026-12-10): as the last phase begins, a blizzard freezes every tower near it for 5 s.
 
 #### Magma
 
-✅ Built (2026-12-10), not yet played.
+✅ Built and played (2026-12-10); its looks, made again since, are the threshold for every boss.
 
 ✅ Its crust has three states: warm, 900 armor and magic resist and 95 resilience; chilled, 450 and 50; frozen, 0 and 5.
 Cold is what opens it, to crits most of all.
@@ -806,8 +818,11 @@ Everything here is how it is built, not what is agreed.
   opens the ground (`withGroundOpened`) only where it belongs to the level.
 - **`Moment.PHASE_BEGAN`** is stamped as the boss enters and at each phase. Whatever marks a phase reads it.
 - **`BossFrameBuilder`** draws what any boss gets for nothing: its light on the ground, its waves, its notches, the
-  blaze of its fall. A boss adds a row of colours to `BossArt.LIGHTS`, and describes what is its own (the Monolith's slabs)
+  blaze of its fall. A boss adds a row of colours to `BossArt.LIGHTS`, and describes what is its own (the Monolith's stones)
   in a `BossBody` listed in `BossFrameBuilder`.
+- **What bosses share:** `BossDebrisDraw` is what breaks off one, thrown out and left lying (`BossFight.shed` at a turn);
+  `BossPoses` numbers a body that hits wear down; `BossWake` marks the ground it walked over; `BossBody.fallen` is a
+  death of its own, which may run for seconds, since the dead stay listed until the next wave.
 - **A body by phase:** `BeingPose.phase` reaches the being's design, so a phase may be another body. It also keys the
   kept pictures: each phase costs a whole new set, painted when first seen. A body that changes with more than the
   phase numbers its own (`BossBody.wears`, the Caldera's crust).
@@ -828,7 +843,7 @@ Everything here is how it is built, not what is agreed.
   moments: a boss that turns often (the Minotaur at each Bloodlust) needs a phase without it.
 - **The dark sweeps out of the boss** in 1.2 s, and the light comes back in 1.8 s. A mood asked for in between waits
   for the sweep to end. A sweep costs about 1.5 ms a frame at 1x and 4 ms at 2x.
-- **A body is one picture per heading and pose.** What turns or flies about a boss is an overlay, as the slabs are,
+- **A body is one picture per heading and pose.** What turns or flies about a boss is an overlay, as the stones are,
   with a half behind it and a half before it.
 - **Two ways a fight's moment is lost:** a wave runs on ticks, so it stands still once the game is over; the dark runs
   on the wall clock, so it does not. And a Silenced Monolith goes dark at its mark, its Stone Skin coming only when the

@@ -2,6 +2,7 @@ package td.ui.enemy;
 
 import td.ui.paint.Easing;
 import td.ui.paint.Glows;
+import td.ui.paint.Stamps;
 import td.ui.render.CalderaDraw;
 import td.util.ThreadConfined;
 
@@ -19,14 +20,19 @@ final class CalderaArt {
     private static final Color WHITE_HOT = new Color(0xFFF3CF);
     private static final Color ROCK = new Color(0x3A2E33);
     private static final Color ROCK_LIT = new Color(0x6B5A5E);
+    private static final Color CINDER = new Color(0x3B1A18);
     private static final Color SMOKE = new Color(0x8A7774);
 
     /** The cracks round it: which way each runs, and how far, as a share of the longest. */
     private static final double[] CRACK_ANGLES = {0.2, 0.95, 1.5, 2.3, 3.05, 3.6, 4.5, 5.2, 5.75};
     private static final double[] CRACK_REACH = {1, 0.6, 0.85, 0.65, 1, 0.55, 0.8, 0.62, 0.9};
-    /** Where the splits in its crust end from its crater, in cells, and the tones of the core in them. */
-    private static final double[][] SPLITS = {{-0.46, 0.2}, {-0.2, 0.52}, {0.24, 0.5}, {0.46, 0.14}, {-0.3, -0.22}, {0.28, -0.24}};
-    private static final Color[] CORE_TONES = {EMBER, FIRE, GOLD};
+    private static final Color[] CORE_TONES = {FIRE, GOLD, WHITE_HOT};
+    /** The outline of the core: how far aside, and how far up, or down where it is below 0. */
+    private static final double[][] SPIRE = {{-0.4, -0.6}, {-1, -0.05}, {-1.02, 0.56}, {-0.5, 0.2}, {-0.34, 0.56}, {0.03, 1},
+        {0.32, 0.5}, {0.46, 0.24}, {0.98, 0.42}, {1, -0.12}, {0.38, -0.64}};
+    private static final int BLADES = 7;
+    private static final int RAFTS = 9;
+    private static final int POOL_CORNERS = 11;
     private static final int RAYS = 9;
 
     /** What flies out of it: which way along the ground, and how far, as a share of the eruption's reach. */
@@ -37,11 +43,20 @@ final class CalderaArt {
     private static final int TAIL_STEPS = 4;
     private static final int PLATES = 7;
 
+    /** A pool of lava's kept picture. */
+    private record Lake(double radius) {
+    }
+
     private CalderaArt() {
     }
 
     static void paint(Graphics2D g2, CalderaDraw draw) {
         switch (draw.piece()) {
+            case LAKE -> paintLake(g2, draw);
+            case WRECK -> paintWreck(g2, draw);
+            case BURST -> paintBurst(g2, draw);
+            case SLAM -> paintSlam(g2, draw);
+            case FIRE -> paintFire(g2, draw);
             case FISSURES -> paintFissures(g2, draw);
             case SMOKE -> paintSmoke(g2, draw);
             case CORE -> paintCore(g2, draw);
@@ -82,12 +97,144 @@ final class CalderaArt {
                 draw.y() + (Math.sin(angle) * along + Math.cos(angle) * aside) * 0.8);
     }
 
-    private static void to(Path2D path, double x, double y) {
+    static void to(Path2D path, double x, double y) {
         if (path.getCurrentPoint() == null) {
             path.moveTo(x, y);
         } else {
             path.lineTo(x, y);
         }
+    }
+
+    /** A pool of lava, spreading as it erupts, plates of cooled crust adrift round its rim. */
+    private static void paintLake(Graphics2D g2, CalderaDraw draw) {
+        double r = draw.reach() * Easing.stepped(Easing.out(draw.share()));
+        if (r > 0) {
+            Glows.paint(g2, draw.x(), draw.y(), r * 1.7, FIRE, 0.45 * draw.alpha());
+            Stamps.paint(g2, new Lake(r), draw.x(), draw.y(), r * 1.05, g -> lake(g, r));
+        }
+    }
+
+    private static void lake(Graphics2D g, double r) {
+        g.setColor(EMBER);
+        g.fill(pool(r, 1));
+        g.setColor(FIRE);
+        g.fill(pool(r * 0.9, 1));
+        g.setColor(GOLD);
+        g.fill(pool(r * 0.6, 2));
+        g.setColor(CINDER);
+        for (int k = 0; k < RAFTS; k++) {
+            g.fill(raft(r, k));
+        }
+    }
+
+    /** The outline of a pool, its corners uneven. */
+    private static Path2D pool(double r, int turn) {
+        Path2D.Double path = new Path2D.Double();
+        for (int k = 0; k < POOL_CORNERS; k++) {
+            double angle = (k + 0.2 * turn) * EnemyEffects.TAU / POOL_CORNERS;
+            double out = r * (0.88 + 0.12 * Math.sin(k * 2.2));
+            to(path, Math.cos(angle) * out, Math.sin(angle) * out * 0.8);
+        }
+        path.closePath();
+        return path;
+    }
+
+    /** The {@code k}th plate of crust adrift on a pool {@code r} wide. */
+    private static Path2D raft(double r, int k) {
+        double middle = k * EnemyEffects.TAU / RAFTS;
+        double wide = EnemyEffects.TAU / RAFTS * (0.42 + 0.04 * Math.sin(k * 2.9));
+        double in = r * (0.6 + 0.07 * Math.sin(k * 2.3));
+        double out = r * (0.9 + 0.03 * Math.sin(k * 3.7));
+        Path2D.Double path = new Path2D.Double();
+        double[][] corners = {{-1, in}, {0.1, in * 0.93}, {0.95, in * 1.08}, {1, out * 0.97}, {-0.1, out * 1.04}, {-0.95, out}};
+        for (double[] corner : corners) {
+            double angle = middle + corner[0] * wide;
+            to(path, Math.cos(angle) * corner[1], Math.sin(angle) * corner[1] * 0.8);
+        }
+        path.closePath();
+        return path;
+    }
+
+    /** The gouts it threw off, each burning where it fell until it cools. */
+    private static void paintWreck(Graphics2D g2, CalderaDraw draw) {
+        double t = draw.share() * CalderaPoses.WRECK_SECONDS / CalderaPoses.ERUPTION_SECONDS;
+        double hot = 1 - Easing.inOut(0.55, 1, draw.share());
+        for (int i = 0; i < BOMB_ANGLES.length; i++) {
+            double landed = Easing.out((t - landing(i)) * 6);
+            if (landed <= 0) {
+                continue;
+            }
+            double[] at = flown(draw, BOMB_ANGLES[i], BOMB_REACH[i], 1);
+            double r = draw.reach() * (0.085 + 0.025 * (i % 3)) * landed;
+            Glows.paint(g2, at[0], at[1], r * 1.9, FIRE, 0.45 * hot);
+            g2.setColor(EnemyEffects.faded(EMBER, hot));
+            g2.fill(puddle(at[0], at[1], r, i));
+            g2.setColor(EnemyEffects.faded(FIRE, hot));
+            g2.fill(puddle(at[0], at[1], r * 0.72, i));
+            g2.setColor(EnemyEffects.faded(GOLD, hot));
+            g2.fill(puddle(at[0], at[1], r * 0.42, i + 1));
+        }
+    }
+
+    /** Blades of light driven out along the ground between the plates, thinning as they go. */
+    private static void paintBurst(Graphics2D g2, CalderaDraw draw) {
+        double out = draw.reach() * (0.35 + 0.65 * Easing.out(draw.share() * 1.6));
+        double left = 1 - Easing.inOut(draw.share());
+        Glows.paint(g2, draw.x(), draw.y(), draw.reach() * 1.1, FIRE, 0.75 * left * draw.alpha());
+        for (int k = 0; k < BLADES; k++) {
+            double angle = draw.heading() + (k + 0.5) * EnemyEffects.TAU / BLADES;
+            double reach = out * (0.8 + 0.2 * Math.sin(k * 2.7));
+            g2.setColor(EnemyEffects.faded(FIRE, draw.alpha()));
+            g2.fill(blade(draw, angle, reach, 0.17 * left));
+            g2.setColor(EnemyEffects.faded(GOLD, draw.alpha()));
+            g2.fill(blade(draw, angle, reach * 0.85, 0.085 * left));
+        }
+    }
+
+    private static Path2D blade(CalderaDraw draw, double angle, double reach, double half) {
+        Path2D.Double path = new Path2D.Double();
+        to(path, draw, angle, reach * 0.15, 0);
+        to(path, draw, angle, reach * 0.45, reach * half);
+        to(path, draw, angle, reach, 0);
+        to(path, draw, angle, reach * 0.45, -reach * half);
+        path.closePath();
+        return path;
+    }
+
+    /** A cornered ring of embers driven out along the ground. */
+    private static void paintSlam(Graphics2D g2, CalderaDraw draw) {
+        double r = draw.reach() * (0.4 + 0.6 * Easing.out(draw.share()));
+        double left = 1 - draw.share();
+        g2.setColor(EnemyEffects.faded(EMBER, 0.6 * left * draw.alpha()));
+        g2.fill(ring(draw, r, r * (1 - 0.3 * left)));
+        g2.setColor(EnemyEffects.faded(FIRE, left * draw.alpha()));
+        g2.fill(ring(draw, r * 0.99, r * (1 - 0.09 * left)));
+    }
+
+    private static Path2D ring(CalderaDraw draw, double outer, double inner) {
+        Path2D.Double path = new Path2D.Double(Path2D.WIND_EVEN_ODD);
+        for (double r : new double[] {outer, inner}) {
+            for (int k = 0; k <= 7; k++) {
+                double angle = draw.heading() + (k + 0.5) * EnemyEffects.TAU / 7;
+                double x = draw.x() + Math.cos(angle) * r;
+                double y = draw.y() + Math.sin(angle) * r * 0.82;
+                if (k == 0) {
+                    path.moveTo(x, y);
+                } else {
+                    path.lineTo(x, y);
+                }
+            }
+            path.closePath();
+        }
+        return path;
+    }
+
+    /** The fire that stands in its crater, low while its crust is cold. */
+    private static void paintFire(Graphics2D g2, CalderaDraw draw) {
+        double up = 0.6 * draw.share() * (1 + 0.05 * Math.sin(draw.seconds() * 2.3));
+        column(g2, draw, up, 1.1, EnemyEffects.faded(EMBER, 0.85 * draw.alpha()));
+        column(g2, draw, up * 0.86, 0.75, EnemyEffects.faded(FIRE, draw.alpha()));
+        column(g2, draw, up * 0.62, 0.42, EnemyEffects.faded(GOLD, draw.alpha()));
     }
 
     /** One long tail of smoke up and back from the crater, its foot lit by the fire while the crust is warm. */
@@ -114,21 +261,21 @@ final class CalderaArt {
         return tapered(spine, draw.reach() * width, 0);
     }
 
-    /** The open crater and the splits that run down from it, beating slowly. */
+    /** The core laid bare: a spire of white-hot light standing in the open crust, beating slowly. */
     private static void paintCore(Graphics2D g2, CalderaDraw draw) {
-        double beat = 0.5 + 0.5 * Math.sin(draw.seconds() * 3);
-        double y = draw.y() + draw.reach() * 0.16;
-        Glows.paint(g2, draw.x(), y, draw.reach() * (0.75 + 0.1 * beat), FIRE, (0.35 + 0.2 * beat) * draw.alpha());
+        double beat = 1 + 0.06 * Math.sin(draw.seconds() * 3);
+        double y = draw.y() + draw.reach() * 0.25;
+        Glows.paint(g2, draw.x(), y, draw.reach() * 0.8 * beat, FIRE, 0.6 * draw.alpha());
         for (int tone = 0; tone < CORE_TONES.length; tone++) {
-            double wide = draw.reach() * (0.12 - 0.045 * tone);
-            g2.setColor(EnemyEffects.faded(CORE_TONES[tone], draw.alpha()));
-            for (double[] split : SPLITS) {
-                double dx = split[0] * draw.reach();
-                double dy = split[1] * draw.reach();
-                g2.fill(tapered(new double[][] {{draw.x() + dx * 0.2, y + dy * 0.2},
-                    {draw.x() + dx * 0.6 + dy * 0.12, y + dy * 0.6 - dx * 0.12}, {draw.x() + dx, y + dy}}, wide, 0));
+            double wide = draw.reach() * 0.4 * (1 - 0.27 * tone);
+            double up = draw.reach() * (1 - 0.17 * tone) * beat;
+            Path2D.Double path = new Path2D.Double();
+            for (double[] corner : SPIRE) {
+                to(path, draw.x() + corner[0] * wide, y - corner[1] * (corner[1] < 0 ? wide : up));
             }
-            g2.fill(puddle(draw.x(), y, draw.reach() * (0.3 - 0.06 * tone), 0.3));
+            path.closePath();
+            g2.setColor(EnemyEffects.faded(CORE_TONES[tone], draw.alpha()));
+            g2.fill(path);
         }
     }
 
@@ -193,22 +340,21 @@ final class CalderaArt {
         g2.fill(path);
     }
 
-    /** A gout of lava on its way over, a tail of fire behind it, and the puddle it leaves where it lands. */
+    /** A gout of lava on its way over, a tail of fire behind it. */
     private static void bomb(Graphics2D g2, CalderaDraw draw, int i, double t) {
-        double flight = t / (0.5 + 0.2 * BOMB_REACH[i]);
-        double size = draw.reach() * (0.03 + 0.012 * (i % 3));
+        double flight = t / landing(i);
         if (flight >= 1) {
-            double cooled = Easing.clamp01((flight - 1) * 2.5);
-            double[] at = flown(draw, BOMB_ANGLES[i], BOMB_REACH[i], 1);
-            g2.setColor(EnemyEffects.faded(EMBER, 1 - cooled));
-            g2.fill(puddle(at[0], at[1], size * 2.4, i));
-            g2.setColor(EnemyEffects.faded(GOLD, Math.max(0, 1 - cooled * 2)));
-            g2.fill(puddle(at[0], at[1], size * 1.3, i));
             return;
         }
+        double size = draw.reach() * (0.036 + 0.012 * (i % 3));
         tail(g2, draw, i, flight, size, EMBER, TAIL_SHARE);
         tail(g2, draw, i, flight, size * 0.7, FIRE, TAIL_SHARE * 0.7);
         tail(g2, draw, i, flight, size * 0.45, GOLD, TAIL_SHARE * 0.4);
+    }
+
+    /** How far through the eruption gout {@code i} lands. */
+    private static double landing(int i) {
+        return 0.5 + 0.2 * BOMB_REACH[i];
     }
 
     /** A tail along the way gout {@code i} has flown, from its head back. */

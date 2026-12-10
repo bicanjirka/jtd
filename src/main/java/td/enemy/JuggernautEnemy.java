@@ -57,10 +57,10 @@ final class JuggernautEnemy {
                         .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SILENCED)),
                                 IdentifiedTrait.anonymous(new RampartsTrait(25f))))
                         // Every Bulwark before any stagger, so one raised as another breaks holds off its Daze.
-                        .withAdditionalAbilities(List.of(raised(1, 0.06f), raised(2, 0.08f), raised(3, 0.1f)))
-                        .withAdditionalAbilities(staggered(1, 200, 0.03f))
-                        .withAdditionalAbilities(staggered(2, 280, 0.04f))
-                        .withAdditionalAbilities(staggered(3, 360, 0.05f))
+                        .withAdditionalAbilities(List.of(raised(1, 0.1f), raised(2, 0.14f), raised(3, 0.18f)))
+                        .withAdditionalAbilities(staggered(1, 200, 0.05f))
+                        .withAdditionalAbilities(staggered(2, 280, 0.07f))
+                        .withAdditionalAbilities(staggered(3, 360, 0.09f))
                         .withPhases(Phases.startingIn(BoardMood.calm())
                                 .thenAtHealth(0.75f, BoardMood.dark(Darkness.DIM))
                                 .thenAtHealth(0.5f, BoardMood.dark(Darkness.DARK))

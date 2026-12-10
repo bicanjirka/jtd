@@ -1,10 +1,12 @@
 package td.enemy;
 
+import td.board.BoardGeometry;
 import td.damage.AttackOrigin;
 import td.effect.ActiveEffects;
 import td.effect.EffectKind;
 import td.effect.IceKind;
 import td.effect.ShieldGauge;
+import td.path.Vec2;
 import td.util.ThreadConfined;
 
 import java.util.List;
@@ -57,6 +59,11 @@ public final class MobAppearance {
         return this.phase().isGathering() ? this.moments.lastObserved() : this.effects.live().activeKinds();
     }
 
+    /** The board it walks on. */
+    public BoardGeometry board() {
+        return this.motion.board();
+    }
+
     /** Where it stood as of the previous tick, the interpolation source; where it stands now at spawn. */
     public double prevX() {
         return this.motion.prevX();
@@ -74,6 +81,11 @@ public final class MobAppearance {
     /** How far it has walked along its path, {@code interpolationAlpha} of the way from the previous tick to now. */
     public double walked(double interpolationAlpha) {
         return this.motion.walked(interpolationAlpha);
+    }
+
+    /** Where it stood {@code distance} back along its path, or where its path begins if that is nearer. */
+    public Vec2 stoodBack(double distance) {
+        return this.motion.positionAfter(-distance);
     }
 
     /** How full a fading level or pool is, from 0 to 1; empty for any other kind, or when it isn't active. */

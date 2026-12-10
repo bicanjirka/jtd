@@ -13,7 +13,7 @@ import java.util.Map;
 /**
  * The natives of the rift, beings from the other side in its violets and pale lilacs, a little unreal: long swept ears,
  * see-through parts, lights, and the rift's one gold in their eyes. Its members: {@link EnemyLook#MIRAGE},
- * {@link EnemyLook#MIRROR_IMAGE}, {@link EnemyLook#HERALD}, {@link EnemyLook#ECLIPSE}, {@link EnemyLook#MONOLITH}.
+ * {@link EnemyLook#MIRROR_IMAGE}, {@link EnemyLook#HERALD}, {@link EnemyLook#ECLIPSE}.
  */
 final class RiftBeings {
 
@@ -34,8 +34,7 @@ final class RiftBeings {
                 EnemyLook.MIRAGE, RiftBeings::mirage,
                 EnemyLook.MIRROR_IMAGE, RiftBeings::mirrorImage,
                 EnemyLook.HERALD, RiftBeings::herald,
-                EnemyLook.ECLIPSE, RiftBeings::eclipse,
-                EnemyLook.MONOLITH, RiftBeings::monolith);
+                EnemyLook.ECLIPSE, RiftBeings::eclipse);
     }
 
     private static Face riftFace(double size, double spread, double lift) {
@@ -193,89 +192,5 @@ final class RiftBeings {
         }
         b.halo(0, 0, mz, 1.0 + 1.0 * cast, LILAC, (0.1 + 0.22 * cast) * (1 - gone));
         return b.shadow(0.8 * (1 - 0.6 * gone)).done();
-    }
-
-    /**
-     * A tall standing stone that walks on two stone feet: two small gold eyes high on it, a violet rune glowing on its
-     * face, flaring as it casts; it dies falling apart, the rune going out. Each phase of its fight breaks it further
-     * open on the light inside it, violet first and the rift's gold at last.
-     */
-    private static Being monolith(BeingPose pose) {
-        double gone = pose.death();
-        double step = pose.step();
-        double cast = pose.cast();
-        double rock = 0.04 * step;
-        Color stone = new Color(118, 115, 152);
-        Color dark = new Color(90, 86, 122);
-        Color pale = new Color(140, 136, 174);
-        Color glow = new Color(175, 120, 255);
-        Color rune = BeingPainter.mix(BeingPainter.mix(glow, new Color(240, 226, 255), 0.4 * cast), dark, Math.min(1, gone * 1.6));
-        double fade = Math.max(0, 1 - gone * 1.6);
-        BeingSketch b = new BeingSketch();
-        double[][] stack = {{0, 0.66, 0.66}, {0.02, 1.4, 0.62}, {0.03, 2.15, 0.58}};
-        if (gone > 0) {
-            for (int i = 0; i < stack.length; i++) {
-                double side = i % 2 == 0 ? 1 : -1;
-                double tumble = gone * (0.5 + 0.35 * i);
-                b.stone(stack[i][0] + tumble, side * tumble * 0.6, Math.max(stack[i][2] * 0.7, stack[i][1] * (1 - gone)),
-                        stack[i][2] * (1 - 0.15 * gone), i == 2 ? pale : stone);
-            }
-            b.stone(0.1, 0.42 + 0.5 * gone, 0.2, 0.28, dark).stone(0.1, -0.42 - 0.5 * gone, 0.2, 0.28, dark);
-            double fx = stack[0][2] + 0.5 * gone;
-            double fz = Math.max(stack[0][2] * 0.7, stack[0][1] * (1 - gone));
-            runeOn(b, rune, fx, 0, fz + 0.2);
-            return b.halo(fx, 0, fz + 0.2, 0.9, glow, 0.35 * fade).shadow(1.0 + 0.4 * gone).done();
-        }
-        if (pose.phase() > 0) {
-            return brokenMonolith(b, pose);
-        }
-        b.stone(0.22 + 0.2 * step, 0.46, 0.22, 0.32, dark)
-                .stone(0.22 - 0.2 * step, -0.46, 0.22, 0.32, dark)
-                .limb(0, rock, 0.62, 0.7, 0.03, rock * 3, 2.5, 0.58, stone)
-                .stoneHead(0.03, rock * 3, 2.55, 0.58, stone, riftFace(0.09, 0.38, 0.12));
-        runeOn(b, rune, 0.62, rock * 2, 1.45);
-        return b.halo(0.62, rock * 2, 1.45, 0.9 + 0.9 * cast, glow, 0.35 + 0.35 * cast).shadow(0.95).done();
-    }
-
-    /** The Monolith broken open: its three stones held apart by the light between them. */
-    private static Being brokenMonolith(BeingSketch b, BeingPose pose) {
-        double step = pose.step();
-        double cast = pose.cast();
-        double rock = 0.05 * step;
-        boolean ablaze = pose.phase() > 1;
-        Color stone = ablaze ? new Color(70, 64, 100) : new Color(98, 94, 134);
-        Color dark = ablaze ? new Color(52, 46, 78) : new Color(74, 70, 106);
-        Color violet = new Color(175, 120, 255);
-        Color core = ablaze ? RIFT_GOLD : new Color(200, 160, 255);
-        Color rune = BeingPainter.mix(core, Color.WHITE, 0.25 + 0.4 * cast);
-        double gap = ablaze ? 0.3 : 0.24;
-        double drift = 0.05 * Math.sin(2 * Math.PI * pose.gait() + 1);
-        double middle = 1.68 + gap;
-        double top = middle + 1.02 + gap + drift;
-        b.stone(0.22 + 0.2 * step, 0.46, 0.22, 0.32, dark)
-                .stone(0.22 - 0.2 * step, -0.46, 0.22, 0.32, dark)
-                .flow(0, rock, 0.9, 0.42, 0.03, rock * 3, top - 0.2, 0.34, core)
-                .limb(0, rock, 0.52, 0.68, 0.01, rock * 1.2, 0.72, 0.64, stone)
-                .stone(0.02, rock * 2, middle, 0.56, stone)
-                .stone(-0.06, 0.3 + rock * 2, middle + 0.06, 0.42, stone)
-                .stone(-0.06, -0.3 + rock * 2, middle + 0.06, 0.42, stone)
-                .stoneHead(0.03, rock * 3, top + 0.2, 0.54, stone, riftFace(ablaze ? 0.17 : 0.13, 0.38, 0.12));
-        if (ablaze) {
-            b.shard(-0.1, 0.32 + rock * 3, top + 0.55, 0.62, 0.16, 0.35, 1.9, dark, 1)
-                    .shard(-0.1, -0.32 + rock * 3, top + 0.55, 0.62, 0.16, 0.35, -1.9, dark, 1);
-        }
-        runeOn(b, rune, 0.56, rock * 2, middle);
-        double light = (ablaze ? 0.55 : 0.4) + 0.3 * cast;
-        return b.halo(0.1, rock, middle - 0.62, 0.8, core, 0.5 * light)
-                .halo(0.1, rock * 3, top - 0.42, 0.7, core, 0.5 * light)
-                .halo(0.56, rock * 2, middle, 1.0 + 0.9 * cast, violet, 0.5 * light).shadow(0.95).done();
-    }
-
-    /** The Monolith's rune, a stem with two branches, on a face tilted up toward the eye round ({@code x, y, z}). */
-    private static void runeOn(BeingSketch b, Color rune, double x, double y, double z) {
-        double[] facing = {0.6, 0, 0.8};
-        b.mark(rune, 0.1, facing, x - 0.04, y, z + 0.45, x + 0.04, y, z - 0.4)
-                .mark(rune, 0.08, facing, x - 0.04, y - 0.26, z + 0.3, x, y, z + 0.1, x - 0.04, y + 0.26, z + 0.3)
-                .mark(rune, 0.08, facing, x, y - 0.2, z - 0.15, x + 0.02, y, z - 0.3, x, y + 0.2, z - 0.15);
     }
 }

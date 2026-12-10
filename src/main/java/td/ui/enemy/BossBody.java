@@ -31,4 +31,9 @@ interface BossBody {
     default List<BossDraw> before(BossFight fight, EnemyStatusSpot at, float footY) {
         return List.of();
     }
+
+    /** What it leaves where it was killed, over and above the light any boss falls in. */
+    default List<BossDraw> fallen(BossFight fight, float x, float footY) {
+        return List.of();
+    }
 }

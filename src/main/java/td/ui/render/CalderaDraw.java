@@ -18,6 +18,16 @@ public record CalderaDraw(Piece piece, float x, float y, float reach, double hea
     public enum Piece {
         /** Cracks of lava in the ground round it. */
         FISSURES,
+        /** The lava it stands in once it has erupted. */
+        LAKE,
+        /** What it threw off as it erupted, burning where it fell. */
+        WRECK,
+        /** The light that breaks out along the ground as its crust opens. */
+        BURST,
+        /** The ring its crust beats out of the ground as it shuts. */
+        SLAM,
+        /** The fire that stands in its crater once it has erupted. */
+        FIRE,
         /** The smoke that trails from its crater. */
         SMOKE,
         /** The core that blazes through its crust where a freeze splits it. */

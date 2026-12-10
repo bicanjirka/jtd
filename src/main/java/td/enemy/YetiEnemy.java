@@ -53,9 +53,9 @@ final class YetiEnemy {
                         .withoutAbility("hunker")
                         .withAdditionalAbilities(List.of(
                                 IdentifiedAbility.anonymous(new Ability(AbilityTerm.FROZEN_BREATH, new PeriodicTrigger(160),
-                                        new FreezeAttackersAction(80)).withCast(CastTime.focused(20))),
+                                        new FreezeAttackersAction(120)).withCast(CastTime.focused(20))),
                                 IdentifiedAbility.anonymous(new Ability(AbilityTerm.WHITEOUT, new PhaseBeganTrigger(3),
-                                        new FreezeNearAction(4.5f, 60)))))
+                                        new FreezeNearAction(4.5f, 100)))))
                         .withPhases(Phases.startingIn(BoardMood.calm())
                                 .thenAtHealth(0.75f, BoardMood.dark(Darkness.DIM))
                                 .thenAtHealth(0.5f, BoardMood.dark(Darkness.DARK))

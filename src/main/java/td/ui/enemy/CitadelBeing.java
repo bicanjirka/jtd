@@ -10,21 +10,30 @@ import java.awt.Color;
 import java.util.Map;
 
 /**
- * The Juggernaut's boss, the Citadel: a walking keep, eight-sided, a turret at each shoulder, and over its battlements
- * the helm of what wears it. Each phase of its fight breaks more of its stone off and lights a fiercer fire in it.
+ * The Juggernaut's boss, the Citadel: a walking keep, eight-sided, four roofed turrets and a banner round it, and over
+ * its battlements the helm of what wears it. Hits take its merlons, its roofs and its banner off it, and each phase of
+ * its fight lights a fiercer fire in it.
  */
 final class CitadelBeing {
 
     private static final int SIDES = 8;
     private static final double SIDE_RADIANS = 2 * Math.PI / SIDES;
-    /** The battlements' merlons in the order they break off, and how many are gone in each phase. */
+    /** The battlements' merlons in the order they break off. */
     private static final int[] BREAKING = {7, 4, 2, 5, 0, 1, 3, 6};
-    private static final int[] BROKEN = {0, 1, 3, 4};
+    /** Its turrets: where each stands, how tall, and after how much damage its roof comes off. */
+    private static final double[][] TURRETS = {{-0.66, -0.7, 1.75, 6}, {-0.66, 0.7, 1.75, 13}, {0.6, -0.78, 1.4, 10}, {0.6, 0.78, 1.4, 2}};
+    private static final double ROOF_HEIGHT = 0.85;
+    /** After how much damage its banner is down. */
+    private static final int BANNER_DOWN = 8;
+    private static final int FLAMES = 7;
+    private static final Color FLAME = new Color(255, 112, 40);
+    private static final Color ROOF = new Color(52, 68, 118);
+    private static final Color BANNER = new Color(196, 58, 72);
     private static final Color[] STEEL = {new Color(142, 154, 178), new Color(128, 138, 162), new Color(112, 120, 146),
         new Color(98, 102, 126)};
     private static final Color[] FIRE = {new Color(255, 200, 104), new Color(255, 178, 72), new Color(255, 160, 58),
         new Color(255, 214, 140)};
-    private static final double[] FIRELIGHT = {0.06, 0.3, 0.55, 0.85};
+    private static final double[] FIRELIGHT = {0.06, 0.3, 0.5, 0.65};
 
     private CitadelBeing() {
     }
@@ -35,7 +44,9 @@ final class CitadelBeing {
 
     private static Being drawn(BeingPose pose) {
         double step = pose.step();
-        int phase = Math.min(pose.phase(), BROKEN.length - 1);
+        BossPoses worn = BossPoses.numbered(pose.phase());
+        int phase = Math.min(worn.phase(), STEEL.length - 1);
+        int damage = worn.number();
         Color steel = STEEL[phase];
         Color dark = BeingPainter.mix(steel, new Color(22, 26, 44), 0.5);
         Color pale = BeingPainter.mix(steel, Color.WHITE, 0.3);
@@ -45,15 +56,21 @@ final class CitadelBeing {
         for (int side = -1; side <= 1; side += 2) {
             double ahead = 0.08 + 0.24 * step * side;
             b.block(ahead, side * 0.44, 0, 0.34, 0.27, dark, BeingPainter.mix(steel, dark, 0.4));
-            boolean sheared = phase > 1 && side > 0;
-            turret(b, sway, side * 0.98, sheared ? 0.8 : 1.36, steel, pale);
+        }
+        for (double[] t : TURRETS) {
+            turret(b, sway, t, damage, new Color[] {steel, pale, BeingPainter.mix(dark, fire, FIRELIGHT[phase] * (1 - pose.death()))});
+        }
+        if (damage < BANNER_DOWN) {
+            b.limb(sway - 0.55, 0, 1.7, 0.05, sway - 0.55, 0, 3.5, 0.03, dark)
+                    .limb(sway - 0.6, 0, 3.3, 0.2, sway - 1.3, 0.2 * step, 3.1, 0.02, BANNER);
         }
         wall(b, sway, 0.74, 0.3, 1.5, steel, dark);
         wall(b, sway, 0.88, 1.5, 1.8, pale, dark);
         // The fire burns under its helm: the floor of its battlements glows with it.
         b.lamp(sway, 0, 1.8, 0.84, BeingPainter.mix(dark, fire, FIRELIGHT[phase] * (1 - pose.death())));
-        merlons(b, sway, phase, pale, dark);
+        merlons(b, sway, Math.min(BREAKING.length, (damage + 1) / 2), pale, dark);
         seams(b, sway, phase, fire);
+        flames(b, pose, phase, fire);
         Face visor = Face.hooded(new Color(16, 18, 30), 0.6, Face.Eyes.glowing(0.12, 0.4, 0.3, fire));
         return b.head(sway + 0.04, 0, 2.06, 0.5, BeingPainter.mix(steel, dark, 0.55), visor)
                 .halo(sway, 0, 1.8, 1.5, fire, 0.4 * FIRELIGHT[phase] * (1 - pose.death()))
@@ -71,20 +88,37 @@ final class CitadelBeing {
         }
     }
 
-    private static void merlons(BeingSketch b, double x, int phase, Color steel, Color dark) {
-        for (int k = BROKEN[phase]; k < BREAKING.length; k++) {
+    private static void merlons(BeingSketch b, double x, int broken, Color steel, Color dark) {
+        for (int k = broken; k < BREAKING.length; k++) {
             double a = BREAKING[k] * SIDE_RADIANS;
             b.block(x + Math.cos(a) * 0.78, Math.sin(a) * 0.78, 1.8, 2.12, 0.15, steel,
                     BeingPainter.mix(steel, Color.WHITE, 0.25));
         }
-        for (int k = 0; k < BROKEN[phase]; k++) {
+        for (int k = 0; k < broken; k++) {
             double a = BREAKING[k] * SIDE_RADIANS;
             b.block(x + Math.cos(a) * 0.78, Math.sin(a) * 0.78, 1.8, 1.88, 0.13, dark, dark);
         }
     }
 
-    private static void turret(BeingSketch b, double x, double y, double high, Color steel, Color top) {
-        b.block(x, y, 0.6, high, 0.25, steel, top);
+    /** A turret under its roof, or with that gone broken open, in {@code tones}: its wall, its top and what burns in it. */
+    private static void turret(BeingSketch b, double x, double[] t, int damage, Color[] tones) {
+        boolean open = damage >= t[3];
+        double high = t[2] * (open ? 0.82 : 1);
+        b.block(x + t[0], t[1], 0.5, high, 0.25, tones[0], open ? tones[2] : tones[1]);
+        if (!open) {
+            b.crag(x + t[0], t[1], high, 0.4, high + ROOF_HEIGHT, 0.02, 6, ROOF);
+        }
+    }
+
+    /** The fire over its battlements once its phases have laid it open, its tongues leaping with its step. */
+    private static void flames(BeingSketch b, BeingPose pose, int phase, Color fire) {
+        double tall = (phase - 1) * 0.75 * (1 - pose.death());
+        for (int i = 0; i < FLAMES && tall > 0; i++) {
+            double a = (i + 0.5) * 2 * Math.PI / FLAMES;
+            double leap = tall * (0.75 + 0.35 * Math.sin(i * 2.3 + pose.step() * 2));
+            b.flow(Math.cos(a) * 0.6, Math.sin(a) * 0.6, 1.8, 0.24, Math.cos(a) * 0.72 - 0.15, Math.sin(a) * 0.72, 1.9 + leap, 0.01,
+                    BeingPainter.mix(fire, FLAME, i % 2 == 0 ? 0.35 : 0.9));
+        }
     }
 
     /** The cracks its fire shows through, more in each phase. */

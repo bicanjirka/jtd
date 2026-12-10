@@ -60,6 +60,10 @@ final class PathMotion {
         this.jumpTo(0);
     }
 
+    BoardGeometry board() {
+        return this.board.get();
+    }
+
     double x() {
         return this.x;
     }

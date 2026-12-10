@@ -25,6 +25,7 @@ final class BossFrameBuilder {
     private static final Map<EnemyLook, BossBody> BODIES = Map.of(
             EnemyLook.CALDERA, new CalderaFrameBuilder(),
             EnemyLook.CITADEL, new CitadelFrameBuilder(),
+            EnemyLook.LONG_WINTER, new LongWinterFrameBuilder(),
             EnemyLook.MONOLITH, new MonolithFrameBuilder());
 
     private static final int WAVE_TICKS = MomentLength.SLOW.ticks();
@@ -147,6 +148,7 @@ final class BossFrameBuilder {
                     * (0.4f + 0.6f * (float) Easing.out(gone)), true, (1f - gone) * (1f - gone)));
         }
         this.addWaves(draws, x, y, Moment.DEATH, PHASE_CELLS);
+        draws.addAll(this.body().fallen(this.fight, x, y));
         return draws;
     }
 
