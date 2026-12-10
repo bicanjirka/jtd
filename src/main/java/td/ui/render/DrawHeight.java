@@ -52,6 +52,14 @@ enum DrawHeight {
             case MonolithStonesDraw stones -> stones.half() == MonolithStonesDraw.Half.BEFORE ? STANDING : GROUND;
             case BossDebrisDraw debris -> debris.out() < 1f ? HIGH_AIR : GROUND;
             case MonolithDraw monolith -> monolith.piece() == MonolithDraw.Piece.TAKEN ? HIGH_AIR : GROUND;
+            case VigilPanesDraw _ -> STANDING;
+            case VigilWindowDraw _, VigilNightDraw _ -> GROUND;
+            case VigilCandlesDraw candles -> candles.behind() ? GROUND : STANDING;
+            case VigilDraw vigil -> switch (vigil.piece()) {
+                case ABSOLVED, CROSS, DAWN -> GROUND;
+                case FLAME, SWORD -> STANDING;
+                case PILLARS -> LOW_AIR;
+            };
             case CalderaTrailDraw _, WinterSpikesDraw _, CitadelTracksDraw _ -> GROUND;
             case WinterBoardDraw winter -> winter.piece() == WinterBoardDraw.Piece.WIND ? HIGH_AIR : GROUND;
             case WinterDraw winter -> winter.piece() == WinterDraw.Piece.STATUE ? STANDING : GROUND;

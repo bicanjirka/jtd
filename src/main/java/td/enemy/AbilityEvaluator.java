@@ -29,6 +29,7 @@ public final class AbilityEvaluator {
             case KinFallenNearbyTrigger t -> fireKinFallenNearby(t, state, context);
             case PhaseBeganTrigger t -> firePhaseBegan(t, state, context);
             case ShieldBrokenTrigger t -> context.brokenShieldPhase().equals(OptionalInt.of(t.phase()));
+            case CandlesLitTrigger t -> context.justLitItsCandles() && context.phaseReached() >= t.fromPhase();
         };
     }
 

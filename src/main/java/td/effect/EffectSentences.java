@@ -110,6 +110,9 @@ final class EffectSentences {
                     changes(TermNumbers.signed(perStack(kind, EnemyStat.MAGIC_RESIST)), EnemyStat.MAGIC_RESIST)));
             case EN_GARDE -> changes(TermNumbers.signed(perStack(kind, EnemyStat.AGILITY)), EnemyStat.AGILITY)
                     .plus(" until it dies");
+            case KNEELING -> TermText.of("it neither moves nor acts, and nothing ends it early or makes it last longer; if it "
+                    + "lives to the end of it, it is restored to " + TermNumbers.percent(EffectKind.KNELT_HEALTH_SHARE)
+                    + " of its full health");
             case HASTENED -> changes(TermNumbers.times(kind.rule().perStack().get(EnemyStat.MOVE_SPEED).multiply()),
                     EnemyStat.MOVE_SPEED).plus(" and ").plus(EnemyStat.CAST_SPEED).plus("; ").plus(EffectKind.FREEZE).plus(" and ")
                     .plus(EffectKind.DAZED).plus(" still stop it");

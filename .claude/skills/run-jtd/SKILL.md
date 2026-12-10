@@ -183,7 +183,7 @@ the real `GameEngine`, and `render` paints through the real `BoardRenderer` /
 
 `record` plays the ticks and paints every frame between them (2 per tick by default) as the live board would at 1x,
 into a looping GIF and `<path>-strip.png`: up to 18 evenly picked frames side by side, each labelled with its tick.
-Read the strip; the GIF is for a person. For a moment, crop to it and record a few ticks at 3 frames per tick so the
+A boss's turn into a phase, through which no tick runs, is recorded too. Read the strip; the GIF is for a person. For a moment, crop to it and record a few ticks at 3 frames per tick so the
 strip holds consecutive frames. `squint` renders stills and recordings grey and blurred: the value check, where the
 ground, what stands on it and the effects should read as separate bands. `zoom` and `crop` apply to both. Pass Java a
 Windows path (`C:\...`), never `/c/...`, which Java reads as `C:\c\...`.

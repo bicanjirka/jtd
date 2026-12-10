@@ -1,0 +1,29 @@
+package td.ui.render;
+
+/**
+ * A light of the Vigil's that is not a candle of its ring.
+ *
+ * @param y       its middle up and down, or its foot if it stands
+ * @param reach   how far it reaches, in board pixels
+ * @param heading the way the Vigil faces, in radians
+ * @param share   how far through it is, 0 to 1, or how strong
+ */
+public record VigilDraw(Piece piece, float x, float y, float reach, double heading, float share, float seconds, float alpha)
+        implements BossDraw {
+
+    /** What it is, and what its share counts. */
+    public enum Piece {
+        /** Its Absolution running out over the board. */
+        ABSOLVED,
+        /** The candles' lights going up as it absolves itself. */
+        PILLARS,
+        /** The cross of light it runs in, laid over the board. */
+        CROSS,
+        /** The one flame it carries. */
+        FLAME,
+        /** Where it fell, the night giving way to its window in every colour. */
+        DAWN,
+        /** Its sword, planted where it fell. */
+        SWORD
+    }
+}

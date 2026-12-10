@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.IntUnaryOperator;
+import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
 /**
@@ -389,6 +390,10 @@ public sealed interface EffectDynamics {
             return new ShieldPool(this.shares.stream().map(share -> share.withRestrictedTo(type)).toList());
         }
 
+        ShieldPool holdingAll() {
+            return new ShieldPool(this.shares.stream().map(ShieldShare::holdingAll).toList());
+        }
+
         ShieldPool with(ShieldPool incoming) {
             return new ShieldPool(SourceShares.joined(this.shares, incoming.shares));
         }
@@ -406,13 +411,13 @@ public sealed interface EffectDynamics {
         }
 
         /**
-         * What the shares that take {@code type} hold of a hit of {@code raw} units, the one ending soonest first,
+         * What the shares that {@code meet} it hold of a hit of {@code raw} units, the one ending soonest first,
          * each holding {@code worth} times what it has left. At no worth every share the hit meets breaks and holds
          * nothing.
          */
-        ShieldHit hitBy(DamageType type, int raw, float worth) {
+        ShieldHit hitBy(Predicate<ShieldShare> meet, int raw, float worth) {
             List<ShieldShare> after = new ArrayList<>(this.shares);
-            List<Integer> order = IntStream.range(0, after.size()).filter(i -> after.get(i).takes(type)).boxed()
+            List<Integer> order = IntStream.range(0, after.size()).filter(i -> meet.test(after.get(i))).boxed()
                     .sorted(Comparator.comparingInt(i -> after.get(i).remainingTicks())).toList();
             float rawLeft = raw;
             for (int i : order) {

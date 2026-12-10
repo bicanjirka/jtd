@@ -49,6 +49,7 @@ public final class AbilityState {
             case KinFallenNearbyTrigger t -> 0;
             case PhaseBeganTrigger t -> 0;
             case ShieldBrokenTrigger t -> 0;
+            case CandlesLitTrigger t -> 0;
         };
     }
 
@@ -67,7 +68,7 @@ public final class AbilityState {
             case PeriodicTrigger _, HealthThresholdTrigger _, OnDeathTrigger _, TimeSinceLastHitTrigger _,
                  OnCriticalHitTakenTrigger _, OnFirstDamageTakenTrigger _, OnDodgeTrigger _, KinFallenTrigger _,
                  OnFreezeTrigger _, EffectEndedTrigger _, KinFallenNearbyTrigger _, PhaseBeganTrigger _,
-                 ShieldBrokenTrigger _ -> 0;
+                 ShieldBrokenTrigger _, CandlesLitTrigger _ -> 0;
         };
         if (window > 0) {
             this.ticksRemaining += random.nextIndex(window + 1);

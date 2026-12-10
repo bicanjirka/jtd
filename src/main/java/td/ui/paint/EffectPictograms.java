@@ -76,6 +76,8 @@ final class EffectPictograms {
             Map.entry("effect.unyielding", "F M12 2.5L20 6V12C20 16.8 16.6 20.2 12 21.8C7.4 20.2 4 16.8 4 12V6Z ; K M12 6.2L16.4 11.2H13.6V17.4H10.4V11.2H7.6Z"),
             // Resolve
             Map.entry("effect.resolve", "S M6 2.5V21.5 ; F M6.8 3.5H19.5L16.4 8L19.5 12.5H6.8Z"),
+            // Kneel: a figure on one knee, its sword planted before it
+            Map.entry("effect.kneeling", "F O9.6 5 2.6 ; F M7.4 8.6H12.4L13.4 15.4H17V18.2H10.8L10 15L8.6 21H4.4L6.4 15Z ; S M19.6 6.6V21.4 M17.2 9.6H22"),
             // En Garde: a rapier
             Map.entry("effect.en_garde", "S M6.2 17.8L20.5 3.5 M3.6 15.2L8.8 20.4 M6.2 17.8L3.8 20.2 ; F O3.2 20.8 1.4"),
             // Haste

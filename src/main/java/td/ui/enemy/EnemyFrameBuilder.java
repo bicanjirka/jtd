@@ -305,6 +305,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             case UNYIELDING -> MarkerLook.UNYIELDING;
             case RESOLVE -> MarkerLook.RESOLVE;
             case EN_GARDE -> MarkerLook.EN_GARDE;
+            case KNEELING -> MarkerLook.KNEELING;
         };
     }
 

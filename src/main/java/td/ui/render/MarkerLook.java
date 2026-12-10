@@ -32,6 +32,7 @@ public enum MarkerLook implements ColorRole {
     UNYIELDING,
     RESOLVE,
     EN_GARDE,
+    KNEELING,
     HEAL,
     VULNERABLE,
     REVEALED,

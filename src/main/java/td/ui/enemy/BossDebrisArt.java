@@ -22,7 +22,8 @@ final class BossDebrisArt {
     private static final Map<EnemyLook, Material> MATERIALS = Map.of(
             EnemyLook.MONOLITH, new Material(new Color(0x45406A), new Color(0x9B95C4), 1.5),
             EnemyLook.LONG_WINTER, new Material(new Color(0x5E9CCB), new Color(0xE2F5FF), 2.6),
-            EnemyLook.CITADEL, MASONRY);
+            EnemyLook.CITADEL, MASONRY,
+            EnemyLook.VIGIL, new Material(new Color(0x8C8474), new Color(0xF2EBDA), 1.6));
     private static final int PIECES = 16;
     private static final double SIZE = 0.05;
     private static final double HOP = 0.42;

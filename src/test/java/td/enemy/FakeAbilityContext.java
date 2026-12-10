@@ -103,6 +103,11 @@ final class FakeAbilityContext implements AbilityContext, AbilityActions {
     }
 
     @Override
+    public boolean justLitItsCandles() {
+        return false;
+    }
+
+    @Override
     public OptionalInt ticksSinceKinFellWithin(String definitionId, float radiusCells) {
         return this.ticksSinceKinFell;
     }

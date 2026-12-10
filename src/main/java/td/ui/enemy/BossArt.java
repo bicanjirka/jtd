@@ -16,6 +16,11 @@ import td.ui.render.CitadelWallDraw;
 import td.ui.render.EnemyLook;
 import td.ui.render.MonolithDraw;
 import td.ui.render.MonolithStonesDraw;
+import td.ui.render.VigilCandlesDraw;
+import td.ui.render.VigilDraw;
+import td.ui.render.VigilNightDraw;
+import td.ui.render.VigilPanesDraw;
+import td.ui.render.VigilWindowDraw;
 import td.ui.render.WinterBoardDraw;
 import td.ui.render.WinterDraw;
 import td.ui.render.WinterSpikesDraw;
@@ -74,6 +79,11 @@ final class BossArt {
             case WinterSpikesDraw spikes -> LongWinterArt.paintSpikes(g2, spikes);
             case CitadelWallDraw wall -> CitadelArt.paintWall(g2, wall);
             case CitadelPlanDraw plan -> CitadelArt.paintPlan(g2, plan);
+            case VigilWindowDraw window -> VigilWindowArt.paint(g2, window);
+            case VigilCandlesDraw candles -> VigilCandlesArt.paint(g2, candles);
+            case VigilPanesDraw panes -> VigilPanesArt.paint(g2, panes);
+            case VigilDraw vigil -> VigilArt.paint(g2, vigil);
+            case VigilNightDraw night -> VigilArt.paintNight(g2, night);
         }
     }
 

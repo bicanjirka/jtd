@@ -29,21 +29,26 @@ public final class MobAppearance {
     private final MobEffects effects;
     private final MobRecovery recovery;
     private final MobMoments moments;
-    private final MobFreezer freezer;
+    private final MobAbilities abilities;
 
     MobAppearance(PathMotion motion, MobLife life, MobEffects effects, MobRecovery recovery, MobMoments moments,
-                  MobFreezer freezer) {
+                  MobAbilities abilities) {
         this.motion = motion;
         this.life = life;
         this.effects = effects;
         this.recovery = recovery;
         this.moments = moments;
-        this.freezer = freezer;
+        this.abilities = abilities;
     }
 
     /** The towers its breath would freeze now, the one that hurt it most first; none for a mob that freezes none. */
     public List<AttackOrigin> towersToFreeze() {
-        return this.freezer.next();
+        return this.abilities.freezer().next();
+    }
+
+    /** The candles it keeps, if any. */
+    public MobCandles candles() {
+        return this.abilities.candles();
     }
 
     /** Which phase of its fight it shows, if it is a boss. */

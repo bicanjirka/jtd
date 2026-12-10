@@ -109,10 +109,18 @@ public enum EffectKind implements Term {
             .perStack(EnemyStat.PHYSICAL_DAMAGE_TAKEN, -0.01f).perStack(EnemyStat.MAGIC_DAMAGE_TAKEN, -0.01f)
             .helpsCarrier()),
     /** Far harder to hit, for good. */
-    EN_GARDE("En Garde", EffectRule.of(EffectCategory.BUFF).perStack(EnemyStat.AGILITY, 100f).helpsCarrier());
+    EN_GARDE("En Garde", EffectRule.of(EffectCategory.BUFF).perStack(EnemyStat.AGILITY, 100f).helpsCarrier()),
+    /**
+     * On its knees: it neither moves nor acts, and as the time runs out it is healed. Nothing makes it longer or shorter,
+     * or breaks it but death.
+     */
+    KNEELING("Kneel", EffectRule.of(EffectCategory.BUFF).perStack(EnemyStat.MOVE_SPEED, StatModifier.setTo(0f))
+            .tagged(EffectTag.STOPS, EffectTag.NOT_RENEWED).helpsCarrier());
 
     /** How long a crack lasts, whoever applies it. */
     public static final int CRACKED_TICKS = 100;
+    /** The share of its full health an enemy that has knelt to the end rises with at the least. */
+    public static final float KNELT_HEALTH_SHARE = 1f / 3f;
 
     private static final List<EffectKind> STOPPING = Arrays.stream(values()).filter(EffectKind::stopsEnemy).toList();
 
@@ -167,6 +175,17 @@ public enum EffectKind implements Term {
     /** What {@code stacks} stacks of this kind do to the enemy's stats; precomputed, so nothing allocates. */
     public StatModifiers<EnemyStat> modifiersAt(int stacks) {
         return this.modifiersByStacks.get(Math.max(0, Math.min(this.modifiersByStacks.size() - 1, stacks)));
+    }
+
+    /**
+     * Whether this kind weakens the enemy that carries it: it takes a stat from it, marks it for the towers or curses it.
+     * What slows, stops, hurts or only shows it does not.
+     */
+    public boolean weakens() {
+        return switch (this.category()) {
+            case DEBUFF, SPOTTED, HEX -> this != TARRED;
+            case HARD_CC, SOFT_CC, DAMAGE_OVER_TIME, RESTORATIVE, STEALTH, BUFF -> false;
+        };
     }
 
     /** Whether a reapplication leaves one that is active as it is. */

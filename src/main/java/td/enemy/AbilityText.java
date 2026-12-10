@@ -1,6 +1,5 @@
 package td.enemy;
 
-import td.damage.DamageType;
 import td.effect.CrackTemplate;
 import td.effect.DazeTemplate;
 import td.effect.Effect;
@@ -9,6 +8,7 @@ import td.effect.EffectTemplate;
 import td.effect.EnGardeTemplate;
 import td.effect.HealTemplate;
 import td.effect.InvisibleTemplate;
+import td.effect.KneelTemplate;
 import td.effect.ResolveTemplate;
 import td.effect.ShieldTemplate;
 import td.effect.SpellproofTemplate;
@@ -21,7 +21,6 @@ import td.term.TermText;
 import td.util.TickRate;
 import td.zone.Zone;
 
-import java.util.Optional;
 import java.util.function.Function;
 
 /**
@@ -126,7 +125,7 @@ final class AbilityText {
     private static TermText effect(EffectTemplate template) {
         return switch (template) {
             case ShieldTemplate shield -> TermText.of(EffectKind.SHIELD)
-                    .plus(" of " + size(shield.points(), shield.healthShare()) + against(shield.restrictedTo())
+                    .plus(" of " + size(shield.points(), shield.healthShare()) + against(shield)
                             + (shield.durationTicks() == Effect.LASTING_TICKS ? " until broken" : lasting(shield.durationTicks())));
             case HealTemplate heal -> TermText.of(EffectKind.HEAL)
                     .plus(" of " + size(heal.pointsPerTick() * heal.durationTicks(), heal.healthShare()) + " over "
@@ -146,6 +145,7 @@ final class AbilityText {
             case WitherTemplate wither -> TermText.of(EffectKind.WITHERED).plus(lasting(wither.durationTicks()));
             case DazeTemplate daze -> TermText.of(EffectKind.DAZED)
                     .plus(lasting(daze.durationTicks()) + " before tenacity");
+            case KneelTemplate kneel -> TermText.of(EffectKind.KNEELING).plus(lasting(kneel.durationTicks()));
         };
     }
 
@@ -154,8 +154,11 @@ final class AbilityText {
         return healthShare > 0f ? TermNumbers.percent(healthShare) + " of its full health" : TermNumbers.number(points);
     }
 
-    private static String against(Optional<DamageType> type) {
-        return type.map(restricted -> " against " + restricted.name().toLowerCase(java.util.Locale.ROOT)).orElse("");
+    private static String against(ShieldTemplate shield) {
+        if (shield.holdsAll()) {
+            return " against all damage, even what goes past other shields,";
+        }
+        return shield.restrictedTo().map(restricted -> " against " + restricted.name().toLowerCase(java.util.Locale.ROOT)).orElse("");
     }
 
     private static String lasting(int ticks) {

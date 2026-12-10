@@ -182,10 +182,24 @@ final class MobEffects {
 
     /** A live tick of every effect, for a mob walking {@code speed} pixels a tick on cells {@code cellSize} wide. */
     void tick(float speed, int cellSize, MobObserver observer) {
+        boolean knelt = this.live.has(EffectKind.KNEELING);
         this.live.tick(cellSize > 0 ? speed / cellSize : 0f, observer);
         observer.dealt();
+        if (knelt && !this.live.has(EffectKind.KNEELING)) {
+            this.rise(observer);
+        }
         this.stats.invalidate();
         observer.effectsNow(this.live, EffectDiff.TICK);
+    }
+
+    /** It has knelt to the end: it is healed to the share of its health it rises with, unless it died kneeling. */
+    private void rise(MobObserver observer) {
+        int before = this.health.current();
+        int more = Math.round(this.health.max() * EffectKind.KNELT_HEALTH_SHARE) - before;
+        if (more > 0 && !this.health.depleted()) {
+            this.health.heal(more);
+            observer.healthChanged("knelt", before, this.health.current());
+        }
     }
 
     /** A live tick of the freeze meter: it fills while frozen and drains while the mob moves. */

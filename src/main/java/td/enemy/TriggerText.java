@@ -43,6 +43,8 @@ final class TriggerText {
                     : "as phase " + TermNumbers.number(began.phase() + 1) + " begins");
             case ShieldBrokenTrigger broken -> TermText.format("each time hits break a {} raised in phase "
                     + TermNumbers.number(broken.phase() + 1), EffectKind.SHIELD);
+            case CandlesLitTrigger lit -> TermText.of("each time the last of its " + lit.candles().count() + " candles lights"
+                    + (lit.fromPhase() == 0 ? "" : ", from phase " + TermNumbers.number(lit.fromPhase() + 1) + " on"));
         };
     }
 

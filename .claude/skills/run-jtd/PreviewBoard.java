@@ -333,6 +333,12 @@ public class PreviewBoard {
         for (int t = 0; t < ticks; t++) {
             gameTime++;
             engine.doTick(gameTime);
+            for (double now = 0; engine.getGameWorld().phaseTurn().isOn(); now += 0.1) {
+                engine.getGameWorld().phaseTurn().advance(now);
+                wallClock += 0.1;
+                frames.add(paint(boardRenderer, gameTime, 1.0));
+                labels.add("turn");
+            }
             for (int f = 1; f <= perTick; f++) {
                 double alpha = f / (double) perTick;
                 wallClock += 1 / (TickRate.TICKS_PER_SECOND * pace * perTick);

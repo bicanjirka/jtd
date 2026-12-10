@@ -12,6 +12,7 @@ import td.stat.StatBreakdown;
 import td.stat.StatModifier;
 import td.stat.StatPart;
 import td.stat.StatRecorder;
+import td.term.TermNumbers;
 import td.term.TermText;
 import td.util.TickRate;
 
@@ -95,6 +96,7 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
         List<TraitEntry> traitEntries = new ArrayList<>(traitEntries(mob, ownSlot));
         definition.disruption().ifPresent(aura -> traitEntries
                 .add(TraitEntry.of(TraitTerm.JAM, AbilityText.jam(aura))));
+        mob.abilities().candles().rule().ifPresent(rule -> traitEntries.add(candles(mob.abilities().candles(), rule)));
         AbilityText.Words words = new AbilityText.Words(
                 id -> catalog.contains(id) ? catalog.get(id).displayName() : id);
         List<AbilityEntry> abilityEntries = abilityEntries(definition, ownSlot, words);
@@ -146,6 +148,18 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
                                                      AbilityText.Words words) {
         return definition.abilitySlots().stream().filter(slot -> slotsBy.test(slot.id())).map(IdentifiedAbility::ability)
                 .map(ability -> new AbilityEntry(ability.term(), AbilityText.of(ability, words))).toList();
+    }
+
+    private static TraitEntry candles(MobCandles candles, CandleRule rule) {
+        TraitEntry entry = TraitEntry.of(TraitTerm.CANDLES, TermText.of(candles.lit() + " of " + rule.count()
+                + " lit: each different kind of debuff or hex on it lights one, at most one every "
+                + TermNumbers.seconds(rule.restTicks() / TickRate.TICKS_PER_SECOND) + ", which goes out as that ends; "
+                + "damage over time, slows, stops and ").plus(EffectKind.REVEALED).plus(" light none, but the ")
+                .plus(EffectKind.SCORCHED).plus(" and ").plus(EffectKind.SICKENED).plus(" they leave do; none lights for "
+                + TermNumbers.seconds(rule.outTicks() / TickRate.TICKS_PER_SECOND) + " after the last one did, nor while a ")
+                .plus(EffectKind.SHIELD).plus(" holds on it; they are over in phase "
+                        + TermNumbers.number(rule.overInPhase() + 1)));
+        return candles.isOver() ? entry.asDormant() : entry;
     }
 
     private static EffectState activeState(ActiveEffects live, EffectKind kind) {

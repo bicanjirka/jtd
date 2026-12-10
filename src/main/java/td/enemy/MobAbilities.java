@@ -20,18 +20,25 @@ final class MobAbilities {
     private final List<AbilityState> states;
     private final MobCasting casting;
     private final MobFreezer freezer;
+    private final MobCandles candles;
 
     /** {@code casting} and {@code phase} are the mob's own, which the frame build reads. */
     MobAbilities(List<Ability> abilities, MobCasting casting, MobPhase phase) {
         this.abilities = abilities;
         this.casting = casting;
         this.freezer = new MobFreezer(abilities, casting, phase);
+        this.candles = MobCandles.of(abilities);
         this.states = abilities.stream().map(a -> AbilityState.forTrigger(a.trigger())).toList();
     }
 
     /** How the mob freezes towers, if it freezes any. */
     MobFreezer freezer() {
         return this.freezer;
+    }
+
+    /** The candles it keeps, if any. */
+    MobCandles candles() {
+        return this.candles;
     }
 
     /** Whether it stands still to cast. */
@@ -49,6 +56,7 @@ final class MobAbilities {
      * fires what answers its death, and loses its casts.
      */
     void evaluate(DefinedEnemyMob caster, GameWorld world, int gameTime) {
+        this.candles.follow(caster, gameTime);
         EnemyObservation observation = world.enemyObservation();
         if (observation.anyObserved() && !this.abilities.isEmpty()) {
             observation.during("#" + caster.id(), () -> this.evaluateEach(caster, world, gameTime));
@@ -61,6 +69,7 @@ final class MobAbilities {
      * Evaluates only what nothing that stops or silences {@code caster} keeps from firing.
      */
     void evaluateSilenced(DefinedEnemyMob caster, GameWorld world, int gameTime) {
+        this.candles.follow(caster, gameTime);
         EnemyObservation observation = world.enemyObservation();
         if (observation.anyObserved() && !this.abilities.isEmpty()) {
             observation.during("#" + caster.id(), () -> this.fireNeverHeldBack(caster, world, gameTime));
@@ -101,7 +110,7 @@ final class MobAbilities {
             case OnceTrigger _, HealthThresholdTrigger _, KinFallenTrigger _ -> this.casting.awaitFirst(index);
             case TimeSinceLastHitTrigger _, OnDeathTrigger _, OnDodgeTrigger _, OnCriticalHitTakenTrigger _,
                  OnFirstDamageTakenTrigger _, OnFreezeTrigger _, EffectEndedTrigger _, KinFallenNearbyTrigger _,
-                 PhaseBeganTrigger _, ShieldBrokenTrigger _ -> {
+                 PhaseBeganTrigger _, ShieldBrokenTrigger _, CandlesLitTrigger _ -> {
             }
         }
         MobObserver observer = caster.trace().observer();

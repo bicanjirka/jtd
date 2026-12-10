@@ -17,7 +17,7 @@ import td.util.ThreadConfined;
 /**
  * Lands one hit on one live mob, in the fixed order of {@link HitResolution}: the crit first, then the shields, each
  * worth what spirit makes it, then armor and the rest of the formula on what got past them, then the cap at health.
- * Damage over time, and a crit that pierces shields, go past the shields. It marks the moments a hit makes and credits
+ * Damage over time, and a crit that pierces shields, go past the shields but one that holds everything. It marks the moments a hit makes and credits
  * the level's damage tally; whether the hit killed is the mob's to decide.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
@@ -52,11 +52,12 @@ final class HitLanding {
     HitResult land(Damage damage, AttackProfile attacker, MobObserver observer) {
         int healthBefore = this.health.current();
         Damage raw = HitResolution.raw(damage, attacker, this.stats, this.random);
-        boolean meetsShields = attacker.delivery() == Delivery.HIT && !attacker.piercesShields();
-        boolean shielded = meetsShields && this.effects.has(EffectKind.SHIELD);
+        boolean pierces = attacker.delivery() != Delivery.HIT || attacker.piercesShields();
+        boolean shielded = this.effects.has(EffectKind.SHIELD);
         float shieldFull = shielded ? this.effects.shieldGauge().max() : 0f;
-        int absorbed = meetsShields ? this.effects.absorb(raw.type(), raw.amount(), StatCurves.restoreFactor(this.stats.value(EnemyStat.SPIRIT)))
-                : 0;
+        float worth = StatCurves.restoreFactor(this.stats.value(EnemyStat.SPIRIT));
+        int absorbed = pierces ? this.effects.absorbPiercing(raw.amount(), worth)
+                : this.effects.absorb(raw.type(), raw.amount(), worth);
         if (absorbed > 0) {
             this.moments.markPending(Moment.SHIELD_HIT);
             this.moments.recordShieldHit(Math.min(1f, DamageUnits.inPoints(absorbed) / shieldFull));

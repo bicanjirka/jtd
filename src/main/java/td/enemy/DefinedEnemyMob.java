@@ -81,7 +81,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.motion = new PathMotion(gameWorld.level().pathAt(this.pathIndex), spawnParameters.localOffset(), gameWorld::getBoard);
         this.trace = new MobTrace(this.id, definition, rank, this.health, this.stats, this.stats.live(), this.life);
         this.appearance = new MobAppearance(this.motion, this.life, this.effects, this.recovery, this.moments,
-                this.abilities.freezer());
+                this.abilities);
     }
 
     public <R> R accept(EnemyMobVisitor<R> visitor) {

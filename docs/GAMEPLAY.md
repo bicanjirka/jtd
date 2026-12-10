@@ -212,7 +212,7 @@ at all at an even split up to full strength against a one-type defence.
 ### Status effects
 
 Towers and enemy abilities put timed effects on enemies. A burning enemy burns, a frozen one is inside ice and a
-shielded one is inside a bubble (the Citadel inside a wall). A hexed enemy glows round its outline in each hex's colour, brighter the stronger
+shielded one is inside a bubble (the Citadel inside a wall, the Vigil between panes of light). A hexed enemy glows round its outline in each hex's colour, brighter the stronger
 the hex: a Doom by what it will deal against the enemy's full health, a Blight by its slow; a Backlash flares as it
 strikes. A demon's head dives onto an enemy as its Doom comes due and bites as it deals. Every other effect has its own place:
 
@@ -235,7 +235,8 @@ every sign uncapped, and each effect as an icon whose tooltip says what it does.
 | Chill | Control | Debuff | Slows by what its source gives; only the strongest slow counts, and speed comes back over its last 0.5 s. |
 | Burn | Affliction | Debuff | A pool of fuel that it deals in full, faster the more it holds: 100 in 4 s, four times that in twice the time; fuel adds up whoever gives it, with no cap, and Tenacity shrinks it as it comes in; it adds a stack of Scorch every 0.5 s while it lasts, and every tower can see and aim at it. |
 | Freeze | Control | Debuff | Stops it where it stands, keeps its abilities from firing and breaks what it is casting; it can't dodge: its Agility counts as none unless it is lower still; time under it shortens the next one, and walking wins that back, more slowly at higher rank, so over time a Freeze holds a Grunt at most 75% of the time, a Soldier 67%, a Veteran 56%, an Elite 44%, a Champion 33% and a Boss 25%. |
-| Shield | Boon | Buff | Takes a hit before armor does, until its amount is spent or it runs out; more Spirit makes it hold more, shields from different sources add up, and damage over time goes past it. |
+| Shield | Boon | Buff | Takes a hit before armor does, until its amount is spent or it runs out; more Spirit makes it hold more, shields from different sources add up, and damage over time goes past it, unless it is a shield against all damage. |
+| Kneel | Boon | Buff | Stands where it is for 3 s; nothing shortens or lengthens it, and a Freeze or a Daze on it runs beside it. If it still lives when that ends, its health is brought up to a third of full. |
 | Invisibility | Boon | Buff | Towers can't aim at it, though damage on an area still reaches it. |
 | Heal | Boon | Buff | Adds to its Regeneration while it lasts; heals from different sources add up. |
 | Vulnerable | Weakness | Debuff | Each stack: Physical damage taken and Magic damage taken +15%, up to 3 stacks; each tower keeps its own share for as long as it keeps it up. |

@@ -4,6 +4,9 @@ import td.board.BoardMood;
 import td.board.Darkness;
 import td.effect.Cleanse;
 import td.effect.EffectKind;
+import td.effect.EffectTemplate;
+import td.effect.HealTemplate;
+import td.effect.KneelTemplate;
 import td.effect.ShieldTemplate;
 
 import java.util.List;
@@ -13,12 +16,16 @@ import java.util.List;
  * nearly as it handles a Walker. From Soldier its ward also blunts every small magic hit; from Veteran it slowly heals
  * and raises a shield against magic, holding until broken, once badly hurt. A Champion cannot be Dazed and shakes off
  * what holds it far sooner; every few seconds it lifts the strongest debuff from each ally near it, and as it dies it
- * leaves each of them a shield against magic like its own. Its boss is the Vigil, at half a Champion's pace.
+ * leaves each of them a shield against magic like its own. Its boss is the Vigil, at half a Champion's pace: what weakens
+ * it lights its candles, and once all are lit it absolves itself, behind a shield nothing goes past from the second phase
+ * on; in the last it throws off its armor and runs, and kneels once on the way.
  */
 final class TemplarEnemy {
 
     private static final float CHAMPION_BULWARK = 880f;
     private static final float BLESSING_RADIUS_CELLS = 3f;
+
+    private static final CandleRule CANDLES = new CandleRule(6, 40, 120, 2);
 
     private TemplarEnemy() {
     }
@@ -48,18 +55,38 @@ final class TemplarEnemy {
                 .thenBoss(285, e -> e
                         .withDisplayName("Templar, the Vigil")
                         .withArchetype(BodyArchetype.VIGIL)
-                        .withHealthAndPrice(5500, 95)
+                        .withHealthAndPrice(9000, 95)
                         .withBaseSpeed(0.64f)
                         .withStats(120f, 200f, 0f, 10f, 0f, 60f, 20f, 45f)
                         .withoutTrait("regeneration")
                         .withoutAbility("bulwark")
                         .withoutAbility("dispel")
                         .withoutAbility("martyr")
-                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SILENCED))))
+                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SILENCED)),
+                                IdentifiedTrait.anonymous(ShieldedImmunityTrait.consecrated()),
+                                IdentifiedTrait.anonymous(new MartyrTrait(2, 120f, 200f, 2f))))
+                        // The cleanse before the heal, which what it lifts would spoil, and before the shield.
+                        .withAdditionalAbilities(List.of(
+                                onceLit(AbilityTerm.ABSOLUTION, 0, new CleanseAction(new SelfTarget(), Cleanse.everyDebuff())),
+                                onceLit(AbilityTerm.ABSOLUTION, 0, onItself(HealTemplate.ofHealth(0.04f, 20))),
+                                onceLit(AbilityTerm.DIVINE_SHIELD, 1, onItself(ShieldTemplate.ofHealthAgainstAll(0.08f))),
+                                IdentifiedAbility.anonymous(new Ability(AbilityTerm.DIVINE_SHIELD, new PhaseBeganTrigger(2),
+                                        new CleanseAction(new SelfTarget(), Cleanse.restoratives()))),
+                                IdentifiedAbility.anonymous(new Ability(AbilityTerm.LAST_PRAYER, new HealthThresholdTrigger(0.2f),
+                                        onItself(new KneelTemplate(60))))))
                         .withPhases(Phases.startingIn(BoardMood.calm())
                                 .thenAtHealth(0.666f, BoardMood.dark(Darkness.DARK))
                                 .thenAtHealth(0.333f, BoardMood.dark(Darkness.BLACK))))
                 .build());
+    }
+
+    /** What it does as the last of its candles lights, from {@code phase} on. */
+    private static IdentifiedAbility onceLit(AbilityTerm term, int phase, AbilityAction action) {
+        return IdentifiedAbility.anonymous(new Ability(term, new CandlesLitTrigger(CANDLES, phase), action));
+    }
+
+    private static ApplyEffectAction onItself(EffectTemplate template) {
+        return new ApplyEffectAction(template, new SelfTarget());
     }
 
     private static IdentifiedTrait regeneration(float pointsPerSecond) {

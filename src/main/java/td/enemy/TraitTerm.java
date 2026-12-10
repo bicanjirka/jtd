@@ -19,6 +19,9 @@ public enum TraitTerm implements Term {
     UNSTOPPABLE("Unstoppable", "can't be slowed or stopped while a shield holds on it"),
     RAMPARTS("Ramparts", "its plating and insulation are thicker while nothing stops it"),
     TEMPERED("Tempered", "each crit it survives toughens it against the next"),
+    CANDLES("Candles", "each different debuff or hex on it lights a candle, and once the last one lights its faith answers"),
+    CONSECRATED("Consecrated", "no debuff and no hex takes hold on it while a shield does"),
+    MARTYR("Martyr", "throws off what protects it and runs, as the last phase of its fight begins"),
     CRUST("Crust", "a crust of rock that cold opens");
 
     private final String title;

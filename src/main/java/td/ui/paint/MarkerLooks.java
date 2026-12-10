@@ -59,6 +59,7 @@ public final class MarkerLooks {
         colors.put(MarkerLook.UNYIELDING, new Color(245, 160, 40));
         colors.put(MarkerLook.RESOLVE, new Color(228, 228, 228));
         colors.put(MarkerLook.EN_GARDE, new Color(255, 190, 210));
+        colors.put(MarkerLook.KNEELING, new Color(240, 234, 214));
         colors.put(MarkerLook.HEAL, new Color(92, 180, 112));
         colors.put(MarkerLook.VULNERABLE, new Color(235, 80, 150));
         colors.put(MarkerLook.REVEALED, new Color(235, 240, 255));

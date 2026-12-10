@@ -18,6 +18,7 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * The effects active on one enemy, at most one per {@link EffectKind}: a kind applied again joins the one there by its
@@ -157,11 +158,20 @@ public final class ActiveEffects {
      * less than a unit left breaks, and at no worth every shield the hit meets breaks and holds nothing.
      */
     public int absorb(DamageType type, int raw, float worth) {
+        return this.absorb(share -> share.takes(type), raw, worth);
+    }
+
+    /** As {@link #absorb(DamageType, int, float)}, of damage that goes past every shield but one that holds all of it. */
+    public int absorbPiercing(int raw, float worth) {
+        return this.absorb(ShieldShare::holdsAll, raw, worth);
+    }
+
+    private int absorb(Predicate<ShieldShare> meet, int raw, float worth) {
         if (!this.has(EffectKind.SHIELD) || raw <= 0) {
             return 0;
         }
         Effect shield = this.active.get(EffectKind.SHIELD);
-        EffectDynamics.ShieldHit hit = shield.shieldPool().hitBy(type, raw, worth);
+        EffectDynamics.ShieldHit hit = shield.shieldPool().hitBy(meet, raw, worth);
         this.putShield(shield, hit.left());
         return hit.absorbed();
     }

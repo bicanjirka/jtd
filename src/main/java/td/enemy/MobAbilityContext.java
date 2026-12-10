@@ -116,6 +116,11 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
         return isNow(this.caster.moments().effectLostWithin(kind, this.gameTime, 0));
     }
 
+    @Override
+    public boolean justLitItsCandles() {
+        return isNow(this.caster.moments().ticksSince(Moment.CANDLES_LIT, this.gameTime));
+    }
+
     private static boolean isNow(OptionalInt ticksSince) {
         return ticksSince.equals(OptionalInt.of(0));
     }

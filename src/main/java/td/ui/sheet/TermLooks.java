@@ -146,6 +146,7 @@ public final class TermLooks {
             case UNSTOPPABLE -> MarkerLook.UNYIELDING;
             case RAMPARTS -> MarkerLook.SHIELD;
             case TEMPERED -> Palette.TRAIT_ICON_TEMPERED;
+            case CANDLES, CONSECRATED, MARTYR -> MarkerLook.KNEELING;
             case CRUST -> MarkerLook.SCORCHED;
         }, Palette.TERM_FRAME_TRAIT);
     }
@@ -185,6 +186,7 @@ public final class TermLooks {
             case SPELL_WARD -> MarkerLook.SPELLPROOF;
             case LAST_STAND, COMMAND -> MarkerLook.UNYIELDING;
             case ERUPTION -> MarkerLook.BURN;
+            case ABSOLUTION, DIVINE_SHIELD, LAST_PRAYER -> MarkerLook.KNEELING;
             case EN_GARDE -> MarkerLook.EN_GARDE;
             case BRITTLE, TORPOR, FROZEN_BREATH, WHITEOUT -> Palette.FREEZE_CRYSTAL;
             case FADE, SHROUD, PHASE, VANISH, TOTALITY -> MarkerLook.INVISIBLE;

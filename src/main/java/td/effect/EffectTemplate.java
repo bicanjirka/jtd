@@ -5,7 +5,7 @@ package td.effect;
  * only known when the ability fires.
  */
 public sealed interface EffectTemplate permits ShieldTemplate, InvisibleTemplate, HealTemplate, SprintTemplate, SpellproofTemplate, UnyieldingTemplate,
-        ResolveTemplate, EnGardeTemplate, CrackTemplate, WitherTemplate, DazeTemplate {
+        ResolveTemplate, EnGardeTemplate, CrackTemplate, WitherTemplate, DazeTemplate, KneelTemplate {
 
     Effect toEffect(DamageSink sink);
 

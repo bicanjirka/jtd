@@ -31,6 +31,12 @@ final class EnemyTermPictograms {
             Map.entry("trait.ramparts", "F M3 20.6V5H7V8.6H10V5H14V8.6H17V5H21V20.6Z ; K M10.2 20.6V15.4A1.8 1.8 0 0 1 13.8 15.4V20.6Z"),
             // Tempered: a crack that has closed
             Map.entry("trait.tempered", "F M12 2.6L19.4 7V17L12 21.4L4.6 17V7Z ; K M12.8 5.4L10.6 11.2L13.4 12.6L11.2 18.6"),
+            // Candles: three of them, the middle one tallest
+            Map.entry("trait.candles", "F M3.6 12.4H7.6V21H3.6Z M10 9.4H14V21H10Z M16.4 12.4H20.4V21H16.4Z ; F M5.6 6.4C5.6 6.4 7.2 8.6 7.2 9.8A1.6 1.6 0 0 1 4 9.8C4 8.6 5.6 6.4 5.6 6.4Z M12 2.6C12 2.6 13.8 5.2 13.8 6.6A1.8 1.8 0 0 1 10.2 6.6C10.2 5.2 12 2.6 12 2.6Z M18.4 6.4C18.4 6.4 20 8.6 20 9.8A1.6 1.6 0 0 1 16.8 9.8C16.8 8.6 18.4 6.4 18.4 6.4Z"),
+            // Consecrated: a ward with a flame on it
+            Map.entry("trait.consecrated", "F M12 2.5L20 5.5V11C20 16 16.5 19.8 12 21.5C7.5 19.8 4 16 4 11V5.5Z ; K M12 5.6C12 5.6 15.4 10.2 15.4 12.8A3.4 3.4 0 0 1 8.6 12.8C8.6 10.2 12 5.6 12 5.6Z"),
+            // Martyr: one flame, running
+            Map.entry("trait.martyr", "F M15 4C15 4 20.6 10.4 20.6 14.2A5.6 5.6 0 0 1 9.4 14.2C9.4 10.4 15 4 15 4Z ; S M2.4 9.6H6.6 M1.6 14H6 M2.4 18.4H7.4"),
             // Crust: plates of rock parted by a seam
             Map.entry("trait.crust", "F M10.6 2.8L4.4 6.2L2.8 13L9 14.4L12.2 9.2Z M13.6 3L19.8 6.6L21.2 12.4L16 13.6L14 9Z M12.8 11.6L15 15.6L20 15.6L16.6 20.6L10.2 21.4L8.6 17Z M6.8 16.2L3.8 15.6L7 20Z"),
             // Brace
@@ -152,6 +158,10 @@ final class EnemyTermPictograms {
             Map.entry("ability.en_garde", "=effect.en_garde"),
             Map.entry("ability.dispel", "=ability.recover"),
             Map.entry("ability.martyr", "=ability.aegis"),
+            // Absolution: a flame throwing light off all round
+            Map.entry("ability.absolution", "F M12 5.4C12 5.4 16.4 11 16.4 14A4.4 4.4 0 0 1 7.6 14C7.6 11 12 5.4 12 5.4Z ; T M12 0.8V2.8 M3.4 4.6L5 6.2 M20.6 4.6L19 6.2 M1.6 13H3.8 M20.2 13H22.4 M4.6 20.6L6.4 19 M19.4 20.6L17.6 19"),
+            Map.entry("ability.divine_shield", "=trait.consecrated"),
+            Map.entry("ability.last_prayer", "=effect.kneeling"),
             Map.entry("ability.dropped_parcel", "=ability.ward_mine"),
             Map.entry("ability.downpour", "=ability.healing_pool"),
             Map.entry("ability.alarm_pheromone", "=ability.vengeance"),
