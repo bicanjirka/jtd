@@ -16,7 +16,8 @@ import java.util.List;
  * a moment after. From Veteran its hide hardens against whichever damage type the level has dealt most and it shakes
  * off what holds it back sooner, and from Elite it sheds its wounds once badly hurt; a Champion also molts once, badly
  * hurt, and leaves every debuff and hex in the old skin. Its boss is the Regrowth, at half a Champion's
- * pace.
+ * pace: the more it is hurt the faster it regrows, and the tails it drops as it is worn down heal it until they are
+ * killed.
  */
 final class SalamanderEnemy {
 
@@ -49,16 +50,35 @@ final class SalamanderEnemy {
                 .thenBoss(285, e -> e
                         .withDisplayName("Salamander, the Regrowth")
                         .withArchetype(BodyArchetype.REGROWTH)
-                        .withHealthAndPrice(6000, 95)
+                        .withHealthAndPrice(18_000, 95)
                         .withBaseSpeed(0.64f)
                         .withoutTrait("regrowth")
+                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(HurtRegenerationTrait.ofHealth(0.001f))))
                         .withoutAbility("shed")
                         .withoutAbility("molt")
+                        // The fall last, so that a tail dropped on the tick the body dies falls with the rest.
+                        .withAdditionalAbilities(List.of(dropTail(1, 1.5f), dropTail(2, 1.9f), dropTail(3, 2.3f),
+                                IdentifiedAbility.anonymous(new Ability(AbilityTerm.ONE_FLESH, new OnDeathTrigger(),
+                                        new FellCalledAction()))))
                         .withPhases(Phases.startingIn(BoardMood.calm())
                                 .thenAtHealth(0.75f, BoardMood.dark(Darkness.DIM))
                                 .thenAtHealth(0.5f, BoardMood.dark(Darkness.DARK))
                                 .thenAtHealth(0.25f, BoardMood.dark(Darkness.BLACK))))
                 .build());
+        catalog.register(RankedEnemy.bossBody(EnemyDefinition
+                .of("regrowthTail", "Regrowth's Tail", 360, 0, 0.16f, BodyArchetype.REGROWTH_TAIL)
+                .withDescription("What the Regrowth shed still feeds it, until it is killed.")
+                .withTraits(List.of(new ImmunityTrait(EffectKind.BURN)))
+                .withAbilities(List.of(new Ability(AbilityTerm.LIFELINE, new PeriodicTrigger(20),
+                        new ApplyEffectAction(HealTemplate.ofHealth(0.14f, 21), new CallerTarget()))))
+                .withLivesOnLeak(0)));
+    }
+
+    /** A tail thrown {@code cells} behind it as phase {@code phase} begins: each apart, should one blow drop two. */
+    private static IdentifiedAbility dropTail(int phase, float cells) {
+        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.SHED_TAIL, new PhaseBeganTrigger(phase),
+                new SpawnEnemiesAction("regrowthTail", AbilitySpawnShape.normal().unpaid().withCastersHealth(0.06f), false)
+                        .behind(cells)));
     }
 
     /** A hide that hardens against whichever damage type the level has dealt most. */

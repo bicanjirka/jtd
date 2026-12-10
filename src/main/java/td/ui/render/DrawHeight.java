@@ -63,6 +63,8 @@ enum DrawHeight {
             case GrandmasterBoardDraw _, GrandmasterFieldDraw _ -> GROUND;
             case GrandmasterPlatesDraw _ -> STANDING;
             case GrandmasterBannerDraw _, GrandmasterPieceDraw _ -> LOW_AIR;
+            case RegrowthTailsDraw _, RegrowthLaneDraw _, RegrowthCordDraw _ -> GROUND;
+            case RegrowthDraw regrowth -> regrowth.piece() == RegrowthDraw.Piece.BUD ? GROUND : LOW_AIR;
             case VigilWindowDraw _, VigilNightDraw _ -> GROUND;
             case VigilCandlesDraw candles -> candles.behind() ? GROUND : STANDING;
             case VigilDraw vigil -> switch (vigil.piece()) {

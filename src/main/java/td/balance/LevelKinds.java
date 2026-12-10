@@ -6,6 +6,7 @@ import td.enemy.ApplyEffectAction;
 import td.enemy.BirthAction;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
+import td.enemy.FellCalledAction;
 import td.enemy.FreezeTowersAction;
 import td.enemy.LeaveZoneAction;
 import td.enemy.Rank;
@@ -52,6 +53,8 @@ public final class LevelKinds {
                         case FreezeTowersAction _ -> {
                         }
                         case RestoringAction _ -> {
+                        }
+                        case FellCalledAction _ -> {
                         }
                     }
                 }

@@ -1,11 +1,11 @@
 package td.enemy;
 
 /**
- * What an {@link Ability} does when it fires: apply an effect, bring others onto the board, leave a zone, shove its
- * allies, restore (rewind or cleanse), or freeze towers.
+ * What an {@link Ability} does when it fires: apply an effect, bring others onto the board, fell those it called, leave a zone,
+ * shove its allies, restore (rewind or cleanse), or freeze towers.
  */
 public sealed interface AbilityAction permits ApplyEffectAction, BirthAction, LeaveZoneAction, ShoveAlliesAction, RestoringAction,
-        FreezeTowersAction {
+        FreezeTowersAction, FellCalledAction {
 
     /** Whether it puts an effect on the caster or on others. */
     boolean appliesEffects();

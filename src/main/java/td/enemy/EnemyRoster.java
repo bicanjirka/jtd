@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
@@ -106,6 +107,19 @@ public class EnemyRoster implements EnemyRegistry, EnemySpawner {
     /** A body the mob {@code caller} called came to its end. */
     void calledEnded(long caller, EnemyInspection.Fate how) {
         this.called.computeIfPresent(caller, (_, tally) -> tally.withOneEnded(how));
+    }
+
+    /** The mob that called {@code called}, dead or not; empty once it is listed no more, and for one nobody called. */
+    Optional<DefinedEnemyMob> callerOf(DefinedEnemyMob called) {
+        if (called.caller().isPresent()) {
+            for (EnemyMob mob : this.enemies) {
+                DefinedEnemyMob other = mob.accept(AS_DEFINED);
+                if (other.id() == called.caller().getAsLong()) {
+                    return Optional.of(other);
+                }
+            }
+        }
+        return Optional.empty();
     }
 
     /** Whether a mob of {@code definitionId} other than {@code except} is not dead yet, waiting to enter included. */

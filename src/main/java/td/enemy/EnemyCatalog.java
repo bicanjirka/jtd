@@ -133,6 +133,8 @@ public final class EnemyCatalog {
             case MarchAction _ -> {
             }
             case BirthAction birth -> this.walkSpawned(birth.definitionId(), visiting);
+            case FellCalledAction ignored -> {
+            }
             case ApplyEffectAction ignored -> {
             }
             case LeaveZoneAction ignored -> {

@@ -6,6 +6,7 @@ import td.enemy.Ability;
 import td.enemy.ApplyEffectAction;
 import td.enemy.BirthAction;
 import td.enemy.EnemyDefinition;
+import td.enemy.FellCalledAction;
 import td.enemy.FreezeTowersAction;
 import td.enemy.LeaveZoneAction;
 import td.enemy.Rank;
@@ -103,6 +104,8 @@ final class EnemyPage {
                 case ShoveAlliesAction ignored -> {
                 }
                 case RestoringAction ignored -> {
+                }
+                case FellCalledAction ignored -> {
                 }
             }
         }

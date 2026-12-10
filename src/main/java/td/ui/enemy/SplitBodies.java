@@ -1,11 +1,14 @@
 package td.ui.enemy;
 
+import td.enemy.BodyArchetype;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyInspection;
 import td.enemy.MobMoments.Moment;
 import td.enemy.PhaseTurn;
 import td.path.Vec2;
 import td.util.TickRate;
+
+import java.util.Optional;
 
 /**
  * How a body that breaks apart as it dies, and those that break off it, are seen while it does: it stands whole until
@@ -55,8 +58,31 @@ final class SplitBodies {
         return broken + (mob.moments().ticksSince(Moment.DEATH, gameTime).orElse(0) + (share < 1f ? 0f : into)) / TickRate.TICKS_PER_SECOND;
     }
 
+    /** Whether {@code mob} is not to be seen yet: born of a turn that has yet to break. */
+    static boolean isUnseen(DefinedEnemyMob mob, int gameTime) {
+        return mob.appearance().phase().isUnborn()
+                || thrower(mob, gameTime).filter(thrower -> BossFight.gathered(thrower) < 1f).isPresent();
+    }
+
+    /** The boss that is throwing {@code mob}, a tail, off itself; none for anything else. */
+    private static Optional<DefinedEnemyMob> thrower(DefinedEnemyMob mob, int gameTime) {
+        return mob.definition().archetype() == BodyArchetype.REGROWTH_TAIL
+                && mob.moments().ticksSince(Moment.ABILITY_SPAWN, gameTime).orElse(0) == 0 ? mob.callerMob() : Optional.empty();
+    }
+
+    /** {@code body}'s way to where {@code mob} lands, {@code flown} of it behind it. */
+    private static Vec2 off(DefinedEnemyMob body, DefinedEnemyMob mob, float x, float y, float flown) {
+        float back = (1f - flown) * (1f - flown);
+        return new Vec2((body.getX() - x) * back, (body.getY() - y) * back - HOP_CELLS * mob.cellSize() * 4f * flown * (1f - flown));
+    }
+
     /** How far aside of where it stands {@code mob} is, as it flies there off the body it broke off; {@code null} once it has landed. */
     static Vec2 flight(DefinedEnemyMob mob, float x, float y, int gameTime, float into) {
+        Optional<DefinedEnemyMob> thrower = thrower(mob, gameTime);
+        if (thrower.isPresent()) {
+            float flown = (turnShare(thrower.get()) - PhaseTurn.BREAK_SHARE) / (1f - PhaseTurn.BREAK_SHARE) * TURN_SECONDS / FLIGHT_SECONDS;
+            return flown >= 1f ? null : off(thrower.get(), mob, x, y, Math.max(0f, flown));
+        }
         if (mob.appearance().fight().brokeOffAt().isEmpty()) {
             return null;
         }
@@ -66,9 +92,7 @@ final class SplitBodies {
                 if (flown >= 1f) {
                     return null;
                 }
-                float back = (1f - flown) * (1f - flown);
-                return new Vec2((body.getX() - x) * back, (body.getY() - y) * back
-                        - HOP_CELLS * mob.cellSize() * 4f * flown * (1f - flown));
+                return off(body, mob, x, y, flown);
             }
         }
         return null;

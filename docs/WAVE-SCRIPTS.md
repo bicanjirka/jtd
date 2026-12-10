@@ -208,6 +208,7 @@ of the script, look like a spacing (`w30`) or be all digits: the catalog refuses
 | `mite`    | Mite (tiny; send in a `swarm`; Veteran+ broods on death) |
 | `courier` | Courier (very fast, fragile, high bounty)                |
 | `salamander` | Salamander (burn-immune)                              |
+| `regrowthTail` | What the Regrowth sheds; always a Boss, healing nothing by itself and paying nothing |
 | `yeti`    | Yeti (immune to freeze and chill)                        |
 | `magma`   | Magma (slow, burn-proof; its trail heals)                |
 | `golem`   | Golem (slow, heavily armored; shields itself when hurt)  |

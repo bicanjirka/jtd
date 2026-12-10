@@ -20,6 +20,7 @@ final class BossDebrisArt {
 
     private static final Material MASONRY = new Material(new Color(0x5A6278), new Color(0xB6C0D4), 1);
     private static final Map<EnemyLook, Material> MATERIALS = Map.of(
+            EnemyLook.REGROWTH, new Material(new Color(0x9C431F), new Color(0xF08A4A), 1.7),
             EnemyLook.MONOLITH, new Material(new Color(0x45406A), new Color(0x9B95C4), 1.5),
             EnemyLook.LONG_WINTER, new Material(new Color(0x5E9CCB), new Color(0xE2F5FF), 2.6),
             EnemyLook.CITADEL, MASONRY,

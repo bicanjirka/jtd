@@ -9,8 +9,8 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
- * Builds the mobs a spawn ability creates: at the caster's position or as far ahead of it on its path as the ability
- * says, at its rank unless the ability fixes one, held to the top of the spawned enemy's own ladder, each member delayed
+ * Builds the mobs a spawn ability creates: at the caster's position or as far ahead of or behind it on its path as the
+ * ability says, at its rank unless the ability fixes one, held to the top of the spawned enemy's own ladder, each member delayed
  * by the shape's spacing so they don't stack. A caster that takes no lives on a leak spawns ones that take none either,
  * and its wave's pay holds for what it spawns. What it spawns remembers who called it.
  */
@@ -35,7 +35,7 @@ final class AbilitySpawnFactory {
                     DefinedEnemyMob spawned = new DefinedEnemyMob(definition, world,
                             sized(spawnParameters, shape, caster), rank);
                     spawned.spawnAtSamePositionAs(caster);
-                    if (ahead > 0) {
+                    if (ahead != 0) {
                         spawned.shoveAlong(ahead);
                     }
                     spawned.moments().record(Moment.ABILITY_SPAWN, gameTime);

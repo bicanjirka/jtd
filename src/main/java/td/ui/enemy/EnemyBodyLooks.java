@@ -64,6 +64,7 @@ final class EnemyBodyLooks {
             case PILGRIMAGE -> EnemyLook.PILGRIMAGE;
             case GRANDMASTER -> EnemyLook.GRANDMASTER;
             case REGROWTH -> EnemyLook.REGROWTH;
+            case REGROWTH_TAIL -> EnemyLook.REGROWTH_TAIL;
         };
     }
 }

@@ -26,7 +26,9 @@ import td.enemy.EnemyDefinition;
 import td.enemy.EnemyInspection;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyObservation;
+import td.enemy.FellCalledAction;
 import td.enemy.IdentifiedTrait;
+import td.enemy.OnDeathTrigger;
 import td.enemy.OnceTrigger;
 import td.enemy.PeriodicTrigger;
 import td.enemy.Rank;
@@ -1680,6 +1682,27 @@ class GameEngineTest {
         assertThat(killed.isDead()).isTrue();
         assertThat(engine.outcome()).isEqualTo(LevelOutcome.PLAYING);
         assertThat(engine.getGameWorld().enemies().aliveCount()).isEqualTo(1);
+    }
+
+    @Test
+    void aRoundEndsOnTheTickAMobFallsWithAllItCalled() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        EnemyDefinition caller = EnemyFixtures.simpleDefinition("caller").withAbilities(List.of(
+                new Ability(AbilityTerm.GUARD, new OnceTrigger(1), new SpawnEnemiesAction("called", 2, false)),
+                new Ability(AbilityTerm.GUARD, new OnDeathTrigger(), new FellCalledAction())));
+        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("caller"), new WaveDefinition("caller")), 100)
+                .withCustomEnemies(List.of(caller, EnemyFixtures.simpleDefinition("called"))));
+        engine.nextWave();
+        EnemyMob mob = engine.getGameWorld().enemies().getEnemies()[0];
+        int tick = 0;
+        while (engine.getGameWorld().enemies().aliveCount() < 3) {
+            engine.doTick(++tick);
+        }
+
+        mob.doDamage(Damage.physical(Integer.MAX_VALUE / 2));
+        engine.doTick(++tick);
+
+        assertThat(engine.isWaveReady()).isTrue();
     }
 
     @Test

@@ -8,7 +8,6 @@ import td.enemy.MobMoments.Moment;
 import td.stat.EnemyStat;
 import td.world.GameWorld;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalInt;
 
@@ -129,11 +128,10 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
                 yield 1;
             }
             case RadiusTarget radiusTarget -> this.applyToOthersInRadius(template, this.pixels(radiusTarget));
-            case TwinTarget _ -> this.applyTo(this.twins(), template);
-            case MarchTarget _ -> this.applyTo(this.marchers(), template);
+            case BoundTarget bound -> this.applyTo(bound.boundTo(this.caster, this.world.enemies()), template);
         };
         float castCells = switch (target) {
-            case SelfTarget _, TwinTarget _, MarchTarget _ -> 0f;
+            case SelfTarget _, BoundTarget _ -> 0f;
             case RadiusTarget radiusTarget -> radiusTarget.radiusCells();
         };
         this.released(new ApplyEffectAction(template, target), castCells * this.world.getBoard().scale());
@@ -143,25 +141,10 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
         }
     }
 
-    /** @return how many it reached */
-    private int applyTo(List<DefinedEnemyMob> bodies, EffectTemplate template) {
-        bodies.forEach(body -> body.applyEffect(template.toEffect(MobAbilityContext::creditNoOne).from(this.source)));
-        return bodies.size();
-    }
-
-    private List<DefinedEnemyMob> twins() {
-        return this.world.enemies().bodiesOf(this.caster.appearance().fight()).stream().filter(body -> body != this.caster
-                && body.validTarget() && body.appearance().fight().isTwinOf(this.caster.appearance().fight())).toList();
-    }
-
-    /** The caster, and unless it stands in daylight those it called. */
-    private List<DefinedEnemyMob> marchers() {
-        List<DefinedEnemyMob> marchers = new ArrayList<>(List.of(this.caster));
-        if (!this.caster.inDaylight()) {
-            this.world.enemies().bodiesCalledBy(this.caster.id()).stream().filter(DefinedEnemyMob::validTarget)
-                    .forEach(marchers::add);
-        }
-        return marchers;
+    /** @return how many it reached: none once they are dead or gone */
+    private int applyTo(List<DefinedEnemyMob> targets, EffectTemplate template) {
+        targets.forEach(target -> target.applyEffect(template.toEffect(MobAbilityContext::creditNoOne).from(this.source)));
+        return targets.size();
     }
 
     /** How far {@code target} reaches on this board, in the pixels the mobs stand at. */
@@ -239,12 +222,8 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
                 restoreOn(this.caster, restoring);
                 yield 0f;
             }
-            case TwinTarget _ -> {
-                this.twins().forEach(twin -> restoreOther(twin, restoring));
-                yield 0f;
-            }
-            case MarchTarget _ -> {
-                this.marchers().forEach(body -> restoreOther(body, restoring));
+            case BoundTarget bound -> {
+                bound.boundTo(this.caster, this.world.enemies()).forEach(other -> restoreOther(other, restoring));
                 yield 0f;
             }
             case RadiusTarget radiusTarget -> {
@@ -307,5 +286,10 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
     @Override
     public void bringForth(BirthAction birth) {
         MobBirths.bringForth(this.caster, birth, this.world, this.gameTime, () -> this.released(birth, 0f));
+    }
+
+    @Override
+    public void fellCalled() {
+        this.caster.appearance().calledBodies().forEach(DefinedEnemyMob::fallWithCaller);
     }
 }

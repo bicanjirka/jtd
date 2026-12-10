@@ -20,7 +20,8 @@ final class BirthText {
                     + " pays and scores");
             case SpawnEnemiesAction spawn -> spawn.consumesSelf() ? TermText.of("turns into " + name)
                     : TermText.of("calls " + spawn.shape().members() + " " + name
-                            + (spawn.aheadCells() > 0f ? ", " + TermNumbers.cells(spawn.aheadCells()) + " ahead" : ""));
+                            + (spawn.aheadCells() == 0f ? "" : ", " + TermNumbers.cells(Math.abs(spawn.aheadCells()))
+                            + (spawn.aheadCells() > 0f ? " ahead" : " behind")));
             case MarchAction march -> TermText.of("calls one " + name + " to where its lane begins, " + march.ofEach()
                     + " each of " + ranks(march) + ", and no more than " + march.most() + " alive at once; they pay nothing");
             case SendInPlaceAction sending -> TermText.of("leaves the board and sends " + sending.sent().shape().members()

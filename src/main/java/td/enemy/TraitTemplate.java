@@ -11,6 +11,11 @@ import java.util.Optional;
  */
 public interface TraitTemplate {
 
+    /** This slot for a mob of {@code healthPoints} full health: one that gives a share of that becomes its points. */
+    default TraitTemplate sizedFor(int healthPoints) {
+        return this;
+    }
+
     /** The trait one mob spawned now carries; empty when it would have no effect. */
     Optional<Trait> resolvedFor(DamageMix mix);
 

@@ -51,6 +51,7 @@ final class AbilityText {
                         .plus(GivenEffectText.of(apply.template()));
                 case MarchTarget _ -> TermText.of("gives itself and all it called ").plus(GivenEffectText.of(apply.template()));
                 case TwinTarget _ -> TermText.of("gives the other half of what it broke off ").plus(GivenEffectText.of(apply.template()));
+                case CallerTarget _ -> TermText.of("gives what called it ").plus(GivenEffectText.of(apply.template()));
             };
             case LeaveZoneAction zone -> zoneText(zone);
             case RewindAction rewind -> TermText.of(switch (rewind.target()) {
@@ -59,6 +60,7 @@ final class AbilityText {
                         + seconds(rewind.windowTicks()) + " before";
                 case TwinTarget _ -> "turns the health of the other half of what it broke off back to what it was "
                         + seconds(rewind.windowTicks()) + " before";
+                case CallerTarget _ -> "turns the health of what called it back to what it was " + seconds(rewind.windowTicks()) + " before";
                 case RadiusTarget radius -> "turns the health of every other enemy within "
                         + TermNumbers.number(radius.radiusCells()) + " cells back to what it was "
                         + seconds(rewind.windowTicks()) + " before";
@@ -75,6 +77,7 @@ final class AbilityText {
                         case SelfTarget _ -> " from itself";
                         case MarchTarget _ -> " from itself and all it called";
                         case TwinTarget _ -> " from the other half of what it broke off";
+                        case CallerTarget _ -> " from what called it";
                         case RadiusTarget radius -> " from every other enemy within "
                                 + TermNumbers.number(radius.radiusCells()) + " cells";
                     });
@@ -86,6 +89,7 @@ final class AbilityText {
             case FreezeNearAction freeze -> TermText.of("ices over every tower within " + TermNumbers.cells(freeze.radiusCells())
                     + " for " + seconds(freeze.ticks()) + ICED_OVER);
             case BirthAction birth -> BirthText.of(birth, words.enemyName().apply(birth.definitionId()));
+            case FellCalledAction _ -> TermText.of("everything it called dies with it");
         };
     }
 

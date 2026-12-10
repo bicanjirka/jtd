@@ -182,6 +182,11 @@ final class FakeAbilityContext implements AbilityContext, AbilityActions {
         }
     }
 
+    @Override
+    public void fellCalled() {
+        throw new UnsupportedOperationException("no test of a trigger fells what its caster called");
+    }
+
     record AppliedEffect(EffectTemplate template, EffectTarget target) {
     }
 

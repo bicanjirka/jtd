@@ -14,6 +14,7 @@ import td.ui.render.LandslideBossDraw;
 import td.ui.render.LongWinterBossDraw;
 import td.ui.render.MonolithBossDraw;
 import td.ui.render.PilgrimageBossDraw;
+import td.ui.render.RegrowthBossDraw;
 import td.ui.render.UntouchableBossDraw;
 import td.ui.render.VigilBossDraw;
 import td.util.ThreadConfined;
@@ -48,7 +49,7 @@ final class BossArt {
             Map.entry(EnemyLook.VIGIL, new Light(new Color(0xF2EBDA), new Color(0xFFFFFF))),
             Map.entry(EnemyLook.PILGRIMAGE, HOST_LIGHT),
             Map.entry(EnemyLook.GRANDMASTER, new Light(new Color(0xE070E0), new Color(0xF49CF4))),
-            Map.entry(EnemyLook.REGROWTH, new Light(new Color(0xA4DC4A), new Color(0xCCF27C))));
+            Map.entry(EnemyLook.REGROWTH, new Light(new Color(0xFFB43C), new Color(0xD8F53C))));
 
     /** The wave's front: a soft band trailing a crisp line, widths in board pixels. */
     private static final float[] WAVE_WIDTHS = {22f, 11f, 4f, 1.6f};
@@ -70,6 +71,7 @@ final class BossArt {
             case PilgrimageBossDraw pilgrimage -> PilgrimageArt.paintOf(g2, pilgrimage);
             case VigilBossDraw vigil -> VigilArt.paintOf(g2, vigil);
             case GrandmasterBossDraw grandmaster -> GrandmasterArt.paintOf(g2, grandmaster);
+            case RegrowthBossDraw regrowth -> RegrowthArt.paintOf(g2, regrowth);
             case LandslideBossDraw landslide -> LandslideArt.paintOf(g2, landslide);
         }
     }

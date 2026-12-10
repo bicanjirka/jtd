@@ -1,0 +1,69 @@
+package td.ui.enemy;
+
+import java.awt.geom.Path2D;
+
+/** The outline of one of the Regrowth's tails, thick at its root and bending along its way to a point. */
+final class RegrowthTailShape {
+
+    private final double[] x;
+    private final double[] y;
+    private final double[] wide;
+
+    /**
+     * @param angle where it leaves its root, in radians
+     * @param bend  how far it turns on its way, in radians
+     * @param wave  how far it sways about that, and {@code at} where in its sway it is
+     * @param flat  how much of its length shows up and down the board
+     */
+    RegrowthTailShape(double x, double y, double angle, double bend, double wave, double at, double length, double wide, double flat, int joints) {
+        this.x = new double[joints + 1];
+        this.y = new double[joints + 1];
+        this.wide = new double[joints + 1];
+        this.x[0] = x;
+        this.y[0] = y;
+        this.wide[0] = wide / 2;
+        for (int i = 1; i <= joints; i++) {
+            double t = (double) i / joints;
+            double way = angle + bend * t * t + wave * t * Math.sin(at - 4.2 * t);
+            this.x[i] = this.x[i - 1] + Math.cos(way) * length / joints;
+            this.y[i] = this.y[i - 1] + Math.sin(way) * length / joints * flat;
+            this.wide[i] = wide / 2 * Math.pow(1 - t, 0.75);
+        }
+    }
+
+    /** On to {@code path}: what lies between {@code from} and {@code to} of its width, -1 its one edge and 1 its other, from {@code start} of its joints on. */
+    void addTo(Path2D path, double from, double to, double start) {
+        int last = this.x.length - 1;
+        int first = (int) Math.round(start * last);
+        for (int i = first; i <= last; i++) {
+            this.corner(path, i, to, i == first);
+        }
+        for (int i = last - 1; i >= first; i--) {
+            this.corner(path, i, from, false);
+        }
+        path.closePath();
+    }
+
+    double tipX() {
+        return this.x[this.x.length - 1];
+    }
+
+    double tipY() {
+        return this.y[this.y.length - 1];
+    }
+
+    private void corner(Path2D path, int i, double out, boolean starts) {
+        int before = Math.max(0, i - 1);
+        int after = Math.min(this.x.length - 1, i + 1);
+        double dx = this.x[after] - this.x[before];
+        double dy = this.y[after] - this.y[before];
+        double length = Math.max(1e-6, Math.hypot(dx, dy));
+        double px = this.x[i] - dy / length * this.wide[i] * out;
+        double py = this.y[i] + dx / length * this.wide[i] * out;
+        if (starts) {
+            path.moveTo(px, py);
+        } else {
+            path.lineTo(px, py);
+        }
+    }
+}

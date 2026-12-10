@@ -8,16 +8,11 @@ import java.util.Optional;
  * Only one-member consuming spawns are meaningful.
  *
  * @param rank       the rank they come at; empty for the caster's own
- * @param aheadCells how far along the caster's path from where it stands they land; {@code 0} at its feet
+ * @param aheadCells how far along the caster's path from where it stands they land; {@code 0} at its feet, less
+ *                   behind it
  */
 public record SpawnEnemiesAction(String definitionId, AbilitySpawnShape shape, boolean consumesSelf,
                                  Optional<Rank> rank, float aheadCells) implements BirthAction {
-
-    public SpawnEnemiesAction {
-        if (aheadCells < 0f) {
-            throw new IllegalArgumentException("A call lands ahead of its caster or at its feet, was " + aheadCells);
-        }
-    }
 
     /** At the caster's rank. */
     public SpawnEnemiesAction(String definitionId, AbilitySpawnShape shape, boolean consumesSelf) {
@@ -37,5 +32,10 @@ public record SpawnEnemiesAction(String definitionId, AbilitySpawnShape shape, b
     /** These spawns {@code cells} further along the caster's path than it stands. */
     public SpawnEnemiesAction ahead(float cells) {
         return new SpawnEnemiesAction(this.definitionId, this.shape, this.consumesSelf, this.rank, cells);
+    }
+
+    /** These spawns {@code cells} back along the caster's path from where it stands. */
+    public SpawnEnemiesAction behind(float cells) {
+        return this.ahead(-cells);
     }
 }

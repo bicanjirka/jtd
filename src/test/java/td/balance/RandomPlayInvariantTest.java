@@ -7,6 +7,7 @@ import td.enemy.Ability;
 import td.enemy.ApplyEffectAction;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
+import td.enemy.FellCalledAction;
 import td.enemy.FreezeTowersAction;
 import td.enemy.LeaveZoneAction;
 import td.enemy.MarchAction;
@@ -123,6 +124,8 @@ class RandomPlayInvariantTest {
                     case FreezeTowersAction ignored -> {
                     }
                     case RestoringAction ignored -> {
+                    }
+                    case FellCalledAction ignored -> {
                     }
                 }
             }

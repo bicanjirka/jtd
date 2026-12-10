@@ -16,6 +16,7 @@ import td.zone.ZoneKind;
 
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
@@ -75,7 +76,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.abilities = new MobAbilities(definition.abilities(), this.moments.casting(), this.life.phase());
         this.stats = new MobStats(
                 definition.baseStats().with(EnemyStat.MOVE_SPEED, definition.baseSpeed() * spawnParameters.speedMultiplier()),
-                definition.traitsFor(gameWorld.damageTally().mix()), this.health, this.moments.casting(),
+                definition.traitsFor(gameWorld.damageTally().mix(), this.getMaxHealthPoints()), this.health, this.moments.casting(),
                 this.life.phase());
         this.effects = new MobEffects(this.stats.live(), this.stats, this.health, rank);
         this.landing = new HitLanding(this.health, this.stats.live(), this.moments, this.stats, gameWorld.random(),
@@ -115,6 +116,11 @@ public final class DefinedEnemyMob implements EnemyMob {
     /** The {@link #id} of the mob that called it; empty for a wave's own and for a body another broke into. */
     public OptionalLong caller() {
         return this.caller;
+    }
+
+    /** The mob that called it, dead or not; empty once that is listed no more, and for one nobody called. */
+    public Optional<DefinedEnemyMob> callerMob() {
+        return this.gameWorld.enemies().callerOf(this);
     }
 
     /** Whether the dev panel observes it: every event it goes through is written to the log. */
@@ -468,6 +474,13 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     MobAbilities abilities() {
         return this.abilities;
+    }
+
+    /** Dies with the mob that called it. */
+    void fallWithCaller() {
+        if (!this.isDead()) {
+            this.kill();
+        }
     }
 
     private void kill() {

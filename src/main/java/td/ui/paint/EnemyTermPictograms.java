@@ -79,6 +79,8 @@ final class EnemyTermPictograms {
             Map.entry("ability.last_rites", "F M5.8 20.6V10C5.8 6.4 8.6 3.4 12 3.4C15.4 3.4 18.2 6.4 18.2 10V20.6Z ; K M10.9 7.6H13.1V10.6H16V12.8H13.1V17.2H10.9V12.8H8V10.6H10.9Z ; T M2.6 21.4H21.4"),
             // Shed Skin
             Map.entry("ability.shed_skin", "F M10.4 7.4H13.6V11.4H17.6V14.6H13.6V18.6H10.4V14.6H6.4V11.4H10.4Z ; F M4.6 2.6L5.5 5.1L8 6L5.5 6.9L4.6 9.4L3.7 6.9L1.2 6L3.7 5.1Z M19.4 2.6L20.1 4.6L22.1 5.3L20.1 6L19.4 8L18.7 6L16.7 5.3L18.7 4.6Z M19.6 16.6L20.3 18.6L22.3 19.3L20.3 20L19.6 22L18.9 20L16.9 19.3L18.9 18.6Z"),
+            // Shed Tail: a tail curling to its tip, scraps where it tore
+            Map.entry("ability.shed_tail", "F M7.4 12.6C9.6 17.4 15.6 17.2 16.4 11.4C16.8 8 14.6 6.2 12.4 7.4C14 3.4 21.4 4.2 21.4 11.4C21.4 21.4 8.8 23.6 4.2 15.4Z ; F M5.4 8.4L6.4 10.8L4.2 11.2Z M2.6 11.2L3.4 13.4L1.2 13.6Z"),
             // Hunker
             Map.entry("ability.hunker", "F M2.8 17.6C2.8 11 7 6.6 12 6.6C17 6.6 21.2 11 21.2 17.6Z ; K M11 9.4H13V11.6H15.2V13.6H13V15.8H11V13.6H8.8V11.6H11Z ; T M1.8 20.2H22.2"),
             // Frozen Breath: breath curling onto a block of ice
@@ -161,6 +163,8 @@ final class EnemyTermPictograms {
             Map.entry("ability.cleanse", "=ability.mend"),
             Map.entry("ability.signal_ahead", "=ability.reinforce"),
             Map.entry("ability.molt", "=ability.shed_skin"),
+            Map.entry("ability.lifeline", "=ability.mend"),
+            Map.entry("ability.one_flesh", "=ability.bond"),
             Map.entry("ability.hardening_pool", "=ability.healing_pool"),
             Map.entry("ability.stone_ward", "=ability.stone_skin"),
             Map.entry("ability.kinstone", "=ability.stone_skin"),

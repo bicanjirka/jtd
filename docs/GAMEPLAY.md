@@ -204,7 +204,7 @@ light returns when it falls. As a later phase begins the game stands still for 2
 only 1.2 seconds at each but the last. A Boss plays by its own rules: it takes every life if it gets through, it takes no affix, and its kill, which
 pays its bounty and the towers' XP like any other, scores a score set by hand, twice that score where it enters and
 once at the exit, more the earlier on its path it falls. A Boss that breaks apart is one fight however many bodies it goes on in: it turns the
-game the first time it breaks into bodies of a new size, and pays and scores once, as the last of its bodies is killed, or not at all if that one gets through. The Sniper's Headhunter and its hunted-first aim reach Elites and Champions, never a Boss; its Executioner
+game the first time it breaks into bodies of a new size, and pays and scores once, as the last of its bodies is killed, or not at all if that one gets through. What a Boss calls or sheds may be a Boss too (the Regrowth's tails): it pays nothing, and takes no life if it gets through. The Sniper's Headhunter and its hunted-first aim reach Elites and Champions, never a Boss; its Executioner
 spares Elites and above. An enemy that others run in place of is off the board and out of every reach, with nothing on it running, but still of its round. No Gust shoves a Boss and no Rewind but its own turns it back; Backlash leaves its Heals and
 Regeneration alone, and strikes it for at most 5% of its full health in place of a Shield. Every unique enemy is a Boss: every stage and egg of the Warden chain is a
 Boss whatever rank its wave asks for (a non-`boss` rank keyword before it fails the level load), and

@@ -54,5 +54,6 @@ public enum EnemyLook {
     VIGIL,
     PILGRIMAGE,
     GRANDMASTER,
-    REGROWTH
+    REGROWTH,
+    REGROWTH_TAIL
 }

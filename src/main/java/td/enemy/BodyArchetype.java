@@ -57,7 +57,8 @@ public enum BodyArchetype {
     VIGIL,
     PILGRIMAGE,
     GRANDMASTER,
-    REGROWTH;
+    REGROWTH,
+    REGROWTH_TAIL;
 
     /** The board scale body radii are chosen at; a body keeps its share of a cell on any other. */
     private static final float BODY_RADIUS_BOARD_SCALE = 32f;
@@ -77,6 +78,7 @@ public enum BodyArchetype {
             case EMBER, RAINDROP, MIRROR_IMAGE, SANDLING -> 6.8f;
             case SALAMANDER, LARVA -> 8.8f;
             case CIRCLE -> 9.4f;
+            case REGROWTH_TAIL -> 9f;
             case GOLEM -> 9.6f;
             case YETI, MAGMA, ECLIPSE -> 10.5f;
             case HIVE_GUARD, RAINCLOUD, GLASS_SENTINEL -> 11f;

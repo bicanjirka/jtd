@@ -37,6 +37,7 @@ public final class AbilityEvaluator {
         switch (action) {
             case ApplyEffectAction a -> context.applyEffect(a.template(), a.target());
             case BirthAction a -> context.bringForth(a);
+            case FellCalledAction _ -> context.fellCalled();
             case LeaveZoneAction a -> context.leaveZone(a);
             case ShoveAlliesAction a -> context.shoveAllies(a);
             case RestoringAction a -> context.restore(a);
