@@ -1,5 +1,6 @@
 package td.ui.enemy;
 
+import td.enemy.DefinedEnemyMob;
 import td.ui.render.BossDraw;
 
 import java.util.List;
@@ -10,6 +11,11 @@ interface BossBody {
     /** A boss with nothing of its own round it. */
     BossBody BARE = new BossBody() {
     };
+
+    /** Which of its bodies it wears, by the number its being draws from: the phase it shows, unless it says otherwise. */
+    default int wears(DefinedEnemyMob mob) {
+        return mob.appearance().phase().shown();
+    }
 
     /** What of it lies under the boss, whose foot is at {@code footY}. */
     default List<BossDraw> under(BossFight fight, EnemyStatusSpot at, float footY) {

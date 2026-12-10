@@ -6,7 +6,7 @@ import java.util.Optional;
 
 /** One mass of a being, in its own space ({@link BeingPoint}); a being is a handful of them. */
 public sealed interface BeingPart permits BeingPart.Ball, BeingPart.Limb, BeingPart.Plate, BeingPart.Veil, BeingPart.Halo,
-        BeingPart.Mark {
+        BeingPart.Mark, BeingPart.Facet {
 
     /**
      * How a part's paint takes the light: soft and round, lumpy stone, a light that shines in one flat tone, or sheer (a
@@ -199,6 +199,50 @@ public sealed interface BeingPart permits BeingPart.Ball, BeingPart.Limb, BeingP
         public Mark squashed(double height, double width) {
             return new Mark(this.path.stream().map(point -> point.squashed(height, width)).toList(), this.normal, this.width,
                     this.color);
+        }
+    }
+
+    /**
+     * A flat face of cut stone round {@code corners}, all of one tone by how it faces the light, or of one bright tone if
+     * it {@code shines}. It shows only its outer side, which its corners turn round as the first three do.
+     */
+    record Facet(List<BeingPoint> corners, Color color, boolean shines) implements BeingPart {
+
+        public Facet {
+            corners = List.copyOf(corners);
+        }
+
+        @Override
+        public Facet turned(double cos, double sin, double by) {
+            return new Facet(this.corners.stream().map(point -> point.turned(cos, sin, by)).toList(), this.color, this.shines);
+        }
+
+        @Override
+        public Facet squashed(double height, double width) {
+            return new Facet(this.corners.stream().map(point -> point.squashed(height, width)).toList(), this.color,
+                    this.shines);
+        }
+
+        public BeingPoint middle() {
+            double x = 0;
+            double y = 0;
+            double z = 0;
+            for (BeingPoint corner : this.corners) {
+                x += corner.x() / this.corners.size();
+                y += corner.y() / this.corners.size();
+                z += corner.z() / this.corners.size();
+            }
+            return new BeingPoint(x, y, z);
+        }
+
+        /** The way its outer side faces. */
+        public BeingPoint normal() {
+            BeingPoint a = this.corners.get(0);
+            BeingPoint b = this.corners.get(1);
+            BeingPoint c = this.corners.get(2);
+            return new BeingPoint((b.y() - a.y()) * (c.z() - a.z()) - (b.z() - a.z()) * (c.y() - a.y()),
+                    (b.z() - a.z()) * (c.x() - a.x()) - (b.x() - a.x()) * (c.z() - a.z()),
+                    (b.x() - a.x()) * (c.y() - a.y()) - (b.y() - a.y()) * (c.x() - a.x()));
         }
     }
 }

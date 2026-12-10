@@ -27,6 +27,7 @@ public final class MobStats implements StatView {
     private final BaseStats<EnemyStat> base;
     private final List<Trait> traits;
     private final boolean readsAllies;
+    private final boolean readsEffects;
     private final MobHealth health;
     private final MobCasting casting;
     private final ActiveEffects effects;
@@ -40,7 +41,8 @@ public final class MobStats implements StatView {
     MobStats(BaseStats<EnemyStat> base, List<Trait> traits, MobHealth health, MobCasting casting) {
         this.base = base;
         this.traits = traits;
-        this.readsAllies = traits.stream().anyMatch(Trait::readsAllies);
+        this.readsAllies = traits.stream().anyMatch(trait -> trait.reads().contains(TraitInput.ALLIES));
+        this.readsEffects = traits.stream().anyMatch(trait -> trait.reads().contains(TraitInput.EFFECTS));
         this.health = health;
         this.casting = casting;
         this.effects = new ActiveEffects();
@@ -73,8 +75,12 @@ public final class MobStats implements StatView {
 
     /** What its traits read of it now. */
     TraitContext traitContext() {
-        return new TraitContext(this.health.fraction(), this.alliesNearby, this.alliesOnBoard, this.critsSurvived)
-                .withEffects(this.effects.activeKinds());
+        return this.ownContext().withEffects(this.effects.activeKinds());
+    }
+
+    /** What its traits read of it now but the effects on it. */
+    private TraitContext ownContext() {
+        return new TraitContext(this.health.fraction(), this.alliesNearby, this.alliesOnBoard, this.critsSurvived);
     }
 
     /** Whether any trait reads its allies, near it or on the board, so they are worth counting. */
@@ -114,7 +120,7 @@ public final class MobStats implements StatView {
 
     private void contribute(StatAccumulator<EnemyStat> accumulator) {
         if (!this.traits.isEmpty()) {
-            TraitContext context = this.traitContext();
+            TraitContext context = this.readsEffects ? this.traitContext() : this.ownContext();
             for (Trait trait : this.traits) {
                 trait.modifiers(context).applyTo(accumulator);
             }

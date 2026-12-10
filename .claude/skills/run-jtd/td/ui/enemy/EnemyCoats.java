@@ -55,6 +55,7 @@ public final class EnemyCoats {
             case BeingPart.Veil veil -> veil.color();
             case BeingPart.Halo halo -> halo.color();
             case BeingPart.Mark mark -> mark.color();
+            case BeingPart.Facet facet -> facet.color();
         };
     }
 

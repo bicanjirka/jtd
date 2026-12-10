@@ -29,6 +29,8 @@ final class EnemyTermPictograms {
             Map.entry("trait.unstoppable", "=effect.unyielding"),
             // Tempered: a crack that has closed
             Map.entry("trait.tempered", "F M12 2.6L19.4 7V17L12 21.4L4.6 17V7Z ; K M12.8 5.4L10.6 11.2L13.4 12.6L11.2 18.6"),
+            // Crust: plates of rock parted by a seam
+            Map.entry("trait.crust", "F M10.6 2.8L4.4 6.2L2.8 13L9 14.4L12.2 9.2Z M13.6 3L19.8 6.6L21.2 12.4L16 13.6L14 9Z M12.8 11.6L15 15.6L20 15.6L16.6 20.6L10.2 21.4L8.6 17Z M6.8 16.2L3.8 15.6L7 20Z"),
             // Brace
             Map.entry("ability.brace", "F M12 2.5L20 5.5V11C20 16 16.5 19.8 12 21.5C7.5 19.8 4 16 4 11V5.5Z ; K M10.8 6.4H13.2V13.2H10.8Z ; K O12 16.4 1.4"),
             // Bulwark
@@ -112,6 +114,8 @@ final class EnemyTermPictograms {
             Map.entry("ability.spell_ward", "S O12 12 9.6 ; F M12 6.4L16.6 8.2V11.4C16.6 14.4 14.6 16.6 12 17.6C9.4 16.6 7.4 14.4 7.4 11.4V8.2Z ; K M12 8.6L12.8 10.8L15 11.6L12.8 12.4L12 14.6L11.2 12.4L9 11.6L11.2 10.8Z"),
             // Last Stand
             Map.entry("ability.last_stand", "=effect.unyielding"),
+            // Eruption: a cone throwing out its core
+            Map.entry("ability.eruption", "F M8.8 12.4H15.2L21.6 21.4H2.4Z ; S M12 9.8V2.6 M9 9.4L5.6 4.4 M15 9.4L18.4 4.4"),
             Map.entry("ability.hatch", "F M5.2 14L7.6 12L9.8 14.4L12 11.8L14.2 14.4L16.4 12L18.8 14C18.8 18.2 15.8 21.4 12 21.4C8.2 21.4 5.2 18.2 5.2 14Z ; F M6.6 8.8L8.8 7L11.2 9.4L13.4 7L15.6 8.8C14.8 5 13 2.2 11.2 2.2C9.2 2.2 7.4 4.6 6.6 8.8Z"),
             // Reforge
             Map.entry("ability.reforge", "F M12 2.2C10.4 4.6 8.6 6.6 8.6 8.6A3.4 3.4 0 0 0 15.4 8.6C15.4 6.6 13.6 4.6 12 2.2Z ; F M3 13.2H21V15.6H16.4L18 20.4H6L7.6 15.6H3Z"),

@@ -55,6 +55,10 @@ public final class BeingPainter {
     private static final double MARK_SEEN = 0.08;
     /** A mark is sorted just in front of the nearest point it is painted through, so its own surface never covers it. */
     private static final double MARK_LEAD = 0.05;
+    /** The way to the light from a facet, and how squarely one facing it shows the stone's own tone. */
+    private static final BeingPoint FACET_LIGHT = new BeingPoint(-0.6, -0.1, 0.75);
+    private static final double FACET_BODY = 0.45;
+    private static final float FACET_EDGE = 0.5f;
 
     private BeingPainter() {
     }
@@ -91,6 +95,7 @@ public final class BeingPainter {
                         mass.seed(), light);
                 case BeingPart.Veil veil -> veil(g, mass.outline(), veil, radius);
                 case BeingPart.Mark mark -> mark(g, mark, radius);
+                case BeingPart.Facet facet -> facet(g, facet, mass.outline(), light);
                 case BeingPart.Halo _ -> {
                 }
             }
@@ -99,7 +104,8 @@ public final class BeingPainter {
             switch (mass.part()) {
                 case BeingPart.Halo halo -> glow(g, halo.at().x() * radius, halo.at().screenY() * radius, halo.radius() * radius,
                         halo.color(), halo.alpha());
-                case BeingPart.Ball _, BeingPart.Limb _, BeingPart.Plate _, BeingPart.Veil _, BeingPart.Mark _ -> {
+                case BeingPart.Ball _, BeingPart.Limb _, BeingPart.Plate _, BeingPart.Veil _, BeingPart.Mark _,
+                     BeingPart.Facet _ -> {
                 }
             }
         }
@@ -145,7 +151,8 @@ public final class BeingPainter {
                     reach.add(new Rectangle2D.Double(halo.at().x() * radius - out, halo.at().screenY() * radius - out, out * 2,
                             out * 2));
                 }
-                case BeingPart.Ball _, BeingPart.Limb _, BeingPart.Plate _, BeingPart.Veil _, BeingPart.Mark _ -> {
+                case BeingPart.Ball _, BeingPart.Limb _, BeingPart.Plate _, BeingPart.Veil _, BeingPart.Mark _,
+                     BeingPart.Facet _ -> {
                 }
             }
         }
@@ -180,6 +187,7 @@ public final class BeingPainter {
             case BeingPart.Halo halo -> halo.at().y() + halo.at().z();
             case BeingPart.Mark mark -> mark.path().stream().mapToDouble(point -> point.y() + point.z()).max().orElse(0)
                     + MARK_LEAD;
+            case BeingPart.Facet facet -> facet.middle().y() + facet.middle().z();
         };
     }
 
@@ -359,6 +367,27 @@ public final class BeingPainter {
         g.setColor(mark.color());
         g.setStroke(new BasicStroke((float) Math.max(0.5, mark.width() * radius), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g.draw(line);
+    }
+
+    /** A flat face in one tone, the lighter the squarer it faces the light, while it is turned to the eye. */
+    private static void facet(Graphics2D g, BeingPart.Facet facet, Shape outline, SceneLight light) {
+        BeingPoint normal = facet.normal();
+        if (normal.y() * LIFT + normal.z() <= 0) {
+            return;
+        }
+        Color tone = facet.color();
+        if (!facet.shines()) {
+            double lit = (normal.x() * FACET_LIGHT.x() + normal.y() * FACET_LIGHT.y() + normal.z() * FACET_LIGHT.z())
+                    / (normal.length() * FACET_LIGHT.length());
+            Tones tones = light.on(Tones.of(tone));
+            tone = lit > FACET_BODY ? mix(tone, tones.highlight(), (lit - FACET_BODY) / (1 - FACET_BODY))
+                    : mix(tone, tones.shade(), FACET_BODY - lit);
+        }
+        g.setColor(tone);
+        g.fill(outline);
+        // Closes the hairline two faces that meet would leave between them.
+        g.setStroke(new BasicStroke(FACET_EDGE, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.draw(outline);
     }
 
     /**

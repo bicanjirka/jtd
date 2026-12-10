@@ -66,6 +66,11 @@ public final class MobPhase {
         return this.turnShare() < PhaseTurn.BREAK_SHARE ? this.before : this.reached;
     }
 
+    /** Whether it gathers itself for a later phase, which does not show yet. */
+    boolean isGathering() {
+        return this.shown() != this.reached;
+    }
+
     /** How far it is through the turn into its phase, 0 to 1; 1 once it is through. */
     public float turnShare() {
         return this.turning.isPresent() ? this.turning.get().share() : 1f;

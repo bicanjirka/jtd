@@ -8,6 +8,7 @@ import td.util.ThreadConfined;
 
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
+import java.util.Set;
 
 /**
  * How one mob appears between the last tick and this one: where it stood a tick ago, its heading and stride, and the
@@ -36,6 +37,14 @@ public final class MobAppearance {
     /** Which phase of its fight it shows, if it is a boss. */
     public MobPhase phase() {
         return this.life.phase();
+    }
+
+    /**
+     * The kinds of effect it shows: while it gathers itself for a later phase those it had as the turn began, so what
+     * the phase did to them shows as it breaks into it.
+     */
+    public Set<EffectKind> effects() {
+        return this.phase().isGathering() ? this.moments.lastObserved() : this.effects.live().activeKinds();
     }
 
     /** Where it stood as of the previous tick, the interpolation source; where it stands now at spawn. */

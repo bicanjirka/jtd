@@ -8,7 +8,7 @@ import java.util.Set;
  * Per-mob inputs a shared {@link Trait} instance computes against.
  *
  * @param alliesNearby  how many other enemies stand within {@link #ALLY_REACH_CELLS} of it; counted only for a mob
- *                      with a trait that {@link Trait#readsAllies() reads it}, so {@code 0} for every other
+ *                      with a trait that {@link Trait#reads() reads it}, so {@code 0} for every other
  * @param alliesOnBoard how many other enemies are on the board, wherever they stand; counted on the same terms
  * @param critsSurvived how many crits have landed on it without killing it
  * @param effects       the kinds of effect on it

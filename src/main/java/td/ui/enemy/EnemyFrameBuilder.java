@@ -439,7 +439,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
         float y = lerp(mob.appearance().prevY(), mob.getY(), this.interpolationAlpha);
         this.foot = y;
         float visibility = 1f - EnemyBadgeFrameBuilder.cloakProgress(mob, this.gameTime);
-        Set<EffectKind> active = mob.activeEffectKinds();
+        Set<EffectKind> active = mob.appearance().effects();
         BodyExtent extent = EnemyExtents.of(look, EnemyBodyFrameBuilder.rankOf(mob.getRank()));
         float reach = scale * extent.reach();
         // What wraps the body, or bursts from it, is centred on its art, which may stand above its point.

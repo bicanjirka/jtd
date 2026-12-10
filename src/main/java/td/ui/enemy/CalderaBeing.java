@@ -1,15 +1,52 @@
 package td.ui.enemy;
 
 import td.ui.being.Being;
+import td.ui.being.BeingPainter;
 import td.ui.being.BeingSketch;
-import td.ui.being.Face;
+import td.ui.enemy.CalderaPoses.Crust;
 import td.ui.render.EnemyLook;
 
 import java.awt.Color;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
-/** The Magma's boss, the Caldera: a squat mound of rock on four legs, with a core that glows. */
+/**
+ * The Magma's boss, the Caldera: a volcano on four legs, plates of black rock over a molten core that shows in the seams
+ * between them and in the crater. Chill dulls the seams and greys the rock; a freeze parts the plates over a core that
+ * blazes. Once it has erupted half the plates are gone.
+ */
 final class CalderaBeing {
+
+    private static final int SIDES = 7;
+    /** The corners of its plates are cut unevenly: how far each is turned, as a share of a side. */
+    private static final double[] UNEVEN = {0, 0.14, -0.1, 0.06, -0.16, 0.12, -0.05};
+    /** The mound's foot, waist and lip: how high and how wide. */
+    private static final double[][] MOUND = {{0.22, 1.08}, {0.95, 0.9}, {1.5, 0.5}};
+    /** How wide its core is beside the mound. */
+    private static final double CORE = 0.9;
+    private static final double BACK = -0.12;
+    private static final Color ASH = new Color(58, 46, 46);
+
+    /** The plates the eruption leaves it, in the lower ring and in the upper. */
+    private static final Set<Integer> LEFT_LOW = Set.of(0, 1, 3, 4, 6);
+    private static final Set<Integer> LEFT_HIGH = Set.of(0, 4);
+
+    /** Its core as a state of the crust shows it: in the seams, in the crater, and how far it lights the air. */
+    private record Molten(Color seam, Color crater, double halo) {
+    }
+
+    /** How a state of the crust looks: its rock, its core, and how far apart its plates are. */
+    private record Shell(Color rock, Color lit, Molten molten, double gap) {
+    }
+
+    private static final Map<Crust, Shell> SHELLS = Map.of(
+            Crust.WARM, new Shell(new Color(52, 42, 46), new Color(40, 32, 36),
+                    new Molten(new Color(255, 118, 34), new Color(255, 190, 84), 0.4), 0.07),
+            Crust.CHILLED, new Shell(new Color(104, 124, 146), new Color(84, 102, 126),
+                    new Molten(new Color(150, 48, 38), new Color(196, 82, 52), 0.12), 0.045),
+            Crust.FROZEN, new Shell(new Color(150, 184, 214), new Color(120, 154, 190),
+                    new Molten(new Color(255, 140, 20), new Color(255, 214, 120), 0.7), 0.2));
 
     private CalderaBeing() {
     }
@@ -19,17 +56,71 @@ final class CalderaBeing {
     }
 
     private static Being drawn(BeingPose pose) {
+        CalderaPoses worn = CalderaPoses.numbered(pose.phase());
+        Shell shell = SHELLS.get(worn.crust());
         double step = pose.step();
-        Color rock = new Color(92, 46, 42);
-        Color glow = new Color(255, 140, 56);
+        double gone = pose.death();
         BeingSketch b = new BeingSketch();
         for (int side = -1; side <= 1; side += 2) {
-            b.ball(0.5 + 0.14 * step * side, side * 0.66, 0.2, 0.28, rock)
-                    .ball(-0.5 - 0.14 * step * side, side * 0.66, 0.2, 0.28, rock);
+            b.crag(0.62 + 0.16 * step * side, side * 0.78, 0, 0.3, 0.56, 0.2, 5, shell.lit())
+                    .crag(-0.8 - 0.16 * step * side, side * 0.72, 0, 0.3, 0.56, 0.2, 5, shell.lit());
         }
-        return b.stone(-0.1, 0, 0.72, 0.9, rock)
-                .lamp(-0.1, 0, 1.5, 0.26, glow)
-                .head(0.78, 0, 0.72, 0.4, rock, Face.bare(Face.Eyes.glowing(0.12, 0.4, 0.3, glow)))
-                .shadow(1.05).sinking(pose.death());
+        b.crag(1.02, 0, 0.26, 0.4, 0.86, 0.26, 5, shell.rock());
+        Color eye = BeingPainter.mix(shell.molten().crater(), ASH, gone);
+        for (int side = -1; side <= 1; side += 2) {
+            b.lamp(1.28, side * 0.17, 0.72, 0.09, eye);
+        }
+        core(b, shell, worn.erupted(), gone);
+        for (int i = 0; i < SIDES; i++) {
+            if (!worn.erupted() || LEFT_LOW.contains(i)) {
+                plate(b, shell, i, 0, shell.rock());
+            }
+            if (!worn.erupted() || LEFT_HIGH.contains(i)) {
+                plate(b, shell, i, 1, i % 2 == 0 ? shell.lit() : shell.rock());
+            }
+        }
+        if (gone == 0) {
+            double blaze = shell.molten().halo() + (worn.erupted() ? 0.3 : 0);
+            b.halo(BACK, 0, 1.3, worn.erupted() ? 1.5 : 1.1, shell.molten().seam(), Math.min(0.8, blaze));
+        }
+        return b.shadow(1.15).sinking(gone);
+    }
+
+    /** The molten core under the plates: what shows of it between them is the seams. */
+    private static void core(BeingSketch b, Shell shell, boolean bare, double gone) {
+        Color seam = BeingPainter.mix(shell.molten().seam(), ASH, gone);
+        Color crater = BeingPainter.mix(shell.molten().crater(), ASH, gone);
+        double[][] lip = new double[SIDES][];
+        for (int i = 0; i < SIDES; i++) {
+            lip[i] = corner(i, MOUND[2], CORE, 0);
+            for (int level = 0; level < 2; level++) {
+                Color tone = bare && level == 1 ? BeingPainter.mix(seam, crater, i % 2 == 0 ? 0.35 : 0.6) : seam;
+                b.facet(tone, true, BACK, 0, MOUND[0][0], List.of(corner(i, MOUND[level], CORE, 0),
+                        corner(i + 1, MOUND[level], CORE, 0), corner(i + 1, MOUND[level + 1], CORE, 0),
+                        corner(i, MOUND[level + 1], CORE, 0)));
+            }
+        }
+        b.facet(crater, true, BACK, 0, 0, List.of(lip));
+    }
+
+    /** The plate on side {@code i} of the mound, the lower ring of them ({@code level} 0) or the upper. */
+    private static void plate(BeingSketch b, Shell shell, int i, int level, Color rock) {
+        double out = 1 + shell.gap() / 2;
+        double gap = shell.gap();
+        double[] low = between(MOUND[level], MOUND[level + 1], level == 0 ? 0 : gap * 0.6);
+        double[] high = between(MOUND[level], MOUND[level + 1], level == 0 ? 1 - gap * 0.6 : 1);
+        b.facet(rock, false, BACK, 0, MOUND[0][0], List.of(corner(i, low, out, gap), corner(i + 1, low, out, -gap),
+                corner(i + 1, high, out, -gap), corner(i, high, out, gap)));
+    }
+
+    private static double[] between(double[] low, double[] high, double share) {
+        return new double[] {low[0] + (high[0] - low[0]) * share, low[1] + (high[1] - low[1]) * share};
+    }
+
+    /** The {@code i}th corner of a ring {@code ring[0]} high and {@code ring[1]} wide, grown {@code by}, set in by {@code gap} sides. */
+    private static double[] corner(int i, double[] ring, double by, double gap) {
+        double angle = 2 * Math.PI * (i + UNEVEN[i % SIDES] + gap) / SIDES;
+        double r = ring[1] * by;
+        return new double[] {BACK + r * Math.cos(angle), r * Math.sin(angle), ring[0] * by};
     }
 }

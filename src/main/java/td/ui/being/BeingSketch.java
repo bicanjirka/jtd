@@ -4,6 +4,7 @@ import td.util.ThreadConfined;
 
 import java.awt.Color;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -20,7 +21,7 @@ import java.util.function.Consumer;
  *
  * <p>A tower's work adds the masses of stone and craft: {@link #stoneLimb}, {@link #drum} and {@link #block} are solid;
  * {@link #glass} is a see-through ball that holds what is inside it;
- * {@link #shard} is a crystal of one to three facets. {@link #turned} builds a part along {@code +x} and turns it,
+ * {@link #shard} is a crystal of one to three facets, {@link #facet} a flat face of cut stone and {@link #crag} a block of it. {@link #turned} builds a part along {@code +x} and turns it,
  * {@link #upright} stretches a token's heights so it stands true on screen, and {@link #grow} makes a tier's work larger.
  */
 @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
@@ -159,6 +160,41 @@ public final class BeingSketch {
             points.add(at(path[i], path[i + 1], path[i + 2]));
         }
         return this.add(new BeingPart.Mark(points, vector(normal[0], normal[1], normal[2]), width, color));
+    }
+
+    /**
+     * A flat face of cut stone through {@code corners} ({@code x, y, z} each), whose outer side is the one turned away
+     * from {@code (fromX, fromY, fromZ)}; one that {@code shines} is a light.
+     */
+    public BeingSketch facet(Color color, boolean shines, double fromX, double fromY, double fromZ, List<double[]> corners) {
+        List<BeingPoint> points = new ArrayList<>(corners.stream().map(corner -> at(corner[0], corner[1], corner[2])).toList());
+        BeingPart.Facet facet = new BeingPart.Facet(points, color, shines);
+        BeingPoint from = at(fromX, fromY, fromZ);
+        BeingPoint middle = facet.middle();
+        BeingPoint normal = facet.normal();
+        if (normal.x() * (middle.x() - from.x()) + normal.y() * (middle.y() - from.y()) + normal.z() * (middle.z() - from.z()) < 0) {
+            Collections.reverse(points);
+            return this.add(new BeingPart.Facet(points, color, shines));
+        }
+        return this.add(facet);
+    }
+
+    /**
+     * A block of cut stone of {@code sides} walls round a flat top: from {@code z0}, {@code r0} wide, up to {@code z1},
+     * {@code r1} wide there.
+     */
+    public BeingSketch crag(double x, double y, double z0, double r0, double z1, double r1, int sides, Color color) {
+        List<double[]> top = new ArrayList<>();
+        for (int i = 0; i < sides; i++) {
+            double a = 2 * Math.PI * (i + 0.5) / sides;
+            double b = 2 * Math.PI * (i + 1.5) / sides;
+            top.add(new double[] {x + r1 * Math.cos(a), y + r1 * Math.sin(a), z1});
+            this.facet(color, false, x, y, (z0 + z1) / 2, List.of(
+                    new double[] {x + r0 * Math.cos(a), y + r0 * Math.sin(a), z0},
+                    new double[] {x + r0 * Math.cos(b), y + r0 * Math.sin(b), z0},
+                    new double[] {x + r1 * Math.cos(b), y + r1 * Math.sin(b), z1}, top.get(i)));
+        }
+        return this.facet(color, false, x, y, z0, top);
     }
 
     /** The soft halo round a light, {@code radius} wide and {@code alpha} strong at its middle. */
@@ -313,6 +349,8 @@ public final class BeingSketch {
             case BeingPart.Halo h -> new BeingPart.Halo(grown(h.at(), by, base), h.radius(), h.color(), h.alpha());
             case BeingPart.Mark m -> new BeingPart.Mark(m.path().stream().map(point -> grown(point, by, base)).toList(),
                     m.normal(), m.width() * by, m.color());
+            case BeingPart.Facet f -> new BeingPart.Facet(f.corners().stream().map(point -> grown(point, by, base)).toList(),
+                    f.color(), f.shines());
         };
     }
 

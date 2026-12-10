@@ -7,7 +7,7 @@ package td.ui.render;
  * @param cloakProgress  from 0 (solid) to 1 (cloaked)
  * @param walked         how far it has walked, in board pixels, which sets where it is in its stride
  * @param cast           how far its cast has wound up, from 0 (not casting) to 1
- * @param phase          the phase of its fight a boss has reached, the first 0
+ * @param phase          the phase of its fight a boss shows, the first 0, or as its body counts them
  */
 public record EnemyBodyDraw(EnemyLook look, float x, float y, double headingRadians, float scale,
                             float cloakProgress, RankLook rank, float walked, float cast, int phase) implements EnemyDraw {

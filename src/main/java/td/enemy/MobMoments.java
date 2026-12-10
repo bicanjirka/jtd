@@ -94,6 +94,11 @@ public final class MobMoments {
         }
     }
 
+    /** The kinds it had at the last {@link #observeEffects}. */
+    Set<EffectKind> lastObserved() {
+        return this.effects.lastActive();
+    }
+
     /** {@code kinds} ordered by the tick each was last gained, oldest first, ties in kind order. */
     List<EffectKind> inGainedOrder(Collection<EffectKind> kinds) {
         return this.effects.inGainedOrder(kinds);

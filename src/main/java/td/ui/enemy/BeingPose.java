@@ -5,7 +5,7 @@ import td.ui.render.RankLook;
 /**
  * What a being's design draws it from: its rank, where it is in its stride ({@code gait}, 0 to 1 for one full stride),
  * how far a cast has wound up ({@code cast}, 0 to 1), how far gone it is ({@code death}, 0 alive to 1 gone) and the phase
- * a boss has fought its way to ({@code phase}, the first 0).
+ * a boss has fought its way to ({@code phase}, the first 0, or as its body counts them).
  */
 record BeingPose(RankLook rank, double gait, double cast, double death, int phase) {
 

@@ -587,6 +587,7 @@ freezes one tower at first and one more for each quarter of health lost, up to f
 Cold is what opens it, to crits most of all.
 
 - **II**, at half health: it erupts, which takes any chill and freeze off it and Dazes it for 9 s.
+- ✅ Built (2026-12-10) as set out here, and not played yet.
 
 #### Golem
 
@@ -811,7 +812,10 @@ Everything here is how it is built, not what is agreed.
   blaze of its fall. A boss adds a row of colours to `BossArt.LIGHTS`, and describes what is its own (the Monolith's slabs)
   in a `BossBody` listed in `BossFrameBuilder`.
 - **A body by phase:** `BeingPose.phase` reaches the being's design, so a phase may be another body. It also keys the
-  kept pictures: each phase costs a whole new set, painted when first seen.
+  kept pictures: each phase costs a whole new set, painted when first seen. A body that changes with more than the
+  phase numbers its own (`BossBody.wears`, the Caldera's crust).
+- **What a phase does to its boss shows at the break:** effects are drawn from `MobAppearance.effects()`, which through
+  the first half of the turn holds those it had as the turn began.
 
 **What the next bosses will need of it**
 

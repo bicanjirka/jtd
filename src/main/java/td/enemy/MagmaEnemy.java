@@ -2,6 +2,8 @@ package td.enemy;
 
 import td.board.BoardMood;
 import td.board.Darkness;
+import td.effect.Cleanse;
+import td.effect.DazeTemplate;
 import td.effect.EffectKind;
 import td.effect.SpellproofTemplate;
 import td.effect.UnyieldingTemplate;
@@ -16,13 +18,16 @@ import java.util.List;
  * against hits, crits and debuffs for a while, and it leaves pools of molten rock behind it that mend whatever stands in
  * them, until it is too hurt to keep up. As a Champion Soulfire cannot burn it, it keeps its ward to itself, and its
  * pools run hotter and longer and harden what stands in them against magic. Its boss is the Caldera, at half a
- * Champion's pace, without pools and last stand.
+ * Champion's pace, without pools and last stand: cold alone opens its crust, and it erupts once on its way down, which
+ * throws the cold off and Dazes it.
  */
 final class MagmaEnemy {
 
     private static final float POOL_INTERVAL_SECONDS = 1.5f;
     private static final float POOL_LIFETIME_SECONDS = 5f;
     private static final float LAST_STAND_SECONDS = 10f;
+    /** Its boss stands Dazed for a quarter longer, at its tenacity. */
+    private static final float ERUPTION_DAZE_SECONDS = 7.2f;
     private static final float SPELL_WARD_RADIUS_CELLS = 3.75f;
 
     private MagmaEnemy() {
@@ -60,8 +65,12 @@ final class MagmaEnemy {
                         .withArchetype(BodyArchetype.CALDERA)
                         .withHealthAndPrice(15_000, 110)
                         .withBaseSpeed(0.365f)
+                        .withStats(0f, 0f, 4f, 2f, 10f, -25f, 5f, 20f)
+                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(
+                                new CrustTrait(CrustTrait.Layer.of(900f, 90f), CrustTrait.Layer.of(450f, 45f)))))
                         .withoutAbility("pool")
                         .withoutAbility("lastStand")
+                        .withAdditionalAbilities(eruption())
                         .withPhases(Phases.startingIn(BoardMood.dark(Darkness.DIM))
                                 .thenAtHealth(0.5f, BoardMood.dark(Darkness.BLACK))))
                 .build());
@@ -97,5 +106,14 @@ final class MagmaEnemy {
                 new ApplyEffectAction(
                         new UnyieldingTemplate(Math.round(LAST_STAND_SECONDS * TickRate.TICKS_PER_SECOND)),
                         new SelfTarget())).withCast(CastTime.walking(10)));
+    }
+
+    /** As its boss's second phase begins: the cold is thrown off it, and it stands Dazed. */
+    private static List<IdentifiedAbility> eruption() {
+        return List.of(
+                IdentifiedAbility.anonymous(new Ability(AbilityTerm.ERUPTION, new PhaseBeganTrigger(1),
+                        new CleanseAction(new SelfTarget(), Cleanse.cold()))),
+                IdentifiedAbility.anonymous(new Ability(AbilityTerm.ERUPTION, new PhaseBeganTrigger(1), new ApplyEffectAction(
+                        new DazeTemplate(Math.round(ERUPTION_DAZE_SECONDS * TickRate.TICKS_PER_SECOND)), new SelfTarget()))));
     }
 }

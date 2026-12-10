@@ -42,6 +42,7 @@ public record Being(List<BeingPart> parts, double hover, double shadow) {
             // A halo is light, not body: nothing measures round it.
             case BeingPart.Halo _ -> List.of();
             case BeingPart.Mark mark -> mark.path();
+            case BeingPart.Facet facet -> facet.corners();
         };
     }
 
@@ -51,7 +52,7 @@ public record Being(List<BeingPart> parts, double hover, double shadow) {
             case BeingPart.Limb limb when limb.upright() -> Math.max(limb.fromRadius(), limb.toRadius())
                     + Math.hypot(limb.to().x() - limb.from().x(), limb.to().y() - limb.from().y()) / 2;
             case BeingPart.Limb limb -> Math.max(limb.fromRadius(), limb.toRadius());
-            case BeingPart.Plate _, BeingPart.Veil _, BeingPart.Halo _, BeingPart.Mark _ -> 0;
+            case BeingPart.Plate _, BeingPart.Veil _, BeingPart.Halo _, BeingPart.Mark _, BeingPart.Facet _ -> 0;
         };
     }
 

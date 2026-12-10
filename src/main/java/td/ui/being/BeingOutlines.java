@@ -31,6 +31,7 @@ final class BeingOutlines {
             case BeingPart.Limb limb -> limbOutline(limb, radius);
             case BeingPart.Plate plate -> ovalOutline(plate.middle(), plate.across(), plate.up(), plate.squareness(), radius);
             case BeingPart.Veil veil -> ovalOutline(veil.middle(), veil.across(), veil.up(), 1, radius);
+            case BeingPart.Facet facet -> facetOutline(facet, radius);
             case BeingPart.Halo _, BeingPart.Mark _ -> null;
         };
     }
@@ -97,6 +98,23 @@ final class BeingOutlines {
             points.add(new double[] {px * radius, (py - BeingPainter.LIFT * pz) * radius});
         }
         return smooth(points);
+    }
+
+    private static Shape facetOutline(BeingPart.Facet facet, double radius) {
+        List<double[]> points = new ArrayList<>(facet.corners().size());
+        for (BeingPoint corner : facet.corners()) {
+            points.add(new double[] {corner.x() * radius, corner.screenY() * radius});
+        }
+        Path2D.Double path = new Path2D.Double(Path2D.WIND_NON_ZERO);
+        for (double[] point : clockwise(points)) {
+            if (path.getCurrentPoint() == null) {
+                path.moveTo(point[0], point[1]);
+            } else {
+                path.lineTo(point[0], point[1]);
+            }
+        }
+        path.closePath();
+        return path;
     }
 
     /** A closed curve through the middles of a ring of points, rounding every corner, always wound the same way. */

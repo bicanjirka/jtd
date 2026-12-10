@@ -50,6 +50,19 @@ class CleanseTest {
     }
 
     @Test
+    void liftingTheColdLeavesWhateverElseHoldsTheCarrier() {
+        ActiveEffects effects = new ActiveEffects();
+        effects.apply(Effect.chill(0.3f, TICKS, DamageSink.none()));
+        effects.apply(Effect.freeze(TICKS, DamageSink.none()));
+        effects.apply(Effect.silenced(TICKS, DamageSink.none()));
+        effects.apply(Effect.sundered(2));
+
+        effects.lift(Cleanse.cold());
+
+        assertThat(effects.activeKinds()).containsExactlyInAnyOrder(EffectKind.SILENCED, EffectKind.SUNDERED);
+    }
+
+    @Test
     void liftingFromACleanCarrierChangesNothing() {
         ActiveEffects effects = new ActiveEffects();
         effects.apply(Effect.sprinting(TICKS, DamageSink.none()));

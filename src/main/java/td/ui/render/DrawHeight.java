@@ -44,6 +44,12 @@ enum DrawHeight {
             case BlastDraw blast -> blast.look() == BlastLook.NUKE ? HIGH_AIR : LOW_AIR;
             case FlockDraw _, MissileDraw _, SmokeDraw _, ThunderboltDraw _ -> HIGH_AIR;
             case DamageNumberDraw _ -> NUMBER;
+            case CalderaDraw caldera -> switch (caldera.piece()) {
+                case FISSURES -> GROUND;
+                case SMOKE -> STANDING;
+                case CORE -> LOW_AIR;
+                case RAYS, ERUPTION -> HIGH_AIR;
+            };
         };
     }
 }

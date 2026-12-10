@@ -11,13 +11,12 @@ import java.util.Set;
 
 /**
  * Per mob, the tick each {@link EffectKind} was last gained or lost, diffed between calls.
- * Remembers when the active set changed, not what it is.
  */
 public final class EffectTransitions {
 
     private final Map<EffectKind, Integer> gainedTick = new EnumMap<>(EffectKind.class);
     private final Map<EffectKind, Integer> lostTick = new EnumMap<>(EffectKind.class);
-    private final Set<EffectKind> previouslyActive = EnumSet.noneOf(EffectKind.class);
+    private final EnumSet<EffectKind> previouslyActive = EnumSet.noneOf(EffectKind.class);
 
     /**
      * Records {@code gameTime} for every kind that appeared or disappeared since the last call.
@@ -36,6 +35,11 @@ public final class EffectTransitions {
         }
         this.previouslyActive.clear();
         this.previouslyActive.addAll(nowActive);
+    }
+
+    /** The kinds active at the last call. */
+    public Set<EffectKind> lastActive() {
+        return EnumSet.copyOf(this.previouslyActive);
     }
 
     /** {@code kinds} ordered by the tick each was last gained, oldest first, ties in kind order. */

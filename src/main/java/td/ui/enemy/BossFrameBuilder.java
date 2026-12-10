@@ -22,7 +22,8 @@ import java.util.Map;
 final class BossFrameBuilder {
 
     /** The bosses with something of their own round them. */
-    private static final Map<EnemyLook, BossBody> BODIES = Map.of(EnemyLook.MONOLITH, new MonolithFrameBuilder());
+    private static final Map<EnemyLook, BossBody> BODIES = Map.of(EnemyLook.MONOLITH, new MonolithFrameBuilder(),
+            EnemyLook.CALDERA, new CalderaFrameBuilder());
 
     private static final int WAVE_TICKS = MomentLength.SLOW.ticks();
     /** A moment's second wave leaves this much later. */
@@ -109,6 +110,11 @@ final class BossFrameBuilder {
             return List.of();
         }
         return this.body().before(this.fight, at, footY);
+    }
+
+    /** Which of its bodies an enemy of {@code look} wears. */
+    static int wears(DefinedEnemyMob mob, EnemyLook look) {
+        return BODIES.getOrDefault(look, BossBody.BARE).wears(mob);
     }
 
     private BossBody body() {

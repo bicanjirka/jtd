@@ -6,6 +6,8 @@ import td.stat.StatModifiers;
 import td.term.TermNumbers;
 import td.term.TermText;
 
+import java.util.Set;
+
 /**
  * Armor and magic resist for every ally standing near it, up to {@code mostAllies} of them: a pack is hard to wear
  * down, and one picked off alone is not.
@@ -23,8 +25,8 @@ public record HivemindTrait(float resistPerAlly, int mostAllies) implements Trai
     }
 
     @Override
-    public boolean readsAllies() {
-        return true;
+    public Set<TraitInput> reads() {
+        return Set.of(TraitInput.ALLIES);
     }
 
     @Override

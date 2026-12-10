@@ -7,6 +7,7 @@ import td.stat.StatModifiers;
 import td.zone.ZoneKind;
 
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * A passive, always-on modifier of an enemy's stats. Every method defaults to no effect, so an enemy
@@ -38,11 +39,8 @@ public interface Trait extends TraitTemplate {
         return GroundReach.FULL;
     }
 
-    /**
-     * Whether it reads {@link TraitContext#alliesNearby()} or {@link TraitContext#alliesOnBoard()}, which the mob
-     * counts only when a trait asks.
-     */
-    default boolean readsAllies() {
-        return false;
+    /** What of {@link TraitContext} its stats follow that the mob gathers only when a trait asks. */
+    default Set<TraitInput> reads() {
+        return Set.of();
     }
 }

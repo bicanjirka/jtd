@@ -6,6 +6,7 @@ import td.ui.render.BossDraw;
 import td.ui.render.BossLightDraw;
 import td.ui.render.BossSlabsDraw;
 import td.ui.render.BossWaveDraw;
+import td.ui.render.CalderaDraw;
 import td.ui.render.EnemyLook;
 import td.util.ThreadConfined;
 
@@ -47,6 +48,7 @@ final class BossArt {
             case BossLightDraw light -> paintLight(g2, light);
             case BossWaveDraw wave -> paintWave(g2, wave);
             case BossSlabsDraw slabs -> MonolithArt.paint(g2, slabs);
+            case CalderaDraw caldera -> CalderaArt.paint(g2, caldera);
         }
     }
 

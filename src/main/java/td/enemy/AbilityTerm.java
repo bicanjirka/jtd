@@ -55,6 +55,7 @@ public enum AbilityTerm implements Term {
     THUNDERCLAP("Thunderclap", "blinds the towers near it once badly hurt, until the wave is over"),
     SPELL_WARD("Spell Ward", "gives the enemies near it magic resist once badly hurt"),
     LAST_STAND("Last Stand", "turns almost proof against hits, crits and debuffs once nearly dead"),
+    ERUPTION("Eruption", "erupts as a phase of its fight begins, which throws the cold off it and leaves it spent for a while"),
     COMMAND("Command", "lowers the damage the allies near it take"),
     VENGEANCE("Vengeance", "hurries the allies near it on as it dies"),
     TRAILBLAZER("Trailblazer", "once badly hurt, the ground it runs over turns to haste ground behind it until the wave is over"),
