@@ -41,8 +41,8 @@ import java.util.OptionalInt;
 
 /**
  * The Obelisk: a kill box. Every enemy in its field, hidden ones included, takes a little magic damage every tick and
- * the field's drag, whether or not a visible one is there to trigger it, and builds Toll while inside: each stack
- * deepens the drag and makes it take more damage from every source. Toll is the enemy's, so fields that overlap add to
+ * the field's drag, whether or not a visible one is there to trigger it. Once its spec says so it builds Toll on those
+ * inside: each stack deepens the drag and makes it take more damage from every source. Toll is the enemy's, so fields that overlap add to
  * the same stacks and the deeper drag holds. Its worth is how long it holds the enemies and how much harder every
  * tower hits them meanwhile.
  * <p>
@@ -165,7 +165,9 @@ public final class ObeliskTower implements TowerKind {
         boolean past = false;
         for (EnemyMob enemy : inside) {
             int ticksInside = this.fight.visits.merge(enemy, 1, Integer::sum);
-            enemy.holdStacks(EffectKind.TOLL, pace, spec.tollCap());
+            if (spec.tollCap() > 0) {
+                enemy.holdStacks(EffectKind.TOLL, pace, spec.tollCap());
+            }
             this.holdInside(enemy, spec, ticksInside);
             full |= enemy.effectStacks(EffectKind.TOLL) >= ObeliskSpec.TOLL_CAP;
             past |= enemy.effectStacks(EffectKind.TOLL) > ObeliskSpec.TOLL_CAP;

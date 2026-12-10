@@ -9,7 +9,7 @@ import td.tower.targeting.Viewpoint;
  * the Obelisk owns. Each {@code withX} is a copy.
  *
  * @param reach    whom the field touches: everyone inside, hidden enemies included
- * @param tollCap  the Toll stacks the field builds an enemy to
+ * @param tollCap  the Toll stacks the field builds an enemy to; 0 when it builds none
  * @param dragCap  the most of an enemy's speed the field's drag takes
  * @param silences whether an enemy inside is Silenced
  * @param gravity  the Daze an enemy a beat inside takes, once a visit
@@ -20,14 +20,14 @@ import td.tower.targeting.Viewpoint;
 public record ObeliskSpec(Reach reach, int tollCap, float dragCap, boolean silences,
                           GravitySpec gravity, SundialSpec sundial, float knell, StoneLook look) {
 
-    /** The Toll a plain field builds an enemy to, and full Toll, which sets the knell ringing whatever the cap. */
+    /** The Toll a field that builds it builds an enemy to, and full Toll, which sets the knell ringing whatever the cap. */
     public static final int TOLL_CAP = 5;
     /** The most of an enemy's speed a plain field's drag takes. */
     public static final float DRAG_CAP = 0.5f;
 
-    /** The plain stone's field around {@code view}. */
+    /** The plain stone's field around {@code view}: it builds no Toll. */
     public static ObeliskSpec from(Viewpoint view) {
-        return new ObeliskSpec(Reach.everyone(view), TOLL_CAP, DRAG_CAP, false, GravitySpec.none(),
+        return new ObeliskSpec(Reach.everyone(view), 0, DRAG_CAP, false, GravitySpec.none(),
                 SundialSpec.none(), 0f, StoneLook.PLAIN);
     }
 

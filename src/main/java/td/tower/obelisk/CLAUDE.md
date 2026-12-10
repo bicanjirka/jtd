@@ -1,6 +1,6 @@
 # `td.tower.obelisk`
 
-- The field touches `Reach.everyone`; the shadow hits only what can be seen. Toll is held through
+- The field touches `Reach.everyone`; the shadow hits only what can be seen. Toll, which the free Tier I node builds, is held through
   `EffectTaker.holdStacks` every tick an enemy is inside, never counted by the tower, and adds no damage of its own:
   what it scales reads the enemy's stacks.
 - A rule the field holds inside it (drag, Silence, Daze) is an effect refreshed every tick the enemy is inside, never a

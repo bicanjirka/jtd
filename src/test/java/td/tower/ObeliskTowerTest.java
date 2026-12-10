@@ -50,6 +50,11 @@ class ObeliskTowerTest {
         return TowerFixtures.obeliskBringing(this.board, 5, 5, () -> new SpecMechanic(refine));
     }
 
+    /** An Obelisk whose field builds Toll. */
+    private ComposedTower<ObeliskTower> obeliskThatTolls() {
+        return this.obeliskThat(spec -> spec.withTollCap(ObeliskSpec.TOLL_CAP));
+    }
+
     private ComposedTower<ObeliskTower> obeliskWithSundial() {
         return this.obeliskThat(spec -> spec.withSundial(SUNDIAL));
     }
@@ -133,7 +138,7 @@ class ObeliskTowerTest {
 
     @Test
     void anEnemyInsideBuildsAStackOfTollEachPaceUpToTheFieldsCap() {
-        ComposedTower<ObeliskTower> tower = this.obelisk();
+        ComposedTower<ObeliskTower> tower = this.obeliskThatTolls();
         FakeEnemyMob enemy = FakeEnemyMob.at(tower.getX(), tower.getY());
         this.spawn(enemy);
         int pace = Math.round(tower.parts().published().stats().value(TowerStat.TOLL_PACE));
@@ -148,9 +153,9 @@ class ObeliskTowerTest {
 
     @Test
     void aQuickerTollPaceBuildsTheFirstStackSooner() {
-        ComposedTower<ObeliskTower> plain = this.obelisk();
+        ComposedTower<ObeliskTower> plain = this.obeliskThatTolls();
         int pace = Math.round(plain.parts().published().stats().value(TowerStat.TOLL_PACE));
-        ComposedTower<ObeliskTower> quick = TowerFixtures.buffed(TowerFixtures.obelisk(this.board, 12, 12), this.board,
+        ComposedTower<ObeliskTower> quick = TowerFixtures.buffed(this.obeliskThatTolls(), this.board,
                 TowerModifiers.tollPace(-pace / 2));
         FakeEnemyMob enemy = FakeEnemyMob.at(quick.getX(), quick.getY());
         this.spawn(enemy);
@@ -162,8 +167,8 @@ class ObeliskTowerTest {
 
     @Test
     void twoFieldsOverAnEnemyBuildOneTollNotTwo() {
-        ComposedTower<ObeliskTower> first = this.obelisk();
-        ComposedTower<ObeliskTower> second = TowerFixtures.obelisk(this.board, 5, 5);
+        ComposedTower<ObeliskTower> first = this.obeliskThatTolls();
+        ComposedTower<ObeliskTower> second = this.obeliskThatTolls();
         FakeEnemyMob enemy = FakeEnemyMob.at(first.getX(), first.getY());
         this.spawn(enemy);
         int pace = Math.round(first.parts().published().stats().value(TowerStat.TOLL_PACE));
@@ -171,6 +176,25 @@ class ObeliskTowerTest {
         run(1, pace, List.of(first, second), enemy);
 
         assertThat(enemy.effectStacks(EffectKind.TOLL)).isEqualTo(1);
+    }
+
+    @Test
+    void aFieldThatBuildsNoTollLeavesItToTheOneThatDoes() {
+        ComposedTower<ObeliskTower> plain = this.obeliskThat(UnaryOperator.identity());
+        ComposedTower<ObeliskTower> quickButPlain = TowerFixtures.buffed(this.obeliskThat(UnaryOperator.identity()),
+                this.board, TowerModifiers.tollPace(-SECOND / 2));
+        FakeEnemyMob alone = FakeEnemyMob.at(plain.getX(), plain.getY());
+        this.spawn(alone);
+        run(1, 2 * SECOND, List.of(plain), alone);
+        ComposedTower<ObeliskTower> tolls = this.obeliskThatTolls();
+        int pace = Math.round(tolls.parts().published().stats().value(TowerStat.TOLL_PACE));
+        FakeEnemyMob shared = FakeEnemyMob.at(plain.getX(), plain.getY());
+        this.spawn(shared);
+
+        run(1, pace, List.of(quickButPlain, tolls), shared);
+
+        assertThat(alone.effectStacks(EffectKind.TOLL)).isZero();
+        assertThat(shared.effectStacks(EffectKind.TOLL)).isEqualTo(1);
     }
 
     @Test
