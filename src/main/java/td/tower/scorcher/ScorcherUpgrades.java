@@ -45,7 +45,7 @@ public final class ScorcherUpgrades {
             .inTier(3);
     private static final UpgradeNode THERMAL_SHOCK = UpgradeNode.of("scorcher.thermal_shock", "Thermal Shock", 5)
             .inTier(3);
-    private static final UpgradeNode HOT_FLAME_2 = UpgradeNode.of("scorcher.hot_flame_2", "Hot Flame II", 20)
+    private static final UpgradeNode HOT_FLAME_2 = UpgradeNode.of("scorcher.hot_flame_2", "Hot Flame II", 30)
             .withModifiers(TowerModifiers.damage(16f).plus(TowerModifiers.oilUse(8f)))
             .inTier(2);
 
