@@ -6,6 +6,7 @@ import td.ui.paint.KeptPictures;
 import td.ui.paint.SceneLight;
 import td.ui.paint.Tones;
 import td.ui.paint.TowerLooks;
+import td.ui.paint.TowerMarks;
 
 import td.ui.render.EffectLook;
 import td.ui.render.LoadedShell;
@@ -108,9 +109,9 @@ public final class TowerArtGame {
         });
     }
 
-    /** The tower's icon, a cell wide, at the pen's origin. */
+    /** The tower's mark, a cell wide, at the pen's origin. */
     public static void paintIcon(Graphics2D g, TowerLook look) {
-        PICTURES.paint(() -> TowerIcons.paint(g, look, 1));
+        PICTURES.paint(() -> TowerMarks.paint(g, look, 1));
     }
 
     /** The Upgrades panel's thumbnail of a tier: the tower at rest, {@code cell} pixels to a cell, grey when locked. */

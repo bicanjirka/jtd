@@ -173,9 +173,9 @@ Each of these fails `mvn verify` or misleads a player when forgotten:
 After the tower's last step, one look at its Upgrades panel: `td.ui.upgrade.PreviewUpgrades` (headless, `run-jtd`) for the
 layout of every tier and each changed node's sheet; the `Driver` only for what that can't show. Never per step.
 
-The shop button's mark (`TowerIcons`) is drawn apart from the board art and may still show a tower's earlier design:
-check it against the tower on the board in its retune and redraw it in the table's language (a flat silhouette, the
-moving part lighter, a seam). The Burst's and the Mortar's are redrawn; the rest still show their old designs.
+The shop button's mark (`TowerMarks`) is drawn apart from the board art and may still show a tower's earlier design:
+check it against the tower on the board in its retune and redraw it in the table's language (a flat silhouette in
+three tones of the tower's colour).
 
 ## Info texts, once per tower
 
@@ -257,8 +257,8 @@ the tower's `StrategyBuilds` names and `docs/CONTENT.md`; then
   `;`. `TermWordingTest` rejects a plain word that is also a term ("burns").
 - **Pictures.** `PreviewBoard` coordinates in `crop` are board pixels; a full-tier tower kills a lone Walker in about
   a dozen ticks, so `record` a strip from the tick it enters range. A tower beside a path segment the enemy walks
-  (not the loop's far side) is needed to catch a stream. A shop icon check is a scratch class in `td.ui.tower` painting
-  `TowerIcons.paint` next to the neighbours.
+  (not the loop's far side) is needed to catch a stream. A shop icon check is a scratch class painting
+  `TowerMarks.paint` next to the neighbours.
 - **Mechanics reuse.** Shadow damage is `AttackProfile.asShadow()`; a tower's effect can deal it through
   `TowerHits.apply(target, effect, attack)`. The pool rule (100 fuel in 4 s, time grows with the root of the
   fuel) is shared by every tower: a pace change goes in the final cross-tower pass, not in one tower's step.

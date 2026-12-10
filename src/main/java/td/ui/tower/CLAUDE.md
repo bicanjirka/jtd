@@ -4,7 +4,7 @@
   `WorkPose`, and `WorkSprites` paints it from kept pictures in fixed layers. A look's family is one `*Works` file
   (`SniperWorks`, `BurstWorks`, ...) whose `designs()` maps its `TowerLook`s to designs; `TowerWorks` lists the
   families, one line each, and a look drawn by none or by two throws at start-up.
-- A look also has its `*EffectFrameBuilder` here, its rows in `td.ui.render.TowerLook`, `td.ui.paint.TowerLooks`,
+- A look also has its `*EffectFrameBuilder` here, its rows in `td.ui.render.TowerLook`, `td.ui.paint.TowerLooks`, `td.ui.paint.TowerMarks` (what its buy tile and Info pane show),
   `td.ui.paint.TowerTermPictograms` and `td.ui.upgrade.UpgradeTreePlans`.
 - A `WorkPose` holds only what a picture shows: look, tier, stance, the cues bought once, a family's motion step,
   stock, panes, tally. What moves every frame (recoil, flash, wake between stances, a shake, a cue that comes and goes

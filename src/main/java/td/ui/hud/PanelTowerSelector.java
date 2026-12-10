@@ -9,14 +9,14 @@ import td.ui.control.BuyTileLook;
 import td.ui.control.ControlFace;
 import td.ui.control.HudControls;
 import td.ui.control.HudToggleButton;
-import td.ui.control.SharpImageIcon;
+import td.ui.control.PaintedIcon;
 import td.ui.paint.Hud;
 import td.ui.paint.TowerLooks;
+import td.ui.paint.TowerMarks;
 import td.ui.render.InfoSheet;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
 import td.ui.render.TowerLook;
-import td.ui.sheet.GlyphPainter;
 import td.ui.sheet.TooltipLayer;
 import td.ui.sheet.TowerSheetText;
 import td.ui.tower.TowerBodyLooks;
@@ -31,7 +31,6 @@ import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
-import java.awt.image.BufferedImage;
 import java.io.Serial;
 import java.util.ArrayList;
 import java.util.List;
@@ -42,14 +41,14 @@ import java.util.function.Consumer;
 
 /**
  * The tower toolbar: one tile per {@link TowerFactory.Type}, in enum order, bordered in the tower's colour with its
- * price on a tag on its bottom edge. A tower the player can't afford keeps its colours: its border dims and its price turns red. Icons
- * come from {@link GlyphPainter#renderTowerIcon}.
+ * price on a tag on its bottom edge. A tower the player can't afford keeps its colours: its border dims and its price turns red. Its icon
+ * is its {@link TowerMarks mark}.
  */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 public class PanelTowerSelector extends JPanel implements EconomyListener {
     @Serial
     private static final long serialVersionUID = 1L;
-    private static final int ICON_SIZE = 28;
+    private static final int ICON_SIZE = Math.round(BuyTileLook.SIZE);
 
     private final HudToggleButton[] buttons;
     private final TowerInspection[] shopTowers;
@@ -102,7 +101,6 @@ public class PanelTowerSelector extends JPanel implements EconomyListener {
         this.makeButtons();
 
         GameWorld previewWorld = new GameWorld(GameHost.noOp());
-        GlyphPainter iconRenderer = new GlyphPainter();
 
         for (int i = 0; i < this.towerTypes.size(); i++) {
             TowerFactory.Type type = this.towerTypes.get(i);
@@ -111,8 +109,7 @@ public class PanelTowerSelector extends JPanel implements EconomyListener {
             this.towerRanges[i] = tower.baseRange();
 
             TowerLook look = TowerBodyLooks.lookFor(type);
-            BufferedImage icon = iconRenderer.renderTowerIcon(look, ICON_SIZE);
-            this.buttons[i].setIcon(new SharpImageIcon(icon));
+            this.buttons[i].setIcon(new PaintedIcon(ICON_SIZE, ICON_SIZE, g2 -> TowerMarks.paint(g2, look, ICON_SIZE)));
             this.buttons[i].setFace(ControlFace.tile(TowerLooks.color(look))
                     .withChip(String.valueOf(Character.toUpperCase(type.placementKey))));
         }

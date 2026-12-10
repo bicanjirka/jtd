@@ -78,8 +78,8 @@ hover brightens a border on every control. Every text takes `Hud.font` in a size
 and icon has the `Hud.ARC` corner, a chip or a tag `Hud.ARC_SMALL`; panels and popups stay square. Every key shows in
 `Hud.paintChip`, whose state is only its colours: the game's chips always show, the dev panel's only while Alt is held,
 drawn over the control so nothing moves. A simple command takes a text glyph (`▶`); any other icon is painted from
-vectors (a `Pictogram`, or a `PaintedIcon`) so it stays sharp at every HiDPI scale; only a tower tile shows an image,
-the tower's own board sprite.
+vectors (a `Pictogram`, or a `PaintedIcon`) so it stays sharp at every HiDPI scale. A tower tile and the
+Info pane show the tower's flat mark (`TowerMarks`), in three tones of its colour: its board picture is too fine there.
 
 | Signal | Value | Contrast | Means |
 |---|---|---|---|

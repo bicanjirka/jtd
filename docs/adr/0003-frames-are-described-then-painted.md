@@ -39,6 +39,8 @@ build or check without a display.
 
 - Amended 2026-12-02 by [0034](0034-a-tower-is-a-painted-work.md): a tower is a painted work kept in layers, its
   icon its board picture; foundations paint only the looks not yet ported.
+- Amended 2026-12-10: a buy tile and the Info pane show a flat mark again (`TowerMarks`): the board picture is unreadable at
+  their sizes.
 
 ## Consequences
 - A frame can be built and checked headless (`PreviewBoard`, `td.PerformanceHarness`).

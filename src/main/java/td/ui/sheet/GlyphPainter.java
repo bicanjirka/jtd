@@ -7,30 +7,28 @@ import td.ui.paint.GlyphShapes;
 import td.ui.paint.Hud;
 import td.ui.paint.KeptPictures;
 import td.ui.paint.RoleColors;
+import td.ui.paint.TowerMarks;
 import td.ui.render.ColorRole;
 import td.ui.render.EnemyLook;
 import td.ui.render.LoadedShell;
 import td.ui.render.RankBadge;
 import td.ui.render.SheetLine;
 import td.ui.render.TowerLook;
-import td.ui.tower.TowerIcons;
 import td.ui.tower.TowerSprites;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.RenderingHints;
 import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Arc2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
-import java.awt.image.BufferedImage;
 import java.util.Optional;
 
 /**
- * Paints the glyphs the panels show beside their words: a path's chevron, an enemy, a tower's icon, a rank's badge, a
+ * Paints the glyphs the panels show beside their words: a path's chevron, an enemy, a tower's mark, a rank's badge, a
  * shell, a row's mark. What of the board's art it keeps from one paint to the next is its own, so a panel shows the
  * board's art through one of these.
  */
@@ -41,8 +39,8 @@ public final class GlyphPainter {
     private static final float HOLLOW_GLYPH_STROKE_WIDTH = 1.3f;
     /** A dot is a small mark, not a body. */
     private static final float DOT_GLYPH_SIZE_FRACTION = 0.4f;
-    /** How far a tower's icon reaches from its centre, in its own cells. */
-    private static final float ICON_REACH_CELLS = 0.40f;
+    /** How far a tower's mark reaches from its centre, as a share of its tile. */
+    private static final float MARK_REACH = 0.36f;
 
     private final KeptPictures pictures = new KeptPictures();
 
@@ -57,9 +55,9 @@ public final class GlyphPainter {
         this.pictures.paint(() -> EnemySprites.paintIcon(g2, body, size));
     }
 
-    /** A tower's icon as an info-panel glyph, centred on the origin and reaching {@code size} from it. */
+    /** A tower's mark as an info-panel glyph, centred on the origin and reaching {@code size} from it. */
     void paintTowerGlyph(Graphics2D g2, TowerLook look, float size) {
-        this.pictures.paint(() -> TowerIcons.paint(g2, look, size / ICON_REACH_CELLS));
+        TowerMarks.paint(g2, look, size / MARK_REACH);
     }
 
     /** A rank's badge centred on the origin, as it stands above an enemy on the board; a grunt has none. */
@@ -142,19 +140,5 @@ public final class GlyphPainter {
             }
         }
         g2.setStroke(defaultStroke);
-    }
-
-    /**
-     * Renders one tower's icon for the toolbar: its mark in its colour, the part that moves in a lighter tone.
-     * Transparent background; the control paints its own face.
-     */
-    public BufferedImage renderTowerIcon(TowerLook look, int size) {
-        BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g2 = image.createGraphics();
-        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g2.translate(size / 2.0, size / 2.0);
-        this.pictures.paint(() -> TowerIcons.paint(g2, look, size));
-        g2.dispose();
-        return image;
     }
 }

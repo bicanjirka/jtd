@@ -16,14 +16,10 @@ import td.ui.render.TowerSpriteDraw;
 import td.util.ThreadConfined;
 
 import java.awt.Graphics2D;
-import java.awt.Rectangle;
-import java.awt.RenderingHints;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Rectangle2D;
-import java.awt.image.BufferedImage;
 import java.util.Arrays;
 import java.util.IdentityHashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -56,14 +52,6 @@ final class WorkSprites {
     private static final float FADE_EDGE = 0.02f;
     private static final float FULL = 1f;
 
-    /** An icon shows the tower at this tier, a step under it, so it reads as standing; its ground lies this far down. */
-    private static final int ICON_TIER = 1;
-    private static final double ICON_GROUND = 0.62;
-    private static final double ICON_CELL = 0.62;
-    /** What fainter than this at an icon's edge is a soft rim, cropped away. */
-    private static final int ICON_EDGE_ALPHA = 40;
-    private static final int KEPT_ICONS = 64;
-
     private static final KeptPictures.Part<Kept> KEPT = KeptPictures.Part.of(Kept::new);
 
     private WorkSprites() {
@@ -71,8 +59,7 @@ final class WorkSprites {
 
     /**
      * What a painter keeps of works: their pictures, the art of each being it has met (by identity, so a family's stable
-     * marks cost no hashing of their masses), the icons a panel shows, the one used least lately first, and each
-     * shadow's box for the board's scale of the last one asked, by whether it is ringed and by its spread.
+     * marks cost no hashing of their masses), and each shadow's box for the board's scale of the last one asked, by whether it is ringed and by its spread.
      */
     @ThreadConfined(value = ThreadConfined.Owner.ENCLOSING)
     private static final class Kept {
@@ -80,12 +67,6 @@ final class WorkSprites {
         private final BeingPictures pictures;
         private final KeptPictures in;
         private final Map<Being, Integer> arts = new IdentityHashMap<>();
-        private final Map<IconKey, BufferedImage> icons = new LinkedHashMap<>(16, 0.75f, true) {
-            @Override
-            protected boolean removeEldestEntry(Map.Entry<IconKey, BufferedImage> eldest) {
-                return this.size() > KEPT_ICONS;
-            }
-        };
         private final Rectangle2D[][] shadowBoxes = new Rectangle2D[2][ShadowLook.STEPS * 2];
         private int shadowBoxScale;
         /** The pictures' forgotten ids when {@link #arts} was started: once they move, every id in it is stale. */
@@ -247,57 +228,6 @@ final class WorkSprites {
         work.head().ifPresent(turning -> BeingPainter.paint(g2, turning, facingOf(heading, work.headFacings())
                 * 2 * Math.PI / work.headFacings(), cell, light, SEED));
         work.front().ifPresent(standing -> BeingPainter.paint(g2, standing, 0, cell, light, SEED));
-    }
-
-    /**
-     * {@code look}'s board picture as an icon, centred on the pen and fitted into a square {@code box} wide: what the
-     * toolbar's tile and the Info pane show. Kept per look and size, since a panel paints it again and again.
-     */
-    static void paintIcon(Graphics2D g2, TowerLook look, WorkDesign design, double box) {
-        AffineTransform pen = g2.getTransform();
-        double device = box * Math.max(1.0, Math.hypot(pen.getScaleX(), pen.getShearY()));
-        IconKey key = new IconKey(look, (int) Math.ceil(device));
-        BufferedImage icon = kept().icons.computeIfAbsent(key, k -> drawnIcon(look, design, k.side()));
-        double fit = box / Math.max(icon.getWidth(), icon.getHeight());
-        g2.scale(fit, fit);
-        g2.drawImage(icon, -icon.getWidth() / 2, -icon.getHeight() / 2, null);
-        g2.setTransform(pen);
-    }
-
-    private record IconKey(TowerLook look, int side) {
-    }
-
-    /** The still picture of {@code look} cropped to what it paints, about {@code side} device pixels across. */
-    private static BufferedImage drawnIcon(TowerLook look, WorkDesign design, int side) {
-        int room = side * 2;
-        BufferedImage canvas = new BufferedImage(room, room, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g = canvas.createGraphics();
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g.translate(room / 2.0, room * ICON_GROUND);
-        Work work = TowerWorks.of(WorkPose.of(look, ICON_TIER, TowerPose.idle(), WorkPose.Stance.AWAKE, design));
-        paintStanding(g, work, TowerSprites.STILL_HEADING, side * ICON_CELL, SceneLight.none());
-        g.dispose();
-        Rectangle painted = paintedBounds(canvas);
-        return painted.isEmpty() ? canvas
-                : canvas.getSubimage(painted.x, painted.y, painted.width, painted.height);
-    }
-
-    private static Rectangle paintedBounds(BufferedImage image) {
-        int left = image.getWidth();
-        int right = -1;
-        int top = image.getHeight();
-        int bottom = -1;
-        for (int y = 0; y < image.getHeight(); y++) {
-            for (int x = 0; x < image.getWidth(); x++) {
-                if (image.getRGB(x, y) >>> 24 > ICON_EDGE_ALPHA) {
-                    left = Math.min(left, x);
-                    right = Math.max(right, x);
-                    top = Math.min(top, y);
-                    bottom = y;
-                }
-            }
-        }
-        return right < 0 ? new Rectangle() : new Rectangle(left, top, right - left + 1, bottom - top + 1);
     }
 
     /**

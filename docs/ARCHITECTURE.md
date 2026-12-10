@@ -156,7 +156,7 @@ A builder and the painter of what it describes sit in one package and meet only 
 
 - All art is vector, keyed by a role, each role a table of rows: `EnemyLook` for enemy bodies (a being per look,
   `EnemyBeings`, and `EnemyLooks` for what every look shares),
-  `TowerLook` for towers (`TowerLooks`, `TowerIcons`, and `TowerWorks`, which names the one family that draws each
+  `TowerLook` for towers (`TowerLooks`, `TowerMarks` for its symbol in the panels, and `TowerWorks`, which names the one family that draws each
   look), `MarkerLook` for marks on and round them
   (`MarkerLooks`), `ZoneLook` for zones and fields (`ZoneLooks`, and `ZoneDetails` beside their painter), `EffectLook` for
   what towers send and do (`EffectLooks`), and `Palette` for interface tones.
