@@ -113,6 +113,7 @@ final class EnemyBarsFrameBuilder {
             case SHOVE -> EnemyBarLook.CAST_SHOVE;
             case REWIND -> EnemyBarLook.CAST_REWIND;
             case HEX -> EnemyBarLook.CAST_HEX;
+            case FROST -> EnemyBarLook.CAST_FROST;
         };
     }
 }

@@ -28,7 +28,9 @@ public enum CastFamily {
     /** Turns health back in time. */
     REWIND,
     /** Strikes at the towers. */
-    HEX;
+    HEX,
+    /** Freezes towers. */
+    FROST;
 
     /** The family of what {@code action} does. */
     public static CastFamily of(AbilityAction action) {
@@ -38,6 +40,7 @@ public enum CastFamily {
             case ShoveAlliesAction _ -> SHOVE;
             case RewindAction _ -> REWIND;
             case CleanseAction _ -> HEAL;
+            case FreezeTowersAction _ -> FROST;
             case LeaveZoneAction zone -> switch (zone.kind()) {
                 case HEALING_GROUND -> HEAL;
                 case HASTE_GROUND -> BOON;

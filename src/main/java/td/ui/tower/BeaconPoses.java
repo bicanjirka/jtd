@@ -128,6 +128,9 @@ final class BeaconPoses {
         Map<Tower, LitBy> lit = new IdentityHashMap<>();
         for (int i = 0; i < roster.size(); i++) {
             Tower source = roster.get(i);
+            if (source.isFrozen()) {
+                continue;
+            }
             TowerVisitor.beaconOf(source).ifPresent(beacon -> light(lit, source, beacon, gameTime, interpolationAlpha));
         }
         return new BeaconPoses(lit);

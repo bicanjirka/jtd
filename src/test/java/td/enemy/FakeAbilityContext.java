@@ -17,6 +17,7 @@ final class FakeAbilityContext implements AbilityContext, AbilityActions {
     final List<LeaveZoneAction> zoneCalls = new ArrayList<>();
     final List<ShoveAlliesAction> shoveCalls = new ArrayList<>();
     final List<RestoringAction> restoreCalls = new ArrayList<>();
+    final List<FreezeTowersAction> freezeCalls = new ArrayList<>();
     private final Set<String> kinAlive = new HashSet<>();
     private final Set<EffectKind> justGained = EnumSet.noneOf(EffectKind.class);
     private final Set<EffectKind> justLost = EnumSet.noneOf(EffectKind.class);
@@ -159,6 +160,11 @@ final class FakeAbilityContext implements AbilityContext, AbilityActions {
     @Override
     public void restore(RestoringAction restoring) {
         this.restoreCalls.add(restoring);
+    }
+
+    @Override
+    public void freezeTowers(FreezeTowersAction freezing) {
+        this.freezeCalls.add(freezing);
     }
 
     @Override

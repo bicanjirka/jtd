@@ -132,6 +132,12 @@ flowchart BT
     t3 -->|XP 500| t4[Tier IV<br/>empty for now]
 ```
 
+### Towers in ice
+
+A tower an enemy has iced over neither turns nor acts until the ice falls off, and a Beacon gives no light meanwhile;
+no light shortens it, and of two that hold one tower the longer counts. What the tower has already fired still lands,
+and it can be upgraded and sold. An arc round the ice shows how long it holds.
+
 ## Enemies
 
 An enemy is made of four kinds of thing, and each belongs to exactly one:

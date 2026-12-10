@@ -150,6 +150,11 @@ public final class SniperTower implements TowerKind {
     }
 
     @Override
+    public void standFrozen(int gameTime) {
+        this.flights.landArrived();
+    }
+
+    @Override
     public void endFight() {
         this.fight = SniperFight.ready();
         this.flights.endFight();

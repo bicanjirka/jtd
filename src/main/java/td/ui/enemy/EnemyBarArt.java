@@ -101,7 +101,7 @@ final class EnemyBarArt {
         return switch (look) {
             case HEALTH -> CAPSULE_HEIGHT;
             case SHIELD -> SHEATH_HEIGHT;
-            case CAST_HEAL, CAST_WARD, CAST_BOON, CAST_SUMMON, CAST_SHOVE, CAST_REWIND, CAST_HEX, CAST_RELEASED,
+            case CAST_HEAL, CAST_WARD, CAST_BOON, CAST_SUMMON, CAST_SHOVE, CAST_REWIND, CAST_HEX, CAST_FROST, CAST_RELEASED,
                  CAST_BROKEN -> THREAD_HEIGHT;
         };
     }
@@ -120,7 +120,7 @@ final class EnemyBarArt {
                 look.steps().notches().forEach(at -> notch(g, -half + half * 2 * at));
             }
             case SHIELD -> sheath(g, half, fill, color);
-            case CAST_HEAL, CAST_WARD, CAST_BOON, CAST_SUMMON, CAST_SHOVE, CAST_REWIND, CAST_HEX, CAST_RELEASED,
+            case CAST_HEAL, CAST_WARD, CAST_BOON, CAST_SUMMON, CAST_SHOVE, CAST_REWIND, CAST_HEX, CAST_FROST, CAST_RELEASED,
                  CAST_BROKEN -> thread(g, look, half, fill, color);
         }
     }

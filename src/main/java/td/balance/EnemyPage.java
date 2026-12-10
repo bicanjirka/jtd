@@ -5,6 +5,7 @@ import td.balance.EnemyMeter.EnemyPower;
 import td.enemy.Ability;
 import td.enemy.ApplyEffectAction;
 import td.enemy.EnemyDefinition;
+import td.enemy.FreezeTowersAction;
 import td.enemy.LeaveZoneAction;
 import td.enemy.Rank;
 import td.enemy.RestoringAction;
@@ -96,6 +97,7 @@ final class EnemyPage {
             switch (ability.action()) {
                 case LeaveZoneAction ignored -> does.add("leaves ground");
                 case SpawnEnemiesAction ignored -> does.add("spawns");
+                case FreezeTowersAction ignored -> does.add("freezes towers");
                 case ApplyEffectAction ignored -> {
                 }
                 case ShoveAlliesAction ignored -> {

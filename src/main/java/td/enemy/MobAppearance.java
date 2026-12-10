@@ -1,11 +1,13 @@
 package td.enemy;
 
+import td.damage.AttackOrigin;
 import td.effect.ActiveEffects;
 import td.effect.EffectKind;
 import td.effect.IceKind;
 import td.effect.ShieldGauge;
 import td.util.ThreadConfined;
 
+import java.util.List;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Set;
@@ -25,13 +27,21 @@ public final class MobAppearance {
     private final MobEffects effects;
     private final MobRecovery recovery;
     private final MobMoments moments;
+    private final MobFreezer freezer;
 
-    MobAppearance(PathMotion motion, MobLife life, MobEffects effects, MobRecovery recovery, MobMoments moments) {
+    MobAppearance(PathMotion motion, MobLife life, MobEffects effects, MobRecovery recovery, MobMoments moments,
+                  MobFreezer freezer) {
         this.motion = motion;
         this.life = life;
         this.effects = effects;
         this.recovery = recovery;
         this.moments = moments;
+        this.freezer = freezer;
+    }
+
+    /** The towers its breath would freeze now, the one that hurt it most first; none for a mob that freezes none. */
+    public List<AttackOrigin> towersToFreeze() {
+        return this.freezer.next();
     }
 
     /** Which phase of its fight it shows, if it is a boss. */

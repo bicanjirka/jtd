@@ -383,6 +383,12 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
         return spec.reveals() || spec.edge() != LightSpec.Edge.NONE || spec.prism() || spec.spotlight().isActive();
     }
 
+    /** Its light is out, so it holds nothing that stood in it. */
+    @Override
+    public void standFrozen(int gameTime) {
+        this.endFight();
+    }
+
     /** The beam lets go and the light's tags are dropped; what an enemy carries is its own. */
     @Override
     public void endFight() {

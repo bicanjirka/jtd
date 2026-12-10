@@ -186,7 +186,7 @@ public final class TermLooks {
             case LAST_STAND, COMMAND -> MarkerLook.UNYIELDING;
             case ERUPTION -> MarkerLook.BURN;
             case EN_GARDE -> MarkerLook.EN_GARDE;
-            case BRITTLE, TORPOR -> Palette.FREEZE_CRYSTAL;
+            case BRITTLE, TORPOR, FROZEN_BREATH, WHITEOUT -> Palette.FREEZE_CRYSTAL;
             case FADE, SHROUD, PHASE, VANISH, TOTALITY -> MarkerLook.INVISIBLE;
             case REINFORCE, SWARM, BROOD, SPLIT, LAY_EGG, HATCH, PUPATE, BOND, REFORGE, MIRROR_IMAGE, SIGNAL_AHEAD,
                  FROZEN_SIGNAL -> Palette.TERM_SPAWN;

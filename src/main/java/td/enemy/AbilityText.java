@@ -30,6 +30,8 @@ import java.util.function.Function;
  */
 final class AbilityText {
 
+    private static final String ICED_OVER = "; a tower in ice neither turns nor acts";
+
     /** What a sentence needs from the world: enemy names by id. */
     record Words(Function<String, String> enemyName) {
     }
@@ -82,6 +84,10 @@ final class AbilityText {
                         case RadiusTarget radius -> " from every other enemy within "
                                 + TermNumbers.number(radius.radiusCells()) + " cells";
                     });
+            case FreezeAttackersAction freeze -> TermText.of("ices over the tower that hurt it most since the last time, and one"
+                    + " more for each phase after the first, for " + seconds(freeze.ticks()) + ICED_OVER);
+            case FreezeNearAction freeze -> TermText.of("ices over every tower within " + TermNumbers.cells(freeze.radiusCells())
+                    + " for " + seconds(freeze.ticks()) + ICED_OVER);
             case SpawnEnemiesAction spawn -> spawn.consumesSelf()
                     ? TermText.of("turns into " + words.enemyName().apply(spawn.definitionId()))
                     : TermText.of("calls " + spawn.shape().members() + " " + words.enemyName().apply(spawn.definitionId())

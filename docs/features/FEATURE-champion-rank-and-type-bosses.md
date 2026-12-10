@@ -3,7 +3,7 @@
 **Status:** Part 1 (the Champion rank) is implemented: its rules, rank marks, every Champion's ability, the review of
 every enemy and the fitted Champion health and bounty. Its balance run is done and accepted. The branch merges once Part 2 is
 done. Part 2 (type bosses) has the mechanics of all thirteen bosses settled; it is
-being built: the Monolith's phases and the dark board are done and played, the Yeti is next. The numbers, looks and waves come with the implementation
+being built: the Monolith is done and played; the Yeti, the Magma and the Juggernaut are built and wait to be played. The numbers, looks and waves come with the implementation
 ("Still open").
 
 ## Summary
@@ -24,7 +24,9 @@ defence alone, with a unique ultimate ability and a look of its own.
 - ✅ All thirteen bosses have their mechanics, and phases that change the board's mood (2026-12-10, "Part 2"),
   reviewed twice.
 - ✅ The phases and the dark board are built on the Monolith, played and accepted (2026-12-10); "What the Monolith
-  taught" holds what the next bosses need of it. The Yeti, the Magma and the Juggernaut are next.
+  taught" holds what the next bosses need of it.
+- ✅ The Yeti, the Magma and the Juggernaut are built (2026-12-10) and wait to be played; no level has them yet, the dev
+  panel's `boss yeti` does.
 - ❔ **Next, and before merging:** the rest of Part 2 is built; "Still open" lists what it has to settle on the way.
 
 ## Current state (before Part 1)
@@ -558,7 +560,7 @@ skipped. The board grows lighter as they go.
 
 #### Juggernaut
 
-Built, not yet played or tuned.
+✅ Built (2026-12-10), not yet played.
 
 ✅ Each phase mark raises a Bulwark: an ordinary shield on all sides against both damage types, larger each time (6, 8
 and 10% of full health to start with). Nothing holds the boss while one stands. Hits wear it down; damage over time and
@@ -577,6 +579,8 @@ frozen.
 
 #### Yeti
 
+✅ Built (2026-12-10), not yet played.
+
 ✅ Each breath freezes the tower that hurt it most since the last one: for a few seconds it neither moves nor acts. It
 freezes one tower at first and one more for each quarter of health lost, up to four.
 
@@ -586,11 +590,12 @@ freezes one tower at first and one more for each quarter of health lost, up to f
 
 #### Magma
 
+✅ Built (2026-12-10), not yet played.
+
 ✅ Its crust has three states: warm, 900 armor and magic resist and 95 resilience; chilled, 450 and 50; frozen, 0 and 5.
 Cold is what opens it, to crits most of all.
 
 - **II**, at half health: it erupts, which takes any chill and freeze off it and Dazes it for 9 s.
-- ✅ Built (2026-12-10) as set out here, and not played yet.
 
 #### Golem
 
@@ -695,13 +700,13 @@ then the board itself changes.
 ### The order of work
 
 ✅ The phases and the dark board first, on the Monolith that exists (done); then the Yeti, the Magma and the
-Juggernaut as one batch (2026-12-10), the last in place of the Skirmisher, which needs the Yeti's disabled towers and more that is new; those are played;
-what they teach decides the order of the rest.
+Juggernaut as one batch (built 2026-12-10), the last in place of the Skirmisher, which needs the Yeti's disabled towers
+and more that is new. Those are played next; what they teach decides the order of the rest.
 
-✅ **With that batch:**
+✅ **With that batch (built):**
 
 - **Shorter pauses for a boss of four phases:** 1.2 s at each turn but the last, which keeps the 2.4 s.
-- **The dev panel walks a lane at the lane's own pace;** today it ignores it, which misled the Monolith's playtest.
+- **The dev panel walks a lane at the lane's own pace,** so a playtest from it can be trusted.
 
 ### Setting the numbers
 
@@ -778,14 +783,6 @@ built, weigh it against simpler ways, and drop it where one is better. Only the 
     condition only, so both would have to change. With few users, a plain trait for each may read better.
 - **A stat that follows a stat** (Skirmisher: agility from spirit, speed from agility) is new: a trait sees no stat
   today, and the sheet resolves them all in one pass.
-- **Phase marks outside abilities.** An enemy that is frozen, Dazed or Silenced fires only its On freeze abilities, so a
-  phase that is an ability would start late.
-- **A shield's break that is always answered.** The ability that a broken shield fires is lost if the boss is stopped on
-  that tick, and the Juggernaut's Daze hangs on it. `Moment.SHIELD_BROKEN` already tells a break from a shield that ran
-  out.
-- **A tower that is frozen or cut** may be a hold keyed by the tower's `AttackOrigin`, beside the jam in
-  `DisruptionField`: the tower skips its whole turn. Full jam and blinding would not do, since a blind makes only hits
-  miss, and Sanctuary lifts jam.
 - **Shields let some damage by:** shadow damage and damage over time pass every one, so the Templar's Divine Shield
   needs a rule of its own.
 - **Jumping back along the path** (Runner, Ghost) may cost towers the experience for the stretch already walked:
@@ -794,9 +791,6 @@ built, weigh it against simpler ways, and drop it where one is better. Only the 
 - **The Golem's split:** the pieces are in the game on the tick of the split, before the pause, so until the break they
   have to be hidden behind the body that broke. They are mobs of their own, so "the first into this size" is known to
   none of them alone.
-- **A frozen tower** may skip more than its attack: some kinds do upkeep in their turn.
-- **Who hurt it most:** `TowerAccount` counts a tower's damage over the wave on every enemy; a hit's `AttackOrigin`
-  names the tower that dealt it.
 
 ### What the Monolith taught (2026-12-10)
 
@@ -841,6 +835,19 @@ Everything here is how it is built, not what is agreed.
   Silence ends.
 - **Effects hide a boss's body.** Fire, a shield's egg and status signs cover it, so the phase has to show around the
   body too: in the ground, the light and the bar.
+
+**What the second batch added (2026-12-10)**
+
+- **A type's boss is the last rung of its ladder** (`thenBoss`): it starts from the Champion and drops parts by name
+  (`withoutAbility`, `withoutTrait`), so a part to drop needs a name.
+- **What a phase starts is an ability on a `PhaseBeganTrigger`.** Nothing holds it back, and it answers the phase
+  reached, not health now. It has landed before the pause begins; the look of it waits for the break.
+- **A condition on a trait** is the trait's own: it reads `TraitContext.effects()` and, for stats, asks for it in `reads()`, and
+  `worksIn` dims its icon. No wrapper was needed. A trait that forgets `reads()` sees no effects.
+- **A tower is frozen through `TowerFreezes`** (ADR 0043), for what else disables towers. `MobFreezer` counts who hurt
+  its mob most.
+- **Shares of a boss's health** size a shield or a heal (`ofHealth`), so a change of its health carries over.
+- **`BossCheck` measures a boss's health** on the plays `PlayCheck` stores, which take long and are needed once.
 
 **After the first playtest (2026-12-10)**
 

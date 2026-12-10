@@ -3,7 +3,7 @@ package td.enemy;
 import td.effect.EffectTemplate;
 
 /** What a fired ability does through one caster on one tick, one method per kind of action. */
-public interface AbilityActions {
+public interface AbilityActions extends TowerActions {
 
     void applyEffect(EffectTemplate template, EffectTarget target);
 

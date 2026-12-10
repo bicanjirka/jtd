@@ -67,7 +67,8 @@ public final class DefinedEnemyMob implements EnemyMob {
                 * gameWorld.playtestRules().enemyHealthScale());
         this.health = new MobHealth(DamageUnits.ofPoints(healthPoints));
         this.pathIndex = spawnParameters.pathIndex();
-        this.abilities = new MobAbilities(definition.abilities(), this.moments.casting());
+        this.life = new MobLife(spawnParameters.delayTicks(), gameWorld.enemies(), this.moments, definition.phases(), this.health);
+        this.abilities = new MobAbilities(definition.abilities(), this.moments.casting(), this.life.phase());
         this.stats = new MobStats(
                 definition.baseStats().with(EnemyStat.MOVE_SPEED, definition.baseSpeed() * spawnParameters.speedMultiplier()),
                 definition.traitsFor(gameWorld.damageTally().mix()), this.health, this.moments.casting());
@@ -77,9 +78,9 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.recovery = new MobRecovery(this.health, this.effects, this.moments, this.stats, this::kill);
         this.bodyScale = definition.archetype().radiusOn(gameWorld.getBoard().scale(), rank) * spawnParameters.sizeMultiplier();
         this.motion = new PathMotion(gameWorld.level().pathAt(this.pathIndex), spawnParameters.localOffset(), gameWorld::getBoard);
-        this.life = new MobLife(spawnParameters.delayTicks(), gameWorld.enemies(), this.moments, definition.phases(), this.health);
         this.trace = new MobTrace(this.id, definition, rank, this.health, this.stats, this.stats.live(), this.life);
-        this.appearance = new MobAppearance(this.motion, this.life, this.effects, this.recovery, this.moments);
+        this.appearance = new MobAppearance(this.motion, this.life, this.effects, this.recovery, this.moments,
+                this.abilities.freezer());
     }
 
     public <R> R accept(EnemyMobVisitor<R> visitor) {
@@ -441,6 +442,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         HitResult result = HitResult.none();
         if (this.validTarget()) {
             result = this.landing.land(damage, attacker, this.trace.observer());
+            this.abilities.freezer().hurtBy(attacker, result.credited());
             this.gameWorld.hitFeed().landed(this, result, attacker.delivery(), this.health.depleted());
         }
         if (this.health.depleted()) {
@@ -450,6 +452,10 @@ public final class DefinedEnemyMob implements EnemyMob {
             this.stats.critSurvived();
         }
         return result;
+    }
+
+    MobAbilities abilities() {
+        return this.abilities;
     }
 
     private void kill() {

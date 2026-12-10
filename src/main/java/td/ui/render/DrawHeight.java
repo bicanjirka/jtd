@@ -44,6 +44,9 @@ enum DrawHeight {
                  DoomHeadDraw _ -> LOW_AIR;
             case BlastDraw blast -> blast.look() == BlastLook.NUKE ? HIGH_AIR : LOW_AIR;
             case FlockDraw _, MissileDraw _, SmokeDraw _, ThunderboltDraw _ -> HIGH_AIR;
+            case TowerIceDraw _ -> LOW_AIR;
+            case FrostTrailDraw _ -> GROUND;
+            case BlizzardDraw blizzard -> blizzard.layer() == BlizzardDraw.Layer.SNOW ? GROUND : HIGH_AIR;
             case DamageNumberDraw _ -> NUMBER;
             case CalderaDraw caldera -> switch (caldera.piece()) {
                 case FISSURES -> GROUND;

@@ -212,7 +212,8 @@ are in `docs/features/shipped/FEATURE-board-look-revamp.md`.
     and facing the viewer, never through the camera angle, in one fixed light of their own with a crisp dark edge, the
     same on every level. Each is one bold silhouette told by outline and hue at its smallest; a stacking sign fills
     from below, a quarter a step, full and edged white at its cap. What stands in the world (bodies, fire, towers)
-    takes the angle and the level's light; a Freeze's ice and a shield's egg face the viewer too.
+    takes the angle and the level's light; a Freeze's ice, a tower's ice with the arc of its time left, and a shield's egg
+    face the viewer too.
 12. **The dark is a boss's phase and nothing else.** Only the ground darkens; what stands on it keeps the level's light,
    the lanes glow, and a ground's motif opens where the boss belongs to the level. In its fight a boss shows its own
    light: a pool under it, and a wave across the board as a phase begins or it falls. The dark sweeps out as the boss

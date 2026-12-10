@@ -8,5 +8,6 @@ public enum CastLook {
     SUMMON,
     SHOVE,
     REWIND,
-    HEX
+    HEX,
+    FROST
 }

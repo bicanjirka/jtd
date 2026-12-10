@@ -16,6 +16,7 @@ import td.path.Path;
 import td.projectile.ProjectileRoster;
 import td.stat.DaylightField;
 import td.stat.DisruptionField;
+import td.stat.TowerFreezes;
 import td.tower.ExperienceAwarder;
 import td.tower.TowerRoster;
 import td.util.RandomSource;
@@ -52,6 +53,7 @@ public class GameWorld {
     private final HitFeed hitFeed = new HitFeed();
     private final PhaseTurn phaseTurn = new PhaseTurn();
     private final DisruptionField disruptions = new DisruptionField();
+    private final TowerFreezes towerFreezes = new TowerFreezes();
     private final DaylightField daylight = new DaylightField();
     private final EnemySelection enemySelection = new EnemySelection();
     private final EnemyObservation enemyObservation;
@@ -135,6 +137,11 @@ public class GameWorld {
     /** Where enemies weaken towers this tick. */
     public DisruptionField disruptions() {
         return this.disruptions;
+    }
+
+    /** Where enemies have frozen towers. */
+    public TowerFreezes towerFreezes() {
+        return this.towerFreezes;
     }
 
     /** Where an enemy gives its allies no aura. */

@@ -1,0 +1,33 @@
+package td.stat;
+
+/**
+ * One cold an enemy laid on towers, from where it stood: on every tower within reach of there, or on towers it picked.
+ *
+ * @param reach how far round ({@code x}, {@code y}) it reaches, in pixels; 0 for one laid on picked towers
+ * @param from  the first tick it holds them
+ * @param until the tick they thaw on
+ */
+public record TowerFreeze(double x, double y, float reach, int from, int until) {
+
+    /** One laid on picked towers, from ({@code x}, {@code y}). */
+    public static TowerFreeze onPicked(double x, double y, int from, int until) {
+        return new TowerFreeze(x, y, 0f, from, until);
+    }
+
+    /** Whether a tower at ({@code towerX}, {@code towerY}) stands in its reach. */
+    boolean covers(double towerX, double towerY) {
+        double dx = towerX - this.x;
+        double dy = towerY - this.y;
+        return dx * dx + dy * dy <= this.reach * this.reach;
+    }
+
+    /** Whether it still holds at {@code tick}. */
+    boolean holds(int tick) {
+        return tick >= this.from && tick < this.until;
+    }
+
+    /** The one of two that holds longer; this one if both hold as long. */
+    TowerFreeze longer(TowerFreeze other) {
+        return other.until > this.until ? other : this;
+    }
+}

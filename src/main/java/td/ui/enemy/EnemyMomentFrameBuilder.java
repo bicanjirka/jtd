@@ -172,6 +172,7 @@ final class EnemyMomentFrameBuilder {
             case BOON -> MarkerLook.SPRINTING;
             case SUMMON, SHOVE, REWIND -> MarkerLook.SPAWN_BURST;
             case HEX -> MarkerLook.DISRUPTION;
+            case FROST -> MarkerLook.FREEZE;
         };
     }
 
@@ -184,6 +185,7 @@ final class EnemyMomentFrameBuilder {
             case SHOVE -> CastLook.SHOVE;
             case REWIND -> CastLook.REWIND;
             case HEX -> CastLook.HEX;
+            case FROST -> CastLook.FROST;
         };
     }
 }

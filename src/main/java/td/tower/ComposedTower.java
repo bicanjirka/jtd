@@ -31,6 +31,7 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
     // turns: held here, the question is one call into what gives it, not a call through the kind first, whose class
     // differs from tower to tower and so keeps the compiler from inlining the fold.
     private final BuffEmitter emitter;
+    private volatile boolean frozen;
 
     /** A tower of {@code blueprint} at cell {@code cellX}, {@code cellY}, bought for {@code paid}. */
     public ComposedTower(TowerBlueprint<K> blueprint, GameWorld context, int cellX, int cellY, int paid) {
@@ -216,6 +217,11 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
     }
 
     @Override
+    public boolean isFrozen() {
+        return this.frozen;
+    }
+
+    @Override
     public Optional<NodeBought> nodeBought() {
         return this.made.growth().nodeBought();
     }
@@ -232,7 +238,8 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
 
     /**
      * Start of this tower's turn: ends the timed statuses that have run out, and re-reads the disruption at
-     * its centre. Stats are republished only when one of them changed.
+     * its centre and whether it is frozen. Stats are republished only when a status or the disruption changed; what it
+     * gives other towers stops while it is frozen.
      */
     @Override
     public boolean beginTick(int gameTime) {
@@ -243,15 +250,21 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
         republished |= parts.statuses().revokeGrantedBy(this.made.upgrades().takeRemoved());
         int x = parts.site().centerX();
         int y = parts.site().centerY();
-        return parts.published().jam(this.context.disruptions().penaltyAt(x, y).plus(this.context.zones().disruptionAt(x, y)))
-                || republished;
+        republished |= parts.published().jam(this.context.disruptions().penaltyAt(x, y).plus(this.context.zones().disruptionAt(x, y)));
+        boolean wasFrozen = this.frozen;
+        this.frozen = this.context.towerFreezes().isFrozen(this.origin, x, y, gameTime);
+        return republished || this.frozen != wasFrozen;
     }
 
-    /** This tower's turn: it notes the tick, then its kind acts. */
+    /** This tower's turn: it notes the tick, then its kind acts, unless it is frozen. */
     @Override
     public void doTick(int gameTime) {
         this.made.parts().clock().start(gameTime);
-        this.made.kind().act(gameTime);
+        if (this.frozen) {
+            this.made.kind().standFrozen(gameTime);
+        } else {
+            this.made.kind().act(gameTime);
+        }
     }
 
     /**
@@ -283,7 +296,7 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
 
     @Override
     public StatModifiers<TowerStat> buffFor(Tower other) {
-        return this.emitter.buffFor(other);
+        return this.frozen ? StatModifiers.none() : this.emitter.buffFor(other);
     }
 
     @Override

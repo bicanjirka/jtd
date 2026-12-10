@@ -5,6 +5,7 @@ import td.enemy.Ability;
 import td.enemy.ApplyEffectAction;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
+import td.enemy.FreezeTowersAction;
 import td.enemy.LeaveZoneAction;
 import td.enemy.Rank;
 import td.enemy.RestoringAction;
@@ -47,6 +48,8 @@ public final class LevelKinds {
                         case LeaveZoneAction _ -> {
                         }
                         case ShoveAlliesAction _ -> {
+                        }
+                        case FreezeTowersAction _ -> {
                         }
                         case RestoringAction _ -> {
                         }

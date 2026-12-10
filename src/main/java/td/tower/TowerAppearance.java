@@ -12,4 +12,7 @@ public interface TowerAppearance {
 
     /** Whether blinding over it makes its hits miss now. */
     boolean isBlinded();
+
+    /** Whether an enemy froze it, so that it neither turns nor acts now. */
+    boolean isFrozen();
 }

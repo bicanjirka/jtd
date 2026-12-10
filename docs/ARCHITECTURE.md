@@ -107,6 +107,7 @@ collaborators it hands out:
 | `ZoneRoster` | `zone` | ground zones and mines |
 | `WaveAnnouncer` | `wave` | where the game is in its waves (`WaveClock`) |
 | `DisruptionField` | `stat` | the enemies' disruption, which towers sample |
+| `TowerFreezes` | `stat` | where enemies have frozen towers, which towers ask (ADR 0043) |
 
 `GameWorld`, `GameHost` and `LoadedLevel` live in `td.world`; `td.util` holds only thread, tick and
 chance primitives and the startup failure. The actor packages and the world depend on each other: one cycle, accepted by

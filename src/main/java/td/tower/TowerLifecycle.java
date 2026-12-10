@@ -6,7 +6,7 @@ public interface TowerLifecycle {
      * Start of the tower's turn: expires its timed statuses and re-reads its disruption, republishing stats only on a
      * change.
      *
-     * @return whether this tower republished its stats
+     * @return whether its stats or what it gives other towers changed
      */
     boolean beginTick(int gameTime);
 

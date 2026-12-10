@@ -173,6 +173,7 @@ public class GameEngine {
         this.gameWorld.damageTally().clear();
         this.gameWorld.hitFeed().clear();
         this.gameWorld.phaseTurn().end();
+        this.gameWorld.towerFreezes().clear();
         this.startWave = false;
         this.requests.clear();
         this.round = RoundState.before(0);
@@ -511,12 +512,13 @@ public class GameEngine {
     }
 
     /**
-     * Leaves the board as a wave starts from: no shot in flight, no zone, and every tower ready. The towers'
-     * state is the game loop's, so this runs on it, or while no loop runs.
+     * Leaves the board as a wave starts from: no shot in flight, no zone, and every tower thawed and ready. The
+     * towers' state is the game loop's, so this runs on it, or while no loop runs.
      */
     private void clearBoard() {
         this.gameWorld.projectiles().clear();
         this.gameWorld.zones().clear();
+        this.gameWorld.towerFreezes().clear();
         this.gameWorld.towers().all().forEach(Tower::readyForWave);
         this.gameWorld.waves().ended(this.tickTime);
     }

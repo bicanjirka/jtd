@@ -118,6 +118,7 @@ class BuiltInEnemiesTest {
             case LeaveZoneAction ignored -> Optional.empty();
             case ShoveAlliesAction ignored -> Optional.empty();
             case RestoringAction ignored -> Optional.empty();
+            case FreezeTowersAction ignored -> Optional.empty();
         };
     }
 

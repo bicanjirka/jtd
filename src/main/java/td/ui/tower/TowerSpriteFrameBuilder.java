@@ -162,9 +162,14 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         return going;
     }
 
-    /** The wall clock {@code tower}'s own lights and idle motion run on. */
+    /** The wall clock {@code tower}'s own lights and idle motion run on, which a frozen tower's do not. */
     private float lifeSeconds(Tower tower) {
-        return lifeSeconds(tower, this.animationSeconds);
+        return lifeSeconds(tower, tower.isFrozen() ? 0.0 : this.animationSeconds);
+    }
+
+    /** How far {@code tower} is between its last two turns: a frozen one takes none, so it stays as it stood. */
+    private double turned(Tower tower) {
+        return tower.isFrozen() ? 1.0 : this.interpolationAlpha;
     }
 
     /** The wall clock {@code tower}'s own lights and idle motion run on, at {@code animationSeconds}. */
@@ -180,7 +185,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
 
     /** {@code resting} is a head with nothing to aim at: awake, it scans slowly about its heading until it has. */
     private void aimed(Tower tower, TowerPose pose, TurretAim aim, boolean resting) {
-        this.sprite(tower, TowerBodyLooks.bodyLookOf(tower), pose, aim.radiansAt(this.interpolationAlpha), resting);
+        this.sprite(tower, TowerBodyLooks.bodyLookOf(tower), pose, aim.radiansAt(this.turned(tower)), resting);
     }
 
     public Void visitSniperTower(Tower tower, SniperTower sniper) {
@@ -199,7 +204,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     /** While its shadow turns, the stone faces where the shadow falls. */
     public Void visitObeliskTower(Tower tower, ObeliskTower obelisk) {
         this.sprite(tower, TowerBodyLooks.kindLookOf(obelisk), ObeliskPoses.poseOf(obelisk, this.gameTime),
-                obelisk.isCastingShadow() ? obelisk.shadowRadians(this.interpolationAlpha) : 0.0);
+                obelisk.isCastingShadow() ? obelisk.shadowRadians(this.turned(tower)) : 0.0);
         return null;
     }
 
@@ -223,7 +228,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
     /** The nozzle is drawn where it is turned, which aimed up the screen is aside from where its stream goes. */
     public Void visitScorcherTower(Tower tower, ScorcherTower scorcher) {
         StreamLook look = scorcher.streamLook();
-        double heading = scorcher.getTurretAim().radiansAt(this.interpolationAlpha);
+        double heading = scorcher.getTurretAim().radiansAt(this.turned(tower));
         this.sprite(tower, TowerBodyLooks.kindLookOf(look), ScorcherPoses.poseOf(scorcher, look, heading),
                 ScorcherPoses.drawnHeading(heading, look.dragonsBreath()));
         return null;

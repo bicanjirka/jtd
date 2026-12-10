@@ -158,6 +158,7 @@ public record EnemyDefinition(
                 case SelfTarget ignored -> Optional.empty();
             };
             case CleanseAction ignored -> Optional.empty();
+            case FreezeTowersAction ignored -> Optional.empty();
         };
     }
 

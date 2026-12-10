@@ -26,6 +26,8 @@ public enum AbilityTerm implements Term {
     LAST_RITES("Last Rites", "heals the allies near it as it dies"),
     SHED_SKIN("Shed Skin", "sheds its skin to heal once badly hurt"),
     HUNKER("Hunker", "hunkers down to heal once badly hurt"),
+    FROZEN_BREATH("Frozen Breath", "ices over the towers that hurt it most, so that they do nothing for a while"),
+    WHITEOUT("Whiteout", "ices over every tower near it as its last phase begins"),
     BOLT("Bolt", "bursts into speed the first time it is hit"),
     SIDESTEP("Sidestep", "speeds off each time it dodges"),
     SECOND_WIND("Second Wind", "speeds up once badly hurt"),

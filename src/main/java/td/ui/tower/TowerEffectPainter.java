@@ -7,6 +7,7 @@ import td.ui.render.BulletDraw;
 import td.ui.render.CannonballDraw;
 import td.ui.render.ExecutionDraw;
 import td.ui.render.FlameDraw;
+import td.ui.render.FrostDraw;
 import td.ui.render.IceWakeDraw;
 import td.ui.render.LaserDraw;
 import td.ui.render.LightEdgeDraw;
@@ -58,6 +59,7 @@ public final class TowerEffectPainter {
             case IceWakeDraw wake -> this.strokes.paintIceWake(g2, wake);
             case RefundMarkDraw mark -> TowerGroundPainter.paintRefundCoin(g2, mark);
             case TowerGaugeDraw gauge -> TowerGaugeArt.paint(g2, gauge, scale);
+            case FrostDraw frost -> FrostArt.paint(g2, frost, scale);
         }
     }
 }

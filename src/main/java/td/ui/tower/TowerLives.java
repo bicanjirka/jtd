@@ -63,9 +63,13 @@ final class TowerLives {
 
     /**
      * How awake the wave clock has made {@code tower}: it wakes as a wave starts and falls asleep as one ends, a step
-     * after or before its neighbours, so a row of towers wakes as a ripple, never as one.
+     * after or before its neighbours, so a row of towers wakes as a ripple, never as one. Ice puts it to sleep.
      */
     private float wakeOf(Tower tower) {
+        float iced = TowerFrost.grown(this.world, tower, this.gameTime, this.interpolationAlpha);
+        if (iced > 0f) {
+            return 1f - iced;
+        }
         int ripple = TowerSpriteFrameBuilder.seedOf(tower) % RIPPLE_STEPS * RIPPLE_TICKS;
         OptionalInt sinceEnd = this.world.waves().ticksSinceWaveEnded(this.gameTime);
         if (sinceEnd.isEmpty()) {

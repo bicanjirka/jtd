@@ -64,7 +64,7 @@ public final class PhaseTurn {
     }
 
     /** How far it has got, 0 to 1; 1 while there is none. */
-    float share() {
+    public float share() {
         return this.share;
     }
 }

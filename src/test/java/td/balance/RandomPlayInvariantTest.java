@@ -7,6 +7,7 @@ import td.enemy.Ability;
 import td.enemy.ApplyEffectAction;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
+import td.enemy.FreezeTowersAction;
 import td.enemy.LeaveZoneAction;
 import td.enemy.Rank;
 import td.enemy.RestoringAction;
@@ -100,6 +101,8 @@ class RandomPlayInvariantTest {
                     case LeaveZoneAction ignored -> {
                     }
                     case ShoveAlliesAction ignored -> {
+                    }
+                    case FreezeTowersAction ignored -> {
                     }
                     case RestoringAction ignored -> {
                     }

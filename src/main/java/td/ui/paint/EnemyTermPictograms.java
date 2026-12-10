@@ -67,6 +67,10 @@ final class EnemyTermPictograms {
             Map.entry("ability.shed_skin", "F M10.4 7.4H13.6V11.4H17.6V14.6H13.6V18.6H10.4V14.6H6.4V11.4H10.4Z ; F M4.6 2.6L5.5 5.1L8 6L5.5 6.9L4.6 9.4L3.7 6.9L1.2 6L3.7 5.1Z M19.4 2.6L20.1 4.6L22.1 5.3L20.1 6L19.4 8L18.7 6L16.7 5.3L18.7 4.6Z M19.6 16.6L20.3 18.6L22.3 19.3L20.3 20L19.6 22L18.9 20L16.9 19.3L18.9 18.6Z"),
             // Hunker
             Map.entry("ability.hunker", "F M2.8 17.6C2.8 11 7 6.6 12 6.6C17 6.6 21.2 11 21.2 17.6Z ; K M11 9.4H13V11.6H15.2V13.6H13V15.8H11V13.6H8.8V11.6H11Z ; T M1.8 20.2H22.2"),
+            // Frozen Breath: breath curling onto a block of ice
+            Map.entry("ability.frozen_breath", "S M2.4 6.6H9.4A2.4 2.4 0 1 0 7.2 3.2 M2.4 11H7.6 M2.4 15.4H6A2.2 2.2 0 1 1 4 18.6 ; F M15.4 7.4L21.6 11V18L15.4 21.6L9.2 18V11Z ; K M15.4 14.4L20.2 11.6 M15.4 14.4V20 M15.4 14.4L10.6 11.6"),
+            // Whiteout: a snowflake
+            Map.entry("ability.whiteout", "S M12 2.4V21.6 M3.7 7.2L20.3 16.8 M3.7 16.8L20.3 7.2 ; T M9.2 4L12 6.8L14.8 4 M9.2 20L12 17.2L14.8 20 M3.8 11L7.6 9.4L7 5.4 M20.2 13L16.4 14.6L17 18.6 M3.8 13L7.6 14.6L7 18.6 M20.2 11L16.4 9.4L17 5.4"),
             // Bolt
             Map.entry("ability.bolt", "F M9.4 2.6L3.4 12.6H7.6L6 21.4L13.2 10.4H8.8Z ; F M13.6 5.6L20 12L13.6 18.4H10.2L16.6 12L10.2 5.6Z"),
             // Sidestep

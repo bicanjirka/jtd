@@ -5,6 +5,7 @@ import td.enemy.ApplyEffectAction;
 import td.enemy.CleanseAction;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
+import td.enemy.FreezeTowersAction;
 import td.enemy.LeaveZoneAction;
 import td.enemy.RadiusTarget;
 import td.enemy.Rank;
@@ -163,6 +164,7 @@ final class EnemyMeter {
             return definition.supportAura().isPresent() || definition.abilities().stream()
                     .anyMatch(ability -> switch (ability.action()) {
                         case ShoveAlliesAction ignored -> true;
+                        case FreezeTowersAction ignored -> false;
                         case ApplyEffectAction ignored -> false;
                         case SpawnEnemiesAction ignored -> false;
                         case LeaveZoneAction ignored -> false;

@@ -38,7 +38,7 @@ final class EnemyLooks {
             case CAST_HEAL -> castColor(CastLook.HEAL, bar.gives());
             case CAST_WARD -> castColor(CastLook.WARD, bar.gives());
             case CAST_BOON -> castColor(CastLook.BOON, bar.gives());
-            case SHIELD, HEALTH, CAST_SUMMON, CAST_SHOVE, CAST_REWIND, CAST_HEX, CAST_RELEASED, CAST_BROKEN ->
+            case SHIELD, HEALTH, CAST_SUMMON, CAST_SHOVE, CAST_REWIND, CAST_HEX, CAST_FROST, CAST_RELEASED, CAST_BROKEN ->
                     barColor(bar.look());
         };
     }
@@ -58,6 +58,7 @@ final class EnemyLooks {
             case CAST_SHOVE -> castColor(CastLook.SHOVE);
             case CAST_REWIND -> castColor(CastLook.REWIND);
             case CAST_HEX -> castColor(CastLook.HEX);
+            case CAST_FROST -> castColor(CastLook.FROST);
             case CAST_BROKEN -> MarkerLooks.color(MarkerLook.DEAD_ZONE);
         };
     }
@@ -72,6 +73,7 @@ final class EnemyLooks {
             case SHOVE -> CAST_SHOVE;
             case REWIND -> CAST_REWIND;
             case HEX -> MarkerLooks.color(MarkerLook.DISRUPTION);
+            case FROST -> MarkerLooks.color(MarkerLook.FREEZE);
         };
     }
 
@@ -82,7 +84,7 @@ final class EnemyLooks {
     static Color castColor(CastLook look, MarkerLook given) {
         return switch (look) {
             case HEAL, WARD, BOON -> givenColor(given);
-            case SUMMON, SHOVE, REWIND, HEX -> castColor(look);
+            case SUMMON, SHOVE, REWIND, HEX, FROST -> castColor(look);
         };
     }
 

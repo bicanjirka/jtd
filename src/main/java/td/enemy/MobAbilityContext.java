@@ -283,6 +283,15 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
         }
     }
 
+    /** One on every tower near tells of itself where it lies, so only a breath at picked towers shows as released. */
+    @Override
+    public void freezeTowers(FreezeTowersAction freezing) {
+        this.caster.abilities().freezer().freeze(freezing, this.world, this.caster.getX(), this.caster.getY(), this.gameTime);
+        if (freezing.answersAttackers()) {
+            this.released(freezing, 0f);
+        }
+    }
+
     /** Ability effects deal no direct damage, so this sink is never invoked. */
     private static void creditNoOne(Damage damage) {
     }

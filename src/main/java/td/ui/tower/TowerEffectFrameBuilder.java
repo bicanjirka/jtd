@@ -99,6 +99,7 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
         this.scorcher.finish();
         this.burst.finish();
         HexReleaseFrameBuilder.add(this.frame, this.world);
+        FrostFrameBuilder.add(this.frame, this.world);
         return this.frame.draws();
     }
 
@@ -113,12 +114,16 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     }
 
     public Void visitObeliskTower(Tower tower, ObeliskTower obelisk) {
-        this.obelisk.add(tower, obelisk);
+        if (!this.isIced(tower)) {
+            this.obelisk.add(tower, obelisk);
+        }
         return null;
     }
 
     public Void visitBeaconTower(Tower tower, BeaconTower beacon) {
-        this.beacon.add(tower, beacon);
+        if (!this.isIced(tower)) {
+            this.beacon.add(tower, beacon);
+        }
         return null;
     }
 
@@ -162,7 +167,14 @@ public final class TowerEffectFrameBuilder implements TowerVisitor<Void> {
     }
 
     public Void visitScorcherTower(Tower tower, ScorcherTower scorcher) {
-        this.scorcher.add(tower, scorcher);
+        if (!this.isIced(tower)) {
+            this.scorcher.add(tower, scorcher);
+        }
         return null;
+    }
+
+    /** Whether ice puts out what {@code tower} gives off without a shot: a field, a light, a flame. */
+    private boolean isIced(Tower tower) {
+        return TowerFrost.grown(this.world, tower, this.frame.gameTime(), this.frame.interpolationAlpha()) > 0f;
     }
 }

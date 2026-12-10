@@ -39,6 +39,7 @@ public final class AbilityEvaluator {
             case LeaveZoneAction a -> context.leaveZone(a);
             case ShoveAlliesAction a -> context.shoveAllies(a);
             case RestoringAction a -> context.restore(a);
+            case FreezeTowersAction a -> context.freezeTowers(a);
         }
     }
 

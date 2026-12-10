@@ -14,6 +14,10 @@ public interface TowerKind {
     /** Its turn at {@code gameTime}. */
     void act(int gameTime);
 
+    /** Its turn at {@code gameTime} while it is frozen: it does nothing, but what it has in flight still lands. */
+    default void standFrozen(int gameTime) {
+    }
+
     /** Drops its own fight state: its clock, targets, counters and stores. */
     void endFight();
 

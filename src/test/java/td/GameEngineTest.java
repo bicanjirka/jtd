@@ -52,6 +52,7 @@ import td.save.GameSave;
 import td.save.GameSaveText;
 import td.save.TowerSave;
 import td.stat.DisruptionAura;
+import td.stat.TowerFreeze;
 import td.tower.Tower;
 import td.tower.TowerBuffState;
 import td.tower.TowerFactory;
@@ -1353,6 +1354,28 @@ class GameEngineTest {
 
         assertThat(clearing).isLessThan(fullLife);
         assertThat(engine.getGameWorld().zones().zones()).isEmpty();
+    }
+
+    @Test
+    void aWaveStartsWithEveryTowerThawed() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("walker")), 100));
+        engine.getGameWorld().towerFreezes().freezeAround(new TowerFreeze(0, 0, 10f, 0, 1_000_000));
+
+        engine.nextWave();
+
+        assertThat(engine.getGameWorld().towerFreezes().around()).isEmpty();
+    }
+
+    @Test
+    void reloadingALevelThawsTheTowersOfThePreviousLevel() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
+        engine.getGameWorld().towerFreezes().freezeAround(new TowerFreeze(0, 0, 10f, 0, 1_000_000));
+
+        engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
+
+        assertThat(engine.getGameWorld().towerFreezes().around()).isEmpty();
     }
 
     @Test

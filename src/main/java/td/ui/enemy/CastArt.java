@@ -194,7 +194,7 @@ final class CastArt {
                     marks.lineTo(x + Math.cos(to) * radius, y + Math.sin(to) * radius);
                 }
             }
-            case HEX -> jagged(marks, x, y, radius);
+            case HEX, FROST -> jagged(marks, x, y, radius);
         }
         stroke(g2, marks, scale, line, strength);
     }

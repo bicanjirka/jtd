@@ -12,7 +12,8 @@ Each kind's own constraints are in its package's `CLAUDE.md`.
 - Every hit and effect goes through the `TowerHits` a tower is handed, never `enemy.doDamage`.
 - What a kind's turn reaches reads the tick through its `TurnClock`, never a tick field of its own. A beat on a clock
   counts `waves().tickOfWave(gameTime)`, never the bare game time, so a loaded game beats on the same ticks.
-- What a tower has in flight lands through `Arrivals.takeDue`, never by popping the head of its list.
+- What a tower has in flight lands through `Arrivals.takeDue`, never by popping the head of its list. A kind that lands
+  it on its own turn lands it in `standFrozen` too (ADR 0043).
 - What the renderer reads of a tower's shots, traces and marks is a record in the kind's package, never one nested in
   the tower class, and a point in it is a `Vec2`.
 - Every tower's cadence is its `FireClock` (the Scorcher's its `OilTank`) run at `attackRate()`: no counter that carries an attack rate rounds to a

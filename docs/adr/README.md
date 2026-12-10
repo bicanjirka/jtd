@@ -105,6 +105,7 @@ Records in force (a record's own status line says whether a later one amends it)
 | [0039](0039-balance-is-measured-in-stages-on-one-scale.md) | Balance is measured in stages on one scale, then checked in play |
 | [0040](0040-damage-numbers-are-kept-by-the-frame-build.md) | Damage numbers are kept by the frame build, on the wall clock, from a feed the world holds |
 | [0042](0042-the-boards-dark-is-stepped-on-the-wall-clock.md) | The board's dark sweeps in on the wall clock, kept by the frame build | Accepted |
+| [0043](0043-a-frozen-tower-is-asked-not-told.md) | A tower's freeze is the world's, apart from jam and from statuses |
 
 Superseded and retired (history; these statuses never change again):
 

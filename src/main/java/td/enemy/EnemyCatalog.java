@@ -136,6 +136,8 @@ public final class EnemyCatalog {
             }
             case RestoringAction ignored -> {
             }
+            case FreezeTowersAction ignored -> {
+            }
         }
     }
 }

@@ -19,12 +19,19 @@ final class MobAbilities {
     private final List<Ability> abilities;
     private final List<AbilityState> states;
     private final MobCasting casting;
+    private final MobFreezer freezer;
 
-    /** {@code casting} is the mob's own, which the frame build reads. */
-    MobAbilities(List<Ability> abilities, MobCasting casting) {
+    /** {@code casting} and {@code phase} are the mob's own, which the frame build reads. */
+    MobAbilities(List<Ability> abilities, MobCasting casting, MobPhase phase) {
         this.abilities = abilities;
         this.casting = casting;
+        this.freezer = new MobFreezer(abilities, casting, phase);
         this.states = abilities.stream().map(a -> AbilityState.forTrigger(a.trigger())).toList();
+    }
+
+    /** How the mob freezes towers, if it freezes any. */
+    MobFreezer freezer() {
+        return this.freezer;
     }
 
     /** Whether it stands still to cast. */

@@ -11,6 +11,7 @@ public enum EnemyBarLook {
     CAST_SHOVE,
     CAST_REWIND,
     CAST_HEX,
+    CAST_FROST,
     /** A cast the moment it takes effect. */
     CAST_RELEASED,
     /** A cast that was broken, draining away. */

@@ -182,6 +182,12 @@ public final class BurstTower implements TowerKind {
     }
 
     @Override
+    public void standFrozen(int gameTime) {
+        this.forgetOldTraces();
+        this.landArrived(this.spec(this.mechanics.all()));
+    }
+
+    @Override
     public void endFight() {
         this.fight = BurstFight.ready();
         this.blasts.endFight();
