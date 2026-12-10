@@ -1,6 +1,6 @@
 ---
 name: tower-retune
-description: Retune one jTD tower step by step (base, tier0, tier1, tier2, tier3) against the measured balance pipeline - base stats, per-tier stat growth, prices, node and ability parameters, node reworks - in the tower nerf, which keeps each tower's power ratio to the Sniper from before the nerf, prices nodes by their worth, and touches only the knobs the user names. Use at the start of every per-tower retune or rebalance task ("/tower-retune sniper base").
+description: Retune one jTD tower step by step (base, tier0, tier1, tier2, tier3) against the measured balance pipeline - base stats, per-tier stat growth, prices, node and ability parameters, node reworks - in the tower nerf or after it, which keeps each tower's power ratio to the Sniper from before the nerf, prices nodes by their worth, and touches only the knobs the user names. Use at the start of every per-tower retune or rebalance task ("/tower-retune sniper base").
 ---
 
 # Retune one tower, step by step
@@ -16,6 +16,9 @@ an XP gate to make a tower fit. The curve the nerf aims for is a tower that star
 the bare tower and the early tiers end up much weaker than before the nerf, while the late tiers and the fully
 upgraded tower stay about where they were. A tower with all its tiers is meant to be strong. The growth comes from
 nodes that do more and from **per-tier stats**, which the tower gets free as each tier I, II and III opens.
+
+Every tower but the Obelisk has been retuned this way. A later change to a retuned tower (a node or mechanic
+reworked) skips the steps and follows "Reworking a retuned tower" below.
 
 - **The Sniper is nerfed by hand.** The user names its numbers; the skill builds them, measures them and reports
   each state against the baseline. It proposes Sniper numbers only when asked.
@@ -40,7 +43,8 @@ power) are answered with a bracket of two or three bench runs, never guessed: "b
 
 ## Fixed rules
 
-- **Tower price:** 15 or 20 (25 only for a strong, stated reason).
+- **Tower price:** 15 or 20 (25 only for a strong, stated reason). The Sniper's 25 and the Mortar's and Beacon's 30
+  are the user's.
 - **A node's price follows its power.** Every node, tier 0 included, costs a multiple of 5 picked to fit its
   measured worth (TowerReport's `worth`), at one rate of credits per worth for every tier and every tower. A tier
   sets no price, there is no cap, and no factor raises a later tier: a later node costs more only because it does
@@ -52,10 +56,10 @@ power) are answered with a bracket of two or three bench runs, never guessed: "b
   amounts (`TowerModifiers.damage(8f)`, `range(0.5f)`), never percentages of base. These stay relative: attack
   speed (`+x` of the rate), crit chance and crit multiplier (already points on one scale for every tower), and debuff
   factors (jam, Vulnerable). A damage or range percent left in a tree (`damagePercent`, `rangePercent`, `*Times`)
-  is converted to a flat amount in that tower's retune. Any other move between relative and absolute gets discussed
+  is converted to a flat amount in that tower's retune, unless the user names the factor (Dragon's Breath). Any other move between relative and absolute gets discussed
   with the user first.
 - **Per-tier stats** are a tower's own flat bonuses, one set for each tier I, II and III, authored as the tier's
-  bonus (`UpgradeTier.gated(xp, 0).withBonus(...)` in the tower's `withTiers`). The tree turns each into the tier's
+  bonus (`UpgradeTier.gated(xp).withBonus(...)` in the tower's `withTiers`). The tree turns each into the tier's
   **stat node** (`tier.N`, named "Tier N", drawn with its numeral): it carries any number of stats with any values,
   has no price, and unlocks by itself when the tier opens by XP, so it counts in every state at and above that
   tier and is never bought, sold, refunded or saved. It replaces the tier's existing stat nodes: in that tier's step
@@ -79,12 +83,9 @@ power) are answered with a bracket of two or three bench runs, never guessed: "b
   earlier towers as you go. The final cross-tower pass reprices every node at the final rate, once, and re-checks each
   tower's ratio to the Sniper. Re-run `EnemyPowerReport` first when `enemy-power.tsv` is gone.
 - Memories that hold: bare Burst (base tree) is every tower's damage floor, Sniper the single-target ceiling, Aerie
-  the top single-target vs armor/plating; report any breach (open: the Aerie above the Sniper on single and boss,
-  for the Aerie's step). No tower allows for the Beacon; its combos are tuned in the Beacon's nodes. It holds nothing
+  the top single-target vs armor/plating; report any breach. No tower allows for the Beacon; its combos are tuned in the Beacon's nodes. It holds nothing
   alone, so it is judged on the `+` (beside-partners) columns only, and TowerReport prints it "not judged"
-  (`TowerSheet.isRival`): its step first makes the report judge it on those columns (tooling, commit 1).
-  The Prism node must apply Vulnerable, the Burst's signature debuff (its Jolt and Agony apply it); set it in the
-  Beacon's step.
+  (`TowerSheet.isRival`).
 
 ## What is judged, at which states
 
@@ -119,7 +120,7 @@ Targets:
 
 ```bash
 mvn -q compile exec:java -Dexec.mainClass=td.balance.EnemyPowerReport                       # only if target/balance/enemy-power.tsv is gone
-mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerBench -Dexec.args="--towers <t>"   # re-measures only this tower; --quick to print only
+mvn -q compile exec:java -Dexec.mainClass=td.balance.TowerBench -Dexec.args="--towers <t>"   # re-measures only this tower, and every team: about 4 minutes; --quick to print only
 mvn -q exec:java -Dexec.mainClass=td.balance.TowerReport -Dexec.args="--tower <t>"           # that tower's rows of every table; stores all towers
 ```
 Run the report after every bench run; `--tower` replaces any filter script. `docs/BALANCE.md` explains every column.
@@ -139,13 +140,21 @@ that pays best. Change one knob per bench run, so each delta has one cause.
   `MIX` weight.
 - For gates only, when the user asks: a full `WavePowerReport` run (two minutes). Never `PlayCheck` (twenty minutes,
   unfinished waves). Labyrinth is not a yardstick: there the towers are built during the wave.
-- **Per-tier stats are new code.** The step that first sets them (the Sniper's, unless they already exist) builds
-  the shared mechanic in its commit 1: the stats on the tier (beside `UpgradeTier`'s gate), applied when the tier
-  opens, shown on the tier's band in the Upgrades panel (a figure the player decides on, so it gets a test), and
-  counted by `TowerBench` in every state at or above the tier, and by `TowerRounds` once the XP opens it. Check
-  `docs/DESIGN.md` before choosing its shape.
 - A prototype that is cheap goes in one scratch worktree for the whole session, with `target/balance/*.tsv` copied
   in. Windows may refuse to delete it: `git worktree remove --force`, then `git worktree prune`.
+
+## Reworking a retuned tower
+
+1. **Measure before on the commit before the change**, in a scratch worktree: a full `EnemyPowerReport`, `TowerBench`
+   and `TowerReport`. The stored sheets may be weeks old and `baseline/` is from before the nerf, so neither shows what
+   this change did. Keep a copy of `target/balance`; copy the final sheets back to the main checkout.
+2. **Work the proposal out on paper first** (stream, refill and average a second, per tier and per fork side), name
+   what it cannot do, then bracket it with two or three bench runs.
+3. **Judge a fork or cluster at every tier it stands in.** A later tier's free stat can favour one side: two sides even
+   at Tier II drifted apart at Tier III because a free refill meant nothing to the side that never waits for one.
+4. **Find the cause of a team flag by switching one mechanic off a run.** Read Team shares against the other towers'
+   shares, not against the threshold alone: towers multiply, so most of the team's towers sit near it.
+5. Settle parameters, then prices, then one `WavePowerReport`. Land it on main with `git merge --ff-only`.
 
 ## A new, renamed or moved node
 
