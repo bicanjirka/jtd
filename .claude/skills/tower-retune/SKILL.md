@@ -17,7 +17,7 @@ the bare tower and the early tiers end up much weaker than before the nerf, whil
 upgraded tower stay about where they were. A tower with all its tiers is meant to be strong. The growth comes from
 nodes that do more and from **per-tier stats**, which the tower gets free as each tier I, II and III opens.
 
-Every tower but the Obelisk has been retuned this way. A later change to a retuned tower (a node or mechanic
+Every tower has been retuned this way. A later change to a retuned tower (a node or mechanic
 reworked) skips the steps and follows "Reworking a retuned tower" below.
 
 - **The Sniper is nerfed by hand.** The user names its numbers; the skill builds them, measures them and reports

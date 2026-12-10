@@ -141,40 +141,27 @@ the EDT, beside the paint, against a budget of their own.
 ### The late game is over-supplied: the order of work
 
 A credit spent in the team of every tower holds about twenty times at Tier III what it holds bare (`towers.html`,
-Teams: 1.1, 1.4, 2.4, then 5.3 times from tier to tier), while a round's strength per credit it pays grows two to
+Teams: 1.1, 1.9, 2.3, then 4.4 times from tier to tier), while a round's strength per credit it pays grows two to
 three times. So the last third of every level is won with credits to spare: on Iron Crossing the play check's best
 effort clears with no leak holding a third to a half of its credits from round 9 on. The entries below are the
 parts; this is their order, each step read in `book.html` (Overview and Teams) before the next.
 
-- **Where:** the entries "The Obelisk's nodes are not retuned", "Tier III runs away in the team", "No rank carries tenacity
+- **Where:** the entries "Tier III runs away in the team", "No rank carries tenacity
   as a rule", "One of every tower beats every named team" and "Iron Crossing's rounds 8 to 15 pay several times what
   they ask" below; `docs/BALANCE.md` for the method.
-- **Approach:** (1) retune the Obelisk's tiers, on the Team shares table as well as its own rows; (2) bring Tier III's climb
+- **Approach:** (1) bring Tier III's climb
   in the Teams table under the judge's bound, by the picks named there and by Tier II and III prices, in that
-  order, and only then write prices with `TowerPriceWriter`; (3) add the tenacity rule and rerun `EnemyPowerReport`;
-  (4) retune Iron Crossing's rounds 8 to 15 to the room line and the play check's `idle`; (5) the other five
-  levels; (6) only then a fifth tier, which the same tables judge with no change to the tools.
-
-### The Obelisk's nodes are not retuned
-
-Every other judged tower went through the nerf retune (`.claude/skills/tower-retune`). The Obelisk's base is, its tiers
-are not: whole, it costs three times another tower and holds twice as much; and the team of every tower, bought whole, holds under half without it (`towers.html`, Team
-shares): its Drag, which deepens with Toll, and Toll's Frailty are what every other tower's damage runs on.
-
-- **Where:** `td.tower.obelisk.ObeliskTower` and `ObeliskUpgrades`; `towers.html` Stages, Climbs, Team shares and
-  Teams; `book.html`, Teams.
-- **Approach:** the retune skill, step by step, with one more reading per step: the Team shares row of the Obelisk
-  and the Teams table's "vs tier below". Deep Toll (Toll to ten stacks) is one of the two picks that lift the Tier
-  III team most; the user has agreed to trim it. Afterwards a full `TowerBench`, `TowerReport` and
-  `WavePowerReport`, since the yardstick moves with it.
+  order, and only then write prices with `TowerPriceWriter`; (2) add the tenacity rule and rerun `EnemyPowerReport`;
+  (3) retune Iron Crossing's rounds 8 to 15 to the room line and the play check's `idle`; (4) the other five
+  levels; (5) only then a fifth tier, which the same tables judge with no change to the tools.
 
 ### Tier III runs away in the team
 
-`towers.html` warns `runaway` for the judged team at Tier II (a credit holds 2.4 times the tier below) and Tier III
-(5.3 times), and `cheap tier` for Tier III of every tower alone (1.3 to 1.7 times). The team's builds as the search
+`towers.html` warns `runaway` for the judged team at Tier II (a credit holds 2.3 times the tier below) and Tier III
+(4.4 times), and `cheap tier` for Tier III of every tower alone (1.3 to 1.7 times). The team's builds as the search
 picked them are the Hexer, Ricochet, Dragon's Breath, Rich Mix and Deep Toll; putting any one back to its
-cluster's first member costs the team a tenth to a third, and they multiply. Team shares warns `keystone` twice:
-the team holds 27% without the Obelisk and 45% without the Burst. In the team the Hexer's Doom build
+cluster's first member costs the team a tenth to a third, and they multiply. Team shares warns `keystone` three
+times: the team holds 42% without the Obelisk, 46% without the Burst and 48% without the Aerie. In the team the Hexer's Doom build
 holds half again what the Stormcaller does on a stream and on a group alike, and twice on a boss; the user means
 Doom as the answer to one strong enemy, so its worth on a group is the part to look at (Reckoning, Contagion, Twin
 Hex spread it). The nerf retune kept each tower's top state near what it was and cut the early ones, which is what
