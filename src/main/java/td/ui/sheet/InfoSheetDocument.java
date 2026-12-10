@@ -88,8 +88,8 @@ final class InfoSheetDocument {
                 case SheetLine.Gap gap -> true;
                 case SheetLine.Row _, SheetLine.EnemyHeader _, SheetLine.TowerHeader _, SheetLine.Title _,
                      SheetLine.HealthBar _, SheetLine.StatTitle _, SheetLine.Prose _, SheetLine.IconRow _,
-                     SheetLine.AbilityRow _, SheetLine.MagazineRow _, SheetLine.IconTitle _, SheetLine.Sentence _,
-                     SheetLine.Divider _ -> false;
+                     SheetLine.AbilityRow _, SheetLine.FillRow _, SheetLine.MagazineRow _, SheetLine.IconTitle _,
+                     SheetLine.Sentence _, SheetLine.Divider _ -> false;
             };
             if (!goesOn) {
                 break;
@@ -125,6 +125,7 @@ final class InfoSheetDocument {
             case SheetLine.Sentence sentence -> this.terms.sentence(sentence);
             case SheetLine.IconRow row -> this.terms.icons(row);
             case SheetLine.AbilityRow ability -> this.abilities.ability(ability);
+            case SheetLine.FillRow fill -> this.abilities.fill(fill);
             case SheetLine.MagazineRow magazine -> this.abilities.magazine(magazine);
             case SheetLine.Divider divider -> {
                 this.writer.rule();

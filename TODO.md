@@ -21,9 +21,6 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **Call-to-arms banner**: wherever an enemy will call reinforcements (a Relay, a Knight boss, a Keeper), a banner on
   the board, clickable for what will come and when, with a bar to the next call and a count of the calls left.
   Idea only.
-- **The Scorcher's fuel gauge**: a fill bar at the Scorcher's foot, the gauge shape the tower gauges
-  (`docs/features/shipped/FEATURE-tower-gauges.md`) reserve,
-  once the Scorcher's stream runs on fuel. Idea only; waits for a fuel mechanic.
 
 - **More affixes** (`docs/features/shipped/FEATURE-affix-families.md`, "Out of scope"), each an idea only:
   - Splitting: dies into two smaller copies of itself.

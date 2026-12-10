@@ -29,7 +29,7 @@ final class HealthRows {
     private static final Color BAR_FILL = new Color(113, 113, 115);
     private static final Color BAR_FILL_GONE = new Color(70, 70, 71);
     private static final Color GONE_COLOR = new Color(255, 120, 120);
-    private static final Font BAR_FONT = Hud.font(Font.PLAIN, Hud.CAPTION);
+    static final Font BAR_FONT = Hud.font(Font.PLAIN, Hud.CAPTION);
     private static final int BAR_VALUE_GAP = 8;
     private static final int STRIP_HEIGHT = 10;
     private static final int STRIP_GAP = 2;

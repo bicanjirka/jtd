@@ -12,7 +12,7 @@ public record TowerGaugeDraw(float x, float y, Gauge gauge) implements TowerEffe
     public static final float TOP_CELLS = 0.43f;
 
     /** What a gauge counts, and so the shape it is drawn in. */
-    public sealed interface Gauge permits Tally, Charges, Queue {
+    public sealed interface Gauge permits Tally, Charges, Queue, Fill {
     }
 
     /**
@@ -50,5 +50,13 @@ public record TowerGaugeDraw(float x, float y, Gauge gauge) implements TowerEffe
         public Queue {
             shells = List.copyOf(shells);
         }
+    }
+
+    /**
+     * A bar of what the tower uses up.
+     *
+     * @param share how full it is, 0 to 1
+     */
+    public record Fill(float share) implements Gauge {
     }
 }

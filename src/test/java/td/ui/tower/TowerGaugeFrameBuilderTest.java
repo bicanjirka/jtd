@@ -11,6 +11,7 @@ import td.tower.ability.AbilityState;
 import td.tower.ability.AbilityUnits;
 import td.tower.mortar.MortarTower;
 import td.tower.mortar.ShellKind;
+import td.tower.scorcher.OilLevel;
 import td.ui.render.EffectLook;
 import td.ui.render.LoadedShell;
 import td.ui.render.PlacedDraw;
@@ -57,6 +58,16 @@ class TowerGaugeFrameBuilderTest {
         assertThat(alone).isNull();
         assertThat(facing).isEqualTo(new TowerGaugeDraw.Charges(EffectLook.ARC, List.of(1f, 1f)));
         assertThat(owningNone).isNull();
+    }
+
+    @Test
+    void theTanksBarIsAsFullAsTheTankAndHiddenOnlyWhileItIsFullWithNoEnemyInRange() {
+        OilLevel partFull = new OilLevel(15f, 60f);
+        OilLevel full = new OilLevel(60f, 60f);
+
+        assertThat(TowerGaugeFrameBuilder.fill(partFull, false)).isEqualTo(new TowerGaugeDraw.Fill(0.25f));
+        assertThat(TowerGaugeFrameBuilder.fill(full, true)).isEqualTo(new TowerGaugeDraw.Fill(1f));
+        assertThat(TowerGaugeFrameBuilder.fill(full, false)).isNull();
     }
 
     @Test

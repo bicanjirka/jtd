@@ -63,8 +63,9 @@ shows as mood, and only while it has something to tell:
   ready, empty again as it casts. Hidden while every ability is ready and no enemy is in range.
 - **Queue**, the Mortar's whole magazine in firing order, the shells the next firing loads first and larger, each in
   its kind's colour; shown while it holds any shell but a Normal. At low zoom the queued shells are dots.
+- **Fill**, the Scorcher's oil: a bar as full as its tank. Hidden while the tank is full and no enemy is in range.
 
-The Aerie (its nest shows its missiles), the Beacon, the Obelisk and the Scorcher wear none.
+The Aerie (its nest shows its missiles), the Beacon and the Obelisk wear none.
 
 A tower's info pane shows Range, then how it deals damage: a hit tower its Physical or Magic damage (/hit), Fire
 rate (/s) and DPS (/target: damage times fire rate times the average crit, before the target's defences), the Scorcher its

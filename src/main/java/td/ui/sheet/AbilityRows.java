@@ -1,5 +1,6 @@
 package td.ui.sheet;
 
+import td.term.TermNumbers;
 import td.ui.control.PaintedIcon;
 import td.ui.paint.Easing;
 import td.ui.paint.Hud;
@@ -12,6 +13,7 @@ import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.Stroke;
@@ -22,12 +24,13 @@ import java.awt.geom.Rectangle2D;
 import java.util.Optional;
 import java.util.OptionalInt;
 
-/** Writes what a tower has loaded: an ability with the bar it charges, and a magazine's shells in their slots. */
+/** Writes what a tower has loaded: an ability with the bar it charges, what it uses up as a bar, and a magazine's shells in their slots. */
 final class AbilityRows {
 
     private static final int BAR_HEIGHT = HealthRows.BAR_HEIGHT;
     private static final Color BAR_BACKGROUND = HealthRows.BAR_BACKGROUND;
     private static final int UNIT_WIDTH = 22;
+    private static final int FILL_WIDTH = 5 * UNIT_WIDTH;
     private static final int UNIT_GLYPH = 11;
     private static final int FILL_ALPHA = 150;
     private static final float UNIT_GLYPH_ALPHA = 0.45f;
@@ -70,6 +73,26 @@ final class AbilityRows {
             int barWidth = ability.capacity() * UNIT_WIDTH;
             g2.translate(width - barWidth, (TermIconPainter.ROW - BAR_HEIGHT) / 2.0);
             paintBar(g2, ability, barWidth);
+        }));
+    }
+
+    /** One embedded icon as wide as the pane, as an ability's, its bar with what it holds of its whole written across. */
+    void fill(SheetLine.FillRow fill) {
+        this.writer.hovering(new HoverRun.RowRun(fill.tooltip()));
+        Font nameFont = this.writer.font();
+        int width = this.writer.width();
+        this.writer.icon(new PaintedIcon(width, TermIconPainter.ROW, g2 -> {
+            g2.translate(-width / 2.0, -TermIconPainter.ROW / 2.0);
+            FaceLine.paint(g2, fill.face(), fill.name(), nameFont, Hud.TEXT_PROSE);
+            g2.translate(width - FILL_WIDTH, (TermIconPainter.ROW - BAR_HEIGHT) / 2.0);
+            paintFilled(g2, fill.face(), fill.held() / fill.capacity(), FILL_WIDTH);
+            paintBorder(g2, FILL_WIDTH);
+            String text = TermNumbers.whole(fill.held()) + " / " + TermNumbers.whole(fill.capacity());
+            g2.setFont(HealthRows.BAR_FONT);
+            FontMetrics metrics = g2.getFontMetrics();
+            g2.setColor(Hud.FOREGROUND);
+            g2.drawString(text, (FILL_WIDTH - metrics.stringWidth(text)) / 2f,
+                    (BAR_HEIGHT + metrics.getAscent() - metrics.getDescent()) / 2f);
         }));
     }
 
@@ -185,12 +208,7 @@ final class AbilityRows {
      * each unit's cell, a mark between cells and a brighter one where the cost is in.
      */
     private static void paintBar(Graphics2D g2, SheetLine.AbilityRow ability, int barWidth) {
-        g2.setColor(BAR_BACKGROUND);
-        g2.fill(new Rectangle2D.Float(0, 0, barWidth, BAR_HEIGHT));
-        Color tone = TermIconPainter.ink(ability.face().tone());
-        g2.setColor(new Color(tone.getRed(), tone.getGreen(), tone.getBlue(), FILL_ALPHA));
-        float filled = Math.clamp(ability.fill() / ability.capacity(), 0f, 1f);
-        g2.fill(new Rectangle2D.Float(0, 0, barWidth * filled, BAR_HEIGHT));
+        paintFilled(g2, ability.face(), ability.fill() / ability.capacity(), barWidth);
         IconFace unit = ability.currency();
         for (int i = 0; i < ability.capacity(); i++) {
             Graphics2D cell = (Graphics2D) g2.create();
@@ -204,6 +222,20 @@ final class AbilityRows {
             g2.setColor(i == ability.cost() ? Hud.FOREGROUND : UNIT_MARK);
             g2.draw(new Line2D.Float(i * UNIT_WIDTH + 0.5f, 1, i * UNIT_WIDTH + 0.5f, BAR_HEIGHT - 1));
         }
+        paintBorder(g2, barWidth);
+    }
+
+    /** A bar's ground with its top-left corner at the origin, {@code share} of it filled in {@code face}'s colour. */
+    private static void paintFilled(Graphics2D g2, IconFace face, float share, int barWidth) {
+        g2.setColor(BAR_BACKGROUND);
+        g2.fill(new Rectangle2D.Float(0, 0, barWidth, BAR_HEIGHT));
+        Color tone = TermIconPainter.ink(face.tone());
+        g2.setColor(new Color(tone.getRed(), tone.getGreen(), tone.getBlue(), FILL_ALPHA));
+        g2.fill(new Rectangle2D.Float(0, 0, barWidth * Math.clamp(share, 0f, 1f), BAR_HEIGHT));
+    }
+
+    private static void paintBorder(Graphics2D g2, int barWidth) {
+        g2.setStroke(new BasicStroke(1f));
         g2.setColor(Hud.BORDER_IDLE);
         g2.draw(new Rectangle2D.Float(0.5f, 0.5f, barWidth - 1, BAR_HEIGHT - 1));
     }

@@ -2,11 +2,13 @@ package td.ui.tower;
 
 import td.ui.being.BeingPainter;
 import td.ui.paint.EffectLooks;
+import td.ui.paint.RoleColors;
 import td.ui.paint.Stamps;
 import td.ui.paint.SymbolSize;
 import td.ui.paint.Symbols;
 import td.ui.render.EffectLook;
 import td.ui.render.LoadedShell;
+import td.ui.render.Palette;
 import td.ui.render.TowerGaugeDraw;
 import td.util.ThreadConfined;
 
@@ -17,6 +19,7 @@ import java.awt.Shape;
 import java.awt.geom.Arc2D;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
+import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
 import java.util.List;
 
@@ -68,6 +71,14 @@ final class TowerGaugeArt {
     private static final float DOT_STEP = 2.9f;
     private static final float DOT_GAP = 0.35f;
     private static final float DOT_DROP = 0.1f;
+    /** A fill's bar in gauge heights, its edge as thick, its empty part this much of its colour. */
+    private static final float BAR_WIDTH = 2.4f;
+    private static final float BAR_HEIGHT = 0.5f;
+    private static final float BAR_EDGE = 0.09f;
+    private static final float BAR_EMPTY = 0.3f;
+    private static final float BAR_GLINT = 0.35f;
+    private static final int BAR_STEPS = 40;
+    private static final Color OIL = RoleColors.colorFor(Palette.TOWER_STREAM_MIDDLE);
     /** Heights are kept in quarters of a board pixel. */
     private static final float HEIGHT_STEPS = 4f;
 
@@ -83,6 +94,9 @@ final class TowerGaugeArt {
     private record DotLook(LoadedShell kind, int heightSteps) {
     }
 
+    private record BarLook(int fillSteps, int heightSteps) {
+    }
+
     private TowerGaugeArt() {
     }
 
@@ -96,6 +110,7 @@ final class TowerGaugeArt {
             case TowerGaugeDraw.Tally tally -> paintTally(g2, tally, draw.x(), middle, h, steps, full, scale);
             case TowerGaugeDraw.Charges charges -> paintCharges(g2, charges, draw.x(), middle, h, steps);
             case TowerGaugeDraw.Queue queue -> paintQueue(g2, queue, draw.x(), draw.y(), h, steps, full);
+            case TowerGaugeDraw.Fill fill -> paintFill(g2, fill, draw.x(), middle, h, steps);
         }
     }
 
@@ -269,6 +284,25 @@ final class TowerGaugeArt {
             g.fill(disc(0, 0, r + SHELL_EDGE * h));
             g.setColor(color);
             g.fill(disc(0, 0, r));
+        });
+    }
+
+    private static void paintFill(Graphics2D g2, TowerGaugeDraw.Fill fill, float x, float y, float h, int steps) {
+        int fillSteps = Math.round(Math.clamp(fill.share(), 0f, 1f) * BAR_STEPS);
+        float w = BAR_WIDTH * h;
+        float tall = BAR_HEIGHT * h;
+        float e = BAR_EDGE * h;
+        float reach = w / 2f + h;
+        Stamps.paint(g2, new BarLook(fillSteps, steps), x, y, -reach, -h, reach, h, g -> {
+            g.setColor(Symbols.EDGE);
+            g.fill(new Rectangle2D.Float(-w / 2f - e, -tall / 2f - e, w + 2 * e, tall + 2 * e));
+            g.setColor(BeingPainter.mix(Color.BLACK, OIL, BAR_EMPTY));
+            g.fill(new Rectangle2D.Float(-w / 2f, -tall / 2f, w, tall));
+            float filled = w * fillSteps / BAR_STEPS;
+            g.setColor(OIL);
+            g.fill(new Rectangle2D.Float(-w / 2f, -tall / 2f, filled, tall));
+            g.setColor(SHELL_GLINT);
+            g.fill(new Rectangle2D.Float(-w / 2f, -tall / 2f, filled, tall * BAR_GLINT));
         });
     }
 

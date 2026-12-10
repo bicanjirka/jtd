@@ -9,6 +9,7 @@ import td.tower.burst.BurstTower;
 import td.tower.mortar.MortarTower;
 import td.tower.mortar.ShellKind;
 import td.tower.obelisk.ObeliskTower;
+import td.tower.scorcher.OilLevel;
 import td.tower.scorcher.ScorcherTower;
 import td.tower.sniper.SniperTower;
 import td.ui.render.EffectLook;
@@ -60,6 +61,11 @@ final class TowerGaugeFrameBuilder implements TowerVisitor<TowerGaugeDraw.Gauge>
         return special ? new TowerGaugeDraw.Queue(List.of(shells), Math.min(loading, shells.length)) : null;
     }
 
+    /** How full the tank is; none while it is full and no enemy is in range, so it waits with nothing to say. */
+    static TowerGaugeDraw.Gauge fill(OilLevel oil, boolean seesAnEnemy) {
+        return oil.isFull() && !seesAnEnemy ? null : new TowerGaugeDraw.Fill(oil.share());
+    }
+
     @Override
     public TowerGaugeDraw.Gauge visitSniperTower(Tower tower, SniperTower sniper) {
         return tally(sniper.steadyAimStacks(), sniper.steadyAimFadeShare());
@@ -96,6 +102,6 @@ final class TowerGaugeFrameBuilder implements TowerVisitor<TowerGaugeDraw.Gauge>
 
     @Override
     public TowerGaugeDraw.Gauge visitScorcherTower(Tower tower, ScorcherTower scorcher) {
-        return null;
+        return fill(scorcher.oil(), scorcher.seesAnEnemy());
     }
 }

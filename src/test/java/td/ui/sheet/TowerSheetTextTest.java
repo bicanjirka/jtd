@@ -5,6 +5,7 @@ import td.damage.Damage;
 import td.damage.DamageUnits;
 import td.effect.EffectKind;
 import td.fixtures.FakeAbilityMechanic;
+import td.fixtures.FakeEnemyMob;
 import td.fixtures.FakeTower;
 import td.fixtures.MagazineFixtures;
 import td.fixtures.TowerFixtures;
@@ -37,6 +38,7 @@ import td.tower.mortar.ShellKind;
 import td.tower.mortar.ShellProfile;
 import td.tower.proc.Proc;
 import td.tower.proc.ProcPayload;
+import td.tower.scorcher.ScorcherTower;
 import td.tower.upgrade.MechanicCatalogue;
 import td.tower.upgrade.UpgradeNode;
 import td.tower.upgrade.UpgradeTree;
@@ -241,6 +243,22 @@ class TowerSheetTextTest {
         assertThat(ability.capacity()).isEqualTo(AbilityBar.CAPACITY);
         assertThat(ability.cost()).isEqualTo(2);
         assertThat(row(ability.tooltip().sheet(), EffectKind.EXPOSED.title()).value()).isEqualTo("1.3 / " + AbilityBar.CAPACITY);
+    }
+
+    @Test
+    void aScorchersBarShowsTheOilItsTankHoldsNow() {
+        ComposedTower<ScorcherTower> scorcher = this.place(TowerFixtures.scorcher(this.world, 3, 3));
+        this.world.enemies().setEnemies(new FakeEnemyMob[]{FakeEnemyMob.at(scorcher.getX() + 10, scorcher.getY())});
+        for (int tick = 1; tick <= 5; tick++) {
+            scorcher.doTick(tick);
+        }
+
+        InfoSheet sheet = TowerSheetText.status(TowerSheetText.liveInspection(scorcher));
+
+        SheetLine.FillRow oil = sheet.lines().stream().filter(SheetLine.FillRow.class::isInstance)
+                .map(SheetLine.FillRow.class::cast).findFirst().orElseThrow();
+        assertThat(oil.capacity()).isEqualTo(scorcher.kind().oil().capacity());
+        assertThat(oil.held()).isEqualTo(scorcher.kind().oil().held()).isBetween(1f, oil.capacity() - 1f);
     }
 
     @Test

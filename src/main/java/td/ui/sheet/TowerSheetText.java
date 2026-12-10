@@ -9,11 +9,14 @@ import td.tower.AppliedEffect;
 import td.tower.FightReadout;
 import td.tower.Tower;
 import td.tower.TowerInspection;
+import td.tower.TowerTerm;
 import td.tower.ability.Ability;
 import td.tower.ability.AbilityBar;
 import td.tower.ability.AbilityState;
 import td.tower.beacon.BeaconTower;
 import td.tower.mortar.MortarTower;
+import td.tower.scorcher.OilLevel;
+import td.tower.scorcher.ScorcherTower;
 import td.ui.render.IconFace;
 import td.ui.render.InfoSheet;
 import td.ui.render.SheetIcon;
@@ -73,12 +76,13 @@ public final class TowerSheetText {
         return new InfoSheet(lines);
     }
 
-    /** {@code tower} as it stands this frame: what it carries (and what its light carries), how far its nodes count, its bars, its magazine. */
+    /** {@code tower} as it stands this frame: what it carries (and what its light carries), how far its nodes count, its bars, its magazine, its oil. */
     public static TowerInspection liveInspection(Tower tower) {
         FightReadout live = tower.liveReadout();
         TowerInspection found = tower.inspect().withConditions(live.conditions()).withProgress(live.progress())
                 .withAbilities(tower.abilities()).withCarries(BeaconTower.carriedBy(tower));
-        return MortarTower.magazineViewOf(tower).map(found::withMagazine).orElse(found);
+        TowerInspection loaded = MortarTower.magazineViewOf(tower).map(found::withMagazine).orElse(found);
+        return ScorcherTower.oilOf(tower).map(loaded::withOil).orElse(loaded);
     }
 
     /**
@@ -100,6 +104,7 @@ public final class TowerSheetText {
         List<SheetLine> loaded = new ArrayList<>();
         iconRow("Perks", cache.perks().of(PerkIconText.PerkBasis.of(tower), PerkIconText::icons)).ifPresent(loaded::add);
         tower.abilities().forEach(ability -> loaded.add(abilityRow(ability)));
+        tower.oil().ifPresent(oil -> loaded.add(oilRow(oil)));
         section(lines, loaded);
         tower.magazine().ifPresent(magazine -> lines.addAll(MagazineText.lines(magazine)));
         List<SheetLine> held = new ArrayList<>();
@@ -154,6 +159,12 @@ public final class TowerSheetText {
         InfoSheet hover = TermSheets.of(ability.term(), ability.term().describe(), rows);
         return new SheetLine.AbilityRow(face, ability.term().title(), currency, bar.capacity(), bar.cost(), fill,
                 new SheetTooltip(TooltipKey.ofTerm("ability", ability.term()), hover));
+    }
+
+    private static SheetLine.FillRow oilRow(OilLevel oil) {
+        return new SheetLine.FillRow(TermLooks.faceOf(TowerTerm.OIL), TowerTerm.OIL.title(), oil.held(), oil.capacity(),
+                new SheetTooltip(TooltipKey.ofTerm("oil", TowerTerm.OIL),
+                        TermSheets.of(TowerTerm.OIL, TowerTerm.OIL.describe(), List.of())));
     }
 
     private static List<SheetIcon> appliesIcons(List<AppliedEffect> applies) {

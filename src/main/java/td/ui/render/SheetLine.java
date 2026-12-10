@@ -178,6 +178,19 @@ public sealed interface SheetLine {
     }
 
     /**
+     * What a tower holds of something it uses up: its face and name, and on the right a bar with how much across it.
+     *
+     * @param tooltip what hovering it opens
+     */
+    record FillRow(IconFace face, String name, float held, float capacity, SheetTooltip tooltip) implements SheetLine {
+
+        @Override
+        public Optional<InfoSheet> tooltipFor(TooltipKey key) {
+            return this.tooltip.key().equals(key) ? Optional.of(this.tooltip.sheet()) : Optional.empty();
+        }
+    }
+
+    /**
      * A row of shells, front first, the ones the next firing loads marked; each shell opens what its kind does.
      *
      * @param slots   the shells, in the order they are sent
