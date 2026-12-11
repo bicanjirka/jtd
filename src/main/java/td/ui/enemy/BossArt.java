@@ -2,6 +2,7 @@ package td.ui.enemy;
 
 import td.ui.being.BeingPainter;
 import td.ui.paint.Glows;
+import td.ui.render.BlackoutBossDraw;
 import td.ui.render.BossDebrisDraw;
 import td.ui.render.BossDraw;
 import td.ui.render.BossLightDraw;
@@ -10,7 +11,10 @@ import td.ui.render.CalderaBossDraw;
 import td.ui.render.CitadelBossDraw;
 import td.ui.render.EnemyLook;
 import td.ui.render.GrandmasterBossDraw;
+import td.ui.render.HauntingBossDraw;
+import td.ui.render.ImmaculateBossDraw;
 import td.ui.render.LandslideBossDraw;
+import td.ui.render.LastLapBossDraw;
 import td.ui.render.LongWinterBossDraw;
 import td.ui.render.MonolithBossDraw;
 import td.ui.render.PilgrimageBossDraw;
@@ -49,7 +53,11 @@ final class BossArt {
             Map.entry(EnemyLook.VIGIL, new Light(new Color(0xF2EBDA), new Color(0xFFFFFF))),
             Map.entry(EnemyLook.PILGRIMAGE, HOST_LIGHT),
             Map.entry(EnemyLook.GRANDMASTER, new Light(new Color(0xE070E0), new Color(0xF49CF4))),
-            Map.entry(EnemyLook.REGROWTH, new Light(new Color(0xFFB43C), new Color(0xD8F53C))));
+            Map.entry(EnemyLook.REGROWTH, new Light(new Color(0xFFB43C), new Color(0xD8F53C))),
+            Map.entry(EnemyLook.LAST_LAP, new Light(new Color(0xFFF0C4), new Color(0xFFFBEA))),
+            Map.entry(EnemyLook.HAUNTING, new Light(new Color(0x9FBFAE), new Color(0xCFE6D8))),
+            Map.entry(EnemyLook.BLACKOUT, new Light(new Color(0xA98CFF), new Color(0xFFB84A))),
+            Map.entry(EnemyLook.IMMACULATE, new Light(new Color(0xEAF4FF), new Color(0xFFFFFF))));
 
     /** The wave's front: a soft band trailing a crisp line, widths in board pixels. */
     private static final float[] WAVE_WIDTHS = {22f, 11f, 4f, 1.6f};
@@ -72,6 +80,10 @@ final class BossArt {
             case VigilBossDraw vigil -> VigilArt.paintOf(g2, vigil);
             case GrandmasterBossDraw grandmaster -> GrandmasterArt.paintOf(g2, grandmaster);
             case RegrowthBossDraw regrowth -> RegrowthArt.paintOf(g2, regrowth);
+            case LastLapBossDraw lastLap -> LastLapArt.paintOf(g2, lastLap);
+            case HauntingBossDraw haunting -> HauntingArt.paintOf(g2, haunting);
+            case BlackoutBossDraw blackout -> BlackoutArt.paintOf(g2, blackout);
+            case ImmaculateBossDraw immaculate -> ImmaculateArt.paintOf(g2, immaculate);
             case LandslideBossDraw landslide -> LandslideArt.paintOf(g2, landslide);
         }
     }

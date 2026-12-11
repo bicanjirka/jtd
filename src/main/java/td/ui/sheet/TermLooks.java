@@ -148,7 +148,7 @@ public final class TermLooks {
             case SURE_FOOTED, PROCESSION -> Palette.TRAIT_ICON_SURE_FOOTED;
             case UNSTOPPABLE -> MarkerLook.UNYIELDING;
             case RAMPARTS, SHARED_FAITH -> MarkerLook.SHIELD;
-            case TEMPERED -> Palette.TRAIT_ICON_TEMPERED;
+            case TEMPERED, HARDENED -> Palette.TRAIT_ICON_TEMPERED;
             case CANDLES, CONSECRATED, MARTYR -> MarkerLook.KNEELING;
             case CRUST -> MarkerLook.SCORCHED;
         }, Palette.TERM_FRAME_TRAIT);

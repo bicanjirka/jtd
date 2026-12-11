@@ -174,7 +174,7 @@ class PhasesTest {
     }
 
     private static FightStanding at(float healthShare) {
-        return new FightStanding(healthShare, 0, 0);
+        return new FightStanding(healthShare, 0, 0, 0);
     }
 
     private static EnemyDefinition dazedByItsSecondPhase() {

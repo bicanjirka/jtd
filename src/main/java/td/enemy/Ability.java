@@ -2,7 +2,7 @@ package td.enemy;
 
 /**
  * A trigger and what it sets off, cast as {@code cast} says. An ability that answers an event (a death, a dodge, a
- * crit, the first hit, a Freeze, an effect's end, a kin's fall, a phase, a broken shield, its candles) is always instant: the moment it answers is gone by the
+ * crit, the first hit, a Freeze, an effect's end, a kin's fall, a phase, a broken shield, its candles, a crossing) is always instant: the moment it answers is gone by the
  * time a wind-up ends. One that answers an event that comes again may rest {@code cooldownTicks} after it fires, so a
  * stream of dodges or crits does not keep what it gives up for good.
  *
@@ -51,12 +51,13 @@ public record Ability(AbilityTerm term, AbilityTrigger trigger, AbilityAction ac
     /**
      * Whether it fires even while what stops or silences its caster holds: it answers a Freeze, which is what holds it,
      * begins a phase of a boss's fight, unless it {@link #waitsOutHolds}, answers its shield breaking, which the hit that broke
-     * it may have stopped it with, or answers its candles, which what stops it may have come with.
+     * it may have stopped it with, answers its candles, which what stops it may have come with, or answers a crossing,
+     * which does not come again.
      */
     boolean neverHeldBack() {
         return switch (this.trigger) {
             case PhaseBeganTrigger _ -> !this.waitsOutHolds;
-            case OnFreezeTrigger _, ShieldBrokenTrigger _, CandlesLitTrigger _ -> true;
+            case OnFreezeTrigger _, ShieldBrokenTrigger _, CandlesLitTrigger _, CrossingTrigger _ -> true;
             case PeriodicTrigger _, OnceTrigger _, HealthThresholdTrigger _, OnDeathTrigger _, TimeSinceLastHitTrigger _,
                  OnCriticalHitTakenTrigger _, OnFirstDamageTakenTrigger _, OnDodgeTrigger _, KinFallenTrigger _,
                  EffectEndedTrigger _, KinFallenNearbyTrigger _ -> false;
@@ -66,7 +67,7 @@ public record Ability(AbilityTerm term, AbilityTrigger trigger, AbilityAction ac
     private static boolean answersARepeatedEvent(AbilityTrigger trigger) {
         return switch (trigger) {
             case OnDodgeTrigger _, OnCriticalHitTakenTrigger _, OnFreezeTrigger _, EffectEndedTrigger _,
-                 KinFallenNearbyTrigger _, ShieldBrokenTrigger _, CandlesLitTrigger _ -> true;
+                 KinFallenNearbyTrigger _, ShieldBrokenTrigger _, CandlesLitTrigger _, CrossingTrigger _ -> true;
             case PeriodicTrigger _, OnceTrigger _, HealthThresholdTrigger _, OnDeathTrigger _, TimeSinceLastHitTrigger _,
                  OnFirstDamageTakenTrigger _, KinFallenTrigger _, PhaseBeganTrigger _ -> false;
         };
@@ -76,7 +77,7 @@ public record Ability(AbilityTerm term, AbilityTrigger trigger, AbilityAction ac
         return switch (trigger) {
             case OnDeathTrigger _, OnDodgeTrigger _, OnCriticalHitTakenTrigger _, OnFirstDamageTakenTrigger _,
                  OnFreezeTrigger _, EffectEndedTrigger _, KinFallenNearbyTrigger _, PhaseBeganTrigger _,
-                 ShieldBrokenTrigger _, CandlesLitTrigger _ -> true;
+                 ShieldBrokenTrigger _, CandlesLitTrigger _, CrossingTrigger _ -> true;
             case PeriodicTrigger _, OnceTrigger _, HealthThresholdTrigger _, TimeSinceLastHitTrigger _,
                  KinFallenTrigger _ -> false;
         };

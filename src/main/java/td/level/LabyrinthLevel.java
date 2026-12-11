@@ -20,6 +20,7 @@ import td.enemy.IdentifiedTrait;
 import td.enemy.ImmunityTrait;
 import td.enemy.OnceTrigger;
 import td.enemy.PeriodicTrigger;
+import td.enemy.Rank;
 import td.enemy.RankedEnemy;
 import td.enemy.SelfTarget;
 import td.path.PathColor;
@@ -46,7 +47,7 @@ final class LabyrinthLevel {
     private static final int STARTING_LIVES = 5;
 
     /** A Runner in bronze: fireproof, plated and hard to hold back, so it asks for more than a Scorcher. */
-    private static final RankedEnemy BRONZE_BULL = EnemyCatalog.builtIn().ranked("runner").cloneAs("bronzeBull",
+    private static final RankedEnemy BRONZE_BULL = EnemyCatalog.builtIn().ranked("runner").cappedAt(Rank.CHAMPION).cloneAs("bronzeBull",
             fast -> fast
                     .withDisplayName("Bronze Bull")
                     .withArchetype(BodyArchetype.BRONZE_BULL)

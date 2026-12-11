@@ -52,7 +52,7 @@ final class MobBirths {
         }
         List<DefinedEnemyMob> others = AbilitySpawnFactory.inPlace(world, caster, sending, gameTime);
         others.forEach(world.enemies()::add);
-        caster.appearance().errand().begin(others, sending.shieldShare());
+        caster.appearance().errand().begin(others, new ShieldedHomecoming(sending.shieldShare()));
         passObservationOn(caster, others, false, world);
     }
 

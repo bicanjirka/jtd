@@ -82,7 +82,7 @@ final class AmberHiveLevel {
      * The hive's Menders: from Veteran they also ward the allies near them with a shield that takes every damage type,
      * so the answer is to deny heals and shields, or to reach the nurse first.
      */
-    private static final RankedEnemy NURSE = EnemyCatalog.builtIn().ranked("mender").cloneAs("broodNurse",
+    private static final RankedEnemy NURSE = EnemyCatalog.builtIn().ranked("mender").cappedAt(Rank.CHAMPION).cloneAs("broodNurse",
             (rank, mender) -> {
                 EnemyDefinition nurse = mender
                         .withDisplayName("Brood Nurse")

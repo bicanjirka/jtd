@@ -1,0 +1,11 @@
+package td.enemy;
+
+/** What just became of a caster's walk, for a trigger that answers it. True only on the tick it happens. */
+public interface CasterCrossings {
+
+    /** It came to the end of a piece of its course, and is off the board from the end of this tick on. */
+    boolean justLeft();
+
+    /** It is back on the board from where it was away. */
+    boolean justCameBack();
+}

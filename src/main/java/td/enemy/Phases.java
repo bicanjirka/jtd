@@ -39,6 +39,10 @@ public record Phases(BoardMood first, List<Phase> later, boolean stillAtEnd) {
         /** Once it has called {@code bodies} others. */
         record AfterCalls(int bodies) implements Mark {
         }
+
+        /** Once it is on the board on piece {@code piece} of its course, the first being 0. */
+        record AtPiece(int piece) implements Mark {
+        }
     }
 
     /** One phase after the first; a {@code quiet} one begins without a sign on the board but its mood, there at once. */
@@ -80,6 +84,11 @@ public record Phases(BoardMood first, List<Phase> later, boolean stillAtEnd) {
         return this.then(new Mark.AfterCalls(bodies), mood);
     }
 
+    /** Once it is back on the board on piece {@code piece} of its course, the first being 0. */
+    public Phases thenAtPiece(int piece, BoardMood mood) {
+        return this.then(new Mark.AtPiece(piece), mood);
+    }
+
     private Phases then(Mark mark, BoardMood mood) {
         return this.withLater(Stream.concat(this.later.stream(), Stream.of(new Phase(mark, mood, false))));
     }
@@ -118,6 +127,7 @@ public record Phases(BoardMood first, List<Phase> later, boolean stillAtEnd) {
             case Mark.AtSplit _ -> false;
             case Mark.AfterTicks(int ticks) -> standing.ticksOnBoard() >= ticks;
             case Mark.AfterCalls(int bodies) -> standing.called() >= bodies;
+            case Mark.AtPiece(int piece) -> standing.piece() >= piece;
         };
     }
 
@@ -145,7 +155,7 @@ public record Phases(BoardMood first, List<Phase> later, boolean stillAtEnd) {
     private static List<Float> healthMarks(List<Phase> phases) {
         return phases.stream().flatMap(phase -> switch (phase.mark()) {
             case Mark.AtHealth(float share) -> Stream.of(share);
-            case Mark.AtSplit _, Mark.AfterTicks _, Mark.AfterCalls _ -> Stream.<Float>empty();
+            case Mark.AtSplit _, Mark.AfterTicks _, Mark.AfterCalls _, Mark.AtPiece _ -> Stream.<Float>empty();
         }).toList();
     }
 
@@ -153,7 +163,7 @@ public record Phases(BoardMood first, List<Phase> later, boolean stillAtEnd) {
     float beganWith(int reached) {
         return reached == 0 ? 1f : switch (this.later.get(reached - 1).mark()) {
             case Mark.AtHealth(float share) -> share;
-            case Mark.AtSplit _, Mark.AfterTicks _, Mark.AfterCalls _ -> 1f;
+            case Mark.AtSplit _, Mark.AfterTicks _, Mark.AfterCalls _, Mark.AtPiece _ -> 1f;
         };
     }
 

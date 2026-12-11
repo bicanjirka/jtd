@@ -46,9 +46,11 @@ enum DrawHeight {
             case ShockDraw shock -> shock.body().look() == EnemyLook.VIGIL ? STANDING : LOW_AIR;
             case BlastDraw blast -> blast.look() == BlastLook.NUKE ? HIGH_AIR : LOW_AIR;
             case FlockDraw _, MissileDraw _, SmokeDraw _, ThunderboltDraw _ -> HIGH_AIR;
+            case LastLapBossDraw _ -> GROUND;
             case TowerIceDraw _ -> LOW_AIR;
             case FrostTrailDraw _ -> GROUND;
             case BlizzardDraw blizzard -> blizzard.layer() == BlizzardDraw.Layer.SNOW ? GROUND : HIGH_AIR;
+            case HauntingBossDraw _ -> GROUND;
             case DamageNumberDraw _ -> NUMBER;
             // What stands tall behind its boss would hide the tower it stands before.
             case MonolithStonesDraw stones -> stones.half() == MonolithStonesDraw.Half.BEFORE ? STANDING : GROUND;
@@ -61,6 +63,7 @@ enum DrawHeight {
                 case GATE, BARE -> GROUND;
                 case THREAD, EMPTIES -> HIGH_AIR;
             };
+            case BlackoutBossDraw _ -> GROUND;
             case VigilPanesDraw _ -> STANDING;
             case GrandmasterBoardDraw _, GrandmasterFieldDraw _ -> GROUND;
             case GrandmasterPlatesDraw _ -> STANDING;
@@ -93,6 +96,7 @@ enum DrawHeight {
                 case STROKE, GUARD -> LOW_AIR;
                 case GUARD_BROKEN, CLEAVE -> HIGH_AIR;
             };
+            case ImmaculateBossDraw _ -> GROUND;
             case TowerSeamDraw _ -> HIGH_AIR;
             case CalderaCrustDraw crust -> crust.layer() == CalderaCrustDraw.Layer.BEFORE ? STANDING : GROUND;
             case CalderaDraw caldera -> switch (caldera.piece()) {

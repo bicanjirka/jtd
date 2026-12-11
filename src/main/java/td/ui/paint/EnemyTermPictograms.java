@@ -200,6 +200,8 @@ final class EnemyTermPictograms {
             Map.entry("ability.overgrowth", "=trait.regeneration"),
             // Shared faith: a lantern
             Map.entry("trait.shared_faith", "F M7 4.6H17L20 10L16.6 20.6H7.4L4 10Z ; K M12 8.4L15 13L12 17.4L9 13Z"),
+            // Hardened: a plate with two chevrons up it
+            Map.entry("trait.hardened", "F M12 2.6L19.4 7V17L12 21.4L4.6 17V7Z ; K M7.8 12L12 7.8L16.2 12 M7.8 17L12 12.8L16.2 17"),
             // Procession: three pilgrims, one behind the other
             Map.entry("trait.procession", "F M1.6 19.6C1.6 14.6 2.6 12 4.8 12C7 12 8 14.6 8 19.6Z M8.8 19.6C8.8 13 10 9.6 12 9.6C14 9.6 15.2 13 15.2 19.6Z M16 19.6C16 10.6 17.2 5.6 19.2 5.6C21.2 5.6 22.4 10.6 22.4 19.6Z"));
 

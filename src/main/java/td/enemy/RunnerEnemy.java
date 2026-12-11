@@ -1,7 +1,10 @@
 package td.enemy;
 
+import td.board.BoardMood;
+import td.board.Darkness;
 import td.effect.HealTemplate;
 import td.effect.SprintTemplate;
+import td.stat.EnemyStat;
 import td.zone.Zone;
 
 import java.util.List;
@@ -11,7 +14,8 @@ import java.util.List;
  * down ground once badly hurt, sooner from Elite, that speeds up the enemies who cross it and keeps slows off them
  * until the wave is over; from Elite it bolts once badly hurt and dodges more the more it is hurt. As a Champion it is
  * sure-footed, heals itself when left alone, no longer takes crits, and once badly hurt leaves a trail of haste ground
- * behind it in place of one patch.
+ * behind it in place of one patch. Its boss is the Last Lap, at a Champion's pace: it runs its lane three times over, and
+ * only the last can leak.
  */
 final class RunnerEnemy {
 
@@ -34,7 +38,7 @@ final class RunnerEnemy {
                         .withStats(10f, 10f, 0f, 0f, 20f, 10f, 0f, 10f)
                         .withAdditionalTraits(List.of(hurtSpeed(2f), IdentifiedTrait.named("skittish", new HurtAgilityTrait(30f))))
                         .withAdditionalAbilities(List.of(hasteGround(0.75f, 1f),
-                                IdentifiedAbility.anonymous(new Ability(AbilityTerm.SECOND_WIND,
+                                IdentifiedAbility.named("secondWind", new Ability(AbilityTerm.SECOND_WIND,
                                         new HealthThresholdTrigger(0.5f),
                                         new ApplyEffectAction(new SprintTemplate(40), new SelfTarget())).withCast(CastTime.walking(10))))))
                 .thenAt(Rank.CHAMPION, e -> e
@@ -42,8 +46,24 @@ final class RunnerEnemy {
                         .withAdditionalTraits(List.of(hurtSpeed(2.5f), IdentifiedTrait.anonymous(GroundTrait.sureFooted())))
                         .withoutAbility("haste")
                         .withAdditionalAbilities(List.of(trailblazer(),
-                                IdentifiedAbility.anonymous(new Ability(AbilityTerm.RECOVER, new TimeSinceLastHitTrigger(200),
+                                IdentifiedAbility.named("recover", new Ability(AbilityTerm.RECOVER, new TimeSinceLastHitTrigger(200),
                                         new ApplyEffectAction(new HealTemplate(3f, 200), new SelfTarget())).withCast(CastTime.walking(10))))))
+                .thenBoss(270, e -> e
+                        .withDisplayName("Runner, the Last Lap")
+                        .withDescription("Three laps: where it ran free it runs faster on the next, and its shadow heals it.")
+                        .withArchetype(BodyArchetype.LAST_LAP)
+                        .withHealthAndPrice(28_000, 90)
+                        .withoutTrait("hurtSpeed")
+                        .withoutTrait("skittish")
+                        .withoutAbility("secondWind")
+                        .withoutAbility("trailblazer")
+                        .withoutAbility("recover")
+                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(
+                                HurtMarksTrait.percent(TraitTerm.ADRENALINE, EnemyStat.MOVE_SPEED, 0.1f))))
+                        .withWay(Way.laps(3, 10))
+                        .withPhases(Phases.startingIn(BoardMood.calm())
+                                .thenAtPiece(1, BoardMood.dark(Darkness.DIM))
+                                .thenAtPiece(2, BoardMood.dark(Darkness.BLACK))))
                 .build());
     }
 
@@ -52,7 +72,7 @@ final class RunnerEnemy {
      * disc's width on at the speed it runs then, so the trail reads as one strip without piling up zones.
      */
     private static IdentifiedAbility trailblazer() {
-        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.TRAILBLAZER, PeriodicTrigger.whileBelow(10, 0.5f),
+        return IdentifiedAbility.named("trailblazer", new Ability(AbilityTerm.TRAILBLAZER, PeriodicTrigger.whileBelow(10, 0.5f),
                 LeaveZoneAction.hasteGround(0.75f, Zone.UNTIL_WAVE_END)));
     }
 

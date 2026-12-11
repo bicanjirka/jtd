@@ -15,9 +15,10 @@ import java.util.Set;
  * @param effects       the kinds of effect on it
  * @param farmed        what it gathered over its walk; {@link Farmed#nothing()} unless a trait reads it
  * @param calledFallen  how many of the bodies it called were killed; counted on the same terms as its allies
+ * @param healthLowest  the lowest share of its full health it has been down to, which no heal raises
  */
 public record TraitContext(float healthFraction, int alliesNearby, int alliesOnBoard, int critsSurvived,
-                           int phase, Set<EffectKind> effects, Farmed farmed, int calledFallen) {
+                           int phase, Set<EffectKind> effects, Farmed farmed, int calledFallen, float healthLowest) {
 
     /** How far an ally may stand and still count as near. */
     public static final float ALLY_REACH_CELLS = 1.5f;
@@ -29,26 +30,31 @@ public record TraitContext(float healthFraction, int alliesNearby, int alliesOnB
 
     /** In its first phase, and no effect on it. */
     public TraitContext(float healthFraction, int alliesNearby, int alliesOnBoard, int critsSurvived) {
-        this(healthFraction, alliesNearby, alliesOnBoard, critsSurvived, 0, Set.of(), Farmed.nothing(), 0);
+        this(healthFraction, alliesNearby, alliesOnBoard, critsSurvived, 0, Set.of(), Farmed.nothing(), 0, healthFraction);
     }
 
     public TraitContext withEffects(Set<EffectKind> kinds) {
         return new TraitContext(this.healthFraction, this.alliesNearby, this.alliesOnBoard, this.critsSurvived,
-                this.phase, kinds, this.farmed, this.calledFallen);
+                this.phase, kinds, this.farmed, this.calledFallen, this.healthLowest);
     }
 
     public TraitContext withPhase(int reached) {
         return new TraitContext(this.healthFraction, this.alliesNearby, this.alliesOnBoard, this.critsSurvived, reached,
-                this.effects, this.farmed, this.calledFallen);
+                this.effects, this.farmed, this.calledFallen, this.healthLowest);
     }
 
     public TraitContext withFarmed(Farmed gathered) {
         return new TraitContext(this.healthFraction, this.alliesNearby, this.alliesOnBoard, this.critsSurvived,
-                this.phase, this.effects, gathered, this.calledFallen);
+                this.phase, this.effects, gathered, this.calledFallen, this.healthLowest);
     }
 
     public TraitContext withCalledFallen(int killed) {
         return new TraitContext(this.healthFraction, this.alliesNearby, this.alliesOnBoard, this.critsSurvived,
-                this.phase, this.effects, this.farmed, killed);
+                this.phase, this.effects, this.farmed, killed, this.healthLowest);
+    }
+
+    public TraitContext withLowest(float share) {
+        return new TraitContext(this.healthFraction, this.alliesNearby, this.alliesOnBoard, this.critsSurvived,
+                this.phase, this.effects, this.farmed, this.calledFallen, share);
     }
 }

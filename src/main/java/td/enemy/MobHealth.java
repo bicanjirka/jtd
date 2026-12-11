@@ -20,6 +20,7 @@ final class MobHealth {
     private final int[] history = new int[RewindAction.LONGEST_TICKS / SAMPLE_TICKS + 1];
 
     private int current;
+    private int lowest;
     // By type in fields of their own: a landed hit makes no record.
     private long physicalTaken;
     private long magicTaken;
@@ -30,6 +31,7 @@ final class MobHealth {
     MobHealth(int units) {
         this.max = units;
         this.current = units;
+        this.lowest = units;
     }
 
     int current() {
@@ -42,6 +44,11 @@ final class MobHealth {
 
     float fraction() {
         return (float) this.current / this.max;
+    }
+
+    /** The lowest share of its full health it has been down to, which no heal raises. */
+    float lowest() {
+        return (float) this.lowest / this.max;
     }
 
     long damageTaken() {
@@ -61,6 +68,7 @@ final class MobHealth {
     Damage lose(Damage hit) {
         Damage landed = hit.cappedAt(this.current);
         this.current -= landed.amount();
+        this.lowest = Math.min(this.lowest, this.current);
         switch (landed.type()) {
             case PHYSICAL -> this.physicalTaken += landed.amount();
             case MAGIC -> this.magicTaken += landed.amount();
@@ -131,6 +139,7 @@ final class MobHealth {
     /** Takes {@code units} off health with no hit behind it, never below nothing. */
     private void decay(int units) {
         this.current = Math.max(0, this.current - units);
+        this.lowest = Math.min(this.lowest, this.current);
     }
 
     void restore() {

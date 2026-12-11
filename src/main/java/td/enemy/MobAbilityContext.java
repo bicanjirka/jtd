@@ -114,6 +114,16 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
         return isNow(this.caster.moments().ticksSince(Moment.CANDLES_LIT, this.gameTime));
     }
 
+    @Override
+    public boolean justLeft() {
+        return isNow(this.caster.moments().ticksSince(Moment.CROSSED, this.gameTime));
+    }
+
+    @Override
+    public boolean justCameBack() {
+        return isNow(this.caster.moments().ticksSince(Moment.CAME_BACK, this.gameTime));
+    }
+
     private static boolean isNow(OptionalInt ticksSince) {
         return ticksSince.equals(OptionalInt.of(0));
     }

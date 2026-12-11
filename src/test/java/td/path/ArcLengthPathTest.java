@@ -72,4 +72,19 @@ class ArcLengthPathTest {
 
         assertThat(pose.position()).isEqualTo(new Vec2(15, 5));
     }
+
+    @Test
+    void theStepBetweenTwoStitchedStretchesIsNoPartOfThePath() {
+        ArcLengthPath upper = ArcLengthPath.of(new Path(List.of(new Vec2(0, 0), new Vec2(100, 0)))).orElseThrow();
+        ArcLengthPath lower = ArcLengthPath.of(new Path(List.of(new Vec2(0, 200), new Vec2(100, 200)))).orElseThrow();
+
+        ArcLengthPath path = ArcLengthPath.stitched(List.of(new ArcLengthPath.Stretch(upper, 20, 60),
+                ArcLengthPath.Stretch.whole(lower)));
+
+        assertThat(path.totalLength()).isEqualTo(140);
+        assertThat(path.poseAt(39.9).position().y()).isZero();
+        assertThat(path.poseAt(40)).isEqualTo(lower.poseAt(0));
+        assertThat(path.passesWithin(30, 100, 50, 0, 140)).isFalse();
+        assertThat(path.nearest(30, 90).distance()).isEqualTo(90);
+    }
 }

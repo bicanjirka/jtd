@@ -76,7 +76,7 @@ final class HostBeastBeings {
     }
 
     /** A little sheet ghost: one pale bell swept up into a round head, big dark eyes, arm nubs, a hem that ripples. */
-    private static Being ghost(BeingPose pose) {
+    static Being ghost(BeingPose pose) {
         double wave = 2 * Math.PI * pose.gait();
         double gone = pose.death();
         double cast = pose.cast();

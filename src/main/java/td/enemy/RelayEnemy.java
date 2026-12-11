@@ -1,5 +1,8 @@
 package td.enemy;
 
+import td.board.BoardMood;
+import td.board.Darkness;
+
 import java.util.List;
 
 /**
@@ -7,7 +10,7 @@ import java.util.List;
  * first time it is hurt, more with rank and unpaid from Elite, and from Veteran a second, unpaid call of tougher Walkers
  * once badly hurt, sent on ahead of it as a Champion, and a small unpaid call each time it is frozen. It is heavily
  * insulated, more with rank, so a burn or any other small magic hit does next to nothing to it. Kill it in
- * one blow, or fight what it calls.
+ * one blow, or fight what it calls. Its boss is the Blackout, at half a Champion's pace.
  */
 final class RelayEnemy {
 
@@ -36,6 +39,19 @@ final class RelayEnemy {
                         .withStats(25f, 25f, 5f, 100f, 15f, 60f, 40f, 35f)
                         .withAdditionalAbilities(List.of(unpaidAlarm(10, Rank.VETERAN), signalAhead(5, Rank.ELITE),
                                 frozenSignal(3, Rank.ELITE))))
+                .thenBoss(270, e -> e
+                        .withDisplayName("Relay, the Blackout")
+                        .withDescription("It puts out your Beacons and signals its host: stop it as a lamp blinks.")
+                        .withArchetype(BodyArchetype.BLACKOUT)
+                        .withHealthAndPrice(15_000, 90)
+                        .withBaseSpeed(0.55f)
+                        .withoutAbility("alarm")
+                        .withoutAbility("distress")
+                        .withoutAbility("frozenSignal")
+                        .withPhases(Phases.startingIn(BoardMood.dark(Darkness.BLACK))
+                                .thenAtHealth(0.75f, BoardMood.dark(Darkness.DARK))
+                                .thenAtHealth(0.5f, BoardMood.dark(Darkness.DIM))
+                                .thenAtHealth(0.25f, BoardMood.calm())))
                 .build());
     }
 

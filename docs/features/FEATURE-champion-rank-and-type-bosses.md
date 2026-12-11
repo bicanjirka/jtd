@@ -547,6 +547,9 @@ of its full health if at once, less the longer it takes, nothing by the lap's en
 walked once in a shuffled order that is always the same, the last one last. It turns invisible at each reappearance
 unless Revealed, with no shield (dropped 2026-12-11).
 
+✅ **Invisible for half of each stretch** (2026-12-11): it stays so for the first half of the segment and walks the rest in
+sight.
+
 ✅ **Mist means a stretch was not covered** (2026-12-11): a segment on which it took less than 2% of its full health heals
 it by its full health divided by the number of segments, and stays misty.
 
@@ -597,9 +600,11 @@ freeze or Silence breaks the cast, and that one signal is lost. The board grows 
   left, and signals every 2 s in the last phase.
 - **Light is the reward:** each lost arm relights a quarter of the Beacons, those nearest it first, and its death the last.
 - **It brings company:** on arrival and at each arm lost it calls a small unpaid squad ahead of it. Lights run down the
-  lane to the entrance, which answers before the squad steps in.
+  lane to the entrance, which answers before the squad steps in. ✅ The
+  squads (2026-12-11) are Walkers, Knights, Walkers and Runners, in that order, all Elite.
 - **Signals are seen:** each arm has a lamp of its own colour, the next to cast blinks, and the cast runs along the lanes
   as a pulse of that colour. A lost arm lies where it fell, still lit. Every Beacon flares at the kill.
+- ✅ **A relit Beacon's Daylight** (2026-12-11) holds its signals to itself while it stands in it, as any support's.
 
 #### Juggernaut
 

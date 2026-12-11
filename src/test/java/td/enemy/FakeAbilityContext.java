@@ -118,6 +118,16 @@ final class FakeAbilityContext implements AbilityContext, AbilityActions {
     }
 
     @Override
+    public boolean justLeft() {
+        return false;
+    }
+
+    @Override
+    public boolean justCameBack() {
+        return false;
+    }
+
+    @Override
     public boolean justDied() {
         return this.justDied;
     }

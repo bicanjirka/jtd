@@ -192,7 +192,7 @@ but the Courier and the Mite weigh less; `td.balance.EnemyPowerReport` measures 
 rank too — a Champion's kill is worth disproportionately more than a Grunt's of the same
 bounty. A ladder tops out at Champion, and above it some types have a boss of their own (`docs/CONTENT.md`). Not every enemy reaches Champion (the Mite and the
 Sandling stop at Veteran, the Larva and the Cocoon at Elite), and a slot that asks for a rank above an enemy's top gets
-its top rank in full — its badge, stats, bounty, score and freeze drain — so a `boss runner` is a Champion Runner: the Runner has no boss.
+its top rank in full — its badge, stats, bounty, score and freeze drain — so a `boss courier` is a Champion Courier: the Courier has no boss.
 The higher its rank, the less of the time a Freeze can hold it (Status effects, Freeze). Hover the rank's badge or
 name in an enemy's sheet for its rules: what a kill scores, how each Freeze shortens the next and how much of the time
 one can hold it.

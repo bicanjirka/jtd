@@ -1,5 +1,7 @@
 package td.enemy;
 
+import td.board.BoardMood;
+import td.board.Darkness;
 import td.damage.DamageType;
 import td.effect.EffectKind;
 import td.effect.InvisibleTemplate;
@@ -12,7 +14,7 @@ import java.util.List;
  * it; vanishes from towers the first time it is hit, for longer from Veteran. From Elite it is hard to hit, nothing freezes it, it thins further against
  * physical hits the more of them the level deals, it shrouds its allies, and once nearly gone it thickens into a shield
  * that holds until broken; as a Champion it fades out on its own now and then, and wails as it comes back into sight,
- * blinding the towers round it for a moment.
+ * blinding the towers round it for a moment. Its boss is the Haunting, at half a Champion's pace.
  */
 final class GhostEnemy {
 
@@ -40,6 +42,22 @@ final class GhostEnemy {
                 .thenAt(Rank.CHAMPION, e -> e
                         .withStats(70f, 35f, 0f, 0f, 20f, 60f, 40f, 40f)
                         .withAdditionalAbilities(List.of(ectoplasm(900f), phase(), wail())))
+                .thenBoss(270, e -> e
+                        .withDisplayName("Ghost, the Haunting")
+                        .withDescription("Hurt it on every stretch it haunts: one it crosses unhurt heals it and breeds ghosts.")
+                        .withArchetype(BodyArchetype.HAUNTING)
+                        .withHealthAndPrice(11_000, 90)
+                        .withBaseSpeed(0.64f)
+                        .withoutTrait("thinning")
+                        .withoutAbility("fade")
+                        .withoutAbility("phase")
+                        .withoutAbility("wail")
+                        .withoutAbility("shroud")
+                        .withoutAbility("ectoplasm")
+                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SILENCED))))
+                        .withPhases(Phases.startingIn(BoardMood.calm())
+                                .thenAtHealth(0.666f, BoardMood.dark(Darkness.DIM))
+                                .thenAtHealth(0.333f, BoardMood.dark(Darkness.DARK))))
                 .build());
     }
 
@@ -59,18 +77,18 @@ final class GhostEnemy {
     }
 
     private static IdentifiedAbility phase() {
-        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.PHASE, new PeriodicTrigger(200),
+        return IdentifiedAbility.named("phase", new Ability(AbilityTerm.PHASE, new PeriodicTrigger(200),
                 new ApplyEffectAction(new InvisibleTemplate(60), new SelfTarget())).withCast(CastTime.walking(10)));
     }
 
     /** A moment's blinding of the towers round it, each time it comes back into sight. */
     private static IdentifiedAbility wail() {
-        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.WAIL, new EffectEndedTrigger(EffectKind.INVISIBLE),
+        return IdentifiedAbility.named("wail", new Ability(AbilityTerm.WAIL, new EffectEndedTrigger(EffectKind.INVISIBLE),
                 LeaveZoneAction.blindingField(2f, 40, 0.75f)).withCooldown(40));
     }
 
     private static IdentifiedAbility shroud() {
-        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.SHROUD,
+        return IdentifiedAbility.named("shroud", new Ability(AbilityTerm.SHROUD,
                 // A tick longer than the interval, so an ally that stays in radius never flickers
                 // visible, while a reveal holds until the next cast.
                 new PeriodicTrigger(SHROUD_TICKS),

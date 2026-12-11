@@ -1,8 +1,12 @@
 package td.enemy;
 
+import td.board.BoardMood;
+import td.board.Darkness;
 import td.effect.Cleanse;
+import td.effect.EffectKind;
 import td.effect.HealTemplate;
 import td.effect.ShieldTemplate;
+import td.stat.EnemyStat;
 
 import java.util.List;
 
@@ -11,7 +15,8 @@ import java.util.List;
  * Soldier it heals itself when left alone; from Veteran it leaves a last blessing of healing and a shield on the allies
  * around it when it dies; from Elite its robe adapts to whichever damage type the level deals most; as a Champion the blessing
  * is a heal alone, and a far greater one, it shakes off what holds it sooner, and every few seconds it casts on the move
- * to lift a stack of its strongest debuff.
+ * to lift a stack of its strongest debuff. Its boss is the Immaculate, at half a Champion's pace: each tenth of its health
+ * lost hardens it.
  */
 final class MenderEnemy {
 
@@ -35,7 +40,7 @@ final class MenderEnemy {
                                 lastWard(140f))))
                 .thenAt(Rank.ELITE, e -> e
                         .withStats(25f, 25f, 0f, 2f, 5f, 0f, 25f, 100f)
-                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(AdaptiveResist.againstDominant(100f))))
+                        .withAdditionalTraits(List.of(IdentifiedTrait.named("adaptive", AdaptiveResist.againstDominant(100f))))
                         .withAdditionalAbilities(List.of(heal(2f, 80), selfHeal(5f), lastRites(11.75f, 40),
                                 lastWard(350f))))
                 .thenAt(Rank.CHAMPION, e -> e
@@ -43,6 +48,23 @@ final class MenderEnemy {
                         .withoutAbility("lastWard")
                         .withAdditionalAbilities(List.of(heal(4.8f, 80), selfHeal(10f), lastRites(9.6f, 100),
                                 cleanse())))
+                .thenBoss(270, e -> e
+                        .withDisplayName("Mender, the Immaculate")
+                        .withDescription("Keep a debuff on it at all times: a cleanse that finds none heals it instead.")
+                        .withArchetype(BodyArchetype.IMMACULATE)
+                        .withHealthAndPrice(20_000, 90)
+                        .withBaseSpeed(0.64f)
+                        .withTenacity(20f)
+                        .withoutTrait("adaptive")
+                        .withoutAbility("heal")
+                        .withoutAbility("selfHeal")
+                        .withoutAbility("lastRites")
+                        .withoutAbility("cleanse")
+                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SILENCED)),
+                                IdentifiedTrait.anonymous(HurtMarksTrait.points(TraitTerm.HARDENED, EnemyStat.TENACITY, 10f))))
+                        .withPhases(Phases.startingIn(BoardMood.calm())
+                                .thenAtHealth(0.666f, BoardMood.dark(Darkness.DIM))
+                                .thenAtHealth(0.333f, BoardMood.dark(Darkness.BLACK))))
                 .build());
     }
 
@@ -60,7 +82,7 @@ final class MenderEnemy {
 
     /** Lifts a stack of its own strongest debuff, casting on the move; a clean Mender lifts nothing. */
     private static IdentifiedAbility cleanse() {
-        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.CLEANSE, new PeriodicTrigger(60),
+        return IdentifiedAbility.named("cleanse", new Ability(AbilityTerm.CLEANSE, new PeriodicTrigger(60),
                 new CleanseAction(new SelfTarget(), Cleanse.strongestStack())).withCast(CastTime.walking(20)));
     }
 

@@ -1,12 +1,13 @@
 package td.path;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 /**
  * A {@link Path} with the cumulative distance to each point, so any distance along it resolves to
  * an exact position and facing, whatever the segment shapes. Shared by enemy movement and path
- * markers.
+ * markers. One {@link #stitched} of several {@link Stretch}es is in as many pieces, joined by steps of no length.
  */
 public final class ArcLengthPath {
 
@@ -14,12 +15,15 @@ public final class ArcLengthPath {
     private final double[] ys;
     private final double[] cumulative;
     private final double totalLength;
+    /** How far along the path each of its pieces ends. */
+    private final double[] pieceEnds;
 
-    private ArcLengthPath(double[] xs, double[] ys, double[] cumulative, double totalLength) {
+    private ArcLengthPath(double[] xs, double[] ys, double[] cumulative, double[] pieceEnds) {
         this.xs = xs;
         this.ys = ys;
         this.cumulative = cumulative;
-        this.totalLength = totalLength;
+        this.totalLength = cumulative[cumulative.length - 1];
+        this.pieceEnds = pieceEnds;
     }
 
     /** Empty for fewer than two points or zero length. */
@@ -44,7 +48,87 @@ public final class ArcLengthPath {
         if (totalLength <= 0.0) {
             return Optional.empty();
         }
-        return Optional.of(new ArcLengthPath(xs, ys, cumulative, totalLength));
+        return Optional.of(new ArcLengthPath(xs, ys, cumulative, new double[] {totalLength}));
+    }
+
+    /** The stretches one after another, each a piece; the step from one to the next, however far apart, has no length. */
+    public static ArcLengthPath stitched(List<Stretch> stretches) {
+        if (stretches.isEmpty()) {
+            throw new IllegalArgumentException("A path is stitched of at least one stretch");
+        }
+        List<Vec2> points = new ArrayList<>();
+        List<Double> distances = new ArrayList<>();
+        double[] pieceEnds = new double[stretches.size()];
+        double along = 0.0;
+        for (int piece = 0; piece < pieceEnds.length; piece++) {
+            List<Vec2> own = stretches.get(piece).points();
+            for (int i = 0; i < own.size(); i++) {
+                if (i > 0) {
+                    along += Math.hypot(own.get(i).x() - own.get(i - 1).x(), own.get(i).y() - own.get(i - 1).y());
+                }
+                points.add(own.get(i));
+                distances.add(along);
+            }
+            pieceEnds[piece] = along;
+        }
+        return new ArcLengthPath(points.stream().mapToDouble(Vec2::x).toArray(), points.stream().mapToDouble(Vec2::y).toArray(),
+                distances.stream().mapToDouble(Double::doubleValue).toArray(), pieceEnds);
+    }
+
+    /** Part of a {@code lane}, from one distance along it to one further on. */
+    public record Stretch(ArcLengthPath lane, double from, double to) {
+
+        public Stretch {
+            if (from < 0 || to <= from || to > lane.totalLength) {
+                throw new IllegalArgumentException("No stretch of a lane " + lane.totalLength + " long: " + from + " to " + to);
+            }
+        }
+
+        public static Stretch whole(ArcLengthPath lane) {
+            return new Stretch(lane, 0, lane.totalLength);
+        }
+
+        private List<Vec2> points() {
+            List<Vec2> points = new ArrayList<>();
+            points.add(this.lane.poseAt(this.from).position());
+            for (int i = 0; i < this.lane.cumulative.length; i++) {
+                if (this.lane.cumulative[i] > this.from && this.lane.cumulative[i] < this.to) {
+                    points.add(new Vec2(this.lane.xs[i], this.lane.ys[i]));
+                }
+            }
+            points.add(this.lane.poseAt(this.to).position());
+            return points;
+        }
+    }
+
+    /** How many pieces it is in: one, unless it was {@link #stitched} of more. */
+    public int pieces() {
+        return this.pieceEnds.length;
+    }
+
+    /** Which piece {@code distance} is on, the first being 0: where one ends, the next. */
+    public int pieceAt(double distance) {
+        int piece = 0;
+        while (piece < this.pieceEnds.length - 1 && distance >= this.pieceEnds[piece]) {
+            piece++;
+        }
+        return piece;
+    }
+
+    /** How far along piece {@code piece} begins. */
+    public double pieceStart(int piece) {
+        return piece == 0 ? 0.0 : this.pieceEnds[piece - 1];
+    }
+
+    /** How far along piece {@code piece} ends, which is where the next begins. */
+    public double pieceEnd(int piece) {
+        return this.pieceEnds[piece];
+    }
+
+    /** {@code distance}, or the nearest to it that is still on piece {@code piece}. */
+    public double heldOnPiece(int piece, double distance) {
+        boolean last = piece == this.pieceEnds.length - 1;
+        return Math.clamp(distance, this.pieceStart(piece), last ? this.totalLength : Math.nextDown(this.pieceEnds[piece]));
     }
 
     private static double lerp(double from, double to, double t) {
@@ -101,12 +185,15 @@ public final class ArcLengthPath {
         double bestAlong = 0.0;
         double bestDistance2 = Double.MAX_VALUE;
         for (int i = 0; i < this.cumulative.length - 1; i++) {
+            if (this.cumulative[i + 1] == this.cumulative[i]) {
+                continue;
+            }
             double ax = this.xs[i];
             double ay = this.ys[i];
             double dx = this.xs[i + 1] - ax;
             double dy = this.ys[i + 1] - ay;
             double length2 = dx * dx + dy * dy;
-            double t = length2 == 0.0 ? 0.0 : Math.clamp(((pointX - ax) * dx + (pointY - ay) * dy) / length2, 0.0, 1.0);
+            double t = Math.clamp(((pointX - ax) * dx + (pointY - ay) * dy) / length2, 0.0, 1.0);
             double cx = ax + t * dx - pointX;
             double cy = ay + t * dy - pointY;
             double distance2 = cx * cx + cy * cy;

@@ -1,32 +1,31 @@
 package td.enemy;
 
 import td.damage.AttackOrigin;
-import td.damage.Damage;
 import td.damage.DamageMix;
 import td.damage.DamageUnits;
-import td.effect.ShieldTemplate;
 import td.enemy.MobMoments.Moment;
 import td.term.TermNumbers;
 import td.term.TermText;
 import td.util.ThreadConfined;
 
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
 /**
- * The others one mob sends in its place ({@link SendInPlaceAction}), and whether it is away on account of them: alive
- * and counted by its round, but nowhere on the board, with nothing on it running, until the last of them has ended.
+ * The others one mob sends in its place ({@link SendInPlaceAction}), and whether it is away: alive and counted by its
+ * round, but nowhere on the board, with nothing on it running, until the last of them has ended or it has crossed from
+ * one piece of its course to the next.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class MobErrand {
 
     private final boolean sender;
-    /** One for all its returns, so a new shield takes the place of what is left of the last. */
     private final AttackOrigin guard = AttackOrigin.fresh();
 
     private List<DefinedEnemyMob> sent = List.of();
-    private float shieldShare;
+    /** What is to come of it as it is back, while those it sent fight. */
+    private Optional<Homecoming> homecoming = Optional.empty();
+    private int ticksLeft;
     private boolean away;
 
     private MobErrand(boolean sender) {
@@ -38,7 +37,7 @@ public final class MobErrand {
         return new MobErrand(abilities.stream().anyMatch(ability -> ability.action().sendsInPlace()));
     }
 
-    /** Whether its mob is off the board until those it sent have ended. */
+    /** Whether its mob is off the board. */
     public boolean isAway() {
         return this.away;
     }
@@ -53,21 +52,32 @@ public final class MobErrand {
         return this.sent.stream().map(other -> other.appearance().taken()).reduce(DamageMix.none(), DamageMix::plus);
     }
 
-    /** {@code others} were sent in its mob's place, which comes back behind at most {@code share} of its health as a shield. */
-    void begin(List<DefinedEnemyMob> others, float share) {
+    /** Who each shield it comes back behind is from: one for all, so a new one takes the place of what is left of the last. */
+    AttackOrigin guard() {
+        return this.guard;
+    }
+
+    /** {@code others} were sent in its mob's place, which is away until they have ended and then has {@code back} come of it. */
+    void begin(List<DefinedEnemyMob> others, Homecoming back) {
         this.sent = List.copyOf(others);
-        this.shieldShare = share;
+        this.homecoming = Optional.of(back);
+        this.away = true;
+    }
+
+    /** It steps off the board for {@code ticks}, and for as long as any it sent still fights. */
+    void stepOff(int ticks) {
+        this.ticksLeft = ticks;
         this.away = true;
     }
 
     /**
-     * Once per live tick of {@code mob}, before anything else of it: whether it is still away. With the last of those it
-     * sent ended, none of them among {@code listed} alive, it comes back first.
+     * Once per live tick of {@code mob}, before anything else of it: whether it is still away. With its ticks run out and
+     * the last of those it sent ended, none of them among {@code listed} alive, it comes back first.
      */
     boolean keepsAway(DefinedEnemyMob mob, EnemyRegistry listed, int gameTime) {
         if (this.away) {
-            List<EnemyMob> all = List.of(listed.getEnemies());
-            this.away = this.sent.stream().anyMatch(other -> !other.isDead() && all.contains(other));
+            this.ticksLeft = Math.max(0, this.ticksLeft - 1);
+            this.away = this.ticksLeft > 0 || this.homecoming.isPresent() && this.anyStillFights(listed);
             if (!this.away) {
                 this.comeBack(mob, gameTime);
             }
@@ -75,23 +85,16 @@ public final class MobErrand {
         return this.away;
     }
 
-    private void comeBack(DefinedEnemyMob mob, int gameTime) {
-        this.lastToEnd(gameTime).ifPresent(last ->
-                mob.shoveAlong(Math.max(0, mob.distanceToExit() - last.distanceToExit())));
-        mob.moments().record(Moment.CAME_BACK, gameTime);
-        DamageMix taken = this.taken();
-        float share = this.shieldShare * taken.lean(taken.dominant());
-        if (share > 0f) {
-            mob.applyEffect(ShieldTemplate.ofHealthUntilBroken(share, taken.dominant())
-                    .sizedFor(mob.getMaxHealthPoints(), 0f).toEffect(MobErrand::creditNoOne).from(this.guard));
-        }
+    private boolean anyStillFights(EnemyRegistry listed) {
+        List<EnemyMob> all = List.of(listed.getEnemies());
+        return this.sent.stream().anyMatch(other -> !other.isDead() && all.contains(other));
     }
 
-    /** Of two that ended on one tick, the one further along. */
-    private Optional<DefinedEnemyMob> lastToEnd(int gameTime) {
-        return this.sent.stream().filter(DefinedEnemyMob::isDead).min(Comparator
-                .comparingInt((DefinedEnemyMob other) -> other.moments().ticksSince(Moment.DEATH, gameTime).orElse(0))
-                .thenComparingDouble(DefinedEnemyMob::distanceToExit));
+    private void comeBack(DefinedEnemyMob mob, int gameTime) {
+        Optional<Homecoming> due = this.homecoming;
+        this.homecoming = Optional.empty();
+        mob.moments().record(Moment.CAME_BACK, gameTime);
+        due.ifPresent(back -> back.welcome(mob, this, gameTime));
     }
 
     /** What its mob's sheet says of it, if it is one that sends others. */
@@ -110,9 +113,5 @@ public final class MobErrand {
 
     private static String points(long units) {
         return TermNumbers.number((float) (units / DamageUnits.PER_POINT));
-    }
-
-    /** A shield deals no damage, so this sink is never invoked. */
-    private static void creditNoOne(Damage damage) {
     }
 }

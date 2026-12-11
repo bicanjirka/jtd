@@ -30,6 +30,10 @@ public final class AbilityEvaluator {
             case PhaseBeganTrigger t -> firePhaseBegan(t, state, context);
             case ShieldBrokenTrigger t -> context.brokenShieldPhase().equals(OptionalInt.of(t.phase()));
             case CandlesLitTrigger t -> context.justLitItsCandles() && context.phaseReached() >= t.fromPhase();
+            case CrossingTrigger t -> context.phaseReached() >= t.firstPhase() && switch (t.side()) {
+                case LEAVES -> context.justLeft();
+                case COMES_BACK -> context.justCameBack();
+            };
         };
     }
 

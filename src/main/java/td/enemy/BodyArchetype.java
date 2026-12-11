@@ -58,7 +58,11 @@ public enum BodyArchetype {
     PILGRIMAGE,
     GRANDMASTER,
     REGROWTH,
-    REGROWTH_TAIL;
+    REGROWTH_TAIL,
+    LAST_LAP,
+    HAUNTING,
+    BLACKOUT,
+    IMMACULATE;
 
     /** The board scale body radii are chosen at; a body keeps its share of a cell on any other. */
     private static final float BODY_RADIUS_BOARD_SCALE = 32f;
@@ -85,10 +89,10 @@ public enum BodyArchetype {
             case COCOON -> 12f;
             case WARDEN_EGG -> 13f;
             case MOLTEN_CORE -> 15f;
-            case TALOS, LIGHTNING, LONG_WINTER, CALDERA, UNTOUCHABLE -> 17f;
-            case PILGRIMAGE -> 18f;
+            case TALOS, LIGHTNING, LONG_WINTER, CALDERA, UNTOUCHABLE, LAST_LAP -> 17f;
+            case PILGRIMAGE, IMMACULATE -> 18f;
             case MONOLITH -> 18.5f;
-            case KEEPER, VIGIL, GRANDMASTER, REGROWTH -> 19f;
+            case KEEPER, VIGIL, GRANDMASTER, REGROWTH, HAUNTING, BLACKOUT -> 19f;
             case THUNDER -> 20f;
             case MINOTAUR, COLOSSUS -> 21f;
             case LANDSLIDE -> 22f;

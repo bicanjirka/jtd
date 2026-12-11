@@ -74,6 +74,23 @@ final class MobAbilities {
     }
 
     /**
+     * Once per live tick of {@code caster}: what it does, all of it or what a Silence leaves. Its disruption reaches the
+     * towers only from the board, and not out of daylight.
+     */
+    void tick(DefinedEnemyMob caster, GameWorld world, int gameTime) {
+        if (caster.validTarget() && !caster.inDaylight()) {
+            caster.definition().disruption().ifPresent(aura ->
+                    world.disruptions().add(caster.getX(), caster.getY(), aura, caster.cellSize()));
+        }
+        if (caster.isSilenced()) {
+            this.breakCast(caster, gameTime);
+            this.evaluateSilenced(caster, world, gameTime);
+        } else {
+            this.evaluate(caster, world, gameTime);
+        }
+    }
+
+    /**
      * Evaluates every ability of {@code caster} at {@code gameTime}, then winds up what it casts; a dead caster only
      * fires what answers its death, and loses its casts.
      */
@@ -90,7 +107,7 @@ final class MobAbilities {
     /**
      * Evaluates only what nothing that stops or silences {@code caster} keeps from firing.
      */
-    void evaluateSilenced(DefinedEnemyMob caster, GameWorld world, int gameTime) {
+    private void evaluateSilenced(DefinedEnemyMob caster, GameWorld world, int gameTime) {
         this.candles.follow(caster, gameTime);
         EnemyObservation observation = world.enemyObservation();
         if (observation.anyObserved() && !this.abilities.isEmpty()) {
@@ -117,7 +134,7 @@ final class MobAbilities {
      * interval again; one that fires only once, or {@link Ability#waitsOutHolds}, starts its wind-up over once the caster
      * is free; one that waits on the caster being left alone waits for that again.
      */
-    void breakCast(DefinedEnemyMob caster, int gameTime) {
+    private void breakCast(DefinedEnemyMob caster, int gameTime) {
         OptionalInt broken = this.casting.breakRunning(gameTime);
         if (broken.isEmpty()) {
             return;
@@ -127,14 +144,8 @@ final class MobAbilities {
         if (ability.cast().stance() == CastStance.FOCUSED) {
             caster.castStanceChanged();
         }
-        switch (ability.trigger()) {
-            case PeriodicTrigger _ when ability.waitsOutHolds() -> this.casting.awaitFirst(index);
-            case PeriodicTrigger periodic -> this.states.get(index).resetTicks(periodic.intervalTicks());
-            case OnceTrigger _, HealthThresholdTrigger _, KinFallenTrigger _ -> this.casting.awaitFirst(index);
-            case TimeSinceLastHitTrigger _, OnDeathTrigger _, OnDodgeTrigger _, OnCriticalHitTakenTrigger _,
-                 OnFirstDamageTakenTrigger _, OnFreezeTrigger _, EffectEndedTrigger _, KinFallenNearbyTrigger _,
-                 PhaseBeganTrigger _, ShieldBrokenTrigger _, CandlesLitTrigger _ -> {
-            }
+        if (this.states.get(index).castsAgainFirst(ability)) {
+            this.casting.awaitFirst(index);
         }
         MobObserver observer = caster.trace().observer();
         if (observer.isOn()) {

@@ -7,10 +7,12 @@ import td.effect.ActiveEffects;
 import td.effect.EffectKind;
 import td.effect.IceKind;
 import td.effect.ShieldGauge;
+import td.path.ArcLengthPath;
 import td.path.Vec2;
 import td.util.ThreadConfined;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Set;
@@ -52,7 +54,7 @@ public final class MobAppearance {
         return this.abilities.candles();
     }
 
-    /** Those it sends in its place, and whether it is away on account of them. */
+    /** Those it sends in its place, and whether it is away. */
     public MobErrand errand() {
         return this.life.errand();
     }
@@ -132,9 +134,24 @@ public final class MobAppearance {
         return this.motion.walkedBefore(ticks);
     }
 
-    /** Where it stood {@code distance} back along its path, or where its path begins if that is nearer. */
+    /** Where it stood {@code distance} back along its path, or where the piece of it that it is on begins if that is nearer. */
     public Vec2 stoodBack(double distance) {
         return this.motion.positionAfter(-distance);
+    }
+
+    /** What it walks, in as many pieces as it crosses between; empty for one that holds where it stands. */
+    public Optional<ArcLengthPath> course() {
+        return this.motion.course();
+    }
+
+    /** The piece of its course it is on, the first being 0; while it crosses, the one it will be back on. */
+    public int piece() {
+        return this.motion.piece();
+    }
+
+    /** How far into that piece it is, which is as far back as an overlay along its road may reach. */
+    public double walkedInPiece() {
+        return this.motion.walkedInPiece();
     }
 
     /** How full a fading level or pool is, from 0 to 1; empty for any other kind, or when it isn't active. */

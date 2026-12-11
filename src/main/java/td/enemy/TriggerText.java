@@ -46,6 +46,10 @@ final class TriggerText {
                     + TermNumbers.number(broken.phase() + 1), EffectKind.BACKLASH, EffectKind.SHIELD);
             case CandlesLitTrigger lit -> TermText.of("each time the last of its " + lit.candles().count() + " candles lights"
                     + (lit.fromPhase() == 0 ? "" : ", from phase " + TermNumbers.number(lit.fromPhase() + 1) + " on"));
+            case CrossingTrigger crossing -> TermText.of(switch (crossing.side()) {
+                case LEAVES -> "each time it steps off the board";
+                case COMES_BACK -> "each time it is back on the board";
+            } + (crossing.firstPhase() == 0 ? "" : ", from phase " + TermNumbers.number(crossing.firstPhase() + 1) + " on"));
         };
     }
 

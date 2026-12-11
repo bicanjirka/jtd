@@ -9,6 +9,7 @@ import java.util.Locale;
 public enum TraitTerm implements Term {
     REGENERATION("Regeneration", "heals itself over time"),
     ADRENALINE("Adrenaline", "moves faster the more it is hurt"),
+    HARDENED("Hardened", "shakes off what is put on it sooner the more it was hurt"),
     FOOTWORK("Footwork", "the further it walks the harder it is to hit, and crits throw it off"),
     QUICKSTEP("Quickstep", "walks faster the harder it is to hit"),
     SKITTISH("Skittish", "dodges more the more it is hurt"),

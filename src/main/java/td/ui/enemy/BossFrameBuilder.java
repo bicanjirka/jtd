@@ -25,6 +25,10 @@ final class BossFrameBuilder {
     /** The bosses with something of their own round them. */
     private static final Map<EnemyLook, BossBody> BODIES = Map.ofEntries(
             Map.entry(EnemyLook.CALDERA, new CalderaFrameBuilder()),
+            Map.entry(EnemyLook.LAST_LAP, new LastLapFrameBuilder()),
+            Map.entry(EnemyLook.HAUNTING, new HauntingFrameBuilder()),
+            Map.entry(EnemyLook.BLACKOUT, new BlackoutFrameBuilder()),
+            Map.entry(EnemyLook.IMMACULATE, new ImmaculateFrameBuilder()),
             Map.entry(EnemyLook.CITADEL, new CitadelFrameBuilder()),
             Map.entry(EnemyLook.GRANDMASTER, new GrandmasterFrameBuilder()),
             Map.entry(EnemyLook.LANDSLIDE, new LandslideFrameBuilder()),

@@ -104,12 +104,12 @@ public final class MobPhase {
 
     /**
      * Once per live tick: begins its first phase, then each its fight has come to, {@code ticksOnBoard} after it came on
-     * the board and {@code called} bodies called.
+     * the board, {@code called} bodies called and on {@code piece} of its course.
      *
      * @return whether it began a later phase now
      */
-    boolean follow(int gameTime, int ticksOnBoard, int called) {
-        int now = this.phases.reached(this.reached, new FightStanding(this.health.fraction(), ticksOnBoard, called));
+    boolean follow(int gameTime, int ticksOnBoard, int called, int piece) {
+        int now = this.phases.reached(this.reached, new FightStanding(this.health.fraction(), ticksOnBoard, called, piece));
         this.turning = Optional.empty();
         boolean later = this.begun && now > this.reached;
         if (!this.begun || later) {

@@ -65,6 +65,10 @@ final class EnemyBodyLooks {
             case GRANDMASTER -> EnemyLook.GRANDMASTER;
             case REGROWTH -> EnemyLook.REGROWTH;
             case REGROWTH_TAIL -> EnemyLook.REGROWTH_TAIL;
+            case LAST_LAP -> EnemyLook.LAST_LAP;
+            case HAUNTING -> EnemyLook.HAUNTING;
+            case BLACKOUT -> EnemyLook.BLACKOUT;
+            case IMMACULATE -> EnemyLook.IMMACULATE;
         };
     }
 }

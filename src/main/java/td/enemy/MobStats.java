@@ -2,6 +2,7 @@ package td.enemy;
 
 import td.damage.DamageUnits;
 import td.effect.ActiveEffects;
+import td.enemy.MobMoments.Moment;
 import td.stat.BaseStats;
 import td.stat.EnemyStat;
 import td.stat.StatAccumulator;
@@ -93,18 +94,27 @@ public final class MobStats implements StatView {
     private TraitContext ownContext() {
         return new TraitContext(this.health.fraction(), this.alliesNearby, this.alliesOnBoard, this.critsSurvived)
                 .withPhase(this.phase.reached()).withFarmed(this.farmed)
-                .withCalledFallen(this.calledFallen);
+                .withCalledFallen(this.calledFallen).withLowest(this.health.lowest());
+    }
+
+    /** Once per live tick of {@code self}: whatever its traits read of it that takes work to gather. */
+    void gather(DefinedEnemyMob self, EnemyRoster roster, int gameTime) {
+        this.countAllies(self, roster);
+        if (this.countFallen(self.appearance().called().killed())) {
+            self.moments().record(Moment.CALLED_FELL, gameTime);
+        }
+        this.farm((float) (self.appearance().walked(1) / self.cellSize()));
     }
 
     /**
-     * Once per live tick, for a mob one of whose traits reads it: how many of {@code roster} stand near {@code self} now,
+     * For a mob one of whose traits reads it: how many of {@code roster} stand near {@code self} now,
      * and how many are on the board, none while it is off it itself; a change re-derives the stats that follow it.
      */
-    void countAllies(DefinedEnemyMob self, EnemyRoster roster, boolean onBoard) {
+    private void countAllies(DefinedEnemyMob self, EnemyRoster roster) {
         if (!this.readsAllies) {
             return;
         }
-        if (onBoard) {
+        if (self.validTarget()) {
             this.allies(roster.liveNear(self, TraitContext.ALLY_REACH_CELLS * self.cellSize()), roster.liveBesides(self));
         } else {
             this.allies(0, 0);
@@ -120,11 +130,11 @@ public final class MobStats implements StatView {
     }
 
     /**
-     * Once per live tick, for a mob one of whose traits reads it: how many of the bodies it called have been killed.
+     * For a mob one of whose traits reads it: how many of the bodies it called have been killed.
      *
      * @return whether that is more than at the last count, which re-derives the stats that follow it
      */
-    boolean countFallen(int killed) {
+    private boolean countFallen(int killed) {
         boolean more = this.readsCalled && killed > this.calledFallen;
         if (more) {
             this.calledFallen = killed;
@@ -146,11 +156,11 @@ public final class MobStats implements StatView {
     }
 
     /**
-     * Once per live tick, for a mob one of whose traits reads it: what it has farmed, {@code cellsWalked} of its walk
+     * For a mob one of whose traits reads it: what it has farmed, {@code cellsWalked} of its walk
      * done. The stats it samples are those its last sample led to, so one that follows another is a tick late and the
      * sheet still resolves in one pass.
      */
-    void farm(float cellsWalked) {
+    private void farm(float cellsWalked) {
         if (!this.readsFarmed) {
             return;
         }

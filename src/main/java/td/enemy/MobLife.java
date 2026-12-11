@@ -33,6 +33,8 @@ final class MobLife {
     private long entryOrdinal;
     private int ticksLived;
     private int ticksOnBoard;
+    /** The piece of its course it has last been on the board on. */
+    private int pieceOnBoard;
 
     MobLife(long id, EnemyDefinition definition, SpawnParameters spawn, EnemyRoster roster, MobMoments moments, MobHealth health) {
         this.roster = roster;
@@ -55,9 +57,12 @@ final class MobLife {
         return this.phase;
     }
 
-    /** Once per live tick: follows its fight through its phases, as {@link MobPhase#follow} says. */
-    boolean followPhase(int gameTime) {
-        return this.phase.follow(gameTime, this.ticksOnBoard, this.called().called());
+    /** Once per live tick, on {@code piece} of its course: follows its fight through its phases, as {@link MobPhase#follow} says. */
+    boolean followPhase(int gameTime, int piece) {
+        if (this.onBoard) {
+            this.pieceOnBoard = piece;
+        }
+        return this.phase.follow(gameTime, this.ticksOnBoard, this.called().called(), this.pieceOnBoard);
     }
 
     /** Once per live tick, after its {@code abilities}: the game stands still for its phase, once it is not {@code inIce}. */
@@ -91,7 +96,7 @@ final class MobLife {
         return this.fight;
     }
 
-    /** Those it sends in its place, while whom it is away: a live mob that is nowhere, which the roster keeps counting. */
+    /** Those it sends in its place, and whether it is away: a live mob that is nowhere, which the roster keeps counting. */
     MobErrand errand() {
         return this.errand;
     }
@@ -147,11 +152,14 @@ final class MobLife {
         return true;
     }
 
-    /** A live tick that left it on the board, or off it. */
+    /** A live tick that left it on the board, or off it; its health is written down now and then. */
     void liveTick(boolean nowOnBoard) {
         this.onBoard = nowOnBoard;
         this.ticksLived++;
         this.ticksOnBoard += nowOnBoard ? 1 : 0;
+        if (this.ticksLived % MobHealth.SAMPLE_TICKS == 0) {
+            this.health.record();
+        }
     }
 
     /** {@code walk} died to damage: the roster pays its bounty and its score, and the fade starts. */

@@ -1,0 +1,44 @@
+package td.enemy;
+
+import td.path.ArcLengthPath;
+import td.world.LoadedLevel;
+
+import java.util.Collections;
+import java.util.Optional;
+
+/** How an enemy walks the level: the course it takes from the lane it entered on to its exit. */
+public interface Way {
+
+    /** The course of one that entered on lane {@code pathIndex}; empty where that is no more than a spot. */
+    Optional<ArcLengthPath> courseOn(LoadedLevel level, int pathIndex);
+
+    /** How long it is off the board between one piece of its course and the next. */
+    int goneTicks();
+
+    /** Its lane, once. */
+    static Way lane() {
+        return new Laps(1, 1);
+    }
+
+    /** Its lane, {@code count} times over, off the board for {@code goneTicks} between laps. */
+    static Way laps(int count, int goneTicks) {
+        return new Laps(count, goneTicks);
+    }
+
+    /** Its lane, {@code count} times over. */
+    record Laps(int count, int goneTicks) implements Way {
+
+        public Laps {
+            if (count < 1 || goneTicks < 1) {
+                throw new IllegalArgumentException("No way to walk: " + count + " laps, " + goneTicks + " ticks between them");
+            }
+        }
+
+        @Override
+        public Optional<ArcLengthPath> courseOn(LoadedLevel level, int pathIndex) {
+            Optional<ArcLengthPath> lane = ArcLengthPath.of(level.pathAt(pathIndex));
+            return this.count == 1 ? lane : lane.map(once ->
+                    ArcLengthPath.stitched(Collections.nCopies(this.count, ArcLengthPath.Stretch.whole(once))));
+        }
+    }
+}

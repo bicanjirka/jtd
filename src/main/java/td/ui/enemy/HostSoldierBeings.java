@@ -132,7 +132,7 @@ final class HostSoldierBeings {
     }
 
     /** A little healer in a green hood with a leaf's tip, carrying its green cross as a lantern that flares as it casts. */
-    private static Being mender(BeingPose pose) {
+    static Being mender(BeingPose pose) {
         double step = pose.step();
         double cast = pose.cast();
         double bob = 0.06 * Math.abs(step) + 0.12 * cast;
@@ -167,7 +167,7 @@ final class HostSoldierBeings {
     }
 
     /** A scout running flat out, bent forward under a pointed yellow hood whose long tip streams out behind it. */
-    private static Being runner(BeingPose pose) {
+    static Being runner(BeingPose pose) {
         double step = pose.step();
         double cast = pose.cast();
         double turn = 2 * Math.PI * pose.gait();
@@ -376,7 +376,7 @@ final class HostSoldierBeings {
      * A signaller with a mast on its back: a pale lamp at the top, four short arms turning round it as it walks, flaring
      * as it calls for help.
      */
-    private static Being relay(BeingPose pose) {
+    static Being relay(BeingPose pose) {
         double step = pose.step();
         double cast = pose.cast();
         double gone = pose.death();

@@ -83,7 +83,8 @@ public final class DefinedEnemyMob implements EnemyMob {
                 gameWorld.damageTally());
         this.recovery = new MobRecovery(this.health, this.effects, this.moments, this.stats, this::kill);
         this.bodyScale = definition.archetype().radiusOn(gameWorld.getBoard().scale(), rank) * spawnParameters.sizeMultiplier();
-        this.motion = new PathMotion(gameWorld.level().pathAt(this.pathIndex), spawnParameters.localOffset(), gameWorld::getBoard);
+        this.motion = new PathMotion(definition.way(), gameWorld.level(), this.pathIndex, spawnParameters.localOffset(),
+                gameWorld::getBoard);
         this.trace = new MobTrace(this.id, definition, rank, this.health, this.stats, this.stats.live(), this.life);
         this.appearance = new MobAppearance(this.motion, this.life, this.effects, this.recovery, this.moments,
                 this.abilities);
@@ -549,7 +550,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         if (this.isDead()) {
             return;
         }
-        if (this.life.followPhase(gameTime)) {
+        if (this.life.followPhase(gameTime, this.motion.piece())) {
             this.stats.invalidate();
         }
         if (this.motion.advance(speed)) {
@@ -557,39 +558,24 @@ public final class DefinedEnemyMob implements EnemyMob {
             return;
         }
         this.life.liveTick(this.motion.isOnBoard());
-        this.jamFromTheBoard();
-        this.stats.countAllies(this, this.gameWorld.enemies(), this.life.isOnBoard());
-        if (this.stats.countFallen(this.life.called().killed())) {
-            this.moments.record(Moment.CALLED_FELL, gameTime);
+        if (this.motion.hasCrossed()) {
+            this.moments.record(Moment.CROSSED, gameTime);
         }
-        this.stats.farm((float) (this.motion.walked(1) / this.cellSize()));
+        this.stats.gather(this, this.gameWorld.enemies(), gameTime);
         if (this.ticksSinceLastHit < Integer.MAX_VALUE) {
             this.ticksSinceLastHit++;
         }
-        if (this.life.ticksLived() % MobHealth.SAMPLE_TICKS == 0) {
-            this.health.record();
-        }
-        if (this.isSilenced()) {
-            this.abilities.breakCast(this, gameTime);
-            this.abilities.evaluateSilenced(this, this.gameWorld, gameTime);
-        } else {
-            this.abilities.evaluate(this, this.gameWorld, gameTime);
-        }
+        this.abilities.tick(this, this.gameWorld, gameTime);
         this.life.phase().followShields(this.hasEffect(EffectKind.SHIELD),
                 this.moments.ticksSince(Moment.SHIELD_BROKEN, gameTime).equals(OptionalInt.of(0)));
         this.life.standStill(this.gameWorld.phaseTurn(), this.abilities, this.hasEffect(EffectKind.FREEZE));
+        if (this.motion.hasCrossed()) {
+            this.life.errand().stepOff(this.definition.way().goneTicks());
+        }
     }
 
     /** What spirit makes its recovery worth: regeneration restores this many times itself, a shield holds as much. */
     float restoreFactor() {
         return this.recovery.restoreFactor();
-    }
-
-    /** Its disruption reaches the towers only from the board, and not out of daylight. */
-    private void jamFromTheBoard() {
-        if (this.life.isOnBoard() && !this.inDaylight()) {
-            this.definition.disruption().ifPresent(aura -> this.gameWorld.disruptions().add(this.getX(), this.getY(), aura,
-                    this.cellSize()));
-        }
     }
 }

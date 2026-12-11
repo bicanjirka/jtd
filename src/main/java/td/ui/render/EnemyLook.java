@@ -55,5 +55,9 @@ public enum EnemyLook {
     PILGRIMAGE,
     GRANDMASTER,
     REGROWTH,
-    REGROWTH_TAIL
+    REGROWTH_TAIL,
+    LAST_LAP,
+    HAUNTING,
+    BLACKOUT,
+    IMMACULATE
 }

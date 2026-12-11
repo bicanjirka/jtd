@@ -31,7 +31,11 @@ final class EnemyBeings {
             VigilBeing.designs(),
             PilgrimageBeing.designs(),
             GrandmasterBeing.designs(),
-            RegrowthBeing.designs()));
+            RegrowthBeing.designs(),
+            LastLapBeing.designs(),
+            HauntingBeing.designs(),
+            BlackoutBeing.designs(),
+            ImmaculateBeing.designs()));
 
     private EnemyBeings() {
     }
