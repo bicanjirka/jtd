@@ -54,6 +54,10 @@ public record Phases(BoardMood first, List<Phase> later, boolean stillAtEnd, boo
         record OnceCalledGone() implements Mark {
         }
 
+        /** The first time {@code moment} comes to it, whatever comes after. */
+        record AtMoment(MobMoments.Moment moment) implements Mark {
+        }
+
         /** Once it is on the board on piece {@code piece} of its course, the first being 0. */
         record AtPiece(int piece) implements Mark {
 
@@ -123,6 +127,11 @@ public record Phases(BoardMood first, List<Phase> later, boolean stillAtEnd, boo
         return this.then(new Mark.AtPiece(piece), mood);
     }
 
+    /** The first time {@code moment} comes to it. */
+    public Phases thenAtMoment(MobMoments.Moment moment, BoardMood mood) {
+        return this.then(new Mark.AtMoment(moment), mood);
+    }
+
     private Phases then(Mark mark, BoardMood mood) {
         return this.withLater(Stream.concat(this.later.stream(), Stream.of(new Phase(mark, mood, false))));
     }
@@ -171,6 +180,7 @@ public record Phases(BoardMood first, List<Phase> later, boolean stillAtEnd, boo
             case Mark.AfterCalls(int bodies) -> standing.called().called() >= bodies;
             case Mark.OnceCalledGone _ -> standing.called().called() > 0 && standing.called().alive() == 0;
             case Mark.AtPiece(int piece) -> standing.piece() >= piece;
+            case Mark.AtMoment(MobMoments.Moment moment) -> standing.came().test(moment);
         };
     }
 
@@ -204,7 +214,7 @@ public record Phases(BoardMood first, List<Phase> later, boolean stillAtEnd, boo
     float beganWith(int reached) {
         return reached == 0 ? 1f : switch (this.later.get(reached - 1).mark()) {
             case Mark.AtHealth(float share) -> share;
-            case Mark.AtSplit _, Mark.AfterTicks _, Mark.AfterCalls _, Mark.OnceCalledGone _, Mark.AtPiece _ -> 1f;
+            case Mark.AtSplit _, Mark.AfterTicks _, Mark.AfterCalls _, Mark.OnceCalledGone _, Mark.AtPiece _, Mark.AtMoment _ -> 1f;
         };
     }
 

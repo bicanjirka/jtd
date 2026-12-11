@@ -23,6 +23,7 @@ import td.ui.render.MinotaurBossDraw;
 import td.ui.render.MonolithBossDraw;
 import td.ui.render.PilgrimageBossDraw;
 import td.ui.render.RegrowthBossDraw;
+import td.ui.render.TalosBossDraw;
 import td.ui.render.UntouchableBossDraw;
 import td.ui.render.VigilBossDraw;
 import td.util.ThreadConfined;
@@ -70,6 +71,7 @@ final class BossArt {
             case LandslideBossDraw landslide -> LandslideArt.paintOf(g2, landslide, scale, light);
             case KeeperBossDraw keeper -> KeeperArt.paintOf(g2, keeper, scale);
             case MinotaurBossDraw minotaur -> MinotaurArt.paintOf(g2, minotaur, scale, light);
+            case TalosBossDraw talos -> TalosArt.paintOf(g2, talos, scale);
         }
     }
 

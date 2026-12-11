@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
+import java.util.function.Predicate;
 
 /**
  * Which of its {@link Phases} one mob has fought its way to. It follows how the fight stands, so nothing that holds the
@@ -21,6 +22,7 @@ public final class MobPhase {
     private final Phases phases;
     private final MobHealth health;
     private final MobMoments moments;
+    private final Predicate<Moment> came;
     /** By phase, so the frame build makes no list of its own. */
     private final List<List<Float>> marksAhead;
     private final boolean fight;
@@ -49,6 +51,7 @@ public final class MobPhase {
         this.phases = phases;
         this.health = health;
         this.moments = moments;
+        this.came = moments::hasHappened;
         this.marksAhead = phases.marksAhead();
         this.fight = phases.isFight();
         this.reached = Math.min(bornInto, phases.later().size());
@@ -136,7 +139,7 @@ public final class MobPhase {
      * @return whether it began a later phase now
      */
     boolean follow(int gameTime, int ticksOnBoard, CalledTally called, int piece) {
-        int now = this.phases.reached(this.reached, new FightStanding(this.health.lowest(), ticksOnBoard, called, piece));
+        int now = this.phases.reached(this.reached, new FightStanding(this.health.lowest(), ticksOnBoard, called, piece, this.came));
         this.turning = Optional.empty();
         boolean later = this.begun && now > this.reached;
         if (!this.begun || later) {

@@ -4,6 +4,7 @@ import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyMobVisitor;
 import td.enemy.MobWallCharge;
+import td.enemy.NearestWallBreakRule;
 import td.path.ArcLengthPath;
 import td.path.Breach;
 import td.path.Lane;
@@ -19,8 +20,10 @@ import td.world.LoadedLevel;
 import td.world.PathRuntime;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -38,6 +41,8 @@ final class WallFrameBuilder {
     private static final float LIGHT_LOW = 0.8f;
     private static final double LIGHT_PACE = 0.8;
     private static final double LIGHT_APART = 2.1;
+    /** How red the wall nearest one whose fall brings it down glows. */
+    private static final float NEAREST_CHARGED = 0.35f;
 
     private final LoadedLevel level;
     private final List<List<Point>> corridors = new ArrayList<>();
@@ -80,24 +85,16 @@ final class WallFrameBuilder {
         return new WallsDraw(lanes.walls(), cracks(lanes.standing(), charges(enemies), gameTime + interpolationAlpha, animationSeconds));
     }
 
-    /** The charges at walls running now. */
-    private static List<MobWallCharge> charges(EnemyMob[] enemies) {
-        List<MobWallCharge> charges = new ArrayList<>();
+    /** How near to falling each wall some enemy now threatens is, 0 to 1: a charge at it by how far it has run, the wall nearest one whose fall brings one down by a share of its own. */
+    private static Map<Shortcut, Float> charges(EnemyMob[] enemies) {
+        Map<Shortcut, Float> charged = new HashMap<>();
         for (EnemyMob enemy : enemies) {
             DefinedEnemyMob mob = enemy.accept(EnemyMobVisitor.AS_DEFINED);
             if (!mob.isDead()) {
-                mob.appearance().mechanic(MobWallCharge.class).filter(charge -> charge.run().isPresent()).ifPresent(charges::add);
-            }
-        }
-        return charges;
-    }
-
-    /** How near a charge at the wall of {@code shortcut} has come to it, 0 to 1; 0 where none runs. */
-    private static float charged(Shortcut shortcut, List<MobWallCharge> charges) {
-        float charged = 0f;
-        for (MobWallCharge charge : charges) {
-            if (charge.run().filter(run -> run.shortcut().equals(shortcut)).isPresent()) {
-                charged = Math.max(charged, Math.max(0.05f, charge.share()));
+                mob.appearance().mechanic(MobWallCharge.class).ifPresent(charge -> charge.run()
+                        .ifPresent(run -> charged.merge(run.shortcut(), Math.max(0.05f, charge.share()), Math::max)));
+                mob.appearance().mechanic(NearestWallBreakRule.class).flatMap(_ -> NearestWallBreakRule.nearest(mob.appearance().lane(),
+                        new Vec2(mob.getX(), mob.getY()))).ifPresent(wall -> charged.merge(wall, NEAREST_CHARGED, Math::max));
             }
         }
         return charged;
@@ -241,7 +238,7 @@ final class WallFrameBuilder {
         return free;
     }
 
-    private static List<CrackDraw> cracks(List<Shortcut> standing, List<MobWallCharge> charges, double tick, double seconds) {
+    private static List<CrackDraw> cracks(List<Shortcut> standing, Map<Shortcut, Float> charges, double tick, double seconds) {
         List<CrackDraw> cracks = new ArrayList<>();
         for (int i = 0; i < standing.size(); i++) {
             Shortcut shortcut = standing.get(i);
@@ -250,7 +247,7 @@ final class WallFrameBuilder {
             cracks.add(new CrackDraw((float) middle.x(), (float) middle.y(),
                     (int) Math.signum(shortcut.near().x() - shortcut.far().x()),
                     (int) Math.signum(shortcut.near().y() - shortcut.far().y()),
-                    (float) (LIGHT_LOW + (1 - LIGHT_LOW) * breath), blow(tick, i, standing.size()), charged(shortcut, charges)));
+                    (float) (LIGHT_LOW + (1 - LIGHT_LOW) * breath), blow(tick, i, standing.size()), charges.getOrDefault(shortcut, 0f)));
         }
         return cracks;
     }

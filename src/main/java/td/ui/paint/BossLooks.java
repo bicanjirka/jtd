@@ -47,6 +47,8 @@ public final class BossLooks {
                     MASONRY)),
             Map.entry(EnemyLook.MINOTAUR, new BossLook(new Color(0xC8303A), new Color(0xFFB060), new Color(0x0B0706),
                     new Material(new Color(0x6B5E4A), new Color(0xE4D9BE), 1.4))),
+            Map.entry(EnemyLook.TALOS, new BossLook(new Color(0xF0C24E), new Color(0xFF5A36), new Color(0x0C0904),
+                    new Material(new Color(0x5E4520), new Color(0xE8C46A), 1.6))),
             Map.entry(EnemyLook.IMMACULATE, new BossLook(new Color(0xDEF4FF), new Color(0xFFECC9), new Color(0x05060A),
                     new Material(new Color(0xAEB9D2), new Color(0xFBFCFF), 1.8))),
             Map.entry(EnemyLook.KEEPER, new BossLook(new Color(0xE8B45A), new Color(0xFFD98A), new Color(0x0B0805),

@@ -67,6 +67,16 @@ class PhasesTest {
     }
 
     @Test
+    void aPhaseAtAMomentBeginsOnceThatMomentFirstCameAndHoldsAfter() {
+        Phases phases = Phases.startingIn(BoardMood.calm()).thenAtMoment(MobMoments.Moment.SHIELD_BROKEN, DARK);
+
+        assertThat(phases.reached(0, new FightStanding(1f, 0, CalledTally.none(), 0, MobMoments.Moment.SHIELD_HIT::equals))).isZero();
+        assertThat(phases.reached(0, new FightStanding(1f, 0, CalledTally.none(), 0, MobMoments.Moment.SHIELD_BROKEN::equals)))
+                .isEqualTo(1);
+        assertThat(phases.reached(1, at(1f))).isEqualTo(1);
+    }
+
+    @Test
     void aTraitFollowsThePhaseItsMobHasReached() {
         GameWorld world = WorldFixtures.newWorldOnStraightPath();
         DefinedEnemyMob boss = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("boss").withPhases(THREE)

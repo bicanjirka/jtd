@@ -18,6 +18,10 @@ import td.enemy.EnemyDefinition;
 import td.enemy.HurtSpeedTrait;
 import td.enemy.IdentifiedTrait;
 import td.enemy.ImmunityTrait;
+import td.enemy.MechanicAction;
+import td.enemy.MobMoments.Moment;
+import td.enemy.NearestWallBreakRule;
+import td.enemy.OnDeathTrigger;
 import td.enemy.OnceTrigger;
 import td.enemy.PeriodicTrigger;
 import td.enemy.PhaseSpan;
@@ -65,19 +69,24 @@ final class LabyrinthLevel {
 
     /**
      * The bronze guardian: a body that breaks easily under a crit, inside a shield too big to shoot through and
-     * recast again and again. A tower that strips, pierces, blocks or turns shields is the way in.
+     * recast again and again. A tower that strips, pierces, blocks or turns shields is the way in. The board is dark
+     * until its first shield breaks, and its fall brings down the wall nearest it.
      */
+    private static final NearestWallBreakRule BREAKS_NEAREST_WALL = new NearestWallBreakRule();
+
     private static final RankedEnemy TALOS = RankedEnemy.unique(
             EnemyDefinition.of("talos", "Talos", 3000, 60, 0.35f, BodyArchetype.TALOS)
-                    .withDescription("The bronze guardian of the island. One vein of ichor runs through it, "
-                            + "and the shield never stops.")
+                    .withDescription("Where it falls, the nearest wall of the maze falls with it: choose where you kill it.")
                     .withStats(75f, 75f, 0f, 0f, -25f, 0f, -60f, 25f)
                     .withTraits(List.of(new ImmunityTrait(EffectKind.DAZED), new ImmunityTrait(EffectKind.FREEZE)))
                     .withAbilities(List.of(
                             new Ability(AbilityTerm.BRONZE_SHELL, new OnceTrigger(1),
                                     new ApplyEffectAction(ShieldTemplate.untilBroken(6000f), new SelfTarget())),
                             new Ability(AbilityTerm.BRONZE_SHELL, new PeriodicTrigger(240),
-                                    new ApplyEffectAction(ShieldTemplate.untilBroken(3000f), new SelfTarget())).withCast(CastTime.walking(20)))),
+                                    new ApplyEffectAction(ShieldTemplate.untilBroken(3000f), new SelfTarget())).withCast(CastTime.walking(20)),
+                            new Ability(AbilityTerm.TOPPLE, new OnDeathTrigger(), new MechanicAction(BREAKS_NEAREST_WALL))))
+                    .withMechanics(List.of(BREAKS_NEAREST_WALL))
+                    .withPhases(Phases.startingIn(BoardMood.dark(Darkness.DIM)).thenAtMoment(Moment.SHIELD_BROKEN, BoardMood.calm())),
             180);
 
     /**

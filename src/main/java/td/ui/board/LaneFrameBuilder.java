@@ -1,16 +1,19 @@
 package td.ui.board;
 
 import td.enemy.EnemyMob;
+import td.ui.enemy.RemainsFrameBuilder;
 import td.ui.render.PathMarkerDraw;
 import td.ui.render.PlacedDraw;
 import td.ui.render.WallsDraw;
 import td.util.ThreadConfined;
 import td.world.LoadedLevel;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Describes the lanes of a frame: their markers as far as they are lit, the signals that run along them, and their
+ * Describes the lanes of a frame: their markers as far as they are lit, the signals that run along them and what bosses
+ * left by them, and their
  * walls. It sketches a level's lanes once, the first frame it meets that level, and again only for a new one.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
@@ -19,7 +22,7 @@ final class LaneFrameBuilder {
     private LaneSketch sketch = LaneSketch.of(LoadedLevel.none());
 
     /** What a frame shows of the lanes. */
-    record Lanes(List<PathMarkerDraw> markers, List<PlacedDraw> signals, WallsDraw walls) {
+    record Lanes(List<PathMarkerDraw> markers, List<PlacedDraw> placed, WallsDraw walls) {
     }
 
     /** The lanes of {@code level} at {@code gameTime}, with {@code enemies} on them. */
@@ -29,7 +32,17 @@ final class LaneFrameBuilder {
         }
         int scale = level.board().scale();
         SignalLaneFrameBuilder signals = new SignalLaneFrameBuilder(this.sketch, enemies, gameTime, interpolationAlpha);
-        return new Lanes(signals.lit(PathMarkerFrameBuilder.build(this.sketch, scale, animationSeconds)), signals.signals(),
+        return new Lanes(signals.lit(PathMarkerFrameBuilder.build(this.sketch, scale, animationSeconds)),
+                placed(signals.signals(), RemainsFrameBuilder.build(level, enemies)),
                 WallFrameBuilder.build(this.sketch, enemies, gameTime, interpolationAlpha, animationSeconds));
+    }
+
+    private static List<PlacedDraw> placed(List<PlacedDraw> signals, List<PlacedDraw> remains) {
+        if (remains.isEmpty()) {
+            return signals;
+        }
+        List<PlacedDraw> placed = new ArrayList<>(signals);
+        placed.addAll(remains);
+        return placed;
     }
 }

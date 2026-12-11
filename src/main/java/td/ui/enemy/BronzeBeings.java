@@ -24,6 +24,7 @@ final class BronzeBeings {
     private static final Color RED_EYES = new Color(255, 96, 72);
     private static final Color GOLD = new Color(240, 200, 90);
     private static final Color BREATH = new Color(240, 236, 226);
+    private static final Color NAIL = new Color(255, 246, 228);
 
     private BronzeBeings() {
     }
@@ -87,17 +88,21 @@ final class BronzeBeings {
 
     /**
      * The bronze guardian: a tall giant in a crested helm, two pale eyes in its visor, and the one red vein of ichor
-     * running from its neck down to its ankle. It sways as it strides. As it casts its shield anew it raises its arms
-     * and the vein flares; it dies as the ichor drains out of the vein and it settles.
+     * running from its neck down to its ankle. In its shell it is polished bright; bare, it is dull and dark, the vein
+     * glows the brighter and the nail at its ankle is a white-hot point. Hits drain the vein from the neck down. It sways
+     * as it strides. As it casts its shield anew it raises its arms and the vein flares; it dies at once, for its fall
+     * is drawn lying on the floor.
      */
     private static Being talos(BeingPose pose) {
+        TalosPoses worn = TalosPoses.numbered(pose.body());
         double step = pose.step();
         double cast = pose.cast();
-        double gone = pose.death();
+        double gone = Math.min(1, pose.death() * 4);
         double sway = 0.08 * step;
         double bob = 0.05 * Math.abs(step);
-        Color bronze = new Color(238, 186, 84);
-        Color deep = new Color(184, 128, 52);
+        double dull = worn.bare() ? 0.55 : 0;
+        Color bronze = BeingPainter.mix(new Color(238, 186, 84), DARK_BRONZE, dull);
+        Color deep = BeingPainter.mix(new Color(184, 128, 52), DARK_BRONZE, dull);
         Color crest = new Color(214, 48, 40);
         Color visor = new Color(52, 30, 16);
         Color eyes = new Color(255, 226, 160);
@@ -125,11 +130,15 @@ final class BronzeBeings {
                 .head(0.08, hy, hz, 0.44, bronze, Face.hooded(visor, 0.5, Face.Eyes.glowing(0.12, 0.42, 0.1, eyes)))
                 .limb(0.3, hy, hz + 0.34, 0.12, -0.05, hy, hz + 1.05, 0.24, crest)
                 .limb(-0.05, hy, hz + 1.05, 0.24, -0.6, hy, hz + 0.4, 0.1, crest);
-        double vein = 1 - gone;
-        Color ichor = BeingPainter.mix(BeingPainter.mix(RED, new Color(255, 150, 110), 0.25 + 0.5 * cast), deep, 0.5 * gone);
+        double vein = worn.vein() * (1 - gone);
+        double flare = worn.bare() ? 0.4 : 0;
+        Color ichor = BeingPainter.mix(BeingPainter.mix(RED, new Color(255, 150, 110), 0.25 + 0.5 * Math.max(cast, flare)), deep, 0.5 * gone);
         b.mark(ichor, 0.18 + 0.05 * cast, new double[] {1, 0, 0.25}, veinPath(sway, bob, vein))
-                .halo(0.57, sway, 2.16 + bob, 0.85 + 0.9 * cast, RED, (0.4 + 0.3 * cast) * vein);
-        return b.shadow(1.1).sinking(0.7 * gone);
+                .halo(0.57, sway, 2.16 + bob, 0.85 + 0.9 * cast, RED, (0.4 + 0.3 * Math.max(cast, flare)) * vein);
+        if (worn.bare() && gone == 0) {
+            b.lamp(0.3, 0.33, 0.36, 0.07, NAIL).halo(0.3, 0.33, 0.36, 0.4, NAIL, 0.7);
+        }
+        return b.shadow(1.1).sinking(gone);
     }
 
     /**
