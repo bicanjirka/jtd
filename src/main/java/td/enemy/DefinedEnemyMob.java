@@ -73,7 +73,8 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.health = new MobHealth(DamageUnits.ofPoints(healthPoints));
         this.pathIndex = spawnParameters.pathIndex();
         this.life = new MobLife(this.id, definition, spawnParameters, gameWorld.enemies(), this.moments, this.health);
-        this.abilities = new MobAbilities(definition.abilities(), this.moments.casting(), this.life.phase());
+        this.abilities = new MobAbilities(definition.abilities(), this.moments.casting(), this.life.phase(),
+                definition.way().stretchesOn(gameWorld.level(), this.pathIndex));
         this.stats = new MobStats(
                 definition.baseStats().with(EnemyStat.MOVE_SPEED, definition.baseSpeed() * spawnParameters.speedMultiplier()),
                 definition.traitsFor(gameWorld.damageTally().mix(), this.getMaxHealthPoints()), this.health, this.moments.casting(),
@@ -136,6 +137,11 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     public int getHealth() {
         return this.health.current();
+    }
+
+    /** Full health, in units. */
+    int getMaxHealth() {
+        return this.health.max();
     }
 
     /** Full health in points, after every divisor and spawn-shape multiplier. */
@@ -262,10 +268,10 @@ public final class DefinedEnemyMob implements EnemyMob {
         }
     }
 
-    /** Gives it back {@code share} of its full health at once, as {@link MobRecovery#heal} says. */
-    void heal(float share) {
+    /** Heals {@code share} of its full health at once, as {@link MobRecovery#mend} says. */
+    void mend(float share, String cause) {
         if (!this.isDead()) {
-            this.recovery.heal(share, this.trace.observer());
+            this.recovery.mend(share, cause, this.trace.observer());
         }
     }
 
@@ -565,6 +571,9 @@ public final class DefinedEnemyMob implements EnemyMob {
             return;
         }
         this.life.liveTick(this.motion.isOnBoard());
+        if (this.motion.hasComeHalfWay()) {
+            this.moments.record(Moment.HALF_WAY, gameTime);
+        }
         if (this.motion.hasCrossed()) {
             this.moments.record(Moment.CROSSED, gameTime);
         }
@@ -572,6 +581,7 @@ public final class DefinedEnemyMob implements EnemyMob {
         if (this.ticksSinceLastHit < Integer.MAX_VALUE) {
             this.ticksSinceLastHit++;
         }
+        this.abilities.haunt().watch(this, gameTime);
         this.abilities.tick(this, this.gameWorld, gameTime);
         this.life.phase().followShields(this.hasEffect(EffectKind.SHIELD),
                 this.moments.ticksSince(Moment.SHIELD_BROKEN, gameTime).equals(OptionalInt.of(0)));

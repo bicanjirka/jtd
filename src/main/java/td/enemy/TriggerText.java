@@ -49,6 +49,7 @@ final class TriggerText {
             case ShadowCaughtTrigger caught -> TermText.of("once on each lap after the first, if it catches its shadow, which sets off "
                     + TermNumbers.cells(caught.aheadCells()) + " ahead of it and runs at its own unhurt pace");
             case CrossingTrigger crossing -> TermText.of(switch (crossing.side()) {
+                case HALF_WAY -> "each time it is half way along a stretch";
                 case LEAVES -> "each time it steps off the board";
                 case COMES_BACK -> "each time it is back on the board";
             } + (crossing.firstPhase() == 0 ? "" : ", from phase " + TermNumbers.number(crossing.firstPhase() + 1) + " on"));

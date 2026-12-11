@@ -61,6 +61,7 @@ public enum BodyArchetype {
     REGROWTH_TAIL,
     LAST_LAP,
     HAUNTING,
+    SHADE,
     BLACKOUT,
     IMMACULATE;
 
@@ -99,7 +100,7 @@ public enum BodyArchetype {
             case CITADEL -> 22.5f;
             // So it always reads as the biggest thing on the board.
             case WARDEN -> 23f;
-            case SQUARE, TRIANGLE, GHOST, COURIER, SKIRMISHER, RELAY, TEMPLAR, REAVER, MIRAGE, HERALD, DRONE, NURSE, MENDER ->
+            case SQUARE, TRIANGLE, GHOST, SHADE, COURIER, SKIRMISHER, RELAY, TEMPLAR, REAVER, MIRAGE, HERALD, DRONE, NURSE, MENDER ->
                     radiusAtRank(rank, 8.7f, 9.6f, 10.7f, 12.5f, 16f);
             case HORNET -> radiusAtRank(rank, 8.1f, 8.8f, 9.9f, 12.2f, 16.9f);
             case TIMEKEEPER -> radiusAtRank(rank, 9.7f, 10.6f, 11.9f, 14.6f, 20.3f);

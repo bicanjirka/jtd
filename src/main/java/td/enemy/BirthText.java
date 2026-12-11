@@ -24,6 +24,11 @@ final class BirthText {
                             + (spawn.aheadCells() > 0f ? " ahead" : " behind")));
             case MarchAction march -> TermText.of("calls one " + name + " to where its lane begins, " + march.ofEach()
                     + " each of " + ranks(march) + ", and no more than " + march.most() + " alive at once; they pay nothing");
+            case HauntAction haunt -> TermText.of("leaves the board, and a " + haunt.rank().title() + " " + name
+                    + " rises on every cell of the stretches it left in mist, " + haunt.most() + " at most, and one where it"
+                    + " stands, each with " + TermNumbers.percent(haunt.healthShare()) + " of its full health; they pay nothing"
+                    + " and take no life, but it is back only once all of them are gone, healed "
+                    + TermNumbers.percent(haunt.healPerLeak()) + " for each that got through");
             case SendInPlaceAction sending -> TermText.of("leaves the board and sends " + sending.sent().shape().members()
                     + " " + name + " in its place, each with " + TermNumbers.percent(sending.sent().shape().healthMultiplier())
                     + " of its full health; it comes back where the last of them falls, with a ").plus(EffectKind.SHIELD)

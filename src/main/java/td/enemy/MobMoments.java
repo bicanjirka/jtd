@@ -187,6 +187,8 @@ public final class MobMoments {
         ABILITY_SPAWN,
         /** It came back from where it was away. */
         CAME_BACK,
+        /** It came half way along a piece of its course. */
+        HALF_WAY,
         /** It came to the end of a piece of its course and steps off the board, standing where the next begins. */
         CROSSED,
         /** It caught the shadow it chases. */

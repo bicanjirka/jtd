@@ -21,6 +21,7 @@ final class MobBirths {
             case MarchAction march -> march(caster, march, world, onCast);
             case SplitAction split -> split(caster, split, world, gameTime);
             case SendInPlaceAction sending -> sendInPlace(caster, sending, world, gameTime);
+            case HauntAction haunt -> haunt(caster, haunt, world, gameTime);
         }
     }
 
@@ -54,6 +55,17 @@ final class MobBirths {
         others.forEach(world.enemies()::add);
         caster.appearance().errand().begin(others, new ShieldedHomecoming(sending.shieldShare()));
         passObservationOn(caster, others, false, world);
+    }
+
+    /** Nothing rises from one that haunts no stretch, or is dead. */
+    private static void haunt(DefinedEnemyMob caster, HauntAction haunt, GameWorld world, int gameTime) {
+        if (caster.isDead() || caster.abilities().haunt().stretches().isEmpty()) {
+            return;
+        }
+        List<DefinedEnemyMob> risen = AbilitySpawnFactory.haunt(world, caster, haunt, gameTime);
+        risen.forEach(body -> world.enemies().addCalled(caster.id(), body));
+        caster.appearance().errand().begin(risen, new LeakedHomecoming(haunt.healPerLeak()));
+        passObservationOn(caster, risen, false, world);
     }
 
     /** Calls none while as many as may live do. */

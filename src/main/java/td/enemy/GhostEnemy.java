@@ -3,6 +3,7 @@ package td.enemy;
 import td.board.BoardMood;
 import td.board.Darkness;
 import td.damage.DamageType;
+import td.effect.Cleanse;
 import td.effect.EffectKind;
 import td.effect.InvisibleTemplate;
 import td.effect.ShieldTemplate;
@@ -54,10 +55,23 @@ final class GhostEnemy {
                         .withoutAbility("wail")
                         .withoutAbility("shroud")
                         .withoutAbility("ectoplasm")
+                        // A stretch heals its share of the whole, and no more.
+                        .withSpirit(0f)
+                        .withWay(Way.haunting(4f, 30))
                         .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SILENCED))))
+                        .withAdditionalAbilities(List.of(mist(), rising(), veiled(), seen(), wailFromPhase(1)))
                         .withPhases(Phases.startingIn(BoardMood.calm())
                                 .thenAtHealth(0.666f, BoardMood.dark(Darkness.DIM))
-                                .thenAtHealth(0.333f, BoardMood.dark(Darkness.DARK))))
+                                .thenAtHealth(0.333f, BoardMood.dark(Darkness.DARK))
+                                .thenOnceCalledGone(BoardMood.dark(Darkness.BLACK))))
+                .build());
+        catalog.register(RankedEnemy
+                .startingAt(EnemyDefinition.of("shade", "Shade", 120, 1, 1.28f, BodyArchetype.SHADE)
+                                .withDescription("What rose out of the mist. Let through, it heals the Haunting.")
+                                .withArmor(20f)
+                                .withTraits(List.of(GroundTrait.airborne()))
+                                .withLivesOnLeak(0),
+                        RankGrowth.stepped(209, 653, 1500, 4440).paying(1, 1, 1, 1))
                 .build());
     }
 
@@ -85,6 +99,30 @@ final class GhostEnemy {
     private static IdentifiedAbility wail() {
         return IdentifiedAbility.named("wail", new Ability(AbilityTerm.WAIL, new EffectEndedTrigger(EffectKind.INVISIBLE),
                 LeaveZoneAction.blindingField(2f, 40, 0.75f)).withCooldown(40));
+    }
+
+    private static IdentifiedAbility mist() {
+        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.MIST, CrossingTrigger.leaves(), new MistAction(0.02f)));
+    }
+
+    private static IdentifiedAbility rising() {
+        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.HAUNTING, new PhaseBeganTrigger(2),
+                HauntAction.of("shade", Rank.SOLDIER, 48).withEach(0.01f, 0.02f)));
+    }
+
+    private static IdentifiedAbility veiled() {
+        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.VEIL, CrossingTrigger.comesBack(),
+                new ApplyEffectAction(InvisibleTemplate.untilLifted(), new SelfTarget())));
+    }
+
+    private static IdentifiedAbility seen() {
+        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.VEIL, CrossingTrigger.halfWay(),
+                new CleanseAction(new SelfTarget(), Cleanse.invisibility())));
+    }
+
+    private static IdentifiedAbility wailFromPhase(int first) {
+        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.WAIL, CrossingTrigger.comesBack().fromPhase(first),
+                LeaveZoneAction.blindingField(2f, 40, 0.75f)));
     }
 
     private static IdentifiedAbility shroud() {

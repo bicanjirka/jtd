@@ -144,9 +144,9 @@ class MarchTest {
         Phases phases = Phases.startingIn(BoardMood.calm()).thenAfterTicks(50, dark).thenAfterCalls(3, dark)
                 .thenAtHealth(0.5f, dark);
 
-        assertThat(phases.reached(0, new FightStanding(0.1f, 49, 3, 0))).isZero();
-        assertThat(phases.reached(0, new FightStanding(0.1f, 50, 2, 0))).isEqualTo(1);
-        assertThat(phases.reached(1, new FightStanding(0.1f, 50, 3, 0))).isEqualTo(3);
+        assertThat(phases.reached(0, new FightStanding(0.1f, 49, called(3), 0))).isZero();
+        assertThat(phases.reached(0, new FightStanding(0.1f, 50, called(2), 0))).isEqualTo(1);
+        assertThat(phases.reached(1, new FightStanding(0.1f, 50, called(3), 0))).isEqualTo(3);
     }
 
     @Test
@@ -172,6 +172,10 @@ class MarchTest {
                 .withTraits(List.of(new SharedFaithTrait(PER_FALLEN, ARMOR)))
                 .withAbilities(List.of(new Ability(AbilityTerm.MARCH, new PeriodicTrigger(EVERY),
                         new MarchAction("pilgrim", List.of(Rank.GRUNT), OF_EACH, MOST))));
+    }
+
+    private static CalledTally called(int bodies) {
+        return new CalledTally(bodies, bodies, 0);
     }
 
     private static List<DefinedEnemyMob> pilgrimsOf(DefinedEnemyMob boss) {

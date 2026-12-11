@@ -578,6 +578,9 @@ save that of its own: that one comes last, once no other is left, and escaping t
   and one where it stands (2026-12-11). One that
   leaks costs no life but heals the boss 2%. Each has a share of the boss's full health, 1% to start with.
 - **IV:** once all of them are killed or leaked, it returns where it left and walks its remaining segments.
+- ❔ No more than 48 rise out of the mist, the oldest mist first.
+- ❔ Those that rise are Shades, Soldier Ghosts but for one thing: they don't fade out as they are first hurt, or most
+  would be out of the towers' reach by the time they leak.
 
 #### Mender
 

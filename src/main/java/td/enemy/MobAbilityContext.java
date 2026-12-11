@@ -120,6 +120,12 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
     }
 
     @Override
+    public boolean justCameHalfWay() {
+        return isNow(this.caster.moments().ticksSince(Moment.HALF_WAY, this.gameTime))
+                || this.justCameBack() && this.caster.appearance().isPastHalfOfPiece();
+    }
+
+    @Override
     public boolean justCameBack() {
         return isNow(this.caster.moments().ticksSince(Moment.CAME_BACK, this.gameTime));
     }
@@ -243,6 +249,9 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
 
     @Override
     public void restore(RestoringAction restoring) {
+        if (this.comesToNothing(restoring)) {
+            return;
+        }
         float radius = switch (restoring.target()) {
             case SelfTarget ignored -> {
                 this.restoreOn(this.caster, restoring);
@@ -261,12 +270,21 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
         this.released(restoring, radius);
     }
 
+    private boolean comesToNothing(RestoringAction restoring) {
+        return switch (restoring) {
+            case MistAction _ -> !this.caster.abilities().haunt().leave(this.caster, this.gameTime);
+            case RewindAction _, CleanseAction _, PurgeAction _, AbsorbShadowAction _ -> false;
+        };
+    }
+
     private void restoreOn(DefinedEnemyMob target, RestoringAction restoring) {
         switch (restoring) {
             case RewindAction rewind -> target.rewind(rewind.windowTicks());
             case CleanseAction cleanse -> target.lift(cleanse.lifts());
             case PurgeAction purge -> target.abilities().purges().purge(target, purge, this.source, this.gameTime);
-            case AbsorbShadowAction absorbs -> target.heal(absorbs.most() * target.abilities().shadow().leftWhenCaught());
+            case AbsorbShadowAction absorbs ->
+                    target.mend(absorbs.most() * target.abilities().shadow().leftWhenCaught(), "shadow");
+            case MistAction _ -> target.mend(1f / target.abilities().haunt().stretches().size(), "mist");
         }
     }
 
@@ -275,7 +293,8 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
         switch (restoring) {
             case RewindAction _ when other.getRank() == Rank.BOSS -> {
             }
-            case RewindAction _, CleanseAction _, PurgeAction _, AbsorbShadowAction _ -> this.restoreOn(other, restoring);
+            case RewindAction _, CleanseAction _, PurgeAction _, AbsorbShadowAction _, MistAction _ ->
+                    this.restoreOn(other, restoring);
         }
     }
 

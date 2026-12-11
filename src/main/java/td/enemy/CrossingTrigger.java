@@ -8,6 +8,8 @@ public record CrossingTrigger(Side side, int firstPhase) implements AbilityTrigg
 
     /** Where of a crossing it fires. */
     public enum Side {
+        /** Not at one but half way to it, or as it is back on the board past that. */
+        HALF_WAY,
         /** As it steps off the board, at the end of a piece. */
         LEAVES,
         /** As it is back on it, from a crossing or from wherever else it was away. */
@@ -16,6 +18,10 @@ public record CrossingTrigger(Side side, int firstPhase) implements AbilityTrigg
 
     public static CrossingTrigger leaves() {
         return new CrossingTrigger(Side.LEAVES, 0);
+    }
+
+    public static CrossingTrigger halfWay() {
+        return new CrossingTrigger(Side.HALF_WAY, 0);
     }
 
     public static CrossingTrigger comesBack() {

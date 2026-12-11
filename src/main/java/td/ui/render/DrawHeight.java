@@ -54,7 +54,14 @@ enum DrawHeight {
             case TowerIceDraw _ -> LOW_AIR;
             case FrostTrailDraw _ -> GROUND;
             case BlizzardDraw blizzard -> blizzard.layer() == BlizzardDraw.Layer.SNOW ? GROUND : HIGH_AIR;
-            case HauntingBossDraw _ -> GROUND;
+            case HauntingSeamsDraw _, HauntingTrackDraw _ -> GROUND;
+            case HauntingMistDraw mist -> mist.standing() ? HIGH_AIR : GROUND;
+            case HauntingDraw haunting -> switch (haunting.piece()) {
+                case NEXT, RETURNS, TRAIL, SHROUD -> GROUND;
+                case HOOD -> STANDING;
+                case WISP -> HIGH_AIR;
+                case FLASH -> LOW_AIR;
+            };
             case DamageNumberDraw _ -> NUMBER;
             // What stands tall behind its boss would hide the tower it stands before.
             case MonolithStonesDraw stones -> stones.half() == MonolithStonesDraw.Half.BEFORE ? STANDING : GROUND;

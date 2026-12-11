@@ -32,6 +32,7 @@ public final class AbilityEvaluator {
             case CandlesLitTrigger t -> context.justLitItsCandles() && context.phaseReached() >= t.fromPhase();
             case ShadowCaughtTrigger ignored -> context.justCaughtItsShadow();
             case CrossingTrigger t -> context.phaseReached() >= t.firstPhase() && switch (t.side()) {
+                case HALF_WAY -> context.justCameHalfWay();
                 case LEAVES -> context.justLeft();
                 case COMES_BACK -> context.justCameBack();
             };

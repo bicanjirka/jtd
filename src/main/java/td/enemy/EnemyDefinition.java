@@ -165,7 +165,7 @@ public record EnemyDefinition(
                 case RadiusTarget radiusTarget -> Optional.of(new SupportAura(EffectKind.HEAL, radiusTarget.radiusCells()));
                 case SelfTarget _, BoundTarget _ -> Optional.empty();
             };
-            case CleanseAction _, PurgeAction _, AbsorbShadowAction _ -> Optional.empty();
+            case CleanseAction _, PurgeAction _, AbsorbShadowAction _, MistAction _ -> Optional.empty();
             case FreezeTowersAction ignored -> Optional.empty();
         };
     }

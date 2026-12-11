@@ -95,6 +95,33 @@ final class AbilitySpawnFactory {
         return bodies;
     }
 
+    /** What rises as {@code caster} goes: one on every cell of the misty stretches, and the last where it stands. */
+    static List<DefinedEnemyMob> haunt(GameWorld world, DefinedEnemyMob caster, HauntAction haunt, int gameTime) {
+        MobHaunt haunted = caster.abilities().haunt();
+        HauntedStretch here = haunted.stretches().get(caster.appearance().piece());
+        double cell = world.getBoard().scale();
+        Stream<DefinedEnemyMob> misty = haunted.rise(gameTime).stream()
+                .flatMap(stretch -> IntStream.range(0, Math.max(1, (int) Math.round(stretch.length() / cell)))
+                        .mapToObj(i -> risen(world, caster, haunt, stretch, Math.min((i + 0.5) * cell, stretch.length()))))
+                .limit(haunt.most());
+        List<DefinedEnemyMob> bodies = Stream.concat(misty,
+                Stream.of(risen(world, caster, haunt, here, caster.appearance().walkedInPiece()))).toList();
+        bodies.forEach(body -> body.moments().record(Moment.ABILITY_SPAWN, gameTime));
+        return bodies;
+    }
+
+    private static DefinedEnemyMob risen(GameWorld world, DefinedEnemyMob caster, HauntAction haunt, HauntedStretch on, double distance) {
+        RankedEnemy ranked = world.getEnemyCatalog().ranked(haunt.definitionId());
+        Rank rank = ranked.effectiveRank(haunt.rank());
+        EnemyDefinition definition = asHarmlessAs(caster, ranked.definitionFor(rank));
+        DefinedEnemyMob body = new DefinedEnemyMob(definition, world,
+                SpawnParameters.atSlot(0, definition.baseSpeed(), definition.baseHealth(), 0, on.lane())
+                        .withFinalHealth(Math.max(1, Math.round(caster.getMaxHealthPoints() * haunt.healthShare())))
+                        .calledBy(caster.id()), rank);
+        body.jumpToDistance(on.ground().from() + distance);
+        return body;
+    }
+
     private static EnemyDefinition asHarmlessAs(DefinedEnemyMob caster, EnemyDefinition definition) {
         return caster.livesOnLeak() == 0 ? definition.withLivesOnLeak(0) : definition;
     }

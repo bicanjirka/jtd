@@ -34,6 +34,7 @@ public record Cleanse(Scope scope, Amount amount) {
         BURNS(EffectKind::isBurning),
         /** Chill and Freeze. */
         COLD(kind -> kind == EffectKind.CHILL || kind == EffectKind.FREEZE),
+        INVISIBILITY(kind -> kind == EffectKind.INVISIBLE),
         SLOWS(kind -> kind.side() == Side.DEBUFF && tier(kind) == Tier.SLOW);
 
         private final List<EffectKind> kinds;
@@ -94,6 +95,11 @@ public record Cleanse(Scope scope, Amount amount) {
         return new Cleanse(Scope.COLD, Amount.ALL);
     }
 
+    /** Invisibility, whoever gave it. */
+    public static Cleanse invisibility() {
+        return new Cleanse(Scope.INVISIBILITY, Amount.ALL);
+    }
+
     /** Every slow. */
     public static Cleanse slows() {
         return new Cleanse(Scope.SLOWS, Amount.ALL);
@@ -110,7 +116,7 @@ public record Cleanse(Scope scope, Amount amount) {
             case DEBUFFS -> TermText.of(this.amount == Amount.ALL ? "debuff and hex" : "debuff");
             case AFFLICTIONS -> TermText.of("debuff but ").plus(EffectKind.REVEALED);
             case SLOWS -> TermText.of("slow");
-            case BURNS, COLD, RESTORATIVES -> this.scope.kinds.stream().map(TermText::of)
+            case BURNS, COLD, INVISIBILITY, RESTORATIVES -> this.scope.kinds.stream().map(TermText::of)
                     .reduce((a, b) -> a.plus(" and ").plus(b)).orElseGet(() -> TermText.of("nothing"));
         };
         if (this.isEmpty()) {

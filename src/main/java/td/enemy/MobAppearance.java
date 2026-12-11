@@ -69,6 +69,11 @@ public final class MobAppearance {
         return this.abilities.shadow();
     }
 
+    /** The stretches it haunts, if any. */
+    public MobHaunt haunt() {
+        return this.abilities.haunt();
+    }
+
     /** Those it sends in its place, and whether it is away. */
     public MobErrand errand() {
         return this.life.errand();
@@ -162,6 +167,11 @@ public final class MobAppearance {
     /** The piece of its course it is on, the first being 0; while it crosses, the one it will be back on. */
     public int piece() {
         return this.motion.piece();
+    }
+
+    /** Whether it is more than half way along that piece. */
+    public boolean isPastHalfOfPiece() {
+        return this.motion.isPastHalfOfPiece();
     }
 
     /** How far into that piece it is, which is as far back as an overlay along its road may reach. */

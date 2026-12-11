@@ -58,6 +58,7 @@ public enum EnemyLook {
     REGROWTH_TAIL,
     LAST_LAP,
     HAUNTING,
+    SHADE,
     BLACKOUT,
     IMMACULATE
 }

@@ -68,7 +68,7 @@ final class MobLife {
             this.tenthsLost = lost;
             this.moments.record(Moment.TENTH_LOST, gameTime);
         }
-        return this.phase.follow(gameTime, this.ticksOnBoard, this.called().called(), this.pieceOnBoard);
+        return this.phase.follow(gameTime, this.ticksOnBoard, this.called(), this.pieceOnBoard);
     }
 
     /** Once per live tick, after its {@code abilities}: the game stands still for its phase, once it is not {@code inIce}. */

@@ -9,6 +9,7 @@ import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
 import td.enemy.FellCalledAction;
 import td.enemy.FreezeTowersAction;
+import td.enemy.HauntAction;
 import td.enemy.LeaveZoneAction;
 import td.enemy.MarchAction;
 import td.enemy.Rank;
@@ -113,6 +114,11 @@ class RandomPlayInvariantTest {
                     case SendInPlaceAction sending -> {
                         if (seen.add(sending.definitionId())) {
                             open.add(catalog.get(sending.definitionId(), Rank.CHAMPION));
+                        }
+                    }
+                    case HauntAction haunt -> {
+                        if (seen.add(haunt.definitionId())) {
+                            open.add(catalog.get(haunt.definitionId(), haunt.rank()));
                         }
                     }
                     case ApplyEffectAction ignored -> {

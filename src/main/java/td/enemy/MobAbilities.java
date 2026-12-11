@@ -23,20 +23,27 @@ final class MobAbilities {
     private final MobCandles candles;
     private final MobPurges purges = new MobPurges();
     private final RunShadow shadow;
+    private final MobHaunt haunt;
 
-    /** {@code casting} and {@code phase} are the mob's own, which the frame build reads. */
-    MobAbilities(List<Ability> abilities, MobCasting casting, MobPhase phase) {
+    /** {@code casting} and {@code phase} are the mob's own, which the frame build reads; {@code stretches} is what it may haunt. */
+    MobAbilities(List<Ability> abilities, MobCasting casting, MobPhase phase, List<HauntedStretch> stretches) {
         this.abilities = abilities;
         this.casting = casting;
         this.freezer = new MobFreezer(abilities, casting, phase);
         this.candles = MobCandles.of(abilities);
         this.shadow = RunShadow.of(abilities);
+        this.haunt = MobHaunt.of(stretches, abilities);
         this.states = abilities.stream().map(a -> AbilityState.forTrigger(a.trigger())).toList();
     }
 
     /** How the mob freezes towers, if it freezes any. */
     MobFreezer freezer() {
         return this.freezer;
+    }
+
+    /** The stretches it haunts, if any. */
+    MobHaunt haunt() {
+        return this.haunt;
     }
 
     /** The candles it keeps, if any. */

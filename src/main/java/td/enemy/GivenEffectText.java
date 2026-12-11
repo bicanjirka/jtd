@@ -48,7 +48,7 @@ final class GivenEffectText {
                     .plus(lasting(unyielding.durationTicks()));
             case EnGardeTemplate _ -> TermText.of("a stack of ").plus(EffectKind.EN_GARDE).plus(lasting(Effect.LASTING_TICKS));
             case InvisibleTemplate invisible -> TermText.of(EffectKind.INVISIBLE)
-                    .plus(lasting(invisible.durationTicks()));
+                    .plus(invisible.durationTicks() == Effect.LASTING_TICKS ? " until it is lifted" : lasting(invisible.durationTicks()));
             case CrackTemplate crack -> TermText.of(EffectKind.CRACKED)
                     .plus(" of " + TermNumbers.number(crack.stacks()) + " stacks" + lasting(EffectKind.CRACKED_TICKS));
             case WitherTemplate wither -> TermText.of(EffectKind.WITHERED).plus(lasting(wither.durationTicks()));

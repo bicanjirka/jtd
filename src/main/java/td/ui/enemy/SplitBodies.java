@@ -73,10 +73,11 @@ final class SplitBodies {
         return turned + (mob.moments().ticksSince(Moment.DEATH, gameTime).orElse(0) + (share < 1f ? 0f : into)) / TickRate.TICKS_PER_SECOND;
     }
 
-    /** Whether {@code mob} is not to be seen yet: born of a turn that has yet to break. */
+    /** Whether {@code mob} is not to be seen yet: born of a turn that has yet to break, or last to rise of many. */
     static boolean isUnseen(DefinedEnemyMob mob, int gameTime) {
         return mob.appearance().phase().isUnborn()
-                || thrower(mob, gameTime).filter(thrower -> BossFight.gathered(thrower) < 1f).isPresent();
+                || thrower(mob, gameTime).filter(thrower -> BossFight.gathered(thrower) < 1f).isPresent()
+                || HauntingFrameBuilder.hasYetToRise(mob, gameTime);
     }
 
     /** The boss that is throwing {@code mob}, a tail, off itself; none for anything else. */

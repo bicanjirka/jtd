@@ -123,6 +123,11 @@ final class FakeAbilityContext implements AbilityContext, AbilityActions {
     }
 
     @Override
+    public boolean justCameHalfWay() {
+        return false;
+    }
+
+    @Override
     public boolean justCameBack() {
         return false;
     }
@@ -192,7 +197,7 @@ final class FakeAbilityContext implements AbilityContext, AbilityActions {
         switch (birth) {
             case SpawnEnemiesAction spawn ->
                     this.spawnCalls.add(new SpawnCall(spawn.definitionId(), spawn.shape(), spawn.consumesSelf()));
-            case SplitAction _, MarchAction _, SendInPlaceAction _ ->
+            case SplitAction _, MarchAction _, SendInPlaceAction _, HauntAction _ ->
                     throw new UnsupportedOperationException("no test of a trigger fires " + birth);
         }
     }

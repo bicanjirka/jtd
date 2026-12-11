@@ -49,6 +49,8 @@ final class PathMotion {
     private double prevWalked = 0;
     /** Whether the last advance took it over the joint between two pieces of its course. */
     private boolean crossed;
+    /** Whether it took it over the middle of one. */
+    private boolean cameHalfWay;
 
     /** @param localOffset relative to the spawn-point facing: {@code x} forward, {@code y} lateral */
     PathMotion(Way way, LoadedLevel level, int pathIndex, Vec2 localOffset, Supplier<BoardGeometry> board) {
@@ -126,6 +128,23 @@ final class PathMotion {
             case Course.Along(ArcLengthPath path) -> this.distanceIntoLap - path.pieceStart(path.pieceAt(this.distanceIntoLap));
             case Course.Standing _ -> 0.0;
         };
+    }
+
+    /** Whether it is more than half way along the piece of its course it is on. */
+    boolean isPastHalfOfPiece() {
+        return switch (this.course) {
+            case Course.Along(ArcLengthPath path) -> this.distanceIntoLap > middleOf(path, path.pieceAt(this.distanceIntoLap));
+            case Course.Standing _ -> false;
+        };
+    }
+
+    private static double middleOf(ArcLengthPath path, int piece) {
+        return (path.pieceStart(piece) + path.pieceEnd(piece)) / 2;
+    }
+
+    /** Whether the last advance took it over the middle of a piece of its course. */
+    boolean hasComeHalfWay() {
+        return this.cameHalfWay;
     }
 
     /** Whether the last advance took it over the joint between two pieces of its course. */
@@ -260,6 +279,8 @@ final class PathMotion {
                 double before = this.distanceIntoLap;
                 this.distanceIntoLap += distance;
                 this.crossed = piece < path.pieces() - 1 && this.distanceIntoLap >= path.pieceEnd(piece);
+                double middle = middleOf(path, piece);
+                this.cameHalfWay = before <= middle && this.distanceIntoLap > middle;
                 if (this.crossed) {
                     this.distanceIntoLap = path.pieceEnd(piece);
                 }

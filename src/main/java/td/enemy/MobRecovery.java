@@ -90,11 +90,6 @@ final class MobRecovery {
         }
     }
 
-    /** Gives back {@code share} of its full health at once: worth what spirit makes it, and turned by Backlash, like any heal. */
-    void heal(float share, MobObserver observer) {
-        this.restore(Math.round(this.health.max() * share * this.restoreFactor()), "heal", observer);
-    }
-
     /** Whether {@code gain} units came back at once, rather than none or a strike of Backlash. */
     private boolean restore(int gain, String cause, MobObserver observer) {
         if (gain <= 0 || this.effects.backlashTakes(gain, observer)) {
@@ -105,6 +100,11 @@ final class MobRecovery {
         this.stats.invalidate();
         observer.healthChanged(cause, before, this.health.current());
         return true;
+    }
+
+    /** Heals {@code share} of its full health at once, worth what spirit makes it and turned by Backlash, for {@code cause}. */
+    void mend(float share, String cause, MobObserver observer) {
+        this.restore(Math.round(this.health.max() * share * this.restoreFactor()), cause, observer);
     }
 
     /**

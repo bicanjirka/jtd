@@ -11,6 +11,7 @@ import td.enemy.EnemyDefinition;
 import td.enemy.FellCalledAction;
 import td.enemy.FreezeTowersAction;
 import td.enemy.LeaveZoneAction;
+import td.enemy.MistAction;
 import td.enemy.PurgeAction;
 import td.enemy.RadiusTarget;
 import td.enemy.Rank;
@@ -181,7 +182,7 @@ final class EnemyMeter {
                         case ApplyEffectAction ignored -> false;
                         case BirthAction _, FellCalledAction _ -> false;
                         case LeaveZoneAction ignored -> false;
-                        case RewindAction _, PurgeAction _, AbsorbShadowAction _ -> false;
+                        case RewindAction _, PurgeAction _, AbsorbShadowAction _, MistAction _ -> false;
                         case CleanseAction cleanse -> switch (cleanse.target()) {
                             case RadiusTarget ignored -> true;
                             case SelfTarget _, BoundTarget _ -> false;

@@ -99,6 +99,11 @@ final class EnemyTermPictograms {
             Map.entry("ability.shroud", "S O12 12 9.6 ; S M6.6 11.2C9 14.2 15 14.2 17.4 11.2 ; T M8.4 13.4L7.4 15 M12 14.4V16.2 M15.6 13.4L16.6 15"),
             // Phase
             Map.entry("ability.phase", "F M12 3C7.6 3 5 6.4 5 10.6V20.6L7.4 18.8L9.8 20.8L12 19Z ; S M12 3C16.4 3 19 6.4 19 10.6V20.6L16.6 18.8L14.2 20.8L12 19 ; K O9 9.8 1.3"),
+            Map.entry("ability.veil", "=ability.phase"),
+            // Mist: three wisps, one over another
+            Map.entry("ability.mist", "F M2 7.4Q9 2.6 19 7.4Q9 10.4 2 7.4Z ; F M5 13Q14 8.2 22.4 13Q14 16.2 5 13Z ; F M1.6 18.8Q9 14.4 17.6 18.8Q9 21.8 1.6 18.8Z"),
+            // The Haunting: an empty hood standing out of the mist
+            Map.entry("ability.haunting", "F M4.6 17.4V10.4L7.4 5L12 1.8L16.6 5L19.4 10.4V17.4Z ; K M8.2 17.4V11L12 5.8L15.8 11V17.4Z ; F M1.4 20.4Q12 16.8 22.6 20.4Q12 23.4 1.4 20.4Z"),
             // Vanish
             Map.entry("ability.vanish", "F O8.6 14.4 4.2 O14.2 11.6 5 O17 16.2 3.6 O11.6 17.4 3.4 ; F M5 3.2L5.7 5.1L7.6 5.8L5.7 6.5L5 8.4L4.3 6.5L2.4 5.8L4.3 5.1Z M19.6 2.2L20.2 3.8L21.8 4.4L20.2 5L19.6 6.6L19 5L17.4 4.4L19 3.8Z"),
             // Reinforce
