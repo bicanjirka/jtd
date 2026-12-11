@@ -13,9 +13,10 @@ package td.ui.render;
  * @param risen  how far they have risen, 0 to 1
  * @param fallen how far apart they have flown, 0 standing to 1 gone
  * @param flash  how bright a hit on them flares, 0 to 1
+ * @param last   whether they are thrown off as the last phase begins, and so in its light
  */
 public record VigilPanesDraw(float x, float y, float ring, float height, float turn, float left, float risen, float fallen,
-                             float flash, float alpha, boolean behind) implements VigilBossDraw {
+                             float flash, float alpha, boolean behind, boolean last) implements VigilBossDraw {
     @Override
     public DrawHeight drawHeight() {
         return DrawHeight.STANDING;

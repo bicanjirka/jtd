@@ -215,7 +215,8 @@ of its own:
   falls.
 - **What does not work on it:** it takes no affix, no Gust shoves it and no Rewind but its own turns it back. Backlash
   leaves its Heals and Regeneration alone, and denies it a Shield for damage of at most 5% of its full health.
-- **Phases:** it may fight in several. Gold notches on its health bar mark the health at which the ones ahead begin, and
+- **Phases:** it may fight in several. A row of dots past its health bar counts them, filled for those it has come to
+  and hollow for those ahead, whatever begins them. Gold notches on its health bar mark the health at which the ones ahead begin, and
   healing undoes none; a gold lock marks one no heal takes it back past. Each phase may darken the board's ground, whose
   light returns when the boss falls.
 - **The standstill:** as its last phase begins the game stands still for 2.4 seconds, or once it is out of the ice if it

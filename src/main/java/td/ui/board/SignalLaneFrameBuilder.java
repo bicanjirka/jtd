@@ -1,13 +1,11 @@
 package td.ui.board;
 
-import td.enemy.BodyArchetype;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyInspection;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyMobVisitor;
 import td.enemy.MobMoments.Moment;
 import td.enemy.MobSignals;
-import td.path.ArcLengthPath;
 import td.path.PathPose;
 import td.path.Vec2;
 import td.ui.paint.Easing;
@@ -17,19 +15,18 @@ import td.ui.render.BlackoutPulseDraw;
 import td.ui.render.BlackoutTouchDraw;
 import td.ui.render.PathMarkerDraw;
 import td.ui.render.PlacedDraw;
-import td.world.LoadedLevel;
-import td.world.PathRuntime;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
- * What the Blackout does to the lanes: their own light goes out as it enters and comes back by its phases, and each of
- * its signals runs out along all of them, a front widening from where it was sent that marks every enemy it passes.
+ * What a mob that signals does to the lanes: their own light goes out as it enters and comes back by its phases, and
+ * each of its signals runs out along all of them, a front widening from where it was sent that marks every enemy it
+ * passes. On a board with no such mob it leaves the lanes as they are and builds nothing.
  */
-final class BlackoutLanes {
+final class SignalLaneFrameBuilder {
 
     /** How much of the lanes' light is out in each phase. */
     private static final float[] OUT = {0.8f, 0.6f, 0.35f, 0f};
@@ -44,36 +41,59 @@ final class BlackoutLanes {
     private static final float FLARE_SIZE = 1.7f;
     private static final int TOUCH_TICKS = MomentLength.LONG.ticks();
 
-    private final LoadedLevel level;
+    private final LaneSketch lanes;
     private final EnemyMob[] enemies;
-    private final List<DefinedEnemyMob> bosses;
+    private final List<DefinedEnemyMob> signallers;
     private final int gameTime;
     private final float into;
 
-    BlackoutLanes(LoadedLevel level, EnemyMob[] enemies, int gameTime, double interpolationAlpha) {
-        this.level = level;
+    SignalLaneFrameBuilder(LaneSketch lanes, EnemyMob[] enemies, int gameTime, double interpolationAlpha) {
+        this.lanes = lanes;
         this.enemies = enemies;
-        this.bosses = Arrays.stream(enemies).map(mob -> mob.accept(EnemyMobVisitor.AS_DEFINED))
-                .filter(mob -> mob.definition().archetype() == BodyArchetype.BLACKOUT).toList();
+        this.signallers = signallersAmong(enemies);
         this.gameTime = gameTime;
         this.into = (float) interpolationAlpha;
     }
 
-    /** The markers of the lanes, as far as these are lit. */
-    List<PathMarkerDraw> markers(double animationSeconds) {
-        List<PathMarkerDraw> markers = new ArrayList<>();
-        for (PathRuntime lane : this.level.paths()) {
-            markers.addAll(PathMarkerFrameBuilder.build(lane.path(), lane.color(), this.level.board().scale(), animationSeconds));
+    /** Those of {@code enemies} that signal; read without a stream, and with no list where none does. */
+    private static List<DefinedEnemyMob> signallersAmong(EnemyMob[] enemies) {
+        List<DefinedEnemyMob> found = List.of();
+        for (EnemyMob enemy : enemies) {
+            DefinedEnemyMob mob = enemy.accept(EnemyMobVisitor.AS_DEFINED);
+            if (mob.appearance().mechanic(MobSignals.class).isPresent()) {
+                if (found.isEmpty()) {
+                    found = new ArrayList<>();
+                }
+                found.add(mob);
+            }
         }
-        float out = this.bosses.stream().map(this::out).max(Float::compare).orElse(0f);
+        return found;
+    }
+
+    /** {@code markers} as far as the lanes are lit, each flaring in the colour of a signal that passes it. */
+    List<PathMarkerDraw> lit(List<PathMarkerDraw> markers) {
+        if (this.signallers.isEmpty()) {
+            return markers;
+        }
+        float out = 0f;
+        for (DefinedEnemyMob signaller : this.signallers) {
+            out = Math.max(out, this.out(signaller));
+        }
         List<Front> fronts = this.fronts();
-        return out <= 0f && fronts.isEmpty() ? markers : markers.stream().map(marker -> this.lit(marker, out, fronts)).toList();
+        if (out <= 0f && fronts.isEmpty()) {
+            return markers;
+        }
+        List<PathMarkerDraw> lit = new ArrayList<>(markers.size());
+        for (PathMarkerDraw marker : markers) {
+            lit.add(this.lit(marker, out, fronts));
+        }
+        return lit;
     }
 
     /** {@code marker} flaring in the colour of the signal that passes it, or as far as its lane is lit. */
     private PathMarkerDraw lit(PathMarkerDraw marker, float out, List<Front> fronts) {
         for (Front front : fronts) {
-            float passing = front.lights(marker.x(), marker.y(), this.level.board().scale());
+            float passing = front.lights(marker.x(), marker.y(), this.cell());
             if (passing > LEAST_FLARE) {
                 return marker.flaring(BlackoutBossDraw.colorOf(front.lamp()), marker.size() * FLARE_SIZE, Math.min(1f, passing * 1.5f));
             }
@@ -81,13 +101,17 @@ final class BlackoutLanes {
         return marker.withStrength(marker.strength() * (1f - out));
     }
 
-    private float out(DefinedEnemyMob boss) {
-        int phase = Math.min(boss.appearance().phase().shown(), OUT.length - 1);
-        if (boss.isDead()) {
-            return boss.fate() == EnemyInspection.Fate.KILLED
-                    ? OUT[phase] * (1f - (float) Easing.inOut(Math.max(0f, this.since(boss, Moment.DEATH)) / EASE_TICKS)) : 0f;
+    private float cell() {
+        return this.lanes.level().board().scale();
+    }
+
+    private float out(DefinedEnemyMob signaller) {
+        int phase = Math.min(signaller.appearance().phase().shown(), OUT.length - 1);
+        if (signaller.isDead()) {
+            return signaller.fate() == EnemyInspection.Fate.KILLED
+                    ? OUT[phase] * (1f - (float) Easing.inOut(Math.max(0f, this.since(signaller, Moment.DEATH)) / EASE_TICKS)) : 0f;
         }
-        float since = this.since(boss, Moment.PHASE_BEGAN);
+        float since = this.since(signaller, Moment.PHASE_BEGAN);
         if (since < 0f) {
             return 0f;
         }
@@ -98,26 +122,34 @@ final class BlackoutLanes {
         return from + (OUT[phase] - from) * (gutters ? 0.25f * eased : eased);
     }
 
-    private float since(DefinedEnemyMob boss, Moment moment) {
-        OptionalInt since = boss.moments().ticksSince(moment, this.gameTime);
+    private float since(DefinedEnemyMob signaller, Moment moment) {
+        OptionalInt since = signaller.moments().ticksSince(moment, this.gameTime);
         return since.isPresent() ? since.getAsInt() + this.into : -1f;
     }
 
     /** The signals that run out along the lanes now. */
     private List<Front> fronts() {
         List<Front> fronts = new ArrayList<>();
-        for (DefinedEnemyMob boss : this.bosses) {
-            if (boss.isDead()) {
-                float since = this.since(boss, Moment.DEATH);
-                if (since >= 0f && since < RUN_TICKS && boss.fate() == EnemyInspection.Fate.KILLED) {
-                    fronts.add(new Front(BlackoutBossDraw.HOST_LIGHT, new Vec2(boss.getX(), boss.getY()), since));
+        for (DefinedEnemyMob signaller : this.signallers) {
+            if (signaller.isDead()) {
+                float since = this.since(signaller, Moment.DEATH);
+                if (since >= 0f && since < RUN_TICKS && signaller.fate() == EnemyInspection.Fate.KILLED) {
+                    fronts.add(new Front(BlackoutBossDraw.HOST_LIGHT, new Vec2(signaller.getX(), signaller.getY()), since));
                 }
-            } else {
-                boss.appearance().mechanic(MobSignals.class).flatMap(MobSignals::last).filter(sent -> sent.abroad() && this.gameTime - sent.tick() < RUN_TICKS)
-                        .ifPresent(sent -> fronts.add(new Front(sent.arm(), sent.from(), this.gameTime - sent.tick() + this.into)));
+                continue;
+            }
+            Optional<MobSignals.Sent> last = lastOf(signaller);
+            if (last.isPresent() && last.get().abroad() && this.gameTime - last.get().tick() < RUN_TICKS) {
+                MobSignals.Sent sent = last.get();
+                fronts.add(new Front(sent.arm(), sent.from(), this.gameTime - sent.tick() + this.into));
             }
         }
         return fronts;
+    }
+
+    private static Optional<MobSignals.Sent> lastOf(DefinedEnemyMob signaller) {
+        Optional<MobSignals> signals = signaller.appearance().mechanic(MobSignals.class);
+        return signals.isPresent() ? signals.get().last() : Optional.empty();
     }
 
     /** A signal of {@code lamp}, {@code since} ticks out of {@code from}. */
@@ -132,20 +164,29 @@ final class BlackoutLanes {
 
     /** The signals on their way, and where they reach enemies. */
     List<PlacedDraw> signals() {
+        if (this.signallers.isEmpty()) {
+            return List.of();
+        }
         List<PlacedDraw> draws = new ArrayList<>();
-        this.fronts().forEach(front -> draws.add(this.pulse(front)));
-        this.bosses.stream().filter(boss -> !boss.isDead()).forEach(boss -> boss.appearance().mechanic(MobSignals.class)
-                .flatMap(MobSignals::last).ifPresent(sent -> this.addTouches(draws, boss, sent)));
+        for (Front front : this.fronts()) {
+            draws.add(this.pulse(front));
+        }
+        for (DefinedEnemyMob signaller : this.signallers) {
+            Optional<MobSignals.Sent> last = lastOf(signaller);
+            if (!signaller.isDead() && last.isPresent()) {
+                this.addTouches(draws, signaller, last.get());
+            }
+        }
         return draws;
     }
 
-    private void addTouches(List<PlacedDraw> draws, DefinedEnemyMob boss, MobSignals.Sent sent) {
+    private void addTouches(List<PlacedDraw> draws, DefinedEnemyMob signaller, MobSignals.Sent sent) {
         float since = this.gameTime - sent.tick() + this.into;
         if (since >= RUN_TICKS + TOUCH_TICKS) {
             return;
         }
         if (!sent.abroad()) {
-            this.addTouch(draws, sent, boss, since);
+            this.addTouch(draws, sent, signaller, since);
             return;
         }
         for (EnemyMob enemy : this.enemies) {
@@ -156,9 +197,8 @@ final class BlackoutLanes {
     }
 
     private void addTouch(List<PlacedDraw> draws, MobSignals.Sent sent, EnemyMob enemy, float since) {
-        float cell = this.level.board().scale();
         double away = Math.hypot(enemy.getX() - sent.from().x(), enemy.getY() - sent.from().y());
-        float share = (since - (float) (away / (CELLS_A_TICK * cell))) / TOUCH_TICKS;
+        float share = (since - (float) (away / (CELLS_A_TICK * this.cell()))) / TOUCH_TICKS;
         if (share >= 0f && share < 1f) {
             draws.add(PlacedDraw.of(new BlackoutTouchDraw(sent.arm(), (float) enemy.getX(), (float) enemy.getY(), share),
                     (float) enemy.getY()));
@@ -166,12 +206,12 @@ final class BlackoutLanes {
     }
 
     private PlacedDraw pulse(Front front) {
-        float cell = this.level.board().scale();
+        float cell = this.cell();
         double step = STEP_CELLS * cell;
         List<BlackoutPulseDraw.Glint> glints = new ArrayList<>();
-        this.level.paths().forEach(lane -> ArcLengthPath.of(lane.path()).ifPresent(line -> {
-            for (int stretch = 0; stretch * step < line.totalLength(); stretch++) {
-                PathPose pose = line.poseAt(stretch * step);
+        for (LaneSketch.Course course : this.lanes.courses()) {
+            for (int stretch = 0; stretch * step < course.line().totalLength(); stretch++) {
+                PathPose pose = course.line().poseAt(stretch * step);
                 float lit = front.lights(pose.position().x(), pose.position().y(), cell);
                 if (lit > LEAST_STRENGTH) {
                     glints.add(new BlackoutPulseDraw.Glint((float) pose.position().x(), (float) pose.position().y(),
@@ -179,7 +219,7 @@ final class BlackoutLanes {
                             lit, stretch % 2 == 0));
                 }
             }
-        }));
+        }
         return PlacedDraw.of(new BlackoutPulseDraw(front.lamp(), glints), (float) front.from().y());
     }
 }

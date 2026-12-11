@@ -16,6 +16,11 @@ public record SendInPlaceAction(SpawnEnemiesAction sent, float apartCells, float
     }
 
     @Override
+    public int sendsInPlace() {
+        return this.sent.shape().members();
+    }
+
+    @Override
     public String definitionId() {
         return this.sent.definitionId();
     }

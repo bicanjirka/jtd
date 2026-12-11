@@ -43,7 +43,7 @@ final class VigilPanesArt {
     private static void pane(Graphics2D g2, VigilPanesDraw panes, Pane pane, int i) {
         double alpha = panes.alpha() * (1 - panes.fallen() * panes.fallen());
         double facing = pane.on().ring().lit(i);
-        Color glass = BeingPainter.mix(BeingPainter.mix(VigilArt.light(), COLD, facing), Color.WHITE, 0.6 * panes.flash());
+        Color glass = BeingPainter.mix(BeingPainter.mix(VigilArt.light(panes.last()), COLD, facing), Color.WHITE, 0.6 * panes.flash());
         Path2D.Double outline = FlatShapes.polygon(pane.at(0, 0), pane.at(0, SHOULDER), pane.at(0.5, 1), pane.at(1, SHOULDER), pane.at(1, 0));
         double solid = (panes.behind() ? 0.42 : 0.2) + 0.12 * facing + 0.35 * panes.flash();
         g2.setColor(EnemyEffects.faded(glass, solid * alpha));
@@ -53,7 +53,7 @@ final class VigilPanesArt {
         g2.fill(FlatShapes.polygon(pane.at(0.22, 0), pane.at(0.22, SHOULDER * 0.92), pane.at(0.5, 0.86), pane.at(0.5, 0)));
         float line = panes.ring() * 0.045f;
         g2.setStroke(new BasicStroke(line * 2.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.setColor(EnemyEffects.faded(VigilArt.light(), 0.25 * alpha));
+        g2.setColor(EnemyEffects.faded(VigilArt.light(panes.last()), 0.25 * alpha));
         g2.draw(outline);
         g2.setStroke(new BasicStroke(line, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g2.setColor(EnemyEffects.faded(Color.WHITE, 0.95 * alpha));

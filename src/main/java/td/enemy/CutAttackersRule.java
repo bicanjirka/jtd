@@ -28,7 +28,12 @@ public record CutAttackersRule(float agilityPerTower, int most, int ticks) imple
     }
 
     private int towersAt(float agility) {
-        return Math.clamp((long) (agility / this.agilityPerTower), 0, this.most);
+        return (int) this.towersFor(agility);
+    }
+
+    /** How many towers {@code agility} cuts off, and what share of one more it has. */
+    public float towersFor(float agility) {
+        return Math.clamp(agility / this.agilityPerTower, 0f, this.most);
     }
 
     @Override

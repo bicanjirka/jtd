@@ -60,13 +60,14 @@ final class VigilArt {
         }
     }
 
-    static Color light() {
-        return BossArt.lightOf(EnemyLook.VIGIL, false);
+    /** Its light in its {@code last} phase or before. */
+    static Color light(boolean last) {
+        return BossArt.lightOf(EnemyLook.VIGIL, last);
     }
 
     /** The colour {@code flame} burns in: that of what lit it. */
     static Color colorOf(VigilFlame flame) {
-        return flame.look().map(MarkerLooks::light).orElseGet(VigilArt::light);
+        return flame.look().map(MarkerLooks::light).orElseGet(() -> light(false));
     }
 
     static void paint(Graphics2D g2, VigilDraw draw, int scale) {
@@ -90,7 +91,7 @@ final class VigilArt {
         double t = draw.share();
         double out = Easing.out(t);
         double left = (1 - t) * (1 - t);
-        Color light = light();
+        Color light = light(draw.last());
         Glows.paint(g2, draw.x(), draw.y(), draw.reach() * (0.12 + 0.2 * out), light, 0.7 * left * draw.alpha());
         for (int i = 0; i < SIX; i++) {
             VigilWindowArt.petal(g2, new Petal(draw.x(), draw.y(), draw.reach() * (0.15 + 0.6 * out), i * SIXTH), light,
@@ -124,7 +125,7 @@ final class VigilArt {
             double y = draw.y() + Math.sin(draw.heading() + i * SIXTH) * draw.reach() * 0.48 * TILT;
             double[] tip = {x, y - tall};
             double[] foot = {x, y + wide * 0.5};
-            g2.setColor(EnemyEffects.faded(light(), 0.75 * (1 - t) * draw.alpha()));
+            g2.setColor(EnemyEffects.faded(light(draw.last()), 0.75 * (1 - t) * draw.alpha()));
             g2.fill(FlatShapes.polygon(tip, new double[] {x + wide, y - tall * 0.12}, foot, new double[] {x - wide, y - tall * 0.12}));
             g2.setColor(EnemyEffects.faded(Color.WHITE, (1 - t) * draw.alpha()));
             g2.fill(FlatShapes.polygon(tip, new double[] {x + wide * 0.4, y - tall * 0.12}, foot,
@@ -139,7 +140,7 @@ final class VigilArt {
             for (int band = 0; band < BANDS.length; band++) {
                 double far = draw.reach() * draw.share() * BANDS[band];
                 double wide = draw.reach() * 0.045 * BANDS[band];
-                g2.setColor(EnemyEffects.faded(light(), 0.085 * breath * draw.alpha()));
+                g2.setColor(EnemyEffects.faded(light(draw.last()), 0.085 * breath * draw.alpha()));
                 g2.fill(ray(draw, arm, far, wide));
             }
             g2.setColor(EnemyEffects.faded(Color.WHITE, 0.3 * breath * draw.alpha()));
@@ -160,19 +161,19 @@ final class VigilArt {
     private static void carried(Graphics2D g2, VigilDraw draw) {
         double r = draw.reach() * draw.share();
         double beat = 0.92 + 0.08 * Math.sin(draw.seconds() * 11);
-        Glows.paint(g2, draw.x(), draw.y() - r * 0.3, r * 2.6, light(), 0.55 * beat * draw.alpha());
+        Glows.paint(g2, draw.x(), draw.y() - r * 0.3, r * 2.6, light(draw.last()), 0.55 * beat * draw.alpha());
         double bx = -Math.cos(draw.heading());
         double by = -Math.sin(draw.heading());
         for (int k = 0; k < 3; k++) {
             double length = r * (1.9 - 0.5 * k) * (0.9 + 0.1 * Math.sin(draw.seconds() * 9 + k * 2));
             double side = (k - 1) * 0.3 * r + 0.12 * r * Math.sin(draw.seconds() * 7 + k);
             double w = r * 0.17;
-            g2.setColor(EnemyEffects.faded(BeingPainter.mix(light(), Color.WHITE, 0.3), (0.5 - 0.1 * k) * draw.alpha()));
+            g2.setColor(EnemyEffects.faded(BeingPainter.mix(light(draw.last()), Color.WHITE, 0.3), (0.5 - 0.1 * k) * draw.alpha()));
             g2.fill(FlatShapes.polygon(new double[] {draw.x() - by * w, draw.y() - r * 0.2 + bx * w},
                     new double[] {draw.x() + bx * length - by * side, draw.y() - r * 0.2 + by * length + bx * side - r * 0.35},
                     new double[] {draw.x() + by * w, draw.y() - r * 0.2 - bx * w}));
         }
-        VigilCandlesArt.flame(g2, draw.x(), draw.y(), r, light(), draw.alpha(), draw.seconds());
+        VigilCandlesArt.flame(g2, draw.x(), draw.y(), r, light(draw.last()), draw.alpha(), draw.seconds());
     }
 
     /** Its window opens once more, in every colour, and goes. */
@@ -180,7 +181,7 @@ final class VigilArt {
         double t = draw.share();
         double left = 1 - Easing.inOut(0.45, 1, t);
         double out = Easing.out(t * 2.2);
-        Glows.paint(g2, draw.x(), draw.y(), draw.reach() * 0.75 * out, light(), 0.6 * left * (1 - Easing.inOut(0, 0.5, t) * 0.5));
+        Glows.paint(g2, draw.x(), draw.y(), draw.reach() * 0.75 * out, light(draw.last()), 0.6 * left * (1 - Easing.inOut(0, 0.5, t) * 0.5));
         for (int i = 0; i < SIX; i++) {
             double opened = Easing.out(t * 3.2 - i * 0.12);
             VigilWindowArt.petal(g2, new Petal(draw.x(), draw.y(), draw.reach() * opened, i * SIXTH - SIXTH / 2),
@@ -198,7 +199,7 @@ final class VigilArt {
         double foot = draw.y() - r * 2 * (1 - Easing.clamp01(t / SWORD_DOWN));
         double x = draw.x();
         double w = r * 0.07;
-        Glows.paint(g2, x, foot - r * 0.5, r * 0.9, light(), 0.5 * left);
+        Glows.paint(g2, x, foot - r * 0.5, r * 0.9, light(draw.last()), 0.5 * left);
         double neck = foot - r * 0.78;
         g2.setColor(EnemyEffects.faded(STEEL, left));
         g2.fill(FlatShapes.polygon(new double[] {x, foot}, new double[] {x - w, foot - r * 0.12}, new double[] {x - w, neck},
@@ -206,11 +207,11 @@ final class VigilArt {
         g2.setColor(EnemyEffects.faded(STEEL_SHADE, left));
         g2.fill(FlatShapes.polygon(new double[] {x, foot}, new double[] {x + w, foot - r * 0.12}, new double[] {x + w, neck},
                 new double[] {x, neck}));
-        g2.setColor(EnemyEffects.faded(light(), left));
+        g2.setColor(EnemyEffects.faded(light(draw.last()), left));
         g2.fill(new Rectangle2D.Double(x - r * 0.24, neck - r * 0.04, r * 0.48, r * 0.08));
         g2.setColor(EnemyEffects.faded(HILT, left));
         g2.fill(new Rectangle2D.Double(x - w * 0.55, neck - r * 0.26, w * 1.1, r * 0.22));
-        g2.setColor(EnemyEffects.faded(light(), left));
+        g2.setColor(EnemyEffects.faded(light(draw.last()), left));
         g2.fill(FlatShapes.polygon(new double[] {x, neck - r * 0.36}, new double[] {x + w, neck - r * 0.29},
                 new double[] {x, neck - r * 0.22}, new double[] {x - w, neck - r * 0.29}));
     }

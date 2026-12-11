@@ -20,7 +20,7 @@ import java.util.Set;
 
 /**
  * Describes what a boss's fight shows round it, which an enemy that fights in no phases has none of: its light on the
- * ground, stronger the darker its board; the light it draws in and bursts with as it turns into a later phase; a wave
+ * ground, stronger the darker its board and whole in its last phase; the light it draws in and bursts with as it turns into a later phase; a wave
  * of it as it enters, as it turns, as its shield breaks and as it falls; and what its {@link BossBody} alone has.
  */
 final class BossFrameBuilder {
@@ -52,9 +52,9 @@ final class BossFrameBuilder {
     private static final float ENTERS_CELLS = 3.5f;
     private static final float PHASE_CELLS = 13f;
     private static final float BREAK_CELLS = 3f;
-    private static final float LIGHT_CELLS = 2.4f;
-    private static final float LIGHT_LEAST = 0.14f;
-    private static final float LIGHT_IN_DARK = 0.4f;
+    private static final float LIGHT_CELLS = 2.8f;
+    private static final float LIGHT_LEAST = 0.32f;
+    private static final float LIGHT_IN_DARK = 0.38f;
     /** The light breathes: how fast, on the wall clock, and by how much. */
     private static final float BREATH_RATE = 1.4f;
     private static final float BREATH_SHARE = 0.16f;
@@ -99,12 +99,13 @@ final class BossFrameBuilder {
             return List.of();
         }
         List<BossDraw> draws = new ArrayList<>();
-        float dark = this.mob.appearance().phase().mood().darkness().share();
+        // A last phase shows its light whole, on a board its boss lets the light back into as well.
+        float dark = this.fight.isLast() ? 1f : this.mob.appearance().phase().mood().darkness().share();
         float breath = 1f - BREATH_SHARE * (0.5f + 0.5f * (float) Math.sin(at.seconds() * BREATH_RATE));
         draws.add(new BossLightDraw(this.look, at.x(), footY, LIGHT_CELLS * this.mob.cellSize() * this.lightShare(),
                 this.fight.isLast(),
                 (LIGHT_LEAST + LIGHT_IN_DARK * dark) * breath * at.signAlpha()));
-        // What broke off another came with a turn of that one's.
+        // A body that broke off another came with that one's turn, and takes none of its own while it lives.
         if (this.mob.appearance().fight().brokeOffAt().isEmpty() || this.mob.isDead()) {
             this.addTurn(draws, at.x(), footY);
         }

@@ -1,6 +1,7 @@
 package td.ui.enemy;
 
 import td.effect.EffectKind;
+import td.enemy.AbilityCast;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyInspection;
 import td.enemy.MobMoments.Moment;
@@ -10,6 +11,7 @@ import td.ui.render.RegrowthCordDraw;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The tie of one tail to the Regrowth that shed it, along the lane: from where the tail is to where the boss is, both
@@ -47,7 +49,8 @@ record RegrowthCord(List<Vec2> course, double from, double to, float sinceCast, 
         for (int i = 0; i <= steps; i++) {
             course.add(mob.appearance().stoodBack(walked - from - (to - from) * i / steps));
         }
-        float since = tail.moments().lastAbilityCast().map(cast -> fight.gameTime() - cast.tick() + fight.into()).orElse(Float.MAX_VALUE);
+        Optional<AbilityCast> cast = tail.moments().lastAbilityCast();
+        float since = cast.isPresent() ? fight.gameTime() - cast.get().tick() + fight.into() : Float.MAX_VALUE;
         return new RegrowthCord(course, from, to, since, left, tail.hasEffect(EffectKind.FREEZE) || tail.inDaylight());
     }
 

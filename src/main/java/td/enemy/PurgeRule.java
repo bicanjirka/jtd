@@ -28,7 +28,7 @@ public record PurgeRule(List<Integer> byPhase, HealTemplate heal) implements Cas
     }
 
     /** How many it lifts in {@code phase}, the first being 0. */
-    int liftsIn(int phase) {
+    public int liftsIn(int phase) {
         return this.byPhase.get(Math.min(phase, this.byPhase.size() - 1));
     }
 

@@ -11,6 +11,7 @@ import td.ui.render.EffectLook;
 import td.ui.render.LoadedMissile;
 import td.ui.render.LoadedShell;
 import td.ui.render.MissileDraw;
+import td.ui.render.PlacedDraw;
 import td.ui.render.ProjectileDraw;
 import td.ui.render.ShellTrail;
 import td.ui.render.SmokeDraw;
@@ -138,6 +139,23 @@ public final class ProjectileFrameBuilder {
 
     public List<ProjectileDraw> build() {
         return this.draws;
+    }
+
+    /** Each shot placed by the ground under it, which a lobbed one flies high above. */
+    public List<PlacedDraw> placed() {
+        List<PlacedDraw> placed = new ArrayList<>(this.draws.size());
+        for (ProjectileDraw projectile : this.draws) {
+            placed.add(PlacedDraw.of(projectile, footOf(projectile)));
+        }
+        return placed;
+    }
+
+    private static float footOf(ProjectileDraw projectile) {
+        return switch (projectile) {
+            case CannonballDraw shell -> shell.y();
+            case MissileDraw missile -> missile.y();
+            case SmokeDraw smoke -> smoke.y();
+        };
     }
 
     /** The peak of a shell's arc, from its flight's length on the ground. */

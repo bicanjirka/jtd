@@ -219,7 +219,11 @@ final class ImmaculateFrameBuilder implements BossBody {
                 }
             }
         }
-        return kinds.stream().map(kind -> Optional.of(EnemyFrameBuilder.markerLookFor(kind))).toList();
+        List<Optional<MarkerLook>> looks = new ArrayList<>(kinds.size());
+        for (EffectKind kind : kinds) {
+            looks.add(Optional.of(EnemyFrameBuilder.markerLookFor(kind)));
+        }
+        return List.copyOf(looks);
     }
 
     /** What {@code mob} washed off itself, the oldest first. */

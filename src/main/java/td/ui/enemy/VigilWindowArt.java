@@ -32,7 +32,7 @@ final class VigilWindowArt {
 
     static void paint(Graphics2D g2, VigilWindowDraw window) {
         Stroke stroke = g2.getStroke();
-        Color lead = VigilArt.light();
+        Color lead = VigilArt.light(false);
         float line = window.radius() * 0.014f;
         double whole = 1 - window.flown();
         for (int i = 0; i < window.petals().size(); i++) {

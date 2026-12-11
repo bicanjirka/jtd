@@ -22,6 +22,16 @@ public record Fight(Optional<BossScore> score, Phases phases, Way way, List<Enem
         }
     }
 
+    /** Its mechanic of {@code type}, if it has one: no two are of a kind. Read with no lambda, for the frame build. */
+    public <T extends EnemyMechanic> Optional<T> mechanic(Class<T> type) {
+        for (EnemyMechanic mechanic : this.mechanics) {
+            if (type.isInstance(mechanic)) {
+                return Optional.of(type.cast(mechanic));
+            }
+        }
+        return Optional.empty();
+    }
+
     /** That of an enemy that is no boss. */
     public static Fight none() {
         return NONE;

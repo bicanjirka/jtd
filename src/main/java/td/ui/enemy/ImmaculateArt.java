@@ -35,6 +35,8 @@ final class ImmaculateArt {
     private static final Color GOLD = ImmaculateBeing.GOLD;
     private static final Color STAMEN = new Color(0xE9B94A);
     private static final Color UNDER = BossLooks.of(EnemyLook.IMMACULATE).dark();
+    /** A petal no debuff stained shines white, whatever its boss's light. */
+    private static final Color UNSTAINED = Color.WHITE;
     /** The stations along a petal, and its width at each beside its widest, in cells. */
     private static final double[] ALONG = {0, 0.28, 0.58, 0.84, 1};
     private static final double[] WIDE = {0.3, 0.82, 1, 0.6, 0};
@@ -188,7 +190,7 @@ final class ImmaculateArt {
     }
 
     private static void light(Graphics2D g2, ImmaculateDraw draw) {
-        Color color = draw.stain().map(MarkerLooks::dye).orElseGet(() -> BossArt.lightOf(EnemyLook.IMMACULATE, true));
+        Color color = draw.stain().map(MarkerLooks::dye).orElse(UNSTAINED);
         switch (draw.piece()) {
             case RIPPLE -> ring(g2, draw, 0.4 + 0.6 * Easing.out(draw.share()), color, 0.95 * (1 - draw.share()));
             case DRAWN_IN -> {

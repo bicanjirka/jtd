@@ -9,35 +9,28 @@ import td.ui.render.TowerSeamDraw;
 import td.ui.render.TowerSpriteDraw;
 import td.world.GameWorld;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/** Describes the towers an enemy has cut off: the cut through each and the line it took, or the dark a blackout left it in. */
-public final class TowerCutFrameBuilder {
+/** Describes a tower an enemy has cut off: the cut through it and the line it took. */
+final class TowerCutFrameBuilder {
 
     private TowerCutFrameBuilder() {
     }
 
-    /** The cuts through the towers of {@code world} and the dark on them, which stand as {@code sprites}. */
-    public static List<PlacedDraw> build(GameWorld world, List<TowerSpriteDraw> sprites, int gameTime, double interpolationAlpha) {
-        List<PlacedDraw> draws = new ArrayList<>();
-        List<Tower> towers = world.towers().all();
-        for (int i = 0; i < towers.size(); i++) {
-            Tower tower = towers.get(i);
-            if (!tower.isFrozen()) {
-                continue;
-            }
-            Optional<TowerFreeze> last = world.towerFreezes().lastOn(tower.origin(), tower.getX(), tower.getY());
-            if (last.isPresent() && last.get().until() >= gameTime && last.get().make() == TowerFreeze.Make.CUT) {
-                addCut(world, tower, last.get(), sprites, gameTime + (float) interpolationAlpha, draws);
-            }
+    /** Adds the cut through {@code tower}, which stands as {@code sprite}, and the line it took, if one holds it. */
+    static void add(GameWorld world, Tower tower, TowerSpriteDraw sprite, int gameTime, double interpolationAlpha,
+            List<PlacedDraw> draws) {
+        if (!tower.isFrozen()) {
+            return;
         }
-        draws.addAll(BlackoutTowersFrameBuilder.build(world, sprites, gameTime, interpolationAlpha));
-        return draws;
+        Optional<TowerFreeze> last = world.towerFreezes().lastOn(tower.origin(), tower.getX(), tower.getY());
+        if (last.isPresent() && last.get().until() >= gameTime && last.get().make() == TowerFreeze.Make.CUT) {
+            addCut(world, tower, last.get(), sprite, gameTime + (float) interpolationAlpha, draws);
+        }
     }
 
-    private static void addCut(GameWorld world, Tower tower, TowerFreeze cut, List<TowerSpriteDraw> sprites, float now,
+    private static void addCut(GameWorld world, Tower tower, TowerFreeze cut, TowerSpriteDraw sprite, float now,
             List<PlacedDraw> draws) {
         // The turn it is made in stops the clock: what of it is over says how far the cut has run.
         float share = now <= cut.from() + 1 ? world.phaseTurn().share() : 1f;
@@ -48,14 +41,8 @@ public final class TowerCutFrameBuilder {
         float reach = (float) Math.hypot(world.level().board().pixelWidth(), world.level().board().pixelHeight());
         draws.add(PlacedDraw.of(new TowerSeamDraw((float) cut.x(), (float) cut.y(), (float) tower.getX(), y, reach, threat,
                 struck, left), y));
-        if (struck <= 0f) {
-            return;
-        }
-        for (int i = 0; i < sprites.size(); i++) {
-            TowerSpriteDraw sprite = sprites.get(i);
-            if (sprite.boardX() == tower.getBoardX() && sprite.boardY() == tower.getBoardY()) {
-                draws.add(PlacedDraw.of(new TowerCutDraw(sprite, left), sprite.centerY()));
-            }
+        if (struck > 0f) {
+            draws.add(PlacedDraw.of(new TowerCutDraw(sprite, left), sprite.centerY()));
         }
     }
 }

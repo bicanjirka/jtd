@@ -20,8 +20,8 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 
 /**
- * Describes the bars under an enemy: what its shields hold, its health once hurt or shielded, and what it is casting,
- * with the moment a cast was released or broken.
+ * Describes the bars under an enemy: what its shields hold, its health once hurt, shielded or in a fight, and what it is casting,
+ * with the moment a cast was released or broken; and beside a boss's health, the phases of its fight.
  */
 final class EnemyBarsFrameBuilder {
 
@@ -47,25 +47,29 @@ final class EnemyBarsFrameBuilder {
     static EnemyBarsDraw bars(DefinedEnemyMob mob, float x, float top, float scale, float visibility, int gameTime) {
         float health = mob.getHealthFraction();
         // A boss shows its bar from the first, with the phases it has ahead.
-        boolean hurt = health < 1f || mob.appearance().phase().isFight();
+        boolean showsHealth = health < 1f || mob.appearance().phase().isFight();
         boolean shielded = mob.hasEffect(EffectKind.SHIELD);
         EnemyBarsDraw.Bar cast = castBar(mob, gameTime);
-        if (!hurt && !shielded && cast == null) {
+        if (!showsHealth && !shielded && cast == null) {
             return null;
         }
         List<EnemyBarsDraw.Bar> bars = new ArrayList<>(3);
         if (shielded) {
             bars.add(shieldBar(mob));
         }
-        if (hurt || shielded) {
+        if (showsHealth || shielded) {
             // a shield's sheath lies along the health it guards
             bars.add(healthBar(mob, health, gameTime));
         }
         if (cast != null) {
             bars.add(cast);
         }
-        float width = scale * (mob.appearance().phase().isFight() ? BOSS_BAR_WIDTH_SCALE_FRACTION : BAR_WIDTH_SCALE_FRACTION);
-        return new EnemyBarsDraw(x, top, Math.max(BAR_MIN_WIDTH, width), visibility, bars);
+        MobPhase phase = mob.appearance().phase();
+        float width = scale * (phase.isFight() ? BOSS_BAR_WIDTH_SCALE_FRACTION : BAR_WIDTH_SCALE_FRACTION);
+        EnemyBarsDraw.PhaseDots dots = phase.isFight()
+                ? new EnemyBarsDraw.PhaseDots(phase.count(), phase.shown() + 1)
+                : EnemyBarsDraw.PhaseDots.none();
+        return new EnemyBarsDraw(x, top, Math.max(BAR_MIN_WIDTH, width), visibility, bars, dots);
     }
 
     private static EnemyBarsDraw.Bar healthBar(DefinedEnemyMob mob, float health, int gameTime) {

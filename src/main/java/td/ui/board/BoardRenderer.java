@@ -12,14 +12,10 @@ import td.ui.enemy.EnemyFrameBuilder;
 import td.ui.number.DamageNumbers;
 import td.ui.render.BoardDraw;
 import td.ui.render.BoardReadouts;
-import td.ui.render.CannonballDraw;
 import td.ui.render.CellDraw;
 import td.ui.render.InfoSheet;
-import td.ui.render.MissileDraw;
 import td.ui.render.PlacedDraw;
-import td.ui.render.ProjectileDraw;
 import td.ui.render.RenderFrame;
-import td.ui.render.SmokeDraw;
 import td.ui.render.TowerGroundDraw;
 import td.ui.render.TowerShadowDraw;
 import td.ui.render.TowerSheet;
@@ -30,7 +26,6 @@ import td.ui.sheet.EnemyStatText;
 import td.ui.sheet.TowerSheetCache;
 import td.ui.sheet.TowerSheetText;
 import td.ui.tower.ProjectileFrameBuilder;
-import td.ui.tower.TowerCutFrameBuilder;
 import td.ui.tower.TowerEffectFrameBuilder;
 import td.ui.tower.TowerGlowFrameBuilder;
 import td.ui.tower.TowerSelection;
@@ -61,6 +56,7 @@ public final class BoardRenderer {
     private final BoardDarkClock darkClock = new BoardDarkClock();
     private final DamageNumbers damageNumbers;
 
+    private final LaneFrameBuilder lanes = new LaneFrameBuilder();
     private volatile boolean cellGridShown;
     private volatile BoardReadouts readouts = BoardReadouts.ON;
 
@@ -139,7 +135,7 @@ public final class BoardRenderer {
         }
 
         BoardGeometry board = level.board();
-        BlackoutLanes lanes = new BlackoutLanes(level, enemies, gameTime, interpolationAlpha);
+        LaneFrameBuilder.Lanes lanes = this.lanes.build(level, enemies, gameTime, interpolationAlpha, animationSeconds);
 
         Optional<InfoSheet> enemySheet = inspection
                 .map(found -> EnemyStatText.live(found, new StatWording(board.scale())));
@@ -149,16 +145,16 @@ public final class BoardRenderer {
                         this.sheetCache)));
 
         List<TowerSpriteDraw> sprites = spriteFrameBuilder.build();
-        List<PlacedDraw> cuts = TowerCutFrameBuilder.build(this.world, sprites, gameTime, interpolationAlpha);
-        cuts.addAll(lanes.signals());
         List<PlacedDraw> numbers = this.damageNumbers.placed(board.scale(), interpolationAlpha, animationSeconds);
         List<BoardDraw> scene = scene(board.scale(), sprites, enemyFrameBuilder.placed(), zones,
-                effectFrameBuilder.build(), cuts, spriteFrameBuilder.departures(), projectileFrameBuilder.build(), numbers);
-        return new RenderFrame(board.scale(), board.maxX(), board.maxY(), cells, zones, lanes.markers(animationSeconds), scene,
+                effectFrameBuilder.build(), spriteFrameBuilder.worn(), lanes.signals(), spriteFrameBuilder.departures(),
+                projectileFrameBuilder.placed(), numbers);
+        return new RenderFrame(board.scale(), board.maxX(), board.maxY(), cells, zones,
+                lanes.markers(), scene,
                 enemySheet, towerSheet, CellFrameBuilder.grid(level.cells(), this.cellGridShown), level.ground(),
                 shadowsOf(sprites), this.lightClock.next(effectFrameBuilder.nukeFlashes(), animationSeconds),
                 this.darkClock.next(enemies, level.ground(), animationSeconds),
-                WallFrameBuilder.build(level, gameTime, interpolationAlpha, animationSeconds));
+                lanes.walls());
     }
 
     /**
@@ -166,8 +162,9 @@ public final class BoardRenderer {
      * tower's ground before an enemy's ring, an enemy before what a tower does to it, a tower before what moves at it.
      */
     private static List<BoardDraw> scene(int scale, List<TowerSpriteDraw> sprites, List<PlacedDraw> enemies,
-            List<ZonePatchDraw> zones, List<PlacedDraw> effects, List<PlacedDraw> cuts, List<PlacedDraw> departures,
-            List<ProjectileDraw> projectiles, List<PlacedDraw> numbers) {
+            List<ZonePatchDraw> zones, List<PlacedDraw> effects, List<PlacedDraw> worn, List<PlacedDraw> signals,
+            List<PlacedDraw> departures,
+            List<PlacedDraw> projectiles, List<PlacedDraw> numbers) {
         List<PlacedDraw> placed = new ArrayList<>(sprites.size() * 3 + enemies.size() + effects.size()
                 + departures.size() + projectiles.size() + numbers.size());
         for (TowerSpriteDraw sprite : sprites) {
@@ -185,11 +182,10 @@ public final class BoardRenderer {
         }
         ZoneFrameBuilder.placeStanding(zones, scale, placed);
         placed.addAll(effects);
-        placed.addAll(cuts);
+        placed.addAll(worn);
+        placed.addAll(signals);
         placed.addAll(departures);
-        for (ProjectileDraw projectile : projectiles) {
-            placed.add(PlacedDraw.of(projectile, footOf(projectile)));
-        }
+        placed.addAll(projectiles);
         placed.addAll(numbers);
         return PlacedDraw.inOrder(placed);
     }
@@ -197,14 +193,5 @@ public final class BoardRenderer {
     /** The settled towers' shadows, which the painter lays once into its kept picture of the ground. */
     private static List<TowerShadowDraw> shadowsOf(List<TowerSpriteDraw> sprites) {
         return sprites.stream().filter(TowerSpriteDraw::settled).map(TowerShadowDraw::of).toList();
-    }
-
-    /** The screen row of the ground under a shot in flight. */
-    private static float footOf(ProjectileDraw projectile) {
-        return switch (projectile) {
-            case CannonballDraw shell -> shell.y();
-            case MissileDraw missile -> missile.y();
-            case SmokeDraw smoke -> smoke.y();
-        };
     }
 }

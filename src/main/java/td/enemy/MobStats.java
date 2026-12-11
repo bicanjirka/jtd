@@ -88,6 +88,16 @@ public final class MobStats implements StatView {
         return this.traits;
     }
 
+    /** Whether its trait of {@code type} works now, as the sheet tells it; not for a trait it has not. */
+    public boolean works(Class<? extends Trait> type) {
+        for (Trait trait : this.traits) {
+            if (type.isInstance(trait)) {
+                return trait.worksIn(this.traitContext());
+            }
+        }
+        return false;
+    }
+
     /** What its traits read of it now. */
     TraitContext traitContext() {
         return this.traitContext(this.effects.activeKinds());

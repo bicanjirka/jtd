@@ -34,8 +34,8 @@ record CalderaCrust(Crust state, float open, float cold, float risen, boolean sh
     private static final float FANGS_TO = 0.75f;
 
     static CalderaCrust of(BossFight fight, EnemyStatusSpot at) {
-        Crust state = CalderaPoses.of(fight.mob()).crust();
-        CalderaSwing swing = CalderaSwing.of(fight.mob().appearance());
+        CalderaSwing swing = CalderaSwing.of(fight.mob(), fight.gameTime());
+        Crust state = swing.worn();
         float open = swing.open(fight.into());
         float cold = swing.cold(fight.into());
         float gathered = BossFight.gathered(fight.mob());
@@ -70,6 +70,6 @@ record CalderaCrust(Crust state, float open, float cold, float risen, boolean sh
 
     CalderaCrustDraw draw(Layer layer, BossFight fight, EnemyStatusSpot at, float footY) {
         return new CalderaCrustDraw(layer, at.x(), footY, at.hull(), fight.mob().appearance().headingRadians(), this.open,
-                this.risen, this.cold, CalderaPoses.of(fight.mob()).erupted(), at.signAlpha());
+                this.risen, this.cold, CalderaPoses.of(fight).erupted(), at.signAlpha());
     }
 }

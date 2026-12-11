@@ -10,6 +10,11 @@ public sealed interface AbilityAction permits ApplyEffectAction, BirthAction, Le
     /** Whether it puts an effect on the caster or on others. */
     boolean appliesEffects();
 
+    /** How many it sends in its caster's place; none for one that sends none. */
+    default int sendsInPlace() {
+        return 0;
+    }
+
     /** Whether its caster breaks apart by it. */
     default boolean breaksApart() {
         return false;

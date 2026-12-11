@@ -186,6 +186,11 @@ public final class MobPhase {
         return this.reached;
     }
 
+    /** How many phases its fight has, the first among them. */
+    public int count() {
+        return this.marksAhead.size();
+    }
+
     /** The phase it shows, the first being 0. */
     public int shown() {
         return this.owesTurn || this.turnShare() < PhaseTurn.BREAK_SHARE ? this.before : this.reached;

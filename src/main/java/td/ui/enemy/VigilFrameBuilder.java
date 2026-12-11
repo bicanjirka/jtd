@@ -2,6 +2,7 @@ package td.ui.enemy;
 
 import td.board.BoardGeometry;
 import td.effect.EffectKind;
+import td.enemy.CandleRule;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.MobCandles;
 import td.enemy.MobCandles.Candle;
@@ -110,7 +111,7 @@ final class VigilFrameBuilder implements BossBody {
         float absolved = fight.since(Moment.CANDLES_LIT, ABSOLVED_TICKS) / ABSOLVED_TICKS;
         if (absolved >= 0f && absolved < 1f) {
             draws.add(new VigilDraw(Piece.PILLARS, at.x(), ring.y(), PILLAR_CELLS * mob.cellSize(), ring.turn(), absolved,
-                    at.seconds(), at.signAlpha()));
+                    at.seconds(), at.signAlpha(), fight.isLast()));
         }
         draws.addAll(fight.shed(at.x(), footY));
         return draws;
@@ -135,13 +136,14 @@ final class VigilFrameBuilder implements BossBody {
         }
         float dawn = (gone - night * 0.8f) / (1f - night * 0.8f);
         if (dawn > 0f) {
-            draws.add(new VigilDraw(Piece.DAWN, x, footY, DAWN_CELLS * cell, 0, dawn, seconds, 1f));
+            draws.add(new VigilDraw(Piece.DAWN, x, footY, DAWN_CELLS * cell, 0, dawn, seconds, 1f, fight.isLast()));
         }
         draws.add(new BossDebrisDraw(EnemyLook.VIGIL, x, footY, WRECK_CELLS * cell, Math.min(1f, gone * 6f),
                 1f - (float) Easing.inOut(0.5, 0.9, gone)));
         if (kneeling && gone < night) {
             List<VigilFlame> snuffed = new ArrayList<>();
-            for (int i = 0; i < Ring.SIX; i++) {
+            int candles = Ring.candles(mob);
+            for (int i = 0; i < candles; i++) {
                 snuffed.add(VigilFlame.snuffed(gone / night));
             }
             float alpha = 1f - (float) Easing.inOut(0.6, 1, gone / night);
@@ -150,7 +152,7 @@ final class VigilFrameBuilder implements BossBody {
                         snuffed, seconds, alpha, behind));
             }
         }
-        draws.add(new VigilDraw(Piece.SWORD, x, footY, SWORD_CELLS * cell, 0, gone, seconds, 1f));
+        draws.add(new VigilDraw(Piece.SWORD, x, footY, SWORD_CELLS * cell, 0, gone, seconds, 1f, fight.isLast()));
         return draws;
     }
 
@@ -185,7 +187,7 @@ final class VigilFrameBuilder implements BossBody {
 
     private VigilDraw piece(Piece piece, BossFight fight, EnemyStatusSpot at, float y, float cells, float share) {
         return new VigilDraw(piece, at.x(), y, cells * fight.mob().cellSize(), fight.mob().appearance().headingRadians(),
-                share, at.seconds(), at.signAlpha());
+                share, at.seconds(), at.signAlpha(), fight.isLast());
     }
 
     /** The half of its panes behind it, or before it, round its foot. */
@@ -194,7 +196,7 @@ final class VigilFrameBuilder implements BossBody {
         VigilPanesDraw panes(BossFight fight, EnemyStatusSpot at, float left, float risen, float fallen, float flash) {
             float cell = fight.mob().cellSize();
             return new VigilPanesDraw(at.x(), this.footY, PANE_RING_CELLS * cell, PANE_CELLS * cell, this.turn, left, risen,
-                    fallen, flash, at.signAlpha(), this.behind);
+                    fallen, flash, at.signAlpha(), this.behind, fight.isLast());
         }
     }
 
@@ -206,13 +208,18 @@ final class VigilFrameBuilder implements BossBody {
      */
     private record Ring(BossFight fight, EnemyStatusSpot at, float footY, List<VigilFlame> flames, float tall, float drawn) {
 
-        private static final int SIX = 6;
+        /** How many candles its rule sets round it; none for a mob with no such rule. */
+        static int candles(DefinedEnemyMob mob) {
+            Optional<CandleRule> rule = mob.definition().fight().mechanic(CandleRule.class);
+            return rule.isPresent() ? rule.get().count() : 0;
+        }
 
         static Ring of(BossFight fight, EnemyStatusSpot at, float footY) {
             DefinedEnemyMob mob = fight.mob();
             double now = fight.gameTime() + fight.into();
             if (mob.hasEffect(EffectKind.KNEELING)) {
-                return new Ring(fight, at, footY, counting(1f - mob.appearance().timeLeftShare(EffectKind.KNEELING)), 1f, 0f);
+                return new Ring(fight, at, footY, counting(1f - mob.appearance().timeLeftShare(EffectKind.KNEELING), candles(mob)),
+                        1f, 0f);
             }
             Optional<MobCandles> kept = mob.appearance().mechanic(MobCandles.class);
             if (kept.isEmpty()) {
@@ -244,11 +251,11 @@ final class VigilFrameBuilder implements BossBody {
             return flames;
         }
 
-        /** The candles {@code share} of the way through counting out its kneel. */
-        private static List<VigilFlame> counting(float share) {
+        /** The {@code count} candles {@code share} of the way through counting out its kneel. */
+        private static List<VigilFlame> counting(float share, int count) {
             List<VigilFlame> flames = new ArrayList<>();
-            for (int i = 0; i < SIX; i++) {
-                flames.add(VigilFlame.own(Math.clamp(share * SIX - i, 0f, 1f)));
+            for (int i = 0; i < count; i++) {
+                flames.add(VigilFlame.own(Math.clamp(share * count - i, 0f, 1f)));
             }
             return flames;
         }

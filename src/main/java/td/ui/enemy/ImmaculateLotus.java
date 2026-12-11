@@ -6,7 +6,9 @@ import td.enemy.CastOutcome;
 import td.enemy.CastWindUp;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.MobPurges.Purge;
+import td.enemy.PurgeRule;
 import td.ui.paint.Easing;
+import td.ui.paint.MomentLength;
 import td.ui.render.ImmaculateLotusDraw;
 import td.ui.render.ImmaculateLotusDraw.Petal;
 
@@ -33,7 +35,7 @@ record ImmaculateLotus(BossFight fight, EnemyStatusSpot at, ImmaculateStains sta
     private static final float TURN_RATE = 0.07f;
     private static final float BREATH = 0.07f;
     private static final float BREATH_RATE = 1.5f;
-    private static final int OPENS_TICKS = 8;
+    private static final int OPENS_TICKS = MomentLength.SHORT.ticks();
     /** How long after it fell a petal starts to grow back, and how long it takes. */
     private static final int GROWS_FROM = 5;
     private static final int GROWS_TICKS = 11;
@@ -47,7 +49,8 @@ record ImmaculateLotus(BossFight fight, EnemyStatusSpot at, ImmaculateStains sta
             return new ImmaculateLotus(fight, at, ImmaculateStains.none(), (float) Easing.inOut(gathered * 1.3f), gathered);
         }
         ImmaculateStains stains = ImmaculateStains.of(fight);
-        int most = mob.appearance().phase().shown() + 1;
+        Optional<PurgeRule> purge = mob.definition().fight().mechanic(PurgeRule.class);
+        int most = purge.isPresent() ? purge.get().liftsIn(mob.appearance().phase().shown()) : 1;
         float missing = Math.clamp(1f - stains.sum() / most, 0f, 1f);
         float closed = closed(fight);
         return new ImmaculateLotus(fight, at, stains, closed, closed * missing);
@@ -83,7 +86,9 @@ record ImmaculateLotus(BossFight fight, EnemyStatusSpot at, ImmaculateStains sta
         List<Integer> fallen = new ArrayList<>();
         float regrown = 1f;
         for (Purge purge : this.stains.lastPurge()) {
-            purge.lifted().forEach(kind -> fallen.add(petalOf(kind, rings)));
+            for (EffectKind kind : purge.lifted()) {
+                fallen.add(petalOf(kind, rings));
+            }
             regrown = (float) Easing.out((this.fight.gameTime() - purge.tick() + this.fight.into() - GROWS_FROM) / GROWS_TICKS);
         }
         List<Petal> petals = new ArrayList<>(rings * RING);

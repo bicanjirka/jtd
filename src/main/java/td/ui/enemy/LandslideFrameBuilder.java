@@ -107,7 +107,7 @@ final class LandslideFrameBuilder implements BossBody {
         BoardGeometry board = fight.mob().appearance().board();
         float cell = fight.mob().cellSize();
         float wide = MOUNTAIN_WIDE_CELLS * cell;
-        return new LandslideMountainDraw(cairns(fight).stream().map(DefinedEnemyMob::position).toList(),
+        return new LandslideMountainDraw(positions(cairns(fight)),
                 Math.clamp(x, wide, board.pixelWidth() - wide), Math.max(footY, MOUNTAIN_HIGH_CELLS * cell), built, burst);
     }
 
@@ -130,7 +130,7 @@ final class LandslideFrameBuilder implements BossBody {
         List<DefinedEnemyMob> dead = cairns(fight);
         if (dead.getLast() == mob) {
             float seconds = (fight.gameTime() + fight.into()) / TickRate.TICKS_PER_SECOND;
-            List<Vec2> lamps = dead.stream().map(DefinedEnemyMob::position).toList();
+            List<Vec2> lamps = positions(dead);
             draws.add(new LandslideLampsDraw(lamps, Math.max(0f, set * 2f - 1f), seconds));
             if (carrier == null && !mob.appearance().fight().goesOn()) {
                 this.addEnd(draws, fight, x, footY, lamps);
@@ -162,9 +162,33 @@ final class LandslideFrameBuilder implements BossBody {
 
     /** Its smallest bodies that lie fallen, in the order they fell. */
     private static List<DefinedEnemyMob> cairns(BossFight fight) {
-        return fight.mob().appearance().fight().bodies().stream()
-                .filter(body -> body.isDead() && !SplitBodies.isParting(body, fight.gameTime()) && !body.appearance().fight().splits() && body.fate() == EnemyInspection.Fate.KILLED)
-                .sorted((a, b) -> Integer.compare(sinceDeath(b, fight), sinceDeath(a, fight))).toList();
+        List<DefinedEnemyMob> fallen = new ArrayList<>();
+        for (DefinedEnemyMob body : fight.mob().appearance().fight().bodies()) {
+            if (body.isDead() && !SplitBodies.isParting(body, fight.gameTime()) && !body.appearance().fight().splits()
+                    && body.fate() == EnemyInspection.Fate.KILLED) {
+                int since = sinceDeath(body, fight);
+                int at = 0;
+                while (at < fallen.size() && sinceDeath(fallen.get(at), fight) >= since) {
+                    at++;
+                }
+                fallen.add(at, body);
+            }
+        }
+        return List.copyOf(fallen);
+    }
+
+    /** How far a body that broke off another has risen since. */
+    private static float risen(DefinedEnemyMob body, BossFight fight) {
+        Optional<Float> born = SplitBodies.secondsSinceBorn(body, fight.gameTime(), fight.into());
+        return born.isPresent() ? (float) Easing.inOut(LANDS_SECONDS, RAISES_SECONDS, born.get()) : 1f;
+    }
+
+    private static List<Vec2> positions(List<DefinedEnemyMob> mobs) {
+        List<Vec2> positions = new ArrayList<>(mobs.size());
+        for (DefinedEnemyMob mob : mobs) {
+            positions.add(mob.position());
+        }
+        return List.copyOf(positions);
     }
 
     private static int sinceDeath(DefinedEnemyMob body, BossFight fight) {
@@ -255,9 +279,7 @@ final class LandslideFrameBuilder implements BossBody {
             if (SplitBodies.isParting(body, fight.gameTime())) {
                 high = 1f + SWELLS * (BossFight.gathered(body) % 1f);
             } else if (isSeen(body)) {
-                high = body.appearance().fight().brokeOffAt().isPresent()
-                        ? SplitBodies.secondsSinceBorn(body, fight.gameTime(), fight.into())
-                                .map(seconds -> (float) Easing.inOut(LANDS_SECONDS, RAISES_SECONDS, seconds)).orElse(1f)
+                high = body.appearance().fight().brokeOffAt().isPresent() ? risen(body, fight)
                         : Math.min(1f, (float) body.appearance().walked(fight.into()) / (COMES_UP_CELLS * body.cellSize()));
             } else if (body.isDead()) {
                 float seconds = body.appearance().fight().splits() ? SplitBodies.secondsSince(body, fight.gameTime(), fight.into())

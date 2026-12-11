@@ -40,7 +40,7 @@ final class HauntingFrameBuilder implements BossBody {
     private static final int CLOSES_TICKS = MomentLength.BEAT.ticks();
     /** How long it takes the last of those that rise to come up. */
     private static final int RISES_TICKS = MomentLength.BEAT.ticks();
-    private static final int RETURNS_TICKS = 30;
+    private static final int RETURNS_TICKS = 3 * MomentLength.BEAT.ticks();
     private static final int FLASH_TICKS = MomentLength.BEAT.ticks();
     private static final float FLASH_CELLS = 2f;
     private static final float HOOD_CELLS = 1f;
@@ -58,7 +58,10 @@ final class HauntingFrameBuilder implements BossBody {
         DefinedEnemyMob mob = fight.mob();
         List<BossDraw> draws = new ArrayList<>();
         this.addGround(draws, fight, at.seconds());
-        int leaked = (int) mob.appearance().errand().sent().stream().filter(sent -> sent.fate() == Fate.LEAKED).count();
+        int leaked = 0;
+        for (DefinedEnemyMob sent : mob.appearance().errand().sent()) {
+            leaked += sent.fate() == Fate.LEAKED ? 1 : 0;
+        }
         if (fight.isLast() && leaked > 0) {
             double heading = mob.appearance().headingRadians();
             draws.add(new HauntingDraw(Piece.TRAIL, at.x(), footY, mob.cellSize(), at.x() - (float) Math.cos(heading),
@@ -95,14 +98,15 @@ final class HauntingFrameBuilder implements BossBody {
         float out = gone / WAVE_SHARE * WAVE_CELLS * cell;
         List<Seam> seams = new ArrayList<>();
         List<BossDraw> draws = new ArrayList<>();
-        fight.mob().appearance().mechanic(MobHaunt.class).ifPresent(haunt -> {
-            for (HauntedStretch stretch : haunt.stretches()) {
+        Optional<MobHaunt> haunt = fight.mob().appearance().mechanic(MobHaunt.class);
+        if (haunt.isPresent()) {
+            for (HauntedStretch stretch : haunt.get().stretches()) {
                 addSeam(seams, stretch, 0, passes(stretch.start(), x, footY, out, cell));
                 addSeam(seams, stretch, stretch.length(), passes(stretch.end(), x, footY, out, cell));
             }
             draws.add(new HauntingSeamsDraw(seams, SEAM_CELLS * cell));
-            this.addLifting(draws, fight, haunt, new Vec2(x, footY), out, seconds);
-        });
+            this.addLifting(draws, fight, haunt.get(), new Vec2(x, footY), out, seconds);
+        }
         draws.add(piece(Piece.SHROUD, fight, x, footY, HOOD_CELLS, gone, seconds));
         draws.add(piece(Piece.HOOD, fight, x, footY, HOOD_CELLS, gone, seconds));
         return draws;
@@ -114,8 +118,15 @@ final class HauntingFrameBuilder implements BossBody {
             return false;
         }
         int since = mob.moments().ticksSince(Moment.ABILITY_SPAWN, gameTime).orElse(RISES_TICKS);
-        return since < RISES_TICKS && mob.callerMob().map(caller -> caller.appearance().errand().sent())
-                .filter(sent -> since < sent.indexOf(mob) * RISES_TICKS / sent.size()).isPresent();
+        if (since >= RISES_TICKS) {
+            return false;
+        }
+        Optional<DefinedEnemyMob> caller = mob.callerMob();
+        if (caller.isEmpty()) {
+            return false;
+        }
+        List<DefinedEnemyMob> sent = caller.get().appearance().errand().sent();
+        return since < sent.indexOf(mob) * RISES_TICKS / sent.size();
     }
 
     /** How brightly a seam at {@code at} burns as what goes out from its fall is {@code out} on: full until then, then not at all. */
@@ -142,13 +153,22 @@ final class HauntingFrameBuilder implements BossBody {
         this.addNext(draws, fight, haunt.stretches(), seconds);
     }
 
+    private static boolean goesOnInto(HauntedStretch stretch, List<HauntedStretch> ahead) {
+        for (HauntedStretch other : ahead) {
+            if (goesOn(stretch, other)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Those of every stretch ahead, but the one it walks, which is marked otherwise. */
     private static List<Seam> seams(MobHaunt haunt, int here, boolean away) {
         List<HauntedStretch> ahead = haunt.stretches().subList(away ? here : here + 1, haunt.stretches().size());
         List<Seam> seams = new ArrayList<>();
         for (HauntedStretch stretch : ahead) {
             addSeam(seams, stretch, 0, SEAM_LIGHT);
-            if (ahead.stream().noneMatch(other -> goesOn(stretch, other))) {
+            if (!goesOnInto(stretch, ahead)) {
                 addSeam(seams, stretch, stretch.length(), SEAM_LIGHT);
             }
         }

@@ -17,7 +17,8 @@ import java.util.OptionalInt;
 public final class MobSignals implements MobMechanic {
 
     private final SignalRule rule;
-    private final List<LostArm> lost = new ArrayList<>();
+    /** Replaced whole as it loses an arm, so the frame build reads it as it is without a copy. */
+    private List<LostArm> lost = List.of();
 
     private OptionalInt turn = OptionalInt.empty();
     private Optional<Sent> last = Optional.empty();
@@ -37,8 +38,12 @@ public final class MobSignals implements MobMechanic {
     @Override
     public void follow(DefinedEnemyMob mob, GameWorld world, int gameTime) {
         int gone = this.rule.firstLeft(mob.stats().phase());
-        while (this.lost.size() < gone) {
-            this.lost.add(new LostArm(mob.getX(), mob.getY(), gameTime));
+        if (this.lost.size() < gone) {
+            List<LostArm> more = new ArrayList<>(this.lost);
+            while (more.size() < gone) {
+                more.add(new LostArm(mob.getX(), mob.getY(), gameTime));
+            }
+            this.lost = List.copyOf(more);
         }
     }
 
@@ -71,8 +76,13 @@ public final class MobSignals implements MobMechanic {
         return this.last;
     }
 
+    /** How many of its arms it has still. */
+    public int left() {
+        return this.rule.arms().size() - this.lost.size();
+    }
+
     /** The arms it lost, its first first. */
     public List<LostArm> lost() {
-        return List.copyOf(this.lost);
+        return this.lost;
     }
 }

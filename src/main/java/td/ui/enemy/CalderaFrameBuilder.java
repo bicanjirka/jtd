@@ -44,7 +44,7 @@ final class CalderaFrameBuilder implements BossBody {
     @Override
     public List<BossDraw> under(BossFight fight, EnemyStatusSpot at, float footY) {
         List<BossDraw> draws = new ArrayList<>();
-        boolean isErupted = CalderaPoses.of(fight.mob()).erupted();
+        boolean isErupted = CalderaPoses.of(fight).erupted();
         draws.add(trail(fight, at, footY, isErupted));
         float gathered = BossFight.gathered(fight.mob());
         float since = CalderaCrust.sinceErupted(fight);
@@ -71,7 +71,7 @@ final class CalderaFrameBuilder implements BossBody {
     @Override
     public List<BossDraw> before(BossFight fight, EnemyStatusSpot at, float footY) {
         float craterY = footY - fight.mob().getBodyScale() * CalderaPoses.CRATER_UP;
-        CalderaPoses worn = CalderaPoses.of(fight.mob());
+        CalderaPoses worn = CalderaPoses.of(fight);
         boolean isWarm = worn.crust() == Crust.WARM;
         List<BossDraw> draws = new ArrayList<>();
         if (worn.crust() == Crust.FROZEN) {

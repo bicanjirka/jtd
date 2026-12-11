@@ -15,6 +15,7 @@ import td.util.TickRate;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -492,6 +493,22 @@ class ActiveEffectsTest {
 
         assertThat(effects.shieldGauge()).isEqualTo(new ShieldGauge(6f, 6f));
         assertThat(effects.remainingTicks(EffectKind.SHIELD)).hasValue(10);
+    }
+
+    @Test
+    void aShieldSaysItKeepsOutOneTypeOnlyWhileEveryShareOfItDoes() {
+        ActiveEffects physical = new ActiveEffects();
+        physical.apply(Effect.shield(300f, 50, DamageSink.none()).withShieldRestrictedTo(DamageType.PHYSICAL));
+        ActiveEffects mixed = new ActiveEffects();
+        mixed.apply(Effect.shield(300f, 50, DamageSink.none()).withShieldRestrictedTo(DamageType.PHYSICAL)
+                .from(AttackOrigin.fresh()));
+        mixed.apply(Effect.shield(300f, 50, DamageSink.none()).from(AttackOrigin.fresh()));
+
+        Optional<DamageType> one = physical.shieldGauge().only();
+        Optional<DamageType> both = mixed.shieldGauge().only();
+
+        assertThat(one).contains(DamageType.PHYSICAL);
+        assertThat(both).isEmpty();
     }
 
     @Test

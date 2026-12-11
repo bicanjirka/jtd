@@ -10,8 +10,25 @@ import java.util.Optional;
  * @param y     the top of the first bar
  * @param width every bar's width when full
  * @param alpha {@code 1} in full view, fading with a cloaked body
+ * @param dots  the phases of a boss's fight beside its health bar
  */
-public record EnemyBarsDraw(float x, float y, float width, float alpha, List<Bar> bars) implements EnemyOverlayDraw {
+public record EnemyBarsDraw(float x, float y, float width, float alpha, List<Bar> bars, PhaseDots dots)
+        implements EnemyOverlayDraw {
+
+    /**
+     * One dot for each phase of a fight, filled for those it has come to.
+     *
+     * @param count   how many phases the fight has; {@code 0} for an enemy that fights in none
+     * @param reached how many of them it has come to, the one it shows among them
+     */
+    public record PhaseDots(int count, int reached) {
+
+        private static final PhaseDots NONE = new PhaseDots(0, 0);
+
+        public static PhaseDots none() {
+            return NONE;
+        }
+    }
 
     /**
      * One bar: what it measures, how full it is from {@code 0} to {@code 1}, and the mark past its end.

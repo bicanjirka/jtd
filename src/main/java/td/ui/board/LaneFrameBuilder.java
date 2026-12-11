@@ -1,0 +1,35 @@
+package td.ui.board;
+
+import td.enemy.EnemyMob;
+import td.ui.render.PathMarkerDraw;
+import td.ui.render.PlacedDraw;
+import td.ui.render.WallsDraw;
+import td.util.ThreadConfined;
+import td.world.LoadedLevel;
+
+import java.util.List;
+
+/**
+ * Describes the lanes of a frame: their markers as far as they are lit, the signals that run along them, and their
+ * walls. It sketches a level's lanes once, the first frame it meets that level, and again only for a new one.
+ */
+@ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
+final class LaneFrameBuilder {
+
+    private LaneSketch sketch = LaneSketch.of(LoadedLevel.none());
+
+    /** What a frame shows of the lanes. */
+    record Lanes(List<PathMarkerDraw> markers, List<PlacedDraw> signals, WallsDraw walls) {
+    }
+
+    /** The lanes of {@code level} at {@code gameTime}, with {@code enemies} on them. */
+    Lanes build(LoadedLevel level, EnemyMob[] enemies, int gameTime, double interpolationAlpha, double animationSeconds) {
+        if (!this.sketch.isOf(level)) {
+            this.sketch = LaneSketch.of(level);
+        }
+        int scale = level.board().scale();
+        SignalLaneFrameBuilder signals = new SignalLaneFrameBuilder(this.sketch, enemies, gameTime, interpolationAlpha);
+        return new Lanes(signals.lit(PathMarkerFrameBuilder.build(this.sketch, scale, animationSeconds)), signals.signals(),
+                WallFrameBuilder.build(this.sketch, gameTime, interpolationAlpha, animationSeconds));
+    }
+}

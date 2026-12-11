@@ -5,8 +5,7 @@ import td.effect.EffectKind;
 import td.path.Vec2;
 import td.util.ThreadConfined;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -17,7 +16,8 @@ public final class MobPurges implements MobMechanic {
     /** How many of the last ones are kept: more than a fight a defence can win is long enough for. */
     private static final int KEPT = 64;
 
-    private final Deque<Purge> purges = new ArrayDeque<>();
+    /** Replaced whole at each purge, so the frame build reads it as it is, several times a frame, without a copy. */
+    private List<Purge> purges = List.of();
 
     /**
      * One purge.
@@ -40,14 +40,13 @@ public final class MobPurges implements MobMechanic {
                     .toEffect(_ -> {
                     }).from(source));
         }
-        if (this.purges.size() == KEPT) {
-            this.purges.removeFirst();
-        }
-        this.purges.addLast(new Purge(gameTime, new Vec2(mob.getX(), mob.getY()), lifted, missed));
+        List<Purge> kept = new ArrayList<>(this.purges.subList(this.purges.size() == KEPT ? 1 : 0, this.purges.size()));
+        kept.add(new Purge(gameTime, new Vec2(mob.getX(), mob.getY()), lifted, missed));
+        this.purges = List.copyOf(kept);
     }
 
     /** The last of them, the oldest first. */
     public List<Purge> all() {
-        return List.copyOf(this.purges);
+        return this.purges;
     }
 }

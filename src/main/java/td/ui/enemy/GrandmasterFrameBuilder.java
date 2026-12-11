@@ -24,6 +24,7 @@ import td.ui.render.Ledger;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
@@ -52,8 +53,6 @@ final class GrandmasterFrameBuilder implements BossBody {
     private static final float KNIGHTS_RISE = 0.82f;
     private static final float KNIGHTS_RING_CELLS = 1.25f;
     private static final float KNIGHT_CELLS = 0.85f;
-    private static final int FIRST_KNIGHTS = 3;
-    private static final int LAST_KNIGHTS = 5;
     private static final float KING_CELLS = 2.6f;
     private static final float CUT_CELLS = 3f;
     /** How strongly the whole board shows in squares in its last phase, and as it falls. */
@@ -199,7 +198,7 @@ final class GrandmasterFrameBuilder implements BossBody {
     /** The knights it is about to send, coming up round it. */
     private void addKnights(List<BossDraw> draws, BossFight fight, float x, float footY) {
         DefinedEnemyMob mob = fight.mob();
-        int knights = fight.isLast() ? LAST_KNIGHTS : FIRST_KNIGHTS;
+        int knights = mob.definition().sentInPlaceIn(mob.appearance().phase().shown());
         for (int i = 0; i < knights; i++) {
             float risen = risen(mob, i, knights);
             if (risen > 0f) {
@@ -213,7 +212,7 @@ final class GrandmasterFrameBuilder implements BossBody {
     /** The squares that come up under each of those. */
     private void addRisingFeet(List<Foot> feet, BossFight fight, float x, float footY) {
         DefinedEnemyMob mob = fight.mob();
-        int knights = fight.isLast() ? LAST_KNIGHTS : FIRST_KNIGHTS;
+        int knights = mob.definition().sentInPlaceIn(mob.appearance().phase().shown());
         for (int i = 0; i < knights; i++) {
             float risen = risen(mob, i, knights);
             if (risen > 0f) {
@@ -266,8 +265,18 @@ final class GrandmasterFrameBuilder implements BossBody {
                 back(fight), stands ? 0f : broken, flash, at.seconds(), at.signAlpha(), behind));
     }
 
-    /** What its shield keeps out: one it came back behind, what hurt its knights more; any other, everything. */
+    /**
+     * What its shield keeps out, as the shield on it says: one it came back behind keeps out one type alone. Once
+     * broken it is no longer on the mob, so what flies apart is told by when it went up.
+     */
     private static Against against(BossFight fight) {
+        if (fight.mob().hasEffect(EffectKind.SHIELD)) {
+            Optional<DamageType> only = fight.mob().appearance().shield().only();
+            if (only.isEmpty()) {
+                return Against.ALL;
+            }
+            return only.get() == DamageType.PHYSICAL ? Against.PHYSICAL : Against.MAGIC;
+        }
         MobMoments moments = fight.mob().moments();
         OptionalInt back = moments.ticksSince(Moment.CAME_BACK, fight.gameTime());
         OptionalInt shielded = moments.ticksSinceEffectGained(EffectKind.SHIELD, fight.gameTime());

@@ -1,11 +1,14 @@
 package td.ui.enemy;
 
+import td.enemy.DefinedEnemyMob;
 import td.enemy.MobAppearance;
 import td.enemy.MobMoments;
 import td.ui.enemy.CalderaPoses.Crust;
 import td.util.ThreadConfined;
 
+import java.lang.ref.WeakReference;
 import java.util.Arrays;
+import java.util.Optional;
 
 /**
  * How the Caldera's plates of crust swing: what opens them flings them wide and lets them fall shut under their own
@@ -28,6 +31,12 @@ final class CalderaSwing {
     /** Let go from wider than this, they slam. */
     private static final float SLAMS_FROM = 0.9f;
 
+    /**
+     * The swing last worked out, which the frame build reads again for the rest of its tick: the cold it replays only
+     * changes as a tick runs.
+     */
+    private static volatile Optional<Kept> kept = Optional.empty();
+
     /** By state of the crust, the ticks since it was last that cold or colder. */
     private final int[] since = new int[Crust.values().length];
 
@@ -46,7 +55,18 @@ final class CalderaSwing {
         Arrays.fill(this.since, CalderaPoses.CALM_TICKS);
     }
 
-    static CalderaSwing of(MobAppearance seen) {
+    /** The swing of {@code mob} after tick {@code gameTime}. */
+    static CalderaSwing of(DefinedEnemyMob mob, int gameTime) {
+        Optional<Kept> last = kept;
+        if (last.isPresent() && last.get().tick() == gameTime && last.get().mob().get() == mob) {
+            return last.get().swing();
+        }
+        CalderaSwing swing = of(mob.appearance());
+        kept = Optional.of(new Kept(new WeakReference<>(mob), gameTime, swing));
+        return swing;
+    }
+
+    private static CalderaSwing of(MobAppearance seen) {
         CalderaSwing swing = new CalderaSwing();
         int oldest = MobMoments.TICKS_REMEMBERED - 1;
         // Where they stood before what is remembered is not known: the mean of its first ticks comes near it.
@@ -135,7 +155,7 @@ final class CalderaSwing {
     }
 
     /** The coldest its crust has been of late, as {@link CalderaPoses} has the body. */
-    private Crust worn() {
+    Crust worn() {
         return this.since[Crust.FROZEN.ordinal()] < CalderaPoses.CALM_TICKS ? Crust.FROZEN
                 : this.since[Crust.CHILLED.ordinal()] < CalderaPoses.CALM_TICKS ? Crust.CHILLED : Crust.WARM;
     }
@@ -150,5 +170,8 @@ final class CalderaSwing {
 
     private static float coldIn(Crust state) {
         return state == Crust.WARM ? 0f : 1f;
+    }
+
+    private record Kept(WeakReference<DefinedEnemyMob> mob, int tick, CalderaSwing swing) {
     }
 }

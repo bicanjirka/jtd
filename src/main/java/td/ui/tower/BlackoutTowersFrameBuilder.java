@@ -9,7 +9,6 @@ import td.ui.render.TowerSpriteDraw;
 import td.ui.render.TowerWakeDraw;
 import td.world.GameWorld;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,17 +22,13 @@ final class BlackoutTowersFrameBuilder {
     private BlackoutTowersFrameBuilder() {
     }
 
-    /** Those of {@code world}, which stand as {@code sprites}. */
-    static List<PlacedDraw> build(GameWorld world, List<TowerSpriteDraw> sprites, int gameTime, double interpolationAlpha) {
-        List<PlacedDraw> draws = new ArrayList<>();
-        for (Tower tower : world.towers().all()) {
-            Optional<Blackouts.Light> light = world.towerFreezes().blackouts().lightOf(tower.origin());
-            light.ifPresent(how -> sprites.stream()
-                    .filter(sprite -> sprite.boardX() == tower.getBoardX() && sprite.boardY() == tower.getBoardY())
-                    .findFirst().ifPresent(sprite -> add(draws, sprite, how, world.getBoard().scale(),
-                            gameTime + (float) interpolationAlpha - how.since())));
+    /** Adds the dark on {@code tower}, which stands as {@code sprite}, or the light that wakes it, if a blackout reached it. */
+    static void add(GameWorld world, Tower tower, TowerSpriteDraw sprite, int gameTime, double interpolationAlpha,
+            List<PlacedDraw> draws) {
+        Optional<Blackouts.Light> light = world.towerFreezes().blackouts().lightOf(tower.origin());
+        if (light.isPresent()) {
+            add(draws, sprite, light.get(), world.getBoard().scale(), gameTime + (float) interpolationAlpha - light.get().since());
         }
-        return draws;
     }
 
     private static void add(List<PlacedDraw> draws, TowerSpriteDraw sprite, Blackouts.Light light, float cell, float since) {

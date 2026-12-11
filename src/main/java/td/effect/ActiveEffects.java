@@ -192,8 +192,7 @@ public final class ActiveEffects {
         if (!this.has(EffectKind.SHIELD)) {
             return ShieldGauge.none();
         }
-        Effect shield = this.active.get(EffectKind.SHIELD);
-        return new ShieldGauge(DamageUnits.inPoints(shield.shieldRemaining()), DamageUnits.inPoints(shield.shieldMax()));
+        return ShieldGauge.of(this.active.get(EffectKind.SHIELD));
     }
 
     public boolean has(EffectKind kind) {

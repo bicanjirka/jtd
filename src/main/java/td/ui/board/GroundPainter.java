@@ -68,11 +68,6 @@ public final class GroundPainter {
 
     /** What lies on the ground in its picture: the settled towers' shadows, over what a boss's fight has made of it. */
     record Laying(List<TowerShadowDraw> shadows, BoardMood mood) {
-
-        /** On a board in its own light. */
-        static Laying of(List<TowerShadowDraw> shadows) {
-            return new Laying(shadows, BoardMood.calm());
-        }
     }
 
     private record Painted(Layout layout, BufferedImage image) {

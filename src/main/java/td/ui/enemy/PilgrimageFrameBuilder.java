@@ -23,6 +23,7 @@ import td.util.TickRate;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Describes the march the Pilgrimage leads: the train of its cloak on the road behind it, a lamp on it for each death
@@ -80,7 +81,7 @@ final class PilgrimageFrameBuilder implements BossBody {
         draws.add(this.train(fight, worn, at));
         draws.add(new PilgrimageLightsDraw(this.lights(fight, Float.MAX_VALUE), true));
         float bare = fight.since(Moment.CALLED_FELL, BARE_TICKS) / BARE_TICKS;
-        if (worn.bare() && mob.appearance().called().killed() == PilgrimagePoses.LAMPS && bare >= 0f && bare < 1f) {
+        if (worn.bare() && mob.appearance().called().killed() == PilgrimagePoses.faith(mob) && bare >= 0f && bare < 1f) {
             draws.add(this.piece(Piece.BARE, fight, new Vec2(at.x(), footY), BARE_CELLS, bare, at.seconds()));
         }
         return draws;
@@ -115,7 +116,7 @@ final class PilgrimageFrameBuilder implements BossBody {
             draws.add(new PilgrimageLightsDraw(this.lights(fight, out), false));
         }
         draws.add(this.piece(Piece.EMPTIES, fight, new Vec2(x, footY), EMPTY_CELLS, gone, seconds));
-        draws.add(new PilgrimageLanternsDraw(this.road(fight, 0f, 0f, 0f).course(), gone));
+        draws.add(new PilgrimageLanternsDraw(roadCourse(fight, 0f), gone));
         return draws;
     }
 
@@ -127,7 +128,7 @@ final class PilgrimageFrameBuilder implements BossBody {
         float length = worn.stage() == PilgrimagePoses.ALONE ? ALONE_CELLS
                 : ALONE_CELLS + (TRAIN_CELLS - ALONE_CELLS) * (unfurls ? (float) Easing.out(turned) : 1f);
         float lost = fight.since(Moment.CALLED_FELL, LOST_TICKS) / LOST_TICKS;
-        return new PilgrimageTrainDraw(this.course(fight, length), WIDE_CELLS * cell, PilgrimagePoses.lampsLit(fight.mob()), lost < 0f || fight.mob().appearance().called().killed() > PilgrimagePoses.LAMPS ? 1f : lost,
+        return new PilgrimageTrainDraw(this.course(fight, length), WIDE_CELLS * cell, PilgrimagePoses.lampsLit(fight.mob()), lost < 0f || fight.mob().appearance().called().killed() > PilgrimagePoses.faith(fight.mob()) ? 1f : lost,
                 lit, tollAge(fight) < 0f ? -1f : tollAge(fight) * 3f, worn.stage() == PilgrimagePoses.LAST_MILE ? 1f : 0.35f, at.seconds(),
                 at.signAlpha());
     }
@@ -148,6 +149,10 @@ final class PilgrimageFrameBuilder implements BossBody {
 
     /** Its road, but for the {@code gone} share of it nearest its foot. */
     private PilgrimageRoadDraw road(BossFight fight, float gone, float cells, float strength) {
+        return new PilgrimageRoadDraw(roadCourse(fight, gone), cells * fight.mob().cellSize(), strength);
+    }
+
+    private static List<Vec2> roadCourse(BossFight fight, float gone) {
         MobAppearance seen = fight.mob().appearance();
         float cell = fight.mob().cellSize();
         double walked = seen.walked(1.0);
@@ -156,12 +161,13 @@ final class PilgrimageFrameBuilder implements BossBody {
             course.add(seen.stoodBack(back));
         }
         course.add(seen.stoodBack(walked));
-        return new PilgrimageRoadDraw(course, cells * cell, strength);
+        return course;
     }
 
     /** How long ago its bell was last tolled for another pilgrim, 0 to 1; a negative number if it was not. */
     private static float tollAge(BossFight fight) {
-        int cast = fight.mob().moments().lastAbilityCast().map(AbilityCast::tick).orElse(-TOLL_TICKS);
+        Optional<AbilityCast> last = fight.mob().moments().lastAbilityCast();
+        int cast = last.isPresent() ? last.get().tick() : -TOLL_TICKS;
         float since = fight.gameTime() - cast + fight.into();
         return since < TOLL_TICKS ? since / TOLL_TICKS : -1f;
     }
@@ -227,7 +233,7 @@ final class PilgrimageFrameBuilder implements BossBody {
     private void addSnaps(List<BossDraw> draws, BossFight fight, EnemyStatusSpot at) {
         for (DefinedEnemyMob pilgrim : fight.mob().appearance().calledBodies()) {
             if (pilgrim.wasKilled()) {
-                float since = new BossFight(pilgrim, fight.look(), fight.gameTime(), fight.into()).since(Moment.DEATH, SNAPS_TICKS - 1);
+                float since = fight.since(pilgrim, Moment.DEATH, SNAPS_TICKS - 1);
                 if (since >= 0f) {
                     draws.add(new PilgrimageDraw(Piece.THREAD, (float) pilgrim.getX(), (float) pilgrim.getY(), fight.mob().cellSize(), at.x(),
                             at.middle() - (float) (BoardProjection.LIFT * fight.mob().getBodyScale()), since / SNAPS_TICKS, at.seconds()));

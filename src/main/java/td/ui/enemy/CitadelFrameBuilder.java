@@ -4,6 +4,7 @@ import td.effect.EffectKind;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.MobMoments.Moment;
 import td.enemy.MobPhase;
+import td.enemy.RampartsTrait;
 import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
 import td.ui.render.BossDebrisDraw;
@@ -132,7 +133,7 @@ final class CitadelFrameBuilder implements BossBody {
         if (mob.hasEffect(EffectKind.DAZED) && !shielded && shown > 0) {
             draws.add(side.ring(at, shown, Kind.RUIN, RUIN_LEFT, 1f, 0f, 0f));
         }
-        if (!shielded && !mob.hasEffect(EffectKind.DAZED) && !mob.hasEffect(EffectKind.FREEZE)) {
+        if (!shielded && mob.stats().works(RampartsTrait.class)) {
             draws.add(side.ring(at, 0, Kind.RAMPART, 1f, 1f, 0f, 0f));
         }
         int first = phase.shieldedSince();

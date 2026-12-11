@@ -1,5 +1,6 @@
 package td.ui.enemy;
 
+import td.enemy.CutAttackersRule;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.MobAppearance;
 import td.path.PathPose;
@@ -12,7 +13,7 @@ import td.util.TickRate;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.IntFunction;
+import java.util.Optional;
 
 /**
  * Places the Untouchable's doubles, each a man on a way of his own: the lane's, moved aside on the board and never
@@ -21,8 +22,7 @@ import java.util.function.IntFunction;
  */
 final class UntouchableSeconds {
 
-    /** A double for this much agility. */
-    private static final float AGILITY_EACH = 100f;
+    /** As many as the art has room for; its fight may cut off no more towers than there are of them. */
     private static final Man[] MEN = {
         new Man(new Vec2(0.95, 0.95), 0.2, 14, 0.4),
         new Man(new Vec2(-1.0, -0.9), 0.3, 18, -0.6),
@@ -100,9 +100,10 @@ final class UntouchableSeconds {
         this.boss = boss;
     }
 
-    /** How many doubles it has the agility for, and what share of the next. */
+    /** How many doubles it has the agility for, and what share of the next: one for each tower its Cut would take. */
     static float agile(DefinedEnemyMob mob) {
-        return Math.clamp(mob.stats().value(EnemyStat.AGILITY) / AGILITY_EACH, 0f, MEN.length);
+        Optional<CutAttackersRule> cut = mob.definition().fight().mechanic(CutAttackersRule.class);
+        return cut.isPresent() ? Math.min(cut.get().towersFor(mob.stats().value(EnemyStat.AGILITY)), MEN.length) : 0f;
     }
 
     /** Them round the boss, drawn in as it gathers itself for a phase and flung out again as it breaks into it. */
@@ -110,33 +111,37 @@ final class UntouchableSeconds {
         double gathered = BossFight.gathered(this.mob);
         // In play they have had no time to be drawn in, so they go on as they were.
         double broken = this.mob.appearance().phase().brokeInPlay() ? 1 : fight.broken();
-        return this.each(i -> {
-            Step step = this.step(MEN[i]);
-            return gathered >= 1 && broken >= 1 ? step : this.turned(step, gathered, broken);
-        });
-    }
-
-    /** Them {@code share} of the way into the boss as it falls. */
-    List<Second> joining(float share) {
-        return this.each(i -> {
-            Step step = this.step(MEN[i]);
-            Vec2 to = this.stands();
-            return step.facing(between(step.heading(), bearing(step.at(), to), share / FACED)).towards(to, Easing.inOut(FACED / 2, 1, share), true);
-        });
-    }
-
-    private List<Second> each(IntFunction<Step> steps) {
         float agile = agile(this.mob);
         List<Second> seconds = new ArrayList<>();
         for (int i = MEN.length - 1; i >= 0; i--) {
             float drawn = Math.min(1f, agile - i);
             if (drawn > 0f) {
-                Step step = steps.apply(i);
-                float lunge = drawn >= 1f ? (float) step.lunge() : 0f;
-                seconds.add(new Second(this.drawn(step, i, lunge > 0f), drawn, lunge));
+                Step step = this.step(MEN[i]);
+                this.add(seconds, i, gathered >= 1 && broken >= 1 ? step : this.turned(step, gathered, broken), drawn);
             }
         }
         return seconds;
+    }
+
+    /** Them {@code share} of the way into the boss as it falls. */
+    List<Second> joining(float share) {
+        float agile = agile(this.mob);
+        List<Second> seconds = new ArrayList<>();
+        for (int i = MEN.length - 1; i >= 0; i--) {
+            float drawn = Math.min(1f, agile - i);
+            if (drawn > 0f) {
+                Step step = this.step(MEN[i]);
+                Vec2 to = this.stands();
+                this.add(seconds, i, step.facing(between(step.heading(), bearing(step.at(), to), share / FACED))
+                        .towards(to, Easing.inOut(FACED / 2, 1, share), true), drawn);
+            }
+        }
+        return seconds;
+    }
+
+    private void add(List<Second> seconds, int i, Step step, float drawn) {
+        float lunge = drawn >= 1f ? (float) step.lunge() : 0f;
+        seconds.add(new Second(this.drawn(step, i, lunge > 0f), drawn, lunge));
     }
 
     private Step turned(Step step, double gathered, double broken) {

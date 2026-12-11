@@ -5,6 +5,7 @@ import td.board.BoardMood;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
 import td.enemy.PhaseTurn;
+import td.ui.paint.MomentLength;
 import td.ui.render.BoardDark;
 import td.util.ThreadConfined;
 
@@ -18,7 +19,7 @@ import java.util.Optional;
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 final class BoardDarkClock {
 
-    private static final double DARKEN_SECONDS = 1.2;
+    private static final double DARKEN_SECONDS = MomentLength.SLOW.seconds();
     private static final double LIGHTEN_SECONDS = 1.8;
 
     private Optional<BoardGround> over = Optional.empty();
@@ -55,7 +56,7 @@ final class BoardDarkClock {
 
     /** The dark over {@code ground} at {@code nowSeconds}; a ground seen for the first time is in its mood at once. */
     BoardDark next(BoardMood mood, BoardGround ground, double nowSeconds) {
-        if (this.over.filter(ground::equals).isEmpty()) {
+        if (this.over.isEmpty() || !this.over.get().equals(ground)) {
             this.over = Optional.of(ground);
             this.dark = BoardDark.settled(mood);
         } else if (!this.dark.isSettled()) {

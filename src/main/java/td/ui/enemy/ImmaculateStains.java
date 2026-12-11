@@ -5,6 +5,7 @@ import td.enemy.MobMoments;
 import td.enemy.MobPurges.Purge;
 import td.term.Side;
 import td.ui.paint.Easing;
+import td.ui.paint.MomentLength;
 import td.ui.render.MarkerLook;
 
 import java.util.Arrays;
@@ -21,12 +22,12 @@ import java.util.OptionalInt;
  */
 record ImmaculateStains(Map<EffectKind, Float> depths, List<Purge> lastPurge) {
 
-    private static final float SOAKS_TICKS = 4f;
+    private static final float SOAKS_TICKS = MomentLength.BLINK.ticks();
     private static final float HOLDS_TICKS = 7f;
     private static final float DRY_TICKS = 18f;
     /** After a purge, when what it washed off may stain again, and when that shows in full. */
     private static final float CLEAN_TICKS = 13f;
-    private static final float SOAKED_AGAIN_TICKS = 20f;
+    private static final float SOAKED_AGAIN_TICKS = 2 * MomentLength.BEAT.ticks();
     /** The kinds in the order they take their petals; those a ring apart may share one, so they seldom meet. */
     private static final List<EffectKind> PLACES = places();
 
@@ -95,12 +96,12 @@ record ImmaculateStains(Map<EffectKind, Float> depths, List<Purge> lastPurge) {
     Dye[] over(int rings) {
         Dye[] dyes = new Dye[rings * ImmaculateLotus.RING];
         Arrays.fill(dyes, Dye.NONE);
-        this.depths.forEach((kind, depth) -> {
-            int petal = ImmaculateLotus.petalOf(kind, rings);
-            if (depth > dyes[petal].depth()) {
-                dyes[petal] = new Dye(Optional.of(EnemyFrameBuilder.markerLookFor(kind)), depth);
+        for (Map.Entry<EffectKind, Float> stain : this.depths.entrySet()) {
+            int petal = ImmaculateLotus.petalOf(stain.getKey(), rings);
+            if (stain.getValue() > dyes[petal].depth()) {
+                dyes[petal] = new Dye(Optional.of(EnemyFrameBuilder.markerLookFor(stain.getKey())), stain.getValue());
             }
-        });
+        }
         return dyes;
     }
 

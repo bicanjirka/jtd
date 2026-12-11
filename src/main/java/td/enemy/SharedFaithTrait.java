@@ -11,6 +11,11 @@ import java.util.Set;
 /** {@code perFallen} less armor and magic resist for each body it called that was killed, {@code most} at most. */
 public record SharedFaithTrait(float perFallen, float most) implements Trait {
 
+    /** How many of the bodies it called must be killed before it has nothing left to take. */
+    public int fallenToStrip() {
+        return (int) Math.ceil(this.most / this.perFallen);
+    }
+
     @Override
     public StatModifiers<EnemyStat> modifiers(TraitContext context) {
         StatModifier less = StatModifier.flat(-Math.min(this.most, this.perFallen * context.calledFallen()));

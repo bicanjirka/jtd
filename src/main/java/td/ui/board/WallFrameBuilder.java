@@ -68,12 +68,22 @@ final class WallFrameBuilder {
         KERB
     }
 
-    static WallsDraw build(LoadedLevel level, int gameTime, double interpolationAlpha, double animationSeconds) {
-        if (level.paths().stream().allMatch(path -> path.lane().shortcuts().isEmpty())) {
-            return new WallsDraw(WallPlan.none(), List.of());
+    /** The walls of the level {@code lanes} were sketched of, as they stand at {@code gameTime}. */
+    static WallsDraw build(LaneSketch lanes, int gameTime, double interpolationAlpha, double animationSeconds) {
+        if (lanes.standing().isEmpty()) {
+            return new WallsDraw(lanes.walls(), List.of());
         }
-        return new WallsDraw(new WallFrameBuilder(level).plan(),
-                cracks(level, gameTime + interpolationAlpha, animationSeconds));
+        return new WallsDraw(lanes.walls(), cracks(lanes.standing(), gameTime + interpolationAlpha, animationSeconds));
+    }
+
+    /** What of {@code level}'s walls lies in the ground's kept picture; none where its lanes have no walls. */
+    static WallPlan plan(LoadedLevel level) {
+        for (PathRuntime path : level.paths()) {
+            if (!path.lane().shortcuts().isEmpty()) {
+                return new WallFrameBuilder(level).plan();
+            }
+        }
+        return WallPlan.none();
     }
 
     private WallPlan plan() {
@@ -204,8 +214,7 @@ final class WallFrameBuilder {
         return free;
     }
 
-    private static List<CrackDraw> cracks(LoadedLevel level, double tick, double seconds) {
-        List<Shortcut> standing = level.paths().stream().flatMap(path -> path.lane().standing().stream()).toList();
+    private static List<CrackDraw> cracks(List<Shortcut> standing, double tick, double seconds) {
         List<CrackDraw> cracks = new ArrayList<>();
         for (int i = 0; i < standing.size(); i++) {
             Shortcut shortcut = standing.get(i);

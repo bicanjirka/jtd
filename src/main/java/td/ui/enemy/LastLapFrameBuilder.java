@@ -31,7 +31,7 @@ import java.util.Optional;
  */
 final class LastLapFrameBuilder implements BossBody {
 
-    private static final double HOT_TICKS = 16;
+    private static final double HOT_TICKS = MomentLength.LONG.ticks();
     private static final float SCARF_CELLS = 0.9f;
     private static final float SCARF_MARK_CELLS = 0.3f;
     private static final int SCARF_POINTS = 16;
@@ -67,12 +67,17 @@ final class LastLapFrameBuilder implements BossBody {
         MobAppearance seen = fight.mob().appearance();
         EnemyBodyDraw body = EnemyBodyFrameBuilder.drawn(EnemyLook.LAST_LAP, fight.mob(), at.x(), footY, seen.headingRadians(),
                 fight.mob().getBodyScale(), 0f, fight.into());
-        seen.course().ifPresent(course -> addLost(draws, fight, course));
+        Optional<ArcLengthPath> course = seen.course();
+        if (course.isPresent()) {
+            addLost(draws, fight, course.get());
+        }
         if (seen.errand().isAway()) {
             addLine(draws, fight);
             return draws;
         }
-        seen.course().ifPresent(course -> addShadow(draws, fight, at, course));
+        if (course.isPresent()) {
+            addShadow(draws, fight, at, course.get());
+        }
         addBurst(draws, Piece.CAUGHT, fight, Moment.SHADOW_CAUGHT, body);
         float hurt = fight.since(Moment.TENTH_LOST, BURST_TICKS);
         if (hurt >= 0f) {
@@ -86,8 +91,8 @@ final class LastLapFrameBuilder implements BossBody {
     @Override
     public List<BossDraw> fallen(BossFight fight, float x, float footY) {
         float share = fight.fallen(FALL_TICKS);
-        return share < 0f ? List.of() : fight.mob().appearance().course().map(course -> fallen(fight, course, share, x, footY))
-                .orElse(List.of());
+        Optional<ArcLengthPath> course = fight.mob().appearance().course();
+        return share < 0f || course.isEmpty() ? List.of() : fallen(fight, course.get(), share, x, footY);
     }
 
     private static List<BossDraw> fallen(BossFight fight, ArcLengthPath course, float share, float x, float footY) {
@@ -120,7 +125,8 @@ final class LastLapFrameBuilder implements BossBody {
             add(draws, line(fight, 0, Double.MAX_VALUE), heat, true);
             return;
         }
-        double lap = fight.mob().appearance().course().map(course -> lapOf(course, 0)).orElse(0.0);
+        Optional<ArcLengthPath> course = fight.mob().appearance().course();
+        double lap = course.isPresent() ? lapOf(course.get(), 0) : 0.0;
         add(draws, line(fight, caught * lap, Double.MAX_VALUE), heat - 1, true);
         add(draws, line(fight, 0, caught * lap), heat, true);
         add(draws, line(fight, caught * lap - fight.mob().cellSize(), caught * lap), heat + 1, false);
@@ -155,8 +161,12 @@ final class LastLapFrameBuilder implements BossBody {
 
     /** The stretches of its line between two distances into its lap, in pixels. */
     private static List<List<Vec2>> line(BossFight fight, double from, double to) {
-        return fight.mob().appearance().course().flatMap(course -> fight.mob().appearance().mechanic(RunTrail.class)
-                .map(trail -> line(fight, course, trail, from, to))).orElse(List.of());
+        Optional<ArcLengthPath> course = fight.mob().appearance().course();
+        if (course.isEmpty()) {
+            return List.of();
+        }
+        Optional<RunTrail> trail = fight.mob().appearance().mechanic(RunTrail.class);
+        return trail.isPresent() ? line(fight, course.get(), trail.get(), from, to) : List.of();
     }
 
     private static List<List<Vec2>> line(BossFight fight, ArcLengthPath course, RunTrail trail, double from, double to) {
@@ -212,7 +222,8 @@ final class LastLapFrameBuilder implements BossBody {
     }
 
     private static void addShadow(List<BossDraw> draws, BossFight fight, EnemyStatusSpot at, ArcLengthPath course) {
-        Optional<RunShadow.Run> run = fight.mob().appearance().mechanic(RunShadow.class).flatMap(RunShadow::run);
+        Optional<RunShadow> shadows = fight.mob().appearance().mechanic(RunShadow.class);
+        Optional<RunShadow.Run> run = shadows.isPresent() ? shadows.get().run() : Optional.empty();
         if (run.isEmpty()) {
             return;
         }

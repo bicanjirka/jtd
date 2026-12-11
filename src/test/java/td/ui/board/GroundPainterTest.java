@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import td.board.BoardGround;
 import td.board.BoardLight;
+import td.board.BoardMood;
 import td.board.GroundMotif;
 import td.cell.CellHighlight;
 import td.fixtures.BoardFixtures;
@@ -196,7 +197,7 @@ class GroundPainterTest {
         GroundPainter.Layout otherLight = GroundPainter.Layout.of(new BoardGround(FLOOR, GroundMotif.NONE, FLOOR,
                 BoardLight.of(0xffffff, 0x400000, 0), 0f), BoardFixtures.SCALE, 192, 192);
         SceneLight light = SceneLight.of(layout.ground().light());
-        int[] first = pixelsOf(this.painter.imageFor(layout, GroundPainter.Laying.of(List.of(shadow)), light, configuration));
+        int[] first = pixelsOf(this.painter.imageFor(layout, laying(List.of(shadow)), light, configuration));
         List<List<TowerShadowDraw>> changes = List.of(
                 List.of(new TowerShadowDraw(shadow.tier() + 1, shadow.centerX(), shadow.centerY(), false)),
                 List.of(new TowerShadowDraw(shadow.tier(), shadow.centerX(), shadow.centerY(), true)),
@@ -204,10 +205,10 @@ class GroundPainterTest {
                 List.of(shadow, new TowerShadowDraw(shadow.tier(), 144, 144, false)));
 
         List<int[]> changed = changes.stream()
-                .map(shadows -> pixelsOf(this.painter.imageFor(layout, GroundPainter.Laying.of(shadows), light, configuration))).toList();
-        int[] relit = pixelsOf(this.painter.imageFor(otherLight, GroundPainter.Laying.of(List.of(shadow)),
+                .map(shadows -> pixelsOf(this.painter.imageFor(layout, laying(shadows), light, configuration))).toList();
+        int[] relit = pixelsOf(this.painter.imageFor(otherLight, laying(List.of(shadow)),
                 SceneLight.of(otherLight.ground().light()), configuration));
-        int[] back = pixelsOf(this.painter.imageFor(layout, GroundPainter.Laying.of(List.of(shadow)), light, configuration));
+        int[] back = pixelsOf(this.painter.imageFor(layout, laying(List.of(shadow)), light, configuration));
 
         assertThat(changed).allSatisfy(pixels -> assertThat(pixels).isNotEqualTo(first));
         assertThat(relit).isNotEqualTo(first);
@@ -226,12 +227,16 @@ class GroundPainterTest {
         List<TowerShadowDraw> row = List.of(at(shadow, 48, false), at(shadow, 80, false), at(shadow, 112, true),
                 at(shadow, 144, false));
         List<TowerShadowDraw> changed = List.of(at(shadow, 48, false), at(shadow, 80, true), at(shadow, 144, false));
-        this.painter.imageFor(layout, GroundPainter.Laying.of(row), light, configuration);
+        this.painter.imageFor(layout, laying(row), light, configuration);
 
-        int[] inPart = pixelsOf(this.painter.imageFor(layout, GroundPainter.Laying.of(changed), light, configuration));
-        int[] whole = pixelsOf(new GroundPainter().imageFor(layout, GroundPainter.Laying.of(changed), light, configuration));
+        int[] inPart = pixelsOf(this.painter.imageFor(layout, laying(changed), light, configuration));
+        int[] whole = pixelsOf(new GroundPainter().imageFor(layout, laying(changed), light, configuration));
 
         assertThat(inPart).isEqualTo(whole);
+    }
+
+    private static GroundPainter.Laying laying(List<TowerShadowDraw> shadows) {
+        return new GroundPainter.Laying(shadows, BoardMood.calm());
     }
 
     private static TowerShadowDraw at(TowerShadowDraw shadow, float x, boolean sanctuary) {

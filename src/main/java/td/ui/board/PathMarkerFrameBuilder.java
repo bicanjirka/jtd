@@ -1,7 +1,6 @@
 package td.ui.board;
 
 import td.path.ArcLengthPath;
-import td.path.Path;
 import td.path.PathColor;
 import td.path.PathPose;
 import td.ui.render.PathMarkerBrightness;
@@ -10,7 +9,6 @@ import td.ui.render.PathMarkerShape;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Describes each path as a dim dash trail tracing its whole course and soft chevrons travelling along it, placed by arc
@@ -35,16 +33,14 @@ final class PathMarkerFrameBuilder {
     private PathMarkerFrameBuilder() {
     }
 
-    static List<PathMarkerDraw> build(Path path, PathColor color, int scale, double animationSeconds) {
-        Optional<ArcLengthPath> arcLengthPath = ArcLengthPath.of(path);
-        if (arcLengthPath.isEmpty()) {
-            return List.of();
-        }
-        ArcLengthPath polyline = arcLengthPath.get();
+    /** The markers of every lane {@code lanes} has, in their order. */
+    static List<PathMarkerDraw> build(LaneSketch lanes, int scale, double animationSeconds) {
         List<PathMarkerDraw> draws = new ArrayList<>();
-        addLayer(draws, polyline, color, scale, STATIC, 0.0, animationSeconds);
-        addLayer(draws, polyline, color, scale, MOVING, animationSeconds * MOVING_CELLS_PER_SECOND * scale,
-                animationSeconds);
+        for (LaneSketch.Course course : lanes.courses()) {
+            addLayer(draws, course.line(), course.color(), scale, STATIC, 0.0, animationSeconds);
+            addLayer(draws, course.line(), course.color(), scale, MOVING, animationSeconds * MOVING_CELLS_PER_SECOND * scale,
+                    animationSeconds);
+        }
         return draws;
     }
 

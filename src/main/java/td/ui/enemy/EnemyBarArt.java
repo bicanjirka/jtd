@@ -13,6 +13,7 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Composite;
 import java.awt.Graphics2D;
+import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
@@ -54,10 +55,20 @@ final class EnemyBarArt {
     private static final float MARK_STROKE = 0.55f;
     private static final float NOTCH_WIDTH = 0.8f;
     private static final float NOTCH_STANDS_OUT = 0.9f;
+    /** A phase dot's radius and its ring's stroke, in board pixels, never smaller on screen than the least. */
+    private static final float DOT_RADIUS = 1.5f;
+    private static final float DOT_LEAST_PIXELS = 2.2f;
+    private static final float DOT_STROKE = 0.55f;
+    private static final float DOT_STROKE_LEAST_PIXELS = 1f;
+    private static final float DOT_GAP = 1.1f;
     static final Color NOTCH = new Color(0xFFD468);
     static final Color EDGE = new Color(0x14161a);
 
     private record Look(EnemyBarLook look, int rgb, Steps steps, EnemyBarsDraw.BarMark mark) {
+    }
+
+    /** The row of phase dots at a radius and stroke, in board pixels. */
+    private record Dots(EnemyBarsDraw.PhaseDots phases, float radius, float stroke) {
     }
 
     /** How wide a bar is and how much of it is filled, each in its own steps, and where it is notched. */
@@ -96,8 +107,47 @@ final class EnemyBarArt {
             if (bar.seal().isPresent()) {
                 EnemySealArt.paint(g2, bar.seal().get(), bars.x() - half + half * 2 * bar.seal().get().at(), bars.x() + half, middle);
             }
+            if (bar.look() == EnemyBarLook.HEALTH && bars.dots().count() > 0) {
+                dots(g2, bars.dots(), bars.x() + half, middle);
+            }
         }
         g2.setComposite(composite);
+    }
+
+    /**
+     * A short row of dots past the health bar's end, one for each phase of the fight: filled for those it has come to,
+     * a ring for those still ahead. Flat and in its own light, like the bar.
+     */
+    private static void dots(Graphics2D g2, EnemyBarsDraw.PhaseDots phases, float barEnd, float middle) {
+        double zoom = Math.max(1e-6, g2.getTransform().getScaleX());
+        float r = (float) Math.max(DOT_RADIUS, DOT_LEAST_PIXELS / zoom);
+        float stroke = (float) Math.max(DOT_STROKE, DOT_STROKE_LEAST_PIXELS / zoom);
+        Dots dots = new Dots(phases, r, stroke);
+        float step = r * 2 + DOT_GAP;
+        float reach = r + stroke;
+        Stamps.paint(g2, dots, barEnd + MARK_GAP + r, middle, -reach, -reach, step * (phases.count() - 1) + reach, reach,
+                g -> drawDots(g, dots, step));
+    }
+
+    private static void drawDots(Graphics2D g, Dots dots, float step) {
+        float r = dots.radius();
+        g.setStroke(new BasicStroke(dots.stroke(), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        for (int i = 0; i < dots.phases().count(); i++) {
+            Ellipse2D.Float dot = new Ellipse2D.Float(i * step - r, -r, r * 2, r * 2);
+            g.setColor(EDGE);
+            g.fill(new Ellipse2D.Float(i * step - r - dots.stroke(), -r - dots.stroke(), (r + dots.stroke()) * 2,
+                    (r + dots.stroke()) * 2));
+            if (i < dots.phases().reached()) {
+                g.setColor(NOTCH);
+                g.fill(dot);
+            } else {
+                Ellipse2D
+.Float ring = new Ellipse2D.Float(i * step - r + dots.stroke() / 2, -r + dots.stroke() / 2,
+                        r * 2 - dots.stroke(), r * 2 - dots.stroke());
+                g.setColor(NOTCH);
+                g.draw(ring);
+            }
+        }
     }
 
     private static float heightOf(EnemyBarLook look) {

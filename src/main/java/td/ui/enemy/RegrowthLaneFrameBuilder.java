@@ -101,7 +101,15 @@ final class RegrowthLaneFrameBuilder {
         if (this.withered > off) {
             return State.DRY;
         }
-        return off < near || this.withered > off - near || this.cords.stream().anyMatch(cord -> cord.runsPast(distance, near))
-                ? State.LIT : State.GROWING;
+        return off < near || this.withered > off - near || this.anyRunsPast(distance, near) ? State.LIT : State.GROWING;
+    }
+
+    private boolean anyRunsPast(double distance, double near) {
+        for (RegrowthCord cord : this.cords) {
+            if (cord.runsPast(distance, near)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

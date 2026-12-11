@@ -30,7 +30,7 @@ final class VigilCandlesArt {
 
     static void paint(Graphics2D g2, VigilCandlesDraw ring) {
         for (int i = 0; i < ring.flames().size(); i++) {
-            double angle = ring.turn() + i * VigilArt.SIXTH;
+            double angle = ring.turn() + i * (EnemyEffects.TAU / ring.flames().size());
             if (Math.sin(angle) < 0 == ring.behind()) {
                 double bob = 0.06 * ring.size() * Math.sin(ring.seconds() * 1.3 + i * 1.7);
                 candle(g2, ring, i, ring.x() + Math.cos(angle) * ring.ring(), ring.y() + Math.sin(angle) * ring.ring() * VigilArt.TILT + bob);

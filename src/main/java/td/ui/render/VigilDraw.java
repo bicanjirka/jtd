@@ -7,8 +7,10 @@ package td.ui.render;
  * @param reach   how far it reaches, in board pixels
  * @param heading the way the Vigil faces, in radians
  * @param share   how far through it is, 0 to 1, or how strong
+ * @param last    whether it shines in the Vigil's last phase, and so in its last light
  */
-public record VigilDraw(Piece piece, float x, float y, float reach, double heading, float share, float seconds, float alpha)
+public record VigilDraw(Piece piece, float x, float y, float reach, double heading, float share, float seconds, float alpha,
+                        boolean last)
         implements VigilBossDraw {
 
     /** What it is, and what its share counts. */

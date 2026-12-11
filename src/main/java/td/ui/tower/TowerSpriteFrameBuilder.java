@@ -55,6 +55,7 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
             .thenComparingDouble(TowerSpriteDraw::centerX);
 
     private final List<TowerSpriteDraw> draws = new ArrayList<>();
+    private final List<PlacedDraw> worn = new ArrayList<>();
     private final GameWorld world;
     private final TowerSelection selection;
     private final int gameTime;
@@ -133,11 +134,19 @@ public final class TowerSpriteFrameBuilder implements TowerVisitor<Void> {
         double heading = scanning
                 ? headingRadians + life.wake() * SCAN_RADIANS * Math.sin(2 * Math.PI * lifeSeconds / SCAN_SECONDS)
                 : headingRadians;
-        this.draws.add(new TowerSpriteDraw(body, tier, pose, tower.getBoardX(),
+        TowerSpriteDraw sprite = new TowerSpriteDraw(body, tier, pose, tower.getBoardX(),
                 tower.getBoardY(), this.selection.isOn(tower), tower.getX(), tower.getY(), tower.getRangeReal(), tower.getMinimumRangeReal(),
                 (float) heading, this.upgradeReady(offered),
                 this.lives.progress(rise.ticksSince(this.gameTime, RISE_TICKS), RISE_TICKS),
-                this.lives.progress(tower.ticksSincePlaced(this.gameTime, SETTLE_TICKS), SETTLE_TICKS), lifeSeconds, life));
+                this.lives.progress(tower.ticksSincePlaced(this.gameTime, SETTLE_TICKS), SETTLE_TICKS), lifeSeconds, life);
+        this.draws.add(sprite);
+        TowerCutFrameBuilder.add(this.world, tower, sprite, this.gameTime, this.interpolationAlpha, this.worn);
+        BlackoutTowersFrameBuilder.add(this.world, tower, sprite, this.gameTime, this.interpolationAlpha, this.worn);
+    }
+
+    /** What enemies have done to the towers, each at its tower: a cut through it, the dark a blackout keeps it in. */
+    public List<PlacedDraw> worn() {
+        return this.worn;
     }
 
     /** Each tower sold, sinking into its footing; one not yet seen by a render pulse has not begun to sink. */

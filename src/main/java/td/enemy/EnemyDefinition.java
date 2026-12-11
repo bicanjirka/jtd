@@ -128,6 +128,26 @@ public record EnemyDefinition(
         return this.abilitySlots.stream().map(IdentifiedAbility::ability).toList();
     }
 
+    /** How many it sends in its place in {@code phase}, the first being 0; none where it sends none. Read with no lambda. */
+    public int sentInPlaceIn(int phase) {
+        for (IdentifiedAbility slot : this.abilitySlots) {
+            if (slot.ability().phases().holds(phase) && slot.ability().action().sendsInPlace() > 0) {
+                return slot.ability().action().sendsInPlace();
+            }
+        }
+        return 0;
+    }
+
+    /** Its trait of {@code type}, the first if it has two. Read with no lambda. */
+    public <T extends TraitTemplate> Optional<T> trait(Class<T> type) {
+        for (IdentifiedTrait slot : this.traitSlots) {
+            if (type.isInstance(slot.template())) {
+                return Optional.of(type.cast(slot.template()));
+            }
+        }
+        return Optional.empty();
+    }
+
     /**
      * The largest radius any ability casts at, with the kind it applies; empty if nothing is cast
      * at a radius. The aura ring is drawn from this, never by walking the abilities.

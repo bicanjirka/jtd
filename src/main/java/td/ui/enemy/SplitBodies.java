@@ -42,19 +42,21 @@ final class SplitBodies {
         if (!breaksApart(mob)) {
             return mob.isDead() && turnShare(mob) < PhaseTurn.BREAK_SHARE;
         }
-        return pieceOf(mob).map(piece -> piece.appearance().phase().isUnborn())
-                .orElseGet(() -> mob.moments().ticksSince(Moment.DEATH, gameTime).isEmpty());
+        Optional<DefinedEnemyMob> piece = pieceOf(mob);
+        return piece.isPresent() ? piece.get().appearance().phase().isUnborn() : mob.moments().ticksSince(Moment.DEATH, gameTime).isEmpty();
     }
 
     /** How far it is through the turn {@code mob} takes, or the one it takes as it breaks apart, 0 to 1; 1 for none. */
     static float turnShare(DefinedEnemyMob mob) {
-        DefinedEnemyMob turning = breaksApart(mob) ? pieceOf(mob).orElse(mob) : mob;
+        Optional<DefinedEnemyMob> piece = breaksApart(mob) ? pieceOf(mob) : Optional.empty();
+        DefinedEnemyMob turning = piece.isPresent() ? piece.get() : mob;
         return turning.appearance().phase().turnShare();
     }
 
     /** Whether {@code mob} turned the game as it broke apart. */
     static boolean turned(DefinedEnemyMob mob, int gameTime) {
-        return pieceOf(mob).filter(piece -> piece.moments().ticksSince(Moment.PHASE_BEGAN, gameTime).isPresent()).isPresent();
+        Optional<DefinedEnemyMob> piece = pieceOf(mob);
+        return piece.isPresent() && piece.get().moments().ticksSince(Moment.PHASE_BEGAN, gameTime).isPresent();
     }
 
     /** The seconds since {@code mob} broke apart. */
@@ -99,16 +101,27 @@ final class SplitBodies {
 
     /** The seconds since {@code mob} broke off another body; none once that one is gone. */
     static Optional<Float> secondsSinceBorn(DefinedEnemyMob mob, int gameTime, float into) {
-        return bodyOf(mob).map(body -> secondsSince(body, gameTime, into));
+        Optional<DefinedEnemyMob> body = bodyOf(mob);
+        return body.isPresent() ? Optional.of(secondsSince(body.get(), gameTime, into)) : Optional.empty();
     }
 
     /** The body {@code mob} broke off. */
     private static Optional<DefinedEnemyMob> bodyOf(DefinedEnemyMob mob) {
-        return mob.appearance().fight().bodies().stream().filter(mob.appearance().fight()::brokeOff).findFirst();
+        for (DefinedEnemyMob body : mob.appearance().fight().bodies()) {
+            if (mob.appearance().fight().brokeOff(body)) {
+                return Optional.of(body);
+            }
+        }
+        return Optional.empty();
     }
 
     /** The first that broke off {@code mob}. */
     private static Optional<DefinedEnemyMob> pieceOf(DefinedEnemyMob mob) {
-        return mob.appearance().fight().bodies().stream().filter(body -> body.appearance().fight().brokeOff(mob)).findFirst();
+        for (DefinedEnemyMob body : mob.appearance().fight().bodies()) {
+            if (body.appearance().fight().brokeOff(mob)) {
+                return Optional.of(body);
+            }
+        }
+        return Optional.empty();
     }
 }

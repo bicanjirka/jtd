@@ -93,7 +93,12 @@ record BossFight(DefinedEnemyMob mob, EnemyLook look, int gameTime, float into) 
 
     /** The ticks since {@code moment}, or a negative number if it was not within {@code ticks}. */
     float since(Moment moment, int ticks) {
-        OptionalInt since = this.mob.moments().ticksSince(moment, this.gameTime);
+        return this.since(this.mob, moment, ticks);
+    }
+
+    /** The same for {@code other}, one of those round the boss, at this frame's time. */
+    float since(DefinedEnemyMob other, Moment moment, int ticks) {
+        OptionalInt since = other.moments().ticksSince(moment, this.gameTime);
         return EnemyMomentFrameBuilder.within(since, ticks) ? since.getAsInt() + this.into : -1f;
     }
 
