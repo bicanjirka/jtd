@@ -4,12 +4,18 @@ import td.effect.EffectKind;
 import td.effect.ShieldGauge;
 import td.enemy.CastWindUp;
 import td.enemy.DefinedEnemyMob;
+import td.enemy.MobAppearance;
+import td.enemy.MobMoments.Moment;
+import td.path.ArcLengthPath;
+import td.path.PathPose;
 import td.path.Vec2;
 import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
 import td.ui.render.BossDraw;
 import td.ui.render.MonolithDraw;
 import td.ui.render.MonolithDraw.Piece;
+import td.ui.render.MonolithMassDraw;
+import td.ui.render.MonolithSeamDraw;
 import td.ui.render.MonolithStonesDraw;
 import td.ui.render.MonolithStonesDraw.Half;
 
@@ -20,7 +26,8 @@ import java.util.Optional;
 /**
  * Describes what the Monolith brings with it: the standing stones that circle it, more in each phase, which burn
  * down one by one with its health or with the shield they rise round it for, and in its last phase stand up as a gate; the rift that opens under it and
- * where it is going; and how the rift takes it back as it falls.
+ * where it is going; the seam it tears along its way, lit cell by cell behind it and wider in each phase; and how the rift
+ * takes it back as it falls, the seam going out behind it and its stones dragged on into the mouth, where they stay.
  */
 final class MonolithFrameBuilder implements BossBody {
 
@@ -37,6 +44,18 @@ final class MonolithFrameBuilder implements BossBody {
     private static final float MAW_CELLS = 0.95f;
     private static final float MAW_OPENS_CELLS = 9f;
     private static final float TAKEN_CELLS = 3f;
+    /** By phase, in cells: how wide the lit part of its seam is torn. */
+    private static final float[] SEAM_WIDTHS = {0.08f, 0.16f, 0.26f};
+    private static final int FOREVER = 1 << 20;
+    /** After it is taken: how long its seam takes to go out, and when, as the rift shuts, its stones are dragged on. */
+    private static final int UNBURN_TICKS = MomentLength.SLOW.ticks();
+    private static final int DRAGGED_AFTER_TICKS = FALL_TICKS * 9 / 10;
+    private static final int DRAG_TICKS = MomentLength.LINGER.ticks();
+    private static final int DRAG_STAGGER_TICKS = MomentLength.SHORT.ticks();
+    /** The masses its stones fall into, wedged in the mouth: across the lane and along it, in cells, and how long each is. */
+    private static final float[][] WEDGE = {{-0.36f, 0.1f, 0.86f}, {0.34f, 0f, 0.78f}, {0f, -0.3f, 0.7f}};
+    /** How wide the mouth stays round them, in cells. */
+    private static final float SEALED_CELLS = 0.8f;
 
     @Override
     public int wears(DefinedEnemyMob mob) {
@@ -48,10 +67,9 @@ final class MonolithFrameBuilder implements BossBody {
         DefinedEnemyMob mob = fight.mob();
         List<BossDraw> draws = new ArrayList<>();
         float cell = mob.cellSize();
-        double ahead = mob.distanceToExit();
-        float near = 1f - (float) Math.min(1, ahead / (MAW_OPENS_CELLS * cell));
-        draws.add(piece(Piece.MAW, fight, at, mob.appearance().stoodBack(-ahead), MAW_CELLS * cell, 0.3f + 0.7f * near));
         int phase = mob.appearance().phase().shown();
+        addSeam(draws, fight, 0f, 1f, at.signAlpha());
+        draws.add(piece(Piece.MAW, fight, at, mob.appearance().stoodBack(-mob.distanceToExit()), MAW_CELLS * cell, opened(mob)));
         draws.add(piece(Piece.VOID, fight, at, new Vec2(at.x(), footY), VOID_CELLS * cell * (0.75f + 0.4f * phase),
                 phase == 0 ? 0.5f : fight.turned()));
         draws.add(stones(fight, at, footY, Half.BEHIND));
@@ -66,11 +84,91 @@ final class MonolithFrameBuilder implements BossBody {
         return draws;
     }
 
+    /**
+     * Its fall: the rift takes it where it stood as its seam goes out from where it began down to it; as the rift shuts,
+     * its stones come out of it as a few masses, dragged on down its course into the mouth, which closes on them.
+     */
     @Override
     public List<BossDraw> fallen(BossFight fight, float x, float footY) {
-        float gone = fight.fallen(FALL_TICKS);
-        return gone < 0f ? List.of() : List.of(new MonolithDraw(Piece.TAKEN, x, footY, TAKEN_CELLS * fight.mob().cellSize(),
-                gone, 0f, true, 1f));
+        float since = fight.since(Moment.DEATH, FOREVER);
+        DefinedEnemyMob mob = fight.mob();
+        Optional<ArcLengthPath> course = mob.appearance().course();
+        if (since < 0f || course.isEmpty()) {
+            return List.of();
+        }
+        ArcLengthPath path = course.get();
+        float cell = mob.cellSize();
+        List<BossDraw> draws = new ArrayList<>();
+        float dragged = dragged(since, WEDGE.length - 1);
+        addSeam(draws, fight, Math.min(1f, since / UNBURN_TICKS), 1f - dragged, 1f);
+        PathPose mouth = path.poseAt(path.totalLength());
+        float open = MAW_CELLS * cell * (0.25f + 0.75f * opened(mob));
+        float sealed = SEALED_CELLS * cell;
+        draws.add(new MonolithDraw(Piece.WEDGED, (float) mouth.position().x(), (float) mouth.position().y(),
+                open + (sealed - open) * (float) Easing.inOut(dragged), dragged, 0f, true, 1f));
+        addMasses(draws, path, path.totalLength() - mob.distanceToExit(), since, cell);
+        if (since < FALL_TICKS) {
+            draws.add(new MonolithDraw(Piece.TAKEN, x, footY, TAKEN_CELLS * cell, since / FALL_TICKS, 0f, true, 1f));
+        }
+        return draws;
+    }
+
+    /** How wide its mouth is open, 0 to 1: wider the nearer it comes. */
+    private static float opened(DefinedEnemyMob mob) {
+        return 0.3f + 0.7f * (1f - (float) Math.min(1, mob.distanceToExit() / (MAW_OPENS_CELLS * mob.cellSize())));
+    }
+
+    /** How far the mass numbered {@code mass} has been dragged {@code since} ticks after it fell, 0 to 1. */
+    private static float dragged(float since, int mass) {
+        return Math.clamp((since - DRAGGED_AFTER_TICKS - mass * DRAG_STAGGER_TICKS) / DRAG_TICKS, 0f, 1f);
+    }
+
+    /** The masses {@code since} ticks after it fell {@code fell} along {@code course}: rising from the rift, dragged, wedged. */
+    private static void addMasses(List<BossDraw> draws, ArcLengthPath course, double fell, float since, float cell) {
+        PathPose mouth = course.poseAt(course.totalLength());
+        double cos = Math.cos(mouth.facingRadians());
+        double sin = Math.sin(mouth.facingRadians());
+        for (int i = 0; i < WEDGE.length; i++) {
+            float t = dragged(since, i);
+            if (t <= 0f) {
+                continue;
+            }
+            float drawn = (float) Easing.inOut(t);
+            Vec2 on = course.poseAt(fell + (course.totalLength() - fell) * drawn).position();
+            // They take their places in the mouth only as they reach it.
+            float across = WEDGE[i][0] * cell * drawn * drawn;
+            float along = WEDGE[i][1] * cell * drawn * drawn;
+            float risen = Math.min(1f, t * 6f);
+            draws.add(new MonolithMassDraw((float) (on.x() - sin * across + cos * along), (float) (on.y() + cos * across + sin * along),
+                    WEDGE[i][2] * cell * risen, (float) mouth.facingRadians() + (1.4f + i) * drawn + i * 2.1f, i, risen));
+        }
+    }
+
+    /**
+     * Its seam along its course: lit from {@code out} of the way it has come down to the end of the cell it stands on,
+     * a hairline {@code hair} plain beyond; none for one that walks no course.
+     */
+    private static void addSeam(List<BossDraw> draws, BossFight fight, float out, float hair, float alpha) {
+        DefinedEnemyMob mob = fight.mob();
+        MobAppearance seen = mob.appearance();
+        Optional<ArcLengthPath> course = seen.course();
+        if (course.isEmpty() || (out >= 1f && hair <= 0f)) {
+            return;
+        }
+        float cell = mob.cellSize();
+        double total = course.get().totalLength();
+        double walked = Math.max(0, total - mob.distanceToExit()) / cell;
+        int cells = (int) Math.floor(walked) + 1;
+        float litTo = (float) Math.min(total, cells * cell);
+        float litFrom = Math.min(litTo, (float) Math.floor(out * cells) * cell);
+        int phase = Math.min(seen.phase().shown(), SEAM_WIDTHS.length - 1);
+        float turned = mob.isDead() ? 1f : (float) Easing.out(fight.turned());
+        float was = SEAM_WIDTHS[Math.max(0, phase - 1)];
+        float width = (was + (SEAM_WIDTHS[phase] - was) * turned) * cell;
+        // The cell it has just stepped onto flares as it lights, and dims as it walks through it.
+        float head = mob.isDead() ? 0f : (float) Math.pow(1 - (walked - Math.floor(walked)), 3);
+        float flare = phase == 0 ? 0f : 1f - turned;
+        draws.add(new MonolithSeamDraw(course.get(), cell, litFrom, litTo, width, head, flare, hair, fight.isLast(), alpha));
     }
 
     private static MonolithDraw piece(Piece piece, BossFight fight, EnemyStatusSpot at, Vec2 where, float reach, float share) {

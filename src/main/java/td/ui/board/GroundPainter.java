@@ -35,6 +35,10 @@ import java.util.Optional;
 public final class GroundPainter {
 
     private static final Stroke MOTIF_STROKE = new BasicStroke(1f);
+    /** In cells: the hole the cracks of a torn ground meet in. */
+    private static final double CRACKS_MOUTH = 0.34;
+    /** The share of the marks round the middle of the board that tear, where a motif tears only here and there. */
+    private static final double TORN_IN_MIDDLE = 0.6;
 
     private GroundShadowLayer shadowLayer = new GroundShadowLayer();
     /** The ground a boss's dark is sweeping in, until it is all there is. */
@@ -71,6 +75,22 @@ public final class GroundPainter {
     }
 
     private record Painted(Layout layout, BufferedImage image) {
+    }
+
+    /** What a boss's fight that opens the ground makes of its motif. */
+    sealed interface Opening {
+
+        /** Its lines torn open, meeting in a hole {@code mouth} cells wide, if any, in the middle of the board. */
+        record Torn(Shape lines, double mouth) implements Opening {
+        }
+
+        /** The motif gone from the floor. */
+        record Washed() implements Opening {
+        }
+
+        /** Nothing: a motif so dense that, lit, it would drown the paths. */
+        record Kept() implements Opening {
+        }
     }
 
     /**
@@ -180,7 +200,7 @@ public final class GroundPainter {
             case NONE -> Marks.lines(new GeneralPath());
             case COMB -> Marks.lines(comb(scale, width, height));
             case RAIN -> Marks.lines(rain(scale, width, height));
-            case DUNES -> Marks.lines(dunes(scale, width, height));
+            case DUNES -> Marks.lines(dunes(scale, width, height, 0));
             case PLATES -> plates(scale, width, height);
             case FISSURES -> Marks.lines(fissures(scale, width, height, 0));
             case FLAGSTONES -> Marks.lines(flagstones(scale, width, height));
@@ -195,14 +215,26 @@ public final class GroundPainter {
     }
 
     /**
-     * The marks of {@code layout}'s motif as a boss's fight opens it, {@code share} of the way; empty for a motif so
-     * dense that, lit, it would drown the paths.
+     * What a boss's fight makes of {@code layout}'s motif as it opens it, {@code share} of the way: the rain stops, the
+     * cracks join up, the plates part at their seams and the ripples turn over.
      */
-    static Optional<Shape> openedMotif(Layout layout, float share) {
+    static Opening opened(Layout layout, float share) {
+        int scale = layout.scale();
         return switch (layout.ground().motif()) {
-            case FISSURES -> Optional.of(fissures(layout.scale(), layout.width(), layout.height(), share));
-            case NONE, COMB, RAIN, DUNES, PLATES, FLAGSTONES -> Optional.empty();
+            case FISSURES -> new Opening.Torn(fissures(scale, layout.width(), layout.height(), share), CRACKS_MOUTH);
+            case PLATES -> new Opening.Torn(seams(scale, layout.width(), layout.height()), 0);
+            case DUNES -> new Opening.Torn(dunes(scale, layout.width(), layout.height(), share), 0);
+            case RAIN -> new Opening.Washed();
+            case NONE, COMB, FLAGSTONES -> new Opening.Kept();
         };
+    }
+
+    /** {@code layout}'s floor, its walls and its air, with no motif on it. */
+    static void paintWashed(Graphics2D g2, Layout layout) {
+        BoardGround ground = layout.ground();
+        BoardGround bare = new BoardGround(ground.floorRgb(), GroundMotif.NONE, ground.motifRgb(), ground.light(), ground.haze());
+        paintGround(g2, new Layout(bare, layout.scale(), layout.width(), layout.height(), layout.zoomX(), layout.zoomY(),
+                layout.walls()));
     }
 
     private static Color halfway(int fromRgb, int toRgb) {
@@ -271,11 +303,14 @@ public final class GroundPainter {
         return p;
     }
 
-    /** Short arched ripples in loose rows, like sand ripple marks, each row's gaps off the last's. */
-    private static GeneralPath dunes(int scale, int width, int height) {
+    /**
+     * Short arched ripples in loose rows, like sand ripple marks, each row's gaps off the last's. Turned at all, by
+     * {@code turned}, 0 to 1, only those that tear are drawn, each turned over that far.
+     */
+    private static GeneralPath dunes(int scale, int width, int height, double turned) {
         GeneralPath p = new GeneralPath();
         float rowStep = scale * 0.6f;
-        float rise = scale * 0.1f;
+        float rise = scale * 0.1f * (float) (1 - 2 * turned);
         int pieces = 6;
         int row = 0;
         for (float y = rowStep / 2f; y < height + rowStep; y += rowStep, row++) {
@@ -284,10 +319,12 @@ public final class GroundPainter {
             while (x < width) {
                 float length = scale * (0.9f + 0.35f * (float) jitter(row, ripple + 1));
                 float dy = scale * 0.08f * (float) jitter(row, ripple + 100);
-                p.moveTo(x, y + dy);
-                for (int i = 1; i <= pieces; i++) {
-                    float t = i / (float) pieces;
-                    p.lineTo(x + length * t, y + dy - rise * (float) Math.sin(Math.PI * t));
+                if (turned == 0 || tears(row, ripple + 300, x + length / 2, y, width, height)) {
+                    p.moveTo(x, y + dy);
+                    for (int i = 1; i <= pieces; i++) {
+                        float t = i / (float) pieces;
+                        p.lineTo(x + length * t, y + dy - rise * (float) Math.sin(Math.PI * t));
+                    }
                 }
                 x += length + scale * (0.45f + 0.3f * (float) jitter(row, ripple + 200));
                 ripple++;
@@ -326,6 +363,46 @@ public final class GroundPainter {
             }
         }
         return new Marks(new GeneralPath(), seams, rivets);
+    }
+
+    /**
+     * The seams that part of the plates', a run along a plate's top or down its left, each in short steps so it can
+     * gape.
+     */
+    private static GeneralPath seams(int scale, int width, int height) {
+        GeneralPath p = new GeneralPath();
+        float plateWidth = scale * 3f;
+        float plateHeight = scale * 2f;
+        int row = 0;
+        for (float y = 0; y < height; y += plateHeight, row++) {
+            int column = 0;
+            for (float x = -plateWidth / 2f * (row % 2); x < width; x += plateWidth, column++) {
+                if (y > 0 && tears(row, 2 * column, x + plateWidth / 2, y, width, height)) {
+                    seam(p, Math.max(0, x), y, Math.min(width, x + plateWidth), y, scale);
+                }
+                if (x > 0 && tears(row, 2 * column + 1, x, y + plateHeight / 2, width, height)) {
+                    seam(p, x, y, x, Math.min(height, y + plateHeight), scale);
+                }
+            }
+        }
+        return p;
+    }
+
+    /**
+     * Whether mark {@code a}, {@code b} of a motif that tears only here and there tears, centred at ({@code x}, {@code
+     * y}): most round the middle of the board, none at its edge, so the light stays a wound and never a grid.
+     */
+    private static boolean tears(int a, int b, float x, float y, int width, int height) {
+        double out = Math.hypot(x - width / 2.0, y - height / 2.0) / Math.hypot(width / 2.0, height / 2.0);
+        return (jitter(a, b) + 1) / 2 < TORN_IN_MIDDLE * (1 - out);
+    }
+
+    private static void seam(GeneralPath p, float fromX, float fromY, float toX, float toY, int scale) {
+        int steps = Math.max(2, Math.round((float) Math.hypot(toX - fromX, toY - fromY) / (scale * 0.4f)));
+        p.moveTo(fromX, fromY);
+        for (int i = 1; i <= steps; i++) {
+            p.lineTo(fromX + (toX - fromX) * i / steps, fromY + (toY - fromY) * i / steps);
+        }
     }
 
     /**

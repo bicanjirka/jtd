@@ -48,10 +48,13 @@ final class BoardDarkClock {
         return this.next(mood, ground, nowSeconds);
     }
 
-    /** The mood {@code mob}'s fight puts the board in, once it has entered and until it falls. */
+    /** The mood {@code mob}'s fight puts the board in once it has entered, and the one it leaves once it has fallen. */
     private static BoardMood moodOf(DefinedEnemyMob mob) {
+        if (mob.isInactive()) {
+            return BoardMood.calm();
+        }
         boolean fallen = mob.isDead() && mob.appearance().phase().turnShare() >= PhaseTurn.BREAK_SHARE;
-        return fallen || mob.isInactive() ? BoardMood.calm() : mob.appearance().phase().mood();
+        return fallen ? mob.definition().fight().left() : mob.appearance().phase().mood();
     }
 
     /** The dark over {@code ground} at {@code nowSeconds}; a ground seen for the first time is in its mood at once. */

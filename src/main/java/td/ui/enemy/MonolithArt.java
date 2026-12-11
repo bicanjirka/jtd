@@ -10,6 +10,8 @@ import td.ui.paint.Stamps;
 import td.ui.render.EnemyLook;
 import td.ui.render.MonolithBossDraw;
 import td.ui.render.MonolithDraw;
+import td.ui.render.MonolithMassDraw;
+import td.ui.render.MonolithSeamDraw;
 import td.ui.render.MonolithStonesDraw;
 import td.ui.render.MonolithStonesDraw.Half;
 import td.util.ThreadConfined;
@@ -72,6 +74,8 @@ final class MonolithArt {
         switch (draw) {
             case MonolithStonesDraw stones -> paintStones(g2, stones, scale);
             case MonolithDraw monolith -> paint(g2, monolith, scale);
+            case MonolithSeamDraw seam -> MonolithSeamArt.paintSeam(g2, seam);
+            case MonolithMassDraw mass -> MonolithSeamArt.paintMass(g2, mass);
         }
     }
 
@@ -80,6 +84,7 @@ final class MonolithArt {
             case VOID -> paintVoid(g2, draw, VOID_TIPS);
             case MAW -> paintVoid(g2, draw, MAW_TIPS);
             case TAKEN -> paintTaken(g2, draw, scale);
+            case WEDGED -> MonolithSeamArt.paintWedged(g2, draw);
         }
     }
 

@@ -19,7 +19,9 @@ public record MonolithDraw(Piece piece, float x, float y, float reach, float sha
         /** The mouth that waits where its path ends, wider the nearer it comes. */
         MAW,
         /** Its end: the rift opens where it stood and takes its stones back. */
-        TAKEN
+        TAKEN,
+        /** The mouth at its path's end once it is taken, closing on what its stones fell into. */
+        WEDGED
     }
 
     @Override

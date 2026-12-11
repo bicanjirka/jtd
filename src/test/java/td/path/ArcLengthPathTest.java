@@ -97,4 +97,53 @@ class ArcLengthPathTest {
         assertThat(path.straightTo(35)).isEqualTo(25);
         assertThat(path.straightTo(40)).isEqualTo(30);
     }
+
+    @Test
+    void crossingsAreHowFarAlongItTheOtherPathCrossesItNearestFirst() {
+        ArcLengthPath path = line(new Vec2(1, 5), new Vec2(21, 5));
+        ArcLengthPath zigzag = line(new Vec2(6, 10), new Vec2(4, 0), new Vec2(2, 10));
+
+        assertThat(path.crossings(zigzag)).satisfiesExactly(
+                along -> assertThat(along).isCloseTo(2, within(1e-9)),
+                along -> assertThat(along).isCloseTo(4, within(1e-9)));
+    }
+
+    @Test
+    void pathsThatNeverMeetDoNotCross() {
+        ArcLengthPath path = line(new Vec2(0, 5), new Vec2(20, 5));
+
+        assertThat(path.crossings(line(new Vec2(0, 6), new Vec2(20, 6)))).isEmpty();
+        assertThat(path.crossings(line(new Vec2(21, 0), new Vec2(21, 10)))).isEmpty();
+    }
+
+    @Test
+    void aCornerOrAnEndThatMeetsItMeetsItOnce() {
+        ArcLengthPath path = line(new Vec2(0, 5), new Vec2(10, 5));
+
+        assertThat(path.crossings(line(new Vec2(0, 0), new Vec2(5, 5), new Vec2(10, 0)))).containsExactly(5.0);
+        assertThat(path.crossings(line(new Vec2(5, 0), new Vec2(5, 5), new Vec2(8, 10)))).containsExactly(5.0);
+        assertThat(path.crossings(line(new Vec2(5, 0), new Vec2(5, 5)))).containsExactly(5.0);
+        assertThat(line(new Vec2(5, 0), new Vec2(5, 5), new Vec2(8, 10)).crossings(path)).containsExactly(5.0);
+    }
+
+    @Test
+    void aStretchTwoPathsShareMeetsOnceWhereItBegins() {
+        ArcLengthPath path = line(new Vec2(0, 5), new Vec2(10, 5), new Vec2(20, 5));
+
+        assertThat(path.crossings(line(new Vec2(3, 0), new Vec2(3, 5), new Vec2(12, 5), new Vec2(12, 10))))
+                .containsExactly(3.0);
+    }
+
+    @Test
+    void theStepBetweenTwoPiecesCrossesNothing() {
+        ArcLengthPath stitched = ArcLengthPath.stitched(List.of(
+                new ArcLengthPath.Stretch(line(new Vec2(0, 0), new Vec2(0, 10)), 0, 4),
+                ArcLengthPath.Stretch.whole(line(new Vec2(5, 10), new Vec2(5, 20)))));
+
+        assertThat(stitched.crossings(line(new Vec2(-10, 7), new Vec2(20, 7)))).isEmpty();
+    }
+
+    private static ArcLengthPath line(Vec2... points) {
+        return ArcLengthPath.of(new Path(List.of(points))).orElseThrow();
+    }
 }

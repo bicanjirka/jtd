@@ -3,6 +3,7 @@ package td.path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalDouble;
 
 /**
  * A {@link Path} with the cumulative distance to each point, so any distance along it resolves to
@@ -13,6 +14,8 @@ public final class ArcLengthPath {
 
     /** How far apart, in radians, two facings may be and still be one. */
     private static final double STRAIGHT = 1e-6;
+    /** How near, in cells, two paths come and still meet. */
+    private static final double MEETS = 1e-9;
 
     private final double[] xs;
     private final double[] ys;
@@ -222,6 +225,71 @@ public final class ArcLengthPath {
 
     private double facingOf(int segment) {
         return Math.atan2(this.ys[segment + 1] - this.ys[segment], this.xs[segment + 1] - this.xs[segment]);
+    }
+
+    /**
+     * How far along it each place is where {@code other} crosses or touches it, the nearest first. Where the two meet
+     * and do not part, at a corner of one that only touches the other or along a stretch they share, they meet once,
+     * where they first do. The step between two pieces is no part of either.
+     */
+    public List<Double> crossings(ArcLengthPath other) {
+        List<Double> meetings = new ArrayList<>();
+        for (int i = 0; i < this.cumulative.length - 1; i++) {
+            for (int j = 0; j < other.cumulative.length - 1; j++) {
+                OptionalDouble meeting = this.cumulative[i + 1] > this.cumulative[i] && other.cumulative[j + 1] > other.cumulative[j]
+                        ? this.meeting(i, other, j) : OptionalDouble.empty();
+                if (meeting.isPresent()) {
+                    meetings.add(lerp(this.cumulative[i], this.cumulative[i + 1], meeting.getAsDouble()));
+                }
+            }
+        }
+        meetings.sort(null);
+        List<Double> crossings = new ArrayList<>();
+        double before = Double.NaN;
+        for (double along : meetings) {
+            if (Double.isNaN(before) || !this.staysOn(other, before, along)) {
+                crossings.add(along);
+            }
+            before = along;
+        }
+        return List.copyOf(crossings);
+    }
+
+    /** Whether it runs on {@code other} all the way from {@code from} to {@code to}, two places they meet. */
+    private boolean staysOn(ArcLengthPath other, double from, double to) {
+        Vec2 between = this.poseAt((from + to) / 2).position();
+        return to - from < MEETS || other.nearest(between.x(), between.y()).distance() < MEETS;
+    }
+
+    /** How far along its segment {@code i}, 0 to 1, it first meets segment {@code j} of {@code other}, if they meet. */
+    private OptionalDouble meeting(int i, ArcLengthPath other, int j) {
+        double ax = this.xs[i];
+        double ay = this.ys[i];
+        double dx = this.xs[i + 1] - ax;
+        double dy = this.ys[i + 1] - ay;
+        double ox = other.xs[j] - ax;
+        double oy = other.ys[j] - ay;
+        double ex = other.xs[j + 1] - other.xs[j];
+        double ey = other.ys[j + 1] - other.ys[j];
+        double across = dx * ey - dy * ex;
+        double off = ox * dy - oy * dx;
+        if (Math.abs(across) < MEETS * Math.hypot(dx, dy) * Math.hypot(ex, ey)) {
+            return Math.abs(off) < MEETS * Math.hypot(dx, dy) ? this.overlap(dx, dy, ox, oy, ex, ey) : OptionalDouble.empty();
+        }
+        double t = (ox * ey - oy * ex) / across;
+        double u = off / across;
+        boolean on = t > -MEETS && t < 1 + MEETS && u > -MEETS && u < 1 + MEETS;
+        return on ? OptionalDouble.of(Math.clamp(t, 0.0, 1.0)) : OptionalDouble.empty();
+    }
+
+    /** Where a segment from the origin along ({@code dx}, {@code dy}) first shares a point with one in line with it. */
+    private static OptionalDouble overlap(double dx, double dy, double ox, double oy, double ex, double ey) {
+        double length2 = dx * dx + dy * dy;
+        double start = (ox * dx + oy * dy) / length2;
+        double end = ((ox + ex) * dx + (oy + ey) * dy) / length2;
+        double first = Math.max(0.0, Math.min(start, end));
+        return first <= Math.min(1.0, Math.max(start, end)) + MEETS ? OptionalDouble.of(Math.min(first, 1.0))
+                : OptionalDouble.empty();
     }
 
     /** The closest point of a path to somewhere: its distance along the path, and from that somewhere. */

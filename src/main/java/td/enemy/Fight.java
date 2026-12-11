@@ -1,5 +1,7 @@
 package td.enemy;
 
+import td.board.BoardMood;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -10,10 +12,11 @@ import java.util.Optional;
  * @param phases    the phases it fights through
  * @param way       the course it walks from its lane to its exit
  * @param mechanics the rules of its fight that remember, in the order they follow it each tick, no two of a kind
+ * @param left      the mood it leaves the board in once it has fallen, for as long as it lies there
  */
-public record Fight(Optional<BossScore> score, Phases phases, Way way, List<EnemyMechanic> mechanics) {
+public record Fight(Optional<BossScore> score, Phases phases, Way way, List<EnemyMechanic> mechanics, BoardMood left) {
 
-    private static final Fight NONE = new Fight(Optional.empty(), Phases.none(), Way.lane(), List.of());
+    private static final Fight NONE = new Fight(Optional.empty(), Phases.none(), Way.lane(), List.of(), BoardMood.calm());
 
     public Fight {
         mechanics = List.copyOf(mechanics);
@@ -38,18 +41,22 @@ public record Fight(Optional<BossScore> score, Phases phases, Way way, List<Enem
     }
 
     Fight withScore(BossScore score) {
-        return new Fight(Optional.of(score), this.phases, this.way, this.mechanics);
+        return new Fight(Optional.of(score), this.phases, this.way, this.mechanics, this.left);
     }
 
     Fight withPhases(Phases phases) {
-        return new Fight(this.score, phases, this.way, this.mechanics);
+        return new Fight(this.score, phases, this.way, this.mechanics, this.left);
     }
 
     Fight withWay(Way way) {
-        return new Fight(this.score, this.phases, way, this.mechanics);
+        return new Fight(this.score, this.phases, way, this.mechanics, this.left);
     }
 
     Fight withMechanics(List<EnemyMechanic> mechanics) {
-        return new Fight(this.score, this.phases, this.way, mechanics);
+        return new Fight(this.score, this.phases, this.way, mechanics, this.left);
+    }
+
+    Fight withMoodLeft(BoardMood left) {
+        return new Fight(this.score, this.phases, this.way, this.mechanics, left);
     }
 }

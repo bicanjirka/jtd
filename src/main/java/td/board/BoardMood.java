@@ -24,8 +24,9 @@ public record BoardMood(Darkness darkness, boolean groundOpened) {
         return new BoardMood(this.darkness, true);
     }
 
-    /** Of two fights at once, the darker one's mood shows. */
+    /** Of two fights at once, the darker one's mood shows; of two as dark, one that opens the ground. */
     public BoardMood darker(BoardMood other) {
-        return other.darkness.compareTo(this.darkness) > 0 ? other : this;
+        int darker = other.darkness.compareTo(this.darkness);
+        return darker > 0 || darker == 0 && other.groundOpened && !this.groundOpened ? other : this;
     }
 }

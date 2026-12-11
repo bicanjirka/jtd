@@ -30,8 +30,6 @@ final class GroundTears {
     /** In cells: how wide the widest tear gapes, and how wide the light on its rim is. */
     private static final double WIDEST = 0.36;
     private static final float RIM = 0.055f;
-    /** The hole the tears meet in, its radius in cells. */
-    private static final double MOUTH = 0.34;
     /** The light a tear throws on the ground, laid wide and faint first: each lay's width in cells and strength. */
     private static final double GLOW_DETAIL = 0.5;
     private static final float[] GLOW_WIDTHS = {1.6f, 1.36f, 1.14f, 0.94f, 0.76f, 0.6f, 0.46f, 0.34f, 0.24f};
@@ -45,10 +43,13 @@ final class GroundTears {
     private record Spot(double x, double y) {
     }
 
-    /** {@code lines} torn {@code share} of the way open, {@code g2} drawing in the board pixels of {@code layout}. */
-    static void paint(Graphics2D g2, GroundPainter.Layout layout, Shape lines, float share) {
+    /**
+     * {@code lines} torn {@code share} of the way open, meeting in a hole of radius {@code mouth} cells, if any, in the
+     * middle of the board; {@code g2} draws in the board pixels of {@code layout}.
+     */
+    static void paint(Graphics2D g2, GroundPainter.Layout layout, Shape lines, double mouth, float share) {
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        Shape tears = torn(layout, lines, share);
+        Shape tears = torn(layout, lines, mouth, share);
         glow(g2, layout, tears, share);
         rim(g2, layout, tears, RIM * 2 * layout.scale(), share);
         g2.setColor(ColorAlpha.withAlpha(VOID, Math.round(255 * share)));
@@ -79,7 +80,7 @@ final class GroundTears {
         g2.draw(tears);
     }
 
-    private static Shape torn(GroundPainter.Layout layout, Shape lines, float share) {
+    private static Shape torn(GroundPainter.Layout layout, Shape lines, double mouthCells, float share) {
         Area tears = new Area();
         double middleX = layout.width() / 2.0;
         double middleY = layout.height() / 2.0;
@@ -93,8 +94,10 @@ final class GroundTears {
             }
             tears.add(new Area(sliver(run, halves)));
         }
-        double mouth = MOUTH * layout.scale() * share;
-        tears.add(new Area(new Ellipse2D.Double(middleX - mouth, middleY - mouth, mouth * 2, mouth * 2)));
+        double mouth = mouthCells * layout.scale() * share;
+        if (mouth > 0) {
+            tears.add(new Area(new Ellipse2D.Double(middleX - mouth, middleY - mouth, mouth * 2, mouth * 2)));
+        }
         return tears;
     }
 

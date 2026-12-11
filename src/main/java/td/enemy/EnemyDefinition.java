@@ -1,5 +1,6 @@
 package td.enemy;
 
+import td.board.BoardMood;
 import td.damage.DamageMix;
 import td.damage.DamageUnits;
 import td.stat.BaseStats;
@@ -262,6 +263,11 @@ public record EnemyDefinition(
     /** The course it walks, in place of its lane once. */
     public EnemyDefinition withWay(Way way) {
         return this.withFight(this.fight.withWay(way));
+    }
+
+    /** The mood its fight leaves the board in once it has fallen, for as long as it lies there: the level's own, unless set. */
+    public EnemyDefinition withMoodLeft(BoardMood mood) {
+        return this.withFight(this.fight.withMoodLeft(mood));
     }
 
     /** The mechanics of its fight, in the order they follow it each tick, in place of any it had. */

@@ -15,7 +15,8 @@ light has to come back.
 - **The mood is game state, and the only source of dark.** Each `EnemyDefinition` has its `Phases`, each phase its
   `BoardMood`; `MobPhase` follows how one mob's fight stands (its health, its ticks, what it called, where it is) and
   never goes back. The frame build folds the moods of the live
-  mobs to the darkest.
+  mobs to the darkest, of two as dark the one that opens the ground; a fallen boss, while it lies listed, adds the mood
+  its fight leaves (`Fight.left`, the level's own unless set).
 - **The change is kept by the frame build.** `BoardDarkClock`, owned by `BoardRenderer` on the game loop, sweeps a new
   mood out over the old one from where the boss stands, on `animationSeconds`. A sweep begun runs to its end before the
   next begins; a phase that comes quietly (the Landslide's later splits) has no sweep and is dark at once. It remembers the ground it is over: another level's starts in its mood at once.
