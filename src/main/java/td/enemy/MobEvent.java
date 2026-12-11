@@ -72,6 +72,10 @@ public sealed interface MobEvent {
     record CastBroken(AbilityTerm ability, String by) implements MobEvent {
     }
 
+    /** Something befell it at wall {@code wall} of its lane: {@code what} it did there, in a word. */
+    record AtWall(String what, int wall) implements MobEvent {
+    }
+
     /** It spawned these enemies, or hatched into the one. */
     record Spawned(List<Long> ids, boolean hatched) implements MobEvent {
 

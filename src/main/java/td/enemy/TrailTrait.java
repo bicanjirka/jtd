@@ -21,7 +21,7 @@ public record TrailTrait(float faster, float most) implements Trait {
 
     @Override
     public boolean worksIn(TraitContext context) {
-        return context.onTrail();
+        return context.spurred();
     }
 
     @Override

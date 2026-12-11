@@ -2,27 +2,31 @@ package td.level;
 
 import td.board.BoardGround;
 import td.board.BoardLight;
+import td.board.BoardMood;
+import td.board.Darkness;
 import td.board.GroundMotif;
 import td.effect.EffectKind;
-import td.effect.HealTemplate;
 import td.effect.ShieldTemplate;
-import td.effect.SprintTemplate;
 import td.enemy.Ability;
 import td.enemy.AbilityTerm;
 import td.enemy.ApplyEffectAction;
 import td.enemy.BodyArchetype;
 import td.enemy.CastTime;
+import td.enemy.ChargeSpeedTrait;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
-import td.enemy.HealthThresholdTrigger;
 import td.enemy.HurtSpeedTrait;
 import td.enemy.IdentifiedTrait;
 import td.enemy.ImmunityTrait;
 import td.enemy.OnceTrigger;
 import td.enemy.PeriodicTrigger;
+import td.enemy.PhaseSpan;
+import td.enemy.PhasedTrait;
+import td.enemy.Phases;
 import td.enemy.Rank;
 import td.enemy.RankedEnemy;
 import td.enemy.SelfTarget;
+import td.enemy.WallChargeRule;
 import td.path.PathColor;
 import td.path.Point;
 import td.stat.DisruptionAura;
@@ -77,26 +81,25 @@ final class LabyrinthLevel {
             180);
 
     /**
-     * The Minotaur: thick-hided and hard to slow, bellowing so the towers near it falter, charging from time to
-     * time and faster the more it bleeds, and once badly hurt a frenzy that heals it and sends it running.
+     * The Minotaur: thick-hided and hard to slow, bellowing so the towers near it falter and faster the more it bleeds.
+     * It charges each cracked wall it comes to; each Bloodlust makes the run faster and harder to stop.
      */
     private static final RankedEnemy MINOTAUR = RankedEnemy.unique(
             EnemyDefinition.of("minotaur", "The Minotaur", 12000, 0, 0.5f, BodyArchetype.MINOTAUR)
-                    .withDescription("Born of a queen and a bull, kept at the heart of the maze. It knows every turn.")
+                    .withDescription("Stop its charge at each cracked wall: Daze it or hurt it hard on the straight, or it breaks through.")
                     .withStats(90f, 60f, 8f, 0f, 0f, 100f, 60f, 50f)
                     .withDisruption(new DisruptionAura(3.4375f, 0.65f, 1.5f))
-                    .withTraits(List.of(new HurtSpeedTrait(2.05f), new ImmunityTrait(EffectKind.FREEZE)))
+                    .withTraits(List.of(new HurtSpeedTrait(2.05f), new ImmunityTrait(EffectKind.FREEZE),
+                            new PhasedTrait(PhaseSpan.between(0, 0), new ChargeSpeedTrait(0.6f)),
+                            new PhasedTrait(PhaseSpan.between(1, 1), new ChargeSpeedTrait(1f)),
+                            new PhasedTrait(PhaseSpan.from(2), new ChargeSpeedTrait(1.4f))))
                     .withAbilities(List.of(
                             new Ability(AbilityTerm.OXHIDE_SHIELD, new OnceTrigger(1),
-                                    new ApplyEffectAction(ShieldTemplate.untilBroken(1500), new SelfTarget())),
-                            new Ability(AbilityTerm.CHARGE, new PeriodicTrigger(100),
-                                    new ApplyEffectAction(new SprintTemplate(30), new SelfTarget())).withCast(CastTime.focused(20)),
-                            new Ability(AbilityTerm.BLOODLUST, new HealthThresholdTrigger(0.666f),
-                                    new ApplyEffectAction(new SprintTemplate(80), new SelfTarget())).withCast(CastTime.walking(10)),
-                            new Ability(AbilityTerm.BLOODLUST, new HealthThresholdTrigger(0.333f),
-                                    new ApplyEffectAction(new HealTemplate(10f, 200), new SelfTarget())).withCast(CastTime.walking(10)),
-                            new Ability(AbilityTerm.BLOODLUST, new HealthThresholdTrigger(0.333f),
-                                    new ApplyEffectAction(new SprintTemplate(160), new SelfTarget())).withCast(CastTime.walking(10)))),
+                                    new ApplyEffectAction(ShieldTemplate.untilBroken(1500), new SelfTarget()))))
+                    .withMechanics(List.of(new WallChargeRule(List.of(0.012f, 0.016f, 0.02f), 60)))
+                    .withPhases(Phases.startingIn(BoardMood.calm())
+                            .thenAtHealth(0.666f, BoardMood.dark(Darkness.DIM))
+                            .thenAtHealth(0.333f, BoardMood.dark(Darkness.BLACK))),
             240);
 
     /** Square corners, as a maze's are: a rounded one would leave a corner cell buildable. */
@@ -123,7 +126,7 @@ final class LabyrinthLevel {
                                     "e talos e " +
                                     "exalted rich bronzeBull unstoppable bronzeBull exalted rich bronzeBull unstoppable bronzeBull " +
                                     "2 regenerating2 huge golem commanding golem 2 screaming magma)"),
-                            new WaveDefinition("elite (4 unstoppable bronzeBull e golem e minotaur 3 e 4 screaming exalted bronzeBull)")))
+                            new WaveDefinition("elite (minotaur 20 e 4 unstoppable bronzeBull e golem 3 e 4 screaming exalted bronzeBull)")))
             .withColor(STONE_COLOR)
             .withShortcuts(List.of(
                     new ShortcutDefinition(new Point(7, 2), new Point(8, 2)),

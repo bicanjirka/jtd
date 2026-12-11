@@ -35,7 +35,8 @@ final class EnemyBeings {
             LastLapBeing.designs(),
             HauntingBeing.designs(),
             BlackoutBeing.designs(),
-            ImmaculateBeing.designs()));
+            ImmaculateBeing.designs(),
+            MinotaurBeing.designs()));
 
     private EnemyBeings() {
     }

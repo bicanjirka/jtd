@@ -27,6 +27,7 @@ public enum TraitTerm implements Term {
     MARTYR("Martyr", "throws off what protects it and runs, as the last phase of its fight begins"),
     SHARED_FAITH("Shared Faith", "its armor and magic resist are the faith of those who walk with it, and each of them killed takes some away"),
     PROCESSION("Procession", "slows to the pace of a procession once its pilgrims walk with it"),
+    BLOODLUST("Bloodlust", "charges faster the more it is hurt"),
     BEATEN_TRACK("Beaten Track", "runs faster where it ran free on the lap before"),
     CRUST("Crust", "a crust of rock that cold opens");
 

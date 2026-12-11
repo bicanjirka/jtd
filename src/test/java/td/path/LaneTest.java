@@ -36,6 +36,15 @@ class LaneTest {
     }
 
     @Test
+    void aWallOnGroundAShortcutTakenSkipsIsNotAmongThoseStanding() {
+        Lane crossed = this.lane.withShortcut(20, 150).withShortcut(60, 190).withShortcut(160, 195);
+
+        Lane firstOpen = crossed.opened(fallen(0));
+
+        assertThat(firstOpen.standing()).containsExactly(crossed.shortcuts().get(2));
+    }
+
+    @Test
     void aWallThatSkipsAllAnotherDidIsTakenInItsPlace() {
         Lane nested = this.lane.withShortcut(60, 150).withShortcut(20, 190);
 

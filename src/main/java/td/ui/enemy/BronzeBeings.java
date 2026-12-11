@@ -14,13 +14,12 @@ import java.util.Map;
 
 /**
  * The natives of the labyrinth, cast in bronze and myth: bronze and dark bronze, pale horn, and one red accent, the
- * bulls' eyes and the guardian's vein. Its members: {@link EnemyLook#BRONZE_BULL}, {@link EnemyLook#TALOS},
- * {@link EnemyLook#MINOTAUR}.
+ * bulls' eyes and the guardian's vein. Its members: {@link EnemyLook#BRONZE_BULL}, {@link EnemyLook#TALOS}; the
+ * Minotaur is a being of its own.
  */
 final class BronzeBeings {
 
     private static final Color DARK_BRONZE = new Color(110, 65, 25);
-    private static final Color HORN = new Color(235, 225, 200);
     private static final Color RED = new Color(200, 25, 30);
     private static final Color RED_EYES = new Color(255, 96, 72);
     private static final Color GOLD = new Color(240, 200, 90);
@@ -32,7 +31,6 @@ final class BronzeBeings {
     static Map<EnemyLook, BeingDesign> designs() {
         return Map.of(
                 EnemyLook.BRONZE_BULL, BronzeBeings::bronzeBull,
-                EnemyLook.MINOTAUR, BronzeBeings::minotaur,
                 EnemyLook.TALOS, BronzeBeings::talos);
     }
 
@@ -85,54 +83,6 @@ final class BronzeBeings {
             }
         }
         return b.shadow(1.2 * splay).done();
-    }
-
-    /**
-     * The bull-headed brute of the maze: a huge brown head under wide pale horns, red eyes, a gold ring in its nose,
-     * heavy shoulders and fists, small legs. As it casts it drops its head for a charge and snorts; it dies sinking.
-     */
-    private static Being minotaur(BeingPose pose) {
-        double step = pose.step();
-        double cast = pose.cast();
-        double bob = 0.05 * Math.abs(step);
-        double sway = 0.04 * step;
-        Color hide = new Color(160, 92, 55);
-        Color body = new Color(136, 78, 46);
-        Color dark = new Color(96, 54, 34);
-        Color muzzle = new Color(198, 140, 100);
-        BeingSketch b = new BeingSketch()
-                .ball(0.14 + 0.24 * step, 0.3, 0.14, 0.18, dark)
-                .ball(0.14 - 0.24 * step, -0.3, 0.14, 0.18, dark)
-                .limb(0.05, 0.3, 0.6, 0.18, 0.14 + 0.24 * step, 0.3, 0.2, 0.14, dark)
-                .limb(0.05, -0.3, 0.6, 0.18, 0.14 - 0.24 * step, -0.3, 0.2, 0.14, dark)
-                .limb(0, 0, 0.7 + bob, 0.42, 0.04, sway, 1.12 + bob, 0.6, body);
-        for (int side = -1; side <= 1; side += 2) {
-            double swing = -side * 0.2 * step;
-            double fx = 0.2 + swing + 0.2 * cast;
-            double fy = side * 0.84 + sway;
-            double fz = 0.62 + bob + 0.2 * cast;
-            b.ball(0.02, side * 0.58 + sway, 1.24 + bob, 0.36, body)
-                    .limb(0.02, side * 0.66 + sway, 1.2 + bob, 0.2, fx, fy, fz, 0.16, body)
-                    .ball(fx, fy, fz, 0.24, dark);
-        }
-        double hx = 0.3 + 0.18 * cast;
-        double hy = sway * 1.4;
-        double hz = 1.72 + bob - 0.22 * cast;
-        b.head(hx, hy, hz, 0.58, hide, Face.bare(Face.Eyes.glowing(0.09, 0.55, 0.38, RED_EYES)))
-                .ball(hx + 0.44, hy, hz - 0.18, 0.3, muzzle)
-                .ball(hx + 0.62, hy, hz - 0.36, 0.1, GOLD);
-        // Horns kept nearly level, swept out and forward: seen from above they stay a pair in every facing.
-        for (int side = -1; side <= 1; side += 2) {
-            double tipX = hx + 0.42 + 0.2 * cast;
-            b.limb(hx - 0.04, hy + side * 0.4, hz + 0.24, 0.17, hx + 0.02, hy + side * 0.92, hz + 0.26, 0.11, HORN)
-                    .limb(hx + 0.02, hy + side * 0.92, hz + 0.26, 0.11, tipX, hy + side * 1.14, hz + 0.34 - 0.2 * cast, 0.035, HORN);
-        }
-        if (cast > 0) {
-            for (int side = -1; side <= 1; side += 2) {
-                b.sheer(hx + 0.78 + 0.14 * cast, hy + side * (0.1 + 0.1 * cast), hz - 0.36, 0.06 + 0.14 * cast, BREATH, 0.6);
-            }
-        }
-        return b.shadow(0.95).sinking(pose.death());
     }
 
     /**

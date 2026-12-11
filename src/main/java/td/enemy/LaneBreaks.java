@@ -22,11 +22,20 @@ public final class LaneBreaks {
         Breach breach = new Breach(shortcut.wall(), mob.definition().id(), at, mob.motion().facingRadians());
         Lane lane = world.level().laneAt(mob.pathIndex()).opened(breach);
         world.changeLane(mob.pathIndex(), lane);
+        report(mob, "broke", shortcut);
         for (EnemyMob enemy : world.enemies().getEnemies()) {
             DefinedEnemyMob other = enemy.accept(EnemyMobVisitor.AS_DEFINED);
-            if (other.pathIndex() == mob.pathIndex() && !other.isDead()) {
-                other.motion().wallFell(breach, lane);
+            if (other.pathIndex() == mob.pathIndex() && !other.isDead() && other.motion().wallFell(breach, lane)) {
+                report(other, "takes", shortcut);
             }
+        }
+    }
+
+    /** {@code mob}'s trace tells {@code what} it did at the wall of {@code shortcut}. */
+    static void report(DefinedEnemyMob mob, String what, Shortcut shortcut) {
+        MobObserver observer = mob.trace().observer();
+        if (observer.isOn()) {
+            observer.report(new MobEvent.AtWall(what, shortcut.wall()));
         }
     }
 }

@@ -76,9 +76,12 @@ public final class Lane {
         return this.shortcuts;
     }
 
-    /** Those whose walls stand. */
+    /**
+     * Those whose walls stand and that it would take were they down. A wall beyond a shortcut it takes already stands
+     * on a corridor nobody walks: its fall would change nothing.
+     */
     public List<Shortcut> standing() {
-        return this.shortcuts.stream().filter(shortcut -> !this.isOpen(shortcut)).toList();
+        return this.shortcuts.stream().filter(shortcut -> this.distanceTo(shortcut).isPresent()).toList();
     }
 
     /** The walls brought down, in the order they were. */

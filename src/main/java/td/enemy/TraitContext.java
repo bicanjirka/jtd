@@ -16,11 +16,12 @@ import java.util.Set;
  * @param farmed        what it gathered over its walk; {@link Farmed#nothing()} unless a trait reads it
  * @param calledFallen  how many of the bodies it called were killed; counted on the same terms as its allies
  * @param healthLowest  the lowest share of its full health it has been down to, which no heal raises
- * @param onTrail       whether the line its last lap left lies where it stands; only for a mob one of whose traits reads it
+ * @param spurred       whether a rule of its fight drives it on where it stands now: the line its last lap left lies
+ *                      there, or it charges; only for a mob with such a rule
  */
 public record TraitContext(float healthFraction, int alliesNearby, int alliesOnBoard, int critsSurvived,
                            int phase, Set<EffectKind> effects, Farmed farmed, int calledFallen, float healthLowest,
-                           boolean onTrail) {
+                           boolean spurred) {
 
     /** How far an ally may stand and still count as near. */
     public static final float ALLY_REACH_CELLS = 1.5f;

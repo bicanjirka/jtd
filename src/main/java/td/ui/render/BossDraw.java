@@ -4,7 +4,7 @@ package td.ui.render;
 public sealed interface BossDraw extends EnemyOverlayDraw permits BossLightDraw, BossWaveDraw, BossDebrisDraw,
         MonolithBossDraw, CalderaBossDraw, CitadelBossDraw, LongWinterBossDraw, LandslideBossDraw, UntouchableBossDraw, VigilBossDraw,
         GrandmasterBossDraw, PilgrimageBossDraw, RegrowthBossDraw, LastLapBossDraw, HauntingBossDraw, BlackoutBossDraw, ImmaculateBossDraw,
-        KeeperBossDraw {
+        KeeperBossDraw, MinotaurBossDraw {
 
     /** How high it stands. */
     DrawHeight drawHeight();

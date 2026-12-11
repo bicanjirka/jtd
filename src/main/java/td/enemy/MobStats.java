@@ -41,7 +41,7 @@ public final class MobStats implements StatView {
     private int alliesOnBoard;
     private int critsSurvived;
     private int calledFallen;
-    private boolean onTrail;
+    private boolean spurred;
     private Farmed farmed = Farmed.nothing();
     /** The tick of its life from which a crit counts towards what it farmed again. */
     private int critCountsFrom;
@@ -105,7 +105,7 @@ public final class MobStats implements StatView {
 
     private TraitContext traitContext(Set<EffectKind> kinds) {
         return new TraitContext(this.health.fraction(), this.alliesNearby, this.alliesOnBoard, this.critsSurvived, this.phase.reached(),
-                kinds, this.farmed, this.calledFallen, this.health.lowest(), this.onTrail);
+                kinds, this.farmed, this.calledFallen, this.health.lowest(), this.spurred);
     }
 
     /** Once per live tick of {@code self}: whatever its traits read of it that takes work to gather. */
@@ -117,10 +117,10 @@ public final class MobStats implements StatView {
         this.farm((float) (self.motion().walked(1) / self.cellSize()));
     }
 
-    /** Whether it stands on the line its last lap left; a change re-derives the stats that follow it. */
-    void onTrail(boolean now) {
-        if (now != this.onTrail) {
-            this.onTrail = now;
+    /** Whether a rule of its fight drives it on now; a change re-derives the stats that follow it. */
+    void spurred(boolean now) {
+        if (now != this.spurred) {
+            this.spurred = now;
             this.sheet.invalidate();
         }
     }

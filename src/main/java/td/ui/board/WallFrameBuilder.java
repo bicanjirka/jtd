@@ -1,5 +1,9 @@
 package td.ui.board;
 
+import td.enemy.DefinedEnemyMob;
+import td.enemy.EnemyMob;
+import td.enemy.EnemyMobVisitor;
+import td.enemy.MobWallCharge;
 import td.path.ArcLengthPath;
 import td.path.Breach;
 import td.path.Lane;
@@ -68,12 +72,35 @@ final class WallFrameBuilder {
         KERB
     }
 
-    /** The walls of the level {@code lanes} were sketched of, as they stand at {@code gameTime}. */
-    static WallsDraw build(LaneSketch lanes, int gameTime, double interpolationAlpha, double animationSeconds) {
+    /** The walls of the level {@code lanes} were sketched of, as they stand at {@code gameTime} with {@code enemies} on it. */
+    static WallsDraw build(LaneSketch lanes, EnemyMob[] enemies, int gameTime, double interpolationAlpha, double animationSeconds) {
         if (lanes.standing().isEmpty()) {
             return new WallsDraw(lanes.walls(), List.of());
         }
-        return new WallsDraw(lanes.walls(), cracks(lanes.standing(), gameTime + interpolationAlpha, animationSeconds));
+        return new WallsDraw(lanes.walls(), cracks(lanes.standing(), charges(enemies), gameTime + interpolationAlpha, animationSeconds));
+    }
+
+    /** The charges at walls running now. */
+    private static List<MobWallCharge> charges(EnemyMob[] enemies) {
+        List<MobWallCharge> charges = new ArrayList<>();
+        for (EnemyMob enemy : enemies) {
+            DefinedEnemyMob mob = enemy.accept(EnemyMobVisitor.AS_DEFINED);
+            if (!mob.isDead()) {
+                mob.appearance().mechanic(MobWallCharge.class).filter(charge -> charge.run().isPresent()).ifPresent(charges::add);
+            }
+        }
+        return charges;
+    }
+
+    /** How near a charge at the wall of {@code shortcut} has come to it, 0 to 1; 0 where none runs. */
+    private static float charged(Shortcut shortcut, List<MobWallCharge> charges) {
+        float charged = 0f;
+        for (MobWallCharge charge : charges) {
+            if (charge.run().filter(run -> run.shortcut().equals(shortcut)).isPresent()) {
+                charged = Math.max(charged, Math.max(0.05f, charge.share()));
+            }
+        }
+        return charged;
     }
 
     /** What of {@code level}'s walls lies in the ground's kept picture; none where its lanes have no walls. */
@@ -214,7 +241,7 @@ final class WallFrameBuilder {
         return free;
     }
 
-    private static List<CrackDraw> cracks(List<Shortcut> standing, double tick, double seconds) {
+    private static List<CrackDraw> cracks(List<Shortcut> standing, List<MobWallCharge> charges, double tick, double seconds) {
         List<CrackDraw> cracks = new ArrayList<>();
         for (int i = 0; i < standing.size(); i++) {
             Shortcut shortcut = standing.get(i);
@@ -223,7 +250,7 @@ final class WallFrameBuilder {
             cracks.add(new CrackDraw((float) middle.x(), (float) middle.y(),
                     (int) Math.signum(shortcut.near().x() - shortcut.far().x()),
                     (int) Math.signum(shortcut.near().y() - shortcut.far().y()),
-                    (float) (LIGHT_LOW + (1 - LIGHT_LOW) * breath), blow(tick, i, standing.size()), 0f));
+                    (float) (LIGHT_LOW + (1 - LIGHT_LOW) * breath), blow(tick, i, standing.size()), charged(shortcut, charges)));
         }
         return cracks;
     }

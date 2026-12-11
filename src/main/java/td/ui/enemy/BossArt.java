@@ -19,6 +19,7 @@ import td.ui.render.KeeperBossDraw;
 import td.ui.render.LandslideBossDraw;
 import td.ui.render.LastLapBossDraw;
 import td.ui.render.LongWinterBossDraw;
+import td.ui.render.MinotaurBossDraw;
 import td.ui.render.MonolithBossDraw;
 import td.ui.render.PilgrimageBossDraw;
 import td.ui.render.RegrowthBossDraw;
@@ -68,6 +69,7 @@ final class BossArt {
             case ImmaculateBossDraw immaculate -> ImmaculateArt.paintOf(g2, immaculate, scale, light);
             case LandslideBossDraw landslide -> LandslideArt.paintOf(g2, landslide, scale, light);
             case KeeperBossDraw keeper -> KeeperArt.paintOf(g2, keeper, scale);
+            case MinotaurBossDraw minotaur -> MinotaurArt.paintOf(g2, minotaur, scale, light);
         }
     }
 

@@ -58,6 +58,7 @@ public final class MobEventText {
             case MobEvent.CastStarted started -> "CAST-START " + started.ability().title() + " windup="
                     + started.cast().windUpTicks() + "t stance=" + started.cast().stance().name().toLowerCase(Locale.ROOT);
             case MobEvent.CastBroken broken -> "CAST-BROKEN " + broken.ability().title() + " by=" + broken.by();
+            case MobEvent.AtWall wall -> "WALL " + wall.what() + " wall=" + wall.wall();
             case MobEvent.Spawned spawned -> spawned.hatched() ? "HATCH into=" + ids(spawned.ids()) : "SPAWN " + ids(spawned.ids());
             case MobEvent.Ended ended -> "END " + ended.how() + " lived=" + ended.livedTicks() + "t damage=["
                     + ended.totals().landed().entrySet().stream().map(entry -> entry.getKey() + "=" + points(entry.getValue()))

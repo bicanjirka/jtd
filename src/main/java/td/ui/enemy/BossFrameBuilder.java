@@ -36,6 +36,7 @@ final class BossFrameBuilder {
             Map.entry(EnemyLook.GRANDMASTER, new GrandmasterFrameBuilder()),
             Map.entry(EnemyLook.LANDSLIDE, new LandslideFrameBuilder()),
             Map.entry(EnemyLook.LONG_WINTER, new LongWinterFrameBuilder()),
+            Map.entry(EnemyLook.MINOTAUR, new MinotaurFrameBuilder()),
             Map.entry(EnemyLook.MONOLITH, new MonolithFrameBuilder()),
             Map.entry(EnemyLook.PILGRIMAGE, new PilgrimageFrameBuilder()),
             Map.entry(EnemyLook.REGROWTH, new RegrowthFrameBuilder()),

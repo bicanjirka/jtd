@@ -206,6 +206,11 @@ final class PathMotion {
         return this.x >= 0 && this.x <= geometry.maxX() && this.y >= 0 && this.y <= geometry.maxY();
     }
 
+    /** How far along its course it is. */
+    double distance() {
+        return this.distanceAlong;
+    }
+
     /** Its lane as it walks it. */
     Lane lane() {
         return this.lane;
@@ -216,10 +221,14 @@ final class PathMotion {
         return this.course().filter(path -> path.pieces() == 1).isPresent();
     }
 
-    /** The wall of {@code breach} came down, and its lane runs as {@code now}: it goes through if it has yet to come there. */
-    void wallFell(Breach breach, Lane now) {
+    /**
+     * The wall of {@code breach} came down, and its lane runs as {@code now}: it goes through if it has yet to come there.
+     *
+     * @return whether it does
+     */
+    boolean wallFell(Breach breach, Lane now) {
         if (!this.walksItsLane()) {
-            return;
+            return false;
         }
         this.measure = now.course().map(ArcLengthPath::totalLength).orElse(0.0);
         OptionalDouble wall = this.lane.distanceTo(this.lane.shortcuts().get(breach.wall()));
@@ -227,7 +236,9 @@ final class PathMotion {
             this.lane = this.lane.opened(breach);
             this.course = Course.of(this.lane.course(), this.lane.path().points());
             this.updatePosition();
+            return true;
         }
+        return false;
     }
 
     /** Places this freshly built mob where {@code other}, of the same lane, is, on the way along it that one is on. */
