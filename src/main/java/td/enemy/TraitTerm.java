@@ -29,7 +29,8 @@ public enum TraitTerm implements Term {
     PROCESSION("Procession", "slows to the pace of a procession once its pilgrims walk with it"),
     BLOODLUST("Bloodlust", "charges faster the more it is hurt"),
     BEATEN_TRACK("Beaten Track", "runs faster where it ran free on the lap before"),
-    CRUST("Crust", "a crust of rock that cold opens");
+    CRUST("Crust", "a crust of rock that cold opens"),
+    FRENZY("Frenzy", "runs out of its last seal faster and barer than it went in");
 
     private final String title;
     private final String sentence;

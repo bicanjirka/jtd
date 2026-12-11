@@ -45,7 +45,8 @@ final class BossFrameBuilder {
             Map.entry(EnemyLook.UNTOUCHABLE, new UntouchableFrameBuilder()),
             Map.entry(EnemyLook.KEEPER, new KeeperFrameBuilder()),
             Map.entry(EnemyLook.THUNDER, StormTwinsFrameBuilder.BOND),
-            Map.entry(EnemyLook.LIGHTNING, StormTwinsFrameBuilder.BOND));
+            Map.entry(EnemyLook.LIGHTNING, StormTwinsFrameBuilder.BOND),
+            Map.entry(EnemyLook.WARDEN, new WardenFrameBuilder()));
 
     /** The bosses of whose own things some stand before them, over the shock on their bodies. */
     private static final Set<EnemyLook> STAND_OVER_SHOCK = EnumSet.of(EnemyLook.VIGIL, EnemyLook.IMMACULATE);

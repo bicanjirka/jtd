@@ -310,6 +310,7 @@ public final class EnemyFrameBuilder implements EnemyMobVisitor<Void> {
             case RESOLVE -> MarkerLook.RESOLVE;
             case EN_GARDE -> MarkerLook.EN_GARDE;
             case KNEELING -> MarkerLook.KNEELING;
+            case SEALED -> MarkerLook.SEALED;
         };
     }
 

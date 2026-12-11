@@ -223,6 +223,8 @@ public final class MobMoments {
         /** It stands again for one that fell, as time was turned back. */
         ROSE,
         /** The last of its kin it had seen alive fell; stamped by the rule that calls that kin back. */
-        KIN_FELL
+        KIN_FELL,
+        /** It came out of what it lay sealed in. */
+        HATCHED
     }
 }

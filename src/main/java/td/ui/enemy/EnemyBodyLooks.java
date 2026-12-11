@@ -16,7 +16,6 @@ final class EnemyBodyLooks {
             case SQUARE -> EnemyLook.SQUARE;
             case TRIANGLE -> EnemyLook.TRIANGLE;
             case WARDEN -> EnemyLook.WARDEN;
-            case WARDEN_EGG -> EnemyLook.WARDEN_EGG;
             case MENDER -> EnemyLook.MENDER;
             case JUGGERNAUT -> EnemyLook.JUGGERNAUT;
             case MITE -> EnemyLook.MITE;

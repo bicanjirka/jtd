@@ -7,6 +7,7 @@ import td.effect.Effect;
 import td.effect.EffectKind;
 import td.effect.EnGardeTemplate;
 import td.effect.KneelTemplate;
+import td.effect.SealTemplate;
 import td.stat.DisruptionAura;
 import td.stat.StatModifiers;
 import td.tower.TowerCapability;
@@ -118,6 +119,7 @@ public final class DevEffects {
             case HASTENED -> timed(Effect::hastened);
             case UNYIELDING -> timed(Effect::unyielding);
             case KNEELING -> timed((ticks, sink) -> new KneelTemplate(ticks).toEffect(sink));
+            case SEALED -> timed((ticks, sink) -> new SealTemplate(ticks).toEffect(sink));
             case EN_GARDE -> one(List.of(), in -> new EnGardeTemplate().toEffect(in.sink()));
             case REVEALED -> timed(Effect::revealed);
             case SILENCED -> timed(Effect::silenced);

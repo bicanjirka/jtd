@@ -43,6 +43,8 @@ final class EnemyTermPictograms {
             Map.entry("trait.martyr", "F M15 4C15 4 20.6 10.4 20.6 14.2A5.6 5.6 0 0 1 9.4 14.2C9.4 10.4 15 4 15 4Z ; S M2.4 9.6H6.6 M1.6 14H6 M2.4 18.4H7.4"),
             // Crust: plates of rock parted by a seam
             Map.entry("trait.crust", "F M10.6 2.8L4.4 6.2L2.8 13L9 14.4L12.2 9.2Z M13.6 3L19.8 6.6L21.2 12.4L16 13.6L14 9Z M12.8 11.6L15 15.6L20 15.6L16.6 20.6L10.2 21.4L8.6 17Z M6.8 16.2L3.8 15.6L7 20Z"),
+            // Frenzy: a broken cell of comb, and a run out of it
+            Map.entry("trait.frenzy", "F M8.4 3.4L13.6 6.4V9.2L10.6 10.8L12.2 13.2L8.4 15.4L3.2 12.4V6.4Z ; F M14.8 10.4L22 14.6L14.8 18.8Z M10.4 15.8L15.2 18.6L10.4 21.4Z"),
             // Stepped Back: an empty square between squares held
             Map.entry("trait.stepped_back", "F M3 3H9V9H3Z M15 3H21V9H15Z M3 15H9V21H3Z M15 15H21V21H15Z ; T M9.6 12H14.4"),
             // The Order: a chess knight
@@ -59,12 +61,6 @@ final class EnemyTermPictograms {
             Map.entry("ability.guard", "F M12 2.5L20 5.5V11C20 16 16.5 19.8 12 21.5C7.5 19.8 4 16 4 11V5.5Z ; X M15.2 11.4A3.4 3.4 0 1 1 13.4 8.4 ; K M12.6 6.4L16 7.6L13.6 10.2Z"),
             // Parry
             Map.entry("ability.parry", "=ability.guard"),
-            // Arcane Ward
-            Map.entry("ability.arcane_ward", "F M12 2.5L20 5.5V11C20 16 16.5 19.8 12 21.5C7.5 19.8 4 16 4 11V5.5Z ; K M12 6.2L13.3 10.4L17.4 11.6L13.3 12.8L12 17L10.7 12.8L6.6 11.6L10.7 10.4Z"),
-            // Aegis
-            Map.entry("ability.aegis", "F M12 6L17 7.9V11.4C17 14.6 14.8 17 12 18C9.2 17 7 14.6 7 11.4V7.9Z ; T M12 1.4V3.6 M12 20.4V22.6 M2 12H4.2 M19.8 12H22 M4.6 4.6L6.2 6.2 M17.8 17.8L19.4 19.4 M4.6 19.4L6.2 17.8 M17.8 6.2L19.4 4.6"),
-            // Harden
-            Map.entry("ability.harden", "F M10.6 3.5L17.6 6.2V11.2C17.6 15.6 14.6 19 10.6 20.6C6.6 19 3.6 15.6 3.6 11.2V6.2Z ; K M18.4 1.6L19.9 6.1L24.4 7.6L19.9 9.1L18.4 13.6L16.9 9.1L12.4 7.6L16.9 6.1Z ; F M18.4 3.2L19.4 6.6L22.8 7.6L19.4 8.6L18.4 12L17.4 8.6L14 7.6L17.4 6.6Z"),
             // Panic
             Map.entry("ability.panic", "F M9.6 3.5L16.6 6.2V11.2C16.6 15.6 13.6 19 9.6 20.6C5.6 19 2.6 15.6 2.6 11.2V6.2Z ; F M19.6 3.6C19.6 3.6 21.6 6 21.6 7.4A2 2 0 0 1 17.6 7.4C17.6 6 19.6 3.6 19.6 3.6Z M19.6 11.6C19.6 11.6 21.4 13.8 21.4 15A1.8 1.8 0 0 1 17.8 15C17.8 13.8 19.6 11.6 19.6 11.6Z"),
             // Ectoplasm
@@ -114,8 +110,6 @@ final class EnemyTermPictograms {
             Map.entry("ability.brood", "F O12 15.6 4.8 ; F O4.8 6.6 2.2 O12 3.6 2.2 O19.2 6.6 2.2 ; T M8.6 12L6.6 8.6 M12 10.4V6.4 M15.4 12L17.4 8.6"),
             // Split
             Map.entry("ability.split", "F M10.4 4.8A7.2 7.2 0 0 0 10.4 19.2Z ; F M13.6 4.8A7.2 7.2 0 0 1 13.6 19.2Z ; T M3.6 12H1.2 M20.4 12H22.8"),
-            // Lay Egg
-            Map.entry("ability.lay_egg", "F M12 2.8C8 2.8 5.2 9.2 5.2 14C5.2 18.2 8.2 21.2 12 21.2C15.8 21.2 18.8 18.2 18.8 14C18.8 9.2 16 2.8 12 2.8Z ; K O9.6 11.6 1.2 O14.4 15.2 1.5 O10.6 17.6 0.9"),
             // Hatch
             // Pupate
             Map.entry("ability.pupate", "F M12 2.6C16 2.6 17.8 7.4 17.8 12C17.8 16.6 16 21.4 12 21.4C8 21.4 6.2 16.6 6.2 12C6.2 7.4 8 2.6 12 2.6Z ; X M6.8 9.4L17.2 6.8 M6.4 13.6L17.6 11 M7.2 17.8L16.8 15.4"),
@@ -177,7 +171,7 @@ final class EnemyTermPictograms {
             Map.entry("ability.stone_ward", "=ability.stone_skin"),
             Map.entry("ability.en_garde", "=effect.en_garde"),
             Map.entry("ability.dispel", "=ability.recover"),
-            Map.entry("ability.martyr", "=ability.aegis"),
+            Map.entry("ability.martyr", "F M12 6L17 7.9V11.4C17 14.6 14.8 17 12 18C9.2 17 7 14.6 7 11.4V7.9Z ; T M12 1.4V3.6 M12 20.4V22.6 M2 12H4.2 M19.8 12H22 M4.6 4.6L6.2 6.2 M17.8 17.8L19.4 19.4 M4.6 19.4L6.2 17.8 M17.8 6.2L19.4 4.6"),
             Map.entry("ability.dropped_parcel", "=ability.ward_mine"),
             Map.entry("ability.downpour", "=ability.healing_pool"),
             Map.entry("ability.alarm_pheromone", "=ability.vengeance"),
@@ -203,6 +197,7 @@ final class EnemyTermPictograms {
             Map.entry("ability.absolution", "F M12 5.4C12 5.4 16.4 11 16.4 14A4.4 4.4 0 0 1 7.6 14C7.6 11 12 5.4 12 5.4Z ; T M12 0.8V2.8 M3.4 4.6L5 6.2 M20.6 4.6L19 6.2 M1.6 13H3.8 M20.2 13H22.4 M4.6 20.6L6.4 19 M19.4 20.6L17.6 19"),
             Map.entry("ability.divine_shield", "=trait.consecrated"),
             Map.entry("ability.last_prayer", "=effect.kneeling"),
+            Map.entry("ability.amber_seal", "=effect.sealed"),
             // The March: a tolling bell
             Map.entry("ability.march", "F M12 2.6C15.8 2.6 17.6 5.6 17.6 9.4C17.6 13.4 18.6 15 20.4 16.8H3.6C5.4 15 6.4 13.4 6.4 9.4C6.4 5.6 8.2 2.6 12 2.6Z ; F O12 19.6 2"),
             Map.entry("ability.last_mile", "=effect.sprinting"),

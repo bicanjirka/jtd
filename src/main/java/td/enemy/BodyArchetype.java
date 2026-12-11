@@ -10,7 +10,6 @@ public enum BodyArchetype {
     TRIANGLE,
     GHOST,
     WARDEN,
-    WARDEN_EGG,
     MENDER,
     JUGGERNAUT,
     MITE,
@@ -88,7 +87,6 @@ public enum BodyArchetype {
             case YETI, MAGMA, ECLIPSE -> 10.5f;
             case HIVE_GUARD, RAINCLOUD, GLASS_SENTINEL -> 11f;
             case COCOON -> 12f;
-            case WARDEN_EGG -> 13f;
             case MOLTEN_CORE -> 15f;
             case TALOS, LIGHTNING, LONG_WINTER, CALDERA, UNTOUCHABLE, LAST_LAP -> 17f;
             case PILGRIMAGE, IMMACULATE -> 18f;

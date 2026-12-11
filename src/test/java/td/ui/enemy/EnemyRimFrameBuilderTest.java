@@ -6,6 +6,7 @@ import td.effect.Effect;
 import td.effect.EffectKind;
 import td.effect.EnGardeTemplate;
 import td.effect.KneelTemplate;
+import td.effect.SealTemplate;
 import td.enemy.EnemyMob;
 import td.fixtures.EnemyFixtures;
 import td.ui.render.EnemyRimDraw;
@@ -23,6 +24,7 @@ import static td.ui.enemy.EnemyFrameBuilds.overlaysOf;
 class EnemyRimFrameBuilderTest {
 
     private static final Map<EffectKind, Supplier<Effect>> BOONS = Map.of(
+            EffectKind.SEALED, () -> new SealTemplate(100).toEffect(DamageSink.none()),
             EffectKind.KNEELING, () -> new KneelTemplate(100).toEffect(DamageSink.none()),
             EffectKind.UNYIELDING, () -> Effect.unyielding(100, DamageSink.none()),
             EffectKind.EN_GARDE, () -> new EnGardeTemplate().toEffect(DamageSink.none()),

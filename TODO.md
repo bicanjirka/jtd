@@ -398,13 +398,12 @@ health (a self-heal about a fifth a second, a panic shield a quarter), and weigh
 report cannot weigh is a boss's: one enemy alone on a test lane says little about a boss fight, and an idle heal
 never fires against the rig, which never leaves an enemy alone.
 
-- **Where:** `WardenEnemy` (Recover, Harden, Arcane Ward, Aegis, the Drones it calls, the eggs' hatch and health),
-  the Runner Champion's Recover in `RunnerEnemy`, the other unique enemies under `td.level`.
+- **Where:** `WardenEnemy` (its seal's term, shell, regrowth and feed, the Frenzy, the Drones it calls), the Runner
+  Champion's Recover in `RunnerEnemy`, the other unique enemies under `td.level`.
 - **Approach:** `PlayCheck --level hive` on several seeds for the Warden encounter, reading the last round's leaks
-  and how close the best effort comes; the dev panel's wave script box spawns a stage on demand. Harden measured
-  as a share of health (1% to 3%) made the Warden far tougher against crits in the enemy report, so it stays a flat
-  shield. Separately, the Mortar alone survives The Amber Hive on some seeds (seed 2, before and after this tuning),
-  which the play check's rule forbids.
+  and how close the best effort comes; the dev panel's wave script box spawns it on demand. Separately, the Mortar
+  alone survives The Amber Hive on some seeds (seed 2, before and after this tuning), which the play check's rule
+  forbids.
 
 ### No level sends a type boss
 
@@ -443,7 +442,7 @@ none.
 
 The owner decided each level boss's finale and phases; only the Monolith has phases.
 
-- **Where:** the Minotaur and Talos, the Colossus, the Warden, the Keeper and the twins under `td.level` and `td.enemy`;
+- **Where:** the Minotaur and Talos, the Colossus, the Keeper and the twins under `td.level` and `td.enemy`;
   "The finales" and "The board's mood" in `docs/features/FEATURE-champion-rank-and-type-bosses.md`.
 - **Approach:** one level at a time, the Minotaur first.
 
@@ -462,10 +461,8 @@ built-in waves were only kept near their old strength when the families came in,
 
 Every tower crits for x1.5 (`AttackProfile.DEFAULT_CRIT_MULTIPLIER`), the next-gen Sniper too: its crits
 come from Steady Aim's stacks and its tree (Rifling, Keen Eye, Deadeye, the Fourth Shot), whose numbers are
-the feature request's paper values and were never measured in play. The Warden's on-crit-survived shield
-(Harden, resting half a second between crits) is from the first crit pass.
+the feature request's paper values and were never measured in play.
 
-- **Where:** `AttackProfile.DEFAULT_CRIT_MULTIPLIER`, the Sniper's constants and nodes in `SniperTower`, and
-  `WardenEnemy`'s `OnCriticalHitTakenTrigger` ability.
+- **Where:** `AttackProfile.DEFAULT_CRIT_MULTIPLIER` and the Sniper's constants and nodes in `SniperTower`.
 - **Approach:** in the bundle's final balancing, measure each Sniper build with `TowerBench --towers sniper`; every number
   here is a named constant.

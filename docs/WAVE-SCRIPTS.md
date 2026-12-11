@@ -198,7 +198,7 @@ of the script, look like a spacing (`w30`) or be all digits: the catalog refuses
 | `mender`  | Mender (heals allies)                                    |
 | `relay`   | Relay (calls Walkers when hurt)                          |
 | `e`       | spacer: takes a spawn slot, spawns nothing               |
-| `warden`  | the Warden boss chain (The Amber Hive only)              |
+| `warden`  | the Warden, its boss (The Amber Hive only)               |
 | `drone`, `hiveGuard`, `broodNurse`, `larva`, `cocoon`, `hornet` | The Amber Hive's own enemies (The Amber Hive only) |
 | `raincloud`, `raindrop`, `gale`, `thunder`, `lightning` | The Storm Ridge's own enemies (The Storm Ridge only) |
 | `sandling`, `timekeeper`, `glassSentinel`, `sandReaver`, `keeperOfHours` | The Last Hour's own enemies (The Last Hour only) |

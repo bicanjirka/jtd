@@ -332,8 +332,8 @@ zone, built like the blinding field.
 - ✅ An ability that answers a repeated event rests after it fires: as long as what it gives lasts, half a second after
   a shield, a second after a summons or a zone, and not at all for the Glass Sentinel's Brittle, which helps the player.
 - ❔ **Boss scores** are provisional, for the owner to confirm: the Keeper 150, Talos 180, the Minotaur and the Monolith
-  240, the Iron Colossus and Molten Core 120, the Thunder and the Lightning 120 (reborn 0), the Warden 300 and its eggs
-  30, each twice that where it enters and once at the exit.
+  240, the Iron Colossus and Molten Core 120, the Thunder and the Lightning 120 (reborn 0), the Warden 900 (❔ one body worth the three
+  Wardens it replaced), each twice that where it enters and once at the exit.
 
 ## Part 2: type bosses
 
@@ -733,10 +733,16 @@ killed it as soon or sooner, the money left unspent. Not measured: whether a pla
   carries into the Molten Core, ✅ which comes out with at least a quarter of its health, shown as a notch (2026-12-11).
   Once emptied the shell bursts at the next crossing, so breaking it early leaves a longer way to kill the core in. The
   cold shell stays there.
-- **The Warden** keeps three rules: she calls Drones, hardens beside them and leaves an egg, the first breakable too. A
-  Brood Nurse walking past the egg feeds it, and the next Warden with it, so where she dies matters. ❔ Any Nurse within
-  about two cells feeds it, one on the neighbouring stretch included (the reviewer's pick). The comb round it
-  fills with amber as its clock; after the last it stays as dark husks.
+- **The Warden** ❔ (2026-12-11, Claude's overnight pick from a designer's redesign, for the owner to review; it
+  overturns the ✅ "leaves an egg, the first breakable too" and "keeps three rules") is one boss in five phases: the
+  Guard, Sealed, the Reborn, Sealed, the Frenzy. She calls Drones and hardens beside them; at half her health and at 19%
+  she *seals herself* in amber for 10 s instead of leaving an egg. Sealed she neither moves nor acts and grows back 6% of
+  her full health, and each Brood Nurse within about two cells of her (one on the neighbouring stretch included) feeds
+  her 4% at once, three at most a seal: the feed is a heal on her own bar, seen at once. Both shells break: once she has
+  lost 6% of her full health in one, it gives her nothing more, but she lies there bare to the end of the 10 s. Out of
+  the second seal she runs in a frenzy: twice as fast, 75 armor and magic resist less, past every slow and stop, calling
+  no more. Where she seals is where the player's damage takes her, so the stretches of the coil that run side by side
+  matter. The comb round her fills with amber as its clock; after each seal it stays as dark husks.
 - **The Keeper** keeps its Rewind and what breaks it. While it casts, the arrows of all lanes run backwards and a ghost
   shows the health it will go back to. At the kill everything turns to sand.
   - ✅ **Time goes back for everyone, in one tick** (2026-12-11): every enemy, the Keeper too, goes back to where it was
@@ -776,7 +782,7 @@ then the board itself changes.
   its arms lets the light back in.
 - ✅ **The unique level bosses get phases too,** where only the board changes for now, tailored to the level: the
   Monolith 0-2-3, darker at each Stone Skin, the Rift's cracks wider; the Minotaur at each Bloodlust; the Keeper at half
-  and a third of its health; the Warden dark to light, black while an egg lies; the Colossus dark, black with faintly lit seams as the Molten Core; the twins
+  and a third of its health; the Warden dark to light, black while she lies sealed (❔ dim, not the level's own light, in her frenzy, so the light comes back at the kill); the Colossus dark, black with faintly lit seams as the Molten Core; the twins
   black while the second must fall, dark if one is reborn; Talos dark while its first shell holds.
 - ❔ **The host's eyes** wait for how the bosses look.
 

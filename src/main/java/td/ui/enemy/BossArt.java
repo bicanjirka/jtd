@@ -12,19 +12,16 @@ import td.ui.render.BossWaveDraw;
 import td.ui.render.CalderaBossDraw;
 import td.ui.render.CitadelBossDraw;
 import td.ui.render.EnemyLook;
+import td.ui.render.FinaleBossDraw;
 import td.ui.render.GrandmasterBossDraw;
 import td.ui.render.HauntingBossDraw;
 import td.ui.render.ImmaculateBossDraw;
-import td.ui.render.KeeperBossDraw;
 import td.ui.render.LandslideBossDraw;
 import td.ui.render.LastLapBossDraw;
 import td.ui.render.LongWinterBossDraw;
-import td.ui.render.MinotaurBossDraw;
 import td.ui.render.MonolithBossDraw;
 import td.ui.render.PilgrimageBossDraw;
 import td.ui.render.RegrowthBossDraw;
-import td.ui.render.StormTwinsBossDraw;
-import td.ui.render.TalosBossDraw;
 import td.ui.render.UntouchableBossDraw;
 import td.ui.render.VigilBossDraw;
 import td.util.ThreadConfined;
@@ -70,10 +67,7 @@ final class BossArt {
             case BlackoutBossDraw blackout -> BlackoutArt.paintOf(g2, blackout, scale, light);
             case ImmaculateBossDraw immaculate -> ImmaculateArt.paintOf(g2, immaculate, scale, light);
             case LandslideBossDraw landslide -> LandslideArt.paintOf(g2, landslide, scale, light);
-            case KeeperBossDraw keeper -> KeeperArt.paintOf(g2, keeper, scale);
-            case MinotaurBossDraw minotaur -> MinotaurArt.paintOf(g2, minotaur, scale, light);
-            case TalosBossDraw talos -> TalosArt.paintOf(g2, talos, scale);
-            case StormTwinsBossDraw twins -> StormTwinsArt.paintOf(g2, twins);
+            case FinaleBossDraw finale -> FinaleArt.paint(g2, finale, scale, light);
         }
     }
 

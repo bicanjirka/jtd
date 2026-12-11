@@ -7,7 +7,6 @@ public enum EnemyLook {
     SQUARE,
     TRIANGLE,
     WARDEN,
-    WARDEN_EGG,
     MENDER,
     JUGGERNAUT,
     MITE,

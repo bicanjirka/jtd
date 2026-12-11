@@ -47,7 +47,7 @@ public final class EnemyRosterSheets {
     /** How far a being walks in one stride, in body radii, as the game's sprites count it. */
     private static final float STRIDE_RADII = 2.4f;
     private static final int GAIT_POSES = 6;
-    private static final Set<EnemyLook> HIVE = Set.of(EnemyLook.WARDEN, EnemyLook.WARDEN_EGG, EnemyLook.HORNET, EnemyLook.DRONE,
+    private static final Set<EnemyLook> HIVE = Set.of(EnemyLook.WARDEN, EnemyLook.HORNET, EnemyLook.DRONE,
             EnemyLook.HIVE_GUARD, EnemyLook.NURSE, EnemyLook.LARVA, EnemyLook.COCOON);
     private static final Set<EnemyLook> BRONZE = Set.of(EnemyLook.BRONZE_BULL, EnemyLook.TALOS, EnemyLook.MINOTAUR);
     private static final Set<EnemyLook> SANDS = Set.of(EnemyLook.SANDLING, EnemyLook.TIMEKEEPER, EnemyLook.GLASS_SENTINEL,

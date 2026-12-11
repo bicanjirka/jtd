@@ -175,7 +175,7 @@ An enemy is made of four kinds of thing, and each belongs to exactly one:
 
 From Elite every enemy carries some of each stat, small where it is off its identity; the exceptions are
 plating and insulation (only the enemies built around them), agility on the heaviest (below zero on the Juggernaut, the
-Elite Golem and the Wardens; none on the eggs) and resilience on the Wardens, whose shield answers crits.
+Elite Golem and the Warden) and resilience on the Warden.
 ### Rank
 
 Every enemy spawns at one of six named ranks — **Grunt, Soldier, Veteran, Elite, Champion, Boss** — shown
@@ -206,7 +206,7 @@ strength against a one-type defence.
 
 ### Boss fights
 
-Every unique enemy is a Boss, each stage and egg of a boss chain included, whatever rank its wave asks for (a
+Every unique enemy is a Boss, each body of a boss chain included, whatever rank its wave asks for (a
 non-`boss` rank keyword before it fails the level load). `docs/CONTENT.md` says what each does. A Boss plays by rules
 of its own:
 

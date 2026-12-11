@@ -11,6 +11,7 @@ import td.effect.HealTemplate;
 import td.effect.InvisibleTemplate;
 import td.effect.KneelTemplate;
 import td.effect.ResolveTemplate;
+import td.effect.SealTemplate;
 import td.effect.ShieldTemplate;
 import td.effect.SpellproofTemplate;
 import td.effect.SprintTemplate;
@@ -55,6 +56,7 @@ final class GivenEffectText {
             case DazeTemplate daze -> TermText.of(EffectKind.DAZED)
                     .plus(lasting(daze.durationTicks()) + " before tenacity");
             case KneelTemplate kneel -> TermText.of(EffectKind.KNEELING).plus(lasting(kneel.durationTicks()));
+            case SealTemplate seal -> TermText.of(EffectKind.SEALED).plus(lasting(seal.durationTicks()));
         };
     }
 

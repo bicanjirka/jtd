@@ -115,6 +115,12 @@ public enum EffectKind implements Term {
      * or breaks it but death.
      */
     KNEELING("Kneel", EffectRule.of(EffectCategory.BUFF).perStack(EnemyStat.MOVE_SPEED, StatModifier.setTo(0f))
+            .tagged(EffectTag.STOPS, EffectTag.NOT_RENEWED).helpsCarrier()),
+    /**
+     * Sealed in a shell it lies in: it neither moves nor acts. Nothing makes it longer or shorter, or breaks it but
+     * death.
+     */
+    SEALED("Seal", EffectRule.of(EffectCategory.BUFF).perStack(EnemyStat.MOVE_SPEED, StatModifier.setTo(0f))
             .tagged(EffectTag.STOPS, EffectTag.NOT_RENEWED).helpsCarrier());
 
     /** How long a crack lasts, whoever applies it. */

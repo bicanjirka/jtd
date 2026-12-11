@@ -111,7 +111,7 @@ final class EffectSentences {
             case EN_GARDE -> TermText.of("each stack: ")
                     .plus(changes(TermNumbers.signed(perStack(kind, EnemyStat.AGILITY)), EnemyStat.AGILITY))
                     .plus(" until it dies");
-            case KNEELING -> TermText.of("it neither moves nor acts, and nothing ends it early or makes it last longer");
+            case KNEELING, SEALED -> TermText.of("it neither moves nor acts, and nothing ends it early or makes it last longer");
             case HASTENED -> changes(TermNumbers.times(kind.rule().perStack().get(EnemyStat.MOVE_SPEED).multiply()),
                     EnemyStat.MOVE_SPEED).plus(" and ").plus(EnemyStat.CAST_SPEED).plus("; ").plus(EffectKind.FREEZE).plus(" and ")
                     .plus(EffectKind.DAZED).plus(" still stop it");

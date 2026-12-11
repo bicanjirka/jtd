@@ -78,6 +78,8 @@ final class EffectPictograms {
             Map.entry("effect.resolve", "S M6 2.5V21.5 ; F M6.8 3.5H19.5L16.4 8L19.5 12.5H6.8Z"),
             // Kneel: a figure on one knee, its sword planted before it
             Map.entry("effect.kneeling", "F O9.6 5 2.6 ; F M7.4 8.6H12.4L13.4 15.4H17V18.2H10.8L10 15L8.6 21H4.4L6.4 15Z ; S M19.6 6.6V21.4 M17.2 9.6H22"),
+            // Seal: a cell of comb, something curled inside it
+            Map.entry("effect.sealed", "F M12 2.4L20.4 7.2V16.8L12 21.6L3.6 16.8V7.2Z ; K M12 7.4C14.6 7.4 15.8 9.6 15.2 12.2C14.6 14.8 12.4 16.8 10.2 16.4C8.4 16 8.2 14 9.6 13C11 12 12.8 12.6 12.6 10.6C12.4 9.4 11.2 9 10.4 9.4C10.6 8.2 11.2 7.4 12 7.4Z"),
             // En Garde: a rapier
             Map.entry("effect.en_garde", "S M6.2 17.8L20.5 3.5 M3.6 15.2L8.8 20.4 M6.2 17.8L3.8 20.2 ; F O3.2 20.8 1.4"),
             // Haste

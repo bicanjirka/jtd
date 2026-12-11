@@ -9,6 +9,7 @@ import td.effect.HealTemplate;
 import td.effect.InvisibleTemplate;
 import td.effect.KneelTemplate;
 import td.effect.ResolveTemplate;
+import td.effect.SealTemplate;
 import td.effect.ShieldTemplate;
 import td.effect.SpellproofTemplate;
 import td.effect.SprintTemplate;
@@ -57,7 +58,7 @@ public enum CastFamily {
 
     private static CastFamily of(EffectTemplate template) {
         return switch (template) {
-            case HealTemplate _, KneelTemplate _ -> HEAL;
+            case HealTemplate _, KneelTemplate _, SealTemplate _ -> HEAL;
             case ShieldTemplate _, AgilityShieldTemplate _ -> WARD;
             case SprintTemplate _, SpellproofTemplate _, ResolveTemplate _, UnyieldingTemplate _, InvisibleTemplate _,
                  EnGardeTemplate _, CrackTemplate _, WitherTemplate _, DazeTemplate _ -> BOON;

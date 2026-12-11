@@ -12,7 +12,7 @@ import java.util.Map;
 
 /**
  * The hive's natives: a brood in amber, crimson and cream, with small wings and big dark eyes. Its members:
- * {@link EnemyLook#WARDEN}, {@link EnemyLook#HORNET}, {@link EnemyLook#WARDEN_EGG}, {@link EnemyLook#DRONE},
+ * {@link EnemyLook#HORNET}, {@link EnemyLook#DRONE},
  * {@link EnemyLook#HIVE_GUARD}, {@link EnemyLook#NURSE}, {@link EnemyLook#LARVA}, {@link EnemyLook#COCOON}.
  */
 final class HiveBeings {
@@ -32,13 +32,11 @@ final class HiveBeings {
     static Map<EnemyLook, BeingDesign> designs() {
         return Map.of(
                 EnemyLook.HORNET, HiveBeings::hornet,
-                EnemyLook.WARDEN, HiveBeings::warden,
                 EnemyLook.DRONE, HiveBeings::drone,
                 EnemyLook.HIVE_GUARD, HiveBeings::hiveGuard,
                 EnemyLook.NURSE, HiveBeings::nurse,
                 EnemyLook.LARVA, HiveBeings::larva,
-                EnemyLook.COCOON, HiveBeings::cocoon,
-                EnemyLook.WARDEN_EGG, HiveBeings::wardenEgg);
+                EnemyLook.COCOON, HiveBeings::cocoon);
     }
 
     /**
@@ -73,42 +71,6 @@ final class HiveBeings {
             b.wing(0.02 + out[0], side * 0.26 + out[1], 0.84 + out[2], out, along, WAX, 0.38 * (1 - gone));
         }
         return b.shadow(0.6).done();
-    }
-
-    /** The brood's queen: a round crimson head under a crown of thorns and a gold gem, a plump tail, six small legs. */
-    private static Being warden(BeingPose pose) {
-        double step = pose.step();
-        double bob = 0.03 * Math.abs(step);
-        Color red = new Color(173, 60, 52);
-        Color deep = new Color(140, 46, 48);
-        Color lite = new Color(214, 100, 82);
-        Color gold = new Color(240, 190, 60);
-        Color leg = new Color(84, 34, 38);
-        Color eyes = new Color(255, 226, 130);
-        BeingSketch b = new BeingSketch();
-        for (int i = 0; i < 3; i++) {
-            double swing = 0.1 * step * (i % 2 == 0 ? 1 : -1);
-            b.ball(0.42 - 0.34 * i + swing, 0.6, 0.12, 0.12, leg).ball(0.42 - 0.34 * i - swing, -0.6, 0.12, 0.12, leg);
-        }
-        b.ball(-0.98, 0, 0.34, 0.24, lite)
-                .ball(-0.68, 0, 0.44, 0.38, red)
-                .ball(-0.24, 0, 0.52 + bob, 0.5, deep);
-        for (int side = -1; side <= 1; side += 2) {
-            b.wing(-0.3, side * 0.5, 1.0, new double[] {-0.34, side * 0.2, 0.1}, new double[] {0.1, side * 0.16, 0}, WAX, 0.5);
-        }
-        double hx = 0.4;
-        double hz = 0.66 + bob;
-        b.head(hx, 0, hz, 0.52, red, Face.bare(Face.Eyes.glowing(0.085, 0.5, 0.36, eyes)));
-        // A crown: thorns standing upright in a ring round the gem, none leaning out, so the head reads as a queen's.
-        for (int i = 0; i < 5; i++) {
-            double a = 2 * Math.PI * i / 5;
-            b.limb(hx + 0.3 * Math.cos(a), 0.3 * Math.sin(a), hz + 0.36, 0.12, hx + 0.32 * Math.cos(a), 0.32 * Math.sin(a), hz + 1.05,
-                    0.025, lite);
-        }
-        b.lamp(hx, 0, hz + 0.58, 0.17, gold)
-                .halo(hx, 0, hz + 0.58, 0.5, gold, 0.55)
-                .shadow(1.0);
-        return b.sinking(pose.death());
     }
 
     /** A round honey-yellow bee: dark stripes over its back, big eyes, small wings buzzing. */
@@ -299,31 +261,6 @@ final class HiveBeings {
             b.ball(high[0] + 0.3 * ux, 0, high[1] + 0.3 * uz, 0.14, pose.atLeast(RankLook.CHAMPION) ? QUEEN : AMBER);
         }
         return b.shadow(0.85).done();
-    }
-
-    /** The queen's egg: a big dark-red egg, her thorns just breaking through its top round her gold gem. */
-    private static Being wardenEgg(BeingPose pose) {
-        Color red = new Color(173, 60, 52);
-        Color lite = new Color(214, 100, 82);
-        double gone = pose.death();
-        BeingSketch b = new BeingSketch();
-        if (gone > 0) {
-            brokenShell(b, gone, 0.74, red, new Color(84, 34, 38));
-            b.lamp(0.3 + 0.6 * gone, 0.2, 0.12, 0.12, GOLD);
-            return b.shadow(1.0).sinking(gone);
-        }
-        double low = 0.74;
-        double high = 1.7;
-        b.limb(0, 0, low, 0.76, 0, 0, high, 0.54, red);
-        for (int i = 0; i < 5; i++) {
-            double a = 2 * Math.PI * i / 5;
-            b.limb(0.3 * Math.cos(a), 0.3 * Math.sin(a), high + 0.3, 0.07, 0.42 * Math.cos(a), 0.42 * Math.sin(a), high + 0.66,
-                    0.02, lite);
-        }
-        return b.lamp(0, 0, high + 0.5, 0.13, GOLD)
-                .halo(0, 0, high + 0.5, 0.45, GOLD, 0.4)
-                .shadow(0.95)
-                .done();
     }
 
     /** A shell broken open, {@code gone} of the way: its cup stays while two pieces of it tip off to either side. */

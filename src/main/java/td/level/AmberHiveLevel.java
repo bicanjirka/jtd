@@ -36,7 +36,6 @@ import td.wave.PathDefinition;
 import td.wave.WaveDefinition;
 
 import java.util.List;
-import java.util.stream.Stream;
 
 /**
  * The Amber Hive: one lane coiling through a comb, and a brood that is only strong together. Its workers and guards
@@ -178,7 +177,8 @@ final class AmberHiveLevel {
                             new WaveDefinition("w12 veteran (line 4 hornet e elite line 4 hornet e 2 elite hornet e swarm 12 mite e line 4 hornet e elite line 4 hornet)"),
                             new WaveDefinition("w12 elite (column 3 hiveGuard 2 broodNurse e column 12 drone e drip 8 larva e line 4 hornet)"),
                             new WaveDefinition("w12 elite (column 12 drone e champion commanding broodNurse 2 hiveGuard e 8 hornet e drip 8 larva e swarm 12 mite)"),
-                            new WaveDefinition("elite (warden 8 e column 10 drone e broodNurse e column 10 drone)")),
+                            new WaveDefinition("elite (warden 8 e column 10 drone e broodNurse 3 e broodNurse column 10 drone 8 e column 8 drone"
+                                    + " e broodNurse 3 e broodNurse column 8 drone)")),
                     SMOOTHING)
             .withColor(HONEY_COLOR);
 
@@ -190,9 +190,8 @@ final class AmberHiveLevel {
             .withGround(BoardGround.of(0x33251A, GroundMotif.COMB, 0x3F2E1F)
                     .withLight(BoardLight.of(0xFFE0A0, 0x1E1430, 0x8A7450)).withHaze(0.3f)
                     .withSign(GroundSign.HUSKS))
-            // The drone first, so the Warden's reinforcements name a registered id; each hatch's target before it.
-            .withCustomRankedEnemies(Stream.concat(Stream.of(DRONE, HIVE_GUARD, NURSE, HORNET, COCOON, LARVA),
-                    WardenEnemy.chain().stream()).toList());
+            // The drone first, so the Warden's reinforcements name a registered id.
+            .withCustomRankedEnemies(List.of(DRONE, HIVE_GUARD, NURSE, HORNET, COCOON, LARVA, WardenEnemy.warden()));
 
     private AmberHiveLevel() {
     }

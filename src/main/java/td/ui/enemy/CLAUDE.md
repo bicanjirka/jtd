@@ -32,7 +32,7 @@
    wear say it, else a `<Name>Poses` packed by `PoseNumber`, which `<Name>FrameBuilder.wears` sends and the being
    reads back. A limb's bones are placed by the method that draws it, from the same numbers.
 3. What is round it: draw records under a sealed `<Name>BossDraw` in `td.ui.render`, each saying its `drawHeight`;
-   `<Name>FrameBuilder`, a `BossBody` entered in `BossFrameBuilder.BODIES`; `<Name>Art.paintOf`, a case in `BossArt`.
+   `<Name>FrameBuilder`, a `BossBody` entered in `BossFrameBuilder.BODIES`; `<Name>Art.paintOf`, a case in `BossArt` (a type's boss) or `FinaleArt` (a level's own, whose draw extends `FinaleBossDraw`).
    A helper both read is AWT-free and named in the lists of `checkstyle.xml` and `checkstyle-imports.xml`.
 4. Before drawing anew: `PaneRing`, `BossShapes`, `td.ui.paint.FlatShapes`, `Noise`, `Glows`, and `MarkerLooks.light`
    or `dye` for what an effect colours.
