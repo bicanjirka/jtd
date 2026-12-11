@@ -227,6 +227,10 @@ public final class MobMoments {
         /** It came out of what it lay sealed in. */
         HATCHED,
         /** Its lane turned over and it turned about where it stood; the one that turned it, as it did. */
-        TURNED_ABOUT
+        TURNED_ABOUT,
+        /** It opened where it stops; stamped on its next tick. */
+        STOP_OPENED,
+        /** Emptied, it came to where it gives way to what it holds. */
+        GIVES_WAY
     }
 }

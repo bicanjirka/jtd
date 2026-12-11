@@ -1,31 +1,43 @@
 package td.level;
 
+import td.board.BoardMood;
+import td.board.Darkness;
 import td.effect.EffectKind;
 import td.enemy.Ability;
 import td.enemy.AbilitySpawnShape;
 import td.enemy.AbilityTerm;
 import td.enemy.BodyArchetype;
 import td.enemy.CastTime;
+import td.enemy.CrossingStopRule;
+import td.enemy.CrossingStopTrigger;
 import td.enemy.EnemyDefinition;
-import td.enemy.HealthThresholdTrigger;
 import td.enemy.HurtSpeedTrait;
 import td.enemy.ImmunityTrait;
 import td.enemy.LeaveZoneAction;
+import td.enemy.MechanicAction;
+import td.enemy.MomentTrigger;
 import td.enemy.OnDeathTrigger;
 import td.enemy.PeriodicTrigger;
+import td.enemy.Phases;
 import td.enemy.Rank;
 import td.enemy.RankGrowth;
 import td.enemy.RankedEnemy;
 import td.enemy.SpawnEnemiesAction;
+import td.enemy.SquadAction;
 
 import java.util.List;
 
 /**
- * The Iron Colossus: a boss in two bodies that ask for opposite damage. Its iron shell blunts physical hits, and
- * once badly hurt it melts down into a Molten Core that shrugs off magic, runs faster the more it is hurt, heals
- * the escorts behind it and bursts into embers when it dies. Both bodies are unique; the embers are not.
+ * The Iron Colossus: a boss in two bodies that ask for opposite damage. Its iron shell blunts physical hits and stands
+ * open where the rush lane crosses its own, calling runners through a gate that plates them; what hurts it then is
+ * carried into the Molten Core. Emptied, it gives way to the core at the next crossing, or where it falls. The core
+ * shrugs off magic, runs faster the more it is hurt, heals the escorts behind it and bursts into embers when it dies.
+ * Both bodies are unique; the embers are not.
  */
 final class ColossusEnemy {
+
+    /** It walks past the first crossing, so the stops come where the board has towers on both lanes. */
+    private static final CrossingStopRule STOPS = new CrossingStopRule(1, 1f, 0.5f, 0.25f);
 
     private ColossusEnemy() {
     }
@@ -48,17 +60,19 @@ final class ColossusEnemy {
 
     private static EnemyDefinition colossus() {
         return EnemyDefinition.of("ironColossus", "The Iron Colossus", 5000, 40, 0.45f, BodyArchetype.COLOSSUS)
-                .withDescription("A walking foundry in an iron shell. Break the shell and what is inside comes out running.")
+                .withDescription("Empty its shell before the middle crossing; strike while its door is open.")
                 .withStats(60f, 30f, 15f, 0f, 0f, 100f, 100f, 0f)
                 .withTraits(List.of(
                         new ImmunityTrait(EffectKind.DAZED)))
+                .withMechanics(List.of(STOPS))
                 .withAbilities(List.of(
-                        new Ability(AbilityTerm.WARD_MINE, new PeriodicTrigger(60),
-                                LeaveZoneAction.wardMine(0.6f, 240, 300f)),
-                        new Ability(AbilityTerm.REINFORCE, new PeriodicTrigger(300),
-                                new SpawnEnemiesAction("knight", new AbilitySpawnShape(2, 0.0).unpaid(), false).atRank(Rank.VETERAN)).withCast(CastTime.focused(30)),
-                        new Ability(AbilityTerm.REFORGE, new HealthThresholdTrigger(0.5f),
-                                new SpawnEnemiesAction("moltenCore", 1, true)).withCast(CastTime.focused(30))));
+                        new Ability(AbilityTerm.OPEN_FURNACE, new CrossingStopTrigger(), new MechanicAction(STOPS))
+                                .withCast(CastTime.focused(160)),
+                        new Ability(AbilityTerm.REINFORCE, MomentTrigger.opensAtStop(),
+                                new SquadAction("runner", Rank.VETERAN, 5, 0.05f, 0)),
+                        new Ability(AbilityTerm.REFORGE, MomentTrigger.givesWay(), new SpawnEnemiesAction("moltenCore", 1, true)),
+                        new Ability(AbilityTerm.REFORGE, new OnDeathTrigger(), new SpawnEnemiesAction("moltenCore", 1, false))))
+                .withPhases(Phases.startingIn(BoardMood.dark(Darkness.DARK)).thenAtHealth(0.5f, BoardMood.dark(Darkness.DARK)));
     }
 
     private static EnemyDefinition moltenCore() {
@@ -74,6 +88,7 @@ final class ColossusEnemy {
                         new Ability(AbilityTerm.HEALING_POOL, new PeriodicTrigger(30),
                                 LeaveZoneAction.healingGround(1f, 120, 2f)),
                         new Ability(AbilityTerm.BROOD, new OnDeathTrigger(),
-                                new SpawnEnemiesAction("ember", AbilitySpawnShape.brood(4, 1f, 1f), false))));
+                                new SpawnEnemiesAction("ember", AbilitySpawnShape.brood(4, 1f, 1f), false))))
+                .withPhases(Phases.startingIn(BoardMood.dark(Darkness.BLACK).withGroundOpened()).pausingAtEnd());
     }
 }

@@ -151,6 +151,11 @@ public final class MobAppearance {
         return this.life.board();
     }
 
+    /** How far along its course it appeared. */
+    public double bornAt() {
+        return this.motion.startDistance();
+    }
+
     /** What it walks, in as many pieces as it crosses between; empty for one that holds where it stands. */
     public Optional<ArcLengthPath> course() {
         return this.motion.course();

@@ -30,6 +30,16 @@ public record MomentTrigger(Moment moment, String told, boolean evenWhileHeld) i
         return new MomentTrigger(Moment.CAME_BACK, "each time it is back on the board", true);
     }
 
+    /** As it opens where it stops, on its next tick. */
+    public static MomentTrigger opensAtStop() {
+        return new MomentTrigger(Moment.STOP_OPENED, "each time it stands open", true);
+    }
+
+    /** As it comes, emptied, to where it gives way. */
+    public static MomentTrigger givesWay() {
+        return new MomentTrigger(Moment.GIVES_WAY, "once emptied, at the next crossing it comes to", true);
+    }
+
     @Override
     public Occasion occasion() {
         return Occasion.EVENT;

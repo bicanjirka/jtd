@@ -241,6 +241,11 @@ final class PathMotion {
         return false;
     }
 
+    /** How far along its course it appeared. */
+    double startDistance() {
+        return this.startDistance;
+    }
+
     /**
      * Places this freshly built mob where {@code other}, of the same lane and way, is, on the way along it that one is on:
      * on its course too, if this walks its lane once, so one born of a mob sent round by the entrance goes round with it.

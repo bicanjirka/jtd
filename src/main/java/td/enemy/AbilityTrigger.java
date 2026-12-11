@@ -3,7 +3,8 @@ package td.enemy;
 /** The closed set of preconditions that fire an {@link Ability}. */
 public sealed interface AbilityTrigger extends PhaseBound permits PeriodicTrigger, OnceTrigger, HealthThresholdTrigger, OnDeathTrigger,
         TimeSinceLastHitTrigger, OnFirstDamageTakenTrigger, KinFallenTrigger, OnFreezeTrigger, EffectEndedTrigger,
-        KinFallenNearbyTrigger, PhaseBeganTrigger, ShieldBrokenTrigger, MomentTrigger {
+        KinFallenNearbyTrigger, PhaseBeganTrigger, ShieldBrokenTrigger, MomentTrigger,
+        CrossingStopTrigger {
 
     Occasion occasion();
 

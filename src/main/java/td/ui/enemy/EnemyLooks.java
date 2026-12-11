@@ -1,9 +1,11 @@
 package td.ui.enemy;
 
+import td.ui.paint.BossLooks;
 import td.ui.paint.MarkerLooks;
 import td.ui.render.CastLook;
 import td.ui.render.EnemyBarLook;
 import td.ui.render.EnemyBarsDraw;
+import td.ui.render.EnemyLook;
 import td.ui.render.MarkerLook;
 
 import java.awt.Color;
@@ -38,7 +40,7 @@ final class EnemyLooks {
             case CAST_HEAL -> castColor(CastLook.HEAL, bar.gives());
             case CAST_WARD -> castColor(CastLook.WARD, bar.gives());
             case CAST_BOON -> castColor(CastLook.BOON, bar.gives());
-            case SHIELD, HEALTH, CAST_SUMMON, CAST_SHOVE, CAST_REWIND, CAST_HEX, CAST_FROST, CAST_RELEASED, CAST_BROKEN ->
+            case SHIELD, HEALTH, HEIR, CAST_SUMMON, CAST_SHOVE, CAST_REWIND, CAST_HEX, CAST_FROST, CAST_RELEASED, CAST_BROKEN ->
                     barColor(bar.look());
         };
     }
@@ -51,6 +53,7 @@ final class EnemyLooks {
         return switch (look) {
             case SHIELD -> SHIELD_BAR;
             case HEALTH, CAST_RELEASED -> HEALTH_BAR;
+            case HEIR -> BossLooks.of(EnemyLook.MOLTEN_CORE).light(false);
             case CAST_HEAL -> castColor(CastLook.HEAL);
             case CAST_WARD -> castColor(CastLook.WARD);
             case CAST_BOON -> castColor(CastLook.BOON);

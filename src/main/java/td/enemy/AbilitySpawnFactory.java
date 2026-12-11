@@ -89,10 +89,15 @@ final class AbilitySpawnFactory {
         SpawnParameters sized = shape.sizedByCaster()
                 ? born.withFinalHealth(Math.max(1, Math.round(caster.getMaxHealthPoints() * shape.healthMultiplier())))
                 : born;
-        Optional<HeirHealth> heir = spawn.consumesSelf() ? caster.mechanics().find(HeirHealth.class) : Optional.empty();
+        Optional<HeirHealth> heir = takesItsPlace(spawn, caster) ? caster.mechanics().find(HeirHealth.class) : Optional.empty();
         return heir.map(health -> sized.withFinalHealth(
                         Math.max(1, health.heirHealth(sized.healthPoints(definition, world.playtestRules().enemyHealthScale())))))
                 .orElse(sized);
+    }
+
+    /** Whether what {@code spawn} brings takes the place of {@code caster}: it turns into that, or leaves that one body as it dies. */
+    private static boolean takesItsPlace(SpawnEnemiesAction spawn, DefinedEnemyMob caster) {
+        return spawn.consumesSelf() || caster.isDead() && spawn.shape().members() == 1;
     }
 
     /** The next body of {@code march}, where its caster's lane begins. */
@@ -101,20 +106,22 @@ final class AbilitySpawnFactory {
         return breed.born(world, breed.onItsOwn(caster.pathIndex()).calledBy(caster.id()));
     }
 
-    /** The bodies of {@code squad}, one behind another from where its caster's lane begins, or the lane its mechanic names. */
+    /**
+     * The bodies of {@code squad}, one behind another from where its caster's lane begins, or from where on the lane its
+     * mechanic names it says.
+     */
     static List<DefinedEnemyMob> squad(GameWorld world, DefinedEnemyMob caster, SquadAction squad) {
         Breed breed = Breed.of(world, caster, squad.definitionId(), squad.rank());
         int health = Math.max(1, Math.round(caster.getMaxHealthPoints() * squad.healthShare()));
         float slot = SQUAD_SLOTS * SpawnParameters.DEFAULT_DELAY_TICKS_PER_SLOT / breed.definition().baseSpeed();
+        Optional<SquadLane> named = caster.mechanics().find(SquadLane.class);
+        int lane = named.map(SquadLane::squadLane).orElse(caster.pathIndex());
+        double from = named.map(SquadLane::squadFrom).orElse(0.0);
         return IntStream.range(0, squad.members())
-                .mapToObj(i -> SpawnParameters.afterTicks(squad.warnedTicks() + i * slot, health, 0, 1f, 1f, new Vec2(0, 0),
-                        squadLane(caster)).withFinalHealth(health).calledBy(caster.id()))
-                .map(spawn -> breed.born(world, spawn))
+                .mapToObj(i -> SpawnParameters.afterTicks(squad.warnedTicks() + i * slot, health, 0, 1f, 1f, new Vec2(0, 0), lane)
+                        .withFinalHealth(health).calledBy(caster.id()))
+                .map(spawn -> breed.bornAt(world, spawn, from))
                 .toList();
-    }
-
-    private static int squadLane(DefinedEnemyMob caster) {
-        return caster.mechanics().find(SquadLane.class).map(SquadLane::squadLane).orElse(caster.pathIndex());
     }
 
     /**
@@ -201,6 +208,13 @@ final class AbilitySpawnFactory {
 
         private DefinedEnemyMob born(GameWorld world, SpawnParameters spawn) {
             return new DefinedEnemyMob(this.definition, world, spawn, this.rank);
+        }
+
+        /** One born {@code distance} along its lane. */
+        private DefinedEnemyMob bornAt(GameWorld world, SpawnParameters spawn, double distance) {
+            DefinedEnemyMob body = this.born(world, spawn);
+            body.jumpToDistance(distance);
+            return body;
         }
     }
 }

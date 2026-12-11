@@ -4,6 +4,8 @@ package td.ui.render;
 public enum EnemyBarLook {
     SHIELD,
     HEALTH,
+    /** The health of what it holds, as that would come out now, with the least it keeps notched. */
+    HEIR,
     CAST_HEAL,
     CAST_WARD,
     CAST_BOON,

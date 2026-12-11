@@ -28,6 +28,8 @@ public final class AbilityEvaluator {
             case PhaseBeganTrigger t -> firePhaseBegan(t, state, context);
             case ShieldBrokenTrigger t -> context.brokenShieldPhase().equals(OptionalInt.of(t.phase()));
             case MomentTrigger t -> context.just(t.moment());
+            case CrossingStopTrigger ignored -> context.mechanic(MobCrossingStops.class)
+                    .map(MobCrossingStops::waitsToOpen).orElse(false);
         };
     }
 

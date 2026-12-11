@@ -154,7 +154,7 @@ final class EnemyBarArt {
         return switch (look) {
             case HEALTH -> CAPSULE_HEIGHT;
             case SHIELD -> SHEATH_HEIGHT;
-            case CAST_HEAL, CAST_WARD, CAST_BOON, CAST_SUMMON, CAST_SHOVE, CAST_REWIND, CAST_HEX, CAST_FROST, CAST_RELEASED,
+            case HEIR, CAST_HEAL, CAST_WARD, CAST_BOON, CAST_SUMMON, CAST_SHOVE, CAST_REWIND, CAST_HEX, CAST_FROST, CAST_RELEASED,
                  CAST_BROKEN -> THREAD_HEIGHT;
         };
     }
@@ -170,9 +170,13 @@ final class EnemyBarArt {
         switch (look.look()) {
             case HEALTH -> {
                 capsule(g, half, fill, color);
-                look.steps().notches().forEach(at -> notch(g, -half + half * 2 * at));
+                look.steps().notches().forEach(at -> notch(g, -half + half * 2 * at, CAPSULE_HEIGHT));
             }
             case SHIELD -> sheath(g, half, fill, color);
+            case HEIR -> {
+                thread(g, look, half, fill, color);
+                look.steps().notches().forEach(at -> notch(g, -half + half * 2 * at, THREAD_HEIGHT));
+            }
             case CAST_HEAL, CAST_WARD, CAST_BOON, CAST_SUMMON, CAST_SHOVE, CAST_REWIND, CAST_HEX, CAST_FROST, CAST_RELEASED,
                  CAST_BROKEN -> thread(g, look, half, fill, color);
         }
@@ -192,10 +196,10 @@ final class EnemyBarArt {
     }
 
     /** A cut right through the capsule, its ends standing out of it, so it reads over the fill and the groove alike. */
-    private static void notch(Graphics2D g, float x) {
+    private static void notch(Graphics2D g, float x, float height) {
         double pixel = 1 / Math.max(1e-6, g.getTransform().getScaleX());
         float wide = (float) Math.max(NOTCH_WIDTH, pixel);
-        float tall = CAPSULE_HEIGHT + NOTCH_STANDS_OUT * 2;
+        float tall = height + NOTCH_STANDS_OUT * 2;
         g.setColor(EDGE);
         g.fill(new Rectangle2D.Float(x - wide, -tall / 2, wide * 2, tall));
         g.setColor(NOTCH);

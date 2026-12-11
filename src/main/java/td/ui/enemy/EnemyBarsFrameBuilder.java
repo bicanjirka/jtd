@@ -6,6 +6,7 @@ import td.enemy.CastFamily;
 import td.enemy.CastStance;
 import td.enemy.CastWindUp;
 import td.enemy.DefinedEnemyMob;
+import td.enemy.MobCrossingStops;
 import td.enemy.MobMoments;
 import td.enemy.MobPhase;
 import td.enemy.PhaseTurn;
@@ -61,6 +62,10 @@ final class EnemyBarsFrameBuilder {
             // a shield's sheath lies along the health it guards
             bars.add(healthBar(mob, health, gameTime));
         }
+        EnemyBarsDraw.Bar heir = heirBar(mob);
+        if (heir != null) {
+            bars.add(heir);
+        }
         if (cast != null) {
             bars.add(cast);
         }
@@ -96,6 +101,15 @@ final class EnemyBarsFrameBuilder {
         }
         int since = mob.moments().ticksSince(MobMoments.Moment.PHASE_BEGAN, gameTime).orElse(SEAL_TICKS);
         return phase.brokeInPlay() ? Math.min(1f, since / (float) SEAL_TICKS) : 1f;
+    }
+
+    /** What it holds, while it still holds it: the health that would come out of it now, the least of that notched. */
+    private static EnemyBarsDraw.Bar heirBar(DefinedEnemyMob mob) {
+        Optional<MobCrossingStops> stops = mob.appearance().mechanic(MobCrossingStops.class);
+        if (stops.isEmpty() || mob.isDead()) {
+            return null;
+        }
+        return new EnemyBarsDraw.Bar(EnemyBarLook.HEIR, stops.get().heirShare()).withNotches(List.of(stops.get().floorShare()));
     }
 
     /** All its shields on the health bar's scale, so the two compare directly. */

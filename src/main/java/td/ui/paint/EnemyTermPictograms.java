@@ -149,6 +149,8 @@ final class EnemyTermPictograms {
             // Oxhide Shield: a figure-eight shield of hide, stitched down its middle
             Map.entry("ability.oxhide_shield", "F O12 6.8 5.2 ; F O12 17.2 5.2 ; F M8.2 8.6H15.8V15.4H8.2Z ; X M12 3.2V20.8"),
             // Topple: a wall with a gap broken through it
+            // Open Furnace: a furnace whose door swings open on its fire
+            Map.entry("ability.open_furnace", "F M7 3H21V21H7Z ; K M10 8H18V18H10Z ; F O14 14.4 2.4 ; F M2.4 7L8.6 8V18L2.4 19Z"),
             Map.entry("ability.topple", "F M3 4H21V9H3Z ; F M3 15H9V20H3Z ; F M15 15H21V20H15Z ; F M3 10H8L10 14H3Z ; F M21 10H16L14 14H21Z"),
             // Charge
             Map.entry("ability.charge", "F M3 9.6C3 6.4 4.4 4.2 6.6 3.2C5.8 5 6 6.6 7.4 7.6H16.6C18 6.6 18.2 5 17.4 3.2C19.6 4.2 21 6.4 21 9.6C21 13.2 18.6 15.4 16.2 16.2L12 21L7.8 16.2C5.4 15.4 3 13.2 3 9.6Z ; K O9 11 1.2 O15 11 1.2"),

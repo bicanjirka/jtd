@@ -10,6 +10,7 @@ import td.stat.TowerFreeze;
 import td.world.GameWorld;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalInt;
 
 /** Resolves ability data against one caster's world, position and definition, for one tick. */
@@ -52,6 +53,11 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
     @Override
     public int ticksSinceLastHit() {
         return this.caster.ticksSinceLastHit();
+    }
+
+    @Override
+    public <T extends MobMechanic> Optional<T> mechanic(Class<T> type) {
+        return this.caster.mechanics().find(type);
     }
 
     @Override

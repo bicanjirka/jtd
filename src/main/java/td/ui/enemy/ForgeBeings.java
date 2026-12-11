@@ -36,36 +36,35 @@ final class ForgeBeings {
 
     /**
      * A giant in a shell of dark cast iron, the fire inside showing at the seam between its halves, under a helm whose
-     * face is a furnace slit, heavy fists. It sways as it strides; as it casts, its fists rise and the furnace flares. It dies
-     * by its shell falling apart round a fire that goes out.
+     * face is a furnace slit, heavy fists. It sways as it strides; as it stands open its fists spread, the door in its
+     * chest swings wide and the white-hot core shows. Emptied, its slit is dark and its seams split orange, the helm
+     * knocked askew. It dies by giving way to its core, which bursts out of it: nothing of it is left to draw.
      */
     private static Being colossus(BeingPose pose) {
+        // What the core bursts out of is drawn where it stands, by the core.
+        if (pose.death() > 0) {
+            return new BeingSketch().shadow(0.05).done();
+        }
         double step = pose.step();
         double sway = 0.07 * step;
         double bob = 0.04 * Math.abs(step);
         double cast = pose.cast();
-        double gone = pose.death();
+        boolean emptied = pose.body() > 0;
         BeingSketch b = new BeingSketch();
-        if (gone > 0) {
-            double[][] plates = {{0.2, 0.45, 0.2, 0.28}, {0.2, -0.45, 0.2, 0.28}, {0.1, 0.5, 0.95, 0.5}, {0.1, -0.5, 0.95, 0.5},
-                {-0.4, 0, 0.9, 0.55}, {0.35, 1.0, 0.55, 0.34}, {0.35, -1.0, 0.55, 0.34}, {0.15, 0, 1.75, 0.46}};
-            b.lamp(0.1, 0, 0.7 * (1 - gone) + 0.3, 0.5 * (1 - gone) + 0.05, BeingPainter.mix(FURNACE, SOOT, gone))
-                    .halo(0.1, 0, 0.8, 1.6 * (1 - gone), FURNACE, 0.6 * (1 - gone));
-            for (double[] p : plates) {
-                double far = Math.max(0.3, Math.hypot(p[0], p[1]));
-                double away = 1 + 0.7 * gone / far;
-                b.ball(p[0] * away, p[1] * away, Math.max(p[3] * 0.6, p[2] * (1 - 0.8 * gone)), p[3] * (1 - 0.2 * gone),
-                        p[3] > 0.4 ? IRON : IRON_DARK);
-            }
-            return b.shadow(1.0 + 0.4 * gone).done();
-        }
         double lift = cast;
         double reach = 0.25 * cast;
+        Color seam = emptied ? FURNACE : BeingPainter.mix(EMBER_SEAM, FURNACE, cast);
         b.ball(0.2 + 0.24 * step, 0.48, 0.2, 0.3, IRON_DARK)
                 .ball(0.2 - 0.24 * step, -0.48, 0.2, 0.3, IRON_DARK)
                 .ball(0, 0, 0.72, 0.62, IRON_DARK)
-                .lamp(0, sway * 0.5, 0.96 + bob, 0.8, BeingPainter.mix(EMBER_SEAM, FURNACE, cast))
+                .lamp(0, sway * 0.5, 0.96 + bob, emptied ? 0.86 : 0.8, seam)
                 .limb(0, sway, 1.26 + bob, 0.78, 0, sway, 1.38 + bob, 0.82, IRON);
+        if (cast > 0) {
+            // The door swings out to one side and the core shows in the opening.
+            b.lamp(0.5, sway * 0.5, 1.1 + bob, 0.42, WHITE_HOT)
+                    .ball(0.42, 0.62 + sway, 1.1 + bob, 0.26, IRON_HELM)
+                    .halo(0.6, sway * 0.5, 1.1 + bob, 1.4, FURNACE, 0.7);
+        }
         for (int side = -1; side <= 1; side += 2) {
             double swing = -side * 0.24 * step;
             double fx = 0.3 + swing + reach;
@@ -75,13 +74,19 @@ final class ForgeBeings {
                     .ball(fx, fy, fz, 0.36, IRON_DARK);
         }
         double hx = 0.2;
-        double hy = sway * 1.3;
-        double hz = 1.94 + bob;
+        double hy = sway * 1.3 + (emptied ? 0.12 : 0);
+        double hz = 1.94 + bob - (emptied ? 0.1 : 0);
         double hr = 0.5;
         b.ball(hx, hy, hz, hr, IRON_HELM);
         double[] front = {1, 0, 0.2};
         double sx = hx + hr * 0.84;
         double half = 0.26;
+        if (emptied) {
+            return b.mark(SOOT, 0.2, front, sx, hy - half, hz - 0.02, sx + 0.02, hy, hz - 0.02, sx, hy + half, hz - 0.02)
+                    .halo(0, sway * 0.5, 0.96 + bob, 1.1, FURNACE, 0.35)
+                    .shadow(1.05)
+                    .done();
+        }
         b.mark(FURNACE, 0.2 + 0.06 * cast, front, sx, hy - half, hz - 0.02, sx + 0.02, hy, hz - 0.02, sx, hy + half, hz - 0.02)
                 .mark(WHITE_HOT, 0.07 + 0.05 * cast, front, sx + 0.01, hy - half * 0.6, hz - 0.02, sx + 0.03, hy, hz - 0.02, sx + 0.01,
                         hy + half * 0.6, hz - 0.02)
