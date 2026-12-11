@@ -62,35 +62,35 @@ public final class SniperUpgrades {
     private static final UpgradeNode RICOCHET = UpgradeNode.of("sniper.ricochet", "Ricochet", 5);
     private static final UpgradeNode EXPOSING_CRITS = UpgradeNode.of("sniper.exposing_crits", "Exposing Crits", 5)
             .inTier(2);
-    private static final UpgradeNode SILVER_ROUND = UpgradeNode.of("sniper.silver_round", "Silver Round", 15)
+    private static final UpgradeNode SILVER_ROUND = UpgradeNode.of("sniper.silver_round", "Silver Round", 25)
             .withProc(everyFourthShotIs(TowerStatus.nextShots(TowerTerm.SILVER_ROUND, 1,
                     TowerModifiers.damage(37f).plus(TowerModifiers.magicPenetration(1f))).withCapability(TowerCapability.MAGIC_DAMAGE)))
             .after(FOURTH_SHOT)
             .inTier(2);
-    private static final UpgradeNode HOLLOW_POINT = UpgradeNode.of("sniper.hollow_point", "Hollow Point", 15)
+    private static final UpgradeNode HOLLOW_POINT = UpgradeNode.of("sniper.hollow_point", "Hollow Point", 25)
             .withProc(everyFourthShotIs(TowerStatus.nextShots(TowerTerm.HOLLOW_POINT, 1,
                     TowerModifiers.damage(36f))))
             .after(FOURTH_SHOT)
             .inTier(2);
-    private static final UpgradeNode HARD_ROUNDS = UpgradeNode.of("sniper.hard_rounds", "Hard Rounds", 10)
+    private static final UpgradeNode HARD_ROUNDS = UpgradeNode.of("sniper.hard_rounds", "Hard Rounds", 20)
             .withModifiers(TowerModifiers.damage(12f))
             .inTier(2);
 
-    private static final UpgradeNode EXECUTIONER = UpgradeNode.of("sniper.executioner", "Executioner", 10)
+    private static final UpgradeNode EXECUTIONER = UpgradeNode.of("sniper.executioner", "Executioner", 20)
             .withTargeting(TargetPriority.EXECUTABLE_FIRST)
             .inTier(3);
-    private static final UpgradeNode HEADHUNTER = UpgradeNode.of("sniper.headhunter", "Headhunter", 10)
+    private static final UpgradeNode HEADHUNTER = UpgradeNode.of("sniper.headhunter", "Headhunter", 20)
             .withTargeting(TargetPriority.HUNTED_FIRST)
             .inTier(3);
-    private static final UpgradeNode HEAVY_ROUNDS = UpgradeNode.of("sniper.heavy_rounds", "Heavy Rounds", 20)
+    private static final UpgradeNode HEAVY_ROUNDS = UpgradeNode.of("sniper.heavy_rounds", "Heavy Rounds", 45)
             .withModifiers(TowerModifiers.damage(14f))
             .after(HEADHUNTER)
             .inTier(3);
-    private static final UpgradeNode UNBROKEN_AIM = UpgradeNode.of("sniper.unbroken_aim", "Unbroken Aim", 10)
+    private static final UpgradeNode UNBROKEN_AIM = UpgradeNode.of("sniper.unbroken_aim", "Unbroken Aim", 35)
             .withModifiers(TowerModifiers.aimStacks(5))
             .after(DEEP_BREATH)
             .inTier(3);
-    private static final UpgradeNode KILLING_SPREE = UpgradeNode.of("sniper.killing_spree", "Killing Spree", 10)
+    private static final UpgradeNode KILLING_SPREE = UpgradeNode.of("sniper.killing_spree", "Killing Spree", 40)
             .withProc(Proc.onKill(GRANTS_FRENZY))
             .after(EXECUTIONER)
             .withOwnArt()

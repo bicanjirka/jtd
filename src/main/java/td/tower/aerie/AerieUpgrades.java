@@ -53,21 +53,21 @@ public final class AerieUpgrades {
             .withModifiers(TowerModifiers.range(1f).plus(TowerModifiers.huntRadius(1f)))
             .inTier(2);
 
-    private static final UpgradeNode ICE_WAKE = UpgradeNode.of("aerie.ice_wake", "Ice Wake", 15)
+    private static final UpgradeNode ICE_WAKE = UpgradeNode.of("aerie.ice_wake", "Ice Wake", 25)
             .inTier(3);
-    private static final UpgradeNode SHATTER = UpgradeNode.of("aerie.shatter", "Shatter", 15)
+    private static final UpgradeNode SHATTER = UpgradeNode.of("aerie.shatter", "Shatter", 25)
             .withModifiers(TowerModifiers.shatterDamage(8f))
             .inTier(3);
-    private static final UpgradeNode RICH_BROOD = UpgradeNode.of("aerie.rich_brood", "Rich Brood", 10)
+    private static final UpgradeNode RICH_BROOD = UpgradeNode.of("aerie.rich_brood", "Rich Brood", 15)
             .withRequires(UpgradeCondition.owns(RUBY.id()).or(UpgradeCondition.owns(SHADE.id())))
             .inTier(3);
     private static final UpgradeNode DEEP_FREEZE_2 = UpgradeNode.of("aerie.deep_freeze_2", "Deep Freeze II", 5)
             .withModifiers(TowerModifiers.freezeDuration(40))
             .inTier(2);
-    private static final UpgradeNode QUICK_BROOD = UpgradeNode.of("aerie.quick_brood", "Quick Brood", 55)
+    private static final UpgradeNode QUICK_BROOD = UpgradeNode.of("aerie.quick_brood", "Quick Brood", 65)
             .withModifiers(TowerModifiers.attackSpeed(0.55f))
             .inTier(3);
-    private static final UpgradeNode SHARP_STING_2 = UpgradeNode.of("aerie.sharp_sting_2", "Sharp Sting II", 55)
+    private static final UpgradeNode SHARP_STING_2 = UpgradeNode.of("aerie.sharp_sting_2", "Sharp Sting II", 65)
             .withModifiers(TowerModifiers.damage(30f))
             .inTier(3);
 

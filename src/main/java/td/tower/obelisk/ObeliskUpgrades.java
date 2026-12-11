@@ -34,27 +34,27 @@ public final class ObeliskUpgrades {
             .withModifiers(TowerModifiers.dragPerToll(0.02f))
             .inTier(1);
 
-    private static final UpgradeNode BURDEN = UpgradeNode.of("obelisk.burden", "Burden", 10)
+    private static final UpgradeNode BURDEN = UpgradeNode.of("obelisk.burden", "Burden", 25)
             .withModifiers(TowerModifiers.dragPerToll(0.01f))
             .inTier(2);
-    private static final UpgradeNode GRAVITY = UpgradeNode.of("obelisk.gravity", "Gravity", 10)
+    private static final UpgradeNode GRAVITY = UpgradeNode.of("obelisk.gravity", "Gravity", 25)
             .inTier(2);
-    private static final UpgradeNode UMBRA = UpgradeNode.of("obelisk.umbra", "Umbra", 10)
+    private static final UpgradeNode UMBRA = UpgradeNode.of("obelisk.umbra", "Umbra", 25)
             .after(SUNDIAL)
             .inTier(2);
     private static final UpgradeNode DEEP_SHADOW = UpgradeNode.of("obelisk.deep_shadow", "Deep Shadow", 5)
             .withOwnArt()
             .after(SUNDIAL)
             .inTier(2);
-    private static final UpgradeNode WIDE_FIELD_2 = UpgradeNode.of(RangeNodes.RANGE_2_ID, "Wide Field II", 10)
+    private static final UpgradeNode WIDE_FIELD_2 = UpgradeNode.of(RangeNodes.RANGE_2_ID, "Wide Field II", 30)
             .withModifiers(TowerModifiers.range(0.3f))
             .inTier(2);
 
-    private static final UpgradeNode KNELL = UpgradeNode.of("obelisk.knell", "Knell", 30)
+    private static final UpgradeNode KNELL = UpgradeNode.of("obelisk.knell", "Knell", 65)
             .inTier(3);
-    private static final UpgradeNode DEEP_TOLL = UpgradeNode.of("obelisk.deep_toll", "Deep Toll", 30)
+    private static final UpgradeNode DEEP_TOLL = UpgradeNode.of("obelisk.deep_toll", "Deep Toll", 65)
             .inTier(3);
-    private static final UpgradeNode SWIFT_SHADOW = UpgradeNode.of("obelisk.swift_shadow", "Swift Shadow", 5)
+    private static final UpgradeNode SWIFT_SHADOW = UpgradeNode.of("obelisk.swift_shadow", "Swift Shadow", 15)
             .withOwnArt()
             .after(SUNDIAL)
             .inTier(3);

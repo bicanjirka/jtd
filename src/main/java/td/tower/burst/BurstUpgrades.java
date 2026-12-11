@@ -43,7 +43,7 @@ public final class BurstUpgrades {
     private static final UpgradeNode HEX_OF_BLIGHT = UpgradeNode.of("burst.hex_of_blight", "Hex of Blight", 5)
             .after(HEXER)
             .inTier(1);
-    private static final UpgradeNode HEX_OF_BACKLASH = UpgradeNode.of("burst.hex_of_backlash", "Hex of Backlash", 15)
+    private static final UpgradeNode HEX_OF_BACKLASH = UpgradeNode.of("burst.hex_of_backlash", "Hex of Backlash", 30)
             .after(HEXER)
             .withOwnArt()
             .inTier(3);
@@ -51,11 +51,11 @@ public final class BurstUpgrades {
             .or(UpgradeCondition.owns(HEX_OF_BLIGHT.id()))
             .or(UpgradeCondition.owns(HEX_OF_BACKLASH.id()));
 
-    private static final UpgradeNode RECKONING = UpgradeNode.of("burst.reckoning", "Reckoning", 10)
+    private static final UpgradeNode RECKONING = UpgradeNode.of("burst.reckoning", "Reckoning", 20)
             .after(HEX_OF_DOOM)
             .withOwnArt()
             .inTier(2);
-    private static final UpgradeNode BLIGHT_CLOUD = UpgradeNode.of("burst.blight_cloud", "Blight Cloud", 10)
+    private static final UpgradeNode BLIGHT_CLOUD = UpgradeNode.of("burst.blight_cloud", "Blight Cloud", 15)
             .after(HEX_OF_BLIGHT)
             .withOwnArt()
             .inTier(2);
@@ -63,46 +63,46 @@ public final class BurstUpgrades {
             .after(HEXER)
             .withOwnArt()
             .inTier(2);
-    private static final UpgradeNode CHAIN_LIGHTNING = UpgradeNode.of("burst.chain_lightning", "Chain Lightning", 10)
+    private static final UpgradeNode CHAIN_LIGHTNING = UpgradeNode.of("burst.chain_lightning", "Chain Lightning", 15)
             .after(ARC)
             .inTier(2);
-    private static final UpgradeNode WILD_ARC = UpgradeNode.of("burst.wild_arc", "Wild Arc", 10)
+    private static final UpgradeNode WILD_ARC = UpgradeNode.of("burst.wild_arc", "Wild Arc", 15)
             .after(ARC)
             .inTier(2);
     private static final UpgradeNode CONDUCTOR = UpgradeNode.of("burst.conductor", "Conductor", 5)
             .after(ARC)
             .withOwnArt()
             .inTier(2);
-    private static final UpgradeNode HARD_STONES = UpgradeNode.of("burst.hard_stones", "Hard Stones", 10)
+    private static final UpgradeNode HARD_STONES = UpgradeNode.of("burst.hard_stones", "Hard Stones", 55)
             .withModifiers(TowerModifiers.damage(7f))
             .inTier(3);
-    private static final UpgradeNode LONG_THROW_2 = UpgradeNode.of(RangeNodes.RANGE_2_ID, "Long Throw II", 10)
+    private static final UpgradeNode LONG_THROW_2 = UpgradeNode.of(RangeNodes.RANGE_2_ID, "Long Throw II", 15)
             .withModifiers(TowerModifiers.range(1.2f))
             .inTier(2);
 
-    private static final UpgradeNode SOUL_HARVEST = UpgradeNode.of("burst.soul_harvest", "Soul Harvest", 10)
+    private static final UpgradeNode SOUL_HARVEST = UpgradeNode.of("burst.soul_harvest", "Soul Harvest", 25)
             .after(HEXER)
             .withOwnArt()
             .inTier(3);
-    private static final UpgradeNode CHOKING_HEXES = UpgradeNode.of("burst.choking_hexes", "Choking Hexes", 10)
+    private static final UpgradeNode CHOKING_HEXES = UpgradeNode.of("burst.choking_hexes", "Choking Hexes", 25)
             .after(HEXER)
             .withOwnArt()
             .inTier(3);
-    private static final UpgradeNode TWIN_HEX = UpgradeNode.of("burst.twin_hex", "Twin Hex", 10)
+    private static final UpgradeNode TWIN_HEX = UpgradeNode.of("burst.twin_hex", "Twin Hex", 15)
             .withRequires(A_HEX)
             .withOwnArt()
             .inTier(3);
-    private static final UpgradeNode SHOCKWAVE = UpgradeNode.of("burst.shockwave", "Shockwave", 15)
+    private static final UpgradeNode SHOCKWAVE = UpgradeNode.of("burst.shockwave", "Shockwave", 40)
             .after(STORMCALLER)
             .inTier(3);
-    private static final UpgradeNode THUNDERSTRIKE = UpgradeNode.of("burst.thunderstrike", "Thunderstrike", 15)
+    private static final UpgradeNode THUNDERSTRIKE = UpgradeNode.of("burst.thunderstrike", "Thunderstrike", 40)
             .after(STORMCALLER)
             .inTier(3);
     private static final UpgradeNode HIGH_VOLTAGE = UpgradeNode.of("burst.high_voltage", "High Voltage", 5)
             .after(ARC)
             .withOwnArt()
             .inTier(3);
-    private static final UpgradeNode FEEDBACK = UpgradeNode.of("burst.feedback", "Feedback", 10)
+    private static final UpgradeNode FEEDBACK = UpgradeNode.of("burst.feedback", "Feedback", 20)
             .after(CONDUCTOR)
             .withOwnArt()
             .inTier(3);

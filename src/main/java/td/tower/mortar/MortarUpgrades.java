@@ -40,30 +40,30 @@ public final class MortarUpgrades {
     private static final UpgradeCondition A_PAYLOAD = UpgradeCondition.owns(NAPALM.id())
             .or(UpgradeCondition.owns(TAR_SHELL.id())).or(UpgradeCondition.owns(CRYO.id()));
 
-    private static final UpgradeNode BARRAGE = UpgradeNode.of("mortar.barrage", "Barrage", 25)
+    private static final UpgradeNode BARRAGE = UpgradeNode.of("mortar.barrage", "Barrage", 50)
             .inTier(3);
-    private static final UpgradeNode CARPET_BOMBING = UpgradeNode.of("mortar.carpet_bombing", "Carpet Bombing", 25)
+    private static final UpgradeNode CARPET_BOMBING = UpgradeNode.of("mortar.carpet_bombing", "Carpet Bombing", 50)
             .inTier(3);
-    private static final UpgradeNode QUICK_LOAD = UpgradeNode.of("mortar.quick_load", "Quick Load", 25)
+    private static final UpgradeNode QUICK_LOAD = UpgradeNode.of("mortar.quick_load", "Quick Load", 50)
             .withModifiers(TowerModifiers.normalLoad(-0.5f))
             .inTier(3);
-    private static final UpgradeNode OVERCHARGE = UpgradeNode.of("mortar.overcharge", "Overcharge", 10)
+    private static final UpgradeNode OVERCHARGE = UpgradeNode.of("mortar.overcharge", "Overcharge", 20)
             .withModifiers(TowerModifiers.heavyDamage(50f))
             .inTier(2);
-    private static final UpgradeNode HARD_CASINGS = UpgradeNode.of("mortar.hard_casings", "Hard Casings", 10)
+    private static final UpgradeNode HARD_CASINGS = UpgradeNode.of("mortar.hard_casings", "Hard Casings", 15)
             .withModifiers(TowerModifiers.normalDamage(18f))
             .inTier(2);
-    private static final UpgradeNode HEAVY_RACK = UpgradeNode.of("mortar.heavy_rack", "Heavy Rack", 10)
+    private static final UpgradeNode HEAVY_RACK = UpgradeNode.of("mortar.heavy_rack", "Heavy Rack", 15)
             .inTier(2);
-    private static final UpgradeNode COATED_SHELLS = UpgradeNode.of("mortar.coated_shells", "Coated Shells", 5)
+    private static final UpgradeNode COATED_SHELLS = UpgradeNode.of("mortar.coated_shells", "Coated Shells", 10)
             .withRequires(A_PAYLOAD)
             .inTier(2);
 
-    private static final UpgradeNode FUSION = UpgradeNode.of("mortar.fusion", "Fusion", 20)
+    private static final UpgradeNode FUSION = UpgradeNode.of("mortar.fusion", "Fusion", 60)
             .inTier(3);
-    private static final UpgradeNode RICH_MIX = UpgradeNode.of("mortar.rich_mix", "Rich Mix", 20)
+    private static final UpgradeNode RICH_MIX = UpgradeNode.of("mortar.rich_mix", "Rich Mix", 60)
             .inTier(3);
-    private static final UpgradeNode LASTING_MIX = UpgradeNode.of("mortar.lasting_mix", "Lasting Mix", 10)
+    private static final UpgradeNode LASTING_MIX = UpgradeNode.of("mortar.lasting_mix", "Lasting Mix", 15)
             .after(COATED_SHELLS)
             .withOwnArt()
             .inTier(3);

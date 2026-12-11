@@ -36,14 +36,14 @@ public final class ScorcherUpgrades {
             .withModifiers(TowerModifiers.damageTimes(0.8f).plus(TowerModifiers.oilUse(-28f))
                     .plus(TowerModifiers.oilRefill(140f)))
             .inTier(2);
-    private static final UpgradeNode BLUE_FLAME = UpgradeNode.of("scorcher.blue_flame", "Blue Flame", 20)
+    private static final UpgradeNode BLUE_FLAME = UpgradeNode.of("scorcher.blue_flame", "Blue Flame", 45)
             .inTier(3);
 
-    private static final UpgradeNode HEATSTROKE = UpgradeNode.of("scorcher.heatstroke", "Heatstroke", 5)
+    private static final UpgradeNode HEATSTROKE = UpgradeNode.of("scorcher.heatstroke", "Heatstroke", 25)
             .inTier(3);
-    private static final UpgradeNode MELTDOWN = UpgradeNode.of("scorcher.meltdown", "Meltdown", 5)
+    private static final UpgradeNode MELTDOWN = UpgradeNode.of("scorcher.meltdown", "Meltdown", 25)
             .inTier(3);
-    private static final UpgradeNode THERMAL_SHOCK = UpgradeNode.of("scorcher.thermal_shock", "Thermal Shock", 5)
+    private static final UpgradeNode THERMAL_SHOCK = UpgradeNode.of("scorcher.thermal_shock", "Thermal Shock", 25)
             .inTier(3);
     private static final UpgradeNode HOT_FLAME_2 = UpgradeNode.of("scorcher.hot_flame_2", "Hot Flame II", 20)
             .withModifiers(TowerModifiers.damage(16f).plus(TowerModifiers.oilUse(8f)))
