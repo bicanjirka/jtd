@@ -5,10 +5,12 @@ import td.board.BoardGround;
 import td.cell.CellGrid;
 import td.enemy.EnemyCatalog;
 import td.enemy.Rank;
+import td.path.Lane;
 import td.path.Path;
 import td.path.PathColor;
 import td.wave.Wave;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
@@ -52,6 +54,10 @@ public record LoadedLevel(CellGrid cells, BoardGeometry board, List<PathRuntime>
         return this.paths.get(pathIndex).path();
     }
 
+    public Lane laneAt(int pathIndex) {
+        return this.paths.get(pathIndex).lane();
+    }
+
     /** Rounds in this level; {@code 0} for {@link #none()}. */
     public int waveCount() {
         return this.paths.isEmpty() ? 0 : this.paths.getFirst().waves().size();
@@ -85,6 +91,13 @@ public record LoadedLevel(CellGrid cells, BoardGeometry board, List<PathRuntime>
     public LoadedLevel withSinglePath(Path path) {
         return new LoadedLevel(this.cells, this.board, List.of(new PathRuntime(path, List.of(), PathColor.DEFAULT)),
                 this.catalog, this.ground);
+    }
+
+    /** This level with lane {@code pathIndex} running as {@code lane} does. */
+    public LoadedLevel withLane(int pathIndex, Lane lane) {
+        List<PathRuntime> changed = new ArrayList<>(this.paths);
+        changed.set(pathIndex, this.paths.get(pathIndex).withLane(lane));
+        return new LoadedLevel(this.cells, this.board, changed, this.catalog, this.ground);
     }
 
     public LoadedLevel withBoard(BoardGeometry board) {

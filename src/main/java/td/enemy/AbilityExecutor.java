@@ -15,7 +15,7 @@ public final class AbilityExecutor {
             case ShoveAlliesAction a -> context.shoveAllies(a);
             case RestoringAction a -> context.restore(a);
             case FreezeTowersAction a -> context.freezeTowers(a);
-            case LightsAction a -> context.turnLights(a);
+            case BlackoutAction a -> context.turnLights(a);
             case SignalAction a -> context.signal(a);
         }
     }

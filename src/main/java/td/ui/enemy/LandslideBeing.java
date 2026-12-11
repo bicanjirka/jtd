@@ -143,7 +143,7 @@ final class LandslideBeing {
             Color moss = worn.hardened() ? BeingPainter.mix(MOSS, HARD, 0.6) : MOSS;
             b.crag(g.x(), g.y(), g.z1() - high * 0.2 * wood, g.r1() + (g.r0() - g.r1()) * 0.2 * wood + 0.04, g.z1() + 0.07, g.r1() * 0.8, g.sides(), moss);
             if (number % 4 <= 3 - worn.wear()) {
-                pine(b, g.x() - 0.05, g.y(), g.z1() + 0.02, 0.5 + 0.1 * number % 3);
+                pine(b, g.x() - 0.05, g.y(), g.z1() + 0.02, 0.5 + 0.1 * number);
             }
         }
     }

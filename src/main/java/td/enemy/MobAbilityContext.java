@@ -68,7 +68,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
     @Override
     public OptionalInt brokenShieldPhase() {
         return isNow(this.caster.moments().ticksSince(Moment.SHIELD_BROKEN, this.gameTime))
-                ? OptionalInt.of(this.caster.appearance().phase().shieldedSince()) : OptionalInt.empty();
+                ? this.caster.appearance().phase().firstBrokenOfPhase() : OptionalInt.empty();
     }
 
     @Override
@@ -273,8 +273,8 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
     }
 
     @Override
-    public void turnLights(LightsAction lights) {
-        this.caster.abilities().freezer().turnLights(lights, this.world, this.caster, this.gameTime);
+    public void turnLights(BlackoutAction blackout) {
+        this.caster.abilities().freezer().turnLights(blackout, this.world, this.caster, this.gameTime);
     }
 
     @Override

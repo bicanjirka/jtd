@@ -151,8 +151,17 @@ public final class AerieTower implements TowerKind {
     }
 
     @Override
-    public void act(int gameTime) {
+    public void settle(int gameTime) {
         this.ice.forget(gameTime);
+    }
+
+    @Override
+    public void standFrozen(int gameTime) {
+        // It holds nothing: a missile is on its own way.
+    }
+
+    @Override
+    public void act(int gameTime) {
         AerieSpec spec = this.spec();
         this.ice.settle(spec);
         this.brood.keepOnly(spec);

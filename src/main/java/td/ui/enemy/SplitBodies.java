@@ -16,8 +16,10 @@ import java.util.Optional;
  */
 final class SplitBodies {
 
-    /** How long a turn shows after it breaks, at a guess that serves the short and the long, and how long a body flies. */
-    private static final float TURN_SECONDS = 0.8f;
+    /** How fast bodies come apart while the game stands still, beside in play: slower, for all to see. */
+    private static final float TURN_PACE = 2f / 3f;
+    /** How long what is left of a turn once it breaks is to bodies that come apart in it, and how long a body flies. */
+    private static final float TURN_SECONDS = TURN_PACE * TurnLengths.secondsOnceBroken(PhaseTurn.Occasion.PHASE_BEGAN);
     private static final float FLIGHT_SECONDS = 0.55f;
     private static final float HOP_CELLS = 1.1f;
     /** How high a far flight goes, beside how far. */
@@ -69,7 +71,7 @@ final class SplitBodies {
     static float secondsSinceFall(DefinedEnemyMob mob, int gameTime, float into) {
         float share = turnShare(mob);
         float turned = mob.appearance().phase().fellStill()
-                ? Math.max(0f, share - PhaseTurn.BREAK_SHARE) * (float) PhaseTurn.END_SECONDS : 0f;
+                ? Math.max(0f, share - PhaseTurn.BREAK_SHARE) * (float) TurnLengths.seconds(PhaseTurn.Occasion.FIGHT_ENDED) : 0f;
         return turned + (mob.moments().ticksSince(Moment.DEATH, gameTime).orElse(0) + (share < 1f ? 0f : into)) / TickRate.TICKS_PER_SECOND;
     }
 

@@ -1,7 +1,8 @@
 # 0027. The presentation times its moments
 
 - Status: Accepted; amended by [0040](0040-damage-numbers-are-kept-by-the-frame-build.md) (damage numbers kept across
-  frames, on the wall clock) and by [0042](0042-the-boards-dark-is-stepped-on-the-wall-clock.md) (the board's dark, too)
+  frames, on the wall clock), by [0042](0042-the-boards-dark-sweeps-in-on-the-wall-clock.md) (the board's dark, too) and by
+  [0045](0045-a-bosss-turn-holds-the-loop.md) (a boss's turn, on the wall clock)
 - Date: 2026-11-25
 
 ## Context

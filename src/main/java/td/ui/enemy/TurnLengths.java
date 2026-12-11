@@ -1,0 +1,24 @@
+package td.ui.enemy;
+
+import td.enemy.PhaseTurn;
+import td.ui.paint.MomentLength;
+
+/** How long the game stands still as a boss's fight turns, on the wall clock. */
+public final class TurnLengths {
+
+    private TurnLengths() {
+    }
+
+    /** How long it stands still for {@code occasion}. */
+    public static double seconds(PhaseTurn.Occasion occasion) {
+        return switch (occasion) {
+            case PHASE_BEGAN -> 2 * MomentLength.SLOW.seconds();
+            case FIGHT_ENDED -> 3 * MomentLength.SLOW.seconds();
+        };
+    }
+
+    /** How much of that is left once the boss breaks. */
+    static float secondsOnceBroken(PhaseTurn.Occasion occasion) {
+        return (float) seconds(occasion) * (1f - PhaseTurn.BREAK_SHARE);
+    }
+}

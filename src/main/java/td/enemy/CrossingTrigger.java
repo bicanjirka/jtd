@@ -4,7 +4,12 @@ package td.enemy;
  * Fires each time its caster crosses from one piece of its course to the next, at one {@code side} of the crossing, from
  * {@code firstPhase} of its fight on, the first being 0.
  */
-public record CrossingTrigger(Side side, int firstPhase) implements AbilityTrigger {
+public record CrossingTrigger(Side side, int firstPhase) implements AbilityTrigger, PhaseBound {
+
+    @Override
+    public int namedPhase() {
+        return this.firstPhase;
+    }
 
     /** Where of a crossing it fires. */
     public enum Side {

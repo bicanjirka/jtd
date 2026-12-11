@@ -5,7 +5,7 @@ package td.enemy;
  * shove its allies, restore (rewind or cleanse), freeze towers, put out those that light others, or send a signal.
  */
 public sealed interface AbilityAction permits ApplyEffectAction, BirthAction, LeaveZoneAction, ShoveAlliesAction, RestoringAction,
-        FreezeTowersAction, FellCalledAction, LightsAction, SignalAction {
+        FreezeTowersAction, FellCalledAction, BlackoutAction, SignalAction, SignalArm {
 
     /** Whether it puts an effect on the caster or on others. */
     boolean appliesEffects();

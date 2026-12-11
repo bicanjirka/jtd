@@ -22,7 +22,7 @@ public interface CasterMoments {
 
     /**
      * Once a hit that broke its shield is first observed, the phase of its fight in which the first of the shields that
-     * stood there together went on; empty otherwise.
+     * stood there together went on; empty otherwise, and once those of that phase have broken before.
      */
     OptionalInt brokenShieldPhase();
 }

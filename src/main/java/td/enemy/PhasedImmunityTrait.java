@@ -4,7 +4,12 @@ import td.effect.EffectKind;
 import td.term.TermText;
 
 /** {@code kind} never takes hold on this enemy once its fight is past its first phase; one it has by then runs out. */
-public record PhasedImmunityTrait(EffectKind kind) implements Trait {
+public record PhasedImmunityTrait(EffectKind kind) implements Trait, PhaseBound {
+
+    @Override
+    public int namedPhase() {
+        return 1;
+    }
 
     @Override
     public ImmunityScope immunityTo(EffectKind incoming) {

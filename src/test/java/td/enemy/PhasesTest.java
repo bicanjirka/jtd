@@ -75,6 +75,19 @@ class PhasesTest {
     }
 
     @Test
+    void aMarkCrossedBeginsItsPhaseThoughTheBossHealsBackBeforeItsTick() {
+        GameWorld world = WorldFixtures.newWorldOnStraightPath();
+        DefinedEnemyMob boss = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("boss").withPhases(THREE));
+        boss.doTick(1);
+
+        boss.doDamage(Damage.physical(boss.getHealth() / 2));
+        boss.restoreHealth();
+        boss.doTick(2);
+
+        assertThat(boss.appearance().phase().reached()).isEqualTo(1);
+    }
+
+    @Test
     void aSilencedBossBeginsItsNextPhase() {
         GameWorld world = WorldFixtures.newWorldOnStraightPath();
         DefinedEnemyMob boss = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("boss").withPhases(THREE));
@@ -99,9 +112,9 @@ class PhasesTest {
         boolean asTheSecondBegins = world.phaseTurn().isOn();
         boss.doDamage(Damage.physical(boss.getHealth() / 2));
         boss.doTick(3);
-        world.phaseTurn().advance(100);
+        world.phaseTurn().reach(0.9f);
         boolean asTheLastBegins = world.phaseTurn().isOn();
-        world.phaseTurn().advance(100 + PhaseTurn.SECONDS);
+        world.phaseTurn().reach(1f);
 
         assertThat(asTheSecondBegins).isFalse();
         assertThat(asTheLastBegins).isTrue();
@@ -129,14 +142,40 @@ class PhasesTest {
     }
 
     @Test
-    void aTurnBegunDuringAnotherNeverShortensIt() {
+    void aTurnTwoTakeEndsOnceNeitherNeedsIt() {
+        PhaseTurn turn = new PhaseTurn();
+        turn.begin("one", PhaseTurn.Occasion.PHASE_BEGAN);
+        turn.begin("another", PhaseTurn.Occasion.PHASE_BEGAN);
+
+        turn.end("one");
+        boolean withOneLeft = turn.isOn();
+        turn.end("another");
+
+        assertThat(withOneLeft).isTrue();
+        assertThat(turn.isOn()).isFalse();
+    }
+
+    @Test
+    void aTurnAskedToEndDoesAsItIsNextTakenOn() {
+        PhaseTurn turn = new PhaseTurn();
+        turn.begin("boss", PhaseTurn.Occasion.PHASE_BEGAN);
+
+        boolean skipped = turn.skip();
+        turn.reach(0.1f);
+
+        assertThat(skipped).isTrue();
+        assertThat(turn.isOn()).isFalse();
+    }
+
+    @Test
+    void askingForTheEndOfNoTurnLeavesTheNextOneOn() {
         PhaseTurn turn = new PhaseTurn();
 
-        turn.begin(10);
-        turn.begin(5);
-        turn.advance(0);
-        turn.advance(7);
+        boolean skipped = turn.skip();
+        turn.begin("boss", PhaseTurn.Occasion.PHASE_BEGAN);
+        turn.reach(0.1f);
 
+        assertThat(skipped).isFalse();
         assertThat(turn.isOn()).isTrue();
     }
 

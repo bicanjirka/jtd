@@ -49,7 +49,8 @@ final class BeingSkeleton {
 
     /** {@code being}'s bones facing {@code facing}, round its ground centre, in pixels of a body radius {@code radius}. */
     static Shape of(Being being, double facing, double radius) {
-        return being.bones().isEmpty() ? readOff(being, facing, radius) : DeclaredBones.of(being, facing, radius);
+        return being.bones().map(bones -> DeclaredBones.of(bones, being.hover(), facing, radius))
+                .orElseGet(() -> readOff(being, facing, radius));
     }
 
     private static Area readOff(Being being, double facing, double radius) {

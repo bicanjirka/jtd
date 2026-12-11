@@ -4,12 +4,16 @@ import td.board.BoardGeometry;
 import td.cell.CellGrid;
 import td.enemy.EnemyCatalog;
 import td.level.LevelDefinition;
+import td.path.ArcLengthPath;
+import td.path.Lane;
 import td.path.Path;
 import td.path.PathBuilder;
 import td.path.PathCoverage;
 import td.path.Point;
+import td.path.Vec2;
 import td.util.GameStartupException;
 import td.wave.PathDefinition;
+import td.wave.ShortcutDefinition;
 import td.wave.Wave;
 import td.wave.WaveContent;
 import td.wave.WaveDefinition;
@@ -21,7 +25,9 @@ import td.world.PathRuntime;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.SequencedSet;
+import java.util.stream.Stream;
 
 /**
  * Builds the live level a definition describes: its enemies, its paths with their waves, and a grid on which every
@@ -63,7 +69,7 @@ final class LevelBuilder {
                     content = WaveScript.parse(wd.enemies(), catalog);
                 } catch (GameStartupException e) {
                     throw new GameStartupException(
-                            "Level '" + level.name() + "', path " + (pathIndex + 1) + ", wave " + (round + 1) + ": "
+                            pathName(level, pathIndex) + ", wave " + (round + 1) + ": "
                                     + e.getMessage(), e);
                 }
                 Wave wave = new Wave(world, content, scatterSeed).withPath(pathIndex, speedMultiplier)
@@ -71,19 +77,48 @@ final class LevelBuilder {
                 // Nothing is left to buy once the last round is sent, so its kills pay nothing; they still score.
                 pathWaves.add(round == lastRound ? wave.withPay(0f) : wave);
             }
-            pathRuntimes.add(new PathRuntime(path, pathWaves, pathDefinition.color(), pathDefinition.speedMultiplier()));
+            Lane lane = withShortcuts(Lane.of(path), pathDefinition.shortcuts(), scale, pathName(level, pathIndex));
+            pathRuntimes.add(new PathRuntime(lane, pathWaves, pathDefinition.color(), pathDefinition.speedMultiplier()));
         }
         markUnbuildableCells(grid, pathRuntimes, scale);
         return new LoadedLevel(grid, BoardGeometry.of(scale, width, height), pathRuntimes, catalog, level.ground());
     }
 
+    private static String pathName(LevelDefinition level, int pathIndex) {
+        return "Level '" + level.name() + "', path " + (pathIndex + 1);
+    }
+
+    /** {@code lane} with {@code shortcuts} barred, each from the middle of one cell to the middle of the other. */
+    private static Lane withShortcuts(Lane lane, List<ShortcutDefinition> shortcuts, int scale, String name) {
+        Lane built = lane;
+        for (ShortcutDefinition shortcut : shortcuts) {
+            double[] ends = Stream.of(shortcut.from(), shortcut.to())
+                    .flatMap(cell -> along(lane, cell.centre(scale), scale).stream()).mapToDouble(Double::doubleValue).toArray();
+            if (ends.length < 2 || ends[0] <= 0 || ends[1] <= ends[0]) {
+                throw new GameStartupException(name + ": no shortcut along it from " + shortcut.from() + " to " + shortcut.to());
+            }
+            built = built.withShortcut(ends[0], ends[1]);
+        }
+        return built;
+    }
+
+    /** How far along {@code lane} a cell's middle is, and short of its end; empty for a cell that is not on it. */
+    private static Optional<Double> along(Lane lane, Vec2 middle, int scale) {
+        return lane.course().flatMap(course -> Optional.of(course.nearest(middle.x(), middle.y()))
+                .filter(nearest -> nearest.distance() < scale / 2.0 && nearest.along() < course.totalLength())
+                .map(ArcLengthPath.Nearest::along));
+    }
+
     /**
-     * Marks unbuildable every cell any path's real geometry covers, not just its authored corners.
+     * Marks unbuildable every cell any path's real geometry covers, not just its authored corners, whichever walls are
+     * down.
      */
     private static void markUnbuildableCells(CellGrid grid, List<PathRuntime> pathRuntimes, int scale) {
         SequencedSet<Point> unbuildable = new LinkedHashSet<>();
         for (PathRuntime pathRuntime : pathRuntimes) {
-            unbuildable.addAll(PathCoverage.unbuildableCells(pathRuntime.path().points(), scale, grid.width(), grid.height()));
+            Stream.concat(Stream.of(pathRuntime.lane().authored().points()),
+                            pathRuntime.lane().shortcuts().stream().map(shortcut -> List.of(shortcut.near(), shortcut.far())))
+                    .forEach(line -> unbuildable.addAll(PathCoverage.unbuildableCells(line, scale, grid.width(), grid.height())));
         }
         for (Point cell : unbuildable) {
             grid.at(cell.x(), cell.y()).setBuildable(false);

@@ -71,13 +71,18 @@ public record SpawnParameters(int delayTicks, int health, int price, float sizeM
 
     /** Called by the mob {@code id}. */
     SpawnParameters calledBy(long id) {
-        return new SpawnParameters(this.delayTicks, this.health, this.price, this.sizeMultiplier, this.speedMultiplier,
-                this.localOffset, this.pathIndex, this.pay, this.healthIsFinal, this.split, OptionalLong.of(id));
+        return this.withCaller(OptionalLong.of(id));
     }
 
-    /** A body {@code sizeMultiplier} big that {@code birth}'s parent broke into, on its path. */
-    static SpawnParameters splitOff(SplitBirth birth, float sizeMultiplier) {
-        return new SpawnParameters(0, birth.health(), 0, sizeMultiplier, 1f, new Vec2(0, 0), birth.parent().pathIndex(),
+    /** Called by the mob {@code caller}, or by none. */
+    SpawnParameters withCaller(OptionalLong caller) {
+        return new SpawnParameters(this.delayTicks, this.health, this.price, this.sizeMultiplier, this.speedMultiplier,
+                this.localOffset, this.pathIndex, this.pay, this.healthIsFinal, this.split, caller);
+    }
+
+    /** A body {@code sizeMultiplier} big that {@code birth}'s parent broke into, on path {@code pathIndex}. */
+    static SpawnParameters splitOff(SplitBirth birth, float sizeMultiplier, int pathIndex) {
+        return new SpawnParameters(0, birth.health(), 0, sizeMultiplier, 1f, new Vec2(0, 0), pathIndex,
                 birth.parent().pay(), true, Optional.of(birth), OptionalLong.empty());
     }
 }

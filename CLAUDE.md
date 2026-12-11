@@ -88,6 +88,8 @@ frame build reads them.
   bare `volatile`.
 - Publish finished objects: fill a local, then assign. A concurrent collection doesn't make
   `clear()` + `addAll()` atomic.
+- A boss's turn holds the loop: no tick runs, frames still do, until its time on the wall clock is over (ADR 0045).
+- In play only the game loop changes a lane (`GameWorld.changeLane`, ADR 0044).
 - An EDT command that changes game state is a request the next tick consumes
   (`requestNextWave`), never a write into engine state. A rebuild of the level (load, restart) is the
   exception: it stops the loop through `LevelLifecycle.rebuildThen`, since it writes the cells (ADR 0022).

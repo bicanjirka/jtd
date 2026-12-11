@@ -93,8 +93,7 @@ final class BlackoutFrameBuilder implements BossBody {
             return;
         }
         float left = holds ? 0.5f + 0.5f * mob.appearance().shield().remaining() / Math.max(1f, mob.appearance().shield().max()) : 1f - broken;
-        float hit = fight.since(Moment.SHIELD_HIT, HIT_TICKS);
-        float flash = holds ? hit < 0f ? 0f : 1f - hit / HIT_TICKS : 1f - broken;
+        float flash = holds ? fight.flash(Moment.SHIELD_HIT, HIT_TICKS) : 1f - broken;
         draws.add(new BlackoutShieldDraw(at.x(), footY, (float) (SHIELD_UP * BoardProjection.LIFT * mob.getBodyScale()),
                 left * at.signAlpha(), Math.clamp(flash, 0f, 1f)));
     }

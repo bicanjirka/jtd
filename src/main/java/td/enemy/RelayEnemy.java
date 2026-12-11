@@ -59,8 +59,6 @@ final class RelayEnemy {
                         .withAdditionalAbilities(List.of(
                                 IdentifiedAbility.anonymous(new Ability(AbilityTerm.BLACKOUT, PhaseBeganTrigger.each(),
                                         new BlackoutAction(4))),
-                                IdentifiedAbility.anonymous(new Ability(AbilityTerm.BLACKOUT, new OnDeathTrigger(),
-                                        new RelightAction())),
                                 squad(0, "walker", 5), squad(1, "knight", 4), squad(2, "walker", 5), squad(3, "runner", 6),
                                 signals(new PeriodicTrigger(80).inPhases(0, 2)), signals(new PeriodicTrigger(40).fromPhase(3)))))
                 .build());

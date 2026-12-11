@@ -95,7 +95,7 @@ final class BoneSketch {
     }
 
     List<Bone> done() {
-        return this.bones;
+        return List.copyOf(this.bones);
     }
 
     private static List<BeingPoint> points(double... path) {

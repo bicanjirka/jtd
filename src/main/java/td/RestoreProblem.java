@@ -53,6 +53,14 @@ sealed interface RestoreProblem {
         }
     }
 
+    /** The level has no such wall. */
+    record NoSuchWall(int lane, int wall) implements RestoreProblem {
+        @Override
+        public String text() {
+            return "Wall " + this.wall + " on lane " + this.lane + " (no such wall)";
+        }
+    }
+
     /** No Mortar took the saved magazine. */
     record MagazineNotLoaded(Point mortar) implements RestoreProblem {
         @Override

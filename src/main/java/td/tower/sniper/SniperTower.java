@@ -135,9 +135,13 @@ public final class SniperTower implements TowerKind {
     }
 
     @Override
+    public void settle(int gameTime) {
+        this.flights.landArrived();
+    }
+
+    @Override
     public void act(int gameTime) {
         this.aim.advance();
-        this.flights.landArrived();
         boolean ready = this.fight.clock.isReady();
         if (ready || this.fight.target.filter(EnemyMob::validTarget).isEmpty()) {
             this.fight.target = this.sights.findEnemy();
@@ -151,7 +155,7 @@ public final class SniperTower implements TowerKind {
 
     @Override
     public void standFrozen(int gameTime) {
-        this.flights.landArrived();
+        // It holds nothing: a bullet is on its own way.
     }
 
     @Override

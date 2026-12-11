@@ -1,6 +1,6 @@
 # 0006. Paths are pixel geometry with one arc-length answer; buildability follows the final shape
 
-- Status: Accepted
+- Status: Accepted; amended by 0044
 - Date: 2026-09-17 (recorded)
 
 ## Context

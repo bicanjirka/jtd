@@ -176,7 +176,7 @@ final class VigilFrameBuilder implements BossBody {
             float left = mob.appearance().shield().remaining() / Math.max(1f, mob.appearance().shield().max());
             float since = fight.since(Moment.CANDLES_LIT, ABSOLVED_TICKS);
             float risen = since < 0f ? 1f : Math.min(1f, since / (ABSOLVED_TICKS * RISE_SHARE));
-            float flash = Math.clamp(1f - Math.abs(fight.since(Moment.SHIELD_HIT, FLASH_TICKS)) / FLASH_TICKS, 0f, 1f);
+            float flash = fight.flash(Moment.SHIELD_HIT, FLASH_TICKS);
             draws.add(half.panes(fight, at, left, risen, 0f, flash));
         } else if (this.showsShield(mob) && broken >= 0f && broken < 1f) {
             draws.add(half.panes(fight, at, 0f, 1f, broken, 1f - broken));

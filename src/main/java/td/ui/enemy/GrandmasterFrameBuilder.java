@@ -260,7 +260,7 @@ final class GrandmasterFrameBuilder implements BossBody {
             return;
         }
         float left = stands ? mob.appearance().shield().remaining() / Math.max(1f, mob.appearance().shield().max()) : 1f;
-        float flash = Math.clamp(1f - Math.abs(fight.since(Moment.SHIELD_HIT, FLASH_TICKS)) / FLASH_TICKS, 0f, 1f);
+        float flash = fight.flash(Moment.SHIELD_HIT, FLASH_TICKS);
         draws.add(new GrandmasterPlatesDraw(at.x(), footY, PLATES_RING_CELLS * cell, PLATES_CELLS * cell, against(fight), left,
                 back(fight), stands ? 0f : broken, flash, at.seconds(), at.signAlpha(), behind));
     }

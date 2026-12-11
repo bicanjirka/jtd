@@ -1,4 +1,5 @@
 import td.GameEngine;
+import td.Standstill;
 import td.cell.CellGrid;
 import td.damage.Damage;
 import td.effect.DamageSink;
@@ -15,6 +16,7 @@ import td.tower.upgrade.UpgradeNode;
 import td.ui.board.BoardRenderer;
 import td.ui.board.Java2DFrameRenderer;
 import td.ui.board.PaintClock;
+import td.ui.enemy.TurnLengths;
 import td.ui.render.RenderFrame;
 import td.world.GameHost;
 import td.world.GameWorld;
@@ -333,8 +335,9 @@ public class PreviewBoard {
         for (int t = 0; t < ticks; t++) {
             gameTime++;
             engine.doTick(gameTime);
-            for (double now = 0; engine.getGameWorld().phaseTurn().isOn(); now += 0.1) {
-                engine.getGameWorld().phaseTurn().advance(now);
+            Standstill standstill = new Standstill(engine.getGameWorld().phaseTurn(), TurnLengths::seconds);
+            for (double now = 0; standstill.isOn(); now += 0.1) {
+                standstill.advance(now);
                 wallClock += 0.1;
                 frames.add(paint(boardRenderer, gameTime, 1.0));
                 labels.add("turn");

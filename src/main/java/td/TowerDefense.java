@@ -12,6 +12,7 @@ import td.save.GameSave;
 import td.ui.board.BoardRenderer;
 import td.ui.board.Java2DFrameRenderer;
 import td.ui.board.PaintClock;
+import td.ui.enemy.TurnLengths;
 import td.ui.hud.GameBoard;
 import td.ui.hud.GameScreen;
 import td.ui.hud.KeyEventRouter;
@@ -96,7 +97,7 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.driver = new LoopDriver<>(this.engine, this.devControls::runPending, this.boardRenderer::buildFrame,
                 time -> asciiBoard.render(this.boardRenderer.buildFrame(time, 0.0, 0.0)), SwingUtilities::invokeLater,
                 new LoopDriver.Reactions(this::showNewWave, this::showRoundChange, this::showOutcome,
-                        this::repaintPublishedFrame));
+                        this::repaintPublishedFrame), TurnLengths::seconds);
         this.lifecycle = new LevelLifecycle(this.driver.loop(), SwingUtilities::invokeLater);
         this.transport = new TransportControl(this::showPace, this.driver.loop()::requestStep,
                 this.engine::isWaveReady, this.engine::requestNextWave, this.gameWorld.phaseTurn()::skip);

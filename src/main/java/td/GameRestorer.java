@@ -5,6 +5,7 @@ import td.cell.Cell;
 import td.cell.CellGrid;
 import td.economy.EconomyDelta;
 import td.path.Point;
+import td.save.BreachSave;
 import td.save.GameSave;
 import td.save.MagazineLoad;
 import td.save.RoundHistory;
@@ -15,11 +16,13 @@ import td.tower.mortar.Magazine;
 import td.tower.mortar.MortarTower;
 import td.tower.upgrade.UpgradeNode;
 import td.world.GameWorld;
+import td.world.LoadedLevel;
 import td.world.PlaytestRules;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
 
 /**
  * Takes the game on the board into a {@link GameSave} and puts one back: the two directions of one format, kept
@@ -54,7 +57,14 @@ final class GameRestorer {
                 .withSeed(seed)
                 .withHistory(new RoundHistory(round.leaked(), round.bonusesPaid()))
                 .withDamage(this.gameWorld.damageTally().mix())
-                .withMagazines(magazines);
+                .withMagazines(magazines)
+                .withBreaches(breachesOf(this.gameWorld.level()));
+    }
+
+    private static List<BreachSave> breachesOf(LoadedLevel level) {
+        return IntStream.range(0, level.pathCount()).boxed()
+                .flatMap(lane -> level.laneAt(lane).breaches().stream().map(breach -> new BreachSave(lane, breach)))
+                .toList();
     }
 
     private static TowerSave saveOf(BoardGeometry board, Tower tower) {
@@ -69,7 +79,7 @@ final class GameRestorer {
     }
 
     /**
-     * Puts {@code save}'s towers, economy and damage tally on a board emptied for it. The towers are rebuilt in the
+     * Puts {@code save}'s walls, towers, economy and damage tally on a board emptied for it. The towers are rebuilt in the
      * order they were built, own their upgrades whatever the gates, and record what the save says they were bought
      * for.
      *
@@ -81,9 +91,9 @@ final class GameRestorer {
         boolean gatesIgnored = rules.upgradeGatesIgnored();
         rules.setUpgradeGatesIgnored(true);
         this.gameWorld.economy().startEconomy(REBUILD_CREDITS, save.economy().lives());
-        List<RestoreProblem> missing;
+        List<RestoreProblem> missing = this.breach(save.breaches());
         try {
-            missing = new ArrayList<>(save.towers().stream().flatMap(saved -> this.rebuild(saved).stream()).toList());
+            missing.addAll(save.towers().stream().flatMap(saved -> this.rebuild(saved).stream()).toList());
         } finally {
             rules.setUpgradeGatesIgnored(gatesIgnored);
         }
@@ -91,6 +101,25 @@ final class GameRestorer {
         this.gameWorld.economy().startEconomy(save.economy().credits(), save.economy().lives());
         this.gameWorld.economy().apply(EconomyDelta.score(save.economy().score()));
         return List.copyOf(missing);
+    }
+
+    /** Puts every wall of the level up but those of {@code breaches}; returns what of them the level hasn't got. */
+    private List<RestoreProblem> breach(List<BreachSave> breaches) {
+        List<RestoreProblem> missing = new ArrayList<>();
+        LoadedLevel level = this.gameWorld.level();
+        for (int lane = 0; lane < level.pathCount(); lane++) {
+            level = level.withLane(lane, level.laneAt(lane).whole());
+        }
+        for (BreachSave saved : breaches) {
+            int wall = saved.breach().wall();
+            if (saved.lane() < level.pathCount() && wall < level.laneAt(saved.lane()).shortcuts().size()) {
+                level = level.withLane(saved.lane(), level.laneAt(saved.lane()).opened(saved.breach()));
+            } else {
+                missing.add(new RestoreProblem.NoSuchWall(saved.lane(), wall));
+            }
+        }
+        this.gameWorld.installLevel(level);
+        return missing;
     }
 
     /** Loads a rebuilt Mortar's magazine as it was saved; names the magazine if it could not be. */

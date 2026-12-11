@@ -105,6 +105,7 @@ final class MobAbilities {
      * towers only from the board, and not out of daylight.
      */
     void tick(DefinedEnemyMob caster, GameWorld world, int gameTime) {
+        this.freezer.keepDark(world, caster, gameTime);
         if (caster.validTarget() && !caster.inDaylight()) {
             caster.definition().disruption().ifPresent(aura ->
                     world.disruptions().add(caster.getX(), caster.getY(), aura, caster.cellSize()));
@@ -118,13 +119,22 @@ final class MobAbilities {
     }
 
     /**
-     * Evaluates every ability of {@code caster} at {@code gameTime}, then winds up what it casts; a dead caster only
-     * fires what answers its death, and loses its casts.
+     * Evaluates every ability of {@code caster} at {@code gameTime}, then winds up what it casts.
      */
-    void evaluate(DefinedEnemyMob caster, GameWorld world, int gameTime) {
+    private void evaluate(DefinedEnemyMob caster, GameWorld world, int gameTime) {
         this.candles.follow(caster, gameTime);
         this.shadow.follow(caster, gameTime);
         this.signals.follow(caster, gameTime);
+        this.evaluateAll(caster, world, gameTime);
+    }
+
+    /** {@code caster} died: fires what answers its death, and its casts are lost. */
+    void evaluateDeath(DefinedEnemyMob caster, GameWorld world, int gameTime) {
+        this.casting.drop();
+        this.evaluateAll(caster, world, gameTime);
+    }
+
+    private void evaluateAll(DefinedEnemyMob caster, GameWorld world, int gameTime) {
         EnemyObservation observation = world.enemyObservation();
         if (observation.anyObserved() && !this.abilities.isEmpty()) {
             observation.during("#" + caster.id(), () -> this.evaluateEach(caster, world, gameTime));
@@ -213,6 +223,9 @@ final class MobAbilities {
         boolean alive = !caster.isDead();
         for (int i = 0; i < this.abilities.size(); i++) {
             Ability ability = this.abilities.get(i);
+            if (!alive && !ability.trigger().answersDeath()) {
+                continue;
+            }
             AbilityState state = this.states.get(i);
             state.drawMoment(ability.trigger(), world.random());
             MobAbilityContext context = new MobAbilityContext(caster, world, gameTime, state.source());
@@ -227,8 +240,6 @@ final class MobAbilities {
         }
         if (alive) {
             this.cast(caster, world, gameTime);
-        } else {
-            this.casting.drop();
         }
     }
 

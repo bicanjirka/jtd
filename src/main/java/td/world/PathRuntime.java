@@ -1,5 +1,6 @@
 package td.world;
 
+import td.path.Lane;
 import td.path.Path;
 import td.path.PathColor;
 import td.wave.Wave;
@@ -11,14 +12,23 @@ import java.util.List;
  *
  * @param pace what it multiplies the speed of whoever walks it by
  */
-public record PathRuntime(Path path, List<Wave> waves, PathColor color, float pace) {
+public record PathRuntime(Lane lane, List<Wave> waves, PathColor color, float pace) {
 
-    /** A lane walked at everyone's own speed. */
+    /** A lane with no walls, walked at everyone's own speed. */
     public PathRuntime(Path path, List<Wave> waves, PathColor color) {
-        this(path, waves, color, 1f);
+        this(Lane.of(path), waves, color, 1f);
     }
 
     public PathRuntime {
         waves = List.copyOf(waves);
+    }
+
+    /** The lane as it runs now. */
+    public Path path() {
+        return this.lane.path();
+    }
+
+    PathRuntime withLane(Lane lane) {
+        return new PathRuntime(lane, this.waves, this.color, this.pace);
     }
 }

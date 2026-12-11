@@ -11,6 +11,9 @@ import java.util.Optional;
  */
 public final class ArcLengthPath {
 
+    /** How far apart, in radians, two facings may be and still be one. */
+    private static final double STRAIGHT = 1e-6;
+
     private final double[] xs;
     private final double[] ys;
     private final double[] cumulative;
@@ -206,24 +209,41 @@ public final class ArcLengthPath {
         return new Nearest(bestAlong, Math.sqrt(bestDistance2));
     }
 
+    /** How far the path runs straight to {@code distance}, without a turn. */
+    public double straightTo(double distance) {
+        int segment = this.segmentAt(Math.nextDown(distance));
+        double start = this.cumulative[segment];
+        while (segment > 0 && Math.abs(Bearing.normalized(this.facingOf(segment - 1) - this.facingOf(segment))) < STRAIGHT) {
+            segment--;
+            start = this.cumulative[segment];
+        }
+        return distance - start;
+    }
+
+    private double facingOf(int segment) {
+        return Math.atan2(this.ys[segment + 1] - this.ys[segment], this.xs[segment + 1] - this.xs[segment]);
+    }
+
     /** The closest point of a path to somewhere: its distance along the path, and from that somewhere. */
     public record Nearest(double along, double distance) {
     }
 
     public PathPose poseAt(double distance) {
         distance = Math.clamp(distance, 0.0, this.totalLength);
-        int segment = this.cumulative.length - 2;
-        for (int i = 0; i < this.cumulative.length - 1; i++) {
-            if (distance < this.cumulative[i + 1]) {
-                segment = i;
-                break;
-            }
-        }
+        int segment = this.segmentAt(distance);
         double segmentLength = this.cumulative[segment + 1] - this.cumulative[segment];
         double t = segmentLength == 0.0 ? 0.0 : (distance - this.cumulative[segment]) / segmentLength;
         double x = lerp(this.xs[segment], this.xs[segment + 1], t);
         double y = lerp(this.ys[segment], this.ys[segment + 1], t);
-        double facing = Math.atan2(this.ys[segment + 1] - this.ys[segment], this.xs[segment + 1] - this.xs[segment]);
-        return new PathPose(new Vec2(x, y), facing);
+        return new PathPose(new Vec2(x, y), this.facingOf(segment));
+    }
+
+    private int segmentAt(double distance) {
+        for (int i = 0; i < this.cumulative.length - 1; i++) {
+            if (distance < this.cumulative[i + 1]) {
+                return i;
+            }
+        }
+        return this.cumulative.length - 2;
     }
 }

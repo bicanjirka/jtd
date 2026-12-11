@@ -154,6 +154,19 @@ public final class ScorcherTower implements TowerKind {
     }
 
     @Override
+    public void settle(int gameTime) {
+        // Its stream lands as it pours.
+    }
+
+    @Override
+    public void standFrozen(int gameTime) {
+        this.fight.caught.clear();
+        if (this.fight.streaming) {
+            this.endStream(gameTime);
+        }
+    }
+
+    @Override
     public void act(int gameTime) {
         ScorcherSpec spec = this.spec(this.mechanics.all());
         List<EnemyMob> inRange = spec.reach().matching(this.enemies);

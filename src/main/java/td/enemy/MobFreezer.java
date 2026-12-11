@@ -58,17 +58,21 @@ final class MobFreezer {
         }
     }
 
-    /** Puts out the towers of {@code world} that light others, or lets them light again, as {@code lights} says. */
-    void turnLights(LightsAction lights, GameWorld world, DefinedEnemyMob caster, int gameTime) {
+    /** Puts out the towers of {@code world} that light others, or lets some light again, as {@code blackout} says. */
+    void turnLights(BlackoutAction blackout, GameWorld world, DefinedEnemyMob caster, int gameTime) {
         Blackouts blackouts = world.towerFreezes().blackouts();
         double x = caster.getX();
         double y = caster.getY();
-        switch (lights) {
-            case BlackoutAction _ when this.phase.reached() == 0 -> blackouts.putOut(caster.id(), x, y);
-            case BlackoutAction blackout ->
-                    blackouts.relight(caster.id(), (float) this.phase.reached() / blackout.parts(), x, y, gameTime);
-            case RelightAction _ -> blackouts.relightAll(caster.id(), x, y);
+        if (this.phase.reached() == 0) {
+            blackouts.putOut(caster.id(), x, y, gameTime);
+        } else {
+            blackouts.relight(caster.id(), (float) this.phase.reached() / blackout.parts(), x, y, gameTime);
         }
+    }
+
+    /** Once per live tick of {@code caster}: what it has put out stays dark. */
+    void keepDark(GameWorld world, DefinedEnemyMob caster, int gameTime) {
+        world.towerFreezes().blackouts().keep(caster.id(), caster.getX(), caster.getY(), gameTime);
     }
 
     /** The towers it freezes next, the one that hurt it most first: one, and one more for each phase it has begun. */

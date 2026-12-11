@@ -5,13 +5,13 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import td.enemy.Ability;
 import td.enemy.ApplyEffectAction;
+import td.enemy.BlackoutAction;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
 import td.enemy.FellCalledAction;
 import td.enemy.FreezeTowersAction;
 import td.enemy.HauntAction;
 import td.enemy.LeaveZoneAction;
-import td.enemy.LightsAction;
 import td.enemy.MarchAction;
 import td.enemy.Rank;
 import td.enemy.RestoringAction;
@@ -129,7 +129,7 @@ class RandomPlayInvariantTest {
                             open.add(catalog.get(squad.definitionId(), squad.rank()));
                         }
                     }
-                    case LightsAction ignored -> {
+                    case BlackoutAction ignored -> {
                     }
                     case SignalAction ignored -> {
                     }

@@ -37,7 +37,7 @@ public final class RunShadow {
 
     /** Once per live tick of {@code mob}, before its abilities. */
     void follow(DefinedEnemyMob mob, int gameTime) {
-        if (this.rule.isEmpty() || mob.isDead()) {
+        if (this.rule.isEmpty()) {
             return;
         }
         MobAppearance seen = mob.appearance();

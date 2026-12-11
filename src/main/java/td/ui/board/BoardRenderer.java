@@ -157,7 +157,8 @@ public final class BoardRenderer {
         return new RenderFrame(board.scale(), board.maxX(), board.maxY(), cells, zones, lanes.markers(animationSeconds), scene,
                 enemySheet, towerSheet, CellFrameBuilder.grid(level.cells(), this.cellGridShown), level.ground(),
                 shadowsOf(sprites), this.lightClock.next(effectFrameBuilder.nukeFlashes(), animationSeconds),
-                this.darkClock.next(enemies, level.ground(), animationSeconds));
+                this.darkClock.next(enemies, level.ground(), animationSeconds),
+                WallFrameBuilder.build(level, gameTime, interpolationAlpha, animationSeconds));
     }
 
     /**

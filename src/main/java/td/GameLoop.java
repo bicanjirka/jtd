@@ -184,7 +184,7 @@ public class GameLoop implements Runnable {
                 this.runTick();
             }
         }
-        for (int steps = this.stepsRequested.getAndSet(0); steps > 0 && !this.gaveUp(); steps--) {
+        for (int steps = this.stepsRequested.getAndSet(0); steps > 0 && !this.held && !this.gaveUp(); steps--) {
             this.runTick();
         }
 

@@ -51,7 +51,7 @@ public final class MobCandles {
 
     /** Once per live tick of {@code mob}, before its abilities. */
     void follow(DefinedEnemyMob mob, int gameTime) {
-        if (this.rule.isEmpty() || mob.isDead() || this.over) {
+        if (this.rule.isEmpty() || this.over) {
             return;
         }
         CandleRule keeps = this.rule.get();

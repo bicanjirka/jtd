@@ -134,6 +134,14 @@ public final class FakeTower implements TowerKind, TowerSheetContent, BuffEmitte
     }
 
     @Override
+    public void settle(int gameTime) {
+    }
+
+    @Override
+    public void standFrozen(int gameTime) {
+    }
+
+    @Override
     public void act(int gameTime) {
     }
 

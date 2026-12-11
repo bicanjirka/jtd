@@ -50,7 +50,8 @@ public final class EnemyCatalog {
 
     /**
      * @throws GameStartupException for a duplicate id, an id that is a
-     * {@link WaveScript#RESERVED_TOKENS reserved token}, or a spawn chain that becomes cyclic
+     * {@link WaveScript#RESERVED_TOKENS reserved token}, a definition {@link DefinitionCheck} rejects, or a spawn chain that
+     * becomes cyclic
      */
     public void register(RankedEnemy rankedEnemy) {
         String id = rankedEnemy.id();
@@ -62,6 +63,7 @@ public final class EnemyCatalog {
         if (this.rankedEnemies.containsKey(id)) {
             throw new GameStartupException("Duplicate enemy definition id '" + id + "'");
         }
+        rankedEnemy.authoredDefinitions().forEach(DefinitionCheck::check);
         this.rankedEnemies.put(id, rankedEnemy);
         this.checkAcyclic(id);
     }
@@ -112,13 +114,30 @@ public final class EnemyCatalog {
             throw new GameStartupException("Enemy definition '" + id + "' has a cyclical spawn chain");
         }
         if (this.rankedEnemies.containsKey(id)) {
-            for (EnemyDefinition definition : this.rankedEnemies.get(id).authoredDefinitions()) {
-                for (Ability ability : definition.abilities()) {
-                    this.walkAction(ability.action(), visiting);
-                }
-            }
+            this.rankedEnemies.get(id).authoredDefinitions().forEach(definition -> this.walkAbilities(definition, visiting));
         }
         visiting.remove(id);
+    }
+
+    private void walkAbilities(EnemyDefinition definition, Set<String> visiting) {
+        for (Ability ability : definition.abilities()) {
+            this.walkAction(ability.action(), visiting);
+        }
+    }
+
+    /** A march names the ranks it calls, so its caster's own kind is no cycle by itself: only a rank called again is. */
+    private void walkMarch(MarchAction march, Set<String> visiting) {
+        if (!this.rankedEnemies.containsKey(march.definitionId())) {
+            return;
+        }
+        for (Rank rank : march.ranks()) {
+            String marched = march.definitionId() + " " + rank;
+            if (!visiting.add(marched)) {
+                throw new GameStartupException("Enemy definition '" + marched + "' has a cyclical spawn chain");
+            }
+            this.walkAbilities(this.rankedEnemies.get(march.definitionId()).definitionFor(rank), visiting);
+            visiting.remove(marched);
+        }
     }
 
     private void walkSpawned(String id, Set<String> visiting) {
@@ -129,9 +148,7 @@ public final class EnemyCatalog {
 
     private void walkAction(AbilityAction action, Set<String> visiting) {
         switch (action) {
-            // No cycle, though it be of its caster's own kind: what marches is of no rank that calls a march.
-            case MarchAction _ -> {
-            }
+            case MarchAction march -> this.walkMarch(march, visiting);
             case BirthAction birth -> this.walkSpawned(birth.definitionId(), visiting);
             case FellCalledAction ignored -> {
             }
@@ -145,7 +162,7 @@ public final class EnemyCatalog {
             }
             case FreezeTowersAction ignored -> {
             }
-            case LightsAction ignored -> {
+            case BlackoutAction ignored -> {
             }
             case SignalAction ignored -> {
             }

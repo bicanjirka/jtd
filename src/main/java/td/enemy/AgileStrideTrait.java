@@ -9,7 +9,12 @@ import td.term.TermText;
 import java.util.Set;
 
 /** From the phase {@code fromPhase} of its fight on, a percent more speed for every {@code agilityPerPercent} of agility. */
-public record AgileStrideTrait(int fromPhase, float agilityPerPercent) implements Trait {
+public record AgileStrideTrait(int fromPhase, float agilityPerPercent) implements Trait, PhaseBound {
+
+    @Override
+    public int namedPhase() {
+        return this.fromPhase;
+    }
 
     private static final float PERCENT = 0.01f;
 

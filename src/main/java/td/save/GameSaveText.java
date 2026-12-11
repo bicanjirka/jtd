@@ -2,7 +2,9 @@ package td.save;
 
 import td.damage.DamageMix;
 import td.economy.EconomyState;
+import td.path.Breach;
 import td.path.Point;
+import td.path.Vec2;
 import td.tower.TowerFactory;
 import td.tower.TowerTally;
 import td.tower.TowerUse;
@@ -31,6 +33,7 @@ import java.util.Set;
  * damage 1250000 480000
  * tower SNIPER 6 11 400 123456 40 paid=120 xp+=0.25 sniper.head.x.1 sniper.head.x.2
  * magazine 3 5 fired=TAR NORMAL HEAVY NORMAL NAPALM NORMAL NORMAL
+ * breach 0 1 minotaur 6.5 6.48 1.5707963267948966
  * </pre>
  * The format line names the text's version: a save of another version is refused rather than read wrong, since the
  * upgrades a tower owns are kept by id and ids change between versions. The economy line is credits, score and lives. {@code leaked} lists the 0-based rounds an enemy escaped, and a
@@ -38,7 +41,8 @@ import java.util.Set;
  * tower line is its type, cell, XP, damage dealt, kills, then {@code key=value} facts (what it was bought for,
  * {@code unused=tower} for a tower no wave has run with, the fraction of XP carried), then the upgrades it owns in the
  * order bought, a {@code +} before each one bought since the last wave ran. A {@code magazine} line is the cell of a Mortar,
- * the shell it fired last when it has fired one, and the shells it had ready, front first. Every line but format, level, wave and economy may
+ * the shell it fired last when it has fired one, and the shells it had ready, front first. A {@code breach} line is a wall
+ * down: its lane, its number on it, the enemy that brought it down, and where that one was, in cells, and faced. Every line but format, level, wave and economy may
  * be left out, and none may state again what another line, or a word of its own line, has stated.
  */
 public final class GameSaveText {
@@ -46,6 +50,7 @@ public final class GameSaveText {
     /** The version this game writes and reads. */
     static final int FORMAT = 19;
     private static final int TOWER_FIELDS = 7;
+    private static final int BREACH_FIELDS = 7;
 
     private GameSaveText() {
     }
@@ -94,6 +99,12 @@ public final class GameSaveText {
             magazine.shells().forEach(shell -> text.append(' ').append(shell.name()));
             text.append('\n');
         }
+        for (BreachSave saved : save.breaches()) {
+            Breach breach = saved.breach();
+            text.append("breach ").append(saved.lane()).append(' ').append(breach.wall()).append(' ').append(breach.by())
+                    .append(' ').append(breach.at().x()).append(' ').append(breach.at().y())
+                    .append(' ').append(breach.facingRadians()).append('\n');
+        }
         return text.toString();
     }
 
@@ -109,6 +120,7 @@ public final class GameSaveText {
         DamageMix damage = DamageMix.none();
         List<TowerSave> towers = new ArrayList<>();
         List<MagazineLoad> magazines = new ArrayList<>();
+        List<BreachSave> breaches = new ArrayList<>();
         Set<String> stated = new HashSet<>();
         // A Windows editor may save the text with a byte order mark, which strip() keeps.
         String unmarked = text.startsWith("﻿") ? text.substring(1) : text;
@@ -145,6 +157,13 @@ public final class GameSaveText {
                         }
                         magazines.add(magazine.get());
                     }
+                    case "breach" -> {
+                        Optional<BreachSave> breach = breach(words);
+                        if (breach.isEmpty()) {
+                            return Read.problem("Not a breach: " + line);
+                        }
+                        breaches.add(breach.get());
+                    }
                     case "economy" -> economy = Optional.of(new EconomyState(Integer.parseInt(words[1]),
                             Integer.parseInt(words[2]), Integer.parseInt(words[3])));
                     case "tower" -> {
@@ -169,7 +188,8 @@ public final class GameSaveText {
             return Read.problem("A save needs a level, a wave and an economy line");
         }
         return Read.of(GameSave.of(level, wave, economy.get(), towers).withSeed(seed)
-                .withHistory(new RoundHistory(leaked, bonuses)).withDamage(damage).withMagazines(magazines));
+                .withHistory(new RoundHistory(leaked, bonuses)).withDamage(damage).withMagazines(magazines)
+                .withBreaches(breaches));
     }
 
     /** How many words a line starting with {@code key} has at least, the key included. */
@@ -180,6 +200,7 @@ public final class GameSaveText {
             case "economy" -> 4;
             case "magazine" -> 4;
             case "tower" -> TOWER_FIELDS;
+            case "breach" -> BREACH_FIELDS;
             default -> 1;
         };
     }
@@ -187,7 +208,7 @@ public final class GameSaveText {
     /** Whether a line starting with {@code key} may hold more words than {@link #fieldsOf} it. */
     private static boolean takesMore(String key) {
         return switch (key) {
-            case "format", "wave", "seed", "bonus", "damage", "economy" -> false;
+            case "format", "wave", "seed", "bonus", "damage", "economy", "breach" -> false;
             default -> true;
         };
     }
@@ -200,6 +221,7 @@ public final class GameSaveText {
         return switch (words[0]) {
             case "bonus" -> Optional.of("bonus " + Integer.parseInt(words[1]));
             case "magazine" -> Optional.of("magazine " + Integer.parseInt(words[1]) + " " + Integer.parseInt(words[2]));
+            case "breach" -> Optional.of("breach " + Integer.parseInt(words[1]) + " " + Integer.parseInt(words[2]));
             case "tower" -> Optional.empty();
             default -> Optional.of(words[0]);
         };
@@ -227,6 +249,15 @@ public final class GameSaveText {
         }
         return Optional.of(new MagazineLoad(new Point(Integer.parseInt(words[1]), Integer.parseInt(words[2])), shells,
                 lastFired));
+    }
+
+    private static Optional<BreachSave> breach(String[] words) {
+        int lane = Integer.parseInt(words[1]);
+        int wall = Integer.parseInt(words[2]);
+        Vec2 at = new Vec2(Double.parseDouble(words[4]), Double.parseDouble(words[5]));
+        double facing = Double.parseDouble(words[6]);
+        boolean known = lane >= 0 && wall >= 0 && Double.isFinite(at.x()) && Double.isFinite(at.y()) && Double.isFinite(facing);
+        return known ? Optional.of(new BreachSave(lane, new Breach(wall, words[3], at, facing))) : Optional.empty();
     }
 
     private static Optional<TowerSave> tower(String[] words) {

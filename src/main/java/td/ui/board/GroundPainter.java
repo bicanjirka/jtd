@@ -6,6 +6,7 @@ import td.board.GroundMotif;
 import td.ui.paint.SceneLight;
 import td.ui.render.BoardDark;
 import td.ui.render.TowerShadowDraw;
+import td.ui.render.WallPlan;
 import td.util.ThreadConfined;
 
 import java.awt.BasicStroke;
@@ -13,12 +14,14 @@ import java.awt.Color;
 import java.awt.GradientPaint;
 import java.awt.Graphics2D;
 import java.awt.GraphicsConfiguration;
+import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Shape;
 import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.GeneralPath;
+import java.awt.geom.Path2D;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.List;
@@ -39,15 +42,19 @@ public final class GroundPainter {
     private Optional<Painted> painted = Optional.empty();
 
     /** Everything the image of a ground depends on. */
-    record Layout(BoardGround ground, int scale, int width, int height, double zoomX, double zoomY) {
+    record Layout(BoardGround ground, int scale, int width, int height, double zoomX, double zoomY, WallPlan walls) {
 
-        /** A board of {@code width} by {@code height} pixels, unzoomed. */
+        /** A board of {@code width} by {@code height} pixels, unzoomed, with no walls. */
         static Layout of(BoardGround ground, int scale, int width, int height) {
-            return new Layout(ground, scale, width, height, 1, 1);
+            return new Layout(ground, scale, width, height, 1, 1, WallPlan.none());
         }
 
         Layout withZoom(double x, double y) {
-            return new Layout(this.ground, this.scale, this.width, this.height, x, y);
+            return new Layout(this.ground, this.scale, this.width, this.height, x, y, this.walls);
+        }
+
+        Layout withWalls(WallPlan walls) {
+            return new Layout(this.ground, this.scale, this.width, this.height, this.zoomX, this.zoomY, walls);
         }
 
         int imageWidth() {
@@ -125,7 +132,7 @@ public final class GroundPainter {
         Graphics2D g2 = image.createGraphics();
         try {
             g2.scale(layout.zoomX(), layout.zoomY());
-            paintGround(g2, layout.ground(), layout.scale(), layout.width(), layout.height());
+            paintGround(g2, layout);
         } finally {
             g2.dispose();
         }
@@ -133,10 +140,24 @@ public final class GroundPainter {
     }
 
     public static void paintGround(Graphics2D g2, BoardGround ground, int scale, int width, int height) {
-        g2.setColor(new Color(ground.floorRgb()));
-        g2.fillRect(0, 0, width, height);
-        paintMotif(g2, ground, scale, width, height);
-        paintHaze(g2, ground, width, height);
+        paintGround(g2, Layout.of(ground, scale, width, height));
+    }
+
+    /** Between walls the floor is bare: the motif lies only on the cells they run round. */
+    private static void paintGround(Graphics2D g2, Layout layout) {
+        g2.setColor(new Color(layout.ground().floorRgb()));
+        g2.fillRect(0, 0, layout.width(), layout.height());
+        Shape clip = g2.getClip();
+        if (!layout.walls().isNone()) {
+            Path2D.Double free = new Path2D.Double();
+            int scale = layout.scale();
+            layout.walls().free().forEach(cell -> free.append(new Rectangle(cell.x() * scale, cell.y() * scale, scale, scale), false));
+            g2.clip(free);
+        }
+        paintMotif(g2, layout.ground(), layout.scale(), layout.width(), layout.height());
+        g2.setClip(clip);
+        WallPainter.paint(g2, layout);
+        paintHaze(g2, layout.ground(), layout.width(), layout.height());
     }
 
     /**
@@ -357,7 +378,7 @@ public final class GroundPainter {
     }
 
     /** A repeatable number in {@code [-1, 1]} for {@code a} and {@code b}. */
-    private static double jitter(int a, int b) {
+    static double jitter(int a, int b) {
         int hash = (a * 73_856_093) ^ (b * 19_349_663);
         hash ^= hash >>> 13;
         hash *= 0x5bd1e995;

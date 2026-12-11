@@ -123,7 +123,7 @@ class SplitTest {
     }
 
     @Test
-    void aFightPaysAndScoresOnceAsItsLastBodyIsKilled() {
+    void aFightPaysAndScoresOnceAsItsLastBodyIsKilledByHowFarAnyCame() {
         this.kill(this.whole(whole()));
         List<DefinedEnemyMob> halves = this.alive();
         this.kill(halves.get(0));
@@ -132,14 +132,16 @@ class SplitTest {
         this.kill(left.toArray(DefinedEnemyMob[]::new));
         int before = this.world.economy().getCredits() + this.world.economy().getScore();
         DefinedEnemyMob last = this.alive().get(1);
-        this.kill(this.alive().get(0));
+        DefinedEnemyMob ahead = this.alive().get(0);
+        ahead.jumpToDistance(900);
+        this.kill(ahead);
         int beforeTheLast = this.world.economy().getCredits() + this.world.economy().getScore();
 
         this.kill(last);
 
         assertThat(List.of(before, beforeTheLast)).containsOnly(0);
         assertThat(this.world.economy().getCredits()).isEqualTo(BOUNTY);
-        assertThat(this.world.economy().getScore()).isEqualTo(SCORE.at(last.pathShare()));
+        assertThat(this.world.economy().getScore()).isEqualTo(SCORE.at(ahead.pathShare()));
     }
 
     @Test

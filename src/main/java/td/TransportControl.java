@@ -80,12 +80,14 @@ final class TransportControl {
         this.setSpeed(speed.isPaused() ? this.lastPlaySpeed : speed);
     }
 
-    /** Pauses if needed, then has the loop run exactly one tick. */
+    /** Pauses if needed, then has the loop run exactly one tick; a game a boss holds still is let go instead. */
     void stepOneTick() {
         if (!this.speed.isPaused()) {
             this.setSpeed(TickSpeed.PAUSED);
         }
-        this.step.run();
+        if (!this.skipStandstill.getAsBoolean()) {
+            this.step.run();
+        }
     }
 
     /** One speed step faster or slower than the speed now. */

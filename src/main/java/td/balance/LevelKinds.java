@@ -4,12 +4,12 @@ import td.GameEngine;
 import td.enemy.Ability;
 import td.enemy.ApplyEffectAction;
 import td.enemy.BirthAction;
+import td.enemy.BlackoutAction;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
 import td.enemy.FellCalledAction;
 import td.enemy.FreezeTowersAction;
 import td.enemy.LeaveZoneAction;
-import td.enemy.LightsAction;
 import td.enemy.Rank;
 import td.enemy.RestoringAction;
 import td.enemy.ShoveAlliesAction;
@@ -62,7 +62,7 @@ public final class LevelKinds {
                         }
                         case FellCalledAction _ -> {
                         }
-                        case LightsAction _ -> {
+                        case BlackoutAction _ -> {
                         }
                         case SignalAction _ -> {
                         }

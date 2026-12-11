@@ -60,6 +60,22 @@ class WayTest {
     }
 
     @Test
+    void aBodyBornOnALaterLapStandsWhereItsParentStood() {
+        this.world.getEnemyCatalog().register(EnemyFixtures.simpleDefinition("child"));
+        DefinedEnemyMob parent = EnemyFixtures.liveMob(this.world,
+                EnemyFixtures.definitionThatSpawns("parent", "child").withWay(Way.laps(3, GONE)));
+        parent.jumpToDistance(1300);
+
+        parent.doDamage(Damage.physical(Integer.MAX_VALUE / 2));
+        parent.doTick(1);
+
+        DefinedEnemyMob child = this.world.enemies().allOnBoard().stream()
+                .filter(mob -> mob.definition().id().equals("child")).findFirst().orElseThrow();
+        assertThat(child.getX()).isEqualTo(parent.getX());
+        assertThat(child.distanceToExit()).isEqualTo(700);
+    }
+
+    @Test
     void betweenLapsNothingReachesItAndItStillCounts() {
         this.tick(LAP);
 

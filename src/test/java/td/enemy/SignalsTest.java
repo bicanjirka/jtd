@@ -33,7 +33,7 @@ class SignalsTest {
                     .thenAtHealth(0.25f, BoardMood.calm())));
     private int time;
 
-    private static AbilityAction sprint() {
+    private static SignalArm sprint() {
         return new ApplyEffectAction(new SprintTemplate(2), new BoardTarget());
     }
 

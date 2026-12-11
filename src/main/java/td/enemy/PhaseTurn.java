@@ -2,12 +2,17 @@ package td.enemy;
 
 import td.util.ThreadConfined;
 
-import java.util.OptionalDouble;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.IdentityHashMap;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * The standstill a boss's fight makes of the game once as a later phase begins, and perhaps as it ends: no tick runs while it lasts, so the boss
- * breaks out of the phase before in front of everyone. It runs on the wall clock, as long at every game speed, and only
- * where something {@link #advance}s it: a simulation with no one watching never stands still.
+ * breaks out of the phase before in front of everyone. It says what the game stands still for and how far through that
+ * it is; how long that takes is up to whoever {@link #reach}es on through it. A simulation with no one watching never
+ * stands still.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class PhaseTurn {
@@ -15,33 +20,41 @@ public final class PhaseTurn {
     /** Where in it the boss breaks into its new phase: it gathers itself up to here. */
     public static final float BREAK_SHARE = 0.5f;
 
-    static final double SECONDS = 2.4;
-    public static final double END_SECONDS = 3.6;
-
-    private OptionalDouble since = OptionalDouble.empty();
-    private double seconds = SECONDS;
+    private final Set<Object> takers = Collections.newSetFromMap(new IdentityHashMap<>());
+    private final Set<Occasion> occasions = EnumSet.noneOf(Occasion.class);
+    private final AtomicReference<State> state = new AtomicReference<>(State.OFF);
+    private int begun;
     private float share = 1f;
-    private volatile boolean on;
-    private volatile boolean skipped;
 
-    /** Holds the game still for {@code seconds}, or as long as a boss that turns at the same time does if that is longer. */
-    void begin(double seconds) {
-        this.seconds = this.on ? Math.max(this.seconds, seconds) : seconds;
-        this.since = OptionalDouble.empty();
-        this.share = 0f;
-        this.skipped = false;
-        this.on = true;
+    /** What the game stands still for. */
+    public enum Occasion {
+        PHASE_BEGAN,
+        FIGHT_ENDED
     }
 
-    /** Takes it on to {@code nowSeconds}; the first time since it began is its start. */
-    public void advance(double nowSeconds) {
-        if (!this.on) {
+    private enum State {
+        OFF,
+        ON,
+        /** On, and to end as it is next taken on. */
+        SKIPPED
+    }
+
+    /** Holds the game still for {@code by}, from the start again if another holds it already. */
+    void begin(Object by, Occasion occasion) {
+        this.begun++;
+        this.share = 0f;
+        this.takers.add(by);
+        this.occasions.add(occasion);
+        this.state.set(State.ON);
+    }
+
+    /** Takes it on to {@code share} of the way through, 0 to 1; at 1, or if it was asked to, it ends. */
+    public void reach(float share) {
+        if (!this.isOn()) {
             return;
         }
-        double start = this.since.orElse(nowSeconds);
-        this.since = OptionalDouble.of(start);
-        this.share = (float) Math.min(1, (nowSeconds - start) / this.seconds);
-        if (this.skipped || this.share >= 1f) {
+        this.share = share;
+        if (this.state.get() == State.SKIPPED || this.share >= 1f) {
             this.end();
         }
     }
@@ -49,18 +62,36 @@ public final class PhaseTurn {
     /** Ends it at once, as a level that is left does. */
     public void end() {
         this.share = 1f;
-        this.on = false;
+        this.takers.clear();
+        this.occasions.clear();
+        this.state.set(State.OFF);
+    }
+
+    /** {@code by} needs it no more: it ends, unless it holds the game for another too. */
+    void end(Object by) {
+        if (this.takers.remove(by) && this.takers.isEmpty()) {
+            this.end();
+        }
     }
 
     /** Any thread: asks for its end; whether there was one to end. */
     public boolean skip() {
-        this.skipped = this.on;
-        return this.on;
+        return this.state.updateAndGet(now -> now == State.ON ? State.SKIPPED : now) != State.OFF;
     }
 
     /** Any thread. */
     public boolean isOn() {
-        return this.on;
+        return this.state.get() != State.OFF;
+    }
+
+    /** How many have begun, so that one begun during another can be told from it. */
+    public int begun() {
+        return this.begun;
+    }
+
+    /** What the game stands still for now: all that began since it last played. */
+    public Set<Occasion> occasions() {
+        return Set.copyOf(this.occasions);
     }
 
     /** How far it has got, 0 to 1; 1 while there is none. */

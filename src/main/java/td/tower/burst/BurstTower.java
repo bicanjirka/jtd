@@ -158,17 +158,23 @@ public final class BurstTower implements TowerKind {
     }
 
     @Override
-    public void act(int gameTime) {
-        List<BurstMechanic> owned = this.mechanics.all();
-        BurstSpec spec = this.spec(owned);
-        this.forgetOldTraces();
+    public void settle(int gameTime) {
+        BurstSpec spec = this.spec(this.mechanics.all());
+        this.blasts.forgetOld();
+        this.lightning.forgetOldBolts();
         this.passive.settle(spec);
         this.hexes.keep(spec.hexes());
         this.hexes.forkClouds(spec.hexes());
         this.landArrived(spec);
+    }
+
+    @Override
+    public void act(int gameTime) {
+        List<BurstMechanic> owned = this.mechanics.all();
         boolean ready = this.fight.clock.isReady();
         boolean casting = BurstCasts.anyReady(owned);
         if (ready || casting) {
+            BurstSpec spec = this.spec(owned);
             List<EnemyMob> inReach = spec.reach().matching(this.enemies);
             if (!inReach.isEmpty()) {
                 this.casts.castReady(owned, spec, inReach)
@@ -183,8 +189,7 @@ public final class BurstTower implements TowerKind {
 
     @Override
     public void standFrozen(int gameTime) {
-        this.forgetOldTraces();
-        this.landArrived(this.spec(this.mechanics.all()));
+        // It holds nothing: all it sends is on its own way.
     }
 
     @Override
@@ -194,11 +199,6 @@ public final class BurstTower implements TowerKind {
         this.lightning.endFight();
         this.passive.endFight();
         this.hexes.endFight();
-    }
-
-    private void forgetOldTraces() {
-        this.blasts.forgetOld();
-        this.lightning.forgetOldBolts();
     }
 
     /** Throws a stone at where {@code target} stands: it flies with the stats it was thrown with, charged or not. */

@@ -103,20 +103,14 @@ final class AbilityText {
             case FreezeNearAction freeze -> TermText.of("ices over every tower within " + TermNumbers.cells(freeze.radiusCells())
                     + " for " + seconds(freeze.ticks()) + ICED_OVER);
             case BirthAction birth -> BirthText.of(birth, words.enemyName().apply(birth.definitionId()));
-            case LightsAction lights -> lightsText(lights);
+            case BlackoutAction blackout -> TermText.of("keeps every Beacon dark, which then gives nothing, but for "
+                    + TermNumbers.percent(1f / blackout.parts())
+                    + " of them more in each phase after the first, the nearest to it; all light again once it is gone");
             case SignalAction signal -> signal.arms().stream().map(arm -> what(arm, words))
                     .reduce(TermText.of("signals with one of its lamps after another, the first of which it loses as phase 2 begins and"
                             + " one more as each later phase does"), (said, arm) -> said.plus("; ").plus(arm));
             case FellCalledAction _ -> TermText.of("everything it called dies with it");
         };
-    }
-
-    private static TermText lightsText(LightsAction lights) {
-        return TermText.of(switch (lights) {
-            case BlackoutAction blackout -> "keeps every Beacon dark, which then gives nothing, but for " + TermNumbers.percent(1f / blackout.parts())
-                    + " of them more in each phase after the first, the nearest to it";
-            case RelightAction _ -> "every Beacon it put out lights again";
-        });
     }
 
     private static TermText zoneText(LeaveZoneAction zone) {

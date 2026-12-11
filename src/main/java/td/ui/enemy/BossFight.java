@@ -83,6 +83,12 @@ record BossFight(DefinedEnemyMob mob, EnemyLook look, int gameTime, float into) 
         return this.since(Moment.DEATH, ticks - 1) / ticks;
     }
 
+    /** How bright {@code moment} still flashes, 1 as it happens to 0 once it is {@code ticks} ago. */
+    float flash(Moment moment, int ticks) {
+        float since = this.since(moment, ticks);
+        return since < 0f ? 0f : Math.max(0f, 1f - since / ticks);
+    }
+
     /** The ticks since {@code moment}, or a negative number if it was not within {@code ticks}. */
     float since(Moment moment, int ticks) {
         OptionalInt since = this.mob.moments().ticksSince(moment, this.gameTime);

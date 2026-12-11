@@ -66,7 +66,7 @@ final class FrostArt {
     private record Block(boolean mirrored, int step, int scale) {
     }
 
-    private record Sheet(float radius) {
+    private record Sheet(float radius, int scale) {
     }
 
     private FrostArt() {
@@ -238,8 +238,8 @@ final class FrostArt {
         Composite composite = g2.getComposite();
         g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.clamp(blizzard.strength(), 0f, 1f)));
         if (blizzard.front() >= 1f) {
-            Sheet kept = new Sheet(r);
-            Stamps.paint(g2, kept, x, y, r + scale * 0.2, g -> ground(g, kept.radius(), scale));
+            Sheet kept = new Sheet(r, scale);
+            Stamps.paint(g2, kept, x, y, r + scale * 0.2, g -> ground(g, kept.radius(), kept.scale()));
         } else {
             AffineTransform board = g2.getTransform();
             g2.translate(x, y);

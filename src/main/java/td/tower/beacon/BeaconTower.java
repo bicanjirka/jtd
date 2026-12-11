@@ -282,6 +282,11 @@ public final class BeaconTower implements TowerKind, BuffEmitter {
      * marks and what its tags settle, and Breakthrough's lessons.
      */
     @Override
+    public void settle(int gameTime) {
+        // Its light falls anew each turn.
+    }
+
+    @Override
     public void act(int gameTime) {
         LightSpec spec = this.light.spec();
         List<Tower> lit = this.litTowers();

@@ -10,7 +10,12 @@ import td.term.TermText;
  * From {@code phase} of its fight on, the first being 0, it goes without {@code armor} and {@code magicResist} and
  * walks {@code speed} times as fast.
  */
-public record MartyrTrait(int phase, float armor, float magicResist, float speed) implements Trait {
+public record MartyrTrait(int phase, float armor, float magicResist, float speed) implements Trait, PhaseBound {
+
+    @Override
+    public int namedPhase() {
+        return this.phase;
+    }
 
     @Override
     public StatModifiers<EnemyStat> modifiers(TraitContext context) {

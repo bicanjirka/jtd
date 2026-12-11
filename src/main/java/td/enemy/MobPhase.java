@@ -7,6 +7,7 @@ import td.util.ThreadConfined;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.OptionalInt;
 
 /**
  * Which of its {@link Phases} one mob has fought its way to. It follows how the fight stands, so nothing that holds the
@@ -32,6 +33,8 @@ public final class MobPhase {
     private int bornAt;
     private boolean shielded;
     private int shieldedSince;
+    /** What {@link #shieldedSince} was for the shields broken last: breaking more of one phase's is no turn of its own. */
+    private int brokenSince;
     private boolean fellStill;
     /** It has come to the phase the game stands still for, which it has yet to. */
     private boolean owesTurn;
@@ -58,13 +61,13 @@ public final class MobPhase {
         this.bornAt = gameTime;
         if (first && this.born && this.phases.isStill(this.reached)) {
             this.moments.record(Moment.PHASE_BEGAN, gameTime);
-            this.take(turn, PhaseTurn.SECONDS);
+            this.take(turn, PhaseTurn.Occasion.PHASE_BEGAN);
         }
     }
 
-    private void take(PhaseTurn turn, double seconds) {
+    private void take(PhaseTurn turn, PhaseTurn.Occasion occasion) {
         this.turning = Optional.of(turn);
-        turn.begin(seconds);
+        turn.begin(this, occasion);
     }
 
     /** Its fight ended as it was killed: it takes {@code turn} for that, if the game stands still for it. */
@@ -72,7 +75,7 @@ public final class MobPhase {
         if (this.phases.stillAtEnd()) {
             this.before = this.reached;
             this.fellStill = true;
-            this.take(turn, PhaseTurn.END_SECONDS);
+            this.take(turn, PhaseTurn.Occasion.FIGHT_ENDED);
         }
     }
 
@@ -89,7 +92,7 @@ public final class MobPhase {
     /** It ended on the tick: the game does not stand still for what is no longer there. */
     void ended() {
         this.owesTurn = false;
-        this.turning.ifPresent(PhaseTurn::end);
+        this.turning.ifPresent(turn -> turn.end(this));
         this.turning = Optional.empty();
     }
 
@@ -110,7 +113,7 @@ public final class MobPhase {
      * @return whether it began a later phase now
      */
     boolean follow(int gameTime, int ticksOnBoard, CalledTally called, int piece) {
-        int now = this.phases.reached(this.reached, new FightStanding(this.health.fraction(), ticksOnBoard, called, piece));
+        int now = this.phases.reached(this.reached, new FightStanding(this.health.lowest(), ticksOnBoard, called, piece));
         this.turning = Optional.empty();
         boolean later = this.begun && now > this.reached;
         if (!this.begun || later) {
@@ -137,7 +140,7 @@ public final class MobPhase {
     /** It takes {@code turn} for the phase the game stands still for. */
     void standStill(PhaseTurn turn) {
         this.owesTurn = false;
-        this.take(turn, PhaseTurn.SECONDS);
+        this.take(turn, PhaseTurn.Occasion.PHASE_BEGAN);
     }
 
     /**
@@ -148,6 +151,9 @@ public final class MobPhase {
      * @param broken whether a hit broke the last of those before
      */
     void followShields(boolean now, boolean broken) {
+        if (broken) {
+            this.brokenSince = Math.max(this.brokenSince, this.shieldedSince);
+        }
         boolean newlyOn = !this.shielded || broken || this.shieldedSince == 0;
         if (now && newlyOn) {
             this.shieldedSince = this.reached;
@@ -158,6 +164,11 @@ public final class MobPhase {
     /** A shield it raised now, with none on it, broke before it held. */
     void brokeGoingUp() {
         this.shieldedSince = this.reached;
+    }
+
+    /** The phase whose shields a hit broke now, the first time one did; empty if it broke some of that phase's before. */
+    OptionalInt firstBrokenOfPhase() {
+        return this.shieldedSince > this.brokenSince ? OptionalInt.of(this.shieldedSince) : OptionalInt.empty();
     }
 
     /** The phase in which the first of the shields on it, or of those last on it, went on; 0 if none has since its first. */

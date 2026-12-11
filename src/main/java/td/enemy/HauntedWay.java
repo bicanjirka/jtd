@@ -41,7 +41,7 @@ record HauntedWay(float cells, int goneTicks) implements Way {
 
     @Override
     public List<HauntedStretch> stretchesOn(LoadedLevel level, int pathIndex) {
-        Optional<ArcLengthPath> own = ArcLengthPath.of(level.pathAt(pathIndex));
+        Optional<ArcLengthPath> own = level.laneAt(pathIndex).course();
         if (own.isEmpty()) {
             return List.of();
         }
@@ -51,11 +51,16 @@ record HauntedWay(float cells, int goneTicks) implements Way {
         List<HauntedStretch> walked = new ArrayList<>(cut(pathIndex, own.get(), each, count));
         HauntedStretch finish = walked.removeLast();
         for (int lane = 0; lane < level.pathCount(); lane++) {
-            Optional<ArcLengthPath> other = lane == pathIndex ? Optional.empty() : ArcLengthPath.of(level.pathAt(lane));
+            Optional<ArcLengthPath> other = lane == pathIndex ? Optional.empty() : level.laneAt(lane).course();
             int at = lane;
             other.ifPresent(path -> walked.addAll(cut(at, path, each, (int) (path.totalLength() / each) - 1)));
         }
         return ordered(walked, finish, TOUCHING * each);
+    }
+
+    @Override
+    public boolean haunts() {
+        return true;
     }
 
     private static List<HauntedStretch> cut(int lane, ArcLengthPath path, double each, int count) {

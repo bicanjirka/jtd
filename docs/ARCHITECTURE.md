@@ -171,8 +171,9 @@ A builder and the painter of what it describes sit in one package and meet only 
   patches (`KeptPatches`), and the floor with the settled towers' shadows laid on it (`GroundPainter`,
   `GroundShadowLayer`): a settled tower's shadow travels as one of the frame's `shadows`, and the ground is laid anew
   only where a shadow came or went, or whole when the ground changes; a tower landing or rising casts its shadow live,
-  with its ground draw. A picture is keyed by what it shows, never by how strongly it
-  shows: a fade is the composite's. What a painter keeps is its own: `Java2DFrameRenderer` owns one `KeptPictures`,
+  with its ground draw. A maze's walls lie in the same picture: the frame's `walls` is their plan, worked out from the
+  lanes, and the cracks in those that may still fall, whose light is painted live. A picture is keyed by what it
+  shows, never by how strongly it shows: a fade is the composite's. What a painter keeps is its own: `Java2DFrameRenderer` owns one `KeptPictures`,
   which the art reaches only inside the paint it opens, on the one thread that paints with it (ADR 0038); every first
   drawing in a paint of the board takes from its one allowance.
 - **Light.** Each level has its own light (`SceneLight`); one of the two values the frame build keeps from frame to
@@ -205,9 +206,13 @@ A builder and the painter of what it describes sit in one package and meet only 
 - **Paths.** A level authors paths in cells. `td.path`'s `PathBuilder` turns them into pixel `Path`s through
   the level's `PathSmoothing`. `ArcLengthPath` answers "where is distance *d*" for movement and
   markers alike, and buildable cells come from the final geometry (`PathCoverage`).
+- **Lanes that change.** A `Lane` is a path and the walls that may come down along it. `LaneBreaks` brings one down in
+  play: the world republishes the level with the lane as it now runs, for the frame and the next arrivals, and each
+  enemy yet to come to the wall is handed the new course.
 - **Rounds.** Every path has the same wave count, and round *N* spawns every path's wave *N*.
 - Records: [0005](adr/0005-level-load-tears-down-first.md),
-  [0006](adr/0006-paths-are-pixel-geometry.md).
+  [0006](adr/0006-paths-are-pixel-geometry.md),
+  [0044](adr/0044-a-lane-changes-by-handing-out-courses.md).
 
 ## 7. Stats, effects and hits
 

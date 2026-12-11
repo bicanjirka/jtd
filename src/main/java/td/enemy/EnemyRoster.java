@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * noticed. Mobs are added and replaced from an enemy's own {@code doTick}, and
  * {@link #getEnemies} returns a fresh copy.
  */
-public class EnemyRoster implements EnemyRegistry, EnemySpawner {
+public class EnemyRoster implements EnemyRegistry {
 
     private static final EnemyMobVisitor<DefinedEnemyMob> AS_DEFINED = mob -> mob;
 
@@ -103,10 +103,10 @@ public class EnemyRoster implements EnemyRegistry, EnemySpawner {
         return this.called.getOrDefault(caller, CalledTally.none());
     }
 
-    /** {@code body} answers the call of the mob {@code caller}: it joins the wave, and what becomes of it is tallied. */
-    void addCalled(long caller, DefinedEnemyMob body) {
+    /** {@code body}, which another mob brought, joins the wave; what becomes of one that was called is tallied. */
+    void addBorn(DefinedEnemyMob body) {
         this.add(body);
-        this.called.put(caller, this.calledBy(caller).withOneMore());
+        body.caller().ifPresent(caller -> this.called.put(caller, this.calledBy(caller).withOneMore()));
     }
 
     /** A body the mob {@code caller} called came to its end. */
@@ -199,7 +199,6 @@ public class EnemyRoster implements EnemyRegistry, EnemySpawner {
         }
     }
 
-    @Override
     public void add(EnemyMob mob) {
         this.enemies.add(mob);
         this.count.incrementAndGet();
@@ -207,9 +206,8 @@ public class EnemyRoster implements EnemyRegistry, EnemySpawner {
 
     /**
      * Swaps {@code outgoing} for {@code incoming}. The count is unchanged and no listener hears of it: a hatch is not a
-     * kill, so it pays no bounty and does not shorten the wave.
+     * kill, so it pays no bounty, does not shorten the wave and is no end of a body another mob called.
      */
-    @Override
     public void replace(EnemyMob outgoing, EnemyMob incoming) {
         this.enemies.remove(outgoing);
         this.enemies.add(incoming);

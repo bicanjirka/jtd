@@ -5,11 +5,11 @@ import td.balance.EnemyMeter.EnemyPower;
 import td.enemy.Ability;
 import td.enemy.ApplyEffectAction;
 import td.enemy.BirthAction;
+import td.enemy.BlackoutAction;
 import td.enemy.EnemyDefinition;
 import td.enemy.FellCalledAction;
 import td.enemy.FreezeTowersAction;
 import td.enemy.LeaveZoneAction;
-import td.enemy.LightsAction;
 import td.enemy.Rank;
 import td.enemy.RestoringAction;
 import td.enemy.ShoveAlliesAction;
@@ -101,7 +101,7 @@ final class EnemyPage {
                 case LeaveZoneAction ignored -> does.add("leaves ground");
                 case BirthAction _ -> does.add("spawns");
                 case FreezeTowersAction ignored -> does.add("freezes towers");
-                case LightsAction ignored -> does.add("puts out Beacons");
+                case BlackoutAction ignored -> does.add("puts out Beacons");
                 case SignalAction ignored -> {
                 }
                 case ApplyEffectAction ignored -> {

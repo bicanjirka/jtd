@@ -105,6 +105,24 @@ class BrokenShieldTest {
     }
 
     @Test
+    void aShieldAnotherGivesItInAPhaseThatWasAnsweredIsNotAnsweredAgain() {
+        this.wound(0.3f);
+        this.tick();
+        this.hit(1);
+        this.tick();
+        boolean answered = this.boss.hasEffect(EffectKind.DAZED);
+        this.boss.clearEffects();
+        this.boss.applyEffect(Effect.shield(1f, 1000, DamageSink.none()));
+        this.tick();
+
+        this.hit(1);
+        this.tick();
+
+        assertThat(answered).isTrue();
+        assertThat(this.boss.hasEffect(EffectKind.DAZED)).isFalse();
+    }
+
+    @Test
     void aShieldKeptFromTheOpeningPhaseLeavesTheAnswerToTheFirstMark() {
         this.boss.applyEffect(Effect.shield(1f, 1000, DamageSink.none()));
         this.tick();

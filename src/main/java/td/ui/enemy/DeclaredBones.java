@@ -1,6 +1,5 @@
 package td.ui.enemy;
 
-import td.ui.being.Being;
 import td.ui.being.BeingPoint;
 import td.ui.being.Bone;
 
@@ -9,6 +8,7 @@ import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.RoundRectangle2D;
+import java.util.List;
 
 /** The bones a being declares as an x-ray shows them, in pixels round its ground centre. */
 final class DeclaredBones {
@@ -36,13 +36,13 @@ final class DeclaredBones {
         this.radius = radius;
     }
 
-    /** The bones {@code being} declares, facing {@code facing}, in pixels of a body radius {@code radius}. */
-    static Shape of(Being being, double facing, double radius) {
+    /** {@code bones} of a being {@code hover} up, facing {@code facing}, in pixels of a body radius {@code radius}. */
+    static Shape of(List<Bone> bones, double hover, double facing, double radius) {
         DeclaredBones drawn = new DeclaredBones(facing, radius);
         double cos = Math.cos(facing);
         double sin = Math.sin(facing);
-        for (Bone bone : being.bones()) {
-            drawn.add(bone.moved(point -> point.turned(cos, sin, being.hover()), 1));
+        for (Bone bone : bones) {
+            drawn.add(bone.moved(point -> point.turned(cos, sin, hover), 1));
         }
         drawn.heads.subtract(drawn.holes);
         drawn.shafts.append(drawn.heads, false);

@@ -126,7 +126,7 @@ class BuiltInEnemiesTest {
             case RestoringAction ignored -> Optional.empty();
             case FreezeTowersAction ignored -> Optional.empty();
             case FellCalledAction ignored -> Optional.empty();
-            case LightsAction ignored -> Optional.empty();
+            case BlackoutAction ignored -> Optional.empty();
             case SignalAction ignored -> Optional.empty();
         };
     }

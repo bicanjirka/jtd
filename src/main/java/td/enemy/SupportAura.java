@@ -14,7 +14,7 @@ public record SupportAura(EffectKind kind, float radiusCells) {
                 case RadiusTarget radiusTarget -> Optional.of(new SupportAura(apply.template().kind(), radiusTarget.radiusCells()));
                 case SelfTarget _, BoundTarget _ -> Optional.empty();
             };
-            case BirthAction _, FellCalledAction _, LightsAction _, SignalAction _ -> Optional.empty();
+            case BirthAction _, FellCalledAction _, BlackoutAction _, SignalAction _ -> Optional.empty();
             case LeaveZoneAction ignored -> Optional.empty();
             case ShoveAlliesAction ignored -> Optional.empty();
             case RewindAction rewind -> switch (rewind.target()) {

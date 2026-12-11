@@ -249,6 +249,17 @@ class DefinedEnemyMobAbilityTest {
     }
 
     @Test
+    void aDeadCasterFiresNothingThatDoesNotAnswerItsDeath() {
+        DefinedEnemyMob caller = EnemyFixtures.liveMob(this.world, this.callingAnAlly("caller", new PeriodicTrigger(CAST_TICK)));
+        EnemyFixtures.tickEnemies(this.world, 1, CAST_TICK - 1);
+
+        caller.doDamage(LETHAL);
+        EnemyFixtures.tickEnemies(this.world, CAST_TICK, CAST_TICK);
+
+        assertThat(this.alliesCalled()).isZero();
+    }
+
+    @Test
     void aMobThatLeaksCastsNoDeathAbility() {
         this.world.setPath(new Path(List.of(new Vec2(0, 0), new Vec2(40, 0))));
         this.world.getEnemyCatalog().register(EnemyFixtures.simpleDefinition("child"));

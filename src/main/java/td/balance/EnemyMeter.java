@@ -4,6 +4,7 @@ import td.damage.DamageMix;
 import td.enemy.AbsorbShadowAction;
 import td.enemy.ApplyEffectAction;
 import td.enemy.BirthAction;
+import td.enemy.BlackoutAction;
 import td.enemy.BoundTarget;
 import td.enemy.CleanseAction;
 import td.enemy.EnemyCatalog;
@@ -11,7 +12,6 @@ import td.enemy.EnemyDefinition;
 import td.enemy.FellCalledAction;
 import td.enemy.FreezeTowersAction;
 import td.enemy.LeaveZoneAction;
-import td.enemy.LightsAction;
 import td.enemy.MistAction;
 import td.enemy.PurgeAction;
 import td.enemy.RadiusTarget;
@@ -182,7 +182,7 @@ final class EnemyMeter {
                         case ShoveAlliesAction ignored -> true;
                         case FreezeTowersAction ignored -> false;
                         case ApplyEffectAction ignored -> false;
-                        case BirthAction _, FellCalledAction _, LightsAction _, SignalAction _ -> false;
+                        case BirthAction _, FellCalledAction _, BlackoutAction _, SignalAction _ -> false;
                         case LeaveZoneAction ignored -> false;
                         case RewindAction _, PurgeAction _, AbsorbShadowAction _, MistAction _ -> false;
                         case CleanseAction cleanse -> switch (cleanse.target()) {

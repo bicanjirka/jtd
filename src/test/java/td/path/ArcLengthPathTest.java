@@ -87,4 +87,14 @@ class ArcLengthPathTest {
         assertThat(path.passesWithin(30, 100, 50, 0, 140)).isFalse();
         assertThat(path.nearest(30, 90).distance()).isEqualTo(90);
     }
+
+    @Test
+    void theStraightToAPlaceBeginsAtTheLastTurnBeforeIt() {
+        ArcLengthPath path = ArcLengthPath.of(new Path(List.of(new Vec2(0, 0), new Vec2(10, 0), new Vec2(10, 20),
+                new Vec2(10, 30), new Vec2(40, 30)))).orElseThrow();
+
+        assertThat(path.straightTo(5)).isEqualTo(5);
+        assertThat(path.straightTo(35)).isEqualTo(25);
+        assertThat(path.straightTo(40)).isEqualTo(30);
+    }
 }

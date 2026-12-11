@@ -199,19 +199,34 @@ name in an enemy's sheet for its rules: what a kill scores, how each Freeze shor
 one can hold it.
 Every enemy gains traits or abilities as it climbs. What an ability calls in (Squires, Broodlings, Raindrops, Embers,
 Mirror Images, Knights of the Order) is a ladder of its own and comes at its caster's rank, held to its own top, unless the ability names a
-rank. A Boss may fight in phases: gold notches on its
-health bar mark the health at which the ones ahead begin, healing undoes none (a gold lock on the bar of the Immaculate marks the one no heal takes it past), and each may darken the board's ground, whose
-light returns when it falls. As its last phase begins the game stands still for 2.4 seconds, or once it is out of the ice if it is frozen then; the phases before
-begin while the game plays on. The Landslide alone stops it at its first split instead, and again, for 3.6 seconds, as its last body falls. A Boss plays by its own rules: it takes every life if it gets through, it takes no affix, and its kill, which
-pays its bounty and the towers' XP like any other, scores a score set by hand, twice that score where it enters and
-once at the exit, more the earlier on its path it falls. A Boss that breaks apart is one fight however many bodies it goes on in: it turns the
-game at its first split, throws the two apart along the lane and never off the board, and pays and scores once, as the last of its bodies is killed, or not at all if that one gets through. What a Boss calls or sheds may be a Boss too (the Regrowth's tails): it pays nothing, and takes no life if it gets through. The Sniper's Headhunter and its hunted-first aim reach Elites and Champions, never a Boss; its Executioner
-spares Elites and above. An enemy that others run in place of is off the board and out of every reach, with nothing on it running, but still of its round. No Gust shoves a Boss and no Rewind but its own turns it back; Backlash leaves its Heals and
-Regeneration alone, and strikes it for at most 5% of its full health in place of a Shield (which breaks one of the Citadel's Bulwarks as it goes up). Every unique enemy is a Boss: every stage and egg of the Warden chain is a
-Boss whatever rank its wave asks for (a non-`boss` rank keyword before it fails the level load), and
-the reinforcements a Warden calls come two at a time as Elites, every five seconds. Elite and Champion Walkers and Menders and the
-Champion Knight carry adaptive armor: it resists whichever damage type (physical or magic) has landed most this level, from not
-at all at an even split up to full strength against a one-type defence.
+rank. The Sniper's Headhunter and its hunted-first aim reach Elites and Champions, never a Boss; its Executioner
+spares Elites and above. Elite and Champion Walkers and Menders and the Champion Knight carry adaptive armor: it resists
+whichever damage type (physical or magic) has landed most this level, from not at all at an even split up to full
+strength against a one-type defence.
+
+### Boss fights
+
+Every unique enemy is a Boss, each stage and egg of a boss chain included, whatever rank its wave asks for (a
+non-`boss` rank keyword before it fails the level load). `docs/CONTENT.md` says what each does. A Boss plays by rules
+of its own:
+
+- **What it is worth:** it takes every life if it gets through. Its kill pays its bounty and the towers' XP like any
+  other, and scores a score set by hand: twice that where it enters, once at the exit, more the earlier on its path it
+  falls.
+- **What does not work on it:** it takes no affix, no Gust shoves it and no Rewind but its own turns it back. Backlash
+  leaves its Heals and Regeneration alone, and denies it a Shield for damage of at most 5% of its full health.
+- **Phases:** it may fight in several. Gold notches on its health bar mark the health at which the ones ahead begin, and
+  healing undoes none; a gold lock marks one no heal takes it back past. Each phase may darken the board's ground, whose
+  light returns when the boss falls.
+- **The standstill:** as its last phase begins the game stands still for 2.4 seconds, or once it is out of the ice if it
+  is frozen then; the phases before begin while the game plays on. A fight may stand still at another phase instead, and
+  once more, for 3.6 seconds, as it ends.
+- **One that breaks apart** is one fight however many bodies it goes on in: the pieces are thrown apart along the lane,
+  never off the board, and it pays and scores once, as the last of them is killed, or not at all if that one gets
+  through.
+- **What it calls, sheds or leaves** pays nothing, and what it costs when it gets through is in the boss's own entry.
+  One that others run in place of is off the board meanwhile: out of every reach, with nothing on it running, but still
+  of its round.
 
 ### Status effects
 

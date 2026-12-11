@@ -13,7 +13,8 @@ light has to come back.
 
 ## Decision
 - **The mood is game state, and the only source of dark.** Each `EnemyDefinition` has its `Phases`, each phase its
-  `BoardMood`; `MobPhase` follows one mob's health and never goes back. The frame build folds the moods of the live
+  `BoardMood`; `MobPhase` follows how one mob's fight stands (its health, its ticks, what it called, where it is) and
+  never goes back. The frame build folds the moods of the live
   mobs to the darkest.
 - **The change is kept by the frame build.** `BoardDarkClock`, owned by `BoardRenderer` on the game loop, sweeps a new
   mood out over the old one from where the boss stands, on `animationSeconds`. A sweep begun runs to its end before the

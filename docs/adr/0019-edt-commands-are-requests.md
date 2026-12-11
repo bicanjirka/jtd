@@ -1,6 +1,6 @@
 # 0019. An EDT command to the engine is a request the next tick applies
 
-- Status: Accepted
+- Status: Accepted; amended by [0045](0045-a-bosss-turn-holds-the-loop.md) (skipping a boss's turn, while no tick runs)
 - Date: 2026-10-28
 
 ## Context

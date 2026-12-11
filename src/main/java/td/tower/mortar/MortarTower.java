@@ -166,8 +166,17 @@ public final class MortarTower implements TowerKind {
     }
 
     @Override
-    public void act(int gameTime) {
+    public void settle(int gameTime) {
         this.impact.forget(gameTime);
+    }
+
+    @Override
+    public void standFrozen(int gameTime) {
+        // It holds nothing: a volley's shells still in the barrel wait.
+    }
+
+    @Override
+    public void act(int gameTime) {
         MortarSpec spec = this.rules.now();
         this.magazine.keepTo(spec);
         boolean ready = this.fight.clock.isReady() && this.fight.volleyLeft.isEmpty();

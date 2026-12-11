@@ -5,7 +5,12 @@ package td.enemy;
  * {@code eachAfter}, as each after that begins too: the mark reached counts and not health now, so healing back over it
  * never arms it again.
  */
-public record PhaseBeganTrigger(int phase, boolean eachAfter) implements AbilityTrigger {
+public record PhaseBeganTrigger(int phase, boolean eachAfter) implements AbilityTrigger, PhaseBound {
+
+    @Override
+    public int namedPhase() {
+        return this.phase;
+    }
 
     public PhaseBeganTrigger(int phase) {
         this(phase, false);

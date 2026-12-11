@@ -6,7 +6,9 @@ import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 /**
  * A being under construction, one pose of it: a design adds its masses here in its own space (in body radii, facing
@@ -50,7 +52,7 @@ public final class BeingSketch {
     private static final double SHARD_FACET_AHEAD = 0.02;
 
     private final List<BeingPart> parts = new ArrayList<>();
-    private final List<Bone> bones = new ArrayList<>();
+    private Optional<List<Bone>> bones = Optional.empty();
     private double hover;
     private double shadow = USUAL_SHADOW;
     /** What {@link #upright} stretches the heights of the masses added inside it by, and from which height. */
@@ -309,7 +311,7 @@ public final class BeingSketch {
 
     /** Declares its bones, so that none are read off its masses. */
     public BeingSketch bones(List<Bone> declared) {
-        this.bones.addAll(declared);
+        this.bones = Optional.of(Stream.concat(this.bones.stream().flatMap(List::stream), declared.stream()).toList());
         return this;
     }
 
@@ -325,7 +327,8 @@ public final class BeingSketch {
         double height = 1 - SINK * gone;
         double width = 1 + SPREAD * gone;
         return new Being(this.parts.stream().map(part -> part.squashed(height, width)).toList(), this.hover * height,
-                this.shadow * width, this.bones.stream().map(bone -> bone.moved(point -> point.squashed(height, width), 1)).toList());
+                this.shadow * width, this.bones.map(declared -> declared.stream()
+                        .map(bone -> bone.moved(point -> point.squashed(height, width), 1)).toList()));
     }
 
     private BeingSketch inner(double by, double base) {

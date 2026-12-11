@@ -92,8 +92,9 @@ public final class Java2DFrameRenderer {
         // paint() skips super.paint(), so the ground's fill is what clears the previous frame.
         this.clock.enter(PaintFamily.GROUND_AND_FIELDS);
         this.light = this.lightOf(frame.ground().light());
-        this.groundPainter.paint(g2, GroundPainter.Layout.of(frame.ground(), frame.scale(), frame.maxX(), frame.maxY()),
-                frame.shadows(), frame.dark(), this.light);
+        this.groundPainter.paint(g2, GroundPainter.Layout.of(frame.ground(), frame.scale(), frame.maxX(), frame.maxY())
+                .withWalls(frame.walls().plan()), frame.shadows(), frame.dark(), this.light);
+        frame.walls().cracks().forEach(crack -> CrackPainter.paint(g2, crack, frame.scale()));
         frame.cellGrid().ifPresent(grid -> this.groundMarks.paintCellGrid(g2, grid, frame));
         this.clock.leave();
 

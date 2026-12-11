@@ -99,6 +99,34 @@ class CalledMobsTest {
         assertThat(called.isDead()).isFalse();
     }
 
+    @Test
+    void everyMobItBringsCountsAsCalledHoweverItBringsIt() {
+        DefinedEnemyMob mixed = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("mixed").withHealthAndPrice(HEALTH, 5)
+                .withAbilities(List.of(call(), new Ability(AbilityTerm.GUARD, new OnceTrigger(1),
+                        new SquadAction("called", Rank.SOLDIER, 2, 0.5f, 0)))));
+        this.ticks(1);
+
+        this.called(mixed).doDamage(Damage.physical(Integer.MAX_VALUE / 2));
+
+        assertThat(mixed.appearance().called()).isEqualTo(new CalledTally(3, 2, 1));
+    }
+
+    @Test
+    void aCalledMobThatHatchesIsStillTheSameCalledMob() {
+        this.world.getEnemyCatalog().register(EnemyFixtures.simpleDefinition("egg")
+                .withAbilities(List.of(new Ability(AbilityTerm.HATCH, new OnceTrigger(2), new SpawnEnemiesAction("called", 1, true)))));
+        DefinedEnemyMob caller = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("layer")
+                .withAbilities(List.of(new Ability(AbilityTerm.GUARD, new OnceTrigger(1), new SpawnEnemiesAction("egg", 1, false)))));
+        this.ticks(4);
+        CalledTally hatched = caller.appearance().called();
+
+        this.called(caller).doDamage(Damage.physical(Integer.MAX_VALUE / 2));
+
+        assertThat(this.called(caller).definition().id()).isEqualTo("called");
+        assertThat(hatched).isEqualTo(new CalledTally(1, 1, 0));
+        assertThat(caller.appearance().called()).isEqualTo(new CalledTally(1, 0, 1));
+    }
+
     private DefinedEnemyMob caller() {
         return EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("caller").withHealthAndPrice(HEALTH, 5)
                 .withAbilities(List.of(call(), new Ability(AbilityTerm.GUARD, new OnDeathTrigger(), new FellCalledAction()))));

@@ -27,7 +27,7 @@ final class MobBirths {
     }
 
     private static void spawn(DefinedEnemyMob caster, SpawnEnemiesAction spawn, GameWorld world, int gameTime) {
-        EnemySpawner roster = world.enemies();
+        EnemyRoster roster = world.enemies();
         List<DefinedEnemyMob> built = AbilitySpawnFactory.build(world, caster, spawn, gameTime);
         for (DefinedEnemyMob spawned : built) {
             if (spawn.consumesSelf()) {
@@ -35,7 +35,7 @@ final class MobBirths {
                 caster.moments().lastAbilityCast().ifPresent(spawned.moments()::inherit);
                 roster.replace(caster, spawned);
             } else {
-                roster.add(spawned);
+                roster.addBorn(spawned);
             }
         }
         passObservationOn(caster, built, spawn.consumesSelf(), world);
@@ -43,35 +43,31 @@ final class MobBirths {
 
     private static void split(DefinedEnemyMob caster, SplitAction split, GameWorld world, int gameTime) {
         List<DefinedEnemyMob> bodies = AbilitySpawnFactory.split(world, caster, split, gameTime);
-        bodies.forEach(world.enemies()::add);
+        bodies.forEach(world.enemies()::addBorn);
         passObservationOn(caster, bodies, false, world);
     }
 
     private static void sendInPlace(DefinedEnemyMob caster, SendInPlaceAction sending, GameWorld world, int gameTime) {
-        // A dying caster's abilities are asked once more, and one that is dead comes back from nowhere.
-        if (caster.isDead()) {
-            return;
-        }
         List<DefinedEnemyMob> others = AbilitySpawnFactory.inPlace(world, caster, sending, gameTime);
-        others.forEach(world.enemies()::add);
+        others.forEach(world.enemies()::addBorn);
         caster.appearance().errand().begin(others, new ShieldedHomecoming(sending.shieldShare()));
         passObservationOn(caster, others, false, world);
     }
 
-    /** Nothing rises from one that haunts no stretch, or is dead. */
+    /** Nothing rises from one that haunts no stretch. */
     private static void haunt(DefinedEnemyMob caster, HauntAction haunt, GameWorld world, int gameTime) {
-        if (caster.isDead() || caster.abilities().haunt().stretches().isEmpty()) {
+        if (caster.abilities().haunt().stretches().isEmpty()) {
             return;
         }
         List<DefinedEnemyMob> risen = AbilitySpawnFactory.haunt(world, caster, haunt, gameTime);
-        risen.forEach(body -> world.enemies().addCalled(caster.id(), body));
+        risen.forEach(world.enemies()::addBorn);
         caster.appearance().errand().begin(risen, new LeakedHomecoming(haunt.healPerLeak()));
         passObservationOn(caster, risen, false, world);
     }
 
     private static void squad(DefinedEnemyMob caster, SquadAction squad, GameWorld world) {
         List<DefinedEnemyMob> bodies = AbilitySpawnFactory.squad(world, caster, squad);
-        bodies.forEach(body -> world.enemies().addCalled(caster.id(), body));
+        bodies.forEach(world.enemies()::addBorn);
         passObservationOn(caster, bodies, false, world);
     }
 
@@ -83,7 +79,7 @@ final class MobBirths {
         }
         onCast.run();
         DefinedEnemyMob body = AbilitySpawnFactory.march(world, caster, march, tally.called());
-        world.enemies().addCalled(caster.id(), body);
+        world.enemies().addBorn(body);
         passObservationOn(caster, List.of(body), false, world);
     }
 

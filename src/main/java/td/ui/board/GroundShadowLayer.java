@@ -68,6 +68,7 @@ final class GroundShadowLayer {
             g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
             g2.scale(layout.zoomX(), layout.zoomY());
             GroundDark.lay(g2, layout, laying.mood());
+            WallPainter.paintInDark(g2, layout, laying.mood().darkness().share());
             for (TowerShadowDraw shadow : laying.shadows()) {
                 if (part.map(within -> within.intersects(deviceBox(shadow, layout))).orElse(true)) {
                     TowerGroundPainter.paintSettledShadow(g2, shadow, layout.scale(), light);

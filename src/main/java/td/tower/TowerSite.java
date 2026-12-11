@@ -35,10 +35,13 @@ public final class TowerSite {
         this.waves = waves;
     }
 
-    /** Toward the nearest point of any path, so a turret at rest loses little time turning to its first target. */
+    /**
+     * Toward the nearest point of any path, so a turret at rest loses little time turning to its first target. Of the path
+     * as authored: a tower a saved game rebuilds may stand by a lane that has changed since it was built.
+     */
     private static double restHeadingOf(List<PathRuntime> paths, int x, int y) {
         return paths.stream()
-                .flatMap(path -> path.path().points().stream())
+                .flatMap(path -> path.lane().authored().points().stream())
                 .min(Comparator.comparingDouble(point -> {
                     double dx = point.x() - x;
                     double dy = point.y() - y;

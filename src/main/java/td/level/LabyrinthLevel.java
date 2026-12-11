@@ -28,6 +28,7 @@ import td.path.Point;
 import td.stat.DisruptionAura;
 import td.stat.EnemyStat;
 import td.wave.PathDefinition;
+import td.wave.ShortcutDefinition;
 import td.wave.WaveDefinition;
 
 import java.util.List;
@@ -123,7 +124,11 @@ final class LabyrinthLevel {
                                     "exalted rich bronzeBull unstoppable bronzeBull exalted rich bronzeBull unstoppable bronzeBull " +
                                     "2 regenerating2 huge golem commanding golem 2 screaming magma)"),
                             new WaveDefinition("elite (4 unstoppable bronzeBull e golem e minotaur 3 e 4 screaming exalted bronzeBull)")))
-            .withColor(STONE_COLOR);
+            .withColor(STONE_COLOR)
+            .withShortcuts(List.of(
+                    new ShortcutDefinition(new Point(7, 2), new Point(8, 2)),
+                    new ShortcutDefinition(new Point(6, 6), new Point(6, 7)),
+                    new ShortcutDefinition(new Point(1, 6), new Point(0, 6))));
 
     static final LevelDefinition DEFINITION = LevelDefinition
             .of(LEVEL_NAME, 9, 9, List.of(MAZE_PATH))

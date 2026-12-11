@@ -257,10 +257,11 @@ public final class ComposedTower<K extends TowerKind> implements Tower {
         return republished || this.frozen != wasFrozen;
     }
 
-    /** This tower's turn: it notes the tick, then its kind acts, unless it is frozen. */
+    /** This tower's turn: it notes the tick, then its kind settles and acts, unless it is frozen. */
     @Override
     public void doTick(int gameTime) {
         this.made.parts().clock().start(gameTime);
+        this.made.kind().settle(gameTime);
         if (this.frozen) {
             this.made.kind().standFrozen(gameTime);
         } else {

@@ -24,6 +24,22 @@ All the work still open, in one place. The source carries no inline `TODO`; a ga
 - **Call-to-arms banner**: wherever an enemy will call reinforcements (a Relay, a Knight boss, a Keeper), a banner on
   the board, clickable for what will come and when, with a bar to the next call and a count of the calls left.
   Idea only.
+- **Boss ideas offered and not taken**, kept to be looked at again:
+  - Walker: can't die while another enemy lives; a second lap; the Champion ability of the last enemy killed.
+  - Knight: promotes a nearby enemy a rank every few seconds; immune to holds while its Knights live; a shield per
+    Knight killed.
+  - Runner: swaps places with the leading enemy; slows stored and released as speed; three Runners on one health pool.
+  - Ghost: hides in an enemy until it dies; enemies killed near it rise as weak ghosts; a tower that hits it loses
+    sight of it.
+  - Mender: a cleansed debuff jams its tower; takes its allies' wounds; raises the dead.
+  - Relay: calls the next round's first group early; turns towers to the last enemy; a mast new enemies enter at.
+  - Juggernaut: a front plate; rams a tower; eats ground zones for a shield.
+  - Salamander: two health bars emptied close together; resists the nearest tower's kind; burns heal it.
+  - Yeti: no breath while it burns; grows as it walks and big hits knock it off; freezes every tower of a kind.
+  - Magma: a frozen crust one big hit cracks; stored magic damage erupts; stops and erupts Embers.
+  - Golem: pieces that touch merge; boulders block empty cells; each piece armors the others.
+  - Skirmisher: a duel with one tower; three, one real; a last phase on a map of its own.
+  - Templar: safe until a sworn enemy dies; its shield flips type at each break; takes its allies' hits.
 
 - **More affixes** (`docs/features/shipped/FEATURE-affix-families.md`, "Out of scope"), each an idea only:
   - Splitting: dies into two smaller copies of itself.
@@ -379,6 +395,47 @@ never fires against the rig, which never leaves an enemy alone.
   as a share of health (1% to 3%) made the Warden far tougher against crits in the enemy report, so it stays a flat
   shield. Separately, the Mortar alone survives The Amber Hive on some seeds (seed 2, before and after this tuning),
   which the play check's rule forbids.
+
+### No level sends a type boss
+
+All thirteen type bosses are built and reachable only from the dev panel. So none of the rules that meet a round has
+been met in play: a boss with an escort, one that gets through with lives to spare, two at once.
+
+- **Where:** the wave scripts of the levels under `td.level`; the feature request's "Still open"
+  (`docs/features/FEATURE-champion-rank-and-type-bosses.md`).
+- **Approach:** the Ghost ends the Rift's last round and the Relay's boss goes only to levels whose defences use
+  Beacons; the owner picks the rest. Each placement gets a health multiplier of its own, and its level is played again
+  with `PlayCheck`.
+
+### The type bosses' health is a guess
+
+Each boss's health, bounty, score and the shares its abilities give are first guesses. Only the Yeti, the Magma and the
+Juggernaut have been played; `BossCheck` has measured few and the tower prices have changed since. The Skirmisher's
+shield for each point of agility waits for its health.
+
+- **Where:** each type's boss step in the `td.enemy` type (`withHealthAndPrice`); `BossCheck`.
+- **Approach:** run `PlayCheck` again for the levels it can, then `BossCheck` for each boss, and scale its health until
+  it dies 70 to 90% of the way. `BossCheck` sends one boss alone down one lane; check first that it measures the Runner's
+  three laps and the Ghost's shuffled stretches fairly. Then four defences of one cost (all six towers, no Obelisk,
+  aimed, area): a boss killed outside 60 to 100% of the path has a mechanic that is wrong.
+
+### No tool finds a boss's credit boundary
+
+A boss was to have a credit boundary: the least credits that can kill it with the best build, which a level's author
+reads to know what the level must pay out before it. `BossCheck` reports the credits the stored play had and searches
+none.
+
+- **Where:** `BossTrial`, `BossCheck`.
+- **Approach:** the search `BossTrial.healthFor` does over the health, over the credits instead, with the boss at its own
+  health.
+
+### The level bosses have no finales and, but for the Monolith, no phases
+
+The owner decided each level boss's finale and phases; only the Monolith has phases.
+
+- **Where:** the Minotaur and Talos, the Colossus, the Warden, the Keeper and the twins under `td.level` and `td.enemy`;
+  "The finales" and "The board's mood" in `docs/features/FEATURE-champion-rank-and-type-bosses.md`.
+- **Approach:** one level at a time, the Minotaur first.
 
 ### Affix numbers are unbalanced placeholders
 

@@ -171,8 +171,7 @@ class FreezingTowersTest {
     @Test
     void aBlackoutItsPhasesLiftByTheShareEndsWithItsDeathThoughItIsSilenced() {
         DefinedEnemyMob boss = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("boss").withHealthAndPrice(1000, 1)
-                .withAbilities(List.of(new Ability(AbilityTerm.GUARD, PhaseBeganTrigger.each(), new BlackoutAction(2)),
-                        new Ability(AbilityTerm.GUARD, new OnDeathTrigger(), new RelightAction())))
+                .withAbilities(List.of(new Ability(AbilityTerm.GUARD, PhaseBeganTrigger.each(), new BlackoutAction(2))))
                 .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(HALF, BoardMood.calm())));
         boss.applyEffect(Effect.silenced(100, DamageSink.none()));
         boss.doTick(1);
@@ -185,6 +184,33 @@ class FreezingTowersTest {
         boss.doTick(3);
 
         assertThat(List.of(entered, halfway, this.darkAt(3))).containsExactly(2, 1, 0);
+    }
+
+    @Test
+    void aBlackoutEndsWithABossThatLeaks() {
+        DefinedEnemyMob boss = this.boss(new Ability(AbilityTerm.GUARD, PhaseBeganTrigger.each(), new BlackoutAction(2)));
+        boss.doTick(1);
+        int entered = this.darkAt(1);
+
+        boss.jumpToDistance(100_000);
+        boss.doTick(2);
+
+        assertThat(entered).isEqualTo(2);
+        assertThat(boss.fate()).isEqualTo(EnemyInspection.Fate.LEAKED);
+        assertThat(this.darkAt(2)).isZero();
+    }
+
+    @Test
+    void aBlackoutEndsWithABossThatIsTakenOffTheBoard() {
+        DefinedEnemyMob boss = this.boss(new Ability(AbilityTerm.GUARD, PhaseBeganTrigger.each(), new BlackoutAction(2)));
+        boss.doTick(1);
+        int entered = this.darkAt(1);
+
+        this.world.enemies().remove(boss);
+        EnemyFixtures.tickEnemies(this.world, 2, 2);
+
+        assertThat(entered).isEqualTo(2);
+        assertThat(this.darkAt(2)).isZero();
     }
 
     /** How many of two lamps are dark as their turns at {@code tick} begin. */

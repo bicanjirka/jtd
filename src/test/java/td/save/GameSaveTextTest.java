@@ -3,6 +3,8 @@ package td.save;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import td.path.Breach;
+import td.path.Vec2;
 import td.tower.mortar.ShellKind;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -69,6 +71,7 @@ class GameSaveTextTest {
                 tower OBELISK 4 7 400 123456 40 paid=97 xp+=0.25 base.attune +base.awaken
                 tower OBELISK 9 7 0 0 0 paid=112 unused=tower base.attune
                 magazine 2 2 fired=TAR NORMAL HEAVY NUKE NAPALM TAR CRYO FLARE NORMAL NORMAL HEAVY
+                breach 1 2 breaker 6.5 0.1 -1.5707963267948966
                 """;
 
         GameSave save = GameSaveText.read(text).save().orElseThrow();
@@ -85,6 +88,8 @@ class GameSaveTextTest {
         assertThat(save.magazines()).singleElement().satisfies(magazine ->
                 assertThat(magazine.shells()).startsWith(ShellKind.NORMAL, ShellKind.HEAVY, ShellKind.NUKE));
         assertThat(save.magazines().getFirst().lastFired()).hasValue(ShellKind.TAR);
+        assertThat(save.breaches()).containsExactly(
+                new BreachSave(1, new Breach(2, "breaker", new Vec2(6.5, 0.1), -Math.PI / 2)));
         assertThat(GameSaveText.write(save)).isEqualTo(text);
     }
 
@@ -197,7 +202,8 @@ class GameSaveTextTest {
         "leaked 1\nleaked 2",
         "damage 1 2\ndamage 3 4",
         "bonus 2 45\nbonus 2 60",
-        "magazine 2 2 NORMAL\nmagazine 2 2 HEAVY"
+        "magazine 2 2 NORMAL\nmagazine 2 2 HEAVY",
+        "breach 0 1 breaker 1 1 0\nbreach 0 1 other 2 2 0"
     })
     void aFactStatedTwiceIsAProblemNotASave(String lines) {
         GameSaveText.Read read = GameSaveText.read(GAME + lines + "\n");
@@ -229,9 +235,11 @@ class GameSaveTextTest {
         "tower SNIPER 6 11 400 123456 40 xp+=NaN",
         "tower SNIPER 6 11 400 123456 40 xp+=Infinity",
         "tower SNIPER 6 11 0 0 0 unused=tower unused=tower",
-        "magazine 2 2 fired=TAR fired=HEAVY NORMAL"
+        "magazine 2 2 fired=TAR fired=HEAVY NORMAL",
+        "breach 0 1 breaker NaN 1 0",
+        "breach 0 -1 breaker 1 1 0"
     })
-    void aTowerOrMagazineStatingOneOfItsFactsTwiceOrNoNumberIsAProblemNotASave(String line) {
+    void aLineStatingOneOfItsFactsTwiceOrNoNumberIsAProblemNotASave(String line) {
         GameSaveText.Read read = GameSaveText.read(GAME + line + "\n");
 
         assertThat(read.save()).isEmpty();

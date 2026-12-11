@@ -3,7 +3,9 @@ package td;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import org.junit.jupiter.api.Test;
+import td.board.BoardMood;
 import td.cell.CellHighlight;
+import td.damage.AttackOrigin;
 import td.damage.AttackProfile;
 import td.damage.Damage;
 import td.damage.DamageMix;
@@ -28,9 +30,11 @@ import td.enemy.EnemyMob;
 import td.enemy.EnemyObservation;
 import td.enemy.FellCalledAction;
 import td.enemy.IdentifiedTrait;
+import td.enemy.LaneBreaks;
 import td.enemy.OnDeathTrigger;
 import td.enemy.OnceTrigger;
 import td.enemy.PeriodicTrigger;
+import td.enemy.Phases;
 import td.enemy.Rank;
 import td.enemy.RankGrowth;
 import td.enemy.RankedEnemy;
@@ -46,6 +50,8 @@ import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.level.LevelDefinition;
 import td.level.LevelOutcome;
+import td.path.Breach;
+import td.path.Lane;
 import td.path.Path;
 import td.path.PathBuilder;
 import td.path.PathCoverage;
@@ -53,11 +59,13 @@ import td.path.Point;
 import td.path.Vec2;
 import td.path.smoothing.CornerSmoothing;
 import td.projectile.CannonballProjectile;
+import td.save.BreachSave;
 import td.save.GameSave;
 import td.save.GameSaveText;
 import td.save.TowerSave;
 import td.stat.DisruptionAura;
 import td.stat.TowerFreeze;
+import td.stat.TowerFreezes;
 import td.tower.Tower;
 import td.tower.TowerBuffState;
 import td.tower.TowerFactory;
@@ -83,6 +91,7 @@ import td.util.RandomSource;
 import td.wave.PathDefinition;
 import td.wave.RoundPay;
 import td.wave.RoundSummary;
+import td.wave.ShortcutDefinition;
 import td.wave.SpawnShape;
 import td.wave.WaveDefinition;
 import td.wave.WaveProgress;
@@ -99,6 +108,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -108,6 +118,7 @@ import static td.tower.upgrade.MechanicCatalogue.entry;
 
 class GameEngineTest {
 
+    private static final AttackOrigin PICKED = AttackOrigin.fresh();
     // Weak enough for a guaranteed one-shot kill, independent of built-in content.
     private static final EnemyDefinition WEAKLING = EnemyDefinition.of("weakling", "Weakling", 1, 7, 1.28f,
             BodyArchetype.CIRCLE);
@@ -1280,6 +1291,65 @@ class GameEngineTest {
         assertThat(bought.use().anyUnused()).isFalse();
     }
 
+    /** A lane out along row 0 and back along row 4, with a wall between the two that bars a shortcut down column 2. */
+    private static LevelDefinition walledLevelWith(List<WaveDefinition> waves) {
+        return LevelDefinition.of("Walled Level", 5, 5, List.of(PathDefinition.of(List.of(new Point(0, 0), new Point(4, 0),
+                        new Point(4, 4), new Point(0, 4)), waves)
+                .withShortcuts(List.of(new ShortcutDefinition(new Point(2, 0), new Point(2, 4))))));
+    }
+
+    @Test
+    void aFallenWallIsStillDownInALoadedGameAndUpAgainWhereItsWaveIsRestarted() {
+        LevelDefinition level = walledLevelWith(List.of(new WaveDefinition("weakling"), new WaveDefinition("weakling")))
+                .withCustomEnemies(List.of(WEAKLING));
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(level);
+        engine.nextWave();
+        engine.doTick(1);
+        EnemyMob breaker = engine.getGameWorld().enemies().getEnemies()[0];
+        Lane whole = engine.getGameWorld().level().laneAt(0);
+        LaneBreaks.open(engine.getGameWorld(), breaker.accept(mob -> mob), whole.shortcuts().getFirst());
+        Lane opened = engine.getGameWorld().level().laneAt(0);
+        breaker.doDamage(Damage.physical(Integer.MAX_VALUE / 2));
+        engine.doTick(2);
+        GameSave save = engine.save().orElseThrow();
+        GameEngine loaded = FakeGameHost.newBoundEngine();
+        loaded.loadLevel(level);
+
+        Optional<String> problem = loaded.restore(GameSaveText.read(GameSaveText.write(save)).save().orElseThrow());
+        engine.restartWave();
+
+        assertThat(problem).isEmpty();
+        assertThat(loaded.save()).contains(save);
+        assertThat(opened.path()).isNotEqualTo(whole.path());
+        assertThat(loaded.getGameWorld().level().pathAt(0)).isEqualTo(opened.path());
+        assertThat(engine.getGameWorld().level().pathAt(0)).isEqualTo(whole.path());
+    }
+
+    @Test
+    void aSavedBreachInAWallTheLevelHasNotIsNamed() {
+        LevelDefinition level = walledLevelWith(List.of(new WaveDefinition("weakling"))).withCustomEnemies(List.of(WEAKLING));
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(level);
+        GameSave save = engine.save().orElseThrow();
+
+        Optional<String> noWall = engine.restore(save.withBreaches(List.of(new BreachSave(0, new Breach(1, "weakling", new Vec2(0, 0), 0)))));
+        Optional<String> noLane = engine.restore(save.withBreaches(List.of(new BreachSave(1, new Breach(0, "weakling", new Vec2(0, 0), 0)))));
+
+        assertThat(noWall).isPresent();
+        assertThat(noLane).isPresent();
+    }
+
+    @Test
+    void noCellAShortcutCrossesIsBuildable() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+
+        engine.loadLevel(walledLevelWith(List.of()));
+
+        assertThat(IntStream.range(0, 5)).noneMatch(y -> engine.cells().at(2, y).buildable());
+        assertThat(engine.cells().at(1, 2).buildable()).isTrue();
+    }
+
     @Test
     void thereIsNoWaveToRestartBeforeTheFirstIsSent() {
         GameEngine engine = FakeGameHost.newBoundEngine();
@@ -1382,25 +1452,49 @@ class GameEngineTest {
     }
 
     @Test
-    void aWaveStartsWithEveryTowerThawed() {
+    void aWaveStartsWithEveryTowerThawedHoweverItWasFrozen() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("walker")), 100));
-        engine.getGameWorld().towerFreezes().freezeAround(new TowerFreeze(0, 0, 10f, 0, 1_000_000));
+        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("plain")), 100)
+                .withCustomEnemies(List.of(EnemyFixtures.simpleDefinition("plain"))));
+        TowerFreezes freezes = engine.getGameWorld().towerFreezes();
+        freezeEveryWay(freezes);
+        List<Boolean> before = frozenEachWay(freezes);
 
         engine.nextWave();
 
-        assertThat(engine.getGameWorld().towerFreezes().around()).isEmpty();
+        assertThat(before).containsExactly(true, true, true);
+        assertThat(frozenEachWay(freezes)).containsExactly(false, false, false);
     }
 
     @Test
-    void reloadingALevelThawsTheTowersOfThePreviousLevel() {
+    void reloadingALevelThawsTheTowersOfThePreviousLevelHoweverTheyWereFrozen() {
         GameEngine engine = FakeGameHost.newBoundEngine();
         engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
-        engine.getGameWorld().towerFreezes().freezeAround(new TowerFreeze(0, 0, 10f, 0, 1_000_000));
+        TowerFreezes freezes = engine.getGameWorld().towerFreezes();
+        freezeEveryWay(freezes);
+        List<Boolean> before = frozenEachWay(freezes);
 
         engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
 
-        assertThat(engine.getGameWorld().towerFreezes().around()).isEmpty();
+        assertThat(before).containsExactly(true, true, true);
+        assertThat(frozenEachWay(freezes)).containsExactly(false, false, false);
+    }
+
+    @Test
+    void reloadingALevelEndsABossStandstill() {
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
+        DefinedEnemyMob boss = EnemyFixtures.liveMob(engine.getGameWorld(), EnemyFixtures.simpleDefinition("boss")
+                .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(0.5f, BoardMood.calm())));
+        engine.doTick(1);
+        boss.doDamage(Damage.physical(boss.getHealth() / 2));
+        engine.doTick(2);
+        boolean before = engine.getGameWorld().phaseTurn().isOn();
+
+        engine.loadLevel(LevelFixtures.levelWith(List.of(), 100));
+
+        assertThat(before).isTrue();
+        assertThat(engine.getGameWorld().phaseTurn().isOn()).isFalse();
     }
 
     @Test
@@ -1977,5 +2071,18 @@ class GameEngineTest {
     /** The {@code index}-th space-separated field of a trace line: {@code 1} its tick, {@code 2} its enemy's id. */
     private static String traceField(String traceLine, int index) {
         return traceLine.split(" ")[index];
+    }
+
+    /** Freezes one tower picked, those near the corner, and all that light others. */
+    private static void freezeEveryWay(TowerFreezes freezes) {
+        freezes.freeze(PICKED, TowerFreeze.onPicked(0, 0, 0, 1_000_000));
+        freezes.freezeAround(new TowerFreeze(0, 0, 10f, 0, 1_000_000));
+        freezes.blackouts().putOut(1L, 0, 0, 1_000_000);
+    }
+
+    /** Whether a tower far off that was picked, one near the corner, and one that lights others is frozen. */
+    private static List<Boolean> frozenEachWay(TowerFreezes freezes) {
+        return List.of(freezes.isFrozen(PICKED, 500, 500, 5), freezes.isFrozen(AttackOrigin.fresh(), 0, 0, 5),
+                freezes.blackouts().isDark(AttackOrigin.fresh(), 500, 500, 5));
     }
 }

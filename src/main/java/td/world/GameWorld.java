@@ -12,6 +12,7 @@ import td.enemy.HitFeed;
 import td.enemy.ObserveLog;
 import td.enemy.PhaseTurn;
 import td.enemy.WalkSettlement;
+import td.path.Lane;
 import td.path.Path;
 import td.projectile.ProjectileRoster;
 import td.stat.DaylightField;
@@ -20,6 +21,7 @@ import td.stat.TowerFreezes;
 import td.tower.ExperienceAwarder;
 import td.tower.TowerRoster;
 import td.util.RandomSource;
+import td.util.Threads;
 import td.wave.Wave;
 import td.wave.WaveAnnouncer;
 import td.zone.ZoneRoster;
@@ -188,6 +190,15 @@ public class GameWorld {
     /** Installs a level in one write. */
     public void installLevel(LoadedLevel level) {
         this.level = level;
+    }
+
+    /**
+     * Game loop: from now on lane {@code pathIndex} of the installed level runs as {@code lane} does. The loop alone writes
+     * the level while it runs, since {@link #installLevel} waits until it has stopped.
+     */
+    public void changeLane(int pathIndex, Lane lane) {
+        Threads.assertNotEventDispatchThread("GameWorld.changeLane()");
+        this.level = this.level.withLane(pathIndex, lane);
     }
 
     /** {@link CellGrid#empty()} when no level is installed. */

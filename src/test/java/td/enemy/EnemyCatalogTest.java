@@ -1,10 +1,13 @@
 package td.enemy;
 
 import org.junit.jupiter.api.Test;
+import td.board.BoardMood;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.util.GameStartupException;
 import td.world.GameWorld;
+
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -99,6 +102,36 @@ class EnemyCatalogTest {
 
         assertThatCode(() -> catalog.register(EnemyFixtures.definitionThatSpawns("warden1", "egg1")))
                 .doesNotThrowAnyException();
+    }
+
+    @Test
+    void aDefinitionThatWaitsForAPhaseItsFightNeverComesToIsRejected() {
+        EnemyCatalog catalog = new EnemyCatalog();
+        EnemyDefinition boss = EnemyFixtures.simpleDefinition("fighter")
+                .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(0.5f, BoardMood.calm()));
+
+        assertThatCode(() -> catalog.register(boss.withAbilities(List.of(inPhase(1))))).doesNotThrowAnyException();
+        assertThatThrownBy(() -> new EnemyCatalog().register(boss.withAbilities(List.of(inPhase(2)))))
+                .isInstanceOf(GameStartupException.class);
+        assertThatThrownBy(() -> new EnemyCatalog().register(boss.withTraits(List.of(new ProcessionTrait(2, 1f)))))
+                .isInstanceOf(GameStartupException.class);
+    }
+
+    private static Ability inPhase(int phase) {
+        return new Ability(AbilityTerm.GUARD, new PhaseBeganTrigger(phase), new FellCalledAction());
+    }
+
+    @Test
+    void aRankThatMarchesItsOwnRankIsRejectedAndOneThatMarchesALowerIsNot() {
+        Ability marchesSoldiers = new Ability(AbilityTerm.GUARD, new PeriodicTrigger(1),
+                new MarchAction("walker", List.of(Rank.SOLDIER), 1, 1));
+
+        assertThatCode(() -> new EnemyCatalog().register(RankedEnemy.startingAt(EnemyFixtures.simpleDefinition("walker"))
+                .thenAt(Rank.SOLDIER, d -> d).thenAt(Rank.VETERAN, d -> d.withAbilities(List.of(marchesSoldiers))).build()))
+                .doesNotThrowAnyException();
+        assertThatThrownBy(() -> new EnemyCatalog().register(RankedEnemy.startingAt(EnemyFixtures.simpleDefinition("walker"))
+                .thenAt(Rank.SOLDIER, d -> d.withAbilities(List.of(marchesSoldiers))).build()))
+                .isInstanceOf(GameStartupException.class);
     }
 
     @Test

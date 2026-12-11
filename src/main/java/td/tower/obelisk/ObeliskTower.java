@@ -150,9 +150,20 @@ public final class ObeliskTower implements TowerKind {
     }
 
     @Override
+    public void settle(int gameTime) {
+        this.fight.strikes.forgetOld(gameTime);
+    }
+
+    @Override
+    public void standFrozen(int gameTime) {
+        this.fight.visits.clear();
+        this.fight.fullTollInside = false;
+        this.fight.pastPlainTollInside = false;
+    }
+
+    @Override
     public void act(int gameTime) {
         ObeliskSpec spec = this.spec(this.mechanics.all());
-        this.fight.strikes.forgetOld(gameTime);
         List<EnemyMob> inside = spec.reach().matching(this.enemies);
         this.fight.visits.keySet().retainAll(inside);
         int due = inside.isEmpty() ? 0 : this.fight.clock.shotsDue();

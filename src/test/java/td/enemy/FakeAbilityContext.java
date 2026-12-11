@@ -203,8 +203,8 @@ final class FakeAbilityContext implements AbilityContext, AbilityActions {
     }
 
     @Override
-    public void turnLights(LightsAction lights) {
-        throw new UnsupportedOperationException("no test of a trigger turns lights: " + lights);
+    public void turnLights(BlackoutAction blackout) {
+        throw new UnsupportedOperationException("no test of a trigger turns lights: " + blackout);
     }
 
     @Override

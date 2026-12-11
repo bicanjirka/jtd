@@ -141,7 +141,7 @@ final class CitadelFrameBuilder implements BossBody {
             return;
         }
         float walls = shielded ? mob.appearance().shield().remaining() / mob.appearance().shield().max() * (shown - first + 1) : 1f;
-        float flash = Math.clamp(1f - Math.abs(fight.since(Moment.SHIELD_HIT, FLASH_TICKS)) / FLASH_TICKS, 0f, 1f);
+        float flash = fight.flash(Moment.SHIELD_HIT, FLASH_TICKS);
         // The one nearest the eye last.
         for (int k = 0; k <= shown - first; k++) {
             int ring = side.behind() ? first + k : shown - k;

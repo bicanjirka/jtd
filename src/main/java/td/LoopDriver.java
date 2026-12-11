@@ -3,6 +3,7 @@ package td;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import td.enemy.EnemyInspection;
+import td.enemy.PhaseTurn;
 import td.level.LevelOutcome;
 
 import java.util.Optional;
@@ -10,6 +11,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
+import java.util.function.ToDoubleFunction;
 
 /**
  * Runs the game loop's two pulses: a tick runs the engine, a render pulse builds a frame of type {@code F} and
@@ -22,6 +24,7 @@ final class LoopDriver<F> {
 
     private final GameEngine engine;
     private final GameLoop loop;
+    private final Standstill standstill;
     private final Runnable devChanges;
     private final FrameSource<F> frames;
     private final IntFunction<String> tickDump;
@@ -43,9 +46,10 @@ final class LoopDriver<F> {
      * @param devChanges runs the dev panel's queued changes, once a frame
      * @param tickDump   the board after the tick of that time, as text for the debug log
      * @param eventDispatch runs a task on the EDT, later
+     * @param standstillSeconds how long the game stands still for a boss's turn
      */
     LoopDriver(GameEngine engine, Runnable devChanges, FrameSource<F> frames, IntFunction<String> tickDump,
-            Executor eventDispatch, Reactions reactions) {
+            Executor eventDispatch, Reactions reactions, ToDoubleFunction<PhaseTurn.Occasion> standstillSeconds) {
         this.engine = engine;
         this.devChanges = devChanges;
         this.frames = frames;
@@ -54,6 +58,7 @@ final class LoopDriver<F> {
         this.reactions = reactions;
         this.applyRequests = engine::applyRequests;
         this.showFrame = this::showFrame;
+        this.standstill = new Standstill(engine.getGameWorld().phaseTurn(), standstillSeconds);
         this.loop = new GameLoop(this::tick, this::render);
     }
 
@@ -99,7 +104,7 @@ final class LoopDriver<F> {
         int time = ++this.gameTime;
         RoundState before = this.engine.round();
         this.engine.doTick(time);
-        this.loop.setHeld(this.engine.getGameWorld().phaseTurn().isOn());
+        this.loop.setHeld(this.standstill.isOn());
         this.reportRoundChange(before);
         // Alpha 0: a tick-boundary dump wants the tick's result, not an interpolation.
         if (LOG.isDebugEnabled()) {
@@ -116,8 +121,8 @@ final class LoopDriver<F> {
      */
     private void render() {
         double animationSeconds = this.loop.animationSeconds();
-        this.engine.getGameWorld().phaseTurn().advance(animationSeconds);
-        this.loop.setHeld(this.engine.getGameWorld().phaseTurn().isOn());
+        this.standstill.advance(animationSeconds);
+        this.loop.setHeld(this.standstill.isOn());
         this.devChanges.run();
         RoundState before = this.engine.round();
         this.applyRequests.run();
@@ -155,7 +160,7 @@ final class LoopDriver<F> {
 
     /** Has the EDT show how the level ended, once a boss whose fall ended it has fallen. */
     private void reportEnd() {
-        if (!this.engine.getGameWorld().phaseTurn().isOn()) {
+        if (!this.standstill.isOn()) {
             this.untold.filter(this.engine.outcome()::equals).ifPresent(outcome -> this.eventDispatch.execute(() -> this.reactions.levelEnded().accept(outcome)));
             this.untold = Optional.empty();
         }

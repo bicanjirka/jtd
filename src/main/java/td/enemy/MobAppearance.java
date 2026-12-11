@@ -8,6 +8,7 @@ import td.effect.EffectKind;
 import td.effect.IceKind;
 import td.effect.ShieldGauge;
 import td.path.ArcLengthPath;
+import td.path.Lane;
 import td.path.Vec2;
 import td.util.ThreadConfined;
 
@@ -167,6 +168,11 @@ public final class MobAppearance {
     /** What it walks, in as many pieces as it crosses between; empty for one that holds where it stands. */
     public Optional<ArcLengthPath> course() {
         return this.motion.course();
+    }
+
+    /** Its lane as it walks it, which the level's may differ from once a wall has come down behind it. */
+    public Lane lane() {
+        return this.motion.lane();
     }
 
     /** The piece of its course it is on, the first being 0; while it crosses, the one it will be back on. */

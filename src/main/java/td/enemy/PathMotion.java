@@ -2,6 +2,8 @@ package td.enemy;
 
 import td.board.BoardGeometry;
 import td.path.ArcLengthPath;
+import td.path.Breach;
+import td.path.Lane;
 import td.path.PathPose;
 import td.path.Vec2;
 import td.util.ThreadConfined;
@@ -9,6 +11,7 @@ import td.world.LoadedLevel;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.function.Supplier;
 
 /**
@@ -26,7 +29,6 @@ final class PathMotion {
     private static final double THROW_STEP = 1;
 
     private final Supplier<BoardGeometry> board;
-    private final Course course;
     /**
      * Formation offset in world space, fixed at spawn from the path's facing there. Not re-rotated
      * with the path's tangent each tick: that would warp a member's speed on curves and make it
@@ -36,7 +38,13 @@ final class PathMotion {
     private final double offsetY;
     private final WalkTrail trail = new WalkTrail();
 
+    private Lane lane;
+    private Course course;
+    /** What its progress is a share of: the length of its lane as that runs now, or of a course in pieces. */
+    private double measure;
     private double distanceIntoLap = 0;
+    /** Where the last advance took it from; where it is, if it has been moved since. */
+    private double advancedFrom = 0;
     /** Where on the path this mob appeared: a summon or a hatchling appears where its parent was. */
     private double startDistance = 0;
     private double x;
@@ -55,7 +63,9 @@ final class PathMotion {
     /** @param localOffset relative to the spawn-point facing: {@code x} forward, {@code y} lateral */
     PathMotion(Way way, LoadedLevel level, int pathIndex, Vec2 localOffset, Supplier<BoardGeometry> board) {
         this.board = board;
-        this.course = Course.of(way.courseOn(level, pathIndex), level.pathAt(pathIndex).points());
+        this.lane = level.laneAt(pathIndex);
+        this.course = Course.of(way.courseOn(level, pathIndex), this.lane.path().points());
+        this.measure = this.course().map(ArcLengthPath::totalLength).orElse(0.0);
         double spawnFacing = switch (this.course) {
             case Course.Along(ArcLengthPath arcPath) -> arcPath.poseAt(0).facingRadians();
             case Course.Standing _ -> 0.0;
@@ -152,27 +162,24 @@ final class PathMotion {
         return this.crossed;
     }
 
-    double distanceIntoLap() {
-        return this.distanceIntoLap;
-    }
-
     /**
-     * Distance into the lap as a fraction of this path's own length, so mobs on paths of
-     * different lengths rank by how close they are to leaking.
+     * How near it is to leaking, by the length of its lane, so mobs on lanes of different lengths rank by how close they
+     * are, and so do those of one lane whichever way along it they took.
      */
     int progression() {
-        return switch (this.course) {
-            case Course.Along(ArcLengthPath path) ->
-                    (int) Math.round(this.distanceIntoLap / path.totalLength() * PROGRESSION_SCALE);
-            case Course.Standing _ -> 0;
-        };
+        return (int) Math.round(this.progress() * PROGRESSION_SCALE);
     }
 
-    /** How much of the lap it has walked; none for a mob that holds where it stands. */
+    /** {@link #progression} as a share, from 0 to 1; none for a mob that holds where it stands. */
     float share() {
+        return (float) Math.clamp(this.progress(), 0.0, 1.0);
+    }
+
+    private double progress() {
         return switch (this.course) {
-            case Course.Along(ArcLengthPath path) -> (float) Math.clamp(this.distanceIntoLap / path.totalLength(), 0.0, 1.0);
-            case Course.Standing _ -> 0f;
+            case Course.Along(ArcLengthPath path) ->
+                    (this.distanceIntoLap + (this.measure - path.totalLength())) / this.measure;
+            case Course.Standing _ -> 0.0;
         };
     }
 
@@ -215,9 +222,43 @@ final class PathMotion {
         return this.x >= 0 && this.x <= geometry.maxX() && this.y >= 0 && this.y <= geometry.maxY();
     }
 
+    /** Its lane as it walks it. */
+    Lane lane() {
+        return this.lane;
+    }
+
+    /** Whether its course is its lane, once. */
+    private boolean walksItsLane() {
+        return this.course().filter(path -> path.pieces() == 1).isPresent();
+    }
+
+    /** The wall of {@code breach} came down, and its lane runs as {@code now}: it goes through if it has yet to come there. */
+    void wallFell(Breach breach, Lane now) {
+        if (!this.walksItsLane()) {
+            return;
+        }
+        this.measure = now.course().map(ArcLengthPath::totalLength).orElse(0.0);
+        OptionalDouble wall = this.lane.distanceTo(this.lane.shortcuts().get(breach.wall()));
+        if (wall.isPresent() && this.advancedFrom <= wall.getAsDouble()) {
+            this.lane = this.lane.opened(breach);
+            this.course = Course.of(this.lane.course(), this.lane.path().points());
+            this.updatePosition();
+        }
+    }
+
+    /** Places this freshly built mob where {@code other}, of the same lane, is, on the way along it that one is on. */
+    void startWhere(PathMotion other) {
+        if (this.walksItsLane() && other.walksItsLane()) {
+            this.lane = other.lane;
+            this.course = other.course;
+        }
+        this.jumpTo(other.distanceIntoLap);
+    }
+
     /** Places this mob anywhere along the path with no interpolation from where it was. */
     void jumpTo(double distanceIntoLap) {
         this.distanceIntoLap = distanceIntoLap;
+        this.advancedFrom = distanceIntoLap;
         this.startDistance = distanceIntoLap;
         this.updatePosition();
         this.prevX = this.x;
@@ -237,6 +278,7 @@ final class PathMotion {
                 double before = this.distanceIntoLap;
                 this.distanceIntoLap = Math.clamp(this.distanceIntoLap + distance, Math.min(path.pieceStart(piece), before),
                         Math.max(before, end - 1));
+                this.advancedFrom = this.distanceIntoLap;
                 this.walked += this.distanceIntoLap - before;
                 this.updatePosition();
             }
@@ -277,6 +319,7 @@ final class PathMotion {
             case Course.Along(ArcLengthPath path) -> {
                 int piece = path.pieceAt(this.distanceIntoLap);
                 double before = this.distanceIntoLap;
+                this.advancedFrom = before;
                 this.distanceIntoLap += distance;
                 this.crossed = piece < path.pieces() - 1 && this.distanceIntoLap >= path.pieceEnd(piece);
                 double middle = middleOf(path, piece);

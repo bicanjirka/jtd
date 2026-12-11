@@ -122,7 +122,7 @@ final class RegrowthArt {
     }
 
     private static RegrowthTailShape tail(RegrowthTailsDraw tails, double off, double grown, double size, int k) {
-        double at = tails.held() ? k : tails.seconds() * (2.1 + 5 * tails.lash()) + k * 1.7;
+        double at = tails.held() ? k : tails.seconds() * 2.1 + k * 1.7;
         double back = tails.heading() + Math.PI;
         double root = tails.cell() * 0.42;
         return new RegrowthTailShape(tails.x() + Math.cos(back + off * 0.7) * root, tails.y() + Math.sin(back + off * 0.7) * root * 0.8 - tails.cell() * 0.12,

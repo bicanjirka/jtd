@@ -12,7 +12,7 @@ package td.enemy;
  */
 public record PeriodicTrigger(int intervalTicks, float minHealthFraction, float maxHealthFraction,
                               int firstPhase, int lastPhase)
-        implements AbilityTrigger {
+        implements AbilityTrigger, PhaseBound {
 
     private static final int NO_LAST_PHASE = Integer.MAX_VALUE;
 
@@ -57,6 +57,11 @@ public record PeriodicTrigger(int intervalTicks, float minHealthFraction, float 
     /** Whether it counts and fires in {@code phase}. */
     boolean runsIn(int phase) {
         return phase >= this.firstPhase && phase <= this.lastPhase;
+    }
+
+    @Override
+    public int namedPhase() {
+        return this.endsWithAPhase() ? this.lastPhase : this.firstPhase;
     }
 
     /** Whether a later phase ends it. */

@@ -161,7 +161,7 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     @Override
     public int score() {
-        return this.life.fight().goesOn() ? 0 : this.life.fight().score().map(boss -> boss.at(this.pathShare()))
+        return this.life.fight().goesOn() ? 0 : this.life.fight().scoreAt(this.pathShare())
                 .orElseGet(() -> this.rank.scoreFor(this.price));
     }
 
@@ -251,14 +251,9 @@ public final class DefinedEnemyMob implements EnemyMob {
         this.motion.shove(pixels);
     }
 
-    /**
-     * Places it {@code pixels} along its path from here, back along it if negative, stopping short of where the path
-     * leaves the board or enters it.
-     *
-     * @return how far it came
-     */
-    double throwAlong(double pixels) {
-        return this.motion.throwBy(pixels);
+    /** Where it is on its course. */
+    PathMotion motion() {
+        return this.motion;
     }
 
     /** Turns health back towards what it was {@code windowTicks} ago, as {@link MobRecovery#rewind} says. */
@@ -278,11 +273,6 @@ public final class DefinedEnemyMob implements EnemyMob {
     /** Passed on by an ability spawn so the new mob stays on its parent's path. */
     int pathIndex() {
         return this.pathIndex;
-    }
-
-    /** Places this freshly built mob where {@code other} is on the path. */
-    void spawnAtSamePositionAs(DefinedEnemyMob other) {
-        this.jumpToDistance(other.motion.distanceIntoLap());
     }
 
     /** Resolved {@link EnemyStat#MOVE_SPEED}, after traits and effects. */
@@ -355,7 +345,9 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     @Override
     public void lift(Cleanse cleanse) {
-        this.effects.lift(cleanse, this.trace.observer());
+        if (!this.life.errand().isAway()) {
+            this.effects.lift(cleanse, this.trace.observer());
+        }
     }
 
     @Override
@@ -370,7 +362,9 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     @Override
     public void holdStacks(EffectKind kind, int ticksPerStack, int cap) {
-        this.effects.holdStacks(kind, ticksPerStack, cap);
+        if (!this.life.errand().isAway()) {
+            this.effects.holdStacks(kind, ticksPerStack, cap);
+        }
     }
 
     @Override
@@ -379,7 +373,9 @@ public final class DefinedEnemyMob implements EnemyMob {
     }
 
     public void breakShield(float fraction) {
-        this.effects.breakShield(fraction, this.trace.observer());
+        if (!this.life.errand().isAway()) {
+            this.effects.breakShield(fraction, this.trace.observer());
+        }
     }
 
     public boolean hasEffect(EffectKind kind) {
@@ -456,10 +452,13 @@ public final class DefinedEnemyMob implements EnemyMob {
      * but the dodge count: it is not even a hit for the idle timer.
      *
      * @return what reached health, capped at remaining health so overkill is not credited, and what a
-     * shield absorbed; {@link HitResult#none()} if the mob is dead or untargetable
+     * shield absorbed; {@link HitResult#none()} if the mob is dead, away or untargetable
      */
     @Override
     public HitResult takeHit(Damage damage, AttackProfile attacker) {
+        if (this.life.errand().isAway()) {
+            return HitResult.none();
+        }
         if (this.validTarget() && this.landing.dodges(attacker)) {
             this.dodges++;
             this.moments.markPending(Moment.DODGE);
@@ -523,7 +522,7 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     /**
      * Counts down the spawn delay; for a live mob that is not away resolves effects, moves and evaluates abilities;
-     * on the tick its death is captured, evaluates abilities once more. A damage-over-time kill
+     * on the tick its death is captured, fires the abilities that answer it. A damage-over-time kill
      * skips movement.
      */
     public void doTick(int gameTime) {
@@ -541,7 +540,7 @@ public final class DefinedEnemyMob implements EnemyMob {
             boolean now = this.moments.ticksSince(Moment.DEATH, gameTime).equals(OptionalInt.of(0));
             this.life.followEnd(now, this.gameWorld.phaseTurn());
             if (now) {
-                this.abilities.evaluate(this, this.gameWorld, gameTime);
+                this.abilities.evaluateDeath(this, this.gameWorld, gameTime);
                 this.trace.end(this.life.fate() == EnemyInspection.Fate.LEAKED ? "leaked" : "killed");
             }
             return;
@@ -567,6 +566,7 @@ public final class DefinedEnemyMob implements EnemyMob {
             this.stats.invalidate();
         }
         if (this.motion.advance(speed)) {
+            this.life.fight().reached(this.pathShare());
             this.life.leaked(this);
             return;
         }

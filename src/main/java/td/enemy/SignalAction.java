@@ -7,7 +7,7 @@ import java.util.List;
  * turn; the caster loses the first as the second phase of its fight begins and one more with each after that, and a
  * turn passes over what it lost.
  */
-public record SignalAction(List<AbilityAction> arms) implements AbilityAction {
+public record SignalAction(List<SignalArm> arms) implements AbilityAction {
 
     public SignalAction {
         arms = List.copyOf(arms);
