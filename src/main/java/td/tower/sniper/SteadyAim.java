@@ -2,6 +2,7 @@ package td.tower.sniper;
 
 import td.stat.StatModifier;
 import td.term.TermText;
+import td.tower.HeldCount;
 import td.tower.NodeWords;
 import td.tower.TowerBuffState;
 import td.tower.TowerStat;
@@ -76,19 +77,24 @@ final class SteadyAim {
                 && this.published.upgrades().hitBonuses().stream().filter(SteadyAim::growsWith).count() > 1;
     }
 
-    /** What the stacks it holds give now, and how long until the next fades; none while it holds none. */
-    Optional<TowerBuffState> state() {
-        int stacks = this.stacks();
-        if (stacks == 0) {
+    /**
+     * Its stacks in their places, with what a stack gives and how long until the next fades; none while it can hold
+     * none, so a Sniper without the focus shows no count.
+     */
+    Optional<HeldCount> count() {
+        int cap = this.cap();
+        if (cap <= 0) {
             return Optional.empty();
         }
+        int stacks = this.stacks();
         List<TermText> parts = new ArrayList<>(this.published.upgrades().hitBonuses().stream()
                 .filter(SteadyAim::growsWith)
                 .map(bonus -> bonus.adjustment().describe())
                 .toList());
-        parts.add(TermText.of("up to " + this.cap() + " stacks"));
-        return Optional.of(TowerBuffState.of(TowerTerm.STEADY_AIM, TermText.join("; ", parts)).withStacks(stacks)
-                .withClock(this.focus.ticksUntilFade(), AimFocus.STACK_TICKS));
+        parts.add(TermText.of("up to " + cap + " stacks"));
+        TowerBuffState state = TowerBuffState.of(TowerTerm.STEADY_AIM, TermText.join("; ", parts)).withStacks(stacks);
+        return Optional.of(HeldCount.stacks(stacks > 0
+                ? state.withClock(this.focus.ticksUntilFade(), AimFocus.STACK_TICKS) : state, stacks, cap));
     }
 
     /**

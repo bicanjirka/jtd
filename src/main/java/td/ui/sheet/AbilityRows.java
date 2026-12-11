@@ -23,14 +23,16 @@ import java.awt.geom.Line2D;
 import java.awt.geom.Rectangle2D;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.function.Consumer;
 
-/** Writes what a tower has loaded: an ability with the bar it charges, what it uses up as a bar, and a magazine's shells in their slots. */
+/**
+ * Writes a tower's gauges, each one line: its face and name, then in the {@link GaugeColumn} an ability's bar, what it
+ * uses up as a bar, a count's places as cells, or a magazine's shells in their slots.
+ */
 final class AbilityRows {
 
     private static final int BAR_HEIGHT = HealthRows.BAR_HEIGHT;
     private static final Color BAR_BACKGROUND = HealthRows.BAR_BACKGROUND;
-    private static final int UNIT_WIDTH = 22;
-    private static final int FILL_GAP = 4;
     /** Over a fill, the part of it that is still to come, and the part about to go. */
     private static final Color COMING = new Color(28, 28, 29, 170);
     private static final Color GOING = new Color(255, 255, 255, 50);
@@ -38,8 +40,13 @@ final class AbilityRows {
     private static final int FILL_ALPHA = 150;
     private static final float UNIT_GLYPH_ALPHA = 0.45f;
     private static final Color UNIT_MARK = new Color(70, 70, 72);
-    /** A magazine's slots: at most this wide each, a gap between, the shell this share of a slot round. */
-    private static final int SHELL_SLOT_MAX = 26;
+    /** A count's cell: its fill when held, and what the unit that goes next keeps of it at the end of its wait. */
+    private static final int HELD_ALPHA = 190;
+    private static final int COMING_ALPHA = 90;
+    private static final float FADED = 0.35f;
+    private static final int GLYPH_MARGIN = 3;
+    private static final int GLYPH_LEAST = 6;
+    /** A magazine's slots: a gap between, the shell this share of a slot round. */
     private static final int SHELL_SLOT_GAP = 4;
     /** The next shell's pie: this far past the last slot, this share of a slot across, a payload's rim this deep. */
     private static final int NEXT_MARGIN = 10;
@@ -65,34 +72,23 @@ final class AbilityRows {
         this.shift = shift;
     }
 
-    /** One embedded icon as wide as the pane, the face and name, the bar at the right edge; the line's end hovers too. */
+    /** One embedded icon as wide as the pane: the face and name, then a cell per unit the bar holds. */
     void ability(SheetLine.AbilityRow ability) {
         this.writer.hovering(new HoverRun.RowRun(ability.tooltip()));
-        Font nameFont = this.writer.font();
-        int width = this.writer.width();
-        this.writer.icon(new PaintedIcon(width, TermIconPainter.ROW, g2 -> {
-            g2.translate(-width / 2.0, -TermIconPainter.ROW / 2.0);
-            FaceLine.paint(g2, ability.face(), ability.name(), nameFont, Hud.TEXT_PROSE);
-            int barWidth = ability.capacity() * UNIT_WIDTH;
-            g2.translate(width - barWidth, (TermIconPainter.ROW - BAR_HEIGHT) / 2.0);
-            paintBar(g2, ability, barWidth);
-        }));
+        GaugeColumn column = GaugeColumn.of(this.writer.width());
+        int barWidth = ability.capacity() * column.cell(ability.capacity());
+        this.gaugeLine(ability.face(), ability.name(), column, g2 -> paintBar(g2, ability, barWidth));
     }
 
     /**
-     * One embedded icon as wide as the pane: the face and name, and under them the bar, the pane's whole width for the
-     * most it can ever hold. What it loses in a second is marked off its end, what it gains in one past it.
+     * One embedded icon as wide as the pane: the face and name, then the bar, the column's whole width for the most it
+     * can ever hold. What it loses in a second is marked off its end, what it gains in one past it.
      */
     void fill(SheetLine.FillRow fill) {
         this.writer.hovering(new HoverRun.RowRun(fill.tooltip()));
-        Font nameFont = this.writer.font();
-        int width = this.writer.width();
-        int height = TermIconPainter.ROW + FILL_GAP + BAR_HEIGHT;
-        int barWidth = Math.round(width * Math.min(1f, fill.capacity() / fill.most()));
-        this.writer.icon(new PaintedIcon(width, height, g2 -> {
-            g2.translate(-width / 2.0, -height / 2.0);
-            FaceLine.paint(g2, fill.face(), fill.name(), nameFont, Hud.TEXT_PROSE);
-            g2.translate(0, TermIconPainter.ROW + FILL_GAP);
+        GaugeColumn column = GaugeColumn.of(this.writer.width());
+        int barWidth = column.bar(fill.capacity() / fill.most());
+        this.gaugeLine(fill.face(), fill.name(), column, g2 -> {
             float held = fill.held() / fill.capacity();
             float nextSecond = Math.clamp(held + fill.perSecond() / fill.capacity(), 0f, 1f);
             paintFilled(g2, fill.face(), Math.max(held, nextSecond), barWidth);
@@ -104,7 +100,75 @@ final class AbilityRows {
             g2.setColor(Hud.FOREGROUND);
             g2.drawString(text, (barWidth - metrics.stringWidth(text)) / 2f,
                     (BAR_HEIGHT + metrics.getAscent() - metrics.getDescent()) / 2f);
+        });
+    }
+
+    /**
+     * One embedded icon as wide as the pane: the face and name, then a cell per place, each it holds filled in its
+     * unit's colour with the unit's picture; the unit that goes next dims through its wait, and the next to come fills
+     * the first free cell.
+     */
+    void count(SheetLine.CountRow count) {
+        this.writer.hovering(new HoverRun.RowRun(count.tooltip()));
+        GaugeColumn column = GaugeColumn.of(this.writer.width());
+        int cell = column.cell(count.places());
+        this.gaugeLine(count.face(), count.name(), column, g2 -> paintCells(g2, count, cell));
+    }
+
+    /**
+     * The face and name, then {@code gauge} painted with its top-left at the column's start, a bar's height down; the
+     * line's end hovers too.
+     */
+    private void gaugeLine(IconFace face, String name, GaugeColumn column, Consumer<Graphics2D> gauge) {
+        Font nameFont = this.writer.font();
+        int width = this.writer.width();
+        this.writer.icon(new PaintedIcon(width, TermIconPainter.ROW, g2 -> {
+            g2.translate(-width / 2.0, -TermIconPainter.ROW / 2.0);
+            FaceLine.paint(g2, face, name, nameFont, Hud.TEXT_PROSE);
+            g2.translate(column.left(), (TermIconPainter.ROW - BAR_HEIGHT) / 2.0);
+            gauge.accept(g2);
         }));
+    }
+
+    /** A count's cells with the top-left at the origin, each {@code cell} wide. */
+    private static void paintCells(Graphics2D g2, SheetLine.CountRow count, int cell) {
+        int barWidth = cell * count.places();
+        g2.setColor(BAR_BACKGROUND);
+        g2.fill(new Rectangle2D.Float(0, 0, barWidth, BAR_HEIGHT));
+        int held = count.units().size();
+        for (int i = 0; i < held; i++) {
+            float strength = i == held - 1 ? 1f - count.fading() * (1f - FADED) : 1f;
+            paintCell(g2, count.units().get(i), i * cell, cell, 1f, Math.round(HELD_ALPHA * strength), strength);
+        }
+        if (held < count.places() && count.coming() > 0f) {
+            paintCell(g2, count.face(), held * cell, cell, count.coming(), COMING_ALPHA, 0f);
+        }
+        g2.setStroke(new BasicStroke(1f));
+        g2.setColor(UNIT_MARK);
+        for (int i = 1; i < count.places(); i++) {
+            g2.draw(new Line2D.Float(i * cell + 0.5f, 1, i * cell + 0.5f, BAR_HEIGHT - 1));
+        }
+        paintBorder(g2, barWidth);
+    }
+
+    /**
+     * One cell at {@code x}: {@code share} of it filled in {@code unit}'s colour at {@code alpha}, its picture over the
+     * fill at {@code strength}, none at 0 or where the cell is too narrow for it.
+     */
+    private static void paintCell(Graphics2D g2, IconFace unit, int x, int cell, float share, int alpha,
+                                  float strength) {
+        Color tone = TermIconPainter.ink(unit.tone());
+        g2.setColor(new Color(tone.getRed(), tone.getGreen(), tone.getBlue(), alpha));
+        g2.fill(new Rectangle2D.Float(x, 0, cell * share, BAR_HEIGHT));
+        int glyph = Math.min(UNIT_GLYPH, cell - GLYPH_MARGIN);
+        if (strength <= 0f || glyph < GLYPH_LEAST) {
+            return;
+        }
+        Graphics2D picture = (Graphics2D) g2.create();
+        picture.translate(x + (cell - glyph) / 2.0, (BAR_HEIGHT - glyph) / 2.0);
+        picture.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.min(1f, strength)));
+        TermIconPainter.paintBareSymbol(picture, unit, glyph, Hud.FOREGROUND, BAR_BACKGROUND);
+        picture.dispose();
     }
 
     /** The next second's share of a bar over its fill: lighter where it drains from, darker where it fills to. */
@@ -115,22 +179,26 @@ final class AbilityRows {
     }
 
     /**
-     * One embedded icon as wide as its slots, so a scrollbar never pushes it past the pane: a slot per shell in the
-     * order they are sent, the next firing's in a bright border and a volley's sneaked Normals framed in dashes over no
+     * One embedded icon as wide as the pane: the face and name, then in the column a slot per shell in the order they are
+     * sent, the next firing's in a bright border and a volley's sneaked Normals framed in dashes over no
      * slot, each shell drawn as it is in the bore. Each slot opens its tooltip. Right after a firing the shells move
      * on: what it sent fades out, what the magazine kept slides up and what is new fades in.
      */
     void magazine(SheetLine.MagazineRow magazine) {
         int count = Math.max(1, magazine.slots().size());
-        int room = this.writer.width() - SheetDocumentWriter.EDGE_MARGIN * 2 - SHELL_SLOT_GAP * (count - 1)
-                - NEXT_MARGIN;
-        int slot = Math.max(1, Math.min(SHELL_SLOT_MAX, room / (count + 1)));
+        GaugeColumn column = GaugeColumn.of(this.writer.width());
+        int room = column.width() - SHELL_SLOT_GAP * (count - 1) - NEXT_MARGIN;
+        int slot = Math.max(1, Math.min(TermIconPainter.ROW, room / (count + 1)));
         SlotRowLayout layout = new SlotRowLayout(slot, SHELL_SLOT_GAP, NEXT_MARGIN);
-        int rowWidth = layout.width(magazine.slots().size());
+        int top = (TermIconPainter.ROW - slot) / 2;
         Optional<MagazineShift> moving = this.shift.filter(shift -> shift.after().equals(magazine));
-        this.writer.hovering(new HoverRun.SlotRowRun(magazine, layout));
-        this.writer.icon(new PaintedIcon(rowWidth, slot, g2 -> {
-            g2.translate(-rowWidth / 2.0, -slot / 2.0);
+        Font nameFont = this.writer.font();
+        int width = this.writer.width();
+        this.writer.hovering(new HoverRun.SlotRowRun(magazine, layout, column.left(), top));
+        this.writer.icon(new PaintedIcon(width, TermIconPainter.ROW, g2 -> {
+            g2.translate(-width / 2.0, -TermIconPainter.ROW / 2.0);
+            FaceLine.paint(g2, magazine.face(), magazine.name(), nameFont, Hud.TEXT_PROSE);
+            g2.translate(column.left(), top);
             for (int i = 0; i < magazine.slots().size(); i++) {
                 int x = i * (slot + SHELL_SLOT_GAP);
                 SheetLine.MagazineSlot shell = magazine.slots().get(i);
@@ -226,19 +294,21 @@ final class AbilityRows {
      * each unit's cell, a mark between cells and a brighter one where the cost is in.
      */
     private static void paintBar(Graphics2D g2, SheetLine.AbilityRow ability, int barWidth) {
+        int cellWidth = barWidth / Math.max(1, ability.capacity());
+        int glyph = Math.min(UNIT_GLYPH, cellWidth - GLYPH_MARGIN);
         paintFilled(g2, ability.face(), ability.fill() / ability.capacity(), barWidth);
         IconFace unit = ability.currency();
-        for (int i = 0; i < ability.capacity(); i++) {
+        for (int i = 0; glyph >= GLYPH_LEAST && i < ability.capacity(); i++) {
             Graphics2D cell = (Graphics2D) g2.create();
-            cell.translate(i * UNIT_WIDTH + (UNIT_WIDTH - UNIT_GLYPH) / 2.0, (BAR_HEIGHT - UNIT_GLYPH) / 2.0);
+            cell.translate(i * cellWidth + (cellWidth - glyph) / 2.0, (BAR_HEIGHT - glyph) / 2.0);
             cell.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, UNIT_GLYPH_ALPHA));
-            TermIconPainter.paintBareSymbol(cell, unit, UNIT_GLYPH, Hud.FOREGROUND, BAR_BACKGROUND);
+            TermIconPainter.paintBareSymbol(cell, unit, glyph, Hud.FOREGROUND, BAR_BACKGROUND);
             cell.dispose();
         }
         g2.setStroke(new BasicStroke(1f));
         for (int i = 1; i < ability.capacity(); i++) {
             g2.setColor(i == ability.cost() ? Hud.FOREGROUND : UNIT_MARK);
-            g2.draw(new Line2D.Float(i * UNIT_WIDTH + 0.5f, 1, i * UNIT_WIDTH + 0.5f, BAR_HEIGHT - 1));
+            g2.draw(new Line2D.Float(i * cellWidth + 0.5f, 1, i * cellWidth + 0.5f, BAR_HEIGHT - 1));
         }
         paintBorder(g2, barWidth);
     }

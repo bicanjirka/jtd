@@ -33,7 +33,7 @@ final class SheetDocumentWriter {
     private static final int SMALL_FONT_SIZE = Hud.CAPTION;
     private static final int THIN_FONT_SIZE = 4;
     private static final int RULE_HEIGHT = 7;
-    private static final int COLUMN_GAP = 24;
+    static final int COLUMN_GAP = 24;
 
     private final DefaultStyledDocument doc = new DefaultStyledDocument();
     private final int width;

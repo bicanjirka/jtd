@@ -64,10 +64,16 @@ shows as mood, and only while it has something to tell:
 - **Queue**, the Mortar's whole magazine in firing order, the shells the next firing loads first and larger, each in
   its kind's colour; shown while it holds any shell but a Normal. At low zoom the queued shells are dots.
 - **Fill**, the Scorcher's oil: a bar as full as its tank. Hidden while the tank is full and no enemy is in range. The
-  Info pane's bar is as long as the tank is large, the pane's width for the largest, and marks off what the next second
-  takes or brings.
+  Info pane's bar is as long as the tank is large, the gauge column's width for the largest, and marks off what the
+  next second takes or brings.
 
 The Aerie (its nest shows its missiles), the Beacon and the Obelisk wear none.
+
+In a selected tower's Info pane, what it holds is one line each, its face and name on the left and its gauge from the
+middle of the pane, where the right column of stats starts: Steady Aim's stacks and the Aerie's Nest as a cell per
+place (each missile in its kind's face, the stack that fades next dimming, the next missile filling its place), a Burst
+fork's abilities as their bars, the Scorcher's Oil, and the Mortar's Magazine as its shells, whose name opens each
+kind's share of the shots.
 
 A tower's info pane shows Range, then how it deals damage: a hit tower its Physical or Magic damage (/hit), Fire
 rate (/s) and DPS (/target: damage times fire rate times the average crit, before the target's defences), the Scorcher its
@@ -257,6 +263,7 @@ Buffs, debuffs and mechanics that towers carry or leave on enemies.
 | Tar Shell | Buff | A Payload that leaves tar applying Tar and Poison. |
 | Cryo | Buff | A Payload that leaves frost dealing magic damage and applying Chill, and Freeze to an enemy that stays. |
 | Flare | Buff | A Normal shell that also leaves a flare lasting until the wave ends; every enemy that enters it gains Reveal. |
+| Magazine | Buff | The shells it holds, front first: each firing loads the front ones, and new ones drawn by lot join behind; a kind's share is how many of the shots it is over a long run. |
 | Barrage | Buff | The front shells loaded together and fired one after another at one target. |
 | Carpet Bombing | Buff | The front shells loaded together, a Normal between each two, and laid along the path from the target back toward where the enemies come from. |
 | Frost | Buff | The plain missile: it applies Freeze to the enemy it hits. |

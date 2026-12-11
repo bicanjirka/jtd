@@ -215,11 +215,16 @@ public final class SheetPane extends JTextPane {
             throws BadLocationException {
         Rectangle box = this.modelToView2D(element.getStartOffset()).getBounds();
         List<SheetLine.MagazineSlot> slots = run.row().slots();
-        int x = point.x - box.x;
-        int y = point.y - box.y;
+        if (point.x - box.x < run.left()) {
+            Rectangle label = new Rectangle(box.x, box.y, run.left(), TermIconPainter.ROW);
+            return Optional.of(new HoverTarget.Row(run.row().label(), label));
+        }
+        int x = point.x - box.x - run.left();
+        int y = point.y - box.y - run.top();
         if (run.layout().onNext(x, y, slots.size())) {
             int slot = run.layout().slot();
-            Rectangle bounds = new Rectangle(box.x + run.layout().nextLeft(slots.size()), box.y, slot, slot);
+            Rectangle bounds = new Rectangle(box.x + run.left() + run.layout().nextLeft(slots.size()),
+                    box.y + run.top(), slot, slot);
             return run.row().next().tooltip().map(tooltip -> new HoverTarget.Row(tooltip, bounds));
         }
         return run.layout().slotAt(x, y, slots.size()).stream()
@@ -229,7 +234,7 @@ public final class SheetPane extends JTextPane {
     /** Slot {@code index} of {@code run}, laid out in {@code box}, if it has a tooltip. */
     private static Optional<HoverTarget> slotTarget(HoverRun.SlotRowRun run, Rectangle box, int index) {
         int slot = run.layout().slot();
-        Rectangle bounds = new Rectangle(box.x + run.layout().left(index), box.y, slot, slot);
+        Rectangle bounds = new Rectangle(box.x + run.left() + run.layout().left(index), box.y + run.top(), slot, slot);
         return run.row().slots().get(index).tooltip().map(tooltip -> new HoverTarget.Row(tooltip, bounds));
     }
 

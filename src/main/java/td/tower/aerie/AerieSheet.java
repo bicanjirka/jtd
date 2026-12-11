@@ -4,11 +4,13 @@ import td.damage.DamageType;
 import td.effect.EffectKind;
 import td.stat.StatBreakdown;
 import td.stat.StatPart;
+import td.term.Term;
 import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.AppliedEffect;
 import td.tower.AttackRows;
 import td.tower.FightReadout;
+import td.tower.HeldCount;
 import td.tower.NodeProgress;
 import td.tower.SheetHeading;
 import td.tower.TowerBuffState;
@@ -24,9 +26,7 @@ import td.tower.upgrade.UpgradeNode;
 import td.util.TickRate;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -81,16 +81,16 @@ final class AerieSheet implements TowerSheetContent {
     }
 
     /**
-     * Each kind of missile the nest holds, with how many, and the Release the next freeze sets off; and how far the
-     * freezes are toward the next Release.
+     * The missiles the nest holds in its places, how they fly and how far the next is toward its place; the Release the
+     * next freeze sets off; and how far the freezes are toward the next Release.
      */
     @Override
     public FightReadout readout(Function<TowerStat, StatBreakdown> live) {
-        Map<MissileKind, Integer> held = new EnumMap<>(MissileKind.class);
-        this.brood.missiles().forEach(kind -> held.merge(kind, 1, Integer::sum));
+        List<Term> missiles = this.brood.missiles().stream().<Term>map(MissileKind::term).toList();
+        HeldCount nest = HeldCount.of(TowerBuffState.of(TowerTerm.NEST, TowerTerm.NEST.describe())
+                        .withStats(this.missileRows(live)), missiles, this.brood.capacity())
+                .withComing(this.brood.loadShare());
         List<TowerBuffState> states = new ArrayList<>();
-        held.forEach((kind, count) -> states.add(TowerBuffState.of(kind.term(), TermText.of(count + " ready in the ")
-                .plus(TowerTerm.NEST)).withStacks(count).withStats(this.missileRows(live))));
         if (this.brood.releaseReady(this.spec.get())) {
             TowerTerm release = this.spec.get().release() == Release.VOLLEY ? TowerTerm.VOLLEY : TowerTerm.HATCHING;
             states.add(TowerBuffState.of(release, TermText.of("the next ").plus(EffectKind.FREEZE)
@@ -98,7 +98,7 @@ final class AerieSheet implements TowerSheetContent {
         }
         return FightReadout.of(states).withProgress(this.releaseNode.get()
                 .map(node -> new NodeProgress(node.id(), this.brood.freezes(), ReleaseMechanic.EVERY)).stream()
-                .toList());
+                .toList()).withCounts(List.of(nest));
     }
 
     @Override

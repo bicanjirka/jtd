@@ -7,7 +7,9 @@ import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.AppliedEffect;
 import td.tower.FightReadout;
+import td.tower.HeldCount;
 import td.tower.Tower;
+import td.tower.TowerBuffState;
 import td.tower.TowerInspection;
 import td.tower.TowerTerm;
 import td.tower.ability.Ability;
@@ -26,9 +28,12 @@ import td.ui.render.SheetLine.Row;
 import td.ui.render.SheetTooltip;
 import td.ui.render.TooltipKey;
 import td.ui.tower.TowerBodyLooks;
+import td.util.TickRate;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -76,18 +81,21 @@ public final class TowerSheetText {
         return new InfoSheet(lines);
     }
 
-    /** {@code tower} as it stands this frame: what it carries (and what its light carries), how far its nodes count, its bars, its magazine, its oil. */
+    /**
+     * {@code tower} as it stands this frame: what it carries (and what its light carries), how far its nodes count, what
+     * it holds in places, its bars, its magazine, its oil.
+     */
     public static TowerInspection liveInspection(Tower tower) {
         FightReadout live = tower.liveReadout();
         TowerInspection found = tower.inspect().withConditions(live.conditions()).withProgress(live.progress())
-                .withAbilities(tower.abilities()).withCarries(BeaconTower.carriedBy(tower));
+                .withCounts(live.counts()).withAbilities(tower.abilities()).withCarries(BeaconTower.carriedBy(tower));
         TowerInspection loaded = MortarTower.magazineViewOf(tower).map(found::withMagazine).orElse(found);
         return ScorcherTower.oilOf(tower).map(loaded::withOil).orElse(loaded);
     }
 
     /**
-     * A placed tower: current stats, whom it targets, its perks, its abilities with their bars, buffs, debuffs and
-     * applies, then its record.
+     * A placed tower: current stats, whom it targets, its perks and its gauges (what it holds in places, its abilities
+     * with their bars, its oil, its magazine), buffs, debuffs and applies, then its record.
      */
     public static InfoSheet status(TowerInspection tower) {
         return status(tower, new TowerSheetCache());
@@ -103,10 +111,11 @@ public final class TowerSheetText {
         targets(tower).ifPresent(lines::add);
         List<SheetLine> loaded = new ArrayList<>();
         iconRow("Perks", cache.perks().of(PerkIconText.PerkBasis.of(tower), PerkIconText::icons)).ifPresent(loaded::add);
+        tower.counts().forEach(count -> loaded.add(countRow(count)));
         tower.abilities().forEach(ability -> loaded.add(abilityRow(ability)));
         tower.oil().ifPresent(oil -> loaded.add(oilRow(oil)));
+        tower.magazine().ifPresent(magazine -> loaded.add(MagazineText.row(magazine)));
         section(lines, loaded);
-        tower.magazine().ifPresent(magazine -> lines.addAll(MagazineText.lines(magazine)));
         List<SheetLine> held = new ArrayList<>();
         iconRow("Buffs", ConditionIconText.icons(tower, Side.BUFF)).ifPresent(held::add);
         iconRow("Debuffs", ConditionIconText.icons(tower, Side.DEBUFF)).ifPresent(held::add);
@@ -159,6 +168,27 @@ public final class TowerSheetText {
         InfoSheet hover = TermSheets.of(ability.term(), ability.term().describe(), rows);
         return new SheetLine.AbilityRow(face, ability.term().title(), currency, bar.capacity(), bar.cost(), fill,
                 new SheetTooltip(TooltipKey.ofTerm("ability", ability.term()), hover));
+    }
+
+    /**
+     * A count in its places; its hover says what it holds of how many, how long until the unit that goes next goes, each
+     * kind of unit it holds with how many, opening what that kind is, and the count's own numbers.
+     */
+    private static SheetLine.CountRow countRow(HeldCount count) {
+        TowerBuffState state = count.state();
+        Term term = state.term();
+        List<SheetLine> rows = new ArrayList<>();
+        rows.add(Row.plain(Glyph.DOT, "Holds", count.units().size() + " / " + count.places()));
+        state.remainingTicks().ifPresent(ticks -> rows.add(Row.plain(Glyph.DOT, "Next goes in",
+                TermNumbers.number(ticks / (float) TickRate.TICKS_PER_SECOND)).withGloss("s", "")));
+        Map<Term, Integer> kinds = new LinkedHashMap<>();
+        count.units().stream().filter(unit -> unit != term).forEach(unit -> kinds.merge(unit, 1, Integer::sum));
+        kinds.forEach((kind, held) -> rows.add(Row.faced(TermLooks.faceOf(kind), kind.title(), TermNumbers.number(held))
+                .withTooltip(TooltipKey.ofTerm("held", kind), TermSheets.of(kind, kind.describe(), List.of()))));
+        rows.addAll(TowerStatText.live(state.stats()));
+        return new SheetLine.CountRow(TermLooks.faceOf(term), term.title(),
+                count.units().stream().map(TermLooks::faceOf).toList(), count.places(), count.fading(), count.coming(),
+                new SheetTooltip(TooltipKey.ofTerm("count", term), TermSheets.of(term, state.detail(), rows)));
     }
 
     private static SheetLine.FillRow oilRow(OilLevel oil) {

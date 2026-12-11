@@ -105,6 +105,7 @@ final class TowerTermPictograms {
             // Thunderstrike
             Map.entry("tower.thunderstrike", "F M6.4 13C4.4 13 3 11.6 3 9.8C3 8 4.4 6.6 6.2 6.6C6.8 4.4 8.8 3 11.2 3C14 3 16.2 5 16.6 7.6C18.8 7.6 20.6 9.2 20.6 11.2C20.6 13 19.2 13 17.4 13Z ; F M12.8 13.8L9.4 18.6H12L10.8 22.4L15.6 16.6H12.8L14.6 13.8Z"),
             // Carpet Bombing
+            Map.entry("tower.magazine", "S M3.2 7.4H20.8V16.6H3.2Z ; F O7.6 12 2.5 O12 12 2.5 O16.4 12 2.5"),
             Map.entry("tower.barrage", "F O6 9 2.4 O12 13 2.4 O18 17 2.4 ; T M6 3.4V5.4 M12 7.4V9.4 M18 11.4V13.4"),
             Map.entry("tower.carpet_bombing", "F O7.4 16.4 3.8 O16.8 14.6 3.4 O11.2 6.8 2.8 ; T M9.8 13.4L10.6 11.6 M18.6 11.8L19.6 10.2 M12.6 4.4L13.6 2.8"));
 

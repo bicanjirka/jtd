@@ -15,8 +15,11 @@ sealed interface HoverRun {
     record IconRowRun(SheetLine.IconRow row, IconRowLayout layout) implements HoverRun {
     }
 
-    /** One embedded icon holding a magazine's slots, each opening its own tooltip. */
-    record SlotRowRun(SheetLine.MagazineRow row, SlotRowLayout layout) implements HoverRun {
+    /**
+     * One embedded icon holding a magazine's face and name, which open its tooltip, and from {@code left} its slots,
+     * {@code top} down, each opening its own.
+     */
+    record SlotRowRun(SheetLine.MagazineRow row, SlotRowLayout layout, int left, int top) implements HoverRun {
     }
 
     /** A whole line that opens a tooltip: a row, an ability's bar. */

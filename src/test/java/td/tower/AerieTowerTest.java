@@ -15,6 +15,7 @@ import td.fixtures.TowerFixtures;
 import td.fixtures.WorldFixtures;
 import td.path.Vec2;
 import td.stat.DisruptionPenalty;
+import td.term.Term;
 import td.tower.aerie.AerieMechanic;
 import td.tower.aerie.AerieTower;
 import td.tower.aerie.FeedingMechanic;
@@ -143,6 +144,25 @@ class AerieTowerTest {
 
         assertThat(tower.kind().nestMissiles()).hasSize(3);
         assertThat(this.context.projectiles().getProjectiles()).isEmpty();
+    }
+
+    @Test
+    void theNestCountsItsMissilesFrontFirstInItsPlacesAndTheNextLoadComingWhileItHasRoom() {
+        ComposedTower<AerieTower> tower = this.slowTower(2);
+        HeldCount full = tower.liveReadout().counts().getFirst();
+        List<Term> held = tower.kind().nestMissiles().stream().<Term>map(MissileKind::term).toList();
+        this.landFreezes(tower, 1);
+        this.ticksToTheNextLoad(tower);
+        this.landFreezes(tower, 1);
+        tower.doTick(this.tick++);
+
+        HeldCount loading = tower.liveReadout().counts().getFirst();
+
+        assertThat(full.units()).isEqualTo(held).hasSize(full.places());
+        assertThat(full.coming()).isZero();
+        assertThat(loading.units()).hasSize(tower.kind().nestMissiles().size()).hasSizeLessThan(loading.places());
+        assertThat(loading.places()).isEqualTo(full.places());
+        assertThat(loading.coming()).isBetween(0f, 1f).isPositive().isLessThan(1f);
     }
 
     @Test

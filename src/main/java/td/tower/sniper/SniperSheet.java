@@ -58,8 +58,7 @@ final class SniperSheet implements TowerSheetContent {
     @Override
     public FightReadout readout(Function<TowerStat, StatBreakdown> live) {
         List<TowerBuffState> states = new ArrayList<>();
-        this.aim.state().ifPresent(states::add);
         this.mechanics.all().forEach(mechanic -> mechanic.condition().ifPresent(states::add));
-        return FightReadout.of(states);
+        return FightReadout.of(states).withCounts(this.aim.count().stream().toList());
     }
 }

@@ -34,17 +34,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** A magazine as lines: the shells it holds, each kind's share of the shots, and the sheet of what a kind does. */
+/** A magazine as a gauge row: the shells it holds, each kind's share of the shots, and the sheet of what a kind does. */
 final class MagazineText {
 
     private MagazineText() {
     }
 
     /**
-     * The shells it holds, front first, then a row per kind it can load with its share of the shots; a shell and a
-     * kind's row both open what that kind does.
+     * The shells it holds, front first, beside its face and name, whose hover says what a magazine is with a row per
+     * kind it can load and its share of the shots; a shell and a kind's row both open what that kind does.
      */
-    static List<SheetLine> lines(MagazineView magazine) {
+    static SheetLine.MagazineRow row(MagazineView magazine) {
         Map<HeldShell, SheetTooltip> sheets = new LinkedHashMap<>();
         magazine.profiles().forEach(profile -> sheets.put(new HeldShell(profile.kind(), profile.carried()),
                 new SheetTooltip(TooltipKey.of("shell", profile.kind().name()
@@ -56,16 +56,16 @@ final class MagazineText {
                         lined.fromMagazine() ? Optional.ofNullable(sheets.get(lined.shell()))
                                 : magazine.profileOf(lined.shell()).map(MagazineText::sneakedSheet)))
                 .toList();
-        List<SheetLine> lines = new ArrayList<>();
-        lines.add(new SheetLine.Gap());
-        lines.add(new SheetLine.MagazineRow(slots, magazine.loading(), magazine.sent(), nextShells(magazine, sheets)));
+        List<SheetLine> shares = new ArrayList<>();
         magazine.chances().forEach((kind, share) -> {
             Row row = Row.toned(Glyph.DOT, shareTone(kind), kind.title(), TermNumbers.percent(share));
-            lines.add(Optional.ofNullable(sheets.get(new HeldShell(kind, Optional.empty())))
+            shares.add(Optional.ofNullable(sheets.get(new HeldShell(kind, Optional.empty())))
                     .map(sheet -> row.withTooltip(sheet.key(), sheet.sheet())).orElse(row));
         });
-        lines.add(new SheetLine.Gap());
-        return lines;
+        SheetTooltip label = new SheetTooltip(TooltipKey.ofTerm("magazine", TowerTerm.MAGAZINE),
+                TermSheets.of(TowerTerm.MAGAZINE, TowerTerm.MAGAZINE.describe(), shares));
+        return new SheetLine.MagazineRow(TermLooks.faceOf(TowerTerm.MAGAZINE), TowerTerm.MAGAZINE.title(), label, slots,
+                magazine.loading(), magazine.sent(), nextShells(magazine, sheets));
     }
 
     /**

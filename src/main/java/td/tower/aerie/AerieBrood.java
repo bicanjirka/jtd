@@ -118,6 +118,11 @@ final class AerieBrood {
         return this.brood.nest.missiles();
     }
 
+    /** How far the next missile it loads is toward its place, 0 to 1; 0 while the nest has no room. */
+    float loadShare() {
+        return this.brood.nest.hasRoom(this.capacity()) ? 1f - this.brood.clock.remaining() : 0f;
+    }
+
     /** Where the ring its nest sits on has turned to, in radians. */
     double ringRadians() {
         return this.brood.ringRadians;

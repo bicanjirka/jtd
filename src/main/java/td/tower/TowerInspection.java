@@ -32,6 +32,8 @@ import java.util.Optional;
  * @param carries     what a Beacon's light carries onto the enemies in it; empty for any other tower, or unless the frame
  *                    build filled it
  * @param oil         how full a Scorcher's tank is; empty for any other tower, or unless the frame build filled it
+ * @param counts      what its own fight holds in places, such as stacks or missiles; empty unless the frame build
+ *                    filled it
  */
 public record TowerInspection(TowerFactory.Type type, String name, int price, List<TowerStatLine> stats,
                               String description, int kills, long damageDealt, UpgradeState upgrades,
@@ -39,7 +41,8 @@ public record TowerInspection(TowerFactory.Type type, String name, int price, Li
                               List<TowerBuffState> conditions, List<NodeProgress> progress, String targeting,
                               List<AppliedEffect> applies, Map<String, NodeWords> words,
                               StatModifiers<TowerStat> gives, List<AbilityState> abilities,
-                              Optional<MagazineView> magazine, List<Term> carries, Optional<OilLevel> oil) {
+                              Optional<MagazineView> magazine, List<Term> carries, Optional<OilLevel> oil,
+                              List<HeldCount> counts) {
 
     public TowerInspection {
         stats = List.copyOf(stats);
@@ -50,119 +53,127 @@ public record TowerInspection(TowerFactory.Type type, String name, int price, Li
         words = Map.copyOf(words);
         abilities = List.copyOf(abilities);
         carries = List.copyOf(carries);
+        counts = List.copyOf(counts);
     }
 
     /** A tower as priced and authored, with nothing done and nothing changing it yet. */
     public static TowerInspection of(TowerFactory.Type type, int price, List<TowerStatLine> stats) {
         return new TowerInspection(type, type.displayName(), price, stats, "", 0, 0L, UpgradeState.none(),
                 DisruptionPenalty.none(), 0, 0, List.of(), List.of(), List.of(), "", List.of(), Map.of(),
-                StatModifiers.none(), List.of(), Optional.empty(), List.of(), Optional.empty());
+                StatModifiers.none(), List.of(), Optional.empty(), List.of(), Optional.empty(), List.of());
     }
 
     public TowerInspection withDescription(String description) {
         return new TowerInspection(this.type, this.name, this.price, this.stats, description, this.kills,
                 this.damageDealt, this.upgrades, this.disruption, this.auras, this.xp, this.lines,
-                this.conditions, this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.oil);
+                this.conditions, this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.oil, this.counts);
     }
 
     /** The same tower at {@code price}: the shop's current price for its type. */
     public TowerInspection withPrice(int price) {
         return new TowerInspection(this.type, this.name, price, this.stats, this.description, this.kills,
                 this.damageDealt, this.upgrades, this.disruption, this.auras, this.xp, this.lines,
-                this.conditions, this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.oil);
+                this.conditions, this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.oil, this.counts);
     }
 
     /** The XP the tower has earned. */
     public TowerInspection withXp(int xp) {
         return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
                 this.damageDealt, this.upgrades, this.disruption, this.auras, xp, this.lines, this.conditions,
-                this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.oil);
+                this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.oil, this.counts);
     }
 
     public TowerInspection withName(String name) {
         return new TowerInspection(this.type, name, this.price, this.stats, this.description, this.kills,
                 this.damageDealt, this.upgrades, this.disruption, this.auras, this.xp, this.lines,
-                this.conditions, this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.oil);
+                this.conditions, this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.oil, this.counts);
     }
 
     public TowerInspection withUpgrades(UpgradeState upgrades) {
         return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
                 this.damageDealt, upgrades, this.disruption, this.auras, this.xp, this.lines, this.conditions,
-                this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.oil);
+                this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.oil, this.counts);
     }
 
     public TowerInspection withDisruption(DisruptionPenalty disruption) {
         return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
                 this.damageDealt, this.upgrades, disruption, this.auras, this.xp, this.lines, this.conditions,
-                this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.oil);
+                this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.oil, this.counts);
     }
 
     public TowerInspection withAuras(int auras) {
         return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
                 this.damageDealt, this.upgrades, this.disruption, auras, this.xp, this.lines, this.conditions,
-                this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.oil);
+                this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.oil, this.counts);
     }
 
     public TowerInspection withLines(List<UpgradeLine> lines) {
         return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
                 this.damageDealt, this.upgrades, this.disruption, this.auras, this.xp, lines, this.conditions,
-                this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.oil);
+                this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.oil, this.counts);
     }
 
     public TowerInspection withConditions(List<TowerBuffState> conditions) {
         return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
                 this.damageDealt, this.upgrades, this.disruption, this.auras, this.xp, this.lines, conditions,
-                this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.oil);
+                this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.oil, this.counts);
     }
 
     public TowerInspection withProgress(List<NodeProgress> progress) {
         return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
                 this.damageDealt, this.upgrades, this.disruption, this.auras, this.xp, this.lines,
-                this.conditions, progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.oil);
+                this.conditions, progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.oil, this.counts);
     }
 
     public TowerInspection withTargeting(String targeting) {
         return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
                 this.damageDealt, this.upgrades, this.disruption, this.auras, this.xp, this.lines,
-                this.conditions, this.progress, targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.oil);
+                this.conditions, this.progress, targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.oil, this.counts);
     }
 
     public TowerInspection withApplies(List<AppliedEffect> applies) {
         return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
                 this.damageDealt, this.upgrades, this.disruption, this.auras, this.xp, this.lines,
-                this.conditions, this.progress, this.targeting, applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.oil);
+                this.conditions, this.progress, this.targeting, applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.oil, this.counts);
     }
 
     public TowerInspection withWords(Map<String, NodeWords> words) {
         return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
                 this.damageDealt, this.upgrades, this.disruption, this.auras, this.xp, this.lines,
-                this.conditions, this.progress, this.targeting, this.applies, words, this.gives, this.abilities, this.magazine, this.carries, this.oil);
+                this.conditions, this.progress, this.targeting, this.applies, words, this.gives, this.abilities, this.magazine, this.carries, this.oil, this.counts);
     }
 
     public TowerInspection withGives(StatModifiers<TowerStat> gives) {
         return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
                 this.damageDealt, this.upgrades, this.disruption, this.auras, this.xp, this.lines,
-                this.conditions, this.progress, this.targeting, this.applies, this.words, gives, this.abilities, this.magazine, this.carries, this.oil);
+                this.conditions, this.progress, this.targeting, this.applies, this.words, gives, this.abilities, this.magazine, this.carries, this.oil, this.counts);
     }
 
     public TowerInspection withAbilities(List<AbilityState> abilities) {
         return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
                 this.damageDealt, this.upgrades, this.disruption, this.auras, this.xp, this.lines,
-                this.conditions, this.progress, this.targeting, this.applies, this.words, this.gives, abilities, this.magazine, this.carries, this.oil);
+                this.conditions, this.progress, this.targeting, this.applies, this.words, this.gives, abilities, this.magazine, this.carries, this.oil, this.counts);
     }
 
     public TowerInspection withMagazine(MagazineView magazine) {
         return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
                 this.damageDealt, this.upgrades, this.disruption, this.auras, this.xp, this.lines,
                 this.conditions, this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities,
-                Optional.of(magazine), this.carries, this.oil);
+                Optional.of(magazine), this.carries, this.oil, this.counts);
     }
 
     public TowerInspection withOil(OilLevel oil) {
         return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
                 this.damageDealt, this.upgrades, this.disruption, this.auras, this.xp, this.lines,
                 this.conditions, this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities,
-                this.magazine, this.carries, Optional.of(oil));
+                this.magazine, this.carries, Optional.of(oil), this.counts);
+    }
+
+    public TowerInspection withCounts(List<HeldCount> counts) {
+        return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
+                this.damageDealt, this.upgrades, this.disruption, this.auras, this.xp, this.lines,
+                this.conditions, this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities,
+                this.magazine, this.carries, this.oil, counts);
     }
 
     /** What the tower's light carries onto every enemy in it now, in the pane's order. */
@@ -170,13 +181,13 @@ public record TowerInspection(TowerFactory.Type type, String name, int price, Li
         return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, this.kills,
                 this.damageDealt, this.upgrades, this.disruption, this.auras, this.xp, this.lines,
                 this.conditions, this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities,
-                this.magazine, carried, this.oil);
+                this.magazine, carried, this.oil, this.counts);
     }
 
     /** What the tower has achieved: kills and damage landed, in hundredths. */
     public TowerInspection withRecord(int kills, long damageDealt) {
         return new TowerInspection(this.type, this.name, this.price, this.stats, this.description, kills,
                 damageDealt, this.upgrades, this.disruption, this.auras, this.xp, this.lines, this.conditions,
-                this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.oil);
+                this.progress, this.targeting, this.applies, this.words, this.gives, this.abilities, this.magazine, this.carries, this.oil, this.counts);
     }
 }

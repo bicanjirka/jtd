@@ -39,7 +39,7 @@ final class LiveSheet {
     FightReadout readout(List<TowerBuffState> held, List<Proc> procs, int shotsBegun) {
         FightReadout own = this.content.readout(this.live);
         return new FightReadout(this.conditions(held, procs, shotsBegun, own.conditions()),
-                this.progress(shotsBegun, own.progress()));
+                this.progress(shotsBegun, own.progress()), own.counts());
     }
 
     /**

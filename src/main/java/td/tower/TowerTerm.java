@@ -29,6 +29,8 @@ public enum TowerTerm implements Term {
     TAR_SHELL("Tar Shell", Side.BUFF, "a {} that leaves tar applying {} and {}", PAYLOAD, EffectKind.TARRED, EffectKind.POISON),
     CRYO_SHELL("Cryo", Side.BUFF, "a {} that leaves frost dealing magic damage and applying {}, and {} to an enemy that stays", PAYLOAD, EffectKind.CHILL, EffectKind.FREEZE),
     FLARE("Flare", Side.BUFF, "a Normal shell that also leaves a flare lasting until the wave ends; every enemy that enters it gains {}", EffectKind.REVEALED),
+    MAGAZINE("Magazine", Side.BUFF, "the shells it holds, front first: each firing loads the front ones, and new ones "
+            + "drawn by lot join behind; a kind's share is how many of the shots it is over a long run"),
     BARRAGE("Barrage", Side.BUFF, "the front shells loaded together and fired one after another at one target"),
     CARPET_BOMBING("Carpet Bombing", Side.BUFF, "the front shells loaded together, a Normal between each two, and laid along the path with the middle one on the target"),
     NEST("Nest", Side.BUFF, "the missiles it holds ready: it loads one whenever it has room, so it is full at every "

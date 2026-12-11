@@ -178,7 +178,7 @@ public sealed interface SheetLine {
     }
 
     /**
-     * What a tower holds of something it uses up: its face and name, and under them a bar as long as it holds when full
+     * What a tower holds of something it uses up: its face and name, and beside them a bar as long as it holds when full
      * next to the most any upgrade gives.
      *
      * @param perSecond what it gains a second, below 0 what it loses, which the bar marks off
@@ -194,14 +194,39 @@ public sealed interface SheetLine {
     }
 
     /**
-     * A row of shells, front first, the ones the next firing loads marked; each shell opens what its kind does.
+     * A count a tower holds in places: its face and name, and a cell per place, each it holds in its unit's face.
      *
+     * @param units   the face of each unit it holds, front first
+     * @param places  how many cells, at least as many as it holds
+     * @param fading  how far the last unit it holds is toward going, 0 to 1
+     * @param coming  how far the next unit is toward the first free place, 0 to 1
+     * @param tooltip what hovering it opens
+     */
+    record CountRow(IconFace face, String name, List<IconFace> units, int places, float fading, float coming,
+                    SheetTooltip tooltip) implements SheetLine {
+
+        public CountRow {
+            units = List.copyOf(units);
+        }
+
+        @Override
+        public Optional<InfoSheet> tooltipFor(TooltipKey key) {
+            return this.tooltip.key().equals(key) ? Optional.of(this.tooltip.sheet()) : Optional.empty();
+        }
+    }
+
+    /**
+     * A magazine's face and name, then its shells, front first, the ones the next firing loads marked; each shell opens
+     * what its kind does.
+     *
+     * @param label   what hovering the face and name opens
      * @param slots   the shells, in the order they are sent
      * @param loading how many front shells the next firing sends
      * @param sent    how many shells the magazine has fired so far: the row moves its shells as it rises
      * @param next    what the shell drawn behind the last one may be, beside the row where it joins
      */
-    record MagazineRow(List<MagazineSlot> slots, int loading, long sent, NextShells next) implements SheetLine {
+    record MagazineRow(IconFace face, String name, SheetTooltip label, List<MagazineSlot> slots, int loading, long sent,
+                       NextShells next) implements SheetLine {
 
         public MagazineRow {
             slots = List.copyOf(slots);
@@ -209,8 +234,8 @@ public sealed interface SheetLine {
 
         @Override
         public Optional<InfoSheet> tooltipFor(TooltipKey key) {
-            return Stream.concat(this.slots.stream().flatMap(slot -> slot.tooltip().stream()),
-                            this.next.tooltip().stream())
+            return Stream.of(Stream.of(this.label), this.slots.stream().flatMap(slot -> slot.tooltip().stream()),
+                            this.next.tooltip().stream()).flatMap(tooltips -> tooltips)
                     .filter(tooltip -> tooltip.key().equals(key)).map(SheetTooltip::sheet).findFirst();
         }
     }

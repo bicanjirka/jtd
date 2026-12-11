@@ -221,17 +221,25 @@ class SniperTowerTest {
     }
 
     @Test
-    void steadyAimShowsItsStacksAndTheTimeToItsNextFade() {
+    void steadyAimShowsItsStacksInTheirPlacesAndTheTimeToItsNextFade() {
         ComposedTower<SniperTower> tower = this.sniperBuying(FOCUS);
         FakeEnemyMob target = this.onlyTarget();
         this.fireShots(tower, target, 3);
 
-        TowerBuffState aim = tower.liveReadout().conditions().stream().filter(state -> state.term() == TowerTerm.STEADY_AIM)
+        HeldCount aim = tower.liveReadout().counts().stream().filter(count -> count.state().term() == TowerTerm.STEADY_AIM)
                 .findFirst().orElseThrow();
 
-        assertThat(aim.stacks()).isEqualTo(tower.kind().steadyAimStacks());
-        assertThat(aim.clockTicks()).isEqualTo(AimFocus.STACK_TICKS);
-        assertThat(aim.remainingTicks().orElseThrow()).isLessThanOrEqualTo(AimFocus.STACK_TICKS);
+        assertThat(aim.units()).hasSize(tower.kind().steadyAimStacks()).containsOnly(TowerTerm.STEADY_AIM);
+        assertThat(aim.places()).isEqualTo(5);
+        assertThat(aim.state().clockTicks()).isEqualTo(AimFocus.STACK_TICKS);
+        assertThat(aim.state().remainingTicks().orElseThrow()).isLessThanOrEqualTo(AimFocus.STACK_TICKS);
+    }
+
+    @Test
+    void aSniperWithoutTheFocusHoldsNoCount() {
+        ComposedTower<SniperTower> tower = this.sniperBuying();
+
+        assertThat(tower.liveReadout().counts()).isEmpty();
     }
 
 

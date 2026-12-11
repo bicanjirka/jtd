@@ -15,6 +15,7 @@ import td.stat.StatModifiers;
 import td.term.TermNumbers;
 import td.term.TermText;
 import td.tower.ComposedTower;
+import td.tower.HeldCount;
 import td.tower.NodeProgress;
 import td.tower.Tower;
 import td.tower.TowerBuffState;
@@ -214,14 +215,19 @@ class TowerSheetTextTest {
     }
 
     @Test
-    void steadyAimShowsItsStacksAsABuff() {
+    void aCountShowsACellPerPlaceItsHeldUnitsInTheirFacesFrontFirstAndItsHoverHowManyOfHowMany() {
         Tower sniper = this.place(TowerFactory.Type.SNIPER, 0, 0);
-        TowerBuffState aim = TowerBuffState.of(TowerTerm.STEADY_AIM, TermText.of("more crit")).withStacks(3)
-                .withClock(40, 60);
+        HeldCount count = HeldCount.of(TowerBuffState.of(TowerTerm.NEST, TermText.of("ready")),
+                List.of(TowerTerm.HOLLOW_POINT, TowerTerm.SILVER_ROUND), 4);
 
-        InfoSheet sheet = TowerSheetText.status(sniper.inspect().withConditions(List.of(aim)));
+        InfoSheet sheet = TowerSheetText.status(sniper.inspect().withCounts(List.of(count)));
 
-        assertThat(iconRow(sheet, "Buffs").icons()).extracting(icon -> icon.face().corner()).containsExactly("3");
+        SheetLine.CountRow row = sheet.lines().stream().filter(SheetLine.CountRow.class::isInstance)
+                .map(SheetLine.CountRow.class::cast).findFirst().orElseThrow();
+        assertThat(row.places()).isEqualTo(4);
+        assertThat(row.units()).containsExactly(TermLooks.faceOf(TowerTerm.HOLLOW_POINT),
+                TermLooks.faceOf(TowerTerm.SILVER_ROUND));
+        assertThat(row(row.tooltip().sheet(), "Holds").value()).isEqualTo("2 / 4");
     }
 
     @Test
@@ -284,7 +290,7 @@ class TowerSheetTextTest {
     }
 
     @Test
-    void aMortarsPaneShowsItsShellsFrontFirstThenARowPerKindWithItsShareBothOpeningThatKindsSheet() {
+    void aMortarsPaneShowsItsShellsFrontFirstAndItsLabelARowPerKindWithItsShareBothOpeningThatKindsSheet() {
         Tower mortar = this.mortarOwning(TAR);
         MortarTower.loadMagazine(mortar, MagazineFixtures.frontedBy(ShellKind.TAR, ShellKind.HEAVY));
 
@@ -297,8 +303,8 @@ class TowerSheetTextTest {
         assertThat(row.slots()).hasSize(view.shells().size()).extracting(SheetLine.MagazineSlot::shell)
                 .startsWith(LoadedShell.TAR, LoadedShell.HEAVY);
         assertThat(row.loading()).isEqualTo(1);
-        List<Row> kinds = lines.subList(lines.indexOf(row) + 1, lines.indexOf(row) + 4).stream()
-                .map(Row.class::cast).toList();
+        List<Row> kinds = row.label().sheet().lines().stream().filter(Row.class::isInstance).map(Row.class::cast)
+                .toList();
         assertThat(kinds).extracting(Row::label).containsExactly(ShellKind.NORMAL.title(), ShellKind.HEAVY.title(),
                 ShellKind.TAR.title());
         assertThat(kinds.get(2).value()).isEqualTo(TermNumbers.percent(view.chances().get(ShellKind.TAR)));

@@ -92,7 +92,7 @@ public final class TooltipPanel extends JPanel {
         this.pane.show(shown, this.renderer, inner);
         View root = this.pane.getUI().getRootView(this.pane);
         int natural = (int) Math.ceil(root.getPreferredSpan(View.X_AXIS));
-        boolean aligned = shown.lines().stream().anyMatch(TooltipPanel::alignsAValue);
+        boolean aligned = shown.lines().stream().anyMatch(AlignedValueLines::alignsAValue);
         int width = Math.min(inner, Math.max(natural + (aligned ? VALUE_GAP : TEXT_SLACK), 1));
         if (width < inner) {
             this.pane.setSize(width, 1);
@@ -104,27 +104,6 @@ public final class TooltipPanel extends JPanel {
         this.setSize(new Dimension(width + insets.left + insets.right, preferred.height + insets.top + insets.bottom));
         this.revalidate();
         this.repaint();
-    }
-
-    /** Whether {@code line} puts a value against the right edge, where a width cut to the text would butt it on its label. */
-    private static boolean alignsAValue(SheetLine line) {
-        return switch (line) {
-            case SheetLine.EnemyHeader header -> !header.rank().isEmpty();
-            case SheetLine.TowerHeader header -> !header.value().isEmpty();
-            case SheetLine.Title title -> !title.value().isEmpty();
-            case SheetLine.IconTitle title -> !title.value().isEmpty();
-            case SheetLine.Row row -> !row.value().isEmpty();
-            case SheetLine.HealthBar bar -> false;
-            case SheetLine.StatTitle title -> false;
-            case SheetLine.Prose prose -> false;
-            case SheetLine.IconRow row -> false;
-            case SheetLine.AbilityRow ability -> false;
-            case SheetLine.FillRow fill -> false;
-            case SheetLine.MagazineRow magazine -> false;
-            case SheetLine.Sentence sentence -> false;
-            case SheetLine.Divider divider -> false;
-            case SheetLine.Gap gap -> false;
-        };
     }
 
     @Override
