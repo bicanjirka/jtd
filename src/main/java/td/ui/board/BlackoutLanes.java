@@ -31,7 +31,6 @@ import java.util.OptionalInt;
  */
 final class BlackoutLanes {
 
-    private static final EnemyMobVisitor<DefinedEnemyMob> AS_DEFINED = mob -> mob;
     /** How much of the lanes' light is out in each phase. */
     private static final float[] OUT = {0.8f, 0.6f, 0.35f, 0f};
     private static final int EASE_TICKS = MomentLength.SLOW.ticks();
@@ -54,7 +53,7 @@ final class BlackoutLanes {
     BlackoutLanes(LoadedLevel level, EnemyMob[] enemies, int gameTime, double interpolationAlpha) {
         this.level = level;
         this.enemies = enemies;
-        this.bosses = Arrays.stream(enemies).map(mob -> mob.accept(AS_DEFINED))
+        this.bosses = Arrays.stream(enemies).map(mob -> mob.accept(EnemyMobVisitor.AS_DEFINED))
                 .filter(mob -> mob.definition().archetype() == BodyArchetype.BLACKOUT).toList();
         this.gameTime = gameTime;
         this.into = (float) interpolationAlpha;
@@ -114,7 +113,7 @@ final class BlackoutLanes {
                     fronts.add(new Front(BlackoutBossDraw.HOST_LIGHT, new Vec2(boss.getX(), boss.getY()), since));
                 }
             } else {
-                boss.appearance().signals().last().filter(sent -> sent.abroad() && this.gameTime - sent.tick() < RUN_TICKS)
+                boss.appearance().mechanic(MobSignals.class).flatMap(MobSignals::last).filter(sent -> sent.abroad() && this.gameTime - sent.tick() < RUN_TICKS)
                         .ifPresent(sent -> fronts.add(new Front(sent.arm(), sent.from(), this.gameTime - sent.tick() + this.into)));
             }
         }
@@ -135,8 +134,8 @@ final class BlackoutLanes {
     List<PlacedDraw> signals() {
         List<PlacedDraw> draws = new ArrayList<>();
         this.fronts().forEach(front -> draws.add(this.pulse(front)));
-        this.bosses.stream().filter(boss -> !boss.isDead()).forEach(boss -> boss.appearance().signals().last()
-                .ifPresent(sent -> this.addTouches(draws, boss, sent)));
+        this.bosses.stream().filter(boss -> !boss.isDead()).forEach(boss -> boss.appearance().mechanic(MobSignals.class)
+                .flatMap(MobSignals::last).ifPresent(sent -> this.addTouches(draws, boss, sent)));
         return draws;
     }
 

@@ -24,7 +24,7 @@ import td.enemy.HealthThresholdTrigger;
 import td.enemy.IdentifiedAbility;
 import td.enemy.ImmunityTrait;
 import td.enemy.LeaveZoneAction;
-import td.enemy.OnDodgeTrigger;
+import td.enemy.MomentTrigger;
 import td.enemy.OnFirstDamageTakenTrigger;
 import td.enemy.PeriodicTrigger;
 import td.enemy.Phases;
@@ -72,7 +72,7 @@ final class RiftLevel {
                     .withArchetype(BodyArchetype.MIRAGE)
                     .withDescription("Nimble, and never quite where the shot went.")
                     .withAdditionalAbilities(List.of(IdentifiedAbility.named("mirror", new Ability(AbilityTerm.MIRROR_IMAGE,
-                            new OnDodgeTrigger(), new SpawnEnemiesAction("mirrorImage",
+                            MomentTrigger.dodges(), new SpawnEnemiesAction("mirrorImage",
                                     new AbilitySpawnShape(1, 0.8f, 1f, 0f, 0.0), false)).withCooldown(20)))));
 
     /** A Courier whose first wound lays haste ground under everything behind it, so the first hit had better kill. */

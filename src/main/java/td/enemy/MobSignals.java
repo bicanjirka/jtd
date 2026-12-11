@@ -2,25 +2,27 @@ package td.enemy;
 
 import td.path.Vec2;
 import td.util.ThreadConfined;
+import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 
 /**
- * The signals of one mob whose ability sends {@link SignalAction} ones: whose turn it is, the last one sent, and where
+ * The signals of one mob: whose turn it is, the last one sent, and where
  * each arm it lost fell. A turn is taken as the cast is called for, so a signal whose cast is broken does not come later.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class MobSignals {
+public final class MobSignals implements MobMechanic {
 
-    private final Optional<SignalAction> rule;
+    private final SignalRule rule;
     private final List<LostArm> lost = new ArrayList<>();
 
-    private int turn = -1;
+    private OptionalInt turn = OptionalInt.empty();
     private Optional<Sent> last = Optional.empty();
 
-    private MobSignals(Optional<SignalAction> rule) {
+    MobSignals(SignalRule rule) {
         this.rule = rule;
     }
 
@@ -32,47 +34,36 @@ public final class MobSignals {
     public record LostArm(double x, double y, int tick) {
     }
 
-    /** The signals a mob of {@code abilities} sends: those one of them does, if any. */
-    static MobSignals of(List<Ability> abilities) {
-        return new MobSignals(abilities.stream().map(Ability::action).filter(SignalAction.class::isInstance)
-                .map(SignalAction.class::cast).findFirst());
-    }
-
-    /** Once per tick of {@code mob}, before its abilities. */
-    void follow(DefinedEnemyMob mob, int gameTime) {
-        if (this.rule.isEmpty()) {
-            return;
-        }
-        int gone = this.rule.get().firstLeft(mob.appearance().phase().reached());
+    @Override
+    public void follow(DefinedEnemyMob mob, GameWorld world, int gameTime) {
+        int gone = this.rule.firstLeft(mob.stats().phase());
         while (this.lost.size() < gone) {
             this.lost.add(new LostArm(mob.getX(), mob.getY(), gameTime));
         }
     }
 
-    /** A cast of {@code action} is called for: where it signals, the next arm takes its turn. */
-    void calledFor(AbilityAction action) {
-        if (action.signals()) {
-            this.turn = this.next();
-        }
+    /** A cast of a signal is called for: the next arm takes its turn. */
+    void takeTurn() {
+        this.turn = OptionalInt.of(this.next());
     }
 
-    /** {@code caster} sends {@code signal} through {@code actions}, with the arm whose turn it is unless it lost that. */
-    void send(SignalAction signal, AbilityActions actions, DefinedEnemyMob caster, int gameTime) {
-        if (this.turn < this.lost.size()) {
-            return;
-        }
-        AbilityExecutor.execute(signal.arms().get(this.turn), actions);
-        this.last = Optional.of(new Sent(this.turn, new Vec2(caster.getX(), caster.getY()), gameTime, !caster.inDaylight()));
+    /** A signal is sent by {@code cast}, with the arm whose turn it is unless its mob lost that. */
+    void send(MobAbilityContext cast) {
+        this.turn.stream().filter(arm -> arm >= this.lost.size()).forEach(arm -> {
+            DefinedEnemyMob caster = cast.caster();
+            AbilityExecutor.execute(this.rule.arms().get(arm), cast);
+            this.last = Optional.of(new Sent(arm, new Vec2(caster.getX(), caster.getY()), cast.gameTime(), !caster.inDaylight()));
+        });
     }
 
-    /** The arm whose turn it is, its cast running or its signal sent last; -1 before the first. */
-    public int turn() {
+    /** The arm whose turn it is, its cast running or its signal sent last; empty before the first. */
+    public OptionalInt turn() {
         return this.turn;
     }
 
-    /** The arm that signals next once {@link #turn} has, 0 for one that signals not at all. */
+    /** The arm that signals next once {@link #turn} has. */
     public int next() {
-        return this.rule.map(signal -> signal.after(this.turn, this.lost.size())).orElse(0);
+        return this.rule.after(this.turn, this.lost.size());
     }
 
     /** The last signal it sent. */

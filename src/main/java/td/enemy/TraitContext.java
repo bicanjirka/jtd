@@ -35,34 +35,4 @@ public record TraitContext(float healthFraction, int alliesNearby, int alliesOnB
         this(healthFraction, alliesNearby, alliesOnBoard, critsSurvived, 0, Set.of(), Farmed.nothing(), 0,
                 healthFraction, false);
     }
-
-    public TraitContext withEffects(Set<EffectKind> kinds) {
-        return new TraitContext(this.healthFraction, this.alliesNearby, this.alliesOnBoard, this.critsSurvived,
-                this.phase, kinds, this.farmed, this.calledFallen, this.healthLowest, this.onTrail);
-    }
-
-    public TraitContext withPhase(int reached) {
-        return new TraitContext(this.healthFraction, this.alliesNearby, this.alliesOnBoard, this.critsSurvived, reached,
-                this.effects, this.farmed, this.calledFallen, this.healthLowest, this.onTrail);
-    }
-
-    public TraitContext withFarmed(Farmed gathered) {
-        return new TraitContext(this.healthFraction, this.alliesNearby, this.alliesOnBoard, this.critsSurvived,
-                this.phase, this.effects, gathered, this.calledFallen, this.healthLowest, this.onTrail);
-    }
-
-    public TraitContext withCalledFallen(int killed) {
-        return new TraitContext(this.healthFraction, this.alliesNearby, this.alliesOnBoard, this.critsSurvived,
-                this.phase, this.effects, this.farmed, killed, this.healthLowest, this.onTrail);
-    }
-
-    public TraitContext withLowest(float share) {
-        return new TraitContext(this.healthFraction, this.alliesNearby, this.alliesOnBoard, this.critsSurvived,
-                this.phase, this.effects, this.farmed, this.calledFallen, share, this.onTrail);
-    }
-
-    public TraitContext withOnTrail(boolean onIt) {
-        return new TraitContext(this.healthFraction, this.alliesNearby, this.alliesOnBoard, this.critsSurvived,
-                this.phase, this.effects, this.farmed, this.calledFallen, this.healthLowest, onIt);
-    }
 }

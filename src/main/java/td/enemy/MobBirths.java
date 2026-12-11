@@ -50,19 +50,18 @@ final class MobBirths {
     private static void sendInPlace(DefinedEnemyMob caster, SendInPlaceAction sending, GameWorld world, int gameTime) {
         List<DefinedEnemyMob> others = AbilitySpawnFactory.inPlace(world, caster, sending, gameTime);
         others.forEach(world.enemies()::addBorn);
-        caster.appearance().errand().begin(others, new ShieldedHomecoming(sending.shieldShare()));
+        caster.life().sendsInPlace(others, new ShieldedHomecoming(sending.shieldShare()));
         passObservationOn(caster, others, false, world);
     }
 
     /** Nothing rises from one that haunts no stretch. */
     private static void haunt(DefinedEnemyMob caster, HauntAction haunt, GameWorld world, int gameTime) {
-        if (caster.abilities().haunt().stretches().isEmpty()) {
-            return;
-        }
-        List<DefinedEnemyMob> risen = AbilitySpawnFactory.haunt(world, caster, haunt, gameTime);
-        risen.forEach(world.enemies()::addBorn);
-        caster.appearance().errand().begin(risen, new LeakedHomecoming(haunt.healPerLeak()));
-        passObservationOn(caster, risen, false, world);
+        caster.mechanics().find(MobHaunt.class).filter(haunted -> !haunted.stretches().isEmpty()).ifPresent(haunted -> {
+            List<DefinedEnemyMob> risen = AbilitySpawnFactory.haunt(world, caster, haunted, haunt, gameTime);
+            risen.forEach(world.enemies()::addBorn);
+            caster.life().sendsInPlace(risen, new LeakedHomecoming(haunt.healPerLeak()));
+            passObservationOn(caster, risen, false, world);
+        });
     }
 
     private static void squad(DefinedEnemyMob caster, SquadAction squad, GameWorld world) {

@@ -1,6 +1,7 @@
 package td.enemy;
 
 import td.effect.EffectKind;
+import td.enemy.MobMoments.Moment;
 
 import java.util.OptionalInt;
 
@@ -19,8 +20,6 @@ public final class AbilityEvaluator {
             case HealthThresholdTrigger t -> fireHealthThreshold(t, state, context);
             case OnDeathTrigger ignored -> fireOnDeath(state, context);
             case TimeSinceLastHitTrigger t -> fireTimeSinceLastHit(t, state, context);
-            case OnCriticalHitTakenTrigger ignored -> context.justTookCriticalHit();
-            case OnDodgeTrigger ignored -> context.justDodged();
             case OnFirstDamageTakenTrigger ignored -> fireOnFirstDamageTaken(state, context);
             case KinFallenTrigger t -> fireKinFallen(t, state, context);
             case OnFreezeTrigger ignored -> context.justGained(EffectKind.FREEZE);
@@ -28,20 +27,13 @@ public final class AbilityEvaluator {
             case KinFallenNearbyTrigger t -> fireKinFallenNearby(t, state, context);
             case PhaseBeganTrigger t -> firePhaseBegan(t, state, context);
             case ShieldBrokenTrigger t -> context.brokenShieldPhase().equals(OptionalInt.of(t.phase()));
-            case CandlesLitTrigger t -> context.justLitItsCandles() && context.phaseReached() >= t.fromPhase();
-            case ShadowCaughtTrigger ignored -> context.justCaughtItsShadow();
-            case CrossingTrigger t -> context.phaseReached() >= t.firstPhase() && switch (t.side()) {
-                case HALF_WAY -> context.justCameHalfWay();
-                case LEAVES -> context.justLeft();
-                case COMES_BACK -> context.justCameBack();
-            };
+            case MomentTrigger t -> context.just(t.moment());
         };
     }
 
     private static boolean firePeriodic(PeriodicTrigger trigger, AbilityState state, CasterStanding context) {
         float health = context.healthFraction();
-        if (health < trigger.minHealthFraction() || health > trigger.maxHealthFraction()
-                || !trigger.runsIn(context.phaseReached())) {
+        if (health < trigger.minHealthFraction() || health > trigger.maxHealthFraction()) {
             return false;
         }
         state.tickDown();
@@ -75,13 +67,10 @@ public final class AbilityEvaluator {
     }
 
     private static boolean firePhaseBegan(PhaseBeganTrigger trigger, AbilityState state, CasterStanding context) {
-        if (state.isFired() || context.phaseReached() < trigger.phase() + state.answered()) {
+        if (state.isFired() || context.phaseReached() < trigger.phase()) {
             return false;
         }
-        state.answer();
-        if (!trigger.eachAfter()) {
-            state.markFired();
-        }
+        state.markFired();
         return true;
     }
 
@@ -95,7 +84,7 @@ public final class AbilityEvaluator {
 
     /** Fires once, the tick the first hit is observed. */
     private static boolean fireOnFirstDamageTaken(AbilityState state, AbilityContext context) {
-        if (state.isFired() || !context.justTookDamage()) {
+        if (state.isFired() || !context.just(Moment.DAMAGE_TAKEN)) {
             return false;
         }
         state.markFired();

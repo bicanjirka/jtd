@@ -1,6 +1,8 @@
 package td.enemy;
 
 import td.damage.DamageMix;
+import td.damage.DamageUnits;
+import td.effect.EffectKind;
 import td.enemy.EnemyInspection.Fate;
 import td.enemy.MobMoments.Moment;
 import td.util.ThreadConfined;
@@ -22,7 +24,6 @@ final class MobLife {
     private final MobMoments moments;
     private final MobPhase phase;
     private final MobFight fight;
-    private final MobErrand errand;
     private final MobHealth health;
 
     private Stage stage;
@@ -32,20 +33,22 @@ final class MobLife {
     private int delay;
     private long entryOrdinal;
     private int ticksLived;
+    /** Counts from spawn, so a fresh mob does not trivially satisfy an idle threshold. */
+    private int ticksSinceLastHit;
     private int ticksOnBoard;
     /** The piece of its course it has last been on the board on. */
     private int pieceOnBoard;
-    private int tenthsLost;
+    private MobErrand errand = MobErrand.none();
 
-    MobLife(long id, EnemyDefinition definition, SpawnParameters spawn, EnemyRoster roster, MobMoments moments, MobHealth health) {
+    MobLife(long id, EnemyDefinition definition, SpawnParameters spawn, EnemyRoster roster, MobMoments moments,
+            int healthPoints) {
         this.roster = roster;
         this.id = id;
         this.caller = spawn.caller();
         this.moments = moments;
-        this.health = health;
-        this.phase = new MobPhase(definition.phases(), health, moments, spawn.split().map(SplitBirth::phase).orElse(0));
+        this.health = new MobHealth(DamageUnits.ofPoints(healthPoints));
+        this.phase = new MobPhase(definition.fight().phases(), this.health, moments, spawn.split().map(SplitBirth::phase).orElse(0));
         this.fight = MobFight.of(id, definition, spawn, roster);
-        this.errand = MobErrand.of(definition.abilities());
         this.delay = spawn.delayTicks();
         // From the rounded tick count, not the slot position: a fractional delay can round to zero
         // ticks, and an inactive mob with no delay to count down would never activate.
@@ -63,19 +66,25 @@ final class MobLife {
         if (this.onBoard) {
             this.pieceOnBoard = piece;
         }
-        int lost = HurtMarksTrait.passedAt(this.health.lowest());
-        if (lost > this.tenthsLost) {
-            this.tenthsLost = lost;
-            this.moments.record(Moment.TENTH_LOST, gameTime);
-        }
-        return this.phase.follow(gameTime, this.ticksOnBoard, this.called(), this.pieceOnBoard);
+        return this.phase.isFight() && this.phase.follow(gameTime, this.ticksOnBoard, this.called(), this.pieceOnBoard);
     }
 
-    /** Once per live tick, after its {@code abilities}: the game stands still for its phase, once it is not {@code inIce}. */
-    void standStill(PhaseTurn turn, MobAbilities abilities, boolean inIce) {
-        if (this.phase.owesTurn() && !inIce && !abilities.waitsToBegin(this.phase.reached())) {
+    /**
+     * Once per live tick, after the abilities of {@code mob}, whose life this is: its fight follows the shields on it, and
+     * the game stands still for its phase, once it is out of ice, by {@code turn}.
+     */
+    void fightOn(DefinedEnemyMob mob, PhaseTurn turn, int gameTime) {
+        if (!this.phase.isFight()) {
+            return;
+        }
+        this.phase.followShields(mob.hasEffect(EffectKind.SHIELD), this.moments.isNow(Moment.SHIELD_BROKEN, gameTime));
+        if (this.phase.owesTurn() && !mob.hasEffect(EffectKind.FREEZE) && !mob.abilities().waitsToBegin(this.phase.reached())) {
             this.phase.standStill(turn);
         }
+    }
+
+    MobHealth health() {
+        return this.health;
     }
 
     /** Once per tick it is dead and listed; {@code now} on the one that shows it died, when a fight that ends with it takes {@code turn}. */
@@ -85,11 +94,6 @@ final class MobLife {
         } else if (this.fate == Fate.KILLED && !this.fight.goesOn()) {
             this.phase.fell(turn);
         }
-    }
-
-    /** How many tenths of its health it has ever lost. */
-    int tenthsLost() {
-        return this.tenthsLost;
     }
 
     /** What became of the bodies it called. */
@@ -114,7 +118,25 @@ final class MobLife {
 
     /** Whether {@code mob}, whose life this is, is away through this tick. */
     boolean keepsAway(DefinedEnemyMob mob, int gameTime) {
-        return this.errand.keepsAway(mob, this.roster, gameTime);
+        if (!this.errand.isAway()) {
+            return false;
+        }
+        MobErrand before = this.errand;
+        this.errand = before.aTickLater(this.roster);
+        if (!this.errand.isAway()) {
+            before.comeBack(mob, gameTime);
+        }
+        return this.errand.isAway();
+    }
+
+    /** {@code others} were sent in its place, as {@link MobErrand#sending} says. */
+    void sendsInPlace(List<DefinedEnemyMob> others, Homecoming back) {
+        this.errand = MobErrand.sending(others, back);
+    }
+
+    /** It steps off the board for {@code ticks}. */
+    void stepsOff(int ticks) {
+        this.errand = this.errand.steppingOff(ticks);
     }
 
     /** The damage that has reached its health. */
@@ -167,10 +189,20 @@ final class MobLife {
     void liveTick(boolean nowOnBoard) {
         this.onBoard = nowOnBoard;
         this.ticksLived++;
+        this.ticksSinceLastHit = Math.min(this.ticksSinceLastHit, Integer.MAX_VALUE - 1) + 1;
         this.ticksOnBoard += nowOnBoard ? 1 : 0;
         if (this.ticksLived % MobHealth.SAMPLE_TICKS == 0) {
             this.health.record();
         }
+    }
+
+    /** A hit that it did not dodge came to it. */
+    void hit() {
+        this.ticksSinceLastHit = 0;
+    }
+
+    int ticksSinceLastHit() {
+        return this.ticksSinceLastHit;
     }
 
     /** {@code walk} died to damage: the roster pays its bounty and its score, and the fade starts. */

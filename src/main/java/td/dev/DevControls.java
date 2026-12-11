@@ -40,8 +40,6 @@ import java.util.stream.IntStream;
  */
 public final class DevControls {
 
-    private static final EnemyMobVisitor<DefinedEnemyMob> AS_DEFINED = mob -> mob;
-
     private final GameWorld world;
     private final Supplier<CellHighlight> highlight;
     /** The panel as an attacker: what its effects deal is periodic, so it never crits or spends a mark. */
@@ -156,7 +154,7 @@ public final class DevControls {
             for (EnemyMob mob : wave.spawn()) {
                 this.world.enemies().add(mob);
                 if (observed) {
-                    this.world.enemyObservation().observe(mob.accept(AS_DEFINED), "spawn-box");
+                    this.world.enemyObservation().observe(mob.accept(EnemyMobVisitor.AS_DEFINED), "spawn-box");
                 }
             }
         }));
@@ -179,7 +177,7 @@ public final class DevControls {
     public void clearAll() {
         this.pending.add(() -> {
             for (EnemyMob mob : this.world.enemies().getEnemies()) {
-                this.world.enemyObservation().end(mob.accept(AS_DEFINED), "removed");
+                this.world.enemyObservation().end(mob.accept(EnemyMobVisitor.AS_DEFINED), "removed");
             }
             this.world.enemies().clear();
         });
@@ -316,7 +314,7 @@ public final class DevControls {
 
     /** Game-loop thread only: the enemy selection belongs to it. */
     private Optional<DefinedEnemyMob> selectedEnemy() {
-        return this.world.enemySelection().selectedAlive().map(mob -> mob.accept(AS_DEFINED));
+        return this.world.enemySelection().selectedAlive().map(mob -> mob.accept(EnemyMobVisitor.AS_DEFINED));
     }
 
     private DevSelection currentSelection() {

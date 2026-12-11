@@ -20,9 +20,4 @@ public record SendInPlaceAction(SpawnEnemiesAction sent, float apartCells, float
     public String definitionId() {
         return this.sent.definitionId();
     }
-
-    @Override
-    public boolean sendsInPlace() {
-        return true;
-    }
 }

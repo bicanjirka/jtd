@@ -4,6 +4,10 @@ package td.effect;
 public enum EffectTag {
     /** Stops the enemy where it stands and keeps it from casting. */
     STOPS,
+    /** Keeps the enemy from casting, and nothing else. */
+    STOPS_CASTS,
+    /** Takes no stat from its carrier but speed. */
+    ONLY_SLOWS,
     /** Not renewed while it holds: one renewed before it ended would never end. */
     NOT_RENEWED,
     /** Its slow is a ceiling on speed against base, not a share of the speed it finds. */

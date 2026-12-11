@@ -69,8 +69,8 @@ class HauntTest {
         hurt(boss, ENOUGH * HEALTH - 1);
         this.walkAStretch();
 
-        assertThat(boss.appearance().haunt().mark(0)).isEqualTo(MobHaunt.Mark.CLEAR);
-        assertThat(boss.appearance().haunt().mark(1)).isEqualTo(MobHaunt.Mark.MISTY);
+        assertThat(haunt(boss).mark(0)).isEqualTo(MobHaunt.Mark.CLEAR);
+        assertThat(haunt(boss).mark(1)).isEqualTo(MobHaunt.Mark.MISTY);
         assertThat(DamageUnits.inPoints(boss.getHealth() - before))
                 .isCloseTo((float) HEALTH / STRETCHES - ENOUGH * HEALTH + 1, offset(0.1f));
     }
@@ -83,7 +83,7 @@ class HauntTest {
         this.walkAStretch();
 
         assertThat(boss.getHealth()).isEqualTo(DamageUnits.ofPoints(HEALTH * (1 - ENOUGH)));
-        assertThat(boss.appearance().haunt().mark(0)).isEqualTo(MobHaunt.Mark.CLEAR);
+        assertThat(haunt(boss).mark(0)).isEqualTo(MobHaunt.Mark.CLEAR);
     }
 
     @Test
@@ -104,9 +104,9 @@ class HauntTest {
     void oneRisesOnEveryCellOfItsMistAndOneWhereItStandsEachOnTheLaneItRoseOn() {
         DefinedEnemyMob boss = this.boss(MOST);
         this.walkToTheRising(boss);
-        List<HauntedStretch> misty = boss.appearance().haunt().stretches().subList(0, STRETCHES - 1);
+        List<HauntedStretch> misty = haunt(boss).stretches().subList(0, STRETCHES - 1);
 
-        List<DefinedEnemyMob> risen = boss.appearance().calledBodies();
+        List<DefinedEnemyMob> risen = boss.life().calledBodies();
 
         assertThat(risen).hasSize((STRETCHES - 1) * CELLS + 1);
         assertThat(risen).allMatch(body -> body.getMaxHealthPoints() == Math.round(SHADE_SHARE * HEALTH) && body.credits() == 0);
@@ -122,9 +122,9 @@ class HauntTest {
     void noMoreRiseThanMayAndTheOldestMistFirst() {
         DefinedEnemyMob boss = this.boss(CELLS + 1);
         this.walkToTheRising(boss);
-        HauntedStretch first = boss.appearance().haunt().stretches().getFirst();
+        HauntedStretch first = haunt(boss).stretches().getFirst();
 
-        List<DefinedEnemyMob> risen = boss.appearance().calledBodies();
+        List<DefinedEnemyMob> risen = boss.life().calledBodies();
 
         assertThat(risen).hasSize(CELLS + 2);
         assertThat(risen.subList(0, CELLS)).allMatch(body -> body.pathIndex() == first.lane()
@@ -137,7 +137,7 @@ class HauntTest {
         this.walkToTheRising(boss);
         double leftAt = boss.getX();
         int lives = this.world.economy().state().lives();
-        List<DefinedEnemyMob> risen = boss.appearance().calledBodies();
+        List<DefinedEnemyMob> risen = boss.life().calledBodies();
         DefinedEnemyMob furthest = risen.stream().min(Comparator.comparingDouble(DefinedEnemyMob::distanceToExit)).orElseThrow();
         risen.stream().filter(body -> body != furthest).forEach(body -> hurt(body, HEALTH));
         int before = boss.getHealth();
@@ -149,7 +149,7 @@ class HauntTest {
         assertThat(boss.validTarget()).isTrue();
         assertThat(boss.getX()).isCloseTo(leftAt, offset(2.0 * SPEED));
         assertThat(boss.getHealth() - before).isEqualTo(DamageUnits.ofPoints(HEALTH * HEAL_PER_LEAK));
-        assertThat(boss.appearance().phase().reached()).isEqualTo(2);
+        assertThat(boss.life().phase().reached()).isEqualTo(2);
     }
 
     @Test
@@ -189,6 +189,10 @@ class HauntTest {
         return stretch.ground().lane().totalLength();
     }
 
+    private static MobHaunt haunt(DefinedEnemyMob boss) {
+        return boss.mechanics().find(MobHaunt.class).orElseThrow();
+    }
+
     private static void hurt(DefinedEnemyMob mob, float points) {
         mob.doDamage(Damage.physical(DamageUnits.ofPoints(points)));
     }
@@ -198,13 +202,13 @@ class HauntTest {
         DefinedEnemyMob boss = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("boss").withHealthAndPrice(HEALTH, 1)
                 .withBaseSpeed(SPEED).withWay(Way.haunting(CELLS, GONE))
                 .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(0.333f, BoardMood.calm()).thenOnceCalledGone(BoardMood.calm()))
+                .withMechanics(List.of(new HauntRule(ENOUGH)))
                 .withAbilities(List.of(
-                        new Ability(AbilityTerm.MIST, CrossingTrigger.leaves(), new MistAction(ENOUGH)),
                         new Ability(AbilityTerm.HAUNTING, new PhaseBeganTrigger(1),
                                 HauntAction.of("riser", Rank.GRUNT, most).withEach(SHADE_SHARE, HEAL_PER_LEAK)),
-                        new Ability(AbilityTerm.VEIL, CrossingTrigger.comesBack(),
+                        new Ability(AbilityTerm.VEIL, MomentTrigger.comesBack(),
                                 new ApplyEffectAction(InvisibleTemplate.untilLifted(), new SelfTarget())),
-                        new Ability(AbilityTerm.VEIL, CrossingTrigger.halfWay(),
+                        new Ability(AbilityTerm.VEIL, MomentTrigger.halfWay(),
                                 new CleanseAction(new SelfTarget(), Cleanse.invisibility())))));
         this.tick(GONE);
         return boss;

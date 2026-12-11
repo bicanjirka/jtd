@@ -1,7 +1,7 @@
 package td.ui.render;
 
 /**
- * What the Grandmaster's order has been hurt with, as its squares show it.
+ * What those sent in an enemy's place have been hurt with, as squares show it.
  *
  * @param filled   the share of its squares that have taken the colour of some damage, 0 to 1
  * @param physical the share of those that physical damage coloured, the rest being magic's

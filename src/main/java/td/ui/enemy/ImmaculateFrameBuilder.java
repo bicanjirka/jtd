@@ -3,6 +3,7 @@ package td.ui.enemy;
 import td.effect.EffectKind;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.MobMoments.Moment;
+import td.enemy.MobPurges;
 import td.enemy.MobPurges.Purge;
 import td.ui.paint.Easing;
 import td.ui.paint.MomentLength;
@@ -108,7 +109,7 @@ final class ImmaculateFrameBuilder implements BossBody {
     /** The petals it has shed in this fight: those still flying, or those that lie. */
     private static List<Loose> shed(BossFight fight, boolean inAir) {
         List<Loose> loose = new ArrayList<>();
-        for (Purge purge : fight.mob().appearance().purges().all()) {
+        for (Purge purge : purges(fight.mob())) {
             float flown = (fight.gameTime() - purge.tick() + fight.into()) / FLIES_TICKS;
             if (flown < 1f == inAir) {
                 for (int i = 0; i < purge.lifted().size(); i++) {
@@ -162,7 +163,7 @@ final class ImmaculateFrameBuilder implements BossBody {
         float way = home * home * home;
         float high = cell * HOP_CELLS * (float) Math.sin(Math.PI * home);
         List<Loose> loose = new ArrayList<>();
-        for (Purge purge : fight.mob().appearance().purges().all()) {
+        for (Purge purge : purges(fight.mob())) {
             for (int i = 0; i < purge.lifted().size(); i++) {
                 Loose lay = shed(purge, i, 1f, cell);
                 loose.add(new Loose(lay.x() + (x - lay.x()) * way, lay.y() + (footY - lay.y()) * way, high, lay.turn() + way * 6f,
@@ -210,7 +211,7 @@ final class ImmaculateFrameBuilder implements BossBody {
     /** The colours of all it has washed off itself, in the order it first did. */
     private static List<Optional<MarkerLook>> washedOff(DefinedEnemyMob mob) {
         List<EffectKind> kinds = new ArrayList<>();
-        for (Purge purge : mob.appearance().purges().all()) {
+        for (Purge purge : purges(mob)) {
             for (EffectKind kind : purge.lifted()) {
                 if (!kinds.contains(kind)) {
                     kinds.add(kind);
@@ -218,5 +219,11 @@ final class ImmaculateFrameBuilder implements BossBody {
             }
         }
         return kinds.stream().map(kind -> Optional.of(EnemyFrameBuilder.markerLookFor(kind))).toList();
+    }
+
+    /** What {@code mob} washed off itself, the oldest first. */
+    static List<Purge> purges(DefinedEnemyMob mob) {
+        Optional<MobPurges> kept = mob.appearance().mechanic(MobPurges.class);
+        return kept.isPresent() ? kept.get().all() : List.of();
     }
 }

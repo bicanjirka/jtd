@@ -96,7 +96,7 @@ record ImmaculateLotus(BossFight fight, EnemyStatusSpot at, ImmaculateStains sta
                 petals.add(new Petal(this.angle(ring, i), REACH[ring] * unfolded * (fallen.contains(number) ? regrown : 1f),
                         OPEN[ring] + (SHUT - OPEN[ring]) * shut + this.breath(number) * (1f - shut), dye.look(), dye.depth(),
                         this.shine * (1f - dye.depth()),
-                        ring == 0 && i * MENDED_APART % RING < mob.appearance().tenthsLost()));
+                        ring == 0 && i * MENDED_APART % RING < BossFight.tenthsLost(mob)));
             }
         }
         return new ImmaculateLotusDraw(this.at.x(), footY, mob.cellSize(), petals, this.at.signAlpha(), behind);

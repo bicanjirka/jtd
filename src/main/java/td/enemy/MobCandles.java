@@ -2,7 +2,11 @@ package td.enemy;
 
 import td.effect.EffectKind;
 import td.enemy.MobMoments.Moment;
+import td.term.TermNumbers;
+import td.term.TermText;
 import td.util.ThreadConfined;
+import td.util.TickRate;
+import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -13,12 +17,12 @@ import java.util.Set;
 /**
  * The candles of one mob: each different kind of effect that {@link EffectKind#weakens() weakens} it lights one, the
  * kind it has had longest first, and puts it out as it ends. None lights while a shield holds on the mob. Once every one
- * is lit they all go out, which a {@link CandlesLitTrigger} answers.
+ * is lit they all go out, which the trigger of {@link CandleRule#lit} answers.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class MobCandles {
+public final class MobCandles implements MobMechanic {
 
-    private final Optional<CandleRule> rule;
+    private final CandleRule rule;
     private final List<Candle> candles;
 
     private Optional<EffectKind> waiting = Optional.empty();
@@ -26,9 +30,9 @@ public final class MobCandles {
     private int outUntil;
     private boolean over;
 
-    private MobCandles(Optional<CandleRule> rule) {
+    MobCandles(CandleRule rule) {
         this.rule = rule;
-        this.candles = new ArrayList<>(Collections.nCopies(rule.map(CandleRule::count).orElse(0), Candle.unlit()));
+        this.candles = new ArrayList<>(Collections.nCopies(rule.count(), Candle.unlit()));
     }
 
     /** One candle: the kind that lit it, empty while it is out, and the tick it last lit or went out. */
@@ -43,20 +47,13 @@ public final class MobCandles {
         }
     }
 
-    /** The candles a mob of {@code abilities} keeps: those one of them answers, if any does. */
-    static MobCandles of(List<Ability> abilities) {
-        return new MobCandles(abilities.stream().map(Ability::trigger).filter(CandlesLitTrigger.class::isInstance)
-                .map(CandlesLitTrigger.class::cast).map(CandlesLitTrigger::candles).findFirst());
-    }
-
-    /** Once per live tick of {@code mob}, before its abilities. */
-    void follow(DefinedEnemyMob mob, int gameTime) {
-        if (this.rule.isEmpty() || this.over) {
+    @Override
+    public void follow(DefinedEnemyMob mob, GameWorld world, int gameTime) {
+        if (this.over) {
             return;
         }
-        CandleRule keeps = this.rule.get();
         this.waiting = Optional.empty();
-        this.over = mob.appearance().phase().reached() >= keeps.overInPhase();
+        this.over = mob.life().phase().reached() >= this.rule.overInPhase();
         if (this.over) {
             return;
         }
@@ -69,18 +66,18 @@ public final class MobCandles {
         this.waiting = mob.moments().inGainedOrder(active).stream()
                 .filter(kind -> kind.weakens() && !this.isLitBy(kind)).findFirst();
         if (this.waiting.isPresent() && gameTime >= this.readyAt) {
-            this.light(this.waiting.get(), keeps, gameTime);
-            if (this.lit() == keeps.count()) {
+            this.light(this.waiting.get(), gameTime);
+            if (this.lit() == this.rule.count()) {
                 this.candles.replaceAll(_ -> new Candle(Optional.empty(), gameTime));
-                this.outUntil = gameTime + keeps.outTicks();
+                this.outUntil = gameTime + this.rule.outTicks();
                 mob.moments().record(Moment.CANDLES_LIT, gameTime);
             }
         }
     }
 
-    private void light(EffectKind kind, CandleRule keeps, int gameTime) {
+    private void light(EffectKind kind, int gameTime) {
         this.candles.set(this.nextToLight(), new Candle(Optional.of(kind), gameTime));
-        this.readyAt = gameTime + keeps.restTicks();
+        this.readyAt = gameTime + this.rule.restTicks();
         this.waiting = Optional.empty();
     }
 
@@ -93,12 +90,7 @@ public final class MobCandles {
         return false;
     }
 
-    /** What its candles keep to, if it has any. */
-    public Optional<CandleRule> rule() {
-        return this.rule;
-    }
-
-    /** Every candle, as it stands now, or as it stood when they were over; empty for a mob that keeps none. */
+    /** Every candle, as it stands now, or as it stood when they were over. */
     public List<Candle> all() {
         return List.copyOf(this.candles);
     }
@@ -133,13 +125,30 @@ public final class MobCandles {
 
     /** How near the next candle is to being free to light, 0 to 1. */
     public float readiness(double gameTime) {
-        int rest = this.rule.map(CandleRule::restTicks).orElse(0);
+        int rest = this.rule.restTicks();
         return rest == 0 ? 1f : Math.clamp(1f - (float) (this.readyAt - gameTime) / rest, 0f, 1f);
     }
 
     /** How much of the time they stay out once all were lit has passed, 0 to 1. */
     public float recovery(double gameTime) {
-        int out = this.rule.map(CandleRule::outTicks).orElse(0);
+        int out = this.rule.outTicks();
         return out == 0 ? 1f : Math.clamp(1f - (float) (this.outUntil - gameTime) / out, 0f, 1f);
+    }
+
+    @Override
+    public Optional<TraitEntry> traitEntry(DefinedEnemyMob mob) {
+        TraitEntry entry = TraitEntry.of(TraitTerm.CANDLES, TermText.of(this.lit() + " of " + this.rule.count()
+                + " lit: each different kind of debuff or hex on it lights one, at most one every "
+                + seconds(this.rule.restTicks()) + ", which goes out as that ends; damage over time, slows, stops and ")
+                .plus(EffectKind.REVEALED).plus(" light none, but the ").plus(EffectKind.SCORCHED).plus(" and ")
+                .plus(EffectKind.SICKENED).plus(" they leave do; none lights for " + seconds(this.rule.outTicks())
+                        + " after the last one did, nor while a ")
+                .plus(EffectKind.SHIELD).plus(" holds on it; they are over in phase "
+                        + TermNumbers.number(this.rule.overInPhase() + 1)));
+        return Optional.of(this.over ? entry.asDormant() : entry);
+    }
+
+    private static String seconds(int ticks) {
+        return TermNumbers.seconds(ticks / TickRate.TICKS_PER_SECOND);
     }
 }

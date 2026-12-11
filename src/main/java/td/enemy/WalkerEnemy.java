@@ -38,17 +38,17 @@ final class WalkerEnemy {
                         .withArmor(900f)
                         .withMagicResist(900f)
                         .withoutTrait("adaptiveArmor")
-                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SILENCED)),
-                                IdentifiedTrait.anonymous(new SharedFaithTrait(12f, 900f)),
-                                IdentifiedTrait.anonymous(new ProcessionTrait(1, 0.33f))))
-                        .withAdditionalAbilities(List.of(
-                                march(new PeriodicTrigger(35).inPhases(1, 2)),
-                                march(new PeriodicTrigger(17).fromPhase(3)),
+                        .withMoreTraits(List.of(new ImmunityTrait(EffectKind.SILENCED),
+                                new SharedFaithTrait(12f, 900f),
+                                new PhasedTrait(PhaseSpan.from(1), new ProcessionTrait(0.33f))))
+                        .withMoreAbilities(List.of(
+                                march(35, PhaseSpan.between(1, 2)),
+                                march(17, PhaseSpan.from(3)),
                                 // After the call, so that one called now runs with the rest.
-                                IdentifiedAbility.anonymous(new Ability(AbilityTerm.LAST_MILE, new PeriodicTrigger(17).fromPhase(3),
-                                        new ApplyEffectAction(new SprintTemplate(34), new MarchTarget()))),
-                                IdentifiedAbility.anonymous(new Ability(AbilityTerm.BEREFT, new OnDeathTrigger(),
-                                        new ApplyEffectAction(new DazeTemplate(180), new CalledTarget())))))
+                                new Ability(AbilityTerm.LAST_MILE, new PeriodicTrigger(17),
+                                        new ApplyEffectAction(new SprintTemplate(34), new MarchTarget())).inPhases(PhaseSpan.from(3)),
+                                new Ability(AbilityTerm.BEREFT, new OnDeathTrigger(),
+                                        new ApplyEffectAction(new DazeTemplate(180), new CalledTarget()))))
                         .withPhases(Phases.startingIn(BoardMood.calm())
                                 .thenAfterTicks(100, BoardMood.dark(Darkness.DIM))
                                 .thenAfterCalls(31, BoardMood.dark(Darkness.DARK))
@@ -57,8 +57,8 @@ final class WalkerEnemy {
     }
 
     /** Ten each of the ranks below Elite, then Elites. */
-    private static IdentifiedAbility march(PeriodicTrigger every) {
-        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.MARCH, every,
-                new MarchAction("walker", List.of(Rank.GRUNT, Rank.SOLDIER, Rank.VETERAN, Rank.ELITE), 10, 60)));
+    private static Ability march(int everyTicks, PhaseSpan phases) {
+        return new Ability(AbilityTerm.MARCH, new PeriodicTrigger(everyTicks),
+                new MarchAction("walker", List.of(Rank.GRUNT, Rank.SOLDIER, Rank.VETERAN, Rank.ELITE), 10, 60)).inPhases(phases);
     }
 }

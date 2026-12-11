@@ -77,8 +77,9 @@ class DefinedEnemyMobAbilityTest {
     @Test
     void aPeriodicAbilityCountsOnlyInItsPhasesAndHealingBackChangesNothing() {
         BoardMood calm = BoardMood.calm();
+        EnemyDefinition calling = this.callingAnAlly("boss", new PeriodicTrigger(CAST_TICK));
         DefinedEnemyMob boss = EnemyFixtures.liveMob(this.world,
-                this.callingAnAlly("boss", new PeriodicTrigger(CAST_TICK).inPhases(1, 1))
+                calling.withAbilities(List.of(calling.abilities().getFirst().inPhases(PhaseSpan.between(1, 1))))
                         .withPhases(Phases.startingIn(calm).thenAtHealth(0.5f, calm).thenAtHealth(0.25f, calm)));
 
         EnemyFixtures.tickEnemies(this.world, 1, 2 * CAST_TICK);
@@ -180,7 +181,7 @@ class DefinedEnemyMobAbilityTest {
     @Test
     void aCritTakenAbilityIsCastOnceTheMobSurvivesACrit() {
         DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world,
-                casting("bracer", new OnCriticalHitTakenTrigger(), onItself(new ShieldTemplate(10f, 100))));
+                casting("bracer", MomentTrigger.survivesCrit(), onItself(new ShieldTemplate(10f, 100))));
 
         mob.doDamage(Damage.physical(100), AttackProfile.critChance(1f));
         mob.doTick(1);
@@ -193,7 +194,7 @@ class DefinedEnemyMobAbilityTest {
         int rest = 10;
         this.world.getEnemyCatalog().register(ALLY);
         DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("bracer")
-                .withAbilities(List.of(new Ability(AbilityTerm.GUARD, new OnCriticalHitTakenTrigger(),
+                .withAbilities(List.of(new Ability(AbilityTerm.GUARD, MomentTrigger.survivesCrit(),
                         new SpawnEnemiesAction(ALLY.id(), 1, false)).withCooldown(rest))));
 
         mob.doDamage(Damage.physical(1), AttackProfile.critChance(1f));
@@ -212,7 +213,7 @@ class DefinedEnemyMobAbilityTest {
     void aDodgeAbilityIsCastOnceTheMobDodges() {
         GameWorld everyRollSucceeds = WorldFixtures.newWorldOnStraightPath(() -> 0.0);
         DefinedEnemyMob mob = EnemyFixtures.liveMob(everyRollSucceeds,
-                casting("skirmisher", new OnDodgeTrigger(), onItself(new SprintTemplate(20))).withAgility(50f));
+                casting("skirmisher", MomentTrigger.dodges(), onItself(new SprintTemplate(20))).withAgility(50f));
 
         boolean dodged = mob.takeHit(Damage.physical(100), AttackProfile.none().asAimed()).dodged();
         mob.doTick(1);

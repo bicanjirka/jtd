@@ -108,7 +108,7 @@ class CalledMobsTest {
 
         this.called(mixed).doDamage(Damage.physical(Integer.MAX_VALUE / 2));
 
-        assertThat(mixed.appearance().called()).isEqualTo(new CalledTally(3, 2, 1));
+        assertThat(mixed.life().called()).isEqualTo(new CalledTally(3, 2, 1));
     }
 
     @Test
@@ -118,13 +118,13 @@ class CalledMobsTest {
         DefinedEnemyMob caller = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("layer")
                 .withAbilities(List.of(new Ability(AbilityTerm.GUARD, new OnceTrigger(1), new SpawnEnemiesAction("egg", 1, false)))));
         this.ticks(4);
-        CalledTally hatched = caller.appearance().called();
+        CalledTally hatched = caller.life().called();
 
         this.called(caller).doDamage(Damage.physical(Integer.MAX_VALUE / 2));
 
         assertThat(this.called(caller).definition().id()).isEqualTo("called");
         assertThat(hatched).isEqualTo(new CalledTally(1, 1, 0));
-        assertThat(caller.appearance().called()).isEqualTo(new CalledTally(1, 0, 1));
+        assertThat(caller.life().called()).isEqualTo(new CalledTally(1, 0, 1));
     }
 
     private DefinedEnemyMob caller() {

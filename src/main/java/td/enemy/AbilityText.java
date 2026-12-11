@@ -2,7 +2,6 @@ package td.enemy;
 
 import td.effect.EffectKind;
 import td.stat.DisruptionAura;
-import td.stat.EnemyStat;
 import td.term.TermNumbers;
 import td.term.TermText;
 import td.util.TickRate;
@@ -16,7 +15,7 @@ import java.util.function.Function;
  */
 final class AbilityText {
 
-    private static final String ICED_OVER = "; a tower in ice neither turns nor acts";
+    static final String ICED_OVER = "; a tower in ice neither turns nor acts";
 
     /** What a sentence needs from the world: enemy names by id. */
     record Words(Function<String, String> enemyName) {
@@ -26,8 +25,17 @@ final class AbilityText {
     }
 
     static TermText of(Ability ability, Words words) {
-        return TriggerText.of(ability.trigger(), words.enemyName()).plus(rest(ability.cooldownTicks()))
+        return TriggerText.of(ability.trigger(), words.enemyName()).plus(in(ability.phases())).plus(rest(ability.cooldownTicks()))
                 .plus(CastText.of(ability.cast()) + ": ").plus(what(ability.action(), words));
+    }
+
+    /** What {@code arm} of a signal does. */
+    static TermText of(SignalArm arm) {
+        return what(arm, new Words(id -> id));
+    }
+
+    private static String in(PhaseSpan phases) {
+        return phases.equals(PhaseSpan.all()) ? "" : ", " + phases.told();
     }
 
     /** How long it rests after answering, when it does. */
@@ -44,33 +52,13 @@ final class AbilityText {
 
     private static TermText what(AbilityAction action, Words words) {
         return switch (action) {
-            case ApplyEffectAction apply -> switch (apply.target()) {
-                case SelfTarget _ -> TermText.of("gains ").plus(GivenEffectText.of(apply.template()));
-                case RadiusTarget radius -> TermText.of("gives every other enemy within "
-                        + TermNumbers.number(radius.radiusCells()) + " cells ")
-                        .plus(GivenEffectText.of(apply.template()));
-                case MarchTarget _ -> TermText.of("gives itself and all it called ").plus(GivenEffectText.of(apply.template()));
-                case BoardTarget _ -> TermText.of("gives every enemy on the board ").plus(GivenEffectText.of(apply.template()));
-                case CalledTarget _ -> TermText.of("gives all it called ").plus(GivenEffectText.of(apply.template()));
-                case TwinTarget _ -> TermText.of("gives the other half of what it broke off ").plus(GivenEffectText.of(apply.template()));
-                case CallerTarget _ -> TermText.of("gives what called it ").plus(GivenEffectText.of(apply.template()));
-            };
+            case ApplyEffectAction apply -> (switch (apply.target()) {
+                case SelfTarget _ -> TermText.of("gains ");
+                case RadiusTarget _, BoundTarget _ -> TermText.of("gives " + TargetText.of(apply.target()) + " ");
+            }).plus(GivenEffectText.of(apply.template()));
             case LeaveZoneAction zone -> zoneText(zone);
-            case RewindAction rewind -> TermText.of(switch (rewind.target()) {
-                case SelfTarget _ -> "turns its health back to what it was " + seconds(rewind.windowTicks()) + " before";
-                case MarchTarget _ -> "turns its health and that of all it called back to what it was "
-                        + seconds(rewind.windowTicks()) + " before";
-                case BoardTarget _ -> "turns the health of every enemy on the board back to what it was "
-                        + seconds(rewind.windowTicks()) + " before";
-                case CalledTarget _ -> "turns the health of all it called back to what it was "
-                        + seconds(rewind.windowTicks()) + " before";
-                case TwinTarget _ -> "turns the health of the other half of what it broke off back to what it was "
-                        + seconds(rewind.windowTicks()) + " before";
-                case CallerTarget _ -> "turns the health of what called it back to what it was " + seconds(rewind.windowTicks()) + " before";
-                case RadiusTarget radius -> "turns the health of every other enemy within "
-                        + TermNumbers.number(radius.radiusCells()) + " cells back to what it was "
-                        + seconds(rewind.windowTicks()) + " before";
-            }).plus(", as a ").plus(EffectKind.HEAL);
+            case RewindAction rewind -> TermText.of("turns " + TargetText.healthOf(rewind.target()) + " back to what it was "
+                    + seconds(rewind.windowTicks()) + " before, as a ").plus(EffectKind.HEAL);
             case ShoveAlliesAction shove -> {
                 TermText shoves = TermText.of("shoves every other enemy within "
                         + TermNumbers.cells(shove.radiusCells()) + " " + TermNumbers.cells(shove.distanceCells())
@@ -78,37 +66,12 @@ final class AbilityText {
                 yield shove.lifts().isEmpty() ? shoves
                         : shoves.plus(", lifting ").plus(shove.lifts().describe()).plus(" from each");
             }
-            case CleanseAction cleanse -> TermText.of("lifts ").plus(cleanse.lifts().describe()).plus(
-                    switch (cleanse.target()) {
-                        case SelfTarget _ -> " from itself";
-                        case MarchTarget _ -> " from itself and all it called";
-                        case BoardTarget _ -> " from every enemy on the board";
-                        case CalledTarget _ -> " from all it called";
-                        case TwinTarget _ -> " from the other half of what it broke off";
-                        case CallerTarget _ -> " from what called it";
-                        case RadiusTarget radius -> " from every other enemy within "
-                                + TermNumbers.number(radius.radiusCells()) + " cells";
-                    });
-            case PurgeAction purge -> purge.describe();
-            case AbsorbShadowAction absorbs -> TermText.of("heals by up to " + TermNumbers.percent(absorbs.most())
-                    + " of its full health, less the further its shadow had run");
-            case MistAction mist -> TermText.of("if it lost less than " + TermNumbers.percent(mist.enough())
-                    + " of its full health on the stretch it leaves, heals its full health divided by the stretches it haunts,"
-                    + " and that stretch stays in mist");
-            case FreezeAttackersAction freeze -> TermText.of("ices over the tower that hurt it most since the last time, and one"
-                    + " more for each phase after the first, for " + seconds(freeze.ticks()) + ICED_OVER);
-            case CutAttackersAction cut -> TermText.of("cuts off the towers that hurt it most, one for each "
-                    + TermNumbers.number(cut.agilityPerTower()) + " ").plus(EnemyStat.AGILITY).plus(" it has, up to "
-                    + cut.most() + ", for " + seconds(cut.ticks()) + "; a tower cut off neither turns nor acts");
+            case CleanseAction cleanse -> TermText.of("lifts ").plus(cleanse.lifts().describe())
+                    .plus(" from " + TargetText.of(cleanse.target()));
+            case MechanicAction set -> set.mechanic().says();
             case FreezeNearAction freeze -> TermText.of("ices over every tower within " + TermNumbers.cells(freeze.radiusCells())
                     + " for " + seconds(freeze.ticks()) + ICED_OVER);
             case BirthAction birth -> BirthText.of(birth, words.enemyName().apply(birth.definitionId()));
-            case BlackoutAction blackout -> TermText.of("keeps every Beacon dark, which then gives nothing, but for "
-                    + TermNumbers.percent(1f / blackout.parts())
-                    + " of them more in each phase after the first, the nearest to it; all light again once it is gone");
-            case SignalAction signal -> signal.arms().stream().map(arm -> what(arm, words))
-                    .reduce(TermText.of("signals with one of its lamps after another, the first of which it loses as phase 2 begins and"
-                            + " one more as each later phase does"), (said, arm) -> said.plus("; ").plus(arm));
             case FellCalledAction _ -> TermText.of("everything it called dies with it");
         };
     }

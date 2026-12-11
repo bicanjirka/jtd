@@ -27,12 +27,15 @@ class PurgeTest {
     private static final int EVERY = 10;
     private static final float MARK = 0.5f;
 
+    private static final PurgeRule ONE_THEN_THREE = new PurgeRule(List.of(1, 3), HealTemplate.ofHealth(HEAL, HEAL_TICKS));
+
     private final DefinedEnemyMob boss = EnemyFixtures.liveMob(WorldFixtures.newWorldOnStraightPath(),
             EnemyFixtures.simpleDefinition("boss").withHealthAndPrice(1000, 1).withBaseSpeed(0f)
                     .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(MARK, BoardMood.calm()).holdingItDown())
-                    .withTraits(List.of(new PhasedImmunityTrait(EffectKind.BACKLASH)))
+                    .withTraits(List.of(new PhasedTrait(PhaseSpan.from(1), new ImmunityTrait(EffectKind.BACKLASH))))
+                    .withMechanics(List.of(ONE_THEN_THREE))
                     .withAbilities(List.of(new Ability(AbilityTerm.CLEANSE, PeriodicTrigger.whileBelow(EVERY, 0.99f),
-                            new PurgeAction(List.of(1, 3), HealTemplate.ofHealth(HEAL, HEAL_TICKS))))));
+                            new MechanicAction(ONE_THEN_THREE)))));
     private final int fullHealth = this.boss.getHealth();
     private int tick;
 

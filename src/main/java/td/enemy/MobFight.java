@@ -48,9 +48,9 @@ public final class MobFight {
     /** The fight of the mob {@code id}, whose kill alone would pay what {@code spawn} says. */
     static MobFight of(long id, EnemyDefinition definition, SpawnParameters spawn, EnemyRoster roster) {
         boolean splits = definition.abilities().stream().anyMatch(ability -> ability.action().breaksApart());
-        return spawn.split().map(birth -> birth.parent().appearance().fight().goingOnIn(birth.parent(), splits))
+        return spawn.split().map(birth -> birth.parent().life().fight().goingOnIn(birth.parent(), splits))
                 .orElseGet(() -> new MobFight(roster, id, Optional.empty(), splits, Math.round(spawn.price() * spawn.pay()),
-                        definition.bossScore(), new Furthest()));
+                        definition.fight().score(), new Furthest()));
     }
 
     private MobFight goingOnIn(DefinedEnemyMob parent, boolean piecesSplit) {
@@ -119,6 +119,6 @@ public final class MobFight {
     /** Whether {@code body} lives, or died and has yet to break apart. */
     private static boolean livesOnIn(DefinedEnemyMob body) {
         return !body.isDead()
-                || body.appearance().fight().splits && body.wasKilled() && body.moments().ticksSince(Moment.DEATH, 0).isEmpty();
+                || body.life().fight().splits && body.wasKilled() && !body.moments().hasHappened(Moment.DEATH);
     }
 }

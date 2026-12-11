@@ -43,6 +43,6 @@ public record HurtRegenerationTrait(float healthShare, float pointsPerTenth) imp
         String each = this.healthShare > 0f ? TermNumbers.number(100f * this.healthShare) + "% of its full health"
                 : TermNumbers.number(this.pointsPerTenth) + " health";
         return TraitEntry.of(TraitTerm.REGENERATION,
-                TermText.of("heals " + each + " a second for each 10% of its health it is missing"));
+                TermText.of("heals " + each + " a second for each " + TermNumbers.percent(1f / STEPS) + " of its health it is missing"));
     }
 }

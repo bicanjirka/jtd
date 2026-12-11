@@ -111,13 +111,15 @@ class LapsTest {
     }
 
     private DefinedEnemyMob leavingALine() {
-        return EnemyFixtures.liveMob(this.world, this.lapper().withTraits(List.of(new TrailTrait(0.5f, 2f))));
+        return EnemyFixtures.liveMob(this.world, this.lapper().withTraits(List.of(new TrailTrait(0.5f, 2f)))
+                .withMechanics(List.of(new RunTrailRule())));
     }
 
     /** One at half its health. */
     private DefinedEnemyMob chasing() {
-        DefinedEnemyMob runner = EnemyFixtures.liveMob(this.world, this.lapper().withAbilities(List.of(
-                new Ability(AbilityTerm.OWN_SHADOW, new ShadowCaughtTrigger(1f), new AbsorbShadowAction(ABSORBED)))));
+        ShadowRule shadow = new ShadowRule(1f, ABSORBED);
+        DefinedEnemyMob runner = EnemyFixtures.liveMob(this.world, this.lapper().withMechanics(List.of(shadow)).withAbilities(List.of(
+                new Ability(AbilityTerm.OWN_SHADOW, shadow.caught(), new MechanicAction(shadow)))));
         runner.doDamage(Damage.physical(runner.getHealth() / 2));
         return runner;
     }
@@ -134,7 +136,7 @@ class LapsTest {
 
     /** Until it is on lap {@code lap}, the first being 0, and on the board. */
     private void startLap(DefinedEnemyMob runner, int lap) {
-        for (int i = 0; i < 3 * LAP && (runner.appearance().piece() < lap || !runner.validTarget()); i++) {
+        for (int i = 0; i < 3 * LAP && (runner.motion().piece() < lap || !runner.validTarget()); i++) {
             this.run(1);
         }
     }

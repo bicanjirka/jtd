@@ -12,8 +12,6 @@ import td.world.GameWorld;
  */
 public final class LaneBreaks {
 
-    private static final EnemyMobVisitor<DefinedEnemyMob> AS_DEFINED = mob -> mob;
-
     private LaneBreaks() {
     }
 
@@ -21,11 +19,11 @@ public final class LaneBreaks {
     public static void open(GameWorld world, DefinedEnemyMob mob, Shortcut shortcut) {
         float cell = world.getBoard().scale();
         Vec2 at = new Vec2(mob.getX() / cell, mob.getY() / cell);
-        Breach breach = new Breach(shortcut.wall(), mob.definition().id(), at, mob.appearance().headingRadians());
+        Breach breach = new Breach(shortcut.wall(), mob.definition().id(), at, mob.motion().facingRadians());
         Lane lane = world.level().laneAt(mob.pathIndex()).opened(breach);
         world.changeLane(mob.pathIndex(), lane);
         for (EnemyMob enemy : world.enemies().getEnemies()) {
-            DefinedEnemyMob other = enemy.accept(AS_DEFINED);
+            DefinedEnemyMob other = enemy.accept(EnemyMobVisitor.AS_DEFINED);
             if (other.pathIndex() == mob.pathIndex() && !other.isDead()) {
                 other.motion().wallFell(breach, lane);
             }

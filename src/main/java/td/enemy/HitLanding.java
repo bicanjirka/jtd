@@ -40,9 +40,14 @@ final class HitLanding {
         this.tally = tally;
     }
 
-    /** Whether {@code attacker}'s hit misses it, drawn from the world's random source as the hit would be. */
-    boolean dodges(AttackProfile attacker) {
-        return HitResolution.dodges(attacker, this.stats, this.random);
+    /** Whether {@code attacker}'s hit of {@code damage} misses it, drawn from the world's random source as the hit would be. */
+    boolean dodges(Damage damage, AttackProfile attacker, MobObserver observer) {
+        boolean dodges = HitResolution.dodges(attacker, this.stats, this.random);
+        if (dodges) {
+            this.moments.markPending(Moment.DODGE);
+            observer.dodged(attacker.origin(), damage);
+        }
+        return dodges;
     }
 
     /**

@@ -28,7 +28,7 @@ import java.util.Set;
 public final class MobMoments {
 
     /** How many of its last ticks it remembers the effects of. */
-    public static final int TICKS_REMEMBERED = EffectTrail.TICKS;
+    public static final int TICKS_REMEMBERED = MobPast.TICKS;
 
     private static final EffectKind[] KINDS = EffectKind.values();
 
@@ -38,7 +38,7 @@ public final class MobMoments {
     private final Map<EffectKind, Integer> stackGainedTick = new EnumMap<>(EffectKind.class);
     // By kind ordinal, the stacks each kind had at the last look; 0 for one that was not active.
     private final int[] seenStacks = new int[EffectKind.values().length];
-    private final EffectTrail trail = new EffectTrail();
+    private final MobPast past;
     private final MobCasting casting = new MobCasting();
 
     // Null until the first cast; never exposed as null.
@@ -46,7 +46,8 @@ public final class MobMoments {
     private float lastShieldHitShare;
     private int ticksInPhase;
 
-    MobMoments() {
+    MobMoments(MobPast past) {
+        this.past = past;
     }
 
     /** What it is casting and how its last cast ended. */
@@ -100,7 +101,7 @@ public final class MobMoments {
             }
             this.seenStacks[i] = stacks;
         }
-        this.trail.add(nowActive);
+        this.past.addEffects(nowActive);
         this.ticksInPhase++;
     }
 
@@ -109,9 +110,9 @@ public final class MobMoments {
         return this.effects.lastActive();
     }
 
-    /** Whether {@code kind} was active {@code ticks} live ticks before the last; not if that is more than it remembers. */
-    boolean hadEffect(EffectKind kind, int ticks) {
-        return this.trail.had(kind, ticks);
+    /** What it remembers of its last ticks. */
+    MobPast past() {
+        return this.past;
     }
 
     /** How many live ticks the phase of its fight that began last has run. */
@@ -128,6 +129,17 @@ public final class MobMoments {
     public OptionalInt ticksSince(Moment moment, int gameTime) {
         Integer tick = this.lastTick.get(moment);
         return tick == null ? OptionalInt.empty() : OptionalInt.of(gameTime - tick);
+    }
+
+    /** Whether {@code moment} ever came, one that is still pending aside. */
+    boolean hasHappened(Moment moment) {
+        return this.lastTick.containsKey(moment);
+    }
+
+    /** Whether {@code moment} came, or was captured, on this very tick. */
+    boolean isNow(Moment moment, int gameTime) {
+        Integer tick = this.lastTick.get(moment);
+        return tick != null && tick == gameTime;
     }
 
     /** Empty if {@code kind} was never gained. */
@@ -156,9 +168,8 @@ public final class MobMoments {
     }
 
     /**
-     * What can happen to a mob at a tick. All but {@link #PHASE_BEGAN}, {@link #TENTH_LOST}, {@link #CANDLES_LIT}, {@link #CALLED_FELL},
-     * {@link #ABILITY_SPAWN}, {@link #CAME_BACK}, {@link #CROSSED}, {@link #SHADOW_CAUGHT}, {@link #SHADOW_LOST} and
-     * {@link #SHOVED} are captured on the mob's next tick.
+     * What can happen to a mob at a tick. One that comes outside the mob's own tick is {@link #markPending pending} until
+     * that next runs.
      */
     public enum Moment {
         DAMAGE_TAKEN,
@@ -187,7 +198,7 @@ public final class MobMoments {
         ABILITY_SPAWN,
         /** It came back from where it was away. */
         CAME_BACK,
-        /** It came half way along a piece of its course. */
+        /** It came half way along a piece of its course, or back on the board further along one than that. */
         HALF_WAY,
         /** It came to the end of a piece of its course and steps off the board, standing where the next begins. */
         CROSSED,

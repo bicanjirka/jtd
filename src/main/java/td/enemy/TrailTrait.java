@@ -6,10 +6,8 @@ import td.stat.StatModifiers;
 import td.term.TermNumbers;
 import td.term.TermText;
 
-import java.util.Set;
-
 /**
- * Runs {@code faster} where its {@link RunTrail} of the lap before lies, {@code 0.5} being half again as fast; nothing
+ * Runs {@code faster} where its {@link RunTrail} of the lap before lies, by a share of its speed; nothing
  * ever takes its speed past {@code most} times its base.
  */
 public record TrailTrait(float faster, float most) implements Trait {
@@ -24,11 +22,6 @@ public record TrailTrait(float faster, float most) implements Trait {
     @Override
     public boolean worksIn(TraitContext context) {
         return context.onTrail();
-    }
-
-    @Override
-    public Set<TraitInput> reads() {
-        return Set.of(TraitInput.TRAIL);
     }
 
     @Override

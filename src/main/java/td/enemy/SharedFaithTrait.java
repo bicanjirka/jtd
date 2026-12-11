@@ -25,7 +25,7 @@ public record SharedFaithTrait(float perFallen, float most) implements Trait {
     @Override
     public TraitEntry entry() {
         return TraitEntry.of(TraitTerm.SHARED_FAITH, TermText.of(EnemyStat.ARMOR).plus(" and ").plus(EnemyStat.MAGIC_RESIST)
-                .plus(" " + TermNumbers.signed(-this.perFallen) + " for each of its pilgrims killed, by whatever kills it, down to "
+                .plus(" " + TermNumbers.signed(-this.perFallen) + " for each enemy it called that is killed, by whatever kills it, down to "
                         + TermNumbers.signed(-this.most) + "; one that gets away takes nothing"));
     }
 }

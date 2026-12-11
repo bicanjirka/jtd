@@ -1,6 +1,8 @@
 package td.enemy;
 
+import td.enemy.MobMoments.Moment;
 import td.util.ThreadConfined;
+import td.world.GameWorld;
 
 import java.util.Arrays;
 import java.util.List;
@@ -9,10 +11,10 @@ import java.util.stream.IntStream;
 
 /**
  * The stretches one mob haunts ({@link HauntedWay}), and what became of each: one it crossed all but unhurt
- * ({@link MistAction}) stays misty until others rise out of the mist. Empty for a mob that haunts none.
+ * heals it and stays misty until others rise out of the mist.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class MobHaunt {
+public final class MobHaunt implements MobMechanic {
 
     /** What became of one stretch. */
     public enum Mark {
@@ -35,19 +37,12 @@ public final class MobHaunt {
     /** The tick it had been hurt enough on the stretch it is on. */
     private OptionalInt coveredAt = OptionalInt.empty();
 
-    private MobHaunt(List<HauntedStretch> stretches, float enough) {
+    MobHaunt(List<HauntedStretch> stretches, float enough) {
         this.stretches = stretches;
         this.enough = enough;
         this.marks = new Mark[stretches.size()];
         Arrays.fill(this.marks, Mark.AHEAD);
         this.markedAt = new int[stretches.size()];
-    }
-
-    /** What a mob of {@code abilities} that walks {@code stretches} haunts: nothing, if it leaves no mist. */
-    static MobHaunt of(List<HauntedStretch> stretches, List<Ability> abilities) {
-        return abilities.stream().map(Ability::action).filter(MistAction.class::isInstance).map(MistAction.class::cast)
-                .findFirst().map(mist -> new MobHaunt(stretches, mist.enough()))
-                .orElseGet(() -> new MobHaunt(List.of(), 0f));
     }
 
     /** In the order it walks them. */
@@ -60,7 +55,7 @@ public final class MobHaunt {
         return this.marks[number];
     }
 
-    /** The tick that became of it; 0 while it is ahead. */
+    /** The tick that became of it, for one that is no longer ahead. */
     public int markedAt(int number) {
         return this.markedAt[number];
     }
@@ -75,10 +70,13 @@ public final class MobHaunt {
         return this.coveredAt;
     }
 
-    /** Once per live tick of {@code mob}. */
-    void watch(DefinedEnemyMob mob, int gameTime) {
-        if (!this.stretches.isEmpty() && this.coveredAt.isEmpty() && this.takenHere(mob) >= this.needed(mob)) {
+    @Override
+    public void follow(DefinedEnemyMob mob, GameWorld world, int gameTime) {
+        if (this.coveredAt.isEmpty() && this.takenHere(mob) >= this.needed(mob)) {
             this.coveredAt = OptionalInt.of(gameTime);
+        }
+        if (mob.moments().isNow(Moment.CROSSED, gameTime) && this.leave(mob, gameTime)) {
+            mob.mend(1f / this.stretches.size(), "mist");
         }
     }
 
@@ -95,8 +93,8 @@ public final class MobHaunt {
      *
      * @return whether it leaves it misty
      */
-    boolean leave(DefinedEnemyMob mob, int gameTime) {
-        int left = mob.appearance().piece() - 1;
+    private boolean leave(DefinedEnemyMob mob, int gameTime) {
+        int left = mob.motion().piece() - 1;
         if (left < 0 || left >= this.marks.length) {
             return false;
         }

@@ -225,6 +225,11 @@ One stat formula (`td.stat`) serves both sides:
 - Every hit that lands is reported to the world's `HitFeed`, which keeps it only while the board watches it for its
   damage numbers; unwatched, a landing costs one branch.
 
+A boss's fight is part of its `EnemyDefinition` (`Fight`): its score, its phases, the way it walks and its mechanics. A
+mechanic is a rule that remembers how the fight goes: the definition lists it, each mob begins its own state of it
+(`MobMechanics`, shared and empty for a mob that has none), and the frame build asks for that state by its type.
+`MobTick` is the order in which a mob's parts run.
+
 Upgrade effects are data (procs, hit bonuses, statuses, targeting, capabilities). A mechanic with
 its own maths is a named class. Rules between effect kinds are rows of `EffectInteractions`.
 

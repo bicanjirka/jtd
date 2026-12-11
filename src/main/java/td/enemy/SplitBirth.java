@@ -13,6 +13,6 @@ public record SplitBirth(DefinedEnemyMob parent, float healthShare) {
 
     /** The phase of the fight it is born into. */
     int phase() {
-        return this.parent.appearance().phase().reached() + 1;
+        return this.parent.life().phase().reached() + 1;
     }
 }

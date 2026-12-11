@@ -1,17 +1,18 @@
 package td.enemy;
 
 import td.util.ThreadConfined;
+import td.world.GameWorld;
 
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
 
 /**
- * The line a mob that runs its lane in laps leaves where nothing slowed or stopped it, in steps of a quarter cell: a
+ * The line a mob that runs its lane in laps leaves where nothing slowed or stopped it, in short steps: a
  * step it was held on at all is a gap. Each lap draws the line anew as far as it has come, over that of the lap before.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class RunTrail {
+public final class RunTrail implements MobMechanic {
 
     /** How finely it tells where it was held. */
     public static final double STEP_CELLS = 0.25;
@@ -33,12 +34,14 @@ public final class RunTrail {
     public record Stretch(double from, double to) {
     }
 
-    /**
-     * Once per live tick: it is {@code cells} into lap {@code now}, {@code held} or not.
-     *
-     * @return whether it came onto the line the lap before left, or off it
-     */
-    boolean follow(int now, double cells, boolean held) {
+    @Override
+    public void follow(DefinedEnemyMob mob, GameWorld world, int gameTime) {
+        this.follow(mob.motion().piece(), mob.motion().walkedInPiece() / mob.cellSize(), mob.stats().live().hinderTheWalk());
+        mob.stats().onTrail(this.onIt);
+    }
+
+    /** It is {@code cells} into lap {@code now}, {@code held} or not. */
+    private void follow(int now, double cells, boolean held) {
         if (now != this.lap) {
             this.lap = now;
             this.lapBefore = (BitSet) this.line.clone();
@@ -52,19 +55,12 @@ public final class RunTrail {
             this.mark(stands, false);
         }
         this.step = stands;
-        boolean was = this.onIt;
         this.onIt = this.lapBefore.get(stands);
-        return this.onIt != was;
     }
 
     private void mark(int at, boolean lit) {
         this.stale |= this.line.get(at) != lit;
         this.line.set(at, lit);
-    }
-
-    /** Whether the line the lap before left lies where it stands. */
-    boolean isOnIt() {
-        return this.onIt;
     }
 
     /** Where the line lies: this lap's as far as it has come, the last one's ahead of that. */

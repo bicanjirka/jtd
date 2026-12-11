@@ -2,6 +2,8 @@ package td.effect;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 class CleanseTest {
@@ -67,9 +69,9 @@ class CleanseTest {
         ActiveEffects effects = new ActiveEffects();
         effects.apply(Effect.sprinting(TICKS, DamageSink.none()));
 
-        boolean lifted = effects.lift(Cleanse.strongestStack());
+        List<EffectKind> lifted = effects.lift(Cleanse.strongestStack());
 
-        assertThat(lifted).isFalse();
+        assertThat(lifted).isEmpty();
         assertThat(effects.activeKinds()).containsExactly(EffectKind.SPRINTING);
     }
 }

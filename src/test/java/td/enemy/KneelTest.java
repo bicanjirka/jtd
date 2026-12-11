@@ -19,11 +19,14 @@ import static org.assertj.core.api.Assertions.within;
 class KneelTest {
 
     private static final int KNEEL = 20;
+    private static final float RISEN = 0.4f;
+    private static final KneelRule RISE = new KneelRule(new KneelTemplate(KNEEL), RISEN);
 
     private final DefinedEnemyMob mob = EnemyFixtures.liveMob(WorldFixtures.newWorldOnStraightPath(),
             EnemyFixtures.simpleDefinition("kneeler").withHealthAndPrice(900, 1).withTenacity(100f)
+                    .withMechanics(List.of(RISE))
                     .withAbilities(List.of(new Ability(AbilityTerm.GUARD, new HealthThresholdTrigger(0.1f),
-                            new ApplyEffectAction(new KneelTemplate(KNEEL), new SelfTarget())))));
+                            new MechanicAction(RISE)))));
     private int tick;
 
     private void woundTo(float share) {
@@ -52,7 +55,7 @@ class KneelTest {
 
         assertThat(kneeling).isLessThan(0.1f);
         assertThat(rose).isEqualTo(stood);
-        assertThat(risen).isEqualTo(EffectKind.KNELT_HEALTH_SHARE, within(0.001f));
+        assertThat(risen).isEqualTo(RISEN, within(0.001f));
         assertThat(this.mob.hasEffect(EffectKind.KNEELING)).isFalse();
     }
 
@@ -67,7 +70,7 @@ class KneelTest {
         this.tick(1);
 
         assertThat(kneeling).isTrue();
-        assertThat(this.mob.getHealthFraction()).isEqualTo(EffectKind.KNELT_HEALTH_SHARE, within(0.001f));
+        assertThat(this.mob.getHealthFraction()).isEqualTo(RISEN, within(0.001f));
     }
 
     @Test

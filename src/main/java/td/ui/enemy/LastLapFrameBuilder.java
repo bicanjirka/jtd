@@ -23,6 +23,7 @@ import td.ui.render.RankLook;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Describes what the Last Lap has round it: the line it leaves where nothing held it, the scarf that grows with each
@@ -154,7 +155,7 @@ final class LastLapFrameBuilder implements BossBody {
 
     /** The stretches of its line between two distances into its lap, in pixels. */
     private static List<List<Vec2>> line(BossFight fight, double from, double to) {
-        return fight.mob().appearance().course().flatMap(course -> fight.mob().stats().trail()
+        return fight.mob().appearance().course().flatMap(course -> fight.mob().appearance().mechanic(RunTrail.class)
                 .map(trail -> line(fight, course, trail, from, to))).orElse(List.of());
     }
 
@@ -185,7 +186,7 @@ final class LastLapFrameBuilder implements BossBody {
         double cell = mob.cellSize();
         double late = seen.walked(1.0) - seen.walked(fight.into());
         double walked = seen.walked(fight.into());
-        double length = cell * (SCARF_CELLS + SCARF_MARK_CELLS * mob.appearance().tenthsLost());
+        double length = cell * (SCARF_CELLS + SCARF_MARK_CELLS * BossFight.tenthsLost(mob));
         double scale = mob.getBodyScale();
         List<Vec2> scarf = new ArrayList<>();
         Vec2 before = new Vec2(at.x() + Math.cos(seen.headingRadians()), footY + Math.sin(seen.headingRadians()));
@@ -211,10 +212,11 @@ final class LastLapFrameBuilder implements BossBody {
     }
 
     private static void addShadow(List<BossDraw> draws, BossFight fight, EnemyStatusSpot at, ArcLengthPath course) {
-        RunShadow shadow = fight.mob().appearance().shadow();
-        if (!shadow.isRunning()) {
+        Optional<RunShadow.Run> run = fight.mob().appearance().mechanic(RunShadow.class).flatMap(RunShadow::run);
+        if (run.isEmpty()) {
             return;
         }
+        RunShadow.Run shadow = run.get();
         double runIn = shadow.runIn(fight.into());
         double near = 1 - Easing.clamp01((runIn - stands(fight)) / (NEAR_CELLS * fight.mob().cellSize()));
         double step = (shadow.runIn(1) - shadow.runIn(0)) * ECHO_TICKS * 2;

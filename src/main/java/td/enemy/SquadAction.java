@@ -10,7 +10,7 @@ import td.util.TickRate;
  */
 public record SquadAction(String definitionId, Rank rank, int members, float healthShare, int warnedTicks) implements BirthAction {
 
-    /** {@code members} Elites, a second and a half after the call. */
+    /** {@code members} Elites, soon after the call. */
     public static SquadAction ofElites(String definitionId, int members, float healthShare) {
         return new SquadAction(definitionId, Rank.ELITE, members, healthShare, Math.round(1.5f * TickRate.TICKS_PER_SECOND));
     }

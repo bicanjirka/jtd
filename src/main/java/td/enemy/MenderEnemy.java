@@ -22,6 +22,8 @@ final class MenderEnemy {
 
     private static final float BLESSING_RADIUS_CELLS = 3.75f;
 
+    private static final PurgeRule PURGES = new PurgeRule(List.of(1, 2, 3), HealTemplate.ofHealth(0.05f, 20));
+
     private MenderEnemy() {
     }
 
@@ -60,10 +62,11 @@ final class MenderEnemy {
                         .withoutAbility("selfHeal")
                         .withoutAbility("lastRites")
                         .withoutAbility("cleanse")
-                        .withAdditionalAbilities(List.of(ablution()))
-                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SILENCED)),
-                                IdentifiedTrait.anonymous(new PhasedImmunityTrait(EffectKind.BACKLASH)),
-                                IdentifiedTrait.anonymous(HurtMarksTrait.points(TraitTerm.HARDENED, EnemyStat.TENACITY, 10f))))
+                        .withMechanics(List.of(PURGES, new WoundRule()))
+                        .withMoreAbilities(List.of(ablution()))
+                        .withMoreTraits(List.of(new ImmunityTrait(EffectKind.SILENCED),
+                                new PhasedTrait(PhaseSpan.from(1), new ImmunityTrait(EffectKind.BACKLASH)),
+                                HurtMarksTrait.points(TraitTerm.HARDENED, EnemyStat.TENACITY, 10f)))
                         .withPhases(Phases.startingIn(BoardMood.calm())
                                 .thenAtHealth(0.666f, BoardMood.dark(Darkness.DIM))
                                 .thenAtHealth(0.333f, BoardMood.dark(Darkness.BLACK))
@@ -89,10 +92,10 @@ final class MenderEnemy {
                 new CleanseAction(new SelfTarget(), Cleanse.strongestStack())).withCast(CastTime.walking(20)));
     }
 
-    /** Washes whole debuffs off it, more each phase; its spirit makes the heal a clean one gets twice what is written here. */
-    private static IdentifiedAbility ablution() {
-        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.ABLUTION, PeriodicTrigger.whileBelow(80, 0.999f),
-                new PurgeAction(List.of(1, 2, 3), HealTemplate.ofHealth(0.05f, 20))).withCast(CastTime.walking(20)));
+    /** Washes whole debuffs off it, more each phase; as any heal, what it gives a clean one is worth what its spirit makes it. */
+    private static Ability ablution() {
+        return new Ability(AbilityTerm.ABLUTION, PeriodicTrigger.whileBelow(80, 0.999f),
+                new MechanicAction(PURGES)).withCast(CastTime.walking(20));
     }
 
     /** The heal it leaves on the allies around it as it dies. */

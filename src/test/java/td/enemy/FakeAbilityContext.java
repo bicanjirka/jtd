@@ -2,6 +2,7 @@ package td.enemy;
 
 import td.effect.EffectKind;
 import td.effect.EffectTemplate;
+import td.enemy.MobMoments.Moment;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -17,16 +18,14 @@ final class FakeAbilityContext implements AbilityContext, AbilityActions {
     final List<LeaveZoneAction> zoneCalls = new ArrayList<>();
     final List<ShoveAlliesAction> shoveCalls = new ArrayList<>();
     final List<RestoringAction> restoreCalls = new ArrayList<>();
-    final List<FreezeTowersAction> freezeCalls = new ArrayList<>();
+    final List<FreezeNearAction> freezeCalls = new ArrayList<>();
     private final Set<String> kinAlive = new HashSet<>();
+    private final Set<Moment> justNow = EnumSet.noneOf(Moment.class);
     private final Set<EffectKind> justGained = EnumSet.noneOf(EffectKind.class);
     private final Set<EffectKind> justLost = EnumSet.noneOf(EffectKind.class);
     private float healthFraction = 1f;
     private int ticksSinceLastHit = Integer.MAX_VALUE / 2;
     private boolean justDied;
-    private boolean justTookCriticalHit;
-    private boolean justTookDamage;
-    private boolean justDodged;
     private OptionalInt ticksSinceKinFell = OptionalInt.empty();
 
     void setJustGained(EffectKind kind, boolean gained) {
@@ -70,16 +69,12 @@ final class FakeAbilityContext implements AbilityContext, AbilityActions {
         this.justDied = justDied;
     }
 
-    void setJustTookCriticalHit(boolean justTookCriticalHit) {
-        this.justTookCriticalHit = justTookCriticalHit;
-    }
-
-    void setJustDodged(boolean justDodged) {
-        this.justDodged = justDodged;
-    }
-
-    void setJustTookDamage(boolean justTookDamage) {
-        this.justTookDamage = justTookDamage;
+    void setJust(Moment moment, boolean now) {
+        if (now) {
+            this.justNow.add(moment);
+        } else {
+            this.justNow.remove(moment);
+        }
     }
 
     @Override
@@ -103,11 +98,6 @@ final class FakeAbilityContext implements AbilityContext, AbilityActions {
     }
 
     @Override
-    public boolean justLitItsCandles() {
-        return false;
-    }
-
-    @Override
     public OptionalInt ticksSinceKinFellWithin(String definitionId, float radiusCells) {
         return this.ticksSinceKinFell;
     }
@@ -118,43 +108,13 @@ final class FakeAbilityContext implements AbilityContext, AbilityActions {
     }
 
     @Override
-    public boolean justLeft() {
-        return false;
-    }
-
-    @Override
-    public boolean justCameHalfWay() {
-        return false;
-    }
-
-    @Override
-    public boolean justCameBack() {
-        return false;
-    }
-
-    @Override
-    public boolean justCaughtItsShadow() {
-        return false;
-    }
-
-    @Override
     public boolean justDied() {
         return this.justDied;
     }
 
     @Override
-    public boolean justTookCriticalHit() {
-        return this.justTookCriticalHit;
-    }
-
-    @Override
-    public boolean justDodged() {
-        return this.justDodged;
-    }
-
-    @Override
-    public boolean justTookDamage() {
-        return this.justTookDamage;
+    public boolean just(Moment moment) {
+        return this.justNow.contains(moment);
     }
 
     @Override
@@ -188,7 +148,7 @@ final class FakeAbilityContext implements AbilityContext, AbilityActions {
     }
 
     @Override
-    public void freezeTowers(FreezeTowersAction freezing) {
+    public void freezeNear(FreezeNearAction freezing) {
         this.freezeCalls.add(freezing);
     }
 
@@ -203,13 +163,8 @@ final class FakeAbilityContext implements AbilityContext, AbilityActions {
     }
 
     @Override
-    public void turnLights(BlackoutAction blackout) {
-        throw new UnsupportedOperationException("no test of a trigger turns lights: " + blackout);
-    }
-
-    @Override
-    public void signal(SignalAction signal) {
-        throw new UnsupportedOperationException("no test of a trigger sends " + signal);
+    public void setOff(CastMechanic mechanic) {
+        throw new UnsupportedOperationException("no test of a trigger sets off " + mechanic);
     }
 
     @Override

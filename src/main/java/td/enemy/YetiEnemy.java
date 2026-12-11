@@ -18,6 +18,8 @@ import java.util.List;
  */
 final class YetiEnemy {
 
+    private static final FreezeAttackersRule BREATH = new FreezeAttackersRule(120);
+
     private YetiEnemy() {
     }
 
@@ -52,12 +54,13 @@ final class YetiEnemy {
                         .withHealthAndPrice(11_000, 100)
                         .withBaseSpeed(0.55f)
                         .withoutAbility("hunker")
-                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SILENCED))))
-                        .withAdditionalAbilities(List.of(
-                                IdentifiedAbility.anonymous(new Ability(AbilityTerm.FROZEN_BREATH, new PeriodicTrigger(160),
-                                        new FreezeAttackersAction(120)).withCast(CastTime.focused(20)).waitingOutHolds()),
-                                IdentifiedAbility.anonymous(new Ability(AbilityTerm.WHITEOUT, new PhaseBeganTrigger(3),
-                                        new FreezeNearAction(4.5f, 100)))))
+                        .withMoreTraits(List.of(new ImmunityTrait(EffectKind.SILENCED)))
+                        .withMechanics(List.of(BREATH))
+                        .withMoreAbilities(List.of(
+                                new Ability(AbilityTerm.FROZEN_BREATH, new PeriodicTrigger(160),
+                                        new MechanicAction(BREATH)).withCast(CastTime.focused(20)).waitingOutHolds(),
+                                new Ability(AbilityTerm.WHITEOUT, new PhaseBeganTrigger(3),
+                                        new FreezeNearAction(4.5f, 100))))
                         .withPhases(Phases.startingIn(BoardMood.calm())
                                 .thenAtHealth(0.75f, BoardMood.dark(Darkness.DIM))
                                 .thenAtHealth(0.5f, BoardMood.dark(Darkness.DARK))

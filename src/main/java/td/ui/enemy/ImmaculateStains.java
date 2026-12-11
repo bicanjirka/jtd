@@ -41,7 +41,7 @@ record ImmaculateStains(Map<EffectKind, Float> depths, List<Purge> lastPurge) {
     }
 
     static ImmaculateStains of(BossFight fight) {
-        List<Purge> all = fight.mob().appearance().purges().all();
+        List<Purge> all = ImmaculateFrameBuilder.purges(fight.mob());
         List<Purge> last = all.isEmpty() ? all : all.subList(all.size() - 1, all.size());
         Map<EffectKind, Float> depths = new EnumMap<>(EffectKind.class);
         for (EffectKind kind : PLACES) {

@@ -55,8 +55,9 @@ final class KnightEnemy {
                         .withoutTrait("adaptiveArmor")
                         .withoutAbility("brace")
                         .withoutAbility("callSquires")
-                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SILENCED))))
-                        .withAdditionalAbilities(List.of(sendOrder(3, 0.08f, 0, 0), sendOrder(5, 0.096f, 1, 1)))
+                        .withMoreTraits(List.of(new ImmunityTrait(EffectKind.SILENCED)))
+                        .withMechanics(List.of(new StandInRule()))
+                        .withMoreAbilities(List.of(sendOrder(3, 0.08f, 0, 0), sendOrder(5, 0.096f, 1, 1)))
                         .withPhases(Phases.startingIn(BoardMood.dark(Darkness.DIM))
                                 .thenAtHealth(0.5f, BoardMood.dark(Darkness.BLACK))))
                 .build());
@@ -81,11 +82,11 @@ final class KnightEnemy {
      * In its phases {@code first} to {@code last} the Grandmaster gives its place to {@code knights} of its order, each
      * of {@code health} of its full health.
      */
-    private static IdentifiedAbility sendOrder(int knights, float health, int first, int last) {
-        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.THE_ORDER,
-                new PeriodicTrigger(Math.round(8 * TickRate.TICKS_PER_SECOND)).inPhases(first, last),
+    private static Ability sendOrder(int knights, float health, int first, int last) {
+        return new Ability(AbilityTerm.THE_ORDER,
+                new PeriodicTrigger(Math.round(8 * TickRate.TICKS_PER_SECOND)),
                 new SendInPlaceAction(new SpawnEnemiesAction("orderKnight", new AbilitySpawnShape(knights, 0.0).withCastersHealth(health).unpaid(),
-                        false).atRank(Rank.CHAMPION), 0.7f, 0.15f)));
+                        false).atRank(Rank.CHAMPION), 0.7f, 0.15f)).inPhases(PhaseSpan.between(first, last));
     }
 
     /** Squires on a timer, so they pay nothing. */

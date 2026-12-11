@@ -2,10 +2,10 @@ package td.enemy;
 
 /**
  * What an {@link Ability} does when it fires: apply an effect, bring others onto the board, fell those it called, leave a zone,
- * shove its allies, restore (rewind or cleanse), freeze towers, put out those that light others, or send a signal.
+ * shove its allies, restore (rewind or cleanse), freeze the towers near, or set off a mechanic of its caster's fight.
  */
 public sealed interface AbilityAction permits ApplyEffectAction, BirthAction, LeaveZoneAction, ShoveAlliesAction, RestoringAction,
-        FreezeTowersAction, FellCalledAction, BlackoutAction, SignalAction, SignalArm {
+        FreezeNearAction, FellCalledAction, MechanicAction, SignalArm {
 
     /** Whether it puts an effect on the caster or on others. */
     boolean appliesEffects();
@@ -15,18 +15,7 @@ public sealed interface AbilityAction permits ApplyEffectAction, BirthAction, Le
         return false;
     }
 
-    /** Whether others take its caster's place by it. */
-    default boolean sendsInPlace() {
-        return false;
-    }
-
-    /** Whether it is a signal, which the next of its caster's arms sends. */
-    default boolean signals() {
-        return false;
-    }
-
-    /** Whether what it does depends on which towers hurt the caster. */
-    default boolean answersAttackers() {
-        return false;
+    /** A cast of it by {@code caster} that takes time is called for, which may yet be broken. */
+    default void calledFor(DefinedEnemyMob caster) {
     }
 }

@@ -57,7 +57,8 @@ public final class Blackouts {
         private int asked;
         /** What last kept it dark. */
         private Optional<Hold> hold = Optional.empty();
-        private Light light = new Light(false, 0, 0, 0);
+        /** Empty for one no blackout has reached. */
+        private Optional<Light> light = Optional.empty();
     }
 
     /** The enemy {@code by}, at ({@code x}, {@code y}), puts out every tower that lights others for as long as it {@link #keep}s them. */
@@ -104,15 +105,15 @@ public final class Blackouts {
         lamp.asked = tick;
         Optional<Hold> dark = this.holds.values().stream().filter(hold -> hold.darkens(tower, tick)).findFirst();
         lamp.hold = dark.or(() -> lamp.hold);
-        if (dark.isPresent() != lamp.light.isDark()) {
-            lamp.hold.ifPresent(hold -> lamp.light = new Light(dark.isPresent(), tick, hold.x, hold.y));
+        if (dark.isPresent() != lamp.light.filter(Light::isDark).isPresent()) {
+            lamp.hold.ifPresent(hold -> lamp.light = Optional.of(new Light(dark.isPresent(), tick, hold.x, hold.y)));
         }
         return dark.isPresent();
     }
 
     /** How that tower stands; empty for one no blackout has reached. */
     public Optional<Light> lightOf(AttackOrigin tower) {
-        return Optional.ofNullable(this.lamps.get(tower)).map(lamp -> lamp.light).filter(light -> light.since() > 0);
+        return Optional.ofNullable(this.lamps.get(tower)).flatMap(lamp -> lamp.light);
     }
 
     void clear() {

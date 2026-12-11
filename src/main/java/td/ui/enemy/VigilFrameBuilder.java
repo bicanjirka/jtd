@@ -214,7 +214,11 @@ final class VigilFrameBuilder implements BossBody {
             if (mob.hasEffect(EffectKind.KNEELING)) {
                 return new Ring(fight, at, footY, counting(1f - mob.appearance().timeLeftShare(EffectKind.KNEELING)), 1f, 0f);
             }
-            MobCandles candles = mob.appearance().candles();
+            Optional<MobCandles> kept = mob.appearance().mechanic(MobCandles.class);
+            if (kept.isEmpty()) {
+                return new Ring(fight, at, footY, List.of(), 0f, 0f);
+            }
+            MobCandles candles = kept.get();
             float comes = Math.min(1f, (float) mob.appearance().walked(fight.into()) / (COMES_CELLS * mob.cellSize()));
             float gathered = candles.isOver() && BossFight.gathered(mob) < 1f ? BossFight.gathered(mob) : 0f;
             float tall = comes * (STUB + (1f - STUB) * candles.recovery(now));

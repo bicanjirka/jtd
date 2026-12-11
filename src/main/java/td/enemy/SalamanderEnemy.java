@@ -54,13 +54,13 @@ final class SalamanderEnemy {
                         .withHealthAndPrice(18_000, 95)
                         .withBaseSpeed(0.64f)
                         .withoutTrait("regrowth")
-                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(HurtRegenerationTrait.ofHealth(0.001f))))
+                        .withMoreTraits(List.of(HurtRegenerationTrait.ofHealth(0.001f)))
                         .withoutAbility("shed")
                         .withoutAbility("molt")
                         // The fall last, so that a tail dropped on the tick the body dies falls with the rest.
-                        .withAdditionalAbilities(List.of(dropTail(1, 1.5f), dropTail(2, 1.9f), dropTail(3, 2.3f),
-                                IdentifiedAbility.anonymous(new Ability(AbilityTerm.ONE_FLESH, new OnDeathTrigger(),
-                                        new FellCalledAction()))))
+                        .withMoreAbilities(List.of(dropTail(1, 1.5f), dropTail(2, 1.9f), dropTail(3, 2.3f),
+                                new Ability(AbilityTerm.ONE_FLESH, new OnDeathTrigger(),
+                                        new FellCalledAction())))
                         .withPhases(Phases.startingIn(BoardMood.calm())
                                 .thenAtHealth(0.75f, BoardMood.dark(Darkness.DIM))
                                 .thenAtHealth(0.5f, BoardMood.dark(Darkness.DARK))
@@ -76,10 +76,10 @@ final class SalamanderEnemy {
     }
 
     /** A tail thrown {@code cells} behind it as phase {@code phase} begins: each apart, should one blow drop two. */
-    private static IdentifiedAbility dropTail(int phase, float cells) {
-        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.SHED_TAIL, new PhaseBeganTrigger(phase),
+    private static Ability dropTail(int phase, float cells) {
+        return new Ability(AbilityTerm.SHED_TAIL, new PhaseBeganTrigger(phase),
                 new SpawnEnemiesAction("regrowthTail", AbilitySpawnShape.normal().unpaid().withCastersHealth(0.06f), false)
-                        .behind(cells)));
+                        .behind(cells));
     }
 
     /** A hide that hardens against whichever damage type the level has dealt most. */

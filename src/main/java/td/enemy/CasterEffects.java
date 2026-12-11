@@ -11,6 +11,5 @@ public interface CasterEffects {
     /** A {@code kind} it held has just left it. */
     boolean justLost(EffectKind kind);
 
-    /** What weakens it has just lit the last of its candles. */
-    boolean justLitItsCandles();
+
 }

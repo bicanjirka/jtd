@@ -4,6 +4,7 @@ import td.damage.DamageMix;
 import td.damage.DamageType;
 import td.damage.DamageUnits;
 import td.effect.EffectKind;
+import td.enemy.AbilityTerm;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.MobMoments;
 import td.enemy.MobMoments.Moment;
@@ -283,7 +284,7 @@ final class GrandmasterFrameBuilder implements BossBody {
     }
 
     private static float leaving(DefinedEnemyMob mob) {
-        return mob.appearance().leaving();
+        return mob.appearance().waited(AbilityTerm.THE_ORDER);
     }
 
     /** How far the squares have run in and up round it since it came back, 0 to 1. */

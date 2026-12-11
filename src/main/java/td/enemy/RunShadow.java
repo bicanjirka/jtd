@@ -4,8 +4,8 @@ import td.enemy.MobMoments.Moment;
 import td.path.ArcLengthPath;
 import td.stat.EnemyStat;
 import td.util.ThreadConfined;
+import td.world.GameWorld;
 
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -13,78 +13,79 @@ import java.util.Optional;
  * own base speed, whatever holds the mob, to the lap's end, unless it is caught before. It is no mob: nothing reaches it.
  */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class RunShadow {
+public final class RunShadow implements MobMechanic {
 
-    private final Optional<ShadowCaughtTrigger> rule;
+    private final float aheadCells;
 
     private int lap;
-    private boolean runs;
-    /** How far into the lap it is, as of the tick before, and where it set off, in pixels. */
-    private double stands;
-    private double stood;
-    private double from;
+    private Optional<Run> run = Optional.empty();
     private float left;
 
-    private RunShadow(Optional<ShadowCaughtTrigger> rule) {
-        this.rule = rule;
+    RunShadow(float aheadCells) {
+        this.aheadCells = aheadCells;
     }
 
-    /** The one a mob of {@code abilities} chases, if one of them answers its catch. */
-    static RunShadow of(List<Ability> abilities) {
-        return new RunShadow(abilities.stream().map(Ability::trigger).filter(ShadowCaughtTrigger.class::isInstance)
-                .map(ShadowCaughtTrigger.class::cast).findFirst());
-    }
+    /**
+     * A shadow on its way through a lap, in pixels into it.
+     *
+     * @param from   where it set off
+     * @param stood  where it was as of the tick before
+     * @param stands where it is
+     */
+    public record Run(double from, double stood, double stands) {
 
-    /** Once per live tick of {@code mob}, before its abilities. */
-    void follow(DefinedEnemyMob mob, int gameTime) {
-        if (this.rule.isEmpty()) {
-            return;
+        private Run on(double distance) {
+            return new Run(this.from, this.stands, this.stands + distance);
         }
-        MobAppearance seen = mob.appearance();
-        if (seen.piece() != this.lap) {
-            this.lap = seen.piece();
-            this.runs = true;
-            this.from = this.rule.get().aheadCells() * mob.cellSize();
-            this.stands = this.from;
-            this.stood = this.from;
-        } else if (this.runs) {
-            this.stood = this.stands;
-            this.stands += mob.stats().base().value(EnemyStat.MOVE_SPEED);
-            this.settle(mob, seen.course().map(course -> lapOf(course, this.lap)).orElse(0.0), gameTime);
+
+        /** How far into the lap it is, {@code alpha} of the way from the tick before to this one. */
+        public double runIn(double alpha) {
+            return this.stood + (this.stands - this.stood) * alpha;
+        }
+
+        /** The share of its way it still has to run on a lap {@code lapLength} pixels long. */
+        public double leftOf(double lapLength) {
+            return Math.clamp((lapLength - this.stands) / (lapLength - this.from), 0.0, 1.0);
         }
     }
 
-    private void settle(DefinedEnemyMob mob, double lapLength, int gameTime) {
-        if (this.stands >= lapLength) {
-            this.runs = false;
+    @Override
+    public void follow(DefinedEnemyMob mob, GameWorld world, int gameTime) {
+        int piece = mob.motion().piece();
+        if (piece != this.lap) {
+            this.lap = piece;
+            double from = this.aheadCells * mob.cellSize();
+            this.run = Optional.of(new Run(from, from, from));
+        } else {
+            this.run = this.run.map(running -> running.on(mob.stats().base().value(EnemyStat.MOVE_SPEED)))
+                    .filter(running -> !this.ends(running, mob, gameTime));
+        }
+    }
+
+    private boolean ends(Run running, DefinedEnemyMob mob, int gameTime) {
+        double lapLength = mob.motion().course().map(course -> lapOf(course, this.lap)).orElse(0.0);
+        if (running.stands() >= lapLength) {
             mob.moments().record(Moment.SHADOW_LOST, gameTime);
-        } else if (mob.appearance().walkedInPiece() >= this.stands) {
-            this.runs = false;
-            this.left = (float) this.leftOf(lapLength);
-            mob.moments().record(Moment.SHADOW_CAUGHT, gameTime);
+            return true;
         }
+        if (mob.motion().walkedInPiece() >= running.stands()) {
+            this.left = (float) running.leftOf(lapLength);
+            mob.moments().record(Moment.SHADOW_CAUGHT, gameTime);
+            return true;
+        }
+        return false;
     }
 
     private static double lapOf(ArcLengthPath course, int lap) {
         return course.pieceEnd(lap) - course.pieceStart(lap);
     }
 
-    /** Whether it is on the lane now. */
-    public boolean isRunning() {
-        return this.runs;
+    /** The one on the lane now, if any is. */
+    public Optional<Run> run() {
+        return this.run;
     }
 
-    /** How far into the lap it is, or was last, {@code alpha} of the way from the tick before to this one. */
-    public double runIn(double alpha) {
-        return this.stood + (this.stands - this.stood) * alpha;
-    }
-
-    /** The share of its way it still has to run on a lap {@code lapLength} pixels long. */
-    public double leftOf(double lapLength) {
-        return Math.clamp((lapLength - this.stands) / (lapLength - this.from), 0.0, 1.0);
-    }
-
-    /** The share of its way it still had to run as it was last caught. */
+    /** The share of its way the last one caught still had to run. */
     float leftWhenCaught() {
         return this.left;
     }

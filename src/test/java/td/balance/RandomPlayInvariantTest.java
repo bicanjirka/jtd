@@ -5,19 +5,18 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import td.enemy.Ability;
 import td.enemy.ApplyEffectAction;
-import td.enemy.BlackoutAction;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
 import td.enemy.FellCalledAction;
-import td.enemy.FreezeTowersAction;
+import td.enemy.FreezeNearAction;
 import td.enemy.HauntAction;
 import td.enemy.LeaveZoneAction;
 import td.enemy.MarchAction;
+import td.enemy.MechanicAction;
 import td.enemy.Rank;
 import td.enemy.RestoringAction;
 import td.enemy.SendInPlaceAction;
 import td.enemy.ShoveAlliesAction;
-import td.enemy.SignalAction;
 import td.enemy.SpawnEnemiesAction;
 import td.enemy.SplitAction;
 import td.enemy.SquadAction;
@@ -129,9 +128,7 @@ class RandomPlayInvariantTest {
                             open.add(catalog.get(squad.definitionId(), squad.rank()));
                         }
                     }
-                    case BlackoutAction ignored -> {
-                    }
-                    case SignalAction ignored -> {
+                    case MechanicAction ignored -> {
                     }
                     case ApplyEffectAction ignored -> {
                     }
@@ -139,7 +136,7 @@ class RandomPlayInvariantTest {
                     }
                     case ShoveAlliesAction ignored -> {
                     }
-                    case FreezeTowersAction ignored -> {
+                    case FreezeNearAction ignored -> {
                     }
                     case RestoringAction ignored -> {
                     }

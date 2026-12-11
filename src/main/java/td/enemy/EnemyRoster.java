@@ -16,8 +16,6 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 public class EnemyRoster implements EnemyRegistry {
 
-    private static final EnemyMobVisitor<DefinedEnemyMob> AS_DEFINED = mob -> mob;
-
     private final AtomicInteger count = new AtomicInteger();
     private final AtomicLong entries = new AtomicLong();
     private final AtomicLong births = new AtomicLong();
@@ -39,6 +37,11 @@ public class EnemyRoster implements EnemyRegistry {
     public void setEnemies(EnemyMob[] enemies) {
         this.enemies = new CopyOnWriteArrayList<>(List.of(enemies));
         this.called.clear();
+    }
+
+    /** Whether {@code mob} is listed, dead or not. */
+    boolean lists(EnemyMob mob) {
+        return this.enemies.contains(mob);
     }
 
     /** How many targetable mobs other than {@code around} stand within {@code radius} pixels of it; copies nothing. */
@@ -73,8 +76,8 @@ public class EnemyRoster implements EnemyRegistry {
     List<DefinedEnemyMob> bodiesOf(MobFight fight) {
         List<DefinedEnemyMob> bodies = new ArrayList<>();
         for (EnemyMob mob : this.enemies) {
-            DefinedEnemyMob body = mob.accept(AS_DEFINED);
-            if (body.appearance().fight().id() == fight.id()) {
+            DefinedEnemyMob body = mob.accept(EnemyMobVisitor.AS_DEFINED);
+            if (body.life().fight().id() == fight.id()) {
                 bodies.add(body);
             }
         }
@@ -85,7 +88,7 @@ public class EnemyRoster implements EnemyRegistry {
     List<DefinedEnemyMob> bodiesCalledBy(long caller) {
         List<DefinedEnemyMob> bodies = new ArrayList<>();
         for (EnemyMob mob : this.enemies) {
-            DefinedEnemyMob body = mob.accept(AS_DEFINED);
+            DefinedEnemyMob body = mob.accept(EnemyMobVisitor.AS_DEFINED);
             if (body.caller().isPresent() && body.caller().getAsLong() == caller) {
                 bodies.add(body);
             }
@@ -95,7 +98,7 @@ public class EnemyRoster implements EnemyRegistry {
 
     /** Every enemy alive and on the board. */
     List<DefinedEnemyMob> allOnBoard() {
-        return this.enemies.stream().map(mob -> mob.accept(AS_DEFINED)).filter(DefinedEnemyMob::validTarget).toList();
+        return this.enemies.stream().map(mob -> mob.accept(EnemyMobVisitor.AS_DEFINED)).filter(DefinedEnemyMob::validTarget).toList();
     }
 
     /** What became of the bodies the mob {@code caller} called. */
@@ -118,7 +121,7 @@ public class EnemyRoster implements EnemyRegistry {
     Optional<DefinedEnemyMob> callerOf(DefinedEnemyMob called) {
         if (called.caller().isPresent()) {
             for (EnemyMob mob : this.enemies) {
-                DefinedEnemyMob other = mob.accept(AS_DEFINED);
+                DefinedEnemyMob other = mob.accept(EnemyMobVisitor.AS_DEFINED);
                 if (other.id() == called.caller().getAsLong()) {
                     return Optional.of(other);
                 }
@@ -195,7 +198,7 @@ public class EnemyRoster implements EnemyRegistry {
     public void remove(EnemyMob mob) {
         if (this.enemies.remove(mob) && !mob.isDead()) {
             this.count.decrementAndGet();
-            mob.accept(AS_DEFINED).caller().ifPresent(caller -> this.calledEnded(caller, mob.fate()));
+            mob.accept(EnemyMobVisitor.AS_DEFINED).caller().ifPresent(caller -> this.calledEnded(caller, mob.fate()));
         }
     }
 

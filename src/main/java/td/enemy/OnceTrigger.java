@@ -27,4 +27,19 @@ public record OnceTrigger(int delayTicks, int latestTicks) implements AbilityTri
     public boolean hasWindow() {
         return this.latestTicks > this.delayTicks;
     }
+
+    @Override
+    public Occasion occasion() {
+        return Occasion.ONCE;
+    }
+
+    @Override
+    public int firstWaitTicks() {
+        return this.delayTicks;
+    }
+
+    @Override
+    public int spreadTicks() {
+        return this.latestTicks - this.delayTicks;
+    }
 }

@@ -5,6 +5,7 @@ import td.damage.DamageUnits;
 import td.stat.BaseStats;
 import td.stat.DisruptionAura;
 import td.stat.EnemyStat;
+import td.util.GameStartupException;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -32,9 +33,8 @@ import java.util.stream.Stream;
  * @param baseStats     authored stat bases; speed comes from {@code baseSpeed}, not from here
  * @param disruption    what it does to towers near it, if anything
  * @param livesOnLeak   the lives it takes if it reaches the end of the path, {@link #ALL_LIVES} for every one left
- * @param phases        the phases it fights through, if it is a boss
- * @param way           the course it walks from its lane to its exit
  * @param affixes       the affixes a wave script put on it, in the order written; already applied to the rest
+ * @param fight         what makes a boss of it, if it is one
  */
 public record EnemyDefinition(
         String id,
@@ -51,9 +51,7 @@ public record EnemyDefinition(
         Optional<DisruptionAura> disruption,
         int livesOnLeak,
         List<CarriedAffix> affixes,
-        Optional<BossScore> bossScore,
-        Phases phases,
-        Way way) {
+        Fight fight) {
 
     /**
      * A {@code livesOnLeak} that ends the level: more than any level starts with, yet finite, so a play given lives
@@ -75,7 +73,7 @@ public record EnemyDefinition(
             BodyArchetype archetype) {
         return new EnemyDefinition(id, displayName, "", baseHealth, price, baseSpeed, 1f,
                 archetype, List.of(), List.of(), BaseStats.defaults(EnemyStat.class), Optional.empty(),
-                1, List.of(), Optional.empty(), Phases.none(), Way.lane());
+                1, List.of(), Fight.none());
     }
 
     /** The affixes' titles in {@link Affix#nameOrder()}, then the noun: {@code "Rich Taunting Walker"}. */
@@ -117,7 +115,7 @@ public record EnemyDefinition(
         return new EnemyDefinition(applied.id, applied.displayName, applied.description, applied.baseHealth,
                 applied.price, applied.baseSpeed, applied.healthDivisor, applied.archetype,
                 applied.traitSlots, applied.abilitySlots, applied.baseStats, applied.disruption, applied.livesOnLeak,
-                affixes, applied.bossScore, applied.phases, applied.way);
+                affixes, applied.fight);
     }
 
     /** The traits a mob of the authored health spawned against {@code mix} carries, each slot resolved once. */
@@ -220,88 +218,93 @@ public record EnemyDefinition(
     EnemyDefinition withBase(EnemyStat stat, float base) {
         return new EnemyDefinition(this.id, this.displayName, this.description, this.baseHealth, this.price,
                 this.baseSpeed, this.healthDivisor, this.archetype, this.traitSlots,
-                this.abilitySlots, this.baseStats.with(stat, base), this.disruption, this.livesOnLeak, this.affixes, this.bossScore, this.phases, this.way);
+                this.abilitySlots, this.baseStats.with(stat, base), this.disruption, this.livesOnLeak, this.affixes, this.fight);
     }
 
     /** Weakens every tower within the aura's radius while this enemy is alive on the board. */
     public EnemyDefinition withDisruption(DisruptionAura aura) {
         return new EnemyDefinition(this.id, this.displayName, this.description, this.baseHealth, this.price,
                 this.baseSpeed, this.healthDivisor, this.archetype, this.traitSlots,
-                this.abilitySlots, this.baseStats, Optional.of(aura), this.livesOnLeak, this.affixes, this.bossScore, this.phases, this.way);
+                this.abilitySlots, this.baseStats, Optional.of(aura), this.livesOnLeak, this.affixes, this.fight);
     }
 
     /** Takes {@code lives} if it reaches the end of the path; {@link #ALL_LIVES} ends the level. */
     public EnemyDefinition withLivesOnLeak(int lives) {
         return new EnemyDefinition(this.id, this.displayName, this.description, this.baseHealth, this.price,
                 this.baseSpeed, this.healthDivisor, this.archetype, this.traitSlots,
-                this.abilitySlots, this.baseStats, this.disruption, lives, this.affixes, this.bossScore, this.phases, this.way);
+                this.abilitySlots, this.baseStats, this.disruption, lives, this.affixes, this.fight);
     }
 
     /** What killing it scores in place of its bounty weighed by rank: a Boss's own score. */
     public EnemyDefinition withBossScore(BossScore score) {
-        return new EnemyDefinition(this.id, this.displayName, this.description, this.baseHealth, this.price,
-                this.baseSpeed, this.healthDivisor, this.archetype, this.traitSlots,
-                this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes, Optional.of(score), this.phases, this.way);
+        return this.withFight(this.fight.withScore(score));
     }
 
     /** The phases it fights through as a boss. */
     public EnemyDefinition withPhases(Phases phases) {
-        return new EnemyDefinition(this.id, this.displayName, this.description, this.baseHealth, this.price,
-                this.baseSpeed, this.healthDivisor, this.archetype, this.traitSlots,
-                this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes, this.bossScore, phases, this.way);
+        return this.withFight(this.fight.withPhases(phases));
     }
 
     /** The course it walks, in place of its lane once. */
     public EnemyDefinition withWay(Way way) {
+        return this.withFight(this.fight.withWay(way));
+    }
+
+    /** The mechanics of its fight, in the order they follow it each tick, in place of any it had. */
+    public EnemyDefinition withMechanics(List<EnemyMechanic> mechanics) {
+        return this.withFight(this.fight.withMechanics(mechanics));
+    }
+
+    private EnemyDefinition withFight(Fight fight) {
         return new EnemyDefinition(this.id, this.displayName, this.description, this.baseHealth, this.price,
                 this.baseSpeed, this.healthDivisor, this.archetype, this.traitSlots,
-                this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes, this.bossScore, this.phases, way);
+                this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes, fight);
     }
 
     /** A rank step's usual change: new health and bounty, everything else kept. */
     public EnemyDefinition withHealthAndPrice(int baseHealth, int price) {
         return new EnemyDefinition(this.id, this.displayName, this.description, baseHealth, price,
                 this.baseSpeed, this.healthDivisor, this.archetype, this.traitSlots,
-                this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes, this.bossScore, this.phases, this.way);
+                this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes, this.fight);
     }
 
     /** The same enemy under another wave-script id; a clone starts here. */
     public EnemyDefinition withId(String id) {
         return new EnemyDefinition(id, this.displayName, this.description, this.baseHealth, this.price,
                 this.baseSpeed, this.healthDivisor, this.archetype, this.traitSlots,
-                this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes, this.bossScore, this.phases, this.way);
+                this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes, this.fight);
     }
 
     public EnemyDefinition withDisplayName(String displayName) {
         return new EnemyDefinition(this.id, displayName, this.description, this.baseHealth, this.price,
                 this.baseSpeed, this.healthDivisor, this.archetype, this.traitSlots,
-                this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes, this.bossScore, this.phases, this.way);
+                this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes, this.fight);
     }
 
     /** Pixels per tick; {@code 0} never moves. */
     public EnemyDefinition withBaseSpeed(float baseSpeed) {
         return new EnemyDefinition(this.id, this.displayName, this.description, this.baseHealth, this.price,
                 baseSpeed, this.healthDivisor, this.archetype, this.traitSlots,
-                this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes, this.bossScore, this.phases, this.way);
+                this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes, this.fight);
     }
 
     public EnemyDefinition withDescription(String description) {
         return new EnemyDefinition(this.id, this.displayName, description, this.baseHealth, this.price,
                 this.baseSpeed, this.healthDivisor, this.archetype, this.traitSlots,
-                this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes, this.bossScore, this.phases, this.way);
+                this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes, this.fight);
     }
 
     public EnemyDefinition withHealthDivisor(float healthDivisor) {
         return new EnemyDefinition(this.id, this.displayName, this.description, this.baseHealth, this.price,
                 this.baseSpeed, healthDivisor, this.archetype, this.traitSlots,
-                this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes, this.bossScore, this.phases, this.way);
+                this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes, this.fight);
     }
 
     /** The body it is drawn as; a clone wears its own look this way. */
     public EnemyDefinition withArchetype(BodyArchetype archetype) {
         return new EnemyDefinition(this.id, this.displayName, this.description, this.baseHealth, this.price,
                 this.baseSpeed, this.healthDivisor, archetype, this.traitSlots,
-                this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes, this.bossScore, this.phases, this.way);
+                this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes, this.fight);
     }
 
     /**
@@ -315,7 +318,7 @@ public record EnemyDefinition(
     public EnemyDefinition withIdentifiedTraits(List<IdentifiedTrait> traitSlots) {
         return new EnemyDefinition(this.id, this.displayName, this.description, this.baseHealth, this.price,
                 this.baseSpeed, this.healthDivisor, this.archetype, traitSlots,
-                this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes, this.bossScore, this.phases, this.way);
+                this.abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes, this.fight);
     }
 
     /**
@@ -326,10 +329,14 @@ public record EnemyDefinition(
         return withIdentifiedTraits(compose(this.traitSlots, additions, IdentifiedTrait::id));
     }
 
-    /** Drops the trait named {@code name}, if a step before this one authored it. */
+    /** Adds traits, each anonymous. */
+    public EnemyDefinition withMoreTraits(List<? extends TraitTemplate> additions) {
+        return withAdditionalTraits(additions.stream().map(IdentifiedTrait::anonymous).toList());
+    }
+
+    /** @throws GameStartupException where no step before this one authored a trait named {@code name} */
     public EnemyDefinition withoutTrait(String name) {
-        TraitId id = TraitId.named(name);
-        return withIdentifiedTraits(this.traitSlots.stream().filter(slot -> !slot.id().equals(id)).toList());
+        return withIdentifiedTraits(this.without(name, this.traitSlots, IdentifiedTrait::id));
     }
 
     public EnemyDefinition withAbilities(List<Ability> abilities) {
@@ -339,7 +346,7 @@ public record EnemyDefinition(
     public EnemyDefinition withIdentifiedAbilities(List<IdentifiedAbility> abilitySlots) {
         return new EnemyDefinition(this.id, this.displayName, this.description, this.baseHealth, this.price,
                 this.baseSpeed, this.healthDivisor, this.archetype, this.traitSlots,
-                abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes, this.bossScore, this.phases, this.way);
+                abilitySlots, this.baseStats, this.disruption, this.livesOnLeak, this.affixes, this.fight);
     }
 
     /** Adds abilities by id, like {@link #withAdditionalTraits}. */
@@ -347,10 +354,23 @@ public record EnemyDefinition(
         return withIdentifiedAbilities(compose(this.abilitySlots, additions, IdentifiedAbility::id));
     }
 
-    /** Drops the ability named {@code name}, if a step before this one authored it. */
+    /** Adds abilities, each anonymous. */
+    public EnemyDefinition withMoreAbilities(List<Ability> additions) {
+        return withAdditionalAbilities(additions.stream().map(IdentifiedAbility::anonymous).toList());
+    }
+
+    /** @throws GameStartupException where no step before this one authored an ability named {@code name} */
     public EnemyDefinition withoutAbility(String name) {
+        return withIdentifiedAbilities(this.without(name, this.abilitySlots, IdentifiedAbility::id));
+    }
+
+    private <T> List<T> without(String name, List<T> slots, Function<T, TraitId> idOf) {
         TraitId id = TraitId.named(name);
-        return withIdentifiedAbilities(this.abilitySlots.stream().filter(slot -> !slot.id().equals(id)).toList());
+        List<T> left = slots.stream().filter(slot -> !idOf.apply(slot).equals(id)).toList();
+        if (left.size() == slots.size()) {
+            throw new GameStartupException("Enemy '" + this.id + "' has no '" + name + "' to go without");
+        }
+        return left;
     }
 
     private static <T> List<T> compose(List<T> existing, List<T> additions, Function<T, TraitId> idOf) {

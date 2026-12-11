@@ -24,11 +24,14 @@ class SignalsTest {
     /** A cast starts the tick its trigger holds and counts that tick as its first. */
     private static final int RELEASED = PERIOD + WIND_UP - 1;
 
+    private static final SignalRule THREE = new SignalRule(List.of(sprint(), sprint(), sprint()));
+
     private final GameWorld world = WorldFixtures.newWorldOnStraightPath();
     private final DefinedEnemyMob boss = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("boss")
             .withHealthAndPrice(1000, 1)
+            .withMechanics(List.of(THREE))
             .withAbilities(List.of(new Ability(AbilityTerm.GUARD, new PeriodicTrigger(PERIOD),
-                    new SignalAction(List.of(sprint(), sprint(), sprint()))).withCast(CastTime.walking(WIND_UP))))
+                    new MechanicAction(THREE)).withCast(CastTime.walking(WIND_UP))))
             .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(0.5f, BoardMood.calm())
                     .thenAtHealth(0.25f, BoardMood.calm())));
     private int time;
@@ -43,7 +46,7 @@ class SignalsTest {
     }
 
     private Optional<Integer> lastArm() {
-        return this.boss.appearance().signals().last().map(MobSignals.Sent::arm);
+        return this.boss.mechanics().find(MobSignals.class).flatMap(MobSignals::last).map(MobSignals.Sent::arm);
     }
 
     /** The arms of the next three signals, the first on {@code released}. */
@@ -123,7 +126,7 @@ class SignalsTest {
         caller.shoveAlong(50);
 
         this.tickTo(2);
-        List<DefinedEnemyMob> squad = caller.appearance().calledBodies();
+        List<DefinedEnemyMob> squad = caller.life().calledBodies();
         this.tickTo(2 + warned - 1);
         boolean early = squad.stream().anyMatch(DefinedEnemyMob::validTarget);
         this.tickTo(2 + warned + 1);

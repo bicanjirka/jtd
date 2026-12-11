@@ -14,7 +14,7 @@ import td.enemy.HivemindTrait;
 import td.enemy.IdentifiedAbility;
 import td.enemy.IdentifiedTrait;
 import td.enemy.ImmunityTrait;
-import td.enemy.OnCriticalHitTakenTrigger;
+import td.enemy.MomentTrigger;
 import td.enemy.OnDeathTrigger;
 import td.enemy.OnceTrigger;
 import td.enemy.PeriodicTrigger;
@@ -114,7 +114,7 @@ final class WardenEnemy {
                 // Re-arms after each hit, so it fires every time it is left alone, not just once.
                 IdentifiedAbility.anonymous(new Ability(AbilityTerm.RECOVER, new TimeSinceLastHitTrigger(200),
                         new ApplyEffectAction(new HealTemplate(health * 0.001f, 100), new SelfTarget())).withCast(CastTime.walking(10))),
-                IdentifiedAbility.anonymous(new Ability(AbilityTerm.HARDEN, new OnCriticalHitTakenTrigger(),
+                IdentifiedAbility.anonymous(new Ability(AbilityTerm.HARDEN, MomentTrigger.survivesCrit(),
                         new ApplyEffectAction(new ShieldTemplate(100f, 40), new SelfTarget())).withCooldown(10))));
         abilities.add(IdentifiedAbility.anonymous(new Ability(AbilityTerm.LAY_EGG, new OnDeathTrigger(),
                 new SpawnEnemiesAction(eggId, 1, false))));

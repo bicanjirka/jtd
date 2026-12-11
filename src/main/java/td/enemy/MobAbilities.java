@@ -19,62 +19,20 @@ final class MobAbilities {
     private final List<Ability> abilities;
     private final List<AbilityState> states;
     private final MobCasting casting;
-    private final MobFreezer freezer;
-    private final MobCandles candles;
-    private final MobPurges purges = new MobPurges();
-    private final RunShadow shadow;
-    private final MobHaunt haunt;
-    private final MobSignals signals;
 
-    /** {@code casting} and {@code phase} are the mob's own, which the frame build reads; {@code stretches} is what it may haunt. */
-    MobAbilities(List<Ability> abilities, MobCasting casting, MobPhase phase, List<HauntedStretch> stretches) {
+    /** {@code casting} is the mob's own, which the frame build reads. */
+    MobAbilities(List<Ability> abilities, MobCasting casting) {
         this.abilities = abilities;
         this.casting = casting;
-        this.freezer = new MobFreezer(abilities, casting, phase);
-        this.candles = MobCandles.of(abilities);
-        this.shadow = RunShadow.of(abilities);
-        this.haunt = MobHaunt.of(stretches, abilities);
-        this.signals = MobSignals.of(abilities);
         this.states = abilities.stream().map(a -> AbilityState.forTrigger(a.trigger())).toList();
     }
 
-    /** How the mob freezes towers, if it freezes any. */
-    MobFreezer freezer() {
-        return this.freezer;
-    }
-
-    /** The stretches it haunts, if any. */
-    MobHaunt haunt() {
-        return this.haunt;
-    }
-
-    /** The candles it keeps, if any. */
-    MobCandles candles() {
-        return this.candles;
-    }
-
-    /** What it has purged itself of, if it ever does. */
-    MobPurges purges() {
-        return this.purges;
-    }
-
-    /** The shadow it chases, if it chases one. */
-    RunShadow shadow() {
-        return this.shadow;
-    }
-
-    /** The signals it sends, if any. */
-    MobSignals signals() {
-        return this.signals;
-    }
-
-    /** How near the one that sends others in its mob's place in {@code phase} is to it, 0 to 1; 0 if none does. */
-    float leaving(int phase) {
+    /** How near the first told as {@code term} that counts in phase {@code reached} is to firing, 0 to 1; 0 if none does. */
+    float waited(AbilityTerm term, int reached) {
         for (int i = 0; i < this.abilities.size(); i++) {
             Ability ability = this.abilities.get(i);
-            float waited = ability.action().sendsInPlace() ? this.states.get(i).waited(ability.trigger(), phase) : 0f;
-            if (waited > 0f) {
-                return waited;
+            if (ability.term() == term && ability.phases().holds(reached)) {
+                return this.states.get(i).waited(ability.trigger());
             }
         }
         return 0f;
@@ -105,7 +63,6 @@ final class MobAbilities {
      * towers only from the board, and not out of daylight.
      */
     void tick(DefinedEnemyMob caster, GameWorld world, int gameTime) {
-        this.freezer.keepDark(world, caster, gameTime);
         if (caster.validTarget() && !caster.inDaylight()) {
             caster.definition().disruption().ifPresent(aura ->
                     world.disruptions().add(caster.getX(), caster.getY(), aura, caster.cellSize()));
@@ -114,18 +71,8 @@ final class MobAbilities {
             this.breakCast(caster, gameTime);
             this.evaluateSilenced(caster, world, gameTime);
         } else {
-            this.evaluate(caster, world, gameTime);
+            this.evaluateAll(caster, world, gameTime);
         }
-    }
-
-    /**
-     * Evaluates every ability of {@code caster} at {@code gameTime}, then winds up what it casts.
-     */
-    private void evaluate(DefinedEnemyMob caster, GameWorld world, int gameTime) {
-        this.candles.follow(caster, gameTime);
-        this.shadow.follow(caster, gameTime);
-        this.signals.follow(caster, gameTime);
-        this.evaluateAll(caster, world, gameTime);
     }
 
     /** {@code caster} died: fires what answers its death, and its casts are lost. */
@@ -134,6 +81,7 @@ final class MobAbilities {
         this.evaluateAll(caster, world, gameTime);
     }
 
+    /** Evaluates every ability of {@code caster} at {@code gameTime}, then winds up what it casts. */
     private void evaluateAll(DefinedEnemyMob caster, GameWorld world, int gameTime) {
         EnemyObservation observation = world.enemyObservation();
         if (observation.anyObserved() && !this.abilities.isEmpty()) {
@@ -147,9 +95,6 @@ final class MobAbilities {
      * Evaluates only what nothing that stops or silences {@code caster} keeps from firing.
      */
     private void evaluateSilenced(DefinedEnemyMob caster, GameWorld world, int gameTime) {
-        this.candles.follow(caster, gameTime);
-        this.shadow.follow(caster, gameTime);
-        this.signals.follow(caster, gameTime);
         EnemyObservation observation = world.enemyObservation();
         if (observation.anyObserved() && !this.abilities.isEmpty()) {
             observation.during("#" + caster.id(), () -> this.fireNeverHeldBack(caster, world, gameTime));
@@ -206,10 +151,11 @@ final class MobAbilities {
 
     /**
      * Whether {@code ability} fires this tick: its trigger fires and it is not resting from its last answer. The
-     * trigger is asked even while it rests, so what it keeps track of stays current.
+     * trigger is asked even while it rests, so what it keeps track of stays current, but not outside the ability's phases.
      */
     private static boolean fires(Ability ability, AbilityState state, MobAbilityContext context, int gameTime) {
-        if (!AbilityEvaluator.shouldFire(ability.trigger(), state, context) || state.isResting(gameTime)) {
+        if (!ability.phases().holds(context.phaseReached())
+                || !AbilityEvaluator.shouldFire(ability.trigger(), state, context) || state.isResting(gameTime)) {
             return false;
         }
         state.restUntil(gameTime + ability.cooldownTicks());
@@ -223,7 +169,7 @@ final class MobAbilities {
         boolean alive = !caster.isDead();
         for (int i = 0; i < this.abilities.size(); i++) {
             Ability ability = this.abilities.get(i);
-            if (!alive && !ability.trigger().answersDeath()) {
+            if (!alive && ability.trigger().occasion() != AbilityTrigger.Occasion.DEATH) {
                 continue;
             }
             AbilityState state = this.states.get(i);
@@ -233,7 +179,7 @@ final class MobAbilities {
                 if (ability.cast().isInstant()) {
                     AbilityExecutor.execute(ability.action(), context);
                 } else if (alive && !this.casting.holds(i)) {
-                    this.signals.calledFor(ability.action());
+                    ability.action().calledFor(caster);
                     this.casting.await(i);
                 }
             }

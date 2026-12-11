@@ -17,8 +17,8 @@ import td.enemy.HurtSpeedTrait;
 import td.enemy.IdentifiedAbility;
 import td.enemy.IdentifiedTrait;
 import td.enemy.LeaveZoneAction;
+import td.enemy.MomentTrigger;
 import td.enemy.OnDeathTrigger;
-import td.enemy.OnDodgeTrigger;
 import td.enemy.OnceTrigger;
 import td.enemy.PeriodicTrigger;
 import td.enemy.RadiusTarget;
@@ -114,7 +114,7 @@ final class AmberHiveLevel {
                     .withTenacity(15f)
                     .withAdditionalTraits(List.of(IdentifiedTrait.named("hivemind", new HivemindTrait(6f, 10))))
                     .withAdditionalAbilities(List.of(IdentifiedAbility.named("sidestep", new Ability(AbilityTerm.SIDESTEP,
-                            new OnDodgeTrigger(), new ApplyEffectAction(new SprintTemplate(20), new SelfTarget())).withCooldown(20)))))
+                            MomentTrigger.dodges(), new ApplyEffectAction(new SprintTemplate(20), new SelfTarget())).withCooldown(20)))))
             .thenAt(Rank.ELITE, e -> e
                     .withStats(40f, 40f, 0f, 0f, 65f, 25f, -30f, 30f)
                     .withAdditionalTraits(List.of(IdentifiedTrait.named("hurtSpeed", new HurtSpeedTrait(2.2f)))))

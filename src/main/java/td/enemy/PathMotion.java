@@ -36,13 +36,12 @@ final class PathMotion {
      */
     private final double offsetX;
     private final double offsetY;
-    private final WalkTrail trail = new WalkTrail();
 
     private Lane lane;
     private Course course;
     /** What its progress is a share of: the length of its lane as that runs now, or of a course in pieces. */
     private double measure;
-    private double distanceIntoLap = 0;
+    private double distanceAlong = 0;
     /** Where the last advance took it from; where it is, if it has been moved since. */
     private double advancedFrom = 0;
     /** Where on the path this mob appeared: a summon or a hatchling appears where its parent was. */
@@ -55,10 +54,6 @@ final class PathMotion {
     /** How far it has moved along its path in all, and as of the previous advance: what its stride follows. */
     private double walked = 0;
     private double prevWalked = 0;
-    /** Whether the last advance took it over the joint between two pieces of its course. */
-    private boolean crossed;
-    /** Whether it took it over the middle of one. */
-    private boolean cameHalfWay;
 
     /** @param localOffset relative to the spawn-point facing: {@code x} forward, {@code y} lateral */
     PathMotion(Way way, LoadedLevel level, int pathIndex, Vec2 localOffset, Supplier<BoardGeometry> board) {
@@ -111,11 +106,6 @@ final class PathMotion {
         return this.prevWalked + (this.walked - this.prevWalked) * interpolationAlpha;
     }
 
-    /** How far it had moved in all as of {@code ticks} advances before the last. */
-    double walkedBefore(int ticks) {
-        return this.trail.before(ticks);
-    }
-
     /** What it walks; empty for a mob that holds where it stands. */
     Optional<ArcLengthPath> course() {
         return switch (this.course) {
@@ -127,7 +117,7 @@ final class PathMotion {
     /** The piece of its course it is on, the first being 0. */
     int piece() {
         return switch (this.course) {
-            case Course.Along(ArcLengthPath path) -> path.pieceAt(this.distanceIntoLap);
+            case Course.Along(ArcLengthPath path) -> path.pieceAt(this.distanceAlong);
             case Course.Standing _ -> 0;
         };
     }
@@ -135,7 +125,7 @@ final class PathMotion {
     /** How far into that piece it is. */
     double walkedInPiece() {
         return switch (this.course) {
-            case Course.Along(ArcLengthPath path) -> this.distanceIntoLap - path.pieceStart(path.pieceAt(this.distanceIntoLap));
+            case Course.Along(ArcLengthPath path) -> this.distanceAlong - path.pieceStart(path.pieceAt(this.distanceAlong));
             case Course.Standing _ -> 0.0;
         };
     }
@@ -143,23 +133,13 @@ final class PathMotion {
     /** Whether it is more than half way along the piece of its course it is on. */
     boolean isPastHalfOfPiece() {
         return switch (this.course) {
-            case Course.Along(ArcLengthPath path) -> this.distanceIntoLap > middleOf(path, path.pieceAt(this.distanceIntoLap));
+            case Course.Along(ArcLengthPath path) -> this.distanceAlong > middleOf(path, path.pieceAt(this.distanceAlong));
             case Course.Standing _ -> false;
         };
     }
 
     private static double middleOf(ArcLengthPath path, int piece) {
         return (path.pieceStart(piece) + path.pieceEnd(piece)) / 2;
-    }
-
-    /** Whether the last advance took it over the middle of a piece of its course. */
-    boolean hasComeHalfWay() {
-        return this.cameHalfWay;
-    }
-
-    /** Whether the last advance took it over the joint between two pieces of its course. */
-    boolean hasCrossed() {
-        return this.crossed;
     }
 
     /**
@@ -178,7 +158,7 @@ final class PathMotion {
     private double progress() {
         return switch (this.course) {
             case Course.Along(ArcLengthPath path) ->
-                    (this.distanceIntoLap + (this.measure - path.totalLength())) / this.measure;
+                    (this.distanceAlong + (this.measure - path.totalLength())) / this.measure;
             case Course.Standing _ -> 0.0;
         };
     }
@@ -186,7 +166,7 @@ final class PathMotion {
     /** How far it still has to walk to its path's end; none for a mob that holds where it stands. */
     double distanceToEnd() {
         return switch (this.course) {
-            case Course.Along(ArcLengthPath path) -> Math.max(0.0, path.totalLength() - this.distanceIntoLap);
+            case Course.Along(ArcLengthPath path) -> Math.max(0.0, path.totalLength() - this.distanceAlong);
             case Course.Standing _ -> 0.0;
         };
     }
@@ -198,7 +178,7 @@ final class PathMotion {
     boolean walkedWithin(double pointX, double pointY, double radius) {
         return switch (this.course) {
             case Course.Along(ArcLengthPath path) -> path.passesWithin(pointX - this.offsetX, pointY - this.offsetY,
-                    radius, this.startDistance, this.distanceIntoLap);
+                    radius, this.startDistance, this.distanceAlong);
             case Course.Standing _ -> Math.hypot(this.x - pointX, this.y - pointY) <= radius;
         };
     }
@@ -207,8 +187,8 @@ final class PathMotion {
     Vec2 positionAfter(double distance) {
         return switch (this.course) {
             case Course.Along(ArcLengthPath path) -> {
-                PathPose pose = path.poseAt(path.heldOnPiece(path.pieceAt(this.distanceIntoLap),
-                        this.distanceIntoLap + distance));
+                PathPose pose = path.poseAt(path.heldOnPiece(path.pieceAt(this.distanceAlong),
+                        this.distanceAlong + distance));
                 BoardGeometry geometry = this.board.get();
                 yield new Vec2(clampOntoBoard(pose.position().x(), this.offsetX, geometry.maxX()),
                         clampOntoBoard(pose.position().y(), this.offsetY, geometry.maxY()));
@@ -252,14 +232,14 @@ final class PathMotion {
             this.lane = other.lane;
             this.course = other.course;
         }
-        this.jumpTo(other.distanceIntoLap);
+        this.jumpTo(other.distanceAlong);
     }
 
     /** Places this mob anywhere along the path with no interpolation from where it was. */
-    void jumpTo(double distanceIntoLap) {
-        this.distanceIntoLap = distanceIntoLap;
-        this.advancedFrom = distanceIntoLap;
-        this.startDistance = distanceIntoLap;
+    void jumpTo(double distanceAlong) {
+        this.distanceAlong = distanceAlong;
+        this.advancedFrom = distanceAlong;
+        this.startDistance = distanceAlong;
         this.updatePosition();
         this.prevX = this.x;
         this.prevY = this.y;
@@ -273,13 +253,13 @@ final class PathMotion {
     void shove(double distance) {
         switch (this.course) {
             case Course.Along(ArcLengthPath path) -> {
-                int piece = path.pieceAt(this.distanceIntoLap);
+                int piece = path.pieceAt(this.distanceAlong);
                 double end = path.pieceEnd(piece);
-                double before = this.distanceIntoLap;
-                this.distanceIntoLap = Math.clamp(this.distanceIntoLap + distance, Math.min(path.pieceStart(piece), before),
+                double before = this.distanceAlong;
+                this.distanceAlong = Math.clamp(this.distanceAlong + distance, Math.min(path.pieceStart(piece), before),
                         Math.max(before, end - 1));
-                this.advancedFrom = this.distanceIntoLap;
-                this.walked += this.distanceIntoLap - before;
+                this.advancedFrom = this.distanceAlong;
+                this.walked += this.distanceAlong - before;
                 this.updatePosition();
             }
             case Course.Standing _ -> {
@@ -293,55 +273,68 @@ final class PathMotion {
      * @return how far it came
      */
     double throwBy(double distance) {
-        double from = this.distanceIntoLap;
+        double from = this.distanceAlong;
         this.shove(distance);
         double back = -Math.copySign(THROW_STEP, distance);
-        while (distance != 0 && !this.isOnBoard() && (this.distanceIntoLap + back - from) * distance >= 0) {
+        while (distance != 0 && !this.isOnBoard() && (this.distanceAlong + back - from) * distance >= 0) {
             this.shove(back);
         }
         this.prevX = this.x;
         this.prevY = this.y;
         this.prevWalked = this.walked;
-        return this.distanceIntoLap - from;
+        return this.distanceAlong - from;
+    }
+
+    /** What one advance came to. */
+    enum Step {
+        WALKED,
+        /** Over the middle of a piece of its course. */
+        HALF_WAY,
+        /** To the joint between two pieces of it. */
+        CROSSED,
+        /** To the path's end; the position then stays where it was. */
+        ENDED
     }
 
     /**
      * Moves {@code distance} along the path, but no further than to where the next piece of its course begins, with no
      * interpolation from the last.
-     *
-     * @return true if that reaches the path's end; the position then stays where it was
      */
-    boolean advance(double distance) {
+    Step advance(double distance) {
         this.prevX = this.x;
         this.prevY = this.y;
         this.prevWalked = this.walked;
-        boolean reachedEnd = switch (this.course) {
-            case Course.Along(ArcLengthPath path) -> {
-                int piece = path.pieceAt(this.distanceIntoLap);
-                double before = this.distanceIntoLap;
-                this.advancedFrom = before;
-                this.distanceIntoLap += distance;
-                this.crossed = piece < path.pieces() - 1 && this.distanceIntoLap >= path.pieceEnd(piece);
-                double middle = middleOf(path, piece);
-                this.cameHalfWay = before <= middle && this.distanceIntoLap > middle;
-                if (this.crossed) {
-                    this.distanceIntoLap = path.pieceEnd(piece);
-                }
-                this.walked += this.crossed ? this.distanceIntoLap - before : distance;
-                yield this.distanceIntoLap >= path.totalLength();
-            }
-            case Course.Standing _ -> false;
+        Step step = switch (this.course) {
+            case Course.Along(ArcLengthPath path) -> this.advance(path, distance);
+            case Course.Standing _ -> Step.WALKED;
         };
-        this.trail.add(this.walked);
-        if (reachedEnd) {
-            return true;
+        if (step == Step.ENDED) {
+            return step;
         }
         this.updatePosition();
-        if (this.crossed) {
+        if (step == Step.CROSSED) {
             this.prevX = this.x;
             this.prevY = this.y;
         }
-        return false;
+        return step;
+    }
+
+    private Step advance(ArcLengthPath path, double distance) {
+        int piece = path.pieceAt(this.distanceAlong);
+        double before = this.distanceAlong;
+        this.advancedFrom = before;
+        this.distanceAlong += distance;
+        if (piece < path.pieces() - 1 && this.distanceAlong >= path.pieceEnd(piece)) {
+            this.distanceAlong = path.pieceEnd(piece);
+            this.walked += this.distanceAlong - before;
+            return Step.CROSSED;
+        }
+        this.walked += distance;
+        if (this.distanceAlong >= path.totalLength()) {
+            return Step.ENDED;
+        }
+        double middle = middleOf(path, piece);
+        return before <= middle && this.distanceAlong > middle ? Step.HALF_WAY : Step.WALKED;
     }
 
     /**
@@ -352,7 +345,7 @@ final class PathMotion {
     private void updatePosition() {
         switch (this.course) {
             case Course.Along(ArcLengthPath path) -> {
-                PathPose pose = path.poseAt(this.distanceIntoLap);
+                PathPose pose = path.poseAt(this.distanceAlong);
                 BoardGeometry geometry = this.board.get();
                 this.x = clampOntoBoard(pose.position().x(), this.offsetX, geometry.maxX());
                 this.y = clampOntoBoard(pose.position().y(), this.offsetY, geometry.maxY());

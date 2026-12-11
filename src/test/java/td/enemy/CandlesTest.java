@@ -29,7 +29,8 @@ class CandlesTest {
     private final DefinedEnemyMob boss = EnemyFixtures.liveMob(WorldFixtures.newWorldOnStraightPath(),
             EnemyFixtures.simpleDefinition("boss").withHealthAndPrice(1000, 1).withBaseSpeed(0f)
                     .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(0.5f, BoardMood.calm()))
-                    .withAbilities(List.of(new Ability(AbilityTerm.GUARD, new CandlesLitTrigger(TWO, 0),
+                    .withMechanics(List.of(TWO))
+                    .withAbilities(List.of(new Ability(AbilityTerm.GUARD, TWO.lit(),
                             new ApplyEffectAction(HealTemplate.ofHealth(0.1f, LONG), new SelfTarget())))));
     private int tick;
 
@@ -40,7 +41,7 @@ class CandlesTest {
     }
 
     private int lit() {
-        return this.boss.appearance().candles().lit();
+        return this.boss.mechanics().find(MobCandles.class).orElseThrow().lit();
     }
 
     private void wither(int ticks) {

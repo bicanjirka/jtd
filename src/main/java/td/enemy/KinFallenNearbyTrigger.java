@@ -11,4 +11,9 @@ public record KinFallenNearbyTrigger(String kinId, float radiusCells) implements
             throw new IllegalArgumentException("A kin's fall must be heard from some way off, was " + radiusCells);
         }
     }
+
+    @Override
+    public Occasion occasion() {
+        return Occasion.EVENT;
+    }
 }

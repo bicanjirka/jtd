@@ -8,10 +8,11 @@ import td.util.ThreadConfined;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
+import java.util.stream.IntStream;
 
-/** What the {@link PurgeAction purges} of one mob have lifted off it. */
+/** What the {@link PurgeRule purges} of one mob have lifted off it. */
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class MobPurges {
+public final class MobPurges implements MobMechanic {
 
     /** How many of the last ones are kept: more than a fight a defence can win is long enough for. */
     private static final int KEPT = 64;
@@ -29,10 +30,10 @@ public final class MobPurges {
     }
 
     /** {@code mob}, whose purges these are, purges itself as {@code purging} says; its heal comes from {@code source}. */
-    void purge(DefinedEnemyMob mob, PurgeAction purging, AttackOrigin source, int gameTime) {
-        int most = purging.liftsIn(mob.appearance().phase().reached());
-        List<EffectKind> lifted = PurgeAction.LIFTS.findsIn(mob.activeEffectKinds()).stream().limit(most).toList();
-        lifted.forEach(_ -> mob.lift(PurgeAction.LIFTS));
+    void purge(DefinedEnemyMob mob, PurgeRule purging, AttackOrigin source, int gameTime) {
+        int most = purging.liftsIn(mob.stats().phase());
+        List<EffectKind> lifted = IntStream.range(0, most).boxed()
+                .flatMap(_ -> mob.effects().lift(PurgeRule.LIFTS, mob.trace().observer()).stream()).toList();
         int missed = most - lifted.size();
         if (missed > 0) {
             mob.applyEffect(purging.heal().part((float) missed / most).sizedFor(mob.getMaxHealthPoints(), 0f)

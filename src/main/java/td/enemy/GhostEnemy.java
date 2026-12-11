@@ -58,8 +58,9 @@ final class GhostEnemy {
                         // A stretch heals its share of the whole, and no more.
                         .withSpirit(0f)
                         .withWay(Way.haunting(4f, 30))
-                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SILENCED))))
-                        .withAdditionalAbilities(List.of(mist(), rising(), veiled(), seen(), wailFromPhase(1)))
+                        .withMoreTraits(List.of(new ImmunityTrait(EffectKind.SILENCED)))
+                        .withMechanics(List.of(new HauntRule(0.02f)))
+                        .withMoreAbilities(List.of(rising(), veiled(), seen(), wailFromPhase(1)))
                         .withPhases(Phases.startingIn(BoardMood.calm())
                                 .thenAtHealth(0.666f, BoardMood.dark(Darkness.DIM))
                                 .thenAtHealth(0.333f, BoardMood.dark(Darkness.DARK))
@@ -101,28 +102,24 @@ final class GhostEnemy {
                 LeaveZoneAction.blindingField(2f, 40, 0.75f)).withCooldown(40));
     }
 
-    private static IdentifiedAbility mist() {
-        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.MIST, CrossingTrigger.leaves(), new MistAction(0.02f)));
+    private static Ability rising() {
+        return new Ability(AbilityTerm.HAUNTING, new PhaseBeganTrigger(2),
+                HauntAction.of("shade", Rank.SOLDIER, 48).withEach(0.01f, 0.02f));
     }
 
-    private static IdentifiedAbility rising() {
-        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.HAUNTING, new PhaseBeganTrigger(2),
-                HauntAction.of("shade", Rank.SOLDIER, 48).withEach(0.01f, 0.02f)));
+    private static Ability veiled() {
+        return new Ability(AbilityTerm.VEIL, MomentTrigger.comesBack(),
+                new ApplyEffectAction(InvisibleTemplate.untilLifted(), new SelfTarget()));
     }
 
-    private static IdentifiedAbility veiled() {
-        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.VEIL, CrossingTrigger.comesBack(),
-                new ApplyEffectAction(InvisibleTemplate.untilLifted(), new SelfTarget())));
+    private static Ability seen() {
+        return new Ability(AbilityTerm.VEIL, MomentTrigger.halfWay(),
+                new CleanseAction(new SelfTarget(), Cleanse.invisibility()));
     }
 
-    private static IdentifiedAbility seen() {
-        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.VEIL, CrossingTrigger.halfWay(),
-                new CleanseAction(new SelfTarget(), Cleanse.invisibility())));
-    }
-
-    private static IdentifiedAbility wailFromPhase(int first) {
-        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.WAIL, CrossingTrigger.comesBack().fromPhase(first),
-                LeaveZoneAction.blindingField(2f, 40, 0.75f)));
+    private static Ability wailFromPhase(int first) {
+        return new Ability(AbilityTerm.WAIL, MomentTrigger.comesBack(),
+                LeaveZoneAction.blindingField(2f, 40, 0.75f)).inPhases(PhaseSpan.from(first));
     }
 
     private static IdentifiedAbility shroud() {

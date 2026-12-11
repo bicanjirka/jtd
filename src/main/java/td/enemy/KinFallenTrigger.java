@@ -12,4 +12,14 @@ public record KinFallenTrigger(String kinId, int afterTicks) implements AbilityT
             throw new IllegalArgumentException("A kin must be down at least one tick, was " + afterTicks);
         }
     }
+
+    @Override
+    public Occasion occasion() {
+        return Occasion.ONCE;
+    }
+
+    @Override
+    public int firstWaitTicks() {
+        return this.afterTicks;
+    }
 }

@@ -3,12 +3,14 @@ package td.enemy;
 import td.effect.EffectKind;
 import td.term.TermText;
 
+import java.util.Optional;
+
 /** {@code kind} never takes hold on this enemy. */
 public record ImmunityTrait(EffectKind kind) implements Trait {
 
     @Override
-    public ImmunityScope immunityTo(EffectKind incoming) {
-        return incoming == this.kind ? ImmunityScope.ALWAYS : ImmunityScope.NONE;
+    public Optional<ImmunityScope> immunityTo(EffectKind incoming) {
+        return incoming == this.kind ? Optional.of(ImmunityScope.ALWAYS) : Optional.empty();
     }
 
     @Override

@@ -27,17 +27,28 @@ class FreezingTowersTest {
     private static final float HALF = 0.5f;
 
     private final GameWorld world = WorldFixtures.newWorldOnStraightPath();
+    private static final FreezeAttackersRule BREATH = new FreezeAttackersRule(FROZEN);
+
     private final AttackOrigin worst = AttackOrigin.fresh();
     private final AttackOrigin second = AttackOrigin.fresh();
     private final AttackOrigin third = AttackOrigin.fresh();
 
     private DefinedEnemyMob boss(Ability ability) {
-        return EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("boss").withAbilities(List.of(ability))
-                .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(HALF, BoardMood.calm())));
+        return EnemyFixtures.liveMob(this.world, definition().withAbilities(List.of(ability)).withMechanics(List.of(BREATH)));
+    }
+
+    /** One that keeps every lamp dark in its first phase, and half of them in its second. */
+    private DefinedEnemyMob blackout() {
+        return EnemyFixtures.liveMob(this.world, definition().withHealthAndPrice(1000, 1).withMechanics(List.of(new BlackoutRule(2))));
+    }
+
+    private static EnemyDefinition definition() {
+        return EnemyFixtures.simpleDefinition("boss")
+                .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(HALF, BoardMood.calm()));
     }
 
     private DefinedEnemyMob breather() {
-        return this.boss(new Ability(AbilityTerm.GUARD, new PeriodicTrigger(PERIOD), new FreezeAttackersAction(FROZEN))
+        return this.boss(new Ability(AbilityTerm.GUARD, new PeriodicTrigger(PERIOD), new MechanicAction(BREATH))
                 .withCast(CastTime.focused(WIND_UP)));
     }
 
@@ -132,7 +143,7 @@ class FreezingTowersTest {
     @Test
     void aBreathThatWaitsOutAHoldIsWoundUpAnewOnceItsCasterIsFree() {
         DefinedEnemyMob boss = this.boss(new Ability(AbilityTerm.GUARD, new PeriodicTrigger(PERIOD),
-                new FreezeAttackersAction(FROZEN)).withCast(CastTime.focused(WIND_UP)).waitingOutHolds());
+                new MechanicAction(BREATH)).withCast(CastTime.focused(WIND_UP)).waitingOutHolds());
         this.hurtByAll(boss);
         EnemyFixtures.tickEnemies(this.world, 1, PERIOD + 1);
         boss.applyEffect(Effect.dazed(100, DamageSink.none()));
@@ -156,10 +167,9 @@ class FreezingTowersTest {
     /** Which towers are cut as a boss of {@code agility}, hurt by all, begins its phase: one for each 100, at most two. */
     private List<AttackOrigin> cutAt(float agility) {
         this.world.towerFreezes().clear();
-        DefinedEnemyMob boss = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("boss").withAgility(agility)
-                .withAbilities(List.of(new Ability(AbilityTerm.GUARD, new PhaseBeganTrigger(1),
-                        new CutAttackersAction(100f, 2, FROZEN))))
-                .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(HALF, BoardMood.calm())));
+        CutAttackersRule cut = new CutAttackersRule(100f, 2, FROZEN);
+        DefinedEnemyMob boss = EnemyFixtures.liveMob(this.world, definition().withAgility(agility).withMechanics(List.of(cut))
+                .withAbilities(List.of(new Ability(AbilityTerm.GUARD, new PhaseBeganTrigger(1), new MechanicAction(cut)))));
         boss.doTick(1);
         this.hurtByAll(boss);
 
@@ -170,9 +180,7 @@ class FreezingTowersTest {
 
     @Test
     void aBlackoutItsPhasesLiftByTheShareEndsWithItsDeathThoughItIsSilenced() {
-        DefinedEnemyMob boss = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("boss").withHealthAndPrice(1000, 1)
-                .withAbilities(List.of(new Ability(AbilityTerm.GUARD, PhaseBeganTrigger.each(), new BlackoutAction(2))))
-                .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(HALF, BoardMood.calm())));
+        DefinedEnemyMob boss = this.blackout();
         boss.applyEffect(Effect.silenced(100, DamageSink.none()));
         boss.doTick(1);
         int entered = this.darkAt(1);
@@ -188,7 +196,7 @@ class FreezingTowersTest {
 
     @Test
     void aBlackoutEndsWithABossThatLeaks() {
-        DefinedEnemyMob boss = this.boss(new Ability(AbilityTerm.GUARD, PhaseBeganTrigger.each(), new BlackoutAction(2)));
+        DefinedEnemyMob boss = this.blackout();
         boss.doTick(1);
         int entered = this.darkAt(1);
 
@@ -202,7 +210,7 @@ class FreezingTowersTest {
 
     @Test
     void aBlackoutEndsWithABossThatIsTakenOffTheBoard() {
-        DefinedEnemyMob boss = this.boss(new Ability(AbilityTerm.GUARD, PhaseBeganTrigger.each(), new BlackoutAction(2)));
+        DefinedEnemyMob boss = this.blackout();
         boss.doTick(1);
         int entered = this.darkAt(1);
 

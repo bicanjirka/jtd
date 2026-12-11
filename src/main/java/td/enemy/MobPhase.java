@@ -46,7 +46,7 @@ public final class MobPhase {
         this.health = health;
         this.moments = moments;
         this.marksAhead = phases.marksAhead();
-        this.fight = !phases.equals(Phases.none());
+        this.fight = phases.isFight();
         this.reached = Math.min(bornInto, phases.later().size());
         this.born = this.reached > 0;
         this.begun = this.born;

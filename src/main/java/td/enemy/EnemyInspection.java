@@ -12,7 +12,6 @@ import td.stat.StatBreakdown;
 import td.stat.StatModifier;
 import td.stat.StatPart;
 import td.stat.StatRecorder;
-import td.term.TermNumbers;
 import td.term.TermText;
 import td.util.TickRate;
 
@@ -26,6 +25,7 @@ import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 /**
  * An immutable snapshot of one enemy for display: identity, health, every resolved stat, active
@@ -87,7 +87,7 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
         List<EffectState> effects = new ArrayList<>();
         for (EffectKind kind : mob.effectKindsByGain()) {
             EffectState state = active.contains(kind) ? activeState(live, kind) : EffectState.faded(kind);
-            OptionalDouble nextShare = kind == EffectKind.FREEZE ? mob.nextFreezeShare() : OptionalDouble.empty();
+            OptionalDouble nextShare = kind == EffectKind.FREEZE ? mob.effects().nextFreezeShare() : OptionalDouble.empty();
             effects.add(nextShare.isPresent() ? state.withNextShare((float) nextShare.getAsDouble()) : state);
         }
         List<Immunity> immunities = live.blockedKinds().stream()
@@ -96,11 +96,11 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
         List<TraitEntry> traitEntries = new ArrayList<>(traitEntries(mob, ownSlot));
         definition.disruption().ifPresent(aura -> traitEntries
                 .add(TraitEntry.of(TraitTerm.JAM, AbilityText.jam(aura))));
-        mob.abilities().candles().rule().ifPresent(rule -> traitEntries.add(candles(mob.abilities().candles(), rule)));
-        mob.appearance().errand().entry().ifPresent(traitEntries::add);
+        traitEntries.addAll(mob.mechanics().traitEntries(mob));
         AbilityText.Words words = new AbilityText.Words(
                 id -> catalog.contains(id) ? catalog.get(id).displayName() : id);
-        List<AbilityEntry> abilityEntries = abilityEntries(definition, ownSlot, words);
+        List<AbilityEntry> abilityEntries = Stream.concat(definition.fight().mechanics().stream().flatMap(mechanic -> mechanic.entry().stream()),
+                abilityEntries(definition, ownSlot, words).stream()).toList();
         List<AffixEntry> affixes = definition.affixes().stream()
                 .map(carried -> new AffixEntry(carried, traitEntries(mob, TraitId.of(carried.affix())::equals),
                         abilityEntries(definition, TraitId.of(carried.affix())::equals, words))).toList();
@@ -149,18 +149,6 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
                                                      AbilityText.Words words) {
         return definition.abilitySlots().stream().filter(slot -> slotsBy.test(slot.id())).map(IdentifiedAbility::ability)
                 .map(ability -> new AbilityEntry(ability.term(), AbilityText.of(ability, words))).toList();
-    }
-
-    private static TraitEntry candles(MobCandles candles, CandleRule rule) {
-        TraitEntry entry = TraitEntry.of(TraitTerm.CANDLES, TermText.of(candles.lit() + " of " + rule.count()
-                + " lit: each different kind of debuff or hex on it lights one, at most one every "
-                + TermNumbers.seconds(rule.restTicks() / TickRate.TICKS_PER_SECOND) + ", which goes out as that ends; "
-                + "damage over time, slows, stops and ").plus(EffectKind.REVEALED).plus(" light none, but the ")
-                .plus(EffectKind.SCORCHED).plus(" and ").plus(EffectKind.SICKENED).plus(" they leave do; none lights for "
-                + TermNumbers.seconds(rule.outTicks() / TickRate.TICKS_PER_SECOND) + " after the last one did, nor while a ")
-                .plus(EffectKind.SHIELD).plus(" holds on it; they are over in phase "
-                        + TermNumbers.number(rule.overInPhase() + 1)));
-        return candles.isOver() ? entry.asDormant() : entry;
     }
 
     private static EffectState activeState(ActiveEffects live, EffectKind kind) {

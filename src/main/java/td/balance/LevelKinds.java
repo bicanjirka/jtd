@@ -4,16 +4,15 @@ import td.GameEngine;
 import td.enemy.Ability;
 import td.enemy.ApplyEffectAction;
 import td.enemy.BirthAction;
-import td.enemy.BlackoutAction;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
 import td.enemy.FellCalledAction;
-import td.enemy.FreezeTowersAction;
+import td.enemy.FreezeNearAction;
 import td.enemy.LeaveZoneAction;
+import td.enemy.MechanicAction;
 import td.enemy.Rank;
 import td.enemy.RestoringAction;
 import td.enemy.ShoveAlliesAction;
-import td.enemy.SignalAction;
 import td.enemy.SquadAction;
 import td.level.LevelDefinition;
 import td.util.RandomSource;
@@ -56,15 +55,13 @@ public final class LevelKinds {
                         }
                         case ShoveAlliesAction _ -> {
                         }
-                        case FreezeTowersAction _ -> {
+                        case FreezeNearAction _ -> {
                         }
                         case RestoringAction _ -> {
                         }
                         case FellCalledAction _ -> {
                         }
-                        case BlackoutAction _ -> {
-                        }
-                        case SignalAction _ -> {
+                        case MechanicAction _ -> {
                         }
                     }
                 }

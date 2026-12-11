@@ -41,10 +41,9 @@ public enum CastFamily {
             case BirthAction _, FellCalledAction _ -> SUMMON;
             case ShoveAlliesAction _ -> SHOVE;
             case RewindAction _ -> REWIND;
-            case CleanseAction _, PurgeAction _, AbsorbShadowAction _, MistAction _ -> HEAL;
-            case CutAttackersAction _, BlackoutAction _ -> HEX;
-            case SignalAction _ -> BOON;
-            case FreezeAttackersAction _, FreezeNearAction _ -> FROST;
+            case CleanseAction _ -> HEAL;
+            case MechanicAction set -> set.mechanic().family();
+            case FreezeNearAction _ -> FROST;
             case LeaveZoneAction zone -> switch (zone.kind()) {
                 case HEALING_GROUND -> HEAL;
                 case HASTE_GROUND -> BOON;

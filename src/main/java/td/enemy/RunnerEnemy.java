@@ -20,6 +20,8 @@ import java.util.List;
  */
 final class RunnerEnemy {
 
+    private static final ShadowRule SHADOW = new ShadowRule(8f, 0.125f);
+
     private RunnerEnemy() {
     }
 
@@ -59,11 +61,12 @@ final class RunnerEnemy {
                         .withoutAbility("secondWind")
                         .withoutAbility("trailblazer")
                         .withoutAbility("recover")
-                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(
-                                HurtMarksTrait.percent(TraitTerm.ADRENALINE, EnemyStat.MOVE_SPEED, 0.1f)),
-                                IdentifiedTrait.anonymous(new TrailTrait(0.5f, 3f))))
-                        .withAdditionalAbilities(List.of(IdentifiedAbility.anonymous(new Ability(AbilityTerm.OWN_SHADOW,
-                                new ShadowCaughtTrigger(8f), new AbsorbShadowAction(0.15f)))))
+                        .withMoreTraits(List.of(
+                                HurtMarksTrait.percent(TraitTerm.ADRENALINE, EnemyStat.MOVE_SPEED, 0.1f),
+                                new TrailTrait(0.5f, 3f)))
+                        .withMoreAbilities(List.of(new Ability(AbilityTerm.OWN_SHADOW,
+                                SHADOW.caught(), new MechanicAction(SHADOW))))
+                        .withMechanics(List.of(SHADOW, new RunTrailRule(), new WoundRule()))
                         .withWay(Way.laps(3, 10))
                         .withPhases(Phases.startingIn(BoardMood.calm())
                                 .thenAtPiece(1, BoardMood.dark(Darkness.DIM))

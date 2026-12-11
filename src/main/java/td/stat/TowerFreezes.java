@@ -2,6 +2,7 @@ package td.stat;
 
 import td.damage.AttackOrigin;
 import td.util.ThreadConfined;
+import td.util.TickRate;
 
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -16,6 +17,9 @@ import java.util.Optional;
 @ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
 public final class TowerFreezes {
 
+    /** How long past its end one is kept, which is longer than it shows as it thaws. */
+    private static final int KEPT_TICKS = Math.round(10f * TickRate.TICKS_PER_SECOND);
+
     /** Asked about one tower at a time, never gone through. */
     private final Map<AttackOrigin, TowerFreeze> onTowers = new IdentityHashMap<>();
     private final List<TowerFreeze> around = new ArrayList<>();
@@ -28,6 +32,7 @@ public final class TowerFreezes {
 
     /** Freezes every tower in {@code freeze}'s reach, one built there meanwhile included. */
     public void freezeAround(TowerFreeze freeze) {
+        this.around.removeIf(old -> old.until() + KEPT_TICKS < freeze.from());
         this.around.add(freeze);
     }
 

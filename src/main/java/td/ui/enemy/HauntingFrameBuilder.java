@@ -21,6 +21,7 @@ import td.util.TickRate;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Describes the lanes the Haunting haunts: a seam at each end of every stretch it has yet to walk, the stretch it walks
@@ -93,13 +94,15 @@ final class HauntingFrameBuilder implements BossBody {
         float cell = fight.mob().cellSize();
         float out = gone / WAVE_SHARE * WAVE_CELLS * cell;
         List<Seam> seams = new ArrayList<>();
-        for (HauntedStretch stretch : fight.mob().appearance().haunt().stretches()) {
-            addSeam(seams, stretch, 0, passes(stretch.start(), x, footY, out, cell));
-            addSeam(seams, stretch, stretch.length(), passes(stretch.end(), x, footY, out, cell));
-        }
         List<BossDraw> draws = new ArrayList<>();
-        draws.add(new HauntingSeamsDraw(seams, SEAM_CELLS * cell));
-        this.addLifting(draws, fight, new Vec2(x, footY), out, seconds);
+        fight.mob().appearance().mechanic(MobHaunt.class).ifPresent(haunt -> {
+            for (HauntedStretch stretch : haunt.stretches()) {
+                addSeam(seams, stretch, 0, passes(stretch.start(), x, footY, out, cell));
+                addSeam(seams, stretch, stretch.length(), passes(stretch.end(), x, footY, out, cell));
+            }
+            draws.add(new HauntingSeamsDraw(seams, SEAM_CELLS * cell));
+            this.addLifting(draws, fight, haunt, new Vec2(x, footY), out, seconds);
+        });
         draws.add(piece(Piece.SHROUD, fight, x, footY, HOOD_CELLS, gone, seconds));
         draws.add(piece(Piece.HOOD, fight, x, footY, HOOD_CELLS, gone, seconds));
         return draws;
@@ -123,19 +126,20 @@ final class HauntingFrameBuilder implements BossBody {
 
     private void addGround(List<BossDraw> draws, BossFight fight, float seconds) {
         MobAppearance seen = fight.mob().appearance();
-        MobHaunt haunt = seen.haunt();
-        if (haunt.stretches().isEmpty()) {
+        Optional<MobHaunt> kept = seen.mechanic(MobHaunt.class);
+        if (kept.isEmpty() || kept.get().stretches().isEmpty()) {
             return;
         }
+        MobHaunt haunt = kept.get();
         boolean away = seen.errand().isAway();
         draws.add(new HauntingSeamsDraw(seams(haunt, seen.piece(), away), SEAM_CELLS * fight.mob().cellSize()));
-        this.addMist(draws, fight, false, seconds);
-        this.addMist(draws, fight, true, seconds);
+        this.addMist(draws, fight, haunt, false, seconds);
+        this.addMist(draws, fight, haunt, true, seconds);
         if (!away) {
-            draws.add(this.track(fight, seen.piece(), haunt.covered(fight.mob()), 0f));
+            draws.add(this.track(fight, haunt, seen.piece(), haunt.covered(fight.mob()), 0f));
         }
-        this.addClosing(draws, fight, seen.piece() - 1);
-        this.addNext(draws, fight, seconds);
+        this.addClosing(draws, fight, haunt, seen.piece() - 1);
+        this.addNext(draws, fight, haunt.stretches(), seconds);
     }
 
     /** Those of every stretch ahead, but the one it walks, which is marked otherwise. */
@@ -166,8 +170,7 @@ final class HauntingFrameBuilder implements BossBody {
     }
 
     /** The banks that lie on their lanes, or those that stand up off them. */
-    private void addMist(List<BossDraw> draws, BossFight fight, boolean standing, float seconds) {
-        MobHaunt haunt = fight.mob().appearance().haunt();
+    private void addMist(List<BossDraw> draws, BossFight fight, MobHaunt haunt, boolean standing, float seconds) {
         int ticks = standing ? STANDS_TICKS : GATHERS_TICKS;
         List<Bank> banks = new ArrayList<>();
         for (int i = 0; i < haunt.stretches().size(); i++) {
@@ -182,8 +185,7 @@ final class HauntingFrameBuilder implements BossBody {
     }
 
     /** The banks still lying as it fell at {@code from}, each going up as what goes out from there, {@code out} on, is by. */
-    private void addLifting(List<BossDraw> draws, BossFight fight, Vec2 from, float out, float seconds) {
-        MobHaunt haunt = fight.mob().appearance().haunt();
+    private void addLifting(List<BossDraw> draws, BossFight fight, MobHaunt haunt, Vec2 from, float out, float seconds) {
         float cell = fight.mob().cellSize();
         List<Bank> lie = new ArrayList<>();
         List<Bank> lift = new ArrayList<>();
@@ -203,29 +205,27 @@ final class HauntingFrameBuilder implements BossBody {
         draws.add(new HauntingMistDraw(lift, cell, true, seconds));
     }
 
-    private HauntingTrackDraw track(BossFight fight, int number, float covered, float closed) {
+    private HauntingTrackDraw track(BossFight fight, MobHaunt haunt, int number, float covered, float closed) {
         MobAppearance seen = fight.mob().appearance();
-        float whole = closed > 0f ? 1f : seen.haunt().coveredAt().isEmpty() ? -1f
-                : Math.min(1f, (fight.gameTime() - seen.haunt().coveredAt().getAsInt() + fight.into()) / WHOLE_TICKS);
+        float whole = closed > 0f ? 1f : haunt.coveredAt().isEmpty() ? -1f
+                : Math.min(1f, (fight.gameTime() - haunt.coveredAt().getAsInt() + fight.into()) / WHOLE_TICKS);
         float cell = fight.mob().cellSize();
-        return new HauntingTrackDraw(course(seen.haunt().stretches().get(number), cell), cell, covered, whole, closed, seen.isPastHalfOfPiece());
+        return new HauntingTrackDraw(course(haunt.stretches().get(number), cell), cell, covered, whole, closed, seen.isPastHalfOfPiece());
     }
 
     /** The one it was hurt on just now. */
-    private void addClosing(List<BossDraw> draws, BossFight fight, int number) {
-        MobHaunt haunt = fight.mob().appearance().haunt();
+    private void addClosing(List<BossDraw> draws, BossFight fight, MobHaunt haunt, int number) {
         if (number >= 0 && haunt.mark(number) == MobHaunt.Mark.CLEAR) {
             float closed = (fight.gameTime() - haunt.markedAt(number) + fight.into()) / CLOSES_TICKS;
             if (closed > 0f && closed < 1f) {
-                draws.add(this.track(fight, number, 1f, closed));
+                draws.add(this.track(fight, haunt, number, 1f, closed));
             }
         }
     }
 
     /** Where it comes back next, once half of where it is lies behind it, and what goes there ahead of it. */
-    private void addNext(List<BossDraw> draws, BossFight fight, float seconds) {
+    private void addNext(List<BossDraw> draws, BossFight fight, List<HauntedStretch> stretches, float seconds) {
         MobAppearance seen = fight.mob().appearance();
-        List<HauntedStretch> stretches = seen.haunt().stretches();
         int here = seen.piece();
         boolean away = seen.errand().isAway();
         float crossed = fight.since(Moment.CROSSED, RETURNS_TICKS) / RETURNS_TICKS;

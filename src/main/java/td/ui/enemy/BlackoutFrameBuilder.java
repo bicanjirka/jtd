@@ -70,14 +70,18 @@ final class BlackoutFrameBuilder implements BossBody {
         List<BossDraw> draws = new ArrayList<>();
         this.addLost(draws, fight, at.seconds());
         this.addCall(draws, fight);
-        MobSignals signals = fight.mob().appearance().signals();
+        Optional<MobSignals> kept = fight.mob().appearance().mechanic(MobSignals.class);
+        if (kept.isEmpty()) {
+            return draws;
+        }
+        MobSignals signals = kept.get();
         Optional<CastWindUp> cast = fight.mob().moments().casting().windUp();
-        int lamp = cast.isPresent() ? signals.turn() : signals.next();
+        int lamp = cast.isPresent() ? signals.turn().orElse(0) : signals.next();
         float strength = cast.map(windUp -> 0.35f + 0.5f * windUp.fill()).orElse(0.14f + 0.24f * blink(at.seconds()));
         draws.add(new BlackoutLightDraw(lamp, at.x(), footY, POOL_CELLS * fight.mob().cellSize(), strength * at.signAlpha()));
         this.addShield(draws, fight, at, footY);
-        BlackoutArmDraw arm = arm(fight, at, footY, lamp);
-        BlackoutBeams.sweeping(fight, lamp, at.seconds()).ifPresent(beam -> {
+        BlackoutArmDraw arm = arm(fight, signals, at, footY, lamp);
+        BlackoutBeams.sweeping(fight, signals, lamp, at.seconds()).ifPresent(beam -> {
             BlackoutBeamDraw thrown = beam.from((float) arm.handX(), (float) arm.handY(), arm.cell(), at.signAlpha());
             draws.add(thrown);
             draws.add(thrown.over());
@@ -101,17 +105,18 @@ final class BlackoutFrameBuilder implements BossBody {
     @Override
     public List<BossDraw> before(BossFight fight, EnemyStatusSpot at, float footY) {
         List<BossDraw> draws = new ArrayList<>();
-        MobSignals signals = fight.mob().appearance().signals();
-        for (int arm = signals.lost().size(); arm < BlackoutBossDraw.LAMPS; arm++) {
-            draws.add(arm(fight, at, footY, arm));
+        Optional<MobSignals> signals = fight.mob().appearance().mechanic(MobSignals.class);
+        if (signals.isPresent()) {
+            for (int arm = signals.get().lost().size(); arm < BlackoutBossDraw.LAMPS; arm++) {
+                draws.add(arm(fight, signals.get(), at, footY, arm));
+            }
         }
         return draws;
     }
 
-    private static BlackoutArmDraw arm(BossFight fight, EnemyStatusSpot at, float footY, int arm) {
+    private static BlackoutArmDraw arm(BossFight fight, MobSignals signals, EnemyStatusSpot at, float footY, int arm) {
         DefinedEnemyMob mob = fight.mob();
-        MobSignals signals = mob.appearance().signals();
-        boolean itsTurn = signals.turn() == arm;
+        boolean itsTurn = signals.turn().isPresent() && signals.turn().getAsInt() == arm;
         float raised = 0f;
         float lit = STEADY;
         float flare = 0f;
@@ -154,7 +159,7 @@ final class BlackoutFrameBuilder implements BossBody {
 
     private void addLost(List<BossDraw> draws, BossFight fight, float seconds) {
         DefinedEnemyMob mob = fight.mob();
-        List<MobSignals.LostArm> lost = mob.appearance().signals().lost();
+        List<MobSignals.LostArm> lost = mob.appearance().mechanic(MobSignals.class).map(MobSignals::lost).orElse(List.of());
         float cell = mob.cellSize();
         for (int arm = 0; arm < lost.size(); arm++) {
             MobSignals.LostArm from = lost.get(arm);

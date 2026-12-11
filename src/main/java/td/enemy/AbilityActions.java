@@ -16,6 +16,6 @@ public interface AbilityActions extends TowerActions, BirthActions {
     /** Turns health back, or lifts what ails them, on this mob or the allies near it, as {@code restoring} describes. */
     void restore(RestoringAction restoring);
 
-    /** Sends {@code signal} with the arm whose turn it is. */
-    void signal(SignalAction signal);
+    /** Sets {@code mechanic} of this mob's off. */
+    void setOff(CastMechanic mechanic);
 }

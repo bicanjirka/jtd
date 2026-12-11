@@ -1,7 +1,6 @@
 package td.enemy;
 
 import td.board.BoardGeometry;
-import td.damage.AttackOrigin;
 import td.damage.DamageMix;
 import td.effect.ActiveEffects;
 import td.effect.EffectKind;
@@ -34,50 +33,22 @@ public final class MobAppearance {
     private final MobRecovery recovery;
     private final MobMoments moments;
     private final MobAbilities abilities;
+    private final MobMechanics mechanics;
 
     MobAppearance(PathMotion motion, MobLife life, MobEffects effects, MobRecovery recovery, MobMoments moments,
-                  MobAbilities abilities) {
+                  MobAbilities abilities, MobMechanics mechanics) {
         this.motion = motion;
         this.life = life;
         this.effects = effects;
         this.recovery = recovery;
         this.moments = moments;
         this.abilities = abilities;
+        this.mechanics = mechanics;
     }
 
-    /** The towers its breath would freeze now, the one that hurt it most first; none for a mob that freezes none. */
-    public List<AttackOrigin> towersToFreeze() {
-        return this.abilities.freezer().next();
-    }
-
-    /** The candles it keeps, if any. */
-    public MobCandles candles() {
-        return this.abilities.candles();
-    }
-
-    /** How many tenths of its health it has ever lost. */
-    public int tenthsLost() {
-        return this.life.tenthsLost();
-    }
-
-    /** What it has purged itself of, if it ever does. */
-    public MobPurges purges() {
-        return this.abilities.purges();
-    }
-
-    /** The shadow it chases, if it chases one. */
-    public RunShadow shadow() {
-        return this.abilities.shadow();
-    }
-
-    /** The stretches it haunts, if any. */
-    public MobHaunt haunt() {
-        return this.abilities.haunt();
-    }
-
-    /** The signals it sends, if any. */
-    public MobSignals signals() {
-        return this.abilities.signals();
+    /** What it keeps as {@code type} of its fight, if it keeps any. */
+    public <T extends MobMechanic> Optional<T> mechanic(Class<T> type) {
+        return this.mechanics.find(type);
     }
 
     /** Those it sends in its place, and whether it is away. */
@@ -90,9 +61,9 @@ public final class MobAppearance {
         return this.life.taken();
     }
 
-    /** How near it is to sending others in its place, 0 to 1 as it does; 0 for a mob that never does. */
-    public float leaving() {
-        return this.abilities.leaving(this.phase().reached());
+    /** How near its ability told as {@code term} is to firing, 0 to 1 as it does; 0 for a mob that has none. */
+    public float waited(AbilityTerm term) {
+        return this.abilities.waited(term, this.phase().reached());
     }
 
     /** What became of the bodies it called. */
@@ -125,10 +96,10 @@ public final class MobAppearance {
 
     /**
      * Whether it had {@code kind} {@code ticks} live ticks before the last, in the phase it shows: a later one begins
-     * with none behind it.
+     * with none behind it. Told only of a mob whose fight has phases.
      */
     public boolean hadEffect(EffectKind kind, int ticks) {
-        return this.moments.hadEffect(kind, ticks) && (this.phase().isGathering() || ticks < this.moments.ticksInPhase());
+        return this.moments.past().had(kind, ticks) && (this.phase().isGathering() || ticks < this.moments.ticksInPhase());
     }
 
     /** The board it walks on. */
@@ -155,9 +126,9 @@ public final class MobAppearance {
         return this.motion.walked(interpolationAlpha);
     }
 
-    /** How far it had walked as of {@code ticks} ticks before this one, for as many as a second and a half. */
+    /** How far it had walked as of {@code ticks} ticks before this one; told only of a mob whose fight has phases. */
     public double walkedBefore(int ticks) {
-        return this.motion.walkedBefore(ticks);
+        return this.moments.past().walkedBefore(ticks);
     }
 
     /** Where it stood {@code distance} back along its path, or where the piece of it that it is on begins if that is nearer. */

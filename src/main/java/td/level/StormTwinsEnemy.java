@@ -15,7 +15,7 @@ import td.enemy.IdentifiedAbility;
 import td.enemy.ImmunityTrait;
 import td.enemy.KinFallenTrigger;
 import td.enemy.LeaveZoneAction;
-import td.enemy.OnDodgeTrigger;
+import td.enemy.MomentTrigger;
 import td.enemy.RankedEnemy;
 import td.enemy.SelfTarget;
 import td.enemy.SpawnEnemiesAction;
@@ -65,7 +65,7 @@ final class StormTwinsEnemy {
                         new ImmunityTrait(EffectKind.DAZED)))
                 .withIdentifiedAbilities(List.of(
                         bond("thunder", "thunderReborn"),
-                        IdentifiedAbility.anonymous(new Ability(AbilityTerm.SIDESTEP, new OnDodgeTrigger(),
+                        IdentifiedAbility.anonymous(new Ability(AbilityTerm.SIDESTEP, MomentTrigger.dodges(),
                                 new ApplyEffectAction(new SprintTemplate(20), new SelfTarget())).withCooldown(20))));
     }
 

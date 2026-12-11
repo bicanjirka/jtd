@@ -3,6 +3,7 @@ package td.enemy;
 import org.junit.jupiter.api.Test;
 import td.effect.EffectTemplate;
 import td.effect.ShieldTemplate;
+import td.enemy.MobMoments.Moment;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -131,30 +132,30 @@ class AbilityEvaluatorTest {
     }
 
     @Test
-    void anOnCriticalHitTakenTriggerFiresEveryTimeItIsObservedUnlikeAFireOnceTrigger() {
-        AbilityTrigger trigger = new OnCriticalHitTakenTrigger();
+    void aTriggerOnASurvivedCritFiresEveryTimeItIsObservedUnlikeAFireOnceTrigger() {
+        AbilityTrigger trigger = MomentTrigger.survivesCrit();
         AbilityState state = AbilityState.forTrigger(trigger);
         FakeAbilityContext context = new FakeAbilityContext();
 
         assertThat(AbilityEvaluator.shouldFire(trigger, state, context)).isFalse();
 
-        context.setJustTookCriticalHit(true);
+        context.setJust(Moment.CRITICAL_HIT, true);
         assertThat(AbilityEvaluator.shouldFire(trigger, state, context)).isTrue();
         // still true if asked again: a later crit must be able to fire it again
         assertThat(AbilityEvaluator.shouldFire(trigger, state, context)).isTrue();
 
-        context.setJustTookCriticalHit(false);
+        context.setJust(Moment.CRITICAL_HIT, false);
         assertThat(AbilityEvaluator.shouldFire(trigger, state, context)).isFalse();
     }
 
     @Test
-    void anOnDodgeTriggerFiresEveryTimeADodgeIsObserved() {
-        AbilityTrigger trigger = new OnDodgeTrigger();
+    void aTriggerOnADodgeFiresEveryTimeADodgeIsObserved() {
+        AbilityTrigger trigger = MomentTrigger.dodges();
         AbilityState state = AbilityState.forTrigger(trigger);
         FakeAbilityContext context = new FakeAbilityContext();
         boolean beforeAnyDodge = AbilityEvaluator.shouldFire(trigger, state, context);
 
-        context.setJustDodged(true);
+        context.setJust(Moment.DODGE, true);
         boolean first = AbilityEvaluator.shouldFire(trigger, state, context);
         boolean again = AbilityEvaluator.shouldFire(trigger, state, context);
 
@@ -171,13 +172,13 @@ class AbilityEvaluatorTest {
 
         assertThat(AbilityEvaluator.shouldFire(trigger, state, context)).isFalse();
 
-        context.setJustTookDamage(true);
+        context.setJust(Moment.DAMAGE_TAKEN, true);
         assertThat(AbilityEvaluator.shouldFire(trigger, state, context)).isTrue();
         // still true this tick, but it fires only once
         assertThat(AbilityEvaluator.shouldFire(trigger, state, context)).isFalse();
 
-        context.setJustTookDamage(false);
-        context.setJustTookDamage(true); // a later hit must not re-fire it either
+        context.setJust(Moment.DAMAGE_TAKEN, false);
+        context.setJust(Moment.DAMAGE_TAKEN, true); // a later hit must not re-fire it either
         assertThat(AbilityEvaluator.shouldFire(trigger, state, context)).isFalse();
     }
 

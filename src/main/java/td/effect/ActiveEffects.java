@@ -279,14 +279,14 @@ public final class ActiveEffects {
 
     /** Ends the active {@code kind} and tells whether there was one, for an effect that one hit spends. */
     public boolean consume(EffectKind kind) {
-        boolean active = this.has(kind);
-        this.active.remove(kind);
-        return active;
+        return this.active.remove(kind) != null;
     }
 
-    /** Lifts what {@code cleanse} names, in its order; tells whether anything came off. */
-    public boolean lift(Cleanse cleanse) {
-        return cleanse.liftFrom(this.active);
+    /** Lifts what {@code cleanse} names, in its order; the kinds something came off. */
+    public List<EffectKind> lift(Cleanse cleanse) {
+        List<EffectKind> lifted = cleanse.liftsOf(this.active.keySet());
+        lifted.forEach(kind -> cleanse.leavesOf(this.active.remove(kind)).ifPresent(less -> this.active.put(kind, less)));
+        return lifted;
     }
 
     /** Active kinds in enum order, as a snapshot, for UI markers. */

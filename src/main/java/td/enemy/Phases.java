@@ -36,10 +36,18 @@ public record Phases(BoardMood first, List<Phase> later, boolean stillAtEnd, boo
 
         /** Once it has been on the board for {@code ticks}. */
         record AfterTicks(int ticks) implements Mark {
+
+            public AfterTicks {
+                requireOne(ticks, "ticks");
+            }
         }
 
         /** Once it has called {@code bodies} others. */
         record AfterCalls(int bodies) implements Mark {
+
+            public AfterCalls {
+                requireOne(bodies, "bodies called");
+            }
         }
 
         /** Once none of those it has called is left, and it has called some. */
@@ -48,6 +56,16 @@ public record Phases(BoardMood first, List<Phase> later, boolean stillAtEnd, boo
 
         /** Once it is on the board on piece {@code piece} of its course, the first being 0. */
         record AtPiece(int piece) implements Mark {
+
+            public AtPiece {
+                requireOne(piece, "pieces walked");
+            }
+        }
+
+        private static void requireOne(int count, String of) {
+            if (count < 1) {
+                throw new IllegalArgumentException("A later phase begins after some " + of + ", was " + count);
+            }
         }
     }
 
@@ -68,6 +86,11 @@ public record Phases(BoardMood first, List<Phase> later, boolean stillAtEnd, boo
 
     public static Phases none() {
         return NONE;
+    }
+
+    /** Whether there is any fight to them. */
+    boolean isFight() {
+        return !this.equals(NONE);
     }
 
     public static Phases startingIn(BoardMood mood) {
@@ -106,6 +129,9 @@ public record Phases(BoardMood first, List<Phase> later, boolean stillAtEnd, boo
 
     /** The last phase so far begins quietly: no standstill, no wave, and the board in its mood at once. */
     public Phases withoutPause() {
+        if (this.later.isEmpty()) {
+            throw new IllegalStateException("The first phase begins with no pause to go without");
+        }
         int last = this.later.size() - 1;
         Phase loud = this.later.get(last);
         return this.withLater(Stream.concat(this.later.stream().limit(last), Stream.of(new Phase(loud.mark(), loud.mood(), true))));
@@ -170,10 +196,8 @@ public record Phases(BoardMood first, List<Phase> later, boolean stillAtEnd, boo
     }
 
     private static List<Float> healthMarks(List<Phase> phases) {
-        return phases.stream().flatMap(phase -> switch (phase.mark()) {
-            case Mark.AtHealth(float share) -> Stream.of(share);
-            case Mark.AtSplit _, Mark.AfterTicks _, Mark.AfterCalls _, Mark.OnceCalledGone _, Mark.AtPiece _ -> Stream.<Float>empty();
-        }).toList();
+        return phases.stream().map(Phase::mark).filter(Mark.AtHealth.class::isInstance).map(Mark.AtHealth.class::cast)
+                .map(Mark.AtHealth::share).toList();
     }
 
     /** The share of its health a body began phase {@code reached} with; one born into it began it whole. */

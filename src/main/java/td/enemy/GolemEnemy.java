@@ -66,7 +66,7 @@ final class GolemEnemy {
                         .withAdditionalAbilities(List.of(stoneSkin(320), lastStoneSkin(480), rime(120f))))
                 .thenAt(Rank.CHAMPION, e -> e
                         .withStats(110f, 35f, 6f, 0f, -40f, -20f, 80f, 0f)
-                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.DAZED))))
+                        .withMoreTraits(List.of(new ImmunityTrait(EffectKind.DAZED)))
                         .withAdditionalAbilities(List.of(stoneSkin(1200), lastStoneSkin(1600), rime(300f),
                                 stoneWard(0.666f, 300f), stoneWard(0.333f, 300f))))
                 .thenBoss(270, e -> e
@@ -79,10 +79,10 @@ final class GolemEnemy {
                         .withBaseSpeed(0.325f)
                         .withStats(100f, 0f, 0f, 0f, 0f, 0f, 40f, 0f)
                         .withTraits(List.of(new ImmunityTrait(EffectKind.DAZED)))
-                        .withAbilities(Stream.concat(stoneShields(), Stream.of(crust(), breakInto("landslideHalf", 0.75f, 4.8f))).toList())
+                        .withAbilities(Stream.concat(stoneShields(), Stream.of(bossRime(), breakInto("landslideHalf", 0.75f, 4.8f))).toList())
                         .withPhases(LANDSLIDE))
                 .build());
-        catalog.register(piece("landslideHalf", "Landslide's Half", 11_250, 75f, Stream.concat(stoneShields(), Stream.of(crust(),
+        catalog.register(piece("landslideHalf", "Landslide's Half", 11_250, 75f, Stream.concat(stoneShields(), Stream.of(bossRime(),
                 new Ability(AbilityTerm.BEDROCK, new PhaseBeganTrigger(1),
                         new ApplyEffectAction(ShieldTemplate.ofHealthUntilBroken(0.2f), new SelfTarget())),
                 breakInto("landslideQuarter", 0.57f, 2.8f))), EnemyDefinition.ALL_LIVES));
@@ -120,7 +120,7 @@ final class GolemEnemy {
     }
 
     /** The boss's {@link #rime}. */
-    private static Ability crust() {
+    private static Ability bossRime() {
         return new Ability(AbilityTerm.RIME, new OnFreezeTrigger(),
                 new ApplyEffectAction(ShieldTemplate.ofHealthUntilBroken(0.04f), new SelfTarget())).withCooldown(10);
     }

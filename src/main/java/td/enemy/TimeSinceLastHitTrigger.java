@@ -5,4 +5,9 @@ package td.enemy;
  * mob under sustained fire never fires it.
  */
 public record TimeSinceLastHitTrigger(int windowTicks) implements AbilityTrigger {
+
+    @Override
+    public Occasion occasion() {
+        return Occasion.RECURS;
+    }
 }

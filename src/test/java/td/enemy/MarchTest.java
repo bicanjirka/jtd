@@ -80,13 +80,13 @@ class MarchTest {
     void noneIsCalledWhileAsManyAsMayLiveDoAndThatCallIsNotCounted() {
         DefinedEnemyMob boss = this.boss();
         this.tick(EVERY * (MOST + 2));
-        CalledTally full = boss.appearance().called();
+        CalledTally full = boss.life().called();
 
         pilgrimsOf(boss).getFirst().doDamage(Damage.physical(LETHAL));
         this.tick(EVERY);
 
         assertThat(full).isEqualTo(new CalledTally(MOST, MOST, 0));
-        assertThat(boss.appearance().called()).isEqualTo(new CalledTally(MOST + 1, MOST, 1));
+        assertThat(boss.life().called()).isEqualTo(new CalledTally(MOST + 1, MOST, 1));
     }
 
     @Test
@@ -156,11 +156,11 @@ class MarchTest {
                 .thenAfterTicks(2, dark).thenAfterCalls(1, dark)));
 
         this.tick(EVERY - 1);
-        int afterItsTime = boss.appearance().phase().reached();
+        int afterItsTime = boss.life().phase().reached();
         this.tick(2);
 
         assertThat(afterItsTime).isEqualTo(1);
-        assertThat(boss.appearance().phase().reached()).isEqualTo(2);
+        assertThat(boss.life().phase().reached()).isEqualTo(2);
     }
 
     private DefinedEnemyMob boss() {
@@ -179,7 +179,7 @@ class MarchTest {
     }
 
     private static List<DefinedEnemyMob> pilgrimsOf(DefinedEnemyMob boss) {
-        return boss.appearance().calledBodies();
+        return boss.life().calledBodies();
     }
 
     private void callAndKill(DefinedEnemyMob boss) {

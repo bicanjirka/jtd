@@ -20,6 +20,8 @@ import java.util.List;
  */
 final class SkirmisherEnemy {
 
+    private static final CutAttackersRule CUT = new CutAttackersRule(100f, 5, 160);
+
     private SkirmisherEnemy() {
     }
 
@@ -34,7 +36,7 @@ final class SkirmisherEnemy {
                 .thenAt(Rank.SOLDIER, e -> e
                         .withAgility(50f)
                         .withTenacity(25f)
-                        .withAdditionalAbilities(List.of(IdentifiedAbility.named("sidestep", new Ability(AbilityTerm.SIDESTEP, new OnDodgeTrigger(),
+                        .withAdditionalAbilities(List.of(IdentifiedAbility.named("sidestep", new Ability(AbilityTerm.SIDESTEP, MomentTrigger.dodges(),
                                 new ApplyEffectAction(new SprintTemplate(30), new SelfTarget())).withCooldown(30)))))
                 .thenAt(Rank.VETERAN, e -> e.withAgility(60f))
                 .thenAt(Rank.ELITE, e -> e
@@ -43,7 +45,7 @@ final class SkirmisherEnemy {
                 .thenAt(Rank.CHAMPION, e -> e
                         .withStats(45f, 30f, 0f, 0f, 95f, 60f, 30f, 60f)
                         .withAdditionalTraits(List.of(skittish(250f)))
-                        .withAdditionalAbilities(List.of(IdentifiedAbility.named("vanish", new Ability(AbilityTerm.VANISH, new OnDodgeTrigger(),
+                        .withAdditionalAbilities(List.of(IdentifiedAbility.named("vanish", new Ability(AbilityTerm.VANISH, MomentTrigger.dodges(),
                                 new ApplyEffectAction(new InvisibleTemplate(15), new SelfTarget())).withCooldown(15)), enGarde())))
                 .thenBoss(270, e -> e
                         .withDisplayName("Skirmisher, the Untouchable")
@@ -55,18 +57,19 @@ final class SkirmisherEnemy {
                         .withoutAbility("sidestep")
                         .withoutAbility("vanish")
                         .withoutAbility("enGarde")
-                        .withAdditionalTraits(List.of(
-                                IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SILENCED)),
-                                IdentifiedTrait.anonymous(new FarmedAgilityTrait(5f, 10f)),
-                                IdentifiedTrait.anonymous(new AgileStrideTrait(1, 4f))))
-                        .withAdditionalAbilities(List.of(
-                                IdentifiedAbility.anonymous(new Ability(AbilityTerm.EN_GARDE, new PeriodicTrigger(160),
+                        .withMoreTraits(List.of(
+                                new ImmunityTrait(EffectKind.SILENCED),
+                                new FarmedAgilityTrait(5f, 10f),
+                                new PhasedTrait(PhaseSpan.from(1), new AgileStrideTrait(4f))))
+                        .withMechanics(List.of(CUT))
+                        .withMoreAbilities(List.of(
+                                new Ability(AbilityTerm.EN_GARDE, new PeriodicTrigger(160),
                                         new ApplyEffectAction(new EnGardeTemplate(), new SelfTarget()))
-                                        .withCast(CastTime.focused(15))),
-                                IdentifiedAbility.anonymous(new Ability(AbilityTerm.CROSSED_BLADES, new PhaseBeganTrigger(1),
-                                        new ApplyEffectAction(new AgilityShieldTemplate(0.0005f), new SelfTarget())).waitingOutHolds()),
-                                IdentifiedAbility.anonymous(new Ability(AbilityTerm.THE_CUT, new PhaseBeganTrigger(2),
-                                        new CutAttackersAction(100f, 5, 160)).waitingOutHolds())))
+                                        .withCast(CastTime.focused(15)),
+                                new Ability(AbilityTerm.CROSSED_BLADES, new PhaseBeganTrigger(1),
+                                        new ApplyEffectAction(new AgilityShieldTemplate(0.0005f), new SelfTarget())).waitingOutHolds(),
+                                new Ability(AbilityTerm.THE_CUT, new PhaseBeganTrigger(2),
+                                        new MechanicAction(CUT)).waitingOutHolds()))
                         .withPhases(Phases.startingIn(BoardMood.calm())
                                 .thenAtHealth(0.666f, BoardMood.dark(Darkness.DIM))
                                 .thenAtHealth(0.333f, BoardMood.dark(Darkness.BLACK))))

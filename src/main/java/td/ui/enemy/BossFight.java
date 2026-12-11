@@ -3,6 +3,7 @@ package td.ui.enemy;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.MobAppearance;
 import td.enemy.MobMoments.Moment;
+import td.enemy.MobWounds;
 import td.enemy.PhaseTurn;
 import td.path.Vec2;
 import td.ui.paint.Easing;
@@ -12,6 +13,7 @@ import td.ui.render.BossDraw;
 import td.ui.render.EnemyLook;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
@@ -93,5 +95,11 @@ record BossFight(DefinedEnemyMob mob, EnemyLook look, int gameTime, float into) 
     float since(Moment moment, int ticks) {
         OptionalInt since = this.mob.moments().ticksSince(moment, this.gameTime);
         return EnemyMomentFrameBuilder.within(since, ticks) ? since.getAsInt() + this.into : -1f;
+    }
+
+    /** How many tenths of its health {@code mob} has ever lost, for a body that wears the marks. */
+    static int tenthsLost(DefinedEnemyMob mob) {
+        Optional<MobWounds> wounds = mob.appearance().mechanic(MobWounds.class);
+        return wounds.isPresent() ? wounds.get().tenthsLost() : 0;
     }
 }

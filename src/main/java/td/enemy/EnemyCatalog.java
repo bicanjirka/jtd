@@ -160,11 +160,9 @@ public final class EnemyCatalog {
             }
             case RestoringAction ignored -> {
             }
-            case FreezeTowersAction ignored -> {
+            case FreezeNearAction ignored -> {
             }
-            case BlackoutAction ignored -> {
-            }
-            case SignalAction ignored -> {
+            case MechanicAction ignored -> {
             }
         }
     }

@@ -112,7 +112,7 @@ class FarmedAgilityTest {
     @Test
     void speedFollowsAgilityOnlyFromItsPhase() {
         DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, this.definition().withAgility(100f)
-                .withTraits(List.of(new AgileStrideTrait(1, 4f))).withPhases(inHalves()));
+                .withTraits(List.of(new PhasedTrait(PhaseSpan.from(1), new AgileStrideTrait(4f)))).withPhases(inHalves()));
         this.tick(1, 2);
         float before = mob.getSpeed();
 

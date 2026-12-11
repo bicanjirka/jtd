@@ -57,7 +57,7 @@ final class MagmaEnemy {
                         .withAdditionalAbilities(List.of(pool(1.66f, 0.85f, 0.5f))))
                 .thenAt(Rank.CHAMPION, e -> e
                         .withStats(25f, 200f, 4f, 2f, 10f, -25f, 95f, 20f)
-                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SOULFIRE))))
+                        .withMoreTraits(List.of(new ImmunityTrait(EffectKind.SOULFIRE)))
                         .withoutAbility("spellWard")
                         .withAdditionalAbilities(List.of(hardeningPool(4f, 1f, 0.25f))))
                 .thenBoss(330, e -> e
@@ -67,11 +67,11 @@ final class MagmaEnemy {
                         .withHealthAndPrice(15_000, 110)
                         .withBaseSpeed(0.365f)
                         .withStats(0f, 0f, 4f, 2f, 10f, -25f, 5f, 20f)
-                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(
-                                new CrustTrait(CrustTrait.Layer.of(900f, 90f), CrustTrait.Layer.of(450f, 45f)))))
+                        .withMoreTraits(List.of(
+                                new CrustTrait(CrustTrait.Layer.of(900f, 90f), CrustTrait.Layer.of(450f, 45f))))
                         .withoutAbility("pool")
                         .withoutAbility("lastStand")
-                        .withAdditionalAbilities(eruption())
+                        .withMoreAbilities(eruption())
                         .withPhases(Phases.startingIn(BoardMood.dark(Darkness.DIM))
                                 .thenAtHealth(0.5f, BoardMood.dark(Darkness.BLACK))))
                 .build());
@@ -110,11 +110,11 @@ final class MagmaEnemy {
     }
 
     /** As its boss's second phase begins: the cold is thrown off it, and it stands Dazed. */
-    private static List<IdentifiedAbility> eruption() {
+    private static List<Ability> eruption() {
         return List.of(
-                IdentifiedAbility.anonymous(new Ability(AbilityTerm.ERUPTION, new PhaseBeganTrigger(1),
-                        new CleanseAction(new SelfTarget(), Cleanse.cold()))),
-                IdentifiedAbility.anonymous(new Ability(AbilityTerm.ERUPTION, new PhaseBeganTrigger(1), new ApplyEffectAction(
-                        new DazeTemplate(Math.round(ERUPTION_DAZE_SECONDS * TickRate.TICKS_PER_SECOND)), new SelfTarget()))));
+                new Ability(AbilityTerm.ERUPTION, new PhaseBeganTrigger(1),
+                        new CleanseAction(new SelfTarget(), Cleanse.cold())),
+                new Ability(AbilityTerm.ERUPTION, new PhaseBeganTrigger(1), new ApplyEffectAction(
+                        new DazeTemplate(Math.round(ERUPTION_DAZE_SECONDS * TickRate.TICKS_PER_SECOND)), new SelfTarget())));
     }
 }

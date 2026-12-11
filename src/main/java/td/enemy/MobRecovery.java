@@ -107,6 +107,17 @@ final class MobRecovery {
         this.restore(Math.round(this.health.max() * share * this.restoreFactor()), cause, observer);
     }
 
+    /** Brings it up to {@code share} of its full health at once, if it has less, whatever its spirit. */
+    void riseTo(float share, MobObserver observer) {
+        int before = this.health.current();
+        int more = Math.round(this.health.max() * share) - before;
+        if (more > 0) {
+            this.health.heal(more);
+            this.stats.invalidate();
+            observer.healthChanged("knelt", before, this.health.current());
+        }
+    }
+
     /**
      * The share of its full health coming back each second. Steady between the whole units it lands in, and {@code 0}
      * whenever nothing comes back: at full health, while it crumbles, at no worth, or under Backlash, where

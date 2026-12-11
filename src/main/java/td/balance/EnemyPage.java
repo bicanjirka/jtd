@@ -5,15 +5,15 @@ import td.balance.EnemyMeter.EnemyPower;
 import td.enemy.Ability;
 import td.enemy.ApplyEffectAction;
 import td.enemy.BirthAction;
-import td.enemy.BlackoutAction;
+import td.enemy.BlackoutRule;
 import td.enemy.EnemyDefinition;
 import td.enemy.FellCalledAction;
-import td.enemy.FreezeTowersAction;
+import td.enemy.FreezeNearAction;
 import td.enemy.LeaveZoneAction;
+import td.enemy.MechanicAction;
 import td.enemy.Rank;
 import td.enemy.RestoringAction;
 import td.enemy.ShoveAlliesAction;
-import td.enemy.SignalAction;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -96,13 +96,20 @@ final class EnemyPage {
             notes.add("weakens towers");
         }
         Set<String> does = new LinkedHashSet<>(notes);
+        if (definition.fight().mechanics().stream().anyMatch(BlackoutRule.class::isInstance)) {
+            does.add("puts out Beacons");
+        }
         for (Ability ability : definition.abilities()) {
             switch (ability.action()) {
                 case LeaveZoneAction ignored -> does.add("leaves ground");
                 case BirthAction _ -> does.add("spawns");
-                case FreezeTowersAction ignored -> does.add("freezes towers");
-                case BlackoutAction ignored -> does.add("puts out Beacons");
-                case SignalAction ignored -> {
+                case FreezeNearAction ignored -> does.add("freezes towers");
+                case MechanicAction set -> {
+                    switch (set.mechanic().family()) {
+                        case FROST, HEX -> does.add("freezes towers");
+                        case HEAL, WARD, BOON, SUMMON, SHOVE, REWIND -> {
+                        }
+                    }
                 }
                 case ApplyEffectAction ignored -> {
                 }

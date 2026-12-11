@@ -1,5 +1,6 @@
 package td.enemy;
 
+import td.damage.AttackOrigin;
 import td.damage.Damage;
 import td.damage.DamageMix;
 import td.effect.ShieldTemplate;
@@ -15,6 +16,9 @@ import java.util.Optional;
  */
 record ShieldedHomecoming(float shieldShare) implements Homecoming {
 
+    /** Who each such shield is from: one for all, so a new one takes the place of what is left of a mob's last. */
+    private static final AttackOrigin GUARD = AttackOrigin.fresh();
+
     @Override
     public void welcome(DefinedEnemyMob mob, MobErrand errand, int gameTime) {
         lastToEnd(errand, gameTime).ifPresent(last ->
@@ -23,7 +27,7 @@ record ShieldedHomecoming(float shieldShare) implements Homecoming {
         float share = this.shieldShare * taken.lean(taken.dominant());
         if (share > 0f) {
             mob.applyEffect(ShieldTemplate.ofHealthUntilBroken(share, taken.dominant())
-                    .sizedFor(mob.getMaxHealthPoints(), 0f).toEffect(ShieldedHomecoming::creditNoOne).from(errand.guard()));
+                    .sizedFor(mob.getMaxHealthPoints(), 0f).toEffect(ShieldedHomecoming::creditNoOne).from(GUARD));
         }
     }
 

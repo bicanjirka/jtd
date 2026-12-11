@@ -25,10 +25,9 @@ final class AbilitySpawnFactory {
     }
 
     static List<DefinedEnemyMob> build(GameWorld world, DefinedEnemyMob caster, SpawnEnemiesAction spawn, int gameTime) {
-        RankedEnemy ranked = world.getEnemyCatalog().ranked(spawn.definitionId());
-        Rank rank = ranked.effectiveRank(spawn.rank().orElse(caster.getRank()));
+        Breed breed = Breed.of(world, caster, spawn.definitionId(), spawn.rank().orElse(caster.getRank()));
         AbilitySpawnShape shape = spawn.shape();
-        EnemyDefinition definition = asHarmlessAs(caster, ranked.definitionFor(rank));
+        EnemyDefinition definition = breed.definition();
         int health = Math.round(definition.baseHealth() * shape.healthMultiplier());
         int price = Math.round(definition.price() * shape.bountyMultiplier());
         // What it hatches into is called by whoever called it: to them it is the same body.
@@ -39,8 +38,7 @@ final class AbilitySpawnFactory {
                     SpawnParameters spawnParameters = SpawnParameters.of(i * shape.delaySpacingSlots(), definition.baseSpeed(),
                             health, price, shape.sizeMultiplier(), 1f, new Vec2(0, 0), laneOf(caster, definition))
                             .withPay(caster.pay()).withCaller(caller);
-                    DefinedEnemyMob spawned = new DefinedEnemyMob(definition, world,
-                            sized(spawnParameters, shape, caster), rank);
+                    DefinedEnemyMob spawned = breed.born(world, sized(spawnParameters, shape, caster));
                     place(spawned, caster);
                     if (ahead != 0) {
                         spawned.shoveAlong(ahead);
@@ -53,24 +51,24 @@ final class AbilitySpawnFactory {
 
     /** Puts {@code born} where {@code caster} stands: as far on the same way, or at that spot of the lane if it walks another. */
     private static void place(DefinedEnemyMob born, DefinedEnemyMob caster) {
-        if (born.definition().way().equals(caster.definition().way())) {
+        if (born.definition().fight().way().equals(caster.definition().fight().way())) {
             born.motion().startWhere(caster.motion());
         } else {
             double from = hauntedBy(caster).map(here -> here.ground().from()).orElse(0.0);
-            born.jumpToDistance(from + caster.appearance().walkedInPiece());
+            born.jumpToDistance(from + caster.motion().walkedInPiece());
         }
     }
 
     /** The lane one of {@code definition} born of {@code caster} walks. */
     private static int laneOf(DefinedEnemyMob caster, EnemyDefinition definition) {
-        return definition.way().equals(caster.definition().way()) ? caster.pathIndex()
+        return definition.fight().way().equals(caster.definition().fight().way()) ? caster.pathIndex()
                 : hauntedBy(caster).map(HauntedStretch::lane).orElse(caster.pathIndex());
     }
 
     /** The stretch {@code caster} is on; empty for one that walks its lane whole. */
     private static Optional<HauntedStretch> hauntedBy(DefinedEnemyMob caster) {
-        List<HauntedStretch> stretches = caster.abilities().haunt().stretches();
-        return stretches.isEmpty() ? Optional.empty() : Optional.of(stretches.get(caster.appearance().piece()));
+        return caster.mechanics().find(MobHaunt.class).filter(haunt -> !haunt.stretches().isEmpty())
+                .map(haunt -> haunt.stretches().get(caster.motion().piece()));
     }
 
     /** Those {@code caster} sends in its place, on the board at once in a row along its path round where it stands. */
@@ -92,25 +90,19 @@ final class AbilitySpawnFactory {
 
     /** The next body of {@code march}, where its caster's lane begins. */
     static DefinedEnemyMob march(GameWorld world, DefinedEnemyMob caster, MarchAction march, int called) {
-        RankedEnemy ranked = world.getEnemyCatalog().ranked(march.definitionId());
-        Rank rank = ranked.effectiveRank(march.rankAfter(called));
-        EnemyDefinition definition = asHarmlessAs(caster, ranked.definitionFor(rank));
-        return new DefinedEnemyMob(definition, world,
-                SpawnParameters.atSlot(0, definition.baseSpeed(), definition.baseHealth(), 0, caster.pathIndex())
-                        .calledBy(caster.id()), rank);
+        Breed breed = Breed.of(world, caster, march.definitionId(), march.rankAfter(called));
+        return breed.born(world, breed.onItsOwn(caster.pathIndex()).calledBy(caster.id()));
     }
 
     /** The bodies of {@code squad}, one behind another from where its caster's lane begins. */
     static List<DefinedEnemyMob> squad(GameWorld world, DefinedEnemyMob caster, SquadAction squad) {
-        RankedEnemy ranked = world.getEnemyCatalog().ranked(squad.definitionId());
-        Rank rank = ranked.effectiveRank(squad.rank());
-        EnemyDefinition definition = asHarmlessAs(caster, ranked.definitionFor(rank));
+        Breed breed = Breed.of(world, caster, squad.definitionId(), squad.rank());
         int health = Math.max(1, Math.round(caster.getMaxHealthPoints() * squad.healthShare()));
-        float slot = SQUAD_SLOTS * SpawnParameters.DEFAULT_DELAY_TICKS_PER_SLOT / definition.baseSpeed();
+        float slot = SQUAD_SLOTS * SpawnParameters.DEFAULT_DELAY_TICKS_PER_SLOT / breed.definition().baseSpeed();
         return IntStream.range(0, squad.members())
                 .mapToObj(i -> SpawnParameters.afterTicks(squad.warnedTicks() + i * slot, health, 0, 1f, 1f, new Vec2(0, 0),
                         caster.pathIndex()).withFinalHealth(health).calledBy(caster.id()))
-                .map(spawn -> new DefinedEnemyMob(definition, world, spawn, rank))
+                .map(spawn -> breed.born(world, spawn))
                 .toList();
     }
 
@@ -119,16 +111,15 @@ final class AbilitySpawnFactory {
      * ahead, at most half the way that is left, and the other back, each the further the less far the other could go.
      */
     static List<DefinedEnemyMob> split(GameWorld world, DefinedEnemyMob caster, SplitAction split, int gameTime) {
-        EnemyDefinition definition = asHarmlessAs(caster, world.getEnemyCatalog().get(split.definitionId(), caster.getRank()));
+        Breed breed = Breed.of(world, caster, split.definitionId(), caster.getRank());
         SplitBirth birth = new SplitBirth(caster, split.healthShare());
-        SpawnParameters spawnParameters = SpawnParameters.splitOff(birth, split.sizeShare(), laneOf(caster, definition));
-        boolean first = caster.appearance().fight().bodies().stream()
-                .noneMatch(body -> body.appearance().phase().cameTo(birth.phase(), gameTime));
-        List<DefinedEnemyMob> bodies = Stream.generate(() -> new DefinedEnemyMob(definition, world, spawnParameters, caster.getRank()))
-                .limit(2).toList();
+        SpawnParameters spawnParameters = SpawnParameters.splitOff(birth, split.sizeShare(), laneOf(caster, breed.definition()));
+        boolean first = caster.life().fight().bodies().stream()
+                .noneMatch(body -> body.life().phase().cameTo(birth.phase(), gameTime));
+        List<DefinedEnemyMob> bodies = Stream.generate(() -> breed.born(world, spawnParameters)).limit(2).toList();
         for (DefinedEnemyMob body : bodies) {
             place(body, caster);
-            body.appearance().phase().bornAt(gameTime, first, world.phaseTurn());
+            body.life().phase().bornAt(gameTime, first, world.phaseTurn());
         }
         double apart = split.apartCells() * world.getBoard().scale();
         double most = bodies.getFirst().distanceToExit() / 2;
@@ -139,33 +130,46 @@ final class AbilitySpawnFactory {
     }
 
     /** What rises as {@code caster} goes: one on every cell of the misty stretches, and the last where it stands. */
-    static List<DefinedEnemyMob> haunt(GameWorld world, DefinedEnemyMob caster, HauntAction haunt, int gameTime) {
-        MobHaunt haunted = caster.abilities().haunt();
-        HauntedStretch here = haunted.stretches().get(caster.appearance().piece());
+    static List<DefinedEnemyMob> haunt(GameWorld world, DefinedEnemyMob caster, MobHaunt haunted, HauntAction haunt,
+                                       int gameTime) {
+        HauntedStretch here = haunted.stretches().get(caster.motion().piece());
         double cell = world.getBoard().scale();
         Stream<DefinedEnemyMob> misty = haunted.rise(gameTime).stream()
                 .flatMap(stretch -> IntStream.range(0, Math.max(1, (int) Math.round(stretch.length() / cell)))
                         .mapToObj(i -> risen(world, caster, haunt, stretch, Math.min((i + 0.5) * cell, stretch.length()))))
                 .limit(haunt.most());
         List<DefinedEnemyMob> bodies = Stream.concat(misty,
-                Stream.of(risen(world, caster, haunt, here, caster.appearance().walkedInPiece()))).toList();
+                Stream.of(risen(world, caster, haunt, here, caster.motion().walkedInPiece()))).toList();
         bodies.forEach(body -> body.moments().record(Moment.ABILITY_SPAWN, gameTime));
         return bodies;
     }
 
     private static DefinedEnemyMob risen(GameWorld world, DefinedEnemyMob caster, HauntAction haunt, HauntedStretch on, double distance) {
-        RankedEnemy ranked = world.getEnemyCatalog().ranked(haunt.definitionId());
-        Rank rank = ranked.effectiveRank(haunt.rank());
-        EnemyDefinition definition = asHarmlessAs(caster, ranked.definitionFor(rank));
-        DefinedEnemyMob body = new DefinedEnemyMob(definition, world,
-                SpawnParameters.atSlot(0, definition.baseSpeed(), definition.baseHealth(), 0, on.lane())
-                        .withFinalHealth(Math.max(1, Math.round(caster.getMaxHealthPoints() * haunt.healthShare())))
-                        .calledBy(caster.id()), rank);
+        Breed breed = Breed.of(world, caster, haunt.definitionId(), haunt.rank());
+        DefinedEnemyMob body = breed.born(world, breed.onItsOwn(on.lane())
+                .withFinalHealth(Math.max(1, Math.round(caster.getMaxHealthPoints() * haunt.healthShare()))).calledBy(caster.id()));
         body.jumpToDistance(on.ground().from() + distance);
         return body;
     }
 
-    private static EnemyDefinition asHarmlessAs(DefinedEnemyMob caster, EnemyDefinition definition) {
-        return caster.livesOnLeak() == 0 ? definition.withLivesOnLeak(0) : definition;
+    /** What one born of a caster is. */
+    private record Breed(EnemyDefinition definition, Rank rank) {
+
+        /** {@code definitionId} at {@code asked}, held to the top of its own ladder, and as harmless as {@code caster}. */
+        private static Breed of(GameWorld world, DefinedEnemyMob caster, String definitionId, Rank asked) {
+            RankedEnemy ranked = world.getEnemyCatalog().ranked(definitionId);
+            Rank rank = ranked.effectiveRank(asked);
+            EnemyDefinition definition = ranked.definitionFor(rank);
+            return new Breed(caster.livesOnLeak() == 0 ? definition.withLivesOnLeak(0) : definition, rank);
+        }
+
+        /** One of them alone on lane {@code pathIndex}, with the health of its kind; it pays nothing. */
+        private SpawnParameters onItsOwn(int pathIndex) {
+            return SpawnParameters.atSlot(0, this.definition.baseSpeed(), this.definition.baseHealth(), 0, pathIndex);
+        }
+
+        private DefinedEnemyMob born(GameWorld world, SpawnParameters spawn) {
+            return new DefinedEnemyMob(this.definition, world, spawn, this.rank);
+        }
     }
 }

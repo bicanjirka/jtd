@@ -1,7 +1,7 @@
 package td.ui.render;
 
 /**
- * The dark over a Beacon a blackout keeps out, at ({@code x}, {@code y}).
+ * The dark over a tower a blackout keeps out, at ({@code x}, {@code y}).
  *
  * @param gone how far out it has gone, 0 to 1
  */

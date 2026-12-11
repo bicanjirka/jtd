@@ -1,117 +1,77 @@
 package td.enemy;
 
-import td.damage.AttackOrigin;
 import td.damage.DamageMix;
-import td.damage.DamageUnits;
 import td.enemy.MobMoments.Moment;
-import td.term.TermNumbers;
-import td.term.TermText;
-import td.util.ThreadConfined;
 
 import java.util.List;
 import java.util.Optional;
 
 /**
- * The others one mob sends in its place ({@link SendInPlaceAction}), and whether it is away: alive and counted by its
- * round, but nowhere on the board, with nothing on it running, until the last of them has ended or it has crossed from
- * one piece of its course to the next.
+ * The others one mob sends in its place, and whether it is away: alive and counted by its round, but nowhere on the
+ * board, with nothing on it running, until the last of them has ended or it has crossed from one piece of its course to
+ * the next. Nearly every mob has {@link #none()}, as none of them ever goes.
+ *
+ * @param sent    those it sent last, in the order they stood, the last to enter the lane first; none before any
+ * @param absence its time off the board, while it is
  */
-@ThreadConfined(value = ThreadConfined.Owner.GAME_LOOP)
-public final class MobErrand {
+public record MobErrand(List<DefinedEnemyMob> sent, Optional<Absence> absence) {
 
-    private final boolean sender;
-    private final AttackOrigin guard = AttackOrigin.fresh();
+    private static final MobErrand NONE = new MobErrand(List.of(), Optional.empty());
 
-    private List<DefinedEnemyMob> sent = List.of();
-    /** What is to come of it as it is back, while those it sent fight. */
-    private Optional<Homecoming> homecoming = Optional.empty();
-    private int ticksLeft;
-    private boolean away;
+    /**
+     * Why it is away.
+     *
+     * @param ticksLeft  how long it is in any case
+     * @param homecoming what is to come of it as it is back, if it waits for those it sent
+     */
+    record Absence(int ticksLeft, Optional<Homecoming> homecoming) {
 
-    private MobErrand(boolean sender) {
-        this.sender = sender;
+        private Absence atLeast(int ticks) {
+            return new Absence(ticks, this.homecoming);
+        }
+
+        private Absence aTickLater() {
+            return new Absence(Math.max(0, this.ticksLeft - 1), this.homecoming);
+        }
     }
 
-    /** The errand of a mob of {@code abilities}, which only some of them may ever begin. */
-    static MobErrand of(List<Ability> abilities) {
-        return new MobErrand(abilities.stream().anyMatch(ability -> ability.action().sendsInPlace()));
+    static MobErrand none() {
+        return NONE;
     }
 
     /** Whether its mob is off the board. */
     public boolean isAway() {
-        return this.away;
-    }
-
-    /** Those it sent last, in the order they stood, the last to enter the lane first; none before it ever sent any. */
-    public List<DefinedEnemyMob> sent() {
-        return this.sent;
+        return this.absence.isPresent();
     }
 
     /** The damage that reached the health of those it sent last. */
     public DamageMix taken() {
-        return this.sent.stream().map(other -> other.appearance().taken()).reduce(DamageMix.none(), DamageMix::plus);
-    }
-
-    /** Who each shield it comes back behind is from: one for all, so a new one takes the place of what is left of the last. */
-    AttackOrigin guard() {
-        return this.guard;
+        return this.sent.stream().map(other -> other.life().taken()).reduce(DamageMix.none(), DamageMix::plus);
     }
 
     /** {@code others} were sent in its mob's place, which is away until they have ended and then has {@code back} come of it. */
-    void begin(List<DefinedEnemyMob> others, Homecoming back) {
-        this.sent = List.copyOf(others);
-        this.homecoming = Optional.of(back);
-        this.away = true;
+    static MobErrand sending(List<DefinedEnemyMob> others, Homecoming back) {
+        return new MobErrand(List.copyOf(others), Optional.of(new Absence(0, Optional.of(back))));
     }
 
-    /** It steps off the board for {@code ticks}, and for as long as any it sent still fights. */
-    void stepOff(int ticks) {
-        this.ticksLeft = ticks;
-        this.away = true;
+    /** Off the board for {@code ticks}, and for as long as any it sent still fights. */
+    MobErrand steppingOff(int ticks) {
+        return new MobErrand(this.sent, Optional.of(this.absence.orElseGet(() -> new Absence(0, Optional.empty())).atLeast(ticks)));
     }
 
-    /**
-     * Once per live tick of {@code mob}, before anything else of it: whether it is still away. With its ticks run out and
-     * the last of those it sent ended, none of them among {@code listed} alive, it comes back first.
-     */
-    boolean keepsAway(DefinedEnemyMob mob, EnemyRegistry listed, int gameTime) {
-        if (this.away) {
-            this.ticksLeft = Math.max(0, this.ticksLeft - 1);
-            this.away = this.ticksLeft > 0 || this.homecoming.isPresent() && this.anyStillFights(listed);
-            if (!this.away) {
-                this.comeBack(mob, gameTime);
-            }
-        }
-        return this.away;
+    /** A tick later, those of {@code roster} being all that are still listed: back once nothing keeps it away. */
+    MobErrand aTickLater(EnemyRoster roster) {
+        return new MobErrand(this.sent, this.absence.map(Absence::aTickLater)
+                .filter(away -> away.ticksLeft() > 0 || away.homecoming().isPresent() && this.anyStillFights(roster)));
     }
 
-    private boolean anyStillFights(EnemyRegistry listed) {
-        List<EnemyMob> all = List.of(listed.getEnemies());
-        return this.sent.stream().anyMatch(other -> !other.isDead() && all.contains(other));
+    private boolean anyStillFights(EnemyRoster roster) {
+        return this.sent.stream().anyMatch(other -> !other.isDead() && roster.lists(other));
     }
 
-    private void comeBack(DefinedEnemyMob mob, int gameTime) {
-        Optional<Homecoming> due = this.homecoming;
-        this.homecoming = Optional.empty();
+    /** What comes of {@code mob}, whose errand this was, now that it is back. */
+    void comeBack(DefinedEnemyMob mob, int gameTime) {
         mob.moments().record(Moment.CAME_BACK, gameTime);
-        due.ifPresent(back -> back.welcome(mob, this, gameTime));
-    }
-
-    /** What its mob's sheet says of it, if it is one that sends others. */
-    Optional<TraitEntry> entry() {
-        if (!this.sender) {
-            return Optional.empty();
-        }
-        TermText rule = TermText.of("while those it sent in its place fight, nothing reaches it and nothing on it runs");
-        if (!this.away) {
-            return Optional.of(TraitEntry.of(TraitTerm.STEPPED_BACK, rule).asDormant());
-        }
-        DamageMix taken = this.taken();
-        return Optional.of(TraitEntry.of(TraitTerm.STEPPED_BACK, rule.plus("; they have taken " + points(taken.physical())
-                + " physical and " + points(taken.magic()) + " magic damage")));
-    }
-
-    private static String points(long units) {
-        return TermNumbers.number((float) (units / DamageUnits.PER_POINT));
+        this.absence.flatMap(Absence::homecoming).ifPresent(back -> back.welcome(mob, this, gameTime));
     }
 }

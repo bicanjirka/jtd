@@ -132,7 +132,7 @@ class SendInPlaceTest {
     }
 
     private List<DefinedEnemyMob> others() {
-        return this.master.appearance().errand().sent().stream().filter(other -> !other.isDead()).toList();
+        return this.master.life().errand().sent().stream().filter(other -> !other.isDead()).toList();
     }
 
     private List<ShareState> shields() {

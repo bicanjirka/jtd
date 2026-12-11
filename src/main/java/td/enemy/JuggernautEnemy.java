@@ -55,13 +55,13 @@ final class JuggernautEnemy {
                         .withoutTrait("dazeProof")
                         .withoutAbility("blast")
                         .withoutAbility("bulwark")
-                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SILENCED)),
-                                IdentifiedTrait.anonymous(new RampartsTrait(25f))))
+                        .withMoreTraits(List.of(new ImmunityTrait(EffectKind.SILENCED),
+                                new RampartsTrait(25f)))
                         // Every Bulwark before any stagger, so one raised as another breaks holds off its Daze.
-                        .withAdditionalAbilities(List.of(raised(1, 0.1f), raised(2, 0.14f), raised(3, 0.18f)))
-                        .withAdditionalAbilities(staggered(1, 200, 0.05f))
-                        .withAdditionalAbilities(staggered(2, 280, 0.07f))
-                        .withAdditionalAbilities(staggered(3, 360, 0.09f))
+                        .withMoreAbilities(List.of(raised(1, 0.1f), raised(2, 0.14f), raised(3, 0.18f)))
+                        .withMoreAbilities(staggered(1, 200, 0.05f))
+                        .withMoreAbilities(staggered(2, 280, 0.07f))
+                        .withMoreAbilities(staggered(3, 360, 0.09f))
                         .withPhases(Phases.startingIn(BoardMood.calm())
                                 .thenAtHealth(0.75f, BoardMood.dark(Darkness.DIM))
                                 .thenAtHealth(0.5f, BoardMood.dark(Darkness.DARK))
@@ -77,16 +77,16 @@ final class JuggernautEnemy {
     }
 
     /** The Bulwark the Citadel raises as {@code phase} begins, of {@code healthShare} of its full health. */
-    private static IdentifiedAbility raised(int phase, float healthShare) {
-        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.BULWARK, new PhaseBeganTrigger(phase),
-                new ApplyEffectAction(ShieldTemplate.ofHealthUntilBroken(healthShare).breakingUnderBacklash(), new SelfTarget())));
+    private static Ability raised(int phase, float healthShare) {
+        return new Ability(AbilityTerm.BULWARK, new PhaseBeganTrigger(phase),
+                new ApplyEffectAction(ShieldTemplate.ofHealthUntilBroken(healthShare).breakingUnderBacklash(), new SelfTarget()));
     }
 
     /** What breaking the Bulwark of {@code phase} does to the Citadel: it is Dazed, and gets back a share of its health. */
-    private static List<IdentifiedAbility> staggered(int phase, int dazeTicks, float healthShare) {
+    private static List<Ability> staggered(int phase, int dazeTicks, float healthShare) {
         return Stream.of(new DazeTemplate(dazeTicks), HealTemplate.ofHealth(healthShare, 100))
-                .map(given -> IdentifiedAbility.anonymous(new Ability(AbilityTerm.STAGGER, new ShieldBrokenTrigger(phase),
-                        new ApplyEffectAction(given, new SelfTarget())))).toList();
+                .map(given -> new Ability(AbilityTerm.STAGGER, new ShieldBrokenTrigger(phase),
+                        new ApplyEffectAction(given, new SelfTarget()))).toList();
     }
 
     /** The field of blinded towers it leaves where it dies. */

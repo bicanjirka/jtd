@@ -2,6 +2,7 @@ package td.enemy;
 
 import td.damage.DamageUnits;
 import td.effect.ActiveEffects;
+import td.effect.EffectKind;
 import td.enemy.MobMoments.Moment;
 import td.stat.BaseStats;
 import td.stat.EnemyStat;
@@ -11,8 +12,9 @@ import td.stat.StatSheet;
 import td.stat.StatView;
 import td.util.ThreadConfined;
 
+import java.util.EnumSet;
 import java.util.List;
-import java.util.Optional;
+import java.util.Set;
 
 /**
  * What one mob's stats resolve to: what it was born with, changed by its traits as they read it now, by the effects on
@@ -28,11 +30,7 @@ public final class MobStats implements StatView {
 
     private final BaseStats<EnemyStat> base;
     private final List<Trait> traits;
-    private final boolean readsAllies;
-    private final boolean readsEffects;
-    private final boolean readsFarmed;
-    private final boolean readsCalled;
-    private final Optional<RunTrail> trail;
+    private final Set<TraitInput> reads = EnumSet.noneOf(TraitInput.class);
     private final MobHealth health;
     private final MobCasting casting;
     private final MobPhase phase;
@@ -43,6 +41,7 @@ public final class MobStats implements StatView {
     private int alliesOnBoard;
     private int critsSurvived;
     private int calledFallen;
+    private boolean onTrail;
     private Farmed farmed = Farmed.nothing();
     /** The tick of its life from which a crit counts towards what it farmed again. */
     private int critCountsFrom;
@@ -52,12 +51,7 @@ public final class MobStats implements StatView {
              MobPhase phase) {
         this.base = base;
         this.traits = traits;
-        this.readsAllies = traits.stream().anyMatch(trait -> trait.reads().contains(TraitInput.ALLIES));
-        this.readsEffects = traits.stream().anyMatch(trait -> trait.reads().contains(TraitInput.EFFECTS));
-        this.readsFarmed = traits.stream().anyMatch(trait -> trait.reads().contains(TraitInput.FARMED));
-        this.readsCalled = traits.stream().anyMatch(trait -> trait.reads().contains(TraitInput.CALLED));
-        this.trail = traits.stream().anyMatch(trait -> trait.reads().contains(TraitInput.TRAIL))
-                ? Optional.of(new RunTrail()) : Optional.empty();
+        traits.forEach(trait -> this.reads.addAll(trait.reads()));
         this.health = health;
         this.casting = casting;
         this.phase = phase;
@@ -80,9 +74,9 @@ public final class MobStats implements StatView {
         this.sheet.invalidate();
     }
 
-    /** Whether its fight is past its first phase. */
-    boolean isPastFirstPhase() {
-        return this.phase.reached() > 0;
+    /** The phase its fight has reached, the first being 0. */
+    int phase() {
+        return this.phase.reached();
     }
 
     /** What it was born with, before any trait or effect. */
@@ -96,38 +90,29 @@ public final class MobStats implements StatView {
 
     /** What its traits read of it now. */
     TraitContext traitContext() {
-        return this.ownContext().withEffects(this.effects.activeKinds());
+        return this.traitContext(this.effects.activeKinds());
     }
 
-    /** What its traits read of it now but the effects on it. */
-    private TraitContext ownContext() {
-        return new TraitContext(this.health.fraction(), this.alliesNearby, this.alliesOnBoard, this.critsSurvived)
-                .withPhase(this.phase.reached()).withFarmed(this.farmed)
-                .withCalledFallen(this.calledFallen).withLowest(this.health.lowest())
-                .withOnTrail(this.trail.map(RunTrail::isOnIt).orElse(false));
+    private TraitContext traitContext(Set<EffectKind> kinds) {
+        return new TraitContext(this.health.fraction(), this.alliesNearby, this.alliesOnBoard, this.critsSurvived, this.phase.reached(),
+                kinds, this.farmed, this.calledFallen, this.health.lowest(), this.onTrail);
     }
 
     /** Once per live tick of {@code self}: whatever its traits read of it that takes work to gather. */
     void gather(DefinedEnemyMob self, EnemyRoster roster, int gameTime) {
         this.countAllies(self, roster);
-        if (this.countFallen(self.appearance().called().killed())) {
-            self.moments().record(Moment.CALLED_FELL, gameTime);
+        if (this.reads.contains(TraitInput.CALLED)) {
+            this.countFallen(self, gameTime);
         }
-        this.farm((float) (self.appearance().walked(1) / self.cellSize()));
-        this.trail.ifPresent(line -> this.run(line, self));
+        this.farm((float) (self.motion().walked(1) / self.cellSize()));
     }
 
-    /** For a mob one of whose traits reads it: the line it leaves; coming onto the last lap's re-derives the stats that follow it. */
-    private void run(RunTrail line, DefinedEnemyMob self) {
-        MobAppearance seen = self.appearance();
-        if (line.follow(seen.piece(), seen.walkedInPiece() / self.cellSize(), this.effects.hinderTheWalk())) {
+    /** Whether it stands on the line its last lap left; a change re-derives the stats that follow it. */
+    void onTrail(boolean now) {
+        if (now != this.onTrail) {
+            this.onTrail = now;
             this.sheet.invalidate();
         }
-    }
-
-    /** The line it leaves where it runs unhindered; empty for a mob that leaves none. */
-    public Optional<RunTrail> trail() {
-        return this.trail;
     }
 
     /**
@@ -135,7 +120,7 @@ public final class MobStats implements StatView {
      * and how many are on the board, none while it is off it itself; a change re-derives the stats that follow it.
      */
     private void countAllies(DefinedEnemyMob self, EnemyRoster roster) {
-        if (!this.readsAllies) {
+        if (!this.reads.contains(TraitInput.ALLIES)) {
             return;
         }
         if (self.validTarget()) {
@@ -153,18 +138,14 @@ public final class MobStats implements StatView {
         }
     }
 
-    /**
-     * For a mob one of whose traits reads it: how many of the bodies it called have been killed.
-     *
-     * @return whether that is more than at the last count, which re-derives the stats that follow it
-     */
-    private boolean countFallen(int killed) {
-        boolean more = this.readsCalled && killed > this.calledFallen;
-        if (more) {
+    /** Counts the bodies {@code self} called that have been killed; one more re-derives the stats that follow it. */
+    private void countFallen(DefinedEnemyMob self, int gameTime) {
+        int killed = self.life().called().killed();
+        if (killed > this.calledFallen) {
             this.calledFallen = killed;
+            self.moments().record(Moment.CALLED_FELL, gameTime);
             this.sheet.invalidate();
         }
-        return more;
     }
 
     /**
@@ -173,7 +154,7 @@ public final class MobStats implements StatView {
      */
     void critSurvived(int ticksLived) {
         this.critsSurvived++;
-        if (this.readsFarmed && ticksLived >= this.critCountsFrom) {
+        if (this.reads.contains(TraitInput.FARMED) && ticksLived >= this.critCountsFrom) {
             this.farmed = this.farmed.withCrits(this.farmed.critsCounted() + 1);
             this.critCountsFrom = ticksLived + Farmed.CRIT_REST_TICKS;
         }
@@ -185,7 +166,7 @@ public final class MobStats implements StatView {
      * sheet still resolves in one pass.
      */
     private void farm(float cellsWalked) {
-        if (!this.readsFarmed) {
+        if (!this.reads.contains(TraitInput.FARMED)) {
             return;
         }
         this.farmed = new Farmed(cellsWalked, this.farmed.critsCounted(), this.value(EnemyStat.SPIRIT),
@@ -211,7 +192,7 @@ public final class MobStats implements StatView {
 
     private void contribute(StatAccumulator<EnemyStat> accumulator) {
         if (!this.traits.isEmpty()) {
-            TraitContext context = this.readsEffects ? this.traitContext() : this.ownContext();
+            TraitContext context = this.traitContext(this.reads.contains(TraitInput.EFFECTS) ? this.effects.activeKinds() : Set.of());
             for (Trait trait : this.traits) {
                 trait.modifiers(context).applyTo(accumulator);
             }

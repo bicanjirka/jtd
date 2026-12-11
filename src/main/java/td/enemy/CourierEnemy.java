@@ -27,36 +27,36 @@ final class CourierEnemy {
                 .thenAt(Rank.VETERAN, e -> e
                         .withAgility(45f)
                         .withTenacity(25f)
-                        .withAdditionalAbilities(List.of(bolt())))
+                        .withMoreAbilities(List.of(bolt())))
                 .thenAt(Rank.ELITE, e -> e
                         .withStats(15f, 25f, 0f, 2f, 55f, 35f, 20f, 25f)
-                        .withAdditionalAbilities(List.of(parry())))
+                        .withMoreAbilities(List.of(parry())))
                 .thenAt(Rank.CHAMPION, e -> e
                         .withStats(30f, 55f, 0f, 5f, 70f, 70f, 45f, 45f)
-                        .withAdditionalAbilities(List.of(sidestep(), droppedParcel())))
+                        .withMoreAbilities(List.of(sidestep(), droppedParcel())))
                 .build());
     }
 
-    private static IdentifiedAbility bolt() {
-        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.BOLT,
+    private static Ability bolt() {
+        return new Ability(AbilityTerm.BOLT,
                 new OnFirstDamageTakenTrigger(),
-                new ApplyEffectAction(new SprintTemplate(40), new SelfTarget())));
+                new ApplyEffectAction(new SprintTemplate(40), new SelfTarget()));
     }
 
     /** A shield on each dodge, short enough that only the shots straight after the miss meet it. */
-    private static IdentifiedAbility parry() {
-        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.PARRY, new OnDodgeTrigger(),
-                new ApplyEffectAction(new ShieldTemplate(45, 60), new SelfTarget())).withCooldown(10));
+    private static Ability parry() {
+        return new Ability(AbilityTerm.PARRY, MomentTrigger.dodges(),
+                new ApplyEffectAction(new ShieldTemplate(45, 60), new SelfTarget())).withCooldown(10);
     }
 
     /** A parcel left on the path at each dodge, for whoever walks over it next. */
-    private static IdentifiedAbility droppedParcel() {
-        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.DROPPED_PARCEL, new OnDodgeTrigger(),
-                LeaveZoneAction.parcel(0.5f, Math.round(8 * TickRate.TICKS_PER_SECOND), Math.round(3 * TickRate.TICKS_PER_SECOND))).withCooldown(20));
+    private static Ability droppedParcel() {
+        return new Ability(AbilityTerm.DROPPED_PARCEL, MomentTrigger.dodges(),
+                LeaveZoneAction.parcel(0.5f, Math.round(8 * TickRate.TICKS_PER_SECOND), Math.round(3 * TickRate.TICKS_PER_SECOND))).withCooldown(20);
     }
 
-    private static IdentifiedAbility sidestep() {
-        return IdentifiedAbility.anonymous(new Ability(AbilityTerm.SIDESTEP, new OnDodgeTrigger(),
-                new ApplyEffectAction(new SprintTemplate(20), new SelfTarget())).withCooldown(20));
+    private static Ability sidestep() {
+        return new Ability(AbilityTerm.SIDESTEP, MomentTrigger.dodges(),
+                new ApplyEffectAction(new SprintTemplate(20), new SelfTarget())).withCooldown(20);
     }
 }

@@ -72,7 +72,7 @@ class SplitTest {
         assertThat(firstTurn).containsExactly(true, true);
         assertThat(later).hasSize(2).noneMatch(SplitTest::turns);
         assertThat(this.world.phaseTurn().isOn()).isFalse();
-        assertThat(later).extracting(body -> body.appearance().phase().mood()).containsOnly(BoardMood.dark(Darkness.BLACK));
+        assertThat(later).extracting(body -> body.life().phase().mood()).containsOnly(BoardMood.dark(Darkness.BLACK));
     }
 
     @Test
@@ -152,8 +152,8 @@ class SplitTest {
         this.kill(this.whole(body("quietWhole", HEALTH, BOUNTY).withPhases(quiet).withAbilities(List.of(split("quietHalf")))));
 
         assertThat(this.world.phaseTurn().isOn()).isFalse();
-        assertThat(this.alive()).hasSize(2).noneMatch(body -> body.appearance().phase().isUnborn())
-                .extracting(body -> body.appearance().phase().mood()).containsOnly(BoardMood.dark(Darkness.DIM));
+        assertThat(this.alive()).hasSize(2).noneMatch(body -> body.life().phase().isUnborn())
+                .extracting(body -> body.life().phase().mood()).containsOnly(BoardMood.dark(Darkness.DIM));
     }
 
     @Test
@@ -208,7 +208,7 @@ class SplitTest {
     }
 
     private static boolean turns(DefinedEnemyMob body) {
-        return body.appearance().phase().turnShare() < 1f;
+        return body.life().phase().turnShare() < 1f;
     }
 
     private static EnemyDefinition body(String id, int health, int price) {

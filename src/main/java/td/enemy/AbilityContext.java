@@ -5,5 +5,5 @@ package td.enemy;
  * than the mob, so evaluation is testable against a fake. What a fired ability does goes through
  * {@link AbilityActions}.
  */
-public interface AbilityContext extends CasterMoments, CasterStanding, CasterEffects, CasterCrossings {
+public interface AbilityContext extends CasterMoments, CasterStanding, CasterEffects {
 }

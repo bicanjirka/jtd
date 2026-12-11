@@ -5,21 +5,22 @@ import td.effect.EffectKind;
 import td.effect.HealTemplate;
 import td.term.TermNumbers;
 import td.term.TermText;
+import td.world.LoadedLevel;
 
 import java.util.List;
 
 /**
- * Lifts whole debuffs off its caster, as many as the phase of its fight says, and gives it an even share of
- * {@code heal} for each it did not find.
+ * Lifts whole debuffs off its enemy each time it is set off, as many as the phase of its fight says, and gives it an
+ * even share of {@code heal} for each it did not find.
  *
  * @param byPhase how many it lifts in each phase, the first phase's first; the last holds for every phase after
  */
-public record PurgeAction(List<Integer> byPhase, HealTemplate heal) implements RestoringAction {
+public record PurgeRule(List<Integer> byPhase, HealTemplate heal) implements CastMechanic {
 
     /** What it lifts, one at a time. */
     static final Cleanse LIFTS = Cleanse.strongestAffliction();
 
-    public PurgeAction {
+    public PurgeRule {
         byPhase = List.copyOf(byPhase);
         if (byPhase.isEmpty() || byPhase.stream().anyMatch(lifts -> lifts < 1)) {
             throw new IllegalArgumentException("A purge must lift something in every phase: " + byPhase);
@@ -32,8 +33,20 @@ public record PurgeAction(List<Integer> byPhase, HealTemplate heal) implements R
     }
 
     @Override
-    public EffectTarget target() {
-        return new SelfTarget();
+    public MobMechanic begin(EnemyDefinition definition, LoadedLevel level, int pathIndex) {
+        return new MobPurges();
+    }
+
+    @Override
+    public boolean cast(MobAbilityContext cast) {
+        cast.caster().mechanics().find(MobPurges.class)
+                .ifPresent(purges -> purges.purge(cast.caster(), this, cast.source(), cast.gameTime()));
+        return true;
+    }
+
+    @Override
+    public CastFamily family() {
+        return CastFamily.HEAL;
     }
 
     @Override
@@ -41,12 +54,11 @@ public record PurgeAction(List<Integer> byPhase, HealTemplate heal) implements R
         return true;
     }
 
-    /** What it says of itself. */
-    TermText describe() {
+    @Override
+    public TermText says() {
         StringBuilder later = new StringBuilder();
         for (int phase = 1; phase < this.byPhase.size(); phase++) {
-            later.append(", ").append(TermNumbers.number(this.byPhase.get(phase))).append(" from phase ")
-                    .append(TermNumbers.number(phase + 1)).append(" on");
+            later.append(", ").append(TermNumbers.number(this.byPhase.get(phase))).append(" ").append(PhaseSpan.from(phase).told());
         }
         return TermText.of("lifts ").plus(LIFTS.describe()).plus(" from itself whole" + later + ", and shares out a ")
                 .plus(EffectKind.HEAL).plus(" of ").plus(GivenEffectText.healOf(this.heal))

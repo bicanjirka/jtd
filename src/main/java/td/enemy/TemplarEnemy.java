@@ -27,6 +27,8 @@ final class TemplarEnemy {
 
     private static final CandleRule CANDLES = new CandleRule(6, 40, 120, 2);
 
+    private static final KneelRule LAST_PRAYER = new KneelRule(new KneelTemplate(60), 1f / 3f);
+
     private TemplarEnemy() {
     }
 
@@ -63,18 +65,19 @@ final class TemplarEnemy {
                         .withoutAbility("bulwark")
                         .withoutAbility("dispel")
                         .withoutAbility("martyr")
-                        .withAdditionalTraits(List.of(IdentifiedTrait.anonymous(new ImmunityTrait(EffectKind.SILENCED)),
-                                IdentifiedTrait.anonymous(ShieldedImmunityTrait.consecrated()),
-                                IdentifiedTrait.anonymous(new MartyrTrait(2, 120f, 200f, 2f))))
+                        .withMoreTraits(List.of(new ImmunityTrait(EffectKind.SILENCED),
+                                ShieldedImmunityTrait.consecrated(),
+                                new PhasedTrait(PhaseSpan.from(2), new MartyrTrait(120f, 200f, 2f))))
+                        .withMechanics(List.of(CANDLES, LAST_PRAYER))
                         // The cleanse before the heal, which what it lifts would spoil, and before the shield.
-                        .withAdditionalAbilities(List.of(
+                        .withMoreAbilities(List.of(
                                 onceLit(AbilityTerm.ABSOLUTION, 0, new CleanseAction(new SelfTarget(), Cleanse.everyDebuff())),
-                                onceLit(AbilityTerm.ABSOLUTION, 0, onItself(HealTemplate.ofHealth(0.04f, 20))),
+                                onceLit(AbilityTerm.ABSOLUTION, 0, onItself(HealTemplate.ofHealth(0.0275f, 20))),
                                 onceLit(AbilityTerm.DIVINE_SHIELD, 1, onItself(ShieldTemplate.ofHealthAgainstAll(0.08f))),
-                                IdentifiedAbility.anonymous(new Ability(AbilityTerm.DIVINE_SHIELD, new PhaseBeganTrigger(2),
-                                        new CleanseAction(new SelfTarget(), Cleanse.restoratives()))),
-                                IdentifiedAbility.anonymous(new Ability(AbilityTerm.LAST_PRAYER, new HealthThresholdTrigger(0.2f),
-                                        onItself(new KneelTemplate(60))))))
+                                new Ability(AbilityTerm.DIVINE_SHIELD, new PhaseBeganTrigger(2),
+                                        new CleanseAction(new SelfTarget(), Cleanse.restoratives())),
+                                new Ability(AbilityTerm.LAST_PRAYER, new HealthThresholdTrigger(0.2f),
+                                        new MechanicAction(LAST_PRAYER))))
                         .withPhases(Phases.startingIn(BoardMood.calm())
                                 .thenAtHealth(0.666f, BoardMood.dark(Darkness.DARK))
                                 .thenAtHealth(0.333f, BoardMood.dark(Darkness.BLACK))))
@@ -82,8 +85,8 @@ final class TemplarEnemy {
     }
 
     /** What it does as the last of its candles lights, from {@code phase} on. */
-    private static IdentifiedAbility onceLit(AbilityTerm term, int phase, AbilityAction action) {
-        return IdentifiedAbility.anonymous(new Ability(term, new CandlesLitTrigger(CANDLES, phase), action));
+    private static Ability onceLit(AbilityTerm term, int phase, AbilityAction action) {
+        return new Ability(term, CANDLES.lit(), action).inPhases(PhaseSpan.from(phase));
     }
 
     private static ApplyEffectAction onItself(EffectTemplate template) {

@@ -1,26 +1,22 @@
 package td.balance;
 
 import td.damage.DamageMix;
-import td.enemy.AbsorbShadowAction;
 import td.enemy.ApplyEffectAction;
 import td.enemy.BirthAction;
-import td.enemy.BlackoutAction;
 import td.enemy.BoundTarget;
 import td.enemy.CleanseAction;
 import td.enemy.EnemyCatalog;
 import td.enemy.EnemyDefinition;
 import td.enemy.FellCalledAction;
-import td.enemy.FreezeTowersAction;
+import td.enemy.FreezeNearAction;
 import td.enemy.LeaveZoneAction;
-import td.enemy.MistAction;
-import td.enemy.PurgeAction;
+import td.enemy.MechanicAction;
 import td.enemy.RadiusTarget;
 import td.enemy.Rank;
 import td.enemy.RankedEnemy;
 import td.enemy.RewindAction;
 import td.enemy.SelfTarget;
 import td.enemy.ShoveAlliesAction;
-import td.enemy.SignalAction;
 import td.level.BuiltInLevelCatalog;
 import td.level.LevelDefinition;
 import td.path.Point;
@@ -180,11 +176,11 @@ final class EnemyMeter {
             return definition.supportAura().isPresent() || definition.abilities().stream()
                     .anyMatch(ability -> switch (ability.action()) {
                         case ShoveAlliesAction ignored -> true;
-                        case FreezeTowersAction ignored -> false;
+                        case FreezeNearAction ignored -> false;
                         case ApplyEffectAction ignored -> false;
-                        case BirthAction _, FellCalledAction _, BlackoutAction _, SignalAction _ -> false;
+                        case BirthAction _, FellCalledAction _, MechanicAction _ -> false;
                         case LeaveZoneAction ignored -> false;
-                        case RewindAction _, PurgeAction _, AbsorbShadowAction _, MistAction _ -> false;
+                        case RewindAction _ -> false;
                         case CleanseAction cleanse -> switch (cleanse.target()) {
                             case RadiusTarget ignored -> true;
                             case SelfTarget _, BoundTarget _ -> false;

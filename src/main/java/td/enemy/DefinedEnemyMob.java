@@ -7,7 +7,6 @@ import td.damage.DamageUnits;
 import td.effect.Cleanse;
 import td.effect.Effect;
 import td.effect.EffectKind;
-import td.enemy.MobMoments.Moment;
 import td.path.Vec2;
 import td.stat.EnemyStat;
 import td.util.ThreadConfined;
@@ -17,8 +16,6 @@ import td.zone.ZoneKind;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.OptionalDouble;
-import java.util.OptionalInt;
 import java.util.OptionalLong;
 import java.util.Set;
 
@@ -41,12 +38,12 @@ public final class DefinedEnemyMob implements EnemyMob {
     private final int pathIndex;
     private final float bodyScale;
     private final MobAbilities abilities;
+    private final MobMechanics mechanics;
     private final MobEffects effects;
     private final PathMotion motion;
-    private final MobMoments moments = new MobMoments();
+    private final MobMoments moments;
     private final MobLife life;
     private final MobTrace trace;
-    private final MobHealth health;
     private final HitLanding landing;
     private final MobRecovery recovery;
     private final MobAppearance appearance;
@@ -54,8 +51,6 @@ public final class DefinedEnemyMob implements EnemyMob {
     private final long id;
     private final OptionalLong caller;
 
-    // Counts from spawn, so a fresh mob does not trivially satisfy an idle threshold.
-    private int ticksSinceLastHit;
     private int dodges;
 
     public DefinedEnemyMob(EnemyDefinition definition, GameWorld gameWorld, SpawnParameters spawnParameters, Rank rank) {
@@ -70,25 +65,25 @@ public final class DefinedEnemyMob implements EnemyMob {
         // A share of another mob's health was scaled with that.
         int healthPoints = spawnParameters.healthIsFinal() ? spawnParameters.health()
                 : Math.round(spawnParameters.health() / definition.healthDivisor() * gameWorld.playtestRules().enemyHealthScale());
-        this.health = new MobHealth(DamageUnits.ofPoints(healthPoints));
         this.pathIndex = spawnParameters.pathIndex();
-        this.life = new MobLife(this.id, definition, spawnParameters, gameWorld.enemies(), this.moments, this.health);
-        this.abilities = new MobAbilities(definition.abilities(), this.moments.casting(), this.life.phase(),
-                definition.way().stretchesOn(gameWorld.level(), this.pathIndex));
+        this.moments = new MobMoments(definition.fight().phases().isFight() ? MobPast.told() : MobPast.untold());
+        this.life = new MobLife(this.id, definition, spawnParameters, gameWorld.enemies(), this.moments, healthPoints);
+        this.abilities = new MobAbilities(definition.abilities(), this.moments.casting());
+        this.mechanics = MobMechanics.of(definition, gameWorld.level(), this.pathIndex);
         this.stats = new MobStats(
                 definition.baseStats().with(EnemyStat.MOVE_SPEED, definition.baseSpeed() * spawnParameters.speedMultiplier()),
-                definition.traitsFor(gameWorld.damageTally().mix(), this.getMaxHealthPoints()), this.health, this.moments.casting(),
+                definition.traitsFor(gameWorld.damageTally().mix(), this.getMaxHealthPoints()), this.life.health(), this.moments.casting(),
                 this.life.phase());
-        this.effects = new MobEffects(this.stats.live(), this.stats, this.health, rank);
-        this.landing = new HitLanding(this.health, this.stats.live(), this.moments, this.stats, gameWorld.random(),
+        this.effects = new MobEffects(this.stats.live(), this.stats, this.life.health(), rank);
+        this.landing = new HitLanding(this.life.health(), this.stats.live(), this.moments, this.stats, gameWorld.random(),
                 gameWorld.damageTally());
-        this.recovery = new MobRecovery(this.health, this.effects, this.moments, this.stats, this::kill);
+        this.recovery = new MobRecovery(this.life.health(), this.effects, this.moments, this.stats, this::kill);
         this.bodyScale = definition.archetype().radiusOn(gameWorld.getBoard().scale(), rank) * spawnParameters.sizeMultiplier();
-        this.motion = new PathMotion(definition.way(), gameWorld.level(), this.pathIndex, spawnParameters.localOffset(),
+        this.motion = new PathMotion(definition.fight().way(), gameWorld.level(), this.pathIndex, spawnParameters.localOffset(),
                 gameWorld::getBoard);
-        this.trace = new MobTrace(this.id, definition, rank, this.health, this.stats, this.stats.live(), this.life);
+        this.trace = new MobTrace(this.id, definition, rank, this.life.health(), this.stats, this.stats.live(), this.life);
         this.appearance = new MobAppearance(this.motion, this.life, this.effects, this.recovery, this.moments,
-                this.abilities);
+                this.abilities, this.mechanics);
     }
 
     public <R> R accept(EnemyMobVisitor<R> visitor) {
@@ -136,18 +131,18 @@ public final class DefinedEnemyMob implements EnemyMob {
     }
 
     public int getHealth() {
-        return this.health.current();
+        return this.life.health().current();
     }
 
     /** Full health, in units. */
     int getMaxHealth() {
-        return this.health.max();
+        return this.life.health().max();
     }
 
     /** Full health in points, after every divisor and spawn-shape multiplier. */
     @Override
     public int getMaxHealthPoints() {
-        return this.health.max() / DamageUnits.PER_POINT;
+        return this.life.health().max() / DamageUnits.PER_POINT;
     }
 
     public int getBounty() {
@@ -182,7 +177,7 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     @Override
     public float getHealthFraction() {
-        return this.health.fraction();
+        return this.life.health().fraction();
     }
 
     @Override
@@ -242,8 +237,8 @@ public final class DefinedEnemyMob implements EnemyMob {
     }
 
     /** Places this mob anywhere along its path, so an ability spawn appears where its parent was. */
-    void jumpToDistance(double distanceIntoLap) {
-        this.motion.jumpTo(distanceIntoLap);
+    void jumpToDistance(double distanceAlong) {
+        this.motion.jumpTo(distanceAlong);
     }
 
     /** Moves it {@code pixels} further along its path at once, stopping short of either end: a shove, not a walk. */
@@ -320,11 +315,6 @@ public final class DefinedEnemyMob implements EnemyMob {
         }
     }
 
-    /** The share of its authored time the next freeze would last, while the time already spent frozen tells. */
-    OptionalDouble nextFreezeShare() {
-        return this.effects.nextFreezeShare();
-    }
-
     /** Ends every effect at once, a lasting mark included. */
     public void clearEffects() {
         this.effects.clear(this.gameWorld.enemyObservation().causeOr("cleared"), this.trace.observer());
@@ -333,12 +323,12 @@ public final class DefinedEnemyMob implements EnemyMob {
     /** Back to full health at once. Nothing is credited, and a dead mob stays dead. */
     public void restoreHealth() {
         if (!this.isDead()) {
-            int before = this.health.current();
-            this.health.restore();
+            int before = this.life.health().current();
+            this.life.health().restore();
             this.stats.invalidate();
             if (this.trace.isOn()) {
                 this.trace.observer().healthChanged(this.gameWorld.enemyObservation().causeOr("restored"), before,
-                        this.health.current());
+                        this.life.health().current());
             }
         }
     }
@@ -389,7 +379,7 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     @Override
     public long damageTaken() {
-        return this.health.damageTaken();
+        return this.life.health().damageTaken();
     }
 
     @Override
@@ -459,13 +449,11 @@ public final class DefinedEnemyMob implements EnemyMob {
         if (this.life.errand().isAway()) {
             return HitResult.none();
         }
-        if (this.validTarget() && this.landing.dodges(attacker)) {
+        if (this.validTarget() && this.landing.dodges(damage, attacker, this.trace.observer())) {
             this.dodges++;
-            this.moments.markPending(Moment.DODGE);
-            this.trace.observer().dodged(attacker.origin(), damage);
             return HitResult.dodge();
         }
-        this.ticksSinceLastHit = 0;
+        this.life.hit();
         HitResult result = this.land(damage, attacker);
         if (attacker.interrupts()) {
             this.abilities.requestBreak();
@@ -483,16 +471,32 @@ public final class DefinedEnemyMob implements EnemyMob {
         HitResult result = HitResult.none();
         if (this.validTarget()) {
             result = this.landing.land(damage, attacker, this.trace.observer());
-            this.abilities.freezer().hurtBy(attacker, result.credited());
-            this.gameWorld.hitFeed().landed(this, result, attacker.delivery(), this.health.depleted());
+            this.mechanics.hurtBy(this, attacker.origin(), result.credited());
+            this.gameWorld.hitFeed().landed(this, result, attacker.delivery(), this.life.health().depleted());
         }
-        if (this.health.depleted()) {
+        if (this.life.health().depleted()) {
             this.trace.observer().killed(attacker.origin(), result.overkill());
             this.kill();
         } else if (result.critical()) {
             this.stats.critSurvived(this.life.ticksLived());
         }
         return result;
+    }
+
+    MobLife life() {
+        return this.life;
+    }
+
+    MobEffects effects() {
+        return this.effects;
+    }
+
+    MobRecovery recovery() {
+        return this.recovery;
+    }
+
+    MobMechanics mechanics() {
+        return this.mechanics;
     }
 
     MobAbilities abilities() {
@@ -517,78 +521,11 @@ public final class DefinedEnemyMob implements EnemyMob {
     }
 
     int ticksSinceLastHit() {
-        return this.ticksSinceLastHit;
+        return this.life.ticksSinceLastHit();
     }
 
-    /**
-     * Counts down the spawn delay; for a live mob that is not away resolves effects, moves and evaluates abilities;
-     * on the tick its death is captured, fires the abilities that answer it. A damage-over-time kill
-     * skips movement.
-     */
     public void doTick(int gameTime) {
-        // doDamage() has no game time, and a hit can land in another phase of the same tick.
-        this.moments.capturePending(gameTime);
-        if (this.life.isWaiting()) {
-            if (this.life.countDown()) {
-                this.doTick(gameTime);
-            }
-            return;
-        }
-        if (this.isDead()) {
-            // Gated on the death capture, not on death: a tower can kill this mob after its own
-            // doTick already ran this tick.
-            boolean now = this.moments.ticksSince(Moment.DEATH, gameTime).equals(OptionalInt.of(0));
-            this.life.followEnd(now, this.gameWorld.phaseTurn());
-            if (now) {
-                this.abilities.evaluateDeath(this, this.gameWorld, gameTime);
-                this.trace.end(this.life.fate() == EnemyInspection.Fate.LEAKED ? "leaked" : "killed");
-            }
-            return;
-        }
-        if (this.life.keepsAway(this, gameTime)) {
-            return;
-        }
-        // Read before tick(): an effect in its last tick must still slow this tick's movement.
-        float speed = this.stats.speed();
-        this.effects.tickFreezeMeter();
-        boolean healthChanged = this.recovery.regenerate(this.trace.observer());
-        this.effects.tickTurnedHeals();
-        if (healthChanged || !this.stats.live().isEmpty()) {
-            this.effects.tick(speed, this.gameWorld.getBoard().scale(), this.trace.observer());
-        }
-        // After tick() so an expiry is seen the tick it happens; before the dead-return so a lethal
-        // damage-over-time tick still records the loss.
-        this.moments.observeEffects(this.stats.live(), gameTime);
-        if (this.isDead()) {
-            return;
-        }
-        if (this.life.followPhase(gameTime, this.motion.piece())) {
-            this.stats.invalidate();
-        }
-        if (this.motion.advance(speed)) {
-            this.life.fight().reached(this.pathShare());
-            this.life.leaked(this);
-            return;
-        }
-        this.life.liveTick(this.motion.isOnBoard());
-        if (this.motion.hasComeHalfWay()) {
-            this.moments.record(Moment.HALF_WAY, gameTime);
-        }
-        if (this.motion.hasCrossed()) {
-            this.moments.record(Moment.CROSSED, gameTime);
-        }
-        this.stats.gather(this, this.gameWorld.enemies(), gameTime);
-        if (this.ticksSinceLastHit < Integer.MAX_VALUE) {
-            this.ticksSinceLastHit++;
-        }
-        this.abilities.haunt().watch(this, gameTime);
-        this.abilities.tick(this, this.gameWorld, gameTime);
-        this.life.phase().followShields(this.hasEffect(EffectKind.SHIELD),
-                this.moments.ticksSince(Moment.SHIELD_BROKEN, gameTime).equals(OptionalInt.of(0)));
-        this.life.standStill(this.gameWorld.phaseTurn(), this.abilities, this.hasEffect(EffectKind.FREEZE));
-        if (this.motion.hasCrossed()) {
-            this.life.errand().stepOff(this.definition.way().goneTicks());
-        }
+        MobTick.run(this, this.gameWorld, gameTime);
     }
 
     /** What spirit makes its recovery worth: regeneration restores this many times itself, a shield holds as much. */

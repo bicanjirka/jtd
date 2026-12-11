@@ -6,6 +6,7 @@ import td.effect.EffectKind;
 import td.effect.EffectTemplate;
 import td.enemy.MobMoments.Moment;
 import td.stat.EnemyStat;
+import td.stat.TowerFreeze;
 import td.world.GameWorld;
 
 import java.util.List;
@@ -13,8 +14,6 @@ import java.util.OptionalInt;
 
 /** Resolves ability data against one caster's world, position and definition, for one tick. */
 final class MobAbilityContext implements AbilityContext, AbilityActions {
-
-    private static final EnemyMobVisitor<DefinedEnemyMob> AS_DEFINED = mob -> mob;
 
     private final DefinedEnemyMob caster;
     private final GameWorld world;
@@ -29,6 +28,22 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
         this.source = source;
     }
 
+    DefinedEnemyMob caster() {
+        return this.caster;
+    }
+
+    GameWorld world() {
+        return this.world;
+    }
+
+    int gameTime() {
+        return this.gameTime;
+    }
+
+    AttackOrigin source() {
+        return this.source;
+    }
+
     @Override
     public float healthFraction() {
         return this.caster.getHealthFraction();
@@ -41,34 +56,23 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
 
     @Override
     public int phaseReached() {
-        return this.caster.appearance().phase().reached();
+        return this.caster.life().phase().reached();
     }
 
     @Override
     public boolean justDied() {
         return this.caster.isDead() && this.caster.fate() != EnemyInspection.Fate.LEAKED
-                && isNow(this.caster.moments().ticksSince(Moment.DEATH, this.gameTime));
+                && this.just(Moment.DEATH);
     }
 
     @Override
-    public boolean justTookCriticalHit() {
-        return isNow(this.caster.moments().ticksSince(Moment.CRITICAL_HIT, this.gameTime));
-    }
-
-    @Override
-    public boolean justDodged() {
-        return isNow(this.caster.moments().ticksSince(Moment.DODGE, this.gameTime));
-    }
-
-    @Override
-    public boolean justTookDamage() {
-        return isNow(this.caster.moments().ticksSince(Moment.DAMAGE_TAKEN, this.gameTime));
+    public boolean just(Moment moment) {
+        return this.caster.moments().isNow(moment, this.gameTime);
     }
 
     @Override
     public OptionalInt brokenShieldPhase() {
-        return isNow(this.caster.moments().ticksSince(Moment.SHIELD_BROKEN, this.gameTime))
-                ? this.caster.appearance().phase().firstBrokenOfPhase() : OptionalInt.empty();
+        return this.just(Moment.SHIELD_BROKEN) ? this.caster.life().phase().firstBrokenOfPhase() : OptionalInt.empty();
     }
 
     @Override
@@ -85,7 +89,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
             if (other == this.caster || !other.wasKilled()) {
                 continue;
             }
-            DefinedEnemyMob kin = other.accept(AS_DEFINED);
+            DefinedEnemyMob kin = other.accept(EnemyMobVisitor.AS_DEFINED);
             double dx = kin.getX() - this.caster.getX();
             double dy = kin.getY() - this.caster.getY();
             if (!kin.definition().id().equals(definitionId) || dx * dx + dy * dy > radius2) {
@@ -109,32 +113,6 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
         return isNow(this.caster.moments().effectLostWithin(kind, this.gameTime, 0));
     }
 
-    @Override
-    public boolean justLitItsCandles() {
-        return isNow(this.caster.moments().ticksSince(Moment.CANDLES_LIT, this.gameTime));
-    }
-
-    @Override
-    public boolean justLeft() {
-        return isNow(this.caster.moments().ticksSince(Moment.CROSSED, this.gameTime));
-    }
-
-    @Override
-    public boolean justCameHalfWay() {
-        return isNow(this.caster.moments().ticksSince(Moment.HALF_WAY, this.gameTime))
-                || this.justCameBack() && this.caster.appearance().isPastHalfOfPiece();
-    }
-
-    @Override
-    public boolean justCameBack() {
-        return isNow(this.caster.moments().ticksSince(Moment.CAME_BACK, this.gameTime));
-    }
-
-    @Override
-    public boolean justCaughtItsShadow() {
-        return isNow(this.caster.moments().ticksSince(Moment.SHADOW_CAUGHT, this.gameTime));
-    }
-
     private static boolean isNow(OptionalInt ticksSince) {
         return ticksSince.equals(OptionalInt.of(0));
     }
@@ -148,7 +126,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
                 boolean breaks = this.breaksGoingUp(template);
                 this.caster.applyEffect(template.toEffect(MobAbilityContext::creditNoOne).from(this.source));
                 if (breaks && !this.caster.isDead()) {
-                    this.caster.appearance().phase().brokeGoingUp();
+                    this.caster.life().phase().brokeGoingUp();
                     this.caster.moments().record(Moment.SHIELD_BROKEN, this.gameTime);
                 }
                 yield 1;
@@ -233,7 +211,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
             double dx = other.getX() - selfX;
             double dy = other.getY() - selfY;
             if (dx * dx + dy * dy <= radius2) {
-                DefinedEnemyMob shoved = other.accept(AS_DEFINED);
+                DefinedEnemyMob shoved = other.accept(EnemyMobVisitor.AS_DEFINED);
                 shoved.shoveAlong(distance);
                 shoved.lift(shove.lifts());
                 shoved.moments().record(Moment.SHOVED, this.gameTime);
@@ -253,9 +231,8 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
             case RadiusTarget radiusTarget -> this.pixels(radiusTarget);
             case SelfTarget _, BoundTarget _ -> 0f;
         };
-        if (new MobRestores(this.caster, this.world, this.source, this.gameTime).restore(restoring, reach)) {
-            this.released(restoring, reach);
-        }
+        new MobRestores(this.caster, this.world).restore(restoring, reach);
+        this.released(restoring, reach);
     }
 
     /** Records that {@code action} took effect here, reaching {@code radius} pixels, for the frame build to show. */
@@ -263,23 +240,18 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
         this.caster.moments().recordAbilityCast(AbilityCast.of(action, radius, this.gameTime));
     }
 
-    /** One on every tower near tells of itself where it lies, so only a breath at picked towers shows as released. */
+    /** It tells of itself where it lies, so it does not show as released. */
     @Override
-    public void freezeTowers(FreezeTowersAction freezing) {
-        this.caster.abilities().freezer().freeze(freezing, this.world, this.caster, this.gameTime);
-        if (freezing.answersAttackers()) {
-            this.released(freezing, 0f);
+    public void freezeNear(FreezeNearAction freezing) {
+        this.world.towerFreezes().freezeAround(new TowerFreeze(this.caster.getX(), this.caster.getY(),
+                freezing.radiusCells() * this.world.getBoard().scale(), this.gameTime, this.gameTime + freezing.ticks()));
+    }
+
+    @Override
+    public void setOff(CastMechanic mechanic) {
+        if (mechanic.cast(this)) {
+            this.released(new MechanicAction(mechanic), 0f);
         }
-    }
-
-    @Override
-    public void turnLights(BlackoutAction blackout) {
-        this.caster.abilities().freezer().turnLights(blackout, this.world, this.caster, this.gameTime);
-    }
-
-    @Override
-    public void signal(SignalAction signal) {
-        this.caster.abilities().signals().send(signal, this, this.caster, this.gameTime);
     }
 
     /** Ability effects deal no direct damage, so this sink is never invoked. */
@@ -293,6 +265,6 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
 
     @Override
     public void fellCalled() {
-        this.caster.appearance().calledBodies().forEach(DefinedEnemyMob::fallWithCaller);
+        this.caster.life().calledBodies().forEach(DefinedEnemyMob::fallWithCaller);
     }
 }

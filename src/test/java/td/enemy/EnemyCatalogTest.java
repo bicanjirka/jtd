@@ -113,7 +113,7 @@ class EnemyCatalogTest {
         assertThatCode(() -> catalog.register(boss.withAbilities(List.of(inPhase(1))))).doesNotThrowAnyException();
         assertThatThrownBy(() -> new EnemyCatalog().register(boss.withAbilities(List.of(inPhase(2)))))
                 .isInstanceOf(GameStartupException.class);
-        assertThatThrownBy(() -> new EnemyCatalog().register(boss.withTraits(List.of(new ProcessionTrait(2, 1f)))))
+        assertThatThrownBy(() -> new EnemyCatalog().register(boss.withTraits(List.of(new PhasedTrait(PhaseSpan.from(2), new ProcessionTrait(1f))))))
                 .isInstanceOf(GameStartupException.class);
     }
 

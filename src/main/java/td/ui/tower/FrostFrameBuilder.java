@@ -5,6 +5,7 @@ import td.enemy.CastFamily;
 import td.enemy.CastWindUp;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
+import td.enemy.MobGrudge;
 import td.stat.TowerFreeze;
 import td.tower.Tower;
 import td.ui.paint.MomentLength;
@@ -53,7 +54,11 @@ final class FrostFrameBuilder {
 
     /** The frost {@code mob}'s breath sends to each tower it will freeze, {@code fill} of the way there. */
     private void creep(DefinedEnemyMob mob, float fill) {
-        for (AttackOrigin picked : mob.appearance().towersToFreeze()) {
+        Optional<MobGrudge> grudge = mob.appearance().mechanic(MobGrudge.class);
+        if (grudge.isEmpty()) {
+            return;
+        }
+        for (AttackOrigin picked : grudge.get().next(mob)) {
             for (Tower tower : this.world.towers().all()) {
                 if (tower.origin() == picked) {
                     this.frame.addAt(FrostTrailDraw.creeping((float) mob.getX(), (float) mob.getY(), (float) tower.getX(),

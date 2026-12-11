@@ -55,7 +55,7 @@ public enum EffectKind implements Term {
     /** Heals and shields it receives are dealt to it as damage instead. */
     BACKLASH("Backlash", EffectRule.of(EffectCategory.HEX)),
     /** Its abilities don't fire; death abilities and auras still do. */
-    SILENCED("Silence", EffectRule.of(EffectCategory.SOFT_CC)),
+    SILENCED("Silence", EffectRule.of(EffectCategory.SOFT_CC).tagged(EffectTag.STOPS_CASTS)),
     /** Its speed is held to a share of its base, whatever raises it. */
     ANCHORED("Anchor", EffectRule.of(EffectCategory.SOFT_CC)
             .slowingBy(0.25f).tagged(EffectTag.SPEED_CEILING)),
@@ -80,7 +80,7 @@ public enum EffectKind implements Term {
     SINGED("Singe", EffectRule.of(EffectCategory.DEBUFF).inSharesUpTo(10)
             .perStack(EnemyStat.INSULATION, -DamageUnits.ofPoints(5f))),
     /** Stuck in tar: a plain slow, as strong as its source gives. */
-    TARRED("Tar", EffectRule.of(EffectCategory.DEBUFF)),
+    TARRED("Tar", EffectRule.of(EffectCategory.DEBUFF).tagged(EffectTag.ONLY_SLOWS)),
     /** Takes physical damage for every cell it travels; a stopped enemy takes none. */
     BLEEDING("Bleed", EffectRule.of(EffectCategory.DAMAGE_OVER_TIME)),
     /** A third fuel pool: it stacks with burn and poison, burns what is immune to fire and marks resilience and spirit. */
@@ -111,7 +111,7 @@ public enum EffectKind implements Term {
     /** Far harder to hit, for good: each stance it takes adds a stack. */
     EN_GARDE("En Garde", EffectRule.of(EffectCategory.BUFF).countingUpTo(100).perStack(EnemyStat.AGILITY, 100f).helpsCarrier()),
     /**
-     * On its knees: it neither moves nor acts, and as the time runs out it is healed. Nothing makes it longer or shorter,
+     * On its knees: it neither moves nor acts. Nothing makes it longer or shorter,
      * or breaks it but death.
      */
     KNEELING("Kneel", EffectRule.of(EffectCategory.BUFF).perStack(EnemyStat.MOVE_SPEED, StatModifier.setTo(0f))
@@ -119,8 +119,6 @@ public enum EffectKind implements Term {
 
     /** How long a crack lasts, whoever applies it. */
     public static final int CRACKED_TICKS = 100;
-    /** The share of its full health an enemy that has knelt to the end rises with at the least. */
-    public static final float KNELT_HEALTH_SHARE = 1f / 3f;
 
     private static final List<EffectKind> STOPPING = Arrays.stream(values()).filter(EffectKind::stopsEnemy).toList();
 
@@ -183,7 +181,7 @@ public enum EffectKind implements Term {
      */
     public boolean weakens() {
         return switch (this.category()) {
-            case DEBUFF, SPOTTED, HEX -> this != TARRED;
+            case DEBUFF, SPOTTED, HEX -> !this.rule.tags().contains(EffectTag.ONLY_SLOWS);
             case HARD_CC, SOFT_CC, DAMAGE_OVER_TIME, RESTORATIVE, STEALTH, BUFF -> false;
         };
     }

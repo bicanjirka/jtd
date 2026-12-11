@@ -13,6 +13,7 @@ import td.zone.ZoneKind;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -22,7 +23,7 @@ import java.util.Set;
  * long what lands lasts. It decides from values and changes nothing; the mob applies its answer.
  * <p>
  * The order is fixed: under Backlash a shield or a heal (a Boss's shield alone) is struck before anything else, then an immunity keeps out
- * what it names (some only while a shield holds, or past the first phase of its fight), then what lands is timed. What does not help the enemy
+ * what it names (some only while a shield holds, or in some phases of its fight), then what lands is timed. What does not help the enemy
  * ({@link Side#DEBUFF}) lasts what tenacity makes it and a freeze also what the meter leaves; a pool's fuel is scaled
  * in place of its time.
  */
@@ -32,30 +33,18 @@ final class EffectAdmission {
     private static final float BOSS_SHIELD_STRIKE_SHARE = 0.05f;
 
     private final boolean boss;
-    private final Set<EffectKind> immunities;
-    private final Set<EffectKind> shieldedImmunities;
-    private final Set<EffectKind> laterImmunities;
+    private final Map<ImmunityScope, Set<EffectKind>> immunities = new LinkedHashMap<>();
     // Only the ground kinds some trait keeps from reaching in full.
     private final Map<ZoneKind, GroundReach> ground;
 
     EffectAdmission(List<Trait> traits, Rank rank) {
         this.boss = rank == Rank.BOSS;
-        Set<EffectKind> keptOut = EnumSet.noneOf(EffectKind.class);
-        Set<EffectKind> keptOutWhileShielded = EnumSet.noneOf(EffectKind.class);
-        Set<EffectKind> keptOutLater = EnumSet.noneOf(EffectKind.class);
-        for (EffectKind kind : EffectKind.values()) {
-            switch (traits.stream().map(trait -> trait.immunityTo(kind)).max(Comparator.naturalOrder())
-                    .orElse(ImmunityScope.NONE)) {
-                case ALWAYS -> keptOut.add(kind);
-                case WHILE_SHIELDED -> keptOutWhileShielded.add(kind);
-                case PAST_FIRST_PHASE -> keptOutLater.add(kind);
-                case NONE -> {
-                }
+        for (Trait trait : traits) {
+            for (EffectKind kind : EffectKind.values()) {
+                trait.immunityTo(kind).ifPresent(scope ->
+                        this.immunities.computeIfAbsent(scope, _ -> EnumSet.noneOf(EffectKind.class)).add(kind));
             }
         }
-        this.immunities = keptOut;
-        this.shieldedImmunities = keptOutWhileShielded;
-        this.laterImmunities = keptOutLater;
         Map<ZoneKind, GroundReach> reach = new EnumMap<>(ZoneKind.class);
         for (ZoneKind kind : ZoneKind.values()) {
             traits.stream().map(trait -> trait.groundReach(kind)).max(Comparator.naturalOrder())
@@ -71,7 +60,7 @@ final class EffectAdmission {
 
     /** Whether its traits keep {@code effect} out while a shield holds on it. */
     boolean shieldKeepsOut(Effect effect) {
-        return effect.isKeptOffBy(this.shieldedImmunities);
+        return effect.isKeptOffBy(this.keptOut(ImmunityScope.WHILE_SHIELDED));
     }
 
     /** What becomes of an effect that arrives. */
@@ -89,16 +78,14 @@ final class EffectAdmission {
     }
 
     /**
-     * @param shielded       whether a shield holds on it now, which keeps out what its traits keep out while shielded
-     * @param pastFirstPhase whether its fight is, which keeps out what its traits keep out from then on
+     * @param shielded whether a shield holds on it now, which keeps out what its traits keep out while shielded
+     * @param phase    the phase its fight is in, which keeps out what its traits keep out in that
      */
-    Verdict verdict(Effect effect, boolean underBacklash, boolean shielded, boolean pastFirstPhase) {
+    Verdict verdict(Effect effect, boolean underBacklash, boolean shielded, int phase) {
         if (underBacklash && effect.kind() == EffectKind.SHIELD) {
             return Verdict.STRUCK_SHIELD;
         }
-        boolean keptOut = effect.isKeptOffBy(this.immunities)
-                || shielded && this.shieldKeepsOut(effect)
-                || pastFirstPhase && effect.isKeptOffBy(this.laterImmunities);
+        boolean keptOut = this.isKeptOut(effect, shielded, phase);
         if (underBacklash && this.turnsHeals() && effect.kind() == EffectKind.HEAL) {
             return keptOut ? Verdict.NOTHING : Verdict.STRUCK_HEAL;
         }
@@ -170,6 +157,19 @@ final class EffectAdmission {
     }
 
     boolean keepsOut(EffectKind kind) {
-        return this.immunities.contains(kind);
+        return this.keptOut(ImmunityScope.ALWAYS).contains(kind);
+    }
+
+    private Set<EffectKind> keptOut(ImmunityScope scope) {
+        return this.immunities.getOrDefault(scope, Set.of());
+    }
+
+    private boolean isKeptOut(Effect effect, boolean shielded, int phase) {
+        for (Map.Entry<ImmunityScope, Set<EffectKind>> kept : this.immunities.entrySet()) {
+            if (kept.getKey().holds(shielded, phase) && effect.isKeptOffBy(kept.getValue())) {
+                return true;
+            }
+        }
+        return false;
     }
 }

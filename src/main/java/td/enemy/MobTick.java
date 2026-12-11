@@ -1,0 +1,97 @@
+package td.enemy;
+
+import td.enemy.MobMoments.Moment;
+import td.world.GameWorld;
+
+/**
+ * The tick of one mob, whose parts answer each other within it: the order they run in is what each may read of the rest.
+ */
+record MobTick(DefinedEnemyMob mob, GameWorld world) {
+
+    /**
+     * Counts down the spawn delay; for a live mob that is not away resolves effects, moves and evaluates abilities;
+     * on the tick its death is captured, fires the abilities that answer it. A damage-over-time kill
+     * skips movement.
+     */
+    static void run(DefinedEnemyMob mob, GameWorld world, int gameTime) {
+        new MobTick(mob, world).run(gameTime);
+    }
+
+    private void run(int gameTime) {
+        // doDamage() has no game time, and a hit can land in another phase of the same tick.
+        this.mob.moments().capturePending(gameTime);
+        if (this.mob.life().isWaiting()) {
+            if (this.mob.life().countDown()) {
+                this.run(gameTime);
+            }
+        } else if (this.mob.isDead()) {
+            this.runDead(gameTime);
+        } else if (!this.mob.life().keepsAway(this.mob, gameTime)) {
+            this.runLive(gameTime);
+        }
+    }
+
+    private void runDead(int gameTime) {
+        // Gated on the death capture, not on death: a tower can kill this mob after its own
+        // tick already ran.
+        boolean now = this.mob.moments().isNow(Moment.DEATH, gameTime);
+        this.mob.life().followEnd(now, this.world.phaseTurn());
+        if (now) {
+            this.mob.abilities().evaluateDeath(this.mob, this.world, gameTime);
+            this.mob.trace().end(this.mob.fate() == EnemyInspection.Fate.LEAKED ? "leaked" : "killed");
+        }
+    }
+
+    private void runLive(int gameTime) {
+        // Read before its effects tick: one in its last tick must still slow this tick's movement.
+        float speed = this.mob.stats().speed();
+        this.tickEffects(speed, gameTime);
+        if (this.mob.isDead()) {
+            return;
+        }
+        if (this.mob.life().followPhase(gameTime, this.mob.motion().piece())) {
+            this.mob.stats().invalidate();
+        }
+        PathMotion.Step step = this.mob.motion().advance(speed);
+        this.mob.moments().past().addWalk(this.mob.motion().walked(1));
+        if (step == PathMotion.Step.ENDED) {
+            this.mob.life().fight().reached(this.mob.pathShare());
+            this.mob.life().leaked(this.mob);
+            return;
+        }
+        this.mob.life().liveTick(this.mob.motion().isOnBoard());
+        this.record(step, gameTime);
+        this.mob.stats().gather(this.mob, this.world.enemies(), gameTime);
+        this.mob.mechanics().follow(this.mob, this.world, gameTime);
+        this.mob.abilities().tick(this.mob, this.world, gameTime);
+        this.mob.life().fightOn(this.mob, this.world.phaseTurn(), gameTime);
+        if (step == PathMotion.Step.CROSSED) {
+            this.mob.life().stepsOff(this.mob.definition().fight().way().goneTicks());
+        }
+    }
+
+    private void tickEffects(float speed, int gameTime) {
+        MobEffects effects = this.mob.effects();
+        MobObserver observer = this.mob.trace().observer();
+        effects.tickFreezeMeter();
+        boolean healthChanged = this.mob.recovery().regenerate(observer);
+        effects.tickTurnedHeals();
+        if (healthChanged || !this.mob.stats().live().isEmpty()) {
+            effects.tick(speed, this.world.getBoard().scale(), observer);
+        }
+        // After they ticked, so an expiry is seen the tick it happens; whether or not one killed it, so a lethal
+        // damage-over-time tick still records the loss.
+        this.mob.moments().observeEffects(this.mob.stats().live(), gameTime);
+    }
+
+    /** Where its walk has come to this tick, for what answers that. */
+    private void record(PathMotion.Step step, int gameTime) {
+        boolean backPastHalf = this.mob.moments().isNow(Moment.CAME_BACK, gameTime) && this.mob.motion().isPastHalfOfPiece();
+        if (step == PathMotion.Step.HALF_WAY || backPastHalf) {
+            this.mob.moments().record(Moment.HALF_WAY, gameTime);
+        }
+        if (step == PathMotion.Step.CROSSED) {
+            this.mob.moments().record(Moment.CROSSED, gameTime);
+        }
+    }
+}

@@ -4,6 +4,7 @@ import td.effect.EffectKind;
 import td.term.Side;
 
 import java.util.Arrays;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -30,8 +31,8 @@ public record ShieldedImmunityTrait(TraitTerm term, Set<EffectKind> kinds) imple
     }
 
     @Override
-    public ImmunityScope immunityTo(EffectKind kind) {
-        return this.kinds.contains(kind) ? ImmunityScope.WHILE_SHIELDED : ImmunityScope.NONE;
+    public Optional<ImmunityScope> immunityTo(EffectKind kind) {
+        return this.kinds.contains(kind) ? Optional.of(ImmunityScope.WHILE_SHIELDED) : Optional.empty();
     }
 
     @Override

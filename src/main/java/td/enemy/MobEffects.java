@@ -14,6 +14,7 @@ import td.stat.StatCurves;
 import td.util.ThreadConfined;
 import td.zone.ZoneKind;
 
+import java.util.List;
 import java.util.OptionalDouble;
 
 /**
@@ -55,7 +56,7 @@ final class MobEffects {
     void apply(Effect effect, AttackOrigin from, MobObserver observer) {
         observer.effectRequested(effect, from);
         switch (this.admission.verdict(effect, this.live.has(EffectKind.BACKLASH),
-                this.live.has(EffectKind.SHIELD), this.stats.isPastFirstPhase())) {
+                this.live.has(EffectKind.SHIELD), this.stats.phase())) {
             case STRUCK_SHIELD -> this.strikeInsteadOfShielding(effect, observer);
             case STRUCK_HEAL -> this.live.find(EffectKind.BACKLASH).ifPresent(backlash ->
                     this.strikeInsteadOfHealing(EffectAdmission.keyed(effect, from), backlash, observer));
@@ -156,12 +157,14 @@ final class MobEffects {
         return this.admission.groundReach(kind);
     }
 
-    /** Lifts what {@code cleanse} names. */
-    void lift(Cleanse cleanse, MobObserver observer) {
-        if (this.live.lift(cleanse)) {
+    /** Lifts what {@code cleanse} names; the kinds something came off. */
+    List<EffectKind> lift(Cleanse cleanse, MobObserver observer) {
+        List<EffectKind> lifted = this.live.lift(cleanse);
+        if (!lifted.isEmpty()) {
             this.stats.invalidate();
             observer.effectsNow(this.live, "lifted");
         }
+        return lifted;
     }
 
     /** Takes {@code fraction} of the shield it has now. */
@@ -182,24 +185,10 @@ final class MobEffects {
 
     /** A live tick of every effect, for a mob walking {@code speed} pixels a tick on cells {@code cellSize} wide. */
     void tick(float speed, int cellSize, MobObserver observer) {
-        boolean knelt = this.live.has(EffectKind.KNEELING);
         this.live.tick(cellSize > 0 ? speed / cellSize : 0f, observer);
         observer.dealt();
-        if (knelt && !this.live.has(EffectKind.KNEELING)) {
-            this.rise(observer);
-        }
         this.stats.invalidate();
         observer.effectsNow(this.live, EffectDiff.TICK);
-    }
-
-    /** It has knelt to the end: it is healed to the share of its health it rises with, unless it died kneeling. */
-    private void rise(MobObserver observer) {
-        int before = this.health.current();
-        int more = Math.round(this.health.max() * EffectKind.KNELT_HEALTH_SHARE) - before;
-        if (more > 0 && !this.health.depleted()) {
-            this.health.heal(more);
-            observer.healthChanged("knelt", before, this.health.current());
-        }
     }
 
     /** A live tick of the freeze meter: it fills while frozen and drains while the mob moves. */

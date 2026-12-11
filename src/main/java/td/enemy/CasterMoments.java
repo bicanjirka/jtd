@@ -1,5 +1,7 @@
 package td.enemy;
 
+import td.enemy.MobMoments.Moment;
+
 import java.util.OptionalInt;
 
 /**
@@ -11,14 +13,8 @@ public interface CasterMoments {
     /** Its death is first observed; reaching the end of the path is not a death. */
     boolean justDied();
 
-    /** A critical hit it survived is first observed. */
-    boolean justTookCriticalHit();
-
-    /** A hit it dodged is first observed. */
-    boolean justDodged();
-
-    /** Any damage it took is first observed. */
-    boolean justTookDamage();
+    /** {@code moment} is first observed. */
+    boolean just(Moment moment);
 
     /**
      * Once a hit that broke its shield is first observed, the phase of its fight in which the first of the shields that

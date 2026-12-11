@@ -7,8 +7,8 @@ public record TwinTarget() implements BoundTarget {
 
     @Override
     public List<DefinedEnemyMob> boundTo(DefinedEnemyMob caster, EnemyRoster roster) {
-        MobFight fight = caster.appearance().fight();
+        MobFight fight = caster.life().fight();
         return roster.bodiesOf(fight).stream()
-                .filter(body -> body != caster && body.validTarget() && body.appearance().fight().isTwinOf(fight)).toList();
+                .filter(body -> body != caster && body.validTarget() && body.life().fight().isTwinOf(fight)).toList();
     }
 }

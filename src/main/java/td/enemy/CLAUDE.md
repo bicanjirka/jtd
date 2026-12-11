@@ -17,12 +17,29 @@
 - A trait acts only through its `Trait` methods; event-shaped behaviour is an ability, never a new hook on the hit or
   speed path. Spawn-time variation is a new `TraitTemplate`, never a new `EnemyDefinition` component.
 - Name a trait or ability (`TraitId.named(...)`) only when a later step replaces it; a list whose entries are all
-  anonymous is authored with `withTraits`/`withAbilities`, never by wrapping each in `anonymous(...)`.
+  anonymous is authored with `withTraits`/`withAbilities`, or on top of a step before with
+  `withMoreTraits`/`withMoreAbilities`, never by wrapping each in `anonymous(...)`.
 - A new immunity or effect scaling is a rule in `EffectAdmission`, never a check in the mob.
 - An ability that leaves ground behind it is a `LeaveZoneAction` (`td.zone` does the rest); never a new mob or a
   hand-rolled tick.
 - A mob that leaves the board and comes back, as between the pieces of its course (`Way`), is *away* (`MobErrand`): alive in the roster, no valid target, untouched
   and unticked. It is never taken out of the roster and put back, which reads as a cleared wave.
+
+## Adding a mechanic, a trigger or an action
+
+Each rung is for what the one before cannot say.
+
+- **A moment of the fight something answers** is a `Moment` whoever sees it records, and a factory of `MomentTrigger`.
+  A trigger that waits on more than a moment is a record of its own and what the compiler then asks for; what it is
+  (its `Occasion`, whether it fires while held) it answers itself.
+- **A rule that remembers how the fight goes** is an `EnemyMechanic` the definition lists (`withMechanics`) and the
+  `MobMechanic` it begins for each mob. It does its own work as it `follow`s its mob, and says on the sheet what it does.
+  Where it casts, so that it can be silenced, held or broken, it is a `CastMechanic` that an ability sets off with a
+  `MechanicAction`. No other type learns of it: whoever needs its state asks for it by type
+  (`mechanics().find`, from the board `appearance().mechanic`).
+- **An action** that needs no memory, and that any enemy might do, is an `AbilityAction`: the compiler names the places.
+- What holds only in some phases is a `PhaseSpan` on the `Ability`, or a `PhasedTrait` round the trait; never a
+  phase inside the trigger, the action or the trait.
 
 ## Observation
 

@@ -6,7 +6,6 @@ import td.term.TermText;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -129,35 +128,14 @@ public record Cleanse(Scope scope, Amount amount) {
         };
     }
 
-    /** Those of {@code active} it looks for, in the order it looks. */
-    public List<EffectKind> findsIn(Set<EffectKind> active) {
-        return this.scope.kinds.stream().filter(active::contains).toList();
+    /** Those of {@code active} it lifts, in the order it looks. */
+    List<EffectKind> liftsOf(Set<EffectKind> active) {
+        return this.scope.kinds.stream().filter(active::contains).limit(this.amount == Amount.ALL ? Long.MAX_VALUE : 1).toList();
     }
 
-    /** Lifts it from {@code active}; tells whether anything came off. */
-    boolean liftFrom(Map<EffectKind, Effect> active) {
-        boolean lifted = false;
-        for (EffectKind kind : this.scope.kinds) {
-            Effect found = active.get(kind);
-            if (found == null) {
-                continue;
-            }
-            switch (this.amount) {
-                case ONE_STACK -> {
-                    lessOneStack(found).ifPresentOrElse(less -> active.put(kind, less), () -> active.remove(kind));
-                    return true;
-                }
-                case ONE_KIND -> {
-                    active.remove(kind);
-                    return true;
-                }
-                case ALL -> {
-                    active.remove(kind);
-                    lifted = true;
-                }
-            }
-        }
-        return lifted;
+    /** What it leaves of {@code effect}, which it lifts; empty where that is nothing. */
+    Optional<Effect> leavesOf(Effect effect) {
+        return this.amount == Amount.ONE_STACK ? lessOneStack(effect) : Optional.empty();
     }
 
     /** {@code effect} less one stack, or less one source's share; empty where that leaves nothing of it. */
@@ -176,7 +154,7 @@ public record Cleanse(Scope scope, Amount amount) {
 
     /** Where a kind stands in the debuff order; a sort that keeps kind order within each tier. */
     private static Tier tier(EffectKind kind) {
-        if (kind == EffectKind.SILENCED) {
+        if (kind.rule().tags().contains(EffectTag.STOPS_CASTS)) {
             return Tier.STOP;
         }
         return switch (kind.category()) {

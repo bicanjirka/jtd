@@ -146,6 +146,8 @@ class TermWordingTest {
                         new Source(label + " trait", slot.template().entry().text(), false)));
                 definition.abilities().forEach(ability -> corpus.add(
                         new Source(label + " ability", AbilityText.of(ability, words), false)));
+                definition.fight().mechanics().forEach(mechanic -> mechanic.entry().ifPresent(entry -> corpus.add(
+                        new Source(label + " mechanic", entry.text(), false))));
             }
         }
         return corpus;

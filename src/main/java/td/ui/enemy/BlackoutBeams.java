@@ -41,8 +41,7 @@ final class BlackoutBeams {
     }
 
     /** The beam of {@code lamp}, the one whose turn it is, if it is out. */
-    static Optional<Beam> sweeping(BossFight fight, int lamp, float seconds) {
-        MobSignals signals = fight.mob().appearance().signals();
+    static Optional<Beam> sweeping(BossFight fight, MobSignals signals, int lamp, float seconds) {
         boolean last = signals.lost().size() == BlackoutBossDraw.LAMPS - 1;
         float began = fight.since(Moment.PHASE_BEGAN, OPENS_TICKS);
         float open = opened(fight, last ? 1 : OPENS_TICKS) * (began < 0f ? 1f : Math.min(1f, began / OPENS_TICKS));

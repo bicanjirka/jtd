@@ -84,7 +84,7 @@ class PhasesTest {
         boss.restoreHealth();
         boss.doTick(2);
 
-        assertThat(boss.appearance().phase().reached()).isEqualTo(1);
+        assertThat(boss.life().phase().reached()).isEqualTo(1);
     }
 
     @Test
@@ -98,7 +98,7 @@ class PhasesTest {
         boss.doTick(2);
         world.phaseTurn().end();
 
-        assertThat(boss.appearance().phase().mood()).isEqualTo(DARK);
+        assertThat(boss.life().phase().mood()).isEqualTo(DARK);
     }
 
     @Test

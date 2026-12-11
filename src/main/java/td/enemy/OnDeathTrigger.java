@@ -4,7 +4,7 @@ package td.enemy;
 public record OnDeathTrigger() implements AbilityTrigger {
 
     @Override
-    public boolean answersDeath() {
-        return true;
+    public Occasion occasion() {
+        return Occasion.DEATH;
     }
 }
