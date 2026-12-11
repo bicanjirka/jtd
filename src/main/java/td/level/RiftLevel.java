@@ -5,6 +5,7 @@ import td.board.BoardLight;
 import td.board.BoardMood;
 import td.board.Darkness;
 import td.board.GroundMotif;
+import td.board.GroundSign;
 import td.effect.EffectKind;
 import td.effect.HealTemplate;
 import td.effect.InvisibleTemplate;
@@ -211,7 +212,8 @@ final class RiftLevel {
             .withStartingCredits(STARTING_CREDITS)
             .withStartingLives(STARTING_LIVES)
             .withGround(BoardGround.of(0x22182E, GroundMotif.FISSURES, 0x332246)
-                    .withLight(BoardLight.of(0xE0C8FF, 0x0C0818, 0x5A4878)).withHaze(0.25f))
+                    .withLight(BoardLight.of(0xE0C8FF, 0x0C0818, 0x5A4878)).withHaze(0.25f)
+                    .withSign(GroundSign.SEAM))
             .withCustomRankedEnemies(List.of(ECHO, MIRAGE, HERALD, ECLIPSE, MONOLITH));
 
     private RiftLevel() {

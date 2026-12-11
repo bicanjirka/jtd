@@ -3,6 +3,7 @@ package td.level;
 import td.board.BoardGround;
 import td.board.BoardLight;
 import td.board.GroundMotif;
+import td.board.GroundSign;
 import td.path.PathColor;
 import td.path.Point;
 import td.path.smoothing.CornerSmoothing;
@@ -77,7 +78,8 @@ final class IronCrossingLevel {
             .withStartingLives(STARTING_LIVES)
             .withCardColor(RUSH_COLOR)
             .withGround(BoardGround.of(0x24262A, GroundMotif.PLATES, 0x2F3237)
-                    .withLight(BoardLight.of(0xFFD8B0, 0x101828, 0x5A5650)).withHaze(0.2f))
+                    .withLight(BoardLight.of(0xFFD8B0, 0x101828, 0x5A5650)).withHaze(0.2f)
+                    .withSign(GroundSign.SOOT))
             .withCustomRankedEnemies(ColossusEnemy.chain());
 
     private IronCrossingLevel() {

@@ -5,6 +5,7 @@ import td.board.BoardMood;
 import td.board.GroundMotif;
 import td.ui.paint.SceneLight;
 import td.ui.render.BoardDark;
+import td.ui.render.GroundSignDraw;
 import td.ui.render.TowerShadowDraw;
 import td.ui.render.WallPlan;
 import td.util.ThreadConfined;
@@ -46,19 +47,28 @@ public final class GroundPainter {
     private Optional<Painted> painted = Optional.empty();
 
     /** Everything the image of a ground depends on. */
-    record Layout(BoardGround ground, int scale, int width, int height, double zoomX, double zoomY, WallPlan walls) {
+    record Layout(BoardGround ground, int scale, int width, int height, double zoomX, double zoomY, WallPlan walls,
+                  List<GroundSignDraw> signs) {
 
-        /** A board of {@code width} by {@code height} pixels, unzoomed, with no walls. */
+        /** A board of {@code width} by {@code height} pixels, unzoomed, with no walls and no sign. */
         static Layout of(BoardGround ground, int scale, int width, int height) {
-            return new Layout(ground, scale, width, height, 1, 1, WallPlan.none());
+            return new Layout(ground, scale, width, height, 1, 1, WallPlan.none(), List.of());
         }
 
         Layout withZoom(double x, double y) {
-            return new Layout(this.ground, this.scale, this.width, this.height, x, y, this.walls);
+            return new Layout(this.ground, this.scale, this.width, this.height, x, y, this.walls, this.signs);
         }
 
         Layout withWalls(WallPlan walls) {
-            return new Layout(this.ground, this.scale, this.width, this.height, this.zoomX, this.zoomY, walls);
+            return new Layout(this.ground, this.scale, this.width, this.height, this.zoomX, this.zoomY, walls, this.signs);
+        }
+
+        Layout withSigns(List<GroundSignDraw> signs) {
+            return new Layout(this.ground, this.scale, this.width, this.height, this.zoomX, this.zoomY, this.walls, signs);
+        }
+
+        Layout withGround(BoardGround ground) {
+            return new Layout(ground, this.scale, this.width, this.height, this.zoomX, this.zoomY, this.walls, this.signs);
         }
 
         int imageWidth() {
@@ -171,6 +181,7 @@ public final class GroundPainter {
         }
         paintMotif(g2, layout.ground(), layout.scale(), layout.width(), layout.height());
         g2.setClip(clip);
+        GroundSignPainter.paint(g2, layout.signs(), layout.ground(), layout.scale());
         WallPainter.paint(g2, layout);
         paintHaze(g2, layout.ground(), layout.width(), layout.height());
     }
@@ -231,10 +242,7 @@ public final class GroundPainter {
 
     /** {@code layout}'s floor, its walls and its air, with no motif on it. */
     static void paintWashed(Graphics2D g2, Layout layout) {
-        BoardGround ground = layout.ground();
-        BoardGround bare = new BoardGround(ground.floorRgb(), GroundMotif.NONE, ground.motifRgb(), ground.light(), ground.haze());
-        paintGround(g2, new Layout(bare, layout.scale(), layout.width(), layout.height(), layout.zoomX(), layout.zoomY(),
-                layout.walls()));
+        paintGround(g2, layout.withGround(layout.ground().withoutMotif()));
     }
 
     private static Color halfway(int fromRgb, int toRgb) {

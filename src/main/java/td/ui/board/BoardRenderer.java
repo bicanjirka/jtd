@@ -37,6 +37,7 @@ import td.world.LoadedLevel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
 /**
@@ -51,6 +52,7 @@ public final class BoardRenderer {
     private final GameWorld world;
     private final Supplier<CellHighlight> highlight;
     private final Supplier<List<HexHold>> towerlessHexes;
+    private final IntSupplier roundsSent;
     private final TowerSheetCache sheetCache = new TowerSheetCache();
     private final BoardLightClock lightClock = new BoardLightClock();
     private final BoardDarkClock darkClock = new BoardDarkClock();
@@ -60,11 +62,16 @@ public final class BoardRenderer {
     private volatile boolean cellGridShown;
     private volatile BoardReadouts readouts = BoardReadouts.ON;
 
-    /** {@code towerlessHexes} are the hexes laid with no Hexer behind them, read on the frame's thread. */
-    public BoardRenderer(GameWorld world, Supplier<CellHighlight> highlight, Supplier<List<HexHold>> towerlessHexes) {
+    /**
+     * {@code towerlessHexes} are the hexes laid with no Hexer behind them, and {@code roundsSent} how many of the level's
+     * rounds have been sent, both read on the frame's thread.
+     */
+    public BoardRenderer(GameWorld world, Supplier<CellHighlight> highlight, Supplier<List<HexHold>> towerlessHexes,
+            IntSupplier roundsSent) {
         this.world = world;
         this.highlight = highlight;
         this.towerlessHexes = towerlessHexes;
+        this.roundsSent = roundsSent;
         this.damageNumbers = new DamageNumbers(world.hitFeed());
     }
 
@@ -135,7 +142,7 @@ public final class BoardRenderer {
         }
 
         BoardGeometry board = level.board();
-        LaneFrameBuilder.Lanes lanes = this.lanes.build(level, enemies, gameTime, interpolationAlpha, animationSeconds);
+        LaneFrameBuilder.Lanes lanes = this.lanes.build(level, enemies, this.roundsSent.getAsInt(), gameTime, interpolationAlpha, animationSeconds);
 
         Optional<InfoSheet> enemySheet = inspection
                 .map(found -> EnemyStatText.live(found, new StatWording(board.scale())));
@@ -154,7 +161,7 @@ public final class BoardRenderer {
                 enemySheet, towerSheet, CellFrameBuilder.grid(level.cells(), this.cellGridShown), level.ground(),
                 shadowsOf(sprites), this.lightClock.next(effectFrameBuilder.nukeFlashes(), animationSeconds),
                 this.darkClock.next(enemies, level.ground(), animationSeconds),
-                lanes.walls());
+                lanes.plan());
     }
 
     /**

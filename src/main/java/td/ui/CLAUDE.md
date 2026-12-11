@@ -18,7 +18,7 @@
   list. What belongs to an enemy or a tower is added at its foot, right after it; what has a place of its own, there.
 - Draw records carry progress, never stored animation state. The frame build keeps three things from frame to frame,
   `BoardLightClock` (its Javadoc says why), `DamageNumbers` (ADR 0040) and `BoardDarkClock` (ADR 0042); nothing else
-  joins them without an ADR. What only the installed level decides (its lanes' courses, its walls) is no such thing: it is
+  joins them without an ADR. What only the installed level decides (its lanes' courses, its walls, its ground's sign round by round) is no such thing: it is
   made once per `LoadedLevel` in `LaneSketch`, never again per frame. How long a moment is drawn is a `MomentLength` step here, never a constant in the domain (ADR 0027). A query the frame build
   makes for every kind of every enemy takes its window, so it builds no answer outside it.
 - Frame builders and per-frame sheet texts read an `Optional` with `isPresent()`/`get()` on purpose: a lambda there

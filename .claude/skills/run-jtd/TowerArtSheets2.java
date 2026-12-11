@@ -65,7 +65,7 @@ final class TowerArtSheets2 {
     /** The level as the game paints it, {@code zoom} times the board's own scale. */
     static BufferedImage ground(double zoom) {
         GameWorld world = engine.getGameWorld();
-        BoardRenderer renderer = new BoardRenderer(world, engine::cellHighlight, List::of);
+        BoardRenderer renderer = new BoardRenderer(world, engine::cellHighlight, List::of, engine::getCurrentWaveIndex);
         RenderFrame frame = renderer.buildFrame(gameTime, 1.0, gameTime / TickRate.TICKS_PER_SECOND);
         BufferedImage img = TowerArtSheets.image((int) Math.round(frame.maxX() * zoom),
                 (int) Math.round(frame.maxY() * zoom), TowerArtSheets.FLOOR);

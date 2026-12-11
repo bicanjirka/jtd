@@ -56,7 +56,7 @@ class BoardRendererTest {
     }
 
     private static BoardRenderer rendererFor(GameWorld context, CellHighlight highlight) {
-        return new BoardRenderer(context, () -> highlight, List::of);
+        return new BoardRenderer(context, () -> highlight, List::of, () -> 0);
     }
 
     /** A world whose path starts at (150, 112), in the cone of a Scorcher on cell (3, 3), whose nozzle faces it. */

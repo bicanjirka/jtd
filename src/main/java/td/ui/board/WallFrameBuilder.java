@@ -14,7 +14,6 @@ import td.path.Vec2;
 import td.ui.paint.MomentLength;
 import td.ui.render.CrackDraw;
 import td.ui.render.WallPlan;
-import td.ui.render.WallsDraw;
 import td.util.TickRate;
 import td.world.LoadedLevel;
 import td.world.PathRuntime;
@@ -77,12 +76,12 @@ final class WallFrameBuilder {
         KERB
     }
 
-    /** The walls of the level {@code lanes} were sketched of, as they stand at {@code gameTime} with {@code enemies} on it. */
-    static WallsDraw build(LaneSketch lanes, EnemyMob[] enemies, int gameTime, double interpolationAlpha, double animationSeconds) {
+    /** The cracks in the walls of the level {@code lanes} were sketched of, as they stand at {@code gameTime} with {@code enemies} on it. */
+    static List<CrackDraw> build(LaneSketch lanes, EnemyMob[] enemies, int gameTime, double interpolationAlpha, double animationSeconds) {
         if (lanes.standing().isEmpty()) {
-            return new WallsDraw(lanes.walls(), List.of());
+            return List.of();
         }
-        return new WallsDraw(lanes.walls(), cracks(lanes.standing(), charges(enemies), gameTime + interpolationAlpha, animationSeconds));
+        return cracks(lanes.standing(), charges(enemies), gameTime + interpolationAlpha, animationSeconds);
     }
 
     /** How near to falling each wall some enemy now threatens is, 0 to 1: a charge at it by how far it has run, the wall nearest one whose fall brings one down by a share of its own. */

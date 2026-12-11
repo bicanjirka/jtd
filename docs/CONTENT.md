@@ -104,7 +104,11 @@ lives, and one round in which a single enemy walks alone) and **Iron Crossing** 
 board, the hardest: a long steel lane winds Golems, Juggernauts, Magma and their support back and forth
 while a short rush lane of Couriers, Skirmishers, Ghosts and Mite swarms knifes straight through it
 three times, 15 waves per lane, 3 lives, and the Iron Colossus at the end: break its shell with magic, then catch the
-Molten Core inside with physical damage before it runs). A level can define more than one enemy path, each with its own color, waves
+Molten Core inside with physical damage before it runs). Each level's ground bears a sign of its boss from the first
+round (`GroundSign`): a hairline crack down the Rift's silent lane until the Monolith walks it, and its stones wedged in
+the tear once its round is past; pale stars where the Storm Ridge's lanes cross; old husks in the Hive's comb beside
+its lane; soot where Iron Crossing's rush lane cuts the steel one after the first time; and at The Last Hour's waist a
+thread of sand over a heap that grows with every round sent. A level can define more than one enemy path, each with its own color, waves
 and pace; every built-in level but The Amber Hive and The Labyrinth does. A lane may start or end inside the board, run faster or
 slower than the others (`PathDefinition.withSpeed`) and send nothing in a round (a wave of just `e`). A level's
 paths all run the same number of waves as synchronized rounds - starting a round spawns every

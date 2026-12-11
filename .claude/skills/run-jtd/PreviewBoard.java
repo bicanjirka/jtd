@@ -101,6 +101,7 @@ public class PreviewBoard {
             case "effect" -> applyEffect(rest.trim());
             case "zone" -> addZone(rest.trim());
             case "wave" -> startWave();
+            case "jump" -> jumpToWave(Integer.parseInt(rest.trim()));
             case "tick" -> tick(Integer.parseInt(rest.trim()));
             case "kill" -> killEnemies(rest.trim());
             case "hurt" -> hurtEnemies(Float.parseFloat(rest.trim()) / 100);
@@ -304,6 +305,13 @@ public class PreviewBoard {
         System.out.println("OK hurt");
     }
 
+    /** {@code jump <n>}: clears the board and makes round {@code n} (1-based) the next to send, as the dev panel's jump does. */
+    private static void jumpToWave(int number) {
+        int next = engine.requestJumpToWave(number);
+        tick(1);
+        System.out.println("OK jump (next wave " + next + ")");
+    }
+
     /** {@code kill [id]}: kills every enemy, or every one of that id. */
     private static void killEnemies(String id) {
         for (EnemyMob mob : engine.getGameWorld().enemies().getEnemies()) {
@@ -423,7 +431,7 @@ public class PreviewBoard {
             return;
         }
         if (numbersRenderer == null) {
-            numbersRenderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight, List::of);
+            numbersRenderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight, List::of, engine::getCurrentWaveIndex);
             wallClock = Math.max(wallClock, gameTime / (double) TickRate.TICKS_PER_SECOND);
         }
         td.ui.number.DamageNumberTuning tuning = td.ui.number.DamageNumberTuning.defaults();
@@ -459,7 +467,7 @@ public class PreviewBoard {
             numbersRenderer.setCellGridShown(cellGrid);
             return numbersRenderer;
         }
-        BoardRenderer boardRenderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight, List::of);
+        BoardRenderer boardRenderer = new BoardRenderer(engine.getGameWorld(), engine::cellHighlight, List::of, engine::getCurrentWaveIndex);
         boardRenderer.setCellGridShown(cellGrid);
         return boardRenderer;
     }

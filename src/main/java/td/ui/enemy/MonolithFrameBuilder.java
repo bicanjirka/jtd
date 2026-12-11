@@ -27,9 +27,12 @@ import java.util.Optional;
  * Describes what the Monolith brings with it: the standing stones that circle it, more in each phase, which burn
  * down one by one with its health or with the shield they rise round it for, and in its last phase stand up as a gate; the rift that opens under it and
  * where it is going; the seam it tears along its way, lit cell by cell behind it and wider in each phase; and how the rift
- * takes it back as it falls, the seam going out behind it and its stones dragged on into the mouth, where they stay.
+ * takes it back as it falls, the seam going out behind it and its stones dragged on into the mouth, where they stay,
+ * past its round too.
  */
-final class MonolithFrameBuilder implements BossBody {
+final class MonolithFrameBuilder implements BossBody, BossRemains {
+
+    static final MonolithFrameBuilder STONES = new MonolithFrameBuilder();
 
     private static final int FALL_TICKS = MomentLength.LINGER.ticks();
     private static final float STONES_TURN_RATE = 0.28f;
@@ -118,6 +121,17 @@ final class MonolithFrameBuilder implements BossBody {
         return 0.3f + 0.7f * (1f - (float) Math.min(1, mob.distanceToExit() / (MAW_OPENS_CELLS * mob.cellSize())));
     }
 
+    /** Its stones as they lie wedged in the shut mouth where its lane ends, once its body is gone from the board. */
+    @Override
+    public List<BossDraw> remains(Left left, float cell) {
+        List<BossDraw> draws = new ArrayList<>();
+        draws.add(new MonolithDraw(Piece.WEDGED, (float) left.at().x(), (float) left.at().y(), SEALED_CELLS * cell, 1f, 0f, true, 1f));
+        for (int i = 0; i < WEDGE.length; i++) {
+            draws.add(mass(i, left.at(), left.facingRadians(), 1f, cell));
+        }
+        return draws;
+    }
+
     /** How far the mass numbered {@code mass} has been dragged {@code since} ticks after it fell, 0 to 1. */
     private static float dragged(float since, int mass) {
         return Math.clamp((since - DRAGGED_AFTER_TICKS - mass * DRAG_STAGGER_TICKS) / DRAG_TICKS, 0f, 1f);
@@ -126,8 +140,6 @@ final class MonolithFrameBuilder implements BossBody {
     /** The masses {@code since} ticks after it fell {@code fell} along {@code course}: rising from the rift, dragged, wedged. */
     private static void addMasses(List<BossDraw> draws, ArcLengthPath course, double fell, float since, float cell) {
         PathPose mouth = course.poseAt(course.totalLength());
-        double cos = Math.cos(mouth.facingRadians());
-        double sin = Math.sin(mouth.facingRadians());
         for (int i = 0; i < WEDGE.length; i++) {
             float t = dragged(since, i);
             if (t <= 0f) {
@@ -135,13 +147,21 @@ final class MonolithFrameBuilder implements BossBody {
             }
             float drawn = (float) Easing.inOut(t);
             Vec2 on = course.poseAt(fell + (course.totalLength() - fell) * drawn).position();
-            // They take their places in the mouth only as they reach it.
-            float across = WEDGE[i][0] * cell * drawn * drawn;
-            float along = WEDGE[i][1] * cell * drawn * drawn;
+            MonolithMassDraw mass = mass(i, on, mouth.facingRadians(), drawn, cell);
             float risen = Math.min(1f, t * 6f);
-            draws.add(new MonolithMassDraw((float) (on.x() - sin * across + cos * along), (float) (on.y() + cos * across + sin * along),
-                    WEDGE[i][2] * cell * risen, (float) mouth.facingRadians() + (1.4f + i) * drawn + i * 2.1f, i, risen));
+            draws.add(new MonolithMassDraw(mass.x(), mass.y(), mass.size() * risen, mass.turn(), i, risen));
         }
+    }
+
+    /** The mass numbered {@code i} at {@code on}, {@code drawn} of the way into the mouth, which faces {@code facing}. */
+    private static MonolithMassDraw mass(int i, Vec2 on, double facing, float drawn, float cell) {
+        // They take their places in the mouth only as they reach it.
+        float across = WEDGE[i][0] * cell * drawn * drawn;
+        float along = WEDGE[i][1] * cell * drawn * drawn;
+        double cos = Math.cos(facing);
+        double sin = Math.sin(facing);
+        return new MonolithMassDraw((float) (on.x() - sin * across + cos * along), (float) (on.y() + cos * across + sin * along),
+                WEDGE[i][2] * cell, (float) facing + (1.4f + i) * drawn + i * 2.1f, i, 1f);
     }
 
     /**

@@ -11,12 +11,17 @@ import java.util.function.Predicate;
  * @param ticksOnBoard how long it has been on the board
  * @param called       what became of the bodies it called
  * @param piece        the piece of its course it has last been on the board on, the first being 0
- * @param came         whether a moment ever came to it
+ * @param came         whether a moment came to it in the phase it is in
  */
 record FightStanding(float healthShare, int ticksOnBoard, CalledTally called, int piece, Predicate<Moment> came) {
 
     /** One to which no moment ever came. */
     FightStanding(float healthShare, int ticksOnBoard, CalledTally called, int piece) {
         this(healthShare, ticksOnBoard, called, piece, _ -> false);
+    }
+
+    /** As it stands in a phase that begins now, in which no moment has come yet. */
+    FightStanding inPhaseBegunNow() {
+        return new FightStanding(this.healthShare, this.ticksOnBoard, this.called, this.piece);
     }
 }

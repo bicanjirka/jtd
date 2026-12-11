@@ -136,6 +136,16 @@ public final class MobMoments {
         return this.lastTick.containsKey(moment);
     }
 
+    /**
+     * Whether {@code moment} came no earlier than the tick {@code since} last came; whether it ever came, if {@code since}
+     * never did.
+     */
+    boolean cameSince(Moment moment, Moment since) {
+        Integer tick = this.lastTick.get(moment);
+        Integer from = this.lastTick.get(since);
+        return tick != null && (from == null || tick >= from);
+    }
+
     /** Whether {@code moment} came, or was captured, on this very tick. */
     boolean isNow(Moment moment, int gameTime) {
         Integer tick = this.lastTick.get(moment);

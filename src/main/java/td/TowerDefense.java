@@ -92,7 +92,8 @@ public class TowerDefense extends JFrame implements EconomyListener, GameHost {
         this.engine = new GameEngine(this);
         this.gameWorld = this.engine.getGameWorld();
         this.devControls = new DevControls(this.gameWorld, this.engine::cellHighlight);
-        this.boardRenderer = new BoardRenderer(this.gameWorld, this.engine::cellHighlight, this.devControls::heldHexes);
+        this.boardRenderer = new BoardRenderer(this.gameWorld, this.engine::cellHighlight, this.devControls::heldHexes,
+                this.engine::getCurrentWaveIndex);
         AsciiBoardRenderer asciiBoard = new AsciiBoardRenderer();
         this.driver = new LoopDriver<>(this.engine, this.devControls::runPending, this.boardRenderer::buildFrame,
                 time -> asciiBoard.render(this.boardRenderer.buildFrame(time, 0.0, 0.0)), SwingUtilities::invokeLater,

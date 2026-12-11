@@ -3,6 +3,7 @@ package td.level;
 import td.board.BoardGround;
 import td.board.BoardLight;
 import td.board.GroundMotif;
+import td.board.GroundSign;
 import td.effect.CrackTemplate;
 import td.effect.EffectKind;
 import td.effect.HealTemplate;
@@ -234,7 +235,8 @@ final class LastHourLevel {
             .withStartingLives(STARTING_LIVES)
             .withCardColor(GLASS_COLOR)
             .withGround(BoardGround.of(0x1E2A2C, GroundMotif.DUNES, 0x283739)
-                    .withLight(BoardLight.of(0xFFC890, 0x10203A, 0x4E6A70)).withHaze(0.3f))
+                    .withLight(BoardLight.of(0xFFC890, 0x10203A, 0x4E6A70)).withHaze(0.3f)
+                    .withSign(GroundSign.SAND))
             // What the Reaver and the Keeper call, before them.
             .withCustomRankedEnemies(List.of(SANDLING, TIMEKEEPER, GLASS_SENTINEL, REAVER, KeeperEnemy.keeper()));
 

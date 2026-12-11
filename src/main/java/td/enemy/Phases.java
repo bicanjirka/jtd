@@ -54,7 +54,7 @@ public record Phases(BoardMood first, List<Phase> later, boolean stillAtEnd, boo
         record OnceCalledGone() implements Mark {
         }
 
-        /** The first time {@code moment} comes to it, whatever comes after. */
+        /** The first time {@code moment} comes to it in the phase before, whatever comes after. */
         record AtMoment(MobMoments.Moment moment) implements Mark {
         }
 
@@ -127,7 +127,7 @@ public record Phases(BoardMood first, List<Phase> later, boolean stillAtEnd, boo
         return this.then(new Mark.AtPiece(piece), mood);
     }
 
-    /** The first time {@code moment} comes to it. */
+    /** The first time {@code moment} comes to it in the phase before. */
     public Phases thenAtMoment(MobMoments.Moment moment, BoardMood mood) {
         return this.then(new Mark.AtMoment(moment), mood);
     }
@@ -166,8 +166,10 @@ public record Phases(BoardMood first, List<Phase> later, boolean stillAtEnd, boo
      */
     int reached(int soFar, FightStanding standing) {
         int reached = soFar;
-        while (reached < this.later.size() && beginsAt(this.later.get(reached).mark(), standing)) {
+        FightStanding now = standing;
+        while (reached < this.later.size() && beginsAt(this.later.get(reached).mark(), now)) {
             reached++;
+            now = now.inPhaseBegunNow();
         }
         return reached;
     }

@@ -77,6 +77,27 @@ class PhasesTest {
     }
 
     @Test
+    void aMarkAtAMomentIsComeToOnlyByThatMomentComingInThePhaseBeforeIt() {
+        Phases twice = Phases.startingIn(BoardMood.calm()).thenAtMoment(MobMoments.Moment.SHIELD_BROKEN, DARK)
+                .thenAtMoment(MobMoments.Moment.SHIELD_BROKEN, BoardMood.dark(Darkness.BLACK));
+        MobMoments moments = new MobMoments(MobPast.untold());
+        MobPhase phase = new MobPhase(twice, new MobHealth(100), moments, 0);
+        phase.follow(1, 0, CalledTally.none(), 0);
+        moments.record(MobMoments.Moment.SHIELD_BROKEN, 5);
+
+        phase.follow(6, 0, CalledTally.none(), 0);
+        int asItFirstCame = phase.reached();
+        phase.follow(7, 0, CalledTally.none(), 0);
+        int aTickLater = phase.reached();
+        moments.record(MobMoments.Moment.SHIELD_BROKEN, 9);
+        phase.follow(10, 0, CalledTally.none(), 0);
+
+        assertThat(asItFirstCame).isEqualTo(1);
+        assertThat(aTickLater).isEqualTo(1);
+        assertThat(phase.reached()).isEqualTo(2);
+    }
+
+    @Test
     void aTraitFollowsThePhaseItsMobHasReached() {
         GameWorld world = WorldFixtures.newWorldOnStraightPath();
         DefinedEnemyMob boss = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("boss").withPhases(THREE)
