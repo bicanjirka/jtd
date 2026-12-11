@@ -6,20 +6,28 @@ import td.ui.paint.BossLooks;
 import td.ui.paint.Easing;
 import td.ui.paint.Glows;
 import td.ui.render.EnemyLook;
+import td.ui.render.GlassTurnDraw;
 import td.ui.render.KeeperBossDraw;
 import td.ui.render.SandRiseDraw;
 import td.ui.render.TimeTailDraw;
+import td.ui.render.TurnAboutDraw;
 import td.util.ThreadConfined;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.Shape;
 import java.awt.Stroke;
+import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
+import java.awt.geom.Path2D;
 import java.util.List;
 
-/** Paints the Keeper's time: threads of sand along the lanes, and sand drawn back up into what fell. */
+/**
+ * Paints the Keeper's time: threads of sand along the lanes, sand drawn back up into what fell, its glass turned over and
+ * the sand curling round those that turned about with it.
+ */
 @ThreadConfined(value = ThreadConfined.Owner.EVENT_DISPATCH_THREAD)
 final class KeeperArt {
 
@@ -33,6 +41,9 @@ final class KeeperArt {
     /** How wide the sand lies on the ground as it starts to gather, and the column it gathers into, as shares of its reach. */
     private static final double SPREAD = 0.5;
     private static final double COLUMN = 0.16;
+    /** How many points a curl is drawn through, and how many grains spill from the glass as it turns. */
+    private static final int CURL_POINTS = 14;
+    private static final int SPILLED_GRAINS = 9;
 
     private KeeperArt() {
     }
@@ -41,7 +52,75 @@ final class KeeperArt {
         switch (draw) {
             case TimeTailDraw tail -> paintTail(g2, tail);
             case SandRiseDraw rise -> paintRise(g2, rise, scale);
+            case GlassTurnDraw glass -> paintGlass(g2, glass, scale);
+            case TurnAboutDraw curl -> paintCurl(g2, curl);
         }
+    }
+
+    /**
+     * A pale outline of an hourglass swung end over end about its waist, strongest half way over, and a thread of sand
+     * spilling straight down from the waist as it goes.
+     */
+    private static void paintGlass(Graphics2D g2, GlassTurnDraw glass, int scale) {
+        double strength = Math.sin(Math.PI * glass.share()) * glass.alpha();
+        double reach = glass.reach();
+        Path2D.Double outline = new Path2D.Double();
+        for (int end = -1; end <= 1; end += 2) {
+            outline.moveTo(0, 0);
+            outline.curveTo(0.5 * reach, end * 0.15 * reach, 0.5 * reach, end * 0.85 * reach, 0.4 * reach, end * reach);
+            outline.lineTo(-0.4 * reach, end * reach);
+            outline.curveTo(-0.5 * reach, end * 0.85 * reach, -0.5 * reach, end * 0.15 * reach, 0, 0);
+        }
+        AffineTransform turned = AffineTransform.getTranslateInstance(glass.x(), glass.y());
+        turned.rotate(Math.PI * Easing.inOut(glass.share()));
+        Shape shape = turned.createTransformedShape(outline);
+        Glows.paint(g2, glass.x(), glass.y(), reach * 1.2, SAND, 0.12 * strength);
+        g2.setColor(EnemyEffects.faded(GRAIN, 0.12 * strength));
+        g2.fill(shape);
+        Stroke stroke = g2.getStroke();
+        g2.setStroke(new BasicStroke(Math.max(1f, scale * 0.03f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.setColor(EnemyEffects.faded(GRAIN, 0.8 * strength));
+        g2.draw(shape);
+        g2.setStroke(stroke);
+        double grain = Math.max(1.0, scale * 0.03);
+        for (int i = 0; i < SPILLED_GRAINS; i++) {
+            double fall = (glass.seconds() * 0.9 + i * GOLDEN) % 1.0;
+            double y = glass.y() + fall * reach * 0.9;
+            g2.setColor(EnemyEffects.faded(i % 3 == 0 ? GRAIN : SAND, strength * (1 - fall)));
+            g2.fill(new Ellipse2D.Double(glass.x() - grain, y - grain, 2 * grain, 2 * grain));
+        }
+    }
+
+    /**
+     * A thread of sand round the enemy, from the way it went to the way it goes now, swept {@code share} of the way round
+     * with a bright grain at its head; it fades out as the turn ends.
+     */
+    private static void paintCurl(Graphics2D g2, TurnAboutDraw curl) {
+        double swept = Math.PI * Easing.inOut(Math.min(1.0, curl.share() * 1.4));
+        double strength = Math.min(1.0, curl.share() * 6) * (1 - Math.pow(curl.share(), 4)) * curl.alpha();
+        double from = curl.heading() + Math.PI;
+        Path2D.Double line = new Path2D.Double();
+        double headX = curl.x() + curl.radius() * Math.cos(from);
+        double headY = curl.y() + curl.radius() * Math.sin(from);
+        line.moveTo(headX, headY);
+        for (int i = 1; i <= CURL_POINTS; i++) {
+            double angle = from + swept * i / CURL_POINTS;
+            headX = curl.x() + curl.radius() * Math.cos(angle);
+            headY = curl.y() + curl.radius() * Math.sin(angle);
+            line.lineTo(headX, headY);
+        }
+        Stroke stroke = g2.getStroke();
+        float width = curl.radius() * 0.16f;
+        g2.setStroke(new BasicStroke(width * BAND, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.setColor(EnemyEffects.faded(SAND, 0.12 * strength));
+        g2.draw(line);
+        g2.setStroke(new BasicStroke(Math.max(1f, width), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.setColor(EnemyEffects.faded(SAND, 0.75 * strength));
+        g2.draw(line);
+        g2.setStroke(stroke);
+        double r = width * 1.2;
+        g2.setColor(EnemyEffects.faded(GRAIN, strength));
+        g2.fill(new Ellipse2D.Double(headX - r, headY - r, 2 * r, 2 * r));
     }
 
     /** A soft band and a thin bright thread over it, both thinning to nothing at the far end, and the grain there. */

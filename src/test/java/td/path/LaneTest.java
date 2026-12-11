@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 class LaneTest {
 
@@ -51,6 +52,37 @@ class LaneTest {
         Lane both = nested.opened(fallen(0)).opened(fallen(1));
 
         assertThat(both.path()).isEqualTo(nested.opened(fallen(1)).path());
+    }
+
+    @Test
+    void turnedOverEachPlaceIsWhereItWasAtTheLengthLessThatFacingBackAndTurningTwiceIsOnce() {
+        Lane cut = this.lane.withShortcut(20, 150).opened(fallen(0));
+        ArcLengthPath forward = cut.course().orElseThrow();
+
+        Lane turned = cut.turned();
+
+        ArcLengthPath back = turned.course().orElseThrow();
+        assertThat(back.totalLength()).isCloseTo(forward.totalLength(), within(1e-9));
+        for (double d : new double[] {0, 7, 20, 25, 33}) {
+            PathPose there = back.poseAt(d);
+            PathPose then = forward.poseAt(forward.totalLength() - d);
+            assertThat(there.position().x()).isCloseTo(then.position().x(), within(1e-9));
+            assertThat(there.position().y()).isCloseTo(then.position().y(), within(1e-9));
+            assertThat(Math.cos(there.facingRadians() - then.facingRadians())).isCloseTo(-1, within(1e-9));
+        }
+        assertThat(turned.turned().path()).isEqualTo(turned.path());
+        assertThat(turned.forward().path()).isEqualTo(cut.path());
+    }
+
+    @Test
+    void aLaneTurnedOverHasNoWallStandingUntilItRunsForwardAgain() {
+        Lane walled = this.lane.withShortcut(20, 150);
+
+        Lane turned = walled.turned();
+
+        assertThat(turned.standing()).isEmpty();
+        assertThat(turned.distanceTo(walled.shortcuts().getFirst())).isEmpty();
+        assertThat(turned.forward().standing()).containsExactly(walled.shortcuts().getFirst());
     }
 
     private static Breach fallen(int wall) {

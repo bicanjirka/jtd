@@ -10,6 +10,7 @@ import td.enemy.EnemyInspection;
 import td.enemy.EnemyMob;
 import td.level.LevelDefinition;
 import td.level.LevelOutcome;
+import td.path.Lane;
 import td.save.GameSave;
 import td.tower.Tower;
 import td.tower.TowerFactory;
@@ -199,6 +200,8 @@ public class GameEngine {
             this.startWave = false;
             this.checkpoint = this.save();
             this.clearBoard();
+            // A fight that turned the lanes over and ended other than by its boss's fall, a round cleared by hand, left them so.
+            this.gameWorld.changeEveryLane(Lane::forward);
             this.gameWorld.zones().startWave(this.tickTime);
             this.gameWorld.reseed(waveSeed(this.gameSeed, state.wave()));
             List<Wave> starting = installed.wavesAt(state.wave());

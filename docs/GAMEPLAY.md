@@ -230,6 +230,12 @@ of its own:
   enter or off the board is untouched. Towers, their cooldowns, money, lives, XP, ground and the effects on enemies are
   not turned back; shots in flight fly on, homing ones after their mob where it now stands. A heal block keeps an
   enemy's health from coming back, Backlash turns it into damage; its steps come back all the same.
+- **The lanes turned over:** every lane runs from its exit to its entrance over the same ground, until the boss that
+  turned them falls or the next round is sent. Every enemy on the board but a boss turns about where it stands and walks
+  back the way it came, to leak where it came in; one within three cells of where it came in walks out there, which costs
+  nothing, and comes in again at the other end for the whole lane. One still to enter comes in at what was the exit. A
+  boss walks on its own way. Time turned back takes no enemy back past where it turned. A wall cannot be charged on a
+  lane turned over. A saved game never holds one: the lanes run forward again in it.
 - **One that breaks apart** is one fight however many bodies it goes on in: the pieces are thrown apart along the lane,
   never off the board, and it pays and scores once, as the last of them is killed, or not at all if that one gets
   through.

@@ -13,6 +13,7 @@ import td.wave.Wave;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.UnaryOperator;
 
 /**
  * Everything a level install replaces, as one immutable value published through
@@ -98,6 +99,12 @@ public record LoadedLevel(CellGrid cells, BoardGeometry board, List<PathRuntime>
         List<PathRuntime> changed = new ArrayList<>(this.paths);
         changed.set(pathIndex, this.paths.get(pathIndex).withLane(lane));
         return new LoadedLevel(this.cells, this.board, changed, this.catalog, this.ground);
+    }
+
+    /** This level with every lane running as {@code change} makes it. */
+    public LoadedLevel withEveryLane(UnaryOperator<Lane> change) {
+        return new LoadedLevel(this.cells, this.board, this.paths.stream().map(path -> path.withLane(change.apply(path.lane()))).toList(),
+                this.catalog, this.ground);
     }
 
     public LoadedLevel withBoard(BoardGeometry board) {

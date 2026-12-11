@@ -241,13 +241,49 @@ final class PathMotion {
         return false;
     }
 
-    /** Places this freshly built mob where {@code other}, of the same lane, is, on the way along it that one is on. */
+    /**
+     * Places this freshly built mob where {@code other}, of the same lane and way, is, on the way along it that one is on:
+     * on its course too, if this walks its lane once, so one born of a mob sent round by the entrance goes round with it.
+     */
     void startWhere(PathMotion other) {
-        if (this.walksItsLane() && other.walksItsLane()) {
+        if (this.walksItsLane() && other.course().isPresent()) {
             this.lane = other.lane;
             this.course = other.course;
         }
         this.jumpTo(other.distanceAlong);
+    }
+
+    /**
+     * Its lane runs the other way from now on: it turns about where it stands and walks back the way it came. One that
+     * stands no more than {@code grace} pixels from where its lane begins walks out by it and round the whole lane again,
+     * so its course does not end there. Time turned back takes it back no further than where it turned, as its record of
+     * where it stood starts afresh. Only one that walks its lane once, which runs forward, turns.
+     *
+     * @return whether it turned
+     */
+    boolean turnAbout(double grace) {
+        if (!this.walksItsLane() || this.lane.runsBackwards()) {
+            return false;
+        }
+        Lane turned = this.lane.turned();
+        ArcLengthPath back = turned.course().orElseThrow();
+        double walkedOfLane = this.distanceAlong;
+        this.lane = turned;
+        this.course = new Course.Along(walkedOfLane <= grace
+                ? ArcLengthPath.stitched(List.of(ArcLengthPath.Stretch.whole(back), ArcLengthPath.Stretch.whole(back))) : back);
+        this.samples = 0;
+        this.jumpTo(Math.clamp(back.totalLength() - walkedOfLane, 0, back.totalLength()));
+        return true;
+    }
+
+    /** It has yet to enter, and will by {@code lane} as that runs now, from its start, if it walks its lane once. */
+    void enterBy(Lane lane) {
+        if (this.walksItsLane()) {
+            this.lane = lane;
+            this.course = Course.of(lane.course(), lane.path().points());
+            this.measure = this.course().map(ArcLengthPath::totalLength).orElse(0.0);
+            this.jumpTo(0);
+        }
     }
 
     /** Writes down where it stands now; called as its health is written down. */

@@ -103,13 +103,13 @@ final class GameRestorer {
         return List.copyOf(missing);
     }
 
-    /** Puts every wall of the level up but those of {@code breaches}; returns what of them the level hasn't got. */
+    /**
+     * Puts every wall of the level up but those of {@code breaches}, every lane running forward, as no save holds a lane
+     * turned over; returns what of them the level hasn't got.
+     */
     private List<RestoreProblem> breach(List<BreachSave> breaches) {
         List<RestoreProblem> missing = new ArrayList<>();
-        LoadedLevel level = this.gameWorld.level();
-        for (int lane = 0; lane < level.pathCount(); lane++) {
-            level = level.withLane(lane, level.laneAt(lane).whole());
-        }
+        LoadedLevel level = this.gameWorld.level().withEveryLane(lane -> lane.whole().forward());
         for (BreachSave saved : breaches) {
             int wall = saved.breach().wall();
             if (saved.lane() < level.pathCount() && wall < level.laneAt(saved.lane()).shortcuts().size()) {

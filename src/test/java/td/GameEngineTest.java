@@ -1326,6 +1326,39 @@ class GameEngineTest {
     }
 
     @Test
+    void aSaveHoldsNoLaneTurnedOverAndTheWaveSentAfterRunsForwardAsDoesThatWaveRestarted() {
+        LevelDefinition level = walledLevelWith(List.of(new WaveDefinition("weakling"), new WaveDefinition("weakling")))
+                .withCustomEnemies(List.of(WEAKLING));
+        GameEngine engine = FakeGameHost.newBoundEngine();
+        engine.loadLevel(level);
+        Lane forward = engine.getGameWorld().level().laneAt(0);
+        engine.nextWave();
+        engine.doTick(1);
+        engine.getGameWorld().changeEveryLane(Lane::turned);
+        engine.getGameWorld().enemies().getEnemies()[0].doDamage(Damage.physical(Integer.MAX_VALUE / 2));
+        engine.doTick(2);
+        Lane leftTurned = engine.getGameWorld().level().laneAt(0);
+        GameSave saved = engine.save().orElseThrow();
+        engine.getGameWorld().changeEveryLane(Lane::forward);
+        GameSave savedForward = engine.save().orElseThrow();
+        engine.getGameWorld().changeEveryLane(Lane::turned);
+
+        engine.nextWave();
+        engine.doTick(3);
+        EnemyMob sent = engine.getGameWorld().enemies().getEnemies()[0];
+        engine.getGameWorld().changeEveryLane(Lane::turned);
+        engine.restartWave();
+
+        Vec2 entrance = forward.path().points().getFirst();
+        Vec2 exit = forward.path().points().getLast();
+        assertThat(leftTurned.runsBackwards()).isTrue();
+        assertThat(Math.hypot(sent.getX() - entrance.x(), sent.getY() - entrance.y()))
+                .isLessThan(Math.hypot(sent.getX() - exit.x(), sent.getY() - exit.y()));
+        assertThat(engine.getGameWorld().level().pathAt(0)).isEqualTo(forward.path());
+        assertThat(saved).isEqualTo(savedForward);
+    }
+
+    @Test
     void aSavedBreachInAWallTheLevelHasNotIsNamed() {
         LevelDefinition level = walledLevelWith(List.of(new WaveDefinition("weakling"))).withCustomEnemies(List.of(WEAKLING));
         GameEngine engine = FakeGameHost.newBoundEngine();

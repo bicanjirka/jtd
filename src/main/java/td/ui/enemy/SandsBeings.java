@@ -26,6 +26,8 @@ final class SandsBeings {
     /** The sands' eyes, the same on every native. */
     private static final Color EYES = new Color(48, 34, 26);
     private static final Color HANDS = new Color(52, 38, 26);
+    /** The body the Keeper wears from the phase its glass is turned over in. */
+    private static final int KEEPER_TURNED = 2;
 
     private SandsBeings() {
     }
@@ -312,7 +314,8 @@ final class SandsBeings {
         double step = pose.step();
         double lean = 0.05 * step;
         double cast = pose.cast();
-        double upper = 0.45 + 0.45 * cast;
+        // Turned over, the full bulb is on top again, whatever its health.
+        double upper = pose.body() >= KEEPER_TURNED ? 0.95 : 0.45 + 0.45 * cast;
         double lower = 1 - upper;
         for (int side = -1; side <= 1; side += 2) {
             b.ball(0.14 + side * 0.24 * step, side * 0.4, 0.12, 0.17, BRASS_DEEP);

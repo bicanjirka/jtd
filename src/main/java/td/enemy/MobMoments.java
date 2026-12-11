@@ -225,6 +225,8 @@ public final class MobMoments {
         /** The last of its kin it had seen alive fell; stamped by the rule that calls that kin back. */
         KIN_FELL,
         /** It came out of what it lay sealed in. */
-        HATCHED
+        HATCHED,
+        /** Its lane turned over and it turned about where it stood; the one that turned it, as it did. */
+        TURNED_ABOUT
     }
 }

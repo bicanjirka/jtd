@@ -167,6 +167,7 @@ final class EnemyTermPictograms {
             Map.entry("ability.one_flesh", "=ability.bond"),
             Map.entry("ability.all_to_sand", "=ability.bond"),
             Map.entry("ability.turn_back_time", "=ability.rewind"),
+            Map.entry("ability.turn_the_glass", "=ability.rewind"),
             Map.entry("ability.hardening_pool", "=ability.healing_pool"),
             Map.entry("ability.stone_ward", "=ability.stone_skin"),
             Map.entry("ability.en_garde", "=effect.en_garde"),

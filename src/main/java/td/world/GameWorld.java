@@ -27,6 +27,7 @@ import td.wave.WaveAnnouncer;
 import td.zone.ZoneRoster;
 
 import java.util.List;
+import java.util.function.UnaryOperator;
 
 /**
  * Wires the economy, rosters and wave-start hub that towers, enemies and waves are built against.
@@ -199,6 +200,12 @@ public class GameWorld {
     public void changeLane(int pathIndex, Lane lane) {
         Threads.assertNotEventDispatchThread("GameWorld.changeLane()");
         this.level = this.level.withLane(pathIndex, lane);
+    }
+
+    /** Game loop: as {@link #changeLane}, every lane of the installed level at once, as {@code change} makes it, in one write. */
+    public void changeEveryLane(UnaryOperator<Lane> change) {
+        Threads.assertNotEventDispatchThread("GameWorld.changeEveryLane()");
+        this.level = this.level.withEveryLane(change);
     }
 
     /** {@link CellGrid#empty()} when no level is installed. */

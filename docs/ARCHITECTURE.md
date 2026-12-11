@@ -211,7 +211,9 @@ A builder and the painter of what it describes sit in one package and meet only 
   markers alike, and buildable cells come from the final geometry (`PathCoverage`).
 - **Lanes that change.** A `Lane` is a path and the walls that may come down along it. `LaneBreaks` brings one down in
   play: the world republishes the level with the lane as it now runs, for the frame and the next arrivals, and each
-  enemy yet to come to the wall is handed the new course.
+  enemy yet to come to the wall is handed the new course. A lane may also be turned over to run backwards (`LaneTurns`):
+  every lane at once in one publish, each enemy but a boss turned about on a course of its own; a wave sent and a game
+  restored run forward again.
 - **Rounds.** Every path has the same wave count, and round *N* spawns every path's wave *N*.
 - Records: [0005](adr/0005-level-load-tears-down-first.md),
   [0006](adr/0006-paths-are-pixel-geometry.md),

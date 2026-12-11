@@ -27,6 +27,7 @@ public enum AbilityTerm implements Term {
     LIFELINE("Lifeline", "heals what it was shed from, wherever that is"),
     ONE_FLESH("One Flesh", "as it dies, what it shed dies with it"),
     ALL_TO_SAND("All to Sand", "as it dies, everything it called turns to sand with it"),
+    TURN_THE_GLASS("Turn the Glass", "turns every lane over, so those on the board walk back the way they came, until it falls"),
     HUNKER("Hunker", "hunkers down to heal once badly hurt"),
     FROZEN_BREATH("Frozen Breath", "ices over the towers that hurt it most, so that they do nothing for a while"),
     WHITEOUT("Whiteout", "ices over every tower near it as its last phase begins"),

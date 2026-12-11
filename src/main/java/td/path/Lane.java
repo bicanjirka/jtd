@@ -10,31 +10,35 @@ import java.util.stream.Stream;
 /**
  * A lane some of whose walls may come down: the path authored, the shortcuts its walls bar, and the path as it runs with
  * the walls that are down. A wall brought down where the lane already skips ground at either end of its shortcut lies
- * open, but the lane doesn't take it, unless its shortcut skips all that ground itself.
+ * open, but the lane doesn't take it, unless its shortcut skips all that ground itself. A lane may also be turned over,
+ * to run from its end to its start over the same ground, its cuts kept; turned, it has no wall anyone could charge.
  */
 public final class Lane {
 
     private final Path authored;
     private final List<Shortcut> shortcuts;
     private final List<Breach> breaches;
+    private final boolean backwards;
     /** The shortcuts it takes, in the order it comes to them. */
     private final List<Shortcut> taken;
     private final Path path;
     private final Optional<ArcLengthPath> course;
 
-    private Lane(Path authored, List<Shortcut> shortcuts, List<Breach> breaches) {
+    private Lane(Path authored, List<Shortcut> shortcuts, List<Breach> breaches, boolean backwards) {
         this.authored = authored;
         this.shortcuts = List.copyOf(shortcuts);
         this.breaches = List.copyOf(breaches);
+        this.backwards = backwards;
         this.taken = takenOf(breaches.stream().map(breach -> shortcuts.get(breach.wall())).toList());
         Optional<ArcLengthPath> whole = ArcLengthPath.of(authored);
-        this.path = whole.filter(_ -> !this.taken.isEmpty()).map(lane -> cut(lane, this.taken)).orElse(authored);
-        this.course = this.taken.isEmpty() ? whole : ArcLengthPath.of(this.path);
+        Path forward = whole.filter(_ -> !this.taken.isEmpty()).map(lane -> cut(lane, this.taken)).orElse(authored);
+        this.path = backwards ? new Path(forward.points().reversed()) : forward;
+        this.course = this.taken.isEmpty() && !backwards ? whole : ArcLengthPath.of(this.path);
     }
 
     /** With no walls. */
     public static Lane of(Path path) {
-        return new Lane(path, List.of(), List.of());
+        return new Lane(path, List.of(), List.of(), false);
     }
 
     /** This with one more wall, standing, between two distances along the lane as authored. */
@@ -42,18 +46,35 @@ public final class Lane {
         ArcLengthPath whole = ArcLengthPath.of(this.authored)
                 .orElseThrow(() -> new IllegalArgumentException("No shortcut along a lane of no length"));
         Shortcut next = Shortcut.along(whole, this.shortcuts.size(), from, to);
-        return new Lane(this.authored, Stream.concat(this.shortcuts.stream(), Stream.of(next)).toList(), this.breaches);
+        return new Lane(this.authored, Stream.concat(this.shortcuts.stream(), Stream.of(next)).toList(), this.breaches,
+                this.backwards);
     }
 
     /** This with the wall of {@code breach} down as well; itself where that is down already. */
     public Lane opened(Breach breach) {
         return this.isOpen(this.shortcuts.get(breach.wall())) ? this
-                : new Lane(this.authored, this.shortcuts, Stream.concat(this.breaches.stream(), Stream.of(breach)).toList());
+                : new Lane(this.authored, this.shortcuts, Stream.concat(this.breaches.stream(), Stream.of(breach)).toList(),
+                        this.backwards);
     }
 
     /** This with every wall up. */
     public Lane whole() {
-        return this.breaches.isEmpty() ? this : new Lane(this.authored, this.shortcuts, List.of());
+        return this.breaches.isEmpty() ? this : new Lane(this.authored, this.shortcuts, List.of(), this.backwards);
+    }
+
+    /** This running from its end to its start; itself where it does already, so a lane turned twice is turned once. */
+    public Lane turned() {
+        return this.backwards ? this : new Lane(this.authored, this.shortcuts, this.breaches, true);
+    }
+
+    /** This running from its start to its end, as authored; itself where it does already. */
+    public Lane forward() {
+        return this.backwards ? new Lane(this.authored, this.shortcuts, this.breaches, false) : this;
+    }
+
+    /** Whether it runs from its end to its start. */
+    public boolean runsBackwards() {
+        return this.backwards;
     }
 
     /** The path with every wall up. */
@@ -90,11 +111,11 @@ public final class Lane {
     }
 
     /**
-     * How far along the path as it runs now the wall of {@code shortcut} is; empty when it is down, and when the lane
-     * would not take the shortcut if it were.
+     * How far along the path as it runs now the wall of {@code shortcut} is; empty when it is down, when the lane
+     * would not take the shortcut if it were, and on a lane turned over, whose walls nobody charges.
      */
     public OptionalDouble distanceTo(Shortcut shortcut) {
-        if (this.isOpen(shortcut) || !isTakenBeside(this.taken, shortcut)) {
+        if (this.backwards || this.isOpen(shortcut) || !isTakenBeside(this.taken, shortcut)) {
             return OptionalDouble.empty();
         }
         return OptionalDouble.of(shortcut.from() - this.taken.stream().filter(open -> open.to() <= shortcut.from())

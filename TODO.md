@@ -167,6 +167,14 @@ health it will go back to; neither is built.
 - **Approach:** the chevrons read a board-wide "time turning" share from the casting Keeper as `BoardDarkClock` reads
   a boss's mood; the mark is a `BarMark` at `MobHealth`'s health of the window ago, exposed like `stepsBack`.
 
+### The Keeper's glass leaves the ground as it was
+
+The plan for the glass also turns the arches of the dunes' ripples over as the lanes turn; the ground stays as it is.
+
+- **Where:** `GroundPainter`'s dunes, opened by the fight's ground.
+- **Approach:** one repaint of the ground as the glass turns, keyed by whether the level's lanes run backwards, as a
+  mood step repaints it.
+
 ### The late game is over-supplied: the order of work
 
 A credit spent in the team of every tower holds about twenty times at Tier III what it holds bare (`towers.html`,
