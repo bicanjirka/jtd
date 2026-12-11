@@ -37,8 +37,8 @@ class RankedEnemyTest {
         assertThat(ladder.effectiveRank(Rank.BOSS)).isEqualTo(Rank.BOSS);
         assertThat(boss.description()).isEqualTo("boss");
         assertThat(boss.baseHealth()).isEqualTo(ladder.definitionFor(Rank.CHAMPION).baseHealth());
-        assertThat(boss.livesOnLeak()).isEqualTo(EnemyDefinition.ALL_LIVES);
-        assertThat(ladder.definitionFor(Rank.CHAMPION).livesOnLeak()).isLessThan(EnemyDefinition.ALL_LIVES);
+        assertThat(boss.leakCost()).isEqualTo(LeakCost.LEVEL);
+        assertThat(ladder.definitionFor(Rank.CHAMPION).leakCost()).isEqualTo(LeakCost.LIVES);
     }
 
     @Test
@@ -49,7 +49,7 @@ class RankedEnemyTest {
 
         assertThat(clone.effectiveRank(Rank.BOSS)).isEqualTo(Rank.BOSS);
         assertThat(clone.definitionFor(Rank.BOSS).description()).isEqualTo("boss");
-        assertThat(clone.definitionFor(Rank.BOSS).livesOnLeak()).isEqualTo(EnemyDefinition.ALL_LIVES);
+        assertThat(clone.definitionFor(Rank.BOSS).leakCost()).isEqualTo(LeakCost.LEVEL);
     }
 
     @Test

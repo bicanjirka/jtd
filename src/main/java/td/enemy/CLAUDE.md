@@ -41,6 +41,21 @@ Each rung is for what the one before cannot say.
 - What holds only in some phases is a `PhaseSpan` on the `Ability`, or a `PhasedTrait` round the trait; never a
   phase inside the trigger, the action or the trait.
 
+## Adding a type's boss
+
+1. Its rung: `thenBoss` on its type's ladder, changing the Champion. What the boss drops of it goes by name
+   (`withoutAbility`, `withoutTrait`), so a part a boss drops is named on the Champion.
+2. Its fight: `withPhases`, a `BoardMood` for each phase; `withGroundOpened` only for a boss that belongs to one level.
+   A phase is not an ability: nothing that holds the boss holds a phase back.
+3. What a phase starts: an ability on a `PhaseBeganTrigger`, which fires though its boss is held and answers the phase
+   reached, not health now. `waitingOutHolds()` puts it off until the boss is free.
+4. A shield or heal it gives itself is a share of its health (`ofHealth`, `ofHealthUntilBroken`), never points, so a
+   change of its health carries over.
+5. A trait that works only in some state reads it from `TraitContext` and names what it reads in `reads()`, or sees
+   none of it; `worksIn` says when it is dormant.
+6. Its drawing: `td.ui.enemy`'s `CLAUDE.md`. Its row in `docs/CONTENT.md`; its health from `BossCheck`
+   (`docs/BALANCE.md`).
+
 ## Observation
 
 - An unobserved mob must cost nothing. A change a trace should show is handed to its `MobObserver` as values the mob

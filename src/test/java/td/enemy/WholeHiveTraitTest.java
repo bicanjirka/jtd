@@ -23,7 +23,7 @@ class WholeHiveTraitTest {
         float aloneArmor = guard.stats().value(EnemyStat.ARMOR);
         float aloneResist = guard.stats().value(EnemyStat.MAGIC_RESIST);
         for (int i = 0; i < ALLIES; i++) {
-            EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("runner").withBaseSpeed(3f));
+            EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("quick").withBaseSpeed(3f));
         }
 
         EnemyFixtures.tickEnemies(world, 1, 60);

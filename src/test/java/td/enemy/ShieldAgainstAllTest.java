@@ -13,7 +13,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ShieldAgainstAllTest {
 
     @Test
-    void itHoldsDamageOverTimeAndHitsThatPierceUntilItBreaks() {
+    void aShieldAgainstAllHoldsDamageOverTimeAndHitsThatPierceUntilItBreaks() {
         DefinedEnemyMob mob = EnemyFixtures.liveMob(WorldFixtures.newWorldOnStraightPath(),
                 EnemyFixtures.simpleDefinition("warded").withHealthAndPrice(900, 1));
         mob.applyEffect(ShieldTemplate.ofHealthAgainstAll(0.5f).sizedFor(900, 0f).toEffect(DamageSink.none()));

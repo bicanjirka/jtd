@@ -5,9 +5,9 @@ import td.damage.Damage;
 import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
+import td.fixtures.EnemyClock;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
-import td.stat.EnemyStat;
 import td.world.GameWorld;
 
 import java.util.List;
@@ -24,26 +24,26 @@ class WayTest {
 
     private final GameWorld world = WorldFixtures.newWorldOnStraightPath();
     private final DefinedEnemyMob runner = EnemyFixtures.liveMob(this.world,
-            EnemyFixtures.simpleDefinition("runner").withBaseSpeed(SPEED).withWay(Way.laps(3, GONE)));
-    private int time;
+            EnemyFixtures.simpleDefinition("lapper").withBaseSpeed(SPEED).withWay(Way.laps(3, GONE)));
+    private final EnemyClock clock = EnemyClock.over(this.world);
 
     @Test
-    void itLeaksOnlyAtTheEndOfItsLastLap() {
-        this.tick(2 * (LAP + GONE) + LAP - 5);
+    void aLappingMobLeaksOnlyAtTheEndOfItsLastLap() {
+        this.clock.tick(2 * (LAP + GONE) + LAP - 5);
         boolean gone = this.runner.isDead();
 
-        this.tick(LAP);
+        this.clock.tick(LAP);
 
         assertThat(gone).isFalse();
         assertThat(this.runner.fate()).isEqualTo(EnemyInspection.Fate.LEAKED);
     }
 
     @Test
-    void howFarItHasGotCountsTheLapsItHasRun() {
+    void howFarALappingMobHasGotCountsTheLapsItHasRun() {
         DefinedEnemyMob halfWay = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("other"));
         halfWay.jumpToDistance(500);
 
-        this.tick(LAP);
+        this.clock.tick(LAP);
 
         assertThat(this.runner.getX()).isZero();
         assertThat(this.runner.pathShare()).isEqualTo(1f / 3);
@@ -52,8 +52,8 @@ class WayTest {
     }
 
     @Test
-    void whereItWentOnAnEarlierLapItHasBeen() {
-        this.tick(LAP + GONE + 1);
+    void whereALappingMobWentOnAnEarlierLapItHasBeen() {
+        this.clock.tick(LAP + GONE + 1);
 
         assertThat(this.runner.getX()).isLessThan(500);
         assertThat(this.runner.walkedWithin(500, 0, 1)).isTrue();
@@ -76,35 +76,20 @@ class WayTest {
     }
 
     @Test
-    void betweenLapsNothingReachesItAndItStillCounts() {
-        this.tick(LAP);
+    void betweenLapsNothingReachesAMobAndItStillCounts() {
+        this.clock.tick(LAP);
 
         this.runner.doDamage(Damage.physical(Integer.MAX_VALUE / 2));
         this.runner.applyEffect(Effect.priority(GONE, DamageSink.none()));
+        boolean targetWhileAway = this.runner.validTarget();
+        boolean markedWhileAway = this.runner.hasEffect(EffectKind.PRIORITY);
+        this.clock.tick(GONE - 1);
+        boolean targetJustBeforeItIsBack = this.runner.validTarget();
+        this.clock.tick(1);
 
-        assertThat(this.runner.validTarget()).isFalse();
-        assertThat(this.runner.hasEffect(EffectKind.PRIORITY)).isFalse();
-        assertThat(this.world.enemies().getEnemies()).contains(this.runner);
-        assertThat(this.runner.fate()).isEqualTo(EnemyInspection.Fate.ALIVE);
-        this.tick(GONE - 1);
-        assertThat(this.runner.validTarget()).isFalse();
-        this.tick(1);
+        assertThat(List.of(targetWhileAway, markedWhileAway, targetJustBeforeItIsBack)).containsOnly(false);
         assertThat(this.runner.validTarget()).isTrue();
-    }
-
-    @Test
-    void aStatThatFollowsItsHurtsKeepsWhatEachGaveWhenItIsHealed() {
-        DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("hurt")
-                .withTraits(List.of(HurtMarksTrait.points(TraitTerm.HARDENED, EnemyStat.TENACITY, 7f))));
-        mob.doDamage(Damage.physical(Math.round(mob.getHealth() * 0.35f)));
-
-        mob.restoreHealth();
-
-        assertThat(mob.inspect().stat(EnemyStat.TENACITY)).isEqualTo(21f);
-    }
-
-    private void tick(int ticks) {
-        EnemyFixtures.tickEnemies(this.world, this.time + 1, this.time + ticks);
-        this.time += ticks;
+        assertThat(this.runner.fate()).isEqualTo(EnemyInspection.Fate.ALIVE);
+        assertThat(this.world.enemies().getEnemies()).contains(this.runner);
     }
 }

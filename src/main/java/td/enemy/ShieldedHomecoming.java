@@ -10,9 +10,10 @@ import java.util.Comparator;
 import java.util.Optional;
 
 /**
- * Where the last of those it sent ended, behind a shield against the damage type that hurt them more.
+ * Where the last of those it sent ended, behind a shield against the damage type that hurt them more, always as large;
+ * where neither did, it learned nothing and comes back bare.
  *
- * @param shieldShare the share of its full health the shield holds where one type alone hurt them
+ * @param shieldShare the share of its full health the shield holds
  */
 record ShieldedHomecoming(float shieldShare) implements Homecoming {
 
@@ -24,9 +25,8 @@ record ShieldedHomecoming(float shieldShare) implements Homecoming {
         lastToEnd(errand, gameTime).ifPresent(last ->
                 mob.shoveAlong(Math.max(0, mob.distanceToExit() - last.distanceToExit())));
         DamageMix taken = errand.taken();
-        float share = this.shieldShare * taken.lean(taken.dominant());
-        if (share > 0f) {
-            mob.applyEffect(ShieldTemplate.ofHealthUntilBroken(share, taken.dominant())
+        if (taken.lean(taken.dominant()) > 0f) {
+            mob.applyEffect(ShieldTemplate.ofHealthUntilBroken(this.shieldShare, taken.dominant())
                     .sizedFor(mob.getMaxHealthPoints(), 0f).toEffect(ShieldedHomecoming::creditNoOne).from(GUARD));
         }
     }

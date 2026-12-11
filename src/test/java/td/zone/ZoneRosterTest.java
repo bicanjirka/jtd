@@ -9,6 +9,7 @@ import td.enemy.EffectTaker;
 import td.enemy.EnemyMob;
 import td.fixtures.FakeEnemyMob;
 import td.fixtures.WorldFixtures;
+import td.stat.DisruptionPenalty;
 import td.util.TickRate;
 import td.world.GameWorld;
 
@@ -315,5 +316,19 @@ class ZoneRosterTest {
         this.tick(armed + 2, armed + 3);
 
         assertThat(goneOff[0]).isEqualTo(1);
+    }
+
+    @Test
+    void twoFieldsOfOneKindNeverStackAndTwoKindsAdd() {
+        this.world.zones().add(Zone.jamming(0, 0, RADIUS, Zone.UNTIL_WAVE_END, new DisruptionPenalty(0.2f, 0.5f),
+                ZoneOwner.nobody()));
+        this.world.zones().add(Zone.jamming(0, 0, RADIUS, Zone.UNTIL_WAVE_END, new DisruptionPenalty(0.4f, 1f),
+                ZoneOwner.nobody()));
+        this.world.zones().add(Zone.blinding(0, 0, RADIUS, Zone.UNTIL_WAVE_END, DisruptionPenalty.blinding(0.5f),
+                ZoneOwner.nobody()));
+
+        DisruptionPenalty penalty = this.world.zones().disruptionAt(0, 0);
+
+        assertThat(penalty).isEqualTo(new DisruptionPenalty(0.4f, 1f, 0.5f));
     }
 }

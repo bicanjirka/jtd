@@ -130,8 +130,23 @@ public record PlayRecord(Play play, Result result, List<Round> rounds, Log log) 
         }
     }
 
-    /** One enemy as it was when its walk ended. */
-    public record Foe(String kind, Rank rank, int maxHealth, int bounty) {
+    /**
+     * One enemy as it was when its walk ended.
+     *
+     * @param ofTheBoss whether it is the boss or what a leak of the boss is, a body it goes on in or that runs in its
+     *                  place, and not company it brings
+     */
+    public record Foe(String kind, Rank rank, int maxHealth, int bounty, boolean ofTheBoss) {
+
+        /** An enemy no boss fights on in. */
+        public static Foe of(String kind, Rank rank, int maxHealth, int bounty) {
+            return new Foe(kind, rank, maxHealth, bounty, false);
+        }
+
+        /** The same enemy, of the boss. */
+        public Foe asTheBoss() {
+            return new Foe(this.kind, this.rank, this.maxHealth, this.bounty, true);
+        }
     }
 
     /**

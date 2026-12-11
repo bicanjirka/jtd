@@ -26,8 +26,8 @@ final class BirthText {
                     + " each of " + ranks(march) + ", and no more than " + march.most() + " alive at once; they pay nothing");
             case HauntAction haunt -> TermText.of("leaves the board, and a " + haunt.rank().title() + " " + name
                     + " rises on every cell of the stretches it left in mist, " + haunt.most() + " at most, and one where it"
-                    + " stands, each with " + TermNumbers.percent(haunt.healthShare()) + " of its full health; they pay nothing"
-                    + " and take no life, but it is back only once all of them are gone, healed "
+                    + " stands, each with " + TermNumbers.percent(haunt.healthShare()) + " of its full health; they pay nothing,"
+                    + " and it is back only once all of them are gone, healed "
                     + TermNumbers.percent(haunt.healPerLeak()) + " for each that got through");
             case SquadAction squad -> TermText.of("calls " + squad.members() + " " + name + " of " + squad.rank().title()
                     + " to where its lane begins, each with " + TermNumbers.percent(squad.healthShare())
@@ -36,8 +36,7 @@ final class BirthText {
                     + " " + name + " in its place, each with " + TermNumbers.percent(sending.sent().shape().healthMultiplier())
                     + " of its full health; it comes back where the last of them falls, with a ").plus(EffectKind.SHIELD)
                     .plus(" until broken against the damage type that hurt them more: "
-                            + TermNumbers.percent(sending.shieldShare()) + " of its full health if one type did all of it,"
-                            + " none if both did as much");
+                            + TermNumbers.percent(sending.shieldShare()) + " of its full health, none if both did as much");
         };
     }
 

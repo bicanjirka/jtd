@@ -73,7 +73,7 @@ final class KnightEnemy {
                 .startingAt(EnemyDefinition.of("orderKnight", "Knight of the Order", 91, 1, 1.28f, BodyArchetype.SQUARE)
                                 .withDescription("Runs for the exit in the Grandmaster's place.")
                                 .withStats(100f, 100f, 10f, 0f, 5f, 100f, 100f, 20f)
-                                .withLivesOnLeak(EnemyDefinition.ALL_LIVES),
+                                .withLeakCost(LeakCost.LEVEL),
                         RankGrowth.stepped(157, 381, 808, 3431).paying(1, 1, 1, 1))
                 .build());
     }

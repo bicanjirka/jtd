@@ -7,6 +7,7 @@ import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.effect.HealTemplate;
+import td.fixtures.EnemyClock;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.stat.EnemyStat;
@@ -24,11 +25,12 @@ class CalledMobsTest {
     private static final int HEALTH = 1000;
 
     private GameWorld world;
-    private int time;
+    private EnemyClock clock;
 
     @BeforeEach
-    void aMobThatHealsTheOneThatCalledIt() {
+    void registerAMobThatHealsTheOneThatCalledIt() {
         this.world = WorldFixtures.newWorldOnStraightPath();
+        this.clock = EnemyClock.over(this.world);
         this.world.getEnemyCatalog().register(EnemyFixtures.simpleDefinition("called").withHealthAndPrice(HEALTH, 5)
                 .withAbilities(List.of(new Ability(AbilityTerm.GUARD, new PeriodicTrigger(INTERVAL),
                         new ApplyEffectAction(HealTemplate.ofHealth(0.1f, INTERVAL), new CallerTarget())))));
@@ -39,9 +41,9 @@ class CalledMobsTest {
         DefinedEnemyMob caller = this.caller();
         DefinedEnemyMob other = this.caller();
 
-        this.ticks(1);
+        this.clock.tick(1);
         this.called(other).applyEffect(Effect.silenced(1000, DamageSink.none()));
-        this.ticks(INTERVAL);
+        this.clock.tick(INTERVAL);
 
         assertThat(caller.hasEffect(EffectKind.HEAL)).isTrue();
         assertThat(other.hasEffect(EffectKind.HEAL)).isFalse();
@@ -53,19 +55,19 @@ class CalledMobsTest {
         DefinedEnemyMob two = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("caller").withHealthAndPrice(HEALTH, 5)
                 .withAbilities(List.of(call(), call())));
 
-        this.ticks(1 + INTERVAL);
+        this.clock.tick(1 + INTERVAL);
 
         assertThat(two.stats().value(EnemyStat.REGENERATION))
                 .isCloseTo(2 * one.stats().value(EnemyStat.REGENERATION), within(1e-3f));
     }
 
     @Test
-    void itsHealEndsWithinItsTimeOfItsDeath() {
+    void theHealOfACalledMobEndsWithinItsTimeOfItsDeath() {
         DefinedEnemyMob caller = this.caller();
-        this.ticks(1 + INTERVAL);
+        this.clock.tick(1 + INTERVAL);
 
         this.called(caller).doDamage(Damage.physical(Integer.MAX_VALUE / 2));
-        this.ticks(INTERVAL);
+        this.clock.tick(INTERVAL);
 
         assertThat(caller.hasEffect(EffectKind.HEAL)).isFalse();
     }
@@ -74,12 +76,12 @@ class CalledMobsTest {
     void everyMobItCalledFallsWithItAndPaysNothingWhileOthersStand() {
         DefinedEnemyMob caller = this.caller();
         DefinedEnemyMob other = this.caller();
-        this.ticks(1);
+        this.clock.tick(1);
         DefinedEnemyMob fallen = this.called(caller);
         int before = this.world.economy().getCredits();
 
         caller.doDamage(Damage.physical(Integer.MAX_VALUE / 2));
-        this.ticks(1);
+        this.clock.tick(1);
 
         assertThat(fallen.wasKilled()).isTrue();
         assertThat(this.world.economy().getCredits() - before).isEqualTo(caller.getBounty());
@@ -89,11 +91,11 @@ class CalledMobsTest {
     @Test
     void aMobThatLeaksTakesNoneOfThoseItCalledWithIt() {
         DefinedEnemyMob caller = this.caller();
-        this.ticks(1);
+        this.clock.tick(1);
         DefinedEnemyMob called = this.called(caller);
 
         caller.jumpToDistance(1e6);
-        this.ticks(2);
+        this.clock.tick(2);
 
         assertThat(caller.fate()).isEqualTo(EnemyInspection.Fate.LEAKED);
         assertThat(called.isDead()).isFalse();
@@ -104,7 +106,7 @@ class CalledMobsTest {
         DefinedEnemyMob mixed = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("mixed").withHealthAndPrice(HEALTH, 5)
                 .withAbilities(List.of(call(), new Ability(AbilityTerm.GUARD, new OnceTrigger(1),
                         new SquadAction("called", Rank.SOLDIER, 2, 0.5f, 0)))));
-        this.ticks(1);
+        this.clock.tick(1);
 
         this.called(mixed).doDamage(Damage.physical(Integer.MAX_VALUE / 2));
 
@@ -117,7 +119,7 @@ class CalledMobsTest {
                 .withAbilities(List.of(new Ability(AbilityTerm.HATCH, new OnceTrigger(2), new SpawnEnemiesAction("called", 1, true)))));
         DefinedEnemyMob caller = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("layer")
                 .withAbilities(List.of(new Ability(AbilityTerm.GUARD, new OnceTrigger(1), new SpawnEnemiesAction("egg", 1, false)))));
-        this.ticks(4);
+        this.clock.tick(4);
         CalledTally hatched = caller.life().called();
 
         this.called(caller).doDamage(Damage.physical(Integer.MAX_VALUE / 2));
@@ -145,10 +147,5 @@ class CalledMobsTest {
             }
         }
         throw new AssertionError("it called nothing");
-    }
-
-    private void ticks(int count) {
-        EnemyFixtures.tickEnemies(this.world, this.time + 1, this.time + count);
-        this.time += count;
     }
 }

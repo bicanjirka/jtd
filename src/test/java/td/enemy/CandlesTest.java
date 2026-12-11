@@ -1,8 +1,6 @@
 package td.enemy;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
 import td.board.BoardMood;
 import td.damage.Damage;
 import td.effect.DamageSink;
@@ -10,6 +8,7 @@ import td.effect.Effect;
 import td.effect.EffectKind;
 import td.effect.HealTemplate;
 import td.effect.ShieldTemplate;
+import td.fixtures.EnemyClock;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 
@@ -32,13 +31,7 @@ class CandlesTest {
                     .withMechanics(List.of(TWO))
                     .withAbilities(List.of(new Ability(AbilityTerm.GUARD, TWO.lit(),
                             new ApplyEffectAction(HealTemplate.ofHealth(0.1f, LONG), new SelfTarget())))));
-    private int tick;
-
-    private void tick(int ticks) {
-        for (int i = 0; i < ticks; i++) {
-            this.boss.doTick(++this.tick);
-        }
-    }
+    private final EnemyClock clock = EnemyClock.of(this.boss);
 
     private int lit() {
         return this.boss.mechanics().find(MobCandles.class).orElseThrow().lit();
@@ -56,7 +49,7 @@ class CandlesTest {
     void manyStacksOfOneDebuffLightOneCandle() {
         this.boss.applyEffect(Effect.sundered(5));
         this.boss.applyEffect(Effect.sundered(5));
-        this.tick(3 * REST);
+        this.clock.tick(3 * REST);
 
         assertThat(this.lit()).isEqualTo(1);
     }
@@ -66,9 +59,9 @@ class CandlesTest {
         this.wither(LONG);
         this.mark(LONG);
 
-        this.tick(REST);
+        this.clock.tick(REST);
         int beforeItsRest = this.lit();
-        this.tick(1);
+        this.clock.tick(1);
 
         assertThat(beforeItsRest).isEqualTo(1);
         assertThat(this.boss.hasEffect(EffectKind.HEAL)).isTrue();
@@ -78,41 +71,36 @@ class CandlesTest {
     void aCandleGoesOutWhenItsDebuffEnds() {
         this.wither(5);
 
-        this.tick(4);
+        this.clock.tick(4);
         int meanwhile = this.lit();
-        this.tick(2);
+        this.clock.tick(2);
 
         assertThat(meanwhile).isEqualTo(1);
         assertThat(this.lit()).isZero();
     }
 
-    @ParameterizedTest
-    @EnumSource(EffectKind.class)
-    void whatDoesNotWeakenItLightsNone(EffectKind kind) {
-        boolean weakens = switch (kind) {
-            case SUNDERED, UNRAVELED, CRACKED, SINGED, SCORCHED, SICKENED, TOLL, VULNERABLE, EXPOSED, PRIORITY, WITHERED,
-                 DEAD_ZONE, DOOM, BLIGHT, BACKLASH -> true;
-            case CHILL, BURN, FREEZE, SHIELD, INVISIBLE, HEAL, REVEALED, POISON, DAZED, SILENCED, ANCHORED, DRAGGED, TARRED,
-                 BLEEDING, SOULFIRE, SPRINTING, HASTENED, SPELLPROOF, UNYIELDING, IRRADIATED, RESOLVE, EN_GARDE,
-                 KNEELING -> false;
-        };
+    @Test
+    void anEffectThatDoesNotWeakenTheBossLightsNone() {
+        this.boss.applyEffect(Effect.chill(0.5f, LONG, DamageSink.none()));
 
-        assertThat(kind.weakens()).isEqualTo(weakens);
+        this.clock.tick(3 * REST);
+
+        assertThat(this.lit()).isZero();
     }
 
     @Test
     void theLastCandleFiresOnceAndKeepsThemOutForTheirTime() {
         this.wither(LONG);
         this.mark(LONG);
-        this.tick(1 + REST);
+        this.clock.tick(1 + REST);
         boolean fired = this.boss.hasEffect(EffectKind.HEAL);
         this.boss.clearEffects();
         this.wither(LONG);
 
-        this.tick(OUT - 1);
+        this.clock.tick(OUT - 1);
         int whileOut = this.lit();
         boolean firedAgain = this.boss.hasEffect(EffectKind.HEAL);
-        this.tick(1);
+        this.clock.tick(1);
 
         assertThat(fired).isTrue();
         assertThat(whileOut).isZero();
@@ -126,7 +114,7 @@ class CandlesTest {
         this.mark(LONG);
         this.boss.applyEffect(Effect.freeze(LONG, DamageSink.none()));
 
-        this.tick(1 + REST);
+        this.clock.tick(1 + REST);
 
         assertThat(this.boss.hasEffect(EffectKind.HEAL)).isTrue();
     }
@@ -136,29 +124,20 @@ class CandlesTest {
         this.boss.applyEffect(new ShieldTemplate(10f, LONG).toEffect(DamageSink.none()));
         this.wither(LONG);
 
-        this.tick(3 * REST);
+        this.clock.tick(3 * REST);
 
         assertThat(this.lit()).isZero();
     }
 
     @Test
-    void theyAreOverInTheirLastPhase() {
+    void theCandlesAreOverInTheBossesLastPhase() {
         this.wither(LONG);
         this.mark(LONG);
-        this.tick(1);
+        this.clock.tick(1);
         this.boss.doDamage(Damage.physical(this.boss.getHealth() / 2 + 1));
 
-        this.tick(3 * REST);
+        this.clock.tick(3 * REST);
 
         assertThat(this.boss.hasEffect(EffectKind.HEAL)).isFalse();
-    }
-
-    @Test
-    void itsSheetTellsHowManyAreLit() {
-        this.wither(LONG);
-        this.tick(1);
-
-        assertThat(this.boss.inspect().traitEntries()).singleElement()
-                .satisfies(entry -> assertThat(entry.text().toString()).contains("1 of " + TWO.count()));
     }
 }

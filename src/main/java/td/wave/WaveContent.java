@@ -1,6 +1,7 @@
 package td.wave;
 
 import td.enemy.EnemyDefinition;
+import td.enemy.LeakCost;
 import td.enemy.Rank;
 import td.enemy.SpawnParameters;
 import td.util.GameStartupException;
@@ -30,10 +31,10 @@ public record WaveContent(List<WaveSlot> spawnSequence, float delayTicksPerSlot)
         this(spawnSequence, SpawnParameters.DEFAULT_DELAY_TICKS_PER_SLOT);
     }
 
-    /** This wave with every enemy taking {@code lives} if it reaches the end of the path. */
-    public WaveContent withLivesOnLeak(int lives) {
+    /** This wave with every enemy costing {@code cost} if it reaches the end of the path. */
+    public WaveContent withLeakCost(LeakCost cost) {
         List<WaveSlot> slots = this.spawnSequence.stream().<WaveSlot>map(slot -> switch (slot) {
-            case EnemySlot s -> new EnemySlot(s.definition().withLivesOnLeak(lives), s.rank(), s.shape());
+            case EnemySlot s -> new EnemySlot(s.definition().withLeakCost(cost), s.rank(), s.shape());
             case EmptySlot empty -> empty;
         }).toList();
         return new WaveContent(slots, this.delayTicksPerSlot);

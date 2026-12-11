@@ -160,7 +160,7 @@ final class AbilitySpawnFactory {
             RankedEnemy ranked = world.getEnemyCatalog().ranked(definitionId);
             Rank rank = ranked.effectiveRank(asked);
             EnemyDefinition definition = ranked.definitionFor(rank);
-            return new Breed(caster.livesOnLeak() == 0 ? definition.withLivesOnLeak(0) : definition, rank);
+            return new Breed(caster.livesOnLeak() == 0 ? definition.withLeakCost(LeakCost.NOTHING) : definition, rank);
         }
 
         /** One of them alone on lane {@code pathIndex}, with the health of its kind; it pays nothing. */

@@ -224,8 +224,10 @@ of its own:
 - **One that breaks apart** is one fight however many bodies it goes on in: the pieces are thrown apart along the lane,
   never off the board, and it pays and scores once, as the last of them is killed, or not at all if that one gets
   through.
-- **What it calls, sheds or leaves** pays nothing, and what it costs when it gets through is in the boss's own entry.
-  One that others run in place of is off the board meanwhile: out of every reach, with nothing on it running, but still
+- **What gets through is the boss or its company.** The boss loses the level, and so does a body it fights on in where
+  its entry says so. Its company, whatever it brings, calls, sheds or leaves, costs the lives of any other enemy, and
+  pays nothing when killed. An enemy's sheet tells which by the lives a leak costs: *all*, or a number.
+- One that others run in place of is off the board meanwhile: out of every reach, with nothing on it running, but still
   of its round.
 
 ### Status effects

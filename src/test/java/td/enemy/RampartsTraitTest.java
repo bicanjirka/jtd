@@ -25,9 +25,10 @@ class RampartsTraitTest {
         int magic = mob.doDamage(Damage.magic(DamageUnits.ofPoints(10f))).amount();
 
         mob.applyEffect(stop == EffectKind.FREEZE ? Effect.freeze(100, DamageSink.none()) : Effect.dazed(100, DamageSink.none()));
+        int physicalStopped = mob.doDamage(Damage.physical(DamageUnits.ofPoints(10f))).amount();
+        int magicStopped = mob.doDamage(Damage.magic(DamageUnits.ofPoints(10f))).amount();
 
         assertThat(physical).isEqualTo(magic).isEqualTo(DamageUnits.ofPoints(7f));
-        assertThat(mob.doDamage(Damage.physical(DamageUnits.ofPoints(10f))).amount()).isEqualTo(DamageUnits.ofPoints(10f));
-        assertThat(mob.doDamage(Damage.magic(DamageUnits.ofPoints(10f))).amount()).isEqualTo(DamageUnits.ofPoints(10f));
+        assertThat(physicalStopped).isEqualTo(magicStopped).isEqualTo(DamageUnits.ofPoints(10f));
     }
 }

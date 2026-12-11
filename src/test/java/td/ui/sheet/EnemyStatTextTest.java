@@ -14,6 +14,7 @@ import td.enemy.ApplyEffectAction;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyDefinition;
 import td.enemy.HurtAgilityTrait;
+import td.enemy.LeakCost;
 import td.enemy.OnceTrigger;
 import td.enemy.Rank;
 import td.enemy.SelfTarget;
@@ -280,7 +281,7 @@ class EnemyStatTextTest {
 
     @Test
     void aLevelEndingEnemyCostsAllLives() {
-        InfoSheet sheet = this.hoverSheet(EnemyFixtures.simpleDefinition("final").withLivesOnLeak(EnemyDefinition.ALL_LIVES));
+        InfoSheet sheet = this.hoverSheet(EnemyFixtures.simpleDefinition("final").withLeakCost(LeakCost.LEVEL));
 
         assertThat(healthBar(sheet).tallies()).extracting(SheetLine.Tally::value).last().isEqualTo("all");
     }

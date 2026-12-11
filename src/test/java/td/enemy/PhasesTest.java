@@ -57,7 +57,17 @@ class PhasesTest {
     }
 
     @Test
-    void aTraitFollowsThePhaseItsMobHasReachedAndHealingBackChangesNothing() {
+    void aPhaseBeginsAfterItsTimeAndAfterItsCallsAndNoLaterOneBeforeIt() {
+        Phases phases = Phases.startingIn(BoardMood.calm()).thenAfterTicks(50, DARK).thenAfterCalls(3, DARK)
+                .thenAtHealth(0.5f, DARK);
+
+        assertThat(phases.reached(0, new FightStanding(0.1f, 49, called(3), 0))).isZero();
+        assertThat(phases.reached(0, new FightStanding(0.1f, 50, called(2), 0))).isEqualTo(1);
+        assertThat(phases.reached(1, new FightStanding(0.1f, 50, called(3), 0))).isEqualTo(3);
+    }
+
+    @Test
+    void aTraitFollowsThePhaseItsMobHasReached() {
         GameWorld world = WorldFixtures.newWorldOnStraightPath();
         DefinedEnemyMob boss = EnemyFixtures.liveMob(world, EnemyFixtures.simpleDefinition("boss").withPhases(THREE)
                 .withTraits(List.of(new PhaseArmorTrait())));
@@ -66,12 +76,8 @@ class PhasesTest {
         float before = boss.stats().value(EnemyStat.ARMOR);
 
         boss.doTick(2);
-        float after = boss.stats().value(EnemyStat.ARMOR);
-        boss.restoreHealth();
-        boss.doTick(3);
 
-        assertThat(after - before).isEqualTo(PhaseArmorTrait.ARMOR_PER_PHASE);
-        assertThat(boss.stats().value(EnemyStat.ARMOR)).isEqualTo(after);
+        assertThat(boss.stats().value(EnemyStat.ARMOR) - before).isEqualTo(PhaseArmorTrait.ARMOR_PER_PHASE);
     }
 
     @Test
@@ -96,9 +102,8 @@ class PhasesTest {
         boss.doTick(1);
         boss.doDamage(Damage.physical(boss.getHealth() / 2));
         boss.doTick(2);
-        world.phaseTurn().end();
 
-        assertThat(boss.life().phase().mood()).isEqualTo(DARK);
+        assertThat(boss.life().phase().reached()).isEqualTo(1);
     }
 
     @Test
@@ -214,6 +219,10 @@ class PhasesTest {
 
     private static FightStanding at(float healthShare) {
         return new FightStanding(healthShare, 0, CalledTally.none(), 0);
+    }
+
+    private static CalledTally called(int bodies) {
+        return new CalledTally(bodies, bodies, 0);
     }
 
     private static EnemyDefinition dazedByItsSecondPhase() {

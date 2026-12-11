@@ -11,6 +11,7 @@ import td.effect.EffectKind;
 import td.effect.EffectTemplate;
 import td.effect.HealTemplate;
 import td.effect.ShieldTemplate;
+import td.fixtures.EnemyClock;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 
@@ -36,14 +37,10 @@ class BrokenShieldTest {
                             onItself(new ShieldBrokenTrigger(1), new DazeTemplate(100)),
                             onItself(new ShieldBrokenTrigger(2), HealTemplate.ofHealth(SHARE, HEAL_TICKS)))));
     private final int fullHealth = this.boss.getHealth();
-    private int tick;
+    private final EnemyClock clock = EnemyClock.of(this.boss);
 
     private static Ability onItself(AbilityTrigger trigger, EffectTemplate template) {
         return new Ability(AbilityTerm.GUARD, trigger, new ApplyEffectAction(template, new SelfTarget()));
-    }
-
-    private void tick() {
-        this.boss.doTick(++this.tick);
     }
 
     /** Takes {@code share} of its full health past any shield. */
@@ -59,12 +56,10 @@ class BrokenShieldTest {
     @Test
     void aShieldAndAHealGivenAsSharesAreSizedByTheirCastersFullHealth() {
         this.wound(0.5f);
-        this.tick();
+        this.clock.tick(1);
         float shield = this.boss.appearance().shield().max();
         this.hit(2);
-        for (int i = 0; i < HEAL_TICKS + 2; i++) {
-            this.tick();
-        }
+        this.clock.tick(HEAL_TICKS + 2);
 
         assertThat(shield).isEqualTo(2 * SHARE * HEALTH_POINTS);
         assertThat(this.boss.getHealth()).isEqualTo(Math.round(this.fullHealth * (0.5f + SHARE)));
@@ -72,17 +67,17 @@ class BrokenShieldTest {
 
     @Test
     void aBrokenStackIsAnsweredForTheShieldRaisedFirst() {
-        this.tick();
+        this.clock.tick(1);
         this.wound(0.3f);
-        this.tick();
+        this.clock.tick(1);
         this.wound(0.3f);
-        this.tick();
+        this.clock.tick(1);
 
         this.hit(1);
-        this.tick();
+        this.clock.tick(1);
         boolean dazedByTheFirst = this.boss.hasEffect(EffectKind.DAZED);
         this.hit(1);
-        this.tick();
+        this.clock.tick(1);
 
         assertThat(dazedByTheFirst).isFalse();
         assertThat(this.boss.hasEffect(EffectKind.DAZED)).isTrue();
@@ -92,14 +87,14 @@ class BrokenShieldTest {
     @Test
     void aShieldRaisedOnceTheLastBrokeIsAnsweredForItself() {
         this.wound(0.3f);
-        this.tick();
+        this.clock.tick(1);
         this.hit(1);
-        this.tick();
+        this.clock.tick(1);
         this.wound(0.3f);
-        this.tick();
+        this.clock.tick(1);
 
         this.hit(1);
-        this.tick();
+        this.clock.tick(1);
 
         assertThat(this.boss.hasEffect(EffectKind.HEAL)).isTrue();
     }
@@ -107,16 +102,16 @@ class BrokenShieldTest {
     @Test
     void aShieldAnotherGivesItInAPhaseThatWasAnsweredIsNotAnsweredAgain() {
         this.wound(0.3f);
-        this.tick();
+        this.clock.tick(1);
         this.hit(1);
-        this.tick();
+        this.clock.tick(1);
         boolean answered = this.boss.hasEffect(EffectKind.DAZED);
         this.boss.clearEffects();
         this.boss.applyEffect(Effect.shield(1f, 1000, DamageSink.none()));
-        this.tick();
+        this.clock.tick(1);
 
         this.hit(1);
-        this.tick();
+        this.clock.tick(1);
 
         assertThat(answered).isTrue();
         assertThat(this.boss.hasEffect(EffectKind.DAZED)).isFalse();
@@ -125,12 +120,12 @@ class BrokenShieldTest {
     @Test
     void aShieldKeptFromTheOpeningPhaseLeavesTheAnswerToTheFirstMark() {
         this.boss.applyEffect(Effect.shield(1f, 1000, DamageSink.none()));
-        this.tick();
+        this.clock.tick(1);
         this.wound(0.3f);
-        this.tick();
+        this.clock.tick(1);
 
         this.hit(2);
-        this.tick();
+        this.clock.tick(1);
 
         assertThat(this.boss.hasEffect(EffectKind.DAZED)).isTrue();
     }
@@ -138,12 +133,12 @@ class BrokenShieldTest {
     @Test
     void theAnswerComesThoughTheHitThatBrokeTheShieldStoppedIt() {
         this.wound(0.3f);
-        this.tick();
+        this.clock.tick(1);
 
         this.hit(1);
         this.boss.applyEffect(Effect.freeze(100, DamageSink.none()));
         this.boss.applyEffect(Effect.silenced(100, DamageSink.none()));
-        this.tick();
+        this.clock.tick(1);
 
         assertThat(this.boss.hasEffect(EffectKind.DAZED)).isTrue();
     }
@@ -152,10 +147,10 @@ class BrokenShieldTest {
     void aBacklashBreaksAsItGoesUpOnlyAShieldThatSaysSo() {
         this.boss.applyEffect(Effect.hex(EffectKind.BACKLASH, 100, this.boss::doDamage));
         this.wound(0.3f);
-        this.tick();
+        this.clock.tick(1);
         boolean dazedByTheFirst = this.boss.hasEffect(EffectKind.DAZED);
         this.wound(0.3f);
-        this.tick();
+        this.clock.tick(1);
 
         assertThat(dazedByTheFirst).isTrue();
         assertThat(this.boss.hasEffect(EffectKind.HEAL)).isFalse();

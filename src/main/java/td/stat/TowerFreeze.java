@@ -17,14 +17,14 @@ public record TowerFreeze(double x, double y, float reach, int from, int until, 
         CUT
     }
 
-    /** One of ice. */
-    public TowerFreeze(double x, double y, float reach, int from, int until) {
-        this(x, y, reach, from, until, Make.ICE);
+    /** One of ice on every tower within {@code reach} of ({@code x}, {@code y}). */
+    public static TowerFreeze around(double x, double y, float reach, int from, int until) {
+        return new TowerFreeze(x, y, reach, from, until, Make.ICE);
     }
 
-    /** One laid on picked towers, from ({@code x}, {@code y}). */
+    /** One of ice laid on picked towers, from ({@code x}, {@code y}). */
     public static TowerFreeze onPicked(double x, double y, int from, int until) {
-        return new TowerFreeze(x, y, 0f, from, until);
+        return new TowerFreeze(x, y, 0f, from, until, Make.ICE);
     }
 
     /** One that cuts picked towers off, from ({@code x}, {@code y}). */

@@ -2,7 +2,6 @@ package td.enemy;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import td.board.BoardGeometry;
 import td.board.BoardMood;
 import td.damage.Damage;
 import td.damage.DamageUnits;
@@ -10,14 +9,13 @@ import td.effect.Cleanse;
 import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.InvisibleTemplate;
+import td.fixtures.EnemyClock;
 import td.fixtures.EnemyFixtures;
+import td.fixtures.LevelFixtures;
 import td.fixtures.WorldFixtures;
 import td.path.Path;
-import td.path.PathColor;
 import td.path.Vec2;
 import td.world.GameWorld;
-import td.world.LoadedLevel;
-import td.world.PathRuntime;
 
 import java.util.Comparator;
 import java.util.List;
@@ -44,18 +42,16 @@ class HauntTest {
     private static final float HEAL_PER_LEAK = 0.05f;
 
     private GameWorld world;
-    private int time;
+    private EnemyClock clock;
 
     @BeforeEach
-    void twoLanes() {
+    void layTwoLanes() {
         this.world = WorldFixtures.newWorld();
-        LoadedLevel none = LoadedLevel.none();
-        this.world.installLevel(new LoadedLevel(none.cells(), BoardGeometry.of(CELL, 100, 100), List.of(
-                new PathRuntime(new Path(List.of(new Vec2(0, 100), new Vec2(200, 100))), List.of(), PathColor.DEFAULT),
-                new PathRuntime(new Path(List.of(new Vec2(0, 500), new Vec2(80, 500))), List.of(), PathColor.DEFAULT)),
-                EnemyCatalog.builtIn()));
+        this.clock = EnemyClock.over(this.world);
+        this.world.installLevel(LevelFixtures.lanes(CELL, new Path(List.of(new Vec2(0, 100), new Vec2(200, 100))),
+                new Path(List.of(new Vec2(0, 500), new Vec2(80, 500)))));
         this.world.getEnemyCatalog().register(EnemyFixtures.simpleDefinition("riser").withBaseSpeed(SPEED)
-                .withLivesOnLeak(0));
+                .withLeakCost(LeakCost.NOTHING));
         this.world.economy().startEconomy(0, 100);
     }
 
@@ -87,12 +83,12 @@ class HauntTest {
     }
 
     @Test
-    void itLeaksNowhereButAtItsOwnLanesEnd() {
+    void aHauntingMobLeaksNowhereButAtItsOwnLanesEnd() {
         DefinedEnemyMob boss = this.boss(MOST);
 
-        this.tick(STRETCHES * CROSSING_TICKS - 2 * GONE);
+        this.clock.tick(STRETCHES * CROSSING_TICKS - 2 * GONE);
         boolean goneBefore = boss.isDead();
-        this.tick(2 * GONE);
+        this.clock.tick(2 * GONE);
 
         assertThat(goneBefore).isFalse();
         assertThat(boss.fate()).isEqualTo(EnemyInspection.Fate.LEAKED);
@@ -132,7 +128,7 @@ class HauntTest {
     }
 
     @Test
-    void itIsBackWhereItLeftOnceTheyAreGoneHealedForEachThatLeakedWhichTookNoLife() {
+    void aHauntingMobIsBackWhereItLeftOnceItsRisersAreGoneHealedForEachThatLeakedWhichTookNoLife() {
         DefinedEnemyMob boss = this.boss(MOST);
         this.walkToTheRising(boss);
         double leftAt = boss.getX();
@@ -142,7 +138,7 @@ class HauntTest {
         risen.stream().filter(body -> body != furthest).forEach(body -> hurt(body, HEALTH));
         int before = boss.getHealth();
 
-        this.tick((int) Math.ceil(furthest.distanceToExit() / SPEED) + 1);
+        this.clock.tick((int) Math.ceil(furthest.distanceToExit() / SPEED) + 1);
 
         assertThat(furthest.fate()).isEqualTo(EnemyInspection.Fate.LEAKED);
         assertThat(this.world.economy().state().lives()).isEqualTo(lives);
@@ -153,18 +149,19 @@ class HauntTest {
     }
 
     @Test
-    void itCannotBeSeenOverTheFirstHalfOfAStretchItReappearsOnUnlessRevealed() {
+    void aHauntingMobCannotBeSeenOverTheFirstHalfOfAStretchItReappearsOnUnlessRevealed() {
         DefinedEnemyMob boss = this.boss(MOST);
         boolean hiddenAtFirst = boss.isHidden();
         this.walkAStretch();
-
-        assertThat(hiddenAtFirst).isFalse();
-        assertThat(boss.isHidden()).isTrue();
+        boolean hiddenAsItReappears = boss.isHidden();
         boss.applyEffect(Effect.revealed(2 * STRETCH_TICKS, DamageSink.none()));
-        assertThat(boss.isHidden()).isFalse();
+        boolean hiddenOnceRevealed = boss.isHidden();
+
         boss.lift(Cleanse.everyDebuff());
-        this.tick(STRETCH_TICKS / 2);
-        assertThat(boss.isHidden()).isFalse();
+        this.clock.tick(STRETCH_TICKS / 2);
+
+        assertThat(hiddenAsItReappears).isTrue();
+        assertThat(List.of(hiddenAtFirst, hiddenOnceRevealed, boss.isHidden())).containsOnly(false);
     }
 
     /** It crosses all but its last stretch unhurt, and is hurt down to its next phase there. */
@@ -173,16 +170,11 @@ class HauntTest {
             this.walkAStretch();
         }
         hurt(boss, HEALTH * 0.75f);
-        this.tick(1);
+        this.clock.tick(1);
     }
 
     private void walkAStretch() {
-        this.tick(CROSSING_TICKS);
-    }
-
-    private void tick(int ticks) {
-        EnemyFixtures.tickEnemies(this.world, this.time + 1, this.time + ticks);
-        this.time += ticks;
+        this.clock.tick(CROSSING_TICKS);
     }
 
     private static double lengthOf(HauntedStretch stretch) {
@@ -210,7 +202,7 @@ class HauntTest {
                                 new ApplyEffectAction(InvisibleTemplate.untilLifted(), new SelfTarget())),
                         new Ability(AbilityTerm.VEIL, MomentTrigger.halfWay(),
                                 new CleanseAction(new SelfTarget(), Cleanse.invisibility())))));
-        this.tick(GONE);
+        this.clock.tick(GONE);
         return boss;
     }
 }

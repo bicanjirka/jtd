@@ -71,8 +71,7 @@ final class SalamanderEnemy {
                 .withDescription("What the Regrowth shed still feeds it, until it is killed.")
                 .withTraits(List.of(new ImmunityTrait(EffectKind.BURN)))
                 .withAbilities(List.of(new Ability(AbilityTerm.LIFELINE, new PeriodicTrigger(20),
-                        new ApplyEffectAction(HealTemplate.ofHealth(0.14f, 21), new CallerTarget()))))
-                .withLivesOnLeak(0)));
+                        new ApplyEffectAction(HealTemplate.ofHealth(0.14f, 21), new CallerTarget()))))));
     }
 
     /** A tail thrown {@code cells} behind it as phase {@code phase} begins: each apart, should one blow drop two. */

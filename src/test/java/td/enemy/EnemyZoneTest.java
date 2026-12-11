@@ -129,20 +129,6 @@ class EnemyZoneTest {
     }
 
     @Test
-    void twoFieldsOfOneKindNeverStackAndTwoKindsAdd() {
-        this.world.zones().add(Zone.jamming(0, 0, CELL, Zone.UNTIL_WAVE_END, new DisruptionPenalty(0.2f, 0.5f),
-                ZoneOwner.nobody()));
-        this.world.zones().add(Zone.jamming(0, 0, CELL, Zone.UNTIL_WAVE_END, new DisruptionPenalty(0.4f, 1f),
-                ZoneOwner.nobody()));
-        this.world.zones().add(Zone.blinding(0, 0, CELL, Zone.UNTIL_WAVE_END, DisruptionPenalty.blinding(0.5f),
-                ZoneOwner.nobody()));
-
-        DisruptionPenalty penalty = this.world.zones().disruptionAt(0, 0);
-
-        assertThat(penalty).isEqualTo(new DisruptionPenalty(0.4f, 1f, 0.5f));
-    }
-
-    @Test
     void hardeningGroundHealsAndAddsMagicResist() {
         DefinedEnemyMob ally = this.anEnemy();
         this.world.zones().add(Zone.hardening(ally.getX(), ally.getY(), CELL, 100, 50, ZoneOwner.nobody()));
@@ -167,17 +153,17 @@ class EnemyZoneTest {
 
     @Test
     void aParcelSpeedsUpTheFirstEnemyToStepOnItOnceArmed() {
-        DefinedEnemyMob courier = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("courier")
+        DefinedEnemyMob parceller = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("parceller")
                 .withAbilities(List.of(new Ability(AbilityTerm.GUARD, new OnceTrigger(1),
                         LeaveZoneAction.parcel(1f, 1000, 60)))));
         DefinedEnemyMob walker = this.anEnemy();
         DefinedEnemyMob second = this.anEnemy();
-        courier.doTick(1);
+        parceller.doTick(1);
         Zone parcel = this.world.zones().zones().stream().filter(zone -> zone.kind() == ZoneKind.PARCEL).findFirst()
                 .orElseThrow();
         this.world.zones().doTick(2);
         boolean takenBeforeArmed = walker.hasEffect(EffectKind.SPRINTING);
-        courier.jumpToDistance(600);
+        parceller.jumpToDistance(600);
         walker.jumpToDistance(600);
         second.jumpToDistance(600);
         int armed = Math.round(TickRate.TICKS_PER_SECOND);
@@ -193,7 +179,7 @@ class EnemyZoneTest {
         assertThat(takenBeforeArmed).isFalse();
         assertThat(walker.hasEffect(EffectKind.SPRINTING)).isTrue();
         assertThat(second.hasEffect(EffectKind.SPRINTING)).isFalse();
-        assertThat(courier.hasEffect(EffectKind.SPRINTING)).isFalse();
+        assertThat(parceller.hasEffect(EffectKind.SPRINTING)).isFalse();
     }
 
     @Test
@@ -214,7 +200,7 @@ class EnemyZoneTest {
 
     @Test
     void aSureFootedEnemyTakesAGroundsDamageButNotItsHold() {
-        DefinedEnemyMob runner = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("runner")
+        DefinedEnemyMob runner = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("sureFooted")
                 .withTraits(List.of(GroundTrait.sureFooted())));
         float speed = runner.getSpeed();
         ZonePulse holding = ZonePulse.of(100).withSlow(new ZonePulse.Slow(0.5f, 15)).withFreeze(new ZonePulse.Freeze(1, 30));

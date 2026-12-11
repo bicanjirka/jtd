@@ -61,7 +61,7 @@ public final class RankedEnemy {
     }
 
     private static EnemyDefinition underBossRules(EnemyDefinition boss, int score) {
-        return boss.withLivesOnLeak(EnemyDefinition.ALL_LIVES).withBossScore(new BossScore(score));
+        return boss.withLeakCost(LeakCost.LEVEL).withBossScore(new BossScore(score));
     }
 
     private static RankedEnemy only(EnemyDefinition boss) {

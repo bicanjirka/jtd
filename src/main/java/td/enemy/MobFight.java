@@ -84,6 +84,11 @@ public final class MobFight {
         return this.origin.map(Origin::at);
     }
 
+    /** Whether it is a Boss's own fight, which every body the boss goes on in shares and none it calls. */
+    public boolean isABoss() {
+        return this.score.isPresent();
+    }
+
     /** Whether it breaks apart as it dies. */
     public boolean splits() {
         return this.splits;

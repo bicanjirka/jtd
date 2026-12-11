@@ -30,14 +30,14 @@ class TowerFreezesTest {
         this.freezes.freeze(this.tower, picked(10, 50));
 
         this.freezes.freeze(this.tower, picked(20, 30));
-        this.freezes.freezeAround(new TowerFreeze(0, 0, 100f, 20, 40));
+        this.freezes.freezeAround(TowerFreeze.around(0, 0, 100f, 20, 40));
 
         assertThat(this.freezes.isFrozen(this.tower, 0, 0, 49)).isTrue();
     }
 
     @Test
     void aFreezeAroundItsCasterHoldsEveryTowerInItsReachOneBuiltMeanwhileIncluded() {
-        this.freezes.freezeAround(new TowerFreeze(100, 100, 50f, 10, 20));
+        this.freezes.freezeAround(TowerFreeze.around(100, 100, 50f, 10, 20));
 
         assertThat(this.freezes.isFrozen(AttackOrigin.fresh(), 140, 100, 15)).isTrue();
         assertThat(this.freezes.isFrozen(AttackOrigin.fresh(), 151, 100, 15)).isFalse();

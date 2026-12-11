@@ -70,8 +70,7 @@ final class GhostEnemy {
                 .startingAt(EnemyDefinition.of("shade", "Shade", 120, 1, 1.28f, BodyArchetype.SHADE)
                                 .withDescription("What rose out of the mist. Let through, it heals the Haunting.")
                                 .withArmor(20f)
-                                .withTraits(List.of(GroundTrait.airborne()))
-                                .withLivesOnLeak(0),
+                                .withTraits(List.of(GroundTrait.airborne())),
                         RankGrowth.stepped(209, 653, 1500, 4440).paying(1, 1, 1, 1))
                 .build());
     }

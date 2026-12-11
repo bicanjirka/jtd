@@ -44,14 +44,14 @@ import java.util.stream.Stream;
  * @param traitEntries every trait of its own as a term, with its sentence; an affix's is under its affix
  * @param abilityEntries every ability of its own as a term, with its sentence; an affix's is under its affix
  * @param breakdowns   what each shown stat is made of
- * @param livesOnLeak  the lives it takes if it leaks; {@link EnemyDefinition#ALL_LIVES} for every one left
+ * @param leakCost     what it costs if it leaks
  */
 public record EnemyInspection(String name, String description, Rank rank, BodyArchetype archetype, int health,
                               int maxHealth, int bounty, Map<EnemyStat, Float> stats, List<EffectState> effects,
                               Fate fate,
                               int dodges, Map<EnemyStat, Float> baseStats, List<Immunity> immunities,
                               List<AffixEntry> affixes, List<TraitEntry> traitEntries, List<AbilityEntry> abilityEntries,
-                              Map<EnemyStat, StatBreakdown> breakdowns, int livesOnLeak) {
+                              Map<EnemyStat, StatBreakdown> breakdowns, LeakCost leakCost) {
 
     public EnemyInspection {
         stats = Collections.unmodifiableMap(new EnumMap<>(stats));
@@ -107,7 +107,7 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
         return new EnemyInspection(definition.title(), definition.description(), mob.getRank(), definition.archetype(),
                 (mob.getHealth() + DamageUnits.PER_POINT - 1) / DamageUnits.PER_POINT, mob.getMaxHealthPoints(), mob.credits(), stats, effects,
                 mob.fate(), mob.dodges(), baseStats, immunities, affixes, traitEntries,
-                abilityEntries, breakdowns, definition.livesOnLeak());
+                abilityEntries, breakdowns, definition.leakCost());
     }
 
     /**
@@ -196,7 +196,7 @@ public record EnemyInspection(String name, String description, Rank rank, BodyAr
 
     /** Whether a leak ends the level, whatever lives are left. */
     public boolean takesAllLives() {
-        return this.livesOnLeak >= EnemyDefinition.ALL_LIVES;
+        return this.leakCost == LeakCost.LEVEL;
     }
 
     public float stat(EnemyStat stat) {

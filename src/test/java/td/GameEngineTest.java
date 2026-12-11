@@ -31,6 +31,7 @@ import td.enemy.EnemyObservation;
 import td.enemy.FellCalledAction;
 import td.enemy.IdentifiedTrait;
 import td.enemy.LaneBreaks;
+import td.enemy.LeakCost;
 import td.enemy.OnDeathTrigger;
 import td.enemy.OnceTrigger;
 import td.enemy.PeriodicTrigger;
@@ -548,18 +549,16 @@ class GameEngineTest {
     }
 
     @Test
-    void aRoundSendingAUniqueEnemyIsABossRoundWhateverItsDefaultRankAndABossSlotOfALadderAChampionRound() {
+    void aRoundSendingAUniqueEnemyIsABossRoundWhateverItsDefaultRank() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        engine.loadLevel(LevelFixtures.levelWith(List.of(
-                new WaveDefinition("warlord e elite rabble"),
-                new WaveDefinition("boss rabble")), 100)
+        engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("warlord e elite rabble")), 100)
                 .withCustomRankedEnemies(List.of(RankedEnemy.unique(EnemyFixtures.simpleDefinition("warlord"), 10),
                         RankedEnemy.startingAt(EnemyFixtures.simpleDefinition("rabble"),
                                 RankGrowth.stepped(200, 300, 400, 500).paying(1, 1, 1, 1)).build())));
 
         WaveProgress progress = engine.waveProgress();
 
-        assertThat(progress.rounds()).extracting(RoundSummary::highestRank).containsExactly(Rank.BOSS, Rank.CHAMPION);
+        assertThat(progress.rounds()).extracting(RoundSummary::highestRank).containsExactly(Rank.BOSS);
     }
 
     @Test
@@ -1843,7 +1842,7 @@ class GameEngineTest {
     @Test
     void anEnemyThatTakesEveryLifeLosesTheLevelWhenItLeaksWithLivesToSpare() {
         GameEngine engine = FakeGameHost.newBoundEngine();
-        EnemyDefinition fatal = WEAKLING.withLivesOnLeak(EnemyDefinition.ALL_LIVES);
+        EnemyDefinition fatal = WEAKLING.withLeakCost(LeakCost.LEVEL);
         engine.loadLevel(LevelFixtures.levelWith(List.of(new WaveDefinition("weakling"),
                         new WaveDefinition("weakling")), 100)
                 .withCustomEnemies(List.of(fatal)));
@@ -2076,7 +2075,7 @@ class GameEngineTest {
     /** Freezes one tower picked, those near the corner, and all that light others. */
     private static void freezeEveryWay(TowerFreezes freezes) {
         freezes.freeze(PICKED, TowerFreeze.onPicked(0, 0, 0, 1_000_000));
-        freezes.freezeAround(new TowerFreeze(0, 0, 10f, 0, 1_000_000));
+        freezes.freezeAround(TowerFreeze.around(0, 0, 10f, 0, 1_000_000));
         freezes.blackouts().putOut(1L, 0, 0, 1_000_000);
     }
 

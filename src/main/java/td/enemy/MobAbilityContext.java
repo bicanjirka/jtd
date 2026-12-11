@@ -243,7 +243,7 @@ final class MobAbilityContext implements AbilityContext, AbilityActions {
     /** It tells of itself where it lies, so it does not show as released. */
     @Override
     public void freezeNear(FreezeNearAction freezing) {
-        this.world.towerFreezes().freezeAround(new TowerFreeze(this.caster.getX(), this.caster.getY(),
+        this.world.towerFreezes().freezeAround(TowerFreeze.around(this.caster.getX(), this.caster.getY(),
                 freezing.radiusCells() * this.world.getBoard().scale(), this.gameTime, this.gameTime + freezing.ticks()));
     }
 

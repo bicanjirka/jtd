@@ -6,7 +6,6 @@ import td.effect.Cleanse;
 import td.effect.EffectKind;
 import td.effect.HealTemplate;
 import td.effect.ShieldTemplate;
-import td.stat.EnemyStat;
 
 import java.util.List;
 
@@ -65,8 +64,7 @@ final class MenderEnemy {
                         .withMechanics(List.of(PURGES, new WoundRule()))
                         .withMoreAbilities(List.of(ablution()))
                         .withMoreTraits(List.of(new ImmunityTrait(EffectKind.SILENCED),
-                                new PhasedTrait(PhaseSpan.from(1), new ImmunityTrait(EffectKind.BACKLASH)),
-                                HurtMarksTrait.points(TraitTerm.HARDENED, EnemyStat.TENACITY, 10f)))
+                                new PhasedTrait(PhaseSpan.from(1), new ImmunityTrait(EffectKind.BACKLASH))))
                         .withPhases(Phases.startingIn(BoardMood.calm())
                                 .thenAtHealth(0.666f, BoardMood.dark(Darkness.DIM))
                                 .thenAtHealth(0.333f, BoardMood.dark(Darkness.BLACK))

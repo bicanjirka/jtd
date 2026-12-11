@@ -98,15 +98,17 @@ final class BossTrial {
     private Fight play(BoardSurvey survey, PlayerSpec player, long seed) {
         PlayRecord played = LevelPlay.playRound(survey, player, seed, LevelPlay.Pacing.standard(), this.before,
                 this.place.round()).record();
-        double furthest = played.ends().stream().filter(one -> carriesTheFight(one.foe())).map(PlayRecord.EnemyEnd::spot)
-                .mapToDouble(end -> end.progress() + end.healthLeft()).max()
-                .orElseThrow(() -> new IllegalStateException("The boss neither fell nor leaked"));
-        return new Fight(furthest, played.actions());
+        return new Fight(reach(played.ends()), played.actions());
     }
 
-    /** Whether {@code foe} is the boss, a body it broke into or a Champion it sent, and not a lesser enemy it called. */
-    private static boolean carriesTheFight(PlayRecord.Foe foe) {
-        return foe.rank() == Rank.BOSS || foe.rank() == Rank.CHAMPION;
+    /**
+     * How far the boss got, by whichever of its bodies got furthest, its company left out; one that leaked got as much
+     * further as the share of its health it had left.
+     */
+    static double reach(List<PlayRecord.EnemyEnd> ends) {
+        return ends.stream().filter(one -> one.foe().ofTheBoss()).map(PlayRecord.EnemyEnd::spot)
+                .mapToDouble(end -> end.progress() + end.healthLeft()).max()
+                .orElseThrow(() -> new IllegalStateException("The boss neither fell nor leaked"));
     }
 
     /** The level with this round turned into the boss alone, at {@code health}. */

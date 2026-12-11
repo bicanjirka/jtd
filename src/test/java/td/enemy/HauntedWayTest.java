@@ -3,14 +3,11 @@ package td.enemy;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import td.board.BoardGeometry;
+import td.fixtures.LevelFixtures;
 import td.path.Path;
-import td.path.PathColor;
 import td.path.Vec2;
 import td.world.LoadedLevel;
-import td.world.PathRuntime;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -58,7 +55,7 @@ class HauntedWayTest {
     }
 
     @Test
-    void itNeverReachesTheExitOfAnotherLane() {
+    void aHauntedWayNeverReachesTheExitOfAnotherLane() {
         LoadedLevel level = level(lane(0, 8), lane(300, 3.9));
         Vec2 exit = level.pathAt(1).points().getLast();
 
@@ -86,8 +83,6 @@ class HauntedWayTest {
     }
 
     private static LoadedLevel level(Path... lanes) {
-        LoadedLevel none = LoadedLevel.none();
-        return new LoadedLevel(none.cells(), BoardGeometry.of(CELL, 200, 200),
-                Arrays.stream(lanes).map(lane -> new PathRuntime(lane, List.of(), PathColor.DEFAULT)).toList(), none.catalog());
+        return LevelFixtures.lanes(CELL, lanes);
     }
 }

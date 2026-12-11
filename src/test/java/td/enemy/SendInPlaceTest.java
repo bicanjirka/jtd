@@ -8,6 +8,7 @@ import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.enemy.EnemyInspection.ShareState;
+import td.fixtures.EnemyClock;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.world.GameWorld;
@@ -25,51 +26,45 @@ class SendInPlaceTest {
     private static final int PERIOD = 10;
     private static final float SPEED = 2f;
     private static final float THEIR_SHARE = 0.1f;
-    private static final int THEIR_HEALTH = Math.round(HEALTH * THEIR_SHARE);
     private static final float SHIELD_SHARE = 0.2f;
     private static final Damage LETHAL = Damage.physical(Integer.MAX_VALUE / 2);
 
     private final GameWorld world = WorldFixtures.newWorldOnStraightPath();
     private DefinedEnemyMob master;
-    private int time;
+    private final EnemyClock clock = EnemyClock.over(this.world);
 
     @BeforeEach
-    void aMasterOfTwo() {
+    void sendTwoInAMastersPlace() {
         this.world.getEnemyCatalog().register(EnemyFixtures.simpleDefinition("standIn").withBaseSpeed(2 * SPEED));
         this.master = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("master").withHealthAndPrice(HEALTH, 0)
                 .withBaseSpeed(SPEED).withAbilities(List.of(new Ability(AbilityTerm.GUARD, new PeriodicTrigger(PERIOD),
                         new SendInPlaceAction(new SpawnEnemiesAction("standIn",
                                 new AbilitySpawnShape(2, 0).withCastersHealth(THEIR_SHARE), false), 1f, SHIELD_SHARE)))));
-        this.tick(PERIOD);
+        this.clock.tick(PERIOD);
     }
 
     @Test
-    void whileItIsAwayNothingReachesItUntilTheLastOfThoseInItsPlaceHasEnded() {
-        this.master.doDamage(LETHAL);
-        this.master.applyEffect(Effect.priority(PERIOD, DamageSink.none()));
-        boolean targetWhileAway = this.master.validTarget();
-        boolean markedWhileAway = this.master.hasEffect(EffectKind.PRIORITY);
+    void aSenderIsBackOnlyOnceTheLastOfThoseInItsPlaceHasEnded() {
         this.kill(this.others().getFirst());
-        this.tick(1);
-        boolean targetBesideTheLast = this.master.validTarget();
+        this.clock.tick(1);
+        boolean backBesideTheLast = this.master.validTarget();
 
         this.kill(this.others().getFirst());
-        this.tick(1);
+        this.clock.tick(1);
 
-        assertThat(List.of(targetWhileAway, markedWhileAway, targetBesideTheLast)).containsOnly(false);
+        assertThat(backBesideTheLast).isFalse();
         assertThat(this.master.validTarget()).isTrue();
-        assertThat(this.master.getHealthFraction()).isEqualTo(1f);
     }
 
     @Test
-    void itComesBackWhereTheLastOfThemEndedAndHasWalkedTheWayThere() {
+    void aSenderComesBackWhereTheLastOfThoseInItsPlaceEndedAndHasWalkedTheWayThere() {
         double leftAt = this.master.getX();
         DefinedEnemyMob behind = this.others().getFirst();
         this.kill(this.others().getLast());
-        this.tick(3 * PERIOD);
+        this.clock.tick(3 * PERIOD);
 
         this.kill(behind);
-        this.tick(1);
+        this.clock.tick(1);
 
         assertThat(this.master.getX()).isCloseTo(behind.getX(), within((double) SPEED));
         assertThat(this.master.walkedWithin((leftAt + behind.getX()) / 2, 0, 1)).isTrue();
@@ -77,18 +72,16 @@ class SendInPlaceTest {
     }
 
     @Test
-    void itsShieldTakesTheTypeThatHurtThemMoreAndHoldsTheShareThatWasOneSided() {
+    void itsShieldTakesTheTypeThatHurtThemMoreAndHoldsItsWholeShareHoweverMixedTheDamage() {
         List<DefinedEnemyMob> others = this.others();
 
-        others.getFirst().doDamage(Damage.magic(LETHAL.amount()));
-        others.getLast().doDamage(Damage.physical(others.getLast().getHealth() / 2));
-        others.getLast().doDamage(Damage.magic(LETHAL.amount()));
-        this.tick(1);
+        others.forEach(other -> other.doDamage(Damage.physical(other.getHealth() * 2 / 5)));
+        others.forEach(other -> other.doDamage(Damage.magic(LETHAL.amount())));
+        this.clock.tick(1);
 
-        float oneSided = (1.5f * THEIR_HEALTH - 0.5f * THEIR_HEALTH) / (2f * THEIR_HEALTH);
         assertThat(this.shields()).singleElement().satisfies(shield -> {
             assertThat(shield.restrictedTo()).isEqualTo(Optional.of(DamageType.MAGIC));
-            assertThat(shield.max()).isEqualTo(HEALTH * SHIELD_SHARE * oneSided, within(0.5f));
+            assertThat(shield.max()).isEqualTo(HEALTH * SHIELD_SHARE, within(0.5f));
         });
     }
 
@@ -98,7 +91,7 @@ class SendInPlaceTest {
 
         others.getFirst().doDamage(LETHAL);
         others.getLast().doDamage(Damage.magic(LETHAL.amount()));
-        this.tick(1);
+        this.clock.tick(1);
 
         assertThat(this.shields()).isEmpty();
     }
@@ -106,10 +99,10 @@ class SendInPlaceTest {
     @Test
     void theNextOfThemCountFromNothing() {
         this.others().forEach(this::kill);
-        this.tick(PERIOD);
+        this.clock.tick(PERIOD);
 
         this.others().forEach(other -> other.doDamage(Damage.magic(LETHAL.amount())));
-        this.tick(1);
+        this.clock.tick(1);
 
         assertThat(this.shields()).singleElement().satisfies(shield -> {
             assertThat(shield.restrictedTo()).isEqualTo(Optional.of(DamageType.MAGIC));
@@ -120,13 +113,13 @@ class SendInPlaceTest {
     @Test
     void nothingOnItRunsWhileItIsAway() {
         this.others().forEach(this::kill);
-        this.tick(1);
+        this.clock.tick(1);
         this.master.applyEffect(Effect.priority(3 * PERIOD, DamageSink.none()));
-        this.tick(PERIOD - 1);
+        this.clock.tick(PERIOD - 1);
 
-        this.tick(10 * PERIOD);
+        this.clock.tick(10 * PERIOD);
         this.others().forEach(this::kill);
-        this.tick(1);
+        this.clock.tick(1);
 
         assertThat(this.master.hasEffect(EffectKind.PRIORITY)).isTrue();
     }
@@ -142,10 +135,5 @@ class SendInPlaceTest {
 
     private void kill(DefinedEnemyMob other) {
         other.doDamage(LETHAL);
-    }
-
-    private void tick(int ticks) {
-        EnemyFixtures.tickEnemies(this.world, this.time + 1, this.time + ticks);
-        this.time += ticks;
     }
 }

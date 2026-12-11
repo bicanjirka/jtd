@@ -174,22 +174,11 @@ class EnemyCatalogTest {
     }
 
     @Test
-    void aMobAskedAboveItsLaddersTopCarriesTheTopRank() {
-        EnemyCatalog catalog = new EnemyCatalog();
-        catalog.register(RankedEnemy.startingAt(EnemyFixtures.simpleDefinition("c"))
-                .thenAt(Rank.SOLDIER, e -> e.withHealthAndPrice(300, 4)).build());
-
-        EnemyMob spawned = catalog.spawn("c", WorldFixtures.newWorld(), 0, 300, 4, Rank.ELITE);
-
-        assertThat(spawned.getRank()).isEqualTo(Rank.SOLDIER);
-    }
-
-    @Test
     void aUniqueEnemyThatLeaksTakesEveryLife() {
         EnemyCatalog catalog = new EnemyCatalog();
         catalog.register(RankedEnemy.unique(EnemyFixtures.simpleDefinition("warlord"), 10));
 
-        assertThat(catalog.ranked("warlord").definitionFor(Rank.BOSS).livesOnLeak()).isEqualTo(EnemyDefinition.ALL_LIVES);
+        assertThat(catalog.ranked("warlord").definitionFor(Rank.BOSS).leakCost()).isEqualTo(LeakCost.LEVEL);
     }
 
     @Test

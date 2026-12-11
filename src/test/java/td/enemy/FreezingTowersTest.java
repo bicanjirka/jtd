@@ -137,7 +137,7 @@ class FreezingTowersTest {
         EnemyFixtures.tickEnemies(this.world, RELEASED + 1, 2 * RELEASED + WIND_UP);
 
         assertThat(afterTheBrokenOne).isEmpty();
-        assertThat(this.world.towerFreezes().lastOn(this.worst, 900, 900)).isPresent();
+        assertThat(this.frozenAt(2 * RELEASED + WIND_UP)).containsExactly(this.worst);
     }
 
     @Test

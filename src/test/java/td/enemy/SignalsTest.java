@@ -7,10 +7,12 @@ import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.effect.SprintTemplate;
+import td.fixtures.EnemyClock;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.world.GameWorld;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -34,15 +36,10 @@ class SignalsTest {
                     new MechanicAction(THREE)).withCast(CastTime.walking(WIND_UP))))
             .withPhases(Phases.startingIn(BoardMood.calm()).thenAtHealth(0.5f, BoardMood.calm())
                     .thenAtHealth(0.25f, BoardMood.calm())));
-    private int time;
+    private final EnemyClock clock = EnemyClock.over(this.world);
 
     private static SignalArm sprint() {
         return new ApplyEffectAction(new SprintTemplate(2), new BoardTarget());
-    }
-
-    private void tickTo(int tick) {
-        EnemyFixtures.tickEnemies(this.world, this.time + 1, tick);
-        this.time = tick;
     }
 
     private Optional<Integer> lastArm() {
@@ -50,36 +47,43 @@ class SignalsTest {
     }
 
     /** The arms of the next three signals, the first on {@code released}. */
-    private List<Integer> armsFrom(int released) {
+    private List<Optional<Integer>> armsFrom(int released) {
         return List.of(released, released + PERIOD, released + 2 * PERIOD).stream().map(tick -> {
-            this.tickTo(tick);
-            return this.lastArm().orElse(-1);
+            this.clock.tickTo(tick);
+            return this.lastArm();
         }).toList();
+    }
+
+    private static List<Optional<Integer>> arms(int... arms) {
+        return Arrays.stream(arms).mapToObj(Optional::of).toList();
     }
 
     @Test
     void theArmsSignalInTurnAndBeginAnew() {
-        assertThat(this.armsFrom(RELEASED)).containsExactly(0, 1, 2);
-        this.tickTo(RELEASED + 3 * PERIOD);
+        List<Optional<Integer>> firstRound = this.armsFrom(RELEASED);
+
+        this.clock.tickTo(RELEASED + 3 * PERIOD);
+
+        assertThat(firstRound).isEqualTo(arms(0, 1, 2));
         assertThat(this.lastArm()).contains(0);
     }
 
     @Test
     void theTurnPassesOverAnArmItLost() {
-        this.tickTo(1);
+        this.clock.tickTo(1);
         this.boss.doDamage(Damage.physical(this.boss.getHealth() * 6 / 10));
 
-        assertThat(this.armsFrom(RELEASED)).containsExactly(1, 2, 1);
+        assertThat(this.armsFrom(RELEASED)).isEqualTo(arms(1, 2, 1));
     }
 
     @Test
     void aSignalWhoseCastIsBrokenIsLostAndTheNextArmTakesItsTurn() {
-        this.tickTo(PERIOD);
+        this.clock.tickTo(PERIOD);
         this.boss.applyEffect(Effect.dazed(2, DamageSink.none()));
-        this.tickTo(RELEASED);
+        this.clock.tickTo(RELEASED);
         Optional<Integer> broken = this.lastArm();
 
-        this.tickTo(RELEASED + 2 * PERIOD);
+        this.clock.tickTo(RELEASED + 2 * PERIOD);
 
         assertThat(broken).isEmpty();
         assertThat(this.lastArm()).contains(1);
@@ -87,10 +91,10 @@ class SignalsTest {
 
     @Test
     void anArmLostWhileItSignalsSendsNothing() {
-        this.tickTo(PERIOD);
+        this.clock.tickTo(PERIOD);
         this.boss.doDamage(Damage.physical(this.boss.getHealth() * 6 / 10));
 
-        this.tickTo(RELEASED);
+        this.clock.tickTo(RELEASED);
 
         assertThat(this.lastArm()).isEmpty();
     }
@@ -100,7 +104,7 @@ class SignalsTest {
         DefinedEnemyMob far = EnemyFixtures.plainMob(this.world, 100, 1);
         far.shoveAlong(far.distanceToExit() / 2);
 
-        this.tickTo(RELEASED);
+        this.clock.tickTo(RELEASED);
 
         assertThat(List.of(this.boss, far)).allMatch(mob -> mob.hasEffect(EffectKind.SPRINTING));
     }
@@ -110,7 +114,7 @@ class SignalsTest {
         DefinedEnemyMob other = EnemyFixtures.plainMob(this.world, 100, 1);
         this.world.daylight().add(this.boss.getX(), this.boss.getY(), 1000f);
 
-        this.tickTo(RELEASED);
+        this.clock.tickTo(RELEASED);
 
         assertThat(this.boss.hasEffect(EffectKind.SPRINTING)).isTrue();
         assertThat(other.hasEffect(EffectKind.SPRINTING)).isFalse();
@@ -125,11 +129,11 @@ class SignalsTest {
                         new SquadAction("recruit", Rank.GRUNT, 2, 0.1f, warned)))));
         caller.shoveAlong(50);
 
-        this.tickTo(2);
+        this.clock.tickTo(2);
         List<DefinedEnemyMob> squad = caller.life().calledBodies();
-        this.tickTo(2 + warned - 1);
+        this.clock.tickTo(2 + warned - 1);
         boolean early = squad.stream().anyMatch(DefinedEnemyMob::validTarget);
-        this.tickTo(2 + warned + 1);
+        this.clock.tickTo(2 + warned + 1);
 
         assertThat(early).isFalse();
         assertThat(squad).hasSize(2).allMatch(body -> body.credits() == 0 && body.getMaxHealthPoints() == 100);

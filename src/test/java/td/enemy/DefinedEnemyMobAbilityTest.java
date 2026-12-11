@@ -75,7 +75,7 @@ class DefinedEnemyMobAbilityTest {
     }
 
     @Test
-    void aPeriodicAbilityCountsOnlyInItsPhasesAndHealingBackChangesNothing() {
+    void aPeriodicAbilityCountsOnlyInItsPhases() {
         BoardMood calm = BoardMood.calm();
         EnemyDefinition calling = this.callingAnAlly("boss", new PeriodicTrigger(CAST_TICK));
         DefinedEnemyMob boss = EnemyFixtures.liveMob(this.world,
@@ -85,7 +85,6 @@ class DefinedEnemyMobAbilityTest {
         EnemyFixtures.tickEnemies(this.world, 1, 2 * CAST_TICK);
         long inTheFirst = this.alliesCalled();
         wounded(boss).doTick(2 * CAST_TICK + 1);
-        boss.restoreHealth();
         EnemyFixtures.tickEnemies(this.world, 2 * CAST_TICK + 2, 3 * CAST_TICK);
         long inTheSecond = this.alliesCalled();
         wounded(wounded(boss));
@@ -406,12 +405,24 @@ class DefinedEnemyMobAbilityTest {
     void aCasterThatTakesNoLivesSpawnsEnemiesThatTakeNone() {
         this.world.getEnemyCatalog().register(EnemyFixtures.simpleDefinition("guard"));
         DefinedEnemyMob caller = EnemyFixtures.liveMob(this.world,
-                casting("caller", new OnceTrigger(1), new SpawnEnemiesAction("guard", 1, false)).withLivesOnLeak(0));
+                casting("caller", new OnceTrigger(1), new SpawnEnemiesAction("guard", 1, false)).withLeakCost(LeakCost.NOTHING));
 
         caller.doTick(1);
 
         assertThat(this.world.enemies().getEnemies()).filteredOn(mob -> mob != caller)
                 .extracting(EnemyMob::livesOnLeak).containsExactly(0);
+    }
+
+    @Test
+    void whatABossCallsCostsTheLivesOfAnyEnemyAndNotTheLevel() {
+        this.world.getEnemyCatalog().register(EnemyFixtures.simpleDefinition("guard"));
+        DefinedEnemyMob boss = EnemyFixtures.liveMob(this.world,
+                casting("boss", new OnceTrigger(1), new SpawnEnemiesAction("guard", 1, false)).withLeakCost(LeakCost.LEVEL));
+
+        boss.doTick(1);
+
+        assertThat(this.world.enemies().getEnemies()).filteredOn(mob -> mob != boss)
+                .extracting(EnemyMob::livesOnLeak).containsExactly(LeakCost.LIVES.lives());
     }
 
     @Test

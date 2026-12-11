@@ -9,6 +9,7 @@ import td.board.Darkness;
 import td.damage.Damage;
 import td.effect.EffectKind;
 import td.effect.ShieldTemplate;
+import td.fixtures.EnemyClock;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 import td.path.Path;
@@ -32,11 +33,12 @@ class SplitTest {
             .thenAtSplit(BoardMood.dark(Darkness.BLACK));
 
     private GameWorld world;
-    private int time;
+    private EnemyClock clock;
 
     @BeforeEach
-    void aBossOfThreeSizes() {
+    void registerABossOfThreeSizes() {
         this.world = WorldFixtures.newWorldOnStraightPath();
+        this.clock = EnemyClock.over(this.world);
         this.world.getEnemyCatalog().register(RankedEnemy.bossBody(body("half", 1, 0).withAbilities(List.of(
                 new Ability(AbilityTerm.GUARD, new OnDeathTrigger(),
                         new ApplyEffectAction(ShieldTemplate.ofHealthUntilBroken(0.1f), new TwinTarget())),
@@ -60,7 +62,7 @@ class SplitTest {
         DefinedEnemyMob whole = this.whole(whole());
         this.kill(whole);
         List<DefinedEnemyMob> halves = this.alive();
-        this.tick();
+        this.clock.tick(1);
 
         this.kill(halves.get(0));
         List<DefinedEnemyMob> first = this.alive().stream().filter(body -> !halves.contains(body)).toList();
@@ -72,14 +74,14 @@ class SplitTest {
         assertThat(firstTurn).containsExactly(true, true);
         assertThat(later).hasSize(2).noneMatch(SplitTest::turns);
         assertThat(this.world.phaseTurn().isOn()).isFalse();
-        assertThat(later).extracting(body -> body.life().phase().mood()).containsOnly(BoardMood.dark(Darkness.BLACK));
+        assertThat(later).extracting(body -> body.life().phase().reached()).containsOnly(2);
     }
 
     @Test
     void bodiesOfOneSizeBornInOneTickTurnTogether() {
         DefinedEnemyMob whole = this.whole(whole());
         this.kill(whole);
-        this.tick();
+        this.clock.tick(1);
 
         this.kill(this.alive().toArray(DefinedEnemyMob[]::new));
 
@@ -90,7 +92,7 @@ class SplitTest {
     void anotherFightTurnsTheGameOfItsOwn() {
         this.kill(this.whole(whole()));
         this.kill(this.alive().toArray(DefinedEnemyMob[]::new));
-        this.tick();
+        this.clock.tick(1);
         this.world.phaseTurn().end();
         List<DefinedEnemyMob> first = this.alive();
         this.kill(this.whole(whole()));
@@ -110,16 +112,6 @@ class SplitTest {
 
         assertThat(halves).filteredOn(body -> !body.isDead()).extracting(body -> body.hasEffect(EffectKind.SHIELD))
                 .containsExactly(true, false, false);
-    }
-
-    @Test
-    void oneBlowThatBreaksBothShieldsNeither() {
-        this.kill(this.whole(whole()));
-        List<DefinedEnemyMob> halves = this.alive();
-
-        this.kill(halves.toArray(DefinedEnemyMob[]::new));
-
-        assertThat(halves).noneMatch(body -> body.hasEffect(EffectKind.SHIELD));
     }
 
     @Test
@@ -153,7 +145,7 @@ class SplitTest {
 
         assertThat(this.world.phaseTurn().isOn()).isFalse();
         assertThat(this.alive()).hasSize(2).noneMatch(body -> body.life().phase().isUnborn())
-                .extracting(body -> body.life().phase().mood()).containsOnly(BoardMood.dark(Darkness.DIM));
+                .extracting(body -> body.life().phase().reached()).containsOnly(1);
     }
 
     @Test
@@ -166,9 +158,9 @@ class SplitTest {
         List<DefinedEnemyMob> halves = this.alive();
 
         this.kill(halves.getFirst());
-        this.tick();
+        this.clock.tick(1);
         this.kill(halves.getLast());
-        this.tick();
+        this.clock.tick(1);
 
         assertThat(this.alive()).hasSize(4).allMatch(body -> body.hasEffect(EffectKind.SHIELD));
     }
@@ -185,7 +177,7 @@ class SplitTest {
         this.kill(halves.getLast());
         boolean asTheLastDoes = this.world.phaseTurn().isOn();
         this.world.phaseTurn().end();
-        this.tick();
+        this.clock.tick(1);
 
         assertThat(asOneFalls).isFalse();
         assertThat(asTheLastDoes).isTrue();
@@ -225,7 +217,7 @@ class SplitTest {
 
     private DefinedEnemyMob whole(EnemyDefinition definition) {
         DefinedEnemyMob whole = EnemyFixtures.liveMob(this.world, definition, Rank.BOSS);
-        this.tick();
+        this.clock.tick(1);
         return whole;
     }
 
@@ -239,11 +231,6 @@ class SplitTest {
         for (DefinedEnemyMob body : bodies) {
             body.doDamage(Damage.physical(Integer.MAX_VALUE / 2));
         }
-        this.tick();
-    }
-
-    private void tick() {
-        this.time++;
-        EnemyFixtures.tickEnemies(this.world, this.time, this.time);
+        this.clock.tick(1);
     }
 }

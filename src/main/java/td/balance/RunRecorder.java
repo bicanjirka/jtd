@@ -3,6 +3,7 @@ package td.balance;
 import td.GameEngine;
 import td.enemy.EnemyInspection;
 import td.enemy.EnemyMob;
+import td.enemy.LeakCost;
 import td.level.LevelOutcome;
 import td.path.Point;
 import td.tower.Tower;
@@ -113,8 +114,12 @@ final class RunRecorder {
     }
 
     private static PlayRecord.Foe foeOf(EnemyMob mob) {
-        return mob.accept(defined -> new PlayRecord.Foe(defined.definition().id(), defined.getRank(),
-                defined.getMaxHealthPoints(), defined.credits()));
+        return mob.accept(defined -> {
+            PlayRecord.Foe foe = PlayRecord.Foe.of(defined.definition().id(), defined.getRank(), defined.getMaxHealthPoints(),
+                    defined.credits());
+            return defined.appearance().fight().isABoss() || defined.definition().leakCost() == LeakCost.LEVEL
+                    ? foe.asTheBoss() : foe;
+        });
     }
 
     private void end(EnemyMob mob, PlayRecord.Foe foe, boolean leak) {

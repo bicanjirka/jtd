@@ -394,7 +394,7 @@ public final class DefinedEnemyMob implements EnemyMob {
 
     @Override
     public int livesOnLeak() {
-        return this.definition.livesOnLeak();
+        return this.definition.leakCost().lives();
     }
 
     /** This mob was replaced by its own spawn: it is gone, but neither killed nor leaked. */

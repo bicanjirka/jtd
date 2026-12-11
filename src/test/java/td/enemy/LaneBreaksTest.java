@@ -106,7 +106,7 @@ class LaneBreaksTest {
     }
 
     private DefinedEnemyMob mobAt(double distance) {
-        DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("walker").withBaseSpeed(SPEED));
+        DefinedEnemyMob mob = EnemyFixtures.liveMob(this.world, EnemyFixtures.simpleDefinition("wanderer").withBaseSpeed(SPEED));
         mob.jumpToDistance(distance);
         return mob;
     }

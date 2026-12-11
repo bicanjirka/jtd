@@ -11,6 +11,7 @@ import td.effect.EffectKind;
 import td.enemy.DefinedEnemyMob;
 import td.enemy.EnemyMob;
 import td.enemy.EnemyMobVisitor;
+import td.enemy.LeakCost;
 import td.enemy.Rank;
 import td.tower.Tower;
 import td.tower.TowerTerm;
@@ -120,7 +121,7 @@ public final class DevControls {
         WaveContent content;
         try {
             // Enemies spawned for testing cost no lives when they escape, and the preview says so.
-            content = WaveScript.parse(script, defaultRank, level.catalog()).withLivesOnLeak(0);
+            content = WaveScript.parse(script, defaultRank, level.catalog()).withLeakCost(LeakCost.NOTHING);
         } catch (GameStartupException e) {
             // Typed input, so a script that doesn't parse is reported, not fatal.
             return WaveScriptCheck.problem(e.getMessage());

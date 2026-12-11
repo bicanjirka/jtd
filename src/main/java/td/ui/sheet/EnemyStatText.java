@@ -107,7 +107,7 @@ public final class EnemyStatText {
     private static List<SheetLine.Tally> tallies(EnemyInspection inspection) {
         return List.of(new SheetLine.Tally(TermLooks.faceOf(StatusTerm.CASH), TermNumbers.number(inspection.bounty())),
                 new SheetLine.Tally(TermLooks.faceOf(StatusTerm.LIVES), inspection.takesAllLives() ? "all"
-                        : TermNumbers.number(inspection.livesOnLeak())));
+                        : TermNumbers.number(inspection.leakCost().lives())));
     }
 
     /** The stats {@code which} picks, each with what made it; one nothing broke down reads as unchanged. */

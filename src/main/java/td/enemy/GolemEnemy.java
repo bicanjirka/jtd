@@ -85,28 +85,28 @@ final class GolemEnemy {
         catalog.register(piece("landslideHalf", "Landslide's Half", 11_250, 75f, Stream.concat(stoneShields(), Stream.of(bossRime(),
                 new Ability(AbilityTerm.BEDROCK, new PhaseBeganTrigger(1),
                         new ApplyEffectAction(ShieldTemplate.ofHealthUntilBroken(0.2f), new SelfTarget())),
-                breakInto("landslideQuarter", 0.57f, 2.8f))), EnemyDefinition.ALL_LIVES));
+                breakInto("landslideQuarter", 0.57f, 2.8f))), LeakCost.LEVEL));
         catalog.register(piece("landslideQuarter", "Landslide's Quarter", 5625, 50f, Stream.concat(stoneShields(), Stream.of(
                 new Ability(AbilityTerm.ROCKSLIDE, new OnceTrigger(FLIGHT_TICKS),
                         new ApplyEffectAction(new SprintTemplate(80), new SelfTarget())),
-                breakInto("landslideEighth", 0.44f, 1.6f))), EnemyDefinition.ALL_LIVES));
+                breakInto("landslideEighth", 0.44f, 1.6f))), LeakCost.LEVEL));
         catalog.register(piece("landslideEighth", "Landslide's Eighth", 2813, 25f, Stream.of(
                 new Ability(AbilityTerm.OVERGROWTH, new OnceTrigger(FLIGHT_TICKS),
-                        new ApplyEffectAction(HealTemplate.ofHealth(0.16f, 160), new SelfTarget()))), 1));
+                        new ApplyEffectAction(HealTemplate.ofHealth(0.16f, 160), new SelfTarget()))), LeakCost.LIVES));
     }
 
     /**
      * A body the Landslide breaks into; {@code points} is its health only where a wave sends it by itself. As it breaks
      * the one that broke off with it hardens.
      */
-    private static RankedEnemy piece(String id, String name, int points, float armor, Stream<Ability> abilities, int lives) {
+    private static RankedEnemy piece(String id, String name, int points, float armor, Stream<Ability> abilities, LeakCost leak) {
         return RankedEnemy.bossBody(EnemyDefinition.of(id, name, points, 0, 0.325f, BodyArchetype.LANDSLIDE)
                 .withDescription("A part of the Landslide: the fight is not over until every part has fallen.")
                 .withArmor(armor)
                 .withResilience(40f)
                 .withAbilities(Stream.concat(Stream.of(new Ability(AbilityTerm.KINSTONE, new OnDeathTrigger(),
                         new ApplyEffectAction(ShieldTemplate.ofHealthUntilBroken(0.15f), new TwinTarget()))), abilities).toList())
-                .withLivesOnLeak(lives)
+                .withLeakCost(leak)
                 .withPhases(LANDSLIDE));
     }
 

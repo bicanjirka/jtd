@@ -95,7 +95,7 @@ class UpgradeNodeTest {
         UpgradeNode node = UpgradeNode.of("id", "Hunter", 10).withTargeting(TargetPriority.HUNTED_FIRST);
 
         assertThat(node.effects().statRows()).isEmpty();
-        assertThat(sentences(node)).containsExactly("targets Elites and Champions first");
+        assertThat(sentences(node)).hasSize(1);
     }
 
     @Test

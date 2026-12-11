@@ -10,6 +10,7 @@ import td.effect.DamageSink;
 import td.effect.Effect;
 import td.effect.EffectKind;
 import td.effect.HealTemplate;
+import td.fixtures.EnemyClock;
 import td.fixtures.EnemyFixtures;
 import td.fixtures.WorldFixtures;
 
@@ -37,19 +38,13 @@ class PurgeTest {
                     .withAbilities(List.of(new Ability(AbilityTerm.CLEANSE, PeriodicTrigger.whileBelow(EVERY, 0.99f),
                             new MechanicAction(ONE_THEN_THREE)))));
     private final int fullHealth = this.boss.getHealth();
-    private int tick;
-
-    private void tick(int ticks) {
-        for (int i = 0; i < ticks; i++) {
-            this.boss.doTick(++this.tick);
-        }
-    }
+    private final EnemyClock clock = EnemyClock.of(this.boss);
 
     /** Hurts it down to {@code share} of its health and lets it purge itself once. */
     private void hurtTo(float share) {
         this.boss.doDamage(Damage.physical(this.boss.getHealth() - Math.round(this.fullHealth * share)),
                 AttackProfile.none().asPeriodic());
-        this.tick(EVERY);
+        this.clock.tick(EVERY);
     }
 
     private void wither() {
@@ -65,7 +60,7 @@ class PurgeTest {
     }
 
     @Test
-    void itLiftsTheStrongestDebuffAloneAndDoesNotHeal() {
+    void aPurgeLiftsTheStrongestDebuffAloneAndDoesNotHeal() {
         this.wither();
         this.hex();
 
@@ -81,7 +76,7 @@ class PurgeTest {
         this.hex();
 
         this.hurtTo(0.1f);
-        this.tick(HEAL_TICKS);
+        this.clock.tick(HEAL_TICKS);
 
         assertThat(this.boss.activeEffectKinds()).isEmpty();
         assertThat(this.boss.getHealthFraction()).isCloseTo(0.1f + HEAL / 3, within(0.001f));
@@ -92,7 +87,7 @@ class PurgeTest {
         this.boss.applyEffect(Effect.revealed(LONG, DamageSink.none()));
 
         this.hurtTo(0.6f);
-        this.tick(HEAL_TICKS);
+        this.clock.tick(HEAL_TICKS);
 
         assertThat(this.boss.activeEffectKinds()).containsExactly(EffectKind.REVEALED);
         assertThat(this.boss.getHealthFraction()).isCloseTo(0.6f + HEAL, within(0.001f));
@@ -102,7 +97,7 @@ class PurgeTest {
     void unhurtItPurgesNothing() {
         this.wither();
 
-        this.tick(3 * EVERY);
+        this.clock.tick(3 * EVERY);
 
         assertThat(this.boss.hasEffect(EffectKind.WITHERED)).isTrue();
     }
@@ -112,7 +107,7 @@ class PurgeTest {
     void noHealTakesItPastTheMarkOfAPhaseItHasCome(float down) {
         this.hurtTo(down);
         this.boss.applyEffect(Effect.heal(this.fullHealth, 2, DamageSink.none()));
-        this.tick(3 * EVERY);
+        this.clock.tick(3 * EVERY);
 
         assertThat(this.boss.getHealthFraction()).isEqualTo(MARK);
     }

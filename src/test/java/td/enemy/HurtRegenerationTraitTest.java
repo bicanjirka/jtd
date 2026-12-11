@@ -18,7 +18,7 @@ class HurtRegenerationTraitTest {
     private static final float SHARE = 0.01f;
 
     @Test
-    void itRegrowsAShareOfTheHealthItWasBornWithForEachTenthItIsMissing() {
+    void aRegrowingMobRegrowsAShareOfTheHealthItWasBornWithForEachTenthItIsMissing() {
         for (int points : List.of(1000, 2000)) {
             DefinedEnemyMob mob = mob(points);
 

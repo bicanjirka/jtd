@@ -9,8 +9,8 @@ import td.term.TermText;
 import java.util.Set;
 
 /**
- * A Hivemind that hears the whole hive: armor and magic resist for every other enemy on the board, wherever it stands
- * and however many, so it is worn down only as the wave thins.
+ * Armor and magic resist for every other enemy on the board, wherever it stands and however many, so it is worn down
+ * only as the wave thins.
  */
 public record WholeHiveTrait(float resistPerAlly) implements Trait {
 

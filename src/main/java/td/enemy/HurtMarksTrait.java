@@ -11,11 +11,6 @@ public record HurtMarksTrait(TraitTerm term, EnemyStat stat, StatModifier perMar
 
     private static final int MARKS = 10;
 
-    /** {@code amount} points of {@code stat} more at each mark. */
-    public static HurtMarksTrait points(TraitTerm term, EnemyStat stat, float amount) {
-        return new HurtMarksTrait(term, stat, StatModifier.flat(amount));
-    }
-
     /** {@code share} of its {@code stat} more at each mark. */
     public static HurtMarksTrait percent(TraitTerm term, EnemyStat stat, float share) {
         return new HurtMarksTrait(term, stat, StatModifier.percent(share));
